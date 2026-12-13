@@ -200,6 +200,27 @@
         .dark #events-map-container .leaflet-tile-pane {
             filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(90%);
         }
+
+        /* Reaktionsschnelle Tap-Fläche für den BPM-Zähler (ohne Zoom-Verzögerung auf Touchscreens) */
+        .bpm-tap-pad {
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        @keyframes bpmPulseRing {
+            0% {
+                box-shadow: 0 0 0 0 rgba(232, 62, 140, 0.55);
+                transform: scale(0.975);
+            }
+            100% {
+                box-shadow: 0 0 0 18px rgba(232, 62, 140, 0);
+                transform: scale(1);
+            }
+        }
+        .bpm-tap-pulse {
+            animation: bpmPulseRing 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-wcsNavy-900 dark:text-slate-100 antialiased selection:bg-wcsPink-500 selection:text-white transition-colors duration-200">
@@ -258,6 +279,21 @@
                     <span>Veranstaltung melden</span>
                 </button>
 
+                <!-- BPM-Zähler Schnellzugriff (1 Tap auf Mobil & Desktop) -->
+                <button
+                    type="button"
+                    id="open-bpm-modal-nav"
+                    data-umami-event="BPM-Zähler öffnen (Header)"
+                    title="BPM-Zähler (Tap-Tempo) öffnen"
+                    aria-label="BPM-Zähler öffnen"
+                    class="inline-flex items-center gap-1.5 px-3 py-2 sm:py-2.5 rounded-xl bg-slate-100 dark:bg-wcsNavy-800 text-wcsNavy-800 dark:text-slate-100 hover:bg-wcsPink-50 hover:text-wcsPink-600 dark:hover:bg-wcsNavy-700 dark:hover:text-wcsPink-400 border border-slate-200/70 dark:border-slate-700/80 text-xs font-extrabold tracking-tight transition-colors cursor-pointer"
+                >
+                    <svg class="w-4 h-4 text-wcsPink-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h3.5l2.2-6.5 3.6 13 2.5-8.5L16.8 12H21" />
+                    </svg>
+                    <span>BPM</span>
+                </button>
+
                 <!-- Dark/Light Mode Toggle -->
                 <button
                     type="button"
@@ -293,6 +329,17 @@
             <a href="#geschichte" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-wcsNavy-800">Geschichte</a>
             <a href="#impressum" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-wcsNavy-800">Impressum &amp; Kontakt</a>
             <a href="https://wcshannover.myspreadshop.de" target="_blank" rel="noopener noreferrer" data-umami-event="Shop (Mobil-Menü)" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-wcsNavy-800">Shop</a>
+            <button
+                type="button"
+                id="open-bpm-modal-mobile"
+                data-umami-event="BPM-Zähler öffnen (Mobil-Menü)"
+                class="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-wcsNavy-800 hover:bg-slate-200 dark:hover:bg-wcsNavy-700 cursor-pointer"
+            >
+                <svg class="w-4 h-4 text-wcsPink-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h3.5l2.2-6.5 3.6 13 2.5-8.5L16.8 12H21" />
+                </svg>
+                <span>BPM-Zähler (Tap-Tempo)</span>
+            </button>
             <button
                 type="button"
                 id="open-submit-modal-mobile"
@@ -821,6 +868,19 @@
                                 </button>
                             </div>
                         </div>
+
+                        <!-- Schnellzugriff auf den BPM-Zähler direkt beim Musik-Bereich -->
+                        <button
+                            type="button"
+                            id="open-bpm-modal-music"
+                            data-umami-event="BPM-Zähler öffnen (Musik-Karte)"
+                            class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-white dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors cursor-pointer"
+                        >
+                            <svg class="w-4 h-4 text-wcsPink-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h3.5l2.2-6.5 3.6 13 2.5-8.5L16.8 12H21" />
+                            </svg>
+                            <span>Song-Tempo messen (BPM-Zähler)</span>
+                        </button>
                     </article>
                 </div>
             </div>
@@ -1088,6 +1148,72 @@
                     <button type="submit" id="whatsapp-submit-btn" data-umami-event="WhatsApp-Beitritt senden" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">Aufnahme anfragen</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- ================================================================
+         MODAL 3: BPM-ZÄHLER (TAP-TEMPO FÜR PARTYS & TRAINING)
+         ================================================================ -->
+    <div id="bpm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="bpm-modal-title">
+        <div class="w-full max-w-md rounded-3xl bg-white dark:bg-wcsNavy-800 border border-slate-200 dark:border-slate-700 shadow-2xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <div>
+                    <h3 id="bpm-modal-title" class="text-lg font-extrabold text-wcsNavy-900 dark:text-white">BPM-Zähler</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Tippe im Takt der Musik auf die Fläche.</p>
+                </div>
+                <button
+                    type="button"
+                    data-close-modal="bpm-modal"
+                    aria-label="BPM-Zähler schließen"
+                    class="p-2 rounded-xl bg-slate-100 dark:bg-wcsNavy-900 text-slate-500 hover:text-slate-800 dark:hover:text-white cursor-pointer"
+                >
+                    ✕
+                </button>
+            </div>
+
+            <!-- Große, daumenfreundliche Tap-Fläche -->
+            <button
+                type="button"
+                id="bpm-tap-pad"
+                class="bpm-tap-pad w-full min-h-[250px] sm:min-h-[270px] rounded-3xl bg-gradient-to-br from-slate-50 via-white to-wcsPink-50/70 dark:from-wcsNavy-900 dark:via-wcsNavy-950 dark:to-wcsNavy-900 border-2 border-wcsPink-500/40 hover:border-wcsPink-500 shadow-inner flex flex-col items-center justify-center gap-3 p-6 text-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-wcsPink-500/60"
+            >
+                <span class="text-[11px] font-bold uppercase tracking-widest text-wcsPink-600 dark:text-wcsPink-400">
+                    Hier im Beat tippen
+                </span>
+
+                <div class="flex items-baseline justify-center gap-2">
+                    <span id="bpm-value-display" class="text-7xl sm:text-8xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white tabular-nums leading-none">
+                        --
+                    </span>
+                    <span class="text-sm font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                        BPM
+                    </span>
+                </div>
+
+                <!-- WCS-Tempo-Einordnung -->
+                <span id="bpm-groove-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-slate-200/80 dark:bg-wcsNavy-800 text-slate-600 dark:text-slate-300 transition-colors">
+                    Bereit zum Messen
+                </span>
+
+                <span id="bpm-tap-info" class="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                    Tippe mindestens 2× im Takt des Songs
+                </span>
+            </button>
+
+            <!-- Steuerung & Hinweis -->
+            <div class="flex items-center justify-between gap-3 pt-1">
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+                    Startet nach 2,5 Sek. Pause automatisch neu.<br />
+                    <span class="hidden sm:inline">Am PC funktioniert auch die Leertaste.</span>
+                </p>
+                <button
+                    type="button"
+                    id="bpm-reset-btn"
+                    class="shrink-0 px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-wcsNavy-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700 transition-colors cursor-pointer"
+                >
+                    Zurücksetzen
+                </button>
+            </div>
         </div>
     </div>
 
@@ -2429,6 +2555,7 @@
                                 '<input type="url" id="quick-apps-script-input" value="' + escapeHtml(savedScriptUrl) + '" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-wcsNavy-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100" />' +
                                 '<button type="button" id="save-apps-script-btn" class="px-4 py-2 rounded-xl text-xs font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white transition-colors cursor-pointer shrink-0">URL testen &amp; speichern</button>' +
                             '</div>' +
+                            '<p id="quick-apps-script-error" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400"></p>' +
                         '</div>' +
 
                         '<details class="text-[11px] text-rose-700/90 dark:text-rose-300/90">' +
@@ -2458,7 +2585,11 @@
                             } catch (err) {}
                             loadEventsFromGoogleSheet();
                         } else {
-                            alert('Bitte gib eine gültige URL ein, die mit https://script.google.com/... beginnt.');
+                            const errEl = document.getElementById('quick-apps-script-error');
+                            if (errEl) {
+                                errEl.textContent = 'Bitte gib eine gültige URL ein, die mit https://script.google.com/... beginnt.';
+                                errEl.classList.remove('hidden');
+                            }
                         }
                     });
                 }
@@ -3010,6 +3141,140 @@
         }
 
         /* ================================================================
+         * BPM-ZÄHLER (TAP-TEMPO MIT GLEITENDEM DURCHSCHNITT & AUTO-RESET)
+         * ================================================================ */
+        function initBpmCounter() {
+            const tapPad = document.getElementById('bpm-tap-pad');
+            const valueEl = document.getElementById('bpm-value-display');
+            const badgeEl = document.getElementById('bpm-groove-badge');
+            const infoEl = document.getElementById('bpm-tap-info');
+            const resetBtn = document.getElementById('bpm-reset-btn');
+            const modalEl = document.getElementById('bpm-modal');
+
+            if (!tapPad || !valueEl || !badgeEl || !infoEl) return;
+
+            const MAX_WINDOW_TAPS = 9; // entspricht gleitendem Mittelwert über die letzten 8 Intervalle
+            const AUTO_RESET_MS = 2500;
+            const MIN_INTERVAL_MS = 180; // schützt vor versehentlichem Doppel-Prellen (> 333 BPM)
+
+            let tapTimestamps = [];
+
+            function getWcsTempoMeta(bpm) {
+                if (bpm < 88) {
+                    return {
+                        label: 'Langsam · Blues / Acoustic-Feel',
+                        cls: 'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300'
+                    };
+                }
+                if (bpm <= 108) {
+                    return {
+                        label: 'Klassischer WCS-Groove',
+                        cls: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
+                    };
+                }
+                if (bpm <= 120) {
+                    return {
+                        label: 'Up-Tempo · Flotter Social Dance',
+                        cls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300'
+                    };
+                }
+                return {
+                    label: 'Sehr schnell · High-Energy',
+                    cls: 'bg-wcsPink-100 text-wcsPink-700 dark:bg-wcsPink-900/40 dark:text-wcsPink-300'
+                };
+            }
+
+            function triggerPulseAnimation() {
+                tapPad.classList.remove('bpm-tap-pulse');
+                // Reflow erzwingen, damit die Animation bei jedem Beat neu startet
+                void tapPad.offsetWidth;
+                tapPad.classList.add('bpm-tap-pulse');
+            }
+
+            function resetBpmCounter() {
+                tapTimestamps = [];
+                valueEl.textContent = '--';
+                badgeEl.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-slate-200/80 dark:bg-wcsNavy-800 text-slate-600 dark:text-slate-300 transition-colors';
+                badgeEl.textContent = 'Bereit zum Messen';
+                infoEl.textContent = 'Tippe mindestens 2× im Takt des Songs';
+            }
+
+            function registerBeatTap() {
+                const now = performance.now();
+
+                if (tapTimestamps.length > 0) {
+                    const delta = now - tapTimestamps[tapTimestamps.length - 1];
+                    if (delta < MIN_INTERVAL_MS) {
+                        return;
+                    }
+                    if (delta > AUTO_RESET_MS) {
+                        tapTimestamps = [];
+                    }
+                }
+
+                tapTimestamps.push(now);
+                if (tapTimestamps.length > MAX_WINDOW_TAPS) {
+                    tapTimestamps.shift();
+                }
+
+                triggerPulseAnimation();
+
+                if (tapTimestamps.length === 1) {
+                    valueEl.textContent = '…';
+                    badgeEl.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-wcsPink-100 text-wcsPink-700 dark:bg-wcsPink-900/40 dark:text-wcsPink-300 transition-colors';
+                    badgeEl.textContent = 'Takt erkannt – weiter tippen';
+                    infoEl.textContent = 'Noch mindestens 1× im Beat tippen';
+                    return;
+                }
+
+                const intervalCount = tapTimestamps.length - 1;
+                const avgIntervalMs = (tapTimestamps[tapTimestamps.length - 1] - tapTimestamps[0]) / intervalCount;
+                const bpm = Math.round(60000 / avgIntervalMs);
+                const meta = getWcsTempoMeta(bpm);
+
+                valueEl.textContent = String(bpm);
+                badgeEl.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-bold transition-colors ' + meta.cls;
+                badgeEl.textContent = meta.label;
+                infoEl.textContent = 'Ø aus ' + intervalCount + (intervalCount === 1 ? ' Intervall' : ' Intervallen') + ' · weiter tippen zum Verfeinern';
+            }
+
+            // Sofortige Messung bei Berührung (pointerdown reagiert ohne Klick-Verzögerung auf Touch & Maus)
+            tapPad.addEventListener('pointerdown', (e) => {
+                if (e.button && e.button !== 0) return;
+                registerBeatTap();
+            });
+
+            // Leertaste am PC unterstützen, solange der BPM-Zähler geöffnet ist
+            document.addEventListener('keydown', (e) => {
+                if (!modalEl || modalEl.classList.contains('hidden')) return;
+                if (e.code === 'Space' && !e.repeat) {
+                    const activeTag = document.activeElement ? document.activeElement.tagName : '';
+                    if (activeTag !== 'INPUT' && activeTag !== 'TEXTAREA') {
+                        e.preventDefault();
+                        registerBeatTap();
+                    }
+                }
+            });
+
+            if (resetBtn) {
+                resetBtn.addEventListener('click', resetBpmCounter);
+            }
+
+            // Beim Öffnen des Modals sauber zurücksetzen
+            ['open-bpm-modal-nav', 'open-bpm-modal-mobile', 'open-bpm-modal-music'].forEach((id) => {
+                const trigger = document.getElementById(id);
+                if (trigger) {
+                    trigger.addEventListener('click', () => {
+                        const mobileMenu = document.getElementById('mobile-menu');
+                        if (mobileMenu) mobileMenu.classList.add('hidden');
+                        resetBpmCounter();
+                        openModal('bpm-modal');
+                    });
+                }
+            });
+        }
+
+        /* ================================================================
          * INITIALISIERUNG & EVENT-LISTENER
          * ================================================================ */
         function initApp() {
@@ -3220,7 +3485,7 @@
                 });
             });
 
-            ['submit-event-modal', 'whatsapp-modal'].forEach((modalId) => {
+            ['submit-event-modal', 'whatsapp-modal', 'bpm-modal'].forEach((modalId) => {
                 const backdrop = document.getElementById(modalId);
                 if (backdrop) {
                     backdrop.addEventListener('click', (e) => {
@@ -3228,6 +3493,16 @@
                     });
                 }
             });
+
+            // Escape-Taste schließt offene Dialoge
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    ['submit-event-modal', 'whatsapp-modal', 'bpm-modal'].forEach(closeModal);
+                }
+            });
+
+            // BPM-Zähler initialisieren
+            initBpmCounter();
 
             // Formular 1: Veranstaltung / Kurs melden
             const submitEventForm = document.getElementById('submit-event-form');

@@ -129,6 +129,10 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 
     <style>
+        html, body {
+            overflow-x: clip;
+            max-width: 100%;
+        }
         body {
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
         }
@@ -513,7 +517,7 @@
 
                             <!-- Inhalt des aktuellen Highlights -->
                             <div id="hero-highlight-content" class="min-h-[195px] rounded-2xl bg-slate-50 dark:bg-wcsNavy-950/60 border border-slate-200/80 dark:border-white/10 p-4 sm:p-5 flex flex-col justify-between">
-                                <p class="text-sm text-slate-500 dark:text-slate-400">Veranstaltungen werden aus dem Live-Kalender geladen…</p>
+                                <p class="text-sm text-slate-500 dark:text-slate-400">Lade...</p>
                             </div>
                         </div>
                     </div>
@@ -524,7 +528,7 @@
         <!-- ================================================================
              VERANSTALTUNGEN, MONATSKALENDER & INTERAKTIVE EVENT-KARTE
              ================================================================ -->
-        <section id="veranstaltungen" class="py-12 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 scroll-mt-24">
+        <section id="veranstaltungen" class="py-12 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5 sm:space-y-6 scroll-mt-24">
             <!-- Abschnitts-Kopf & Live-Status -->
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div class="space-y-1.5">
@@ -540,7 +544,7 @@
                 <div class="flex flex-wrap items-center gap-2">
                     <div id="sheet-status-badge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white dark:bg-wcsNavy-800 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300">
                         <span id="sheet-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                        <span id="sheet-status-text">Verbinden…</span>
+                        <span id="sheet-status-text">Lade...</span>
                     </div>
 
                     <button
@@ -583,84 +587,179 @@
             </div>
 
             <!-- Filter-Box -->
-            <div class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-slate-200/80 dark:border-slate-700/80 shadow-sm p-4 sm:p-5 space-y-4">
-                <!-- Zeile 1: Kategorie-Tabs + Freitextsuche -->
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                    <div id="category-tabs" class="flex flex-wrap gap-1.5">
-                        <button type="button" data-cat="all" class="cat-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-wcsPink-500 text-white shadow-sm transition-colors cursor-pointer">Alle Kategorien</button>
-                        <button type="button" data-cat="party" class="cat-tab px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-wcsNavy-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer">Partys</button>
-                        <button type="button" data-cat="kurs" class="cat-tab px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-wcsNavy-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer">Kurse</button>
-                        <button type="button" data-cat="workshop" class="cat-tab px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-wcsNavy-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer">Workshops</button>
-                        <button type="button" data-cat="sonstiges" class="cat-tab px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-wcsNavy-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer">Sonstiges</button>
+            <div class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-slate-200/80 dark:border-slate-700/80 shadow-sm p-3.5 sm:p-5 space-y-3 sm:space-y-4">
+                <!-- Zeile 1: Kategorie-Tabs (auf allen Geräten direkt sichtbar) -->
+                <div id="category-tabs" class="flex flex-wrap gap-1.5">
+                    <button type="button" data-cat="all" class="cat-tab px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-bold bg-wcsPink-500 text-white shadow-sm transition-colors cursor-pointer">Alle Kategorien</button>
+                    <button type="button" data-cat="party" class="cat-tab px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-wcsNavy-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer">Partys</button>
+                    <button type="button" data-cat="kurs" class="cat-tab px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-wcsNavy-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer">Kurse</button>
+                    <button type="button" data-cat="workshop" class="cat-tab px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-wcsNavy-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer">Workshops</button>
+                    <button type="button" data-cat="sonstiges" class="cat-tab px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-wcsNavy-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer">Sonstiges</button>
+                </div>
+
+                <!-- Mobil-Kompaktzeile (< sm): Städte-Dropdown + Button für weitere Filter -->
+                <div class="flex sm:hidden items-center gap-2">
+                    <div class="flex-1 min-w-0">
+                        <label for="city-filter-select" class="sr-only">Stadt / Ort</label>
+                        <select
+                            id="city-filter-select"
+                            aria-label="Nach Stadt filtern"
+                            class="w-full px-3 py-2 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-wcsPink-500"
+                        >
+                            <option value="">Lade...</option>
+                        </select>
                     </div>
 
-                    <div class="relative w-full lg:w-72">
-                        <input
-                            type="search"
-                            id="event-search-input"
-                            placeholder="Titel, Ort oder Verein suchen…"
-                            class="w-full pl-9 pr-3.5 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-wcsPink-500"
-                        />
-                        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                    <button
+                        type="button"
+                        id="toggle-more-filters-btn"
+                        aria-expanded="false"
+                        aria-controls="secondary-filters-panel"
+                        class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-wcsNavy-900 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 hover:border-wcsPink-500 transition-colors cursor-pointer"
+                    >
+                        <svg class="w-3.5 h-3.5 text-wcsPink-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75" />
                         </svg>
+                        <span>Mehr Filter</span>
+                        <span id="more-filters-badge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-extrabold leading-none bg-wcsPink-500 text-white">0</span>
+                        <svg id="more-filters-chevron" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Sekundärfilter (auf Smartphone einklappbar, ab Tablet/Desktop immer sichtbar) -->
+                <div id="secondary-filters-panel" class="hidden sm:block pt-2.5 sm:pt-0 border-t border-slate-100 dark:border-slate-700/70 sm:border-t-0">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 items-end">
+                        <div>
+                            <label for="event-search-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                                Suche
+                            </label>
+                            <div class="relative">
+                                <input
+                                    type="search"
+                                    id="event-search-input"
+                                    placeholder="Titel, Ort oder Verein…"
+                                    class="w-full pl-9 pr-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-wcsPink-500"
+                                />
+                                <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="radius-filter" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                                Umkreis ab Hannover
+                            </label>
+                            <select
+                                id="radius-filter"
+                                class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-wcsPink-500"
+                            >
+                                <option value="">Gesamter Umkreis (alle Orte)</option>
+                                <option value="0">Nur direkt in Hannover (0 km)</option>
+                                <option value="20">Bis 20 km (inkl. Garbsen, Gehrden)</option>
+                                <option value="40">Bis 40 km (inkl. Burgdorf, Neustadt, Hildesheim)</option>
+                                <option value="70">Bis 70 km (inkl. Hameln, Braunschweig)</option>
+                                <option value="100">Bis 100 km (inkl. Bielefeld)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="club-filter" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                                Verein / Veranstalter
+                            </label>
+                            <select
+                                id="club-filter"
+                                class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-wcsPink-500"
+                            >
+                                <option value="all">Lade...</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <button
+                                type="button"
+                                id="reset-filters-btn"
+                                class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-wcsNavy-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700 transition-colors cursor-pointer truncate"
+                            >
+                                Filter zurücksetzen (alle Städte)
+                            </button>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Zeile 2: 3-Spalten-Filter (Umkreis, Verein/Veranstalter, Filter zurücksetzen) -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div>
-                        <label for="radius-filter" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
-                            Umkreis ab Hannover
-                        </label>
-                        <select
-                            id="radius-filter"
-                            class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-wcsPink-500"
-                        >
-                            <option value="">Gesamter Umkreis (alle Orte)</option>
-                            <option value="0">Nur direkt in Hannover (0 km)</option>
-                            <option value="20">Bis 20 km (inkl. Garbsen, Gehrden)</option>
-                            <option value="40">Bis 40 km (inkl. Burgdorf, Neustadt, Hildesheim)</option>
-                            <option value="70">Bis 70 km (inkl. Hameln, Braunschweig)</option>
-                            <option value="100">Bis 100 km (inkl. Bielefeld)</option>
-                        </select>
+                <!-- Zeile 3: Städte-Pills ab Tablet/Desktop (sm:block, auf Smartphone im Dropdown oben) -->
+                <div class="hidden sm:block pt-2 border-t border-slate-100 dark:border-slate-700/70">
+                    <div id="city-filter-pills" class="flex flex-wrap gap-1.5">
+                        <span class="px-3 py-1.5 rounded-xl text-xs font-medium text-slate-500 dark:text-slate-400">Lade...</span>
                     </div>
-
-                    <div>
-                        <label for="club-filter" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
-                            Verein / Veranstalter
-                        </label>
-                        <select
-                            id="club-filter"
-                            class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-wcsPink-500"
-                        >
-                            <option value="all">Alle Vereine &amp; Veranstalter</option>
-                        </select>
-                    </div>
-
-                    <div class="flex items-end">
-                        <button
-                            type="button"
-                            id="reset-filters-btn"
-                            class="w-full px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-wcsNavy-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700 transition-colors cursor-pointer"
-                        >
-                            Filter zurücksetzen (alle Städte)
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Zeile 3: Städte-Pills (Standard: Hannover) -->
-                <div class="pt-1 border-t border-slate-100 dark:border-slate-700/70">
-                    <div id="city-filter-pills" class="flex flex-wrap gap-1.5"></div>
                 </div>
             </div>
 
-            <!-- Hauptbereich: Links Kalender + Event-Karte | Rechts Veranstaltungsliste -->
+            <!-- Mobile 3er-Tab-Leiste (< lg): Direkter Wechsel zwischen Liste, Kalender & Event-Karte -->
+            <div
+                id="mobile-view-tabs"
+                role="tablist"
+                aria-label="Ansicht wechseln"
+                class="lg:hidden grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl bg-slate-200/75 dark:bg-wcsNavy-800 border border-slate-200/80 dark:border-slate-700/80"
+            >
+                <button
+                    type="button"
+                    role="tab"
+                    id="mobile-tab-list"
+                    data-mobile-view="list"
+                    aria-selected="true"
+                    aria-controls="events-list-panel"
+                    class="mobile-view-tab flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer bg-wcsPink-500 text-white shadow-sm"
+                >
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0ZM3.75 12h.007v.008H3.75V12Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm-.375 5.25h.007v.008H3.75v-.008Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
+                    </svg>
+                    <span>Liste</span>
+                    <span id="mobile-tab-list-count" class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold leading-none bg-white/20 text-white">…</span>
+                </button>
+
+                <button
+                    type="button"
+                    role="tab"
+                    id="mobile-tab-calendar"
+                    data-mobile-view="calendar"
+                    aria-selected="false"
+                    aria-controls="calendar-panel"
+                    class="mobile-view-tab flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer text-slate-700 dark:text-slate-200 hover:bg-white/60 dark:hover:bg-wcsNavy-900/60"
+                >
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
+                    </svg>
+                    <span>Kalender</span>
+                    <span id="mobile-tab-calendar-dot" class="hidden w-2 h-2 rounded-full bg-wcsPink-500 shrink-0" title="Tagesfilter aktiv"></span>
+                </button>
+
+                <button
+                    type="button"
+                    role="tab"
+                    id="mobile-tab-map"
+                    data-mobile-view="map"
+                    aria-selected="false"
+                    aria-controls="event-karte"
+                    class="mobile-view-tab flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer text-slate-700 dark:text-slate-200 hover:bg-white/60 dark:hover:bg-wcsNavy-900/60"
+                >
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
+                    </svg>
+                    <span>Karte</span>
+                    <span id="mobile-tab-map-count" class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold leading-none bg-slate-300/80 dark:bg-wcsNavy-900 text-slate-700 dark:text-slate-300">…</span>
+                </button>
+            </div>
+
+            <!-- Hauptbereich: Mobil über 3er-Tab-Leiste umschaltbar | Desktop (lg+): Links Kalender + Karte, Rechts Liste -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 <!-- Linke Spalte: Monatskalender + ungefilterte Event-Karte direkt darunter -->
-                <div class="lg:col-span-5 space-y-6">
+                <div id="events-left-col" class="hidden lg:block lg:col-span-5 space-y-6">
                     <!-- Monatskalender -->
-                    <div class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-slate-200/80 dark:border-slate-700/80 shadow-sm p-4 sm:p-5 space-y-4">
+                    <div id="calendar-panel" class="hidden lg:block rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-slate-200/80 dark:border-slate-700/80 shadow-sm p-4 sm:p-5 space-y-4">
                         <div class="flex items-center justify-between gap-2">
                             <h3 id="calendar-month-label" class="text-base sm:text-lg font-extrabold text-wcsNavy-800 dark:text-white">
                                 Kalender
@@ -708,17 +807,24 @@
                         </div>
 
                         <!-- Tages-Zellen -->
-                        <div id="calendar-days-grid" class="grid grid-cols-7 gap-1"></div>
+                        <div id="calendar-days-grid" class="grid grid-cols-7 gap-1">
+                            <div class="col-span-7 py-14 text-center text-sm font-medium text-slate-500 dark:text-slate-400">Lade...</div>
+                        </div>
 
                         <!-- Aktiver Tagesfilter -->
-                        <div id="selected-date-banner" class="hidden items-center justify-between gap-2 px-3 py-2 rounded-xl bg-wcsPink-50 dark:bg-wcsPink-900/30 border border-wcsPink-200 dark:border-wcsPink-800 text-xs font-semibold text-wcsPink-700 dark:text-wcsPink-200">
+                        <div id="selected-date-banner" class="hidden flex-wrap items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-wcsPink-50 dark:bg-wcsPink-900/30 border border-wcsPink-200 dark:border-wcsPink-800 text-xs font-semibold text-wcsPink-700 dark:text-wcsPink-200">
                             <span id="selected-date-text"></span>
-                            <button type="button" id="clear-date-btn" class="underline hover:no-underline cursor-pointer">Alle Tage zeigen</button>
+                            <div class="flex items-center gap-2.5">
+                                <button type="button" id="cal-goto-list-btn" class="lg:hidden px-2.5 py-1 rounded-lg bg-wcsPink-500 hover:bg-wcsPink-600 text-white text-[11px] font-bold transition-colors cursor-pointer">
+                                    Liste öffnen →
+                                </button>
+                                <button type="button" id="clear-date-btn" class="underline hover:no-underline cursor-pointer">Alle Tage zeigen</button>
+                            </div>
                         </div>
                     </div>
 
                     <!-- Interaktive Event-Karte (ungefiltert alle verfügbaren Events + Google-Maps-Absprung) -->
-                    <div id="event-karte" class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-slate-200/80 dark:border-slate-700/80 shadow-sm p-4 sm:p-5 space-y-3.5 scroll-mt-24">
+                    <div id="event-karte" class="hidden lg:block rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-slate-200/80 dark:border-slate-700/80 shadow-sm p-4 sm:p-5 space-y-3.5 scroll-mt-24">
                         <div class="flex items-start justify-between gap-2">
                             <div>
                                 <div class="flex items-center gap-2">
@@ -732,7 +838,7 @@
                                 </p>
                             </div>
                             <span id="map-event-count" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-wcsNavy-900 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
-                                Lädt…
+                                Lade...
                             </span>
                         </div>
 
@@ -779,6 +885,13 @@
                                 role="region"
                                 aria-label="Interaktive Karte mit allen West Coast Swing Veranstaltungen in Hannover und Region"
                             ></div>
+                            <!-- Lade-Overlay während Daten aus dem Google Sheet geladen werden -->
+                            <div
+                                id="map-loading-overlay"
+                                class="absolute inset-0 z-30 flex items-center justify-center bg-slate-100/80 dark:bg-wcsNavy-900/80 backdrop-blur-[2px] text-sm font-semibold text-slate-600 dark:text-slate-300"
+                            >
+                                Lade...
+                            </div>
                         </div>
 
                         <!-- Legende & Hinweis -->
@@ -795,10 +908,10 @@
                 </div>
 
                 <!-- Rechte Spalte: Veranstaltungs- & Kursliste -->
-                <div class="lg:col-span-7 space-y-4">
+                <div id="events-list-panel" class="block lg:block lg:col-span-7 space-y-4">
                     <div class="flex items-center justify-between gap-2 px-1">
                         <p id="results-summary-text" class="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300">
-                            Lade Veranstaltungen…
+                            Lade...
                         </p>
                         <button
                             type="button"
@@ -809,7 +922,17 @@
                         </button>
                     </div>
 
-                    <div id="events-list-container" class="space-y-4"></div>
+                    <!-- Mobiler Hinweis, falls im Kalender ein bestimmter Tag gefiltert wurde -->
+                    <div id="list-selected-date-banner" class="hidden lg:hidden items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-wcsPink-50 dark:bg-wcsPink-900/30 border border-wcsPink-200 dark:border-wcsPink-800 text-xs font-semibold text-wcsPink-700 dark:text-wcsPink-200">
+                        <span id="list-selected-date-text"></span>
+                        <button type="button" id="list-clear-date-btn" class="underline hover:no-underline cursor-pointer shrink-0">Alle Tage zeigen</button>
+                    </div>
+
+                    <div id="events-list-container" class="space-y-4">
+                        <div class="rounded-3xl bg-white dark:bg-wcsNavy-800/80 border border-slate-200/80 dark:border-slate-700/80 p-8 text-center text-sm text-slate-500 dark:text-slate-400">
+                            Lade...
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -950,7 +1073,7 @@
                                     <strong class="text-slate-700 dark:text-slate-200">Zugriffsstatistiken (Umami):</strong> Zur datensparsamen Reichweitenmessung nutzt diese Webseite <em>Umami Analytics</em>. Dabei werden <strong>keine Cookies</strong> gesetzt und keine personenbezogenen Nutzerprofile erstellt; es werden lediglich anonymisierte, aggregierte Nutzungsdaten (z.&nbsp;B. Seitenaufrufe, Gerätetyp und verweisende Webseite) erfasst.
                                 </p>
                                 <p>
-                                    <strong class="text-slate-700 dark:text-slate-200">Interaktive Karte &amp; Google Maps:</strong> Zur Anzeige der regionalen Veranstaltungskarte werden Kartenkacheln über OpenStreetMap / CARTO sowie bei Bedarf Adresskoordinaten über Nominatim geladen. Über die Schaltflächen „In Google Maps“ bzw. „Route“ verlässt du diese Webseite und wechselst direkt zum externen Dienst Google Maps.
+                                    <strong class="text-slate-700 dark:text-slate-200">Interaktive Karte &amp; Google Maps:</strong> Zur Anzeige der regionalen Veranstaltungskarte werden Kartenkacheln über OpenStreetMap sowie bei Bedarf Adresskoordinaten über Nominatim geladen. Über die Schaltflächen „In Google Maps“ bzw. „Route“ verlässt du diese Webseite und wechselst direkt zum externen Dienst Google Maps.
                                 </p>
                             </div>
                         </div>
@@ -1397,7 +1520,7 @@
         const GEOCODE_CACHE_KEY = 'wcs-geocode-cache-v1';
 
         /* ================================================================
-         * ZENTRALER ANWENDUNGSZUSTAND (Standard: Hannover)
+         * ZENTRALER ANWENDUNGSZUSTAND (Standard: Hannover, Mobil-Ansicht: Liste)
          * ================================================================ */
         const state = {
             events: [],
@@ -1411,6 +1534,8 @@
             club: 'all',
             search: '',
             selectedDate: null,
+            mobileView: 'list',
+            mobileFiltersOpen: false,
             calYear: new Date().getFullYear(),
             calMonth: new Date().getMonth(),
             heroCity: 'hannover',
@@ -1586,6 +1711,162 @@
                 dot.classList.add('bg-rose-500');
             } else {
                 dot.classList.add('bg-amber-400', 'animate-pulse');
+            }
+        }
+
+        /* ================================================================
+         * MOBILE 3ER-TAB-STEUERUNG (LISTE | KALENDER | KARTE)
+         * ================================================================ */
+        function setMobileView(view) {
+            const validViews = ['list', 'calendar', 'map'];
+            const nextView = validViews.indexOf(view) !== -1 ? view : 'list';
+            state.mobileView = nextView;
+
+            const leftCol = document.getElementById('events-left-col');
+            const calPanel = document.getElementById('calendar-panel');
+            const mapPanel = document.getElementById('event-karte');
+            const listPanel = document.getElementById('events-list-panel');
+
+            // Desktop bleibt dank lg:block auf allen Containern stets im 2-Spalten-Layout
+            if (leftCol) {
+                leftCol.classList.toggle('hidden', nextView === 'list');
+                leftCol.classList.toggle('block', nextView !== 'list');
+            }
+            if (calPanel) {
+                calPanel.classList.toggle('hidden', nextView !== 'calendar');
+                calPanel.classList.toggle('block', nextView === 'calendar');
+            }
+            if (mapPanel) {
+                mapPanel.classList.toggle('hidden', nextView !== 'map');
+                mapPanel.classList.toggle('block', nextView === 'map');
+            }
+            if (listPanel) {
+                listPanel.classList.toggle('hidden', nextView !== 'list');
+                listPanel.classList.toggle('block', nextView === 'list');
+            }
+
+            // Tab-Buttons und Badges visuell aktualisieren
+            document.querySelectorAll('.mobile-view-tab').forEach((btn) => {
+                const isActive = btn.getAttribute('data-mobile-view') === nextView;
+                btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+                btn.className =
+                    'mobile-view-tab flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-xl text-xs transition-all cursor-pointer ' +
+                    (isActive
+                        ? 'font-bold bg-wcsPink-500 text-white shadow-sm'
+                        : 'font-semibold text-slate-700 dark:text-slate-200 hover:bg-white/60 dark:hover:bg-wcsNavy-900/60');
+            });
+
+            const listCountBadge = document.getElementById('mobile-tab-list-count');
+            if (listCountBadge) {
+                listCountBadge.className =
+                    'px-1.5 py-0.5 rounded-full text-[10px] font-extrabold leading-none ' +
+                    (nextView === 'list'
+                        ? 'bg-white/20 text-white'
+                        : 'bg-slate-300/80 dark:bg-wcsNavy-900 text-slate-700 dark:text-slate-300');
+            }
+
+            const mapCountBadge = document.getElementById('mobile-tab-map-count');
+            if (mapCountBadge) {
+                mapCountBadge.className =
+                    'px-1.5 py-0.5 rounded-full text-[10px] font-extrabold leading-none ' +
+                    (nextView === 'map'
+                        ? 'bg-white/20 text-white'
+                        : 'bg-slate-300/80 dark:bg-wcsNavy-900 text-slate-700 dark:text-slate-300');
+            }
+
+            const calDot = document.getElementById('mobile-tab-calendar-dot');
+            if (calDot) {
+                calDot.className =
+                    (state.selectedDate ? 'inline-block' : 'hidden') +
+                    ' w-2 h-2 rounded-full shrink-0 ' +
+                    (nextView === 'calendar' ? 'bg-white' : 'bg-wcsPink-500');
+            }
+
+            // Leaflet-Karte beim Öffnen im Mobil-Tab sauber neu vermessen, damit keine grauen Kacheln entstehen
+            if (nextView === 'map' && state.mapInstance) {
+                requestAnimationFrame(() => {
+                    if (!state.mapInstance) return;
+                    state.mapInstance.invalidateSize();
+                    if (!state.mapUserInteracted && !state.isLoading) {
+                        fitMapToEvents(false);
+                    }
+                });
+                setTimeout(() => {
+                    if (state.mapInstance) {
+                        state.mapInstance.invalidateSize();
+                        if (!state.mapUserInteracted && !state.isLoading) {
+                            fitMapToEvents(false);
+                        }
+                    }
+                }, 180);
+            }
+        }
+
+        function updateMobileTabIndicators(filteredCount) {
+            const listCountEl = document.getElementById('mobile-tab-list-count');
+            if (listCountEl) {
+                if (state.isLoading) {
+                    listCountEl.textContent = '…';
+                } else if (state.loadError) {
+                    listCountEl.textContent = '!';
+                } else {
+                    listCountEl.textContent = String(filteredCount);
+                }
+            }
+
+            const mapCountEl = document.getElementById('mobile-tab-map-count');
+            if (mapCountEl) {
+                mapCountEl.textContent = state.isLoading ? '…' : String(state.events.length);
+            }
+
+            const calDot = document.getElementById('mobile-tab-calendar-dot');
+            if (calDot) {
+                calDot.className =
+                    (state.selectedDate ? 'inline-block' : 'hidden') +
+                    ' w-2 h-2 rounded-full shrink-0 ' +
+                    (state.mobileView === 'calendar' ? 'bg-white' : 'bg-wcsPink-500');
+            }
+        }
+
+        function setMobileFiltersOpen(isOpen) {
+            state.mobileFiltersOpen = Boolean(isOpen);
+            const panel = document.getElementById('secondary-filters-panel');
+            const toggleBtn = document.getElementById('toggle-more-filters-btn');
+            const chevron = document.getElementById('more-filters-chevron');
+
+            if (panel) {
+                panel.classList.toggle('hidden', !state.mobileFiltersOpen);
+                panel.classList.toggle('block', state.mobileFiltersOpen);
+            }
+            if (toggleBtn) {
+                toggleBtn.setAttribute('aria-expanded', state.mobileFiltersOpen ? 'true' : 'false');
+            }
+            if (chevron) {
+                chevron.classList.toggle('rotate-180', state.mobileFiltersOpen);
+            }
+        }
+
+        function updateMoreFiltersBadge() {
+            const badge = document.getElementById('more-filters-badge');
+            const toggleBtn = document.getElementById('toggle-more-filters-btn');
+            if (!badge) return;
+
+            let activeCount = 0;
+            if (state.search) activeCount += 1;
+            if (state.maxRadius !== null) activeCount += 1;
+            if (state.club !== 'all') activeCount += 1;
+
+            if (activeCount > 0) {
+                badge.textContent = String(activeCount);
+                badge.classList.remove('hidden');
+                if (toggleBtn) {
+                    toggleBtn.classList.add('border-wcsPink-500/70', 'bg-wcsPink-50', 'dark:bg-wcsPink-900/20');
+                }
+            } else {
+                badge.classList.add('hidden');
+                if (toggleBtn) {
+                    toggleBtn.classList.remove('border-wcsPink-500/70', 'bg-wcsPink-50', 'dark:bg-wcsPink-900/20');
+                }
             }
         }
 
@@ -2093,8 +2374,15 @@
             state.isLoading = true;
             state.loadError = null;
             state.diagnostics = [];
-            setSheetStatus('loading', 'Verbinden…');
+            setSheetStatus('loading', 'Lade...');
             updateCsvExportButtonState();
+            updateMobileTabIndicators(0);
+
+            // Alle Google-Sheet-abhängigen Bereiche sofort in den "Lade..."-Zustand versetzen
+            populateClubFilter();
+            renderAll();
+            renderEventsMap(false);
+
             let rawRows = null;
             const diagnosticErrors = [];
             const encodedId = encodeURIComponent(GOOGLE_SHEET_ID);
@@ -2202,6 +2490,7 @@
                     'Prüfe in Google Sheets unter „Freigeben → Allgemeiner Zugriff“, ob „Jeder, der über den Link verfügt (Betrachter)“ aktiv ist — oder ob die neue Version von Code.gs (inkl. doGet) in Apps Script bereitgestellt wurde.';
                 setSheetStatus('error', 'Laden fehlgeschlagen');
                 updateCsvExportButtonState();
+                populateClubFilter();
                 renderAll();
                 renderEventsMap(false);
                 return;
@@ -2305,6 +2594,12 @@
             const selectEl = document.getElementById('club-filter');
             if (!selectEl) return;
 
+            if (state.isLoading) {
+                selectEl.innerHTML = '<option value="all">Lade...</option>';
+                selectEl.value = 'all';
+                return;
+            }
+
             const clubs = new Set();
             state.events.forEach((ev) => {
                 if (ev.veranstalter) clubs.add(ev.veranstalter);
@@ -2371,7 +2666,18 @@
 
         function renderCityFilterPills() {
             const container = document.getElementById('city-filter-pills');
-            if (!container) return;
+            const selectEl = document.getElementById('city-filter-select');
+
+            if (state.isLoading) {
+                if (selectEl) {
+                    selectEl.innerHTML = '<option value="">Lade...</option>';
+                    selectEl.value = '';
+                }
+                if (container) {
+                    container.innerHTML = '<span class="px-3 py-1.5 rounded-xl text-xs font-medium text-slate-500 dark:text-slate-400">Lade...</span>';
+                }
+                return;
+            }
 
             const counts = new Map();
             state.events.forEach((ev) => {
@@ -2391,6 +2697,20 @@
                 if (dA !== dB) return dA - dB;
                 return formatCityDisplayName(a[0], '').localeCompare(formatCityDisplayName(b[0], ''), 'de');
             });
+
+            // 1. Mobile Städte-Dropdown (< sm) synchron mit Live-Zählern befüllen
+            if (selectEl) {
+                let optionsHtml = '<option value="all">Alle Städte (' + state.events.length + ')</option>';
+                cities.forEach(([cityKey, count]) => {
+                    const label = formatCityDisplayName(cityKey, '');
+                    optionsHtml += '<option value="' + escapeHtml(cityKey) + '">' + escapeHtml(label) + ' (' + count + ')</option>';
+                });
+                selectEl.innerHTML = optionsHtml;
+                selectEl.value = state.city === 'all' || counts.has(state.city) ? state.city : 'all';
+            }
+
+            // 2. Tablet/Desktop Städte-Pills (ab sm:) rendern
+            if (!container) return;
 
             const allActive = state.city === 'all';
             let html =
@@ -2424,6 +2744,12 @@
             const pillsContainer = document.getElementById('hero-city-pills');
             const contentContainer = document.getElementById('hero-highlight-content');
             if (!pillsContainer || !contentContainer) return;
+
+            if (state.isLoading) {
+                pillsContainer.innerHTML = '';
+                contentContainer.innerHTML = '<p class="text-sm text-slate-500 dark:text-slate-400">Lade...</p>';
+                return;
+            }
 
             const availableCities = new Set(['hannover']);
             state.events.forEach((ev) => {
@@ -2461,11 +2787,6 @@
                     renderHeroHighlights();
                 });
             });
-
-            if (state.isLoading) {
-                contentContainer.innerHTML = '<p class="text-sm text-slate-500 dark:text-slate-400">Lade Highlights aus dem Google Sheet…</p>';
-                return;
-            }
 
             if (state.loadError) {
                 contentContainer.innerHTML =
@@ -2545,19 +2866,24 @@
             const gridEl = document.getElementById('calendar-days-grid');
             const bannerEl = document.getElementById('selected-date-banner');
             const bannerTextEl = document.getElementById('selected-date-text');
+            const gotoListBtn = document.getElementById('cal-goto-list-btn');
+            const listBannerEl = document.getElementById('list-selected-date-banner');
+            const listBannerTextEl = document.getElementById('list-selected-date-text');
             if (!labelEl || !gridEl) return;
 
             labelEl.textContent = MONTH_NAMES_DE[state.calMonth] + ' ' + state.calYear;
 
-            if (bannerEl && bannerTextEl) {
-                if (state.selectedDate) {
-                    bannerEl.classList.remove('hidden');
-                    bannerEl.classList.add('flex');
-                    bannerTextEl.textContent = 'Tag gewählt: ' + formatDateDe(state.selectedDate);
-                } else {
+            if (state.isLoading) {
+                if (bannerEl) {
                     bannerEl.classList.add('hidden');
                     bannerEl.classList.remove('flex');
                 }
+                if (listBannerEl) {
+                    listBannerEl.classList.add('hidden');
+                    listBannerEl.classList.remove('flex');
+                }
+                gridEl.innerHTML = '<div class="col-span-7 py-14 text-center text-sm font-medium text-slate-500 dark:text-slate-400">Lade...</div>';
+                return;
             }
 
             const relevantEvents = getFilteredEvents(true);
@@ -2567,6 +2893,34 @@
                 if (!eventsByDay.has(ev.datum)) eventsByDay.set(ev.datum, []);
                 eventsByDay.get(ev.datum).push(ev);
             });
+
+            if (bannerEl && bannerTextEl) {
+                if (state.selectedDate) {
+                    const dayCount = (eventsByDay.get(state.selectedDate) || []).length;
+                    bannerEl.classList.remove('hidden');
+                    bannerEl.classList.add('flex');
+                    bannerTextEl.textContent = 'Tag gewählt: ' + formatDateDe(state.selectedDate);
+                    if (gotoListBtn) {
+                        gotoListBtn.textContent = dayCount === 1
+                            ? '1 Treffer ansehen →'
+                            : dayCount + ' Treffer ansehen →';
+                    }
+                } else {
+                    bannerEl.classList.add('hidden');
+                    bannerEl.classList.remove('flex');
+                }
+            }
+
+            if (listBannerEl && listBannerTextEl) {
+                if (state.selectedDate) {
+                    listBannerEl.classList.remove('hidden');
+                    listBannerEl.classList.add('flex');
+                    listBannerTextEl.textContent = 'Tagesfilter aktiv: ' + formatDateDe(state.selectedDate);
+                } else {
+                    listBannerEl.classList.add('hidden');
+                    listBannerEl.classList.remove('flex');
+                }
+            }
 
             const firstOfMonth = new Date(state.calYear, state.calMonth, 1);
             const startOffset = (firstOfMonth.getDay() + 6) % 7;
@@ -2632,16 +2986,18 @@
             if (!container) return;
 
             if (state.isLoading) {
-                if (summaryEl) summaryEl.textContent = 'Lade Veranstaltungen…';
+                if (summaryEl) summaryEl.textContent = 'Lade...';
+                updateMobileTabIndicators(0);
                 container.innerHTML =
                     '<div class="rounded-3xl bg-white dark:bg-wcsNavy-800/80 border border-slate-200/80 dark:border-slate-700/80 p-8 text-center text-sm text-slate-500 dark:text-slate-400">' +
-                        'Termine und Kurse werden aus dem Google Sheet geladen…' +
+                        'Lade...' +
                     '</div>';
                 return;
             }
 
             if (state.loadError) {
                 if (summaryEl) summaryEl.textContent = 'Verbindung zum Google Sheet prüfen';
+                updateMobileTabIndicators(0);
                 const sheetDirectUrl = 'https://docs.google.com/spreadsheets/d/' + encodeURIComponent(GOOGLE_SHEET_ID) + '/edit';
                 const savedScriptUrl = getActiveAppsScriptUrl();
                 const diagLines = state.diagnostics.map((d) => '• ' + escapeHtml(d)).join('<br />');
@@ -2703,6 +3059,8 @@
             }
 
             const filtered = getFilteredEvents(false);
+            updateMobileTabIndicators(filtered.length);
+
             if (summaryEl) {
                 const cityLabel = state.city === 'all' ? 'alle Städte' : formatCityDisplayName(state.city, '');
                 summaryEl.textContent = filtered.length + (filtered.length === 1 ? ' Eintrag' : ' Einträge') + ' angezeigt (' + cityLabel + ')';
@@ -2792,9 +3150,11 @@
             const radiusEl = document.getElementById('radius-filter');
             const clubEl = document.getElementById('club-filter');
             const searchEl = document.getElementById('event-search-input');
+            const citySelectEl = document.getElementById('city-filter-select');
             if (radiusEl) radiusEl.value = '';
             if (clubEl) clubEl.value = 'all';
             if (searchEl) searchEl.value = '';
+            if (citySelectEl) citySelectEl.value = 'all';
 
             updateCategoryTabStyles();
             renderAll();
@@ -2803,7 +3163,7 @@
         function updateCategoryTabStyles() {
             document.querySelectorAll('.cat-tab').forEach((tab) => {
                 const isActive = tab.getAttribute('data-cat') === state.category;
-                tab.className = 'cat-tab px-3.5 py-2 rounded-xl text-xs transition-colors cursor-pointer ' +
+                tab.className = 'cat-tab px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs transition-colors cursor-pointer ' +
                     (isActive
                         ? 'font-bold bg-wcsPink-500 text-white shadow-sm'
                         : 'font-semibold bg-slate-100 dark:bg-wcsNavy-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800');
@@ -2815,6 +3175,7 @@
             renderCityFilterPills();
             renderCalendar();
             renderEventsList();
+            updateMoreFiltersBadge();
         }
 
         /* ================================================================
@@ -2965,14 +3326,24 @@
                 updateGoogleMapsJumpLink();
 
                 if (typeof ResizeObserver !== 'undefined') {
+                    let wasHidden = container.offsetWidth === 0 || container.offsetHeight === 0;
                     const ro = new ResizeObserver(() => {
-                        if (state.mapInstance) state.mapInstance.invalidateSize();
+                        const isVisible = container.offsetWidth > 0 && container.offsetHeight > 0;
+                        if (state.mapInstance && isVisible) {
+                            state.mapInstance.invalidateSize();
+                            if (wasHidden && !state.mapUserInteracted && !state.isLoading) {
+                                fitMapToEvents(false);
+                            }
+                        }
+                        wasHidden = !isVisible;
                     });
                     ro.observe(container);
                 }
 
                 setTimeout(() => {
-                    if (state.mapInstance) state.mapInstance.invalidateSize();
+                    if (state.mapInstance && container.offsetWidth > 0) {
+                        state.mapInstance.invalidateSize();
+                    }
                 }, 250);
             } catch (err) {}
         }
@@ -2986,6 +3357,11 @@
         function fitMapToEvents(forceFit) {
             if (!state.mapInstance || typeof window.L === 'undefined') return;
             if (!forceFit && state.mapUserInteracted) return;
+
+            const container = document.getElementById('events-map-container');
+            if (container && (container.offsetWidth === 0 || container.offsetHeight === 0)) {
+                return;
+            }
 
             const latLngs = [];
             state.events.forEach((ev) => {
@@ -3068,6 +3444,25 @@
 
         function renderEventsMap(shouldFitBounds) {
             const countBadge = document.getElementById('map-event-count');
+            const mapTabCount = document.getElementById('mobile-tab-map-count');
+            const loadingOverlay = document.getElementById('map-loading-overlay');
+
+            if (loadingOverlay) {
+                loadingOverlay.classList.toggle('hidden', !state.isLoading);
+            }
+
+            if (mapTabCount) {
+                mapTabCount.textContent = state.isLoading ? '…' : String(state.events.length);
+            }
+
+            if (state.isLoading) {
+                if (countBadge) countBadge.textContent = 'Lade...';
+                if (state.mapMarkersLayer) {
+                    state.mapMarkersLayer.clearLayers();
+                }
+                return;
+            }
+
             if (!state.mapInstance || !state.mapMarkersLayer || typeof window.L === 'undefined') {
                 if (countBadge) countBadge.textContent = state.events.length + ' Events';
                 return;
@@ -3165,7 +3560,7 @@
                             state.geocodeCache[query] = null;
                         }
                         saveGeocodeCache();
-                        if (updatedAny) {
+                        if (updatedAny && !state.isLoading) {
                             renderEventsMap(false);
                         }
                     }
@@ -3177,7 +3572,7 @@
             }
 
             state.geocodeQueueActive = false;
-            if (updatedAny && !state.mapUserInteracted) {
+            if (updatedAny && !state.mapUserInteracted && !state.isLoading) {
                 fitMapToEvents(false);
             }
         }
@@ -3458,6 +3853,21 @@
                 });
             }
 
+            // Mobile 3er-Tab-Leiste (Liste | Kalender | Karte)
+            document.querySelectorAll('.mobile-view-tab').forEach((tabBtn) => {
+                tabBtn.addEventListener('click', () => {
+                    setMobileView(tabBtn.getAttribute('data-mobile-view') || 'list');
+                });
+            });
+
+            // Mobile „Mehr Filter“-Umschalter (< sm)
+            const toggleMoreFiltersBtn = document.getElementById('toggle-more-filters-btn');
+            if (toggleMoreFiltersBtn) {
+                toggleMoreFiltersBtn.addEventListener('click', () => {
+                    setMobileFiltersOpen(!state.mobileFiltersOpen);
+                });
+            }
+
             // Filter-Event-Listener
             document.querySelectorAll('.cat-tab').forEach((tab) => {
                 tab.addEventListener('click', () => {
@@ -3472,8 +3882,25 @@
             if (searchInput) {
                 searchInput.addEventListener('input', () => {
                     state.search = searchInput.value.trim();
+                    updateMoreFiltersBadge();
                     renderCalendar();
                     renderEventsList();
+                });
+            }
+
+            const cityFilterSelect = document.getElementById('city-filter-select');
+            if (cityFilterSelect) {
+                cityFilterSelect.addEventListener('change', () => {
+                    state.city = cityFilterSelect.value || 'all';
+                    if (state.city !== 'all' && state.maxRadius !== null) {
+                        const cityDist = extractDistanceKm(state.city, '');
+                        if (cityDist !== null && cityDist > state.maxRadius) {
+                            state.maxRadius = null;
+                            const rEl = document.getElementById('radius-filter');
+                            if (rEl) rEl.value = '';
+                        }
+                    }
+                    renderAll();
                 });
             }
 
@@ -3482,7 +3909,9 @@
                 radiusFilter.addEventListener('change', () => {
                     const val = radiusFilter.value;
                     state.maxRadius = val === '' ? null : Number(val);
-                    if (state.maxRadius !== null && state.maxRadius > 0 && state.city === 'hannover') {
+                    if (state.maxRadius === 0) {
+                        state.city = 'hannover';
+                    } else if (state.maxRadius !== null && state.maxRadius > 0 && state.city === 'hannover') {
                         state.city = 'all';
                     }
                     renderAll();
@@ -3493,6 +3922,7 @@
             if (clubFilter) {
                 clubFilter.addEventListener('change', () => {
                     state.club = clubFilter.value || 'all';
+                    updateMoreFiltersBadge();
                     renderCalendar();
                     renderEventsList();
                 });
@@ -3518,6 +3948,8 @@
             const calNextBtn = document.getElementById('cal-next-btn');
             const calTodayBtn = document.getElementById('cal-today-btn');
             const clearDateBtn = document.getElementById('clear-date-btn');
+            const listClearDateBtn = document.getElementById('list-clear-date-btn');
+            const calGotoListBtn = document.getElementById('cal-goto-list-btn');
 
             if (calPrevBtn) {
                 calPrevBtn.addEventListener('click', () => {
@@ -3547,11 +3979,22 @@
                     renderCalendar();
                 });
             }
+
+            function clearSelectedDate() {
+                state.selectedDate = null;
+                renderCalendar();
+                renderEventsList();
+            }
+
             if (clearDateBtn) {
-                clearDateBtn.addEventListener('click', () => {
-                    state.selectedDate = null;
-                    renderCalendar();
-                    renderEventsList();
+                clearDateBtn.addEventListener('click', clearSelectedDate);
+            }
+            if (listClearDateBtn) {
+                listClearDateBtn.addEventListener('click', clearSelectedDate);
+            }
+            if (calGotoListBtn) {
+                calGotoListBtn.addEventListener('click', () => {
+                    setMobileView('list');
                 });
             }
 
@@ -3719,9 +4162,9 @@
                 });
             }
 
-            // Initiales Rendern, Event-Karte starten & Live-Daten abrufen
+            // Initiales Rendern, mobile Standardansicht (Liste), Event-Karte starten & Live-Daten abrufen
+            setMobileView('list');
             initEventsMap();
-            renderAll();
             loadEventsFromGoogleSheet();
         }
 

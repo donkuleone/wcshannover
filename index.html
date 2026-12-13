@@ -449,6 +449,18 @@
                                 <span>Spotify-Playlist ↗</span>
                             </a>
 
+                            <button
+                                type="button"
+                                id="open-bpm-modal-hero"
+                                data-umami-event="BPM-Zähler öffnen (Hero)"
+                                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-wcsNavy-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors cursor-pointer"
+                            >
+                                <svg class="w-4 h-4 text-wcsPink-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h3.5l2.2-6.5 3.6 13 2.5-8.5L16.8 12H21" />
+                                </svg>
+                                <span>BPM-Zähler</span>
+                            </button>
+
                             <a
                                 href="https://wcshannover.myspreadshop.de"
                                 target="_blank"
@@ -3261,7 +3273,7 @@
             }
 
             // Beim Öffnen des Modals sauber zurücksetzen
-            ['open-bpm-modal-nav', 'open-bpm-modal-mobile', 'open-bpm-modal-music'].forEach((id) => {
+            ['open-bpm-modal-nav', 'open-bpm-modal-mobile', 'open-bpm-modal-hero', 'open-bpm-modal-music'].forEach((id) => {
                 const trigger = document.getElementById(id);
                 if (trigger) {
                     trigger.addEventListener('click', () => {

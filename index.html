@@ -1,0 +1,2315 @@
+<!DOCTYPE html>
+<html lang="de" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>West Coast Swing Hannover &amp; Region – Community-Kalender</title>
+    <meta name="description" content="Alle West Coast Swing Partys, Social Dances, Workshops und laufenden Kurse in Hannover und Region – live gepflegt für die Szene." />
+
+    <!-- Open Graph & Social-Sharing Vorschau (WhatsApp, Facebook, etc.) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:title" content="West Coast Swing Hannover &amp; Region – Community-Kalender" />
+    <meta property="og:description" content="Alle Partys, Social Dances, Workshops und laufenden Kurse in Hannover und Region – live gepflegt für die Szene." />
+    <meta property="og:image" content="https://lh3.googleusercontent.com/d/1IJL3oubfPS54iuk1KyBRGfUN5qKGZAjP" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="West Coast Swing Hannover &amp; Region – Community-Kalender" />
+    <meta name="twitter:description" content="Alle Partys, Social Dances, Workshops und laufenden Kurse in Hannover und Region – live gepflegt für die Szene." />
+    <meta name="twitter:image" content="https://lh3.googleusercontent.com/d/1IJL3oubfPS54iuk1KyBRGfUN5qKGZAjP" />
+
+    <!-- Favicon für Browser-Tab & Lesezeichen -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='24' fill='%23161E31'/%3E%3Ccircle cx='44' cy='38' r='8' fill='none' stroke='%23FFFFFF' stroke-width='5'/%3E%3Cpath d='M44 46C44 63 39 75 33 93M44 67L54 93M44 53L62 60' fill='none' stroke='%23FFFFFF' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='76' cy='40' r='8' fill='none' stroke='%23FFFFFF' stroke-width='5'/%3E%3Cpath d='M67 36C73 27 87 28 92 38' fill='none' stroke='%23E83E8C' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M76 48C74 64 79 76 86 93M75 68L64 93M76 54L62 60' fill='none' stroke='%23FFFFFF' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/1IJL3oubfPS54iuk1KyBRGfUN5qKGZAjP" />
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <!-- Gespeichertes Theme vor dem ersten Rendern anwenden -->
+    <script>
+        (function () {
+            let saved = null;
+            try {
+                saved = localStorage.getItem('wcs-theme');
+            } catch (e) {}
+            const prefersDark = Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            const useDark = saved === 'dark' || (!saved && prefersDark);
+            document.documentElement.classList.toggle('dark', useDark);
+            document.documentElement.style.colorScheme = useDark ? 'dark' : 'light';
+        })();
+    </script>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+                    },
+                    colors: {
+                        wcsNavy: {
+                            50: '#eef1f7',
+                            100: '#d7deec',
+                            200: '#b0bdd9',
+                            300: '#8598c0',
+                            400: '#5d74a6',
+                            500: '#3f5587',
+                            600: '#2d3f69',
+                            700: '#212f50',
+                            800: '#161E31',
+                            900: '#0f1524',
+                            950: '#090d17'
+                        },
+                        wcsPink: {
+                            50: '#fdf2f8',
+                            100: '#fce7f3',
+                            200: '#fbcfe8',
+                            300: '#f9a8d4',
+                            400: '#f472b6',
+                            500: '#E83E8C',
+                            600: '#db2777',
+                            700: '#be185d',
+                            800: '#9d174d',
+                            900: '#831843'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-wcsNavy-950 dark:text-slate-100 font-sans antialiased selection:bg-wcsPink-500 selection:text-white transition-colors">
+
+    <!-- ================= HEADER & NAVIGATION ================= -->
+    <header class="sticky top-0 z-40 bg-white/90 dark:bg-wcsNavy-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20 gap-4">
+                <!-- Logo & Titel -->
+                <a href="#" data-inpage-target="top" class="flex items-center gap-3 group shrink-0">
+                    <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden shrink-0 flex items-center justify-center">
+                        <img
+                            data-wcs-logo="true"
+                            src="https://lh3.googleusercontent.com/d/1IJL3oubfPS54iuk1KyBRGfUN5qKGZAjP"
+                            alt="Logo West Coast Swing Hannover"
+                            class="w-full h-full object-cover object-center scale-110"
+                        />
+                        <svg data-wcs-logo-fallback="true" class="hidden w-full h-full p-1" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <rect width="120" height="120" rx="16" fill="#FFFFFF" />
+                            <circle cx="44" cy="38" r="7" stroke="#161E31" stroke-width="3.5" />
+                            <path d="M44 45C44 62 39 74 33 92M44 66L54 92M44 52L62 59" stroke="#161E31" stroke-width="3.5" stroke-linecap="round" />
+                            <circle cx="76" cy="40" r="7" stroke="#161E31" stroke-width="3.5" />
+                            <path d="M68 37C73 29 86 30 90 39" stroke="#E83E8C" stroke-width="5" stroke-linecap="round" />
+                            <path d="M76 47C74 63 79 75 86 92M75 67L64 92M76 53L62 59" stroke="#161E31" stroke-width="3.5" stroke-linecap="round" />
+                        </svg>
+                    </div>
+                    <div class="leading-tight">
+                        <span class="block text-sm sm:text-base font-extrabold tracking-tight text-wcsNavy-800 dark:text-white group-hover:text-wcsPink-500 transition-colors">
+                            West Coast Swing
+                        </span>
+                        <span class="block text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400">
+                            Hannover &amp; Region · learn global. share local.
+                        </span>
+                    </div>
+                </a>
+
+                <!-- Desktop-Navigation -->
+                <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-600 dark:text-slate-300" aria-label="Hauptnavigation">
+                    <a href="#veranstaltungen" data-inpage-target="veranstaltungen" class="hover:text-wcsPink-500 transition-colors">Veranstaltungen</a>
+                    <a href="#geschichte" data-inpage-target="geschichte" class="hover:text-wcsPink-500 transition-colors">Geschichte</a>
+                    <a href="#impressum" data-inpage-target="impressum" class="hover:text-wcsPink-500 transition-colors">Impressum &amp; Kontakt</a>
+                    <a href="https://wcshannover.myspreadshop.de" target="_blank" rel="noopener noreferrer" class="hover:text-wcsPink-500 transition-colors">Shop</a>
+                </nav>
+
+                <!-- Rechte Aktionen -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <button
+                        type="button"
+                        data-open-submit-modal="true"
+                        class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-wcsPink-500 hover:bg-wcsPink-600 text-white shadow-sm transition-all cursor-pointer"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                        </svg>
+                        <span>Veranstaltung melden</span>
+                    </button>
+
+                    <!-- Tag-/Nachtmodus Umschalter -->
+                    <button
+                        type="button"
+                        id="theme-toggle-btn"
+                        aria-label="Hell-/Dunkelmodus umschalten"
+                        aria-pressed="false"
+                        title="Tag-/Nachtmodus umschalten"
+                        class="p-2.5 rounded-xl bg-slate-100 dark:bg-wcsNavy-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-wcsNavy-700 transition-colors cursor-pointer"
+                    >
+                        <!-- Sonne (sichtbar im Nachtmodus) -->
+                        <svg id="theme-icon-sun" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" />
+                        </svg>
+                        <!-- Mond (sichtbar im Tagmodus) -->
+                        <svg id="theme-icon-moon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z" />
+                        </svg>
+                    </button>
+
+                    <!-- Mobiles Menü-Icon -->
+                    <button
+                        type="button"
+                        id="mobile-menu-btn"
+                        aria-label="Menü öffnen"
+                        aria-controls="mobile-menu"
+                        aria-expanded="false"
+                        class="md:hidden p-2.5 rounded-xl bg-slate-100 dark:bg-wcsNavy-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-wcsNavy-700 transition-colors cursor-pointer"
+                    >
+                        <svg id="mobile-menu-icon-open" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                        </svg>
+                        <svg id="mobile-menu-icon-close" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobiles Dropdown-Menü -->
+            <div id="mobile-menu" class="hidden md:hidden pb-4 pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                <a href="#veranstaltungen" data-inpage-target="veranstaltungen" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-wcsNavy-800">Veranstaltungen</a>
+                <a href="#geschichte" data-inpage-target="geschichte" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-wcsNavy-800">Geschichte</a>
+                <a href="#impressum" data-inpage-target="impressum" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-wcsNavy-800">Impressum &amp; Kontakt</a>
+                <a href="https://wcshannover.myspreadshop.de" target="_blank" rel="noopener noreferrer" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-wcsNavy-800">Shop</a>
+                <button
+                    type="button"
+                    data-open-submit-modal="true"
+                    class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold bg-wcsPink-500 text-white hover:bg-wcsPink-600 cursor-pointer"
+                >
+                    + Veranstaltung melden
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================= HERO-BEREICH ================= -->
+    <section class="relative overflow-hidden bg-gradient-to-br from-slate-100 via-white to-wcsNavy-50 text-wcsNavy-900 border-b border-slate-200/80 dark:from-wcsNavy-900 dark:via-wcsNavy-800 dark:to-wcsNavy-950 dark:text-white dark:border-slate-800 transition-colors">
+        <!-- Dezente Hintergrund-Akzente -->
+        <div class="pointer-events-none absolute -top-24 -left-24 w-80 h-80 rounded-full bg-wcsPink-500/15 dark:bg-wcsPink-500/20 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-24 right-0 w-96 h-96 rounded-full bg-wcsNavy-300/25 dark:bg-wcsNavy-500/25 blur-3xl"></div>
+
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-16">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+
+                <!-- Linke Spalte: Prominentes Logo, Überschrift & Community-Buttons -->
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-6">
+                        <!-- Sauber proportionierte, prominente Logo-Karte -->
+                        <div class="w-48 h-48 sm:w-56 sm:h-56 rounded-3xl bg-white shadow-xl dark:shadow-2xl ring-4 ring-wcsPink-500/25 dark:ring-wcsPink-500/35 border-2 border-slate-100 dark:border-white overflow-hidden shrink-0 flex items-center justify-center mx-auto sm:mx-0">
+                            <img
+                                data-wcs-logo="true"
+                                src="https://lh3.googleusercontent.com/d/1IJL3oubfPS54iuk1KyBRGfUN5qKGZAjP"
+                                alt="West Coast Swing Hannover & Region – learn global. share local."
+                                class="w-full h-full object-cover object-center scale-[1.08]"
+                            />
+                            <svg data-wcs-logo-fallback="true" class="hidden w-full h-full p-3" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <rect width="220" height="220" rx="20" fill="#FFFFFF" />
+                                <text x="110" y="34" text-anchor="middle" fill="#161E31" font-family="Inter, sans-serif" font-weight="800" font-size="16" letter-spacing="1">WEST COAST SWING</text>
+                                <text x="110" y="52" text-anchor="middle" fill="#161E31" font-family="Inter, sans-serif" font-weight="500" font-size="11">learn global. share local.</text>
+                                <circle cx="82" cy="84" r="11" stroke="#161E31" stroke-width="4" />
+                                <path d="M82 95C82 119 74 138 65 162M82 124L96 162M82 105L110 115M82 105L62 122" stroke="#161E31" stroke-width="4" stroke-linecap="round" />
+                                <circle cx="136" cy="87" r="11" stroke="#161E31" stroke-width="4" />
+                                <path d="M124 82C132 71 150 72 156 84C159 90 153 96 147 93" stroke="#E83E8C" stroke-width="6" stroke-linecap="round" />
+                                <path d="M136 98C133 121 141 140 151 162M134 127L119 162M136 107L110 115M136 107L158 118" stroke="#161E31" stroke-width="4" stroke-linecap="round" />
+                                <text x="110" y="196" text-anchor="middle" fill="#161E31" font-family="Inter, sans-serif" font-weight="700" font-size="13" letter-spacing="0.8">HANNOVER &amp; REGION</text>
+                            </svg>
+                        </div>
+
+                        <!-- Text-Block neben dem Logo -->
+                        <div class="text-center sm:text-left space-y-3">
+                            <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight text-wcsNavy-900 dark:text-white">
+                                West Coast Swing <span class="text-wcsPink-600 dark:text-wcsPink-400">Hannover &amp; Region</span>
+                            </h1>
+                            <p class="text-slate-600 dark:text-slate-200 text-sm sm:text-base leading-relaxed">
+                                Alle Partys, Social Dances, Workshops und laufenden Kurse in Hannover und Region – live gepflegt für die Szene.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Hero-Aktionsbuttons -->
+                    <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3 pt-1">
+                        <a
+                            href="#veranstaltungen"
+                            data-inpage-target="veranstaltungen"
+                            class="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white shadow-lg shadow-wcsPink-500/25 transition-all"
+                        >
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
+                            </svg>
+                            <span>Veranstaltungen der Region</span>
+                        </a>
+
+                        <a
+                            href="https://www.facebook.com/groups/wcshannover"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold bg-[#1877F2] hover:bg-[#1666d1] text-white shadow-md transition-all"
+                        >
+                            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5.02 3.66 9.18 8.44 9.94v-7.03H7.9v-2.91h2.54V9.84c0-2.52 1.49-3.91 3.78-3.91 1.09 0 2.24.2 2.24.2v2.47h-1.26c-1.24 0-1.63.77-1.63 1.56v1.9h2.78l-.44 2.91h-2.34V22c4.78-.76 8.43-4.92 8.43-9.94Z" />
+                            </svg>
+                            <span>Facebook-Gruppe</span>
+                        </a>
+
+                        <button
+                            type="button"
+                            id="open-whatsapp-modal-btn"
+                            class="inline-flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md transition-all cursor-pointer"
+                        >
+                            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M20.52 3.48A11.86 11.86 0 0 0 12.07 0C5.49 0 .14 5.35.14 11.93c0 2.1.55 4.15 1.59 5.96L0 24l6.29-1.65a11.9 11.9 0 0 0 5.78 1.47h.01c6.58 0 11.93-5.35 11.93-11.93 0-3.19-1.24-6.18-3.49-8.41ZM12.08 21.8h-.01a9.87 9.87 0 0 1-5.04-1.38l-.36-.21-3.73.98 1-3.64-.24-.37a9.86 9.86 0 0 1-1.52-5.25c0-5.46 4.44-9.9 9.91-9.9 2.65 0 5.13 1.03 7 2.9a9.84 9.84 0 0 1 2.9 7c0 5.46-4.45 9.87-9.91 9.87Zm5.43-7.42c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.08 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35Z" />
+                            </svg>
+                            <span>WhatsApp-Community-Beitritt</span>
+                        </button>
+
+                        <a
+                            href="https://wcshannover.myspreadshop.de"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold bg-white hover:bg-slate-100 text-wcsNavy-900 border border-slate-200 dark:border-transparent shadow-md transition-all"
+                        >
+                            <svg class="w-4 h-4 text-wcsPink-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007ZM8.625 10.5a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm7.5 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
+                            </svg>
+                            <span>Shop</span>
+                        </a>
+
+                        <a
+                            href="https://open.spotify.com/playlist/2zIRu8PJjS73QEYPZwy9LO"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold bg-[#191414] hover:bg-neutral-800 text-white border border-white/10 shadow-md transition-all"
+                        >
+                            <svg class="w-4 h-4 fill-[#1DB954]" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2Zm4.58 14.42c-.18.3-.56.39-.86.21-2.36-1.44-5.33-1.77-8.83-.97-.34.08-.68-.13-.76-.47-.08-.34.13-.68.47-.76 3.83-.87 7.11-.5 9.77 1.13.3.18.39.56.21.86Zm1.22-2.72c-.23.37-.71.49-1.08.26-2.7-1.66-6.82-2.14-10.01-1.17-.42.13-.86-.11-.99-.52-.13-.42.11-.86.52-.99 3.65-1.11 8.19-.57 11.3 1.34.37.23.49.71.26 1.08Zm.11-2.83C14.67 8.95 9.33 8.77 6.24 9.71c-.5.15-1.02-.13-1.17-.62-.15-.5.13-1.02.62-1.17 3.55-1.08 9.45-.87 13.18 1.35.45.27.59.85.33 1.29-.27.45-.85.59-1.29.31Z" />
+                            </svg>
+                            <span>Spotify-Playlist</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Rechte Spalte: Interaktive Regionale Highlights mit Städte-Filter -->
+                <div class="lg:col-span-5">
+                    <div class="rounded-3xl bg-white/90 dark:bg-white/10 backdrop-blur-md border border-slate-200/90 dark:border-white/15 p-5 sm:p-6 shadow-xl dark:shadow-2xl space-y-4">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <p class="text-xs font-bold uppercase tracking-wider text-wcsPink-600 dark:text-wcsPink-300">Regionale Highlights</p>
+                                <h2 class="text-lg font-bold text-wcsNavy-900 dark:text-white">Nächste Termine &amp; Kurse</h2>
+                            </div>
+                            <span id="hero-slide-counter" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/10 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                                Lädt…
+                            </span>
+                        </div>
+
+                        <!-- Städte-Filter direkt im Highlight-Kasten -->
+                        <div id="hero-city-pills" class="flex flex-wrap gap-1.5" aria-label="Städtefilter für regionale Highlights">
+                            <button type="button" data-hero-city="all" class="hero-city-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-wcsPink-500 text-white transition-all cursor-pointer">Alle</button>
+                            <button type="button" data-hero-city="hannover" class="hero-city-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-white/10 dark:text-slate-200 dark:hover:bg-white/20 transition-all cursor-pointer">Hannover</button>
+                            <button type="button" data-hero-city="garbsen" class="hero-city-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-white/10 dark:text-slate-200 dark:hover:bg-white/20 transition-all cursor-pointer">Garbsen</button>
+                            <button type="button" data-hero-city="gehrden" class="hero-city-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-white/10 dark:text-slate-200 dark:hover:bg-white/20 transition-all cursor-pointer">Gehrden</button>
+                            <button type="button" data-hero-city="burgdorf" class="hero-city-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-white/10 dark:text-slate-200 dark:hover:bg-white/20 transition-all cursor-pointer">Burgdorf</button>
+                            <button type="button" data-hero-city="neustadt" class="hero-city-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-white/10 dark:text-slate-200 dark:hover:bg-white/20 transition-all cursor-pointer">Neustadt</button>
+                            <button type="button" data-hero-city="hildesheim" class="hero-city-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-white/10 dark:text-slate-200 dark:hover:bg-white/20 transition-all cursor-pointer">Hildesheim</button>
+                            <button type="button" data-hero-city="hameln" class="hero-city-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-white/10 dark:text-slate-200 dark:hover:bg-white/20 transition-all cursor-pointer">Hameln</button>
+                            <button type="button" data-hero-city="braunschweig" class="hero-city-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-white/10 dark:text-slate-200 dark:hover:bg-white/20 transition-all cursor-pointer">Braunschweig</button>
+                            <button type="button" data-hero-city="bielefeld" class="hero-city-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-white/10 dark:text-slate-200 dark:hover:bg-white/20 transition-all cursor-pointer">Bielefeld</button>
+                        </div>
+
+                        <!-- Highlight-Inhalt -->
+                        <div id="hero-highlight-card" class="rounded-2xl bg-slate-50 dark:bg-wcsNavy-950/60 border border-slate-200/80 dark:border-white/10 p-4 min-h-[170px] flex flex-col justify-between gap-3">
+                            <p class="text-sm text-slate-600 dark:text-slate-300">Lade aktuelle Einträge…</p>
+                        </div>
+
+                        <!-- Slider-Steuerung & Sprung zum Kalender -->
+                        <div class="flex items-center justify-between gap-2 pt-1">
+                            <div class="flex items-center gap-2">
+                                <button
+                                    type="button"
+                                    id="hero-prev-btn"
+                                    aria-label="Vorheriges Highlight"
+                                    class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-wcsNavy-800 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white transition-colors cursor-pointer"
+                                >
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
+                                    </svg>
+                                </button>
+                                <button
+                                    type="button"
+                                    id="hero-next-btn"
+                                    aria-label="Nächstes Highlight"
+                                    class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-wcsNavy-800 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white transition-colors cursor-pointer"
+                                >
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+                                    </svg>
+                                </button>
+                            </div>
+
+                            <button
+                                type="button"
+                                id="hero-apply-city-btn"
+                                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-wcsNavy-800 hover:bg-wcsPink-500 text-white dark:bg-white/15 dark:hover:bg-wcsPink-500 transition-colors cursor-pointer"
+                            >
+                                <span>Im Kalender anzeigen</span>
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= HAUPTINHALT ================= -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-16">
+
+        <!-- ================= VERANSTALTUNGEN & KALENDER ================= -->
+        <section id="veranstaltungen" class="scroll-mt-24 space-y-6">
+            <!-- Sektionskopf + Live-Status -->
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div class="space-y-1.5">
+                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-wcsNavy-800 dark:text-white">
+                        Veranstaltungen &amp; Kurse in der Region
+                    </h2>
+                    <p class="text-sm text-slate-600 dark:text-slate-400">
+                        Filtere nach Kategorie, Stadt, Umkreis, Tanzlevel oder Verein – oder wähle direkt ein Datum im Kalender.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <span
+                        id="sheet-status-badge"
+                        class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-wcsNavy-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700"
+                    >
+                        <span id="sheet-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                        <span id="sheet-status-text">Lade Daten…</span>
+                    </span>
+
+                    <button
+                        type="button"
+                        id="refresh-sheet-btn"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-wcsNavy-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors cursor-pointer"
+                    >
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
+                        </svg>
+                        <span>Aktualisieren</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        data-open-submit-modal="true"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-wcsNavy-800 dark:bg-wcsPink-500 text-white hover:opacity-90 transition-opacity cursor-pointer"
+                    >
+                        <span>+ Veranstaltung melden</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hinweis zur teilautomatisierten Datenerfassung -->
+            <div class="rounded-2xl bg-wcsNavy-50/80 dark:bg-wcsNavy-800/70 border border-wcsNavy-200/70 dark:border-slate-700/80 px-4 py-3.5 flex items-start gap-3">
+                <svg class="w-5 h-5 text-wcsPink-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
+                </svg>
+                <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                    <strong class="font-semibold text-wcsNavy-800 dark:text-white">Hinweis zu den Inhalten:</strong>
+                    Die Termine auf dieser Seite werden <strong class="font-semibold text-wcsNavy-800 dark:text-white">teilautomatisiert</strong> aus öffentlichen Internetquellen (Vereins- und Tanzschulwebseiten, Facebook etc.) zusammengetragen. Sollte eine Angabe hier nicht stimmen, ist sie meist auch in der jeweiligen Originalquelle nicht aktuell. Fehlende Termine oder Korrekturen kannst du jederzeit temporär über
+                    <button type="button" data-open-submit-modal="true" class="font-semibold text-wcsPink-600 dark:text-wcsPink-400 underline hover:no-underline cursor-pointer">„Veranstaltung melden“</button>
+                    manuell einreichen – noch besser ist es jedoch, die Informationen direkt an der Quelle (auf eurer Vereinswebseite, Tanzschul-Seite oder bei Facebook) zu pflegen, damit sie automatisch korrekt hier erscheinen.
+                </p>
+            </div>
+
+            <!-- Filter-Box -->
+            <div class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-slate-200/80 dark:border-slate-700/80 shadow-sm p-4 sm:p-5 space-y-4">
+                <!-- Zeile 1: Kategorie-Buttons & Suchfeld -->
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Kategorien">
+                        <button type="button" data-category="all" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-wcsNavy-800 text-white dark:bg-wcsPink-500 transition-all cursor-pointer">Alle</button>
+                        <button type="button" data-category="party" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-wcsNavy-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 transition-all cursor-pointer">Party</button>
+                        <button type="button" data-category="kurs" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-wcsNavy-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 transition-all cursor-pointer">Kurs</button>
+                        <button type="button" data-category="workshop" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-wcsNavy-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 transition-all cursor-pointer">Workshop</button>
+                        <button type="button" data-category="sonstiges" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-wcsNavy-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 transition-all cursor-pointer">Sonstiges</button>
+                    </div>
+
+                    <div class="relative w-full lg:w-72">
+                        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                        </svg>
+                        <input
+                            type="search"
+                            id="search-input"
+                            placeholder="Titel, Ort, Verein suchen…"
+                            class="w-full pl-10 pr-3.5 py-2 rounded-xl text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-wcsPink-500"
+                        />
+                    </div>
+                </div>
+
+                <!-- Zeile 2: Klickbare Städte- & Orts-Buttons -->
+                <div class="pt-3 border-t border-slate-100 dark:border-slate-700/70 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                            Städte &amp; Orte direkt wählen
+                        </span>
+                        <span class="text-xs text-slate-400 dark:text-slate-500 hidden sm:inline">
+                            Klicke auf einen Ort, um Kalender &amp; Liste zu filtern
+                        </span>
+                    </div>
+                    <div id="city-filter-pills" class="flex flex-wrap items-center gap-2">
+                        <!-- Wird dynamisch per JS inkl. Live-Zähler gerendert -->
+                    </div>
+                </div>
+
+                <!-- Zeile 3: Umkreis, Tanzlevel, Veranstalter & Zurücksetzen -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-slate-100 dark:border-slate-700/70">
+                    <div>
+                        <label for="radius-select" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Umkreis ab Hannover</label>
+                        <select id="radius-select" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-wcsPink-500">
+                            <option value="100">Gesamter Umkreis (bis 100 km)</option>
+                            <option value="0">Nur direkt in Hannover (0 km)</option>
+                            <option value="20">Bis 20 km (inkl. Garbsen, Gehrden)</option>
+                            <option value="40">Bis 40 km (inkl. Burgdorf, Neustadt, Hildesheim)</option>
+                            <option value="70">Bis 70 km (inkl. Hameln, Braunschweig)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="level-select" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Tanzlevel</label>
+                        <select id="level-select" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-wcsPink-500">
+                            <option value="all">Alle Level</option>
+                            <option value="anfaenger">Anfänger / Einsteiger</option>
+                            <option value="mittelstufe">Mittelstufe / Intermediate</option>
+                            <option value="fortgeschritten">Fortgeschritten / Advanced</option>
+                            <option value="all-level">All Level / Offen</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="club-select" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Verein / Veranstalter</label>
+                        <select id="club-select" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-wcsPink-500">
+                            <option value="all">Alle Vereine &amp; Veranstalter</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-end">
+                        <button
+                            type="button"
+                            id="reset-filters-btn"
+                            class="w-full px-3 py-2 rounded-xl text-sm font-semibold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-wcsNavy-900 transition-colors cursor-pointer"
+                        >
+                            Filter zurücksetzen
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kalender (links) + Veranstaltungsliste (rechts) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Monatskalender -->
+                <div class="lg:col-span-5 rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-slate-200/80 dark:border-slate-700/80 shadow-sm p-4 sm:p-5 space-y-4 lg:sticky lg:top-24">
+                    <div class="flex items-center justify-between gap-2">
+                        <button
+                            type="button"
+                            id="cal-prev-month"
+                            aria-label="Vorheriger Monat"
+                            class="p-2 rounded-xl bg-slate-100 dark:bg-wcsNavy-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+                        >
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
+                            </svg>
+                        </button>
+
+                        <div class="text-center">
+                            <h3 id="cal-month-label" class="text-base sm:text-lg font-extrabold text-wcsNavy-800 dark:text-white">Monat Jahr</h3>
+                            <button type="button" id="cal-today-btn" class="text-xs font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer">
+                                Zum aktuellen Monat
+                            </button>
+                        </div>
+
+                        <button
+                            type="button"
+                            id="cal-next-month"
+                            aria-label="Nächster Monat"
+                            class="p-2 rounded-xl bg-slate-100 dark:bg-wcsNavy-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+                        >
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Wochentage -->
+                    <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+                        <div>Mo</div>
+                        <div>Di</div>
+                        <div>Mi</div>
+                        <div>Do</div>
+                        <div>Fr</div>
+                        <div>Sa</div>
+                        <div>So</div>
+                    </div>
+
+                    <!-- Kalendertage -->
+                    <div id="cal-grid" class="grid grid-cols-7 gap-1.5">
+                        <!-- Dynamisch befüllt -->
+                    </div>
+
+                    <!-- Legende -->
+                    <div class="pt-3 border-t border-slate-100 dark:border-slate-700/70 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-wcsPink-500"></span>Party</span>
+                            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>Kurs</span>
+                            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Workshop</span>
+                            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Sonstiges</span>
+                        </div>
+                    </div>
+
+                    <!-- Aktiver Tagesfilter -->
+                    <div id="selected-date-banner" class="hidden items-center justify-between gap-2 px-3 py-2 rounded-xl bg-wcsPink-50 dark:bg-wcsPink-900/30 border border-wcsPink-200 dark:border-wcsPink-800 text-xs font-semibold text-wcsPink-700 dark:text-wcsPink-200">
+                        <span id="selected-date-text"></span>
+                        <button type="button" id="clear-date-btn" class="underline hover:no-underline cursor-pointer">Alle Tage zeigen</button>
+                    </div>
+                </div>
+
+                <!-- Veranstaltungs- & Kursliste -->
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <p id="results-summary" class="text-sm font-semibold text-slate-600 dark:text-slate-300">
+                            Lade Veranstaltungen…
+                        </p>
+                    </div>
+
+                    <div id="events-list" class="space-y-4">
+                        <!-- Dynamisch befüllt aus Google Sheet -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= GESCHICHTE DES WEST COAST SWING ================= -->
+        <section id="geschichte" class="scroll-mt-24 space-y-6">
+            <div class="max-w-3xl space-y-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-wcsPink-600 dark:text-wcsPink-400">
+                    Hintergrund &amp; Wurzeln
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-wcsNavy-800 dark:text-white">
+                    Die Geschichte des West Coast Swing
+                </h2>
+                <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+                    Von den Tanzflächen Kaliforniens über den Aufbruch in Deutschland bis in die moderne Social-Dance-Community – ein kompakter Überblick.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <article class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-slate-200/80 dark:border-slate-700/80 p-6 shadow-sm space-y-3">
+                    <span class="inline-flex px-3 py-1 rounded-full text-xs font-bold bg-wcsNavy-50 dark:bg-wcsNavy-900 text-wcsNavy-700 dark:text-wcsPink-300">
+                        1930er – 1950er · Kalifornien
+                    </span>
+                    <h3 class="text-lg font-bold text-wcsNavy-800 dark:text-white">Vom Lindy Hop in den Slot</h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                        West Coast Swing entwickelte sich an der US-Westküste aus dem Lindy Hop. Tänzer wie Dean Collins prägten einen geschmeidigen, linienförmigen Stil („Slot“), der auf engeren Tanzflächen und vor Filmkameras in Hollywood perfekt funktionierte.
+                    </p>
+                </article>
+
+                <article class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-slate-200/80 dark:border-slate-700/80 p-6 shadow-sm space-y-3">
+                    <span class="inline-flex px-3 py-1 rounded-full text-xs font-bold bg-wcsPink-50 dark:bg-wcsPink-900/30 text-wcsPink-700 dark:text-wcsPink-300">
+                        1960er – 1988 · Eigene Identität
+                    </span>
+                    <h3 class="text-lg font-bold text-wcsNavy-800 dark:text-white">Offizieller Staatstanz</h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                        Pionierinnen wie Skippy Blair systematisierten Technik, Connection und Rhythmik und machten den Namen „West Coast Swing“ bekannt. 1988 wurde West Coast Swing offiziell zum Staatstanz von Kalifornien ernannt.
+                    </p>
+                </article>
+
+                <article class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-slate-200/80 dark:border-slate-700/80 p-6 shadow-sm space-y-3">
+                    <span class="inline-flex px-3 py-1 rounded-full text-xs font-bold bg-sky-50 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300">
+                        Ab 2000er · Deutschland
+                    </span>
+                    <h3 class="text-lg font-bold text-wcsNavy-800 dark:text-white">Ankunft &amp; Wachstum in Deutschland</h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                        Über erste Workshops mit internationalen Trainern sowie neugierige Tänzerinnen und Tänzer aus der Discofox-, Boogie- und Turniertanzszene fand West Coast Swing ab den 2000er-Jahren seinen Weg nach Deutschland. Ab etwa 2010 wuchs die Community rasant: Erste internationale WSDC-Events (wie das German Open) etablierten sich, und in immer mehr Vereinen, Tanzschulen und Städten entstanden feste Kursangebote und offene Social-Dance-Szenen.
+                    </p>
+                </article>
+
+                <article class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-slate-200/80 dark:border-slate-700/80 p-6 shadow-sm space-y-3">
+                    <span class="inline-flex px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300">
+                        Heute · Learn global. Share local.
+                    </span>
+                    <h3 class="text-lg font-bold text-wcsNavy-800 dark:text-white">Moderne Musik &amp; Improvisation</h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                        Heute wird West Coast Swing zu fast jeder aktuellen Musik im 4/4-Takt getanzt – von Pop, R&amp;B und Funk bis Blues und Akustik. Im Mittelpunkt stehen spielerischer Dialog zwischen Leader &amp; Follower, Musikalität und eine offene internationale Community.
+                    </p>
+
+                    <!-- Eingebetteter Spotify-Player (datenschutzfreundliche 2-Klick-Lösung) -->
+                    <div id="spotify-player-container" class="pt-2">
+                        <div class="rounded-2xl bg-slate-50 dark:bg-wcsNavy-900/80 border border-slate-200 dark:border-slate-700 p-4 space-y-3">
+                            <div class="flex items-start gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-[#191414] flex items-center justify-center shrink-0">
+                                    <svg class="w-5 h-5 fill-[#1DB954]" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2Zm4.58 14.42c-.18.3-.56.39-.86.21-2.36-1.44-5.33-1.77-8.83-.97-.34.08-.68-.13-.76-.47-.08-.34.13-.68.47-.76 3.83-.87 7.11-.5 9.77 1.13.3.18.39.56.21.86Zm1.22-2.72c-.23.37-.71.49-1.08.26-2.7-1.66-6.82-2.14-10.01-1.17-.42.13-.86-.11-.99-.52-.13-.42.11-.86.52-.99 3.65-1.11 8.19-.57 11.3 1.34.37.23.49.71.26 1.08Zm.11-2.83C14.67 8.95 9.33 8.77 6.24 9.71c-.5.15-1.02-.13-1.17-.62-.15-.5.13-1.02.62-1.17 3.55-1.08 9.45-.87 13.18 1.35.45.27.59.85.33 1.29-.27.45-.85.59-1.29.31Z" />
+                                    </svg>
+                                </div>
+                                <div class="space-y-0.5">
+                                    <p class="text-sm font-bold text-wcsNavy-800 dark:text-white">Hörprobe: WCS Spotify-Playlist</p>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                                        Typische West-Coast-Swing-Songs zum Reinhören. Erst mit deinem Klick wird eine Verbindung zu Spotify aufgebaut.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button
+                                    type="button"
+                                    id="spotify-load-btn"
+                                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1DB954] hover:bg-[#18a349] text-wcsNavy-950 shadow-sm transition-colors cursor-pointer"
+                                >
+                                    <span>Spotify-Player laden</span>
+                                </button>
+                                <a
+                                    href="https://open.spotify.com/playlist/2zIRu8PJjS73QEYPZwy9LO"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-wcsNavy-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-[#1DB954] transition-colors"
+                                >
+                                    <span>Direkt in Spotify öffnen ↗</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- ================= IMPRESSUM & KONTAKTFORMULAR ================= -->
+        <section id="impressum" class="scroll-mt-24">
+            <div class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-slate-200/80 dark:border-slate-700/80 shadow-sm p-6 sm:p-8 lg:p-10">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    <!-- Linke Spalte: Rechtliche Angaben -->
+                    <div class="lg:col-span-5 space-y-5">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-wcsPink-600 dark:text-wcsPink-400">
+                                Rechtliches
+                            </span>
+                            <h2 class="text-2xl font-extrabold text-wcsNavy-800 dark:text-white mt-1">
+                                Impressum &amp; Kontakt
+                            </h2>
+                        </div>
+
+                        <div class="space-y-2 text-sm text-slate-700 dark:text-slate-300">
+                            <h3 class="font-bold text-wcsNavy-800 dark:text-white">
+                                Angaben &amp; redaktionell Verantwortlicher gemäß § 5 DDG und § 18 Abs. 2 MStV
+                            </h3>
+                            <p class="leading-relaxed">
+                                Rolf Kulemann<br />
+                                Passweg 3<br />
+                                30659 Hannover
+                            </p>
+                        </div>
+
+                        <div class="space-y-2 text-xs text-slate-500 dark:text-slate-400 leading-relaxed pt-3 border-t border-slate-100 dark:border-slate-700/70">
+                            <p>
+                                <strong class="text-slate-700 dark:text-slate-300">Haftung für Inhalte &amp; Links:</strong> Alle Veranstaltungs- und Kursangaben werden ehrenamtlich für die Community zusammengetragen und ohne Gewähr veröffentlicht. Für die Inhalte externer verlinkter Seiten sind ausschließlich die jeweiligen Betreiber verantwortlich.
+                            </p>
+                            <p>
+                                <strong class="text-slate-700 dark:text-slate-300">Datenschutzhinweis:</strong> Wenn du das Kontaktformular, die Veranstaltungs-Meldung oder das WhatsApp-Beitrittsformular nutzt, werden deine Angaben ausschließlich zur Bearbeitung deiner Anfrage verwendet und nicht an unbefugte Dritte weitergegeben.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Rechte Spalte: Direktes Kontaktformular per E-Mail -->
+                    <div class="lg:col-span-7">
+                        <div class="rounded-2xl bg-slate-50 dark:bg-wcsNavy-900/70 border border-slate-200/80 dark:border-slate-700/80 p-5 sm:p-6 space-y-4">
+                            <div>
+                                <h3 class="text-lg font-bold text-wcsNavy-800 dark:text-white">Nachricht senden</h3>
+                                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5">
+                                    Fragen, Korrekturen oder Feedback zur Webseite? Nutze einfach dieses Formular – deine Nachricht wird direkt per E-Mail an Rolf Kulemann weitergeleitet.
+                                </p>
+                            </div>
+
+                            <form id="contact-form" class="space-y-3.5">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                    <div>
+                                        <label for="contact-name" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Dein Name *</label>
+                                        <input
+                                            type="text"
+                                            id="contact-name"
+                                            required
+                                            placeholder="Vor- und Nachname"
+                                            class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-white dark:bg-wcsNavy-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-wcsPink-500"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label for="contact-email" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Deine E-Mail-Adresse *</label>
+                                        <input
+                                            type="email"
+                                            id="contact-email"
+                                            required
+                                            placeholder="name@beispiel.de"
+                                            class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-white dark:bg-wcsNavy-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-wcsPink-500"
+                                        />
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label for="contact-subject" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Betreff</label>
+                                    <input
+                                        type="text"
+                                        id="contact-subject"
+                                        placeholder="z. B. Hinweis zu einem Termin oder Frage zur Seite"
+                                        class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-white dark:bg-wcsNavy-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-wcsPink-500"
+                                    />
+                                </div>
+
+                                <div>
+                                    <label for="contact-message" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Nachricht *</label>
+                                    <textarea
+                                        id="contact-message"
+                                        rows="4"
+                                        required
+                                        placeholder="Deine Nachricht an Rolf Kulemann…"
+                                        class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-white dark:bg-wcsNavy-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-wcsPink-500"
+                                    ></textarea>
+                                </div>
+
+                                <div id="contact-feedback" class="hidden rounded-xl px-4 py-3 text-sm font-medium"></div>
+
+                                <button
+                                    type="submit"
+                                    id="contact-submit-btn"
+                                    class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold bg-wcsNavy-800 hover:bg-wcsNavy-700 dark:bg-wcsPink-500 dark:hover:bg-wcsPink-600 text-white shadow-sm transition-colors cursor-pointer"
+                                >
+                                    <span>Nachricht per E-Mail senden</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-wcsNavy-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-white border border-slate-200 dark:border-slate-700 overflow-hidden shrink-0">
+                    <img
+                        data-wcs-logo="true"
+                        src="https://lh3.googleusercontent.com/d/1IJL3oubfPS54iuk1KyBRGfUN5qKGZAjP"
+                        alt="Logo West Coast Swing Hannover"
+                        class="w-full h-full object-cover object-center scale-110"
+                    />
+                    <svg data-wcs-logo-fallback="true" class="hidden w-full h-full p-1" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <rect width="120" height="120" rx="16" fill="#FFFFFF" />
+                        <circle cx="44" cy="38" r="7" stroke="#161E31" stroke-width="3.5" />
+                        <path d="M44 45C44 62 39 74 33 92M44 66L54 92M44 52L62 59" stroke="#161E31" stroke-width="3.5" stroke-linecap="round" />
+                        <circle cx="76" cy="40" r="7" stroke="#161E31" stroke-width="3.5" />
+                        <path d="M68 37C73 29 86 30 90 39" stroke="#E83E8C" stroke-width="5" stroke-linecap="round" />
+                        <path d="M76 47C74 63 79 75 86 92M75 67L64 92M76 53L62 59" stroke="#161E31" stroke-width="3.5" stroke-linecap="round" />
+                    </svg>
+                </div>
+                <div class="text-xs sm:text-sm">
+                    <p class="font-bold text-wcsNavy-800 dark:text-white">West Coast Swing Hannover &amp; Region</p>
+                    <p class="text-slate-500 dark:text-slate-400">learn global. share local. · Community-Kalender</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-4 text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400">
+                <a href="#veranstaltungen" data-inpage-target="veranstaltungen" class="hover:text-wcsPink-500 transition-colors">Veranstaltungen</a>
+                <a href="#geschichte" data-inpage-target="geschichte" class="hover:text-wcsPink-500 transition-colors">Geschichte</a>
+                <a href="#impressum" data-inpage-target="impressum" class="hover:text-wcsPink-500 transition-colors">Impressum &amp; Kontakt</a>
+                <a href="https://wcshannover.myspreadshop.de" target="_blank" rel="noopener noreferrer" class="hover:text-wcsPink-500 transition-colors">Shop</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ================= MODAL 1: WHATSAPP-COMMUNITY-BEITRITT ================= -->
+    <div id="whatsapp-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-wcsNavy-950/75 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="whatsapp-modal-title">
+        <div class="relative w-full max-w-lg rounded-3xl bg-white dark:bg-wcsNavy-800 border border-slate-200 dark:border-slate-700 shadow-2xl p-6 sm:p-7 space-y-5 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300">
+                        WhatsApp-Community
+                    </span>
+                    <h3 id="whatsapp-modal-title" class="text-xl font-extrabold text-wcsNavy-800 dark:text-white mt-2">
+                        Beitritt zur WhatsApp-Community anfragen
+                    </h3>
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
+                        Zum Schutz vor Spam erfolgt die Aufnahme manuell durch die Community-Admins. Deine Anfrage landet direkt im Tabellenblatt „WhatsApp“.
+                    </p>
+                </div>
+                <button type="button" data-close-modal="whatsapp-modal" aria-label="Dialog schließen" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-wcsNavy-700 cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <form id="whatsapp-form" class="space-y-3.5">
+                <div>
+                    <label for="wa-name" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Vor- und Nachname *</label>
+                    <input type="text" id="wa-name" required placeholder="Max Mustermann" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+
+                <div>
+                    <label for="wa-phone" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Mobilnummer (WhatsApp) *</label>
+                    <input type="tel" id="wa-phone" required placeholder="+49 170 1234567" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+
+                <div>
+                    <label for="wa-club" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Verein / Tanzlevel (optional)</label>
+                    <input type="text" id="wa-club" placeholder="z. B. SPOKUSA / Einsteiger" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+
+                <div>
+                    <label for="wa-note" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Kurze Nachricht (optional)</label>
+                    <textarea id="wa-note" rows="3" placeholder="Optionaler kurzer Gruß an die Admins…" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                </div>
+
+                <div id="wa-feedback" class="hidden rounded-xl px-4 py-3 text-sm font-medium"></div>
+
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" data-close-modal="whatsapp-modal" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-wcsNavy-700 cursor-pointer">
+                        Abbrechen
+                    </button>
+                    <button type="submit" id="wa-submit-btn" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-colors cursor-pointer">
+                        Beitritt anfragen
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= MODAL 2: VERANSTALTUNG MELDEN ================= -->
+    <div id="submit-event-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-wcsNavy-950/75 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="submit-modal-title">
+        <div class="relative w-full max-w-xl rounded-3xl bg-white dark:bg-wcsNavy-800 border border-slate-200 dark:border-slate-700 shadow-2xl p-6 sm:p-7 space-y-5 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-wcsPink-100 dark:bg-wcsPink-900/40 text-wcsPink-700 dark:text-wcsPink-300">
+                        Community-Eintrag
+                    </span>
+                    <h3 id="submit-modal-title" class="text-xl font-extrabold text-wcsNavy-800 dark:text-white mt-2">
+                        Veranstaltung oder Kurs melden
+                    </h3>
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
+                        Dein Vorschlag wird mit Status „prüfen“ gespeichert und nach kurzer Sichtung freigeschaltet.
+                    </p>
+                </div>
+                <button type="button" data-close-modal="submit-event-modal" aria-label="Dialog schließen" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-wcsNavy-700 cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <form id="submit-event-form" class="space-y-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="ev-title" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Titel der Veranstaltung / des Kurses *</label>
+                        <input type="text" id="ev-title" required placeholder="z. B. WCS Social Dance oder Anfängerkurs" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-wcsPink-500" />
+                    </div>
+                    <div>
+                        <label for="ev-club" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Verein / Tanzschule / Veranstalter *</label>
+                        <input type="text" id="ev-club" required placeholder="z. B. SPOKUSA e.V." class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-wcsPink-500" />
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <div>
+                        <label for="ev-category" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Kategorie</label>
+                        <select id="ev-category" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-wcsPink-500">
+                            <option value="party">Party / Social</option>
+                            <option value="kurs">Kurs</option>
+                            <option value="workshop">Workshop</option>
+                            <option value="sonstiges">Sonstiges</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="ev-city" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Stadt / Region</label>
+                        <select id="ev-city" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-wcsPink-500">
+                            <option value="hannover|Hannover · 0 km">Hannover · 0 km</option>
+                            <option value="garbsen|Garbsen · ~15 km">Garbsen · ~15 km</option>
+                            <option value="gehrden|Gehrden · ~15 km">Gehrden · ~15 km</option>
+                            <option value="burgdorf|Burgdorf · ~25 km">Burgdorf · ~25 km</option>
+                            <option value="neustadt|Neustadt · ~28 km">Neustadt · ~28 km</option>
+                            <option value="hildesheim|Hildesheim · ~35 km">Hildesheim · ~35 km</option>
+                            <option value="hameln|Hameln · ~50 km">Hameln · ~50 km</option>
+                            <option value="braunschweig|Braunschweig · ~65 km">Braunschweig · ~65 km</option>
+                            <option value="bielefeld|Bielefeld · ~100 km">Bielefeld · ~100 km</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="ev-date" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Datum (optional)</label>
+                        <input type="date" id="ev-date" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-wcsPink-500" />
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="ev-schedule" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Uhrzeit / Rhythmus</label>
+                        <input type="text" id="ev-schedule" placeholder="z. B. 20:00 – 00:00 Uhr oder Montags 19:30" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-wcsPink-500" />
+                    </div>
+                    <div>
+                        <label for="ev-location" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Location / Adresse</label>
+                        <input type="text" id="ev-location" placeholder="Saal, Straße, PLZ Ort" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-wcsPink-500" />
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="ev-trainers" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Trainer*innen / DJ (optional)</label>
+                        <input type="text" id="ev-trainers" placeholder="Name(n)" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-wcsPink-500" />
+                    </div>
+                    <div>
+                        <label for="ev-url" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Link zur Ankündigung (optional)</label>
+                        <input type="url" id="ev-url" placeholder="https://…" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-wcsPink-500" />
+                    </div>
+                </div>
+
+                <div>
+                    <label for="ev-description" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Beschreibung / Level / Preis (optional)</label>
+                    <textarea id="ev-description" rows="3" placeholder="Kurze Infos zu Level, Crashkurs, Musik oder Eintritt…" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-wcsPink-500"></textarea>
+                </div>
+
+                <div id="ev-feedback" class="hidden rounded-xl px-4 py-3 text-sm font-medium"></div>
+
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" data-close-modal="submit-event-modal" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-wcsNavy-700 cursor-pointer">
+                        Abbrechen
+                    </button>
+                    <button type="submit" id="ev-submit-btn" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white shadow-sm transition-colors cursor-pointer">
+                        Vorschlag absenden
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= JAVASCRIPT ================= -->
+    <script>
+        /* ================================================================
+         * KONFIGURATION: Google Apps Script, Google Sheet & Logo-Fallback
+         * ================================================================ */
+        const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbydXDLN5lzdJGtC9PARLYXIBQxnrPwWcIrkj4caauq8JKeaV2DmIJYcVH_F5yWmVEA6/exec';
+        const GOOGLE_SHEET_ID = '1o-Ch6CUqoTkhTzzBKp9yQPDUae_hh8_sQsfkmf4Atv0';
+        const SHEET_TAB_NAME = 'Events';
+        const WHATSAPP_SHEET_NAME = 'WhatsApp';
+        const SPOTIFY_PLAYLIST_ID = '2zIRu8PJjS73QEYPZwy9LO';
+
+        const LOGO_FILE_ID = '1IJL3oubfPS54iuk1KyBRGfUN5qKGZAjP';
+        const LOGO_URL_CANDIDATES = [
+            'https://lh3.googleusercontent.com/d/' + LOGO_FILE_ID,
+            'https://drive.google.com/thumbnail?id=' + LOGO_FILE_ID + '&sz=w1000',
+            'https://drive.google.com/uc?export=view&id=' + LOGO_FILE_ID
+        ];
+
+        const CITY_DISTANCES = {
+            hannover: 0,
+            garbsen: 15,
+            gehrden: 15,
+            burgdorf: 25,
+            neustadt: 28,
+            hildesheim: 35,
+            celle: 40,
+            peine: 40,
+            hameln: 50,
+            braunschweig: 65,
+            wolfenbuettel: 70,
+            wolfsburg: 90,
+            bielefeld: 100
+        };
+
+        const BASE_CITY_FILTERS = [
+            { key: 'all', label: 'Alle Städte' },
+            { key: 'hannover', label: 'Hannover' },
+            { key: 'garbsen', label: 'Garbsen' },
+            { key: 'gehrden', label: 'Gehrden' },
+            { key: 'burgdorf', label: 'Burgdorf' },
+            { key: 'neustadt', label: 'Neustadt' },
+            { key: 'hildesheim', label: 'Hildesheim' },
+            { key: 'hameln', label: 'Hameln' },
+            { key: 'braunschweig', label: 'Braunschweig' },
+            { key: 'bielefeld', label: 'Bielefeld' }
+        ];
+
+        const MONTH_NAMES = [
+            'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni',
+            'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'
+        ];
+
+        /* ================================================================
+         * ZENTRALER ANWENDUNGSZUSTAND
+         * ================================================================ */
+        const state = {
+            events: [],
+            isLoading: true,
+            loadError: null,
+            category: 'all',
+            city: 'all',
+            maxRadius: 100,
+            level: 'all',
+            club: 'all',
+            search: '',
+            selectedDate: null,
+            calYear: new Date().getFullYear(),
+            calMonth: new Date().getMonth(),
+            heroCity: 'all',
+            heroIndex: 0
+        };
+
+        /* ================================================================
+         * HILFSFUNKTIONEN
+         * ================================================================ */
+        function escapeHtml(str) {
+            return String(str == null ? '' : str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function safeUrl(url) {
+            const trimmed = String(url || '').trim();
+            if (!trimmed) return '';
+            if (/^https?:\/\//i.test(trimmed)) return trimmed;
+            if (/^www\./i.test(trimmed)) return 'https://' + trimmed;
+            return '';
+        }
+
+        function normalizeIsoDate(raw) {
+            const val = String(raw || '').trim();
+            if (!val) return '';
+
+            const isoMatch = val.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+            if (isoMatch) {
+                return isoMatch[1] + '-' + isoMatch[2].padStart(2, '0') + '-' + isoMatch[3].padStart(2, '0');
+            }
+
+            const deMatch = val.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+            if (deMatch) {
+                return deMatch[3] + '-' + deMatch[2].padStart(2, '0') + '-' + deMatch[1].padStart(2, '0');
+            }
+
+            const gvizMatch = val.match(/^Date\((\d{4}),\s*(\d{1,2}),\s*(\d{1,2})\)/);
+            if (gvizMatch) {
+                const m = parseInt(gvizMatch[2], 10) + 1;
+                return gvizMatch[1] + '-' + String(m).padStart(2, '0') + '-' + gvizMatch[3].padStart(2, '0');
+            }
+
+            return '';
+        }
+
+        function formatGermanDate(iso) {
+            if (!iso) return 'Laufendes Angebot';
+            const parts = iso.split('-');
+            if (parts.length !== 3) return iso;
+            const d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+            if (isNaN(d.getTime())) return iso;
+            const weekdays = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+            return weekdays[d.getDay()] + ', ' + parts[2] + '.' + parts[1] + '.' + parts[0];
+        }
+
+        function getTodayIso() {
+            const now = new Date();
+            return now.getFullYear() + '-' +
+                String(now.getMonth() + 1).padStart(2, '0') + '-' +
+                String(now.getDate()).padStart(2, '0');
+        }
+
+        function extractDistanceKm(regionKey, regionLabel) {
+            const labelStr = String(regionLabel || '');
+            const kmMatch = labelStr.match(/(\d+)\s*km/i);
+            if (kmMatch) return parseInt(kmMatch[1], 10);
+            if (Object.prototype.hasOwnProperty.call(CITY_DISTANCES, regionKey)) {
+                return CITY_DISTANCES[regionKey];
+            }
+            return 50;
+        }
+
+        function normalizeCategory(raw) {
+            const v = String(raw || '').trim().toLowerCase();
+            if (v.includes('party') || v.includes('social') || v.includes('tanzabend')) return 'party';
+            if (v.includes('workshop') || v.includes('intensive') || v.includes('weekend')) return 'workshop';
+            if (v.includes('kurs') || v.includes('training') || v.includes('unterricht')) return 'kurs';
+            if (v.includes('sonstig') || v.includes('treff') || v.includes('info')) return 'sonstiges';
+            return 'party';
+        }
+
+        function getCategoryMeta(cat) {
+            switch (cat) {
+                case 'party':
+                    return {
+                        label: 'Party',
+                        badge: 'bg-wcsPink-100 text-wcsPink-700 dark:bg-wcsPink-900/40 dark:text-wcsPink-300',
+                        dot: 'bg-wcsPink-500'
+                    };
+                case 'kurs':
+                    return {
+                        label: 'Kurs',
+                        badge: 'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300',
+                        dot: 'bg-sky-500'
+                    };
+                case 'workshop':
+                    return {
+                        label: 'Workshop',
+                        badge: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
+                        dot: 'bg-amber-500'
+                    };
+                default:
+                    return {
+                        label: 'Sonstiges',
+                        badge: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
+                        dot: 'bg-emerald-500'
+                    };
+            }
+        }
+
+        function detectLevelTags(title, desc) {
+            const text = (String(title || '') + ' ' + String(desc || '')).toLowerCase();
+            const tags = [];
+            if (/(anf[äa]nger|einsteiger|beginner|crashkurs|basic|grundkurs)/i.test(text)) tags.push('anfaenger');
+            if (/(mittelstufe|intermediate|leicht fortgeschritten|aufbaukurs)/i.test(text)) tags.push('mittelstufe');
+            if (/(fortgeschritten|advanced|profi|master)/i.test(text)) tags.push('fortgeschritten');
+            if (/(all[\s-]?level|alle level|offen f[üu]r alle)/i.test(text) || tags.length === 0) tags.push('all-level');
+            return tags;
+        }
+
+        function showFeedback(el, type, message) {
+            if (!el) return;
+            el.classList.remove(
+                'hidden',
+                'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'dark:bg-emerald-900/30', 'dark:text-emerald-200', 'dark:border-emerald-800',
+                'bg-rose-50', 'text-rose-800', 'border-rose-200', 'dark:bg-rose-900/30', 'dark:text-rose-200', 'dark:border-rose-800'
+            );
+            el.classList.add('border');
+            if (type === 'ok') {
+                el.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'dark:bg-emerald-900/30', 'dark:text-emerald-200', 'dark:border-emerald-800');
+            } else {
+                el.classList.add('bg-rose-50', 'text-rose-800', 'border-rose-200', 'dark:bg-rose-900/30', 'dark:text-rose-200', 'dark:border-rose-800');
+            }
+            el.textContent = message;
+        }
+
+        /* ================================================================
+         * LOGO-FALLBACK-LOGIK (Google Drive -> Thumbnail -> Inline-SVG)
+         * ================================================================ */
+        function initLogoFallbacks() {
+            const imgs = document.querySelectorAll('img[data-wcs-logo="true"]');
+            imgs.forEach((img) => {
+                let attemptIndex = 0;
+                img.addEventListener('error', () => {
+                    attemptIndex += 1;
+                    if (attemptIndex < LOGO_URL_CANDIDATES.length) {
+                        img.src = LOGO_URL_CANDIDATES[attemptIndex];
+                    } else {
+                        img.classList.add('hidden');
+                        const container = img.parentElement;
+                        if (container) {
+                            const svg = container.querySelector('svg[data-wcs-logo-fallback="true"]');
+                            if (svg) svg.classList.remove('hidden');
+                        }
+                    }
+                });
+            });
+        }
+
+        /* ================================================================
+         * DATENABRUF AUS GOOGLE SHEETS (BLATT "Events")
+         * ================================================================ */
+        function setSheetStatus(kind, message) {
+            const dot = document.getElementById('sheet-status-dot');
+            const text = document.getElementById('sheet-status-text');
+            if (!dot || !text) return;
+
+            text.textContent = message;
+            dot.className = 'w-2 h-2 rounded-full';
+            if (kind === 'loading') {
+                dot.classList.add('bg-amber-400', 'animate-pulse');
+            } else if (kind === 'ok') {
+                dot.classList.add('bg-emerald-500');
+            } else {
+                dot.classList.add('bg-rose-500');
+            }
+        }
+
+        function parseSheetRows(rawRows) {
+            if (!Array.isArray(rawRows) || rawRows.length === 0) return [];
+
+            const firstRowLower = rawRows[0].map((c) => String(c || '').trim().toLowerCase());
+            const hasHeader = firstRowLower.some((h) => ['titel', 'title', 'status', 'datum', 'kategorie', 'veranstalter'].includes(h));
+
+            const colIndex = {
+                status: 0,
+                datum: 1,
+                uhrzeit: 2,
+                titel: 3,
+                kategorie: 4,
+                region: 5,
+                regionLabel: 6,
+                ort: 7,
+                veranstalter: 8,
+                preis: 9,
+                quelle: 10,
+                beschreibung: 11,
+                id: 12,
+                hinzugefuegt_am: 13
+            };
+
+            if (hasHeader) {
+                const mapHeader = (names, fallback) => {
+                    for (let i = 0; i < names.length; i++) {
+                        const idx = firstRowLower.indexOf(names[i]);
+                        if (idx !== -1) return idx;
+                    }
+                    return fallback;
+                };
+                colIndex.status = mapHeader(['status'], 0);
+                colIndex.datum = mapHeader(['datum', 'date'], 1);
+                colIndex.uhrzeit = mapHeader(['uhrzeit', 'zeit', 'time', 'schedule'], 2);
+                colIndex.titel = mapHeader(['titel', 'title', 'name', 'event'], 3);
+                colIndex.kategorie = mapHeader(['kategorie', 'category', 'art', 'typ'], 4);
+                colIndex.region = mapHeader(['region', 'stadt', 'city'], 5);
+                colIndex.regionLabel = mapHeader(['regionlabel', 'region_label', 'stadt_entfernung'], 6);
+                colIndex.ort = mapHeader(['ort', 'location', 'adresse'], 7);
+                colIndex.veranstalter = mapHeader(['veranstalter', 'verein', 'club', 'organizer'], 8);
+                colIndex.preis = mapHeader(['preis', 'price', 'eintritt'], 9);
+                colIndex.quelle = mapHeader(['quelle', 'url', 'link', 'source'], 10);
+                colIndex.beschreibung = mapHeader(['beschreibung', 'description', 'infos'], 11);
+                colIndex.id = mapHeader(['id'], 12);
+            }
+
+            const startRow = hasHeader ? 1 : 0;
+            const parsed = [];
+
+            for (let i = startRow; i < rawRows.length; i++) {
+                const row = rawRows[i];
+                if (!Array.isArray(row)) continue;
+
+                const status = String(row[colIndex.status] || '').trim().toLowerCase();
+                if (status && status !== 'aktiv' && status !== 'active' && status !== 'ja' && status !== 'veröffentlicht') {
+                    continue;
+                }
+
+                const title = String(row[colIndex.titel] || '').trim();
+                if (!title) continue;
+
+                const isoDate = normalizeIsoDate(row[colIndex.datum]);
+                const timeText = String(row[colIndex.uhrzeit] || '').trim();
+                const category = normalizeCategory(row[colIndex.kategorie]);
+                let regionKey = String(row[colIndex.region] || '').trim().toLowerCase();
+                const regionLabelRaw = String(row[colIndex.regionLabel] || '').trim();
+
+                if (!regionKey && regionLabelRaw) {
+                    regionKey = regionLabelRaw.split('·')[0].trim().toLowerCase();
+                }
+                if (!regionKey) regionKey = 'hannover';
+
+                const regionLabel = regionLabelRaw || (regionKey.charAt(0).toUpperCase() + regionKey.slice(1));
+                const distanceKm = extractDistanceKm(regionKey, regionLabel);
+                const location = String(row[colIndex.ort] || '').trim();
+                const organizer = String(row[colIndex.veranstalter] || '').trim();
+                const price = String(row[colIndex.preis] || '').trim();
+                const url = safeUrl(row[colIndex.quelle]);
+                const description = String(row[colIndex.beschreibung] || '').trim();
+                const id = String(row[colIndex.id] || ('row-' + i)).trim();
+
+                parsed.push({
+                    id,
+                    date: isoDate,
+                    time: timeText,
+                    title,
+                    category,
+                    region: regionKey,
+                    regionLabel,
+                    distanceKm,
+                    location,
+                    organizer,
+                    price,
+                    url,
+                    description,
+                    levelTags: detectLevelTags(title, description)
+                });
+            }
+
+            parsed.sort((a, b) => {
+                if (a.date && b.date) return a.date.localeCompare(b.date);
+                if (a.date && !b.date) return -1;
+                if (!a.date && b.date) return 1;
+                return a.title.localeCompare(b.title, 'de');
+            });
+
+            return parsed;
+        }
+
+        function fetchGvizJsonp(queryParam) {
+            return new Promise((resolve, reject) => {
+                const cbName = 'wcsGvizCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+                const script = document.createElement('script');
+                let settled = false;
+
+                const cleanup = () => {
+                    if (script.parentNode) script.parentNode.removeChild(script);
+                    try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+                };
+
+                const timer = setTimeout(() => {
+                    if (settled) return;
+                    settled = true;
+                    cleanup();
+                    reject(new Error('Zeitüberschreitung bei Google Visualization API'));
+                }, 8000);
+
+                window[cbName] = (response) => {
+                    if (settled) return;
+                    settled = true;
+                    clearTimeout(timer);
+                    cleanup();
+                    try {
+                        if (!response || !response.table || !Array.isArray(response.table.rows)) {
+                            reject(new Error('Ungültige Tabellenantwort'));
+                            return;
+                        }
+                        const cols = (response.table.cols || []).map((c) => (c && (c.label || c.id)) || '');
+                        const rows = response.table.rows.map((r) =>
+                            (r.c || []).map((cell) => {
+                                if (!cell) return '';
+                                if (cell.f !== undefined && cell.f !== null && cell.f !== '') return String(cell.f);
+                                if (cell.v !== undefined && cell.v !== null) return String(cell.v);
+                                return '';
+                            })
+                        );
+                        resolve([cols, ...rows]);
+                    } catch (err) {
+                        reject(err);
+                    }
+                };
+
+                script.onerror = () => {
+                    if (settled) return;
+                    settled = true;
+                    clearTimeout(timer);
+                    cleanup();
+                    reject(new Error('Google Visualization Skript konnte nicht geladen werden'));
+                };
+
+                script.src = 'https://docs.google.com/spreadsheets/d/' + encodeURIComponent(GOOGLE_SHEET_ID) +
+                    '/gviz/tq?' + queryParam + '&tqx=responseHandler:' + encodeURIComponent(cbName);
+                document.head.appendChild(script);
+            });
+        }
+
+        async function loadEventsFromGoogleSheet() {
+            state.isLoading = true;
+            state.loadError = null;
+            setSheetStatus('loading', 'Lade aktuelle Einträge…');
+            renderAll();
+
+            let rawRows = null;
+
+            try {
+                const res = await fetch(WEB_APP_URL, { method: 'GET', cache: 'no-store' });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && Array.isArray(data.rows) && data.rows.length > 0) {
+                        rawRows = data.rows;
+                    }
+                }
+            } catch (e) {}
+
+            if (!rawRows) {
+                try {
+                    rawRows = await fetchGvizJsonp('sheet=' + encodeURIComponent(SHEET_TAB_NAME));
+                } catch (e) {}
+            }
+
+            if (!rawRows) {
+                try {
+                    rawRows = await fetchGvizJsonp('gid=0');
+                } catch (e) {}
+            }
+
+            state.isLoading = false;
+
+            if (!rawRows) {
+                state.events = [];
+                state.loadError = 'Die Verbindung zur Datenquelle konnte nicht hergestellt werden. Bitte prüfe deine Internetverbindung oder klicke auf „Aktualisieren“.';
+                setSheetStatus('error', 'Verbindung fehlgeschlagen');
+                renderAll();
+                return;
+            }
+
+            state.events = parseSheetRows(rawRows);
+            populateClubFilter();
+            renderCityFilterPills();
+
+            const today = getTodayIso();
+            const nextDated = state.events.find((ev) => ev.date && ev.date >= today) || state.events.find((ev) => ev.date);
+            if (nextDated && nextDated.date) {
+                const parts = nextDated.date.split('-');
+                state.calYear = parseInt(parts[0], 10);
+                state.calMonth = parseInt(parts[1], 10) - 1;
+            }
+
+            setSheetStatus('ok', 'Live verbunden · ' + state.events.length + ' aktive Einträge');
+            renderAll();
+        }
+
+        /* ================================================================
+         * POST AN GOOGLE APPS SCRIPT (FORMULARE)
+         * ================================================================ */
+        async function postToWebApp(payload) {
+            try {
+                const res = await fetch(WEB_APP_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) {
+                    try {
+                        const json = await res.json();
+                        if (json && json.ok === false) {
+                            throw new Error(json.error || 'Übermittlung wurde abgelehnt.');
+                        }
+                    } catch (parseErr) {
+                        if (parseErr && parseErr.message && parseErr.message !== 'Unexpected end of JSON input') {
+                            throw parseErr;
+                        }
+                    }
+                    return true;
+                }
+                throw new Error('Server-Antwort ' + res.status);
+            } catch (err) {
+                // Fallback für restriktive iFrame-/CORS-Umgebungen
+                await fetch(WEB_APP_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                return true;
+            }
+        }
+
+        /* ================================================================
+         * FILTER & RENDERING
+         * ================================================================ */
+        function getFilteredEvents(ignoreDateFilter) {
+            const q = state.search.toLowerCase();
+            return state.events.filter((ev) => {
+                if (state.category !== 'all' && ev.category !== state.category) return false;
+                if (state.city !== 'all' && ev.region !== state.city) return false;
+                if (ev.distanceKm > state.maxRadius) return false;
+                if (state.level !== 'all' && !ev.levelTags.includes(state.level)) return false;
+                if (state.club !== 'all' && ev.organizer !== state.club) return false;
+                if (!ignoreDateFilter && state.selectedDate && ev.date !== state.selectedDate) return false;
+
+                if (q) {
+                    const haystack = [
+                        ev.title,
+                        ev.organizer,
+                        ev.location,
+                        ev.regionLabel,
+                        ev.description,
+                        ev.time
+                    ].join(' ').toLowerCase();
+                    if (!haystack.includes(q)) return false;
+                }
+                return true;
+            });
+        }
+
+        function populateClubFilter() {
+            const select = document.getElementById('club-select');
+            if (!select) return;
+
+            const clubs = Array.from(new Set(state.events.map((e) => e.organizer).filter(Boolean)))
+                .sort((a, b) => a.localeCompare(b, 'de'));
+
+            const prev = state.club;
+            select.innerHTML = '<option value="all">Alle Vereine &amp; Veranstalter</option>';
+            clubs.forEach((club) => {
+                const opt = document.createElement('option');
+                opt.value = club;
+                opt.textContent = club;
+                select.appendChild(opt);
+            });
+            select.value = clubs.includes(prev) ? prev : 'all';
+            state.club = select.value;
+        }
+
+        function renderCityFilterPills() {
+            const container = document.getElementById('city-filter-pills');
+            if (!container) return;
+
+            const counts = {};
+            const extraLabels = {};
+            state.events.forEach((ev) => {
+                if (!ev.region) return;
+                counts[ev.region] = (counts[ev.region] || 0) + 1;
+                if (!extraLabels[ev.region]) {
+                    extraLabels[ev.region] = ev.regionLabel || (ev.region.charAt(0).toUpperCase() + ev.region.slice(1));
+                }
+            });
+
+            const cityList = [...BASE_CITY_FILTERS];
+            const knownKeys = new Set(cityList.map((c) => c.key));
+            Object.keys(counts).sort((a, b) => a.localeCompare(b, 'de')).forEach((regionKey) => {
+                if (!knownKeys.has(regionKey)) {
+                    cityList.push({ key: regionKey, label: extraLabels[regionKey] });
+                }
+            });
+
+            container.innerHTML = '';
+            cityList.forEach((city) => {
+                const isActive = state.city === city.key;
+                const count = city.key === 'all' ? state.events.length : (counts[city.key] || 0);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.dataset.city = city.key;
+                btn.className = isActive
+                    ? 'city-filter-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-wcsPink-500 text-white shadow-sm transition-all cursor-pointer'
+                    : 'city-filter-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-wcsNavy-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200/70 dark:border-slate-700/80 transition-all cursor-pointer';
+
+                const badgeCls = isActive
+                    ? 'px-1.5 py-0.5 rounded-md text-[11px] font-bold bg-white/20 text-white'
+                    : 'px-1.5 py-0.5 rounded-md text-[11px] font-bold bg-white dark:bg-wcsNavy-800 text-slate-500 dark:text-slate-300';
+
+                btn.innerHTML = '<span>' + escapeHtml(city.label) + '</span>' +
+                    (count > 0 ? '<span class="' + badgeCls + '">' + count + '</span>' : '');
+
+                btn.addEventListener('click', () => {
+                    state.city = city.key;
+                    renderCityFilterPills();
+                    renderAll();
+                });
+                container.appendChild(btn);
+            });
+        }
+
+        function renderHeroHighlights() {
+            const card = document.getElementById('hero-highlight-card');
+            const counter = document.getElementById('hero-slide-counter');
+            if (!card || !counter) return;
+
+            document.querySelectorAll('.hero-city-btn').forEach((btn) => {
+                const active = btn.dataset.heroCity === state.heroCity;
+                btn.className = active
+                    ? 'hero-city-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-wcsPink-500 text-white shadow-sm transition-all cursor-pointer'
+                    : 'hero-city-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-white/10 dark:text-slate-200 dark:hover:bg-white/20 transition-all cursor-pointer';
+            });
+
+            if (state.isLoading) {
+                counter.textContent = 'Lädt…';
+                card.innerHTML = '<p class="text-sm text-slate-600 dark:text-slate-300">Lade aktuelle Highlights…</p>';
+                return;
+            }
+
+            if (state.loadError) {
+                counter.textContent = 'Offline';
+                card.innerHTML = '<p class="text-sm text-rose-700 dark:text-rose-200">' + escapeHtml(state.loadError) + '</p>';
+                return;
+            }
+
+            const today = getTodayIso();
+            const pool = state.events.filter((ev) => {
+                if (state.heroCity !== 'all' && ev.region !== state.heroCity) return false;
+                if (ev.date && ev.date < today) return false;
+                return true;
+            });
+
+            if (pool.length === 0) {
+                counter.textContent = '0 / 0';
+                card.innerHTML =
+                    '<div class="space-y-2">' +
+                        '<p class="text-sm font-semibold text-wcsNavy-900 dark:text-white">Keine anstehenden Einträge für diese Auswahl</p>' +
+                        '<p class="text-xs text-slate-600 dark:text-slate-300">Wähle eine andere Stadt oder melde einen neuen Termin über das Formular.</p>' +
+                    '</div>';
+                return;
+            }
+
+            if (state.heroIndex >= pool.length) state.heroIndex = 0;
+            if (state.heroIndex < 0) state.heroIndex = pool.length - 1;
+
+            const item = pool[state.heroIndex];
+            const cat = getCategoryMeta(item.category);
+            counter.textContent = (state.heroIndex + 1) + ' / ' + pool.length;
+
+            card.innerHTML =
+                '<div class="space-y-2.5">' +
+                    '<div class="flex flex-wrap items-center gap-2">' +
+                        '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-wcsPink-500 text-white">' + escapeHtml(cat.label) + '</span>' +
+                        '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200/80 text-wcsNavy-800 dark:bg-white/15 dark:text-slate-100">' + escapeHtml(item.regionLabel) + '</span>' +
+                    '</div>' +
+                    '<h3 class="text-base sm:text-lg font-bold text-wcsNavy-900 dark:text-white leading-snug">' + escapeHtml(item.title) + '</h3>' +
+                    '<div class="space-y-1 text-xs text-slate-700 dark:text-slate-200">' +
+                        '<p class="font-semibold text-wcsPink-600 dark:text-wcsPink-200">' + escapeHtml(formatGermanDate(item.date)) + (item.time ? ' · ' + escapeHtml(item.time) : '') + '</p>' +
+                        (item.organizer ? '<p>Veranstalter: ' + escapeHtml(item.organizer) + '</p>' : '') +
+                        (item.location ? '<p class="text-slate-500 dark:text-slate-300 truncate" title="' + escapeHtml(item.location) + '">' + escapeHtml(item.location) + '</p>' : '') +
+                    '</div>' +
+                '</div>' +
+                (item.url
+                    ? '<div class="pt-1"><a href="' + escapeHtml(item.url) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-wcsPink-600 hover:text-wcsNavy-900 dark:text-wcsPink-300 dark:hover:text-white transition-colors">Mehr Infos beim Veranstalter →</a></div>'
+                    : '');
+        }
+
+        function renderCalendar() {
+            const label = document.getElementById('cal-month-label');
+            const grid = document.getElementById('cal-grid');
+            const banner = document.getElementById('selected-date-banner');
+            const bannerText = document.getElementById('selected-date-text');
+            if (!label || !grid) return;
+
+            label.textContent = MONTH_NAMES[state.calMonth] + ' ' + state.calYear;
+
+            // Events für den Kalender ohne Tagesfilter ermitteln
+            const calendarEvents = getFilteredEvents(true);
+            const eventsByDate = {};
+            calendarEvents.forEach((ev) => {
+                if (!ev.date) return;
+                if (!eventsByDate[ev.date]) eventsByDate[ev.date] = [];
+                eventsByDate[ev.date].push(ev);
+            });
+
+            const firstOfMonth = new Date(state.calYear, state.calMonth, 1);
+            const startWeekday = (firstOfMonth.getDay() + 6) % 7; // Montag = 0
+            const daysInMonth = new Date(state.calYear, state.calMonth + 1, 0).getDate();
+            const todayIso = getTodayIso();
+
+            grid.innerHTML = '';
+
+            // Leere Felder vor dem 1. des Monats
+            for (let i = 0; i < startWeekday; i++) {
+                const spacer = document.createElement('div');
+                spacer.className = 'h-11 rounded-xl';
+                grid.appendChild(spacer);
+            }
+
+            // Kalendertage rendern
+            for (let day = 1; day <= daysInMonth; day++) {
+                const iso = state.calYear + '-' +
+                    String(state.calMonth + 1).padStart(2, '0') + '-' +
+                    String(day).padStart(2, '0');
+                const dayEvents = eventsByDate[iso] || [];
+                const isSelected = state.selectedDate === iso;
+                const isToday = todayIso === iso;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.dataset.date = iso;
+
+                let cls = 'h-11 rounded-xl flex flex-col items-center justify-center gap-0.5 text-xs font-semibold transition-all cursor-pointer border ';
+                if (isSelected) {
+                    cls += 'bg-wcsPink-500 text-white border-wcsPink-500 shadow-sm';
+                } else if (dayEvents.length > 0) {
+                    cls += 'bg-wcsNavy-50 dark:bg-wcsNavy-900 text-wcsNavy-900 dark:text-white border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500';
+                } else {
+                    cls += 'bg-transparent text-slate-600 dark:text-slate-400 border-transparent hover:bg-slate-100 dark:hover:bg-wcsNavy-900/60';
+                }
+
+                if (isToday && !isSelected) {
+                    cls += ' ring-2 ring-wcsPink-400/70';
+                }
+
+                btn.className = cls;
+
+                // Kategorie-Punkte (max. 3 eindeutige Kategorien pro Tag)
+                const uniqueCats = Array.from(new Set(dayEvents.map((e) => e.category))).slice(0, 3);
+                const dotsHtml = uniqueCats.length > 0
+                    ? '<div class="flex items-center gap-0.5">' +
+                        uniqueCats.map((c) => {
+                            const dotColor = isSelected ? 'bg-white' : getCategoryMeta(c).dot;
+                            return '<span class="w-1.5 h-1.5 rounded-full ' + dotColor + '"></span>';
+                        }).join('') +
+                      '</div>'
+                    : '';
+
+                btn.innerHTML = '<span>' + day + '</span>' + dotsHtml;
+                btn.setAttribute('aria-label', formatGermanDate(iso) + (dayEvents.length ? ' (' + dayEvents.length + ' Einträge)' : ''));
+
+                btn.addEventListener('click', () => {
+                    state.selectedDate = (state.selectedDate === iso) ? null : iso;
+                    renderCalendar();
+                    renderEventsList();
+                });
+
+                grid.appendChild(btn);
+            }
+
+            if (banner && bannerText) {
+                if (state.selectedDate) {
+                    banner.classList.remove('hidden');
+                    banner.classList.add('flex');
+                    bannerText.textContent = 'Gefiltert auf: ' + formatGermanDate(state.selectedDate);
+                } else {
+                    banner.classList.add('hidden');
+                    banner.classList.remove('flex');
+                }
+            }
+        }
+
+        function renderEventsList() {
+            const list = document.getElementById('events-list');
+            const summary = document.getElementById('results-summary');
+            if (!list || !summary) return;
+
+            if (state.isLoading) {
+                summary.textContent = 'Lade Veranstaltungen & Kurse…';
+                list.innerHTML =
+                    '<div class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-slate-200/80 dark:border-slate-700/80 p-8 text-center space-y-2">' +
+                        '<div class="w-8 h-8 mx-auto rounded-full border-2 border-wcsPink-500 border-t-transparent animate-spin"></div>' +
+                        '<p class="text-sm font-semibold text-slate-600 dark:text-slate-300">Aktuelle Termine werden geladen…</p>' +
+                    '</div>';
+                return;
+            }
+
+            if (state.loadError) {
+                summary.textContent = 'Daten konnten nicht geladen werden';
+                list.innerHTML =
+                    '<div class="rounded-3xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60 p-6 space-y-3">' +
+                        '<p class="text-sm font-bold text-rose-800 dark:text-rose-200">Verbindungsfehler</p>' +
+                        '<p class="text-sm text-rose-700 dark:text-rose-300">' + escapeHtml(state.loadError) + '</p>' +
+                    '</div>';
+                return;
+            }
+
+            const filtered = getFilteredEvents(false);
+            summary.textContent = filtered.length === 1
+                ? '1 passender Eintrag gefunden'
+                : filtered.length + ' passende Einträge gefunden';
+
+            if (filtered.length === 0) {
+                list.innerHTML =
+                    '<div class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-slate-200/80 dark:border-slate-700/80 p-8 text-center space-y-3">' +
+                        '<p class="text-base font-bold text-wcsNavy-800 dark:text-white">Keine passenden Termine oder Kurse gefunden</p>' +
+                        '<p class="text-sm text-slate-500 dark:text-slate-400">Versuche einen größeren Umkreis, wähle eine andere Stadt oder setze die Filter zurück.</p>' +
+                    '</div>';
+                return;
+            }
+
+            list.innerHTML = filtered.map((ev) => {
+                const cat = getCategoryMeta(ev.category);
+                return (
+                    '<article class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-slate-200/80 dark:border-slate-700/80 p-5 sm:p-6 shadow-sm hover:shadow-md hover:border-wcsPink-300 dark:hover:border-wcsPink-500/50 transition-all space-y-3">' +
+                        '<div class="flex flex-wrap items-start justify-between gap-2">' +
+                            '<div class="flex flex-wrap items-center gap-2">' +
+                                '<span class="px-2.5 py-1 rounded-full text-xs font-bold ' + cat.badge + '">' + escapeHtml(cat.label) + '</span>' +
+                                '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-wcsNavy-900 text-slate-700 dark:text-slate-300">' + escapeHtml(ev.regionLabel) + '</span>' +
+                            '</div>' +
+                            '<span class="text-xs sm:text-sm font-bold text-wcsPink-600 dark:text-wcsPink-400">' +
+                                escapeHtml(formatGermanDate(ev.date)) +
+                            '</span>' +
+                        '</div>' +
+
+                        '<div class="space-y-1">' +
+                            '<h3 class="text-lg font-extrabold text-wcsNavy-800 dark:text-white leading-snug">' + escapeHtml(ev.title) + '</h3>' +
+                            (ev.organizer
+                                ? '<p class="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300">' + escapeHtml(ev.organizer) + '</p>'
+                                : '') +
+                        '</div>' +
+
+                        '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 pt-1">' +
+                            (ev.time
+                                ? '<div class="flex items-start gap-2"><span class="text-wcsPink-500 font-bold">⏰</span><span>' + escapeHtml(ev.time) + '</span></div>'
+                                : '') +
+                            (ev.location
+                                ? '<div class="flex items-start gap-2"><span class="text-wcsPink-500 font-bold">📍</span><span>' + escapeHtml(ev.location) + '</span></div>'
+                                : '') +
+                            (ev.price
+                                ? '<div class="flex items-start gap-2"><span class="text-wcsPink-500 font-bold">🎟️</span><span>' + escapeHtml(ev.price) + '</span></div>'
+                                : '') +
+                        '</div>' +
+
+                        (ev.description
+                            ? '<p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed pt-2 border-t border-slate-100 dark:border-slate-700/70">' + escapeHtml(ev.description) + '</p>'
+                            : '') +
+
+                        (ev.url
+                            ? '<div class="pt-1"><a href="' + escapeHtml(ev.url) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-wcsPink-600 dark:text-wcsPink-400 hover:underline">Zur Ankündigung / Webseite →</a></div>'
+                            : '') +
+                    '</article>'
+                );
+            }).join('');
+        }
+
+        function syncCategoryButtons() {
+            document.querySelectorAll('.cat-btn').forEach((btn) => {
+                const isActive = btn.dataset.category === state.category;
+                btn.className = isActive
+                    ? 'cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-wcsNavy-800 text-white dark:bg-wcsPink-500 transition-all cursor-pointer'
+                    : 'cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-wcsNavy-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 transition-all cursor-pointer';
+            });
+        }
+
+        function renderAll() {
+            syncCategoryButtons();
+            renderCityFilterPills();
+            renderHeroHighlights();
+            renderCalendar();
+            renderEventsList();
+        }
+
+        /* ================================================================
+         * MODALS, NAVIGATION & THEME
+         * ================================================================ */
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        function setMobileMenuOpen(open) {
+            const mobileMenu = document.getElementById('mobile-menu');
+            const mobileBtn = document.getElementById('mobile-menu-btn');
+            const iconOpen = document.getElementById('mobile-menu-icon-open');
+            const iconClose = document.getElementById('mobile-menu-icon-close');
+            if (!mobileMenu || !mobileBtn) return;
+
+            mobileMenu.classList.toggle('hidden', !open);
+            mobileBtn.setAttribute('aria-expanded', String(open));
+            if (iconOpen) iconOpen.classList.toggle('hidden', open);
+            if (iconClose) iconClose.classList.toggle('hidden', !open);
+        }
+
+        function scrollToSection(targetId) {
+            setMobileMenuOpen(false);
+            if (!targetId || targetId === 'top') {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+            }
+            const target = document.getElementById(targetId);
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function applyTheme(isDark, persist) {
+            document.documentElement.classList.toggle('dark', isDark);
+            document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+
+            const sunIcon = document.getElementById('theme-icon-sun');
+            const moonIcon = document.getElementById('theme-icon-moon');
+            const themeBtn = document.getElementById('theme-toggle-btn');
+
+            if (sunIcon) sunIcon.classList.toggle('hidden', !isDark);
+            if (moonIcon) moonIcon.classList.toggle('hidden', isDark);
+            if (themeBtn) {
+                themeBtn.setAttribute('aria-pressed', String(isDark));
+                themeBtn.setAttribute('title', isDark ? 'In den Tagmodus wechseln' : 'In den Nachtmodus wechseln');
+            }
+
+            if (persist) {
+                try { localStorage.setItem('wcs-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+            }
+        }
+
+        /* ================================================================
+         * INITIALISIERUNG & EVENT-LISTENER
+         * ================================================================ */
+        function initApp() {
+            initLogoFallbacks();
+
+            // Tag-/Nachtmodus synchronisieren & Klick-Handler setzen
+            applyTheme(document.documentElement.classList.contains('dark'), false);
+            const themeBtn = document.getElementById('theme-toggle-btn');
+            if (themeBtn) {
+                themeBtn.addEventListener('click', () => {
+                    const nextDark = !document.documentElement.classList.contains('dark');
+                    applyTheme(nextDark, true);
+                });
+            }
+
+            // Mobiles Menü auf- und zuklappen
+            const mobileBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            if (mobileBtn && mobileMenu) {
+                mobileBtn.addEventListener('click', () => {
+                    const isCurrentlyHidden = mobileMenu.classList.contains('hidden');
+                    setMobileMenuOpen(isCurrentlyHidden);
+                });
+            }
+
+            // Zuverlässige In-Page-Navigation (auch in Vorschau-iFrames & Google Sites)
+            document.querySelectorAll('a[data-inpage-target]').forEach((link) => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    scrollToSection(link.dataset.inpageTarget);
+                });
+            });
+
+            // Externe Links im mobilen Menü schließen das Menü nach dem Klick
+            document.querySelectorAll('#mobile-menu a[target="_blank"]').forEach((link) => {
+                link.addEventListener('click', () => setMobileMenuOpen(false));
+            });
+
+            // Datenschutzfreundlicher Spotify-Player (2-Klick-Einbettung)
+            const spotifyLoadBtn = document.getElementById('spotify-load-btn');
+            const spotifyContainer = document.getElementById('spotify-player-container');
+            if (spotifyLoadBtn && spotifyContainer) {
+                spotifyLoadBtn.addEventListener('click', () => {
+                    const isDark = document.documentElement.classList.contains('dark');
+                    const embedUrl = 'https://open.spotify.com/embed/playlist/' +
+                        encodeURIComponent(SPOTIFY_PLAYLIST_ID) +
+                        '?utm_source=generator' + (isDark ? '&theme=0' : '');
+
+                    spotifyContainer.innerHTML =
+                        '<div class="space-y-2">' +
+                            '<iframe ' +
+                                'title="West Coast Swing Hannover Spotify-Playlist" ' +
+                                'style="border-radius:16px" ' +
+                                'src="' + embedUrl + '" ' +
+                                'width="100%" ' +
+                                'height="352" ' +
+                                'frameborder="0" ' +
+                                'allowfullscreen="" ' +
+                                'allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" ' +
+                                'loading="lazy">' +
+                            '</iframe>' +
+                            '<div class="flex justify-end">' +
+                                '<a href="https://open.spotify.com/playlist/' + encodeURIComponent(SPOTIFY_PLAYLIST_ID) + '" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-[#1DB954] transition-colors">Komplette Playlist in Spotify öffnen ↗</a>' +
+                            '</div>' +
+                        '</div>';
+                });
+            }
+
+            // Hero-Highlights: Städte-Filter & Slider-Buttons
+            document.querySelectorAll('.hero-city-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    state.heroCity = btn.dataset.heroCity || 'all';
+                    state.heroIndex = 0;
+                    renderHeroHighlights();
+                });
+            });
+
+            const heroPrev = document.getElementById('hero-prev-btn');
+            const heroNext = document.getElementById('hero-next-btn');
+            const heroApply = document.getElementById('hero-apply-city-btn');
+
+            if (heroPrev) {
+                heroPrev.addEventListener('click', () => {
+                    state.heroIndex -= 1;
+                    renderHeroHighlights();
+                });
+            }
+            if (heroNext) {
+                heroNext.addEventListener('click', () => {
+                    state.heroIndex += 1;
+                    renderHeroHighlights();
+                });
+            }
+            if (heroApply) {
+                heroApply.addEventListener('click', () => {
+                    state.city = state.heroCity;
+                    state.selectedDate = null;
+                    renderAll();
+                    scrollToSection('veranstaltungen');
+                });
+            }
+
+            // Filter: Kategorien
+            document.querySelectorAll('.cat-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    state.category = btn.dataset.category || 'all';
+                    renderAll();
+                });
+            });
+
+            // Filter: Suche, Umkreis, Level, Verein, Zurücksetzen
+            const searchInput = document.getElementById('search-input');
+            const radiusSelect = document.getElementById('radius-select');
+            const levelSelect = document.getElementById('level-select');
+            const clubSelect = document.getElementById('club-select');
+            const resetBtn = document.getElementById('reset-filters-btn');
+            const refreshBtn = document.getElementById('refresh-sheet-btn');
+
+            if (searchInput) {
+                searchInput.addEventListener('input', (e) => {
+                    state.search = e.target.value.trim();
+                    renderCalendar();
+                    renderEventsList();
+                });
+            }
+            if (radiusSelect) {
+                radiusSelect.addEventListener('change', (e) => {
+                    state.maxRadius = parseInt(e.target.value, 10) || 100;
+                    renderCalendar();
+                    renderEventsList();
+                });
+            }
+            if (levelSelect) {
+                levelSelect.addEventListener('change', (e) => {
+                    state.level = e.target.value || 'all';
+                    renderCalendar();
+                    renderEventsList();
+                });
+            }
+            if (clubSelect) {
+                clubSelect.addEventListener('change', (e) => {
+                    state.club = e.target.value || 'all';
+                    renderCalendar();
+                    renderEventsList();
+                });
+            }
+            if (resetBtn) {
+                resetBtn.addEventListener('click', () => {
+                    state.category = 'all';
+                    state.city = 'all';
+                    state.maxRadius = 100;
+                    state.level = 'all';
+                    state.club = 'all';
+                    state.search = '';
+                    state.selectedDate = null;
+                    if (searchInput) searchInput.value = '';
+                    if (radiusSelect) radiusSelect.value = '100';
+                    if (levelSelect) levelSelect.value = 'all';
+                    if (clubSelect) clubSelect.value = 'all';
+                    renderAll();
+                });
+            }
+            if (refreshBtn) {
+                refreshBtn.addEventListener('click', () => loadEventsFromGoogleSheet());
+            }
+
+            // Kalender-Navigation
+            const calPrev = document.getElementById('cal-prev-month');
+            const calNext = document.getElementById('cal-next-month');
+            const calToday = document.getElementById('cal-today-btn');
+            const clearDateBtn = document.getElementById('clear-date-btn');
+
+            if (calPrev) {
+                calPrev.addEventListener('click', () => {
+                    state.calMonth -= 1;
+                    if (state.calMonth < 0) {
+                        state.calMonth = 11;
+                        state.calYear -= 1;
+                    }
+                    renderCalendar();
+                });
+            }
+            if (calNext) {
+                calNext.addEventListener('click', () => {
+                    state.calMonth += 1;
+                    if (state.calMonth > 11) {
+                        state.calMonth = 0;
+                        state.calYear += 1;
+                    }
+                    renderCalendar();
+                });
+            }
+            if (calToday) {
+                calToday.addEventListener('click', () => {
+                    const now = new Date();
+                    state.calYear = now.getFullYear();
+                    state.calMonth = now.getMonth();
+                    state.selectedDate = null;
+                    renderCalendar();
+                    renderEventsList();
+                });
+            }
+            if (clearDateBtn) {
+                clearDateBtn.addEventListener('click', () => {
+                    state.selectedDate = null;
+                    renderCalendar();
+                    renderEventsList();
+                });
+            }
+
+            // Modals öffnen & schließen
+            const openWaBtn = document.getElementById('open-whatsapp-modal-btn');
+            if (openWaBtn) {
+                openWaBtn.addEventListener('click', () => openModal('whatsapp-modal'));
+            }
+
+            document.querySelectorAll('[data-open-submit-modal="true"]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    setMobileMenuOpen(false);
+                    openModal('submit-event-modal');
+                });
+            });
+
+            document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+                btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+            });
+
+            ['whatsapp-modal', 'submit-event-modal'].forEach((modalId) => {
+                const modalEl = document.getElementById(modalId);
+                if (modalEl) {
+                    modalEl.addEventListener('click', (e) => {
+                        if (e.target === modalEl) closeModal(modalId);
+                    });
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeModal('whatsapp-modal');
+                    closeModal('submit-event-modal');
+                    setMobileMenuOpen(false);
+                }
+            });
+
+            // Formular 1: WhatsApp-Beitrittsanfrage -> Blatt "WhatsApp"
+            const waForm = document.getElementById('whatsapp-form');
+            if (waForm) {
+                waForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const btn = document.getElementById('wa-submit-btn');
+                    const fb = document.getElementById('wa-feedback');
+                    const name = document.getElementById('wa-name').value.trim();
+                    const phone = document.getElementById('wa-phone').value.trim();
+                    const club = document.getElementById('wa-club').value.trim();
+                    const note = document.getElementById('wa-note').value.trim();
+
+                    if (!name || !phone) {
+                        showFeedback(fb, 'error', 'Bitte gib mindestens deinen Namen und deine Mobilnummer an.');
+                        return;
+                    }
+
+                    btn.disabled = true;
+                    btn.textContent = 'Wird gesendet…';
+                    try {
+                        await postToWebApp({
+                            action: 'whatsapp_join',
+                            sheet: WHATSAPP_SHEET_NAME,
+                            name,
+                            phone,
+                            club,
+                            note
+                        });
+                        showFeedback(fb, 'ok', 'Vielen Dank! Deine Beitrittsanfrage wurde übermittelt. Die Community-Admins nehmen dich in Kürze auf.');
+                        waForm.reset();
+                    } catch (err) {
+                        showFeedback(fb, 'error', 'Übermittlung fehlgeschlagen: ' + (err.message || 'Bitte versuche es erneut.'));
+                    } finally {
+                        btn.disabled = false;
+                        btn.textContent = 'Beitritt anfragen';
+                    }
+                });
+            }
+
+            // Formular 2: Veranstaltung / Kurs melden -> Blatt "Events"
+            const evForm = document.getElementById('submit-event-form');
+            if (evForm) {
+                evForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const btn = document.getElementById('ev-submit-btn');
+                    const fb = document.getElementById('ev-feedback');
+
+                    const title = document.getElementById('ev-title').value.trim();
+                    const club = document.getElementById('ev-club').value.trim();
+                    const category = document.getElementById('ev-category').value;
+                    const cityRaw = document.getElementById('ev-city').value.split('|');
+                    const city = cityRaw[0] || 'hannover';
+                    const regionLabel = cityRaw[1] || 'Hannover · 0 km';
+                    const date = document.getElementById('ev-date').value;
+                    const schedule = document.getElementById('ev-schedule').value.trim();
+                    const location = document.getElementById('ev-location').value.trim();
+                    const trainers = document.getElementById('ev-trainers').value.trim();
+                    const url = document.getElementById('ev-url').value.trim();
+                    const description = document.getElementById('ev-description').value.trim();
+
+                    if (!title || !club) {
+                        showFeedback(fb, 'error', 'Bitte fülle mindestens Titel und Verein/Veranstalter aus.');
+                        return;
+                    }
+
+                    btn.disabled = true;
+                    btn.textContent = 'Wird gesendet…';
+                    try {
+                        await postToWebApp({
+                            title,
+                            club,
+                            level: category,
+                            city,
+                            regionLabel,
+                            date,
+                            schedule,
+                            location,
+                            trainers,
+                            url,
+                            description
+                        });
+                        showFeedback(fb, 'ok', 'Vielen Dank! Dein Vorschlag wurde gespeichert und erscheint nach kurzer Prüfung im Kalender.');
+                        evForm.reset();
+                    } catch (err) {
+                        showFeedback(fb, 'error', 'Übermittlung fehlgeschlagen: ' + (err.message || 'Bitte versuche es erneut.'));
+                    } finally {
+                        btn.disabled = false;
+                        btn.textContent = 'Vorschlag absenden';
+                    }
+                });
+            }
+
+            // Formular 3: Kontaktformular im Impressum -> E-Mail an Rolf Kulemann
+            const contactForm = document.getElementById('contact-form');
+            if (contactForm) {
+                contactForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const btn = document.getElementById('contact-submit-btn');
+                    const fb = document.getElementById('contact-feedback');
+                    const name = document.getElementById('contact-name').value.trim();
+                    const email = document.getElementById('contact-email').value.trim();
+                    const subject = document.getElementById('contact-subject').value.trim();
+                    const message = document.getElementById('contact-message').value.trim();
+
+                    if (!name || !email || !message) {
+                        showFeedback(fb, 'error', 'Bitte fülle Name, E-Mail-Adresse und Nachricht aus.');
+                        return;
+                    }
+
+                    btn.disabled = true;
+                    btn.textContent = 'Wird gesendet…';
+                    try {
+                        await postToWebApp({
+                            action: 'contact_message',
+                            name,
+                            email,
+                            subject,
+                            message
+                        });
+                        showFeedback(fb, 'ok', 'Vielen Dank! Deine Nachricht wurde erfolgreich per E-Mail an Rolf Kulemann gesendet.');
+                        contactForm.reset();
+                    } catch (err) {
+                        showFeedback(fb, 'error', 'Nachricht konnte nicht gesendet werden: ' + (err.message || 'Bitte versuche es erneut.'));
+                    } finally {
+                        btn.disabled = false;
+                        btn.textContent = 'Nachricht per E-Mail senden';
+                    }
+                });
+            }
+
+            // Initiales Rendern & Live-Daten aus Google Sheet laden
+            renderAll();
+            loadEventsFromGoogleSheet();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>

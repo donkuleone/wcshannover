@@ -287,7 +287,6 @@
                 <button
                     type="button"
                     id="open-bpm-modal-nav"
-                    data-umami-event="BPM-Zähler öffnen (Header)"
                     title="BPM-Zähler (Tap-Tempo) öffnen"
                     aria-label="BPM-Zähler öffnen"
                     class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl bg-slate-100 dark:bg-wcsNavy-800 text-wcsNavy-800 dark:text-slate-100 hover:bg-wcsPink-50 hover:text-wcsPink-600 dark:hover:bg-wcsNavy-700 dark:hover:text-wcsPink-400 border border-slate-200/70 dark:border-slate-700/80 text-xs font-extrabold tracking-tight transition-colors cursor-pointer"
@@ -336,7 +335,6 @@
             <button
                 type="button"
                 id="open-bpm-modal-mobile"
-                data-umami-event="BPM-Zähler öffnen (Mobil-Menü)"
                 class="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-wcsNavy-800 hover:bg-slate-200 dark:hover:bg-wcsNavy-700 cursor-pointer"
             >
                 <svg class="w-4 h-4 text-wcsPink-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
@@ -456,7 +454,6 @@
                             <button
                                 type="button"
                                 id="open-bpm-modal-hero"
-                                data-umami-event="BPM-Zähler öffnen (Hero)"
                                 class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-wcsNavy-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors cursor-pointer"
                             >
                                 <svg class="w-4 h-4 text-wcsPink-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
@@ -1021,7 +1018,6 @@
                         <button
                             type="button"
                             id="open-bpm-modal-music"
-                            data-umami-event="BPM-Zähler öffnen (Musik-Karte)"
                             class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-white dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors cursor-pointer"
                         >
                             <svg class="w-4 h-4 text-wcsPink-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
@@ -1546,11 +1542,12 @@
             mapMarkersLayer: null,
             mapUserInteracted: false,
             geocodeCache: {},
-            geocodeQueueActive: false
+            geocodeQueueActive: false,
+            onBpmModalClose: null
         };
 
         /* ================================================================
-         * HILFSFUNKTIONEN (FORMATIERUNG, DATUM, URLS, LOGO-FALLBACK)
+         * HILFSFUNKTIONEN (FORMATIERUNG, DATUM, URLS, LOGO-FALLBACK, UMAMI)
          * ================================================================ */
         function pad2(num) {
             return String(num).padStart(2, '0');
@@ -1579,6 +1576,16 @@
             if (!url) return false;
             const trimmed = String(url).trim();
             return /^https?:\/\/.+/i.test(trimmed);
+        }
+
+        function trackUmamiEvent(eventName, eventData) {
+            if (typeof window.umami !== 'undefined' && typeof window.umami.track === 'function') {
+                if (eventData && typeof eventData === 'object') {
+                    window.umami.track(eventName, eventData);
+                } else {
+                    window.umami.track(eventName);
+                }
+            }
         }
 
         function initLogoFallbacks() {
@@ -2039,9 +2046,7 @@
             document.body.removeChild(a);
             setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-            if (typeof window.umami !== 'undefined' && typeof window.umami.track === 'function') {
-                window.umami.track('Kalender-Export (.ics)', { titel: p.title });
-            }
+            trackUmamiEvent('Kalender-Export (.ics)', { titel: p.title });
         }
 
         /* ================================================================
@@ -2114,9 +2119,7 @@
                 }, 2000);
             }
 
-            if (typeof window.umami !== 'undefined' && typeof window.umami.track === 'function') {
-                window.umami.track('CSV-Export', { anzahl: state.events.length });
-            }
+            trackUmamiEvent('CSV-Export', { anzahl: state.events.length });
         }
 
         /* ================================================================
@@ -3624,7 +3627,10 @@
 
         function closeModal(modalId) {
             const el = document.getElementById(modalId);
-            if (!el) return;
+            if (!el || el.classList.contains('hidden')) return;
+            if (modalId === 'bpm-modal' && typeof state.onBpmModalClose === 'function') {
+                state.onBpmModalClose();
+            }
             el.classList.add('hidden');
             el.classList.remove('flex');
         }
@@ -3642,7 +3648,7 @@
         }
 
         /* ================================================================
-         * BPM-ZÄHLER (TAP-TEMPO MIT GLEITENDEM DURCHSCHNITT & AUTO-RESET)
+         * BPM-ZÄHLER (TAP-TEMPO MIT GLEITENDEM DURCHSCHNITT, AUTO-RESET & UMAMI-TRACKING)
          * ================================================================ */
         function initBpmCounter() {
             const tapPad = document.getElementById('bpm-tap-pad');
@@ -3657,32 +3663,71 @@
             const MAX_WINDOW_TAPS = 9; // entspricht gleitendem Mittelwert über die letzten 8 Intervalle
             const AUTO_RESET_MS = 2500;
             const MIN_INTERVAL_MS = 180; // schützt vor versehentlichem Doppel-Prellen (> 333 BPM)
+            const MIN_TRACK_TAPS = 4; // erst ab 4 Taps zählt eine Messung als echt (1 Umami-Event pro Song)
 
             let tapTimestamps = [];
+            let sessionTapCount = 0;
+            let lastMeasuredBpm = null;
+            let lastMeasuredZone = '';
+            let lastInputMethod = 'Touch/Maus';
+            let measurementTracked = false;
+            let finalizeTimerId = null;
 
             function getWcsTempoMeta(bpm) {
                 if (bpm < 88) {
                     return {
                         label: 'Langsam · Blues / Acoustic-Feel',
+                        trackZone: 'Langsam (< 88)',
                         cls: 'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300'
                     };
                 }
                 if (bpm <= 108) {
                     return {
                         label: 'Klassischer WCS-Groove',
+                        trackZone: 'Klassischer WCS-Groove (88–108)',
                         cls: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
                     };
                 }
                 if (bpm <= 120) {
                     return {
                         label: 'Up-Tempo · Flotter Social Dance',
+                        trackZone: 'Up-Tempo (109–120)',
                         cls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300'
                     };
                 }
                 return {
                     label: 'Sehr schnell · High-Energy',
+                    trackZone: 'Sehr schnell (> 120)',
                     cls: 'bg-wcsPink-100 text-wcsPink-700 dark:bg-wcsPink-900/40 dark:text-wcsPink-300'
                 };
+            }
+
+            function clearFinalizeTimer() {
+                if (finalizeTimerId !== null) {
+                    clearTimeout(finalizeTimerId);
+                    finalizeTimerId = null;
+                }
+            }
+
+            function flushBpmMeasurement() {
+                clearFinalizeTimer();
+                if (!measurementTracked && sessionTapCount >= MIN_TRACK_TAPS && lastMeasuredBpm !== null) {
+                    measurementTracked = true;
+                    trackUmamiEvent('BPM gemessen', {
+                        bpm: lastMeasuredBpm,
+                        zone: lastMeasuredZone,
+                        eingabe: lastInputMethod
+                    });
+                }
+            }
+
+            function resetSessionTracking() {
+                clearFinalizeTimer();
+                tapTimestamps = [];
+                sessionTapCount = 0;
+                lastMeasuredBpm = null;
+                lastMeasuredZone = '';
+                measurementTracked = false;
             }
 
             function triggerPulseAnimation() {
@@ -3692,15 +3737,18 @@
                 tapPad.classList.add('bpm-tap-pulse');
             }
 
-            function resetBpmCounter() {
-                tapTimestamps = [];
+            function resetBpmCounter(shouldFlush) {
+                if (shouldFlush) {
+                    flushBpmMeasurement();
+                }
+                resetSessionTracking();
                 valueEl.textContent = '--';
                 badgeEl.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-slate-200/80 dark:bg-wcsNavy-800 text-slate-600 dark:text-slate-300 transition-colors';
                 badgeEl.textContent = 'Bereit zum Messen';
                 infoEl.textContent = 'Tippe mindestens 2× im Takt des Songs';
             }
 
-            function registerBeatTap() {
+            function registerBeatTap(inputMethod) {
                 const now = performance.now();
 
                 if (tapTimestamps.length > 0) {
@@ -3709,10 +3757,14 @@
                         return;
                     }
                     if (delta > AUTO_RESET_MS) {
-                        tapTimestamps = [];
+                        // Vorherige Messung abschließen, bevor ein neuer Song startet
+                        flushBpmMeasurement();
+                        resetSessionTracking();
                     }
                 }
 
+                lastInputMethod = inputMethod || 'Touch/Maus';
+                sessionTapCount += 1;
                 tapTimestamps.push(now);
                 if (tapTimestamps.length > MAX_WINDOW_TAPS) {
                     tapTimestamps.shift();
@@ -3733,16 +3785,34 @@
                 const bpm = Math.round(60000 / avgIntervalMs);
                 const meta = getWcsTempoMeta(bpm);
 
+                lastMeasuredBpm = bpm;
+                lastMeasuredZone = meta.trackZone;
+
                 valueEl.textContent = String(bpm);
                 badgeEl.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-bold transition-colors ' + meta.cls;
                 badgeEl.textContent = meta.label;
                 infoEl.textContent = 'Ø aus ' + intervalCount + (intervalCount === 1 ? ' Intervall' : ' Intervallen') + ' · weiter tippen zum Verfeinern';
+
+                // Nach 2,5 Sek. Pause die Messung einmalig an Umami melden (ab >= 4 Taps)
+                clearFinalizeTimer();
+                if (sessionTapCount >= MIN_TRACK_TAPS && !measurementTracked) {
+                    finalizeTimerId = setTimeout(flushBpmMeasurement, AUTO_RESET_MS);
+                }
             }
+
+            // Abschluss-Hook für Schließen des Modals oder Verlassen/Sperren der Seite
+            state.onBpmModalClose = flushBpmMeasurement;
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'hidden') {
+                    flushBpmMeasurement();
+                }
+            });
+            window.addEventListener('pagehide', flushBpmMeasurement);
 
             // Sofortige Messung bei Berührung (pointerdown reagiert ohne Klick-Verzögerung auf Touch & Maus)
             tapPad.addEventListener('pointerdown', (e) => {
                 if (e.button && e.button !== 0) return;
-                registerBeatTap();
+                registerBeatTap('Touch/Maus');
             });
 
             // Leertaste am PC unterstützen, solange der BPM-Zähler geöffnet ist
@@ -3752,23 +3822,30 @@
                     const activeTag = document.activeElement ? document.activeElement.tagName : '';
                     if (activeTag !== 'INPUT' && activeTag !== 'TEXTAREA') {
                         e.preventDefault();
-                        registerBeatTap();
+                        registerBeatTap('Leertaste');
                     }
                 }
             });
 
             if (resetBtn) {
-                resetBtn.addEventListener('click', resetBpmCounter);
+                resetBtn.addEventListener('click', () => resetBpmCounter(true));
             }
 
-            // Beim Öffnen des Modals sauber zurücksetzen
-            ['open-bpm-modal-nav', 'open-bpm-modal-mobile', 'open-bpm-modal-hero', 'open-bpm-modal-music'].forEach((id) => {
+            // Einheitliches Öffnen-Tracking mit Position + sauberer Reset beim Öffnen des Modals
+            const bpmTriggers = [
+                { id: 'open-bpm-modal-nav', position: 'Header' },
+                { id: 'open-bpm-modal-mobile', position: 'Mobil-Menü' },
+                { id: 'open-bpm-modal-hero', position: 'Hero' },
+                { id: 'open-bpm-modal-music', position: 'Musik-Karte' }
+            ];
+            bpmTriggers.forEach(({ id, position }) => {
                 const trigger = document.getElementById(id);
                 if (trigger) {
                     trigger.addEventListener('click', () => {
                         const mobileMenu = document.getElementById('mobile-menu');
                         if (mobileMenu) mobileMenu.classList.add('hidden');
-                        resetBpmCounter();
+                        trackUmamiEvent('BPM-Zähler öffnen', { position });
+                        resetBpmCounter(false);
                         openModal('bpm-modal');
                     });
                 }

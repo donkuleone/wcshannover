@@ -597,17 +597,31 @@
                 </div>
             </div>
 
-            <!-- Hinweis zur teilautomatisierten Datenerfassung -->
-            <div class="rounded-2xl bg-wcsNavy-150/85 dark:bg-wcsNavy-800/70 border border-wcsNavy-200 dark:border-slate-700/80 px-4 py-3.5 flex items-start gap-3">
+            <!-- Hinweis zur teilautomatisierten Datenerfassung (Mobil kompakt aufklappbar, ab sm: vollständig sichtbar, mit Pink-Akzentbalken) -->
+            <div class="rounded-2xl bg-wcsNavy-150/85 dark:bg-wcsNavy-800/70 border border-wcsNavy-200 dark:border-slate-700/80 border-l-4 border-l-wcsPink-500 dark:border-l-wcsPink-500 px-3.5 sm:px-4 py-3 sm:py-3.5 flex items-start gap-2.5 sm:gap-3">
                 <svg class="w-5 h-5 text-wcsPink-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
                 </svg>
-                <p class="text-xs sm:text-sm text-wcsNavy-700 dark:text-slate-300 leading-relaxed">
-                    <strong class="font-semibold text-wcsNavy-900 dark:text-white">Hinweis zu den Inhalten:</strong>
-                    Die Termine auf dieser Seite werden <strong class="font-semibold text-wcsNavy-900 dark:text-white">teilautomatisiert</strong> aus öffentlichen Internetquellen (Vereins- und Tanzschulwebseiten, Facebook etc.) zusammengetragen. Sollte eine Angabe hier nicht stimmen, ist sie meist auch in der jeweiligen Originalquelle nicht aktuell. Fehlende Termine oder Korrekturen kannst du jederzeit temporär über
-                    <button type="button" id="open-submit-modal-notice" class="font-semibold text-wcsPink-600 dark:text-wcsPink-400 underline hover:no-underline cursor-pointer">„Veranstaltung melden“</button>
-                    manuell einreichen – noch besser ist es jedoch, die Informationen direkt an der Quelle (auf eurer Vereinswebseite, Tanzschul-Seite oder bei Facebook) zu pflegen, damit sie automatisch korrekt hier erscheinen.
-                </p>
+                <div class="min-w-0 flex-1 text-xs sm:text-sm text-wcsNavy-700 dark:text-slate-300 leading-relaxed">
+                    <p>
+                        <strong class="font-semibold text-wcsNavy-900 dark:text-white">Hinweis:</strong>
+                        Termine werden <strong class="font-semibold text-wcsNavy-900 dark:text-white">teilautomatisiert</strong> aus öffentlichen Quellen (Vereine, Tanzschulen, Facebook) erfasst.<span id="content-notice-details" class="hidden mt-1.5 sm:mt-0 sm:inline"> Stimmt eine Angabe nicht, liegt das meist an der Originalquelle. Fehlende Termine oder Korrekturen kannst du vorab über
+                        <button type="button" id="open-submit-modal-notice" class="font-semibold text-wcsPink-600 dark:text-wcsPink-400 underline hover:no-underline cursor-pointer">„Veranstaltung melden“</button>
+                        einreichen – noch besser ist die Pflege direkt an der Quelle, damit alles automatisch aktuell bleibt.</span>
+                    </p>
+                    <button
+                        type="button"
+                        id="toggle-content-notice-btn"
+                        aria-expanded="false"
+                        aria-controls="content-notice-details"
+                        class="sm:hidden mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
+                    >
+                        <span id="toggle-content-notice-label">Mehr Infos &amp; Korrekturen</span>
+                        <svg id="toggle-content-notice-chevron" class="w-3.5 h-3.5 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                        </svg>
+                    </button>
+                </div>
             </div>
 
             <!-- Filter-Box -->
@@ -1559,6 +1573,7 @@
             selectedDate: null,
             mobileView: 'list',
             mobileFiltersOpen: false,
+            contentNoticeOpen: false,
             calYear: new Date().getFullYear(),
             calMonth: new Date().getMonth(),
             heroCity: 'hannover',
@@ -1877,6 +1892,28 @@
             }
             if (chevron) {
                 chevron.classList.toggle('rotate-180', state.mobileFiltersOpen);
+            }
+        }
+
+        function setContentNoticeOpen(isOpen) {
+            state.contentNoticeOpen = Boolean(isOpen);
+            const detailsEl = document.getElementById('content-notice-details');
+            const toggleBtn = document.getElementById('toggle-content-notice-btn');
+            const labelEl = document.getElementById('toggle-content-notice-label');
+            const chevron = document.getElementById('toggle-content-notice-chevron');
+
+            if (detailsEl) {
+                detailsEl.classList.toggle('hidden', !state.contentNoticeOpen);
+                detailsEl.classList.toggle('block', state.contentNoticeOpen);
+            }
+            if (toggleBtn) {
+                toggleBtn.setAttribute('aria-expanded', state.contentNoticeOpen ? 'true' : 'false');
+            }
+            if (labelEl) {
+                labelEl.textContent = state.contentNoticeOpen ? 'Weniger anzeigen' : 'Mehr Infos & Korrekturen';
+            }
+            if (chevron) {
+                chevron.classList.toggle('rotate-180', state.contentNoticeOpen);
             }
         }
 
@@ -3963,6 +4000,14 @@
                     setMobileView(tabBtn.getAttribute('data-mobile-view') || 'list');
                 });
             });
+
+            // Mobile „Hinweis zu den Inhalten“-Umschalter (< sm)
+            const toggleContentNoticeBtn = document.getElementById('toggle-content-notice-btn');
+            if (toggleContentNoticeBtn) {
+                toggleContentNoticeBtn.addEventListener('click', () => {
+                    setContentNoticeOpen(!state.contentNoticeOpen);
+                });
+            }
 
             // Mobile „Mehr Filter“-Umschalter (< sm)
             const toggleMoreFiltersBtn = document.getElementById('toggle-more-filters-btn');

@@ -1,0 +1,353 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+/* Class-based Dark Mode (matches localStorage key 'wcs-theme') */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+
+  /* Soft-Navy Light- & Dark-Mode Brand Palette */
+  --color-wcsNavy-50: #f2f5fa;
+  --color-wcsNavy-100: #e2e8f3;
+  --color-wcsNavy-150: #d8e1f0;
+  --color-wcsNavy-200: #c8d3e4;
+  --color-wcsNavy-300: #b0c0d8;
+  --color-wcsNavy-500: #4c5c79;
+  --color-wcsNavy-700: #212f50;
+  --color-wcsNavy-800: #161E31;
+  --color-wcsNavy-900: #0F1524;
+  --color-wcsNavy-950: #090D17;
+
+  /* Brand Accent Pink */
+  --color-wcsPink-50: #fdf2f8;
+  --color-wcsPink-100: #fce7f3;
+  --color-wcsPink-200: #fbcfe8;
+  --color-wcsPink-300: #f9a8d4;
+  --color-wcsPink-400: #f472b6;
+  --color-wcsPink-500: #E83E8C;
+  --color-wcsPink-600: #d12976;
+  --color-wcsPink-700: #be185d;
+  --color-wcsPink-800: #9d174d;
+  --color-wcsPink-900: #831843;
+
+  /* Category & WSDC semantic colors */
+  --color-cat-party: #E83E8C;
+  --color-cat-kurs: #0ea5e9;
+  --color-cat-workshop: #f59e0b;
+  --color-cat-festival: #4f46e5;
+  --color-cat-sonstiges: #10b981;
+  --color-cat-wsdc: #7c3aed;
+}
+
+@layer base {
+  html,
+  body {
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
+  body {
+    font-family: var(--font-sans);
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+/* ============================================================================
+   Leaflet Event Map (Layers, Pins, Popups, Fullscreen, Light/Dark Tiles)
+   ============================================================================ */
+#events-map-container .leaflet-pane {
+  z-index: 10 !important;
+}
+
+#events-map-container .leaflet-top,
+#events-map-container .leaflet-bottom {
+  z-index: 20 !important;
+}
+
+#events-map-container .leaflet-control-zoom {
+  transition: opacity 0.18s ease;
+}
+
+#events-map-container.wcs-map-popup-open .leaflet-control-zoom {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wcs-map-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  border: 2.5px solid #ffffff;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 11px;
+  line-height: 1;
+  box-shadow: 0 4px 12px rgba(15, 21, 36, 0.35);
+  transition: transform 0.16s ease, opacity 0.16s ease, box-shadow 0.16s ease;
+}
+
+.wcs-map-pin:hover {
+  transform: scale(1.12);
+}
+
+.wcs-map-pin-dimmed {
+  width: 20px;
+  height: 20px;
+  border-width: 2px;
+  border-color: rgba(255, 255, 255, 0.85);
+  font-size: 9px;
+  font-weight: 700;
+  opacity: 0.48;
+  box-shadow: 0 2px 6px rgba(15, 21, 36, 0.22);
+}
+
+.wcs-map-pin-dimmed:hover {
+  opacity: 0.9;
+  transform: scale(1.18);
+}
+
+@keyframes wcsPinPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(232, 62, 140, 0.65), 0 6px 16px rgba(15, 21, 36, 0.4);
+  }
+  100% {
+    box-shadow: 0 0 0 14px rgba(232, 62, 140, 0), 0 6px 16px rgba(15, 21, 36, 0.4);
+  }
+}
+
+.wcs-map-pin-hover {
+  transform: scale(1.24) !important;
+  opacity: 1 !important;
+  box-shadow: 0 0 0 5px rgba(232, 62, 140, 0.38), 0 6px 16px rgba(15, 21, 36, 0.45);
+}
+
+.wcs-map-pin-pulse {
+  transform: scale(1.2) !important;
+  opacity: 1 !important;
+  animation: wcsPinPulse 0.75s cubic-bezier(0.22, 1, 0.36, 1) 2;
+}
+
+#map-expand-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background-color: rgba(9, 13, 23, 0.72);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+#event-karte.wcs-map-card-expanded {
+  position: fixed;
+  inset: 0.75rem;
+  z-index: 70;
+  display: flex !important;
+  flex-direction: column;
+  max-width: 1200px;
+  margin: auto;
+  max-height: calc(100vh - 1.5rem);
+  box-shadow: 0 25px 60px rgba(9, 13, 23, 0.55);
+}
+
+@media (min-width: 640px) {
+  #event-karte.wcs-map-card-expanded {
+    inset: 1.5rem;
+    max-height: calc(100vh - 3rem);
+  }
+}
+
+#event-karte.wcs-map-card-expanded #events-map-wrapper {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+#event-karte.wcs-map-card-expanded #events-map-container {
+  height: 100% !important;
+  min-height: 360px;
+}
+
+#events-map-container .leaflet-popup-content-wrapper {
+  border-radius: 16px;
+  padding: 0;
+  overflow: hidden;
+  box-shadow: 0 12px 30px rgba(15, 21, 36, 0.22);
+}
+
+#events-map-container .leaflet-popup-content {
+  margin: 0;
+  min-width: 240px;
+  max-width: 280px;
+  font-family: var(--font-sans);
+}
+
+#events-map-container .wcs-popup-body {
+  padding: 0.875rem;
+}
+
+#events-map-container .wcs-popup-events-scroll {
+  max-height: 12rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 0.25rem;
+}
+
+@media (min-width: 640px) {
+  #events-map-container .wcs-popup-events-scroll {
+    max-height: 15rem;
+  }
+}
+
+html:not(.dark) #events-map-container .leaflet-popup-content-wrapper,
+html:not(.dark) #events-map-container .leaflet-popup-tip {
+  background-color: #f2f5fa;
+  color: #161E31;
+  border: 1px solid #c8d3e4;
+}
+
+html:not(.dark) #events-map-container .leaflet-control-zoom a {
+  background-color: #f2f5fa;
+  color: #161E31;
+  border-color: #c8d3e4;
+}
+
+html:not(.dark) #events-map-container .leaflet-control-zoom a:hover {
+  background-color: #e2e8f3;
+  color: #0F1524;
+}
+
+html:not(.dark) #events-map-container .leaflet-control-attribution {
+  background: rgba(242, 245, 250, 0.9);
+  color: #4c5c79;
+}
+
+html:not(.dark) #events-map-container .leaflet-tile-pane {
+  filter: brightness(0.93) contrast(0.96) saturate(0.88);
+}
+
+.dark #events-map-container .leaflet-popup-content-wrapper,
+.dark #events-map-container .leaflet-popup-tip {
+  background-color: #161E31;
+  color: #f1f5f9;
+  border: 1px solid #334155;
+}
+
+.dark #events-map-container .leaflet-control-zoom a {
+  background-color: #161E31;
+  color: #e2e8f0;
+  border-color: #334155;
+}
+
+.dark #events-map-container .leaflet-control-zoom a:hover {
+  background-color: #212f50;
+  color: #ffffff;
+}
+
+.dark #events-map-container .leaflet-control-attribution {
+  background: rgba(15, 21, 36, 0.85);
+  color: #94a3b8;
+}
+
+.dark #events-map-container .leaflet-control-attribution a {
+  color: #f472b6;
+}
+
+.dark #events-map-container .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(90%);
+}
+
+#events-map-container .leaflet-popup-content .wcs-popup-geo-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.55rem;
+  border-radius: 0.5rem;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+#events-map-container .leaflet-popup-content .wcs-popup-geo-btn svg {
+  width: 0.75rem;
+  height: 0.75rem;
+  flex-shrink: 0;
+}
+
+html:not(.dark) #events-map-container .leaflet-popup-content .wcs-popup-geo-btn {
+  background-color: #e2e8f3;
+  color: #161E31;
+  border: 1px solid #c8d3e4;
+}
+
+html:not(.dark) #events-map-container .leaflet-popup-content .wcs-popup-geo-btn:hover,
+html:not(.dark) #events-map-container .leaflet-popup-content .wcs-popup-geo-btn[aria-expanded="true"] {
+  background-color: #fce7f3;
+  color: #be185d;
+  border-color: #f472b6;
+}
+
+.dark #events-map-container .leaflet-popup-content .wcs-popup-geo-btn {
+  background-color: #0F1524;
+  color: #e2e8f0;
+  border: 1px solid #334155;
+}
+
+.dark #events-map-container .leaflet-popup-content .wcs-popup-geo-btn:hover,
+.dark #events-map-container .leaflet-popup-content .wcs-popup-geo-btn[aria-expanded="true"] {
+  background-color: rgba(131, 24, 67, 0.4);
+  color: #f9a8d4;
+  border-color: #be185d;
+}
+
+.calendar-menu-btn[aria-expanded="true"] .wcs-cal-chevron {
+  transform: rotate(180deg);
+}
+
+html:not(.dark) .calendar-menu-btn:not(.wcs-popup-geo-btn)[aria-expanded="true"] {
+  border-color: #E83E8C;
+  color: #db2777;
+  background-color: #fce7f3;
+}
+
+.dark .calendar-menu-btn:not(.wcs-popup-geo-btn)[aria-expanded="true"] {
+  border-color: #E83E8C;
+  color: #f9a8d4;
+  background-color: rgba(131, 24, 67, 0.35);
+}
+
+/* ============================================================================
+   BPM Tap-Tempo Pad Animation
+   ============================================================================ */
+.bpm-tap-pad {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@keyframes bpmPulseRing {
+  0% {
+    box-shadow: 0 0 0 0 rgba(232, 62, 140, 0.55);
+    transform: scale(0.975);
+  }
+  100% {
+    box-shadow: 0 0 0 18px rgba(232, 62, 140, 0);
+    transform: scale(1);
+  }
+}
+
+.bpm-tap-pulse {
+  animation: bpmPulseRing 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}

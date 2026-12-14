@@ -1,0 +1,14 @@
+# Dependencies & build output
+node_modules/
+dist/
+coverage/
+
+# Local environment overrides
+.env
+.env.local
+.env.*.local
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+*.log

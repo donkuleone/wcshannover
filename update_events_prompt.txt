@@ -10,7 +10,7 @@ Bereite alle neuen Einträge sowie Ergänzungen exakt nach den 18 Spalten (A–R
 - E: titel
 - F: kategorie (party, kurs, workshop, festival, sonstiges — verwende „festival“ für alle WSDC-Events sowie für große mehrtägige regionale WCS-Festivals/Weekender mit Workshops und Partys)
 - G: region
-- H: regionLabel (Stadt · Entfernung)
+- H: regionLabel (Stadt · Entfernung; bei Orten außerhalb Deutschlands immer mit 2-stelligem ISO-Länderkürzel in Klammern, z. B. „Wels (AT) · ~675 km“, „Genf (CH) · ~835 km“, „Paris (FR) · ~775 km“, damit der DE-/DACH-/Europa-Filter eindeutig greift)
 - I: ort
 - J: veranstalter
 - K: preis

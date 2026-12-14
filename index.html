@@ -754,18 +754,57 @@
                     </div>
                 </div>
 
-                <!-- Kontext-Hinweis bei aktivem WSDC-Modus (+ Einblenden / Nur WSDC) -->
+                <!-- Kontext-Leiste bei aktivem WSDC-Modus: Raum-Filter (DE / DACH / Europa) + kompakter Hinweis -->
                 <div
                     id="wsdc-mode-hint"
-                    class="hidden items-center justify-between gap-2 px-3 py-2 rounded-xl bg-violet-50/90 dark:bg-violet-950/40 border border-violet-200 dark:border-violet-800/70 text-xs text-violet-900 dark:text-violet-200"
+                    class="hidden flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-violet-50/90 dark:bg-violet-950/40 border border-violet-200 dark:border-violet-800/70 text-xs text-violet-900 dark:text-violet-200"
                 >
-                    <span id="wsdc-mode-hint-text"></span>
+                    <div class="flex flex-wrap items-center gap-2 min-w-0">
+                        <div
+                            id="wsdc-region-control"
+                            role="group"
+                            aria-label="WSDC-Region eingrenzen"
+                            class="inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-violet-100/90 dark:bg-violet-950/80 border border-violet-200/90 dark:border-violet-800/80 shrink-0"
+                        >
+                            <button
+                                type="button"
+                                data-wsdc-region="de"
+                                aria-pressed="false"
+                                title="Nur WSDC-Events in Deutschland"
+                                class="wsdc-region-btn inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer"
+                            >
+                                <span>DE</span>
+                                <span data-wsdc-region-count="de" class="text-[10px] opacity-80">…</span>
+                            </button>
+                            <button
+                                type="button"
+                                data-wsdc-region="dach"
+                                aria-pressed="true"
+                                title="WSDC-Events in Deutschland, Österreich &amp; Schweiz"
+                                class="wsdc-region-btn inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer"
+                            >
+                                <span>DACH</span>
+                                <span data-wsdc-region-count="dach" class="text-[10px] opacity-80">…</span>
+                            </button>
+                            <button
+                                type="button"
+                                data-wsdc-region="eu"
+                                aria-pressed="false"
+                                title="Alle europäischen WSDC-Events"
+                                class="wsdc-region-btn inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer"
+                            >
+                                <span>Europa</span>
+                                <span data-wsdc-region-count="eu" class="text-[10px] opacity-80">…</span>
+                            </button>
+                        </div>
+                        <span id="wsdc-mode-hint-text" class="text-violet-900/90 dark:text-violet-200/90"></span>
+                    </div>
                     <button
                         type="button"
                         id="wsdc-mode-off-btn"
                         class="shrink-0 font-bold underline hover:no-underline cursor-pointer"
                     >
-                        WSDC ausblenden
+                        Ausblenden
                     </button>
                 </div>
 
@@ -1818,9 +1857,52 @@
             basel: [47.5596, 7.5886],
             bern: [46.9480, 7.4474],
             genf: [46.2044, 6.1432],
+            geneva: [46.2044, 6.1432],
             graz: [47.0707, 15.4395],
             salzburg: [47.8095, 13.0550],
-            innsbruck: [47.2692, 11.4041]
+            innsbruck: [47.2692, 11.4041],
+            wels: [48.1575, 14.0289],
+            badhofgastein: [47.1711, 13.1069],
+            amsterdam: [52.3676, 4.9041],
+            venray: [51.5258, 5.9747],
+            liege: [50.6326, 5.5797],
+            paris: [48.8566, 2.3522],
+            lyon: [45.7640, 4.8357],
+            nimes: [43.8367, 4.3601],
+            nantes: [47.2184, -1.5536],
+            toulon: [43.1242, 5.9280],
+            annecy: [45.8992, 6.1294],
+            montpellier: [43.6108, 3.8767],
+            toulouse: [43.6047, 1.4442],
+            london: [51.5072, -0.1276],
+            edinburgh: [55.9533, -3.1883],
+            newcastle: [54.9783, -1.6178],
+            krakow: [50.0647, 19.9450],
+            warsaw: [52.2297, 21.0122],
+            gdansk: [54.3520, 18.6466],
+            prague: [50.0755, 14.4378],
+            brno: [49.1951, 16.6068],
+            budapest: [47.4979, 19.0402],
+            stockholm: [59.3293, 18.0686],
+            umea: [63.8258, 20.2630],
+            ostersund: [63.1767, 14.6361],
+            oslo: [59.9139, 10.7522],
+            trondheim: [63.4305, 10.3951],
+            hamar: [60.7945, 11.0680],
+            helsinki: [60.1699, 24.9384],
+            madrid: [40.4168, -3.7038],
+            sanxenxo: [42.4000, -8.8067],
+            lisbon: [38.7223, -9.1393],
+            rome: [41.9028, 12.4964],
+            milano: [45.4642, 9.1900],
+            ljubljana: [46.0569, 14.5058],
+            sofia: [42.6977, 23.3219]
+        };
+
+        const WSDC_REGION_LABELS = {
+            de: 'DE',
+            dach: 'DACH',
+            eu: 'Europa'
         };
 
         const GEOCODE_CACHE_KEY = 'wcs-geocode-cache-v1';
@@ -1843,6 +1925,7 @@
             search: '',
             selectedDate: null,
             wsdcMode: 'off',
+            wsdcRegion: 'dach',
             mobileView: 'list',
             mobileFiltersOpen: false,
             contentNoticeOpen: false,
@@ -2696,6 +2779,82 @@
             return rows;
         }
 
+        function detectEventCountryCode(regionKey, regionLabel, ort) {
+            const knownIsoCodes = [
+                'DE', 'AT', 'CH', 'FR', 'UK', 'GB', 'NL', 'BE', 'LU', 'PL', 'CZ', 'SK',
+                'HU', 'SI', 'HR', 'IT', 'ES', 'PT', 'SE', 'NO', 'FI', 'DK', 'IS', 'IE',
+                'BG', 'RO', 'GR', 'LT', 'LV', 'EE'
+            ];
+
+            // 1. Explizites Länderkürzel in Klammern aus regionLabel oder ort (z. B. "Wels (AT)", "Edinburgh (Schottland, UK)")
+            const parenSources = [String(regionLabel || ''), String(ort || '')];
+            for (let s = 0; s < parenSources.length; s++) {
+                const parenMatches = parenSources[s].match(/\(([^)]+)\)/g);
+                if (!parenMatches) continue;
+                for (let m = 0; m < parenMatches.length; m++) {
+                    const tokens = parenMatches[m].match(/\b[A-Z]{2}\b/g);
+                    if (!tokens) continue;
+                    for (let t = 0; t < tokens.length; t++) {
+                        if (knownIsoCodes.indexOf(tokens[t]) !== -1) {
+                            return tokens[t] === 'GB' ? 'UK' : tokens[t];
+                        }
+                    }
+                }
+            }
+
+            // 2. Ländername in ort oder regionLabel
+            const text = (String(ort || '') + ' ' + String(regionLabel || '')).toLowerCase();
+            if (/\b(österreich|oesterreich|austria)\b/.test(text)) return 'AT';
+            if (/\b(schweiz|switzerland|suisse)\b/.test(text)) return 'CH';
+            if (/\b(deutschland|germany)\b/.test(text)) return 'DE';
+            if (/\b(frankreich|france)\b/.test(text)) return 'FR';
+            if (/\b(vereinigtes königreich|großbritannien|schottland|england|united kingdom)\b/.test(text)) return 'UK';
+            if (/\b(niederlande|holland|netherlands)\b/.test(text)) return 'NL';
+            if (/\b(belgien|belgium)\b/.test(text)) return 'BE';
+            if (/\b(polen|poland)\b/.test(text)) return 'PL';
+            if (/\b(tschechien|czech)\b/.test(text)) return 'CZ';
+            if (/\b(schweden|sweden)\b/.test(text)) return 'SE';
+            if (/\b(norwegen|norway)\b/.test(text)) return 'NO';
+            if (/\b(finnland|finland)\b/.test(text)) return 'FI';
+            if (/\b(dänemark|daenemark|denmark)\b/.test(text)) return 'DK';
+            if (/\b(spanien|spain)\b/.test(text)) return 'ES';
+            if (/\b(portugal)\b/.test(text)) return 'PT';
+            if (/\b(italien|italy)\b/.test(text)) return 'IT';
+            if (/\b(ungarn|hungary)\b/.test(text)) return 'HU';
+            if (/\b(slowenien|slovenia)\b/.test(text)) return 'SI';
+            if (/\b(bulgarien|bulgaria)\b/.test(text)) return 'BG';
+            if (/\b(irland|ireland)\b/.test(text)) return 'IE';
+            if (/\b(luxemburg|luxembourg)\b/.test(text)) return 'LU';
+
+            // 3. Fallback über bekannte Orts-Keys (AT / CH / übriges Europa)
+            const key = normalizeKey(regionKey);
+            const atCities = ['wien', 'vienna', 'graz', 'salzburg', 'innsbruck', 'linz', 'wels', 'badhofgastein', 'klagenfurt'];
+            if (atCities.indexOf(key) !== -1) return 'AT';
+
+            const chCities = ['zuerich', 'zurich', 'basel', 'bern', 'genf', 'geneva', 'lausanne', 'luzern', 'winterthur'];
+            if (chCities.indexOf(key) !== -1) return 'CH';
+
+            const nonDachCities = [
+                'amsterdam', 'venray', 'liege', 'paris', 'lyon', 'nimes', 'nantes', 'toulon',
+                'annecy', 'montpellier', 'toulouse', 'london', 'edinburgh', 'newcastle',
+                'krakow', 'warsaw', 'gdansk', 'prague', 'brno', 'budapest', 'stockholm',
+                'umea', 'ostersund', 'oslo', 'trondheim', 'hamar', 'helsinki', 'madrid',
+                'sanxenxo', 'lisbon', 'rome', 'milano', 'ljubljana', 'sofia'
+            ];
+            if (nonDachCities.indexOf(key) !== -1) return 'EU';
+
+            return 'DE';
+        }
+
+        function eventMatchesWsdcRegion(ev, wsdcRegion) {
+            const scope = wsdcRegion || state.wsdcRegion || 'dach';
+            if (scope === 'eu') return true;
+            const cc = (ev && ev.countryCode) || 'DE';
+            if (scope === 'de') return cc === 'DE';
+            if (scope === 'dach') return cc === 'DE' || cc === 'AT' || cc === 'CH';
+            return true;
+        }
+
         function parseRowsToEvents(rawRows) {
             if (!Array.isArray(rawRows) || rawRows.length === 0) return [];
 
@@ -2799,6 +2958,7 @@
                 const id = String(row[colMap.id] || ('row-' + i)).trim();
                 const hinzugefuegt_am = String(row[colMap.hinzugefuegt_am] || '').trim();
                 const wsdc = parseWsdcFlag(row[colMap.wsdc]);
+                const countryCode = detectEventCountryCode(regionKey, regionLabel, ort);
                 const website = String(row[colMap.website] || '').trim();
                 const anmeldung = String(row[colMap.anmeldung] || '').trim();
 
@@ -2813,6 +2973,7 @@
                     region: regionKey,
                     regionLabel: regionLabel || (formatCityDisplayName(regionKey, '') + (distanceKm != null ? ' · ~' + distanceKm + ' km' : '')),
                     distanceKm,
+                    countryCode,
                     ort,
                     veranstalter,
                     preis,
@@ -3150,7 +3311,8 @@
             const clubs = new Set();
             state.events.forEach((ev) => {
                 if (state.wsdcMode === 'off' && ev.wsdc) return;
-                if (state.wsdcMode === 'only' && !ev.wsdc) return;
+                if (state.wsdcMode === 'only' && (!ev.wsdc || !eventMatchesWsdcRegion(ev))) return;
+                if (state.wsdcMode === 'include' && ev.wsdc && !eventMatchesWsdcRegion(ev)) return;
                 if (ev.veranstalter) clubs.add(ev.veranstalter);
             });
 
@@ -3176,6 +3338,9 @@
                     return false;
                 }
                 if (state.wsdcMode === 'only' && !isWsdc) {
+                    return false;
+                }
+                if (isWsdc && state.wsdcMode !== 'off' && !eventMatchesWsdcRegion(ev)) {
                     return false;
                 }
 
@@ -3258,7 +3423,7 @@
             const isWsdcOnly = state.wsdcMode === 'only';
 
             if (isWsdcOnly) {
-                const wsdcEvents = state.events.filter((ev) => ev.wsdc);
+                const wsdcEvents = state.events.filter((ev) => ev.wsdc && eventMatchesWsdcRegion(ev));
                 const counts = new Map();
                 const labels = new Map();
                 wsdcEvents.forEach((ev) => {
@@ -3362,7 +3527,7 @@
                             stadt: label,
                             quelle: 'Pill'
                         });
-                        const matchingWsdc = state.events.filter((ev) => ev.wsdc && (nextCity === 'all' || ev.region === nextCity));
+                        const matchingWsdc = state.events.filter((ev) => ev.wsdc && eventMatchesWsdcRegion(ev) && (nextCity === 'all' || ev.region === nextCity));
                         jumpCalendarToEventsIfNeeded(matchingWsdc);
                         renderAll(false);
                         state.mapUserInteracted = false;
@@ -3802,15 +3967,16 @@
 
             if (summaryEl) {
                 const cityLabel = state.city === 'all' ? 'alle Städte' : getCityLabelForKey(state.city, false);
+                const wsdcRegionLabel = WSDC_REGION_LABELS[state.wsdcRegion] || 'DACH';
                 if (state.wsdcMode === 'only') {
-                    const wsdcScopeLabel = state.wsdcCity === 'all' ? 'überregional' : getCityLabelForKey(state.wsdcCity, true);
+                    const wsdcScopeLabel = state.wsdcCity === 'all' ? wsdcRegionLabel : getCityLabelForKey(state.wsdcCity, true);
                     summaryEl.textContent = filtered.length + (filtered.length === 1 ? ' WSDC-Event' : ' WSDC-Events') + ' angezeigt (' + wsdcScopeLabel + ')';
                 } else if (state.wsdcMode === 'include') {
                     const wsdcFilteredCount = filtered.filter((ev) => ev.wsdc).length;
                     const localFilteredCount = filtered.length - wsdcFilteredCount;
                     summaryEl.textContent =
                         localFilteredCount + (localFilteredCount === 1 ? ' Eintrag' : ' Einträge') + ' (' + cityLabel + ')' +
-                        ' + ' + wsdcFilteredCount + (wsdcFilteredCount === 1 ? ' WSDC-Event' : ' WSDC-Events');
+                        ' + ' + wsdcFilteredCount + ' WSDC (' + wsdcRegionLabel + ')';
                 } else {
                     summaryEl.textContent = filtered.length + (filtered.length === 1 ? ' Eintrag' : ' Einträge') + ' angezeigt (' + cityLabel + ')';
                 }
@@ -3945,6 +4111,7 @@
             state.search = '';
             state.selectedDate = null;
             state.wsdcMode = 'off';
+            state.wsdcRegion = 'dach';
 
             const radiusEl = document.getElementById('radius-filter');
             const clubEl = document.getElementById('club-filter');
@@ -3974,10 +4141,19 @@
         }
 
         function updateWsdcControlUi() {
-            const wsdcCount = state.events.filter((ev) => ev.wsdc).length;
+            const allWsdcEvents = state.events.filter((ev) => ev.wsdc);
+            const regionCounts = {
+                de: allWsdcEvents.filter((ev) => eventMatchesWsdcRegion(ev, 'de')).length,
+                dach: allWsdcEvents.filter((ev) => eventMatchesWsdcRegion(ev, 'dach')).length,
+                eu: allWsdcEvents.length
+            };
+            const badgeCount = state.wsdcMode === 'off'
+                ? regionCounts.eu
+                : (regionCounts[state.wsdcRegion] != null ? regionCounts[state.wsdcRegion] : regionCounts.eu);
+
             const countBadge = document.getElementById('wsdc-count-badge');
             if (countBadge) {
-                countBadge.textContent = state.isLoading ? '…' : String(wsdcCount);
+                countBadge.textContent = state.isLoading ? '…' : String(badgeCount);
                 countBadge.className =
                     'px-1.5 py-0.5 rounded-full text-[10px] font-extrabold leading-none ' +
                     (state.wsdcMode === 'only'
@@ -4004,18 +4180,32 @@
                     activeClass;
             });
 
+            document.querySelectorAll('.wsdc-region-btn').forEach((btn) => {
+                const region = btn.getAttribute('data-wsdc-region');
+                const isActive = region === state.wsdcRegion;
+                btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+                btn.className =
+                    'wsdc-region-btn inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] transition-colors cursor-pointer ' +
+                    (isActive
+                        ? 'font-bold bg-violet-600 text-white shadow-sm'
+                        : 'font-semibold text-violet-900 dark:text-violet-200 hover:bg-violet-200/70 dark:hover:bg-violet-900/60');
+                const countEl = btn.querySelector('[data-wsdc-region-count]');
+                if (countEl) {
+                    countEl.textContent = state.isLoading ? '…' : String(regionCounts[region] != null ? regionCounts[region] : 0);
+                }
+            });
+
             const hintEl = document.getElementById('wsdc-mode-hint');
             const hintTextEl = document.getElementById('wsdc-mode-hint-text');
             if (hintEl && hintTextEl) {
+                const regionLabel = WSDC_REGION_LABELS[state.wsdcRegion] || 'DACH';
                 if (state.wsdcMode === 'include') {
                     const cityName = state.city === 'all' ? 'Alle Städte' : formatCityDisplayName(state.city, '');
-                    hintTextEl.textContent =
-                        'Planungs-Modus: Lokale Auswahl (' + cityName + ') gemischt mit allen überregionalen WSDC-Events (im Kalender violett markiert).';
+                    hintTextEl.textContent = 'Planung: ' + cityName + ' + WSDC (' + regionLabel + ')';
                     hintEl.classList.remove('hidden');
                     hintEl.classList.add('flex');
                 } else if (state.wsdcMode === 'only') {
-                    hintTextEl.textContent =
-                        'Überregionale Ansicht: Es werden ausschließlich offizielle WSDC-Punkte-Events angezeigt – Städteauswahl auf WSDC-Orte angepasst (Kategorie- & Umkreisfilter pausiert).';
+                    hintTextEl.textContent = 'Nur WSDC (' + regionLabel + ') · Kategorie & Umkreis pausiert';
                     hintEl.classList.remove('hidden');
                     hintEl.classList.add('flex');
                 } else {
@@ -4243,7 +4433,7 @@
             if (state.wsdcMode === 'off') {
                 return state.events.filter((ev) => !ev.wsdc);
             }
-            return state.events;
+            return state.events.filter((ev) => !ev.wsdc || eventMatchesWsdcRegion(ev));
         }
 
         function syncMapRadiusCircle() {
@@ -4292,9 +4482,9 @@
             }
 
             const targetEvents = scope === 'wsdc-filtered'
-                ? state.events.filter((ev) => ev.wsdc && (state.wsdcCity === 'all' || ev.region === state.wsdcCity))
+                ? state.events.filter((ev) => ev.wsdc && eventMatchesWsdcRegion(ev) && (state.wsdcCity === 'all' || ev.region === state.wsdcCity))
                 : (scope === 'wsdc'
-                    ? state.events.filter((ev) => ev.wsdc)
+                    ? state.events.filter((ev) => ev.wsdc && eventMatchesWsdcRegion(ev))
                     : (scope === 'regional' ? state.events.filter((ev) => !ev.wsdc) : getMapVisibleEvents()));
 
             const isWsdcScope = scope === 'wsdc' || scope === 'wsdc-filtered';
@@ -4357,13 +4547,14 @@
             const secondaryBtn = document.getElementById('map-focus-hannover-btn');
 
             const isFiltered = hasDimmed || matchedCount < visibleCount;
+            const wsdcRegionLabel = WSDC_REGION_LABELS[state.wsdcRegion] || 'DACH';
 
             if (filterBadge) {
                 if (state.wsdcMode === 'only') {
-                    filterBadge.textContent = '★ Nur WSDC';
+                    filterBadge.textContent = '★ WSDC · ' + wsdcRegionLabel;
                     filterBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-violet-100 text-violet-800 dark:bg-violet-900/50 dark:text-violet-200';
                 } else if (state.wsdcMode === 'include') {
-                    filterBadge.textContent = 'Fokus + ★ WSDC';
+                    filterBadge.textContent = 'Fokus + ★ WSDC (' + wsdcRegionLabel + ')';
                     filterBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-violet-100 text-violet-800 dark:bg-violet-900/50 dark:text-violet-200';
                 } else if (isFiltered) {
                     filterBadge.textContent = 'Fokus aktiv';
@@ -4377,10 +4568,10 @@
             if (subtitleEl) {
                 if (state.wsdcMode === 'only') {
                     subtitleEl.textContent = state.wsdcCity === 'all'
-                        ? 'Überregionale WSDC-Events hervorgehoben · regionale Orte gedimmt'
+                        ? 'WSDC-Events (' + wsdcRegionLabel + ') hervorgehoben · regionale Orte gedimmt'
                         : 'WSDC-Events in ' + getCityLabelForKey(state.wsdcCity, true) + ' hervorgehoben · weitere Orte gedimmt';
                 } else if (state.wsdcMode === 'include') {
-                    subtitleEl.textContent = 'Passende Events & WSDC hervorgehoben · weitere Orte gedimmt';
+                    subtitleEl.textContent = 'Passende Events & WSDC (' + wsdcRegionLabel + ') hervorgehoben · weitere Orte gedimmt';
                 } else if (state.maxRadius !== null && state.maxRadius > 0) {
                     subtitleEl.textContent = 'Umkreis ' + state.maxRadius + ' km um Hannover markiert · übrige Orte gedimmt';
                 } else if (isFiltered) {
@@ -4419,12 +4610,12 @@
                     secondaryBtn.textContent = 'Hannover';
                     secondaryBtn.className = baseBtnClass;
                 } else if (state.wsdcMode === 'include') {
-                    primaryBtn.textContent = '★ WSDC zeigen';
+                    primaryBtn.textContent = '★ WSDC (' + wsdcRegionLabel + ')';
                     primaryBtn.className = wsdcBtnClass;
                     secondaryBtn.textContent = 'Region';
                     secondaryBtn.className = baseBtnClass;
                 } else {
-                    primaryBtn.textContent = 'Alle WSDC zeigen';
+                    primaryBtn.textContent = 'Alle WSDC (' + wsdcRegionLabel + ')';
                     primaryBtn.className = wsdcBtnClass;
                     secondaryBtn.textContent = 'Hannover';
                     secondaryBtn.className = baseBtnClass;
@@ -5227,11 +5418,11 @@
                 // Beim Wechsel auf 'Nur WSDC' optional auf den Monat des nächsten passenden WSDC-Events springen,
                 // falls im aktuell angezeigten Kalendermonat kein passendes WSDC-Event liegt
                 if (mode === 'only') {
-                    const hasSavedWsdcCity = state.wsdcCity !== 'all' && state.events.some((ev) => ev.wsdc && ev.region === state.wsdcCity);
+                    const hasSavedWsdcCity = state.wsdcCity !== 'all' && state.events.some((ev) => ev.wsdc && eventMatchesWsdcRegion(ev) && ev.region === state.wsdcCity);
                     if (!hasSavedWsdcCity) {
                         state.wsdcCity = 'all';
                     }
-                    const matchingWsdc = state.events.filter((ev) => ev.wsdc && (state.wsdcCity === 'all' || ev.region === state.wsdcCity));
+                    const matchingWsdc = state.events.filter((ev) => ev.wsdc && eventMatchesWsdcRegion(ev) && (state.wsdcCity === 'all' || ev.region === state.wsdcCity));
                     jumpCalendarToEventsIfNeeded(matchingWsdc);
                 }
 
@@ -5247,9 +5438,41 @@
                 }
             }
 
+            function setWsdcRegion(nextRegion) {
+                const validRegions = ['de', 'dach', 'eu'];
+                const region = validRegions.indexOf(nextRegion) !== -1 ? nextRegion : 'dach';
+                if (state.wsdcRegion === region) return;
+                state.wsdcRegion = region;
+                state.wsdcCitiesExpanded = false;
+                trackUmamiEvent('WSDC-Raum', { raum: region, modus: state.wsdcMode });
+
+                if (state.wsdcMode === 'only') {
+                    const hasSavedWsdcCity = state.wsdcCity !== 'all' && state.events.some((ev) => ev.wsdc && eventMatchesWsdcRegion(ev) && ev.region === state.wsdcCity);
+                    if (!hasSavedWsdcCity) {
+                        state.wsdcCity = 'all';
+                    }
+                    const matchingWsdc = state.events.filter((ev) => ev.wsdc && eventMatchesWsdcRegion(ev) && (state.wsdcCity === 'all' || ev.region === state.wsdcCity));
+                    jumpCalendarToEventsIfNeeded(matchingWsdc);
+                }
+
+                populateClubFilter();
+                renderAll(false);
+
+                if (state.wsdcMode === 'only') {
+                    state.mapUserInteracted = false;
+                    fitMapToScope(state.wsdcCity === 'all' ? 'wsdc' : 'wsdc-filtered', true);
+                }
+            }
+
             document.querySelectorAll('.wsdc-mode-btn').forEach((btn) => {
                 btn.addEventListener('click', () => {
                     setWsdcMode(btn.getAttribute('data-wsdc-mode') || 'off');
+                });
+            });
+
+            document.querySelectorAll('.wsdc-region-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    setWsdcRegion(btn.getAttribute('data-wsdc-region') || 'dach');
                 });
             });
 
@@ -5292,7 +5515,7 @@
                             stadt: nextCity === 'all' ? 'Alle WSDC-Orte' : getCityLabelForKey(nextCity, true),
                             quelle: 'Dropdown'
                         });
-                        const matchingWsdc = state.events.filter((ev) => ev.wsdc && (nextCity === 'all' || ev.region === nextCity));
+                        const matchingWsdc = state.events.filter((ev) => ev.wsdc && eventMatchesWsdcRegion(ev) && (nextCity === 'all' || ev.region === nextCity));
                         jumpCalendarToEventsIfNeeded(matchingWsdc);
                         renderAll(false);
                         state.mapUserInteracted = false;

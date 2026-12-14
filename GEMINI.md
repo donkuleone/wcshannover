@@ -27,9 +27,10 @@ Der aktuelle Quellcode in `index.html` ist die maßgebliche technische *Single S
 
 ## 3. Datenmodell, Formulare & Browser-Storage
 * **Lese-Fallback-Kette (`loadEventsFromGoogleSheet`):** Apps Script (`doGet`) → GViz JSON/CSV → Export-/Pub-CSV → JSONP → Diagnose-UI erhalten.
-* **Tabellenblatt `Events` (exakt 14 Spalten A–N, auch für CSV-Export `wcs-hannover-veranstaltungen.csv` mit UTF-8-BOM):**
-  `status`, `datum`, `uhrzeit`, `titel`, `kategorie`, `region`, `regionLabel`, `ort`, `veranstalter`, `preis`, `quelle`, `beschreibung`, `id`, `hinzugefuegt_am`
-  * **Sichtbarkeitsregel (strikt):** Nur Zeilen mit `status === 'aktiv'` (case-insensitive) anzeigen; vergangene Termine (`datum < today`) automatisch ausblenden.
+* **Tabellenblatt `Events` (exakt 15 Spalten A–O, auch für CSV-Export `wcs-hannover-veranstaltungen.csv` mit UTF-8-BOM):**
+  `status`, `datum`, `uhrzeit`, `titel`, `kategorie`, `region`, `regionLabel`, `ort`, `veranstalter`, `preis`, `quelle`, `beschreibung`, `id`, `hinzugefuegt_am`, `wsdc`
+  * **Sichtbarkeitsregel (strikt):** Nur Zeilen mit `status === 'aktiv'` (case-insensitive) anzeigen; vergangene Termine (`(endDatum || datum) < today`, Mehrtages-Spannen wie `Do 14.01. – So 17.01.2027` aus `uhrzeit` ausgewertet) automatisch ausblenden.
+  * **WSDC-Spalte (`wsdc`, Spalte O):** Kennzeichnet offizielle WSDC-Events (World Swing Dance Council, Werte `ja` oder leer; Parser akzeptiert tolerant `ja`/`yes`/`true`/`1`/`x`/`wsdc`).
   * **Sortierung:** Datierte Termine aufsteigend nach `datum` (dann `titel` DE), danach laufende Angebote ohne Datum alphabetisch nach `titel`.
 * **Tabellenblatt `WhatsApp` (6 Spalten A–F):** `status`, `eingegangen_am`, `name`, `mobilnummer`, `verein_level`, `nachricht`
 * **Formular-POST-Payloads (`postToWebApp`, `Content-Type: text/plain;charset=utf-8`, Antwort `{ ok: true }`):**
@@ -47,14 +48,14 @@ Der aktuelle Quellcode in `index.html` ist die maßgebliche technische *Single S
   * Erweiterte `wcsNavy`-Palette: `50: #f2f5fa`, `100: #e2e8f3`, `150: #d8e1f0`, `200: #c8d3e4`, `300: #b0c0d8`, `500: #4c5c79`, `700: #212f50`, `800: #161E31`, `900: #0F1524`, `950: #090D17`. Akzent `wcsPink`: `#E83E8C` (`500`).
   * **Soft-Navy-Hellmodus komplett:** Seitenhintergrund `bg-wcsNavy-100`, Hero & Geschichte `bg-wcsNavy-150`, Karten/Header/Footer/Filter/Kalender/Modals in gebrochenem `bg-wcsNavy-50` mit `border-wcsNavy-200` (kein grelles `#FFFFFF` auf Flächen; **nur die drei Logo-Kacheln** bleiben bewusst `bg-white`).
   * **Hero-Schimmer:** Pinker Hintergrund-Glow oben links im Hellmodus mit gültiger Tailwind-Transparenz `bg-wcsPink-500/25` (Dunkelmodus: `dark:bg-wcsPink-500/20`).
-* **Kategorie-Farben (Badges, Kalender-Punkte & Karten-Marker einheitlich):** Party `#E83E8C`, Kurs `#0ea5e9`, Workshop `#f59e0b`, Sonstiges `#10b981`.
+* **Kategorie- & WSDC-Farben (Badges, Kalender-Punkte & Karten-Marker einheitlich):** Party `#E83E8C`, Kurs `#0ea5e9`, Workshop `#f59e0b`, Sonstiges `#10b981`, WSDC `#7c3aed` (`violet-600`).
 * **Navigation (exakte Reihenfolge):** `Veranstaltungen`, `Geschichte`, `Impressum & Kontakt`, `Shop` (externer Link).
 * **Mobiler Header-Fix (KRITISCH):** Untertitel mobil gekürzt auf `Hannover & Region` (`· learn global. share local.` erst ab `sm:`), Markenbereich `min-w-0 flex-1` mit `truncate`, rechte Bedienleiste `shrink-0`, globales `overflow-x: clip` (erhält `position: sticky`).
 * **Hinweisbox im Veranstaltungsbereich:** Gestraffter Hinweis zur teilautomatisierten Datenerfassung mit linkem Pink-Akzentbalken (`border-l-4 border-l-wcsPink-500`), Inline-Button `#open-submit-modal-notice`; auf Smartphones (`< sm`) kompakt mit Aufklapp-Button `#toggle-content-notice-btn` („Mehr Infos & Korrekturen“ / „Weniger anzeigen“, `setContentNoticeOpen()`), ab `sm:` direkt vollständig inline sichtbar.
-* **Standard-Filter beim Seitenstart:** Stadt = `hannover` (in Highlights und Veranstaltungsbereich), Umkreis = unbegrenzt, Kategorie = `all`. „Filter zurücksetzen“ öffnet auf `all` (Alle Städte).
+* **Standard-Filter beim Seitenstart & WSDC-Steuerung:** Stadt = `hannover` (in Highlights und Veranstaltungsbereich), Umkreis = unbegrenzt, Kategorie = `all`, WSDC-Modus = `off` (`Aus`). 3-Stufen-Steuerung (`#wsdc-mode-control`: `Aus` / `+ Einblenden` / `Nur WSDC`) direkt neben den Kategorie-Tabs; in `+ Einblenden` (Planungs-Modus) und `Nur WSDC` erscheinen alle überregionalen WSDC-Events unabhängig von Stadt/Umkreis/Kategorie inkl. Mehrtages-Markierung im Monatskalender, violettem `★ WSDC`-Badge und linkem Akzentbalken. Regionale Städte-Pills und Hero-Highlights berücksichtigen nur reguläre (nicht-WSDC) Events. „Filter zurücksetzen“ öffnet auf `all` (Alle Städte) und `wsdcMode = 'off'`.
 * **Einheitlicher Ladezustand (`Lade...`):** Beim Start und beim Klick auf „Aktualisieren“ zeigen **alle** Sheet-abhängigen Bereiche (Status-Badge, Highlights, Städte-Dropdown/-Pills, Vereins-Dropdown, Kalender, Karte inkl. `#map-loading-overlay`, Trefferzeile & Liste) einheitlich `Lade...`.
 * **Responsive Ansicht:** Mobil (`< lg`) 3er-Tab-Leiste (`Liste` / `Kalender` / `Karte`) + kompaktes Städte-Dropdown + einklappbares „Mehr Filter“; Desktop (`lg+`) 2-Spalten-Layout (Kalender + ungefilterte Event-Karte links, Liste rechts).
-* **Event-Karte:** Zeigt ungefiltert alle aktiven Events über Leaflet + OpenStreetMap. Hellmodus-Kacheln dezent gedimmt (`brightness(0.93) contrast(0.96) saturate(0.88)`), Dunkelmodus via CSS-Invert-Filter auf `.leaflet-tile-pane`; Popups/Controls im Soft-Navy-Stil. 39 Sofort-Städte (`CITY_COORDS`) + Nominatim-Hintergrund-Geocoding (1,1 s Rate-Limit, Browser-Cache).
+* **Event-Karte:** Zeigt ungefiltert alle aktiven Events über Leaflet + OpenStreetMap (`minZoom: 4`, initialer Ausschnitt auf regionale Events fokussiert; „Alle Events zeigen“ umfasst auch überregionale WSDC-Pins in Violett `#7c3aed` inkl. `★ WSDC`-Badge im Popup). Hellmodus-Kacheln dezent gedimmt (`brightness(0.93) contrast(0.96) saturate(0.88)`), Dunkelmodus via CSS-Invert-Filter auf `.leaflet-tile-pane`; Popups/Controls im Soft-Navy-Stil. 66 Sofort-Städte (`CITY_COORDS`, Region + DACH-WSDC-Hubs) + Nominatim-Hintergrund-Geocoding (1,1 s Rate-Limit, Browser-Cache).
 * **BPM-Zähler & Button-Design:** Alle 4 BPM-Buttons im Soft-Navy-Hell-/Dunkelmodus mit **pinker EKG-Linie** (`text-wcsPink-500`). Tap-Tempo über `pointerdown` + Leertaste, gleitender Mittelwert (8 Intervalle / 9 Taps), 180 ms Entprellung, Auto-Reset nach 2,5 s.
 * **Spotify:** Datenschutzfreundlicher **2-Klick-Player** (folgt Light/Dark-Mode).
 * **Impressum (§ 5 DDG & § 18 Abs. 2 MStV):** Ein zusammengefasster Block mit exakt **Rolf Kulemann** *(ohne „h“!)*, **Passweg 3, 30659 Hannover** (ohne Vereins-/Community-Zusatz, keine öffentliche E-Mail/Telefonnummer).
@@ -68,7 +69,7 @@ Bestehende Event-Namen und Properties nicht ohne Rücksprache umbenennen:
 * **BPM-Zähler:** `BPM-Zähler öffnen` (`{ position: 'Header' | 'Mobil-Menü' | 'Hero' | 'Musik-Karte' }`), `BPM gemessen` (ab 4 Taps, einmal pro Song, `{ bpm, zone, eingabe: 'Touch/Maus' | 'Leertaste' }`)
 * **Community & Musik:** `WhatsApp-Beitritt öffnen`, `WhatsApp-Beitritt senden`, `Facebook-Gruppe`, `Spotify-Playlist`, `Spotify-Playlist (Geschichte)`, `Spotify-Player laden`
 * **Karte:** `Google Maps (Kartenübersicht)`, `Google Maps (Pin)`, `Google Maps (Route)`
-* **Export & Formulare:** `Kalender-Export (.ics)` (`{ titel }`), `Kalender-Export (Google)`, `CSV-Export` (`{ anzahl }`), `Veranstaltung melden`, `Kontaktformular senden`
+* **Filter, Export & Formulare:** `WSDC-Filter` (`{ modus: 'off' | 'include' | 'only' }`), `Kalender-Export (.ics)` (`{ titel }`), `Kalender-Export (Google)`, `CSV-Export` (`{ anzahl }`), `Veranstaltung melden`, `Kontaktformular senden`
 
 ---
 

@@ -626,13 +626,72 @@
 
             <!-- Filter-Box -->
             <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 shadow-sm p-3.5 sm:p-5 space-y-3 sm:space-y-4">
-                <!-- Zeile 1: Kategorie-Tabs (auf allen Geräten direkt sichtbar) -->
-                <div id="category-tabs" class="flex flex-wrap gap-1.5">
-                    <button type="button" data-cat="all" class="cat-tab px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-bold bg-wcsPink-500 text-white shadow-sm transition-colors cursor-pointer">Alle Kategorien</button>
-                    <button type="button" data-cat="party" class="cat-tab px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-semibold bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-200 border border-wcsNavy-200/60 dark:border-transparent hover:bg-wcsNavy-150 dark:hover:bg-slate-800 transition-colors cursor-pointer">Partys</button>
-                    <button type="button" data-cat="kurs" class="cat-tab px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-semibold bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-200 border border-wcsNavy-200/60 dark:border-transparent hover:bg-wcsNavy-150 dark:hover:bg-slate-800 transition-colors cursor-pointer">Kurse</button>
-                    <button type="button" data-cat="workshop" class="cat-tab px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-semibold bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-200 border border-wcsNavy-200/60 dark:border-transparent hover:bg-wcsNavy-150 dark:hover:bg-slate-800 transition-colors cursor-pointer">Workshops</button>
-                    <button type="button" data-cat="sonstiges" class="cat-tab px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-semibold bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-200 border border-wcsNavy-200/60 dark:border-transparent hover:bg-wcsNavy-150 dark:hover:bg-slate-800 transition-colors cursor-pointer">Sonstiges</button>
+                <!-- Zeile 1: Kategorie-Tabs + WSDC-Steuerung (auf allen Geräten direkt sichtbar) -->
+                <div class="flex flex-wrap items-center justify-between gap-2.5">
+                    <div id="category-tabs" class="flex flex-wrap gap-1.5">
+                        <button type="button" data-cat="all" class="cat-tab px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-bold bg-wcsPink-500 text-white shadow-sm transition-colors cursor-pointer">Alle Kategorien</button>
+                        <button type="button" data-cat="party" class="cat-tab px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-semibold bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-200 border border-wcsNavy-200/60 dark:border-transparent hover:bg-wcsNavy-150 dark:hover:bg-slate-800 transition-colors cursor-pointer">Partys</button>
+                        <button type="button" data-cat="kurs" class="cat-tab px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-semibold bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-200 border border-wcsNavy-200/60 dark:border-transparent hover:bg-wcsNavy-150 dark:hover:bg-slate-800 transition-colors cursor-pointer">Kurse</button>
+                        <button type="button" data-cat="workshop" class="cat-tab px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-semibold bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-200 border border-wcsNavy-200/60 dark:border-transparent hover:bg-wcsNavy-150 dark:hover:bg-slate-800 transition-colors cursor-pointer">Workshops</button>
+                        <button type="button" data-cat="sonstiges" class="cat-tab px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-semibold bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-200 border border-wcsNavy-200/60 dark:border-transparent hover:bg-wcsNavy-150 dark:hover:bg-slate-800 transition-colors cursor-pointer">Sonstiges</button>
+                    </div>
+
+                    <!-- WSDC 3-Wege-Steuerung (Aus | + Einblenden | Nur WSDC) -->
+                    <div
+                        id="wsdc-mode-control"
+                        role="group"
+                        aria-label="WSDC-Events (World Swing Dance Council)"
+                        class="inline-flex flex-wrap items-center gap-1 p-1 rounded-2xl bg-wcsNavy-100/90 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700/80"
+                    >
+                        <span
+                            class="pl-2 pr-1 text-[11px] font-extrabold uppercase tracking-wider text-violet-700 dark:text-violet-300"
+                            title="World Swing Dance Council – offizielle Competition-Punkte-Events"
+                        >
+                            ★ WSDC
+                        </span>
+                        <button
+                            type="button"
+                            data-wsdc-mode="off"
+                            aria-pressed="true"
+                            class="wsdc-mode-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-wcsNavy-800 text-white dark:bg-slate-700 dark:text-white shadow-sm transition-colors cursor-pointer"
+                        >
+                            Aus
+                        </button>
+                        <button
+                            type="button"
+                            data-wsdc-mode="include"
+                            aria-pressed="false"
+                            title="Lokale Auswahl gemischt mit allen überregionalen WSDC-Events (ideal zur Terminplanung)"
+                            class="wsdc-mode-btn px-2.5 py-1 rounded-xl text-xs font-semibold text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                        >
+                            + Einblenden
+                        </button>
+                        <button
+                            type="button"
+                            data-wsdc-mode="only"
+                            aria-pressed="false"
+                            title="Nur offizielle WSDC-Punkte-Events (überregional)"
+                            class="wsdc-mode-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-semibold text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                        >
+                            <span>Nur WSDC</span>
+                            <span id="wsdc-count-badge" class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold leading-none bg-violet-100 text-violet-800 dark:bg-violet-900/50 dark:text-violet-200">…</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Kontext-Hinweis bei aktivem WSDC-Modus (+ Einblenden / Nur WSDC) -->
+                <div
+                    id="wsdc-mode-hint"
+                    class="hidden items-center justify-between gap-2 px-3 py-2 rounded-xl bg-violet-50/90 dark:bg-violet-950/40 border border-violet-200 dark:border-violet-800/70 text-xs text-violet-900 dark:text-violet-200"
+                >
+                    <span id="wsdc-mode-hint-text"></span>
+                    <button
+                        type="button"
+                        id="wsdc-mode-off-btn"
+                        class="shrink-0 font-bold underline hover:no-underline cursor-pointer"
+                    >
+                        WSDC ausblenden
+                    </button>
                 </div>
 
                 <!-- Mobil-Kompaktzeile (< sm): Städte-Dropdown + Button für weitere Filter -->
@@ -849,6 +908,15 @@
                             <div class="col-span-7 py-14 text-center text-sm font-medium text-wcsNavy-500 dark:text-slate-400">Lade...</div>
                         </div>
 
+                        <!-- Kalender-Legende (inkl. WSDC-Planungsmarkierung) -->
+                        <div class="pt-2 border-t border-wcsNavy-200/80 dark:border-slate-700/70 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-wcsNavy-500 dark:text-slate-400">
+                            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-wcsPink-500"></span>Party</span>
+                            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sky-500"></span>Kurs</span>
+                            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Workshop</span>
+                            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Sonstiges</span>
+                            <span class="inline-flex items-center gap-1 font-semibold text-violet-700 dark:text-violet-300"><span class="w-2 h-2 rounded-full bg-violet-600 dark:bg-violet-400"></span>WSDC</span>
+                        </div>
+
                         <!-- Aktiver Tagesfilter -->
                         <div id="selected-date-banner" class="hidden flex-wrap items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-wcsPink-100/70 dark:bg-wcsPink-900/30 border border-wcsPink-300/70 dark:border-wcsPink-800 text-xs font-semibold text-wcsPink-700 dark:text-wcsPink-200">
                             <span id="selected-date-text"></span>
@@ -939,6 +1007,7 @@
                                 <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>Kurs</span>
                                 <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Workshop</span>
                                 <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Sonstiges</span>
+                                <span class="inline-flex items-center gap-1 font-semibold text-violet-700 dark:text-violet-300"><span class="w-2.5 h-2.5 rounded-full bg-violet-600"></span>WSDC</span>
                             </div>
                             <span>Pin anklicken für Details &amp; Route</span>
                         </div>
@@ -1466,7 +1535,34 @@
             magdeburg: 'Magdeburg',
             kassel: 'Kassel',
             paderborn: 'Paderborn',
-            oldenburg: 'Oldenburg'
+            oldenburg: 'Oldenburg',
+            baddriburg: 'Bad Driburg',
+            berlin: 'Berlin',
+            koeln: 'Köln',
+            bonn: 'Bonn',
+            duesseldorf: 'Düsseldorf',
+            nuernberg: 'Nürnberg',
+            ludwigsburg: 'Ludwigsburg',
+            rust: 'Rust',
+            freiburg: 'Freiburg',
+            muenchen: 'München',
+            augsburg: 'Augsburg',
+            frankfurt: 'Frankfurt a. M.',
+            stuttgart: 'Stuttgart',
+            leipzig: 'Leipzig',
+            dresden: 'Dresden',
+            karlsruhe: 'Karlsruhe',
+            mannheim: 'Mannheim',
+            dortmund: 'Dortmund',
+            essen: 'Essen',
+            wien: 'Wien',
+            zuerich: 'Zürich',
+            basel: 'Basel',
+            bern: 'Bern',
+            genf: 'Genf',
+            graz: 'Graz',
+            salzburg: 'Salzburg',
+            innsbruck: 'Innsbruck'
         };
 
         const CITY_DEFAULT_DISTANCES = {
@@ -1508,7 +1604,34 @@
             kassel: 150,
             magdeburg: 150,
             hamburg: 155,
-            oldenburg: 165
+            oldenburg: 165,
+            baddriburg: 105,
+            dortmund: 210,
+            essen: 245,
+            leipzig: 265,
+            duesseldorf: 280,
+            berlin: 285,
+            koeln: 295,
+            bonn: 320,
+            frankfurt: 350,
+            dresden: 365,
+            mannheim: 430,
+            nuernberg: 440,
+            karlsruhe: 485,
+            ludwigsburg: 495,
+            stuttgart: 510,
+            rust: 565,
+            augsburg: 595,
+            freiburg: 600,
+            muenchen: 630,
+            basel: 660,
+            zuerich: 695,
+            bern: 755,
+            salzburg: 760,
+            innsbruck: 770,
+            wien: 820,
+            graz: 890,
+            genf: 895
         };
 
         // Standard-Koordinaten für Hannover & regionale Städte (sofortige Marker ohne Wartezeit)
@@ -1551,7 +1674,34 @@
             magdeburg: [52.1205, 11.6276],
             kassel: [51.3127, 9.4797],
             paderborn: [51.7189, 8.7575],
-            oldenburg: [53.1435, 8.2146]
+            oldenburg: [53.1435, 8.2146],
+            baddriburg: [51.7376, 9.0176],
+            berlin: [52.5200, 13.4050],
+            koeln: [50.9375, 6.9603],
+            bonn: [50.7374, 7.0982],
+            duesseldorf: [51.2277, 6.7735],
+            nuernberg: [49.4521, 11.0767],
+            ludwigsburg: [48.8973, 9.1916],
+            rust: [48.2683, 7.7274],
+            freiburg: [47.9990, 7.8421],
+            muenchen: [48.1351, 11.5820],
+            augsburg: [48.3705, 10.8978],
+            frankfurt: [50.1109, 8.6821],
+            stuttgart: [48.7758, 9.1829],
+            leipzig: [51.3397, 12.3731],
+            dresden: [51.0504, 13.7373],
+            karlsruhe: [49.0069, 8.4037],
+            mannheim: [49.4875, 8.4660],
+            dortmund: [51.5136, 7.4653],
+            essen: [51.4556, 7.0116],
+            wien: [48.2082, 16.3738],
+            zuerich: [47.3769, 8.5417],
+            basel: [47.5596, 7.5886],
+            bern: [46.9480, 7.4474],
+            genf: [46.2044, 6.1432],
+            graz: [47.0707, 15.4395],
+            salzburg: [47.8095, 13.0550],
+            innsbruck: [47.2692, 11.4041]
         };
 
         const GEOCODE_CACHE_KEY = 'wcs-geocode-cache-v1';
@@ -1571,6 +1721,7 @@
             club: 'all',
             search: '',
             selectedDate: null,
+            wsdcMode: 'off',
             mobileView: 'list',
             mobileFiltersOpen: false,
             contentNoticeOpen: false,
@@ -1680,6 +1831,60 @@
                 return year + '-' + pad2(month) + '-' + pad2(day);
             }
             return '';
+        }
+
+        function parseWsdcFlag(raw) {
+            const val = String(raw || '').trim().toLowerCase();
+            return ['ja', 'yes', 'true', '1', 'x', 'wsdc'].indexOf(val) !== -1;
+        }
+
+        function parseEventEndDate(startIso, uhrzeitStr) {
+            if (!startIso || !uhrzeitStr) return '';
+            const rangeMatch = String(uhrzeitStr).match(/(?:–|—|-|\bbis\b)\s*(?:[A-Za-zÄÖÜäöüß]{2,3}\.?\s*)?(\d{1,2})\.(\d{1,2})\.(?:(\d{4}))?/i);
+            if (!rangeMatch) return '';
+
+            const startParts = startIso.split('-').map(Number);
+            if (startParts.length !== 3) return '';
+            const startDate = new Date(startParts[0], startParts[1] - 1, startParts[2]);
+
+            const endDay = Number(rangeMatch[1]);
+            const endMonth = Number(rangeMatch[2]);
+            let endYear = rangeMatch[3] ? Number(rangeMatch[3]) : startParts[0];
+            if (!rangeMatch[3] && endMonth < startParts[1]) {
+                endYear += 1;
+            }
+            if (endMonth < 1 || endMonth > 12 || endDay < 1 || endDay > 31) return '';
+
+            const endDate = new Date(endYear, endMonth - 1, endDay);
+            const diffDays = Math.round((endDate.getTime() - startDate.getTime()) / 86400000);
+            if (diffDays <= 0 || diffDays > 14) return '';
+
+            return endDate.getFullYear() + '-' + pad2(endDate.getMonth() + 1) + '-' + pad2(endDate.getDate());
+        }
+
+        function eventMatchesDate(ev, isoDate) {
+            if (!ev || !ev.datum || !isoDate) return false;
+            const end = ev.endDatum || ev.datum;
+            return ev.datum <= isoDate && isoDate <= end;
+        }
+
+        function getEventDateSpan(ev) {
+            if (!ev || !ev.datum) return [];
+            if (!ev.endDatum || ev.endDatum <= ev.datum) return [ev.datum];
+            const sParts = ev.datum.split('-').map(Number);
+            const eParts = ev.endDatum.split('-').map(Number);
+            if (sParts.length !== 3 || eParts.length !== 3) return [ev.datum];
+
+            const cur = new Date(sParts[0], sParts[1] - 1, sParts[2]);
+            const end = new Date(eParts[0], eParts[1] - 1, eParts[2]);
+            const dates = [];
+            let guard = 0;
+            while (cur.getTime() <= end.getTime() && guard < 15) {
+                dates.push(cur.getFullYear() + '-' + pad2(cur.getMonth() + 1) + '-' + pad2(cur.getDate()));
+                cur.setDate(cur.getDate() + 1);
+                guard += 1;
+            }
+            return dates;
         }
 
         function formatDateDe(isoDate) {
@@ -2016,14 +2221,25 @@
             }
 
             const endDate = new Date(baseDate.getTime());
-            if (timeInfo.nextDay) {
+            const isMultiDay = Boolean(ev.datum && ev.endDatum && ev.endDatum > ev.datum);
+            if (isMultiDay) {
+                const [ey, em, ed] = ev.endDatum.split('-').map(Number);
+                endDate.setFullYear(ey, em - 1, ed);
+            } else if (timeInfo.nextDay) {
                 endDate.setDate(endDate.getDate() + 1);
             }
 
-            const dtStart = formatLocalCalStamp(baseDate, timeInfo.startH, timeInfo.startM);
-            const dtEnd = formatLocalCalStamp(endDate, timeInfo.endH, timeInfo.endM);
+            const hasExplicitTime = /\d{1,2}:\d{2}/.test(String(ev.uhrzeit || ''));
+            const startH = isMultiDay && !hasExplicitTime ? 10 : timeInfo.startH;
+            const startM = isMultiDay && !hasExplicitTime ? 0 : timeInfo.startM;
+            const endH = isMultiDay && !hasExplicitTime ? 20 : timeInfo.endH;
+            const endM = isMultiDay && !hasExplicitTime ? 0 : timeInfo.endM;
+
+            const dtStart = formatLocalCalStamp(baseDate, startH, startM);
+            const dtEnd = formatLocalCalStamp(endDate, endH, endM);
 
             const descParts = [];
+            if (ev.wsdc) descParts.push('Offizielles WSDC-Event (World Swing Dance Council – Competition-Punkte)');
             if (ev.veranstalter) descParts.push('Veranstalter: ' + ev.veranstalter);
             if (ev.preis) descParts.push('Preis: ' + ev.preis);
             if (ev.beschreibung) descParts.push(ev.beschreibung);
@@ -2133,7 +2349,7 @@
             const headers = [
                 'status', 'datum', 'uhrzeit', 'titel', 'kategorie', 'region',
                 'regionLabel', 'ort', 'veranstalter', 'preis', 'quelle',
-                'beschreibung', 'id', 'hinzugefuegt_am'
+                'beschreibung', 'id', 'hinzugefuegt_am', 'wsdc'
             ];
 
             const now = new Date();
@@ -2157,7 +2373,8 @@
                     ev.quelle || '',
                     ev.beschreibung || '',
                     ev.id || '',
-                    ev.hinzugefuegt_am || fallbackStamp
+                    ev.hinzugefuegt_am || fallbackStamp,
+                    ev.wsdc ? 'ja' : ''
                 ];
                 lines.push(rowValues.map(escapeCsvField).join(','));
             });
@@ -2265,7 +2482,8 @@
                 quelle: 10,
                 beschreibung: 11,
                 id: 12,
-                hinzugefuegt_am: 13
+                hinzugefuegt_am: 13,
+                wsdc: 14
             };
 
             const firstRowNormalized = rawRows[0].map((cell) => normalizeKey(cell));
@@ -2288,7 +2506,8 @@
                     quelle: findCol('quelle', 10),
                     beschreibung: findCol('beschreibung', 11),
                     id: findCol('id', 12),
-                    hinzugefuegt_am: findCol('hinzugefuegtam', 13)
+                    hinzugefuegt_am: findCol('hinzugefuegtam', 13),
+                    wsdc: findCol('wsdc', 14)
                 };
             }
 
@@ -2302,10 +2521,12 @@
 
                 const datum = normalizeIsoDate(row[colMap.datum]);
                 const uhrzeit = String(row[colMap.uhrzeit] || '').trim();
+                const endDatum = parseEventEndDate(datum, uhrzeit);
                 const titel = String(row[colMap.titel] || '').trim();
                 if (!titel || titel.toLowerCase() === 'titel') continue;
 
-                if (datum && datum < today) continue;
+                const effectiveEndDate = endDatum || datum;
+                if (effectiveEndDate && effectiveEndDate < today) continue;
 
                 const rawCat = String(row[colMap.kategorie] || 'sonstiges').trim().toLowerCase();
                 const kategorie = ['party', 'kurs', 'workshop', 'sonstiges'].indexOf(rawCat) !== -1
@@ -2324,11 +2545,13 @@
                 const beschreibung = String(row[colMap.beschreibung] || '').trim();
                 const id = String(row[colMap.id] || ('row-' + i)).trim();
                 const hinzugefuegt_am = String(row[colMap.hinzugefuegt_am] || '').trim();
+                const wsdc = parseWsdcFlag(row[colMap.wsdc]);
 
                 parsed.push({
                     status: 'aktiv',
                     id,
                     datum,
+                    endDatum,
                     uhrzeit,
                     titel,
                     kategorie,
@@ -2340,7 +2563,8 @@
                     preis,
                     quelle,
                     beschreibung,
-                    hinzugefuegt_am
+                    hinzugefuegt_am,
+                    wsdc
                 });
             }
 
@@ -2630,6 +2854,7 @@
                         }
                     }
                 };
+                if (ev.endDatum) eventObj.endDate = ev.endDatum;
                 if (ev.beschreibung) eventObj.description = ev.beschreibung;
                 if (ev.veranstalter) {
                     eventObj.organizer = {
@@ -2669,6 +2894,8 @@
 
             const clubs = new Set();
             state.events.forEach((ev) => {
+                if (state.wsdcMode === 'off' && ev.wsdc) return;
+                if (state.wsdcMode === 'only' && !ev.wsdc) return;
                 if (ev.veranstalter) clubs.add(ev.veranstalter);
             });
 
@@ -2688,28 +2915,23 @@
 
         function getFilteredEvents(ignoreDate) {
             return state.events.filter((ev) => {
-                if (state.category !== 'all' && ev.kategorie !== state.category) {
+                const isWsdc = Boolean(ev.wsdc);
+
+                if (state.wsdcMode === 'off' && isWsdc) {
+                    return false;
+                }
+                if (state.wsdcMode === 'only' && !isWsdc) {
                     return false;
                 }
 
-                if (state.city !== 'all' && ev.region !== state.city) {
-                    return false;
-                }
-
-                if (state.maxRadius !== null) {
-                    if (ev.distanceKm === null || ev.distanceKm > state.maxRadius) {
+                if (!ignoreDate && state.selectedDate) {
+                    if (!eventMatchesDate(ev, state.selectedDate)) {
                         return false;
                     }
                 }
 
                 if (state.club !== 'all' && ev.veranstalter !== state.club) {
                     return false;
-                }
-
-                if (!ignoreDate && state.selectedDate) {
-                    if (ev.datum !== state.selectedDate) {
-                        return false;
-                    }
                 }
 
                 if (state.search) {
@@ -2720,9 +2942,30 @@
                         ev.veranstalter,
                         ev.regionLabel,
                         ev.beschreibung,
-                        ev.uhrzeit
+                        ev.uhrzeit,
+                        isWsdc ? 'wsdc world swing dance council' : ''
                     ].join(' ').toLowerCase();
                     if (haystack.indexOf(q) === -1) {
+                        return false;
+                    }
+                }
+
+                // Im Modus '+ Einblenden' oder 'Nur WSDC' umgehen WSDC-Events bewusst
+                // Orts-, Umkreis- und Kategoriefilter, damit sie überregional als Planungs-Overlay erscheinen.
+                if (isWsdc && (state.wsdcMode === 'include' || state.wsdcMode === 'only')) {
+                    return true;
+                }
+
+                if (state.category !== 'all' && ev.kategorie !== state.category) {
+                    return false;
+                }
+
+                if (state.city !== 'all' && ev.region !== state.city) {
+                    return false;
+                }
+
+                if (state.maxRadius !== null) {
+                    if (ev.distanceKm === null || ev.distanceKm > state.maxRadius) {
                         return false;
                     }
                 }
@@ -2746,8 +2989,11 @@
                 return;
             }
 
+            // Regionale Städte-Auswahl bewusst aus regulären (nicht-WSDC) Events bilden,
+            // damit überregionale WSDC-Städte (Deutschland/DACH/Europa) die regionale Leiste nicht überladen.
+            const regionalEvents = state.events.filter((ev) => !ev.wsdc);
             const counts = new Map();
-            state.events.forEach((ev) => {
+            regionalEvents.forEach((ev) => {
                 const key = ev.region || 'hannover';
                 counts.set(key, (counts.get(key) || 0) + 1);
             });
@@ -2767,7 +3013,7 @@
 
             // 1. Mobile Städte-Dropdown (< sm) synchron mit Live-Zählern befüllen
             if (selectEl) {
-                let optionsHtml = '<option value="all">Alle Städte (' + state.events.length + ')</option>';
+                let optionsHtml = '<option value="all">Alle Städte (' + regionalEvents.length + ')</option>';
                 cities.forEach(([cityKey, count]) => {
                     const label = formatCityDisplayName(cityKey, '');
                     optionsHtml += '<option value="' + escapeHtml(cityKey) + '">' + escapeHtml(label) + ' (' + count + ')</option>';
@@ -2779,16 +3025,19 @@
             // 2. Tablet/Desktop Städte-Pills (ab sm:) rendern
             if (!container) return;
 
-            const allActive = state.city === 'all';
+            const isWsdcOnly = state.wsdcMode === 'only';
+            container.classList.toggle('opacity-60', isWsdcOnly);
+
+            const allActive = !isWsdcOnly && state.city === 'all';
             let html =
                 '<button type="button" data-city="all" class="city-pill px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ' +
                 (allActive
                     ? 'bg-wcsNavy-800 text-white dark:bg-wcsPink-500'
                     : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-200 border border-wcsNavy-200/60 dark:border-transparent hover:bg-wcsNavy-150 dark:hover:bg-slate-800') +
-                '">Alle Städte (' + state.events.length + ')</button>';
+                '">Alle Städte (' + regionalEvents.length + ')</button>';
 
             cities.forEach(([cityKey, count]) => {
-                const isActive = state.city === cityKey;
+                const isActive = !isWsdcOnly && state.city === cityKey;
                 const label = formatCityDisplayName(cityKey, '');
                 html +=
                     '<button type="button" data-city="' + escapeHtml(cityKey) + '" class="city-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ' +
@@ -2802,6 +3051,10 @@
             container.querySelectorAll('.city-pill').forEach((btn) => {
                 btn.addEventListener('click', () => {
                     state.city = btn.getAttribute('data-city') || 'all';
+                    if (state.wsdcMode === 'only') {
+                        state.wsdcMode = 'off';
+                        populateClubFilter();
+                    }
                     renderAll();
                 });
             });
@@ -2818,8 +3071,9 @@
                 return;
             }
 
+            const regionalEvents = state.events.filter((ev) => !ev.wsdc);
             const availableCities = new Set(['hannover']);
-            state.events.forEach((ev) => {
+            regionalEvents.forEach((ev) => {
                 if (ev.region) availableCities.add(ev.region);
             });
 
@@ -2869,7 +3123,7 @@
                 return;
             }
 
-            const matching = state.events.filter((ev) => state.heroCity === 'all' || ev.region === state.heroCity);
+            const matching = regionalEvents.filter((ev) => state.heroCity === 'all' || ev.region === state.heroCity);
             if (matching.length === 0) {
                 const cityLabel = state.heroCity === 'all' ? 'der Region' : formatCityDisplayName(state.heroCity, '');
                 contentContainer.innerHTML =
@@ -2957,8 +3211,11 @@
             const eventsByDay = new Map();
             relevantEvents.forEach((ev) => {
                 if (!ev.datum) return;
-                if (!eventsByDay.has(ev.datum)) eventsByDay.set(ev.datum, []);
-                eventsByDay.get(ev.datum).push(ev);
+                const spanDates = getEventDateSpan(ev);
+                spanDates.forEach((isoDate) => {
+                    if (!eventsByDay.has(isoDate)) eventsByDay.set(isoDate, []);
+                    eventsByDay.get(isoDate).push(ev);
+                });
             });
 
             if (bannerEl && bannerTextEl) {
@@ -3004,12 +3261,15 @@
                 const dayEvents = eventsByDay.get(iso) || [];
                 const isSelected = state.selectedDate === iso;
                 const isToday = todayIso === iso;
+                const hasWsdc = dayEvents.some((e) => e.wsdc);
 
                 let btnClasses = 'h-11 rounded-xl flex flex-col items-center justify-center text-xs font-semibold transition-all cursor-pointer relative ';
                 if (isSelected) {
                     btnClasses += 'bg-wcsPink-500 text-white font-extrabold shadow-sm';
                 } else if (dayEvents.length > 0) {
-                    btnClasses += 'bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-900 dark:text-white font-bold hover:bg-wcsPink-100 dark:hover:bg-wcsPink-900/40';
+                    btnClasses += hasWsdc
+                        ? 'bg-violet-100/75 dark:bg-violet-950/50 text-wcsNavy-900 dark:text-white font-bold ring-1 ring-violet-400/70 dark:ring-violet-500/60 hover:bg-violet-200/70 dark:hover:bg-violet-900/60'
+                        : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-900 dark:text-white font-bold hover:bg-wcsPink-100 dark:hover:bg-wcsPink-900/40';
                 } else {
                     btnClasses += 'text-wcsNavy-500 dark:text-slate-400 hover:bg-wcsNavy-100/80 dark:hover:bg-wcsNavy-900/60';
                 }
@@ -3020,12 +3280,16 @@
 
                 let dotsHtml = '';
                 if (dayEvents.length > 0) {
-                    const uniqueCats = Array.from(new Set(dayEvents.map((e) => e.kategorie))).slice(0, 3);
+                    const dotClasses = [];
+                    if (hasWsdc) {
+                        dotClasses.push(isSelected ? 'bg-white' : 'bg-violet-600 dark:bg-violet-400');
+                    }
+                    const regularCats = Array.from(new Set(dayEvents.filter((e) => !e.wsdc).map((e) => e.kategorie)));
+                    regularCats.slice(0, hasWsdc ? 3 : 3).forEach((c) => {
+                        dotClasses.push(isSelected ? 'bg-white' : getCategoryMeta(c).dotClass);
+                    });
                     dotsHtml = '<div class="flex items-center gap-0.5 mt-0.5">' +
-                        uniqueCats.map((c) => {
-                            const dotClass = isSelected ? 'bg-white' : getCategoryMeta(c).dotClass;
-                            return '<span class="w-1.5 h-1.5 rounded-full ' + dotClass + '"></span>';
-                        }).join('') +
+                        dotClasses.map((cls) => '<span class="w-1.5 h-1.5 rounded-full ' + cls + '"></span>').join('') +
                         '</div>';
                 }
 
@@ -3130,7 +3394,17 @@
 
             if (summaryEl) {
                 const cityLabel = state.city === 'all' ? 'alle Städte' : formatCityDisplayName(state.city, '');
-                summaryEl.textContent = filtered.length + (filtered.length === 1 ? ' Eintrag' : ' Einträge') + ' angezeigt (' + cityLabel + ')';
+                if (state.wsdcMode === 'only') {
+                    summaryEl.textContent = filtered.length + (filtered.length === 1 ? ' WSDC-Event' : ' WSDC-Events') + ' angezeigt (überregional)';
+                } else if (state.wsdcMode === 'include') {
+                    const wsdcFilteredCount = filtered.filter((ev) => ev.wsdc).length;
+                    const localFilteredCount = filtered.length - wsdcFilteredCount;
+                    summaryEl.textContent =
+                        localFilteredCount + (localFilteredCount === 1 ? ' Eintrag' : ' Einträge') + ' (' + cityLabel + ')' +
+                        ' + ' + wsdcFilteredCount + (wsdcFilteredCount === 1 ? ' WSDC-Event' : ' WSDC-Events');
+                } else {
+                    summaryEl.textContent = filtered.length + (filtered.length === 1 ? ' Eintrag' : ' Einträge') + ' angezeigt (' + cityLabel + ')';
+                }
             }
 
             if (filtered.length === 0) {
@@ -3148,15 +3422,22 @@
             container.innerHTML = filtered.map((ev) => {
                 const meta = getCategoryMeta(ev.kategorie);
                 const dateBadge = ev.datum
-                    ? formatDateDe(ev.datum) + (ev.uhrzeit ? ' · ' + ev.uhrzeit : '')
+                    ? (ev.endDatum && /\d{1,2}\.\d{1,2}\.\d{4}/.test(ev.uhrzeit)
+                        ? ev.uhrzeit
+                        : formatDateDe(ev.datum) + (ev.uhrzeit ? ' · ' + ev.uhrzeit : ''))
                     : (ev.uhrzeit || 'Laufendes Angebot');
                 const gcalUrl = buildGoogleCalendarUrl(ev);
                 const gmapsSearchUrl = buildGoogleMapsPlaceUrl(ev.ort || formatCityDisplayName(ev.region, ev.regionLabel), null);
+                const wsdcCardBorder = ev.wsdc ? ' border-l-4 border-l-violet-500 dark:border-l-violet-400' : '';
+                const wsdcBadgeHtml = ev.wsdc
+                    ? '<span title="World Swing Dance Council – offizielles Competition-Punkte-Event" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-violet-100 text-violet-800 dark:bg-violet-900/50 dark:text-violet-200 border border-violet-300/70 dark:border-violet-700/70">★ WSDC</span>'
+                    : '';
 
                 return (
-                    '<article class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 shadow-sm hover:shadow-md transition-shadow p-5 space-y-3.5">' +
+                    '<article class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80' + wsdcCardBorder + ' shadow-sm hover:shadow-md transition-shadow p-5 space-y-3.5">' +
                         '<div class="flex flex-wrap items-center justify-between gap-2">' +
                             '<div class="flex flex-wrap items-center gap-2">' +
+                                wsdcBadgeHtml +
                                 '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ' + meta.badgeClass + '">' + escapeHtml(meta.label) + '</span>' +
                                 '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-700 dark:text-slate-300">' + escapeHtml(ev.regionLabel) + '</span>' +
                             '</div>' +
@@ -3213,6 +3494,7 @@
             state.club = 'all';
             state.search = '';
             state.selectedDate = null;
+            state.wsdcMode = 'off';
 
             const radiusEl = document.getElementById('radius-filter');
             const clubEl = document.getElementById('club-filter');
@@ -3223,21 +3505,83 @@
             if (searchEl) searchEl.value = '';
             if (citySelectEl) citySelectEl.value = 'all';
 
+            populateClubFilter();
             updateCategoryTabStyles();
             renderAll();
         }
 
         function updateCategoryTabStyles() {
+            const isWsdcOnly = state.wsdcMode === 'only';
             document.querySelectorAll('.cat-tab').forEach((tab) => {
-                const isActive = tab.getAttribute('data-cat') === state.category;
+                const isActive = !isWsdcOnly && tab.getAttribute('data-cat') === state.category;
                 tab.className = 'cat-tab px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs transition-colors cursor-pointer ' +
+                    (isWsdcOnly ? 'opacity-60 ' : '') +
                     (isActive
                         ? 'font-bold bg-wcsPink-500 text-white shadow-sm'
                         : 'font-semibold bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-200 border border-wcsNavy-200/60 dark:border-transparent hover:bg-wcsNavy-150 dark:hover:bg-slate-800');
             });
         }
 
+        function updateWsdcControlUi() {
+            const wsdcCount = state.events.filter((ev) => ev.wsdc).length;
+            const countBadge = document.getElementById('wsdc-count-badge');
+            if (countBadge) {
+                countBadge.textContent = state.isLoading ? '…' : String(wsdcCount);
+                countBadge.className =
+                    'px-1.5 py-0.5 rounded-full text-[10px] font-extrabold leading-none ' +
+                    (state.wsdcMode === 'only'
+                        ? 'bg-white/25 text-white'
+                        : 'bg-violet-100 text-violet-800 dark:bg-violet-900/50 dark:text-violet-200');
+            }
+
+            document.querySelectorAll('.wsdc-mode-btn').forEach((btn) => {
+                const mode = btn.getAttribute('data-wsdc-mode');
+                const isActive = mode === state.wsdcMode;
+                btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+
+                let activeClass = 'font-semibold text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-slate-800';
+                if (isActive && mode === 'off') {
+                    activeClass = 'font-bold bg-wcsNavy-800 text-white dark:bg-slate-700 dark:text-white shadow-sm';
+                } else if (isActive) {
+                    activeClass = 'font-bold bg-violet-600 text-white shadow-sm';
+                }
+
+                btn.className =
+                    'wsdc-mode-btn ' +
+                    (mode === 'only' ? 'inline-flex items-center gap-1 ' : '') +
+                    'px-2.5 py-1 rounded-xl text-xs transition-colors cursor-pointer ' +
+                    activeClass;
+            });
+
+            const hintEl = document.getElementById('wsdc-mode-hint');
+            const hintTextEl = document.getElementById('wsdc-mode-hint-text');
+            if (hintEl && hintTextEl) {
+                if (state.wsdcMode === 'include') {
+                    const cityName = state.city === 'all' ? 'Alle Städte' : formatCityDisplayName(state.city, '');
+                    hintTextEl.textContent =
+                        'Planungs-Modus: Lokale Auswahl (' + cityName + ') gemischt mit allen überregionalen WSDC-Events (im Kalender violett markiert).';
+                    hintEl.classList.remove('hidden');
+                    hintEl.classList.add('flex');
+                } else if (state.wsdcMode === 'only') {
+                    hintTextEl.textContent =
+                        'Überregionale Ansicht: Es werden ausschließlich offizielle WSDC-Punkte-Events angezeigt (Orts- & Kategoriefilter pausiert).';
+                    hintEl.classList.remove('hidden');
+                    hintEl.classList.add('flex');
+                } else {
+                    hintEl.classList.add('hidden');
+                    hintEl.classList.remove('flex');
+                }
+            }
+
+            const citySelectEl = document.getElementById('city-filter-select');
+            const radiusEl = document.getElementById('radius-filter');
+            if (citySelectEl) citySelectEl.classList.toggle('opacity-60', state.wsdcMode === 'only');
+            if (radiusEl) radiusEl.classList.toggle('opacity-60', state.wsdcMode === 'only');
+        }
+
         function renderAll() {
+            updateCategoryTabStyles();
+            updateWsdcControlUi();
             renderHeroHighlights();
             renderCityFilterPills();
             renderCalendar();
@@ -3377,7 +3721,7 @@
                 const map = window.L.map(container, {
                     center: CITY_COORDS.hannover,
                     zoom: 9,
-                    minZoom: 6,
+                    minZoom: 4,
                     maxZoom: 18,
                     scrollWheelZoom: false
                 });
@@ -3431,7 +3775,9 @@
             }
 
             const latLngs = [];
-            state.events.forEach((ev) => {
+            const regionalEvents = state.events.filter((ev) => !ev.wsdc);
+            const targetEvents = (!forceFit && regionalEvents.length > 0) ? regionalEvents : state.events;
+            targetEvents.forEach((ev) => {
                 const loc = getEventCoordinates(ev);
                 if (loc && Array.isArray(loc.coords)) {
                     latLngs.push(loc.coords);
@@ -3455,7 +3801,7 @@
                 animate: Boolean(forceFit)
             });
 
-            if (state.mapInstance.getZoom() < 7) {
+            if (!forceFit && state.mapInstance.getZoom() < 7) {
                 state.mapInstance.setZoom(7);
             }
         }
@@ -3468,16 +3814,25 @@
             const eventsHtml = group.events.map((ev) => {
                 const meta = getCategoryMeta(ev.kategorie);
                 const dateLine = ev.datum
-                    ? formatDateDe(ev.datum) + (ev.uhrzeit ? ' · ' + ev.uhrzeit : '')
+                    ? (ev.endDatum && /\d{1,2}\.\d{1,2}\.\d{4}/.test(ev.uhrzeit)
+                        ? ev.uhrzeit
+                        : formatDateDe(ev.datum) + (ev.uhrzeit ? ' · ' + ev.uhrzeit : ''))
                     : (ev.uhrzeit || 'Laufendes Angebot');
                 const sourceHtml = isValidHttpUrl(ev.quelle)
                     ? '<a href="' + escapeHtml(ev.quelle) + '" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline">Infos ↗</a>'
                     : '';
 
+                const wsdcBadge = ev.wsdc
+                    ? '<span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-violet-100 text-violet-800 dark:bg-violet-900/50 dark:text-violet-200">★ WSDC</span>'
+                    : '';
+
                 return (
                     '<div class="py-2 border-b border-wcsNavy-200/70 dark:border-slate-700/70 last:border-b-0 space-y-1">' +
                         '<div class="flex items-center justify-between gap-2">' +
-                            '<span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold ' + meta.badgeClass + '">' + escapeHtml(meta.label) + '</span>' +
+                            '<div class="flex flex-wrap items-center gap-1">' +
+                                wsdcBadge +
+                                '<span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold ' + meta.badgeClass + '">' + escapeHtml(meta.label) + '</span>' +
+                            '</div>' +
                             sourceHtml +
                         '</div>' +
                         '<p class="text-xs font-bold text-wcsNavy-900 dark:text-white leading-snug">' + escapeHtml(ev.titel) + '</p>' +
@@ -3562,11 +3917,20 @@
 
             groupsMap.forEach((group) => {
                 const firstCat = group.events[0] ? group.events[0].kategorie : 'party';
+                const allWsdc = group.events.every((e) => e.wsdc);
+                const someWsdc = group.events.some((e) => e.wsdc);
                 const uniqueCats = new Set(group.events.map((e) => e.kategorie));
-                const bgStyle = uniqueCats.size > 1
-                    ? 'background: linear-gradient(135deg, #161E31 0%, #E83E8C 100%);'
-                    : 'background-color: ' + getCategoryPinColor(firstCat) + ';';
-                const innerLabel = group.events.length > 1 ? String(group.events.length) : '●';
+                let bgStyle = '';
+                if (allWsdc) {
+                    bgStyle = 'background-color: #7c3aed;';
+                } else if (someWsdc) {
+                    bgStyle = 'background: linear-gradient(135deg, #7c3aed 0%, #E83E8C 100%);';
+                } else if (uniqueCats.size > 1) {
+                    bgStyle = 'background: linear-gradient(135deg, #161E31 0%, #E83E8C 100%);';
+                } else {
+                    bgStyle = 'background-color: ' + getCategoryPinColor(firstCat) + ';';
+                }
+                const innerLabel = group.events.length > 1 ? String(group.events.length) : (allWsdc ? '★' : '●');
 
                 const icon = window.L.divIcon({
                     className: 'wcs-leaflet-icon',
@@ -3598,7 +3962,7 @@
                 if (!addrKey || seen.has(addrKey)) return;
                 seen.add(addrKey);
                 if (Object.prototype.hasOwnProperty.call(state.geocodeCache, addrKey)) return;
-                uniqueToResolve.push(addrKey);
+                uniqueToResolve.push({ query: addrKey, isWsdc: Boolean(ev.wsdc) });
             });
 
             if (uniqueToResolve.length === 0) return;
@@ -3608,9 +3972,11 @@
             let updatedAny = false;
 
             for (let i = 0; i < batch.length; i++) {
-                const query = batch[i];
+                const entry = batch[i];
+                const query = entry.query;
                 try {
-                    const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=de&q=' + encodeURIComponent(query);
+                    const countryParam = entry.isWsdc ? '' : '&countrycodes=de';
+                    const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1' + countryParam + '&q=' + encodeURIComponent(query);
                     const res = await fetch(url, { headers: { Accept: 'application/json' } });
                     if (res.ok) {
                         const results = await res.json();
@@ -4021,11 +4387,54 @@
             document.querySelectorAll('.cat-tab').forEach((tab) => {
                 tab.addEventListener('click', () => {
                     state.category = tab.getAttribute('data-cat') || 'all';
-                    updateCategoryTabStyles();
-                    renderCalendar();
-                    renderEventsList();
+                    if (state.wsdcMode === 'only') {
+                        state.wsdcMode = 'off';
+                        populateClubFilter();
+                    }
+                    renderAll();
                 });
             });
+
+            function setWsdcMode(nextMode) {
+                const validModes = ['off', 'include', 'only'];
+                const mode = validModes.indexOf(nextMode) !== -1 ? nextMode : 'off';
+                if (state.wsdcMode === mode) return;
+                state.wsdcMode = mode;
+                trackUmamiEvent('WSDC-Filter', { modus: mode });
+
+                // Beim Wechsel auf 'Nur WSDC' optional auf den Monat des nächsten WSDC-Events springen,
+                // falls im aktuell angezeigten Kalendermonat kein WSDC-Event liegt
+                if (mode === 'only') {
+                    const currentMonthPrefix = state.calYear + '-' + pad2(state.calMonth + 1);
+                    const wsdcDated = state.events.filter((ev) => ev.wsdc && ev.datum);
+                    const hasInCurrentMonth = wsdcDated.some((ev) =>
+                        getEventDateSpan(ev).some((d) => d.indexOf(currentMonthPrefix) === 0)
+                    );
+                    if (!hasInCurrentMonth && wsdcDated.length > 0) {
+                        const firstParts = wsdcDated[0].datum.split('-').map(Number);
+                        if (firstParts.length === 3) {
+                            state.calYear = firstParts[0];
+                            state.calMonth = firstParts[1] - 1;
+                        }
+                    }
+                }
+
+                populateClubFilter();
+                renderAll();
+            }
+
+            document.querySelectorAll('.wsdc-mode-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    setWsdcMode(btn.getAttribute('data-wsdc-mode') || 'off');
+                });
+            });
+
+            const wsdcModeOffBtn = document.getElementById('wsdc-mode-off-btn');
+            if (wsdcModeOffBtn) {
+                wsdcModeOffBtn.addEventListener('click', () => {
+                    setWsdcMode('off');
+                });
+            }
 
             const searchInput = document.getElementById('event-search-input');
             if (searchInput) {
@@ -4041,6 +4450,10 @@
             if (cityFilterSelect) {
                 cityFilterSelect.addEventListener('change', () => {
                     state.city = cityFilterSelect.value || 'all';
+                    if (state.wsdcMode === 'only') {
+                        state.wsdcMode = 'off';
+                        populateClubFilter();
+                    }
                     if (state.city !== 'all' && state.maxRadius !== null) {
                         const cityDist = extractDistanceKm(state.city, '');
                         if (cityDist !== null && cityDist > state.maxRadius) {
@@ -4058,6 +4471,10 @@
                 radiusFilter.addEventListener('change', () => {
                     const val = radiusFilter.value;
                     state.maxRadius = val === '' ? null : Number(val);
+                    if (state.wsdcMode === 'only') {
+                        state.wsdcMode = 'off';
+                        populateClubFilter();
+                    }
                     if (state.maxRadius === 0) {
                         state.city = 'hannover';
                     } else if (state.maxRadius !== null && state.maxRadius > 0 && state.city === 'hannover') {

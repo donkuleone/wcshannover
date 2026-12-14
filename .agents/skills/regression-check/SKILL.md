@@ -21,16 +21,21 @@ Prüfe im Diff von `index.html`:
 Starte bei Bedarf einen lokalen statischen Server (z. B. `py -m http.server 8080` unter Windows bzw. `python3 -m http.server 8080`) und prüfe `http://localhost:8080` im Browser-Agent:
 
 1. **Konsole:** Keine JavaScript-Fehler (`console.error` / uncaught exceptions) beim Laden, Filtern und Modal-Öffnen.
-2. **Ladezustand & Live-Daten:** Beim Klick auf „Aktualisieren“ zeigen alle Sheet-Bereiche kurz `Lade...`, danach erscheinen echte Live-Events (Standardfilter: `Hannover`).
-3. **Soft-Navy Hellmodus & Dunkelmodus:**
+2. **Ladezustand & Live-Daten:** Beim Klick auf „Aktualisieren“ zeigen alle Sheet-Bereiche kurz `Lade...`, danach erscheinen echte Live-Events (Standardfilter: `Hannover`, WSDC-Modus: `Aus`).
+3. **WSDC-3-Stufen-Filter (`Aus` / `+ Einblenden` / `Nur WSDC`):**
+   * Startzustand zeigt Hannover ohne WSDC-Events; regionale Städte-Pills bleiben frei von reinen Fern-WSDC-Städten.
+   * `+ Einblenden` mischt lokale Events mit allen überregionalen WSDC-Events (violettes `★ WSDC`-Badge, linker violetter Akzentbalken, Mehrtages-Punkte im Monatskalender).
+   * `Nur WSDC` zeigt ausschließlich WSDC-Events (inkl. Live-Zähler, Kalender-Sprung zum nächsten WSDC-Monat und Rückkehr beim Klick auf eine Stadt oder „Filter zurücksetzen“).
+   * Event-Karte zeigt violette WSDC-Pins + `★ WSDC`-Badge im Popup; CSV-Export enthält 15 Spalten inkl. `wsdc`.
+4. **Soft-Navy Hellmodus & Dunkelmodus:**
    * Umschalter oben rechts wechselt sauber zwischen Soft-Navy-Hellmodus (kein grelles `#FFFFFF` auf Karten/Body, pinker Hero-Schimmer sichtbar) und Dunkelmodus.
    * Alle 4 BPM-Buttons zeigen die pinke EKG-Linie.
-4. **Desktop-Layout (~1280 px):** Links Monatskalender + OpenStreetMap-Event-Karte (ungefiltert, Pins sichtbar), rechts Veranstaltungsliste mit je zwei separaten Kalender-Buttons (`.ics` und `Google Kalender ↗`).
-5. **Smartphone-Viewport (~390 px Breite):**
+5. **Desktop-Layout (~1280 px):** Links Monatskalender + OpenStreetMap-Event-Karte (ungefiltert, Pins sichtbar), rechts Veranstaltungsliste mit je zwei separaten Kalender-Buttons (`.ics` und `Google Kalender ↗`).
+6. **Smartphone-Viewport (~390 px Breite):**
    * Kein horizontales Überlaufen (`scrollWidth <= clientWidth`), Header-Buttons inkl. Menü-Button bleiben komplett im Viewport.
    * Hinweisbox startet kompakt mit pinkem Balken links und klappt über „Mehr Infos & Korrekturen“ auf und wieder zu.
    * 3er-Tab-Leiste (`Liste` / `Kalender` / `Karte`) schaltet sauber um; beim Wechsel auf `Karte` rendert Leaflet ohne graue Kacheln (`invalidateSize()`).
-6. **BPM-Zähler:** Modal öffnet sich, 4+ Klicks auf die Tap-Fläche berechnen einen plausiblen BPM-Wert samt WCS-Tempozone, „Zurücksetzen“ und `Escape` funktionieren.
+7. **BPM-Zähler:** Modal öffnet sich, 4+ Klicks auf die Tap-Fläche berechnen einen plausiblen BPM-Wert samt WCS-Tempozone, „Zurücksetzen“ und `Escape` funktionieren.
 
 ## 3. Doku-Sync prüfen
 

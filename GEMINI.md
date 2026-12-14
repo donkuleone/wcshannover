@@ -10,6 +10,7 @@ Der aktuelle Quellcode in `index.html` ist die maßgebliche technische *Single S
 * **Gezielte, vollständige Edits:** Immer minimale, saubere Diffs anwenden. Niemals Platzhalter wie `// ...` oder `<!-- existing code -->` verwenden. `index.html` muss direkt mit `<!DOCTYPE html>` beginnen und sauber mit `</html>` enden (keine umschließenden Markdown-Backticks).
 * **Nur API-Key-freie Dienste:** Tailwind Play CDN, Google Fonts (`Inter`, `Plus Jakarta Sans`), Leaflet 1.9.4, OpenStreetMap (`tile.openstreetmap.org`), Nominatim (`nominatim.openstreetmap.org`).
 * **Doku-Sync im selben Commit:** Wenn sich feste IDs, das Sheet-Datenmodell, Tracking-Events, Prüfpunkte oder bewusste Design-/Architektur-Entscheidungen ändern (z. B. lokales Hosting von Leaflet unter `assets/leaflet/`), diese `GEMINI.md` sowie betroffene Skills unter `.agents/skills/` (insbesondere `.agents/skills/regression-check/SKILL.md`) direkt im selben Commit automatisch mitaktualisieren.
+* **Sheet-Update-Prompt (`update_events_prompt.txt`):** Der Prompt für die regelmäßige Recherche-/Update-Aktion des Google Sheets liegt versioniert in `update_events_prompt.txt`. Bei jeder Bitte um ein Prompt-Update (oder wenn sich das Sheet-Schema bzw. Spaltenregeln ändern) immer direkt die aktuelle Version in `update_events_prompt.txt` schreiben, damit sie mitversioniert wird.
 
 ---
 

@@ -2035,6 +2035,32 @@
             return wd + ' ' + parts[2] + '.' + parts[1] + '.' + parts[0];
         }
 
+        function formatDateShortNoYearDe(isoDate) {
+            if (!isoDate) return '';
+            const parts = isoDate.split('-');
+            if (parts.length !== 3) return isoDate;
+            const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+            const wd = WEEKDAY_SHORT_DE[d.getDay()] || '';
+            return wd + ' ' + parts[2] + '.' + parts[1] + '.';
+        }
+
+        function formatEventDateDisplay(ev) {
+            if (!ev || !ev.datum) return (ev && ev.uhrzeit) || 'Laufendes Angebot';
+            const hasMultiDay = Boolean(ev.endDatum && ev.endDatum > ev.datum);
+            if (hasMultiDay) {
+                const sameYear = ev.datum.slice(0, 4) === ev.endDatum.slice(0, 4);
+                const rangeText = sameYear
+                    ? formatDateShortNoYearDe(ev.datum) + ' – ' + formatDateDe(ev.endDatum)
+                    : formatDateDe(ev.datum) + ' – ' + formatDateDe(ev.endDatum);
+                const uhrzeit = String(ev.uhrzeit || '').trim();
+                if (uhrzeit && !/\d{1,2}\.\d{1,2}\./.test(uhrzeit)) {
+                    return rangeText + ' · ' + uhrzeit;
+                }
+                return rangeText;
+            }
+            return formatDateDe(ev.datum) + (ev.uhrzeit ? ' · ' + ev.uhrzeit : '');
+        }
+
         function formatCityDisplayName(regionKey, regionLabel) {
             const key = normalizeKey(regionKey);
             if (key && CITY_DISPLAY_NAMES[key]) {
@@ -2501,7 +2527,7 @@
             if (!Array.isArray(state.events) || state.events.length === 0) return;
 
             const headers = [
-                'status', 'datum', 'uhrzeit', 'titel', 'kategorie', 'region',
+                'status', 'datum', 'enddatum', 'uhrzeit', 'titel', 'kategorie', 'region',
                 'regionLabel', 'ort', 'veranstalter', 'preis', 'quelle',
                 'beschreibung', 'id', 'hinzugefuegt_am', 'wsdc', 'website', 'anmeldung'
             ];
@@ -2516,6 +2542,7 @@
                 const rowValues = [
                     ev.status || 'aktiv',
                     ev.datum || '',
+                    ev.endDatum || '',
                     ev.uhrzeit || '',
                     ev.titel || '',
                     ev.kategorie || 'sonstiges',
@@ -2627,21 +2654,22 @@
             let colMap = {
                 status: 0,
                 datum: 1,
-                uhrzeit: 2,
-                titel: 3,
-                kategorie: 4,
-                region: 5,
-                regionLabel: 6,
-                ort: 7,
-                veranstalter: 8,
-                preis: 9,
-                quelle: 10,
-                beschreibung: 11,
-                id: 12,
-                hinzugefuegt_am: 13,
-                wsdc: 14,
-                website: 15,
-                anmeldung: 16
+                enddatum: 2,
+                uhrzeit: 3,
+                titel: 4,
+                kategorie: 5,
+                region: 6,
+                regionLabel: 7,
+                ort: 8,
+                veranstalter: 9,
+                preis: 10,
+                quelle: 11,
+                beschreibung: 12,
+                id: 13,
+                hinzugefuegt_am: 14,
+                wsdc: 15,
+                website: 16,
+                anmeldung: 17
             };
 
             const firstRowNormalized = rawRows[0].map((cell) => normalizeKey(cell));
@@ -2660,21 +2688,22 @@
                 colMap = {
                     status: findCol('status', 0),
                     datum: findCol('datum', 1),
-                    uhrzeit: findCol('uhrzeit', 2),
-                    titel: findCol('titel', 3),
-                    kategorie: findCol('kategorie', 4),
-                    region: findCol('region', 5),
-                    regionLabel: findCol('regionlabel', 6),
-                    ort: findCol('ort', 7),
-                    veranstalter: findCol('veranstalter', 8),
-                    preis: findCol('preis', 9),
-                    quelle: findCol('quelle', 10),
-                    beschreibung: findCol('beschreibung', 11),
-                    id: findCol('id', 12),
-                    hinzugefuegt_am: findCol('hinzugefuegtam', 13),
-                    wsdc: findCol('wsdc', 14),
-                    website: findColAny(['website', 'eventwebsite', 'eventurl', 'veranstalterurl', 'webseite'], 15),
-                    anmeldung: findColAny(['anmeldung', 'registrierung', 'registration', 'tickets', 'anmeldelink', 'anmeldeurl'], 16)
+                    enddatum: findColAny(['enddatum', 'enddate', 'bisdatum', 'bis'], -1),
+                    uhrzeit: findCol('uhrzeit', 3),
+                    titel: findCol('titel', 4),
+                    kategorie: findCol('kategorie', 5),
+                    region: findCol('region', 6),
+                    regionLabel: findCol('regionlabel', 7),
+                    ort: findCol('ort', 8),
+                    veranstalter: findCol('veranstalter', 9),
+                    preis: findCol('preis', 10),
+                    quelle: findCol('quelle', 11),
+                    beschreibung: findCol('beschreibung', 12),
+                    id: findCol('id', 13),
+                    hinzugefuegt_am: findCol('hinzugefuegtam', 14),
+                    wsdc: findCol('wsdc', 15),
+                    website: findColAny(['website', 'eventwebsite', 'eventurl', 'veranstalterurl', 'webseite'], 16),
+                    anmeldung: findColAny(['anmeldung', 'registrierung', 'registration', 'tickets', 'anmeldelink', 'anmeldeurl'], 17)
                 };
             }
 
@@ -2687,8 +2716,11 @@
                 if (status !== 'aktiv') continue;
 
                 const datum = normalizeIsoDate(row[colMap.datum]);
+                const explicitEndDatum = colMap.enddatum >= 0 ? normalizeIsoDate(row[colMap.enddatum]) : '';
                 const uhrzeit = String(row[colMap.uhrzeit] || '').trim();
-                const endDatum = parseEventEndDate(datum, uhrzeit);
+                const endDatum = (explicitEndDatum && (!datum || explicitEndDatum > datum))
+                    ? explicitEndDatum
+                    : parseEventEndDate(datum, uhrzeit);
                 const titel = String(row[colMap.titel] || '').trim();
                 if (!titel || titel.toLowerCase() === 'titel') continue;
 
@@ -3333,9 +3365,7 @@
 
             const ev = matching[state.heroIndex];
             const meta = getCategoryMeta(ev.kategorie);
-            const dateDisplay = ev.datum
-                ? formatDateDe(ev.datum) + (ev.uhrzeit ? ' · ' + ev.uhrzeit : '')
-                : (ev.uhrzeit || 'Laufendes Angebot');
+            const dateDisplay = formatEventDateDisplay(ev);
             const gcalUrl = buildGoogleCalendarUrl(ev);
             const eventLinks = getEventLinks(ev);
             const heroLinkParts = [];
@@ -3624,11 +3654,7 @@
 
             container.innerHTML = filtered.map((ev) => {
                 const meta = getCategoryMeta(ev.kategorie);
-                const dateBadge = ev.datum
-                    ? (ev.endDatum && /\d{1,2}\.\d{1,2}\.\d{4}/.test(ev.uhrzeit)
-                        ? ev.uhrzeit
-                        : formatDateDe(ev.datum) + (ev.uhrzeit ? ' · ' + ev.uhrzeit : ''))
-                    : (ev.uhrzeit || 'Laufendes Angebot');
+                const dateBadge = formatEventDateDisplay(ev);
                 const gcalUrl = buildGoogleCalendarUrl(ev);
                 const eventLinks = getEventLinks(ev);
                 const gmapsSearchUrl = buildGoogleMapsPlaceUrl(ev.ort || formatCityDisplayName(ev.region, ev.regionLabel), null);
@@ -4221,11 +4247,7 @@
 
         function buildMapPopupEventRowHtml(ev, isMuted) {
             const meta = getCategoryMeta(ev.kategorie);
-            const dateLine = ev.datum
-                ? (ev.endDatum && /\d{1,2}\.\d{1,2}\.\d{4}/.test(ev.uhrzeit)
-                    ? ev.uhrzeit
-                    : formatDateDe(ev.datum) + (ev.uhrzeit ? ' · ' + ev.uhrzeit : ''))
-                : (ev.uhrzeit || 'Laufendes Angebot');
+            const dateLine = formatEventDateDisplay(ev);
             const eventLinks = getEventLinks(ev);
             const popupLinkParts = [];
             if (eventLinks.quelle) {

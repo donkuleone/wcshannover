@@ -1,31 +1,33 @@
 Recherchiere alle aktuellen und neu angekündigten West Coast Swing (WCS) Veranstaltungen und Kurse im Umkreis von 175 km um Hannover, Lower Saxony, Germany für die nächsten 24 Monate (Partys, Social Dances, Workshops, Workshop-Weekends, Festivals, Intensives, Tanz-Tees sowie wöchentliche Vereins- und Tanzschulkurse in Hannover, Garbsen, Gehrden, Burgdorf, Neustadt am Rübenberge, Hildesheim, Hameln, Göttingen, Bremen, Braunschweig, Bielefeld, Hamburg und weiteren Orten innerhalb von 175 km) aus Webseiten, Swing-Kalendern, Eventbrite, Dance Dates und öffentlichen Ankündigungen. Exkludiere die Quelle bailaspot.com vollständig (weder in quelle noch in website oder anmeldung verwenden).
 
-Übernehme außerdem alle offiziellen WSDC-Events, die in Europa im aktuellen Jahr und im folgenden Jahr stattfinden, aus der Quelle https://www.worldsdc.com/events/ und setze dabei Spalte E (kategorie) auf „festival“ sowie Spalte O (wsdc) auf den Wert „ja“.
+Übernehme außerdem alle offiziellen WSDC-Events, die in Europa im aktuellen Jahr und im folgenden Jahr stattfinden, aus der Quelle https://www.worldsdc.com/events/ und setze dabei Spalte F (kategorie) auf „festival“ sowie Spalte P (wsdc) auf den Wert „ja“.
 
-Bereite alle neuen Einträge sowie Ergänzungen exakt nach den 17 Spalten (A–Q) für das Tabellenblatt „Events“ im Google Sheet „WCS Region Hannover Events“ auf:
+Bereite alle neuen Einträge sowie Ergänzungen exakt nach den 18 Spalten (A–R) für das Tabellenblatt „Events“ im Google Sheet „WCS Region Hannover Events“ auf:
 - A: status („prüfen“ für neue Einträge)
-- B: datum (Format YYYY-MM-DD oder leer bei laufenden Wochenkursen)
-- C: uhrzeit (bei mehrtägigen Events inkl. Enddatum, z. B. „Fr 12.06. – So 14.06.2026“)
-- D: titel
-- E: kategorie (party, kurs, workshop, festival, sonstiges — verwende „festival“ für alle WSDC-Events sowie für große mehrtägige regionale WCS-Festivals/Weekender mit Workshops und Partys)
-- F: region
-- G: regionLabel (Stadt · Entfernung)
-- H: ort
-- I: veranstalter
-- J: preis
-- K: quelle (Datenherkunft, z. B. https://www.worldsdc.com/events/, Swing-Kalender, Facebook-Ankündigung oder direkte Vereinsseite)
-- L: beschreibung
-- M: id
-- N: hinzugefuegt_am
-- O: wsdc („ja“ für offizielle WSDC-Events, sonst leer)
-- P: website (offizielle Event-, Vereins- oder Tanzschul-Webseite als gültige https://-URL — für ALLE Events möglichst immer ausfüllen, sowohl für WSDC-Events als auch für alle lokalen/regionalen Events und Kurse! Ist Spalte K [quelle] bereits die direkte offizielle Webseite des Veranstalters oder Events, übernimm diese URL ausdrücklich auch in Spalte P [website]. Ist Spalte K hingegen nur ein Kalender/Aggregator/Portal wie worldsdc.com/events/, Dance Dates oder Eventbrite, recherchiere gezielt die eigentliche offizielle Veranstalter- bzw. Event-Webseite für Spalte P)
-- Q: anmeldung (direkte, aktuelle Anmelde- oder Ticketseite als gültige https://-URL, z. B. danceconvention.net, weezevent, pretix, eventbrite, Vereins-Kursbuchung oder /registration — strikt optional und nur ausfüllen, wenn sie eindeutig zur aktuellen Ausgabe gehört und sich von Spalte P unterscheidet; niemals geratene URLs oder Vorjahres-Formulare eintragen, im Zweifel leer lassen)
+- B: datum (Startdatum im Format YYYY-MM-DD oder leer bei laufenden Wochenkursen)
+- C: enddatum (Enddatum im Format YYYY-MM-DD nur bei mehrtägigen Events, z. B. „2026-06-14“; bei eintägigen Events und laufenden Kursen leer lassen)
+- D: uhrzeit (nur Uhrzeit bzw. Rhythmus, z. B. „20:00 – 00:00 Uhr“, „ab 11:00 Uhr“ oder „Dienstags, 19:30 – 21:00 Uhr“; bei mehrtägigen Events ohne konkrete Uhrzeiten leer lassen — keine doppelten Datumsspannen mehr eintragen)
+- E: titel
+- F: kategorie (party, kurs, workshop, festival, sonstiges — verwende „festival“ für alle WSDC-Events sowie für große mehrtägige regionale WCS-Festivals/Weekender mit Workshops und Partys)
+- G: region
+- H: regionLabel (Stadt · Entfernung)
+- I: ort
+- J: veranstalter
+- K: preis
+- L: quelle (Datenherkunft, z. B. https://www.worldsdc.com/events/, Swing-Kalender, Facebook-Ankündigung oder direkte Vereinsseite)
+- M: beschreibung
+- N: id
+- O: hinzugefuegt_am
+- P: wsdc („ja“ für offizielle WSDC-Events, sonst leer)
+- Q: website (offizielle Event-, Vereins- oder Tanzschul-Webseite als gültige https://-URL — für ALLE Events möglichst immer ausfüllen, sowohl für WSDC-Events als auch für alle lokalen/regionalen Events und Kurse! Ist Spalte L [quelle] bereits die direkte offizielle Webseite des Veranstalters oder Events, übernimm diese URL ausdrücklich auch in Spalte Q [website]. Ist Spalte L hingegen nur ein Kalender/Aggregator/Portal wie worldsdc.com/events/, Dance Dates oder Eventbrite, recherchiere gezielt die eigentliche offizielle Veranstalter- bzw. Event-Webseite für Spalte Q)
+- R: anmeldung (direkte, aktuelle Anmelde- oder Ticketseite als gültige https://-URL, z. B. danceconvention.net, weezevent, pretix, eventbrite, Vereins-Kursbuchung oder /registration — strikt optional und nur ausfüllen, wenn sie eindeutig zur aktuellen Ausgabe gehört und sich von Spalte Q unterscheidet; niemals geratene URLs oder Vorjahres-Formulare eintragen, im Zweifel leer lassen)
 
 Wichtige Regeln:
 1. Lies zuerst die vorhandenen Einträge im Tabellenblatt „Events“, vermeide Duplikate und führe die Recherche gezielt für neue Ereignisse und Änderungen in the past day durch.
-2. Prüfe auch bei ALLEN bereits bestehenden aktiven Events (sowohl WSDC-Events als auch allen lokalen/regionalen Events und Kursen!), ob Spalte P (website) oder Spalte Q (anmeldung) noch leer sind:
-   - Ergänze fehlende Einträge in Spalte P (website) – wenn Spalte K (quelle) bereits die direkte offizielle Veranstalter-/Vereins-/Event-Webseite ist, übernimm diese URL in Spalte P; ansonsten recherchiere die offizielle Webseite.
-   - Ergänze fehlende, eindeutig verifizierte separate Anmeldelinks in Spalte Q (anmeldung).
-   - Prüfe zudem bei bestehenden WSDC-Events, ob Spalte E (kategorie) bereits auf „festival“ steht, und schlage ggf. die Anpassung auf „festival“ vor.
+2. Prüfe auch bei ALLEN bereits bestehenden aktiven Events (sowohl WSDC-Events als auch allen lokalen/regionalen Events und Kursen!), ob Spalte C (enddatum bei mehrtägigen Events), Spalte Q (website) oder Spalte R (anmeldung) noch leer sind:
+   - Ergänze fehlende Einträge in Spalte C (enddatum) bei mehrtägigen Events im Format YYYY-MM-DD und entferne ggf. doppelte Datumsangaben aus Spalte D (uhrzeit).
+   - Ergänze fehlende Einträge in Spalte Q (website) – wenn Spalte L (quelle) bereits die direkte offizielle Veranstalter-/Vereins-/Event-Webseite ist, übernimm diese URL in Spalte Q; ansonsten recherchiere die offizielle Webseite.
+   - Ergänze fehlende, eindeutig verifizierte separate Anmeldelinks in Spalte R (anmeldung).
+   - Prüfe zudem bei bestehenden WSDC-Events, ob Spalte F (kategorie) bereits auf „festival“ steht, und schlage ggf. die Anpassung auf „festival“ vor.
 3. Alle bestehenden Einträge, zu denen keine Informationen mehr gefunden werden, sollen den Status „noinfo“ bekommen.
-4. Führe noch keine Änderungen ungefragt im Sheet aus: Gib mir eine übersichtliche Zusammenfassung (neue Einträge, ergänzte website-/anmeldung-Links für lokale & WSDC-Events, Kategorie-Anpassungen auf „festival“, auf „noinfo“ zu setzende Einträge) und frage mich am Ende zusätzlich, ob ich das Sheet updaten möchte.
+4. Führe noch keine Änderungen ungefragt im Sheet aus: Gib mir eine übersichtliche Zusammenfassung (neue Einträge, ergänzte enddatum-/website-/anmeldung-Werte für lokale & WSDC-Events, Kategorie-Anpassungen auf „festival“, auf „noinfo“ zu setzende Einträge) und frage mich am Ende zusätzlich, ob ich das Sheet updaten möchte.

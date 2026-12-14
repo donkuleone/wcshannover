@@ -12,7 +12,7 @@ const SHEET_WHATSAPP_NAME = 'WhatsApp';
 const GEMINI_MODEL = 'gemini-2.5-flash';
 
 const EVENT_HEADERS = [
-  'status', 'datum', 'uhrzeit', 'titel', 'kategorie', 'region',
+  'status', 'datum', 'enddatum', 'uhrzeit', 'titel', 'kategorie', 'region',
   'regionLabel', 'ort', 'veranstalter', 'preis', 'quelle',
   'beschreibung', 'id', 'hinzugefuegt_am', 'wsdc', 'website', 'anmeldung'
 ];
@@ -137,6 +137,7 @@ function doPost(e) {
     sheet.appendRow([
       'prüfen',
       String(data.date || '').trim(),
+      String(data.endDate || '').trim(),
       schedule,
       title,
       category,
@@ -338,8 +339,8 @@ function parseEventEndDateForArchive(startIso, uhrzeitStr) {
 
 /**
  * Setzt abgelaufene Termine automatisch auf den Status "archiv".
- * Mehrtägige Events (z. B. WSDC-Wochenenden "Do 14.01. – So 17.01.2027") bleiben
- * bis einschließlich des Enddatums aktiv; Zeilen ohne Datum (laufende Kurse) bleiben unberührt.
+ * Mehrtägige Events (Spalte C "enddatum", mit Fallback auf Datumsangaben in Spalte D "uhrzeit")
+ * bleiben bis einschließlich des Enddatums aktiv; Zeilen ohne Datum (laufende Kurse) bleiben unberührt.
  */
 function archivePastEvents() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -347,16 +348,19 @@ function archivePastEvents() {
   if (!sheet || sheet.getLastRow() < 2) return;
 
   const today = Utilities.formatDate(new Date(), 'Europe/Berlin', 'yyyy-MM-dd');
-  const range = sheet.getRange(2, 1, sheet.getLastRow() - 1, 3);
+  const range = sheet.getRange(2, 1, sheet.getLastRow() - 1, 4);
   const values = range.getDisplayValues();
 
   for (var i = 0; i < values.length; i++) {
     const status = String(values[i][0] || '').trim().toLowerCase();
     const datum = normalizeIsoDateForArchive(values[i][1]);
-    const uhrzeit = String(values[i][2] || '').trim();
+    const explicitEndDatum = normalizeIsoDateForArchive(values[i][2]);
+    const uhrzeit = String(values[i][3] || '').trim();
     if (status !== 'aktiv' || !datum) continue;
 
-    const endDatum = parseEventEndDateForArchive(datum, uhrzeit);
+    const endDatum = (explicitEndDatum && explicitEndDatum > datum)
+      ? explicitEndDatum
+      : parseEventEndDateForArchive(datum, uhrzeit);
     const effectiveEndDate = endDatum || datum;
     if (effectiveEndDate < today) {
       sheet.getRange(i + 2, 1).setValue('archiv');
@@ -384,8 +388,8 @@ function updateWcsEventsWithGemini() {
     const existingRows = sheet.getRange(2, 1, lastRow - 1, EVENT_HEADERS.length).getValues();
     existingRows.forEach(function (r) {
       const datum = String(r[1] || '').trim();
-      const titel = String(r[3] || '').trim().toLowerCase();
-      const id = String(r[12] || '').trim();
+      const titel = String(r[4] || '').trim().toLowerCase();
+      const id = String(r[13] || '').trim();
       if (id) existingIds.add(id);
       if (datum && titel) existingKeys.add(datum + '|' + titel);
     });
@@ -401,8 +405,9 @@ function updateWcsEventsWithGemini() {
     'Gib ausschließlich ein gültiges JSON-Array zurück (ohne Markdown-Codeblock, ohne Einleitungstext).',
     'Jedes Objekt im Array muss exakt diese Felder besitzen:',
     '- "id": eindeutige Kurz-ID (z.B. "ev-hannover-spokusa-2027-02-13")',
-    '- "datum": Datum im ISO-Format "YYYY-MM-DD"',
-    '- "uhrzeit": Uhrzeit als Text (z.B. "20:00 – 00:00 Uhr")',
+    '- "datum": Startdatum im ISO-Format "YYYY-MM-DD"',
+    '- "enddatum": Enddatum im ISO-Format "YYYY-MM-DD" nur bei mehrtägigen Events (sonst leerer String "")',
+    '- "uhrzeit": Uhrzeit als Text (z.B. "20:00 – 00:00 Uhr" oder leerer String "")',
     '- "titel": Name der Veranstaltung',
     '- "kategorie": exakt einer der Werte "party", "kurs", "workshop", "festival" oder "sonstiges"',
     '- "region": exakt einer der Werte "hannover", "garbsen", "gehrden", "burgdorf", "neustadt", "hildesheim", "hameln", "braunschweig" oder "bielefeld"',
@@ -471,6 +476,7 @@ function updateWcsEventsWithGemini() {
     newRows.push([
       'prüfen',
       datum,
+      String(ev.enddatum || '').trim(),
       ev.uhrzeit || '',
       titel,
       ev.kategorie || 'party',

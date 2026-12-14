@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { CATEGORY_COLORS } from '../lib/config.ts';
 import { formatEventDateDisplay, getEventLinks } from '../lib/events.ts';
@@ -6,28 +5,12 @@ import { getCategoryLabel } from '../lib/filter.ts';
 import type { WcsEvent } from '../lib/types.ts';
 import type { CalendarArea } from './CalendarExportMenu.tsx';
 
-export type HeroVariant = 'a' | 'b' | 'c' | 'd';
-
-export const HERO_VARIANTS: { key: HeroVariant; label: string; hint: string }[] = [
-  { key: 'a', label: 'A', hint: '3 kompakt + Ort/Veranstalter' },
-  { key: 'b', label: 'B', hint: 'Featured + „Danach“ (empfohlen)' },
-  { key: 'c', label: 'C', hint: 'Karussell (wie v1)' },
-  { key: 'd', label: 'D', hint: '3 Detailkarten, blätterbar' },
-];
-
-export function readHeroVariant(): HeroVariant {
-  try {
-    const v = new URLSearchParams(window.location.search).get('hero');
-    if (v === 'a' || v === 'b' || v === 'c' || v === 'd') return v;
-  } catch {
-    /* ignorieren */
-  }
-  return 'b';
-}
+export const HERO_PAGE_SIZE = 2;
+export const HERO_MAX_EVENTS = 10;
 
 interface Props {
-  variant: HeroVariant;
   events: readonly WcsEvent[];
+  page: number;
   onOpenCalendarMenu: (ev: WcsEvent, area: CalendarArea, anchorEl: HTMLElement) => void;
 }
 
@@ -158,148 +141,45 @@ function DetailCard({
   );
 }
 
-function Arrows({
-  index,
-  count,
+/** Kompakte Blätter-Pfeile (neben dem Städte-Filter). */
+export function HeroArrows({
+  page,
+  pages,
   onChange,
-  variant,
-  label,
 }: {
-  index: number;
-  count: number;
-  onChange: (i: number) => void;
-  variant: HeroVariant;
-  label: string;
+  page: number;
+  pages: number;
+  onChange: (p: number) => void;
 }) {
+  if (pages <= 1) return null;
   const go = (dir: -1 | 1) => {
-    onChange((index + dir + count) % count);
-    trackUmamiEvent('Hero: Blättern', { richtung: dir === 1 ? 'weiter' : 'zurück', variante: variant });
+    onChange((page + dir + pages) % pages);
+    trackUmamiEvent('Hero: Blättern', { richtung: dir === 1 ? 'weiter' : 'zurück' });
   };
   const btn =
     'w-8 h-8 inline-flex items-center justify-center rounded-full bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 cursor-pointer text-base font-bold';
   return (
-    <div class="flex items-center justify-between gap-2">
-      <button type="button" aria-label="Zurück" class={btn} onClick={() => go(-1)}>
+    <div class="flex items-center gap-1" id="hero-arrows">
+      <button type="button" aria-label="Vorherige Termine" class={btn} onClick={() => go(-1)}>
         ‹
       </button>
-      <div class="flex items-center gap-1.5" aria-label={label}>
-        {Array.from({ length: count }).map((_, i) => (
-          <button
-            key={i}
-            type="button"
-            aria-label={`${label} ${i + 1}`}
-            onClick={() => onChange(i)}
-            class={`h-2 rounded-full transition-all cursor-pointer ${i === index ? 'w-5 bg-wcsPink-500' : 'w-2 bg-wcsNavy-300 dark:bg-slate-600'}`}
-          />
-        ))}
-      </div>
-      <button type="button" aria-label="Weiter" class={btn} onClick={() => go(1)}>
+      <span class="text-[11px] font-semibold text-wcsNavy-500 dark:text-slate-400 tabular-nums min-w-[2.2rem] text-center">
+        {page + 1}/{pages}
+      </span>
+      <button type="button" aria-label="Nächste Termine" class={btn} onClick={() => go(1)}>
         ›
       </button>
     </div>
   );
 }
 
-export function HeroHighlights({ variant, events, onOpenCalendarMenu }: Props) {
-  const [index, setIndex] = useState(0);
-
-  // Bei Auswahl-/Variantenwechsel zurück zum Anfang
-  const sig = `${variant}|${events[0]?.id ?? ''}|${events.length}`;
-  useEffect(() => setIndex(0), [sig]);
-
-  // ---- A: 3 kompakte Karten, jetzt mit Ort + Veranstalter ----
-  if (variant === 'a') {
-    return (
-      <div class="space-y-2.5" data-hero-variant="a">
-        {events.slice(0, 3).map((ev) => (
-          <DetailCard key={ev.id} ev={ev} onOpenCalendarMenu={onOpenCalendarMenu} />
-        ))}
-      </div>
-    );
-  }
-
-  // ---- D: 3 Detailkarten pro Seite, blätterbar ----
-  if (variant === 'd') {
-    const pages = Math.max(1, Math.ceil(events.length / 3));
-    const page = Math.min(index, pages - 1);
-    const slice = events.slice(page * 3, page * 3 + 3);
-    return (
-      <div class="space-y-2.5" data-hero-variant="d">
-        {slice.map((ev) => (
-          <DetailCard key={ev.id} ev={ev} onOpenCalendarMenu={onOpenCalendarMenu} />
-        ))}
-        {pages > 1 && (
-          <Arrows index={page} count={pages} onChange={setIndex} variant="d" label="Seite" />
-        )}
-      </div>
-    );
-  }
-
-  // ---- B & C: ein großes Highlight mit Pfeilen ----
-  const pool = events.slice(0, 8);
-  const current = Math.min(index, pool.length - 1);
-  const ev = pool[current];
-  if (!ev) return null;
-
-  // Wisch-Geste (Touch)
-  let startX = 0;
-  const onTouchStart = (e: TouchEvent) => {
-    startX = e.touches[0]?.clientX ?? 0;
-  };
-  const onTouchEnd = (e: TouchEvent) => {
-    const dx = (e.changedTouches[0]?.clientX ?? 0) - startX;
-    if (Math.abs(dx) > 50 && pool.length > 1) {
-      const dir = dx < 0 ? 1 : -1;
-      setIndex((current + dir + pool.length) % pool.length);
-      trackUmamiEvent('Hero: Blättern', { richtung: dir === 1 ? 'weiter' : 'zurück', variante: variant });
-    }
-  };
-
-  const upcoming =
-    variant === 'b' ? pool.filter((_, i) => i !== current).slice(0, 3) : [];
-
+export function HeroHighlights({ events, page, onOpenCalendarMenu }: Props) {
+  const slice = events.slice(page * HERO_PAGE_SIZE, page * HERO_PAGE_SIZE + HERO_PAGE_SIZE);
   return (
-    <div class="space-y-2.5" data-hero-variant={variant}>
-      <div onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-        <DetailCard ev={ev} onOpenCalendarMenu={onOpenCalendarMenu} big />
-      </div>
-      {pool.length > 1 && (
-        <Arrows index={current} count={pool.length} onChange={setIndex} variant={variant} label="Termin" />
-      )}
-      {variant === 'b' && upcoming.length > 0 && (
-        <div class="pt-1 space-y-1">
-          <p class="text-[10px] font-bold uppercase tracking-wider text-wcsNavy-500 dark:text-slate-400">
-            Danach
-          </p>
-          {upcoming.map((u) => (
-            <button
-              key={u.id}
-              type="button"
-              onClick={() => {
-                setIndex(pool.findIndex((p) => p.id === u.id));
-                trackUmamiEvent('Hero: Blättern', { richtung: 'Auswahl', variante: 'b' });
-              }}
-              class="w-full text-left rounded-xl px-2.5 py-1.5 bg-wcsNavy-100/60 dark:bg-wcsNavy-900/60 border border-wcsNavy-200/70 dark:border-slate-700/60 hover:border-wcsPink-500 cursor-pointer"
-            >
-              <span class="flex items-center gap-2">
-                <span
-                  class="w-2 h-2 rounded-full shrink-0"
-                  style={{ backgroundColor: CATEGORY_COLORS[u.kategorie] }}
-                />
-                <span class="text-[11px] font-semibold text-wcsNavy-500 dark:text-slate-400 shrink-0">
-                  {formatEventDateDisplay(u)}
-                </span>
-                <span class="text-xs font-bold text-wcsNavy-900 dark:text-white truncate">
-                  {u.titel}
-                </span>
-              </span>
-              <span class="block pl-4 text-[11px] text-wcsNavy-700 dark:text-slate-300 truncate">
-                📍 {[u.ort, u.veranstalter].filter(Boolean).join(' · ')}
-              </span>
-            </button>
-          ))}
-        </div>
-      )}
+    <div class="space-y-2.5">
+      {slice.map((ev) => (
+        <DetailCard key={ev.id} ev={ev} onOpenCalendarMenu={onOpenCalendarMenu} big />
+      ))}
     </div>
   );
 }

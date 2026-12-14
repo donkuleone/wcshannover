@@ -86,7 +86,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
 
-    <!-- Tailwind CSS -->
+    <!-- Tailwind CSS (erweitert um Soft-Navy-Hellmodus-Abstufungen) -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -99,8 +99,12 @@
                     },
                     colors: {
                         wcsNavy: {
-                            50: '#f4f6fa',
-                            100: '#e6ebf4',
+                            50: '#f2f5fa',
+                            100: '#e2e8f3',
+                            150: '#d8e1f0',
+                            200: '#c8d3e4',
+                            300: '#b0c0d8',
+                            500: '#4c5c79',
                             700: '#212f50',
                             800: '#161E31',
                             900: '#0F1524',
@@ -165,7 +169,7 @@
             transform: scale(1.12);
         }
 
-        /* Popups & Steuerung im Light- und Dark-Mode harmonisieren */
+        /* Popups & Steuerung im Soft-Navy-Hellmodus und Dark-Mode harmonisieren */
         #events-map-container .leaflet-popup-content-wrapper {
             border-radius: 16px;
             padding: 0;
@@ -177,6 +181,29 @@
             min-width: 240px;
             max-width: 280px;
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        html:not(.dark) #events-map-container .leaflet-popup-content-wrapper,
+        html:not(.dark) #events-map-container .leaflet-popup-tip {
+            background-color: #f2f5fa;
+            color: #161E31;
+            border: 1px solid #c8d3e4;
+        }
+        html:not(.dark) #events-map-container .leaflet-control-zoom a {
+            background-color: #f2f5fa;
+            color: #161E31;
+            border-color: #c8d3e4;
+        }
+        html:not(.dark) #events-map-container .leaflet-control-zoom a:hover {
+            background-color: #e2e8f3;
+            color: #0F1524;
+        }
+        html:not(.dark) #events-map-container .leaflet-control-attribution {
+            background: rgba(242, 245, 250, 0.9);
+            color: #4c5c79;
+        }
+        /* Dezente Helligkeitsdämpfung der OpenStreetMap-Kacheln im Soft-Navy-Hellmodus */
+        html:not(.dark) #events-map-container .leaflet-tile-pane {
+            filter: brightness(0.93) contrast(0.96) saturate(0.88);
         }
         .dark #events-map-container .leaflet-popup-content-wrapper,
         .dark #events-map-container .leaflet-popup-tip {
@@ -227,16 +254,16 @@
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 dark:bg-wcsNavy-900 dark:text-slate-100 antialiased selection:bg-wcsPink-500 selection:text-white transition-colors duration-200">
+<body class="bg-wcsNavy-100 text-wcsNavy-800 dark:bg-wcsNavy-900 dark:text-slate-100 antialiased selection:bg-wcsPink-500 selection:text-white transition-colors duration-200">
 
     <!-- ================================================================
-         STICKY NAVIGATION (Mobil-optimiert, sodass der Menü-Button immer im Viewport bleibt)
+         STICKY NAVIGATION (Soft-Navy Hellmodus & Mobil-Header-Fix)
          ================================================================ -->
-    <header class="sticky top-0 z-40 bg-white/90 dark:bg-wcsNavy-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+    <header class="sticky top-0 z-40 bg-wcsNavy-50/95 dark:bg-wcsNavy-900/90 backdrop-blur-md border-b border-wcsNavy-200/90 dark:border-slate-800">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
             <!-- Logo & Titel -->
             <a href="#" class="flex items-center gap-2.5 sm:gap-3 group min-w-0 flex-1 md:flex-initial">
-                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-white border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden shrink-0 flex items-center justify-center">
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-white border border-wcsNavy-200 dark:border-slate-700 shadow-sm overflow-hidden shrink-0 flex items-center justify-center">
                     <img
                         data-wcs-logo="true"
                         src="https://lh3.googleusercontent.com/d/1IJL3oubfPS54iuk1KyBRGfUN5qKGZAjP"
@@ -256,14 +283,14 @@
                     <span class="block text-sm sm:text-base font-extrabold tracking-tight text-wcsNavy-800 dark:text-white group-hover:text-wcsPink-500 transition-colors truncate">
                         West Coast Swing
                     </span>
-                    <span class="block text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
+                    <span class="block text-[11px] sm:text-xs font-medium text-wcsNavy-500 dark:text-slate-400 truncate">
                         Hannover &amp; Region<span class="hidden sm:inline"> · learn global. share local.</span>
                     </span>
                 </div>
             </a>
 
             <!-- Desktop Navigation -->
-            <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-600 dark:text-slate-300 shrink-0" aria-label="Hauptnavigation">
+            <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-wcsNavy-700 dark:text-slate-300 shrink-0" aria-label="Hauptnavigation">
                 <a href="#veranstaltungen" class="hover:text-wcsPink-500 transition-colors">Veranstaltungen</a>
                 <a href="#geschichte" class="hover:text-wcsPink-500 transition-colors">Geschichte</a>
                 <a href="#impressum" class="hover:text-wcsPink-500 transition-colors">Impressum &amp; Kontakt</a>
@@ -283,13 +310,13 @@
                     <span>Veranstaltung melden</span>
                 </button>
 
-                <!-- BPM-Zähler Schnellzugriff (abgestimmt auf Hell- & Dunkelmodus mit pinker EKG-Linie) -->
+                <!-- BPM-Zähler Schnellzugriff (abgestimmt auf Soft-Navy Hell- & Dunkelmodus mit pinker EKG-Linie) -->
                 <button
                     type="button"
                     id="open-bpm-modal-nav"
                     title="BPM-Zähler (Tap-Tempo) öffnen"
                     aria-label="BPM-Zähler öffnen"
-                    class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl bg-slate-100 dark:bg-wcsNavy-800 text-wcsNavy-800 dark:text-slate-100 hover:bg-wcsPink-50 hover:text-wcsPink-600 dark:hover:bg-wcsNavy-700 dark:hover:text-wcsPink-400 border border-slate-200/70 dark:border-slate-700/80 text-xs font-extrabold tracking-tight transition-colors cursor-pointer"
+                    class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-800 text-wcsNavy-800 dark:text-slate-100 hover:bg-wcsPink-50 hover:text-wcsPink-600 dark:hover:bg-wcsNavy-700 dark:hover:text-wcsPink-400 border border-wcsNavy-200 dark:border-slate-700/80 text-xs font-extrabold tracking-tight transition-colors cursor-pointer"
                 >
                     <svg class="w-4 h-4 text-wcsPink-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h3.5l2.2-6.5 3.6 13 2.5-8.5L16.8 12H21" />
@@ -302,7 +329,7 @@
                     type="button"
                     id="theme-toggle-btn"
                     aria-label="Farbschema umschalten"
-                    class="p-2 sm:p-2.5 rounded-xl bg-slate-100 dark:bg-wcsNavy-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-wcsNavy-700 transition-colors cursor-pointer"
+                    class="p-2 sm:p-2.5 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-800 text-wcsNavy-800 dark:text-slate-200 border border-wcsNavy-200 dark:border-transparent hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-700 transition-colors cursor-pointer"
                 >
                     <svg id="theme-icon-sun" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" />
@@ -317,7 +344,7 @@
                     type="button"
                     id="mobile-menu-btn"
                     aria-label="Menü öffnen"
-                    class="md:hidden p-2 sm:p-2.5 rounded-xl bg-slate-100 dark:bg-wcsNavy-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-wcsNavy-700 transition-colors cursor-pointer"
+                    class="md:hidden p-2 sm:p-2.5 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-800 text-wcsNavy-800 dark:text-slate-200 border border-wcsNavy-200 dark:border-transparent hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-700 transition-colors cursor-pointer"
                 >
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
@@ -327,15 +354,15 @@
         </div>
 
         <!-- Mobile Navigation Drawer -->
-        <div id="mobile-menu" class="hidden md:hidden pb-4 pt-2 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-wcsNavy-900 px-4 space-y-2">
-            <a href="#veranstaltungen" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-wcsNavy-800">Veranstaltungen</a>
-            <a href="#geschichte" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-wcsNavy-800">Geschichte</a>
-            <a href="#impressum" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-wcsNavy-800">Impressum &amp; Kontakt</a>
-            <a href="https://wcshannover.myspreadshop.de" target="_blank" rel="noopener noreferrer" data-umami-event="Shop (Mobil-Menü)" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-wcsNavy-800">Shop</a>
+        <div id="mobile-menu" class="hidden md:hidden pb-4 pt-2 border-t border-wcsNavy-200/80 dark:border-slate-800 bg-wcsNavy-50 dark:bg-wcsNavy-900 px-4 space-y-2">
+            <a href="#veranstaltungen" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-semibold text-wcsNavy-800 dark:text-slate-200 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-800">Veranstaltungen</a>
+            <a href="#geschichte" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-semibold text-wcsNavy-800 dark:text-slate-200 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-800">Geschichte</a>
+            <a href="#impressum" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-semibold text-wcsNavy-800 dark:text-slate-200 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-800">Impressum &amp; Kontakt</a>
+            <a href="https://wcshannover.myspreadshop.de" target="_blank" rel="noopener noreferrer" data-umami-event="Shop (Mobil-Menü)" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-semibold text-wcsNavy-800 dark:text-slate-200 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-800">Shop</a>
             <button
                 type="button"
                 id="open-bpm-modal-mobile"
-                class="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-wcsNavy-800 hover:bg-slate-200 dark:hover:bg-wcsNavy-700 cursor-pointer"
+                class="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold text-wcsNavy-800 dark:text-slate-200 bg-wcsNavy-100 dark:bg-wcsNavy-800 border border-wcsNavy-200/80 dark:border-transparent hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-700 cursor-pointer"
             >
                 <svg class="w-4 h-4 text-wcsPink-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h3.5l2.2-6.5 3.6 13 2.5-8.5L16.8 12H21" />
@@ -354,20 +381,20 @@
 
     <main>
         <!-- ================================================================
-             HERO BEREICH & REGIONALE HIGHLIGHTS
+             HERO BEREICH & REGIONALE HIGHLIGHTS (Durchgängig Soft-Navy)
              ================================================================ -->
-        <section class="relative overflow-hidden bg-gradient-to-br from-slate-100 via-white to-wcsNavy-50 text-wcsNavy-900 border-b border-slate-200/80 dark:from-wcsNavy-900 dark:via-wcsNavy-800 dark:to-wcsNavy-950 dark:text-white dark:border-slate-800 transition-colors">
+        <section class="relative overflow-hidden bg-gradient-to-br from-wcsNavy-150 via-wcsNavy-100 to-wcsNavy-150 text-wcsNavy-900 border-b border-wcsNavy-200 dark:from-wcsNavy-900 dark:via-wcsNavy-800 dark:to-wcsNavy-950 dark:text-white dark:border-slate-800 transition-colors">
             <!-- Dezente Hintergrund-Akzente -->
-            <div class="pointer-events-none absolute -top-24 -left-24 w-80 h-80 rounded-full bg-wcsPink-500/15 dark:bg-wcsPink-500/20 blur-3xl"></div>
-            <div class="pointer-events-none absolute -bottom-24 right-0 w-96 h-96 rounded-full bg-wcsNavy-300/25 dark:bg-wcsNavy-500/25 blur-3xl"></div>
+            <div class="pointer-events-none absolute -top-24 -left-24 w-80 h-80 rounded-full bg-wcsPink-500/12 dark:bg-wcsPink-500/20 blur-3xl"></div>
+            <div class="pointer-events-none absolute -bottom-24 right-0 w-96 h-96 rounded-full bg-wcsNavy-300/35 dark:bg-wcsNavy-500/25 blur-3xl"></div>
 
             <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-16">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
                     <!-- Linke Spalte: Prominentes Logo, Überschrift & Community-Buttons -->
                     <div class="lg:col-span-7 space-y-6">
                         <div class="flex flex-col sm:flex-row sm:items-center gap-6">
-                            <!-- Sauber proportionierte, prominente Logo-Karte -->
-                            <div class="w-48 h-48 sm:w-56 sm:h-56 rounded-3xl bg-white shadow-xl dark:shadow-2xl ring-4 ring-wcsPink-500/25 dark:ring-wcsPink-500/35 border-2 border-slate-100 dark:border-white overflow-hidden shrink-0 flex items-center justify-center mx-auto sm:mx-0">
+                            <!-- Sauber proportionierte, prominente weiße Logo-Karte -->
+                            <div class="w-48 h-48 sm:w-56 sm:h-56 rounded-3xl bg-white shadow-xl dark:shadow-2xl ring-4 ring-wcsPink-500/25 dark:ring-wcsPink-500/35 border-2 border-wcsNavy-50 dark:border-white overflow-hidden shrink-0 flex items-center justify-center mx-auto sm:mx-0">
                                 <img
                                     data-wcs-logo="true"
                                     src="https://lh3.googleusercontent.com/d/1IJL3oubfPS54iuk1KyBRGfUN5qKGZAjP"
@@ -392,7 +419,7 @@
                                 <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight text-wcsNavy-900 dark:text-white">
                                     West Coast Swing <span class="text-wcsPink-600 dark:text-wcsPink-400">Hannover &amp; Region</span>
                                 </h1>
-                                <p class="text-slate-600 dark:text-slate-200 text-sm sm:text-base leading-relaxed">
+                                <p class="text-wcsNavy-700/90 dark:text-slate-200 text-sm sm:text-base leading-relaxed">
                                     Alle Partys, Social Dances, Workshops und laufenden Kurse in Hannover und Region – live gepflegt für die Szene.
                                 </p>
                             </div>
@@ -430,7 +457,7 @@
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 data-umami-event="Facebook-Gruppe"
-                                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-wcsNavy-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 shadow-sm hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                             >
                                 <svg class="w-4 h-4 text-blue-600 dark:text-blue-400" fill="currentColor" viewBox="0 0 24 24">
                                     <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95Z" />
@@ -443,7 +470,7 @@
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 data-umami-event="Spotify-Playlist"
-                                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-wcsNavy-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
+                                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 shadow-sm hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
                             >
                                 <svg class="w-4 h-4 text-emerald-500" fill="currentColor" viewBox="0 0 24 24">
                                     <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.59 14.42a.62.62 0 0 1-.86.21c-2.35-1.44-5.31-1.76-8.8-.96a.62.62 0 1 1-.28-1.21c3.82-.87 7.1-.5 9.73 1.11.3.18.39.56.21.85Zm1.22-2.72a.78.78 0 0 1-1.07.26c-2.69-1.65-6.79-2.13-9.97-1.17a.78.78 0 1 1-.45-1.49c3.64-1.1 8.16-.57 11.24 1.32.36.22.48.7.25 1.08Zm.11-2.83C14.7 8.95 9.38 8.78 6.3 9.71a.93.93 0 1 1-.54-1.79c3.54-1.07 9.42-.87 13.13 1.33a.93.93 0 0 1-.97 1.62Z" />
@@ -454,7 +481,7 @@
                             <button
                                 type="button"
                                 id="open-bpm-modal-hero"
-                                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-wcsNavy-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors cursor-pointer"
+                                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 shadow-sm hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors cursor-pointer"
                             >
                                 <svg class="w-4 h-4 text-wcsPink-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h3.5l2.2-6.5 3.6 13 2.5-8.5L16.8 12H21" />
@@ -467,7 +494,7 @@
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 data-umami-event="Shop (Hero)"
-                                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-wcsNavy-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
+                                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 shadow-sm hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
                             >
                                 <svg class="w-4 h-4 text-wcsPink-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007Z" />
@@ -479,7 +506,7 @@
 
                     <!-- Rechte Spalte: Regionale Highlights (Standard: Hannover) -->
                     <div class="lg:col-span-5">
-                        <div class="rounded-3xl bg-white/90 dark:bg-white/10 backdrop-blur-md border border-slate-200/90 dark:border-white/15 p-5 sm:p-6 shadow-xl dark:shadow-2xl space-y-4">
+                        <div class="rounded-3xl bg-wcsNavy-50/95 dark:bg-white/10 backdrop-blur-md border border-wcsNavy-200 dark:border-white/15 p-5 sm:p-6 shadow-lg dark:shadow-2xl space-y-4">
                             <div class="flex items-center justify-between gap-2">
                                 <div>
                                     <span class="text-xs font-bold uppercase tracking-wider text-wcsPink-600 dark:text-wcsPink-300">Regionale Highlights</span>
@@ -490,7 +517,7 @@
                                         type="button"
                                         id="hero-prev-btn"
                                         aria-label="Vorheriges Highlight"
-                                        class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-wcsNavy-800 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white transition-colors cursor-pointer"
+                                        class="p-2 rounded-xl bg-wcsNavy-100 hover:bg-wcsNavy-150 text-wcsNavy-800 border border-wcsNavy-200/70 dark:border-transparent dark:bg-white/10 dark:hover:bg-white/20 dark:text-white transition-colors cursor-pointer"
                                     >
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
@@ -500,7 +527,7 @@
                                         type="button"
                                         id="hero-next-btn"
                                         aria-label="Nächstes Highlight"
-                                        class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-wcsNavy-800 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white transition-colors cursor-pointer"
+                                        class="p-2 rounded-xl bg-wcsNavy-100 hover:bg-wcsNavy-150 text-wcsNavy-800 border border-wcsNavy-200/70 dark:border-transparent dark:bg-white/10 dark:hover:bg-white/20 dark:text-white transition-colors cursor-pointer"
                                     >
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
@@ -513,8 +540,8 @@
                             <div id="hero-city-pills" class="flex flex-wrap gap-1.5"></div>
 
                             <!-- Inhalt des aktuellen Highlights -->
-                            <div id="hero-highlight-content" class="min-h-[195px] rounded-2xl bg-slate-50 dark:bg-wcsNavy-950/60 border border-slate-200/80 dark:border-white/10 p-4 sm:p-5 flex flex-col justify-between">
-                                <p class="text-sm text-slate-500 dark:text-slate-400">Lade...</p>
+                            <div id="hero-highlight-content" class="min-h-[195px] rounded-2xl bg-wcsNavy-100/80 dark:bg-wcsNavy-950/60 border border-wcsNavy-200/90 dark:border-white/10 p-4 sm:p-5 flex flex-col justify-between">
+                                <p class="text-sm text-wcsNavy-500 dark:text-slate-400">Lade...</p>
                             </div>
                         </div>
                     </div>
@@ -533,13 +560,13 @@
                     <h2 class="text-2xl sm:text-3xl font-extrabold text-wcsNavy-900 dark:text-white">
                         Veranstaltungen &amp; Kurse in der Region
                     </h2>
-                    <p class="text-sm text-slate-600 dark:text-slate-400">
+                    <p class="text-sm text-wcsNavy-500 dark:text-slate-400">
                         Filtere nach Kategorie, Stadt, Umkreis oder Verein – und speichere Termine direkt in deinem Kalender.
                     </p>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2">
-                    <div id="sheet-status-badge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white dark:bg-wcsNavy-800 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300">
+                    <div id="sheet-status-badge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-xs font-medium text-wcsNavy-700 dark:text-slate-300">
                         <span id="sheet-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
                         <span id="sheet-status-text">Lade...</span>
                     </div>
@@ -547,7 +574,7 @@
                     <button
                         type="button"
                         id="refresh-sheet-btn"
-                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-wcsNavy-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-wcsPink-500 transition-colors cursor-pointer"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-xs font-semibold text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 transition-colors cursor-pointer"
                     >
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
@@ -560,7 +587,7 @@
                         id="export-csv-btn"
                         disabled
                         title="Alle aktiven Einträge als CSV-Datei herunterladen"
-                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-wcsNavy-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-wcsPink-500 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-xs font-semibold text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
@@ -571,27 +598,27 @@
             </div>
 
             <!-- Hinweis zur teilautomatisierten Datenerfassung -->
-            <div class="rounded-2xl bg-wcsNavy-50/80 dark:bg-wcsNavy-800/70 border border-wcsNavy-200/70 dark:border-slate-700/80 px-4 py-3.5 flex items-start gap-3">
+            <div class="rounded-2xl bg-wcsNavy-150/85 dark:bg-wcsNavy-800/70 border border-wcsNavy-200 dark:border-slate-700/80 px-4 py-3.5 flex items-start gap-3">
                 <svg class="w-5 h-5 text-wcsPink-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
                 </svg>
-                <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-                    <strong class="font-semibold text-wcsNavy-800 dark:text-white">Hinweis zu den Inhalten:</strong>
-                    Die Termine auf dieser Seite werden <strong class="font-semibold text-wcsNavy-800 dark:text-white">teilautomatisiert</strong> aus öffentlichen Internetquellen (Vereins- und Tanzschulwebseiten, Facebook etc.) zusammengetragen. Sollte eine Angabe hier nicht stimmen, ist sie meist auch in der jeweiligen Originalquelle nicht aktuell. Fehlende Termine oder Korrekturen kannst du jederzeit temporär über
+                <p class="text-xs sm:text-sm text-wcsNavy-700 dark:text-slate-300 leading-relaxed">
+                    <strong class="font-semibold text-wcsNavy-900 dark:text-white">Hinweis zu den Inhalten:</strong>
+                    Die Termine auf dieser Seite werden <strong class="font-semibold text-wcsNavy-900 dark:text-white">teilautomatisiert</strong> aus öffentlichen Internetquellen (Vereins- und Tanzschulwebseiten, Facebook etc.) zusammengetragen. Sollte eine Angabe hier nicht stimmen, ist sie meist auch in der jeweiligen Originalquelle nicht aktuell. Fehlende Termine oder Korrekturen kannst du jederzeit temporär über
                     <button type="button" id="open-submit-modal-notice" class="font-semibold text-wcsPink-600 dark:text-wcsPink-400 underline hover:no-underline cursor-pointer">„Veranstaltung melden“</button>
                     manuell einreichen – noch besser ist es jedoch, die Informationen direkt an der Quelle (auf eurer Vereinswebseite, Tanzschul-Seite oder bei Facebook) zu pflegen, damit sie automatisch korrekt hier erscheinen.
                 </p>
             </div>
 
             <!-- Filter-Box -->
-            <div class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-slate-200/80 dark:border-slate-700/80 shadow-sm p-3.5 sm:p-5 space-y-3 sm:space-y-4">
+            <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 shadow-sm p-3.5 sm:p-5 space-y-3 sm:space-y-4">
                 <!-- Zeile 1: Kategorie-Tabs (auf allen Geräten direkt sichtbar) -->
                 <div id="category-tabs" class="flex flex-wrap gap-1.5">
                     <button type="button" data-cat="all" class="cat-tab px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-bold bg-wcsPink-500 text-white shadow-sm transition-colors cursor-pointer">Alle Kategorien</button>
-                    <button type="button" data-cat="party" class="cat-tab px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-wcsNavy-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer">Partys</button>
-                    <button type="button" data-cat="kurs" class="cat-tab px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-wcsNavy-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer">Kurse</button>
-                    <button type="button" data-cat="workshop" class="cat-tab px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-wcsNavy-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer">Workshops</button>
-                    <button type="button" data-cat="sonstiges" class="cat-tab px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-wcsNavy-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer">Sonstiges</button>
+                    <button type="button" data-cat="party" class="cat-tab px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-semibold bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-200 border border-wcsNavy-200/60 dark:border-transparent hover:bg-wcsNavy-150 dark:hover:bg-slate-800 transition-colors cursor-pointer">Partys</button>
+                    <button type="button" data-cat="kurs" class="cat-tab px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-semibold bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-200 border border-wcsNavy-200/60 dark:border-transparent hover:bg-wcsNavy-150 dark:hover:bg-slate-800 transition-colors cursor-pointer">Kurse</button>
+                    <button type="button" data-cat="workshop" class="cat-tab px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-semibold bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-200 border border-wcsNavy-200/60 dark:border-transparent hover:bg-wcsNavy-150 dark:hover:bg-slate-800 transition-colors cursor-pointer">Workshops</button>
+                    <button type="button" data-cat="sonstiges" class="cat-tab px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-semibold bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-200 border border-wcsNavy-200/60 dark:border-transparent hover:bg-wcsNavy-150 dark:hover:bg-slate-800 transition-colors cursor-pointer">Sonstiges</button>
                 </div>
 
                 <!-- Mobil-Kompaktzeile (< sm): Städte-Dropdown + Button für weitere Filter -->
@@ -601,7 +628,7 @@
                         <select
                             id="city-filter-select"
                             aria-label="Nach Stadt filtern"
-                            class="w-full px-3 py-2 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-wcsPink-500"
+                            class="w-full px-3 py-2 rounded-xl text-xs font-semibold bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-900 dark:text-slate-100 focus:outline-none focus:border-wcsPink-500"
                         >
                             <option value="">Lade...</option>
                         </select>
@@ -612,24 +639,24 @@
                         id="toggle-more-filters-btn"
                         aria-expanded="false"
                         aria-controls="secondary-filters-panel"
-                        class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-wcsNavy-900 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 hover:border-wcsPink-500 transition-colors cursor-pointer"
+                        class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-200 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500 transition-colors cursor-pointer"
                     >
                         <svg class="w-3.5 h-3.5 text-wcsPink-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75" />
                         </svg>
                         <span>Mehr Filter</span>
                         <span id="more-filters-badge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-extrabold leading-none bg-wcsPink-500 text-white">0</span>
-                        <svg id="more-filters-chevron" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                        <svg id="more-filters-chevron" class="w-3.5 h-3.5 text-wcsNavy-500 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
                         </svg>
                     </button>
                 </div>
 
                 <!-- Sekundärfilter (auf Smartphone einklappbar, ab Tablet/Desktop immer sichtbar) -->
-                <div id="secondary-filters-panel" class="hidden sm:block pt-2.5 sm:pt-0 border-t border-slate-100 dark:border-slate-700/70 sm:border-t-0">
+                <div id="secondary-filters-panel" class="hidden sm:block pt-2.5 sm:pt-0 border-t border-wcsNavy-200/80 dark:border-slate-700/70 sm:border-t-0">
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 items-end">
                         <div>
-                            <label for="event-search-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                            <label for="event-search-input" class="block text-[11px] font-bold uppercase tracking-wider text-wcsNavy-500 dark:text-slate-400 mb-1">
                                 Suche
                             </label>
                             <div class="relative">
@@ -637,21 +664,21 @@
                                     type="search"
                                     id="event-search-input"
                                     placeholder="Titel, Ort oder Verein…"
-                                    class="w-full pl-9 pr-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-wcsPink-500"
+                                    class="w-full pl-9 pr-3 py-2 rounded-xl text-xs sm:text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-900 dark:text-slate-100 placeholder-wcsNavy-500/70 dark:placeholder-slate-400 focus:outline-none focus:border-wcsPink-500"
                                 />
-                                <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                <svg class="w-4 h-4 text-wcsNavy-500 dark:text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
                                 </svg>
                             </div>
                         </div>
 
                         <div>
-                            <label for="radius-filter" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                            <label for="radius-filter" class="block text-[11px] font-bold uppercase tracking-wider text-wcsNavy-500 dark:text-slate-400 mb-1">
                                 Umkreis ab Hannover
                             </label>
                             <select
                                 id="radius-filter"
-                                class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-wcsPink-500"
+                                class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-900 dark:text-slate-100 focus:outline-none focus:border-wcsPink-500"
                             >
                                 <option value="">Gesamter Umkreis (alle Orte)</option>
                                 <option value="0">Nur direkt in Hannover (0 km)</option>
@@ -663,12 +690,12 @@
                         </div>
 
                         <div>
-                            <label for="club-filter" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                            <label for="club-filter" class="block text-[11px] font-bold uppercase tracking-wider text-wcsNavy-500 dark:text-slate-400 mb-1">
                                 Verein / Veranstalter
                             </label>
                             <select
                                 id="club-filter"
-                                class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-wcsPink-500"
+                                class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-900 dark:text-slate-100 focus:outline-none focus:border-wcsPink-500"
                             >
                                 <option value="all">Lade...</option>
                             </select>
@@ -678,7 +705,7 @@
                             <button
                                 type="button"
                                 id="reset-filters-btn"
-                                class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-wcsNavy-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700 transition-colors cursor-pointer truncate"
+                                class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-200 hover:bg-wcsNavy-150 dark:hover:bg-slate-800 border border-wcsNavy-200 dark:border-slate-700 transition-colors cursor-pointer truncate"
                             >
                                 Filter zurücksetzen (alle Städte)
                             </button>
@@ -687,9 +714,9 @@
                 </div>
 
                 <!-- Zeile 3: Städte-Pills ab Tablet/Desktop (sm:block, auf Smartphone im Dropdown oben) -->
-                <div class="hidden sm:block pt-2 border-t border-slate-100 dark:border-slate-700/70">
+                <div class="hidden sm:block pt-2 border-t border-wcsNavy-200/80 dark:border-slate-700/70">
                     <div id="city-filter-pills" class="flex flex-wrap gap-1.5">
-                        <span class="px-3 py-1.5 rounded-xl text-xs font-medium text-slate-500 dark:text-slate-400">Lade...</span>
+                        <span class="px-3 py-1.5 rounded-xl text-xs font-medium text-wcsNavy-500 dark:text-slate-400">Lade...</span>
                     </div>
                 </div>
             </div>
@@ -699,7 +726,7 @@
                 id="mobile-view-tabs"
                 role="tablist"
                 aria-label="Ansicht wechseln"
-                class="lg:hidden grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl bg-slate-200/75 dark:bg-wcsNavy-800 border border-slate-200/80 dark:border-slate-700/80"
+                class="lg:hidden grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl bg-wcsNavy-150/90 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700/80"
             >
                 <button
                     type="button"
@@ -724,7 +751,7 @@
                     data-mobile-view="calendar"
                     aria-selected="false"
                     aria-controls="calendar-panel"
-                    class="mobile-view-tab flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer text-slate-700 dark:text-slate-200 hover:bg-white/60 dark:hover:bg-wcsNavy-900/60"
+                    class="mobile-view-tab flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer text-wcsNavy-800 dark:text-slate-200 hover:bg-wcsNavy-50/75 dark:hover:bg-wcsNavy-900/60"
                 >
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
@@ -740,14 +767,14 @@
                     data-mobile-view="map"
                     aria-selected="false"
                     aria-controls="event-karte"
-                    class="mobile-view-tab flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer text-slate-700 dark:text-slate-200 hover:bg-white/60 dark:hover:bg-wcsNavy-900/60"
+                    class="mobile-view-tab flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer text-wcsNavy-800 dark:text-slate-200 hover:bg-wcsNavy-50/75 dark:hover:bg-wcsNavy-900/60"
                 >
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
                     </svg>
                     <span>Karte</span>
-                    <span id="mobile-tab-map-count" class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold leading-none bg-slate-300/80 dark:bg-wcsNavy-900 text-slate-700 dark:text-slate-300">…</span>
+                    <span id="mobile-tab-map-count" class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold leading-none bg-wcsNavy-200/80 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-300">…</span>
                 </button>
             </div>
 
@@ -756,7 +783,7 @@
                 <!-- Linke Spalte: Monatskalender + ungefilterte Event-Karte direkt darunter -->
                 <div id="events-left-col" class="hidden lg:block lg:col-span-5 space-y-6">
                     <!-- Monatskalender -->
-                    <div id="calendar-panel" class="hidden lg:block rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-slate-200/80 dark:border-slate-700/80 shadow-sm p-4 sm:p-5 space-y-4">
+                    <div id="calendar-panel" class="hidden lg:block rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 shadow-sm p-4 sm:p-5 space-y-4">
                         <div class="flex items-center justify-between gap-2">
                             <h3 id="calendar-month-label" class="text-base sm:text-lg font-extrabold text-wcsNavy-800 dark:text-white">
                                 Kalender
@@ -766,7 +793,7 @@
                                     type="button"
                                     id="cal-prev-btn"
                                     aria-label="Vorheriger Monat"
-                                    class="p-2 rounded-xl bg-slate-100 dark:bg-wcsNavy-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                                    class="p-2 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-200 hover:bg-wcsNavy-150 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                                 >
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
@@ -775,7 +802,7 @@
                                 <button
                                     type="button"
                                     id="cal-today-btn"
-                                    class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-wcsNavy-900 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                                    class="px-2.5 py-1.5 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 text-xs font-semibold text-wcsNavy-800 dark:text-slate-200 hover:bg-wcsNavy-150 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                                 >
                                     Heute
                                 </button>
@@ -783,7 +810,7 @@
                                     type="button"
                                     id="cal-next-btn"
                                     aria-label="Nächster Monat"
-                                    class="p-2 rounded-xl bg-slate-100 dark:bg-wcsNavy-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                                    class="p-2 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-200 hover:bg-wcsNavy-150 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                                 >
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
@@ -793,7 +820,7 @@
                         </div>
 
                         <!-- Wochentags-Kopfzeile -->
-                        <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-slate-400 dark:text-slate-500">
+                        <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-wcsNavy-500 dark:text-slate-500">
                             <div>Mo</div>
                             <div>Di</div>
                             <div>Mi</div>
@@ -805,11 +832,11 @@
 
                         <!-- Tages-Zellen -->
                         <div id="calendar-days-grid" class="grid grid-cols-7 gap-1">
-                            <div class="col-span-7 py-14 text-center text-sm font-medium text-slate-500 dark:text-slate-400">Lade...</div>
+                            <div class="col-span-7 py-14 text-center text-sm font-medium text-wcsNavy-500 dark:text-slate-400">Lade...</div>
                         </div>
 
                         <!-- Aktiver Tagesfilter -->
-                        <div id="selected-date-banner" class="hidden flex-wrap items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-wcsPink-50 dark:bg-wcsPink-900/30 border border-wcsPink-200 dark:border-wcsPink-800 text-xs font-semibold text-wcsPink-700 dark:text-wcsPink-200">
+                        <div id="selected-date-banner" class="hidden flex-wrap items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-wcsPink-100/70 dark:bg-wcsPink-900/30 border border-wcsPink-300/70 dark:border-wcsPink-800 text-xs font-semibold text-wcsPink-700 dark:text-wcsPink-200">
                             <span id="selected-date-text"></span>
                             <div class="flex items-center gap-2.5">
                                 <button type="button" id="cal-goto-list-btn" class="lg:hidden px-2.5 py-1 rounded-lg bg-wcsPink-500 hover:bg-wcsPink-600 text-white text-[11px] font-bold transition-colors cursor-pointer">
@@ -821,7 +848,7 @@
                     </div>
 
                     <!-- Interaktive Event-Karte (ungefiltert alle verfügbaren Events + Google-Maps-Absprung) -->
-                    <div id="event-karte" class="hidden lg:block rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-slate-200/80 dark:border-slate-700/80 shadow-sm p-4 sm:p-5 space-y-3.5 scroll-mt-24">
+                    <div id="event-karte" class="hidden lg:block rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 shadow-sm p-4 sm:p-5 space-y-3.5 scroll-mt-24">
                         <div class="flex items-start justify-between gap-2">
                             <div>
                                 <div class="flex items-center gap-2">
@@ -830,11 +857,11 @@
                                         Alle Events
                                     </span>
                                 </div>
-                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                <p class="text-xs text-wcsNavy-500 dark:text-slate-400 mt-0.5">
                                     Ungefilterte Übersicht aller verfügbaren Veranstaltungen der Region
                                 </p>
                             </div>
-                            <span id="map-event-count" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-wcsNavy-900 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                            <span id="map-event-count" class="shrink-0 px-2.5 py-1 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900 text-[11px] font-semibold text-wcsNavy-700 dark:text-slate-300">
                                 Lade...
                             </span>
                         </div>
@@ -845,14 +872,14 @@
                                 <button
                                     type="button"
                                     id="map-fit-all-btn"
-                                    class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-wcsNavy-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                                    class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-200 hover:bg-wcsNavy-150 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                                 >
                                     Alle Events zeigen
                                 </button>
                                 <button
                                     type="button"
                                     id="map-focus-hannover-btn"
-                                    class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-wcsNavy-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                                    class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-200 hover:bg-wcsNavy-150 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                                 >
                                     Hannover &amp; Umland
                                 </button>
@@ -875,7 +902,7 @@
                         </div>
 
                         <!-- Karten-Container (ähnliche Größe wie der Monatskalender) -->
-                        <div class="relative rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-wcsNavy-900">
+                        <div class="relative rounded-2xl overflow-hidden border border-wcsNavy-200 dark:border-slate-700 bg-wcsNavy-100 dark:bg-wcsNavy-900">
                             <div
                                 id="events-map-container"
                                 class="w-full h-[360px] sm:h-[385px]"
@@ -885,14 +912,14 @@
                             <!-- Lade-Overlay während Daten aus dem Google Sheet geladen werden -->
                             <div
                                 id="map-loading-overlay"
-                                class="absolute inset-0 z-30 flex items-center justify-center bg-slate-100/80 dark:bg-wcsNavy-900/80 backdrop-blur-[2px] text-sm font-semibold text-slate-600 dark:text-slate-300"
+                                class="absolute inset-0 z-30 flex items-center justify-center bg-wcsNavy-100/85 dark:bg-wcsNavy-900/80 backdrop-blur-[2px] text-sm font-semibold text-wcsNavy-700 dark:text-slate-300"
                             >
                                 Lade...
                             </div>
                         </div>
 
                         <!-- Legende & Hinweis -->
-                        <div class="pt-2 border-t border-slate-100 dark:border-slate-700/70 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+                        <div class="pt-2 border-t border-wcsNavy-200/80 dark:border-slate-700/70 flex flex-wrap items-center justify-between gap-2 text-[11px] text-wcsNavy-500 dark:text-slate-400">
                             <div class="flex flex-wrap items-center gap-2.5">
                                 <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-wcsPink-500"></span>Party</span>
                                 <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>Kurs</span>
@@ -907,7 +934,7 @@
                 <!-- Rechte Spalte: Veranstaltungs- & Kursliste -->
                 <div id="events-list-panel" class="block lg:block lg:col-span-7 space-y-4">
                     <div class="flex items-center justify-between gap-2 px-1">
-                        <p id="results-summary-text" class="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300">
+                        <p id="results-summary-text" class="text-xs sm:text-sm font-semibold text-wcsNavy-700 dark:text-slate-300">
                             Lade...
                         </p>
                         <button
@@ -920,13 +947,13 @@
                     </div>
 
                     <!-- Mobiler Hinweis, falls im Kalender ein bestimmter Tag gefiltert wurde -->
-                    <div id="list-selected-date-banner" class="hidden lg:hidden items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-wcsPink-50 dark:bg-wcsPink-900/30 border border-wcsPink-200 dark:border-wcsPink-800 text-xs font-semibold text-wcsPink-700 dark:text-wcsPink-200">
+                    <div id="list-selected-date-banner" class="hidden lg:hidden items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-wcsPink-100/70 dark:bg-wcsPink-900/30 border border-wcsPink-300/70 dark:border-wcsPink-800 text-xs font-semibold text-wcsPink-700 dark:text-wcsPink-200">
                         <span id="list-selected-date-text"></span>
                         <button type="button" id="list-clear-date-btn" class="underline hover:no-underline cursor-pointer shrink-0">Alle Tage zeigen</button>
                     </div>
 
                     <div id="events-list-container" class="space-y-4">
-                        <div class="rounded-3xl bg-white dark:bg-wcsNavy-800/80 border border-slate-200/80 dark:border-slate-700/80 p-8 text-center text-sm text-slate-500 dark:text-slate-400">
+                        <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/80 border border-wcsNavy-200 dark:border-slate-700/80 p-8 text-center text-sm text-wcsNavy-500 dark:text-slate-400">
                             Lade...
                         </div>
                     </div>
@@ -937,43 +964,43 @@
         <!-- ================================================================
              GESCHICHTE DES WEST COAST SWING & SPOTIFY-PLAYLIST
              ================================================================ -->
-        <section id="geschichte" class="py-12 sm:py-16 bg-white dark:bg-wcsNavy-950/60 border-y border-slate-200/80 dark:border-slate-800 scroll-mt-24">
+        <section id="geschichte" class="py-12 sm:py-16 bg-wcsNavy-150/65 dark:bg-wcsNavy-950/60 border-y border-wcsNavy-200 dark:border-slate-800 scroll-mt-24">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
                 <div class="max-w-3xl space-y-2">
                     <span class="text-xs font-bold uppercase tracking-wider text-wcsPink-500">Der Tanz &amp; seine Wurzeln</span>
                     <h2 class="text-2xl sm:text-3xl font-extrabold text-wcsNavy-900 dark:text-white">
                         Was ist West Coast Swing?
                     </h2>
-                    <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <p class="text-sm sm:text-base text-wcsNavy-700 dark:text-slate-300 leading-relaxed">
                         West Coast Swing (WCS) ist ein moderner, geschmeidiger Paartanz auf einer gedachten Linie (dem „Slot“). Er lebt von kreativer Improvisation, direkter Musikalität und einem entspannten Miteinander auf der Tanzfläche.
                     </p>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <!-- Karte 1: Wurzeln & Entwicklung -->
-                    <article class="rounded-3xl bg-slate-50 dark:bg-wcsNavy-800/80 border border-slate-200/80 dark:border-slate-700/80 p-6 space-y-3">
+                    <article class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/80 border border-wcsNavy-200 dark:border-slate-700/80 shadow-sm p-6 space-y-3">
                         <div class="w-10 h-10 rounded-2xl bg-wcsNavy-800 text-white flex items-center justify-center font-extrabold text-sm">
                             01
                         </div>
                         <h3 class="text-lg font-extrabold text-wcsNavy-900 dark:text-white">Wurzeln im Lindy Hop</h3>
-                        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                        <p class="text-sm text-wcsNavy-700 dark:text-slate-300 leading-relaxed">
                             Entstanden in den 1930er- und 1940er-Jahren an der US-amerikanischen Westküste aus dem Lindy Hop (geprägt u.&nbsp;a. durch Dean Collins und Skippy Blair), entwickelte sich WCS von einem Swing-Tanz zu einem extrem vielseitigen Social Dance – seit 1988 sogar offizieller Staatstanz Kaliforniens.
                         </p>
                     </article>
 
                     <!-- Karte 2: Rolle & Social Dance -->
-                    <article class="rounded-3xl bg-slate-50 dark:bg-wcsNavy-800/80 border border-slate-200/80 dark:border-slate-700/80 p-6 space-y-3">
+                    <article class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/80 border border-wcsNavy-200 dark:border-slate-700/80 shadow-sm p-6 space-y-3">
                         <div class="w-10 h-10 rounded-2xl bg-wcsPink-500 text-white flex items-center justify-center font-extrabold text-sm">
                             02
                         </div>
                         <h3 class="text-lg font-extrabold text-wcsNavy-900 dark:text-white">Dialog statt starrer Choreo</h3>
-                        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                        <p class="text-sm text-wcsNavy-700 dark:text-slate-300 leading-relaxed">
                             Im West Coast Swing gibt es keine auswendig gelernten Folgen. Leader und Follower gestalten den Tanz gemeinsam als Gespräch zur Musik – inklusive freier Rollenwahl (All-Skate / Switch) und häufigem Partnerwechsel auf Partys.
                         </p>
                     </article>
 
                     <!-- Karte 3: Moderne Musik & 2-Klick-Spotify-Player -->
-                    <article class="rounded-3xl bg-slate-50 dark:bg-wcsNavy-800/80 border border-slate-200/80 dark:border-slate-700/80 p-6 space-y-4">
+                    <article class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/80 border border-wcsNavy-200 dark:border-slate-700/80 shadow-sm p-6 space-y-4">
                         <div class="flex items-center justify-between gap-2">
                             <div class="w-10 h-10 rounded-2xl bg-emerald-500 text-white flex items-center justify-center font-extrabold text-sm">
                                 03
@@ -983,21 +1010,21 @@
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 data-umami-event="Spotify-Playlist (Geschichte)"
-                                class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline"
+                                class="text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:underline"
                             >
                                 In Spotify öffnen ↗
                             </a>
                         </div>
 
                         <h3 class="text-lg font-extrabold text-wcsNavy-900 dark:text-white">Moderne Musik &amp; Improvisation</h3>
-                        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                        <p class="text-sm text-wcsNavy-700 dark:text-slate-300 leading-relaxed">
                             Getanzt wird zu fast allem im 4/4-Takt: aktueller Pop, R&amp;B, Funk, Soul, Blues, Acoustic-Cover oder moderner Swing. Hör direkt in unsere Community-Playlist rein:
                         </p>
 
                         <!-- Datenschutzfreundliche 2-Klick-Spotify-Einbettung -->
-                        <div id="spotify-player-wrapper" class="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-white dark:bg-wcsNavy-900">
+                        <div id="spotify-player-wrapper" class="rounded-2xl overflow-hidden border border-wcsNavy-200 dark:border-slate-700 bg-wcsNavy-100/75 dark:bg-wcsNavy-900">
                             <div id="spotify-consent-box" class="p-4 text-center space-y-2.5">
-                                <p class="text-xs text-slate-500 dark:text-slate-400">
+                                <p class="text-xs text-wcsNavy-500 dark:text-slate-400">
                                     Beim Laden des Players wird eine Verbindung zu Spotify aufgebaut.
                                 </p>
                                 <button
@@ -1018,7 +1045,7 @@
                         <button
                             type="button"
                             id="open-bpm-modal-music"
-                            class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-white dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors cursor-pointer"
+                            class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-wcsNavy-100/80 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors cursor-pointer"
                         >
                             <svg class="w-4 h-4 text-wcsPink-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h3.5l2.2-6.5 3.6 13 2.5-8.5L16.8 12H21" />
@@ -1033,7 +1060,7 @@
         <!-- ================================================================
              IMPRESSUM, DATENSCHUTZ & DIREKTKONTAKT
              ================================================================ -->
-        <section id="impressum" class="py-12 sm:py-16 bg-slate-100/80 dark:bg-wcsNavy-950/80 border-t border-slate-200/80 dark:border-slate-800 scroll-mt-24">
+        <section id="impressum" class="py-12 sm:py-16 bg-wcsNavy-100 dark:bg-wcsNavy-950/80 border-t border-wcsNavy-200 dark:border-slate-800 scroll-mt-24">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                     <!-- Linke Spalte: Impressum & Datenschutz -->
@@ -1043,7 +1070,7 @@
                             <h2 class="text-2xl font-extrabold text-wcsNavy-900 dark:text-white">Impressum &amp; Kontakt</h2>
                         </div>
 
-                        <div class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-slate-200/80 dark:border-slate-700/80 p-6 space-y-4 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                        <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 shadow-sm p-6 space-y-4 text-xs sm:text-sm text-wcsNavy-700 dark:text-slate-300 leading-relaxed">
                             <div>
                                 <h3 class="font-bold text-wcsNavy-900 dark:text-white mb-1">Angaben &amp; redaktionell Verantwortlicher gemäß § 5 DDG und § 18 Abs. 2 MStV</h3>
                                 <p>
@@ -1060,16 +1087,16 @@
                                 </p>
                             </div>
 
-                            <div class="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-700/70">
+                            <div class="space-y-2 pt-2 border-t border-wcsNavy-200/80 dark:border-slate-700/70">
                                 <h3 class="font-bold text-wcsNavy-900 dark:text-white">Datenschutz</h3>
                                 <p>
-                                    <strong class="text-slate-700 dark:text-slate-200">Veranstaltungsdaten &amp; Formulare:</strong> Die Terminübersicht wird live aus einer öffentlichen Google-Tabelle abgerufen. Wenn du freiwillig ein Formular absendest (Veranstaltung melden, WhatsApp-Beitritt oder Kontaktformular), werden deine eingegebenen Daten zur Bearbeitung über Google Apps Script verarbeitet.
+                                    <strong class="text-wcsNavy-900 dark:text-slate-200">Veranstaltungsdaten &amp; Formulare:</strong> Die Terminübersicht wird live aus einer öffentlichen Google-Tabelle abgerufen. Wenn du freiwillig ein Formular absendest (Veranstaltung melden, WhatsApp-Beitritt oder Kontaktformular), werden deine eingegebenen Daten zur Bearbeitung über Google Apps Script verarbeitet.
                                 </p>
                                 <p>
-                                    <strong class="text-slate-700 dark:text-slate-200">Zugriffsstatistiken (Umami):</strong> Zur datensparsamen Reichweitenmessung nutzt diese Webseite <em>Umami Analytics</em>. Dabei werden <strong>keine Cookies</strong> gesetzt und keine personenbezogenen Nutzerprofile erstellt; es werden lediglich anonymisierte, aggregierte Nutzungsdaten (z.&nbsp;B. Seitenaufrufe, Gerätetyp und verweisende Webseite) erfasst.
+                                    <strong class="text-wcsNavy-900 dark:text-slate-200">Zugriffsstatistiken (Umami):</strong> Zur datensparsamen Reichweitenmessung nutzt diese Webseite <em>Umami Analytics</em>. Dabei werden <strong>keine Cookies</strong> gesetzt und keine personenbezogenen Nutzerprofile erstellt; es werden lediglich anonymisierte, aggregierte Nutzungsdaten (z.&nbsp;B. Seitenaufrufe, Gerätetyp und verweisende Webseite) erfasst.
                                 </p>
                                 <p>
-                                    <strong class="text-slate-700 dark:text-slate-200">Interaktive Karte &amp; Google Maps:</strong> Zur Anzeige der regionalen Veranstaltungskarte werden Kartenkacheln über OpenStreetMap sowie bei Bedarf Adresskoordinaten über Nominatim geladen. Über die Schaltflächen „In Google Maps“ bzw. „Route“ verlässt du diese Webseite und wechselst direkt zum externen Dienst Google Maps.
+                                    <strong class="text-wcsNavy-900 dark:text-slate-200">Interaktive Karte &amp; Google Maps:</strong> Zur Anzeige der regionalen Veranstaltungskarte werden Kartenkacheln über OpenStreetMap sowie bei Bedarf Adresskoordinaten über Nominatim geladen. Über die Schaltflächen „In Google Maps“ bzw. „Route“ verlässt du diese Webseite und wechselst direkt zum externen Dienst Google Maps.
                                 </p>
                             </div>
                         </div>
@@ -1077,33 +1104,33 @@
 
                     <!-- Rechte Spalte: Kontaktformular -->
                     <div class="lg:col-span-5">
-                        <div class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-slate-200/80 dark:border-slate-700/80 p-6 space-y-4 shadow-sm">
+                        <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-6 space-y-4 shadow-sm">
                             <div>
                                 <h3 class="text-lg font-extrabold text-wcsNavy-900 dark:text-white">Direkte Nachricht senden</h3>
-                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                <p class="text-xs text-wcsNavy-500 dark:text-slate-400 mt-0.5">
                                     Fragen, Korrekturen zu einem Termin oder Anregungen zur Seite? Schreib uns gerne direkt.
                                 </p>
                             </div>
 
                             <form id="contact-form" class="space-y-3">
                                 <div>
-                                    <label for="contact-name" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Dein Name *</label>
-                                    <input type="text" id="contact-name" required class="w-full px-3.5 py-2 rounded-xl text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-wcsPink-500" />
+                                    <label for="contact-name" class="block text-xs font-semibold text-wcsNavy-800 dark:text-slate-300 mb-1">Dein Name *</label>
+                                    <input type="text" id="contact-name" required class="w-full px-3.5 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-900 dark:text-slate-100 focus:outline-none focus:border-wcsPink-500" />
                                 </div>
 
                                 <div>
-                                    <label for="contact-email" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Deine E-Mail-Adresse *</label>
-                                    <input type="email" id="contact-email" required class="w-full px-3.5 py-2 rounded-xl text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-wcsPink-500" />
+                                    <label for="contact-email" class="block text-xs font-semibold text-wcsNavy-800 dark:text-slate-300 mb-1">Deine E-Mail-Adresse *</label>
+                                    <input type="email" id="contact-email" required class="w-full px-3.5 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-900 dark:text-slate-100 focus:outline-none focus:border-wcsPink-500" />
                                 </div>
 
                                 <div>
-                                    <label for="contact-subject" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Betreff</label>
-                                    <input type="text" id="contact-subject" placeholder="z. B. Termin-Korrektur oder Frage" class="w-full px-3.5 py-2 rounded-xl text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-wcsPink-500" />
+                                    <label for="contact-subject" class="block text-xs font-semibold text-wcsNavy-800 dark:text-slate-300 mb-1">Betreff</label>
+                                    <input type="text" id="contact-subject" placeholder="z. B. Termin-Korrektur oder Frage" class="w-full px-3.5 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-900 dark:text-slate-100 placeholder-wcsNavy-500/70 dark:placeholder-slate-400 focus:outline-none focus:border-wcsPink-500" />
                                 </div>
 
                                 <div>
-                                    <label for="contact-message" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nachricht *</label>
-                                    <textarea id="contact-message" rows="3" required class="w-full px-3.5 py-2 rounded-xl text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-wcsPink-500"></textarea>
+                                    <label for="contact-message" class="block text-xs font-semibold text-wcsNavy-800 dark:text-slate-300 mb-1">Nachricht *</label>
+                                    <textarea id="contact-message" rows="3" required class="w-full px-3.5 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-900 dark:text-slate-100 focus:outline-none focus:border-wcsPink-500"></textarea>
                                 </div>
 
                                 <div id="contact-feedback" class="hidden text-xs font-semibold p-3 rounded-xl"></div>
@@ -1127,10 +1154,10 @@
     <!-- ================================================================
          FOOTER
          ================================================================ -->
-    <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-wcsNavy-900">
+    <footer class="border-t border-wcsNavy-200 dark:border-slate-800 bg-wcsNavy-50 dark:bg-wcsNavy-900">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-xl bg-white border border-slate-200 dark:border-slate-700 overflow-hidden shrink-0">
+                <div class="w-11 h-11 rounded-xl bg-white border border-wcsNavy-200 dark:border-slate-700 overflow-hidden shrink-0">
                     <img
                         data-wcs-logo="true"
                         src="https://lh3.googleusercontent.com/d/1IJL3oubfPS54iuk1KyBRGfUN5qKGZAjP"
@@ -1148,11 +1175,11 @@
                 </div>
                 <div class="text-xs sm:text-sm">
                     <p class="font-bold text-wcsNavy-800 dark:text-white">West Coast Swing Hannover &amp; Region</p>
-                    <p class="text-slate-500 dark:text-slate-400">learn global. share local. · www.wcs-hannover.de · &copy; <span id="footer-year">2026</span></p>
+                    <p class="text-wcsNavy-500 dark:text-slate-400">learn global. share local. · www.wcs-hannover.de · &copy; <span id="footer-year">2026</span></p>
                 </div>
             </div>
 
-            <div class="flex flex-wrap items-center gap-4 text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400">
+            <div class="flex flex-wrap items-center gap-4 text-xs sm:text-sm font-medium text-wcsNavy-700 dark:text-slate-400">
                 <a href="#veranstaltungen" class="hover:text-wcsPink-500 transition-colors">Veranstaltungen</a>
                 <a href="#geschichte" class="hover:text-wcsPink-500 transition-colors">Geschichte</a>
                 <a href="#impressum" class="hover:text-wcsPink-500 transition-colors">Impressum &amp; Kontakt</a>
@@ -1165,31 +1192,31 @@
          MODAL 1: VERANSTALTUNG / KURS MELDEN
          ================================================================ -->
     <div id="submit-event-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
-        <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl bg-white dark:bg-wcsNavy-800 border border-slate-200 dark:border-slate-700 shadow-2xl p-6 space-y-4">
+        <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 shadow-2xl p-6 space-y-4">
             <div class="flex items-center justify-between gap-2">
                 <div>
                     <h3 class="text-lg font-extrabold text-wcsNavy-900 dark:text-white">Veranstaltung oder Kurs melden</h3>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">Dein Vorschlag wird geprüft und anschließend im Live-Kalender freigeschaltet.</p>
+                    <p class="text-xs text-wcsNavy-500 dark:text-slate-400">Dein Vorschlag wird geprüft und anschließend im Live-Kalender freigeschaltet.</p>
                 </div>
-                <button type="button" data-close-modal="submit-event-modal" class="p-2 rounded-xl bg-slate-100 dark:bg-wcsNavy-900 text-slate-500 hover:text-slate-800 dark:hover:text-white cursor-pointer">✕</button>
+                <button type="button" data-close-modal="submit-event-modal" class="p-2 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-500 hover:text-wcsNavy-900 dark:hover:text-white cursor-pointer">✕</button>
             </div>
 
             <form id="submit-event-form" class="space-y-3">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label for="ev-title" class="block text-xs font-semibold mb-1">Titel der Veranstaltung / des Kurses *</label>
-                        <input type="text" id="ev-title" required placeholder="z. B. WCS Social Dance" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700" />
+                        <input type="text" id="ev-title" required placeholder="z. B. WCS Social Dance" class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700" />
                     </div>
                     <div>
                         <label for="ev-club" class="block text-xs font-semibold mb-1">Verein / Tanzschule / Organisator *</label>
-                        <input type="text" id="ev-club" required placeholder="z. B. SPOKUSA e.V." class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700" />
+                        <input type="text" id="ev-club" required placeholder="z. B. SPOKUSA e.V." class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700" />
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
                         <label for="ev-category" class="block text-xs font-semibold mb-1">Kategorie</label>
-                        <select id="ev-category" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700">
+                        <select id="ev-category" class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700">
                             <option value="party">Party / Social</option>
                             <option value="kurs">Kurs</option>
                             <option value="workshop">Workshop</option>
@@ -1198,18 +1225,18 @@
                     </div>
                     <div>
                         <label for="ev-date" class="block text-xs font-semibold mb-1">Datum (optional bei Kursen)</label>
-                        <input type="date" id="ev-date" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700" />
+                        <input type="date" id="ev-date" class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700" />
                     </div>
                     <div>
                         <label for="ev-schedule" class="block text-xs font-semibold mb-1">Uhrzeit / Rhythmus *</label>
-                        <input type="text" id="ev-schedule" required placeholder="z. B. 20:00 – 00:00 Uhr" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700" />
+                        <input type="text" id="ev-schedule" required placeholder="z. B. 20:00 – 00:00 Uhr" class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700" />
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label for="ev-city" class="block text-xs font-semibold mb-1">Stadt / Region</label>
-                        <select id="ev-city" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700">
+                        <select id="ev-city" class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700">
                             <option value="hannover">Hannover</option>
                             <option value="garbsen">Garbsen</option>
                             <option value="gehrden">Gehrden</option>
@@ -1224,30 +1251,30 @@
                     </div>
                     <div>
                         <label for="ev-location" class="block text-xs font-semibold mb-1">Location &amp; Adresse *</label>
-                        <input type="text" id="ev-location" required placeholder="Saal, Straße, PLZ Ort" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700" />
+                        <input type="text" id="ev-location" required placeholder="Saal, Straße, PLZ Ort" class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700" />
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label for="ev-trainers" class="block text-xs font-semibold mb-1">Trainer*innen / DJs (optional)</label>
-                        <input type="text" id="ev-trainers" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700" />
+                        <input type="text" id="ev-trainers" class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700" />
                     </div>
                     <div>
                         <label for="ev-url" class="block text-xs font-semibold mb-1">Link zur Ankündigung (optional)</label>
-                        <input type="url" id="ev-url" placeholder="https://..." class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700" />
+                        <input type="url" id="ev-url" placeholder="https://..." class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700" />
                     </div>
                 </div>
 
                 <div>
                     <label for="ev-description" class="block text-xs font-semibold mb-1">Kurze Beschreibung / Preis-Info</label>
-                    <textarea id="ev-description" rows="2" placeholder="Crashkurs vorab, Eintritt, Besonderheiten…" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700"></textarea>
+                    <textarea id="ev-description" rows="2" placeholder="Crashkurs vorab, Eintritt, Besonderheiten…" class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"></textarea>
                 </div>
 
                 <div id="submit-event-feedback" class="hidden text-xs font-semibold p-3 rounded-xl"></div>
 
                 <div class="flex items-center justify-end gap-2 pt-2">
-                    <button type="button" data-close-modal="submit-event-modal" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-wcsNavy-900 cursor-pointer">Abbrechen</button>
+                    <button type="button" data-close-modal="submit-event-modal" class="px-4 py-2 rounded-xl text-xs font-semibold bg-wcsNavy-100 dark:bg-wcsNavy-900 hover:bg-wcsNavy-150 dark:hover:bg-slate-800 cursor-pointer">Abbrechen</button>
                     <button type="submit" id="submit-event-btn" data-umami-event="Veranstaltung melden" class="px-4 py-2 rounded-xl text-xs font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white cursor-pointer">Vorschlag einreichen</button>
                 </div>
             </form>
@@ -1258,37 +1285,37 @@
          MODAL 2: WHATSAPP-COMMUNITY BEITRETEN
          ================================================================ -->
     <div id="whatsapp-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
-        <div class="w-full max-w-md rounded-3xl bg-white dark:bg-wcsNavy-800 border border-slate-200 dark:border-slate-700 shadow-2xl p-6 space-y-4">
+        <div class="w-full max-w-md rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 shadow-2xl p-6 space-y-4">
             <div class="flex items-center justify-between gap-2">
                 <div>
                     <h3 class="text-lg font-extrabold text-wcsNavy-900 dark:text-white">WhatsApp-Community Hannover</h3>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">Spontane Party-Verabredungen, Fahrgemeinschaften &amp; Infos aus der Region.</p>
+                    <p class="text-xs text-wcsNavy-500 dark:text-slate-400">Spontane Party-Verabredungen, Fahrgemeinschaften &amp; Infos aus der Region.</p>
                 </div>
-                <button type="button" data-close-modal="whatsapp-modal" class="p-2 rounded-xl bg-slate-100 dark:bg-wcsNavy-900 text-slate-500 hover:text-slate-800 dark:hover:text-white cursor-pointer">✕</button>
+                <button type="button" data-close-modal="whatsapp-modal" class="p-2 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-500 hover:text-wcsNavy-900 dark:hover:text-white cursor-pointer">✕</button>
             </div>
 
             <form id="whatsapp-join-form" class="space-y-3">
                 <div>
                     <label for="wa-name" class="block text-xs font-semibold mb-1">Dein Vor- &amp; Nachname *</label>
-                    <input type="text" id="wa-name" required class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700" />
+                    <input type="text" id="wa-name" required class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700" />
                 </div>
                 <div>
                     <label for="wa-phone" class="block text-xs font-semibold mb-1">Deine Mobilnummer (für WhatsApp) *</label>
-                    <input type="tel" id="wa-phone" required placeholder="+49 17..." class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700" />
+                    <input type="tel" id="wa-phone" required placeholder="+49 17..." class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700" />
                 </div>
                 <div>
                     <label for="wa-club" class="block text-xs font-semibold mb-1">Verein / Tanzschule / Wohnort (optional)</label>
-                    <input type="text" id="wa-club" placeholder="z. B. Hannover / SPOKUSA" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700" />
+                    <input type="text" id="wa-club" placeholder="z. B. Hannover / SPOKUSA" class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700" />
                 </div>
                 <div>
                     <label for="wa-note" class="block text-xs font-semibold mb-1">Kurze Nachricht (optional)</label>
-                    <textarea id="wa-note" rows="2" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-wcsNavy-900 border border-slate-200 dark:border-slate-700"></textarea>
+                    <textarea id="wa-note" rows="2" class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"></textarea>
                 </div>
 
                 <div id="whatsapp-feedback" class="hidden text-xs font-semibold p-3 rounded-xl"></div>
 
                 <div class="flex items-center justify-end gap-2 pt-2">
-                    <button type="button" data-close-modal="whatsapp-modal" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-wcsNavy-900 cursor-pointer">Schließen</button>
+                    <button type="button" data-close-modal="whatsapp-modal" class="px-4 py-2 rounded-xl text-xs font-semibold bg-wcsNavy-100 dark:bg-wcsNavy-900 hover:bg-wcsNavy-150 dark:hover:bg-slate-800 cursor-pointer">Schließen</button>
                     <button type="submit" id="whatsapp-submit-btn" data-umami-event="WhatsApp-Beitritt senden" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">Aufnahme anfragen</button>
                 </div>
             </form>
@@ -1299,17 +1326,17 @@
          MODAL 3: BPM-ZÄHLER (TAP-TEMPO FÜR PARTYS & TRAINING)
          ================================================================ -->
     <div id="bpm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="bpm-modal-title">
-        <div class="w-full max-w-md rounded-3xl bg-white dark:bg-wcsNavy-800 border border-slate-200 dark:border-slate-700 shadow-2xl p-5 sm:p-6 space-y-4">
+        <div class="w-full max-w-md rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 shadow-2xl p-5 sm:p-6 space-y-4">
             <div class="flex items-center justify-between gap-2">
                 <div>
                     <h3 id="bpm-modal-title" class="text-lg font-extrabold text-wcsNavy-900 dark:text-white">BPM-Zähler</h3>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">Tippe im Takt der Musik auf die Fläche.</p>
+                    <p class="text-xs text-wcsNavy-500 dark:text-slate-400">Tippe im Takt der Musik auf die Fläche.</p>
                 </div>
                 <button
                     type="button"
                     data-close-modal="bpm-modal"
                     aria-label="BPM-Zähler schließen"
-                    class="p-2 rounded-xl bg-slate-100 dark:bg-wcsNavy-900 text-slate-500 hover:text-slate-800 dark:hover:text-white cursor-pointer"
+                    class="p-2 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-500 hover:text-wcsNavy-900 dark:hover:text-white cursor-pointer"
                 >
                     ✕
                 </button>
@@ -1319,7 +1346,7 @@
             <button
                 type="button"
                 id="bpm-tap-pad"
-                class="bpm-tap-pad w-full min-h-[250px] sm:min-h-[270px] rounded-3xl bg-gradient-to-br from-slate-50 via-white to-wcsPink-50/70 dark:from-wcsNavy-900 dark:via-wcsNavy-950 dark:to-wcsNavy-900 border-2 border-wcsPink-500/40 hover:border-wcsPink-500 shadow-inner flex flex-col items-center justify-center gap-3 p-6 text-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-wcsPink-500/60"
+                class="bpm-tap-pad w-full min-h-[250px] sm:min-h-[270px] rounded-3xl bg-gradient-to-br from-wcsNavy-100 via-wcsNavy-50 to-wcsPink-50/55 dark:from-wcsNavy-900 dark:via-wcsNavy-950 dark:to-wcsNavy-900 border-2 border-wcsPink-500/40 hover:border-wcsPink-500 shadow-inner flex flex-col items-center justify-center gap-3 p-6 text-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-wcsPink-500/60"
             >
                 <span class="text-[11px] font-bold uppercase tracking-widest text-wcsPink-600 dark:text-wcsPink-400">
                     Hier im Beat tippen
@@ -1329,31 +1356,31 @@
                     <span id="bpm-value-display" class="text-7xl sm:text-8xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white tabular-nums leading-none">
                         --
                     </span>
-                    <span class="text-sm font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                    <span class="text-sm font-extrabold uppercase tracking-wider text-wcsNavy-500 dark:text-slate-500">
                         BPM
                     </span>
                 </div>
 
                 <!-- WCS-Tempo-Einordnung -->
-                <span id="bpm-groove-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-slate-200/80 dark:bg-wcsNavy-800 text-slate-600 dark:text-slate-300 transition-colors">
+                <span id="bpm-groove-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-wcsNavy-150 dark:bg-wcsNavy-800 text-wcsNavy-800 dark:text-slate-300 transition-colors">
                     Bereit zum Messen
                 </span>
 
-                <span id="bpm-tap-info" class="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                <span id="bpm-tap-info" class="text-[11px] font-medium text-wcsNavy-500 dark:text-slate-400">
                     Tippe mindestens 2× im Takt des Songs
                 </span>
             </button>
 
             <!-- Steuerung & Hinweis -->
             <div class="flex items-center justify-between gap-3 pt-1">
-                <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+                <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400 leading-snug">
                     Startet nach 2,5 Sek. Pause automatisch neu.<br />
                     <span class="hidden sm:inline">Am PC funktioniert auch die Leertaste.</span>
                 </p>
                 <button
                     type="button"
                     id="bpm-reset-btn"
-                    class="shrink-0 px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-wcsNavy-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700 transition-colors cursor-pointer"
+                    class="shrink-0 px-4 py-2 rounded-xl text-xs font-bold bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-200 hover:bg-wcsNavy-150 dark:hover:bg-slate-800 border border-wcsNavy-200 dark:border-slate-700 transition-colors cursor-pointer"
                 >
                     Zurücksetzen
                 </button>
@@ -1760,7 +1787,7 @@
                     'mobile-view-tab flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-xl text-xs transition-all cursor-pointer ' +
                     (isActive
                         ? 'font-bold bg-wcsPink-500 text-white shadow-sm'
-                        : 'font-semibold text-slate-700 dark:text-slate-200 hover:bg-white/60 dark:hover:bg-wcsNavy-900/60');
+                        : 'font-semibold text-wcsNavy-800 dark:text-slate-200 hover:bg-wcsNavy-50/75 dark:hover:bg-wcsNavy-900/60');
             });
 
             const listCountBadge = document.getElementById('mobile-tab-list-count');
@@ -1769,7 +1796,7 @@
                     'px-1.5 py-0.5 rounded-full text-[10px] font-extrabold leading-none ' +
                     (nextView === 'list'
                         ? 'bg-white/20 text-white'
-                        : 'bg-slate-300/80 dark:bg-wcsNavy-900 text-slate-700 dark:text-slate-300');
+                        : 'bg-wcsNavy-200/80 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-300');
             }
 
             const mapCountBadge = document.getElementById('mobile-tab-map-count');
@@ -1778,7 +1805,7 @@
                     'px-1.5 py-0.5 rounded-full text-[10px] font-extrabold leading-none ' +
                     (nextView === 'map'
                         ? 'bg-white/20 text-white'
-                        : 'bg-slate-300/80 dark:bg-wcsNavy-900 text-slate-700 dark:text-slate-300');
+                        : 'bg-wcsNavy-200/80 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-300');
             }
 
             const calDot = document.getElementById('mobile-tab-calendar-dot');
@@ -1867,12 +1894,12 @@
                 badge.textContent = String(activeCount);
                 badge.classList.remove('hidden');
                 if (toggleBtn) {
-                    toggleBtn.classList.add('border-wcsPink-500/70', 'bg-wcsPink-50', 'dark:bg-wcsPink-900/20');
+                    toggleBtn.classList.add('border-wcsPink-500/70', 'bg-wcsPink-100/70', 'dark:bg-wcsPink-900/20');
                 }
             } else {
                 badge.classList.add('hidden');
                 if (toggleBtn) {
-                    toggleBtn.classList.remove('border-wcsPink-500/70', 'bg-wcsPink-50', 'dark:bg-wcsPink-900/20');
+                    toggleBtn.classList.remove('border-wcsPink-500/70', 'bg-wcsPink-100/70', 'dark:bg-wcsPink-900/20');
                 }
             }
         }
@@ -2677,7 +2704,7 @@
                     selectEl.value = '';
                 }
                 if (container) {
-                    container.innerHTML = '<span class="px-3 py-1.5 rounded-xl text-xs font-medium text-slate-500 dark:text-slate-400">Lade...</span>';
+                    container.innerHTML = '<span class="px-3 py-1.5 rounded-xl text-xs font-medium text-wcsNavy-500 dark:text-slate-400">Lade...</span>';
                 }
                 return;
             }
@@ -2720,7 +2747,7 @@
                 '<button type="button" data-city="all" class="city-pill px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ' +
                 (allActive
                     ? 'bg-wcsNavy-800 text-white dark:bg-wcsPink-500'
-                    : 'bg-slate-100 dark:bg-wcsNavy-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800') +
+                    : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-200 border border-wcsNavy-200/60 dark:border-transparent hover:bg-wcsNavy-150 dark:hover:bg-slate-800') +
                 '">Alle Städte (' + state.events.length + ')</button>';
 
             cities.forEach(([cityKey, count]) => {
@@ -2730,7 +2757,7 @@
                     '<button type="button" data-city="' + escapeHtml(cityKey) + '" class="city-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ' +
                     (isActive
                         ? 'bg-wcsPink-500 text-white shadow-sm'
-                        : 'bg-slate-100 dark:bg-wcsNavy-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800') +
+                        : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-200 border border-wcsNavy-200/60 dark:border-transparent hover:bg-wcsNavy-150 dark:hover:bg-slate-800') +
                     '">' + escapeHtml(label) + ' (' + count + ')</button>';
             });
 
@@ -2750,7 +2777,7 @@
 
             if (state.isLoading) {
                 pillsContainer.innerHTML = '';
-                contentContainer.innerHTML = '<p class="text-sm text-slate-500 dark:text-slate-400">Lade...</p>';
+                contentContainer.innerHTML = '<p class="text-sm text-wcsNavy-500 dark:text-slate-400">Lade...</p>';
                 return;
             }
 
@@ -2769,7 +2796,7 @@
                 '<button type="button" data-hero-city="all" class="hero-city-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ' +
                 (state.heroCity === 'all'
                     ? 'bg-wcsNavy-800 text-white dark:bg-wcsPink-500'
-                    : 'bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-white/20') +
+                    : 'bg-wcsNavy-100 dark:bg-white/10 text-wcsNavy-800 dark:text-slate-200 hover:bg-wcsNavy-150 dark:hover:bg-white/20') +
                 '">Alle</button>';
 
             cityList.forEach((c) => {
@@ -2778,7 +2805,7 @@
                     '<button type="button" data-hero-city="' + escapeHtml(c) + '" class="hero-city-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer ' +
                     (active
                         ? 'bg-wcsPink-500 text-white shadow-sm'
-                        : 'bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-white/20') +
+                        : 'bg-wcsNavy-100 dark:bg-white/10 text-wcsNavy-800 dark:text-slate-200 hover:bg-wcsNavy-150 dark:hover:bg-white/20') +
                     '">' + escapeHtml(formatCityDisplayName(c, '')) + '</button>';
             });
 
@@ -2797,7 +2824,7 @@
                         '<p class="text-sm font-semibold text-rose-700 dark:text-rose-300">Verbindung zum Termin-Sheet aktuell unterbrochen.</p>' +
                         '<div class="flex flex-wrap gap-2">' +
                             '<button type="button" id="hero-retry-btn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-wcsPink-500 text-white hover:bg-wcsPink-600 transition-colors cursor-pointer">Erneut laden</button>' +
-                            '<a href="#veranstaltungen" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-wcsNavy-800 border border-slate-200 dark:border-slate-700">Diagnose &amp; Setup ↓</a>' +
+                            '<a href="#veranstaltungen" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700">Diagnose &amp; Setup ↓</a>' +
                         '</div>' +
                     '</div>';
                 const heroRetryBtn = document.getElementById('hero-retry-btn');
@@ -2810,7 +2837,7 @@
                 const cityLabel = state.heroCity === 'all' ? 'der Region' : formatCityDisplayName(state.heroCity, '');
                 contentContainer.innerHTML =
                     '<div class="space-y-3">' +
-                        '<p class="text-sm font-semibold text-slate-700 dark:text-slate-200">Aktuell keine Termine für ' + escapeHtml(cityLabel) + ' eingetragen.</p>' +
+                        '<p class="text-sm font-semibold text-wcsNavy-800 dark:text-slate-200">Aktuell keine Termine für ' + escapeHtml(cityLabel) + ' eingetragen.</p>' +
                         '<button type="button" id="hero-show-all-btn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-wcsPink-500 text-white hover:bg-wcsPink-600 transition-colors cursor-pointer">Alle Städte anzeigen</button>' +
                     '</div>';
                 const showAllBtn = document.getElementById('hero-show-all-btn');
@@ -2838,19 +2865,19 @@
                 '<div class="space-y-2.5">' +
                     '<div class="flex items-center justify-between gap-2">' +
                         '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ' + meta.badgeClass + '">' + escapeHtml(meta.label) + '</span>' +
-                        '<span class="text-[11px] font-semibold text-slate-400">' + (state.heroIndex + 1) + ' / ' + matching.length + '</span>' +
+                        '<span class="text-[11px] font-semibold text-wcsNavy-500 dark:text-slate-400">' + (state.heroIndex + 1) + ' / ' + matching.length + '</span>' +
                     '</div>' +
                     '<h3 class="text-base sm:text-lg font-extrabold text-wcsNavy-900 dark:text-white leading-snug">' + escapeHtml(ev.titel) + '</h3>' +
                     '<p class="text-xs font-bold text-wcsPink-600 dark:text-wcsPink-400">' + escapeHtml(dateDisplay) + '</p>' +
-                    '<p class="text-xs text-slate-600 dark:text-slate-300">' +
+                    '<p class="text-xs text-wcsNavy-700 dark:text-slate-300">' +
                         escapeHtml(ev.ort || ev.regionLabel) +
                         (ev.veranstalter ? ' · <strong>' + escapeHtml(ev.veranstalter) + '</strong>' : '') +
                     '</p>' +
                 '</div>' +
-                '<div class="pt-3 mt-3 border-t border-slate-200/70 dark:border-white/10 flex flex-wrap items-center justify-between gap-2">' +
+                '<div class="pt-3 mt-3 border-t border-wcsNavy-200/80 dark:border-white/10 flex flex-wrap items-center justify-between gap-2">' +
                     '<div class="flex items-center gap-1.5">' +
-                        '<button type="button" data-ics-id="' + escapeHtml(ev.id) + '" class="ics-export-btn px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-white dark:bg-wcsNavy-800 border border-slate-200 dark:border-slate-700 hover:border-wcsPink-500 transition-colors cursor-pointer">+ .ics Kalender</button>' +
-                        '<a href="' + escapeHtml(gcalUrl) + '" target="_blank" rel="noopener noreferrer" data-umami-event="Kalender-Export (Google)" class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-white dark:bg-wcsNavy-800 border border-slate-200 dark:border-slate-700 hover:border-wcsPink-500 transition-colors">Google Kal. ↗</a>' +
+                        '<button type="button" data-ics-id="' + escapeHtml(ev.id) + '" class="ics-export-btn px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500 transition-colors cursor-pointer">+ .ics Kalender</button>' +
+                        '<a href="' + escapeHtml(gcalUrl) + '" target="_blank" rel="noopener noreferrer" data-umami-event="Kalender-Export (Google)" class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500 transition-colors">Google Kal. ↗</a>' +
                     '</div>' +
                     (isValidHttpUrl(ev.quelle)
                         ? '<a href="' + escapeHtml(ev.quelle) + '" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-wcsPink-600 dark:text-wcsPink-400 hover:underline">Details ↗</a>'
@@ -2885,7 +2912,7 @@
                     listBannerEl.classList.add('hidden');
                     listBannerEl.classList.remove('flex');
                 }
-                gridEl.innerHTML = '<div class="col-span-7 py-14 text-center text-sm font-medium text-slate-500 dark:text-slate-400">Lade...</div>';
+                gridEl.innerHTML = '<div class="col-span-7 py-14 text-center text-sm font-medium text-wcsNavy-500 dark:text-slate-400">Lade...</div>';
                 return;
             }
 
@@ -2945,9 +2972,9 @@
                 if (isSelected) {
                     btnClasses += 'bg-wcsPink-500 text-white font-extrabold shadow-sm';
                 } else if (dayEvents.length > 0) {
-                    btnClasses += 'bg-slate-100 dark:bg-wcsNavy-900 text-wcsNavy-900 dark:text-white font-bold hover:bg-wcsPink-100 dark:hover:bg-wcsPink-900/40';
+                    btnClasses += 'bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-900 dark:text-white font-bold hover:bg-wcsPink-100 dark:hover:bg-wcsPink-900/40';
                 } else {
-                    btnClasses += 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-wcsNavy-900/60';
+                    btnClasses += 'text-wcsNavy-500 dark:text-slate-400 hover:bg-wcsNavy-100/80 dark:hover:bg-wcsNavy-900/60';
                 }
 
                 if (isToday && !isSelected) {
@@ -2992,7 +3019,7 @@
                 if (summaryEl) summaryEl.textContent = 'Lade...';
                 updateMobileTabIndicators(0);
                 container.innerHTML =
-                    '<div class="rounded-3xl bg-white dark:bg-wcsNavy-800/80 border border-slate-200/80 dark:border-slate-700/80 p-8 text-center text-sm text-slate-500 dark:text-slate-400">' +
+                    '<div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/80 border border-wcsNavy-200 dark:border-slate-700/80 p-8 text-center text-sm text-wcsNavy-500 dark:text-slate-400">' +
                         'Lade...' +
                     '</div>';
                 return;
@@ -3012,12 +3039,12 @@
                             '<p class="text-xs text-rose-700 dark:text-rose-300 leading-relaxed">' + escapeHtml(state.loadError) + '</p>' +
                         '</div>' +
 
-                        '<div class="rounded-2xl bg-white/80 dark:bg-wcsNavy-900/80 border border-rose-200/80 dark:border-rose-800/60 p-4 space-y-2.5">' +
+                        '<div class="rounded-2xl bg-wcsNavy-50/90 dark:bg-wcsNavy-900/80 border border-rose-200/80 dark:border-rose-800/60 p-4 space-y-2.5">' +
                             '<label for="quick-apps-script-input" class="block text-xs font-bold text-wcsNavy-900 dark:text-white">' +
                                 'Hinterlegte Google Apps Script Web-App-URL:' +
                             '</label>' +
                             '<div class="flex flex-col sm:flex-row gap-2">' +
-                                '<input type="url" id="quick-apps-script-input" value="' + escapeHtml(savedScriptUrl) + '" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-wcsNavy-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100" />' +
+                                '<input type="url" id="quick-apps-script-input" value="' + escapeHtml(savedScriptUrl) + '" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3 py-2 rounded-xl text-xs bg-wcsNavy-100/75 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-900 dark:text-slate-100" />' +
                                 '<button type="button" id="save-apps-script-btn" class="px-4 py-2 rounded-xl text-xs font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white transition-colors cursor-pointer shrink-0">URL testen &amp; speichern</button>' +
                             '</div>' +
                             '<p id="quick-apps-script-error" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400"></p>' +
@@ -3025,14 +3052,14 @@
 
                         '<details class="text-[11px] text-rose-700/90 dark:text-rose-300/90">' +
                             '<summary class="cursor-pointer font-semibold hover:underline">Technische Diagnose anzeigen</summary>' +
-                            '<div class="mt-2 p-3 rounded-xl bg-white/70 dark:bg-wcsNavy-900/70 font-mono leading-relaxed">' +
+                            '<div class="mt-2 p-3 rounded-xl bg-wcsNavy-50/80 dark:bg-wcsNavy-900/70 font-mono leading-relaxed">' +
                                 diagLines +
                             '</div>' +
                         '</details>' +
 
                         '<div class="flex flex-wrap items-center gap-2 pt-1">' +
                             '<button type="button" id="retry-load-btn" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-700 transition-colors cursor-pointer">Erneut versuchen</button>' +
-                            '<a href="' + escapeHtml(sheetDirectUrl) + '" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-wcsNavy-800 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-200 hover:underline">Google Sheet öffnen ↗</a>' +
+                            '<a href="' + escapeHtml(sheetDirectUrl) + '" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-200 hover:underline">Google Sheet öffnen ↗</a>' +
                         '</div>' +
                     '</div>';
 
@@ -3071,9 +3098,9 @@
 
             if (filtered.length === 0) {
                 container.innerHTML =
-                    '<div class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-slate-200/80 dark:border-slate-700/80 p-8 text-center space-y-3">' +
+                    '<div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-8 text-center space-y-3">' +
                         '<p class="text-base font-bold text-wcsNavy-900 dark:text-white">Keine Veranstaltungen für diese Filterauswahl gefunden.</p>' +
-                        '<p class="text-xs text-slate-500 dark:text-slate-400">Tipp: Setze die Filter zurück, um alle Städte und Kategorien der Region anzuzeigen.</p>' +
+                        '<p class="text-xs text-wcsNavy-500 dark:text-slate-400">Tipp: Setze die Filter zurück, um alle Städte und Kategorien der Region anzuzeigen.</p>' +
                         '<button type="button" id="empty-reset-btn" class="px-4 py-2 rounded-xl text-xs font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white transition-colors cursor-pointer">Alle Filter zurücksetzen</button>' +
                     '</div>';
                 const emptyResetBtn = document.getElementById('empty-reset-btn');
@@ -3090,18 +3117,18 @@
                 const gmapsSearchUrl = buildGoogleMapsPlaceUrl(ev.ort || formatCityDisplayName(ev.region, ev.regionLabel), null);
 
                 return (
-                    '<article class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-slate-200/80 dark:border-slate-700/80 shadow-sm hover:shadow-md transition-shadow p-5 space-y-3.5">' +
+                    '<article class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 shadow-sm hover:shadow-md transition-shadow p-5 space-y-3.5">' +
                         '<div class="flex flex-wrap items-center justify-between gap-2">' +
                             '<div class="flex flex-wrap items-center gap-2">' +
                                 '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ' + meta.badgeClass + '">' + escapeHtml(meta.label) + '</span>' +
-                                '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-wcsNavy-900 text-slate-600 dark:text-slate-300">' + escapeHtml(ev.regionLabel) + '</span>' +
+                                '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-700 dark:text-slate-300">' + escapeHtml(ev.regionLabel) + '</span>' +
                             '</div>' +
                             '<span class="text-xs font-bold text-wcsPink-600 dark:text-wcsPink-400">' + escapeHtml(dateBadge) + '</span>' +
                         '</div>' +
 
                         '<div class="space-y-1">' +
                             '<h3 class="text-base sm:text-lg font-extrabold text-wcsNavy-900 dark:text-white leading-snug">' + escapeHtml(ev.titel) + '</h3>' +
-                            '<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 dark:text-slate-300">' +
+                            '<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-wcsNavy-700 dark:text-slate-300">' +
                                 (ev.ort
                                     ? '<a href="' + escapeHtml(gmapsSearchUrl) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 hover:text-wcsPink-500 transition-colors">' +
                                         '<span>📍 ' + escapeHtml(ev.ort) + '</span>' +
@@ -3113,15 +3140,15 @@
                         '</div>' +
 
                         (ev.beschreibung
-                            ? '<p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">' + escapeHtml(ev.beschreibung) + '</p>'
+                            ? '<p class="text-xs sm:text-sm text-wcsNavy-700 dark:text-slate-300 leading-relaxed">' + escapeHtml(ev.beschreibung) + '</p>'
                             : '') +
 
-                        '<div class="pt-3 border-t border-slate-100 dark:border-slate-700/70 flex flex-wrap items-center justify-between gap-2">' +
+                        '<div class="pt-3 border-t border-wcsNavy-200/80 dark:border-slate-700/70 flex flex-wrap items-center justify-between gap-2">' +
                             '<div class="flex flex-wrap items-center gap-1.5">' +
-                                '<button type="button" data-ics-id="' + escapeHtml(ev.id) + '" class="ics-export-btn inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-wcsNavy-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer">' +
+                                '<button type="button" data-ics-id="' + escapeHtml(ev.id) + '" class="ics-export-btn inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-200 hover:bg-wcsNavy-150 dark:hover:bg-slate-800 transition-colors cursor-pointer">' +
                                     '<span>📅 Apple / Outlook (.ics)</span>' +
                                 '</button>' +
-                                '<a href="' + escapeHtml(gcalUrl) + '" target="_blank" rel="noopener noreferrer" data-umami-event="Kalender-Export (Google)" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-wcsNavy-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors">' +
+                                '<a href="' + escapeHtml(gcalUrl) + '" target="_blank" rel="noopener noreferrer" data-umami-event="Kalender-Export (Google)" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-200 hover:bg-wcsNavy-150 dark:hover:bg-slate-800 transition-colors">' +
                                     '<span>Google Kalender ↗</span>' +
                                 '</a>' +
                             '</div>' +
@@ -3169,7 +3196,7 @@
                 tab.className = 'cat-tab px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs transition-colors cursor-pointer ' +
                     (isActive
                         ? 'font-bold bg-wcsPink-500 text-white shadow-sm'
-                        : 'font-semibold bg-slate-100 dark:bg-wcsNavy-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800');
+                        : 'font-semibold bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-200 border border-wcsNavy-200/60 dark:border-transparent hover:bg-wcsNavy-150 dark:hover:bg-slate-800');
             });
         }
 
@@ -3303,7 +3330,7 @@
             if (typeof window.L === 'undefined') {
                 container.innerHTML =
                     '<div class="w-full h-full flex flex-col items-center justify-center p-6 text-center space-y-3">' +
-                        '<p class="text-sm font-semibold text-slate-700 dark:text-slate-200">Kartenansicht konnte gerade nicht geladen werden.</p>' +
+                        '<p class="text-sm font-semibold text-wcsNavy-800 dark:text-slate-200">Kartenansicht konnte gerade nicht geladen werden.</p>' +
                         '<a href="https://www.google.com/maps/@52.3759,9.7320,10z" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl text-xs font-bold bg-wcsPink-500 text-white hover:bg-wcsPink-600 transition-colors">Direkt in Google Maps öffnen ↗</a>' +
                     '</div>';
                 return;
@@ -3411,7 +3438,7 @@
                     : '';
 
                 return (
-                    '<div class="py-2 border-b border-slate-100 dark:border-slate-700/70 last:border-b-0 space-y-1">' +
+                    '<div class="py-2 border-b border-wcsNavy-200/70 dark:border-slate-700/70 last:border-b-0 space-y-1">' +
                         '<div class="flex items-center justify-between gap-2">' +
                             '<span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold ' + meta.badgeClass + '">' + escapeHtml(meta.label) + '</span>' +
                             sourceHtml +
@@ -3419,7 +3446,7 @@
                         '<p class="text-xs font-bold text-wcsNavy-900 dark:text-white leading-snug">' + escapeHtml(ev.titel) + '</p>' +
                         '<p class="text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-300">' + escapeHtml(dateLine) + '</p>' +
                         (ev.veranstalter
-                            ? '<p class="text-[11px] text-slate-500 dark:text-slate-400">' + escapeHtml(ev.veranstalter) + '</p>'
+                            ? '<p class="text-[11px] text-wcsNavy-500 dark:text-slate-400">' + escapeHtml(ev.veranstalter) + '</p>'
                             : '') +
                     '</div>'
                 );
@@ -3434,12 +3461,12 @@
                         '<p class="text-[10px] font-bold uppercase tracking-wider text-wcsPink-600 dark:text-wcsPink-400">' + escapeHtml(countLabel) + '</p>' +
                         '<p class="text-xs font-extrabold text-wcsNavy-900 dark:text-white leading-snug">' + escapeHtml(group.label) + '</p>' +
                     '</div>' +
-                    '<div class="max-h-48 overflow-y-auto pr-1 divide-y divide-slate-100 dark:divide-slate-700/70">' +
+                    '<div class="max-h-48 overflow-y-auto pr-1 divide-y divide-wcsNavy-200/70 dark:divide-slate-700/70">' +
                         eventsHtml +
                     '</div>' +
-                    '<div class="pt-2 border-t border-slate-200/80 dark:border-slate-700 flex items-center gap-1.5">' +
+                    '<div class="pt-2 border-t border-wcsNavy-200 dark:border-slate-700 flex items-center gap-1.5">' +
                         '<a href="' + escapeHtml(gmapsPlaceUrl) + '" target="_blank" rel="noopener noreferrer" data-umami-event="Google Maps (Pin)" class="flex-1 text-center px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white transition-colors" style="color:#ffffff;">Google Maps ↗</a>' +
-                        '<a href="' + escapeHtml(gmapsDirUrl) + '" target="_blank" rel="noopener noreferrer" data-umami-event="Google Maps (Route)" class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-wcsNavy-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">Route ↗</a>' +
+                        '<a href="' + escapeHtml(gmapsDirUrl) + '" target="_blank" rel="noopener noreferrer" data-umami-event="Google Maps (Route)" class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-200 hover:bg-wcsNavy-150 dark:hover:bg-slate-700 transition-colors">Route ↗</a>' +
                     '</div>' +
                 '</div>'
             );
@@ -3638,11 +3665,11 @@
         function showFeedbackBox(elId, isSuccess, message) {
             const box = document.getElementById(elId);
             if (!box) return;
-            box.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'dark:bg-emerald-950/40', 'dark:text-emerald-200', 'bg-rose-50', 'text-rose-800', 'dark:bg-rose-950/40', 'dark:text-rose-200');
+            box.classList.remove('hidden', 'bg-emerald-100/80', 'text-emerald-800', 'dark:bg-emerald-950/40', 'dark:text-emerald-200', 'bg-rose-100/80', 'text-rose-800', 'dark:bg-rose-950/40', 'dark:text-rose-200');
             if (isSuccess) {
-                box.classList.add('bg-emerald-50', 'text-emerald-800', 'dark:bg-emerald-950/40', 'dark:text-emerald-200');
+                box.classList.add('bg-emerald-100/80', 'text-emerald-800', 'dark:bg-emerald-950/40', 'dark:text-emerald-200');
             } else {
-                box.classList.add('bg-rose-50', 'text-rose-800', 'dark:bg-rose-950/40', 'dark:text-rose-200');
+                box.classList.add('bg-rose-100/80', 'text-rose-800', 'dark:bg-rose-950/40', 'dark:text-rose-200');
             }
             box.textContent = message;
         }
@@ -3743,7 +3770,7 @@
                 }
                 resetSessionTracking();
                 valueEl.textContent = '--';
-                badgeEl.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-slate-200/80 dark:bg-wcsNavy-800 text-slate-600 dark:text-slate-300 transition-colors';
+                badgeEl.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-wcsNavy-150 dark:bg-wcsNavy-800 text-wcsNavy-800 dark:text-slate-300 transition-colors';
                 badgeEl.textContent = 'Bereit zum Messen';
                 infoEl.textContent = 'Tippe mindestens 2× im Takt des Songs';
             }

@@ -2,7 +2,7 @@ Recherchiere alle aktuellen und neu angekündigten West Coast Swing (WCS) Verans
 
 Übernehme außerdem alle offiziellen WSDC-Events, die in Europa im aktuellen Jahr und im folgenden Jahr stattfinden, aus der Quelle https://www.worldsdc.com/events/ und setze dabei Spalte F (kategorie) auf „festival“ sowie Spalte P (wsdc) auf den Wert „ja“.
 
-Bereite alle neuen Einträge sowie Ergänzungen exakt nach den 18 Spalten (A–R) für das Tabellenblatt „Events“ im Google Sheet „WCS Region Hannover Events“ auf:
+Bereite alle neuen Einträge sowie Ergänzungen exakt nach den 18 Spalten (A–R; die technischen Spalten S–V `land`, `lat`, `lng`, `wiederholung` werden nicht von dir befüllt, sondern vom Apps-Script/Sync ergänzt – lass sie leer) für das Tabellenblatt „Events“ im Google Sheet „WCS Region Hannover Events“ auf:
 - A: status („prüfen“ für neue Einträge)
 - B: datum (Startdatum im Format YYYY-MM-DD oder leer bei laufenden Wochenkursen)
 - C: enddatum (Enddatum im Format YYYY-MM-DD nur bei mehrtägigen Events, z. B. „2026-06-14“; bei eintägigen Events und laufenden Kursen leer lassen)

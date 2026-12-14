@@ -1,24 +1,28 @@
 ---
 name: regression-check
-description: Prüft Änderungen an index.html der WCS Hannover Website per Code-Review und Browser-Check systematisch auf Regressionen gegen GEMINI.md.
+description: Prüft Änderungen an der WCS-Hannover-Website (v2: Vite/Preact in src/) per automatisierten Tests, Code-Review und Browser-Check systematisch auf Regressionen gegen GEMINI.md.
 ---
 
 # Regression-Check für wcs-hannover.de
 
-Führe diese Checkliste nach jeder Änderung an `index.html` (oder vor einem Commit/Push) aus, um sicherzustellen, dass keine bestehenden Features oder Design-Invarianten kaputtgehen.
+Führe diese Checkliste nach jeder Änderung an `src/`, `index.html` oder `public/` (oder vor einem Commit/Push) aus, um sicherzustellen, dass keine bestehenden Features oder Design-Invarianten kaputtgehen.
+
+## 0. Automatisierte Tests (v2, zuerst ausführen)
+
+`npm run test:all` – Vitest (Unit), Build (`tsc --noEmit && vite build`) und Playwright (`tests/regression.spec.ts`, Desktop + Mobil) müssen grün sein. Neue Invarianten aus `GEMINI.md` bei Bedarf als Playwright-/Vitest-Test ergänzen. Die folgenden manuellen Punkte gelten sinngemäß für die v2-Module unter `src/` (statt `index.html`) und werden mit `npm run preview` (Port 4173) geprüft.
 
 ## 1. Statischer Code- & Diff-Check (`git diff`)
 
-Prüfe im Diff von `index.html`:
+Prüfe im Diff (`src/lib/config.ts`, `src/components/`, `index.html`):
 
-1. **Sauberer Rahmen:** Beginnt die Datei exakt mit `<!DOCTYPE html>` und endet mit `</html>` ohne Markdown-Backticks?
+1. **Sauberer Rahmen:** Beginnt `index.html` exakt mit `<!DOCTYPE html>` und endet mit `</html>` ohne Markdown-Backticks, und baut `npm run build` fehlerfrei?
 2. **Feste IDs unverändert:** Sind `GOOGLE_SHEET_ID`, `GOOGLE_APPS_SCRIPT_URL`, `LOGO_FILE_ID`, `SPOTIFY_PLAYLIST_ID`, Umami Website-ID und die drei `localStorage`-Keys (`wcs-theme`, `wcs-geocode-cache-v1`, `wcs-apps-script-url`) unverändert?
 3. **Impressum & Tabu-Liste:** Steht exakt `Rolf Kulemann` (ohne „h“) im Impressum? Wurde keiner der 11 Tabu-Punkte aus `GEMINI.md` versehentlich eingeführt?
 4. **Tracking erhalten & mitdenken:** Sind alle `data-umami-event`-Attribute und `trackUmamiEvent()`-Aufrufe (insbesondere `BPM-Zähler öffnen`, `BPM gemessen` und alle Filter-Events) intakt, und wurden neue/geänderte Funktionen gemäß Abschnitt 5 von `GEMINI.md` mit sinnvollem Umami-Tracking versehen?
 
 ## 2. Lokaler Browser-Check (Desktop & Mobil)
 
-Starte bei Bedarf einen lokalen statischen Server (z. B. `py -m http.server 8080` unter Windows bzw. `python3 -m http.server 8080`) und prüfe `http://localhost:8080` im Browser-Agent:
+Starte bei Bedarf einen lokalen statischen Server (z. B. `py -m http.server 8080` unter Windows bzw. `npm run preview`) und prüfe `http://localhost:8080` im Browser-Agent:
 
 1. **Konsole:** Keine JavaScript-Fehler (`console.error` / uncaught exceptions) beim Laden, Filtern und Modal-Öffnen.
 2. **Ladezustand & Live-Daten:** Beim Klick auf „Aktualisieren“ zeigen alle Sheet-Bereiche kurz `Lade...`, danach erscheinen echte Live-Events (Standardfilter: `Hannover`, WSDC-Modus: `Aus`).

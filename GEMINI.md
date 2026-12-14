@@ -1,14 +1,14 @@
 # GEMINI.md – Projekt-Leitplanken für wcs-hannover.de
 
 Verbindliche Architektur-Regeln, feste IDs, Schnittstellen und Tabus für **West Coast Swing Hannover & Region** (`https://www.wcs-hannover.de/`).
-Der aktuelle Quellcode in `index.html` ist die maßgebliche technische *Single Source of Truth*; diese Datei definiert alle stabilen Invarianten, die bei Änderungen **nicht** gebrochen werden dürfen.
+Der aktuelle Quellcode auf Branch `v2` (Vite + Preact + TypeScript, siehe Abschnitt 7) ist die maßgebliche technische *Single Source of Truth*; die Legacy-Single-File-Version (`index.html` auf `main`, Tag `v1-live-backup`) gilt nur bis zum Go-Live. Diese Datei definiert alle stabilen Invarianten, die bei Änderungen **nicht** gebrochen werden dürfen. Alle Aussagen zu `index.html`, `loadEventsFromGoogleSheet` o. Ä. in den Abschnitten 1–6 gelten sinngemäß für die entsprechenden v2-Module (Abschnitt 7).
 
 ---
 
 ## 1. Architektur & Arbeitsweise
-* **Single-File- & Zero-Build-Prinzip:** Die komplette Anwendung (HTML, Tailwind-Config, CSS, Vanilla JS, Inline-SVGs) lebt in einer einzigen, autarken `index.html` ohne Node.js-/Bundler-Build (sofern nicht explizit eine separate Unterseite oder Build-Pipeline beauftragt wird).
-* **Gezielte, vollständige Edits:** Immer minimale, saubere Diffs anwenden. Niemals Platzhalter wie `// ...` oder `<!-- existing code -->` verwenden. `index.html` muss direkt mit `<!DOCTYPE html>` beginnen und sauber mit `</html>` enden (keine umschließenden Markdown-Backticks).
-* **Nur API-Key-freie Dienste:** Tailwind Play CDN, Google Fonts (`Inter`, `Plus Jakarta Sans`), Leaflet 1.9.4, OpenStreetMap (`tile.openstreetmap.org`), Nominatim (`nominatim.openstreetmap.org`).
+* **Architektur (v2):** Vite 6 + Preact + TypeScript + Tailwind CSS v4, Leaflet lokal gebündelt (kein Play-CDN). Build via `npm run build` (`tsc --noEmit && vite build`) nach `dist/`. (Das frühere Single-File-/Zero-Build-Prinzip gilt nur für das Legacy-v1 auf `main`.)
+* **Gezielte, vollständige Edits:** Immer minimale, saubere Diffs anwenden. Niemals Platzhalter wie `// ...` verwenden. Vor jedem Commit `npm run test:all` (Vitest + Build + Playwright) ausführen.
+* **Nur API-Key-freie Dienste:** Google Fonts (`Inter`, `Plus Jakarta Sans`), Leaflet 1.9.4 (lokal gebündelt), OpenStreetMap (`tile.openstreetmap.org`), Nominatim (`nominatim.openstreetmap.org`).
 * **Doku-Sync im selben Commit:** Wenn sich feste IDs, das Sheet-Datenmodell, Tracking-Events, Prüfpunkte oder bewusste Design-/Architektur-Entscheidungen ändern (z. B. lokales Hosting von Leaflet unter `assets/leaflet/`), diese `GEMINI.md` sowie betroffene Skills unter `.agents/skills/` (insbesondere `.agents/skills/regression-check/SKILL.md`) direkt im selben Commit automatisch mitaktualisieren.
 * **Sheet-Update-Prompt (`update_events_prompt.txt`):** Der Prompt für die regelmäßige Recherche-/Update-Aktion des Google Sheets liegt versioniert in `update_events_prompt.txt`. Bei jeder Bitte um ein Prompt-Update (oder wenn sich das Sheet-Schema bzw. Spaltenregeln ändern) immer direkt die aktuelle Version in `update_events_prompt.txt` schreiben, damit sie mitversioniert wird.
 * **Google-Sheet-Änderungen direkt mitpflegen (`gsheets`):** Wenn Erweiterungen der Anwendung Änderungen am Google Sheet `WCS Region Hannover Events` bedingen (z. B. neue/umorganisierte Spalten, geänderte Dropdown-Werte oder bedingte Formatierungen), immer kurz nachfragen und die Änderungen nach Freigabe direkt über das `gsheets`-Plugin im Live-Sheet mitumsetzen.
@@ -29,7 +29,7 @@ Der aktuelle Quellcode in `index.html` ist die maßgebliche technische *Single S
 
 ## 3. Datenmodell, Formulare & Browser-Storage
 * **Lese-Fallback-Kette (`loadEventsFromGoogleSheet`):** Apps Script (`doGet`) → GViz JSON/CSV → Export-/Pub-CSV → JSONP → Diagnose-UI erhalten.
-* **Tabellenblatt `Events` (exakt 18 Spalten A–R, auch für CSV-Export `wcs-hannover-veranstaltungen.csv` mit UTF-8-BOM):**
+* **Tabellenblatt `Events` (18 Spalten A–R + 4 technische Spalten S–V (`land`, `lat`, `lng`, `wiederholung`; v2), CSV-Export weiterhin nur A–R, auch für CSV-Export `wcs-hannover-veranstaltungen.csv` mit UTF-8-BOM):**
   `status`, `datum`, `enddatum`, `uhrzeit`, `titel`, `kategorie`, `region`, `regionLabel`, `ort`, `veranstalter`, `preis`, `quelle`, `beschreibung`, `id`, `hinzugefuegt_am`, `wsdc`, `website`, `anmeldung`
   * **Sichtbarkeitsregel (strikt):** Nur Zeilen mit `status === 'aktiv'` (case-insensitive) anzeigen; vergangene Termine (`(endDatum || datum) < today`) automatisch ausblenden. Mehrtages-Events nutzen primär die eigene ISO-Spalte `enddatum` (Spalte C, `YYYY-MM-DD`, mit Fallback auf Datumsangaben in `uhrzeit`) und werden über `formatEventDateDisplay()` einheitlich formatiert (z. B. `Do 10.12. – Mo 14.12.2026`).
   * **Kategorien (`kategorie`, Spalte F):** `party`, `kurs`, `workshop`, `festival` (für WSDC-Events & große Mehrtages-Festivals/Weekender; Parser akzeptiert tolerant `convention`/`weekender`/`wsdc`/`event` → `festival`) und `sonstiges`. Die Filter-Tabs bleiben schlank bei `Alle Kategorien`, `Partys`, `Kurse`, `Workshops`, `Sonstiges` (regionale Non-WSDC-Festivals erscheinen unter `Alle Kategorien` und `Workshops`). Bei WSDC-Events (`wsdc = ja`) ersetzt ein einzelnes violettes Badge `★ WSDC-Festival` das reguläre Kategorie-Badge auf Event-Cards und im Karten-Popup.
@@ -93,3 +93,13 @@ Der aktuelle Quellcode in `index.html` ist die maßgebliche technische *Single S
 9. Doppelte Impressums-Blöcke, Zusatz „West Coast Swing Community Hannover“ oder Schreibweise „Kuhlemann“ mit „h“
 10. Rückfall auf grelles `bg-white` für Body oder Karten im Hellmodus (nur die Logo-Kacheln bleiben weiß)
 11. WSDC-Auswahl/Checkbox im „Veranstaltung melden“-Formular (`#submit-event-modal`) → WSDC-Events werden nicht über das öffentliche Melde-Formular eingereicht
+
+---
+
+## 7. v2-Architektur, Tests & Betrieb (Branch `v2`)
+* **Struktur:** `index.html` (Vite-Entry) · `src/main.tsx`, `src/App.tsx` · `src/components/` (Header, Footer, HeroSection, EventsFilterBar, MonthCalendar, EventCard, CalendarExportMenu, EventMap, HistorySection, ImpressumSection, SubmitEventModal, WhatsAppModal, BpmModal, WcsLogo) · `src/lib/` (types, config, events, filter, urlState, geo, calendar, csv, forms, analytics, theme; je mit `*.test.ts`) · `public/` (CNAME, robots.txt, sitemap.xml, Google-Verifikation, `data/events.json`) · `scripts/sync-events.mjs` · `Code.gs` (Apps Script, 22 Spalten).
+* **Datenfluss:** Google Sheet → Apps Script `doGet` (`{ ok, rows }`) → `scripts/sync-events.mjs` (Geocoding via Nominatim, Cache `data/geocode-cache.json`, Fallback `CITY_COORDS`) → `public/data/events.json` → Frontend. GitHub-Workflow `.github/workflows/sync-events.yml` (alle 4 h, manuell, oder `repository_dispatch: sync-events` via Apps-Script-Menü `triggerGitHubEventsSync()`; benötigt Script-Property `GITHUB_SYNC_TOKEN`). Quelle überschreibbar über Repo-Variable `EVENTS_SOURCE_URL` (Staging-Sheet: `1TSrEBU-tJ8zASPN_MDBWx9zRodBW2AmYsgQFLWWMkPc`). Formulare (POST-Payloads aus Abschnitt 3) gehen weiterhin direkt an das Apps Script.
+* **Neue Sheet-Spalten (S–V, Staging; im Live-Sheet erst zum Go-Live nach Freigabe):** `land` (ISO-2), `lat`, `lng` (als Text mit `'`-Präfix wegen de_DE-Locale; Parser akzeptiert Komma-Dezimal, lehnt Mehrfachpunkte ab), `wiederholung`.
+* **Tests:** `npm test` (Vitest, `src/**/*.test.ts`), `npm run test:e2e` (Playwright, Projekte `desktop` 1280×900 und `mobile` 375×812, `tests/regression.spec.ts`: Soft-Navy-Hintergrund, Dark-Mode, Nav-Reihenfolge, Impressum, Tabu-Checks, WSDC-Deep-Link, Karte/Vollbild/Escape, Kalender-Menü, BPM, Melde-Formular ohne WSDC), `npm run test:all` für alles.
+* **CI/Deploy:** `.github/workflows/deploy.yml` (Tests + Build bei jedem Push; GitHub-Pages-Deploy nur bei Push auf `main`, Pages-Quelle dann „GitHub Actions“). Vorschau: Cloudflare Pages auf Branch `v2` (Build `npm run build`, Output `dist`, Node 22 via `.node-version`).
+* **Go-Live-Regel:** `main` bleibt bis zur ausdrücklichen Freigabe unangetastet; Rollback über Tag `v1-live-backup` (`10eeb00`).

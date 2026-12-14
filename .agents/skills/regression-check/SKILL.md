@@ -1,0 +1,37 @@
+---
+name: regression-check
+description: Prüft Änderungen an index.html der WCS Hannover Website per Code-Review und Browser-Check systematisch auf Regressionen gegen GEMINI.md.
+---
+
+# Regression-Check für wcs-hannover.de
+
+Führe diese Checkliste nach jeder Änderung an `index.html` (oder vor einem Commit/Push) aus, um sicherzustellen, dass keine bestehenden Features oder Design-Invarianten kaputtgehen.
+
+## 1. Statischer Code- & Diff-Check (`git diff`)
+
+Prüfe im Diff von `index.html`:
+
+1. **Sauberer Rahmen:** Beginnt die Datei exakt mit `<!DOCTYPE html>` und endet mit `</html>` ohne Markdown-Backticks?
+2. **Feste IDs unverändert:** Sind `GOOGLE_SHEET_ID`, `GOOGLE_APPS_SCRIPT_URL`, `LOGO_FILE_ID`, `SPOTIFY_PLAYLIST_ID`, Umami Website-ID und die drei `localStorage`-Keys (`wcs-theme`, `wcs-geocode-cache-v1`, `wcs-apps-script-url`) unverändert?
+3. **Impressum & Tabu-Liste:** Steht exakt `Rolf Kulemann` (ohne „h“) im Impressum? Wurde keiner der 11 Tabu-Punkte aus `GEMINI.md` versehentlich eingeführt?
+4. **Tracking erhalten:** Sind alle `data-umami-event`-Attribute und `trackUmamiEvent()`-Aufrufe (insbesondere `BPM-Zähler öffnen` und `BPM gemessen`) intakt?
+
+## 2. Lokaler Browser-Check (Desktop & Mobil)
+
+Starte bei Bedarf einen lokalen statischen Server (`python3 -m http.server 8080`) und prüfe `http://localhost:8080` im Browser-Agent:
+
+1. **Konsole:** Keine JavaScript-Fehler (`console.error` / uncaught exceptions) beim Laden, Filtern und Modal-Öffnen.
+2. **Ladezustand & Live-Daten:** Beim Klick auf „Aktualisieren“ zeigen alle Sheet-Bereiche kurz `Lade...`, danach erscheinen echte Live-Events (Standardfilter: `Hannover`).
+3. **Soft-Navy Hellmodus & Dunkelmodus:**
+   * Umschalter oben rechts wechselt sauber zwischen Soft-Navy-Hellmodus (kein grelles `#FFFFFF` auf Karten/Body, pinker Hero-Schimmer sichtbar) und Dunkelmodus.
+   * Alle 4 BPM-Buttons zeigen die pinke EKG-Linie.
+4. **Desktop-Layout (~1280 px):** Links Monatskalender + OpenStreetMap-Event-Karte (ungefiltert, Pins sichtbar), rechts Veranstaltungsliste mit je zwei separaten Kalender-Buttons (`.ics` und `Google Kalender ↗`).
+5. **Smartphone-Viewport (~390 px Breite):**
+   * Kein horizontales Überlaufen (`scrollWidth <= clientWidth`), Header-Buttons inkl. Menü-Button bleiben komplett im Viewport.
+   * Hinweisbox startet kompakt mit pinkem Balken links und klappt über „Mehr Infos & Korrekturen“ auf und wieder zu.
+   * 3er-Tab-Leiste (`Liste` / `Kalender` / `Karte`) schaltet sauber um; beim Wechsel auf `Karte` rendert Leaflet ohne graue Kacheln (`invalidateSize()`).
+6. **BPM-Zähler:** Modal öffnet sich, 4+ Klicks auf die Tap-Fläche berechnen einen plausiblen BPM-Wert samt WCS-Tempozone, „Zurücksetzen“ und `Escape` funktionieren.
+
+## 3. Doku-Sync prüfen
+
+Falls sich bewusst eine feste ID, ein Tracking-Event, das Sheet-Schema oder eine Design-Invariante geändert hat, aktualisiere `GEMINI.md` direkt mit und erwähne die Änderung im Abschlussbericht.

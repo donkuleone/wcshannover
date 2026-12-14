@@ -1,0 +1,86 @@
+# GEMINI.md – Projekt-Leitplanken für wcs-hannover.de
+
+Verbindliche Architektur-Regeln, feste IDs, Schnittstellen und Tabus für **West Coast Swing Hannover & Region** (`https://www.wcs-hannover.de/`).
+Der aktuelle Quellcode in `index.html` ist die maßgebliche technische *Single Source of Truth*; diese Datei definiert alle stabilen Invarianten, die bei Änderungen **nicht** gebrochen werden dürfen.
+
+---
+
+## 1. Architektur & Arbeitsweise
+* **Single-File- & Zero-Build-Prinzip:** Die komplette Anwendung (HTML, Tailwind-Config, CSS, Vanilla JS, Inline-SVGs) lebt in einer einzigen, autarken `index.html` ohne Node.js-/Bundler-Build (sofern nicht explizit eine separate Unterseite oder Build-Pipeline beauftragt wird).
+* **Gezielte, vollständige Edits:** Immer minimale, saubere Diffs anwenden. Niemals Platzhalter wie `// ...` oder `<!-- existing code -->` verwenden. `index.html` muss direkt mit `<!DOCTYPE html>` beginnen und sauber mit `</html>` enden (keine umschließenden Markdown-Backticks).
+* **Nur API-Key-freie Dienste:** Tailwind Play CDN, Google Fonts (`Inter`, `Plus Jakarta Sans`), Leaflet 1.9.4, OpenStreetMap (`tile.openstreetmap.org`), Nominatim (`nominatim.openstreetmap.org`).
+* **Doku-Sync im selben Commit:** Wenn sich feste IDs, das Sheet-Datenmodell, Tracking-Events oder bewusste Design-/Architektur-Entscheidungen ändern (z. B. lokales Hosting von Leaflet unter `assets/leaflet/`), diese `GEMINI.md` direkt im selben Commit mitaktualisieren.
+
+---
+
+## 2. Feste URLs & Ressourcen-IDs (nicht verändern!)
+* **Live-Domain (Canonical):** `https://www.wcs-hannover.de/`
+* **Google Sheet:** `WCS Region Hannover Events` · ID: `1o-Ch6CUqoTkhTzzBKp9yQPDUae_hh8_sQsfkmf4Atv0` · Primär-Tab: `Events`
+* **Google Apps Script Web-App-URL:** `https://script.google.com/macros/s/AKfycbydXDLN5lzdJGtC9PARLYXIBQxnrPwWcIrkj4caauq8JKeaV2DmIJYcVH_F5yWmVEA6/exec`
+* **Logo (Google Drive):** ID `1IJL3oubfPS54iuk1KyBRGfUN5qKGZAjP` · Primär-URL: `https://lh3.googleusercontent.com/d/1IJL3oubfPS54iuk1KyBRGfUN5qKGZAjP` (mehrstufiger Fallback inkl. Inline-SVG erhalten)
+* **Facebook-Gruppe:** `https://www.facebook.com/groups/wcshannover`
+* **Spreadshop:** `https://wcshannover.myspreadshop.de`
+* **Spotify-Playlist:** ID `2zIRu8PJjS73QEYPZwy9LO` · URL: `https://open.spotify.com/playlist/2zIRu8PJjS73QEYPZwy9LO?si=8BQKosc-TpiXTQK4BP0AYg&utm_source=copy-link&pi=QsrQ3DWKQS61e`
+* **Umami Analytics (cookie-frei):** Skript `https://cloud.umami.is/script.js` · Website-ID: `966cde02-2075-4589-9dbb-56fde42b4f52`
+
+---
+
+## 3. Datenmodell, Formulare & Browser-Storage
+* **Lese-Fallback-Kette (`loadEventsFromGoogleSheet`):** Apps Script (`doGet`) → GViz JSON/CSV → Export-/Pub-CSV → JSONP → Diagnose-UI erhalten.
+* **Tabellenblatt `Events` (exakt 14 Spalten A–N, auch für CSV-Export `wcs-hannover-veranstaltungen.csv` mit UTF-8-BOM):**
+  `status`, `datum`, `uhrzeit`, `titel`, `kategorie`, `region`, `regionLabel`, `ort`, `veranstalter`, `preis`, `quelle`, `beschreibung`, `id`, `hinzugefuegt_am`
+  * **Sichtbarkeitsregel (strikt):** Nur Zeilen mit `status === 'aktiv'` (case-insensitive) anzeigen; vergangene Termine (`datum < today`) automatisch ausblenden.
+  * **Sortierung:** Datierte Termine aufsteigend nach `datum` (dann `titel` DE), danach laufende Angebote ohne Datum alphabetisch nach `titel`.
+* **Tabellenblatt `WhatsApp` (6 Spalten A–F):** `status`, `eingegangen_am`, `name`, `mobilnummer`, `verein_level`, `nachricht`
+* **Formular-POST-Payloads (`postToWebApp`, `Content-Type: text/plain;charset=utf-8`, Antwort `{ ok: true }`):**
+  1. Event melden (`#submit-event-form`): `{ title, club, level, date, schedule, city, regionLabel, location, trainers, url, description }` *(ohne `action` → speichert mit Status `prüfen` in `Events` + E-Mail)*
+  2. WhatsApp-Beitritt (`#whatsapp-join-form`): `{ action: 'whatsapp_join', sheet: 'WhatsApp', name, phone, club, note }`
+  3. Kontakt (`#contact-form`): `{ action: 'contact_message', name, email, subject, message }`
+  *(Hinweis zu `Code.gs`: Deployments in Apps Script immer über „Bereitstellungen verwalten → Neue Version“ aktualisieren, damit die Web-App-URL stabil bleibt.)*
+* **`localStorage`-Keys (nicht umbenennen):** `wcs-theme`, `wcs-geocode-cache-v1`, `wcs-apps-script-url`
+
+---
+
+## 4. Verbindliche Design-, UX- & Inhalts-Invarianten
+* **Marke & Farben (Soft-Navy-Hellmodus + Dunkelmodus):**
+  * Titel `West Coast Swing Hannover & Region`, Claim `learn global. share local.`, Schriften `Inter` & `Plus Jakarta Sans`.
+  * Erweiterte `wcsNavy`-Palette: `50: #f2f5fa`, `100: #e2e8f3`, `150: #d8e1f0`, `200: #c8d3e4`, `300: #b0c0d8`, `500: #4c5c79`, `700: #212f50`, `800: #161E31`, `900: #0F1524`, `950: #090D17`. Akzent `wcsPink`: `#E83E8C` (`500`).
+  * **Soft-Navy-Hellmodus komplett:** Seitenhintergrund `bg-wcsNavy-100`, Hero & Geschichte `bg-wcsNavy-150`, Karten/Header/Footer/Filter/Kalender/Modals in gebrochenem `bg-wcsNavy-50` mit `border-wcsNavy-200` (kein grelles `#FFFFFF` auf Flächen; **nur die drei Logo-Kacheln** bleiben bewusst `bg-white`).
+  * **Hero-Schimmer:** Pinker Hintergrund-Glow oben links im Hellmodus mit gültiger Tailwind-Transparenz `bg-wcsPink-500/25` (Dunkelmodus: `dark:bg-wcsPink-500/20`).
+* **Kategorie-Farben (Badges, Kalender-Punkte & Karten-Marker einheitlich):** Party `#E83E8C`, Kurs `#0ea5e9`, Workshop `#f59e0b`, Sonstiges `#10b981`.
+* **Navigation (exakte Reihenfolge):** `Veranstaltungen`, `Geschichte`, `Impressum & Kontakt`, `Shop` (externer Link).
+* **Mobiler Header-Fix (KRITISCH):** Untertitel mobil gekürzt auf `Hannover & Region` (`· learn global. share local.` erst ab `sm:`), Markenbereich `min-w-0 flex-1` mit `truncate`, rechte Bedienleiste `shrink-0`, globales `overflow-x: clip` (erhält `position: sticky`).
+* **Hinweisbox im Veranstaltungsbereich:** Gestraffter Hinweis zur teilautomatisierten Datenerfassung mit linkem Pink-Akzentbalken (`border-l-4 border-l-wcsPink-500`), Inline-Button `#open-submit-modal-notice`; auf Smartphones (`< sm`) kompakt mit Aufklapp-Button `#toggle-content-notice-btn` („Mehr Infos & Korrekturen“ / „Weniger anzeigen“, `setContentNoticeOpen()`), ab `sm:` direkt vollständig inline sichtbar.
+* **Standard-Filter beim Seitenstart:** Stadt = `hannover` (in Highlights und Veranstaltungsbereich), Umkreis = unbegrenzt, Kategorie = `all`. „Filter zurücksetzen“ öffnet auf `all` (Alle Städte).
+* **Einheitlicher Ladezustand (`Lade...`):** Beim Start und beim Klick auf „Aktualisieren“ zeigen **alle** Sheet-abhängigen Bereiche (Status-Badge, Highlights, Städte-Dropdown/-Pills, Vereins-Dropdown, Kalender, Karte inkl. `#map-loading-overlay`, Trefferzeile & Liste) einheitlich `Lade...`.
+* **Responsive Ansicht:** Mobil (`< lg`) 3er-Tab-Leiste (`Liste` / `Kalender` / `Karte`) + kompaktes Städte-Dropdown + einklappbares „Mehr Filter“; Desktop (`lg+`) 2-Spalten-Layout (Kalender + ungefilterte Event-Karte links, Liste rechts).
+* **Event-Karte:** Zeigt ungefiltert alle aktiven Events über Leaflet + OpenStreetMap. Hellmodus-Kacheln dezent gedimmt (`brightness(0.93) contrast(0.96) saturate(0.88)`), Dunkelmodus via CSS-Invert-Filter auf `.leaflet-tile-pane`; Popups/Controls im Soft-Navy-Stil. 39 Sofort-Städte (`CITY_COORDS`) + Nominatim-Hintergrund-Geocoding (1,1 s Rate-Limit, Browser-Cache).
+* **BPM-Zähler & Button-Design:** Alle 4 BPM-Buttons im Soft-Navy-Hell-/Dunkelmodus mit **pinker EKG-Linie** (`text-wcsPink-500`). Tap-Tempo über `pointerdown` + Leertaste, gleitender Mittelwert (8 Intervalle / 9 Taps), 180 ms Entprellung, Auto-Reset nach 2,5 s.
+* **Spotify:** Datenschutzfreundlicher **2-Klick-Player** (folgt Light/Dark-Mode).
+* **Impressum (§ 5 DDG & § 18 Abs. 2 MStV):** Ein zusammengefasster Block mit exakt **Rolf Kulemann** *(ohne „h“!)*, **Passweg 3, 30659 Hannover** (ohne Vereins-/Community-Zusatz, keine öffentliche E-Mail/Telefonnummer).
+* **SEO & Strukturdaten:** Canonical + OG/Twitter + statisches JSON-LD (`WebSite`, `["Organization", "DanceGroup"]`) + dynamisches JSON-LD (`ItemList` bis 25 `DanceEvent`-Einträge). `sitemap.xml` enthält als One-Pager nur `https://www.wcs-hannover.de/`.
+
+---
+
+## 5. Umami-Tracking-Events (`trackUmamiEvent()`)
+Bestehende Event-Namen und Properties nicht ohne Rücksprache umbenennen:
+* **Shop:** `Shop (Navigation)`, `Shop (Mobil-Menü)`, `Shop (Hero)`, `Shop (Footer)`
+* **BPM-Zähler:** `BPM-Zähler öffnen` (`{ position: 'Header' | 'Mobil-Menü' | 'Hero' | 'Musik-Karte' }`), `BPM gemessen` (ab 4 Taps, einmal pro Song, `{ bpm, zone, eingabe: 'Touch/Maus' | 'Leertaste' }`)
+* **Community & Musik:** `WhatsApp-Beitritt öffnen`, `WhatsApp-Beitritt senden`, `Facebook-Gruppe`, `Spotify-Playlist`, `Spotify-Playlist (Geschichte)`, `Spotify-Player laden`
+* **Karte:** `Google Maps (Kartenübersicht)`, `Google Maps (Pin)`, `Google Maps (Route)`
+* **Export & Formulare:** `Kalender-Export (.ics)` (`{ titel }`), `Kalender-Export (Google)`, `CSV-Export` (`{ anzahl }`), `Veranstaltung melden`, `Kontaktformular senden`
+
+---
+
+## 6. Explizite Tabu-Liste (NICHT wieder einbauen!)
+1. Einsteiger-FAQ-Bereich (inkl. Links und `FAQPage`-JSON-LD)
+2. Bereich „Lokale Tanzszene / WCS in Hannover“ (`#hannover`)
+3. Hinweisbox „Community-Austausch & spontane Treffs“ unter der Event-Liste
+4. Filter „Tanzlevel“
+5. Kalender-Dropdown („In Kalender ▾“) → immer zwei separate Buttons (`.ics` und `Google Kalender ↗`)
+6. Schwarzer BPM-Button oder weißes Sinuswellen-Icon → immer Hell-/Dunkelmodus mit pinker EKG-Linie
+7. CARTO-Kartenkacheln → ausschließlich `tile.openstreetmap.org`
+8. Statische / hardcodierte Beispiel-Events im Code
+9. Öffentlicher WhatsApp-Einladungslink → Beitritt nur über `#whatsapp-modal`
+10. Doppelte Impressums-Blöcke, Zusatz „West Coast Swing Community Hannover“ oder Schreibweise „Kuhlemann“ mit „h“
+11. Rückfall auf grelles `bg-white` für Body oder Karten im Hellmodus (nur die Logo-Kacheln bleiben weiß)

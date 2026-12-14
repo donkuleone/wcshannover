@@ -9,7 +9,7 @@ Der aktuelle Quellcode in `index.html` ist die maßgebliche technische *Single S
 * **Single-File- & Zero-Build-Prinzip:** Die komplette Anwendung (HTML, Tailwind-Config, CSS, Vanilla JS, Inline-SVGs) lebt in einer einzigen, autarken `index.html` ohne Node.js-/Bundler-Build (sofern nicht explizit eine separate Unterseite oder Build-Pipeline beauftragt wird).
 * **Gezielte, vollständige Edits:** Immer minimale, saubere Diffs anwenden. Niemals Platzhalter wie `// ...` oder `<!-- existing code -->` verwenden. `index.html` muss direkt mit `<!DOCTYPE html>` beginnen und sauber mit `</html>` enden (keine umschließenden Markdown-Backticks).
 * **Nur API-Key-freie Dienste:** Tailwind Play CDN, Google Fonts (`Inter`, `Plus Jakarta Sans`), Leaflet 1.9.4, OpenStreetMap (`tile.openstreetmap.org`), Nominatim (`nominatim.openstreetmap.org`).
-* **Doku-Sync im selben Commit:** Wenn sich feste IDs, das Sheet-Datenmodell, Tracking-Events oder bewusste Design-/Architektur-Entscheidungen ändern (z. B. lokales Hosting von Leaflet unter `assets/leaflet/`), diese `GEMINI.md` direkt im selben Commit mitaktualisieren.
+* **Doku-Sync im selben Commit:** Wenn sich feste IDs, das Sheet-Datenmodell, Tracking-Events, Prüfpunkte oder bewusste Design-/Architektur-Entscheidungen ändern (z. B. lokales Hosting von Leaflet unter `assets/leaflet/`), diese `GEMINI.md` sowie betroffene Skills unter `.agents/skills/` (insbesondere `.agents/skills/regression-check/SKILL.md`) direkt im selben Commit automatisch mitaktualisieren.
 
 ---
 

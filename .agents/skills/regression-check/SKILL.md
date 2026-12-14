@@ -18,7 +18,7 @@ Prüfe im Diff von `index.html`:
 
 ## 2. Lokaler Browser-Check (Desktop & Mobil)
 
-Starte bei Bedarf einen lokalen statischen Server (`python3 -m http.server 8080`) und prüfe `http://localhost:8080` im Browser-Agent:
+Starte bei Bedarf einen lokalen statischen Server (z. B. `py -m http.server 8080` unter Windows bzw. `python3 -m http.server 8080`) und prüfe `http://localhost:8080` im Browser-Agent:
 
 1. **Konsole:** Keine JavaScript-Fehler (`console.error` / uncaught exceptions) beim Laden, Filtern und Modal-Öffnen.
 2. **Ladezustand & Live-Daten:** Beim Klick auf „Aktualisieren“ zeigen alle Sheet-Bereiche kurz `Lade...`, danach erscheinen echte Live-Events (Standardfilter: `Hannover`).
@@ -34,4 +34,4 @@ Starte bei Bedarf einen lokalen statischen Server (`python3 -m http.server 8080`
 
 ## 3. Doku-Sync prüfen
 
-Falls sich bewusst eine feste ID, ein Tracking-Event, das Sheet-Schema oder eine Design-Invariante geändert hat, aktualisiere `GEMINI.md` direkt mit und erwähne die Änderung im Abschlussbericht.
+Falls sich bewusst eine feste ID, ein Tracking-Event, das Sheet-Schema, ein Prüfpunkt oder eine Design-Invariante geändert hat, aktualisiere `GEMINI.md` sowie betroffene Skills unter `.agents/skills/` (inkl. dieser `SKILL.md`) direkt im selben Commit mit und erwähne die Änderung im Abschlussbericht.

@@ -1,0 +1,277 @@
+import { formatCityDisplayName, normalizeKey } from './geo.ts';
+import type { EventCategory, WcsEvent, WsdcRegion } from './types.ts';
+
+export type WsdcMode = 'off' | 'include' | 'only';
+export type CategoryFilter = 'all' | 'party' | 'kurs' | 'workshop' | 'sonstiges';
+
+export interface FilterState {
+  city: string;
+  wsdcCity: string;
+  category: CategoryFilter;
+  wsdcMode: WsdcMode;
+  wsdcRegion: WsdcRegion;
+  maxRadius: number | null;
+  club: string;
+  search: string;
+  selectedDate: string | null;
+}
+
+export const DEFAULT_FILTER_STATE: FilterState = {
+  city: 'hannover',
+  wsdcCity: 'all',
+  category: 'all',
+  wsdcMode: 'off',
+  wsdcRegion: 'de',
+  maxRadius: null,
+  club: 'all',
+  search: '',
+  selectedDate: null,
+};
+
+export const RESET_FILTER_STATE: FilterState = {
+  city: 'all',
+  wsdcCity: 'all',
+  category: 'all',
+  wsdcMode: 'off',
+  wsdcRegion: 'de',
+  maxRadius: null,
+  club: 'all',
+  search: '',
+  selectedDate: null,
+};
+
+export const RADIUS_OPTIONS: readonly number[] = [0, 20, 40, 70, 100, 300, 500, 1000];
+
+export function eventMatchesWsdcRegion(ev: Pick<WcsEvent, 'countryCode'>, scope: WsdcRegion): boolean {
+  if (scope === 'eu') return true;
+  const cc = (ev.countryCode || 'DE').toUpperCase();
+  if (scope === 'de') return cc === 'DE';
+  if (scope === 'dach') return cc === 'DE' || cc === 'AT' || cc === 'CH';
+  return true;
+}
+
+export function eventMatchesMaxRadius(ev: Pick<WcsEvent, 'distanceKm'>, maxRadius: number | null): boolean {
+  if (maxRadius === null) return true;
+  if (ev.distanceKm === null || ev.distanceKm === undefined) return false;
+  return ev.distanceKm <= maxRadius;
+}
+
+export function eventMatchesDate(ev: Pick<WcsEvent, 'datum' | 'endDatum'>, isoDate: string): boolean {
+  if (!ev.datum || !isoDate) return false;
+  if (ev.endDatum && ev.endDatum > ev.datum) {
+    return isoDate >= ev.datum && isoDate <= ev.endDatum;
+  }
+  return ev.datum === isoDate;
+}
+
+export function getEventDateSpan(ev: Pick<WcsEvent, 'datum' | 'endDatum'>): string[] {
+  if (!ev.datum) return [];
+  if (!ev.endDatum || ev.endDatum <= ev.datum) return [ev.datum];
+
+  const dates: string[] = [];
+  const [sy, sm, sd] = ev.datum.split('-').map(Number);
+  const [ey, em, ed] = ev.endDatum.split('-').map(Number);
+  const start = new Date(sy, sm - 1, sd);
+  const end = new Date(ey, em - 1, ed);
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return [ev.datum];
+
+  // Sicherheitsbegrenzung auf max. 31 Tage für Mehrtages-Spannen
+  for (let i = 0; i < 31 && start <= end; i++) {
+    const iso = `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, '0')}-${String(start.getDate()).padStart(2, '0')}`;
+    dates.push(iso);
+    start.setDate(start.getDate() + 1);
+  }
+  return dates;
+}
+
+function eventMatchesCategory(ev: Pick<WcsEvent, 'kategorie'>, category: CategoryFilter): boolean {
+  if (category === 'all') return true;
+  // Regionale Non-WSDC-Festivals erscheinen unter „Alle Kategorien“ und „Workshops“ (GEMINI.md)
+  if (category === 'workshop' && ev.kategorie === 'festival') return true;
+  return ev.kategorie === category;
+}
+
+function eventMatchesSearch(ev: WcsEvent, query: string): boolean {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  const haystack = [
+    ev.titel,
+    ev.ort,
+    ev.veranstalter,
+    ev.regionLabel,
+    ev.beschreibung,
+    ev.preis,
+    ev.uhrzeit,
+    ev.kategorie,
+    ev.wsdc ? 'wsdc festival' : '',
+  ]
+    .join(' ')
+    .toLowerCase();
+  return haystack.includes(q);
+}
+
+export function filterEvents(
+  events: readonly WcsEvent[],
+  state: FilterState,
+  options: { ignoreDate?: boolean } = {},
+): WcsEvent[] {
+  const ignoreDate = Boolean(options.ignoreDate);
+
+  return events.filter((ev) => {
+    if (!ignoreDate && state.selectedDate && !eventMatchesDate(ev, state.selectedDate)) {
+      return false;
+    }
+
+    if (state.club !== 'all' && ev.veranstalter !== state.club) {
+      return false;
+    }
+
+    if (!eventMatchesSearch(ev, state.search)) {
+      return false;
+    }
+
+    // Modus 1: Nur WSDC
+    if (state.wsdcMode === 'only') {
+      if (!ev.wsdc) return false;
+      if (!eventMatchesWsdcRegion(ev, state.wsdcRegion)) return false;
+      if (!eventMatchesMaxRadius(ev, state.maxRadius)) return false;
+      if (state.wsdcCity !== 'all' && ev.region !== state.wsdcCity) return false;
+      return true;
+    }
+
+    // Modus 2: + Einblenden (WSDC als Planungs-Overlay unabhängig von Stadt/Umkreis/Kategorie)
+    if (ev.wsdc) {
+      if (state.wsdcMode !== 'include') return false;
+      return eventMatchesWsdcRegion(ev, state.wsdcRegion);
+    }
+
+    // Reguläre regionale Events (in 'off' und 'include')
+    if (!eventMatchesCategory(ev, state.category)) return false;
+    if (!eventMatchesMaxRadius(ev, state.maxRadius)) return false;
+    if (state.city !== 'all' && ev.region !== state.city) return false;
+    return true;
+  });
+}
+
+export interface CityOption {
+  key: string;
+  label: string;
+  count: number;
+  distanceKm: number | null;
+}
+
+/**
+ * Liefert die verfügbaren Städte-Optionen inkl. Live-Zählern:
+ * - In 'off' / 'include': nur reguläre (nicht-WSDC) Städte, Hannover zuerst, danach nach Entfernung.
+ * - In 'only': alle WSDC-Orte im gewählten WSDC-Raum (und ggf. Umkreis), alphabetisch sortiert.
+ */
+export function buildCityOptions(events: readonly WcsEvent[], state: FilterState): CityOption[] {
+  const map = new Map<string, CityOption>();
+
+  if (state.wsdcMode === 'only') {
+    for (const ev of events) {
+      if (!ev.wsdc) continue;
+      if (!eventMatchesWsdcRegion(ev, state.wsdcRegion)) continue;
+      if (!eventMatchesMaxRadius(ev, state.maxRadius)) continue;
+      const existing = map.get(ev.region);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        map.set(ev.region, {
+          key: ev.region,
+          label: formatCityDisplayName(ev.region, ev.regionLabel),
+          count: 1,
+          distanceKm: ev.distanceKm,
+        });
+      }
+    }
+    return [...map.values()].sort((a, b) => a.label.localeCompare(b.label, 'de'));
+  }
+
+  for (const ev of events) {
+    if (ev.wsdc) continue;
+    if (!eventMatchesMaxRadius(ev, state.maxRadius)) continue;
+    const existing = map.get(ev.region);
+    if (existing) {
+      existing.count += 1;
+    } else {
+      map.set(ev.region, {
+        key: ev.region,
+        label: formatCityDisplayName(ev.region, ev.regionLabel),
+        count: 1,
+        distanceKm: ev.distanceKm,
+      });
+    }
+  }
+
+  return [...map.values()].sort((a, b) => {
+    if (a.key === 'hannover') return -1;
+    if (b.key === 'hannover') return 1;
+    const da = a.distanceKm ?? 99999;
+    const db = b.distanceKm ?? 99999;
+    if (da !== db) return da - db;
+    return a.label.localeCompare(b.label, 'de');
+  });
+}
+
+export function getWsdcRegionCounts(events: readonly WcsEvent[]): Record<WsdcRegion, number> {
+  let de = 0;
+  let dach = 0;
+  let eu = 0;
+  for (const ev of events) {
+    if (!ev.wsdc) continue;
+    eu += 1;
+    if (eventMatchesWsdcRegion(ev, 'dach')) dach += 1;
+    if (eventMatchesWsdcRegion(ev, 'de')) de += 1;
+  }
+  return { de, dach, eu };
+}
+
+export function getClubOptions(events: readonly WcsEvent[]): string[] {
+  const clubs = new Set<string>();
+  for (const ev of events) {
+    if (ev.veranstalter) clubs.add(ev.veranstalter);
+  }
+  return [...clubs].sort((a, b) => a.localeCompare(b, 'de'));
+}
+
+export function getRadiusCount(
+  events: readonly WcsEvent[],
+  state: FilterState,
+  radiusKm: number | null,
+): number {
+  const nextState: FilterState = { ...state, maxRadius: radiusKm };
+  if (state.wsdcMode === 'only') {
+    return events.filter(
+      (ev) =>
+        ev.wsdc &&
+        eventMatchesWsdcRegion(ev, state.wsdcRegion) &&
+        eventMatchesMaxRadius(ev, radiusKm),
+    ).length;
+  }
+  return events.filter(
+    (ev) => !ev.wsdc && eventMatchesCategory(ev, nextState.category) && eventMatchesMaxRadius(ev, radiusKm),
+  ).length;
+}
+
+export function getCategoryLabel(cat: EventCategory): string {
+  switch (cat) {
+    case 'party':
+      return 'Party';
+    case 'kurs':
+      return 'Kurs';
+    case 'workshop':
+      return 'Workshop';
+    case 'festival':
+      return 'Festival';
+    default:
+      return 'Sonstiges';
+  }
+}
+
+export function normalizeCityParam(raw: string | null): string {
+  if (!raw) return 'hannover';
+  const trimmed = raw.trim().toLowerCase();
+  if (trimmed === 'all' || trimmed === 'alle') return 'all';
+  return normalizeKey(trimmed) || 'hannover';
+}

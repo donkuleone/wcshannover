@@ -1,0 +1,513 @@
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { trackUmamiEvent } from '../lib/analytics.ts';
+import { downloadEventsCsv } from '../lib/csv.ts';
+import {
+  RADIUS_OPTIONS,
+  buildCityOptions,
+  getClubOptions,
+  getRadiusCount,
+  getWsdcRegionCounts,
+  type CategoryFilter,
+  type FilterState,
+  type WsdcMode,
+} from '../lib/filter.ts';
+import { formatRadiusKm } from '../lib/geo.ts';
+import type { WcsEvent, WsdcRegion } from '../lib/types.ts';
+
+interface EventsFilterBarProps {
+  events: readonly WcsEvent[];
+  filteredEvents: readonly WcsEvent[];
+  state: FilterState;
+  loading: boolean;
+  onUpdateState: (patch: Partial<FilterState>) => void;
+  onResetFilters: () => void;
+  onOpenSubmitModal?: () => void;
+}
+
+const CATEGORY_TABS: ReadonlyArray<{ key: CategoryFilter; label: string }> = [
+  { key: 'all', label: 'Alle Kategorien' },
+  { key: 'party', label: 'Partys' },
+  { key: 'kurs', label: 'Kurse' },
+  { key: 'workshop', label: 'Workshops' },
+  { key: 'sonstiges', label: 'Sonstiges' },
+];
+
+const WSDC_MODES: ReadonlyArray<{ key: WsdcMode; label: string }> = [
+  { key: 'off', label: 'Aus' },
+  { key: 'include', label: '+ Einblenden' },
+  { key: 'only', label: 'Nur WSDC' },
+];
+
+const WSDC_REGIONS: ReadonlyArray<{ key: WsdcRegion; label: string }> = [
+  { key: 'de', label: 'DE' },
+  { key: 'dach', label: 'DACH' },
+  { key: 'eu', label: 'Europa' },
+];
+
+export function EventsFilterBar({
+  events,
+  filteredEvents,
+  state,
+  loading,
+  onUpdateState,
+  onResetFilters,
+  onOpenSubmitModal,
+}: EventsFilterBarProps) {
+  const [noticeExpanded, setNoticeExpanded] = useState(false);
+  const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
+  const [wsdcCitiesExpanded, setWsdcCitiesExpanded] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+  const searchTrackTimer = useRef<number | null>(null);
+
+  const isWsdcOnly = state.wsdcMode === 'only';
+  const activeCityKey = isWsdcOnly ? state.wsdcCity : state.city;
+  const cityOptions = buildCityOptions(events, state);
+  const wsdcCounts = getWsdcRegionCounts(events);
+  const clubOptions = getClubOptions(events);
+
+  const extraFilterCount =
+    (state.maxRadius !== null ? 1 : 0) +
+    (state.club !== 'all' ? 1 : 0) +
+    (state.search.trim() ? 1 : 0);
+
+  useEffect(() => {
+    return () => {
+      if (searchTrackTimer.current !== null) window.clearTimeout(searchTrackTimer.current);
+    };
+  }, []);
+
+  const handleSearchInput = (value: string) => {
+    onUpdateState({ search: value });
+    if (searchTrackTimer.current !== null) window.clearTimeout(searchTrackTimer.current);
+    const trimmed = value.trim();
+    if (trimmed.length >= 2) {
+      searchTrackTimer.current = window.setTimeout(() => {
+        trackUmamiEvent('Filter: Suche', { suchbegriff: trimmed });
+      }, 900);
+    }
+  };
+
+  const handleSelectCity = (cityKey: string, quelle: 'Pill' | 'Dropdown') => {
+    trackUmamiEvent('Filter: Stadt', { stadt: cityKey, quelle });
+    if (isWsdcOnly) {
+      onUpdateState({ wsdcCity: cityKey });
+    } else {
+      onUpdateState({ city: cityKey });
+    }
+  };
+
+  const handleCopyShareUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      // Clipboard API unavailable
+    }
+  };
+
+  // In Nur WSDC ab > 12 Orten einklappbar, ausgewählter Ort bleibt sichtbar (GEMINI.md)
+  const shouldCollapseWsdcCities = isWsdcOnly && cityOptions.length > 12 && !wsdcCitiesExpanded;
+  const visibleCityOptions = shouldCollapseWsdcCities
+    ? cityOptions.filter((opt, idx) => idx < 12 || opt.key === activeCityKey)
+    : cityOptions;
+
+  return (
+    <div class="space-y-4">
+      {/* Kopfzeile + Aktionen (Link kopieren, CSV-Export) */}
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-wcsPink-500">
+            Live-Kalender &amp; Event-Karte
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-wcsNavy-900 dark:text-white">
+            Veranstaltungen &amp; Kurse
+          </h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleCopyShareUrl}
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 transition-colors cursor-pointer"
+          >
+            <span>{copiedLink ? '✓ Link kopiert' : 'Filter-Link kopieren'}</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={loading || filteredEvents.length === 0}
+            onClick={() => {
+              trackUmamiEvent('CSV-Export', { anzahl: filteredEvents.length });
+              downloadEventsCsv(filteredEvents);
+            }}
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 disabled:opacity-50 transition-colors cursor-pointer"
+          >
+            <span>CSV-Export ({filteredEvents.length})</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Hinweisbox (Mobil kompakt aufklappbar, ab sm: vollständig inline, mit Pink-Akzentbalken) */}
+      <div class="rounded-2xl bg-wcsNavy-150/85 dark:bg-wcsNavy-800/70 border border-wcsNavy-200 dark:border-slate-700/80 border-l-4 border-l-wcsPink-500 dark:border-l-wcsPink-500 px-3.5 sm:px-4 py-3 sm:py-3.5 flex items-start gap-2.5 sm:gap-3">
+        <svg
+          class="w-5 h-5 text-wcsPink-500 shrink-0 mt-0.5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z"
+          />
+        </svg>
+        <div class="min-w-0 flex-1 text-xs sm:text-sm text-wcsNavy-700 dark:text-slate-300 leading-relaxed">
+          <p>
+            <strong class="font-semibold text-wcsNavy-900 dark:text-white">Hinweis:</strong>{' '}
+            Termine werden{' '}
+            <strong class="font-semibold text-wcsNavy-900 dark:text-white">
+              teilautomatisiert
+            </strong>{' '}
+            aus öffentlichen Quellen (Vereine, Tanzschulen, Facebook) erfasst.
+            <span
+              id="content-notice-details"
+              class={noticeExpanded ? 'block mt-1.5 sm:mt-0 sm:inline' : 'hidden sm:inline'}
+            >
+              {' '}
+              Stimmt eine Angabe nicht, liegt das meist an der Originalquelle. Fehlende Termine oder
+              Korrekturen kannst du vorab über{' '}
+              <button
+                type="button"
+                id="open-submit-modal-notice"
+                onClick={() => onOpenSubmitModal?.()}
+                class="font-semibold text-wcsPink-600 dark:text-wcsPink-400 underline hover:no-underline cursor-pointer"
+              >
+                „Veranstaltung melden“
+              </button>{' '}
+              einreichen – noch besser ist die Pflege direkt an der Quelle, damit alles automatisch
+              aktuell bleibt.
+            </span>
+          </p>
+          <button
+            type="button"
+            id="toggle-content-notice-btn"
+            aria-expanded={noticeExpanded}
+            aria-controls="content-notice-details"
+            onClick={() => setNoticeExpanded((open) => !open)}
+            class="sm:hidden mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-wcsPink-600 dark:text-wcsPink-400 cursor-pointer"
+          >
+            {noticeExpanded ? 'Weniger anzeigen' : 'Mehr Infos & Korrekturen'}
+          </button>
+        </div>
+      </div>
+
+      {/* Haupt-Filterkarte */}
+      <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 shadow-sm p-4 sm:p-5 space-y-4">
+        {/* Zeile 1: Kategorie-Tabs + 3-Stufen WSDC-Steuerung */}
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div
+            class={`flex flex-wrap items-center gap-1.5 ${isWsdcOnly ? 'opacity-50 pointer-events-none' : ''}`}
+            aria-disabled={isWsdcOnly}
+          >
+            {CATEGORY_TABS.map((tab) => {
+              const active = state.category === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => {
+                    trackUmamiEvent('Filter: Kategorie', { kategorie: tab.key });
+                    onUpdateState({ category: tab.key });
+                  }}
+                  class={`px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-wcsPink-500 text-white shadow-sm'
+                      : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-200 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* 3-Stufen WSDC-Steuerung */}
+          <div
+            id="wsdc-mode-control"
+            class="inline-flex items-center gap-1 p-1 rounded-2xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 self-start"
+          >
+            <span class="px-2 text-[11px] font-extrabold text-violet-700 dark:text-violet-300">
+              ★ WSDC:
+            </span>
+            {WSDC_MODES.map((m) => {
+              const active = state.wsdcMode === m.key;
+              return (
+                <button
+                  key={m.key}
+                  type="button"
+                  onClick={() => {
+                    trackUmamiEvent('WSDC-Filter', { modus: m.key });
+                    onUpdateState({ wsdcMode: m.key });
+                  }}
+                  class={`px-2.5 py-1 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                    active
+                      ? m.key === 'off'
+                        ? 'bg-wcsNavy-800 dark:bg-slate-200 text-white dark:text-wcsNavy-950'
+                        : 'bg-violet-600 text-white shadow-sm'
+                      : 'text-wcsNavy-700 dark:text-slate-300 hover:text-violet-700 dark:hover:text-violet-300'
+                  }`}
+                >
+                  {m.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Violette WSDC-Kontextleiste (bei + Einblenden oder Nur WSDC) */}
+        {state.wsdcMode !== 'off' && (
+          <div
+            id="wsdc-mode-hint"
+            class="rounded-2xl bg-violet-500/10 dark:bg-violet-500/15 border border-violet-400/40 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs"
+          >
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-bold text-violet-800 dark:text-violet-200">
+                {isWsdcOnly
+                  ? 'Nur offizielle WSDC-Festivals (Kategoriefilter pausiert):'
+                  : 'WSDC-Planungs-Overlay aktiv:'}
+              </span>
+
+              <div
+                id="wsdc-region-control"
+                class="inline-flex items-center gap-1 p-0.5 rounded-xl bg-wcsNavy-50 dark:bg-wcsNavy-900 border border-violet-300/60 dark:border-violet-700/60"
+              >
+                {WSDC_REGIONS.map((r) => {
+                  const active = state.wsdcRegion === r.key;
+                  return (
+                    <button
+                      key={r.key}
+                      type="button"
+                      onClick={() => {
+                        trackUmamiEvent('WSDC-Raum', { raum: r.key, modus: state.wsdcMode });
+                        onUpdateState({ wsdcRegion: r.key, wsdcCity: 'all' });
+                      }}
+                      class={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-violet-600 text-white'
+                          : 'text-violet-800 dark:text-violet-200 hover:bg-violet-500/10'
+                      }`}
+                    >
+                      {r.label} ({wsdcCounts[r.key]})
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                trackUmamiEvent('WSDC-Filter', { modus: 'off' });
+                onUpdateState({ wsdcMode: 'off' });
+              }}
+              class="text-xs font-bold text-violet-700 dark:text-violet-300 hover:underline cursor-pointer"
+            >
+              Ausblenden ✕
+            </button>
+          </div>
+        )}
+
+        {/* Zeile 2: Städte-Filter (Mobil Dropdown + Desktop Pills) */}
+        <div class="space-y-2">
+          {/* Mobil (< sm): kompaktes Dropdown + Mehr-Filter-Button */}
+          <div class="flex sm:hidden items-center gap-2">
+            <select
+              aria-label={isWsdcOnly ? 'WSDC-Ort wählen' : 'Stadt wählen'}
+              value={activeCityKey}
+              onChange={(e) =>
+                handleSelectCity((e.target as HTMLSelectElement).value, 'Dropdown')
+              }
+              class={`flex-1 min-w-0 px-3 py-2 rounded-xl text-xs font-semibold bg-wcsNavy-100 dark:bg-wcsNavy-900 border text-wcsNavy-900 dark:text-slate-100 ${
+                isWsdcOnly
+                  ? 'border-violet-400/70 dark:border-violet-600'
+                  : 'border-wcsNavy-200 dark:border-slate-700'
+              }`}
+            >
+              <option value="all">
+                {isWsdcOnly ? 'Alle WSDC-Orte' : 'Alle Städte'} (
+                {cityOptions.reduce((sum, c) => sum + c.count, 0)})
+              </option>
+              {cityOptions.map((c) => (
+                <option key={c.key} value={c.key}>
+                  {c.label} ({c.count})
+                </option>
+              ))}
+            </select>
+
+            <button
+              type="button"
+              onClick={() => setMobileMoreOpen((o) => !o)}
+              class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 cursor-pointer"
+            >
+              <span>Mehr Filter</span>
+              {extraFilterCount > 0 && (
+                <span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-wcsPink-500 text-white text-[10px]">
+                  {extraFilterCount}
+                </span>
+              )}
+            </button>
+          </div>
+
+          {/* Desktop/Tablet (sm+): Städte-Pills */}
+          <div class="hidden sm:flex flex-wrap items-center gap-1.5">
+            {loading ? (
+              <span class="text-xs text-wcsNavy-500 dark:text-slate-400">Lade...</span>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => handleSelectCity('all', 'Pill')}
+                  class={`px-3 py-1 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+                    activeCityKey === 'all'
+                      ? isWsdcOnly
+                        ? 'bg-violet-600 text-white shadow-sm'
+                        : 'bg-wcsNavy-800 dark:bg-white text-white dark:text-wcsNavy-950 shadow-sm'
+                      : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500'
+                  }`}
+                >
+                  {isWsdcOnly ? 'Alle WSDC-Orte' : 'Alle Städte'} (
+                  {cityOptions.reduce((sum, c) => sum + c.count, 0)})
+                </button>
+
+                {visibleCityOptions.map((c) => {
+                  const active = activeCityKey === c.key;
+                  return (
+                    <button
+                      key={c.key}
+                      type="button"
+                      onClick={() => handleSelectCity(c.key, 'Pill')}
+                      class={`px-3 py-1 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+                        active
+                          ? isWsdcOnly
+                            ? 'bg-violet-600 text-white shadow-sm'
+                            : 'bg-wcsPink-500 text-white shadow-sm'
+                          : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500'
+                      }`}
+                    >
+                      {c.label} <span class="opacity-75">({c.count})</span>
+                    </button>
+                  );
+                })}
+
+                {isWsdcOnly && cityOptions.length > 12 && (
+                  <button
+                    type="button"
+                    id="toggle-wsdc-cities-btn"
+                    onClick={() => setWsdcCitiesExpanded((e) => !e)}
+                    class="px-3 py-1 rounded-full text-xs font-bold text-violet-700 dark:text-violet-300 bg-violet-500/10 hover:bg-violet-500/20 cursor-pointer"
+                  >
+                    {wsdcCitiesExpanded
+                      ? 'Weniger Orte anzeigen'
+                      : `+ ${cityOptions.length - 12} weitere Orte`}
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+
+        {/* Zeile 3: Umkreis, Verein, Suche & Zurücksetzen (Mobil in „Mehr Filter“ einklappbar) */}
+        <div
+          class={`${mobileMoreOpen ? 'grid' : 'hidden sm:grid'} grid-cols-1 sm:grid-cols-12 gap-2.5 pt-2 border-t border-wcsNavy-200/70 dark:border-slate-700/70`}
+        >
+          {/* Umkreis ab Hannover (auch in Nur WSDC voll aktiv!) */}
+          <div class="sm:col-span-3">
+            <select
+              id="radius-filter"
+              aria-label="Umkreis ab Hannover"
+              value={state.maxRadius === null ? '' : String(state.maxRadius)}
+              onChange={(e) => {
+                const raw = (e.target as HTMLSelectElement).value;
+                const nextRadius = raw === '' ? null : Number(raw);
+                trackUmamiEvent('Filter: Umkreis', {
+                  umkreis: nextRadius === null ? 'alle' : `${nextRadius} km`,
+                  modus: state.wsdcMode,
+                });
+                onUpdateState({
+                  maxRadius: nextRadius,
+                  ...(nextRadius !== null && !isWsdcOnly ? { city: 'all' } : {}),
+                });
+              }}
+              class={`w-full px-3 py-2 rounded-xl text-xs font-semibold bg-wcsNavy-100 dark:bg-wcsNavy-900 border text-wcsNavy-900 dark:text-slate-100 focus:outline-none ${
+                isWsdcOnly
+                  ? 'border-violet-400/70 dark:border-violet-600 focus:border-violet-500'
+                  : 'border-wcsNavy-200 dark:border-slate-700 focus:border-wcsPink-500'
+              }`}
+            >
+              <option value="">
+                Alle Entfernungen ({getRadiusCount(events, state, null)})
+              </option>
+              {RADIUS_OPTIONS.map((km) => (
+                <option key={km} value={String(km)}>
+                  {km === 0 ? 'Nur Hannover (0 km)' : `Bis ${formatRadiusKm(km)} ab Hannover`} (
+                  {getRadiusCount(events, state, km)})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Verein / Veranstalter */}
+          <div class="sm:col-span-3">
+            <select
+              id="club-filter"
+              aria-label="Verein oder Veranstalter"
+              value={state.club}
+              onChange={(e) => {
+                const val = (e.target as HTMLSelectElement).value;
+                trackUmamiEvent('Filter: Verein', { verein: val });
+                onUpdateState({ club: val });
+              }}
+              class="w-full px-3 py-2 rounded-xl text-xs font-semibold bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-900 dark:text-slate-100 focus:outline-none focus:border-wcsPink-500"
+            >
+              <option value="all">Alle Vereine &amp; Veranstalter</option>
+              {clubOptions.map((club) => (
+                <option key={club} value={club}>
+                  {club}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Suche */}
+          <div class="sm:col-span-4">
+            <input
+              type="search"
+              id="search-filter"
+              value={state.search}
+              onInput={(e) => handleSearchInput((e.target as HTMLInputElement).value)}
+              placeholder="Suchen nach Titel, Ort, Verein..."
+              class="w-full px-3.5 py-2 rounded-xl text-xs font-medium bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-900 dark:text-slate-100 placeholder-wcsNavy-500/70 dark:placeholder-slate-400 focus:outline-none focus:border-wcsPink-500"
+            />
+          </div>
+
+          {/* Filter zurücksetzen */}
+          <div class="sm:col-span-2">
+            <button
+              type="button"
+              onClick={() => {
+                trackUmamiEvent('Filter: Zurücksetzen');
+                onResetFilters();
+              }}
+              class="w-full px-3 py-2 rounded-xl text-xs font-bold bg-wcsNavy-150/80 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 transition-colors cursor-pointer"
+            >
+              Zurücksetzen
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

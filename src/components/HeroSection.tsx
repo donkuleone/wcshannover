@@ -1,11 +1,10 @@
 import { useMemo, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
-import { CATEGORY_COLORS, SITE_CONFIG } from '../lib/config.ts';
-import { formatEventDateDisplay, getEventLinks } from '../lib/events.ts';
-import { getCategoryLabel } from '../lib/filter.ts';
+import { SITE_CONFIG } from '../lib/config.ts';
 import { formatCityDisplayName } from '../lib/geo.ts';
 import type { WcsEvent } from '../lib/types.ts';
 import type { CalendarArea } from './CalendarExportMenu.tsx';
+import { HERO_VARIANTS, HeroHighlights, readHeroVariant, type HeroVariant } from './HeroHighlights.tsx';
 import { WcsLogo } from './WcsLogo.tsx';
 
 interface HeroSectionProps {
@@ -24,6 +23,18 @@ export function HeroSection({
   onOpenBpmModal,
 }: HeroSectionProps) {
   const [heroCity, setHeroCity] = useState<string>('hannover');
+  const [variant, setVariant] = useState<HeroVariant>(readHeroVariant);
+
+  const changeVariant = (v: HeroVariant) => {
+    setVariant(v);
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set('hero', v);
+      window.history.replaceState(null, '', url);
+    } catch {
+      /* ignorieren */
+    }
+  };
 
   const regionalDatedEvents = useMemo(
     () => events.filter((ev) => !ev.wsdc && Boolean(ev.datum)),
@@ -65,7 +76,7 @@ export function HeroSection({
       effectiveCity === 'all'
         ? regionalDatedEvents
         : regionalDatedEvents.filter((ev) => ev.region === effectiveCity);
-    return matching.slice(0, 3);
+    return matching.slice(0, 9);
   }, [regionalDatedEvents, effectiveCity]);
 
   return (
@@ -207,6 +218,28 @@ export function HeroSection({
                 </select>
               </div>
 
+              {/* TEMPORÄR: Varianten-Umschalter zum Testen (vor Go-Live entfernen) */}
+              <div
+                id="hero-variant-switch"
+                class="flex flex-wrap items-center gap-1.5 rounded-xl border border-dashed border-wcsPink-500/60 px-2 py-1.5 text-[11px]"
+              >
+                <span class="font-bold text-wcsPink-600 dark:text-wcsPink-400">Test-Variante:</span>
+                {HERO_VARIANTS.map((v) => (
+                  <button
+                    key={v.key}
+                    type="button"
+                    title={v.hint}
+                    onClick={() => changeVariant(v.key)}
+                    class={`px-2 py-0.5 rounded-lg font-bold cursor-pointer border ${variant === v.key ? 'bg-wcsPink-500 text-white border-wcsPink-500' : 'bg-wcsNavy-50 dark:bg-wcsNavy-800 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100'}`}
+                  >
+                    {v.label}
+                  </button>
+                ))}
+                <span class="text-wcsNavy-500 dark:text-slate-400 w-full sm:w-auto">
+                  {HERO_VARIANTS.find((v) => v.key === variant)?.hint}
+                </span>
+              </div>
+
               {loading ? (
                 <p class="text-xs text-wcsNavy-500 dark:text-slate-400 py-4 text-center">Lade...</p>
               ) : highlights.length === 0 ? (
@@ -223,101 +256,11 @@ export function HeroSection({
                   )}
                 </div>
               ) : (
-                <div class="space-y-2.5">
-                  {highlights.map((ev) => {
-                    const links = getEventLinks(ev);
-                    const wsdcFlag = ev.wsdc ? 'ja' : 'nein';
-                    return (
-                      <div
-                        key={ev.id}
-                        class="rounded-2xl bg-wcsNavy-100/75 dark:bg-wcsNavy-900/80 border border-wcsNavy-200/80 dark:border-slate-700/70 p-3.5 space-y-2"
-                      >
-                        <div class="flex items-center justify-between gap-2">
-                          <span
-                            class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold text-white"
-                            style={{ backgroundColor: CATEGORY_COLORS[ev.kategorie] }}
-                          >
-                            {getCategoryLabel(ev.kategorie)}
-                          </span>
-                          <span class="text-[11px] font-semibold text-wcsNavy-500 dark:text-slate-400 truncate">
-                            {formatEventDateDisplay(ev)}
-                          </span>
-                        </div>
-
-                        <p class="text-xs sm:text-sm font-bold text-wcsNavy-900 dark:text-white leading-snug">
-                          {ev.titel}
-                        </p>
-
-                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                          <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
-                            {links.quelle && (
-                              <a
-                                href={links.quelle}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                onClick={() =>
-                                  trackUmamiEvent('Event-Link', {
-                                    typ: 'quelle',
-                                    bereich: 'Highlight',
-                                    wsdc: wsdcFlag,
-                                  })
-                                }
-                                class="text-wcsNavy-500 dark:text-slate-400 hover:text-wcsPink-500"
-                              >
-                                Quelle ↗
-                              </a>
-                            )}
-                            {links.website && (
-                              <a
-                                href={links.website}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                onClick={() =>
-                                  trackUmamiEvent('Event-Link', {
-                                    typ: 'website',
-                                    bereich: 'Highlight',
-                                    wsdc: wsdcFlag,
-                                  })
-                                }
-                                class="px-2 py-0.5 rounded-lg border border-wcsNavy-200 dark:border-slate-600 bg-wcsNavy-50 dark:bg-wcsNavy-800 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500"
-                              >
-                                Website ↗
-                              </a>
-                            )}
-                            {links.anmeldung && (
-                              <a
-                                href={links.anmeldung}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                onClick={() =>
-                                  trackUmamiEvent('Event-Link', {
-                                    typ: 'anmeldung',
-                                    bereich: 'Highlight',
-                                    wsdc: wsdcFlag,
-                                  })
-                                }
-                                class="px-2 py-0.5 rounded-lg bg-wcsPink-500 hover:bg-wcsPink-600 text-white"
-                              >
-                                Anmeldung ↗
-                              </a>
-                            )}
-                          </div>
-
-                          <button
-                            type="button"
-                            onClick={(e) =>
-                              onOpenCalendarMenu(ev, 'Highlight', e.currentTarget)
-                            }
-                            class="calendar-menu-btn inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 cursor-pointer"
-                          >
-                            <span>Zum Kalender</span>
-                            <span class="wcs-cal-chevron text-[10px]">▾</span>
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
+                <HeroHighlights
+                  variant={variant}
+                  events={highlights}
+                  onOpenCalendarMenu={onOpenCalendarMenu}
+                />
               )}
             </div>
           </div>

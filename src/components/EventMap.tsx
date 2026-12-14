@@ -278,7 +278,7 @@ export function EventMap({
     return () => window.clearTimeout(timer);
   }, [isVisible, expanded]);
 
-  // Escape schließt Vollbild-Ansicht
+  // Escape schließt Vollbild-Ansicht (Capture-Phase, damit Leaflet Escape nicht abfängt)
   useEffect(() => {
     if (!expanded) return;
     const onKey = (e: KeyboardEvent) => {
@@ -287,8 +287,8 @@ export function EventMap({
         setExpanded(false);
       }
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
   }, [expanded]);
 
   // Marker + Umkreis-Kreis synchronisieren & Zoom anpassen

@@ -1,0 +1,147 @@
+import { expect, test } from '@playwright/test';
+
+test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md)', () => {
+  test('lädt fehlerfrei, Soft-Navy-Hellmodus aktiv, kein horizontaler Überlauf', async ({ page }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#veranstaltungen')).toBeVisible();
+    await expect(page.locator('#veranstaltungen article').first()).toBeVisible({ timeout: 10_000 });
+
+    // Kein horizontaler Überlauf (kritisch besonders auf 375px Smartphones)
+    const overflow = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    }));
+    expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth);
+
+    // Soft-Navy-Hellmodus (kein grelles #ffffff auf dem Body!)
+    const bodyBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    expect(bodyBg).not.toBe('rgb(255, 255, 255)');
+    expect(bodyBg).toBe('rgb(226, 232, 243)'); // #e2e8f3 = wcsNavy-100
+
+    expect(pageErrors).toEqual([]);
+  });
+
+  test('Dark-Mode-Umschalter speichert wcs-theme in localStorage', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.locator('#theme-toggle-btn').click();
+
+    await expect(page.locator('html')).toHaveClass(/dark/);
+    const stored = await page.evaluate(() => localStorage.getItem('wcs-theme'));
+    expect(stored).toBe('dark');
+
+    // Nach Reload bleibt Dark Mode aktiv
+    await page.reload();
+    await expect(page.locator('html')).toHaveClass(/dark/);
+  });
+
+  test('Navigation, Impressum (§ 5 DDG) und Tabu-Liste (GEMINI.md) stimmen exakt', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+
+    // Exakte Reihenfolge der Navigation im Footer (immer sichtbar auf Mobil & Desktop)
+    const footerNavLabels = await page.locator('footer a').allTextContents();
+    expect(footerNavLabels.map((t) => t.trim())).toEqual([
+      'Veranstaltungen',
+      'Geschichte',
+      'Impressum & Kontakt',
+      'Shop',
+    ]);
+
+    // Exaktes Impressum (ohne „h“ in Kulemann!)
+    const impressumText = await page.locator('#impressum').innerText();
+    expect(impressumText).toContain('Rolf Kulemann');
+    expect(impressumText).toContain('Passweg 3');
+    expect(impressumText).toContain('30659 Hannover');
+    expect(impressumText).not.toContain('Kuhlemann');
+
+    // Tabu-Prüfungen
+    const bodyHtml = await page.content();
+    expect(bodyHtml).not.toContain('chat.whatsapp.com'); // Tabu #8: kein öffentlicher WhatsApp-Link
+    expect(bodyHtml).not.toContain('FAQPage'); // Tabu #1: kein Einsteiger-FAQ
+    await expect(page.locator('#hannover')).toHaveCount(0); // Tabu #2: kein #hannover Bereich
+    expect(bodyHtml).not.toContain('Tanzlevel'); // Tabu #4: kein Tanzlevel-Filter
+
+    // 2-Klick-Spotify: initial KEIN Spotify-Iframe geladen
+    await expect(page.locator('#spotify-consent-box')).toBeVisible();
+    await expect(page.locator('#spotify-embed-iframe')).toHaveCount(0);
+  });
+
+  test('WSDC-Modus, URL-State Deep-Link & Filter funktionieren', async ({ page }) => {
+    await page.goto('/?wsdc=only&region=dach&radius=500', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#wsdc-mode-hint')).toBeVisible();
+    await expect(page.locator('#wsdc-region-control')).toContainText('DACH');
+    await expect(page.locator('#veranstaltungen article').first()).toBeVisible();
+
+    // WSDC-Events zeigen einzelnes violettes ★ WSDC-Festival Badge
+    await expect(page.locator('#veranstaltungen article').first()).toContainText('★ WSDC-Festival');
+
+    // Umschalten auf Aus aktualisiert die URL
+    await page.locator('#wsdc-mode-control button', { hasText: 'Aus' }).click();
+    await expect(page.locator('#wsdc-mode-hint')).toHaveCount(0);
+    expect(page.url()).not.toContain('wsdc=only');
+  });
+
+  test('Event-Karte rendert Pins & Vollbild-Modus schließt mit Escape', async ({ page, isMobile }) => {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    if (isMobile) {
+      await page.locator('#mobile-tab-map').click();
+    }
+
+    await expect(page.locator('#events-map-container.leaflet-container')).toBeVisible({
+      timeout: 10_000,
+    });
+    await expect(page.locator('#events-map-container .wcs-map-pin').first()).toBeVisible({
+      timeout: 10_000,
+    });
+
+    // Vollbild öffnen & mit Escape schließen
+    await page.locator('#map-expand-btn').click();
+    await expect(page.locator('#event-karte')).toHaveClass(/wcs-map-card-expanded/);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#event-karte')).not.toHaveClass(/wcs-map-card-expanded/);
+  });
+
+  test('Kalender-Menü, BPM-Zähler & Event-Meldeformular (ohne WSDC-Auswahl) funktionieren', async ({
+    page,
+  }) => {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#veranstaltungen article').first()).toBeVisible();
+
+    // Zum Kalender Menü öffnen & schließen
+    await page.locator('#veranstaltungen .calendar-menu-btn').first().click();
+    await expect(page.locator('#calendar-export-menu')).toBeVisible();
+    await expect(page.locator('#calendar-export-menu')).toContainText('Apple Kalender (.ics)');
+    await expect(page.locator('#calendar-export-menu')).toContainText('Google Kalender ↗');
+    await expect(async () => {
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#calendar-export-menu')).toHaveCount(0, { timeout: 500 });
+    }).toPass({ timeout: 5000 });
+
+    // BPM-Zähler: öffnen, 4x tippen, BPM wird berechnet
+    await page.locator('#open-bpm-modal-nav').click();
+    await expect(page.locator('#bpm-modal')).toBeVisible();
+    const pad = page.locator('#bpm-tap-pad');
+    for (let i = 0; i < 4; i++) {
+      await pad.dispatchEvent('pointerdown');
+      if (i < 3) await page.waitForTimeout(300);
+    }
+    const bpmText = await page.locator('#bpm-value-display').innerText();
+    expect(Number(bpmText)).toBeGreaterThan(60);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#bpm-modal')).toHaveCount(0);
+
+    // Event-Meldeformular: öffnen (Desktop Nav oder Hinweisbox) -> KEINE WSDC-Checkbox (Tabu #11)
+    const navSubmit = page.locator('#open-submit-modal-nav');
+    if (await navSubmit.isVisible()) {
+      await navSubmit.click();
+    } else {
+      await page.locator('#mobile-menu-btn').click();
+      await page.locator('#open-submit-modal-mobile').click();
+    }
+    await expect(page.locator('#submit-event-modal')).toBeVisible();
+    const modalText = await page.locator('#submit-event-modal').innerText();
+    expect(modalText).not.toMatch(/wsdc/i);
+  });
+});

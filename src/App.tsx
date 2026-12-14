@@ -198,6 +198,7 @@ export function App() {
             ).map((tab) => (
               <button
                 key={tab.key}
+                id={`mobile-tab-${tab.key}`}
                 type="button"
                 onClick={() => handleSelectMobileView(tab.key)}
                 class={`py-2 px-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${

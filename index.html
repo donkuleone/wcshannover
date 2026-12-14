@@ -257,6 +257,22 @@
             max-width: 280px;
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
         }
+        /* Statische Basis-Styles für Karten-Popups: verhindert, dass Leaflet vor dem asynchronen
+           Tailwind-Play-CDN-Compile eine unbegrenzte Listen-Höhe misst und die Karte weit nach Norden verschiebt */
+        #events-map-container .wcs-popup-body {
+            padding: 0.875rem;
+        }
+        #events-map-container .wcs-popup-events-scroll {
+            max-height: 12rem;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            padding-right: 0.25rem;
+        }
+        @media (min-width: 640px) {
+            #events-map-container .wcs-popup-events-scroll {
+                max-height: 15rem;
+            }
+        }
         html:not(.dark) #events-map-container .leaflet-popup-content-wrapper,
         html:not(.dark) #events-map-container .leaflet-popup-tip {
             background-color: #f2f5fa;
@@ -307,6 +323,11 @@
             text-decoration: none;
             cursor: pointer;
             transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+        }
+        #events-map-container .leaflet-popup-content .wcs-popup-geo-btn svg {
+            width: 0.75rem;
+            height: 0.75rem;
+            flex-shrink: 0;
         }
         html:not(.dark) #events-map-container .leaflet-popup-content .wcs-popup-geo-btn {
             background-color: #e2e8f3;
@@ -2036,6 +2057,7 @@
             mapEventToGroupKey: {},
             mapExpanded: false,
             mapUserInteracted: false,
+            mapPendingGeocodeRefresh: false,
             geocodeCache: {},
             geocodeQueueActive: false,
             onBpmModalClose: null
@@ -2441,14 +2463,14 @@
                 requestAnimationFrame(() => {
                     if (!state.mapInstance) return;
                     state.mapInstance.invalidateSize();
-                    if (!state.mapUserInteracted && !state.isLoading) {
+                    if (!state.mapUserInteracted && !state.isLoading && !isMapPopupOpen()) {
                         fitMapToEvents(false);
                     }
                 });
                 setTimeout(() => {
                     if (state.mapInstance) {
                         state.mapInstance.invalidateSize();
-                        if (!state.mapUserInteracted && !state.isLoading) {
+                        if (!state.mapUserInteracted && !state.isLoading && !isMapPopupOpen()) {
                             fitMapToEvents(false);
                         }
                     }
@@ -4616,6 +4638,15 @@
             } catch (err) {}
         }
 
+        function isMapPopupOpen() {
+            return Boolean(
+                state.mapInstance &&
+                state.mapInstance._popup &&
+                typeof state.mapInstance._popup.isOpen === 'function' &&
+                state.mapInstance._popup.isOpen()
+            );
+        }
+
         function initEventsMap() {
             const container = document.getElementById('events-map-container');
             if (!container) return;
@@ -4667,6 +4698,10 @@
                 map.on('popupclose', () => {
                     container.classList.remove('wcs-map-popup-open');
                     closeCalendarExportMenu();
+                    if (state.mapPendingGeocodeRefresh && !state.isLoading) {
+                        state.mapPendingGeocodeRefresh = false;
+                        renderEventsMap(false);
+                    }
                 });
                 map.on('moveend zoomend', updateGoogleMapsJumpLink);
                 updateGoogleMapsJumpLink();
@@ -4677,7 +4712,7 @@
                         const isVisible = container.offsetWidth > 0 && container.offsetHeight > 0;
                         if (state.mapInstance && isVisible) {
                             state.mapInstance.invalidateSize();
-                            if (wasHidden && !state.mapUserInteracted && !state.isLoading) {
+                            if (wasHidden && !state.mapUserInteracted && !state.isLoading && !isMapPopupOpen()) {
                                 fitMapToEvents(false);
                             }
                         }
@@ -4983,7 +5018,7 @@
             }
 
             return (
-                '<div class="p-3.5 space-y-2">' +
+                '<div class="wcs-popup-body p-3.5 space-y-2">' +
                     '<div class="space-y-0.5 pr-4">' +
                         '<p class="text-[10px] font-bold uppercase tracking-wider text-wcsPink-600 dark:text-wcsPink-400">' + escapeHtml(countLabel) + '</p>' +
                         '<p class="text-xs font-extrabold text-wcsNavy-900 dark:text-white leading-snug">' + escapeHtml(group.label) + '</p>' +
@@ -5289,7 +5324,12 @@
                         }
                         saveGeocodeCache();
                         if (updatedAny && !state.isLoading) {
-                            renderEventsMap(false);
+                            if (isMapPopupOpen()) {
+                                state.mapPendingGeocodeRefresh = true;
+                            } else {
+                                state.mapPendingGeocodeRefresh = false;
+                                renderEventsMap(false);
+                            }
                         }
                     }
                 } catch (err) {}
@@ -5300,7 +5340,7 @@
             }
 
             state.geocodeQueueActive = false;
-            if (updatedAny && !state.mapUserInteracted && !state.isLoading) {
+            if (updatedAny && !state.mapUserInteracted && !state.isLoading && !isMapPopupOpen()) {
                 fitMapToEvents(false);
             }
         }

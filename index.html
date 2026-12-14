@@ -295,7 +295,7 @@
             background-color: #212f50;
             color: #ffffff;
         }
-        #events-map-container .leaflet-popup-content a.wcs-popup-geo-btn {
+        #events-map-container .leaflet-popup-content .wcs-popup-geo-btn {
             display: inline-flex;
             align-items: center;
             gap: 0.25rem;
@@ -305,27 +305,43 @@
             font-weight: 600;
             line-height: 1.25;
             text-decoration: none;
+            cursor: pointer;
             transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
         }
-        html:not(.dark) #events-map-container .leaflet-popup-content a.wcs-popup-geo-btn {
+        html:not(.dark) #events-map-container .leaflet-popup-content .wcs-popup-geo-btn {
             background-color: #e2e8f3;
             color: #161E31;
             border: 1px solid #c8d3e4;
         }
-        html:not(.dark) #events-map-container .leaflet-popup-content a.wcs-popup-geo-btn:hover {
+        html:not(.dark) #events-map-container .leaflet-popup-content .wcs-popup-geo-btn:hover,
+        html:not(.dark) #events-map-container .leaflet-popup-content .wcs-popup-geo-btn[aria-expanded="true"] {
             background-color: #fce7f3;
             color: #be185d;
             border-color: #f472b6;
         }
-        .dark #events-map-container .leaflet-popup-content a.wcs-popup-geo-btn {
+        .dark #events-map-container .leaflet-popup-content .wcs-popup-geo-btn {
             background-color: #0F1524;
             color: #e2e8f0;
             border: 1px solid #334155;
         }
-        .dark #events-map-container .leaflet-popup-content a.wcs-popup-geo-btn:hover {
+        .dark #events-map-container .leaflet-popup-content .wcs-popup-geo-btn:hover,
+        .dark #events-map-container .leaflet-popup-content .wcs-popup-geo-btn[aria-expanded="true"] {
             background-color: rgba(131, 24, 67, 0.4);
             color: #f9a8d4;
             border-color: #be185d;
+        }
+        .calendar-menu-btn[aria-expanded="true"] .wcs-cal-chevron {
+            transform: rotate(180deg);
+        }
+        html:not(.dark) .calendar-menu-btn:not(.wcs-popup-geo-btn)[aria-expanded="true"] {
+            border-color: #E83E8C;
+            color: #db2777;
+            background-color: #fce7f3;
+        }
+        .dark .calendar-menu-btn:not(.wcs-popup-geo-btn)[aria-expanded="true"] {
+            border-color: #E83E8C;
+            color: #f9a8d4;
+            background-color: rgba(131, 24, 67, 0.35);
         }
         .dark #events-map-container .leaflet-control-attribution {
             background: rgba(15, 21, 36, 0.85);
@@ -1661,6 +1677,52 @@
         </div>
     </div>
 
+    <!-- Globales Auswahlmenü: Termin zum Kalender hinzufügen (Liste, Highlights & Karten-Popup) -->
+    <div
+        id="calendar-export-menu"
+        role="menu"
+        aria-label="Termin zum Kalender hinzufügen"
+        class="hidden fixed z-[80] w-60 rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 shadow-xl dark:shadow-2xl p-1.5 space-y-0.5 text-left"
+    >
+        <p class="px-2.5 pt-1 pb-1 text-[10px] font-bold uppercase tracking-wider text-wcsNavy-500 dark:text-slate-400">
+            Kalender wählen
+        </p>
+        <button
+            type="button"
+            id="calendar-menu-ics"
+            role="menuitem"
+            class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-left text-wcsNavy-900 dark:text-slate-100 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-700/80 transition-colors cursor-pointer"
+        >
+            <span class="w-7 h-7 rounded-lg bg-wcsNavy-150 dark:bg-wcsNavy-900 border border-wcsNavy-200/80 dark:border-slate-700 flex items-center justify-center shrink-0 text-wcsPink-600 dark:text-wcsPink-400" aria-hidden="true">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
+                </svg>
+            </span>
+            <span class="min-w-0 flex-1">
+                <span class="block text-xs font-bold leading-tight">Apple Kalender (.ics)</span>
+                <span class="block text-[10px] text-wcsNavy-500 dark:text-slate-400 leading-tight mt-0.5">iPhone, Mac &amp; Outlook</span>
+            </span>
+        </button>
+        <a
+            id="calendar-menu-google"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            role="menuitem"
+            class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-left text-wcsNavy-900 dark:text-slate-100 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-700/80 transition-colors"
+        >
+            <span class="w-7 h-7 rounded-lg bg-wcsNavy-150 dark:bg-wcsNavy-900 border border-wcsNavy-200/80 dark:border-slate-700 flex items-center justify-center shrink-0 text-sky-600 dark:text-sky-400" aria-hidden="true">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+                </svg>
+            </span>
+            <span class="min-w-0 flex-1">
+                <span class="block text-xs font-bold leading-tight">Google Kalender ↗</span>
+                <span class="block text-[10px] text-wcsNavy-500 dark:text-slate-400 leading-tight mt-0.5">Im Browser öffnen</span>
+            </span>
+        </a>
+    </div>
+
     <!-- ================================================================
          HAUPT-SKRIPT (LIVE-SHEET, KALENDER, KARTE, EXPORT, FORMULARE)
          ================================================================ -->
@@ -2309,6 +2371,7 @@
          * MOBILE 3ER-TAB-STEUERUNG (LISTE | KALENDER | KARTE)
          * ================================================================ */
         function setMobileView(view) {
+            closeCalendarExportMenu();
             const validViews = ['list', 'calendar', 'map'];
             const nextView = validViews.indexOf(view) !== -1 ? view : 'list';
             state.mobileView = nextView;
@@ -2626,7 +2689,7 @@
                 .replace(/\r?\n/g, '\\n');
         }
 
-        function downloadEventIcs(eventId) {
+        function downloadEventIcs(eventId, area) {
             const ev = state.eventsById[eventId];
             if (!ev) return;
 
@@ -2672,7 +2735,172 @@
             document.body.removeChild(a);
             setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-            trackUmamiEvent('Kalender-Export (.ics)', { titel: p.title });
+            trackUmamiEvent('Kalender-Export (.ics)', {
+                titel: p.title,
+                bereich: area || 'Liste',
+                wsdc: ev.wsdc ? 'ja' : 'nein'
+            });
+        }
+
+        const calendarMenuState = {
+            isOpen: false,
+            eventId: null,
+            area: 'Liste',
+            triggerBtn: null
+        };
+
+        function buildCalendarMenuTriggerHtml(ev, area, variant) {
+            const safeId = escapeHtml(ev && ev.id ? ev.id : '');
+            const safeArea = escapeHtml(area || 'Liste');
+            let btnClass = '';
+            let iconSize = 'w-3.5 h-3.5';
+
+            if (variant === 'popup') {
+                btnClass = 'calendar-menu-btn wcs-popup-geo-btn';
+                iconSize = 'w-3 h-3';
+            } else if (variant === 'hero') {
+                btnClass = 'calendar-menu-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors cursor-pointer';
+            } else {
+                btnClass = 'calendar-menu-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200/80 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors cursor-pointer';
+            }
+
+            return (
+                '<button type="button" data-cal-event-id="' + safeId + '" data-cal-area="' + safeArea + '" aria-haspopup="menu" aria-expanded="false" aria-controls="calendar-export-menu" title="Termin zu Apple oder Google Kalender hinzufügen" class="' + btnClass + '">' +
+                    '<svg class="' + iconSize + ' shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">' +
+                        '<path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />' +
+                    '</svg>' +
+                    '<span>Zum Kalender</span>' +
+                    '<svg class="wcs-cal-chevron ' + iconSize + ' shrink-0 transition-transform duration-150" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">' +
+                        '<path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />' +
+                    '</svg>' +
+                '</button>'
+            );
+        }
+
+        function closeCalendarExportMenu(options) {
+            const menuEl = document.getElementById('calendar-export-menu');
+            const prevTrigger = calendarMenuState.triggerBtn;
+            if (menuEl) {
+                menuEl.classList.add('hidden');
+            }
+            if (prevTrigger) {
+                prevTrigger.setAttribute('aria-expanded', 'false');
+            }
+            calendarMenuState.isOpen = false;
+            calendarMenuState.eventId = null;
+            calendarMenuState.triggerBtn = null;
+
+            if (options && options.restoreFocus && prevTrigger && document.body.contains(prevTrigger)) {
+                prevTrigger.focus();
+            }
+        }
+
+        function openCalendarExportMenu(triggerBtn, eventId, area) {
+            const menuEl = document.getElementById('calendar-export-menu');
+            const googleLink = document.getElementById('calendar-menu-google');
+            if (!menuEl || !googleLink || !triggerBtn || !eventId) return;
+
+            if (calendarMenuState.isOpen && calendarMenuState.triggerBtn === triggerBtn) {
+                closeCalendarExportMenu();
+                return;
+            }
+
+            const ev = state.eventsById[eventId];
+            if (!ev) return;
+
+            closeCalendarExportMenu();
+
+            googleLink.href = buildGoogleCalendarUrl(ev);
+            calendarMenuState.isOpen = true;
+            calendarMenuState.eventId = eventId;
+            calendarMenuState.area = area || 'Liste';
+            calendarMenuState.triggerBtn = triggerBtn;
+            triggerBtn.setAttribute('aria-expanded', 'true');
+
+            menuEl.classList.remove('hidden');
+            const rect = triggerBtn.getBoundingClientRect();
+            const menuWidth = menuEl.offsetWidth || 240;
+            const menuHeight = menuEl.offsetHeight || 136;
+            const margin = 12;
+            const gap = 6;
+
+            let top = rect.bottom + gap;
+            if (top + menuHeight > window.innerHeight - margin && rect.top - gap - menuHeight >= margin) {
+                top = rect.top - gap - menuHeight;
+            } else if (top + menuHeight > window.innerHeight - margin) {
+                top = Math.max(margin, window.innerHeight - menuHeight - margin);
+            }
+
+            let left = rect.left;
+            if (left + menuWidth > window.innerWidth - margin) {
+                left = window.innerWidth - menuWidth - margin;
+            }
+            if (left < margin) {
+                left = margin;
+            }
+
+            menuEl.style.top = Math.round(top) + 'px';
+            menuEl.style.left = Math.round(left) + 'px';
+        }
+
+        function bindCalendarMenuTriggers(rootEl) {
+            if (!rootEl) return;
+            rootEl.querySelectorAll('.calendar-menu-btn').forEach((btn) => {
+                if (btn.getAttribute('data-cal-bound') === '1') return;
+                btn.setAttribute('data-cal-bound', '1');
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    openCalendarExportMenu(
+                        btn,
+                        btn.getAttribute('data-cal-event-id'),
+                        btn.getAttribute('data-cal-area') || 'Liste'
+                    );
+                });
+            });
+        }
+
+        function initCalendarExportMenu() {
+            const menuEl = document.getElementById('calendar-export-menu');
+            const icsBtn = document.getElementById('calendar-menu-ics');
+            const googleLink = document.getElementById('calendar-menu-google');
+            if (!menuEl || !icsBtn || !googleLink) return;
+
+            icsBtn.addEventListener('click', () => {
+                const evId = calendarMenuState.eventId;
+                const area = calendarMenuState.area;
+                closeCalendarExportMenu();
+                if (evId) {
+                    downloadEventIcs(evId, area);
+                }
+            });
+
+            googleLink.addEventListener('click', () => {
+                const ev = calendarMenuState.eventId ? state.eventsById[calendarMenuState.eventId] : null;
+                if (ev) {
+                    trackUmamiEvent('Kalender-Export (Google)', {
+                        titel: ev.titel || 'West Coast Swing Veranstaltung',
+                        bereich: calendarMenuState.area || 'Liste',
+                        wsdc: ev.wsdc ? 'ja' : 'nein'
+                    });
+                }
+                closeCalendarExportMenu();
+            });
+
+            // Capture-Phase erkennt Klicks außerhalb auch innerhalb von Leaflet-Popups
+            document.addEventListener('pointerdown', (e) => {
+                if (!calendarMenuState.isOpen) return;
+                if (menuEl.contains(e.target)) return;
+                if (calendarMenuState.triggerBtn && calendarMenuState.triggerBtn.contains(e.target)) return;
+                closeCalendarExportMenu();
+            }, true);
+
+            window.addEventListener('scroll', () => {
+                if (calendarMenuState.isOpen) closeCalendarExportMenu();
+            }, { passive: true });
+
+            window.addEventListener('resize', () => {
+                if (calendarMenuState.isOpen) closeCalendarExportMenu();
+            }, { passive: true });
         }
 
         /* ================================================================
@@ -3735,10 +3963,10 @@
             if (state.heroIndex >= matching.length) state.heroIndex = 0;
             if (state.heroIndex < 0) state.heroIndex = matching.length - 1;
 
+            closeCalendarExportMenu();
             const ev = matching[state.heroIndex];
             const meta = getCategoryMeta(ev.kategorie);
             const dateDisplay = formatEventDateDisplay(ev);
-            const gcalUrl = buildGoogleCalendarUrl(ev);
             const eventLinks = getEventLinks(ev);
             const heroLinkParts = [];
             if (eventLinks.quelle) {
@@ -3769,17 +3997,12 @@
                 '</div>' +
                 '<div class="pt-3 mt-3 border-t border-wcsNavy-200/80 dark:border-white/10 flex flex-wrap items-center justify-between gap-2">' +
                     '<div class="flex items-center gap-1.5">' +
-                        '<button type="button" data-ics-id="' + escapeHtml(ev.id) + '" class="ics-export-btn px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500 transition-colors cursor-pointer">+ .ics Kalender</button>' +
-                        '<a href="' + escapeHtml(gcalUrl) + '" target="_blank" rel="noopener noreferrer" data-umami-event="Kalender-Export (Google)" class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500 transition-colors">Google Kal. ↗</a>' +
+                        buildCalendarMenuTriggerHtml(ev, 'Highlight', 'hero') +
                     '</div>' +
                     heroLinksHtml +
                 '</div>';
 
-            contentContainer.querySelectorAll('.ics-export-btn').forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    downloadEventIcs(btn.getAttribute('data-ics-id'));
-                });
-            });
+            bindCalendarMenuTriggers(contentContainer);
         }
 
         function renderCalendar() {
@@ -4026,10 +4249,10 @@
                 return;
             }
 
+            closeCalendarExportMenu();
             container.innerHTML = filtered.map((ev) => {
                 const meta = getCategoryMeta(ev.kategorie);
                 const dateBadge = formatEventDateDisplay(ev);
-                const gcalUrl = buildGoogleCalendarUrl(ev);
                 const eventLinks = getEventLinks(ev);
                 const evMapQuery = getEventMapQuery(ev);
                 const gmapsSearchUrl = buildGoogleMapsPlaceUrl(evMapQuery, null);
@@ -4111,12 +4334,7 @@
 
                         '<div class="pt-3 border-t border-wcsNavy-200/80 dark:border-slate-700/70 flex flex-wrap items-center justify-between gap-2">' +
                             '<div class="flex flex-wrap items-center gap-1.5">' +
-                                '<button type="button" data-ics-id="' + escapeHtml(ev.id) + '" class="ics-export-btn inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-200 hover:bg-wcsNavy-150 dark:hover:bg-slate-800 transition-colors cursor-pointer">' +
-                                    '<span>📅 Apple / Outlook (.ics)</span>' +
-                                '</button>' +
-                                '<a href="' + escapeHtml(gcalUrl) + '" target="_blank" rel="noopener noreferrer" data-umami-event="Kalender-Export (Google)" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-200 hover:bg-wcsNavy-150 dark:hover:bg-slate-800 transition-colors">' +
-                                    '<span>Google Kalender ↗</span>' +
-                                '</a>' +
+                                buildCalendarMenuTriggerHtml(ev, 'Liste', 'card') +
                             '</div>' +
                             cardActionLinksHtml +
                         '</div>' +
@@ -4124,11 +4342,7 @@
                 );
             }).join('');
 
-            container.querySelectorAll('.ics-export-btn').forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    downloadEventIcs(btn.getAttribute('data-ics-id'));
-                });
-            });
+            bindCalendarMenuTriggers(container);
 
             container.querySelectorAll('.map-focus-btn').forEach((btn) => {
                 btn.addEventListener('click', () => {
@@ -4433,11 +4647,26 @@
                 map.on('dragstart', () => {
                     state.mapUserInteracted = true;
                 });
-                map.on('popupopen', () => {
+                map.on('movestart zoomstart', () => {
+                    closeCalendarExportMenu();
+                });
+                map.on('popupopen', (e) => {
                     container.classList.add('wcs-map-popup-open');
+                    const popupEl = e && e.popup && typeof e.popup.getElement === 'function' ? e.popup.getElement() : null;
+                    if (popupEl) {
+                        bindCalendarMenuTriggers(popupEl);
+                        const scrollBox = popupEl.querySelector('.wcs-popup-events-scroll');
+                        if (scrollBox && scrollBox.getAttribute('data-cal-scroll-bound') !== '1') {
+                            scrollBox.setAttribute('data-cal-scroll-bound', '1');
+                            scrollBox.addEventListener('scroll', () => {
+                                if (calendarMenuState.isOpen) closeCalendarExportMenu();
+                            }, { passive: true });
+                        }
+                    }
                 });
                 map.on('popupclose', () => {
                     container.classList.remove('wcs-map-popup-open');
+                    closeCalendarExportMenu();
                 });
                 map.on('moveend zoomend', updateGoogleMapsJumpLink);
                 updateGoogleMapsJumpLink();
@@ -4723,6 +4952,7 @@
                     '<div class="pt-1 flex flex-wrap items-center gap-1.5">' +
                         '<a href="' + escapeHtml(gmapsPlaceUrl) + '" target="_blank" rel="noopener noreferrer" title="Ort in Google Maps öffnen" data-umami-event="Google Maps (Pin)" data-umami-event-wsdc="' + wsdcFlag + '" class="wcs-popup-geo-btn">Google Maps ↗</a>' +
                         '<a href="' + escapeHtml(gmapsDirUrl) + '" target="_blank" rel="noopener noreferrer" title="Route in Google Maps planen" data-umami-event="Google Maps (Route)" data-umami-event-bereich="Karte" data-umami-event-wsdc="' + wsdcFlag + '" class="wcs-popup-geo-btn">Route ↗</a>' +
+                        buildCalendarMenuTriggerHtml(ev, 'Karte', 'popup') +
                     '</div>' +
                 '</div>'
             );
@@ -4761,7 +4991,7 @@
                             ? '<p class="text-[10px] font-semibold text-wcsNavy-500 dark:text-slate-400">Außerhalb der aktuellen Filterauswahl</p>'
                             : '') +
                     '</div>' +
-                    '<div class="max-h-48 sm:max-h-60 overflow-y-auto pr-1 divide-y divide-wcsNavy-200/70 dark:divide-slate-700/70">' +
+                    '<div class="wcs-popup-events-scroll max-h-48 sm:max-h-60 overflow-y-auto pr-1 divide-y divide-wcsNavy-200/70 dark:divide-slate-700/70">' +
                         eventsHtml +
                     '</div>' +
                 '</div>'
@@ -4769,6 +4999,7 @@
         }
 
         function renderEventsMap(shouldFitBounds) {
+            closeCalendarExportMenu();
             const countBadge = document.getElementById('map-event-count');
             const mapTabCount = document.getElementById('mobile-tab-map-count');
             const loadingOverlay = document.getElementById('map-loading-overlay');
@@ -5784,9 +6015,13 @@
                 }
             });
 
-            // Escape-Taste schließt offene Dialoge & vergrößerte Karte
+            // Escape-Taste schließt offenes Kalender-Menü, Dialoge & vergrößerte Karte
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape') {
+                    if (calendarMenuState.isOpen) {
+                        closeCalendarExportMenu({ restoreFocus: true });
+                        return;
+                    }
                     if (state.mapExpanded) {
                         setMapExpanded(false);
                     }
@@ -5794,7 +6029,8 @@
                 }
             });
 
-            // BPM-Zähler initialisieren
+            // Kalender-Auswahlmenü & BPM-Zähler initialisieren
+            initCalendarExportMenu();
             initBpmCounter();
 
             // Formular 1: Veranstaltung / Kurs melden

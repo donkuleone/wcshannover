@@ -1371,7 +1371,7 @@
          MODAL 1: VERANSTALTUNG / KURS MELDEN
          ================================================================ -->
     <div id="submit-event-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
-        <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 shadow-2xl p-6 space-y-4">
+        <div class="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 shadow-2xl p-6 space-y-4">
             <div class="flex items-center justify-between gap-2">
                 <div>
                     <h3 class="text-lg font-extrabold text-wcsNavy-900 dark:text-white">Veranstaltung oder Kurs melden</h3>
@@ -1392,7 +1392,7 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label for="ev-category" class="block text-xs font-semibold mb-1">Kategorie</label>
                         <select id="ev-category" class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700">
@@ -1404,12 +1404,19 @@
                         </select>
                     </div>
                     <div>
-                        <label for="ev-date" class="block text-xs font-semibold mb-1">Datum (optional bei Kursen)</label>
+                        <label for="ev-schedule" class="block text-xs font-semibold mb-1">Uhrzeit / Rhythmus *</label>
+                        <input type="text" id="ev-schedule" required placeholder="z. B. 20:00 – 00:00 Uhr oder dienstags 19:30" class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700" />
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="ev-date" class="block text-xs font-semibold mb-1">Startdatum (optional bei Kursen)</label>
                         <input type="date" id="ev-date" class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700" />
                     </div>
                     <div>
-                        <label for="ev-schedule" class="block text-xs font-semibold mb-1">Uhrzeit / Rhythmus *</label>
-                        <input type="text" id="ev-schedule" required placeholder="z. B. 20:00 – 00:00 Uhr" class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700" />
+                        <label for="ev-end-date" class="block text-xs font-semibold mb-1">Enddatum (optional, Mehrtages-Event)</label>
+                        <input type="date" id="ev-end-date" class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700" />
                     </div>
                 </div>
 
@@ -1428,6 +1435,10 @@
                             <option value="bielefeld">Bielefeld</option>
                             <option value="sonstige">Andere Stadt</option>
                         </select>
+                        <div id="ev-custom-city-wrap" class="hidden mt-2">
+                            <label for="ev-custom-city" class="block text-xs font-semibold mb-1">Welche Stadt? *</label>
+                            <input type="text" id="ev-custom-city" placeholder="z. B. Celle, Peine, Minden" class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700" />
+                        </div>
                     </div>
                     <div>
                         <label for="ev-location" class="block text-xs font-semibold mb-1">Location &amp; Adresse *</label>
@@ -1437,18 +1448,29 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label for="ev-trainers" class="block text-xs font-semibold mb-1">Trainer*innen / DJs (optional)</label>
-                        <input type="text" id="ev-trainers" class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700" />
+                        <label for="ev-price" class="block text-xs font-semibold mb-1">Eintritt / Preis (optional)</label>
+                        <input type="text" id="ev-price" placeholder="z. B. 10 €, Eintritt frei, ab 45 €" class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700" />
                     </div>
                     <div>
-                        <label for="ev-url" class="block text-xs font-semibold mb-1">Link zur Ankündigung (optional)</label>
-                        <input type="url" id="ev-url" placeholder="https://..." class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700" />
+                        <label for="ev-trainers" class="block text-xs font-semibold mb-1">Trainer*innen / DJs (optional)</label>
+                        <input type="text" id="ev-trainers" placeholder="z. B. Name(n)" class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700" />
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="ev-website" class="block text-xs font-semibold mb-1">Website / Event-Infos (optional)</label>
+                        <input type="url" id="ev-website" placeholder="https://..." class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700" />
+                    </div>
+                    <div>
+                        <label for="ev-registration" class="block text-xs font-semibold mb-1">Anmeldung / Tickets (optional)</label>
+                        <input type="url" id="ev-registration" placeholder="https://..." class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700" />
                     </div>
                 </div>
 
                 <div>
-                    <label for="ev-description" class="block text-xs font-semibold mb-1">Kurze Beschreibung / Preis-Info</label>
-                    <textarea id="ev-description" rows="2" placeholder="Crashkurs vorab, Eintritt, Besonderheiten…" class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"></textarea>
+                    <label for="ev-description" class="block text-xs font-semibold mb-1">Kurze Beschreibung (optional)</label>
+                    <textarea id="ev-description" rows="2" placeholder="Crashkurs vorab, Musikstil, Besonderheiten…" class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"></textarea>
                 </div>
 
                 <div id="submit-event-feedback" class="hidden text-xs font-semibold p-3 rounded-xl"></div>
@@ -5494,24 +5516,100 @@
 
             // Formular 1: Veranstaltung / Kurs melden
             const submitEventForm = document.getElementById('submit-event-form');
+            const evCitySelect = document.getElementById('ev-city');
+            const evCustomCityWrap = document.getElementById('ev-custom-city-wrap');
+            const evCustomCityInput = document.getElementById('ev-custom-city');
+            const evDateInput = document.getElementById('ev-date');
+            const evEndDateInput = document.getElementById('ev-end-date');
+
+            function syncCustomCityField() {
+                if (!evCitySelect || !evCustomCityWrap || !evCustomCityInput) return;
+                const isCustom = evCitySelect.value === 'sonstige';
+                evCustomCityWrap.classList.toggle('hidden', !isCustom);
+                evCustomCityInput.required = isCustom;
+                if (!isCustom) {
+                    evCustomCityInput.value = '';
+                }
+            }
+
+            function syncEndDateMin() {
+                if (!evDateInput || !evEndDateInput) return;
+                if (evDateInput.value) {
+                    evEndDateInput.min = evDateInput.value;
+                } else {
+                    evEndDateInput.removeAttribute('min');
+                }
+            }
+
+            if (evCitySelect) {
+                evCitySelect.addEventListener('change', syncCustomCityField);
+                syncCustomCityField();
+            }
+            if (evDateInput) {
+                evDateInput.addEventListener('change', syncEndDateMin);
+            }
+
             if (submitEventForm) {
                 submitEventForm.addEventListener('submit', async (e) => {
                     e.preventDefault();
                     const btn = document.getElementById('submit-event-btn');
+                    const feedbackEl = document.getElementById('submit-event-feedback');
+                    if (feedbackEl) feedbackEl.classList.add('hidden');
+
+                    const startDateVal = evDateInput ? evDateInput.value : '';
+                    const rawEndDateVal = evEndDateInput ? evEndDateInput.value : '';
+
+                    if (rawEndDateVal && !startDateVal) {
+                        showFeedbackBox('submit-event-feedback', false, 'Bitte gib auch ein Startdatum an, wenn du ein Enddatum einträgst.');
+                        if (evDateInput) evDateInput.focus();
+                        return;
+                    }
+                    if (startDateVal && rawEndDateVal && rawEndDateVal < startDateVal) {
+                        showFeedbackBox('submit-event-feedback', false, 'Das Enddatum darf nicht vor dem Startdatum liegen.');
+                        if (evEndDateInput) evEndDateInput.focus();
+                        return;
+                    }
+                    const effectiveEndDate = (startDateVal && rawEndDateVal && rawEndDateVal > startDateVal) ? rawEndDateVal : '';
+
+                    const cityVal = evCitySelect ? evCitySelect.value : 'hannover';
+                    const customCityVal = evCustomCityInput ? evCustomCityInput.value.trim() : '';
+                    let resolvedCityKey = cityVal;
+                    let resolvedRegionLabel = formatCityDisplayName(cityVal, '');
+                    if (cityVal === 'sonstige') {
+                        if (!customCityVal) {
+                            showFeedbackBox('submit-event-feedback', false, 'Bitte gib den Namen der Stadt an.');
+                            if (evCustomCityInput) evCustomCityInput.focus();
+                            return;
+                        }
+                        resolvedCityKey = normalizeKey(customCityVal) || 'sonstige';
+                        resolvedRegionLabel = customCityVal;
+                    } else {
+                        const distKm = extractDistanceKm(cityVal, '');
+                        if (distKm !== null) {
+                            resolvedRegionLabel = resolvedRegionLabel + ' · ' + (distKm === 0 ? '0 km' : '~' + distKm + ' km');
+                        }
+                    }
+
+                    const websiteVal = document.getElementById('ev-website').value.trim();
+                    const registrationVal = document.getElementById('ev-registration').value.trim();
+
                     if (btn) btn.disabled = true;
 
-                    const cityVal = document.getElementById('ev-city').value;
                     const payload = {
                         title: document.getElementById('ev-title').value.trim(),
                         club: document.getElementById('ev-club').value.trim(),
                         level: document.getElementById('ev-category').value,
-                        date: document.getElementById('ev-date').value,
+                        date: startDateVal,
+                        endDate: effectiveEndDate,
                         schedule: document.getElementById('ev-schedule').value.trim(),
-                        city: cityVal,
-                        regionLabel: formatCityDisplayName(cityVal, ''),
+                        city: resolvedCityKey,
+                        regionLabel: resolvedRegionLabel,
                         location: document.getElementById('ev-location').value.trim(),
+                        price: document.getElementById('ev-price').value.trim(),
                         trainers: document.getElementById('ev-trainers').value.trim(),
-                        url: document.getElementById('ev-url').value.trim(),
+                        website: websiteVal,
+                        registration: registrationVal,
+                        url: websiteVal || registrationVal,
                         description: document.getElementById('ev-description').value.trim()
                     };
 
@@ -5520,6 +5618,8 @@
                         if (res && res.ok) {
                             showFeedbackBox('submit-event-feedback', true, 'Vielen Dank! Dein Vorschlag wurde gespeichert und wird zeitnah freigeschaltet.');
                             submitEventForm.reset();
+                            syncCustomCityField();
+                            syncEndDateMin();
                         } else {
                             showFeedbackBox('submit-event-feedback', false, (res && res.error) || 'Übermittlung derzeit nicht möglich.');
                         }

@@ -39,7 +39,7 @@ Der aktuelle Quellcode in `index.html` ist die maßgebliche technische *Single S
   * **Sortierung:** Datierte Termine aufsteigend nach `datum` (dann `titel` DE), danach laufende Angebote ohne Datum alphabetisch nach `titel`.
 * **Tabellenblatt `WhatsApp` (6 Spalten A–F):** `status`, `eingegangen_am`, `name`, `mobilnummer`, `verein_level`, `nachricht`
 * **Formular-POST-Payloads (`postToWebApp`, `Content-Type: text/plain;charset=utf-8`, Antwort `{ ok: true }`):**
-  1. Event melden (`#submit-event-form`): `{ title, club, level, date, schedule, city, regionLabel, location, trainers, url, description }` *(ohne `action` → speichert mit Status `prüfen` in `Events` + E-Mail; bewusst **keine** WSDC-Auswahl im Melde-Formular)*
+  1. Event melden (`#submit-event-form`): `{ title, club, level, date, endDate, schedule, city, regionLabel, location, price, trainers, website, registration, url, description }` *(ohne `action` → speichert mit Status `prüfen` in `Events` + E-Mail; bewusst **keine** WSDC-Auswahl im Melde-Formular; bei `city = 'sonstige'` wird ein eigenes Stadtname-Pflichtfeld eingeblendet; `url` dient als abwärtskompatibler Fallback und wird in `Code.gs` nur in `quelle` geschrieben, wenn abweichend von `website`/`registration`)*
   2. WhatsApp-Beitritt (`#whatsapp-join-form`): `{ action: 'whatsapp_join', sheet: 'WhatsApp', name, phone, club, note }`
   3. Kontakt (`#contact-form`): `{ action: 'contact_message', name, email, subject, message }`
   *(Hinweis zu `Code.gs`: Deployments in Apps Script immer über „Bereitstellungen verwalten → Neue Version“ aktualisieren, damit die Web-App-URL stabil bleibt.)*

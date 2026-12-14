@@ -124,10 +124,17 @@ function doPost(e) {
 
     const title = String(data.title || '').trim();
     const club = String(data.club || '').trim();
+    const startDate = normalizeIsoDateForArchive(data.date || '') || String(data.date || '').trim();
+    const rawEndDate = normalizeIsoDateForArchive(data.endDate || '') || String(data.endDate || '').trim();
+    const endDate = (startDate && rawEndDate && rawEndDate > startDate) ? rawEndDate : '';
     const schedule = String(data.schedule || '').trim();
     const location = String(data.location || '').trim();
+    const price = String(data.price || '').trim();
     const trainers = String(data.trainers || '').trim();
-    const url = String(data.url || '').trim();
+    const website = String(data.website || '').trim();
+    const registration = String(data.registration || '').trim();
+    const rawUrl = String(data.url || '').trim();
+    const sourceUrl = (rawUrl && rawUrl !== website && rawUrl !== registration) ? rawUrl : '';
     const baseDesc = String(data.description || '').trim();
     const fullDesc = trainers
       ? (baseDesc ? baseDesc + ' (Trainer*innen: ' + trainers + ')' : 'Trainer*innen: ' + trainers)
@@ -136,8 +143,8 @@ function doPost(e) {
 
     sheet.appendRow([
       'prüfen',
-      String(data.date || '').trim(),
-      String(data.endDate || '').trim(),
+      startDate,
+      endDate,
       schedule,
       title,
       category,
@@ -145,27 +152,32 @@ function doPost(e) {
       String(data.regionLabel || location || 'Hannover').trim(),
       location,
       club,
-      'Community-Vorschlag (wartet auf Freigabe)',
-      url,
+      price,
+      sourceUrl,
       fullDesc,
       entryId,
       timestamp,
       '',
-      '',
-      ''
+      website,
+      registration
     ]);
 
     sendEventNotificationEmail({
       title: title,
       club: club,
       category: category,
+      date: startDate,
+      endDate: endDate,
       schedule: schedule,
       location: location,
+      price: price,
       trainers: trainers,
       description: baseDesc,
-      url: url,
+      website: website,
+      registration: registration,
+      url: sourceUrl,
       timestamp: timestamp,
-      source: 'Webseite („Kurs / Verein melden“)'
+      source: 'Webseite („Veranstaltung oder Kurs melden“)'
     }, ss.getUrl());
 
     return jsonResponse({ ok: true, message: 'Vorschlag im Blatt Events gespeichert' });
@@ -245,6 +257,10 @@ function sendEventNotificationEmail(entry, sheetUrl) {
   const recipient = props.getProperty('NOTIFICATION_EMAIL') || Session.getEffectiveUser().getEmail();
   if (!recipient) return;
 
+  const dateText = entry.date
+    ? (entry.endDate ? entry.date + ' bis ' + entry.endDate : entry.date)
+    : '— (laufend / ohne Datum)';
+
   const subject = '[WCS Hannover] Neuer Eintrag in Events: ' + entry.title + ' (' + entry.club + ')';
   const body = [
     'Hallo,',
@@ -254,10 +270,14 @@ function sendEventNotificationEmail(entry, sheetUrl) {
     '• Titel:         ' + entry.title,
     '• Verein/Schule: ' + entry.club,
     '• Art/Kategorie: ' + entry.category,
-    '• Zeit/Termin:   ' + (entry.schedule || '—'),
+    '• Datum:         ' + dateText,
+    '• Zeit/Rhythmus: ' + (entry.schedule || '—'),
     '• Ort:           ' + (entry.location || '—'),
+    '• Eintritt/Preis:' + (entry.price ? ' ' + entry.price : ' —'),
     '• Trainer*innen: ' + (entry.trainers || '—'),
-    '• Link:          ' + (entry.url || '—'),
+    '• Website:       ' + (entry.website || '—'),
+    '• Anmeldung:     ' + (entry.registration || '—'),
+    '• Quelle/Link:   ' + (entry.url || '—'),
     '• Beschreibung:  ' + (entry.description || '—'),
     '• Eingegangen:   ' + entry.timestamp,
     '',
@@ -277,10 +297,15 @@ function testEventNotificationEmail() {
     title: 'Test-Veranstaltung West Coast Swing',
     club: 'WCS Hannover Test',
     category: 'party',
+    date: Utilities.formatDate(new Date(), 'Europe/Berlin', 'yyyy-MM-dd'),
+    endDate: '',
     schedule: 'Samstags, 20:00 Uhr',
     location: 'Hannover',
+    price: '10 €',
     trainers: 'Test-Team',
     description: 'Dies ist eine Test-Benachrichtigung aus Google Apps Script (Blatt Events).',
+    website: 'https://www.wcs-hannover.de/',
+    registration: '',
     url: '',
     timestamp: Utilities.formatDate(new Date(), 'Europe/Berlin', 'yyyy-MM-dd HH:mm'),
     source: 'Manueller Test im Menü'

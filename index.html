@@ -936,12 +936,15 @@
                                 id="radius-filter"
                                 class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-900 dark:text-slate-100 focus:outline-none focus:border-wcsPink-500"
                             >
-                                <option value="">Gesamter Umkreis (alle Orte)</option>
-                                <option value="0">Nur direkt in Hannover (0 km)</option>
-                                <option value="20">Bis 20 km (inkl. Garbsen, Gehrden)</option>
-                                <option value="40">Bis 40 km (inkl. Burgdorf, Neustadt, Hildesheim)</option>
-                                <option value="70">Bis 70 km (inkl. Hameln, Braunschweig)</option>
-                                <option value="100">Bis 100 km (inkl. Bielefeld)</option>
+                                <option value="">Alle Entfernungen</option>
+                                <option value="0">Nur Hannover (0 km)</option>
+                                <option value="20">Bis 20 km (Garbsen)</option>
+                                <option value="40">Bis 40 km (Hildesheim)</option>
+                                <option value="70">Bis 70 km (Braunschweig)</option>
+                                <option value="100">Bis 100 km (Bielefeld)</option>
+                                <option value="300">Bis 300 km (Hamburg, Berlin)</option>
+                                <option value="500">Bis 500 km (Frankfurt, Amsterdam)</option>
+                                <option value="1000">Bis 1.000 km (München, Paris)</option>
                             </select>
                         </div>
 
@@ -2329,14 +2332,39 @@
 
         function extractDistanceKm(regionKey, regionLabel) {
             if (regionLabel) {
-                const kmMatch = String(regionLabel).match(/(\d+)\s*km/i);
-                if (kmMatch) return Number(kmMatch[1]);
+                const kmMatch = String(regionLabel).match(/(\d{1,3}(?:\.\d{3})+|\d+)\s*km/i);
+                if (kmMatch) return Number(kmMatch[1].replace(/\./g, ''));
             }
             const key = normalizeKey(regionKey);
             if (key && Object.prototype.hasOwnProperty.call(CITY_DEFAULT_DISTANCES, key)) {
                 return CITY_DEFAULT_DISTANCES[key];
             }
+            if (key && Object.prototype.hasOwnProperty.call(CITY_COORDS, key)) {
+                return calculateHaversineKm(CITY_COORDS.hannover, CITY_COORDS[key]);
+            }
             return null;
+        }
+
+        function getEventDistanceKm(ev) {
+            if (!ev) return null;
+            if (typeof ev.distanceKm === 'number' && !isNaN(ev.distanceKm)) {
+                return ev.distanceKm;
+            }
+            const loc = getEventCoordinates(ev);
+            if (loc && Array.isArray(loc.coords)) {
+                return calculateHaversineKm(CITY_COORDS.hannover, loc.coords);
+            }
+            return null;
+        }
+
+        function eventMatchesMaxRadius(ev) {
+            if (state.maxRadius === null) return true;
+            const dist = getEventDistanceKm(ev);
+            return dist !== null && dist <= state.maxRadius;
+        }
+
+        function formatRadiusKm(km) {
+            return Number(km).toLocaleString('de-DE') + ' km';
         }
 
         function getCategoryMeta(cat) {
@@ -2557,7 +2585,7 @@
 
             let activeCount = 0;
             if (state.search) activeCount += 1;
-            if (state.maxRadius !== null && state.wsdcMode !== 'only') activeCount += 1;
+            if (state.maxRadius !== null) activeCount += 1;
             if (state.club !== 'all') activeCount += 1;
 
             if (activeCount > 0) {
@@ -3253,7 +3281,7 @@
                     titel,
                     kategorie,
                     region: regionKey,
-                    regionLabel: regionLabel || (formatCityDisplayName(regionKey, '') + (distanceKm != null ? ' · ~' + distanceKm + ' km' : '')),
+                    regionLabel: regionLabel || (formatCityDisplayName(regionKey, '') + (distanceKm != null ? ' · ~' + formatRadiusKm(distanceKm) : '')),
                     distanceKm,
                     countryCode,
                     ort,
@@ -3593,7 +3621,7 @@
             const clubs = new Set();
             state.events.forEach((ev) => {
                 if (state.wsdcMode === 'off' && ev.wsdc) return;
-                if (state.wsdcMode === 'only' && (!ev.wsdc || !eventMatchesWsdcRegion(ev))) return;
+                if (state.wsdcMode === 'only' && (!ev.wsdc || !eventMatchesWsdcRegion(ev) || !eventMatchesMaxRadius(ev))) return;
                 if (state.wsdcMode === 'include' && ev.wsdc && !eventMatchesWsdcRegion(ev)) return;
                 if (ev.veranstalter) clubs.add(ev.veranstalter);
             });
@@ -3653,9 +3681,12 @@
                     }
                 }
 
-                // Im Modus 'Nur WSDC' greift der eigene WSDC-Städtefilter; Kategorie- & Umkreisfilter bleiben pausiert.
+                // Im Modus 'Nur WSDC' greifen der eigene WSDC-Städtefilter und der Umkreisfilter; der Kategoriefilter bleibt pausiert.
                 if (state.wsdcMode === 'only') {
                     if (state.wsdcCity !== 'all' && ev.region !== state.wsdcCity) {
+                        return false;
+                    }
+                    if (!eventMatchesMaxRadius(ev)) {
                         return false;
                     }
                     return true;
@@ -3677,10 +3708,8 @@
                     return false;
                 }
 
-                if (state.maxRadius !== null) {
-                    if (ev.distanceKm === null || ev.distanceKm > state.maxRadius) {
-                        return false;
-                    }
+                if (!eventMatchesMaxRadius(ev)) {
+                    return false;
                 }
 
                 return true;
@@ -3705,7 +3734,7 @@
             const isWsdcOnly = state.wsdcMode === 'only';
 
             if (isWsdcOnly) {
-                const wsdcEvents = state.events.filter((ev) => ev.wsdc && eventMatchesWsdcRegion(ev));
+                const wsdcEvents = state.events.filter((ev) => ev.wsdc && eventMatchesWsdcRegion(ev) && eventMatchesMaxRadius(ev));
                 const counts = new Map();
                 const labels = new Map();
                 wsdcEvents.forEach((ev) => {
@@ -3809,11 +3838,11 @@
                             stadt: label,
                             quelle: 'Pill'
                         });
-                        const matchingWsdc = state.events.filter((ev) => ev.wsdc && eventMatchesWsdcRegion(ev) && (nextCity === 'all' || ev.region === nextCity));
+                        const matchingWsdc = state.events.filter((ev) => ev.wsdc && eventMatchesWsdcRegion(ev) && eventMatchesMaxRadius(ev) && (nextCity === 'all' || ev.region === nextCity));
                         jumpCalendarToEventsIfNeeded(matchingWsdc);
                         renderAll(false);
                         state.mapUserInteracted = false;
-                        fitMapToScope(nextCity === 'all' ? 'wsdc' : 'wsdc-filtered', true);
+                        fitMapToEvents(true);
                     });
                 });
                 return;
@@ -3891,6 +3920,14 @@
                         stadt: nextCity === 'all' ? 'Alle Städte' : (labels.get(nextCity) || getCityLabelForKey(nextCity, false)),
                         quelle: 'Pill'
                     });
+                    if (state.city !== 'all' && state.maxRadius !== null) {
+                        const cityDist = extractDistanceKm(state.city, '');
+                        if (cityDist !== null && cityDist > state.maxRadius) {
+                            state.maxRadius = null;
+                            const rEl = document.getElementById('radius-filter');
+                            if (rEl) rEl.value = '';
+                        }
+                    }
                     renderAll(false);
                 });
             });
@@ -4247,7 +4284,8 @@
                 const wsdcRegionLabel = WSDC_REGION_LABELS[state.wsdcRegion] || 'DE';
                 if (state.wsdcMode === 'only') {
                     const wsdcScopeLabel = state.wsdcCity === 'all' ? wsdcRegionLabel : getCityLabelForKey(state.wsdcCity, true);
-                    summaryEl.textContent = filtered.length + (filtered.length === 1 ? ' WSDC-Event' : ' WSDC-Events') + ' angezeigt (' + wsdcScopeLabel + ')';
+                    const wsdcRadiusSuffix = state.maxRadius !== null ? ' · bis ' + formatRadiusKm(state.maxRadius) : '';
+                    summaryEl.textContent = filtered.length + (filtered.length === 1 ? ' WSDC-Event' : ' WSDC-Events') + ' angezeigt (' + wsdcScopeLabel + wsdcRadiusSuffix + ')';
                 } else if (state.wsdcMode === 'include') {
                     const wsdcFilteredCount = filtered.filter((ev) => ev.wsdc).length;
                     const localFilteredCount = filtered.length - wsdcFilteredCount;
@@ -4260,12 +4298,33 @@
             }
 
             if (filtered.length === 0) {
+                const hasWsdcRadiusLimit = state.wsdcMode === 'only' && state.maxRadius !== null;
+                const emptyTip = hasWsdcRadiusLimit
+                    ? 'Im gewählten Umkreis (' + formatRadiusKm(state.maxRadius) + ' ab Hannover) liegt aktuell kein passendes WSDC-Event.'
+                    : 'Tipp: Setze die Filter zurück, um alle Städte und Kategorien der Region anzuzeigen.';
                 container.innerHTML =
                     '<div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-8 text-center space-y-3">' +
                         '<p class="text-base font-bold text-wcsNavy-900 dark:text-white">Keine Veranstaltungen für diese Filterauswahl gefunden.</p>' +
-                        '<p class="text-xs text-wcsNavy-500 dark:text-slate-400">Tipp: Setze die Filter zurück, um alle Städte und Kategorien der Region anzuzeigen.</p>' +
-                        '<button type="button" id="empty-reset-btn" class="px-4 py-2 rounded-xl text-xs font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white transition-colors cursor-pointer">Alle Filter zurücksetzen</button>' +
+                        '<p class="text-xs text-wcsNavy-500 dark:text-slate-400">' + escapeHtml(emptyTip) + '</p>' +
+                        '<div class="flex flex-wrap items-center justify-center gap-2">' +
+                            (hasWsdcRadiusLimit
+                                ? '<button type="button" id="empty-clear-radius-btn" class="px-4 py-2 rounded-xl text-xs font-bold bg-violet-600 hover:bg-violet-700 text-white transition-colors cursor-pointer">Umkreis aufheben</button>'
+                                : '') +
+                            '<button type="button" id="empty-reset-btn" class="px-4 py-2 rounded-xl text-xs font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white transition-colors cursor-pointer">Alle Filter zurücksetzen</button>' +
+                        '</div>' +
                     '</div>';
+                const emptyClearRadiusBtn = document.getElementById('empty-clear-radius-btn');
+                if (emptyClearRadiusBtn) {
+                    emptyClearRadiusBtn.addEventListener('click', () => {
+                        state.maxRadius = null;
+                        const rEl = document.getElementById('radius-filter');
+                        if (rEl) rEl.value = '';
+                        populateClubFilter();
+                        state.mapUserInteracted = false;
+                        renderAll(false);
+                        fitMapToEvents(true);
+                    });
+                }
                 const emptyResetBtn = document.getElementById('empty-reset-btn');
                 if (emptyResetBtn) emptyResetBtn.addEventListener('click', resetAllFilters);
                 return;
@@ -4422,13 +4481,16 @@
 
         function updateWsdcControlUi() {
             const allWsdcEvents = state.events.filter((ev) => ev.wsdc);
+            const scopedWsdcEvents = (state.wsdcMode === 'only' && state.maxRadius !== null)
+                ? allWsdcEvents.filter((ev) => eventMatchesMaxRadius(ev))
+                : allWsdcEvents;
             const regionCounts = {
-                de: allWsdcEvents.filter((ev) => eventMatchesWsdcRegion(ev, 'de')).length,
-                dach: allWsdcEvents.filter((ev) => eventMatchesWsdcRegion(ev, 'dach')).length,
-                eu: allWsdcEvents.length
+                de: scopedWsdcEvents.filter((ev) => eventMatchesWsdcRegion(ev, 'de')).length,
+                dach: scopedWsdcEvents.filter((ev) => eventMatchesWsdcRegion(ev, 'dach')).length,
+                eu: scopedWsdcEvents.length
             };
             const badgeCount = state.wsdcMode === 'off'
-                ? regionCounts.eu
+                ? allWsdcEvents.length
                 : (regionCounts[state.wsdcRegion] != null ? regionCounts[state.wsdcRegion] : regionCounts.eu);
 
             const countBadge = document.getElementById('wsdc-count-badge');
@@ -4485,7 +4547,8 @@
                     hintEl.classList.remove('hidden');
                     hintEl.classList.add('flex');
                 } else if (state.wsdcMode === 'only') {
-                    hintTextEl.textContent = 'Nur WSDC (' + regionLabel + ') · Kategorie & Umkreis pausiert';
+                    const radiusInfo = state.maxRadius !== null ? ' · bis ' + formatRadiusKm(state.maxRadius) : '';
+                    hintTextEl.textContent = 'Nur WSDC (' + regionLabel + radiusInfo + ') · Kategorie pausiert';
                     hintEl.classList.remove('hidden');
                     hintEl.classList.add('flex');
                 } else {
@@ -4501,7 +4564,11 @@
                 citySelectEl.classList.toggle('border-violet-400/80', state.wsdcMode === 'only');
                 citySelectEl.classList.toggle('dark:border-violet-600/80', state.wsdcMode === 'only');
             }
-            if (radiusEl) radiusEl.classList.toggle('opacity-60', state.wsdcMode === 'only');
+            if (radiusEl) {
+                radiusEl.classList.remove('opacity-60');
+                radiusEl.classList.toggle('border-violet-400/80', state.wsdcMode === 'only');
+                radiusEl.classList.toggle('dark:border-violet-600/80', state.wsdcMode === 'only');
+            }
         }
 
         function renderAll(shouldFitMap) {
@@ -4761,14 +4828,15 @@
                 } catch (err) {}
                 state.mapRadiusCircle = null;
             }
-            if (!state.isLoading && state.maxRadius !== null && state.maxRadius > 0 && state.wsdcMode !== 'only') {
+            if (!state.isLoading && state.maxRadius !== null && state.maxRadius > 0) {
+                const circleColor = state.wsdcMode === 'only' ? '#7c3aed' : '#E83E8C';
                 state.mapRadiusCircle = window.L.circle(CITY_COORDS.hannover, {
                     radius: state.maxRadius * 1000,
-                    color: '#E83E8C',
+                    color: circleColor,
                     weight: 1.75,
                     opacity: 0.78,
                     dashArray: '6 5',
-                    fillColor: '#E83E8C',
+                    fillColor: circleColor,
                     fillOpacity: 0.08,
                     interactive: false
                 }).addTo(state.mapInstance);
@@ -4799,7 +4867,7 @@
             }
 
             const targetEvents = scope === 'wsdc-filtered'
-                ? state.events.filter((ev) => ev.wsdc && eventMatchesWsdcRegion(ev) && (state.wsdcCity === 'all' || ev.region === state.wsdcCity))
+                ? state.events.filter((ev) => ev.wsdc && eventMatchesWsdcRegion(ev) && eventMatchesMaxRadius(ev) && (state.wsdcCity === 'all' || ev.region === state.wsdcCity))
                 : (scope === 'wsdc'
                     ? state.events.filter((ev) => ev.wsdc && eventMatchesWsdcRegion(ev))
                     : (scope === 'regional' ? state.events.filter((ev) => !ev.wsdc) : getMapVisibleEvents()));
@@ -4840,7 +4908,19 @@
             if (!forceFit && state.mapUserInteracted) return;
 
             if (state.wsdcMode === 'only') {
-                fitMapToScope(state.wsdcCity === 'all' ? 'wsdc' : 'wsdc-filtered', forceFit);
+                if (state.wsdcCity !== 'all') {
+                    fitMapToScope('wsdc-filtered', forceFit);
+                    return;
+                }
+                if (state.maxRadius !== null && state.maxRadius > 0 && state.mapRadiusCircle) {
+                    fitMapToScope('radius', forceFit);
+                    return;
+                }
+                if (state.maxRadius === 0) {
+                    state.mapInstance.setView(CITY_COORDS.hannover, 11, { animate: Boolean(forceFit) });
+                    return;
+                }
+                fitMapToScope('wsdc', forceFit);
                 return;
             }
             if (state.maxRadius !== null && state.maxRadius > 0 && state.mapRadiusCircle) {
@@ -4868,7 +4948,7 @@
 
             if (filterBadge) {
                 if (state.wsdcMode === 'only') {
-                    filterBadge.textContent = '★ WSDC · ' + wsdcRegionLabel;
+                    filterBadge.textContent = '★ WSDC · ' + wsdcRegionLabel + (state.maxRadius !== null ? ' · ≤ ' + formatRadiusKm(state.maxRadius) : '');
                     filterBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-violet-100 text-violet-800 dark:bg-violet-900/50 dark:text-violet-200';
                 } else if (state.wsdcMode === 'include') {
                     filterBadge.textContent = 'Fokus + ★ WSDC (' + wsdcRegionLabel + ')';
@@ -4884,13 +4964,19 @@
 
             if (subtitleEl) {
                 if (state.wsdcMode === 'only') {
-                    subtitleEl.textContent = state.wsdcCity === 'all'
-                        ? 'WSDC-Events (' + wsdcRegionLabel + ') hervorgehoben · regionale Orte gedimmt'
-                        : 'WSDC-Events in ' + getCityLabelForKey(state.wsdcCity, true) + ' hervorgehoben · weitere Orte gedimmt';
+                    if (state.wsdcCity !== 'all') {
+                        subtitleEl.textContent = 'WSDC-Events in ' + getCityLabelForKey(state.wsdcCity, true) + ' hervorgehoben · weitere Orte gedimmt';
+                    } else if (state.maxRadius !== null && state.maxRadius > 0) {
+                        subtitleEl.textContent = 'WSDC (' + wsdcRegionLabel + ') im Umkreis ' + formatRadiusKm(state.maxRadius) + ' um Hannover · übrige Orte gedimmt';
+                    } else if (state.maxRadius === 0) {
+                        subtitleEl.textContent = 'WSDC (' + wsdcRegionLabel + ') direkt in Hannover · übrige Orte gedimmt';
+                    } else {
+                        subtitleEl.textContent = 'WSDC-Events (' + wsdcRegionLabel + ') hervorgehoben · regionale Orte gedimmt';
+                    }
                 } else if (state.wsdcMode === 'include') {
                     subtitleEl.textContent = 'Passende Events & WSDC (' + wsdcRegionLabel + ') hervorgehoben · weitere Orte gedimmt';
                 } else if (state.maxRadius !== null && state.maxRadius > 0) {
-                    subtitleEl.textContent = 'Umkreis ' + state.maxRadius + ' km um Hannover markiert · übrige Orte gedimmt';
+                    subtitleEl.textContent = 'Umkreis ' + formatRadiusKm(state.maxRadius) + ' um Hannover markiert · übrige Orte gedimmt';
                 } else if (isFiltered) {
                     subtitleEl.textContent = 'Passende Events farbig hervorgehoben · weitere Orte gedimmt';
                 } else {
@@ -5749,21 +5835,18 @@
                 // Beim Wechsel auf 'Nur WSDC' optional auf den Monat des nächsten passenden WSDC-Events springen,
                 // falls im aktuell angezeigten Kalendermonat kein passendes WSDC-Event liegt
                 if (mode === 'only') {
-                    const hasSavedWsdcCity = state.wsdcCity !== 'all' && state.events.some((ev) => ev.wsdc && eventMatchesWsdcRegion(ev) && ev.region === state.wsdcCity);
+                    const hasSavedWsdcCity = state.wsdcCity !== 'all' && state.events.some((ev) => ev.wsdc && eventMatchesWsdcRegion(ev) && eventMatchesMaxRadius(ev) && ev.region === state.wsdcCity);
                     if (!hasSavedWsdcCity) {
                         state.wsdcCity = 'all';
                     }
-                    const matchingWsdc = state.events.filter((ev) => ev.wsdc && eventMatchesWsdcRegion(ev) && (state.wsdcCity === 'all' || ev.region === state.wsdcCity));
+                    const matchingWsdc = state.events.filter((ev) => ev.wsdc && eventMatchesWsdcRegion(ev) && eventMatchesMaxRadius(ev) && (state.wsdcCity === 'all' || ev.region === state.wsdcCity));
                     jumpCalendarToEventsIfNeeded(matchingWsdc);
                 }
 
                 populateClubFilter();
                 renderAll(false);
 
-                if (mode === 'only') {
-                    state.mapUserInteracted = false;
-                    fitMapToScope(state.wsdcCity === 'all' ? 'wsdc' : 'wsdc-filtered', true);
-                } else if (prevMode === 'only') {
+                if (mode === 'only' || prevMode === 'only') {
                     state.mapUserInteracted = false;
                     fitMapToEvents(true);
                 }
@@ -5778,11 +5861,11 @@
                 trackUmamiEvent('WSDC-Raum', { raum: region, modus: state.wsdcMode });
 
                 if (state.wsdcMode === 'only') {
-                    const hasSavedWsdcCity = state.wsdcCity !== 'all' && state.events.some((ev) => ev.wsdc && eventMatchesWsdcRegion(ev) && ev.region === state.wsdcCity);
+                    const hasSavedWsdcCity = state.wsdcCity !== 'all' && state.events.some((ev) => ev.wsdc && eventMatchesWsdcRegion(ev) && eventMatchesMaxRadius(ev) && ev.region === state.wsdcCity);
                     if (!hasSavedWsdcCity) {
                         state.wsdcCity = 'all';
                     }
-                    const matchingWsdc = state.events.filter((ev) => ev.wsdc && eventMatchesWsdcRegion(ev) && (state.wsdcCity === 'all' || ev.region === state.wsdcCity));
+                    const matchingWsdc = state.events.filter((ev) => ev.wsdc && eventMatchesWsdcRegion(ev) && eventMatchesMaxRadius(ev) && (state.wsdcCity === 'all' || ev.region === state.wsdcCity));
                     jumpCalendarToEventsIfNeeded(matchingWsdc);
                 }
 
@@ -5791,7 +5874,7 @@
 
                 if (state.wsdcMode === 'only') {
                     state.mapUserInteracted = false;
-                    fitMapToScope(state.wsdcCity === 'all' ? 'wsdc' : 'wsdc-filtered', true);
+                    fitMapToEvents(true);
                 }
             }
 
@@ -5846,11 +5929,11 @@
                             stadt: nextCity === 'all' ? 'Alle WSDC-Orte' : getCityLabelForKey(nextCity, true),
                             quelle: 'Dropdown'
                         });
-                        const matchingWsdc = state.events.filter((ev) => ev.wsdc && eventMatchesWsdcRegion(ev) && (nextCity === 'all' || ev.region === nextCity));
+                        const matchingWsdc = state.events.filter((ev) => ev.wsdc && eventMatchesWsdcRegion(ev) && eventMatchesMaxRadius(ev) && (nextCity === 'all' || ev.region === nextCity));
                         jumpCalendarToEventsIfNeeded(matchingWsdc);
                         renderAll(false);
                         state.mapUserInteracted = false;
-                        fitMapToScope(nextCity === 'all' ? 'wsdc' : 'wsdc-filtered', true);
+                        fitMapToEvents(true);
                         return;
                     }
 
@@ -5876,16 +5959,23 @@
                 radiusFilter.addEventListener('change', () => {
                     const val = radiusFilter.value;
                     state.maxRadius = val === '' ? null : Number(val);
-                    trackUmamiEvent('Filter: Umkreis', { umkreis: val === '' ? 'alle' : val + ' km' });
-                    const wasWsdcOnly = state.wsdcMode === 'only';
-                    if (wasWsdcOnly) {
-                        state.wsdcMode = 'off';
+                    trackUmamiEvent('Filter: Umkreis', { umkreis: val === '' ? 'alle' : val + ' km', modus: state.wsdcMode });
+                    if (state.wsdcMode === 'only') {
+                        if (state.wsdcCity !== 'all' && state.maxRadius !== null) {
+                            const stillMatches = state.events.some((ev) => ev.wsdc && eventMatchesWsdcRegion(ev) && eventMatchesMaxRadius(ev) && ev.region === state.wsdcCity);
+                            if (!stillMatches) {
+                                state.wsdcCity = 'all';
+                            }
+                        }
                         populateClubFilter();
-                    }
-                    if (state.maxRadius === 0) {
-                        state.city = 'hannover';
-                    } else if (state.maxRadius !== null && state.maxRadius > 0 && state.city === 'hannover') {
-                        state.city = 'all';
+                        const matchingWsdc = state.events.filter((ev) => ev.wsdc && eventMatchesWsdcRegion(ev) && eventMatchesMaxRadius(ev) && (state.wsdcCity === 'all' || ev.region === state.wsdcCity));
+                        jumpCalendarToEventsIfNeeded(matchingWsdc);
+                    } else {
+                        if (state.maxRadius === 0) {
+                            state.city = 'hannover';
+                        } else if (state.maxRadius !== null && state.maxRadius > 0 && state.city === 'hannover') {
+                            state.city = 'all';
+                        }
                     }
                     state.mapUserInteracted = false;
                     renderAll(false);

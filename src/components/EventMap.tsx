@@ -1,0 +1,534 @@
+import L from 'leaflet';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { trackUmamiEvent } from '../lib/analytics.ts';
+import { buildGoogleMapsDirectionsUrl, buildGoogleMapsPlaceUrl } from '../lib/calendar.ts';
+import { CATEGORY_COLORS } from '../lib/config.ts';
+import { formatEventDateDisplay, getEventLinks } from '../lib/events.ts';
+import {
+  eventMatchesWsdcRegion,
+  getCategoryLabel,
+  type FilterState,
+} from '../lib/filter.ts';
+import {
+  HANNOVER_COORDS,
+  calculateHaversineKm,
+  formatCityDisplayName,
+  formatRadiusKm,
+} from '../lib/geo.ts';
+import type { WcsEvent } from '../lib/types.ts';
+import type { CalendarArea } from './CalendarExportMenu.tsx';
+
+interface EventMapProps {
+  events: readonly WcsEvent[];
+  filteredEvents: readonly WcsEvent[];
+  filterState: FilterState;
+  loading: boolean;
+  isVisible: boolean;
+  hoveredEventId: string | null;
+  focusRequest: { event: WcsEvent; nonce: number } | null;
+  onOpenCalendarMenu: (ev: WcsEvent, area: CalendarArea, anchorEl: HTMLElement) => void;
+  onCloseCalendarMenu: () => void;
+}
+
+interface PinGroup {
+  key: string;
+  lat: number;
+  lng: number;
+  label: string;
+  distanceKm: number;
+  matchedEvents: WcsEvent[];
+  mutedEvents: WcsEvent[];
+}
+
+function escapeHtml(str: string): string {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function buildPopupEventRowHtml(ev: WcsEvent, isMuted: boolean, isMulti: boolean): string {
+  const links = getEventLinks(ev);
+  const wsdcFlag = ev.wsdc ? 'ja' : 'nein';
+  const badgeColor = ev.wsdc ? CATEGORY_COLORS.wsdc : CATEGORY_COLORS[ev.kategorie];
+  const badgeText = ev.wsdc ? '★ WSDC-Festival' : getCategoryLabel(ev.kategorie);
+  const mapsUrl = buildGoogleMapsPlaceUrl(ev);
+  const routeUrl = buildGoogleMapsDirectionsUrl(ev);
+
+  const linkHtmlParts: string[] = [];
+  if (links.quelle) {
+    linkHtmlParts.push(
+      `<a href="${escapeHtml(links.quelle)}" target="_blank" rel="noopener noreferrer" data-popup-link="quelle" data-popup-wsdc="${wsdcFlag}" style="font-size:11px;font-weight:600;color:#64748b;text-decoration:none;">Quelle ↗</a>`,
+    );
+  }
+  if (links.website) {
+    linkHtmlParts.push(
+      `<a href="${escapeHtml(links.website)}" target="_blank" rel="noopener noreferrer" data-popup-link="website" data-popup-wsdc="${wsdcFlag}" class="wcs-popup-geo-btn">Website ↗</a>`,
+    );
+  }
+  if (links.anmeldung) {
+    linkHtmlParts.push(
+      `<a href="${escapeHtml(links.anmeldung)}" target="_blank" rel="noopener noreferrer" data-popup-link="anmeldung" data-popup-wsdc="${wsdcFlag}" style="display:inline-flex;align-items:center;padding:0.25rem 0.55rem;border-radius:0.5rem;font-size:11px;font-weight:700;background:#E83E8C;color:#ffffff;text-decoration:none;">Anmeldung ↗</a>`,
+    );
+  }
+
+  return `
+    <div style="padding:0.55rem 0;border-top:1px solid rgba(148,163,184,0.28);${isMuted ? 'opacity:0.72;' : ''}">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;margin-bottom:0.25rem;">
+        <span style="display:inline-block;padding:0.12rem 0.45rem;border-radius:9999px;font-size:10px;font-weight:700;color:#ffffff;background:${badgeColor};">${escapeHtml(badgeText)}</span>
+        <span style="font-size:10px;font-weight:600;color:#E83E8C;">${escapeHtml(formatEventDateDisplay(ev))}</span>
+      </div>
+      <div style="font-size:12px;font-weight:800;line-height:1.3;margin-bottom:0.2rem;">${escapeHtml(ev.titel)}</div>
+      ${isMulti && ev.ort ? `<div style="font-size:11px;opacity:0.8;margin-bottom:0.25rem;">${escapeHtml(ev.ort)}</div>` : ''}
+      <div style="display:flex;flex-wrap:wrap;gap:0.3rem;margin-top:0.35rem;">
+        <a href="${escapeHtml(mapsUrl)}" target="_blank" rel="noopener noreferrer" data-popup-maps="place" data-popup-wsdc="${wsdcFlag}" class="wcs-popup-geo-btn">Google Maps ↗</a>
+        <a href="${escapeHtml(routeUrl)}" target="_blank" rel="noopener noreferrer" data-popup-maps="route" data-popup-wsdc="${wsdcFlag}" class="wcs-popup-geo-btn">Route ↗</a>
+        <button type="button" data-popup-cal-id="${escapeHtml(ev.id)}" class="wcs-popup-geo-btn calendar-menu-btn">Zum Kalender <span class="wcs-cal-chevron">▾</span></button>
+      </div>
+      ${linkHtmlParts.length > 0 ? `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.35rem;margin-top:0.35rem;">${linkHtmlParts.join('')}</div>` : ''}
+    </div>
+  `;
+}
+
+function buildPopupHtml(group: PinGroup): string {
+  const allEvents = [...group.matchedEvents, ...group.mutedEvents];
+  const isMulti = allEvents.length > 1;
+  const distLine =
+    group.distanceKm >= 10
+      ? ` · ca. ${escapeHtml(formatRadiusKm(group.distanceKm))} ab Hannover`
+      : '';
+
+  const rowsHtml = [
+    ...group.matchedEvents.map((ev) => buildPopupEventRowHtml(ev, false, isMulti)),
+    ...group.mutedEvents.map((ev) => buildPopupEventRowHtml(ev, true, isMulti)),
+  ].join('');
+
+  return `
+    <div class="wcs-popup-body">
+      <div style="margin-bottom:0.45rem;">
+        <div style="font-size:12px;font-weight:800;line-height:1.25;">${escapeHtml(group.label)}</div>
+        <div style="font-size:10.5px;opacity:0.75;margin-top:0.15rem;">${allEvents.length} ${allEvents.length === 1 ? 'Termin' : 'Termine'}${distLine}</div>
+      </div>
+      <div class="wcs-popup-events-scroll">
+        ${rowsHtml}
+      </div>
+    </div>
+  `;
+}
+
+export function EventMap({
+  events,
+  filteredEvents,
+  filterState,
+  loading,
+  isVisible,
+  hoveredEventId,
+  focusRequest,
+  onOpenCalendarMenu,
+  onCloseCalendarMenu,
+}: EventMapProps) {
+  const mapElRef = useRef<HTMLDivElement>(null);
+  const mapInstanceRef = useRef<L.Map | null>(null);
+  const markersLayerRef = useRef<L.LayerGroup | null>(null);
+  const radiusCircleRef = useRef<L.Circle | null>(null);
+  const markerByEventIdRef = useRef<Map<string, L.Marker>>(new Map());
+  const eventsByIdRef = useRef<Map<string, WcsEvent>>(new Map());
+  const [expanded, setExpanded] = useState(false);
+
+  const openCalRef = useRef(onOpenCalendarMenu);
+  openCalRef.current = onOpenCalendarMenu;
+  const closeCalRef = useRef(onCloseCalendarMenu);
+  closeCalRef.current = onCloseCalendarMenu;
+
+  useEffect(() => {
+    const map = new Map<string, WcsEvent>();
+    for (const ev of events) map.set(ev.id, ev);
+    eventsByIdRef.current = map;
+  }, [events]);
+
+  // Sichtbare Events für die Karte (bei WSDC: Aus keine überregionalen WSDC-Pins)
+  const mapVisibleEvents = useMemo(() => {
+    return events.filter((ev) => {
+      if (ev.lat === null || ev.lng === null) return false;
+      if (ev.wsdc) {
+        if (filterState.wsdcMode === 'off') return false;
+        return eventMatchesWsdcRegion(ev, filterState.wsdcRegion);
+      }
+      return true;
+    });
+  }, [events, filterState.wsdcMode, filterState.wsdcRegion]);
+
+  const matchedIds = useMemo(
+    () => new Set(filteredEvents.map((ev) => ev.id)),
+    [filteredEvents],
+  );
+
+  // Events nach Standort gruppieren
+  const pinGroups = useMemo<PinGroup[]>(() => {
+    const map = new Map<string, PinGroup>();
+    for (const ev of mapVisibleEvents) {
+      if (ev.lat === null || ev.lng === null) continue;
+      const key = `${ev.lat.toFixed(4)},${ev.lng.toFixed(4)}`;
+      let group = map.get(key);
+      if (!group) {
+        const cityName = formatCityDisplayName(ev.region, ev.regionLabel);
+        const dist = calculateHaversineKm(HANNOVER_COORDS, [ev.lat, ev.lng]);
+        group = {
+          key,
+          lat: ev.lat,
+          lng: ev.lng,
+          label: ev.ort || cityName,
+          distanceKm: dist,
+          matchedEvents: [],
+          mutedEvents: [],
+        };
+        map.set(key, group);
+      }
+      if (matchedIds.has(ev.id)) {
+        group.matchedEvents.push(ev);
+      } else {
+        group.mutedEvents.push(ev);
+      }
+    }
+    return [...map.values()];
+  }, [mapVisibleEvents, matchedIds]);
+
+  // Leaflet-Karte einmal initialisieren (ausschließlich OpenStreetMap Kacheln)
+  useEffect(() => {
+    const container = mapElRef.current;
+    if (!container || mapInstanceRef.current) return;
+
+    const map = L.map(container, {
+      center: [HANNOVER_COORDS[0], HANNOVER_COORDS[1]],
+      zoom: 11,
+      minZoom: 4,
+      scrollWheelZoom: false,
+    });
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    }).addTo(map);
+
+    const markersLayer = L.layerGroup().addTo(map);
+
+    map.on('popupopen', (e) => {
+      container.classList.add('wcs-map-popup-open');
+      const popupEl = e.popup.getElement();
+      if (!popupEl) return;
+
+      popupEl.querySelectorAll<HTMLButtonElement>('[data-popup-cal-id]').forEach((btn) => {
+        btn.addEventListener('click', (evClick) => {
+          evClick.stopPropagation();
+          const id = btn.getAttribute('data-popup-cal-id');
+          if (!id) return;
+          const evObj = eventsByIdRef.current.get(id);
+          if (evObj) openCalRef.current(evObj, 'Karte', btn);
+        });
+      });
+
+      popupEl.querySelectorAll<HTMLAnchorElement>('[data-popup-maps]').forEach((link) => {
+        link.addEventListener('click', () => {
+          const type = link.getAttribute('data-popup-maps');
+          const wsdc = link.getAttribute('data-popup-wsdc') || 'nein';
+          if (type === 'route') {
+            trackUmamiEvent('Google Maps (Route)', { bereich: 'Karte', wsdc });
+          } else {
+            trackUmamiEvent('Google Maps (Pin)', { wsdc });
+          }
+        });
+      });
+
+      popupEl.querySelectorAll<HTMLAnchorElement>('[data-popup-link]').forEach((link) => {
+        link.addEventListener('click', () => {
+          const typ = link.getAttribute('data-popup-link') || 'website';
+          const wsdc = link.getAttribute('data-popup-wsdc') || 'nein';
+          trackUmamiEvent('Event-Link', { typ, bereich: 'Karte', wsdc });
+        });
+      });
+    });
+
+    map.on('popupclose', () => {
+      container.classList.remove('wcs-map-popup-open');
+      closeCalRef.current();
+    });
+
+    map.on('movestart', () => {
+      closeCalRef.current();
+    });
+
+    mapInstanceRef.current = map;
+    markersLayerRef.current = markersLayer;
+
+    return () => {
+      map.remove();
+      mapInstanceRef.current = null;
+      markersLayerRef.current = null;
+      radiusCircleRef.current = null;
+    };
+  }, []);
+
+  // Karte bei Sichtbarkeitswechsel (Mobil-Tab) oder Vollbild neu vermessen
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!map) return;
+    const timer = window.setTimeout(() => map.invalidateSize(), 120);
+    return () => window.clearTimeout(timer);
+  }, [isVisible, expanded]);
+
+  // Escape schließt Vollbild-Ansicht
+  useEffect(() => {
+    if (!expanded) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        trackUmamiEvent('Karte: Vollbild', { status: 'schließen' });
+        setExpanded(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [expanded]);
+
+  // Marker + Umkreis-Kreis synchronisieren & Zoom anpassen
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    const layer = markersLayerRef.current;
+    if (!map || !layer) return;
+
+    layer.clearLayers();
+    markerByEventIdRef.current.clear();
+
+    const matchedCoords: L.LatLngTuple[] = [];
+
+    for (const group of pinGroups) {
+      const hasMatched = group.matchedEvents.length > 0;
+      const primary = group.matchedEvents[0] || group.mutedEvents[0];
+      const allWsdc = (hasMatched ? group.matchedEvents : group.mutedEvents).every((e) => e.wsdc);
+      const pinColor = primary.wsdc
+        ? CATEGORY_COLORS.wsdc
+        : CATEGORY_COLORS[primary.kategorie];
+      const count = hasMatched ? group.matchedEvents.length : group.mutedEvents.length;
+      const pinLabel = allWsdc ? (count > 1 ? `★${count}` : '★') : String(count);
+
+      const icon = L.divIcon({
+        className: '',
+        html: `<div class="wcs-map-pin ${hasMatched ? '' : 'wcs-map-pin-dimmed'}" style="background-color:${pinColor};">${escapeHtml(pinLabel)}</div>`,
+        iconSize: hasMatched ? [30, 30] : [20, 20],
+        iconAnchor: hasMatched ? [15, 15] : [10, 10],
+        popupAnchor: [0, hasMatched ? -14 : -10],
+      });
+
+      const marker = L.marker([group.lat, group.lng], {
+        icon,
+        zIndexOffset: hasMatched ? (primary.wsdc ? 450 : 600) : 50,
+      });
+
+      marker.bindPopup(buildPopupHtml(group), { maxWidth: 290 });
+      marker.addTo(layer);
+
+      for (const ev of [...group.matchedEvents, ...group.mutedEvents]) {
+        markerByEventIdRef.current.set(ev.id, marker);
+      }
+      if (hasMatched) {
+        matchedCoords.push([group.lat, group.lng]);
+      }
+    }
+
+    // Umkreis-Kreis ab Hannover synchronisieren
+    if (radiusCircleRef.current) {
+      radiusCircleRef.current.remove();
+      radiusCircleRef.current = null;
+    }
+    if (filterState.maxRadius !== null && filterState.maxRadius > 0) {
+      const circleColor = filterState.wsdcMode === 'only' ? CATEGORY_COLORS.wsdc : CATEGORY_COLORS.party;
+      radiusCircleRef.current = L.circle([HANNOVER_COORDS[0], HANNOVER_COORDS[1]], {
+        radius: filterState.maxRadius * 1000,
+        color: circleColor,
+        weight: 2,
+        dashArray: '6 6',
+        fillColor: circleColor,
+        fillOpacity: 0.06,
+        interactive: false,
+      }).addTo(map);
+    }
+
+    // Smart-Fit: Kreis > matched Pins > Hannover
+    if (radiusCircleRef.current) {
+      map.fitBounds(radiusCircleRef.current.getBounds(), { padding: [24, 24], maxZoom: 12 });
+    } else if (matchedCoords.length === 1) {
+      map.setView(matchedCoords[0], 13);
+    } else if (matchedCoords.length > 1) {
+      map.fitBounds(L.latLngBounds(matchedCoords), { padding: [28, 28], maxZoom: 13 });
+    }
+  }, [pinGroups, filterState.maxRadius, filterState.wsdcMode]);
+
+  // Desktop-Hover-Highlight aus Event-Liste
+  useEffect(() => {
+    markerByEventIdRef.current.forEach((marker) => {
+      const el = marker.getElement()?.querySelector('.wcs-map-pin');
+      el?.classList.remove('wcs-map-pin-hover');
+    });
+    if (!hoveredEventId) return;
+    const marker = markerByEventIdRef.current.get(hoveredEventId);
+    const el = marker?.getElement()?.querySelector('.wcs-map-pin');
+    el?.classList.add('wcs-map-pin-hover');
+  }, [hoveredEventId]);
+
+  // Event gezielt auf Karte fokussieren („Karte“-Button auf EventCard)
+  useEffect(() => {
+    if (!focusRequest) return;
+    const map = mapInstanceRef.current;
+    const marker = markerByEventIdRef.current.get(focusRequest.event.id);
+    if (!map || !marker) return;
+
+    const ll = marker.getLatLng();
+    map.invalidateSize();
+    map.setView(ll, Math.max(map.getZoom(), 13), { animate: true });
+    marker.openPopup();
+    const pinEl = marker.getElement()?.querySelector('.wcs-map-pin');
+    if (pinEl) {
+      pinEl.classList.remove('wcs-map-pin-pulse');
+      void (pinEl as HTMLElement).offsetWidth;
+      pinEl.classList.add('wcs-map-pin-pulse');
+    }
+  }, [focusRequest]);
+
+  const handleQuickZoom = (scope: 'Hannover' | 'Region' | 'WSDC') => {
+    const map = mapInstanceRef.current;
+    if (!map) return;
+    trackUmamiEvent('Karte: Ansicht', { aktion: scope });
+
+    if (scope === 'Hannover') {
+      map.setView([HANNOVER_COORDS[0], HANNOVER_COORDS[1]], 12, { animate: true });
+      return;
+    }
+
+    const targets =
+      scope === 'WSDC'
+        ? pinGroups.filter((g) => g.matchedEvents.some((e) => e.wsdc) || g.mutedEvents.some((e) => e.wsdc))
+        : pinGroups.filter((g) => g.distanceKm <= 160);
+
+    if (targets.length > 0) {
+      map.fitBounds(
+        L.latLngBounds(targets.map((g) => [g.lat, g.lng] as L.LatLngTuple)),
+        { padding: [26, 26], maxZoom: 12 },
+      );
+    }
+  };
+
+  const toggleExpanded = () => {
+    setExpanded((prev) => {
+      const next = !prev;
+      trackUmamiEvent('Karte: Vollbild', { status: next ? 'öffnen' : 'schließen' });
+      return next;
+    });
+  };
+
+  const matchedSpotCount = pinGroups.filter((g) => g.matchedEvents.length > 0).length;
+
+  return (
+    <>
+      {expanded && (
+        <div
+          id="map-expand-backdrop"
+          onClick={toggleExpanded}
+          aria-hidden="true"
+        />
+      )}
+
+      <div
+        id="event-karte"
+        class={`rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 shadow-sm p-4 space-y-3 ${
+          expanded ? 'wcs-map-card-expanded' : ''
+        }`}
+      >
+        {/* Kopfzeile mit Schnell-Zoom & Vollbild */}
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-extrabold text-wcsNavy-900 dark:text-white">
+              Event-Karte
+            </h3>
+            <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
+              {loading
+                ? 'Lade...'
+                : `${matchedSpotCount} ${matchedSpotCount === 1 ? 'Standort' : 'Standorte'} im Fokus`}
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1 text-[11px] font-bold">
+            <button
+              type="button"
+              onClick={() => handleQuickZoom('Hannover')}
+              class="px-2 py-1 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
+            >
+              Hannover
+            </button>
+            <button
+              type="button"
+              onClick={() => handleQuickZoom('Region')}
+              class="px-2 py-1 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
+            >
+              Region
+            </button>
+            {filterState.wsdcMode !== 'off' && (
+              <button
+                type="button"
+                onClick={() => handleQuickZoom('WSDC')}
+                class="px-2 py-1 rounded-lg bg-violet-500/15 border border-violet-400/50 text-violet-700 dark:text-violet-300 hover:bg-violet-500/25 cursor-pointer"
+              >
+                ★ WSDC
+              </button>
+            )}
+            <button
+              type="button"
+              id="map-expand-btn"
+              onClick={toggleExpanded}
+              title={expanded ? 'Vollbild schließen' : 'Karte vergrößern'}
+              aria-label={expanded ? 'Vollbild schließen' : 'Karte vergrößern'}
+              class="px-2 py-1 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
+            >
+              {expanded ? '✕' : '⤢'}
+            </button>
+          </div>
+        </div>
+
+        {/* Karten-Container */}
+        <div
+          id="events-map-wrapper"
+          class="relative rounded-2xl overflow-hidden border border-wcsNavy-200 dark:border-slate-700"
+        >
+          <div
+            ref={mapElRef}
+            id="events-map-container"
+            class="w-full h-[300px] sm:h-[340px]"
+          />
+
+          {loading && (
+            <div
+              id="map-loading-overlay"
+              class="absolute inset-0 z-30 flex items-center justify-center bg-wcsNavy-50/80 dark:bg-wcsNavy-900/80 text-xs font-bold text-wcsNavy-700 dark:text-slate-300"
+            >
+              Lade...
+            </div>
+          )}
+        </div>
+
+        {/* Fußzeile: Google Maps Gesamt-Link */}
+        <div class="flex items-center justify-between gap-2 text-[11px] text-wcsNavy-500 dark:text-slate-400">
+          <span>Pins anklicken für Details &amp; Route</span>
+          <a
+            href="https://www.google.com/maps/search/?api=1&query=West+Coast+Swing+Hannover"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-umami-event="Google Maps (Kartenübersicht)"
+            class="font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
+          >
+            In Google Maps ↗
+          </a>
+        </div>
+      </div>
+    </>
+  );
+}

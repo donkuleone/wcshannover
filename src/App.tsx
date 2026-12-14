@@ -1,15 +1,21 @@
 import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
+import { BpmModal } from './components/BpmModal.tsx';
 import {
   CalendarExportMenu,
   type ActiveCalendarMenu,
   type CalendarArea,
 } from './components/CalendarExportMenu.tsx';
 import { EventCard } from './components/EventCard.tsx';
+import { EventMap } from './components/EventMap.tsx';
 import { EventsFilterBar } from './components/EventsFilterBar.tsx';
 import { Footer } from './components/Footer.tsx';
 import { Header } from './components/Header.tsx';
 import { HeroSection } from './components/HeroSection.tsx';
+import { HistorySection } from './components/HistorySection.tsx';
+import { ImpressumSection } from './components/ImpressumSection.tsx';
 import { MonthCalendar } from './components/MonthCalendar.tsx';
+import { SubmitEventModal } from './components/SubmitEventModal.tsx';
+import { WhatsAppModal } from './components/WhatsAppModal.tsx';
 import { trackUmamiEvent } from './lib/analytics.ts';
 import { formatDateDe } from './lib/events.ts';
 import {
@@ -43,6 +49,15 @@ export function App() {
   const [focusedEventId, setFocusedEventId] = useState<string | null>(() =>
     typeof window !== 'undefined' ? readFocusedEventIdFromHash(window.location.hash) : null,
   );
+  const [hoveredEventId, setHoveredEventId] = useState<string | null>(null);
+  const [mapFocusRequest, setMapFocusRequest] = useState<{
+    event: WcsEvent;
+    nonce: number;
+  } | null>(null);
+
+  const [submitModalOpen, setSubmitModalOpen] = useState(false);
+  const [whatsAppModalOpen, setWhatsAppModalOpen] = useState(false);
+  const [bpmModalOpen, setBpmModalOpen] = useState(false);
 
   useEffect(() => {
     applyTheme(theme, true);
@@ -88,7 +103,6 @@ export function App() {
     [events, filterState],
   );
 
-  // Direktlink #event-<id> nach dem Laden sanft anspringen
   useEffect(() => {
     if (!focusedEventId || loading) return;
     const el = document.getElementById(`event-${focusedEventId}`);
@@ -122,6 +136,15 @@ export function App() {
     setCalendarMenu(null);
   }, []);
 
+  const handleFocusOnMap = useCallback((ev: WcsEvent) => {
+    setMobileView('map');
+    setMapFocusRequest((prev) => ({ event: ev, nonce: (prev?.nonce ?? 0) + 1 }));
+    const mapCard = document.getElementById('event-karte');
+    if (mapCard) {
+      mapCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, []);
+
   const handleSelectMobileView = (view: MobileView) => {
     setMobileView(view);
     trackUmamiEvent('Mobil-Ansicht', { ansicht: view });
@@ -133,13 +156,20 @@ export function App() {
 
   return (
     <div class="min-h-screen flex flex-col">
-      <Header theme={theme} onToggleTheme={toggleTheme} />
+      <Header
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        onOpenSubmitModal={() => setSubmitModalOpen(true)}
+        onOpenBpmModal={() => setBpmModalOpen(true)}
+      />
 
       <main class="flex-1">
         <HeroSection
           events={events}
           loading={loading}
           onOpenCalendarMenu={handleOpenCalendarMenu}
+          onOpenWhatsAppModal={() => setWhatsAppModalOpen(true)}
+          onOpenBpmModal={() => setBpmModalOpen(true)}
         />
 
         {/* VERANSTALTUNGEN: Filter + Mobil-Tabs + 2-Spalten-Layout */}
@@ -154,6 +184,7 @@ export function App() {
             loading={loading}
             onUpdateState={updateFilterState}
             onResetFilters={resetFilters}
+            onOpenSubmitModal={() => setSubmitModalOpen(true)}
           />
 
           {/* Mobil (< lg): 3er-Tab-Leiste (Liste / Kalender / Karte) */}
@@ -186,8 +217,8 @@ export function App() {
             </div>
           ) : (
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              {/* Linke Spalte (Desktop lg+): Monatskalender + Event-Karte */}
-              <div class="lg:col-span-4 space-y-5">
+              {/* Linke Spalte (Desktop lg+): Monatskalender + Interaktive Event-Karte */}
+              <div class="lg:col-span-4 space-y-5 lg:sticky lg:top-24">
                 <div class={mobileView === 'calendar' ? 'block' : 'hidden lg:block'}>
                   <MonthCalendar
                     events={calendarEvents}
@@ -197,27 +228,18 @@ export function App() {
                   />
                 </div>
 
-                {/* Karten-Slot (interaktive Leaflet-Karte folgt direkt in Phase 4b) */}
                 <div class={mobileView === 'map' ? 'block' : 'hidden lg:block'}>
-                  <div
-                    id="event-karte"
-                    class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 shadow-sm p-5 space-y-2"
-                  >
-                    <div class="flex items-center justify-between gap-2">
-                      <h3 class="text-sm font-extrabold text-wcsNavy-900 dark:text-white">
-                        Event-Karte (OpenStreetMap)
-                      </h3>
-                      <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-wcsPink-500/15 text-wcsPink-600 dark:text-wcsPink-400">
-                        Phase 4b
-                      </span>
-                    </div>
-                    <p class="text-xs text-wcsNavy-600 dark:text-slate-400 leading-relaxed">
-                      Die interaktive Leaflet-Karte mit Fokus/Dimming, Umkreis-Kreis ab Hannover,
-                      WSDC-Pins und Vollbild-Modus wird im nächsten Schritt (Phase 4b) eingehängt –
-                      alle {events.filter((e) => e.lat !== null).length} Event-Koordinaten liegen
-                      bereits fertig geladen vor.
-                    </p>
-                  </div>
+                  <EventMap
+                    events={events}
+                    filteredEvents={filteredEvents}
+                    filterState={filterState}
+                    loading={loading}
+                    isVisible={mobileView === 'map'}
+                    hoveredEventId={hoveredEventId}
+                    focusRequest={mapFocusRequest}
+                    onOpenCalendarMenu={handleOpenCalendarMenu}
+                    onCloseCalendarMenu={handleCloseCalendarMenu}
+                  />
                 </div>
               </div>
 
@@ -296,6 +318,8 @@ export function App() {
                         isHighlighted={focusedEventId === ev.id}
                         isOverlayWsdc={filterState.wsdcMode === 'include' && ev.wsdc}
                         onOpenCalendarMenu={handleOpenCalendarMenu}
+                        onFocusOnMap={handleFocusOnMap}
+                        onHoverEvent={setHoveredEventId}
                       />
                     ))}
                   </div>
@@ -305,60 +329,16 @@ export function App() {
           )}
         </section>
 
-        {/* Geschichte & Musik (folgt in Phase 4b) */}
-        <section
-          id="geschichte"
-          class="py-12 sm:py-16 bg-wcsNavy-150/65 dark:bg-wcsNavy-950/60 border-y border-wcsNavy-200 dark:border-slate-800 scroll-mt-24"
-        >
-          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-6 sm:p-8 space-y-2 shadow-sm">
-              <span class="text-xs font-bold uppercase tracking-wider text-wcsPink-500">
-                Folgt in Phase 4b
-              </span>
-              <h2 class="text-2xl font-extrabold text-wcsNavy-900 dark:text-white">
-                Geschichte &amp; Musik (2-Klick-Spotify-Player)
-              </h2>
-              <p class="text-sm text-wcsNavy-700 dark:text-slate-300 max-w-2xl">
-                Hier folgen in Phase 4b die WCS-Geschichte, der 2-Klick-Spotify-Player, die
-                Formulare (Event melden, WhatsApp, Kontakt) und der BPM-Zähler.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* Impressum (exakt gemäß § 5 DDG & § 18 Abs. 2 MStV) */}
-        <section
-          id="impressum"
-          class="py-12 sm:py-16 bg-wcsNavy-100 dark:bg-wcsNavy-950/80 border-t border-wcsNavy-200 dark:border-slate-800 scroll-mt-24"
-        >
-          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 shadow-sm p-6 space-y-3 text-xs sm:text-sm text-wcsNavy-700 dark:text-slate-300 leading-relaxed max-w-3xl">
-              <span class="text-xs font-bold uppercase tracking-wider text-wcsPink-500">
-                Rechtliches &amp; Transparenz
-              </span>
-              <h2 class="text-2xl font-extrabold text-wcsNavy-900 dark:text-white">
-                Impressum &amp; Kontakt
-              </h2>
-              <div>
-                <h3 class="font-bold text-wcsNavy-900 dark:text-white mb-1">
-                  Angaben &amp; redaktionell Verantwortlicher gemäß § 5 DDG und § 18 Abs. 2 MStV
-                </h3>
-                <p>
-                  Rolf Kulemann
-                  <br />
-                  Passweg 3
-                  <br />
-                  30659 Hannover
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
+        <HistorySection theme={theme} onOpenBpmModal={() => setBpmModalOpen(true)} />
+        <ImpressumSection />
       </main>
 
       <Footer />
 
       <CalendarExportMenu menu={calendarMenu} onClose={handleCloseCalendarMenu} />
+      <SubmitEventModal open={submitModalOpen} onClose={() => setSubmitModalOpen(false)} />
+      <WhatsAppModal open={whatsAppModalOpen} onClose={() => setWhatsAppModalOpen(false)} />
+      <BpmModal open={bpmModalOpen} onClose={() => setBpmModalOpen(false)} />
     </div>
   );
 }

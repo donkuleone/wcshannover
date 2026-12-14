@@ -769,9 +769,9 @@
                             <button
                                 type="button"
                                 data-wsdc-region="de"
-                                aria-pressed="false"
+                                aria-pressed="true"
                                 title="Nur WSDC-Events in Deutschland"
-                                class="wsdc-region-btn inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer"
+                                class="wsdc-region-btn inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer"
                             >
                                 <span>DE</span>
                                 <span data-wsdc-region-count="de" class="text-[10px] opacity-80">…</span>
@@ -779,9 +779,9 @@
                             <button
                                 type="button"
                                 data-wsdc-region="dach"
-                                aria-pressed="true"
+                                aria-pressed="false"
                                 title="WSDC-Events in Deutschland, Österreich &amp; Schweiz"
-                                class="wsdc-region-btn inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer"
+                                class="wsdc-region-btn inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer"
                             >
                                 <span>DACH</span>
                                 <span data-wsdc-region-count="dach" class="text-[10px] opacity-80">…</span>
@@ -1925,7 +1925,7 @@
             search: '',
             selectedDate: null,
             wsdcMode: 'off',
-            wsdcRegion: 'dach',
+            wsdcRegion: 'de',
             mobileView: 'list',
             mobileFiltersOpen: false,
             contentNoticeOpen: false,
@@ -2847,7 +2847,7 @@
         }
 
         function eventMatchesWsdcRegion(ev, wsdcRegion) {
-            const scope = wsdcRegion || state.wsdcRegion || 'dach';
+            const scope = wsdcRegion || state.wsdcRegion || 'de';
             if (scope === 'eu') return true;
             const cc = (ev && ev.countryCode) || 'DE';
             if (scope === 'de') return cc === 'DE';
@@ -3967,7 +3967,7 @@
 
             if (summaryEl) {
                 const cityLabel = state.city === 'all' ? 'alle Städte' : getCityLabelForKey(state.city, false);
-                const wsdcRegionLabel = WSDC_REGION_LABELS[state.wsdcRegion] || 'DACH';
+                const wsdcRegionLabel = WSDC_REGION_LABELS[state.wsdcRegion] || 'DE';
                 if (state.wsdcMode === 'only') {
                     const wsdcScopeLabel = state.wsdcCity === 'all' ? wsdcRegionLabel : getCityLabelForKey(state.wsdcCity, true);
                     summaryEl.textContent = filtered.length + (filtered.length === 1 ? ' WSDC-Event' : ' WSDC-Events') + ' angezeigt (' + wsdcScopeLabel + ')';
@@ -4111,7 +4111,7 @@
             state.search = '';
             state.selectedDate = null;
             state.wsdcMode = 'off';
-            state.wsdcRegion = 'dach';
+            state.wsdcRegion = 'de';
 
             const radiusEl = document.getElementById('radius-filter');
             const clubEl = document.getElementById('club-filter');
@@ -4198,7 +4198,7 @@
             const hintEl = document.getElementById('wsdc-mode-hint');
             const hintTextEl = document.getElementById('wsdc-mode-hint-text');
             if (hintEl && hintTextEl) {
-                const regionLabel = WSDC_REGION_LABELS[state.wsdcRegion] || 'DACH';
+                const regionLabel = WSDC_REGION_LABELS[state.wsdcRegion] || 'DE';
                 if (state.wsdcMode === 'include') {
                     const cityName = state.city === 'all' ? 'Alle Städte' : formatCityDisplayName(state.city, '');
                     hintTextEl.textContent = 'Planung: ' + cityName + ' + WSDC (' + regionLabel + ')';
@@ -4547,7 +4547,7 @@
             const secondaryBtn = document.getElementById('map-focus-hannover-btn');
 
             const isFiltered = hasDimmed || matchedCount < visibleCount;
-            const wsdcRegionLabel = WSDC_REGION_LABELS[state.wsdcRegion] || 'DACH';
+            const wsdcRegionLabel = WSDC_REGION_LABELS[state.wsdcRegion] || 'DE';
 
             if (filterBadge) {
                 if (state.wsdcMode === 'only') {
@@ -5440,7 +5440,7 @@
 
             function setWsdcRegion(nextRegion) {
                 const validRegions = ['de', 'dach', 'eu'];
-                const region = validRegions.indexOf(nextRegion) !== -1 ? nextRegion : 'dach';
+                const region = validRegions.indexOf(nextRegion) !== -1 ? nextRegion : 'de';
                 if (state.wsdcRegion === region) return;
                 state.wsdcRegion = region;
                 state.wsdcCitiesExpanded = false;
@@ -5472,7 +5472,7 @@
 
             document.querySelectorAll('.wsdc-region-btn').forEach((btn) => {
                 btn.addEventListener('click', () => {
-                    setWsdcRegion(btn.getAttribute('data-wsdc-region') || 'dach');
+                    setWsdcRegion(btn.getAttribute('data-wsdc-region') || 'de');
                 });
             });
 

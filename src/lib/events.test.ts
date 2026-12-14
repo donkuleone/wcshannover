@@ -107,4 +107,19 @@ describe('event parser and helpers', () => {
     expect(jsonLd.itemListElement).toHaveLength(2);
     expect((jsonLd.itemListElement[0].item as Record<string, unknown>).name).toBe('Santa Swing');
   });
+
+  it('accepts German decimal commas and safely rejects malformed multi-dot coordinates', () => {
+    const rows = [
+      HEADER,
+      ['aktiv', '2026-12-20', '', '19:00', 'Komma-Event', 'party', 'hannover', '', '', '', '', '', '', 'c-1', '', '', '', '', 'DE', '52,375900', '9,732000', ''],
+      ['aktiv', '2026-12-21', '', '19:00', 'Kaputte-Coords', 'party', 'hannover', '', '', '', '', '', '', 'c-2', '', '', '', '', 'DE', '52.504.725', '9.458.315', ''],
+    ];
+
+    const events = parseRowsToEvents(rows, { todayIso: '2026-12-14' });
+    expect(events[0].lat).toBe(52.3759);
+    expect(events[0].lng).toBe(9.732);
+    expect(events[0].coordSource).toBe('sheet');
+    expect(events[1].lat).toBeNull();
+    expect(events[1].lng).toBeNull();
+  });
 });

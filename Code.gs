@@ -14,12 +14,16 @@ const GEMINI_MODEL = 'gemini-2.5-flash';
 const EVENT_HEADERS = [
   'status', 'datum', 'enddatum', 'uhrzeit', 'titel', 'kategorie', 'region',
   'regionLabel', 'ort', 'veranstalter', 'preis', 'quelle',
-  'beschreibung', 'id', 'hinzugefuegt_am', 'wsdc', 'website', 'anmeldung'
+  'beschreibung', 'id', 'hinzugefuegt_am', 'wsdc', 'website', 'anmeldung',
+  'land', 'lat', 'lng', 'wiederholung'
 ];
 
 const WHATSAPP_HEADERS = [
   'status', 'eingegangen_am', 'name', 'mobilnummer', 'verein_level', 'nachricht'
 ];
+
+const GITHUB_SYNC_REPO = 'donkuleone/wcshannover';
+const GITHUB_SYNC_EVENT_TYPE = 'sync-events';
 
 /**
  * Erstellt ein eigenes Menü in Google Sheets beim Öffnen der Tabelle.
@@ -27,6 +31,8 @@ const WHATSAPP_HEADERS = [
 function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu('WCS Community')
+    .addItem('Website jetzt synchronisieren (GitHub)', 'triggerGitHubEventsSync')
+    .addSeparator()
     .addItem('Neue Events mit Gemini suchen', 'updateWcsEventsWithGemini')
     .addItem('Vergangene Events archivieren', 'archivePastEvents')
     .addItem('Test-E-Mail für neuen Vorschlag senden', 'testEventNotificationEmail')
@@ -159,7 +165,11 @@ function doPost(e) {
       timestamp,
       '',
       website,
-      registration
+      registration,
+      String(data.country || 'DE').trim().toUpperCase(),
+      '',
+      '',
+      String(data.recurrence || '').trim()
     ]);
 
     sendEventNotificationEmail({
@@ -516,7 +526,11 @@ function updateWcsEventsWithGemini() {
       timestamp,
       '',
       ev.website || '',
-      ev.anmeldung || ''
+      ev.anmeldung || '',
+      String(ev.land || 'DE').trim().toUpperCase(),
+      '',
+      '',
+      String(ev.wiederholung || '').trim()
     ]);
   });
 
@@ -525,6 +539,50 @@ function updateWcsEventsWithGemini() {
   }
 
   Logger.log('Fertig: ' + newRows.length + ' neue Events hinzugefügt.');
+}
+
+/**
+ * Löst über die GitHub repository_dispatch API einen sofortigen Lauf der
+ * GitHub Action (.github/workflows/sync-events.yml) aus, um events.json zu aktualisieren.
+ * Benötigt in den Apps-Script-Projekteigenschaften den Schlüssel:
+ *   GITHUB_SYNC_TOKEN = <GitHub Fine-Grained PAT mit Contents: Read & Write>
+ */
+function triggerGitHubEventsSync() {
+  const props = PropertiesService.getScriptProperties();
+  const token = String(props.getProperty('GITHUB_SYNC_TOKEN') || '').trim();
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+  if (!token) {
+    const msg = 'Script-Eigenschaft GITHUB_SYNC_TOKEN ist noch nicht gesetzt (Projekteinstellungen → Script-Eigenschaften).';
+    Logger.log(msg);
+    if (ss) ss.toast(msg, 'WCS Sync nicht konfiguriert', 8);
+    return false;
+  }
+
+  const url = 'https://api.github.com/repos/' + GITHUB_SYNC_REPO + '/dispatches';
+  const res = UrlFetchApp.fetch(url, {
+    method: 'post',
+    contentType: 'application/json',
+    headers: {
+      Accept: 'application/vnd.github+json',
+      Authorization: 'Bearer ' + token,
+      'X-GitHub-Api-Version': '2022-11-28'
+    },
+    payload: JSON.stringify({ event_type: GITHUB_SYNC_EVENT_TYPE }),
+    muteHttpExceptions: true
+  });
+
+  const code = res.getResponseCode();
+  if (code === 204) {
+    Logger.log('GitHub Event-Sync erfolgreich angestoßen (HTTP 204).');
+    if (ss) ss.toast('Website-Sync auf GitHub gestartet – Änderungen sind in ca. 1–2 Minuten online.', 'WCS Sync gestartet', 6);
+    return true;
+  }
+
+  const errMsg = 'GitHub Sync fehlgeschlagen (HTTP ' + code + '): ' + res.getContentText();
+  Logger.log(errMsg);
+  if (ss) ss.toast(errMsg, 'WCS Sync Fehler', 10);
+  return false;
 }
 
 /**

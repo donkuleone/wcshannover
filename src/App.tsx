@@ -11,7 +11,7 @@ const PHASE_ROADMAP = [
   { phase: 'Phase 0', label: 'Backup-Tag, Branch v2 & Staging-Sheet', done: true },
   { phase: 'Phase 1', label: 'Vite + Preact + Tailwind v4 Design-System', done: true },
   { phase: 'Phase 2', label: 'Daten-Sync-Pipeline & zentrales Geocoding', done: true },
-  { phase: 'Phase 3', label: 'Sheet-Erweiterung & Code.gs-Integration', done: false },
+  { phase: 'Phase 3', label: 'Sheet-Erweiterung & Code.gs-Integration', done: true },
   { phase: 'Phase 4', label: 'Filter, URL-State, Kalender, Karte, BPM & Modals', done: false },
   { phase: 'Phase 5', label: 'Vitest & Playwright Automatik-Checks', done: false },
 ];
@@ -223,9 +223,9 @@ export function App() {
                       {ev.ort && (
                         <p class="text-xs text-wcsNavy-700 dark:text-slate-300">
                           {ev.ort}
-                          {ev.coordSource === 'nominatim' && (
+                          {(ev.coordSource === 'sheet' || ev.coordSource === 'nominatim') && (
                             <span class="ml-1.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
-                              • exakt geocodet
+                              • exakt geocodet ({ev.coordSource === 'sheet' ? 'Sheet' : 'Cache'})
                             </span>
                           )}
                         </p>

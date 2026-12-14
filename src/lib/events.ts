@@ -140,12 +140,15 @@ export function formatEventDateDisplay(ev: Pick<WcsEvent, 'datum' | 'endDatum'>)
   return formatDateDe(ev.datum);
 }
 
-function parseOptionalCoord(raw: unknown): number | null {
+function parseOptionalCoord(raw: unknown, min: number, max: number): number | null {
   if (raw === null || raw === undefined) return null;
   const str = String(raw).trim().replace(',', '.');
   if (!str) return null;
+  // Reject values with multiple dots (e.g. German thousands separators like 52.504.725)
+  if ((str.match(/\./g) || []).length > 1) return null;
   const num = Number(str);
-  return Number.isFinite(num) ? num : null;
+  if (!Number.isFinite(num) || num < min || num > max) return null;
+  return num;
 }
 
 const VALID_CATEGORIES = new Set<EventCategory>([
@@ -279,8 +282,8 @@ export function parseRowsToEvents(
     const rawRegionLabel = String(row[colMap.regionLabel] ?? '').trim();
     const regionKey = normalizeKey(rawRegion || rawRegionLabel.split('·')[0]) || 'hannover';
 
-    const lat = colMap.lat >= 0 ? parseOptionalCoord(row[colMap.lat]) : null;
-    const lng = colMap.lng >= 0 ? parseOptionalCoord(row[colMap.lng]) : null;
+    const lat = colMap.lat >= 0 ? parseOptionalCoord(row[colMap.lat], -90, 90) : null;
+    const lng = colMap.lng >= 0 ? parseOptionalCoord(row[colMap.lng], -180, 180) : null;
     const explicitCoords = lat !== null && lng !== null ? { lat, lng } : null;
 
     const distanceKm = extractDistanceKm(regionKey, rawRegionLabel, explicitCoords);

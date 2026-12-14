@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-14T21:35:07.889Z",
+  "generatedAt": "2026-12-14T21:40:06.418Z",
   "todayIso": "2026-12-14",
   "count": 162,
   "regionalCount": 97,
@@ -56,7 +56,7 @@
       "wiederholung": "",
       "lat": 52.425898,
       "lng": 9.597143,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -82,7 +82,7 @@
       "wiederholung": "",
       "lat": 52.504725,
       "lng": 9.458315,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -134,7 +134,7 @@
       "wiederholung": "",
       "lat": 52.425898,
       "lng": 9.597143,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -160,7 +160,7 @@
       "wiederholung": "",
       "lat": 53.620874,
       "lng": 9.952882,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -186,7 +186,7 @@
       "wiederholung": "",
       "lat": 53.082462,
       "lng": 8.805243,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -342,7 +342,7 @@
       "wiederholung": "",
       "lat": 52.504725,
       "lng": 9.458315,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -368,7 +368,7 @@
       "wiederholung": "",
       "lat": 52.425898,
       "lng": 9.597143,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -394,7 +394,7 @@
       "wiederholung": "",
       "lat": 53.563261,
       "lng": 9.921508,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -446,7 +446,7 @@
       "wiederholung": "",
       "lat": 52.504725,
       "lng": 9.458315,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -472,7 +472,7 @@
       "wiederholung": "",
       "lat": 52.417122,
       "lng": 9.737172,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -498,7 +498,7 @@
       "wiederholung": "",
       "lat": 52.280691,
       "lng": 8.043182,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -524,7 +524,7 @@
       "wiederholung": "",
       "lat": 52.417122,
       "lng": 9.737172,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -550,7 +550,7 @@
       "wiederholung": "",
       "lat": 52.425898,
       "lng": 9.597143,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -602,7 +602,7 @@
       "wiederholung": "",
       "lat": 53.082462,
       "lng": 8.805243,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -654,7 +654,7 @@
       "wiederholung": "",
       "lat": 52.504725,
       "lng": 9.458315,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -758,7 +758,7 @@
       "wiederholung": "",
       "lat": 53.085254,
       "lng": 8.790841,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -784,7 +784,7 @@
       "wiederholung": "",
       "lat": 53.085254,
       "lng": 8.790841,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -810,7 +810,7 @@
       "wiederholung": "",
       "lat": 52.26119,
       "lng": 10.525925,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -862,7 +862,7 @@
       "wiederholung": "",
       "lat": 52.016633,
       "lng": 8.530236,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -888,7 +888,7 @@
       "wiederholung": "",
       "lat": 52.504725,
       "lng": 9.458315,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -914,7 +914,7 @@
       "wiederholung": "",
       "lat": 52.250048,
       "lng": 10.531584,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -940,7 +940,7 @@
       "wiederholung": "",
       "lat": 52.016633,
       "lng": 8.530236,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -966,7 +966,7 @@
       "wiederholung": "",
       "lat": 52.249799,
       "lng": 10.530656,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -992,7 +992,7 @@
       "wiederholung": "",
       "lat": 52.425898,
       "lng": 9.597143,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -1096,7 +1096,7 @@
       "wiederholung": "",
       "lat": 52.405503,
       "lng": 9.794793,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -1122,7 +1122,7 @@
       "wiederholung": "",
       "lat": 52.26119,
       "lng": 10.525925,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -1148,7 +1148,7 @@
       "wiederholung": "",
       "lat": 52.249799,
       "lng": 10.530656,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -1174,7 +1174,7 @@
       "wiederholung": "",
       "lat": 52.038156,
       "lng": 8.48567,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -1252,7 +1252,7 @@
       "wiederholung": "",
       "lat": 53.469878,
       "lng": 9.96255,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -1278,7 +1278,7 @@
       "wiederholung": "",
       "lat": 52.038156,
       "lng": 8.48567,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -1304,7 +1304,7 @@
       "wiederholung": "",
       "lat": 53.082462,
       "lng": 8.805243,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -1434,7 +1434,7 @@
       "wiederholung": "",
       "lat": 52.159369,
       "lng": 9.952618,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -1512,7 +1512,7 @@
       "wiederholung": "",
       "lat": 52.159369,
       "lng": 9.952618,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -1538,7 +1538,7 @@
       "wiederholung": "",
       "lat": 53.085254,
       "lng": 8.790841,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -1564,7 +1564,7 @@
       "wiederholung": "",
       "lat": 52.387793,
       "lng": 9.714052,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -1616,7 +1616,7 @@
       "wiederholung": "",
       "lat": 52.314517,
       "lng": 9.615137,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -1642,7 +1642,7 @@
       "wiederholung": "",
       "lat": 42.422077,
       "lng": -8.835337,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -1668,7 +1668,7 @@
       "wiederholung": "",
       "lat": 52.425898,
       "lng": 9.597143,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -1772,7 +1772,7 @@
       "wiederholung": "",
       "lat": 52.504725,
       "lng": 9.458315,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -1798,7 +1798,7 @@
       "wiederholung": "",
       "lat": 52.016633,
       "lng": 8.530236,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -1850,7 +1850,7 @@
       "wiederholung": "",
       "lat": 52.016633,
       "lng": 8.530236,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -1876,7 +1876,7 @@
       "wiederholung": "",
       "lat": 52.314517,
       "lng": 9.615137,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -1902,7 +1902,7 @@
       "wiederholung": "",
       "lat": 53.082462,
       "lng": 8.805243,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -1954,7 +1954,7 @@
       "wiederholung": "",
       "lat": 53.469878,
       "lng": 9.96255,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -2006,7 +2006,7 @@
       "wiederholung": "",
       "lat": 52.314517,
       "lng": 9.615137,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -2188,7 +2188,7 @@
       "wiederholung": "",
       "lat": 52.250048,
       "lng": 10.531584,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -2292,7 +2292,7 @@
       "wiederholung": "",
       "lat": 53.082462,
       "lng": 8.805243,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -2318,7 +2318,7 @@
       "wiederholung": "",
       "lat": 52.016633,
       "lng": 8.530236,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -2422,7 +2422,7 @@
       "wiederholung": "",
       "lat": 52.417122,
       "lng": 9.737172,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -2448,7 +2448,7 @@
       "wiederholung": "",
       "lat": 52.417122,
       "lng": 9.737172,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -2500,7 +2500,7 @@
       "wiederholung": "",
       "lat": 53.469878,
       "lng": 9.96255,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -2708,7 +2708,7 @@
       "wiederholung": "",
       "lat": 53.469878,
       "lng": 9.96255,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -2864,7 +2864,7 @@
       "wiederholung": "",
       "lat": 52.417122,
       "lng": 9.737172,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -2890,7 +2890,7 @@
       "wiederholung": "",
       "lat": 52.417122,
       "lng": 9.737172,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -2994,7 +2994,7 @@
       "wiederholung": "",
       "lat": 53.469878,
       "lng": 9.96255,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -3358,7 +3358,7 @@
       "wiederholung": "",
       "lat": 52.417122,
       "lng": 9.737172,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -3384,7 +3384,7 @@
       "wiederholung": "",
       "lat": 52.417122,
       "lng": 9.737172,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -3436,7 +3436,7 @@
       "wiederholung": "",
       "lat": 53.469878,
       "lng": 9.96255,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -3618,7 +3618,7 @@
       "wiederholung": "",
       "lat": 53.469878,
       "lng": 9.96255,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -3722,7 +3722,7 @@
       "wiederholung": "",
       "lat": 53.469878,
       "lng": 9.96255,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -3748,7 +3748,7 @@
       "wiederholung": "",
       "lat": 53.469878,
       "lng": 9.96255,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -3771,10 +3771,10 @@
       "wsdc": false,
       "website": "https://www.mein-tanzstudio.de/",
       "anmeldung": "",
-      "wiederholung": "",
+      "wiederholung": "freitags",
       "lat": 53.569745,
       "lng": 10.073327,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -3797,10 +3797,10 @@
       "wsdc": false,
       "website": "https://www.bodscheller.de/tanzkurse-anmeldung/west-coast-swing",
       "anmeldung": "",
-      "wiederholung": "",
+      "wiederholung": "sonntags",
       "lat": 52.159369,
       "lng": 9.952618,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -3823,7 +3823,7 @@
       "wsdc": false,
       "website": "https://westiecommunity.de/event/wcs-level-1-paderborn/2027-09-16/",
       "anmeldung": "",
-      "wiederholung": "",
+      "wiederholung": "donnerstags",
       "lat": 51.7189,
       "lng": 8.7575,
       "coordSource": "city-fallback"
@@ -3849,10 +3849,10 @@
       "wsdc": false,
       "website": "https://letsdanceev.de/2026/09/22/westcoastswing/",
       "anmeldung": "",
-      "wiederholung": "",
+      "wiederholung": "montags",
       "lat": 52.249799,
       "lng": 10.530656,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -3875,10 +3875,10 @@
       "wsdc": false,
       "website": "https://letsdanceev.de/2026/09/22/westcoastswing/",
       "anmeldung": "",
-      "wiederholung": "",
+      "wiederholung": "mittwochs",
       "lat": 52.249799,
       "lng": 10.530656,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -3901,10 +3901,10 @@
       "wsdc": false,
       "website": "https://letsdanceev.de/2026/09/22/westcoastswing/",
       "anmeldung": "",
-      "wiederholung": "",
+      "wiederholung": "montags",
       "lat": 52.249799,
       "lng": 10.530656,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -3927,10 +3927,10 @@
       "wsdc": false,
       "website": "https://westiefeld.de/",
       "anmeldung": "",
-      "wiederholung": "",
+      "wiederholung": "donnerstags",
       "lat": 52.038156,
       "lng": 8.48567,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -3953,7 +3953,7 @@
       "wsdc": false,
       "website": "https://www.hannover96.de/newscenter/news/details/35086-west-coast-swing-kurs-fuer-fortgeschrittene.html",
       "anmeldung": "",
-      "wiederholung": "",
+      "wiederholung": "dienstags",
       "lat": 52.3759,
       "lng": 9.732,
       "coordSource": "city-fallback"
@@ -3979,10 +3979,10 @@
       "wsdc": false,
       "website": "https://www.bodscheller.de/tanzkurse-anmeldung/west-coast-swing",
       "anmeldung": "",
-      "wiederholung": "",
+      "wiederholung": "donnerstags",
       "lat": 52.159369,
       "lng": 9.952618,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -4005,10 +4005,10 @@
       "wsdc": false,
       "website": "https://tanzschule-hoffmann.de/paartanz/westcoastswing/",
       "anmeldung": "",
-      "wiederholung": "",
+      "wiederholung": "samstags",
       "lat": 52.26119,
       "lng": 10.525925,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -4031,10 +4031,10 @@
       "wsdc": false,
       "website": "https://www.bodscheller.de/tanzkurse-anmeldung/west-coast-swing",
       "anmeldung": "",
-      "wiederholung": "",
+      "wiederholung": "freitags",
       "lat": 52.159369,
       "lng": 9.952618,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -4057,10 +4057,10 @@
       "wsdc": false,
       "website": "https://www.kaz-goettingen.de/west-coast-swing-kurse/",
       "anmeldung": "",
-      "wiederholung": "",
+      "wiederholung": "dienstags",
       "lat": 51.530652,
       "lng": 9.928265,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -4083,10 +4083,10 @@
       "wsdc": false,
       "website": "https://tanzschule.hamburg/",
       "anmeldung": "",
-      "wiederholung": "",
+      "wiederholung": "mittwochs",
       "lat": 53.563261,
       "lng": 9.921508,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -4109,10 +4109,10 @@
       "wsdc": false,
       "website": "https://westiefeld.de/haeufig-gestellte-fragen/",
       "anmeldung": "",
-      "wiederholung": "",
+      "wiederholung": "donnerstags",
       "lat": 52.038156,
       "lng": 8.48567,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -4135,10 +4135,10 @@
       "wsdc": false,
       "website": "https://tanzarena.de/class/west-coast-swing/",
       "anmeldung": "",
-      "wiederholung": "",
+      "wiederholung": "dienstags",
       "lat": 53.07905,
       "lng": 8.802031,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -4161,10 +4161,10 @@
       "wsdc": false,
       "website": "https://westiefeld.de/haeufig-gestellte-fragen/",
       "anmeldung": "",
-      "wiederholung": "",
+      "wiederholung": "donnerstags",
       "lat": 52.038156,
       "lng": 8.48567,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -4187,7 +4187,7 @@
       "wsdc": false,
       "website": "https://tanzarena.de/class/west-coast-swing/",
       "anmeldung": "",
-      "wiederholung": "",
+      "wiederholung": "freitags",
       "lat": 53.0793,
       "lng": 8.8017,
       "coordSource": "city-fallback"
@@ -4213,10 +4213,10 @@
       "wsdc": false,
       "website": "https://westcoastswing-hamburg.net/termine/",
       "anmeldung": "",
-      "wiederholung": "",
+      "wiederholung": "mittwochs",
       "lat": 53.591404,
       "lng": 10.019137,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     }
   ]
 }

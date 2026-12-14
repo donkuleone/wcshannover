@@ -14,7 +14,7 @@ const GEMINI_MODEL = 'gemini-2.5-flash';
 const EVENT_HEADERS = [
   'status', 'datum', 'uhrzeit', 'titel', 'kategorie', 'region',
   'regionLabel', 'ort', 'veranstalter', 'preis', 'quelle',
-  'beschreibung', 'id', 'hinzugefuegt_am', 'wsdc'
+  'beschreibung', 'id', 'hinzugefuegt_am', 'wsdc', 'website', 'anmeldung'
 ];
 
 const WHATSAPP_HEADERS = [
@@ -43,7 +43,7 @@ function doGet(e) {
   if (!sheet || sheet.getLastRow() < 1) {
     return jsonResponse({ ok: true, service: 'WCS Hannover Events API aktiv', rows: [] });
   }
-  const lastCol = Math.max(sheet.getLastColumn(), 15);
+  const lastCol = Math.max(sheet.getLastColumn(), EVENT_HEADERS.length);
   const rows = sheet.getRange(1, 1, sheet.getLastRow(), lastCol).getDisplayValues();
   return jsonResponse({ ok: true, service: 'WCS Hannover Events API aktiv', rows: rows });
 }
@@ -119,6 +119,7 @@ function doPost(e) {
     let category = 'kurs';
     if (rawLevel === 'party') category = 'party';
     else if (rawLevel === 'workshop') category = 'workshop';
+    else if (rawLevel === 'festival') category = 'festival';
     else if (rawLevel === 'sonstiges') category = 'sonstiges';
 
     const title = String(data.title || '').trim();
@@ -148,6 +149,8 @@ function doPost(e) {
       fullDesc,
       entryId,
       timestamp,
+      '',
+      '',
       ''
     ]);
 
@@ -378,7 +381,7 @@ function updateWcsEventsWithGemini() {
   const lastRow = sheet.getLastRow();
 
   if (lastRow > 1) {
-    const existingRows = sheet.getRange(2, 1, lastRow - 1, 15).getValues();
+    const existingRows = sheet.getRange(2, 1, lastRow - 1, EVENT_HEADERS.length).getValues();
     existingRows.forEach(function (r) {
       const datum = String(r[1] || '').trim();
       const titel = String(r[3] || '').trim().toLowerCase();
@@ -401,13 +404,15 @@ function updateWcsEventsWithGemini() {
     '- "datum": Datum im ISO-Format "YYYY-MM-DD"',
     '- "uhrzeit": Uhrzeit als Text (z.B. "20:00 – 00:00 Uhr")',
     '- "titel": Name der Veranstaltung',
-    '- "kategorie": exakt einer der Werte "party", "kurs", "workshop" oder "sonstiges"',
+    '- "kategorie": exakt einer der Werte "party", "kurs", "workshop", "festival" oder "sonstiges"',
     '- "region": exakt einer der Werte "hannover", "garbsen", "gehrden", "burgdorf", "neustadt", "hildesheim", "hameln", "braunschweig" oder "bielefeld"',
     '- "regionLabel": z.B. "Hannover · 0 km" oder "Braunschweig · ~65 km"',
     '- "ort": Name und Adresse der Location',
     '- "veranstalter": Verein, Tanzschule oder Organisator',
     '- "preis": Eintrittspreis oder "Siehe Veranstalterseite"',
-    '- "quelle": direkte URL zur Ankündigung (oder leerer String "")',
+    '- "quelle": direkte URL zur Ankündigung / Datenquelle (oder leerer String "")',
+    '- "website": offizielle Event- oder Veranstalter-Website, falls vorhanden (oder leerer String "")',
+    '- "anmeldung": direkte Anmelde- oder Ticketseite, falls separat vorhanden (oder leerer String "")',
     '- "beschreibung": kurze Zusammenfassung auf Deutsch (1-2 Sätze)'
   ].join('\n');
 
@@ -478,12 +483,14 @@ function updateWcsEventsWithGemini() {
       ev.beschreibung || '',
       id,
       timestamp,
-      ''
+      '',
+      ev.website || '',
+      ev.anmeldung || ''
     ]);
   });
 
   if (newRows.length > 0) {
-    sheet.getRange(sheet.getLastRow() + 1, 1, newRows.length, 15).setValues(newRows);
+    sheet.getRange(sheet.getLastRow() + 1, 1, newRows.length, EVENT_HEADERS.length).setValues(newRows);
   }
 
   Logger.log('Fertig: ' + newRows.length + ' neue Events hinzugefügt.');

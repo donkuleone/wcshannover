@@ -1399,6 +1399,7 @@
                             <option value="party">Party / Social</option>
                             <option value="kurs">Kurs</option>
                             <option value="workshop">Workshop</option>
+                            <option value="festival">Festival / Weekender</option>
                             <option value="sonstiges">Sonstiges</option>
                         </select>
                     </div>
@@ -1871,6 +1872,44 @@
             return /^https?:\/\/.+/i.test(trimmed);
         }
 
+        function normalizeUrlForCompare(url) {
+            return String(url || '').trim().replace(/\/+$/, '').toLowerCase();
+        }
+
+        function getEventLinks(ev) {
+            const website = isValidHttpUrl(ev && ev.website) ? String(ev.website).trim() : '';
+            const anmeldungRaw = isValidHttpUrl(ev && ev.anmeldung) ? String(ev.anmeldung).trim() : '';
+            const quelleRaw = isValidHttpUrl(ev && ev.quelle) ? String(ev.quelle).trim() : '';
+
+            const websiteNorm = website ? normalizeUrlForCompare(website) : '';
+            const anmeldungNorm = anmeldungRaw ? normalizeUrlForCompare(anmeldungRaw) : '';
+            const quelleNorm = quelleRaw ? normalizeUrlForCompare(quelleRaw) : '';
+
+            const anmeldung = (anmeldungRaw && anmeldungNorm !== websiteNorm) ? anmeldungRaw : '';
+            const quelle = (quelleRaw && quelleNorm !== websiteNorm && quelleNorm !== (anmeldung ? anmeldungNorm : ''))
+                ? quelleRaw
+                : '';
+
+            return {
+                website,
+                anmeldung,
+                quelle,
+                rawQuelle: quelleRaw,
+                hasDirectLink: Boolean(website || anmeldung),
+                infoUrl: website || anmeldung || quelleRaw,
+                primaryActionUrl: anmeldung || website || quelleRaw
+            };
+        }
+
+        function buildEventLinkUmamiAttrs(typ, bereich, ev) {
+            return (
+                ' data-umami-event="Event-Link"' +
+                ' data-umami-event-typ="' + escapeHtml(typ) + '"' +
+                ' data-umami-event-bereich="' + escapeHtml(bereich) + '"' +
+                ' data-umami-event-wsdc="' + (ev && ev.wsdc ? 'ja' : 'nein') + '"'
+            );
+        }
+
         function trackUmamiEvent(eventName, eventData) {
             if (typeof window.umami !== 'undefined' && typeof window.umami.track === 'function') {
                 if (eventData && typeof eventData === 'object') {
@@ -2043,6 +2082,12 @@
                         label: 'Workshop',
                         badgeClass: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
                         dotClass: 'bg-amber-500'
+                    };
+                case 'festival':
+                    return {
+                        label: 'Festival',
+                        badgeClass: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300',
+                        dotClass: 'bg-indigo-500'
                     };
                 default:
                     return {
@@ -2349,7 +2394,10 @@
             if (ev.veranstalter) descParts.push('Veranstalter: ' + ev.veranstalter);
             if (ev.preis) descParts.push('Preis: ' + ev.preis);
             if (ev.beschreibung) descParts.push(ev.beschreibung);
-            if (isValidHttpUrl(ev.quelle)) descParts.push('Infos: ' + ev.quelle);
+            const eventLinks = getEventLinks(ev);
+            if (eventLinks.website) descParts.push('Website: ' + eventLinks.website);
+            if (eventLinks.anmeldung) descParts.push('Anmeldung: ' + eventLinks.anmeldung);
+            if (eventLinks.quelle) descParts.push('Quelle: ' + eventLinks.quelle);
             const description = descParts.join('\n');
 
             return {
@@ -2455,7 +2503,7 @@
             const headers = [
                 'status', 'datum', 'uhrzeit', 'titel', 'kategorie', 'region',
                 'regionLabel', 'ort', 'veranstalter', 'preis', 'quelle',
-                'beschreibung', 'id', 'hinzugefuegt_am', 'wsdc'
+                'beschreibung', 'id', 'hinzugefuegt_am', 'wsdc', 'website', 'anmeldung'
             ];
 
             const now = new Date();
@@ -2480,7 +2528,9 @@
                     ev.beschreibung || '',
                     ev.id || '',
                     ev.hinzugefuegt_am || fallbackStamp,
-                    ev.wsdc ? 'ja' : ''
+                    ev.wsdc ? 'ja' : '',
+                    ev.website || '',
+                    ev.anmeldung || ''
                 ];
                 lines.push(rowValues.map(escapeCsvField).join(','));
             });
@@ -2589,7 +2639,9 @@
                 beschreibung: 11,
                 id: 12,
                 hinzugefuegt_am: 13,
-                wsdc: 14
+                wsdc: 14,
+                website: 15,
+                anmeldung: 16
             };
 
             const firstRowNormalized = rawRows[0].map((cell) => normalizeKey(cell));
@@ -2597,6 +2649,13 @@
                 const findCol = (key, fallback) => {
                     const idx = firstRowNormalized.indexOf(key);
                     return idx !== -1 ? idx : fallback;
+                };
+                const findColAny = (keys, fallback) => {
+                    for (let k = 0; k < keys.length; k++) {
+                        const idx = firstRowNormalized.indexOf(keys[k]);
+                        if (idx !== -1) return idx;
+                    }
+                    return fallback;
                 };
                 colMap = {
                     status: findCol('status', 0),
@@ -2613,7 +2672,9 @@
                     beschreibung: findCol('beschreibung', 11),
                     id: findCol('id', 12),
                     hinzugefuegt_am: findCol('hinzugefuegtam', 13),
-                    wsdc: findCol('wsdc', 14)
+                    wsdc: findCol('wsdc', 14),
+                    website: findColAny(['website', 'eventwebsite', 'eventurl', 'veranstalterurl', 'webseite'], 15),
+                    anmeldung: findColAny(['anmeldung', 'registrierung', 'registration', 'tickets', 'anmeldelink', 'anmeldeurl'], 16)
                 };
             }
 
@@ -2635,9 +2696,12 @@
                 if (effectiveEndDate && effectiveEndDate < today) continue;
 
                 const rawCat = String(row[colMap.kategorie] || 'sonstiges').trim().toLowerCase();
-                const kategorie = ['party', 'kurs', 'workshop', 'sonstiges'].indexOf(rawCat) !== -1
-                    ? rawCat
-                    : 'sonstiges';
+                let kategorie = 'sonstiges';
+                if (['party', 'kurs', 'workshop', 'festival', 'sonstiges'].indexOf(rawCat) !== -1) {
+                    kategorie = rawCat;
+                } else if (['convention', 'weekender', 'wsdc', 'event'].indexOf(rawCat) !== -1) {
+                    kategorie = 'festival';
+                }
 
                 const rawRegion = String(row[colMap.region] || '').trim();
                 const regionLabel = String(row[colMap.regionLabel] || '').trim();
@@ -2652,6 +2716,8 @@
                 const id = String(row[colMap.id] || ('row-' + i)).trim();
                 const hinzugefuegt_am = String(row[colMap.hinzugefuegt_am] || '').trim();
                 const wsdc = parseWsdcFlag(row[colMap.wsdc]);
+                const website = String(row[colMap.website] || '').trim();
+                const anmeldung = String(row[colMap.anmeldung] || '').trim();
 
                 parsed.push({
                     status: 'aktiv',
@@ -2670,7 +2736,9 @@
                     quelle,
                     beschreibung,
                     hinzugefuegt_am,
-                    wsdc
+                    wsdc,
+                    website,
+                    anmeldung
                 });
             }
 
@@ -2965,7 +3033,8 @@
                         'name': ev.veranstalter
                     };
                 }
-                if (isValidHttpUrl(ev.quelle)) eventObj.url = ev.quelle;
+                const eventLinks = getEventLinks(ev);
+                if (eventLinks.infoUrl) eventObj.url = eventLinks.infoUrl;
 
                 return {
                     '@type': 'ListItem',
@@ -3046,7 +3115,8 @@
                         ev.regionLabel,
                         ev.beschreibung,
                         ev.uhrzeit,
-                        isWsdc ? 'wsdc world swing dance council' : ''
+                        ev.kategorie === 'festival' ? 'festival convention weekender' : '',
+                        isWsdc ? 'wsdc world swing dance council festival competition' : ''
                     ].join(' ').toLowerCase();
                     if (haystack.indexOf(q) === -1) {
                         return false;
@@ -3060,7 +3130,9 @@
                 }
 
                 if (state.category !== 'all' && ev.kategorie !== state.category) {
-                    return false;
+                    if (!(ev.kategorie === 'festival' && state.category === 'workshop')) {
+                        return false;
+                    }
                 }
 
                 if (state.city !== 'all' && ev.region !== state.city) {
@@ -3265,6 +3337,20 @@
                 ? formatDateDe(ev.datum) + (ev.uhrzeit ? ' · ' + ev.uhrzeit : '')
                 : (ev.uhrzeit || 'Laufendes Angebot');
             const gcalUrl = buildGoogleCalendarUrl(ev);
+            const eventLinks = getEventLinks(ev);
+            const heroLinkParts = [];
+            if (eventLinks.quelle) {
+                heroLinkParts.push('<a href="' + escapeHtml(eventLinks.quelle) + '" target="_blank" rel="noopener noreferrer"' + buildEventLinkUmamiAttrs('quelle', 'Highlight', ev) + ' class="text-xs font-medium text-wcsNavy-500 dark:text-slate-400 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 hover:underline">Quelle ↗</a>');
+            }
+            if (eventLinks.website) {
+                heroLinkParts.push('<a href="' + escapeHtml(eventLinks.website) + '" target="_blank" rel="noopener noreferrer"' + buildEventLinkUmamiAttrs('website', 'Highlight', ev) + ' class="text-xs font-semibold text-wcsNavy-800 dark:text-slate-200 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 hover:underline">Website ↗</a>');
+            }
+            if (eventLinks.anmeldung) {
+                heroLinkParts.push('<a href="' + escapeHtml(eventLinks.anmeldung) + '" target="_blank" rel="noopener noreferrer"' + buildEventLinkUmamiAttrs('anmeldung', 'Highlight', ev) + ' class="text-xs font-bold text-wcsPink-600 dark:text-wcsPink-400 hover:underline">Anmeldung ↗</a>');
+            }
+            const heroLinksHtml = heroLinkParts.length > 0
+                ? '<div class="flex flex-wrap items-center gap-2.5">' + heroLinkParts.join('') + '</div>'
+                : '';
 
             contentContainer.innerHTML =
                 '<div class="space-y-2.5">' +
@@ -3284,9 +3370,7 @@
                         '<button type="button" data-ics-id="' + escapeHtml(ev.id) + '" class="ics-export-btn px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500 transition-colors cursor-pointer">+ .ics Kalender</button>' +
                         '<a href="' + escapeHtml(gcalUrl) + '" target="_blank" rel="noopener noreferrer" data-umami-event="Kalender-Export (Google)" class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500 transition-colors">Google Kal. ↗</a>' +
                     '</div>' +
-                    (isValidHttpUrl(ev.quelle)
-                        ? '<a href="' + escapeHtml(ev.quelle) + '" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-wcsPink-600 dark:text-wcsPink-400 hover:underline">Details ↗</a>'
-                        : '') +
+                    heroLinksHtml +
                 '</div>';
 
             contentContainer.querySelectorAll('.ics-export-btn').forEach((btn) => {
@@ -3546,18 +3630,47 @@
                         : formatDateDe(ev.datum) + (ev.uhrzeit ? ' · ' + ev.uhrzeit : ''))
                     : (ev.uhrzeit || 'Laufendes Angebot');
                 const gcalUrl = buildGoogleCalendarUrl(ev);
+                const eventLinks = getEventLinks(ev);
                 const gmapsSearchUrl = buildGoogleMapsPlaceUrl(ev.ort || formatCityDisplayName(ev.region, ev.regionLabel), null);
                 const wsdcCardBorder = ev.wsdc ? ' border-l-4 border-l-violet-500 dark:border-l-violet-400' : '';
-                const wsdcBadgeHtml = ev.wsdc
-                    ? '<span title="World Swing Dance Council – offizielles Competition-Punkte-Event" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-violet-100 text-violet-800 dark:bg-violet-900/50 dark:text-violet-200 border border-violet-300/70 dark:border-violet-700/70">★ WSDC</span>'
+                const categoryBadgeHtml = ev.wsdc
+                    ? '<span title="World Swing Dance Council – offizielles Festival mit Workshops, Partys &amp; Competition-Punkten" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-violet-100 text-violet-800 dark:bg-violet-900/50 dark:text-violet-200 border border-violet-300/70 dark:border-violet-700/70">★ WSDC-Festival</span>'
+                    : '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ' + meta.badgeClass + '">' + escapeHtml(meta.label) + '</span>';
+
+                const registerLinkClass = 'inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-wcsNavy-800 hover:bg-wcsPink-500 dark:bg-wcsPink-500 dark:hover:bg-wcsPink-600 text-white transition-colors';
+                const websiteLinkClass = 'inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-200 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors';
+                const sourceLinkClass = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-wcsNavy-500 dark:text-slate-400 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 hover:bg-wcsNavy-100/80 dark:hover:bg-wcsNavy-900 transition-colors';
+                const cardLinkParts = [];
+                if (eventLinks.quelle) {
+                    cardLinkParts.push(
+                        '<a href="' + escapeHtml(eventLinks.quelle) + '" target="_blank" rel="noopener noreferrer"' + buildEventLinkUmamiAttrs('quelle', 'Liste', ev) + ' class="' + sourceLinkClass + '">' +
+                            '<span>Quelle ↗</span>' +
+                        '</a>'
+                    );
+                }
+                if (eventLinks.website) {
+                    cardLinkParts.push(
+                        '<a href="' + escapeHtml(eventLinks.website) + '" target="_blank" rel="noopener noreferrer"' + buildEventLinkUmamiAttrs('website', 'Liste', ev) + ' class="' + websiteLinkClass + '">' +
+                            '<span>Website ↗</span>' +
+                        '</a>'
+                    );
+                }
+                if (eventLinks.anmeldung) {
+                    cardLinkParts.push(
+                        '<a href="' + escapeHtml(eventLinks.anmeldung) + '" target="_blank" rel="noopener noreferrer"' + buildEventLinkUmamiAttrs('anmeldung', 'Liste', ev) + ' class="' + registerLinkClass + '">' +
+                            '<span>Anmeldung ↗</span>' +
+                        '</a>'
+                    );
+                }
+                const cardActionLinksHtml = cardLinkParts.length > 0
+                    ? '<div class="flex flex-wrap items-center gap-1.5">' + cardLinkParts.join('') + '</div>'
                     : '';
 
                 return (
                     '<article data-event-id="' + escapeHtml(ev.id) + '" class="wcs-event-card rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80' + wsdcCardBorder + ' shadow-sm hover:shadow-md transition-shadow p-5 space-y-3.5">' +
                         '<div class="flex flex-wrap items-center justify-between gap-2">' +
                             '<div class="flex flex-wrap items-center gap-2">' +
-                                wsdcBadgeHtml +
-                                '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ' + meta.badgeClass + '">' + escapeHtml(meta.label) + '</span>' +
+                                categoryBadgeHtml +
                                 '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-700 dark:text-slate-300">' + escapeHtml(ev.regionLabel) + '</span>' +
                             '</div>' +
                             '<span class="text-xs font-bold text-wcsPink-600 dark:text-wcsPink-400">' + escapeHtml(dateBadge) + '</span>' +
@@ -3593,11 +3706,7 @@
                                     '<span>Google Kalender ↗</span>' +
                                 '</a>' +
                             '</div>' +
-                            (isValidHttpUrl(ev.quelle)
-                                ? '<a href="' + escapeHtml(ev.quelle) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-wcsNavy-800 hover:bg-wcsPink-500 dark:bg-wcsPink-500 dark:hover:bg-wcsPink-600 text-white transition-colors">' +
-                                    '<span>Infos &amp; Quelle ↗</span>' +
-                                  '</a>'
-                                : '') +
+                            cardActionLinksHtml +
                         '</div>' +
                     '</article>'
                 );
@@ -3812,6 +3921,7 @@
                 case 'party': return '#E83E8C';
                 case 'kurs': return '#0ea5e9';
                 case 'workshop': return '#f59e0b';
+                case 'festival': return '#4f46e5';
                 default: return '#10b981';
             }
         }
@@ -4116,19 +4226,29 @@
                     ? ev.uhrzeit
                     : formatDateDe(ev.datum) + (ev.uhrzeit ? ' · ' + ev.uhrzeit : ''))
                 : (ev.uhrzeit || 'Laufendes Angebot');
-            const sourceHtml = isValidHttpUrl(ev.quelle)
-                ? '<a href="' + escapeHtml(ev.quelle) + '" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline">Infos ↗</a>'
+            const eventLinks = getEventLinks(ev);
+            const popupLinkParts = [];
+            if (eventLinks.quelle) {
+                popupLinkParts.push('<a href="' + escapeHtml(eventLinks.quelle) + '" target="_blank" rel="noopener noreferrer"' + buildEventLinkUmamiAttrs('quelle', 'Karte', ev) + ' class="text-[11px] font-medium text-wcsNavy-500 dark:text-slate-400 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 hover:underline">Quelle ↗</a>');
+            }
+            if (eventLinks.website) {
+                popupLinkParts.push('<a href="' + escapeHtml(eventLinks.website) + '" target="_blank" rel="noopener noreferrer"' + buildEventLinkUmamiAttrs('website', 'Karte', ev) + ' class="text-[11px] font-semibold text-wcsNavy-800 dark:text-slate-200 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 hover:underline">Website ↗</a>');
+            }
+            if (eventLinks.anmeldung) {
+                popupLinkParts.push('<a href="' + escapeHtml(eventLinks.anmeldung) + '" target="_blank" rel="noopener noreferrer"' + buildEventLinkUmamiAttrs('anmeldung', 'Karte', ev) + ' class="text-[11px] font-bold text-wcsPink-600 dark:text-wcsPink-400 hover:underline">Anmeldung ↗</a>');
+            }
+            const sourceHtml = popupLinkParts.length > 0
+                ? '<div class="flex flex-wrap items-center gap-2 shrink-0">' + popupLinkParts.join('') + '</div>'
                 : '';
-            const wsdcBadge = ev.wsdc
-                ? '<span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-violet-100 text-violet-800 dark:bg-violet-900/50 dark:text-violet-200">★ WSDC</span>'
-                : '';
+            const popupBadgeHtml = ev.wsdc
+                ? '<span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-violet-100 text-violet-800 dark:bg-violet-900/50 dark:text-violet-200">★ WSDC-Festival</span>'
+                : '<span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold ' + meta.badgeClass + '">' + escapeHtml(meta.label) + '</span>';
 
             return (
                 '<div class="py-2 border-b border-wcsNavy-200/70 dark:border-slate-700/70 last:border-b-0 space-y-1' + (isMuted ? ' opacity-70' : '') + '">' +
-                    '<div class="flex items-center justify-between gap-2">' +
+                    '<div class="flex flex-wrap items-center justify-between gap-1.5">' +
                         '<div class="flex flex-wrap items-center gap-1">' +
-                            wsdcBadge +
-                            '<span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold ' + meta.badgeClass + '">' + escapeHtml(meta.label) + '</span>' +
+                            popupBadgeHtml +
                         '</div>' +
                         sourceHtml +
                     '</div>' +

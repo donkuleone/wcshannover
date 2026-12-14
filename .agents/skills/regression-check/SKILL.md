@@ -13,7 +13,7 @@ Prüfe im Diff von `index.html`:
 
 1. **Sauberer Rahmen:** Beginnt die Datei exakt mit `<!DOCTYPE html>` und endet mit `</html>` ohne Markdown-Backticks?
 2. **Feste IDs unverändert:** Sind `GOOGLE_SHEET_ID`, `GOOGLE_APPS_SCRIPT_URL`, `LOGO_FILE_ID`, `SPOTIFY_PLAYLIST_ID`, Umami Website-ID und die drei `localStorage`-Keys (`wcs-theme`, `wcs-geocode-cache-v1`, `wcs-apps-script-url`) unverändert?
-3. **Impressum & Tabu-Liste:** Steht exakt `Rolf Kulemann` (ohne „h“) im Impressum? Wurde keiner der 11 Tabu-Punkte aus `GEMINI.md` versehentlich eingeführt?
+3. **Impressum & Tabu-Liste:** Steht exakt `Rolf Kulemann` (ohne „h“) im Impressum? Wurde keiner der 12 Tabu-Punkte aus `GEMINI.md` versehentlich eingeführt?
 4. **Tracking erhalten & mitdenken:** Sind alle `data-umami-event`-Attribute und `trackUmamiEvent()`-Aufrufe (insbesondere `BPM-Zähler öffnen`, `BPM gemessen` und alle Filter-Events) intakt, und wurden neue/geänderte Funktionen gemäß Abschnitt 5 von `GEMINI.md` mit sinnvollem Umami-Tracking versehen?
 
 ## 2. Lokaler Browser-Check (Desktop & Mobil)
@@ -26,11 +26,11 @@ Starte bei Bedarf einen lokalen statischen Server (z. B. `py -m http.server 8080
    * Startzustand zeigt Hannover ohne WSDC-Events; regionale Städte-Pills bleiben frei von reinen Fern-WSDC-Städten.
    * `+ Einblenden` mischt lokale Events mit allen überregionalen WSDC-Events (violettes `★ WSDC`-Badge, linker violetter Akzentbalken, Mehrtages-Punkte im Monatskalender).
    * `Nur WSDC` zeigt ausschließlich WSDC-Events (inkl. Live-Zähler, Kalender-Sprung zum nächsten WSDC-Monat und Rückkehr beim Klick auf eine Stadt oder „Filter zurücksetzen“).
-   * Event-Karte zeigt violette WSDC-Pins + `★ WSDC`-Badge im Popup; CSV-Export enthält 15 Spalten inkl. `wsdc`.
+   * Event-Karte nutzt Fokus & Dimming + WSDC-Sync: Bei `WSDC: Aus` sind überregionale WSDC-Pins ausgeblendet und nicht passende regionale Orte blass gedimmt; bei `+ Einblenden` erscheinen violette WSDC-Pins zusätzlich (`★ WSDC zeigen`-Button); bei `Nur WSDC` zoomt die Karte auf alle WSDC-Standorte (regionale Pins blass gedimmt) inkl. `★ WSDC`-Badge & Distanz ab Hannover im Popup. Bei aktivem Umkreisfilter erscheint ein pinker Radius-Kreis, der `Karte`-Button an Event-Cards fokussiert den Standort per `flyTo()` + Popup, und `#map-expand-btn` öffnet/schließt die vergrößerte Kartenansicht (inkl. `Escape`). CSV-Export enthält 15 Spalten inkl. `wsdc`.
 4. **Soft-Navy Hellmodus & Dunkelmodus:**
    * Umschalter oben rechts wechselt sauber zwischen Soft-Navy-Hellmodus (kein grelles `#FFFFFF` auf Karten/Body, pinker Hero-Schimmer sichtbar) und Dunkelmodus.
    * Alle 4 BPM-Buttons zeigen die pinke EKG-Linie.
-5. **Desktop-Layout (~1280 px):** Links Monatskalender + OpenStreetMap-Event-Karte (ungefiltert, Pins sichtbar), rechts Veranstaltungsliste mit je zwei separaten Kalender-Buttons (`.ics` und `Google Kalender ↗`).
+5. **Desktop-Layout (~1280 px):** Links Monatskalender + OpenStreetMap-Event-Karte (Fokus & Dimming, Pins sichtbar), rechts Veranstaltungsliste mit je zwei separaten Kalender-Buttons (`.ics` und `Google Kalender ↗`) sowie `Karte`-Fokus-Button.
 6. **Smartphone-Viewport (~390 px Breite):**
    * Kein horizontales Überlaufen (`scrollWidth <= clientWidth`), Header-Buttons inkl. Menü-Button bleiben komplett im Viewport.
    * Hinweisbox startet kompakt mit pinkem Balken links und klappt über „Mehr Infos & Korrekturen“ auf und wieder zu.

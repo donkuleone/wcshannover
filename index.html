@@ -3050,7 +3050,12 @@
             container.innerHTML = html;
             container.querySelectorAll('.city-pill').forEach((btn) => {
                 btn.addEventListener('click', () => {
-                    state.city = btn.getAttribute('data-city') || 'all';
+                    const nextCity = btn.getAttribute('data-city') || 'all';
+                    state.city = nextCity;
+                    trackUmamiEvent('Filter: Stadt', {
+                        stadt: nextCity === 'all' ? 'Alle Städte' : formatCityDisplayName(nextCity, ''),
+                        quelle: 'Pill'
+                    });
                     if (state.wsdcMode === 'only') {
                         state.wsdcMode = 'off';
                         populateClubFilter();
@@ -3103,8 +3108,12 @@
             pillsContainer.innerHTML = pillsHtml;
             pillsContainer.querySelectorAll('.hero-city-btn').forEach((btn) => {
                 btn.addEventListener('click', () => {
-                    state.heroCity = btn.getAttribute('data-hero-city') || 'hannover';
+                    const nextHeroCity = btn.getAttribute('data-hero-city') || 'hannover';
+                    state.heroCity = nextHeroCity;
                     state.heroIndex = 0;
+                    trackUmamiEvent('Hero-Filter: Stadt', {
+                        stadt: nextHeroCity === 'all' ? 'Alle' : formatCityDisplayName(nextHeroCity, '')
+                    });
                     renderHeroHighlights();
                 });
             });
@@ -3304,7 +3313,11 @@
             gridEl.querySelectorAll('[data-cal-date]').forEach((btn) => {
                 btn.addEventListener('click', () => {
                     const clicked = btn.getAttribute('data-cal-date');
-                    state.selectedDate = state.selectedDate === clicked ? null : clicked;
+                    const isSelecting = state.selectedDate !== clicked;
+                    state.selectedDate = isSelecting ? clicked : null;
+                    if (isSelecting && clicked) {
+                        trackUmamiEvent('Filter: Kalender-Tag', { datum: clicked });
+                    }
                     renderCalendar();
                     renderEventsList();
                 });
@@ -3488,6 +3501,7 @@
         }
 
         function resetAllFilters() {
+            trackUmamiEvent('Filter: Zurücksetzen');
             state.category = 'all';
             state.city = 'all';
             state.maxRadius = null;
@@ -4363,7 +4377,11 @@
             // Mobile 3er-Tab-Leiste (Liste | Kalender | Karte)
             document.querySelectorAll('.mobile-view-tab').forEach((tabBtn) => {
                 tabBtn.addEventListener('click', () => {
-                    setMobileView(tabBtn.getAttribute('data-mobile-view') || 'list');
+                    const nextView = tabBtn.getAttribute('data-mobile-view') || 'list';
+                    if (state.mobileView !== nextView) {
+                        trackUmamiEvent('Mobil-Ansicht', { ansicht: nextView });
+                    }
+                    setMobileView(nextView);
                 });
             });
 
@@ -4386,7 +4404,9 @@
             // Filter-Event-Listener
             document.querySelectorAll('.cat-tab').forEach((tab) => {
                 tab.addEventListener('click', () => {
-                    state.category = tab.getAttribute('data-cat') || 'all';
+                    const nextCat = tab.getAttribute('data-cat') || 'all';
+                    state.category = nextCat;
+                    trackUmamiEvent('Filter: Kategorie', { kategorie: nextCat });
                     if (state.wsdcMode === 'only') {
                         state.wsdcMode = 'off';
                         populateClubFilter();
@@ -4438,18 +4458,34 @@
 
             const searchInput = document.getElementById('event-search-input');
             if (searchInput) {
+                let searchTrackTimer = null;
+                let lastTrackedSearch = '';
                 searchInput.addEventListener('input', () => {
                     state.search = searchInput.value.trim();
                     updateMoreFiltersBadge();
                     renderCalendar();
                     renderEventsList();
+
+                    if (searchTrackTimer) clearTimeout(searchTrackTimer);
+                    if (state.search.length >= 2 && state.search !== lastTrackedSearch) {
+                        const q = state.search;
+                        searchTrackTimer = setTimeout(() => {
+                            lastTrackedSearch = q;
+                            trackUmamiEvent('Filter: Suche', { suchbegriff: q.slice(0, 60) });
+                        }, 900);
+                    }
                 });
             }
 
             const cityFilterSelect = document.getElementById('city-filter-select');
             if (cityFilterSelect) {
                 cityFilterSelect.addEventListener('change', () => {
-                    state.city = cityFilterSelect.value || 'all';
+                    const nextCity = cityFilterSelect.value || 'all';
+                    state.city = nextCity;
+                    trackUmamiEvent('Filter: Stadt', {
+                        stadt: nextCity === 'all' ? 'Alle Städte' : formatCityDisplayName(nextCity, ''),
+                        quelle: 'Dropdown'
+                    });
                     if (state.wsdcMode === 'only') {
                         state.wsdcMode = 'off';
                         populateClubFilter();
@@ -4471,6 +4507,7 @@
                 radiusFilter.addEventListener('change', () => {
                     const val = radiusFilter.value;
                     state.maxRadius = val === '' ? null : Number(val);
+                    trackUmamiEvent('Filter: Umkreis', { umkreis: val === '' ? 'alle' : val + ' km' });
                     if (state.wsdcMode === 'only') {
                         state.wsdcMode = 'off';
                         populateClubFilter();
@@ -4487,7 +4524,9 @@
             const clubFilter = document.getElementById('club-filter');
             if (clubFilter) {
                 clubFilter.addEventListener('change', () => {
-                    state.club = clubFilter.value || 'all';
+                    const nextClub = clubFilter.value || 'all';
+                    state.club = nextClub;
+                    trackUmamiEvent('Filter: Verein', { verein: nextClub === 'all' ? 'Alle' : nextClub });
                     updateMoreFiltersBadge();
                     renderCalendar();
                     renderEventsList();

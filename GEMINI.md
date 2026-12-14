@@ -34,7 +34,7 @@ Der aktuelle Quellcode in `index.html` ist die maßgebliche technische *Single S
   * **Sortierung:** Datierte Termine aufsteigend nach `datum` (dann `titel` DE), danach laufende Angebote ohne Datum alphabetisch nach `titel`.
 * **Tabellenblatt `WhatsApp` (6 Spalten A–F):** `status`, `eingegangen_am`, `name`, `mobilnummer`, `verein_level`, `nachricht`
 * **Formular-POST-Payloads (`postToWebApp`, `Content-Type: text/plain;charset=utf-8`, Antwort `{ ok: true }`):**
-  1. Event melden (`#submit-event-form`): `{ title, club, level, date, schedule, city, regionLabel, location, trainers, url, description }` *(ohne `action` → speichert mit Status `prüfen` in `Events` + E-Mail)*
+  1. Event melden (`#submit-event-form`): `{ title, club, level, date, schedule, city, regionLabel, location, trainers, url, description }` *(ohne `action` → speichert mit Status `prüfen` in `Events` + E-Mail; bewusst **keine** WSDC-Auswahl im Melde-Formular)*
   2. WhatsApp-Beitritt (`#whatsapp-join-form`): `{ action: 'whatsapp_join', sheet: 'WhatsApp', name, phone, club, note }`
   3. Kontakt (`#contact-form`): `{ action: 'contact_message', name, email, subject, message }`
   *(Hinweis zu `Code.gs`: Deployments in Apps Script immer über „Bereitstellungen verwalten → Neue Version“ aktualisieren, damit die Web-App-URL stabil bleibt.)*
@@ -64,12 +64,13 @@ Der aktuelle Quellcode in `index.html` ist die maßgebliche technische *Single S
 ---
 
 ## 5. Umami-Tracking-Events (`trackUmamiEvent()`)
-Bestehende Event-Namen und Properties nicht ohne Rücksprache umbenennen:
+**Verbindliche Regel für alle künftigen Änderungen:** Bei jeder neuen Funktion, interaktiven Steuerung oder UI-Änderung grundsätzlich sinnvolles, datensparsames Umami-Tracking (über `trackUmamiEvent()` oder `data-umami-event`) mitdenken, umsetzen (bei Texteingaben entprellt) und hier dokumentieren. Bestehende Event-Namen und Properties nicht ohne Rücksprache umbenennen:
 * **Shop:** `Shop (Navigation)`, `Shop (Mobil-Menü)`, `Shop (Hero)`, `Shop (Footer)`
 * **BPM-Zähler:** `BPM-Zähler öffnen` (`{ position: 'Header' | 'Mobil-Menü' | 'Hero' | 'Musik-Karte' }`), `BPM gemessen` (ab 4 Taps, einmal pro Song, `{ bpm, zone, eingabe: 'Touch/Maus' | 'Leertaste' }`)
 * **Community & Musik:** `WhatsApp-Beitritt öffnen`, `WhatsApp-Beitritt senden`, `Facebook-Gruppe`, `Spotify-Playlist`, `Spotify-Playlist (Geschichte)`, `Spotify-Player laden`
 * **Karte:** `Google Maps (Kartenübersicht)`, `Google Maps (Pin)`, `Google Maps (Route)`
-* **Filter, Export & Formulare:** `WSDC-Filter` (`{ modus: 'off' | 'include' | 'only' }`), `Kalender-Export (.ics)` (`{ titel }`), `Kalender-Export (Google)`, `CSV-Export` (`{ anzahl }`), `Veranstaltung melden`, `Kontaktformular senden`
+* **Filter & Ansicht:** `WSDC-Filter` (`{ modus: 'off' | 'include' | 'only' }`), `Filter: Kategorie` (`{ kategorie }`), `Filter: Stadt` (`{ stadt, quelle: 'Pill' | 'Dropdown' }`), `Filter: Umkreis` (`{ umkreis }`), `Filter: Verein` (`{ verein }`), `Filter: Suche` (900 ms entprellt ab 2 Zeichen, `{ suchbegriff }`), `Filter: Kalender-Tag` (`{ datum }`), `Filter: Zurücksetzen`, `Hero-Filter: Stadt` (`{ stadt }`), `Mobil-Ansicht` (`{ ansicht: 'list' | 'calendar' | 'map' }`)
+* **Export & Formulare:** `Kalender-Export (.ics)` (`{ titel }`), `Kalender-Export (Google)`, `CSV-Export` (`{ anzahl }`), `Veranstaltung melden`, `Kontaktformular senden`
 
 ---
 
@@ -85,3 +86,4 @@ Bestehende Event-Namen und Properties nicht ohne Rücksprache umbenennen:
 9. Öffentlicher WhatsApp-Einladungslink → Beitritt nur über `#whatsapp-modal`
 10. Doppelte Impressums-Blöcke, Zusatz „West Coast Swing Community Hannover“ oder Schreibweise „Kuhlemann“ mit „h“
 11. Rückfall auf grelles `bg-white` für Body oder Karten im Hellmodus (nur die Logo-Kacheln bleiben weiß)
+12. WSDC-Auswahl/Checkbox im „Veranstaltung melden“-Formular (`#submit-event-modal`) → WSDC-Events werden nicht über das öffentliche Melde-Formular eingereicht

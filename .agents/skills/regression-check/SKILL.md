@@ -14,7 +14,7 @@ Prüfe im Diff von `index.html`:
 1. **Sauberer Rahmen:** Beginnt die Datei exakt mit `<!DOCTYPE html>` und endet mit `</html>` ohne Markdown-Backticks?
 2. **Feste IDs unverändert:** Sind `GOOGLE_SHEET_ID`, `GOOGLE_APPS_SCRIPT_URL`, `LOGO_FILE_ID`, `SPOTIFY_PLAYLIST_ID`, Umami Website-ID und die drei `localStorage`-Keys (`wcs-theme`, `wcs-geocode-cache-v1`, `wcs-apps-script-url`) unverändert?
 3. **Impressum & Tabu-Liste:** Steht exakt `Rolf Kulemann` (ohne „h“) im Impressum? Wurde keiner der 11 Tabu-Punkte aus `GEMINI.md` versehentlich eingeführt?
-4. **Tracking erhalten:** Sind alle `data-umami-event`-Attribute und `trackUmamiEvent()`-Aufrufe (insbesondere `BPM-Zähler öffnen` und `BPM gemessen`) intakt?
+4. **Tracking erhalten & mitdenken:** Sind alle `data-umami-event`-Attribute und `trackUmamiEvent()`-Aufrufe (insbesondere `BPM-Zähler öffnen`, `BPM gemessen` und alle Filter-Events) intakt, und wurden neue/geänderte Funktionen gemäß Abschnitt 5 von `GEMINI.md` mit sinnvollem Umami-Tracking versehen?
 
 ## 2. Lokaler Browser-Check (Desktop & Mobil)
 

@@ -1,0 +1,63 @@
+export type EventCategory = 'party' | 'kurs' | 'workshop' | 'festival' | 'sonstiges';
+
+export type WsdcRegion = 'de' | 'dach' | 'eu';
+
+export type CoordSource = 'sheet' | 'nominatim' | 'city-fallback';
+
+export interface GeoCoords {
+  lat: number;
+  lng: number;
+}
+
+export interface GeocodeCacheEntry {
+  lat: number;
+  lng: number;
+  query: string;
+  updatedAt: string;
+}
+
+export type GeocodeCache = Record<string, GeocodeCacheEntry>;
+
+export interface EventLinks {
+  quelle: string;
+  website: string;
+  anmeldung: string;
+  infoUrl: string;
+}
+
+export interface WcsEvent {
+  id: string;
+  status: 'aktiv';
+  datum: string;
+  endDatum: string;
+  uhrzeit: string;
+  titel: string;
+  kategorie: EventCategory;
+  region: string;
+  regionLabel: string;
+  distanceKm: number | null;
+  countryCode: string;
+  ort: string;
+  veranstalter: string;
+  preis: string;
+  quelle: string;
+  beschreibung: string;
+  hinzugefuegt_am: string;
+  wsdc: boolean;
+  website: string;
+  anmeldung: string;
+  wiederholung: string;
+  lat: number | null;
+  lng: number | null;
+  coordSource?: CoordSource;
+}
+
+export interface EventsPayload {
+  schemaVersion: number;
+  generatedAt: string;
+  todayIso: string;
+  count: number;
+  regionalCount: number;
+  wsdcCount: number;
+  events: WcsEvent[];
+}

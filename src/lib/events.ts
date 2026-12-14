@@ -1,0 +1,396 @@
+import {
+  detectEventCountryCode,
+  extractDistanceKm,
+  formatCityDisplayName,
+  formatRadiusKm,
+  normalizeKey,
+} from './geo.ts';
+import type { EventCategory, EventLinks, WcsEvent } from './types.ts';
+
+const WEEKDAY_SHORT_DE = ['So.', 'Mo.', 'Di.', 'Mi.', 'Do.', 'Fr.', 'Sa.'];
+
+export function pad2(num: number): string {
+  return String(num).padStart(2, '0');
+}
+
+export function getTodayIso(now = new Date()): string {
+  return `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
+}
+
+export function isValidHttpUrl(url: unknown): boolean {
+  if (typeof url !== 'string') return false;
+  const trimmed = url.trim();
+  return /^https?:\/\/.+/i.test(trimmed);
+}
+
+export function normalizeUrlForCompare(url: string): string {
+  return String(url || '').trim().replace(/\/+$/, '').toLowerCase();
+}
+
+export function getEventLinks(
+  ev: Pick<WcsEvent, 'quelle' | 'website' | 'anmeldung'>,
+): EventLinks {
+  const rawWebsite = isValidHttpUrl(ev.website) ? ev.website.trim() : '';
+  const rawAnmeldung = isValidHttpUrl(ev.anmeldung) ? ev.anmeldung.trim() : '';
+  const rawQuelle = isValidHttpUrl(ev.quelle) ? ev.quelle.trim() : '';
+
+  const website = rawWebsite;
+  const anmeldung =
+    rawAnmeldung && normalizeUrlForCompare(rawAnmeldung) !== normalizeUrlForCompare(website)
+      ? rawAnmeldung
+      : '';
+  const quelle =
+    rawQuelle &&
+    normalizeUrlForCompare(rawQuelle) !== normalizeUrlForCompare(website) &&
+    normalizeUrlForCompare(rawQuelle) !== normalizeUrlForCompare(anmeldung)
+      ? rawQuelle
+      : '';
+
+  return {
+    quelle,
+    website,
+    anmeldung,
+    infoUrl: website || anmeldung || quelle || '',
+  };
+}
+
+export function normalizeIsoDate(raw: unknown): string {
+  if (!raw) return '';
+  if (raw instanceof Date && !Number.isNaN(raw.getTime())) {
+    return `${raw.getFullYear()}-${pad2(raw.getMonth() + 1)}-${pad2(raw.getDate())}`;
+  }
+  const str = String(raw).trim();
+  if (!str) return '';
+
+  const isoMatch = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (isoMatch) {
+    return `${isoMatch[1]}-${pad2(Number(isoMatch[2]))}-${pad2(Number(isoMatch[3]))}`;
+  }
+
+  const deMatch = str.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+  if (deMatch) {
+    return `${deMatch[3]}-${pad2(Number(deMatch[2]))}-${pad2(Number(deMatch[1]))}`;
+  }
+
+  const gvizDate = str.match(/^Date\((\d{4}),\s*(\d{1,2}),\s*(\d{1,2})/);
+  if (gvizDate) {
+    return `${gvizDate[1]}-${pad2(Number(gvizDate[2]) + 1)}-${pad2(Number(gvizDate[3]))}`;
+  }
+
+  return '';
+}
+
+export function parseWsdcFlag(raw: unknown): boolean {
+  const val = String(raw ?? '').trim().toLowerCase();
+  return ['ja', 'yes', 'true', '1', 'x', 'wsdc'].includes(val);
+}
+
+export function parseEventEndDate(startIso: string, uhrzeitStr: string): string {
+  if (!startIso || !uhrzeitStr) return '';
+  const startParts = startIso.split('-').map(Number);
+  if (startParts.length !== 3) return '';
+  const startYear = startParts[0];
+
+  const rangeMatch = String(uhrzeitStr).match(
+    /(?:bis|–|-)\s*(?:[A-Za-zÄÖÜäöüß]{2,3}\.?\s*)?(\d{1,2})\.(\d{1,2})\.(?:(\d{4}))?/i,
+  );
+  if (!rangeMatch) return '';
+
+  const endDay = parseInt(rangeMatch[1], 10);
+  const endMonth = parseInt(rangeMatch[2], 10);
+  let endYear = rangeMatch[3] ? parseInt(rangeMatch[3], 10) : startYear;
+  if (endMonth < 1 || endMonth > 12 || endDay < 1 || endDay > 31) return '';
+
+  let candidate = `${endYear}-${pad2(endMonth)}-${pad2(endDay)}`;
+  if (!rangeMatch[3] && candidate < startIso) {
+    endYear += 1;
+    candidate = `${endYear}-${pad2(endMonth)}-${pad2(endDay)}`;
+  }
+
+  return candidate > startIso ? candidate : '';
+}
+
+export function formatDateDe(isoDate: string): string {
+  if (!isoDate) return 'Laufend / regelmäßig';
+  const parts = isoDate.split('-').map(Number);
+  if (parts.length !== 3) return isoDate;
+  const d = new Date(parts[0], parts[1] - 1, parts[2]);
+  if (Number.isNaN(d.getTime())) return isoDate;
+  return `${WEEKDAY_SHORT_DE[d.getDay()]} ${pad2(parts[2])}.${pad2(parts[1])}.${parts[0]}`;
+}
+
+function formatDateShortNoYearDe(isoDate: string): string {
+  const parts = isoDate.split('-').map(Number);
+  if (parts.length !== 3) return isoDate;
+  const d = new Date(parts[0], parts[1] - 1, parts[2]);
+  if (Number.isNaN(d.getTime())) return isoDate;
+  return `${WEEKDAY_SHORT_DE[d.getDay()]} ${pad2(parts[2])}.${pad2(parts[1])}.`;
+}
+
+export function formatEventDateDisplay(ev: Pick<WcsEvent, 'datum' | 'endDatum'>): string {
+  if (!ev.datum) return 'Laufend / regelmäßig';
+  if (ev.endDatum && ev.endDatum > ev.datum) {
+    const startYear = ev.datum.slice(0, 4);
+    const endYear = ev.endDatum.slice(0, 4);
+    if (startYear === endYear) {
+      return `${formatDateShortNoYearDe(ev.datum)} – ${formatDateDe(ev.endDatum)}`;
+    }
+    return `${formatDateDe(ev.datum)} – ${formatDateDe(ev.endDatum)}`;
+  }
+  return formatDateDe(ev.datum);
+}
+
+function parseOptionalCoord(raw: unknown): number | null {
+  if (raw === null || raw === undefined) return null;
+  const str = String(raw).trim().replace(',', '.');
+  if (!str) return null;
+  const num = Number(str);
+  return Number.isFinite(num) ? num : null;
+}
+
+const VALID_CATEGORIES = new Set<EventCategory>([
+  'party',
+  'kurs',
+  'workshop',
+  'festival',
+  'sonstiges',
+]);
+
+export function normalizeCategory(raw: unknown): EventCategory {
+  const val = String(raw ?? 'sonstiges').trim().toLowerCase();
+  if (VALID_CATEGORIES.has(val as EventCategory)) {
+    return val as EventCategory;
+  }
+  if (['convention', 'weekender', 'wsdc', 'event'].includes(val)) {
+    return 'festival';
+  }
+  return 'sonstiges';
+}
+
+export interface ParseRowsOptions {
+  todayIso?: string;
+}
+
+/**
+ * Parst Tabellenzeilen (exakt 18 Basisspalten A–R plus optionale Phase-3-Spalten S–V:
+ * land, lat, lng, wiederholung) in typisierte, gefilterte und sortierte WcsEvent-Einträge.
+ */
+export function parseRowsToEvents(
+  rawRows: unknown[][],
+  options: ParseRowsOptions = {},
+): WcsEvent[] {
+  if (!Array.isArray(rawRows) || rawRows.length === 0) return [];
+
+  const today = options.todayIso ?? getTodayIso();
+  const parsed: WcsEvent[] = [];
+
+  let colMap = {
+    status: 0,
+    datum: 1,
+    enddatum: 2,
+    uhrzeit: 3,
+    titel: 4,
+    kategorie: 5,
+    region: 6,
+    regionLabel: 7,
+    ort: 8,
+    veranstalter: 9,
+    preis: 10,
+    quelle: 11,
+    beschreibung: 12,
+    id: 13,
+    hinzugefuegt_am: 14,
+    wsdc: 15,
+    website: 16,
+    anmeldung: 17,
+    land: -1,
+    lat: -1,
+    lng: -1,
+    wiederholung: -1,
+  };
+
+  const firstRowNormalized = rawRows[0].map((cell) => normalizeKey(cell));
+  if (firstRowNormalized.includes('status') && firstRowNormalized.includes('titel')) {
+    const findCol = (key: string, fallback: number) => {
+      const idx = firstRowNormalized.indexOf(key);
+      return idx !== -1 ? idx : fallback;
+    };
+    const findColAny = (keys: string[], fallback: number) => {
+      for (const key of keys) {
+        const idx = firstRowNormalized.indexOf(key);
+        if (idx !== -1) return idx;
+      }
+      return fallback;
+    };
+
+    colMap = {
+      status: findCol('status', 0),
+      datum: findCol('datum', 1),
+      enddatum: findColAny(['enddatum', 'enddate', 'bisdatum', 'bis'], -1),
+      uhrzeit: findCol('uhrzeit', 3),
+      titel: findCol('titel', 4),
+      kategorie: findCol('kategorie', 5),
+      region: findCol('region', 6),
+      regionLabel: findCol('regionlabel', 7),
+      ort: findCol('ort', 8),
+      veranstalter: findCol('veranstalter', 9),
+      preis: findCol('preis', 10),
+      quelle: findCol('quelle', 11),
+      beschreibung: findCol('beschreibung', 12),
+      id: findCol('id', 13),
+      hinzugefuegt_am: findCol('hinzugefuegtam', 14),
+      wsdc: findCol('wsdc', 15),
+      website: findColAny(['website', 'eventwebsite', 'eventurl', 'veranstalterurl', 'webseite'], 16),
+      anmeldung: findColAny(
+        ['anmeldung', 'registrierung', 'registration', 'tickets', 'anmeldelink', 'anmeldeurl'],
+        17,
+      ),
+      land: findColAny(['land', 'country', 'countrycode'], -1),
+      lat: findColAny(['lat', 'latitude', 'breitengrad'], -1),
+      lng: findColAny(['lng', 'lon', 'longitude', 'laengengrad'], -1),
+      wiederholung: findColAny(['wiederholung', 'recurrence', 'rhythmus'], -1),
+    };
+  }
+
+  for (let i = 0; i < rawRows.length; i++) {
+    const row = rawRows[i];
+    if (!Array.isArray(row)) continue;
+
+    const status = String(row[colMap.status] ?? '').trim().toLowerCase();
+    if (status === 'status' || status !== 'aktiv') continue;
+
+    const datum = normalizeIsoDate(row[colMap.datum]);
+    const explicitEndDatum =
+      colMap.enddatum >= 0 ? normalizeIsoDate(row[colMap.enddatum]) : '';
+    const uhrzeit = String(row[colMap.uhrzeit] ?? '').trim();
+    const endDatum =
+      explicitEndDatum && (!datum || explicitEndDatum > datum)
+        ? explicitEndDatum
+        : parseEventEndDate(datum, uhrzeit);
+
+    const titel = String(row[colMap.titel] ?? '').trim();
+    if (!titel || titel.toLowerCase() === 'titel') continue;
+
+    const effectiveEndDate = endDatum || datum;
+    if (effectiveEndDate && effectiveEndDate < today) continue;
+
+    const kategorie = normalizeCategory(row[colMap.kategorie]);
+    const rawRegion = String(row[colMap.region] ?? '').trim();
+    const rawRegionLabel = String(row[colMap.regionLabel] ?? '').trim();
+    const regionKey = normalizeKey(rawRegion || rawRegionLabel.split('·')[0]) || 'hannover';
+
+    const lat = colMap.lat >= 0 ? parseOptionalCoord(row[colMap.lat]) : null;
+    const lng = colMap.lng >= 0 ? parseOptionalCoord(row[colMap.lng]) : null;
+    const explicitCoords = lat !== null && lng !== null ? { lat, lng } : null;
+
+    const distanceKm = extractDistanceKm(regionKey, rawRegionLabel, explicitCoords);
+    const ort = String(row[colMap.ort] ?? '').trim();
+    const veranstalter = String(row[colMap.veranstalter] ?? '').trim();
+    const preis = String(row[colMap.preis] ?? '').trim();
+    const quelle = String(row[colMap.quelle] ?? '').trim();
+    const beschreibung = String(row[colMap.beschreibung] ?? '').trim();
+    const id = String(row[colMap.id] ?? `row-${i}`).trim() || `row-${i}`;
+    const hinzugefuegt_am = String(row[colMap.hinzugefuegt_am] ?? '').trim();
+    const wsdc = parseWsdcFlag(row[colMap.wsdc]);
+    const explicitCountry = colMap.land >= 0 ? String(row[colMap.land] ?? '').trim() : '';
+    const countryCode = detectEventCountryCode(regionKey, rawRegionLabel, ort, explicitCountry);
+    const website = String(row[colMap.website] ?? '').trim();
+    const anmeldung = String(row[colMap.anmeldung] ?? '').trim();
+    const wiederholung =
+      colMap.wiederholung >= 0 ? String(row[colMap.wiederholung] ?? '').trim() : '';
+
+    const regionLabel =
+      rawRegionLabel ||
+      formatCityDisplayName(regionKey, '') +
+        (distanceKm !== null ? ` · ~${formatRadiusKm(distanceKm)}` : '');
+
+    parsed.push({
+      status: 'aktiv',
+      id,
+      datum,
+      endDatum,
+      uhrzeit,
+      titel,
+      kategorie,
+      region: regionKey,
+      regionLabel,
+      distanceKm,
+      countryCode,
+      ort,
+      veranstalter,
+      preis,
+      quelle,
+      beschreibung,
+      hinzugefuegt_am,
+      wsdc,
+      website,
+      anmeldung,
+      wiederholung,
+      lat,
+      lng,
+      ...(explicitCoords ? { coordSource: 'sheet' as const } : {}),
+    });
+  }
+
+  parsed.sort((a, b) => {
+    if (a.datum && b.datum) {
+      if (a.datum !== b.datum) return a.datum.localeCompare(b.datum);
+      return a.titel.localeCompare(b.titel, 'de');
+    }
+    if (a.datum && !b.datum) return -1;
+    if (!a.datum && b.datum) return 1;
+    return a.titel.localeCompare(b.titel, 'de');
+  });
+
+  return parsed;
+}
+
+/**
+ * Erzeugt Schema.org ItemList JSON-LD für bis zu 25 datierte Veranstaltungen.
+ */
+export function buildEventsJsonLd(eventsList: WcsEvent[]) {
+  const datedEvents = eventsList.filter((ev) => Boolean(ev.datum)).slice(0, 25);
+  const itemListElement = datedEvents.map((ev, idx) => {
+    const cityName = formatCityDisplayName(ev.region, ev.regionLabel);
+    const eventObj: Record<string, unknown> = {
+      '@type': 'DanceEvent',
+      name: ev.titel,
+      startDate: ev.datum,
+      eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+      eventStatus: 'https://schema.org/EventScheduled',
+      location: {
+        '@type': 'Place',
+        name: ev.ort || cityName,
+        address: {
+          '@type': 'PostalAddress',
+          addressLocality: cityName,
+          addressCountry: ev.countryCode && ev.countryCode !== 'EU' ? ev.countryCode : 'DE',
+        },
+      },
+    };
+
+    if (ev.endDatum) eventObj.endDate = ev.endDatum;
+    if (ev.beschreibung) eventObj.description = ev.beschreibung;
+    if (ev.veranstalter) {
+      eventObj.organizer = {
+        '@type': 'Organization',
+        name: ev.veranstalter,
+      };
+    }
+    const links = getEventLinks(ev);
+    if (links.infoUrl) eventObj.url = links.infoUrl;
+
+    return {
+      '@type': 'ListItem',
+      position: idx + 1,
+      item: eventObj,
+    };
+  });
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'West Coast Swing Veranstaltungen Hannover & Region',
+    itemListElement,
+  };
+}

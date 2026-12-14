@@ -1,0 +1,110 @@
+import { describe, expect, it } from 'vitest';
+import {
+  buildEventsJsonLd,
+  formatEventDateDisplay,
+  getEventLinks,
+  normalizeCategory,
+  normalizeIsoDate,
+  parseEventEndDate,
+  parseRowsToEvents,
+  parseWsdcFlag,
+} from './events.ts';
+
+const HEADER = [
+  'status',
+  'datum',
+  'enddatum',
+  'uhrzeit',
+  'titel',
+  'kategorie',
+  'region',
+  'regionLabel',
+  'ort',
+  'veranstalter',
+  'preis',
+  'quelle',
+  'beschreibung',
+  'id',
+  'hinzugefuegt_am',
+  'wsdc',
+  'website',
+  'anmeldung',
+  'land',
+  'lat',
+  'lng',
+  'wiederholung',
+];
+
+describe('event parser and helpers', () => {
+  it('normalizes ISO, German, and GViz dates', () => {
+    expect(normalizeIsoDate('2026-12-16')).toBe('2026-12-16');
+    expect(normalizeIsoDate('16.12.2026')).toBe('2026-12-16');
+    expect(normalizeIsoDate('Date(2026, 11, 16)')).toBe('2026-12-16');
+    expect(normalizeIsoDate('')).toBe('');
+  });
+
+  it('parses multi-day end dates from schedule fallback across year boundaries', () => {
+    expect(parseEventEndDate('2026-12-10', 'Do 10.12. – So 13.12.')).toBe('2026-12-13');
+    expect(parseEventEndDate('2026-12-30', '30.12. – 02.01.')).toBe('2027-01-02');
+  });
+
+  it('formats single-day, multi-day, and ongoing event dates cleanly', () => {
+    expect(formatEventDateDisplay({ datum: '', endDatum: '' })).toBe('Laufend / regelmäßig');
+    expect(formatEventDateDisplay({ datum: '2026-12-16', endDatum: '' })).toBe('Mi. 16.12.2026');
+    expect(formatEventDateDisplay({ datum: '2026-12-10', endDatum: '2026-12-14' })).toBe(
+      'Do. 10.12. – Mo. 14.12.2026',
+    );
+  });
+
+  it('normalizes categories and WSDC flags tolerantly', () => {
+    expect(normalizeCategory('weekender')).toBe('festival');
+    expect(normalizeCategory('WSDC')).toBe('festival');
+    expect(normalizeCategory('party')).toBe('party');
+    expect(normalizeCategory('unbekannt')).toBe('sonstiges');
+    expect(parseWsdcFlag('ja')).toBe(true);
+    expect(parseWsdcFlag('WSDC')).toBe(true);
+    expect(parseWsdcFlag('')).toBe(false);
+  });
+
+  it('deduplicates links in fixed hierarchy (anmeldung vs website vs quelle)', () => {
+    const links = getEventLinks({
+      website: 'https://example.com/event/',
+      anmeldung: 'https://example.com/event',
+      quelle: 'https://source.example.com/list',
+    });
+    expect(links.website).toBe('https://example.com/event/');
+    expect(links.anmeldung).toBe('');
+    expect(links.quelle).toBe('https://source.example.com/list');
+    expect(links.infoUrl).toBe('https://example.com/event/');
+  });
+
+  it('enforces strict visibility rules, Phase-3 optional columns, and sorting', () => {
+    const rows = [
+      HEADER,
+      // Past active event -> excluded
+      ['aktiv', '2026-12-10', '', '19:00', 'Vergangene Party', 'party', 'hannover', '', '', '', '', '', '', 'past-1', '', '', '', '', '', '', '', ''],
+      // Non-active status -> excluded
+      ['prüfen', '2026-12-20', '', '19:00', 'Ungeprüfte Party', 'party', 'hannover', '', '', '', '', '', '', 'draft-1', '', '', '', '', '', '', '', ''],
+      // Ongoing course without date -> included after dated events
+      ['aktiv', '', '', 'dienstags 19:30', 'WCS Kurs Dienstags', 'kurs', 'hannover', 'Hannover · 0 km', 'Hannover', 'Verein', '', '', '', 'ongoing-1', '', '', '', '', 'DE', '52.38', '9.74', 'dienstags'],
+      // Active multi-day WSDC event ending today -> included
+      ['aktiv', '2026-12-10', '2026-12-14', '', 'Santa Swing', 'festival', 'krakow', 'Kraków (PL) · ~820 km', 'Kraków', 'Santa Swing', '', 'https://worldsdc.com', '', 'wsdc-1', '', 'ja', 'https://santaswing.pl', '', 'PL', '', '', ''],
+      // Active upcoming regional party -> included after 2026-12-10
+      ['aktiv', '2026-12-18', '', '20:00', 'Weihnachts-Social', 'party', 'hannover', 'Hannover · 0 km', 'Hannover', 'WCS Hannover', '10 €', '', '', 'party-1', '', '', 'https://wcs-hannover.de', '', '', '', '', ''],
+    ];
+
+    const events = parseRowsToEvents(rows, { todayIso: '2026-12-14' });
+    expect(events.map((e) => e.id)).toEqual(['wsdc-1', 'party-1', 'ongoing-1']);
+    expect(events[0].wsdc).toBe(true);
+    expect(events[0].countryCode).toBe('PL');
+    expect(events[2].lat).toBe(52.38);
+    expect(events[2].lng).toBe(9.74);
+    expect(events[2].coordSource).toBe('sheet');
+    expect(events[2].wiederholung).toBe('dienstags');
+
+    const jsonLd = buildEventsJsonLd(events);
+    expect(jsonLd['@type']).toBe('ItemList');
+    expect(jsonLd.itemListElement).toHaveLength(2);
+    expect((jsonLd.itemListElement[0].item as Record<string, unknown>).name).toBe('Santa Swing');
+  });
+});

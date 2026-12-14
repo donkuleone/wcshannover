@@ -1,0 +1,41 @@
+name: Sync Events from Google Sheet
+
+on:
+  schedule:
+    # Alle 4 Stunden automatisch aktualisieren
+    - cron: '17 */4 * * *'
+  workflow_dispatch:
+  repository_dispatch:
+    types: [sync-events]
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run event sync & central geocoding
+        run: npm run sync
+        env:
+          EVENTS_SOURCE_URL: ${{ vars.EVENTS_SOURCE_URL }}
+
+      - name: Commit updated events.json & geocode cache if changed
+        run: |
+          if git diff --quiet public/data/events.json data/geocode-cache.json; then
+            echo "Keine Änderungen an Event-Daten oder Geocode-Cache."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/events.json data/geocode-cache.json
+          git commit -m "chore(data): sync events.json & geocode cache"
+          git push

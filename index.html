@@ -1814,6 +1814,8 @@
             diagnostics: [],
             category: 'all',
             city: 'hannover',
+            wsdcCity: 'all',
+            wsdcCitiesExpanded: false,
             maxRadius: null,
             club: 'all',
             search: '',
@@ -2077,6 +2079,33 @@
             return 'Hannover';
         }
 
+        function getCityLabelForKey(cityKey, wsdcOnly) {
+            const key = normalizeKey(cityKey);
+            if (!key) return '';
+            const matchingEvent = state.events.find((ev) => {
+                if (typeof wsdcOnly === 'boolean' && Boolean(ev.wsdc) !== wsdcOnly) return false;
+                return ev.region === key && ev.regionLabel;
+            });
+            return formatCityDisplayName(key, matchingEvent ? matchingEvent.regionLabel : '');
+        }
+
+        function jumpCalendarToEventsIfNeeded(eventsList) {
+            if (state.selectedDate || !Array.isArray(eventsList) || eventsList.length === 0) return;
+            const currentMonthPrefix = state.calYear + '-' + pad2(state.calMonth + 1);
+            const dated = eventsList.filter((ev) => ev.datum);
+            if (dated.length === 0) return;
+            const hasInCurrentMonth = dated.some((ev) =>
+                getEventDateSpan(ev).some((d) => d.indexOf(currentMonthPrefix) === 0)
+            );
+            if (!hasInCurrentMonth) {
+                const firstParts = dated[0].datum.split('-').map(Number);
+                if (firstParts.length === 3) {
+                    state.calYear = firstParts[0];
+                    state.calMonth = firstParts[1] - 1;
+                }
+            }
+        }
+
         function extractDistanceKm(regionKey, regionLabel) {
             if (regionLabel) {
                 const kmMatch = String(regionLabel).match(/(\d+)\s*km/i);
@@ -2306,7 +2335,7 @@
 
             let activeCount = 0;
             if (state.search) activeCount += 1;
-            if (state.maxRadius !== null) activeCount += 1;
+            if (state.maxRadius !== null && state.wsdcMode !== 'only') activeCount += 1;
             if (state.club !== 'all') activeCount += 1;
 
             if (activeCount > 0) {
@@ -3155,9 +3184,17 @@
                     }
                 }
 
-                // Im Modus '+ Einblenden' oder 'Nur WSDC' umgehen WSDC-Events bewusst
+                // Im Modus 'Nur WSDC' greift der eigene WSDC-Städtefilter; Kategorie- & Umkreisfilter bleiben pausiert.
+                if (state.wsdcMode === 'only') {
+                    if (state.wsdcCity !== 'all' && ev.region !== state.wsdcCity) {
+                        return false;
+                    }
+                    return true;
+                }
+
+                // Im Modus '+ Einblenden' umgehen WSDC-Events bewusst
                 // Orts-, Umkreis- und Kategoriefilter, damit sie überregional als Planungs-Overlay erscheinen.
-                if (isWsdc && (state.wsdcMode === 'include' || state.wsdcMode === 'only')) {
+                if (isWsdc && state.wsdcMode === 'include') {
                     return true;
                 }
 
@@ -3196,13 +3233,134 @@
                 return;
             }
 
+            const isWsdcOnly = state.wsdcMode === 'only';
+
+            if (isWsdcOnly) {
+                const wsdcEvents = state.events.filter((ev) => ev.wsdc);
+                const counts = new Map();
+                const labels = new Map();
+                wsdcEvents.forEach((ev) => {
+                    const key = ev.region || 'hannover';
+                    counts.set(key, (counts.get(key) || 0) + 1);
+                    if (!labels.has(key)) {
+                        labels.set(key, formatCityDisplayName(key, ev.regionLabel));
+                    }
+                });
+
+                if (state.wsdcCity !== 'all' && !counts.has(state.wsdcCity)) {
+                    state.wsdcCity = 'all';
+                }
+
+                const wsdcCities = Array.from(counts.entries()).sort((a, b) => {
+                    const labelA = labels.get(a[0]) || formatCityDisplayName(a[0], '');
+                    const labelB = labels.get(b[0]) || formatCityDisplayName(b[0], '');
+                    return labelA.localeCompare(labelB, 'de');
+                });
+
+                // 1. Mobile Städte-Dropdown (< sm) mit WSDC-Orten (alphabetisch) befüllen
+                if (selectEl) {
+                    let optionsHtml = '<option value="all">Alle WSDC-Orte (' + wsdcEvents.length + ')</option>';
+                    wsdcCities.forEach(([cityKey, count]) => {
+                        const label = labels.get(cityKey) || formatCityDisplayName(cityKey, '');
+                        optionsHtml += '<option value="' + escapeHtml(cityKey) + '">' + escapeHtml(label) + ' (' + count + ')</option>';
+                    });
+                    selectEl.innerHTML = optionsHtml;
+                    selectEl.value = state.wsdcCity;
+                }
+
+                // 2. Tablet/Desktop Städte-Pills (ab sm:) im WSDC-Violett rendern (ab > 12 Orten einklappbar)
+                if (!container) return;
+                container.classList.remove('opacity-60');
+
+                const WSDC_COLLAPSED_CITY_LIMIT = 12;
+                const needsCollapse = wsdcCities.length > WSDC_COLLAPSED_CITY_LIMIT;
+                let visibleCities = wsdcCities;
+                if (needsCollapse && !state.wsdcCitiesExpanded) {
+                    const topSlice = wsdcCities.slice(0, WSDC_COLLAPSED_CITY_LIMIT);
+                    const selectedInTop = state.wsdcCity === 'all' || topSlice.some(([k]) => k === state.wsdcCity);
+                    if (selectedInTop) {
+                        visibleCities = topSlice;
+                    } else {
+                        const selectedEntry = wsdcCities.find(([k]) => k === state.wsdcCity);
+                        visibleCities = selectedEntry
+                            ? [selectedEntry].concat(wsdcCities.filter(([k]) => k !== state.wsdcCity).slice(0, WSDC_COLLAPSED_CITY_LIMIT - 1))
+                            : topSlice;
+                    }
+                }
+                const hiddenCount = wsdcCities.length - visibleCities.length;
+
+                const allActive = state.wsdcCity === 'all';
+                let html =
+                    '<button type="button" data-city="all" class="city-pill px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ' +
+                    (allActive
+                        ? 'bg-violet-600 text-white shadow-sm'
+                        : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-200 border border-wcsNavy-200/60 dark:border-transparent hover:bg-violet-50 dark:hover:bg-slate-800') +
+                    '">Alle WSDC-Orte (' + wsdcEvents.length + ')</button>';
+
+                visibleCities.forEach(([cityKey, count]) => {
+                    const isActive = state.wsdcCity === cityKey;
+                    const label = labels.get(cityKey) || formatCityDisplayName(cityKey, '');
+                    html +=
+                        '<button type="button" data-city="' + escapeHtml(cityKey) + '" class="city-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ' +
+                        (isActive
+                            ? 'bg-violet-600 text-white shadow-sm'
+                            : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-200 border border-wcsNavy-200/60 dark:border-transparent hover:bg-violet-50 dark:hover:bg-slate-800') +
+                        '">' + escapeHtml(label) + ' (' + count + ')</button>';
+                });
+
+                if (needsCollapse) {
+                    const isExpanded = Boolean(state.wsdcCitiesExpanded);
+                    const toggleLabel = isExpanded
+                        ? 'Weniger Orte anzeigen'
+                        : '+ ' + hiddenCount + ' weitere Orte';
+                    const chevronPath = isExpanded
+                        ? 'm4.5 15.75 7.5-7.5 7.5 7.5'
+                        : 'm19.5 8.25-7.5 7.5-7.5-7.5';
+                    html +=
+                        '<button type="button" id="toggle-wsdc-cities-btn" aria-expanded="' + (isExpanded ? 'true' : 'false') + '" title="' + (isExpanded ? 'WSDC-Ortsliste einklappen' : 'Alle ' + wsdcCities.length + ' WSDC-Orte anzeigen') + '" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-violet-50/90 dark:bg-violet-950/40 text-violet-800 dark:text-violet-200 border border-violet-300/70 dark:border-violet-700/70 hover:bg-violet-100 dark:hover:bg-violet-900/50 transition-colors cursor-pointer">' +
+                            '<span>' + escapeHtml(toggleLabel) + '</span>' +
+                            '<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="' + chevronPath + '" /></svg>' +
+                        '</button>';
+                }
+
+                container.innerHTML = html;
+                const toggleWsdcCitiesBtn = document.getElementById('toggle-wsdc-cities-btn');
+                if (toggleWsdcCitiesBtn) {
+                    toggleWsdcCitiesBtn.addEventListener('click', () => {
+                        state.wsdcCitiesExpanded = !state.wsdcCitiesExpanded;
+                        renderCityFilterPills();
+                    });
+                }
+                container.querySelectorAll('.city-pill').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const nextCity = btn.getAttribute('data-city') || 'all';
+                        const label = nextCity === 'all' ? 'Alle WSDC-Orte' : (labels.get(nextCity) || getCityLabelForKey(nextCity, true));
+                        state.wsdcCity = nextCity;
+                        trackUmamiEvent('Filter: Stadt', {
+                            stadt: label,
+                            quelle: 'Pill'
+                        });
+                        const matchingWsdc = state.events.filter((ev) => ev.wsdc && (nextCity === 'all' || ev.region === nextCity));
+                        jumpCalendarToEventsIfNeeded(matchingWsdc);
+                        renderAll(false);
+                        state.mapUserInteracted = false;
+                        fitMapToScope(nextCity === 'all' ? 'wsdc' : 'wsdc-filtered', true);
+                    });
+                });
+                return;
+            }
+
             // Regionale Städte-Auswahl bewusst aus regulären (nicht-WSDC) Events bilden,
             // damit überregionale WSDC-Städte (Deutschland/DACH/Europa) die regionale Leiste nicht überladen.
             const regionalEvents = state.events.filter((ev) => !ev.wsdc);
             const counts = new Map();
+            const labels = new Map();
             regionalEvents.forEach((ev) => {
                 const key = ev.region || 'hannover';
                 counts.set(key, (counts.get(key) || 0) + 1);
+                if (!labels.has(key)) {
+                    labels.set(key, formatCityDisplayName(key, ev.regionLabel));
+                }
             });
 
             if (!counts.has('hannover')) {
@@ -3215,14 +3373,16 @@
                 const dA = extractDistanceKm(a[0], '') ?? 999;
                 const dB = extractDistanceKm(b[0], '') ?? 999;
                 if (dA !== dB) return dA - dB;
-                return formatCityDisplayName(a[0], '').localeCompare(formatCityDisplayName(b[0], ''), 'de');
+                const labelA = labels.get(a[0]) || formatCityDisplayName(a[0], '');
+                const labelB = labels.get(b[0]) || formatCityDisplayName(b[0], '');
+                return labelA.localeCompare(labelB, 'de');
             });
 
             // 1. Mobile Städte-Dropdown (< sm) synchron mit Live-Zählern befüllen
             if (selectEl) {
                 let optionsHtml = '<option value="all">Alle Städte (' + regionalEvents.length + ')</option>';
                 cities.forEach(([cityKey, count]) => {
-                    const label = formatCityDisplayName(cityKey, '');
+                    const label = labels.get(cityKey) || formatCityDisplayName(cityKey, '');
                     optionsHtml += '<option value="' + escapeHtml(cityKey) + '">' + escapeHtml(label) + ' (' + count + ')</option>';
                 });
                 selectEl.innerHTML = optionsHtml;
@@ -3232,10 +3392,9 @@
             // 2. Tablet/Desktop Städte-Pills (ab sm:) rendern
             if (!container) return;
 
-            const isWsdcOnly = state.wsdcMode === 'only';
-            container.classList.toggle('opacity-60', isWsdcOnly);
+            container.classList.remove('opacity-60');
 
-            const allActive = !isWsdcOnly && state.city === 'all';
+            const allActive = state.city === 'all';
             let html =
                 '<button type="button" data-city="all" class="city-pill px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ' +
                 (allActive
@@ -3244,8 +3403,8 @@
                 '">Alle Städte (' + regionalEvents.length + ')</button>';
 
             cities.forEach(([cityKey, count]) => {
-                const isActive = !isWsdcOnly && state.city === cityKey;
-                const label = formatCityDisplayName(cityKey, '');
+                const isActive = state.city === cityKey;
+                const label = labels.get(cityKey) || formatCityDisplayName(cityKey, '');
                 html +=
                     '<button type="button" data-city="' + escapeHtml(cityKey) + '" class="city-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ' +
                     (isActive
@@ -3260,16 +3419,10 @@
                     const nextCity = btn.getAttribute('data-city') || 'all';
                     state.city = nextCity;
                     trackUmamiEvent('Filter: Stadt', {
-                        stadt: nextCity === 'all' ? 'Alle Städte' : formatCityDisplayName(nextCity, ''),
+                        stadt: nextCity === 'all' ? 'Alle Städte' : (labels.get(nextCity) || getCityLabelForKey(nextCity, false)),
                         quelle: 'Pill'
                     });
-                    const wasWsdcOnly = state.wsdcMode === 'only';
-                    if (wasWsdcOnly) {
-                        state.wsdcMode = 'off';
-                        state.mapUserInteracted = false;
-                        populateClubFilter();
-                    }
-                    renderAll(wasWsdcOnly);
+                    renderAll(false);
                 });
             });
         }
@@ -3626,9 +3779,10 @@
             updateMobileTabIndicators(filtered.length);
 
             if (summaryEl) {
-                const cityLabel = state.city === 'all' ? 'alle Städte' : formatCityDisplayName(state.city, '');
+                const cityLabel = state.city === 'all' ? 'alle Städte' : getCityLabelForKey(state.city, false);
                 if (state.wsdcMode === 'only') {
-                    summaryEl.textContent = filtered.length + (filtered.length === 1 ? ' WSDC-Event' : ' WSDC-Events') + ' angezeigt (überregional)';
+                    const wsdcScopeLabel = state.wsdcCity === 'all' ? 'überregional' : getCityLabelForKey(state.wsdcCity, true);
+                    summaryEl.textContent = filtered.length + (filtered.length === 1 ? ' WSDC-Event' : ' WSDC-Events') + ' angezeigt (' + wsdcScopeLabel + ')';
                 } else if (state.wsdcMode === 'include') {
                     const wsdcFilteredCount = filtered.filter((ev) => ev.wsdc).length;
                     const localFilteredCount = filtered.length - wsdcFilteredCount;
@@ -3762,6 +3916,8 @@
             trackUmamiEvent('Filter: Zurücksetzen');
             state.category = 'all';
             state.city = 'all';
+            state.wsdcCity = 'all';
+            state.wsdcCitiesExpanded = false;
             state.maxRadius = null;
             state.club = 'all';
             state.search = '';
@@ -3837,7 +3993,7 @@
                     hintEl.classList.add('flex');
                 } else if (state.wsdcMode === 'only') {
                     hintTextEl.textContent =
-                        'Überregionale Ansicht: Es werden ausschließlich offizielle WSDC-Punkte-Events angezeigt (Orts- & Kategoriefilter pausiert).';
+                        'Überregionale Ansicht: Es werden ausschließlich offizielle WSDC-Punkte-Events angezeigt – Städteauswahl auf WSDC-Orte angepasst (Kategorie- & Umkreisfilter pausiert).';
                     hintEl.classList.remove('hidden');
                     hintEl.classList.add('flex');
                 } else {
@@ -3848,7 +4004,11 @@
 
             const citySelectEl = document.getElementById('city-filter-select');
             const radiusEl = document.getElementById('radius-filter');
-            if (citySelectEl) citySelectEl.classList.toggle('opacity-60', state.wsdcMode === 'only');
+            if (citySelectEl) {
+                citySelectEl.classList.remove('opacity-60');
+                citySelectEl.classList.toggle('border-violet-400/80', state.wsdcMode === 'only');
+                citySelectEl.classList.toggle('dark:border-violet-600/80', state.wsdcMode === 'only');
+            }
             if (radiusEl) radiusEl.classList.toggle('opacity-60', state.wsdcMode === 'only');
         }
 
@@ -4109,10 +4269,13 @@
                 return;
             }
 
-            const targetEvents = scope === 'wsdc'
-                ? state.events.filter((ev) => ev.wsdc)
-                : (scope === 'regional' ? state.events.filter((ev) => !ev.wsdc) : getMapVisibleEvents());
+            const targetEvents = scope === 'wsdc-filtered'
+                ? state.events.filter((ev) => ev.wsdc && (state.wsdcCity === 'all' || ev.region === state.wsdcCity))
+                : (scope === 'wsdc'
+                    ? state.events.filter((ev) => ev.wsdc)
+                    : (scope === 'regional' ? state.events.filter((ev) => !ev.wsdc) : getMapVisibleEvents()));
 
+            const isWsdcScope = scope === 'wsdc' || scope === 'wsdc-filtered';
             const latLngs = [];
             targetEvents.forEach((ev) => {
                 const loc = getEventCoordinates(ev);
@@ -4127,14 +4290,14 @@
             }
 
             if (latLngs.length === 1) {
-                state.mapInstance.setView(latLngs[0], scope === 'wsdc' ? 8 : 11, { animate: Boolean(animate) });
+                state.mapInstance.setView(latLngs[0], isWsdcScope ? 8 : 11, { animate: Boolean(animate) });
                 return;
             }
 
             const bounds = window.L.latLngBounds(latLngs);
             state.mapInstance.fitBounds(bounds, {
-                padding: scope === 'wsdc' ? [32, 32] : [28, 28],
-                maxZoom: scope === 'wsdc' ? 10 : 11,
+                padding: isWsdcScope ? [32, 32] : [28, 28],
+                maxZoom: isWsdcScope ? 10 : 11,
                 animate: Boolean(animate)
             });
 
@@ -4148,7 +4311,7 @@
             if (!forceFit && state.mapUserInteracted) return;
 
             if (state.wsdcMode === 'only') {
-                fitMapToScope('wsdc', forceFit);
+                fitMapToScope(state.wsdcCity === 'all' ? 'wsdc' : 'wsdc-filtered', forceFit);
                 return;
             }
             if (state.maxRadius !== null && state.maxRadius > 0 && state.mapRadiusCircle) {
@@ -4191,7 +4354,9 @@
 
             if (subtitleEl) {
                 if (state.wsdcMode === 'only') {
-                    subtitleEl.textContent = 'Überregionale WSDC-Events hervorgehoben · regionale Orte gedimmt';
+                    subtitleEl.textContent = state.wsdcCity === 'all'
+                        ? 'Überregionale WSDC-Events hervorgehoben · regionale Orte gedimmt'
+                        : 'WSDC-Events in ' + getCityLabelForKey(state.wsdcCity, true) + ' hervorgehoben · weitere Orte gedimmt';
                 } else if (state.wsdcMode === 'include') {
                     subtitleEl.textContent = 'Passende Events & WSDC hervorgehoben · weitere Orte gedimmt';
                 } else if (state.maxRadius !== null && state.maxRadius > 0) {
@@ -5037,21 +5202,15 @@
                 state.wsdcMode = mode;
                 trackUmamiEvent('WSDC-Filter', { modus: mode });
 
-                // Beim Wechsel auf 'Nur WSDC' optional auf den Monat des nächsten WSDC-Events springen,
-                // falls im aktuell angezeigten Kalendermonat kein WSDC-Event liegt
+                // Beim Wechsel auf 'Nur WSDC' optional auf den Monat des nächsten passenden WSDC-Events springen,
+                // falls im aktuell angezeigten Kalendermonat kein passendes WSDC-Event liegt
                 if (mode === 'only') {
-                    const currentMonthPrefix = state.calYear + '-' + pad2(state.calMonth + 1);
-                    const wsdcDated = state.events.filter((ev) => ev.wsdc && ev.datum);
-                    const hasInCurrentMonth = wsdcDated.some((ev) =>
-                        getEventDateSpan(ev).some((d) => d.indexOf(currentMonthPrefix) === 0)
-                    );
-                    if (!hasInCurrentMonth && wsdcDated.length > 0) {
-                        const firstParts = wsdcDated[0].datum.split('-').map(Number);
-                        if (firstParts.length === 3) {
-                            state.calYear = firstParts[0];
-                            state.calMonth = firstParts[1] - 1;
-                        }
+                    const hasSavedWsdcCity = state.wsdcCity !== 'all' && state.events.some((ev) => ev.wsdc && ev.region === state.wsdcCity);
+                    if (!hasSavedWsdcCity) {
+                        state.wsdcCity = 'all';
                     }
+                    const matchingWsdc = state.events.filter((ev) => ev.wsdc && (state.wsdcCity === 'all' || ev.region === state.wsdcCity));
+                    jumpCalendarToEventsIfNeeded(matchingWsdc);
                 }
 
                 populateClubFilter();
@@ -5059,7 +5218,7 @@
 
                 if (mode === 'only') {
                     state.mapUserInteracted = false;
-                    fitMapToScope('wsdc', true);
+                    fitMapToScope(state.wsdcCity === 'all' ? 'wsdc' : 'wsdc-filtered', true);
                 } else if (prevMode === 'only') {
                     state.mapUserInteracted = false;
                     fitMapToEvents(true);
@@ -5105,17 +5264,25 @@
             if (cityFilterSelect) {
                 cityFilterSelect.addEventListener('change', () => {
                     const nextCity = cityFilterSelect.value || 'all';
+                    if (state.wsdcMode === 'only') {
+                        state.wsdcCity = nextCity;
+                        trackUmamiEvent('Filter: Stadt', {
+                            stadt: nextCity === 'all' ? 'Alle WSDC-Orte' : getCityLabelForKey(nextCity, true),
+                            quelle: 'Dropdown'
+                        });
+                        const matchingWsdc = state.events.filter((ev) => ev.wsdc && (nextCity === 'all' || ev.region === nextCity));
+                        jumpCalendarToEventsIfNeeded(matchingWsdc);
+                        renderAll(false);
+                        state.mapUserInteracted = false;
+                        fitMapToScope(nextCity === 'all' ? 'wsdc' : 'wsdc-filtered', true);
+                        return;
+                    }
+
                     state.city = nextCity;
                     trackUmamiEvent('Filter: Stadt', {
-                        stadt: nextCity === 'all' ? 'Alle Städte' : formatCityDisplayName(nextCity, ''),
+                        stadt: nextCity === 'all' ? 'Alle Städte' : getCityLabelForKey(nextCity, false),
                         quelle: 'Dropdown'
                     });
-                    const wasWsdcOnly = state.wsdcMode === 'only';
-                    if (wasWsdcOnly) {
-                        state.wsdcMode = 'off';
-                        state.mapUserInteracted = false;
-                        populateClubFilter();
-                    }
                     if (state.city !== 'all' && state.maxRadius !== null) {
                         const cityDist = extractDistanceKm(state.city, '');
                         if (cityDist !== null && cityDist > state.maxRadius) {
@@ -5124,7 +5291,7 @@
                             if (rEl) rEl.value = '';
                         }
                     }
-                    renderAll(wasWsdcOnly);
+                    renderAll(false);
                 });
             }
 

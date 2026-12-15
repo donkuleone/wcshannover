@@ -425,4 +425,53 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
 
     expect(pageErrors).toEqual([]);
   });
+
+  test('Regionale Event-Detailseiten (/events/<slug>/) mit DanceEvent-JSON-LD & Sitemap (ohne WSDC) funktionieren', async ({
+    page,
+    request,
+  }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    // 1. Startseite: regionales datiertes Event verlinkt auf /events/<slug>/
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    const firstDetailLink = page.locator('#veranstaltungen article h3 a[href^="/events/"]').first();
+    await expect(firstDetailLink).toBeVisible({ timeout: 10_000 });
+    const href = await firstDetailLink.getAttribute('href');
+    expect(href).toMatch(/^\/events\/\d{4}-\d{2}-\d{2}-.+\/$/);
+
+    // 2. Detailseite aufrufen: Canonical, DanceEvent-JSON-LD, Soft-Navy & kein Überlauf
+    await page.goto(href!, { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      `https://www.wcs-hannover.de${href}`,
+    );
+    await expect(page.locator('h1')).toBeVisible();
+
+    const ldText = await page.locator('script[type="application/ld+json"]').first().innerText();
+    const ldJson = JSON.parse(ldText) as { '@graph': Array<Record<string, unknown>> };
+    const danceEvent = ldJson['@graph'].find((n) => n['@type'] === 'DanceEvent');
+    expect(danceEvent).toBeDefined();
+    expect(danceEvent!.url).toBe(`https://www.wcs-hannover.de${href}`);
+    expect((danceEvent!.location as Record<string, unknown>).geo).toBeDefined();
+
+    const overflow = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    }));
+    expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth);
+
+    // 3. Sitemap enthält /events/<slug>/, aber keine WSDC-Events
+    const sitemapRes = await request.get('/sitemap.xml');
+    expect(sitemapRes.ok()).toBe(true);
+    const sitemapXml = await sitemapRes.text();
+    expect(sitemapXml).toContain(`https://www.wcs-hannover.de${href}`);
+
+    // 4. WSDC-Events haben keinen /events/-Detailseiten-Link auf der Karte
+    await page.goto('/?wsdc=only&region=de', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#veranstaltungen article').first()).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator('#veranstaltungen article h3 a[href^="/events/"]')).toHaveCount(0);
+
+    expect(pageErrors).toEqual([]);
+  });
 });

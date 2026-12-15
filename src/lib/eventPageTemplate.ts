@@ -1,0 +1,435 @@
+import {
+  buildGoogleCalendarUrl,
+  buildGoogleMapsDirectionsUrl,
+  buildGoogleMapsPlaceUrl,
+  buildEventIcsContent,
+} from './calendar.ts';
+import { CATEGORY_COLORS, LOGO_URL_CANDIDATES, NAV_ITEMS, SITE_CONFIG } from './config.ts';
+import { formatEventDateDisplay, getEventLinks, isOrganizerInLocation } from './events.ts';
+import { getCategoryLabel } from './filter.ts';
+import { formatCityDisplayName } from './geo.ts';
+import {
+  buildEventSlug,
+  buildSingleDanceEventJsonLd,
+  getEventDetailPath,
+  getEventDetailUrl,
+  isIndexableRegionalEvent,
+} from './seo.ts';
+import type { WcsEvent } from './types.ts';
+
+function escapeHtml(str: string): string {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function truncateMeta(str: string, maxLen = 158): string {
+  const clean = String(str || '').replace(/\s+/g, ' ').trim();
+  if (clean.length <= maxLen) return clean;
+  return `${clean.slice(0, maxLen - 1).trimEnd()}…`;
+}
+
+function pickRelatedEvents(current: WcsEvent, allEvents: readonly WcsEvent[]): WcsEvent[] {
+  const candidates = allEvents.filter(
+    (ev) => ev.id !== current.id && isIndexableRegionalEvent(ev),
+  );
+  const sameCity = candidates.filter((ev) => ev.region === current.region);
+  const otherCities = candidates.filter((ev) => ev.region !== current.region);
+  return [...sameCity, ...otherCities].slice(0, 4);
+}
+
+const SHARED_INLINE_CSS = `
+:root {
+  --bg: #e2e8f3;
+  --bg-hero: #d8e1f0;
+  --card: #f2f5fa;
+  --card-soft: #e2e8f3;
+  --border: #c8d3e4;
+  --text: #161E31;
+  --text-strong: #0F1524;
+  --muted: #4c5c79;
+  --pink: #E83E8C;
+  --pink-hover: #d62877;
+}
+html.dark {
+  --bg: #0F1524;
+  --bg-hero: #090D17;
+  --card: #161E31;
+  --card-soft: #0F1524;
+  --border: #334155;
+  --text: #e2e8f0;
+  --text-strong: #ffffff;
+  --muted: #94a3b8;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; overflow-x: clip; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+.wrap { width: 100%; max-width: 1024px; margin: 0 auto; padding: 0 1rem; }
+.site-header {
+  position: sticky; top: 0; z-index: 40;
+  background: color-mix(in srgb, var(--card) 94%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+.header-inner {
+  height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+}
+.brand { display: flex; align-items: center; gap: 0.65rem; min-width: 0; flex: 1; }
+.brand-logo {
+  width: 40px; height: 40px; border-radius: 12px; background: #ffffff;
+  padding: 3px; border: 1px solid var(--border); flex-shrink: 0; object-fit: contain;
+}
+.brand-text { min-width: 0; line-height: 1.2; }
+.brand-title { display: block; font-size: 0.95rem; font-weight: 800; color: var(--text-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand-sub { display: block; font-size: 0.72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.header-nav { display: none; align-items: center; gap: 1.25rem; font-size: 0.875rem; font-weight: 600; }
+.header-nav a:hover { color: var(--pink); }
+.theme-btn {
+  flex-shrink: 0; padding: 0.5rem 0.7rem; border-radius: 0.75rem;
+  background: var(--card-soft); border: 1px solid var(--border);
+  color: var(--text); font-size: 0.8rem; font-weight: 700; cursor: pointer;
+}
+.theme-btn:hover { border-color: var(--pink); }
+main { flex: 1; padding: 1.5rem 0 3rem; }
+.breadcrumb {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem;
+  font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-bottom: 1rem;
+}
+.breadcrumb a:hover { color: var(--pink); }
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 1.5rem; padding: 1.5rem; box-shadow: 0 2px 10px rgba(15, 21, 36, 0.06);
+}
+.badge-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.75rem; }
+.badge {
+  display: inline-flex; align-items: center; padding: 0.25rem 0.65rem; border-radius: 9999px;
+  font-size: 0.75rem; font-weight: 700; color: #ffffff;
+}
+.region-pill { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+h1 {
+  margin: 0 0 0.75rem; font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-size: clamp(1.45rem, 3.2vw, 2.15rem); font-weight: 800; line-height: 1.2; color: var(--text-strong);
+}
+.meta-grid {
+  display: grid; grid-template-columns: 1fr; gap: 0.75rem;
+  margin: 1rem 0 1.25rem; padding: 1rem; border-radius: 1rem;
+  background: var(--card-soft); border: 1px solid var(--border);
+}
+.meta-item { font-size: 0.9rem; line-height: 1.45; }
+.meta-label { display: block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 0.15rem; }
+.meta-value { font-weight: 600; color: var(--text-strong); }
+.desc { font-size: 0.96rem; line-height: 1.65; color: var(--text); white-space: pre-line; margin: 0 0 1.35rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+.btn {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  padding: 0.55rem 0.95rem; border-radius: 0.75rem;
+  font-size: 0.82rem; font-weight: 700; transition: all 0.15s ease;
+  background: var(--card-soft); border: 1px solid var(--border); color: var(--text-strong);
+}
+.btn:hover { border-color: var(--pink); color: var(--pink); }
+.btn-primary { background: var(--pink); border-color: var(--pink); color: #ffffff; }
+.btn-primary:hover { background: var(--pink-hover); border-color: var(--pink-hover); color: #ffffff; }
+.btn-subtle { background: transparent; border-color: transparent; color: var(--muted); font-weight: 600; padding-left: 0.4rem; padding-right: 0.4rem; }
+.btn-subtle:hover { color: var(--pink); border-color: transparent; }
+.section-title { font-size: 1.05rem; font-weight: 800; color: var(--text-strong); margin: 2rem 0 0.85rem; }
+.related-grid { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+.related-card {
+  display: block; background: var(--card); border: 1px solid var(--border);
+  border-radius: 1rem; padding: 0.95rem 1.05rem; transition: border-color 0.15s ease;
+}
+.related-card:hover { border-color: var(--pink); }
+.related-date { font-size: 0.75rem; font-weight: 700; color: var(--pink); }
+.related-title { font-size: 0.92rem; font-weight: 800; color: var(--text-strong); margin: 0.2rem 0; }
+.related-meta { font-size: 0.78rem; color: var(--muted); }
+.site-footer {
+  border-top: 1px solid var(--border); background: var(--card); padding: 1.5rem 0;
+  font-size: 0.8rem; color: var(--muted);
+}
+.footer-top { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 0.85rem; }
+.footer-nav, .footer-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.9rem; font-weight: 600; }
+.footer-nav a:hover, .footer-tools a:hover { color: var(--pink); }
+.footer-tools-bar { margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; }
+@media (min-width: 640px) {
+  .meta-grid { grid-template-columns: repeat(2, 1fr); }
+  .related-grid { grid-template-columns: repeat(2, 1fr); }
+  .footer-top { flex-direction: row; }
+}
+@media (min-width: 768px) {
+  .header-nav { display: flex; }
+}
+`;
+
+export function renderStaticEventDetailHtml(
+  ev: WcsEvent,
+  allEvents: readonly WcsEvent[],
+): string {
+  const cityName = formatCityDisplayName(ev.region, ev.regionLabel);
+  const dateDisplay = formatEventDateDisplay(ev);
+  const slug = buildEventSlug(ev);
+  const canonicalUrl = getEventDetailUrl(ev) || `${SITE_CONFIG.canonicalUrl}events/${slug}/`;
+  const links = getEventLinks(ev);
+  const badgeColor = CATEGORY_COLORS[ev.kategorie];
+  const badgeLabel = getCategoryLabel(ev.kategorie);
+  const mapsPlaceUrl = buildGoogleMapsPlaceUrl(ev);
+  const mapsDirUrl = buildGoogleMapsDirectionsUrl(ev);
+  const googleCalUrl = buildGoogleCalendarUrl(ev);
+  const icsDataUri = `data:text/calendar;charset=utf-8,${encodeURIComponent(buildEventIcsContent(ev))}`;
+  const icsFilename = `${slug}.ics`;
+
+  const title = `${ev.titel} – ${dateDisplay} in ${cityName} | WCS Hannover`;
+  const description = truncateMeta(
+    ev.beschreibung
+      ? `${dateDisplay}${ev.uhrzeit ? `, ${ev.uhrzeit}` : ''} in ${cityName}: ${ev.beschreibung}`
+      : `${ev.titel} am ${dateDisplay}${ev.uhrzeit ? ` (${ev.uhrzeit})` : ''} in ${ev.ort || cityName}. West Coast Swing Termine, Karte & Kalender für Hannover & Region.`,
+  );
+
+  const danceEventLd = buildSingleDanceEventJsonLd(ev);
+  const jsonLdGraph = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      danceEventLd,
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'West Coast Swing Hannover & Region',
+            item: SITE_CONFIG.canonicalUrl,
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'Veranstaltungen',
+            item: `${SITE_CONFIG.canonicalUrl}#veranstaltungen`,
+          },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: ev.titel,
+            item: canonicalUrl,
+          },
+        ],
+      },
+    ],
+  };
+
+  const showOrganizer =
+    Boolean(ev.veranstalter) && !isOrganizerInLocation(ev.veranstalter, ev.ort);
+  const related = pickRelatedEvents(ev, allEvents);
+
+  const navHtml = NAV_ITEMS.map((item) =>
+    item.external
+      ? `<a href="${escapeHtml(item.href)}" target="_blank" rel="noopener noreferrer" data-umami-event="Shop (Navigation)">${escapeHtml(item.label)}</a>`
+      : `<a href="/${escapeHtml(item.href)}">${escapeHtml(item.label)}</a>`,
+  ).join('');
+
+  const footerNavHtml = NAV_ITEMS.map((item) =>
+    item.external
+      ? `<a href="${escapeHtml(item.href)}" target="_blank" rel="noopener noreferrer" data-umami-event="Shop (Footer)">${escapeHtml(item.label)}</a>`
+      : `<a href="/${escapeHtml(item.href)}">${escapeHtml(item.label)}</a>`,
+  ).join('');
+
+  const externalLinksHtml = [
+    links.anmeldung
+      ? `<a class="btn btn-primary" href="${escapeHtml(links.anmeldung)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="anmeldung" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="nein">Anmeldung ↗</a>`
+      : '',
+    links.website
+      ? `<a class="btn" href="${escapeHtml(links.website)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="website" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="nein">Website ↗</a>`
+      : '',
+    links.quelle
+      ? `<a class="btn btn-subtle" href="${escapeHtml(links.quelle)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="quelle" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="nein">Quelle ↗</a>`
+      : '',
+  ]
+    .filter(Boolean)
+    .join('\n          ');
+
+  const relatedHtml =
+    related.length > 0
+      ? `<section aria-labelledby="related-heading">
+      <h2 id="related-heading" class="section-title">Weitere regionale West-Coast-Swing-Termine</h2>
+      <div class="related-grid">
+        ${related
+          .map((rel) => {
+            const relPath = getEventDetailPath(rel) || '/#veranstaltungen';
+            const relCity = formatCityDisplayName(rel.region, rel.regionLabel);
+            return `<a class="related-card" href="${escapeHtml(relPath)}">
+          <div class="related-date">${escapeHtml(formatEventDateDisplay(rel))}${rel.uhrzeit ? ` · ${escapeHtml(rel.uhrzeit)}` : ''}</div>
+          <div class="related-title">${escapeHtml(rel.titel)}</div>
+          <div class="related-meta">${escapeHtml(rel.ort || relCity)}</div>
+        </a>`;
+          })
+          .join('\n        ')}
+      </div>
+    </section>`
+      : '';
+
+  const year = new Date().getFullYear();
+
+  return `<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(title)}</title>
+  <meta name="description" content="${escapeHtml(description)}" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="de_DE" />
+  <meta property="og:site_name" content="${escapeHtml(SITE_CONFIG.title)}" />
+  <meta property="og:title" content="${escapeHtml(title)}" />
+  <meta property="og:description" content="${escapeHtml(description)}" />
+  <meta property="og:url" content="${escapeHtml(canonicalUrl)}" />
+  <meta property="og:image" content="${escapeHtml(LOGO_URL_CANDIDATES[0])}" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="${escapeHtml(title)}" />
+  <meta name="twitter:description" content="${escapeHtml(description)}" />
+  <meta name="twitter:image" content="${escapeHtml(LOGO_URL_CANDIDATES[0])}" />
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='24' fill='%23161E31'/%3E%3Ccircle cx='44' cy='38' r='8' fill='none' stroke='%23FFFFFF' stroke-width='5'/%3E%3Cpath d='M44 46C44 63 39 75 33 93M44 67L54 93M44 53L62 60' fill='none' stroke='%23FFFFFF' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='76' cy='40' r='8' fill='none' stroke='%23FFFFFF' stroke-width='5'/%3E%3Cpath d='M67 36C73 27 87 28 92 38' fill='none' stroke='%23E83E8C' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M76 48C74 64 79 76 86 93M75 68L64 93M76 54L62 60' fill='none' stroke='%23FFFFFF' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('wcs-theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (saved === 'dark' || (!saved && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (err) {}
+    })();
+  </script>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="${escapeHtml(SITE_CONFIG.umamiWebsiteId)}" data-domains="www.wcs-hannover.de,wcs-hannover.de"></script>
+
+  <script type="application/ld+json">
+  ${JSON.stringify(jsonLdGraph, null, 2)}
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <style>${SHARED_INLINE_CSS}</style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a href="/" class="brand">
+        <img class="brand-logo" src="${escapeHtml(LOGO_URL_CANDIDATES[0])}" alt="WCS Hannover Logo" width="40" height="40" />
+        <span class="brand-text">
+          <span class="brand-title">West Coast Swing</span>
+          <span class="brand-sub">Hannover &amp; Region</span>
+        </span>
+      </a>
+      <nav class="header-nav" aria-label="Hauptnavigation">${navHtml}</nav>
+      <button type="button" id="theme-toggle-btn" class="theme-btn" aria-label="Farbmodus umschalten">◐</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Startseite</a>
+      <span aria-hidden="true">/</span>
+      <a href="/#veranstaltungen">Veranstaltungen</a>
+      <span aria-hidden="true">/</span>
+      <span>${escapeHtml(cityName)}</span>
+    </nav>
+
+    <article class="card">
+      <div class="badge-row">
+        <span class="badge" style="background:${escapeHtml(badgeColor)}">${escapeHtml(badgeLabel)}</span>
+        ${ev.regionLabel ? `<span class="region-pill">${escapeHtml(ev.regionLabel)}</span>` : ''}
+      </div>
+
+      <h1>${escapeHtml(ev.titel)}</h1>
+
+      <div class="meta-grid">
+        <div class="meta-item">
+          <span class="meta-label">Datum &amp; Uhrzeit</span>
+          <span class="meta-value">${escapeHtml(dateDisplay)}${ev.uhrzeit ? ` · ${escapeHtml(ev.uhrzeit)}` : ''}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Ort</span>
+          <span class="meta-value">${escapeHtml(ev.ort || cityName)}</span>
+        </div>
+        ${
+          showOrganizer
+            ? `<div class="meta-item">
+          <span class="meta-label">Veranstalter</span>
+          <span class="meta-value">${escapeHtml(ev.veranstalter)}</span>
+        </div>`
+            : ''
+        }
+        ${
+          ev.preis
+            ? `<div class="meta-item">
+          <span class="meta-label">Eintritt / Preis</span>
+          <span class="meta-value">${escapeHtml(ev.preis)}</span>
+        </div>`
+            : ''
+        }
+      </div>
+
+      ${ev.beschreibung ? `<p class="desc">${escapeHtml(ev.beschreibung)}</p>` : ''}
+
+      <div class="actions">
+        ${externalLinksHtml}
+        <a class="btn" href="${escapeHtml(icsDataUri)}" download="${escapeHtml(icsFilename)}" data-umami-event="Kalender-Export (.ics)" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="nein">Apple Kalender (.ics)</a>
+        <a class="btn" href="${escapeHtml(googleCalUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Kalender-Export (Google)" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="nein">Google Kalender ↗</a>
+        <a class="btn" href="${escapeHtml(mapsPlaceUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Google Maps (Detailseite)">Google Maps ↗</a>
+        <a class="btn" href="${escapeHtml(mapsDirUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Google Maps (Route)" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="nein">Route ↗</a>
+        <a class="btn" href="/karte/?city=${encodeURIComponent(ev.region)}#event-${encodeURIComponent(ev.id)}">Auf der Event-Karte →</a>
+        <a class="btn" href="/?city=${encodeURIComponent(ev.region)}#event-${encodeURIComponent(ev.id)}">Im Live-Kalender →</a>
+      </div>
+    </article>
+
+    ${relatedHtml}
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-top">
+        <div>
+          <strong>${escapeHtml(SITE_CONFIG.title)}</strong> · ${escapeHtml(SITE_CONFIG.claim)} · &copy; ${year}
+        </div>
+        <nav class="footer-nav" aria-label="Footer-Navigation">${footerNavHtml}</nav>
+      </div>
+      <div class="footer-tools-bar">
+        <span>Planung &amp; Werkzeuge:</span>
+        <div class="footer-tools">
+          <a href="/karte/">Event-Karte</a>
+          <a href="/kalender/">Monatskalender</a>
+          <a href="/bpm/">BPM-Zähler</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle-btn');
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        var isDark = document.documentElement.classList.toggle('dark');
+        try { localStorage.setItem('wcs-theme', isDark ? 'dark' : 'light'); } catch (err) {}
+      });
+    })();
+  </script>
+</body>
+</html>
+`;
+}

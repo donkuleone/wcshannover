@@ -43,6 +43,7 @@ Starte bei Bedarf einen lokalen statischen Server (z. B. `py -m http.server 8080
    * 3er-Tab-Leiste (`Liste` / `Kalender` / `Karte`) schaltet sauber um; beim Wechsel auf `Karte` rendert Leaflet ohne graue Kacheln (`invalidateSize()`).
 7. **BPM-Zähler:** Modal öffnet sich, 4+ Klicks auf die Tap-Fläche berechnen einen plausiblen BPM-Wert samt WCS-Tempozone, „Zurücksetzen“ und `Escape` funktionieren.
 8. **Standalone-SEO-Seiten & Feature-Showcase (v3 Paket 1):** `#feature-showcase` auf `/` verlinkt auf `/karte/`, `/kalender/` und `/bpm/`; alle drei Unterseiten laden ohne JS-Fehler und ohne horizontalen Überlauf mit eigenem Canonical-Link, funktionsfähigem BPM-Pad (`/bpm/`), großer Leaflet-Karte (`/karte/`) bzw. breitem Monatskalender + Tagesdetails (`/kalender/`).
+9. **Statische regionale Event-Detailseiten (v3 Paket 2):** Datierte regionale Events (ohne WSDC) verlinken aus Event-Cards auf `/events/<slug>/` mit vollständigem `DanceEvent` + `BreadcrumbList` JSON-LD (`GeoCoordinates`, `startDate` mit Zeit/TZ, `offers`), Soft-Navy-Design, Kalender-/Maps-Export und Eintrag in `sitemap.xml`; WSDC-Events erhalten bewusst keine `/events/`-Detailseite; `public/404.html` fängt abgelaufene URLs sauber ab.
 
 ## 3. Doku-Sync prüfen
 

@@ -3,7 +3,15 @@ import path from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import preact from '@preact/preset-vite';
 import tailwindcss from '@tailwindcss/vite';
-import { buildEventsJsonLd, formatEventDateDisplay, getEventLinks } from './src/lib/events.ts';
+import { formatEventDateDisplay, getEventLinks } from './src/lib/events.ts';
+import { renderStaticEventDetailHtml } from './src/lib/eventPageTemplate.ts';
+import {
+  buildEventSlug,
+  buildHomepageEventsJsonLd,
+  buildSitemapXml,
+  getEventDetailPath,
+  isIndexableRegionalEvent,
+} from './src/lib/seo.ts';
 import type { EventsPayload, WcsEvent } from './src/lib/types.ts';
 
 function escapeHtml(str: string): string {
@@ -24,11 +32,17 @@ function buildStaticRegionalHtmlSnapshot(events: readonly WcsEvent[]): string {
         .filter(Boolean)
         .map(escapeHtml)
         .join(' · ');
+      const detailPath = getEventDetailPath(ev);
       const links = getEventLinks(ev);
-      const linkHtml = links.infoUrl
-        ? ` <a href="${escapeHtml(links.infoUrl)}" rel="noopener noreferrer">Details</a>`
-        : '';
-      return `      <article><h3>${escapeHtml(ev.titel)}</h3><p>${meta}${linkHtml}</p></article>`;
+      const titleHtml = detailPath
+        ? `<a href="${escapeHtml(detailPath)}">${escapeHtml(ev.titel)}</a>`
+        : escapeHtml(ev.titel);
+      const linkHtml = detailPath
+        ? ` <a href="${escapeHtml(detailPath)}">Details</a>`
+        : links.infoUrl
+          ? ` <a href="${escapeHtml(links.infoUrl)}" rel="noopener noreferrer">Details</a>`
+          : '';
+      return `      <article><h3>${titleHtml}</h3><p>${meta}${linkHtml}</p></article>`;
     })
     .join('\n');
 
@@ -58,7 +72,7 @@ ${itemsHtml}
 
 /**
  * Bettet beim Build (nur für die Startseite index.html):
- * 1) bis zu 25 datierte regionale Veranstaltungen (ohne WSDC) als Schema.org JSON-LD ein
+ * 1) bis zu 25 datierte regionale Veranstaltungen (ohne WSDC) als angereichertes Schema.org JSON-LD ein
  * 2) einen semantischen HTML-Snapshot (Funktionen + regionale Termine) in #app ein, der von Preact beim Mount ersetzt wird.
  */
 function injectStaticSeoSnapshot(): Plugin {
@@ -81,7 +95,7 @@ function injectStaticSeoSnapshot(): Plugin {
         const payload = JSON.parse(raw) as EventsPayload;
         if (!Array.isArray(payload.events) || payload.events.length === 0) return html;
 
-        const jsonLd = JSON.stringify(buildEventsJsonLd(payload.events), null, 2);
+        const jsonLd = JSON.stringify(buildHomepageEventsJsonLd(payload.events), null, 2);
         let nextHtml = html.replace(
           /<script type="application\/ld\+json" id="dynamic-events-jsonld">[\s\S]*?<\/script>/,
           `<script type="application/ld+json" id="dynamic-events-jsonld">\n    ${jsonLd}\n    </script>`,
@@ -104,9 +118,50 @@ function injectStaticSeoSnapshot(): Plugin {
   };
 }
 
+/**
+ * Erzeugt nach dem Production-Build für jedes aktive datierte regionale Event (ohne WSDC)
+ * eine eigene statische Detailseite dist/events/<slug>/index.html sowie eine aktuelle dist/sitemap.xml.
+ */
+function generateRegionalEventPages(): Plugin {
+  return {
+    name: 'wcs-generate-regional-event-pages',
+    apply: 'build',
+    closeBundle() {
+      const eventsPath = path.resolve(process.cwd(), 'public/data/events.json');
+      if (!fs.existsSync(eventsPath)) return;
+
+      try {
+        const raw = fs.readFileSync(eventsPath, 'utf8');
+        const payload = JSON.parse(raw) as EventsPayload;
+        if (!Array.isArray(payload.events) || payload.events.length === 0) return;
+
+        const outDir = path.resolve(process.cwd(), 'dist');
+        const indexable = payload.events.filter((ev) => isIndexableRegionalEvent(ev));
+
+        for (const ev of indexable) {
+          const slug = buildEventSlug(ev);
+          const targetDir = path.join(outDir, 'events', slug);
+          fs.mkdirSync(targetDir, { recursive: true });
+          const html = renderStaticEventDetailHtml(ev, payload.events);
+          fs.writeFileSync(path.join(targetDir, 'index.html'), html, 'utf8');
+        }
+
+        const todayIso = payload.todayIso || new Date().toISOString().slice(0, 10);
+        const sitemapXml = buildSitemapXml(payload.events, todayIso);
+        fs.writeFileSync(path.join(outDir, 'sitemap.xml'), sitemapXml, 'utf8');
+        console.log(
+          `✓ Statische Event-Detailseiten generiert: ${indexable.length} regionale Seiten (ohne WSDC) + dist/sitemap.xml`,
+        );
+      } catch (err) {
+        console.error('✗ Fehler beim Generieren der Event-Detailseiten:', err);
+      }
+    },
+  };
+}
+
 export default defineConfig({
   base: '/',
-  plugins: [preact(), tailwindcss(), injectStaticSeoSnapshot()],
+  plugins: [preact(), tailwindcss(), injectStaticSeoSnapshot(), generateRegionalEventPages()],
   build: {
     outDir: 'dist',
     sourcemap: false,

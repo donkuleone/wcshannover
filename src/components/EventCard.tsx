@@ -8,6 +8,7 @@ import {
   isOrganizerInLocation,
 } from '../lib/events.ts';
 import { getCategoryLabel } from '../lib/filter.ts';
+import { getEventDetailPath } from '../lib/seo.ts';
 import type { WcsEvent } from '../lib/types.ts';
 import type { CalendarArea } from './CalendarExportMenu.tsx';
 
@@ -155,6 +156,7 @@ export function EventCard({
 
   const showOrganizerSeparately =
     Boolean(event.veranstalter) && !isOrganizerInLocation(event.veranstalter, event.ort);
+  const detailPath = getEventDetailPath(event);
 
   return (
     <article
@@ -189,9 +191,19 @@ export function EventCard({
         )}
       </div>
 
-      {/* Titel */}
+      {/* Titel (bei regionalen datierten Events direkt mit SEO-Detailseite verlinkt) */}
       <h3 class="text-base sm:text-[17px] font-extrabold text-wcsNavy-900 dark:text-white leading-snug">
-        {event.titel}
+        {detailPath ? (
+          <a
+            href={detailPath}
+            onClick={() => trackUmamiEvent('Event-Detailseite', { bereich: 'Liste' })}
+            class="hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
+          >
+            {event.titel}
+          </a>
+        ) : (
+          event.titel
+        )}
       </h3>
 
       {/* Details: Ort + Inline-Geo, redundanzfreier Veranstalter/Preis, Beschreibung */}

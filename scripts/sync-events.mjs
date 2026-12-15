@@ -31,6 +31,7 @@ import {
   formatOneLineSummary,
   formatPlainTextReport,
 } from '../src/lib/diff.ts';
+import { buildSitemapXml } from '../src/lib/seo.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
@@ -393,12 +394,9 @@ async function main() {
 
     const sitemapPath = path.join(ROOT_DIR, 'public', 'sitemap.xml');
     try {
-      const sitemapRaw = await fs.readFile(sitemapPath, 'utf8');
-      const updatedSitemap = sitemapRaw.replace(
-        /<lastmod>[^<]*<\/lastmod>/g,
-        `<lastmod>${todayIso}</lastmod>`,
-      );
-      if (updatedSitemap !== sitemapRaw) {
+      const sitemapPrev = await fs.readFile(sitemapPath, 'utf8').catch(() => '');
+      const updatedSitemap = buildSitemapXml(events, todayIso);
+      if (updatedSitemap !== sitemapPrev) {
         await fs.writeFile(sitemapPath, updatedSitemap, 'utf8');
         console.log(`→ Sitemap aktualisiert: public/sitemap.xml (lastmod=${todayIso})`);
       }

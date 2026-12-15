@@ -135,6 +135,8 @@ export function EventMap({
   const radiusCircleRef = useRef<L.Circle | null>(null);
   const markerByEventIdRef = useRef<Map<string, L.Marker>>(new Map());
   const eventsByIdRef = useRef<Map<string, WcsEvent>>(new Map());
+  const matchedCoordsRef = useRef<L.LatLngTuple[]>([]);
+  const needsFitRef = useRef(true);
   const [expanded, setExpanded] = useState(false);
 
   const openCalRef = useRef(onOpenCalendarMenu);
@@ -270,12 +272,41 @@ export function EventMap({
     };
   }, []);
 
-  // Karte bei Sichtbarkeitswechsel (Mobil-Tab) oder Vollbild neu vermessen
+  const fitToCurrentView = (map: L.Map) => {
+    const size = map.getSize();
+    if (size.x === 0 || size.y === 0) {
+      needsFitRef.current = true;
+      return;
+    }
+    needsFitRef.current = false;
+    const coords = matchedCoordsRef.current;
+    if (radiusCircleRef.current) {
+      map.fitBounds(radiusCircleRef.current.getBounds(), { padding: [24, 24], maxZoom: 12 });
+    } else if (coords.length === 1) {
+      map.setView(coords[0], 13, { animate: false });
+    } else if (coords.length > 1) {
+      map.fitBounds(L.latLngBounds(coords), { padding: [28, 28], maxZoom: 13 });
+    } else {
+      map.setView([HANNOVER_COORDS[0], HANNOVER_COORDS[1]], 11, { animate: false });
+    }
+  };
+
+  // Karte bei Sichtbarkeitswechsel (Mobil-/Seitenleisten-Tab) oder Vollbild neu vermessen
   useEffect(() => {
     const map = mapInstanceRef.current;
     if (!map) return;
-    const timer = window.setTimeout(() => map.invalidateSize(), 120);
-    return () => window.clearTimeout(timer);
+    const syncSizeAndFit = () => {
+      map.invalidateSize({ animate: false });
+      if (needsFitRef.current) {
+        fitToCurrentView(map);
+      }
+    };
+    const rafId = window.requestAnimationFrame(syncSizeAndFit);
+    const timer = window.setTimeout(syncSizeAndFit, 140);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(timer);
+    };
   }, [isVisible, expanded]);
 
   // Escape schließt Vollbild-Ansicht (Capture-Phase, damit Leaflet Escape nicht abfängt) + Scroll-Lock
@@ -341,6 +372,8 @@ export function EventMap({
       }
     }
 
+    matchedCoordsRef.current = matchedCoords;
+
     // Umkreis-Kreis ab Hannover synchronisieren
     if (radiusCircleRef.current) {
       radiusCircleRef.current.remove();
@@ -359,14 +392,9 @@ export function EventMap({
       }).addTo(map);
     }
 
-    // Smart-Fit: Kreis > matched Pins > Hannover
-    if (radiusCircleRef.current) {
-      map.fitBounds(radiusCircleRef.current.getBounds(), { padding: [24, 24], maxZoom: 12 });
-    } else if (matchedCoords.length === 1) {
-      map.setView(matchedCoords[0], 13);
-    } else if (matchedCoords.length > 1) {
-      map.fitBounds(L.latLngBounds(matchedCoords), { padding: [28, 28], maxZoom: 13 });
-    }
+    // Smart-Fit: erst bei sichtbarer Container-Größe anwenden, sonst für nächsten Tab-Wechsel merken
+    map.invalidateSize({ animate: false });
+    fitToCurrentView(map);
   }, [pinGroups, filterState.maxRadius, filterState.wsdcMode]);
 
   // Desktop-Hover-Highlight aus Event-Liste
@@ -388,16 +416,20 @@ export function EventMap({
     const marker = markerByEventIdRef.current.get(focusRequest.event.id);
     if (!map || !marker) return;
 
+    needsFitRef.current = false;
     const ll = marker.getLatLng();
-    map.invalidateSize();
-    map.setView(ll, Math.max(map.getZoom(), 13), { animate: true });
-    marker.openPopup();
-    const pinEl = marker.getElement()?.querySelector('.wcs-map-pin');
-    if (pinEl) {
-      pinEl.classList.remove('wcs-map-pin-pulse');
-      void (pinEl as HTMLElement).offsetWidth;
-      pinEl.classList.add('wcs-map-pin-pulse');
-    }
+    const rafId = window.requestAnimationFrame(() => {
+      map.invalidateSize({ animate: false });
+      map.setView(ll, Math.max(map.getZoom(), 13), { animate: true });
+      marker.openPopup();
+      const pinEl = marker.getElement()?.querySelector('.wcs-map-pin');
+      if (pinEl) {
+        pinEl.classList.remove('wcs-map-pin-pulse');
+        void (pinEl as HTMLElement).offsetWidth;
+        pinEl.classList.add('wcs-map-pin-pulse');
+      }
+    });
+    return () => window.cancelAnimationFrame(rafId);
   }, [focusRequest]);
 
   const handleQuickZoom = (scope: 'Hannover' | 'Region' | 'WSDC') => {

@@ -149,11 +149,7 @@ export function CommunitySongPlayer({ actionRef }: CommunitySongPlayerProps) {
   }
 
   const progressPct = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
-  const trackUrl = currentTrack
-    ? `https://open.spotify.com/track/${currentTrack.id}?context=${encodeURIComponent(
-        `spotify:playlist:${SITE_CONFIG.spotifyPlaylistId}`,
-      )}`
-    : '';
+  const trackUrl = currentTrack ? `https://open.spotify.com/track/${currentTrack.id}` : '';
 
   return (
     <div class={currentTrack || error ? 'pt-1' : ''}>
@@ -241,10 +237,12 @@ export function CommunitySongPlayer({ actionRef }: CommunitySongPlayerProps) {
                 href={trackUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                title="Song in der WCS-Hannover-Playlist auf Spotify öffnen"
-                onClick={() =>
-                  trackUmamiEvent('Community-Song: Spotify öffnen', { titel: currentTrack.title })
-                }
+                title="Diesen Song komplett in Spotify öffnen"
+                onClick={() => {
+                  audioRef.current?.pause();
+                  setIsPlaying(false);
+                  trackUmamiEvent('Community-Song: Spotify öffnen', { titel: currentTrack.title });
+                }}
                 class="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500"
               >
                 Spotify ↗

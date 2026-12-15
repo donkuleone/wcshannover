@@ -9,6 +9,7 @@
 
 const SHEET_EVENTS_NAME = 'Events';
 const SHEET_WHATSAPP_NAME = 'WhatsApp';
+const SHEET_SYNCLOG_NAME = 'SyncLog';
 const GEMINI_MODEL = 'gemini-2.5-flash';
 
 const EVENT_HEADERS = [
@@ -20,6 +21,11 @@ const EVENT_HEADERS = [
 
 const WHATSAPP_HEADERS = [
   'status', 'eingegangen_am', 'name', 'mobilnummer', 'verein_level', 'nachricht'
+];
+
+const SYNCLOG_HEADERS = [
+  'zeitpunkt', 'quelle', 'status', 'neu', 'geaendert', 'entfernt_archiv',
+  'aktiv_gesamt', 'zusammenfassung', 'details_link'
 ];
 
 const GITHUB_SYNC_REPO = 'donkuleone/wcshannover';
@@ -36,6 +42,7 @@ function onOpen() {
     .addItem('Neue Events mit Gemini suchen', 'updateWcsEventsWithGemini')
     .addItem('Vergangene Events archivieren', 'archivePastEvents')
     .addItem('Test-E-Mail für neuen Vorschlag senden', 'testEventNotificationEmail')
+    .addItem('Test-Sync-Protokoll & E-Mail senden', 'testSyncReportEmail')
     .addToUi();
 }
 
@@ -114,7 +121,61 @@ function doPost(e) {
       return jsonResponse({ ok: true, message: 'Kontaktanfrage per E-Mail versendet' });
     }
 
-    // Fall C: Neuer Veranstaltungs- oder Kursvorschlag -> Blatt "Events"
+    // Fall C: Sync-Protokoll & E-Mail-Zusammenfassung (von GitHub Actions / Automation, geschützt per SYNC_REPORT_SECRET)
+    if (data.action === 'sync_report') {
+      const props = PropertiesService.getScriptProperties();
+      const expectedSecret = String(props.getProperty('SYNC_REPORT_SECRET') || '').trim();
+      const providedSecret = String(data.secret || '').trim();
+      if (!expectedSecret || !providedSecret || providedSecret !== expectedSecret) {
+        return jsonResponse({ ok: false, error: 'Nicht autorisiert (SYNC_REPORT_SECRET ungültig oder nicht gesetzt).' });
+      }
+
+      const rawStatus = String(data.status || 'ok').trim().toLowerCase();
+      const status = (rawStatus === 'fehler' || rawStatus === 'keine_aenderungen') ? rawStatus : 'ok';
+      const added = Number(data.added || 0) || 0;
+      const updated = Number(data.updated || 0) || 0;
+      const removed = Number(data.removed || 0) || 0;
+      const totalCount = data.totalCount !== undefined && data.totalCount !== '' ? Number(data.totalCount) : '';
+      const hasChanges = Boolean(data.hasChanges) || added > 0 || updated > 0 || removed > 0;
+
+      const report = {
+        timestamp: timestamp,
+        source: String(data.source || 'GitHub-Sync').trim(),
+        status: status,
+        added: added,
+        updated: updated,
+        removed: removed,
+        removedExpired: Number(data.removedExpired || 0) || 0,
+        removedOther: Number(data.removedOther || 0) || 0,
+        totalCount: totalCount,
+        regionalCount: data.regionalCount !== undefined && data.regionalCount !== '' ? Number(data.regionalCount) : '',
+        wsdcCount: data.wsdcCount !== undefined && data.wsdcCount !== '' ? Number(data.wsdcCount) : '',
+        nominatimCalls: Number(data.nominatimCalls || 0) || 0,
+        summary: String(data.summary || '').trim() || (hasChanges ? 'Änderungen synchronisiert' : 'Keine Änderungen'),
+        details: String(data.details || '').trim(),
+        runUrl: String(data.runUrl || '').trim(),
+        hasChanges: hasChanges
+      };
+
+      const shouldWriteLog = data.writeLog !== false;
+      const shouldSendEmail = data.sendEmail !== false && (status === 'fehler' || hasChanges || Boolean(data.forceEmail));
+
+      if (shouldWriteLog) {
+        appendSyncLogRow(ss, report);
+      }
+      if (shouldSendEmail) {
+        sendSyncReportEmail(report, ss.getUrl());
+      }
+
+      return jsonResponse({
+        ok: true,
+        logged: shouldWriteLog,
+        emailed: shouldSendEmail,
+        message: 'Sync-Bericht verarbeitet'
+      });
+    }
+
+    // Fall D: Neuer Veranstaltungs- oder Kursvorschlag -> Blatt "Events"
     if (!data.title || !data.club) {
       return jsonResponse({ ok: false, error: 'Titel und Verein sind Pflichtfelder.' });
     }
@@ -323,6 +384,135 @@ function testEventNotificationEmail() {
 }
 
 /**
+ * Hängt eine Protokollzeile an das Tabellenblatt "SyncLog" an.
+ */
+function appendSyncLogRow(ss, entry) {
+  if (!ss) return;
+  const logSheet = ensureSheetWithHeaders(ss, SHEET_SYNCLOG_NAME, SYNCLOG_HEADERS);
+  const ts = entry.timestamp || Utilities.formatDate(new Date(), 'Europe/Berlin', 'yyyy-MM-dd HH:mm');
+  const source = String(entry.source || 'Apps-Script').trim();
+  const status = String(entry.status || 'ok').trim();
+  const added = entry.added !== undefined && entry.added !== '' ? Number(entry.added) : 0;
+  const updated = entry.updated !== undefined && entry.updated !== '' ? Number(entry.updated) : 0;
+  const removed = entry.removed !== undefined && entry.removed !== '' ? Number(entry.removed) : 0;
+  const totalCount = entry.totalCount !== undefined && entry.totalCount !== '' ? Number(entry.totalCount) : '';
+  const summary = String(entry.summary || '').trim();
+  const detailsLink = String(entry.runUrl || entry.detailsLink || '').trim();
+
+  logSheet.appendRow([
+    ts,
+    source,
+    status,
+    added,
+    updated,
+    removed,
+    totalCount,
+    summary,
+    detailsLink
+  ]);
+}
+
+/**
+ * Sendet eine übersichtliche Sync-Zusammenfassung (oder Fehlerwarnung) per E-Mail.
+ */
+function sendSyncReportEmail(report, sheetUrl) {
+  const props = PropertiesService.getScriptProperties();
+  const recipient = props.getProperty('NOTIFICATION_EMAIL') || Session.getEffectiveUser().getEmail();
+  if (!recipient) return;
+
+  const isError = report.status === 'fehler';
+  const deltaParts = [];
+  if (report.added > 0) deltaParts.push('+' + report.added + ' neu');
+  if (report.updated > 0) deltaParts.push('~' + report.updated + ' geändert');
+  if (report.removed > 0) deltaParts.push('-' + report.removed + ' entfernt');
+
+  var subject;
+  if (isError) {
+    subject = '[WCS Hannover Sync FEHLER] ' + (report.source || 'Automatisierung');
+  } else if (deltaParts.length > 0) {
+    const countSuffix = report.totalCount !== '' && report.totalCount !== undefined
+      ? ' (' + report.totalCount + ' aktiv)'
+      : '';
+    subject = '[WCS Hannover Sync] ' + deltaParts.join(', ') + countSuffix;
+  } else {
+    subject = '[WCS Hannover Sync] ' + (report.summary || 'Update abgeschlossen');
+  }
+
+  const countLine = (report.totalCount !== '' && report.totalCount !== undefined)
+    ? (report.totalCount + ' aktiv' + (
+        (report.regionalCount !== '' && report.regionalCount !== undefined && report.wsdcCount !== '' && report.wsdcCount !== undefined)
+          ? ' (' + report.regionalCount + ' regional, ' + report.wsdcCount + ' WSDC)'
+          : ''
+      ))
+    : '—';
+
+  const bodyLines = [
+    'Hallo Rolf,',
+    '',
+    isError
+      ? 'beim automatischen WCS-Hannover-Event-Sync ist ein Fehler aufgetreten:'
+      : 'die automatische Aktualisierung für wcs-hannover.de wurde abgeschlossen:',
+    '',
+    '• Zeitpunkt:      ' + (report.timestamp || Utilities.formatDate(new Date(), 'Europe/Berlin', 'yyyy-MM-dd HH:mm')),
+    '• Quelle:         ' + (report.source || '—'),
+    '• Status:         ' + (isError ? 'FEHLER' : (report.status === 'keine_aenderungen' ? 'Keine Änderungen' : 'OK')),
+    '• Aktive Termine: ' + countLine,
+    '• Änderungen:     ' + (deltaParts.length > 0 ? deltaParts.join(', ') : (report.summary || 'Keine')),
+  ];
+
+  if (report.nominatimCalls > 0) {
+    bodyLines.push('• Neue Geocodes:  ' + report.nominatimCalls + ' (Nominatim)');
+  }
+
+  if (report.details) {
+    bodyLines.push(
+      '',
+      'Details:',
+      '------------------------------------------------------------',
+      report.details,
+      '------------------------------------------------------------'
+    );
+  } else if (report.summary) {
+    bodyLines.push('', 'Zusammenfassung: ' + report.summary);
+  }
+
+  bodyLines.push('', 'Direktlinks:');
+  if (sheetUrl) bodyLines.push('• Google Sheet (inkl. SyncLog): ' + sheetUrl);
+  if (report.runUrl) bodyLines.push('• GitHub Actions Lauf:          ' + report.runUrl);
+  bodyLines.push('• Live-Website:                 https://www.wcs-hannover.de/');
+
+  MailApp.sendEmail(recipient, subject, bodyLines.join('\n'));
+}
+
+/**
+ * Testfunktion für das Menü: Schreibt einen Testeintrag ins Blatt "SyncLog"
+ * und sendet eine Test-Sync-Zusammenfassung per E-Mail.
+ */
+function testSyncReportEmail() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const timestamp = Utilities.formatDate(new Date(), 'Europe/Berlin', 'yyyy-MM-dd HH:mm');
+  const testReport = {
+    timestamp: timestamp,
+    source: 'Manueller Test im Menü',
+    status: 'ok',
+    added: 1,
+    updated: 1,
+    removed: 0,
+    totalCount: 165,
+    regionalCount: 70,
+    wsdcCount: 95,
+    nominatimCalls: 0,
+    summary: 'Test-Protokoll (+1 neu, ~1 geändert)',
+    details: 'NEU (1):\n• Test-Event West Coast Swing (Hannover)\n\nGEÄNDERT (1):\n• Beispiel-Workshop – Preis: "10 €" → "12 €"',
+    runUrl: 'https://github.com/' + GITHUB_SYNC_REPO + '/actions',
+    hasChanges: true
+  };
+  appendSyncLogRow(ss, testReport);
+  sendSyncReportEmail(testReport, ss.getUrl());
+  if (ss) ss.toast('Testzeile in SyncLog geschrieben und Test-E-Mail versendet.', 'SyncLog Test OK', 6);
+}
+
+/**
  * Hilfsfunktion: Normalisiert ein Datum (YYYY-MM-DD oder DD.MM.YYYY) auf YYYY-MM-DD.
  */
 function normalizeIsoDateForArchive(raw) {
@@ -383,14 +573,16 @@ function archivePastEvents() {
   if (!sheet || sheet.getLastRow() < 2) return;
 
   const today = Utilities.formatDate(new Date(), 'Europe/Berlin', 'yyyy-MM-dd');
-  const range = sheet.getRange(2, 1, sheet.getLastRow() - 1, 4);
+  const range = sheet.getRange(2, 1, sheet.getLastRow() - 1, 5);
   const values = range.getDisplayValues();
+  const archivedLabels = [];
 
   for (var i = 0; i < values.length; i++) {
     const status = String(values[i][0] || '').trim().toLowerCase();
     const datum = normalizeIsoDateForArchive(values[i][1]);
     const explicitEndDatum = normalizeIsoDateForArchive(values[i][2]);
     const uhrzeit = String(values[i][3] || '').trim();
+    const titel = String(values[i][4] || '').trim();
     if (status !== 'aktiv' || !datum) continue;
 
     const endDatum = (explicitEndDatum && explicitEndDatum > datum)
@@ -399,7 +591,22 @@ function archivePastEvents() {
     const effectiveEndDate = endDatum || datum;
     if (effectiveEndDate < today) {
       sheet.getRange(i + 2, 1).setValue('archiv');
+      archivedLabels.push((datum || '') + (titel ? ' – ' + titel : ''));
     }
+  }
+
+  if (archivedLabels.length > 0) {
+    const preview = archivedLabels.slice(0, 5).join(', ');
+    const more = archivedLabels.length > 5 ? ', +' + (archivedLabels.length - 5) + ' weitere' : '';
+    appendSyncLogRow(ss, {
+      source: 'Apps-Script (Archiv)',
+      status: 'ok',
+      added: 0,
+      updated: 0,
+      removed: archivedLabels.length,
+      totalCount: '',
+      summary: 'Archiviert: ' + preview + more
+    });
   }
 }
 
@@ -551,11 +758,18 @@ function triggerGitHubEventsSync() {
   const props = PropertiesService.getScriptProperties();
   const token = String(props.getProperty('GITHUB_SYNC_TOKEN') || '').trim();
   const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const actionsUrl = 'https://github.com/' + GITHUB_SYNC_REPO + '/actions';
 
   if (!token) {
     const msg = 'Script-Eigenschaft GITHUB_SYNC_TOKEN ist noch nicht gesetzt (Projekteinstellungen → Script-Eigenschaften).';
     Logger.log(msg);
     if (ss) ss.toast(msg, 'WCS Sync nicht konfiguriert', 8);
+    appendSyncLogRow(ss, {
+      source: 'Apps-Script (Sync-Trigger)',
+      status: 'fehler',
+      summary: msg,
+      runUrl: actionsUrl
+    });
     return false;
   }
 
@@ -576,12 +790,27 @@ function triggerGitHubEventsSync() {
   if (code === 204) {
     Logger.log('GitHub Event-Sync erfolgreich angestoßen (HTTP 204).');
     if (ss) ss.toast('Website-Sync auf GitHub gestartet – Änderungen sind in ca. 1–2 Minuten online.', 'WCS Sync gestartet', 6);
+    appendSyncLogRow(ss, {
+      source: 'Apps-Script (Sync-Trigger)',
+      status: 'ok',
+      summary: 'GitHub Event-Sync angestoßen (HTTP 204)',
+      runUrl: actionsUrl
+    });
     return true;
   }
 
   const errMsg = 'GitHub Sync fehlgeschlagen (HTTP ' + code + '): ' + res.getContentText();
   Logger.log(errMsg);
   if (ss) ss.toast(errMsg, 'WCS Sync Fehler', 10);
+  const errorReport = {
+    source: 'Apps-Script (Sync-Trigger)',
+    status: 'fehler',
+    summary: errMsg.slice(0, 250),
+    details: errMsg,
+    runUrl: actionsUrl
+  };
+  appendSyncLogRow(ss, errorReport);
+  sendSyncReportEmail(errorReport, ss ? ss.getUrl() : '');
   return false;
 }
 

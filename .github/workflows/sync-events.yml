@@ -24,21 +24,52 @@ jobs:
           node-version: 22
 
       - name: Run event sync & central geocoding
-        run: npm run sync
+        id: sync_events
+        run: npm run sync -- --report-out /tmp/sync-report.json --commit-msg-out /tmp/sync-commit-msg.txt
         env:
           EVENTS_SOURCE_URL: ${{ vars.EVENTS_SOURCE_URL }}
 
       - name: Sync community Spotify playlist
+        id: sync_playlist
         run: npm run sync:playlist
 
       - name: Commit updated data files if changed
+        id: commit
         run: |
+          if git diff --quiet public/data/playlist.json; then
+            echo "playlist_changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "playlist_changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
           if git diff --quiet public/data/events.json public/data/playlist.json public/sitemap.xml data/geocode-cache.json; then
             echo "Keine Änderungen an Event-Daten, Playlist, Sitemap oder Geocode-Cache."
             exit 0
           fi
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add public/data/events.json public/data/playlist.json public/sitemap.xml data/geocode-cache.json
-          git commit -m "chore(data): sync events, playlist, sitemap & geocode cache"
+
+          if [ -s /tmp/sync-commit-msg.txt ]; then
+            if ! git diff --cached --quiet public/data/playlist.json && git diff --cached --quiet public/data/events.json; then
+              git commit -m "chore(data): sync community playlist"
+            else
+              git commit -F /tmp/sync-commit-msg.txt
+            fi
+          else
+            git commit -m "chore(data): sync events, playlist, sitemap & geocode cache"
+          fi
           git push
+
+      - name: Send SyncLog & email report on changes or errors
+        if: always()
+        run: node scripts/send-sync-report.mjs
+        env:
+          SYNC_REPORT_PATH: /tmp/sync-report.json
+          SYNC_REPORT_SECRET: ${{ secrets.SYNC_REPORT_SECRET }}
+          EVENTS_SOURCE_URL: ${{ vars.EVENTS_SOURCE_URL }}
+          PLAYLIST_CHANGED: ${{ steps.commit.outputs.playlist_changed }}
+          SYNC_STEP_OUTCOME: ${{ steps.sync_events.outcome }}
+          PLAYLIST_STEP_OUTCOME: ${{ steps.sync_playlist.outcome }}
+          COMMIT_STEP_OUTCOME: ${{ steps.commit.outcome }}

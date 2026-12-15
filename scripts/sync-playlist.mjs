@@ -78,6 +78,22 @@ async function main() {
     return;
   }
 
+  let previousTracks = null;
+  try {
+    const existingRaw = await fs.readFile(OUT_FILE, 'utf8');
+    const existing = JSON.parse(existingRaw);
+    if (Array.isArray(existing?.tracks)) {
+      previousTracks = existing.tracks;
+    }
+  } catch {
+    /* noch keine playlist.json vorhanden */
+  }
+
+  if (previousTracks && JSON.stringify(previousTracks) === JSON.stringify(tracks)) {
+    console.log(`[sync-playlist] Unverändert (${tracks.length} Tracks) – keine Änderung.`);
+    return;
+  }
+
   const payload = {
     schemaVersion: 1,
     playlistId: PLAYLIST_ID,

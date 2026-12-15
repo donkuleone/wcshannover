@@ -1,4 +1,16 @@
 {
+  "ahrensburg|edvardsson die tanzschule, am alten markt 14, 22926 ahrensburg": {
+    "lat": 53.676979,
+    "lng": 10.239687,
+    "query": "Am alten Markt 14, 22926 Ahrensburg",
+    "updatedAt": "2026-12-15"
+  },
+  "baddriburg|tanzschule stüwe-weissenberg (schützenhaus), 33014 bad driburg": {
+    "lat": 51.721793,
+    "lng": 9.038215,
+    "query": "33014 Bad Driburg",
+    "updatedAt": "2026-12-15"
+  },
   "baddriburg|tanzschule stüwe-weissenberg, bad driburg": {
     "lat": null,
     "lng": null,
@@ -17,11 +29,23 @@
     "query": "Wellensiek 108A, 33619 Bielefeld",
     "updatedAt": "2026-12-14"
   },
+  "bielefeld|universität bielefeld (hsp-gym), universitätsstraße 25, 33615 bielefeld": {
+    "lat": 52.037683,
+    "lng": 8.493288,
+    "query": "Universitätsstraße 25, 33615 Bielefeld",
+    "updatedAt": "2026-12-15"
+  },
   "braunschweig|adtv tanzschule hoffmann, braunschweig": {
     "lat": 52.26119,
     "lng": 10.525925,
     "query": "ADTV Tanzschule Hoffmann, Braunschweig",
     "updatedAt": "2026-12-14"
+  },
+  "braunschweig|adtv tanzschule hoffmann, karrenführerstraße 1, 38100 braunschweig": {
+    "lat": 52.261118,
+    "lng": 10.526189,
+    "query": "Karrenführerstraße 1, 38100 Braunschweig",
+    "updatedAt": "2026-12-15"
   },
   "braunschweig|braunschweiger tsc (btsc), böcklerstraße 219a, 38102 braunschweig": {
     "lat": 52.250048,
@@ -35,6 +59,12 @@
     "query": "Wolfenbütteler Str. 31a, 38102 Braunschweig",
     "updatedAt": "2026-12-14"
   },
+  "braunschweig|sportzentrum tu braunschweig (tuno), franz-liszt-straße 34, 38106 braunschweig": {
+    "lat": 52.278734,
+    "lng": 10.54104,
+    "query": "Franz-Liszt-Straße 34, 38106 Braunschweig",
+    "updatedAt": "2026-12-15"
+  },
   "bremen|tanzarena city (3. etage, saal 1), bremen": {
     "lat": 53.07905,
     "lng": 8.802031,
@@ -46,6 +76,12 @@
     "lng": null,
     "query": "Tanzarena Hastedt, Bremen",
     "updatedAt": "2026-12-14"
+  },
+  "bremen|tanzarena hastedt, alfred-nobel-straße 7a, 28207 bremen": {
+    "lat": 53.068701,
+    "lng": 8.867871,
+    "query": "Alfred-Nobel-Straße 7A, 28207 Bremen",
+    "updatedAt": "2026-12-15"
   },
   "bremen|tanzschule renz & partner, bornstr. 63/64, 28195 bremen": {
     "lat": 53.082462,
@@ -59,11 +95,23 @@
     "query": "Rosenkranz 2, 28217 Bremen",
     "updatedAt": "2026-12-14"
   },
+  "brussels|brüssel / brussels, 1000 bruxelles (belgien)": {
+    "lat": 50.846869,
+    "lng": 4.366695,
+    "query": "1000 Bruxelles, Brüssel (BE)",
+    "updatedAt": "2026-12-15"
+  },
   "burgdorf|tanzschule wiesrecker, burgdorf": {
     "lat": null,
     "lng": null,
     "query": "Tanzschule Wiesrecker, Burgdorf",
     "updatedAt": "2026-12-14"
+  },
+  "dundalk|carrickdale hotel & spa, ravensdale, carrickcarnan, dundalk, co. louth a91 pr63 (irland)": {
+    "lat": 54.004641,
+    "lng": -6.396971,
+    "query": "Co. Louth A91 PR63, Dundalk (IE)",
+    "updatedAt": "2026-12-15"
   },
   "edinburgh|edinburgh (schottland, uk)": {
     "lat": null,
@@ -88,6 +136,24 @@
     "lng": 9.928265,
     "query": "Bürgerstraße 15, 37073 Göttingen",
     "updatedAt": "2026-12-14"
+  },
+  "goteborg|scandic göteborg central, vikingsgatan 7, 411 04 göteborg (schweden)": {
+    "lat": 57.713355,
+    "lng": 11.971654,
+    "query": "Vikingsgatan 7, 411 04 Göteborg, Göteborg (SE)",
+    "updatedAt": "2026-12-15"
+  },
+  "hamburg|casino der elbe-werkstätten, südring 38, 22303 hamburg": {
+    "lat": 53.591404,
+    "lng": 10.019137,
+    "query": "Südring 38, 22303 Hamburg",
+    "updatedAt": "2026-12-15"
+  },
+  "hamburg|edvardsson die tanzschule (warehouse studios), kehrwieder 5, 20457 hamburg": {
+    "lat": 53.543692,
+    "lng": 9.988058,
+    "query": "Kehrwieder 5, 20457 Hamburg",
+    "updatedAt": "2026-12-15"
   },
   "hamburg|elbe-werkstätten, südring 38, 22303 hamburg": {
     "lat": 53.591404,
@@ -125,11 +191,29 @@
     "query": "Rantzaustraße 74, 22041 Hamburg",
     "updatedAt": "2026-12-14"
   },
+  "hamburg|universität hamburg, mollerstraße 10 (lesesaal 016), 20148 hamburg": {
+    "lat": 53.569797,
+    "lng": 9.991383,
+    "query": "Mollerstraße 10, 20148 Hamburg",
+    "updatedAt": "2026-12-15"
+  },
+  "hamburg|warehouse studios (edvardsson), kehrwieder 5, 20457 hamburg": {
+    "lat": 53.543692,
+    "lng": 9.988058,
+    "query": "Kehrwieder 5, 20457 Hamburg",
+    "updatedAt": "2026-12-15"
+  },
   "hannover|adtv tanzschule familie bothe – tanzhaus, podbielskistraße 299b, 30655 hannover": {
     "lat": 52.405503,
     "lng": 9.794793,
     "query": "Podbielskistraße 299B, 30655 Hannover",
     "updatedAt": "2026-12-14"
+  },
+  "hannover|freizeitheim linden, windheimstraße 4, 30451 hannover": {
+    "lat": 52.37493,
+    "lng": 9.699736,
+    "query": "Windheimstraße 4, 30451 Hannover",
+    "updatedAt": "2026-12-15"
   },
   "hannover|hannover 96 tanzzentrum, göttinger chaussee 115, 30459 hannover": {
     "lat": null,
@@ -161,11 +245,59 @@
     "query": "Bahnhofsplatz 7, 31134 Hildesheim",
     "updatedAt": "2026-12-14"
   },
+  "kassel|rot-weiss-klub kassel e.v., damaschkestraße 10, 34121 kassel": {
+    "lat": 51.295521,
+    "lng": 9.483023,
+    "query": "Damaschkestraße 10, 34121 Kassel",
+    "updatedAt": "2026-12-15"
+  },
+  "koeln|leonardo royal hotel köln – am stadtwald, dürener straße 287, 50935 köln": {
+    "lat": 50.927345,
+    "lng": 6.90355,
+    "query": "Dürener Straße 287, 50935 Köln",
+    "updatedAt": "2026-12-15"
+  },
+  "leppavirta|sport & spa hotel vesileppis, vokkolantie 1, 79100 leppävirta (finnland)": {
+    "lat": 62.488315,
+    "lng": 27.777111,
+    "query": "Vokkolantie 1, 79100 Leppävirta",
+    "updatedAt": "2026-12-15"
+  },
+  "lueneburg|tanzkult – die tanzschule, august-horch-straße 17, 21337 lüneburg": {
+    "lat": 53.236795,
+    "lng": 10.458426,
+    "query": "August-Horch-Straße 17, 21337 Lüneburg",
+    "updatedAt": "2026-12-15"
+  },
+  "manchester|hilton manchester airport hotel, outwood lane, manchester m90 4wp (vereinigtes königreich)": {
+    "lat": null,
+    "lng": null,
+    "query": "Manchester M90 4WP, Manchester (UK)",
+    "updatedAt": "2026-12-15"
+  },
+  "muenster|mensa am ring, domagkstraße 61, 48149 münster": {
+    "lat": 51.965515,
+    "lng": 7.600188,
+    "query": "Domagkstraße 61, 48149 Münster",
+    "updatedAt": "2026-12-15"
+  },
   "neustadt|tanzcentrum kressler, marktstraße 26–27, 31535 neustadt am rübenberge": {
     "lat": 52.504725,
     "lng": 9.458315,
     "query": "Marktstraße 26, 31535 Neustadt am Rübenberge",
     "updatedAt": "2026-12-14"
+  },
+  "oldenburg|adtv-tanzschule ralf beyer, hansa-ring 48, 26133 oldenburg": {
+    "lat": 53.119808,
+    "lng": 8.214664,
+    "query": "Hansa-Ring 48, 26133 Oldenburg",
+    "updatedAt": "2026-12-15"
+  },
+  "oldenburg|aula gorch-fock-straße (ttc oldenburg), 26127 oldenburg": {
+    "lat": 53.17287,
+    "lng": 8.195342,
+    "query": "26127 Oldenburg",
+    "updatedAt": "2026-12-15"
   },
   "osnabrueck|tanzschule hull (hull dance & events), hasestraße 6–7, 49074 osnabrück": {
     "lat": 52.280691,
@@ -173,16 +305,40 @@
     "query": "Hasestraße 6, 49074 Osnabrück",
     "updatedAt": "2026-12-14"
   },
+  "paderborn|tanzschule stüwe-weissenberg, neuhäuser straße 28–30, 33102 paderborn": {
+    "lat": 51.72212,
+    "lng": 8.745551,
+    "query": "Neuhäuser Straße 28, 33102 Paderborn",
+    "updatedAt": "2026-12-15"
+  },
+  "reinbek|adtv tanzschule schaper, bergstraße 8, 21465 reinbek": {
+    "lat": 53.511336,
+    "lng": 10.251835,
+    "query": "Bergstraße 8, 21465 Reinbek",
+    "updatedAt": "2026-12-15"
+  },
   "sanxenxo|sanxenxo (galicien, spanien)": {
     "lat": 42.422077,
     "lng": -8.835337,
     "query": "Sanxenxo",
     "updatedAt": "2026-12-14"
   },
+  "warsaw|the westin warsaw hotel (warschau, polen)": {
+    "lat": 52.235276,
+    "lng": 20.996573,
+    "query": "The Westin Warsaw Hotel, Warschau",
+    "updatedAt": "2026-12-15"
+  },
   "wolfsburg|adtv tanzschule wehke, wolfsburg": {
     "lat": null,
     "lng": null,
     "query": "ADTV Tanzschule Wehke, Wolfsburg",
     "updatedAt": "2026-12-14"
+  },
+  "zuerich|tanzwerk 101, pfingstweidstrasse 101, 8005 zürich (schweiz)": {
+    "lat": null,
+    "lng": null,
+    "query": "Tanzwerk 101, Pfingstweidstrasse 101, 8005 Zürich",
+    "updatedAt": "2026-12-15"
   }
 }

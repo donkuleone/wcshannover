@@ -203,118 +203,11 @@ export function App() {
           onOpenBpmModal={() => setBpmModalOpen(true)}
         />
 
-        {/* VERANSTALTUNGEN: Feature-Schnellzugriff + Filter + Mobil-Tabs + 2-Spalten-Layout */}
+        {/* VERANSTALTUNGEN: Filter + Mobil-Tabs + 2-Spalten-Layout */}
         <section
           id="veranstaltungen"
           class="py-10 sm:py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5 sm:space-y-6 scroll-mt-24"
         >
-          {/* Major Features: Kartenplanung, Kalenderplanung & Standalone BPM-Zähler */}
-          <div
-            id="feature-showcase"
-            class="grid grid-cols-1 sm:grid-cols-3 gap-3"
-          >
-            <a
-              href="/karte/"
-              data-umami-event="Feature-Showcase"
-              data-umami-event-feature="karte"
-              class="group flex items-start gap-3 rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-500/60 p-3.5 sm:p-4 shadow-xs transition-all"
-            >
-              <span class="shrink-0 mt-0.5 inline-flex items-center justify-center w-9 h-9 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsPink-500">
-                <svg
-                  class="w-4.5 h-4.5"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"
-                  />
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"
-                  />
-                </svg>
-              </span>
-              <div class="min-w-0">
-                <p class="text-xs sm:text-sm font-extrabold text-wcsNavy-900 dark:text-white group-hover:text-wcsPink-500 transition-colors">
-                  Event-Karte &amp; Umkreis →
-                </p>
-                <p class="text-[11px] sm:text-xs text-wcsNavy-500 dark:text-slate-400 leading-snug mt-0.5">
-                  Regionale Events &amp; WSDC-Festivals mit Distanz-Radius und Route planen.
-                </p>
-              </div>
-            </a>
-
-            <a
-              href="/kalender/"
-              data-umami-event="Feature-Showcase"
-              data-umami-event-feature="kalender"
-              class="group flex items-start gap-3 rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-500/60 p-3.5 sm:p-4 shadow-xs transition-all"
-            >
-              <span class="shrink-0 mt-0.5 inline-flex items-center justify-center w-9 h-9 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsPink-500">
-                <svg
-                  class="w-4.5 h-4.5"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5"
-                  />
-                </svg>
-              </span>
-              <div class="min-w-0">
-                <p class="text-xs sm:text-sm font-extrabold text-wcsNavy-900 dark:text-white group-hover:text-wcsPink-500 transition-colors">
-                  Monatskalender-Planer →
-                </p>
-                <p class="text-[11px] sm:text-xs text-wcsNavy-500 dark:text-slate-400 leading-snug mt-0.5">
-                  Großes Monatsraster mit Tagesdetails und Apple-/Google-Kalender-Export.
-                </p>
-              </div>
-            </a>
-
-            <a
-              href="/bpm/"
-              data-umami-event="Feature-Showcase"
-              data-umami-event-feature="bpm"
-              class="group flex items-start gap-3 rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-500/60 p-3.5 sm:p-4 shadow-xs transition-all"
-            >
-              <span class="shrink-0 mt-0.5 inline-flex items-center justify-center w-9 h-9 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsPink-500">
-                <svg
-                  class="w-4.5 h-4.5"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.2"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M3 12h3.5l2.2-6.5 3.6 13 2.5-8.5L16.8 12H21"
-                  />
-                </svg>
-              </span>
-              <div class="min-w-0">
-                <p class="text-xs sm:text-sm font-extrabold text-wcsNavy-900 dark:text-white group-hover:text-wcsPink-500 transition-colors">
-                  WCS BPM-Zähler →
-                </p>
-                <p class="text-[11px] sm:text-xs text-wcsNavy-500 dark:text-slate-400 leading-snug mt-0.5">
-                  Song-Tempo per Tap oder Leertaste messen inkl. WCS-Tempo-Zonen.
-                </p>
-              </div>
-            </a>
-          </div>
-
           <EventsFilterBar
             events={events}
             filteredEvents={filteredEvents}
@@ -512,6 +405,132 @@ export function App() {
         </section>
 
         <HistorySection theme={theme} onOpenBpmModal={() => setBpmModalOpen(true)} />
+
+        {/* Planung & Werkzeuge: Direktlinks zu den eigenständigen Seiten über dem Impressum */}
+        <section
+          id="werkzeuge"
+          aria-labelledby="werkzeuge-heading"
+          class="py-8 sm:py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4"
+        >
+          <div class="space-y-1">
+            <span class="block text-[11px] font-bold uppercase tracking-wider text-wcsPink-500">
+              Planung &amp; Werkzeuge
+            </span>
+            <h2
+              id="werkzeuge-heading"
+              class="text-lg sm:text-xl font-extrabold text-wcsNavy-900 dark:text-white"
+            >
+              Direkt zu Event-Karte, Monatskalender &amp; BPM-Zähler
+            </h2>
+          </div>
+
+          <div
+            id="feature-showcase"
+            class="grid grid-cols-1 sm:grid-cols-3 gap-3"
+          >
+            <a
+              href="/karte/"
+              data-umami-event="Feature-Showcase"
+              data-umami-event-feature="karte"
+              class="group flex items-start gap-3 rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-500/60 p-3.5 sm:p-4 shadow-xs transition-all"
+            >
+              <span class="shrink-0 mt-0.5 inline-flex items-center justify-center w-9 h-9 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsPink-500">
+                <svg
+                  class="w-4.5 h-4.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"
+                  />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"
+                  />
+                </svg>
+              </span>
+              <div class="min-w-0">
+                <p class="text-xs sm:text-sm font-extrabold text-wcsNavy-900 dark:text-white group-hover:text-wcsPink-500 transition-colors">
+                  Event-Karte &amp; Umkreis →
+                </p>
+                <p class="text-[11px] sm:text-xs text-wcsNavy-500 dark:text-slate-400 leading-snug mt-0.5">
+                  Regionale Events &amp; WSDC-Festivals mit Distanz-Radius und Route planen.
+                </p>
+              </div>
+            </a>
+
+            <a
+              href="/kalender/"
+              data-umami-event="Feature-Showcase"
+              data-umami-event-feature="kalender"
+              class="group flex items-start gap-3 rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-500/60 p-3.5 sm:p-4 shadow-xs transition-all"
+            >
+              <span class="shrink-0 mt-0.5 inline-flex items-center justify-center w-9 h-9 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsPink-500">
+                <svg
+                  class="w-4.5 h-4.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5"
+                  />
+                </svg>
+              </span>
+              <div class="min-w-0">
+                <p class="text-xs sm:text-sm font-extrabold text-wcsNavy-900 dark:text-white group-hover:text-wcsPink-500 transition-colors">
+                  Monatskalender-Planer →
+                </p>
+                <p class="text-[11px] sm:text-xs text-wcsNavy-500 dark:text-slate-400 leading-snug mt-0.5">
+                  Großes Monatsraster mit Tagesdetails und Apple-/Google-Kalender-Export.
+                </p>
+              </div>
+            </a>
+
+            <a
+              href="/bpm/"
+              data-umami-event="Feature-Showcase"
+              data-umami-event-feature="bpm"
+              class="group flex items-start gap-3 rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-500/60 p-3.5 sm:p-4 shadow-xs transition-all"
+            >
+              <span class="shrink-0 mt-0.5 inline-flex items-center justify-center w-9 h-9 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsPink-500">
+                <svg
+                  class="w-4.5 h-4.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M3 12h3.5l2.2-6.5 3.6 13 2.5-8.5L16.8 12H21"
+                  />
+                </svg>
+              </span>
+              <div class="min-w-0">
+                <p class="text-xs sm:text-sm font-extrabold text-wcsNavy-900 dark:text-white group-hover:text-wcsPink-500 transition-colors">
+                  WCS BPM-Zähler →
+                </p>
+                <p class="text-[11px] sm:text-xs text-wcsNavy-500 dark:text-slate-400 leading-snug mt-0.5">
+                  Song-Tempo per Tap oder Leertaste messen inkl. WCS-Tempo-Zonen.
+                </p>
+              </div>
+            </a>
+          </div>
+        </section>
+
         <ImpressumSection />
       </main>
 

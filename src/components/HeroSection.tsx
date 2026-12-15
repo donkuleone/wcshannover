@@ -72,7 +72,7 @@ export function HeroSection({
       <div class="pointer-events-none absolute -top-24 -left-24 w-80 h-80 rounded-full bg-wcsPink-500/25 dark:bg-wcsPink-500/20 blur-3xl" />
       <div class="pointer-events-none absolute -bottom-24 right-0 w-96 h-96 rounded-full bg-wcsNavy-300/35 dark:bg-wcsNavy-500/25 blur-3xl" />
 
-      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-8 sm:pt-7 sm:pb-10 lg:pt-8 lg:pb-12">
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 lg:py-12">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           {/* Linke Spalte: Logo, Titel & Community-Buttons */}
           <div class="lg:col-span-7 space-y-6">

@@ -44,7 +44,11 @@ export function HeroSection({
         });
       }
     }
-    return [...map.values()].sort((a, b) => a.label.localeCompare(b.label, 'de'));
+    return [...map.values()].sort((a, b) => {
+      if (a.key === 'hannover') return -1;
+      if (b.key === 'hannover') return 1;
+      return a.label.localeCompare(b.label, 'de');
+    });
   }, [regionalDatedEvents]);
 
   const effectiveCity =

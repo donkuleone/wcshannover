@@ -16,6 +16,7 @@ import {
   isDatedRegionalEvent,
   isIndexableRegionalEvent,
 } from './seo.ts';
+import { buildEventSharePayload } from './share.ts';
 import type { WcsEvent } from './types.ts';
 
 function escapeHtml(str: string): string {
@@ -137,10 +138,17 @@ h1 {
 .btn {
   display: inline-flex; align-items: center; gap: 0.35rem;
   padding: 0.55rem 0.95rem; border-radius: 0.75rem;
-  font-size: 0.82rem; font-weight: 700; transition: all 0.15s ease;
+  font-family: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+  transition: all 0.15s ease;
   background: var(--card-soft); border: 1px solid var(--border); color: var(--text-strong);
 }
 .btn:hover { border-color: var(--pink); color: var(--pink); }
+.btn-copied, .btn-copied:hover {
+  background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.5); color: #047857;
+}
+html.dark .btn-copied, html.dark .btn-copied:hover {
+  background: rgba(16, 185, 129, 0.22); border-color: rgba(52, 211, 153, 0.55); color: #6ee7b7;
+}
 .btn-primary { background: var(--pink); border-color: var(--pink); color: #ffffff; }
 .btn-primary:hover { background: var(--pink-hover); border-color: var(--pink-hover); color: #ffffff; }
 .btn-subtle { background: transparent; border-color: transparent; color: var(--muted); font-weight: 600; padding-left: 0.4rem; padding-right: 0.4rem; }
@@ -182,6 +190,7 @@ export function renderStaticEventDetailHtml(
   const dateDisplay = formatEventDateDisplay(ev);
   const slug = buildEventSlug(ev);
   const canonicalUrl = getEventDetailUrl(ev) || `${SITE_CONFIG.canonicalUrl}events/${slug}/`;
+  const sharePayload = buildEventSharePayload(ev);
   const links = getEventLinks(ev);
   const badgeColor = CATEGORY_COLORS[ev.kategorie];
   const badgeLabel = getCategoryLabel(ev.kategorie);
@@ -403,6 +412,7 @@ export function renderStaticEventDetailHtml(
         <a class="btn" href="${escapeHtml(googleCalUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Kalender-Export (Google)" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="nein">Google Kalender ↗</a>`
             : ''
         }
+        <button type="button" id="share-event-btn" class="btn" data-share-title="${escapeHtml(sharePayload.title)}" data-share-text="${escapeHtml(sharePayload.text)}" data-share-url="${escapeHtml(sharePayload.url)}" aria-label="Link zu dieser Veranstaltung teilen oder kopieren">Teilen</button>
         <a class="btn" href="${escapeHtml(mapsPlaceUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Google Maps (Detailseite)">Google Maps ↗</a>
         <a class="btn" href="${escapeHtml(mapsDirUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Google Maps (Route)" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="nein">Route ↗</a>
         <a class="btn" href="/karte/?city=${encodeURIComponent(ev.region)}#event-${encodeURIComponent(ev.id)}">Auf der Event-Karte →</a>
@@ -435,10 +445,95 @@ export function renderStaticEventDetailHtml(
   <script>
     (function () {
       var btn = document.getElementById('theme-toggle-btn');
-      if (!btn) return;
-      btn.addEventListener('click', function () {
-        var isDark = document.documentElement.classList.toggle('dark');
-        try { localStorage.setItem('wcs-theme', isDark ? 'dark' : 'light'); } catch (err) {}
+      if (btn) {
+        btn.addEventListener('click', function () {
+          var isDark = document.documentElement.classList.toggle('dark');
+          try { localStorage.setItem('wcs-theme', isDark ? 'dark' : 'light'); } catch (err) {}
+        });
+      }
+
+      var shareBtn = document.getElementById('share-event-btn');
+      if (!shareBtn) return;
+      var resetTimer = null;
+
+      function trackShare(methode) {
+        try {
+          if (window.umami && typeof window.umami.track === 'function') {
+            window.umami.track('Event teilen', {
+              bereich: 'Detailseite',
+              methode: methode,
+              wsdc: 'nein'
+            });
+          }
+        } catch (err) {}
+      }
+
+      function copyFallback(text) {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          var ok = document.execCommand && document.execCommand('copy');
+          document.body.removeChild(ta);
+          return Boolean(ok);
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function showCopied() {
+        shareBtn.textContent = '✓ Kopiert';
+        shareBtn.classList.add('btn-copied');
+        if (resetTimer) window.clearTimeout(resetTimer);
+        resetTimer = window.setTimeout(function () {
+          shareBtn.textContent = 'Teilen';
+          shareBtn.classList.remove('btn-copied');
+          resetTimer = null;
+        }, 2200);
+      }
+
+      shareBtn.addEventListener('click', function () {
+        var url = shareBtn.getAttribute('data-share-url') || window.location.href;
+        var title = shareBtn.getAttribute('data-share-title') || document.title;
+        var text = shareBtn.getAttribute('data-share-text') || document.title;
+        var isCoarse =
+          window.matchMedia &&
+          (window.matchMedia('(pointer: coarse)').matches ||
+            window.matchMedia('(hover: none)').matches);
+
+        function doCopy() {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(function () {
+              showCopied();
+              trackShare('clipboard');
+            }, function () {
+              if (copyFallback(url)) {
+                showCopied();
+                trackShare('clipboard');
+              }
+            });
+          } else if (copyFallback(url)) {
+            showCopied();
+            trackShare('clipboard');
+          }
+        }
+
+        if (isCoarse && typeof navigator.share === 'function') {
+          navigator.share({ title: title, text: text, url: url }).then(function () {
+            trackShare('share');
+          }, function (err) {
+            if (err && err.name === 'AbortError') return;
+            doCopy();
+          });
+        } else {
+          doCopy();
+        }
       });
     })();
   </script>

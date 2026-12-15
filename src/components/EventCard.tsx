@@ -9,6 +9,7 @@ import {
 } from '../lib/events.ts';
 import { getCategoryLabel } from '../lib/filter.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
+import { buildEventPermalink, shareEvent } from '../lib/share.ts';
 import type { WcsEvent } from '../lib/types.ts';
 import type { CalendarArea } from './CalendarExportMenu.tsx';
 
@@ -157,6 +158,39 @@ export function EventCard({
   const showOrganizerSeparately =
     Boolean(event.veranstalter) && !isOrganizerInLocation(event.veranstalter, event.ort);
   const detailPath = getEventDetailPath(event);
+  const permalink = buildEventPermalink(event);
+
+  const [shareCopied, setShareCopied] = useState(false);
+  const shareTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (shareTimerRef.current !== null) {
+        window.clearTimeout(shareTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleShare = async () => {
+    const outcome = await shareEvent(event);
+    if (outcome === 'share' || outcome === 'clipboard') {
+      trackUmamiEvent('Event teilen', {
+        bereich: 'Liste',
+        methode: outcome,
+        wsdc: wsdcFlag,
+      });
+    }
+    if (outcome === 'clipboard') {
+      setShareCopied(true);
+      if (shareTimerRef.current !== null) {
+        window.clearTimeout(shareTimerRef.current);
+      }
+      shareTimerRef.current = window.setTimeout(() => {
+        setShareCopied(false);
+        shareTimerRef.current = null;
+      }, 2200);
+    }
+  };
 
   return (
     <article
@@ -243,7 +277,7 @@ export function EventCard({
         )}
       </div>
 
-      {/* Schlanker Footer: Zum Kalender + Feste Link-Hierarchie */}
+      {/* Schlanker Footer: Zum Kalender + Teilen + Feste Link-Hierarchie */}
       <div class="pt-2 border-t border-wcsNavy-200/75 dark:border-slate-700/75 flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-1.5">
           {!event.ort && (
@@ -262,6 +296,46 @@ export function EventCard({
           >
             <span>Zum Kalender</span>
             <span class="wcs-cal-chevron text-[10px]">▾</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleShare}
+            data-share-url={permalink}
+            aria-label={`Link zu „${event.titel}“ teilen oder kopieren`}
+            title={shareCopied ? 'Permalink kopiert' : 'Permalink teilen oder kopieren'}
+            class={`event-share-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
+              shareCopied
+                ? 'bg-emerald-500/15 dark:bg-emerald-500/20 border-emerald-500/50 text-emerald-700 dark:text-emerald-300'
+                : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600'
+            }`}
+          >
+            {shareCopied ? (
+              <svg
+                class="w-3.5 h-3.5 shrink-0"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                aria-hidden="true"
+              >
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 10.5l3.5 3.5 7.5-8" />
+              </svg>
+            ) : (
+              <svg
+                class="w-3.5 h-3.5 shrink-0"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                aria-hidden="true"
+              >
+                <circle cx="14.5" cy="4.5" r="2.2" />
+                <circle cx="5.5" cy="10" r="2.2" />
+                <circle cx="14.5" cy="15.5" r="2.2" />
+                <path stroke-linecap="round" d="M7.4 8.9l5.2-3.2M7.4 11.1l5.2 3.2" />
+              </svg>
+            )}
+            <span>{shareCopied ? 'Kopiert' : 'Teilen'}</span>
           </button>
         </div>
 

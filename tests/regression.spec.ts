@@ -497,4 +497,129 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
 
     expect(pageErrors).toEqual([]);
   });
+
+  test('Event-Permalink & Hybrid-Teilen: Desktop kopiert in Zwischenablage, Mobil nutzt navigator.share, Deep-Links decken Events auf', async ({
+    page,
+    isMobile,
+  }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await page.addInitScript((emulateCoarse: boolean) => {
+      const w = window as unknown as {
+        __copiedTexts?: string[];
+        __sharedPayloads?: Array<{ title?: string; text?: string; url?: string }>;
+      };
+      w.__copiedTexts = [];
+      w.__sharedPayloads = [];
+
+      if (emulateCoarse && typeof window.matchMedia === 'function') {
+        const origMatchMedia = window.matchMedia.bind(window);
+        window.matchMedia = ((query: string) => {
+          if (query === '(pointer: coarse)' || query === '(hover: none)') {
+            return {
+              matches: true,
+              media: query,
+              onchange: null,
+              addListener: () => {},
+              removeListener: () => {},
+              addEventListener: () => {},
+              removeEventListener: () => {},
+              dispatchEvent: () => false,
+            } as MediaQueryList;
+          }
+          return origMatchMedia(query);
+        }) as typeof window.matchMedia;
+      }
+
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: {
+          writeText: async (text: string) => {
+            w.__copiedTexts!.push(text);
+          },
+        },
+      });
+      Object.defineProperty(navigator, 'share', {
+        configurable: true,
+        value: async (data: { title?: string; text?: string; url?: string }) => {
+          w.__sharedPayloads!.push(data);
+        },
+      });
+    }, isMobile);
+
+    // 1. Startseite: regionales Event teilen/kopieren
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    const firstShareBtn = page.locator('#veranstaltungen article .event-share-btn').first();
+    await expect(firstShareBtn).toBeVisible({ timeout: 10_000 });
+    const regionalShareUrl = await firstShareBtn.getAttribute('data-share-url');
+    expect(regionalShareUrl).toMatch(/^https:\/\/www\.wcs-hannover\.de\/events\/.+\/$/);
+
+    await firstShareBtn.click();
+
+    if (isMobile) {
+      await expect
+        .poll(async () =>
+          page.evaluate(
+            () =>
+              (window as unknown as { __sharedPayloads?: Array<{ url?: string }> })
+                .__sharedPayloads?.length ?? 0,
+          ),
+        )
+        .toBe(1);
+      const shared = await page.evaluate(
+        () =>
+          (
+            window as unknown as {
+              __sharedPayloads?: Array<{ title?: string; text?: string; url?: string }>;
+            }
+          ).__sharedPayloads![0],
+      );
+      expect(shared.url).toBe(regionalShareUrl);
+      expect(shared.text).toBeTruthy();
+    } else {
+      await expect(firstShareBtn).toContainText('Kopiert');
+      const copied = await page.evaluate(
+        () => (window as unknown as { __copiedTexts?: string[] }).__copiedTexts ?? [],
+      );
+      expect(copied).toEqual([regionalShareUrl]);
+    }
+
+    // 2. WSDC-Event: Permalink nutzt /?wsdc=only...#event-<id> und Deep-Link ohne Query deckt Karte auf
+    await page.goto('/?wsdc=only&region=de', { waitUntil: 'domcontentloaded' });
+    const firstWsdcShareBtn = page.locator('#veranstaltungen article .event-share-btn').first();
+    await expect(firstWsdcShareBtn).toBeVisible({ timeout: 10_000 });
+    const wsdcShareUrl = await firstWsdcShareBtn.getAttribute('data-share-url');
+    expect(wsdcShareUrl).toMatch(/^https:\/\/www\.wcs-hannover\.de\/\?wsdc=only(#event-.+|&region=(dach|eu)#event-.+)$/);
+
+    const hashPart = new URL(wsdcShareUrl!).hash;
+    await page.goto(`/${hashPart}`, { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#wsdc-mode-hint')).toBeVisible({ timeout: 10_000 });
+    const focusedCard = page.locator(`#veranstaltungen article${hashPart}`);
+    await expect(focusedCard).toBeVisible({ timeout: 10_000 });
+    await expect(focusedCard).toHaveClass(/border-wcsPink-500/);
+
+    // 3. Statische Event-Detailseite: Teilen-Button vorhanden & funktionsfähig
+    const detailPath = new URL(regionalShareUrl!).pathname;
+    await page.goto(detailPath, { waitUntil: 'domcontentloaded' });
+    const detailShareBtn = page.locator('#share-event-btn');
+    await expect(detailShareBtn).toBeVisible();
+    await expect(detailShareBtn).toHaveAttribute('data-share-url', regionalShareUrl!);
+    await detailShareBtn.click();
+    if (isMobile) {
+      await expect
+        .poll(async () =>
+          page.evaluate(
+            () =>
+              (window as unknown as { __sharedPayloads?: Array<{ url?: string }> })
+                .__sharedPayloads?.length ?? 0,
+          ),
+        )
+        .toBe(1);
+    } else {
+      await expect(detailShareBtn).toHaveText('✓ Kopiert');
+    }
+
+    expect(pageErrors).toEqual([]);
+  });
 });

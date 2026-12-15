@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { BpmModal } from './components/BpmModal.tsx';
 import {
   CalendarExportMenu,
@@ -24,6 +24,7 @@ import {
   getClubOptions,
   type FilterState,
 } from './lib/filter.ts';
+import { getWsdcRegionForEvent } from './lib/share.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from './lib/theme.ts';
 import type { EventsPayload, WcsEvent } from './lib/types.ts';
 import {
@@ -127,13 +128,53 @@ export function App() {
     [events, filterState],
   );
 
+  const handledFocusIdRef = useRef<string | null>(null);
+  const scrolledFocusIdRef = useRef<string | null>(null);
+
   useEffect(() => {
     if (!focusedEventId || loading) return;
+    if (handledFocusIdRef.current === focusedEventId) return;
+    handledFocusIdRef.current = focusedEventId;
+
+    if (filteredEvents.some((ev) => ev.id === focusedEventId)) return;
+
+    const target = events.find((ev) => ev.id === focusedEventId);
+    if (!target) return;
+
+    if (target.wsdc) {
+      setFilterState((prev) => ({
+        ...prev,
+        wsdcMode: 'only',
+        wsdcRegion: getWsdcRegionForEvent(target),
+        wsdcCity: 'all',
+        maxRadius: null,
+        club: 'all',
+        search: '',
+        selectedDate: null,
+      }));
+    } else {
+      setFilterState((prev) => ({
+        ...prev,
+        wsdcMode: prev.wsdcMode === 'only' ? 'off' : prev.wsdcMode,
+        city: target.region || 'all',
+        category: 'all',
+        maxRadius: null,
+        club: 'all',
+        search: '',
+        selectedDate: null,
+      }));
+    }
+  }, [focusedEventId, loading, events, filteredEvents]);
+
+  useEffect(() => {
+    if (!focusedEventId || loading) return;
+    if (scrolledFocusIdRef.current === focusedEventId) return;
     const el = document.getElementById(`event-${focusedEventId}`);
     if (el) {
+      scrolledFocusIdRef.current = focusedEventId;
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
-  }, [focusedEventId, loading]);
+  }, [focusedEventId, loading, filteredEvents]);
 
   const updateFilterState = useCallback((patch: Partial<FilterState>) => {
     setFilterState((prev) => ({ ...prev, ...patch }));

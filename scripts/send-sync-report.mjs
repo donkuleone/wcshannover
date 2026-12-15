@@ -66,9 +66,10 @@ async function main() {
   const report = await readReportIfExists(reportPath);
   const hasEventChanges = Boolean(report?.hasChanges);
   const hasAnyContentChanges = hasEventChanges || playlistChanged;
-  const isSheetManualTrigger = eventName === 'repository_dispatch';
+  const isManualTrigger =
+    eventName === 'repository_dispatch' || eventName === 'workflow_dispatch';
 
-  if (!isFailure && !hasAnyContentChanges && !isSheetManualTrigger) {
+  if (!isFailure && !hasAnyContentChanges && !isManualTrigger) {
     console.log('ℹ Keine Änderungen und kein Fehler – SyncLog/E-Mail-Callback übersprungen.');
     return;
   }
@@ -111,7 +112,10 @@ async function main() {
     details = 'Die Spotify-Community-Playlist (public/data/playlist.json) wurde aktualisiert. Keine Änderungen an den Veranstaltungen.';
   } else if (!hasEventChanges && !playlistChanged) {
     status = 'keine_aenderungen';
-    summary = 'Keine Änderungen (manueller Sync über Sheet-Menü)';
+    summary =
+      eventName === 'repository_dispatch'
+        ? 'Keine Änderungen (manueller Sync über Sheet-Menü)'
+        : 'Keine Änderungen (manueller GitHub-Sync)';
   } else if (hasEventChanges && playlistChanged) {
     summary = `${summary} | Playlist aktualisiert`;
     details = `${details}\n\nSPOTIFY-PLAYLIST: Aktualisiert`.trim();

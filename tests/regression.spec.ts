@@ -472,6 +472,22 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await expect(page.locator('#veranstaltungen article').first()).toBeVisible({ timeout: 10_000 });
     await expect(page.locator('#veranstaltungen article h3 a[href^="/events/"]')).toHaveCount(0);
 
+    // 5. Lokale 1200x630 OG-Bilder & WebSite SearchAction (Paket 3)
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+      'content',
+      'https://www.wcs-hannover.de/og/home.png',
+    );
+    await expect(page.locator('meta[property="og:image:width"]')).toHaveAttribute('content', '1200');
+    const homeLd = await page.locator('script[type="application/ld+json"]').first().innerText();
+    expect(homeLd).toContain('"SearchAction"');
+    expect(homeLd).toContain('https://www.wcs-hannover.de/?q={search_term_string}');
+
+    for (const ogPath of ['/og/home.png', '/og/karte.png', '/og/kalender.png', '/og/bpm.png']) {
+      const ogRes = await request.get(ogPath);
+      expect(ogRes.ok()).toBe(true);
+    }
+
     expect(pageErrors).toEqual([]);
   });
 });

@@ -1,4 +1,4 @@
-import { LOGO_URL_CANDIDATES, SITE_CONFIG } from './config.ts';
+import { SITE_CONFIG } from './config.ts';
 import { extractShortTime, formatEventDateDisplay, getEventLinks } from './events.ts';
 import { CITY_COORDS, formatCityDisplayName } from './geo.ts';
 import type { WcsEvent } from './types.ts';
@@ -181,7 +181,7 @@ export function buildSingleDanceEventJsonLd(
     startDate: buildEventStartDateIso(ev.datum, ev.uhrzeit),
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     eventStatus: 'https://schema.org/EventScheduled',
-    image: [LOGO_URL_CANDIDATES[0]],
+    image: ['https://www.wcs-hannover.de/og/home.png'],
     url: canonicalEventUrl,
     location,
   };

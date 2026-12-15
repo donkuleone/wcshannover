@@ -37,6 +37,14 @@ function buildStaticRegionalHtmlSnapshot(events: readonly WcsEvent[]): string {
       <h1>West Coast Swing Hannover &amp; Region</h1>
       <p>learn global. share local. Alle West Coast Swing Partys, Kurse, Workshops und Vereine in Hannover, Garbsen, Gehrden, Hildesheim, Braunschweig, Bremen und Umgebung.</p>
     </header>
+    <section id="funktionen">
+      <h2>Planung &amp; Werkzeuge für West Coast Swing</h2>
+      <ul>
+        <li><a href="/karte/">Interaktive Event-Karte &amp; Umkreisplanung</a> – Partys, Kurse, Workshops und WSDC-Festivals nach Entfernung ab Hannover mit Routenplanung.</li>
+        <li><a href="/kalender/">Monatskalender &amp; Terminplanung</a> – Alle Termine im Monatsraster mit Tagesdetails und Export für Apple &amp; Google Kalender.</li>
+        <li><a href="/bpm/">West Coast Swing BPM-Zähler</a> – Tap-Tempo per Touch oder Leertaste inklusive WCS-Tempo-Zonen.</li>
+      </ul>
+    </section>
     <section id="veranstaltungen">
       <h2>Aktuelle regionale Veranstaltungen &amp; Kurse</h2>
 ${itemsHtml}
@@ -49,14 +57,22 @@ ${itemsHtml}
 }
 
 /**
- * Bettet beim Build:
+ * Bettet beim Build (nur für die Startseite index.html):
  * 1) bis zu 25 datierte regionale Veranstaltungen (ohne WSDC) als Schema.org JSON-LD ein
- * 2) einen semantischen HTML-Snapshot (nur regionale Termine) in #app ein, der von Preact beim Mount ersetzt wird.
+ * 2) einen semantischen HTML-Snapshot (Funktionen + regionale Termine) in #app ein, der von Preact beim Mount ersetzt wird.
  */
 function injectStaticSeoSnapshot(): Plugin {
   return {
     name: 'wcs-inject-static-seo',
     transformIndexHtml(html, ctx) {
+      const rootIndex = path.resolve(process.cwd(), 'index.html');
+      if (ctx.filename && path.resolve(ctx.filename) !== rootIndex) {
+        return html;
+      }
+      if (!html.includes('id="dynamic-events-jsonld"')) {
+        return html;
+      }
+
       const eventsPath = path.resolve(process.cwd(), 'public/data/events.json');
       if (!fs.existsSync(eventsPath)) return html;
 
@@ -94,5 +110,13 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: false,
+    rollupOptions: {
+      input: {
+        main: path.resolve(process.cwd(), 'index.html'),
+        bpm: path.resolve(process.cwd(), 'bpm/index.html'),
+        karte: path.resolve(process.cwd(), 'karte/index.html'),
+        kalender: path.resolve(process.cwd(), 'kalender/index.html'),
+      },
+    },
   },
 });

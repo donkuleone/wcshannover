@@ -28,6 +28,7 @@ interface EventMapProps {
   focusRequest: { event: WcsEvent; nonce: number } | null;
   onOpenCalendarMenu: (ev: WcsEvent, area: CalendarArea, anchorEl: HTMLElement) => void;
   onCloseCalendarMenu: () => void;
+  standalone?: boolean;
 }
 
 interface PinGroup {
@@ -128,6 +129,7 @@ export function EventMap({
   focusRequest,
   onOpenCalendarMenu,
   onCloseCalendarMenu,
+  standalone = false,
 }: EventMapProps) {
   const mapElRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
@@ -479,7 +481,7 @@ export function EventMap({
         id="event-karte"
         class={`rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 shadow-sm p-4 space-y-3 ${
           expanded ? 'wcs-map-card-expanded' : ''
-        }`}
+        } ${standalone ? 'wcs-map-card-standalone' : ''}`}
       >
         {/* Kopfzeile mit Schnell-Zoom & Vollbild (stabiler Wrapper verhindert Preact-Remount des Karten-Containers) */}
         <div class={expanded ? 'shrink-0 space-y-3' : 'shrink-0'}>

@@ -194,6 +194,16 @@
   min-height: 360px;
 }
 
+#event-karte.wcs-map-card-standalone:not(.wcs-map-card-expanded) #events-map-container {
+  height: 480px;
+}
+
+@media (min-width: 640px) {
+  #event-karte.wcs-map-card-standalone:not(.wcs-map-card-expanded) #events-map-container {
+    height: 600px;
+  }
+}
+
 #events-map-container .leaflet-popup-content-wrapper {
   border-radius: 16px;
   padding: 0;

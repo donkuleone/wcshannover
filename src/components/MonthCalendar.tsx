@@ -54,6 +54,7 @@ interface MonthCalendarProps {
   onCloseCalendarMenu?: () => void;
   onFocusOnMap?: (ev: WcsEvent) => void;
   onApplyDateToList?: (isoDate: string) => void;
+  standalone?: boolean;
 }
 
 export function MonthCalendar({
@@ -65,6 +66,7 @@ export function MonthCalendar({
   onCloseCalendarMenu,
   onFocusOnMap,
   onApplyDateToList,
+  standalone = false,
 }: MonthCalendarProps) {
   const todayIso = useMemo(() => getTodayIso(), []);
   const [{ year: viewYear, month: viewMonth }, setViewDate] = useState(() => ({
@@ -72,7 +74,8 @@ export function MonthCalendar({
     month: Number(todayIso.slice(5, 7)) - 1,
   }));
   const [expanded, setExpanded] = useState(false);
-  const [previewDate, setPreviewDate] = useState<string | null>(null);
+  const [previewDate, setPreviewDate] = useState<string | null>(selectedDate);
+  const isWide = expanded || standalone;
 
   // Automatisch zum ersten Monat mit Treffern springen, falls der aktuelle Monat leer ist
   useEffect(() => {
@@ -426,9 +429,32 @@ export function MonthCalendar({
           </div>
         )}
 
+        {standalone && !expanded && !loading && (
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-wcsNavy-600 dark:text-slate-300 pt-0.5">
+            {LEGEND_ITEMS.map((item) => (
+              <span key={item.label} class="inline-flex items-center gap-1.5">
+                <span
+                  class="w-2 h-2 rounded-full shrink-0"
+                  style={{ backgroundColor: item.color }}
+                />
+                <span>{item.label}</span>
+              </span>
+            ))}
+            {hasAnyWsdc && (
+              <span class="inline-flex items-center gap-1.5 font-semibold text-violet-700 dark:text-violet-300">
+                <span
+                  class="w-2 h-2 rounded-full shrink-0"
+                  style={{ backgroundColor: CATEGORY_COLORS.wsdc }}
+                />
+                <span>★ WSDC</span>
+              </span>
+            )}
+          </div>
+        )}
+
         {loading ? (
           <p class="text-xs text-wcsNavy-500 dark:text-slate-400 py-8 text-center">Lade...</p>
-        ) : !expanded ? (
+        ) : !isWide ? (
           <>
             <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-wcsNavy-500 dark:text-slate-400">
               {DAY_HEADERS_DE.map((d) => (

@@ -357,4 +357,72 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       });
     }).toPass({ timeout: 5000 });
   });
+
+  test('Feature-Showcase auf / und Standalone-Seiten /bpm/, /karte/, /kalender/ funktionieren fehlerfrei', async ({
+    page,
+  }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    // 1. Feature-Showcase & Footer-Tool-Links auf der Startseite
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#feature-showcase a[href="/karte/"]')).toBeVisible();
+    await expect(page.locator('#feature-showcase a[href="/kalender/"]')).toBeVisible();
+    await expect(page.locator('#feature-showcase a[href="/bpm/"]')).toBeVisible();
+    await expect(page.locator('#footer-tools-links a[href="/bpm/"]')).toBeVisible();
+
+    // 2. Standalone BPM-Zähler (/bpm/)
+    await page.goto('/bpm/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      'https://www.wcs-hannover.de/bpm/',
+    );
+    await expect(page.locator('h1')).toContainText('BPM-Zähler');
+    const pad = page.locator('#bpm-tap-pad');
+    await expect(pad).toBeVisible();
+    for (let i = 0; i < 4; i++) {
+      await pad.dispatchEvent('pointerdown');
+      if (i < 3) await page.waitForTimeout(300);
+    }
+    expect(Number(await page.locator('#bpm-value-display').innerText())).toBeGreaterThan(60);
+    const bpmOverflow = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    }));
+    expect(bpmOverflow.scrollWidth).toBeLessThanOrEqual(bpmOverflow.innerWidth);
+
+    // 3. Standalone Event-Karte (/karte/)
+    await page.goto('/karte/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      'https://www.wcs-hannover.de/karte/',
+    );
+    await expect(page.locator('#event-karte')).toHaveClass(/wcs-map-card-standalone/);
+    await expect(page.locator('#events-map-container .wcs-map-pin').first()).toBeVisible({
+      timeout: 10_000,
+    });
+    const mapOverflow = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    }));
+    expect(mapOverflow.scrollWidth).toBeLessThanOrEqual(mapOverflow.innerWidth);
+
+    // 4. Standalone Monatskalender (/kalender/)
+    await page.goto('/kalender/?city=all', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      'https://www.wcs-hannover.de/kalender/',
+    );
+    const calDay = page.locator('#monatskalender button[data-calendar-day]:not([disabled])').first();
+    await expect(calDay).toBeVisible({ timeout: 10_000 });
+    await calDay.click();
+    await expect(page.locator('#calendar-day-details')).toBeVisible();
+    const calOverflow = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    }));
+    expect(calOverflow.scrollWidth).toBeLessThanOrEqual(calOverflow.innerWidth);
+
+    expect(pageErrors).toEqual([]);
+  });
 });

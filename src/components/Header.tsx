@@ -9,6 +9,7 @@ interface HeaderProps {
   onToggleTheme: () => void;
   onOpenSubmitModal?: () => void;
   onOpenBpmModal?: (position: 'Header' | 'Mobil-Menü') => void;
+  isSubpage?: boolean;
 }
 
 export function Header({
@@ -16,14 +17,20 @@ export function Header({
   onToggleTheme,
   onOpenSubmitModal,
   onOpenBpmModal,
+  isSubpage = false,
 }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const resolveHref = (href: string, external: boolean) =>
+    !external && isSubpage && href.startsWith('#') ? `/${href}` : href;
 
   return (
     <header class="sticky top-0 z-40 bg-wcsNavy-50/95 dark:bg-wcsNavy-900/90 backdrop-blur-md border-b border-wcsNavy-200/90 dark:border-slate-800">
       <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
         {/* Logo & Titel (Mobil-Header-Fix: min-w-0 flex-1 + truncate) */}
-        <a href="#" class="flex items-center gap-2.5 sm:gap-3 group min-w-0 flex-1 md:flex-initial">
+        <a
+          href={isSubpage ? '/' : '#'}
+          class="flex items-center gap-2.5 sm:gap-3 group min-w-0 flex-1 md:flex-initial"
+        >
           <WcsLogo variant="header" />
           <div class="leading-tight min-w-0">
             <span class="block text-sm sm:text-base font-extrabold tracking-tight text-wcsNavy-800 dark:text-white group-hover:text-wcsPink-500 transition-colors truncate">
@@ -54,7 +61,11 @@ export function Header({
                 {item.label}
               </a>
             ) : (
-              <a key={item.label} href={item.href} class="hover:text-wcsPink-500 transition-colors">
+              <a
+                key={item.label}
+                href={resolveHref(item.href, item.external)}
+                class="hover:text-wcsPink-500 transition-colors"
+              >
                 {item.label}
               </a>
             ),
@@ -184,7 +195,7 @@ export function Header({
             ) : (
               <a
                 key={item.label}
-                href={item.href}
+                href={resolveHref(item.href, item.external)}
                 onClick={() => setMobileMenuOpen(false)}
                 class="block px-3 py-2.5 rounded-xl text-sm font-semibold text-wcsNavy-800 dark:text-slate-200 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-800"
               >

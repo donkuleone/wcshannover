@@ -395,7 +395,7 @@ async function main() {
     try {
       const sitemapRaw = await fs.readFile(sitemapPath, 'utf8');
       const updatedSitemap = sitemapRaw.replace(
-        /<lastmod>[^<]*<\/lastmod>/,
+        /<lastmod>[^<]*<\/lastmod>/g,
         `<lastmod>${todayIso}</lastmod>`,
       );
       if (updatedSitemap !== sitemapRaw) {

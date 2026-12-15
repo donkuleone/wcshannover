@@ -45,6 +45,12 @@ export function App() {
       : RESET_FILTER_STATE,
   );
   const [mobileView, setMobileView] = useState<MobileView>('list');
+  const [sidebarTab, setSidebarTab] = useState<'calendar' | 'map'>('calendar');
+  const [compactSidebar, setCompactSidebar] = useState<boolean>(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(min-width: 1024px) and (max-height: 860px)').matches
+      : false,
+  );
   const [calendarMenu, setCalendarMenu] = useState<ActiveCalendarMenu | null>(null);
   const [focusedEventId, setFocusedEventId] = useState<string | null>(() =>
     typeof window !== 'undefined' ? readFocusedEventIdFromHash(window.location.hash) : null,
@@ -62,6 +68,15 @@ export function App() {
   useEffect(() => {
     applyTheme(theme, true);
   }, [theme]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(min-width: 1024px) and (max-height: 860px)');
+    const onChange = (e: MediaQueryListEvent) => setCompactSidebar(e.matches);
+    setCompactSidebar(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   useEffect(() => {
     syncFilterStateToBrowserUrl(filterState);
@@ -138,6 +153,7 @@ export function App() {
 
   const handleFocusOnMap = useCallback((ev: WcsEvent) => {
     setMobileView('map');
+    setSidebarTab('map');
     setMapFocusRequest((prev) => ({ event: ev, nonce: (prev?.nonce ?? 0) + 1 }));
     const mapCard = document.getElementById('event-karte');
     if (mapCard) {
@@ -148,6 +164,11 @@ export function App() {
   const handleSelectMobileView = (view: MobileView) => {
     setMobileView(view);
     trackUmamiEvent('Mobil-Ansicht', { ansicht: view });
+  };
+
+  const handleSelectSidebarTab = (tab: 'calendar' | 'map') => {
+    setSidebarTab(tab);
+    trackUmamiEvent('Seitenleiste-Ansicht', { ansicht: tab });
   };
 
   const toggleTheme = () => {
@@ -219,8 +240,40 @@ export function App() {
           ) : (
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
               {/* Linke Spalte (Desktop lg+): Monatskalender + Interaktive Event-Karte */}
-              <div class="lg:col-span-4 space-y-5 lg:sticky lg:top-24">
-                <div class={mobileView === 'calendar' ? 'block' : 'hidden lg:block'}>
+              <div class="lg:col-span-4 space-y-4 lg:sticky lg:top-24">
+                {compactSidebar && (
+                  <div
+                    id="sidebar-view-tabs"
+                    class="hidden lg:grid grid-cols-2 gap-1 p-1 rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700"
+                  >
+                    {(
+                      [
+                        { key: 'calendar', label: 'Kalender' },
+                        { key: 'map', label: 'Karte' },
+                      ] as const
+                    ).map((tab) => (
+                      <button
+                        key={tab.key}
+                        id={`sidebar-tab-${tab.key}`}
+                        type="button"
+                        onClick={() => handleSelectSidebarTab(tab.key)}
+                        class={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                          sidebarTab === tab.key
+                            ? 'bg-wcsPink-500 text-white shadow-sm'
+                            : 'text-wcsNavy-700 dark:text-slate-300 hover:text-wcsPink-600'
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                <div
+                  class={`${mobileView === 'calendar' ? 'block' : 'hidden'} ${
+                    !compactSidebar || sidebarTab === 'calendar' ? 'lg:block' : 'lg:hidden'
+                  }`}
+                >
                   <MonthCalendar
                     events={calendarEvents}
                     selectedDate={filterState.selectedDate}
@@ -229,13 +282,17 @@ export function App() {
                   />
                 </div>
 
-                <div class={mobileView === 'map' ? 'block' : 'hidden lg:block'}>
+                <div
+                  class={`${mobileView === 'map' ? 'block' : 'hidden'} ${
+                    !compactSidebar || sidebarTab === 'map' ? 'lg:block' : 'lg:hidden'
+                  }`}
+                >
                   <EventMap
                     events={events}
                     filteredEvents={filteredEvents}
                     filterState={filterState}
                     loading={loading}
-                    isVisible={mobileView === 'map'}
+                    isVisible={compactSidebar ? sidebarTab === 'map' : mobileView === 'map'}
                     hoveredEventId={hoveredEventId}
                     focusRequest={mapFocusRequest}
                     onOpenCalendarMenu={handleOpenCalendarMenu}

@@ -156,6 +156,7 @@
   max-width: 1200px;
   margin: auto;
   max-height: calc(100vh - 1.5rem);
+  max-height: calc(100dvh - 1.5rem);
   box-shadow: 0 25px 60px rgba(9, 13, 23, 0.55);
 }
 
@@ -163,6 +164,7 @@
   #event-karte.wcs-map-card-expanded {
     inset: 1.5rem;
     max-height: calc(100vh - 3rem);
+    max-height: calc(100dvh - 3rem);
   }
 }
 

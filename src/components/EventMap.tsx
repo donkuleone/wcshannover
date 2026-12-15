@@ -278,9 +278,11 @@ export function EventMap({
     return () => window.clearTimeout(timer);
   }, [isVisible, expanded]);
 
-  // Escape schließt Vollbild-Ansicht (Capture-Phase, damit Leaflet Escape nicht abfängt)
+  // Escape schließt Vollbild-Ansicht (Capture-Phase, damit Leaflet Escape nicht abfängt) + Scroll-Lock
   useEffect(() => {
     if (!expanded) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         trackUmamiEvent('Karte: Vollbild', { status: 'schließen' });
@@ -288,7 +290,10 @@ export function EventMap({
       }
     };
     window.addEventListener('keydown', onKey, true);
-    return () => window.removeEventListener('keydown', onKey, true);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey, true);
+    };
   }, [expanded]);
 
   // Marker + Umkreis-Kreis synchronisieren & Zoom anpassen
@@ -487,9 +492,20 @@ export function EventMap({
               onClick={toggleExpanded}
               title={expanded ? 'Vollbild schließen' : 'Karte vergrößern'}
               aria-label={expanded ? 'Vollbild schließen' : 'Karte vergrößern'}
-              class="px-2 py-1 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
+              class={
+                expanded
+                  ? 'inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-wcsPink-500 hover:bg-wcsPink-600 text-white border border-wcsPink-500 shadow-sm cursor-pointer font-bold text-xs ml-1'
+                  : 'px-2 py-1 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer'
+              }
             >
-              {expanded ? '✕' : '⤢'}
+              {expanded ? (
+                <>
+                  <span aria-hidden="true">✕</span>
+                  <span>Schließen</span>
+                </>
+              ) : (
+                '⤢'
+              )}
             </button>
           </div>
         </div>

@@ -152,4 +152,47 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     const modalText = await page.locator('#submit-event-modal').innerText();
     expect(modalText).not.toMatch(/wsdc/i);
   });
+
+  test('Mehr anzeigen erscheint nur bei tatsächlich gekürzten Beschreibungen und vergrößert beim Klick', async ({
+    page,
+  }) => {
+    await page.goto('/?city=all', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#veranstaltungen article').first()).toBeVisible({ timeout: 10_000 });
+
+    // Kurz auf Layout & Schrift-Messung warten
+    await page.waitForTimeout(200);
+
+    const toggleInfo = await page.evaluate(() => {
+      const buttons = Array.from(
+        document.querySelectorAll<HTMLButtonElement>('#veranstaltungen .event-desc-toggle-btn'),
+      );
+      return buttons.map((btn) => {
+        const p = btn.previousElementSibling as HTMLElement | null;
+        return {
+          label: btn.textContent?.trim() ?? '',
+          scrollHeight: p ? p.scrollHeight : 0,
+          clientHeight: p ? p.clientHeight : 0,
+        };
+      });
+    });
+
+    // Jeder angezeigte „Mehr anzeigen“-Button muss wirklich abgeschnittenen Text haben
+    for (const item of toggleInfo) {
+      expect(item.label).toBe('Mehr anzeigen');
+      expect(item.scrollHeight).toBeGreaterThan(item.clientHeight + 1);
+    }
+
+    // Falls mindestens ein Button vorhanden ist, muss ein Klick die Höhe vergrößern
+    if (toggleInfo.length > 0) {
+      const firstBtn = page.locator('#veranstaltungen .event-desc-toggle-btn').first();
+      const beforeHeight = toggleInfo[0].clientHeight;
+      await firstBtn.click();
+      await expect(firstBtn).toHaveText('Weniger anzeigen');
+      const afterHeight = await firstBtn.evaluate((btn) => {
+        const p = btn.previousElementSibling as HTMLElement | null;
+        return p ? p.clientHeight : 0;
+      });
+      expect(afterHeight).toBeGreaterThan(beforeHeight);
+    }
+  });
 });

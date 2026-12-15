@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { buildGoogleMapsDirectionsUrl, buildGoogleMapsPlaceUrl } from '../lib/calendar.ts';
 import { CATEGORY_COLORS } from '../lib/config.ts';
@@ -20,11 +20,39 @@ interface EventCardProps {
   onHoverEvent?: (eventId: string | null) => void;
 }
 
-const DESCRIPTION_CLAMP_THRESHOLD = 140;
-
 function CompactDescription({ text, wsdcFlag }: { text: string; wsdcFlag: 'ja' | 'nein' }) {
   const [expanded, setExpanded] = useState(false);
-  const canClamp = text.length > DESCRIPTION_CLAMP_THRESHOLD;
+  const [isTruncated, setIsTruncated] = useState(false);
+  const paragraphRef = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    const el = paragraphRef.current;
+    if (!el || expanded) return;
+
+    let cancelled = false;
+    const measure = () => {
+      if (cancelled) return;
+      // +1 px Toleranz verhindert Fehlalarme durch Subpixel-Rundung bei Browser-Zoom / High-DPI
+      setIsTruncated(el.clientHeight > 0 && el.scrollHeight > el.clientHeight + 1);
+    };
+
+    measure();
+
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(measure);
+      observer.observe(el);
+    }
+
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      document.fonts.ready.then(measure).catch(() => {});
+    }
+
+    return () => {
+      cancelled = true;
+      observer?.disconnect();
+    };
+  }, [text, expanded]);
 
   const handleToggle = () => {
     const next = !expanded;
@@ -36,12 +64,14 @@ function CompactDescription({ text, wsdcFlag }: { text: string; wsdcFlag: 'ja' |
 
   return (
     <div class="text-xs text-wcsNavy-700/90 dark:text-slate-300/90 leading-relaxed">
-      <p class={canClamp && !expanded ? 'line-clamp-2' : undefined}>{text}</p>
-      {canClamp && (
+      <p ref={paragraphRef} class={!expanded ? 'line-clamp-2' : undefined}>
+        {text}
+      </p>
+      {(isTruncated || expanded) && (
         <button
           type="button"
           onClick={handleToggle}
-          class="mt-0.5 text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
+          class="event-desc-toggle-btn mt-0.5 text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
         >
           {expanded ? 'Weniger anzeigen' : 'Mehr anzeigen'}
         </button>

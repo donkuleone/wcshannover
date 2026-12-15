@@ -149,7 +149,11 @@ export function CommunitySongPlayer({ actionRef }: CommunitySongPlayerProps) {
   }
 
   const progressPct = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
-  const trackUrl = currentTrack ? `https://open.spotify.com/track/${currentTrack.id}` : '';
+  const trackUrl = currentTrack
+    ? `https://open.spotify.com/track/${currentTrack.id}?context=${encodeURIComponent(
+        `spotify:playlist:${SITE_CONFIG.spotifyPlaylistId}`,
+      )}`
+    : '';
 
   return (
     <div class={currentTrack || error ? 'pt-1' : ''}>
@@ -237,6 +241,7 @@ export function CommunitySongPlayer({ actionRef }: CommunitySongPlayerProps) {
                 href={trackUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                title="Song in der WCS-Hannover-Playlist auf Spotify öffnen"
                 onClick={() =>
                   trackUmamiEvent('Community-Song: Spotify öffnen', { titel: currentTrack.title })
                 }

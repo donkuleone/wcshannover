@@ -227,9 +227,12 @@ export function getWsdcRegionCounts(events: readonly WcsEvent[]): Record<WsdcReg
   return { de, dach, eu };
 }
 
-export function getClubOptions(events: readonly WcsEvent[]): string[] {
+export function getClubOptions(events: readonly WcsEvent[], state?: FilterState): string[] {
+  const scoped = state
+    ? filterEvents(events, { ...state, club: 'all', selectedDate: null }, { ignoreDate: true })
+    : events;
   const clubs = new Set<string>();
-  for (const ev of events) {
+  for (const ev of scoped) {
     if (ev.veranstalter) clubs.add(ev.veranstalter);
   }
   return [...clubs].sort((a, b) => a.localeCompare(b, 'de'));

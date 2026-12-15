@@ -21,6 +21,7 @@ import { formatDateDe } from './lib/events.ts';
 import {
   RESET_FILTER_STATE,
   filterEvents,
+  getClubOptions,
   type FilterState,
 } from './lib/filter.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from './lib/theme.ts';
@@ -112,6 +113,14 @@ export function App() {
     () => filterEvents(events, filterState, { ignoreDate: false }),
     [events, filterState],
   );
+
+  useEffect(() => {
+    if (loading || filterState.club === 'all') return;
+    const availableClubs = getClubOptions(events, filterState);
+    if (!availableClubs.includes(filterState.club)) {
+      setFilterState((prev) => (prev.club === 'all' ? prev : { ...prev, club: 'all' }));
+    }
+  }, [loading, events, filterState]);
 
   const calendarEvents = useMemo(
     () => filterEvents(events, filterState, { ignoreDate: true }),

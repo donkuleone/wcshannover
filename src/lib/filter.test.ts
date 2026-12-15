@@ -4,6 +4,7 @@ import {
   buildCityOptions,
   eventMatchesDate,
   filterEvents,
+  getClubOptions,
   getEventDateSpan,
   getWsdcRegionCounts,
   type FilterState,
@@ -135,6 +136,27 @@ describe('filterEvents & WSDC rules', () => {
       '2026-12-21',
       '2026-12-22',
     ]);
+  });
+
+  it('scopes club/organizer options to active WSDC mode, WSDC region, and city filters', () => {
+    const eventsWithClubs: WcsEvent[] = [
+      makeEvent({ id: 'han', region: 'hannover', veranstalter: 'WCS Hannover' }),
+      makeEvent({ id: 'hh', region: 'hamburg', veranstalter: 'Hamburg Swing' }),
+      makeEvent({ id: 'de', wsdc: true, region: 'berlin', countryCode: 'DE', veranstalter: 'Berlin WSDC Org' }),
+      makeEvent({ id: 'at', wsdc: true, region: 'wien', countryCode: 'AT', veranstalter: 'Vienna WSDC Org' }),
+      makeEvent({ id: 'pl', wsdc: true, region: 'krakow', countryCode: 'PL', veranstalter: 'Krakow WSDC Org' }),
+    ];
+
+    expect(getClubOptions(eventsWithClubs, DEFAULT_FILTER_STATE)).toEqual(['WCS Hannover']);
+    expect(
+      getClubOptions(eventsWithClubs, { ...DEFAULT_FILTER_STATE, wsdcMode: 'only', wsdcRegion: 'de' }),
+    ).toEqual(['Berlin WSDC Org']);
+    expect(
+      getClubOptions(eventsWithClubs, { ...DEFAULT_FILTER_STATE, wsdcMode: 'only', wsdcRegion: 'dach' }),
+    ).toEqual(['Berlin WSDC Org', 'Vienna WSDC Org']);
+    expect(
+      getClubOptions(eventsWithClubs, { ...DEFAULT_FILTER_STATE, wsdcMode: 'include', wsdcRegion: 'de' }),
+    ).toEqual(['Berlin WSDC Org', 'WCS Hannover']);
   });
 });
 

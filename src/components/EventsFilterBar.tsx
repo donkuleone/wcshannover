@@ -63,7 +63,7 @@ export function EventsFilterBar({
   const activeCityKey = isWsdcOnly ? state.wsdcCity : state.city;
   const cityOptions = buildCityOptions(events, state);
   const wsdcCounts = getWsdcRegionCounts(events);
-  const clubOptions = getClubOptions(events);
+  const clubOptions = getClubOptions(events, state);
 
   const extraFilterCount =
     (state.maxRadius !== null ? 1 : 0) +

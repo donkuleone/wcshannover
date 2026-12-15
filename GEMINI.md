@@ -65,7 +65,7 @@ Der aktuelle Quellcode auf Branch `v2` (Vite + Preact + TypeScript, siehe Abschn
 * **BPM-Zähler & Button-Design:** Alle 4 BPM-Buttons im Soft-Navy-Hell-/Dunkelmodus mit **pinker EKG-Linie** (`text-wcsPink-500`). Tap-Tempo über `pointerdown` + Leertaste, gleitender Mittelwert (8 Intervalle / 9 Taps), 180 ms Entprellung, Auto-Reset nach 2,5 s.
 * **Spotify:** Datenschutzfreundlicher **2-Klick-Player** (folgt Light/Dark-Mode).
 * **Impressum (§ 5 DDG & § 18 Abs. 2 MStV):** Ein zusammengefasster Block mit exakt **Rolf Kulemann** *(ohne „h“!)*, **Passweg 3, 30659 Hannover** (ohne Vereins-/Community-Zusatz, keine öffentliche E-Mail/Telefonnummer).
-* **SEO & Strukturdaten:** Canonical + OG/Twitter + statisches JSON-LD (`WebSite`, `["Organization", "DanceGroup"]`) + dynamisches JSON-LD (`ItemList` bis 25 `DanceEvent`-Einträge). `sitemap.xml` enthält als One-Pager nur `https://www.wcs-hannover.de/`.
+* **SEO & Strukturdaten:** Canonical + OG/Twitter + statisches JSON-LD (`WebSite`, `["Organization", "DanceGroup"]`) + beim Build eingebettetes Event-JSON-LD (`ItemList` bis 25 regionale `DanceEvent`-Einträge ohne WSDC) sowie statischer regionaler HTML-Snapshot in `#app` (ohne WSDC, wird beim Preact-Mount ersetzt). `sitemap.xml` enthält als One-Pager nur `https://www.wcs-hannover.de/` und aktualisiert `<lastmod>` automatisch beim Sync.
 
 ---
 

@@ -33,12 +33,12 @@ jobs:
 
       - name: Commit updated data files if changed
         run: |
-          if git diff --quiet public/data/events.json public/data/playlist.json data/geocode-cache.json; then
-            echo "Keine Änderungen an Event-Daten, Playlist oder Geocode-Cache."
+          if git diff --quiet public/data/events.json public/data/playlist.json public/sitemap.xml data/geocode-cache.json; then
+            echo "Keine Änderungen an Event-Daten, Playlist, Sitemap oder Geocode-Cache."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/data/events.json public/data/playlist.json data/geocode-cache.json
-          git commit -m "chore(data): sync events, playlist & geocode cache"
+          git add public/data/events.json public/data/playlist.json public/sitemap.xml data/geocode-cache.json
+          git commit -m "chore(data): sync events, playlist, sitemap & geocode cache"
           git push

@@ -352,7 +352,7 @@ export function parseRowsToEvents(
  * Erzeugt Schema.org ItemList JSON-LD für bis zu 25 datierte Veranstaltungen.
  */
 export function buildEventsJsonLd(eventsList: WcsEvent[]) {
-  const datedEvents = eventsList.filter((ev) => Boolean(ev.datum)).slice(0, 25);
+  const datedEvents = eventsList.filter((ev) => !ev.wsdc && Boolean(ev.datum)).slice(0, 25);
   const itemListElement = datedEvents.map((ev, idx) => {
     const cityName = formatCityDisplayName(ev.region, ev.regionLabel);
     const eventObj: Record<string, unknown> = {

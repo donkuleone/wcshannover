@@ -292,6 +292,21 @@ async function main() {
   await fs.writeFile(args.outputPath, JSON.stringify(payload, null, 2) + '\n', 'utf8');
   console.log(`→ Geschrieben: ${path.relative(ROOT_DIR, args.outputPath)}`);
 
+  const sitemapPath = path.join(ROOT_DIR, 'public', 'sitemap.xml');
+  try {
+    const sitemapRaw = await fs.readFile(sitemapPath, 'utf8');
+    const updatedSitemap = sitemapRaw.replace(
+      /<lastmod>[^<]*<\/lastmod>/,
+      `<lastmod>${todayIso}</lastmod>`,
+    );
+    if (updatedSitemap !== sitemapRaw) {
+      await fs.writeFile(sitemapPath, updatedSitemap, 'utf8');
+      console.log(`→ Sitemap aktualisiert: public/sitemap.xml (lastmod=${todayIso})`);
+    }
+  } catch {
+    /* sitemap.xml optional */
+  }
+
   if (cacheChanged || !(await fs.stat(args.cachePath).catch(() => null))) {
     const sortedCache = Object.fromEntries(
       Object.keys(geocodeCache)

@@ -104,8 +104,11 @@ describe('event parser and helpers', () => {
 
     const jsonLd = buildEventsJsonLd(events);
     expect(jsonLd['@type']).toBe('ItemList');
-    expect(jsonLd.itemListElement).toHaveLength(2);
-    expect((jsonLd.itemListElement[0].item as Record<string, unknown>).name).toBe('Santa Swing');
+    // Nur regionale datierte Events im JSON-LD (WSDC-Events wie Santa Swing ausgeschlossen)
+    expect(jsonLd.itemListElement).toHaveLength(1);
+    expect((jsonLd.itemListElement[0].item as Record<string, unknown>).name).toBe(
+      'Weihnachts-Social',
+    );
   });
 
   it('accepts German decimal commas and safely rejects malformed multi-dot coordinates', () => {

@@ -67,9 +67,10 @@ async function main() {
     const artist = String(item.subtitle || '')
       .replace(/\u00a0/g, ' ')
       .trim();
-    if (!title) continue;
+    const previewUrl = String(item.audioPreview?.url || '').trim();
+    if (!title || !previewUrl) continue;
 
-    tracks.push({ id, title, artist });
+    tracks.push({ id, title, artist, previewUrl });
   }
 
   if (tracks.length === 0) {

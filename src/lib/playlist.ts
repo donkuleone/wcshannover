@@ -2,6 +2,7 @@ export interface PlaylistTrack {
   id: string;
   title: string;
   artist: string;
+  previewUrl?: string;
 }
 
 export interface PlaylistPayload {

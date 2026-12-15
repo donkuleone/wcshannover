@@ -12,7 +12,7 @@ Ziel-Sheet für alle Schreibvorgänge per `gsheets`-CLI: Google Sheet „WCS Reg
 - E: titel
 - F: kategorie (`party`, `kurs`, `workshop`, `festival`, `sonstiges` — „festival“ für alle WSDC-Events sowie große mehrtägige regionale/überregionale WCS-Festivals/Weekender; „workshop“ u. a. für regionale Workshops und deutschlandweite Pro-Workshops/Intensives mit WSDC-Advanced/All-Star/Champion-Trainer:innen)
 - G: region
-- H: regionLabel (Stadt · Entfernung; außerhalb Deutschlands immer mit 2-stelligem ISO-Länderkürzel in Klammern, z. B. „Wels (AT) · ~675 km“, „Genf (CH) · ~835 km“, „Paris (FR) · ~775 km“)
+- H: regionLabel (Stadt · Entfernung ab Hannover; bei allen Orten außerhalb Hannovers immer mit km-Angabe im Format „Stadt · ~XXX km“, z. B. „Dresden · ~370 km“, da die Website Nicht-WSDC-Events ab > 175 km automatisch dem DE-Pro-Workshop-Bereich zuordnet; außerhalb Deutschlands zusätzlich mit 2-stelligem ISO-Länderkürzel in Klammern, z. B. „Wels (AT) · ~675 km“, „Genf (CH) · ~835 km“, „Paris (FR) · ~775 km“)
 - I: ort
 - J: veranstalter
 - K: preis

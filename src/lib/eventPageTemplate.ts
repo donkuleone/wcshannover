@@ -7,13 +7,19 @@ import {
 import { CATEGORY_COLORS, LOGO_URL_CANDIDATES, NAV_ITEMS, SITE_CONFIG } from './config.ts';
 import { formatEventDateDisplay, getEventLinks, isOrganizerInLocation } from './events.ts';
 import { getCategoryLabel } from './filter.ts';
-import { formatCityDisplayName } from './geo.ts';
+import {
+  formatCityDisplayName,
+  isDachCountryCode,
+  resolveEventCountryCode,
+} from './geo.ts';
 import {
   buildEventSlug,
   buildSingleEventDetailJsonLd,
   getEventDetailPath,
   getEventDetailUrl,
-  isDatedRegionalEvent,
+  hasEventDetailPage,
+  isDatedEvent,
+  isIndexableEventPage,
   isIndexableRegionalEvent,
 } from './seo.ts';
 import { buildEventSharePayload } from './share.ts';
@@ -35,6 +41,25 @@ function truncateMeta(str: string, maxLen = 158): string {
 }
 
 function pickRelatedEvents(current: WcsEvent, allEvents: readonly WcsEvent[]): WcsEvent[] {
+  if (current.wsdc) {
+    const currentCc = resolveEventCountryCode(current);
+    const wsdcCandidates = allEvents.filter(
+      (ev) => ev.id !== current.id && ev.wsdc && hasEventDetailPage(ev),
+    );
+    const sameCountry = wsdcCandidates.filter(
+      (ev) => resolveEventCountryCode(ev) === currentCc,
+    );
+    const otherDach = wsdcCandidates.filter((ev) => {
+      const cc = resolveEventCountryCode(ev);
+      return cc !== currentCc && isDachCountryCode(cc);
+    });
+    const otherEu = wsdcCandidates.filter((ev) => {
+      const cc = resolveEventCountryCode(ev);
+      return cc !== currentCc && !isDachCountryCode(cc);
+    });
+    return [...sameCountry, ...otherDach, ...otherEu].slice(0, 4);
+  }
+
   const candidates = allEvents.filter(
     (ev) => ev.id !== current.id && isIndexableRegionalEvent(ev),
   );
@@ -55,6 +80,8 @@ const SHARED_INLINE_CSS = `
   --muted: #4c5c79;
   --pink: #E83E8C;
   --pink-hover: #d62877;
+  --wsdc: #7c3aed;
+  --wsdc-text: #7c3aed;
 }
 html.dark {
   --bg: #0F1524;
@@ -65,6 +92,7 @@ html.dark {
   --text: #e2e8f0;
   --text-strong: #ffffff;
   --muted: #94a3b8;
+  --wsdc-text: #a78bfa;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; overflow-x: clip; }
@@ -115,6 +143,7 @@ main { flex: 1; padding: 1.5rem 0 3rem; }
   background: var(--card); border: 1px solid var(--border);
   border-radius: 1.5rem; padding: 1.5rem; box-shadow: 0 2px 10px rgba(15, 21, 36, 0.06);
 }
+.card-wsdc { border-left: 4px solid var(--wsdc); }
 .badge-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.75rem; }
 .badge {
   display: inline-flex; align-items: center; padding: 0.25rem 0.65rem; border-radius: 9999px;
@@ -160,7 +189,10 @@ html.dark .btn-copied, html.dark .btn-copied:hover {
   border-radius: 1rem; padding: 0.95rem 1.05rem; transition: border-color 0.15s ease;
 }
 .related-card:hover { border-color: var(--pink); }
+.related-card-wsdc { border-left: 3px solid var(--wsdc); }
+.related-card-wsdc:hover { border-color: var(--wsdc); }
 .related-date { font-size: 0.75rem; font-weight: 700; color: var(--pink); }
+.related-card-wsdc .related-date { color: var(--wsdc-text); }
 .related-title { font-size: 0.92rem; font-weight: 800; color: var(--text-strong); margin: 0.2rem 0; }
 .related-meta { font-size: 0.78rem; color: var(--muted); }
 .site-footer {
@@ -186,14 +218,21 @@ export function renderStaticEventDetailHtml(
   allEvents: readonly WcsEvent[],
 ): string {
   const cityName = formatCityDisplayName(ev.region, ev.regionLabel);
-  const isDated = isDatedRegionalEvent(ev);
+  const isDated = isDatedEvent(ev);
+  const isWsdc = Boolean(ev.wsdc);
+  const isIndexable = isIndexableEventPage(ev);
+  const wsdcFlag = isWsdc ? 'ja' : 'nein';
+  const countryCode = resolveEventCountryCode(ev);
+  const wsdcScopeParam =
+    countryCode === 'DE' ? 'de' : isDachCountryCode(countryCode) ? 'dach' : 'eu';
+
   const dateDisplay = formatEventDateDisplay(ev);
   const slug = buildEventSlug(ev);
   const canonicalUrl = getEventDetailUrl(ev) || `${SITE_CONFIG.canonicalUrl}events/${slug}/`;
   const sharePayload = buildEventSharePayload(ev);
   const links = getEventLinks(ev);
-  const badgeColor = CATEGORY_COLORS[ev.kategorie];
-  const badgeLabel = getCategoryLabel(ev.kategorie);
+  const badgeColor = isWsdc ? CATEGORY_COLORS.wsdc : CATEGORY_COLORS[ev.kategorie];
+  const badgeLabel = isWsdc ? '★ WSDC-Festival' : getCategoryLabel(ev.kategorie);
   const mapsPlaceUrl = buildGoogleMapsPlaceUrl(ev);
   const mapsDirUrl = buildGoogleMapsDirectionsUrl(ev);
   const googleCalUrl = isDated ? buildGoogleCalendarUrl(ev) : '';
@@ -202,13 +241,29 @@ export function renderStaticEventDetailHtml(
     : '';
   const icsFilename = `${slug}.ics`;
 
+  const mapDeepLink = isWsdc
+    ? `/karte/?wsdc=only&region=${wsdcScopeParam}&city=${encodeURIComponent(ev.region)}#event-${encodeURIComponent(ev.id)}`
+    : `/karte/?city=${encodeURIComponent(ev.region)}#event-${encodeURIComponent(ev.id)}`;
+  const calendarDeepLink = isWsdc
+    ? `/?wsdc=only&region=${wsdcScopeParam}&city=${encodeURIComponent(ev.region)}#event-${encodeURIComponent(ev.id)}`
+    : `/?city=${encodeURIComponent(ev.region)}#event-${encodeURIComponent(ev.id)}`;
+  const sectionCrumbHref = isWsdc
+    ? `/?wsdc=only&region=${wsdcScopeParam}#veranstaltungen`
+    : '/#veranstaltungen';
+  const sectionCrumbLabel = isWsdc ? 'WSDC-Festivals' : 'Veranstaltungen';
+  const sectionCrumbAbsUrl = `${SITE_CONFIG.canonicalUrl.replace(/\/$/, '')}${sectionCrumbHref}`;
+
   const title = isDated
     ? `${ev.titel} – ${dateDisplay} in ${cityName} | WCS Hannover`
     : `${ev.titel} – ${cityName} | WCS Hannover`;
   const description = truncateMeta(
-    ev.beschreibung
-      ? `${isDated ? dateDisplay : 'Regelmäßig'}${ev.uhrzeit ? `, ${ev.uhrzeit}` : ''} in ${cityName}: ${ev.beschreibung}`
-      : `${ev.titel} (${isDated ? dateDisplay : 'laufendes Angebot'}${ev.uhrzeit ? `, ${ev.uhrzeit}` : ''}) in ${ev.ort || cityName}. West Coast Swing Termine, Kurse, Karte & Kalender für Hannover & Region.`,
+    isWsdc
+      ? ev.beschreibung
+        ? `${dateDisplay} in ${ev.regionLabel || cityName}: ${ev.beschreibung}`
+        : `${ev.titel} (${dateDisplay}) in ${ev.ort || cityName} – WSDC-Festival im West Coast Swing Kalender mit Karte, Route & Kalender-Export.`
+      : ev.beschreibung
+        ? `${isDated ? dateDisplay : 'Regelmäßig'}${ev.uhrzeit ? `, ${ev.uhrzeit}` : ''} in ${cityName}: ${ev.beschreibung}`
+        : `${ev.titel} (${isDated ? dateDisplay : 'laufendes Angebot'}${ev.uhrzeit ? `, ${ev.uhrzeit}` : ''}) in ${ev.ort || cityName}. West Coast Swing Termine, Kurse, Karte & Kalender für Hannover & Region.`,
   );
 
   const detailLd = buildSingleEventDetailJsonLd(ev);
@@ -228,8 +283,8 @@ export function renderStaticEventDetailHtml(
           {
             '@type': 'ListItem',
             position: 2,
-            name: 'Veranstaltungen',
-            item: `${SITE_CONFIG.canonicalUrl}#veranstaltungen`,
+            name: sectionCrumbLabel,
+            item: sectionCrumbAbsUrl,
           },
           {
             '@type': 'ListItem',
@@ -260,31 +315,35 @@ export function renderStaticEventDetailHtml(
 
   const externalLinksHtml = [
     links.anmeldung
-      ? `<a class="btn btn-primary" href="${escapeHtml(links.anmeldung)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="anmeldung" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="nein">Anmeldung ↗</a>`
+      ? `<a class="btn btn-primary" href="${escapeHtml(links.anmeldung)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="anmeldung" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}">Anmeldung ↗</a>`
       : '',
     links.website
-      ? `<a class="btn" href="${escapeHtml(links.website)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="website" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="nein">Website ↗</a>`
+      ? `<a class="btn" href="${escapeHtml(links.website)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="website" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}">Website ↗</a>`
       : '',
     links.quelle
-      ? `<a class="btn btn-subtle" href="${escapeHtml(links.quelle)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="quelle" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="nein">Quelle ↗</a>`
+      ? `<a class="btn btn-subtle" href="${escapeHtml(links.quelle)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="quelle" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}">Quelle ↗</a>`
       : '',
   ]
     .filter(Boolean)
     .join('\n          ');
 
+  const relatedHeading = isWsdc
+    ? 'Weitere WSDC-Festivals'
+    : 'Weitere regionale West-Coast-Swing-Termine';
   const relatedHtml =
     related.length > 0
       ? `<section aria-labelledby="related-heading">
-      <h2 id="related-heading" class="section-title">Weitere regionale West-Coast-Swing-Termine</h2>
+      <h2 id="related-heading" class="section-title">${relatedHeading}</h2>
       <div class="related-grid">
         ${related
           .map((rel) => {
             const relPath = getEventDetailPath(rel) || '/#veranstaltungen';
             const relCity = formatCityDisplayName(rel.region, rel.regionLabel);
-            return `<a class="related-card" href="${escapeHtml(relPath)}">
+            const relClass = rel.wsdc ? 'related-card related-card-wsdc' : 'related-card';
+            return `<a class="${relClass}" href="${escapeHtml(relPath)}">
           <div class="related-date">${escapeHtml(formatEventDateDisplay(rel))}${rel.uhrzeit ? ` · ${escapeHtml(rel.uhrzeit)}` : ''}</div>
           <div class="related-title">${escapeHtml(rel.titel)}</div>
-          <div class="related-meta">${escapeHtml(rel.ort || relCity)}</div>
+          <div class="related-meta">${escapeHtml(rel.regionLabel || rel.ort || relCity)}</div>
         </a>`;
           })
           .join('\n        ')}
@@ -301,7 +360,7 @@ export function renderStaticEventDetailHtml(
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${escapeHtml(title)}</title>
   <meta name="description" content="${escapeHtml(description)}" />
-  <meta name="robots" content="index, follow" />
+  <meta name="robots" content="${isIndexable ? 'index, follow' : 'noindex, follow'}" />
   <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />
 
   <meta property="og:type" content="website" />
@@ -362,12 +421,12 @@ export function renderStaticEventDetailHtml(
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <a href="/">Startseite</a>
       <span aria-hidden="true">/</span>
-      <a href="/#veranstaltungen">Veranstaltungen</a>
+      <a href="${escapeHtml(sectionCrumbHref)}">${escapeHtml(sectionCrumbLabel)}</a>
       <span aria-hidden="true">/</span>
       <span>${escapeHtml(cityName)}</span>
     </nav>
 
-    <article class="card">
+    <article class="card${isWsdc ? ' card-wsdc' : ''}">
       <div class="badge-row">
         <span class="badge" style="background:${escapeHtml(badgeColor)}">${escapeHtml(badgeLabel)}</span>
         ${ev.regionLabel ? `<span class="region-pill">${escapeHtml(ev.regionLabel)}</span>` : ''}
@@ -408,15 +467,15 @@ export function renderStaticEventDetailHtml(
         ${externalLinksHtml}
         ${
           isDated
-            ? `<a class="btn" href="${escapeHtml(icsDataUri)}" download="${escapeHtml(icsFilename)}" data-umami-event="Kalender-Export (.ics)" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="nein">Apple Kalender (.ics)</a>
-        <a class="btn" href="${escapeHtml(googleCalUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Kalender-Export (Google)" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="nein">Google Kalender ↗</a>`
+            ? `<a class="btn" href="${escapeHtml(icsDataUri)}" download="${escapeHtml(icsFilename)}" data-umami-event="Kalender-Export (.ics)" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}">Apple Kalender (.ics)</a>
+        <a class="btn" href="${escapeHtml(googleCalUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Kalender-Export (Google)" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}">Google Kalender ↗</a>`
             : ''
         }
         <button type="button" id="share-event-btn" class="btn" data-share-title="${escapeHtml(sharePayload.title)}" data-share-text="${escapeHtml(sharePayload.text)}" data-share-url="${escapeHtml(sharePayload.url)}" aria-label="Link zu dieser Veranstaltung teilen oder kopieren">Teilen</button>
         <a class="btn" href="${escapeHtml(mapsPlaceUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Google Maps (Detailseite)">Google Maps ↗</a>
-        <a class="btn" href="${escapeHtml(mapsDirUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Google Maps (Route)" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="nein">Route ↗</a>
-        <a class="btn" href="/karte/?city=${encodeURIComponent(ev.region)}#event-${encodeURIComponent(ev.id)}">Auf der Event-Karte →</a>
-        <a class="btn" href="/?city=${encodeURIComponent(ev.region)}#event-${encodeURIComponent(ev.id)}">Im Live-Kalender →</a>
+        <a class="btn" href="${escapeHtml(mapsDirUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Google Maps (Route)" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}">Route ↗</a>
+        <a class="btn" href="${escapeHtml(mapDeepLink)}">Auf der Event-Karte →</a>
+        <a class="btn" href="${escapeHtml(calendarDeepLink)}">Im Live-Kalender →</a>
       </div>
     </article>
 

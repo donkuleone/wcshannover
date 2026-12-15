@@ -281,12 +281,17 @@ export function extractDistanceKm(
 const AT_CITIES = new Set(['wien', 'vienna', 'graz', 'salzburg', 'innsbruck', 'wels', 'linz', 'badhofgastein']);
 const CH_CITIES = new Set(['zuerich', 'zurich', 'basel', 'bern', 'genf', 'geneva', 'lausanne', 'luzern', 'winterthur']);
 const NON_DACH_CITIES = new Set([
-  'amsterdam', 'venray', 'liege', 'paris', 'lyon', 'nimes', 'nantes', 'toulon',
-  'annecy', 'montpellier', 'toulouse', 'london', 'edinburgh', 'newcastle',
-  'krakow', 'warsaw', 'gdansk', 'prague', 'brno', 'budapest', 'stockholm',
-  'umea', 'ostersund', 'oslo', 'trondheim', 'hamar', 'helsinki', 'madrid',
+  'amsterdam', 'venray', 'liege', 'brussels', 'bruessel', 'paris', 'lyon', 'nimes', 'nantes', 'toulon',
+  'annecy', 'montpellier', 'toulouse', 'london', 'edinburgh', 'newcastle', 'manchester', 'dundalk',
+  'krakow', 'warsaw', 'gdansk', 'prague', 'brno', 'budapest', 'stockholm', 'gothenburg', 'goeteborg',
+  'umea', 'ostersund', 'oslo', 'trondheim', 'hamar', 'helsinki', 'leppavirta', 'madrid',
   'sanxenxo', 'lisbon', 'rome', 'milano', 'ljubljana', 'sofia',
 ]);
+
+export function isDachCountryCode(countryCode: string): boolean {
+  const cc = String(countryCode || '').trim().toUpperCase();
+  return cc === 'DE' || cc === 'AT' || cc === 'CH';
+}
 
 export function detectEventCountryCode(
   regionKey: string,
@@ -295,7 +300,9 @@ export function detectEventCountryCode(
   explicitCountry?: string,
 ): string {
   const explicit = String(explicitCountry || '').trim().toUpperCase();
-  if (/^[A-Z]{2}$/.test(explicit)) return explicit;
+  // Ein expliziter ausländischer ISO-2-Code hat Vorrang; ein pauschales/Standard-'DE'
+  // darf aber eindeutige Auslandshinweise wie "(CH)" oder "(UK)" in regionLabel/ort nicht überschreiben.
+  if (/^[A-Z]{2}$/.test(explicit) && explicit !== 'DE') return explicit;
 
   const label = String(regionLabel || '');
   const codeMatch = label.match(/\(([A-Z]{2})\)/);
@@ -307,18 +314,20 @@ export function detectEventCountryCode(
   if (/(frankreich|france)/i.test(combined)) return 'FR';
   if (/(polen|poland)/i.test(combined)) return 'PL';
   if (/(niederlande|netherlands|holland)/i.test(combined)) return 'NL';
-  if (/(belgien|belgium)/i.test(combined)) return 'BE';
+  if (/(belgien|belgium|belgique)/i.test(combined)) return 'BE';
   if (/(tschechien|czech)/i.test(combined)) return 'CZ';
   if (/(ungarn|hungary)/i.test(combined)) return 'HU';
   if (/(schweden|sweden)/i.test(combined)) return 'SE';
   if (/(norwegen|norway)/i.test(combined)) return 'NO';
   if (/(finnland|finland)/i.test(combined)) return 'FI';
+  if (/(dänemark|daenemark|denmark)/i.test(combined)) return 'DK';
+  if (/(irland|ireland)/i.test(combined)) return 'IE';
   if (/(spanien|spain)/i.test(combined)) return 'ES';
   if (/(portugal)/i.test(combined)) return 'PT';
   if (/(italien|italy)/i.test(combined)) return 'IT';
   if (/(slowenien|slovenia)/i.test(combined)) return 'SI';
   if (/(bulgarien|bulgaria)/i.test(combined)) return 'BG';
-  if (/(großbritannien|grossbritannien|united kingdom|\buk\b|england|schottland|scotland)/i.test(combined)) return 'UK';
+  if (/(großbritannien|grossbritannien|vereinigtes königreich|vereinigtes koenigreich|united kingdom|\buk\b|england|schottland|scotland)/i.test(combined)) return 'UK';
 
   const key = normalizeKey(regionKey);
   if (AT_CITIES.has(key)) return 'AT';
@@ -326,6 +335,15 @@ export function detectEventCountryCode(
   if (NON_DACH_CITIES.has(key)) return 'EU';
 
   return 'DE';
+}
+
+export function resolveEventCountryCode(ev: {
+  countryCode?: string;
+  region?: string;
+  regionLabel?: string;
+  ort?: string;
+}): string {
+  return detectEventCountryCode(ev.region || '', ev.regionLabel || '', ev.ort || '', ev.countryCode);
 }
 
 /**

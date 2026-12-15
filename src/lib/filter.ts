@@ -1,4 +1,9 @@
-import { formatCityDisplayName, normalizeKey } from './geo.ts';
+import {
+  formatCityDisplayName,
+  isDachCountryCode,
+  normalizeKey,
+  resolveEventCountryCode,
+} from './geo.ts';
 import type { EventCategory, WcsEvent, WsdcRegion } from './types.ts';
 
 export type WsdcMode = 'off' | 'include' | 'only';
@@ -42,11 +47,14 @@ export const RESET_FILTER_STATE: FilterState = {
 
 export const RADIUS_OPTIONS: readonly number[] = [0, 20, 40, 70, 100, 300, 500, 1000];
 
-export function eventMatchesWsdcRegion(ev: Pick<WcsEvent, 'countryCode'>, scope: WsdcRegion): boolean {
+export function eventMatchesWsdcRegion(
+  ev: Pick<WcsEvent, 'countryCode'> & Partial<Pick<WcsEvent, 'region' | 'regionLabel' | 'ort'>>,
+  scope: WsdcRegion,
+): boolean {
   if (scope === 'eu') return true;
-  const cc = (ev.countryCode || 'DE').toUpperCase();
+  const cc = resolveEventCountryCode(ev);
   if (scope === 'de') return cc === 'DE';
-  if (scope === 'dach') return cc === 'DE' || cc === 'AT' || cc === 'CH';
+  if (scope === 'dach') return isDachCountryCode(cc);
   return true;
 }
 

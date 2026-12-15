@@ -10,7 +10,8 @@ import {
   buildHomepageEventsJsonLd,
   buildSitemapXml,
   getEventDetailPath,
-  isIndexableRegionalEvent,
+  hasEventDetailPage,
+  isIndexableEventPage,
 } from './src/lib/seo.ts';
 import type { EventsPayload, WcsEvent } from './src/lib/types.ts';
 
@@ -119,12 +120,13 @@ function injectStaticSeoSnapshot(): Plugin {
 }
 
 /**
- * Erzeugt nach dem Production-Build für jedes aktive datierte regionale Event (ohne WSDC)
- * eine eigene statische Detailseite dist/events/<slug>/index.html sowie eine aktuelle dist/sitemap.xml.
+ * Erzeugt nach dem Production-Build für jedes aktive Angebot (regional sowie alle WSDC-Festivals)
+ * eine eigene statische Detailseite dist/events/<slug>/index.html (Regional & DACH-WSDC indexiert,
+ * EU-WSDC außerhalb DACH mit noindex) sowie eine aktuelle dist/sitemap.xml.
  */
-function generateRegionalEventPages(): Plugin {
+function generateEventDetailPages(): Plugin {
   return {
-    name: 'wcs-generate-regional-event-pages',
+    name: 'wcs-generate-event-detail-pages',
     apply: 'build',
     closeBundle() {
       const eventsPath = path.resolve(process.cwd(), 'public/data/events.json');
@@ -136,21 +138,28 @@ function generateRegionalEventPages(): Plugin {
         if (!Array.isArray(payload.events) || payload.events.length === 0) return;
 
         const outDir = path.resolve(process.cwd(), 'dist');
-        const indexable = payload.events.filter((ev) => isIndexableRegionalEvent(ev));
+        const detailEvents = payload.events.filter((ev) => hasEventDetailPage(ev));
+        let regionalCount = 0;
+        let wsdcIndexCount = 0;
+        let wsdcNoindexCount = 0;
 
-        for (const ev of indexable) {
+        for (const ev of detailEvents) {
           const slug = buildEventSlug(ev);
           const targetDir = path.join(outDir, 'events', slug);
           fs.mkdirSync(targetDir, { recursive: true });
           const html = renderStaticEventDetailHtml(ev, payload.events);
           fs.writeFileSync(path.join(targetDir, 'index.html'), html, 'utf8');
+
+          if (!ev.wsdc) regionalCount += 1;
+          else if (isIndexableEventPage(ev)) wsdcIndexCount += 1;
+          else wsdcNoindexCount += 1;
         }
 
         const todayIso = payload.todayIso || new Date().toISOString().slice(0, 10);
         const sitemapXml = buildSitemapXml(payload.events, todayIso);
         fs.writeFileSync(path.join(outDir, 'sitemap.xml'), sitemapXml, 'utf8');
         console.log(
-          `✓ Statische Event-Detailseiten generiert: ${indexable.length} regionale Seiten (ohne WSDC) + dist/sitemap.xml`,
+          `✓ Statische Event-Detailseiten generiert: ${regionalCount} regional, ${wsdcIndexCount} WSDC DACH (index), ${wsdcNoindexCount} WSDC EU (noindex) + dist/sitemap.xml`,
         );
       } catch (err) {
         console.error('✗ Fehler beim Generieren der Event-Detailseiten:', err);
@@ -161,7 +170,7 @@ function generateRegionalEventPages(): Plugin {
 
 export default defineConfig({
   base: '/',
-  plugins: [preact(), tailwindcss(), injectStaticSeoSnapshot(), generateRegionalEventPages()],
+  plugins: [preact(), tailwindcss(), injectStaticSeoSnapshot(), generateEventDetailPages()],
   build: {
     outDir: 'dist',
     sourcemap: false,

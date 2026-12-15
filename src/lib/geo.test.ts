@@ -7,7 +7,9 @@ import {
   extractDistanceKm,
   formatCityDisplayName,
   getAddressLookupKey,
+  isDachCountryCode,
   normalizeKey,
+  resolveEventCountryCode,
 } from './geo.ts';
 
 describe('geo utilities', () => {
@@ -46,6 +48,21 @@ describe('geo utilities', () => {
     expect(detectEventCountryCode('zuerich', 'Zürich', 'Zürich')).toBe('CH');
     expect(detectEventCountryCode('paris', 'Paris', 'Paris (France)')).toBe('FR');
     expect(detectEventCountryCode('hannover', 'Hannover · 0 km', 'Hannover')).toBe('DE');
+    // Ein pauschales 'DE' aus Spalte S darf eindeutige Auslandshinweise nicht überschreiben
+    expect(detectEventCountryCode('geneva', 'Genf (CH) · ~835 km', 'Genf (Schweiz)', 'DE')).toBe('CH');
+    expect(detectEventCountryCode('london', 'London (UK) · ~890 km', 'London (Vereinigtes Königreich)', 'DE')).toBe('UK');
+    expect(isDachCountryCode('DE')).toBe(true);
+    expect(isDachCountryCode('AT')).toBe(true);
+    expect(isDachCountryCode('CH')).toBe(true);
+    expect(isDachCountryCode('UK')).toBe(false);
+    expect(
+      resolveEventCountryCode({
+        region: 'wels',
+        regionLabel: 'Wels (AT) · ~675 km',
+        ort: 'Wels (Österreich)',
+        countryCode: 'DE',
+      }),
+    ).toBe('AT');
   });
 
   it('formats display names and builds geocode keys only for concrete street addresses', () => {

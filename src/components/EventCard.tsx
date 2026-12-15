@@ -225,12 +225,12 @@ export function EventCard({
         )}
       </div>
 
-      {/* Titel (bei regionalen datierten Events direkt mit SEO-Detailseite verlinkt) */}
+      {/* Titel (bei allen aktiven Events direkt mit statischer Detailseite verlinkt) */}
       <h3 class="text-base sm:text-[17px] font-extrabold text-wcsNavy-900 dark:text-white leading-snug">
         {detailPath ? (
           <a
             href={detailPath}
-            onClick={() => trackUmamiEvent('Event-Detailseite', { bereich: 'Liste' })}
+            onClick={() => trackUmamiEvent('Event-Detailseite', { bereich: 'Liste', wsdc: wsdcFlag })}
             class="hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
           >
             {event.titel}

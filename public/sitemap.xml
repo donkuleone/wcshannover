@@ -37,6 +37,12 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/2026-12-18-swiss-open-wcs-wsdc-trial-event-genf-mphuzu/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/2026-12-18-wcs-level-2-einstiegstermin-garbsen-1pjyep/</loc>
     <lastmod>2026-12-15</lastmod>
     <changefreq>weekly</changefreq>
@@ -53,6 +59,12 @@
     <lastmod>2026-12-15</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2026-12-30-swingvester-wsdc-registry-event-wels-42bq81/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
   </url>
   <url>
     <loc>https://www.wcs-hannover.de/events/2026-12-31-silvesterparty-white-gold-night-mit-west-coast-s-braunschweig-8ynz8t/</loc>
@@ -143,6 +155,12 @@
     <lastmod>2026-12-15</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-01-14-cologne-calling-wcs-wsdc-trial-event-koeln-1joe27/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
   </url>
   <url>
     <loc>https://www.wcs-hannover.de/events/2027-01-14-kursstart-workshop-west-coast-swing-beginner-bre-bremen-ms1t50/</loc>
@@ -307,6 +325,12 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/2027-02-04-swingtzerland-wsdc-registry-event-zuerich-a34i5o/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/2027-02-05-ball-des-hochschulsports-muenster-inkl-wcs-works-fwzyha/</loc>
     <lastmod>2026-12-15</lastmod>
     <changefreq>weekly</changefreq>
@@ -341,6 +365,12 @@
     <lastmod>2026-12-15</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-02-09-euro-dance-festival-wsdc-registry-event-rust-kq60j5/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
   </url>
   <url>
     <loc>https://www.wcs-hannover.de/events/2027-02-11-ferienkurs-tanzen-west-coast-swing-a-f-l-tu-brau-braunschweig-19homx/</loc>
@@ -499,6 +529,12 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/2027-04-08-franconian-swing-project-wsdc-trial-event-nuernberg-1vema1/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/2027-04-11-kursstart-workshop-west-coast-swing-fortgeschrit-bremen-eelev3/</loc>
     <lastmod>2026-12-15</lastmod>
     <changefreq>weekly</changefreq>
@@ -535,6 +571,12 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/2027-04-22-swingin-festival-wsdc-registry-event-bonn-1jeqnl/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/2027-04-23-tanznacht-last-friday-swing-hamburg-harburg-17in2e/</loc>
     <lastmod>2026-12-15</lastmod>
     <changefreq>weekly</changefreq>
@@ -547,10 +589,22 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/2027-05-14-som-swing-of-music-wsdc-registry-event-wels-1c2xyr/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/2027-05-19-kursstart-west-coast-swing-level-1-gehrden-1juqkm/</loc>
     <lastmod>2026-12-15</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-05-20-spring-time-swing-wsdc-registry-event-freiburg-1idpg3/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
   </url>
   <url>
     <loc>https://www.wcs-hannover.de/events/2027-05-21-kursstart-west-coast-swing-level-1-garbsen-ctkgqb/</loc>
@@ -589,6 +643,18 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/2027-06-10-d-townswing-2027-wsdc-registry-event-duesseldorf-xc8wmp/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-06-17-baroqueswing-wsdc-registry-event-ludwigsburg-1sydw4/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/2027-06-19-dance-dates-workshop-party-weekend-mit-florian-s-hannover-1go490/</loc>
     <lastmod>2026-12-15</lastmod>
     <changefreq>weekly</changefreq>
@@ -619,10 +685,34 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/2027-07-01-swing-valley-wsdc-trial-event-bad-hofgastein-1n6i8i/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-07-16-swinglab-berlin-wsdc-trial-event-1pr347/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-07-29-infinite-swing-wsdc-registry-event-muenchen-x7gtoz/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/2027-08-23-west-coast-swing-basic-kursstart-wichtrup-muenst-muenster-iw40bl/</loc>
     <lastmod>2026-12-15</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-08-26-swing-creation-hamburg-2027-wsdc-registry-event-16r86w/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
   </url>
   <url>
     <loc>https://www.wcs-hannover.de/events/2027-09-01-kursstart-west-coast-swing-level-1-gehrden-wd9ika/</loc>
@@ -641,6 +731,12 @@
     <lastmod>2026-12-15</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-09-09-bavarian-open-wcs-championships-wsdc-registry-ev-muenchen-1ai2cr/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
   </url>
   <url>
     <loc>https://www.wcs-hannover.de/events/2027-09-18-dance-dates-workshop-party-weekend-mit-mejrem-ha-hannover-pkr0t7/</loc>
@@ -667,6 +763,18 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/2027-10-15-wcs-festival-duesseldorf-wsdc-registry-event-dy3grn/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-10-21-augsburg-westie-station-wsdc-registry-event-16tq60/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/2027-10-29-tanznacht-last-friday-swing-hamburg-harburg-8sgqtv/</loc>
     <lastmod>2026-12-15</lastmod>
     <changefreq>weekly</changefreq>
@@ -689,6 +797,12 @@
     <lastmod>2026-12-15</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-12-09-berlin-swing-revolution-wsdc-registry-event-1yldov/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
   </url>
   <url>
     <loc>https://www.wcs-hannover.de/events/2028-02-25-west-coast-swing-tanzfestival-2028-save-the-date-hamburg-wki5ho/</loc>

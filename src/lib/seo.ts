@@ -1,21 +1,55 @@
 import { SITE_CONFIG } from './config.ts';
 import { extractShortTime, formatEventDateDisplay, getEventLinks } from './events.ts';
-import { CITY_COORDS, formatCityDisplayName } from './geo.ts';
+import {
+  CITY_COORDS,
+  formatCityDisplayName,
+  isDachCountryCode,
+  resolveEventCountryCode,
+} from './geo.ts';
 import type { WcsEvent } from './types.ts';
+
+/**
+ * Prüft, ob eine Veranstaltung ein gültiges ISO-Startdatum besitzt (regional oder WSDC).
+ */
+export function isDatedEvent(ev: Pick<WcsEvent, 'datum'>): boolean {
+  return Boolean(ev.datum && /^\d{4}-\d{2}-\d{2}$/.test(ev.datum));
+}
 
 /**
  * Prüft, ob eine Veranstaltung ein datiertes regionales Event (ohne WSDC) ist.
  */
 export function isDatedRegionalEvent(ev: Pick<WcsEvent, 'wsdc' | 'datum'>): boolean {
-  return !ev.wsdc && Boolean(ev.datum && /^\d{4}-\d{2}-\d{2}$/.test(ev.datum));
+  return !ev.wsdc && isDatedEvent(ev);
 }
 
 /**
- * Prüft, ob eine Veranstaltung eine eigene statische Detailseite (/events/<slug>/)
- * und einen Sitemap-Eintrag erhält: alle aktiven regionalen Angebote (datiert & fortlaufend, keine WSDC-Events).
+ * Prüft, ob eine Veranstaltung eine regionale (nicht-WSDC) Veranstaltung ist.
  */
 export function isIndexableRegionalEvent(ev: Pick<WcsEvent, 'wsdc'>): boolean {
   return !ev.wsdc;
+}
+
+/**
+ * Prüft, ob eine Veranstaltung eine eigene statische Detailseite (/events/<slug>/) erhält:
+ * alle aktiven Angebote (regional datiert & fortlaufend sowie alle WSDC-Festivals).
+ */
+export function hasEventDetailPage(ev: Pick<WcsEvent, 'titel'>): boolean {
+  return Boolean(ev && String(ev.titel || '').trim());
+}
+
+/**
+ * Prüft, ob eine statische Event-Detailseite indexiert (index, follow + sitemap.xml)
+ * oder nur zum Teilen mit noindex, follow ausgeliefert wird:
+ * - Alle aktiven regionalen Angebote -> index, follow
+ * - WSDC-Festivals im DACH-Raum (DE, AT, CH) -> index, follow
+ * - WSDC-Festivals im übrigen EU-Ausland -> noindex, follow (nicht in sitemap.xml)
+ */
+export function isIndexableEventPage(
+  ev: Pick<WcsEvent, 'wsdc'> &
+    Partial<Pick<WcsEvent, 'countryCode' | 'region' | 'regionLabel' | 'ort'>>,
+): boolean {
+  if (!ev.wsdc) return true;
+  return isDachCountryCode(resolveEventCountryCode(ev));
 }
 
 function slugifyDe(input: string): string {
@@ -42,7 +76,7 @@ function stableShortHash(str: string): string {
 }
 
 /**
- * Erzeugt einen deterministischen, lesbaren, kollisionsfreien URL-Slug für ein regionales Angebot.
+ * Erzeugt einen deterministischen, lesbaren, kollisionsfreien URL-Slug für ein Angebot.
  * - Datiert: "2026-12-19-wcs-party-hannover-k4m9x2"
  * - Fortlaufender Kurs: "kurs-wcs-level-1-paderborn-a1b2c3"
  * - Fortlaufendes Angebot/Social: "laufend-wcs-practice-lounge-braunschweig-d4e5f6"
@@ -74,7 +108,7 @@ export function getEventDetailPath(
     kategorie?: WcsEvent['kategorie'];
   },
 ): string | null {
-  if (!isIndexableRegionalEvent(ev)) return null;
+  if (!hasEventDetailPage(ev)) return null;
   return `/events/${buildEventSlug(ev)}/`;
 }
 
@@ -155,6 +189,13 @@ export function parseOfferFromPrice(
   return null;
 }
 
+function toSchemaCountryCode(countryCode: string): string {
+  const cc = String(countryCode || '').trim().toUpperCase();
+  if (cc === 'UK') return 'GB';
+  if (/^[A-Z]{2}$/.test(cc) && cc !== 'EU') return cc;
+  return 'DE';
+}
+
 /**
  * Erzeugt ein vollständiges Schema.org DanceEvent-Objekt für Rich Results.
  */
@@ -174,7 +215,7 @@ export function buildSingleDanceEventJsonLd(
   const address: Record<string, unknown> = {
     '@type': 'PostalAddress',
     addressLocality: cityName,
-    addressCountry: ev.countryCode && ev.countryCode !== 'EU' ? ev.countryCode : 'DE',
+    addressCountry: toSchemaCountryCode(resolveEventCountryCode(ev)),
   };
   if (ev.ort && ev.ort.toLowerCase() !== cityName.toLowerCase()) {
     address.streetAddress = ev.ort;
@@ -209,7 +250,9 @@ export function buildSingleDanceEventJsonLd(
     eventObj.endDate = ev.endDatum;
   }
 
-  const fallbackDesc = `${ev.titel} (${formatEventDateDisplay(ev)}) in ${cityName} – West Coast Swing Hannover & Region.`;
+  const fallbackDesc = ev.wsdc
+    ? `${ev.titel} (${formatEventDateDisplay(ev)}) in ${cityName} – West Coast Swing WSDC-Festival im Kalender von WCS Hannover.`
+    : `${ev.titel} (${formatEventDateDisplay(ev)}) in ${cityName} – West Coast Swing Hannover & Region.`;
   eventObj.description = ev.beschreibung || fallbackDesc;
 
   if (ev.veranstalter) {
@@ -229,8 +272,8 @@ export function buildSingleDanceEventJsonLd(
 }
 
 /**
- * Erzeugt das passende Schema.org JSON-LD für eine regionale Detailseite:
- * - Datiertes Event -> DanceEvent (inkl. startDate + TZ)
+ * Erzeugt das passende Schema.org JSON-LD für eine Event-Detailseite:
+ * - Datiertes Event (regional oder WSDC) -> DanceEvent (inkl. startDate + TZ)
  * - Fortlaufender Kurs ohne Datum -> Course + CourseInstance (ohne fehlerhaftes leeres startDate)
  * - Fortlaufende Party / Social ohne Datum -> EventSeries
  */
@@ -238,7 +281,7 @@ export function buildSingleEventDetailJsonLd(
   ev: WcsEvent,
   options?: { includeContext?: boolean },
 ): Record<string, unknown> {
-  if (isDatedRegionalEvent(ev)) {
+  if (isDatedEvent(ev)) {
     return buildSingleDanceEventJsonLd(ev, options);
   }
 
@@ -254,7 +297,7 @@ export function buildSingleEventDetailJsonLd(
   const address: Record<string, unknown> = {
     '@type': 'PostalAddress',
     addressLocality: cityName,
-    addressCountry: ev.countryCode && ev.countryCode !== 'EU' ? ev.countryCode : 'DE',
+    addressCountry: toSchemaCountryCode(resolveEventCountryCode(ev)),
   };
   if (ev.ort && ev.ort.toLowerCase() !== cityName.toLowerCase()) {
     address.streetAddress = ev.ort;
@@ -354,7 +397,9 @@ export function buildHomepageEventsJsonLd(events: readonly WcsEvent[]) {
 
 /**
  * Erzeugt die vollständige XML-Sitemap für /, /karte/, /kalender/, /bpm/
- * sowie alle aktiven regionalen Event- & Kurs-Detailseiten (/events/<slug>/, ohne WSDC).
+ * sowie alle indexierbaren Event-Detailseiten (/events/<slug>/):
+ * regionale Angebote (datiert & fortlaufend) + WSDC-Festivals im DACH-Raum (DE, AT, CH).
+ * EU-WSDC-Events außerhalb DACH erhalten noindex und bleiben bewusst außerhalb der Sitemap.
  */
 export function buildSitemapXml(events: readonly WcsEvent[], todayIso: string): string {
   const base = SITE_CONFIG.canonicalUrl.replace(/\/$/, '');
@@ -366,11 +411,11 @@ export function buildSitemapXml(events: readonly WcsEvent[], todayIso: string): 
   ];
 
   const eventUrls = events
-    .filter((ev) => isIndexableRegionalEvent(ev))
+    .filter((ev) => hasEventDetailPage(ev) && isIndexableEventPage(ev))
     .map((ev) => ({
       loc: `${base}/events/${buildEventSlug(ev)}/`,
-      changefreq: isDatedRegionalEvent(ev) ? 'weekly' : 'monthly',
-      priority: isDatedRegionalEvent(ev) ? '0.7' : '0.75',
+      changefreq: isDatedEvent(ev) ? 'weekly' : 'monthly',
+      priority: ev.wsdc ? '0.65' : isDatedEvent(ev) ? '0.7' : '0.75',
     }));
 
   const entries = [...staticUrls, ...eventUrls]

@@ -426,7 +426,7 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     expect(pageErrors).toEqual([]);
   });
 
-  test('Regionale Event-Detailseiten (/events/<slug>/) mit DanceEvent-JSON-LD & Sitemap (ohne WSDC) funktionieren', async ({
+  test('Event-Detailseiten (/events/<slug>/) für Regional & WSDC (DACH index, EU noindex) funktionieren', async ({
     page,
     request,
   }) => {
@@ -440,12 +440,13 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     const href = await firstDetailLink.getAttribute('href');
     expect(href).toMatch(/^\/events\/\d{4}-\d{2}-\d{2}-.+\/$/);
 
-    // 2. Detailseite aufrufen: Canonical, DanceEvent-JSON-LD, Soft-Navy & kein Überlauf
+    // 2. Detailseite aufrufen: Canonical, index, DanceEvent-JSON-LD, Soft-Navy & kein Überlauf
     await page.goto(href!, { waitUntil: 'domcontentloaded' });
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
       `https://www.wcs-hannover.de${href}`,
     );
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index, follow');
     await expect(page.locator('h1')).toBeVisible();
 
     const ldText = await page.locator('script[type="application/ld+json"]').first().innerText();
@@ -461,7 +462,7 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     }));
     expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth);
 
-    // 3. Sitemap enthält datierte Events & fortlaufende Kurse (/events/kurs-...), aber keine WSDC-Events
+    // 3. Sitemap enthält datierte Events & fortlaufende Kurse (/events/kurs-...)
     const sitemapRes = await request.get('/sitemap.xml');
     expect(sitemapRes.ok()).toBe(true);
     const sitemapXml = await sitemapRes.text();
@@ -474,12 +475,34 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     const courseLd = JSON.parse(courseLdText) as { '@graph': Array<Record<string, unknown>> };
     expect(courseLd['@graph'].some((n) => n['@type'] === 'Course')).toBe(true);
 
-    // 4. WSDC-Events haben keinen /events/-Detailseiten-Link auf der Karte
+    // 4. DACH-WSDC-Event: verlinkt auf /events/<slug>/, index, follow, ★ WSDC-Festival & in Sitemap
     await page.goto('/?wsdc=only&region=de', { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#veranstaltungen article').first()).toBeVisible({ timeout: 10_000 });
-    await expect(page.locator('#veranstaltungen article h3 a[href^="/events/"]')).toHaveCount(0);
+    const firstDeWsdcLink = page.locator('#veranstaltungen article h3 a[href^="/events/"]').first();
+    await expect(firstDeWsdcLink).toBeVisible({ timeout: 10_000 });
+    const deWsdcHref = await firstDeWsdcLink.getAttribute('href');
+    expect(deWsdcHref).toMatch(/^\/events\/\d{4}-\d{2}-\d{2}-.+\/$/);
+    expect(sitemapXml).toContain(`https://www.wcs-hannover.de${deWsdcHref}`);
 
-    // 5. Lokale 1200x630 OG-Bilder & WebSite SearchAction (Paket 3)
+    await page.goto(deWsdcHref!, { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index, follow');
+    await expect(page.locator('.badge')).toContainText('★ WSDC-Festival');
+    const wsdcDeLdText = await page.locator('script[type="application/ld+json"]').first().innerText();
+    const wsdcDeLd = JSON.parse(wsdcDeLdText) as { '@graph': Array<Record<string, unknown>> };
+    expect(wsdcDeLd['@graph'].some((n) => n['@type'] === 'DanceEvent')).toBe(true);
+
+    // 5. EU-WSDC-Event außerhalb DACH (z. B. London): Detailseite existiert mit noindex, follow & NICHT in Sitemap
+    await page.goto('/?wsdc=only&region=eu&q=London', { waitUntil: 'domcontentloaded' });
+    const firstEuWsdcLink = page.locator('#veranstaltungen article h3 a[href^="/events/"]').first();
+    await expect(firstEuWsdcLink).toBeVisible({ timeout: 10_000 });
+    const euWsdcHref = await firstEuWsdcLink.getAttribute('href');
+    expect(euWsdcHref).toMatch(/^\/events\/\d{4}-\d{2}-\d{2}-.+\/$/);
+    expect(sitemapXml).not.toContain(`https://www.wcs-hannover.de${euWsdcHref}`);
+
+    await page.goto(euWsdcHref!, { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow');
+    await expect(page.locator('.badge')).toContainText('★ WSDC-Festival');
+
+    // 6. Lokale 1200x630 OG-Bilder & WebSite SearchAction (Paket 3)
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
       'content',

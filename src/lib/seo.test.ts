@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { renderStaticEventDetailHtml } from './eventPageTemplate.ts';
 import {
   buildEventSlug,
   buildEventStartDateIso,
@@ -7,7 +8,9 @@ import {
   buildSitemapXml,
   getBerlinOffsetForDate,
   getEventDetailPath,
+  hasEventDetailPage,
   isDatedRegionalEvent,
+  isIndexableEventPage,
   isIndexableRegionalEvent,
   parseOfferFromPrice,
 } from './seo.ts';
@@ -42,13 +45,53 @@ function makeEvent(overrides: Partial<WcsEvent> = {}): WcsEvent {
   };
 }
 
-describe('seo helpers (Paket 2)', () => {
-  it('indexes all active regional offerings (dated & ongoing) and excludes WSDC events', () => {
-    expect(isIndexableRegionalEvent(makeEvent())).toBe(true);
-    expect(isIndexableRegionalEvent(makeEvent({ datum: '', kategorie: 'kurs' }))).toBe(true);
-    expect(isDatedRegionalEvent(makeEvent({ datum: '', kategorie: 'kurs' }))).toBe(false);
-    expect(isIndexableRegionalEvent(makeEvent({ wsdc: true }))).toBe(false);
-    expect(getEventDetailPath(makeEvent({ wsdc: true }))).toBeNull();
+describe('seo helpers (Paket 2 + WSDC Option 2)', () => {
+  it('builds detail pages for all active offerings, indexes regional + DACH WSDC, and marks non-DACH EU WSDC as noindex', () => {
+    const regional = makeEvent();
+    const ongoing = makeEvent({ datum: '', kategorie: 'kurs' });
+    const wsdcDe = makeEvent({
+      id: 'wsdc-de',
+      wsdc: true,
+      titel: 'Swing Creation Hamburg',
+      region: 'hamburg',
+      regionLabel: 'Hamburg · ~155 km',
+      countryCode: 'DE',
+    });
+    const wsdcCh = makeEvent({
+      id: 'wsdc-ch',
+      wsdc: true,
+      titel: 'Swiss Open WCS',
+      region: 'geneva',
+      regionLabel: 'Genf (CH) · ~835 km',
+      ort: 'Genf (Schweiz)',
+      countryCode: 'DE',
+    });
+    const wsdcUk = makeEvent({
+      id: 'wsdc-uk',
+      wsdc: true,
+      titel: 'New Years Swing Fling',
+      region: 'london',
+      regionLabel: 'London (UK) · ~890 km',
+      ort: 'London (Vereinigtes Königreich)',
+      countryCode: 'DE',
+    });
+
+    expect(isIndexableRegionalEvent(regional)).toBe(true);
+    expect(isIndexableRegionalEvent(ongoing)).toBe(true);
+    expect(isDatedRegionalEvent(ongoing)).toBe(false);
+    expect(isIndexableRegionalEvent(wsdcDe)).toBe(false);
+
+    expect(hasEventDetailPage(regional)).toBe(true);
+    expect(hasEventDetailPage(wsdcDe)).toBe(true);
+    expect(hasEventDetailPage(wsdcUk)).toBe(true);
+    expect(getEventDetailPath(wsdcDe)).toMatch(/^\/events\/2026-12-19-swing-creation-hamburg-/);
+    expect(getEventDetailPath(wsdcUk)).toMatch(/^\/events\/2026-12-19-new-years-swing-fling-london-/);
+
+    expect(isIndexableEventPage(regional)).toBe(true);
+    expect(isIndexableEventPage(ongoing)).toBe(true);
+    expect(isIndexableEventPage(wsdcDe)).toBe(true);
+    expect(isIndexableEventPage(wsdcCh)).toBe(true);
+    expect(isIndexableEventPage(wsdcUk)).toBe(false);
   });
 
   it('builds deterministic German URL-safe slugs for dated, ongoing courses, and recurring socials', () => {
@@ -92,7 +135,7 @@ describe('seo helpers (Paket 2)', () => {
     expect(parseOfferFromPrice('auf Anfrage', 'https://wcs-hannover.de/')).toBeNull();
   });
 
-  it('generates DanceEvent for dated events, Course for ongoing courses, and EventSeries for recurring socials', () => {
+  it('generates DanceEvent for dated regional & WSDC events, Course for ongoing courses, and EventSeries for recurring socials', () => {
     const ev = makeEvent();
     const ld = buildSingleDanceEventJsonLd(ev, { includeContext: true });
     expect(ld['@type']).toBe('DanceEvent');
@@ -105,6 +148,25 @@ describe('seo helpers (Paket 2)', () => {
       latitude: 52.38,
       longitude: 9.74,
     });
+
+    const wsdcUkLd = buildSingleEventDetailJsonLd(
+      makeEvent({
+        id: 'wsdc-uk-1',
+        wsdc: true,
+        titel: 'New Years Swing Fling',
+        datum: '2026-12-30',
+        endDatum: '2027-01-03',
+        uhrzeit: '',
+        region: 'london',
+        regionLabel: 'London (UK) · ~890 km',
+        ort: 'London (Vereinigtes Königreich)',
+        countryCode: 'DE',
+      }),
+    );
+    expect(wsdcUkLd['@type']).toBe('DanceEvent');
+    expect(wsdcUkLd.endDate).toBe('2027-01-03');
+    const ukAddress = (wsdcUkLd.location as Record<string, unknown>).address as Record<string, unknown>;
+    expect(ukAddress.addressCountry).toBe('GB');
 
     const courseLd = buildSingleEventDetailJsonLd(
       makeEvent({ id: 'k-1', datum: '', kategorie: 'kurs', titel: 'WCS Kurs Fortlaufend' }),
@@ -120,11 +182,77 @@ describe('seo helpers (Paket 2)', () => {
     expect(seriesLd.startDate).toBeUndefined();
   });
 
-  it('generates sitemap.xml containing core pages + all regional offerings (dated & ongoing, no WSDC)', () => {
+  it('renders WSDC detail HTML with index for DACH, noindex for EU, WSDC badge, and WSDC deep links', () => {
+    const wsdcDe = makeEvent({
+      id: 'wsdc-de-1',
+      wsdc: true,
+      kategorie: 'festival',
+      titel: 'Swing Creation Hamburg 2027',
+      datum: '2027-08-26',
+      endDatum: '2027-08-29',
+      uhrzeit: '',
+      region: 'hamburg',
+      regionLabel: 'Hamburg · ~155 km',
+      ort: 'Hamburg',
+      countryCode: 'DE',
+    });
+    const wsdcEu = makeEvent({
+      id: 'wsdc-fr-1',
+      wsdc: true,
+      kategorie: 'festival',
+      titel: 'French Open WCS',
+      datum: '2027-05-01',
+      endDatum: '2027-05-04',
+      uhrzeit: '',
+      region: 'paris',
+      regionLabel: 'Paris (FR) · ~775 km',
+      ort: 'Paris (Frankreich)',
+      countryCode: 'FR',
+    });
+
+    const htmlDe = renderStaticEventDetailHtml(wsdcDe, [wsdcDe, wsdcEu]);
+    expect(htmlDe).toContain('<meta name="robots" content="index, follow" />');
+    expect(htmlDe).toContain('★ WSDC-Festival');
+    expect(htmlDe).toContain('class="card card-wsdc"');
+    expect(htmlDe).toContain('data-umami-event-wsdc="ja"');
+    expect(htmlDe).toContain('/karte/?wsdc=only&amp;region=de&amp;city=hamburg#event-wsdc-de-1');
+
+    const htmlEu = renderStaticEventDetailHtml(wsdcEu, [wsdcDe, wsdcEu]);
+    expect(htmlEu).toContain('<meta name="robots" content="noindex, follow" />');
+    expect(htmlEu).toContain('★ WSDC-Festival');
+    expect(htmlEu).toContain('/karte/?wsdc=only&amp;region=eu&amp;city=paris#event-wsdc-fr-1');
+  });
+
+  it('generates sitemap.xml with core pages + regional offerings + DACH WSDC, excluding EU non-DACH WSDC', () => {
     const xml = buildSitemapXml(
       [
         makeEvent({ id: 'reg-1' }),
-        makeEvent({ id: 'wsdc-1', wsdc: true, titel: 'German Open' }),
+        makeEvent({
+          id: 'wsdc-de',
+          wsdc: true,
+          titel: 'German Open',
+          region: 'berlin',
+          regionLabel: 'Berlin · ~285 km',
+          countryCode: 'DE',
+        }),
+        makeEvent({
+          id: 'wsdc-at',
+          wsdc: true,
+          titel: 'SwingVester',
+          region: 'wels',
+          regionLabel: 'Wels (AT) · ~675 km',
+          ort: 'Wels (Österreich)',
+          countryCode: 'AT',
+        }),
+        makeEvent({
+          id: 'wsdc-fr',
+          wsdc: true,
+          titel: 'French Open',
+          region: 'paris',
+          regionLabel: 'Paris (FR) · ~775 km',
+          ort: 'Paris (Frankreich)',
+          countryCode: 'FR',
+        }),
         makeEvent({ id: 'undated-1', datum: '', kategorie: 'kurs', titel: 'WCS Fortlaufend' }),
       ],
       '2026-12-15',
@@ -133,8 +261,10 @@ describe('seo helpers (Paket 2)', () => {
     expect(xml).toContain('https://www.wcs-hannover.de/karte/</loc>');
     expect(xml).toContain('https://www.wcs-hannover.de/kalender/</loc>');
     expect(xml).toContain('https://www.wcs-hannover.de/bpm/</loc>');
-    expect(xml).toContain('https://www.wcs-hannover.de/events/2026-12-19-');
+    expect(xml).toContain('https://www.wcs-hannover.de/events/2026-12-19-wcs-weihnachts-party-hannover-');
     expect(xml).toContain('https://www.wcs-hannover.de/events/kurs-wcs-fortlaufend-');
-    expect(xml).not.toContain('german-open');
+    expect(xml).toContain('german-open');
+    expect(xml).toContain('swingvester');
+    expect(xml).not.toContain('french-open');
   });
 });

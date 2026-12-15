@@ -1,5 +1,6 @@
 import { useRef } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
+import { buildGoogleMapsDirectionsUrl, buildGoogleMapsPlaceUrl } from '../lib/calendar.ts';
 import { CATEGORY_COLORS } from '../lib/config.ts';
 import { formatEventDateDisplay, getEventLinks } from '../lib/events.ts';
 import { getCategoryLabel } from '../lib/filter.ts';
@@ -26,21 +27,69 @@ function CategoryBadge({ ev }: { ev: WcsEvent }) {
   );
 }
 
+function HighlightGeoActions({ ev }: { ev: WcsEvent }) {
+  const wsdcFlag = ev.wsdc ? 'ja' : 'nein';
+  const mapsPlaceUrl = buildGoogleMapsPlaceUrl(ev);
+  const mapsDirUrl = buildGoogleMapsDirectionsUrl(ev);
+  const pillClass =
+    'inline-flex items-center px-1.5 py-0.5 rounded-md bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-[11px] font-semibold text-wcsNavy-700 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors';
+
+  return (
+    <span class="inline-flex flex-wrap items-center gap-1 align-middle">
+      <a
+        href={mapsPlaceUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-hero-geo="maps"
+        onClick={() => trackUmamiEvent('Google Maps (Highlight)', { wsdc: wsdcFlag })}
+        class={pillClass}
+      >
+        Google Maps ↗
+      </a>
+      <a
+        href={mapsDirUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-hero-geo="route"
+        onClick={() =>
+          trackUmamiEvent('Google Maps (Route)', { bereich: 'Highlight', wsdc: wsdcFlag })
+        }
+        class={pillClass}
+      >
+        Route ↗
+      </a>
+    </span>
+  );
+}
+
 function WhereWho({ ev, stacked = false }: { ev: WcsEvent; stacked?: boolean }) {
   const parts = [ev.ort, ev.veranstalter].filter(Boolean);
-  if (parts.length === 0) return null;
   if (stacked) {
     return (
-      <div class="text-[11px] text-wcsNavy-700 dark:text-slate-300 space-y-0.5">
-        {ev.ort && <p>📍 {ev.ort}</p>}
+      <div class="text-[11px] text-wcsNavy-700 dark:text-slate-300 space-y-1">
+        {ev.ort ? (
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span class="inline-flex items-start gap-1 min-w-0">
+              <span aria-hidden="true" class="shrink-0">
+                📍
+              </span>
+              <span class="break-words">{ev.ort}</span>
+            </span>
+            <HighlightGeoActions ev={ev} />
+          </div>
+        ) : (
+          <HighlightGeoActions ev={ev} />
+        )}
         {ev.veranstalter && <p>👥 {ev.veranstalter}</p>}
       </div>
     );
   }
+  if (parts.length === 0) return <HighlightGeoActions ev={ev} />;
   return (
-    <p class="text-[11px] text-wcsNavy-700 dark:text-slate-300 leading-snug">
-      📍 {parts.join(' · ')}
-    </p>
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-wcsNavy-700 dark:text-slate-300 leading-snug">
+      <span class="break-words">📍 {parts.join(' · ')}</span>
+      <HighlightGeoActions ev={ev} />
+    </div>
   );
 }
 

@@ -34,7 +34,7 @@ Starte bei Bedarf einen lokalen statischen Server (z. B. `py -m http.server 8080
 4. **Soft-Navy Hellmodus & Dunkelmodus:**
    * Umschalter oben rechts wechselt sauber zwischen Soft-Navy-Hellmodus (kein grelles `#FFFFFF` auf Karten/Body, pinker Hero-Schimmer sichtbar) und Dunkelmodus.
    * Alle 4 BPM-Buttons zeigen die pinke EKG-Linie.
-5. **Desktop-Layout (~1280 px):** Links Monatskalender + OpenStreetMap-Event-Karte (Fokus & Dimming, Pins sichtbar), rechts Veranstaltungsliste mit einheitlichem `Zum Kalender ▾`-Auswahlmenü (`Apple Kalender (.ics)` / `Google Kalender ↗`, auch im Hero-Highlight und im Karten-Popup; schließt bei Außenklick & `Escape`) sowie den kompakten Geo-Pills `Karte`, `Maps ↗` und `Route ↗`.
+5. **Desktop-Layout (~1280 px):** Links Monatskalender + OpenStreetMap-Event-Karte (Fokus & Dimming, Pins sichtbar), rechts Veranstaltungsliste mit einheitlichem `Zum Kalender ▾`-Auswahlmenü (`Apple Kalender (.ics)` / `Google Kalender ↗`, auch im Hero-Highlight und im Karten-Popup; schließt bei Außenklick & `Escape`), den kompakten Geo-Pills `Google Maps ↗` und `Route ↗` im Hero-Highlight sowie `Karte`, `Maps ↗` und `Route ↗` an Event-Cards.
 6. **Smartphone-Viewport (~390 px Breite):**
    * Kein horizontales Überlaufen (`scrollWidth <= clientWidth`), Header-Buttons inkl. Menü-Button bleiben komplett im Viewport.
    * Hinweisbox startet kompakt mit pinkem Balken links und klappt über „Mehr Infos & Korrekturen“ auf und wieder zu.

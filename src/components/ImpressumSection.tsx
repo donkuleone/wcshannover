@@ -51,20 +51,20 @@ export function ImpressumSection() {
       id="impressum"
       class="py-12 sm:py-16 bg-wcsNavy-100 dark:bg-wcsNavy-950/80 border-t border-wcsNavy-200 dark:border-slate-800 scroll-mt-24"
     >
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Linke Spalte: Impressum & Datenschutz */}
-          <div class="lg:col-span-7 space-y-5">
-            <div class="space-y-1">
-              <span class="text-xs font-bold uppercase tracking-wider text-wcsPink-500">
-                Rechtliches &amp; Transparenz
-              </span>
-              <h2 class="text-2xl font-extrabold text-wcsNavy-900 dark:text-white">
-                Impressum &amp; Kontakt
-              </h2>
-            </div>
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <div class="space-y-1">
+          <span class="text-xs font-bold uppercase tracking-wider text-wcsPink-500">
+            Rechtliches &amp; Transparenz
+          </span>
+          <h2 class="text-2xl font-extrabold text-wcsNavy-900 dark:text-white">
+            Impressum &amp; Kontakt
+          </h2>
+        </div>
 
-            <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 shadow-sm p-6 space-y-4 text-xs sm:text-sm text-wcsNavy-700 dark:text-slate-300 leading-relaxed">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+          {/* Linke Spalte: Impressum & Datenschutz */}
+          <div class="lg:col-span-7">
+            <div class="h-full rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 shadow-sm p-6 space-y-4 text-xs sm:text-sm text-wcsNavy-700 dark:text-slate-300 leading-relaxed">
               <div>
                 <h3 class="font-bold text-wcsNavy-900 dark:text-white mb-1">
                   Angaben &amp; redaktionell Verantwortlicher gemäß § 5 DDG und § 18 Abs. 2 MStV
@@ -125,7 +125,7 @@ export function ImpressumSection() {
 
           {/* Rechte Spalte: Kontaktformular */}
           <div class="lg:col-span-5">
-            <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-6 space-y-4 shadow-sm">
+            <div class="h-full flex flex-col justify-between rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-6 space-y-4 shadow-sm">
               <div>
                 <h3 class="text-lg font-extrabold text-wcsNavy-900 dark:text-white">
                   Direkte Nachricht senden

@@ -648,4 +648,47 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
 
     expect(pageErrors).toEqual([]);
   });
+
+  test('Community-Song-Player nutzt verifizierte Playlist-Songs & öffnet Spotify im Playlist-Kontext', async ({
+    page,
+  }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+    await page.route('https://p.scdn.co/**', (route) => route.abort());
+
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+
+    // Playlist-JSON direkt prüfen
+    const playlistData = await page.evaluate(async () => {
+      const res = await fetch('/data/playlist.json');
+      return (await res.json()) as {
+        playlistId: string;
+        tracks: Array<{ id: string; title: string }>;
+      };
+    });
+    expect(playlistData.playlistId).toBe('2zIRu8PJjS73QEYPZwy9LO');
+    expect(playlistData.tracks.length).toBeGreaterThan(0);
+
+    // Mini-Player öffnen
+    await page.locator('#random-song-btn').click();
+    const player = page.locator('#community-song-player');
+    await expect(player).toBeVisible({ timeout: 10_000 });
+
+    const spotifyLink = page.locator('#random-song-spotify-link');
+    await expect(spotifyLink).toBeVisible();
+    const href = await spotifyLink.getAttribute('href');
+    expect(href).toMatch(
+      /^https:\/\/open\.spotify\.com\/track\/[A-Za-z0-9]+\?context=spotify:playlist:2zIRu8PJjS73QEYPZwy9LO$/,
+    );
+    expect(href).not.toContain('%3A');
+
+    // Der verlinkte Track stammt garantiert aus der geladenen Community-Playlist
+    const trackIdMatch = href?.match(/\/track\/([A-Za-z0-9]+)\?/);
+    expect(trackIdMatch).not.toBeNull();
+    const matchingTrack = playlistData.tracks.find((t) => t.id === trackIdMatch![1]);
+    expect(matchingTrack).toBeDefined();
+    await expect(player).toContainText(matchingTrack!.title);
+
+    expect(pageErrors).toEqual([]);
+  });
 });

@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { SITE_CONFIG } from '../lib/config.ts';
 import {
+  buildSpotifyPlaylistTrackUrl,
+  extractVerifiedPlaylistTracks,
   pickRandomTrack,
   type PlaylistPayload,
   type PlaylistTrack,
@@ -39,8 +41,11 @@ export function CommunitySongPlayer({ actionRef }: CommunitySongPlayerProps) {
     fetch('/data/playlist.json', { cache: 'no-cache' })
       .then((res) => (res.ok ? (res.json() as Promise<PlaylistPayload>) : null))
       .then((data) => {
-        if (cancelled || !data || !Array.isArray(data.tracks)) return;
-        setTracks(data.tracks.filter((t) => Boolean(t.previewUrl)));
+        if (cancelled) return;
+        const verified = extractVerifiedPlaylistTracks(data, SITE_CONFIG.spotifyPlaylistId);
+        if (verified.length > 0) {
+          setTracks(verified);
+        }
       })
       .catch(() => {
         /* Fallback beim Klick */
@@ -93,9 +98,7 @@ export function CommunitySongPlayer({ actionRef }: CommunitySongPlayerProps) {
       const res = await fetch('/data/playlist.json', { cache: 'no-cache' });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = (await res.json()) as PlaylistPayload;
-      const pool = (Array.isArray(data.tracks) ? data.tracks : []).filter((t) =>
-        Boolean(t.previewUrl),
-      );
+      const pool = extractVerifiedPlaylistTracks(data, SITE_CONFIG.spotifyPlaylistId);
       setTracks(pool);
       const next = pickRandomTrack(pool, currentTrack?.id);
       if (!next) {
@@ -155,7 +158,13 @@ export function CommunitySongPlayer({ actionRef }: CommunitySongPlayerProps) {
   }
 
   const progressPct = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
-  const trackUrl = currentTrack ? `https://open.spotify.com/track/${currentTrack.id}` : '';
+  const trackUrl = currentTrack
+    ? buildSpotifyPlaylistTrackUrl(
+        currentTrack.id,
+        SITE_CONFIG.spotifyPlaylistId,
+        SITE_CONFIG.spotifyPlaylistUrl,
+      )
+    : '';
 
   return (
     <div class={currentTrack || error ? 'pt-1' : ''}>
@@ -246,10 +255,11 @@ export function CommunitySongPlayer({ actionRef }: CommunitySongPlayerProps) {
                 <span>Nächster</span>
               </button>
               <a
+                id="random-song-spotify-link"
                 href={trackUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                title="Diesen Song komplett in Spotify öffnen"
+                title="Diesen Song in der WCS-Hannover-Playlist auf Spotify öffnen"
                 onClick={() => {
                   audioRef.current?.pause();
                   setIsPlaying(false);

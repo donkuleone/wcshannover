@@ -49,8 +49,14 @@ async function main() {
   }
 
   const nextData = JSON.parse(match[1]);
-  const trackList =
-    nextData?.props?.pageProps?.state?.data?.entity?.trackList ?? [];
+  const entity = nextData?.props?.pageProps?.state?.data?.entity;
+  const expectedUri = `spotify:playlist:${PLAYLIST_ID}`;
+  if (entity?.id !== PLAYLIST_ID || entity?.uri !== expectedUri) {
+    throw new Error(
+      `[sync-playlist] Unerwartete Spotify-Entity (id=${String(entity?.id)}, uri=${String(entity?.uri)}) – erwartet ${expectedUri}.`,
+    );
+  }
+  const trackList = Array.isArray(entity.trackList) ? entity.trackList : [];
 
   const tracks = [];
   const seen = new Set();

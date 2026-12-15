@@ -53,6 +53,12 @@
     "query": "Böcklerstraße 219a, 38102 Braunschweig",
     "updatedAt": "2026-12-14"
   },
+  "braunschweig|braunschweiger tsc (btsc), saal 3, böcklerstraße 219a, 38102 braunschweig": {
+    "lat": 52.250048,
+    "lng": 10.531584,
+    "query": "Böcklerstraße 219a, 38102 Braunschweig",
+    "updatedAt": "2026-12-15"
+  },
   "braunschweig|let's dance e.v. (4. og), wolfenbütteler str. 31a, 38102 braunschweig": {
     "lat": 52.249799,
     "lng": 10.530656,
@@ -63,6 +69,12 @@
     "lat": 52.278734,
     "lng": 10.54104,
     "query": "Franz-Liszt-Straße 34, 38106 Braunschweig",
+    "updatedAt": "2026-12-15"
+  },
+  "bremen|sportturm universität bremen (rsg bs), universitäts-boulevard 18, 28359 bremen": {
+    "lat": 53.108005,
+    "lng": 8.852604,
+    "query": "Universitäts-Boulevard 18, 28359 Bremen",
     "updatedAt": "2026-12-15"
   },
   "bremen|tanzarena city (3. etage, saal 1), bremen": {
@@ -143,6 +155,12 @@
     "query": "Vikingsgatan 7, 411 04 Göteborg, Göteborg (SE)",
     "updatedAt": "2026-12-15"
   },
+  "hamburg|adtv tanzschule fun & dance, cuxhavener str. 344, 21149 hamburg": {
+    "lat": 53.473281,
+    "lng": 9.852387,
+    "query": "Cuxhavener Str. 344, 21149 Hamburg",
+    "updatedAt": "2026-12-15"
+  },
   "hamburg|casino der elbe-werkstätten, südring 38, 22303 hamburg": {
     "lat": 53.591404,
     "lng": 10.019137,
@@ -203,6 +221,18 @@
     "query": "Kehrwieder 5, 20457 Hamburg",
     "updatedAt": "2026-12-15"
   },
+  "hameln|adtv tanzschule für sie, baustraße 48, 31785 hameln": {
+    "lat": 52.105385,
+    "lng": 9.360106,
+    "query": "Baustraße 48, 31785 Hameln",
+    "updatedAt": "2026-12-15"
+  },
+  "hameln|klüthotel hameln, klütturm 1, 31787 hameln": {
+    "lat": 52.09477,
+    "lng": 9.339039,
+    "query": "Klütturm 1, 31787 Hameln",
+    "updatedAt": "2026-12-15"
+  },
   "hannover|adtv tanzschule familie bothe – tanzhaus, podbielskistraße 299b, 30655 hannover": {
     "lat": 52.405503,
     "lng": 9.794793,
@@ -245,6 +275,12 @@
     "query": "Bahnhofsplatz 7, 31134 Hildesheim",
     "updatedAt": "2026-12-14"
   },
+  "hildesheim|taktwerk (tanzhaus hildesheim), marie-wagenknecht-straße 16 (eingang oldekopstraße 14), 31134 hildesheim": {
+    "lat": 52.157415,
+    "lng": 9.949366,
+    "query": "Marie-Wagenknecht-Straße 16, 31134 Hildesheim",
+    "updatedAt": "2026-12-15"
+  },
   "kassel|rot-weiss-klub kassel e.v., damaschkestraße 10, 34121 kassel": {
     "lat": 51.295521,
     "lng": 9.483023,
@@ -279,6 +315,18 @@
     "lat": 51.965515,
     "lng": 7.600188,
     "query": "Domagkstraße 61, 48149 Münster",
+    "updatedAt": "2026-12-15"
+  },
+  "muenster|sportzentrum hochschulsport münster, horstmarer landweg 86b, 48149 münster": {
+    "lat": 51.97248,
+    "lng": 7.596821,
+    "query": "Horstmarer Landweg 86b, 48149 Münster",
+    "updatedAt": "2026-12-15"
+  },
+  "muenster|tanzschule wichtrup, aegidiistraße 14, 48143 münster": {
+    "lat": 51.959565,
+    "lng": 7.623149,
+    "query": "Aegidiistraße 14, 48143 Münster",
     "updatedAt": "2026-12-15"
   },
   "neustadt|tanzcentrum kressler, marktstraße 26–27, 31535 neustadt am rübenberge": {

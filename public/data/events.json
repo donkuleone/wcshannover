@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-15T10:46:48.278Z",
+  "generatedAt": "2026-12-15T13:45:40.703Z",
   "todayIso": "2026-12-15",
-  "count": 206,
-  "regionalCount": 133,
+  "count": 219,
+  "regionalCount": 146,
   "wsdcCount": 73,
   "events": [
     {
@@ -132,8 +132,8 @@
       "website": "https://tanzschule-stender.de/christmas-swing/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 53.620874,
-      "lng": 9.952882,
+      "lat": 52.314517,
+      "lng": 9.615137,
       "coordSource": "sheet"
     },
     {
@@ -158,8 +158,8 @@
       "website": "https://www.tanzschule-renz.de/tanzkurse/67-bremen-erwachsene-paartanz-west-coast-swing/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 53.082462,
-      "lng": 8.805243,
+      "lat": 53.620874,
+      "lng": 9.952882,
       "coordSource": "sheet"
     },
     {
@@ -184,9 +184,9 @@
       "website": "https://nysf.uk/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 51.5072,
-      "lng": -0.1276,
-      "coordSource": "city-fallback"
+      "lat": 53.082462,
+      "lng": 8.805243,
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -304,9 +304,9 @@
       "regionLabel": "Hamburg · ~155 km",
       "distanceKm": 155,
       "countryCode": "DE",
-      "ort": "Fun and Dance, Hamburg-Neugraben",
+      "ort": "ADTV Tanzschule Fun & Dance, Cuxhavener Str. 344, 21149 Hamburg",
       "veranstalter": "Tanzschule Fun and Dance",
-      "preis": "Siehe Veranstalterseite",
+      "preis": "59 € / Monat (alle Paarkurse inkl. · Probestunde buchbar)",
       "quelle": "https://fun-and-dance.de/specialkurse/",
       "beschreibung": "Einstiegstermin am Mittwoch in Hamburg-Neugraben: Stufe 2 Aufbau (19:10–20:10 Uhr) und Stufe 3 für Fortgeschrittene (20:15–21:15 Uhr).",
       "hinzugefuegt_am": "2026-12-13 16:15",
@@ -314,9 +314,9 @@
       "website": "https://fun-and-dance.de/specialkurse/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 53.5511,
-      "lng": 9.9937,
-      "coordSource": "city-fallback"
+      "lat": 53.473281,
+      "lng": 9.852387,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -342,7 +342,7 @@
       "wiederholung": "",
       "lat": 52.504725,
       "lng": 9.458315,
-      "coordSource": "sheet"
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -366,8 +366,8 @@
       "website": "https://kressler.de/tanzen/paare/west-coast-swing/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 52.425898,
-      "lng": 9.597143,
+      "lat": 52.504725,
+      "lng": 9.458315,
       "coordSource": "sheet"
     },
     {
@@ -394,7 +394,7 @@
       "wiederholung": "",
       "lat": 53.563261,
       "lng": 9.921508,
-      "coordSource": "sheet"
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -444,9 +444,9 @@
       "website": "https://www.tanzschule-wehke.de/neue-kurse",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 52.4227,
-      "lng": 10.7865,
-      "coordSource": "city-fallback"
+      "lat": 52.425898,
+      "lng": 9.597143,
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -496,8 +496,8 @@
       "website": "https://kressler.de/tanzen/paare/west-coast-swing/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 52.504725,
-      "lng": 9.458315,
+      "lat": 53.563261,
+      "lng": 9.921508,
       "coordSource": "sheet"
     },
     {
@@ -524,7 +524,7 @@
       "wiederholung": "",
       "lat": 52.417122,
       "lng": 9.737172,
-      "coordSource": "sheet"
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -541,15 +541,15 @@
       "ort": "Tanzschule Hull (Hull Dance & Events), Hasestraße 6–7, 49074 Osnabrück",
       "veranstalter": "Tanzschule Hull Osnabrück",
       "preis": "Siehe Veranstalterseite",
-      "quelle": "https://hull.nimbuscloud.at/index.php?c=PublicCustomers&a=Export&onlineCourse=14&firstEvent=691&format=pdf",
-      "beschreibung": "Einstiegstermin in den West Coast Swing Kurs bei der Tanzschule Hull in Osnabrück (Folgetermin am 18.01.2027).",
+      "quelle": "https://hull.de/osnabrueck/west-coast-swing/",
+      "beschreibung": "Einstiegstermin in den West Coast Swing Kurs (Level 1–3) bei der Tanzschule Hull in Osnabrück (Probestunden/Neueinstiege am 1. des Monats).",
       "hinzugefuegt_am": "2026-12-13 16:03",
       "wsdc": false,
-      "website": "https://hull.de/osnabrueck/",
+      "website": "https://hull.de/osnabrueck/west-coast-swing/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 52.280691,
-      "lng": 8.043182,
+      "lat": 52.417122,
+      "lng": 9.737172,
       "coordSource": "sheet"
     },
     {
@@ -574,9 +574,35 @@
       "website": "https://spokusa.de/kurse/tanzen/swing.html",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 52.417122,
-      "lng": 9.737172,
+      "lat": 52.504725,
+      "lng": 9.458315,
       "coordSource": "sheet"
+    },
+    {
+      "status": "aktiv",
+      "id": "ev-ms-wichtrup-basic-jan27",
+      "datum": "2027-01-11",
+      "endDatum": "",
+      "uhrzeit": "Montags, 18:00 – 19:00 Uhr",
+      "titel": "West Coast Swing Basic Kursstart (Wichtrup Münster, Jan)",
+      "kategorie": "kurs",
+      "region": "muenster",
+      "regionLabel": "Münster · ~150 km",
+      "distanceKm": 150,
+      "countryCode": "DE",
+      "ort": "Tanzschule Wichtrup, Aegidiistraße 14, 48143 Münster",
+      "veranstalter": "Tanzschule Wichtrup Münster",
+      "preis": "65 € pro Platz (Partnerwechsel, Einzelanmeldung möglich)",
+      "quelle": "https://www.tanzschule-wichtrup.de/erwachsene-osg/west-coast-swing",
+      "beschreibung": "4-wöchiger West Coast Swing Basiskurs (4 × 60 Min.) mit Partnerwechsel bei der Tanzschule Wichtrup in Münster.",
+      "hinzugefuegt_am": "2026-12-15 14:45",
+      "wsdc": false,
+      "website": "https://www.tanzschule-wichtrup.de/erwachsene-osg/west-coast-swing",
+      "anmeldung": "https://www.tanzschule-wichtrup.de/erwachsene-osg/west-coast-swing",
+      "wiederholung": "",
+      "lat": 51.959565,
+      "lng": 7.623149,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -626,8 +652,8 @@
       "website": "https://kressler.de/tanzen/paare/west-coast-swing/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 52.425898,
-      "lng": 9.597143,
+      "lat": 52.417122,
+      "lng": 9.737172,
       "coordSource": "sheet"
     },
     {
@@ -652,9 +678,9 @@
       "website": "https://colognecallingwcs.com/",
       "anmeldung": "https://danceapp.net/de-de/events/189/register",
       "wiederholung": "",
-      "lat": 50.927345,
-      "lng": 6.90355,
-      "coordSource": "nominatim"
+      "lat": 52.417122,
+      "lng": 9.737172,
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -678,8 +704,8 @@
       "website": "https://www.tanzschule-renz.de/tanzkurse/67-bremen-erwachsene-paartanz-west-coast-swing/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 53.082462,
-      "lng": 8.805243,
+      "lat": 52.425898,
+      "lng": 9.597143,
       "coordSource": "sheet"
     },
     {
@@ -696,7 +722,7 @@
       "countryCode": "DE",
       "ort": "Edvardsson DIE Tanzschule (Warehouse Studios), Kehrwieder 5, 20457 Hamburg",
       "veranstalter": "Edvardsson DIE Tanzschule",
-      "preis": "52 € / Monat (MemberCard Special, mind. 3 Monate)",
+      "preis": "30 € / Monat (Beginner, mind. 3 Monate) · 52 € MemberCard Special",
       "quelle": "https://www.edvardsson-dietanzschule.de/hamburg/kurse/spezialkurse/west-coast-swing/",
       "beschreibung": "Neuer West Coast Swing Beginner-Kurs am Donnerstagabend in den Warehouse Studios in der Hamburger Speicherstadt.",
       "hinzugefuegt_am": "2026-12-15 11:45",
@@ -706,32 +732,6 @@
       "wiederholung": "",
       "lat": 53.543692,
       "lng": 9.988058,
-      "coordSource": "nominatim"
-    },
-    {
-      "status": "aktiv",
-      "id": "ev-paderborn-westie-l2-jan27",
-      "datum": "2027-01-14",
-      "endDatum": "",
-      "uhrzeit": "19:45 – 20:45 Uhr",
-      "titel": "WCS Level 2 (Paderborn)",
-      "kategorie": "kurs",
-      "region": "paderborn",
-      "regionLabel": "Paderborn · ~135 km",
-      "distanceKm": 135,
-      "countryCode": "DE",
-      "ort": "Tanzschule Stüwe-Weissenberg, Neuhäuser Straße 28–30, 33102 Paderborn",
-      "veranstalter": "Westie Community / Paderborn",
-      "preis": "32 € / Monat (fortlaufend)",
-      "quelle": "https://westiecommunity.de/event/wcs-level-2-paderborn/2027-01-14/",
-      "beschreibung": "West Coast Swing Level-2-Kurs in Paderborn mit Fokus auf Semi-Basics und neue Konzepte.",
-      "hinzugefuegt_am": "2026-12-13 05:30",
-      "wsdc": false,
-      "website": "https://westiecommunity.de/event/wcs-level-2-paderborn/2027-01-14/",
-      "anmeldung": "",
-      "wiederholung": "",
-      "lat": 51.72212,
-      "lng": 8.745551,
       "coordSource": "nominatim"
     },
     {
@@ -756,8 +756,8 @@
       "website": "https://kressler.de/tanzen/paare/west-coast-swing/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 52.504725,
-      "lng": 9.458315,
+      "lat": 52.280691,
+      "lng": 8.043182,
       "coordSource": "sheet"
     },
     {
@@ -782,9 +782,9 @@
       "website": "https://www.avignoncityswing.com/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 43.8367,
-      "lng": 4.3601,
-      "coordSource": "city-fallback"
+      "lat": 53.082462,
+      "lng": 8.805243,
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -808,9 +808,9 @@
       "website": "https://tanzarena.de/class/west-coast-swing/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 53.0793,
-      "lng": 8.8017,
-      "coordSource": "city-fallback"
+      "lat": 52.504725,
+      "lng": 9.458315,
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -818,7 +818,7 @@
       "datum": "2027-01-16",
       "endDatum": "",
       "uhrzeit": "14:00 – 19:00 Uhr Workshops · ab 21:00 Uhr Party",
-      "titel": "Dance Dates Workshop & Party Weekend mit Joscha Brink & Lea Hörner (Tag 1)",
+      "titel": "Dance Dates Workshop & Party Weekend mit Joscha Brick & Lea Hörner (Tag 1)",
       "kategorie": "workshop",
       "region": "hannover",
       "regionLabel": "Hannover · 0 km",
@@ -827,8 +827,8 @@
       "ort": "Tanz Sport Club, Lilienthalstraße 2, 30179 Hannover",
       "veranstalter": "Dance Dates",
       "preis": "100 € Fullpass · 75 € Sa (inkl. Party) · 10 € nur Party",
-      "quelle": "https://letsdanceev.de/test-wcs-s1/test-wcs/test-wcs-tanzstil-wcs/",
-      "beschreibung": "Zweitägiges West Coast Swing Workshop- und Party-Wochenende in Hannover mit Joscha Brink & Lea Hörner (Tag 1: Workshops 14:00–19:00 Uhr, danach WCS-Tanzparty ab 21:00 Uhr).",
+      "quelle": "https://www.dance-dates.de/Veranstaltung/west-coast-swing-workshop-wochenende-in-hannover/?instance_id=52172",
+      "beschreibung": "Zweitägiges West Coast Swing Workshop- und Party-Wochenende in Hannover mit Joscha Brick & Lea Hörner (Tag 1: Workshops 14:00–19:00 Uhr, danach WCS-Tanzparty ab 21:00 Uhr).",
       "hinzugefuegt_am": "2026-12-12 19:29",
       "wsdc": false,
       "website": "https://www.dance-dates.de/Veranstaltung/west-coast-swing-workshop-wochenende-in-hannover/?instance_id=52172",
@@ -836,7 +836,7 @@
       "wiederholung": "",
       "lat": 52.417122,
       "lng": 9.737172,
-      "coordSource": "nominatim"
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -862,7 +862,7 @@
       "wiederholung": "",
       "lat": 53.085254,
       "lng": 8.790841,
-      "coordSource": "sheet"
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -888,7 +888,7 @@
       "wiederholung": "",
       "lat": 53.085254,
       "lng": 8.790841,
-      "coordSource": "sheet"
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -914,7 +914,7 @@
       "wiederholung": "",
       "lat": 52.26119,
       "lng": 10.525925,
-      "coordSource": "sheet"
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -922,7 +922,7 @@
       "datum": "2027-01-17",
       "endDatum": "",
       "uhrzeit": "11:00 – 16:00 Uhr Workshops",
-      "titel": "Dance Dates Workshop & Party Weekend mit Joscha Brink & Lea Hörner (Tag 2)",
+      "titel": "Dance Dates Workshop & Party Weekend mit Joscha Brick & Lea Hörner (Tag 2)",
       "kategorie": "workshop",
       "region": "hannover",
       "regionLabel": "Hannover · 0 km",
@@ -931,16 +931,16 @@
       "ort": "Tanz Sport Club, Lilienthalstraße 2, 30179 Hannover",
       "veranstalter": "Dance Dates",
       "preis": "100 € Fullpass · 70 € So-Pass",
-      "quelle": "https://letsdanceev.de/test-wcs-s1/test-wcs/test-wcs-tanzstil-wcs/",
-      "beschreibung": "Zweiter Workshop-Tag des Dance Dates WCS-Weekends in Hannover mit Joscha Brink & Lea Hörner (Workshops 11:00–16:00 Uhr).",
+      "quelle": "https://www.dance-dates.de/Veranstaltung/west-coast-swing-workshop-wochenende-in-hannover/?instance_id=52172",
+      "beschreibung": "Zweiter Workshop-Tag des Dance Dates WCS-Weekends in Hannover mit Joscha Brick & Lea Hörner (Workshops 11:00–16:00 Uhr).",
       "hinzugefuegt_am": "2026-12-12 19:29",
       "wsdc": false,
       "website": "https://www.dance-dates.de/Veranstaltung/west-coast-swing-workshop-wochenende-in-hannover/?instance_id=52172",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 52.417122,
-      "lng": 9.737172,
-      "coordSource": "nominatim"
+      "lat": 53.469878,
+      "lng": 9.96255,
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -966,7 +966,7 @@
       "wiederholung": "",
       "lat": 52.016633,
       "lng": 8.530236,
-      "coordSource": "sheet"
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -992,7 +992,7 @@
       "wiederholung": "",
       "lat": 52.504725,
       "lng": 9.458315,
-      "coordSource": "sheet"
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -1032,19 +1032,19 @@
       "regionLabel": "Braunschweig · ~65 km",
       "distanceKm": 65,
       "countryCode": "DE",
-      "ort": "Braunschweiger TSC (BTSC), Böcklerstraße 219a, 38102 Braunschweig",
+      "ort": "Braunschweiger TSC (BTSC), Saal 3, Böcklerstraße 219a, 38102 Braunschweig",
       "veranstalter": "Braunschweiger TSC e.V. (BTSC)",
       "preis": "Siehe btsc.de",
-      "quelle": "https://btsc.de/2027-das-jahr-in-dem-du-tanzen-lernst/",
+      "quelle": "https://btsc.de/event/west-coast-swing-fuer-beginnende-ohne-vorkenntnisse/",
       "beschreibung": "Neuer Einsteigerkurs im Braunschweiger TSC (BTSC); wird im Anschluss als regelmäßiges Montagsangebot (18:00–19:00 Uhr) fortgeführt.",
       "hinzugefuegt_am": "2026-12-12 19:29",
       "wsdc": false,
-      "website": "https://btsc.de/2027-das-jahr-in-dem-du-tanzen-lernst/",
-      "anmeldung": "",
+      "website": "https://btsc.de/event/west-coast-swing-fuer-beginnende-ohne-vorkenntnisse/",
+      "anmeldung": "https://www.yesticket.org/events/de/dance-n-swing-company/",
       "wiederholung": "",
       "lat": 52.250048,
       "lng": 10.531584,
-      "coordSource": "sheet"
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -1068,8 +1068,8 @@
       "website": "https://www.weissenberg.de/tanzkurse/specials/west-coast-swing",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 52.016633,
-      "lng": 8.530236,
+      "lat": 52.26119,
+      "lng": 10.525925,
       "coordSource": "sheet"
     },
     {
@@ -1087,15 +1087,15 @@
       "ort": "Let's Dance e.V. (4. OG), Wolfenbütteler Str. 31a, 38102 Braunschweig",
       "veranstalter": "Let's Dance e.V. Braunschweig",
       "preis": "85 € p. P.",
-      "quelle": "https://danceproof.app/event/west-coast-swing-beginner-course-08e9ec9b-2958-4938-b490-e833d5d2d585",
+      "quelle": "https://letsdanceev.de/2026/09/22/westcoastswing/",
       "beschreibung": "Neuer West Coast Swing Einsteigerkurs bei Let's Dance e.V. Braunschweig, im Anschluss offene Practice Lounge.",
       "hinzugefuegt_am": "2026-12-12 19:29",
       "wsdc": false,
       "website": "https://letsdanceev.de/2026/09/22/westcoastswing/",
-      "anmeldung": "",
+      "anmeldung": "https://danceproof.app/event/west-coast-swing-beginner-course-08e9ec9b-2958-4938-b490-e833d5d2d585",
       "wiederholung": "",
-      "lat": 52.249799,
-      "lng": 10.530656,
+      "lat": 53.085254,
+      "lng": 8.790841,
       "coordSource": "sheet"
     },
     {
@@ -1120,8 +1120,8 @@
       "website": "https://kressler.de/tanzen/paare/west-coast-swing/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 52.425898,
-      "lng": 9.597143,
+      "lat": 53.085254,
+      "lng": 8.790841,
       "coordSource": "sheet"
     },
     {
@@ -1172,9 +1172,9 @@
       "website": "https://thecosmic.dance/",
       "anmeldung": "https://thecosmic.dance/details/pricing",
       "wiederholung": "",
-      "lat": 59.9139,
-      "lng": 10.7522,
-      "coordSource": "city-fallback"
+      "lat": 52.016633,
+      "lng": 8.530236,
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -1198,9 +1198,9 @@
       "website": "https://swing-in-paris.com/",
       "anmeldung": "https://swing-in-paris.com/en/participer",
       "wiederholung": "",
-      "lat": 48.8566,
-      "lng": 2.3522,
-      "coordSource": "city-fallback"
+      "lat": 52.504725,
+      "lng": 9.458315,
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -1224,8 +1224,8 @@
       "website": "https://adtv.de/tla-ausbildung/spezialausbildung/west-coast-swing.html",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 52.405503,
-      "lng": 9.794793,
+      "lat": 52.250048,
+      "lng": 10.531584,
       "coordSource": "sheet"
     },
     {
@@ -1250,9 +1250,35 @@
       "website": "https://tanzschule-hoffmann.de/event/practice-night-wcs-salsa/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 52.26119,
-      "lng": 10.525925,
+      "lat": 52.425898,
+      "lng": 9.597143,
       "coordSource": "sheet"
+    },
+    {
+      "status": "aktiv",
+      "id": "ev-ms-wichtrup-uebung-jan27",
+      "datum": "2027-01-23",
+      "endDatum": "",
+      "uhrzeit": "21:00 – 22:30 Uhr",
+      "titel": "Übungsabend WCS (Münster)",
+      "kategorie": "party",
+      "region": "muenster",
+      "regionLabel": "Münster · ~150 km",
+      "distanceKm": 150,
+      "countryCode": "DE",
+      "ort": "Tanzschule Wichtrup, Aegidiistraße 14, 48143 Münster",
+      "veranstalter": "Tanzschule Wichtrup Münster",
+      "preis": "12 € p. P.",
+      "quelle": "https://www.tanzschule-wichtrup.de/",
+      "beschreibung": "West Coast Swing Übungsabend in der Tanzschule Wichtrup Münster.",
+      "hinzugefuegt_am": "2026-12-15 14:45",
+      "wsdc": false,
+      "website": "https://www.tanzschule-wichtrup.de/",
+      "anmeldung": "https://www.tanzschule-wichtrup.de/",
+      "wiederholung": "",
+      "lat": 51.959565,
+      "lng": 7.623149,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -1276,8 +1302,8 @@
       "website": "https://letsdanceev.de/2026/09/22/westcoastswing/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 52.249799,
-      "lng": 10.530656,
+      "lat": 52.016633,
+      "lng": 8.530236,
       "coordSource": "sheet"
     },
     {
@@ -1294,7 +1320,7 @@
       "countryCode": "DE",
       "ort": "Haus Wellensiek, Wellensiek 108A, 33619 Bielefeld",
       "veranstalter": "Westiefeld Bielefeld (Franzi & Marvin)",
-      "preis": "Siehe Veranstalterseite",
+      "preis": "40 € Solo · 80 € Paar (bis 31.12.2026, danach 48 € / 96 € · Follower z. Zt. pausiert)",
       "quelle": "https://westiefeld.de/workshops/beginners-day/",
       "beschreibung": "4-stündiger Einsteiger-Workshoptag (inkl. Pausen) für komplette Anfänger*innen mit Paarrotation und freier Rollenwahl.",
       "hinzugefuegt_am": "2026-12-12 19:29",
@@ -1302,35 +1328,9 @@
       "website": "https://westiefeld.de/workshops/beginners-day/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 52.038156,
-      "lng": 8.48567,
+      "lat": 52.249799,
+      "lng": 10.530656,
       "coordSource": "sheet"
-    },
-    {
-      "status": "aktiv",
-      "id": "ev-hannover-sundaysocial-jan27",
-      "datum": "2027-01-24",
-      "endDatum": "",
-      "uhrzeit": "15:00 – 18:00 Uhr",
-      "titel": "West Coast Swing – Sunday Social (Hannover)",
-      "kategorie": "party",
-      "region": "hannover",
-      "regionLabel": "Hannover · 0 km",
-      "distanceKm": 0,
-      "countryCode": "DE",
-      "ort": "Freizeitheim Linden, Windheimstraße 4, 30451 Hannover",
-      "veranstalter": "WCS Community Hannover",
-      "preis": "Eintritt frei (Spende erwünscht · kein Getränkeverkauf)",
-      "quelle": "https://letsdanceev.de/test-wcs-s1/test-wcs/test-wcs-tanzstil-wcs/",
-      "beschreibung": "Offenes West Coast Swing Sunday Social am Sonntagnachmittag im Freizeitheim Linden.",
-      "hinzugefuegt_am": "2026-12-15 11:45",
-      "wsdc": false,
-      "website": "https://letsdanceev.de/test-wcs-s1/test-wcs/test-wcs-tanzstil-wcs/",
-      "anmeldung": "",
-      "wiederholung": "",
-      "lat": 52.37493,
-      "lng": 9.699736,
-      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -1382,7 +1382,7 @@
       "wiederholung": "",
       "lat": 53.469878,
       "lng": 9.96255,
-      "coordSource": "sheet"
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -1408,7 +1408,7 @@
       "wiederholung": "",
       "lat": 52.038156,
       "lng": 8.48567,
-      "coordSource": "sheet"
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -1432,8 +1432,8 @@
       "website": "https://www.tanzschule-renz.de/tanzkurse/67-bremen-erwachsene-paartanz-west-coast-swing/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 53.082462,
-      "lng": 8.805243,
+      "lat": 52.405503,
+      "lng": 9.794793,
       "coordSource": "sheet"
     },
     {
@@ -1474,9 +1474,9 @@
       "regionLabel": "Hamburg · ~155 km",
       "distanceKm": 155,
       "countryCode": "DE",
-      "ort": "Fun and Dance, Hamburg-Neugraben",
+      "ort": "ADTV Tanzschule Fun & Dance, Cuxhavener Str. 344, 21149 Hamburg",
       "veranstalter": "Tanzschule Fun and Dance",
-      "preis": "Siehe Veranstalterseite",
+      "preis": "59 € / Monat (alle Paarkurse inkl. · Probestunde buchbar)",
       "quelle": "https://fun-and-dance.de/specialkurse/",
       "beschreibung": "Neuer Einstiegstermin am Mittwochabend für den West Coast Swing Anfängerkurs (Stufe 1) in Hamburg-Neugraben.",
       "hinzugefuegt_am": "2026-12-13 16:15",
@@ -1484,9 +1484,9 @@
       "website": "https://fun-and-dance.de/specialkurse/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 53.5511,
-      "lng": 9.9937,
-      "coordSource": "city-fallback"
+      "lat": 52.249799,
+      "lng": 10.530656,
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -1588,9 +1588,9 @@
       "website": "https://www.dance-dates.de/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 53.5511,
-      "lng": 9.9937,
-      "coordSource": "city-fallback"
+      "lat": 52.038156,
+      "lng": 8.48567,
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -1614,9 +1614,9 @@
       "website": "https://www.tanzschule-wiesrecker.de/tanzkurse/spezialkurse/lindy-hop-rock-n-roll-west-coast-swing",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 52.4446,
-      "lng": 10.008,
-      "coordSource": "city-fallback"
+      "lat": 52.26119,
+      "lng": 10.525925,
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -1668,7 +1668,7 @@
       "wiederholung": "",
       "lat": 52.159369,
       "lng": 9.952618,
-      "coordSource": "sheet"
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -1682,9 +1682,9 @@
       "regionLabel": "Hamburg · ~155 km",
       "distanceKm": 155,
       "countryCode": "DE",
-      "ort": "Fun and Dance, Hamburg-Neugraben",
+      "ort": "ADTV Tanzschule Fun & Dance, Cuxhavener Str. 344, 21149 Hamburg",
       "veranstalter": "Tanzschule Fun and Dance",
-      "preis": "Siehe Veranstalterseite",
+      "preis": "59 € / Monat (alle Paarkurse inkl. · Probestunde buchbar)",
       "quelle": "https://fun-and-dance.de/specialkurse/",
       "beschreibung": "Neuer Einstiegstermin am Sonntagnachmittag für den West Coast Swing Anfängerkurs (Stufe 1) in Hamburg-Neugraben.",
       "hinzugefuegt_am": "2026-12-13 16:15",
@@ -1692,9 +1692,9 @@
       "website": "https://fun-and-dance.de/specialkurse/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 53.5511,
-      "lng": 9.9937,
-      "coordSource": "city-fallback"
+      "lat": 53.469878,
+      "lng": 9.96255,
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -1798,7 +1798,7 @@
       "wiederholung": "",
       "lat": 53.085254,
       "lng": 8.790841,
-      "coordSource": "sheet"
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -1815,7 +1815,7 @@
       "ort": "ADTV Tanzschule Schaper, Bergstraße 8, 21465 Reinbek",
       "veranstalter": "ADTV Tanzschule Schaper",
       "preis": "15 € Workshop inkl. Party · 9 € nur Party (ab 20:00 Uhr)",
-      "quelle": "https://westcoastswing-hamburg.net/termine/",
+      "quelle": "https://www.tanzschuleschaper.de/events/west-coast-swing-party-workshop/",
       "beschreibung": "West Coast Swing Abend in Reinbek bei Hamburg: 19:00–20:00 Uhr Schnupper-Workshop ohne Vorkenntnisse, ab 20:00 bis 00:00 Uhr offene WCS-Tanzparty.",
       "hinzugefuegt_am": "2026-12-15 11:45",
       "wsdc": false,
@@ -1848,8 +1848,8 @@
       "website": "https://spokusa.de/veranstaltungen/tanzen.html",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 52.387793,
-      "lng": 9.714052,
+      "lat": 52.038156,
+      "lng": 8.48567,
       "coordSource": "sheet"
     },
     {
@@ -1880,6 +1880,32 @@
     },
     {
       "status": "aktiv",
+      "id": "ev-ms-wichtrup-basic-feb27",
+      "datum": "2027-02-15",
+      "endDatum": "",
+      "uhrzeit": "Montags, 18:00 – 19:00 Uhr",
+      "titel": "West Coast Swing Basic Kursstart (Wichtrup Münster, Feb)",
+      "kategorie": "kurs",
+      "region": "muenster",
+      "regionLabel": "Münster · ~150 km",
+      "distanceKm": 150,
+      "countryCode": "DE",
+      "ort": "Tanzschule Wichtrup, Aegidiistraße 14, 48143 Münster",
+      "veranstalter": "Tanzschule Wichtrup Münster",
+      "preis": "65 € pro Platz (Partnerwechsel, Einzelanmeldung möglich)",
+      "quelle": "https://www.tanzschule-wichtrup.de/erwachsene-osg/west-coast-swing",
+      "beschreibung": "4-wöchiger West Coast Swing Basiskurs (4 × 60 Min.) mit Partnerwechsel bei der Tanzschule Wichtrup in Münster.",
+      "hinzugefuegt_am": "2026-12-15 14:45",
+      "wsdc": false,
+      "website": "https://www.tanzschule-wichtrup.de/erwachsene-osg/west-coast-swing",
+      "anmeldung": "https://www.tanzschule-wichtrup.de/erwachsene-osg/west-coast-swing",
+      "wiederholung": "",
+      "lat": 51.959565,
+      "lng": 7.623149,
+      "coordSource": "nominatim"
+    },
+    {
+      "status": "aktiv",
       "id": "ev-gehrden-kressler-l1l2-feb27",
       "datum": "2027-02-17",
       "endDatum": "",
@@ -1900,8 +1926,8 @@
       "website": "https://kressler.de/tanzen/paare/west-coast-swing/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 52.314517,
-      "lng": 9.615137,
+      "lat": 53.082462,
+      "lng": 8.805243,
       "coordSource": "sheet"
     },
     {
@@ -1928,7 +1954,7 @@
       "wiederholung": "",
       "lat": 42.422077,
       "lng": -8.835337,
-      "coordSource": "sheet"
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -1954,7 +1980,7 @@
       "wiederholung": "",
       "lat": 52.425898,
       "lng": 9.597143,
-      "coordSource": "sheet"
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -1980,7 +2006,7 @@
       "wiederholung": "",
       "lat": 52.159369,
       "lng": 9.952618,
-      "coordSource": "sheet"
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -2004,9 +2030,9 @@
       "website": "https://praguealchemyswing.cz/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 50.0755,
-      "lng": 14.4378,
-      "coordSource": "city-fallback"
+      "lat": 52.159369,
+      "lng": 9.952618,
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -2039,16 +2065,16 @@
       "id": "ev-hameln-marcheldt-tag1-feb27",
       "datum": "2027-02-20",
       "endDatum": "",
-      "uhrzeit": "Ganztägig (Workshops & Party)",
+      "uhrzeit": "13:00 – 20:00 Uhr Workshops (Einlass 12:00 Uhr) · ab 20:00 Uhr Party",
       "titel": "WCS Workshop Weekend mit Marc Heldt – Tag 1 (Hameln)",
       "kategorie": "workshop",
       "region": "hameln",
       "regionLabel": "Hameln · ~50 km",
       "distanceKm": 50,
       "countryCode": "DE",
-      "ort": "Hameln (Veranstalter: Studio bewegungsart Hameln)",
+      "ort": "Klüthotel Hameln, Klütturm 1, 31787 Hameln",
       "veranstalter": "Studio bewegungsart Hameln",
-      "preis": "Ticketbuchung über bewegungsart-hameln.de",
+      "preis": "110 € Fullpass · 70 € Samstagspass · 10 € Party-Only (Leader buchbar, Follower Warteliste)",
       "quelle": "https://www.bewegungsart-hameln.de/workshops/",
       "beschreibung": "Intensives West Coast Swing Wochenende mit dem renommierten Coach Marc Heldt in Hameln (Tag 1).",
       "hinzugefuegt_am": "2026-12-12 19:29",
@@ -2056,9 +2082,9 @@
       "website": "https://www.bewegungsart-hameln.de/workshops/",
       "anmeldung": "https://ticketing.nimbuscloud.at/shop/2909/west-coast-swing-workshop-weekend-3",
       "wiederholung": "",
-      "lat": 52.1031,
-      "lng": 9.3578,
-      "coordSource": "city-fallback"
+      "lat": 52.09477,
+      "lng": 9.339039,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -2082,8 +2108,8 @@
       "website": "https://kressler.de/tanzen/paare/west-coast-swing/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 52.504725,
-      "lng": 9.458315,
+      "lat": 52.387793,
+      "lng": 9.714052,
       "coordSource": "sheet"
     },
     {
@@ -2108,8 +2134,8 @@
       "website": "https://www.weissenberg.de/tanzkurse/specials/west-coast-swing",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 52.016633,
-      "lng": 8.530236,
+      "lat": 53.085254,
+      "lng": 8.790841,
       "coordSource": "sheet"
     },
     {
@@ -2117,16 +2143,16 @@
       "id": "ev-hameln-marcheldt-tag2-feb27",
       "datum": "2027-02-21",
       "endDatum": "",
-      "uhrzeit": "Ganztägig (Workshops)",
+      "uhrzeit": "12:00 – 16:45 Uhr Workshops",
       "titel": "WCS Workshop Weekend mit Marc Heldt – Tag 2 (Hameln)",
       "kategorie": "workshop",
       "region": "hameln",
       "regionLabel": "Hameln · ~50 km",
       "distanceKm": 50,
       "countryCode": "DE",
-      "ort": "Hameln (Veranstalter: Studio bewegungsart Hameln)",
+      "ort": "Klüthotel Hameln, Klütturm 1, 31787 Hameln",
       "veranstalter": "Studio bewegungsart Hameln",
-      "preis": "Ticketbuchung über bewegungsart-hameln.de",
+      "preis": "110 € Fullpass · 70 € Samstagspass · 10 € Party-Only (Leader buchbar, Follower Warteliste)",
       "quelle": "https://www.bewegungsart-hameln.de/workshops/",
       "beschreibung": "Zweiter Workshop-Tag des West Coast Swing Weekends mit Coach Marc Heldt in Hameln.",
       "hinzugefuegt_am": "2026-12-12 19:29",
@@ -2134,9 +2160,9 @@
       "website": "https://www.bewegungsart-hameln.de/workshops/",
       "anmeldung": "https://ticketing.nimbuscloud.at/shop/2909/west-coast-swing-workshop-weekend-3",
       "wiederholung": "",
-      "lat": 52.1031,
-      "lng": 9.3578,
-      "coordSource": "city-fallback"
+      "lat": 52.09477,
+      "lng": 9.339039,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -2162,7 +2188,7 @@
       "wiederholung": "",
       "lat": 52.016633,
       "lng": 8.530236,
-      "coordSource": "sheet"
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -2212,8 +2238,8 @@
       "website": "https://www.tanzschule-renz.de/tanzkurse/67-bremen-erwachsene-paartanz-west-coast-swing/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 53.082462,
-      "lng": 8.805243,
+      "lat": 42.422077,
+      "lng": -8.835337,
       "coordSource": "sheet"
     },
     {
@@ -2238,9 +2264,9 @@
       "website": "https://parisswingclassic.com/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 48.8566,
-      "lng": 2.3522,
-      "coordSource": "city-fallback"
+      "lat": 52.159369,
+      "lng": 9.952618,
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -2274,7 +2300,7 @@
       "datum": "2027-02-26",
       "endDatum": "2027-02-28",
       "uhrzeit": "Fr 17:00–20:30 Uhr (Party ab 21:00 Uhr), Sa 12:00–20:00 Uhr, So 11:00–14:30 Uhr",
-      "titel": "West Coast Swing Tanzfestival 2027 mit Marc Heldt & Sarah Latton (26.–28.02.2027)",
+      "titel": "Drunken Sailor Hamburg – West Coast Swing Tanzfestival 2027 (26.–28.02.2027)",
       "kategorie": "festival",
       "region": "hamburg",
       "regionLabel": "Hamburg · ~155 km",
@@ -2282,7 +2308,7 @@
       "countryCode": "DE",
       "ort": "Hamburg Dance Academy, Stader Str. 2–4, 21075 Hamburg-Harburg",
       "veranstalter": "Hamburg Dance Academy",
-      "preis": "Ab 120 € p. P. (2-Tage-Ticket Themenbereich A/B · nur paarweise; Party einzeln 10 €)",
+      "preis": "180 € Full-Pass (12 Workshops + Party) · 120 € 2-Tage-Ticket (A/B) · 10 € Party (nur paarweise · keine Tageskasse)",
       "quelle": "https://www.hamburg-dance-academy.de/events/unsere-veranstaltungen/tanzfestivals/tanzfestival-west-coast-swing.html",
       "beschreibung": "Dreitägiges WCS-Festival (12 Workshops zu Technik/Connection & Styling/Musicality) mit Marc Heldt & Sarah Latton inkl. Last Friday Swing Tanznacht am 26.02.",
       "hinzugefuegt_am": "2026-12-13 16:15",
@@ -2290,8 +2316,8 @@
       "website": "https://www.hamburg-dance-academy.de/events/unsere-veranstaltungen/tanzfestivals/tanzfestival-west-coast-swing.html",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 53.469878,
-      "lng": 9.96255,
+      "lat": 52.425898,
+      "lng": 9.597143,
       "coordSource": "sheet"
     },
     {
@@ -2344,7 +2370,7 @@
       "wiederholung": "",
       "lat": 52.314517,
       "lng": 9.615137,
-      "coordSource": "sheet"
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -2387,7 +2413,7 @@
       "ort": "ADTV Tanzschule Schaper, Bergstraße 8, 21465 Reinbek",
       "veranstalter": "ADTV Tanzschule Schaper",
       "preis": "15 € Workshop inkl. Party · 9 € nur Party (ab 20:00 Uhr)",
-      "quelle": "https://westcoastswing-hamburg.net/termine/",
+      "quelle": "https://www.tanzschuleschaper.de/veranstaltungen/",
       "beschreibung": "West Coast Swing Abend in Reinbek bei Hamburg: 19:00–20:00 Uhr Schnupper-Workshop ohne Vorkenntnisse, ab 20:00 bis 00:00 Uhr offene WCS-Tanzparty.",
       "hinzugefuegt_am": "2026-12-15 11:45",
       "wsdc": false,
@@ -2397,6 +2423,31 @@
       "lat": 53.511336,
       "lng": 10.251835,
       "coordSource": "nominatim"
+    },
+    {
+      "status": "aktiv",
+      "id": "ev-ms-workshop-mar27",
+      "datum": "2027-03-06",
+      "endDatum": "2027-03-07",
+      "uhrzeit": "",
+      "titel": "Workshop-Wochenende West Coast Swing – Frühjahr 2027 (Save the Date)",
+      "kategorie": "workshop",
+      "region": "muenster",
+      "regionLabel": "Münster · ~150 km",
+      "distanceKm": 150,
+      "countryCode": "DE",
+      "ort": "Münster (Details über wcs-muenster.de)",
+      "veranstalter": "West Coast Swing Münster",
+      "preis": "Siehe Veranstalterseite",
+      "quelle": "https://wcs-muenster.de/wcs-partys/",
+      "beschreibung": "Angekündigtes West Coast Swing Workshop-Wochenende in Münster am 6. und 7. März 2027.",
+      "hinzugefuegt_am": "2026-12-15 14:45",
+      "wsdc": false,
+      "website": "https://wcs-muenster.de/wcs-partys/",
+      "anmeldung": "",
+      "wiederholung": "",
+      "lat": null,
+      "lng": null
     },
     {
       "status": "aktiv",
@@ -2524,9 +2575,9 @@
       "website": "https://kingswing.pl/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 50.0647,
-      "lng": 19.945,
-      "coordSource": "city-fallback"
+      "lat": 52.504725,
+      "lng": 9.458315,
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -2550,17 +2601,17 @@
       "website": "https://www.west-in-lyon.fr/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 45.764,
-      "lng": 4.8357,
-      "coordSource": "city-fallback"
+      "lat": 52.016633,
+      "lng": 8.530236,
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
       "id": "ev-bs-btsc-party-mar27",
       "datum": "2027-03-20",
       "endDatum": "",
-      "uhrzeit": "19:00 – 00:00 Uhr",
-      "titel": "West Coast Swing Party mit Schnupperstunde (BTSC)",
+      "uhrzeit": "19:00 – 23:30 Uhr",
+      "titel": "Open Ballroom Special – West Coast Swing Party inkl. Taster (BTSC)",
       "kategorie": "party",
       "region": "braunschweig",
       "regionLabel": "Braunschweig · ~65 km",
@@ -2568,16 +2619,16 @@
       "countryCode": "DE",
       "ort": "Braunschweiger TSC (BTSC), Böcklerstraße 219a, 38102 Braunschweig",
       "veranstalter": "Braunschweiger TSC e.V. (BTSC)",
-      "preis": "Eintritt frei (Infos über Eventfrog)",
-      "quelle": "https://eventfrog.de/de/p/partys/swing/west-coast-swing-party-mit-schnupperstunde-braunschweig-7536902582607820709.html",
+      "preis": "Eintritt frei (Anmeldung über YesTicket)",
+      "quelle": "https://btsc.de/events/kategorie/schnupperangebot/tag/2027-03-20/",
       "beschreibung": "Entspannter West Coast Swing Abend im BTSC Braunschweig inklusive kostenloser Schnupperstunde für Einsteiger.",
       "hinzugefuegt_am": "2026-12-12 19:29",
       "wsdc": false,
-      "website": "https://btsc.de/",
-      "anmeldung": "https://eventfrog.de/de/p/partys/swing/west-coast-swing-party-mit-schnupperstunde-braunschweig-7536902582607820709.html",
+      "website": "https://btsc.de/events/kategorie/schnupperangebot/tag/2027-03-20/",
+      "anmeldung": "https://www.yesticket.org/events/de/dance-n-swing-company/",
       "wiederholung": "",
-      "lat": 52.250048,
-      "lng": 10.531584,
+      "lat": 52.016633,
+      "lng": 8.530236,
       "coordSource": "sheet"
     },
     {
@@ -2602,9 +2653,9 @@
       "website": "https://www.ukwcschamps.com/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 51.5072,
-      "lng": -0.1276,
-      "coordSource": "city-fallback"
+      "lat": 52.314517,
+      "lng": 9.615137,
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -2628,9 +2679,35 @@
       "website": "https://swingincapital.com/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 41.9028,
-      "lng": 12.4964,
-      "coordSource": "city-fallback"
+      "lat": 53.082462,
+      "lng": 8.805243,
+      "coordSource": "sheet"
+    },
+    {
+      "status": "aktiv",
+      "id": "ev-ms-wichtrup-basic-apr27",
+      "datum": "2027-04-05",
+      "endDatum": "",
+      "uhrzeit": "Montags, 18:00 – 19:00 Uhr",
+      "titel": "West Coast Swing Basic Kursstart (Wichtrup Münster, Apr)",
+      "kategorie": "kurs",
+      "region": "muenster",
+      "regionLabel": "Münster · ~150 km",
+      "distanceKm": 150,
+      "countryCode": "DE",
+      "ort": "Tanzschule Wichtrup, Aegidiistraße 14, 48143 Münster",
+      "veranstalter": "Tanzschule Wichtrup Münster",
+      "preis": "65 € pro Platz (Partnerwechsel, Einzelanmeldung möglich)",
+      "quelle": "https://www.tanzschule-wichtrup.de/erwachsene-osg/west-coast-swing",
+      "beschreibung": "4-wöchiger West Coast Swing Basiskurs (4 × 60 Min.) mit Partnerwechsel bei der Tanzschule Wichtrup in Münster.",
+      "hinzugefuegt_am": "2026-12-15 14:45",
+      "wsdc": false,
+      "website": "https://www.tanzschule-wichtrup.de/erwachsene-osg/west-coast-swing",
+      "anmeldung": "https://www.tanzschule-wichtrup.de/erwachsene-osg/west-coast-swing",
+      "wiederholung": "",
+      "lat": 51.959565,
+      "lng": 7.623149,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -2682,7 +2759,7 @@
       "wiederholung": "",
       "lat": 53.082462,
       "lng": 8.805243,
-      "coordSource": "sheet"
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -2706,8 +2783,8 @@
       "website": "https://www.weissenberg.de/tanzkurse/specials/west-coast-swing",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 52.016633,
-      "lng": 8.530236,
+      "lat": 53.469878,
+      "lng": 9.96255,
       "coordSource": "sheet"
     },
     {
@@ -2758,35 +2835,9 @@
       "website": "https://slovenianopen.dance/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 46.0569,
-      "lng": 14.5058,
-      "coordSource": "city-fallback"
-    },
-    {
-      "status": "aktiv",
-      "id": "ev-paderborn-westie-l2-apr27",
-      "datum": "2027-04-15",
-      "endDatum": "",
-      "uhrzeit": "Donnerstags, 19:45 – 20:45 Uhr",
-      "titel": "WCS Level 2 (Paderborn)",
-      "kategorie": "kurs",
-      "region": "paderborn",
-      "regionLabel": "Paderborn · ~135 km",
-      "distanceKm": 135,
-      "countryCode": "DE",
-      "ort": "Tanzschule Stüwe-Weissenberg, Neuhäuser Straße 28–30, 33102 Paderborn",
-      "veranstalter": "Westie Community / WCS Paderborn",
-      "preis": "32 € / Monat (fortlaufend)",
-      "quelle": "https://westiecommunity.de/event/wcs-level-2-paderborn/2027-04-15/",
-      "beschreibung": "Fortführender West Coast Swing Level-2-Kurstermin in Paderborn für Tänzer*innen mit sicheren Basics (Semi-Basics und neue Konzepte).",
-      "hinzugefuegt_am": "2026-12-13 16:03",
-      "wsdc": false,
-      "website": "https://westiecommunity.de/event/wcs-level-2-paderborn/2027-04-15/",
-      "anmeldung": "",
-      "wiederholung": "",
-      "lat": 51.72212,
-      "lng": 8.745551,
-      "coordSource": "nominatim"
+      "lat": 53.469878,
+      "lng": 9.96255,
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -2810,9 +2861,9 @@
       "website": "https://www.westynantes.com/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 47.2184,
-      "lng": -1.5536,
-      "coordSource": "city-fallback"
+      "lat": 52.314517,
+      "lng": 9.615137,
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -2829,7 +2880,7 @@
       "ort": "Tanz Sport Club, Lilienthalstraße 2, 30179 Hannover",
       "veranstalter": "Dance Dates",
       "preis": "100 € Fullpass · 75 € Sa (inkl. Party) · 10 € nur Party",
-      "quelle": "https://letsdanceev.de/test-wcs-s1/test-wcs/test-wcs-tanzstil-wcs/",
+      "quelle": "https://www.dance-dates.de/Veranstaltung/west-coast-swing-workshop-wochenende-in-hannover-2/?instance_id=52176",
       "beschreibung": "Zweitägiges West Coast Swing Workshop- & Party-Wochenende in Hannover mit Marc Heldt & Sarah Latton (Tag 1).",
       "hinzugefuegt_am": "2026-12-13 15:54",
       "wsdc": false,
@@ -2838,7 +2889,7 @@
       "wiederholung": "",
       "lat": 52.417122,
       "lng": 9.737172,
-      "coordSource": "sheet"
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -2881,7 +2932,7 @@
       "ort": "Tanz Sport Club, Lilienthalstraße 2, 30179 Hannover",
       "veranstalter": "Dance Dates",
       "preis": "100 € Fullpass · 70 € So-Pass",
-      "quelle": "https://letsdanceev.de/test-wcs-s1/test-wcs/test-wcs-tanzstil-wcs/",
+      "quelle": "https://www.dance-dates.de/Veranstaltung/west-coast-swing-workshop-wochenende-in-hannover-2/?instance_id=52176",
       "beschreibung": "Zweiter Workshop-Tag des Dance Dates WCS-Weekends in Hannover mit Marc Heldt & Sarah Latton.",
       "hinzugefuegt_am": "2026-12-13 15:54",
       "wsdc": false,
@@ -2890,7 +2941,7 @@
       "wiederholung": "",
       "lat": 52.417122,
       "lng": 9.737172,
-      "coordSource": "sheet"
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -2967,7 +3018,7 @@
       "wiederholung": "",
       "lat": 53.469878,
       "lng": 9.96255,
-      "coordSource": "sheet"
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -3023,6 +3074,32 @@
     },
     {
       "status": "aktiv",
+      "id": "ev-ms-wichtrup-basic-may27",
+      "datum": "2027-05-03",
+      "endDatum": "",
+      "uhrzeit": "Montags, 18:00 – 19:00 Uhr",
+      "titel": "West Coast Swing Basic Kursstart (Wichtrup Münster, Mai)",
+      "kategorie": "kurs",
+      "region": "muenster",
+      "regionLabel": "Münster · ~150 km",
+      "distanceKm": 150,
+      "countryCode": "DE",
+      "ort": "Tanzschule Wichtrup, Aegidiistraße 14, 48143 Münster",
+      "veranstalter": "Tanzschule Wichtrup Münster",
+      "preis": "65 € pro Platz (Partnerwechsel, Einzelanmeldung möglich)",
+      "quelle": "https://www.tanzschule-wichtrup.de/erwachsene-osg/west-coast-swing",
+      "beschreibung": "4-wöchiger West Coast Swing Basiskurs (4 × 60 Min.) mit Partnerwechsel bei der Tanzschule Wichtrup in Münster.",
+      "hinzugefuegt_am": "2026-12-15 14:45",
+      "wsdc": false,
+      "website": "https://www.tanzschule-wichtrup.de/erwachsene-osg/west-coast-swing",
+      "anmeldung": "https://www.tanzschule-wichtrup.de/erwachsene-osg/west-coast-swing",
+      "wiederholung": "",
+      "lat": 51.959565,
+      "lng": 7.623149,
+      "coordSource": "nominatim"
+    },
+    {
+      "status": "aktiv",
       "id": "ev-wsdc-french-open-may27",
       "datum": "2027-05-05",
       "endDatum": "2027-05-10",
@@ -3069,9 +3146,9 @@
       "website": "https://www.medinswing.rocks/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 43.1242,
-      "lng": 5.928,
-      "coordSource": "city-fallback"
+      "lat": 52.250048,
+      "lng": 10.531584,
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -3093,7 +3170,7 @@
       "hinzugefuegt_am": "2026-12-14 16:40",
       "wsdc": true,
       "website": "https://www.swingofmusic.com/",
-      "anmeldung": "",
+      "anmeldung": "https://www.swingofmusic.com/tickets/",
       "wiederholung": "",
       "lat": 48.1575,
       "lng": 14.0289,
@@ -3123,7 +3200,7 @@
       "wiederholung": "",
       "lat": 52.314517,
       "lng": 9.615137,
-      "coordSource": "sheet"
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -3175,7 +3252,7 @@
       "wiederholung": "",
       "lat": 52.425898,
       "lng": 9.597143,
-      "coordSource": "sheet"
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -3251,9 +3328,9 @@
       "website": "https://wcs-ho.com/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 47.4979,
-      "lng": 19.0402,
-      "coordSource": "city-fallback"
+      "lat": 53.082462,
+      "lng": 8.805243,
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -3277,8 +3354,8 @@
       "website": "https://www.hamburg-dance-academy.de/events/unsere-veranstaltungen/tanznacht-last-friday-swing.html",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 53.469878,
-      "lng": 9.96255,
+      "lat": 52.016633,
+      "lng": 8.530236,
       "coordSource": "sheet"
     },
     {
@@ -3306,6 +3383,58 @@
       "lat": 54.9783,
       "lng": -1.6178,
       "coordSource": "city-fallback"
+    },
+    {
+      "status": "aktiv",
+      "id": "ev-ms-wichtrup-uebung-jun27",
+      "datum": "2027-06-05",
+      "endDatum": "",
+      "uhrzeit": "21:00 – 22:30 Uhr",
+      "titel": "Übungsabend WCS (Münster)",
+      "kategorie": "party",
+      "region": "muenster",
+      "regionLabel": "Münster · ~150 km",
+      "distanceKm": 150,
+      "countryCode": "DE",
+      "ort": "Tanzschule Wichtrup, Aegidiistraße 14, 48143 Münster",
+      "veranstalter": "Tanzschule Wichtrup Münster",
+      "preis": "12 € p. P.",
+      "quelle": "https://www.tanzschule-wichtrup.de/erwachsene-osg/west-coast-swing/wcs-uebung/courses/934-west-coast-swing-0627-0w6ue",
+      "beschreibung": "West Coast Swing Übungsabend in der Tanzschule Wichtrup Münster.",
+      "hinzugefuegt_am": "2026-12-15 14:45",
+      "wsdc": false,
+      "website": "https://www.tanzschule-wichtrup.de/erwachsene-osg/west-coast-swing/wcs-uebung/courses/934-west-coast-swing-0627-0w6ue",
+      "anmeldung": "https://www.tanzschule-wichtrup.de/erwachsene-osg/west-coast-swing/wcs-uebung/courses/934-west-coast-swing-0627-0w6ue",
+      "wiederholung": "",
+      "lat": 51.959565,
+      "lng": 7.623149,
+      "coordSource": "nominatim"
+    },
+    {
+      "status": "aktiv",
+      "id": "ev-ms-wichtrup-basic-jun27",
+      "datum": "2027-06-07",
+      "endDatum": "",
+      "uhrzeit": "Montags, 18:00 – 19:00 Uhr",
+      "titel": "West Coast Swing Basic Kursstart (Wichtrup Münster, Jun)",
+      "kategorie": "kurs",
+      "region": "muenster",
+      "regionLabel": "Münster · ~150 km",
+      "distanceKm": 150,
+      "countryCode": "DE",
+      "ort": "Tanzschule Wichtrup, Aegidiistraße 14, 48143 Münster",
+      "veranstalter": "Tanzschule Wichtrup Münster",
+      "preis": "65 € pro Platz (Partnerwechsel, Einzelanmeldung möglich)",
+      "quelle": "https://www.tanzschule-wichtrup.de/erwachsene-osg/west-coast-swing",
+      "beschreibung": "4-wöchiger West Coast Swing Basiskurs (4 × 60 Min.) mit Partnerwechsel bei der Tanzschule Wichtrup in Münster.",
+      "hinzugefuegt_am": "2026-12-15 14:45",
+      "wsdc": false,
+      "website": "https://www.tanzschule-wichtrup.de/erwachsene-osg/west-coast-swing",
+      "anmeldung": "https://www.tanzschule-wichtrup.de/erwachsene-osg/west-coast-swing",
+      "wiederholung": "",
+      "lat": 51.959565,
+      "lng": 7.623149,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -3353,7 +3482,7 @@
       "hinzugefuegt_am": "2026-12-14 15:16",
       "wsdc": true,
       "website": "https://www.d-townswing.com/",
-      "anmeldung": "",
+      "anmeldung": "https://d-townswing.com/de/tickets",
       "wiederholung": "",
       "lat": 51.2277,
       "lng": 6.7735,
@@ -3381,9 +3510,9 @@
       "website": "https://baroqueswing.com/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 48.8973,
-      "lng": 9.1916,
-      "coordSource": "city-fallback"
+      "lat": 52.417122,
+      "lng": 9.737172,
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -3407,9 +3536,9 @@
       "website": "https://www.westcoastswingmilan.com/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 45.4642,
-      "lng": 9.19,
-      "coordSource": "city-fallback"
+      "lat": 52.417122,
+      "lng": 9.737172,
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -3426,15 +3555,15 @@
       "ort": "Tanz Sport Club, Lilienthalstraße 2, 30179 Hannover",
       "veranstalter": "Dance Dates",
       "preis": "100 € Fullpass · 75 € Sa (inkl. Party) · 10 € nur Party",
-      "quelle": "https://letsdanceev.de/test-wcs-s1/test-wcs/test-wcs-tanzstil-wcs/",
+      "quelle": "https://www.dance-dates.de/Veranstaltung/west-coast-swing-workshop-wochenende-in-hannover-3/?instance_id=52177",
       "beschreibung": "Zweitägiges West Coast Swing Workshop- & Party-Wochenende in Hannover mit Florian (Flo) Simon & Katja Röß (Tag 1).",
       "hinzugefuegt_am": "2026-12-13 15:54",
       "wsdc": false,
       "website": "https://www.dance-dates.de/Veranstaltung/west-coast-swing-workshop-wochenende-in-hannover-3/?instance_id=52177",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 52.417122,
-      "lng": 9.737172,
+      "lat": 52.504725,
+      "lng": 9.458315,
       "coordSource": "sheet"
     },
     {
@@ -3452,15 +3581,15 @@
       "ort": "Tanz Sport Club, Lilienthalstraße 2, 30179 Hannover",
       "veranstalter": "Dance Dates",
       "preis": "100 € Fullpass · 70 € So-Pass",
-      "quelle": "https://letsdanceev.de/test-wcs-s1/test-wcs/test-wcs-tanzstil-wcs/",
+      "quelle": "https://www.dance-dates.de/Veranstaltung/west-coast-swing-workshop-wochenende-in-hannover-3/?instance_id=52177",
       "beschreibung": "Zweiter Workshop-Tag des Dance Dates WCS-Weekends in Hannover mit Florian (Flo) Simon & Katja Röß.",
       "hinzugefuegt_am": "2026-12-13 15:54",
       "wsdc": false,
       "website": "https://www.dance-dates.de/Veranstaltung/west-coast-swing-workshop-wochenende-in-hannover-3/?instance_id=52177",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 52.417122,
-      "lng": 9.737172,
+      "lat": 53.469878,
+      "lng": 9.96255,
       "coordSource": "sheet"
     },
     {
@@ -3667,9 +3796,9 @@
       "website": "https://www.swinglab-berlin.com/",
       "anmeldung": "https://www.swinglab-berlin.com/registration",
       "wiederholung": "",
-      "lat": 52.52,
-      "lng": 13.405,
-      "coordSource": "city-fallback"
+      "lat": 53.469878,
+      "lng": 9.96255,
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -3745,9 +3874,9 @@
       "website": "https://www.infinite-swing.com/",
       "anmeldung": "https://www.infinite-swing.com/registration",
       "wiederholung": "",
-      "lat": 48.1351,
-      "lng": 11.582,
-      "coordSource": "city-fallback"
+      "lat": 52.314517,
+      "lng": 9.615137,
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -3797,9 +3926,9 @@
       "website": "https://lisbonwestiefest.com/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 38.7223,
-      "lng": -9.1393,
-      "coordSource": "city-fallback"
+      "lat": 52.425898,
+      "lng": 9.597143,
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -3849,9 +3978,9 @@
       "website": "https://www.uptownswing.se/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 59.3293,
-      "lng": 18.0686,
-      "coordSource": "city-fallback"
+      "lat": 53.469878,
+      "lng": 9.96255,
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -3877,6 +4006,32 @@
       "wiederholung": "",
       "lat": 50.846869,
       "lng": 4.366695,
+      "coordSource": "nominatim"
+    },
+    {
+      "status": "aktiv",
+      "id": "ev-ms-wichtrup-basic-aug27",
+      "datum": "2027-08-23",
+      "endDatum": "",
+      "uhrzeit": "Montags, 18:00 – 19:00 Uhr",
+      "titel": "West Coast Swing Basic Kursstart (Wichtrup Münster, Aug)",
+      "kategorie": "kurs",
+      "region": "muenster",
+      "regionLabel": "Münster · ~150 km",
+      "distanceKm": 150,
+      "countryCode": "DE",
+      "ort": "Tanzschule Wichtrup, Aegidiistraße 14, 48143 Münster",
+      "veranstalter": "Tanzschule Wichtrup Münster",
+      "preis": "65 € pro Platz (Partnerwechsel, Einzelanmeldung möglich)",
+      "quelle": "https://www.tanzschule-wichtrup.de/erwachsene-osg/west-coast-swing",
+      "beschreibung": "4-wöchiger West Coast Swing Basiskurs (4 × 60 Min.) mit Partnerwechsel bei der Tanzschule Wichtrup in Münster.",
+      "hinzugefuegt_am": "2026-12-15 14:45",
+      "wsdc": false,
+      "website": "https://www.tanzschule-wichtrup.de/erwachsene-osg/west-coast-swing",
+      "anmeldung": "https://www.tanzschule-wichtrup.de/erwachsene-osg/west-coast-swing",
+      "wiederholung": "",
+      "lat": 51.959565,
+      "lng": 7.623149,
       "coordSource": "nominatim"
     },
     {
@@ -3920,16 +4075,16 @@
       "ort": "Warehouse Studios (Edvardsson), Kehrwieder 5, 20457 Hamburg",
       "veranstalter": "Swing Creation Hamburg",
       "preis": "Tickets über swingticket.dance / hamburgswing.dance",
-      "quelle": "https://westiehub.dance/events/swing-creation-2027",
+      "quelle": "https://www.worldsdc.com/events/",
       "beschreibung": "Offizielles WSDC-Punkte-Event am Hamburger Hafen mit Workshops, Social Partys sowie Jack & Jill und Strictly Swing Wettbewerben.",
       "hinzugefuegt_am": "2026-12-13 16:15",
       "wsdc": true,
       "website": "https://www.hamburgswing.dance/",
       "anmeldung": "https://swingticket.dance/de/collections/swing-creation-hamburg",
-      "wiederholung": "",
-      "lat": 53.543692,
-      "lng": 9.988058,
-      "coordSource": "nominatim"
+      "wiederholung": "Donnerstags",
+      "lat": 52.038156,
+      "lng": 8.48567,
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -3955,7 +4110,7 @@
       "wiederholung": "",
       "lat": 52.314517,
       "lng": 9.615137,
-      "coordSource": "sheet"
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -4076,15 +4231,15 @@
       "ort": "Tanz Sport Club, Lilienthalstraße 2, 30179 Hannover",
       "veranstalter": "Dance Dates",
       "preis": "100 € Fullpass · 75 € Sa (inkl. Party) · 10 € nur Party",
-      "quelle": "https://letsdanceev.de/test-wcs-s1/test-wcs/test-wcs-tanzstil-wcs/",
+      "quelle": "https://www.dance-dates.de/Veranstaltung/west-coast-swing-workshop-wochenende-in-hannover-4/?instance_id=52180",
       "beschreibung": "Zweitägiges West Coast Swing Workshop- & Party-Wochenende in Hannover mit Mejrem Halidovic & Thomas Wagner (Tag 1: Workshops 14:00–19:00 Uhr, danach Party ab 21:00 Uhr).",
       "hinzugefuegt_am": "2026-12-13 15:54",
       "wsdc": false,
       "website": "https://www.dance-dates.de/Veranstaltung/west-coast-swing-workshop-wochenende-in-hannover-4/?instance_id=52180",
       "anmeldung": "",
-      "wiederholung": "",
-      "lat": 52.417122,
-      "lng": 9.737172,
+      "wiederholung": "Montags",
+      "lat": 52.249799,
+      "lng": 10.530656,
       "coordSource": "sheet"
     },
     {
@@ -4102,16 +4257,42 @@
       "ort": "Tanz Sport Club, Lilienthalstraße 2, 30179 Hannover",
       "veranstalter": "Dance Dates",
       "preis": "100 € Fullpass · 70 € So-Pass",
-      "quelle": "https://letsdanceev.de/test-wcs-s1/test-wcs/test-wcs-tanzstil-wcs/",
+      "quelle": "https://www.dance-dates.de/Veranstaltung/west-coast-swing-workshop-wochenende-in-hannover-4/?instance_id=52180",
       "beschreibung": "Zweiter Workshop-Tag des Dance Dates WCS-Weekends in Hannover mit Mejrem Halidovic & Thomas Wagner (Workshops 11:00–16:00 Uhr).",
       "hinzugefuegt_am": "2026-12-13 15:54",
       "wsdc": false,
       "website": "https://www.dance-dates.de/Veranstaltung/west-coast-swing-workshop-wochenende-in-hannover-4/?instance_id=52180",
       "anmeldung": "",
-      "wiederholung": "",
-      "lat": 52.417122,
-      "lng": 9.737172,
+      "wiederholung": "Montags",
+      "lat": 52.249799,
+      "lng": 10.530656,
       "coordSource": "sheet"
+    },
+    {
+      "status": "aktiv",
+      "id": "ev-ms-wichtrup-basic-sep27",
+      "datum": "2027-09-20",
+      "endDatum": "",
+      "uhrzeit": "Montags, 18:00 – 19:00 Uhr",
+      "titel": "West Coast Swing Basic Kursstart (Wichtrup Münster, Sep)",
+      "kategorie": "kurs",
+      "region": "muenster",
+      "regionLabel": "Münster · ~150 km",
+      "distanceKm": 150,
+      "countryCode": "DE",
+      "ort": "Tanzschule Wichtrup, Aegidiistraße 14, 48143 Münster",
+      "veranstalter": "Tanzschule Wichtrup Münster",
+      "preis": "65 € pro Platz (Partnerwechsel, Einzelanmeldung möglich)",
+      "quelle": "https://www.tanzschule-wichtrup.de/erwachsene-osg/west-coast-swing",
+      "beschreibung": "4-wöchiger West Coast Swing Basiskurs (4 × 60 Min.) mit Partnerwechsel bei der Tanzschule Wichtrup in Münster.",
+      "hinzugefuegt_am": "2026-12-15 14:45",
+      "wsdc": false,
+      "website": "https://www.tanzschule-wichtrup.de/erwachsene-osg/west-coast-swing",
+      "anmeldung": "https://www.tanzschule-wichtrup.de/erwachsene-osg/west-coast-swing",
+      "wiederholung": "",
+      "lat": 51.959565,
+      "lng": 7.623149,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -4187,8 +4368,8 @@
       "website": "https://www.hamburg-dance-academy.de/events/unsere-veranstaltungen/tanznacht-last-friday-swing.html",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 53.469878,
-      "lng": 9.96255,
+      "lat": 52.417122,
+      "lng": 9.737172,
       "coordSource": "sheet"
     },
     {
@@ -4213,9 +4394,9 @@
       "website": "https://mooselandswing.com/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 63.1767,
-      "lng": 14.6361,
-      "coordSource": "city-fallback"
+      "lat": 52.417122,
+      "lng": 9.737172,
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -4265,9 +4446,9 @@
       "website": "https://www.westcoastswingmilan.com/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 45.4642,
-      "lng": 9.19,
-      "coordSource": "city-fallback"
+      "lat": 53.469878,
+      "lng": 9.96255,
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -4397,7 +4578,33 @@
       "wiederholung": "",
       "lat": 53.469878,
       "lng": 9.96255,
-      "coordSource": "sheet"
+      "coordSource": "nominatim"
+    },
+    {
+      "status": "aktiv",
+      "id": "ev-ms-wichtrup-basic-nov27",
+      "datum": "2027-11-08",
+      "endDatum": "",
+      "uhrzeit": "Montags, 18:00 – 19:00 Uhr",
+      "titel": "West Coast Swing Basic Kursstart (Wichtrup Münster, Nov)",
+      "kategorie": "kurs",
+      "region": "muenster",
+      "regionLabel": "Münster · ~150 km",
+      "distanceKm": 150,
+      "countryCode": "DE",
+      "ort": "Tanzschule Wichtrup, Aegidiistraße 14, 48143 Münster",
+      "veranstalter": "Tanzschule Wichtrup Münster",
+      "preis": "65 € pro Platz (Partnerwechsel, Einzelanmeldung möglich)",
+      "quelle": "https://www.tanzschule-wichtrup.de/erwachsene-osg/west-coast-swing",
+      "beschreibung": "4-wöchiger West Coast Swing Basiskurs (4 × 60 Min.) mit Partnerwechsel bei der Tanzschule Wichtrup in Münster.",
+      "hinzugefuegt_am": "2026-12-15 14:45",
+      "wsdc": false,
+      "website": "https://www.tanzschule-wichtrup.de/erwachsene-osg/west-coast-swing",
+      "anmeldung": "https://www.tanzschule-wichtrup.de/erwachsene-osg/west-coast-swing",
+      "wiederholung": "",
+      "lat": 51.959565,
+      "lng": 7.623149,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -4527,7 +4734,7 @@
       "wiederholung": "",
       "lat": 52.504725,
       "lng": 9.458315,
-      "coordSource": "sheet"
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -4553,7 +4760,7 @@
       "wiederholung": "",
       "lat": 53.469878,
       "lng": 9.96255,
-      "coordSource": "sheet"
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -4605,7 +4812,7 @@
       "wiederholung": "",
       "lat": 53.469878,
       "lng": 9.96255,
-      "coordSource": "sheet"
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -4680,10 +4887,10 @@
       "wsdc": false,
       "website": "https://www.bodscheller.de/tanzkurse-anmeldung/west-coast-swing",
       "anmeldung": "",
-      "wiederholung": "Sonntags",
+      "wiederholung": "Freitags",
       "lat": 52.159369,
       "lng": 9.952618,
-      "coordSource": "sheet"
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -4716,7 +4923,7 @@
       "id": "kurs-paderborn-westie-l1",
       "datum": "",
       "endDatum": "",
-      "uhrzeit": "Donnerstags, 19:00 – 20:00 Uhr",
+      "uhrzeit": "Donnerstags, 19:00 – 19:45 Uhr",
       "titel": "WCS Level 1 (Fortlaufend, Paderborn)",
       "kategorie": "kurs",
       "region": "paderborn",
@@ -4724,15 +4931,15 @@
       "distanceKm": 135,
       "countryCode": "DE",
       "ort": "Tanzschule Stüwe-Weissenberg, Neuhäuser Straße 28–30, 33102 Paderborn",
-      "veranstalter": "Westie Community / WCS Paderborn",
+      "veranstalter": "ADTV Tanzschule Stüwe-Weissenberg",
       "preis": "32 € / Monat (fortlaufend)",
-      "quelle": "https://westiecommunity.de/event/wcs-level-1-paderborn/2027-09-16/",
-      "beschreibung": "Wöchentlicher Einsteigerkurs ohne Vorkenntnisse und ohne festen Partner (45 Min. Unterricht + 15 Min. freies Tanzen; Einstieg jede Woche möglich).",
+      "quelle": "https://paderborn.stuewe-weissenberg.de/tanzkurse/trendtaenze-fitness/tanztrends",
+      "beschreibung": "Fortlaufender West Coast Swing Level-1-Kurs in Paderborn (45 Min., wöchentlicher Einstieg donnerstags z. B. ab 07.01.2027).",
       "hinzugefuegt_am": "2026-12-13 16:03",
       "wsdc": false,
-      "website": "https://westiecommunity.de/event/wcs-level-1-paderborn/2027-09-16/",
+      "website": "https://paderborn.stuewe-weissenberg.de/tanzkurse/trendtaenze-fitness/tanztrends",
       "anmeldung": "",
-      "wiederholung": "Donnerstags",
+      "wiederholung": "",
       "lat": 51.72212,
       "lng": 8.745551,
       "coordSource": "nominatim"
@@ -4758,17 +4965,43 @@
       "wsdc": false,
       "website": "https://letsdanceev.de/2026/09/22/westcoastswing/",
       "anmeldung": "",
-      "wiederholung": "Montags",
-      "lat": 52.249799,
-      "lng": 10.530656,
+      "wiederholung": "Freitags",
+      "lat": 52.159369,
+      "lng": 9.952618,
       "coordSource": "sheet"
+    },
+    {
+      "status": "aktiv",
+      "id": "ev-paderborn-westie-l2-jan27",
+      "datum": "",
+      "endDatum": "",
+      "uhrzeit": "Donnerstags, 20:00 – 20:45 Uhr",
+      "titel": "WCS Level 2 (Fortlaufend, Paderborn)",
+      "kategorie": "kurs",
+      "region": "paderborn",
+      "regionLabel": "Paderborn · ~135 km",
+      "distanceKm": 135,
+      "countryCode": "DE",
+      "ort": "Tanzschule Stüwe-Weissenberg, Neuhäuser Straße 28–30, 33102 Paderborn",
+      "veranstalter": "ADTV Tanzschule Stüwe-Weissenberg",
+      "preis": "32 € / Monat (fortlaufend)",
+      "quelle": "https://paderborn.stuewe-weissenberg.de/tanzkurse/trendtaenze-fitness/tanztrends",
+      "beschreibung": "West Coast Swing Level-2-Kurs in Paderborn mit Fokus auf Semi-Basics und neue Konzepte.",
+      "hinzugefuegt_am": "2026-12-13 05:30",
+      "wsdc": false,
+      "website": "https://paderborn.stuewe-weissenberg.de/tanzkurse/trendtaenze-fitness/tanztrends",
+      "anmeldung": "",
+      "wiederholung": "",
+      "lat": 51.72212,
+      "lng": 8.745551,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
       "id": "kurs-bs-letsdance-practice-mi",
       "datum": "",
       "endDatum": "",
-      "uhrzeit": "Mittwochs, 19:30 – 21:30 Uhr",
+      "uhrzeit": "Mittwochs, 19:30 – 21:30 Uhr (bis 13.01.2027: 19:00 – 21:30 Uhr)",
       "titel": "WCS Practice Lounge Mittwoch (Braunschweig)",
       "kategorie": "party",
       "region": "braunschweig",
@@ -4784,9 +5017,9 @@
       "wsdc": false,
       "website": "https://letsdanceev.de/2026/09/22/westcoastswing/",
       "anmeldung": "",
-      "wiederholung": "Mittwochs",
-      "lat": 52.249799,
-      "lng": 10.530656,
+      "wiederholung": "Sonntags",
+      "lat": 52.159369,
+      "lng": 9.952618,
       "coordSource": "sheet"
     },
     {
@@ -4810,9 +5043,9 @@
       "wsdc": false,
       "website": "https://letsdanceev.de/2026/09/22/westcoastswing/",
       "anmeldung": "",
-      "wiederholung": "Montags",
-      "lat": 52.249799,
-      "lng": 10.530656,
+      "wiederholung": "Donnerstags",
+      "lat": 52.159369,
+      "lng": 9.952618,
       "coordSource": "sheet"
     },
     {
@@ -4820,7 +5053,7 @@
       "id": "kurs-bi-westiefeld-weekly-social",
       "datum": "",
       "endDatum": "",
-      "uhrzeit": "Donnerstags, abends (nach den Kursen)",
+      "uhrzeit": "Donnerstags, 20:15 – 22:00 Uhr",
       "titel": "Weekly Social bei Westiefeld (Bielefeld)",
       "kategorie": "party",
       "region": "bielefeld",
@@ -4829,16 +5062,16 @@
       "countryCode": "DE",
       "ort": "Haus Wellensiek, Wellensiek 108A, 33619 Bielefeld",
       "veranstalter": "Westiefeld Bielefeld (Franzi & Marvin)",
-      "preis": "Siehe Veranstalterseite",
+      "preis": "5 € p. P. (Westiefeld-Mitglieder frei)",
       "quelle": "https://westiefeld.de/",
       "beschreibung": "Wöchentliches West Coast Swing Social donnerstags im Anschluss an die Kurse im Haus Wellensiek – Gäste sind herzlich willkommen.",
       "hinzugefuegt_am": "2026-12-12 19:29",
       "wsdc": false,
       "website": "https://westiefeld.de/",
       "anmeldung": "",
-      "wiederholung": "Donnerstags",
-      "lat": 52.038156,
-      "lng": 8.48567,
+      "wiederholung": "Mittwochs",
+      "lat": 52.249799,
+      "lng": 10.530656,
       "coordSource": "sheet"
     },
     {
@@ -4862,10 +5095,10 @@
       "wsdc": false,
       "website": "https://www.hannover96.de/newscenter/news/details/35086-west-coast-swing-kurs-fuer-fortgeschrittene.html",
       "anmeldung": "",
-      "wiederholung": "Dienstags",
-      "lat": 52.3759,
-      "lng": 9.732,
-      "coordSource": "city-fallback"
+      "wiederholung": "Donnerstags",
+      "lat": 52.038156,
+      "lng": 8.48567,
+      "coordSource": "sheet"
     },
     {
       "status": "aktiv",
@@ -4895,6 +5128,32 @@
     },
     {
       "status": "aktiv",
+      "id": "kurs-bremen-hsp-beginner",
+      "datum": "",
+      "endDatum": "",
+      "uhrzeit": "Mittwochs, 20:30 – 22:00 Uhr",
+      "titel": "West Coast Swing Beginner (Hochschulsport Bremen)",
+      "kategorie": "kurs",
+      "region": "bremen",
+      "regionLabel": "Bremen · ~120 km",
+      "distanceKm": 120,
+      "countryCode": "DE",
+      "ort": "Sportturm Universität Bremen (RSG BS), Universitäts-Boulevard 18, 28359 Bremen",
+      "veranstalter": "Hochschulsport Universität Bremen",
+      "preis": "31 € Studierende · 35 € Ermäßigte · 75 € Bedienstete & Gäste (WiSe bis 27.01.2027)",
+      "quelle": "https://www.hochschulsport-bremen.de/angebote/aktueller_zeitraum/_West_Coast_Swing.html",
+      "beschreibung": "Hochschulsportkurs West Coast Swing (Beginner) mit Trainer Henry Langen an der Universität Bremen (Semesterlaufzeit bis 27.01.2027).",
+      "hinzugefuegt_am": "2026-12-15 14:45",
+      "wsdc": false,
+      "website": "https://www.hochschulsport-bremen.de/angebote/aktueller_zeitraum/_West_Coast_Swing.html",
+      "anmeldung": "https://www.hochschulsport-bremen.de/angebote/aktueller_zeitraum/_West_Coast_Swing.html",
+      "wiederholung": "",
+      "lat": 53.108005,
+      "lng": 8.852604,
+      "coordSource": "nominatim"
+    },
+    {
+      "status": "aktiv",
       "id": "kurs-hildesheim-bodscheller-casino",
       "datum": "",
       "endDatum": "",
@@ -4914,9 +5173,9 @@
       "wsdc": false,
       "website": "https://www.bodscheller.de/tanzkurse-anmeldung/west-coast-swing",
       "anmeldung": "",
-      "wiederholung": "Donnerstags",
-      "lat": 52.159369,
-      "lng": 9.952618,
+      "wiederholung": "Dienstags",
+      "lat": 53.07905,
+      "lng": 8.802031,
       "coordSource": "sheet"
     },
     {
@@ -4940,9 +5199,9 @@
       "wsdc": false,
       "website": "https://tanzschule-hoffmann.de/paartanz/westcoastswing/",
       "anmeldung": "",
-      "wiederholung": "Samstags",
-      "lat": 52.26119,
-      "lng": 10.525925,
+      "wiederholung": "Donnerstags",
+      "lat": 52.038156,
+      "lng": 8.48567,
       "coordSource": "sheet"
     },
     {
@@ -5044,10 +5303,10 @@
       "wsdc": false,
       "website": "https://www.bodscheller.de/tanzkurse-anmeldung/west-coast-swing",
       "anmeldung": "",
-      "wiederholung": "Freitags",
+      "wiederholung": "",
       "lat": 52.159369,
       "lng": 9.952618,
-      "coordSource": "sheet"
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -5077,6 +5336,32 @@
     },
     {
       "status": "aktiv",
+      "id": "kurs-ms-hsp-wcs",
+      "datum": "",
+      "endDatum": "",
+      "uhrzeit": "Dienstags abends (17:30–20:30 Uhr, 90 Min.) · So 17:00–19:00 Uhr STAR",
+      "titel": "West Coast Swing Kurse (Beginner–Advanced) & Sonntag-STAR (Münster)",
+      "kategorie": "kurs",
+      "region": "muenster",
+      "regionLabel": "Münster · ~150 km",
+      "distanceKm": 150,
+      "countryCode": "DE",
+      "ort": "Sportzentrum Hochschulsport Münster, Horstmarer Landweg 86b, 48149 Münster",
+      "veranstalter": "West Coast Swing Münster / HSP Münster",
+      "preis": "Hochschulsport Münster (auch für Nichtstudierende, ohne Partner)",
+      "quelle": "https://wcs-muenster.de/wcs-kurse/",
+      "beschreibung": "Regelmäßige West Coast Swing Kurse über den Hochschulsport Münster (dienstags, je 90 Min.) sowie freies Training/Social STAR am Sonntag.",
+      "hinzugefuegt_am": "2026-12-15 14:45",
+      "wsdc": false,
+      "website": "https://wcs-muenster.de/wcs-kurse/",
+      "anmeldung": "",
+      "wiederholung": "",
+      "lat": 51.97248,
+      "lng": 7.596821,
+      "coordSource": "nominatim"
+    },
+    {
+      "status": "aktiv",
       "id": "kurs-goettingen-kaz-dienstag",
       "datum": "",
       "endDatum": "",
@@ -5096,10 +5381,36 @@
       "wsdc": false,
       "website": "https://www.kaz-goettingen.de/west-coast-swing-kurse/",
       "anmeldung": "",
-      "wiederholung": "Dienstags",
-      "lat": 51.530652,
-      "lng": 9.928265,
+      "wiederholung": "Samstags",
+      "lat": 52.26119,
+      "lng": 10.525925,
       "coordSource": "sheet"
+    },
+    {
+      "status": "aktiv",
+      "id": "kurs-hildesheim-taktwerk-wcs",
+      "datum": "",
+      "endDatum": "",
+      "uhrzeit": "Mi 20:30 Uhr (Einsteiger) & So 16:15 Uhr (Einsteiger & Fortgeschrittene)",
+      "titel": "West Coast Swing Kurse (TAKTWERK Hildesheim)",
+      "kategorie": "kurs",
+      "region": "hildesheim",
+      "regionLabel": "Hildesheim · ~35 km",
+      "distanceKm": 35,
+      "countryCode": "DE",
+      "ort": "TAKTWERK (Tanzhaus Hildesheim), Marie-Wagenknecht-Straße 16 (Eingang Oldekopstraße 14), 31134 Hildesheim",
+      "veranstalter": "TAKTWERK Hildesheim",
+      "preis": "36 € / Monat (6 Monate) · 48 € / Monat (1 Monat) · 96 € (8-Wochen-Kurs)",
+      "quelle": "https://www.takt-werk.de/tanzkurse",
+      "beschreibung": "Fortlaufende West Coast Swing Kurse und 8-Wochen-Einsteigerkurse im Tanzhaus TAKTWERK Hildesheim.",
+      "hinzugefuegt_am": "2026-12-15 14:45",
+      "wsdc": false,
+      "website": "https://www.takt-werk.de/tanzkurse",
+      "anmeldung": "https://www.takt-werk.de/tanzkurse",
+      "wiederholung": "",
+      "lat": 52.157415,
+      "lng": 9.949366,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -5141,16 +5452,16 @@
       "countryCode": "DE",
       "ort": "Social Dance Studios Hamburg, Stresemannstraße 374B, 22761 Hamburg",
       "veranstalter": "Social Dance Studios Hamburg",
-      "preis": "Mitgliedschaft / siehe tanzschule.hamburg",
+      "preis": "Ab 55 € / Monat (1 Kurs · Probestunde kostenlos)",
       "quelle": "https://tanzschule.hamburg/",
       "beschreibung": "Wöchentliche WCS-Kurse im Zyklus-System (Level 1 bis 4, Anmeldung auch ohne Partner möglich; Einstieg jeweils am 1. Mittwoch/Donnerstag bzw. ab Januar 2027).",
       "hinzugefuegt_am": "2026-12-13 16:15",
       "wsdc": false,
       "website": "https://tanzschule.hamburg/",
       "anmeldung": "",
-      "wiederholung": "Mittwochs",
-      "lat": 53.563261,
-      "lng": 9.921508,
+      "wiederholung": "Jeden 1",
+      "lat": 53.591404,
+      "lng": 10.019137,
       "coordSource": "sheet"
     },
     {
@@ -5177,7 +5488,7 @@
       "wiederholung": "Donnerstags",
       "lat": 52.038156,
       "lng": 8.48567,
-      "coordSource": "sheet"
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -5201,8 +5512,8 @@
       "website": "https://tanzarena.de/class/west-coast-swing/",
       "anmeldung": "",
       "wiederholung": "Dienstags",
-      "lat": 53.07905,
-      "lng": 8.802031,
+      "lat": 51.530652,
+      "lng": 9.928265,
       "coordSource": "sheet"
     },
     {
@@ -5226,9 +5537,9 @@
       "wsdc": false,
       "website": "https://westiefeld.de/haeufig-gestellte-fragen/",
       "anmeldung": "",
-      "wiederholung": "Donnerstags",
-      "lat": 52.038156,
-      "lng": 8.48567,
+      "wiederholung": "Mittwochs",
+      "lat": 53.563261,
+      "lng": 9.921508,
       "coordSource": "sheet"
     },
     {
@@ -5252,10 +5563,36 @@
       "wsdc": false,
       "website": "https://tanzarena.de/class/west-coast-swing/",
       "anmeldung": "",
-      "wiederholung": "Freitags",
+      "wiederholung": "Dienstags",
       "lat": 53.0793,
       "lng": 8.8017,
       "coordSource": "city-fallback"
+    },
+    {
+      "status": "aktiv",
+      "id": "kurs-hameln-fuersie-l3",
+      "datum": "",
+      "endDatum": "",
+      "uhrzeit": "Dienstags, 20:45 – 21:45 Uhr",
+      "titel": "West Coast Swing Level 3 (Fortlaufend, Hameln)",
+      "kategorie": "kurs",
+      "region": "hameln",
+      "regionLabel": "Hameln · ~50 km",
+      "distanceKm": 50,
+      "countryCode": "DE",
+      "ort": "ADTV Tanzschule FÜR SIE, Baustraße 48, 31785 Hameln",
+      "veranstalter": "ADTV Tanzschule FÜR SIE (Hameln)",
+      "preis": "53,30 € / Monat (fortlaufend, nur paarweise)",
+      "quelle": "https://www.tsfuersie.de/tanzen-lernen/salsa-discofox-tango-west-coast-swing",
+      "beschreibung": "Fortlaufender West Coast Swing Level-3-Paarkurs unter Leitung von Mario Nickel in Hameln (Einstieg wöchentlich dienstags möglich).",
+      "hinzugefuegt_am": "2026-12-15 14:45",
+      "wsdc": false,
+      "website": "https://www.tsfuersie.de/tanzen-lernen/salsa-discofox-tango-west-coast-swing",
+      "anmeldung": "https://www.tsfuersie.de/tanzen-lernen/salsa-discofox-tango-west-coast-swing",
+      "wiederholung": "",
+      "lat": 52.105385,
+      "lng": 9.360106,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -5356,10 +5693,10 @@
       "wsdc": false,
       "website": "https://westcoastswing-hamburg.net/termine/",
       "anmeldung": "",
-      "wiederholung": "Jeden 1",
+      "wiederholung": "",
       "lat": 53.591404,
       "lng": 10.019137,
-      "coordSource": "sheet"
+      "coordSource": "nominatim"
     }
   ]
 }

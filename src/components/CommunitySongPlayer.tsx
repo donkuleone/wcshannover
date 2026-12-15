@@ -50,13 +50,19 @@ export function CommunitySongPlayer({ actionRef }: CommunitySongPlayerProps) {
     };
   }, []);
 
-  const playTrackNow = (track: PlaylistTrack, aktion: 'starten' | 'nächster') => {
+  const playTrackNow = (
+    track: PlaylistTrack,
+    aktion: 'starten' | 'nächster',
+    trackEvent = true,
+  ) => {
     const audio = audioRef.current;
     setCurrentTrack(track);
     setCurrentTime(0);
     setDuration(30);
     setError(null);
-    trackUmamiEvent('Community-Song: Zufall', { aktion, titel: track.title });
+    if (trackEvent) {
+      trackUmamiEvent('Community-Song: Zufall', { aktion, titel: track.title });
+    }
 
     if (audio && track.previewUrl) {
       audio.src = track.previewUrl;
@@ -72,12 +78,12 @@ export function CommunitySongPlayer({ actionRef }: CommunitySongPlayerProps) {
     }
   };
 
-  const handlePickRandom = async (aktion: 'starten' | 'nächster') => {
+  const handlePickRandom = async (aktion: 'starten' | 'nächster', trackEvent = true) => {
     setError(null);
     if (tracks && tracks.length > 0) {
       const next = pickRandomTrack(tracks, currentTrack?.id);
       if (next) {
-        playTrackNow(next, aktion);
+        playTrackNow(next, aktion, trackEvent);
         return;
       }
     }
@@ -96,7 +102,7 @@ export function CommunitySongPlayer({ actionRef }: CommunitySongPlayerProps) {
         setError('Aktuell keine Songs in der Playlist verfügbar.');
         return;
       }
-      playTrackNow(next, aktion);
+      playTrackNow(next, aktion, trackEvent);
     } catch {
       setError('Playlist konnte gerade nicht geladen werden.');
     }
@@ -158,7 +164,13 @@ export function CommunitySongPlayer({ actionRef }: CommunitySongPlayerProps) {
         preload="none"
         onPlay={() => setIsPlaying(true)}
         onPause={() => setIsPlaying(false)}
-        onEnded={() => setIsPlaying(false)}
+        onEnded={() => {
+          if (tracks && tracks.length > 1) {
+            void handlePickRandom('nächster', false);
+          } else {
+            setIsPlaying(false);
+          }
+        }}
         onTimeUpdate={(e) => setCurrentTime((e.currentTarget as HTMLAudioElement).currentTime)}
         onLoadedMetadata={(e) => {
           const d = (e.currentTarget as HTMLAudioElement).duration;

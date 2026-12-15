@@ -169,7 +169,7 @@ export function EventsFilterBar({
             <strong class="font-semibold text-wcsNavy-900 dark:text-white">Hinweis:</strong>{' '}
             Termine werden{' '}
             <strong class="font-semibold text-wcsNavy-900 dark:text-white">
-              teilautomatisiert
+              automatisiert
             </strong>{' '}
             aus öffentlichen Quellen (Vereine, Tanzschulen, Facebook) erfasst.
             <span

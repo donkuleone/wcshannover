@@ -1,3 +1,4 @@
+import { useRef } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { CATEGORY_COLORS } from '../lib/config.ts';
 import { formatEventDateDisplay, getEventLinks } from '../lib/events.ts';
@@ -11,6 +12,8 @@ export const HERO_MAX_EVENTS = 10;
 interface Props {
   events: readonly WcsEvent[];
   page: number;
+  pages: number;
+  onPageChange: (p: number) => void;
   onOpenCalendarMenu: (ev: WcsEvent, area: CalendarArea, anchorEl: HTMLElement) => void;
 }
 
@@ -173,10 +176,42 @@ export function HeroArrows({
   );
 }
 
-export function HeroHighlights({ events, page, onOpenCalendarMenu }: Props) {
+export function HeroHighlights({
+  events,
+  page,
+  pages,
+  onPageChange,
+  onOpenCalendarMenu,
+}: Props) {
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const slice = events.slice(page * HERO_PAGE_SIZE, page * HERO_PAGE_SIZE + HERO_PAGE_SIZE);
+
+  const handleTouchStart = (e: TouchEvent) => {
+    const t = e.touches[0];
+    if (!t) return;
+    touchStartRef.current = { x: t.clientX, y: t.clientY };
+  };
+
+  const handleTouchEnd = (e: TouchEvent) => {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    const t = e.changedTouches[0];
+    if (!start || !t || pages <= 1) return;
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      const dir = dx < 0 ? 1 : -1;
+      onPageChange((page + dir + pages) % pages);
+      trackUmamiEvent('Hero: Blättern', { richtung: dir === 1 ? 'weiter' : 'zurück' });
+    }
+  };
+
   return (
-    <div class="space-y-2.5">
+    <div
+      class="space-y-2.5 touch-pan-y"
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+    >
       {slice.map((ev) => (
         <DetailCard key={ev.id} ev={ev} onOpenCalendarMenu={onOpenCalendarMenu} big />
       ))}

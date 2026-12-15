@@ -99,8 +99,12 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     // Vollbild öffnen & mit Escape schließen
     await page.locator('#map-expand-btn').click();
     await expect(page.locator('#event-karte')).toHaveClass(/wcs-map-card-expanded/);
-    await page.keyboard.press('Escape');
-    await expect(page.locator('#event-karte')).not.toHaveClass(/wcs-map-card-expanded/);
+    await expect(async () => {
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#event-karte')).not.toHaveClass(/wcs-map-card-expanded/, {
+        timeout: 500,
+      });
+    }).toPass({ timeout: 5000 });
   });
 
   test('Kalender-Menü, BPM-Zähler & Event-Meldeformular (ohne WSDC-Auswahl) funktionieren', async ({

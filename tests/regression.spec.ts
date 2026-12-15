@@ -41,7 +41,7 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await page.goto('/', { waitUntil: 'domcontentloaded' });
 
     // Exakte Reihenfolge der Navigation im Footer (immer sichtbar auf Mobil & Desktop)
-    const footerNavLabels = await page.locator('footer a').allTextContents();
+    const footerNavLabels = await page.locator('footer nav a').allTextContents();
     expect(footerNavLabels.map((t) => t.trim())).toEqual([
       'Veranstaltungen',
       'Geschichte',

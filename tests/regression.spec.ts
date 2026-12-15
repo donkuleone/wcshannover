@@ -195,4 +195,59 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       expect(afterHeight).toBeGreaterThan(beforeHeight);
     }
   });
+
+  test('Formulare sichern Eingabelängen per maxLength ab (mehrzeilige Textfelder max. 500 Zeichen)', async ({
+    page,
+  }) => {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    const overlongText = 'A'.repeat(600);
+
+    // 1. Kontaktformular im Impressum
+    const contactMessage = page.locator('#contact-message');
+    await expect(contactMessage).toHaveAttribute('maxlength', '500');
+    await expect(page.locator('#contact-name')).toHaveAttribute('maxlength', '80');
+    await expect(page.locator('#contact-email')).toHaveAttribute('maxlength', '160');
+    await expect(page.locator('#contact-subject')).toHaveAttribute('maxlength', '120');
+    await contactMessage.fill(overlongText);
+    expect((await contactMessage.inputValue()).length).toBe(500);
+    await expect(page.locator('#contact-form')).toContainText('500 / 500');
+
+    // 2. WhatsApp-Beitrittsformular
+    await page.locator('#open-whatsapp-modal-hero').click();
+    await expect(page.locator('#whatsapp-modal')).toBeVisible();
+    await expect(page.locator('#wa-name')).toHaveAttribute('maxlength', '80');
+    await expect(page.locator('#wa-phone')).toHaveAttribute('maxlength', '30');
+    await expect(page.locator('#wa-club')).toHaveAttribute('maxlength', '120');
+    const waNote = page.locator('#wa-note');
+    await expect(waNote).toHaveAttribute('maxlength', '500');
+    await waNote.fill(overlongText);
+    expect((await waNote.inputValue()).length).toBe(500);
+    await expect(page.locator('#whatsapp-join-form')).toContainText('500 / 500');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#whatsapp-modal')).toHaveCount(0);
+
+    // 3. Veranstaltung melden
+    const navSubmit = page.locator('#open-submit-modal-nav');
+    if (await navSubmit.isVisible()) {
+      await navSubmit.click();
+    } else {
+      await page.locator('#mobile-menu-btn').click();
+      await page.locator('#open-submit-modal-mobile').click();
+    }
+    await expect(page.locator('#submit-event-modal')).toBeVisible();
+    await expect(page.locator('#ev-title')).toHaveAttribute('maxlength', '120');
+    await expect(page.locator('#ev-club')).toHaveAttribute('maxlength', '100');
+    await expect(page.locator('#ev-schedule')).toHaveAttribute('maxlength', '80');
+    await expect(page.locator('#ev-location')).toHaveAttribute('maxlength', '180');
+    await expect(page.locator('#ev-price')).toHaveAttribute('maxlength', '80');
+    await expect(page.locator('#ev-trainers')).toHaveAttribute('maxlength', '120');
+    await expect(page.locator('#ev-website')).toHaveAttribute('maxlength', '500');
+    await expect(page.locator('#ev-registration')).toHaveAttribute('maxlength', '500');
+    await expect(page.locator('#ev-url')).toHaveAttribute('maxlength', '500');
+    const evDesc = page.locator('#ev-description');
+    await expect(evDesc).toHaveAttribute('maxlength', '500');
+    await evDesc.fill(overlongText);
+    expect((await evDesc.inputValue()).length).toBe(500);
+    await expect(page.locator('#submit-event-form')).toContainText('500 / 500');
+  });
 });

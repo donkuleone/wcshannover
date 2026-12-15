@@ -31,6 +31,31 @@ const SYNCLOG_HEADERS = [
 const GITHUB_SYNC_REPO = 'donkuleone/wcshannover';
 const GITHUB_SYNC_EVENT_TYPE = 'sync-events';
 
+const MAX_POST_BODY_CHARS = 200000;
+const MAX_PUBLIC_POST_CHARS = 16384;
+
+const FORM_LIMITS = {
+  eventTitle: 120,
+  eventClub: 100,
+  eventSchedule: 80,
+  eventCity: 60,
+  eventLocation: 180,
+  eventPrice: 80,
+  eventTrainers: 120,
+  eventUrl: 500,
+  eventDescription: 500,
+  eventCountry: 4,
+  eventRecurrence: 80,
+  waName: 80,
+  waPhone: 30,
+  waClub: 120,
+  waNote: 500,
+  contactName: 80,
+  contactEmail: 160,
+  contactSubject: 120,
+  contactMessage: 500
+};
+
 /**
  * Erstellt ein eigenes Menü in Google Sheets beim Öffnen der Tabelle.
  */
@@ -68,24 +93,39 @@ function doGet(e) {
 function doPost(e) {
   try {
     const rawBody = e && e.postData && e.postData.contents ? e.postData.contents : '{}';
+    if (rawBody.length > MAX_POST_BODY_CHARS) {
+      return jsonResponse({ ok: false, error: 'Anfrage ist zu groß.' });
+    }
     const data = JSON.parse(rawBody);
+    if (!data || typeof data !== 'object') {
+      return jsonResponse({ ok: false, error: 'Ungültiges Anfrageformat.' });
+    }
+    if (data.action !== 'sync_report' && rawBody.length > MAX_PUBLIC_POST_CHARS) {
+      return jsonResponse({ ok: false, error: 'Die Eingabe ist insgesamt zu lang. Bitte kürze deine Angaben.' });
+    }
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const timestamp = Utilities.formatDate(new Date(), 'Europe/Berlin', 'yyyy-MM-dd HH:mm');
 
-    // Fall A: Beitrittsanfrage für die WhatsApp-Community -> Blatt "WhatsApp"
+    // Fall A: Beitrittsanfrage für die WhatsApp-Community -> festes Blatt "WhatsApp"
     if (data.action === 'whatsapp_join') {
-      const name = String(data.name || '').trim();
-      const phone = String(data.phone || '').trim();
-      const club = String(data.club || '').trim();
-      const note = String(data.note || '').trim();
+      const name = cleanSingleLine(data.name, FORM_LIMITS.waName);
+      const phone = cleanSingleLine(data.phone, FORM_LIMITS.waPhone);
+      const club = cleanSingleLine(data.club, FORM_LIMITS.waClub);
+      const note = cleanMultiLine(data.note, FORM_LIMITS.waNote);
 
       if (!name || !phone) {
         return jsonResponse({ ok: false, error: 'Name und Mobilnummer sind Pflichtfelder.' });
       }
 
-      const targetWaSheetName = String(data.sheet || SHEET_WHATSAPP_NAME).trim() || SHEET_WHATSAPP_NAME;
-      const waSheet = ensureSheetWithHeaders(ss, targetWaSheetName, WHATSAPP_HEADERS);
-      waSheet.appendRow(['offen', timestamp, name, phone, club, note]);
+      const waSheet = ensureSheetWithHeaders(ss, SHEET_WHATSAPP_NAME, WHATSAPP_HEADERS);
+      waSheet.appendRow([
+        'offen',
+        timestamp,
+        escapeSheetCell(name),
+        escapeSheetCell(phone),
+        escapeSheetCell(club),
+        escapeSheetCell(note)
+      ]);
 
       sendWhatsAppRequestEmail({
         name: name,
@@ -93,21 +133,24 @@ function doPost(e) {
         club: club,
         note: note,
         timestamp: timestamp,
-        sheetName: targetWaSheetName
+        sheetName: SHEET_WHATSAPP_NAME
       }, ss.getUrl());
 
-      return jsonResponse({ ok: true, message: 'WhatsApp-Beitrittsanfrage im Blatt ' + targetWaSheetName + ' gespeichert' });
+      return jsonResponse({ ok: true, message: 'WhatsApp-Beitrittsanfrage im Blatt ' + SHEET_WHATSAPP_NAME + ' gespeichert' });
     }
 
     // Fall B: Kontaktformular aus dem Impressum -> E-Mail direkt an Rolf Kulemann senden
     if (data.action === 'contact_message') {
-      const senderName = String(data.name || '').trim();
-      const senderEmail = String(data.email || '').trim();
-      const subjectLine = String(data.subject || '').trim();
-      const messageText = String(data.message || '').trim();
+      const senderName = cleanSingleLine(data.name, FORM_LIMITS.contactName);
+      const senderEmail = cleanSingleLine(data.email, FORM_LIMITS.contactEmail);
+      const subjectLine = cleanSingleLine(data.subject, FORM_LIMITS.contactSubject);
+      const messageText = cleanMultiLine(data.message, FORM_LIMITS.contactMessage);
 
       if (!senderName || !senderEmail || !messageText) {
         return jsonResponse({ ok: false, error: 'Name, E-Mail und Nachricht sind Pflichtfelder.' });
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(senderEmail)) {
+        return jsonResponse({ ok: false, error: 'Bitte gib eine gültige E-Mail-Adresse an.' });
       }
 
       sendContactFormEmail({
@@ -176,61 +219,65 @@ function doPost(e) {
     }
 
     // Fall D: Neuer Veranstaltungs- oder Kursvorschlag -> Blatt "Events"
-    if (!data.title || !data.club) {
+    const title = cleanSingleLine(data.title, FORM_LIMITS.eventTitle);
+    const club = cleanSingleLine(data.club, FORM_LIMITS.eventClub);
+    if (!title || !club) {
       return jsonResponse({ ok: false, error: 'Titel und Verein sind Pflichtfelder.' });
     }
 
     const sheet = ensureSheetWithHeaders(ss, SHEET_EVENTS_NAME, EVENT_HEADERS);
 
-    const rawLevel = String(data.level || 'kurs').toLowerCase();
+    const rawLevel = cleanSingleLine(data.level || 'kurs', 20).toLowerCase();
     let category = 'kurs';
     if (rawLevel === 'party') category = 'party';
     else if (rawLevel === 'workshop') category = 'workshop';
     else if (rawLevel === 'festival') category = 'festival';
     else if (rawLevel === 'sonstiges') category = 'sonstiges';
 
-    const title = String(data.title || '').trim();
-    const club = String(data.club || '').trim();
-    const startDate = normalizeIsoDateForArchive(data.date || '') || String(data.date || '').trim();
-    const rawEndDate = normalizeIsoDateForArchive(data.endDate || '') || String(data.endDate || '').trim();
+    const startDate = normalizeIsoDateForArchive(data.date || '');
+    const rawEndDate = normalizeIsoDateForArchive(data.endDate || '');
     const endDate = (startDate && rawEndDate && rawEndDate > startDate) ? rawEndDate : '';
-    const schedule = String(data.schedule || '').trim();
-    const location = String(data.location || '').trim();
-    const price = String(data.price || '').trim();
-    const trainers = String(data.trainers || '').trim();
-    const website = String(data.website || '').trim();
-    const registration = String(data.registration || '').trim();
-    const rawUrl = String(data.url || '').trim();
+    const schedule = cleanSingleLine(data.schedule, FORM_LIMITS.eventSchedule);
+    const cityKey = cleanSingleLine(data.city || 'hannover', FORM_LIMITS.eventCity).toLowerCase() || 'hannover';
+    const location = cleanSingleLine(data.location, FORM_LIMITS.eventLocation);
+    const regionLabel = cleanSingleLine(data.regionLabel || location || 'Hannover', FORM_LIMITS.eventCity) || 'Hannover';
+    const price = cleanSingleLine(data.price, FORM_LIMITS.eventPrice);
+    const trainers = cleanSingleLine(data.trainers, FORM_LIMITS.eventTrainers);
+    const website = cleanHttpUrl(data.website, FORM_LIMITS.eventUrl);
+    const registration = cleanHttpUrl(data.registration, FORM_LIMITS.eventUrl);
+    const rawUrl = cleanHttpUrl(data.url, FORM_LIMITS.eventUrl);
     const sourceUrl = (rawUrl && rawUrl !== website && rawUrl !== registration) ? rawUrl : '';
-    const baseDesc = String(data.description || '').trim();
+    const baseDesc = cleanMultiLine(data.description, FORM_LIMITS.eventDescription);
     const fullDesc = trainers
       ? (baseDesc ? baseDesc + ' (Trainer*innen: ' + trainers + ')' : 'Trainer*innen: ' + trainers)
       : baseDesc;
+    const country = cleanSingleLine(data.country || 'DE', FORM_LIMITS.eventCountry).toUpperCase() || 'DE';
+    const recurrence = cleanSingleLine(data.recurrence || '', FORM_LIMITS.eventRecurrence);
     const entryId = 'community-' + Date.now();
 
     sheet.appendRow([
       'prüfen',
       startDate,
       endDate,
-      schedule,
-      title,
+      escapeSheetCell(schedule),
+      escapeSheetCell(title),
       category,
-      String(data.city || 'hannover').toLowerCase(),
-      String(data.regionLabel || location || 'Hannover').trim(),
-      location,
-      club,
-      price,
-      sourceUrl,
-      fullDesc,
+      escapeSheetCell(cityKey),
+      escapeSheetCell(regionLabel),
+      escapeSheetCell(location),
+      escapeSheetCell(club),
+      escapeSheetCell(price),
+      escapeSheetCell(sourceUrl),
+      escapeSheetCell(fullDesc),
       entryId,
       timestamp,
       '',
-      website,
-      registration,
-      String(data.country || 'DE').trim().toUpperCase(),
+      escapeSheetCell(website),
+      escapeSheetCell(registration),
+      escapeSheetCell(country),
       '',
       '',
-      String(data.recurrence || '').trim()
+      escapeSheetCell(recurrence)
     ]);
 
     sendEventNotificationEmail({
@@ -812,6 +859,40 @@ function triggerGitHubEventsSync() {
   appendSyncLogRow(ss, errorReport);
   sendSyncReportEmail(errorReport, ss ? ss.getUrl() : '');
   return false;
+}
+
+/**
+ * Hilfsfunktion: Bereinigt einzeilige Formulareingaben (Zeilenumbrüche/Tabs entfernen)
+ * und begrenzt sie auf die zulässige Maximallänge.
+ */
+function cleanSingleLine(value, maxLen) {
+  return String(value || '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, maxLen);
+}
+
+/**
+ * Hilfsfunktion: Bereinigt mehrzeilige Formulareingaben und begrenzt sie auf maxLen Zeichen.
+ */
+function cleanMultiLine(value, maxLen) {
+  return String(value || '').replace(/\r\n?/g, '\n').trim().slice(0, maxLen);
+}
+
+/**
+ * Hilfsfunktion: Akzeptiert ausschließlich http(s)-URLs bis maxLen Zeichen.
+ */
+function cleanHttpUrl(value, maxLen) {
+  const url = cleanSingleLine(value, maxLen);
+  if (!url) return '';
+  return /^https?:\/\//i.test(url) ? url : '';
+}
+
+/**
+ * Hilfsfunktion: Schützt Google-Sheets-Zellen vor unbeabsichtigter Formel-Ausführung
+ * (z. B. bei führendem "=", "+", "-" oder "@", inkl. Mobilnummern wie "+49 ...").
+ */
+function escapeSheetCell(value) {
+  const str = String(value || '');
+  if (!str) return '';
+  return /^[=+\-@]/.test(str.trim()) ? "'" + str : str;
 }
 
 /**

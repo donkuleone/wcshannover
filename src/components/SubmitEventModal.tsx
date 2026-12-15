@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
-import { postToWebApp } from '../lib/forms.ts';
+import {
+  FORM_LIMITS,
+  postToWebApp,
+  sanitizeMultiLine,
+  sanitizeSingleLine,
+} from '../lib/forms.ts';
 import { normalizeKey } from '../lib/geo.ts';
 
 interface SubmitEventModalProps {
@@ -64,32 +69,38 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
 
   const handleSubmit = async (e: Event) => {
     e.preventDefault();
-    if (!title.trim() || !club.trim() || !schedule.trim()) return;
-    if (isCustomCity && !customCity.trim()) return;
+    const cleanTitle = sanitizeSingleLine(title, FORM_LIMITS.eventTitle);
+    const cleanClub = sanitizeSingleLine(club, FORM_LIMITS.eventClub);
+    const cleanSchedule = sanitizeSingleLine(schedule, FORM_LIMITS.eventSchedule);
+    const cleanCustomCity = sanitizeSingleLine(customCity, FORM_LIMITS.eventCity);
+    if (!cleanTitle || !cleanClub || !cleanSchedule) return;
+    if (isCustomCity && !cleanCustomCity) return;
 
-    const effectiveCityKey = isCustomCity ? normalizeKey(customCity) || 'sonstige' : city;
+    const effectiveCityKey = isCustomCity
+      ? (normalizeKey(cleanCustomCity) || 'sonstige').slice(0, FORM_LIMITS.eventCity)
+      : city;
     const presetLabel = CITY_PRESETS.find((c) => c.key === city)?.label || 'Hannover';
-    const regionLabel = isCustomCity ? customCity.trim() : presetLabel;
+    const regionLabel = isCustomCity ? cleanCustomCity : presetLabel;
 
     setSubmitting(true);
     setFeedback(null);
     try {
       await postToWebApp({
-        title: title.trim(),
-        club: club.trim(),
+        title: cleanTitle,
+        club: cleanClub,
         level,
         date,
         endDate: date && endDate && endDate > date ? endDate : '',
-        schedule: schedule.trim(),
+        schedule: cleanSchedule,
         city: effectiveCityKey,
         regionLabel,
-        location: location.trim(),
-        price: price.trim(),
-        trainers: trainers.trim(),
-        website: website.trim(),
-        registration: registration.trim(),
-        url: url.trim(),
-        description: description.trim(),
+        location: sanitizeSingleLine(location, FORM_LIMITS.eventLocation),
+        price: sanitizeSingleLine(price, FORM_LIMITS.eventPrice),
+        trainers: sanitizeSingleLine(trainers, FORM_LIMITS.eventTrainers),
+        website: sanitizeSingleLine(website, FORM_LIMITS.eventUrl),
+        registration: sanitizeSingleLine(registration, FORM_LIMITS.eventUrl),
+        url: sanitizeSingleLine(url, FORM_LIMITS.eventUrl),
+        description: sanitizeMultiLine(description, FORM_LIMITS.eventDescription),
       });
       trackUmamiEvent('Veranstaltung melden');
       setFeedback({
@@ -163,6 +174,7 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
                 type="text"
                 id="ev-title"
                 required
+                maxLength={FORM_LIMITS.eventTitle}
                 placeholder="z. B. WCS Social Dance"
                 value={title}
                 onInput={(e) => setTitle((e.target as HTMLInputElement).value)}
@@ -177,6 +189,7 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
                 type="text"
                 id="ev-club"
                 required
+                maxLength={FORM_LIMITS.eventClub}
                 placeholder="z. B. SPOKUSA e.V."
                 value={club}
                 onInput={(e) => setClub((e.target as HTMLInputElement).value)}
@@ -211,6 +224,7 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
                 type="text"
                 id="ev-schedule"
                 required
+                maxLength={FORM_LIMITS.eventSchedule}
                 placeholder="z. B. 20:00 – 00:00 Uhr oder dienstags 19:30"
                 value={schedule}
                 onInput={(e) => setSchedule((e.target as HTMLInputElement).value)}
@@ -272,6 +286,7 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
               <input
                 type="text"
                 id="ev-location"
+                maxLength={FORM_LIMITS.eventLocation}
                 placeholder="z. B. Straße, PLZ, Stadt"
                 value={location}
                 onInput={(e) => setLocation((e.target as HTMLInputElement).value)}
@@ -289,6 +304,7 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
                 type="text"
                 id="ev-custom-city"
                 required
+                maxLength={FORM_LIMITS.eventCity}
                 placeholder="z. B. Lüneburg oder Paderborn"
                 value={customCity}
                 onInput={(e) => setCustomCity((e.target as HTMLInputElement).value)}
@@ -305,6 +321,7 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
               <input
                 type="text"
                 id="ev-price"
+                maxLength={FORM_LIMITS.eventPrice}
                 placeholder="z. B. 10 € oder Vereinsmitgliedschaft"
                 value={price}
                 onInput={(e) => setPrice((e.target as HTMLInputElement).value)}
@@ -318,6 +335,7 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
               <input
                 type="text"
                 id="ev-trainers"
+                maxLength={FORM_LIMITS.eventTrainers}
                 value={trainers}
                 onInput={(e) => setTrainers((e.target as HTMLInputElement).value)}
                 class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
@@ -333,6 +351,7 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
               <input
                 type="url"
                 id="ev-website"
+                maxLength={FORM_LIMITS.eventUrl}
                 placeholder="https://..."
                 value={website}
                 onInput={(e) => setWebsite((e.target as HTMLInputElement).value)}
@@ -346,6 +365,7 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
               <input
                 type="url"
                 id="ev-registration"
+                maxLength={FORM_LIMITS.eventUrl}
                 placeholder="https://..."
                 value={registration}
                 onInput={(e) => setRegistration((e.target as HTMLInputElement).value)}
@@ -361,6 +381,7 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
             <input
               type="url"
               id="ev-url"
+              maxLength={FORM_LIMITS.eventUrl}
               placeholder="https://..."
               value={url}
               onInput={(e) => setUrl((e.target as HTMLInputElement).value)}
@@ -369,12 +390,26 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
           </div>
 
           <div>
-            <label for="ev-description" class="block text-xs font-semibold mb-1">
-              Kurzbeschreibung
-            </label>
+            <div class="flex items-baseline justify-between gap-2 mb-1">
+              <label for="ev-description" class="block text-xs font-semibold">
+                Kurzbeschreibung
+              </label>
+              <span
+                class={`text-[11px] tabular-nums ${
+                  description.length >= FORM_LIMITS.eventDescription
+                    ? 'text-wcsPink-600 dark:text-wcsPink-400 font-semibold'
+                    : description.length >= FORM_LIMITS.eventDescription - 50
+                      ? 'text-amber-600 dark:text-amber-400 font-semibold'
+                      : 'text-wcsNavy-500 dark:text-slate-400'
+                }`}
+              >
+                {description.length} / {FORM_LIMITS.eventDescription}
+              </span>
+            </div>
             <textarea
               id="ev-description"
               rows={3}
+              maxLength={FORM_LIMITS.eventDescription}
               value={description}
               onInput={(e) => setDescription((e.target as HTMLTextAreaElement).value)}
               class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"

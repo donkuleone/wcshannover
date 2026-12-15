@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
-import { postToWebApp } from '../lib/forms.ts';
+import {
+  FORM_LIMITS,
+  postToWebApp,
+  sanitizeMultiLine,
+  sanitizeSingleLine,
+} from '../lib/forms.ts';
 
 interface WhatsAppModalProps {
   open: boolean;
@@ -31,7 +36,9 @@ export function WhatsAppModal({ open, onClose }: WhatsAppModalProps) {
 
   const handleSubmit = async (e: Event) => {
     e.preventDefault();
-    if (!name.trim() || !phone.trim()) return;
+    const cleanName = sanitizeSingleLine(name, FORM_LIMITS.waName);
+    const cleanPhone = sanitizeSingleLine(phone, FORM_LIMITS.waPhone);
+    if (!cleanName || !cleanPhone) return;
 
     setSubmitting(true);
     setFeedback(null);
@@ -39,10 +46,10 @@ export function WhatsAppModal({ open, onClose }: WhatsAppModalProps) {
       await postToWebApp({
         action: 'whatsapp_join',
         sheet: 'WhatsApp',
-        name: name.trim(),
-        phone: phone.trim(),
-        club: club.trim(),
-        note: note.trim(),
+        name: cleanName,
+        phone: cleanPhone,
+        club: sanitizeSingleLine(club, FORM_LIMITS.waClub),
+        note: sanitizeMultiLine(note, FORM_LIMITS.waNote),
       });
       trackUmamiEvent('WhatsApp-Beitritt senden');
       setFeedback({
@@ -109,6 +116,7 @@ export function WhatsAppModal({ open, onClose }: WhatsAppModalProps) {
               type="text"
               id="wa-name"
               required
+              maxLength={FORM_LIMITS.waName}
               value={name}
               onInput={(e) => setName((e.target as HTMLInputElement).value)}
               class="w-full px-3.5 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
@@ -123,6 +131,7 @@ export function WhatsAppModal({ open, onClose }: WhatsAppModalProps) {
               type="tel"
               id="wa-phone"
               required
+              maxLength={FORM_LIMITS.waPhone}
               placeholder="z. B. +49 170 1234567"
               value={phone}
               onInput={(e) => setPhone((e.target as HTMLInputElement).value)}
@@ -137,6 +146,7 @@ export function WhatsAppModal({ open, onClose }: WhatsAppModalProps) {
             <input
               type="text"
               id="wa-club"
+              maxLength={FORM_LIMITS.waClub}
               placeholder="z. B. Einsteiger oder SPOKUSA"
               value={club}
               onInput={(e) => setClub((e.target as HTMLInputElement).value)}
@@ -145,12 +155,26 @@ export function WhatsAppModal({ open, onClose }: WhatsAppModalProps) {
           </div>
 
           <div>
-            <label for="wa-note" class="block text-xs font-semibold mb-1">
-              Kurze Nachricht (optional)
-            </label>
+            <div class="flex items-baseline justify-between gap-2 mb-1">
+              <label for="wa-note" class="block text-xs font-semibold">
+                Kurze Nachricht (optional)
+              </label>
+              <span
+                class={`text-[11px] tabular-nums ${
+                  note.length >= FORM_LIMITS.waNote
+                    ? 'text-wcsPink-600 dark:text-wcsPink-400 font-semibold'
+                    : note.length >= FORM_LIMITS.waNote - 50
+                      ? 'text-amber-600 dark:text-amber-400 font-semibold'
+                      : 'text-wcsNavy-500 dark:text-slate-400'
+                }`}
+              >
+                {note.length} / {FORM_LIMITS.waNote}
+              </span>
+            </div>
             <textarea
               id="wa-note"
               rows={2}
+              maxLength={FORM_LIMITS.waNote}
               value={note}
               onInput={(e) => setNote((e.target as HTMLTextAreaElement).value)}
               class="w-full px-3.5 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"

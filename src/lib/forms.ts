@@ -7,6 +7,36 @@ export interface WebAppResponse {
   error?: string;
 }
 
+export const MAX_FORM_PAYLOAD_BYTES = 16_384;
+
+export const FORM_LIMITS = {
+  eventTitle: 120,
+  eventClub: 100,
+  eventSchedule: 80,
+  eventCity: 60,
+  eventLocation: 180,
+  eventPrice: 80,
+  eventTrainers: 120,
+  eventUrl: 500,
+  eventDescription: 500,
+  waName: 80,
+  waPhone: 30,
+  waClub: 120,
+  waNote: 500,
+  contactName: 80,
+  contactEmail: 160,
+  contactSubject: 120,
+  contactMessage: 500,
+} as const;
+
+export function sanitizeSingleLine(value: string, maxLength: number): string {
+  return value.replace(/[\r\n\t]+/g, ' ').trim().slice(0, maxLength);
+}
+
+export function sanitizeMultiLine(value: string, maxLength: number): string {
+  return value.replace(/\r\n?/g, '\n').trim().slice(0, maxLength);
+}
+
 export function getActiveAppsScriptUrl(): string {
   if (isValidHttpUrl(SITE_CONFIG.appsScriptUrl)) {
     return SITE_CONFIG.appsScriptUrl.trim();
@@ -30,10 +60,16 @@ export async function postToWebApp(payload: Record<string, unknown>): Promise<We
     throw new Error('Es ist keine gültige Web-App-URL konfiguriert.');
   }
 
+  const body = JSON.stringify(payload);
+  const byteLength = new TextEncoder().encode(body).length;
+  if (byteLength > MAX_FORM_PAYLOAD_BYTES) {
+    throw new Error('Die Eingabe ist insgesamt zu lang. Bitte kürze deine Angaben.');
+  }
+
   const res = await fetch(endpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify(payload),
+    body,
     redirect: 'follow',
   });
 

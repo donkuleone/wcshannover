@@ -1,6 +1,11 @@
 import { useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
-import { postToWebApp } from '../lib/forms.ts';
+import {
+  FORM_LIMITS,
+  postToWebApp,
+  sanitizeMultiLine,
+  sanitizeSingleLine,
+} from '../lib/forms.ts';
 
 export function ImpressumSection() {
   const [name, setName] = useState('');
@@ -12,17 +17,20 @@ export function ImpressumSection() {
 
   const handleSubmit = async (e: Event) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim() || !message.trim()) return;
+    const cleanName = sanitizeSingleLine(name, FORM_LIMITS.contactName);
+    const cleanEmail = sanitizeSingleLine(email, FORM_LIMITS.contactEmail);
+    const cleanMessage = sanitizeMultiLine(message, FORM_LIMITS.contactMessage);
+    if (!cleanName || !cleanEmail || !cleanMessage) return;
 
     setSubmitting(true);
     setFeedback(null);
     try {
       await postToWebApp({
         action: 'contact_message',
-        name: name.trim(),
-        email: email.trim(),
-        subject: subject.trim(),
-        message: message.trim(),
+        name: cleanName,
+        email: cleanEmail,
+        subject: sanitizeSingleLine(subject, FORM_LIMITS.contactSubject),
+        message: cleanMessage,
       });
       trackUmamiEvent('Kontaktformular senden');
       setFeedback({
@@ -148,6 +156,7 @@ export function ImpressumSection() {
                     type="text"
                     id="contact-name"
                     required
+                    maxLength={FORM_LIMITS.contactName}
                     value={name}
                     onInput={(e) => setName((e.target as HTMLInputElement).value)}
                     class="w-full px-3.5 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-900 dark:text-slate-100 focus:outline-none focus:border-wcsPink-500"
@@ -165,6 +174,7 @@ export function ImpressumSection() {
                     type="email"
                     id="contact-email"
                     required
+                    maxLength={FORM_LIMITS.contactEmail}
                     value={email}
                     onInput={(e) => setEmail((e.target as HTMLInputElement).value)}
                     class="w-full px-3.5 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-900 dark:text-slate-100 focus:outline-none focus:border-wcsPink-500"
@@ -181,6 +191,7 @@ export function ImpressumSection() {
                   <input
                     type="text"
                     id="contact-subject"
+                    maxLength={FORM_LIMITS.contactSubject}
                     placeholder="z. B. Termin-Korrektur oder Frage"
                     value={subject}
                     onInput={(e) => setSubject((e.target as HTMLInputElement).value)}
@@ -189,16 +200,30 @@ export function ImpressumSection() {
                 </div>
 
                 <div>
-                  <label
-                    for="contact-message"
-                    class="block text-xs font-semibold text-wcsNavy-800 dark:text-slate-300 mb-1"
-                  >
-                    Nachricht *
-                  </label>
+                  <div class="flex items-baseline justify-between gap-2 mb-1">
+                    <label
+                      for="contact-message"
+                      class="block text-xs font-semibold text-wcsNavy-800 dark:text-slate-300"
+                    >
+                      Nachricht *
+                    </label>
+                    <span
+                      class={`text-[11px] tabular-nums ${
+                        message.length >= FORM_LIMITS.contactMessage
+                          ? 'text-wcsPink-600 dark:text-wcsPink-400 font-semibold'
+                          : message.length >= FORM_LIMITS.contactMessage - 50
+                            ? 'text-amber-600 dark:text-amber-400 font-semibold'
+                            : 'text-wcsNavy-500 dark:text-slate-400'
+                      }`}
+                    >
+                      {message.length} / {FORM_LIMITS.contactMessage}
+                    </span>
+                  </div>
                   <textarea
                     id="contact-message"
                     rows={3}
                     required
+                    maxLength={FORM_LIMITS.contactMessage}
                     value={message}
                     onInput={(e) => setMessage((e.target as HTMLTextAreaElement).value)}
                     class="w-full px-3.5 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-900 dark:text-slate-100 focus:outline-none focus:border-wcsPink-500"

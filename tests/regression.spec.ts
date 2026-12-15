@@ -608,14 +608,17 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       expect(copied).toEqual([regionalShareUrl]);
     }
 
-    // 2. WSDC-Event: Permalink nutzt /?wsdc=only...#event-<id> und Deep-Link ohne Query deckt Karte auf
+    // 2. WSDC-Event: Permalink nutzt ebenfalls die eigene Detailseite /events/<slug>/ und /#event-<id>-Deep-Link deckt Karte auf
     await page.goto('/?wsdc=only&region=de', { waitUntil: 'domcontentloaded' });
-    const firstWsdcShareBtn = page.locator('#veranstaltungen article .event-share-btn').first();
-    await expect(firstWsdcShareBtn).toBeVisible({ timeout: 10_000 });
+    const firstWsdcArticle = page.locator('#veranstaltungen article').first();
+    await expect(firstWsdcArticle).toBeVisible({ timeout: 10_000 });
+    const wsdcArticleId = await firstWsdcArticle.getAttribute('id');
+    expect(wsdcArticleId).toMatch(/^event-.+/);
+    const firstWsdcShareBtn = firstWsdcArticle.locator('.event-share-btn');
     const wsdcShareUrl = await firstWsdcShareBtn.getAttribute('data-share-url');
-    expect(wsdcShareUrl).toMatch(/^https:\/\/www\.wcs-hannover\.de\/\?wsdc=only(#event-.+|&region=(dach|eu)#event-.+)$/);
+    expect(wsdcShareUrl).toMatch(/^https:\/\/www\.wcs-hannover\.de\/events\/.+\/$/);
 
-    const hashPart = new URL(wsdcShareUrl!).hash;
+    const hashPart = `#${wsdcArticleId}`;
     await page.goto(`/${hashPart}`, { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#wsdc-mode-hint')).toBeVisible({ timeout: 10_000 });
     const focusedCard = page.locator(`#veranstaltungen article${hashPart}`);

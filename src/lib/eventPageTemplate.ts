@@ -521,7 +521,7 @@ export function renderStaticEventDetailHtml(
             window.umami.track('Event teilen', {
               bereich: 'Detailseite',
               methode: methode,
-              wsdc: 'nein'
+              wsdc: '${wsdcFlag}'
             });
           }
         } catch (err) {}

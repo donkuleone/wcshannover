@@ -93,14 +93,21 @@ describe('share helpers (Event-Permalink & Hybrid Teilen)', () => {
     );
   });
 
-  it('erzeugt passende WSDC-Deep-Links mit #event-<id>', () => {
-    expect(buildEventPermalink(wsdcDeEvent)).toBe(
-      'https://www.wcs-hannover.de/?wsdc=only#event-wsdc-de-1',
+  it('erzeugt kanonische /events/<slug>/-Permalinks für WSDC-Events und Deep-Link-Fallback ohne Titel', () => {
+    expect(buildEventPermalink(wsdcDeEvent)).toMatch(
+      /^https:\/\/www\.wcs-hannover\.de\/events\/2026-12-19-german-open-wcs-ludwigsburg-[a-z0-9]{1,6}\/$/,
     );
-    expect(buildEventPermalink(wsdcAtEvent)).toBe(
+    expect(buildEventPermalink(wsdcAtEvent)).toMatch(
+      /^https:\/\/www\.wcs-hannover\.de\/events\/2026-12-19-vienna-swing-wien-[a-z0-9]{1,6}\/$/,
+    );
+    expect(buildEventPermalink(wsdcEuEvent)).toMatch(
+      /^https:\/\/www\.wcs-hannover\.de\/events\/2026-12-19-french-open-wcs-paris-[a-z0-9]{1,6}\/$/,
+    );
+    // Fallback ohne Detailseiten-Slug (leerer Titel) nutzt weiterhin den WSDC-Deep-Link
+    expect(buildEventPermalink({ ...wsdcAtEvent, titel: '' })).toBe(
       'https://www.wcs-hannover.de/?wsdc=only&region=dach#event-wsdc-at-1',
     );
-    expect(buildEventPermalink(wsdcEuEvent)).toBe(
+    expect(buildEventPermalink({ ...wsdcEuEvent, titel: '' })).toBe(
       'https://www.wcs-hannover.de/?wsdc=only&region=eu#event-wsdc-eu-1',
     );
   });

@@ -1,6 +1,6 @@
 import { SITE_CONFIG } from './config.ts';
 import { formatEventDateDisplay } from './events.ts';
-import { formatCityDisplayName } from './geo.ts';
+import { formatCityDisplayName, resolveEventCountryCode } from './geo.ts';
 import { getEventDetailPath } from './seo.ts';
 import type { WcsEvent, WsdcRegion } from './types.ts';
 
@@ -15,8 +15,10 @@ export interface EventSharePayload {
 /**
  * Bestimmt den kleinsten passenden WSDC-Raum (de / dach / eu) für ein Event.
  */
-export function getWsdcRegionForEvent(ev: Pick<WcsEvent, 'countryCode'>): WsdcRegion {
-  const cc = String(ev.countryCode || 'DE').trim().toUpperCase();
+export function getWsdcRegionForEvent(
+  ev: Pick<WcsEvent, 'countryCode'> & Partial<Pick<WcsEvent, 'region' | 'regionLabel' | 'ort'>>,
+): WsdcRegion {
+  const cc = resolveEventCountryCode(ev);
   if (!cc || cc === 'DE') return 'de';
   if (cc === 'AT' || cc === 'CH') return 'dach';
   return 'eu';
@@ -24,8 +26,8 @@ export function getWsdcRegionForEvent(ev: Pick<WcsEvent, 'countryCode'>): WsdcRe
 
 /**
  * Erzeugt den stabilen Permalink für eine Veranstaltung:
- * - Regionale Angebote (datiert & fortlaufend): kanonische Detailseite /events/<slug>/
- * - WSDC-Events: Deep-Link in den passenden WSDC-Modus inkl. #event-<id>
+ * - Alle aktiven Angebote (regional & WSDC): kanonische Detailseite /events/<slug>/
+ * - Fallback (ohne Detailseite): Deep-Link auf / inkl. #event-<id>
  */
 export function buildEventPermalink(
   ev: Pick<

@@ -31,7 +31,7 @@ export function HeroSection({
   );
 
   const heroCities = useMemo(() => {
-    const map = new Map<string, { key: string; label: string; count: number; dist: number }>();
+    const map = new Map<string, { key: string; label: string; count: number }>();
     for (const ev of regionalDatedEvents) {
       const existing = map.get(ev.region);
       if (existing) {
@@ -41,16 +41,10 @@ export function HeroSection({
           key: ev.region,
           label: formatCityDisplayName(ev.region, ev.regionLabel),
           count: 1,
-          dist: ev.region === 'hannover' ? 0 : (ev.distanceKm ?? 9999),
         });
       }
     }
-    return [...map.values()].sort((a, b) => {
-      if (a.key === 'hannover') return -1;
-      if (b.key === 'hannover') return 1;
-      if (a.dist !== b.dist) return a.dist - b.dist;
-      return a.label.localeCompare(b.label, 'de');
-    });
+    return [...map.values()].sort((a, b) => a.label.localeCompare(b.label, 'de'));
   }, [regionalDatedEvents]);
 
   const effectiveCity =

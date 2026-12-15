@@ -544,30 +544,59 @@ export function EventMap({
               </div>
             </>
           ) : (
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 class="text-sm font-extrabold text-wcsNavy-900 dark:text-white">
-                  Event-Karte
-                </h3>
-                <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
-                  {loading
-                    ? 'Lade...'
-                    : `${matchedSpotCount} ${matchedSpotCount === 1 ? 'Standort' : 'Standorte'} im Fokus`}
-                </p>
+            <div class="space-y-2.5">
+              {/* Zeile 1: Titel & klar erkennbarer Vollbild-Button oben rechts */}
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <h3 class="text-sm sm:text-base font-extrabold text-wcsNavy-900 dark:text-white leading-tight">
+                    Event-Karte
+                  </h3>
+                  <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400 mt-0.5">
+                    {loading
+                      ? 'Lade...'
+                      : `${matchedSpotCount} ${matchedSpotCount === 1 ? 'Standort' : 'Standorte'} im Fokus`}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  id="map-expand-btn"
+                  onClick={toggleExpanded}
+                  title="Karte im Vollbild öffnen"
+                  aria-label="Karte im Vollbild öffnen"
+                  class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-wcsPink-500/12 dark:bg-wcsPink-500/20 text-wcsPink-700 dark:text-wcsPink-300 border border-wcsPink-500/40 dark:border-wcsPink-400/45 hover:bg-wcsPink-500 hover:text-white hover:border-wcsPink-500 dark:hover:bg-wcsPink-500 dark:hover:text-white dark:hover:border-wcsPink-500 shadow-xs transition-colors cursor-pointer"
+                >
+                  <svg
+                    class="w-3.5 h-3.5 shrink-0"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M3.75 9V5.25A1.5 1.5 0 0 1 5.25 3.75H9M15 3.75h3.75a1.5 1.5 0 0 1 1.5 1.5V9M20.25 15v3.75a1.5 1.5 0 0 1-1.5 1.5H15M9 20.25H5.25a1.5 1.5 0 0 1-1.5-1.5V15"
+                    />
+                  </svg>
+                  <span>Vollbild</span>
+                </button>
               </div>
 
-              <div class="flex flex-wrap items-center gap-1 text-[11px] font-bold">
+              {/* Zeile 2: Schnell-Zoom-Buttons */}
+              <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
                 <button
                   type="button"
                   onClick={() => handleQuickZoom('Hannover')}
-                  class="px-2 py-1 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
+                  class="px-2.5 py-1 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
                 >
                   Hannover
                 </button>
                 <button
                   type="button"
                   onClick={() => handleQuickZoom('Region')}
-                  class="px-2 py-1 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
+                  class="px-2.5 py-1 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
                 >
                   Region
                 </button>
@@ -575,21 +604,11 @@ export function EventMap({
                   <button
                     type="button"
                     onClick={() => handleQuickZoom('WSDC')}
-                    class="px-2 py-1 rounded-lg bg-violet-500/15 border border-violet-400/50 text-violet-700 dark:text-violet-300 hover:bg-violet-500/25 cursor-pointer"
+                    class="px-2.5 py-1 rounded-lg bg-violet-500/15 border border-violet-400/50 text-violet-700 dark:text-violet-300 hover:bg-violet-500/25 cursor-pointer"
                   >
                     ★ WSDC
                   </button>
                 )}
-                <button
-                  type="button"
-                  id="map-expand-btn"
-                  onClick={toggleExpanded}
-                  title="Karte vergrößern"
-                  aria-label="Karte vergrößern"
-                  class="px-2 py-1 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
-                >
-                  ⤢
-                </button>
               </div>
             </div>
           )}

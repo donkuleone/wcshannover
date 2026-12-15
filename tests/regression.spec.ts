@@ -100,10 +100,13 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       timeout: 10_000,
     });
 
-    // Vollbild öffnen, räumliche Trennung von Schließen & Schnell-Zoom prüfen, mit Escape schließen
-    await page.locator('#map-expand-btn').click();
+    // Vollbild-Button klar erkennbar beschriftet (Icon + "Vollbild"), Vollbild öffnen & räumliche Trennung prüfen
+    const mapExpandBtn = page.locator('#map-expand-btn');
+    await expect(mapExpandBtn).toContainText('Vollbild');
+    await expect(mapExpandBtn.locator('svg')).toBeVisible();
+    await mapExpandBtn.click();
     await expect(page.locator('#event-karte')).toHaveClass(/wcs-map-card-expanded/);
-    const mapCloseBox = await page.locator('#map-expand-btn').boundingBox();
+    const mapCloseBox = await mapExpandBtn.boundingBox();
     const mapControlsBox = await page.locator('#map-fullscreen-controls').boundingBox();
     expect(mapCloseBox).not.toBeNull();
     expect(mapControlsBox).not.toBeNull();
@@ -317,11 +320,14 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     }
 
     await expect(page.locator('#monatskalender')).toBeVisible();
-    await page.locator('#calendar-expand-btn').click();
+    const calExpandBtn = page.locator('#calendar-expand-btn');
+    await expect(calExpandBtn).toContainText('Vollbild');
+    await expect(calExpandBtn.locator('svg')).toBeVisible();
+    await calExpandBtn.click();
     await expect(page.locator('#monatskalender')).toHaveClass(/wcs-calendar-card-expanded/);
 
     // Schließen-Button oben rechts und Monatsnavigation in Zeile 2 klar voneinander getrennt
-    const calCloseBox = await page.locator('#calendar-expand-btn').boundingBox();
+    const calCloseBox = await calExpandBtn.boundingBox();
     const calNavBox = await page.locator('#calendar-fullscreen-nav').boundingBox();
     expect(calCloseBox).not.toBeNull();
     expect(calNavBox).not.toBeNull();

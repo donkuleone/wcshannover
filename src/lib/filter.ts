@@ -7,14 +7,37 @@ import {
 import type { EventCategory, WcsEvent, WsdcRegion } from './types.ts';
 
 export type WsdcMode = 'off' | 'include' | 'only';
+export type ProWorkshopMode = 'off' | 'include' | 'only';
 export type CategoryFilter = 'all' | 'party' | 'kurs' | 'workshop' | 'sonstiges';
+
+/** Regionaler Radius um Hannover in km (entspricht der 175-km-Recherchegrenze). */
+export const REGIONAL_RADIUS_KM = 175;
+
+/**
+ * Erkennt deutschlandweite Pro-Workshops & Intensives (> 175 km ab Hannover, nicht-WSDC)
+ * ohne zusätzliche Sheet-Spalte allein über die berechnete Entfernung.
+ */
+export function isDeProWorkshop(ev: Pick<WcsEvent, 'wsdc' | 'distanceKm'>): boolean {
+  if (ev.wsdc) return false;
+  return ev.distanceKm !== null && ev.distanceKm !== undefined && ev.distanceKm > REGIONAL_RADIUS_KM;
+}
+
+/**
+ * Prüft, ob ein Event zur lokalen/regionalen Hannover-Szene (<= 175 km, nicht-WSDC) gehört.
+ * Events ohne bekannte Entfernung (distanceKm === null) bleiben sicherheitshalber regional.
+ */
+export function isRegionalEvent(ev: Pick<WcsEvent, 'wsdc' | 'distanceKm'>): boolean {
+  return !ev.wsdc && !isDeProWorkshop(ev);
+}
 
 export interface FilterState {
   city: string;
   wsdcCity: string;
+  proWorkshopCity: string;
   category: CategoryFilter;
   wsdcMode: WsdcMode;
   wsdcRegion: WsdcRegion;
+  proWorkshopMode: ProWorkshopMode;
   maxRadius: number | null;
   club: string;
   search: string;
@@ -24,9 +47,11 @@ export interface FilterState {
 export const DEFAULT_FILTER_STATE: FilterState = {
   city: 'hannover',
   wsdcCity: 'all',
+  proWorkshopCity: 'all',
   category: 'all',
   wsdcMode: 'off',
   wsdcRegion: 'de',
+  proWorkshopMode: 'off',
   maxRadius: null,
   club: 'all',
   search: '',
@@ -36,9 +61,11 @@ export const DEFAULT_FILTER_STATE: FilterState = {
 export const RESET_FILTER_STATE: FilterState = {
   city: 'all',
   wsdcCity: 'all',
+  proWorkshopCity: 'all',
   category: 'all',
   wsdcMode: 'off',
   wsdcRegion: 'de',
+  proWorkshopMode: 'off',
   maxRadius: null,
   club: 'all',
   search: '',
@@ -112,6 +139,7 @@ function eventMatchesSearch(ev: WcsEvent, query: string): boolean {
     ev.uhrzeit,
     ev.kategorie,
     ev.wsdc ? 'wsdc festival' : '',
+    isDeProWorkshop(ev) ? 'pro workshop deutschland' : '',
   ]
     .join(' ')
     .toLowerCase();
@@ -147,13 +175,26 @@ export function filterEvents(
       return true;
     }
 
-    // Modus 2: + Einblenden (WSDC als Planungs-Overlay unabhängig von Stadt/Umkreis/Kategorie)
+    // Modus 2: Nur DE-Pro-Workshops (> 175 km, nicht-WSDC)
+    if (state.proWorkshopMode === 'only') {
+      if (!isDeProWorkshop(ev)) return false;
+      if (!eventMatchesMaxRadius(ev, state.maxRadius)) return false;
+      if (state.proWorkshopCity !== 'all' && ev.region !== state.proWorkshopCity) return false;
+      return true;
+    }
+
+    // Overlay 1: WSDC (+ Einblenden, unabhängig von Stadt/Umkreis/Kategorie)
     if (ev.wsdc) {
       if (state.wsdcMode !== 'include') return false;
       return eventMatchesWsdcRegion(ev, state.wsdcRegion);
     }
 
-    // Reguläre regionale Events (in 'off' und 'include')
+    // Overlay 2: DE-Pro-Workshops (+ Einblenden, unabhängig von Stadt/Umkreis/Kategorie)
+    if (isDeProWorkshop(ev)) {
+      return state.proWorkshopMode === 'include';
+    }
+
+    // Reguläre regionale Events (<= 175 km)
     if (!eventMatchesCategory(ev, state.category)) return false;
     if (!eventMatchesMaxRadius(ev, state.maxRadius)) return false;
     if (state.city !== 'all' && ev.region !== state.city) return false;
@@ -170,8 +211,9 @@ export interface CityOption {
 
 /**
  * Liefert die verfügbaren Städte-Optionen inkl. Live-Zählern:
- * - In 'off' / 'include': nur reguläre (nicht-WSDC) Städte, Hannover zuerst, danach nach Entfernung.
- * - In 'only': alle WSDC-Orte im gewählten WSDC-Raum (und ggf. Umkreis), alphabetisch sortiert.
+ * - In 'off' / 'include': nur reguläre regionale Städte (<= 175 km), Hannover zuerst, danach nach Entfernung.
+ * - In 'wsdcMode: only': alle WSDC-Orte im gewählten WSDC-Raum (und ggf. Umkreis), alphabetisch sortiert.
+ * - In 'proWorkshopMode: only': alle DE-Pro-Workshop-Orte (> 175 km, ggf. im Umkreis), alphabetisch sortiert.
  */
 export function buildCityOptions(events: readonly WcsEvent[], state: FilterState): CityOption[] {
   const map = new Map<string, CityOption>();
@@ -196,8 +238,27 @@ export function buildCityOptions(events: readonly WcsEvent[], state: FilterState
     return [...map.values()].sort((a, b) => a.label.localeCompare(b.label, 'de'));
   }
 
+  if (state.proWorkshopMode === 'only') {
+    for (const ev of events) {
+      if (!isDeProWorkshop(ev)) continue;
+      if (!eventMatchesMaxRadius(ev, state.maxRadius)) continue;
+      const existing = map.get(ev.region);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        map.set(ev.region, {
+          key: ev.region,
+          label: formatCityDisplayName(ev.region, ev.regionLabel),
+          count: 1,
+          distanceKm: ev.distanceKm,
+        });
+      }
+    }
+    return [...map.values()].sort((a, b) => a.label.localeCompare(b.label, 'de'));
+  }
+
   for (const ev of events) {
-    if (ev.wsdc) continue;
+    if (!isRegionalEvent(ev)) continue;
     if (!eventMatchesMaxRadius(ev, state.maxRadius)) continue;
     const existing = map.get(ev.region);
     if (existing) {
@@ -235,6 +296,14 @@ export function getWsdcRegionCounts(events: readonly WcsEvent[]): Record<WsdcReg
   return { de, dach, eu };
 }
 
+export function getProWorkshopCount(events: readonly WcsEvent[]): number {
+  let count = 0;
+  for (const ev of events) {
+    if (isDeProWorkshop(ev)) count += 1;
+  }
+  return count;
+}
+
 export function getClubOptions(events: readonly WcsEvent[], state?: FilterState): string[] {
   const scoped = state
     ? filterEvents(events, { ...state, club: 'all', selectedDate: null }, { ignoreDate: true })
@@ -260,8 +329,16 @@ export function getRadiusCount(
         eventMatchesMaxRadius(ev, radiusKm),
     ).length;
   }
+  if (state.proWorkshopMode === 'only') {
+    return events.filter(
+      (ev) => isDeProWorkshop(ev) && eventMatchesMaxRadius(ev, radiusKm),
+    ).length;
+  }
   return events.filter(
-    (ev) => !ev.wsdc && eventMatchesCategory(ev, nextState.category) && eventMatchesMaxRadius(ev, radiusKm),
+    (ev) =>
+      isRegionalEvent(ev) &&
+      eventMatchesCategory(ev, nextState.category) &&
+      eventMatchesMaxRadius(ev, radiusKm),
   ).length;
 }
 

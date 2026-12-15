@@ -7,7 +7,7 @@ import {
   getEventLinks,
   isOrganizerInLocation,
 } from '../lib/events.ts';
-import { getCategoryLabel } from '../lib/filter.ts';
+import { getCategoryLabel, isDeProWorkshop } from '../lib/filter.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
 import { buildEventPermalink, shareEvent } from '../lib/share.ts';
 import type { WcsEvent } from '../lib/types.ts';
@@ -17,6 +17,7 @@ interface EventCardProps {
   event: WcsEvent;
   isHighlighted?: boolean;
   isOverlayWsdc?: boolean;
+  isOverlayProWorkshop?: boolean;
   onOpenCalendarMenu: (ev: WcsEvent, area: CalendarArea, anchorEl: HTMLElement) => void;
   onFocusOnMap?: (ev: WcsEvent) => void;
   onHoverEvent?: (eventId: string | null) => void;
@@ -143,14 +144,24 @@ export function EventCard({
   event,
   isHighlighted = false,
   isOverlayWsdc = false,
+  isOverlayProWorkshop = false,
   onOpenCalendarMenu,
   onFocusOnMap,
   onHoverEvent,
 }: EventCardProps) {
   const links = getEventLinks(event);
   const wsdcFlag = event.wsdc ? 'ja' : 'nein';
-  const badgeColor = event.wsdc ? CATEGORY_COLORS.wsdc : CATEGORY_COLORS[event.kategorie];
-  const badgeLabel = event.wsdc ? '★ WSDC-Festival' : getCategoryLabel(event.kategorie);
+  const isProWorkshop = isDeProWorkshop(event);
+  const badgeColor = event.wsdc
+    ? CATEGORY_COLORS.wsdc
+    : isProWorkshop
+      ? CATEGORY_COLORS.proWorkshop
+      : CATEGORY_COLORS[event.kategorie];
+  const badgeLabel = event.wsdc
+    ? '★ WSDC-Festival'
+    : isProWorkshop
+      ? '★ Pro-Workshop'
+      : getCategoryLabel(event.kategorie);
 
   const mapsPlaceUrl = buildGoogleMapsPlaceUrl(event);
   const mapsDirUrl = buildGoogleMapsDirectionsUrl(event);
@@ -201,7 +212,13 @@ export function EventCard({
         isHighlighted
           ? 'border-wcsPink-500 ring-2 ring-wcsPink-500/30'
           : 'border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsNavy-300 dark:hover:border-slate-600'
-      } ${isOverlayWsdc ? 'border-l-4 border-l-violet-600 dark:border-l-violet-500' : ''}`}
+      } ${
+        isOverlayWsdc
+          ? 'border-l-4 border-l-violet-600 dark:border-l-violet-500'
+          : isOverlayProWorkshop
+            ? 'border-l-4 border-l-teal-600 dark:border-l-teal-500'
+            : ''
+      }`}
     >
       {/* Kompakte Kopfzeile: Badge + Datum/Uhrzeit links, Region/km rechts */}
       <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">

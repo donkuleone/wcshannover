@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { SITE_CONFIG } from '../lib/config.ts';
+import { isRegionalEvent } from '../lib/filter.ts';
 import { formatCityDisplayName } from '../lib/geo.ts';
 import {
   computeVisiblePillCount,
@@ -41,7 +42,7 @@ export function HeroSection({
   const songPlayerRef = useRef<CommunitySongPlayerHandle | null>(null);
 
   const regionalDatedEvents = useMemo(
-    () => events.filter((ev) => !ev.wsdc && Boolean(ev.datum)),
+    () => events.filter((ev) => isRegionalEvent(ev) && Boolean(ev.datum)),
     [events],
   );
 

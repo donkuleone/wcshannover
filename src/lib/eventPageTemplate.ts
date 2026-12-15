@@ -6,7 +6,7 @@ import {
 } from './calendar.ts';
 import { CATEGORY_COLORS, LOGO_URL_CANDIDATES, NAV_ITEMS, SITE_CONFIG } from './config.ts';
 import { formatEventDateDisplay, getEventLinks, isOrganizerInLocation } from './events.ts';
-import { getCategoryLabel } from './filter.ts';
+import { getCategoryLabel, isDeProWorkshop, isRegionalEvent } from './filter.ts';
 import {
   formatCityDisplayName,
   isDachCountryCode,
@@ -20,7 +20,6 @@ import {
   hasEventDetailPage,
   isDatedEvent,
   isIndexableEventPage,
-  isIndexableRegionalEvent,
 } from './seo.ts';
 import { buildEventSharePayload } from './share.ts';
 import type { WcsEvent } from './types.ts';
@@ -60,8 +59,20 @@ function pickRelatedEvents(current: WcsEvent, allEvents: readonly WcsEvent[]): W
     return [...sameCountry, ...otherDach, ...otherEu].slice(0, 4);
   }
 
+  if (isDeProWorkshop(current)) {
+    const proCandidates = allEvents.filter(
+      (ev) => ev.id !== current.id && isDeProWorkshop(ev) && hasEventDetailPage(ev),
+    );
+    const sameCity = proCandidates.filter((ev) => ev.region === current.region);
+    const otherCities = proCandidates.filter((ev) => ev.region !== current.region);
+    const regionalFallback = allEvents.filter(
+      (ev) => ev.id !== current.id && isRegionalEvent(ev) && hasEventDetailPage(ev),
+    );
+    return [...sameCity, ...otherCities, ...regionalFallback].slice(0, 4);
+  }
+
   const candidates = allEvents.filter(
-    (ev) => ev.id !== current.id && isIndexableRegionalEvent(ev),
+    (ev) => ev.id !== current.id && isRegionalEvent(ev) && hasEventDetailPage(ev),
   );
   const sameCity = candidates.filter((ev) => ev.region === current.region);
   const otherCities = candidates.filter((ev) => ev.region !== current.region);
@@ -82,6 +93,8 @@ const SHARED_INLINE_CSS = `
   --pink-hover: #d62877;
   --wsdc: #7c3aed;
   --wsdc-text: #7c3aed;
+  --pro: #0d9488;
+  --pro-text: #0f766e;
 }
 html.dark {
   --bg: #0F1524;
@@ -93,6 +106,7 @@ html.dark {
   --text-strong: #ffffff;
   --muted: #94a3b8;
   --wsdc-text: #a78bfa;
+  --pro-text: #2dd4bf;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; overflow-x: clip; }
@@ -144,6 +158,7 @@ main { flex: 1; padding: 1.5rem 0 3rem; }
   border-radius: 1.5rem; padding: 1.5rem; box-shadow: 0 2px 10px rgba(15, 21, 36, 0.06);
 }
 .card-wsdc { border-left: 4px solid var(--wsdc); }
+.card-pro { border-left: 4px solid var(--pro); }
 .badge-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.75rem; }
 .badge {
   display: inline-flex; align-items: center; padding: 0.25rem 0.65rem; border-radius: 9999px;
@@ -191,8 +206,11 @@ html.dark .btn-copied, html.dark .btn-copied:hover {
 .related-card:hover { border-color: var(--pink); }
 .related-card-wsdc { border-left: 3px solid var(--wsdc); }
 .related-card-wsdc:hover { border-color: var(--wsdc); }
+.related-card-pro { border-left: 3px solid var(--pro); }
+.related-card-pro:hover { border-color: var(--pro); }
 .related-date { font-size: 0.75rem; font-weight: 700; color: var(--pink); }
 .related-card-wsdc .related-date { color: var(--wsdc-text); }
+.related-card-pro .related-date { color: var(--pro-text); }
 .related-title { font-size: 0.92rem; font-weight: 800; color: var(--text-strong); margin: 0.2rem 0; }
 .related-meta { font-size: 0.78rem; color: var(--muted); }
 .site-footer {
@@ -220,6 +238,7 @@ export function renderStaticEventDetailHtml(
   const cityName = formatCityDisplayName(ev.region, ev.regionLabel);
   const isDated = isDatedEvent(ev);
   const isWsdc = Boolean(ev.wsdc);
+  const isProWorkshop = isDeProWorkshop(ev);
   const isIndexable = isIndexableEventPage(ev);
   const wsdcFlag = isWsdc ? 'ja' : 'nein';
   const countryCode = resolveEventCountryCode(ev);
@@ -231,8 +250,16 @@ export function renderStaticEventDetailHtml(
   const canonicalUrl = getEventDetailUrl(ev) || `${SITE_CONFIG.canonicalUrl}events/${slug}/`;
   const sharePayload = buildEventSharePayload(ev);
   const links = getEventLinks(ev);
-  const badgeColor = isWsdc ? CATEGORY_COLORS.wsdc : CATEGORY_COLORS[ev.kategorie];
-  const badgeLabel = isWsdc ? '★ WSDC-Festival' : getCategoryLabel(ev.kategorie);
+  const badgeColor = isWsdc
+    ? CATEGORY_COLORS.wsdc
+    : isProWorkshop
+      ? CATEGORY_COLORS.proWorkshop
+      : CATEGORY_COLORS[ev.kategorie];
+  const badgeLabel = isWsdc
+    ? '★ WSDC-Festival'
+    : isProWorkshop
+      ? '★ Pro-Workshop'
+      : getCategoryLabel(ev.kategorie);
   const mapsPlaceUrl = buildGoogleMapsPlaceUrl(ev);
   const mapsDirUrl = buildGoogleMapsDirectionsUrl(ev);
   const googleCalUrl = isDated ? buildGoogleCalendarUrl(ev) : '';
@@ -243,14 +270,24 @@ export function renderStaticEventDetailHtml(
 
   const mapDeepLink = isWsdc
     ? `/karte/?wsdc=only&region=${wsdcScopeParam}&city=${encodeURIComponent(ev.region)}#event-${encodeURIComponent(ev.id)}`
-    : `/karte/?city=${encodeURIComponent(ev.region)}#event-${encodeURIComponent(ev.id)}`;
+    : isProWorkshop
+      ? `/karte/?pro=only&city=${encodeURIComponent(ev.region)}#event-${encodeURIComponent(ev.id)}`
+      : `/karte/?city=${encodeURIComponent(ev.region)}#event-${encodeURIComponent(ev.id)}`;
   const calendarDeepLink = isWsdc
     ? `/?wsdc=only&region=${wsdcScopeParam}&city=${encodeURIComponent(ev.region)}#event-${encodeURIComponent(ev.id)}`
-    : `/?city=${encodeURIComponent(ev.region)}#event-${encodeURIComponent(ev.id)}`;
+    : isProWorkshop
+      ? `/?pro=only&city=${encodeURIComponent(ev.region)}#event-${encodeURIComponent(ev.id)}`
+      : `/?city=${encodeURIComponent(ev.region)}#event-${encodeURIComponent(ev.id)}`;
   const sectionCrumbHref = isWsdc
     ? `/?wsdc=only&region=${wsdcScopeParam}#veranstaltungen`
-    : '/#veranstaltungen';
-  const sectionCrumbLabel = isWsdc ? 'WSDC-Festivals' : 'Veranstaltungen';
+    : isProWorkshop
+      ? '/?pro=only#veranstaltungen'
+      : '/#veranstaltungen';
+  const sectionCrumbLabel = isWsdc
+    ? 'WSDC-Festivals'
+    : isProWorkshop
+      ? 'DE-Pro-Workshops'
+      : 'Veranstaltungen';
   const sectionCrumbAbsUrl = `${SITE_CONFIG.canonicalUrl.replace(/\/$/, '')}${sectionCrumbHref}`;
 
   const title = isDated
@@ -261,9 +298,13 @@ export function renderStaticEventDetailHtml(
       ? ev.beschreibung
         ? `${dateDisplay} in ${ev.regionLabel || cityName}: ${ev.beschreibung}`
         : `${ev.titel} (${dateDisplay}) in ${ev.ort || cityName} – WSDC-Festival im West Coast Swing Kalender mit Karte, Route & Kalender-Export.`
-      : ev.beschreibung
-        ? `${isDated ? dateDisplay : 'Regelmäßig'}${ev.uhrzeit ? `, ${ev.uhrzeit}` : ''} in ${cityName}: ${ev.beschreibung}`
-        : `${ev.titel} (${isDated ? dateDisplay : 'laufendes Angebot'}${ev.uhrzeit ? `, ${ev.uhrzeit}` : ''}) in ${ev.ort || cityName}. West Coast Swing Termine, Kurse, Karte & Kalender für Hannover & Region.`,
+      : isProWorkshop
+        ? ev.beschreibung
+          ? `${dateDisplay} in ${ev.regionLabel || cityName}: ${ev.beschreibung}`
+          : `${ev.titel} (${dateDisplay}) in ${ev.ort || cityName} – deutschlandweiter West Coast Swing Pro-Workshop mit Karte, Route & Kalender-Export.`
+        : ev.beschreibung
+          ? `${isDated ? dateDisplay : 'Regelmäßig'}${ev.uhrzeit ? `, ${ev.uhrzeit}` : ''} in ${cityName}: ${ev.beschreibung}`
+          : `${ev.titel} (${isDated ? dateDisplay : 'laufendes Angebot'}${ev.uhrzeit ? `, ${ev.uhrzeit}` : ''}) in ${ev.ort || cityName}. West Coast Swing Termine, Kurse, Karte & Kalender für Hannover & Region.`,
   );
 
   const detailLd = buildSingleEventDetailJsonLd(ev);
@@ -329,7 +370,9 @@ export function renderStaticEventDetailHtml(
 
   const relatedHeading = isWsdc
     ? 'Weitere WSDC-Festivals'
-    : 'Weitere regionale West-Coast-Swing-Termine';
+    : isProWorkshop
+      ? 'Weitere deutschlandweite Pro-Workshops & Termine'
+      : 'Weitere regionale West-Coast-Swing-Termine';
   const relatedHtml =
     related.length > 0
       ? `<section aria-labelledby="related-heading">
@@ -339,7 +382,11 @@ export function renderStaticEventDetailHtml(
           .map((rel) => {
             const relPath = getEventDetailPath(rel) || '/#veranstaltungen';
             const relCity = formatCityDisplayName(rel.region, rel.regionLabel);
-            const relClass = rel.wsdc ? 'related-card related-card-wsdc' : 'related-card';
+            const relClass = rel.wsdc
+              ? 'related-card related-card-wsdc'
+              : isDeProWorkshop(rel)
+                ? 'related-card related-card-pro'
+                : 'related-card';
             return `<a class="${relClass}" href="${escapeHtml(relPath)}">
           <div class="related-date">${escapeHtml(formatEventDateDisplay(rel))}${rel.uhrzeit ? ` · ${escapeHtml(rel.uhrzeit)}` : ''}</div>
           <div class="related-title">${escapeHtml(rel.titel)}</div>
@@ -426,7 +473,7 @@ export function renderStaticEventDetailHtml(
       <span>${escapeHtml(cityName)}</span>
     </nav>
 
-    <article class="card${isWsdc ? ' card-wsdc' : ''}">
+    <article class="card${isWsdc ? ' card-wsdc' : isProWorkshop ? ' card-pro' : ''}">
       <div class="badge-row">
         <span class="badge" style="background:${escapeHtml(badgeColor)}">${escapeHtml(badgeLabel)}</span>
         ${ev.regionLabel ? `<span class="region-pill">${escapeHtml(ev.regionLabel)}</span>` : ''}

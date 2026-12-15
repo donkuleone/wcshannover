@@ -41,6 +41,7 @@ export const CATEGORY_COLORS = {
   festival: '#4f46e5',
   sonstiges: '#10b981',
   wsdc: '#7c3aed',
+  proWorkshop: '#0d9488',
 } as const;
 
 export const NAV_ITEMS = [

@@ -223,6 +223,30 @@ describe('seo helpers (Paket 2 + WSDC Option 2)', () => {
     expect(htmlEu).toContain('/karte/?wsdc=only&amp;region=eu&amp;city=paris#event-wsdc-fr-1');
   });
 
+  it('renders DE Pro-Workshop (> 175 km) detail HTML with index, teal Pro-Workshop badge, and pro=only deep links', () => {
+    const proDresden = makeEvent({
+      id: 'pro-dd-1',
+      wsdc: false,
+      kategorie: 'workshop',
+      titel: 'Oster-Intensive Dresden',
+      datum: '2027-03-26',
+      endDatum: '2027-03-28',
+      region: 'dresden',
+      regionLabel: 'Dresden · ~370 km',
+      distanceKm: 370,
+      ort: 'Tanzschule Lax, Dresden',
+      countryCode: 'DE',
+    });
+
+    const htmlPro = renderStaticEventDetailHtml(proDresden, [proDresden]);
+    expect(htmlPro).toContain('<meta name="robots" content="index, follow" />');
+    expect(htmlPro).toContain('★ Pro-Workshop');
+    expect(htmlPro).toContain('class="card card-pro"');
+    expect(htmlPro).toContain('/karte/?pro=only&amp;city=dresden#event-pro-dd-1');
+    expect(htmlPro).toContain('/?pro=only&amp;city=dresden#event-pro-dd-1');
+    expect(htmlPro).toContain('DE-Pro-Workshops');
+  });
+
   it('generates sitemap.xml with core pages + regional offerings + DACH WSDC, excluding EU non-DACH WSDC', () => {
     const xml = buildSitemapXml(
       [

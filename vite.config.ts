@@ -5,6 +5,7 @@ import preact from '@preact/preset-vite';
 import tailwindcss from '@tailwindcss/vite';
 import { formatEventDateDisplay, getEventLinks } from './src/lib/events.ts';
 import { renderStaticEventDetailHtml } from './src/lib/eventPageTemplate.ts';
+import { isRegionalEvent } from './src/lib/filter.ts';
 import {
   buildEventSlug,
   buildHomepageEventsJsonLd,
@@ -25,7 +26,7 @@ function escapeHtml(str: string): string {
 }
 
 function buildStaticRegionalHtmlSnapshot(events: readonly WcsEvent[]): string {
-  const regional = events.filter((ev) => !ev.wsdc).slice(0, 30);
+  const regional = events.filter((ev) => isRegionalEvent(ev)).slice(0, 30);
   const itemsHtml = regional
     .map((ev) => {
       const dateText = formatEventDateDisplay(ev);

@@ -9,7 +9,7 @@ import {
   getTodayIso,
   pad2,
 } from '../lib/events.ts';
-import { getCategoryLabel, getEventDateSpan } from '../lib/filter.ts';
+import { getCategoryLabel, getEventDateSpan, isDeProWorkshop } from '../lib/filter.ts';
 import { formatCityDisplayName } from '../lib/geo.ts';
 import type { WcsEvent } from '../lib/types.ts';
 import type { CalendarArea } from './CalendarExportMenu.tsx';
@@ -41,6 +41,7 @@ const LEGEND_ITEMS: ReadonlyArray<{ label: string; color: string }> = [
 interface DayCellInfo {
   colors: string[];
   hasWsdc: boolean;
+  hasProWorkshop: boolean;
   count: number;
   events: WcsEvent[];
 }
@@ -164,12 +165,24 @@ export function MonthCalendar({
     for (const ev of events) {
       const span = getEventDateSpan(ev);
       if (span.length === 0) continue;
-      const color = ev.wsdc ? CATEGORY_COLORS.wsdc : CATEGORY_COLORS[ev.kategorie];
+      const isPro = isDeProWorkshop(ev);
+      const color = ev.wsdc
+        ? CATEGORY_COLORS.wsdc
+        : isPro
+          ? CATEGORY_COLORS.proWorkshop
+          : CATEGORY_COLORS[ev.kategorie];
       for (const iso of span) {
-        const entry = map.get(iso) ?? { colors: [], hasWsdc: false, count: 0, events: [] };
+        const entry = map.get(iso) ?? {
+          colors: [],
+          hasWsdc: false,
+          hasProWorkshop: false,
+          count: 0,
+          events: [],
+        };
         entry.count += 1;
         entry.events.push(ev);
         if (ev.wsdc) entry.hasWsdc = true;
+        if (isPro) entry.hasProWorkshop = true;
         if (!entry.colors.includes(color) && entry.colors.length < 4) {
           entry.colors.push(color);
         }
@@ -191,6 +204,7 @@ export function MonthCalendar({
   }, [dayMap, monthPrefix]);
 
   const hasAnyWsdc = useMemo(() => events.some((ev) => ev.wsdc), [events]);
+  const hasAnyProWorkshop = useMemo(() => events.some((ev) => isDeProWorkshop(ev)), [events]);
 
   const firstOfMonth = new Date(viewYear, viewMonth, 1);
   const startOffset = (firstOfMonth.getDay() + 6) % 7; // Montag = 0
@@ -370,6 +384,15 @@ export function MonthCalendar({
                       <span>★ WSDC</span>
                     </span>
                   )}
+                  {hasAnyProWorkshop && (
+                    <span class="inline-flex items-center gap-1 text-teal-700 dark:text-teal-300 font-semibold">
+                      <span
+                        class="w-2 h-2 rounded-full shrink-0"
+                        style={{ backgroundColor: CATEGORY_COLORS.proWorkshop }}
+                      />
+                      <span>★ Pro-Workshop</span>
+                    </span>
+                  )}
                 </div>
               )}
             </div>
@@ -474,6 +497,15 @@ export function MonthCalendar({
                       <span>★ WSDC</span>
                     </span>
                   )}
+                  {hasAnyProWorkshop && (
+                    <span class="inline-flex items-center gap-1.5 font-semibold text-teal-700 dark:text-teal-300">
+                      <span
+                        class="w-2 h-2 rounded-full shrink-0"
+                        style={{ backgroundColor: CATEGORY_COLORS.proWorkshop }}
+                      />
+                      <span>★ Pro-Workshop</span>
+                    </span>
+                  )}
                 </div>
               )}
             </div>
@@ -522,7 +554,9 @@ export function MonthCalendar({
                         : hasEvents
                           ? info!.hasWsdc
                             ? 'bg-violet-500/15 dark:bg-violet-500/25 text-wcsNavy-900 dark:text-white border border-violet-400/40 hover:border-wcsPink-500 cursor-pointer'
-                            : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-900 dark:text-slate-100 hover:border-wcsPink-500 border border-wcsNavy-200/70 dark:border-slate-700/70 cursor-pointer'
+                            : info!.hasProWorkshop
+                              ? 'bg-teal-500/15 dark:bg-teal-500/25 text-wcsNavy-900 dark:text-white border border-teal-500/40 hover:border-wcsPink-500 cursor-pointer'
+                              : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-900 dark:text-slate-100 hover:border-wcsPink-500 border border-wcsNavy-200/70 dark:border-slate-700/70 cursor-pointer'
                           : 'text-wcsNavy-500/60 dark:text-slate-500 cursor-default'
                     } ${isToday && !isSelected ? 'ring-2 ring-wcsPink-500/60' : ''}`}
                   >
@@ -600,7 +634,9 @@ export function MonthCalendar({
                           : hasEvents
                             ? info!.hasWsdc
                               ? 'bg-violet-500/12 dark:bg-violet-500/20 border border-violet-400/45 hover:border-wcsPink-500 cursor-pointer'
-                              : 'bg-wcsNavy-100/85 dark:bg-wcsNavy-900/85 border border-wcsNavy-200/80 dark:border-slate-700/75 hover:border-wcsPink-500 cursor-pointer'
+                              : info!.hasProWorkshop
+                                ? 'bg-teal-500/12 dark:bg-teal-500/20 border border-teal-500/45 hover:border-wcsPink-500 cursor-pointer'
+                                : 'bg-wcsNavy-100/85 dark:bg-wcsNavy-900/85 border border-wcsNavy-200/80 dark:border-slate-700/75 hover:border-wcsPink-500 cursor-pointer'
                             : 'bg-wcsNavy-100/30 dark:bg-wcsNavy-900/25 border border-transparent text-wcsNavy-500/50 dark:text-slate-500 cursor-default'
                       } ${isToday && !isPreview ? 'ring-2 ring-wcsPink-500/60' : ''}`}
                     >
@@ -643,9 +679,12 @@ export function MonthCalendar({
                       {hasEvents && (
                         <div class="hidden sm:flex flex-col gap-1 mt-0.5 min-w-0">
                           {visibleChips.map((ev) => {
+                            const isPro = isDeProWorkshop(ev);
                             const chipColor = ev.wsdc
                               ? CATEGORY_COLORS.wsdc
-                              : CATEGORY_COLORS[ev.kategorie];
+                              : isPro
+                                ? CATEGORY_COLORS.proWorkshop
+                                : CATEGORY_COLORS[ev.kategorie];
                             const shortTime = extractShortTime(ev.uhrzeit);
                             const tooltip = `${shortTime ? `${shortTime} · ` : ''}${ev.titel}${
                               ev.ort ? ` (${ev.ort})` : ''
@@ -660,6 +699,10 @@ export function MonthCalendar({
                               >
                                 {ev.wsdc ? (
                                   <span class="font-bold text-violet-700 dark:text-violet-300">
+                                    ★{' '}
+                                  </span>
+                                ) : isPro ? (
+                                  <span class="font-bold text-teal-700 dark:text-teal-300">
                                     ★{' '}
                                   </span>
                                 ) : shortTime ? (
@@ -737,12 +780,17 @@ export function MonthCalendar({
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                   {previewEvents.map((ev) => {
+                    const isPro = isDeProWorkshop(ev);
                     const badgeColor = ev.wsdc
                       ? CATEGORY_COLORS.wsdc
-                      : CATEGORY_COLORS[ev.kategorie];
+                      : isPro
+                        ? CATEGORY_COLORS.proWorkshop
+                        : CATEGORY_COLORS[ev.kategorie];
                     const badgeLabel = ev.wsdc
                       ? '★ WSDC-Festival'
-                      : getCategoryLabel(ev.kategorie);
+                      : isPro
+                        ? '★ Pro-Workshop'
+                        : getCategoryLabel(ev.kategorie);
                     const links = getEventLinks(ev);
                     const wsdcFlag = ev.wsdc ? 'ja' : 'nein';
                     const locationText =
@@ -752,7 +800,11 @@ export function MonthCalendar({
                       <div
                         key={ev.id}
                         class={`rounded-2xl bg-wcsNavy-100/80 dark:bg-wcsNavy-900/80 border border-wcsNavy-200 dark:border-slate-700 p-3 space-y-1.5 ${
-                          ev.wsdc ? 'border-l-4 border-l-violet-500' : ''
+                          ev.wsdc
+                            ? 'border-l-4 border-l-violet-500'
+                            : isPro
+                              ? 'border-l-4 border-l-teal-500'
+                              : ''
                         }`}
                       >
                         <div class="flex flex-wrap items-center justify-between gap-1.5">

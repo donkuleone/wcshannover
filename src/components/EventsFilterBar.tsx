@@ -5,10 +5,12 @@ import {
   RADIUS_OPTIONS,
   buildCityOptions,
   getClubOptions,
+  getProWorkshopCount,
   getRadiusCount,
   getWsdcRegionCounts,
   type CategoryFilter,
   type FilterState,
+  type ProWorkshopMode,
   type WsdcMode,
 } from '../lib/filter.ts';
 import { formatRadiusKm } from '../lib/geo.ts';
@@ -38,6 +40,12 @@ const WSDC_MODES: ReadonlyArray<{ key: WsdcMode; label: string }> = [
   { key: 'only', label: 'Nur WSDC' },
 ];
 
+const PRO_WORKSHOP_MODES: ReadonlyArray<{ key: ProWorkshopMode; label: string }> = [
+  { key: 'off', label: 'Aus' },
+  { key: 'include', label: '+ Einblenden' },
+  { key: 'only', label: 'Nur DE' },
+];
+
 const WSDC_REGIONS: ReadonlyArray<{ key: WsdcRegion; label: string }> = [
   { key: 'de', label: 'DE' },
   { key: 'dach', label: 'DACH' },
@@ -56,13 +64,21 @@ export function EventsFilterBar({
   const [noticeExpanded, setNoticeExpanded] = useState(false);
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
   const [wsdcCitiesExpanded, setWsdcCitiesExpanded] = useState(false);
+  const [proCitiesExpanded, setProCitiesExpanded] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const searchTrackTimer = useRef<number | null>(null);
 
   const isWsdcOnly = state.wsdcMode === 'only';
-  const activeCityKey = isWsdcOnly ? state.wsdcCity : state.city;
+  const isProOnly = state.proWorkshopMode === 'only';
+  const isSpecialOnly = isWsdcOnly || isProOnly;
+  const activeCityKey = isWsdcOnly
+    ? state.wsdcCity
+    : isProOnly
+      ? state.proWorkshopCity
+      : state.city;
   const cityOptions = buildCityOptions(events, state);
   const wsdcCounts = getWsdcRegionCounts(events);
+  const proWorkshopCount = getProWorkshopCount(events);
   const clubOptions = getClubOptions(events, state);
 
   const extraFilterCount =
@@ -91,6 +107,8 @@ export function EventsFilterBar({
     trackUmamiEvent('Filter: Stadt', { stadt: cityKey, quelle });
     if (isWsdcOnly) {
       onUpdateState({ wsdcCity: cityKey });
+    } else if (isProOnly) {
+      onUpdateState({ proWorkshopCity: cityKey });
     } else {
       onUpdateState({ city: cityKey });
     }
@@ -106,11 +124,19 @@ export function EventsFilterBar({
     }
   };
 
-  // In Nur WSDC ab > 12 Orten einklappbar, ausgewählter Ort bleibt sichtbar (GEMINI.md)
+  // In Nur WSDC / Nur DE ab > 12 Orten einklappbar, ausgewählter Ort bleibt sichtbar
   const shouldCollapseWsdcCities = isWsdcOnly && cityOptions.length > 12 && !wsdcCitiesExpanded;
-  const visibleCityOptions = shouldCollapseWsdcCities
-    ? cityOptions.filter((opt, idx) => idx < 12 || opt.key === activeCityKey)
-    : cityOptions;
+  const shouldCollapseProCities = isProOnly && cityOptions.length > 12 && !proCitiesExpanded;
+  const visibleCityOptions =
+    shouldCollapseWsdcCities || shouldCollapseProCities
+      ? cityOptions.filter((opt, idx) => idx < 12 || opt.key === activeCityKey)
+      : cityOptions;
+
+  const allCitiesLabel = isWsdcOnly
+    ? 'Alle WSDC-Orte'
+    : isProOnly
+      ? 'Alle DE-Workshop-Orte'
+      : 'Alle Städte';
 
   return (
     <div class="space-y-4">
@@ -206,11 +232,11 @@ export function EventsFilterBar({
 
       {/* Haupt-Filterkarte */}
       <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 shadow-sm p-4 sm:p-5 space-y-4">
-        {/* Zeile 1: Kategorie-Tabs + 3-Stufen WSDC-Steuerung */}
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        {/* Zeile 1: Kategorie-Tabs + überregionale 3-Stufen-Steuerungen (WSDC & DE-Pro-Workshops) */}
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
           <div
-            class={`flex flex-wrap items-center gap-1.5 ${isWsdcOnly ? 'opacity-50 pointer-events-none' : ''}`}
-            aria-disabled={isWsdcOnly}
+            class={`flex flex-wrap items-center gap-1.5 ${isSpecialOnly ? 'opacity-50 pointer-events-none' : ''}`}
+            aria-disabled={isSpecialOnly}
           >
             {CATEGORY_TABS.map((tab) => {
               const active = state.category === tab.key;
@@ -234,36 +260,77 @@ export function EventsFilterBar({
             })}
           </div>
 
-          {/* 3-Stufen WSDC-Steuerung */}
-          <div
-            id="wsdc-mode-control"
-            class="inline-flex items-center gap-1 p-1 rounded-2xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 self-start"
-          >
-            <span class="px-2 text-[11px] font-extrabold text-violet-700 dark:text-violet-300">
-              ★ WSDC:
-            </span>
-            {WSDC_MODES.map((m) => {
-              const active = state.wsdcMode === m.key;
-              return (
-                <button
-                  key={m.key}
-                  type="button"
-                  onClick={() => {
-                    trackUmamiEvent('WSDC-Filter', { modus: m.key });
-                    onUpdateState({ wsdcMode: m.key });
-                  }}
-                  class={`px-2.5 py-1 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
-                    active
-                      ? m.key === 'off'
-                        ? 'bg-wcsNavy-800 dark:bg-slate-200 text-white dark:text-wcsNavy-950'
-                        : 'bg-violet-600 text-white shadow-sm'
-                      : 'text-wcsNavy-700 dark:text-slate-300 hover:text-violet-700 dark:hover:text-violet-300'
-                  }`}
-                >
-                  {m.label}
-                </button>
-              );
-            })}
+          <div class="flex flex-wrap items-center gap-2">
+            {/* 3-Stufen WSDC-Steuerung */}
+            <div
+              id="wsdc-mode-control"
+              class="inline-flex flex-wrap items-center gap-1 p-1 rounded-2xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 max-w-full"
+            >
+              <span class="px-2 text-[11px] font-extrabold text-violet-700 dark:text-violet-300">
+                ★ WSDC:
+              </span>
+              {WSDC_MODES.map((m) => {
+                const active = state.wsdcMode === m.key;
+                return (
+                  <button
+                    key={m.key}
+                    type="button"
+                    onClick={() => {
+                      trackUmamiEvent('WSDC-Filter', { modus: m.key });
+                      onUpdateState({
+                        wsdcMode: m.key,
+                        ...(m.key === 'only' ? { proWorkshopMode: 'off' } : {}),
+                      });
+                    }}
+                    class={`px-2.5 py-1 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                      active
+                        ? m.key === 'off'
+                          ? 'bg-wcsNavy-800 dark:bg-slate-200 text-white dark:text-wcsNavy-950'
+                          : 'bg-violet-600 text-white shadow-sm'
+                        : 'text-wcsNavy-700 dark:text-slate-300 hover:text-violet-700 dark:hover:text-violet-300'
+                    }`}
+                  >
+                    {m.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* 3-Stufen DE-Pro-Workshops-Steuerung (> 175 km, WSDC Advanced+) */}
+            <div
+              id="pro-workshop-mode-control"
+              title="Deutschlandweite Pro-Workshops & Intensives (> 175 km, WSDC Advanced+)"
+              class="inline-flex flex-wrap items-center gap-1 p-1 rounded-2xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 max-w-full"
+            >
+              <span class="px-2 text-[11px] font-extrabold text-teal-700 dark:text-teal-300">
+                ★ DE-Pro{!loading && proWorkshopCount > 0 ? ` (${proWorkshopCount})` : ''}:
+              </span>
+              {PRO_WORKSHOP_MODES.map((m) => {
+                const active = state.proWorkshopMode === m.key;
+                return (
+                  <button
+                    key={m.key}
+                    type="button"
+                    onClick={() => {
+                      trackUmamiEvent('DE-Workshops-Filter', { modus: m.key });
+                      onUpdateState({
+                        proWorkshopMode: m.key,
+                        ...(m.key === 'only' ? { wsdcMode: 'off' } : {}),
+                      });
+                    }}
+                    class={`px-2.5 py-1 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                      active
+                        ? m.key === 'off'
+                          ? 'bg-wcsNavy-800 dark:bg-slate-200 text-white dark:text-wcsNavy-950'
+                          : 'bg-teal-600 text-white shadow-sm'
+                        : 'text-wcsNavy-700 dark:text-slate-300 hover:text-teal-700 dark:hover:text-teal-300'
+                    }`}
+                  >
+                    {m.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
@@ -320,12 +387,45 @@ export function EventsFilterBar({
           </div>
         )}
 
+        {/* Petrol-farbene DE-Pro-Workshops-Kontextleiste (bei + Einblenden oder Nur DE) */}
+        {state.proWorkshopMode !== 'off' && (
+          <div
+            id="pro-workshop-mode-hint"
+            class="rounded-2xl bg-teal-500/10 dark:bg-teal-500/15 border border-teal-500/40 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs"
+          >
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-bold text-teal-800 dark:text-teal-200">
+                {isProOnly
+                  ? `Nur deutschlandweite Pro-Workshops (> 175 km, WSDC Advanced+ · ${proWorkshopCount} aktiv, Kategoriefilter pausiert)`
+                  : `DE-Pro-Workshops (> 175 km, WSDC Advanced+) als Planungs-Overlay eingeblendet (${proWorkshopCount})`}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                trackUmamiEvent('DE-Workshops-Filter', { modus: 'off' });
+                onUpdateState({ proWorkshopMode: 'off' });
+              }}
+              class="text-xs font-bold text-teal-700 dark:text-teal-300 hover:underline cursor-pointer"
+            >
+              Ausblenden ✕
+            </button>
+          </div>
+        )}
+
         {/* Zeile 2: Städte-Filter (Mobil Dropdown + Desktop Pills) */}
         <div class="space-y-2">
           {/* Mobil (< sm): kompaktes Dropdown + Mehr-Filter-Button */}
           <div class="flex sm:hidden items-center gap-2">
             <select
-              aria-label={isWsdcOnly ? 'WSDC-Ort wählen' : 'Stadt wählen'}
+              aria-label={
+                isWsdcOnly
+                  ? 'WSDC-Ort wählen'
+                  : isProOnly
+                    ? 'DE-Workshop-Ort wählen'
+                    : 'Stadt wählen'
+              }
               value={activeCityKey}
               onChange={(e) =>
                 handleSelectCity((e.target as HTMLSelectElement).value, 'Dropdown')
@@ -333,12 +433,13 @@ export function EventsFilterBar({
               class={`flex-1 min-w-0 px-3 py-2 rounded-xl text-xs font-semibold bg-wcsNavy-100 dark:bg-wcsNavy-900 border text-wcsNavy-900 dark:text-slate-100 ${
                 isWsdcOnly
                   ? 'border-violet-400/70 dark:border-violet-600'
-                  : 'border-wcsNavy-200 dark:border-slate-700'
+                  : isProOnly
+                    ? 'border-teal-500/70 dark:border-teal-600'
+                    : 'border-wcsNavy-200 dark:border-slate-700'
               }`}
             >
               <option value="all">
-                {isWsdcOnly ? 'Alle WSDC-Orte' : 'Alle Städte'} (
-                {cityOptions.reduce((sum, c) => sum + c.count, 0)})
+                {allCitiesLabel} ({cityOptions.reduce((sum, c) => sum + c.count, 0)})
               </option>
               {cityOptions.map((c) => (
                 <option key={c.key} value={c.key}>
@@ -374,12 +475,13 @@ export function EventsFilterBar({
                     activeCityKey === 'all'
                       ? isWsdcOnly
                         ? 'bg-violet-600 text-white shadow-sm'
-                        : 'bg-wcsNavy-800 dark:bg-white text-white dark:text-wcsNavy-950 shadow-sm'
+                        : isProOnly
+                          ? 'bg-teal-600 text-white shadow-sm'
+                          : 'bg-wcsNavy-800 dark:bg-white text-white dark:text-wcsNavy-950 shadow-sm'
                       : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500'
                   }`}
                 >
-                  {isWsdcOnly ? 'Alle WSDC-Orte' : 'Alle Städte'} (
-                  {cityOptions.reduce((sum, c) => sum + c.count, 0)})
+                  {allCitiesLabel} ({cityOptions.reduce((sum, c) => sum + c.count, 0)})
                 </button>
 
                 {visibleCityOptions.map((c) => {
@@ -393,7 +495,9 @@ export function EventsFilterBar({
                         active
                           ? isWsdcOnly
                             ? 'bg-violet-600 text-white shadow-sm'
-                            : 'bg-wcsPink-500 text-white shadow-sm'
+                            : isProOnly
+                              ? 'bg-teal-600 text-white shadow-sm'
+                              : 'bg-wcsPink-500 text-white shadow-sm'
                           : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500'
                       }`}
                     >
@@ -414,6 +518,19 @@ export function EventsFilterBar({
                       : `+ ${cityOptions.length - 12} weitere Orte`}
                   </button>
                 )}
+
+                {isProOnly && cityOptions.length > 12 && (
+                  <button
+                    type="button"
+                    id="toggle-pro-cities-btn"
+                    onClick={() => setProCitiesExpanded((e) => !e)}
+                    class="px-3 py-1 rounded-full text-xs font-bold text-teal-700 dark:text-teal-300 bg-teal-500/10 hover:bg-teal-500/20 cursor-pointer"
+                  >
+                    {proCitiesExpanded
+                      ? 'Weniger Orte anzeigen'
+                      : `+ ${cityOptions.length - 12} weitere Orte`}
+                  </button>
+                )}
               </>
             )}
           </div>
@@ -423,7 +540,7 @@ export function EventsFilterBar({
         <div
           class={`${mobileMoreOpen ? 'grid' : 'hidden sm:grid'} grid-cols-1 sm:grid-cols-12 gap-2.5 pt-2 border-t border-wcsNavy-200/70 dark:border-slate-700/70`}
         >
-          {/* Umkreis ab Hannover (auch in Nur WSDC voll aktiv!) */}
+          {/* Umkreis ab Hannover (auch in Nur WSDC und Nur DE voll aktiv!) */}
           <div class="sm:col-span-3">
             <select
               id="radius-filter"
@@ -434,17 +551,19 @@ export function EventsFilterBar({
                 const nextRadius = raw === '' ? null : Number(raw);
                 trackUmamiEvent('Filter: Umkreis', {
                   umkreis: nextRadius === null ? 'alle' : `${nextRadius} km`,
-                  modus: state.wsdcMode,
+                  modus: isProOnly ? 'pro-only' : state.wsdcMode,
                 });
                 onUpdateState({
                   maxRadius: nextRadius,
-                  ...(nextRadius !== null && !isWsdcOnly ? { city: 'all' } : {}),
+                  ...(nextRadius !== null && !isSpecialOnly ? { city: 'all' } : {}),
                 });
               }}
               class={`w-full px-3 py-2 rounded-xl text-xs font-semibold bg-wcsNavy-100 dark:bg-wcsNavy-900 border text-wcsNavy-900 dark:text-slate-100 focus:outline-none ${
                 isWsdcOnly
                   ? 'border-violet-400/70 dark:border-violet-600 focus:border-violet-500'
-                  : 'border-wcsNavy-200 dark:border-slate-700 focus:border-wcsPink-500'
+                  : isProOnly
+                    ? 'border-teal-500/70 dark:border-teal-600 focus:border-teal-500'
+                    : 'border-wcsNavy-200 dark:border-slate-700 focus:border-wcsPink-500'
               }`}
             >
               <option value="">

@@ -4,16 +4,18 @@ import {
   normalizeCityParam,
   type CategoryFilter,
   type FilterState,
+  type ProWorkshopMode,
   type WsdcMode,
 } from './filter.ts';
 import type { WsdcRegion } from './types.ts';
 
 const VALID_CATEGORIES = new Set<CategoryFilter>(['all', 'party', 'kurs', 'workshop', 'sonstiges']);
 const VALID_WSDC_MODES = new Set<WsdcMode>(['off', 'include', 'only']);
+const VALID_PRO_MODES = new Set<ProWorkshopMode>(['off', 'include', 'only']);
 const VALID_WSDC_REGIONS = new Set<WsdcRegion>(['de', 'dach', 'eu']);
 
 /**
- * Liest Filter-Einstellungen aus der URL (?city=...&cat=...&wsdc=...&region=...&radius=...&club=...&q=...&date=...)
+ * Liest Filter-Einstellungen aus der URL (?city=...&cat=...&wsdc=...&region=...&pro=...&radius=...&club=...&q=...&date=...)
  * und fällt für fehlende/ungültige Parameter sauber auf DEFAULT_FILTER_STATE zurück.
  */
 export function readFilterStateFromSearch(search: string): FilterState {
@@ -23,6 +25,11 @@ export function readFilterStateFromSearch(search: string): FilterState {
   const wsdcParam = (params.get('wsdc') || '').toLowerCase() as WsdcMode;
   if (VALID_WSDC_MODES.has(wsdcParam)) {
     next.wsdcMode = wsdcParam;
+  }
+
+  const proParam = (params.get('pro') || '').toLowerCase() as ProWorkshopMode;
+  if (VALID_PRO_MODES.has(proParam)) {
+    next.proWorkshopMode = next.wsdcMode === 'only' && proParam === 'only' ? 'off' : proParam;
   }
 
   const regionParam = (params.get('region') || '').toLowerCase() as WsdcRegion;
@@ -39,6 +46,8 @@ export function readFilterStateFromSearch(search: string): FilterState {
     const cityVal = normalizeCityParam(params.get('city'));
     if (next.wsdcMode === 'only') {
       next.wsdcCity = cityVal;
+    } else if (next.proWorkshopMode === 'only') {
+      next.proWorkshopCity = cityVal;
     } else {
       next.city = cityVal;
     }
@@ -46,6 +55,10 @@ export function readFilterStateFromSearch(search: string): FilterState {
 
   if (params.has('wsdcCity')) {
     next.wsdcCity = normalizeCityParam(params.get('wsdcCity'));
+  }
+
+  if (params.has('proCity')) {
+    next.proWorkshopCity = normalizeCityParam(params.get('proCity'));
   }
 
   if (params.has('radius')) {
@@ -85,16 +98,27 @@ export function buildFilterSearch(state: FilterState): string {
   if (state.wsdcMode !== 'off' && state.wsdcRegion !== DEFAULT_FILTER_STATE.wsdcRegion) {
     params.set('region', state.wsdcRegion);
   }
+  if (state.proWorkshopMode !== DEFAULT_FILTER_STATE.proWorkshopMode) {
+    params.set('pro', state.proWorkshopMode);
+  }
 
   if (state.wsdcMode === 'only') {
     if (state.wsdcCity !== 'all') {
       params.set('city', state.wsdcCity);
     }
+  } else if (state.proWorkshopMode === 'only') {
+    if (state.proWorkshopCity !== 'all') {
+      params.set('city', state.proWorkshopCity);
+    }
   } else if (state.city !== DEFAULT_FILTER_STATE.city) {
     params.set('city', state.city);
   }
 
-  if (state.wsdcMode !== 'only' && state.category !== DEFAULT_FILTER_STATE.category) {
+  if (
+    state.wsdcMode !== 'only' &&
+    state.proWorkshopMode !== 'only' &&
+    state.category !== DEFAULT_FILTER_STATE.category
+  ) {
     params.set('cat', state.category);
   }
 

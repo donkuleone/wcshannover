@@ -1,5 +1,6 @@
 import { SITE_CONFIG } from './config.ts';
 import { extractShortTime, formatEventDateDisplay, getEventLinks } from './events.ts';
+import { isRegionalEvent } from './filter.ts';
 import {
   CITY_COORDS,
   formatCityDisplayName,
@@ -16,10 +17,12 @@ export function isDatedEvent(ev: Pick<WcsEvent, 'datum'>): boolean {
 }
 
 /**
- * Prüft, ob eine Veranstaltung ein datiertes regionales Event (ohne WSDC) ist.
+ * Prüft, ob eine Veranstaltung ein datiertes regionales Event (<= 175 km, ohne WSDC) ist.
  */
-export function isDatedRegionalEvent(ev: Pick<WcsEvent, 'wsdc' | 'datum'>): boolean {
-  return !ev.wsdc && isDatedEvent(ev);
+export function isDatedRegionalEvent(
+  ev: Pick<WcsEvent, 'wsdc' | 'datum'> & Partial<Pick<WcsEvent, 'distanceKm'>>,
+): boolean {
+  return isRegionalEvent({ wsdc: ev.wsdc, distanceKm: ev.distanceKm ?? null }) && isDatedEvent(ev);
 }
 
 /**

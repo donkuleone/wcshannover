@@ -5,8 +5,10 @@ import { buildGoogleMapsDirectionsUrl, buildGoogleMapsPlaceUrl } from '../lib/ca
 import { CATEGORY_COLORS } from '../lib/config.ts';
 import { formatEventDateDisplay, getEventLinks } from '../lib/events.ts';
 import {
+  REGIONAL_RADIUS_KM,
   eventMatchesWsdcRegion,
   getCategoryLabel,
+  isDeProWorkshop,
   type FilterState,
 } from '../lib/filter.ts';
 import {
@@ -53,8 +55,17 @@ function escapeHtml(str: string): string {
 function buildPopupEventRowHtml(ev: WcsEvent, isMuted: boolean, isMulti: boolean): string {
   const links = getEventLinks(ev);
   const wsdcFlag = ev.wsdc ? 'ja' : 'nein';
-  const badgeColor = ev.wsdc ? CATEGORY_COLORS.wsdc : CATEGORY_COLORS[ev.kategorie];
-  const badgeText = ev.wsdc ? '★ WSDC-Festival' : getCategoryLabel(ev.kategorie);
+  const isProWorkshop = isDeProWorkshop(ev);
+  const badgeColor = ev.wsdc
+    ? CATEGORY_COLORS.wsdc
+    : isProWorkshop
+      ? CATEGORY_COLORS.proWorkshop
+      : CATEGORY_COLORS[ev.kategorie];
+  const badgeText = ev.wsdc
+    ? '★ WSDC-Festival'
+    : isProWorkshop
+      ? '★ Pro-Workshop'
+      : getCategoryLabel(ev.kategorie);
   const mapsUrl = buildGoogleMapsPlaceUrl(ev);
   const routeUrl = buildGoogleMapsDirectionsUrl(ev);
 
@@ -152,7 +163,7 @@ export function EventMap({
     eventsByIdRef.current = map;
   }, [events]);
 
-  // Sichtbare Events für die Karte (bei WSDC: Aus keine überregionalen WSDC-Pins)
+  // Sichtbare Events für die Karte (bei WSDC / DE-Pro auf Aus bleiben überregionale Pins ausgeblendet)
   const mapVisibleEvents = useMemo(() => {
     return events.filter((ev) => {
       if (ev.lat === null || ev.lng === null) return false;
@@ -160,9 +171,12 @@ export function EventMap({
         if (filterState.wsdcMode === 'off') return false;
         return eventMatchesWsdcRegion(ev, filterState.wsdcRegion);
       }
+      if (isDeProWorkshop(ev)) {
+        return filterState.proWorkshopMode !== 'off';
+      }
       return true;
     });
-  }, [events, filterState.wsdcMode, filterState.wsdcRegion]);
+  }, [events, filterState.wsdcMode, filterState.wsdcRegion, filterState.proWorkshopMode]);
 
   const matchedIds = useMemo(
     () => new Set(filteredEvents.map((ev) => ev.id)),
@@ -342,13 +356,17 @@ export function EventMap({
 
     for (const group of pinGroups) {
       const hasMatched = group.matchedEvents.length > 0;
-      const primary = group.matchedEvents[0] || group.mutedEvents[0];
-      const allWsdc = (hasMatched ? group.matchedEvents : group.mutedEvents).every((e) => e.wsdc);
+      const activeEvents = hasMatched ? group.matchedEvents : group.mutedEvents;
+      const primary = activeEvents[0];
+      const primaryIsPro = isDeProWorkshop(primary);
+      const allStarred = activeEvents.every((e) => e.wsdc || isDeProWorkshop(e));
       const pinColor = primary.wsdc
         ? CATEGORY_COLORS.wsdc
-        : CATEGORY_COLORS[primary.kategorie];
-      const count = hasMatched ? group.matchedEvents.length : group.mutedEvents.length;
-      const pinLabel = allWsdc ? (count > 1 ? `★${count}` : '★') : String(count);
+        : primaryIsPro
+          ? CATEGORY_COLORS.proWorkshop
+          : CATEGORY_COLORS[primary.kategorie];
+      const count = activeEvents.length;
+      const pinLabel = allStarred ? (count > 1 ? `★${count}` : '★') : String(count);
 
       const icon = L.divIcon({
         className: '',
@@ -360,7 +378,7 @@ export function EventMap({
 
       const marker = L.marker([group.lat, group.lng], {
         icon,
-        zIndexOffset: hasMatched ? (primary.wsdc ? 450 : 600) : 50,
+        zIndexOffset: hasMatched ? (primary.wsdc || primaryIsPro ? 450 : 600) : 50,
       });
 
       marker.bindPopup(buildPopupHtml(group), { maxWidth: 290 });
@@ -382,7 +400,12 @@ export function EventMap({
       radiusCircleRef.current = null;
     }
     if (filterState.maxRadius !== null && filterState.maxRadius > 0) {
-      const circleColor = filterState.wsdcMode === 'only' ? CATEGORY_COLORS.wsdc : CATEGORY_COLORS.party;
+      const circleColor =
+        filterState.wsdcMode === 'only'
+          ? CATEGORY_COLORS.wsdc
+          : filterState.proWorkshopMode === 'only'
+            ? CATEGORY_COLORS.proWorkshop
+            : CATEGORY_COLORS.party;
       radiusCircleRef.current = L.circle([HANNOVER_COORDS[0], HANNOVER_COORDS[1]], {
         radius: filterState.maxRadius * 1000,
         color: circleColor,
@@ -397,7 +420,7 @@ export function EventMap({
     // Smart-Fit: erst bei sichtbarer Container-Größe anwenden, sonst für nächsten Tab-Wechsel merken
     map.invalidateSize({ animate: false });
     fitToCurrentView(map);
-  }, [pinGroups, filterState.maxRadius, filterState.wsdcMode]);
+  }, [pinGroups, filterState.maxRadius, filterState.wsdcMode, filterState.proWorkshopMode]);
 
   // Desktop-Hover-Highlight aus Event-Liste
   useEffect(() => {
@@ -434,7 +457,7 @@ export function EventMap({
     return () => window.cancelAnimationFrame(rafId);
   }, [focusRequest]);
 
-  const handleQuickZoom = (scope: 'Hannover' | 'Region' | 'WSDC') => {
+  const handleQuickZoom = (scope: 'Hannover' | 'Region' | 'WSDC' | 'DE-Pro') => {
     const map = mapInstanceRef.current;
     if (!map) return;
     trackUmamiEvent('Karte: Ansicht', { aktion: scope });
@@ -447,7 +470,13 @@ export function EventMap({
     const targets =
       scope === 'WSDC'
         ? pinGroups.filter((g) => g.matchedEvents.some((e) => e.wsdc) || g.mutedEvents.some((e) => e.wsdc))
-        : pinGroups.filter((g) => g.distanceKm <= 160);
+        : scope === 'DE-Pro'
+          ? pinGroups.filter(
+              (g) =>
+                g.matchedEvents.some((e) => isDeProWorkshop(e)) ||
+                g.mutedEvents.some((e) => isDeProWorkshop(e)),
+            )
+          : pinGroups.filter((g) => g.distanceKm <= REGIONAL_RADIUS_KM);
 
     if (targets.length > 0) {
       map.fitBounds(
@@ -541,6 +570,15 @@ export function EventMap({
                     ★ WSDC
                   </button>
                 )}
+                {filterState.proWorkshopMode !== 'off' && (
+                  <button
+                    type="button"
+                    onClick={() => handleQuickZoom('DE-Pro')}
+                    class="min-h-[36px] px-3 py-1.5 rounded-xl bg-teal-500/15 border border-teal-500/50 text-teal-700 dark:text-teal-300 hover:bg-teal-500/25 cursor-pointer"
+                  >
+                    ★ DE-Pro
+                  </button>
+                )}
               </div>
             </>
           ) : (
@@ -607,6 +645,15 @@ export function EventMap({
                     class="px-2.5 py-1 rounded-lg bg-violet-500/15 border border-violet-400/50 text-violet-700 dark:text-violet-300 hover:bg-violet-500/25 cursor-pointer"
                   >
                     ★ WSDC
+                  </button>
+                )}
+                {filterState.proWorkshopMode !== 'off' && (
+                  <button
+                    type="button"
+                    onClick={() => handleQuickZoom('DE-Pro')}
+                    class="px-2.5 py-1 rounded-lg bg-teal-500/15 border border-teal-500/50 text-teal-700 dark:text-teal-300 hover:bg-teal-500/25 cursor-pointer"
+                  >
+                    ★ DE-Pro
                   </button>
                 )}
               </div>

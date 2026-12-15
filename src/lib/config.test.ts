@@ -42,7 +42,7 @@ describe('site configuration invariants (GEMINI.md)', () => {
     ]);
   });
 
-  it('keeps category & WSDC palette colors consistent', () => {
+  it('keeps category, WSDC & DE-Pro palette colors consistent', () => {
     expect(CATEGORY_COLORS).toEqual({
       party: '#E83E8C',
       kurs: '#0ea5e9',
@@ -50,6 +50,7 @@ describe('site configuration invariants (GEMINI.md)', () => {
       festival: '#4f46e5',
       sonstiges: '#10b981',
       wsdc: '#7c3aed',
+      proWorkshop: '#0d9488',
     });
   });
 });

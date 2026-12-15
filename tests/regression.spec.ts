@@ -697,4 +697,122 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
 
     expect(pageErrors).toEqual([]);
   });
+
+  test('DE-Pro-Workshops (> 175 km): Regional-Ansicht bleibt sauber, 3-Stufen-Filter & Deep-Link funktionieren', async ({
+    page,
+    isMobile,
+  }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    // Zwei Beispiel-DE-Pro-Workshops (> 175 km) zusätzlich zu den echten Events injizieren
+    await page.route('**/data/events.json', async (route) => {
+      const response = await route.fetch();
+      const json = (await response.json()) as {
+        count: number;
+        regionalCount: number;
+        events: Array<Record<string, unknown>>;
+      };
+      const injected = [
+        {
+          id: 'pro-e2e-dresden',
+          status: 'aktiv',
+          datum: '2027-03-26',
+          endDatum: '2027-03-28',
+          uhrzeit: '18:00 – 23:00 Uhr',
+          titel: 'Oster-Pro-Intensive Dresden',
+          kategorie: 'workshop',
+          region: 'dresden',
+          regionLabel: 'Dresden · ~370 km',
+          distanceKm: 370,
+          countryCode: 'DE',
+          ort: 'Tanzschule Dresden',
+          veranstalter: 'WCS Dresden',
+          preis: '120 €',
+          quelle: 'https://example.org/dresden',
+          beschreibung: 'Oster-Intensive mit internationalen All-Star-Trainern in Dresden.',
+          hinzugefuegt_am: '2026-12-15',
+          wsdc: false,
+          website: 'https://example.org/dresden',
+          anmeldung: '',
+          wiederholung: '',
+          lat: 51.0504,
+          lng: 13.7373,
+        },
+        {
+          id: 'pro-e2e-dus',
+          status: 'aktiv',
+          datum: '2027-07-10',
+          endDatum: '2027-07-11',
+          uhrzeit: '11:00 – 18:00 Uhr',
+          titel: 'Sommer-Pro-Workshop Düsseldorf',
+          kategorie: 'workshop',
+          region: 'duesseldorf',
+          regionLabel: 'Düsseldorf · ~280 km',
+          distanceKm: 280,
+          countryCode: 'DE',
+          ort: 'Tanzschule Düsseldorf',
+          veranstalter: 'WCS Düsseldorf',
+          preis: '95 €',
+          quelle: 'https://example.org/dus',
+          beschreibung: 'Sommer-Intensive mit WSDC-Advanced- und All-Star-Trainern in Düsseldorf.',
+          hinzugefuegt_am: '2026-12-15',
+          wsdc: false,
+          website: 'https://example.org/dus',
+          anmeldung: '',
+          wiederholung: '',
+          lat: 51.2277,
+          lng: 6.7735,
+        },
+      ];
+      json.events = [...json.events, ...injected];
+      json.count = json.events.length;
+      await route.fulfill({ response, json });
+    });
+
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#veranstaltungen article').first()).toBeVisible({ timeout: 10_000 });
+
+    // 1. Standardzustand: Hero-Highlights & regionale Filter bleiben frei von Dresden/Düsseldorf (> 175 km)
+    await expect(page.locator('#hero-city-pills')).not.toContainText('Dresden');
+    await expect(page.locator('#hero-city-pills')).not.toContainText('Düsseldorf');
+    await expect(page.locator('#pro-workshop-mode-control')).toContainText('★ DE-Pro (2)');
+    await expect(page.locator('#pro-workshop-mode-hint')).toHaveCount(0);
+
+    // Kein horizontaler Überlauf trotz zweitem 3-Stufen-Toggle
+    const overflow = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    }));
+    expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth);
+
+    // 2. + Einblenden: DE-Pro-Workshops erscheinen mit ★ Pro-Workshop Badge & Petrol-Akzentbalken
+    await page.locator('#pro-workshop-mode-control button', { hasText: '+ Einblenden' }).click();
+    await expect(page.locator('#pro-workshop-mode-hint')).toBeVisible();
+    const overlayCard = page.locator('#event-pro-e2e-dresden');
+    await expect(overlayCard).toBeVisible();
+    await expect(overlayCard).toContainText('★ Pro-Workshop');
+    await expect(overlayCard).toHaveClass(/border-l-teal-600/);
+
+    // 3. Nur DE: zeigt nur die 2 DE-Pro-Workshops, setzt ?pro=only & unterstützt Umkreisfilter
+    await page.locator('#pro-workshop-mode-control button', { hasText: 'Nur DE' }).click();
+    await expect(page).toHaveURL(/pro=only/);
+    await expect(page.locator('#veranstaltungen article')).toHaveCount(2);
+
+    if (isMobile) {
+      await page.locator('#veranstaltungen button', { hasText: 'Mehr Filter' }).click();
+    }
+    await page.locator('#radius-filter').selectOption('300');
+    await expect(page.locator('#veranstaltungen article')).toHaveCount(1);
+    await expect(page.locator('#event-pro-e2e-dus')).toBeVisible();
+    await expect(page.locator('#event-pro-e2e-dresden')).toHaveCount(0);
+
+    // 4. Deep-Link #event-pro-e2e-dresden deckt DE-Pro-Workshop automatisch auf
+    await page.goto('/#event-pro-e2e-dresden', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#pro-workshop-mode-hint')).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator('#event-pro-e2e-dresden')).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator('#event-pro-e2e-dresden')).toHaveClass(/border-wcsPink-500/);
+
+    expect(pageErrors).toEqual([]);
+  });
 });

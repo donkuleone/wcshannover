@@ -6,7 +6,11 @@ import {
   filterEvents,
   getClubOptions,
   getEventDateSpan,
+  getProWorkshopCount,
+  getRadiusCount,
   getWsdcRegionCounts,
+  isDeProWorkshop,
+  isRegionalEvent,
   type FilterState,
 } from './filter.ts';
 import { buildFilterSearch, readFilterStateFromSearch } from './urlState.ts';
@@ -54,6 +58,30 @@ const SAMPLE_EVENTS: WcsEvent[] = [
     endDatum: '2026-12-22',
   }),
   makeEvent({
+    id: 'pro-dresden',
+    titel: 'Oster-Intensive Dresden',
+    kategorie: 'workshop',
+    region: 'dresden',
+    regionLabel: 'Dresden · ~370 km',
+    distanceKm: 370,
+    countryCode: 'DE',
+    wsdc: false,
+    datum: '2027-03-26',
+    endDatum: '2027-03-28',
+  }),
+  makeEvent({
+    id: 'pro-dus',
+    titel: 'Sommer-Workshop Düsseldorf',
+    kategorie: 'workshop',
+    region: 'duesseldorf',
+    regionLabel: 'Düsseldorf · ~280 km',
+    distanceKm: 280,
+    countryCode: 'DE',
+    wsdc: false,
+    datum: '2027-07-10',
+    endDatum: '2027-07-11',
+  }),
+  makeEvent({
     id: 'wsdc-de',
     titel: 'Berlin Swing Revolution',
     kategorie: 'festival',
@@ -88,15 +116,73 @@ const SAMPLE_EVENTS: WcsEvent[] = [
   }),
 ];
 
-describe('filterEvents & WSDC rules', () => {
-  it('defaults to Hannover regional events only when WSDC is off', () => {
+describe('filterEvents, WSDC & DE Pro-Workshop rules', () => {
+  it('classifies <= 175 km non-WSDC as regional and > 175 km non-WSDC as DE Pro-Workshop', () => {
+    expect(isRegionalEvent(SAMPLE_EVENTS[0])).toBe(true);
+    expect(isRegionalEvent(SAMPLE_EVENTS[2])).toBe(true);
+    expect(isDeProWorkshop(SAMPLE_EVENTS[2])).toBe(false);
+    expect(isDeProWorkshop(SAMPLE_EVENTS[3])).toBe(true);
+    expect(isRegionalEvent(SAMPLE_EVENTS[3])).toBe(false);
+    expect(isDeProWorkshop(SAMPLE_EVENTS[5])).toBe(false); // WSDC ist kein DE-Pro-Workshop
+    expect(getProWorkshopCount(SAMPLE_EVENTS)).toBe(2);
+  });
+
+  it('defaults to Hannover regional events only when WSDC and DE-Pro are off', () => {
     const res = filterEvents(SAMPLE_EVENTS, DEFAULT_FILTER_STATE);
     expect(res.map((e) => e.id)).toEqual(['han-party']);
+  });
+
+  it('keeps DE Pro-Workshops (> 175 km) out of regional city pills and regional all-cities list', () => {
+    const state: FilterState = { ...DEFAULT_FILTER_STATE, city: 'all' };
+    expect(filterEvents(SAMPLE_EVENTS, state).map((e) => e.id)).toEqual([
+      'han-party',
+      'gar-kurs',
+      'hh-fest',
+    ]);
+    expect(buildCityOptions(SAMPLE_EVENTS, state).map((c) => c.key)).toEqual([
+      'hannover',
+      'garbsen',
+      'hamburg',
+    ]);
   });
 
   it('includes regional non-WSDC festivals under Workshops as well as Alle Kategorien', () => {
     const state: FilterState = { ...DEFAULT_FILTER_STATE, city: 'all', category: 'workshop' };
     expect(filterEvents(SAMPLE_EVENTS, state).map((e) => e.id)).toEqual(['hh-fest']);
+  });
+
+  it('overlays DE Pro-Workshops in include mode regardless of local city/category/radius', () => {
+    const state: FilterState = {
+      ...DEFAULT_FILTER_STATE,
+      city: 'hannover',
+      category: 'party',
+      maxRadius: 20,
+      proWorkshopMode: 'include',
+    };
+    expect(filterEvents(SAMPLE_EVENTS, state).map((e) => e.id)).toEqual([
+      'han-party',
+      'pro-dresden',
+      'pro-dus',
+    ]);
+    // Regionale Städte-Pills bleiben im Overlay sauber bei <= 175 km
+    expect(buildCityOptions(SAMPLE_EVENTS, state).map((c) => c.key)).toEqual([
+      'hannover',
+      'garbsen',
+    ]);
+  });
+
+  it('supports city and radius filtering in Nur DE-Pro mode while pausing category', () => {
+    const state: FilterState = {
+      ...DEFAULT_FILTER_STATE,
+      category: 'kurs',
+      proWorkshopMode: 'only',
+      maxRadius: 300,
+    };
+    expect(filterEvents(SAMPLE_EVENTS, state).map((e) => e.id)).toEqual(['pro-dus']);
+    expect(buildCityOptions(SAMPLE_EVENTS, state).map((c) => c.key)).toEqual(['duesseldorf']);
+    expect(getRadiusCount(SAMPLE_EVENTS, state, null)).toBe(2);
+    expect(getRadiusCount(SAMPLE_EVENTS, state, 300)).toBe(1);
+    expect(getRadiusCount(SAMPLE_EVENTS, state, 500)).toBe(2);
   });
 
   it('overlays WSDC events of selected region in include mode regardless of city/category/radius', () => {
@@ -165,7 +251,7 @@ describe('urlState serialization & parsing', () => {
     expect(buildFilterSearch(DEFAULT_FILTER_STATE)).toBe('');
   });
 
-  it('round-trips non-default filter state via URL query params', () => {
+  it('round-trips non-default WSDC filter state via URL query params', () => {
     const state: FilterState = {
       ...DEFAULT_FILTER_STATE,
       wsdcMode: 'only',
@@ -183,5 +269,27 @@ describe('urlState serialization & parsing', () => {
     expect(restored.wsdcCity).toBe('berlin');
     expect(restored.maxRadius).toBe(500);
     expect(restored.search).toBe('Swing');
+  });
+
+  it('round-trips DE Pro-Workshop filter state via URL query params', () => {
+    const state: FilterState = {
+      ...DEFAULT_FILTER_STATE,
+      proWorkshopMode: 'only',
+      proWorkshopCity: 'dresden',
+      maxRadius: 500,
+    };
+    const qs = buildFilterSearch(state);
+    expect(qs).toBe('?pro=only&city=dresden&radius=500');
+
+    const restored = readFilterStateFromSearch(qs);
+    expect(restored.proWorkshopMode).toBe('only');
+    expect(restored.proWorkshopCity).toBe('dresden');
+    expect(restored.maxRadius).toBe(500);
+    expect(restored.wsdcMode).toBe('off');
+
+    // Mutually exclusive safeguard
+    const conflict = readFilterStateFromSearch('?wsdc=only&pro=only');
+    expect(conflict.wsdcMode).toBe('only');
+    expect(conflict.proWorkshopMode).toBe('off');
   });
 });

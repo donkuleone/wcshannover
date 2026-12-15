@@ -22,6 +22,7 @@ import {
   RESET_FILTER_STATE,
   filterEvents,
   getClubOptions,
+  isDeProWorkshop,
   type FilterState,
 } from './lib/filter.ts';
 import { getWsdcRegionForEvent } from './lib/share.ts';
@@ -147,6 +148,18 @@ export function App() {
         wsdcMode: 'only',
         wsdcRegion: getWsdcRegionForEvent(target),
         wsdcCity: 'all',
+        proWorkshopMode: 'off',
+        maxRadius: null,
+        club: 'all',
+        search: '',
+        selectedDate: null,
+      }));
+    } else if (isDeProWorkshop(target)) {
+      setFilterState((prev) => ({
+        ...prev,
+        proWorkshopMode: 'only',
+        proWorkshopCity: 'all',
+        wsdcMode: 'off',
         maxRadius: null,
         club: 'all',
         search: '',
@@ -156,6 +169,7 @@ export function App() {
       setFilterState((prev) => ({
         ...prev,
         wsdcMode: prev.wsdcMode === 'only' ? 'off' : prev.wsdcMode,
+        proWorkshopMode: prev.proWorkshopMode === 'only' ? 'off' : prev.proWorkshopMode,
         city: target.region || 'all',
         category: 'all',
         maxRadius: null,
@@ -433,6 +447,9 @@ export function App() {
                         event={ev}
                         isHighlighted={focusedEventId === ev.id}
                         isOverlayWsdc={filterState.wsdcMode === 'include' && ev.wsdc}
+                        isOverlayProWorkshop={
+                          filterState.proWorkshopMode === 'include' && isDeProWorkshop(ev)
+                        }
                         onOpenCalendarMenu={handleOpenCalendarMenu}
                         onFocusOnMap={handleFocusOnMap}
                         onHoverEvent={setHoveredEventId}

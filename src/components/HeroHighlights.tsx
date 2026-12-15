@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useRef } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { CATEGORY_COLORS } from '../lib/config.ts';
 import { formatEventDateDisplay, getEventLinks } from '../lib/events.ts';
@@ -10,6 +10,8 @@ export const HERO_MAX_EVENTS = 8;
 
 interface Props {
   events: readonly WcsEvent[];
+  index: number;
+  onIndexChange: (i: number) => void;
   onOpenCalendarMenu: (ev: WcsEvent, area: CalendarArea, anchorEl: HTMLElement) => void;
 }
 
@@ -140,8 +142,8 @@ function DetailCard({
   );
 }
 
-/** Blätter-Pfeile mit Punkte-Indikatoren unter der Highlight-Karte. */
-function Arrows({
+/** Blätter-Pfeile (v1-Stil) für die Kopfzeile der Regionalen Highlights. */
+export function HeroArrows({
   index,
   count,
   onChange,
@@ -150,43 +152,48 @@ function Arrows({
   count: number;
   onChange: (i: number) => void;
 }) {
+  if (count <= 1) return null;
   const go = (dir: -1 | 1) => {
     onChange((index + dir + count) % count);
     trackUmamiEvent('Hero: Blättern', { richtung: dir === 1 ? 'weiter' : 'zurück' });
   };
   const btn =
-    'w-8 h-8 inline-flex items-center justify-center rounded-full bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 cursor-pointer text-base font-bold';
+    'p-2 rounded-xl bg-wcsNavy-100 hover:bg-wcsNavy-150 text-wcsNavy-800 border border-wcsNavy-200/70 dark:border-transparent dark:bg-white/10 dark:hover:bg-white/20 dark:text-white transition-colors cursor-pointer';
   return (
-    <div class="flex items-center justify-between gap-2" id="hero-arrows">
-      <button type="button" aria-label="Vorheriger Termin" class={btn} onClick={() => go(-1)}>
-        ‹
+    <div class="flex items-center gap-1.5 shrink-0" id="hero-arrows">
+      <button
+        type="button"
+        id="hero-prev-btn"
+        aria-label="Vorheriges Highlight"
+        class={btn}
+        onClick={() => go(-1)}
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
+        </svg>
       </button>
-      <div class="flex items-center gap-1.5" aria-label="Termin">
-        {Array.from({ length: count }).map((_, i) => (
-          <button
-            key={i}
-            type="button"
-            aria-label={`Termin ${i + 1}`}
-            onClick={() => onChange(i)}
-            class={`h-2 rounded-full transition-all cursor-pointer ${i === index ? 'w-5 bg-wcsPink-500' : 'w-2 bg-wcsNavy-300 dark:bg-slate-600'}`}
-          />
-        ))}
-      </div>
-      <button type="button" aria-label="Nächster Termin" class={btn} onClick={() => go(1)}>
-        ›
+      <span class="text-[11px] font-semibold text-wcsNavy-500 dark:text-slate-400 tabular-nums min-w-[2rem] text-center">
+        {index + 1}/{count}
+      </span>
+      <button
+        type="button"
+        id="hero-next-btn"
+        aria-label="Nächstes Highlight"
+        class={btn}
+        onClick={() => go(1)}
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+        </svg>
       </button>
     </div>
   );
 }
 
-export function HeroHighlights({ events, onOpenCalendarMenu }: Props) {
-  const [index, setIndex] = useState(0);
+export function HeroHighlights({ events, index, onIndexChange, onOpenCalendarMenu }: Props) {
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const pool = events.slice(0, HERO_MAX_EVENTS);
-  const sig = `${pool[0]?.id ?? ''}|${pool.length}`;
-  useEffect(() => setIndex(0), [sig]);
-
   const current = Math.min(index, Math.max(0, pool.length - 1));
   const ev = pool[current];
   if (!ev) return null;
@@ -206,17 +213,14 @@ export function HeroHighlights({ events, onOpenCalendarMenu }: Props) {
     const dy = t.clientY - start.y;
     if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
       const dir = dx < 0 ? 1 : -1;
-      setIndex((current + dir + pool.length) % pool.length);
+      onIndexChange((current + dir + pool.length) % pool.length);
       trackUmamiEvent('Hero: Blättern', { richtung: dir === 1 ? 'weiter' : 'zurück' });
     }
   };
 
   return (
-    <div class="space-y-2.5">
-      <div class="touch-pan-y" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
-        <DetailCard ev={ev} onOpenCalendarMenu={onOpenCalendarMenu} big />
-      </div>
-      {pool.length > 1 && <Arrows index={current} count={pool.length} onChange={setIndex} />}
+    <div class="touch-pan-y" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
+      <DetailCard ev={ev} onOpenCalendarMenu={onOpenCalendarMenu} big />
     </div>
   );
 }

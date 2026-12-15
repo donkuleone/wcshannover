@@ -4,7 +4,7 @@ import { SITE_CONFIG } from '../lib/config.ts';
 import { formatCityDisplayName } from '../lib/geo.ts';
 import type { WcsEvent } from '../lib/types.ts';
 import type { CalendarArea } from './CalendarExportMenu.tsx';
-import { HERO_MAX_EVENTS, HeroHighlights } from './HeroHighlights.tsx';
+import { HERO_MAX_EVENTS, HeroArrows, HeroHighlights } from './HeroHighlights.tsx';
 import { WcsLogo } from './WcsLogo.tsx';
 
 interface HeroSectionProps {
@@ -23,6 +23,7 @@ export function HeroSection({
   onOpenBpmModal,
 }: HeroSectionProps) {
   const [heroCity, setHeroCity] = useState<string>('hannover');
+  const [index, setIndex] = useState(0);
 
   const regionalDatedEvents = useMemo(
     () => events.filter((ev) => !ev.wsdc && Boolean(ev.datum)),
@@ -187,24 +188,54 @@ export function HeroSection({
                   </h2>
                 </div>
 
-                <select
-                  aria-label="Stadt für Highlights wählen"
-                  value={effectiveCity}
-                  onChange={(e) => {
-                    const val = (e.target as HTMLSelectElement).value;
-                    setHeroCity(val);
-                    trackUmamiEvent('Hero-Filter: Stadt', { stadt: val });
-                  }}
-                  class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 focus:outline-none focus:border-wcsPink-500 cursor-pointer max-w-[165px] shrink-0"
-                >
-                  <option value="all">Alle Städte ({regionalDatedEvents.length})</option>
-                  {heroCities.map((c) => (
-                    <option key={c.key} value={c.key}>
-                      {c.label} ({c.count})
-                    </option>
-                  ))}
-                </select>
+                <HeroArrows
+                  index={Math.min(index, Math.max(0, highlights.length - 1))}
+                  count={highlights.length}
+                  onChange={setIndex}
+                />
               </div>
+
+              {/* Städte-Buttons mit Anzahl der Treffer (Standard: Hannover) */}
+              {!loading && heroCities.length > 0 && (
+                <div id="hero-city-pills" class="flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setHeroCity('all');
+                      setIndex(0);
+                      trackUmamiEvent('Hero-Filter: Stadt', { stadt: 'all' });
+                    }}
+                    class={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
+                      effectiveCity === 'all'
+                        ? 'bg-wcsPink-500 text-white border-wcsPink-500 shadow-xs'
+                        : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500'
+                    }`}
+                  >
+                    Alle ({regionalDatedEvents.length})
+                  </button>
+                  {heroCities.map((c) => {
+                    const active = effectiveCity === c.key;
+                    return (
+                      <button
+                        key={c.key}
+                        type="button"
+                        onClick={() => {
+                          setHeroCity(c.key);
+                          setIndex(0);
+                          trackUmamiEvent('Hero-Filter: Stadt', { stadt: c.key });
+                        }}
+                        class={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
+                          active
+                            ? 'bg-wcsPink-500 text-white border-wcsPink-500 shadow-xs'
+                            : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500'
+                        }`}
+                      >
+                        {c.label} ({c.count})
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
 
               {loading ? (
                 <p class="text-xs text-wcsNavy-500 dark:text-slate-400 py-4 text-center">Lade...</p>
@@ -214,7 +245,10 @@ export function HeroSection({
                   {effectiveCity !== 'all' && (
                     <button
                       type="button"
-                      onClick={() => setHeroCity('all')}
+                      onClick={() => {
+                        setHeroCity('all');
+                        setIndex(0);
+                      }}
                       class="font-bold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
                     >
                       Alle Städte anzeigen →
@@ -222,7 +256,12 @@ export function HeroSection({
                   )}
                 </div>
               ) : (
-                <HeroHighlights events={highlights} onOpenCalendarMenu={onOpenCalendarMenu} />
+                <HeroHighlights
+                  events={highlights}
+                  index={Math.min(index, Math.max(0, highlights.length - 1))}
+                  onIndexChange={setIndex}
+                  onOpenCalendarMenu={onOpenCalendarMenu}
+                />
               )}
             </div>
           </div>

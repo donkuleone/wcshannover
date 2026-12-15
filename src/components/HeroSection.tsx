@@ -186,18 +186,17 @@ export function HeroSection({
           {/* Rechte Spalte: Regionale Highlights */}
           <div class="lg:col-span-5">
             <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 shadow-sm p-5 space-y-4">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
                   <span class="block text-[11px] font-bold uppercase tracking-wider text-wcsPink-500">
                     Nächste Termine
                   </span>
-                  <h2 class="text-base sm:text-lg font-extrabold text-wcsNavy-900 dark:text-white">
+                  <h2 class="text-base sm:text-lg font-extrabold text-wcsNavy-900 dark:text-white leading-tight">
                     Regionale Highlights
                   </h2>
                 </div>
 
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <HeroArrows page={safePage} pages={pages} onChange={setPage} />
+                <div class="flex flex-col items-end gap-1.5 shrink-0">
                   <select
                     aria-label="Stadt für Highlights wählen"
                     value={effectiveCity}
@@ -207,7 +206,7 @@ export function HeroSection({
                       setPage(0);
                       trackUmamiEvent('Hero-Filter: Stadt', { stadt: val });
                     }}
-                    class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 focus:outline-none focus:border-wcsPink-500 cursor-pointer max-w-[155px]"
+                    class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 focus:outline-none focus:border-wcsPink-500 cursor-pointer max-w-[165px]"
                   >
                     <option value="all">Alle Städte ({regionalDatedEvents.length})</option>
                     {heroCities.map((c) => (
@@ -216,6 +215,7 @@ export function HeroSection({
                       </option>
                     ))}
                   </select>
+                  <HeroArrows page={safePage} pages={pages} onChange={setPage} />
                 </div>
               </div>
 

@@ -2,8 +2,8 @@ Recherchiere alle aktuellen und neu angekündigten West Coast Swing (WCS) Verans
 
 Übernehme außerdem alle offiziellen WSDC-Events, die in Europa im aktuellen Jahr und im folgenden Jahr stattfinden, aus der Quelle https://www.worldsdc.com/events/ und setze dabei Spalte F (kategorie) auf „festival“ sowie Spalte P (wsdc) auf den Wert „ja“.
 
-Bereite alle neuen Einträge sowie Ergänzungen exakt nach den 18 Spalten (A–R; die technischen Spalten S–V `land`, `lat`, `lng`, `wiederholung` werden nicht von dir befüllt, sondern vom Apps-Script/Sync ergänzt – lass sie leer) für das Tabellenblatt „Events“ im Google Sheet „WCS Region Hannover Events“ auf:
-- A: status („prüfen“ für neue Einträge)
+Trage alle neuen Einträge sowie Ergänzungen direkt über das `gsheets`-CLI im Tabellenblatt „Events“ des Google Sheets „WCS Region Hannover Events“ (Spreadsheet-ID: `1o-Ch6CUqoTkhTzzBKp9yQPDUae_hh8_sQsfkmf4Atv0`) ein – exakt nach den 18 Spalten A–R (die technischen Spalten S–V `land`, `lat`, `lng`, `wiederholung` werden nicht von dir befüllt, sondern vom Apps-Script/Sync ergänzt – lass sie leer bzw. unverändert):
+- A: status („aktiv“ für alle gefundenen und neuen Einträge)
 - B: datum (Startdatum im Format YYYY-MM-DD oder leer bei laufenden Wochenkursen)
 - C: enddatum (Enddatum im Format YYYY-MM-DD nur bei mehrtägigen Events, z. B. „2026-06-14“; bei eintägigen Events und laufenden Kursen leer lassen)
 - D: uhrzeit (nur Uhrzeit bzw. Rhythmus, z. B. „20:00 – 00:00 Uhr“, „ab 11:00 Uhr“ oder „Dienstags, 19:30 – 21:00 Uhr“; bei mehrtägigen Events ohne konkrete Uhrzeiten leer lassen — keine doppelten Datumsspannen mehr eintragen)
@@ -23,11 +23,13 @@ Bereite alle neuen Einträge sowie Ergänzungen exakt nach den 18 Spalten (A–R
 - R: anmeldung (direkte, aktuelle Anmelde- oder Ticketseite als gültige https://-URL, z. B. danceconvention.net, weezevent, pretix, eventbrite, Vereins-Kursbuchung oder /registration — strikt optional und nur ausfüllen, wenn sie eindeutig zur aktuellen Ausgabe gehört und sich von Spalte Q unterscheidet; niemals geratene URLs oder Vorjahres-Formulare eintragen, im Zweifel leer lassen)
 
 Wichtige Regeln:
-1. Lies zuerst die vorhandenen Einträge im Tabellenblatt „Events“, vermeide Duplikate und führe die Recherche gezielt für neue Ereignisse und Änderungen in the past day durch.
+1. Lies zuerst die vorhandenen Einträge im Tabellenblatt „Events“ (Spreadsheet-ID: `1o-Ch6CUqoTkhTzzBKp9yQPDUae_hh8_sQsfkmf4Atv0`), vermeide Duplikate und führe die Recherche gezielt für neue Ereignisse und Änderungen der letzten 24 Stunden durch.
 2. Prüfe auch bei ALLEN bereits bestehenden aktiven Events (sowohl WSDC-Events als auch allen lokalen/regionalen Events und Kursen!), ob Spalte C (enddatum bei mehrtägigen Events), Spalte Q (website) oder Spalte R (anmeldung) noch leer sind:
    - Ergänze fehlende Einträge in Spalte C (enddatum) bei mehrtägigen Events im Format YYYY-MM-DD und entferne ggf. doppelte Datumsangaben aus Spalte D (uhrzeit).
    - Ergänze fehlende Einträge in Spalte Q (website) – wenn Spalte L (quelle) bereits die direkte offizielle Veranstalter-/Vereins-/Event-Webseite ist, übernimm diese URL in Spalte Q; ansonsten recherchiere die offizielle Webseite.
    - Ergänze fehlende, eindeutig verifizierte separate Anmeldelinks in Spalte R (anmeldung).
-   - Prüfe zudem bei bestehenden WSDC-Events, ob Spalte F (kategorie) bereits auf „festival“ steht, und schlage ggf. die Anpassung auf „festival“ vor.
-3. Alle bestehenden Einträge, zu denen keine Informationen mehr gefunden werden, sollen den Status „noinfo“ bekommen.
-4. Führe noch keine Änderungen ungefragt im Sheet aus: Gib mir eine übersichtliche Zusammenfassung (neue Einträge, ergänzte enddatum-/website-/anmeldung-Werte für lokale & WSDC-Events, Kategorie-Anpassungen auf „festival“, auf „noinfo“ zu setzende Einträge) und frage mich am Ende zusätzlich, ob ich das Sheet updaten möchte.
+   - Prüfe zudem bei bestehenden WSDC-Events, ob Spalte F (kategorie) bereits auf „festival“ steht, und passe sie ggf. direkt auf „festival“ an.
+3. Setze alle neu gefundenen Einträge direkt mit Status „aktiv“ in Spalte A ein; auch bestehende Einträge (z. B. mit Status „prüfen“ oder „noinfo“), die eindeutig gefunden und verifiziert werden, sollen direkt auf „aktiv“ gesetzt werden. Bestehende Einträge, zu denen keine Informationen mehr gefunden werden, sollen direkt den Status „noinfo“ bekommen.
+4. Führe alle Änderungen direkt und ohne Rückfrage im Google Sheet „WCS Region Hannover Events“ (Spreadsheet-ID: `1o-Ch6CUqoTkhTzzBKp9yQPDUae_hh8_sQsfkmf4Atv0`, Tabellenblatt „Events“) durch (neue Zeilen anhängen, bestehende Zeilen gezielt in den Spalten A–R aktualisieren, technische Spalten S–V unverändert lassen).
+5. Wenn mindestens eine Änderung im Google Sheet vorgenommen wurde, stoße direkt im Anschluss den GitHub-Actions-Workflow „Sync Events from Google Sheet“ im Repository `donkuleone/wcshannover` an (`gh workflow run sync-events.yml --repo donkuleone/wcshannover`), damit die Website zeitnah aktualisiert wird.
+6. Gib am Ende eine übersichtliche Zusammenfassung aller durchgeführten Änderungen aus (neu angelegte aktive Einträge, aktualisierte bzw. auf „aktiv“ gesetzte Einträge, ergänzte enddatum-/website-/anmeldung-Werte für lokale & WSDC-Events, Kategorie-Anpassungen auf „festival“, auf „noinfo“ gesetzte Einträge sowie das Ergebnis des GitHub-Syncs).

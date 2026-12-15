@@ -3,6 +3,7 @@ import {
   buildEventsJsonLd,
   formatEventDateDisplay,
   getEventLinks,
+  isOrganizerInLocation,
   normalizeCategory,
   normalizeIsoDate,
   parseEventEndDate,
@@ -124,5 +125,18 @@ describe('event parser and helpers', () => {
     expect(events[0].coordSource).toBe('sheet');
     expect(events[1].lat).toBeNull();
     expect(events[1].lng).toBeNull();
+  });
+
+  it('detects when organizer name is already included in location text', () => {
+    expect(
+      isOrganizerInLocation(
+        'TanzCentrum Kressler',
+        'TanzCentrum Kressler, Havelser Straße 3, 30823 Garbsen',
+      ),
+    ).toBe(true);
+    expect(
+      isOrganizerInLocation('SPOKUSA e.V. Hannover', 'Lilienthalstraße 2, 30179 Hannover'),
+    ).toBe(false);
+    expect(isOrganizerInLocation('', 'Hannover')).toBe(false);
   });
 });

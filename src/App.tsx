@@ -378,7 +378,7 @@ export function App() {
                     </div>
                   </div>
                 ) : (
-                  <div class="space-y-3">
+                  <div class="space-y-2.5">
                     {filteredEvents.map((ev) => (
                       <EventCard
                         key={ev.id}

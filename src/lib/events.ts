@@ -397,3 +397,14 @@ export function buildEventsJsonLd(eventsList: WcsEvent[]) {
     itemListElement,
   };
 }
+
+/**
+ * Erkennt case-insensitiv, ob der Veranstaltername bereits im Orts-String enthalten ist
+ * (z. B. „TanzCentrum Kressler“ in „TanzCentrum Kressler, Havelser Straße 3, 30823 Garbsen“).
+ */
+export function isOrganizerInLocation(veranstalter: string, ort: string): boolean {
+  const org = veranstalter.trim().toLowerCase().replace(/\s+/g, ' ');
+  const loc = ort.trim().toLowerCase().replace(/\s+/g, ' ');
+  if (!org || !loc) return false;
+  return loc.includes(org);
+}

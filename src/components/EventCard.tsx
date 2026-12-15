@@ -1,7 +1,12 @@
+import { useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { buildGoogleMapsDirectionsUrl, buildGoogleMapsPlaceUrl } from '../lib/calendar.ts';
 import { CATEGORY_COLORS } from '../lib/config.ts';
-import { formatEventDateDisplay, getEventLinks } from '../lib/events.ts';
+import {
+  formatEventDateDisplay,
+  getEventLinks,
+  isOrganizerInLocation,
+} from '../lib/events.ts';
 import { getCategoryLabel } from '../lib/filter.ts';
 import type { WcsEvent } from '../lib/types.ts';
 import type { CalendarArea } from './CalendarExportMenu.tsx';
@@ -13,6 +18,93 @@ interface EventCardProps {
   onOpenCalendarMenu: (ev: WcsEvent, area: CalendarArea, anchorEl: HTMLElement) => void;
   onFocusOnMap?: (ev: WcsEvent) => void;
   onHoverEvent?: (eventId: string | null) => void;
+}
+
+const DESCRIPTION_CLAMP_THRESHOLD = 140;
+
+function CompactDescription({ text, wsdcFlag }: { text: string; wsdcFlag: 'ja' | 'nein' }) {
+  const [expanded, setExpanded] = useState(false);
+  const canClamp = text.length > DESCRIPTION_CLAMP_THRESHOLD;
+
+  const handleToggle = () => {
+    const next = !expanded;
+    setExpanded(next);
+    if (next) {
+      trackUmamiEvent('Event-Beschreibung', { aktion: 'aufklappen', wsdc: wsdcFlag });
+    }
+  };
+
+  return (
+    <div class="text-xs text-wcsNavy-700/90 dark:text-slate-300/90 leading-relaxed">
+      <p class={canClamp && !expanded ? 'line-clamp-2' : undefined}>{text}</p>
+      {canClamp && (
+        <button
+          type="button"
+          onClick={handleToggle}
+          class="mt-0.5 text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
+        >
+          {expanded ? 'Weniger anzeigen' : 'Mehr anzeigen'}
+        </button>
+      )}
+    </div>
+  );
+}
+
+function InlineGeoActions({
+  event,
+  wsdcFlag,
+  mapsPlaceUrl,
+  mapsDirUrl,
+  onFocusOnMap,
+}: {
+  event: WcsEvent;
+  wsdcFlag: 'ja' | 'nein';
+  mapsPlaceUrl: string;
+  mapsDirUrl: string;
+  onFocusOnMap?: (ev: WcsEvent) => void;
+}) {
+  const pillClass =
+    'inline-flex items-center px-1.5 py-0.5 rounded-md bg-wcsNavy-100 dark:bg-wcsNavy-900/90 border border-wcsNavy-200/90 dark:border-slate-700 text-[11px] font-semibold text-wcsNavy-700 dark:text-slate-300 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors';
+
+  return (
+    <span class="inline-flex flex-wrap items-center gap-1 align-middle">
+      {onFocusOnMap && event.lat !== null && event.lng !== null && (
+        <button
+          type="button"
+          onClick={() => {
+            trackUmamiEvent('Karte: Event fokussieren', {
+              titel: event.titel,
+              wsdc: wsdcFlag,
+            });
+            onFocusOnMap(event);
+          }}
+          class={`${pillClass} cursor-pointer`}
+        >
+          Karte
+        </button>
+      )}
+      <a
+        href={mapsPlaceUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={() => trackUmamiEvent('Google Maps (Liste)', { wsdc: wsdcFlag })}
+        class={pillClass}
+      >
+        Maps ↗
+      </a>
+      <a
+        href={mapsDirUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={() =>
+          trackUmamiEvent('Google Maps (Route)', { bereich: 'Liste', wsdc: wsdcFlag })
+        }
+        class={pillClass}
+      >
+        Route ↗
+      </a>
+    </span>
+  );
 }
 
 export function EventCard({
@@ -31,125 +123,106 @@ export function EventCard({
   const mapsPlaceUrl = buildGoogleMapsPlaceUrl(event);
   const mapsDirUrl = buildGoogleMapsDirectionsUrl(event);
 
+  const showOrganizerSeparately =
+    Boolean(event.veranstalter) && !isOrganizerInLocation(event.veranstalter, event.ort);
+
   return (
     <article
       id={`event-${event.id}`}
       onMouseEnter={() => onHoverEvent?.(event.id)}
       onMouseLeave={() => onHoverEvent?.(null)}
-      class={`rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border p-4 sm:p-5 space-y-3 shadow-sm transition-all ${
+      class={`rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border p-3.5 sm:p-4 space-y-2 shadow-sm transition-all ${
         isHighlighted
           ? 'border-wcsPink-500 ring-2 ring-wcsPink-500/30'
           : 'border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsNavy-300 dark:hover:border-slate-600'
       } ${isOverlayWsdc ? 'border-l-4 border-l-violet-600 dark:border-l-violet-500' : ''}`}
     >
-      {/* Kopfzeile: Kategorie / WSDC-Badge & Region */}
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <span
-          class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold text-white"
-          style={{ backgroundColor: badgeColor }}
-        >
-          {badgeLabel}
-        </span>
+      {/* Kompakte Kopfzeile: Badge + Datum/Uhrzeit links, Region/km rechts */}
+      <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
+          <span
+            class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold text-white shrink-0"
+            style={{ backgroundColor: badgeColor }}
+          >
+            {badgeLabel}
+          </span>
+          <span class="text-xs sm:text-[13px] font-semibold text-wcsPink-600 dark:text-wcsPink-400">
+            {formatEventDateDisplay(event)}
+            {event.uhrzeit ? ` · ${event.uhrzeit}` : ''}
+          </span>
+        </div>
 
-        <span class="text-xs font-semibold text-wcsNavy-500 dark:text-slate-400">
-          {event.regionLabel}
-        </span>
+        {event.regionLabel && (
+          <span class="text-[11px] sm:text-xs font-semibold text-wcsNavy-500 dark:text-slate-400 shrink-0">
+            {event.regionLabel}
+          </span>
+        )}
       </div>
 
-      {/* Titel, Datum & Uhrzeit */}
-      <div class="space-y-1">
-        <h3 class="text-base sm:text-lg font-extrabold text-wcsNavy-900 dark:text-white leading-snug">
-          {event.titel}
-        </h3>
-        <p class="text-xs sm:text-sm font-semibold text-wcsPink-600 dark:text-wcsPink-400">
-          {formatEventDateDisplay(event)}
-          {event.uhrzeit ? ` · ${event.uhrzeit}` : ''}
-        </p>
-      </div>
+      {/* Titel */}
+      <h3 class="text-base sm:text-[17px] font-extrabold text-wcsNavy-900 dark:text-white leading-snug">
+        {event.titel}
+      </h3>
 
-      {/* Details: Ort, Veranstalter, Preis, Beschreibung */}
-      <div class="space-y-1.5 text-xs sm:text-sm text-wcsNavy-700 dark:text-slate-300">
+      {/* Details: Ort + Inline-Geo, redundanzfreier Veranstalter/Preis, Beschreibung */}
+      <div class="space-y-1 text-xs sm:text-[13px] text-wcsNavy-700 dark:text-slate-300">
         {event.ort && (
-          <p class="flex items-start gap-1.5">
-            <span class="text-wcsNavy-500 dark:text-slate-400 shrink-0" aria-hidden="true">
-              📍
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span class="inline-flex items-start gap-1.5 min-w-0">
+              <span class="text-wcsNavy-500 dark:text-slate-400 shrink-0" aria-hidden="true">
+                📍
+              </span>
+              <span class="break-words">{event.ort}</span>
             </span>
-            <span>{event.ort}</span>
-          </p>
+            <InlineGeoActions
+              event={event}
+              wsdcFlag={wsdcFlag}
+              mapsPlaceUrl={mapsPlaceUrl}
+              mapsDirUrl={mapsDirUrl}
+              onFocusOnMap={onFocusOnMap}
+            />
+          </div>
         )}
 
-        {(event.veranstalter || event.preis) && (
+        {(showOrganizerSeparately || event.preis) && (
           <p class="text-xs text-wcsNavy-500 dark:text-slate-400">
-            {event.veranstalter && (
+            {showOrganizerSeparately && (
               <span class="font-semibold text-wcsNavy-700 dark:text-slate-300">
                 {event.veranstalter}
               </span>
             )}
-            {event.veranstalter && event.preis ? ' · ' : ''}
+            {showOrganizerSeparately && event.preis ? ' · ' : ''}
             {event.preis && <span>{event.preis}</span>}
           </p>
         )}
 
         {event.beschreibung && (
-          <p class="text-xs text-wcsNavy-700/90 dark:text-slate-300/90 leading-relaxed pt-0.5">
-            {event.beschreibung}
-          </p>
+          <CompactDescription text={event.beschreibung} wsdcFlag={wsdcFlag} />
         )}
       </div>
 
-      {/* Geo-Pills + Kalender + Feste Link-Hierarchie */}
-      <div class="pt-3 border-t border-wcsNavy-200/75 dark:border-slate-700/75 flex flex-wrap items-center justify-between gap-2">
-        {/* Linke Gruppe: Geo-Pills & Zum Kalender */}
-        <div class="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
-          {onFocusOnMap && event.lat !== null && event.lng !== null && (
-            <button
-              type="button"
-              onClick={() => {
-                trackUmamiEvent('Karte: Event fokussieren', {
-                  titel: event.titel,
-                  wsdc: wsdcFlag,
-                });
-                onFocusOnMap(event);
-              }}
-              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 transition-colors cursor-pointer"
-            >
-              <span>Karte</span>
-            </button>
+      {/* Schlanker Footer: Zum Kalender + Feste Link-Hierarchie */}
+      <div class="pt-2 border-t border-wcsNavy-200/75 dark:border-slate-700/75 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1.5">
+          {!event.ort && (
+            <InlineGeoActions
+              event={event}
+              wsdcFlag={wsdcFlag}
+              mapsPlaceUrl={mapsPlaceUrl}
+              mapsDirUrl={mapsDirUrl}
+              onFocusOnMap={onFocusOnMap}
+            />
           )}
-
-          <a
-            href={mapsPlaceUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => trackUmamiEvent('Google Maps (Liste)', { wsdc: wsdcFlag })}
-            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 transition-colors"
-          >
-            <span>Maps ↗</span>
-          </a>
-
-          <a
-            href={mapsDirUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() =>
-              trackUmamiEvent('Google Maps (Route)', { bereich: 'Liste', wsdc: wsdcFlag })
-            }
-            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 transition-colors"
-          >
-            <span>Route ↗</span>
-          </a>
-
           <button
             type="button"
             onClick={(e) => onOpenCalendarMenu(event, 'Liste', e.currentTarget)}
-            class="calendar-menu-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 transition-colors cursor-pointer"
+            class="calendar-menu-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-xs font-semibold text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 transition-colors cursor-pointer"
           >
             <span>Zum Kalender</span>
             <span class="wcs-cal-chevron text-[10px]">▾</span>
           </button>
         </div>
 
-        {/* Rechte Gruppe: Feste Link-Hierarchie (Quelle ↗ / Website ↗ / Anmeldung ↗) */}
         {(links.quelle || links.website || links.anmeldung) && (
           <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
             {links.quelle && (
@@ -181,7 +254,7 @@ export function EventCard({
                     wsdc: wsdcFlag,
                   })
                 }
-                class="px-3 py-1.5 rounded-xl border border-wcsNavy-200 dark:border-slate-600 bg-wcsNavy-100/80 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 transition-colors"
+                class="px-2.5 py-1 rounded-lg border border-wcsNavy-200 dark:border-slate-600 bg-wcsNavy-100/80 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 transition-colors"
               >
                 Website ↗
               </a>
@@ -198,7 +271,7 @@ export function EventCard({
                     wsdc: wsdcFlag,
                   })
                 }
-                class="px-3 py-1.5 rounded-xl bg-wcsPink-500 hover:bg-wcsPink-600 text-white shadow-sm transition-colors"
+                class="px-2.5 py-1 rounded-lg bg-wcsPink-500 hover:bg-wcsPink-600 text-white shadow-sm transition-colors"
               >
                 Anmeldung ↗
               </a>

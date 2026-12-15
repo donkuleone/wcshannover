@@ -37,7 +37,7 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     expect(stored).toBe('dark');
 
     // Nach Reload bleibt Dark Mode aktiv
-    await page.reload();
+    await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(page.locator('html')).toHaveClass(/dark/);
   });
 

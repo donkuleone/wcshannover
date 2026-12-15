@@ -8,8 +8,13 @@ import {
 } from '../lib/playlist.ts';
 import type { ThemeMode } from '../lib/theme.ts';
 
+export interface CommunitySongPlayerHandle {
+  playRandom: () => void;
+}
+
 interface CommunitySongPlayerProps {
-  theme: ThemeMode;
+  theme?: ThemeMode;
+  actionRef?: { current: CommunitySongPlayerHandle | null };
 }
 
 function formatSec(sec: number): string {
@@ -18,14 +23,13 @@ function formatSec(sec: number): string {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
-export function CommunitySongPlayer({ theme: _theme }: CommunitySongPlayerProps) {
+export function CommunitySongPlayer({ actionRef }: CommunitySongPlayerProps) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [tracks, setTracks] = useState<PlaylistTrack[] | null>(null);
   const [currentTrack, setCurrentTrack] = useState<PlaylistTrack | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(30);
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Lokale statische Playlist vorladen (kein externer Spotify-Abruf!) –
@@ -79,7 +83,6 @@ export function CommunitySongPlayer({ theme: _theme }: CommunitySongPlayerProps)
     }
 
     // Fallback, falls Klick noch vor Abschluss des Preloads passiert
-    setLoading(true);
     try {
       const res = await fetch('/data/playlist.json', { cache: 'no-cache' });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -96,8 +99,6 @@ export function CommunitySongPlayer({ theme: _theme }: CommunitySongPlayerProps)
       playTrackNow(next, aktion);
     } catch {
       setError('Playlist konnte gerade nicht geladen werden.');
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -139,11 +140,19 @@ export function CommunitySongPlayer({ theme: _theme }: CommunitySongPlayerProps)
     setError(null);
   };
 
+  if (actionRef) {
+    actionRef.current = {
+      playRandom: () => {
+        void handlePickRandom(currentTrack ? 'nächster' : 'starten');
+      },
+    };
+  }
+
   const progressPct = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
   const trackUrl = currentTrack ? `https://open.spotify.com/track/${currentTrack.id}` : '';
 
   return (
-    <div class="pt-1">
+    <div class={currentTrack || error ? 'pt-1' : ''}>
       <audio
         ref={audioRef}
         preload="none"
@@ -162,36 +171,19 @@ export function CommunitySongPlayer({ theme: _theme }: CommunitySongPlayerProps)
       />
 
       {!currentTrack ? (
-        <div class="flex flex-col items-center sm:items-start gap-1.5">
-          <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-            <button
-              type="button"
-              id="random-song-btn"
-              disabled={loading}
-              onClick={() => void handlePickRandom('starten')}
-              class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors cursor-pointer disabled:opacity-60"
+        error ? (
+          <p class="text-xs text-red-600 dark:text-red-400 text-center sm:text-left">
+            {error}{' '}
+            <a
+              href={SITE_CONFIG.spotifyPlaylistUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="underline font-semibold"
             >
-              <span aria-hidden="true">🎲</span>
-              <span>{loading ? 'Lade Song...' : 'Zufälligen Community-Song abspielen'}</span>
-            </button>
-            <span class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
-              30-Sek.-Hörprobe aus der Community-Playlist
-            </span>
-          </div>
-          {error && (
-            <p class="text-xs text-red-600 dark:text-red-400">
-              {error}{' '}
-              <a
-                href={SITE_CONFIG.spotifyPlaylistUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="underline font-semibold"
-              >
-                Playlist direkt in Spotify öffnen ↗
-              </a>
-            </p>
-          )}
-        </div>
+              Playlist in Spotify öffnen ↗
+            </a>
+          </p>
+        ) : null
       ) : (
         <div
           id="community-song-player"

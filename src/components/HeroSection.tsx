@@ -1,11 +1,14 @@
-import { useMemo, useState } from 'preact/hooks';
+import { useMemo, useRef, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { SITE_CONFIG } from '../lib/config.ts';
 import { formatCityDisplayName } from '../lib/geo.ts';
 import type { ThemeMode } from '../lib/theme.ts';
 import type { WcsEvent } from '../lib/types.ts';
 import type { CalendarArea } from './CalendarExportMenu.tsx';
-import { CommunitySongPlayer } from './CommunitySongPlayer.tsx';
+import {
+  CommunitySongPlayer,
+  type CommunitySongPlayerHandle,
+} from './CommunitySongPlayer.tsx';
 import { HERO_MAX_EVENTS, HeroArrows, HeroHighlights } from './HeroHighlights.tsx';
 import { WcsLogo } from './WcsLogo.tsx';
 
@@ -28,6 +31,7 @@ export function HeroSection({
 }: HeroSectionProps) {
   const [heroCity, setHeroCity] = useState<string>('hannover');
   const [index, setIndex] = useState(0);
+  const songPlayerRef = useRef<CommunitySongPlayerHandle | null>(null);
 
   const regionalDatedEvents = useMemo(
     () => events.filter((ev) => !ev.wsdc && Boolean(ev.datum)),
@@ -174,10 +178,35 @@ export function HeroSection({
                 </svg>
                 <span>BPM-Zähler</span>
               </button>
+
+              <button
+                type="button"
+                id="random-song-btn"
+                title="Zufälligen Community-Song abspielen"
+                aria-label="Zufälligen Community-Song abspielen"
+                onClick={() => songPlayerRef.current?.playRandom()}
+                class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 transition-colors cursor-pointer"
+              >
+                <svg
+                  class="w-4 h-4 text-wcsPink-500 shrink-0"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M9 19V6l12-3v13M9 19a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Zm12-3a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z"
+                  />
+                </svg>
+                <span>Zufallssong</span>
+              </button>
             </div>
 
-            {/* Zufälliger Community-Song (2-Klick-Spotify-Mini-Player) */}
-            <CommunitySongPlayer theme={theme} />
+            {/* Zufälliger Community-Song (Mini-Player klappt beim Klick auf) */}
+            <CommunitySongPlayer theme={theme} actionRef={songPlayerRef} />
           </div>
 
           {/* Rechte Spalte: Regionale Highlights */}

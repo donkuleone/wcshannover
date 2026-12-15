@@ -1,4 +1,4 @@
-import { useRef } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { CATEGORY_COLORS } from '../lib/config.ts';
 import { formatEventDateDisplay, getEventLinks } from '../lib/events.ts';
@@ -6,14 +6,10 @@ import { getCategoryLabel } from '../lib/filter.ts';
 import type { WcsEvent } from '../lib/types.ts';
 import type { CalendarArea } from './CalendarExportMenu.tsx';
 
-export const HERO_PAGE_SIZE = 2;
-export const HERO_MAX_EVENTS = 10;
+export const HERO_MAX_EVENTS = 8;
 
 interface Props {
   events: readonly WcsEvent[];
-  page: number;
-  pages: number;
-  onPageChange: (p: number) => void;
   onOpenCalendarMenu: (ev: WcsEvent, area: CalendarArea, anchorEl: HTMLElement) => void;
 }
 
@@ -144,47 +140,56 @@ function DetailCard({
   );
 }
 
-/** Kompakte Blätter-Pfeile (neben dem Städte-Filter). */
-export function HeroArrows({
-  page,
-  pages,
+/** Blätter-Pfeile mit Punkte-Indikatoren unter der Highlight-Karte. */
+function Arrows({
+  index,
+  count,
   onChange,
 }: {
-  page: number;
-  pages: number;
-  onChange: (p: number) => void;
+  index: number;
+  count: number;
+  onChange: (i: number) => void;
 }) {
-  if (pages <= 1) return null;
   const go = (dir: -1 | 1) => {
-    onChange((page + dir + pages) % pages);
+    onChange((index + dir + count) % count);
     trackUmamiEvent('Hero: Blättern', { richtung: dir === 1 ? 'weiter' : 'zurück' });
   };
   const btn =
     'w-8 h-8 inline-flex items-center justify-center rounded-full bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 cursor-pointer text-base font-bold';
   return (
-    <div class="flex items-center gap-1" id="hero-arrows">
-      <button type="button" aria-label="Vorherige Termine" class={btn} onClick={() => go(-1)}>
+    <div class="flex items-center justify-between gap-2" id="hero-arrows">
+      <button type="button" aria-label="Vorheriger Termin" class={btn} onClick={() => go(-1)}>
         ‹
       </button>
-      <span class="text-[11px] font-semibold text-wcsNavy-500 dark:text-slate-400 tabular-nums min-w-[2.2rem] text-center">
-        {page + 1}/{pages}
-      </span>
-      <button type="button" aria-label="Nächste Termine" class={btn} onClick={() => go(1)}>
+      <div class="flex items-center gap-1.5" aria-label="Termin">
+        {Array.from({ length: count }).map((_, i) => (
+          <button
+            key={i}
+            type="button"
+            aria-label={`Termin ${i + 1}`}
+            onClick={() => onChange(i)}
+            class={`h-2 rounded-full transition-all cursor-pointer ${i === index ? 'w-5 bg-wcsPink-500' : 'w-2 bg-wcsNavy-300 dark:bg-slate-600'}`}
+          />
+        ))}
+      </div>
+      <button type="button" aria-label="Nächster Termin" class={btn} onClick={() => go(1)}>
         ›
       </button>
     </div>
   );
 }
 
-export function HeroHighlights({
-  events,
-  page,
-  pages,
-  onPageChange,
-  onOpenCalendarMenu,
-}: Props) {
+export function HeroHighlights({ events, onOpenCalendarMenu }: Props) {
+  const [index, setIndex] = useState(0);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
-  const slice = events.slice(page * HERO_PAGE_SIZE, page * HERO_PAGE_SIZE + HERO_PAGE_SIZE);
+
+  const pool = events.slice(0, HERO_MAX_EVENTS);
+  const sig = `${pool[0]?.id ?? ''}|${pool.length}`;
+  useEffect(() => setIndex(0), [sig]);
+
+  const current = Math.min(index, Math.max(0, pool.length - 1));
+  const ev = pool[current];
+  if (!ev) return null;
 
   const handleTouchStart = (e: TouchEvent) => {
     const t = e.touches[0];
@@ -196,25 +201,22 @@ export function HeroHighlights({
     const start = touchStartRef.current;
     touchStartRef.current = null;
     const t = e.changedTouches[0];
-    if (!start || !t || pages <= 1) return;
+    if (!start || !t || pool.length <= 1) return;
     const dx = t.clientX - start.x;
     const dy = t.clientY - start.y;
     if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
       const dir = dx < 0 ? 1 : -1;
-      onPageChange((page + dir + pages) % pages);
+      setIndex((current + dir + pool.length) % pool.length);
       trackUmamiEvent('Hero: Blättern', { richtung: dir === 1 ? 'weiter' : 'zurück' });
     }
   };
 
   return (
-    <div
-      class="space-y-2.5 touch-pan-y"
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
-    >
-      {slice.map((ev) => (
-        <DetailCard key={ev.id} ev={ev} onOpenCalendarMenu={onOpenCalendarMenu} big />
-      ))}
+    <div class="space-y-2.5">
+      <div class="touch-pan-y" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
+        <DetailCard ev={ev} onOpenCalendarMenu={onOpenCalendarMenu} big />
+      </div>
+      {pool.length > 1 && <Arrows index={current} count={pool.length} onChange={setIndex} />}
     </div>
   );
 }

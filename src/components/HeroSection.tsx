@@ -4,12 +4,7 @@ import { SITE_CONFIG } from '../lib/config.ts';
 import { formatCityDisplayName } from '../lib/geo.ts';
 import type { WcsEvent } from '../lib/types.ts';
 import type { CalendarArea } from './CalendarExportMenu.tsx';
-import {
-  HERO_MAX_EVENTS,
-  HERO_PAGE_SIZE,
-  HeroArrows,
-  HeroHighlights,
-} from './HeroHighlights.tsx';
+import { HERO_MAX_EVENTS, HeroHighlights } from './HeroHighlights.tsx';
 import { WcsLogo } from './WcsLogo.tsx';
 
 interface HeroSectionProps {
@@ -28,7 +23,6 @@ export function HeroSection({
   onOpenBpmModal,
 }: HeroSectionProps) {
   const [heroCity, setHeroCity] = useState<string>('hannover');
-  const [page, setPage] = useState(0);
 
   const regionalDatedEvents = useMemo(
     () => events.filter((ev) => !ev.wsdc && Boolean(ev.datum)),
@@ -72,9 +66,6 @@ export function HeroSection({
         : regionalDatedEvents.filter((ev) => ev.region === effectiveCity);
     return matching.slice(0, HERO_MAX_EVENTS);
   }, [regionalDatedEvents, effectiveCity]);
-
-  const pages = Math.max(1, Math.ceil(highlights.length / HERO_PAGE_SIZE));
-  const safePage = Math.min(page, pages - 1);
 
   return (
     <section class="relative overflow-hidden bg-gradient-to-br from-wcsNavy-150 via-wcsNavy-100 to-wcsNavy-150 text-wcsNavy-900 border-b border-wcsNavy-200 dark:from-wcsNavy-900 dark:via-wcsNavy-800 dark:to-wcsNavy-950 dark:text-white dark:border-slate-800 transition-colors">
@@ -186,7 +177,7 @@ export function HeroSection({
           {/* Rechte Spalte: Regionale Highlights */}
           <div class="lg:col-span-5">
             <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 shadow-sm p-5 space-y-4">
-              <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center justify-between gap-2">
                 <div class="min-w-0">
                   <span class="block text-[11px] font-bold uppercase tracking-wider text-wcsPink-500">
                     Nächste Termine
@@ -196,27 +187,23 @@ export function HeroSection({
                   </h2>
                 </div>
 
-                <div class="flex flex-col items-end gap-1.5 shrink-0">
-                  <select
-                    aria-label="Stadt für Highlights wählen"
-                    value={effectiveCity}
-                    onChange={(e) => {
-                      const val = (e.target as HTMLSelectElement).value;
-                      setHeroCity(val);
-                      setPage(0);
-                      trackUmamiEvent('Hero-Filter: Stadt', { stadt: val });
-                    }}
-                    class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 focus:outline-none focus:border-wcsPink-500 cursor-pointer max-w-[165px]"
-                  >
-                    <option value="all">Alle Städte ({regionalDatedEvents.length})</option>
-                    {heroCities.map((c) => (
-                      <option key={c.key} value={c.key}>
-                        {c.label} ({c.count})
-                      </option>
-                    ))}
-                  </select>
-                  <HeroArrows page={safePage} pages={pages} onChange={setPage} />
-                </div>
+                <select
+                  aria-label="Stadt für Highlights wählen"
+                  value={effectiveCity}
+                  onChange={(e) => {
+                    const val = (e.target as HTMLSelectElement).value;
+                    setHeroCity(val);
+                    trackUmamiEvent('Hero-Filter: Stadt', { stadt: val });
+                  }}
+                  class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 focus:outline-none focus:border-wcsPink-500 cursor-pointer max-w-[165px] shrink-0"
+                >
+                  <option value="all">Alle Städte ({regionalDatedEvents.length})</option>
+                  {heroCities.map((c) => (
+                    <option key={c.key} value={c.key}>
+                      {c.label} ({c.count})
+                    </option>
+                  ))}
+                </select>
               </div>
 
               {loading ? (
@@ -227,10 +214,7 @@ export function HeroSection({
                   {effectiveCity !== 'all' && (
                     <button
                       type="button"
-                      onClick={() => {
-                        setHeroCity('all');
-                        setPage(0);
-                      }}
+                      onClick={() => setHeroCity('all')}
                       class="font-bold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
                     >
                       Alle Städte anzeigen →
@@ -238,13 +222,7 @@ export function HeroSection({
                   )}
                 </div>
               ) : (
-                <HeroHighlights
-                  events={highlights}
-                  page={safePage}
-                  pages={pages}
-                  onPageChange={setPage}
-                  onOpenCalendarMenu={onOpenCalendarMenu}
-                />
+                <HeroHighlights events={highlights} onOpenCalendarMenu={onOpenCalendarMenu} />
               )}
             </div>
           </div>

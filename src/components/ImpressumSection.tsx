@@ -94,12 +94,12 @@ export function ImpressumSection() {
                 <h3 class="font-bold text-wcsNavy-900 dark:text-white">Datenschutz</h3>
                 <p>
                   <strong class="text-wcsNavy-900 dark:text-slate-200">
-                    Veranstaltungsdaten &amp; Formulare:
+                    Formulare &amp; Kontaktanfragen:
                   </strong>{' '}
-                  Die Terminübersicht wird automatisch aus einer redaktionellen Google-Tabelle
-                  erzeugt. Wenn du freiwillig ein Formular absendest (Veranstaltung melden,
-                  WhatsApp-Beitritt oder Kontaktformular), werden deine eingegebenen Daten zur
-                  Bearbeitung über Google Apps Script verarbeitet.
+                  Wenn du freiwillig ein Formular absendest (Veranstaltung melden,
+                  WhatsApp-Beitritt oder Kontaktformular), werden deine eingegebenen Daten
+                  ausschließlich zur Bearbeitung deiner Anfrage verarbeitet. Die technische
+                  Übermittlung und Speicherung erfolgt über Dienste der Google Ireland Limited.
                 </p>
                 <p>
                   <strong class="text-wcsNavy-900 dark:text-slate-200">

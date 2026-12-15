@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   sync:
@@ -43,6 +44,7 @@ jobs:
           fi
 
           if git diff --quiet public/data/events.json public/data/playlist.json public/sitemap.xml data/geocode-cache.json; then
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
             echo "Keine Änderungen an Event-Daten, Playlist, Sitemap oder Geocode-Cache."
             exit 0
           fi
@@ -61,6 +63,13 @@ jobs:
             git commit -m "chore(data): sync events, playlist, sitemap & geocode cache"
           fi
           git push
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Trigger GitHub Pages deploy on data changes
+        if: steps.commit.outputs.pushed == 'true'
+        run: gh workflow run deploy.yml --ref main
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Send SyncLog & email report on changes or errors
         if: always()

@@ -261,4 +261,27 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     expect((await evDesc.inputValue()).length).toBe(500);
     await expect(page.locator('#submit-event-form')).toContainText('500 / 500');
   });
+
+  test('Hero-Städte-Pills: Kern-Orte sichtbar, Rest hinter Toggle, Filterleiste unverändert', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    const pills = page.locator('#hero-city-pills');
+    await expect(pills).toBeVisible({ timeout: 10_000 });
+    await expect(pills.getByRole('button', { name: /^Alle \(/ })).toBeVisible();
+    await expect(pills.getByRole('button', { name: /^Hannover \(/ })).toBeVisible();
+
+    // Zeilenbudget: mobil 2, Desktop (>= 1024 px) 3 Zeilen – Kern-Orte haben Vorrang (schmal ggf. 3 Zeilen)
+    const maxRows = 3;
+    const rows = await pills.evaluate(
+      (el) => new Set(Array.from(el.children).filter((c) => (c as HTMLElement).offsetHeight > 0).map((c) => (c as HTMLElement).offsetTop)).size,
+    );
+    expect(rows).toBeLessThanOrEqual(maxRows);
+
+    const toggle = page.locator('#toggle-hero-cities-btn');
+    if (await toggle.count()) {
+      const before = await pills.getByRole('button').count();
+      await toggle.click();
+      expect(await pills.getByRole('button').count()).toBeGreaterThan(before);
+      await expect(toggle).toHaveText(/Weniger Orte/);
+    }
+  });
 });

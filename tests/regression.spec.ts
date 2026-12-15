@@ -1,6 +1,10 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md)', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.route('https://cloud.umami.is/**', (route) => route.abort());
+  });
+
   test('lädt fehlerfrei, Soft-Navy-Hellmodus aktiv, kein horizontaler Überlauf', async ({ page }) => {
     const pageErrors: string[] = [];
     page.on('pageerror', (err) => pageErrors.push(err.message));
@@ -80,7 +84,7 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     // Umschalten auf Aus aktualisiert die URL
     await page.locator('#wsdc-mode-control button', { hasText: 'Aus' }).click();
     await expect(page.locator('#wsdc-mode-hint')).toHaveCount(0);
-    expect(page.url()).not.toContain('wsdc=only');
+    await expect(page).not.toHaveURL(/wsdc=only/);
   });
 
   test('Event-Karte rendert Pins & Vollbild-Modus schließt mit Escape', async ({ page, isMobile }) => {

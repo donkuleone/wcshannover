@@ -24,6 +24,13 @@ import {
   getAddressLookupKey,
 } from '../src/lib/geo.ts';
 import { getTodayIso, parseRowsToEvents } from '../src/lib/events.ts';
+import {
+  diffEvents,
+  formatCommitMessage,
+  formatMarkdownSummary,
+  formatOneLineSummary,
+  formatPlainTextReport,
+} from '../src/lib/diff.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
@@ -37,12 +44,33 @@ const NOMINATIM_ENDPOINT = 'https://nominatim.openstreetmap.org/search';
 const NOMINATIM_USER_AGENT = 'wcs-hannover-sync/2.0 (https://www.wcs-hannover.de/)';
 const NOMINATIM_DELAY_MS = 1150;
 
+function resolveSyncSource() {
+  const eventName = String(process.env.GITHUB_EVENT_NAME || '').trim();
+  if (eventName === 'schedule') return 'GitHub-Sync (4h-Cron)';
+  if (eventName === 'repository_dispatch') return 'GitHub-Sync (Sheet-Menü)';
+  if (eventName === 'workflow_dispatch') return 'GitHub-Sync (Manuell/Automation)';
+  if (eventName) return `GitHub-Sync (${eventName})`;
+  return 'Lokal';
+}
+
+function resolveRunUrl() {
+  const server = String(process.env.GITHUB_SERVER_URL || '').trim();
+  const repo = String(process.env.GITHUB_REPOSITORY || '').trim();
+  const runId = String(process.env.GITHUB_RUN_ID || '').trim();
+  if (server && repo && runId) {
+    return `${server}/${repo}/actions/runs/${runId}`;
+  }
+  return '';
+}
+
 function parseArgs(argv) {
   const args = {
     input: null,
     url: process.env.EVENTS_SOURCE_URL || DEFAULT_APPS_SCRIPT_URL,
     cachePath: DEFAULT_CACHE_PATH,
     outputPath: DEFAULT_OUTPUT_PATH,
+    reportOut: process.env.SYNC_REPORT_PATH || null,
+    commitMsgOut: process.env.SYNC_COMMIT_MSG_PATH || null,
     noGeocode: false,
     dryRun: false,
     maxNewGeocodes: 40,
@@ -58,6 +86,10 @@ function parseArgs(argv) {
       args.outputPath = path.resolve(argv[++i]);
     } else if (flag === '--cache' && argv[i + 1]) {
       args.cachePath = path.resolve(argv[++i]);
+    } else if (flag === '--report-out' && argv[i + 1]) {
+      args.reportOut = path.resolve(argv[++i]);
+    } else if (flag === '--commit-msg-out' && argv[i + 1]) {
+      args.commitMsgOut = path.resolve(argv[++i]);
     } else if (flag === '--no-geocode') {
       args.noGeocode = true;
     } else if (flag === '--dry-run') {
@@ -256,6 +288,10 @@ async function enrichEventsWithCoords(events, cache, options) {
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const todayIso = getTodayIso();
+  const timestampIso = new Date().toISOString();
+
+  const previousPayload = await readJsonIfExists(args.outputPath, null);
+  const previousEvents = Array.isArray(previousPayload?.events) ? previousPayload.events : [];
 
   const rawRows = await fetchRawRows(args);
   const events = parseRowsToEvents(rawRows, { todayIso });
@@ -269,42 +305,108 @@ async function main() {
   const regionalCount = events.filter((ev) => !ev.wsdc).length;
   const wsdcCount = events.filter((ev) => ev.wsdc).length;
 
-  const payload = {
-    schemaVersion: 2,
-    generatedAt: new Date().toISOString(),
+  const diff = diffEvents(previousEvents, events, todayIso);
+  const eventsSerializedChanged =
+    !previousPayload ||
+    previousPayload.schemaVersion !== 2 ||
+    JSON.stringify(previousEvents) !== JSON.stringify(events);
+
+  const meta = {
+    timestampIso,
     todayIso,
-    count: events.length,
+    source: resolveSyncSource(),
+    totalCount: events.length,
     regionalCount,
     wsdcCount,
-    events,
+    nominatimCalls,
+    runUrl: resolveRunUrl(),
+  };
+
+  const oneLineSummary = formatOneLineSummary(diff, meta);
+  const commitMessage = formatCommitMessage(diff, meta);
+  const markdownSummary = formatMarkdownSummary(diff, meta);
+  const plainTextReport = formatPlainTextReport(diff, meta);
+
+  const report = {
+    status: diff.hasChanges ? 'ok' : 'keine_aenderungen',
+    hasChanges: diff.hasChanges,
+    eventsSerializedChanged,
+    cacheChanged,
+    source: meta.source,
+    timestampIso,
+    todayIso,
+    runUrl: meta.runUrl,
+    counts: {
+      total: events.length,
+      regional: regionalCount,
+      wsdc: wsdcCount,
+      added: diff.added.length,
+      updated: diff.updated.length,
+      removed: diff.removed.length,
+      removedExpired: diff.removedExpired.length,
+      removedOther: diff.removedOther.length,
+      nominatimCalls,
+    },
+    oneLineSummary,
+    commitMessage,
+    markdownSummary,
+    plainTextReport,
   };
 
   console.log(
     `✓ Sync fertig: ${events.length} aktive Termine (${regionalCount} regional, ${wsdcCount} WSDC) · ${nominatimCalls} neue Nominatim-Abfragen`,
   );
+  console.log(`→ Diff: ${oneLineSummary}`);
+
+  if (args.reportOut) {
+    await fs.mkdir(path.dirname(args.reportOut), { recursive: true });
+    await fs.writeFile(args.reportOut, JSON.stringify(report, null, 2) + '\n', 'utf8');
+  }
+
+  if (args.commitMsgOut) {
+    await fs.mkdir(path.dirname(args.commitMsgOut), { recursive: true });
+    await fs.writeFile(args.commitMsgOut, commitMessage, 'utf8');
+  }
+
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    await fs.appendFile(process.env.GITHUB_STEP_SUMMARY, `${markdownSummary}\n`, 'utf8');
+  }
 
   if (args.dryRun) {
     console.log('ℹ Dry-Run aktiv – keine Dateien geschrieben.');
     return;
   }
 
-  await fs.mkdir(path.dirname(args.outputPath), { recursive: true });
-  await fs.writeFile(args.outputPath, JSON.stringify(payload, null, 2) + '\n', 'utf8');
-  console.log(`→ Geschrieben: ${path.relative(ROOT_DIR, args.outputPath)}`);
+  if (eventsSerializedChanged) {
+    const payload = {
+      schemaVersion: 2,
+      generatedAt: timestampIso,
+      todayIso,
+      count: events.length,
+      regionalCount,
+      wsdcCount,
+      events,
+    };
+    await fs.mkdir(path.dirname(args.outputPath), { recursive: true });
+    await fs.writeFile(args.outputPath, JSON.stringify(payload, null, 2) + '\n', 'utf8');
+    console.log(`→ Geschrieben: ${path.relative(ROOT_DIR, args.outputPath)}`);
 
-  const sitemapPath = path.join(ROOT_DIR, 'public', 'sitemap.xml');
-  try {
-    const sitemapRaw = await fs.readFile(sitemapPath, 'utf8');
-    const updatedSitemap = sitemapRaw.replace(
-      /<lastmod>[^<]*<\/lastmod>/,
-      `<lastmod>${todayIso}</lastmod>`,
-    );
-    if (updatedSitemap !== sitemapRaw) {
-      await fs.writeFile(sitemapPath, updatedSitemap, 'utf8');
-      console.log(`→ Sitemap aktualisiert: public/sitemap.xml (lastmod=${todayIso})`);
+    const sitemapPath = path.join(ROOT_DIR, 'public', 'sitemap.xml');
+    try {
+      const sitemapRaw = await fs.readFile(sitemapPath, 'utf8');
+      const updatedSitemap = sitemapRaw.replace(
+        /<lastmod>[^<]*<\/lastmod>/,
+        `<lastmod>${todayIso}</lastmod>`,
+      );
+      if (updatedSitemap !== sitemapRaw) {
+        await fs.writeFile(sitemapPath, updatedSitemap, 'utf8');
+        console.log(`→ Sitemap aktualisiert: public/sitemap.xml (lastmod=${todayIso})`);
+      }
+    } catch {
+      /* sitemap.xml optional */
     }
-  } catch {
-    /* sitemap.xml optional */
+  } else {
+    console.log(`→ Unverändert: ${path.relative(ROOT_DIR, args.outputPath)} (keine Änderungen)`);
   }
 
   if (cacheChanged || !(await fs.stat(args.cachePath).catch(() => null))) {

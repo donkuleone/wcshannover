@@ -31,6 +31,7 @@ export function HeroSection({
 }: HeroSectionProps) {
   const [heroCity, setHeroCity] = useState<string>('hannover');
   const [index, setIndex] = useState(0);
+  const [citiesExpanded, setCitiesExpanded] = useState(false);
   const songPlayerRef = useRef<CommunitySongPlayerHandle | null>(null);
 
   const regionalDatedEvents = useMemo(
@@ -58,6 +59,10 @@ export function HeroSection({
       return a.label.localeCompare(b.label, 'de');
     });
   }, [regionalDatedEvents]);
+
+  // Kern-Orte immer sichtbar, Rest ausklappbar (ausgewählter Ort bleibt sichtbar)
+  const coreCityKeys = ['hannover', 'hildesheim', 'braunschweig', 'hameln', 'garbsen', 'gehrden'];
+  const extraCityCount = heroCities.filter((c) => !coreCityKeys.includes(c.key)).length;
 
   const effectiveCity =
     heroCity === 'all' || heroCities.some((c) => c.key === heroCity)
@@ -247,7 +252,12 @@ export function HeroSection({
                   >
                     Alle ({regionalDatedEvents.length})
                   </button>
-                  {heroCities.map((c) => {
+                  {heroCities
+                    .filter(
+                      (c) =>
+                        citiesExpanded || coreCityKeys.includes(c.key) || c.key === effectiveCity,
+                    )
+                    .map((c) => {
                     const active = effectiveCity === c.key;
                     return (
                       <button
@@ -268,6 +278,21 @@ export function HeroSection({
                       </button>
                     );
                   })}
+                  {extraCityCount > 0 && (
+                    <button
+                      type="button"
+                      id="toggle-hero-cities-btn"
+                      onClick={() => {
+                        setCitiesExpanded((e) => !e);
+                        trackUmamiEvent('Hero-Filter: Weitere Orte', {
+                          aktion: citiesExpanded ? 'einklappen' : 'ausklappen',
+                        });
+                      }}
+                      class="px-2.5 py-1 rounded-full text-[11px] font-bold text-wcsPink-500 bg-wcsPink-500/10 hover:bg-wcsPink-500/20 cursor-pointer"
+                    >
+                      {citiesExpanded ? 'Weniger Orte' : `+ ${extraCityCount} weitere Orte`}
+                    </button>
+                  )}
                 </div>
               )}
 

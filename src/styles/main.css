@@ -138,7 +138,8 @@
   animation: wcsPinPulse 0.75s cubic-bezier(0.22, 1, 0.36, 1) 2;
 }
 
-#map-expand-backdrop {
+#map-expand-backdrop,
+#calendar-expand-backdrop {
   position: fixed;
   inset: 0;
   z-index: 60;
@@ -147,7 +148,8 @@
   -webkit-backdrop-filter: blur(4px);
 }
 
-#event-karte.wcs-map-card-expanded {
+#event-karte.wcs-map-card-expanded,
+#monatskalender.wcs-calendar-card-expanded {
   position: fixed;
   inset: 0.75rem;
   z-index: 70;
@@ -161,7 +163,8 @@
 }
 
 @media (min-width: 640px) {
-  #event-karte.wcs-map-card-expanded {
+  #event-karte.wcs-map-card-expanded,
+  #monatskalender.wcs-calendar-card-expanded {
     inset: 1.5rem;
     max-height: calc(100vh - 3rem);
     max-height: calc(100dvh - 3rem);

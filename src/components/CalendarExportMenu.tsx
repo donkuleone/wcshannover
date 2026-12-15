@@ -3,7 +3,7 @@ import { trackUmamiEvent } from '../lib/analytics.ts';
 import { buildGoogleCalendarUrl, triggerEventIcsDownload } from '../lib/calendar.ts';
 import type { WcsEvent } from '../lib/types.ts';
 
-export type CalendarArea = 'Liste' | 'Highlight' | 'Karte';
+export type CalendarArea = 'Liste' | 'Highlight' | 'Karte' | 'Kalender';
 
 export interface ActiveCalendarMenu {
   event: WcsEvent;

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildEventsJsonLd,
+  extractShortTime,
   formatEventDateDisplay,
   getEventLinks,
   isOrganizerInLocation,
@@ -55,6 +56,13 @@ describe('event parser and helpers', () => {
     expect(formatEventDateDisplay({ datum: '2026-12-10', endDatum: '2026-12-14' })).toBe(
       'Do. 10.12. – Mo. 14.12.2026',
     );
+  });
+
+  it('extracts concise HH:MM start times for calendar chips', () => {
+    expect(extractShortTime('18:00 – 19:15 Uhr')).toBe('18:00');
+    expect(extractShortTime('ab 9:30 Uhr')).toBe('09:30');
+    expect(extractShortTime('19.–22.12.2026')).toBe('');
+    expect(extractShortTime('')).toBe('');
   });
 
   it('normalizes categories and WSDC flags tolerantly', () => {

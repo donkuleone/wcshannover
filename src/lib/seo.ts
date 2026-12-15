@@ -4,11 +4,18 @@ import { CITY_COORDS, formatCityDisplayName } from './geo.ts';
 import type { WcsEvent } from './types.ts';
 
 /**
- * Prüft, ob eine Veranstaltung eine eigene statische Detailseite (/events/<slug>/)
- * und einen Sitemap-Eintrag erhält: ausschließlich datierte regionale Events (keine WSDC-Events).
+ * Prüft, ob eine Veranstaltung ein datiertes regionales Event (ohne WSDC) ist.
  */
-export function isIndexableRegionalEvent(ev: Pick<WcsEvent, 'wsdc' | 'datum'>): boolean {
+export function isDatedRegionalEvent(ev: Pick<WcsEvent, 'wsdc' | 'datum'>): boolean {
   return !ev.wsdc && Boolean(ev.datum && /^\d{4}-\d{2}-\d{2}$/.test(ev.datum));
+}
+
+/**
+ * Prüft, ob eine Veranstaltung eine eigene statische Detailseite (/events/<slug>/)
+ * und einen Sitemap-Eintrag erhält: alle aktiven regionalen Angebote (datiert & fortlaufend, keine WSDC-Events).
+ */
+export function isIndexableRegionalEvent(ev: Pick<WcsEvent, 'wsdc'>): boolean {
+  return !ev.wsdc;
 }
 
 function slugifyDe(input: string): string {
@@ -35,18 +42,26 @@ function stableShortHash(str: string): string {
 }
 
 /**
- * Erzeugt einen deterministischen, lesbaren, kollisionsfreien URL-Slug für ein datiertes regionales Event.
- * Beispiel: "2026-12-19-wcs-party-hannover-k4m9x2"
+ * Erzeugt einen deterministischen, lesbaren, kollisionsfreien URL-Slug für ein regionales Angebot.
+ * - Datiert: "2026-12-19-wcs-party-hannover-k4m9x2"
+ * - Fortlaufender Kurs: "kurs-wcs-level-1-paderborn-a1b2c3"
+ * - Fortlaufendes Angebot/Social: "laufend-wcs-practice-lounge-braunschweig-d4e5f6"
  */
 export function buildEventSlug(
-  ev: Pick<WcsEvent, 'id' | 'datum' | 'titel' | 'region' | 'regionLabel'>,
+  ev: Pick<WcsEvent, 'id' | 'datum' | 'titel' | 'region' | 'regionLabel'> & {
+    kategorie?: WcsEvent['kategorie'];
+  },
 ): string {
-  const datePart = /^\d{4}-\d{2}-\d{2}$/.test(ev.datum) ? ev.datum : 'termin';
+  const prefix = /^\d{4}-\d{2}-\d{2}$/.test(ev.datum)
+    ? ev.datum
+    : ev.kategorie === 'kurs'
+      ? 'kurs'
+      : 'laufend';
   const titleSlug = slugifyDe(ev.titel).slice(0, 48).replace(/-+$/, '');
   const citySlug = slugifyDe(formatCityDisplayName(ev.region, ev.regionLabel)).slice(0, 20);
   const idPart = stableShortHash(`${ev.id}|${ev.datum}|${ev.titel}`);
 
-  const parts = [datePart, titleSlug || 'wcs-event'];
+  const parts = [prefix, titleSlug || 'wcs-event'];
   if (citySlug && !titleSlug.includes(citySlug)) {
     parts.push(citySlug);
   }
@@ -55,14 +70,18 @@ export function buildEventSlug(
 }
 
 export function getEventDetailPath(
-  ev: Pick<WcsEvent, 'wsdc' | 'id' | 'datum' | 'titel' | 'region' | 'regionLabel'>,
+  ev: Pick<WcsEvent, 'wsdc' | 'id' | 'datum' | 'titel' | 'region' | 'regionLabel'> & {
+    kategorie?: WcsEvent['kategorie'];
+  },
 ): string | null {
   if (!isIndexableRegionalEvent(ev)) return null;
   return `/events/${buildEventSlug(ev)}/`;
 }
 
 export function getEventDetailUrl(
-  ev: Pick<WcsEvent, 'wsdc' | 'id' | 'datum' | 'titel' | 'region' | 'regionLabel'>,
+  ev: Pick<WcsEvent, 'wsdc' | 'id' | 'datum' | 'titel' | 'region' | 'regionLabel'> & {
+    kategorie?: WcsEvent['kategorie'];
+  },
 ): string | null {
   const relPath = getEventDetailPath(ev);
   if (!relPath) return null;
@@ -210,11 +229,117 @@ export function buildSingleDanceEventJsonLd(
 }
 
 /**
+ * Erzeugt das passende Schema.org JSON-LD für eine regionale Detailseite:
+ * - Datiertes Event -> DanceEvent (inkl. startDate + TZ)
+ * - Fortlaufender Kurs ohne Datum -> Course + CourseInstance (ohne fehlerhaftes leeres startDate)
+ * - Fortlaufende Party / Social ohne Datum -> EventSeries
+ */
+export function buildSingleEventDetailJsonLd(
+  ev: WcsEvent,
+  options?: { includeContext?: boolean },
+): Record<string, unknown> {
+  if (isDatedRegionalEvent(ev)) {
+    return buildSingleDanceEventJsonLd(ev, options);
+  }
+
+  const cityName = formatCityDisplayName(ev.region, ev.regionLabel);
+  const detailUrl = getEventDetailUrl(ev);
+  const links = getEventLinks(ev);
+  const canonicalEventUrl = detailUrl || links.infoUrl || SITE_CONFIG.canonicalUrl;
+
+  const fallbackCoords = CITY_COORDS[ev.region] ?? null;
+  const lat = ev.lat ?? fallbackCoords?.[0] ?? null;
+  const lng = ev.lng ?? fallbackCoords?.[1] ?? null;
+
+  const address: Record<string, unknown> = {
+    '@type': 'PostalAddress',
+    addressLocality: cityName,
+    addressCountry: ev.countryCode && ev.countryCode !== 'EU' ? ev.countryCode : 'DE',
+  };
+  if (ev.ort && ev.ort.toLowerCase() !== cityName.toLowerCase()) {
+    address.streetAddress = ev.ort;
+  }
+
+  const location: Record<string, unknown> = {
+    '@type': 'Place',
+    name: ev.ort || cityName,
+    address,
+    ...(lat !== null && lng !== null
+      ? {
+          geo: {
+            '@type': 'GeoCoordinates',
+            latitude: lat,
+            longitude: lng,
+          },
+        }
+      : {}),
+  };
+
+  const scheduleText = [ev.wiederholung, ev.uhrzeit].filter(Boolean).join(' · ');
+  const fallbackDesc = `${ev.titel}${scheduleText ? ` (${scheduleText})` : ''} in ${cityName} – West Coast Swing Hannover & Region.`;
+  const offer = parseOfferFromPrice(ev.preis, links.anmeldung || canonicalEventUrl);
+
+  if (ev.kategorie === 'kurs') {
+    const courseObj: Record<string, unknown> = {
+      ...(options?.includeContext ? { '@context': 'https://schema.org' } : {}),
+      '@type': 'Course',
+      name: ev.titel,
+      description: ev.beschreibung || fallbackDesc,
+      url: canonicalEventUrl,
+      image: ['https://www.wcs-hannover.de/og/home.png'],
+      inLanguage: 'de-DE',
+      provider: {
+        '@type': 'Organization',
+        name: ev.veranstalter || SITE_CONFIG.title,
+        ...(links.website ? { sameAs: links.website } : {}),
+      },
+      hasCourseInstance: {
+        '@type': 'CourseInstance',
+        courseMode: 'onsite',
+        location,
+        ...(scheduleText
+          ? {
+              courseSchedule: {
+                '@type': 'Schedule',
+                scheduleTimezone: 'Europe/Berlin',
+                description: scheduleText,
+              },
+            }
+          : {}),
+      },
+    };
+    if (offer) courseObj.offers = offer;
+    return courseObj;
+  }
+
+  const seriesObj: Record<string, unknown> = {
+    ...(options?.includeContext ? { '@context': 'https://schema.org' } : {}),
+    '@type': 'EventSeries',
+    name: ev.titel,
+    description: ev.beschreibung || fallbackDesc,
+    url: canonicalEventUrl,
+    image: ['https://www.wcs-hannover.de/og/home.png'],
+    eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+    eventStatus: 'https://schema.org/EventScheduled',
+    location,
+  };
+  if (ev.veranstalter) {
+    seriesObj.organizer = {
+      '@type': 'Organization',
+      name: ev.veranstalter,
+      ...(links.website ? { url: links.website } : {}),
+    };
+  }
+  if (offer) seriesObj.offers = offer;
+  return seriesObj;
+}
+
+/**
  * Erzeugt die angereicherte Schema.org ItemList für die Startseite (bis zu 25 datierte regionale Events,
  * ohne WSDC) mit Verlinkung auf die eigenen /events/<slug>/-Detailseiten.
  */
 export function buildHomepageEventsJsonLd(events: readonly WcsEvent[]) {
-  const datedRegional = events.filter((ev) => isIndexableRegionalEvent(ev)).slice(0, 25);
+  const datedRegional = events.filter((ev) => isDatedRegionalEvent(ev)).slice(0, 25);
   return {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
@@ -229,7 +354,7 @@ export function buildHomepageEventsJsonLd(events: readonly WcsEvent[]) {
 
 /**
  * Erzeugt die vollständige XML-Sitemap für /, /karte/, /kalender/, /bpm/
- * sowie alle aktiven datierten regionalen Event-Detailseiten (/events/<slug>/).
+ * sowie alle aktiven regionalen Event- & Kurs-Detailseiten (/events/<slug>/, ohne WSDC).
  */
 export function buildSitemapXml(events: readonly WcsEvent[], todayIso: string): string {
   const base = SITE_CONFIG.canonicalUrl.replace(/\/$/, '');
@@ -244,8 +369,8 @@ export function buildSitemapXml(events: readonly WcsEvent[], todayIso: string): 
     .filter((ev) => isIndexableRegionalEvent(ev))
     .map((ev) => ({
       loc: `${base}/events/${buildEventSlug(ev)}/`,
-      changefreq: 'weekly',
-      priority: '0.7',
+      changefreq: isDatedRegionalEvent(ev) ? 'weekly' : 'monthly',
+      priority: isDatedRegionalEvent(ev) ? '0.7' : '0.75',
     }));
 
   const entries = [...staticUrls, ...eventUrls]

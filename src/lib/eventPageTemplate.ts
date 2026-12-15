@@ -10,9 +10,10 @@ import { getCategoryLabel } from './filter.ts';
 import { formatCityDisplayName } from './geo.ts';
 import {
   buildEventSlug,
-  buildSingleDanceEventJsonLd,
+  buildSingleEventDetailJsonLd,
   getEventDetailPath,
   getEventDetailUrl,
+  isDatedRegionalEvent,
   isIndexableRegionalEvent,
 } from './seo.ts';
 import type { WcsEvent } from './types.ts';
@@ -177,6 +178,7 @@ export function renderStaticEventDetailHtml(
   allEvents: readonly WcsEvent[],
 ): string {
   const cityName = formatCityDisplayName(ev.region, ev.regionLabel);
+  const isDated = isDatedRegionalEvent(ev);
   const dateDisplay = formatEventDateDisplay(ev);
   const slug = buildEventSlug(ev);
   const canonicalUrl = getEventDetailUrl(ev) || `${SITE_CONFIG.canonicalUrl}events/${slug}/`;
@@ -185,22 +187,26 @@ export function renderStaticEventDetailHtml(
   const badgeLabel = getCategoryLabel(ev.kategorie);
   const mapsPlaceUrl = buildGoogleMapsPlaceUrl(ev);
   const mapsDirUrl = buildGoogleMapsDirectionsUrl(ev);
-  const googleCalUrl = buildGoogleCalendarUrl(ev);
-  const icsDataUri = `data:text/calendar;charset=utf-8,${encodeURIComponent(buildEventIcsContent(ev))}`;
+  const googleCalUrl = isDated ? buildGoogleCalendarUrl(ev) : '';
+  const icsDataUri = isDated
+    ? `data:text/calendar;charset=utf-8,${encodeURIComponent(buildEventIcsContent(ev))}`
+    : '';
   const icsFilename = `${slug}.ics`;
 
-  const title = `${ev.titel} – ${dateDisplay} in ${cityName} | WCS Hannover`;
+  const title = isDated
+    ? `${ev.titel} – ${dateDisplay} in ${cityName} | WCS Hannover`
+    : `${ev.titel} – ${cityName} | WCS Hannover`;
   const description = truncateMeta(
     ev.beschreibung
-      ? `${dateDisplay}${ev.uhrzeit ? `, ${ev.uhrzeit}` : ''} in ${cityName}: ${ev.beschreibung}`
-      : `${ev.titel} am ${dateDisplay}${ev.uhrzeit ? ` (${ev.uhrzeit})` : ''} in ${ev.ort || cityName}. West Coast Swing Termine, Karte & Kalender für Hannover & Region.`,
+      ? `${isDated ? dateDisplay : 'Regelmäßig'}${ev.uhrzeit ? `, ${ev.uhrzeit}` : ''} in ${cityName}: ${ev.beschreibung}`
+      : `${ev.titel} (${isDated ? dateDisplay : 'laufendes Angebot'}${ev.uhrzeit ? `, ${ev.uhrzeit}` : ''}) in ${ev.ort || cityName}. West Coast Swing Termine, Kurse, Karte & Kalender für Hannover & Region.`,
   );
 
-  const danceEventLd = buildSingleDanceEventJsonLd(ev);
+  const detailLd = buildSingleEventDetailJsonLd(ev);
   const jsonLdGraph = {
     '@context': 'https://schema.org',
     '@graph': [
-      danceEventLd,
+      detailLd,
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
@@ -362,7 +368,7 @@ export function renderStaticEventDetailHtml(
 
       <div class="meta-grid">
         <div class="meta-item">
-          <span class="meta-label">Datum &amp; Uhrzeit</span>
+          <span class="meta-label">${isDated ? 'Datum &amp; Uhrzeit' : 'Rhythmus &amp; Uhrzeit'}</span>
           <span class="meta-value">${escapeHtml(dateDisplay)}${ev.uhrzeit ? ` · ${escapeHtml(ev.uhrzeit)}` : ''}</span>
         </div>
         <div class="meta-item">
@@ -391,8 +397,12 @@ export function renderStaticEventDetailHtml(
 
       <div class="actions">
         ${externalLinksHtml}
-        <a class="btn" href="${escapeHtml(icsDataUri)}" download="${escapeHtml(icsFilename)}" data-umami-event="Kalender-Export (.ics)" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="nein">Apple Kalender (.ics)</a>
-        <a class="btn" href="${escapeHtml(googleCalUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Kalender-Export (Google)" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="nein">Google Kalender ↗</a>
+        ${
+          isDated
+            ? `<a class="btn" href="${escapeHtml(icsDataUri)}" download="${escapeHtml(icsFilename)}" data-umami-event="Kalender-Export (.ics)" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="nein">Apple Kalender (.ics)</a>
+        <a class="btn" href="${escapeHtml(googleCalUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Kalender-Export (Google)" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="nein">Google Kalender ↗</a>`
+            : ''
+        }
         <a class="btn" href="${escapeHtml(mapsPlaceUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Google Maps (Detailseite)">Google Maps ↗</a>
         <a class="btn" href="${escapeHtml(mapsDirUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Google Maps (Route)" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="nein">Route ↗</a>
         <a class="btn" href="/karte/?city=${encodeURIComponent(ev.region)}#event-${encodeURIComponent(ev.id)}">Auf der Event-Karte →</a>

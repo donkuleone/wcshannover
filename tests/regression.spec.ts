@@ -461,11 +461,18 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     }));
     expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth);
 
-    // 3. Sitemap enthält /events/<slug>/, aber keine WSDC-Events
+    // 3. Sitemap enthält datierte Events & fortlaufende Kurse (/events/kurs-...), aber keine WSDC-Events
     const sitemapRes = await request.get('/sitemap.xml');
     expect(sitemapRes.ok()).toBe(true);
     const sitemapXml = await sitemapRes.text();
     expect(sitemapXml).toContain(`https://www.wcs-hannover.de${href}`);
+
+    const courseMatch = sitemapXml.match(/https:\/\/www\.wcs-hannover\.de(\/events\/kurs-[^<]+)/);
+    expect(courseMatch).not.toBeNull();
+    await page.goto(courseMatch![1], { waitUntil: 'domcontentloaded' });
+    const courseLdText = await page.locator('script[type="application/ld+json"]').first().innerText();
+    const courseLd = JSON.parse(courseLdText) as { '@graph': Array<Record<string, unknown>> };
+    expect(courseLd['@graph'].some((n) => n['@type'] === 'Course')).toBe(true);
 
     // 4. WSDC-Events haben keinen /events/-Detailseiten-Link auf der Karte
     await page.goto('/?wsdc=only&region=de', { waitUntil: 'domcontentloaded' });

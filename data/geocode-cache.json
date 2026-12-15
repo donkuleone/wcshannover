@@ -17,11 +17,29 @@
     "query": "Tanzschule Stüwe-Weissenberg, Bad Driburg",
     "updatedAt": "2026-12-14"
   },
+  "badhomburg|tanzschule taktgefühl, siemensstraße 21, 61352 bad homburg vor der höhe": {
+    "lat": 50.217252,
+    "lng": 8.615993,
+    "query": "Siemensstraße 21, 61352 Bad Homburg vor der Höhe",
+    "updatedAt": "2026-12-15"
+  },
+  "berlin|junges tanzhaus berlin, lucy-lameck-straße 32, 12049 berlin (+ pre-party 02.06. tangoloft)": {
+    "lat": 52.483827,
+    "lng": 13.422683,
+    "query": "Lucy-Lameck-Straße 32, 12049 Berlin",
+    "updatedAt": "2026-12-15"
+  },
   "bielefeld|adtv tanzschule weissenberg, breite straße 47, 33602 bielefeld": {
     "lat": 52.016633,
     "lng": 8.530236,
     "query": "Breite Straße 47, 33602 Bielefeld",
     "updatedAt": "2026-12-14"
+  },
+  "bielefeld|alarmtheater, gustav-adolf-straße 17, 33615 bielefeld": {
+    "lat": 52.030603,
+    "lng": 8.526308,
+    "query": "Gustav-Adolf-Straße 17, 33615 Bielefeld",
+    "updatedAt": "2026-12-15"
   },
   "bielefeld|haus wellensiek, wellensiek 108a, 33619 bielefeld": {
     "lat": 52.038156,
@@ -33,6 +51,12 @@
     "lat": 52.037683,
     "lng": 8.493288,
     "query": "Universitätsstraße 25, 33615 Bielefeld",
+    "updatedAt": "2026-12-15"
+  },
+  "bonn|tanzschule bonn tanzt (belderberg 24 / kaiserstr. 63) & eventmanufaktur, 53113 bonn": {
+    "lat": 50.719821,
+    "lng": 7.119686,
+    "query": "53113 Bonn",
     "updatedAt": "2026-12-15"
   },
   "braunschweig|adtv tanzschule hoffmann, braunschweig": {
@@ -119,6 +143,18 @@
     "query": "Tanzschule Wiesrecker, Burgdorf",
     "updatedAt": "2026-12-14"
   },
+  "duesseldorf|boston-club e.v. düsseldorf, vennhauser allee 135, 40627 düsseldorf": {
+    "lat": 51.205301,
+    "lng": 6.856152,
+    "query": "Vennhauser Allee 135, 40627 Düsseldorf",
+    "updatedAt": "2026-12-15"
+  },
+  "duesseldorf|tanzschule dresen, duisburger straße 95, 40479 düsseldorf": {
+    "lat": 51.233111,
+    "lng": 6.784638,
+    "query": "Duisburger Straße 95, 40479 Düsseldorf",
+    "updatedAt": "2026-12-15"
+  },
   "dundalk|carrickdale hotel & spa, ravensdale, carrickcarnan, dundalk, co. louth a91 pr63 (irland)": {
     "lat": 54.004641,
     "lng": -6.396971,
@@ -130,6 +166,12 @@
     "lng": null,
     "query": "Edinburgh",
     "updatedAt": "2026-12-14"
+  },
+  "freiburg|tanzzentrum west, ensisheimer straße 8, 79110 freiburg im breisgau": {
+    "lat": 48.009625,
+    "lng": 7.82774,
+    "query": "Ensisheimer Straße 8, 79110 Freiburg im Breisgau",
+    "updatedAt": "2026-12-15"
   },
   "garbsen|tanzcentrum kressler, havelser straße 3, 30823 garbsen": {
     "lat": 52.425898,
@@ -299,6 +341,18 @@
     "query": "Dürener Straße 287, 50935 Köln",
     "updatedAt": "2026-12-15"
   },
+  "koeln|tanzschule tanzraum köln zentrum, salierring 33, 50677 köln": {
+    "lat": 50.92724,
+    "lng": 6.944043,
+    "query": "Salierring 33, 50677 Köln",
+    "updatedAt": "2026-12-15"
+  },
+  "koeln|tor28, machabäerstraße 28, 50668 köln": {
+    "lat": null,
+    "lng": null,
+    "query": "Tor28, Machabäerstraße 28, 50668 Köln",
+    "updatedAt": "2026-12-15"
+  },
   "leppavirta|sport & spa hotel vesileppis, vokkolantie 1, 79100 leppävirta (finnland)": {
     "lat": 62.488315,
     "lng": 27.777111,
@@ -315,6 +369,30 @@
     "lat": null,
     "lng": null,
     "query": "Manchester M90 4WP, Manchester (UK)",
+    "updatedAt": "2026-12-15"
+  },
+  "muelheim|tanzhaus mülheim, löhberg 22, 45468 mülheim an der ruhr": {
+    "lat": 51.428421,
+    "lng": 6.881541,
+    "query": "Löhberg 22, 45468 Mülheim an der Ruhr",
+    "updatedAt": "2026-12-15"
+  },
+  "muenchen|boogie-bären münchen e.v. (geplant), gneisenaustraße 16, 80992 münchen": {
+    "lat": 48.178506,
+    "lng": 11.531816,
+    "query": "Gneisenaustraße 16, 80992 München",
+    "updatedAt": "2026-12-15"
+  },
+  "muenchen|boogie-bären münchen e.v., gneisenaustraße 16, 80992 münchen": {
+    "lat": 48.178506,
+    "lng": 11.531816,
+    "query": "Gneisenaustraße 16, 80992 München",
+    "updatedAt": "2026-12-15"
+  },
+  "muenchen|tanzsportclub savoy münchen e.v., neumarkter straße 71, 81673 münchen": {
+    "lat": 48.132895,
+    "lng": 11.623948,
+    "query": "Neumarkter Straße 71, 81673 München",
     "updatedAt": "2026-12-15"
   },
   "muenster|mensa am ring, domagkstraße 61, 48149 münster": {

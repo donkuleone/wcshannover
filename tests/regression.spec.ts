@@ -100,9 +100,15 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       timeout: 10_000,
     });
 
-    // Vollbild öffnen & mit Escape schließen
+    // Vollbild öffnen, räumliche Trennung von Schließen & Schnell-Zoom prüfen, mit Escape schließen
     await page.locator('#map-expand-btn').click();
     await expect(page.locator('#event-karte')).toHaveClass(/wcs-map-card-expanded/);
+    const mapCloseBox = await page.locator('#map-expand-btn').boundingBox();
+    const mapControlsBox = await page.locator('#map-fullscreen-controls').boundingBox();
+    expect(mapCloseBox).not.toBeNull();
+    expect(mapControlsBox).not.toBeNull();
+    expect(mapControlsBox!.y).toBeGreaterThanOrEqual(mapCloseBox!.y + mapCloseBox!.height);
+
     await expect(async () => {
       await page.keyboard.press('Escape');
       await expect(page.locator('#event-karte')).not.toHaveClass(/wcs-map-card-expanded/, {
@@ -299,6 +305,21 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await expect(page.locator('#monatskalender')).toBeVisible();
     await page.locator('#calendar-expand-btn').click();
     await expect(page.locator('#monatskalender')).toHaveClass(/wcs-calendar-card-expanded/);
+
+    // Schließen-Button oben rechts und Monatsnavigation in Zeile 2 klar voneinander getrennt
+    const calCloseBox = await page.locator('#calendar-expand-btn').boundingBox();
+    const calNavBox = await page.locator('#calendar-fullscreen-nav').boundingBox();
+    expect(calCloseBox).not.toBeNull();
+    expect(calNavBox).not.toBeNull();
+    expect(calNavBox!.y).toBeGreaterThanOrEqual(calCloseBox!.y + calCloseBox!.height);
+
+    // Tastatur-Blättern mit Pfeiltasten (→ vor, ← zurück)
+    const monthHeading = page.locator('#monatskalender h3');
+    const initialMonth = (await monthHeading.innerText()).trim();
+    await page.keyboard.press('ArrowRight');
+    await expect(monthHeading).not.toHaveText(initialMonth);
+    await page.keyboard.press('ArrowLeft');
+    await expect(monthHeading).toHaveText(initialMonth);
 
     // Ersten Tag mit Terminen anklicken -> Tagesdetails erscheinen
     const activeDay = page.locator('#monatskalender button[data-calendar-day]:not([disabled])').first();

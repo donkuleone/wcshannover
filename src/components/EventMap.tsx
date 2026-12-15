@@ -482,65 +482,114 @@ export function EventMap({
         }`}
       >
         {/* Kopfzeile mit Schnell-Zoom & Vollbild */}
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="text-sm font-extrabold text-wcsNavy-900 dark:text-white">
-              Event-Karte
-            </h3>
-            <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
-              {loading
-                ? 'Lade...'
-                : `${matchedSpotCount} ${matchedSpotCount === 1 ? 'Standort' : 'Standorte'} im Fokus`}
-            </p>
-          </div>
+        {expanded ? (
+          <>
+            {/* Vollbild Zeile 1: Titel & isolierter Schließen-Button oben rechts */}
+            <div class="flex items-start justify-between gap-3 shrink-0 pb-2.5 border-b border-wcsNavy-200/80 dark:border-slate-700/80">
+              <div class="min-w-0">
+                <h3 class="text-base sm:text-lg font-extrabold text-wcsNavy-900 dark:text-white leading-tight">
+                  Event-Karte
+                </h3>
+                <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400 mt-0.5">
+                  {loading
+                    ? 'Lade...'
+                    : `${matchedSpotCount} ${matchedSpotCount === 1 ? 'Standort' : 'Standorte'} im Fokus`}
+                </p>
+              </div>
 
-          <div class="flex flex-wrap items-center gap-1 text-[11px] font-bold">
-            <button
-              type="button"
-              onClick={() => handleQuickZoom('Hannover')}
-              class="px-2 py-1 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
-            >
-              Hannover
-            </button>
-            <button
-              type="button"
-              onClick={() => handleQuickZoom('Region')}
-              class="px-2 py-1 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
-            >
-              Region
-            </button>
-            {filterState.wsdcMode !== 'off' && (
               <button
                 type="button"
-                onClick={() => handleQuickZoom('WSDC')}
-                class="px-2 py-1 rounded-lg bg-violet-500/15 border border-violet-400/50 text-violet-700 dark:text-violet-300 hover:bg-violet-500/25 cursor-pointer"
+                id="map-expand-btn"
+                onClick={toggleExpanded}
+                title="Vollbild schließen"
+                aria-label="Vollbild schließen"
+                class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-wcsPink-500 hover:bg-wcsPink-600 text-white border border-wcsPink-500 shadow-sm cursor-pointer font-bold text-xs"
               >
-                ★ WSDC
+                <span aria-hidden="true">✕</span>
+                <span>Schließen</span>
               </button>
-            )}
-            <button
-              type="button"
-              id="map-expand-btn"
-              onClick={toggleExpanded}
-              title={expanded ? 'Vollbild schließen' : 'Karte vergrößern'}
-              aria-label={expanded ? 'Vollbild schließen' : 'Karte vergrößern'}
-              class={
-                expanded
-                  ? 'inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-wcsPink-500 hover:bg-wcsPink-600 text-white border border-wcsPink-500 shadow-sm cursor-pointer font-bold text-xs ml-1'
-                  : 'px-2 py-1 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer'
-              }
+            </div>
+
+            {/* Vollbild Zeile 2: Schnell-Zoom-Buttons links (diagonal getrennt von Schließen) */}
+            <div
+              id="map-fullscreen-controls"
+              class="flex flex-wrap items-center gap-1.5 text-xs font-bold shrink-0"
             >
-              {expanded ? (
-                <>
-                  <span aria-hidden="true">✕</span>
-                  <span>Schließen</span>
-                </>
-              ) : (
-                '⤢'
+              <button
+                type="button"
+                onClick={() => handleQuickZoom('Hannover')}
+                class="min-h-[36px] px-3 py-1.5 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
+              >
+                Hannover
+              </button>
+              <button
+                type="button"
+                onClick={() => handleQuickZoom('Region')}
+                class="min-h-[36px] px-3 py-1.5 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
+              >
+                Region
+              </button>
+              {filterState.wsdcMode !== 'off' && (
+                <button
+                  type="button"
+                  onClick={() => handleQuickZoom('WSDC')}
+                  class="min-h-[36px] px-3 py-1.5 rounded-xl bg-violet-500/15 border border-violet-400/50 text-violet-700 dark:text-violet-300 hover:bg-violet-500/25 cursor-pointer"
+                >
+                  ★ WSDC
+                </button>
               )}
-            </button>
+            </div>
+          </>
+        ) : (
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-wcsNavy-900 dark:text-white">
+                Event-Karte
+              </h3>
+              <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
+                {loading
+                  ? 'Lade...'
+                  : `${matchedSpotCount} ${matchedSpotCount === 1 ? 'Standort' : 'Standorte'} im Fokus`}
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1 text-[11px] font-bold">
+              <button
+                type="button"
+                onClick={() => handleQuickZoom('Hannover')}
+                class="px-2 py-1 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
+              >
+                Hannover
+              </button>
+              <button
+                type="button"
+                onClick={() => handleQuickZoom('Region')}
+                class="px-2 py-1 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
+              >
+                Region
+              </button>
+              {filterState.wsdcMode !== 'off' && (
+                <button
+                  type="button"
+                  onClick={() => handleQuickZoom('WSDC')}
+                  class="px-2 py-1 rounded-lg bg-violet-500/15 border border-violet-400/50 text-violet-700 dark:text-violet-300 hover:bg-violet-500/25 cursor-pointer"
+                >
+                  ★ WSDC
+                </button>
+              )}
+              <button
+                type="button"
+                id="map-expand-btn"
+                onClick={toggleExpanded}
+                title="Karte vergrößern"
+                aria-label="Karte vergrößern"
+                class="px-2 py-1 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
+              >
+                ⤢
+              </button>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Karten-Container */}
         <div

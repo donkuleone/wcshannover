@@ -67,16 +67,20 @@ export function MonthCalendar({
   onApplyDateToList,
 }: MonthCalendarProps) {
   const todayIso = useMemo(() => getTodayIso(), []);
-  const [viewYear, setViewYear] = useState(() => Number(todayIso.slice(0, 4)));
-  const [viewMonth, setViewMonth] = useState(() => Number(todayIso.slice(5, 7)) - 1);
+  const [{ year: viewYear, month: viewMonth }, setViewDate] = useState(() => ({
+    year: Number(todayIso.slice(0, 4)),
+    month: Number(todayIso.slice(5, 7)) - 1,
+  }));
   const [expanded, setExpanded] = useState(false);
   const [previewDate, setPreviewDate] = useState<string | null>(null);
 
   // Automatisch zum ersten Monat mit Treffern springen, falls der aktuelle Monat leer ist
   useEffect(() => {
     if (selectedDate) {
-      setViewYear(Number(selectedDate.slice(0, 4)));
-      setViewMonth(Number(selectedDate.slice(5, 7)) - 1);
+      setViewDate({
+        year: Number(selectedDate.slice(0, 4)),
+        month: Number(selectedDate.slice(5, 7)) - 1,
+      });
       return;
     }
 
@@ -88,12 +92,14 @@ export function MonthCalendar({
 
     const firstDated = events.find((ev) => Boolean(ev.datum));
     if (firstDated) {
-      setViewYear(Number(firstDated.datum.slice(0, 4)));
-      setViewMonth(Number(firstDated.datum.slice(5, 7)) - 1);
+      setViewDate({
+        year: Number(firstDated.datum.slice(0, 4)),
+        month: Number(firstDated.datum.slice(5, 7)) - 1,
+      });
     }
   }, [events, selectedDate]);
 
-  // Escape schließt Vollbild-Ansicht + Scroll-Lock (lässt offenes Kalender-Export-Menü zuerst schließen)
+  // Escape schließt Vollbild-Ansicht + Pfeiltasten blättern Monate + Scroll-Lock
   useEffect(() => {
     if (!expanded) return;
     const prevOverflow = document.body.style.overflow;
@@ -104,6 +110,42 @@ export function MonthCalendar({
         trackUmamiEvent('Kalender: Vollbild', { status: 'schließen' });
         onCloseCalendarMenu?.();
         setExpanded(false);
+        return;
+      }
+
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (document.getElementById('calendar-export-menu')) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        trackUmamiEvent('Kalender: Monat', {
+          aktion: 'zurück',
+          ansicht: 'vollbild',
+          eingabe: 'Tastatur',
+        });
+        setViewDate(({ year, month }) =>
+          month === 0 ? { year: year - 1, month: 11 } : { year, month: month - 1 },
+        );
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        trackUmamiEvent('Kalender: Monat', {
+          aktion: 'weiter',
+          ansicht: 'vollbild',
+          eingabe: 'Tastatur',
+        });
+        setViewDate(({ year, month }) =>
+          month === 11 ? { year: year + 1, month: 0 } : { year, month: month + 1 },
+        );
       }
     };
     window.addEventListener('keydown', onKey, true);
@@ -161,26 +203,37 @@ export function MonthCalendar({
   }
 
   const prevMonth = () => {
-    if (viewMonth === 0) {
-      setViewMonth(11);
-      setViewYear((y) => y - 1);
-    } else {
-      setViewMonth((m) => m - 1);
-    }
+    trackUmamiEvent('Kalender: Monat', {
+      aktion: 'zurück',
+      ansicht: expanded ? 'vollbild' : 'kompakt',
+      eingabe: 'Klick',
+    });
+    setViewDate(({ year, month }) =>
+      month === 0 ? { year: year - 1, month: 11 } : { year, month: month - 1 },
+    );
   };
 
   const nextMonth = () => {
-    if (viewMonth === 11) {
-      setViewMonth(0);
-      setViewYear((y) => y + 1);
-    } else {
-      setViewMonth((m) => m + 1);
-    }
+    trackUmamiEvent('Kalender: Monat', {
+      aktion: 'weiter',
+      ansicht: expanded ? 'vollbild' : 'kompakt',
+      eingabe: 'Klick',
+    });
+    setViewDate(({ year, month }) =>
+      month === 11 ? { year: year + 1, month: 0 } : { year, month: month + 1 },
+    );
   };
 
   const goToday = () => {
-    setViewYear(Number(todayIso.slice(0, 4)));
-    setViewMonth(Number(todayIso.slice(5, 7)) - 1);
+    trackUmamiEvent('Kalender: Monat', {
+      aktion: 'heute',
+      ansicht: expanded ? 'vollbild' : 'kompakt',
+      eingabe: 'Klick',
+    });
+    setViewDate({
+      year: Number(todayIso.slice(0, 4)),
+      month: Number(todayIso.slice(5, 7)) - 1,
+    });
   };
 
   const toggleExpanded = () => {
@@ -222,102 +275,154 @@ export function MonthCalendar({
         }`}
       >
         {/* Kopfzeile mit Monatsnavigation & Vollbild-Button */}
-        <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
-          <div>
-            <h3
-              class={`${
-                expanded ? 'text-base sm:text-lg' : 'text-sm sm:text-base'
-              } font-extrabold text-wcsNavy-900 dark:text-white`}
-            >
-              {MONTH_NAMES_DE[viewMonth]} {viewYear}
-            </h3>
-            {expanded && (
-              <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
-                {loading
-                  ? 'Lade...'
-                  : `${monthEventCount} ${monthEventCount === 1 ? 'Termin' : 'Termine'} im ${MONTH_NAMES_DE[viewMonth]}`}
-              </p>
-            )}
-            {selectedDate && (
+        {expanded ? (
+          <>
+            {/* Vollbild Zeile 1: Titel & isolierter Schließen-Button oben rechts */}
+            <div class="flex items-start justify-between gap-3 shrink-0 pb-2.5 border-b border-wcsNavy-200/80 dark:border-slate-700/80">
+              <div class="min-w-0">
+                <h3 class="text-base sm:text-lg font-extrabold text-wcsNavy-900 dark:text-white leading-tight">
+                  {MONTH_NAMES_DE[viewMonth]} {viewYear}
+                </h3>
+                <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5">
+                  <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
+                    {loading
+                      ? 'Lade...'
+                      : `${monthEventCount} ${monthEventCount === 1 ? 'Termin' : 'Termine'} im ${MONTH_NAMES_DE[viewMonth]}`}
+                  </p>
+                  {selectedDate && (
+                    <button
+                      type="button"
+                      onClick={() => onSelectDate(null)}
+                      class="text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
+                    >
+                      · Tagesfilter aufheben ✕
+                    </button>
+                  )}
+                </div>
+              </div>
+
               <button
                 type="button"
-                onClick={() => onSelectDate(null)}
-                class="text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
+                id="calendar-expand-btn"
+                onClick={toggleExpanded}
+                title="Vollbild schließen"
+                aria-label="Vollbild schließen"
+                class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-wcsPink-500 hover:bg-wcsPink-600 text-white border border-wcsPink-500 shadow-sm cursor-pointer font-bold text-xs"
               >
-                Tagesfilter aufheben ✕
+                <span aria-hidden="true">✕</span>
+                <span>Schließen</span>
               </button>
-            )}
-          </div>
+            </div>
 
-          <div class="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={prevMonth}
-              aria-label="Vorheriger Monat"
-              class="p-1.5 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
-            >
-              ‹
-            </button>
-            <button
-              type="button"
-              onClick={goToday}
-              class="px-2 py-1 rounded-lg text-[11px] font-bold bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
-            >
-              Heute
-            </button>
-            <button
-              type="button"
-              onClick={nextMonth}
-              aria-label="Nächster Monat"
-              class="p-1.5 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
-            >
-              ›
-            </button>
-            <button
-              type="button"
-              id="calendar-expand-btn"
-              onClick={toggleExpanded}
-              title={expanded ? 'Vollbild schließen' : 'Kalender vergrößern'}
-              aria-label={expanded ? 'Vollbild schließen' : 'Kalender vergrößern'}
-              class={
-                expanded
-                  ? 'inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-wcsPink-500 hover:bg-wcsPink-600 text-white border border-wcsPink-500 shadow-sm cursor-pointer font-bold text-xs ml-1'
-                  : 'px-2 py-1 rounded-lg text-[11px] font-bold bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer'
-              }
-            >
-              {expanded ? (
-                <>
-                  <span aria-hidden="true">✕</span>
-                  <span>Schließen</span>
-                </>
-              ) : (
-                '⤢'
+            {/* Vollbild Zeile 2: Monatsnavigation links (diagonal getrennt von Schließen) & Kategorie-Legende rechts */}
+            <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 shrink-0">
+              <div
+                id="calendar-fullscreen-nav"
+                class="flex items-center gap-1.5"
+              >
+                <button
+                  type="button"
+                  onClick={prevMonth}
+                  title="Vorheriger Monat (←)"
+                  aria-label="Vorheriger Monat"
+                  class="min-w-[38px] min-h-[36px] px-2.5 py-1.5 rounded-xl text-base leading-none font-bold bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
+                >
+                  ‹
+                </button>
+                <button
+                  type="button"
+                  onClick={goToday}
+                  class="min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-bold bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
+                >
+                  Heute
+                </button>
+                <button
+                  type="button"
+                  onClick={nextMonth}
+                  title="Nächster Monat (→)"
+                  aria-label="Nächster Monat"
+                  class="min-w-[38px] min-h-[36px] px-2.5 py-1.5 rounded-xl text-base leading-none font-bold bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
+                >
+                  ›
+                </button>
+              </div>
+
+              {!loading && (
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-wcsNavy-600 dark:text-slate-300">
+                  {LEGEND_ITEMS.map((item) => (
+                    <span key={item.label} class="inline-flex items-center gap-1.5">
+                      <span
+                        class="w-2 h-2 rounded-full shrink-0"
+                        style={{ backgroundColor: item.color }}
+                      />
+                      <span>{item.label}</span>
+                    </span>
+                  ))}
+                  {hasAnyWsdc && (
+                    <span class="inline-flex items-center gap-1 text-violet-700 dark:text-violet-300 font-semibold">
+                      <span
+                        class="w-2 h-2 rounded-full shrink-0"
+                        style={{ backgroundColor: CATEGORY_COLORS.wsdc }}
+                      />
+                      <span>★ WSDC</span>
+                    </span>
+                  )}
+                </div>
               )}
-            </button>
-          </div>
-        </div>
+            </div>
+          </>
+        ) : (
+          <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold text-wcsNavy-900 dark:text-white">
+                {MONTH_NAMES_DE[viewMonth]} {viewYear}
+              </h3>
+              {selectedDate && (
+                <button
+                  type="button"
+                  onClick={() => onSelectDate(null)}
+                  class="text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
+                >
+                  Tagesfilter aufheben ✕
+                </button>
+              )}
+            </div>
 
-        {/* Kategorie-Legende im Vollbild */}
-        {expanded && !loading && (
-          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-wcsNavy-600 dark:text-slate-300 shrink-0">
-            {LEGEND_ITEMS.map((item) => (
-              <span key={item.label} class="inline-flex items-center gap-1.5">
-                <span
-                  class="w-2 h-2 rounded-full shrink-0"
-                  style={{ backgroundColor: item.color }}
-                />
-                <span>{item.label}</span>
-              </span>
-            ))}
-            {hasAnyWsdc && (
-              <span class="inline-flex items-center gap-1 text-violet-700 dark:text-violet-300 font-semibold">
-                <span
-                  class="w-2 h-2 rounded-full shrink-0"
-                  style={{ backgroundColor: CATEGORY_COLORS.wsdc }}
-                />
-                <span>★ WSDC</span>
-              </span>
-            )}
+            <div class="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={prevMonth}
+                aria-label="Vorheriger Monat"
+                class="p-1.5 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
+              >
+                ‹
+              </button>
+              <button
+                type="button"
+                onClick={goToday}
+                class="px-2 py-1 rounded-lg text-[11px] font-bold bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
+              >
+                Heute
+              </button>
+              <button
+                type="button"
+                onClick={nextMonth}
+                aria-label="Nächster Monat"
+                class="p-1.5 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
+              >
+                ›
+              </button>
+              <button
+                type="button"
+                id="calendar-expand-btn"
+                onClick={toggleExpanded}
+                title="Kalender vergrößern"
+                aria-label="Kalender vergrößern"
+                class="px-2 py-1 rounded-lg text-[11px] font-bold bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
+              >
+                ⤢
+              </button>
+            </div>
           </div>
         )}
 
@@ -547,6 +652,7 @@ export function MonthCalendar({
                       type="button"
                       id="calendar-apply-day-filter-btn"
                       onClick={() => {
+                        trackUmamiEvent('Kalender: In Liste filtern', { datum: previewDate });
                         if (selectedDate !== previewDate) {
                           trackUmamiEvent('Filter: Kalender-Tag', { datum: previewDate });
                         }
@@ -719,7 +825,7 @@ export function MonthCalendar({
             ) : (
               <div class="flex items-center justify-between gap-2 text-[11px] text-wcsNavy-500 dark:text-slate-400 shrink-0 pt-1 border-t border-wcsNavy-200/70 dark:border-slate-700/70">
                 <span>Tag anklicken für alle Details, Links &amp; Kalender-Export</span>
-                <span class="hidden sm:inline">Escape zum Schließen</span>
+                <span class="hidden sm:inline">← / → Monat wechseln · Escape zum Schließen</span>
               </div>
             )}
           </>

@@ -284,4 +284,42 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       await expect(toggle).toHaveText(/Weniger Orte/);
     }
   });
+
+  test('Monatskalender lässt sich vergrößern, zeigt Tagesdetails und schließt mit Escape', async ({
+    page,
+    isMobile,
+  }) => {
+    await page.goto('/?city=all', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#veranstaltungen article').first()).toBeVisible({ timeout: 10_000 });
+
+    if (isMobile) {
+      await page.locator('#mobile-tab-calendar').click();
+    }
+
+    await expect(page.locator('#monatskalender')).toBeVisible();
+    await page.locator('#calendar-expand-btn').click();
+    await expect(page.locator('#monatskalender')).toHaveClass(/wcs-calendar-card-expanded/);
+
+    // Ersten Tag mit Terminen anklicken -> Tagesdetails erscheinen
+    const activeDay = page.locator('#monatskalender button[data-calendar-day]:not([disabled])').first();
+    await expect(activeDay).toBeVisible();
+    await activeDay.click();
+    await expect(page.locator('#calendar-day-details')).toBeVisible();
+    await expect(page.locator('#calendar-apply-day-filter-btn')).toBeVisible();
+
+    // Kein horizontaler Überlauf im Vollbild
+    const overflow = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    }));
+    expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth);
+
+    // Escape schließt Vollbild-Kalender
+    await expect(async () => {
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#monatskalender')).not.toHaveClass(/wcs-calendar-card-expanded/, {
+        timeout: 500,
+      });
+    }).toPass({ timeout: 5000 });
+  });
 });

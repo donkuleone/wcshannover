@@ -289,6 +289,13 @@ export function App() {
                     selectedDate={filterState.selectedDate}
                     onSelectDate={(iso) => updateFilterState({ selectedDate: iso })}
                     loading={loading}
+                    onOpenCalendarMenu={handleOpenCalendarMenu}
+                    onCloseCalendarMenu={handleCloseCalendarMenu}
+                    onFocusOnMap={handleFocusOnMap}
+                    onApplyDateToList={(iso) => {
+                      updateFilterState({ selectedDate: iso });
+                      setMobileView('list');
+                    }}
                   />
                 </div>
 

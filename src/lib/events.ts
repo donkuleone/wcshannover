@@ -119,6 +119,12 @@ export function formatDateDe(isoDate: string): string {
   return `${WEEKDAY_SHORT_DE[d.getDay()]} ${pad2(parts[2])}.${pad2(parts[1])}.${parts[0]}`;
 }
 
+export function extractShortTime(uhrzeit: string): string {
+  const match = String(uhrzeit ?? '').match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/);
+  if (!match) return '';
+  return `${pad2(Number(match[1]))}:${match[2]}`;
+}
+
 function formatDateShortNoYearDe(isoDate: string): string {
   const parts = isoDate.split('-').map(Number);
   if (parts.length !== 3) return isoDate;

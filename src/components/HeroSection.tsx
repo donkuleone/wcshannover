@@ -1,7 +1,13 @@
-import { useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { SITE_CONFIG } from '../lib/config.ts';
 import { formatCityDisplayName } from '../lib/geo.ts';
+import {
+  computeVisiblePillCount,
+  getPillRowBudget,
+  HERO_CORE_CITY_KEYS,
+  sortHeroCities,
+} from '../lib/pillLayout.ts';
 import type { ThemeMode } from '../lib/theme.ts';
 import type { WcsEvent } from '../lib/types.ts';
 import type { CalendarArea } from './CalendarExportMenu.tsx';
@@ -31,6 +37,7 @@ export function HeroSection({
 }: HeroSectionProps) {
   const [heroCity, setHeroCity] = useState<string>('hannover');
   const [index, setIndex] = useState(0);
+  const [citiesExpanded, setCitiesExpanded] = useState(false);
   const songPlayerRef = useRef<CommunitySongPlayerHandle | null>(null);
 
   const regionalDatedEvents = useMemo(
@@ -52,12 +59,56 @@ export function HeroSection({
         });
       }
     }
-    return [...map.values()].sort((a, b) => {
-      if (a.key === 'hannover') return -1;
-      if (b.key === 'hannover') return 1;
-      return a.label.localeCompare(b.label, 'de');
-    });
+    return sortHeroCities([...map.values()]);
   }, [regionalDatedEvents]);
+
+  // Kern-Orte immer sichtbar, Rest ausklappbar (ausgewählter Ort bleibt sichtbar)
+  const coreCityKeys = HERO_CORE_CITY_KEYS as readonly string[];
+  const coreCount = heroCities.filter((c) => coreCityKeys.includes(c.key)).length;
+  const pillsRef = useRef<HTMLDivElement | null>(null);
+  const measureRef = useRef<HTMLDivElement | null>(null);
+  // Anzahl sichtbarer Orte-Pills (nach „Alle“); null = noch nicht gemessen → Kern-Orte
+  const [fitCount, setFitCount] = useState<number | null>(null);
+  const [layoutTick, setLayoutTick] = useState(0);
+
+  useEffect(() => {
+    const el = pillsRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    let lastWidth = el.clientWidth;
+    const ro = new ResizeObserver(() => {
+      if (el.clientWidth !== lastWidth) {
+        lastWidth = el.clientWidth;
+        setLayoutTick((t) => t + 1);
+      }
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [loading, heroCities.length]);
+
+  useLayoutEffect(() => {
+    const box = pillsRef.current;
+    const m = measureRef.current;
+    if (!box || !m) return;
+    const kids = Array.from(m.children) as HTMLElement[];
+    // Reihenfolge im Messcontainer: Alle, Orte…, Toggle
+    if (kids.length < heroCities.length + 2) return;
+    const widths = kids.map((k) => k.getBoundingClientRect().width);
+    setFitCount(
+      computeVisiblePillCount({
+        firstWidth: widths[0],
+        widths: widths.slice(1, 1 + heroCities.length),
+        toggleWidth: widths[widths.length - 1],
+        containerWidth: box.clientWidth,
+        gap: 6,
+        maxRows: getPillRowBudget(window.innerWidth),
+        minVisible: coreCount,
+      }),
+    );
+  }, [heroCities, layoutTick, regionalDatedEvents.length, coreCount]);
+
+  const visibleLimit = fitCount ?? coreCount;
+  const extraCityCount = Math.max(0, heroCities.length - visibleLimit);
+  const canToggle = extraCityCount > 0 || citiesExpanded;
 
   const effectiveCity =
     heroCity === 'all' || heroCities.some((c) => c.key === heroCity)
@@ -231,7 +282,25 @@ export function HeroSection({
 
               {/* Städte-Buttons mit Anzahl der Treffer (Standard: Hannover) */}
               {!loading && heroCities.length > 0 && (
-                <div id="hero-city-pills" class="flex flex-wrap gap-1.5">
+                <div id="hero-city-pills" ref={pillsRef} class="relative flex flex-wrap gap-1.5">
+                  {/* Unsichtbarer Messcontainer: alle Pills + Toggle in Originalgröße */}
+                  <div
+                    ref={measureRef}
+                    aria-hidden="true"
+                    class="pointer-events-none invisible absolute left-0 top-0 flex h-0 w-max gap-1.5 overflow-hidden whitespace-nowrap"
+                  >
+                    <span class="px-2.5 py-1 border text-[11px] font-semibold">
+                      Alle ({regionalDatedEvents.length})
+                    </span>
+                    {heroCities.map((c) => (
+                      <span key={c.key} class="px-2.5 py-1 border text-[11px] font-semibold">
+                        {c.label} ({c.count})
+                      </span>
+                    ))}
+                    <span class="px-2.5 py-1 border text-[11px] font-bold">
+                      + {heroCities.length} weitere Orte
+                    </span>
+                  </div>
                   <button
                     type="button"
                     onClick={() => {
@@ -247,7 +316,11 @@ export function HeroSection({
                   >
                     Alle ({regionalDatedEvents.length})
                   </button>
-                  {heroCities.map((c) => {
+                  {heroCities
+                    .filter(
+                      (c, i) => citiesExpanded || i < visibleLimit || c.key === effectiveCity,
+                    )
+                    .map((c) => {
                     const active = effectiveCity === c.key;
                     return (
                       <button
@@ -268,6 +341,22 @@ export function HeroSection({
                       </button>
                     );
                   })}
+                  {canToggle && (
+                    <button
+                      type="button"
+                      id="toggle-hero-cities-btn"
+                      onClick={() => {
+                        setCitiesExpanded((e) => !e);
+                        trackUmamiEvent('Hero-Filter: Weitere Orte', {
+                          aktion: citiesExpanded ? 'einklappen' : 'ausklappen',
+                          sichtbar: citiesExpanded ? visibleLimit : heroCities.length,
+                        });
+                      }}
+                      class="px-2.5 py-1 rounded-full text-[11px] font-bold text-wcsPink-500 bg-wcsPink-500/10 hover:bg-wcsPink-500/20 cursor-pointer"
+                    >
+                      {citiesExpanded ? 'Weniger Orte' : `+ ${extraCityCount} weitere Orte`}
+                    </button>
+                  )}
                 </div>
               )}
 

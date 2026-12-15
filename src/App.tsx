@@ -197,6 +197,7 @@ export function App() {
         <HeroSection
           events={events}
           loading={loading}
+          theme={theme}
           onOpenCalendarMenu={handleOpenCalendarMenu}
           onOpenWhatsAppModal={() => setWhatsAppModalOpen(true)}
           onOpenBpmModal={() => setBpmModalOpen(true)}

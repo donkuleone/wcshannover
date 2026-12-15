@@ -2,14 +2,17 @@ import { useMemo, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { SITE_CONFIG } from '../lib/config.ts';
 import { formatCityDisplayName } from '../lib/geo.ts';
+import type { ThemeMode } from '../lib/theme.ts';
 import type { WcsEvent } from '../lib/types.ts';
 import type { CalendarArea } from './CalendarExportMenu.tsx';
+import { CommunitySongPlayer } from './CommunitySongPlayer.tsx';
 import { HERO_MAX_EVENTS, HeroArrows, HeroHighlights } from './HeroHighlights.tsx';
 import { WcsLogo } from './WcsLogo.tsx';
 
 interface HeroSectionProps {
   events: readonly WcsEvent[];
   loading: boolean;
+  theme: ThemeMode;
   onOpenCalendarMenu: (ev: WcsEvent, area: CalendarArea, anchorEl: HTMLElement) => void;
   onOpenWhatsAppModal?: () => void;
   onOpenBpmModal?: () => void;
@@ -18,6 +21,7 @@ interface HeroSectionProps {
 export function HeroSection({
   events,
   loading,
+  theme,
   onOpenCalendarMenu,
   onOpenWhatsAppModal,
   onOpenBpmModal,
@@ -171,6 +175,9 @@ export function HeroSection({
                 <span>BPM-Zähler</span>
               </button>
             </div>
+
+            {/* Zufälliger Community-Song (2-Klick-Spotify-Mini-Player) */}
+            <CommunitySongPlayer theme={theme} />
           </div>
 
           {/* Rechte Spalte: Regionale Highlights */}

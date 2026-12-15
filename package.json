@@ -12,6 +12,7 @@
     "preview": "vite preview",
     "sync": "node scripts/sync-events.mjs",
     "sync:offline": "node scripts/sync-events.mjs --no-geocode",
+    "sync:playlist": "node scripts/sync-playlist.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",

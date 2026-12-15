@@ -66,7 +66,7 @@ function CompactDescription({ text, wsdcFlag }: { text: string; wsdcFlag: 'ja' |
 
   return (
     <div class="text-xs text-wcsNavy-700/90 dark:text-slate-300/90 leading-relaxed">
-      <p ref={paragraphRef} class={!expanded ? 'line-clamp-2' : undefined}>
+      <p ref={paragraphRef} class={!expanded ? 'line-clamp-2' : 'whitespace-pre-line'}>
         {text}
       </p>
       {(isTruncated || expanded) && (

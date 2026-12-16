@@ -10,6 +10,7 @@ import {
   normalizeIsoDate,
   parseEventEndDate,
   parseInklParty,
+  parseMembershipSources,
   parseRowsToEvents,
   parseWsdcFlag,
 } from './events.ts';
@@ -244,5 +245,17 @@ describe('event parser and helpers', () => {
     expect(getRegistrationLinkLabel('https://tanzschule.de/probetraining')).toBe('Probetraining');
     expect(getRegistrationLinkLabel('https://www.yesticket.org/events/de/wcs/')).toBe('Anmeldung');
     expect(getRegistrationLinkLabel('')).toBe('Anmeldung');
+  });
+
+  it('parses and labels membership source URLs from column AA (mitgliedschaft_quelle)', () => {
+    const sources = parseMembershipSources(
+      'https://www.96mitgliedschaft.de/beitragsordnung/ | https://www.hannover96.de/verein/satzung-1 | https://kressler.de/Kressler_AGB_Stand_August_2020.pdf',
+    );
+    expect(sources).toEqual([
+      { url: 'https://www.96mitgliedschaft.de/beitragsordnung/', label: 'Beitragsordnung' },
+      { url: 'https://www.hannover96.de/verein/satzung-1', label: 'Satzung' },
+      { url: 'https://kressler.de/Kressler_AGB_Stand_August_2020.pdf', label: 'AGB' },
+    ]);
+    expect(parseMembershipSources('invalid-url')).toEqual([]);
   });
 });

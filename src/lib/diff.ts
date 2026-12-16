@@ -60,6 +60,7 @@ const TRACKED_FIELDS: ReadonlyArray<{
   { field: 'inklParty', label: 'Inkl. Party' },
   { field: 'parentId', label: 'Verknüpftes Event' },
   { field: 'mitgliedschaft', label: 'Mitgliedschaft' },
+  { field: 'mitgliedschaftQuelle', label: 'Mitgliedschafts-Quelle' },
   { field: 'wiederholung', label: 'Wiederholung' },
 ];
 

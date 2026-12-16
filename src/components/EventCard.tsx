@@ -7,6 +7,7 @@ import {
   getEventLinks,
   getRegistrationLinkLabel,
   isOrganizerInLocation,
+  parseMembershipSources,
 } from '../lib/events.ts';
 import {
   getCategoryLabel,
@@ -39,6 +40,7 @@ function CompactDescription({
   parentEvent,
   childEvents = [],
   mitgliedschaft,
+  mitgliedschaftQuelle,
 }: {
   text: string;
   wsdcFlag: 'ja' | 'nein';
@@ -46,12 +48,15 @@ function CompactDescription({
   parentEvent?: WcsEvent | null;
   childEvents?: readonly WcsEvent[];
   mitgliedschaft?: string;
+  mitgliedschaftQuelle?: string;
 }) {
   const [expanded, setExpanded] = useState(false);
   const [isTruncated, setIsTruncated] = useState(false);
   const paragraphRef = useRef<HTMLParagraphElement>(null);
+  const membershipSources = parseMembershipSources(mitgliedschaftQuelle);
+  const hasMembershipInfo = Boolean(mitgliedschaft) || membershipSources.length > 0;
   const hasRelations = Boolean(parentEvent) || childEvents.length > 0;
-  const hasExtraDetails = hasRelations || Boolean(mitgliedschaft);
+  const hasExtraDetails = hasRelations || hasMembershipInfo;
 
   useEffect(() => {
     const el = paragraphRef.current;
@@ -97,13 +102,33 @@ function CompactDescription({
           {text}
         </p>
       )}
-      {expanded && mitgliedschaft && (
+      {expanded && hasMembershipInfo && (
         <div
           data-event-membership="true"
-          class="mt-1.5 rounded-xl bg-wcsNavy-100/80 dark:bg-wcsNavy-900/70 border border-wcsNavy-200 dark:border-slate-700 px-2.5 py-2 text-[11px] sm:text-xs text-wcsNavy-700 dark:text-slate-300 leading-relaxed"
+          class="mt-1.5 rounded-xl bg-wcsNavy-100/80 dark:bg-wcsNavy-900/70 border border-wcsNavy-200 dark:border-slate-700 px-2.5 py-2 text-[11px] sm:text-xs text-wcsNavy-700 dark:text-slate-300 leading-relaxed space-y-1"
         >
-          <span class="font-bold text-wcsNavy-900 dark:text-white">🪪 Mitgliedschaft: </span>
-          <span class="whitespace-pre-line">{mitgliedschaft}</span>
+          {mitgliedschaft && (
+            <div>
+              <span class="font-bold text-wcsNavy-900 dark:text-white">🪪 Mitgliedschaft: </span>
+              <span class="whitespace-pre-line">{mitgliedschaft}</span>
+            </div>
+          )}
+          {membershipSources.length > 0 && (
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-wcsNavy-500 dark:text-slate-400">
+              <span>{membershipSources.length > 1 ? 'Quellen:' : 'Quelle:'}</span>
+              {membershipSources.map((src) => (
+                <a
+                  key={src.url}
+                  href={src.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
+                >
+                  {src.label} ↗
+                </a>
+              ))}
+            </div>
+          )}
         </div>
       )}
       {expanded && hasRelations && (
@@ -406,7 +431,11 @@ export function EventCard({
           </p>
         )}
 
-        {(event.beschreibung || parentEvent || childEvents.length > 0 || event.mitgliedschaft) && (
+        {(event.beschreibung ||
+          parentEvent ||
+          childEvents.length > 0 ||
+          event.mitgliedschaft ||
+          event.mitgliedschaftQuelle) && (
           <CompactDescription
             text={event.beschreibung}
             wsdcFlag={wsdcFlag}
@@ -414,6 +443,7 @@ export function EventCard({
             parentEvent={parentEvent}
             childEvents={childEvents}
             mitgliedschaft={event.mitgliedschaft}
+            mitgliedschaftQuelle={event.mitgliedschaftQuelle}
           />
         )}
       </div>

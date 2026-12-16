@@ -27,6 +27,11 @@ export interface EventLinks {
   infoUrl: string;
 }
 
+export interface MembershipSourceLink {
+  url: string;
+  label: string;
+}
+
 export type VisibleEventStatus = 'aktiv' | 'manuell';
 
 export interface WcsEvent {
@@ -52,6 +57,7 @@ export interface WcsEvent {
   inklParty?: InklPartyValue;
   parentId?: string;
   mitgliedschaft?: string;
+  mitgliedschaftQuelle?: string;
   website: string;
   anmeldung: string;
   wiederholung: string;

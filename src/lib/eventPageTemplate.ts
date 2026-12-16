@@ -10,6 +10,7 @@ import {
   getEventLinks,
   getRegistrationLinkLabel,
   isOrganizerInLocation,
+  parseMembershipSources,
 } from './events.ts';
 import {
   getCategoryLabel,
@@ -301,6 +302,12 @@ html.dark .badge-social-internal { background: rgba(129, 140, 248, 0.18); color:
 .membership-box-text {
   margin: 0; font-size: 0.88rem; line-height: 1.55; color: var(--text); white-space: pre-line;
 }
+.membership-box-sources {
+  margin: 0.5rem 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem;
+  font-size: 0.8rem; color: var(--muted);
+}
+.membership-box-sources a { font-weight: 700; color: var(--pink); }
+.membership-box-sources a:hover { text-decoration: underline; }
 .membership-box-note {
   margin: 0.45rem 0 0; font-size: 0.74rem; color: var(--muted);
 }
@@ -665,15 +672,27 @@ export function renderStaticEventDetailHtml(
 
       ${ev.beschreibung ? `<p class="desc">${escapeHtml(ev.beschreibung)}</p>` : ''}
 
-      ${
-        ev.mitgliedschaft
-          ? `<div class="membership-box" data-event-membership="true">
+      ${(() => {
+        const membershipSources = parseMembershipSources(ev.mitgliedschaftQuelle);
+        if (!ev.mitgliedschaft && membershipSources.length === 0) return '';
+        const sourcesHtml =
+          membershipSources.length > 0
+            ? `<div class="membership-box-sources"><span>${
+                membershipSources.length > 1 ? 'Quellen:' : 'Quelle:'
+              }</span>${membershipSources
+                .map(
+                  (src) =>
+                    `<a href="${escapeHtml(src.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(src.label)} ↗</a>`,
+                )
+                .join('<span aria-hidden="true">·</span>')}</div>`
+            : '';
+        return `<div class="membership-box" data-event-membership="true">
         <p class="membership-box-title">🪪 Hinweise zur Mitgliedschaft</p>
-        <p class="membership-box-text">${escapeHtml(ev.mitgliedschaft)}</p>
+        ${ev.mitgliedschaft ? `<p class="membership-box-text">${escapeHtml(ev.mitgliedschaft)}</p>` : ''}
+        ${sourcesHtml}
         <p class="membership-box-note">Angaben ohne Gewähr – maßgeblich sind die aktuelle Website, Beitragsordnung bzw. Satzung des Veranstalters.</p>
-      </div>`
-          : ''
-      }
+      </div>`;
+      })()}
 
       <div class="actions">
         ${externalLinksHtml}

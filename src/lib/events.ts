@@ -6,7 +6,13 @@ import {
   isCoordPlausibleForRegion,
   normalizeKey,
 } from './geo.ts';
-import type { EventCategory, EventLinks, InklPartyValue, WcsEvent } from './types.ts';
+import type {
+  EventCategory,
+  EventLinks,
+  InklPartyValue,
+  MembershipSourceLink,
+  WcsEvent,
+} from './types.ts';
 
 const WEEKDAY_SHORT_DE = ['So.', 'Mo.', 'Di.', 'Mi.', 'Do.', 'Fr.', 'Sa.'];
 
@@ -74,6 +80,39 @@ export function getRegistrationLinkLabel(url: string): string {
     return 'Probetraining';
   }
   return 'Anmeldung';
+}
+
+function deriveMembershipSourceLabel(url: string): string {
+  const lower = url.toLowerCase();
+  if (/satzung/.test(lower)) return 'Satzung';
+  if (/beitragsordnung|beitraege|beitrag/.test(lower)) return 'Beitragsordnung';
+  if (/agb|geschaeftsbedingung/.test(lower)) return 'AGB';
+  if (/preis|tarif/.test(lower)) return 'Preise & Tarife';
+  if (/aufnahme|beitritt|mitglied/.test(lower)) return 'Mitgliedschafts-Infos';
+  return 'Tarife & Infos';
+}
+
+/**
+ * Parst eine oder mehrere (durch `|` oder Zeilenumbruch getrennte) Quellen-URLs
+ * aus Spalte AA (`mitgliedschaft_quelle`) in deduplizierte, sprechend beschriftete Links.
+ */
+export function parseMembershipSources(raw?: string): MembershipSourceLink[] {
+  if (!raw) return [];
+  const parts = String(raw)
+    .split(/[\n|]+/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+
+  const seen = new Set<string>();
+  const links: MembershipSourceLink[] = [];
+  for (const part of parts) {
+    if (!isValidHttpUrl(part)) continue;
+    const norm = normalizeUrlForCompare(part);
+    if (seen.has(norm)) continue;
+    seen.add(norm);
+    links.push({ url: part, label: deriveMembershipSourceLabel(part) });
+  }
+  return links;
 }
 
 export function normalizeIsoDate(raw: unknown): string {
@@ -269,6 +308,7 @@ export function parseRowsToEvents(
     inklParty: -1,
     parentId: -1,
     mitgliedschaft: -1,
+    mitgliedschaftQuelle: -1,
   };
 
   const firstRowNormalized = rawRows[0].map((cell) => normalizeKey(cell));
@@ -315,6 +355,10 @@ export function parseRowsToEvents(
       inklParty: findColAny(['inklparty', 'social', 'partyinkl', 'mitparty'], -1),
       parentId: findColAny(['parentid', 'gehoertzu', 'verbundenmit', 'parent'], -1),
       mitgliedschaft: findColAny(['mitgliedschaft', 'membership', 'mitgliedsbedingungen'], -1),
+      mitgliedschaftQuelle: findColAny(
+        ['mitgliedschaftquelle', 'mitgliedschafturl', 'mitgliedschaftlink', 'membershipsource'],
+        -1,
+      ),
     };
   }
 
@@ -378,6 +422,10 @@ export function parseRowsToEvents(
     const parentId = rawParentId && rawParentId !== id ? rawParentId : '';
     const mitgliedschaft =
       colMap.mitgliedschaft >= 0 ? String(row[colMap.mitgliedschaft] ?? '').trim() : '';
+    const mitgliedschaftQuelle =
+      colMap.mitgliedschaftQuelle >= 0
+        ? String(row[colMap.mitgliedschaftQuelle] ?? '').trim()
+        : '';
     const explicitCountry = colMap.land >= 0 ? String(row[colMap.land] ?? '').trim() : '';
     const countryCode = detectEventCountryCode(regionKey, rawRegionLabel, ort, explicitCountry);
     const website = String(row[colMap.website] ?? '').trim();
@@ -411,6 +459,7 @@ export function parseRowsToEvents(
       ...(inklParty ? { inklParty } : {}),
       ...(parentId ? { parentId } : {}),
       ...(mitgliedschaft ? { mitgliedschaft } : {}),
+      ...(mitgliedschaftQuelle ? { mitgliedschaftQuelle } : {}),
       website,
       anmeldung,
       wiederholung,

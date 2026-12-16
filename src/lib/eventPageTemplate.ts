@@ -310,7 +310,7 @@ html.dark .badge-social-internal { background: rgba(129, 140, 248, 0.18); color:
 .relation-item a { font-weight: 700; color: var(--pink); }
 .relation-item a:hover { text-decoration: underline; }
 .membership-box {
-  margin: 1rem 0 0; padding: 0.9rem 1.05rem; border-radius: 0.95rem;
+  margin: 1rem 0 1.35rem; padding: 0.9rem 1.05rem; border-radius: 0.95rem;
   background: var(--bg-soft, var(--bg)); border: 1px solid var(--border);
   border-left: 4px solid var(--pink);
 }

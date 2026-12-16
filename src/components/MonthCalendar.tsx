@@ -11,6 +11,7 @@ import {
   formatDateDe,
   formatEventDateDisplay,
   getEventLinks,
+  getRegistrationLinkLabel,
   getTodayIso,
   pad2,
 } from '../lib/events.ts';
@@ -1154,7 +1155,7 @@ export function MonthCalendar({
                                   }
                                   class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white"
                                 >
-                                  Anmeldung ↗
+                                  {getRegistrationLinkLabel(links.anmeldung)} ↗
                                 </a>
                               )}
                             </div>

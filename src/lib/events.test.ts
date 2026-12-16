@@ -4,6 +4,7 @@ import {
   extractShortTime,
   formatEventDateDisplay,
   getEventLinks,
+  getRegistrationLinkLabel,
   isOrganizerInLocation,
   normalizeCategory,
   normalizeIsoDate,
@@ -231,5 +232,15 @@ describe('event parser and helpers', () => {
     // Pure party events do not carry redundant inklParty flag, but preserve parentId
     expect(party1.inklParty).toBeUndefined();
     expect(party1.parentId).toBe('ws-1');
+  });
+
+  it('derives clear registration button labels for membership and trial URLs', () => {
+    expect(getRegistrationLinkLabel('https://wp.tsc-in-hannover.com/unser-aufnahmeantrag')).toBe(
+      'Mitgliedschaft',
+    );
+    expect(getRegistrationLinkLabel('https://verein.de/mitglied-werden/')).toBe('Mitgliedschaft');
+    expect(getRegistrationLinkLabel('https://tanzschule.de/probetraining')).toBe('Probetraining');
+    expect(getRegistrationLinkLabel('https://www.yesticket.org/events/de/wcs/')).toBe('Anmeldung');
+    expect(getRegistrationLinkLabel('')).toBe('Anmeldung');
   });
 });

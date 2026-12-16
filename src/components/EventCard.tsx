@@ -5,6 +5,7 @@ import { CATEGORY_COLORS } from '../lib/config.ts';
 import {
   formatEventDateDisplay,
   getEventLinks,
+  getRegistrationLinkLabel,
   isOrganizerInLocation,
 } from '../lib/events.ts';
 import {
@@ -508,7 +509,7 @@ export function EventCard({
                 }
                 class="px-2.5 py-1 rounded-lg bg-wcsPink-500 hover:bg-wcsPink-600 text-white shadow-sm transition-colors"
               >
-                Anmeldung ↗
+                {getRegistrationLinkLabel(links.anmeldung)} ↗
               </a>
             )}
           </div>

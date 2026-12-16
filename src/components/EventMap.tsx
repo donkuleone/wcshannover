@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { buildGoogleMapsDirectionsUrl, buildGoogleMapsPlaceUrl } from '../lib/calendar.ts';
 import { CATEGORY_COLORS } from '../lib/config.ts';
-import { formatEventDateDisplay, getEventLinks } from '../lib/events.ts';
+import { formatEventDateDisplay, getEventLinks, getRegistrationLinkLabel } from '../lib/events.ts';
 import {
   REGIONAL_RADIUS_KM,
   eventMatchesWsdcRegion,
@@ -94,7 +94,7 @@ function buildPopupEventRowHtml(ev: WcsEvent, isMuted: boolean, isMulti: boolean
   }
   if (links.anmeldung) {
     linkHtmlParts.push(
-      `<a href="${escapeHtml(links.anmeldung)}" target="_blank" rel="noopener noreferrer" data-popup-link="anmeldung" data-popup-wsdc="${wsdcFlag}" data-popup-pro="${proFlag}" style="display:inline-flex;align-items:center;padding:0.25rem 0.55rem;border-radius:0.5rem;font-size:11px;font-weight:700;background:#E83E8C;color:#ffffff;text-decoration:none;">Anmeldung ↗</a>`,
+      `<a href="${escapeHtml(links.anmeldung)}" target="_blank" rel="noopener noreferrer" data-popup-link="anmeldung" data-popup-wsdc="${wsdcFlag}" data-popup-pro="${proFlag}" style="display:inline-flex;align-items:center;padding:0.25rem 0.55rem;border-radius:0.5rem;font-size:11px;font-weight:700;background:#E83E8C;color:#ffffff;text-decoration:none;">${escapeHtml(getRegistrationLinkLabel(links.anmeldung))} ↗</a>`,
     );
   }
 

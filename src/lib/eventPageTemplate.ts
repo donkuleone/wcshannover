@@ -5,7 +5,12 @@ import {
   buildEventIcsContent,
 } from './calendar.ts';
 import { CATEGORY_COLORS, LOGO_URL_CANDIDATES, NAV_ITEMS, SITE_CONFIG } from './config.ts';
-import { formatEventDateDisplay, getEventLinks, isOrganizerInLocation } from './events.ts';
+import {
+  formatEventDateDisplay,
+  getEventLinks,
+  getRegistrationLinkLabel,
+  isOrganizerInLocation,
+} from './events.ts';
 import {
   getCategoryLabel,
   getChildEvents,
@@ -436,7 +441,7 @@ export function renderStaticEventDetailHtml(
 
   const externalLinksHtml = [
     links.anmeldung
-      ? `<a class="btn btn-primary" href="${escapeHtml(links.anmeldung)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="anmeldung" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">Anmeldung ↗</a>`
+      ? `<a class="btn btn-primary" href="${escapeHtml(links.anmeldung)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="anmeldung" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">${escapeHtml(getRegistrationLinkLabel(links.anmeldung))} ↗</a>`
       : '',
     links.website
       ? `<a class="btn" href="${escapeHtml(links.website)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="website" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">Website ↗</a>`

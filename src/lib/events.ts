@@ -55,6 +55,27 @@ export function getEventLinks(
   };
 }
 
+/**
+ * Liefert ein passendes Button-Label für Spalte R (`anmeldung`):
+ * Bei Vereins-Mitgliedschafts-/Aufnahmeantrags-Links „Mitgliedschaft“,
+ * bei Probetraining-/Schnupper-Links „Probetraining“, sonst „Anmeldung“.
+ */
+export function getRegistrationLinkLabel(url: string): string {
+  const normalized = String(url || '').trim().toLowerCase();
+  if (!normalized) return 'Anmeldung';
+  if (
+    /(mitglied|beitritt|aufnahmeantrag|aufnahme-antrag|membership|vereinsbeitritt)/i.test(
+      normalized,
+    )
+  ) {
+    return 'Mitgliedschaft';
+  }
+  if (/(probetraining|schnupperstunde|probestunde)/i.test(normalized)) {
+    return 'Probetraining';
+  }
+  return 'Anmeldung';
+}
+
 export function normalizeIsoDate(raw: unknown): string {
   if (!raw) return '';
   if (raw instanceof Date && !Number.isNaN(raw.getTime())) {

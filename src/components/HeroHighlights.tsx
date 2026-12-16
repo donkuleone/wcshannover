@@ -2,7 +2,7 @@ import { useRef } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { buildGoogleMapsDirectionsUrl, buildGoogleMapsPlaceUrl } from '../lib/calendar.ts';
 import { CATEGORY_COLORS } from '../lib/config.ts';
-import { formatEventDateDisplay, getEventLinks } from '../lib/events.ts';
+import { formatEventDateDisplay, getEventLinks, getRegistrationLinkLabel } from '../lib/events.ts';
 import {
   getCategoryLabel,
   getInklPartyLabel,
@@ -166,7 +166,7 @@ function ActionRow({
             onClick={() => track('anmeldung')}
             class="px-2 py-0.5 rounded-lg bg-wcsPink-500 hover:bg-wcsPink-600 text-white"
           >
-            Anmeldung ↗
+            {getRegistrationLinkLabel(links.anmeldung)} ↗
           </a>
         )}
       </div>

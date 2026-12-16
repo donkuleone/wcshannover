@@ -1363,13 +1363,27 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await page.keyboard.press('Escape');
     await expect(modal).toHaveCount(0);
 
-    // /kalender/: Abo-Modal über Hero-CTA öffnen + kein horizontaler Überlauf
+    // /kalender/: Abo-Modal über Hero-CTA, Header-Button neben Vollbild & im Vollbildmodus öffnen
     await page.goto('/kalender/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#kalender-hero-subscribe-btn')).toBeVisible();
     await page.locator('#kalender-hero-subscribe-btn').click();
     await expect(modal).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(modal).toHaveCount(0);
+
+    await expect(page.locator('#calendar-subscribe-btn')).toBeVisible();
+    await page.locator('#calendar-expand-btn').click();
+    await expect(page.locator('#monatskalender.wcs-calendar-card-expanded')).toBeVisible();
+    await expect(page.locator('#calendar-subscribe-btn')).toBeVisible();
+    await page.locator('#calendar-subscribe-btn').click();
+    await expect(modal).toBeVisible();
+    // Erstes Escape schließt nur das Abo-Modal, Vollbild bleibt offen
+    await page.keyboard.press('Escape');
+    await expect(modal).toHaveCount(0);
+    await expect(page.locator('#monatskalender.wcs-calendar-card-expanded')).toBeVisible();
+    // Zweites Escape schließt Vollbild
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#monatskalender.wcs-calendar-card-expanded')).toHaveCount(0);
 
     const overflow = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,

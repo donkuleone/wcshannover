@@ -324,7 +324,12 @@ export function MonthCalendar({
     document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (document.getElementById('calendar-export-menu')) return;
+        if (
+          document.getElementById('calendar-export-menu') ||
+          document.getElementById('calendar-subscribe-modal')
+        ) {
+          return;
+        }
         trackUmamiEvent('Kalender: Vollbild', { status: 'schließen' });
         onCloseCalendarMenu?.();
         setExpanded(false);
@@ -332,7 +337,12 @@ export function MonthCalendar({
       }
 
       if (e.altKey || e.ctrlKey || e.metaKey) return;
-      if (document.getElementById('calendar-export-menu')) return;
+      if (
+        document.getElementById('calendar-export-menu') ||
+        document.getElementById('calendar-subscribe-modal')
+      ) {
+        return;
+      }
       const target = e.target as HTMLElement | null;
       if (
         target &&
@@ -524,17 +534,47 @@ export function MonthCalendar({
                 </div>
               </div>
 
-              <button
-                type="button"
-                id="calendar-expand-btn"
-                onClick={toggleExpanded}
-                title="Vollbild schließen"
-                aria-label="Vollbild schließen"
-                class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-wcsPink-500 hover:bg-wcsPink-600 text-white border border-wcsPink-500 shadow-sm cursor-pointer font-bold text-xs"
-              >
-                <span aria-hidden="true">✕</span>
-                <span>Schließen</span>
-              </button>
+              <div class="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
+                {onOpenSubscribeModal && (
+                  <button
+                    type="button"
+                    id="calendar-subscribe-btn"
+                    onClick={() => {
+                      trackUmamiEvent('Kalender: Abo-Modal', { position: 'Kalender-Header' });
+                      onOpenSubscribeModal();
+                    }}
+                    class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-900 dark:text-slate-100 border border-wcsPink-500/45 dark:border-wcsPink-500/40 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 shadow-xs transition-colors cursor-pointer"
+                  >
+                    <svg
+                      class="w-3.5 h-3.5 text-wcsPink-500 shrink-0"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5m-9-3.75h.008v.008H12v-.008Z"
+                      />
+                    </svg>
+                    <span>Kalender abonnieren</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  id="calendar-expand-btn"
+                  onClick={toggleExpanded}
+                  title="Vollbild schließen"
+                  aria-label="Vollbild schließen"
+                  class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-wcsPink-500 hover:bg-wcsPink-600 text-white border border-wcsPink-500 shadow-sm cursor-pointer font-bold text-xs"
+                >
+                  <span aria-hidden="true">✕</span>
+                  <span>Schließen</span>
+                </button>
+              </div>
             </div>
 
             {/* Vollbild Zeile 2: Monatsnavigation links (diagonal getrennt von Schließen) & Kategorie-Legende rechts */}
@@ -605,8 +645,8 @@ export function MonthCalendar({
           </>
         ) : (
           <div class="space-y-2.5 shrink-0">
-            {/* Zeile 1: Monat/Jahr + Terminzähler & klar erkennbarer Vollbild-Button oben rechts */}
-            <div class="flex items-start justify-between gap-2">
+            {/* Zeile 1: Monat/Jahr + Terminzähler & Abo-/Vollbild-Buttons oben rechts */}
+            <div class="flex flex-wrap items-start justify-between gap-2">
               <div class="min-w-0">
                 <h3 class="text-sm sm:text-base font-extrabold text-wcsNavy-900 dark:text-white leading-tight">
                   {MONTH_NAMES_DE[viewMonth]} {viewYear}
@@ -629,30 +669,60 @@ export function MonthCalendar({
                 </div>
               </div>
 
-              <button
-                type="button"
-                id="calendar-expand-btn"
-                onClick={toggleExpanded}
-                title="Kalender im Vollbild mit allen Termin-Details öffnen"
-                aria-label="Kalender im Vollbild öffnen"
-                class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-wcsPink-500/12 dark:bg-wcsPink-500/20 text-wcsPink-700 dark:text-wcsPink-300 border border-wcsPink-500/40 dark:border-wcsPink-400/45 hover:bg-wcsPink-500 hover:text-white hover:border-wcsPink-500 dark:hover:bg-wcsPink-500 dark:hover:text-white dark:hover:border-wcsPink-500 shadow-xs transition-colors cursor-pointer"
-              >
-                <svg
-                  class="w-3.5 h-3.5 shrink-0"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.2"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
+              <div class="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
+                {onOpenSubscribeModal && (
+                  <button
+                    type="button"
+                    id="calendar-subscribe-btn"
+                    onClick={() => {
+                      trackUmamiEvent('Kalender: Abo-Modal', { position: 'Kalender-Header' });
+                      onOpenSubscribeModal();
+                    }}
+                    class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-900 dark:text-slate-100 border border-wcsPink-500/45 dark:border-wcsPink-500/40 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 shadow-xs transition-colors cursor-pointer"
+                  >
+                    <svg
+                      class="w-3.5 h-3.5 text-wcsPink-500 shrink-0"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5m-9-3.75h.008v.008H12v-.008Z"
+                      />
+                    </svg>
+                    <span>Kalender abonnieren</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  id="calendar-expand-btn"
+                  onClick={toggleExpanded}
+                  title="Kalender im Vollbild mit allen Termin-Details öffnen"
+                  aria-label="Kalender im Vollbild öffnen"
+                  class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-wcsPink-500/12 dark:bg-wcsPink-500/20 text-wcsPink-700 dark:text-wcsPink-300 border border-wcsPink-500/40 dark:border-wcsPink-400/45 hover:bg-wcsPink-500 hover:text-white hover:border-wcsPink-500 dark:hover:bg-wcsPink-500 dark:hover:text-white dark:hover:border-wcsPink-500 shadow-xs transition-colors cursor-pointer"
                 >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M3.75 9V5.25A1.5 1.5 0 0 1 5.25 3.75H9M15 3.75h3.75a1.5 1.5 0 0 1 1.5 1.5V9M20.25 15v3.75a1.5 1.5 0 0 1-1.5 1.5H15M9 20.25H5.25a1.5 1.5 0 0 1-1.5-1.5V15"
-                  />
-                </svg>
-                <span>Vollbild</span>
-              </button>
+                  <svg
+                    class="w-3.5 h-3.5 shrink-0"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M3.75 9V5.25A1.5 1.5 0 0 1 5.25 3.75H9M15 3.75h3.75a1.5 1.5 0 0 1 1.5 1.5V9M20.25 15v3.75a1.5 1.5 0 0 1-1.5 1.5H15M9 20.25H5.25a1.5 1.5 0 0 1-1.5-1.5V15"
+                    />
+                  </svg>
+                  <span>Vollbild</span>
+                </button>
+              </div>
             </div>
 
             {/* Zeile 2: Monatsnavigation (+ Legende auf Standalone-Seite) */}
@@ -1169,28 +1239,14 @@ export function MonthCalendar({
                 </div>
               </div>
             ) : (
-              <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[11px] text-wcsNavy-500 dark:text-slate-400 shrink-0 pt-1 border-t border-wcsNavy-200/70 dark:border-slate-700/70">
+              <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[11px] text-wcsNavy-500 dark:text-slate-400 shrink-0 pt-1 border-t border-wcsNavy-200/70 dark:border-slate-700/70">
                 <span>Tag anklicken für alle Details, Links &amp; Kalender-Export</span>
-                <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5">
-                  {onOpenSubscribeModal && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        trackUmamiEvent('Kalender: Abo-Modal', { position: 'Kalender-Footer' });
-                        onOpenSubscribeModal();
-                      }}
-                      class="font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
-                    >
-                      Kalender abonnieren →
-                    </button>
-                  )}
-                  <span class="sm:hidden">← / → Wischen für Monatswechsel</span>
-                  <span class="hidden sm:inline">
-                    {expanded
-                      ? '← / → Monat wechseln · Escape zum Schließen'
-                      : 'Wischen oder ‹ / › für Monatswechsel'}
-                  </span>
-                </div>
+                <span class="sm:hidden">← / → Wischen für Monatswechsel</span>
+                <span class="hidden sm:inline">
+                  {expanded
+                    ? '← / → Monat wechseln · Escape zum Schließen'
+                    : 'Wischen oder ‹ / › für Monatswechsel'}
+                </span>
               </div>
             )}
           </>

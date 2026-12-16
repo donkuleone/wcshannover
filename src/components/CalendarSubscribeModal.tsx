@@ -164,7 +164,7 @@ export function CalendarSubscribeModal({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/70 backdrop-blur-sm"
+      class="fixed inset-0 z-[90] flex items-center justify-center p-3 sm:p-4 bg-slate-950/70 backdrop-blur-sm"
     >
       <div class="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 shadow-2xl p-5 sm:p-6 space-y-5">
         <div class="flex items-start justify-between gap-3">

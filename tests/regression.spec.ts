@@ -74,16 +74,24 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
 
   test('WSDC-Modus, URL-State Deep-Link & Filter funktionieren', async ({ page }) => {
     await page.goto('/?wsdc=only&region=dach&radius=500', { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#wsdc-mode-hint')).toBeVisible();
+    await expect(page.locator('#wsdc-mode-control')).toHaveAttribute('data-mode', 'only');
+    await expect(page.locator('#wsdc-region-control')).toBeVisible();
     await expect(page.locator('#wsdc-region-control')).toContainText('DACH');
     await expect(page.locator('#veranstaltungen article').first()).toBeVisible();
+
+    // WSDC-Info-Popover öffnet per Klick und schließt per Escape
+    await page.locator('#wsdc-info-btn').click();
+    await expect(page.locator('#wsdc-info-popover')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#wsdc-info-popover')).toHaveCount(0);
 
     // WSDC-Events zeigen einzelnes violettes ★ WSDC-Festival Badge
     await expect(page.locator('#veranstaltungen article').first()).toContainText('★ WSDC-Festival');
 
-    // Umschalten auf Aus aktualisiert die URL
+    // Umschalten auf Aus aktualisiert die URL und blendet den Raum-Filter aus
     await page.locator('#wsdc-mode-control button', { hasText: 'Aus' }).click();
-    await expect(page.locator('#wsdc-mode-hint')).toHaveCount(0);
+    await expect(page.locator('#wsdc-mode-control')).toHaveAttribute('data-mode', 'off');
+    await expect(page.locator('#wsdc-region-control')).toHaveCount(0);
     await expect(page).not.toHaveURL(/wsdc=only/);
   });
 
@@ -645,7 +653,10 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
 
     const hashPart = `#${wsdcArticleId}`;
     await page.goto(`/${hashPart}`, { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#wsdc-mode-hint')).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator('#wsdc-mode-control')).toHaveAttribute('data-mode', 'only', {
+      timeout: 10_000,
+    });
+    await expect(page.locator('#wsdc-region-control')).toBeVisible({ timeout: 10_000 });
     const focusedCard = page.locator(`#veranstaltungen article${hashPart}`);
     await expect(focusedCard).toBeVisible({ timeout: 10_000 });
     await expect(focusedCard).toHaveClass(/border-wcsPink-500/);
@@ -831,7 +842,14 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await expect(page.locator('section').first()).toContainText('★ Pro-Event');
     await expect(page.locator('#event-pro-e2e-hannover')).toContainText('★ Pro-Event');
     await expect(page.locator('#pro-workshop-mode-control')).toContainText('★ Pro (3)');
+    await expect(page.locator('#pro-workshop-mode-control')).toHaveAttribute('data-mode', 'off');
     await expect(page.locator('#pro-workshop-mode-hint')).toHaveCount(0);
+
+    // Pro-Info-Popover öffnet per Klick und schließt per Escape
+    await page.locator('#pro-info-btn').click();
+    await expect(page.locator('#pro-info-popover')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#pro-info-popover')).toHaveCount(0);
 
     // Kein horizontaler Überlauf trotz zweitem 3-Stufen-Toggle
     const overflow = await page.evaluate(() => ({
@@ -842,7 +860,7 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
 
     // 2. + Einblenden: Überregionale Pro-Events erscheinen mit ★ Pro-Event Badge & Petrol-Akzentbalken
     await page.locator('#pro-workshop-mode-control button', { hasText: '+ Einblenden' }).click();
-    await expect(page.locator('#pro-workshop-mode-hint')).toBeVisible();
+    await expect(page.locator('#pro-workshop-mode-control')).toHaveAttribute('data-mode', 'include');
     const overlayCard = page.locator('#event-pro-e2e-dresden');
     await expect(overlayCard).toBeVisible();
     await expect(overlayCard).toContainText('★ Pro-Event');
@@ -850,6 +868,7 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
 
     // 3. Nur Pro: zeigt alle 3 Pro-Events (regional + DE-weit), setzt ?pro=only & unterstützt Umkreisfilter
     await page.locator('#pro-workshop-mode-control button', { hasText: 'Nur Pro' }).click();
+    await expect(page.locator('#pro-workshop-mode-control')).toHaveAttribute('data-mode', 'only');
     await expect(page).toHaveURL(/pro=only/);
     await expect(page.locator('#veranstaltungen article')).toHaveCount(3);
 
@@ -864,7 +883,9 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
 
     // 4. Deep-Link #event-pro-e2e-dresden deckt überregionales Pro-Event automatisch auf
     await page.goto('/#event-pro-e2e-dresden', { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#pro-workshop-mode-hint')).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator('#pro-workshop-mode-control')).toHaveAttribute('data-mode', 'only', {
+      timeout: 10_000,
+    });
     await expect(page.locator('#event-pro-e2e-dresden')).toBeVisible({ timeout: 10_000 });
     await expect(page.locator('#event-pro-e2e-dresden')).toHaveClass(/border-wcsPink-500/);
 

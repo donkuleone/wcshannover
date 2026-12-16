@@ -66,7 +66,10 @@ export function EventsFilterBar({
   const [wsdcCitiesExpanded, setWsdcCitiesExpanded] = useState(false);
   const [proCitiesExpanded, setProCitiesExpanded] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [openInfo, setOpenInfo] = useState<'wsdc' | 'pro' | null>(null);
   const searchTrackTimer = useRef<number | null>(null);
+  const wsdcControlRef = useRef<HTMLDivElement | null>(null);
+  const proControlRef = useRef<HTMLDivElement | null>(null);
 
   const isWsdcOnly = state.wsdcMode === 'only';
   const isProOnly = state.proWorkshopMode === 'only';
@@ -91,6 +94,29 @@ export function EventsFilterBar({
       if (searchTrackTimer.current !== null) window.clearTimeout(searchTrackTimer.current);
     };
   }, []);
+
+  useEffect(() => {
+    if (!openInfo) return;
+    const handlePointerDown = (event: MouseEvent) => {
+      const target = event.target as Node | null;
+      const activeContainer =
+        openInfo === 'wsdc' ? wsdcControlRef.current : proControlRef.current;
+      if (activeContainer && target && !activeContainer.contains(target)) {
+        setOpenInfo(null);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpenInfo(null);
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [openInfo]);
 
   const handleSearchInput = (value: string) => {
     onUpdateState({ search: value });
@@ -266,50 +292,191 @@ export function EventsFilterBar({
             })}
           </div>
 
-          <div class="flex flex-wrap items-center gap-2">
-            {/* 3-Stufen WSDC-Steuerung */}
+          <div class="flex flex-wrap items-start gap-2">
+            {/* 3-Stufen WSDC-Steuerung (inkl. integriertem Raum-Filter & Info-Popover) */}
             <div
+              ref={wsdcControlRef}
               id="wsdc-mode-control"
-              class="inline-flex flex-wrap items-center gap-1 p-1 rounded-2xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 max-w-full"
+              data-mode={state.wsdcMode}
+              class={`relative inline-flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-1 p-1 rounded-2xl border max-w-full transition-colors ${
+                state.wsdcMode !== 'off'
+                  ? 'bg-violet-500/10 dark:bg-violet-500/15 border-violet-400/50 dark:border-violet-500/50'
+                  : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700'
+              }`}
             >
-              <span class="px-2 text-[11px] font-extrabold text-violet-700 dark:text-violet-300">
-                ★ WSDC:
-              </span>
-              {WSDC_MODES.map((m) => {
-                const active = state.wsdcMode === m.key;
-                return (
+              <div class="inline-flex flex-wrap items-center gap-1">
+                <span class="inline-flex items-center gap-1 pl-2 pr-0.5 text-[11px] font-extrabold text-violet-700 dark:text-violet-300">
+                  <span>★ WSDC</span>
                   <button
-                    key={m.key}
                     type="button"
-                    onClick={() => {
-                      trackUmamiEvent('WSDC-Filter', { modus: m.key });
-                      onUpdateState({
-                        wsdcMode: m.key,
-                        ...(m.key === 'only' ? { proWorkshopMode: 'off' } : {}),
-                      });
-                    }}
-                    class={`px-2.5 py-1 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
-                      active
-                        ? m.key === 'off'
-                          ? 'bg-wcsNavy-800 dark:bg-slate-200 text-white dark:text-wcsNavy-950'
-                          : 'bg-violet-600 text-white shadow-sm'
-                        : 'text-wcsNavy-700 dark:text-slate-300 hover:text-violet-700 dark:hover:text-violet-300'
+                    id="wsdc-info-btn"
+                    aria-label="Infos zum WSDC-Filter"
+                    aria-expanded={openInfo === 'wsdc'}
+                    aria-controls="wsdc-info-popover"
+                    onClick={() => setOpenInfo((cur) => (cur === 'wsdc' ? null : 'wsdc'))}
+                    class={`inline-flex items-center justify-center w-4 h-4 rounded-full transition-colors cursor-pointer ${
+                      openInfo === 'wsdc'
+                        ? 'bg-violet-600 text-white'
+                        : 'text-violet-600/80 dark:text-violet-300/80 hover:bg-violet-500/15 hover:text-violet-800 dark:hover:text-violet-100'
                     }`}
                   >
-                    {m.label}
+                    <svg
+                      class="w-3.5 h-3.5"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z"
+                      />
+                    </svg>
                   </button>
-                );
-              })}
+                </span>
+                {WSDC_MODES.map((m) => {
+                  const active = state.wsdcMode === m.key;
+                  return (
+                    <button
+                      key={m.key}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => {
+                        trackUmamiEvent('WSDC-Filter', { modus: m.key });
+                        onUpdateState({
+                          wsdcMode: m.key,
+                          ...(m.key === 'only' ? { proWorkshopMode: 'off' } : {}),
+                        });
+                      }}
+                      class={`px-2 sm:px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold transition-colors cursor-pointer ${
+                        active
+                          ? m.key === 'off'
+                            ? 'bg-wcsNavy-800 dark:bg-slate-200 text-white dark:text-wcsNavy-950'
+                            : 'bg-violet-600 text-white shadow-sm'
+                          : 'text-wcsNavy-700 dark:text-slate-300 hover:text-violet-700 dark:hover:text-violet-300'
+                      }`}
+                    >
+                      {m.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Integrierter WSDC-Raum-Filter (DE / DACH / Europa) bei aktivem WSDC-Modus */}
+              {state.wsdcMode !== 'off' && (
+                <div
+                  id="wsdc-region-control"
+                  class="inline-flex flex-wrap items-center gap-1 pt-1 mt-0.5 border-t border-violet-300/50 dark:border-violet-600/50 sm:pt-0 sm:mt-0 sm:border-t-0 sm:border-l sm:pl-1.5 sm:ml-0.5"
+                >
+                  <span class="sm:hidden pl-2 pr-0.5 text-[10px] font-bold uppercase tracking-wide text-violet-700/80 dark:text-violet-300/80">
+                    Raum:
+                  </span>
+                  {WSDC_REGIONS.map((r) => {
+                    const active = state.wsdcRegion === r.key;
+                    return (
+                      <button
+                        key={r.key}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => {
+                          trackUmamiEvent('WSDC-Raum', { raum: r.key, modus: state.wsdcMode });
+                          onUpdateState({ wsdcRegion: r.key, wsdcCity: 'all' });
+                        }}
+                        class={`px-2 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                          active
+                            ? 'bg-violet-600 text-white shadow-sm'
+                            : 'text-violet-800 dark:text-violet-200 hover:bg-violet-500/15'
+                        }`}
+                      >
+                        {r.label} ({wsdcCounts[r.key]})
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {openInfo === 'wsdc' && (
+                <div
+                  id="wsdc-info-popover"
+                  role="dialog"
+                  aria-label="Infos zum WSDC-Filter"
+                  class="absolute left-0 xl:left-auto xl:right-0 top-full mt-1.5 z-40 w-[min(19rem,calc(100vw-3rem))] rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-violet-400/50 dark:border-violet-500/50 shadow-lg p-3 text-xs text-wcsNavy-700 dark:text-slate-200 space-y-1.5 leading-relaxed"
+                >
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-extrabold text-violet-700 dark:text-violet-300">
+                      ★ WSDC-Festivals
+                    </span>
+                    <button
+                      type="button"
+                      aria-label="Info schließen"
+                      onClick={() => setOpenInfo(null)}
+                      class="text-wcsNavy-500 dark:text-slate-400 hover:text-wcsNavy-900 dark:hover:text-white font-bold px-1 cursor-pointer"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                  <p>Offizielle World Swing Dance Council Events in DE, DACH &amp; Europa.</p>
+                  <ul class="space-y-1 text-[11px]">
+                    <li>
+                      <strong class="text-wcsNavy-900 dark:text-white">+ Einblenden:</strong>{' '}
+                      Ergänzt deine Auswahl als Planungs-Overlay (unabhängig von Stadt &amp;
+                      Kategorie).
+                    </li>
+                    <li>
+                      <strong class="text-wcsNavy-900 dark:text-white">Nur WSDC:</strong> Zeigt
+                      nur WSDC-Festivals (Kategoriefilter pausiert, Umkreis bleibt aktiv).
+                    </li>
+                  </ul>
+                </div>
+              )}
             </div>
 
             {/* 3-Stufen Pro-Events-Steuerung (WSDC Advanced/All-Star/Champion – regional & DE-weit) */}
             <div
+              ref={proControlRef}
               id="pro-workshop-mode-control"
+              data-mode={state.proWorkshopMode}
               title="Pro-Events mit Gast-Trainer:innen (WSDC Advanced/All-Star/Champion – regional & deutschlandweit)"
-              class="inline-flex flex-wrap items-center gap-1 p-1 rounded-2xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 max-w-full"
+              class={`relative inline-flex flex-wrap items-center gap-1 p-1 rounded-2xl border max-w-full transition-colors ${
+                state.proWorkshopMode !== 'off'
+                  ? 'bg-teal-500/10 dark:bg-teal-500/15 border-teal-500/50 dark:border-teal-500/50'
+                  : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700'
+              }`}
             >
-              <span class="px-2 text-[11px] font-extrabold text-teal-700 dark:text-teal-300">
-                ★ Pro{!loading && proWorkshopCount > 0 ? ` (${proWorkshopCount})` : ''}:
+              <span class="inline-flex items-center gap-1 pl-2 pr-0.5 text-[11px] font-extrabold text-teal-700 dark:text-teal-300">
+                <span>
+                  ★ Pro{!loading && proWorkshopCount > 0 ? ` (${proWorkshopCount})` : ''}
+                </span>
+                <button
+                  type="button"
+                  id="pro-info-btn"
+                  aria-label="Infos zum Pro-Events-Filter"
+                  aria-expanded={openInfo === 'pro'}
+                  aria-controls="pro-info-popover"
+                  onClick={() => setOpenInfo((cur) => (cur === 'pro' ? null : 'pro'))}
+                  class={`inline-flex items-center justify-center w-4 h-4 rounded-full transition-colors cursor-pointer ${
+                    openInfo === 'pro'
+                      ? 'bg-teal-600 text-white'
+                      : 'text-teal-600/80 dark:text-teal-300/80 hover:bg-teal-500/15 hover:text-teal-800 dark:hover:text-teal-100'
+                  }`}
+                >
+                  <svg
+                    class="w-3.5 h-3.5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z"
+                    />
+                  </svg>
+                </button>
               </span>
               {PRO_WORKSHOP_MODES.map((m) => {
                 const active = state.proWorkshopMode === m.key;
@@ -317,6 +484,7 @@ export function EventsFilterBar({
                   <button
                     key={m.key}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => {
                       trackUmamiEvent('DE-Workshops-Filter', { modus: m.key });
                       onUpdateState({
@@ -324,7 +492,7 @@ export function EventsFilterBar({
                         ...(m.key === 'only' ? { wsdcMode: 'off' } : {}),
                       });
                     }}
-                    class={`px-2.5 py-1 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                    class={`px-2 sm:px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold transition-colors cursor-pointer ${
                       active
                         ? m.key === 'off'
                           ? 'bg-wcsNavy-800 dark:bg-slate-200 text-white dark:text-wcsNavy-950'
@@ -336,89 +504,48 @@ export function EventsFilterBar({
                   </button>
                 );
               })}
+
+              {openInfo === 'pro' && (
+                <div
+                  id="pro-info-popover"
+                  role="dialog"
+                  aria-label="Infos zum Pro-Events-Filter"
+                  class="absolute left-0 xl:left-auto xl:right-0 top-full mt-1.5 z-40 w-[min(19rem,calc(100vw-3rem))] rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-teal-500/50 dark:border-teal-500/50 shadow-lg p-3 text-xs text-wcsNavy-700 dark:text-slate-200 space-y-1.5 leading-relaxed"
+                >
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-extrabold text-teal-700 dark:text-teal-300">
+                      ★ Pro-Events ({proWorkshopCount} aktiv)
+                    </span>
+                    <button
+                      type="button"
+                      aria-label="Info schließen"
+                      onClick={() => setOpenInfo(null)}
+                      class="text-wcsNavy-500 dark:text-slate-400 hover:text-wcsNavy-900 dark:hover:text-white font-bold px-1 cursor-pointer"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                  <p>
+                    Workshops &amp; Intensives mit Gast-Trainer:innen (WSDC Advanced, All-Star oder
+                    Champion) – regional &amp; deutschlandweit.
+                  </p>
+                  <ul class="space-y-1 text-[11px]">
+                    <li>
+                      <strong class="text-wcsNavy-900 dark:text-white">+ Einblenden:</strong>{' '}
+                      Ergänzt deine Auswahl als Planungs-Overlay (unabhängig von Stadt &amp;
+                      Kategorie).
+                    </li>
+                    <li>
+                      <strong class="text-wcsNavy-900 dark:text-white">Nur Pro:</strong> Zeigt alle
+                      Pro-Events regional &amp; DE-weit (Kategoriefilter pausiert, Umkreis bleibt
+                      aktiv).
+                    </li>
+                  </ul>
+                </div>
+              )}
             </div>
           </div>
         </div>
-
-        {/* Violette WSDC-Kontextleiste (bei + Einblenden oder Nur WSDC) */}
-        {state.wsdcMode !== 'off' && (
-          <div
-            id="wsdc-mode-hint"
-            class="rounded-2xl bg-violet-500/10 dark:bg-violet-500/15 border border-violet-400/40 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs"
-          >
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="font-bold text-violet-800 dark:text-violet-200">
-                {isWsdcOnly
-                  ? 'Nur offizielle WSDC-Festivals (Kategoriefilter pausiert):'
-                  : 'WSDC-Planungs-Overlay aktiv:'}
-              </span>
-
-              <div
-                id="wsdc-region-control"
-                class="inline-flex items-center gap-1 p-0.5 rounded-xl bg-wcsNavy-50 dark:bg-wcsNavy-900 border border-violet-300/60 dark:border-violet-700/60"
-              >
-                {WSDC_REGIONS.map((r) => {
-                  const active = state.wsdcRegion === r.key;
-                  return (
-                    <button
-                      key={r.key}
-                      type="button"
-                      onClick={() => {
-                        trackUmamiEvent('WSDC-Raum', { raum: r.key, modus: state.wsdcMode });
-                        onUpdateState({ wsdcRegion: r.key, wsdcCity: 'all' });
-                      }}
-                      class={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
-                        active
-                          ? 'bg-violet-600 text-white'
-                          : 'text-violet-800 dark:text-violet-200 hover:bg-violet-500/10'
-                      }`}
-                    >
-                      {r.label} ({wsdcCounts[r.key]})
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                trackUmamiEvent('WSDC-Filter', { modus: 'off' });
-                onUpdateState({ wsdcMode: 'off' });
-              }}
-              class="text-xs font-bold text-violet-700 dark:text-violet-300 hover:underline cursor-pointer"
-            >
-              Ausblenden ✕
-            </button>
-          </div>
-        )}
-
-        {/* Petrol-farbene Pro-Events-Kontextleiste (bei + Einblenden oder Nur Pro) */}
-        {state.proWorkshopMode !== 'off' && (
-          <div
-            id="pro-workshop-mode-hint"
-            class="rounded-2xl bg-teal-500/10 dark:bg-teal-500/15 border border-teal-500/40 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs"
-          >
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="font-bold text-teal-800 dark:text-teal-200">
-                {isProOnly
-                  ? `Alle Pro-Events (regional & deutschlandweit, WSDC Advanced+ · ${proWorkshopCount} aktiv, Kategoriefilter pausiert)`
-                  : `Pro-Events (regional & deutschlandweit, WSDC Advanced+) als Planungs-Overlay eingeblendet (${proWorkshopCount})`}
-              </span>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                trackUmamiEvent('DE-Workshops-Filter', { modus: 'off' });
-                onUpdateState({ proWorkshopMode: 'off' });
-              }}
-              class="text-xs font-bold text-teal-700 dark:text-teal-300 hover:underline cursor-pointer"
-            >
-              Ausblenden ✕
-            </button>
-          </div>
-        )}
 
         {/* Zeile 2: Städte-Filter (Mobil Dropdown + Desktop Pills) */}
         <div class="space-y-2">

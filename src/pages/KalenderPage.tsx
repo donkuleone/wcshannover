@@ -303,15 +303,6 @@ export function KalenderPage() {
                 ★ Jahres-Timeline (WSDC &amp; Pro)
               </button>
             </div>
-
-            {viewMode === 'timeline' && (
-              <a
-                href="/wsdc/"
-                class="text-xs font-bold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
-              >
-                Eigene WSDC- &amp; Pro-Übersicht öffnen (/wsdc/) →
-              </a>
-            )}
           </div>
 
           {viewMode === 'timeline' ? (

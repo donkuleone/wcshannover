@@ -852,8 +852,6 @@ export function renderStaticEventDetailHtml(
 
       ${(() => {
         const showHotels = shouldShowHotelSearch(ev);
-        const showTravel = showHotels || isDated;
-        if (!showTravel) return '';
         const stay = resolveHotelStayDates(ev);
         const staySub =
           showHotels && stay
@@ -884,7 +882,8 @@ export function renderStaticEventDetailHtml(
               : ''
           }
           <a class="btn" data-travel-link="bahn" href="${escapeHtml(bahnUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Bahn-Anreise" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">🚆 Bahn-Anreise (bahn.de) ↗</a>
-          <a class="btn" href="${escapeHtml(mapsDirUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Google Maps (Route)" data-umami-event-bereich="Detailseite-Anreise" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">🚗 Route (Maps) ↗</a>
+          <a class="btn" data-travel-link="maps" href="${escapeHtml(mapsPlaceUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Google Maps (Detailseite)" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">📍 Google Maps ↗</a>
+          <a class="btn" data-travel-link="route" href="${escapeHtml(mapsDirUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Google Maps (Route)" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">🚗 Route (Maps) ↗</a>
         </div>
         ${
           showHotels
@@ -944,8 +943,6 @@ export function renderStaticEventDetailHtml(
         </div>`
             : ''
         }
-        <a class="btn" href="${escapeHtml(mapsPlaceUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Google Maps (Detailseite)" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">Google Maps ↗</a>
-        <a class="btn" href="${escapeHtml(mapsDirUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Google Maps (Route)" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">Route ↗</a>
         ${externalLinksHtml}
       </div>
     </article>

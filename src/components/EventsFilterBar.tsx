@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { downloadEventsCsv } from '../lib/csv.ts';
 import {
@@ -95,9 +95,9 @@ export function EventsFilterBar({
     };
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!openInfo) return;
-    const handlePointerDown = (event: MouseEvent) => {
+    const handlePointerDown = (event: PointerEvent) => {
       const target = event.target as Node | null;
       const activeContainer =
         openInfo === 'wsdc' ? wsdcControlRef.current : proControlRef.current;
@@ -110,10 +110,10 @@ export function EventsFilterBar({
         setOpenInfo(null);
       }
     };
-    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('pointerdown', handlePointerDown);
     document.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('pointerdown', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [openInfo]);

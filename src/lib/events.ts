@@ -230,8 +230,8 @@ export interface ParseRowsOptions {
 }
 
 /**
- * Parst Tabellenzeilen (exakt 18 Basisspalten A–R plus optionale v2-Spalten S–Y:
- * land, lat, lng, wiederholung, pro, inkl_party, parent_id) in typisierte, gefilterte und sortierte WcsEvent-Einträge.
+ * Parst Tabellenzeilen (exakt 18 Basisspalten A–R plus optionale v2-Spalten S–Z:
+ * land, lat, lng, wiederholung, pro, inkl_party, parent_id, mitgliedschaft) in typisierte, gefilterte und sortierte WcsEvent-Einträge.
  */
 export function parseRowsToEvents(
   rawRows: unknown[][],
@@ -268,6 +268,7 @@ export function parseRowsToEvents(
     pro: -1,
     inklParty: -1,
     parentId: -1,
+    mitgliedschaft: -1,
   };
 
   const firstRowNormalized = rawRows[0].map((cell) => normalizeKey(cell));
@@ -313,6 +314,7 @@ export function parseRowsToEvents(
       pro: findColAny(['pro', 'proevent', 'proworkshop', 'proevents'], -1),
       inklParty: findColAny(['inklparty', 'social', 'partyinkl', 'mitparty'], -1),
       parentId: findColAny(['parentid', 'gehoertzu', 'verbundenmit', 'parent'], -1),
+      mitgliedschaft: findColAny(['mitgliedschaft', 'membership', 'mitgliedsbedingungen'], -1),
     };
   }
 
@@ -374,6 +376,8 @@ export function parseRowsToEvents(
     const inklParty: InklPartyValue = kategorie === 'party' ? '' : rawInklParty;
     const rawParentId = colMap.parentId >= 0 ? String(row[colMap.parentId] ?? '').trim() : '';
     const parentId = rawParentId && rawParentId !== id ? rawParentId : '';
+    const mitgliedschaft =
+      colMap.mitgliedschaft >= 0 ? String(row[colMap.mitgliedschaft] ?? '').trim() : '';
     const explicitCountry = colMap.land >= 0 ? String(row[colMap.land] ?? '').trim() : '';
     const countryCode = detectEventCountryCode(regionKey, rawRegionLabel, ort, explicitCountry);
     const website = String(row[colMap.website] ?? '').trim();
@@ -406,6 +410,7 @@ export function parseRowsToEvents(
       pro,
       ...(inklParty ? { inklParty } : {}),
       ...(parentId ? { parentId } : {}),
+      ...(mitgliedschaft ? { mitgliedschaft } : {}),
       website,
       anmeldung,
       wiederholung,

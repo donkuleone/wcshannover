@@ -246,6 +246,7 @@ function eventMatchesSearch(ev: WcsEvent, query: string): boolean {
     ev.veranstalter,
     ev.regionLabel,
     ev.beschreibung,
+    ev.mitgliedschaft ?? '',
     ev.preis,
     ev.uhrzeit,
     ev.kategorie,

@@ -289,6 +289,21 @@ html.dark .badge-social-internal { background: rgba(129, 140, 248, 0.18); color:
 .relation-item { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
 .relation-item a { font-weight: 700; color: var(--pink); }
 .relation-item a:hover { text-decoration: underline; }
+.membership-box {
+  margin: 1rem 0 0; padding: 0.9rem 1.05rem; border-radius: 0.95rem;
+  background: var(--bg-soft, var(--bg)); border: 1px solid var(--border);
+  border-left: 4px solid var(--pink);
+}
+.membership-box-title {
+  font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+  color: var(--text-strong); margin: 0 0 0.35rem;
+}
+.membership-box-text {
+  margin: 0; font-size: 0.88rem; line-height: 1.55; color: var(--text); white-space: pre-line;
+}
+.membership-box-note {
+  margin: 0.45rem 0 0; font-size: 0.74rem; color: var(--muted);
+}
 .site-footer {
   border-top: 1px solid var(--border); background: var(--card); padding: 1.5rem 0;
   font-size: 0.8rem; color: var(--muted);
@@ -649,6 +664,16 @@ export function renderStaticEventDetailHtml(
       </div>
 
       ${ev.beschreibung ? `<p class="desc">${escapeHtml(ev.beschreibung)}</p>` : ''}
+
+      ${
+        ev.mitgliedschaft
+          ? `<div class="membership-box" data-event-membership="true">
+        <p class="membership-box-title">🪪 Hinweise zur Mitgliedschaft</p>
+        <p class="membership-box-text">${escapeHtml(ev.mitgliedschaft)}</p>
+        <p class="membership-box-note">Angaben ohne Gewähr – maßgeblich sind die aktuelle Website, Beitragsordnung bzw. Satzung des Veranstalters.</p>
+      </div>`
+          : ''
+      }
 
       <div class="actions">
         ${externalLinksHtml}

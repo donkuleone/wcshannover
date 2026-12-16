@@ -59,6 +59,7 @@ const TRACKED_FIELDS: ReadonlyArray<{
   { field: 'pro', label: 'Pro-Event' },
   { field: 'inklParty', label: 'Inkl. Party' },
   { field: 'parentId', label: 'Verknüpftes Event' },
+  { field: 'mitgliedschaft', label: 'Mitgliedschaft' },
   { field: 'wiederholung', label: 'Wiederholung' },
 ];
 

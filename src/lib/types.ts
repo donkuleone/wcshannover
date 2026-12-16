@@ -51,6 +51,7 @@ export interface WcsEvent {
   pro: boolean;
   inklParty?: InklPartyValue;
   parentId?: string;
+  mitgliedschaft?: string;
   website: string;
   anmeldung: string;
   wiederholung: string;

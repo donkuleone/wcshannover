@@ -38,17 +38,20 @@ function CompactDescription({
   proFlag,
   parentEvent,
   childEvents = [],
+  mitgliedschaft,
 }: {
   text: string;
   wsdcFlag: 'ja' | 'nein';
   proFlag: 'ja' | 'nein';
   parentEvent?: WcsEvent | null;
   childEvents?: readonly WcsEvent[];
+  mitgliedschaft?: string;
 }) {
   const [expanded, setExpanded] = useState(false);
   const [isTruncated, setIsTruncated] = useState(false);
   const paragraphRef = useRef<HTMLParagraphElement>(null);
   const hasRelations = Boolean(parentEvent) || childEvents.length > 0;
+  const hasExtraDetails = hasRelations || Boolean(mitgliedschaft);
 
   useEffect(() => {
     const el = paragraphRef.current;
@@ -93,6 +96,15 @@ function CompactDescription({
         <p ref={paragraphRef} class={!expanded ? 'line-clamp-2' : 'whitespace-pre-line'}>
           {text}
         </p>
+      )}
+      {expanded && mitgliedschaft && (
+        <div
+          data-event-membership="true"
+          class="mt-1.5 rounded-xl bg-wcsNavy-100/80 dark:bg-wcsNavy-900/70 border border-wcsNavy-200 dark:border-slate-700 px-2.5 py-2 text-[11px] sm:text-xs text-wcsNavy-700 dark:text-slate-300 leading-relaxed"
+        >
+          <span class="font-bold text-wcsNavy-900 dark:text-white">🪪 Mitgliedschaft: </span>
+          <span class="whitespace-pre-line">{mitgliedschaft}</span>
+        </div>
       )}
       {expanded && hasRelations && (
         <div
@@ -145,11 +157,11 @@ function CompactDescription({
           })}
         </div>
       )}
-      {(isTruncated || hasRelations || expanded) && (
+      {(isTruncated || hasExtraDetails || expanded) && (
         <button
           type="button"
           onClick={handleToggle}
-          data-has-relations={hasRelations ? 'true' : undefined}
+          data-has-relations={hasExtraDetails ? 'true' : undefined}
           class="event-desc-toggle-btn mt-0.5 text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
         >
           {expanded ? 'Weniger anzeigen' : 'Mehr anzeigen'}
@@ -394,13 +406,14 @@ export function EventCard({
           </p>
         )}
 
-        {(event.beschreibung || parentEvent || childEvents.length > 0) && (
+        {(event.beschreibung || parentEvent || childEvents.length > 0 || event.mitgliedschaft) && (
           <CompactDescription
             text={event.beschreibung}
             wsdcFlag={wsdcFlag}
             proFlag={proFlag}
             parentEvent={parentEvent}
             childEvents={childEvents}
+            mitgliedschaft={event.mitgliedschaft}
           />
         )}
       </div>

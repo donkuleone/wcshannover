@@ -148,11 +148,29 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#veranstaltungen article').first()).toBeVisible();
 
-    // Regionale Highlights: Überschrift verlinkt mit ›-Kennzeichnung auf Detailseite, Google Maps & Route Links sind sichtbar
+    // Regionale Highlights: Überschrift & „Mehr Details →“-Link verlinken auf Detailseite,
+    // Aktionsleiste zeigt links „Mehr Details →“ und rechts gleich hohe „Zum Kalender“- & „Website“-Buttons
     const heroDetailLink = page.locator('a[data-hero-detail-link="true"]');
     await expect(heroDetailLink).toBeVisible();
     await expect(heroDetailLink).toHaveAttribute('href', /^\/events\/.+\/$/);
     await expect(heroDetailLink).toContainText('›');
+
+    const heroMoreDetails = page.locator('a[data-hero-more-details="true"]');
+    const heroCalBtn = page.locator('button[data-hero-calendar-btn="true"]');
+    await expect(heroMoreDetails).toBeVisible();
+    await expect(heroMoreDetails).toHaveAttribute('href', /^\/events\/.+\/$/);
+    await expect(heroMoreDetails).toContainText('Mehr Details');
+    await expect(heroCalBtn).toBeVisible();
+    const moreBox = await heroMoreDetails.boundingBox();
+    const calBox = await heroCalBtn.boundingBox();
+    expect(moreBox && calBox && moreBox.x < calBox.x).toBe(true);
+    const heroWebsiteLink = page.locator('a[data-hero-website-link="true"]');
+    if ((await heroWebsiteLink.count()) > 0) {
+      await expect(heroWebsiteLink).toBeVisible();
+      const webBox = await heroWebsiteLink.boundingBox();
+      expect(calBox && webBox && calBox.x < webBox.x).toBe(true);
+      expect(calBox && webBox && Math.abs(calBox.height - webBox.height) <= 1.5).toBe(true);
+    }
 
     const heroMapsLink = page.locator('a[data-hero-geo="maps"]');
     const heroRouteLink = page.locator('a[data-hero-geo="route"]');

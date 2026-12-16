@@ -124,9 +124,11 @@ function WhereWho({ ev, stacked = false }: { ev: WcsEvent; stacked?: boolean }) 
 
 function ActionRow({
   ev,
+  detailPath,
   onOpenCalendarMenu,
 }: {
   ev: WcsEvent;
+  detailPath: string | null;
   onOpenCalendarMenu: Props['onOpenCalendarMenu'];
 }) {
   const links = getEventLinks(ev);
@@ -135,15 +137,45 @@ function ActionRow({
   const track = (typ: 'quelle' | 'website' | 'anmeldung') =>
     trackUmamiEvent('Event-Link', { typ, bereich: 'Highlight', wsdc: wsdcFlag, pro: proFlag });
   return (
-    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-      <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
+    <div
+      data-hero-action-row="true"
+      class="flex flex-wrap items-center justify-between gap-2 pt-1"
+    >
+      <div class="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+        {detailPath && (
+          <a
+            href={detailPath}
+            data-hero-more-details="true"
+            onClick={() =>
+              trackUmamiEvent('Event-Detailseite', {
+                bereich: 'Highlight',
+                wsdc: wsdcFlag,
+                pro: proFlag,
+              })
+            }
+            class="text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
+          >
+            Mehr Details →
+          </a>
+        )}
+      </div>
+      <div class="flex flex-wrap items-center justify-end gap-1.5 text-[11px] font-semibold ml-auto">
+        <button
+          type="button"
+          data-hero-calendar-btn="true"
+          onClick={(e) => onOpenCalendarMenu(ev, 'Highlight', e.currentTarget)}
+          class="calendar-menu-btn inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 transition-colors cursor-pointer"
+        >
+          <span>Zum Kalender</span>
+          <span class="wcs-cal-chevron text-[10px]">▾</span>
+        </button>
         {links.quelle && (
           <a
             href={links.quelle}
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => track('quelle')}
-            class="text-wcsNavy-500 dark:text-slate-400 hover:text-wcsPink-500"
+            class="inline-flex items-center px-1 py-1 text-wcsNavy-500 dark:text-slate-400 hover:text-wcsPink-500 transition-colors"
           >
             Quelle ↗
           </a>
@@ -153,8 +185,9 @@ function ActionRow({
             href={links.website}
             target="_blank"
             rel="noopener noreferrer"
+            data-hero-website-link="true"
             onClick={() => track('website')}
-            class="px-2 py-0.5 rounded-lg border border-wcsNavy-200 dark:border-slate-600 bg-wcsNavy-50 dark:bg-wcsNavy-800 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500"
+            class="inline-flex items-center px-2 py-1 rounded-lg border border-wcsNavy-200 dark:border-slate-600 bg-wcsNavy-50 dark:bg-wcsNavy-800 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 transition-colors"
           >
             Website ↗
           </a>
@@ -165,20 +198,12 @@ function ActionRow({
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => track('anmeldung')}
-            class="px-2 py-0.5 rounded-lg bg-wcsPink-500 hover:bg-wcsPink-600 text-white"
+            class="inline-flex items-center px-2 py-1 rounded-lg border border-transparent bg-wcsPink-500 hover:bg-wcsPink-600 text-white transition-colors"
           >
             {getRegistrationLinkLabel(links.anmeldung)} ↗
           </a>
         )}
       </div>
-      <button
-        type="button"
-        onClick={(e) => onOpenCalendarMenu(ev, 'Highlight', e.currentTarget)}
-        class="calendar-menu-btn inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 cursor-pointer"
-      >
-        <span>Zum Kalender</span>
-        <span class="wcs-cal-chevron text-[10px]">▾</span>
-      </button>
     </div>
   );
 }
@@ -243,7 +268,7 @@ function DetailCard({
           {ev.beschreibung}
         </p>
       )}
-      <ActionRow ev={ev} onOpenCalendarMenu={onOpenCalendarMenu} />
+      <ActionRow ev={ev} detailPath={detailPath} onOpenCalendarMenu={onOpenCalendarMenu} />
     </div>
   );
 }

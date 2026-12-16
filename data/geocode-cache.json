@@ -5,6 +5,12 @@
     "query": "Am alten Markt 14, 22926 Ahrensburg",
     "updatedAt": "2026-12-15"
   },
+  "baddriburg|schützenhaus (tanzschule stüwe-weissenberg), schützenstraße 26, 33014 bad driburg": {
+    "lat": 51.734193,
+    "lng": 9.010703,
+    "query": "Schützenstraße 26, 33014 Bad Driburg",
+    "updatedAt": "2026-12-16"
+  },
   "baddriburg|tanzschule stüwe-weissenberg (schützenhaus), 33014 bad driburg": {
     "lat": 51.721793,
     "lng": 9.038215,
@@ -251,6 +257,12 @@
     "query": "Stader Str. 2, 21075 Hamburg-Harburg",
     "updatedAt": "2026-12-14"
   },
+  "hamburg|haus der jugend / tanzschule, hamburg-harburg": {
+    "lat": null,
+    "lng": null,
+    "query": "Haus der Jugend / Tanzschule, Hamburg-Harburg",
+    "updatedAt": "2026-12-16"
+  },
   "hamburg|social dance studios hamburg, stresemannstraße 374b, 22761 hamburg": {
     "lat": 53.563261,
     "lng": 9.921508,
@@ -328,6 +340,12 @@
     "lng": 9.737172,
     "query": "Lilienthalstraße 2, 30179 Hannover",
     "updatedAt": "2026-12-14"
+  },
+  "hannover|tsc in hannover e.v., lilienthalstraße 2, 30179 hannover": {
+    "lat": 52.417122,
+    "lng": 9.737172,
+    "query": "Lilienthalstraße 2, 30179 Hannover",
+    "updatedAt": "2026-12-16"
   },
   "hildesheim|adtv tanzschule bodscheller, bahnhofsplatz 7, 31134 hildesheim": {
     "lat": 52.159369,
@@ -491,6 +509,12 @@
     "query": "The Westin Warsaw Hotel, Warschau",
     "updatedAt": "2026-12-15"
   },
+  "wolfsburg|adtv tanzschule wehke, am mühlengraben 24 (schillerteich center), 38440 wolfsburg": {
+    "lat": 52.421515,
+    "lng": 10.798075,
+    "query": "Am Mühlengraben 24, 38440 Wolfsburg",
+    "updatedAt": "2026-12-16"
+  },
   "wolfsburg|adtv tanzschule wehke, wolfsburg": {
     "lat": null,
     "lng": null,
@@ -502,11 +526,5 @@
     "lng": null,
     "query": "Tanzwerk 101, Pfingstweidstrasse 101, 8005 Zürich",
     "updatedAt": "2026-12-15"
-  },
-  "hannover|tsc in hannover e.v., lilienthalstraße 2, 30179 hannover": {
-    "lat": 52.417122,
-    "lng": 9.737172,
-    "query": "Lilienthalstraße 2, 30179 Hannover",
-    "updatedAt": "2026-12-16"
   }
 }

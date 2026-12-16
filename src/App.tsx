@@ -485,51 +485,14 @@ export function App() {
               id="werkzeuge-heading"
               class="text-lg sm:text-xl font-extrabold text-wcsNavy-900 dark:text-white"
             >
-              Direkt zu Karte, Kalender, Anbieter-Vergleich &amp; BPM-Zähler
+              Direkt zu Kombi-Planer, Anbieter-Vergleich &amp; BPM-Zähler
             </h2>
           </div>
 
           <div
             id="feature-showcase"
-            class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"
+            class="grid grid-cols-1 sm:grid-cols-3 gap-3"
           >
-            <a
-              href="/karte/"
-              data-umami-event="Feature-Showcase"
-              data-umami-event-feature="karte"
-              class="group flex items-start gap-3 rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-500/60 p-3.5 sm:p-4 shadow-xs transition-all"
-            >
-              <span class="shrink-0 mt-0.5 inline-flex items-center justify-center w-9 h-9 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsPink-500">
-                <svg
-                  class="w-4.5 h-4.5"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"
-                  />
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"
-                  />
-                </svg>
-              </span>
-              <div class="min-w-0">
-                <p class="text-xs sm:text-sm font-extrabold text-wcsNavy-900 dark:text-white group-hover:text-wcsPink-500 transition-colors">
-                  Event-Karte &amp; Umkreis →
-                </p>
-                <p class="text-[11px] sm:text-xs text-wcsNavy-500 dark:text-slate-400 leading-snug mt-0.5">
-                  Regionale Events &amp; WSDC-Festivals mit Distanz-Radius und Route planen.
-                </p>
-              </div>
-            </a>
-
             <a
               href="/kalender/"
               data-umami-event="Feature-Showcase"
@@ -554,10 +517,10 @@ export function App() {
               </span>
               <div class="min-w-0">
                 <p class="text-xs sm:text-sm font-extrabold text-wcsNavy-900 dark:text-white group-hover:text-wcsPink-500 transition-colors">
-                  Kalender &amp; Jahres-Timeline →
+                  Kombi-Planer →
                 </p>
                 <p class="text-[11px] sm:text-xs text-wcsNavy-500 dark:text-slate-400 leading-snug mt-0.5">
-                  Monatsraster, WSDC-/Pro-Jahres-Timeline &amp; Event-Karte per Tab umschalten.
+                  WSDC-/Pro-Jahres-Timeline, Monatskalender &amp; Event-Karte per Tab umschalten.
                 </p>
               </div>
             </a>

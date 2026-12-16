@@ -69,20 +69,12 @@ export function Footer({ isSubpage = false }: FooterProps) {
           </span>
           <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 font-medium">
             <a
-              href="/karte/"
-              data-umami-event="Tool-Link (Footer)"
-              data-umami-event-tool="karte"
-              class="hover:text-wcsPink-500 transition-colors"
-            >
-              Event-Karte
-            </a>
-            <a
               href="/kalender/"
               data-umami-event="Tool-Link (Footer)"
               data-umami-event-tool="kalender"
               class="hover:text-wcsPink-500 transition-colors"
             >
-              Monatskalender
+              Kombi-Planer
             </a>
             <a
               href="/veranstalter/"

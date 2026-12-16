@@ -447,11 +447,14 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     // 1. Feature-Showcase, Aktionsleiste & Footer-Tool-Links auf der Startseite
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#open-organizers-link')).toHaveAttribute('href', '/veranstalter/');
-    await expect(page.locator('#feature-showcase a[href="/karte/"]')).toBeVisible();
     await expect(page.locator('#feature-showcase a[href="/kalender/"]')).toBeVisible();
+    await expect(page.locator('#feature-showcase a[href="/kalender/"]')).toContainText('Kombi-Planer');
+    await expect(page.locator('#feature-showcase a[href="/karte/"]')).toHaveCount(0);
     await expect(page.locator('#feature-showcase a[href="/wsdc/"]')).toHaveCount(0);
     await expect(page.locator('#feature-showcase a[href="/veranstalter/"]')).toBeVisible();
     await expect(page.locator('#feature-showcase a[href="/bpm/"]')).toBeVisible();
+    await expect(page.locator('#footer-tools-links a[href="/kalender/"]')).toContainText('Kombi-Planer');
+    await expect(page.locator('#footer-tools-links a[href="/karte/"]')).toHaveCount(0);
     await expect(page.locator('#footer-tools-links a[href="/wsdc/"]')).toHaveCount(0);
     await expect(page.locator('#footer-tools-links a[href="/veranstalter/"]')).toBeVisible();
     await expect(page.locator('#footer-tools-links a[href="/bpm/"]')).toBeVisible();

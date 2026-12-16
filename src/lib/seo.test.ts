@@ -219,7 +219,7 @@ describe('seo helpers (Paket 2 + WSDC Option 2)', () => {
     expect(htmlDe).toContain('data-umami-event-pro="nein"');
     expect(htmlDe).toContain('data-umami-event-titel="Swing Creation Hamburg 2027"');
     expect(htmlDe).toContain('data-umami-event="Event-Detailseite" data-umami-event-bereich="Verwandte Termine"');
-    expect(htmlDe).toContain('data-umami-event="Tool-Link (Footer)" data-umami-event-tool="karte"');
+    expect(htmlDe).toContain('data-umami-event="Tool-Link (Footer)" data-umami-event-tool="kalender">Kombi-Planer</a>');
     expect(htmlDe).toContain('id="detail-cal-btn"');
     expect(htmlDe).toContain('id="detail-cal-menu"');
     expect(htmlDe).toContain('class="btn-icon"');

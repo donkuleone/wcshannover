@@ -206,7 +206,7 @@ export function App() {
       setCalendarMenu((prev) =>
         prev && prev.event.id === event.id && prev.area === area
           ? null
-          : { event, area, anchorRect: rect },
+          : { event, area, anchorRect: rect, anchorEl },
       );
     },
     [],
@@ -480,13 +480,13 @@ export function App() {
               id="werkzeuge-heading"
               class="text-lg sm:text-xl font-extrabold text-wcsNavy-900 dark:text-white"
             >
-              Direkt zu Event-Karte, Monatskalender &amp; BPM-Zähler
+              Direkt zu Karte, Kalender, Anbieter-Vergleich &amp; BPM-Zähler
             </h2>
           </div>
 
           <div
             id="feature-showcase"
-            class="grid grid-cols-1 sm:grid-cols-3 gap-3"
+            class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"
           >
             <a
               href="/karte/"
@@ -553,6 +553,38 @@ export function App() {
                 </p>
                 <p class="text-[11px] sm:text-xs text-wcsNavy-500 dark:text-slate-400 leading-snug mt-0.5">
                   Großes Monatsraster mit Tagesdetails und Apple-/Google-Kalender-Export.
+                </p>
+              </div>
+            </a>
+
+            <a
+              href="/veranstalter/"
+              data-umami-event="Feature-Showcase"
+              data-umami-event-feature="veranstalter"
+              class="group flex items-start gap-3 rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-500/60 p-3.5 sm:p-4 shadow-xs transition-all"
+            >
+              <span class="shrink-0 mt-0.5 inline-flex items-center justify-center w-9 h-9 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsPink-500">
+                <svg
+                  class="w-4.5 h-4.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21"
+                  />
+                </svg>
+              </span>
+              <div class="min-w-0">
+                <p class="text-xs sm:text-sm font-extrabold text-wcsNavy-900 dark:text-white group-hover:text-wcsPink-500 transition-colors">
+                  Anbieter &amp; Konditionen →
+                </p>
+                <p class="text-[11px] sm:text-xs text-wcsNavy-500 dark:text-slate-400 leading-snug mt-0.5">
+                  Vereine &amp; Tanzschulen der Region inkl. Mitgliedschafts-Konditionen vergleichen.
                 </p>
               </div>
             </a>

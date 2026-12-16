@@ -27,6 +27,7 @@ import {
   isDachCountryCode,
   resolveEventCountryCode,
 } from './geo.ts';
+import { getOrganizerAnchorHref } from './organizers.ts';
 import {
   buildEventSlug,
   buildSingleEventDetailJsonLd,
@@ -715,6 +716,7 @@ export function renderStaticEventDetailHtml(
         <div class="membership-box-body">
           ${ev.mitgliedschaft ? `<p class="membership-box-text">${escapeHtml(ev.mitgliedschaft)}</p>` : ''}
           ${sourcesHtml}
+          <p class="membership-box-sources"><a href="${escapeHtml(getOrganizerAnchorHref(ev.veranstalter))}" data-umami-event="Anbieter-Vergleich" data-umami-event-position="Detailseite">Alle Anbieter &amp; Konditionen vergleichen →</a></p>
           <p class="membership-box-note">Angaben ohne Gewähr – maßgeblich sind die aktuelle Website, Beitragsordnung bzw. Satzung des Veranstalters.</p>
         </div>
       </details>`;
@@ -764,6 +766,7 @@ export function renderStaticEventDetailHtml(
         <div class="footer-tools">
           <a href="/karte/" data-umami-event="Tool-Link (Footer)" data-umami-event-tool="karte">Event-Karte</a>
           <a href="/kalender/" data-umami-event="Tool-Link (Footer)" data-umami-event-tool="kalender">Monatskalender</a>
+          <a href="/veranstalter/" data-umami-event="Tool-Link (Footer)" data-umami-event-tool="veranstalter">Anbieter &amp; Konditionen</a>
           <a href="/bpm/" data-umami-event="Tool-Link (Footer)" data-umami-event-tool="bpm">BPM-Zähler</a>
         </div>
       </div>

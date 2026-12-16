@@ -58,6 +58,7 @@ function buildStaticRegionalHtmlSnapshot(events: readonly WcsEvent[]): string {
       <ul>
         <li><a href="/karte/">Interaktive Event-Karte &amp; Umkreisplanung</a> – Partys, Kurse, Workshops und WSDC-Festivals nach Entfernung ab Hannover mit Routenplanung.</li>
         <li><a href="/kalender/">Monatskalender &amp; Terminplanung</a> – Alle Termine im Monatsraster mit Tagesdetails und Export für Apple &amp; Google Kalender.</li>
+        <li><a href="/veranstalter/">Vereine, Tanzschulen &amp; Konditionen im Vergleich</a> – Alle regionalen WCS-Anbieter rund um Hannover inklusive Mitgliedschafts-Konditionen und offiziellen Quellen.</li>
         <li><a href="/bpm/">West Coast Swing BPM-Zähler</a> – Tap-Tempo per Touch oder Leertaste inklusive WCS-Tempo-Zonen.</li>
       </ul>
     </section>
@@ -181,6 +182,7 @@ export default defineConfig({
         bpm: path.resolve(process.cwd(), 'bpm/index.html'),
         karte: path.resolve(process.cwd(), 'karte/index.html'),
         kalender: path.resolve(process.cwd(), 'kalender/index.html'),
+        veranstalter: path.resolve(process.cwd(), 'veranstalter/index.html'),
       },
     },
   },

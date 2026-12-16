@@ -17,6 +17,7 @@ import {
   getParentEvent,
   isProEvent,
 } from '../lib/filter.ts';
+import { getOrganizerAnchorHref } from '../lib/organizers.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
 import { buildEventPermalink, shareEvent } from '../lib/share.ts';
 import type { WcsEvent } from '../lib/types.ts';
@@ -41,6 +42,7 @@ function CompactDescription({
   childEvents = [],
   mitgliedschaft,
   mitgliedschaftQuelle,
+  veranstalter,
 }: {
   text: string;
   wsdcFlag: 'ja' | 'nein';
@@ -49,6 +51,7 @@ function CompactDescription({
   childEvents?: readonly WcsEvent[];
   mitgliedschaft?: string;
   mitgliedschaftQuelle?: string;
+  veranstalter?: string;
 }) {
   const [expanded, setExpanded] = useState(false);
   const [isTruncated, setIsTruncated] = useState(false);
@@ -129,6 +132,17 @@ function CompactDescription({
               ))}
             </div>
           )}
+          <div class="pt-0.5">
+            <a
+              href={getOrganizerAnchorHref(veranstalter)}
+              onClick={() =>
+                trackUmamiEvent('Anbieter-Vergleich', { position: 'Event-Card' })
+              }
+              class="inline-flex items-center gap-1 text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
+            >
+              Alle Anbieter &amp; Konditionen vergleichen →
+            </a>
+          </div>
         </div>
       )}
       {expanded && hasRelations && (
@@ -444,6 +458,7 @@ export function EventCard({
             childEvents={childEvents}
             mitgliedschaft={event.mitgliedschaft}
             mitgliedschaftQuelle={event.mitgliedschaftQuelle}
+            veranstalter={event.veranstalter}
           />
         )}
       </div>

@@ -10,6 +10,7 @@ export interface ActiveCalendarMenu {
   event: WcsEvent;
   area: CalendarArea;
   anchorRect: DOMRect;
+  anchorEl?: HTMLElement;
 }
 
 interface CalendarExportMenuProps {
@@ -28,9 +29,11 @@ export function CalendarExportMenu({ menu, onClose }: CalendarExportMenuProps) {
     };
     const onPointerDown = (e: MouseEvent) => {
       const target = e.target as Node | null;
-      if (menuRef.current && target && !menuRef.current.contains(target)) {
-        onClose();
-      }
+      if (!target) return;
+      if (menuRef.current?.contains(target)) return;
+      if (menu.anchorEl?.contains(target)) return;
+      if (target instanceof Element && target.closest('.calendar-menu-btn')) return;
+      onClose();
     };
     const onScrollOrResize = () => onClose();
 

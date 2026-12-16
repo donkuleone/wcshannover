@@ -85,6 +85,14 @@ export function Footer({ isSubpage = false }: FooterProps) {
               Monatskalender
             </a>
             <a
+              href="/veranstalter/"
+              data-umami-event="Tool-Link (Footer)"
+              data-umami-event-tool="veranstalter"
+              class="hover:text-wcsPink-500 transition-colors"
+            >
+              Anbieter &amp; Konditionen
+            </a>
+            <a
               href="/bpm/"
               data-umami-event="Tool-Link (Footer)"
               data-umami-event-tool="bpm"

@@ -108,7 +108,7 @@ export function KalenderPage() {
       setCalendarMenu((prev) =>
         prev && prev.event.id === event.id && prev.area === area
           ? null
-          : { event, area, anchorRect: rect },
+          : { event, area, anchorRect: rect, anchorEl },
       );
     },
     [],

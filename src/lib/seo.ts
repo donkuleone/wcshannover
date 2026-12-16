@@ -410,6 +410,7 @@ export function buildSitemapXml(events: readonly WcsEvent[], todayIso: string): 
     { loc: `${base}/`, changefreq: 'daily', priority: '1.0' },
     { loc: `${base}/karte/`, changefreq: 'daily', priority: '0.9' },
     { loc: `${base}/kalender/`, changefreq: 'daily', priority: '0.9' },
+    { loc: `${base}/veranstalter/`, changefreq: 'weekly', priority: '0.85' },
     { loc: `${base}/bpm/`, changefreq: 'monthly', priority: '0.8' },
   ];
 

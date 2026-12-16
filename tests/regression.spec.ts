@@ -159,11 +159,16 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       /google\.com\/maps\/dir\/\?api=1&destination=/,
     );
 
-    // Zum Kalender Menü öffnen & schließen
-    await page.locator('#veranstaltungen .calendar-menu-btn').first().click();
+    // Zum Kalender Menü öffnen, per zweitem Klick wieder schließen & per Escape schließen
+    const firstCalBtn = page.locator('#veranstaltungen .calendar-menu-btn').first();
+    await firstCalBtn.click();
     await expect(page.locator('#calendar-export-menu')).toBeVisible();
     await expect(page.locator('#calendar-export-menu')).toContainText('Apple Kalender (.ics)');
     await expect(page.locator('#calendar-export-menu')).toContainText('Google Kalender ↗');
+    await firstCalBtn.click();
+    await expect(page.locator('#calendar-export-menu')).toHaveCount(0);
+    await firstCalBtn.click();
+    await expect(page.locator('#calendar-export-menu')).toBeVisible();
     await expect(async () => {
       await page.keyboard.press('Escape');
       await expect(page.locator('#calendar-export-menu')).toHaveCount(0, { timeout: 500 });
@@ -381,11 +386,14 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     const pageErrors: string[] = [];
     page.on('pageerror', (err) => pageErrors.push(err.message));
 
-    // 1. Feature-Showcase & Footer-Tool-Links auf der Startseite
+    // 1. Feature-Showcase, Aktionsleiste & Footer-Tool-Links auf der Startseite
     await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#open-organizers-link')).toHaveAttribute('href', '/veranstalter/');
     await expect(page.locator('#feature-showcase a[href="/karte/"]')).toBeVisible();
     await expect(page.locator('#feature-showcase a[href="/kalender/"]')).toBeVisible();
+    await expect(page.locator('#feature-showcase a[href="/veranstalter/"]')).toBeVisible();
     await expect(page.locator('#feature-showcase a[href="/bpm/"]')).toBeVisible();
+    await expect(page.locator('#footer-tools-links a[href="/veranstalter/"]')).toBeVisible();
     await expect(page.locator('#footer-tools-links a[href="/bpm/"]')).toBeVisible();
 
     // 2. Standalone BPM-Zähler (/bpm/)
@@ -439,6 +447,26 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       innerWidth: window.innerWidth,
     }));
     expect(calOverflow.scrollWidth).toBeLessThanOrEqual(calOverflow.innerWidth);
+
+    // 5. Standalone Anbieter & Konditionen (/veranstalter/)
+    await page.goto('/veranstalter/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      'https://www.wcs-hannover.de/veranstalter/',
+    );
+    await expect(page.locator('h1')).toContainText('Vereine, Tanzschulen');
+    await expect(page.locator('[data-organizer-card="true"]').first()).toBeVisible({
+      timeout: 10_000,
+    });
+    const totalOrgCards = await page.locator('[data-organizer-card="true"]').count();
+    expect(totalOrgCards).toBeGreaterThan(3);
+    await page.locator('#organizer-search-filter').fill('Kressler');
+    await expect(page.locator('[data-organizer-card="true"]')).toHaveCount(1);
+    const orgOverflow = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    }));
+    expect(orgOverflow.scrollWidth).toBeLessThanOrEqual(orgOverflow.innerWidth);
 
     expect(pageErrors).toEqual([]);
   });
@@ -1136,8 +1164,8 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       .getAttribute('href');
     expect(detailHref).toBeTruthy();
 
-    // 2. Eigenständige Unterseiten (/karte/, /kalender/, /bpm/): header-subpage Logo + identischer Theme-Umschalter
-    for (const path of ['/karte/', '/kalender/', '/bpm/']) {
+    // 2. Eigenständige Unterseiten (/karte/, /kalender/, /veranstalter/, /bpm/): header-subpage Logo + identischer Theme-Umschalter
+    for (const path of ['/karte/', '/kalender/', '/veranstalter/', '/bpm/']) {
       await page.goto(path, { waitUntil: 'domcontentloaded' });
       const subLogo = page.locator('header [data-logo-variant="header-subpage"]');
       await expect(subLogo).toBeVisible();

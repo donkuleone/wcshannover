@@ -38,6 +38,19 @@ import {
   isIndexableEventPage,
 } from './seo.ts';
 import { buildEventSharePayload } from './share.ts';
+import {
+  buildBahnDeUrl,
+  buildBookingComUrl,
+  buildGoogleHotelsUrl,
+  buildWsdcPointsLookupUrl,
+  buildWsdcRegistryUrl,
+  classifyTicketStatus,
+  parseLocationDetails,
+  parseTrainerList,
+  parseVideoLink,
+  resolveHotelStayDates,
+  shouldShowHotelSearch,
+} from './travel.ts';
 import type { WcsEvent } from './types.ts';
 
 function escapeHtml(str: string): string {
@@ -340,6 +353,75 @@ html.dark .badge-social-internal { background: rgba(129, 140, 248, 0.18); color:
 }
 .membership-box-sources a { font-weight: 700; color: var(--pink); }
 .membership-box-sources a:hover { text-decoration: underline; }
+.badge-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.badge-ticket {
+  display: inline-flex; align-items: center; padding: 0.22rem 0.65rem; border-radius: 9999px;
+  font-size: 0.72rem; font-weight: 700; border: 1px solid transparent;
+}
+.badge-ticket-positive { background: rgba(16, 185, 129, 0.14); color: #047857; border-color: rgba(16, 185, 129, 0.32); }
+html.dark .badge-ticket-positive { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+.badge-ticket-warning { background: rgba(245, 158, 11, 0.16); color: #b45309; border-color: rgba(245, 158, 11, 0.35); }
+html.dark .badge-ticket-warning { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
+.badge-ticket-danger { background: rgba(239, 68, 68, 0.14); color: #b91c1c; border-color: rgba(239, 68, 68, 0.32); }
+html.dark .badge-ticket-danger { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+.badge-ticket-neutral { background: var(--card-soft); color: var(--text-strong); border-color: var(--border); }
+.facts-box {
+  margin: 0 0 1.25rem; padding: 0.9rem 1rem; border-radius: 1rem;
+  background: var(--card-soft); border: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 0.75rem;
+}
+.facts-row { display: flex; flex-direction: column; gap: 0.35rem; }
+.facts-label {
+  font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.chip-list { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.trainer-chip {
+  display: inline-flex; align-items: center; gap: 0.25rem;
+  padding: 0.28rem 0.65rem; border-radius: 9999px;
+  font-size: 0.78rem; font-weight: 600;
+  background: var(--card); border: 1px solid var(--border); color: var(--text-strong);
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.trainer-chip:hover { border-color: var(--wsdc); color: var(--wsdc-text); }
+.fact-chip {
+  display: inline-flex; align-items: center;
+  padding: 0.24rem 0.6rem; border-radius: 9999px;
+  font-size: 0.76rem; font-weight: 600;
+  background: var(--card); border: 1px solid var(--border); color: var(--text);
+}
+.facts-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.fact-link-pill {
+  display: inline-flex; align-items: center; gap: 0.3rem;
+  padding: 0.35rem 0.75rem; border-radius: 0.75rem;
+  font-size: 0.78rem; font-weight: 700;
+  background: var(--card); border: 1px solid var(--border); color: var(--text-strong);
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.fact-link-pill:hover { border-color: var(--pink); color: var(--pink); }
+.fact-link-wsdc { border-color: rgba(124, 58, 237, 0.35); color: var(--wsdc-text); }
+.fact-link-wsdc:hover { border-color: var(--wsdc); color: var(--wsdc-text); }
+.travel-box {
+  margin: 0 0 1.35rem; padding: 1rem 1.1rem; border-radius: 1rem;
+  background: var(--card-soft); border: 1px solid var(--border);
+}
+.travel-box-head {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+  gap: 0.4rem; margin-bottom: 0.7rem;
+}
+.travel-box-title {
+  margin: 0; font-size: 0.85rem; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.04em; color: var(--text-strong);
+}
+.travel-box-sub { font-size: 0.76rem; font-weight: 600; color: var(--muted); }
+.travel-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.btn-hotel-official {
+  background: var(--wsdc); border-color: var(--wsdc); color: #ffffff;
+}
+.btn-hotel-official:hover { background: #6d28d9; border-color: #6d28d9; color: #ffffff; }
+.travel-box-note {
+  margin: 0.6rem 0 0; font-size: 0.73rem; color: var(--muted);
+}
 .membership-box-note {
   margin: 0.45rem 0 0; font-size: 0.74rem; color: var(--muted);
 }
@@ -616,12 +698,19 @@ export function renderStaticEventDetailHtml(
 
     <article class="card${isWsdc ? ' card-wsdc' : isProWorkshop ? ' card-pro' : ''}">
       <div class="badge-row">
-        <span class="badge" style="background:${escapeHtml(badgeColor)}">${escapeHtml(badgeLabel)}</span>
-        ${
-          getInklPartyLabel(ev.inklParty)
-            ? `<span class="${ev.inklParty === 'offen' ? 'badge-social-open' : 'badge-social-internal'}" title="${escapeHtml(getInklPartyTooltip(ev.inklParty))}">${escapeHtml(getInklPartyLabel(ev.inklParty))}</span>`
-            : ''
-        }
+        <div class="badge-group">
+          <span class="badge" style="background:${escapeHtml(badgeColor)}">${escapeHtml(badgeLabel)}</span>
+          ${
+            getInklPartyLabel(ev.inklParty)
+              ? `<span class="${ev.inklParty === 'offen' ? 'badge-social-open' : 'badge-social-internal'}" title="${escapeHtml(getInklPartyTooltip(ev.inklParty))}">${escapeHtml(getInklPartyLabel(ev.inklParty))}</span>`
+              : ''
+          }
+          ${(() => {
+            const ticketBadge = classifyTicketStatus(ev.ticketStatus);
+            if (!ticketBadge) return '';
+            return `<span class="badge-ticket badge-ticket-${ticketBadge.tone}" data-event-ticket-status="true">${escapeHtml(ticketBadge.label)}</span>`;
+          })()}
+        </div>
         ${ev.regionLabel ? `<span class="region-pill">${escapeHtml(ev.regionLabel)}</span>` : ''}
       </div>
 
@@ -690,9 +779,120 @@ export function renderStaticEventDetailHtml(
         </div>`
             : ''
         }
+        ${
+          ev.anmeldungModus
+            ? `<div class="meta-item" data-event-partner-mode="true">
+          <span class="meta-label">Anmeldung (Solo / Paar)</span>
+          <span class="meta-value">${escapeHtml(ev.anmeldungModus)}</span>
+        </div>`
+            : ''
+        }
       </div>
 
+      ${(() => {
+        const trainers = parseTrainerList(ev.trainer);
+        const locationTags = parseLocationDetails(ev.locationDetails);
+        const videoLink = parseVideoLink(ev.videoUrl);
+        const wsdcRegistryUrl = buildWsdcRegistryUrl(ev);
+        if (
+          trainers.length === 0 &&
+          locationTags.length === 0 &&
+          !videoLink &&
+          !wsdcRegistryUrl
+        ) {
+          return '';
+        }
+        const wsdcPointsUrl = buildWsdcPointsLookupUrl();
+        const trainersHtml =
+          trainers.length > 0
+            ? `<div class="facts-row" data-event-trainers="true">
+          <span class="facts-label">${isWsdc || isProWorkshop ? 'Gast-Pros &amp; Trainer-Lineup' : 'Trainer:innen'}</span>
+          <div class="chip-list">
+            ${trainers
+              .map(
+                (name) =>
+                  `<a class="trainer-chip" href="${escapeHtml(wsdcPointsUrl)}" target="_blank" rel="noopener noreferrer" title="WSDC-Punkte von ${escapeHtml(name)} in der Points Registry nachschlagen" data-umami-event="WSDC-Points (Trainer)" data-umami-event-trainer="${escapeHtml(name)}">${escapeHtml(name)} <span aria-hidden="true">↗</span></a>`,
+              )
+              .join('')}
+          </div>
+        </div>`
+            : '';
+        const locationHtml =
+          locationTags.length > 0
+            ? `<div class="facts-row" data-event-location-details="true">
+          <span class="facts-label">Location-Details</span>
+          <div class="chip-list">
+            ${locationTags.map((tag) => `<span class="fact-chip">${escapeHtml(tag)}</span>`).join('')}
+          </div>
+        </div>`
+            : '';
+        const quickLinksHtml =
+          wsdcRegistryUrl || videoLink
+            ? `<div class="facts-links">
+            ${
+              wsdcRegistryUrl
+                ? `<a class="fact-link-pill fact-link-wsdc" data-wsdc-registry-link="true" href="${escapeHtml(wsdcRegistryUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="WSDC-Registry" data-umami-event-bereich="Detailseite">★ WSDC-Registry ↗</a>`
+                : ''
+            }
+            ${
+              videoLink
+                ? `<a class="fact-link-pill" data-event-video-link="true" href="${escapeHtml(videoLink.url)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Video" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">▶ ${escapeHtml(videoLink.label)} ↗</a>`
+                : ''
+            }
+          </div>`
+            : '';
+        return `<section class="facts-box" aria-label="Auf einen Blick" data-event-facts="true">
+        ${trainersHtml}
+        ${locationHtml}
+        ${quickLinksHtml}
+      </section>`;
+      })()}
+
       ${ev.beschreibung ? `<p class="desc">${escapeHtml(ev.beschreibung)}</p>` : ''}
+
+      ${(() => {
+        const showHotels = shouldShowHotelSearch(ev);
+        const showTravel = showHotels || isDated;
+        if (!showTravel) return '';
+        const stay = resolveHotelStayDates(ev);
+        const staySub =
+          showHotels && stay
+            ? `${formatEventDateDisplay({ datum: stay.checkIn, endDatum: stay.checkOut })} (${stay.nights} ${stay.nights === 1 ? 'Nacht' : 'Nächte'})`
+            : '';
+        const bahnUrl = buildBahnDeUrl(ev);
+        const googleHotelsUrl = showHotels ? buildGoogleHotelsUrl(ev) : '';
+        const bookingUrl = showHotels ? buildBookingComUrl(ev) : '';
+        return `<section class="travel-box" aria-labelledby="travel-heading" data-event-travel="true">
+        <div class="travel-box-head">
+          <h2 id="travel-heading" class="travel-box-title">${showHotels ? 'Anreise &amp; Übernachtung' : 'Anreise'}</h2>
+          ${staySub ? `<span class="travel-box-sub">${escapeHtml(staySub)}</span>` : ''}
+        </div>
+        <div class="travel-actions">
+          ${
+            ev.hotelUrl
+              ? `<a class="btn btn-hotel-official" data-hotel-link="official" href="${escapeHtml(ev.hotelUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Hotel-Link" data-umami-event-typ="offiziell" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">🏨 Event-Hotel buchen ↗</a>`
+              : ''
+          }
+          ${
+            googleHotelsUrl
+              ? `<a class="btn" data-hotel-link="google-hotels" href="${escapeHtml(googleHotelsUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Hotel-Link" data-umami-event-typ="google-hotels" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">Google Hotels ↗</a>`
+              : ''
+          }
+          ${
+            bookingUrl
+              ? `<a class="btn" data-hotel-link="booking" href="${escapeHtml(bookingUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Hotel-Link" data-umami-event-typ="booking" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">Booking.com ↗</a>`
+              : ''
+          }
+          <a class="btn" data-travel-link="bahn" href="${escapeHtml(bahnUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Bahn-Anreise" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">🚆 Bahn-Anreise (bahn.de) ↗</a>
+          <a class="btn" href="${escapeHtml(mapsDirUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Google Maps (Route)" data-umami-event-bereich="Detailseite-Anreise" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">🚗 Route (Maps) ↗</a>
+        </div>
+        ${
+          showHotels
+            ? '<p class="travel-box-note">Neutrale, cookie-freie Direktlinks – automatisch vorbefüllt mit Datum &amp; Zielort.</p>'
+            : ''
+        }
+      </section>`;
+      })()}
 
       ${(() => {
         const membershipSources = parseMembershipSources(ev.mitgliedschaftQuelle);

@@ -5,12 +5,12 @@ Diese Datei ist die verbindliche **Single Source of Truth** für alle automatisi
 ## 1. Ziel-Sheet & Schreibregeln (`gsheets`-CLI)
 * **Google Sheet:** „WCS Region Hannover Events“ · Spreadsheet-ID: `1o-Ch6CUqoTkhTzzBKp9yQPDUae_hh8_sQsfkmf4Atv0`
 * **Tabellenblatt:** `Events`
-* **Spaltenumfang:** 18 Basisspalten `A–R` plus `V` (`wiederholung`), `W` (`pro`), `X` (`inkl_party`), `Y` (`parent_id`), `Z` (`mitgliedschaft`) und `AA` (`mitgliedschaft_quelle`).
+* **Spaltenumfang:** 18 Basisspalten `A–R` plus `V` (`wiederholung`), `W` (`pro`), `X` (`inkl_party`), `Y` (`parent_id`), `Z` (`mitgliedschaft`), `AA` (`mitgliedschaft_quelle`) sowie `AB–AG` (`hotel_url`, `trainer`, `ticket_status`, `video_url`, `anmeldung_modus`, `location_details`).
 * **Technische Spalten:** `T`/`U` (`lat`/`lng`) **immer leer lassen** (werden vom Sync-Skript gepflegt). `S` (`land`) optional ISO-2-Code (`DE`, `AT`, `CH`, …) oder leer lassen.
-* **Direkt schreiben & Sortier-Schutz:** Alle Änderungen direkt und ohne Rückfrage im Tabellenblatt `Events` durchführen (neue Zeilen in `A–R` sowie ggf. `V–AA` anhängen, bestehende gezielt in `A–R` und `V–AA` aktualisieren). **Niemals** Teilbereiche (z. B. nur `A–R`) umsortieren, da sonst `S–AA` zeilenweise versetzt werden – falls überhaupt sortiert wird, immer alle Spalten `A–AA` gemeinsam bewegen.
+* **Direkt schreiben & Sortier-Schutz:** Alle Änderungen direkt und ohne Rückfrage im Tabellenblatt `Events` durchführen (neue Zeilen in `A–R` sowie ggf. `V–AG` anhängen, bestehende gezielt in `A–R` und `V–AG` aktualisieren). **Niemals** Teilbereiche (z. B. nur `A–R`) umsortieren, da sonst `S–AG` zeilenweise versetzt werden – falls überhaupt sortiert wird, immer alle Spalten `A–AG` gemeinsam bewegen.
 * **Ausschlüsse (strikt):** `bailaspot.com` sowie offensichtliche Test-, Entwurfs- oder Staging-URLs (z. B. `/test-`, `/staging`, `/draft`, `/demo`) und rohe PDF-Exporte (`format=pdf`) **vollständig exkludieren** (niemals in `quelle`, `website` oder `anmeldung` verwenden).
 
-## 2. Spaltendefinitionen (`Events`, Spalten A–AA)
+## 2. Spaltendefinitionen (`Events`, Spalten A–AG)
 * **A (`status`):**
   * `aktiv` für alle online gefundenen und verifizierten Einträge (auch neu verifizierte Einträge aus `prüfen` oder `noinfo`).
   * `noinfo` für bestehende `aktiv`-Einträge ohne auffindbare aktuelle Informationen.
@@ -46,6 +46,12 @@ Diese Datei ist die verbindliche **Single Source of Truth** für alle automatisi
   * **Entweder-Oder-Duplikatregel:** Existiert bereits eine offene Party-Kindzeile mit `parent_id`, das Eltern-Event nicht zusätzlich auf `inkl_party = offen` setzen (leer lassen oder `teilnehmer`), damit im Tab `Partys` keine Doppelanzeige entsteht.
 * **Z (`mitgliedschaft`):** Kompakte, verifizierte Rahmenbedingungen für Angebote, die eine Vereins- oder Tanzschul-Mitgliedschaft voraussetzen — z. B. Monatsbeitrag/Abostufen, **Ermäßigungen für Schüler:innen, Studierende & Auszubildende** (sofern in Beitragsordnung/AGB/Website belegt), ggf. Gäste-Einzelpreis/Aufnahmegebühr, Mindestlaufzeit und Kündigungsfrist laut offizieller Website, AGB, Beitragsordnung oder Vereinssatzung. Nur belegbare Fakten eintragen, niemals raten; bei offenen Einmal-Events ohne Mitgliedschaftspflicht immer leer lassen! **Effizienzregel:** Pro Veranstalter nur einmal recherchieren; existiert für denselben Veranstalter bereits ein ausgefüllter Wert in Spalte Z/AA, diesen direkt für weitere Kurse/Termine desselben Veranstalters übernehmen und bestehende Einträge nur bei konkretem Anlass (z. B. neuer Beitragsordnung) erneut prüfen.
 * **AA (`mitgliedschaft_quelle`):** Eine oder mehrere per ` | ` getrennte offizielle `https://`-Quellen-URLs für die Angaben in Spalte Z (z. B. Beitragsordnung, Satzung, AGB). Nur eintragen, wenn Spalte Z gefüllt ist!
+* **AB (`hotel_url`):** Optionaler direkter Buchungs- oder Kontingent-Link (`https://`) zum offiziellen Event-Hotel (insbesondere bei WSDC- & Pro-Events). Wird auf der Detailseite als hervorgehobener Button `🏨 Event-Hotel buchen ↗` über den automatisch generierten Google-Hotels- & Booking.com-Links angezeigt.
+* **AC (`trainer`):** Optionale kommagetrennte Liste der Gast-Pros / Trainer:innen (z. B. `Maxence Martin, Virginie Grondin, Browly Adjavon`). Nur belegte Namen eintragen; auf der Detailseite als kompakte Tag-Liste mit Link zur WSDC-Points-Suche gerendert.
+* **AD (`ticket_status`):** Optionaler, aktuell belegter Ticket- & Role-Balance-Status (Dropdown: `Early Bird`, `Verfügbar`, `Warteliste Follower`, `Warteliste Leader`, `Warteliste`, `Restplätze`, `Abendkasse`, `Ausverkauft`; Freitext möglich). Bei veraltetem Status aktualisieren oder leeren.
+* **AE (`video_url`):** Optionaler `https://`-Link zu einem offiziellen Aftermovie oder einer Pro-Show (z. B. YouTube / Vimeo) für die „Vibe“-Vorschau als dezenter Link ohne Embed.
+* **AF (`anmeldung_modus`):** Optionaler Hinweis zu Solo- vs. Paar-Anmeldung bei Kursen & Workshops (Dropdown: `Ohne Partner möglich`, `Paarweise Anmeldung`, `Solo & Paar`).
+* **AG (`location_details`):** Optionale kompakte Location-Fakten, getrennt durch ` | ` (z. B. `Parkett | Kostenlose Parkplätze | Klimaanlage`). Nur belegte Angaben eintragen!
 
 ## 3. Redaktioneller Mikro-Content (`beschreibung`, Spalte M)
 Informativer, gut lesbarer Text auf Deutsch **ohne Markdown und ohne Aufzählungszeichen** — echter Mehrwert gegenüber knappen Veranstalter- oder WSDC-Listen, ohne Datum/Uhrzeit/Adresse/Preis aus `B/C/D/I/K` stumpf zu wiederholen.

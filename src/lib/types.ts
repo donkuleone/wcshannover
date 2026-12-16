@@ -58,6 +58,12 @@ export interface WcsEvent {
   parentId?: string;
   mitgliedschaft?: string;
   mitgliedschaftQuelle?: string;
+  hotelUrl?: string;
+  trainer?: string;
+  ticketStatus?: string;
+  videoUrl?: string;
+  anmeldungModus?: string;
+  locationDetails?: string;
   website: string;
   anmeldung: string;
   wiederholung: string;

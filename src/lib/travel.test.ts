@@ -1,0 +1,234 @@
+import { describe, expect, it } from 'vitest';
+import { renderStaticEventDetailHtml } from './eventPageTemplate.ts';
+import { parseRowsToEvents } from './events.ts';
+import {
+  addDaysIso,
+  buildBahnDeUrl,
+  buildBookingComUrl,
+  buildGoogleHotelsUrl,
+  buildWsdcRegistryUrl,
+  classifyTicketStatus,
+  parseLocationDetails,
+  parseTrainerList,
+  parseVideoLink,
+  resolveHotelStayDates,
+  shouldShowHotelSearch,
+} from './travel.ts';
+import type { WcsEvent } from './types.ts';
+
+function makeEvent(overrides: Partial<WcsEvent> = {}): WcsEvent {
+  return {
+    id: 'test-evt-1',
+    status: 'aktiv',
+    datum: '2027-07-09',
+    endDatum: '2027-07-11',
+    uhrzeit: 'ab 18:00 Uhr',
+    titel: 'Summer Swing Festival',
+    kategorie: 'festival',
+    region: 'hamburg',
+    regionLabel: 'Hamburg · ~150 km',
+    distanceKm: 150,
+    countryCode: 'DE',
+    ort: 'Hotel Hafen Hamburg, Seewartenstraße 9, 20459 Hamburg',
+    veranstalter: 'Swing Team Hamburg',
+    preis: 'ab 140 €',
+    quelle: 'https://www.worldsdc.com/events/summer-swing/',
+    beschreibung: 'Großes internationales Festival mit starkem Pro-Lineup.',
+    hinzugefuegt_am: '2026-12-16',
+    wsdc: true,
+    pro: false,
+    website: 'https://example.com/summer-swing',
+    anmeldung: 'https://example.com/summer-swing/register',
+    wiederholung: '',
+    lat: 53.5461,
+    lng: 9.9661,
+    ...overrides,
+  };
+}
+
+describe('travel & enrichment helpers', () => {
+  it('calculates hotel check-in/check-out for multi-day and single-day events', () => {
+    expect(addDaysIso('2027-07-09', 1)).toBe('2027-07-10');
+    expect(resolveHotelStayDates({ datum: '2027-07-09', endDatum: '2027-07-11' })).toEqual({
+      checkIn: '2027-07-09',
+      checkOut: '2027-07-11',
+      nights: 2,
+    });
+    expect(resolveHotelStayDates({ datum: '2027-07-09', endDatum: '' })).toEqual({
+      checkIn: '2027-07-09',
+      checkOut: '2027-07-10',
+      nights: 1,
+    });
+    expect(resolveHotelStayDates({ datum: '', endDatum: '' })).toBeNull();
+  });
+
+  it('shows hotel search for WSDC, Pro, multi-day, >50km or explicit hotelUrl, but not local weekly classes', () => {
+    expect(shouldShowHotelSearch(makeEvent())).toBe(true);
+    expect(
+      shouldShowHotelSearch(
+        makeEvent({
+          wsdc: false,
+          pro: false,
+          kategorie: 'kurs',
+          datum: '',
+          endDatum: '',
+          distanceKm: 0,
+          hotelUrl: '',
+        }),
+      ),
+    ).toBe(false);
+    expect(
+      shouldShowHotelSearch(
+        makeEvent({
+          wsdc: false,
+          pro: false,
+          kategorie: 'party',
+          datum: '2027-05-01',
+          endDatum: '',
+          distanceKm: 0,
+        }),
+      ),
+    ).toBe(false);
+    expect(
+      shouldShowHotelSearch(
+        makeEvent({
+          wsdc: false,
+          pro: false,
+          kategorie: 'workshop',
+          datum: '2027-05-01',
+          endDatum: '',
+          distanceKm: 65,
+        }),
+      ),
+    ).toBe(true);
+  });
+
+  it('builds neutral, cookie-free deep-links for Google Hotels, Booking.com, and bahn.de', () => {
+    const ev = makeEvent();
+    const googleHotels = buildGoogleHotelsUrl(ev);
+    expect(googleHotels).toContain('https://www.google.com/travel/hotels?');
+    expect(googleHotels).toContain('checkin=2027-07-09');
+    expect(googleHotels).toContain('checkout=2027-07-11');
+    expect(googleHotels).toContain('Hamburg');
+
+    const booking = buildBookingComUrl(ev);
+    expect(booking).toContain('https://www.booking.com/searchresults.de.html?');
+    expect(booking).toContain('ss=Hamburg');
+    expect(booking).toContain('checkin=2027-07-09');
+    expect(booking).toContain('checkout=2027-07-11');
+    expect(booking).not.toContain('aid=');
+
+    const bahn = buildBahnDeUrl(ev);
+    expect(bahn).toContain('https://www.bahn.de/buchung/fahrplan/suche#');
+    expect(bahn).toContain('z=Hamburg');
+    expect(bahn).toContain('hd=2027-07-09T12%3A00%3A00');
+  });
+
+  it('strips country suffix from city name in bahn.de and Booking.com URLs', () => {
+    const ev = makeEvent({
+      region: 'wien',
+      regionLabel: 'Wien (AT) · ~780 km',
+      countryCode: 'AT',
+    });
+    expect(buildBahnDeUrl(ev)).toContain('z=Wien');
+    expect(buildBookingComUrl(ev)).toContain('ss=Wien');
+  });
+
+  it('resolves WSDC registry URL only for WSDC events', () => {
+    expect(buildWsdcRegistryUrl({ wsdc: false, quelle: 'https://www.worldsdc.com/events/' })).toBe(
+      '',
+    );
+    expect(
+      buildWsdcRegistryUrl({ wsdc: true, quelle: 'https://www.worldsdc.com/events/summer-swing/' }),
+    ).toBe('https://www.worldsdc.com/events/summer-swing/');
+    expect(buildWsdcRegistryUrl({ wsdc: true, quelle: 'https://example.com' })).toBe(
+      'https://www.worldsdc.com/events/',
+    );
+  });
+
+  it('parses trainers, location details, video links, and ticket statuses', () => {
+    expect(parseTrainerList('Maxence Martin, Virginie Grondin; maxence martin | Browly')).toEqual([
+      'Maxence Martin',
+      'Virginie Grondin',
+      'Browly',
+    ]);
+    expect(parseLocationDetails('Parkett | Kostenlose Parkplätze · Klimaanlage')).toEqual([
+      'Parkett',
+      'Kostenlose Parkplätze',
+      'Klimaanlage',
+    ]);
+    expect(parseVideoLink('https://youtu.be/dQw4w9WgXcQ')).toEqual({
+      url: 'https://youtu.be/dQw4w9WgXcQ',
+      label: 'Aftermovie / Video auf YouTube',
+      platform: 'youtube',
+    });
+    expect(parseVideoLink('not-a-url')).toBeNull();
+    expect(classifyTicketStatus('Early Bird')).toEqual({ label: 'Early Bird', tone: 'positive' });
+    expect(classifyTicketStatus('Warteliste Follower')).toEqual({
+      label: 'Warteliste Follower',
+      tone: 'warning',
+    });
+    expect(classifyTicketStatus('Ausverkauft')).toEqual({ label: 'Ausverkauft', tone: 'danger' });
+    expect(classifyTicketStatus('')).toBeNull();
+  });
+
+  it('parses columns AB–AG in parseRowsToEvents', () => {
+    const header = [
+      'status', 'datum', 'enddatum', 'uhrzeit', 'titel', 'kategorie', 'region',
+      'regionLabel', 'ort', 'veranstalter', 'preis', 'quelle', 'beschreibung',
+      'id', 'hinzugefuegt_am', 'wsdc', 'website', 'anmeldung', 'land', 'lat',
+      'lng', 'wiederholung', 'pro', 'inkl_party', 'parent_id', 'mitgliedschaft',
+      'mitgliedschaft_quelle', 'hotel_url', 'trainer', 'ticket_status',
+      'video_url', 'anmeldung_modus', 'location_details',
+    ];
+    const row = [
+      'aktiv', '2027-07-09', '2027-07-11', 'ab 18:00 Uhr', 'Summer Swing', 'festival', 'hamburg',
+      'Hamburg · ~150 km', 'Hotel Hafen Hamburg', 'Swing Team', 'ab 140 €',
+      'https://www.worldsdc.com/events/', 'Tolles Festival.', 'sum-2027', '2026-12-16', 'ja',
+      'https://example.com', 'https://example.com/reg', 'DE', '', '', '', '', '', '', '', '',
+      'https://hotel.example.com/wcs', 'Maxence Martin, Virginie Grondin', 'Warteliste Follower',
+      'https://www.youtube.com/watch?v=abc123', 'Ohne Partner möglich', 'Parkett | Klimaanlage',
+    ];
+
+    const events = parseRowsToEvents([header, row], { todayIso: '2026-12-16' });
+    expect(events).toHaveLength(1);
+    expect(events[0].hotelUrl).toBe('https://hotel.example.com/wcs');
+    expect(events[0].trainer).toBe('Maxence Martin, Virginie Grondin');
+    expect(events[0].ticketStatus).toBe('Warteliste Follower');
+    expect(events[0].videoUrl).toBe('https://www.youtube.com/watch?v=abc123');
+    expect(events[0].anmeldungModus).toBe('Ohne Partner möglich');
+    expect(events[0].locationDetails).toBe('Parkett | Klimaanlage');
+  });
+
+  it('renders facts box, ticket status, and travel/hotel box on static detail pages', () => {
+    const ev = makeEvent({
+      hotelUrl: 'https://hotel.example.com/kontingent',
+      trainer: 'Maxence Martin, Virginie Grondin',
+      ticketStatus: 'Warteliste Follower',
+      videoUrl: 'https://www.youtube.com/watch?v=abc123',
+      anmeldungModus: 'Ohne Partner möglich',
+      locationDetails: 'Parkett | Klimaanlage',
+    });
+    const html = renderStaticEventDetailHtml(ev, [ev]);
+
+    expect(html).toContain('data-event-ticket-status="true"');
+    expect(html).toContain('Warteliste Follower');
+    expect(html).toContain('data-event-partner-mode="true"');
+    expect(html).toContain('Ohne Partner möglich');
+    expect(html).toContain('data-event-trainers="true"');
+    expect(html).toContain('https://points.worldsdc.com/lookup2020');
+    expect(html).toContain('Maxence Martin');
+    expect(html).toContain('data-event-location-details="true"');
+    expect(html).toContain('Klimaanlage');
+    expect(html).toContain('data-wsdc-registry-link="true"');
+    expect(html).toContain('data-event-video-link="true"');
+    expect(html).toContain('Aftermovie / Video auf YouTube');
+    expect(html).toContain('data-event-travel="true"');
+    expect(html).toContain('Anreise &amp; Übernachtung');
+    expect(html).toContain('data-hotel-link="official"');
+    expect(html).toContain('Event-Hotel buchen');
+    expect(html).toContain('data-hotel-link="google-hotels"');
+    expect(html).toContain('data-hotel-link="booking"');
+    expect(html).toContain('data-travel-link="bahn"');
+  });
+});

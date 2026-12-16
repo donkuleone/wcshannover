@@ -61,6 +61,12 @@ const TRACKED_FIELDS: ReadonlyArray<{
   { field: 'parentId', label: 'Verknüpftes Event' },
   { field: 'mitgliedschaft', label: 'Mitgliedschaft' },
   { field: 'mitgliedschaftQuelle', label: 'Mitgliedschafts-Quelle' },
+  { field: 'hotelUrl', label: 'Event-Hotel' },
+  { field: 'trainer', label: 'Trainer / Pros' },
+  { field: 'ticketStatus', label: 'Ticket-Status' },
+  { field: 'videoUrl', label: 'Video / Aftermovie' },
+  { field: 'anmeldungModus', label: 'Anmeldung (Solo/Paar)' },
+  { field: 'locationDetails', label: 'Location-Details' },
   { field: 'wiederholung', label: 'Wiederholung' },
 ];
 

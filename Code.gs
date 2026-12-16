@@ -16,7 +16,9 @@ const EVENT_HEADERS = [
   'status', 'datum', 'enddatum', 'uhrzeit', 'titel', 'kategorie', 'region',
   'regionLabel', 'ort', 'veranstalter', 'preis', 'quelle',
   'beschreibung', 'id', 'hinzugefuegt_am', 'wsdc', 'website', 'anmeldung',
-  'land', 'lat', 'lng', 'wiederholung', 'pro'
+  'land', 'lat', 'lng', 'wiederholung', 'pro', 'inkl_party', 'parent_id',
+  'mitgliedschaft', 'mitgliedschaft_quelle', 'hotel_url', 'trainer',
+  'ticket_status', 'video_url', 'anmeldung_modus', 'location_details'
 ];
 
 const WHATSAPP_HEADERS = [

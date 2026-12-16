@@ -309,6 +309,12 @@ export function parseRowsToEvents(
     parentId: -1,
     mitgliedschaft: -1,
     mitgliedschaftQuelle: -1,
+    hotelUrl: -1,
+    trainer: -1,
+    ticketStatus: -1,
+    videoUrl: -1,
+    anmeldungModus: -1,
+    locationDetails: -1,
   };
 
   const firstRowNormalized = rawRows[0].map((cell) => normalizeKey(cell));
@@ -357,6 +363,18 @@ export function parseRowsToEvents(
       mitgliedschaft: findColAny(['mitgliedschaft', 'membership', 'mitgliedsbedingungen'], -1),
       mitgliedschaftQuelle: findColAny(
         ['mitgliedschaftquelle', 'mitgliedschafturl', 'mitgliedschaftlink', 'membershipsource'],
+        -1,
+      ),
+      hotelUrl: findColAny(['hotelurl', 'eventhotel', 'hotel', 'hotellink'], -1),
+      trainer: findColAny(['trainer', 'pros', 'gastpros', 'lineup', 'teachers', 'instructors'], -1),
+      ticketStatus: findColAny(['ticketstatus', 'statusinfo', 'rolebalance', 'ticketsstatus'], -1),
+      videoUrl: findColAny(['videourl', 'aftermovie', 'video', 'youtube'], -1),
+      anmeldungModus: findColAny(
+        ['anmeldungmodus', 'partnermodus', 'partner', 'anmeldeart', 'solopaar'],
+        -1,
+      ),
+      locationDetails: findColAny(
+        ['locationdetails', 'venueinfos', 'locationinfos', 'ausstattung', 'boden'],
         -1,
       ),
     };
@@ -426,6 +444,17 @@ export function parseRowsToEvents(
       colMap.mitgliedschaftQuelle >= 0
         ? String(row[colMap.mitgliedschaftQuelle] ?? '').trim()
         : '';
+    const rawHotelUrl = colMap.hotelUrl >= 0 ? String(row[colMap.hotelUrl] ?? '').trim() : '';
+    const hotelUrl = isValidHttpUrl(rawHotelUrl) ? rawHotelUrl : '';
+    const trainer = colMap.trainer >= 0 ? String(row[colMap.trainer] ?? '').trim() : '';
+    const ticketStatus =
+      colMap.ticketStatus >= 0 ? String(row[colMap.ticketStatus] ?? '').trim() : '';
+    const rawVideoUrl = colMap.videoUrl >= 0 ? String(row[colMap.videoUrl] ?? '').trim() : '';
+    const videoUrl = isValidHttpUrl(rawVideoUrl) ? rawVideoUrl : '';
+    const anmeldungModus =
+      colMap.anmeldungModus >= 0 ? String(row[colMap.anmeldungModus] ?? '').trim() : '';
+    const locationDetails =
+      colMap.locationDetails >= 0 ? String(row[colMap.locationDetails] ?? '').trim() : '';
     const explicitCountry = colMap.land >= 0 ? String(row[colMap.land] ?? '').trim() : '';
     const countryCode = detectEventCountryCode(regionKey, rawRegionLabel, ort, explicitCountry);
     const website = String(row[colMap.website] ?? '').trim();
@@ -460,6 +489,12 @@ export function parseRowsToEvents(
       ...(parentId ? { parentId } : {}),
       ...(mitgliedschaft ? { mitgliedschaft } : {}),
       ...(mitgliedschaftQuelle ? { mitgliedschaftQuelle } : {}),
+      ...(hotelUrl ? { hotelUrl } : {}),
+      ...(trainer ? { trainer } : {}),
+      ...(ticketStatus ? { ticketStatus } : {}),
+      ...(videoUrl ? { videoUrl } : {}),
+      ...(anmeldungModus ? { anmeldungModus } : {}),
+      ...(locationDetails ? { locationDetails } : {}),
       website,
       anmeldung,
       wiederholung,

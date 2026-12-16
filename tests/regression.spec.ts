@@ -575,6 +575,24 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await page.goto(deWsdcHref!, { waitUntil: 'domcontentloaded' });
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index, follow');
     await expect(page.locator('.badge')).toContainText('★ WSDC-Festival');
+    await expect(page.locator('[data-wsdc-registry-link="true"]')).toBeVisible();
+    await expect(page.locator('[data-wsdc-registry-link="true"]')).toHaveAttribute(
+      'href',
+      /worldsdc\.com/,
+    );
+    await expect(page.locator('[data-event-travel="true"]')).toBeVisible();
+    await expect(page.locator('[data-hotel-link="google-hotels"]')).toHaveAttribute(
+      'href',
+      /google\.com\/travel\/hotels/,
+    );
+    await expect(page.locator('[data-hotel-link="booking"]')).toHaveAttribute(
+      'href',
+      /booking\.com\/searchresults/,
+    );
+    await expect(page.locator('[data-travel-link="bahn"]')).toHaveAttribute(
+      'href',
+      /bahn\.de\/buchung\/fahrplan\/suche/,
+    );
     const wsdcDeLdText = await page.locator('script[type="application/ld+json"]').first().innerText();
     const wsdcDeLd = JSON.parse(wsdcDeLdText) as { '@graph': Array<Record<string, unknown>> };
     expect(wsdcDeLd['@graph'].some((n) => n['@type'] === 'DanceEvent')).toBe(true);

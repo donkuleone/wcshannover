@@ -20,6 +20,13 @@ import {
 import { getOrganizerAnchorHref } from '../lib/organizers.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
 import { buildEventPermalink, shareEvent } from '../lib/share.ts';
+import {
+  buildWsdcPointsLookupUrl,
+  classifyTicketStatus,
+  parseLocationDetails,
+  parseTrainerList,
+  parseVideoLink,
+} from '../lib/travel.ts';
 import type { WcsEvent } from '../lib/types.ts';
 import type { CalendarArea } from './CalendarExportMenu.tsx';
 
@@ -43,6 +50,11 @@ function CompactDescription({
   mitgliedschaft,
   mitgliedschaftQuelle,
   veranstalter,
+  trainer,
+  anmeldungModus,
+  locationDetails,
+  videoUrl,
+  hotelUrl,
 }: {
   text: string;
   wsdcFlag: 'ja' | 'nein';
@@ -52,14 +64,28 @@ function CompactDescription({
   mitgliedschaft?: string;
   mitgliedschaftQuelle?: string;
   veranstalter?: string;
+  trainer?: string;
+  anmeldungModus?: string;
+  locationDetails?: string;
+  videoUrl?: string;
+  hotelUrl?: string;
 }) {
   const [expanded, setExpanded] = useState(false);
   const [isTruncated, setIsTruncated] = useState(false);
   const paragraphRef = useRef<HTMLParagraphElement>(null);
   const membershipSources = parseMembershipSources(mitgliedschaftQuelle);
+  const trainers = parseTrainerList(trainer);
+  const locationTags = parseLocationDetails(locationDetails);
+  const videoLink = parseVideoLink(videoUrl);
+  const hasEnrichmentInfo =
+    trainers.length > 0 ||
+    Boolean(anmeldungModus) ||
+    locationTags.length > 0 ||
+    Boolean(videoLink) ||
+    Boolean(hotelUrl);
   const hasMembershipInfo = Boolean(mitgliedschaft) || membershipSources.length > 0;
   const hasRelations = Boolean(parentEvent) || childEvents.length > 0;
-  const hasExtraDetails = hasRelations || hasMembershipInfo;
+  const hasExtraDetails = hasRelations || hasMembershipInfo || hasEnrichmentInfo;
 
   useEffect(() => {
     const el = paragraphRef.current;
@@ -104,6 +130,86 @@ function CompactDescription({
         <p ref={paragraphRef} class={!expanded ? 'line-clamp-2' : 'whitespace-pre-line'}>
           {text}
         </p>
+      )}
+      {expanded && hasEnrichmentInfo && (
+        <div
+          data-event-enrichment="true"
+          class="mt-1.5 rounded-xl bg-wcsNavy-100/80 dark:bg-wcsNavy-900/70 border border-wcsNavy-200 dark:border-slate-700 px-2.5 py-2 text-[11px] sm:text-xs text-wcsNavy-700 dark:text-slate-300 space-y-1.5"
+        >
+          {trainers.length > 0 && (
+            <div class="flex flex-wrap items-center gap-1" data-event-trainers="true">
+              <span class="font-bold text-wcsNavy-900 dark:text-white mr-0.5">
+                {wsdcFlag === 'ja' || proFlag === 'ja' ? 'Pros:' : 'Trainer:innen:'}
+              </span>
+              {trainers.map((name) => (
+                <a
+                  key={name}
+                  href={buildWsdcPointsLookupUrl()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={`WSDC-Punkte von ${name} nachschlagen`}
+                  onClick={() => trackUmamiEvent('WSDC-Points (Trainer)', { trainer: name })}
+                  class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 font-semibold text-wcsNavy-800 dark:text-slate-200 hover:border-violet-500 hover:text-violet-700 dark:hover:text-violet-300 transition-colors"
+                >
+                  {name} <span aria-hidden="true">↗</span>
+                </a>
+              ))}
+            </div>
+          )}
+          {anmeldungModus && (
+            <div data-event-partner-mode="true">
+              <span class="font-bold text-wcsNavy-900 dark:text-white">Anmeldung: </span>
+              <span>{anmeldungModus}</span>
+            </div>
+          )}
+          {locationTags.length > 0 && (
+            <div class="flex flex-wrap items-center gap-1" data-event-location-details="true">
+              <span class="font-bold text-wcsNavy-900 dark:text-white mr-0.5">Location:</span>
+              {locationTags.map((tag) => (
+                <span
+                  key={tag}
+                  class="inline-flex items-center px-1.5 py-0.5 rounded-full bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+          )}
+          {(hotelUrl || videoLink) && (
+            <div class="flex flex-wrap items-center gap-2 pt-0.5">
+              {hotelUrl && (
+                <a
+                  href={hotelUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() =>
+                    trackUmamiEvent('Hotel-Link', { typ: 'offiziell', wsdc: wsdcFlag, pro: proFlag })
+                  }
+                  class="font-semibold text-violet-700 dark:text-violet-300 hover:underline"
+                >
+                  🏨 Event-Hotel ↗
+                </a>
+              )}
+              {videoLink && (
+                <a
+                  href={videoLink.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() =>
+                    trackUmamiEvent('Event-Video', {
+                      bereich: 'Liste',
+                      wsdc: wsdcFlag,
+                      pro: proFlag,
+                    })
+                  }
+                  class="font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
+                >
+                  ▶ {videoLink.label} ↗
+                </a>
+              )}
+            </div>
+          )}
+        </div>
       )}
       {expanded && hasMembershipInfo && (
         <div
@@ -378,6 +484,26 @@ export function EventCard({
               {inklPartyLabel}
             </span>
           )}
+          {(() => {
+            const ticketBadge = classifyTicketStatus(event.ticketStatus);
+            if (!ticketBadge) return null;
+            const toneClass =
+              ticketBadge.tone === 'positive'
+                ? 'bg-emerald-500/15 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300 border-emerald-500/30'
+                : ticketBadge.tone === 'warning'
+                  ? 'bg-amber-500/15 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300 border-amber-500/35'
+                  : ticketBadge.tone === 'danger'
+                    ? 'bg-red-500/15 text-red-700 dark:bg-red-500/20 dark:text-red-300 border-red-500/30'
+                    : 'bg-wcsNavy-100 text-wcsNavy-700 dark:bg-wcsNavy-900 dark:text-slate-300 border-wcsNavy-200 dark:border-slate-700';
+            return (
+              <span
+                data-event-ticket-status="true"
+                class={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 border ${toneClass}`}
+              >
+                {ticketBadge.label}
+              </span>
+            );
+          })()}
           <span class="text-xs sm:text-[13px] font-semibold text-wcsPink-600 dark:text-wcsPink-400">
             {formatEventDateDisplay(event)}
             {event.uhrzeit ? ` · ${event.uhrzeit}` : ''}
@@ -449,7 +575,12 @@ export function EventCard({
           parentEvent ||
           childEvents.length > 0 ||
           event.mitgliedschaft ||
-          event.mitgliedschaftQuelle) && (
+          event.mitgliedschaftQuelle ||
+          event.trainer ||
+          event.anmeldungModus ||
+          event.locationDetails ||
+          event.videoUrl ||
+          event.hotelUrl) && (
           <CompactDescription
             text={event.beschreibung}
             wsdcFlag={wsdcFlag}
@@ -459,6 +590,11 @@ export function EventCard({
             mitgliedschaft={event.mitgliedschaft}
             mitgliedschaftQuelle={event.mitgliedschaftQuelle}
             veranstalter={event.veranstalter}
+            trainer={event.trainer}
+            anmeldungModus={event.anmeldungModus}
+            locationDetails={event.locationDetails}
+            videoUrl={event.videoUrl}
+            hotelUrl={event.hotelUrl}
           />
         )}
       </div>

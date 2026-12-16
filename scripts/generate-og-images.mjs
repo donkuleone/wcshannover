@@ -108,6 +108,21 @@ const CARDS = [
         <div class="bpm-zone">Klassischer WCS-Groove</div>
       </div>`,
   },
+  {
+    file: 'wsdc.png',
+    kicker: 'WSDC & PRO-EVENTS JAHRESÜBERSICHT',
+    title: 'WSDC Festivals & WCS Pro-Workshops 2027',
+    subtitle: 'Alle WSDC-Registry-Events in Deutschland, DACH & Europa sowie kuratierte Pro-Workshops kompakt nach Monaten – mit Überschneidungs-Check.',
+    pills: ['DE · DACH · Europa', '★ WSDC', '★ Pro-Events', 'Überschneidungs-Check'],
+    url: 'www.wcs-hannover.de/wsdc/',
+    visual: `
+      <div class="visual-card">
+        <div class="mini-row"><span class="dot violet"></span><span>🇩🇪 German Open · WSDC</span><span class="tag violet-tag">WSDC</span></div>
+        <div class="mini-row"><span class="dot blue"></span><span>🇩🇪 Chaos Swing · Dresden</span><span class="tag">Pro</span></div>
+        <div class="mini-row"><span class="dot violet"></span><span>🇦🇹 SwingVester · Wels</span><span class="tag violet-tag">WSDC</span></div>
+        <div class="mini-row"><span class="dot amber"></span><span>⚡ Wochenend-Überschneidung</span><span class="tag">Check</span></div>
+      </div>`,
+  },
 ];
 
 function renderCardHtml(card) {

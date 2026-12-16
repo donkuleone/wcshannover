@@ -1,0 +1,506 @@
+import {
+  eventMatchesWsdcRegion,
+  getEventDateSpan,
+  isProEvent,
+} from './filter.ts';
+import { resolveEventCountryCode } from './geo.ts';
+import { getCleanCityName } from './travel.ts';
+import type { WcsEvent, WsdcRegion } from './types.ts';
+
+const MONTH_NAMES_DE = [
+  'Januar',
+  'Februar',
+  'März',
+  'April',
+  'Mai',
+  'Juni',
+  'Juli',
+  'August',
+  'September',
+  'Oktober',
+  'November',
+  'Dezember',
+] as const;
+
+const WEEKDAY_SHORT_DE = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'] as const;
+
+export type TimelineTypeFilter = 'all' | 'wsdc' | 'pro';
+
+export interface TimelineFilterState {
+  type: TimelineTypeFilter;
+  region: WsdcRegion;
+  year: number | 'all';
+  search: string;
+}
+
+export const DEFAULT_TIMELINE_FILTER: TimelineFilterState = {
+  type: 'all',
+  region: 'dach',
+  year: 'all',
+  search: '',
+};
+
+export interface TimelineDateBadge {
+  dateText: string;
+  weekdayText: string;
+}
+
+export interface TimelineConflictPeer {
+  id: string;
+  titel: string;
+  city: string;
+  countryCode: string;
+  countryFlag: string;
+  wsdc: boolean;
+  pro: boolean;
+}
+
+export interface TimelineConflictInfo {
+  peers: TimelineConflictPeer[];
+}
+
+export interface TimelineEventItem {
+  event: WcsEvent;
+  countryCode: string;
+  countryFlag: string;
+  countryName: string;
+  city: string;
+  dateBadge: TimelineDateBadge;
+  conflict: TimelineConflictInfo | null;
+}
+
+export interface TimelineMonthGroup {
+  monthKey: string;
+  year: number;
+  monthIndex: number;
+  label: string;
+  shortLabel: string;
+  items: TimelineEventItem[];
+  wsdcCount: number;
+  proCount: number;
+  conflictCount: number;
+}
+
+const MONTH_SHORT_DE = [
+  'Jan',
+  'Feb',
+  'Mär',
+  'Apr',
+  'Mai',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Okt',
+  'Nov',
+  'Dez',
+] as const;
+
+const COUNTRY_NAMES_DE: Record<string, string> = {
+  DE: 'Deutschland',
+  AT: 'Österreich',
+  CH: 'Schweiz',
+  FR: 'Frankreich',
+  GB: 'Vereinigtes Königreich',
+  UK: 'Vereinigtes Königreich',
+  NL: 'Niederlande',
+  BE: 'Belgien',
+  PL: 'Polen',
+  CZ: 'Tschechien',
+  HU: 'Ungarn',
+  SE: 'Schweden',
+  NO: 'Norwegen',
+  FI: 'Finnland',
+  DK: 'Dänemark',
+  IE: 'Irland',
+  ES: 'Spanien',
+  PT: 'Portugal',
+  IT: 'Italien',
+  SI: 'Slowenien',
+  BG: 'Bulgarien',
+  LU: 'Luxemburg',
+  SK: 'Slowakei',
+  HR: 'Kroatien',
+  RO: 'Rumänien',
+  GR: 'Griechenland',
+  EE: 'Estland',
+  LV: 'Lettland',
+  LT: 'Litauen',
+  EU: 'Europa',
+};
+
+/**
+ * Wandelt einen ISO-2-Ländercode (inkl. 'UK' -> 'GB' und 'EU') in die passende Flaggen-Emoji um.
+ */
+export function getCountryFlag(countryCode: string): string {
+  const raw = String(countryCode || '').trim().toUpperCase();
+  if (!raw) return '🌍';
+  if (raw === 'EU') return '🇪🇺';
+  const iso = raw === 'UK' ? 'GB' : raw;
+  if (!/^[A-Z]{2}$/.test(iso)) return '🌍';
+  const base = 0x1f1e6;
+  return String.fromCodePoint(base + iso.charCodeAt(0) - 65, base + iso.charCodeAt(1) - 65);
+}
+
+/**
+ * Liefert den deutschen Ländernamen zu einem ISO-2-Code.
+ */
+export function getCountryNameDe(countryCode: string): string {
+  const raw = String(countryCode || '').trim().toUpperCase();
+  return COUNTRY_NAMES_DE[raw] || raw || 'Europa';
+}
+
+/**
+ * Prüft, ob ein Event für die WSDC- & Pro-Event-Jahresübersicht relevant ist:
+ * datiert (YYYY-MM-DD) und entweder WSDC-Festival oder redaktionell verifiziertes Pro-Event.
+ */
+export function isTimelineEligibleEvent(
+  ev: Pick<WcsEvent, 'datum' | 'wsdc' | 'pro'>,
+): boolean {
+  if (!ev.datum || !/^\d{4}-\d{2}-\d{2}$/.test(ev.datum)) return false;
+  return Boolean(ev.wsdc || isProEvent(ev));
+}
+
+function parseIsoUtc(isoDate: string): Date | null {
+  const match = String(isoDate || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return null;
+  const d = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+function formatUtcIso(date: Date): string {
+  const y = date.getUTCFullYear();
+  const m = String(date.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(date.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+/**
+ * Ordnet ein Datum (Fr, Sa oder So) dem Samstag desselben Wochenendes (YYYY-MM-DD) zu.
+ * Für Mo–Do wird null zurückgegeben.
+ */
+export function getWeekendKey(isoDate: string): string | null {
+  const d = parseIsoUtc(isoDate);
+  if (!d) return null;
+  const day = d.getUTCDay();
+  if (day === 5) {
+    d.setUTCDate(d.getUTCDate() + 1);
+    return formatUtcIso(d);
+  }
+  if (day === 6) {
+    return formatUtcIso(d);
+  }
+  if (day === 0) {
+    d.setUTCDate(d.getUTCDate() - 1);
+    return formatUtcIso(d);
+  }
+  return null;
+}
+
+/**
+ * Erzeugt alle Überschneidungs-Schlüssel für ein Event:
+ * - exakte Kalendertage (`d:YYYY-MM-DD`)
+ * - berührte Wochenenden (`w:YYYY-MM-DD`, normiert auf den Samstag)
+ */
+export function getEventOverlapKeys(ev: Pick<WcsEvent, 'datum' | 'endDatum'>): Set<string> {
+  const keys = new Set<string>();
+  const span = getEventDateSpan(ev);
+  for (const iso of span) {
+    keys.add(`d:${iso}`);
+    const wk = getWeekendKey(iso);
+    if (wk) keys.add(`w:${wk}`);
+  }
+  return keys;
+}
+
+/**
+ * Erkennt Termin- und Wochenend-Überschneidungen innerhalb einer Liste sichtbarer Timeline-Events.
+ */
+export function detectTimelineConflicts(
+  events: readonly WcsEvent[],
+): Map<string, TimelineConflictInfo> {
+  const bucketMap = new Map<string, number[]>();
+  const eventKeys: Array<Set<string>> = [];
+
+  for (let i = 0; i < events.length; i++) {
+    const keys = getEventOverlapKeys(events[i]);
+    eventKeys.push(keys);
+    for (const key of keys) {
+      let list = bucketMap.get(key);
+      if (!list) {
+        list = [];
+        bucketMap.set(key, list);
+      }
+      list.push(i);
+    }
+  }
+
+  const conflicts = new Map<string, TimelineConflictInfo>();
+
+  for (let i = 0; i < events.length; i++) {
+    const peerIndices = new Set<number>();
+    for (const key of eventKeys[i]) {
+      const indices = bucketMap.get(key);
+      if (!indices || indices.length < 2) continue;
+      for (const idx of indices) {
+        if (idx !== i) peerIndices.add(idx);
+      }
+    }
+
+    if (peerIndices.size === 0) continue;
+
+    const sortedPeers = Array.from(peerIndices)
+      .sort((a, b) => a - b)
+      .map((idx) => {
+        const peer = events[idx];
+        const cc = resolveEventCountryCode(peer);
+        return {
+          id: peer.id,
+          titel: peer.titel,
+          city: getCleanCityName(peer),
+          countryCode: cc,
+          countryFlag: getCountryFlag(cc),
+          wsdc: peer.wsdc,
+          pro: isProEvent(peer),
+        };
+      });
+
+    conflicts.set(events[i].id, { peers: sortedPeers });
+  }
+
+  return conflicts;
+}
+
+/**
+ * Formatiert den kompakten Datums-Block einer Timeline-Zeile (z. B. `22.–24.01.` + `Fr–So`).
+ */
+export function formatTimelineDateBadge(
+  ev: Pick<WcsEvent, 'datum' | 'endDatum'>,
+): TimelineDateBadge {
+  const start = parseIsoUtc(ev.datum);
+  if (!start) return { dateText: ev.datum || '—', weekdayText: '' };
+
+  const sd = String(start.getUTCDate()).padStart(2, '0');
+  const sm = String(start.getUTCMonth() + 1).padStart(2, '0');
+  const sDay = WEEKDAY_SHORT_DE[start.getUTCDay()];
+
+  if (ev.endDatum && ev.endDatum > ev.datum) {
+    const end = parseIsoUtc(ev.endDatum);
+    if (end) {
+      const ed = String(end.getUTCDate()).padStart(2, '0');
+      const em = String(end.getUTCMonth() + 1).padStart(2, '0');
+      const eDay = WEEKDAY_SHORT_DE[end.getUTCDay()];
+      const dateText =
+        start.getUTCMonth() === end.getUTCMonth() &&
+        start.getUTCFullYear() === end.getUTCFullYear()
+          ? `${sd}.–${ed}.${sm}.`
+          : `${sd}.${sm}.–${ed}.${em}.`;
+      return {
+        dateText,
+        weekdayText: `${sDay}–${eDay}`,
+      };
+    }
+  }
+
+  return {
+    dateText: `${sd}.${sm}.`,
+    weekdayText: sDay,
+  };
+}
+
+/**
+ * Liefert alle Jahre, für die passende Timeline-Events vorliegen (aufsteigend sortiert).
+ */
+export function getAvailableTimelineYears(
+  events: readonly WcsEvent[],
+  region?: WsdcRegion,
+  type?: TimelineTypeFilter,
+): number[] {
+  const years = new Set<number>();
+  for (const ev of events) {
+    if (!isTimelineEligibleEvent(ev)) continue;
+    if (type === 'wsdc' && !ev.wsdc) continue;
+    if (type === 'pro' && !isProEvent(ev)) continue;
+    if (region && !eventMatchesWsdcRegion(ev, region)) continue;
+    const year = Number(ev.datum.slice(0, 4));
+    if (Number.isFinite(year)) years.add(year);
+  }
+  return Array.from(years).sort((a, b) => a - b);
+}
+
+function eventMatchesTimelineSearch(ev: WcsEvent, query: string): boolean {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  const cc = resolveEventCountryCode(ev);
+  const haystack = [
+    ev.titel,
+    ev.ort,
+    ev.regionLabel,
+    ev.veranstalter,
+    ev.trainer ?? '',
+    ev.ticketStatus ?? '',
+    cc,
+    getCountryNameDe(cc),
+  ]
+    .join(' ')
+    .toLowerCase();
+  return haystack.includes(q);
+}
+
+/**
+ * Filtert und sortiert alle WSDC- & Pro-Events für die Jahres-Timeline.
+ */
+export function filterTimelineEvents(
+  events: readonly WcsEvent[],
+  filter: TimelineFilterState,
+): WcsEvent[] {
+  return events
+    .filter((ev) => {
+      if (!isTimelineEligibleEvent(ev)) return false;
+      if (filter.type === 'wsdc' && !ev.wsdc) return false;
+      if (filter.type === 'pro' && !isProEvent(ev)) return false;
+      if (!eventMatchesWsdcRegion(ev, filter.region)) return false;
+      if (filter.year !== 'all' && Number(ev.datum.slice(0, 4)) !== filter.year) return false;
+      if (filter.search && !eventMatchesTimelineSearch(ev, filter.search)) return false;
+      return true;
+    })
+    .sort((a, b) => {
+      const byStart = a.datum.localeCompare(b.datum);
+      if (byStart !== 0) return byStart;
+      const byEnd = (a.endDatum || a.datum).localeCompare(b.endDatum || b.datum);
+      if (byEnd !== 0) return byEnd;
+      return a.titel.localeCompare(b.titel, 'de');
+    });
+}
+
+/**
+ * Gruppiert gefilterte Timeline-Events nach Monaten (YYYY-MM) inkl. Überschneidungserkennung.
+ */
+export function groupTimelineEventsByMonth(
+  events: readonly WcsEvent[],
+): TimelineMonthGroup[] {
+  const conflicts = detectTimelineConflicts(events);
+  const groupMap = new Map<string, TimelineMonthGroup>();
+
+  for (const ev of events) {
+    const match = ev.datum.match(/^(\d{4})-(\d{2})-\d{2}$/);
+    if (!match) continue;
+    const year = Number(match[1]);
+    const monthIndex = Number(match[2]) - 1;
+    const monthKey = `${match[1]}-${match[2]}`;
+
+    let group = groupMap.get(monthKey);
+    if (!group) {
+      group = {
+        monthKey,
+        year,
+        monthIndex,
+        label: `${MONTH_NAMES_DE[monthIndex] ?? match[2]} ${year}`,
+        shortLabel: `${MONTH_SHORT_DE[monthIndex] ?? match[2]} ${String(year).slice(-2)}`,
+        items: [],
+        wsdcCount: 0,
+        proCount: 0,
+        conflictCount: 0,
+      };
+      groupMap.set(monthKey, group);
+    }
+
+    const countryCode = resolveEventCountryCode(ev);
+    const conflict = conflicts.get(ev.id) ?? null;
+
+    group.items.push({
+      event: ev,
+      countryCode,
+      countryFlag: getCountryFlag(countryCode),
+      countryName: getCountryNameDe(countryCode),
+      city: getCleanCityName(ev),
+      dateBadge: formatTimelineDateBadge(ev),
+      conflict,
+    });
+
+    if (ev.wsdc) group.wsdcCount += 1;
+    else if (isProEvent(ev)) group.proCount += 1;
+    if (conflict) group.conflictCount += 1;
+  }
+
+  return Array.from(groupMap.values()).sort((a, b) => a.monthKey.localeCompare(b.monthKey));
+}
+
+export interface TimelineFacetCounts {
+  byType: Record<TimelineTypeFilter, number>;
+  byRegion: Record<WsdcRegion, number>;
+}
+
+/**
+ * Berechnet Live-Zähler für Typ- und Raum-Filter der Jahres-Timeline.
+ */
+export function getTimelineFacetCounts(
+  events: readonly WcsEvent[],
+  filter: TimelineFilterState,
+): TimelineFacetCounts {
+  const eligible = events.filter((ev) => {
+    if (!isTimelineEligibleEvent(ev)) return false;
+    if (filter.year !== 'all' && Number(ev.datum.slice(0, 4)) !== filter.year) return false;
+    if (filter.search && !eventMatchesTimelineSearch(ev, filter.search)) return false;
+    return true;
+  });
+
+  const inRegion = eligible.filter((ev) => eventMatchesWsdcRegion(ev, filter.region));
+  const byType: Record<TimelineTypeFilter, number> = {
+    all: inRegion.length,
+    wsdc: inRegion.filter((ev) => ev.wsdc).length,
+    pro: inRegion.filter((ev) => isProEvent(ev)).length,
+  };
+
+  const inType = eligible.filter((ev) => {
+    if (filter.type === 'wsdc') return ev.wsdc;
+    if (filter.type === 'pro') return isProEvent(ev);
+    return true;
+  });
+  const byRegion: Record<WsdcRegion, number> = {
+    de: inType.filter((ev) => eventMatchesWsdcRegion(ev, 'de')).length,
+    dach: inType.filter((ev) => eventMatchesWsdcRegion(ev, 'dach')).length,
+    eu: inType.length,
+  };
+
+  return { byType, byRegion };
+}
+
+/**
+ * Liest den Timeline-Filterzustand aus einem URL-Query-String (z. B. ?type=wsdc&region=de&year=2027).
+ */
+export function readTimelineFilterFromSearch(search: string): TimelineFilterState {
+  const params = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);
+  const rawType = (params.get('type') || '').toLowerCase();
+  const type: TimelineTypeFilter =
+    rawType === 'wsdc' || rawType === 'pro' || rawType === 'all'
+      ? rawType
+      : DEFAULT_TIMELINE_FILTER.type;
+
+  const rawRegion = (params.get('region') || '').toLowerCase();
+  const region: WsdcRegion =
+    rawRegion === 'de' || rawRegion === 'dach' || rawRegion === 'eu'
+      ? rawRegion
+      : DEFAULT_TIMELINE_FILTER.region;
+
+  const rawYear = (params.get('year') || '').trim();
+  const parsedYear = /^\d{4}$/.test(rawYear) ? Number(rawYear) : null;
+  const year: number | 'all' = parsedYear !== null ? parsedYear : 'all';
+
+  const q = (params.get('q') || '').trim();
+
+  return { type, region, year, search: q };
+}
+
+/**
+ * Erzeugt einen kompakten URL-Query-String für den Timeline-Filterzustand.
+ */
+export function buildTimelineSearch(filter: TimelineFilterState): string {
+  const params = new URLSearchParams();
+  if (filter.type !== DEFAULT_TIMELINE_FILTER.type) params.set('type', filter.type);
+  if (filter.region !== DEFAULT_TIMELINE_FILTER.region) params.set('region', filter.region);
+  if (filter.year !== 'all') params.set('year', String(filter.year));
+  if (filter.search.trim()) params.set('q', filter.search.trim());
+  const qs = params.toString();
+  return qs ? `?${qs}` : '';
+}

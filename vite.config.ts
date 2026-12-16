@@ -15,10 +15,16 @@ import {
   buildEventSlug,
   buildHomepageEventsJsonLd,
   buildSitemapXml,
+  buildWsdcTimelineJsonLd,
   getEventDetailPath,
   hasEventDetailPage,
   isIndexableEventPage,
 } from './src/lib/seo.ts';
+import {
+  DEFAULT_TIMELINE_FILTER,
+  filterTimelineEvents,
+  groupTimelineEventsByMonth,
+} from './src/lib/timeline.ts';
 import type { EventsPayload, WcsEvent } from './src/lib/types.ts';
 
 function escapeHtml(str: string): string {
@@ -63,6 +69,7 @@ function buildStaticRegionalHtmlSnapshot(events: readonly WcsEvent[]): string {
       <ul>
         <li><a href="/karte/">Interaktive Event-Karte &amp; Umkreisplanung</a> – Partys, Kurse, Workshops und WSDC-Festivals nach Entfernung ab Hannover mit Routenplanung.</li>
         <li><a href="/kalender/">Monatskalender &amp; Terminplanung</a> – Alle Termine im Monatsraster mit Tagesdetails und Export für Apple &amp; Google Kalender.</li>
+        <li><a href="/wsdc/">WSDC- &amp; Pro-Event-Jahresübersicht</a> – Alle WSDC-Festivals in Deutschland, DACH &amp; Europa sowie Pro-Workshops kompakt nach Monaten mit Überschneidungs-Check.</li>
         <li><a href="/veranstalter/">Vereine, Tanzschulen &amp; Konditionen im Vergleich</a> – Alle regionalen WCS-Anbieter rund um Hannover inklusive Mitgliedschafts-Konditionen und offiziellen Quellen.</li>
         <li><a href="/bpm/">West Coast Swing BPM-Zähler</a> – Tap-Tempo per Touch oder Leertaste inklusive WCS-Tempo-Zonen.</li>
       </ul>
@@ -78,20 +85,51 @@ ${itemsHtml}
   </main>`;
 }
 
+function buildStaticWsdcTimelineHtmlSnapshot(events: readonly WcsEvent[]): string {
+  const dachEvents = filterTimelineEvents(events, DEFAULT_TIMELINE_FILTER);
+  const groups = groupTimelineEventsByMonth(dachEvents);
+  const sectionsHtml = groups
+    .map((group) => {
+      const listHtml = group.items
+        .map((item) => {
+          const ev = item.event;
+          const detailPath = getEventDetailPath(ev);
+          const typeLabel = ev.wsdc ? 'WSDC-Festival' : 'Pro-Event';
+          const titleHtml = detailPath
+            ? `<a href="${escapeHtml(detailPath)}">${escapeHtml(ev.titel)}</a>`
+            : escapeHtml(ev.titel);
+          return `        <li><strong>${escapeHtml(formatEventDateDisplay(ev))}</strong> · ${escapeHtml(item.countryFlag)} ${escapeHtml(item.city)} · ${titleHtml} (${typeLabel})</li>`;
+        })
+        .join('\n');
+      return `    <section>\n      <h2>${escapeHtml(group.label)}</h2>\n      <ul>\n${listHtml}\n      </ul>\n    </section>`;
+    })
+    .join('\n');
+
+  return `<main class="max-w-5xl mx-auto px-4 py-10 space-y-6">
+    <header>
+      <h1>WSDC Events Deutschland 2027 &amp; West Coast Swing Pro-Workshops Jahresübersicht</h1>
+      <p>Alle kommenden WSDC-Registry-Events in Deutschland, Österreich und der Schweiz sowie kuratierte West-Coast-Swing-Pro-Workshops kompakt nach Monaten sortiert.</p>
+    </header>
+${sectionsHtml}
+    <footer><p><a href="/">Zur Startseite</a> · <a href="/kalender/">Monatskalender</a> · <a href="/karte/">Event-Karte</a> · <a href="/veranstalter/">Anbieter &amp; Konditionen</a> · <a href="/bpm/">BPM-Zähler</a></p></footer>
+  </main>`;
+}
+
 /**
- * Bettet beim Build (nur für die Startseite index.html):
- * 1) bis zu 25 datierte regionale Veranstaltungen (ohne WSDC) als angereichertes Schema.org JSON-LD ein
- * 2) einen semantischen HTML-Snapshot (Funktionen + regionale Termine) in #app ein, der von Preact beim Mount ersetzt wird.
+ * Bettet beim Build für Startseite (index.html) und WSDC-Jahresübersicht (wsdc/index.html):
+ * 1) angereichertes Schema.org JSON-LD (ItemList aus DanceEvent-Einträgen) ein
+ * 2) einen semantischen HTML-Snapshot in #app ein, der von Preact beim Mount ersetzt wird.
  */
 function injectStaticSeoSnapshot(): Plugin {
   return {
     name: 'wcs-inject-static-seo',
     transformIndexHtml(html, ctx) {
       const rootIndex = path.resolve(process.cwd(), 'index.html');
-      if (ctx.filename && path.resolve(ctx.filename) !== rootIndex) {
-        return html;
-      }
-      if (!html.includes('id="dynamic-events-jsonld"')) {
+      const wsdcIndex = path.resolve(process.cwd(), 'wsdc/index.html');
+      const resolvedFile = ctx.filename ? path.resolve(ctx.filename) : '';
+      const isHome = !resolvedFile || resolvedFile === rootIndex;
+      const isWsdc = resolvedFile === wsdcIndex;
+      if (!isHome && !isWsdc) {
         return html;
       }
 
@@ -102,6 +140,28 @@ function injectStaticSeoSnapshot(): Plugin {
         const raw = fs.readFileSync(eventsPath, 'utf8');
         const payload = JSON.parse(raw) as EventsPayload;
         if (!Array.isArray(payload.events) || payload.events.length === 0) return html;
+
+        if (isWsdc && html.includes('id="dynamic-wsdc-jsonld"')) {
+          const jsonLd = JSON.stringify(buildWsdcTimelineJsonLd(payload.events), null, 2);
+          let nextHtml = html.replace(
+            /<script type="application\/ld\+json" id="dynamic-wsdc-jsonld">[\s\S]*?<\/script>/,
+            `<script type="application/ld+json" id="dynamic-wsdc-jsonld">\n    ${jsonLd}\n    </script>`,
+          );
+
+          if (ctx.bundle) {
+            const snapshot = buildStaticWsdcTimelineHtmlSnapshot(payload.events);
+            nextHtml = nextHtml.replace(
+              /<div id="app">[\s\S]*?<\/div>/,
+              `<div id="app">\n${snapshot}\n    </div>`,
+            );
+          }
+
+          return nextHtml;
+        }
+
+        if (!html.includes('id="dynamic-events-jsonld"')) {
+          return html;
+        }
 
         const jsonLd = JSON.stringify(buildHomepageEventsJsonLd(payload.events), null, 2);
         let nextHtml = html.replace(
@@ -252,6 +312,7 @@ export default defineConfig({
         bpm: path.resolve(process.cwd(), 'bpm/index.html'),
         karte: path.resolve(process.cwd(), 'karte/index.html'),
         kalender: path.resolve(process.cwd(), 'kalender/index.html'),
+        wsdc: path.resolve(process.cwd(), 'wsdc/index.html'),
         veranstalter: path.resolve(process.cwd(), 'veranstalter/index.html'),
       },
     },

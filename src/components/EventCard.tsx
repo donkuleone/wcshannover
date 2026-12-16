@@ -674,9 +674,9 @@ export function EventCard({
           </button>
         </div>
 
-        {(links.quelle || links.website || links.anmeldung) && (
+        {((!event.wsdc && links.quelle) || links.website || links.anmeldung) && (
           <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
-            {links.quelle && (
+            {!event.wsdc && links.quelle && (
               <a
                 href={links.quelle}
                 target="_blank"

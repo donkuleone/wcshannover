@@ -267,5 +267,7 @@ describe('travel & enrichment helpers', () => {
     expect(html).toContain('data-hotel-link="google-hotels"');
     expect(html).toContain('data-hotel-link="booking"');
     expect(html).toContain('data-travel-link="bahn"');
+    expect(html).not.toContain('Quelle ↗');
+    expect(html.indexOf('class="desc"')).toBeLessThan(html.indexOf('data-event-facts="true"'));
   });
 });

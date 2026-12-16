@@ -828,11 +828,13 @@ export function renderStaticEventDetailHtml(
             : ''
         }
         ${
-          links.quelle
+          !isWsdc && links.quelle
             ? `<a class="btn btn-subtle" href="${escapeHtml(links.quelle)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="quelle" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">Quelle ↗</a>`
             : ''
         }
       </div>
+
+      ${ev.beschreibung ? `<p class="desc">${escapeHtml(ev.beschreibung)}</p>` : ''}
 
       ${(() => {
         const trainers = parseTrainerList(ev.trainer);
@@ -883,8 +885,6 @@ export function renderStaticEventDetailHtml(
         ${quickLinksHtml}
       </section>`;
       })()}
-
-      ${ev.beschreibung ? `<p class="desc">${escapeHtml(ev.beschreibung)}</p>` : ''}
 
       ${(() => {
         const showHotels = shouldShowHotelSearch(ev);

@@ -185,16 +185,6 @@ export function EventsFilterBar({
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <a
-            href="/veranstalter/"
-            id="open-organizers-link"
-            data-umami-event="Anbieter-Vergleich"
-            data-umami-event-position="Aktionsleiste"
-            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
-          >
-            <span>Anbieter &amp; Konditionen →</span>
-          </a>
-
           <button
             type="button"
             id="open-calendar-subscribe-btn"
@@ -224,6 +214,16 @@ export function EventsFilterBar({
             </svg>
             <span>Kalender abonnieren</span>
           </button>
+
+          <a
+            href="/veranstalter/"
+            id="open-organizers-link"
+            data-umami-event="Anbieter-Vergleich"
+            data-umami-event-position="Aktionsleiste"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
+          >
+            <span>Anbieter &amp; Konditionen →</span>
+          </a>
 
           <button
             type="button"

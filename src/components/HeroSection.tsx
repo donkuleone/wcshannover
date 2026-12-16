@@ -26,6 +26,7 @@ interface HeroSectionProps {
   onOpenCalendarMenu: (ev: WcsEvent, area: CalendarArea, anchorEl: HTMLElement) => void;
   onOpenWhatsAppModal?: () => void;
   onOpenBpmModal?: () => void;
+  onOpenSubscribeModal?: () => void;
 }
 
 export function HeroSection({
@@ -35,6 +36,7 @@ export function HeroSection({
   onOpenCalendarMenu,
   onOpenWhatsAppModal,
   onOpenBpmModal,
+  onOpenSubscribeModal,
 }: HeroSectionProps) {
   const [heroCity, setHeroCity] = useState<string>('hannover');
   const [index, setIndex] = useState(0);
@@ -162,6 +164,32 @@ export function HeroSection({
                 <span>Zu den Terminen</span>
                 <span aria-hidden="true">↓</span>
               </a>
+
+              <button
+                type="button"
+                id="open-calendar-subscribe-hero"
+                onClick={() => {
+                  trackUmamiEvent('Kalender: Abo-Modal', { position: 'Hero' });
+                  onOpenSubscribeModal?.();
+                }}
+                class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsPink-500/45 dark:border-wcsPink-500/40 text-wcsNavy-900 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 shadow-xs transition-colors cursor-pointer"
+              >
+                <svg
+                  class="w-4 h-4 text-wcsPink-500 shrink-0"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5m-9-3.75h.008v.008H12v-.008Z"
+                  />
+                </svg>
+                <span>Kalender abonnieren</span>
+              </button>
 
               <button
                 type="button"

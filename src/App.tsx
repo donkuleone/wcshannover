@@ -259,6 +259,7 @@ export function App() {
           onOpenCalendarMenu={handleOpenCalendarMenu}
           onOpenWhatsAppModal={() => setWhatsAppModalOpen(true)}
           onOpenBpmModal={() => setBpmModalOpen(true)}
+          onOpenSubscribeModal={() => setSubscribeModalOpen(true)}
         />
 
         {/* VERANSTALTUNGEN: Filter + Mobil-Tabs + 2-Spalten-Layout */}

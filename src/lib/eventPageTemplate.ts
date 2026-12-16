@@ -254,6 +254,25 @@ html.dark .btn-copied, html.dark .btn-copied:hover {
 .btn-primary:hover { background: var(--pink-hover); border-color: var(--pink-hover); color: #ffffff; }
 .btn-subtle { background: transparent; border-color: transparent; color: var(--muted); font-weight: 600; padding-left: 0.4rem; padding-right: 0.4rem; }
 .btn-subtle:hover { color: var(--pink); border-color: transparent; }
+.btn-icon { width: 14px; height: 14px; flex-shrink: 0; }
+.cal-dropdown { position: relative; display: inline-block; }
+.cal-chevron { font-size: 0.7rem; line-height: 1; transition: transform 0.15s ease; }
+.cal-dropdown.open .cal-chevron { transform: rotate(180deg); }
+.cal-menu {
+  position: absolute; left: 0; top: calc(100% + 0.4rem); z-index: 40;
+  min-width: 230px; padding: 0.35rem; border-radius: 0.9rem;
+  background: var(--card); border: 1px solid var(--border);
+  box-shadow: 0 12px 28px rgba(15, 21, 36, 0.16);
+}
+html.dark .cal-menu { box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45); }
+.cal-menu[hidden] { display: none; }
+.cal-menu-item {
+  display: block; padding: 0.55rem 0.7rem; border-radius: 0.65rem;
+  color: var(--text-strong); transition: background 0.12s ease, color 0.12s ease;
+}
+.cal-menu-item:hover { background: var(--card-soft); color: var(--pink); }
+.cal-menu-item strong { display: block; font-size: 0.82rem; font-weight: 700; }
+.cal-menu-item small { display: block; font-size: 0.72rem; font-weight: 500; color: var(--muted); margin-top: 0.1rem; }
 .section-title { font-size: 1.05rem; font-weight: 800; color: var(--text-strong); margin: 2rem 0 0.85rem; }
 .related-grid { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
 .related-card {
@@ -375,16 +394,6 @@ export function renderStaticEventDetailHtml(
     : '';
   const icsFilename = `${slug}.ics`;
 
-  const mapDeepLink = isWsdc
-    ? `/karte/?wsdc=only&region=${wsdcScopeParam}&city=${encodeURIComponent(ev.region)}#event-${encodeURIComponent(ev.id)}`
-    : isOverregionalPro
-      ? `/karte/?pro=only&city=${encodeURIComponent(ev.region)}#event-${encodeURIComponent(ev.id)}`
-      : `/karte/?city=${encodeURIComponent(ev.region)}#event-${encodeURIComponent(ev.id)}`;
-  const calendarDeepLink = isWsdc
-    ? `/?wsdc=only&region=${wsdcScopeParam}&city=${encodeURIComponent(ev.region)}#event-${encodeURIComponent(ev.id)}`
-    : isOverregionalPro
-      ? `/?pro=only&city=${encodeURIComponent(ev.region)}#event-${encodeURIComponent(ev.id)}`
-      : `/?city=${encodeURIComponent(ev.region)}#event-${encodeURIComponent(ev.id)}`;
   const sectionCrumbHref = isWsdc
     ? `/?wsdc=only&region=${wsdcScopeParam}#veranstaltungen`
     : isProWorkshop
@@ -698,15 +707,27 @@ export function renderStaticEventDetailHtml(
         ${externalLinksHtml}
         ${
           isDated
-            ? `<a class="btn" href="${escapeHtml(icsDataUri)}" download="${escapeHtml(icsFilename)}" data-umami-event="Kalender-Export (.ics)" data-umami-event-titel="${escapeHtml(ev.titel)}" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">Apple Kalender (.ics)</a>
-        <a class="btn" href="${escapeHtml(googleCalUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Kalender-Export (Google)" data-umami-event-titel="${escapeHtml(ev.titel)}" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">Google Kalender ↗</a>`
+            ? `<div class="cal-dropdown" id="detail-cal-dropdown">
+          <button type="button" id="detail-cal-btn" class="btn calendar-menu-btn" aria-haspopup="menu" aria-expanded="false">
+            <span>Zum Kalender</span>
+            <span class="cal-chevron" aria-hidden="true">▾</span>
+          </button>
+          <div id="detail-cal-menu" class="cal-menu" role="menu" hidden>
+            <a role="menuitem" class="cal-menu-item" href="${escapeHtml(icsDataUri)}" download="${escapeHtml(icsFilename)}" data-umami-event="Kalender-Export (.ics)" data-umami-event-titel="${escapeHtml(ev.titel)}" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">
+              <strong>Apple Kalender (.ics)</strong>
+              <small>iPhone, iPad, Mac &amp; Outlook</small>
+            </a>
+            <a role="menuitem" class="cal-menu-item" href="${escapeHtml(googleCalUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Kalender-Export (Google)" data-umami-event-titel="${escapeHtml(ev.titel)}" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">
+              <strong>Google Kalender ↗</strong>
+              <small>Im Browser oder der App öffnen</small>
+            </a>
+          </div>
+        </div>`
             : ''
         }
-        <button type="button" id="share-event-btn" class="btn" data-share-title="${escapeHtml(sharePayload.title)}" data-share-text="${escapeHtml(sharePayload.text)}" data-share-url="${escapeHtml(sharePayload.url)}" aria-label="Link zu dieser Veranstaltung teilen oder kopieren">Teilen</button>
+        <button type="button" id="share-event-btn" class="btn" data-share-title="${escapeHtml(sharePayload.title)}" data-share-text="${escapeHtml(sharePayload.text)}" data-share-url="${escapeHtml(sharePayload.url)}" aria-label="Link zu dieser Veranstaltung teilen oder kopieren"><svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="14.5" cy="4.5" r="2.2"/><circle cx="5.5" cy="10" r="2.2"/><circle cx="14.5" cy="15.5" r="2.2"/><path stroke-linecap="round" d="M7.4 8.9l5.2-3.2M7.4 11.1l5.2 3.2"/></svg><span>Teilen</span></button>
         <a class="btn" href="${escapeHtml(mapsPlaceUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Google Maps (Detailseite)" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">Google Maps ↗</a>
         <a class="btn" href="${escapeHtml(mapsDirUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Google Maps (Route)" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">Route ↗</a>
-        <a class="btn" href="${escapeHtml(mapDeepLink)}" data-umami-event="Detailseite: Navigation" data-umami-event-ziel="karte" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">Auf der Event-Karte →</a>
-        <a class="btn" href="${escapeHtml(calendarDeepLink)}" data-umami-event="Detailseite: Navigation" data-umami-event-ziel="kalender" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">Im Live-Kalender →</a>
       </div>
     </article>
 
@@ -749,6 +770,38 @@ export function renderStaticEventDetailHtml(
         });
       }
 
+      var calDropdown = document.getElementById('detail-cal-dropdown');
+      var calBtn = document.getElementById('detail-cal-btn');
+      var calMenu = document.getElementById('detail-cal-menu');
+      if (calDropdown && calBtn && calMenu) {
+        function closeCalMenu() {
+          calMenu.hidden = true;
+          calDropdown.classList.remove('open');
+          calBtn.setAttribute('aria-expanded', 'false');
+        }
+        calBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var willOpen = calMenu.hidden;
+          calMenu.hidden = !willOpen;
+          calDropdown.classList.toggle('open', willOpen);
+          calBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        });
+        calMenu.addEventListener('click', function () {
+          closeCalMenu();
+        });
+        document.addEventListener('click', function (e) {
+          if (!calMenu.hidden && !calDropdown.contains(e.target)) {
+            closeCalMenu();
+          }
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && !calMenu.hidden) {
+            closeCalMenu();
+            calBtn.focus();
+          }
+        });
+      }
+
       var logoImg = document.getElementById('brand-logo-img');
       if (logoImg) {
         var logoCandidates = ${JSON.stringify(LOGO_URL_CANDIDATES)};
@@ -778,6 +831,11 @@ export function renderStaticEventDetailHtml(
       var shareBtn = document.getElementById('share-event-btn');
       if (!shareBtn) return;
       var resetTimer = null;
+      var shareDefaultHtml = shareBtn.innerHTML;
+      var shareCopiedHtml =
+        '<svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">' +
+        '<path stroke-linecap="round" stroke-linejoin="round" d="M4.5 10.5l3.5 3.5 7.5-8"/>' +
+        '</svg><span>Kopiert</span>';
 
       function trackShare(methode) {
         try {
@@ -812,11 +870,11 @@ export function renderStaticEventDetailHtml(
       }
 
       function showCopied() {
-        shareBtn.textContent = '✓ Kopiert';
+        shareBtn.innerHTML = shareCopiedHtml;
         shareBtn.classList.add('btn-copied');
         if (resetTimer) window.clearTimeout(resetTimer);
         resetTimer = window.setTimeout(function () {
-          shareBtn.textContent = 'Teilen';
+          shareBtn.innerHTML = shareDefaultHtml;
           shareBtn.classList.remove('btn-copied');
           resetTimer = null;
         }, 2200);

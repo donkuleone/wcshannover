@@ -220,19 +220,23 @@ describe('seo helpers (Paket 2 + WSDC Option 2)', () => {
     expect(htmlDe).toContain('data-umami-event-titel="Swing Creation Hamburg 2027"');
     expect(htmlDe).toContain('data-umami-event="Event-Detailseite" data-umami-event-bereich="Verwandte Termine"');
     expect(htmlDe).toContain('data-umami-event="Tool-Link (Footer)" data-umami-event-tool="karte"');
-    expect(htmlDe).toContain('data-umami-event="Detailseite: Navigation" data-umami-event-ziel="karte"');
+    expect(htmlDe).toContain('id="detail-cal-btn"');
+    expect(htmlDe).toContain('id="detail-cal-menu"');
+    expect(htmlDe).toContain('class="btn-icon"');
+    expect(htmlDe).not.toContain('Auf der Event-Karte');
+    expect(htmlDe).not.toContain('Im Live-Kalender');
     expect(htmlDe).toContain('class="meta-value meta-value-date"');
     expect(htmlDe).toContain('.meta-value-date { font-weight: 700; color: var(--pink); }');
-    expect(htmlDe).toContain('/karte/?wsdc=only&amp;region=de&amp;city=hamburg#event-wsdc-de-1');
+    expect(htmlDe).toContain('/?wsdc=only&amp;region=de#veranstaltungen');
 
     const htmlEu = renderStaticEventDetailHtml(wsdcEu, [wsdcDe, wsdcEu]);
     expect(htmlEu).toContain('<meta name="robots" content="noindex, follow" />');
     expect(htmlEu).toContain('★ WSDC-Festival');
     expect(htmlEu).toContain('class="meta-value meta-value-date"');
-    expect(htmlEu).toContain('/karte/?wsdc=only&amp;region=eu&amp;city=paris#event-wsdc-fr-1');
+    expect(htmlEu).toContain('/?wsdc=only&amp;region=eu#veranstaltungen');
   });
 
-  it('renders Pro-Event detail HTML with index, teal ★ Pro-Event badge, and appropriate deep links', () => {
+  it('renders Pro-Event detail HTML with index, teal ★ Pro-Event badge, and breadcrumb', () => {
     const proDresden = makeEvent({
       id: 'pro-dd-1',
       wsdc: false,
@@ -257,11 +261,10 @@ describe('seo helpers (Paket 2 + WSDC Option 2)', () => {
     expect(htmlPro).toContain('data-umami-event-pro="ja"');
     expect(htmlPro).toContain("pro: 'ja'");
     expect(htmlPro).toContain('data-umami-event-titel="Oster-Intensive Dresden"');
-    expect(htmlPro).toContain('/karte/?pro=only&amp;city=dresden#event-pro-dd-1');
-    expect(htmlPro).toContain('/?pro=only&amp;city=dresden#event-pro-dd-1');
+    expect(htmlPro).toContain('/?pro=only#veranstaltungen');
     expect(htmlPro).toContain('Pro-Events');
 
-    // Regionales Pro-Event (<= 175 km): trägt ★ Pro-Event, verlinkt aber auf die regionale Ansicht
+    // Regionales Pro-Event (<= 175 km): trägt ★ Pro-Event
     const proHannover = makeEvent({
       id: 'pro-han-1',
       wsdc: false,
@@ -278,8 +281,7 @@ describe('seo helpers (Paket 2 + WSDC Option 2)', () => {
     const htmlRegionalPro = renderStaticEventDetailHtml(proHannover, [proHannover]);
     expect(htmlRegionalPro).toContain('★ Pro-Event');
     expect(htmlRegionalPro).toContain('class="card card-pro"');
-    expect(htmlRegionalPro).toContain('/karte/?city=hannover#event-pro-han-1');
-    expect(htmlRegionalPro).toContain('/?city=hannover#event-pro-han-1');
+    expect(htmlRegionalPro).toContain('/?pro=only#veranstaltungen');
     expect(htmlPro).toContain('class="brand-logo" data-logo-variant="header-subpage"');
     expect(htmlPro).toContain('rgba(232, 62, 140, 0.3)');
     expect(htmlPro).toContain('object-fit: cover');

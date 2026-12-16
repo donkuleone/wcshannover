@@ -682,8 +682,19 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
         )
         .toBe(1);
     } else {
-      await expect(detailShareBtn).toHaveText('✓ Kopiert');
+      await expect(detailShareBtn).toContainText('Kopiert');
     }
+
+    // Detailseite: Kalender-Dropdown vorhanden & funktionsfähig, keine Live-Kalender-/Event-Karte-Buttons
+    await expect(page.locator('#detail-cal-btn')).toBeVisible();
+    await page.locator('#detail-cal-btn').click();
+    await expect(page.locator('#detail-cal-menu')).toBeVisible();
+    await expect(page.locator('#detail-cal-menu')).toContainText('Apple Kalender (.ics)');
+    await expect(page.locator('#detail-cal-menu')).toContainText('Google Kalender');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#detail-cal-menu')).toBeHidden();
+    await expect(page.locator('a', { hasText: 'Auf der Event-Karte' })).toHaveCount(0);
+    await expect(page.locator('a', { hasText: 'Im Live-Kalender' })).toHaveCount(0);
 
     expect(pageErrors).toEqual([]);
   });

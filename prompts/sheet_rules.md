@@ -60,6 +60,7 @@ Informativer, gut lesbarer Text auf Deutsch **ohne Markdown und ohne Aufzählung
 * **Regionale Partys, Workshops & laufende Kurse** *(Richtwert ca. 180–350 Zeichen, 1 kompakter Absatz ohne Leerzeilen)*:
   * Format & typischer Ablauf (z. B. Vor-Party-Taster, Musik-/Party-Stil, Einsteigerfreundlichkeit) plus konkrete Besonderheiten vor Ort (Parkettboden, Bar/Atmosphäre, Rolle in der regionalen Szene, Erreichbarkeit/Parken).
 * **Stil & strikte Faktentreue:** Sachlich-einladender Community-Ton ohne leere Werbefloskeln („unvergesslich“, „bestes Event Europas“). Ausschließlich verifizierbare Fakten verwenden — **niemals** Teilnehmerzahlen, Gründungsjahre, Hotelnamen, WSDC-Divisionen, Wettbewerbserfolge oder Pro-Namen raten oder erfinden.
+* **Bestandsschutz & gezieltes Ergänzen (gegen Text-Drift):** Bereits vollständige, individuelle Beschreibungen (regional `≥ ~140 Zeichen`, WSDC-/Pro-Events bereits in 2-Absatz-Struktur) **niemals** rein stilistisch umformulieren. Änderungen an bestehenden guten Texten sind nur erlaubt, wenn **konkrete neue, belegbare Fakten** hinzukommen (z. B. neu veröffentlichtes Pro-Lineup, bestätigtes Partnerhotel/Venue, geändertes Format oder Party-Zugang) oder ein sachlicher Fehler korrigiert wird — in diesem Fall den bestehenden Text gezielt **ergänzen bzw. aktualisieren**, statt ihn komplett neu zu schreiben, damit bewährte Details und Tonfall stabil bleiben.
 
 ## 4. Abschluss jedes Laufs (Sync, SyncLog & Zusammenfassung)
 1. **GitHub-Sync:** Bei mindestens einer Änderung im Sheet direkt den Workflow anstoßen:

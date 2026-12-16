@@ -379,3 +379,48 @@ html:not(.dark) .calendar-menu-btn:not(.wcs-popup-geo-btn)[aria-expanded="true"]
 .bpm-tap-pulse {
   animation: bpmPulseRing 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+/* ============================================================================
+   Month Calendar Touch Swipe & Slide Transition
+   ============================================================================ */
+.wcs-calendar-swipe-area {
+  touch-action: pan-y;
+}
+
+@keyframes wcsCalendarSlideNext {
+  0% {
+    opacity: 0.45;
+    transform: translateX(28px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes wcsCalendarSlidePrev {
+  0% {
+    opacity: 0.45;
+    transform: translateX(-28px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.wcs-calendar-slide-next {
+  animation: wcsCalendarSlideNext 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wcs-calendar-slide-prev {
+  animation: wcsCalendarSlidePrev 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wcs-calendar-slide-next,
+  .wcs-calendar-slide-prev {
+    animation: none;
+  }
+}
+

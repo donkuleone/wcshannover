@@ -819,4 +819,130 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
 
     expect(pageErrors).toEqual([]);
   });
+
+  test('Monatskalender unterstützt Wischen links/rechts in Normal-, Vollbild- und Standalone-Ansicht', async ({
+    page,
+    isMobile,
+  }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    const dispatchTouchSwipe = async (
+      selector: string,
+      deltaX: number,
+      deltaY = 0,
+    ) => {
+      await page.locator(selector).evaluate(
+        (el, { dx, dy }) => {
+          const rect = el.getBoundingClientRect();
+          const startX = rect.left + rect.width / 2;
+          const startY = rect.top + rect.height / 2;
+          const createTouch = (x: number, y: number) =>
+            new Touch({
+              identifier: 1,
+              target: el,
+              clientX: x,
+              clientY: y,
+              pageX: x + window.scrollX,
+              pageY: y + window.scrollY,
+            });
+
+          const startTouch = createTouch(startX, startY);
+          el.dispatchEvent(
+            new TouchEvent('touchstart', {
+              touches: [startTouch],
+              targetTouches: [startTouch],
+              changedTouches: [startTouch],
+              bubbles: true,
+              cancelable: true,
+            }),
+          );
+
+          for (const ratio of [0.35, 0.7, 1]) {
+            const moveTouch = createTouch(startX + dx * ratio, startY + dy * ratio);
+            el.dispatchEvent(
+              new TouchEvent('touchmove', {
+                touches: [moveTouch],
+                targetTouches: [moveTouch],
+                changedTouches: [moveTouch],
+                bubbles: true,
+                cancelable: true,
+              }),
+            );
+          }
+
+          const endTouch = createTouch(startX + dx, startY + dy);
+          el.dispatchEvent(
+            new TouchEvent('touchend', {
+              touches: [],
+              targetTouches: [],
+              changedTouches: [endTouch],
+              bubbles: true,
+              cancelable: true,
+            }),
+          );
+        },
+        { dx: deltaX, dy: deltaY },
+      );
+    };
+
+    // 1. Normale Seite (/): Kompaktansicht links/rechts wischen + vertikales Scrollen ignorieren
+    await page.goto('/?city=all', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#veranstaltungen article').first()).toBeVisible({ timeout: 10_000 });
+    if (isMobile) {
+      await page.locator('#mobile-tab-calendar').click();
+    }
+
+    const monthHeading = page.locator('#monatskalender h3');
+    await expect(monthHeading).toBeVisible();
+    const initialMonth = (await monthHeading.innerText()).trim();
+
+    // Vertikales Wischen darf Monat nicht wechseln
+    await dispatchTouchSwipe('#monatskalender [data-calendar-swipe-grid="compact"]', 12, -110);
+    await expect(monthHeading).toHaveText(initialMonth);
+
+    // Nach links wischen -> nächster Monat; nach rechts -> zurück zum Ausgangsmonat
+    await dispatchTouchSwipe('#monatskalender [data-calendar-swipe-grid="compact"]', -110, 8);
+    await expect(monthHeading).not.toHaveText(initialMonth);
+    await dispatchTouchSwipe('#monatskalender [data-calendar-swipe-grid="compact"]', 110, -6);
+    await expect(monthHeading).toHaveText(initialMonth);
+
+    // 2. Vollbildmodus auf /: links/rechts wischen & Tagesdetails-Panel schützt vor Fehlwischen
+    await page.locator('#calendar-expand-btn').click();
+    await expect(page.locator('#monatskalender')).toHaveClass(/wcs-calendar-card-expanded/);
+
+    await dispatchTouchSwipe('#monatskalender [data-calendar-swipe-grid="fullscreen"]', -120, 6);
+    await expect(monthHeading).not.toHaveText(initialMonth);
+    await dispatchTouchSwipe('#monatskalender [data-calendar-swipe-grid="fullscreen"]', 120, -6);
+    await expect(monthHeading).toHaveText(initialMonth);
+
+    // Wischen innerhalb der offenen Tagesdetails darf Monat nicht wechseln
+    const activeDay = page.locator('#monatskalender button[data-calendar-day]:not([disabled])').first();
+    await activeDay.click();
+    await expect(page.locator('#calendar-day-details')).toBeVisible();
+    await dispatchTouchSwipe('#calendar-day-details', -120, 4);
+    await expect(monthHeading).toHaveText(initialMonth);
+
+    // Kein horizontaler Überlauf im Vollbild nach Wischen
+    const overflow = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    }));
+    expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth);
+
+    // 3. Standalone-Seite /kalender/: links/rechts wischen
+    await page.goto('/kalender/?city=all', { waitUntil: 'domcontentloaded' });
+    const standaloneHeading = page.locator('#monatskalender h3');
+    await expect(page.locator('#monatskalender [data-calendar-swipe-grid="standalone"]')).toBeVisible({
+      timeout: 10_000,
+    });
+    const standaloneMonth = (await standaloneHeading.innerText()).trim();
+    await dispatchTouchSwipe('#monatskalender [data-calendar-swipe-grid="standalone"]', -120, 5);
+    await expect(standaloneHeading).not.toHaveText(standaloneMonth);
+    await dispatchTouchSwipe('#monatskalender [data-calendar-swipe-grid="standalone"]', 120, -5);
+    await expect(standaloneHeading).toHaveText(standaloneMonth);
+
+    expect(pageErrors).toEqual([]);
+  });
 });
+

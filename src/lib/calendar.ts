@@ -208,3 +208,63 @@ export function buildGoogleMapsDirectionsUrl(ev: WcsEvent): string {
         : city;
   return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}`;
 }
+
+export type CalendarSwipeDirection = 'prev' | 'next';
+
+export interface CalendarSwipeThresholds {
+  minDistancePx?: number;
+  minFlickDistancePx?: number;
+  maxFlickDurationMs?: number;
+  horizontalRatio?: number;
+  flickHorizontalRatio?: number;
+}
+
+/**
+ * Erkennt eine horizontale Wischgeste zum Monatswechsel:
+ * - Nach links wischen (deltaX < 0) -> nächster Monat ('next')
+ * - Nach rechts wischen (deltaX > 0) -> vorheriger Monat ('prev')
+ * Vertikale Scroll-Bewegungen oder zu kurze Gesten liefern null.
+ */
+export function detectCalendarSwipeDirection(
+  deltaX: number,
+  deltaY: number,
+  durationMs: number,
+  options: CalendarSwipeThresholds = {},
+): CalendarSwipeDirection | null {
+  const {
+    minDistancePx = 48,
+    minFlickDistancePx = 32,
+    maxFlickDurationMs = 260,
+    horizontalRatio = 1.25,
+    flickHorizontalRatio = 1.5,
+  } = options;
+
+  if (!Number.isFinite(deltaX) || !Number.isFinite(deltaY)) return null;
+
+  const absX = Math.abs(deltaX);
+  const absY = Math.abs(deltaY);
+
+  const isStandardSwipe = absX >= minDistancePx && absX >= absY * horizontalRatio;
+  const isQuickFlick =
+    absX >= minFlickDistancePx &&
+    Number.isFinite(durationMs) &&
+    durationMs >= 0 &&
+    durationMs <= maxFlickDurationMs &&
+    absX >= absY * flickHorizontalRatio;
+
+  if (!isStandardSwipe && !isQuickFlick) return null;
+  return deltaX < 0 ? 'next' : 'prev';
+}
+
+/**
+ * Dämpft den visuellen Versatz beim Ziehen, damit der Kalender spürbar mitläuft,
+ * aber innerhalb seines Rahmens bleibt.
+ */
+export function clampCalendarSwipeOffset(deltaX: number, maxOffsetPx = 72): number {
+  if (!Number.isFinite(deltaX) || deltaX === 0 || maxOffsetPx <= 0) return 0;
+  const sign = deltaX < 0 ? -1 : 1;
+  const abs = Math.abs(deltaX);
+  const damped = maxOffsetPx * (1 - Math.exp(-abs / (maxOffsetPx * 1.4)));
+  return Math.round(sign * damped);
+}
+

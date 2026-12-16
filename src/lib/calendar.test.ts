@@ -4,6 +4,8 @@ import {
   buildEventIcsContent,
   buildGoogleCalendarUrl,
   buildGoogleMapsDirectionsUrl,
+  clampCalendarSwipeOffset,
+  detectCalendarSwipeDirection,
 } from './calendar.ts';
 import { buildEventsCsv, CSV_HEADERS } from './csv.ts';
 import type { WcsEvent } from './types.ts';
@@ -77,3 +79,32 @@ describe('calendar export & CSV helpers', () => {
     expect(CSV_HEADERS).toHaveLength(18);
   });
 });
+
+describe('calendar swipe gesture helpers', () => {
+  it('detects left swipe as next month and right swipe as previous month', () => {
+    expect(detectCalendarSwipeDirection(-72, 10, 320)).toBe('next');
+    expect(detectCalendarSwipeDirection(72, -12, 320)).toBe('prev');
+  });
+
+  it('detects quick horizontal flicks above flick threshold', () => {
+    expect(detectCalendarSwipeDirection(-38, 8, 150)).toBe('next');
+    expect(detectCalendarSwipeDirection(38, -8, 150)).toBe('prev');
+    expect(detectCalendarSwipeDirection(-38, 8, 450)).toBeNull();
+  });
+
+  it('ignores short taps and predominantly vertical scroll gestures', () => {
+    expect(detectCalendarSwipeDirection(-15, 2, 120)).toBeNull();
+    expect(detectCalendarSwipeDirection(-60, 75, 200)).toBeNull();
+    expect(detectCalendarSwipeDirection(50, 50, 300)).toBeNull();
+    expect(detectCalendarSwipeDirection(Number.NaN, 0, 100)).toBeNull();
+  });
+
+  it('smoothly damps drag offset within bounds', () => {
+    expect(clampCalendarSwipeOffset(0)).toBe(0);
+    expect(clampCalendarSwipeOffset(-40)).toBeLessThan(0);
+    expect(clampCalendarSwipeOffset(40)).toBeGreaterThan(0);
+    expect(Math.abs(clampCalendarSwipeOffset(500, 72))).toBeLessThanOrEqual(72);
+    expect(Math.abs(clampCalendarSwipeOffset(-500, 72))).toBeLessThanOrEqual(72);
+  });
+});
+

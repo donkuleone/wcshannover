@@ -1,5 +1,10 @@
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
+import {
+  clampCalendarSwipeOffset,
+  detectCalendarSwipeDirection,
+  type CalendarSwipeDirection,
+} from '../lib/calendar.ts';
 import { CATEGORY_COLORS } from '../lib/config.ts';
 import {
   extractShortTime,
@@ -46,6 +51,13 @@ interface DayCellInfo {
   events: WcsEvent[];
 }
 
+interface SwipeTrackingState {
+  startX: number;
+  startY: number;
+  startTime: number;
+  lockedAxis: 'x' | 'y' | null;
+}
+
 interface MonthCalendarProps {
   events: readonly WcsEvent[];
   selectedDate: string | null;
@@ -76,7 +88,200 @@ export function MonthCalendar({
   }));
   const [expanded, setExpanded] = useState(false);
   const [previewDate, setPreviewDate] = useState<string | null>(selectedDate);
+  const [dragOffsetX, setDragOffsetX] = useState(0);
+  const [snappingBack, setSnappingBack] = useState(false);
+  const [slideAnim, setSlideAnim] = useState<{ direction: CalendarSwipeDirection; seq: number } | null>(
+    null,
+  );
+  const calendarRef = useRef<HTMLDivElement>(null);
+  const swipeRef = useRef<SwipeTrackingState | null>(null);
+  const suppressClickUntilRef = useRef(0);
+  const snapBackTimerRef = useRef<number | null>(null);
   const isWide = expanded || standalone;
+
+  const stepMonth = useCallback(
+    (direction: CalendarSwipeDirection, eingabe: 'Klick' | 'Tastatur' | 'Wischen') => {
+      trackUmamiEvent('Kalender: Monat', {
+        aktion: direction === 'prev' ? 'zurück' : 'weiter',
+        ansicht: expanded ? 'vollbild' : 'kompakt',
+        eingabe,
+      });
+      onCloseCalendarMenu?.();
+      setSlideAnim((prev) => ({ direction, seq: (prev?.seq ?? 0) + 1 }));
+      setViewDate(({ year, month }) =>
+        direction === 'prev'
+          ? month === 0
+            ? { year: year - 1, month: 11 }
+            : { year, month: month - 1 }
+          : month === 11
+            ? { year: year + 1, month: 0 }
+            : { year, month: month + 1 },
+      );
+    },
+    [expanded, onCloseCalendarMenu],
+  );
+
+  const loadingRef = useRef(loading);
+  loadingRef.current = loading;
+  const stepMonthRef = useRef(stepMonth);
+  stepMonthRef.current = stepMonth;
+
+  const resetSwipeVisuals = useCallback((animateBack: boolean) => {
+    if (snapBackTimerRef.current !== null) {
+      window.clearTimeout(snapBackTimerRef.current);
+      snapBackTimerRef.current = null;
+    }
+    setDragOffsetX(0);
+    if (animateBack) {
+      setSnappingBack(true);
+      snapBackTimerRef.current = window.setTimeout(() => {
+        setSnappingBack(false);
+        snapBackTimerRef.current = null;
+      }, 200);
+    } else {
+      setSnappingBack(false);
+    }
+  }, []);
+
+  // Native passive Touch-Listener (vermeidet Preact-Quirk bei fehlendem ontouchstart auf Desktop/Touch-Laptops)
+  useEffect(() => {
+    const el = calendarRef.current;
+    if (!el) return;
+
+    const clearSuppressedClick = () => {
+      suppressClickUntilRef.current = 0;
+    };
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType !== 'touch') {
+        clearSuppressedClick();
+      }
+    };
+
+    const onTouchStart = (e: TouchEvent) => {
+      clearSuppressedClick();
+      if (loadingRef.current || e.touches.length !== 1) {
+        swipeRef.current = null;
+        resetSwipeVisuals(false);
+        return;
+      }
+      if (document.getElementById('calendar-export-menu')) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('#calendar-day-details')) return;
+
+      const touch = e.touches[0];
+      if (snapBackTimerRef.current !== null) {
+        window.clearTimeout(snapBackTimerRef.current);
+        snapBackTimerRef.current = null;
+      }
+      setSnappingBack(false);
+      swipeRef.current = {
+        startX: touch.clientX,
+        startY: touch.clientY,
+        startTime: Date.now(),
+        lockedAxis: null,
+      };
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      const tracking = swipeRef.current;
+      if (!tracking) return;
+      if (e.touches.length !== 1) {
+        swipeRef.current = null;
+        resetSwipeVisuals(false);
+        return;
+      }
+
+      const touch = e.touches[0];
+      const dx = touch.clientX - tracking.startX;
+      const dy = touch.clientY - tracking.startY;
+
+      if (tracking.lockedAxis === null) {
+        if (Math.hypot(dx, dy) < 10) return;
+        if (Math.abs(dx) > Math.abs(dy) * 1.2) {
+          tracking.lockedAxis = 'x';
+          setSlideAnim(null);
+        } else {
+          tracking.lockedAxis = 'y';
+          setDragOffsetX(0);
+          return;
+        }
+      }
+
+      if (tracking.lockedAxis === 'x') {
+        setDragOffsetX(clampCalendarSwipeOffset(dx));
+      }
+    };
+
+    const onTouchEnd = (e: TouchEvent) => {
+      const tracking = swipeRef.current;
+      swipeRef.current = null;
+      if (!tracking) return;
+
+      if (tracking.lockedAxis === 'y') {
+        resetSwipeVisuals(false);
+        return;
+      }
+
+      const touch = e.changedTouches[0];
+      if (!touch) {
+        resetSwipeVisuals(true);
+        return;
+      }
+
+      const dx = touch.clientX - tracking.startX;
+      const dy = touch.clientY - tracking.startY;
+      const durationMs = Date.now() - tracking.startTime;
+      const direction = detectCalendarSwipeDirection(dx, dy, durationMs);
+
+      if (direction) {
+        suppressClickUntilRef.current = Date.now() + 250;
+        resetSwipeVisuals(false);
+        stepMonthRef.current(direction, 'Wischen');
+      } else if (tracking.lockedAxis === 'x') {
+        suppressClickUntilRef.current = Date.now() + 250;
+        resetSwipeVisuals(true);
+      } else {
+        resetSwipeVisuals(false);
+      }
+    };
+
+    const onTouchCancel = () => {
+      const wasHorizontal = swipeRef.current?.lockedAxis === 'x';
+      swipeRef.current = null;
+      resetSwipeVisuals(wasHorizontal);
+    };
+
+    const onClickCapture = (e: MouseEvent) => {
+      if (Date.now() < suppressClickUntilRef.current) {
+        const target = e.target as HTMLElement | null;
+        if (target?.closest('[data-calendar-swipe-grid]')) {
+          clearSuppressedClick();
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }
+    };
+
+    el.addEventListener('pointerdown', onPointerDown, { passive: true });
+    el.addEventListener('touchstart', onTouchStart, { passive: true });
+    el.addEventListener('touchmove', onTouchMove, { passive: true });
+    el.addEventListener('touchend', onTouchEnd, { passive: true });
+    el.addEventListener('touchcancel', onTouchCancel, { passive: true });
+    el.addEventListener('click', onClickCapture, true);
+
+    return () => {
+      el.removeEventListener('pointerdown', onPointerDown);
+      el.removeEventListener('touchstart', onTouchStart);
+      el.removeEventListener('touchmove', onTouchMove);
+      el.removeEventListener('touchend', onTouchEnd);
+      el.removeEventListener('touchcancel', onTouchCancel);
+      el.removeEventListener('click', onClickCapture, true);
+      if (snapBackTimerRef.current !== null) {
+        window.clearTimeout(snapBackTimerRef.current);
+      }
+    };
+  }, [resetSwipeVisuals]);
 
   // Automatisch zum ersten Monat mit Treffern springen, falls der aktuelle Monat leer ist
   useEffect(() => {
@@ -132,24 +337,10 @@ export function MonthCalendar({
 
       if (e.key === 'ArrowLeft') {
         e.preventDefault();
-        trackUmamiEvent('Kalender: Monat', {
-          aktion: 'zurück',
-          ansicht: 'vollbild',
-          eingabe: 'Tastatur',
-        });
-        setViewDate(({ year, month }) =>
-          month === 0 ? { year: year - 1, month: 11 } : { year, month: month - 1 },
-        );
+        stepMonth('prev', 'Tastatur');
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
-        trackUmamiEvent('Kalender: Monat', {
-          aktion: 'weiter',
-          ansicht: 'vollbild',
-          eingabe: 'Tastatur',
-        });
-        setViewDate(({ year, month }) =>
-          month === 11 ? { year: year + 1, month: 0 } : { year, month: month + 1 },
-        );
+        stepMonth('next', 'Tastatur');
       }
     };
     window.addEventListener('keydown', onKey, true);
@@ -157,7 +348,7 @@ export function MonthCalendar({
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKey, true);
     };
-  }, [expanded, onCloseCalendarMenu]);
+  }, [expanded, onCloseCalendarMenu, stepMonth]);
 
   // Events pro Tag abbilden (inkl. Mehrtages-Spannen)
   const dayMap = useMemo(() => {
@@ -219,27 +410,8 @@ export function MonthCalendar({
     });
   }
 
-  const prevMonth = () => {
-    trackUmamiEvent('Kalender: Monat', {
-      aktion: 'zurück',
-      ansicht: expanded ? 'vollbild' : 'kompakt',
-      eingabe: 'Klick',
-    });
-    setViewDate(({ year, month }) =>
-      month === 0 ? { year: year - 1, month: 11 } : { year, month: month - 1 },
-    );
-  };
-
-  const nextMonth = () => {
-    trackUmamiEvent('Kalender: Monat', {
-      aktion: 'weiter',
-      ansicht: expanded ? 'vollbild' : 'kompakt',
-      eingabe: 'Klick',
-    });
-    setViewDate(({ year, month }) =>
-      month === 11 ? { year: year + 1, month: 0 } : { year, month: month + 1 },
-    );
-  };
+  const prevMonth = () => stepMonth('prev', 'Klick');
+  const nextMonth = () => stepMonth('next', 'Klick');
 
   const goToday = () => {
     trackUmamiEvent('Kalender: Monat', {
@@ -247,11 +419,35 @@ export function MonthCalendar({
       ansicht: expanded ? 'vollbild' : 'kompakt',
       eingabe: 'Klick',
     });
+    onCloseCalendarMenu?.();
+    setSlideAnim(null);
     setViewDate({
       year: Number(todayIso.slice(0, 4)),
       month: Number(todayIso.slice(5, 7)) - 1,
     });
   };
+
+  const slideAnimClass =
+    dragOffsetX === 0 && slideAnim
+      ? slideAnim.direction === 'next'
+        ? 'wcs-calendar-slide-next'
+        : 'wcs-calendar-slide-prev'
+      : '';
+
+  const swipeTrackStyle =
+    dragOffsetX !== 0
+      ? {
+          transform: `translateX(${dragOffsetX}px)`,
+          opacity: Math.max(0.72, 1 - Math.abs(dragOffsetX) / 240),
+          transition: 'none',
+        }
+      : snappingBack
+        ? {
+            transform: 'translateX(0px)',
+            opacity: 1,
+            transition: 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease-out',
+          }
+        : undefined;
 
   const toggleExpanded = () => {
     setExpanded((prev) => {
@@ -286,8 +482,9 @@ export function MonthCalendar({
       )}
 
       <div
+        ref={calendarRef}
         id="monatskalender"
-        class={`rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 shadow-sm p-4 sm:p-5 space-y-3 ${
+        class={`wcs-calendar-swipe-area rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 shadow-sm p-4 sm:p-5 space-y-3 ${
           expanded ? 'wcs-calendar-card-expanded' : ''
         }`}
       >
@@ -524,64 +721,74 @@ export function MonthCalendar({
               ))}
             </div>
 
-            <div class="grid grid-cols-7 gap-1">
-              {cells.map((cell, idx) => {
-                if (!cell) return <div key={`empty-${idx}`} class="h-10" />;
+            <div class="overflow-hidden p-0.5 -m-0.5" data-calendar-swipe-grid="compact">
+              <div
+                key={`${viewYear}-${viewMonth}`}
+                class={`grid grid-cols-7 gap-1 ${slideAnimClass}`}
+                style={swipeTrackStyle}
+                onAnimationEnd={() => setSlideAnim(null)}
+              >
+                {cells.map((cell, idx) => {
+                  if (!cell) return <div key={`empty-${idx}`} class="h-10" />;
 
-                const info = dayMap.get(cell.iso);
-                const isSelected = selectedDate === cell.iso;
-                const isToday = cell.iso === todayIso;
-                const hasEvents = Boolean(info && info.count > 0);
+                  const info = dayMap.get(cell.iso);
+                  const isSelected = selectedDate === cell.iso;
+                  const isToday = cell.iso === todayIso;
+                  const hasEvents = Boolean(info && info.count > 0);
 
-                return (
-                  <button
-                    key={cell.iso}
-                    type="button"
-                    disabled={!hasEvents && !isSelected}
-                    onClick={() => {
-                      const next = isSelected ? null : cell.iso;
-                      if (next) trackUmamiEvent('Filter: Kalender-Tag', { datum: next });
-                      onSelectDate(next);
-                    }}
-                    title={
-                      hasEvents
-                        ? `${info!.count} Termin(e) am ${cell.day}.${pad2(viewMonth + 1)}.${viewYear}`
-                        : undefined
-                    }
-                    class={`h-10 rounded-xl flex flex-col items-center justify-center gap-0.5 text-xs font-semibold transition-all ${
-                      isSelected
-                        ? 'bg-wcsPink-500 text-white shadow-sm cursor-pointer'
-                        : hasEvents
-                          ? info!.hasWsdc
-                            ? 'bg-violet-500/15 dark:bg-violet-500/25 text-wcsNavy-900 dark:text-white border border-violet-400/40 hover:border-wcsPink-500 cursor-pointer'
-                            : info!.hasProWorkshop
-                              ? 'bg-teal-500/15 dark:bg-teal-500/25 text-wcsNavy-900 dark:text-white border border-teal-500/40 hover:border-wcsPink-500 cursor-pointer'
-                              : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-900 dark:text-slate-100 hover:border-wcsPink-500 border border-wcsNavy-200/70 dark:border-slate-700/70 cursor-pointer'
-                          : 'text-wcsNavy-500/60 dark:text-slate-500 cursor-default'
-                    } ${isToday && !isSelected ? 'ring-2 ring-wcsPink-500/60' : ''}`}
-                  >
-                    <span>{cell.day}</span>
-                    {hasEvents && (
-                      <span class="flex items-center gap-0.5">
-                        {info!.colors.map((c) => (
-                          <span
-                            key={c}
-                            class="w-1.5 h-1.5 rounded-full"
-                            style={{ backgroundColor: isSelected ? '#ffffff' : c }}
-                          />
-                        ))}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
+                  return (
+                    <button
+                      key={cell.iso}
+                      type="button"
+                      disabled={!hasEvents && !isSelected}
+                      onClick={() => {
+                        const next = isSelected ? null : cell.iso;
+                        if (next) trackUmamiEvent('Filter: Kalender-Tag', { datum: next });
+                        onSelectDate(next);
+                      }}
+                      title={
+                        hasEvents
+                          ? `${info!.count} Termin(e) am ${cell.day}.${pad2(viewMonth + 1)}.${viewYear}`
+                          : undefined
+                      }
+                      class={`h-10 rounded-xl flex flex-col items-center justify-center gap-0.5 text-xs font-semibold transition-all ${
+                        isSelected
+                          ? 'bg-wcsPink-500 text-white shadow-sm cursor-pointer'
+                          : hasEvents
+                            ? info!.hasWsdc
+                              ? 'bg-violet-500/15 dark:bg-violet-500/25 text-wcsNavy-900 dark:text-white border border-violet-400/40 hover:border-wcsPink-500 cursor-pointer'
+                              : info!.hasProWorkshop
+                                ? 'bg-teal-500/15 dark:bg-teal-500/25 text-wcsNavy-900 dark:text-white border border-teal-500/40 hover:border-wcsPink-500 cursor-pointer'
+                                : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-900 dark:text-slate-100 hover:border-wcsPink-500 border border-wcsNavy-200/70 dark:border-slate-700/70 cursor-pointer'
+                            : 'text-wcsNavy-500/60 dark:text-slate-500 cursor-default pointer-events-none'
+                      } ${isToday && !isSelected ? 'ring-2 ring-wcsPink-500/60' : ''}`}
+                    >
+                      <span>{cell.day}</span>
+                      {hasEvents && (
+                        <span class="flex items-center gap-0.5">
+                          {info!.colors.map((c) => (
+                            <span
+                              key={c}
+                              class="w-1.5 h-1.5 rounded-full"
+                              style={{ backgroundColor: isSelected ? '#ffffff' : c }}
+                            />
+                          ))}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </>
         ) : (
           <>
             {/* Vergrößertes Monatsraster mit Event-Vorschauen */}
-            <div class="flex-1 min-h-0 overflow-y-auto pr-0.5">
-              <div class="grid grid-cols-7 gap-1 sm:gap-1.5 text-center text-[11px] font-bold text-wcsNavy-500 dark:text-slate-400 sticky top-0 z-10 bg-wcsNavy-50 dark:bg-wcsNavy-800 pb-1.5">
+            <div
+              class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden pr-0.5"
+              data-calendar-swipe-grid={expanded ? 'fullscreen' : 'standalone'}
+            >
+              <div class="grid grid-cols-7 gap-1 sm:gap-1.5 text-center text-[11px] font-bold text-wcsNavy-500 dark:text-slate-400 sticky top-0 z-10 bg-wcsNavy-50 dark:bg-wcsNavy-800 pb-1.5 px-0.5">
                 {DAY_HEADERS_DE.map((d) => (
                   <div key={d} class="py-1">
                     {d}
@@ -589,7 +796,12 @@ export function MonthCalendar({
                 ))}
               </div>
 
-              <div class="grid grid-cols-7 gap-1 sm:gap-1.5">
+              <div
+                key={`${viewYear}-${viewMonth}`}
+                class={`grid grid-cols-7 gap-1 sm:gap-1.5 p-0.5 ${slideAnimClass}`}
+                style={swipeTrackStyle}
+                onAnimationEnd={() => setSlideAnim(null)}
+              >
                 {cells.map((cell, idx) => {
                   if (!cell) {
                     return (
@@ -637,7 +849,7 @@ export function MonthCalendar({
                               : info!.hasProWorkshop
                                 ? 'bg-teal-500/12 dark:bg-teal-500/20 border border-teal-500/45 hover:border-wcsPink-500 cursor-pointer'
                                 : 'bg-wcsNavy-100/85 dark:bg-wcsNavy-900/85 border border-wcsNavy-200/80 dark:border-slate-700/75 hover:border-wcsPink-500 cursor-pointer'
-                            : 'bg-wcsNavy-100/30 dark:bg-wcsNavy-900/25 border border-transparent text-wcsNavy-500/50 dark:text-slate-500 cursor-default'
+                            : 'bg-wcsNavy-100/30 dark:bg-wcsNavy-900/25 border border-transparent text-wcsNavy-500/50 dark:text-slate-500 cursor-default pointer-events-none'
                       } ${isToday && !isPreview ? 'ring-2 ring-wcsPink-500/60' : ''}`}
                     >
                       {/* Tag-Kopfzeile */}
@@ -929,9 +1141,14 @@ export function MonthCalendar({
                 </div>
               </div>
             ) : (
-              <div class="flex items-center justify-between gap-2 text-[11px] text-wcsNavy-500 dark:text-slate-400 shrink-0 pt-1 border-t border-wcsNavy-200/70 dark:border-slate-700/70">
+              <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[11px] text-wcsNavy-500 dark:text-slate-400 shrink-0 pt-1 border-t border-wcsNavy-200/70 dark:border-slate-700/70">
                 <span>Tag anklicken für alle Details, Links &amp; Kalender-Export</span>
-                <span class="hidden sm:inline">← / → Monat wechseln · Escape zum Schließen</span>
+                <span class="sm:hidden">← / → Wischen für Monatswechsel</span>
+                <span class="hidden sm:inline">
+                  {expanded
+                    ? '← / → Monat wechseln · Escape zum Schließen'
+                    : 'Wischen oder ‹ / › für Monatswechsel'}
+                </span>
               </div>
             )}
           </>

@@ -463,7 +463,7 @@ export function EventMap({
     const rafId = window.requestAnimationFrame(() => {
       map.invalidateSize({ animate: false });
       map.setView(ll, Math.max(map.getZoom(), 13), { animate: true });
-      marker.openPopup();
+      map.closePopup();
       const pinEl = marker.getElement()?.querySelector('.wcs-map-pin');
       if (pinEl) {
         pinEl.classList.remove('wcs-map-pin-pulse');

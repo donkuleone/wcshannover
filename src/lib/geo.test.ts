@@ -7,6 +7,7 @@ import {
   extractDistanceKm,
   formatCityDisplayName,
   getAddressLookupKey,
+  isCoordPlausibleForRegion,
   isDachCountryCode,
   normalizeKey,
   resolveEventCountryCode,
@@ -71,5 +72,16 @@ describe('geo utilities', () => {
     expect(
       getAddressLookupKey('Bootshaus 84, Roesebeckstraße 1, 30449 Hannover', 'hannover'),
     ).toBe('hannover|bootshaus 84, roesebeckstraße 1, 30449 hannover');
+  });
+
+  it('validates coordinate plausibility against CITY_COORDS to catch shifted sheet rows', () => {
+    // Rust (Europa-Park) mit echten Rust-Koordinaten -> plausibel
+    expect(isCoordPlausibleForRegion([48.266, 7.722], 'rust')).toBe(true);
+    // Rust mit verschobenen Braunschweig-Koordinaten -> unplausibel
+    expect(isCoordPlausibleForRegion([52.249799, 10.530656], 'rust')).toBe(false);
+    // Bonn mit verschobenen Neustadt-Koordinaten -> unplausibel
+    expect(isCoordPlausibleForRegion([52.504725, 9.458315], 'bonn')).toBe(false);
+    // Unbekannte Stadt außerhalb CITY_COORDS -> wird nicht fälschlich abgelehnt
+    expect(isCoordPlausibleForRegion([49.5, 8.5], 'unbekannterort')).toBe(true);
   });
 });

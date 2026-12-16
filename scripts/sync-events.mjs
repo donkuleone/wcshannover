@@ -22,6 +22,7 @@ import {
   calculateHaversineKm,
   formatCityDisplayName,
   getAddressLookupKey,
+  isCoordPlausibleForRegion,
 } from '../src/lib/geo.ts';
 import { getTodayIso, parseRowsToEvents } from '../src/lib/events.ts';
 import {
@@ -209,19 +210,32 @@ async function enrichEventsWithCoords(events, cache, options) {
   let nominatimCalls = 0;
 
   for (const ev of events) {
-    // 1. Explizite Koordinaten aus dem Google Sheet (Phase 3 Spalten T/U) haben Vorrang
+    // 1. Explizite Koordinaten aus dem Google Sheet (Phase 3 Spalten T/U) haben Vorrang,
+    //    sofern sie plausibel zur angegebenen Stadt passen (Schutz vor Spaltenversatz)
     if (ev.lat !== null && ev.lng !== null) {
-      ev.coordSource = 'sheet';
-      if (ev.distanceKm === null) {
-        ev.distanceKm = calculateHaversineKm(HANNOVER_COORDS, [ev.lat, ev.lng]);
+      if (isCoordPlausibleForRegion([ev.lat, ev.lng], ev.region)) {
+        ev.coordSource = 'sheet';
+        if (ev.distanceKm === null) {
+          ev.distanceKm = calculateHaversineKm(HANNOVER_COORDS, [ev.lat, ev.lng]);
+        }
+        continue;
       }
-      continue;
+      console.warn(
+        `  ⚠ Ignoriere unplausible Sheet-Koordinaten (${ev.lat}, ${ev.lng}) für "${ev.titel}" (${ev.region})`,
+      );
+      ev.lat = null;
+      ev.lng = null;
     }
 
     // 2. Exakte Adresse über dauerhaften Geocode-Cache (oder einmalig Nominatim)
     const lookupKey = getAddressLookupKey(ev.ort, ev.region);
     if (lookupKey) {
-      if (cache[lookupKey] && Number.isFinite(cache[lookupKey].lat) && Number.isFinite(cache[lookupKey].lng)) {
+      if (
+        cache[lookupKey] &&
+        Number.isFinite(cache[lookupKey].lat) &&
+        Number.isFinite(cache[lookupKey].lng) &&
+        isCoordPlausibleForRegion([cache[lookupKey].lat, cache[lookupKey].lng], ev.region)
+      ) {
         ev.lat = cache[lookupKey].lat;
         ev.lng = cache[lookupKey].lng;
         ev.coordSource = 'nominatim';
@@ -240,7 +254,7 @@ async function enrichEventsWithCoords(events, cache, options) {
         console.log(`  ⌖ Nominatim [${nominatimCalls}]: ${query}`);
         try {
           const result = await geocodeAddress(query, ev.countryCode);
-          if (result.status === 'hit') {
+          if (result.status === 'hit' && isCoordPlausibleForRegion([result.lat, result.lng], ev.region)) {
             cache[lookupKey] = {
               lat: result.lat,
               lng: result.lng,
@@ -255,8 +269,13 @@ async function enrichEventsWithCoords(events, cache, options) {
             }
             cacheChanged = true;
             continue;
-          } else if (result.status === 'miss') {
-            // Echten Miss merken, damit er nicht alle 4 h erneut angefragt wird (HTTP-Fehler werden NICHT gecacht)
+          } else if (result.status === 'hit' || result.status === 'miss') {
+            if (result.status === 'hit') {
+              console.warn(
+                `  ⚠ Nominatim-Treffer (${result.lat}, ${result.lng}) unplausibel für "${query}" (${ev.region}) – verwende Stadt-Fallback`,
+              );
+            }
+            // Echten Miss / unplausiblen Treffer merken, damit er nicht alle 4 h erneut angefragt wird (HTTP-Fehler werden NICHT gecacht)
             cache[lookupKey] = {
               lat: null,
               lng: null,

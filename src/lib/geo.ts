@@ -278,6 +278,24 @@ export function extractDistanceKm(
   return null;
 }
 
+export const MAX_REGION_COORD_DEVIATION_KM = 50;
+
+/**
+ * Prüft, ob gegebene Koordinaten plausibel zur angegebenen Stadt (regionKey) passen.
+ * Schützt vor verschobenen Sheet-Spalten oder falschen Nominatim-Treffern in anderen Städten.
+ * Für Städte außerhalb von CITY_COORDS wird true zurückgegeben.
+ */
+export function isCoordPlausibleForRegion(
+  coords: readonly [number, number],
+  regionKey: string,
+  maxDeviationKm = MAX_REGION_COORD_DEVIATION_KM,
+): boolean {
+  if (!Number.isFinite(coords[0]) || !Number.isFinite(coords[1])) return false;
+  const cityCoords = CITY_COORDS[normalizeKey(regionKey)];
+  if (!cityCoords) return true;
+  return calculateHaversineKm(coords, cityCoords) <= maxDeviationKm;
+}
+
 const AT_CITIES = new Set(['wien', 'vienna', 'graz', 'salzburg', 'innsbruck', 'wels', 'linz', 'badhofgastein']);
 const CH_CITIES = new Set(['zuerich', 'zurich', 'basel', 'bern', 'genf', 'geneva', 'lausanne', 'luzern', 'winterthur']);
 const NON_DACH_CITIES = new Set([

@@ -164,4 +164,22 @@ describe('event parser and helpers', () => {
     expect(events[1].wsdc).toBe(true);
     expect(events[1].pro).toBe(false);
   });
+
+  it('drops implausible shifted sheet coordinates that do not match the event city', () => {
+    const rows = [
+      HEADER,
+      ['aktiv', '2027-02-09', '2027-02-14', '', 'Euro Dance Festival', 'festival', 'rust', 'Rust · ~565 km', 'Rust (Europa-Park)', 'EDF', '', '', '', 'edf-shifted', '', 'ja', '', '', 'DE', '52.249799', '10.530656', ''],
+      ['aktiv', '2027-02-09', '2027-02-14', '', 'Euro Dance Festival OK', 'festival', 'rust', 'Rust · ~565 km', 'Rust (Europa-Park)', 'EDF', '', '', '', 'edf-ok', '', 'ja', '', '', 'DE', '48.266000', '7.722000', ''],
+    ];
+
+    const events = parseRowsToEvents(rows, { todayIso: '2026-12-14' });
+    const shifted = events.find((e) => e.id === 'edf-shifted')!;
+    const ok = events.find((e) => e.id === 'edf-ok')!;
+    expect(shifted.lat).toBeNull();
+    expect(shifted.lng).toBeNull();
+    expect(shifted.coordSource).toBeUndefined();
+    expect(ok.lat).toBe(48.266);
+    expect(ok.lng).toBe(7.722);
+    expect(ok.coordSource).toBe('sheet');
+  });
 });

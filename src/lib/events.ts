@@ -3,6 +3,7 @@ import {
   extractDistanceKm,
   formatCityDisplayName,
   formatRadiusKm,
+  isCoordPlausibleForRegion,
   normalizeKey,
 } from './geo.ts';
 import type { EventCategory, EventLinks, WcsEvent } from './types.ts';
@@ -295,8 +296,14 @@ export function parseRowsToEvents(
     const rawRegionLabel = String(row[colMap.regionLabel] ?? '').trim();
     const regionKey = normalizeKey(rawRegion || rawRegionLabel.split('·')[0]) || 'hannover';
 
-    const lat = colMap.lat >= 0 ? parseOptionalCoord(row[colMap.lat], -90, 90) : null;
-    const lng = colMap.lng >= 0 ? parseOptionalCoord(row[colMap.lng], -180, 180) : null;
+    const rawLat = colMap.lat >= 0 ? parseOptionalCoord(row[colMap.lat], -90, 90) : null;
+    const rawLng = colMap.lng >= 0 ? parseOptionalCoord(row[colMap.lng], -180, 180) : null;
+    const hasPlausibleSheetCoords =
+      rawLat !== null &&
+      rawLng !== null &&
+      isCoordPlausibleForRegion([rawLat, rawLng], regionKey);
+    const lat = hasPlausibleSheetCoords ? rawLat : null;
+    const lng = hasPlausibleSheetCoords ? rawLng : null;
     const explicitCoords = lat !== null && lng !== null ? { lat, lng } : null;
 
     const distanceKm = extractDistanceKm(regionKey, rawRegionLabel, explicitCoords);

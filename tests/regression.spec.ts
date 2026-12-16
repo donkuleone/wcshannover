@@ -464,8 +464,10 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await expect(page.locator('#open-organizers-link')).toHaveAttribute('href', '/veranstalter/');
     await expect(page.locator('#feature-showcase a[href="/karte/"]')).toBeVisible();
     await expect(page.locator('#feature-showcase a[href="/kalender/"]')).toBeVisible();
+    await expect(page.locator('#feature-showcase a[href="/wsdc/"]')).toBeVisible();
     await expect(page.locator('#feature-showcase a[href="/veranstalter/"]')).toBeVisible();
     await expect(page.locator('#feature-showcase a[href="/bpm/"]')).toBeVisible();
+    await expect(page.locator('#footer-tools-links a[href="/wsdc/"]')).toBeVisible();
     await expect(page.locator('#footer-tools-links a[href="/veranstalter/"]')).toBeVisible();
     await expect(page.locator('#footer-tools-links a[href="/bpm/"]')).toBeVisible();
 
@@ -505,7 +507,7 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     }));
     expect(mapOverflow.scrollWidth).toBeLessThanOrEqual(mapOverflow.innerWidth);
 
-    // 4. Standalone Monatskalender (/kalender/)
+    // 4. Standalone Monatskalender (/kalender/) inkl. Jahres-Timeline-Tab
     await page.goto('/kalender/?city=all', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
@@ -515,11 +517,46 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await expect(calDay).toBeVisible({ timeout: 10_000 });
     await calDay.click();
     await expect(page.locator('#calendar-day-details')).toBeVisible();
+
+    // Wechsel auf Jahres-Timeline-Tab in /kalender/
+    await page.locator('#kalender-tab-timeline').click();
+    await expect(page.locator('#wsdc-pro-timeline')).toBeVisible();
+    await expect(page.locator('[data-timeline-month]').first()).toBeVisible({ timeout: 10_000 });
+    await page.locator('#kalender-tab-month').click();
+    await expect(page.locator('#monatskalender')).toBeVisible();
+
     const calOverflow = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,
       innerWidth: window.innerWidth,
     }));
     expect(calOverflow.scrollWidth).toBeLessThanOrEqual(calOverflow.innerWidth);
+
+    // 4b. Standalone WSDC- & Pro-Event-Jahresübersicht (/wsdc/)
+    await page.goto('/wsdc/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      'https://www.wcs-hannover.de/wsdc/',
+    );
+    await expect(page.locator('h1')).toContainText('WSDC-Festivals');
+    await expect(page.locator('[data-timeline-month]').first()).toBeVisible({ timeout: 10_000 });
+    const dachEventCount = await page.locator('[data-timeline-event-id]').count();
+    expect(dachEventCount).toBeGreaterThan(5);
+
+    // Region auf Europa umschalten -> mehr Events & Wochenend-Überschneidungshinweise sichtbar
+    await page.locator('#timeline-region-control button[data-timeline-region="eu"]').click();
+    const euEventCount = await page.locator('[data-timeline-event-id]').count();
+    expect(euEventCount).toBeGreaterThan(dachEventCount);
+    await expect(page.locator('[data-conflict-notice="true"]').first()).toBeVisible();
+
+    // Typ auf Nur Pro-Events umschalten
+    await page.locator('#timeline-type-control button[data-timeline-type="pro"]').click();
+    await expect(page.locator('[data-timeline-event-id]').first()).toBeVisible();
+
+    const wsdcOverflow = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    }));
+    expect(wsdcOverflow.scrollWidth).toBeLessThanOrEqual(wsdcOverflow.innerWidth);
 
     // 5. Standalone Anbieter & Konditionen (/veranstalter/)
     await page.goto('/veranstalter/', { waitUntil: 'domcontentloaded' });
@@ -1275,8 +1312,8 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       .getAttribute('href');
     expect(detailHref).toBeTruthy();
 
-    // 2. Eigenständige Unterseiten (/karte/, /kalender/, /veranstalter/, /bpm/): header-subpage Logo + identischer Theme-Umschalter
-    for (const path of ['/karte/', '/kalender/', '/veranstalter/', '/bpm/']) {
+    // 2. Eigenständige Unterseiten (/karte/, /kalender/, /wsdc/, /veranstalter/, /bpm/): header-subpage Logo + identischer Theme-Umschalter
+    for (const path of ['/karte/', '/kalender/', '/wsdc/', '/veranstalter/', '/bpm/']) {
       await page.goto(path, { waitUntil: 'domcontentloaded' });
       const subLogo = page.locator('header [data-logo-variant="header-subpage"]');
       await expect(subLogo).toBeVisible();

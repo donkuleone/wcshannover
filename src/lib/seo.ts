@@ -511,7 +511,34 @@ export function buildHomepageEventsJsonLd(events: readonly WcsEvent[]) {
 }
 
 /**
- * Erzeugt die vollständige XML-Sitemap für /, /karte/, /kalender/, /bpm/
+ * Erzeugt die Schema.org ItemList für die /wsdc/-Jahresübersicht (bis zu 40 datierte DACH WSDC- & Pro-Events)
+ * mit Verlinkung auf die jeweiligen /events/<slug>/-Detailseiten.
+ */
+export function buildWsdcTimelineJsonLd(events: readonly WcsEvent[]) {
+  const timelineEvents = events
+    .filter(
+      (ev) =>
+        isDatedEvent(ev) &&
+        (ev.wsdc || ev.pro) &&
+        isDachCountryCode(resolveEventCountryCode(ev)),
+    )
+    .sort((a, b) => a.datum.localeCompare(b.datum) || a.titel.localeCompare(b.titel, 'de'))
+    .slice(0, 40);
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'WSDC Events Deutschland & DACH sowie West Coast Swing Pro-Workshops',
+    itemListElement: timelineEvents.map((ev, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      item: buildSingleDanceEventJsonLd(ev),
+    })),
+  };
+}
+
+/**
+ * Erzeugt die vollständige XML-Sitemap für /, /karte/, /kalender/, /wsdc/, /veranstalter/, /bpm/
  * sowie alle indexierbaren Event-Detailseiten (/events/<slug>/):
  * regionale Angebote (datiert & fortlaufend) + WSDC-Festivals im DACH-Raum (DE, AT, CH).
  * EU-WSDC-Events außerhalb DACH erhalten noindex und bleiben bewusst außerhalb der Sitemap.
@@ -522,6 +549,7 @@ export function buildSitemapXml(events: readonly WcsEvent[], todayIso: string): 
     { loc: `${base}/`, changefreq: 'daily', priority: '1.0' },
     { loc: `${base}/karte/`, changefreq: 'daily', priority: '0.9' },
     { loc: `${base}/kalender/`, changefreq: 'daily', priority: '0.9' },
+    { loc: `${base}/wsdc/`, changefreq: 'daily', priority: '0.9' },
     { loc: `${base}/veranstalter/`, changefreq: 'weekly', priority: '0.85' },
     { loc: `${base}/bpm/`, changefreq: 'monthly', priority: '0.8' },
   ];

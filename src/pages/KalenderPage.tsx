@@ -12,6 +12,7 @@ import { Footer } from '../components/Footer.tsx';
 import { Header } from '../components/Header.tsx';
 import { MonthCalendar } from '../components/MonthCalendar.tsx';
 import { SubmitEventModal } from '../components/SubmitEventModal.tsx';
+import { YearTimeline } from '../components/YearTimeline.tsx';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { formatDateDe } from '../lib/events.ts';
 import {
@@ -22,6 +23,11 @@ import {
   type FilterState,
 } from '../lib/filter.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
+import {
+  DEFAULT_TIMELINE_FILTER,
+  readTimelineFilterFromSearch,
+  type TimelineFilterState,
+} from '../lib/timeline.ts';
 import type { EventsPayload, WcsEvent } from '../lib/types.ts';
 import {
   buildFilterSearch,
@@ -29,12 +35,26 @@ import {
   syncFilterStateToBrowserUrl,
 } from '../lib/urlState.ts';
 
+type KalenderViewMode = 'month' | 'timeline';
+
+function readInitialKalenderView(): KalenderViewMode {
+  if (typeof window === 'undefined') return 'month';
+  const params = new URLSearchParams(window.location.search);
+  return params.get('view') === 'timeline' ? 'timeline' : 'month';
+}
+
 export function KalenderPage() {
   const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
   const [payload, setPayload] = useState<EventsPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
+  const [viewMode, setViewMode] = useState<KalenderViewMode>(() => readInitialKalenderView());
+  const [timelineFilter, setTimelineFilter] = useState<TimelineFilterState>(() =>
+    typeof window !== 'undefined'
+      ? readTimelineFilterFromSearch(window.location.search)
+      : DEFAULT_TIMELINE_FILTER,
+  );
   const [filterState, setFilterState] = useState<FilterState>(() =>
     typeof window !== 'undefined'
       ? readFilterStateFromSearch(window.location.search)
@@ -50,8 +70,30 @@ export function KalenderPage() {
   }, [theme]);
 
   useEffect(() => {
-    syncFilterStateToBrowserUrl(filterState);
-  }, [filterState]);
+    if (viewMode === 'month') {
+      syncFilterStateToBrowserUrl(filterState);
+    } else if (typeof window !== 'undefined') {
+      const params = new URLSearchParams();
+      params.set('view', 'timeline');
+      if (timelineFilter.type !== DEFAULT_TIMELINE_FILTER.type) {
+        params.set('type', timelineFilter.type);
+      }
+      if (timelineFilter.region !== DEFAULT_TIMELINE_FILTER.region) {
+        params.set('region', timelineFilter.region);
+      }
+      if (timelineFilter.year !== 'all') {
+        params.set('year', String(timelineFilter.year));
+      }
+      if (timelineFilter.search.trim()) {
+        params.set('q', timelineFilter.search.trim());
+      }
+      const nextUrl = `${window.location.pathname}?${params.toString()}${window.location.hash}`;
+      const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      if (nextUrl !== currentUrl) {
+        window.history.replaceState(null, '', nextUrl);
+      }
+    }
+  }, [viewMode, filterState, timelineFilter]);
 
   useEffect(() => {
     let active = true;
@@ -198,6 +240,14 @@ export function KalenderPage() {
                 <span>Kalender abonnieren</span>
               </button>
               <a
+                href="/wsdc/"
+                data-umami-event="Feature-Showcase"
+                data-umami-event-feature="wsdc"
+                class="px-3.5 py-2 rounded-xl text-xs font-bold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 transition-colors"
+              >
+                ★ WSDC &amp; Pro-Timeline
+              </a>
+              <a
                 href="/karte/"
                 data-umami-event="Feature-Showcase"
                 data-umami-event-feature="karte"
@@ -217,26 +267,97 @@ export function KalenderPage() {
           </div>
         </section>
 
-        {/* Filter + Großer Monatskalender + Passende Liste */}
+        {/* Ansicht-Umschalter + Monatskalender oder Jahres-Timeline */}
         <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
-          <EventsFilterBar
-            events={events}
-            filteredEvents={filteredEvents}
-            state={filterState}
-            loading={loading}
-            onUpdateState={updateFilterState}
-            onResetFilters={resetFilters}
-            onOpenSubmitModal={() => setSubmitModalOpen(true)}
-            onOpenSubscribeModal={() => setSubscribeModalOpen(true)}
-          />
-
-          {loadError ? (
-            <div class="rounded-2xl bg-red-500/10 border border-red-400/40 p-4 text-sm text-red-700 dark:text-red-300">
-              Konnte <code>/data/events.json</code> nicht laden: {loadError}
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div
+              id="kalender-view-tabs"
+              role="tablist"
+              aria-label="Kalender-Ansicht wählen"
+              class="inline-flex items-center rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-1 gap-1 shadow-xs"
+            >
+              <button
+                type="button"
+                role="tab"
+                id="kalender-tab-month"
+                aria-selected={viewMode === 'month'}
+                onClick={() => {
+                  setViewMode('month');
+                  trackUmamiEvent('Timeline: Ansicht', { ansicht: 'monat' });
+                }}
+                class={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                  viewMode === 'month'
+                    ? 'bg-wcsPink-500 text-white shadow-xs'
+                    : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-900'
+                }`}
+              >
+                Monatskalender
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="kalender-tab-timeline"
+                aria-selected={viewMode === 'timeline'}
+                onClick={() => {
+                  setViewMode('timeline');
+                  trackUmamiEvent('Timeline: Ansicht', { ansicht: 'timeline' });
+                }}
+                class={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                  viewMode === 'timeline'
+                    ? 'bg-violet-600 text-white shadow-xs'
+                    : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-900'
+                }`}
+              >
+                ★ Jahres-Timeline (WSDC &amp; Pro)
+              </button>
             </div>
+
+            {viewMode === 'timeline' && (
+              <a
+                href="/wsdc/"
+                class="text-xs font-bold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
+              >
+                Eigene WSDC- &amp; Pro-Übersicht öffnen (/wsdc/) →
+              </a>
+            )}
+          </div>
+
+          {viewMode === 'timeline' ? (
+            loadError ? (
+              <div class="rounded-2xl bg-red-500/10 border border-red-400/40 p-4 text-sm text-red-700 dark:text-red-300">
+                Konnte <code>/data/events.json</code> nicht laden: {loadError}
+              </div>
+            ) : (
+              <YearTimeline
+                events={events}
+                loading={loading}
+                filter={timelineFilter}
+                onChangeFilter={setTimelineFilter}
+                onOpenCalendarMenu={handleOpenCalendarMenu}
+                onOpenSubscribeModal={() => setSubscribeModalOpen(true)}
+                compactHeader
+              />
+            )
           ) : (
             <>
-              <MonthCalendar
+              <EventsFilterBar
+                events={events}
+                filteredEvents={filteredEvents}
+                state={filterState}
+                loading={loading}
+                onUpdateState={updateFilterState}
+                onResetFilters={resetFilters}
+                onOpenSubmitModal={() => setSubmitModalOpen(true)}
+                onOpenSubscribeModal={() => setSubscribeModalOpen(true)}
+              />
+
+              {loadError ? (
+                <div class="rounded-2xl bg-red-500/10 border border-red-400/40 p-4 text-sm text-red-700 dark:text-red-300">
+                  Konnte <code>/data/events.json</code> nicht laden: {loadError}
+                </div>
+              ) : (
+                <>
+                  <MonthCalendar
                 events={calendarEvents}
                 selectedDate={filterState.selectedDate}
                 onSelectDate={(iso) => updateFilterState({ selectedDate: iso })}
@@ -295,7 +416,9 @@ export function KalenderPage() {
                     ))}
                   </div>
                 )}
-              </div>
+                  </div>
+                </>
+              )}
             </>
           )}
         </section>

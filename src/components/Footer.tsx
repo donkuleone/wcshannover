@@ -85,6 +85,14 @@ export function Footer({ isSubpage = false }: FooterProps) {
               Monatskalender
             </a>
             <a
+              href="/wsdc/"
+              data-umami-event="Tool-Link (Footer)"
+              data-umami-event-tool="wsdc"
+              class="hover:text-wcsPink-500 transition-colors"
+            >
+              WSDC &amp; Pro-Timeline
+            </a>
+            <a
               href="/veranstalter/"
               data-umami-event="Tool-Link (Footer)"
               data-umami-event-tool="veranstalter"

@@ -4,7 +4,7 @@ import { buildGoogleCalendarUrl, triggerEventIcsDownload } from '../lib/calendar
 import { isProEvent } from '../lib/filter.ts';
 import type { WcsEvent } from '../lib/types.ts';
 
-export type CalendarArea = 'Liste' | 'Highlight' | 'Karte' | 'Kalender';
+export type CalendarArea = 'Liste' | 'Highlight' | 'Karte' | 'Kalender' | 'Timeline';
 
 export interface ActiveCalendarMenu {
   event: WcsEvent;

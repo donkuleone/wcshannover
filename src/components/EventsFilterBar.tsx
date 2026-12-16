@@ -15,6 +15,7 @@ import {
 } from '../lib/filter.ts';
 import { formatRadiusKm } from '../lib/geo.ts';
 import type { WcsEvent, WsdcRegion } from '../lib/types.ts';
+import { CalendarSubscribeModal } from './CalendarSubscribeModal.tsx';
 
 interface EventsFilterBarProps {
   events: readonly WcsEvent[];
@@ -24,6 +25,7 @@ interface EventsFilterBarProps {
   onUpdateState: (patch: Partial<FilterState>) => void;
   onResetFilters: () => void;
   onOpenSubmitModal?: () => void;
+  onOpenSubscribeModal?: () => void;
 }
 
 const CATEGORY_TABS: ReadonlyArray<{ key: CategoryFilter; label: string }> = [
@@ -60,6 +62,7 @@ export function EventsFilterBar({
   onUpdateState,
   onResetFilters,
   onOpenSubmitModal,
+  onOpenSubscribeModal,
 }: EventsFilterBarProps) {
   const [noticeExpanded, setNoticeExpanded] = useState(false);
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
@@ -67,6 +70,7 @@ export function EventsFilterBar({
   const [proCitiesExpanded, setProCitiesExpanded] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [openInfo, setOpenInfo] = useState<'wsdc' | 'pro' | null>(null);
+  const [subscribeModalOpen, setSubscribeModalOpen] = useState(false);
   const searchTrackTimer = useRef<number | null>(null);
   const wsdcControlRef = useRef<HTMLDivElement | null>(null);
   const proControlRef = useRef<HTMLDivElement | null>(null);
@@ -190,6 +194,36 @@ export function EventsFilterBar({
           >
             <span>Anbieter &amp; Konditionen →</span>
           </a>
+
+          <button
+            type="button"
+            id="open-calendar-subscribe-btn"
+            onClick={() => {
+              trackUmamiEvent('Kalender: Abo-Modal', { position: 'Aktionsleiste' });
+              if (onOpenSubscribeModal) {
+                onOpenSubscribeModal();
+              } else {
+                setSubscribeModalOpen(true);
+              }
+            }}
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsPink-500/45 dark:border-wcsPink-500/40 text-wcsNavy-900 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors cursor-pointer"
+          >
+            <svg
+              class="w-3.5 h-3.5 text-wcsPink-500 shrink-0"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5m-9-3.75h.008v.008H12v-.008Z"
+              />
+            </svg>
+            <span>Kalender abonnieren</span>
+          </button>
 
           <button
             type="button"
@@ -782,6 +816,14 @@ export function EventsFilterBar({
           </div>
         </div>
       </div>
+
+      {!onOpenSubscribeModal && (
+        <CalendarSubscribeModal
+          open={subscribeModalOpen}
+          onClose={() => setSubscribeModalOpen(false)}
+          events={events}
+        />
+      )}
     </div>
   );
 }

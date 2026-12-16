@@ -74,6 +74,7 @@ interface MonthCalendarProps {
   onCloseCalendarMenu?: () => void;
   onFocusOnMap?: (ev: WcsEvent) => void;
   onApplyDateToList?: (isoDate: string) => void;
+  onOpenSubscribeModal?: () => void;
   standalone?: boolean;
 }
 
@@ -86,6 +87,7 @@ export function MonthCalendar({
   onCloseCalendarMenu,
   onFocusOnMap,
   onApplyDateToList,
+  onOpenSubscribeModal,
   standalone = false,
 }: MonthCalendarProps) {
   const todayIso = useMemo(() => getTodayIso(), []);
@@ -1167,14 +1169,28 @@ export function MonthCalendar({
                 </div>
               </div>
             ) : (
-              <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[11px] text-wcsNavy-500 dark:text-slate-400 shrink-0 pt-1 border-t border-wcsNavy-200/70 dark:border-slate-700/70">
+              <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[11px] text-wcsNavy-500 dark:text-slate-400 shrink-0 pt-1 border-t border-wcsNavy-200/70 dark:border-slate-700/70">
                 <span>Tag anklicken für alle Details, Links &amp; Kalender-Export</span>
-                <span class="sm:hidden">← / → Wischen für Monatswechsel</span>
-                <span class="hidden sm:inline">
-                  {expanded
-                    ? '← / → Monat wechseln · Escape zum Schließen'
-                    : 'Wischen oder ‹ / › für Monatswechsel'}
-                </span>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                  {onOpenSubscribeModal && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        trackUmamiEvent('Kalender: Abo-Modal', { position: 'Kalender-Footer' });
+                        onOpenSubscribeModal();
+                      }}
+                      class="font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
+                    >
+                      Kalender abonnieren →
+                    </button>
+                  )}
+                  <span class="sm:hidden">← / → Wischen für Monatswechsel</span>
+                  <span class="hidden sm:inline">
+                    {expanded
+                      ? '← / → Monat wechseln · Escape zum Schließen'
+                      : 'Wischen oder ‹ / › für Monatswechsel'}
+                  </span>
+                </div>
               </div>
             )}
           </>

@@ -148,7 +148,12 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#veranstaltungen article').first()).toBeVisible();
 
-    // Regionale Highlights: Google Maps & Route Links sind sichtbar und zeigen auf Google Maps
+    // Regionale Highlights: Überschrift verlinkt mit ›-Kennzeichnung auf Detailseite, Google Maps & Route Links sind sichtbar
+    const heroDetailLink = page.locator('a[data-hero-detail-link="true"]');
+    await expect(heroDetailLink).toBeVisible();
+    await expect(heroDetailLink).toHaveAttribute('href', /^\/events\/.+\/$/);
+    await expect(heroDetailLink).toContainText('›');
+
     const heroMapsLink = page.locator('a[data-hero-geo="maps"]');
     const heroRouteLink = page.locator('a[data-hero-geo="route"]');
     await expect(heroMapsLink).toBeVisible();

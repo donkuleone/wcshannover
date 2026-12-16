@@ -9,6 +9,7 @@ import {
   getInklPartyTooltip,
   isProEvent,
 } from '../lib/filter.ts';
+import { getEventDetailPath } from '../lib/seo.ts';
 import type { WcsEvent } from '../lib/types.ts';
 import type { CalendarArea } from './CalendarExportMenu.tsx';
 
@@ -192,6 +193,10 @@ function DetailCard({
   onOpenCalendarMenu: Props['onOpenCalendarMenu'];
   big?: boolean;
 }) {
+  const detailPath = getEventDetailPath(ev);
+  const wsdcFlag = ev.wsdc ? 'ja' : 'nein';
+  const proFlag = isProEvent(ev) ? 'ja' : 'nein';
+
   return (
     <div class="rounded-2xl bg-wcsNavy-100/75 dark:bg-wcsNavy-900/80 border border-wcsNavy-200/80 dark:border-slate-700/70 p-3.5 space-y-2">
       <div class="flex items-center justify-between gap-2">
@@ -201,11 +206,34 @@ function DetailCard({
           {ev.uhrzeit ? ` · ${ev.uhrzeit}` : ''}
         </span>
       </div>
-      <p
+      <h3
         class={`${big ? 'text-sm sm:text-base' : 'text-xs sm:text-sm'} font-bold text-wcsNavy-900 dark:text-white leading-snug`}
       >
-        {ev.titel}
-      </p>
+        {detailPath ? (
+          <a
+            href={detailPath}
+            data-hero-detail-link="true"
+            onClick={() =>
+              trackUmamiEvent('Event-Detailseite', {
+                bereich: 'Highlight',
+                wsdc: wsdcFlag,
+                pro: proFlag,
+              })
+            }
+            class="group hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
+          >
+            {ev.titel}{' '}
+            <span
+              aria-hidden="true"
+              class="inline-block text-wcsNavy-500/70 dark:text-slate-400 group-hover:text-wcsPink-500 font-semibold transition-transform group-hover:translate-x-0.5"
+            >
+              ›
+            </span>
+          </a>
+        ) : (
+          ev.titel
+        )}
+      </h3>
       <WhereWho ev={ev} stacked={big} />
       {big && ev.preis && (
         <p class="text-[11px] text-wcsNavy-700 dark:text-slate-300">💶 {ev.preis}</p>

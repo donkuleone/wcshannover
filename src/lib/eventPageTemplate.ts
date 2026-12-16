@@ -248,8 +248,11 @@ h1 {
 .meta-label { display: block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 0.15rem; }
 .meta-value { font-weight: 600; color: var(--text-strong); }
 .meta-value-date { font-weight: 700; color: var(--pink); }
+.meta-link { color: var(--text-strong); text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 2px; transition: color 0.15s ease, text-decoration-color 0.15s ease; }
+.meta-link:hover { color: var(--pink); text-decoration-color: var(--pink); }
 .desc { font-size: 0.96rem; line-height: 1.65; color: var(--text); white-space: pre-line; margin: 0 0 1.35rem; }
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; margin: 0 0 1.25rem; }
+.card > :last-child { margin-bottom: 0; }
 .btn {
   display: inline-flex; align-items: center; gap: 0.35rem;
   padding: 0.55rem 0.95rem; border-radius: 0.75rem;
@@ -565,20 +568,6 @@ export function renderStaticEventDetailHtml(
       : `<a href="/${escapeHtml(item.href)}">${escapeHtml(item.label)}</a>`,
   ).join('');
 
-  const externalLinksHtml = [
-    links.quelle
-      ? `<a class="btn btn-subtle" href="${escapeHtml(links.quelle)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="quelle" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">Quelle ↗</a>`
-      : '',
-    links.website
-      ? `<a class="btn" href="${escapeHtml(links.website)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="website" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">Website ↗</a>`
-      : '',
-    links.anmeldung
-      ? `<a class="btn btn-primary" href="${escapeHtml(links.anmeldung)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="anmeldung" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">${escapeHtml(getRegistrationLinkLabel(links.anmeldung))} ↗</a>`
-      : '',
-  ]
-    .filter(Boolean)
-    .join('\n          ');
-
   const relatedHeading = isWsdc
     ? 'Weitere WSDC-Festivals'
     : isOverregionalPro
@@ -767,7 +756,11 @@ export function renderStaticEventDetailHtml(
           showOrganizer
             ? `<div class="meta-item">
           <span class="meta-label">Veranstalter</span>
-          <span class="meta-value">${escapeHtml(ev.veranstalter)}</span>
+          <span class="meta-value">${
+            links.website
+              ? `<a class="meta-link" href="${escapeHtml(links.website)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="website" data-umami-event-bereich="Detailseite-Veranstalter" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">${escapeHtml(ev.veranstalter)} ↗</a>`
+              : escapeHtml(ev.veranstalter)
+          }</span>
         </div>`
             : ''
         }
@@ -785,6 +778,45 @@ export function renderStaticEventDetailHtml(
           <span class="meta-label">Anmeldung (Solo / Paar)</span>
           <span class="meta-value">${escapeHtml(ev.anmeldungModus)}</span>
         </div>`
+            : ''
+        }
+      </div>
+
+      <div class="actions">
+        ${
+          links.anmeldung
+            ? `<a class="btn btn-primary" href="${escapeHtml(links.anmeldung)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="anmeldung" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">${escapeHtml(getRegistrationLinkLabel(links.anmeldung))} ↗</a>`
+            : ''
+        }
+        ${
+          links.website
+            ? `<a class="btn" href="${escapeHtml(links.website)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="website" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">Website ↗</a>`
+            : ''
+        }
+        ${
+          isDated
+            ? `<div class="cal-dropdown" id="detail-cal-dropdown">
+          <button type="button" id="detail-cal-btn" class="btn calendar-menu-btn" aria-haspopup="menu" aria-expanded="false">
+            <span>Zum Kalender</span>
+            <span class="cal-chevron" aria-hidden="true">▾</span>
+          </button>
+          <div id="detail-cal-menu" class="cal-menu" role="menu" hidden>
+            <a role="menuitem" class="cal-menu-item" href="${escapeHtml(icsDataUri)}" download="${escapeHtml(icsFilename)}" data-umami-event="Kalender-Export (.ics)" data-umami-event-titel="${escapeHtml(ev.titel)}" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">
+              <strong>Apple Kalender (.ics)</strong>
+              <small>iPhone, iPad, Mac &amp; Outlook</small>
+            </a>
+            <a role="menuitem" class="cal-menu-item" href="${escapeHtml(googleCalUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Kalender-Export (Google)" data-umami-event-titel="${escapeHtml(ev.titel)}" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">
+              <strong>Google Kalender ↗</strong>
+              <small>Im Browser oder der App öffnen</small>
+            </a>
+          </div>
+        </div>`
+            : ''
+        }
+        <button type="button" id="share-event-btn" class="btn" data-share-title="${escapeHtml(sharePayload.title)}" data-share-text="${escapeHtml(sharePayload.text)}" data-share-url="${escapeHtml(sharePayload.url)}" aria-label="Link zu dieser Veranstaltung teilen oder kopieren"><svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="14.5" cy="4.5" r="2.2"/><circle cx="5.5" cy="10" r="2.2"/><circle cx="14.5" cy="15.5" r="2.2"/><path stroke-linecap="round" d="M7.4 8.9l5.2-3.2M7.4 11.1l5.2 3.2"/></svg><span>Teilen</span></button>
+        ${
+          links.quelle
+            ? `<a class="btn btn-subtle" href="${escapeHtml(links.quelle)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="quelle" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">Quelle ↗</a>`
             : ''
         }
       </div>
@@ -920,31 +952,6 @@ export function renderStaticEventDetailHtml(
         </div>
       </details>`;
       })()}
-
-      <div class="actions">
-        <button type="button" id="share-event-btn" class="btn" data-share-title="${escapeHtml(sharePayload.title)}" data-share-text="${escapeHtml(sharePayload.text)}" data-share-url="${escapeHtml(sharePayload.url)}" aria-label="Link zu dieser Veranstaltung teilen oder kopieren"><svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="14.5" cy="4.5" r="2.2"/><circle cx="5.5" cy="10" r="2.2"/><circle cx="14.5" cy="15.5" r="2.2"/><path stroke-linecap="round" d="M7.4 8.9l5.2-3.2M7.4 11.1l5.2 3.2"/></svg><span>Teilen</span></button>
-        ${
-          isDated
-            ? `<div class="cal-dropdown" id="detail-cal-dropdown">
-          <button type="button" id="detail-cal-btn" class="btn calendar-menu-btn" aria-haspopup="menu" aria-expanded="false">
-            <span>Zum Kalender</span>
-            <span class="cal-chevron" aria-hidden="true">▾</span>
-          </button>
-          <div id="detail-cal-menu" class="cal-menu" role="menu" hidden>
-            <a role="menuitem" class="cal-menu-item" href="${escapeHtml(icsDataUri)}" download="${escapeHtml(icsFilename)}" data-umami-event="Kalender-Export (.ics)" data-umami-event-titel="${escapeHtml(ev.titel)}" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">
-              <strong>Apple Kalender (.ics)</strong>
-              <small>iPhone, iPad, Mac &amp; Outlook</small>
-            </a>
-            <a role="menuitem" class="cal-menu-item" href="${escapeHtml(googleCalUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Kalender-Export (Google)" data-umami-event-titel="${escapeHtml(ev.titel)}" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">
-              <strong>Google Kalender ↗</strong>
-              <small>Im Browser oder der App öffnen</small>
-            </a>
-          </div>
-        </div>`
-            : ''
-        }
-        ${externalLinksHtml}
-      </div>
     </article>
 
     ${relatedHtml}

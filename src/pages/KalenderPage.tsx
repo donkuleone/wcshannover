@@ -240,14 +240,6 @@ export function KalenderPage() {
                 <span>Kalender abonnieren</span>
               </button>
               <a
-                href="/wsdc/"
-                data-umami-event="Feature-Showcase"
-                data-umami-event-feature="wsdc"
-                class="px-3.5 py-2 rounded-xl text-xs font-bold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 transition-colors"
-              >
-                ★ WSDC &amp; Pro-Timeline
-              </a>
-              <a
                 href="/karte/"
                 data-umami-event="Feature-Showcase"
                 data-umami-event-feature="karte"

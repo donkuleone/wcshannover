@@ -233,10 +233,11 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       expect(item.hasRelations || item.scrollHeight > item.clientHeight + 1).toBe(true);
     }
 
-    // Auf Event-Cards mit Detailseite muss der kompakte „Details →“-Link sichtbar sein
-    const firstDetailsLink = page.locator('#veranstaltungen [data-event-details-link="true"]').first();
-    await expect(firstDetailsLink).toBeVisible();
-    await expect(firstDetailsLink).toHaveAttribute('href', /^\/events\/[^/]+\/$/);
+    // Kein redundanter „Details →“-Link neben „Mehr anzeigen“ (Überschrift ist bereits verlinkt)
+    await expect(page.locator('#veranstaltungen [data-event-details-link="true"]')).toHaveCount(0);
+    await expect(
+      page.locator('#veranstaltungen article h3 a[href^="/events/"]').first(),
+    ).toBeVisible();
 
     // Falls mindestens ein Button vorhanden ist, muss ein Klick die Höhe vergrößern
     if (toggleInfo.length > 0) {

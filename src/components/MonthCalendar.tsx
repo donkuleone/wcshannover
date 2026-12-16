@@ -14,7 +14,13 @@ import {
   getTodayIso,
   pad2,
 } from '../lib/events.ts';
-import { getCategoryLabel, getEventDatesInMonth, isProEvent } from '../lib/filter.ts';
+import {
+  getCategoryLabel,
+  getEventDatesInMonth,
+  getInklPartyLabel,
+  getInklPartyTooltip,
+  isProEvent,
+} from '../lib/filter.ts';
 import { formatCityDisplayName } from '../lib/geo.ts';
 import type { WcsEvent } from '../lib/types.ts';
 import type { CalendarArea } from './CalendarExportMenu.tsx';
@@ -1021,12 +1027,26 @@ export function MonthCalendar({
                         }`}
                       >
                         <div class="flex flex-wrap items-center justify-between gap-1.5">
-                          <span
-                            class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold text-white"
-                            style={{ backgroundColor: badgeColor }}
-                          >
-                            {badgeLabel}
-                          </span>
+                          <div class="flex flex-wrap items-center gap-1">
+                            <span
+                              class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold text-white"
+                              style={{ backgroundColor: badgeColor }}
+                            >
+                              {badgeLabel}
+                            </span>
+                            {getInklPartyLabel(ev.inklParty) && (
+                              <span
+                                title={getInklPartyTooltip(ev.inklParty)}
+                                class={`inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                                  ev.inklParty === 'offen'
+                                    ? 'bg-wcsPink-500/15 text-wcsPink-700 dark:bg-wcsPink-500/20 dark:text-wcsPink-300 border-wcsPink-500/30'
+                                    : 'bg-indigo-500/10 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300 border-indigo-500/25'
+                                }`}
+                              >
+                                {getInklPartyLabel(ev.inklParty)}
+                              </span>
+                            )}
+                          </div>
                           <span class="text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400">
                             {formatEventDateDisplay(ev)}
                             {ev.uhrzeit ? ` · ${ev.uhrzeit}` : ''}

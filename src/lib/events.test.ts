@@ -8,6 +8,7 @@ import {
   normalizeCategory,
   normalizeIsoDate,
   parseEventEndDate,
+  parseInklParty,
   parseRowsToEvents,
   parseWsdcFlag,
 } from './events.ts';
@@ -200,5 +201,35 @@ describe('event parser and helpers', () => {
     // Nach Startdatum (und nach endDatum des befristeten Kurses): unbefristeter Kurs bleibt sichtbar!
     const afterStart = parseRowsToEvents(rows, { todayIso: '2027-03-01' });
     expect(afterStart.map((e) => e.id)).toEqual(['tsc-l3']);
+  });
+
+  it('parses inkl_party (offen/teilnehmer) and parent_id while ignoring party-on-party and self-links', () => {
+    expect(parseInklParty('offen')).toBe('offen');
+    expect(parseInklParty('ja')).toBe('offen');
+    expect(parseInklParty('teilnehmer')).toBe('teilnehmer');
+    expect(parseInklParty('fullpass')).toBe('teilnehmer');
+    expect(parseInklParty('')).toBe('');
+
+    const extendedHeader = [...HEADER, 'pro', 'inkl_party', 'parent_id'];
+    const rows = [
+      extendedHeader,
+      ['aktiv', '2027-01-16', '', '14:00', 'Dance Dates Workshop', 'workshop', 'hannover', 'Hannover · 0 km', 'Hannover', 'DD', '', '', '', 'ws-1', '', '', '', '', 'DE', '', '', '', 'ja', 'offen', ''],
+      ['aktiv', '2027-01-17', '', '14:00', 'Closed Pro Intensive', 'workshop', 'hannover', 'Hannover · 0 km', 'Hannover', 'DD', '', '', '', 'ws-2', '', '', '', '', 'DE', '', '', '', 'ja', 'teilnehmer', 'ws-2'],
+      ['aktiv', '2027-01-16', '', '21:00', 'Festival-Party', 'party', 'hannover', 'Hannover · 0 km', 'Hannover', 'DD', '', '', '', 'party-1', '', '', '', '', 'DE', '', '', '', '', 'offen', 'ws-1'],
+    ];
+
+    const events = parseRowsToEvents(rows, { todayIso: '2026-12-16' });
+    const ws1 = events.find((e) => e.id === 'ws-1')!;
+    const ws2 = events.find((e) => e.id === 'ws-2')!;
+    const party1 = events.find((e) => e.id === 'party-1')!;
+
+    expect(ws1.inklParty).toBe('offen');
+    expect(ws1.parentId).toBeUndefined();
+    expect(ws2.inklParty).toBe('teilnehmer');
+    // Self-reference parent_id === id is ignored
+    expect(ws2.parentId).toBeUndefined();
+    // Pure party events do not carry redundant inklParty flag, but preserve parentId
+    expect(party1.inklParty).toBeUndefined();
+    expect(party1.parentId).toBe('ws-1');
   });
 });

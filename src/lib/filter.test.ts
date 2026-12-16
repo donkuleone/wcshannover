@@ -5,8 +5,11 @@ import {
   eventMatchesDate,
   filterEvents,
   getClubOptions,
+  getChildEvents,
   getEventDateSpan,
   getEventDatesInMonth,
+  getInklPartyLabel,
+  getParentEvent,
   getProWorkshopCount,
   getRadiusCount,
   getWsdcRegionCounts,
@@ -351,5 +354,52 @@ describe('urlState serialization & parsing', () => {
       wiederholung: 'Jeden 1. Mittwoch im Monat',
     });
     expect(getEventDatesInMonth(monthlyParty, 2027, 0, '2026-12-16')).toEqual(['2027-01-06']);
+  });
+
+  it('includes workshops/festivals with inklParty="offen" in party category filter but excludes "teilnehmer"', () => {
+    const pureParty = makeEvent({ id: 'p-1', kategorie: 'party', region: 'hannover' });
+    const openWs = makeEvent({
+      id: 'ws-open',
+      kategorie: 'workshop',
+      pro: true,
+      inklParty: 'offen',
+      region: 'hannover',
+    });
+    const internalWs = makeEvent({
+      id: 'ws-internal',
+      kategorie: 'workshop',
+      pro: true,
+      inklParty: 'teilnehmer',
+      region: 'hannover',
+    });
+    const linkedParty = makeEvent({
+      id: 'p-linked',
+      kategorie: 'party',
+      parentId: 'ws-internal',
+      region: 'hannover',
+    });
+
+    const list = [pureParty, openWs, internalWs, linkedParty];
+
+    const partyFiltered = filterEvents(list, {
+      ...DEFAULT_FILTER_STATE,
+      city: 'hannover',
+      category: 'party',
+    });
+    expect(partyFiltered.map((e) => e.id)).toEqual(['p-1', 'ws-open', 'p-linked']);
+
+    const searchSocial = filterEvents(list, {
+      ...DEFAULT_FILTER_STATE,
+      city: 'hannover',
+      search: 'offene party',
+    });
+    expect(searchSocial.map((e) => e.id)).toEqual(['ws-open']);
+
+    expect(getParentEvent(linkedParty, list)?.id).toBe('ws-internal');
+    expect(getParentEvent(pureParty, list)).toBeNull();
+    expect(getChildEvents(internalWs, list).map((e) => e.id)).toEqual(['p-linked']);
+    expect(getInklPartyLabel('offen')).toBe('♪ inkl. offener Party');
+    expect(getInklPartyLabel('teilnehmer')).toBe('♪ inkl. Social');
+    expect(getInklPartyLabel('')).toBe('');
   });
 });

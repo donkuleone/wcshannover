@@ -7,7 +7,14 @@ import {
   getEventLinks,
   isOrganizerInLocation,
 } from '../lib/events.ts';
-import { getCategoryLabel, isProEvent } from '../lib/filter.ts';
+import {
+  getCategoryLabel,
+  getChildEvents,
+  getInklPartyLabel,
+  getInklPartyTooltip,
+  getParentEvent,
+  isProEvent,
+} from '../lib/filter.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
 import { buildEventPermalink, shareEvent } from '../lib/share.ts';
 import type { WcsEvent } from '../lib/types.ts';
@@ -15,6 +22,7 @@ import type { CalendarArea } from './CalendarExportMenu.tsx';
 
 interface EventCardProps {
   event: WcsEvent;
+  allEvents?: readonly WcsEvent[];
   isHighlighted?: boolean;
   isOverlayWsdc?: boolean;
   isOverlayProWorkshop?: boolean;
@@ -153,6 +161,7 @@ function InlineGeoActions({
 
 export function EventCard({
   event,
+  allEvents,
   isHighlighted = false,
   isOverlayWsdc = false,
   isOverlayProWorkshop = false,
@@ -164,6 +173,9 @@ export function EventCard({
   const wsdcFlag = event.wsdc ? 'ja' : 'nein';
   const isProWorkshop = isProEvent(event);
   const proFlag = isProWorkshop ? 'ja' : 'nein';
+  const inklPartyLabel = getInklPartyLabel(event.inklParty);
+  const parentEvent = allEvents ? getParentEvent(event, allEvents) : null;
+  const childEvents = allEvents ? getChildEvents(event, allEvents) : [];
   const badgeColor = event.wsdc
     ? CATEGORY_COLORS.wsdc
     : isProWorkshop
@@ -242,6 +254,19 @@ export function EventCard({
           >
             {badgeLabel}
           </span>
+          {inklPartyLabel && (
+            <span
+              data-inkl-party={event.inklParty}
+              title={getInklPartyTooltip(event.inklParty)}
+              class={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 border ${
+                event.inklParty === 'offen'
+                  ? 'bg-wcsPink-500/15 text-wcsPink-700 dark:bg-wcsPink-500/20 dark:text-wcsPink-300 border-wcsPink-500/30'
+                  : 'bg-indigo-500/10 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300 border-indigo-500/25'
+              }`}
+            >
+              {inklPartyLabel}
+            </span>
+          )}
           <span class="text-xs sm:text-[13px] font-semibold text-wcsPink-600 dark:text-wcsPink-400">
             {formatEventDateDisplay(event)}
             {event.uhrzeit ? ` · ${event.uhrzeit}` : ''}
@@ -275,6 +300,59 @@ export function EventCard({
           event.titel
         )}
       </h3>
+
+      {/* Hybrid-Verknüpfung (Teil eines übergeordneten Events oder zugehörige Party-Zeilen) */}
+      {(parentEvent || childEvents.length > 0) && (
+        <div
+          data-event-relations="true"
+          class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] sm:text-xs text-wcsNavy-600 dark:text-slate-300"
+        >
+          {parentEvent && (
+            <span class="inline-flex items-center gap-1 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900/70 border border-wcsNavy-200 dark:border-slate-700 px-2 py-0.5">
+              <span aria-hidden="true">🔗</span>
+              <span>Teil von:</span>
+              {getEventDetailPath(parentEvent) ? (
+                <a
+                  href={getEventDetailPath(parentEvent)!}
+                  class="font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
+                >
+                  {parentEvent.titel}
+                </a>
+              ) : (
+                <span class="font-semibold">{parentEvent.titel}</span>
+              )}
+            </span>
+          )}
+          {childEvents.map((child) => {
+            const childPath = getEventDetailPath(child);
+            const childLabel =
+              child.kategorie === 'party' ? 'Zugehörige Party:' : 'Zugehöriger Termin:';
+            return (
+              <span
+                key={child.id}
+                class="inline-flex items-center gap-1 rounded-lg bg-wcsPink-500/10 dark:bg-wcsPink-500/15 border border-wcsPink-500/25 px-2 py-0.5"
+              >
+                <span aria-hidden="true">🎉</span>
+                <span>{childLabel}</span>
+                {childPath ? (
+                  <a
+                    href={childPath}
+                    class="font-semibold text-wcsPink-700 dark:text-wcsPink-300 hover:underline"
+                  >
+                    {child.titel}
+                    {child.datum ? ` (${formatEventDateDisplay(child)})` : ''}
+                  </a>
+                ) : (
+                  <span class="font-semibold">
+                    {child.titel}
+                    {child.datum ? ` (${formatEventDateDisplay(child)})` : ''}
+                  </span>
+                )}
+              </span>
+            );
+          })}
+        </div>
+      )}
 
       {/* Details: Ort + Inline-Geo, redundanzfreier Veranstalter/Preis, Beschreibung */}
       <div class="space-y-1 text-xs sm:text-[13px] text-wcsNavy-700 dark:text-slate-300">

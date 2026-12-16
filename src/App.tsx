@@ -446,6 +446,7 @@ export function App() {
                       <EventCard
                         key={ev.id}
                         event={ev}
+                        allEvents={events}
                         isHighlighted={focusedEventId === ev.id}
                         isOverlayWsdc={filterState.wsdcMode === 'include' && ev.wsdc}
                         isOverlayProWorkshop={

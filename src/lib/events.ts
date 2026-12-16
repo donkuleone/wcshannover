@@ -6,7 +6,7 @@ import {
   isCoordPlausibleForRegion,
   normalizeKey,
 } from './geo.ts';
-import type { EventCategory, EventLinks, WcsEvent } from './types.ts';
+import type { EventCategory, EventLinks, InklPartyValue, WcsEvent } from './types.ts';
 
 const WEEKDAY_SHORT_DE = ['So.', 'Mo.', 'Di.', 'Mi.', 'Do.', 'Fr.', 'Sa.'];
 
@@ -89,6 +89,20 @@ export function parseWsdcFlag(raw: unknown): boolean {
 export function parseProFlag(raw: unknown): boolean {
   const val = String(raw ?? '').trim().toLowerCase();
   return ['ja', 'yes', 'true', '1', 'x', 'pro'].includes(val);
+}
+
+export function parseInklParty(raw: unknown): InklPartyValue {
+  const val = String(raw ?? '').trim().toLowerCase();
+  if (!val) return '';
+  if (['offen', 'open', 'ja', 'yes', 'public', 'extern', 'abendkasse', 'ja_offen'].includes(val)) {
+    return 'offen';
+  }
+  if (
+    ['teilnehmer', 'intern', 'pass', 'fullpass', 'ja_intern', 'closed', 'geschlossen'].includes(val)
+  ) {
+    return 'teilnehmer';
+  }
+  return '';
 }
 
 export function parseEventEndDate(startIso: string, uhrzeitStr: string): string {
@@ -195,8 +209,8 @@ export interface ParseRowsOptions {
 }
 
 /**
- * Parst Tabellenzeilen (exakt 18 Basisspalten A–R plus optionale v2-Spalten S–W:
- * land, lat, lng, wiederholung, pro) in typisierte, gefilterte und sortierte WcsEvent-Einträge.
+ * Parst Tabellenzeilen (exakt 18 Basisspalten A–R plus optionale v2-Spalten S–Y:
+ * land, lat, lng, wiederholung, pro, inkl_party, parent_id) in typisierte, gefilterte und sortierte WcsEvent-Einträge.
  */
 export function parseRowsToEvents(
   rawRows: unknown[][],
@@ -231,6 +245,8 @@ export function parseRowsToEvents(
     lng: -1,
     wiederholung: -1,
     pro: -1,
+    inklParty: -1,
+    parentId: -1,
   };
 
   const firstRowNormalized = rawRows[0].map((cell) => normalizeKey(cell));
@@ -274,6 +290,8 @@ export function parseRowsToEvents(
       lng: findColAny(['lng', 'lon', 'longitude', 'laengengrad'], -1),
       wiederholung: findColAny(['wiederholung', 'recurrence', 'rhythmus'], -1),
       pro: findColAny(['pro', 'proevent', 'proworkshop', 'proevents'], -1),
+      inklParty: findColAny(['inklparty', 'social', 'partyinkl', 'mitparty'], -1),
+      parentId: findColAny(['parentid', 'gehoertzu', 'verbundenmit', 'parent'], -1),
     };
   }
 
@@ -331,6 +349,10 @@ export function parseRowsToEvents(
     const hinzugefuegt_am = String(row[colMap.hinzugefuegt_am] ?? '').trim();
     const wsdc = parseWsdcFlag(row[colMap.wsdc]);
     const pro = !wsdc && (colMap.pro >= 0 ? parseProFlag(row[colMap.pro]) : false);
+    const rawInklParty = colMap.inklParty >= 0 ? parseInklParty(row[colMap.inklParty]) : '';
+    const inklParty: InklPartyValue = kategorie === 'party' ? '' : rawInklParty;
+    const rawParentId = colMap.parentId >= 0 ? String(row[colMap.parentId] ?? '').trim() : '';
+    const parentId = rawParentId && rawParentId !== id ? rawParentId : '';
     const explicitCountry = colMap.land >= 0 ? String(row[colMap.land] ?? '').trim() : '';
     const countryCode = detectEventCountryCode(regionKey, rawRegionLabel, ort, explicitCountry);
     const website = String(row[colMap.website] ?? '').trim();
@@ -361,6 +383,8 @@ export function parseRowsToEvents(
       hinzugefuegt_am,
       wsdc,
       pro,
+      ...(inklParty ? { inklParty } : {}),
+      ...(parentId ? { parentId } : {}),
       website,
       anmeldung,
       wiederholung,

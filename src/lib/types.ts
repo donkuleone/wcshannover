@@ -1,5 +1,7 @@
 export type EventCategory = 'party' | 'kurs' | 'workshop' | 'festival' | 'sonstiges';
 
+export type InklPartyValue = 'offen' | 'teilnehmer' | '';
+
 export type WsdcRegion = 'de' | 'dach' | 'eu';
 
 export type CoordSource = 'sheet' | 'nominatim' | 'city-fallback';
@@ -47,6 +49,8 @@ export interface WcsEvent {
   hinzugefuegt_am: string;
   wsdc: boolean;
   pro: boolean;
+  inklParty?: InklPartyValue;
+  parentId?: string;
   website: string;
   anmeldung: string;
   wiederholung: string;

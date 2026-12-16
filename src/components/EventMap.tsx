@@ -8,6 +8,7 @@ import {
   REGIONAL_RADIUS_KM,
   eventMatchesWsdcRegion,
   getCategoryLabel,
+  getInklPartyLabel,
   isOverregionalProEvent,
   isProEvent,
   isRegionalEvent,
@@ -69,6 +70,14 @@ function buildPopupEventRowHtml(ev: WcsEvent, isMuted: boolean, isMulti: boolean
     : isProWorkshop
       ? '★ Pro-Event'
       : getCategoryLabel(ev.kategorie);
+  const inklPartyLabel = getInklPartyLabel(ev.inklParty);
+  const inklPartyBadgeHtml = inklPartyLabel
+    ? `<span style="display:inline-block;padding:0.1rem 0.4rem;border-radius:9999px;font-size:10px;font-weight:700;${
+        ev.inklParty === 'offen'
+          ? 'background:rgba(232,62,140,0.14);color:#be185d;border:1px solid rgba(232,62,140,0.3);'
+          : 'background:rgba(99,102,241,0.12);color:#4338ca;border:1px solid rgba(99,102,241,0.28);'
+      }">${escapeHtml(inklPartyLabel)}</span>`
+    : '';
   const mapsUrl = buildGoogleMapsPlaceUrl(ev);
   const routeUrl = buildGoogleMapsDirectionsUrl(ev);
 
@@ -91,8 +100,11 @@ function buildPopupEventRowHtml(ev: WcsEvent, isMuted: boolean, isMulti: boolean
 
   return `
     <div style="padding:0.55rem 0;border-top:1px solid rgba(148,163,184,0.28);${isMuted ? 'opacity:0.72;' : ''}">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;margin-bottom:0.25rem;">
-        <span style="display:inline-block;padding:0.12rem 0.45rem;border-radius:9999px;font-size:10px;font-weight:700;color:#ffffff;background:${badgeColor};">${escapeHtml(badgeText)}</span>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.35rem;margin-bottom:0.25rem;">
+        <span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:0.25rem;">
+          <span style="display:inline-block;padding:0.12rem 0.45rem;border-radius:9999px;font-size:10px;font-weight:700;color:#ffffff;background:${badgeColor};">${escapeHtml(badgeText)}</span>
+          ${inklPartyBadgeHtml}
+        </span>
         <span style="font-size:10px;font-weight:600;color:#E83E8C;">${escapeHtml(formatEventDateDisplay(ev))}</span>
       </div>
       <div style="font-size:12px;font-weight:800;line-height:1.3;margin-bottom:0.2rem;">${escapeHtml(ev.titel)}</div>

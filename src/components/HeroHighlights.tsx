@@ -3,7 +3,12 @@ import { trackUmamiEvent } from '../lib/analytics.ts';
 import { buildGoogleMapsDirectionsUrl, buildGoogleMapsPlaceUrl } from '../lib/calendar.ts';
 import { CATEGORY_COLORS } from '../lib/config.ts';
 import { formatEventDateDisplay, getEventLinks } from '../lib/events.ts';
-import { getCategoryLabel, isProEvent } from '../lib/filter.ts';
+import {
+  getCategoryLabel,
+  getInklPartyLabel,
+  getInklPartyTooltip,
+  isProEvent,
+} from '../lib/filter.ts';
 import type { WcsEvent } from '../lib/types.ts';
 import type { CalendarArea } from './CalendarExportMenu.tsx';
 
@@ -18,12 +23,29 @@ interface Props {
 
 function CategoryBadge({ ev }: { ev: WcsEvent }) {
   const pro = isProEvent(ev);
+  const inklPartyLabel = getInklPartyLabel(ev.inklParty);
   return (
-    <span
-      class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold text-white shrink-0"
-      style={{ backgroundColor: pro ? CATEGORY_COLORS.proWorkshop : CATEGORY_COLORS[ev.kategorie] }}
-    >
-      {pro ? '★ Pro-Event' : getCategoryLabel(ev.kategorie)}
+    <span class="inline-flex flex-wrap items-center gap-1 shrink-0">
+      <span
+        class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold text-white shrink-0"
+        style={{
+          backgroundColor: pro ? CATEGORY_COLORS.proWorkshop : CATEGORY_COLORS[ev.kategorie],
+        }}
+      >
+        {pro ? '★ Pro-Event' : getCategoryLabel(ev.kategorie)}
+      </span>
+      {inklPartyLabel && (
+        <span
+          title={getInklPartyTooltip(ev.inklParty)}
+          class={`inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 border ${
+            ev.inklParty === 'offen'
+              ? 'bg-wcsPink-500/15 text-wcsPink-700 dark:bg-wcsPink-500/20 dark:text-wcsPink-300 border-wcsPink-500/30'
+              : 'bg-indigo-500/10 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300 border-indigo-500/25'
+          }`}
+        >
+          {inklPartyLabel}
+        </span>
+      )}
     </span>
   );
 }

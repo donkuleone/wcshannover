@@ -225,8 +225,13 @@ export function getEventDatesInMonth(
   return dates;
 }
 
-function eventMatchesCategory(ev: Pick<WcsEvent, 'kategorie'>, category: CategoryFilter): boolean {
+function eventMatchesCategory(
+  ev: Pick<WcsEvent, 'kategorie' | 'inklParty'>,
+  category: CategoryFilter,
+): boolean {
   if (category === 'all') return true;
+  // Hybrid-Ansatz: Workshops/Festivals/Pro-Events mit offener Party erscheinen auch unter „Partys“
+  if (category === 'party' && ev.inklParty === 'offen') return true;
   // Regionale Non-WSDC-Festivals erscheinen unter „Alle Kategorien“ und „Workshops“ (GEMINI.md)
   if (category === 'workshop' && ev.kategorie === 'festival') return true;
   return ev.kategorie === category;
@@ -246,6 +251,11 @@ function eventMatchesSearch(ev: WcsEvent, query: string): boolean {
     ev.kategorie,
     ev.wsdc ? 'wsdc festival' : '',
     isProEvent(ev) ? 'pro event workshop deutschland' : '',
+    ev.inklParty === 'offen'
+      ? 'inkl party offene party social'
+      : ev.inklParty === 'teilnehmer'
+        ? 'inkl social party'
+        : '',
   ]
     .join(' ')
     .toLowerCase();
@@ -466,6 +476,41 @@ export function getCategoryLabel(cat: EventCategory): string {
     default:
       return 'Sonstiges';
   }
+}
+
+export function getInklPartyLabel(inklParty?: WcsEvent['inklParty']): string {
+  if (inklParty === 'offen') return '♪ inkl. offener Party';
+  if (inklParty === 'teilnehmer') return '♪ inkl. Social';
+  return '';
+}
+
+export function getInklPartyTooltip(inklParty?: WcsEvent['inklParty']): string {
+  if (inklParty === 'offen') {
+    return 'Offene Party im Rahmen dieser Veranstaltung – auch ohne Workshop-Ticket besuchbar.';
+  }
+  if (inklParty === 'teilnehmer') {
+    return 'Social / Party im Rahmen dieser Veranstaltung für Teilnehmende.';
+  }
+  return '';
+}
+
+export function getParentEvent(
+  ev: Pick<WcsEvent, 'id' | 'parentId'>,
+  allEvents: readonly WcsEvent[],
+): WcsEvent | null {
+  const pid = String(ev.parentId ?? '').trim();
+  if (!pid || pid === ev.id) return null;
+  return allEvents.find((candidate) => candidate.id === pid) ?? null;
+}
+
+export function getChildEvents(
+  ev: Pick<WcsEvent, 'id'>,
+  allEvents: readonly WcsEvent[],
+): WcsEvent[] {
+  if (!ev.id) return [];
+  return allEvents.filter(
+    (candidate) => candidate.id !== ev.id && String(candidate.parentId ?? '').trim() === ev.id,
+  );
 }
 
 export function normalizeCityParam(raw: string | null): string {

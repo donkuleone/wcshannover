@@ -57,6 +57,8 @@ const TRACKED_FIELDS: ReadonlyArray<{
   { field: 'beschreibung', label: 'Beschreibung' },
   { field: 'wsdc', label: 'WSDC' },
   { field: 'pro', label: 'Pro-Event' },
+  { field: 'inklParty', label: 'Inkl. Party' },
+  { field: 'parentId', label: 'Verknüpftes Event' },
   { field: 'wiederholung', label: 'Wiederholung' },
 ];
 

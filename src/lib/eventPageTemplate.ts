@@ -6,7 +6,16 @@ import {
 } from './calendar.ts';
 import { CATEGORY_COLORS, LOGO_URL_CANDIDATES, NAV_ITEMS, SITE_CONFIG } from './config.ts';
 import { formatEventDateDisplay, getEventLinks, isOrganizerInLocation } from './events.ts';
-import { getCategoryLabel, isOverregionalProEvent, isProEvent, isRegionalEvent } from './filter.ts';
+import {
+  getCategoryLabel,
+  getChildEvents,
+  getInklPartyLabel,
+  getInklPartyTooltip,
+  getParentEvent,
+  isOverregionalProEvent,
+  isProEvent,
+  isRegionalEvent,
+} from './filter.ts';
 import {
   formatCityDisplayName,
   isDachCountryCode,
@@ -255,6 +264,26 @@ html.dark .btn-copied, html.dark .btn-copied:hover {
 .related-card-pro .related-date { color: var(--pro-text); }
 .related-title { font-size: 0.92rem; font-weight: 800; color: var(--text-strong); margin: 0.2rem 0; }
 .related-meta { font-size: 0.78rem; color: var(--muted); }
+.badge-social-open {
+  display: inline-flex; align-items: center; padding: 0.22rem 0.65rem; border-radius: 9999px;
+  font-size: 0.72rem; font-weight: 700;
+  background: rgba(232, 62, 140, 0.14); color: #be185d; border: 1px solid rgba(232, 62, 140, 0.3);
+}
+html.dark .badge-social-open { background: rgba(232, 62, 140, 0.2); color: #f9a8d4; }
+.badge-social-internal {
+  display: inline-flex; align-items: center; padding: 0.22rem 0.65rem; border-radius: 9999px;
+  font-size: 0.72rem; font-weight: 700;
+  background: rgba(99, 102, 241, 0.12); color: #4338ca; border: 1px solid rgba(99, 102, 241, 0.28);
+}
+html.dark .badge-social-internal { background: rgba(129, 140, 248, 0.18); color: #c7d2fe; }
+.relation-box {
+  margin: 0.9rem 0 0; padding: 0.75rem 0.95rem; border-radius: 0.9rem;
+  background: var(--bg-soft, var(--bg)); border: 1px solid var(--border);
+  font-size: 0.84rem; display: flex; flex-direction: column; gap: 0.4rem;
+}
+.relation-item { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+.relation-item a { font-weight: 700; color: var(--pink); }
+.relation-item a:hover { text-decoration: underline; }
 .site-footer {
   border-top: 1px solid var(--border); background: var(--card); padding: 1.5rem 0;
   font-size: 0.8rem; color: var(--muted);
@@ -539,10 +568,53 @@ export function renderStaticEventDetailHtml(
     <article class="card${isWsdc ? ' card-wsdc' : isProWorkshop ? ' card-pro' : ''}">
       <div class="badge-row">
         <span class="badge" style="background:${escapeHtml(badgeColor)}">${escapeHtml(badgeLabel)}</span>
+        ${
+          getInklPartyLabel(ev.inklParty)
+            ? `<span class="${ev.inklParty === 'offen' ? 'badge-social-open' : 'badge-social-internal'}" title="${escapeHtml(getInklPartyTooltip(ev.inklParty))}">${escapeHtml(getInklPartyLabel(ev.inklParty))}</span>`
+            : ''
+        }
         ${ev.regionLabel ? `<span class="region-pill">${escapeHtml(ev.regionLabel)}</span>` : ''}
       </div>
 
       <h1>${escapeHtml(ev.titel)}</h1>
+
+      ${(() => {
+        const parentEvent = getParentEvent(ev, allEvents);
+        const childEvents = getChildEvents(ev, allEvents);
+        if (!parentEvent && childEvents.length === 0) return '';
+        const items: string[] = [];
+        if (parentEvent) {
+          const parentPath = getEventDetailPath(parentEvent);
+          const parentTitle = escapeHtml(parentEvent.titel);
+          items.push(
+            `<div class="relation-item"><span aria-hidden="true">🔗</span><span>Teil der Veranstaltung:</span>${
+              parentPath
+                ? `<a href="${escapeHtml(parentPath)}">${parentTitle}</a>`
+                : `<strong>${parentTitle}</strong>`
+            }</div>`,
+          );
+        }
+        for (const child of childEvents) {
+          const childPath = getEventDetailPath(child);
+          const childTitle = escapeHtml(child.titel);
+          const childMeta = [
+            child.datum ? formatEventDateDisplay(child) : '',
+            child.uhrzeit || '',
+            child.preis || '',
+          ]
+            .filter(Boolean)
+            .join(' · ');
+          const label = child.kategorie === 'party' ? 'Zugehörige Party:' : 'Zugehöriger Termin:';
+          items.push(
+            `<div class="relation-item"><span aria-hidden="true">🎉</span><span>${label}</span>${
+              childPath
+                ? `<a href="${escapeHtml(childPath)}">${childTitle}</a>`
+                : `<strong>${childTitle}</strong>`
+            }${childMeta ? `<span>(${escapeHtml(childMeta)})</span>` : ''}</div>`,
+          );
+        }
+        return `<div class="relation-box" data-event-relations="true">${items.join('')}</div>`;
+      })()}
 
       <div class="meta-grid">
         <div class="meta-item">

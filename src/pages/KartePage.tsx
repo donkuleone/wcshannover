@@ -243,6 +243,7 @@ export function KartePage() {
                       <EventCard
                         key={ev.id}
                         event={ev}
+                        allEvents={events}
                         isHighlighted={false}
                         isOverlayWsdc={filterState.wsdcMode === 'include' && ev.wsdc}
                         isOverlayProWorkshop={

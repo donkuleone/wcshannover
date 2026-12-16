@@ -148,7 +148,7 @@ function CompactDescription({
         >
           {highlightText && (
             <div data-event-highlight="true">
-              <span class="font-bold text-wcsNavy-900 dark:text-white">✨ Besonderheit: </span>
+              <span class="font-bold text-wcsNavy-900 dark:text-white">Besonderheit: </span>
               <span>{highlightText}</span>
             </div>
           )}

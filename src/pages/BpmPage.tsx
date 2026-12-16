@@ -131,36 +131,36 @@ export function BpmPage() {
             </a>
 
             <a
-              href="/karte/"
-              data-umami-event="Feature-Showcase"
-              data-umami-event-feature="karte"
-              class="group rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-500/60 p-4 transition-colors space-y-1"
-            >
-              <span class="text-xs font-bold text-wcsPink-600 dark:text-wcsPink-400">
-                Kartenplanung
-              </span>
-              <h3 class="text-sm font-extrabold text-wcsNavy-900 dark:text-white group-hover:text-wcsPink-500 transition-colors">
-                Interaktive Event-Karte →
-              </h3>
-              <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
-                Alle WCS Partys, Kurse, Workshops &amp; WSDC-Festivals mit Umkreissuche und Route.
-              </p>
-            </a>
-
-            <a
               href="/kalender/"
               data-umami-event="Feature-Showcase"
               data-umami-event-feature="kalender"
               class="group rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-500/60 p-4 transition-colors space-y-1"
             >
               <span class="text-xs font-bold text-wcsPink-600 dark:text-wcsPink-400">
-                Kalenderplanung
+                Termin- &amp; Reiseplanung
               </span>
               <h3 class="text-sm font-extrabold text-wcsNavy-900 dark:text-white group-hover:text-wcsPink-500 transition-colors">
-                Monats- &amp; Jahreskalender →
+                Kombi-Planer →
               </h3>
               <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
-                Termine im Monatsraster planen und mit einem Klick in Apple oder Google Kalender exportieren.
+                WSDC-/Pro-Jahres-Timeline, Monatskalender &amp; Event-Karte per Tab umschalten.
+              </p>
+            </a>
+
+            <a
+              href="/veranstalter/"
+              data-umami-event="Feature-Showcase"
+              data-umami-event-feature="veranstalter"
+              class="group rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-500/60 p-4 transition-colors space-y-1"
+            >
+              <span class="text-xs font-bold text-wcsPink-600 dark:text-wcsPink-400">
+                Regionaler Vergleich
+              </span>
+              <h3 class="text-sm font-extrabold text-wcsNavy-900 dark:text-white group-hover:text-wcsPink-500 transition-colors">
+                Anbieter &amp; Konditionen →
+              </h3>
+              <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
+                Vereine &amp; Tanzschulen rund um Hannover inkl. Mitgliedschaften im Überblick.
               </p>
             </a>
           </div>

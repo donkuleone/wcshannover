@@ -214,7 +214,8 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
         document.querySelectorAll<HTMLButtonElement>('#veranstaltungen .event-desc-toggle-btn'),
       );
       return buttons.map((btn) => {
-        const container = btn.parentElement as HTMLElement | null;
+        const container = (btn.closest('[data-event-desc-container="true"]') ??
+          btn.parentElement) as HTMLElement | null;
         const p = container?.querySelector('p') as HTMLElement | null;
         return {
           label: btn.textContent?.trim() ?? '',
@@ -232,6 +233,11 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       expect(item.hasRelations || item.scrollHeight > item.clientHeight + 1).toBe(true);
     }
 
+    // Auf Event-Cards mit Detailseite muss der kompakte „Details →“-Link sichtbar sein
+    const firstDetailsLink = page.locator('#veranstaltungen [data-event-details-link="true"]').first();
+    await expect(firstDetailsLink).toBeVisible();
+    await expect(firstDetailsLink).toHaveAttribute('href', /^\/events\/[^/]+\/$/);
+
     // Falls mindestens ein Button vorhanden ist, muss ein Klick die Höhe vergrößern
     if (toggleInfo.length > 0) {
       const firstBtn = page.locator('#veranstaltungen .event-desc-toggle-btn').first();
@@ -239,7 +245,8 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       await firstBtn.click();
       await expect(firstBtn).toHaveText('Weniger anzeigen');
       const afterHeight = await firstBtn.evaluate((btn) => {
-        const container = btn.parentElement as HTMLElement | null;
+        const container = (btn.closest('[data-event-desc-container="true"]') ??
+          btn.parentElement) as HTMLElement | null;
         return container ? container.clientHeight : 0;
       });
       expect(afterHeight).toBeGreaterThan(beforeHeight);

@@ -57,6 +57,7 @@ function CompactDescription({
   videoUrl,
   hotelUrl,
   highlight,
+  detailPath,
 }: {
   text: string;
   wsdcFlag: 'ja' | 'nein';
@@ -72,6 +73,7 @@ function CompactDescription({
   videoUrl?: string;
   hotelUrl?: string;
   highlight?: string;
+  detailPath?: string | null;
 }) {
   const [expanded, setExpanded] = useState(false);
   const [isTruncated, setIsTruncated] = useState(false);
@@ -130,7 +132,10 @@ function CompactDescription({
   };
 
   return (
-    <div class="text-xs text-wcsNavy-700/90 dark:text-slate-300/90 leading-relaxed">
+    <div
+      data-event-desc-container="true"
+      class="text-xs text-wcsNavy-700/90 dark:text-slate-300/90 leading-relaxed"
+    >
       {text && (
         <p ref={paragraphRef} class={!expanded ? 'line-clamp-2' : 'whitespace-pre-line'}>
           {text}
@@ -313,15 +318,40 @@ function CompactDescription({
           })}
         </div>
       )}
-      {(isTruncated || hasExtraDetails || expanded) && (
-        <button
-          type="button"
-          onClick={handleToggle}
-          data-has-relations={hasExtraDetails ? 'true' : undefined}
-          class="event-desc-toggle-btn mt-0.5 text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
-        >
-          {expanded ? 'Weniger anzeigen' : 'Mehr anzeigen'}
-        </button>
+      {(isTruncated || hasExtraDetails || expanded || detailPath) && (
+        <div class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+          {(isTruncated || hasExtraDetails || expanded) && (
+            <button
+              type="button"
+              onClick={handleToggle}
+              data-has-relations={hasExtraDetails ? 'true' : undefined}
+              class="event-desc-toggle-btn text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
+            >
+              {expanded ? 'Weniger anzeigen' : 'Mehr anzeigen'}
+            </button>
+          )}
+          {(isTruncated || hasExtraDetails || expanded) && detailPath && (
+            <span aria-hidden="true" class="text-[11px] text-wcsNavy-300 dark:text-slate-600">
+              ·
+            </span>
+          )}
+          {detailPath && (
+            <a
+              href={detailPath}
+              data-event-details-link="true"
+              onClick={() =>
+                trackUmamiEvent('Event-Detailseite', {
+                  bereich: 'Liste-Details',
+                  wsdc: wsdcFlag,
+                  pro: proFlag,
+                })
+              }
+              class="text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
+            >
+              Details →
+            </a>
+          )}
+        </div>
       )}
     </div>
   );
@@ -540,9 +570,15 @@ export function EventCard({
                 pro: proFlag,
               })
             }
-            class="hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
+            class="group hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
           >
-            {event.titel}
+            {event.titel}{' '}
+            <span
+              aria-hidden="true"
+              class="inline-block text-wcsNavy-500/70 dark:text-slate-400 group-hover:text-wcsPink-500 font-semibold transition-transform group-hover:translate-x-0.5"
+            >
+              ›
+            </span>
           </a>
         ) : (
           event.titel
@@ -592,7 +628,8 @@ export function EventCard({
           event.locationDetails ||
           event.videoUrl ||
           event.hotelUrl ||
-          event.highlight) && (
+          event.highlight ||
+          detailPath) && (
           <CompactDescription
             text={event.beschreibung}
             wsdcFlag={wsdcFlag}
@@ -608,6 +645,7 @@ export function EventCard({
             videoUrl={event.videoUrl}
             hotelUrl={event.hotelUrl}
             highlight={event.highlight}
+            detailPath={detailPath}
           />
         )}
       </div>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import {
   CALENDAR_FEEDS,
@@ -48,15 +48,17 @@ export function CalendarSubscribeModal({
   events,
 }: CalendarSubscribeModalProps) {
   const [copiedFeedId, setCopiedFeedId] = useState<CalendarFeedId | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') onCloseRef.current();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+  }, [open]);
 
   const feedCounts = useMemo(() => {
     const map = new Map<CalendarFeedId, number>();

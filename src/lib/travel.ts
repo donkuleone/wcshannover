@@ -162,16 +162,22 @@ export function buildBookingComUrl(
 }
 
 /**
- * Erzeugt einen vorbefüllten bahn.de-Verbindungs-Deep-Link mit Zielort und Anreisedatum.
+ * Erzeugt einen vorbefüllten bahn.de-Verbindungs-Deep-Link mit Zielort,
+ * Anreisedatum und `Hannover Hbf` als Standard-Startort für auswärtige Events
+ * (`sts=false` verhindert Fehlermeldungen bei fehlendem Startort oder weit entfernten Daten).
  */
 export function buildBahnDeUrl(
   ev: Pick<WcsEvent, 'datum' | 'region' | 'regionLabel'>,
 ): string {
   const city = getCleanCityName(ev);
+  const isHannover = city.toLowerCase() === 'hannover';
   const hashParams = new URLSearchParams({
-    sts: 'true',
-    z: city,
+    sts: 'false',
   });
+  if (!isHannover) {
+    hashParams.set('so', 'Hannover Hbf');
+  }
+  hashParams.set('z', isHannover ? 'Hannover Hbf' : city);
   if (ev.datum) {
     hashParams.set('hd', `${ev.datum}T12:00:00`);
   }

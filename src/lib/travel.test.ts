@@ -123,8 +123,19 @@ describe('travel & enrichment helpers', () => {
 
     const bahn = buildBahnDeUrl(ev);
     expect(bahn).toContain('https://www.bahn.de/buchung/fahrplan/suche#');
+    expect(bahn).toContain('sts=false');
+    expect(bahn).toContain('so=Hannover+Hbf');
     expect(bahn).toContain('z=Hamburg');
     expect(bahn).toContain('hd=2027-07-09T12%3A00%3A00');
+
+    const bahnHannover = buildBahnDeUrl({
+      datum: '2027-07-09',
+      region: 'hannover',
+      regionLabel: 'Hannover',
+    });
+    expect(bahnHannover).toContain('sts=false');
+    expect(bahnHannover).not.toContain('so=');
+    expect(bahnHannover).toContain('z=Hannover+Hbf');
   });
 
   it('strips country suffix from city name in bahn.de and Booking.com URLs', () => {

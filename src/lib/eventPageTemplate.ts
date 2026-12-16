@@ -974,7 +974,6 @@ export function renderStaticEventDetailHtml(
         <div class="footer-tools">
           <a href="/karte/" data-umami-event="Tool-Link (Footer)" data-umami-event-tool="karte">Event-Karte</a>
           <a href="/kalender/" data-umami-event="Tool-Link (Footer)" data-umami-event-tool="kalender">Monatskalender</a>
-          <a href="/wsdc/" data-umami-event="Tool-Link (Footer)" data-umami-event-tool="wsdc">WSDC &amp; Pro-Timeline</a>
           <a href="/veranstalter/" data-umami-event="Tool-Link (Footer)" data-umami-event-tool="veranstalter">Anbieter &amp; Konditionen</a>
           <a href="/bpm/" data-umami-event="Tool-Link (Footer)" data-umami-event-tool="bpm">BPM-Zähler</a>
         </div>

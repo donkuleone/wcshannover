@@ -1,9 +1,9 @@
 import { render } from 'preact';
 import './styles/main.css';
-import { KartePage } from './pages/KartePage';
+import { PlannerPage } from './pages/PlannerPage.tsx';
 
 const root = document.getElementById('app');
 if (root) {
   root.innerHTML = '';
-  render(<KartePage />, root);
+  render(<PlannerPage initialView="map" />, root);
 }

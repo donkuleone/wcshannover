@@ -1,9 +1,9 @@
 import { render } from 'preact';
 import './styles/main.css';
-import { KalenderPage } from './pages/KalenderPage';
+import { PlannerPage } from './pages/PlannerPage.tsx';
 
 const root = document.getElementById('app');
 if (root) {
   root.innerHTML = '';
-  render(<KalenderPage />, root);
+  render(<PlannerPage initialView="calendar" />, root);
 }

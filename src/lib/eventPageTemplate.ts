@@ -121,7 +121,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 a { color: inherit; text-decoration: none; }
-.wrap { width: 100%; max-width: 1024px; margin: 0 auto; padding: 0 1rem; }
+.wrap { width: 100%; max-width: 1024px; margin: 0 auto; padding-left: 1rem; padding-right: 1rem; }
 .site-header {
   position: sticky; top: 0; z-index: 40;
   background: rgba(242, 245, 250, 0.95);
@@ -188,7 +188,7 @@ html.dark .theme-btn:hover { background: #212f50; }
 .theme-btn .theme-icon-moon { display: block; }
 html.dark .theme-btn .theme-icon-sun { display: block; }
 html.dark .theme-btn .theme-icon-moon { display: none; }
-main { flex: 1; padding: 1.5rem 0 3rem; }
+main { flex: 1; padding-top: 1.5rem; padding-bottom: 3rem; }
 .breadcrumb {
   display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem;
   font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-bottom: 1rem;

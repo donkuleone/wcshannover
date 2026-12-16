@@ -279,6 +279,8 @@ describe('seo helpers (Paket 2 + WSDC Option 2)', () => {
     expect(html).toContain('.meta-value-date { font-weight: 700; color: var(--pink); }');
     expect(html).toContain('class="meta-value meta-value-date"');
     expect(html).toContain('.related-date { font-size: 0.75rem; font-weight: 700; color: var(--pink); }');
+    expect(html).toContain('.wrap { width: 100%; max-width: 1024px; margin: 0 auto; padding-left: 1rem; padding-right: 1rem; }');
+    expect(html).toContain('main { flex: 1; padding-top: 1.5rem; padding-bottom: 3rem; }');
   });
 
   it('generates sitemap.xml with core pages + regional offerings + DACH WSDC, excluding EU non-DACH WSDC', () => {

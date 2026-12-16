@@ -468,6 +468,25 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     }));
     expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth);
 
+    const detailSpacing = await page.evaluate(() => {
+      const mainEl = document.querySelector('main');
+      const relatedEl = document.querySelector('.related-grid');
+      const footerEl = document.querySelector('footer.site-footer');
+      const mainStyle = mainEl ? getComputedStyle(mainEl) : null;
+      return {
+        mainPaddingTop: mainStyle ? parseFloat(mainStyle.paddingTop) : 0,
+        mainPaddingBottom: mainStyle ? parseFloat(mainStyle.paddingBottom) : 0,
+        gapToFooter:
+          relatedEl && footerEl
+            ? footerEl.getBoundingClientRect().top - relatedEl.getBoundingClientRect().bottom
+            : null,
+      };
+    });
+    expect(detailSpacing.mainPaddingTop).toBeGreaterThanOrEqual(20);
+    expect(detailSpacing.mainPaddingBottom).toBeGreaterThanOrEqual(40);
+    expect(detailSpacing.gapToFooter).not.toBeNull();
+    expect(detailSpacing.gapToFooter!).toBeGreaterThanOrEqual(40);
+
     // 3. Sitemap enthält datierte Events & fortlaufende Kurse (/events/kurs-...)
     const sitemapRes = await request.get('/sitemap.xml');
     expect(sitemapRes.ok()).toBe(true);

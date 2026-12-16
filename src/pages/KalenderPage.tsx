@@ -221,10 +221,10 @@ export function KalenderPage() {
                   trackUmamiEvent('Kalender: Abo-Modal', { position: 'Kalender-Hero' });
                   setSubscribeModalOpen(true);
                 }}
-                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white shadow-xs transition-colors cursor-pointer"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsPink-500/45 dark:border-wcsPink-500/40 text-wcsNavy-900 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 shadow-xs transition-colors cursor-pointer"
               >
                 <svg
-                  class="w-3.5 h-3.5 shrink-0"
+                  class="w-3.5 h-3.5 text-wcsPink-500 shrink-0"
                   fill="none"
                   stroke="currentColor"
                   stroke-width="2"

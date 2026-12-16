@@ -646,7 +646,7 @@ export function MonthCalendar({
         ) : (
           <div class="space-y-2.5 shrink-0">
             {/* Zeile 1: Monat/Jahr + Terminzähler & Abo-/Vollbild-Buttons oben rechts */}
-            <div class="flex flex-wrap items-start justify-between gap-2">
+            <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
                 <h3 class="text-sm sm:text-base font-extrabold text-wcsNavy-900 dark:text-white leading-tight">
                   {MONTH_NAMES_DE[viewMonth]} {viewYear}
@@ -669,21 +669,25 @@ export function MonthCalendar({
                 </div>
               </div>
 
-              <div class="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
+              <div class="flex items-center justify-end gap-1.5 shrink-0">
                 {onOpenSubscribeModal && (
                   <button
                     type="button"
                     id="calendar-subscribe-btn"
+                    title="Kalender abonnieren"
+                    aria-label="Kalender abonnieren"
                     onClick={() => {
                       trackUmamiEvent('Kalender: Abo-Modal', {
                         position: standalone ? 'Kalender-Seite' : 'Minikalender',
                       });
                       onOpenSubscribeModal();
                     }}
-                    class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-900 dark:text-slate-100 border border-wcsPink-500/45 dark:border-wcsPink-500/40 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 shadow-xs transition-colors cursor-pointer"
+                    class={`inline-flex items-center justify-center rounded-xl text-xs font-bold bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-900 dark:text-slate-100 border border-wcsPink-500/45 dark:border-wcsPink-500/40 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 shadow-xs transition-colors cursor-pointer ${
+                      standalone ? 'gap-1.5 px-2.5 py-1.5' : 'p-1.5'
+                    }`}
                   >
                     <svg
-                      class="w-3.5 h-3.5 text-wcsPink-500 shrink-0"
+                      class={`${standalone ? 'w-3.5 h-3.5' : 'w-4 h-4'} text-wcsPink-500 shrink-0`}
                       fill="none"
                       stroke="currentColor"
                       stroke-width="2"
@@ -696,7 +700,7 @@ export function MonthCalendar({
                         d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5m-9-3.75h.008v.008H12v-.008Z"
                       />
                     </svg>
-                    <span>Kalender abonnieren</span>
+                    {standalone && <span>Kalender abonnieren</span>}
                   </button>
                 )}
 

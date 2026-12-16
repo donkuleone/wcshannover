@@ -1,4 +1,4 @@
-import { isValidHttpUrl, pad2 } from './events.ts';
+import { getTodayIso, isValidHttpUrl, pad2 } from './events.ts';
 import { formatCityDisplayName } from './geo.ts';
 import type { WcsEvent } from './types.ts';
 
@@ -6,7 +6,10 @@ export type TicketStatusTone = 'positive' | 'warning' | 'danger' | 'neutral';
 
 export interface TicketStatusBadge {
   label: string;
+  fullLabel: string;
   tone: TicketStatusTone;
+  deadlineIso?: string;
+  daysLeft?: number;
 }
 
 export interface HotelStayDates {
@@ -302,24 +305,105 @@ export function buildTrainerYoutubeSearchUrl(trainerName: string): string {
   return `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
 }
 
+function parseTicketDeadline(raw: string): {
+  deadlineIso: string;
+  shortDe: string;
+  fullDe: string;
+  prefix: string;
+} | null {
+  const deMatch = raw.match(/^(.*?)\bbis\s+(\d{1,2})\.(\d{1,2})\.(\d{4})\b/i);
+  if (deMatch) {
+    const day = Number(deMatch[2]);
+    const month = Number(deMatch[3]);
+    const year = Number(deMatch[4]);
+    if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+      return {
+        deadlineIso: `${year}-${pad2(month)}-${pad2(day)}`,
+        shortDe: `${pad2(day)}.${pad2(month)}.`,
+        fullDe: `${pad2(day)}.${pad2(month)}.${year}`,
+        prefix: deMatch[1].replace(/[(\s–-]+$/, '').trim(),
+      };
+    }
+  }
+
+  const isoMatch = raw.match(/^(.*?)\bbis\s+(\d{4})-(\d{1,2})-(\d{1,2})\b/i);
+  if (isoMatch) {
+    const year = Number(isoMatch[2]);
+    const month = Number(isoMatch[3]);
+    const day = Number(isoMatch[4]);
+    if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+      return {
+        deadlineIso: `${year}-${pad2(month)}-${pad2(day)}`,
+        shortDe: `${pad2(day)}.${pad2(month)}.`,
+        fullDe: `${pad2(day)}.${pad2(month)}.${year}`,
+        prefix: isoMatch[1].replace(/[(\s–-]+$/, '').trim(),
+      };
+    }
+  }
+
+  return null;
+}
+
 /**
  * Klassifiziert den Ticket- & Role-Balance-Status für einheitliche Badge-Farben.
+ * Erkennt optionale Fristen wie `Early Bird bis 15.02.2027`:
+ * - Abgelaufene Fristen (`deadlineIso < todayIso`) liefern `null` (automatischer Verfallsschutz).
+ * - In den letzten 7 Tagen vor Ablauf wechselt das Badge auf `warning` (Amber) inkl. `⏰`.
  */
-export function classifyTicketStatus(raw?: string): TicketStatusBadge | null {
-  const label = String(raw || '').trim();
-  if (!label) return null;
-  const lower = label.toLowerCase();
+export function classifyTicketStatus(
+  raw?: string,
+  todayIso = getTodayIso(),
+): TicketStatusBadge | null {
+  const fullLabel = String(raw || '').trim();
+  if (!fullLabel) return null;
+  const lower = fullLabel.toLowerCase();
 
+  const deadline = parseTicketDeadline(fullLabel);
+  let daysLeft: number | undefined;
+  let compactLabel = fullLabel;
+
+  if (deadline) {
+    if (deadline.deadlineIso < todayIso) {
+      return null;
+    }
+    const todayMs = Date.parse(`${todayIso}T00:00:00Z`);
+    const deadlineMs = Date.parse(`${deadline.deadlineIso}T00:00:00Z`);
+    if (Number.isFinite(todayMs) && Number.isFinite(deadlineMs)) {
+      daysLeft = Math.round((deadlineMs - todayMs) / 86_400_000);
+    }
+    const baseText = deadline.prefix || 'Frist';
+    compactLabel = `${baseText} bis ${deadline.shortDe}`;
+    if (daysLeft !== undefined && daysLeft <= 7) {
+      return {
+        label: `⏰ ${compactLabel}`,
+        fullLabel: `${baseText} bis ${deadline.fullDe}`,
+        tone: 'warning',
+        deadlineIso: deadline.deadlineIso,
+        daysLeft,
+      };
+    }
+  }
+
+  let tone: TicketStatusTone = 'neutral';
   if (/(ausverkauft|sold\s*out|ausgebucht|geschlossen|closed)/.test(lower)) {
-    return { label, tone: 'danger' };
+    tone = 'danger';
+  } else if (/(warteliste|waitlist|restpl|wenige|fast\s*voll|limited|knapp)/.test(lower)) {
+    tone = 'warning';
+  } else if (
+    /(early\s*bird|tier\s*\d|verfügbar|verfuegbar|offen|abendkasse|available|frei)/.test(lower)
+  ) {
+    tone = 'positive';
   }
-  if (/(warteliste|waitlist|restpl|wenige|fast\s*voll|limited|knapp)/.test(lower)) {
-    return { label, tone: 'warning' };
-  }
-  if (/(early\s*bird|verfügbar|verfuegbar|offen|abendkasse|available|frei)/.test(lower)) {
-    return { label, tone: 'positive' };
-  }
-  return { label, tone: 'neutral' };
+
+  return {
+    label: compactLabel,
+    fullLabel: deadline
+      ? `${deadline.prefix || 'Frist'} bis ${deadline.fullDe}`
+      : fullLabel,
+    tone,
+    ...(deadline ? { deadlineIso: deadline.deadlineIso } : {}),
+    ...(daysLeft !== undefined ? { daysLeft } : {}),
+  };
 }
 
 /**

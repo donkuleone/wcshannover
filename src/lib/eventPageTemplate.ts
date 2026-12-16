@@ -244,8 +244,9 @@ h1 {
   background: var(--card-soft); border: 1px solid var(--border);
 }
 .meta-item { font-size: 0.9rem; line-height: 1.45; }
+.meta-item-wide { grid-column: 1 / -1; }
 .meta-label { display: block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 0.15rem; }
-.meta-value { font-weight: 600; color: var(--text-strong); }
+.meta-value { font-weight: 600; color: var(--text-strong); white-space: pre-line; }
 .meta-value-date { font-weight: 700; color: var(--pink); }
 .meta-link { color: var(--text-strong); text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 2px; transition: color 0.15s ease, text-decoration-color 0.15s ease; }
 .meta-link:hover { color: var(--pink); text-decoration-color: var(--pink); }
@@ -771,12 +772,20 @@ export function renderStaticEventDetailHtml(
         }
         ${
           ev.preis
-            ? `<div class="meta-item">
+            ? `<div class="meta-item${ev.preis.length > 55 || ev.preis.includes('\n') ? ' meta-item-wide' : ''}">
           <span class="meta-label">Eintritt / Preis</span>
           <span class="meta-value">${escapeHtml(ev.preis)}</span>
         </div>`
             : ''
         }
+        ${(() => {
+          const ticketBadge = classifyTicketStatus(ev.ticketStatus);
+          if (!ticketBadge?.deadlineIso) return '';
+          return `<div class="meta-item" data-event-ticket-deadline="true">
+          <span class="meta-label">Ticket-Status &amp; Frist</span>
+          <span class="meta-value">${escapeHtml(ticketBadge.fullLabel)}</span>
+        </div>`;
+        })()}
         ${
           ev.anmeldungModus
             ? `<div class="meta-item" data-event-partner-mode="true">

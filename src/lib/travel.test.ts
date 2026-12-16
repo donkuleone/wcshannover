@@ -170,12 +170,36 @@ describe('travel & enrichment helpers', () => {
       platform: 'youtube',
     });
     expect(parseVideoLink('not-a-url')).toBeNull();
-    expect(classifyTicketStatus('Early Bird')).toEqual({ label: 'Early Bird', tone: 'positive' });
+    expect(classifyTicketStatus('Early Bird')).toEqual({
+      label: 'Early Bird',
+      fullLabel: 'Early Bird',
+      tone: 'positive',
+    });
+    expect(classifyTicketStatus('Early Bird bis 15.02.2027', '2026-12-16')).toEqual({
+      label: 'Early Bird bis 15.02.',
+      fullLabel: 'Early Bird bis 15.02.2027',
+      tone: 'positive',
+      deadlineIso: '2027-02-15',
+      daysLeft: 61,
+    });
+    expect(classifyTicketStatus('Early Bird bis 20.12.2026', '2026-12-16')).toEqual({
+      label: '⏰ Early Bird bis 20.12.',
+      fullLabel: 'Early Bird bis 20.12.2026',
+      tone: 'warning',
+      deadlineIso: '2026-12-20',
+      daysLeft: 4,
+    });
+    expect(classifyTicketStatus('Early Bird bis 10.12.2026', '2026-12-16')).toBeNull();
     expect(classifyTicketStatus('Warteliste Follower')).toEqual({
       label: 'Warteliste Follower',
+      fullLabel: 'Warteliste Follower',
       tone: 'warning',
     });
-    expect(classifyTicketStatus('Ausverkauft')).toEqual({ label: 'Ausverkauft', tone: 'danger' });
+    expect(classifyTicketStatus('Ausverkauft')).toEqual({
+      label: 'Ausverkauft',
+      fullLabel: 'Ausverkauft',
+      tone: 'danger',
+    });
     expect(classifyTicketStatus('')).toBeNull();
   });
 

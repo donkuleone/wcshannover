@@ -540,7 +540,7 @@ export function MonthCalendar({
                     type="button"
                     id="calendar-subscribe-btn"
                     onClick={() => {
-                      trackUmamiEvent('Kalender: Abo-Modal', { position: 'Kalender-Header' });
+                      trackUmamiEvent('Kalender: Abo-Modal', { position: 'Kalender-Vollbild' });
                       onOpenSubscribeModal();
                     }}
                     class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-900 dark:text-slate-100 border border-wcsPink-500/45 dark:border-wcsPink-500/40 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 shadow-xs transition-colors cursor-pointer"
@@ -675,7 +675,9 @@ export function MonthCalendar({
                     type="button"
                     id="calendar-subscribe-btn"
                     onClick={() => {
-                      trackUmamiEvent('Kalender: Abo-Modal', { position: 'Kalender-Header' });
+                      trackUmamiEvent('Kalender: Abo-Modal', {
+                        position: standalone ? 'Kalender-Seite' : 'Minikalender',
+                      });
                       onOpenSubscribeModal();
                     }}
                     class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-900 dark:text-slate-100 border border-wcsPink-500/45 dark:border-wcsPink-500/40 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 shadow-xs transition-colors cursor-pointer"

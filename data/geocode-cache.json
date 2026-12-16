@@ -461,6 +461,12 @@
     "query": "Marktstraße 26, 31535 Neustadt am Rübenberge",
     "updatedAt": "2026-12-14"
   },
+  "nuernberg|myeventworld, klingenhofstraße 40, 90411 nürnberg": {
+    "lat": 49.475765,
+    "lng": 11.110343,
+    "query": "Klingenhofstraße 40, 90411 Nürnberg",
+    "updatedAt": "2026-12-16"
+  },
   "oldenburg|adtv-tanzschule ralf beyer, hansa-ring 48, 26133 oldenburg": {
     "lat": 53.119808,
     "lng": 8.214664,

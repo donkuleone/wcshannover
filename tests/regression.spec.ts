@@ -493,26 +493,28 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     }));
     expect(mapOverflow.scrollWidth).toBeLessThanOrEqual(mapOverflow.innerWidth);
 
-    // 4. Integrierter 3-Tab-Planer: Einstieg Monatskalender (/kalender/) inkl. Tab-Wechsel zu Timeline & Karte
+    // 4. Integrierter 3-Tab-Planer: /kalender/ startet per Default im Tab Jahres-Timeline
     await page.goto('/kalender/?city=all', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
       'https://www.wcs-hannover.de/kalender/',
     );
-    await expect(page.locator('#planner-tab-calendar')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#planner-tab-timeline')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#wsdc-pro-timeline')).toBeVisible();
+    await expect(page.locator('[data-timeline-month]').first()).toBeVisible({ timeout: 10_000 });
+
+    // Wechsel auf Monatskalender-Tab (inkl. Tagesdetails) & Event-Karte-Tab
+    await page.locator('#planner-tab-calendar').click();
+    await expect(page.locator('#monatskalender')).toBeVisible();
     const calDay = page.locator('#monatskalender button[data-calendar-day]:not([disabled])').first();
     await expect(calDay).toBeVisible({ timeout: 10_000 });
     await calDay.click();
     await expect(page.locator('#calendar-day-details')).toBeVisible();
 
-    // Wechsel auf Jahres-Timeline-Tab & Event-Karte-Tab und zurück
-    await page.locator('#planner-tab-timeline').click();
-    await expect(page.locator('#wsdc-pro-timeline')).toBeVisible();
-    await expect(page.locator('[data-timeline-month]').first()).toBeVisible({ timeout: 10_000 });
     await page.locator('#planner-tab-map').click();
     await expect(page.locator('#event-karte')).toBeVisible();
-    await page.locator('#planner-tab-calendar').click();
-    await expect(page.locator('#monatskalender')).toBeVisible();
+    await page.locator('#planner-tab-timeline').click();
+    await expect(page.locator('#wsdc-pro-timeline')).toBeVisible();
 
     const calOverflow = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,
@@ -1182,8 +1184,8 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     }));
     expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth);
 
-    // 3. Standalone-Seite /kalender/: links/rechts wischen
-    await page.goto('/kalender/?city=all', { waitUntil: 'domcontentloaded' });
+    // 3. Standalone-Seite /kalender/ (Monatskalender-Tab): links/rechts wischen
+    await page.goto('/kalender/?view=calendar&city=all', { waitUntil: 'domcontentloaded' });
     const standaloneHeading = page.locator('#monatskalender h3');
     await expect(page.locator('#monatskalender [data-calendar-swipe-grid="standalone"]')).toBeVisible({
       timeout: 10_000,
@@ -1456,8 +1458,8 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await page.keyboard.press('Escape');
     await expect(modal).toHaveCount(0);
 
-    // /kalender/: Abo-Modal über Hero-CTA, Header-Button neben Vollbild & im Vollbildmodus öffnen
-    await page.goto('/kalender/', { waitUntil: 'domcontentloaded' });
+    // /kalender/ (Monatskalender-Tab): Abo-Modal über Hero-CTA, Header-Button neben Vollbild & im Vollbildmodus öffnen
+    await page.goto('/kalender/?view=calendar', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#kalender-hero-subscribe-btn')).toBeVisible();
     await page.locator('#kalender-hero-subscribe-btn').click();
     await expect(modal).toBeVisible();

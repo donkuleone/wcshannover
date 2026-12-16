@@ -347,20 +347,6 @@ export function PlannerPage({ initialView }: PlannerPageProps) {
               <button
                 type="button"
                 role="tab"
-                id="planner-tab-calendar"
-                aria-selected={viewMode === 'calendar'}
-                onClick={() => handleSwitchView('calendar')}
-                class={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
-                  viewMode === 'calendar'
-                    ? 'bg-wcsPink-500 text-white shadow-xs'
-                    : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-900'
-                }`}
-              >
-                <span>Monatskalender</span>
-              </button>
-              <button
-                type="button"
-                role="tab"
                 id="planner-tab-timeline"
                 aria-selected={viewMode === 'timeline'}
                 onClick={() => handleSwitchView('timeline')}
@@ -371,6 +357,20 @@ export function PlannerPage({ initialView }: PlannerPageProps) {
                 }`}
               >
                 <span>★ Jahres-Timeline (WSDC &amp; Pro)</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="planner-tab-calendar"
+                aria-selected={viewMode === 'calendar'}
+                onClick={() => handleSwitchView('calendar')}
+                class={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                  viewMode === 'calendar'
+                    ? 'bg-wcsPink-500 text-white shadow-xs'
+                    : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-900'
+                }`}
+              >
+                <span>Monatskalender</span>
               </button>
               <button
                 type="button"

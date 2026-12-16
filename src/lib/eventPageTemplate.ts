@@ -42,7 +42,7 @@ import {
   buildBahnDeUrl,
   buildBookingComUrl,
   buildGoogleHotelsUrl,
-  buildWsdcPointsLookupUrl,
+  buildTrainerYoutubeSearchUrl,
   classifyTicketStatus,
   parseLocationDetails,
   parseTrainerList,
@@ -825,7 +825,6 @@ export function renderStaticEventDetailHtml(
         if (trainers.length === 0 && locationTags.length === 0 && !videoLink) {
           return '';
         }
-        const wsdcPointsUrl = buildWsdcPointsLookupUrl();
         const trainersHtml =
           trainers.length > 0
             ? `<div class="facts-row" data-event-trainers="true">
@@ -834,7 +833,7 @@ export function renderStaticEventDetailHtml(
             ${trainers
               .map(
                 (name) =>
-                  `<a class="trainer-chip" href="${escapeHtml(wsdcPointsUrl)}" target="_blank" rel="noopener noreferrer" title="WSDC-Punkte von ${escapeHtml(name)} in der Points Registry nachschlagen" data-umami-event="WSDC-Points (Trainer)" data-umami-event-trainer="${escapeHtml(name)}">${escapeHtml(name)} <span aria-hidden="true">↗</span></a>`,
+                  `<a class="trainer-chip" href="${escapeHtml(buildTrainerYoutubeSearchUrl(name))}" target="_blank" rel="noopener noreferrer" title="Videos von ${escapeHtml(name)} (West Coast Swing) auf YouTube suchen" data-umami-event="Trainer-Video (YouTube)" data-umami-event-trainer="${escapeHtml(name)}">${escapeHtml(name)} <span aria-hidden="true">↗</span></a>`,
               )
               .join('')}
           </div>

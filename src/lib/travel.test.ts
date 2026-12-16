@@ -219,7 +219,9 @@ describe('travel & enrichment helpers', () => {
     expect(html).toContain('data-event-partner-mode="true"');
     expect(html).toContain('Ohne Partner möglich');
     expect(html).toContain('data-event-trainers="true"');
-    expect(html).toContain('https://points.worldsdc.com/lookup2020');
+    expect(html).toContain(
+      'https://www.youtube.com/results?search_query=Maxence%20Martin%20West%20Coast%20Swing',
+    );
     expect(html).toContain('Maxence Martin');
     expect(html).toContain('data-event-location-details="true"');
     expect(html).toContain('Klimaanlage');

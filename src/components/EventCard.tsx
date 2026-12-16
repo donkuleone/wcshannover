@@ -21,7 +21,7 @@ import { getOrganizerAnchorHref } from '../lib/organizers.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
 import { buildEventPermalink, shareEvent } from '../lib/share.ts';
 import {
-  buildWsdcPointsLookupUrl,
+  buildTrainerYoutubeSearchUrl,
   classifyTicketStatus,
   parseLocationDetails,
   parseTrainerList,
@@ -144,12 +144,12 @@ function CompactDescription({
               {trainers.map((name) => (
                 <a
                   key={name}
-                  href={buildWsdcPointsLookupUrl()}
+                  href={buildTrainerYoutubeSearchUrl(name)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  title={`WSDC-Punkte von ${name} nachschlagen`}
-                  onClick={() => trackUmamiEvent('WSDC-Points (Trainer)', { trainer: name })}
-                  class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 font-semibold text-wcsNavy-800 dark:text-slate-200 hover:border-violet-500 hover:text-violet-700 dark:hover:text-violet-300 transition-colors"
+                  title={`Videos von ${name} (West Coast Swing) auf YouTube suchen`}
+                  onClick={() => trackUmamiEvent('Trainer-Video (YouTube)', { trainer: name })}
+                  class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 font-semibold text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
                 >
                   {name} <span aria-hidden="true">↗</span>
                 </a>

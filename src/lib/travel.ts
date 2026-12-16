@@ -21,8 +21,6 @@ export interface VideoLinkInfo {
   platform: 'youtube' | 'vimeo' | 'other';
 }
 
-export const WSDC_POINTS_LOOKUP_URL = 'https://points.worldsdc.com/lookup2020';
-
 /**
  * Addiert eine Anzahl Tage zu einem ISO-Datum (YYYY-MM-DD).
  */
@@ -202,10 +200,16 @@ export function parseTrainerList(raw?: string): string[] {
 }
 
 /**
- * Liefert den Link zur offiziellen WSDC-Points-Registry-Suche.
+ * Erzeugt eine vorbefüllte YouTube-Suche nach `<Trainername> West Coast Swing`
+ * (entfernt optionale Klammerzusätze wie `(Champion)` für bessere Suchtreffer).
  */
-export function buildWsdcPointsLookupUrl(): string {
-  return WSDC_POINTS_LOOKUP_URL;
+export function buildTrainerYoutubeSearchUrl(trainerName: string): string {
+  const cleanName = String(trainerName || '')
+    .replace(/\s*\([^)]*\)\s*/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const query = cleanName ? `${cleanName} West Coast Swing` : 'West Coast Swing';
+  return `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
 }
 
 /**

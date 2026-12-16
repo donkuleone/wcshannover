@@ -17,6 +17,7 @@ Der aktuelle Quellcode auf Branch `main` (v2: Vite + Preact + TypeScript, siehe 
 
 ## 2. Feste URLs & Ressourcen-IDs (nicht verändern!)
 * **Live-Domain (Canonical):** `https://www.wcs-hannover.de/`
+* **Alias-/Weiterleitungs-Domains (Registrar IONOS, DNS & SSL über Cloudflare):** `wcshannover.de`, `westcoastswing-hannover.de`, `westcoastswinghannover.de` (je `@` und `www` als proxied `AAAA 100::` mit dynamischer Cloudflare-Redirect-Rule `301` auf `https://www.wcs-hannover.de` inkl. Pfadübernahme)
 * **Google Sheet:** `WCS Region Hannover Events` · ID: `1o-Ch6CUqoTkhTzzBKp9yQPDUae_hh8_sQsfkmf4Atv0` · Primär-Tab: `Events`
 * **Google Apps Script Web-App-URL:** `https://script.google.com/macros/s/AKfycbydXDLN5lzdJGtC9PARLYXIBQxnrPwWcIrkj4caauq8JKeaV2DmIJYcVH_F5yWmVEA6/exec`
 * **Logo (Google Drive):** ID `1IJL3oubfPS54iuk1KyBRGfUN5qKGZAjP` · Primär-URL: `https://lh3.googleusercontent.com/d/1IJL3oubfPS54iuk1KyBRGfUN5qKGZAjP` (mehrstufiger Fallback inkl. Inline-SVG erhalten)

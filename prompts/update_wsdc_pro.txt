@@ -1,0 +1,24 @@
+# Auftrag: WSDC-Events (Europa) & Deutschlandweite Pro-Events (> 175 km)
+
+Lies zuerst verbindlich `prompts/sheet_rules.md` und alle vorhandenen Einträge im Tabellenblatt `Events` des Google Sheets `WCS Region Hannover Events` (`1o-Ch6CUqoTkhTzzBKp9yQPDUae_hh8_sQsfkmf4Atv0`). Vermeide Duplikate.
+
+## Fokus dieses Laufs (ausschließlich WSDC Europa & DE-weite Pro-Events)
+1. **Offizielle europäische WSDC-Events (aktuelles Jahr & Folgejahr):**
+   * Gleiche alle europäischen WSDC-Events gegen `https://www.worldsdc.com/events/` ab.
+   * Neue Events anlegen mit: Spalte F (`kategorie`) = `festival`, Spalte P (`wsdc`) = `ja`, Spalte W (`pro`) = **leer**, Spalte L (`quelle`) = `https://www.worldsdc.com/events/`, Spalte Q (`website`) = direkte offizielle Event-Website, Spalte R (`anmeldung`) = direkte Ticket-/Anmeldeseite (falls abweichend & eindeutig aktuell), Spalte H (`regionLabel`) im Format `Stadt (XX) · ~XXX km` (außerhalb Deutschlands mit ISO-2-Kürzel, innerhalb Deutschlands `Stadt · ~XXX km`).
+   * Bei bestehenden WSDC-Events Datum, Enddatum, Location, Website/Anmeldung und Absagen prüfen (abgesagte auf `noinfo` setzen; ggf. `kategorie` auf `festival` und `pro` auf leer korrigieren).
+   * Alle neuen WSDC-Events direkt mit gehaltvoller 2-Absatz-Beschreibung nach `prompts/sheet_rules.md` (Profil/Highlights + Event-Hotel bzw. konkrete Partner-/nahe Hotels & Reisetipps) versehen.
+2. **Deutschlandweite Non-WSDC Pro-Events (> 175 km, nächste 24 Monate):**
+   * Recherchiere deutschlandweit (außerhalb des 175-km-Radius, z. B. Dresden, Düsseldorf, Köln, Berlin, München, Frankfurt, Leipzig, Stuttgart, Nürnberg, Freiburg u. a.) besondere West Coast Swing Workshops, Intensives, Oster-/Sommer-/Feiertags-Specials und Non-WSDC-Weekender von Tanzschulen, Vereinen oder unabhängigen Veranstaltern, **sofern mindestens ein Gast-Trainer / eine Gast-Trainerin nachweislich mindestens in der WSDC-Division `Advanced`, `All-Star` oder `Champion` tanzt**.
+   * Verifiziere die WSDC-Division konsequent über `https://points.worldsdc.com/` („Find Dancer“) oder eindeutig belegte offizielle Event-/Trainer-Biografien.
+   * Setze Spalte F (`kategorie`) auf `workshop` (bzw. `festival` bei großen mehrtägigen Non-WSDC-Festivals/Weekendern), **Spalte W (`pro`) auf `ja`**, Spalte P (`wsdc`) = **leer**, und Spalte H (`regionLabel`) immer mit km-Angabe (`Stadt · ~XXX km`).
+   * Verfasse direkt eine 2-Absatz-Beschreibung in gleicher Datentiefe wie bei WSDC-Events (Absatz 1: Workshop-Profil & verifiziertes Trainer-Porträt; Absatz 2: Event-Hotel bzw. konkrete Partner-/nahe Hotels ohne Negativ-Floskel „ohne eigenes Eventhotel“, Anreise- & Praxistipps).
+   * **Abgrenzung:** Keine regulären wöchentlichen Kurse, reine Lokal-Partys oder kleine Anfänger-Workshops ohne Advanced+-Gast-Trainer:innen außerhalb des 175-km-Radius aufnehmen.
+   * Prüfe bestehende überregionale Pro-Events auf Termin-/URL-Änderungen oder Absagen (`noinfo`; `status = manuell` niemals auf `noinfo` setzen).
+
+## Bewusst NICHT Teil dieses Laufs
+* Keine allgemeine regionale Kurs-/Party-Recherche (`≤ 175 km`) — dafür gibt es `prompts/update_regional.txt`.
+* Keine Massen-Anreicherung bereits gepflegter regionaler Kurse oder Mitgliedschafts-Recherchen — dafür gibt es `prompts/update_qa_enrichment.txt`.
+
+## Abschluss
+Führe alle Änderungen direkt im Sheet aus, stoße bei ≥ 1 Änderung `gh workflow run sync-events.yml --repo donkuleone/wcshannover` an und protokolliere genau eine Zeile im Tabellenblatt `SyncLog` mit **`quelle = Weekly-WSDC-Pro`** nach `prompts/sheet_rules.md`.

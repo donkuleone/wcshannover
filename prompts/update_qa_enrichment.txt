@@ -1,0 +1,30 @@
+# Auftrag: Datenqualität, URL-Hygiene & Bestands-Anreicherung (QA)
+
+Lies zuerst verbindlich `prompts/sheet_rules.md` und alle vorhandenen Einträge im Tabellenblatt `Events` des Google Sheets `WCS Region Hannover Events` (`1o-Ch6CUqoTkhTzzBKp9yQPDUae_hh8_sQsfkmf4Atv0`).
+
+## Strikte „Don't Touch“-Regel (wichtig!)
+Bearbeite **nur** Einträge mit echten, objektiven Lücken oder Fehlern. **Schreibe bereits vollständige, individuelle und gut formulierte Beschreibungen niemals aus Tatendrang um** und mache keine rein kosmetischen Mini-Edits. Wenn der Bestand sauber ist und es keinen echten Nachbesserungsbedarf gibt, protokolliere sauber `keine_aenderungen` im `SyncLog` und beende den Lauf.
+
+## Fokus dieses Laufs (alle bestehenden `aktiv`- und `manuell`-Einträge)
+1. **Struktur-, Datums- & Titel-Hygiene:**
+   * Ergänze fehlende `enddatum`-Werte (Spalte C) bei mehrtägigen Events und entferne doppelte Datumsangaben aus Spalte D (`uhrzeit`).
+   * Ergänze fehlende `wiederholung`-Werte (Spalte V) bei wiederkehrenden Kursen/Socials (und leere V bei einmaligen Events).
+   * Entferne redundante Ortszusätze in Klammern aus Spalte E (`titel`) wie `(Hannover)` oder `(Hameln)`, sofern nicht offizieller Bestandteil des Event-Namens.
+   * Korrigiere ggf. bestehende WSDC-Events (`wsdc = ja`) auf `kategorie = festival` und `pro` = leer; ergänze fehlende `pro = ja`-Markierungen (Spalte W) bei verifizierten Non-WSDC Pro-Events (regional & DE-weit).
+2. **Quellen- & URL-Bereinigung (Spalten L, Q & R):**
+   * Ersetze Test-/Staging-URLs (z. B. `/test-`, `letsdanceev.de/test-...`), rohe PDF-Exporte (`format=pdf`) sowie fremde Vereins- oder Dritt-Kalenderseiten durch die direkte offizielle Veranstalter-/Event-Seite.
+   * Steht bei einem regionalen Event in Spalte Q bereits die offizielle Veranstalter-/Event-Seite und ist das Event dort bestätigt, übernimm diese priorisiert auch in Spalte L (`quelle`).
+   * Ergänze fehlende offizielle `website`-URLs (Spalte Q) und verifizierte separate `anmeldung`-URLs (Spalte R, inkl. Fallback auf Mitgliedschafts-/Probetrainings-Seiten bei reinen Mitglieder-Angeboten). Entferne fremde Vereins- oder Testseiten aus Q, falls keine eigene Veranstalter-Website existiert.
+3. **Hybrid-Partys (`inkl_party` X & `parent_id` Y):**
+   * Ergänze bei Workshops, Pro-Events und Festivals fehlende verifizierte `inkl_party`-Werte (`offen` nur bei eindeutigem Beleg für Abendkasse/Zugang ohne Workshop-Ticket; sonst `teilnehmer` oder leer).
+   * Prüfe die Entweder-Oder-Duplikatregel: Existiert bereits eine offene Party-Kindzeile mit `parent_id`, darf das Eltern-Event nicht zusätzlich `inkl_party = offen` tragen.
+4. **Mitgliedschaftskonditionen (`mitgliedschaft` Z & `mitgliedschaft_quelle` AA):**
+   * Ergänze bei noch leeren Mitgliedschafts-Angeboten (Vereinskurse, Tanzschul-Abos) verifizierte Konditionen (Beitrag, Schüler-/Studierenden-/Azubi-Ermäßigungen, Mindestlaufzeit, Kündigungsfrist) + offizielle Quellen-URLs in AA.
+   * **Effizienzregel:** Pro Veranstalter nur einmal recherchieren; existiert bereits ein ausgefüllter Wert beim selben Veranstalter, direkt übernehmen und bestehende Einträge nur bei konkretem Anlass (z. B. neuer Beitragsordnung) erneut prüfen.
+5. **Schrittweise Anreicherung dünner Beschreibungen (Spalte M):**
+   * Reichere pro Lauf gezielt **bis zu 10–15 bestehende aktive Events** mit sehr knapper oder rein generischer Beschreibung (`< ~140 Zeichen`, z. B. Einzeiler wie „Offizielles WSDC Trial Event in …“) anhand verifizierter Fakten nach den Regeln in `prompts/sheet_rules.md` an.
+   * **Priorität:** (1) kommende WSDC-Festivals im DACH-Raum, (2) Pro-Events mit Advanced+-Trainer:innen, (3) regionale Termine/Kurse mit dünnem Text, (4) weitere europäische WSDC-Events.
+   * **`manuell`-Schutz:** Zeilen mit `status = manuell` niemals auf `noinfo` setzen.
+
+## Abschluss
+Führe alle Änderungen direkt im Sheet aus, stoße bei ≥ 1 Änderung `gh workflow run sync-events.yml --repo donkuleone/wcshannover` an und protokolliere genau eine Zeile im Tabellenblatt `SyncLog` mit **`quelle = Weekly-QA`** nach `prompts/sheet_rules.md`.

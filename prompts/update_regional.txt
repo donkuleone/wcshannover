@@ -1,0 +1,20 @@
+# Auftrag: Täglicher Regional-Radar (≤ 175 km um Hannover)
+
+Lies zuerst verbindlich `prompts/sheet_rules.md` und alle vorhandenen Einträge im Tabellenblatt `Events` des Google Sheets `WCS Region Hannover Events` (`1o-Ch6CUqoTkhTzzBKp9yQPDUae_hh8_sQsfkmf4Atv0`). Vermeide Duplikate.
+
+## Fokus dieses Laufs (ausschließlich Region ≤ 175 km + Meldungen)
+1. **Neue & geänderte regionale WCS-Veranstaltungen und Kurse (≤ 175 km um Hannover, nächste 24 Monate):**
+   Recherchiere gezielt neue Ankündigungen und Änderungen der letzten 24–48 Stunden für Partys, Socials, Workshops, Workshop-Weekends, Festivals, Intensives, Tanz-Tees sowie wöchentliche Vereins- und Tanzschulkurse (u. a. Hannover, Garbsen, Gehrden, Burgdorf, Neustadt a. Rbge., Hildesheim, Hameln, Göttingen, Bremen, Braunschweig, Bielefeld, Hamburg) aus Veranstalter-Webseiten, Swing-Kalendern, Eventbrite, Dance Dates und öffentlichen Ankündigungen.
+   * **Regionale Pro-Events (≤ 175 km):** Haben regionale Workshops, Intensives oder Weekender (z. B. Dance Dates Workshop-Weekends) Gast-Trainer:innen nachweislich mindestens in WSDC `Advanced`, `All-Star` oder `Champion` (prüfen über `https://points.worldsdc.com/`), setze **Spalte W (`pro`) auf `ja`** (Spalte P `wsdc` leer lassen) und verfasse direkt eine ausführliche 2-Absatz-Beschreibung nach den Pro-Event-Regeln in `prompts/sheet_rules.md`.
+   * **Vollständige Neuanlage:** Alle neuen regionalen Zeilen direkt vollständig nach `prompts/sheet_rules.md` befüllen (A–R sowie ggf. `wiederholung` V, `pro` W, `inkl_party` X, `parent_id` Y, `mitgliedschaft` Z — bei bekanntem Veranstalter aus bestehender Zeile übernehmen — und `mitgliedschaft_quelle` AA).
+2. **Prüf-Warteschlange & Status-Abgleich (regional):**
+   * Prüfe alle bestehenden Zeilen mit Status `prüfen` (z. B. neue Nutzer-Meldungen über das Website-Formular) sowie ggf. reaktivierbare `noinfo`-Zeilen: Wenn eindeutig verifizierbar, fehlende Felder nach `prompts/sheet_rules.md` ergänzen und auf `aktiv` setzen.
+   * Prüfe bestehende regionale `aktiv`-Einträge stichprobenartig bzw. bei konkreten Änderungen: Sind für ein `aktiv`-Event keine aktuellen Informationen mehr auffindbar oder wurde es abgesagt, setze es auf `noinfo`.
+   * **`manuell`-Schutz:** Zeilen mit `status = manuell` **niemals** auf `noinfo` setzen (nur Quelle/Website ergänzen, falls neu online auffindbar).
+
+## Bewusst NICHT Teil dieses Laufs
+* Keine WSDC-Europa-Recherche und keine Recherche deutschlandweiter Pro-Events (`> 175 km`) — dafür gibt es `prompts/update_wsdc_pro.txt`.
+* Keine Massen-Anreicherung alter Beschreibungen oder Voll-Audit aller Bestandszeilen — dafür gibt es `prompts/update_qa_enrichment.txt`.
+
+## Abschluss
+Führe alle Änderungen direkt im Sheet aus, stoße bei ≥ 1 Änderung `gh workflow run sync-events.yml --repo donkuleone/wcshannover` an und protokolliere genau eine Zeile im Tabellenblatt `SyncLog` mit **`quelle = Daily-Regional`** nach `prompts/sheet_rules.md`.

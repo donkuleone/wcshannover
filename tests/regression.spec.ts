@@ -705,7 +705,8 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     const pageErrors: string[] = [];
     page.on('pageerror', (err) => pageErrors.push(err.message));
 
-    // Zwei Beispiel-DE-Pro-Workshops (> 175 km) zusätzlich zu den echten Events injizieren
+    // Zwei deterministische Beispiel-DE-Pro-Workshops (> 175 km) für stabilen Zähl- & Umkreistest injizieren
+    // (bestehende Live-DE-Pro-Workshops im Mock ausblenden, damit der Test unabhängig von der aktuellen Sheet-Anzahl bleibt)
     await page.route('**/data/events.json', async (route) => {
       const response = await route.fetch();
       const json = (await response.json()) as {
@@ -713,6 +714,9 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
         regionalCount: number;
         events: Array<Record<string, unknown>>;
       };
+      const baseEvents = json.events.filter(
+        (ev) => Boolean(ev.wsdc) || typeof ev.distanceKm !== 'number' || ev.distanceKm <= 175,
+      );
       const injected = [
         {
           id: 'pro-e2e-dresden',
@@ -765,7 +769,7 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
           lng: 6.7735,
         },
       ];
-      json.events = [...json.events, ...injected];
+      json.events = [...baseEvents, ...injected];
       json.count = json.events.length;
       await route.fulfill({ response, json });
     });

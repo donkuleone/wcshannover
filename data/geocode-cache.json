@@ -59,6 +59,12 @@
     "query": "Universitätsstraße 25, 33615 Bielefeld",
     "updatedAt": "2026-12-15"
   },
+  "bonn|tanzhaus bonn, belderberg 24, 53111 bonn": {
+    "lat": 50.735382,
+    "lng": 7.10489,
+    "query": "Belderberg 24, 53111 Bonn",
+    "updatedAt": "2026-12-16"
+  },
   "bonn|tanzschule bonn tanzt (belderberg 24 / kaiserstr. 63) & eventmanufaktur, 53113 bonn": {
     "lat": 50.719821,
     "lng": 7.119686,

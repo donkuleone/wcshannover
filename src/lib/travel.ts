@@ -97,16 +97,26 @@ function buildLocationQuery(ev: Pick<WcsEvent, 'ort' | 'region' | 'regionLabel'>
 }
 
 /**
+ * Prüft, ob `ort` spezifischer als der reine Stadtname ist (z. B. Venue-Name oder Straßenadresse).
+ */
+function hasSpecificVenue(ev: Pick<WcsEvent, 'ort' | 'region' | 'regionLabel'>): boolean {
+  const ort = String(ev.ort || '').trim().toLowerCase();
+  const city = getCleanCityName(ev).toLowerCase();
+  return Boolean(ort) && ort !== city;
+}
+
+/**
  * Erzeugt einen neutralen, cookie-freien Google-Hotels-Deep-Link
- * vorbefüllt mit Ort/Venue sowie Check-in & Check-out.
+ * vorbefüllt mit konkreter Venue/Adresse (falls vorhanden) sowie Check-in & Check-out.
  */
 export function buildGoogleHotelsUrl(
   ev: Pick<WcsEvent, 'datum' | 'endDatum' | 'ort' | 'region' | 'regionLabel'>,
 ): string {
   const stay = resolveHotelStayDates(ev);
   const location = buildLocationQuery(ev);
+  const query = hasSpecificVenue(ev) ? `Hotels nahe ${location}` : `Hotels ${location}`;
   const params = new URLSearchParams({
-    q: `Hotels ${location}`,
+    q: query,
   });
   if (stay) {
     params.set('checkin', stay.checkIn);
@@ -117,18 +127,33 @@ export function buildGoogleHotelsUrl(
 
 /**
  * Erzeugt einen neutralen, cookie- und affiliate-freien Booking.com-Deep-Link
- * vorbefüllt mit Zielort sowie Check-in & Check-out.
+ * vorbefüllt mit konkreter Venue/Adresse, optionalen Koordinaten (lat/lng),
+ * Entfernungssortierung sowie Check-in & Check-out.
  */
 export function buildBookingComUrl(
-  ev: Pick<WcsEvent, 'datum' | 'endDatum' | 'ort' | 'region' | 'regionLabel'>,
+  ev: Pick<WcsEvent, 'datum' | 'endDatum' | 'ort' | 'region' | 'regionLabel'> &
+    Partial<Pick<WcsEvent, 'lat' | 'lng' | 'coordSource'>>,
 ): string {
   const stay = resolveHotelStayDates(ev);
-  const city = getCleanCityName(ev);
+  const location = buildLocationQuery(ev);
+  const specificVenue = hasSpecificVenue(ev);
+  const hasExactCoords =
+    typeof ev.lat === 'number' &&
+    typeof ev.lng === 'number' &&
+    (ev.coordSource === 'sheet' || ev.coordSource === 'nominatim');
+
   const params = new URLSearchParams({
-    ss: city || buildLocationQuery(ev),
+    ss: location || getCleanCityName(ev),
     group_adults: '1',
     no_rooms: '1',
   });
+  if (hasExactCoords) {
+    params.set('latitude', String(ev.lat));
+    params.set('longitude', String(ev.lng));
+  }
+  if (hasExactCoords || specificVenue) {
+    params.set('order', 'distance_from_search');
+  }
   if (stay) {
     params.set('checkin', stay.checkIn);
     params.set('checkout', stay.checkOut);

@@ -104,16 +104,19 @@ describe('travel & enrichment helpers', () => {
   });
 
   it('builds neutral, cookie-free deep-links for Google Hotels, Booking.com, and bahn.de', () => {
-    const ev = makeEvent();
+    const ev = makeEvent({ coordSource: 'nominatim' });
     const googleHotels = buildGoogleHotelsUrl(ev);
     expect(googleHotels).toContain('https://www.google.com/travel/hotels?');
+    expect(googleHotels).toContain('Hotels+nahe+Hotel+Hafen+Hamburg');
     expect(googleHotels).toContain('checkin=2027-07-09');
     expect(googleHotels).toContain('checkout=2027-07-11');
-    expect(googleHotels).toContain('Hamburg');
 
     const booking = buildBookingComUrl(ev);
     expect(booking).toContain('https://www.booking.com/searchresults.de.html?');
-    expect(booking).toContain('ss=Hamburg');
+    expect(booking).toContain('ss=Hotel+Hafen+Hamburg');
+    expect(booking).toContain('latitude=53.5461');
+    expect(booking).toContain('longitude=9.9661');
+    expect(booking).toContain('order=distance_from_search');
     expect(booking).toContain('checkin=2027-07-09');
     expect(booking).toContain('checkout=2027-07-11');
     expect(booking).not.toContain('aid=');
@@ -128,10 +131,12 @@ describe('travel & enrichment helpers', () => {
     const ev = makeEvent({
       region: 'wien',
       regionLabel: 'Wien (AT) · ~780 km',
+      ort: 'Wien',
       countryCode: 'AT',
     });
     expect(buildBahnDeUrl(ev)).toContain('z=Wien');
     expect(buildBookingComUrl(ev)).toContain('ss=Wien');
+    expect(buildBookingComUrl(ev)).not.toContain('order=distance_from_search');
   });
 
   it('resolves WSDC registry URL only for WSDC events', () => {

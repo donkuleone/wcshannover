@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-16T16:43:59.339Z",
+  "generatedAt": "2026-12-16T16:55:52.671Z",
   "todayIso": "2026-12-16",
   "count": 253,
   "regionalCount": 178,
@@ -3644,7 +3644,7 @@
       "regionLabel": "Bonn · ~320 km",
       "distanceKm": 320,
       "countryCode": "DE",
-      "ort": "Bonn",
+      "ort": "Tanzhaus Bonn, Belderberg 24, 53111 Bonn",
       "veranstalter": "SwingIn Festival",
       "preis": "Siehe Veranstalterseite",
       "quelle": "https://worldsdc.com/events/",
@@ -3661,9 +3661,9 @@
       "website": "https://www.swinginfestival.de/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": 50.7374,
-      "lng": 7.0982,
-      "coordSource": "city-fallback"
+      "lat": 50.735382,
+      "lng": 7.10489,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",

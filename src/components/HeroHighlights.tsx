@@ -1,4 +1,4 @@
-import { useRef } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { buildGoogleMapsDirectionsUrl, buildGoogleMapsPlaceUrl } from '../lib/calendar.ts';
 import { CATEGORY_COLORS } from '../lib/config.ts';
@@ -124,11 +124,15 @@ function WhereWho({ ev, stacked = false }: { ev: WcsEvent; stacked?: boolean }) 
 
 function ActionRow({
   ev,
-  detailPath,
+  canToggleDesc,
+  descExpanded,
+  onToggleDesc,
   onOpenCalendarMenu,
 }: {
   ev: WcsEvent;
-  detailPath: string | null;
+  canToggleDesc: boolean;
+  descExpanded: boolean;
+  onToggleDesc: () => void;
   onOpenCalendarMenu: Props['onOpenCalendarMenu'];
 }) {
   const links = getEventLinks(ev);
@@ -142,21 +146,15 @@ function ActionRow({
       class="flex flex-wrap items-center justify-between gap-2 pt-1"
     >
       <div class="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
-        {detailPath && (
-          <a
-            href={detailPath}
-            data-hero-more-details="true"
-            onClick={() =>
-              trackUmamiEvent('Event-Detailseite', {
-                bereich: 'Highlight',
-                wsdc: wsdcFlag,
-                pro: proFlag,
-              })
-            }
-            class="text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
+        {canToggleDesc && (
+          <button
+            type="button"
+            data-hero-desc-toggle="true"
+            onClick={onToggleDesc}
+            class="text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
           >
-            Mehr Details →
-          </a>
+            {descExpanded ? 'Weniger anzeigen' : 'Mehr anzeigen'}
+          </button>
         )}
       </div>
       <div class="flex flex-wrap items-center justify-end gap-1.5 text-[11px] font-semibold ml-auto">
@@ -221,6 +219,46 @@ function DetailCard({
   const detailPath = getEventDetailPath(ev);
   const wsdcFlag = ev.wsdc ? 'ja' : 'nein';
   const proFlag = isProEvent(ev) ? 'ja' : 'nein';
+  const [descExpanded, setDescExpanded] = useState(false);
+  const [isDescTruncated, setIsDescTruncated] = useState(false);
+  const descRef = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    const el = descRef.current;
+    if (!el || descExpanded) return;
+
+    let cancelled = false;
+    const measure = () => {
+      if (cancelled) return;
+      // +1 px Toleranz verhindert Fehlalarme durch Subpixel-Rundung bei Browser-Zoom / High-DPI
+      setIsDescTruncated(el.clientHeight > 0 && el.scrollHeight > el.clientHeight + 1);
+    };
+
+    measure();
+
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(measure);
+      observer.observe(el);
+    }
+
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      document.fonts.ready.then(measure).catch(() => {});
+    }
+
+    return () => {
+      cancelled = true;
+      observer?.disconnect();
+    };
+  }, [ev.beschreibung, descExpanded]);
+
+  const handleToggleDesc = () => {
+    const next = !descExpanded;
+    setDescExpanded(next);
+    if (next) {
+      trackUmamiEvent('Event-Beschreibung', { aktion: 'aufklappen', wsdc: wsdcFlag, pro: proFlag });
+    }
+  };
 
   return (
     <div class="rounded-2xl bg-wcsNavy-100/75 dark:bg-wcsNavy-900/80 border border-wcsNavy-200/80 dark:border-slate-700/70 p-3.5 space-y-2">
@@ -264,11 +302,23 @@ function DetailCard({
         <p class="text-[11px] text-wcsNavy-700 dark:text-slate-300">💶 {ev.preis}</p>
       )}
       {big && ev.beschreibung && (
-        <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400 line-clamp-3">
+        <p
+          ref={descRef}
+          data-hero-desc="true"
+          class={`text-[11px] text-wcsNavy-500 dark:text-slate-400 ${
+            descExpanded ? 'whitespace-pre-line' : 'line-clamp-3'
+          }`}
+        >
           {ev.beschreibung}
         </p>
       )}
-      <ActionRow ev={ev} detailPath={detailPath} onOpenCalendarMenu={onOpenCalendarMenu} />
+      <ActionRow
+        ev={ev}
+        canToggleDesc={Boolean(big && ev.beschreibung && (isDescTruncated || descExpanded))}
+        descExpanded={descExpanded}
+        onToggleDesc={handleToggleDesc}
+        onOpenCalendarMenu={onOpenCalendarMenu}
+      />
     </div>
   );
 }
@@ -351,7 +401,7 @@ export function HeroHighlights({ events, index, onIndexChange, onOpenCalendarMen
 
   return (
     <div class="touch-pan-y" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
-      <DetailCard ev={ev} onOpenCalendarMenu={onOpenCalendarMenu} big />
+      <DetailCard key={ev.id} ev={ev} onOpenCalendarMenu={onOpenCalendarMenu} big />
     </div>
   );
 }

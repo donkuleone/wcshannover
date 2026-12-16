@@ -263,6 +263,12 @@ describe('seo helpers (Paket 2 + WSDC Option 2)', () => {
     expect(htmlPro).toContain('object-fit: cover');
     expect(htmlPro).toContain('transform: scale(1.1)');
     expect(htmlPro).toContain('id="brand-logo-img"');
+    expect(htmlPro).toContain('data-theme-icon="sun"');
+    expect(htmlPro).toContain('data-theme-icon="moon"');
+    expect(htmlPro).toContain('Zum Dunkelmodus wechseln');
+    expect(htmlPro).toContain('Zum Hellmodus wechseln');
+    expect(htmlPro).toContain('rgba(15, 21, 36, 0.9)');
+    expect(htmlPro).not.toContain('◐');
   });
 
   it('renders regional event detail HTML with pink bold date formatting matching related regional events', () => {

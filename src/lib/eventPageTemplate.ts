@@ -124,9 +124,13 @@ a { color: inherit; text-decoration: none; }
 .wrap { width: 100%; max-width: 1024px; margin: 0 auto; padding: 0 1rem; }
 .site-header {
   position: sticky; top: 0; z-index: 40;
-  background: color-mix(in srgb, var(--card) 94%, transparent);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--border);
+  background: rgba(242, 245, 250, 0.95);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(200, 211, 228, 0.9);
+}
+html.dark .site-header {
+  background: rgba(15, 21, 36, 0.9);
+  border-bottom-color: #1e293b;
 }
 .header-inner {
   height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
@@ -162,14 +166,28 @@ html.dark .brand:hover .brand-logo {
 .brand:hover .brand-title { color: var(--pink); }
 .brand-sub { display: block; font-size: 0.6875rem; font-weight: 500; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .brand-sub-claim { display: none; }
-.header-nav { display: none; align-items: center; gap: 1.25rem; font-size: 0.875rem; font-weight: 600; }
+.header-nav { display: none; align-items: center; gap: 1.5rem; font-size: 0.875rem; font-weight: 600; color: #212f50; flex-shrink: 0; }
+html.dark .header-nav { color: #cbd5e1; }
+.header-nav a { transition: color 0.15s ease; }
 .header-nav a:hover { color: var(--pink); }
 .theme-btn {
-  flex-shrink: 0; padding: 0.5rem 0.7rem; border-radius: 0.75rem;
-  background: var(--card-soft); border: 1px solid var(--border);
-  color: var(--text); font-size: 0.8rem; font-weight: 700; cursor: pointer;
+  flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 0.5rem; border-radius: 0.75rem;
+  background: #e2e8f3; border: 1px solid #c8d3e4;
+  color: #161E31; cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
-.theme-btn:hover { border-color: var(--pink); }
+.theme-btn:hover { background: #d8e1f0; }
+html.dark .theme-btn {
+  background: #161E31; border-color: transparent; color: #e2e8f0;
+}
+html.dark .theme-btn:hover { background: #212f50; }
+.theme-btn svg { width: 1.25rem; height: 1.25rem; display: block; }
+.theme-btn .theme-icon-sun { display: none; }
+.theme-btn .theme-icon-moon { display: block; }
+html.dark .theme-btn .theme-icon-sun { display: block; }
+html.dark .theme-btn .theme-icon-moon { display: none; }
 main { flex: 1; padding: 1.5rem 0 3rem; }
 .breadcrumb {
   display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem;
@@ -252,6 +270,7 @@ html.dark .btn-copied, html.dark .btn-copied:hover {
   .brand-title { font-size: 1rem; }
   .brand-sub { font-size: 0.75rem; }
   .brand-sub-claim { display: inline; }
+  .theme-btn { padding: 0.625rem; }
   .meta-grid { grid-template-columns: repeat(2, 1fr); }
   .related-grid { grid-template-columns: repeat(2, 1fr); }
   .footer-top { flex-direction: row; }
@@ -496,7 +515,14 @@ export function renderStaticEventDetailHtml(
         </span>
       </a>
       <nav class="header-nav" aria-label="Hauptnavigation">${navHtml}</nav>
-      <button type="button" id="theme-toggle-btn" class="theme-btn" aria-label="Farbmodus umschalten">◐</button>
+      <button type="button" id="theme-toggle-btn" class="theme-btn" aria-label="Zum Dunkelmodus wechseln">
+        <svg class="theme-icon-sun" data-theme-icon="sun" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" />
+        </svg>
+        <svg class="theme-icon-moon" data-theme-icon="moon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z" />
+        </svg>
+      </button>
     </div>
   </header>
 
@@ -587,9 +613,16 @@ export function renderStaticEventDetailHtml(
   <script>
     (function () {
       var btn = document.getElementById('theme-toggle-btn');
+      function syncThemeBtnLabel() {
+        if (!btn) return;
+        var isDark = document.documentElement.classList.contains('dark');
+        btn.setAttribute('aria-label', isDark ? 'Zum Hellmodus wechseln' : 'Zum Dunkelmodus wechseln');
+      }
       if (btn) {
+        syncThemeBtnLabel();
         btn.addEventListener('click', function () {
           var isDark = document.documentElement.classList.toggle('dark');
+          syncThemeBtnLabel();
           try { localStorage.setItem('wcs-theme', isDark ? 'dark' : 'light'); } catch (err) {}
         });
       }

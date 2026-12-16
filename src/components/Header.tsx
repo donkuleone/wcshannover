@@ -134,7 +134,15 @@ export function Header({
             class="p-2 sm:p-2.5 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-800 text-wcsNavy-800 dark:text-slate-200 border border-wcsNavy-200 dark:border-transparent hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-700 transition-colors cursor-pointer"
           >
             {theme === 'dark' ? (
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <svg
+                class="w-5 h-5"
+                data-theme-icon="sun"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
                 <path
                   stroke-linecap="round"
                   stroke-linejoin="round"
@@ -142,7 +150,15 @@ export function Header({
                 />
               </svg>
             ) : (
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <svg
+                class="w-5 h-5"
+                data-theme-icon="moon"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
                 <path
                   stroke-linecap="round"
                   stroke-linejoin="round"

@@ -945,18 +945,73 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     expect(pageErrors).toEqual([]);
   });
 
-  test('Header-Logo auf Unterseiten (/karte/, /kalender/, /bpm/, /events/…) nutzt Index-Zuschnitt + rosa Hero-Ring', async ({
+  test('Header-Logo & Dark-Mode-Umschalter auf allen Unterseiten (/karte/, /kalender/, /bpm/, /events/…) sind konsistent zu index.html', async ({
     page,
     isMobile,
   }) => {
-    const expectedSize = isMobile ? 40 : 48;
+    const expectedLogoSize = isMobile ? 40 : 48;
 
     const hasPinkRing = (shadow: string) =>
       /(?:rgba?\(232,\s*62,\s*140|oklab\(0\.636\d*\s+0\.214\d*\s+-0\.009\d*)[^)]*\)\s+0px 0px 0px 3px/.test(
         shadow,
       );
 
-    // 1. Startseite (/): Header bleibt schlicht, Hero hat rosa Ring
+    const readThemeToggleState = async (expectedMode: 'light' | 'dark') => {
+      // Maus wegbewegen, damit :hover nach .click() den Grundzustand nicht verfälscht
+      await page.mouse.move(0, 0);
+      const expectedBg = expectedMode === 'dark' ? 'rgb(22, 30, 49)' : 'rgb(226, 232, 243)';
+      const expectedColor = expectedMode === 'dark' ? 'rgb(226, 232, 240)' : 'rgb(22, 30, 49)';
+
+      const readOnce = () =>
+        page.locator('#theme-toggle-btn').evaluate((el) => {
+          const cs = getComputedStyle(el);
+          const rect = el.getBoundingClientRect();
+          const canvas = document.createElement('canvas');
+          canvas.width = 1;
+          canvas.height = 1;
+          const ctx = canvas.getContext('2d');
+          const toRgb = (val: string) => {
+            if (!ctx) return val;
+            ctx.clearRect(0, 0, 1, 1);
+            ctx.fillStyle = val;
+            ctx.fillRect(0, 0, 1, 1);
+            const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+            return `rgb(${r}, ${g}, ${b})`;
+          };
+          const isIconVisible = (selector: string) => {
+            const icon = el.querySelector(selector);
+            if (!icon) return false;
+            const ics = getComputedStyle(icon);
+            const ir = icon.getBoundingClientRect();
+            return ics.display !== 'none' && Math.round(ir.width) === 20 && Math.round(ir.height) === 20;
+          };
+          return {
+            width: Math.round(rect.width),
+            height: Math.round(rect.height),
+            borderRadius: cs.borderRadius,
+            backgroundColor: toRgb(cs.backgroundColor),
+            color: toRgb(cs.color),
+            ariaLabel: el.getAttribute('aria-label'),
+            text: (el.textContent || '').trim(),
+            moonVisible: isIconVisible('svg[data-theme-icon="moon"]'),
+            sunVisible: isIconVisible('svg[data-theme-icon="sun"]'),
+          };
+        });
+
+      await expect
+        .poll(
+          async () => {
+            const s = await readOnce();
+            return `${s.backgroundColor}|${s.color}`;
+          },
+          { timeout: 2000 },
+        )
+        .toBe(`${expectedBg}|${expectedColor}`);
+
+      return readOnce();
+    };
+
+    // 1. Startseite (/): Referenzwerte für Theme-Umschalter (Hell & Dunkel) + schlichtes Header-Logo
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#veranstaltungen article').first()).toBeVisible({ timeout: 10_000 });
     const homeHeaderLogo = page.locator('header [data-logo-variant="header"]');
@@ -966,9 +1021,27 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       const r = el.getBoundingClientRect();
       return { boxShadow: s.boxShadow, width: Math.round(r.width), height: Math.round(r.height) };
     });
-    expect(homeHeaderStyle.width).toBe(expectedSize);
-    expect(homeHeaderStyle.height).toBe(expectedSize);
+    expect(homeHeaderStyle.width).toBe(expectedLogoSize);
+    expect(homeHeaderStyle.height).toBe(expectedLogoSize);
     expect(hasPinkRing(homeHeaderStyle.boxShadow)).toBe(false);
+
+    const homeToggleLight = await readThemeToggleState('light');
+    expect(homeToggleLight.text).toBe('');
+    expect(homeToggleLight.moonVisible).toBe(true);
+    expect(homeToggleLight.sunVisible).toBe(false);
+    expect(homeToggleLight.ariaLabel).toBe('Zum Dunkelmodus wechseln');
+
+    await page.locator('#theme-toggle-btn').click();
+    await expect(page.locator('html')).toHaveClass(/dark/);
+    const homeToggleDark = await readThemeToggleState('dark');
+    expect(homeToggleDark.text).toBe('');
+    expect(homeToggleDark.sunVisible).toBe(true);
+    expect(homeToggleDark.moonVisible).toBe(false);
+    expect(homeToggleDark.ariaLabel).toBe('Zum Hellmodus wechseln');
+
+    // Zurück in Hellmodus für die Unterseiten-Prüfung
+    await page.locator('#theme-toggle-btn').click();
+    await expect(page.locator('html')).not.toHaveClass(/dark/);
 
     // Detailseiten-URL aus der Startseite ermitteln
     const detailHref = await page
@@ -977,7 +1050,7 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       .getAttribute('href');
     expect(detailHref).toBeTruthy();
 
-    // 2. Eigenständige Unterseiten (/karte/, /kalender/, /bpm/)
+    // 2. Eigenständige Unterseiten (/karte/, /kalender/, /bpm/): header-subpage Logo + identischer Theme-Umschalter
     for (const path of ['/karte/', '/kalender/', '/bpm/']) {
       await page.goto(path, { waitUntil: 'domcontentloaded' });
       const subLogo = page.locator('header [data-logo-variant="header-subpage"]');
@@ -994,15 +1067,24 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
           objectFit: imgStyle?.objectFit ?? null,
         };
       });
-      expect(style.width).toBe(expectedSize);
-      expect(style.height).toBe(expectedSize);
+      expect(style.width).toBe(expectedLogoSize);
+      expect(style.height).toBe(expectedLogoSize);
       expect(hasPinkRing(style.boxShadow)).toBe(true);
       if (style.objectFit) {
         expect(style.objectFit).toBe('cover');
       }
+
+      expect(await readThemeToggleState('light')).toEqual(homeToggleLight);
+
+      await page.locator('#theme-toggle-btn').click();
+      await expect(page.locator('html')).toHaveClass(/dark/);
+      expect(await readThemeToggleState('dark')).toEqual(homeToggleDark);
+
+      await page.locator('#theme-toggle-btn').click();
+      await expect(page.locator('html')).not.toHaveClass(/dark/);
     }
 
-    // 3. Statische Event-Detailseite (/events/<slug>/) – Hellmodus & Dunkelmodus + kein Überlauf
+    // 3. Statische Event-Detailseite (/events/<slug>/) – Logo, Theme-Umschalter (Hell & Dunkel), Datum & kein Überlauf
     await page.goto(detailHref!, { waitUntil: 'domcontentloaded' });
     const detailLogo = page.locator('header .brand-logo[data-logo-variant="header-subpage"]');
     await expect(detailLogo).toBeVisible();
@@ -1019,13 +1101,16 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
         transform: imgStyle?.transform ?? null,
       };
     });
-    expect(detailLight.width).toBe(expectedSize);
-    expect(detailLight.height).toBe(expectedSize);
+    expect(detailLight.width).toBe(expectedLogoSize);
+    expect(detailLight.height).toBe(expectedLogoSize);
     expect(hasPinkRing(detailLight.boxShadow)).toBe(true);
     if (detailLight.objectFit) {
       expect(detailLight.objectFit).toBe('cover');
       expect(detailLight.transform).not.toBe('none');
     }
+
+    // Theme-Umschalter im Hellmodus exakt identisch zur Startseite
+    expect(await readThemeToggleState('light')).toEqual(homeToggleLight);
 
     // Hauptevent-Datum/Uhrzeit ist genauso pink & fett formatiert wie bei den weiteren regionalen Events
     const mainDateEl = page.locator('article.card .meta-value-date');
@@ -1049,9 +1134,10 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       expect(lightDateStyles.mainWeight).toBe(lightDateStyles.relWeight);
     }
 
-    // Dunkelmodus auf Detailseite prüfen
+    // Dunkelmodus auf Detailseite prüfen: identischer Theme-Umschalter + rosa Logo-Ring + pinkes Datum
     await page.locator('#theme-toggle-btn').click();
     await expect(page.locator('html')).toHaveClass(/dark/);
+    expect(await readThemeToggleState('dark')).toEqual(homeToggleDark);
     const detailDarkShadow = await detailLogo.evaluate((el) => getComputedStyle(el).boxShadow);
     expect(hasPinkRing(detailDarkShadow)).toBe(true);
     const darkDateColor = await mainDateEl.evaluate((el) => getComputedStyle(el).color);

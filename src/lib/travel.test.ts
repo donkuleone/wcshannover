@@ -200,6 +200,7 @@ describe('travel & enrichment helpers', () => {
       fullLabel: 'Ausverkauft',
       tone: 'danger',
     });
+    expect(classifyTicketStatus('Verfügbar')).toBeNull();
     expect(classifyTicketStatus('')).toBeNull();
   });
 

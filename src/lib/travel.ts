@@ -357,6 +357,8 @@ export function classifyTicketStatus(
   const fullLabel = String(raw || '').trim();
   if (!fullLabel) return null;
   const lower = fullLabel.toLowerCase();
+  // Normalzustand („Tickets regulär verfügbar“) bewusst nicht als Badge anzeigen
+  if (/^(verfügbar|verfuegbar|available)$/.test(lower)) return null;
 
   const deadline = parseTicketDeadline(fullLabel);
   let daysLeft: number | undefined;

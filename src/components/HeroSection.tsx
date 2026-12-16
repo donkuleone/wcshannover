@@ -291,7 +291,10 @@ export function HeroSection({
 
           {/* Rechte Spalte: Regionale Highlights */}
           <div class="lg:col-span-5">
-            <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 shadow-sm p-5 space-y-4">
+            <div
+              data-hero-highlights-card="true"
+              class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 shadow-sm p-5 space-y-4"
+            >
               <div class="flex items-center justify-between gap-2">
                 <div class="min-w-0">
                   <span class="block text-[11px] font-bold uppercase tracking-wider text-wcsPink-500">

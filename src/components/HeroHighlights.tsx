@@ -124,14 +124,12 @@ function WhereWho({ ev, stacked = false }: { ev: WcsEvent; stacked?: boolean }) 
 
 function ActionRow({
   ev,
-  detailPath,
   canToggleDesc,
   descExpanded,
   onToggleDesc,
   onOpenCalendarMenu,
 }: {
   ev: WcsEvent;
-  detailPath: string | null;
   canToggleDesc: boolean;
   descExpanded: boolean;
   onToggleDesc: () => void;
@@ -145,42 +143,21 @@ function ActionRow({
   return (
     <div
       data-hero-action-row="true"
-      class="flex flex-wrap items-center justify-between gap-2 pt-1"
+      class="flex items-center justify-between gap-2 pt-1"
     >
-      <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-semibold">
+      <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-semibold min-w-0">
         {canToggleDesc && (
           <button
             type="button"
             data-hero-desc-toggle="true"
             onClick={onToggleDesc}
-            class="text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
+            class="text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer whitespace-nowrap"
           >
             {descExpanded ? 'Weniger anzeigen' : 'Mehr anzeigen'}
           </button>
         )}
-        {canToggleDesc && detailPath && (
-          <span aria-hidden="true" class="text-wcsNavy-300 dark:text-slate-600">
-            ·
-          </span>
-        )}
-        {detailPath && (
-          <a
-            href={detailPath}
-            data-hero-more-details="true"
-            onClick={() =>
-              trackUmamiEvent('Event-Detailseite', {
-                bereich: 'Highlight',
-                wsdc: wsdcFlag,
-                pro: proFlag,
-              })
-            }
-            class="text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
-          >
-            Mehr Details →
-          </a>
-        )}
       </div>
-      <div class="flex flex-wrap items-center justify-end gap-1.5 text-[11px] font-semibold ml-auto">
+      <div class="flex flex-wrap items-center justify-end gap-1.5 text-[11px] font-semibold shrink-0 ml-auto">
         <button
           type="button"
           data-hero-calendar-btn="true"
@@ -243,8 +220,42 @@ function DetailCard({
   const wsdcFlag = ev.wsdc ? 'ja' : 'nein';
   const proFlag = isProEvent(ev) ? 'ja' : 'nein';
   const [descExpanded, setDescExpanded] = useState(false);
+  const [maxLines, setMaxLines] = useState(3);
   const [isDescTruncated, setIsDescTruncated] = useState(false);
   const descRef = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    const el = descRef.current;
+    if (!el || descExpanded || typeof window === 'undefined') return;
+
+    let cancelled = false;
+    const computeMaxLines = () => {
+      if (cancelled) return;
+      const computed = window.getComputedStyle(el);
+      const parsedLh = Number.parseFloat(computed.lineHeight);
+      const lineHeight = Number.isFinite(parsedLh) && parsedLh > 0 ? parsedLh : 16.5;
+      const descRect = el.getBoundingClientRect();
+      const cardEl =
+        el.closest<HTMLElement>('[data-hero-highlights-card="true"]') ?? el.parentElement;
+      const cardRect = cardEl?.getBoundingClientRect();
+      const belowDescHeight = cardRect ? Math.max(0, cardRect.bottom - descRect.bottom) : 56;
+      const descTopInDoc = descRect.top + window.scrollY;
+      const availableForDesc = window.innerHeight - descTopInDoc - belowDescHeight - 16;
+      const nextLines = Math.max(3, Math.floor(availableForDesc / lineHeight));
+      setMaxLines((prev) => (prev === nextLines ? prev : nextLines));
+    };
+
+    computeMaxLines();
+    window.addEventListener('resize', computeMaxLines);
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      document.fonts.ready.then(computeMaxLines).catch(() => {});
+    }
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener('resize', computeMaxLines);
+    };
+  }, [ev.id, ev.beschreibung, descExpanded]);
 
   useEffect(() => {
     const el = descRef.current;
@@ -273,7 +284,7 @@ function DetailCard({
       cancelled = true;
       observer?.disconnect();
     };
-  }, [ev.beschreibung, descExpanded]);
+  }, [ev.beschreibung, descExpanded, maxLines]);
 
   const handleToggleDesc = () => {
     const next = !descExpanded;
@@ -328,16 +339,26 @@ function DetailCard({
         <p
           ref={descRef}
           data-hero-desc="true"
+          data-hero-max-lines={String(maxLines)}
           class={`text-[11px] text-wcsNavy-500 dark:text-slate-400 ${
-            descExpanded ? 'whitespace-pre-line' : 'line-clamp-3'
+            descExpanded ? 'whitespace-pre-line' : ''
           }`}
+          style={
+            descExpanded
+              ? undefined
+              : {
+                  display: '-webkit-box',
+                  WebkitBoxOrient: 'vertical',
+                  WebkitLineClamp: maxLines,
+                  overflow: 'hidden',
+                }
+          }
         >
           {ev.beschreibung}
         </p>
       )}
       <ActionRow
         ev={ev}
-        detailPath={detailPath}
         canToggleDesc={Boolean(big && ev.beschreibung && (isDescTruncated || descExpanded))}
         descExpanded={descExpanded}
         onToggleDesc={handleToggleDesc}

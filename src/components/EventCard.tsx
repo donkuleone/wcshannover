@@ -138,7 +138,7 @@ function CompactDescription({
       {expanded && hasEnrichmentInfo && (
         <div
           data-event-enrichment="true"
-          class="mt-1.5 rounded-xl bg-wcsNavy-100/80 dark:bg-wcsNavy-900/70 border border-wcsNavy-200 dark:border-slate-700 px-2.5 py-2 text-[11px] sm:text-xs text-wcsNavy-700 dark:text-slate-300 space-y-1.5"
+          class="mt-2 pt-2 border-t border-wcsNavy-200/70 dark:border-slate-700/70 text-[11px] sm:text-xs text-wcsNavy-700 dark:text-slate-300 space-y-1.5"
         >
           {highlightText && (
             <div data-event-highlight="true">

@@ -575,11 +575,6 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await page.goto(deWsdcHref!, { waitUntil: 'domcontentloaded' });
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index, follow');
     await expect(page.locator('.badge')).toContainText('★ WSDC-Festival');
-    await expect(page.locator('[data-wsdc-registry-link="true"]')).toBeVisible();
-    await expect(page.locator('[data-wsdc-registry-link="true"]')).toHaveAttribute(
-      'href',
-      /worldsdc\.com/,
-    );
     await expect(page.locator('[data-event-travel="true"]')).toBeVisible();
     await expect(page.locator('[data-hotel-link="google-hotels"]')).toHaveAttribute(
       'href',

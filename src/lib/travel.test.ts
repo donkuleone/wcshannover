@@ -6,7 +6,6 @@ import {
   buildBahnDeUrl,
   buildBookingComUrl,
   buildGoogleHotelsUrl,
-  buildWsdcRegistryUrl,
   classifyTicketStatus,
   parseLocationDetails,
   parseTrainerList,
@@ -150,18 +149,6 @@ describe('travel & enrichment helpers', () => {
     expect(buildBookingComUrl(ev)).not.toContain('order=distance_from_search');
   });
 
-  it('resolves WSDC registry URL only for WSDC events', () => {
-    expect(buildWsdcRegistryUrl({ wsdc: false, quelle: 'https://www.worldsdc.com/events/' })).toBe(
-      '',
-    );
-    expect(
-      buildWsdcRegistryUrl({ wsdc: true, quelle: 'https://www.worldsdc.com/events/summer-swing/' }),
-    ).toBe('https://www.worldsdc.com/events/summer-swing/');
-    expect(buildWsdcRegistryUrl({ wsdc: true, quelle: 'https://example.com' })).toBe(
-      'https://www.worldsdc.com/events/',
-    );
-  });
-
   it('parses trainers, location details, video links, and ticket statuses', () => {
     expect(parseTrainerList('Maxence Martin, Virginie Grondin; maxence martin | Browly')).toEqual([
       'Maxence Martin',
@@ -236,7 +223,6 @@ describe('travel & enrichment helpers', () => {
     expect(html).toContain('Maxence Martin');
     expect(html).toContain('data-event-location-details="true"');
     expect(html).toContain('Klimaanlage');
-    expect(html).toContain('data-wsdc-registry-link="true"');
     expect(html).toContain('data-event-video-link="true"');
     expect(html).toContain('Aftermovie / Video auf YouTube');
     expect(html).toContain('data-event-travel="true"');

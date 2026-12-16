@@ -22,7 +22,6 @@ export interface VideoLinkInfo {
 }
 
 export const WSDC_POINTS_LOOKUP_URL = 'https://points.worldsdc.com/lookup2020';
-export const WSDC_EVENTS_REGISTRY_URL = 'https://www.worldsdc.com/events/';
 
 /**
  * Addiert eine Anzahl Tage zu einem ISO-Datum (YYYY-MM-DD).
@@ -182,20 +181,6 @@ export function buildBahnDeUrl(
     hashParams.set('hd', `${ev.datum}T12:00:00`);
   }
   return `https://www.bahn.de/buchung/fahrplan/suche#${hashParams.toString()}`;
-}
-
-/**
- * Liefert den offiziellen WSDC-Registry-Link für WSDC-Events.
- * Nutzt `quelle`, falls es bereits eine worldsdc.com-URL ist, sonst die offizielle WSDC-Event-Liste.
- */
-export function buildWsdcRegistryUrl(
-  ev: Pick<WcsEvent, 'wsdc' | 'quelle'>,
-): string {
-  if (!ev.wsdc) return '';
-  if (isValidHttpUrl(ev.quelle) && /worldsdc\.com/i.test(ev.quelle)) {
-    return ev.quelle.trim();
-  }
-  return WSDC_EVENTS_REGISTRY_URL;
 }
 
 /**

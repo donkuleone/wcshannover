@@ -43,7 +43,6 @@ import {
   buildBookingComUrl,
   buildGoogleHotelsUrl,
   buildWsdcPointsLookupUrl,
-  buildWsdcRegistryUrl,
   classifyTicketStatus,
   parseLocationDetails,
   parseTrainerList,
@@ -402,8 +401,6 @@ html.dark .badge-ticket-danger { background: rgba(239, 68, 68, 0.22); color: #fc
   transition: border-color 0.15s ease, color 0.15s ease;
 }
 .fact-link-pill:hover { border-color: var(--pink); color: var(--pink); }
-.fact-link-wsdc { border-color: rgba(124, 58, 237, 0.35); color: var(--wsdc-text); }
-.fact-link-wsdc:hover { border-color: var(--wsdc); color: var(--wsdc-text); }
 .travel-box {
   margin: 0 0 1.35rem; padding: 1rem 1.1rem; border-radius: 1rem;
   background: var(--card-soft); border: 1px solid var(--border);
@@ -825,13 +822,7 @@ export function renderStaticEventDetailHtml(
         const trainers = parseTrainerList(ev.trainer);
         const locationTags = parseLocationDetails(ev.locationDetails);
         const videoLink = parseVideoLink(ev.videoUrl);
-        const wsdcRegistryUrl = buildWsdcRegistryUrl(ev);
-        if (
-          trainers.length === 0 &&
-          locationTags.length === 0 &&
-          !videoLink &&
-          !wsdcRegistryUrl
-        ) {
+        if (trainers.length === 0 && locationTags.length === 0 && !videoLink) {
           return '';
         }
         const wsdcPointsUrl = buildWsdcPointsLookupUrl();
@@ -858,21 +849,11 @@ export function renderStaticEventDetailHtml(
           </div>
         </div>`
             : '';
-        const quickLinksHtml =
-          wsdcRegistryUrl || videoLink
-            ? `<div class="facts-links">
-            ${
-              wsdcRegistryUrl
-                ? `<a class="fact-link-pill fact-link-wsdc" data-wsdc-registry-link="true" href="${escapeHtml(wsdcRegistryUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="WSDC-Registry" data-umami-event-bereich="Detailseite">★ WSDC-Registry ↗</a>`
-                : ''
-            }
-            ${
-              videoLink
-                ? `<a class="fact-link-pill" data-event-video-link="true" href="${escapeHtml(videoLink.url)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Video" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">▶ ${escapeHtml(videoLink.label)} ↗</a>`
-                : ''
-            }
+        const quickLinksHtml = videoLink
+          ? `<div class="facts-links">
+            <a class="fact-link-pill" data-event-video-link="true" href="${escapeHtml(videoLink.url)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Video" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">▶ ${escapeHtml(videoLink.label)} ↗</a>
           </div>`
-            : '';
+          : '';
         return `<section class="facts-box" aria-label="Auf einen Blick" data-event-facts="true">
         ${trainersHtml}
         ${locationHtml}

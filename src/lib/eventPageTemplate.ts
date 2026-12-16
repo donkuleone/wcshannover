@@ -310,13 +310,25 @@ html.dark .badge-social-internal { background: rgba(129, 140, 248, 0.18); color:
 .relation-item a { font-weight: 700; color: var(--pink); }
 .relation-item a:hover { text-decoration: underline; }
 .membership-box {
-  margin: 1rem 0 1.35rem; padding: 0.9rem 1.05rem; border-radius: 0.95rem;
+  margin: 1rem 0 1.35rem; border-radius: 0.95rem;
   background: var(--bg-soft, var(--bg)); border: 1px solid var(--border);
   border-left: 4px solid var(--pink);
 }
-.membership-box-title {
+.membership-box-summary {
+  list-style: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+  padding: 0.75rem 1.05rem;
   font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
-  color: var(--text-strong); margin: 0 0 0.35rem;
+  color: var(--text-strong); user-select: none;
+}
+.membership-box-summary::-webkit-details-marker { display: none; }
+.membership-box-summary:hover { color: var(--pink); }
+.membership-box-chevron {
+  font-size: 0.8rem; color: var(--muted); transition: transform 0.15s ease;
+}
+.membership-box[open] .membership-box-chevron { transform: rotate(180deg); }
+.membership-box-body {
+  padding: 0 1.05rem 0.9rem;
 }
 .membership-box-text {
   margin: 0; font-size: 0.88rem; line-height: 1.55; color: var(--text); white-space: pre-line;
@@ -695,12 +707,17 @@ export function renderStaticEventDetailHtml(
                 )
                 .join('<span aria-hidden="true">·</span>')}</div>`
             : '';
-        return `<div class="membership-box" data-event-membership="true">
-        <p class="membership-box-title">🪪 Hinweise zur Mitgliedschaft</p>
-        ${ev.mitgliedschaft ? `<p class="membership-box-text">${escapeHtml(ev.mitgliedschaft)}</p>` : ''}
-        ${sourcesHtml}
-        <p class="membership-box-note">Angaben ohne Gewähr – maßgeblich sind die aktuelle Website, Beitragsordnung bzw. Satzung des Veranstalters.</p>
-      </div>`;
+        return `<details class="membership-box" data-event-membership="true">
+        <summary class="membership-box-summary">
+          <span>🪪 Hinweise zur Mitgliedschaft</span>
+          <span class="membership-box-chevron" aria-hidden="true">▾</span>
+        </summary>
+        <div class="membership-box-body">
+          ${ev.mitgliedschaft ? `<p class="membership-box-text">${escapeHtml(ev.mitgliedschaft)}</p>` : ''}
+          ${sourcesHtml}
+          <p class="membership-box-note">Angaben ohne Gewähr – maßgeblich sind die aktuelle Website, Beitragsordnung bzw. Satzung des Veranstalters.</p>
+        </div>
+      </details>`;
       })()}
 
       <div class="actions">

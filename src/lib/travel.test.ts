@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { renderStaticEventDetailHtml } from './eventPageTemplate.ts';
-import { parseRowsToEvents } from './events.ts';
+import { formatInlinePrice, parseRowsToEvents } from './events.ts';
 import {
   addDaysIso,
   buildBahnDeUrl,
@@ -269,5 +269,13 @@ describe('travel & enrichment helpers', () => {
     expect(html).toContain('data-travel-link="bahn"');
     expect(html).not.toContain('Quelle ↗');
     expect(html.indexOf('class="desc"')).toBeLessThan(html.indexOf('data-event-facts="true"'));
+  });
+
+  it('prefixes "Siehe ..." price placeholders with "Preis:" for inline cards', () => {
+    expect(formatInlinePrice('Siehe Veranstalterseite')).toBe('Preis: Siehe Veranstalterseite');
+    expect(formatInlinePrice('siehe btsc.de')).toBe('Preis: siehe btsc.de');
+    expect(formatInlinePrice('ab 140 €')).toBe('ab 140 €');
+    expect(formatInlinePrice('Eintritt frei')).toBe('Eintritt frei');
+    expect(formatInlinePrice('')).toBe('');
   });
 });

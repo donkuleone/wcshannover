@@ -586,3 +586,16 @@ export function isOrganizerInLocation(veranstalter: string, ort: string): boolea
   if (!org || !loc) return false;
   return loc.includes(org);
 }
+
+/**
+ * Ergänzt auf Event-Cards ohne eigene Preis-Überschrift bei Platzhaltern wie
+ * „Siehe Veranstalterseite“ automatisch das Präfix „Preis: …“.
+ */
+export function formatInlinePrice(preis: string): string {
+  const clean = String(preis || '').trim();
+  if (!clean) return '';
+  if (/^siehe\b/i.test(clean)) {
+    return `Preis: ${clean}`;
+  }
+  return clean;
+}

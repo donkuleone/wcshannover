@@ -4,6 +4,7 @@ import { buildGoogleMapsDirectionsUrl, buildGoogleMapsPlaceUrl } from '../lib/ca
 import { CATEGORY_COLORS } from '../lib/config.ts';
 import {
   formatEventDateDisplay,
+  formatInlinePrice,
   getEventLinks,
   getRegistrationLinkLabel,
   isOrganizerInLocation,
@@ -577,7 +578,7 @@ export function EventCard({
               </span>
             )}
             {showOrganizerSeparately && event.preis ? ' · ' : ''}
-            {event.preis && <span>{event.preis}</span>}
+            {event.preis && <span>{formatInlinePrice(event.preis)}</span>}
           </p>
         )}
 

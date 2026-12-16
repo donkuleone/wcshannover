@@ -5,12 +5,14 @@ import {
   type ActiveCalendarMenu,
   type CalendarArea,
 } from '../components/CalendarExportMenu.tsx';
+import { CalendarSubscribeModal } from '../components/CalendarSubscribeModal.tsx';
 import { EventCard } from '../components/EventCard.tsx';
 import { EventsFilterBar } from '../components/EventsFilterBar.tsx';
 import { Footer } from '../components/Footer.tsx';
 import { Header } from '../components/Header.tsx';
 import { MonthCalendar } from '../components/MonthCalendar.tsx';
 import { SubmitEventModal } from '../components/SubmitEventModal.tsx';
+import { trackUmamiEvent } from '../lib/analytics.ts';
 import { formatDateDe } from '../lib/events.ts';
 import {
   RESET_FILTER_STATE,
@@ -41,6 +43,7 @@ export function KalenderPage() {
   const [calendarMenu, setCalendarMenu] = useState<ActiveCalendarMenu | null>(null);
   const [submitModalOpen, setSubmitModalOpen] = useState(false);
   const [bpmModalOpen, setBpmModalOpen] = useState(false);
+  const [subscribeModalOpen, setSubscribeModalOpen] = useState(false);
 
   useEffect(() => {
     applyTheme(theme, true);
@@ -169,6 +172,31 @@ export function KalenderPage() {
             </div>
 
             <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                id="kalender-hero-subscribe-btn"
+                onClick={() => {
+                  trackUmamiEvent('Kalender: Abo-Modal', { position: 'Kalender-Hero' });
+                  setSubscribeModalOpen(true);
+                }}
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white shadow-xs transition-colors cursor-pointer"
+              >
+                <svg
+                  class="w-3.5 h-3.5 shrink-0"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5"
+                  />
+                </svg>
+                <span>Kalender abonnieren</span>
+              </button>
               <a
                 href="/karte/"
                 data-umami-event="Feature-Showcase"
@@ -199,6 +227,7 @@ export function KalenderPage() {
             onUpdateState={updateFilterState}
             onResetFilters={resetFilters}
             onOpenSubmitModal={() => setSubmitModalOpen(true)}
+            onOpenSubscribeModal={() => setSubscribeModalOpen(true)}
           />
 
           {loadError ? (
@@ -216,6 +245,7 @@ export function KalenderPage() {
                 onOpenCalendarMenu={handleOpenCalendarMenu}
                 onCloseCalendarMenu={handleCloseCalendarMenu}
                 onFocusOnMap={handleFocusOnMap}
+                onOpenSubscribeModal={() => setSubscribeModalOpen(true)}
                 onApplyDateToList={(iso) => {
                   updateFilterState({ selectedDate: iso });
                   document.getElementById('kalender-trefferliste')?.scrollIntoView({
@@ -273,6 +303,11 @@ export function KalenderPage() {
 
       <Footer isSubpage />
       <CalendarExportMenu menu={calendarMenu} onClose={handleCloseCalendarMenu} />
+      <CalendarSubscribeModal
+        open={subscribeModalOpen}
+        onClose={() => setSubscribeModalOpen(false)}
+        events={events}
+      />
       <SubmitEventModal open={submitModalOpen} onClose={() => setSubmitModalOpen(false)} />
       <BpmModal open={bpmModalOpen} onClose={() => setBpmModalOpen(false)} />
     </div>

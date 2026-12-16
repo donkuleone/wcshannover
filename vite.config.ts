@@ -3,6 +3,11 @@ import path from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import preact from '@preact/preset-vite';
 import tailwindcss from '@tailwindcss/vite';
+import {
+  CALENDAR_FEEDS,
+  buildAllCalendarFeeds,
+  buildCalendarFeedIcs,
+} from './src/lib/calendarFeeds.ts';
 import { formatEventDateDisplay, getEventLinks } from './src/lib/events.ts';
 import { renderStaticEventDetailHtml } from './src/lib/eventPageTemplate.ts';
 import { isRegionalEvent } from './src/lib/filter.ts';
@@ -170,9 +175,74 @@ function generateEventDetailPages(): Plugin {
   };
 }
 
+/**
+ * Erzeugt beim Production-Build abonnierbare .ics-Kalender-Feeds unter dist/feeds/*.ics
+ * und liefert sie im Dev-Server live unter /feeds/*.ics aus.
+ */
+function generateCalendarFeeds(): Plugin {
+  return {
+    name: 'wcs-generate-calendar-feeds',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const pathname = (req.url || '').split('?')[0];
+        if (!pathname.startsWith('/feeds/') || !pathname.endsWith('.ics')) {
+          return next();
+        }
+        const filename = pathname.slice('/feeds/'.length);
+        const feed = CALENDAR_FEEDS.find((f) => f.filename === filename);
+        if (!feed) return next();
+
+        const eventsPath = path.resolve(process.cwd(), 'public/data/events.json');
+        if (!fs.existsSync(eventsPath)) return next();
+
+        try {
+          const raw = fs.readFileSync(eventsPath, 'utf8');
+          const payload = JSON.parse(raw) as EventsPayload;
+          const events = Array.isArray(payload.events) ? payload.events : [];
+          const ics = buildCalendarFeedIcs(feed, events);
+          res.statusCode = 200;
+          res.setHeader('Content-Type', 'text/calendar; charset=utf-8');
+          res.setHeader('Content-Disposition', `inline; filename="${feed.filename}"`);
+          res.end(ics);
+        } catch (err) {
+          console.error('✗ Fehler beim Ausliefern des Kalender-Feeds:', err);
+          next();
+        }
+      });
+    },
+    closeBundle() {
+      const eventsPath = path.resolve(process.cwd(), 'public/data/events.json');
+      if (!fs.existsSync(eventsPath)) return;
+
+      try {
+        const raw = fs.readFileSync(eventsPath, 'utf8');
+        const payload = JSON.parse(raw) as EventsPayload;
+        if (!Array.isArray(payload.events)) return;
+
+        const feedsDir = path.resolve(process.cwd(), 'dist', 'feeds');
+        fs.mkdirSync(feedsDir, { recursive: true });
+        const generated = buildAllCalendarFeeds(payload.events);
+        for (const item of generated) {
+          fs.writeFileSync(path.join(feedsDir, item.feed.filename), item.content, 'utf8');
+        }
+        const summary = generated.map((g) => `${g.feed.id}=${g.count}`).join(', ');
+        console.log(`✓ Abonnierbare Kalender-Feeds generiert (dist/feeds/*.ics): ${summary}`);
+      } catch (err) {
+        console.error('✗ Fehler beim Generieren der Kalender-Feeds:', err);
+      }
+    },
+  };
+}
+
 export default defineConfig({
   base: '/',
-  plugins: [preact(), tailwindcss(), injectStaticSeoSnapshot(), generateEventDetailPages()],
+  plugins: [
+    preact(),
+    tailwindcss(),
+    injectStaticSeoSnapshot(),
+    generateEventDetailPages(),
+    generateCalendarFeeds(),
+  ],
   build: {
     outDir: 'dist',
     sourcemap: false,

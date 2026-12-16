@@ -5,6 +5,7 @@ import {
   type ActiveCalendarMenu,
   type CalendarArea,
 } from './components/CalendarExportMenu.tsx';
+import { CalendarSubscribeModal } from './components/CalendarSubscribeModal.tsx';
 import { EventCard } from './components/EventCard.tsx';
 import { EventMap } from './components/EventMap.tsx';
 import { EventsFilterBar } from './components/EventsFilterBar.tsx';
@@ -68,6 +69,7 @@ export function App() {
   const [submitModalOpen, setSubmitModalOpen] = useState(false);
   const [whatsAppModalOpen, setWhatsAppModalOpen] = useState(false);
   const [bpmModalOpen, setBpmModalOpen] = useState(false);
+  const [subscribeModalOpen, setSubscribeModalOpen] = useState(false);
 
   useEffect(() => {
     applyTheme(theme, true);
@@ -272,6 +274,7 @@ export function App() {
             onUpdateState={updateFilterState}
             onResetFilters={resetFilters}
             onOpenSubmitModal={() => setSubmitModalOpen(true)}
+            onOpenSubscribeModal={() => setSubscribeModalOpen(true)}
           />
 
           {/* Mobil (< lg): 3er-Tab-Leiste (Liste / Kalender / Karte) */}
@@ -348,6 +351,7 @@ export function App() {
                     onOpenCalendarMenu={handleOpenCalendarMenu}
                     onCloseCalendarMenu={handleCloseCalendarMenu}
                     onFocusOnMap={handleFocusOnMap}
+                    onOpenSubscribeModal={() => setSubscribeModalOpen(true)}
                     onApplyDateToList={(iso) => {
                       updateFilterState({ selectedDate: iso });
                       setMobileView('list');
@@ -629,6 +633,11 @@ export function App() {
       <Footer />
 
       <CalendarExportMenu menu={calendarMenu} onClose={handleCloseCalendarMenu} />
+      <CalendarSubscribeModal
+        open={subscribeModalOpen}
+        onClose={() => setSubscribeModalOpen(false)}
+        events={events}
+      />
       <SubmitEventModal open={submitModalOpen} onClose={() => setSubmitModalOpen(false)} />
       <WhatsAppModal open={whatsAppModalOpen} onClose={() => setWhatsAppModalOpen(false)} />
       <BpmModal open={bpmModalOpen} onClose={() => setBpmModalOpen(false)} />

@@ -1309,6 +1309,63 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     }));
     expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth);
   });
+
+  test('Abonnierbare Kalender-Feeds (.ics) & Abo-Modal auf / und /kalender/', async ({
+    page,
+    request,
+  }) => {
+    const expectedFeeds = [
+      'region-termine.ics',
+      'region-partys.ics',
+      'pro-events-de.ics',
+      'wsdc-de.ics',
+      'wsdc-dach.ics',
+      'wsdc-europa.ics',
+    ];
+
+    for (const filename of expectedFeeds) {
+      const res = await request.get(`/feeds/${filename}`);
+      expect(res.status(), `/feeds/${filename} sollte erreichbar sein`).toBe(200);
+      const body = await res.text();
+      expect(body).toContain('BEGIN:VCALENDAR');
+      expect(body).toContain('BEGIN:VTIMEZONE');
+      expect(body).toContain('TZID:Europe/Berlin');
+      expect(body).toContain('END:VCALENDAR');
+    }
+
+    // Startseite: Abo-Modal über Aktionsleiste öffnen
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#open-calendar-subscribe-btn')).toBeVisible();
+    await page.locator('#open-calendar-subscribe-btn').click();
+    const modal = page.locator('#calendar-subscribe-modal');
+    await expect(modal).toBeVisible();
+    await expect(modal.locator('[data-feed-id]')).toHaveCount(6);
+    await expect(
+      modal.locator('a[href="webcal://www.wcs-hannover.de/feeds/region-termine.ics"]'),
+    ).toBeVisible();
+    await expect(
+      modal.locator('a[href*="calendar.google.com/calendar/r?cid="]').first(),
+    ).toBeVisible();
+
+    // Schließt sauber per Escape
+    await page.keyboard.press('Escape');
+    await expect(modal).toHaveCount(0);
+
+    // /kalender/: Abo-Modal über Hero-CTA öffnen + kein horizontaler Überlauf
+    await page.goto('/kalender/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#kalender-hero-subscribe-btn')).toBeVisible();
+    await page.locator('#kalender-hero-subscribe-btn').click();
+    await expect(modal).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(modal).toHaveCount(0);
+
+    const overflow = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    }));
+    expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth);
+  });
 });
+
 
 

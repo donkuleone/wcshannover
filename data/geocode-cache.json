@@ -143,6 +143,12 @@
     "query": "Tanzschule Wiesrecker, Burgdorf",
     "updatedAt": "2026-12-14"
   },
+  "dresden|adtv tanzschule fischer (filiale cossebaude), dresdner straße 47, 01156 dresden": {
+    "lat": 51.087234,
+    "lng": 13.639686,
+    "query": "Dresdner Straße 47, 01156 Dresden",
+    "updatedAt": "2026-12-16"
+  },
   "duesseldorf|boston-club e.v. düsseldorf, vennhauser allee 135, 40627 düsseldorf": {
     "lat": 51.205301,
     "lng": 6.856152,
@@ -166,6 +172,12 @@
     "lng": null,
     "query": "Edinburgh",
     "updatedAt": "2026-12-14"
+  },
+  "freiburg|ballhaus freiburg, leo-wohleb-str. 1, 79098 freiburg im breisgau": {
+    "lat": 47.989859,
+    "lng": 7.858791,
+    "query": "Leo-Wohleb-Str. 1, 79098 Freiburg im Breisgau",
+    "updatedAt": "2026-12-16"
   },
   "freiburg|tanzzentrum west, ensisheimer straße 8, 79110 freiburg im breisgau": {
     "lat": 48.009625,
@@ -353,6 +365,12 @@
     "query": "Tor28, Machabäerstraße 28, 50668 Köln",
     "updatedAt": "2026-12-15"
   },
+  "koeln|ttc rot-gold köln e. v., venloer str. 1031, 50829 köln": {
+    "lat": 50.966423,
+    "lng": 6.88037,
+    "query": "Venloer Str. 1031, 50829 Köln",
+    "updatedAt": "2026-12-16"
+  },
   "leppavirta|sport & spa hotel vesileppis, vokkolantie 1, 79100 leppävirta (finnland)": {
     "lat": 62.488315,
     "lng": 27.777111,
@@ -454,6 +472,18 @@
     "lng": -8.835337,
     "query": "Sanxenxo",
     "updatedAt": "2026-12-14"
+  },
+  "spiesenelversberg|vevio hotel & events, zum nassenwald 1, 66583 spiesen-elversberg": {
+    "lat": 49.310003,
+    "lng": 7.169376,
+    "query": "Zum Nassenwald 1, 66583 Spiesen-Elversberg",
+    "updatedAt": "2026-12-16"
+  },
+  "ulm|adtv tanzschule tendance, neue straße 103, 89073 ulm": {
+    "lat": 48.397759,
+    "lng": 9.995153,
+    "query": "Neue Straße 103, 89073 Ulm",
+    "updatedAt": "2026-12-16"
   },
   "warsaw|the westin warsaw hotel (warschau, polen)": {
     "lat": 52.235276,

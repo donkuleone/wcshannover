@@ -124,12 +124,14 @@ function WhereWho({ ev, stacked = false }: { ev: WcsEvent; stacked?: boolean }) 
 
 function ActionRow({
   ev,
+  detailPath,
   canToggleDesc,
   descExpanded,
   onToggleDesc,
   onOpenCalendarMenu,
 }: {
   ev: WcsEvent;
+  detailPath: string | null;
   canToggleDesc: boolean;
   descExpanded: boolean;
   onToggleDesc: () => void;
@@ -145,7 +147,7 @@ function ActionRow({
       data-hero-action-row="true"
       class="flex flex-wrap items-center justify-between gap-2 pt-1"
     >
-      <div class="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+      <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-semibold">
         {canToggleDesc && (
           <button
             type="button"
@@ -155,6 +157,27 @@ function ActionRow({
           >
             {descExpanded ? 'Weniger anzeigen' : 'Mehr anzeigen'}
           </button>
+        )}
+        {canToggleDesc && detailPath && (
+          <span aria-hidden="true" class="text-wcsNavy-300 dark:text-slate-600">
+            ·
+          </span>
+        )}
+        {detailPath && (
+          <a
+            href={detailPath}
+            data-hero-more-details="true"
+            onClick={() =>
+              trackUmamiEvent('Event-Detailseite', {
+                bereich: 'Highlight',
+                wsdc: wsdcFlag,
+                pro: proFlag,
+              })
+            }
+            class="text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
+          >
+            Mehr Details →
+          </a>
         )}
       </div>
       <div class="flex flex-wrap items-center justify-end gap-1.5 text-[11px] font-semibold ml-auto">
@@ -288,7 +311,7 @@ function DetailCard({
             {ev.titel}{' '}
             <span
               aria-hidden="true"
-              class="inline-block text-wcsNavy-500/70 dark:text-slate-400 group-hover:text-wcsPink-500 font-semibold transition-transform group-hover:translate-x-0.5"
+              class="inline-block text-wcsPink-600 dark:text-wcsPink-400 font-semibold transition-transform group-hover:translate-x-0.5"
             >
               ›
             </span>
@@ -314,6 +337,7 @@ function DetailCard({
       )}
       <ActionRow
         ev={ev}
+        detailPath={detailPath}
         canToggleDesc={Boolean(big && ev.beschreibung && (isDescTruncated || descExpanded))}
         descExpanded={descExpanded}
         onToggleDesc={handleToggleDesc}

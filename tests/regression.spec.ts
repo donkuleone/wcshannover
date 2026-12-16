@@ -165,12 +165,23 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       expect(calBox && webBox && calBox.x < webBox.x).toBe(true);
       expect(calBox && webBox && Math.abs(calBox.height - webBox.height) <= 1.5).toBe(true);
     }
+    const heroMoreDetails = page.locator('a[data-hero-more-details="true"]');
+    await expect(heroMoreDetails).toBeVisible();
+    await expect(heroMoreDetails).toHaveAttribute('href', /^\/events\/.+\/$/);
+    await expect(heroMoreDetails).toContainText('Mehr Details');
+    const moreBox = await heroMoreDetails.boundingBox();
+    // Auf Desktop links von „Zum Kalender“, auf schmalen Mobilgeräten sauber darüber umgebrochen
+    const moreBeforeCal =
+      Boolean(moreBox && calBox) &&
+      (moreBox!.y + moreBox!.height <= calBox!.y + 2 || moreBox!.x < calBox!.x);
+    expect(moreBeforeCal).toBe(true);
+
     const heroDescToggle = page.locator('button[data-hero-desc-toggle="true"]');
     if ((await heroDescToggle.count()) > 0) {
       await expect(heroDescToggle).toBeVisible();
       await expect(heroDescToggle).toHaveText('Mehr anzeigen');
       const toggleBox = await heroDescToggle.boundingBox();
-      expect(toggleBox && calBox && toggleBox.x < calBox.x).toBe(true);
+      expect(toggleBox && moreBox && toggleBox.x < moreBox.x).toBe(true);
       const heroDesc = page.locator('p[data-hero-desc="true"]');
       const collapsedHeight = (await heroDesc.boundingBox())?.height ?? 0;
       await heroDescToggle.click();
@@ -265,15 +276,26 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       expect(item.hasRelations || item.scrollHeight > item.clientHeight + 1).toBe(true);
     }
 
-    // Kein redundanter „Details →“-Link neben „Mehr anzeigen“ (Überschrift ist bereits verlinkt)
-    await expect(page.locator('#veranstaltungen [data-event-details-link="true"]')).toHaveCount(0);
+    // „Mehr Details →“-Link neben „Mehr anzeigen“ verlinkt auf Detailseite (und Überschrift ebenfalls)
+    const firstListDetailsLink = page
+      .locator('#veranstaltungen [data-event-details-link="true"]')
+      .first();
+    await expect(firstListDetailsLink).toBeVisible();
+    await expect(firstListDetailsLink).toHaveAttribute('href', /^\/events\/.+\/$/);
+    await expect(firstListDetailsLink).toContainText('Mehr Details');
     await expect(
       page.locator('#veranstaltungen article h3 a[href^="/events/"]').first(),
     ).toBeVisible();
 
-    // Falls mindestens ein Button vorhanden ist, muss ein Klick die Höhe vergrößern
+    // Falls mindestens ein Button vorhanden ist, steht „Mehr Details →“ rechts daneben und ein Klick vergrößert die Höhe
     if (toggleInfo.length > 0) {
       const firstBtn = page.locator('#veranstaltungen .event-desc-toggle-btn').first();
+      const firstBtnCardDetails = firstBtn
+        .locator('xpath=ancestor::div[@data-event-desc-container="true"]//a[@data-event-details-link="true"]')
+        .first();
+      const btnBox = await firstBtn.boundingBox();
+      const detailsBox = await firstBtnCardDetails.boundingBox();
+      expect(btnBox && detailsBox && btnBox.x < detailsBox.x).toBe(true);
       const beforeHeight = toggleInfo[0].containerHeight;
       await firstBtn.click();
       await expect(firstBtn).toHaveText('Weniger anzeigen');

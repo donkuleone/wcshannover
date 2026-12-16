@@ -122,9 +122,11 @@ describe('travel & enrichment helpers', () => {
 
     const bahn = buildBahnDeUrl(ev);
     expect(bahn).toContain('https://www.bahn.de/buchung/fahrplan/suche#');
-    expect(bahn).toContain('sts=false');
-    expect(bahn).toContain('so=Hannover+Hbf');
-    expect(bahn).toContain('z=Hamburg');
+    expect(bahn).toContain('sts=true');
+    expect(bahn).toContain('so=Hannover%20Hbf');
+    expect(bahn).toContain('zo=Hamburg%20Hbf');
+    expect(bahn).toContain('soei=8000152');
+    expect(bahn).toContain('zoei=8002549');
     expect(bahn).toContain('hd=2027-07-09T12%3A00%3A00');
 
     const bahnHannover = buildBahnDeUrl({
@@ -134,7 +136,8 @@ describe('travel & enrichment helpers', () => {
     });
     expect(bahnHannover).toContain('sts=false');
     expect(bahnHannover).not.toContain('so=');
-    expect(bahnHannover).toContain('z=Hannover+Hbf');
+    expect(bahnHannover).toContain('zo=Hannover%20Hbf');
+    expect(bahnHannover).toContain('zoei=8000152');
   });
 
   it('strips country suffix from city name in bahn.de and Booking.com URLs', () => {
@@ -144,7 +147,8 @@ describe('travel & enrichment helpers', () => {
       ort: 'Wien',
       countryCode: 'AT',
     });
-    expect(buildBahnDeUrl(ev)).toContain('z=Wien');
+    expect(buildBahnDeUrl(ev)).toContain('zo=Wien%20Hbf');
+    expect(buildBahnDeUrl(ev)).toContain('zoei=8103000');
     expect(buildBookingComUrl(ev)).toContain('ss=Wien');
     expect(buildBookingComUrl(ev)).not.toContain('order=distance_from_search');
   });

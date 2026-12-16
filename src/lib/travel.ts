@@ -158,27 +158,117 @@ export function buildBookingComUrl(
   return `https://www.booking.com/searchresults.de.html?${params.toString()}`;
 }
 
+interface DbStation {
+  name: string;
+  ibnr: string;
+}
+
+const HANNOVER_HBF: DbStation = { name: 'Hannover Hbf', ibnr: '8000152' };
+
 /**
- * Erzeugt einen vorbefüllten bahn.de-Verbindungs-Deep-Link mit Zielort,
- * Anreisedatum und `Hannover Hbf` als Standard-Startort für auswärtige Events
- * (`sts=false` verhindert Fehlermeldungen bei fehlendem Startort oder weit entfernten Daten).
+ * Offizielle DB-IBNR-Bahnhofsnummern für die wichtigsten DE-/DACH-Eventstädte.
+ * bahn.de benötigt `soid`/`zoid` (mit IBNR) und `zo` (statt `z`), um direkt Verbindungen anzuzeigen.
+ */
+const CITY_STATION_IBNR: Record<string, DbStation> = {
+  hannover: HANNOVER_HBF,
+  hamburg: { name: 'Hamburg Hbf', ibnr: '8002549' },
+  bielefeld: { name: 'Bielefeld Hbf', ibnr: '8000036' },
+  bremen: { name: 'Bremen Hbf', ibnr: '8000050' },
+  muenster: { name: 'Münster(Westf)Hbf', ibnr: '8000263' },
+  braunschweig: { name: 'Braunschweig Hbf', ibnr: '8000049' },
+  muenchen: { name: 'München Hbf', ibnr: '8000261' },
+  guetersloh: { name: 'Gütersloh Hbf', ibnr: '8000139' },
+  hildesheim: { name: 'Hildesheim Hbf', ibnr: '8000169' },
+  koeln: { name: 'Köln Hbf', ibnr: '8000207' },
+  freiburg: { name: 'Freiburg(Breisgau) Hbf', ibnr: '8000107' },
+  duesseldorf: { name: 'Düsseldorf Hbf', ibnr: '8000085' },
+  oldenburg: { name: 'Oldenburg(Oldb)Hbf', ibnr: '8000291' },
+  hameln: { name: 'Hameln', ibnr: '8000147' },
+  berlin: { name: 'Berlin Hbf', ibnr: '8011160' },
+  wolfsburg: { name: 'Wolfsburg Hbf', ibnr: '8006552' },
+  bonn: { name: 'Bonn Hbf', ibnr: '8000044' },
+  paderborn: { name: 'Paderborn Hbf', ibnr: '8000297' },
+  kassel: { name: 'Kassel-Wilhelmshöhe', ibnr: '8003200' },
+  osnabrueck: { name: 'Osnabrück Hbf', ibnr: '8000294' },
+  dresden: { name: 'Dresden Hbf', ibnr: '8010085' },
+  frankfurt: { name: 'Frankfurt(Main)Hbf', ibnr: '8000105' },
+  stuttgart: { name: 'Stuttgart Hbf', ibnr: '8000096' },
+  leipzig: { name: 'Leipzig Hbf', ibnr: '8010205' },
+  nuernberg: { name: 'Nürnberg Hbf', ibnr: '8000284' },
+  ulm: { name: 'Ulm Hbf', ibnr: '8000170' },
+  augsburg: { name: 'Augsburg Hbf', ibnr: '8000013' },
+  goettingen: { name: 'Göttingen', ibnr: '8000128' },
+  lueneburg: { name: 'Lüneburg', ibnr: '8000238' },
+  celle: { name: 'Celle', ibnr: '8000064' },
+  wien: { name: 'Wien Hbf', ibnr: '8103000' },
+  wels: { name: 'Wels Hbf', ibnr: '8100014' },
+  zuerich: { name: 'Zürich HB', ibnr: '8503000' },
+  geneva: { name: 'Genève', ibnr: '8501008' },
+  genf: { name: 'Genève', ibnr: '8501008' },
+};
+
+function buildDbStationId(station: DbStation): string {
+  return `A=1@O=${station.name}@L=${station.ibnr}`;
+}
+
+function encodeHashPairs(pairs: Array<[string, string]>): string {
+  return pairs
+    .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
+    .join('&');
+}
+
+/**
+ * Erzeugt einen vorbefüllten bahn.de-Verbindungs-Deep-Link mit korrekten
+ * DB-Parametern (`so`, `zo`, `soid`, `zoid`, `soei`, `zoei`, `hd`).
+ * Bei bekannten DE-/DACH-Zielbahnhöfen außerhalb Hannovers startet die Suche
+ * ab `Hannover Hbf` direkt mit Ergebnissen; sonst öffnet das vorbefüllte Formular.
  */
 export function buildBahnDeUrl(
   ev: Pick<WcsEvent, 'datum' | 'region' | 'regionLabel'>,
 ): string {
   const city = getCleanCityName(ev);
-  const isHannover = city.toLowerCase() === 'hannover';
-  const hashParams = new URLSearchParams({
-    sts: 'false',
-  });
-  if (!isHannover) {
-    hashParams.set('so', 'Hannover Hbf');
+  const regionKey = String(ev.region || '').trim().toLowerCase();
+  const isHannover = regionKey === 'hannover' || city.toLowerCase() === 'hannover';
+  const targetStation = CITY_STATION_IBNR[regionKey];
+
+  const pairs: Array<[string, string]> = [];
+
+  if (!isHannover && targetStation) {
+    pairs.push(
+      ['sts', 'true'],
+      ['so', HANNOVER_HBF.name],
+      ['zo', targetStation.name],
+      ['soid', buildDbStationId(HANNOVER_HBF)],
+      ['zoid', buildDbStationId(targetStation)],
+      ['sot', 'ST'],
+      ['zot', 'ST'],
+      ['soei', HANNOVER_HBF.ibnr],
+      ['zoei', targetStation.ibnr],
+    );
+  } else if (isHannover) {
+    pairs.push(
+      ['sts', 'false'],
+      ['zo', HANNOVER_HBF.name],
+      ['zoid', buildDbStationId(HANNOVER_HBF)],
+      ['zot', 'ST'],
+      ['zoei', HANNOVER_HBF.ibnr],
+    );
+  } else {
+    pairs.push(
+      ['sts', 'false'],
+      ['so', HANNOVER_HBF.name],
+      ['soid', buildDbStationId(HANNOVER_HBF)],
+      ['sot', 'ST'],
+      ['soei', HANNOVER_HBF.ibnr],
+      ['zo', city],
+    );
   }
-  hashParams.set('z', isHannover ? 'Hannover Hbf' : city);
+
   if (ev.datum) {
-    hashParams.set('hd', `${ev.datum}T12:00:00`);
+    pairs.push(['hd', `${ev.datum}T12:00:00`], ['hza', 'D']);
   }
-  return `https://www.bahn.de/buchung/fahrplan/suche#${hashParams.toString()}`;
+
+  return `https://www.bahn.de/buchung/fahrplan/suche#${encodeHashPairs(pairs)}`;
 }
 
 /**

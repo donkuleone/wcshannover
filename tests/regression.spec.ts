@@ -1333,10 +1333,10 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       expect(body).toContain('END:VCALENDAR');
     }
 
-    // Startseite: Abo-Modal über Aktionsleiste öffnen
+    // Startseite: Abo-Modal über Hero-Button öffnen
     await page.goto('/', { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#open-calendar-subscribe-btn')).toBeVisible();
-    await page.locator('#open-calendar-subscribe-btn').click();
+    await expect(page.locator('#open-calendar-subscribe-hero')).toBeVisible();
+    await page.locator('#open-calendar-subscribe-hero').click();
     const modal = page.locator('#calendar-subscribe-modal');
     await expect(modal).toBeVisible();
     await expect(modal.locator('[data-feed-id]')).toHaveCount(6);
@@ -1348,6 +1348,18 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     ).toBeVisible();
 
     // Schließt sauber per Escape
+    await page.keyboard.press('Escape');
+    await expect(modal).toHaveCount(0);
+
+    // Aktionsleiste: "Kalender abonnieren" ist der linkeste Knopf und öffnet ebenfalls das Modal
+    const actionBtn = page.locator('#open-calendar-subscribe-btn');
+    await expect(actionBtn).toBeVisible();
+    const isLeftmost = await actionBtn.evaluate(
+      (el) => el.parentElement?.firstElementChild === el,
+    );
+    expect(isLeftmost).toBe(true);
+    await actionBtn.click();
+    await expect(modal).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(modal).toHaveCount(0);
 

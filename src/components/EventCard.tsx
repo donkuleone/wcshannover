@@ -36,14 +36,19 @@ function CompactDescription({
   text,
   wsdcFlag,
   proFlag,
+  parentEvent,
+  childEvents = [],
 }: {
   text: string;
   wsdcFlag: 'ja' | 'nein';
   proFlag: 'ja' | 'nein';
+  parentEvent?: WcsEvent | null;
+  childEvents?: readonly WcsEvent[];
 }) {
   const [expanded, setExpanded] = useState(false);
   const [isTruncated, setIsTruncated] = useState(false);
   const paragraphRef = useRef<HTMLParagraphElement>(null);
+  const hasRelations = Boolean(parentEvent) || childEvents.length > 0;
 
   useEffect(() => {
     const el = paragraphRef.current;
@@ -84,13 +89,67 @@ function CompactDescription({
 
   return (
     <div class="text-xs text-wcsNavy-700/90 dark:text-slate-300/90 leading-relaxed">
-      <p ref={paragraphRef} class={!expanded ? 'line-clamp-2' : 'whitespace-pre-line'}>
-        {text}
-      </p>
-      {(isTruncated || expanded) && (
+      {text && (
+        <p ref={paragraphRef} class={!expanded ? 'line-clamp-2' : 'whitespace-pre-line'}>
+          {text}
+        </p>
+      )}
+      {expanded && hasRelations && (
+        <div
+          data-event-relations="true"
+          class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] sm:text-xs text-wcsNavy-600 dark:text-slate-300"
+        >
+          {parentEvent && (
+            <span class="inline-flex items-center gap-1 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900/70 border border-wcsNavy-200 dark:border-slate-700 px-2 py-0.5">
+              <span aria-hidden="true">🔗</span>
+              <span>Teil von:</span>
+              {getEventDetailPath(parentEvent) ? (
+                <a
+                  href={getEventDetailPath(parentEvent)!}
+                  class="font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
+                >
+                  {parentEvent.titel}
+                </a>
+              ) : (
+                <span class="font-semibold">{parentEvent.titel}</span>
+              )}
+            </span>
+          )}
+          {childEvents.map((child) => {
+            const childPath = getEventDetailPath(child);
+            const childLabel =
+              child.kategorie === 'party' ? 'Zugehörige Party:' : 'Zugehöriger Termin:';
+            return (
+              <span
+                key={child.id}
+                class="inline-flex items-center gap-1 rounded-lg bg-wcsPink-500/10 dark:bg-wcsPink-500/15 border border-wcsPink-500/25 px-2 py-0.5"
+              >
+                <span aria-hidden="true">🎉</span>
+                <span>{childLabel}</span>
+                {childPath ? (
+                  <a
+                    href={childPath}
+                    class="font-semibold text-wcsPink-700 dark:text-wcsPink-300 hover:underline"
+                  >
+                    {child.titel}
+                    {child.datum ? ` (${formatEventDateDisplay(child)})` : ''}
+                  </a>
+                ) : (
+                  <span class="font-semibold">
+                    {child.titel}
+                    {child.datum ? ` (${formatEventDateDisplay(child)})` : ''}
+                  </span>
+                )}
+              </span>
+            );
+          })}
+        </div>
+      )}
+      {(isTruncated || hasRelations || expanded) && (
         <button
           type="button"
           onClick={handleToggle}
+          data-has-relations={hasRelations ? 'true' : undefined}
           class="event-desc-toggle-btn mt-0.5 text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
         >
           {expanded ? 'Weniger anzeigen' : 'Mehr anzeigen'}
@@ -302,59 +361,6 @@ export function EventCard({
         )}
       </h3>
 
-      {/* Hybrid-Verknüpfung (Teil eines übergeordneten Events oder zugehörige Party-Zeilen) */}
-      {(parentEvent || childEvents.length > 0) && (
-        <div
-          data-event-relations="true"
-          class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] sm:text-xs text-wcsNavy-600 dark:text-slate-300"
-        >
-          {parentEvent && (
-            <span class="inline-flex items-center gap-1 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900/70 border border-wcsNavy-200 dark:border-slate-700 px-2 py-0.5">
-              <span aria-hidden="true">🔗</span>
-              <span>Teil von:</span>
-              {getEventDetailPath(parentEvent) ? (
-                <a
-                  href={getEventDetailPath(parentEvent)!}
-                  class="font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
-                >
-                  {parentEvent.titel}
-                </a>
-              ) : (
-                <span class="font-semibold">{parentEvent.titel}</span>
-              )}
-            </span>
-          )}
-          {childEvents.map((child) => {
-            const childPath = getEventDetailPath(child);
-            const childLabel =
-              child.kategorie === 'party' ? 'Zugehörige Party:' : 'Zugehöriger Termin:';
-            return (
-              <span
-                key={child.id}
-                class="inline-flex items-center gap-1 rounded-lg bg-wcsPink-500/10 dark:bg-wcsPink-500/15 border border-wcsPink-500/25 px-2 py-0.5"
-              >
-                <span aria-hidden="true">🎉</span>
-                <span>{childLabel}</span>
-                {childPath ? (
-                  <a
-                    href={childPath}
-                    class="font-semibold text-wcsPink-700 dark:text-wcsPink-300 hover:underline"
-                  >
-                    {child.titel}
-                    {child.datum ? ` (${formatEventDateDisplay(child)})` : ''}
-                  </a>
-                ) : (
-                  <span class="font-semibold">
-                    {child.titel}
-                    {child.datum ? ` (${formatEventDateDisplay(child)})` : ''}
-                  </span>
-                )}
-              </span>
-            );
-          })}
-        </div>
-      )}
-
       {/* Details: Ort + Inline-Geo, redundanzfreier Veranstalter/Preis, Beschreibung */}
       <div class="space-y-1 text-xs sm:text-[13px] text-wcsNavy-700 dark:text-slate-300">
         {event.ort && (
@@ -388,8 +394,14 @@ export function EventCard({
           </p>
         )}
 
-        {event.beschreibung && (
-          <CompactDescription text={event.beschreibung} wsdcFlag={wsdcFlag} proFlag={proFlag} />
+        {(event.beschreibung || parentEvent || childEvents.length > 0) && (
+          <CompactDescription
+            text={event.beschreibung}
+            wsdcFlag={wsdcFlag}
+            proFlag={proFlag}
+            parentEvent={parentEvent}
+            childEvents={childEvents}
+          />
         )}
       </div>
 

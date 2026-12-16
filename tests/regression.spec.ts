@@ -209,30 +209,33 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
         document.querySelectorAll<HTMLButtonElement>('#veranstaltungen .event-desc-toggle-btn'),
       );
       return buttons.map((btn) => {
-        const p = btn.previousElementSibling as HTMLElement | null;
+        const container = btn.parentElement as HTMLElement | null;
+        const p = container?.querySelector('p') as HTMLElement | null;
         return {
           label: btn.textContent?.trim() ?? '',
+          hasRelations: btn.dataset.hasRelations === 'true',
           scrollHeight: p ? p.scrollHeight : 0,
           clientHeight: p ? p.clientHeight : 0,
+          containerHeight: container ? container.clientHeight : 0,
         };
       });
     });
 
-    // Jeder angezeigte „Mehr anzeigen“-Button muss wirklich abgeschnittenen Text haben
+    // Jeder angezeigte „Mehr anzeigen“-Button muss abgeschnittenen Text oder verknüpfte Events haben
     for (const item of toggleInfo) {
       expect(item.label).toBe('Mehr anzeigen');
-      expect(item.scrollHeight).toBeGreaterThan(item.clientHeight + 1);
+      expect(item.hasRelations || item.scrollHeight > item.clientHeight + 1).toBe(true);
     }
 
     // Falls mindestens ein Button vorhanden ist, muss ein Klick die Höhe vergrößern
     if (toggleInfo.length > 0) {
       const firstBtn = page.locator('#veranstaltungen .event-desc-toggle-btn').first();
-      const beforeHeight = toggleInfo[0].clientHeight;
+      const beforeHeight = toggleInfo[0].containerHeight;
       await firstBtn.click();
       await expect(firstBtn).toHaveText('Weniger anzeigen');
       const afterHeight = await firstBtn.evaluate((btn) => {
-        const p = btn.previousElementSibling as HTMLElement | null;
-        return p ? p.clientHeight : 0;
+        const container = btn.parentElement as HTMLElement | null;
+        return container ? container.clientHeight : 0;
       });
       expect(afterHeight).toBeGreaterThan(beforeHeight);
     }

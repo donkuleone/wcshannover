@@ -298,6 +298,11 @@ export function EventMap({
     markersLayerRef.current = markersLayer;
 
     return () => {
+      try {
+        map.stop();
+      } catch {
+        /* ignore */
+      }
       map.remove();
       mapInstanceRef.current = null;
       markersLayerRef.current = null;
@@ -314,11 +319,19 @@ export function EventMap({
     needsFitRef.current = false;
     const coords = matchedCoordsRef.current;
     if (radiusCircleRef.current) {
-      map.fitBounds(radiusCircleRef.current.getBounds(), { padding: [24, 24], maxZoom: 12 });
+      map.fitBounds(radiusCircleRef.current.getBounds(), {
+        padding: [24, 24],
+        maxZoom: 12,
+        animate: false,
+      });
     } else if (coords.length === 1) {
       map.setView(coords[0], 13, { animate: false });
     } else if (coords.length > 1) {
-      map.fitBounds(L.latLngBounds(coords), { padding: [28, 28], maxZoom: 13 });
+      map.fitBounds(L.latLngBounds(coords), {
+        padding: [28, 28],
+        maxZoom: 13,
+        animate: false,
+      });
     } else {
       map.setView([HANNOVER_COORDS[0], HANNOVER_COORDS[1]], 11, { animate: false });
     }
@@ -327,8 +340,9 @@ export function EventMap({
   // Karte bei Sichtbarkeitswechsel (Mobil-/Seitenleisten-Tab) oder Vollbild neu vermessen
   useEffect(() => {
     const map = mapInstanceRef.current;
-    if (!map) return;
+    if (!map || !isVisible) return;
     const syncSizeAndFit = () => {
+      if (mapInstanceRef.current !== map) return;
       map.invalidateSize({ animate: false });
       if (needsFitRef.current) {
         fitToCurrentView(map);

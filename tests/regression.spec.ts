@@ -449,10 +449,10 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await expect(page.locator('#open-organizers-link')).toHaveAttribute('href', '/veranstalter/');
     await expect(page.locator('#feature-showcase a[href="/karte/"]')).toBeVisible();
     await expect(page.locator('#feature-showcase a[href="/kalender/"]')).toBeVisible();
-    await expect(page.locator('#feature-showcase a[href="/wsdc/"]')).toBeVisible();
+    await expect(page.locator('#feature-showcase a[href="/wsdc/"]')).toHaveCount(0);
     await expect(page.locator('#feature-showcase a[href="/veranstalter/"]')).toBeVisible();
     await expect(page.locator('#feature-showcase a[href="/bpm/"]')).toBeVisible();
-    await expect(page.locator('#footer-tools-links a[href="/wsdc/"]')).toBeVisible();
+    await expect(page.locator('#footer-tools-links a[href="/wsdc/"]')).toHaveCount(0);
     await expect(page.locator('#footer-tools-links a[href="/veranstalter/"]')).toBeVisible();
     await expect(page.locator('#footer-tools-links a[href="/bpm/"]')).toBeVisible();
 
@@ -476,12 +476,13 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     }));
     expect(bpmOverflow.scrollWidth).toBeLessThanOrEqual(bpmOverflow.innerWidth);
 
-    // 3. Standalone Event-Karte (/karte/)
+    // 3. Integrierter 3-Tab-Planer: Einstieg Event-Karte (/karte/)
     await page.goto('/karte/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
       'https://www.wcs-hannover.de/karte/',
     );
+    await expect(page.locator('#planner-tab-map')).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('#event-karte')).toHaveClass(/wcs-map-card-standalone/);
     await expect(page.locator('#events-map-container .wcs-map-pin').first()).toBeVisible({
       timeout: 10_000,
@@ -492,22 +493,25 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     }));
     expect(mapOverflow.scrollWidth).toBeLessThanOrEqual(mapOverflow.innerWidth);
 
-    // 4. Standalone Monatskalender (/kalender/) inkl. Jahres-Timeline-Tab
+    // 4. Integrierter 3-Tab-Planer: Einstieg Monatskalender (/kalender/) inkl. Tab-Wechsel zu Timeline & Karte
     await page.goto('/kalender/?city=all', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
       'https://www.wcs-hannover.de/kalender/',
     );
+    await expect(page.locator('#planner-tab-calendar')).toHaveAttribute('aria-selected', 'true');
     const calDay = page.locator('#monatskalender button[data-calendar-day]:not([disabled])').first();
     await expect(calDay).toBeVisible({ timeout: 10_000 });
     await calDay.click();
     await expect(page.locator('#calendar-day-details')).toBeVisible();
 
-    // Wechsel auf Jahres-Timeline-Tab in /kalender/
-    await page.locator('#kalender-tab-timeline').click();
+    // Wechsel auf Jahres-Timeline-Tab & Event-Karte-Tab und zurück
+    await page.locator('#planner-tab-timeline').click();
     await expect(page.locator('#wsdc-pro-timeline')).toBeVisible();
     await expect(page.locator('[data-timeline-month]').first()).toBeVisible({ timeout: 10_000 });
-    await page.locator('#kalender-tab-month').click();
+    await page.locator('#planner-tab-map').click();
+    await expect(page.locator('#event-karte')).toBeVisible();
+    await page.locator('#planner-tab-calendar').click();
     await expect(page.locator('#monatskalender')).toBeVisible();
 
     const calOverflow = await page.evaluate(() => ({
@@ -516,12 +520,13 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     }));
     expect(calOverflow.scrollWidth).toBeLessThanOrEqual(calOverflow.innerWidth);
 
-    // 4b. Standalone WSDC- & Pro-Event-Jahresübersicht (/wsdc/)
+    // 4b. Stille SEO-Landingpage /wsdc/ (startet direkt im Timeline-Tab des 3-Tab-Planers)
     await page.goto('/wsdc/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
       'https://www.wcs-hannover.de/wsdc/',
     );
+    await expect(page.locator('#planner-tab-timeline')).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('h1')).toContainText('WSDC-Festivals');
     await expect(page.locator('[data-timeline-month]').first()).toBeVisible({ timeout: 10_000 });
     const dachEventCount = await page.locator('[data-timeline-event-id]').count();

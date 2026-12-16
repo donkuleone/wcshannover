@@ -1,9 +1,9 @@
-import './styles/main.css';
 import { render } from 'preact';
-import { WsdcTimelinePage } from './pages/WsdcTimelinePage.tsx';
+import './styles/main.css';
+import { PlannerPage } from './pages/PlannerPage.tsx';
 
 const root = document.getElementById('app');
 if (root) {
   root.innerHTML = '';
-  render(<WsdcTimelinePage />, root);
+  render(<PlannerPage initialView="timeline" />, root);
 }

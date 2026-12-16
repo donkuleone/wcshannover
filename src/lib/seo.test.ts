@@ -253,6 +253,11 @@ describe('seo helpers (Paket 2 + WSDC Option 2)', () => {
     expect(htmlPro).toContain('/karte/?pro=only&amp;city=dresden#event-pro-dd-1');
     expect(htmlPro).toContain('/?pro=only&amp;city=dresden#event-pro-dd-1');
     expect(htmlPro).toContain('DE-Pro-Workshops');
+    expect(htmlPro).toContain('class="brand-logo" data-logo-variant="header-subpage"');
+    expect(htmlPro).toContain('rgba(232, 62, 140, 0.3)');
+    expect(htmlPro).toContain('object-fit: cover');
+    expect(htmlPro).toContain('transform: scale(1.1)');
+    expect(htmlPro).toContain('id="brand-logo-img"');
   });
 
   it('generates sitemap.xml with core pages + regional offerings + DACH WSDC, excluding EU non-DACH WSDC', () => {

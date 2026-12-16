@@ -129,16 +129,39 @@ a { color: inherit; text-decoration: none; }
   border-bottom: 1px solid var(--border);
 }
 .header-inner {
-  height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+  height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
 }
-.brand { display: flex; align-items: center; gap: 0.65rem; min-width: 0; flex: 1; }
+.brand { display: flex; align-items: center; gap: 0.625rem; min-width: 0; flex: 1; }
 .brand-logo {
-  width: 40px; height: 40px; border-radius: 12px; background: #ffffff;
-  padding: 3px; border: 1px solid var(--border); flex-shrink: 0; object-fit: contain;
+  width: 40px; height: 40px; border-radius: 1rem; background: #ffffff;
+  border: 1px solid #f2f5fa;
+  box-shadow: 0 0 0 3px rgba(232, 62, 140, 0.3), 0 1px 2px rgba(15, 21, 36, 0.08);
+  overflow: hidden; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: box-shadow 0.15s ease;
 }
-.brand-text { min-width: 0; line-height: 1.2; }
-.brand-title { display: block; font-size: 0.95rem; font-weight: 800; color: var(--text-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.brand-sub { display: block; font-size: 0.72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand:hover .brand-logo {
+  box-shadow: 0 0 0 3px rgba(232, 62, 140, 0.45), 0 1px 3px rgba(15, 21, 36, 0.12);
+}
+html.dark .brand-logo {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(232, 62, 140, 0.4), 0 4px 10px rgba(0, 0, 0, 0.35);
+}
+html.dark .brand:hover .brand-logo {
+  box-shadow: 0 0 0 3px rgba(232, 62, 140, 0.55), 0 4px 10px rgba(0, 0, 0, 0.4);
+}
+.brand-logo img {
+  width: 100%; height: 100%; object-fit: cover; object-position: center;
+  transform: scale(1.1); display: block;
+}
+.brand-logo svg {
+  width: 100%; height: 100%; padding: 4px; display: block;
+}
+.brand-text { min-width: 0; line-height: 1.25; }
+.brand-title { display: block; font-size: 0.875rem; font-weight: 800; letter-spacing: -0.025em; color: var(--text-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 0.15s ease; }
+.brand:hover .brand-title { color: var(--pink); }
+.brand-sub { display: block; font-size: 0.6875rem; font-weight: 500; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand-sub-claim { display: none; }
 .header-nav { display: none; align-items: center; gap: 1.25rem; font-size: 0.875rem; font-weight: 600; }
 .header-nav a:hover { color: var(--pink); }
 .theme-btn {
@@ -222,6 +245,12 @@ html.dark .btn-copied, html.dark .btn-copied:hover {
 .footer-nav a:hover, .footer-tools a:hover { color: var(--pink); }
 .footer-tools-bar { margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; }
 @media (min-width: 640px) {
+  .header-inner { height: 80px; }
+  .brand { gap: 0.75rem; }
+  .brand-logo { width: 48px; height: 48px; }
+  .brand-title { font-size: 1rem; }
+  .brand-sub { font-size: 0.75rem; }
+  .brand-sub-claim { display: inline; }
   .meta-grid { grid-template-columns: repeat(2, 1fr); }
   .related-grid { grid-template-columns: repeat(2, 1fr); }
   .footer-top { flex-direction: row; }
@@ -457,10 +486,12 @@ export function renderStaticEventDetailHtml(
   <header class="site-header">
     <div class="wrap header-inner">
       <a href="/" class="brand">
-        <img class="brand-logo" src="${escapeHtml(LOGO_URL_CANDIDATES[0])}" alt="WCS Hannover Logo" width="40" height="40" />
+        <span class="brand-logo" data-logo-variant="header-subpage">
+          <img id="brand-logo-img" src="${escapeHtml(LOGO_URL_CANDIDATES[0])}" alt="Logo West Coast Swing Hannover" width="48" height="48" />
+        </span>
         <span class="brand-text">
           <span class="brand-title">West Coast Swing</span>
-          <span class="brand-sub">Hannover &amp; Region</span>
+          <span class="brand-sub">Hannover &amp; Region<span class="brand-sub-claim"> · ${escapeHtml(SITE_CONFIG.claim)}</span></span>
         </span>
       </a>
       <nav class="header-nav" aria-label="Hauptnavigation">${navHtml}</nav>
@@ -560,6 +591,32 @@ export function renderStaticEventDetailHtml(
           var isDark = document.documentElement.classList.toggle('dark');
           try { localStorage.setItem('wcs-theme', isDark ? 'dark' : 'light'); } catch (err) {}
         });
+      }
+
+      var logoImg = document.getElementById('brand-logo-img');
+      if (logoImg) {
+        var logoCandidates = ${JSON.stringify(LOGO_URL_CANDIDATES)};
+        var logoIdx = 0;
+        function advanceLogo() {
+          logoIdx += 1;
+          if (logoIdx < logoCandidates.length) {
+            logoImg.src = logoCandidates[logoIdx];
+          } else if (logoImg.parentNode) {
+            logoImg.parentNode.innerHTML =
+              '<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+              '<rect width="120" height="120" rx="16" fill="#FFFFFF"/>' +
+              '<circle cx="44" cy="38" r="7" stroke="#161E31" stroke-width="3.5"/>' +
+              '<path d="M44 45C44 62 39 74 33 92M44 66L54 92M44 52L62 59" stroke="#161E31" stroke-width="3.5" stroke-linecap="round"/>' +
+              '<circle cx="76" cy="40" r="7" stroke="#161E31" stroke-width="3.5"/>' +
+              '<path d="M68 37C73 29 86 30 90 39" stroke="#E83E8C" stroke-width="5" stroke-linecap="round"/>' +
+              '<path d="M76 47C74 63 79 75 86 92M75 67L64 92M76 53L62 59" stroke="#161E31" stroke-width="3.5" stroke-linecap="round"/>' +
+              '</svg>';
+          }
+        }
+        logoImg.addEventListener('error', advanceLogo);
+        if (logoImg.complete && logoImg.naturalWidth === 0) {
+          advanceLogo();
+        }
       }
 
       var shareBtn = document.getElementById('share-event-btn');

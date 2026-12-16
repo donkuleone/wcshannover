@@ -944,5 +944,102 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
 
     expect(pageErrors).toEqual([]);
   });
+
+  test('Header-Logo auf Unterseiten (/karte/, /kalender/, /bpm/, /events/…) nutzt Index-Zuschnitt + rosa Hero-Ring', async ({
+    page,
+    isMobile,
+  }) => {
+    const expectedSize = isMobile ? 40 : 48;
+
+    const hasPinkRing = (shadow: string) =>
+      /(?:rgba?\(232,\s*62,\s*140|oklab\(0\.636\d*\s+0\.214\d*\s+-0\.009\d*)[^)]*\)\s+0px 0px 0px 3px/.test(
+        shadow,
+      );
+
+    // 1. Startseite (/): Header bleibt schlicht, Hero hat rosa Ring
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#veranstaltungen article').first()).toBeVisible({ timeout: 10_000 });
+    const homeHeaderLogo = page.locator('header [data-logo-variant="header"]');
+    await expect(homeHeaderLogo).toBeVisible();
+    const homeHeaderStyle = await homeHeaderLogo.evaluate((el) => {
+      const s = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      return { boxShadow: s.boxShadow, width: Math.round(r.width), height: Math.round(r.height) };
+    });
+    expect(homeHeaderStyle.width).toBe(expectedSize);
+    expect(homeHeaderStyle.height).toBe(expectedSize);
+    expect(hasPinkRing(homeHeaderStyle.boxShadow)).toBe(false);
+
+    // Detailseiten-URL aus der Startseite ermitteln
+    const detailHref = await page
+      .locator('#veranstaltungen article a[href^="/events/"]')
+      .first()
+      .getAttribute('href');
+    expect(detailHref).toBeTruthy();
+
+    // 2. Eigenständige Unterseiten (/karte/, /kalender/, /bpm/)
+    for (const path of ['/karte/', '/kalender/', '/bpm/']) {
+      await page.goto(path, { waitUntil: 'domcontentloaded' });
+      const subLogo = page.locator('header [data-logo-variant="header-subpage"]');
+      await expect(subLogo).toBeVisible();
+      const style = await subLogo.evaluate((el) => {
+        const s = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        const img = el.querySelector('img');
+        const imgStyle = img ? getComputedStyle(img) : null;
+        return {
+          boxShadow: s.boxShadow,
+          width: Math.round(r.width),
+          height: Math.round(r.height),
+          objectFit: imgStyle?.objectFit ?? null,
+        };
+      });
+      expect(style.width).toBe(expectedSize);
+      expect(style.height).toBe(expectedSize);
+      expect(hasPinkRing(style.boxShadow)).toBe(true);
+      if (style.objectFit) {
+        expect(style.objectFit).toBe('cover');
+      }
+    }
+
+    // 3. Statische Event-Detailseite (/events/<slug>/) – Hellmodus & Dunkelmodus + kein Überlauf
+    await page.goto(detailHref!, { waitUntil: 'domcontentloaded' });
+    const detailLogo = page.locator('header .brand-logo[data-logo-variant="header-subpage"]');
+    await expect(detailLogo).toBeVisible();
+    const detailLight = await detailLogo.evaluate((el) => {
+      const s = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      const img = el.querySelector('img');
+      const imgStyle = img ? getComputedStyle(img) : null;
+      return {
+        boxShadow: s.boxShadow,
+        width: Math.round(r.width),
+        height: Math.round(r.height),
+        objectFit: imgStyle?.objectFit ?? null,
+        transform: imgStyle?.transform ?? null,
+      };
+    });
+    expect(detailLight.width).toBe(expectedSize);
+    expect(detailLight.height).toBe(expectedSize);
+    expect(hasPinkRing(detailLight.boxShadow)).toBe(true);
+    if (detailLight.objectFit) {
+      expect(detailLight.objectFit).toBe('cover');
+      expect(detailLight.transform).not.toBe('none');
+    }
+
+    // Dunkelmodus auf Detailseite prüfen
+    await page.locator('#theme-toggle-btn').click();
+    await expect(page.locator('html')).toHaveClass(/dark/);
+    const detailDarkShadow = await detailLogo.evaluate((el) => getComputedStyle(el).boxShadow);
+    expect(hasPinkRing(detailDarkShadow)).toBe(true);
+
+    // Kein horizontaler Überlauf auf der Detailseite
+    const overflow = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    }));
+    expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth);
+  });
 });
+
 

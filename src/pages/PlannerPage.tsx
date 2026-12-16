@@ -356,7 +356,7 @@ export function PlannerPage({ initialView }: PlannerPageProps) {
                     : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-900'
                 }`}
               >
-                <span>★ Jahres-Timeline (WSDC &amp; Pro)</span>
+                <span>Timeline</span>
               </button>
               <button
                 type="button"
@@ -370,7 +370,7 @@ export function PlannerPage({ initialView }: PlannerPageProps) {
                     : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-900'
                 }`}
               >
-                <span>Monatskalender</span>
+                <span>Kalender</span>
               </button>
               <button
                 type="button"
@@ -384,7 +384,7 @@ export function PlannerPage({ initialView }: PlannerPageProps) {
                     : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-900'
                 }`}
               >
-                <span>Event-Karte</span>
+                <span>Karte</span>
               </button>
             </div>
           </div>
@@ -446,6 +446,7 @@ export function PlannerPage({ initialView }: PlannerPageProps) {
                 onResetFilters={resetFilters}
                 onOpenSubmitModal={() => setSubmitModalOpen(true)}
                 onOpenSubscribeModal={() => setSubscribeModalOpen(true)}
+                hideOrganizersLink
               />
 
               {loadError ? (

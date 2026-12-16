@@ -220,11 +220,14 @@ describe('seo helpers (Paket 2 + WSDC Option 2)', () => {
     expect(htmlDe).toContain('data-umami-event="Event-Detailseite" data-umami-event-bereich="Verwandte Termine"');
     expect(htmlDe).toContain('data-umami-event="Tool-Link (Footer)" data-umami-event-tool="karte"');
     expect(htmlDe).toContain('data-umami-event="Detailseite: Navigation" data-umami-event-ziel="karte"');
+    expect(htmlDe).toContain('class="meta-value meta-value-date"');
+    expect(htmlDe).toContain('.meta-value-date { font-weight: 700; color: var(--pink); }');
     expect(htmlDe).toContain('/karte/?wsdc=only&amp;region=de&amp;city=hamburg#event-wsdc-de-1');
 
     const htmlEu = renderStaticEventDetailHtml(wsdcEu, [wsdcDe, wsdcEu]);
     expect(htmlEu).toContain('<meta name="robots" content="noindex, follow" />');
     expect(htmlEu).toContain('★ WSDC-Festival');
+    expect(htmlEu).toContain('class="meta-value meta-value-date"');
     expect(htmlEu).toContain('/karte/?wsdc=only&amp;region=eu&amp;city=paris#event-wsdc-fr-1');
   });
 
@@ -247,6 +250,8 @@ describe('seo helpers (Paket 2 + WSDC Option 2)', () => {
     expect(htmlPro).toContain('<meta name="robots" content="index, follow" />');
     expect(htmlPro).toContain('★ Pro-Workshop');
     expect(htmlPro).toContain('class="card card-pro"');
+    expect(htmlPro).toContain('class="meta-value meta-value-date"');
+    expect(htmlPro).toContain('.meta-value-date { font-weight: 700; color: var(--pink); }');
     expect(htmlPro).toContain('data-umami-event-pro="ja"');
     expect(htmlPro).toContain("pro: 'ja'");
     expect(htmlPro).toContain('data-umami-event-titel="Oster-Intensive Dresden"');
@@ -258,6 +263,16 @@ describe('seo helpers (Paket 2 + WSDC Option 2)', () => {
     expect(htmlPro).toContain('object-fit: cover');
     expect(htmlPro).toContain('transform: scale(1.1)');
     expect(htmlPro).toContain('id="brand-logo-img"');
+  });
+
+  it('renders regional event detail HTML with pink bold date formatting matching related regional events', () => {
+    const regionalA = makeEvent({ id: 'reg-a' });
+    const regionalB = makeEvent({ id: 'reg-b', titel: 'WCS Social Hildesheim', region: 'hildesheim' });
+    const html = renderStaticEventDetailHtml(regionalA, [regionalA, regionalB]);
+
+    expect(html).toContain('.meta-value-date { font-weight: 700; color: var(--pink); }');
+    expect(html).toContain('class="meta-value meta-value-date"');
+    expect(html).toContain('.related-date { font-size: 0.75rem; font-weight: 700; color: var(--pink); }');
   });
 
   it('generates sitemap.xml with core pages + regional offerings + DACH WSDC, excluding EU non-DACH WSDC', () => {

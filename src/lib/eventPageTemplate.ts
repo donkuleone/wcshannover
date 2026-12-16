@@ -200,6 +200,7 @@ h1 {
 .meta-item { font-size: 0.9rem; line-height: 1.45; }
 .meta-label { display: block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 0.15rem; }
 .meta-value { font-weight: 600; color: var(--text-strong); }
+.meta-value-date { font-weight: 700; color: var(--pink); }
 .desc { font-size: 0.96rem; line-height: 1.65; color: var(--text); white-space: pre-line; margin: 0 0 1.35rem; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; padding-top: 1rem; border-top: 1px solid var(--border); }
 .btn {
@@ -519,7 +520,7 @@ export function renderStaticEventDetailHtml(
       <div class="meta-grid">
         <div class="meta-item">
           <span class="meta-label">${isDated ? 'Datum &amp; Uhrzeit' : 'Rhythmus &amp; Uhrzeit'}</span>
-          <span class="meta-value">${escapeHtml(dateDisplay)}${ev.uhrzeit ? ` · ${escapeHtml(ev.uhrzeit)}` : ''}</span>
+          <span class="meta-value meta-value-date">${escapeHtml(dateDisplay)}${ev.uhrzeit ? ` · ${escapeHtml(ev.uhrzeit)}` : ''}</span>
         </div>
         <div class="meta-item">
           <span class="meta-label">Ort</span>

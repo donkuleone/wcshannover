@@ -1027,11 +1027,35 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       expect(detailLight.transform).not.toBe('none');
     }
 
+    // Hauptevent-Datum/Uhrzeit ist genauso pink & fett formatiert wie bei den weiteren regionalen Events
+    const mainDateEl = page.locator('article.card .meta-value-date');
+    await expect(mainDateEl).toBeVisible();
+    const lightDateStyles = await page.evaluate(() => {
+      const mainEl = document.querySelector('article.card .meta-value-date');
+      const relEl = document.querySelector('.related-card:not(.related-card-wsdc):not(.related-card-pro) .related-date');
+      const mainCs = mainEl ? getComputedStyle(mainEl) : null;
+      const relCs = relEl ? getComputedStyle(relEl) : null;
+      return {
+        mainColor: mainCs?.color ?? null,
+        mainWeight: mainCs?.fontWeight ?? null,
+        relColor: relCs?.color ?? null,
+        relWeight: relCs?.fontWeight ?? null,
+      };
+    });
+    expect(lightDateStyles.mainColor).toBe('rgb(232, 62, 140)');
+    expect(lightDateStyles.mainWeight).toBe('700');
+    if (lightDateStyles.relColor) {
+      expect(lightDateStyles.mainColor).toBe(lightDateStyles.relColor);
+      expect(lightDateStyles.mainWeight).toBe(lightDateStyles.relWeight);
+    }
+
     // Dunkelmodus auf Detailseite prüfen
     await page.locator('#theme-toggle-btn').click();
     await expect(page.locator('html')).toHaveClass(/dark/);
     const detailDarkShadow = await detailLogo.evaluate((el) => getComputedStyle(el).boxShadow);
     expect(hasPinkRing(detailDarkShadow)).toBe(true);
+    const darkDateColor = await mainDateEl.evaluate((el) => getComputedStyle(el).color);
+    expect(darkDateColor).toBe('rgb(232, 62, 140)');
 
     // Kein horizontaler Überlauf auf der Detailseite
     const overflow = await page.evaluate(() => ({

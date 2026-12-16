@@ -55,6 +55,7 @@ function CompactDescription({
   locationDetails,
   videoUrl,
   hotelUrl,
+  highlight,
 }: {
   text: string;
   wsdcFlag: 'ja' | 'nein';
@@ -69,6 +70,7 @@ function CompactDescription({
   locationDetails?: string;
   videoUrl?: string;
   hotelUrl?: string;
+  highlight?: string;
 }) {
   const [expanded, setExpanded] = useState(false);
   const [isTruncated, setIsTruncated] = useState(false);
@@ -77,7 +79,9 @@ function CompactDescription({
   const trainers = parseTrainerList(trainer);
   const locationTags = parseLocationDetails(locationDetails);
   const videoLink = parseVideoLink(videoUrl);
+  const highlightText = String(highlight || '').trim();
   const hasEnrichmentInfo =
+    Boolean(highlightText) ||
     trainers.length > 0 ||
     Boolean(anmeldungModus) ||
     locationTags.length > 0 ||
@@ -136,6 +140,12 @@ function CompactDescription({
           data-event-enrichment="true"
           class="mt-1.5 rounded-xl bg-wcsNavy-100/80 dark:bg-wcsNavy-900/70 border border-wcsNavy-200 dark:border-slate-700 px-2.5 py-2 text-[11px] sm:text-xs text-wcsNavy-700 dark:text-slate-300 space-y-1.5"
         >
+          {highlightText && (
+            <div data-event-highlight="true">
+              <span class="font-bold text-wcsNavy-900 dark:text-white">✨ Besonderheit: </span>
+              <span>{highlightText}</span>
+            </div>
+          )}
           {trainers.length > 0 && (
             <div class="flex flex-wrap items-center gap-1" data-event-trainers="true">
               <span class="font-bold text-wcsNavy-900 dark:text-white mr-0.5">
@@ -580,7 +590,8 @@ export function EventCard({
           event.anmeldungModus ||
           event.locationDetails ||
           event.videoUrl ||
-          event.hotelUrl) && (
+          event.hotelUrl ||
+          event.highlight) && (
           <CompactDescription
             text={event.beschreibung}
             wsdcFlag={wsdcFlag}
@@ -595,6 +606,7 @@ export function EventCard({
             locationDetails={event.locationDetails}
             videoUrl={event.videoUrl}
             hotelUrl={event.hotelUrl}
+            highlight={event.highlight}
           />
         )}
       </div>

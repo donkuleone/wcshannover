@@ -67,6 +67,7 @@ const TRACKED_FIELDS: ReadonlyArray<{
   { field: 'videoUrl', label: 'Video / Aftermovie' },
   { field: 'anmeldungModus', label: 'Anmeldung (Solo/Paar)' },
   { field: 'locationDetails', label: 'Location-Details' },
+  { field: 'highlight', label: 'Besonderheit / Highlight' },
   { field: 'wiederholung', label: 'Wiederholung' },
 ];
 

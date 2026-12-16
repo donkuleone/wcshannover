@@ -315,6 +315,7 @@ export function parseRowsToEvents(
     videoUrl: -1,
     anmeldungModus: -1,
     locationDetails: -1,
+    highlight: -1,
   };
 
   const firstRowNormalized = rawRows[0].map((cell) => normalizeKey(cell));
@@ -377,6 +378,7 @@ export function parseRowsToEvents(
         ['locationdetails', 'venueinfos', 'locationinfos', 'ausstattung', 'boden'],
         -1,
       ),
+      highlight: findColAny(['highlight', 'besonderheit', 'communityhighlight', 'special'], -1),
     };
   }
 
@@ -455,6 +457,7 @@ export function parseRowsToEvents(
       colMap.anmeldungModus >= 0 ? String(row[colMap.anmeldungModus] ?? '').trim() : '';
     const locationDetails =
       colMap.locationDetails >= 0 ? String(row[colMap.locationDetails] ?? '').trim() : '';
+    const highlight = colMap.highlight >= 0 ? String(row[colMap.highlight] ?? '').trim() : '';
     const explicitCountry = colMap.land >= 0 ? String(row[colMap.land] ?? '').trim() : '';
     const countryCode = detectEventCountryCode(regionKey, rawRegionLabel, ort, explicitCountry);
     const website = String(row[colMap.website] ?? '').trim();
@@ -495,6 +498,7 @@ export function parseRowsToEvents(
       ...(videoUrl ? { videoUrl } : {}),
       ...(anmeldungModus ? { anmeldungModus } : {}),
       ...(locationDetails ? { locationDetails } : {}),
+      ...(highlight ? { highlight } : {}),
       website,
       anmeldung,
       wiederholung,

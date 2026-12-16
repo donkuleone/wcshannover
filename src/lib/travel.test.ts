@@ -179,14 +179,14 @@ describe('travel & enrichment helpers', () => {
     expect(classifyTicketStatus('')).toBeNull();
   });
 
-  it('parses columns AB–AG in parseRowsToEvents', () => {
+  it('parses columns AB–AH in parseRowsToEvents', () => {
     const header = [
       'status', 'datum', 'enddatum', 'uhrzeit', 'titel', 'kategorie', 'region',
       'regionLabel', 'ort', 'veranstalter', 'preis', 'quelle', 'beschreibung',
       'id', 'hinzugefuegt_am', 'wsdc', 'website', 'anmeldung', 'land', 'lat',
       'lng', 'wiederholung', 'pro', 'inkl_party', 'parent_id', 'mitgliedschaft',
       'mitgliedschaft_quelle', 'hotel_url', 'trainer', 'ticket_status',
-      'video_url', 'anmeldung_modus', 'location_details',
+      'video_url', 'anmeldung_modus', 'location_details', 'highlight',
     ];
     const row = [
       'aktiv', '2027-07-09', '2027-07-11', 'ab 18:00 Uhr', 'Summer Swing', 'festival', 'hamburg',
@@ -195,6 +195,7 @@ describe('travel & enrichment helpers', () => {
       'https://example.com', 'https://example.com/reg', 'DE', '', '', '', '', '', '', '', '',
       'https://hotel.example.com/wcs', 'Maxence Martin, Virginie Grondin', 'Warteliste Follower',
       'https://www.youtube.com/watch?v=abc123', 'Ohne Partner möglich', 'Parkett | Klimaanlage',
+      'Briefumschlag-Ritual: Beim Check-in bekommt jeder einen eigenen Umschlag für kleine Dankes-Nachrichten.',
     ];
 
     const events = parseRowsToEvents([header, row], { todayIso: '2026-12-16' });
@@ -205,9 +206,10 @@ describe('travel & enrichment helpers', () => {
     expect(events[0].videoUrl).toBe('https://www.youtube.com/watch?v=abc123');
     expect(events[0].anmeldungModus).toBe('Ohne Partner möglich');
     expect(events[0].locationDetails).toBe('Parkett | Klimaanlage');
+    expect(events[0].highlight).toContain('Briefumschlag-Ritual');
   });
 
-  it('renders facts box, ticket status, and travel/hotel box on static detail pages', () => {
+  it('renders facts box, highlight, ticket status, and travel/hotel box on static detail pages', () => {
     const ev = makeEvent({
       hotelUrl: 'https://hotel.example.com/kontingent',
       trainer: 'Maxence Martin, Virginie Grondin',
@@ -215,6 +217,7 @@ describe('travel & enrichment helpers', () => {
       videoUrl: 'https://www.youtube.com/watch?v=abc123',
       anmeldungModus: 'Ohne Partner möglich',
       locationDetails: 'Parkett | Klimaanlage',
+      highlight: 'Briefumschlag-Ritual für persönliche Nachrichten an einer eigenen Wand.',
     });
     const html = renderStaticEventDetailHtml(ev, [ev]);
 
@@ -222,6 +225,8 @@ describe('travel & enrichment helpers', () => {
     expect(html).toContain('Warteliste Follower');
     expect(html).toContain('data-event-partner-mode="true"');
     expect(html).toContain('Ohne Partner möglich');
+    expect(html).toContain('data-event-highlight="true"');
+    expect(html).toContain('Briefumschlag-Ritual');
     expect(html).toContain('data-event-trainers="true"');
     expect(html).toContain(
       'https://www.youtube.com/results?search_query=Maxence%20Martin%20West%20Coast%20Swing',

@@ -64,6 +64,7 @@ export interface WcsEvent {
   videoUrl?: string;
   anmeldungModus?: string;
   locationDetails?: string;
+  highlight?: string;
   website: string;
   anmeldung: string;
   wiederholung: string;

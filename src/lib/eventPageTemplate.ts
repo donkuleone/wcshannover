@@ -401,6 +401,14 @@ html.dark .badge-ticket-danger { background: rgba(239, 68, 68, 0.22); color: #fc
   transition: border-color 0.15s ease, color 0.15s ease;
 }
 .fact-link-pill:hover { border-color: var(--pink); color: var(--pink); }
+.fact-highlight {
+  margin: 0; padding: 0.65rem 0.85rem; border-radius: 0.75rem;
+  background: var(--card); border: 1px solid var(--border);
+  border-left: 3px solid var(--pink);
+  font-size: 0.88rem; line-height: 1.55; color: var(--text);
+}
+.card-wsdc .fact-highlight { border-left-color: var(--wsdc); }
+.card-pro .fact-highlight { border-left-color: var(--pro); }
 .travel-box {
   margin: 0 0 1.35rem; padding: 1rem 1.1rem; border-radius: 1rem;
   background: var(--card-soft); border: 1px solid var(--border);
@@ -822,9 +830,16 @@ export function renderStaticEventDetailHtml(
         const trainers = parseTrainerList(ev.trainer);
         const locationTags = parseLocationDetails(ev.locationDetails);
         const videoLink = parseVideoLink(ev.videoUrl);
-        if (trainers.length === 0 && locationTags.length === 0 && !videoLink) {
+        const highlightText = String(ev.highlight || '').trim();
+        if (trainers.length === 0 && locationTags.length === 0 && !videoLink && !highlightText) {
           return '';
         }
+        const highlightHtml = highlightText
+          ? `<div class="facts-row" data-event-highlight="true">
+          <span class="facts-label">✨ Besonderheit</span>
+          <p class="fact-highlight">${escapeHtml(highlightText)}</p>
+        </div>`
+          : '';
         const trainersHtml =
           trainers.length > 0
             ? `<div class="facts-row" data-event-trainers="true">
@@ -854,6 +869,7 @@ export function renderStaticEventDetailHtml(
           </div>`
           : '';
         return `<section class="facts-box" aria-label="Auf einen Blick" data-event-facts="true">
+        ${highlightHtml}
         ${trainersHtml}
         ${locationHtml}
         ${quickLinksHtml}

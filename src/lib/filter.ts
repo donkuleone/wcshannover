@@ -251,6 +251,7 @@ function eventMatchesSearch(ev: WcsEvent, query: string): boolean {
     ev.ticketStatus ?? '',
     ev.anmeldungModus ?? '',
     ev.locationDetails ?? '',
+    ev.highlight ?? '',
     ev.preis,
     ev.uhrzeit,
     ev.kategorie,

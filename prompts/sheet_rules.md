@@ -5,12 +5,12 @@ Diese Datei ist die verbindliche **Single Source of Truth** für alle automatisi
 ## 1. Ziel-Sheet & Schreibregeln (`gsheets`-CLI)
 * **Google Sheet:** „WCS Region Hannover Events“ · Spreadsheet-ID: `1o-Ch6CUqoTkhTzzBKp9yQPDUae_hh8_sQsfkmf4Atv0`
 * **Tabellenblatt:** `Events`
-* **Spaltenumfang:** 18 Basisspalten `A–R` plus `V` (`wiederholung`), `W` (`pro`), `X` (`inkl_party`), `Y` (`parent_id`), `Z` (`mitgliedschaft`), `AA` (`mitgliedschaft_quelle`) sowie `AB–AG` (`hotel_url`, `trainer`, `ticket_status`, `video_url`, `anmeldung_modus`, `location_details`).
+* **Spaltenumfang:** 18 Basisspalten `A–R` plus `V` (`wiederholung`), `W` (`pro`), `X` (`inkl_party`), `Y` (`parent_id`), `Z` (`mitgliedschaft`), `AA` (`mitgliedschaft_quelle`) sowie `AB–AH` (`hotel_url`, `trainer`, `ticket_status`, `video_url`, `anmeldung_modus`, `location_details`, `highlight`).
 * **Technische Spalten:** `T`/`U` (`lat`/`lng`) **immer leer lassen** (werden vom Sync-Skript gepflegt). `S` (`land`) optional ISO-2-Code (`DE`, `AT`, `CH`, …) oder leer lassen.
-* **Direkt schreiben & Sortier-Schutz:** Alle Änderungen direkt und ohne Rückfrage im Tabellenblatt `Events` durchführen (neue Zeilen in `A–R` sowie ggf. `V–AG` anhängen, bestehende gezielt in `A–R` und `V–AG` aktualisieren). **Niemals** Teilbereiche (z. B. nur `A–R`) umsortieren, da sonst `S–AG` zeilenweise versetzt werden – falls überhaupt sortiert wird, immer alle Spalten `A–AG` gemeinsam bewegen.
+* **Direkt schreiben & Sortier-Schutz:** Alle Änderungen direkt und ohne Rückfrage im Tabellenblatt `Events` durchführen (neue Zeilen in `A–R` sowie ggf. `V–AH` anhängen, bestehende gezielt in `A–R` und `V–AH` aktualisieren). **Niemals** Teilbereiche (z. B. nur `A–R`) umsortieren, da sonst `S–AH` zeilenweise versetzt werden – falls überhaupt sortiert wird, immer alle Spalten `A–AH` gemeinsam bewegen.
 * **Ausschlüsse (strikt):** `bailaspot.com` sowie offensichtliche Test-, Entwurfs- oder Staging-URLs (z. B. `/test-`, `/staging`, `/draft`, `/demo`) und rohe PDF-Exporte (`format=pdf`) **vollständig exkludieren** (niemals in `quelle`, `website` oder `anmeldung` verwenden).
 
-## 2. Spaltendefinitionen (`Events`, Spalten A–AG)
+## 2. Spaltendefinitionen (`Events`, Spalten A–AH)
 * **A (`status`):**
   * `aktiv` für alle online gefundenen und verifizierten Einträge (auch neu verifizierte Einträge aus `prüfen` oder `noinfo`).
   * `noinfo` für bestehende `aktiv`-Einträge ohne auffindbare aktuelle Informationen.
@@ -52,6 +52,9 @@ Diese Datei ist die verbindliche **Single Source of Truth** für alle automatisi
 * **AE (`video_url`):** Optionaler `https://`-Link zu einem offiziellen Aftermovie oder einer Pro-Show (z. B. YouTube / Vimeo) für die „Vibe“-Vorschau als dezenter Link ohne Embed.
 * **AF (`anmeldung_modus`):** Optionaler Hinweis zu Solo- vs. Paar-Anmeldung bei Kursen & Workshops (Dropdown: `Ohne Partner möglich`, `Paarweise Anmeldung`, `Solo & Paar`).
 * **AG (`location_details`):** Optionale kompakte Location-Fakten, getrennt durch ` | ` (z. B. `Parkett | Kostenlose Parkplätze | Klimaanlage`). Nur belegte Angaben eintragen!
+* **AH (`highlight`):** Strikt optionales Community-/Szene-Highlight (1–2 kurze, erklärende Sätze, ca. 120–240 Zeichen) für eine **echte, konkrete Besonderheit**, die ein Event unverwechselbar macht — recherchierbar u. a. über offizielle Event-FAQs, Programm-Highlights und Community-Erfahrungsberichte (z. B. *Your Dance Buddy*).
+  * **Eintragen (konkret & erklärend):** besondere Rituale/Traditionen (z. B. „Briefumschlag-Ritual: Beim Check-in bekommt jede:r einen eigenen Umschlag an einer gemeinsamen Wand für kleine Dankes- und Grußzettel“), außergewöhnliche Locations (Bootsparty, Schloss, Dachterrasse), Live-Musik / Acoustic-Sets, besondere Social- oder Competition-Formate (z. B. Switch-Wettbewerb, Charity-Aktion, kostenloser Einsteiger-Taster, Mitternachts-Snack).
+  * **Leer lassen (Qualitätsschranke):** austauschbare Werbefloskeln ohne konkreten Kern („tolle Stimmung“, „starkes Lineup“, „schöne Location“, „für alle Level“). Im Zweifel immer leer lassen!
 
 ## 3. Redaktioneller Mikro-Content (`beschreibung`, Spalte M)
 Informativer, gut lesbarer Text auf Deutsch **ohne Markdown und ohne Aufzählungszeichen** — echter Mehrwert gegenüber knappen Veranstalter- oder WSDC-Listen, ohne Datum/Uhrzeit/Adresse/Preis aus `B/C/D/I/K` stumpf zu wiederholen.

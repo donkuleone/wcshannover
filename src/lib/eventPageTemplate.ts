@@ -810,13 +810,13 @@ export function renderStaticEventDetailHtml(
             : ''
         }
         ${
-          links.quelle
-            ? `<a class="btn btn-subtle" href="${escapeHtml(links.quelle)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="quelle" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">Quelle ↗</a>`
+          links.anmeldung
+            ? `<a class="btn btn-primary" href="${escapeHtml(links.anmeldung)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="anmeldung" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">${escapeHtml(getRegistrationLinkLabel(links.anmeldung))} ↗</a>`
             : ''
         }
         ${
-          links.anmeldung
-            ? `<a class="btn btn-primary" href="${escapeHtml(links.anmeldung)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="anmeldung" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">${escapeHtml(getRegistrationLinkLabel(links.anmeldung))} ↗</a>`
+          links.quelle
+            ? `<a class="btn btn-subtle" href="${escapeHtml(links.quelle)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="quelle" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">Quelle ↗</a>`
             : ''
         }
       </div>

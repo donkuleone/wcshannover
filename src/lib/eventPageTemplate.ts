@@ -403,8 +403,7 @@ html.dark .badge-ticket-danger { background: rgba(239, 68, 68, 0.22); color: #fc
 }
 .fact-link-pill:hover { border-color: var(--pink); color: var(--pink); }
 .fact-highlight {
-  margin: 0; padding: 0.65rem 0.85rem; border-radius: 0.75rem;
-  background: var(--card); border: 1px solid var(--border);
+  margin: 0; padding: 0.1rem 0 0.1rem 0.75rem;
   border-left: 3px solid var(--pink);
   font-size: 0.88rem; line-height: 1.55; color: var(--text);
 }

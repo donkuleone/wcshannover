@@ -455,13 +455,38 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       'https://www.wcs-hannover.de/veranstalter/',
     );
     await expect(page.locator('h1')).toContainText('Vereine, Tanzschulen');
-    await expect(page.locator('[data-organizer-card="true"]').first()).toBeVisible({
-      timeout: 10_000,
-    });
-    const totalOrgCards = await page.locator('[data-organizer-card="true"]').count();
-    expect(totalOrgCards).toBeGreaterThan(3);
-    await page.locator('#organizer-search-filter').fill('Kressler');
-    await expect(page.locator('[data-organizer-card="true"]')).toHaveCount(1);
+    await expect(page.locator('#konditionen-vergleich')).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator('#alle-veranstalter')).toHaveCount(0);
+
+    // Veranstaltername verlinkt direkt extern auf die Homepage des Veranstalters
+    const firstHomepageLink = page
+      .locator('#konditionen-vergleich a[data-organizer-homepage="true"]')
+      .first();
+    await expect(firstHomepageLink).toHaveAttribute('href', /^https?:\/\//);
+    await expect(firstHomepageLink).toHaveAttribute('target', '_blank');
+
+    // Orts-Filter im Mitgliedschafts-Direktvergleich (Standard: Alle Orte -> Filter auf Hannover -> zurück)
+    const mobileCitySelect = page.locator('#membership-city-filter');
+    if (await mobileCitySelect.isVisible()) {
+      const initialMobileCount = await page.locator('[data-membership-card="true"]').count();
+      expect(initialMobileCount).toBeGreaterThan(1);
+      await mobileCitySelect.selectOption('Hannover');
+      const filteredMobileCount = await page.locator('[data-membership-card="true"]').count();
+      expect(filteredMobileCount).toBeGreaterThan(0);
+      expect(filteredMobileCount).toBeLessThan(initialMobileCount);
+      await mobileCitySelect.selectOption('all');
+      await expect(page.locator('[data-membership-card="true"]')).toHaveCount(initialMobileCount);
+    } else {
+      const initialRows = await page.locator('#membership-comparison-table tbody tr').count();
+      expect(initialRows).toBeGreaterThan(1);
+      await page.locator('#membership-city-pills button[data-membership-city="Hannover"]').click();
+      const filteredRows = await page.locator('#membership-comparison-table tbody tr').count();
+      expect(filteredRows).toBeGreaterThan(0);
+      expect(filteredRows).toBeLessThan(initialRows);
+      await page.locator('#membership-city-pills button[data-membership-city="all"]').click();
+      await expect(page.locator('#membership-comparison-table tbody tr')).toHaveCount(initialRows);
+    }
+
     const orgOverflow = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,
       innerWidth: window.innerWidth,

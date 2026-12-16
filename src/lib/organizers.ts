@@ -301,3 +301,60 @@ export function filterOrganizers(
     })
     .sort((a, b) => compareOrganizers(a, b, state.sortBy));
 }
+
+export interface OrganizerCityOption {
+  label: string;
+  count: number;
+  minDistanceKm: number;
+}
+
+/**
+ * Liefert alle vorkommenden Orte einer Veranstalterliste samt Anbieter-Anzahl,
+ * sortiert nach Nähe zu Hannover (und bei gleicher Entfernung alphabetisch).
+ */
+export function getOrganizerCityOptions(
+  organizers: readonly OrganizerSummary[],
+): OrganizerCityOption[] {
+  const byCity = new Map<string, { count: number; minDistanceKm: number }>();
+
+  for (const org of organizers) {
+    const dist = org.minDistanceKm ?? 9999;
+    const seenForOrg = new Set<string>();
+    for (const region of org.regions) {
+      const label = region.trim();
+      if (!label || seenForOrg.has(label)) continue;
+      seenForOrg.add(label);
+      const existing = byCity.get(label);
+      if (!existing) {
+        byCity.set(label, { count: 1, minDistanceKm: dist });
+      } else {
+        existing.count += 1;
+        if (dist < existing.minDistanceKm) existing.minDistanceKm = dist;
+      }
+    }
+  }
+
+  return [...byCity.entries()]
+    .map(([label, info]) => ({
+      label,
+      count: info.count,
+      minDistanceKm: info.minDistanceKm,
+    }))
+    .sort((a, b) =>
+      a.minDistanceKm !== b.minDistanceKm
+        ? a.minDistanceKm - b.minDistanceKm
+        : a.label.localeCompare(b.label, 'de'),
+    );
+}
+
+/**
+ * Filtert eine Veranstalterliste nach einem ausgewählten Ort ('all' = alle Orte).
+ */
+export function filterOrganizersByCity(
+  organizers: readonly OrganizerSummary[],
+  city: string,
+): OrganizerSummary[] {
+  if (!city || city === 'all') return [...organizers];
+  return organizers.filter((org) => org.regions.includes(city));
+}
+

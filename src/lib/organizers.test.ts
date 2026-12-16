@@ -4,7 +4,9 @@ import {
   aggregateRegionalOrganizers,
   buildOrganizerSlug,
   filterOrganizers,
+  filterOrganizersByCity,
   getOrganizerAnchorHref,
+  getOrganizerCityOptions,
 } from './organizers.ts';
 import type { WcsEvent } from './types.ts';
 
@@ -176,5 +178,15 @@ describe('aggregateRegionalOrganizers', () => {
         (o) => o.name,
       ),
     ).toEqual(['Tanzschule Bodscheller', 'Tanzschule Bremen', 'TSC in Hannover e.V.']);
+
+    expect(getOrganizerCityOptions(organizers)).toEqual([
+      { label: 'Hannover', count: 1, minDistanceKm: 0 },
+      { label: 'Hildesheim', count: 1, minDistanceKm: 30 },
+      { label: 'Bremen', count: 1, minDistanceKm: 100 },
+    ]);
+    expect(filterOrganizersByCity(organizers, 'all')).toHaveLength(3);
+    expect(filterOrganizersByCity(organizers, 'Hannover').map((o) => o.name)).toEqual([
+      'TSC in Hannover e.V.',
+    ]);
   });
 });

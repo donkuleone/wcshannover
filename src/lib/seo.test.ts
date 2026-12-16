@@ -215,6 +215,11 @@ describe('seo helpers (Paket 2 + WSDC Option 2)', () => {
     expect(htmlDe).toContain('★ WSDC-Festival');
     expect(htmlDe).toContain('class="card card-wsdc"');
     expect(htmlDe).toContain('data-umami-event-wsdc="ja"');
+    expect(htmlDe).toContain('data-umami-event-pro="nein"');
+    expect(htmlDe).toContain('data-umami-event-titel="Swing Creation Hamburg 2027"');
+    expect(htmlDe).toContain('data-umami-event="Event-Detailseite" data-umami-event-bereich="Verwandte Termine"');
+    expect(htmlDe).toContain('data-umami-event="Tool-Link (Footer)" data-umami-event-tool="karte"');
+    expect(htmlDe).toContain('data-umami-event="Detailseite: Navigation" data-umami-event-ziel="karte"');
     expect(htmlDe).toContain('/karte/?wsdc=only&amp;region=de&amp;city=hamburg#event-wsdc-de-1');
 
     const htmlEu = renderStaticEventDetailHtml(wsdcEu, [wsdcDe, wsdcEu]);
@@ -242,6 +247,9 @@ describe('seo helpers (Paket 2 + WSDC Option 2)', () => {
     expect(htmlPro).toContain('<meta name="robots" content="index, follow" />');
     expect(htmlPro).toContain('★ Pro-Workshop');
     expect(htmlPro).toContain('class="card card-pro"');
+    expect(htmlPro).toContain('data-umami-event-pro="ja"');
+    expect(htmlPro).toContain("pro: 'ja'");
+    expect(htmlPro).toContain('data-umami-event-titel="Oster-Intensive Dresden"');
     expect(htmlPro).toContain('/karte/?pro=only&amp;city=dresden#event-pro-dd-1');
     expect(htmlPro).toContain('/?pro=only&amp;city=dresden#event-pro-dd-1');
     expect(htmlPro).toContain('DE-Pro-Workshops');

@@ -117,6 +117,9 @@ export function EventsFilterBar({
   const handleCopyShareUrl = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
+      trackUmamiEvent('Filter-Link kopieren', {
+        modus: isProOnly ? 'pro-only' : state.wsdcMode,
+      });
       setCopiedLink(true);
       window.setTimeout(() => setCopiedLink(false), 2000);
     } catch {
@@ -208,7 +211,10 @@ export function EventsFilterBar({
               <button
                 type="button"
                 id="open-submit-modal-notice"
-                onClick={() => onOpenSubmitModal?.()}
+                onClick={() => {
+                  trackUmamiEvent('Veranstaltung melden öffnen', { position: 'Hinweisbox' });
+                  onOpenSubmitModal?.();
+                }}
                 class="font-semibold text-wcsPink-600 dark:text-wcsPink-400 underline hover:no-underline cursor-pointer"
               >
                 „Veranstaltung melden“
@@ -510,7 +516,13 @@ export function EventsFilterBar({
                   <button
                     type="button"
                     id="toggle-wsdc-cities-btn"
-                    onClick={() => setWsdcCitiesExpanded((e) => !e)}
+                    onClick={() => {
+                      trackUmamiEvent('Filter: Weitere Orte', {
+                        bereich: 'wsdc',
+                        aktion: wsdcCitiesExpanded ? 'einklappen' : 'ausklappen',
+                      });
+                      setWsdcCitiesExpanded((e) => !e);
+                    }}
                     class="px-3 py-1 rounded-full text-xs font-bold text-violet-700 dark:text-violet-300 bg-violet-500/10 hover:bg-violet-500/20 cursor-pointer"
                   >
                     {wsdcCitiesExpanded
@@ -523,7 +535,13 @@ export function EventsFilterBar({
                   <button
                     type="button"
                     id="toggle-pro-cities-btn"
-                    onClick={() => setProCitiesExpanded((e) => !e)}
+                    onClick={() => {
+                      trackUmamiEvent('Filter: Weitere Orte', {
+                        bereich: 'de-pro',
+                        aktion: proCitiesExpanded ? 'einklappen' : 'ausklappen',
+                      });
+                      setProCitiesExpanded((e) => !e);
+                    }}
                     class="px-3 py-1 rounded-full text-xs font-bold text-teal-700 dark:text-teal-300 bg-teal-500/10 hover:bg-teal-500/20 cursor-pointer"
                   >
                     {proCitiesExpanded

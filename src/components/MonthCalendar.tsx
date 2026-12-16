@@ -1005,6 +1005,7 @@ export function MonthCalendar({
                         : getCategoryLabel(ev.kategorie);
                     const links = getEventLinks(ev);
                     const wsdcFlag = ev.wsdc ? 'ja' : 'nein';
+                    const proFlag = isPro ? 'ja' : 'nein';
                     const locationText =
                       ev.ort || formatCityDisplayName(ev.region, ev.regionLabel);
 
@@ -1056,6 +1057,7 @@ export function MonthCalendar({
                                   trackUmamiEvent('Karte: Event fokussieren', {
                                     titel: ev.titel,
                                     wsdc: wsdcFlag,
+                                    pro: proFlag,
                                   });
                                   onCloseCalendarMenu?.();
                                   setExpanded(false);
@@ -1091,6 +1093,7 @@ export function MonthCalendar({
                                       typ: 'quelle',
                                       bereich: 'Kalender',
                                       wsdc: wsdcFlag,
+                                      pro: proFlag,
                                     })
                                   }
                                   class="text-[11px] font-semibold text-wcsNavy-500 dark:text-slate-400 hover:text-wcsPink-600 dark:hover:text-wcsPink-400"
@@ -1108,6 +1111,7 @@ export function MonthCalendar({
                                       typ: 'website',
                                       bereich: 'Kalender',
                                       wsdc: wsdcFlag,
+                                      pro: proFlag,
                                     })
                                   }
                                   class="px-2 py-1 rounded-lg text-[11px] font-bold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500"
@@ -1125,6 +1129,7 @@ export function MonthCalendar({
                                       typ: 'anmeldung',
                                       bereich: 'Kalender',
                                       wsdc: wsdcFlag,
+                                      pro: proFlag,
                                     })
                                   }
                                   class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white"

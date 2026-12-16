@@ -3,7 +3,7 @@ import { trackUmamiEvent } from '../lib/analytics.ts';
 import { buildGoogleMapsDirectionsUrl, buildGoogleMapsPlaceUrl } from '../lib/calendar.ts';
 import { CATEGORY_COLORS } from '../lib/config.ts';
 import { formatEventDateDisplay, getEventLinks } from '../lib/events.ts';
-import { getCategoryLabel } from '../lib/filter.ts';
+import { getCategoryLabel, isDeProWorkshop } from '../lib/filter.ts';
 import type { WcsEvent } from '../lib/types.ts';
 import type { CalendarArea } from './CalendarExportMenu.tsx';
 
@@ -29,6 +29,7 @@ function CategoryBadge({ ev }: { ev: WcsEvent }) {
 
 function HighlightGeoActions({ ev }: { ev: WcsEvent }) {
   const wsdcFlag = ev.wsdc ? 'ja' : 'nein';
+  const proFlag = isDeProWorkshop(ev) ? 'ja' : 'nein';
   const mapsPlaceUrl = buildGoogleMapsPlaceUrl(ev);
   const mapsDirUrl = buildGoogleMapsDirectionsUrl(ev);
   const pillClass =
@@ -41,7 +42,7 @@ function HighlightGeoActions({ ev }: { ev: WcsEvent }) {
         target="_blank"
         rel="noopener noreferrer"
         data-hero-geo="maps"
-        onClick={() => trackUmamiEvent('Google Maps (Highlight)', { wsdc: wsdcFlag })}
+        onClick={() => trackUmamiEvent('Google Maps (Highlight)', { wsdc: wsdcFlag, pro: proFlag })}
         class={pillClass}
       >
         Google Maps ↗
@@ -52,7 +53,11 @@ function HighlightGeoActions({ ev }: { ev: WcsEvent }) {
         rel="noopener noreferrer"
         data-hero-geo="route"
         onClick={() =>
-          trackUmamiEvent('Google Maps (Route)', { bereich: 'Highlight', wsdc: wsdcFlag })
+          trackUmamiEvent('Google Maps (Route)', {
+            bereich: 'Highlight',
+            wsdc: wsdcFlag,
+            pro: proFlag,
+          })
         }
         class={pillClass}
       >
@@ -102,8 +107,9 @@ function ActionRow({
 }) {
   const links = getEventLinks(ev);
   const wsdcFlag = ev.wsdc ? 'ja' : 'nein';
+  const proFlag = isDeProWorkshop(ev) ? 'ja' : 'nein';
   const track = (typ: 'quelle' | 'website' | 'anmeldung') =>
-    trackUmamiEvent('Event-Link', { typ, bereich: 'Highlight', wsdc: wsdcFlag });
+    trackUmamiEvent('Event-Link', { typ, bereich: 'Highlight', wsdc: wsdcFlag, pro: proFlag });
   return (
     <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
       <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">

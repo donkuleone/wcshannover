@@ -56,6 +56,7 @@ function buildPopupEventRowHtml(ev: WcsEvent, isMuted: boolean, isMulti: boolean
   const links = getEventLinks(ev);
   const wsdcFlag = ev.wsdc ? 'ja' : 'nein';
   const isProWorkshop = isDeProWorkshop(ev);
+  const proFlag = isProWorkshop ? 'ja' : 'nein';
   const badgeColor = ev.wsdc
     ? CATEGORY_COLORS.wsdc
     : isProWorkshop
@@ -72,17 +73,17 @@ function buildPopupEventRowHtml(ev: WcsEvent, isMuted: boolean, isMulti: boolean
   const linkHtmlParts: string[] = [];
   if (links.quelle) {
     linkHtmlParts.push(
-      `<a href="${escapeHtml(links.quelle)}" target="_blank" rel="noopener noreferrer" data-popup-link="quelle" data-popup-wsdc="${wsdcFlag}" style="font-size:11px;font-weight:600;color:#64748b;text-decoration:none;">Quelle ↗</a>`,
+      `<a href="${escapeHtml(links.quelle)}" target="_blank" rel="noopener noreferrer" data-popup-link="quelle" data-popup-wsdc="${wsdcFlag}" data-popup-pro="${proFlag}" style="font-size:11px;font-weight:600;color:#64748b;text-decoration:none;">Quelle ↗</a>`,
     );
   }
   if (links.website) {
     linkHtmlParts.push(
-      `<a href="${escapeHtml(links.website)}" target="_blank" rel="noopener noreferrer" data-popup-link="website" data-popup-wsdc="${wsdcFlag}" class="wcs-popup-geo-btn">Website ↗</a>`,
+      `<a href="${escapeHtml(links.website)}" target="_blank" rel="noopener noreferrer" data-popup-link="website" data-popup-wsdc="${wsdcFlag}" data-popup-pro="${proFlag}" class="wcs-popup-geo-btn">Website ↗</a>`,
     );
   }
   if (links.anmeldung) {
     linkHtmlParts.push(
-      `<a href="${escapeHtml(links.anmeldung)}" target="_blank" rel="noopener noreferrer" data-popup-link="anmeldung" data-popup-wsdc="${wsdcFlag}" style="display:inline-flex;align-items:center;padding:0.25rem 0.55rem;border-radius:0.5rem;font-size:11px;font-weight:700;background:#E83E8C;color:#ffffff;text-decoration:none;">Anmeldung ↗</a>`,
+      `<a href="${escapeHtml(links.anmeldung)}" target="_blank" rel="noopener noreferrer" data-popup-link="anmeldung" data-popup-wsdc="${wsdcFlag}" data-popup-pro="${proFlag}" style="display:inline-flex;align-items:center;padding:0.25rem 0.55rem;border-radius:0.5rem;font-size:11px;font-weight:700;background:#E83E8C;color:#ffffff;text-decoration:none;">Anmeldung ↗</a>`,
     );
   }
 
@@ -95,8 +96,8 @@ function buildPopupEventRowHtml(ev: WcsEvent, isMuted: boolean, isMulti: boolean
       <div style="font-size:12px;font-weight:800;line-height:1.3;margin-bottom:0.2rem;">${escapeHtml(ev.titel)}</div>
       ${isMulti && ev.ort ? `<div style="font-size:11px;opacity:0.8;margin-bottom:0.25rem;">${escapeHtml(ev.ort)}</div>` : ''}
       <div style="display:flex;flex-wrap:wrap;gap:0.3rem;margin-top:0.35rem;">
-        <a href="${escapeHtml(mapsUrl)}" target="_blank" rel="noopener noreferrer" data-popup-maps="place" data-popup-wsdc="${wsdcFlag}" class="wcs-popup-geo-btn">Google Maps ↗</a>
-        <a href="${escapeHtml(routeUrl)}" target="_blank" rel="noopener noreferrer" data-popup-maps="route" data-popup-wsdc="${wsdcFlag}" class="wcs-popup-geo-btn">Route ↗</a>
+        <a href="${escapeHtml(mapsUrl)}" target="_blank" rel="noopener noreferrer" data-popup-maps="place" data-popup-wsdc="${wsdcFlag}" data-popup-pro="${proFlag}" class="wcs-popup-geo-btn">Google Maps ↗</a>
+        <a href="${escapeHtml(routeUrl)}" target="_blank" rel="noopener noreferrer" data-popup-maps="route" data-popup-wsdc="${wsdcFlag}" data-popup-pro="${proFlag}" class="wcs-popup-geo-btn">Route ↗</a>
         <button type="button" data-popup-cal-id="${escapeHtml(ev.id)}" class="wcs-popup-geo-btn calendar-menu-btn">Zum Kalender <span class="wcs-cal-chevron">▾</span></button>
       </div>
       ${linkHtmlParts.length > 0 ? `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.35rem;margin-top:0.35rem;">${linkHtmlParts.join('')}</div>` : ''}
@@ -251,10 +252,11 @@ export function EventMap({
         link.addEventListener('click', () => {
           const type = link.getAttribute('data-popup-maps');
           const wsdc = link.getAttribute('data-popup-wsdc') || 'nein';
+          const pro = link.getAttribute('data-popup-pro') || 'nein';
           if (type === 'route') {
-            trackUmamiEvent('Google Maps (Route)', { bereich: 'Karte', wsdc });
+            trackUmamiEvent('Google Maps (Route)', { bereich: 'Karte', wsdc, pro });
           } else {
-            trackUmamiEvent('Google Maps (Pin)', { wsdc });
+            trackUmamiEvent('Google Maps (Pin)', { wsdc, pro });
           }
         });
       });
@@ -263,7 +265,8 @@ export function EventMap({
         link.addEventListener('click', () => {
           const typ = link.getAttribute('data-popup-link') || 'website';
           const wsdc = link.getAttribute('data-popup-wsdc') || 'nein';
-          trackUmamiEvent('Event-Link', { typ, bereich: 'Karte', wsdc });
+          const pro = link.getAttribute('data-popup-pro') || 'nein';
+          trackUmamiEvent('Event-Link', { typ, bereich: 'Karte', wsdc, pro });
         });
       });
     });

@@ -23,7 +23,15 @@ interface EventCardProps {
   onHoverEvent?: (eventId: string | null) => void;
 }
 
-function CompactDescription({ text, wsdcFlag }: { text: string; wsdcFlag: 'ja' | 'nein' }) {
+function CompactDescription({
+  text,
+  wsdcFlag,
+  proFlag,
+}: {
+  text: string;
+  wsdcFlag: 'ja' | 'nein';
+  proFlag: 'ja' | 'nein';
+}) {
   const [expanded, setExpanded] = useState(false);
   const [isTruncated, setIsTruncated] = useState(false);
   const paragraphRef = useRef<HTMLParagraphElement>(null);
@@ -61,7 +69,7 @@ function CompactDescription({ text, wsdcFlag }: { text: string; wsdcFlag: 'ja' |
     const next = !expanded;
     setExpanded(next);
     if (next) {
-      trackUmamiEvent('Event-Beschreibung', { aktion: 'aufklappen', wsdc: wsdcFlag });
+      trackUmamiEvent('Event-Beschreibung', { aktion: 'aufklappen', wsdc: wsdcFlag, pro: proFlag });
     }
   };
 
@@ -86,12 +94,14 @@ function CompactDescription({ text, wsdcFlag }: { text: string; wsdcFlag: 'ja' |
 function InlineGeoActions({
   event,
   wsdcFlag,
+  proFlag,
   mapsPlaceUrl,
   mapsDirUrl,
   onFocusOnMap,
 }: {
   event: WcsEvent;
   wsdcFlag: 'ja' | 'nein';
+  proFlag: 'ja' | 'nein';
   mapsPlaceUrl: string;
   mapsDirUrl: string;
   onFocusOnMap?: (ev: WcsEvent) => void;
@@ -108,6 +118,7 @@ function InlineGeoActions({
             trackUmamiEvent('Karte: Event fokussieren', {
               titel: event.titel,
               wsdc: wsdcFlag,
+              pro: proFlag,
             });
             onFocusOnMap(event);
           }}
@@ -120,7 +131,7 @@ function InlineGeoActions({
         href={mapsPlaceUrl}
         target="_blank"
         rel="noopener noreferrer"
-        onClick={() => trackUmamiEvent('Google Maps (Liste)', { wsdc: wsdcFlag })}
+        onClick={() => trackUmamiEvent('Google Maps (Liste)', { wsdc: wsdcFlag, pro: proFlag })}
         class={pillClass}
       >
         Maps ↗
@@ -130,7 +141,7 @@ function InlineGeoActions({
         target="_blank"
         rel="noopener noreferrer"
         onClick={() =>
-          trackUmamiEvent('Google Maps (Route)', { bereich: 'Liste', wsdc: wsdcFlag })
+          trackUmamiEvent('Google Maps (Route)', { bereich: 'Liste', wsdc: wsdcFlag, pro: proFlag })
         }
         class={pillClass}
       >
@@ -152,6 +163,7 @@ export function EventCard({
   const links = getEventLinks(event);
   const wsdcFlag = event.wsdc ? 'ja' : 'nein';
   const isProWorkshop = isDeProWorkshop(event);
+  const proFlag = isProWorkshop ? 'ja' : 'nein';
   const badgeColor = event.wsdc
     ? CATEGORY_COLORS.wsdc
     : isProWorkshop
@@ -189,6 +201,7 @@ export function EventCard({
         bereich: 'Liste',
         methode: outcome,
         wsdc: wsdcFlag,
+        pro: proFlag,
       });
     }
     if (outcome === 'clipboard') {
@@ -247,7 +260,13 @@ export function EventCard({
         {detailPath ? (
           <a
             href={detailPath}
-            onClick={() => trackUmamiEvent('Event-Detailseite', { bereich: 'Liste', wsdc: wsdcFlag })}
+            onClick={() =>
+              trackUmamiEvent('Event-Detailseite', {
+                bereich: 'Liste',
+                wsdc: wsdcFlag,
+                pro: proFlag,
+              })
+            }
             class="hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
           >
             {event.titel}
@@ -270,6 +289,7 @@ export function EventCard({
             <InlineGeoActions
               event={event}
               wsdcFlag={wsdcFlag}
+              proFlag={proFlag}
               mapsPlaceUrl={mapsPlaceUrl}
               mapsDirUrl={mapsDirUrl}
               onFocusOnMap={onFocusOnMap}
@@ -290,7 +310,7 @@ export function EventCard({
         )}
 
         {event.beschreibung && (
-          <CompactDescription text={event.beschreibung} wsdcFlag={wsdcFlag} />
+          <CompactDescription text={event.beschreibung} wsdcFlag={wsdcFlag} proFlag={proFlag} />
         )}
       </div>
 
@@ -301,6 +321,7 @@ export function EventCard({
             <InlineGeoActions
               event={event}
               wsdcFlag={wsdcFlag}
+              proFlag={proFlag}
               mapsPlaceUrl={mapsPlaceUrl}
               mapsDirUrl={mapsDirUrl}
               onFocusOnMap={onFocusOnMap}
@@ -368,6 +389,7 @@ export function EventCard({
                     typ: 'quelle',
                     bereich: 'Liste',
                     wsdc: wsdcFlag,
+                    pro: proFlag,
                   })
                 }
                 class="text-wcsNavy-500 dark:text-slate-400 hover:text-wcsPink-500 transition-colors"
@@ -385,6 +407,7 @@ export function EventCard({
                     typ: 'website',
                     bereich: 'Liste',
                     wsdc: wsdcFlag,
+                    pro: proFlag,
                   })
                 }
                 class="px-2.5 py-1 rounded-lg border border-wcsNavy-200 dark:border-slate-600 bg-wcsNavy-100/80 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 transition-colors"
@@ -402,6 +425,7 @@ export function EventCard({
                     typ: 'anmeldung',
                     bereich: 'Liste',
                     wsdc: wsdcFlag,
+                    pro: proFlag,
                   })
                 }
                 class="px-2.5 py-1 rounded-lg bg-wcsPink-500 hover:bg-wcsPink-600 text-white shadow-sm transition-colors"

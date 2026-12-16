@@ -241,6 +241,7 @@ export function renderStaticEventDetailHtml(
   const isProWorkshop = isDeProWorkshop(ev);
   const isIndexable = isIndexableEventPage(ev);
   const wsdcFlag = isWsdc ? 'ja' : 'nein';
+  const proFlag = isProWorkshop ? 'ja' : 'nein';
   const countryCode = resolveEventCountryCode(ev);
   const wsdcScopeParam =
     countryCode === 'DE' ? 'de' : isDachCountryCode(countryCode) ? 'dach' : 'eu';
@@ -356,13 +357,13 @@ export function renderStaticEventDetailHtml(
 
   const externalLinksHtml = [
     links.anmeldung
-      ? `<a class="btn btn-primary" href="${escapeHtml(links.anmeldung)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="anmeldung" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}">Anmeldung ↗</a>`
+      ? `<a class="btn btn-primary" href="${escapeHtml(links.anmeldung)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="anmeldung" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">Anmeldung ↗</a>`
       : '',
     links.website
-      ? `<a class="btn" href="${escapeHtml(links.website)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="website" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}">Website ↗</a>`
+      ? `<a class="btn" href="${escapeHtml(links.website)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="website" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">Website ↗</a>`
       : '',
     links.quelle
-      ? `<a class="btn btn-subtle" href="${escapeHtml(links.quelle)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="quelle" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}">Quelle ↗</a>`
+      ? `<a class="btn btn-subtle" href="${escapeHtml(links.quelle)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="quelle" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">Quelle ↗</a>`
       : '',
   ]
     .filter(Boolean)
@@ -382,12 +383,15 @@ export function renderStaticEventDetailHtml(
           .map((rel) => {
             const relPath = getEventDetailPath(rel) || '/#veranstaltungen';
             const relCity = formatCityDisplayName(rel.region, rel.regionLabel);
+            const relIsPro = isDeProWorkshop(rel);
+            const relWsdcFlag = rel.wsdc ? 'ja' : 'nein';
+            const relProFlag = relIsPro ? 'ja' : 'nein';
             const relClass = rel.wsdc
               ? 'related-card related-card-wsdc'
-              : isDeProWorkshop(rel)
+              : relIsPro
                 ? 'related-card related-card-pro'
                 : 'related-card';
-            return `<a class="${relClass}" href="${escapeHtml(relPath)}">
+            return `<a class="${relClass}" href="${escapeHtml(relPath)}" data-umami-event="Event-Detailseite" data-umami-event-bereich="Verwandte Termine" data-umami-event-wsdc="${relWsdcFlag}" data-umami-event-pro="${relProFlag}">
           <div class="related-date">${escapeHtml(formatEventDateDisplay(rel))}${rel.uhrzeit ? ` · ${escapeHtml(rel.uhrzeit)}` : ''}</div>
           <div class="related-title">${escapeHtml(rel.titel)}</div>
           <div class="related-meta">${escapeHtml(rel.regionLabel || rel.ort || relCity)}</div>
@@ -514,15 +518,15 @@ export function renderStaticEventDetailHtml(
         ${externalLinksHtml}
         ${
           isDated
-            ? `<a class="btn" href="${escapeHtml(icsDataUri)}" download="${escapeHtml(icsFilename)}" data-umami-event="Kalender-Export (.ics)" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}">Apple Kalender (.ics)</a>
-        <a class="btn" href="${escapeHtml(googleCalUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Kalender-Export (Google)" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}">Google Kalender ↗</a>`
+            ? `<a class="btn" href="${escapeHtml(icsDataUri)}" download="${escapeHtml(icsFilename)}" data-umami-event="Kalender-Export (.ics)" data-umami-event-titel="${escapeHtml(ev.titel)}" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">Apple Kalender (.ics)</a>
+        <a class="btn" href="${escapeHtml(googleCalUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Kalender-Export (Google)" data-umami-event-titel="${escapeHtml(ev.titel)}" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">Google Kalender ↗</a>`
             : ''
         }
         <button type="button" id="share-event-btn" class="btn" data-share-title="${escapeHtml(sharePayload.title)}" data-share-text="${escapeHtml(sharePayload.text)}" data-share-url="${escapeHtml(sharePayload.url)}" aria-label="Link zu dieser Veranstaltung teilen oder kopieren">Teilen</button>
-        <a class="btn" href="${escapeHtml(mapsPlaceUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Google Maps (Detailseite)">Google Maps ↗</a>
-        <a class="btn" href="${escapeHtml(mapsDirUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Google Maps (Route)" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}">Route ↗</a>
-        <a class="btn" href="${escapeHtml(mapDeepLink)}">Auf der Event-Karte →</a>
-        <a class="btn" href="${escapeHtml(calendarDeepLink)}">Im Live-Kalender →</a>
+        <a class="btn" href="${escapeHtml(mapsPlaceUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Google Maps (Detailseite)" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">Google Maps ↗</a>
+        <a class="btn" href="${escapeHtml(mapsDirUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Google Maps (Route)" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">Route ↗</a>
+        <a class="btn" href="${escapeHtml(mapDeepLink)}" data-umami-event="Detailseite: Navigation" data-umami-event-ziel="karte" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">Auf der Event-Karte →</a>
+        <a class="btn" href="${escapeHtml(calendarDeepLink)}" data-umami-event="Detailseite: Navigation" data-umami-event-ziel="kalender" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">Im Live-Kalender →</a>
       </div>
     </article>
 
@@ -540,9 +544,9 @@ export function renderStaticEventDetailHtml(
       <div class="footer-tools-bar">
         <span>Planung &amp; Werkzeuge:</span>
         <div class="footer-tools">
-          <a href="/karte/">Event-Karte</a>
-          <a href="/kalender/">Monatskalender</a>
-          <a href="/bpm/">BPM-Zähler</a>
+          <a href="/karte/" data-umami-event="Tool-Link (Footer)" data-umami-event-tool="karte">Event-Karte</a>
+          <a href="/kalender/" data-umami-event="Tool-Link (Footer)" data-umami-event-tool="kalender">Monatskalender</a>
+          <a href="/bpm/" data-umami-event="Tool-Link (Footer)" data-umami-event-tool="bpm">BPM-Zähler</a>
         </div>
       </div>
     </div>
@@ -568,7 +572,8 @@ export function renderStaticEventDetailHtml(
             window.umami.track('Event teilen', {
               bereich: 'Detailseite',
               methode: methode,
-              wsdc: '${wsdcFlag}'
+              wsdc: '${wsdcFlag}',
+              pro: '${proFlag}'
             });
           }
         } catch (err) {}

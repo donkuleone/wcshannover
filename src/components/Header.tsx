@@ -77,7 +77,10 @@ export function Header({
           <button
             type="button"
             id="open-submit-modal-nav"
-            onClick={() => onOpenSubmitModal?.()}
+            onClick={() => {
+              trackUmamiEvent('Veranstaltung melden öffnen', { position: 'Header' });
+              onOpenSubmitModal?.();
+            }}
             class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-wcsPink-500 hover:bg-wcsPink-600 text-white shadow-sm transition-all cursor-pointer"
           >
             <svg
@@ -236,6 +239,7 @@ export function Header({
             id="open-submit-modal-mobile"
             onClick={() => {
               setMobileMenuOpen(false);
+              trackUmamiEvent('Veranstaltung melden öffnen', { position: 'Mobil-Menü' });
               onOpenSubmitModal?.();
             }}
             class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold bg-wcsPink-500 text-white hover:bg-wcsPink-600 cursor-pointer"

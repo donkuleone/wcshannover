@@ -170,12 +170,16 @@ export function KartePage() {
             <div class="flex flex-wrap items-center gap-2 shrink-0">
               <a
                 href="/kalender/"
+                data-umami-event="Feature-Showcase"
+                data-umami-event-feature="kalender"
                 class="px-3.5 py-2 rounded-xl text-xs font-bold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 transition-colors"
               >
                 Zur Kalenderplanung →
               </a>
               <a
                 href="/bpm/"
+                data-umami-event="Feature-Showcase"
+                data-umami-event-feature="bpm"
                 class="px-3.5 py-2 rounded-xl text-xs font-bold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 transition-colors"
               >
                 BPM-Zähler

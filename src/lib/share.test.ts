@@ -26,6 +26,7 @@ const regionalEvent: WcsEvent = {
   beschreibung: '',
   hinzugefuegt_am: '',
   wsdc: false,
+  pro: false,
   countryCode: 'DE',
   lat: 52.3759,
   lng: 9.732,

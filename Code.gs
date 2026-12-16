@@ -16,7 +16,7 @@ const EVENT_HEADERS = [
   'status', 'datum', 'enddatum', 'uhrzeit', 'titel', 'kategorie', 'region',
   'regionLabel', 'ort', 'veranstalter', 'preis', 'quelle',
   'beschreibung', 'id', 'hinzugefuegt_am', 'wsdc', 'website', 'anmeldung',
-  'land', 'lat', 'lng', 'wiederholung'
+  'land', 'lat', 'lng', 'wiederholung', 'pro'
 ];
 
 const WHATSAPP_HEADERS = [
@@ -277,7 +277,8 @@ function doPost(e) {
       escapeSheetCell(country),
       '',
       '',
-      escapeSheetCell(recurrence)
+      escapeSheetCell(recurrence),
+      ''
     ]);
 
     sendEventNotificationEmail({
@@ -784,7 +785,8 @@ function updateWcsEventsWithGemini() {
       String(ev.land || 'DE').trim().toUpperCase(),
       '',
       '',
-      String(ev.wiederholung || '').trim()
+      String(ev.wiederholung || '').trim(),
+      ''
     ]);
   });
 

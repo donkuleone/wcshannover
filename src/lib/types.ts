@@ -44,6 +44,7 @@ export interface WcsEvent {
   beschreibung: string;
   hinzugefuegt_am: string;
   wsdc: boolean;
+  pro: boolean;
   website: string;
   anmeldung: string;
   wiederholung: string;
@@ -59,5 +60,6 @@ export interface EventsPayload {
   count: number;
   regionalCount: number;
   wsdcCount: number;
+  proCount?: number;
   events: WcsEvent[];
 }

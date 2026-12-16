@@ -717,15 +717,15 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     expect(pageErrors).toEqual([]);
   });
 
-  test('DE-Pro-Workshops (> 175 km): Regional-Ansicht bleibt sauber, 3-Stufen-Filter & Deep-Link funktionieren', async ({
+  test('Pro-Events (Spalte W pro): regionale Pro-Events im Hero-Highlight, 3-Stufen-Filter & Deep-Link funktionieren', async ({
     page,
     isMobile,
   }) => {
     const pageErrors: string[] = [];
     page.on('pageerror', (err) => pageErrors.push(err.message));
 
-    // Zwei deterministische Beispiel-DE-Pro-Workshops (> 175 km) für stabilen Zähl- & Umkreistest injizieren
-    // (bestehende Live-DE-Pro-Workshops im Mock ausblenden, damit der Test unabhängig von der aktuellen Sheet-Anzahl bleibt)
+    // Drei deterministische Beispiel-Pro-Events injizieren: 1 regional (Hannover) + 2 überregional (> 175 km)
+    // (bestehende Pro-Flags im Mock zurücksetzen, damit der Test unabhängig von der aktuellen Sheet-Anzahl bleibt)
     await page.route('**/data/events.json', async (route) => {
       const response = await route.fetch();
       const json = (await response.json()) as {
@@ -733,10 +733,36 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
         regionalCount: number;
         events: Array<Record<string, unknown>>;
       };
-      const baseEvents = json.events.filter(
-        (ev) => Boolean(ev.wsdc) || typeof ev.distanceKm !== 'number' || ev.distanceKm <= 175,
-      );
+      const baseEvents = json.events
+        .filter((ev) => Boolean(ev.wsdc) || typeof ev.distanceKm !== 'number' || ev.distanceKm <= 175)
+        .map((ev) => ({ ...ev, pro: false }));
       const injected = [
+        {
+          id: 'pro-e2e-hannover',
+          status: 'aktiv',
+          datum: '2026-12-17',
+          endDatum: '2026-12-18',
+          uhrzeit: '14:00 – 19:00 Uhr',
+          titel: 'Hannover Pro-Event Special',
+          kategorie: 'workshop',
+          region: 'hannover',
+          regionLabel: 'Hannover · 0 km',
+          distanceKm: 0,
+          countryCode: 'DE',
+          ort: 'Tanzschule Hannover',
+          veranstalter: 'Dance Dates',
+          preis: '85 €',
+          quelle: 'https://example.org/hannover-pro',
+          beschreibung: 'Regionales Pro-Event mit WSDC-All-Star-Trainern in Hannover.',
+          hinzugefuegt_am: '2026-12-15',
+          wsdc: false,
+          pro: true,
+          website: 'https://example.org/hannover-pro',
+          anmeldung: '',
+          wiederholung: '',
+          lat: 52.3759,
+          lng: 9.732,
+        },
         {
           id: 'pro-e2e-dresden',
           status: 'aktiv',
@@ -756,6 +782,7 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
           beschreibung: 'Oster-Intensive mit internationalen All-Star-Trainern in Dresden.',
           hinzugefuegt_am: '2026-12-15',
           wsdc: false,
+          pro: true,
           website: 'https://example.org/dresden',
           anmeldung: '',
           wiederholung: '',
@@ -781,6 +808,7 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
           beschreibung: 'Sommer-Intensive mit WSDC-Advanced- und All-Star-Trainern in Düsseldorf.',
           hinzugefuegt_am: '2026-12-15',
           wsdc: false,
+          pro: true,
           website: 'https://example.org/dus',
           anmeldung: '',
           wiederholung: '',
@@ -788,7 +816,7 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
           lng: 6.7735,
         },
       ];
-      json.events = [...baseEvents, ...injected];
+      json.events = [injected[0], ...baseEvents, injected[1], injected[2]];
       json.count = json.events.length;
       await route.fulfill({ response, json });
     });
@@ -796,10 +824,13 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#veranstaltungen article').first()).toBeVisible({ timeout: 10_000 });
 
-    // 1. Standardzustand: Hero-Highlights & regionale Filter bleiben frei von Dresden/Düsseldorf (> 175 km)
+    // 1. Standardzustand: Regionales Hannover-Pro-Event zeigt ★ Pro-Event im Hero-Highlight & in der Liste;
+    //    Hero-Städte bleiben frei von Dresden/Düsseldorf (> 175 km)
     await expect(page.locator('#hero-city-pills')).not.toContainText('Dresden');
     await expect(page.locator('#hero-city-pills')).not.toContainText('Düsseldorf');
-    await expect(page.locator('#pro-workshop-mode-control')).toContainText('★ DE-Pro (2)');
+    await expect(page.locator('section').first()).toContainText('★ Pro-Event');
+    await expect(page.locator('#event-pro-e2e-hannover')).toContainText('★ Pro-Event');
+    await expect(page.locator('#pro-workshop-mode-control')).toContainText('★ Pro (3)');
     await expect(page.locator('#pro-workshop-mode-hint')).toHaveCount(0);
 
     // Kein horizontaler Überlauf trotz zweitem 3-Stufen-Toggle
@@ -809,28 +840,29 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     }));
     expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth);
 
-    // 2. + Einblenden: DE-Pro-Workshops erscheinen mit ★ Pro-Workshop Badge & Petrol-Akzentbalken
+    // 2. + Einblenden: Überregionale Pro-Events erscheinen mit ★ Pro-Event Badge & Petrol-Akzentbalken
     await page.locator('#pro-workshop-mode-control button', { hasText: '+ Einblenden' }).click();
     await expect(page.locator('#pro-workshop-mode-hint')).toBeVisible();
     const overlayCard = page.locator('#event-pro-e2e-dresden');
     await expect(overlayCard).toBeVisible();
-    await expect(overlayCard).toContainText('★ Pro-Workshop');
+    await expect(overlayCard).toContainText('★ Pro-Event');
     await expect(overlayCard).toHaveClass(/border-l-teal-600/);
 
-    // 3. Nur DE: zeigt nur die 2 DE-Pro-Workshops, setzt ?pro=only & unterstützt Umkreisfilter
-    await page.locator('#pro-workshop-mode-control button', { hasText: 'Nur DE' }).click();
+    // 3. Nur Pro: zeigt alle 3 Pro-Events (regional + DE-weit), setzt ?pro=only & unterstützt Umkreisfilter
+    await page.locator('#pro-workshop-mode-control button', { hasText: 'Nur Pro' }).click();
     await expect(page).toHaveURL(/pro=only/);
-    await expect(page.locator('#veranstaltungen article')).toHaveCount(2);
+    await expect(page.locator('#veranstaltungen article')).toHaveCount(3);
 
     if (isMobile) {
       await page.locator('#veranstaltungen button', { hasText: 'Mehr Filter' }).click();
     }
     await page.locator('#radius-filter').selectOption('300');
-    await expect(page.locator('#veranstaltungen article')).toHaveCount(1);
+    await expect(page.locator('#veranstaltungen article')).toHaveCount(2);
+    await expect(page.locator('#event-pro-e2e-hannover')).toBeVisible();
     await expect(page.locator('#event-pro-e2e-dus')).toBeVisible();
     await expect(page.locator('#event-pro-e2e-dresden')).toHaveCount(0);
 
-    // 4. Deep-Link #event-pro-e2e-dresden deckt DE-Pro-Workshop automatisch auf
+    // 4. Deep-Link #event-pro-e2e-dresden deckt überregionales Pro-Event automatisch auf
     await page.goto('/#event-pro-e2e-dresden', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#pro-workshop-mode-hint')).toBeVisible({ timeout: 10_000 });
     await expect(page.locator('#event-pro-e2e-dresden')).toBeVisible({ timeout: 10_000 });

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { buildGoogleCalendarUrl, triggerEventIcsDownload } from '../lib/calendar.ts';
-import { isDeProWorkshop } from '../lib/filter.ts';
+import { isProEvent } from '../lib/filter.ts';
 import type { WcsEvent } from '../lib/types.ts';
 
 export type CalendarArea = 'Liste' | 'Highlight' | 'Karte' | 'Kalender';
@@ -64,7 +64,7 @@ export function CalendarExportMenu({ menu, onClose }: CalendarExportMenuProps) {
 
   const gcalUrl = buildGoogleCalendarUrl(menu.event);
   const wsdcFlag = menu.event.wsdc ? 'ja' : 'nein';
-  const proFlag = isDeProWorkshop(menu.event) ? 'ja' : 'nein';
+  const proFlag = isProEvent(menu.event) ? 'ja' : 'nein';
 
   return (
     <div

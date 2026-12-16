@@ -1,6 +1,6 @@
 import { SITE_CONFIG } from './config.ts';
 import { formatEventDateDisplay } from './events.ts';
-import { isDeProWorkshop } from './filter.ts';
+import { isOverregionalProEvent } from './filter.ts';
 import { formatCityDisplayName, resolveEventCountryCode } from './geo.ts';
 import { getEventDetailPath } from './seo.ts';
 import type { WcsEvent, WsdcRegion } from './types.ts';
@@ -27,7 +27,7 @@ export function getWsdcRegionForEvent(
 
 /**
  * Erzeugt den stabilen Permalink für eine Veranstaltung:
- * - Alle aktiven Angebote (regional, DE-Pro-Workshops & WSDC): kanonische Detailseite /events/<slug>/
+ * - Alle aktiven Angebote (regional, Pro-Events & WSDC): kanonische Detailseite /events/<slug>/
  * - Fallback (ohne Detailseite): Deep-Link auf / inkl. #event-<id>
  */
 export function buildEventPermalink(
@@ -35,7 +35,7 @@ export function buildEventPermalink(
     WcsEvent,
     'id' | 'wsdc' | 'datum' | 'titel' | 'region' | 'regionLabel' | 'kategorie' | 'countryCode'
   > &
-    Partial<Pick<WcsEvent, 'distanceKm'>>,
+    Partial<Pick<WcsEvent, 'distanceKm' | 'pro'>>,
   baseUrl: string = SITE_CONFIG.canonicalUrl,
 ): string {
   const origin = String(baseUrl || SITE_CONFIG.canonicalUrl).replace(/\/+$/, '');
@@ -51,7 +51,13 @@ export function buildEventPermalink(
     if (wsdcRegion !== 'de') {
       params.set('region', wsdcRegion);
     }
-  } else if (isDeProWorkshop({ wsdc: ev.wsdc, distanceKm: ev.distanceKm ?? null })) {
+  } else if (
+    isOverregionalProEvent({
+      wsdc: ev.wsdc,
+      pro: Boolean(ev.pro),
+      distanceKm: ev.distanceKm ?? null,
+    })
+  ) {
     params.set('pro', 'only');
     if (ev.region) {
       params.set('city', ev.region);

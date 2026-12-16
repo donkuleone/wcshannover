@@ -9,7 +9,8 @@ import {
   getProWorkshopCount,
   getRadiusCount,
   getWsdcRegionCounts,
-  isDeProWorkshop,
+  isOverregionalProEvent,
+  isProEvent,
   isRegionalEvent,
   type FilterState,
 } from './filter.ts';
@@ -36,6 +37,7 @@ function makeEvent(partial: Partial<WcsEvent>): WcsEvent {
     beschreibung: '',
     hinzugefuegt_am: '',
     wsdc: false,
+    pro: false,
     website: '',
     anmeldung: '',
     wiederholung: '',
@@ -54,6 +56,7 @@ const SAMPLE_EVENTS: WcsEvent[] = [
     kategorie: 'festival',
     region: 'hamburg',
     distanceKm: 155,
+    pro: true,
     datum: '2026-12-19',
     endDatum: '2026-12-22',
   }),
@@ -66,6 +69,7 @@ const SAMPLE_EVENTS: WcsEvent[] = [
     distanceKm: 370,
     countryCode: 'DE',
     wsdc: false,
+    pro: true,
     datum: '2027-03-26',
     endDatum: '2027-03-28',
   }),
@@ -78,6 +82,7 @@ const SAMPLE_EVENTS: WcsEvent[] = [
     distanceKm: 280,
     countryCode: 'DE',
     wsdc: false,
+    pro: true,
     datum: '2027-07-10',
     endDatum: '2027-07-11',
   }),
@@ -116,23 +121,29 @@ const SAMPLE_EVENTS: WcsEvent[] = [
   }),
 ];
 
-describe('filterEvents, WSDC & DE Pro-Workshop rules', () => {
-  it('classifies <= 175 km non-WSDC as regional and > 175 km non-WSDC as DE Pro-Workshop', () => {
+describe('filterEvents, WSDC & Pro-Event rules', () => {
+  it('separates regional visibility (<= 175 km) from explicit Pro-Event classification (pro = true)', () => {
     expect(isRegionalEvent(SAMPLE_EVENTS[0])).toBe(true);
+    expect(isProEvent(SAMPLE_EVENTS[0])).toBe(false);
+    // Regionales Pro-Event (Hamburg 155 km): sowohl regional als auch Pro-Event, aber nicht überregional
     expect(isRegionalEvent(SAMPLE_EVENTS[2])).toBe(true);
-    expect(isDeProWorkshop(SAMPLE_EVENTS[2])).toBe(false);
-    expect(isDeProWorkshop(SAMPLE_EVENTS[3])).toBe(true);
+    expect(isProEvent(SAMPLE_EVENTS[2])).toBe(true);
+    expect(isOverregionalProEvent(SAMPLE_EVENTS[2])).toBe(false);
+    // Überregionales Pro-Event (Dresden 370 km)
+    expect(isProEvent(SAMPLE_EVENTS[3])).toBe(true);
+    expect(isOverregionalProEvent(SAMPLE_EVENTS[3])).toBe(true);
     expect(isRegionalEvent(SAMPLE_EVENTS[3])).toBe(false);
-    expect(isDeProWorkshop(SAMPLE_EVENTS[5])).toBe(false); // WSDC ist kein DE-Pro-Workshop
-    expect(getProWorkshopCount(SAMPLE_EVENTS)).toBe(2);
+    // WSDC hat Vorrang vor pro
+    expect(isProEvent({ wsdc: true, pro: true })).toBe(false);
+    expect(getProWorkshopCount(SAMPLE_EVENTS)).toBe(3);
   });
 
-  it('defaults to Hannover regional events only when WSDC and DE-Pro are off', () => {
+  it('defaults to Hannover regional events only when WSDC and Pro are off', () => {
     const res = filterEvents(SAMPLE_EVENTS, DEFAULT_FILTER_STATE);
     expect(res.map((e) => e.id)).toEqual(['han-party']);
   });
 
-  it('keeps DE Pro-Workshops (> 175 km) out of regional city pills and regional all-cities list', () => {
+  it('keeps overregional Pro-Events (> 175 km) out of regional city pills and regional all-cities list', () => {
     const state: FilterState = { ...DEFAULT_FILTER_STATE, city: 'all' };
     expect(filterEvents(SAMPLE_EVENTS, state).map((e) => e.id)).toEqual([
       'han-party',
@@ -151,7 +162,7 @@ describe('filterEvents, WSDC & DE Pro-Workshop rules', () => {
     expect(filterEvents(SAMPLE_EVENTS, state).map((e) => e.id)).toEqual(['hh-fest']);
   });
 
-  it('overlays DE Pro-Workshops in include mode regardless of local city/category/radius', () => {
+  it('overlays all Pro-Events (regional + nationwide) in include mode regardless of local city/category/radius', () => {
     const state: FilterState = {
       ...DEFAULT_FILTER_STATE,
       city: 'hannover',
@@ -161,6 +172,7 @@ describe('filterEvents, WSDC & DE Pro-Workshop rules', () => {
     };
     expect(filterEvents(SAMPLE_EVENTS, state).map((e) => e.id)).toEqual([
       'han-party',
+      'hh-fest',
       'pro-dresden',
       'pro-dus',
     ]);
@@ -171,18 +183,21 @@ describe('filterEvents, WSDC & DE Pro-Workshop rules', () => {
     ]);
   });
 
-  it('supports city and radius filtering in Nur DE-Pro mode while pausing category', () => {
+  it('includes both regional and nationwide Pro-Events in Nur Pro mode with city and radius filtering', () => {
     const state: FilterState = {
       ...DEFAULT_FILTER_STATE,
       category: 'kurs',
       proWorkshopMode: 'only',
       maxRadius: 300,
     };
-    expect(filterEvents(SAMPLE_EVENTS, state).map((e) => e.id)).toEqual(['pro-dus']);
-    expect(buildCityOptions(SAMPLE_EVENTS, state).map((c) => c.key)).toEqual(['duesseldorf']);
-    expect(getRadiusCount(SAMPLE_EVENTS, state, null)).toBe(2);
-    expect(getRadiusCount(SAMPLE_EVENTS, state, 300)).toBe(1);
-    expect(getRadiusCount(SAMPLE_EVENTS, state, 500)).toBe(2);
+    expect(filterEvents(SAMPLE_EVENTS, state).map((e) => e.id)).toEqual(['hh-fest', 'pro-dus']);
+    expect(buildCityOptions(SAMPLE_EVENTS, state).map((c) => c.key)).toEqual([
+      'duesseldorf',
+      'hamburg',
+    ]);
+    expect(getRadiusCount(SAMPLE_EVENTS, state, null)).toBe(3);
+    expect(getRadiusCount(SAMPLE_EVENTS, state, 300)).toBe(2);
+    expect(getRadiusCount(SAMPLE_EVENTS, state, 500)).toBe(3);
   });
 
   it('overlays WSDC events of selected region in include mode regardless of city/category/radius', () => {

@@ -6,7 +6,7 @@ import {
 } from './calendar.ts';
 import { CATEGORY_COLORS, LOGO_URL_CANDIDATES, NAV_ITEMS, SITE_CONFIG } from './config.ts';
 import { formatEventDateDisplay, getEventLinks, isOrganizerInLocation } from './events.ts';
-import { getCategoryLabel, isDeProWorkshop, isRegionalEvent } from './filter.ts';
+import { getCategoryLabel, isOverregionalProEvent, isProEvent, isRegionalEvent } from './filter.ts';
 import {
   formatCityDisplayName,
   isDachCountryCode,
@@ -59,9 +59,9 @@ function pickRelatedEvents(current: WcsEvent, allEvents: readonly WcsEvent[]): W
     return [...sameCountry, ...otherDach, ...otherEu].slice(0, 4);
   }
 
-  if (isDeProWorkshop(current)) {
+  if (isOverregionalProEvent(current)) {
     const proCandidates = allEvents.filter(
-      (ev) => ev.id !== current.id && isDeProWorkshop(ev) && hasEventDetailPage(ev),
+      (ev) => ev.id !== current.id && isProEvent(ev) && hasEventDetailPage(ev),
     );
     const sameCity = proCandidates.filter((ev) => ev.region === current.region);
     const otherCities = proCandidates.filter((ev) => ev.region !== current.region);
@@ -287,7 +287,8 @@ export function renderStaticEventDetailHtml(
   const cityName = formatCityDisplayName(ev.region, ev.regionLabel);
   const isDated = isDatedEvent(ev);
   const isWsdc = Boolean(ev.wsdc);
-  const isProWorkshop = isDeProWorkshop(ev);
+  const isProWorkshop = isProEvent(ev);
+  const isOverregionalPro = isOverregionalProEvent(ev);
   const isIndexable = isIndexableEventPage(ev);
   const wsdcFlag = isWsdc ? 'ja' : 'nein';
   const proFlag = isProWorkshop ? 'ja' : 'nein';
@@ -308,7 +309,7 @@ export function renderStaticEventDetailHtml(
   const badgeLabel = isWsdc
     ? '★ WSDC-Festival'
     : isProWorkshop
-      ? '★ Pro-Workshop'
+      ? '★ Pro-Event'
       : getCategoryLabel(ev.kategorie);
   const mapsPlaceUrl = buildGoogleMapsPlaceUrl(ev);
   const mapsDirUrl = buildGoogleMapsDirectionsUrl(ev);
@@ -320,12 +321,12 @@ export function renderStaticEventDetailHtml(
 
   const mapDeepLink = isWsdc
     ? `/karte/?wsdc=only&region=${wsdcScopeParam}&city=${encodeURIComponent(ev.region)}#event-${encodeURIComponent(ev.id)}`
-    : isProWorkshop
+    : isOverregionalPro
       ? `/karte/?pro=only&city=${encodeURIComponent(ev.region)}#event-${encodeURIComponent(ev.id)}`
       : `/karte/?city=${encodeURIComponent(ev.region)}#event-${encodeURIComponent(ev.id)}`;
   const calendarDeepLink = isWsdc
     ? `/?wsdc=only&region=${wsdcScopeParam}&city=${encodeURIComponent(ev.region)}#event-${encodeURIComponent(ev.id)}`
-    : isProWorkshop
+    : isOverregionalPro
       ? `/?pro=only&city=${encodeURIComponent(ev.region)}#event-${encodeURIComponent(ev.id)}`
       : `/?city=${encodeURIComponent(ev.region)}#event-${encodeURIComponent(ev.id)}`;
   const sectionCrumbHref = isWsdc
@@ -336,7 +337,7 @@ export function renderStaticEventDetailHtml(
   const sectionCrumbLabel = isWsdc
     ? 'WSDC-Festivals'
     : isProWorkshop
-      ? 'DE-Pro-Workshops'
+      ? 'Pro-Events'
       : 'Veranstaltungen';
   const sectionCrumbAbsUrl = `${SITE_CONFIG.canonicalUrl.replace(/\/$/, '')}${sectionCrumbHref}`;
 
@@ -351,7 +352,7 @@ export function renderStaticEventDetailHtml(
       : isProWorkshop
         ? ev.beschreibung
           ? `${dateDisplay} in ${ev.regionLabel || cityName}: ${ev.beschreibung}`
-          : `${ev.titel} (${dateDisplay}) in ${ev.ort || cityName} – deutschlandweiter West Coast Swing Pro-Workshop mit Karte, Route & Kalender-Export.`
+          : `${ev.titel} (${dateDisplay}) in ${ev.ort || cityName} – West Coast Swing Pro-Event mit Karte, Route & Kalender-Export.`
         : ev.beschreibung
           ? `${isDated ? dateDisplay : 'Regelmäßig'}${ev.uhrzeit ? `, ${ev.uhrzeit}` : ''} in ${cityName}: ${ev.beschreibung}`
           : `${ev.titel} (${isDated ? dateDisplay : 'laufendes Angebot'}${ev.uhrzeit ? `, ${ev.uhrzeit}` : ''}) in ${ev.ort || cityName}. West Coast Swing Termine, Kurse, Karte & Kalender für Hannover & Region.`,
@@ -420,8 +421,8 @@ export function renderStaticEventDetailHtml(
 
   const relatedHeading = isWsdc
     ? 'Weitere WSDC-Festivals'
-    : isProWorkshop
-      ? 'Weitere deutschlandweite Pro-Workshops & Termine'
+    : isOverregionalPro
+      ? 'Weitere Pro-Events & Termine'
       : 'Weitere regionale West-Coast-Swing-Termine';
   const relatedHtml =
     related.length > 0
@@ -432,7 +433,7 @@ export function renderStaticEventDetailHtml(
           .map((rel) => {
             const relPath = getEventDetailPath(rel) || '/#veranstaltungen';
             const relCity = formatCityDisplayName(rel.region, rel.regionLabel);
-            const relIsPro = isDeProWorkshop(rel);
+            const relIsPro = isProEvent(rel);
             const relWsdcFlag = rel.wsdc ? 'ja' : 'nein';
             const relProFlag = relIsPro ? 'ja' : 'nein';
             const relClass = rel.wsdc

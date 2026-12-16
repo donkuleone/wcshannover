@@ -147,4 +147,21 @@ describe('event parser and helpers', () => {
     ).toBe(false);
     expect(isOrganizerInLocation('', 'Hannover')).toBe(false);
   });
+
+  it('parses optional column W (pro) and prioritizes wsdc over pro', () => {
+    const rows = [
+      [...HEADER, 'pro'],
+      ['aktiv', '2027-04-17', '2027-04-18', '', 'Dance Dates Hannover', 'workshop', 'hannover', 'Hannover · 0 km', 'Hannover', 'Dance Dates', '', '', '', 'pro-reg', '', '', '', '', 'DE', '', '', '', 'ja'],
+      ['aktiv', '2027-05-01', '2027-05-03', '', 'WSDC Event mit versehentlichem pro', 'festival', 'berlin', 'Berlin · ~285 km', 'Berlin', 'WSDC', '', '', '', 'wsdc-both', '', 'ja', '', '', 'DE', '', '', '', 'ja'],
+    ];
+
+    const events = parseRowsToEvents(rows, { todayIso: '2026-12-14' });
+    expect(events).toHaveLength(2);
+    expect(events[0].id).toBe('pro-reg');
+    expect(events[0].pro).toBe(true);
+    expect(events[0].wsdc).toBe(false);
+    expect(events[1].id).toBe('wsdc-both');
+    expect(events[1].wsdc).toBe(true);
+    expect(events[1].pro).toBe(false);
+  });
 });

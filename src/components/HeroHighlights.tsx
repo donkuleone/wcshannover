@@ -3,7 +3,7 @@ import { trackUmamiEvent } from '../lib/analytics.ts';
 import { buildGoogleMapsDirectionsUrl, buildGoogleMapsPlaceUrl } from '../lib/calendar.ts';
 import { CATEGORY_COLORS } from '../lib/config.ts';
 import { formatEventDateDisplay, getEventLinks } from '../lib/events.ts';
-import { getCategoryLabel, isDeProWorkshop } from '../lib/filter.ts';
+import { getCategoryLabel, isProEvent } from '../lib/filter.ts';
 import type { WcsEvent } from '../lib/types.ts';
 import type { CalendarArea } from './CalendarExportMenu.tsx';
 
@@ -17,19 +17,20 @@ interface Props {
 }
 
 function CategoryBadge({ ev }: { ev: WcsEvent }) {
+  const pro = isProEvent(ev);
   return (
     <span
       class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold text-white shrink-0"
-      style={{ backgroundColor: CATEGORY_COLORS[ev.kategorie] }}
+      style={{ backgroundColor: pro ? CATEGORY_COLORS.proWorkshop : CATEGORY_COLORS[ev.kategorie] }}
     >
-      {getCategoryLabel(ev.kategorie)}
+      {pro ? '★ Pro-Event' : getCategoryLabel(ev.kategorie)}
     </span>
   );
 }
 
 function HighlightGeoActions({ ev }: { ev: WcsEvent }) {
   const wsdcFlag = ev.wsdc ? 'ja' : 'nein';
-  const proFlag = isDeProWorkshop(ev) ? 'ja' : 'nein';
+  const proFlag = isProEvent(ev) ? 'ja' : 'nein';
   const mapsPlaceUrl = buildGoogleMapsPlaceUrl(ev);
   const mapsDirUrl = buildGoogleMapsDirectionsUrl(ev);
   const pillClass =
@@ -107,7 +108,7 @@ function ActionRow({
 }) {
   const links = getEventLinks(ev);
   const wsdcFlag = ev.wsdc ? 'ja' : 'nein';
-  const proFlag = isDeProWorkshop(ev) ? 'ja' : 'nein';
+  const proFlag = isProEvent(ev) ? 'ja' : 'nein';
   const track = (typ: 'quelle' | 'website' | 'anmeldung') =>
     trackUmamiEvent('Event-Link', { typ, bereich: 'Highlight', wsdc: wsdcFlag, pro: proFlag });
   return (

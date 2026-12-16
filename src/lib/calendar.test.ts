@@ -29,6 +29,7 @@ const BASE_EVENT: WcsEvent = {
   beschreibung: 'Tolles Festival',
   hinzugefuegt_am: '2026-12-14',
   wsdc: false,
+  pro: false,
   website: 'https://hamburgswing.example.com',
   anmeldung: 'https://tickets.example.com',
   wiederholung: '',

@@ -14,7 +14,7 @@ import {
   getTodayIso,
   pad2,
 } from '../lib/events.ts';
-import { getCategoryLabel, getEventDateSpan, isDeProWorkshop } from '../lib/filter.ts';
+import { getCategoryLabel, getEventDateSpan, isProEvent } from '../lib/filter.ts';
 import { formatCityDisplayName } from '../lib/geo.ts';
 import type { WcsEvent } from '../lib/types.ts';
 import type { CalendarArea } from './CalendarExportMenu.tsx';
@@ -356,7 +356,7 @@ export function MonthCalendar({
     for (const ev of events) {
       const span = getEventDateSpan(ev);
       if (span.length === 0) continue;
-      const isPro = isDeProWorkshop(ev);
+      const isPro = isProEvent(ev);
       const color = ev.wsdc
         ? CATEGORY_COLORS.wsdc
         : isPro
@@ -395,7 +395,7 @@ export function MonthCalendar({
   }, [dayMap, monthPrefix]);
 
   const hasAnyWsdc = useMemo(() => events.some((ev) => ev.wsdc), [events]);
-  const hasAnyProWorkshop = useMemo(() => events.some((ev) => isDeProWorkshop(ev)), [events]);
+  const hasAnyProWorkshop = useMemo(() => events.some((ev) => isProEvent(ev)), [events]);
 
   const firstOfMonth = new Date(viewYear, viewMonth, 1);
   const startOffset = (firstOfMonth.getDay() + 6) % 7; // Montag = 0
@@ -587,7 +587,7 @@ export function MonthCalendar({
                         class="w-2 h-2 rounded-full shrink-0"
                         style={{ backgroundColor: CATEGORY_COLORS.proWorkshop }}
                       />
-                      <span>★ Pro-Workshop</span>
+                      <span>★ Pro-Event</span>
                     </span>
                   )}
                 </div>
@@ -700,7 +700,7 @@ export function MonthCalendar({
                         class="w-2 h-2 rounded-full shrink-0"
                         style={{ backgroundColor: CATEGORY_COLORS.proWorkshop }}
                       />
-                      <span>★ Pro-Workshop</span>
+                      <span>★ Pro-Event</span>
                     </span>
                   )}
                 </div>
@@ -891,7 +891,7 @@ export function MonthCalendar({
                       {hasEvents && (
                         <div class="hidden sm:flex flex-col gap-1 mt-0.5 min-w-0">
                           {visibleChips.map((ev) => {
-                            const isPro = isDeProWorkshop(ev);
+                            const isPro = isProEvent(ev);
                             const chipColor = ev.wsdc
                               ? CATEGORY_COLORS.wsdc
                               : isPro
@@ -992,7 +992,7 @@ export function MonthCalendar({
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                   {previewEvents.map((ev) => {
-                    const isPro = isDeProWorkshop(ev);
+                    const isPro = isProEvent(ev);
                     const badgeColor = ev.wsdc
                       ? CATEGORY_COLORS.wsdc
                       : isPro
@@ -1001,7 +1001,7 @@ export function MonthCalendar({
                     const badgeLabel = ev.wsdc
                       ? '★ WSDC-Festival'
                       : isPro
-                        ? '★ Pro-Workshop'
+                        ? '★ Pro-Event'
                         : getCategoryLabel(ev.kategorie);
                     const links = getEventLinks(ev);
                     const wsdcFlag = ev.wsdc ? 'ja' : 'nein';

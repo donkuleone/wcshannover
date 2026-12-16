@@ -305,6 +305,7 @@ async function main() {
 
   const regionalCount = events.filter((ev) => !ev.wsdc).length;
   const wsdcCount = events.filter((ev) => ev.wsdc).length;
+  const proCount = events.filter((ev) => !ev.wsdc && ev.pro).length;
 
   const diff = diffEvents(previousEvents, events, todayIso);
   const eventsSerializedChanged =
@@ -341,6 +342,7 @@ async function main() {
       total: events.length,
       regional: regionalCount,
       wsdc: wsdcCount,
+      pro: proCount,
       added: diff.added.length,
       updated: diff.updated.length,
       removed: diff.removed.length,
@@ -355,7 +357,7 @@ async function main() {
   };
 
   console.log(
-    `✓ Sync fertig: ${events.length} aktive Termine (${regionalCount} regional, ${wsdcCount} WSDC) · ${nominatimCalls} neue Nominatim-Abfragen`,
+    `✓ Sync fertig: ${events.length} aktive Termine (${regionalCount} regional, ${wsdcCount} WSDC, ${proCount} Pro-Events) · ${nominatimCalls} neue Nominatim-Abfragen`,
   );
   console.log(`→ Diff: ${oneLineSummary}`);
 
@@ -386,6 +388,7 @@ async function main() {
       count: events.length,
       regionalCount,
       wsdcCount,
+      proCount,
       events,
     };
     await fs.mkdir(path.dirname(args.outputPath), { recursive: true });

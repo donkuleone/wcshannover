@@ -7,7 +7,7 @@ import {
   getEventLinks,
   isOrganizerInLocation,
 } from '../lib/events.ts';
-import { getCategoryLabel, isDeProWorkshop } from '../lib/filter.ts';
+import { getCategoryLabel, isProEvent } from '../lib/filter.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
 import { buildEventPermalink, shareEvent } from '../lib/share.ts';
 import type { WcsEvent } from '../lib/types.ts';
@@ -162,7 +162,7 @@ export function EventCard({
 }: EventCardProps) {
   const links = getEventLinks(event);
   const wsdcFlag = event.wsdc ? 'ja' : 'nein';
-  const isProWorkshop = isDeProWorkshop(event);
+  const isProWorkshop = isProEvent(event);
   const proFlag = isProWorkshop ? 'ja' : 'nein';
   const badgeColor = event.wsdc
     ? CATEGORY_COLORS.wsdc
@@ -172,7 +172,7 @@ export function EventCard({
   const badgeLabel = event.wsdc
     ? '★ WSDC-Festival'
     : isProWorkshop
-      ? '★ Pro-Workshop'
+      ? '★ Pro-Event'
       : getCategoryLabel(event.kategorie);
 
   const mapsPlaceUrl = buildGoogleMapsPlaceUrl(event);

@@ -36,6 +36,7 @@ function makeEvent(overrides: Partial<WcsEvent> = {}): WcsEvent {
     beschreibung: 'Gemütliche West Coast Swing Party in Hannover.',
     hinzugefuegt_am: '2026-12-01',
     wsdc: false,
+    pro: false,
     website: 'https://example.com/party',
     anmeldung: 'https://example.com/register',
     wiederholung: '',
@@ -231,10 +232,11 @@ describe('seo helpers (Paket 2 + WSDC Option 2)', () => {
     expect(htmlEu).toContain('/karte/?wsdc=only&amp;region=eu&amp;city=paris#event-wsdc-fr-1');
   });
 
-  it('renders DE Pro-Workshop (> 175 km) detail HTML with index, teal Pro-Workshop badge, and pro=only deep links', () => {
+  it('renders Pro-Event detail HTML with index, teal ★ Pro-Event badge, and appropriate deep links', () => {
     const proDresden = makeEvent({
       id: 'pro-dd-1',
       wsdc: false,
+      pro: true,
       kategorie: 'workshop',
       titel: 'Oster-Intensive Dresden',
       datum: '2027-03-26',
@@ -248,7 +250,7 @@ describe('seo helpers (Paket 2 + WSDC Option 2)', () => {
 
     const htmlPro = renderStaticEventDetailHtml(proDresden, [proDresden]);
     expect(htmlPro).toContain('<meta name="robots" content="index, follow" />');
-    expect(htmlPro).toContain('★ Pro-Workshop');
+    expect(htmlPro).toContain('★ Pro-Event');
     expect(htmlPro).toContain('class="card card-pro"');
     expect(htmlPro).toContain('class="meta-value meta-value-date"');
     expect(htmlPro).toContain('.meta-value-date { font-weight: 700; color: var(--pink); }');
@@ -257,7 +259,27 @@ describe('seo helpers (Paket 2 + WSDC Option 2)', () => {
     expect(htmlPro).toContain('data-umami-event-titel="Oster-Intensive Dresden"');
     expect(htmlPro).toContain('/karte/?pro=only&amp;city=dresden#event-pro-dd-1');
     expect(htmlPro).toContain('/?pro=only&amp;city=dresden#event-pro-dd-1');
-    expect(htmlPro).toContain('DE-Pro-Workshops');
+    expect(htmlPro).toContain('Pro-Events');
+
+    // Regionales Pro-Event (<= 175 km): trägt ★ Pro-Event, verlinkt aber auf die regionale Ansicht
+    const proHannover = makeEvent({
+      id: 'pro-han-1',
+      wsdc: false,
+      pro: true,
+      kategorie: 'workshop',
+      titel: 'Dance Dates Weekend Hannover',
+      datum: '2027-04-17',
+      endDatum: '2027-04-18',
+      region: 'hannover',
+      regionLabel: 'Hannover · 0 km',
+      distanceKm: 0,
+      countryCode: 'DE',
+    });
+    const htmlRegionalPro = renderStaticEventDetailHtml(proHannover, [proHannover]);
+    expect(htmlRegionalPro).toContain('★ Pro-Event');
+    expect(htmlRegionalPro).toContain('class="card card-pro"');
+    expect(htmlRegionalPro).toContain('/karte/?city=hannover#event-pro-han-1');
+    expect(htmlRegionalPro).toContain('/?city=hannover#event-pro-han-1');
     expect(htmlPro).toContain('class="brand-logo" data-logo-variant="header-subpage"');
     expect(htmlPro).toContain('rgba(232, 62, 140, 0.3)');
     expect(htmlPro).toContain('object-fit: cover');

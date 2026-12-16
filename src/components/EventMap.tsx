@@ -8,7 +8,9 @@ import {
   REGIONAL_RADIUS_KM,
   eventMatchesWsdcRegion,
   getCategoryLabel,
-  isDeProWorkshop,
+  isOverregionalProEvent,
+  isProEvent,
+  isRegionalEvent,
   type FilterState,
 } from '../lib/filter.ts';
 import {
@@ -55,7 +57,7 @@ function escapeHtml(str: string): string {
 function buildPopupEventRowHtml(ev: WcsEvent, isMuted: boolean, isMulti: boolean): string {
   const links = getEventLinks(ev);
   const wsdcFlag = ev.wsdc ? 'ja' : 'nein';
-  const isProWorkshop = isDeProWorkshop(ev);
+  const isProWorkshop = isProEvent(ev);
   const proFlag = isProWorkshop ? 'ja' : 'nein';
   const badgeColor = ev.wsdc
     ? CATEGORY_COLORS.wsdc
@@ -65,7 +67,7 @@ function buildPopupEventRowHtml(ev: WcsEvent, isMuted: boolean, isMulti: boolean
   const badgeText = ev.wsdc
     ? '★ WSDC-Festival'
     : isProWorkshop
-      ? '★ Pro-Workshop'
+      ? '★ Pro-Event'
       : getCategoryLabel(ev.kategorie);
   const mapsUrl = buildGoogleMapsPlaceUrl(ev);
   const routeUrl = buildGoogleMapsDirectionsUrl(ev);
@@ -172,10 +174,10 @@ export function EventMap({
         if (filterState.wsdcMode === 'off') return false;
         return eventMatchesWsdcRegion(ev, filterState.wsdcRegion);
       }
-      if (isDeProWorkshop(ev)) {
+      if (isOverregionalProEvent(ev)) {
         return filterState.proWorkshopMode !== 'off';
       }
-      return true;
+      return isRegionalEvent(ev);
     });
   }, [events, filterState.wsdcMode, filterState.wsdcRegion, filterState.proWorkshopMode]);
 
@@ -361,8 +363,8 @@ export function EventMap({
       const hasMatched = group.matchedEvents.length > 0;
       const activeEvents = hasMatched ? group.matchedEvents : group.mutedEvents;
       const primary = activeEvents[0];
-      const primaryIsPro = isDeProWorkshop(primary);
-      const allStarred = activeEvents.every((e) => e.wsdc || isDeProWorkshop(e));
+      const primaryIsPro = isProEvent(primary);
+      const allStarred = activeEvents.every((e) => e.wsdc || isProEvent(e));
       const pinColor = primary.wsdc
         ? CATEGORY_COLORS.wsdc
         : primaryIsPro
@@ -460,7 +462,7 @@ export function EventMap({
     return () => window.cancelAnimationFrame(rafId);
   }, [focusRequest]);
 
-  const handleQuickZoom = (scope: 'Hannover' | 'Region' | 'WSDC' | 'DE-Pro') => {
+  const handleQuickZoom = (scope: 'Hannover' | 'Region' | 'WSDC' | 'Pro') => {
     const map = mapInstanceRef.current;
     if (!map) return;
     trackUmamiEvent('Karte: Ansicht', { aktion: scope });
@@ -473,11 +475,11 @@ export function EventMap({
     const targets =
       scope === 'WSDC'
         ? pinGroups.filter((g) => g.matchedEvents.some((e) => e.wsdc) || g.mutedEvents.some((e) => e.wsdc))
-        : scope === 'DE-Pro'
+        : scope === 'Pro'
           ? pinGroups.filter(
               (g) =>
-                g.matchedEvents.some((e) => isDeProWorkshop(e)) ||
-                g.mutedEvents.some((e) => isDeProWorkshop(e)),
+                g.matchedEvents.some((e) => isProEvent(e)) ||
+                g.mutedEvents.some((e) => isProEvent(e)),
             )
           : pinGroups.filter((g) => g.distanceKm <= REGIONAL_RADIUS_KM);
 
@@ -576,10 +578,10 @@ export function EventMap({
                 {filterState.proWorkshopMode !== 'off' && (
                   <button
                     type="button"
-                    onClick={() => handleQuickZoom('DE-Pro')}
+                    onClick={() => handleQuickZoom('Pro')}
                     class="min-h-[36px] px-3 py-1.5 rounded-xl bg-teal-500/15 border border-teal-500/50 text-teal-700 dark:text-teal-300 hover:bg-teal-500/25 cursor-pointer"
                   >
-                    ★ DE-Pro
+                    ★ Pro
                   </button>
                 )}
               </div>
@@ -653,10 +655,10 @@ export function EventMap({
                 {filterState.proWorkshopMode !== 'off' && (
                   <button
                     type="button"
-                    onClick={() => handleQuickZoom('DE-Pro')}
+                    onClick={() => handleQuickZoom('Pro')}
                     class="px-2.5 py-1 rounded-lg bg-teal-500/15 border border-teal-500/50 text-teal-700 dark:text-teal-300 hover:bg-teal-500/25 cursor-pointer"
                   >
-                    ★ DE-Pro
+                    ★ Pro
                   </button>
                 )}
               </div>

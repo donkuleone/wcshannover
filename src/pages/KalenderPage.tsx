@@ -16,7 +16,7 @@ import {
   RESET_FILTER_STATE,
   filterEvents,
   getClubOptions,
-  isDeProWorkshop,
+  isProEvent,
   type FilterState,
 } from '../lib/filter.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
@@ -256,7 +256,7 @@ export function KalenderPage() {
                         isHighlighted={false}
                         isOverlayWsdc={filterState.wsdcMode === 'include' && ev.wsdc}
                         isOverlayProWorkshop={
-                          filterState.proWorkshopMode === 'include' && isDeProWorkshop(ev)
+                          filterState.proWorkshopMode === 'include' && isProEvent(ev)
                         }
                         onOpenCalendarMenu={handleOpenCalendarMenu}
                         onFocusOnMap={handleFocusOnMap}

@@ -43,7 +43,7 @@ const WSDC_MODES: ReadonlyArray<{ key: WsdcMode; label: string }> = [
 const PRO_WORKSHOP_MODES: ReadonlyArray<{ key: ProWorkshopMode; label: string }> = [
   { key: 'off', label: 'Aus' },
   { key: 'include', label: '+ Einblenden' },
-  { key: 'only', label: 'Nur DE' },
+  { key: 'only', label: 'Nur Pro' },
 ];
 
 const WSDC_REGIONS: ReadonlyArray<{ key: WsdcRegion; label: string }> = [
@@ -138,7 +138,7 @@ export function EventsFilterBar({
   const allCitiesLabel = isWsdcOnly
     ? 'Alle WSDC-Orte'
     : isProOnly
-      ? 'Alle DE-Workshop-Orte'
+      ? 'Alle Pro-Orte'
       : 'Alle Städte';
 
   return (
@@ -302,14 +302,14 @@ export function EventsFilterBar({
               })}
             </div>
 
-            {/* 3-Stufen DE-Pro-Workshops-Steuerung (> 175 km, WSDC Advanced+) */}
+            {/* 3-Stufen Pro-Events-Steuerung (WSDC Advanced/All-Star/Champion – regional & DE-weit) */}
             <div
               id="pro-workshop-mode-control"
-              title="Deutschlandweite Pro-Workshops & Intensives (> 175 km, WSDC Advanced+)"
+              title="Pro-Events mit Gast-Trainer:innen (WSDC Advanced/All-Star/Champion – regional & deutschlandweit)"
               class="inline-flex flex-wrap items-center gap-1 p-1 rounded-2xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 max-w-full"
             >
               <span class="px-2 text-[11px] font-extrabold text-teal-700 dark:text-teal-300">
-                ★ DE-Pro{!loading && proWorkshopCount > 0 ? ` (${proWorkshopCount})` : ''}:
+                ★ Pro{!loading && proWorkshopCount > 0 ? ` (${proWorkshopCount})` : ''}:
               </span>
               {PRO_WORKSHOP_MODES.map((m) => {
                 const active = state.proWorkshopMode === m.key;
@@ -393,7 +393,7 @@ export function EventsFilterBar({
           </div>
         )}
 
-        {/* Petrol-farbene DE-Pro-Workshops-Kontextleiste (bei + Einblenden oder Nur DE) */}
+        {/* Petrol-farbene Pro-Events-Kontextleiste (bei + Einblenden oder Nur Pro) */}
         {state.proWorkshopMode !== 'off' && (
           <div
             id="pro-workshop-mode-hint"
@@ -402,8 +402,8 @@ export function EventsFilterBar({
             <div class="flex flex-wrap items-center gap-2">
               <span class="font-bold text-teal-800 dark:text-teal-200">
                 {isProOnly
-                  ? `Nur deutschlandweite Pro-Workshops (> 175 km, WSDC Advanced+ · ${proWorkshopCount} aktiv, Kategoriefilter pausiert)`
-                  : `DE-Pro-Workshops (> 175 km, WSDC Advanced+) als Planungs-Overlay eingeblendet (${proWorkshopCount})`}
+                  ? `Alle Pro-Events (regional & deutschlandweit, WSDC Advanced+ · ${proWorkshopCount} aktiv, Kategoriefilter pausiert)`
+                  : `Pro-Events (regional & deutschlandweit, WSDC Advanced+) als Planungs-Overlay eingeblendet (${proWorkshopCount})`}
               </span>
             </div>
 
@@ -429,7 +429,7 @@ export function EventsFilterBar({
                 isWsdcOnly
                   ? 'WSDC-Ort wählen'
                   : isProOnly
-                    ? 'DE-Workshop-Ort wählen'
+                    ? 'Pro-Event-Ort wählen'
                     : 'Stadt wählen'
               }
               value={activeCityKey}

@@ -28,6 +28,7 @@ function makeEvent(overrides: Partial<WcsEvent> = {}): WcsEvent {
     beschreibung: 'Monatliche Party.',
     hinzugefuegt_am: '2026-05-01',
     wsdc: false,
+    pro: false,
     website: 'https://example.org',
     anmeldung: '',
     wiederholung: '',

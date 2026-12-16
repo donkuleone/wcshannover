@@ -85,6 +85,11 @@ export function parseWsdcFlag(raw: unknown): boolean {
   return ['ja', 'yes', 'true', '1', 'x', 'wsdc'].includes(val);
 }
 
+export function parseProFlag(raw: unknown): boolean {
+  const val = String(raw ?? '').trim().toLowerCase();
+  return ['ja', 'yes', 'true', '1', 'x', 'pro'].includes(val);
+}
+
 export function parseEventEndDate(startIso: string, uhrzeitStr: string): string {
   if (!startIso || !uhrzeitStr) return '';
   const startParts = startIso.split('-').map(Number);
@@ -181,8 +186,8 @@ export interface ParseRowsOptions {
 }
 
 /**
- * Parst Tabellenzeilen (exakt 18 Basisspalten A–R plus optionale Phase-3-Spalten S–V:
- * land, lat, lng, wiederholung) in typisierte, gefilterte und sortierte WcsEvent-Einträge.
+ * Parst Tabellenzeilen (exakt 18 Basisspalten A–R plus optionale v2-Spalten S–W:
+ * land, lat, lng, wiederholung, pro) in typisierte, gefilterte und sortierte WcsEvent-Einträge.
  */
 export function parseRowsToEvents(
   rawRows: unknown[][],
@@ -216,6 +221,7 @@ export function parseRowsToEvents(
     lat: -1,
     lng: -1,
     wiederholung: -1,
+    pro: -1,
   };
 
   const firstRowNormalized = rawRows[0].map((cell) => normalizeKey(cell));
@@ -258,6 +264,7 @@ export function parseRowsToEvents(
       lat: findColAny(['lat', 'latitude', 'breitengrad'], -1),
       lng: findColAny(['lng', 'lon', 'longitude', 'laengengrad'], -1),
       wiederholung: findColAny(['wiederholung', 'recurrence', 'rhythmus'], -1),
+      pro: findColAny(['pro', 'proevent', 'proworkshop', 'proevents'], -1),
     };
   }
 
@@ -301,6 +308,7 @@ export function parseRowsToEvents(
     const id = String(row[colMap.id] ?? `row-${i}`).trim() || `row-${i}`;
     const hinzugefuegt_am = String(row[colMap.hinzugefuegt_am] ?? '').trim();
     const wsdc = parseWsdcFlag(row[colMap.wsdc]);
+    const pro = !wsdc && (colMap.pro >= 0 ? parseProFlag(row[colMap.pro]) : false);
     const explicitCountry = colMap.land >= 0 ? String(row[colMap.land] ?? '').trim() : '';
     const countryCode = detectEventCountryCode(regionKey, rawRegionLabel, ort, explicitCountry);
     const website = String(row[colMap.website] ?? '').trim();
@@ -332,6 +340,7 @@ export function parseRowsToEvents(
       beschreibung,
       hinzugefuegt_am,
       wsdc,
+      pro,
       website,
       anmeldung,
       wiederholung,

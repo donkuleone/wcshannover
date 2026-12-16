@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-16T18:10:24.188Z",
+  "generatedAt": "2026-12-16T18:25:49.667Z",
   "todayIso": "2026-12-16",
   "count": 253,
   "regionalCount": 178,
@@ -2266,7 +2266,6 @@
       "wsdc": false,
       "pro": true,
       "trainer": "Florian Hamm, Lotte Meier, Hanna Junk, Jérôme Speck, Hélène & Matt, Veronika & Yuliy",
-      "ticketStatus": "Verfügbar",
       "locationDetails": "Zentrale Innenstadt-Lage | Bar & zubuchbare Wasserflat",
       "website": "https://tanzschule-tanzraum.de/events/carnival-swing-2027/",
       "anmeldung": "https://www.tickettailor.com/events/tanzschuletanzraum/2060010",
@@ -3316,7 +3315,6 @@
       "hinzugefuegt_am": "2026-12-14 15:16",
       "wsdc": true,
       "pro": false,
-      "ticketStatus": "Verfügbar",
       "locationDetails": "Moderne Event-Halle | Partnerhotel 10 Min. zu Fuß",
       "website": "https://franconian-swing-project.de/",
       "anmeldung": "https://franconian-swing-project.de/registration/",

@@ -167,6 +167,18 @@ export function HeroSection({
 
               <button
                 type="button"
+                id="open-whatsapp-modal-hero"
+                onClick={() => {
+                  trackUmamiEvent('WhatsApp-Beitritt öffnen');
+                  onOpenWhatsAppModal?.();
+                }}
+                class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-colors cursor-pointer"
+              >
+                <span>WhatsApp-Community</span>
+              </button>
+
+              <button
+                type="button"
                 id="open-calendar-subscribe-hero"
                 onClick={() => {
                   trackUmamiEvent('Kalender: Abo-Modal', { position: 'Hero' });
@@ -189,18 +201,6 @@ export function HeroSection({
                   />
                 </svg>
                 <span>Kalender abonnieren</span>
-              </button>
-
-              <button
-                type="button"
-                id="open-whatsapp-modal-hero"
-                onClick={() => {
-                  trackUmamiEvent('WhatsApp-Beitritt öffnen');
-                  onOpenWhatsAppModal?.();
-                }}
-                class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-colors cursor-pointer"
-              >
-                <span>WhatsApp-Community</span>
               </button>
 
               <a

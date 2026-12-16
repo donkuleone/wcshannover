@@ -25,9 +25,11 @@ export interface EventLinks {
   infoUrl: string;
 }
 
+export type VisibleEventStatus = 'aktiv' | 'manuell';
+
 export interface WcsEvent {
   id: string;
-  status: 'aktiv';
+  status: VisibleEventStatus;
   datum: string;
   endDatum: string;
   uhrzeit: string;

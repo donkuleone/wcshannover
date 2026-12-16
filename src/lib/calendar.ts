@@ -67,17 +67,21 @@ export function buildCalendarPayload(ev: WcsEvent, now = new Date()): CalendarPa
   let baseDate: Date;
   let rrule = '';
 
-  if (ev.datum) {
+  const wd = detectWeekdayRule(ev.wiederholung, ev.uhrzeit);
+  const hasExplicitRecurrence = Boolean(ev.wiederholung && wd);
+  const todayIso = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
+
+  if (ev.datum && (!hasExplicitRecurrence || ev.datum >= todayIso)) {
     const [y, m, d] = ev.datum.split('-').map(Number);
     baseDate = new Date(y, m - 1, d);
-  } else {
-    const wd = detectWeekdayRule(ev.wiederholung, ev.uhrzeit);
-    if (wd) {
-      baseDate = getNextOccurrenceDate(wd.jsDay, now);
+    if (hasExplicitRecurrence && wd) {
       rrule = `RRULE:FREQ=WEEKLY;BYDAY=${wd.rrule}`;
-    } else {
-      baseDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     }
+  } else if (wd) {
+    baseDate = getNextOccurrenceDate(wd.jsDay, now);
+    rrule = `RRULE:FREQ=WEEKLY;BYDAY=${wd.rrule}`;
+  } else {
+    baseDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   }
 
   const endDate = new Date(baseDate.getTime());

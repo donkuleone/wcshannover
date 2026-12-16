@@ -151,6 +151,18 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/2027-01-12-west-coast-swing-level-3-fortlaufend-hannover-ft4vym/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-01-12-west-coast-swing-level-4-fortlaufend-hannover-tfl30e/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/2027-01-13-wcs-level-3-einstiegstermin-garbsen-nb94iv/</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>

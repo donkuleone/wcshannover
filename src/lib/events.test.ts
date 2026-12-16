@@ -182,4 +182,23 @@ describe('event parser and helpers', () => {
     expect(ok.lng).toBe(7.722);
     expect(ok.coordSource).toBe('sheet');
   });
+
+  it('includes status "manuell" as visible, keeps "noinfo" hidden, and preserves recurring courses after start date', () => {
+    const rows = [
+      HEADER,
+      ['manuell', '2027-01-12', '', 'Dienstags, 19:00 – 20:00 Uhr', 'WCS Level 3 (TSC)', 'kurs', 'hannover', 'Hannover · 0 km', 'TSC in Hannover', 'TSC', '', '', '', 'tsc-l3', '', '', '', '', 'DE', '', '', 'Dienstags'],
+      ['noinfo', '2027-01-24', '', '18:00', 'Hidden NoInfo Social', 'party', 'hannover', 'Hannover · 0 km', 'Hannover', 'Org', '', '', '', 'noinfo-1', '', '', '', '', 'DE', '', '', ''],
+      ['manuell', '2027-01-12', '2027-02-01', 'Dienstags, 20:00 – 21:00 Uhr', 'Befristeter Kurs', 'kurs', 'hannover', 'Hannover · 0 km', 'TSC', 'TSC', '', '', '', 'tsc-ended', '', '', '', '', 'DE', '', '', 'Dienstags'],
+    ];
+
+    // Vor Startdatum: alle aktiven/manuellen sichtbar, noinfo ausgeblendet
+    const beforeStart = parseRowsToEvents(rows, { todayIso: '2026-12-16' });
+    expect(beforeStart.map((e) => e.id)).toEqual(['tsc-ended', 'tsc-l3']);
+    expect(beforeStart[1].status).toBe('manuell');
+    expect(formatEventDateDisplay(beforeStart[1])).toBe('Ab Di. 12.01.2027 · regelmäßig');
+
+    // Nach Startdatum (und nach endDatum des befristeten Kurses): unbefristeter Kurs bleibt sichtbar!
+    const afterStart = parseRowsToEvents(rows, { todayIso: '2027-03-01' });
+    expect(afterStart.map((e) => e.id)).toEqual(['tsc-l3']);
+  });
 });

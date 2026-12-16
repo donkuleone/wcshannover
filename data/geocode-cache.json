@@ -502,5 +502,11 @@
     "lng": null,
     "query": "Tanzwerk 101, Pfingstweidstrasse 101, 8005 Zürich",
     "updatedAt": "2026-12-15"
+  },
+  "hannover|tsc in hannover e.v., lilienthalstraße 2, 30179 hannover": {
+    "lat": 52.417122,
+    "lng": 9.737172,
+    "query": "Lilienthalstraße 2, 30179 Hannover",
+    "updatedAt": "2026-12-16"
   }
 }

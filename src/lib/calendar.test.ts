@@ -79,6 +79,21 @@ describe('calendar export & CSV helpers', () => {
     expect(headerLine.split(';')).toEqual([...CSV_HEADERS]);
     expect(CSV_HEADERS).toHaveLength(18);
   });
+
+  it('keeps RRULE and uses start date as DTSTART when recurring event has future datum', () => {
+    const recurringWithStart: WcsEvent = {
+      ...BASE_EVENT,
+      id: 'kurs-hannover-tsc-l3',
+      datum: '2027-01-12',
+      endDatum: '',
+      uhrzeit: 'Dienstags, 19:00 – 20:00 Uhr',
+      wiederholung: 'Dienstags',
+    };
+    const payload = buildCalendarPayload(recurringWithStart, new Date(2026, 11, 16));
+    expect(payload.dtStart).toBe('20270112T190000');
+    expect(payload.dtEnd).toBe('20270112T200000');
+    expect(payload.rrule).toBe('RRULE:FREQ=WEEKLY;BYDAY=TU');
+  });
 });
 
 describe('calendar swipe gesture helpers', () => {

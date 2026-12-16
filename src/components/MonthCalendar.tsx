@@ -14,7 +14,7 @@ import {
   getTodayIso,
   pad2,
 } from '../lib/events.ts';
-import { getCategoryLabel, getEventDateSpan, isProEvent } from '../lib/filter.ts';
+import { getCategoryLabel, getEventDatesInMonth, isProEvent } from '../lib/filter.ts';
 import { formatCityDisplayName } from '../lib/geo.ts';
 import type { WcsEvent } from '../lib/types.ts';
 import type { CalendarArea } from './CalendarExportMenu.tsx';
@@ -295,7 +295,7 @@ export function MonthCalendar({
 
     const currentPrefix = `${viewYear}-${pad2(viewMonth + 1)}-`;
     const hasEventInCurrentMonth = events.some((ev) =>
-      getEventDateSpan(ev).some((d) => d.startsWith(currentPrefix)),
+      getEventDatesInMonth(ev, viewYear, viewMonth, todayIso).some((d) => d.startsWith(currentPrefix)),
     );
     if (hasEventInCurrentMonth) return;
 
@@ -350,11 +350,11 @@ export function MonthCalendar({
     };
   }, [expanded, onCloseCalendarMenu, stepMonth]);
 
-  // Events pro Tag abbilden (inkl. Mehrtages-Spannen)
+  // Events pro Tag abbilden (inkl. Mehrtages-Spannen & wiederkehrender Kurse ab Startdatum)
   const dayMap = useMemo(() => {
     const map = new Map<string, DayCellInfo>();
     for (const ev of events) {
-      const span = getEventDateSpan(ev);
+      const span = getEventDatesInMonth(ev, viewYear, viewMonth, todayIso);
       if (span.length === 0) continue;
       const isPro = isProEvent(ev);
       const color = ev.wsdc
@@ -381,7 +381,7 @@ export function MonthCalendar({
       }
     }
     return map;
-  }, [events]);
+  }, [events, viewYear, viewMonth, todayIso]);
 
   const monthPrefix = `${viewYear}-${pad2(viewMonth + 1)}-`;
 

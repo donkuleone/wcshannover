@@ -6,12 +6,14 @@ import {
   filterEvents,
   getClubOptions,
   getEventDateSpan,
+  getEventDatesInMonth,
   getProWorkshopCount,
   getRadiusCount,
   getWsdcRegionCounts,
   isOverregionalProEvent,
   isProEvent,
   isRegionalEvent,
+  parseRecurrenceRule,
   type FilterState,
 } from './filter.ts';
 import { buildFilterSearch, readFilterStateFromSearch } from './urlState.ts';
@@ -306,5 +308,48 @@ describe('urlState serialization & parsing', () => {
     const conflict = readFilterStateFromSearch('?wsdc=only&pro=only');
     expect(conflict.wsdcMode).toBe('only');
     expect(conflict.proWorkshopMode).toBe('off');
+  });
+
+  it('expands recurring courses in MonthCalendar starting from their start date (datum)', () => {
+    const tscCourse = makeEvent({
+      id: 'kurs-hannover-tsc-l3',
+      datum: '2027-01-12',
+      endDatum: '',
+      wiederholung: 'Dienstags',
+    });
+
+    expect(parseRecurrenceRule('Dienstags')).toEqual({ kind: 'weekly', jsDays: [2] });
+    expect(parseRecurrenceRule('Montags & Mittwochs')).toEqual({ kind: 'weekly', jsDays: [1, 3] });
+    expect(parseRecurrenceRule('Jeden 1. Mittwoch im Monat')).toEqual({
+      kind: 'monthly-nth',
+      nth: 1,
+      jsDay: 3,
+    });
+
+    // Dezember 2026: vor Startdatum -> keine Termine
+    expect(getEventDatesInMonth(tscCourse, 2026, 11, '2026-12-16')).toEqual([]);
+    // Januar 2027: erst ab Dienstag 12.01.2027 (nicht 05.01.2027!)
+    expect(getEventDatesInMonth(tscCourse, 2027, 0, '2026-12-16')).toEqual([
+      '2027-01-12',
+      '2027-01-19',
+      '2027-01-26',
+    ]);
+    // Februar 2027: alle Dienstage
+    expect(getEventDatesInMonth(tscCourse, 2027, 1, '2026-12-16')).toEqual([
+      '2027-02-02',
+      '2027-02-09',
+      '2027-02-16',
+      '2027-02-23',
+    ]);
+    expect(eventMatchesDate(tscCourse, '2027-01-05')).toBe(false);
+    expect(eventMatchesDate(tscCourse, '2027-01-19')).toBe(true);
+
+    // Monatliche Regel: Jeden 1. Mittwoch im Monat (Januar 2027 -> Mi 06.01.2027)
+    const monthlyParty = makeEvent({
+      id: 'party-monthly',
+      datum: '',
+      wiederholung: 'Jeden 1. Mittwoch im Monat',
+    });
+    expect(getEventDatesInMonth(monthlyParty, 2027, 0, '2026-12-16')).toEqual(['2027-01-06']);
   });
 });

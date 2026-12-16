@@ -139,8 +139,16 @@ function formatDateShortNoYearDe(isoDate: string): string {
   return `${WEEKDAY_SHORT_DE[d.getDay()]} ${pad2(parts[2])}.${pad2(parts[1])}.`;
 }
 
-export function formatEventDateDisplay(ev: Pick<WcsEvent, 'datum' | 'endDatum'>): string {
+export function formatEventDateDisplay(
+  ev: Pick<WcsEvent, 'datum' | 'endDatum'> & Partial<Pick<WcsEvent, 'wiederholung'>>,
+): string {
   if (!ev.datum) return 'Laufend / regelmäßig';
+  if (ev.wiederholung) {
+    if (ev.endDatum && ev.endDatum > ev.datum) {
+      return `Ab ${formatDateDe(ev.datum)} (bis ${formatDateDe(ev.endDatum)})`;
+    }
+    return `Ab ${formatDateDe(ev.datum)} · regelmäßig`;
+  }
   if (ev.endDatum && ev.endDatum > ev.datum) {
     const startYear = ev.datum.slice(0, 4);
     const endYear = ev.endDatum.slice(0, 4);
@@ -274,7 +282,7 @@ export function parseRowsToEvents(
     if (!Array.isArray(row)) continue;
 
     const status = String(row[colMap.status] ?? '').trim().toLowerCase();
-    if (status === 'status' || status !== 'aktiv') continue;
+    if (status === 'status' || (status !== 'aktiv' && status !== 'manuell')) continue;
 
     const datum = normalizeIsoDate(row[colMap.datum]);
     const explicitEndDatum =
@@ -288,8 +296,15 @@ export function parseRowsToEvents(
     const titel = String(row[colMap.titel] ?? '').trim();
     if (!titel || titel.toLowerCase() === 'titel') continue;
 
-    const effectiveEndDate = endDatum || datum;
-    if (effectiveEndDate && effectiveEndDate < today) continue;
+    const wiederholung =
+      colMap.wiederholung >= 0 ? String(row[colMap.wiederholung] ?? '').trim() : '';
+
+    if (wiederholung) {
+      if (endDatum && endDatum < today) continue;
+    } else {
+      const effectiveEndDate = endDatum || datum;
+      if (effectiveEndDate && effectiveEndDate < today) continue;
+    }
 
     const kategorie = normalizeCategory(row[colMap.kategorie]);
     const rawRegion = String(row[colMap.region] ?? '').trim();
@@ -320,8 +335,6 @@ export function parseRowsToEvents(
     const countryCode = detectEventCountryCode(regionKey, rawRegionLabel, ort, explicitCountry);
     const website = String(row[colMap.website] ?? '').trim();
     const anmeldung = String(row[colMap.anmeldung] ?? '').trim();
-    const wiederholung =
-      colMap.wiederholung >= 0 ? String(row[colMap.wiederholung] ?? '').trim() : '';
 
     const regionLabel =
       rawRegionLabel ||
@@ -329,7 +342,7 @@ export function parseRowsToEvents(
         (distanceKm !== null ? ` · ~${formatRadiusKm(distanceKm)}` : '');
 
     parsed.push({
-      status: 'aktiv',
+      status: status === 'manuell' ? 'manuell' : 'aktiv',
       id,
       datum,
       endDatum,
@@ -357,13 +370,18 @@ export function parseRowsToEvents(
     });
   }
 
+  const sortDateFor = (ev: WcsEvent): string =>
+    ev.wiederholung && ev.datum && ev.datum < today ? '' : ev.datum;
+
   parsed.sort((a, b) => {
-    if (a.datum && b.datum) {
-      if (a.datum !== b.datum) return a.datum.localeCompare(b.datum);
+    const da = sortDateFor(a);
+    const db = sortDateFor(b);
+    if (da && db) {
+      if (da !== db) return da.localeCompare(db);
       return a.titel.localeCompare(b.titel, 'de');
     }
-    if (a.datum && !b.datum) return -1;
-    if (!a.datum && b.datum) return 1;
+    if (da && !db) return -1;
+    if (!da && db) return 1;
     return a.titel.localeCompare(b.titel, 'de');
   });
 

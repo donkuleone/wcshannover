@@ -104,12 +104,82 @@ export function eventMatchesMaxRadius(ev: Pick<WcsEvent, 'distanceKm'>, maxRadiu
   return ev.distanceKm <= maxRadius;
 }
 
-export function eventMatchesDate(ev: Pick<WcsEvent, 'datum' | 'endDatum'>, isoDate: string): boolean {
-  if (!ev.datum || !isoDate) return false;
+export type RecurrenceRule =
+  | { kind: 'weekly'; jsDays: number[] }
+  | { kind: 'monthly-nth'; nth: number; jsDay: number };
+
+const WEEKDAY_PATTERNS: ReadonlyArray<{ pattern: RegExp; jsDay: number }> = [
+  { pattern: /\b(montags?|mo\b)/i, jsDay: 1 },
+  { pattern: /\b(dienstags?|di\b)/i, jsDay: 2 },
+  { pattern: /\b(mittwochs?|mi\b)/i, jsDay: 3 },
+  { pattern: /\b(donnerstags?|do\b)/i, jsDay: 4 },
+  { pattern: /\b(freitags?|fr\b)/i, jsDay: 5 },
+  { pattern: /\b(samstags?|sa\b)/i, jsDay: 6 },
+  { pattern: /\b(sonntags?|so\b)/i, jsDay: 0 },
+];
+
+export function parseRecurrenceRule(wiederholung: string): RecurrenceRule | null {
+  const raw = String(wiederholung || '').trim();
+  if (!raw) return null;
+
+  const monthlyMatch = raw.match(/jeden\s+([1-5])\.\s*([a-zäöüß]+)/i);
+  if (monthlyMatch) {
+    const nth = Number(monthlyMatch[1]);
+    const dayToken = monthlyMatch[2];
+    const matched = WEEKDAY_PATTERNS.find((w) => w.pattern.test(dayToken));
+    if (matched) {
+      return { kind: 'monthly-nth', nth, jsDay: matched.jsDay };
+    }
+  }
+
+  const jsDays: number[] = [];
+  for (const { pattern, jsDay } of WEEKDAY_PATTERNS) {
+    if (pattern.test(raw) && !jsDays.includes(jsDay)) {
+      jsDays.push(jsDay);
+    }
+  }
+  if (jsDays.length > 0) {
+    return { kind: 'weekly', jsDays };
+  }
+  return null;
+}
+
+export function eventOccursOnDate(
+  ev: Pick<WcsEvent, 'datum' | 'endDatum'> & Partial<Pick<WcsEvent, 'wiederholung'>>,
+  isoDate: string,
+  todayIso?: string,
+): boolean {
+  if (!isoDate) return false;
+  const rule = ev.wiederholung ? parseRecurrenceRule(ev.wiederholung) : null;
+  if (rule) {
+    const minIso = ev.datum || todayIso || '';
+    if (minIso && isoDate < minIso) return false;
+    if (ev.endDatum && isoDate > ev.endDatum) return false;
+
+    const [y, m, d] = isoDate.split('-').map(Number);
+    const dateObj = new Date(y, m - 1, d);
+    if (Number.isNaN(dateObj.getTime())) return false;
+    const jsDay = dateObj.getDay();
+
+    if (rule.kind === 'weekly') {
+      return rule.jsDays.includes(jsDay);
+    }
+    const nthOfMonth = Math.floor((d - 1) / 7) + 1;
+    return jsDay === rule.jsDay && nthOfMonth === rule.nth;
+  }
+
+  if (!ev.datum) return false;
   if (ev.endDatum && ev.endDatum > ev.datum) {
     return isoDate >= ev.datum && isoDate <= ev.endDatum;
   }
   return ev.datum === isoDate;
+}
+
+export function eventMatchesDate(
+  ev: Pick<WcsEvent, 'datum' | 'endDatum'> & Partial<Pick<WcsEvent, 'wiederholung'>>,
+  isoDate: string,
+): boolean {
+  return eventOccursOnDate(ev, isoDate);
 }
 
 export function getEventDateSpan(ev: Pick<WcsEvent, 'datum' | 'endDatum'>): string[] {
@@ -128,6 +198,29 @@ export function getEventDateSpan(ev: Pick<WcsEvent, 'datum' | 'endDatum'>): stri
     const iso = `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, '0')}-${String(start.getDate()).padStart(2, '0')}`;
     dates.push(iso);
     start.setDate(start.getDate() + 1);
+  }
+  return dates;
+}
+
+export function getEventDatesInMonth(
+  ev: Pick<WcsEvent, 'datum' | 'endDatum'> & Partial<Pick<WcsEvent, 'wiederholung'>>,
+  year: number,
+  monthIndex: number,
+  todayIso?: string,
+): string[] {
+  const rule = ev.wiederholung ? parseRecurrenceRule(ev.wiederholung) : null;
+  if (!rule) {
+    return getEventDateSpan(ev);
+  }
+
+  const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+  const monthPrefix = `${year}-${String(monthIndex + 1).padStart(2, '0')}`;
+  const dates: string[] = [];
+  for (let day = 1; day <= daysInMonth; day++) {
+    const iso = `${monthPrefix}-${String(day).padStart(2, '0')}`;
+    if (eventOccursOnDate(ev, iso, todayIso)) {
+      dates.push(iso);
+    }
   }
   return dates;
 }

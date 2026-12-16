@@ -9,7 +9,7 @@ Ziel-Sheet für alle Schreibvorgänge per `gsheets`-CLI: Google Sheet „WCS Reg
 - B: datum (`YYYY-MM-DD`; bei wiederkehrenden Kursen mit `wiederholung` in Spalte V als Startdatum nutzbar, sonst bei bereits laufenden Wochenkursen leer lassen)
 - C: enddatum (`YYYY-MM-DD` nur bei mehrtägigen Events, z. B. „2026-06-14“; bei eintägigen Events/Kursen leer lassen — neue mehrtägige Workshop-Weekends als einen gemeinsamen Eintrag mit `datum` + `enddatum` anlegen statt getrennte „Tag 1“/„Tag 2“-Zeilen)
 - D: uhrzeit (nur Uhrzeit/Rhythmus, z. B. „20:00 – 00:00 Uhr“ oder „Dienstags, 19:30 – 21:00 Uhr“; keine doppelten Datumsspannen eintragen)
-- E: titel
+- E: titel (prägnanter, offizieller Veranstaltungs- oder Kursname — **keinen** redundanten Ortszusatz in Klammern anhängen wie „(Hannover)“, „(Garbsen)“, „(Münster)“ oder „(Hameln)“, da Stadt/Ort bereits in den Spalten G/H/I stehen; Ortsnamen im Titel nur belassen, wenn sie offizieller Bestandteil des Event-Namens sind, z. B. „Hamburg Christmas Swing“ oder „Drunken Sailor Hamburg“)
 - F: kategorie (`party`, `kurs`, `workshop`, `festival`, `sonstiges` — „festival“ für alle WSDC-Events sowie große mehrtägige regionale/überregionale WCS-Festivals/Weekender; „workshop“ u. a. für regionale Workshops und Pro-Events/Intensives mit WSDC-Advanced/All-Star/Champion-Trainer:innen)
 - G: region
 - H: regionLabel (Stadt · Entfernung ab Hannover; bei allen Orten außerhalb Hannovers immer mit km-Angabe im Format „Stadt · ~XXX km“, z. B. „Dresden · ~370 km“, da die Website regionale Events ≤ 175 km von überregionalen Pro-Events > 175 km abgrenzt; außerhalb Deutschlands zusätzlich mit 2-stelligem ISO-Länderkürzel in Klammern, z. B. „Wels (AT) · ~675 km“, „Genf (CH) · ~835 km“, „Paris (FR) · ~775 km“)

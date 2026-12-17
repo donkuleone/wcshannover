@@ -146,13 +146,13 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#veranstaltungen article').first()).toBeVisible();
 
-    // Regionale Highlights: Überschrift verlinkt mit ›-Kennzeichnung auf Detailseite,
+    // Regionale Highlights: Überschrift verlinkt auf Detailseite (ohne ›-Pfeil),
     // kein „Mehr Details“-Link in der Highlight-Box; rechts gleich hohe „Zum Kalender“- & „Website“-Buttons;
     // Beschreibung reizt den sichtbaren Viewport aus und zeigt „Mehr anzeigen“ nur bei tatsächlicher Kürzung
     const heroDetailLink = page.locator('a[data-hero-detail-link="true"]');
     await expect(heroDetailLink).toBeVisible();
     await expect(heroDetailLink).toHaveAttribute('href', /^\/events\/.+\/$/);
-    await expect(heroDetailLink).toContainText('›');
+    await expect(heroDetailLink).not.toContainText('›');
     await expect(page.locator('a[data-hero-more-details="true"]')).toHaveCount(0);
 
     const heroCalBtn = page.locator('button[data-hero-calendar-btn="true"]');

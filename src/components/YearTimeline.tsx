@@ -24,6 +24,7 @@ interface YearTimelineProps {
   loading: boolean;
   onOpenCalendarMenu: (event: WcsEvent, area: CalendarArea, anchorEl: HTMLElement) => void;
   onFocusOnMap?: (event: WcsEvent) => void;
+  onHoverEvent?: (eventId: string | null) => void;
   onResetFilters?: () => void;
   showRecurringToggle?: boolean;
   defaultIncludeRecurring?: boolean;
@@ -100,6 +101,7 @@ export function YearTimeline({
   loading,
   onOpenCalendarMenu,
   onFocusOnMap,
+  onHoverEvent,
   onResetFilters,
   showRecurringToggle = true,
   defaultIncludeRecurring = false,
@@ -375,6 +377,8 @@ export function YearTimeline({
                         key={instanceKey}
                         data-timeline-event-id={ev.id}
                         data-timeline-conflict={conflict ? 'true' : 'false'}
+                        onMouseEnter={() => onHoverEvent?.(sourceEvent.id)}
+                        onMouseLeave={() => onHoverEvent?.(null)}
                         class={`rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/95 border border-wcsNavy-200 dark:border-slate-700/80 border-l-4 ${visual.borderClass} px-3.5 sm:px-4 py-3 shadow-xs hover:border-wcsPink-500/40 transition-colors`}
                       >
                         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">

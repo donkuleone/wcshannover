@@ -642,6 +642,7 @@ export function App() {
                     loading={loading}
                     onOpenCalendarMenu={handleOpenCalendarMenu}
                     onFocusOnMap={handleFocusOnMap}
+                    onHoverEvent={setHoveredEventId}
                     onResetFilters={resetFilters}
                     showRecurringToggle={false}
                     defaultIncludeRecurring={true}

@@ -96,6 +96,18 @@ export interface TimelineMonthGroup {
   conflictCount: number;
 }
 
+export type TimelineMonthBlock =
+  | {
+      kind: 'single';
+      item: TimelineEventItem;
+    }
+  | {
+      kind: 'conflict-cluster';
+      key: string;
+      sameWeekend: boolean;
+      items: TimelineEventItem[];
+    };
+
 const MONTH_SHORT_DE = [
   'Jan',
   'Feb',
@@ -689,6 +701,60 @@ export function groupTimelineEventsByMonth(
   }
 
   return Array.from(groupMap.values()).sort((a, b) => a.monthKey.localeCompare(b.monthKey));
+}
+
+/**
+ * Fasst aufeinanderfolgende konkurrierende Termine innerhalb eines Monats zu kompakten
+ * Überschneidungs-Clustern zusammen, damit keine redundanten gegenseitigen Hinweistexte
+ * in jeder Einzelkarte wiederholt werden müssen.
+ */
+export function buildTimelineMonthBlocks(
+  items: readonly TimelineEventItem[],
+): TimelineMonthBlock[] {
+  const blocks: TimelineMonthBlock[] = [];
+  let i = 0;
+
+  while (i < items.length) {
+    const current = items[i];
+    if (!current.conflict) {
+      blocks.push({ kind: 'single', item: current });
+      i += 1;
+      continue;
+    }
+
+    const cluster: TimelineEventItem[] = [current];
+    const clusterIds = new Set<string>([current.event.id]);
+    let j = i + 1;
+
+    while (j < items.length) {
+      const candidate = items[j];
+      if (!candidate.conflict) break;
+      const connectsToCluster =
+        candidate.conflict.peers.some((p) => clusterIds.has(p.id)) ||
+        cluster.some((member) =>
+          member.conflict?.peers.some((p) => p.id === candidate.event.id),
+        );
+      if (!connectsToCluster) break;
+      cluster.push(candidate);
+      clusterIds.add(candidate.event.id);
+      j += 1;
+    }
+
+    if (cluster.length >= 2) {
+      const sameWeekend = cluster.some((m) => m.conflict?.sameWeekend);
+      blocks.push({
+        kind: 'conflict-cluster',
+        key: cluster.map((m) => m.instanceKey).join('+'),
+        sameWeekend,
+        items: cluster,
+      });
+    } else {
+      blocks.push({ kind: 'single', item: current });
+    }
+    i = j;
+  }
+
+  return blocks;
 }
 
 export interface TimelineFacetCounts {

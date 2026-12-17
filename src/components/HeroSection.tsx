@@ -159,8 +159,8 @@ export function HeroSection({
   const hasExpandedDesc = expandedDescIds.length > 0;
   const isHighlightsCardExpanded = citiesExpanded || hasExpandedDesc;
   const highlightsCardHeightClass = isHighlightsCardExpanded
-    ? 'min-h-[clamp(33rem,68svh,38rem)] lg:min-h-[clamp(30rem,calc(100svh-8.5rem),56rem)] xl:h-auto xl:min-h-[clamp(21rem,calc(100svh-27rem),26rem)]'
-    : 'h-[clamp(33rem,68svh,38rem)] lg:h-[clamp(30rem,calc(100svh-8.5rem),56rem)] xl:h-[clamp(21rem,calc(100svh-27rem),26rem)]';
+    ? 'min-h-[clamp(33rem,68svh,38rem)] lg:min-h-[clamp(30rem,calc(100svh-8.5rem),56rem)] xl:h-auto xl:min-h-[clamp(22rem,calc(100svh-29rem),29rem)]'
+    : 'h-[clamp(33rem,68svh,38rem)] lg:h-[clamp(30rem,calc(100svh-8.5rem),56rem)] xl:h-[clamp(22rem,calc(100svh-29rem),29rem)]';
 
   useEffect(() => {
     if (typeof window === 'undefined') return;

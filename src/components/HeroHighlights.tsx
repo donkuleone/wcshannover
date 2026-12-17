@@ -116,7 +116,7 @@ function WhereWho({ ev, stacked = false }: { ev: WcsEvent; stacked?: boolean }) 
   const parts = [ev.ort, ev.veranstalter].filter(Boolean);
   if (stacked) {
     return (
-      <div class="text-[11px] sm:text-[13px] text-wcsNavy-700 dark:text-slate-300 space-y-1">
+      <div class="text-xs sm:text-sm text-wcsNavy-700 dark:text-slate-300 space-y-1">
         {ev.ort ? (
           <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span class="inline-flex items-start gap-1 min-w-0">
@@ -136,7 +136,7 @@ function WhereWho({ ev, stacked = false }: { ev: WcsEvent; stacked?: boolean }) 
   }
   if (parts.length === 0) return <HighlightGeoActions ev={ev} />;
   return (
-    <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] sm:text-xs text-wcsNavy-700 dark:text-slate-300 leading-snug">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-sm text-wcsNavy-700 dark:text-slate-300 leading-snug">
       <span class="break-words">📍 {parts.join(' · ')}</span>
       <HighlightGeoActions ev={ev} />
     </div>
@@ -328,7 +328,7 @@ function DetailCard({
     >
       <div class="flex items-center justify-between gap-2 shrink-0">
         <CategoryBadge ev={ev} />
-        <span class="text-[11px] sm:text-xs font-semibold text-wcsNavy-500 dark:text-slate-400 text-right">
+        <span class="text-[11px] sm:text-xs xl:text-[13px] font-semibold text-wcsNavy-500 dark:text-slate-400 text-right">
           {formatEventDateDisplay(ev)}
           {ev.uhrzeit ? ` · ${ev.uhrzeit}` : ''}
         </span>
@@ -336,7 +336,7 @@ function DetailCard({
       <h3
         class={`${
           compact
-            ? 'text-[13px] sm:text-[15px]'
+            ? 'text-sm sm:text-base xl:text-[17px]'
             : big
               ? 'text-sm sm:text-[17px]'
               : 'text-xs sm:text-sm'
@@ -365,11 +365,7 @@ function DetailCard({
         <WhereWho ev={ev} stacked={big && !compact} />
       </div>
       {big && ev.preis && (
-        <p
-          class={`${
-            compact ? 'text-[11px] sm:text-xs' : 'text-[11px] sm:text-[13px]'
-          } text-wcsNavy-700 dark:text-slate-300 shrink-0`}
-        >
+        <p class="text-xs sm:text-sm text-wcsNavy-700 dark:text-slate-300 shrink-0">
           💶 {ev.preis}
         </p>
       )}
@@ -386,11 +382,9 @@ function DetailCard({
             ref={descRef}
             data-hero-desc="true"
             data-hero-max-lines={String(effectiveMaxLines)}
-            class={`${
-              compact
-                ? 'text-[11px] sm:text-xs leading-snug'
-                : 'text-[11px] sm:text-[13px] leading-snug sm:leading-relaxed'
-            } text-wcsNavy-600 dark:text-slate-300 ${descExpanded ? 'whitespace-pre-line' : ''}`}
+            class={`text-xs sm:text-sm leading-snug sm:leading-relaxed text-wcsNavy-600 dark:text-slate-300 ${
+              descExpanded ? 'whitespace-pre-line' : ''
+            }`}
             style={
               descExpanded
                 ? undefined
@@ -410,7 +404,7 @@ function DetailCard({
                 type="button"
                 data-hero-desc-toggle="true"
                 onClick={handleToggleDesc}
-                class="text-[11px] sm:text-xs font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
+                class="text-xs xl:text-[13px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
               >
                 {descExpanded ? 'Weniger anzeigen' : 'Mehr anzeigen'}
               </button>

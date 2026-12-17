@@ -200,6 +200,89 @@ export function getEventDistanceFromHomeKm(
   return Math.round(calculateHaversineKm(homeCoords, evCoords));
 }
 
+export const HOME_CITY_STORAGE_KEY = 'wcs-home-city';
+
+/**
+ * Liest den zuletzt gewählten Referenz-Standort aus dem localStorage (null bei Default/Fehler).
+ */
+export function readStoredHomeCity(): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(HOME_CITY_STORAGE_KEY);
+    const key = normalizeKey(raw || '');
+    return key && key !== 'hannover' ? key : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Speichert den gewählten Referenz-Standort im localStorage (entfernt den Eintrag bei Default 'hannover').
+ */
+export function saveStoredHomeCity(homeCity: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const key = normalizeKey(homeCity || 'hannover');
+    if (!key || key === 'hannover') {
+      window.localStorage.removeItem(HOME_CITY_STORAGE_KEY);
+    } else {
+      window.localStorage.setItem(HOME_CITY_STORAGE_KEY, key);
+    }
+  } catch {
+    // Privater Modus oder blockierter Storage
+  }
+}
+
+/**
+ * Ermittelt den lesbaren Anzeigenamen für einen gewählten Bezugs-Standort (z. B. 'Braunschweig').
+ */
+export function resolveHomeCityLabel(
+  homeCity: string,
+  events?: readonly WcsEvent[],
+): string {
+  const key = normalizeKey(homeCity || 'hannover');
+  if (!key || key === 'hannover') return 'Hannover';
+  if (events) {
+    const match = events.find((ev) => getEventCityKey(ev) === key);
+    if (match) {
+      return formatCityDisplayName(key, match.regionLabel);
+    }
+  }
+  return formatCityDisplayName(key, '');
+}
+
+/**
+ * Formatiert eine Luftlinien-Entfernung passend zum Sheet-Stil ('0 km', '~12 km', '~55 km').
+ */
+export function formatDistanceForRegionLabel(distanceKm: number): string {
+  if (!Number.isFinite(distanceKm) || distanceKm <= 0) return '0 km';
+  if (distanceKm < 20) return `~${Math.round(distanceKm)} km`;
+  const rounded = Math.round(distanceKm / 5) * 5;
+  return `~${rounded} km`;
+}
+
+/**
+ * Formatiert das `regionLabel` eines Events dynamisch relativ zum gewählten Bezugs-Standort.
+ * Für den Standard-Standort 'hannover' wird unverändert `ev.regionLabel` zurückgegeben.
+ */
+export function formatRegionLabelForHome(
+  ev: Pick<WcsEvent, 'region' | 'regionLabel' | 'distanceKm'> &
+    Partial<Pick<WcsEvent, 'lat' | 'lng' | 'ort'>>,
+  homeCity: string,
+  homeCoords: readonly [number, number],
+): string {
+  const normalizedHome = normalizeKey(homeCity || 'hannover');
+  if (normalizedHome === 'hannover') return ev.regionLabel;
+
+  const rawPrefix = String(ev.regionLabel || '').split('·')[0].trim();
+  const cityPrefix = rawPrefix || formatCityDisplayName(ev.region, ev.regionLabel);
+  if (!cityPrefix) return ev.regionLabel;
+
+  const distKm = getEventDistanceFromHomeKm(ev, normalizedHome, homeCoords);
+  if (distKm === null) return cityPrefix;
+  return `${cityPrefix} · ${formatDistanceForRegionLabel(distKm)}`;
+}
+
 /**
  * Erzeugt eine Event-Liste mit aktualisierten `distanceKm` relativ zum gewählten Standort
  * (für Entfernungsanzeigen in der Timeline, ohne Originaldaten zu mutieren).

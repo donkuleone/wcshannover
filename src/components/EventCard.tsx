@@ -42,6 +42,8 @@ interface EventCardProps {
   isHighlighted?: boolean;
   isOverlayWsdc?: boolean;
   isOverlayProWorkshop?: boolean;
+  displayRegionLabel?: string;
+  homeCityLabel?: string;
   onOpenCalendarMenu: (ev: WcsEvent, area: CalendarArea, anchorEl: HTMLElement) => void;
   onFocusOnMap?: (ev: WcsEvent) => void;
   onHoverEvent?: (eventId: string | null) => void;
@@ -432,6 +434,8 @@ export function EventCard({
   isHighlighted = false,
   isOverlayWsdc = false,
   isOverlayProWorkshop = false,
+  displayRegionLabel,
+  homeCityLabel,
   onOpenCalendarMenu,
   onFocusOnMap,
   onHoverEvent,
@@ -585,9 +589,12 @@ export function EventCard({
           </span>
         </div>
 
-        {event.regionLabel && (
-          <span class="text-[11px] sm:text-xs font-semibold text-wcsNavy-500 dark:text-slate-400 shrink-0">
-            {event.regionLabel}
+        {(displayRegionLabel ?? event.regionLabel) && (
+          <span
+            title={homeCityLabel ? `Luftlinie ab ${homeCityLabel}` : undefined}
+            class="text-[11px] sm:text-xs font-semibold text-wcsNavy-500 dark:text-slate-400 shrink-0"
+          >
+            {displayRegionLabel ?? event.regionLabel}
           </span>
         )}
       </div>

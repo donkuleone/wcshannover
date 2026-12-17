@@ -3,9 +3,13 @@ import {
   DEFAULT_PLANNER_FILTER,
   buildPlannerFilterSearch,
   filterPlannerEvents,
+  formatDistanceForRegionLabel,
+  formatRegionLabelForHome,
   getPlannerCategoryCounts,
   getPlannerCityOptions,
   readPlannerFilterFromSearch,
+  resolveHomeCityCoords,
+  resolveHomeCityLabel,
   togglePlannerCategory,
   type PlannerFilterState,
 } from './plannerFilter.ts';
@@ -316,5 +320,71 @@ describe('plannerFilter', () => {
         maxRadius: 300,
       }).map((e) => e.id),
     ).toEqual(['bs-ev', 'wf-ev', 'berlin-wsdc']);
+  });
+
+  it('formats dynamic regionLabel relative to custom homeCity while keeping Hannover unchanged', () => {
+    expect(formatDistanceForRegionLabel(0)).toBe('0 km');
+    expect(formatDistanceForRegionLabel(12.4)).toBe('~12 km');
+    expect(formatDistanceForRegionLabel(53)).toBe('~55 km');
+    expect(formatDistanceForRegionLabel(57)).toBe('~55 km');
+
+    const hannoverEv = makeEvent({
+      id: 'h-ev',
+      region: 'hannover',
+      regionLabel: 'Hannover · 0 km',
+      distanceKm: 0,
+      lat: 52.3759,
+      lng: 9.732,
+    });
+    const bsEv = makeEvent({
+      id: 'bs-ev',
+      region: 'braunschweig',
+      regionLabel: 'Braunschweig · ~55 km',
+      distanceKm: 55,
+      lat: 52.2689,
+      lng: 10.5268,
+    });
+    const wfEv = makeEvent({
+      id: 'wf-ev',
+      region: 'wolfenbuettel',
+      regionLabel: 'Wolfenbüttel · ~62 km',
+      distanceKm: 62,
+      lat: 52.1622,
+      lng: 10.5347,
+    });
+    const genevaEv = makeEvent({
+      id: 'ch-ev',
+      region: 'genf',
+      regionLabel: 'Genf (CH) · ~835 km',
+      distanceKm: 835,
+      lat: 46.2044,
+      lng: 6.1432,
+      wsdc: true,
+      countryCode: 'CH',
+    });
+    const noCoordsEv = makeEvent({
+      id: 'no-coords',
+      region: 'unbekannt',
+      regionLabel: 'Musterstadt · ~40 km',
+      distanceKm: 40,
+      lat: null,
+      lng: null,
+    });
+
+    const hCoords = resolveHomeCityCoords('hannover');
+    expect(formatRegionLabelForHome(bsEv, 'hannover', hCoords)).toBe('Braunschweig · ~55 km');
+
+    const bsCoords = resolveHomeCityCoords('braunschweig', [bsEv]);
+    expect(formatRegionLabelForHome(bsEv, 'braunschweig', bsCoords)).toBe('Braunschweig · 0 km');
+    expect(formatRegionLabelForHome(hannoverEv, 'braunschweig', bsCoords)).toBe('Hannover · ~55 km');
+    expect(formatRegionLabelForHome(wfEv, 'braunschweig', bsCoords)).toBe('Wolfenbüttel · ~12 km');
+    expect(formatRegionLabelForHome(genevaEv, 'braunschweig', bsCoords)).toMatch(
+      /^Genf \(CH\) · ~\d+ km$/,
+    );
+    expect(formatRegionLabelForHome(noCoordsEv, 'braunschweig', bsCoords)).toBe('Musterstadt');
+
+    expect(resolveHomeCityLabel('hannover', [bsEv, wfEv])).toBe('Hannover');
+    expect(resolveHomeCityLabel('braunschweig', [bsEv, wfEv])).toBe('Braunschweig');
+    expect(resolveHomeCityLabel('wolfenbuettel', [bsEv, wfEv])).toBe('Wolfenbüttel');
   });
 });

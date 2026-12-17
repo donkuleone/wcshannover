@@ -27,11 +27,16 @@ import {
   buildPlannerFilterSearch,
   eventMatchesPlannerSources,
   filterPlannerEvents,
+  formatRegionLabelForHome,
   getPlannerCityOptions,
   getPlannerClubOptions,
   readPlannerFilterFromSearch,
+  readStoredHomeCity,
   resolveHomeCityCoords,
+  resolveHomeCityLabel,
+  saveStoredHomeCity,
   toLegacyMapFilterState,
+  withHomeCityDistances,
   type PlannerFilterState,
 } from './lib/plannerFilter.ts';
 import { getWsdcRegionForEvent } from './lib/share.ts';
@@ -48,11 +53,14 @@ export function App() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  const [filterState, setFilterState] = useState<PlannerFilterState>(() =>
-    typeof window !== 'undefined'
-      ? readPlannerFilterFromSearch(window.location.search)
-      : DEFAULT_PLANNER_FILTER,
-  );
+  const [filterState, setFilterState] = useState<PlannerFilterState>(() => {
+    if (typeof window === 'undefined') return DEFAULT_PLANNER_FILTER;
+    const storedHome = readStoredHomeCity();
+    const base = storedHome
+      ? { ...DEFAULT_PLANNER_FILTER, homeCity: storedHome }
+      : DEFAULT_PLANNER_FILTER;
+    return readPlannerFilterFromSearch(window.location.search, base);
+  });
   const [noticeExpanded, setNoticeExpanded] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [mobileView, setMobileView] = useState<MobileView>('list');
@@ -132,6 +140,13 @@ export function App() {
     [filterState.homeCity, events],
   );
 
+  const homeCityLabel = useMemo(
+    () => resolveHomeCityLabel(filterState.homeCity, events),
+    [filterState.homeCity, events],
+  );
+
+  const isCustomHomeCity = filterState.homeCity !== 'hannover';
+
   const sourceEvents = useMemo(
     () => events.filter((ev) => eventMatchesPlannerSources(ev, filterState, homeCoords)),
     [events, filterState, homeCoords],
@@ -142,12 +157,17 @@ export function App() {
     [events, filterState],
   );
 
+  const displayFilteredEvents = useMemo(
+    () => withHomeCityDistances(filteredEvents, filterState.homeCity, homeCoords),
+    [filteredEvents, filterState.homeCity, homeCoords],
+  );
+
   const listEntries = useMemo(
     () =>
-      expandBoundedCoursesForList(filteredEvents, {
+      expandBoundedCoursesForList(displayFilteredEvents, {
         selectedDate: filterState.selectedDate,
       }),
-    [filteredEvents, filterState.selectedDate],
+    [displayFilteredEvents, filterState.selectedDate],
   );
 
   const calendarEvents = useMemo(
@@ -241,10 +261,14 @@ export function App() {
   }, [focusedEventId, loading, filteredEvents]);
 
   const updateFilterState = useCallback((patch: Partial<PlannerFilterState>) => {
+    if (patch.homeCity !== undefined) {
+      saveStoredHomeCity(patch.homeCity);
+    }
     setFilterState((prev) => ({ ...prev, ...patch }));
   }, []);
 
   const resetFilters = useCallback(() => {
+    saveStoredHomeCity(DEFAULT_PLANNER_FILTER.homeCity);
     setFilterState({ ...DEFAULT_PLANNER_FILTER });
     setFocusedEventId(null);
   }, []);
@@ -568,6 +592,7 @@ export function App() {
                     filteredEvents={filteredEvents}
                     filterState={legacyMapFilterState}
                     radiusCenter={homeCoords}
+                    homeCityLabel={homeCityLabel}
                     loading={loading}
                     isVisible={compactSidebar ? sidebarTab === 'map' : mobileView === 'map'}
                     hoveredEventId={hoveredEventId}
@@ -628,6 +653,14 @@ export function App() {
                           · Tag: {formatDateDe(filterState.selectedDate)}
                         </span>
                       )}
+                      {isCustomHomeCity && (
+                        <span
+                          data-home-distance-hint="true"
+                          class="ml-1.5 text-wcsNavy-500 dark:text-slate-400"
+                        >
+                          · Entfernungen ab {homeCityLabel}
+                        </span>
+                      )}
                     </span>
                   </div>
 
@@ -663,7 +696,7 @@ export function App() {
 
                 {listViewMode === 'timeline' ? (
                   <YearTimeline
-                    events={filteredEvents}
+                    events={displayFilteredEvents}
                     loading={loading}
                     onOpenCalendarMenu={handleOpenCalendarMenu}
                     onFocusOnMap={handleFocusOnMap}
@@ -733,6 +766,12 @@ export function App() {
                         }
                         isOverlayWsdc={false}
                         isOverlayProWorkshop={false}
+                        displayRegionLabel={formatRegionLabelForHome(
+                          entry.event,
+                          filterState.homeCity,
+                          homeCoords,
+                        )}
+                        homeCityLabel={isCustomHomeCity ? homeCityLabel : undefined}
                         onOpenCalendarMenu={handleOpenCalendarMenu}
                         onFocusOnMap={handleFocusOnMap}
                         onHoverEvent={setHoveredEventId}

@@ -22,10 +22,14 @@ import {
   buildPlannerFilterSearch,
   eventMatchesPlannerSources,
   filterPlannerEvents,
+  formatRegionLabelForHome,
   getPlannerCityOptions,
   getPlannerClubOptions,
   readPlannerFilterFromSearch,
+  readStoredHomeCity,
   resolveHomeCityCoords,
+  resolveHomeCityLabel,
+  saveStoredHomeCity,
   toLegacyMapFilterState,
   withHomeCityDistances,
   type PlannerFilterState,
@@ -94,7 +98,12 @@ function readInitialPlannerView(fallback: PlannerViewMode): PlannerViewMode {
 }
 
 function readInitialPlannerFilter(defaultFilter?: Partial<PlannerFilterState>): PlannerFilterState {
-  const base: PlannerFilterState = { ...DEFAULT_PLANNER_FILTER, ...(defaultFilter ?? {}) };
+  const storedHome = !defaultFilter?.homeCity ? readStoredHomeCity() : null;
+  const base: PlannerFilterState = {
+    ...DEFAULT_PLANNER_FILTER,
+    ...(storedHome ? { homeCity: storedHome } : {}),
+    ...(defaultFilter ?? {}),
+  };
   if (typeof window === 'undefined') return base;
   return readPlannerFilterFromSearch(window.location.search, base);
 }
@@ -176,6 +185,13 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
     [filterState.homeCity, events],
   );
 
+  const homeCityLabel = useMemo(
+    () => resolveHomeCityLabel(filterState.homeCity, events),
+    [filterState.homeCity, events],
+  );
+
+  const isCustomHomeCity = filterState.homeCity !== 'hannover';
+
   const sourceEvents = useMemo(
     () => events.filter((ev) => eventMatchesPlannerSources(ev, filterState, homeCoords)),
     [events, filterState, homeCoords],
@@ -226,10 +242,14 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
   }, [loading, events, filterState]);
 
   const updateFilterState = useCallback((patch: Partial<PlannerFilterState>) => {
+    if (patch.homeCity !== undefined) {
+      saveStoredHomeCity(patch.homeCity);
+    }
     setFilterState((prev) => ({ ...prev, ...patch }));
   }, []);
 
   const resetFilters = useCallback(() => {
+    saveStoredHomeCity(defaultPlannerState.homeCity);
     setFilterState({ ...defaultPlannerState });
   }, [defaultPlannerState]);
 
@@ -447,6 +467,14 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
                       · Tag: {formatDateDe(filterState.selectedDate)}
                     </span>
                   )}
+                  {isCustomHomeCity && (
+                    <span
+                      data-home-distance-hint="true"
+                      class="ml-1.5 text-wcsNavy-500 dark:text-slate-400"
+                    >
+                      · Entfernungen ab {homeCityLabel}
+                    </span>
+                  )}
                 </span>
 
                 {payload && (
@@ -515,6 +543,12 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
                       isHighlighted={false}
                       isOverlayWsdc={false}
                       isOverlayProWorkshop={false}
+                      displayRegionLabel={formatRegionLabelForHome(
+                        entry.event,
+                        filterState.homeCity,
+                        homeCoords,
+                      )}
+                      homeCityLabel={isCustomHomeCity ? homeCityLabel : undefined}
                       onOpenCalendarMenu={handleOpenCalendarMenu}
                       onFocusOnMap={handleFocusOnMap}
                     />
@@ -559,6 +593,7 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
                   filteredEvents={filteredEvents}
                   filterState={legacyMapFilterState}
                   radiusCenter={homeCoords}
+                  homeCityLabel={homeCityLabel}
                   loading={loading}
                   isVisible
                   standalone
@@ -580,6 +615,14 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
                     {filterState.selectedDate && (
                       <span class="ml-2 text-sm font-semibold text-wcsPink-600 dark:text-wcsPink-400">
                         · Tag: {formatDateDe(filterState.selectedDate)}
+                      </span>
+                    )}
+                    {isCustomHomeCity && (
+                      <span
+                        data-home-distance-hint="true"
+                        class="ml-2 text-xs sm:text-sm font-semibold text-wcsNavy-500 dark:text-slate-400"
+                      >
+                        · Entfernungen ab {homeCityLabel}
                       </span>
                     )}
                   </h2>
@@ -609,6 +652,12 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
                         isHighlighted={false}
                         isOverlayWsdc={false}
                         isOverlayProWorkshop={false}
+                        displayRegionLabel={formatRegionLabelForHome(
+                          entry.event,
+                          filterState.homeCity,
+                          homeCoords,
+                        )}
+                        homeCityLabel={isCustomHomeCity ? homeCityLabel : undefined}
                         onOpenCalendarMenu={handleOpenCalendarMenu}
                         onFocusOnMap={handleFocusOnMap}
                         onHoverEvent={viewMode === 'map' ? setHoveredEventId : undefined}

@@ -35,6 +35,7 @@ interface EventMapProps {
   onCloseCalendarMenu: () => void;
   standalone?: boolean;
   radiusCenter?: readonly [number, number];
+  homeCityLabel?: string;
   fullPageHref?: string;
 }
 
@@ -44,6 +45,7 @@ interface PinGroup {
   lng: number;
   label: string;
   distanceKm: number;
+  homeDistanceKm: number;
   matchedEvents: WcsEvent[];
   mutedEvents: WcsEvent[];
 }
@@ -121,12 +123,12 @@ function buildPopupEventRowHtml(ev: WcsEvent, isMuted: boolean, isMulti: boolean
   `;
 }
 
-function buildPopupHtml(group: PinGroup): string {
+function buildPopupHtml(group: PinGroup, homeCityLabel: string): string {
   const allEvents = [...group.matchedEvents, ...group.mutedEvents];
   const isMulti = allEvents.length > 1;
   const distLine =
-    group.distanceKm >= 10
-      ? ` · ca. ${escapeHtml(formatRadiusKm(group.distanceKm))} ab Hannover`
+    group.homeDistanceKm >= 10
+      ? ` · ca. ${escapeHtml(formatRadiusKm(group.homeDistanceKm))} ab ${escapeHtml(homeCityLabel)}`
       : '';
 
   const rowsHtml = [
@@ -159,6 +161,7 @@ export function EventMap({
   onCloseCalendarMenu,
   standalone = false,
   radiusCenter = HANNOVER_COORDS,
+  homeCityLabel = 'Hannover',
   fullPageHref,
 }: EventMapProps) {
   const mapElRef = useRef<HTMLDivElement>(null);
@@ -212,12 +215,14 @@ export function EventMap({
       if (!group) {
         const cityName = formatCityDisplayName(ev.region, ev.regionLabel);
         const dist = calculateHaversineKm(HANNOVER_COORDS, [ev.lat, ev.lng]);
+        const homeDist = calculateHaversineKm(radiusCenter, [ev.lat, ev.lng]);
         group = {
           key,
           lat: ev.lat,
           lng: ev.lng,
           label: ev.ort || cityName,
           distanceKm: dist,
+          homeDistanceKm: homeDist,
           matchedEvents: [],
           mutedEvents: [],
         };
@@ -230,7 +235,7 @@ export function EventMap({
       }
     }
     return [...map.values()];
-  }, [mapVisibleEvents, matchedIds]);
+  }, [mapVisibleEvents, matchedIds, radiusCenter]);
 
   // Leaflet-Karte einmal initialisieren (ausschließlich OpenStreetMap Kacheln)
   useEffect(() => {
@@ -424,7 +429,7 @@ export function EventMap({
         zIndexOffset: hasMatched ? (primary.wsdc || primaryIsPro ? 450 : 600) : 50,
       });
 
-      marker.bindPopup(buildPopupHtml(group), { maxWidth: 290 });
+      marker.bindPopup(buildPopupHtml(group, homeCityLabel), { maxWidth: 290 });
       marker.addTo(layer);
 
       for (const ev of [...group.matchedEvents, ...group.mutedEvents]) {
@@ -437,7 +442,7 @@ export function EventMap({
 
     matchedCoordsRef.current = matchedCoords;
 
-    // Umkreis-Kreis ab Hannover synchronisieren
+    // Umkreis-Kreis ab gewähltem Standort synchronisieren
     if (radiusCircleRef.current) {
       radiusCircleRef.current.remove();
       radiusCircleRef.current = null;
@@ -470,6 +475,7 @@ export function EventMap({
     filterState.wsdcMode,
     filterState.proWorkshopMode,
     radiusCenter,
+    homeCityLabel,
   ]);
 
   // Desktop-Hover-Highlight aus Event-Liste

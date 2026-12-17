@@ -167,9 +167,11 @@ export function resolveHomeCityCoords(
   return HANNOVER_COORDS;
 }
 
+const PLANNER_HOME_CITY_COUNTRIES = new Set(['DE', 'AT', 'CH']);
+
 /**
  * Liefert alle wählbaren Standorte im Regional-Filter (Hannover zuerst, dann alphabetisch
- * alle deutschen Städte aus dem Event-Bestand mit bekannten Koordinaten).
+ * alle DACH-Städte (DE, AT, CH) aus dem Event-Bestand mit bekannten Koordinaten).
  */
 export function getPlannerHomeCityOptions(
   events: readonly WcsEvent[],
@@ -182,7 +184,7 @@ export function getPlannerHomeCityOptions(
   });
 
   for (const ev of events) {
-    if (resolveEventCountryCode(ev) !== 'DE') continue;
+    if (!PLANNER_HOME_CITY_COUNTRIES.has(resolveEventCountryCode(ev))) continue;
     const key = getEventCityKey(ev);
     if (!key || map.has(key)) continue;
     const coords = CITY_COORDS[key] ?? getEventCoords(ev);

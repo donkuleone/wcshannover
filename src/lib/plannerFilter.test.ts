@@ -356,7 +356,7 @@ describe('plannerFilter', () => {
     ).toEqual(['bs-ev', 'wf-ev', 'berlin-wsdc']);
   });
 
-  it('shows DE-wide socials (> 175 km from Hannover) within 175 km of a selected homeCity like Berlin and offers all DE cities as homeCity', () => {
+  it('shows DACH-wide socials (> 175 km from Hannover) within 175 km of a selected homeCity and offers all DACH cities (DE/AT/CH) as homeCity', () => {
     const events: WcsEvent[] = [
       makeEvent({
         id: 'hannover-party',
@@ -391,6 +391,39 @@ describe('plannerFilter', () => {
         countryCode: 'DE',
       }),
       makeEvent({
+        id: 'wien-social',
+        kategorie: 'party',
+        region: 'wien',
+        regionLabel: 'Wien (AT) · ~660 km',
+        ort: 'Wien',
+        distanceKm: 660,
+        lat: 48.2082,
+        lng: 16.3738,
+        countryCode: 'AT',
+      }),
+      makeEvent({
+        id: 'zuerich-social',
+        kategorie: 'party',
+        region: 'zuerich',
+        regionLabel: 'Zürich (CH) · ~560 km',
+        ort: 'Zürich',
+        distanceKm: 560,
+        lat: 47.3769,
+        lng: 8.5417,
+        countryCode: 'CH',
+      }),
+      makeEvent({
+        id: 'basel-social',
+        kategorie: 'party',
+        region: 'basel',
+        regionLabel: 'Basel (CH) · ~560 km',
+        ort: 'Basel',
+        distanceKm: 560,
+        lat: 47.5596,
+        lng: 7.5886,
+        countryCode: 'CH',
+      }),
+      makeEvent({
         id: 'paris-wsdc',
         kategorie: 'festival',
         region: 'paris',
@@ -404,14 +437,17 @@ describe('plannerFilter', () => {
       }),
     ];
 
-    // Standort-Dropdown enthält alle DE-Städte (Hannover zuerst, dann alphabetisch), aber kein Paris (FR)
+    // Standort-Dropdown enthält alle DACH-Städte (Hannover zuerst, dann alphabetisch), aber kein Paris (FR)
     expect(getPlannerHomeCityOptions(events).map((c) => c.key)).toEqual([
       'hannover',
+      'basel',
       'berlin',
       'leipzig',
+      'wien',
+      'zuerich',
     ]);
 
-    // Standort Hannover + Alle (≤ 175 km) -> nur Hannover (Berlin & Leipzig > 175 km raus)
+    // Standort Hannover + Alle (≤ 175 km) -> nur Hannover
     expect(
       filterPlannerEvents(events, {
         ...DEFAULT_PLANNER_FILTER,
@@ -443,6 +479,17 @@ describe('plannerFilter', () => {
         wsdcScope: 'off',
       }).map((e) => e.id),
     ).toEqual(['berlin-social', 'leipzig-social']);
+
+    // Standort Zürich + Alle (≤ 175 km ab Zürich) -> Zürich (0 km) + Basel (~75 km), ohne Wien/Berlin/Hannover
+    expect(
+      filterPlannerEvents(events, {
+        ...DEFAULT_PLANNER_FILTER,
+        homeCity: 'zuerich',
+        regionalScope: 'all',
+        proScope: 'off',
+        wsdcScope: 'off',
+      }).map((e) => e.id),
+    ).toEqual(['zuerich-social', 'basel-social']);
   });
 
   it('distinguishes European (eu) from worldwide (all) WSDC events and round-trips ?wsdc=all', () => {

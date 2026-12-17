@@ -43,16 +43,19 @@ export function arePlannerCategoriesEqual(
   return a.every((cat, i) => cat === b[i]);
 }
 
-export type PlannerRegionalScope = 'off' | 'local' | '20' | '50' | '100' | 'all';
+/** Radius für die Einstellung „Lokal“ (gewählte Stadt + direktes Umland in km Luftlinie). */
+export const LOCAL_RADIUS_KM = 15;
+
+export type PlannerRegionalScope = 'off' | 'local' | '50' | '100' | 'region' | 'all';
 export type PlannerProScope = 'off' | 'region' | 'de';
 export type PlannerWsdcScope = 'off' | 'region' | 'de' | 'dach' | 'eu' | 'all';
 
 export interface PlannerFilterState {
   /** Leer = Alle Kategorien; NO_KURS_CATEGORIES = Keine Kurse (Default); sonst Mehrfachauswahl. */
   categories: PlannerCategory[];
-  /** Bezugs-Standort für Regional-Umkreis (Lokal / 20 / 50 / 100 km) & Region-Filter. */
+  /** Bezugs-Standort für Regional-Umkreis (Lokal +15 km / 50 / 100 km / Region 175 km). */
   homeCity: string;
-  /** Reguläre regionale Events (nicht-Pro/nicht-WSDC): Aus, Lokal, 20/50/100 km oder Alle (≤ 175 km). */
+  /** Reguläre Events & Socials (nicht-Pro/nicht-WSDC): Aus, Lokal (+15 km), 50/100 km, Region (≤ 175 km) oder Alle (unbegrenzt). */
   regionalScope: PlannerRegionalScope;
   /** Pro-Events (Spalte W pro = ja): Aus, Region (≤ 175 km ab Standort) oder DE-weit. */
   proScope: PlannerProScope;
@@ -73,7 +76,7 @@ export interface PlannerFilterState {
 export const DEFAULT_PLANNER_FILTER: PlannerFilterState = {
   categories: [...NO_KURS_CATEGORIES],
   homeCity: 'hannover',
-  regionalScope: '20',
+  regionalScope: 'local',
   proScope: 'region',
   wsdcScope: 'region',
   city: 'all',
@@ -249,11 +252,12 @@ function eventMatchesRegionalScope(
 ): boolean {
   if (scope === 'off') return false;
   if (ev.wsdc) return false;
+  if (scope === 'all') return true;
 
   const normalizedHome = normalizeKey(homeCity || 'hannover');
   const distKm = getEventDistanceFromHomeKm(ev, homeCity, homeCoords);
 
-  if (scope === 'all') {
+  if (scope === 'region') {
     if (distKm === null) {
       return normalizedHome === 'hannover' && isRegionalEvent(ev);
     }
@@ -261,8 +265,12 @@ function eventMatchesRegionalScope(
   }
 
   if (scope === 'local') {
-    return distKm === 0 || normalizeKey(ev.region || ev.ort || '') === normalizedHome;
+    if (distKm === 0 || normalizeKey(ev.region || ev.ort || '') === normalizedHome) {
+      return true;
+    }
+    return distKm !== null && distKm <= LOCAL_RADIUS_KM;
   }
+
   const maxKm = Number(scope);
   return distKm !== null && distKm <= maxKm;
 }
@@ -482,11 +490,13 @@ export function toLegacyMapFilterState(state: PlannerFilterState): FilterState {
       ? state.wsdcScope
       : 'de';
   const regionalRadius =
-    state.regionalScope === '20' ||
-    state.regionalScope === '50' ||
-    state.regionalScope === '100'
-      ? Number(state.regionalScope)
-      : null;
+    state.regionalScope === 'local'
+      ? LOCAL_RADIUS_KM
+      : state.regionalScope === '50' || state.regionalScope === '100'
+        ? Number(state.regionalScope)
+        : state.regionalScope === 'region'
+          ? REGIONAL_RADIUS_KM
+          : null;
   const maxRadius = state.maxRadius !== null ? state.maxRadius : regionalRadius;
 
   return {
@@ -510,7 +520,7 @@ function isPlannerCategory(val: string): val is PlannerCategory {
 
 /**
  * Liest den Kombi-Planer-Filterzustand aus einem URL-Query-String (inkl. Abwärtskompatibilität
- * für bisherige Deep-Links wie `?wsdc=only&wsdcRegion=dach` oder `?pro=only`).
+ * für bisherige Deep-Links wie `?wsdc=only&wsdcRegion=dach`, `?pro=only` oder `?reg=20`).
  */
 export function readPlannerFilterFromSearch(
   search: string,
@@ -552,12 +562,14 @@ export function readPlannerFilterFromSearch(
     regionalScope = 'off';
   } else if (
     rawReg === 'local' ||
-    rawReg === '20' ||
     rawReg === '50' ||
     rawReg === '100' ||
+    rawReg === 'region' ||
     rawReg === 'all'
   ) {
     regionalScope = rawReg;
+  } else if (rawReg === '20') {
+    regionalScope = 'local';
   } else if (rawReg === '1' || rawReg === 'true') {
     regionalScope = 'all';
   }

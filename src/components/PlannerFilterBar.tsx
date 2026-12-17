@@ -60,13 +60,17 @@ const CATEGORY_BUTTONS: ReadonlyArray<{
   },
 ];
 
-const REGIONAL_SCOPES: ReadonlyArray<{ value: PlannerRegionalScope; label: string }> = [
-  { value: 'off', label: 'Aus' },
-  { value: 'local', label: 'Lokal' },
-  { value: '20', label: '20 km' },
-  { value: '50', label: '50 km' },
-  { value: '100', label: '100 km' },
-  { value: 'all', label: 'Alle' },
+const REGIONAL_SCOPES: ReadonlyArray<{
+  value: PlannerRegionalScope;
+  label: string;
+  title: string;
+}> = [
+  { value: 'off', label: 'Aus', title: 'Reguläre Events & Socials ausblenden' },
+  { value: 'local', label: 'Lokal', title: 'Gewählte Stadt + 15 km Luftlinie' },
+  { value: '50', label: '50 km', title: 'Bis 50 km Luftlinie ab gewähltem Standort' },
+  { value: '100', label: '100 km', title: 'Bis 100 km Luftlinie ab gewähltem Standort' },
+  { value: 'region', label: 'Region', title: 'Bis 175 km Luftlinie ab gewähltem Standort' },
+  { value: 'all', label: 'Alle', title: 'Alle regulären Events & Socials (ohne Entfernungs-Limit)' },
 ];
 
 const PRO_SCOPES: ReadonlyArray<{ value: PlannerProScope; label: string }> = [
@@ -134,7 +138,7 @@ export function PlannerFilterBar({
         }
         const patch: Partial<PlannerFilterState> = { homeCity: best.key };
         if (state.regionalScope === 'off') {
-          patch.regionalScope = '20';
+          patch.regionalScope = 'local';
         }
         onUpdateState(patch);
         trackUmamiEvent('Planer: Standort', { ort: best.key, methode: 'geolocation' });
@@ -282,7 +286,7 @@ export function PlannerFilterBar({
             <SearchableCityCombobox
               id="planner-home-city"
               ariaLabel="Standort für Umkreis wählen"
-              title="Bezugs-Standort für Lokal, 20/50/100 km und Region"
+              title="Bezugs-Standort für Lokal (+15 km), 50/100 km und Region (175 km)"
               value={state.homeCity}
               options={homeCityOptions}
               quickPickKeys={HOME_QUICK_PICKS}
@@ -291,7 +295,7 @@ export function PlannerFilterBar({
               onChange={(nextHome) => {
                 const patch: Partial<PlannerFilterState> = { homeCity: nextHome };
                 if (state.regionalScope === 'off') {
-                  patch.regionalScope = '20';
+                  patch.regionalScope = 'local';
                 }
                 onUpdateState(patch);
                 trackUmamiEvent('Planer: Standort', { ort: nextHome });
@@ -311,6 +315,7 @@ export function PlannerFilterBar({
                   key={opt.value}
                   type="button"
                   data-planner-regional={opt.value}
+                  title={opt.title}
                   aria-pressed={active}
                   onClick={() => {
                     onUpdateState({ regionalScope: opt.value });

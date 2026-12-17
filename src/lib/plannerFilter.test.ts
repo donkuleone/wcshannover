@@ -216,14 +216,17 @@ describe('plannerFilter', () => {
     const custom: PlannerFilterState = {
       ...DEFAULT_PLANNER_FILTER,
       categories: ['party', 'kurs'],
-      regionalScope: 'local',
+      regionalScope: 'region',
       proScope: 'de',
       wsdcScope: 'eu',
       city: 'berlin',
     };
     const qs = buildPlannerFilterSearch(custom);
-    expect(qs).toBe('?cats=party%2Ckurs&reg=local&pro=de&wsdc=eu&city=berlin');
+    expect(qs).toBe('?cats=party%2Ckurs&reg=region&pro=de&wsdc=eu&city=berlin');
     expect(readPlannerFilterFromSearch(qs)).toEqual(custom);
+
+    // Legacy ?reg=20 fällt sauber auf 'local' (+15 km) zurück
+    expect(readPlannerFilterFromSearch('?reg=20').regionalScope).toBe('local');
 
     // Legacy Deep-Links
     const legacyWsdc = readPlannerFilterFromSearch('?wsdc=only&wsdcRegion=dach');
@@ -237,7 +240,7 @@ describe('plannerFilter', () => {
     expect(legacyPro.wsdcScope).toBe('off');
   });
 
-  it('calculates Lokal and 20/50 km radii relative to a custom homeCity like Braunschweig', () => {
+  it('calculates Lokal (+15 km) and 50 km radii relative to a custom homeCity like Braunschweig', () => {
     const events: WcsEvent[] = [
       makeEvent({
         id: 'hannover-ev',
@@ -276,23 +279,12 @@ describe('plannerFilter', () => {
       }),
     ];
 
-    // Braunschweig + Lokal -> nur Braunschweig
+    // Braunschweig + Lokal (Stadt + 15 km) -> Braunschweig (0 km) + Wolfenbüttel (~12 km), ohne Wolfsburg (~25 km) & Hannover (~55 km)
     expect(
       filterPlannerEvents(events, {
         ...DEFAULT_PLANNER_FILTER,
         homeCity: 'braunschweig',
         regionalScope: 'local',
-        proScope: 'off',
-        wsdcScope: 'off',
-      }).map((e) => e.id),
-    ).toEqual(['bs-ev']);
-
-    // Braunschweig + 20 km -> Braunschweig (0 km) + Wolfenbüttel (~12 km), ohne Wolfsburg (~25 km) & Hannover (~55 km)
-    expect(
-      filterPlannerEvents(events, {
-        ...DEFAULT_PLANNER_FILTER,
-        homeCity: 'braunschweig',
-        regionalScope: '20',
         proScope: 'off',
         wsdcScope: 'off',
       }).map((e) => e.id),
@@ -309,11 +301,11 @@ describe('plannerFilter', () => {
       }).map((e) => e.id),
     ).toEqual(['bs-ev', 'wf-ev', 'wob-ev']);
 
-    // URL Round-Trip mit home=braunschweig + globalem radius=300 (reg=20 ist Default -> entfällt in URL)
+    // URL Round-Trip mit home=braunschweig + globalem radius=300 (reg=local ist Default -> entfällt in URL)
     const bsState: PlannerFilterState = {
       ...DEFAULT_PLANNER_FILTER,
       homeCity: 'braunschweig',
-      regionalScope: '20',
+      regionalScope: 'local',
       maxRadius: 300,
     };
     const qs = buildPlannerFilterSearch(bsState);
@@ -348,7 +340,7 @@ describe('plannerFilter', () => {
       filterPlannerEvents(withOverregional, {
         ...DEFAULT_PLANNER_FILTER,
         homeCity: 'braunschweig',
-        regionalScope: '20',
+        regionalScope: 'local',
         proScope: 'off',
         wsdcScope: 'eu',
         maxRadius: 300,
@@ -471,7 +463,18 @@ describe('plannerFilter', () => {
       'zuerich',
     ]);
 
-    // Standort Hannover + Alle (≤ 175 km) -> nur Hannover
+    // Standort Hannover + Region (≤ 175 km) -> nur Hannover
+    expect(
+      filterPlannerEvents(events, {
+        ...DEFAULT_PLANNER_FILTER,
+        homeCity: 'hannover',
+        regionalScope: 'region',
+        proScope: 'off',
+        wsdcScope: 'off',
+      }).map((e) => e.id),
+    ).toEqual(['hannover-party']);
+
+    // Standort Hannover + Alle (unbegrenzt!) -> ALLE regulären Events & Socials (DE, AT, CH, NL), ohne WSDC
     expect(
       filterPlannerEvents(events, {
         ...DEFAULT_PLANNER_FILTER,
@@ -480,9 +483,29 @@ describe('plannerFilter', () => {
         proScope: 'off',
         wsdcScope: 'off',
       }).map((e) => e.id),
-    ).toEqual(['hannover-party']);
+    ).toEqual([
+      'hannover-party',
+      'berlin-social',
+      'leipzig-social',
+      'wien-social',
+      'zuerich-social',
+      'basel-social',
+      'amsterdam-social',
+    ]);
 
-    // Standort Berlin + Lokal -> nur Berlin-Social
+    // Standort Hannover + Alle + globaler maxRadius 300 km -> kappt Wien/Zürich/Basel/Amsterdam sauber weg
+    expect(
+      filterPlannerEvents(events, {
+        ...DEFAULT_PLANNER_FILTER,
+        homeCity: 'hannover',
+        regionalScope: 'all',
+        proScope: 'off',
+        wsdcScope: 'off',
+        maxRadius: 300,
+      }).map((e) => e.id),
+    ).toEqual(['hannover-party', 'berlin-social', 'leipzig-social']);
+
+    // Standort Berlin + Lokal (+15 km) -> nur Berlin-Social
     expect(
       filterPlannerEvents(events, {
         ...DEFAULT_PLANNER_FILTER,
@@ -493,23 +516,23 @@ describe('plannerFilter', () => {
       }).map((e) => e.id),
     ).toEqual(['berlin-social']);
 
-    // Standort Berlin + Alle (≤ 175 km ab Berlin) -> Berlin (0 km) + Leipzig (~149 km), ohne Hannover (~250 km)
+    // Standort Berlin + Region (≤ 175 km ab Berlin) -> Berlin (0 km) + Leipzig (~149 km), ohne Hannover (~250 km)
     expect(
       filterPlannerEvents(events, {
         ...DEFAULT_PLANNER_FILTER,
         homeCity: 'berlin',
-        regionalScope: 'all',
+        regionalScope: 'region',
         proScope: 'off',
         wsdcScope: 'off',
       }).map((e) => e.id),
     ).toEqual(['berlin-social', 'leipzig-social']);
 
-    // Standort Zürich + Alle (≤ 175 km ab Zürich) -> Zürich (0 km) + Basel (~75 km), ohne Wien/Berlin/Hannover
+    // Standort Zürich + Region (≤ 175 km ab Zürich) -> Zürich (0 km) + Basel (~75 km), ohne Wien/Berlin/Hannover
     expect(
       filterPlannerEvents(events, {
         ...DEFAULT_PLANNER_FILTER,
         homeCity: 'zuerich',
-        regionalScope: 'all',
+        regionalScope: 'region',
         proScope: 'off',
         wsdcScope: 'off',
       }).map((e) => e.id),

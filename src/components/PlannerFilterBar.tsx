@@ -1,5 +1,6 @@
 import { useMemo } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
+import { RADIUS_OPTIONS } from '../lib/filter.ts';
 import {
   getPlannerCategoryCounts,
   getPlannerCityOptions,
@@ -105,6 +106,7 @@ export function PlannerFilterBar({
     state.proScope !== defaultState.proScope ||
     state.wsdcScope !== defaultState.wsdcScope ||
     state.city !== 'all' ||
+    state.maxRadius !== null ||
     state.club !== 'all' ||
     state.search.trim() !== '' ||
     state.selectedDate !== null;
@@ -328,10 +330,10 @@ export function PlannerFilterBar({
         </div>
       )}
 
-      {/* Zeile 3: Einheitliches Städte-Dropdown, Veranstalter-Dropdown, Suche & Reset */}
+      {/* Zeile 3: Einheitliches Städte-Dropdown, globaler Umkreis, Veranstalter, Suche & Reset */}
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 pt-2.5 border-t border-wcsNavy-200/70 dark:border-slate-700/70">
         {/* Einheitliches Städte-Dropdown */}
-        <div class="lg:col-span-4">
+        <div class="lg:col-span-3">
           <label for="planner-city-filter" class="sr-only">
             Stadt filtern
           </label>
@@ -356,8 +358,34 @@ export function PlannerFilterBar({
           </select>
         </div>
 
+        {/* Globaler Umkreis-Dropdown (filtert gesamten Ergebnissatz ab gewähltem Standort) */}
+        <div class="lg:col-span-2">
+          <label for="planner-radius-filter" class="sr-only">
+            Gesamtreichweite ab Standort
+          </label>
+          <select
+            id="planner-radius-filter"
+            value={state.maxRadius === null ? 'all' : String(state.maxRadius)}
+            onChange={(e) => {
+              const val = (e.currentTarget as HTMLSelectElement).value;
+              onUpdateState({ maxRadius: val === 'all' ? null : Number(val) });
+              trackUmamiEvent('Planer: Umkreis', { km: val });
+            }}
+            class="w-full rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 px-3 py-2 text-xs font-semibold text-wcsNavy-900 dark:text-slate-100 focus:outline-none focus:border-wcsPink-500"
+          >
+            <option value="all">Alle Entfernungen</option>
+            {RADIUS_OPTIONS.map((km) => (
+              <option key={km} value={String(km)}>
+                {km === 0
+                  ? `Nur ${homeCityOptions.find((h) => h.key === state.homeCity)?.label ?? 'Standort'} (0 km)`
+                  : `bis ${km} km`}
+              </option>
+            ))}
+          </select>
+        </div>
+
         {/* Veranstalter-Dropdown */}
-        <div class="lg:col-span-4">
+        <div class="lg:col-span-3">
           <label for="planner-club-filter" class="sr-only">
             Veranstalter filtern
           </label>
@@ -381,7 +409,7 @@ export function PlannerFilterBar({
         </div>
 
         {/* Suche + Reset */}
-        <div class="sm:col-span-2 lg:col-span-4 flex items-center gap-2">
+        <div class="lg:col-span-4 flex items-center gap-2">
           <label for="planner-search-input" class="sr-only">
             Veranstaltungen durchsuchen
           </label>

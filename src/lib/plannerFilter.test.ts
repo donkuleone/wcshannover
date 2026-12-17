@@ -272,14 +272,50 @@ describe('plannerFilter', () => {
       }).map((e) => e.id),
     ).toEqual(['bs-ev', 'wf-ev', 'wob-ev']);
 
-    // URL Round-Trip mit home=braunschweig
+    // URL Round-Trip mit home=braunschweig + globalem radius=300
     const bsState: PlannerFilterState = {
       ...DEFAULT_PLANNER_FILTER,
       homeCity: 'braunschweig',
       regionalScope: '20',
+      maxRadius: 300,
     };
     const qs = buildPlannerFilterSearch(bsState);
-    expect(qs).toBe('?home=braunschweig&reg=20');
+    expect(qs).toBe('?home=braunschweig&reg=20&radius=300');
     expect(readPlannerFilterFromSearch(qs)).toEqual(bsState);
+
+    // Globaler Umkreisfilter kappt auch überregionale Pro-/WSDC-Events ab gewähltem Standort
+    const withOverregional: WcsEvent[] = [
+      ...events,
+      makeEvent({
+        id: 'berlin-wsdc',
+        region: 'berlin',
+        ort: 'Berlin',
+        distanceKm: 285,
+        lat: 52.52,
+        lng: 13.405,
+        wsdc: true,
+        countryCode: 'DE',
+      }),
+      makeEvent({
+        id: 'paris-wsdc',
+        region: 'paris',
+        ort: 'Paris',
+        distanceKm: 750,
+        lat: 48.8566,
+        lng: 2.3522,
+        wsdc: true,
+        countryCode: 'FR',
+      }),
+    ];
+    expect(
+      filterPlannerEvents(withOverregional, {
+        ...DEFAULT_PLANNER_FILTER,
+        homeCity: 'braunschweig',
+        regionalScope: '20',
+        proScope: 'off',
+        wsdcScope: 'eu',
+        maxRadius: 300,
+      }).map((e) => e.id),
+    ).toEqual(['bs-ev', 'wf-ev', 'berlin-wsdc']);
   });
 });

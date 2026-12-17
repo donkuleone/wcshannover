@@ -225,6 +225,42 @@ export function getEventDatesInMonth(
   return dates;
 }
 
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Zählt alle regulären Einzeltermine eines befristeten wöchentlichen Kurses
+ * (`wiederholung` wöchentlich + gültiges `datum` und `endDatum >= datum`).
+ * Gibt `null` zurück, wenn kein befristeter Kurs vorliegt oder weniger als 2 Termine entstehen.
+ */
+export function getBoundedCourseSessionCount(
+  ev: Pick<WcsEvent, 'datum' | 'endDatum'> & Partial<Pick<WcsEvent, 'wiederholung'>>,
+): number | null {
+  if (!ev.wiederholung || !ISO_DATE_RE.test(ev.datum) || !ISO_DATE_RE.test(ev.endDatum)) {
+    return null;
+  }
+  if (ev.endDatum < ev.datum) return null;
+  const rule = parseRecurrenceRule(ev.wiederholung);
+  if (!rule || rule.kind !== 'weekly') return null;
+
+  const startYear = Number(ev.datum.slice(0, 4));
+  const startMonthIndex = Number(ev.datum.slice(5, 7)) - 1;
+  const endYear = Number(ev.endDatum.slice(0, 4));
+  const endMonthIndex = Number(ev.endDatum.slice(5, 7)) - 1;
+  const spanMonths = Math.min(
+    18,
+    Math.max(1, (endYear - startYear) * 12 + (endMonthIndex - startMonthIndex) + 1),
+  );
+
+  let count = 0;
+  for (let offset = 0; offset < spanMonths; offset++) {
+    const totalMonths = startYear * 12 + startMonthIndex + offset;
+    const y = Math.floor(totalMonths / 12);
+    const m = totalMonths % 12;
+    count += getEventDatesInMonth(ev, y, m, ev.datum).length;
+  }
+  return count > 1 ? count : null;
+}
+
 function eventMatchesCategory(
   ev: Pick<WcsEvent, 'kategorie' | 'inklParty'>,
   category: CategoryFilter,

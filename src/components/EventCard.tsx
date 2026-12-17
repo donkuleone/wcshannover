@@ -11,6 +11,7 @@ import {
   parseMembershipSources,
 } from '../lib/events.ts';
 import {
+  getBoundedCourseSessionCount,
   getCategoryLabel,
   getChildEvents,
   getInklPartyLabel,
@@ -432,6 +433,7 @@ export function EventCard({
   const isProWorkshop = isProEvent(event);
   const proFlag = isProWorkshop ? 'ja' : 'nein';
   const inklPartyLabel = getInklPartyLabel(event.inklParty);
+  const courseSessionCount = getBoundedCourseSessionCount(event);
   const parentEvent = allEvents ? getParentEvent(event, allEvents) : null;
   const childEvents = allEvents ? getChildEvents(event, allEvents) : [];
   const badgeColor = event.wsdc
@@ -512,6 +514,15 @@ export function EventCard({
           >
             {badgeLabel}
           </span>
+          {courseSessionCount !== null && (
+            <span
+              data-course-sessions={String(courseSessionCount)}
+              title={`${courseSessionCount} Kurstermine (${event.wiederholung})`}
+              class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 border bg-sky-500/12 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300 border-sky-500/30"
+            >
+              {courseSessionCount} Termine
+            </span>
+          )}
           {inklPartyLabel && (
             <span
               data-inkl-party={event.inklParty}

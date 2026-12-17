@@ -4,6 +4,7 @@ import {
   buildCityOptions,
   eventMatchesDate,
   filterEvents,
+  getBoundedCourseSessionCount,
   getClubOptions,
   getChildEvents,
   getEventDateSpan,
@@ -401,5 +402,29 @@ describe('urlState serialization & parsing', () => {
     expect(getInklPartyLabel('offen')).toBe('♪ inkl. offener Party');
     expect(getInklPartyLabel('teilnehmer')).toBe('♪ inkl. Social');
     expect(getInklPartyLabel('')).toBe('');
+  });
+
+  it('counts sessions for bounded weekly courses and returns null otherwise', () => {
+    expect(
+      getBoundedCourseSessionCount({
+        datum: '2027-01-11',
+        endDatum: '2027-03-15',
+        wiederholung: 'Montags',
+      }),
+    ).toBe(10);
+    expect(
+      getBoundedCourseSessionCount({
+        datum: '2027-01-11',
+        endDatum: '',
+        wiederholung: 'Montags',
+      }),
+    ).toBeNull();
+    expect(
+      getBoundedCourseSessionCount({
+        datum: '2027-01-15',
+        endDatum: '2027-06-18',
+        wiederholung: 'Jeden 3. Freitag im Monat',
+      }),
+    ).toBeNull();
   });
 });

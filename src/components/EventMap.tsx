@@ -728,31 +728,20 @@ export function EventMap({
           )}
         </div>
 
-        {/* Fußzeile: Große Karte & Google Maps Gesamt-Link */}
+        {/* Fußzeile: Hinweis & Große Karte */}
         <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-wcsNavy-500 dark:text-slate-400">
           <span>Pins anklicken für Details &amp; Route</span>
-          <div class="flex items-center gap-3">
-            {!expanded && fullPageHref && (
-              <a
-                id="map-fullpage-link"
-                href={fullPageHref}
-                data-umami-event="Kontext-Link: Planer"
-                data-umami-event-ziel="karte"
-                class="font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
-              >
-                Große Karte ↗
-              </a>
-            )}
+          {!expanded && fullPageHref && (
             <a
-              href="https://www.google.com/maps/search/?api=1&query=West+Coast+Swing+Hannover"
-              target="_blank"
-              rel="noopener noreferrer"
-              data-umami-event="Google Maps (Kartenübersicht)"
+              id="map-fullpage-link"
+              href={fullPageHref}
+              data-umami-event="Kontext-Link: Planer"
+              data-umami-event-ziel="karte"
               class="font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
             >
-              In Google Maps ↗
+              Große Karte ↗
             </a>
-          </div>
+          )}
         </div>
       </div>
     </>

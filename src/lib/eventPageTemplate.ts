@@ -119,6 +119,7 @@ const SHARED_INLINE_CSS = `
   --muted: #4c5c79;
   --pink: #E83E8C;
   --pink-hover: #d62877;
+  --pink-text: #d12976;
   --wsdc: #7c3aed;
   --wsdc-text: #7c3aed;
   --pro: #0d9488;
@@ -133,6 +134,7 @@ html.dark {
   --text: #e2e8f0;
   --text-strong: #ffffff;
   --muted: #94a3b8;
+  --pink-text: #f472b6;
   --wsdc-text: #a78bfa;
   --pro-text: #2dd4bf;
 }
@@ -247,7 +249,7 @@ h1 {
 .meta-item-wide { grid-column: 1 / -1; }
 .meta-label { display: block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 0.15rem; }
 .meta-value { font-weight: 600; color: var(--text-strong); white-space: pre-line; }
-.meta-value-date { font-weight: 700; color: var(--pink); }
+.meta-value-date { font-weight: 700; color: var(--pink-text); }
 .meta-link { color: var(--text-strong); text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 2px; transition: color 0.15s ease, text-decoration-color 0.15s ease; }
 .meta-link:hover { color: var(--pink); text-decoration-color: var(--pink); }
 .desc { font-size: 0.96rem; line-height: 1.65; color: var(--text); white-space: pre-line; margin: 0 0 1.35rem; }
@@ -301,7 +303,7 @@ html.dark .cal-menu { box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45); }
 .related-card-wsdc:hover { border-color: var(--wsdc); }
 .related-card-pro { border-left: 3px solid var(--pro); }
 .related-card-pro:hover { border-color: var(--pro); }
-.related-date { font-size: 0.75rem; font-weight: 700; color: var(--pink); }
+.related-date { font-size: 0.75rem; font-weight: 700; color: var(--pink-text); }
 .related-card-wsdc .related-date { color: var(--wsdc-text); }
 .related-card-pro .related-date { color: var(--pro-text); }
 .related-title { font-size: 0.92rem; font-weight: 800; color: var(--text-strong); margin: 0.2rem 0; }

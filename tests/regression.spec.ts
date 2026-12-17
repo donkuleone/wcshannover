@@ -1587,21 +1587,31 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
         relWeight: relCs?.fontWeight ?? null,
       };
     });
-    expect(lightDateStyles.mainColor).toBe('rgb(232, 62, 140)');
+    expect(lightDateStyles.mainColor).toBe('rgb(209, 41, 118)');
     expect(lightDateStyles.mainWeight).toBe('700');
     if (lightDateStyles.relColor) {
       expect(lightDateStyles.mainColor).toBe(lightDateStyles.relColor);
       expect(lightDateStyles.mainWeight).toBe(lightDateStyles.relWeight);
     }
 
-    // Dunkelmodus auf Detailseite prüfen: identischer Theme-Umschalter + rosa Logo-Ring + pinkes Datum
+    // Dunkelmodus auf Detailseite prüfen: identischer Theme-Umschalter + rosa Logo-Ring + pinkes Datum (wcsPink-400 wie „Mehr anzeigen“)
     await page.locator('#theme-toggle-btn').click();
     await expect(page.locator('html')).toHaveClass(/dark/);
     expect(await readThemeToggleState('dark')).toEqual(homeToggleDark);
     const detailDarkShadow = await detailLogo.evaluate((el) => getComputedStyle(el).boxShadow);
     expect(hasPinkRing(detailDarkShadow)).toBe(true);
-    const darkDateColor = await mainDateEl.evaluate((el) => getComputedStyle(el).color);
-    expect(darkDateColor).toBe('rgb(232, 62, 140)');
+    const darkDateStyles = await page.evaluate(() => {
+      const mainEl = document.querySelector('article.card .meta-value-date');
+      const relEl = document.querySelector('.related-card:not(.related-card-wsdc):not(.related-card-pro) .related-date');
+      return {
+        mainColor: mainEl ? getComputedStyle(mainEl).color : null,
+        relColor: relEl ? getComputedStyle(relEl).color : null,
+      };
+    });
+    expect(darkDateStyles.mainColor).toBe('rgb(244, 114, 182)');
+    if (darkDateStyles.relColor) {
+      expect(darkDateStyles.relColor).toBe('rgb(244, 114, 182)');
+    }
 
     // Kein horizontaler Überlauf auf der Detailseite
     const overflow = await page.evaluate(() => ({

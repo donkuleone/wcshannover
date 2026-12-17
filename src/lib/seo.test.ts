@@ -272,7 +272,7 @@ describe('seo helpers (Paket 2 + WSDC Option 2)', () => {
     expect(htmlDe).not.toContain('Auf der Event-Karte');
     expect(htmlDe).not.toContain('Im Live-Kalender');
     expect(htmlDe).toContain('class="meta-value meta-value-date"');
-    expect(htmlDe).toContain('.meta-value-date { font-weight: 700; color: var(--pink); }');
+    expect(htmlDe).toContain('.meta-value-date { font-weight: 700; color: var(--pink-text); }');
     expect(htmlDe).toContain('href="/?wsdc=only&amp;region=de#veranstaltungen" rel="nofollow"');
     expect(htmlDe).toContain('"item": "https://www.wcs-hannover.de/#veranstaltungen"');
     expect(htmlDe).not.toContain('"item": "https://www.wcs-hannover.de/?wsdc=');
@@ -305,7 +305,7 @@ describe('seo helpers (Paket 2 + WSDC Option 2)', () => {
     expect(htmlPro).toContain('★ Pro-Event');
     expect(htmlPro).toContain('class="card card-pro"');
     expect(htmlPro).toContain('class="meta-value meta-value-date"');
-    expect(htmlPro).toContain('.meta-value-date { font-weight: 700; color: var(--pink); }');
+    expect(htmlPro).toContain('.meta-value-date { font-weight: 700; color: var(--pink-text); }');
     expect(htmlPro).toContain('data-umami-event-pro="ja"');
     expect(htmlPro).toContain("pro: 'ja'");
     expect(htmlPro).toContain('data-umami-event-titel="Oster-Intensive Dresden"');
@@ -350,9 +350,11 @@ describe('seo helpers (Paket 2 + WSDC Option 2)', () => {
     const regionalB = makeEvent({ id: 'reg-b', titel: 'WCS Social Hildesheim', region: 'hildesheim' });
     const html = renderStaticEventDetailHtml(regionalA, [regionalA, regionalB]);
 
-    expect(html).toContain('.meta-value-date { font-weight: 700; color: var(--pink); }');
+    expect(html).toContain('--pink-text: #d12976;');
+    expect(html).toContain('--pink-text: #f472b6;');
+    expect(html).toContain('.meta-value-date { font-weight: 700; color: var(--pink-text); }');
     expect(html).toContain('class="meta-value meta-value-date"');
-    expect(html).toContain('.related-date { font-size: 0.75rem; font-weight: 700; color: var(--pink); }');
+    expect(html).toContain('.related-date { font-size: 0.75rem; font-weight: 700; color: var(--pink-text); }');
     expect(html).toContain('.wrap { width: 100%; max-width: 1024px; margin: 0 auto; padding-left: 1rem; padding-right: 1rem; }');
     expect(html).toContain('main { flex: 1; padding-top: 1.5rem; padding-bottom: 3rem; }');
   });

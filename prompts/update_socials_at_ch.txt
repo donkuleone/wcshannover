@@ -1,0 +1,29 @@
+# Auftrag: Wöchentliches Social-Radar – Cluster AT-CH (Österreich & Schweiz)
+
+Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende `party`-Einträge aus Österreich (`AT`) und der Schweiz (`CH`) (inkl. jüngst abgelaufener Einträge als bekannte Veranstalter-URLs) im Tabellenblatt `Events` des Google Sheets `WCS Region Hannover Events` (`1o-Ch6CUqoTkhTzzBKp9yQPDUae_hh8_sQsfkmf4Atv0`). Vermeide Duplikate.
+
+## Geografischer Zuständigkeitsbereich (`AT-CH`, gesamter DACH-Raum außerhalb DE)
+* **Länder:** Österreich (`AT`) und Schweiz (`CH`) (inkl. Liechtenstein `LI`, falls relevant).
+* **Schwerpunkt-Städte Österreich:** Wien, Graz, Linz, Salzburg, Innsbruck, Klagenfurt, St. Pölten, Bregenz/Vorarlberg.
+* **Schwerpunkt-Städte Schweiz:** Zürich, Basel, Bern, Genf, Lausanne, Luzern, St. Gallen, Winterthur, Zug, Biel/Bienne, Lugano.
+
+## Fokus dieses Laufs (ausschließlich offene WCS-Partys, Socials & Practice-Abende)
+1. **Bekannte Veranstalter aus `Events` live prüfen (Priorität 1):**
+   * Prüfe bekannte Veranstalter-URLs (Spalten `L`/`Q`) aus bestehenden oder jüngst abgelaufenen `party`-Zeilen in `AT`/`CH` (max. 15–20 Quellen pro Lauf) **direkt live vom Server** (`curl -sL` oder Live-Browser, niemals nur Such-Cache).
+   * Erfasse neue oder geänderte **offene WCS-Socials, Partys, Tanzabende und offene Practice-Abende** (nächste 6 Monate bei Einzelterminen bzw. laufend mit Spalte `V` `wiederholung` bei festen Reihen wie `Freitags`, `Jeden 1. Samstag im Monat`).
+2. **Gezielte Discovery-Suche (Priorität 2, 2–3 Websuchen):**
+   * Suche nach neu angekündigten West-Coast-Swing-Socials/Partys und noch nicht erfassten Veranstaltern in Österreich & der Schweiz (z. B. `West Coast Swing Social Party Wien Graz Linz Salzburg Innsbruck` und `West Coast Swing Social Party Zürich Basel Bern Genf Lausanne Luzern`) und verifiziere jede Fundstelle live vom Server.
+3. **Eintrags-Qualität & Bestands-Check (`Events`):**
+   * Immer `kategorie = party`, `wsdc` = leer, `pro` = leer, `land` (`S`) = `AT` bzw. `CH`, `regionLabel` (`H`) = `Stadt (AT) · ~XXX km` bzw. `Stadt (CH) · ~XXX km` (Luftlinie ab Hannover), `id` (`N`) im Format `at-social-<stadt>-<kurzname>` bzw. `ch-social-<stadt>-<kurzname>` (mit `-<jjjjmmtt>` bei Einzeltermin).
+   * Preise in der lokalen Währung angeben (`€` in Österreich, `CHF` in der Schweiz), sofern verifiziert.
+   * **Beschreibung (Spalte M) direkt ≥ 180 Zeichen** (Richtwert 180–350 Zeichen inkl. verifiziertem ÖPNV-/Anreisehinweis, Lead-First-Prinzip, niemals dünne Einzeiler).
+   * Belegte Felder in `AB–AH` mitpflegen (insbesondere `ticket_status` z. B. `Abendkasse`, `anmeldung_modus`, `location_details`).
+   * Abgesagte oder nicht mehr auffindbare Einzel-Socials im Cluster auf `noinfo` setzen (`status = manuell` niemals anfassen!).
+
+## Bewusst NICHT Teil dieses Laufs
+* **Keine** regulären Wochenkurse, Kursstarts oder reine Anfänger-Workshops aufnehmen (nur offene Socials/Partys; ein kurzer Vor-Party-Taster gehört als Info in die Party-Beschreibung, nicht als eigene Kurszeile).
+* **Keine** WSDC-Festivals (`wsdc = ja`) — dafür gibt es `prompts/update_wsdc_pro.txt`.
+* **Keine** deutschen Socials — dafür gibt es `prompts/update_socials_nord_ost.txt`, `prompts/update_socials_west.txt`, `prompts/update_socials_sued.txt` und `prompts/update_regional.txt`.
+
+## Abschluss
+Führe alle Änderungen direkt im Tabellenblatt `Events` aus, stoße bei ≥ 1 Änderung `gh workflow run sync-events.yml --repo donkuleone/wcshannover` an und protokolliere genau eine Zeile im Tabellenblatt `SyncLog` mit **`quelle = Weekly-Socials-AT-CH`** nach `prompts/sheet_rules.md`.

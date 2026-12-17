@@ -1,14 +1,14 @@
-# Auftrag: Gezielte Erstbefüllung WCS-Socials für ein Bundesland (On-Demand)
+# Auftrag: Gezielte Erstbefüllung WCS-Socials für eine DACH-Region / ein Bundesland (On-Demand)
 
-Nutze diese Vorlage für die erstmalige Recherche und Befüllung eines einzelnen Bundeslands (z. B. `Bayern`, `Baden-Württemberg`, `NRW`, `Sachsen`, `Hessen`, `Berlin`). Ersetze `<BUNDESLAND>` durch das gewünschte Bundesland.
+Nutze diese Vorlage für die erstmalige Recherche und Befüllung eines einzelnen Bundeslands, Kantons oder einer Region im DACH-Raum (z. B. `Bayern`, `Baden-Württemberg`, `NRW`, `Sachsen`, `Wien`, `Österreich`, `Zürich`, `Schweiz`). Ersetze `<REGION>` durch die gewünschte Region.
 
 ## Ablauf
-1. Lies verbindlich `prompts/sheet_rules.md` (insbesondere Abschnitt 4 zu DE-Socials) sowie die bereits vorhandenen Einträge im Tabellenblatt `Events` des Google Sheets `WCS Region Hannover Events` (`1o-Ch6CUqoTkhTzzBKp9yQPDUae_hh8_sQsfkmf4Atv0`). Vermeide Duplikate.
-2. **Recherche & Live-Verifikation für `<BUNDESLAND>` (nur Orte > 175 km Luftlinie ab Hannover):**
-   * Recherchiere alle relevanten lokalen WCS-Communities, Tanzschulen, Vereine und lokalen Swing-Kalender mit **offenen WCS-Socials, Partys oder offenen Practice-Abenden** in `<BUNDESLAND>`.
+1. Lies verbindlich `prompts/sheet_rules.md` (insbesondere Abschnitt 4 zu DACH-Socials) sowie die bereits vorhandenen Einträge im Tabellenblatt `Events` des Google Sheets `WCS Region Hannover Events` (`1o-Ch6CUqoTkhTzzBKp9yQPDUae_hh8_sQsfkmf4Atv0`). Vermeide Duplikate.
+2. **Recherche & Live-Verifikation für `<REGION>` (nur Orte > 175 km Luftlinie ab Hannover):**
+   * Recherchiere alle relevanten lokalen WCS-Communities, Tanzschulen, Vereine und lokalen Swing-Kalender mit **offenen WCS-Socials, Partys oder offenen Practice-Abenden** in `<REGION>`.
    * Prüfe jede gefundene Veranstalter-URL **direkt live vom Server** (`curl -sL` oder Live-Browser) auf aktuelle Termine oder feste Reihen.
 3. **Verifizierte Socials direkt in `Events` eintragen:**
-   * Nur offene WCS-Partys/Socials (`kategorie = party`, `wsdc` = leer, `pro` = leer, `land` = `DE`, `regionLabel` = `Stadt · ~XXX km`). Keine regulären Wochenkurse!
+   * Nur offene WCS-Partys/Socials (`kategorie = party`, `wsdc` = leer, `pro` = leer, `land` = `DE` / `AT` / `CH`, `regionLabel` = `Stadt · ~XXX km` in DE bzw. `Stadt (AT) · ~XXX km` / `Stadt (CH) · ~XXX km`). Keine regulären Wochenkurse!
    * Regelmäßige Socials mit festem Rhythmus (z. B. `Freitags`, `Jeden 1. Samstag im Monat`) als **eine** wiederkehrende Zeile mit Spalte `V` (`wiederholung`) anlegen; unregelmäßige Einzeltermine für die nächsten 3–6 Monate jeweils als eigene Zeile.
-   * Jede Beschreibung (Spalte `M`) direkt nach Lead-First-Prinzip **≥ 180–350 Zeichen** inkl. verifiziertem ÖPNV-Hinweis; `id` im Format `de-social-<stadt>-<kurzname>` (bzw. mit `-<jjjjmmtt>` bei Einzeltermin).
-4. **Abschluss:** Bei ≥ 1 Änderung in `Events` `gh workflow run sync-events.yml --repo donkuleone/wcshannover` anstoßen und 1 Zeile im `SyncLog` mit `quelle = Seed-Socials-<Bundesland>` eintragen.
+   * Jede Beschreibung (Spalte `M`) direkt nach Lead-First-Prinzip **≥ 180–350 Zeichen** inkl. verifiziertem ÖPNV-Hinweis; `id` im Format `<land>-social-<stadt>-<kurzname>` (bzw. mit `-<jjjjmmtt>` bei Einzeltermin).
+4. **Abschluss:** Bei ≥ 1 Änderung in `Events` `gh workflow run sync-events.yml --repo donkuleone/wcshannover` anstoßen und 1 Zeile im `SyncLog` mit `quelle = Seed-Socials-<Region>` eintragen.

@@ -195,7 +195,6 @@ export function YearTimeline({
             </span>
             {!loading && conflictMonthCount > 0 && !onlyConflicts && (
               <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 dark:text-amber-300">
-                <span aria-hidden="true">⚡</span>
                 <span>
                   Überschneidungen in {conflictMonthCount}{' '}
                   {conflictMonthCount === 1 ? 'Monat' : 'Monaten'} markiert
@@ -250,7 +249,6 @@ export function YearTimeline({
                   : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300 hover:border-amber-500/60 hover:text-amber-700 dark:hover:text-amber-300'
               }`}
             >
-              <span aria-hidden="true">⚡</span>
               <span>Nur Konflikte</span>
               {!loading && (
                 <span class={onlyConflicts ? 'opacity-90' : 'opacity-65'}>
@@ -337,11 +335,6 @@ export function YearTimeline({
                       : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400'
                   }`}
                 >
-                  {hasConflicts && (
-                    <span aria-hidden="true" class="text-[10px]">
-                      ⚡
-                    </span>
-                  )}
                   <span>{group.shortLabel}</span>
                   <span class="opacity-65">({group.items.length})</span>
                 </a>
@@ -571,7 +564,6 @@ export function YearTimeline({
                                   data-conflict-notice="true"
                                   class="inline-flex flex-wrap items-center gap-1 text-[11px] font-semibold text-amber-800 dark:text-amber-300"
                                 >
-                                  <span aria-hidden="true">⚡</span>
                                   <span>Überschneidung mit {isolatedConflictSummary}</span>
                                 </p>
                               )}
@@ -674,7 +666,6 @@ export function YearTimeline({
                           class="flex items-center justify-end px-1 pt-0.5"
                         >
                           <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/15 dark:bg-amber-400/15 text-amber-900 dark:text-amber-200 border border-amber-500/30 dark:border-amber-400/25">
-                            <span aria-hidden="true">⚡</span>
                             <span>
                               {block.items.length} konkurrierende Termine ·{' '}
                               {block.sameWeekend ? 'selbes Wochenende' : 'selber Tag'}

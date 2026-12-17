@@ -269,14 +269,15 @@ describe('timeline helpers', () => {
     const allEvents = [monthlyParty, boundedCourse, unboundedCourse, fridayWorkshop];
 
     // Standardmodus (includeRecurring = false): Monats-Party automatisch ausgerollt (3 Monate),
-    // befristeter Kurs gezählt aber versteckt, unbefristeter Kurs ausgeblendet.
+    // befristeter und unbefristeter wöchentlicher Kurs gezählt aber versteckt.
     const defaultPrepared = prepareTimelineEvents(allEvents, {
       todayIso: '2027-01-01',
       monthlyHorizonMonths: 3,
+      weeklyHorizonMonths: 3,
       includeRecurring: false,
     });
-    expect(defaultPrepared.hiddenRecurringCount).toBe(1);
-    expect(defaultPrepared.hiddenUndatedCount).toBe(1);
+    expect(defaultPrepared.hiddenRecurringCount).toBe(2);
+    expect(defaultPrepared.hiddenUndatedCount).toBe(0);
     const monthlyInstances = defaultPrepared.items.filter((i) => i.event.id === 'monthly-party');
     expect(monthlyInstances.map((i) => i.event.datum)).toEqual([
       '2027-01-15',
@@ -292,10 +293,12 @@ describe('timeline helpers', () => {
     const janMonthly = janGroup?.items.find((i) => i.event.id === 'monthly-party');
     expect(janMonthly?.conflict?.peers.map((p) => p.id)).toEqual(['fri-ws']);
 
-    // Mit Kurstermine aktiv (includeRecurring = true): alle 10 Montage von SPOKUSA 27164 sichtbar
+    // Mit Kurstermine aktiv (includeRecurring = true): alle 10 Montage von SPOKUSA 27164
+    // UND unbefristeter wöchentlicher Kurs (3 Monate voraus) sichtbar
     const withCourses = prepareTimelineEvents(allEvents, {
       todayIso: '2027-01-01',
       monthlyHorizonMonths: 3,
+      weeklyHorizonMonths: 3,
       includeRecurring: true,
     });
     expect(withCourses.hiddenRecurringCount).toBe(0);
@@ -307,8 +310,13 @@ describe('timeline helpers', () => {
     expect(courseInstances[9].occurrenceLabel).toBe('Termin 10/10');
     // sourceEvent behält Original-Datum für stabile Detail-URLs
     expect(courseInstances[9].sourceEvent.datum).toBe('2027-01-11');
-    // Unbefristeter Kurs bleibt ausgeschlossen
-    expect(withCourses.items.some((i) => i.event.id === 'weekly-open')).toBe(false);
+    // Unbefristeter wöchentlicher Kurs (Dienstags, Jan–März 2027 = 13 Dienstage) wird ebenfalls ausgerollt
+    const openWeeklyInstances = withCourses.items.filter((i) => i.event.id === 'weekly-open');
+    expect(openWeeklyInstances.length).toBe(13);
+    expect(openWeeklyInstances[0].event.datum).toBe('2027-01-05');
+    expect(openWeeklyInstances[0].occurrenceLabel).toBe('Wöchentlich');
+    expect(openWeeklyInstances[0].sourceEvent.datum).toBe('2026-09-01');
+    expect(openWeeklyInstances[0].sourceEvent.wiederholung).toBe('Dienstags');
 
     // Verfügbare Jahre berücksichtigen ausgerollte Serien
     expect(getTimelineYearsFromEvents(allEvents, true, '2027-01-01')).toEqual([2027]);

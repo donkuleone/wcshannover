@@ -552,6 +552,7 @@ export function filterTimelineEvents(
 }
 
 const DEFAULT_MONTHLY_HORIZON_MONTHS = 9;
+const DEFAULT_WEEKLY_HORIZON_MONTHS = 3;
 const MAX_BOUNDED_COURSE_MONTHS = 18;
 
 function isIsoDate(value: string): boolean {
@@ -634,15 +635,48 @@ function expandBoundedWeeklyOccurrences(ev: WcsEvent, todayIso: string): Timelin
   return result;
 }
 
+function expandUnboundedWeeklyOccurrences(
+  ev: WcsEvent,
+  todayIso: string,
+  horizonMonths: number,
+): TimelineOccurrence[] {
+  const minIso =
+    isIsoDate(ev.datum) && (!todayIso || ev.datum > todayIso) ? ev.datum : todayIso || ev.datum;
+  if (!isIsoDate(minIso)) return [];
+
+  const startYear = Number(minIso.slice(0, 4));
+  const startMonthIndex = Number(minIso.slice(5, 7)) - 1;
+  const result: TimelineOccurrence[] = [];
+
+  for (let offset = 0; offset < horizonMonths; offset++) {
+    const totalMonths = startYear * 12 + startMonthIndex + offset;
+    const y = Math.floor(totalMonths / 12);
+    const m = totalMonths % 12;
+    const dates = getEventDatesInMonth(ev, y, m, minIso);
+    for (const iso of dates) {
+      if (iso < minIso) continue;
+      result.push({
+        instanceKey: `${ev.id}@${iso}`,
+        event: { ...ev, datum: iso, endDatum: '', wiederholung: '' },
+        sourceEvent: ev,
+        occurrenceLabel: 'Wöchentlich',
+      });
+    }
+  }
+  return result;
+}
+
 /**
  * Bereitet eine bereits über die gemeinsame Filterleiste gefilterte Event-Liste
  * für die Monats-Timeline auf (alle datierten Events: regional, Pro & WSDC):
  * - Monatliche Serien (`monthly-nth`, z. B. „Jeden 3. Freitag im Monat“) werden automatisch
  *   für die nächsten ~9 Monate auf konkrete Einzeltermine ausgerollt.
- * - Befristete wöchentliche Kurse (`weekly` mit Start- & Enddatum) werden gezählt und bei
- *   `includeRecurring = true` auf alle tatsächlichen Kurstermine ausgerollt.
- * - Unbefristete wöchentliche Kurse (ohne Enddatum) bleiben aus der Jahres-Timeline draußen
- *   (sie stehen im Tab „Kalender“).
+ * - Befristete wöchentliche Kurse (`weekly` mit Start- & Enddatum) werden bei
+ *   `includeRecurring = true` auf alle tatsächlichen Kurstermine (`Termin X/Y`) ausgerollt.
+ * - Unbefristete wöchentliche Kurse (`weekly` ohne Enddatum) werden bei
+ *   `includeRecurring = true` für die nächsten ~3 Monate auf konkrete Einzeltermine
+ *   (`Wöchentlich`) ausgerollt, sodass sie inkl. Konflikterkennung in der Timeline erscheinen
+ *   und über den Kategorie-Filter `Kurse` jederzeit ein-/ausblendbar sind.
  */
 export function prepareTimelineEvents(
   events: readonly WcsEvent[],
@@ -651,6 +685,7 @@ export function prepareTimelineEvents(
     includeRecurring?: boolean;
     todayIso?: string;
     monthlyHorizonMonths?: number;
+    weeklyHorizonMonths?: number;
   },
 ): {
   items: TimelineOccurrence[];
@@ -661,6 +696,7 @@ export function prepareTimelineEvents(
   const includeRecurring = options?.includeRecurring ?? false;
   const todayIso = options?.todayIso ?? getTodayIso();
   const monthlyHorizonMonths = options?.monthlyHorizonMonths ?? DEFAULT_MONTHLY_HORIZON_MONTHS;
+  const weeklyHorizonMonths = options?.weeklyHorizonMonths ?? DEFAULT_WEEKLY_HORIZON_MONTHS;
   let hiddenRecurringCount = 0;
   let hiddenUndatedCount = 0;
   const items: TimelineOccurrence[] = [];
@@ -680,13 +716,11 @@ export function prepareTimelineEvents(
     if (rule?.kind === 'weekly') {
       const hasBoundedRange =
         isIsoDate(ev.datum) && isIsoDate(ev.endDatum) && ev.endDatum >= ev.datum;
-      if (!hasBoundedRange) {
-        hiddenUndatedCount += 1;
-        continue;
-      }
-      const expanded = expandBoundedWeeklyOccurrences(ev, todayIso).filter(
-        (occ) => year === 'all' || Number(occ.event.datum.slice(0, 4)) === year,
-      );
+      const expanded = (
+        hasBoundedRange
+          ? expandBoundedWeeklyOccurrences(ev, todayIso)
+          : expandUnboundedWeeklyOccurrences(ev, todayIso, weeklyHorizonMonths)
+      ).filter((occ) => year === 'all' || Number(occ.event.datum.slice(0, 4)) === year);
       if (expanded.length === 0) continue;
       if (!includeRecurring) {
         hiddenRecurringCount += 1;

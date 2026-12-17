@@ -34,6 +34,10 @@ import type { CalendarArea } from './CalendarExportMenu.tsx';
 
 interface EventCardProps {
   event: WcsEvent;
+  sourceEvent?: WcsEvent;
+  occurrenceIndex?: number;
+  occurrenceTotal?: number;
+  domId?: string;
   allEvents?: readonly WcsEvent[];
   isHighlighted?: boolean;
   isOverlayWsdc?: boolean;
@@ -420,6 +424,10 @@ function InlineGeoActions({
 
 export function EventCard({
   event,
+  sourceEvent,
+  occurrenceIndex,
+  occurrenceTotal,
+  domId,
   allEvents,
   isHighlighted = false,
   isOverlayWsdc = false,
@@ -428,32 +436,38 @@ export function EventCard({
   onFocusOnMap,
   onHoverEvent,
 }: EventCardProps) {
-  const links = getEventLinks(event);
-  const wsdcFlag = event.wsdc ? 'ja' : 'nein';
-  const isProWorkshop = isProEvent(event);
+  const canonicalEvent = sourceEvent ?? event;
+  const links = getEventLinks(canonicalEvent);
+  const wsdcFlag = canonicalEvent.wsdc ? 'ja' : 'nein';
+  const isProWorkshop = isProEvent(canonicalEvent);
   const proFlag = isProWorkshop ? 'ja' : 'nein';
-  const inklPartyLabel = getInklPartyLabel(event.inklParty);
-  const courseSessionCount = getBoundedCourseSessionCount(event);
-  const parentEvent = allEvents ? getParentEvent(event, allEvents) : null;
-  const childEvents = allEvents ? getChildEvents(event, allEvents) : [];
-  const badgeColor = event.wsdc
+  const inklPartyLabel = getInklPartyLabel(canonicalEvent.inklParty);
+  const hasOccurrenceBadge =
+    occurrenceIndex !== undefined && occurrenceTotal !== undefined && occurrenceTotal >= 2;
+  const courseSessionCount = hasOccurrenceBadge
+    ? null
+    : getBoundedCourseSessionCount(canonicalEvent);
+  const parentEvent = allEvents ? getParentEvent(canonicalEvent, allEvents) : null;
+  const childEvents = allEvents ? getChildEvents(canonicalEvent, allEvents) : [];
+  const badgeColor = canonicalEvent.wsdc
     ? CATEGORY_COLORS.wsdc
     : isProWorkshop
       ? CATEGORY_COLORS.proWorkshop
-      : CATEGORY_COLORS[event.kategorie];
-  const badgeLabel = event.wsdc
+      : CATEGORY_COLORS[canonicalEvent.kategorie];
+  const badgeLabel = canonicalEvent.wsdc
     ? '★ WSDC-Festival'
     : isProWorkshop
       ? '★ Pro-Event'
-      : getCategoryLabel(event.kategorie);
+      : getCategoryLabel(canonicalEvent.kategorie);
 
-  const mapsPlaceUrl = buildGoogleMapsPlaceUrl(event);
-  const mapsDirUrl = buildGoogleMapsDirectionsUrl(event);
+  const mapsPlaceUrl = buildGoogleMapsPlaceUrl(canonicalEvent);
+  const mapsDirUrl = buildGoogleMapsDirectionsUrl(canonicalEvent);
 
   const showOrganizerSeparately =
-    Boolean(event.veranstalter) && !isOrganizerInLocation(event.veranstalter, event.ort);
-  const detailPath = getEventDetailPath(event);
-  const permalink = buildEventPermalink(event);
+    Boolean(canonicalEvent.veranstalter) &&
+    !isOrganizerInLocation(canonicalEvent.veranstalter, canonicalEvent.ort);
+  const detailPath = getEventDetailPath(canonicalEvent);
+  const permalink = buildEventPermalink(canonicalEvent);
 
   const [shareCopied, setShareCopied] = useState(false);
   const shareTimerRef = useRef<number | null>(null);
@@ -467,7 +481,7 @@ export function EventCard({
   }, []);
 
   const handleShare = async () => {
-    const outcome = await shareEvent(event);
+    const outcome = await shareEvent(canonicalEvent);
     if (outcome === 'share' || outcome === 'clipboard') {
       trackUmamiEvent('Event teilen', {
         bereich: 'Liste',
@@ -490,8 +504,8 @@ export function EventCard({
 
   return (
     <article
-      id={`event-${event.id}`}
-      onMouseEnter={() => onHoverEvent?.(event.id)}
+      id={domId ?? `event-${canonicalEvent.id}`}
+      onMouseEnter={() => onHoverEvent?.(canonicalEvent.id)}
       onMouseLeave={() => onHoverEvent?.(null)}
       class={`rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border p-3.5 sm:p-4 space-y-2 shadow-sm transition-all ${
         isHighlighted
@@ -514,10 +528,19 @@ export function EventCard({
           >
             {badgeLabel}
           </span>
+          {hasOccurrenceBadge && (
+            <span
+              data-course-occurrence={`${occurrenceIndex}/${occurrenceTotal}`}
+              title={`Termin ${occurrenceIndex} von ${occurrenceTotal}${canonicalEvent.wiederholung ? ` (${canonicalEvent.wiederholung})` : ''}`}
+              class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 border bg-sky-500/12 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300 border-sky-500/30"
+            >
+              Termin {occurrenceIndex} von {occurrenceTotal}
+            </span>
+          )}
           {courseSessionCount !== null && (
             <span
               data-course-sessions={String(courseSessionCount)}
-              title={`${courseSessionCount} Kurstermine (${event.wiederholung})`}
+              title={`${courseSessionCount} Kurstermine (${canonicalEvent.wiederholung})`}
               class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 border bg-sky-500/12 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300 border-sky-500/30"
             >
               {courseSessionCount} Termine

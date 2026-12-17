@@ -20,7 +20,7 @@ import { WhatsAppModal } from './components/WhatsAppModal.tsx';
 import { trackUmamiEvent } from './lib/analytics.ts';
 import { downloadEventsCsv } from './lib/csv.ts';
 import { formatDateDe } from './lib/events.ts';
-import { isOverregionalProEvent } from './lib/filter.ts';
+import { expandBoundedCoursesForList, isOverregionalProEvent } from './lib/filter.ts';
 import {
   DEFAULT_PLANNER_FILTER,
   buildPlannerFilterSearch,
@@ -137,6 +137,14 @@ export function App() {
   const filteredEvents = useMemo(
     () => filterPlannerEvents(events, filterState, { ignoreDate: false }),
     [events, filterState],
+  );
+
+  const listEntries = useMemo(
+    () =>
+      expandBoundedCoursesForList(filteredEvents, {
+        selectedDate: filterState.selectedDate,
+      }),
+    [filteredEvents, filterState.selectedDate],
   );
 
   const calendarEvents = useMemo(
@@ -563,8 +571,8 @@ export function App() {
                   <span>
                     {loading
                       ? 'Lade...'
-                      : `${filteredEvents.length} ${
-                          filteredEvents.length === 1 ? 'Veranstaltung' : 'Veranstaltungen'
+                      : `${listEntries.length} ${
+                          listEntries.length === 1 ? 'Termin' : 'Termine'
                         } gefunden`}
                     {filterState.selectedDate && (
                       <span class="ml-1.5 text-wcsPink-600 dark:text-wcsPink-400">
@@ -584,7 +592,7 @@ export function App() {
                   <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-8 text-center text-sm text-wcsNavy-500 dark:text-slate-400">
                     Lade...
                   </div>
-                ) : filteredEvents.length === 0 ? (
+                ) : listEntries.length === 0 ? (
                   <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-8 text-center space-y-3">
                     <p class="text-sm font-bold text-wcsNavy-900 dark:text-white">
                       Keine passenden Termine für diese Filterauswahl gefunden.
@@ -623,12 +631,22 @@ export function App() {
                   </div>
                 ) : (
                   <div class="space-y-2.5">
-                    {filteredEvents.map((ev) => (
+                    {listEntries.map((entry) => (
                       <EventCard
-                        key={ev.id}
-                        event={ev}
+                        key={entry.instanceKey}
+                        event={entry.event}
+                        sourceEvent={entry.sourceEvent}
+                        occurrenceIndex={entry.occurrenceIndex}
+                        occurrenceTotal={entry.occurrenceTotal}
+                        domId={
+                          entry.isFirstForEvent
+                            ? `event-${entry.sourceEvent.id}`
+                            : `event-${entry.sourceEvent.id}-${entry.event.datum}`
+                        }
                         allEvents={events}
-                        isHighlighted={focusedEventId === ev.id}
+                        isHighlighted={
+                          focusedEventId === entry.sourceEvent.id && entry.isFirstForEvent
+                        }
                         isOverlayWsdc={false}
                         isOverlayProWorkshop={false}
                         onOpenCalendarMenu={handleOpenCalendarMenu}

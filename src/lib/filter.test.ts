@@ -3,6 +3,7 @@ import {
   DEFAULT_FILTER_STATE,
   buildCityOptions,
   eventMatchesDate,
+  expandBoundedCoursesForList,
   filterEvents,
   getBoundedCourseSessionCount,
   getClubOptions,
@@ -426,5 +427,62 @@ describe('urlState serialization & parsing', () => {
         wiederholung: 'Jeden 3. Freitag im Monat',
       }),
     ).toBeNull();
+  });
+
+  it('expands bounded weekly courses for the main event list with Termin X von Y and chronological sorting', () => {
+    const course = makeEvent({
+      id: 'spokusa-27164',
+      titel: 'WCS Anfänger 27164',
+      kategorie: 'kurs',
+      datum: '2027-01-11',
+      endDatum: '2027-01-25',
+      wiederholung: 'Montags',
+    });
+    const party = makeEvent({
+      id: 'party-mid',
+      titel: 'Samstags-Party',
+      kategorie: 'party',
+      datum: '2027-01-16',
+    });
+    const ongoing = makeEvent({
+      id: 'kurs-laufend',
+      titel: 'Laufender Dienstagskurs',
+      kategorie: 'kurs',
+      datum: '',
+      wiederholung: 'Dienstags',
+    });
+
+    // Alle 3 Termine in der Zukunft -> chronologisch mit Party dazwischen, laufender Kurs am Ende
+    const expanded = expandBoundedCoursesForList([course, party, ongoing], {
+      todayIso: '2027-01-01',
+    });
+    expect(expanded.map((e) => `${e.event.datum}:${e.event.id}:${e.occurrenceIndex ?? '-'}/${e.occurrenceTotal ?? '-'}:${e.isFirstForEvent}`)).toEqual([
+      '2027-01-11:spokusa-27164:1/3:true',
+      '2027-01-16:party-mid:-/-:true',
+      '2027-01-18:spokusa-27164:2/3:false',
+      '2027-01-25:spokusa-27164:3/3:false',
+      ':kurs-laufend:-/-:true',
+    ]);
+    // sourceEvent behält Original-Datum für statische Detailseiten-Slugs
+    expect(expanded[2].sourceEvent.datum).toBe('2027-01-11');
+    expect(expanded[2].event.datum).toBe('2027-01-18');
+    expect(expanded[2].event.wiederholung).toBe('');
+
+    // Wenn Termin 1 in der Vergangenheit liegt, bleibt die echte Nummerierung (Termin 2 von 3) erhalten
+    const midCourse = expandBoundedCoursesForList([course], { todayIso: '2027-01-15' });
+    expect(midCourse.map((e) => `${e.event.datum}:${e.occurrenceIndex}/${e.occurrenceTotal}:${e.isFirstForEvent}`)).toEqual([
+      '2027-01-18:2/3:true',
+      '2027-01-25:3/3:false',
+    ]);
+
+    // Bei aktivem Tagesfilter erscheint nur der exakt passende Kurstermin
+    const singleDay = expandBoundedCoursesForList([course], {
+      todayIso: '2027-01-01',
+      selectedDate: '2027-01-18',
+    });
+    expect(singleDay).toHaveLength(1);
+    expect(singleDay[0].occurrenceIndex).toBe(2);
+    expect(singleDay[0].occurrenceTotal).toBe(3);
+    expect(singleDay[0].isFirstForEvent).toBe(true);
   });
 });

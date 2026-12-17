@@ -1,3 +1,4 @@
+import { getTodayIso } from './events.ts';
 import {
   formatCityDisplayName,
   isDachCountryCode,
@@ -228,19 +229,18 @@ export function getEventDatesInMonth(
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
- * Zählt alle regulären Einzeltermine eines befristeten wöchentlichen Kurses
- * (`wiederholung` wöchentlich + gültiges `datum` und `endDatum >= datum`).
- * Gibt `null` zurück, wenn kein befristeter Kurs vorliegt oder weniger als 2 Termine entstehen.
+ * Liefert alle regulären Einzeltermine (ISO-Daten `YYYY-MM-DD`) eines befristeten
+ * wöchentlichen Kurses (`wiederholung` wöchentlich + gültiges `datum` und `endDatum >= datum`).
  */
-export function getBoundedCourseSessionCount(
+export function getBoundedCourseDates(
   ev: Pick<WcsEvent, 'datum' | 'endDatum'> & Partial<Pick<WcsEvent, 'wiederholung'>>,
-): number | null {
+): string[] {
   if (!ev.wiederholung || !ISO_DATE_RE.test(ev.datum) || !ISO_DATE_RE.test(ev.endDatum)) {
-    return null;
+    return [];
   }
-  if (ev.endDatum < ev.datum) return null;
+  if (ev.endDatum < ev.datum) return [];
   const rule = parseRecurrenceRule(ev.wiederholung);
-  if (!rule || rule.kind !== 'weekly') return null;
+  if (!rule || rule.kind !== 'weekly') return [];
 
   const startYear = Number(ev.datum.slice(0, 4));
   const startMonthIndex = Number(ev.datum.slice(5, 7)) - 1;
@@ -251,14 +251,107 @@ export function getBoundedCourseSessionCount(
     Math.max(1, (endYear - startYear) * 12 + (endMonthIndex - startMonthIndex) + 1),
   );
 
-  let count = 0;
+  const allDates: string[] = [];
   for (let offset = 0; offset < spanMonths; offset++) {
     const totalMonths = startYear * 12 + startMonthIndex + offset;
     const y = Math.floor(totalMonths / 12);
     const m = totalMonths % 12;
-    count += getEventDatesInMonth(ev, y, m, ev.datum).length;
+    const dates = getEventDatesInMonth(ev, y, m, ev.datum);
+    for (const iso of dates) {
+      allDates.push(iso);
+    }
   }
-  return count > 1 ? count : null;
+  return allDates;
+}
+
+/**
+ * Zählt alle regulären Einzeltermine eines befristeten wöchentlichen Kurses
+ * (`wiederholung` wöchentlich + gültiges `datum` und `endDatum >= datum`).
+ * Gibt `null` zurück, wenn kein befristeter Kurs vorliegt oder weniger als 2 Termine entstehen.
+ */
+export function getBoundedCourseSessionCount(
+  ev: Pick<WcsEvent, 'datum' | 'endDatum'> & Partial<Pick<WcsEvent, 'wiederholung'>>,
+): number | null {
+  const dates = getBoundedCourseDates(ev);
+  return dates.length > 1 ? dates.length : null;
+}
+
+export interface EventListEntry {
+  instanceKey: string;
+  event: WcsEvent;
+  sourceEvent: WcsEvent;
+  occurrenceIndex?: number;
+  occurrenceTotal?: number;
+  isFirstForEvent: boolean;
+}
+
+/**
+ * Rollt befristete wöchentliche Kurse (`datum` + `endDatum` + wöchentliche `wiederholung`)
+ * für die Hauptliste auf ihre einzelnen, noch ausstehenden Kurstermine aus (`Termin X von Y`)
+ * und sortiert das Ergebnis chronologisch (datierte Termine zuerst, laufende Angebote ohne Datum dahinter).
+ */
+export function expandBoundedCoursesForList(
+  events: readonly WcsEvent[],
+  options?: { todayIso?: string; selectedDate?: string | null },
+): EventListEntry[] {
+  const todayIso = options?.todayIso ?? getTodayIso();
+  const selectedDate = options?.selectedDate ?? null;
+  const entries: EventListEntry[] = [];
+
+  for (const ev of events) {
+    const courseDates = getBoundedCourseDates(ev);
+    if (courseDates.length >= 2) {
+      const total = courseDates.length;
+      for (let i = 0; i < total; i++) {
+        const iso = courseDates[i];
+        if (todayIso && iso < todayIso) continue;
+        if (selectedDate && iso !== selectedDate) continue;
+        entries.push({
+          instanceKey: `${ev.id}@${iso}`,
+          event: { ...ev, datum: iso, endDatum: '', wiederholung: '' },
+          sourceEvent: ev,
+          occurrenceIndex: i + 1,
+          occurrenceTotal: total,
+          isFirstForEvent: false,
+        });
+      }
+      continue;
+    }
+
+    entries.push({
+      instanceKey: ev.id,
+      event: ev,
+      sourceEvent: ev,
+      isFirstForEvent: false,
+    });
+  }
+
+  const sortDateFor = (entry: EventListEntry): string => {
+    const ev = entry.event;
+    return ev.wiederholung && ev.datum && ev.datum < todayIso ? '' : ev.datum;
+  };
+
+  entries.sort((a, b) => {
+    const da = sortDateFor(a);
+    const db = sortDateFor(b);
+    if (da && db) {
+      if (da !== db) return da.localeCompare(db);
+      return a.event.titel.localeCompare(b.event.titel, 'de');
+    }
+    if (da && !db) return -1;
+    if (!da && db) return 1;
+    return a.event.titel.localeCompare(b.event.titel, 'de');
+  });
+
+  const seenIds = new Set<string>();
+  for (const entry of entries) {
+    if (!seenIds.has(entry.sourceEvent.id)) {
+      seenIds.add(entry.sourceEvent.id);
+      entry.isFirstForEvent = true;
+    }
+  }
+
+  return entries;
 }
 
 function eventMatchesCategory(

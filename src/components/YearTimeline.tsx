@@ -316,19 +316,37 @@ export function YearTimeline({
             aria-label="Monate direkt anspringen"
             class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-wcsNavy-200/70 dark:border-slate-700/70"
           >
-            {monthGroups.map((group) => (
-              <a
-                key={group.monthKey}
-                href={`#timeline-month-${group.monthKey}`}
-                onClick={() =>
-                  trackUmamiEvent('Timeline: Monat-Sprung', { monat: group.monthKey })
-                }
-                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
-              >
-                <span>{group.shortLabel}</span>
-                <span class="opacity-65">({group.items.length})</span>
-              </a>
-            ))}
+            {monthGroups.map((group) => {
+              const hasConflicts = group.conflictCount > 0;
+              return (
+                <a
+                  key={group.monthKey}
+                  href={`#timeline-month-${group.monthKey}`}
+                  data-month-has-conflicts={hasConflicts ? 'true' : 'false'}
+                  title={
+                    hasConflicts
+                      ? `${group.label}: ${group.conflictCount} Termine mit Überschneidung`
+                      : group.label
+                  }
+                  onClick={() =>
+                    trackUmamiEvent('Timeline: Monat-Sprung', { monat: group.monthKey })
+                  }
+                  class={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors ${
+                    hasConflicts
+                      ? 'bg-amber-500/15 dark:bg-amber-400/15 border-amber-500/45 dark:border-amber-400/40 text-amber-900 dark:text-amber-200 hover:border-amber-500 hover:bg-amber-500/25 dark:hover:bg-amber-400/25'
+                      : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400'
+                  }`}
+                >
+                  {hasConflicts && (
+                    <span aria-hidden="true" class="text-[10px]">
+                      ⚡
+                    </span>
+                  )}
+                  <span>{group.shortLabel}</span>
+                  <span class="opacity-65">({group.items.length})</span>
+                </a>
+              );
+            })}
           </nav>
         )}
       </div>
@@ -653,18 +671,14 @@ export function YearTimeline({
                       >
                         <div
                           data-conflict-notice="true"
-                          class="flex flex-wrap items-center justify-between gap-2 px-1.5 pt-0.5 text-[11px] font-bold text-amber-900 dark:text-amber-300"
+                          class="flex items-center justify-end px-1 pt-0.5"
                         >
-                          <span class="inline-flex items-center gap-1.5">
+                          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/15 dark:bg-amber-400/15 text-amber-900 dark:text-amber-200 border border-amber-500/30 dark:border-amber-400/25">
                             <span aria-hidden="true">⚡</span>
                             <span>
-                              {block.sameWeekend
-                                ? 'Selbes Wochenende'
-                                : 'Terminüberschneidung am selben Tag'}
+                              {block.items.length} konkurrierende Termine ·{' '}
+                              {block.sameWeekend ? 'selbes Wochenende' : 'selber Tag'}
                             </span>
-                          </span>
-                          <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/15 dark:bg-amber-400/15 text-amber-900 dark:text-amber-200">
-                            {block.items.length} konkurrierende Termine
                           </span>
                         </div>
                         <div class="space-y-2">

@@ -68,13 +68,6 @@ export function Header({
           class="hidden xl:flex items-center gap-5 text-sm font-semibold text-wcsNavy-700 dark:text-slate-300 shrink-0"
           aria-label="Hauptnavigation"
         >
-          <a
-            href={resolveHref(NAV_ITEMS[0].href, NAV_ITEMS[0].external)}
-            class="whitespace-nowrap hover:text-wcsPink-500 transition-colors"
-          >
-            {NAV_ITEMS[0].label}
-          </a>
-
           {/* Event-Planer Dropdown */}
           <div ref={plannerDropdownRef} class="relative">
             <button
@@ -134,7 +127,7 @@ export function Header({
             )}
           </div>
 
-          {NAV_ITEMS.slice(1).map((item) =>
+          {NAV_ITEMS.map((item) =>
             item.external ? (
               <a
                 key={item.label}
@@ -284,14 +277,6 @@ export function Header({
           id="mobile-menu"
           class="xl:hidden pb-4 pt-2 border-t border-wcsNavy-200/80 dark:border-slate-800 bg-wcsNavy-50 dark:bg-wcsNavy-900 px-4 space-y-2"
         >
-          <a
-            href={resolveHref(NAV_ITEMS[0].href, NAV_ITEMS[0].external)}
-            onClick={() => setMobileMenuOpen(false)}
-            class="block px-3 py-2.5 rounded-xl text-sm font-semibold text-wcsNavy-800 dark:text-slate-200 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-800"
-          >
-            {NAV_ITEMS[0].label}
-          </a>
-
           {/* Event-Planer Unterpunkte mobil */}
           <div class="rounded-2xl bg-wcsNavy-100/75 dark:bg-wcsNavy-800/70 border border-wcsNavy-200/80 dark:border-slate-700/80 p-2 space-y-1">
             <span class="block px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-wcsPink-600 dark:text-wcsPink-400">
@@ -313,7 +298,7 @@ export function Header({
             </div>
           </div>
 
-          {NAV_ITEMS.slice(1).map((item) =>
+          {NAV_ITEMS.map((item) =>
             item.external ? (
               <a
                 key={item.label}

@@ -580,8 +580,19 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await expect(page.locator('#map-fullpage-link')).toHaveAttribute('href', /^\/karte\//);
     await expect(page.locator('#events-fullpage-link')).toHaveAttribute('href', /^\/events\//);
 
-    // Header Event-Planer Dropdown (Desktop >= xl)
+    // Header Event-Planer Dropdown & exakte Reihenfolge (Desktop >= xl)
     if (await page.locator('#nav-planner-dropdown-btn').isVisible()) {
+      const headerNavLabels = await page
+        .locator('header nav[aria-label="Hauptnavigation"] > :is(div, a)')
+        .allInnerTexts();
+      expect(headerNavLabels.map((t) => t.trim())).toEqual([
+        'Event-Planer',
+        'Veranstaltungen',
+        'Geschichte',
+        'Impressum & Kontakt',
+        'Shop',
+      ]);
+
       await page.locator('#nav-planner-dropdown-btn').click();
       const dropdown = page.locator('#nav-planner-dropdown-menu');
       await expect(dropdown).toBeVisible();
@@ -844,6 +855,37 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       innerWidth: window.innerWidth,
     }));
     expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth);
+
+    // Hauptmenü auf Detailseite entspricht exakt der Hauptseite (Desktop: Event-Planer ▾ ganz links; Mobil: Drawer)
+    if (await page.locator('#nav-planner-dropdown-btn').isVisible()) {
+      const detailNavLabels = await page
+        .locator('header nav[aria-label="Hauptnavigation"] > :is(div, a)')
+        .allInnerTexts();
+      expect(detailNavLabels.map((t) => t.trim())).toEqual([
+        'Event-Planer',
+        'Veranstaltungen',
+        'Geschichte',
+        'Impressum & Kontakt',
+        'Shop',
+      ]);
+      await page.locator('#nav-planner-dropdown-btn').click();
+      const dropdown = page.locator('#nav-planner-dropdown-menu');
+      await expect(dropdown).toBeVisible();
+      for (const plannerHref of ['/planer/', '/events/', '/kalender/', '/karte/', '/wsdc/']) {
+        await expect(dropdown.locator(`a[href="${plannerHref}"]`)).toBeVisible();
+      }
+      await page.keyboard.press('Escape');
+      await expect(dropdown).toBeHidden();
+    } else if (await page.locator('#mobile-menu-btn').isVisible()) {
+      await page.locator('#mobile-menu-btn').click();
+      const mobileMenu = page.locator('#mobile-menu');
+      await expect(mobileMenu).toBeVisible();
+      for (const plannerHref of ['/planer/', '/events/', '/kalender/', '/karte/', '/wsdc/']) {
+        await expect(mobileMenu.locator(`a[href="${plannerHref}"]`)).toBeVisible();
+      }
+      await page.keyboard.press('Escape');
+      await expect(mobileMenu).toBeHidden();
+    }
 
     const detailSpacing = await page.evaluate(() => {
       const mainEl = document.querySelector('main');

@@ -475,6 +475,36 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       expect(Math.abs(card0Box.y - card1Box.y)).toBeLessThanOrEqual(2);
     }
 
+    // Kategorie-Badges im Karten-Header bleiben oben ausgerichtet (kein Verrutschen bei Umbruch der Zeitangabe)
+    const header0 = cards.nth(0).locator('> div').first();
+    const header1 = cards.nth(1).locator('> div').first();
+    const header0Box = await header0.boundingBox();
+    const header1Box = await header1.boundingBox();
+    const badge0Box = await header0.locator('> span').first().boundingBox();
+    const badge1Box = await header1.locator('> span').first().boundingBox();
+    expect(header0Box && header1Box && badge0Box && badge1Box).toBeTruthy();
+    if (header0Box && header1Box && badge0Box && badge1Box) {
+      expect(Math.abs(badge0Box.y - header0Box.y)).toBeLessThanOrEqual(1);
+      expect(Math.abs(badge1Box.y - header1Box.y)).toBeLessThanOrEqual(1);
+      expect(Math.abs(badge0Box.y - badge1Box.y)).toBeLessThanOrEqual(1);
+    }
+
+    // Auch bei erzwungenem Zeilenumbruch der Zeitangabe in Karte 1 bleibt das Badge exakt auf Höhe von Karte 2
+    const time0 = header0.locator('> span').nth(1);
+    const origTime0 = await time0.textContent();
+    await time0.evaluate((el) => {
+      el.textContent = 'Fr 24.04. – So 26.04.2026 · 18:00 – 23:30 Uhr (langer Umbruch-Test)';
+    });
+    const wrappedBadge0Box = await header0.locator('> span').first().boundingBox();
+    const wrappedBadge1Box = await header1.locator('> span').first().boundingBox();
+    expect(wrappedBadge0Box && wrappedBadge1Box).toBeTruthy();
+    if (wrappedBadge0Box && wrappedBadge1Box) {
+      expect(Math.abs(wrappedBadge0Box.y - wrappedBadge1Box.y)).toBeLessThanOrEqual(1);
+    }
+    await time0.evaluate((el, text) => {
+      el.textContent = text;
+    }, origTime0);
+
     if (allCount >= 4) {
       await expect(page.locator('#hero-arrows')).toContainText(`1–2/${allCount}`);
       await page.locator('#hero-next-btn').click();

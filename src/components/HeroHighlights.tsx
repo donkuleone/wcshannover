@@ -326,7 +326,7 @@ function DetailCard({
         compact ? 'gap-1.5 sm:gap-2 p-3 sm:p-3.5' : 'gap-2 sm:gap-2.5 p-3.5 sm:p-4'
       } rounded-2xl bg-wcsNavy-100/75 dark:bg-wcsNavy-900/80 border border-wcsNavy-200/80 dark:border-slate-700/70`}
     >
-      <div class="flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-start justify-between gap-2 shrink-0">
         <CategoryBadge ev={ev} />
         <span class="text-[11px] sm:text-xs xl:text-[13px] font-semibold text-wcsNavy-500 dark:text-slate-400 text-right">
           {formatEventDateDisplay(ev)}

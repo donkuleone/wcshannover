@@ -23,6 +23,8 @@ interface YearTimelineProps {
   onOpenCalendarMenu: (event: WcsEvent, area: CalendarArea, anchorEl: HTMLElement) => void;
   onFocusOnMap?: (event: WcsEvent) => void;
   onResetFilters?: () => void;
+  showRecurringToggle?: boolean;
+  defaultIncludeRecurring?: boolean;
 }
 
 const CATEGORY_META: Record<
@@ -97,13 +99,18 @@ export function YearTimeline({
   onOpenCalendarMenu,
   onFocusOnMap,
   onResetFilters,
+  showRecurringToggle = true,
+  defaultIncludeRecurring = false,
 }: YearTimelineProps) {
   const [selectedYear, setSelectedYear] = useState<number | 'all'>('all');
-  const [includeRecurring, setIncludeRecurring] = useState(false);
+  const [includeRecurring, setIncludeRecurring] = useState(defaultIncludeRecurring);
+  const effectiveIncludeRecurring = showRecurringToggle
+    ? includeRecurring
+    : defaultIncludeRecurring;
 
   const availableYears = useMemo(
-    () => getTimelineYearsFromEvents(events, includeRecurring),
-    [events, includeRecurring],
+    () => getTimelineYearsFromEvents(events, effectiveIncludeRecurring),
+    [events, effectiveIncludeRecurring],
   );
 
   const effectiveYear = useMemo<number | 'all'>(() => {
@@ -114,8 +121,12 @@ export function YearTimeline({
   }, [selectedYear, availableYears]);
 
   const prepared = useMemo(
-    () => prepareTimelineEvents(events, { year: effectiveYear, includeRecurring }),
-    [events, effectiveYear, includeRecurring],
+    () =>
+      prepareTimelineEvents(events, {
+        year: effectiveYear,
+        includeRecurring: effectiveIncludeRecurring,
+      }),
+    [events, effectiveYear, effectiveIncludeRecurring],
   );
 
   const monthGroups = useMemo(
@@ -154,30 +165,32 @@ export function YearTimeline({
 
           <div class="flex flex-wrap items-center gap-2">
             {/* Optionaler Toggle für befristete wöchentliche Kurse (alle Einzeltermine) */}
-            {!loading && (prepared.hiddenRecurringCount > 0 || includeRecurring) && (
-              <button
-                type="button"
-                id="timeline-recurring-toggle"
-                aria-pressed={includeRecurring}
-                title="Blendet alle Einzeltermine befristeter Kurse (Start- bis Enddatum) in der Timeline ein"
-                onClick={() => {
-                  const next = !includeRecurring;
-                  setIncludeRecurring(next);
-                  trackUmamiEvent('Timeline: Kurstermine', { aktiv: next ? 'ja' : 'nein' });
-                }}
-                class={`px-2.5 py-1 rounded-xl text-[11px] font-bold border transition-colors cursor-pointer ${
-                  includeRecurring
-                    ? 'bg-sky-500/15 border-sky-500/40 text-sky-700 dark:text-sky-300'
-                    : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300 hover:border-wcsPink-500'
-                }`}
-              >
-                {includeRecurring
-                  ? '✓ Kurstermine aktiv'
-                  : `+ Kurstermine (${prepared.hiddenRecurringCount} ${
-                      prepared.hiddenRecurringCount === 1 ? 'Kurs' : 'Kurse'
-                    })`}
-              </button>
-            )}
+            {showRecurringToggle &&
+              !loading &&
+              (prepared.hiddenRecurringCount > 0 || includeRecurring) && (
+                <button
+                  type="button"
+                  id="timeline-recurring-toggle"
+                  aria-pressed={includeRecurring}
+                  title="Blendet alle Einzeltermine befristeter Kurse (Start- bis Enddatum) in der Timeline ein"
+                  onClick={() => {
+                    const next = !includeRecurring;
+                    setIncludeRecurring(next);
+                    trackUmamiEvent('Timeline: Kurstermine', { aktiv: next ? 'ja' : 'nein' });
+                  }}
+                  class={`px-2.5 py-1 rounded-xl text-[11px] font-bold border transition-colors cursor-pointer ${
+                    includeRecurring
+                      ? 'bg-sky-500/15 border-sky-500/40 text-sky-700 dark:text-sky-300'
+                      : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300 hover:border-wcsPink-500'
+                  }`}
+                >
+                  {includeRecurring
+                    ? '✓ Kurstermine aktiv'
+                    : `+ Kurstermine (${prepared.hiddenRecurringCount} ${
+                        prepared.hiddenRecurringCount === 1 ? 'Kurs' : 'Kurse'
+                      })`}
+                </button>
+              )}
 
             {/* Jahres-Pills */}
             {availableYears.length > 1 && (

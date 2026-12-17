@@ -226,16 +226,29 @@ export function getWeekendKey(isoDate: string): string | null {
 
 /**
  * Erzeugt alle Überschneidungs-Schlüssel für ein Event:
- * - exakte Kalendertage (`d:YYYY-MM-DD`)
- * - berührte Wochenenden (`w:YYYY-MM-DD`, normiert auf den Samstag)
+ * - exakte Kalendertage (`d:YYYY-MM-DD`) für alle Termine
+ * - berührte Wochenenden (`w:YYYY-MM-DD`, normiert auf den Samstag) nur für Mehrtages-Events,
+ *   Festivals sowie WSDC-/Pro-Events – damit zwei eintägige regionale Termine an verschiedenen
+ *   Tagen desselben Wochenendes (z. B. Freitag vs. Sonntag) nicht fälschlich als Konflikt gelten.
  */
-export function getEventOverlapKeys(ev: Pick<WcsEvent, 'datum' | 'endDatum'>): Set<string> {
+export function getEventOverlapKeys(
+  ev: Pick<WcsEvent, 'datum' | 'endDatum'> &
+    Partial<Pick<WcsEvent, 'wsdc' | 'pro' | 'kategorie'>>,
+): Set<string> {
   const keys = new Set<string>();
   const span = getEventDateSpan(ev);
+  const isWeekendBlocking =
+    span.length > 1 ||
+    Boolean(ev.wsdc) ||
+    Boolean(ev.pro && !ev.wsdc) ||
+    ev.kategorie === 'festival';
+
   for (const iso of span) {
     keys.add(`d:${iso}`);
-    const wk = getWeekendKey(iso);
-    if (wk) keys.add(`w:${wk}`);
+    if (isWeekendBlocking) {
+      const wk = getWeekendKey(iso);
+      if (wk) keys.add(`w:${wk}`);
+    }
   }
   return keys;
 }

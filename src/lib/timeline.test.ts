@@ -252,10 +252,10 @@ describe('timeline helpers', () => {
       wsdc: false,
       pro: false,
     });
-    const saturdayWorkshop = makeEvent({
-      id: 'sat-ws',
-      titel: 'Samstags-Workshop',
-      datum: '2027-01-16',
+    const fridayWorkshop = makeEvent({
+      id: 'fri-ws',
+      titel: 'Freitags-Workshop',
+      datum: '2027-01-15',
       endDatum: '',
       wiederholung: '',
       kategorie: 'workshop',
@@ -264,7 +264,7 @@ describe('timeline helpers', () => {
       pro: true,
     });
 
-    const allEvents = [monthlyParty, boundedCourse, unboundedCourse, saturdayWorkshop];
+    const allEvents = [monthlyParty, boundedCourse, unboundedCourse, fridayWorkshop];
 
     // Standardmodus (includeRecurring = false): Monats-Party automatisch ausgerollt (3 Monate),
     // befristeter Kurs gezählt aber versteckt, unbefristeter Kurs ausgeblendet.
@@ -284,12 +284,11 @@ describe('timeline helpers', () => {
     expect(monthlyInstances[0].occurrenceLabel).toBe('Monatlich');
     expect(monthlyInstances[0].sourceEvent.datum).toBe('');
 
-    // Wochenend-Konflikt: 3. Freitag (2027-01-15) kollidiert mit Samstags-Workshop (2027-01-16)
+    // Tages-Konflikt: 3. Freitag (2027-01-15) kollidiert mit Freitags-Workshop (2027-01-15)
     const groupsDefault = groupTimelineEventsByMonth(defaultPrepared.items);
     const janGroup = groupsDefault.find((g) => g.monthKey === '2027-01');
     const janMonthly = janGroup?.items.find((i) => i.event.id === 'monthly-party');
-    expect(janMonthly?.conflict?.sameWeekend).toBe(true);
-    expect(janMonthly?.conflict?.peers.map((p) => p.id)).toEqual(['sat-ws']);
+    expect(janMonthly?.conflict?.peers.map((p) => p.id)).toEqual(['fri-ws']);
 
     // Mit Kurstermine aktiv (includeRecurring = true): alle 10 Montage von SPOKUSA 27164 sichtbar
     const withCourses = prepareTimelineEvents(allEvents, {
@@ -311,6 +310,49 @@ describe('timeline helpers', () => {
 
     // Verfügbare Jahre berücksichtigen ausgerollte Serien
     expect(getTimelineYearsFromEvents(allEvents, true, '2027-01-01')).toEqual([2027]);
+  });
+
+  it('does not mark single-day regional events on different days of the same weekend (Fri vs Sun) as a conflict', () => {
+    const garbsenFri = makeEvent({
+      id: 'garbsen-fri',
+      titel: 'WCS Level 2 Einstieg Garbsen',
+      datum: '2027-01-08', // Freitag
+      endDatum: '',
+      kategorie: 'kurs',
+      region: 'garbsen',
+      wsdc: false,
+      pro: false,
+    });
+    const neustadtSun = makeEvent({
+      id: 'neustadt-sun',
+      titel: 'WCS Level 2 Einstieg Neustadt',
+      datum: '2027-01-10', // Sonntag
+      endDatum: '',
+      kategorie: 'kurs',
+      region: 'neustadt',
+      wsdc: false,
+      pro: false,
+    });
+    const hannoverFri = makeEvent({
+      id: 'hannover-fri',
+      titel: 'Freitags-Party Hannover',
+      datum: '2027-01-08', // derselbe Freitag
+      endDatum: '',
+      kategorie: 'party',
+      region: 'hannover',
+      wsdc: false,
+      pro: false,
+    });
+
+    // Freitag vs. Sonntag (je 1 Tag, regional) -> kein Konflikt
+    const noConflict = detectTimelineConflicts([garbsenFri, neustadtSun]);
+    expect(noConflict.size).toBe(0);
+
+    // Derselbe Freitag (Garbsen + Hannover) -> Konflikt am selben Tag
+    const sameDayConflict = detectTimelineConflicts([garbsenFri, hannoverFri, neustadtSun]);
+    expect(sameDayConflict.has('garbsen-fri')).toBe(true);
+    expect(sameDayConflict.get('garbsen-fri')?.peers.map((p) => p.id)).toEqual(['hannover-fri']);
+    expect(sameDayConflict.has('neustadt-sun')).toBe(false);
   });
 
   it('groups consecutive conflicting events into a single conflict-cluster block', () => {

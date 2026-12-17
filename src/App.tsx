@@ -640,7 +640,7 @@ export function App() {
                         data-umami-event-ziel="planer"
                         class="text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
                       >
-                        Im Event-Planer öffnen ↗
+                        Event-Planer ↗
                       </a>
                     ) : (
                       <a
@@ -650,7 +650,7 @@ export function App() {
                         data-umami-event-ziel="events"
                         class="text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
                       >
-                        Alle Events (eigene Seite) ↗
+                        Alle Events ↗
                       </a>
                     )}
                     {payload && (

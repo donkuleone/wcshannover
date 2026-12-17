@@ -51,7 +51,7 @@ export function Header({
           href={isSubpage ? '/' : '#'}
           class="flex items-center gap-2.5 sm:gap-3 group min-w-0 flex-1 lg:flex-initial overflow-hidden"
         >
-          <WcsLogo variant={isSubpage ? 'header-subpage' : 'header'} />
+          <WcsLogo variant="header" />
           <div class="leading-tight min-w-0">
             <span class="block text-sm sm:text-base font-extrabold tracking-tight text-wcsNavy-800 dark:text-white group-hover:text-wcsPink-500 transition-colors truncate">
               West Coast Swing

@@ -1603,10 +1603,10 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       .getAttribute('href');
     expect(detailHref).toBeTruthy();
 
-    // 2. Eigenständige Unterseiten (/planer/, /events/, /karte/, /kalender/, /wsdc/, /veranstalter/, /bpm/): header-subpage Logo + identischer Theme-Umschalter
+    // 2. Eigenständige Unterseiten (/planer/, /events/, /karte/, /kalender/, /wsdc/, /veranstalter/, /bpm/): identisches Header-Logo wie auf index.html + identischer Theme-Umschalter
     for (const path of ['/planer/', '/events/', '/karte/', '/kalender/', '/wsdc/', '/veranstalter/', '/bpm/']) {
       await page.goto(path, { waitUntil: 'domcontentloaded' });
-      const subLogo = page.locator('header [data-logo-variant="header-subpage"]');
+      const subLogo = page.locator('header [data-logo-variant="header"]');
       await expect(subLogo).toBeVisible();
       const style = await subLogo.evaluate((el) => {
         const s = getComputedStyle(el);
@@ -1622,7 +1622,7 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       });
       expect(style.width).toBe(expectedLogoSize);
       expect(style.height).toBe(expectedLogoSize);
-      expect(hasPinkRing(style.boxShadow)).toBe(true);
+      expect(hasPinkRing(style.boxShadow)).toBe(false);
       if (style.objectFit) {
         expect(style.objectFit).toBe('cover');
       }
@@ -1637,9 +1637,9 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       await expect(page.locator('html')).not.toHaveClass(/dark/);
     }
 
-    // 3. Statische Event-Detailseite (/events/<slug>/) – Logo, Theme-Umschalter (Hell & Dunkel), Datum & kein Überlauf
+    // 3. Statische Event-Detailseite (/events/<slug>/) – identisches Header-Logo wie auf index.html, Theme-Umschalter (Hell & Dunkel), Datum & kein Überlauf
     await page.goto(detailHref!, { waitUntil: 'domcontentloaded' });
-    const detailLogo = page.locator('header .brand-logo[data-logo-variant="header-subpage"]');
+    const detailLogo = page.locator('header .brand-logo[data-logo-variant="header"]');
     await expect(detailLogo).toBeVisible();
     const detailLight = await detailLogo.evaluate((el) => {
       const s = getComputedStyle(el);
@@ -1656,7 +1656,7 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     });
     expect(detailLight.width).toBe(expectedLogoSize);
     expect(detailLight.height).toBe(expectedLogoSize);
-    expect(hasPinkRing(detailLight.boxShadow)).toBe(true);
+    expect(hasPinkRing(detailLight.boxShadow)).toBe(false);
     if (detailLight.objectFit) {
       expect(detailLight.objectFit).toBe('cover');
       expect(detailLight.transform).not.toBe('none');
@@ -1687,12 +1687,12 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       expect(lightDateStyles.mainWeight).toBe(lightDateStyles.relWeight);
     }
 
-    // Dunkelmodus auf Detailseite prüfen: identischer Theme-Umschalter + rosa Logo-Ring + pinkes Datum (wcsPink-400 wie „Mehr anzeigen“)
+    // Dunkelmodus auf Detailseite prüfen: identischer Theme-Umschalter + schlichtes Header-Logo + pinkes Datum (wcsPink-400 wie „Mehr anzeigen“)
     await page.locator('#theme-toggle-btn').click();
     await expect(page.locator('html')).toHaveClass(/dark/);
     expect(await readThemeToggleState('dark')).toEqual(homeToggleDark);
     const detailDarkShadow = await detailLogo.evaluate((el) => getComputedStyle(el).boxShadow);
-    expect(hasPinkRing(detailDarkShadow)).toBe(true);
+    expect(hasPinkRing(detailDarkShadow)).toBe(false);
     const darkDateStyles = await page.evaluate(() => {
       const mainEl = document.querySelector('article.card .meta-value-date');
       const relEl = document.querySelector('.related-card:not(.related-card-wsdc):not(.related-card-pro) .related-date');

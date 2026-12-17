@@ -332,8 +332,8 @@ describe('seo helpers (Paket 2 + WSDC Option 2)', () => {
     expect(htmlRegionalPro).toContain('★ Pro-Event');
     expect(htmlRegionalPro).toContain('class="card card-pro"');
     expect(htmlRegionalPro).toContain('href="/?pro=only#veranstaltungen" rel="nofollow"');
-    expect(htmlPro).toContain('class="brand-logo" data-logo-variant="header-subpage"');
-    expect(htmlPro).toContain('rgba(232, 62, 140, 0.3)');
+    expect(htmlPro).toContain('class="brand-logo" data-logo-variant="header"');
+    expect(htmlPro).not.toContain('0 0 0 3px rgba(232, 62, 140');
     expect(htmlPro).toContain('object-fit: cover');
     expect(htmlPro).toContain('transform: scale(1.1)');
     expect(htmlPro).toContain('id="brand-logo-img"');

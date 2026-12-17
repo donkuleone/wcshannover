@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import { LOGO_URL_CANDIDATES } from '../lib/config';
 
-type LogoVariant = 'header' | 'header-subpage' | 'hero' | 'footer';
+type LogoVariant = 'header' | 'hero' | 'footer';
 
 interface WcsLogoProps {
   variant: LogoVariant;
@@ -10,8 +10,6 @@ interface WcsLogoProps {
 const CONTAINER_CLASSES: Record<LogoVariant, string> = {
   header:
     'w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-white border border-wcsNavy-200 dark:border-slate-700 shadow-sm overflow-hidden shrink-0 flex items-center justify-center',
-  'header-subpage':
-    'w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-white border border-wcsNavy-50 dark:border-white ring-[3px] ring-wcsPink-500/30 dark:ring-wcsPink-500/40 group-hover:ring-wcsPink-500/45 dark:group-hover:ring-wcsPink-500/55 shadow-sm dark:shadow-md transition-shadow overflow-hidden shrink-0 flex items-center justify-center',
   hero:
     'w-48 h-48 sm:w-56 sm:h-56 rounded-3xl bg-white shadow-xl dark:shadow-2xl ring-4 ring-wcsPink-500/25 dark:ring-wcsPink-500/35 border-2 border-wcsNavy-50 dark:border-white overflow-hidden shrink-0 flex items-center justify-center mx-auto sm:mx-0',
   footer:
@@ -20,7 +18,6 @@ const CONTAINER_CLASSES: Record<LogoVariant, string> = {
 
 const IMG_CLASSES: Record<LogoVariant, string> = {
   header: 'w-full h-full object-cover object-center scale-110',
-  'header-subpage': 'w-full h-full object-cover object-center scale-110',
   hero: 'w-full h-full object-cover object-center scale-[1.08]',
   footer: 'w-full h-full object-cover object-center scale-110',
 };

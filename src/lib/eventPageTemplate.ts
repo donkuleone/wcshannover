@@ -174,21 +174,13 @@ html.dark .site-header {
 .brand { display: flex; align-items: center; gap: 0.625rem; min-width: 0; flex: 1; }
 .brand-logo {
   width: 40px; height: 40px; border-radius: 1rem; background: #ffffff;
-  border: 1px solid #f2f5fa;
-  box-shadow: 0 0 0 3px rgba(232, 62, 140, 0.3), 0 1px 2px rgba(15, 21, 36, 0.08);
+  border: 1px solid #c8d3e4;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   overflow: hidden; flex-shrink: 0;
   display: flex; align-items: center; justify-content: center;
-  transition: box-shadow 0.15s ease;
-}
-.brand:hover .brand-logo {
-  box-shadow: 0 0 0 3px rgba(232, 62, 140, 0.45), 0 1px 3px rgba(15, 21, 36, 0.12);
 }
 html.dark .brand-logo {
-  border-color: #ffffff;
-  box-shadow: 0 0 0 3px rgba(232, 62, 140, 0.4), 0 4px 10px rgba(0, 0, 0, 0.35);
-}
-html.dark .brand:hover .brand-logo {
-  box-shadow: 0 0 0 3px rgba(232, 62, 140, 0.55), 0 4px 10px rgba(0, 0, 0, 0.4);
+  border-color: #334155;
 }
 .brand-logo img {
   width: 100%; height: 100%; object-fit: cover; object-position: center;
@@ -759,7 +751,7 @@ export function renderStaticEventDetailHtml(
   <header class="site-header">
     <div class="wrap header-inner">
       <a href="/" class="brand">
-        <span class="brand-logo" data-logo-variant="header-subpage">
+        <span class="brand-logo" data-logo-variant="header">
           <img id="brand-logo-img" src="${escapeHtml(LOGO_URL_CANDIDATES[0])}" alt="Logo West Coast Swing Hannover" width="48" height="48" />
         </span>
         <span class="brand-text">

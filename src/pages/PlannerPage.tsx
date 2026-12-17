@@ -54,7 +54,7 @@ const VIEW_META: Record<
     breadcrumb: 'Events & Termine',
     heading: 'West Coast Swing Events & Termine',
     description:
-      'Alle regionalen Partys, Kurse, Workshops, Pro-Events und WSDC-Festivals als filterbare Liste – oder wechsle oben direkt zu Timeline, Monatskalender und Event-Karte.',
+      'Plane dein West-Coast-Swing-Jahr von lokalen Partys bis zu internationalen WSDC-Festivals – kompakt gefiltert und auf einen Blick vergleichbar.',
     subscribeButtonId: 'kalender-hero-subscribe-btn',
     subscribePosition: 'Events-Hero',
   },
@@ -62,7 +62,7 @@ const VIEW_META: Record<
     breadcrumb: 'Event-Planer',
     heading: 'West Coast Swing Event-Planer',
     description:
-      'Alle regionalen Termine, Pro-Workshops und WSDC-Festivals auf einen Blick – mit Jahres-Timeline, Überschneidungs-Check, Liste, Monatskalender und Event-Karte.',
+      'Plane dein West-Coast-Swing-Jahr von lokalen Partys bis zu internationalen WSDC-Festivals – entlang der Jahres-Timeline mit direktem Überschneidungs-Check.',
     subscribeButtonId: 'kalender-hero-subscribe-btn',
     subscribePosition: 'Planer-Hero',
   },
@@ -70,7 +70,7 @@ const VIEW_META: Record<
     breadcrumb: 'Monatskalender',
     heading: 'West Coast Swing Monatskalender & Terminplanung',
     description:
-      'Behalte Partys, Kurse, Workshops, Pro-Events und WSDC-Festivals im großen Monatsraster im Blick – oder wechsle oben direkt zu Liste, Timeline und Karte.',
+      'Plane dein West-Coast-Swing-Jahr von lokalen Partys bis zu internationalen WSDC-Festivals – Monat für Monat im klaren Terminraster.',
     subscribeButtonId: 'kalender-hero-subscribe-btn',
     subscribePosition: 'Kalender-Hero',
   },
@@ -78,7 +78,7 @@ const VIEW_META: Record<
     breadcrumb: 'Event-Karte',
     heading: 'West Coast Swing Event-Karte & Umkreisplanung',
     description:
-      'Plane Partys, Kurse, Workshops, Pro-Events und WSDC-Festivals nach Entfernung ab Hannover – mit interaktivem Umkreis-Radius und Google-Maps-Route.',
+      'Plane dein West-Coast-Swing-Jahr von lokalen Partys bis zu internationalen WSDC-Festivals – auf der Event-Karte nach Entfernung, Umkreis und Route.',
     subscribeButtonId: 'karte-hero-subscribe-btn',
     subscribePosition: 'Karte-Hero',
   },

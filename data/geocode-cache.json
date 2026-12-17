@@ -29,6 +29,12 @@
     "query": "Crown Plaza Atlanta Perimeter at Ravinia, Atlanta, Georgia, Atlanta (US)",
     "updatedAt": "2026-12-17"
   },
+  "atlanta|crowne plaza atlanta perimeter at ravinia, atlanta, ga (usa)": {
+    "lat": 33.920897,
+    "lng": -84.337858,
+    "query": "Crowne Plaza Atlanta Perimeter at Ravinia, Atlanta, GA, Atlanta (US)",
+    "updatedAt": "2026-12-17"
+  },
   "atlanta|renaissance waverly hotel, atlanta, ga (usa)": {
     "lat": 33.884817,
     "lng": -84.464802,
@@ -545,6 +551,12 @@
     "query": "BEST WESTERN PREMIER INCHEON AIRPORT HOTEL, Incheon, Incheon (KR)",
     "updatedAt": "2026-12-17"
   },
+  "irvine|hilton irvine/orange county airport, irvine, ca (usa)": {
+    "lat": 33.674681,
+    "lng": -117.861031,
+    "query": "Hilton Irvine/Orange County Airport, Irvine, CA, Irvine (US)",
+    "updatedAt": "2026-12-17"
+  },
   "kassel|rot-weiss-klub kassel e.v., damaschkestraße 10, 34121 kassel": {
     "lat": 51.295521,
     "lng": 9.483023,
@@ -987,6 +999,12 @@
     "lat": null,
     "lng": null,
     "query": "DoubleTree Warren Place Tulsa, Tulsa, Ok, Tulsa (US)",
+    "updatedAt": "2026-12-17"
+  },
+  "twinsburg|hilton garden inn twinsburg, twinsburg, oh (usa)": {
+    "lat": 41.313974,
+    "lng": -81.455783,
+    "query": "Hilton Garden Inn Twinsburg, Twinsburg, OH, Twinsburg (US)",
     "updatedAt": "2026-12-17"
   },
   "ufa|art hall \"cherdak\", ufa (russland)": {

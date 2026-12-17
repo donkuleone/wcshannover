@@ -453,7 +453,7 @@ html.dark .badge-ticket-danger { background: rgba(239, 68, 68, 0.22); color: #fc
   .related-grid { grid-template-columns: repeat(2, 1fr); }
   .footer-top { flex-direction: row; }
 }
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .header-nav { display: flex; }
 }
 `;

@@ -10,6 +10,14 @@ import {
   getInklPartyTooltip,
   isProEvent,
 } from '../lib/filter.ts';
+import {
+  formatHighlightCounter,
+  getHighlightPageCount,
+  getVisibleHighlightEvents,
+  type HighlightItemsPerPage,
+  normalizeHighlightStartIndex,
+  stepHighlightIndex,
+} from '../lib/heroHighlights.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
 import type { WcsEvent } from '../lib/types.ts';
 import type { CalendarArea } from './CalendarExportMenu.tsx';
@@ -17,10 +25,11 @@ import type { CalendarArea } from './CalendarExportMenu.tsx';
 interface Props {
   events: readonly WcsEvent[];
   index: number;
+  itemsPerPage?: HighlightItemsPerPage;
   onIndexChange: (i: number) => void;
   onOpenCalendarMenu: (ev: WcsEvent, area: CalendarArea, anchorEl: HTMLElement) => void;
-  descExpanded?: boolean;
-  onDescExpandedChange?: (expanded: boolean) => void;
+  expandedDescIds?: readonly string[];
+  onToggleDescExpanded?: (eventId: string, expanded: boolean) => void;
   lockClamp?: boolean;
 }
 
@@ -198,11 +207,12 @@ function ActionRow({
   );
 }
 
-/** Karte mit allen Details (Variante B/C/D). */
+/** Karte mit allen Details (einzeln oder kompakt im 2er-Stapel). */
 function DetailCard({
   ev,
   onOpenCalendarMenu,
   big = false,
+  compact = false,
   descExpanded: controlledExpanded,
   onDescExpandedChange,
   lockClamp = false,
@@ -210,6 +220,7 @@ function DetailCard({
   ev: WcsEvent;
   onOpenCalendarMenu: Props['onOpenCalendarMenu'];
   big?: boolean;
+  compact?: boolean;
   descExpanded?: boolean;
   onDescExpandedChange?: (expanded: boolean) => void;
   lockClamp?: boolean;
@@ -217,16 +228,18 @@ function DetailCard({
   const detailPath = getEventDetailPath(ev);
   const wsdcFlag = ev.wsdc ? 'ja' : 'nein';
   const proFlag = isProEvent(ev) ? 'ja' : 'nein';
+  const minLines = compact ? 2 : 3;
   const [localDescExpanded, setLocalDescExpanded] = useState(false);
   const descExpanded = controlledExpanded ?? localDescExpanded;
   const setDescExpanded = (next: boolean) => {
     setLocalDescExpanded(next);
     onDescExpandedChange?.(next);
   };
-  const [maxLines, setMaxLines] = useState(3);
+  const [maxLines, setMaxLines] = useState<number | null>(null);
   const [isDescTruncated, setIsDescTruncated] = useState(false);
   const descContainerRef = useRef<HTMLDivElement>(null);
   const descRef = useRef<HTMLParagraphElement>(null);
+  const effectiveMaxLines = maxLines ?? minLines;
 
   useLayoutEffect(() => {
     const container = descContainerRef.current;
@@ -243,7 +256,7 @@ function DetailCard({
       const lineHeight = Number.isFinite(parsedLh) && parsedLh > 0 ? parsedLh : 20;
       // 24 px Puffer für optionalen „Mehr anzeigen“-Button inkl. Abstand
       const availableForDesc = containerHeight - 24;
-      const nextLines = Math.max(3, Math.floor(availableForDesc / lineHeight));
+      const nextLines = Math.max(minLines, Math.floor(availableForDesc / lineHeight));
       setMaxLines((prev) => (prev === nextLines ? prev : nextLines));
     };
 
@@ -265,11 +278,11 @@ function DetailCard({
       observer?.disconnect();
       window.removeEventListener('resize', computeMaxLines);
     };
-  }, [ev.id, ev.beschreibung, descExpanded, lockClamp]);
+  }, [ev.id, ev.beschreibung, descExpanded, lockClamp, minLines]);
 
   useEffect(() => {
     const el = descRef.current;
-    if (!el || descExpanded) return;
+    if (!el || descExpanded || maxLines === null) return;
 
     let cancelled = false;
     const measure = () => {
@@ -305,7 +318,14 @@ function DetailCard({
   };
 
   return (
-    <div class="flex-1 min-h-0 flex flex-col gap-2 sm:gap-2.5 rounded-2xl bg-wcsNavy-100/75 dark:bg-wcsNavy-900/80 border border-wcsNavy-200/80 dark:border-slate-700/70 p-3.5 sm:p-4">
+    <div
+      data-hero-card="true"
+      class={`${
+        descExpanded ? 'shrink-0' : 'flex-1 min-h-0'
+      } flex flex-col ${
+        compact ? 'gap-1.5 sm:gap-2 p-3 sm:p-3.5' : 'gap-2 sm:gap-2.5 p-3.5 sm:p-4'
+      } rounded-2xl bg-wcsNavy-100/75 dark:bg-wcsNavy-900/80 border border-wcsNavy-200/80 dark:border-slate-700/70`}
+    >
       <div class="flex items-center justify-between gap-2 shrink-0">
         <CategoryBadge ev={ev} />
         <span class="text-[11px] sm:text-xs font-semibold text-wcsNavy-500 dark:text-slate-400 text-right">
@@ -314,7 +334,13 @@ function DetailCard({
         </span>
       </div>
       <h3
-        class={`${big ? 'text-sm sm:text-[17px]' : 'text-xs sm:text-sm'} font-bold text-wcsNavy-900 dark:text-white leading-snug shrink-0`}
+        class={`${
+          compact
+            ? 'text-[13px] sm:text-[15px]'
+            : big
+              ? 'text-sm sm:text-[17px]'
+              : 'text-xs sm:text-sm'
+        } font-bold text-wcsNavy-900 dark:text-white leading-snug shrink-0`}
       >
         {detailPath ? (
           <a
@@ -336,10 +362,14 @@ function DetailCard({
         )}
       </h3>
       <div class="shrink-0">
-        <WhereWho ev={ev} stacked={big} />
+        <WhereWho ev={ev} stacked={big && !compact} />
       </div>
       {big && ev.preis && (
-        <p class="text-[11px] sm:text-[13px] text-wcsNavy-700 dark:text-slate-300 shrink-0">
+        <p
+          class={`${
+            compact ? 'text-[11px] sm:text-xs' : 'text-[11px] sm:text-[13px]'
+          } text-wcsNavy-700 dark:text-slate-300 shrink-0`}
+        >
           💶 {ev.preis}
         </p>
       )}
@@ -355,17 +385,19 @@ function DetailCard({
           <p
             ref={descRef}
             data-hero-desc="true"
-            data-hero-max-lines={String(maxLines)}
-            class={`text-[11px] sm:text-[13px] leading-snug sm:leading-relaxed text-wcsNavy-600 dark:text-slate-300 ${
-              descExpanded ? 'whitespace-pre-line' : ''
-            }`}
+            data-hero-max-lines={String(effectiveMaxLines)}
+            class={`${
+              compact
+                ? 'text-[11px] sm:text-xs leading-snug'
+                : 'text-[11px] sm:text-[13px] leading-snug sm:leading-relaxed'
+            } text-wcsNavy-600 dark:text-slate-300 ${descExpanded ? 'whitespace-pre-line' : ''}`}
             style={
               descExpanded
                 ? undefined
                 : {
                     display: '-webkit-box',
                     WebkitBoxOrient: 'vertical',
-                    WebkitLineClamp: maxLines,
+                    WebkitLineClamp: effectiveMaxLines,
                     overflow: 'hidden',
                   }
             }
@@ -397,15 +429,22 @@ function DetailCard({
 export function HeroArrows({
   index,
   count,
+  itemsPerPage = 1,
+  visibleCount,
   onChange,
 }: {
   index: number;
   count: number;
+  itemsPerPage?: HighlightItemsPerPage;
+  visibleCount?: number;
   onChange: (i: number) => void;
 }) {
-  if (count <= 1) return null;
+  const pageCount = getHighlightPageCount(count, itemsPerPage);
+  if (pageCount <= 1) return null;
+  const startIndex = normalizeHighlightStartIndex(index, count, itemsPerPage);
+  const shown = visibleCount ?? Math.min(itemsPerPage, Math.max(0, count - startIndex));
   const go = (dir: -1 | 1) => {
-    onChange((index + dir + count) % count);
+    onChange(stepHighlightIndex(startIndex, dir, count, itemsPerPage));
     trackUmamiEvent('Hero: Blättern', { richtung: dir === 1 ? 'weiter' : 'zurück' });
   };
   const btn =
@@ -415,7 +454,7 @@ export function HeroArrows({
       <button
         type="button"
         id="hero-prev-btn"
-        aria-label="Vorheriges Highlight"
+        aria-label={itemsPerPage > 1 ? 'Vorherige Highlights' : 'Vorheriges Highlight'}
         class={btn}
         onClick={() => go(-1)}
       >
@@ -424,12 +463,12 @@ export function HeroArrows({
         </svg>
       </button>
       <span class="text-[11px] font-semibold text-wcsNavy-500 dark:text-slate-400 tabular-nums min-w-[2rem] text-center whitespace-nowrap">
-        {index + 1}/{count}
+        {formatHighlightCounter(startIndex, shown, count)}
       </span>
       <button
         type="button"
         id="hero-next-btn"
-        aria-label="Nächstes Highlight"
+        aria-label={itemsPerPage > 1 ? 'Nächste Highlights' : 'Nächstes Highlight'}
         class={btn}
         onClick={() => go(1)}
       >
@@ -444,17 +483,21 @@ export function HeroArrows({
 export function HeroHighlights({
   events,
   index,
+  itemsPerPage = 1,
   onIndexChange,
   onOpenCalendarMenu,
-  descExpanded,
-  onDescExpandedChange,
+  expandedDescIds,
+  onToggleDescExpanded,
   lockClamp = false,
 }: Props) {
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
-  const current = Math.min(index, Math.max(0, events.length - 1));
-  const ev = events[current];
-  if (!ev) return null;
+  const { startIndex, items } = getVisibleHighlightEvents(events, index, itemsPerPage);
+  if (items.length === 0) return null;
+
+  const isDual = items.length > 1;
+  const hasAnyExpanded = (expandedDescIds?.length ?? 0) > 0;
+  const pageCount = getHighlightPageCount(events.length, itemsPerPage);
 
   const handleTouchStart = (e: TouchEvent) => {
     const t = e.touches[0];
@@ -466,31 +509,39 @@ export function HeroHighlights({
     const start = touchStartRef.current;
     touchStartRef.current = null;
     const t = e.changedTouches[0];
-    if (!start || !t || events.length <= 1) return;
+    if (!start || !t || pageCount <= 1) return;
     const dx = t.clientX - start.x;
     const dy = t.clientY - start.y;
     if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
       const dir = dx < 0 ? 1 : -1;
-      onIndexChange((current + dir + events.length) % events.length);
+      onIndexChange(stepHighlightIndex(startIndex, dir, events.length, itemsPerPage));
       trackUmamiEvent('Hero: Blättern', { richtung: dir === 1 ? 'weiter' : 'zurück' });
     }
   };
 
   return (
     <div
-      class="touch-pan-y flex-1 min-h-0 flex flex-col"
+      data-hero-items-per-page={String(itemsPerPage)}
+      class={`touch-pan-y flex-1 min-h-0 flex flex-col ${isDual ? 'gap-3' : ''}`}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
-      <DetailCard
-        key={ev.id}
-        ev={ev}
-        onOpenCalendarMenu={onOpenCalendarMenu}
-        descExpanded={descExpanded}
-        onDescExpandedChange={onDescExpandedChange}
-        lockClamp={lockClamp}
-        big
-      />
+      {items.map((ev) => {
+        const isEvExpanded = expandedDescIds ? expandedDescIds.includes(ev.id) : undefined;
+        const siblingExpanded = hasAnyExpanded && !isEvExpanded;
+        return (
+          <DetailCard
+            key={ev.id}
+            ev={ev}
+            onOpenCalendarMenu={onOpenCalendarMenu}
+            descExpanded={isEvExpanded}
+            onDescExpandedChange={(next) => onToggleDescExpanded?.(ev.id, next)}
+            lockClamp={lockClamp || siblingExpanded}
+            compact={isDual}
+            big
+          />
+        );
+      })}
     </div>
   );
 }

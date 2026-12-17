@@ -4,6 +4,10 @@ import { SITE_CONFIG } from '../lib/config.ts';
 import { isRegionalEvent } from '../lib/filter.ts';
 import { formatCityDisplayName } from '../lib/geo.ts';
 import {
+  computeHighlightItemsPerPage,
+  getVisibleHighlightEvents,
+} from '../lib/heroHighlights.ts';
+import {
   computeVisiblePillCount,
   getPillRowBudget,
   HERO_CORE_CITY_KEYS,
@@ -41,18 +45,29 @@ export function HeroSection({
   const [heroCity, setHeroCity] = useState<string>('hannover');
   const [index, setIndex] = useState(0);
   const [citiesExpanded, setCitiesExpanded] = useState(false);
-  const [descExpanded, setDescExpanded] = useState(false);
+  const [expandedDescIds, setExpandedDescIds] = useState<string[]>([]);
+  const [highlightsSlotHeight, setHighlightsSlotHeight] = useState(0);
+  const highlightsSlotRef = useRef<HTMLDivElement | null>(null);
   const songPlayerRef = useRef<CommunitySongPlayerHandle | null>(null);
 
   const handleIndexChange = (nextIndex: number) => {
     setIndex(nextIndex);
-    setDescExpanded(false);
+    setExpandedDescIds([]);
   };
 
   const handleSelectCity = (cityKey: string) => {
     setHeroCity(cityKey);
     setIndex(0);
-    setDescExpanded(false);
+    setExpandedDescIds([]);
+  };
+
+  const handleToggleDescExpanded = (eventId: string, expanded: boolean) => {
+    setExpandedDescIds((prev) => {
+      if (expanded) {
+        return prev.includes(eventId) ? prev : [...prev, eventId];
+      }
+      return prev.filter((id) => id !== eventId);
+    });
   };
 
   const regionalDatedEvents = useMemo(
@@ -140,10 +155,40 @@ export function HeroSection({
     [regionalDatedEvents, effectiveCity],
   );
 
-  const isHighlightsCardExpanded = citiesExpanded || descExpanded;
+  const hasExpandedDesc = expandedDescIds.length > 0;
+  const isHighlightsCardExpanded = citiesExpanded || hasExpandedDesc;
   const highlightsCardHeightClass = isHighlightsCardExpanded
     ? 'min-h-[clamp(33rem,68svh,38rem)] lg:min-h-[clamp(30rem,calc(100svh-8.5rem),56rem)]'
     : 'h-[clamp(33rem,68svh,38rem)] lg:h-[clamp(30rem,calc(100svh-8.5rem),56rem)]';
+
+  useLayoutEffect(() => {
+    const slot = highlightsSlotRef.current;
+    if (!slot || isHighlightsCardExpanded || typeof window === 'undefined') return;
+
+    const measureSlot = () => {
+      const nextHeight = slot.clientHeight;
+      if (nextHeight > 0) {
+        setHighlightsSlotHeight((prev) => (prev === nextHeight ? prev : nextHeight));
+      }
+    };
+
+    measureSlot();
+
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(measureSlot);
+      ro.observe(slot);
+    }
+
+    window.addEventListener('resize', measureSlot);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', measureSlot);
+    };
+  }, [isHighlightsCardExpanded, loading, heroCities.length, fitCount]);
+
+  const itemsPerPage = computeHighlightItemsPerPage(highlightsSlotHeight, highlights.length);
+  const visibleHighlights = getVisibleHighlightEvents(highlights, index, itemsPerPage);
 
   return (
     <section
@@ -326,8 +371,10 @@ export function HeroSection({
                 </div>
 
                 <HeroArrows
-                  index={Math.min(index, Math.max(0, highlights.length - 1))}
+                  index={visibleHighlights.startIndex}
                   count={highlights.length}
+                  itemsPerPage={itemsPerPage}
+                  visibleCount={visibleHighlights.items.length}
                   onChange={handleIndexChange}
                 />
               </div>
@@ -414,34 +461,41 @@ export function HeroSection({
                 </div>
               )}
 
-              {loading ? (
-                <div class="flex-1 min-h-0 flex items-center justify-center">
-                  <p class="text-xs text-wcsNavy-500 dark:text-slate-400 text-center">Lade...</p>
-                </div>
-              ) : highlights.length === 0 ? (
-                <div class="flex-1 min-h-0 flex flex-col justify-center rounded-2xl bg-wcsNavy-100/70 dark:bg-wcsNavy-900/70 p-4 text-xs text-wcsNavy-700 dark:text-slate-300 space-y-2">
-                  <p>Aktuell keine datierten Termine für diese Auswahl.</p>
-                  {effectiveCity !== 'all' && (
-                    <button
-                      type="button"
-                      onClick={() => handleSelectCity('all')}
-                      class="self-start font-bold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
-                    >
-                      Alle Städte anzeigen →
-                    </button>
-                  )}
-                </div>
-              ) : (
-                <HeroHighlights
-                  events={highlights}
-                  index={Math.min(index, Math.max(0, highlights.length - 1))}
-                  onIndexChange={handleIndexChange}
-                  onOpenCalendarMenu={onOpenCalendarMenu}
-                  descExpanded={descExpanded}
-                  onDescExpandedChange={setDescExpanded}
-                  lockClamp={citiesExpanded}
-                />
-              )}
+              <div
+                ref={highlightsSlotRef}
+                data-hero-highlights-slot="true"
+                class="flex-1 min-h-0 flex flex-col"
+              >
+                {loading ? (
+                  <div class="flex-1 min-h-0 flex items-center justify-center">
+                    <p class="text-xs text-wcsNavy-500 dark:text-slate-400 text-center">Lade...</p>
+                  </div>
+                ) : highlights.length === 0 ? (
+                  <div class="flex-1 min-h-0 flex flex-col justify-center rounded-2xl bg-wcsNavy-100/70 dark:bg-wcsNavy-900/70 p-4 text-xs text-wcsNavy-700 dark:text-slate-300 space-y-2">
+                    <p>Aktuell keine datierten Termine für diese Auswahl.</p>
+                    {effectiveCity !== 'all' && (
+                      <button
+                        type="button"
+                        onClick={() => handleSelectCity('all')}
+                        class="self-start font-bold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
+                      >
+                        Alle Städte anzeigen →
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <HeroHighlights
+                    events={highlights}
+                    index={visibleHighlights.startIndex}
+                    itemsPerPage={itemsPerPage}
+                    onIndexChange={handleIndexChange}
+                    onOpenCalendarMenu={onOpenCalendarMenu}
+                    expandedDescIds={expandedDescIds}
+                    onToggleDescExpanded={handleToggleDescExpanded}
+                    lockClamp={citiesExpanded}
+                  />
+                )}
+              </div>
             </div>
           </div>
         </div>

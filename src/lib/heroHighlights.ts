@@ -1,0 +1,96 @@
+/**
+ * Pure Hilfsfunktionen für das höhenabhängige 1er-/2er-Layout und
+ * seitenweise Blättern in den Regionalen Hero-Highlights.
+ */
+
+/** Minimale freie Event-Slot-Höhe (px), ab der 2 Highlights gestapelt angezeigt werden. */
+export const DUAL_HIGHLIGHT_MIN_SLOT_HEIGHT = 580;
+
+export type HighlightItemsPerPage = 1 | 2;
+
+/**
+ * Entscheidet anhand der verfügbaren Slot-Höhe und Event-Anzahl,
+ * ob 1 oder 2 Highlights gleichzeitig angezeigt werden.
+ */
+export function computeHighlightItemsPerPage(
+  slotHeight: number,
+  totalEvents: number,
+): HighlightItemsPerPage {
+  if (totalEvents >= 2 && Number.isFinite(slotHeight) && slotHeight >= DUAL_HIGHLIGHT_MIN_SLOT_HEIGHT) {
+    return 2;
+  }
+  return 1;
+}
+
+/** Anzahl der Blätter-Seiten für eine gegebene Event-Anzahl und Seitengröße. */
+export function getHighlightPageCount(
+  totalEvents: number,
+  itemsPerPage: HighlightItemsPerPage,
+): number {
+  if (totalEvents <= 0) return 0;
+  return Math.ceil(totalEvents / itemsPerPage);
+}
+
+/**
+ * Normalisiert einen Startindex auf einen gültigen Seitenanfang
+ * (bei `itemsPerPage === 2` immer ein Vielfaches von 2).
+ */
+export function normalizeHighlightStartIndex(
+  index: number,
+  totalEvents: number,
+  itemsPerPage: HighlightItemsPerPage,
+): number {
+  if (totalEvents <= 0) return 0;
+  const clamped = Math.max(0, Math.min(Math.floor(index), totalEvents - 1));
+  if (itemsPerPage === 2) {
+    return Math.floor(clamped / 2) * 2;
+  }
+  return clamped;
+}
+
+/**
+ * Blättert seitenweise vor (+1) oder zurück (-1) mit sauberem Wrap-Around.
+ */
+export function stepHighlightIndex(
+  currentIndex: number,
+  dir: -1 | 1,
+  totalEvents: number,
+  itemsPerPage: HighlightItemsPerPage,
+): number {
+  const pageCount = getHighlightPageCount(totalEvents, itemsPerPage);
+  if (pageCount <= 1) return 0;
+  const normalized = normalizeHighlightStartIndex(currentIndex, totalEvents, itemsPerPage);
+  const currentPage = Math.floor(normalized / itemsPerPage);
+  const nextPage = (currentPage + dir + pageCount) % pageCount;
+  return nextPage * itemsPerPage;
+}
+
+/**
+ * Liefert den normalisierten Startindex und die aktuell sichtbaren 1–2 Events.
+ */
+export function getVisibleHighlightEvents<T>(
+  events: readonly T[],
+  index: number,
+  itemsPerPage: HighlightItemsPerPage,
+): { startIndex: number; items: T[] } {
+  const startIndex = normalizeHighlightStartIndex(index, events.length, itemsPerPage);
+  return {
+    startIndex,
+    items: events.slice(startIndex, startIndex + itemsPerPage),
+  };
+}
+
+/**
+ * Formatiert den Zähler in der Highlights-Kopfzeile:
+ * z. B. „1/12“ (einzelnes Event) oder „1–2/12“ (zwei Events).
+ */
+export function formatHighlightCounter(
+  startIndex: number,
+  visibleCount: number,
+  totalEvents: number,
+): string {
+  if (totalEvents <= 0 || visibleCount <= 0) return `0/${Math.max(0, totalEvents)}`;
+  const from = startIndex + 1;
+  const to = Math.min(totalEvents, startIndex + visibleCount);
+  return to > from ? `${from}–${to}/${totalEvents}` : `${from}/${totalEvents}`;
+}

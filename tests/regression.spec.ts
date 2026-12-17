@@ -428,6 +428,63 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     }
   });
 
+  test('Regionale Highlights zeigen bei hoher Desktop-Ansicht automatisch 2 gestapelte Events mit stabilem Blättern & Mehr anzeigen', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'Nur auf großen Desktop-Viewports relevant');
+
+    await page.setViewportSize({ width: 1440, height: 1080 });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#veranstaltungen article').first()).toBeVisible({ timeout: 10_000 });
+
+    const allPill = page.locator('#hero-city-pills').getByRole('button', { name: /^Alle \(\d+\)$/ });
+    const allMatch = (await allPill.textContent())?.match(/\((\d+)\)/);
+    const allCount = Number(allMatch?.[1] ?? 0);
+    await allPill.click();
+
+    const highlightsWrapper = page.locator('[data-hero-items-per-page]');
+    await expect(highlightsWrapper).toHaveAttribute('data-hero-items-per-page', '2');
+
+    const cards = page.locator('[data-hero-card="true"]');
+    await expect(cards).toHaveCount(2);
+
+    const card0Box = await cards.nth(0).boundingBox();
+    const card1Box = await cards.nth(1).boundingBox();
+    expect(card0Box && card1Box && card1Box.y >= card0Box.y + card0Box.height - 1).toBe(true);
+
+    const highlightsCard = page.locator('[data-hero-highlights-card="true"]');
+    const initialBox = await highlightsCard.boundingBox();
+    expect(initialBox).not.toBeNull();
+
+    if (allCount >= 4) {
+      await expect(page.locator('#hero-arrows')).toContainText(`1–2/${allCount}`);
+      await page.locator('#hero-next-btn').click();
+      await expect(page.locator('#hero-arrows')).toContainText(`3–4/${allCount}`);
+      const afterNextBox = await highlightsCard.boundingBox();
+      expect(afterNextBox && initialBox && Math.abs(afterNextBox.height - initialBox.height)).toBeLessThanOrEqual(1);
+      await page.locator('#hero-prev-btn').click();
+      await expect(page.locator('#hero-arrows')).toContainText(`1–2/${allCount}`);
+    }
+
+    // Falls eine Karte „Mehr anzeigen“ hat: Aufklappen wächst sauber, ohne den 2er-Modus zu verlieren
+    const firstToggle = page.locator('button[data-hero-desc-toggle="true"]').first();
+    if ((await firstToggle.count()) > 0) {
+      await expect(firstToggle).toHaveText('Mehr anzeigen');
+      await firstToggle.click();
+      await expect(firstToggle).toHaveText('Weniger anzeigen');
+      await expect(highlightsWrapper).toHaveAttribute('data-hero-items-per-page', '2');
+      await expect(cards).toHaveCount(2);
+      await firstToggle.click();
+      await expect(firstToggle).toHaveText('Mehr anzeigen');
+    }
+
+    // Bei niedrigerer Laptop-Höhe fällt die Highlights-Box automatisch auf 1 Event zurück
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect(highlightsWrapper).toHaveAttribute('data-hero-items-per-page', '1');
+    await expect(cards).toHaveCount(1);
+  });
+
   test('Monatskalender lässt sich vergrößern, zeigt Tagesdetails und schließt mit Escape', async ({
     page,
     isMobile,

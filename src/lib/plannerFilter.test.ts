@@ -199,4 +199,87 @@ describe('plannerFilter', () => {
     expect(legacyPro.proScope).toBe('de');
     expect(legacyPro.wsdcScope).toBe('off');
   });
+
+  it('calculates Lokal and 20/50 km radii relative to a custom homeCity like Braunschweig', () => {
+    const events: WcsEvent[] = [
+      makeEvent({
+        id: 'hannover-ev',
+        region: 'hannover',
+        ort: 'Hannover',
+        distanceKm: 0,
+        lat: 52.3759,
+        lng: 9.732,
+      }),
+      makeEvent({
+        id: 'bs-ev',
+        region: 'braunschweig',
+        regionLabel: 'Braunschweig · ~55 km',
+        ort: 'Braunschweig',
+        distanceKm: 55,
+        lat: 52.2689,
+        lng: 10.5268,
+      }),
+      makeEvent({
+        id: 'wf-ev',
+        region: 'wolfenbuettel',
+        regionLabel: 'Wolfenbüttel · ~62 km',
+        ort: 'Wolfenbüttel',
+        distanceKm: 62,
+        lat: 52.1644,
+        lng: 10.5369,
+      }),
+      makeEvent({
+        id: 'wob-ev',
+        region: 'wolfsburg',
+        regionLabel: 'Wolfsburg · ~74 km',
+        ort: 'Wolfsburg',
+        distanceKm: 74,
+        lat: 52.4227,
+        lng: 10.7865,
+      }),
+    ];
+
+    // Braunschweig + Lokal -> nur Braunschweig
+    expect(
+      filterPlannerEvents(events, {
+        ...DEFAULT_PLANNER_FILTER,
+        homeCity: 'braunschweig',
+        regionalScope: 'local',
+        proScope: 'off',
+        wsdcScope: 'off',
+      }).map((e) => e.id),
+    ).toEqual(['bs-ev']);
+
+    // Braunschweig + 20 km -> Braunschweig (0 km) + Wolfenbüttel (~12 km), ohne Wolfsburg (~25 km) & Hannover (~55 km)
+    expect(
+      filterPlannerEvents(events, {
+        ...DEFAULT_PLANNER_FILTER,
+        homeCity: 'braunschweig',
+        regionalScope: '20',
+        proScope: 'off',
+        wsdcScope: 'off',
+      }).map((e) => e.id),
+    ).toEqual(['bs-ev', 'wf-ev']);
+
+    // Braunschweig + 50 km -> + Wolfsburg (~25 km), noch ohne Hannover (~55 km)
+    expect(
+      filterPlannerEvents(events, {
+        ...DEFAULT_PLANNER_FILTER,
+        homeCity: 'braunschweig',
+        regionalScope: '50',
+        proScope: 'off',
+        wsdcScope: 'off',
+      }).map((e) => e.id),
+    ).toEqual(['bs-ev', 'wf-ev', 'wob-ev']);
+
+    // URL Round-Trip mit home=braunschweig
+    const bsState: PlannerFilterState = {
+      ...DEFAULT_PLANNER_FILTER,
+      homeCity: 'braunschweig',
+      regionalScope: '20',
+    };
+    const qs = buildPlannerFilterSearch(bsState);
+    expect(qs).toBe('?home=braunschweig&reg=20');
+    expect(readPlannerFilterFromSearch(qs)).toEqual(bsState);
+  });
 });

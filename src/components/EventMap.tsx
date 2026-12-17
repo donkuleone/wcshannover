@@ -34,6 +34,7 @@ interface EventMapProps {
   onOpenCalendarMenu: (ev: WcsEvent, area: CalendarArea, anchorEl: HTMLElement) => void;
   onCloseCalendarMenu: () => void;
   standalone?: boolean;
+  radiusCenter?: readonly [number, number];
 }
 
 interface PinGroup {
@@ -156,6 +157,7 @@ export function EventMap({
   onOpenCalendarMenu,
   onCloseCalendarMenu,
   standalone = false,
+  radiusCenter = HANNOVER_COORDS,
 }: EventMapProps) {
   const mapElRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
@@ -437,7 +439,7 @@ export function EventMap({
           : filterState.proWorkshopMode === 'only'
             ? CATEGORY_COLORS.proWorkshop
             : CATEGORY_COLORS.party;
-      radiusCircleRef.current = L.circle([HANNOVER_COORDS[0], HANNOVER_COORDS[1]], {
+      radiusCircleRef.current = L.circle([radiusCenter[0], radiusCenter[1]], {
         radius: filterState.maxRadius * 1000,
         color: circleColor,
         weight: 2,
@@ -451,7 +453,7 @@ export function EventMap({
     // Smart-Fit: erst bei sichtbarer Container-Größe anwenden, sonst für nächsten Tab-Wechsel merken
     map.invalidateSize({ animate: false });
     fitToCurrentView(map);
-  }, [pinGroups, filterState.maxRadius, filterState.wsdcMode, filterState.proWorkshopMode]);
+  }, [pinGroups, filterState.maxRadius, filterState.wsdcMode, filterState.proWorkshopMode, radiusCenter]);
 
   // Desktop-Hover-Highlight aus Event-Liste
   useEffect(() => {

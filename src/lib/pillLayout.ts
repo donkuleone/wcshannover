@@ -8,8 +8,9 @@ export const HERO_CORE_CITY_KEYS = [
   'gehrden',
 ] as const;
 
-/** Zeilenbudget der Städte-Pills je Viewport-Breite. */
+/** Zeilenbudget der Städte-Pills je Viewport-Breite (xl: schmale linke Steuer-Spalte im 3-Spalten-Band). */
 export function getPillRowBudget(viewportWidth: number): number {
+  if (viewportWidth >= 1280) return 5;
   return viewportWidth >= 1024 ? 3 : 2;
 }
 

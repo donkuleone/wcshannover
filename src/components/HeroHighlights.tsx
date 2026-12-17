@@ -228,7 +228,7 @@ function DetailCard({
   const detailPath = getEventDetailPath(ev);
   const wsdcFlag = ev.wsdc ? 'ja' : 'nein';
   const proFlag = isProEvent(ev) ? 'ja' : 'nein';
-  const minLines = compact ? 2 : 3;
+  const minLines = 3;
   const [localDescExpanded, setLocalDescExpanded] = useState(false);
   const descExpanded = controlledExpanded ?? localDescExpanded;
   const setDescExpanded = (next: boolean) => {
@@ -522,7 +522,9 @@ export function HeroHighlights({
   return (
     <div
       data-hero-items-per-page={String(itemsPerPage)}
-      class={`touch-pan-y flex-1 min-h-0 flex flex-col ${isDual ? 'gap-3' : ''}`}
+      class={`touch-pan-y flex-1 min-h-0 ${
+        isDual ? 'grid grid-cols-1 xl:grid-cols-2 gap-3.5 xl:items-stretch' : 'flex flex-col'
+      }`}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >

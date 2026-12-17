@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   computeHighlightItemsPerPage,
-  DUAL_HIGHLIGHT_MIN_SLOT_HEIGHT,
+  DUAL_HIGHLIGHT_MIN_VIEWPORT_WIDTH,
   formatHighlightCounter,
   getHighlightPageCount,
   getVisibleHighlightEvents,
@@ -10,12 +10,12 @@ import {
 } from './heroHighlights.ts';
 
 describe('heroHighlights helpers', () => {
-  it('activates 2-up mode only when slot height and event count allow it', () => {
-    expect(computeHighlightItemsPerPage(DUAL_HIGHLIGHT_MIN_SLOT_HEIGHT - 1, 5)).toBe(1);
-    expect(computeHighlightItemsPerPage(DUAL_HIGHLIGHT_MIN_SLOT_HEIGHT, 1)).toBe(1);
-    expect(computeHighlightItemsPerPage(DUAL_HIGHLIGHT_MIN_SLOT_HEIGHT, 0)).toBe(1);
-    expect(computeHighlightItemsPerPage(DUAL_HIGHLIGHT_MIN_SLOT_HEIGHT, 2)).toBe(2);
-    expect(computeHighlightItemsPerPage(720, 12)).toBe(2);
+  it('activates 2-up mode only when viewport width and event count allow it', () => {
+    expect(computeHighlightItemsPerPage(DUAL_HIGHLIGHT_MIN_VIEWPORT_WIDTH - 1, 5)).toBe(1);
+    expect(computeHighlightItemsPerPage(DUAL_HIGHLIGHT_MIN_VIEWPORT_WIDTH, 1)).toBe(1);
+    expect(computeHighlightItemsPerPage(DUAL_HIGHLIGHT_MIN_VIEWPORT_WIDTH, 0)).toBe(1);
+    expect(computeHighlightItemsPerPage(DUAL_HIGHLIGHT_MIN_VIEWPORT_WIDTH, 2)).toBe(2);
+    expect(computeHighlightItemsPerPage(1440, 12)).toBe(2);
   });
 
   it('calculates page counts correctly for 1-up and 2-up modes', () => {

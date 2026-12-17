@@ -1,22 +1,26 @@
 /**
- * Pure Hilfsfunktionen für das höhenabhängige 1er-/2er-Layout und
+ * Pure Hilfsfunktionen für das 1er-/2er-Layout und
  * seitenweise Blättern in den Regionalen Hero-Highlights.
  */
 
-/** Minimale freie Event-Slot-Höhe (px), ab der 2 Highlights gestapelt angezeigt werden. */
-export const DUAL_HIGHLIGHT_MIN_SLOT_HEIGHT = 580;
+/** Minimale Viewport-Breite (px, Tailwind `xl`), ab der die Highlights im 3-Spalten-Band 2 Events nebeneinander zeigen. */
+export const DUAL_HIGHLIGHT_MIN_VIEWPORT_WIDTH = 1280;
 
 export type HighlightItemsPerPage = 1 | 2;
 
 /**
- * Entscheidet anhand der verfügbaren Slot-Höhe und Event-Anzahl,
+ * Entscheidet anhand der Viewport-Breite und Event-Anzahl,
  * ob 1 oder 2 Highlights gleichzeitig angezeigt werden.
  */
 export function computeHighlightItemsPerPage(
-  slotHeight: number,
+  viewportWidth: number,
   totalEvents: number,
 ): HighlightItemsPerPage {
-  if (totalEvents >= 2 && Number.isFinite(slotHeight) && slotHeight >= DUAL_HIGHLIGHT_MIN_SLOT_HEIGHT) {
+  if (
+    totalEvents >= 2 &&
+    Number.isFinite(viewportWidth) &&
+    viewportWidth >= DUAL_HIGHLIGHT_MIN_VIEWPORT_WIDTH
+  ) {
     return 2;
   }
   return 1;

@@ -149,16 +149,17 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     // Regionale Highlights: Überschrift verlinkt auf Detailseite (ohne ›-Pfeil),
     // kein „Mehr Details“-Link in der Highlight-Box; rechts gleich hohe „Zum Kalender“- & „Website“-Buttons;
     // Beschreibung reizt den sichtbaren Viewport aus und zeigt „Mehr anzeigen“ nur bei tatsächlicher Kürzung
-    const heroDetailLink = page.locator('a[data-hero-detail-link="true"]');
+    const firstHeroCard = page.locator('[data-hero-card="true"]').first();
+    const heroDetailLink = firstHeroCard.locator('a[data-hero-detail-link="true"]');
     await expect(heroDetailLink).toBeVisible();
     await expect(heroDetailLink).toHaveAttribute('href', /^\/events\/.+\/$/);
     await expect(heroDetailLink).not.toContainText('›');
     await expect(page.locator('a[data-hero-more-details="true"]')).toHaveCount(0);
 
-    const heroCalBtn = page.locator('button[data-hero-calendar-btn="true"]');
+    const heroCalBtn = firstHeroCard.locator('button[data-hero-calendar-btn="true"]');
     await expect(heroCalBtn).toBeVisible();
     const calBox = await heroCalBtn.boundingBox();
-    const heroWebsiteLink = page.locator('a[data-hero-website-link="true"]');
+    const heroWebsiteLink = firstHeroCard.locator('a[data-hero-website-link="true"]');
     if ((await heroWebsiteLink.count()) > 0) {
       await expect(heroWebsiteLink).toBeVisible();
       const webBox = await heroWebsiteLink.boundingBox();
@@ -166,9 +167,9 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       expect(calBox && webBox && Math.abs(calBox.height - webBox.height) <= 1.5).toBe(true);
     }
 
-    const heroDesc = page.locator('p[data-hero-desc="true"]');
-    const heroDescToggle = page.locator('button[data-hero-desc-toggle="true"]');
-    const heroActionRow = page.locator('[data-hero-action-row="true"]');
+    const heroDesc = firstHeroCard.locator('p[data-hero-desc="true"]');
+    const heroDescToggle = firstHeroCard.locator('button[data-hero-desc-toggle="true"]');
+    const heroActionRow = firstHeroCard.locator('[data-hero-action-row="true"]');
     if ((await heroDesc.count()) > 0) {
       const clampLines = Number((await heroDesc.getAttribute('data-hero-max-lines')) || '0');
       expect(clampLines).toBeGreaterThanOrEqual(3);
@@ -223,8 +224,8 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       }
     }
 
-    const heroMapsLink = page.locator('a[data-hero-geo="maps"]');
-    const heroRouteLink = page.locator('a[data-hero-geo="route"]');
+    const heroMapsLink = firstHeroCard.locator('a[data-hero-geo="maps"]');
+    const heroRouteLink = firstHeroCard.locator('a[data-hero-geo="route"]');
     await expect(heroMapsLink).toBeVisible();
     await expect(heroRouteLink).toBeVisible();
     await expect(heroMapsLink).toHaveAttribute('href', /google\.com\/maps\/search\/\?api=1&query=/);
@@ -401,8 +402,10 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await expect(pills.getByRole('button', { name: /^Alle \(/ })).toBeVisible();
     await expect(pills.getByRole('button', { name: /^Hannover \(/ })).toBeVisible();
 
-    // Zeilenbudget: mobil 2, Desktop (>= 1024 px) 3 Zeilen – Kern-Orte haben Vorrang (schmal ggf. 3 Zeilen)
-    const maxRows = 3;
+    // Zeilenbudget: mobil 2, lg 3, xl (>= 1280 px, schmale linke Steuer-Spalte) 5 Zeilen – Kern-Orte haben Vorrang
+    const viewport = page.viewportSize();
+    const isXl = Boolean(viewport && viewport.width >= 1280);
+    const maxRows = isXl ? 5 : 3;
     const rows = await pills.evaluate(
       (el) => new Set(Array.from(el.children).filter((c) => (c as HTMLElement).offsetHeight > 0).map((c) => (c as HTMLElement).offsetTop)).size,
     );
@@ -421,20 +424,27 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     const allMatch = (await allPill.textContent())?.match(/\((\d+)\)/);
     const allCount = Number(allMatch?.[1] ?? 0);
     await allPill.click();
-    if (allCount > 1) {
+    if (allCount > 2 && isXl) {
+      await expect(page.locator('#hero-arrows')).toContainText(`1–2/${allCount}`);
+      await page.locator('#hero-prev-btn').click();
+      const lastStart = Math.floor((allCount - 1) / 2) * 2;
+      const expectedLast =
+        lastStart + 1 < allCount ? `${lastStart + 1}–${allCount}/${allCount}` : `${allCount}/${allCount}`;
+      await expect(page.locator('#hero-arrows')).toContainText(expectedLast);
+    } else if (allCount > 1) {
       await expect(page.locator('#hero-arrows')).toContainText(`1/${allCount}`);
       await page.locator('#hero-prev-btn').click();
       await expect(page.locator('#hero-arrows')).toContainText(`${allCount}/${allCount}`);
     }
   });
 
-  test('Regionale Highlights zeigen bei hoher Desktop-Ansicht automatisch 2 gestapelte Events mit stabilem Blättern & Mehr anzeigen', async ({
+  test('Regionale Highlights erscheinen ab xl (1280 px) als 3-Spalten-Band unter dem Logobereich mit 2 Events nebeneinander', async ({
     page,
     isMobile,
   }) => {
-    test.skip(isMobile, 'Nur auf großen Desktop-Viewports relevant');
+    test.skip(isMobile, 'Nur auf breiten Desktop-Viewports relevant');
 
-    await page.setViewportSize({ width: 1440, height: 1080 });
+    await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#veranstaltungen article').first()).toBeVisible({ timeout: 10_000 });
 
@@ -449,13 +459,21 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     const cards = page.locator('[data-hero-card="true"]');
     await expect(cards).toHaveCount(2);
 
+    // Highlights-Band liegt unterhalb des Logobereichs (H1) und ordnet Steuerung + Event 1 + Event 2 in 3 Spalten nebeneinander an
+    const h1Box = await page.locator('h1').boundingBox();
+    const highlightsCard = page.locator('[data-hero-highlights-card="true"]');
+    const controlsBox = await page.locator('[data-hero-controls-col="true"]').boundingBox();
+    const initialBox = await highlightsCard.boundingBox();
     const card0Box = await cards.nth(0).boundingBox();
     const card1Box = await cards.nth(1).boundingBox();
-    expect(card0Box && card1Box && card1Box.y >= card0Box.y + card0Box.height - 1).toBe(true);
 
-    const highlightsCard = page.locator('[data-hero-highlights-card="true"]');
-    const initialBox = await highlightsCard.boundingBox();
-    expect(initialBox).not.toBeNull();
+    expect(h1Box && initialBox && controlsBox && card0Box && card1Box).toBeTruthy();
+    if (h1Box && initialBox && controlsBox && card0Box && card1Box) {
+      expect(initialBox.y).toBeGreaterThanOrEqual(h1Box.y + h1Box.height);
+      expect(controlsBox.x).toBeLessThan(card0Box.x);
+      expect(card0Box.x).toBeLessThan(card1Box.x);
+      expect(Math.abs(card0Box.y - card1Box.y)).toBeLessThanOrEqual(2);
+    }
 
     if (allCount >= 4) {
       await expect(page.locator('#hero-arrows')).toContainText(`1–2/${allCount}`);
@@ -479,8 +497,8 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       await expect(firstToggle).toHaveText('Mehr anzeigen');
     }
 
-    // Bei niedrigerer Laptop-Höhe fällt die Highlights-Box automatisch auf 1 Event zurück
-    await page.setViewportSize({ width: 1280, height: 800 });
+    // Unterhalb von xl (z. B. 1100 px) fällt die Highlights-Box automatisch auf 1 Event zurück
+    await page.setViewportSize({ width: 1100, height: 800 });
     await expect(highlightsWrapper).toHaveAttribute('data-hero-items-per-page', '1');
     await expect(cards).toHaveCount(1);
   });

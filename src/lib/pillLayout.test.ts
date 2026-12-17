@@ -4,7 +4,8 @@ import { computeVisiblePillCount, getPillRowBudget, sortHeroCities } from './pil
 describe('pillLayout', () => {
   it('Zeilenbudget nach Breite', () => {
     expect(getPillRowBudget(375)).toBe(2);
-    expect(getPillRowBudget(1280)).toBe(3);
+    expect(getPillRowBudget(1024)).toBe(3);
+    expect(getPillRowBudget(1280)).toBe(5);
   });
 
   it('sortiert Kern-Orte fest, Rest alphabetisch', () => {

@@ -46,8 +46,9 @@ export function HeroSection({
   const [index, setIndex] = useState(0);
   const [citiesExpanded, setCitiesExpanded] = useState(false);
   const [expandedDescIds, setExpandedDescIds] = useState<string[]>([]);
-  const [highlightsSlotHeight, setHighlightsSlotHeight] = useState(0);
-  const highlightsSlotRef = useRef<HTMLDivElement | null>(null);
+  const [viewportWidth, setViewportWidth] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth : 0,
+  );
   const songPlayerRef = useRef<CommunitySongPlayerHandle | null>(null);
 
   const handleIndexChange = (nextIndex: number) => {
@@ -158,36 +159,21 @@ export function HeroSection({
   const hasExpandedDesc = expandedDescIds.length > 0;
   const isHighlightsCardExpanded = citiesExpanded || hasExpandedDesc;
   const highlightsCardHeightClass = isHighlightsCardExpanded
-    ? 'min-h-[clamp(33rem,68svh,38rem)] lg:min-h-[clamp(30rem,calc(100svh-8.5rem),56rem)]'
-    : 'h-[clamp(33rem,68svh,38rem)] lg:h-[clamp(30rem,calc(100svh-8.5rem),56rem)]';
+    ? 'min-h-[clamp(33rem,68svh,38rem)] lg:min-h-[clamp(30rem,calc(100svh-8.5rem),56rem)] xl:h-auto xl:min-h-[clamp(21rem,calc(100svh-27rem),26rem)]'
+    : 'h-[clamp(33rem,68svh,38rem)] lg:h-[clamp(30rem,calc(100svh-8.5rem),56rem)] xl:h-[clamp(21rem,calc(100svh-27rem),26rem)]';
 
-  useLayoutEffect(() => {
-    const slot = highlightsSlotRef.current;
-    if (!slot || isHighlightsCardExpanded || typeof window === 'undefined') return;
-
-    const measureSlot = () => {
-      const nextHeight = slot.clientHeight;
-      if (nextHeight > 0) {
-        setHighlightsSlotHeight((prev) => (prev === nextHeight ? prev : nextHeight));
-      }
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onResize = () => {
+      const nextWidth = window.innerWidth;
+      setViewportWidth((prev) => (prev === nextWidth ? prev : nextWidth));
     };
+    onResize();
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
-    measureSlot();
-
-    let ro: ResizeObserver | null = null;
-    if (typeof ResizeObserver !== 'undefined') {
-      ro = new ResizeObserver(measureSlot);
-      ro.observe(slot);
-    }
-
-    window.addEventListener('resize', measureSlot);
-    return () => {
-      ro?.disconnect();
-      window.removeEventListener('resize', measureSlot);
-    };
-  }, [isHighlightsCardExpanded, loading, heroCities.length, fitCount]);
-
-  const itemsPerPage = computeHighlightItemsPerPage(highlightsSlotHeight, highlights.length);
+  const itemsPerPage = computeHighlightItemsPerPage(viewportWidth, highlights.length);
   const visibleHighlights = getVisibleHighlightEvents(highlights, index, itemsPerPage);
 
   return (
@@ -199,9 +185,9 @@ export function HeroSection({
       <div class="pointer-events-none absolute -bottom-24 right-0 w-96 h-96 rounded-full bg-wcsNavy-300/35 dark:bg-wcsNavy-500/25 blur-3xl" />
 
       <div class="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 lg:py-6">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-          {/* Linke Spalte: Logo, Titel & Community-Buttons */}
-          <div class="lg:col-span-7 space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 xl:grid-cols-1 gap-8 lg:gap-10 xl:gap-6 items-center">
+          {/* Oben auf xl / links auf lg: Logo, Titel & Community-Buttons */}
+          <div class="lg:col-span-7 xl:col-span-1 space-y-6 xl:space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center gap-6">
               <WcsLogo variant="hero" />
 
@@ -210,7 +196,7 @@ export function HeroSection({
                   West Coast Swing{' '}
                   <span class="text-wcsPink-600 dark:text-wcsPink-400">Hannover &amp; Region</span>
                 </h1>
-                <p class="text-sm sm:text-base text-wcsNavy-700 dark:text-slate-300 max-w-xl leading-relaxed">
+                <p class="text-sm sm:text-base text-wcsNavy-700 dark:text-slate-300 max-w-xl xl:max-w-3xl leading-relaxed">
                   Alle Partys, Kurse, Workshops und Vereine rund um West Coast Swing in Hannover
                   und Umgebung – immer aktuell im Kalender und auf der Event-Karte.
                 </p>
@@ -354,117 +340,121 @@ export function HeroSection({
             <CommunitySongPlayer theme={theme} actionRef={songPlayerRef} />
           </div>
 
-          {/* Rechte Spalte: Regionale Highlights */}
-          <div class="lg:col-span-5">
+          {/* Unten über volle Breite auf xl (3-Spalten-Band) / rechte Spalte auf lg: Regionale Highlights */}
+          <div class="lg:col-span-5 xl:col-span-1">
             <div
               data-hero-highlights-card="true"
-              class={`rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 shadow-sm p-5 flex flex-col gap-3.5 sm:gap-4 ${highlightsCardHeightClass}`}
+              class={`rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 shadow-sm p-5 flex flex-col gap-3.5 sm:gap-4 xl:grid xl:grid-cols-[17rem_minmax(0,1fr)] xl:gap-5 ${highlightsCardHeightClass}`}
             >
-              <div class="flex items-center justify-between gap-2 shrink-0">
-                <div class="min-w-0">
-                  <span class="block text-[11px] font-bold uppercase tracking-wider text-wcsPink-500">
-                    Nächste Termine
-                  </span>
-                  <h2 class="text-base sm:text-lg font-extrabold text-wcsNavy-900 dark:text-white leading-tight">
-                    Regionale Highlights
-                  </h2>
+              <div
+                data-hero-controls-col="true"
+                class="flex flex-col gap-3.5 sm:gap-4 shrink-0 xl:min-h-0"
+              >
+                <div class="flex items-center justify-between gap-2 shrink-0 xl:flex-col xl:items-start xl:gap-2.5">
+                  <div class="min-w-0">
+                    <span class="block text-[11px] font-bold uppercase tracking-wider text-wcsPink-500">
+                      Nächste Termine
+                    </span>
+                    <h2 class="text-base sm:text-lg font-extrabold text-wcsNavy-900 dark:text-white leading-tight">
+                      Regionale Highlights
+                    </h2>
+                  </div>
+
+                  <HeroArrows
+                    index={visibleHighlights.startIndex}
+                    count={highlights.length}
+                    itemsPerPage={itemsPerPage}
+                    visibleCount={visibleHighlights.items.length}
+                    onChange={handleIndexChange}
+                  />
                 </div>
 
-                <HeroArrows
-                  index={visibleHighlights.startIndex}
-                  count={highlights.length}
-                  itemsPerPage={itemsPerPage}
-                  visibleCount={visibleHighlights.items.length}
-                  onChange={handleIndexChange}
-                />
-              </div>
-
-              {/* Städte-Buttons mit Anzahl der Treffer (Standard: Hannover) */}
-              {!loading && heroCities.length > 0 && (
-                <div
-                  id="hero-city-pills"
-                  ref={pillsRef}
-                  class="relative flex flex-wrap gap-1.5 shrink-0"
-                >
-                  {/* Unsichtbarer Messcontainer: alle Pills + Toggle in Originalgröße */}
+                {/* Städte-Buttons mit Anzahl der Treffer (Standard: Hannover) */}
+                {!loading && heroCities.length > 0 && (
                   <div
-                    ref={measureRef}
-                    aria-hidden="true"
-                    class="pointer-events-none invisible absolute left-0 top-0 flex h-0 w-max gap-1.5 overflow-hidden whitespace-nowrap"
+                    id="hero-city-pills"
+                    ref={pillsRef}
+                    class="relative flex flex-wrap gap-1.5 shrink-0"
                   >
-                    <span class="px-2.5 py-1 border text-[11px] font-semibold">
-                      Alle ({regionalDatedEvents.length})
-                    </span>
-                    {heroCities.map((c) => (
-                      <span key={c.key} class="px-2.5 py-1 border text-[11px] font-semibold">
-                        {c.label} ({c.count})
+                    {/* Unsichtbarer Messcontainer: alle Pills + Toggle in Originalgröße */}
+                    <div
+                      ref={measureRef}
+                      aria-hidden="true"
+                      class="pointer-events-none invisible absolute left-0 top-0 flex h-0 w-max gap-1.5 overflow-hidden whitespace-nowrap"
+                    >
+                      <span class="px-2.5 py-1 border text-[11px] font-semibold">
+                        Alle ({regionalDatedEvents.length})
                       </span>
-                    ))}
-                    <span class="px-2.5 py-1 border text-[11px] font-bold">
-                      + {heroCities.length} weitere Orte
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      handleSelectCity('all');
-                      trackUmamiEvent('Hero-Filter: Stadt', { stadt: 'all' });
-                    }}
-                    class={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
-                      effectiveCity === 'all'
-                        ? 'bg-wcsPink-500 text-white border-wcsPink-500 shadow-xs'
-                        : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500'
-                    }`}
-                  >
-                    Alle ({regionalDatedEvents.length})
-                  </button>
-                  {heroCities
-                    .filter(
-                      (c, i) => citiesExpanded || i < visibleLimit || c.key === effectiveCity,
-                    )
-                    .map((c) => {
-                      const active = effectiveCity === c.key;
-                      return (
-                        <button
-                          key={c.key}
-                          type="button"
-                          onClick={() => {
-                            handleSelectCity(c.key);
-                            trackUmamiEvent('Hero-Filter: Stadt', { stadt: c.key });
-                          }}
-                          class={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
-                            active
-                              ? 'bg-wcsPink-500 text-white border-wcsPink-500 shadow-xs'
-                              : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500'
-                          }`}
-                        >
+                      {heroCities.map((c) => (
+                        <span key={c.key} class="px-2.5 py-1 border text-[11px] font-semibold">
                           {c.label} ({c.count})
-                        </button>
-                      );
-                    })}
-                  {canToggle && (
+                        </span>
+                      ))}
+                      <span class="px-2.5 py-1 border text-[11px] font-bold">
+                        + {heroCities.length} weitere Orte
+                      </span>
+                    </div>
                     <button
                       type="button"
-                      id="toggle-hero-cities-btn"
                       onClick={() => {
-                        setCitiesExpanded((e) => !e);
-                        trackUmamiEvent('Hero-Filter: Weitere Orte', {
-                          aktion: citiesExpanded ? 'einklappen' : 'ausklappen',
-                          sichtbar: citiesExpanded ? visibleLimit : heroCities.length,
-                        });
+                        handleSelectCity('all');
+                        trackUmamiEvent('Hero-Filter: Stadt', { stadt: 'all' });
                       }}
-                      class="px-2.5 py-1 rounded-full text-[11px] font-bold text-wcsPink-500 bg-wcsPink-500/10 hover:bg-wcsPink-500/20 cursor-pointer"
+                      class={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
+                        effectiveCity === 'all'
+                          ? 'bg-wcsPink-500 text-white border-wcsPink-500 shadow-xs'
+                          : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500'
+                      }`}
                     >
-                      {citiesExpanded ? 'Weniger Orte' : `+ ${extraCityCount} weitere Orte`}
+                      Alle ({regionalDatedEvents.length})
                     </button>
-                  )}
-                </div>
-              )}
+                    {heroCities
+                      .filter(
+                        (c, i) => citiesExpanded || i < visibleLimit || c.key === effectiveCity,
+                      )
+                      .map((c) => {
+                        const active = effectiveCity === c.key;
+                        return (
+                          <button
+                            key={c.key}
+                            type="button"
+                            onClick={() => {
+                              handleSelectCity(c.key);
+                              trackUmamiEvent('Hero-Filter: Stadt', { stadt: c.key });
+                            }}
+                            class={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
+                              active
+                                ? 'bg-wcsPink-500 text-white border-wcsPink-500 shadow-xs'
+                                : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500'
+                            }`}
+                          >
+                            {c.label} ({c.count})
+                          </button>
+                        );
+                      })}
+                    {canToggle && (
+                      <button
+                        type="button"
+                        id="toggle-hero-cities-btn"
+                        onClick={() => {
+                          setCitiesExpanded((e) => !e);
+                          trackUmamiEvent('Hero-Filter: Weitere Orte', {
+                            aktion: citiesExpanded ? 'einklappen' : 'ausklappen',
+                            sichtbar: citiesExpanded ? visibleLimit : heroCities.length,
+                          });
+                        }}
+                        class="px-2.5 py-1 rounded-full text-[11px] font-bold text-wcsPink-500 bg-wcsPink-500/10 hover:bg-wcsPink-500/20 cursor-pointer"
+                      >
+                        {citiesExpanded ? 'Weniger Orte' : `+ ${extraCityCount} weitere Orte`}
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
 
               <div
-                ref={highlightsSlotRef}
                 data-hero-highlights-slot="true"
-                class="flex-1 min-h-0 flex flex-col"
+                class="flex-1 min-h-0 flex flex-col xl:h-full"
               >
                 {loading ? (
                   <div class="flex-1 min-h-0 flex items-center justify-center">

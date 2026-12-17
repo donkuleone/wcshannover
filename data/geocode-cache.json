@@ -35,6 +35,24 @@
     "query": "Lucy-Lameck-Straße 32, 12049 Berlin",
     "updatedAt": "2026-12-15"
   },
+  "berlin|tanzschule keller (atrium 44), rheinstraße 44, 12161 berlin": {
+    "lat": 52.466152,
+    "lng": 13.330031,
+    "query": "Rheinstraße 44, 12161 Berlin",
+    "updatedAt": "2026-12-17"
+  },
+  "berlin|tanzschule traumtänzer flughafen tempelhof (lindy hall), columbiadamm 8-10, 12101 berlin": {
+    "lat": 52.483969,
+    "lng": 13.390458,
+    "query": "Columbiadamm 8, 12101 Berlin",
+    "updatedAt": "2026-12-17"
+  },
+  "berlin|tanzschule werk36 (saal erst.werk), ella-barowsky-straße 70, 10829 berlin": {
+    "lat": null,
+    "lng": null,
+    "query": "Tanzschule weRK36, Ella-Barowsky-Straße 70, 10829 Berlin",
+    "updatedAt": "2026-12-17"
+  },
   "bielefeld|adtv tanzschule weissenberg, breite straße 47, 33602 bielefeld": {
     "lat": 52.016633,
     "lng": 8.530236,

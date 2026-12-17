@@ -54,7 +54,7 @@ export interface PlannerFilterState {
 export const DEFAULT_PLANNER_FILTER: PlannerFilterState = {
   categories: [],
   homeCity: 'hannover',
-  regionalScope: 'all',
+  regionalScope: '20',
   proScope: 'region',
   wsdcScope: 'region',
   city: 'all',

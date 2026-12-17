@@ -79,12 +79,11 @@ describe('plannerFilter', () => {
       makeEvent({ id: 'fr-wsdc', kategorie: 'festival', region: 'paris', regionLabel: 'Paris (FR)', ort: 'Paris', distanceKm: 750, wsdc: true, countryCode: 'FR' }),
     ];
 
-    // Standard: Regional Alle + Pro Region + WSDC Region -> alles innerhalb 175 km
+    // Standard: Regional 20 km + Pro Region + WSDC Region -> Hannover (0 km), reg-pro & reg-wsdc (ohne Braunschweig 65 km)
     const regDefault = filterPlannerEvents(events, DEFAULT_PLANNER_FILTER);
-    expect(regDefault.map((e) => e.id)).toEqual(['reg-party', 'reg-kurs', 'reg-pro', 'reg-wsdc']);
+    expect(regDefault.map((e) => e.id)).toEqual(['reg-party', 'reg-pro', 'reg-wsdc']);
     expect(getPlannerCityOptions(events, DEFAULT_PLANNER_FILTER).map((c) => c.key)).toEqual([
       'hannover',
-      'braunschweig',
       'hamburg',
     ]);
 
@@ -272,7 +271,7 @@ describe('plannerFilter', () => {
       }).map((e) => e.id),
     ).toEqual(['bs-ev', 'wf-ev', 'wob-ev']);
 
-    // URL Round-Trip mit home=braunschweig + globalem radius=300
+    // URL Round-Trip mit home=braunschweig + globalem radius=300 (reg=20 ist Default -> entfällt in URL)
     const bsState: PlannerFilterState = {
       ...DEFAULT_PLANNER_FILTER,
       homeCity: 'braunschweig',
@@ -280,7 +279,7 @@ describe('plannerFilter', () => {
       maxRadius: 300,
     };
     const qs = buildPlannerFilterSearch(bsState);
-    expect(qs).toBe('?home=braunschweig&reg=20&radius=300');
+    expect(qs).toBe('?home=braunschweig&radius=300');
     expect(readPlannerFilterFromSearch(qs)).toEqual(bsState);
 
     // Globaler Umkreisfilter kappt auch überregionale Pro-/WSDC-Events ab gewähltem Standort

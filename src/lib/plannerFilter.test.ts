@@ -460,14 +460,13 @@ describe('plannerFilter', () => {
       }),
     ];
 
-    // Standort-Dropdown enthält alle europäischen Städte (Hannover zuerst, dann alphabetisch), aber kein Atlanta (US)
+    // Standort-Dropdown enthält alle DACH- & NL-Städte (Hannover zuerst, dann alphabetisch), aber kein Paris (FR) oder Atlanta (US)
     expect(getPlannerHomeCityOptions(events).map((c) => c.key)).toEqual([
       'hannover',
       'amsterdam',
       'basel',
       'berlin',
       'leipzig',
-      'paris',
       'wien',
       'zuerich',
     ]);

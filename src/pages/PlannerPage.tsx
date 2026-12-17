@@ -8,33 +8,33 @@ import {
 import { CalendarSubscribeModal } from '../components/CalendarSubscribeModal.tsx';
 import { EventCard } from '../components/EventCard.tsx';
 import { EventMap } from '../components/EventMap.tsx';
-import { EventsFilterBar } from '../components/EventsFilterBar.tsx';
 import { Footer } from '../components/Footer.tsx';
 import { Header } from '../components/Header.tsx';
 import { MonthCalendar } from '../components/MonthCalendar.tsx';
+import { PlannerFilterBar } from '../components/PlannerFilterBar.tsx';
 import { SubmitEventModal } from '../components/SubmitEventModal.tsx';
 import { YearTimeline } from '../components/YearTimeline.tsx';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { formatDateDe } from '../lib/events.ts';
 import {
-  RESET_FILTER_STATE,
-  filterEvents,
-  getClubOptions,
-  isProEvent,
-  type FilterState,
-} from '../lib/filter.ts';
+  DEFAULT_PLANNER_FILTER,
+  buildPlannerFilterSearch,
+  eventMatchesPlannerSources,
+  filterPlannerEvents,
+  getPlannerCityOptions,
+  getPlannerClubOptions,
+  readPlannerFilterFromSearch,
+  toLegacyMapFilterState,
+  type PlannerFilterState,
+} from '../lib/plannerFilter.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
 import type { EventsPayload, WcsEvent } from '../lib/types.ts';
-import {
-  buildFilterSearch,
-  readFilterStateFromSearch,
-} from '../lib/urlState.ts';
 
 export type PlannerViewMode = 'calendar' | 'timeline' | 'map';
 
 interface PlannerPageProps {
   initialView: PlannerViewMode;
-  defaultFilter?: Partial<FilterState>;
+  defaultFilter?: Partial<PlannerFilterState>;
 }
 
 const VIEW_META: Record<
@@ -82,28 +82,17 @@ function readInitialPlannerView(fallback: PlannerViewMode): PlannerViewMode {
   return fallback;
 }
 
-function readInitialPlannerFilter(defaultFilter?: Partial<FilterState>): FilterState {
-  const base: FilterState = { ...RESET_FILTER_STATE, ...(defaultFilter ?? {}) };
+function readInitialPlannerFilter(defaultFilter?: Partial<PlannerFilterState>): PlannerFilterState {
+  const base: PlannerFilterState = { ...DEFAULT_PLANNER_FILTER, ...(defaultFilter ?? {}) };
   if (typeof window === 'undefined') return base;
-  const search = window.location.search;
-  const params = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);
-  const hasExplicitFilterParams = [
-    'city',
-    'wsdcCity',
-    'proCity',
-    'cat',
-    'wsdc',
-    'wsdcRegion',
-    'pro',
-    'radius',
-    'club',
-    'q',
-    'date',
-  ].some((key) => params.has(key));
-  return hasExplicitFilterParams ? readFilterStateFromSearch(search) : base;
+  return readPlannerFilterFromSearch(window.location.search, base);
 }
 
 export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
+  const defaultPlannerState = useMemo<PlannerFilterState>(
+    () => ({ ...DEFAULT_PLANNER_FILTER, ...(defaultFilter ?? {}) }),
+    [defaultFilter],
+  );
   const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
   const [payload, setPayload] = useState<EventsPayload | null>(null);
   const [loading, setLoading] = useState(true);
@@ -112,7 +101,7 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
   const [viewMode, setViewMode] = useState<PlannerViewMode>(() =>
     readInitialPlannerView(initialView),
   );
-  const [filterState, setFilterState] = useState<FilterState>(() =>
+  const [filterState, setFilterState] = useState<PlannerFilterState>(() =>
     readInitialPlannerFilter(defaultFilter),
   );
   const [calendarMenu, setCalendarMenu] = useState<ActiveCalendarMenu | null>(null);
@@ -132,7 +121,7 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const filterQs = buildFilterSearch(filterState);
+    const filterQs = buildPlannerFilterSearch(filterState, defaultPlannerState);
     const params = new URLSearchParams(filterQs.startsWith('?') ? filterQs.slice(1) : filterQs);
     if (viewMode !== initialView) {
       params.set('view', viewMode);
@@ -143,7 +132,7 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
     if (nextUrl !== currentUrl) {
       window.history.replaceState(null, '', nextUrl);
     }
-  }, [viewMode, initialView, filterState]);
+  }, [viewMode, initialView, filterState, defaultPlannerState]);
 
   useEffect(() => {
     let active = true;
@@ -171,31 +160,49 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
 
   const events = payload?.events ?? [];
 
+  const sourceEvents = useMemo(
+    () => events.filter((ev) => eventMatchesPlannerSources(ev, filterState)),
+    [events, filterState],
+  );
+
   const filteredEvents = useMemo(
-    () => filterEvents(events, filterState, { ignoreDate: false }),
+    () => filterPlannerEvents(events, filterState, { ignoreDate: false }),
     [events, filterState],
   );
 
   const calendarEvents = useMemo(
-    () => filterEvents(events, filterState, { ignoreDate: true }),
+    () => filterPlannerEvents(events, filterState, { ignoreDate: true }),
     [events, filterState],
   );
 
+  const legacyMapFilterState = useMemo(
+    () => toLegacyMapFilterState(filterState),
+    [filterState],
+  );
+
   useEffect(() => {
-    if (loading || filterState.club === 'all') return;
-    const availableClubs = getClubOptions(events, filterState);
-    if (!availableClubs.includes(filterState.club)) {
-      setFilterState((prev) => (prev.club === 'all' ? prev : { ...prev, club: 'all' }));
+    if (loading) return;
+    if (filterState.city !== 'all') {
+      const availableCities = getPlannerCityOptions(events, filterState);
+      if (!availableCities.some((c) => c.key === filterState.city)) {
+        setFilterState((prev) => (prev.city === 'all' ? prev : { ...prev, city: 'all' }));
+      }
+    }
+    if (filterState.club !== 'all') {
+      const availableClubs = getPlannerClubOptions(events, filterState);
+      if (!availableClubs.includes(filterState.club)) {
+        setFilterState((prev) => (prev.club === 'all' ? prev : { ...prev, club: 'all' }));
+      }
     }
   }, [loading, events, filterState]);
 
-  const updateFilterState = useCallback((patch: Partial<FilterState>) => {
+  const updateFilterState = useCallback((patch: Partial<PlannerFilterState>) => {
     setFilterState((prev) => ({ ...prev, ...patch }));
   }, []);
 
   const resetFilters = useCallback(() => {
-    setFilterState({ ...RESET_FILTER_STATE });
-  }, []);
+    setFilterState({ ...defaultPlannerState });
+  }, [defaultPlannerState]);
 
   const handleOpenCalendarMenu = useCallback(
     (event: WcsEvent, area: CalendarArea, anchorEl: HTMLElement) => {
@@ -364,16 +371,13 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
           </div>
 
           {/* Gemeinsame Filterleiste für Timeline, Kalender & Karte */}
-          <EventsFilterBar
+          <PlannerFilterBar
             events={events}
-            filteredEvents={filteredEvents}
             state={filterState}
+            defaultState={defaultPlannerState}
             loading={loading}
             onUpdateState={updateFilterState}
             onResetFilters={resetFilters}
-            onOpenSubmitModal={() => setSubmitModalOpen(true)}
-            onOpenSubscribeModal={() => setSubscribeModalOpen(true)}
-            hideOrganizersLink
           />
 
           {loadError ? (
@@ -387,6 +391,8 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
               onOpenCalendarMenu={handleOpenCalendarMenu}
               onFocusOnMap={handleFocusOnMap}
               onResetFilters={resetFilters}
+              showRecurringToggle={false}
+              defaultIncludeRecurring={true}
             />
           ) : (
             <>
@@ -411,9 +417,9 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
                 />
               ) : (
                 <EventMap
-                  events={events}
+                  events={sourceEvents}
                   filteredEvents={filteredEvents}
-                  filterState={filterState}
+                  filterState={legacyMapFilterState}
                   loading={loading}
                   isVisible
                   standalone
@@ -454,10 +460,8 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
                         event={ev}
                         allEvents={events}
                         isHighlighted={false}
-                        isOverlayWsdc={filterState.wsdcMode === 'include' && ev.wsdc}
-                        isOverlayProWorkshop={
-                          filterState.proWorkshopMode === 'include' && isProEvent(ev)
-                        }
+                        isOverlayWsdc={false}
+                        isOverlayProWorkshop={false}
                         onOpenCalendarMenu={handleOpenCalendarMenu}
                         onFocusOnMap={handleFocusOnMap}
                         onHoverEvent={viewMode === 'map' ? setHoveredEventId : undefined}

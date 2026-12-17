@@ -1,0 +1,414 @@
+import {
+  eventMatchesMaxRadius,
+  eventMatchesWsdcRegion,
+  eventOccursOnDate,
+  isProEvent,
+  isRegionalEvent,
+  type FilterState,
+} from './filter.ts';
+import { formatCityDisplayName, normalizeKey } from './geo.ts';
+import type { WcsEvent } from './types.ts';
+
+export type PlannerCategory = 'party' | 'kurs' | 'workshop' | 'sonstiges';
+
+export const ALL_PLANNER_CATEGORIES: readonly PlannerCategory[] = [
+  'party',
+  'kurs',
+  'workshop',
+  'sonstiges',
+];
+
+export type PlannerWsdcScope = 'off' | 'de' | 'dach' | 'eu';
+
+export interface PlannerFilterState {
+  /** Leer = Alle Kategorien; sonst Mehrfachauswahl einzelner Kategorien. */
+  categories: PlannerCategory[];
+  /** Regionale Events (<= 175 km) ein-/ausblenden. */
+  includeRegional: boolean;
+  /** Pro-Events (Spalte W pro = ja, regional & DE-weit) ein-/ausblenden. */
+  includePro: boolean;
+  /** WSDC-Festivals: aus, DE, DACH oder Europa. */
+  wsdcScope: PlannerWsdcScope;
+  /** Einheitlicher Städtefilter (Dropdown) über alle aktiven Quellen. */
+  city: string;
+  /** Umkreis ab Hannover in km (oder null = alle). */
+  maxRadius: number | null;
+  /** Veranstalter-Filter ('all' oder exakter Name). */
+  club: string;
+  /** Volltextsuche. */
+  search: string;
+  /** Ausgewählter Kalendertag (YYYY-MM-DD oder null). */
+  selectedDate: string | null;
+}
+
+export const DEFAULT_PLANNER_FILTER: PlannerFilterState = {
+  categories: [],
+  includeRegional: true,
+  includePro: false,
+  wsdcScope: 'off',
+  city: 'all',
+  maxRadius: null,
+  club: 'all',
+  search: '',
+  selectedDate: null,
+};
+
+export interface PlannerCityOption {
+  key: string;
+  label: string;
+  count: number;
+}
+
+export interface PlannerCategoryCounts {
+  all: number;
+  party: number;
+  kurs: number;
+  workshop: number;
+  sonstiges: number;
+}
+
+/**
+ * Schaltet eine Kategorie in der Mehrfachauswahl um:
+ * - Klick auf 'all' -> Alle Kategorien (`[]`).
+ * - Von Alle Kategorien (`[]`) auf z. B. 'party' -> `['party']`.
+ * - Weiterer Klick auf 'kurs' -> `['party', 'kurs']`.
+ * - Nochmaliger Klick auf 'kurs' -> `['party']`.
+ * - Abwählen der letzten aktiven Kategorie oder Auswählen aller 4 -> zurück auf `[]` (Alle).
+ */
+export function togglePlannerCategory(
+  current: readonly PlannerCategory[],
+  target: PlannerCategory | 'all',
+): PlannerCategory[] {
+  if (target === 'all') return [];
+  if (current.length === 0) return [target];
+
+  const exists = current.includes(target);
+  const next = exists ? current.filter((c) => c !== target) : [...current, target];
+
+  if (next.length === 0 || next.length >= ALL_PLANNER_CATEGORIES.length) {
+    return [];
+  }
+  return ALL_PLANNER_CATEGORIES.filter((c) => next.includes(c));
+}
+
+export function eventMatchesPlannerSources(
+  ev: Pick<WcsEvent, 'wsdc' | 'pro' | 'distanceKm' | 'countryCode'> &
+    Partial<Pick<WcsEvent, 'region' | 'regionLabel' | 'ort'>>,
+  state: Pick<PlannerFilterState, 'includeRegional' | 'includePro' | 'wsdcScope'>,
+): boolean {
+  if (ev.wsdc) {
+    return state.wsdcScope !== 'off' && eventMatchesWsdcRegion(ev, state.wsdcScope);
+  }
+  if (isProEvent(ev)) {
+    if (state.includePro) return true;
+    if (state.includeRegional && isRegionalEvent(ev)) return true;
+    return false;
+  }
+  return state.includeRegional && isRegionalEvent(ev);
+}
+
+export function eventMatchesSinglePlannerCategory(
+  ev: Pick<WcsEvent, 'kategorie' | 'inklParty'>,
+  cat: PlannerCategory,
+): boolean {
+  if (cat === 'party') {
+    return ev.kategorie === 'party' || ev.inklParty === 'offen';
+  }
+  if (cat === 'workshop') {
+    return ev.kategorie === 'workshop' || ev.kategorie === 'festival';
+  }
+  return ev.kategorie === cat;
+}
+
+export function eventMatchesPlannerCategories(
+  ev: Pick<WcsEvent, 'kategorie' | 'inklParty'>,
+  categories: readonly PlannerCategory[],
+): boolean {
+  if (categories.length === 0) return true;
+  return categories.some((cat) => eventMatchesSinglePlannerCategory(ev, cat));
+}
+
+function eventMatchesPlannerSearch(ev: WcsEvent, query: string): boolean {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  const haystack = [
+    ev.titel,
+    ev.ort,
+    ev.veranstalter,
+    ev.regionLabel,
+    ev.beschreibung,
+    ev.mitgliedschaft ?? '',
+    ev.trainer ?? '',
+    ev.ticketStatus ?? '',
+    ev.anmeldungModus ?? '',
+    ev.locationDetails ?? '',
+    ev.highlight ?? '',
+  ]
+    .join(' ')
+    .toLowerCase();
+  return haystack.includes(q);
+}
+
+function getEventCityKey(ev: Pick<WcsEvent, 'region' | 'ort'>): string {
+  return normalizeKey(ev.region || ev.ort || '');
+}
+
+/**
+ * Filtert Events anhand der Kombi-Planer-Filter (Quellen-Union, Mehrfach-Kategorien,
+ * gemeinsamer Städtefilter, Umkreis, Veranstalter, Suche & optional Tag).
+ */
+export function filterPlannerEvents(
+  events: readonly WcsEvent[],
+  state: PlannerFilterState,
+  options?: { ignoreDate?: boolean },
+): WcsEvent[] {
+  const ignoreDate = options?.ignoreDate ?? false;
+  return events.filter((ev) => {
+    if (!eventMatchesPlannerSources(ev, state)) return false;
+    if (!eventMatchesPlannerCategories(ev, state.categories)) return false;
+    if (state.city !== 'all' && getEventCityKey(ev) !== state.city) return false;
+    if (!eventMatchesMaxRadius(ev, state.maxRadius)) return false;
+    if (state.club !== 'all' && ev.veranstalter !== state.club) return false;
+    if (!eventMatchesPlannerSearch(ev, state.search)) return false;
+    if (!ignoreDate && state.selectedDate && !eventOccursOnDate(ev, state.selectedDate)) {
+      return false;
+    }
+    return true;
+  });
+}
+
+/**
+ * Liefert die verfügbaren Städte für das gemeinsame Städte-Dropdown auf Basis aller
+ * aktuell aktivierten Quellen (Regional / Pro / WSDC) und übrigen Filter (ohne `city`).
+ */
+export function getPlannerCityOptions(
+  events: readonly WcsEvent[],
+  state: PlannerFilterState,
+): PlannerCityOption[] {
+  const map = new Map<string, PlannerCityOption>();
+  for (const ev of events) {
+    if (!eventMatchesPlannerSources(ev, state)) continue;
+    if (!eventMatchesPlannerCategories(ev, state.categories)) continue;
+    if (!eventMatchesMaxRadius(ev, state.maxRadius)) continue;
+    if (state.club !== 'all' && ev.veranstalter !== state.club) continue;
+    if (!eventMatchesPlannerSearch(ev, state.search)) continue;
+
+    const key = getEventCityKey(ev);
+    if (!key) continue;
+    const existing = map.get(key);
+    if (existing) {
+      existing.count += 1;
+    } else {
+      map.set(key, {
+        key,
+        label: formatCityDisplayName(key, ev.regionLabel),
+        count: 1,
+      });
+    }
+  }
+
+  return Array.from(map.values()).sort((a, b) => {
+    if (a.key === 'hannover') return -1;
+    if (b.key === 'hannover') return 1;
+    return a.label.localeCompare(b.label, 'de');
+  });
+}
+
+/**
+ * Liefert die verfügbaren Veranstalter auf Basis der aktuellen Auswahl (ohne `club`).
+ */
+export function getPlannerClubOptions(
+  events: readonly WcsEvent[],
+  state: PlannerFilterState,
+): string[] {
+  const set = new Set<string>();
+  for (const ev of events) {
+    if (!ev.veranstalter) continue;
+    if (!eventMatchesPlannerSources(ev, state)) continue;
+    if (!eventMatchesPlannerCategories(ev, state.categories)) continue;
+    if (state.city !== 'all' && getEventCityKey(ev) !== state.city) continue;
+    if (!eventMatchesMaxRadius(ev, state.maxRadius)) continue;
+    if (!eventMatchesPlannerSearch(ev, state.search)) continue;
+    set.add(ev.veranstalter);
+  }
+  return Array.from(set).sort((a, b) => a.localeCompare(b, 'de'));
+}
+
+/**
+ * Berechnet Live-Zähler je Kategorie (bei aktuellen Quellen/Ort/Umkreis/Veranstalter/Suche).
+ */
+export function getPlannerCategoryCounts(
+  events: readonly WcsEvent[],
+  state: PlannerFilterState,
+): PlannerCategoryCounts {
+  const base = events.filter((ev) => {
+    if (!eventMatchesPlannerSources(ev, state)) return false;
+    if (state.city !== 'all' && getEventCityKey(ev) !== state.city) return false;
+    if (!eventMatchesMaxRadius(ev, state.maxRadius)) return false;
+    if (state.club !== 'all' && ev.veranstalter !== state.club) return false;
+    if (!eventMatchesPlannerSearch(ev, state.search)) return false;
+    return true;
+  });
+
+  return {
+    all: base.length,
+    party: base.filter((ev) => eventMatchesSinglePlannerCategory(ev, 'party')).length,
+    kurs: base.filter((ev) => eventMatchesSinglePlannerCategory(ev, 'kurs')).length,
+    workshop: base.filter((ev) => eventMatchesSinglePlannerCategory(ev, 'workshop')).length,
+    sonstiges: base.filter((ev) => eventMatchesSinglePlannerCategory(ev, 'sonstiges')).length,
+  };
+}
+
+/**
+ * Adapter für `EventMap`, die intern weiterhin `FilterState` liest.
+ */
+export function toLegacyMapFilterState(state: PlannerFilterState): FilterState {
+  const wsdcMode: FilterState['wsdcMode'] =
+    state.wsdcScope === 'off'
+      ? 'off'
+      : !state.includeRegional && !state.includePro
+        ? 'only'
+        : 'include';
+  const proWorkshopMode: FilterState['proWorkshopMode'] = !state.includePro
+    ? 'off'
+    : !state.includeRegional && state.wsdcScope === 'off'
+      ? 'only'
+      : 'include';
+
+  return {
+    city: state.city,
+    wsdcCity: 'all',
+    proWorkshopCity: 'all',
+    category: state.categories.length === 1 ? state.categories[0] : 'all',
+    wsdcMode,
+    wsdcRegion: state.wsdcScope === 'off' ? 'de' : state.wsdcScope,
+    proWorkshopMode,
+    maxRadius: state.maxRadius,
+    club: state.club,
+    search: state.search,
+    selectedDate: state.selectedDate,
+  };
+}
+
+function isPlannerCategory(val: string): val is PlannerCategory {
+  return (ALL_PLANNER_CATEGORIES as readonly string[]).includes(val);
+}
+
+/**
+ * Liest den Kombi-Planer-Filterzustand aus einem URL-Query-String (inkl. Abwärtskompatibilität
+ * für bisherige Deep-Links wie `?wsdc=only&wsdcRegion=dach` oder `?pro=only`).
+ */
+export function readPlannerFilterFromSearch(
+  search: string,
+  fallback: Partial<PlannerFilterState> = {},
+): PlannerFilterState {
+  const base: PlannerFilterState = { ...DEFAULT_PLANNER_FILTER, ...fallback };
+  const params = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);
+
+  const rawCats = params.get('cats') || params.get('cat') || '';
+  const parsedCats = rawCats
+    .split(',')
+    .map((s) => s.trim().toLowerCase())
+    .filter(isPlannerCategory);
+  const categories =
+    parsedCats.length > 0 && parsedCats.length < ALL_PLANNER_CATEGORIES.length
+      ? ALL_PLANNER_CATEGORIES.filter((c) => parsedCats.includes(c))
+      : base.categories;
+
+  let includeRegional = base.includeRegional;
+  let includePro = base.includePro;
+  let wsdcScope: PlannerWsdcScope = base.wsdcScope;
+
+  const rawReg = params.get('reg');
+  if (rawReg === '0' || rawReg === 'false') includeRegional = false;
+  else if (rawReg === '1' || rawReg === 'true') includeRegional = true;
+
+  const rawPro = (params.get('pro') || '').toLowerCase();
+  if (rawPro === '1' || rawPro === 'true' || rawPro === 'include') {
+    includePro = true;
+  } else if (rawPro === 'only') {
+    includePro = true;
+    if (rawReg === null) includeRegional = false;
+  } else if (rawPro === '0' || rawPro === 'false' || rawPro === 'off') {
+    includePro = false;
+  }
+
+  const rawWsdc = (params.get('wsdc') || '').toLowerCase();
+  const rawWsdcRegion = (params.get('wsdcRegion') || '').toLowerCase();
+  if (rawWsdc === 'de' || rawWsdc === 'dach' || rawWsdc === 'eu') {
+    wsdcScope = rawWsdc;
+  } else if (rawWsdc === 'off' || rawWsdc === '0') {
+    wsdcScope = 'off';
+  } else if (rawWsdc === 'only' || rawWsdc === 'include') {
+    wsdcScope =
+      rawWsdcRegion === 'de' || rawWsdcRegion === 'dach' || rawWsdcRegion === 'eu'
+        ? rawWsdcRegion
+        : 'de';
+    if (rawWsdc === 'only' && rawReg === null) includeRegional = false;
+  }
+
+  const rawCity = (params.get('city') || '').trim();
+  const city = rawCity ? normalizeKey(rawCity) : base.city;
+
+  const rawRadius = params.get('radius');
+  const parsedRadius =
+    rawRadius !== null && rawRadius !== '' && Number.isFinite(Number(rawRadius))
+      ? Number(rawRadius)
+      : base.maxRadius;
+
+  const club = (params.get('club') || '').trim() || base.club;
+  const q = (params.get('q') || '').trim();
+  const rawDate = (params.get('date') || '').trim();
+  const selectedDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : base.selectedDate;
+
+  return {
+    categories,
+    includeRegional,
+    includePro,
+    wsdcScope,
+    city: city || 'all',
+    maxRadius: parsedRadius,
+    club,
+    search: q,
+    selectedDate,
+  };
+}
+
+/**
+ * Serialisiert den Kombi-Planer-Filterzustand in kompakte URL-Query-Parameter.
+ */
+export function buildPlannerFilterSearch(
+  state: PlannerFilterState,
+  defaults: PlannerFilterState = DEFAULT_PLANNER_FILTER,
+): string {
+  const params = new URLSearchParams();
+  if (state.categories.length > 0) {
+    params.set('cats', state.categories.join(','));
+  }
+  if (state.includeRegional !== defaults.includeRegional) {
+    params.set('reg', state.includeRegional ? '1' : '0');
+  }
+  if (state.includePro !== defaults.includePro) {
+    params.set('pro', state.includePro ? '1' : '0');
+  }
+  if (state.wsdcScope !== defaults.wsdcScope) {
+    params.set('wsdc', state.wsdcScope);
+  }
+  if (state.city !== 'all') {
+    params.set('city', state.city);
+  }
+  if (state.maxRadius !== null) {
+    params.set('radius', String(state.maxRadius));
+  }
+  if (state.club !== 'all') {
+    params.set('club', state.club);
+  }
+  if (state.search.trim()) {
+    params.set('q', state.search.trim());
+  }
+  if (state.selectedDate) {
+    params.set('date', state.selectedDate);
+  }
+  const qs = params.toString();
+  return qs ? `?${qs}` : '';
+}

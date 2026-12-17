@@ -520,6 +520,25 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await expect(page.locator('#planner-tab-timeline')).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('#wsdc-pro-timeline')).toBeVisible();
     await expect(page.locator('[data-timeline-month]').first()).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator('#timeline-recurring-toggle')).toHaveCount(0);
+    await expect(page.locator('#planner-city-filter')).toBeVisible();
+
+    // Mehrfachauswahl im Kategoriefilter: Alle -> Partys -> Partys+Kurse -> Partys -> Alle
+    const catPartyBtn = page.locator('#planner-category-control [data-planner-category="party"]');
+    const catKursBtn = page.locator('#planner-category-control [data-planner-category="kurs"]');
+    const catAllBtn = page.locator('#planner-category-control [data-planner-category="all"]');
+    await expect(catAllBtn).toHaveAttribute('aria-pressed', 'true');
+    await catPartyBtn.click();
+    await expect(catPartyBtn).toHaveAttribute('aria-pressed', 'true');
+    await expect(catAllBtn).toHaveAttribute('aria-pressed', 'false');
+    await catKursBtn.click();
+    await expect(catPartyBtn).toHaveAttribute('aria-pressed', 'true');
+    await expect(catKursBtn).toHaveAttribute('aria-pressed', 'true');
+    await catKursBtn.click();
+    await expect(catKursBtn).toHaveAttribute('aria-pressed', 'false');
+    await expect(catPartyBtn).toHaveAttribute('aria-pressed', 'true');
+    await catAllBtn.click();
+    await expect(catAllBtn).toHaveAttribute('aria-pressed', 'true');
 
     // Wechsel auf Monatskalender-Tab (inkl. Tagesdetails) & Event-Karte-Tab
     await page.locator('#planner-tab-calendar').click();
@@ -549,17 +568,27 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await expect(page.locator('#planner-tab-timeline')).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('h1')).toContainText('Kombi-Planer');
     await expect(page.locator('[data-timeline-month]').first()).toBeVisible({ timeout: 10_000 });
+    await expect(
+      page.locator('#planner-regional-control [data-planner-regional="off"]'),
+    ).toHaveAttribute('aria-pressed', 'true');
+    await expect(
+      page.locator('#planner-wsdc-control [data-planner-wsdc="dach"]'),
+    ).toHaveAttribute('aria-pressed', 'true');
     const dachEventCount = await page.locator('[data-timeline-event-id]').count();
     expect(dachEventCount).toBeGreaterThan(5);
+    const dachCityOptions = await page.locator('#planner-city-filter option').count();
 
-    // Region in der gemeinsamen Filterleiste auf Europa umschalten -> mehr Events & Überschneidungshinweise sichtbar
-    await page.locator('#wsdc-region-control').getByRole('button', { name: /^Europa/ }).click();
+    // WSDC auf Europa umschalten -> mehr Events, mehr Städte im Dropdown & Überschneidungen sichtbar
+    await page.locator('#planner-wsdc-control [data-planner-wsdc="eu"]').click();
     const euEventCount = await page.locator('[data-timeline-event-id]').count();
     expect(euEventCount).toBeGreaterThan(dachEventCount);
+    const euCityOptions = await page.locator('#planner-city-filter option').count();
+    expect(euCityOptions).toBeGreaterThan(dachCityOptions);
     await expect(page.locator('[data-conflict-notice="true"]').first()).toBeVisible();
 
-    // Auf Nur Pro umschalten -> Pro-Events in derselben Timeline sichtbar
-    await page.locator('#pro-workshop-mode-control').getByRole('button', { name: 'Nur Pro' }).click();
+    // WSDC aus & Pro an -> Pro-Events in derselben Timeline sichtbar
+    await page.locator('#planner-wsdc-control [data-planner-wsdc="off"]').click();
+    await page.locator('#planner-pro-control [data-planner-pro="on"]').click();
     await expect(page.locator('[data-timeline-event-id]').first()).toBeVisible();
 
     const wsdcOverflow = await page.evaluate(() => ({

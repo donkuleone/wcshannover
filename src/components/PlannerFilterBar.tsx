@@ -187,29 +187,34 @@ export function PlannerFilterBar({
           <label for="planner-home-city" class="sr-only">
             Standort für Umkreis wählen
           </label>
-          <select
-            id="planner-home-city"
-            value={state.homeCity}
-            title="Bezugs-Standort für Lokal, 20/50/100 km und Region"
-            onChange={(e) => {
-              const nextHome = (e.currentTarget as HTMLSelectElement).value;
-              const patch: Partial<PlannerFilterState> = { homeCity: nextHome };
-              if (state.regionalScope === 'off') {
-                patch.regionalScope = '20';
-              }
-              onUpdateState(patch);
-              trackUmamiEvent('Planer: Standort', { ort: nextHome });
-            }}
-            class={`rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 px-2.5 py-1 text-[11px] font-bold text-wcsNavy-900 dark:text-slate-100 focus:outline-none focus:border-wcsPink-500 transition-opacity ${
-              state.regionalScope === 'off' ? 'opacity-65' : ''
-            }`}
-          >
-            {homeCityOptions.map((opt) => (
-              <option key={opt.key} value={opt.key}>
-                📍 {opt.label}
-              </option>
-            ))}
-          </select>
+          <span class="inline-flex items-center gap-1">
+            <span aria-hidden="true" class="text-xs leading-none">
+              📍
+            </span>
+            <select
+              id="planner-home-city"
+              value={state.homeCity}
+              title="Bezugs-Standort für Lokal, 20/50/100 km und Region"
+              onChange={(e) => {
+                const nextHome = (e.currentTarget as HTMLSelectElement).value;
+                const patch: Partial<PlannerFilterState> = { homeCity: nextHome };
+                if (state.regionalScope === 'off') {
+                  patch.regionalScope = '20';
+                }
+                onUpdateState(patch);
+                trackUmamiEvent('Planer: Standort', { ort: nextHome });
+              }}
+              class={`rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 px-2.5 py-1 text-[11px] font-bold text-wcsNavy-900 dark:text-slate-100 focus:outline-none focus:border-wcsPink-500 transition-opacity ${
+                state.regionalScope === 'off' ? 'opacity-65' : ''
+              }`}
+            >
+              {homeCityOptions.map((opt) => (
+                <option key={opt.key} value={opt.key}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </span>
           <div
             id="planner-regional-control"
             role="group"

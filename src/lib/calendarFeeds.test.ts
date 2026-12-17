@@ -201,4 +201,17 @@ describe('calendarFeeds', () => {
     expect(results).toHaveLength(6);
     expect(results.every((r) => r.content.startsWith('BEGIN:VCALENDAR\r\n'))).toBe(true);
   });
+
+  it('builds a multi-event ICS for custom selections and skips unschedulable entries', async () => {
+    const { buildMultiEventIcsContent } = await import('./calendarFeeds.ts');
+    const result = buildMultiEventIcsContent(SAMPLE_EVENTS, {
+      calendarName: 'Mein WCS-Jahr (wcs-hannover.de)',
+      now: new Date('2026-12-16T12:00:00Z'),
+    });
+    expect(result.exportedCount).toBe(SAMPLE_EVENTS.length - 1);
+    expect(result.skippedCount).toBe(1);
+    expect(result.content).toContain('X-WR-CALNAME:Mein WCS-Jahr (wcs-hannover.de)\r\n');
+    expect(result.content).toContain('UID:wsdc-de@wcs-hannover.de\r\n');
+    expect(result.content).not.toContain('UID:undated@wcs-hannover.de\r\n');
+  });
 });

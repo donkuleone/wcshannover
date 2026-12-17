@@ -49,7 +49,7 @@ Der aktuelle Quellcode auf Branch `main` (v2: Vite + Preact + TypeScript, siehe 
   3. Kontakt (`#contact-form`): `{ action: 'contact_message', name, email, subject, message }`
   4. Sync-Bericht (`scripts/send-sync-report.mjs` aus `.github/workflows/sync-events.yml`): `{ action: 'sync_report', secret, source, status, hasChanges, writeLog, sendEmail, added, updated, removed, removedExpired, removedOther, totalCount, regionalCount, wsdcCount, nominatimCalls, summary, details, runUrl }` *(geschützt über identisches Shared-Secret `SYNC_REPORT_SECRET` in Apps-Script-Eigenschaften und GitHub Repository Secrets; schreibt in `SyncLog` und sendet bei Änderungen oder Fehlern eine Zusammenfassungs-E-Mail über `MailApp`)*
   *(Absicherung Frontend & `Code.gs`: Alle drei Formulare erzwingen identische Feldlimits über `FORM_LIMITS` in `src/lib/forms.ts` und `Code.gs` – insbesondere max. 500 Zeichen inkl. Zeichenzähler für alle mehrzeiligen Textfelder `Kurzbeschreibung`, `Kurze Nachricht` und `Nachricht` – sowie max. 16 KB pro öffentlichem Formular-POST (`sync_report` bis 200 KB), Zeilenumbruch-/URL-Bereinigung, Formula-Injection-Schutz (`escapeSheetCell`) und festes Zielblatt `WhatsApp` bei `whatsapp_join`. Deployments in Apps Script immer über „Bereitstellungen verwalten → Neue Version“ aktualisieren, damit die Web-App-URL stabil bleibt.)*
-* **`localStorage`-Keys (nicht umbenennen):** `wcs-theme`, `wcs-geocode-cache-v1`, `wcs-apps-script-url`
+* **`localStorage`-Keys (nicht umbenennen):** `wcs-theme`, `wcs-geocode-cache-v1`, `wcs-apps-script-url`, `wcs-saved-events-v1` (Persönliche Merkliste / „Mein WCS-Jahr“)
 
 ---
 

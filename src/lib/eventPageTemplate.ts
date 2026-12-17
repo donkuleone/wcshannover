@@ -267,6 +267,18 @@ h1 {
 html.dark .btn-copied, html.dark .btn-copied:hover {
   background: rgba(16, 185, 129, 0.22); border-color: rgba(52, 211, 153, 0.55); color: #6ee7b7;
 }
+.btn-saved, .btn-saved:hover {
+  background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.55); color: #92400e;
+}
+html.dark .btn-saved, html.dark .btn-saved:hover {
+  background: rgba(251, 191, 36, 0.18); border-color: rgba(251, 191, 36, 0.5); color: #fde68a;
+}
+.watchlist-link {
+  font-size: 0.78rem; font-weight: 700; color: var(--pink);
+  padding: 0.25rem 0.4rem;
+}
+.watchlist-link:hover { text-decoration: underline; }
+.watchlist-link[hidden] { display: none; }
 .btn-primary { background: var(--pink); border-color: var(--pink); color: #ffffff; }
 .btn-primary:hover { background: var(--pink-hover); border-color: var(--pink-hover); color: #ffffff; }
 .btn-subtle { background: transparent; border-color: transparent; color: var(--muted); font-weight: 600; padding-left: 0.4rem; padding-right: 0.4rem; }
@@ -796,6 +808,8 @@ export function renderStaticEventDetailHtml(
       </div>
 
       <div class="actions">
+        <button type="button" id="detail-watchlist-btn" class="btn" data-watchlist-id="${escapeHtml(ev.id)}" aria-pressed="false" aria-label="Veranstaltung zur Merkliste hinzufügen"><span class="watchlist-star" aria-hidden="true">☆</span><span class="watchlist-label">Merken</span></button>
+        <a id="detail-watchlist-link" class="watchlist-link" href="/planer/?saved=mine" hidden>Merkliste ansehen →</a>
         <button type="button" id="share-event-btn" class="btn" data-share-title="${escapeHtml(sharePayload.title)}" data-share-text="${escapeHtml(sharePayload.text)}" data-share-url="${escapeHtml(sharePayload.url)}" aria-label="Link zu dieser Veranstaltung teilen oder kopieren"><svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="14.5" cy="4.5" r="2.2"/><circle cx="5.5" cy="10" r="2.2"/><circle cx="14.5" cy="15.5" r="2.2"/><path stroke-linecap="round" d="M7.4 8.9l5.2-3.2M7.4 11.1l5.2 3.2"/></svg><span>Teilen</span></button>
         ${
           isDated
@@ -1057,6 +1071,81 @@ export function renderStaticEventDetailHtml(
         if (logoImg.complete && logoImg.naturalWidth === 0) {
           advanceLogo();
         }
+      }
+
+      var watchBtn = document.getElementById('detail-watchlist-btn');
+      var watchLink = document.getElementById('detail-watchlist-link');
+      if (watchBtn) {
+        var WATCH_KEY = 'wcs-saved-events-v1';
+        var watchEventId = watchBtn.getAttribute('data-watchlist-id') || '';
+        function readWatchIds() {
+          try {
+            var raw = localStorage.getItem(WATCH_KEY);
+            if (!raw) return [];
+            var arr = JSON.parse(raw);
+            if (!Array.isArray(arr)) return [];
+            return arr.filter(function (x) { return typeof x === 'string' && x.trim().length > 0; });
+          } catch (err) {
+            return [];
+          }
+        }
+        function writeWatchIds(ids) {
+          try {
+            if (ids.length === 0) {
+              localStorage.removeItem(WATCH_KEY);
+            } else {
+              localStorage.setItem(WATCH_KEY, JSON.stringify(ids));
+            }
+          } catch (err) {}
+        }
+        function syncWatchUi() {
+          var ids = readWatchIds();
+          var saved = ids.indexOf(watchEventId) !== -1;
+          watchBtn.setAttribute('aria-pressed', saved ? 'true' : 'false');
+          watchBtn.setAttribute(
+            'aria-label',
+            saved ? 'Veranstaltung von der Merkliste entfernen' : 'Veranstaltung zur Merkliste hinzufügen'
+          );
+          watchBtn.classList.toggle('btn-saved', saved);
+          var starEl = watchBtn.querySelector('.watchlist-star');
+          var labelEl = watchBtn.querySelector('.watchlist-label');
+          if (starEl) starEl.textContent = saved ? '★' : '☆';
+          if (labelEl) labelEl.textContent = saved ? 'Gemerkt' : 'Merken';
+          if (watchLink) {
+            watchLink.hidden = ids.length === 0;
+            if (ids.length > 0) {
+              watchLink.textContent = 'Merkliste (' + ids.length + ') →';
+            }
+          }
+        }
+        syncWatchUi();
+        watchBtn.addEventListener('click', function () {
+          if (!watchEventId) return;
+          var ids = readWatchIds();
+          var idx = ids.indexOf(watchEventId);
+          var added = false;
+          if (idx !== -1) {
+            ids.splice(idx, 1);
+          } else {
+            ids.push(watchEventId);
+            added = true;
+          }
+          writeWatchIds(ids);
+          syncWatchUi();
+          try {
+            if (window.umami && typeof window.umami.track === 'function') {
+              window.umami.track('Merkliste: Event', {
+                aktion: added ? 'hinzufuegen' : 'entfernen',
+                bereich: 'Detailseite',
+                wsdc: '${wsdcFlag}',
+                pro: '${proFlag}'
+              });
+            }
+          } catch (err) {}
+        });
+        window.addEventListener('storage', function (e) {
+          if (e.key === null || e.key === WATCH_KEY) syncWatchUi();
+        });
       }
 
       var shareBtn = document.getElementById('share-event-btn');

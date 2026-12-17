@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { renderStaticEventDetailHtml } from './eventPageTemplate.ts';
 import {
+  buildEventEndDateIso,
   buildEventSlug,
   buildEventStartDateIso,
   buildSingleDanceEventJsonLd,
@@ -120,18 +121,45 @@ describe('seo helpers (Paket 2 + WSDC Option 2)', () => {
     );
     expect(buildEventStartDateIso('2026-07-15', 'ab 9:00 Uhr')).toBe('2026-07-15T09:00:00+02:00');
     expect(buildEventStartDateIso('2026-12-19', '')).toBe('2026-12-19');
+
+    expect(buildEventEndDateIso('2026-12-19', '', '19:30 – 23:30 Uhr')).toBe(
+      '2026-12-19T23:30:00+01:00',
+    );
+    expect(buildEventEndDateIso('2026-12-19', '', '20:00 – 01:00 Uhr')).toBe(
+      '2026-12-20T01:00:00+01:00',
+    );
+    expect(buildEventEndDateIso('2026-12-19', '', 'ab 20:00 Uhr')).toBe('2026-12-19');
+    expect(buildEventEndDateIso('2026-12-30', '2027-01-03', '')).toBe('2027-01-03');
   });
 
-  it('parses structured Offers for free and Euro-priced events', () => {
+  it('parses structured Offers for free, Euro, CHF, validFrom and SoldOut events', () => {
     expect(parseOfferFromPrice('Eintritt frei', 'https://wcs-hannover.de/')).toMatchObject({
       '@type': 'Offer',
       price: 0,
       priceCurrency: 'EUR',
+      availability: 'https://schema.org/InStock',
     });
-    expect(parseOfferFromPrice('12,50 € pro Person', 'https://wcs-hannover.de/')).toMatchObject({
+    expect(
+      parseOfferFromPrice('12,50 € pro Person', 'https://wcs-hannover.de/', {
+        validFrom: '2026-12-01',
+      }),
+    ).toMatchObject({
       '@type': 'Offer',
       price: 12.5,
       priceCurrency: 'EUR',
+      validFrom: '2026-12-01',
+    });
+    expect(
+      parseOfferFromPrice('190–250 CHF Full Pass', 'https://wcs-hannover.de/', {
+        validFrom: '2026-12-01',
+        ticketStatus: 'Ausverkauft',
+      }),
+    ).toMatchObject({
+      '@type': 'Offer',
+      price: 190,
+      priceCurrency: 'CHF',
+      availability: 'https://schema.org/SoldOut',
+      validFrom: '2026-12-01',
     });
     expect(parseOfferFromPrice('auf Anfrage', 'https://wcs-hannover.de/')).toBeNull();
   });
@@ -141,8 +169,22 @@ describe('seo helpers (Paket 2 + WSDC Option 2)', () => {
     const ld = buildSingleDanceEventJsonLd(ev, { includeContext: true });
     expect(ld['@type']).toBe('DanceEvent');
     expect(ld.startDate).toBe('2026-12-19T19:30:00+01:00');
+    expect(ld.endDate).toBe('2026-12-19T23:30:00+01:00');
+    expect(ld.performer).toEqual({ '@type': 'PerformingGroup', name: 'WCS Hannover' });
     expect(String(ld.url)).toMatch(/^https:\/\/www\.wcs-hannover\.de\/events\/2026-12-19-/);
-    expect(ld.offers).toMatchObject({ price: 10, priceCurrency: 'EUR' });
+    expect(ld.offers).toMatchObject({
+      price: 10,
+      priceCurrency: 'EUR',
+      validFrom: '2026-12-01',
+    });
+
+    const proWithTrainers = buildSingleDanceEventJsonLd(
+      makeEvent({ trainer: 'Maxence Martin, Virginie Grondin' }),
+    );
+    expect(proWithTrainers.performer).toEqual([
+      { '@type': 'Person', name: 'Maxence Martin' },
+      { '@type': 'Person', name: 'Virginie Grondin' },
+    ]);
     const location = ld.location as Record<string, unknown>;
     expect(location.geo).toEqual({
       '@type': 'GeoCoordinates',
@@ -227,13 +269,15 @@ describe('seo helpers (Paket 2 + WSDC Option 2)', () => {
     expect(htmlDe).not.toContain('Im Live-Kalender');
     expect(htmlDe).toContain('class="meta-value meta-value-date"');
     expect(htmlDe).toContain('.meta-value-date { font-weight: 700; color: var(--pink); }');
-    expect(htmlDe).toContain('/?wsdc=only&amp;region=de#veranstaltungen');
+    expect(htmlDe).toContain('href="/?wsdc=only&amp;region=de#veranstaltungen" rel="nofollow"');
+    expect(htmlDe).toContain('"item": "https://www.wcs-hannover.de/#veranstaltungen"');
+    expect(htmlDe).not.toContain('"item": "https://www.wcs-hannover.de/?wsdc=');
 
     const htmlEu = renderStaticEventDetailHtml(wsdcEu, [wsdcDe, wsdcEu]);
     expect(htmlEu).toContain('<meta name="robots" content="noindex, follow" />');
     expect(htmlEu).toContain('★ WSDC-Festival');
     expect(htmlEu).toContain('class="meta-value meta-value-date"');
-    expect(htmlEu).toContain('/?wsdc=only&amp;region=eu#veranstaltungen');
+    expect(htmlEu).toContain('href="/?wsdc=only&amp;region=eu#veranstaltungen" rel="nofollow"');
   });
 
   it('renders Pro-Event detail HTML with index, teal ★ Pro-Event badge, and breadcrumb', () => {
@@ -261,7 +305,9 @@ describe('seo helpers (Paket 2 + WSDC Option 2)', () => {
     expect(htmlPro).toContain('data-umami-event-pro="ja"');
     expect(htmlPro).toContain("pro: 'ja'");
     expect(htmlPro).toContain('data-umami-event-titel="Oster-Intensive Dresden"');
-    expect(htmlPro).toContain('/?pro=only#veranstaltungen');
+    expect(htmlPro).toContain('href="/?pro=only#veranstaltungen" rel="nofollow"');
+    expect(htmlPro).toContain('"item": "https://www.wcs-hannover.de/#veranstaltungen"');
+    expect(htmlPro).not.toContain('"item": "https://www.wcs-hannover.de/?pro=');
     expect(htmlPro).toContain('Pro-Events');
 
     // Regionales Pro-Event (<= 175 km): trägt ★ Pro-Event
@@ -281,7 +327,7 @@ describe('seo helpers (Paket 2 + WSDC Option 2)', () => {
     const htmlRegionalPro = renderStaticEventDetailHtml(proHannover, [proHannover]);
     expect(htmlRegionalPro).toContain('★ Pro-Event');
     expect(htmlRegionalPro).toContain('class="card card-pro"');
-    expect(htmlRegionalPro).toContain('/?pro=only#veranstaltungen');
+    expect(htmlRegionalPro).toContain('href="/?pro=only#veranstaltungen" rel="nofollow"');
     expect(htmlPro).toContain('class="brand-logo" data-logo-variant="header-subpage"');
     expect(htmlPro).toContain('rgba(232, 62, 140, 0.3)');
     expect(htmlPro).toContain('object-fit: cover');

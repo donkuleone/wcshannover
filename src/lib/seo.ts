@@ -7,6 +7,7 @@ import {
   isDachCountryCode,
   resolveEventCountryCode,
 } from './geo.ts';
+import { classifyTicketStatus, parseTrainerList } from './travel.ts';
 import type { WcsEvent } from './types.ts';
 
 /**
@@ -155,37 +156,140 @@ export function buildEventStartDateIso(datum: string, uhrzeit: string): string {
   return `${datum}T${shortTime}:00${getBerlinOffsetForDate(datum)}`;
 }
 
+function addDaysIso(isoDate: string, days: number): string {
+  const match = isoDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return isoDate;
+  const dt = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]) + days));
+  const y = dt.getUTCFullYear();
+  const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(dt.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+/**
+ * Erzeugt ein gültiges ISO-8601-Enddatum für Schema.org DanceEvent:
+ * - Mehrtages-Event (`endDatum`): direkt `endDatum` (YYYY-MM-DD)
+ * - Eintages-Event mit erkannter Endzeit (z. B. "19:30 – 23:30 Uhr" oder "20:00 – 01:00"):
+ *   ISO-Zeitstempel mit Europe/Berlin-Offset (inkl. Mitternachtsübergang +1 Tag)
+ * - Eintages-Event ohne Endzeit: `datum` (YYYY-MM-DD)
+ */
+export function buildEventEndDateIso(datum: string, endDatum: string, uhrzeit: string): string {
+  if (endDatum && /^\d{4}-\d{2}-\d{2}$/.test(endDatum)) {
+    return endDatum;
+  }
+  if (!datum || !/^\d{4}-\d{2}-\d{2}$/.test(datum)) return '';
+
+  const text = String(uhrzeit || '');
+  const rangeMatch = text.match(/(\d{1,2})[:.](\d{2})\s*(?:[-–—]|bis)\s*(\d{1,2})[:.](\d{2})/i);
+  if (rangeMatch) {
+    const startH = Number(rangeMatch[1]);
+    const startM = Number(rangeMatch[2]);
+    let endH = Number(rangeMatch[3]);
+    const endM = Number(rangeMatch[4]);
+    if (
+      startH >= 0 &&
+      startH <= 23 &&
+      startM >= 0 &&
+      startM <= 59 &&
+      endH >= 0 &&
+      endH <= 24 &&
+      endM >= 0 &&
+      endM <= 59 &&
+      !(endH === 24 && endM > 0)
+    ) {
+      let targetDate = datum;
+      if (endH === 24) {
+        endH = 0;
+        targetDate = addDaysIso(datum, 1);
+      } else if (endH * 60 + endM <= startH * 60 + startM) {
+        targetDate = addDaysIso(datum, 1);
+      }
+      const hh = String(endH).padStart(2, '0');
+      const mm = String(endM).padStart(2, '0');
+      return `${targetDate}T${hh}:${mm}:00${getBerlinOffsetForDate(targetDate)}`;
+    }
+  }
+
+  return datum;
+}
+
+function resolveOfferValidFrom(ev: Pick<WcsEvent, 'hinzugefuegt_am' | 'datum'>): string | undefined {
+  const added = /^\d{4}-\d{2}-\d{2}$/.test(ev.hinzugefuegt_am || '') ? ev.hinzugefuegt_am : '';
+  const start = /^\d{4}-\d{2}-\d{2}$/.test(ev.datum || '') ? ev.datum : '';
+  if (added && start) {
+    return added <= start ? added : start;
+  }
+  return added || start || undefined;
+}
+
+function buildEventPerformer(ev: Pick<WcsEvent, 'trainer' | 'veranstalter'>): Record<string, unknown> | Record<string, unknown>[] {
+  const trainers = parseTrainerList(ev.trainer);
+  if (trainers.length > 0) {
+    return trainers.map((name) => ({
+      '@type': 'Person',
+      name,
+    }));
+  }
+  return {
+    '@type': 'PerformingGroup',
+    name: ev.veranstalter || SITE_CONFIG.title,
+  };
+}
+
 /**
  * Extrahiert nach Möglichkeit ein strukturiertes Schema.org Offer aus dem Freitext-Preisfeld.
  */
 export function parseOfferFromPrice(
   preis: string,
   offerUrl: string,
+  options?: { validFrom?: string; ticketStatus?: string },
 ): Record<string, unknown> | null {
   const text = String(preis || '').trim();
   if (!text) return null;
+
+  const badge = options?.ticketStatus ? classifyTicketStatus(options.ticketStatus) : null;
+  const availability =
+    badge?.tone === 'danger' ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock';
+  const validFromField =
+    options?.validFrom && /^\d{4}-\d{2}-\d{2}/.test(options.validFrom)
+      ? { validFrom: options.validFrom }
+      : {};
 
   if (/\b(kostenlos|eintritt\s*frei|frei|gratis|kostenfrei|0\s*(€|eur))\b/i.test(text)) {
     return {
       '@type': 'Offer',
       price: 0,
       priceCurrency: 'EUR',
-      availability: 'https://schema.org/InStock',
+      availability,
       url: offerUrl,
+      ...validFromField,
     };
   }
 
-  const priceMatch = text.match(/(\d+(?:[.,]\d{1,2})?)\s*(?:€|eur|euro)/i);
-  if (priceMatch) {
-    const num = Number(priceMatch[1].replace(',', '.'));
-    if (Number.isFinite(num) && num >= 0) {
-      return {
-        '@type': 'Offer',
-        price: num,
-        priceCurrency: 'EUR',
-        availability: 'https://schema.org/InStock',
-        url: offerUrl,
-      };
+  const currencyPatterns: Array<{ regex: RegExp; currency: string }> = [
+    { regex: /(\d+(?:[.,]\d{1,2})?)\s*(?:[-–—]\s*\d+(?:[.,]\d{1,2})?\s*)?(?:€|(?:eur|euro)\b)/i, currency: 'EUR' },
+    { regex: /(?:€|\beur)\s*(\d+(?:[.,]\d{1,2})?)/i, currency: 'EUR' },
+    { regex: /(\d+(?:[.,]\d{1,2})?)\s*(?:[-–—]\s*\d+(?:[.,]\d{1,2})?\s*)?chf\b/i, currency: 'CHF' },
+    { regex: /\bchf\s*(\d+(?:[.,]\d{1,2})?)/i, currency: 'CHF' },
+    { regex: /(\d+(?:[.,]\d{1,2})?)\s*(?:[-–—]\s*\d+(?:[.,]\d{1,2})?\s*)?(?:£|gbp\b)/i, currency: 'GBP' },
+    { regex: /£\s*(\d+(?:[.,]\d{1,2})?)/i, currency: 'GBP' },
+    { regex: /(\d+(?:[.,]\d{1,2})?)\s*(?:[-–—]\s*\d+(?:[.,]\d{1,2})?\s*)?(?:pln\b|zł)/i, currency: 'PLN' },
+  ];
+
+  for (const { regex, currency } of currencyPatterns) {
+    const priceMatch = text.match(regex);
+    if (priceMatch) {
+      const num = Number(priceMatch[1].replace(',', '.'));
+      if (Number.isFinite(num) && num >= 0) {
+        return {
+          '@type': 'Offer',
+          price: num,
+          priceCurrency: currency,
+          availability,
+          url: offerUrl,
+          ...validFromField,
+        };
+      }
     }
   }
 
@@ -247,10 +351,12 @@ export function buildSingleDanceEventJsonLd(
     image: ['https://www.wcs-hannover.de/og/home.png'],
     url: canonicalEventUrl,
     location,
+    performer: buildEventPerformer(ev),
   };
 
-  if (ev.endDatum) {
-    eventObj.endDate = ev.endDatum;
+  const endDateIso = buildEventEndDateIso(ev.datum, ev.endDatum, ev.uhrzeit);
+  if (endDateIso) {
+    eventObj.endDate = endDateIso;
   }
 
   const fallbackDesc = ev.wsdc
@@ -266,7 +372,10 @@ export function buildSingleDanceEventJsonLd(
     };
   }
 
-  const offer = parseOfferFromPrice(ev.preis, links.anmeldung || canonicalEventUrl);
+  const offer = parseOfferFromPrice(ev.preis, links.anmeldung || canonicalEventUrl, {
+    validFrom: resolveOfferValidFrom(ev),
+    ticketStatus: ev.ticketStatus,
+  });
   if (offer) {
     eventObj.offers = offer;
   }
@@ -323,7 +432,10 @@ export function buildSingleEventDetailJsonLd(
 
   const scheduleText = [ev.wiederholung, ev.uhrzeit].filter(Boolean).join(' · ');
   const fallbackDesc = `${ev.titel}${scheduleText ? ` (${scheduleText})` : ''} in ${cityName} – West Coast Swing Hannover & Region.`;
-  const offer = parseOfferFromPrice(ev.preis, links.anmeldung || canonicalEventUrl);
+  const offer = parseOfferFromPrice(ev.preis, links.anmeldung || canonicalEventUrl, {
+    validFrom: resolveOfferValidFrom(ev),
+    ticketStatus: ev.ticketStatus,
+  });
 
   if (ev.kategorie === 'kurs') {
     const courseObj: Record<string, unknown> = {

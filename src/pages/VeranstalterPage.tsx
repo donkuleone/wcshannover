@@ -379,6 +379,7 @@ export function VeranstalterPage() {
                           <td class="py-3.5 px-4 w-40 text-right">
                             <a
                               href={org.eventsUrl}
+                              rel="nofollow"
                               onClick={() =>
                                 trackUmamiEvent('Veranstalter: Angebote ansehen', {
                                   veranstalter: org.name,
@@ -448,6 +449,7 @@ export function VeranstalterPage() {
                         </div>
                         <a
                           href={org.eventsUrl}
+                          rel="nofollow"
                           onClick={() =>
                             trackUmamiEvent('Veranstalter: Angebote ansehen', {
                               veranstalter: org.name,

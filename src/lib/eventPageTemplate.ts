@@ -507,7 +507,7 @@ export function renderStaticEventDetailHtml(
     : isProWorkshop
       ? 'Pro-Events'
       : 'Veranstaltungen';
-  const sectionCrumbAbsUrl = `${SITE_CONFIG.canonicalUrl.replace(/\/$/, '')}${sectionCrumbHref}`;
+  const sectionCrumbCanonicalUrl = `${SITE_CONFIG.canonicalUrl.replace(/\/$/, '')}/#veranstaltungen`;
 
   const title = isDated
     ? `${ev.titel} – ${dateDisplay} in ${cityName} | WCS Hannover`
@@ -544,7 +544,7 @@ export function renderStaticEventDetailHtml(
             '@type': 'ListItem',
             position: 2,
             name: sectionCrumbLabel,
-            item: sectionCrumbAbsUrl,
+            item: sectionCrumbCanonicalUrl,
           },
           {
             '@type': 'ListItem',
@@ -685,7 +685,7 @@ export function renderStaticEventDetailHtml(
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <a href="/">Startseite</a>
       <span aria-hidden="true">/</span>
-      <a href="${escapeHtml(sectionCrumbHref)}">${escapeHtml(sectionCrumbLabel)}</a>
+      <a href="${escapeHtml(sectionCrumbHref)}"${sectionCrumbHref.includes('?') ? ' rel="nofollow"' : ''}>${escapeHtml(sectionCrumbLabel)}</a>
       <span aria-hidden="true">/</span>
       <span>${escapeHtml(cityName)}</span>
     </nav>

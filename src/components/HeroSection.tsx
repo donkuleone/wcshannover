@@ -16,7 +16,7 @@ import {
   CommunitySongPlayer,
   type CommunitySongPlayerHandle,
 } from './CommunitySongPlayer.tsx';
-import { HERO_MAX_EVENTS, HeroArrows, HeroHighlights } from './HeroHighlights.tsx';
+import { HeroArrows, HeroHighlights } from './HeroHighlights.tsx';
 import { WcsLogo } from './WcsLogo.tsx';
 
 interface HeroSectionProps {
@@ -120,13 +120,13 @@ export function HeroSection({
         ? 'hannover'
         : 'all';
 
-  const highlights = useMemo(() => {
-    const matching =
+  const highlights = useMemo(
+    () =>
       effectiveCity === 'all'
         ? regionalDatedEvents
-        : regionalDatedEvents.filter((ev) => ev.region === effectiveCity);
-    return matching.slice(0, HERO_MAX_EVENTS);
-  }, [regionalDatedEvents, effectiveCity]);
+        : regionalDatedEvents.filter((ev) => ev.region === effectiveCity),
+    [regionalDatedEvents, effectiveCity],
+  );
 
   return (
     <section class="relative overflow-hidden bg-gradient-to-br from-wcsNavy-150 via-wcsNavy-100 to-wcsNavy-150 text-wcsNavy-900 border-b border-wcsNavy-200 dark:from-wcsNavy-900 dark:via-wcsNavy-800 dark:to-wcsNavy-950 dark:text-white dark:border-slate-800 transition-colors">

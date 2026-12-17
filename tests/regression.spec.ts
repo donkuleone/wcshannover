@@ -380,6 +380,17 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       expect(await pills.getByRole('button').count()).toBeGreaterThan(before);
       await expect(toggle).toHaveText(/Weniger Orte/);
     }
+
+    // Blätter-Zähler entspricht 1:1 der Anzahl im gewählten Pill (kein 8er-Limit)
+    const allPill = pills.getByRole('button', { name: /^Alle \(\d+\)$/ });
+    const allMatch = (await allPill.textContent())?.match(/\((\d+)\)/);
+    const allCount = Number(allMatch?.[1] ?? 0);
+    await allPill.click();
+    if (allCount > 1) {
+      await expect(page.locator('#hero-arrows')).toContainText(`1/${allCount}`);
+      await page.locator('#hero-prev-btn').click();
+      await expect(page.locator('#hero-arrows')).toContainText(`${allCount}/${allCount}`);
+    }
   });
 
   test('Monatskalender lässt sich vergrößern, zeigt Tagesdetails und schließt mit Escape', async ({

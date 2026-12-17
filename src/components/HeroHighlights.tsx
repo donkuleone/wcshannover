@@ -13,8 +13,6 @@ import { getEventDetailPath } from '../lib/seo.ts';
 import type { WcsEvent } from '../lib/types.ts';
 import type { CalendarArea } from './CalendarExportMenu.tsx';
 
-export const HERO_MAX_EVENTS = 8;
-
 interface Props {
   events: readonly WcsEvent[];
   index: number;
@@ -398,7 +396,7 @@ export function HeroArrows({
           <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
         </svg>
       </button>
-      <span class="text-[11px] font-semibold text-wcsNavy-500 dark:text-slate-400 tabular-nums min-w-[2rem] text-center">
+      <span class="text-[11px] font-semibold text-wcsNavy-500 dark:text-slate-400 tabular-nums min-w-[2rem] text-center whitespace-nowrap">
         {index + 1}/{count}
       </span>
       <button
@@ -419,9 +417,8 @@ export function HeroArrows({
 export function HeroHighlights({ events, index, onIndexChange, onOpenCalendarMenu }: Props) {
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
-  const pool = events.slice(0, HERO_MAX_EVENTS);
-  const current = Math.min(index, Math.max(0, pool.length - 1));
-  const ev = pool[current];
+  const current = Math.min(index, Math.max(0, events.length - 1));
+  const ev = events[current];
   if (!ev) return null;
 
   const handleTouchStart = (e: TouchEvent) => {
@@ -434,12 +431,12 @@ export function HeroHighlights({ events, index, onIndexChange, onOpenCalendarMen
     const start = touchStartRef.current;
     touchStartRef.current = null;
     const t = e.changedTouches[0];
-    if (!start || !t || pool.length <= 1) return;
+    if (!start || !t || events.length <= 1) return;
     const dx = t.clientX - start.x;
     const dy = t.clientY - start.y;
     if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
       const dir = dx < 0 ? 1 : -1;
-      onIndexChange((current + dir + pool.length) % pool.length);
+      onIndexChange((current + dir + events.length) % events.length);
       trackUmamiEvent('Hero: Blättern', { richtung: dir === 1 ? 'weiter' : 'zurück' });
     }
   };

@@ -424,6 +424,17 @@ describe('plannerFilter', () => {
         countryCode: 'CH',
       }),
       makeEvent({
+        id: 'amsterdam-social',
+        kategorie: 'party',
+        region: 'amsterdam',
+        regionLabel: 'Amsterdam (NL) · ~330 km',
+        ort: 'Amsterdam',
+        distanceKm: 330,
+        lat: 52.3676,
+        lng: 4.9041,
+        countryCode: 'NL',
+      }),
+      makeEvent({
         id: 'paris-wsdc',
         kategorie: 'festival',
         region: 'paris',
@@ -435,14 +446,28 @@ describe('plannerFilter', () => {
         wsdc: true,
         countryCode: 'FR',
       }),
+      makeEvent({
+        id: 'atlanta-wsdc',
+        kategorie: 'festival',
+        region: 'atlanta',
+        regionLabel: 'Atlanta (US) · ~7.450 km',
+        ort: 'Atlanta, USA',
+        distanceKm: 7450,
+        lat: 33.749,
+        lng: -84.388,
+        wsdc: true,
+        countryCode: 'US',
+      }),
     ];
 
-    // Standort-Dropdown enthält alle DACH-Städte (Hannover zuerst, dann alphabetisch), aber kein Paris (FR)
+    // Standort-Dropdown enthält alle europäischen Städte (Hannover zuerst, dann alphabetisch), aber kein Atlanta (US)
     expect(getPlannerHomeCityOptions(events).map((c) => c.key)).toEqual([
       'hannover',
+      'amsterdam',
       'basel',
       'berlin',
       'leipzig',
+      'paris',
       'wien',
       'zuerich',
     ]);

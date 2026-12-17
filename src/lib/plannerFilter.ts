@@ -11,6 +11,7 @@ import {
   HANNOVER_COORDS,
   calculateHaversineKm,
   formatCityDisplayName,
+  isEuropeanCountryCode,
   normalizeKey,
   resolveEventCountryCode,
 } from './geo.ts';
@@ -167,11 +168,10 @@ export function resolveHomeCityCoords(
   return HANNOVER_COORDS;
 }
 
-const PLANNER_HOME_CITY_COUNTRIES = new Set(['DE', 'AT', 'CH']);
-
 /**
  * Liefert alle wählbaren Standorte im Regional-Filter (Hannover zuerst, dann alphabetisch
- * alle DACH-Städte (DE, AT, CH) aus dem Event-Bestand mit bekannten Koordinaten).
+ * alle europäischen Städte aus dem Event-Bestand mit bekannten Koordinaten — für WCS-Traveler
+ * und Westie-Nomaden quer durch Europa).
  */
 export function getPlannerHomeCityOptions(
   events: readonly WcsEvent[],
@@ -184,7 +184,7 @@ export function getPlannerHomeCityOptions(
   });
 
   for (const ev of events) {
-    if (!PLANNER_HOME_CITY_COUNTRIES.has(resolveEventCountryCode(ev))) continue;
+    if (!isEuropeanCountryCode(resolveEventCountryCode(ev))) continue;
     const key = getEventCityKey(ev);
     if (!key || map.has(key)) continue;
     const coords = CITY_COORDS[key] ?? getEventCoords(ev);

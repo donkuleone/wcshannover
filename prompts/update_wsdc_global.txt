@@ -32,7 +32,7 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie alle bestehenden `wsdc = 
 
 ## Bewusst NICHT Teil dieses Laufs
 * Keine europäischen WSDC-Events und keine DE-weiten Pro-Events (`prompts/update_wsdc_pro.txt`).
-* Keine regionalen Kurse/Partys (`prompts/update_regional.txt`) und keine DACH-Socials (`prompts/update_socials_*.txt`).
+* Keine regionalen Kurse/Partys (`prompts/update_regional.txt`) und keine Europa-Socials (`prompts/update_socials_*.txt`).
 
 ## Abschluss
 Führe alle Änderungen direkt im Tabellenblatt `Events` aus, stoße bei ≥ 1 Änderung `gh workflow run sync-events.yml --repo donkuleone/wcshannover` an und protokolliere genau eine Zeile im Tabellenblatt `SyncLog` mit **`quelle = Biweekly-WSDC-Global`** nach `prompts/sheet_rules.md`.

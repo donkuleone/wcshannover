@@ -249,7 +249,7 @@ export function YearTimeline({
         {!loading && monthGroups.length > 1 && (
           <nav
             aria-label="Monate direkt anspringen"
-            class="flex items-center gap-1.5 overflow-x-auto pt-2 border-t border-wcsNavy-200/70 dark:border-slate-700/70 pb-0.5 -mx-1 px-1"
+            class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-wcsNavy-200/70 dark:border-slate-700/70"
           >
             {monthGroups.map((group) => (
               <a
@@ -258,7 +258,7 @@ export function YearTimeline({
                 onClick={() =>
                   trackUmamiEvent('Timeline: Monat-Sprung', { monat: group.monthKey })
                 }
-                class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
               >
                 <span>{group.shortLabel}</span>
                 <span class="opacity-65">({group.items.length})</span>

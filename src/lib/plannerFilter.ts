@@ -531,7 +531,7 @@ export function readPlannerFilterFromSearch(
   }
 
   const rawWsdc = (params.get('wsdc') || '').toLowerCase();
-  const rawWsdcRegion = (params.get('wsdcRegion') || '').toLowerCase();
+  const rawWsdcRegion = (params.get('wsdcRegion') || params.get('region') || '').toLowerCase();
   if (
     rawWsdc === 'off' ||
     rawWsdc === 'region' ||
@@ -555,6 +555,9 @@ export function readPlannerFilterFromSearch(
 
   const rawCity = (params.get('city') || '').trim();
   const city = rawCity ? normalizeKey(rawCity) : base.city;
+  if (rawCity && city && city !== 'all' && city !== (homeCity || 'hannover') && !rawReg) {
+    regionalScope = 'all';
+  }
 
   const rawRadius = params.get('radius');
   const maxRadius =

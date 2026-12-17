@@ -8,33 +8,35 @@ import {
 import { CalendarSubscribeModal } from './components/CalendarSubscribeModal.tsx';
 import { EventCard } from './components/EventCard.tsx';
 import { EventMap } from './components/EventMap.tsx';
-import { EventsFilterBar } from './components/EventsFilterBar.tsx';
 import { Footer } from './components/Footer.tsx';
 import { Header } from './components/Header.tsx';
 import { HeroSection } from './components/HeroSection.tsx';
 import { HistorySection } from './components/HistorySection.tsx';
 import { ImpressumSection } from './components/ImpressumSection.tsx';
 import { MonthCalendar } from './components/MonthCalendar.tsx';
+import { PlannerFilterBar } from './components/PlannerFilterBar.tsx';
 import { SubmitEventModal } from './components/SubmitEventModal.tsx';
 import { WhatsAppModal } from './components/WhatsAppModal.tsx';
 import { trackUmamiEvent } from './lib/analytics.ts';
+import { downloadEventsCsv } from './lib/csv.ts';
 import { formatDateDe } from './lib/events.ts';
+import { isOverregionalProEvent } from './lib/filter.ts';
 import {
-  RESET_FILTER_STATE,
-  filterEvents,
-  getClubOptions,
-  isOverregionalProEvent,
-  isProEvent,
-  type FilterState,
-} from './lib/filter.ts';
+  DEFAULT_PLANNER_FILTER,
+  buildPlannerFilterSearch,
+  eventMatchesPlannerSources,
+  filterPlannerEvents,
+  getPlannerCityOptions,
+  getPlannerClubOptions,
+  readPlannerFilterFromSearch,
+  resolveHomeCityCoords,
+  toLegacyMapFilterState,
+  type PlannerFilterState,
+} from './lib/plannerFilter.ts';
 import { getWsdcRegionForEvent } from './lib/share.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from './lib/theme.ts';
 import type { EventsPayload, WcsEvent } from './lib/types.ts';
-import {
-  readFilterStateFromSearch,
-  readFocusedEventIdFromHash,
-  syncFilterStateToBrowserUrl,
-} from './lib/urlState.ts';
+import { readFocusedEventIdFromHash } from './lib/urlState.ts';
 
 type MobileView = 'list' | 'calendar' | 'map';
 
@@ -44,11 +46,13 @@ export function App() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  const [filterState, setFilterState] = useState<FilterState>(() =>
+  const [filterState, setFilterState] = useState<PlannerFilterState>(() =>
     typeof window !== 'undefined'
-      ? readFilterStateFromSearch(window.location.search)
-      : RESET_FILTER_STATE,
+      ? readPlannerFilterFromSearch(window.location.search)
+      : DEFAULT_PLANNER_FILTER,
   );
+  const [noticeExpanded, setNoticeExpanded] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
   const [mobileView, setMobileView] = useState<MobileView>('list');
   const [sidebarTab, setSidebarTab] = useState<'calendar' | 'map'>('calendar');
   const [compactSidebar, setCompactSidebar] = useState<boolean>(() =>
@@ -85,7 +89,13 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    syncFilterStateToBrowserUrl(filterState);
+    if (typeof window === 'undefined') return;
+    const qs = buildPlannerFilterSearch(filterState, DEFAULT_PLANNER_FILTER);
+    const nextUrl = `${window.location.pathname}${qs}${window.location.hash}`;
+    const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (nextUrl !== currentUrl) {
+      window.history.replaceState(null, '', nextUrl);
+    }
   }, [filterState]);
 
   useEffect(() => {
@@ -114,23 +124,46 @@ export function App() {
 
   const events = payload?.events ?? [];
 
+  const homeCoords = useMemo(
+    () => resolveHomeCityCoords(filterState.homeCity, events),
+    [filterState.homeCity, events],
+  );
+
+  const sourceEvents = useMemo(
+    () => events.filter((ev) => eventMatchesPlannerSources(ev, filterState, homeCoords)),
+    [events, filterState, homeCoords],
+  );
+
   const filteredEvents = useMemo(
-    () => filterEvents(events, filterState, { ignoreDate: false }),
+    () => filterPlannerEvents(events, filterState, { ignoreDate: false }),
     [events, filterState],
+  );
+
+  const calendarEvents = useMemo(
+    () => filterPlannerEvents(events, filterState, { ignoreDate: true }),
+    [events, filterState],
+  );
+
+  const legacyMapFilterState = useMemo(
+    () => toLegacyMapFilterState(filterState),
+    [filterState],
   );
 
   useEffect(() => {
-    if (loading || filterState.club === 'all') return;
-    const availableClubs = getClubOptions(events, filterState);
-    if (!availableClubs.includes(filterState.club)) {
-      setFilterState((prev) => (prev.club === 'all' ? prev : { ...prev, club: 'all' }));
+    if (loading) return;
+    if (filterState.city !== 'all') {
+      const availableCities = getPlannerCityOptions(events, filterState);
+      if (!availableCities.some((c) => c.key === filterState.city)) {
+        setFilterState((prev) => (prev.city === 'all' ? prev : { ...prev, city: 'all' }));
+      }
+    }
+    if (filterState.club !== 'all') {
+      const availableClubs = getPlannerClubOptions(events, filterState);
+      if (!availableClubs.includes(filterState.club)) {
+        setFilterState((prev) => (prev.club === 'all' ? prev : { ...prev, club: 'all' }));
+      }
     }
   }, [loading, events, filterState]);
-
-  const calendarEvents = useMemo(
-    () => filterEvents(events, filterState, { ignoreDate: true }),
-    [events, filterState],
-  );
 
   const handledFocusIdRef = useRef<string | null>(null);
   const scrolledFocusIdRef = useRef<string | null>(null);
@@ -148,10 +181,11 @@ export function App() {
     if (target.wsdc) {
       setFilterState((prev) => ({
         ...prev,
-        wsdcMode: 'only',
-        wsdcRegion: getWsdcRegionForEvent(target),
-        wsdcCity: 'all',
-        proWorkshopMode: 'off',
+        categories: [],
+        regionalScope: 'off',
+        proScope: 'off',
+        wsdcScope: getWsdcRegionForEvent(target),
+        city: 'all',
         maxRadius: null,
         club: 'all',
         search: '',
@@ -160,9 +194,11 @@ export function App() {
     } else if (isOverregionalProEvent(target)) {
       setFilterState((prev) => ({
         ...prev,
-        proWorkshopMode: 'only',
-        proWorkshopCity: 'all',
-        wsdcMode: 'off',
+        categories: [],
+        regionalScope: 'off',
+        proScope: 'de',
+        wsdcScope: 'off',
+        city: 'all',
         maxRadius: null,
         club: 'all',
         search: '',
@@ -171,10 +207,10 @@ export function App() {
     } else {
       setFilterState((prev) => ({
         ...prev,
-        wsdcMode: prev.wsdcMode === 'only' ? 'off' : prev.wsdcMode,
-        proWorkshopMode: prev.proWorkshopMode === 'only' ? 'off' : prev.proWorkshopMode,
+        categories: [],
+        regionalScope: 'all',
+        proScope: prev.proScope === 'off' ? 'region' : prev.proScope,
         city: target.region || 'all',
-        category: 'all',
         maxRadius: null,
         club: 'all',
         search: '',
@@ -193,14 +229,27 @@ export function App() {
     }
   }, [focusedEventId, loading, filteredEvents]);
 
-  const updateFilterState = useCallback((patch: Partial<FilterState>) => {
+  const updateFilterState = useCallback((patch: Partial<PlannerFilterState>) => {
     setFilterState((prev) => ({ ...prev, ...patch }));
   }, []);
 
   const resetFilters = useCallback(() => {
-    setFilterState({ ...RESET_FILTER_STATE });
+    setFilterState({ ...DEFAULT_PLANNER_FILTER });
     setFocusedEventId(null);
   }, []);
+
+  const handleCopyShareUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      trackUmamiEvent('Filter-Link kopieren', {
+        modus: filterState.wsdcScope !== 'off' ? filterState.wsdcScope : filterState.proScope,
+      });
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      // Clipboard API unavailable
+    }
+  };
 
   const handleOpenCalendarMenu = useCallback(
     (event: WcsEvent, area: CalendarArea, anchorEl: HTMLElement) => {
@@ -262,20 +311,146 @@ export function App() {
           onOpenSubscribeModal={() => setSubscribeModalOpen(true)}
         />
 
-        {/* VERANSTALTUNGEN: Filter + Mobil-Tabs + 2-Spalten-Layout */}
+        {/* VERANSTALTUNGEN: Kopfzeile + Hinweisbox + einheitliche Filterleiste + 2-Spalten-Layout */}
         <section
           id="veranstaltungen"
           class="py-10 sm:py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5 sm:space-y-6 scroll-mt-24"
         >
-          <EventsFilterBar
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-wcsPink-500">
+                Live-Kalender &amp; Event-Karte
+              </span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-wcsNavy-900 dark:text-white">
+                Veranstaltungen &amp; Kurse
+              </h2>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                id="open-calendar-subscribe-btn"
+                onClick={() => {
+                  trackUmamiEvent('Kalender: Abo-Modal', { position: 'Aktionsleiste' });
+                  setSubscribeModalOpen(true);
+                }}
+                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsPink-500/45 dark:border-wcsPink-500/40 text-wcsNavy-900 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors cursor-pointer"
+              >
+                <svg
+                  class="w-3.5 h-3.5 text-wcsPink-500 shrink-0"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5m-9-3.75h.008v.008H12v-.008Z"
+                  />
+                </svg>
+                <span>Kalender abonnieren</span>
+              </button>
+
+              <a
+                href="/veranstalter/"
+                id="open-organizers-link"
+                data-umami-event="Anbieter-Vergleich"
+                data-umami-event-position="Aktionsleiste"
+                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
+              >
+                <span>Anbieter &amp; Konditionen →</span>
+              </a>
+
+              <button
+                type="button"
+                onClick={handleCopyShareUrl}
+                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 transition-colors cursor-pointer"
+              >
+                <span>{copiedLink ? '✓ Link kopiert' : 'Filter-Link kopieren'}</span>
+              </button>
+
+              <button
+                type="button"
+                disabled={loading || filteredEvents.length === 0}
+                onClick={() => {
+                  trackUmamiEvent('CSV-Export', { anzahl: filteredEvents.length });
+                  downloadEventsCsv(filteredEvents);
+                }}
+                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 disabled:opacity-50 transition-colors cursor-pointer"
+              >
+                <span>CSV-Export ({filteredEvents.length})</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Hinweisbox (Mobil kompakt aufklappbar, ab sm: vollständig inline, mit Pink-Akzentbalken) */}
+          <div class="rounded-2xl bg-wcsNavy-150/85 dark:bg-wcsNavy-800/70 border border-wcsNavy-200 dark:border-slate-700/80 border-l-4 border-l-wcsPink-500 dark:border-l-wcsPink-500 px-3.5 sm:px-4 py-3 sm:py-3.5 flex items-start gap-2.5 sm:gap-3">
+            <svg
+              class="w-5 h-5 text-wcsPink-500 shrink-0 mt-0.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z"
+              />
+            </svg>
+            <div class="min-w-0 flex-1 text-xs sm:text-sm text-wcsNavy-700 dark:text-slate-300 leading-relaxed">
+              <p>
+                <strong class="font-semibold text-wcsNavy-900 dark:text-white">Hinweis:</strong>{' '}
+                Termine werden{' '}
+                <strong class="font-semibold text-wcsNavy-900 dark:text-white">
+                  automatisiert
+                </strong>{' '}
+                aus öffentlichen Quellen (Vereine, Tanzschulen, Facebook) erfasst.
+                <span
+                  id="content-notice-details"
+                  class={noticeExpanded ? 'block mt-1.5 sm:mt-0 sm:inline' : 'hidden sm:inline'}
+                >
+                  {' '}
+                  Stimmt eine Angabe nicht, liegt das meist an der Originalquelle. Fehlende Termine
+                  oder Korrekturen kannst du vorab über{' '}
+                  <button
+                    type="button"
+                    id="open-submit-modal-notice"
+                    onClick={() => {
+                      trackUmamiEvent('Veranstaltung melden öffnen', { position: 'Hinweisbox' });
+                      setSubmitModalOpen(true);
+                    }}
+                    class="font-semibold text-wcsPink-600 dark:text-wcsPink-400 underline hover:no-underline cursor-pointer"
+                  >
+                    „Veranstaltung melden“
+                  </button>{' '}
+                  einreichen – noch besser ist die Pflege direkt an der Quelle, damit alles
+                  automatisch aktuell bleibt.
+                </span>
+              </p>
+              <button
+                type="button"
+                id="toggle-content-notice-btn"
+                aria-expanded={noticeExpanded}
+                aria-controls="content-notice-details"
+                onClick={() => setNoticeExpanded((open) => !open)}
+                class="sm:hidden mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-wcsPink-600 dark:text-wcsPink-400 cursor-pointer"
+              >
+                {noticeExpanded ? 'Weniger anzeigen' : 'Mehr Infos & Korrekturen'}
+              </button>
+            </div>
+          </div>
+
+          <PlannerFilterBar
             events={events}
-            filteredEvents={filteredEvents}
             state={filterState}
+            defaultState={DEFAULT_PLANNER_FILTER}
             loading={loading}
             onUpdateState={updateFilterState}
             onResetFilters={resetFilters}
-            onOpenSubmitModal={() => setSubmitModalOpen(true)}
-            onOpenSubscribeModal={() => setSubscribeModalOpen(true)}
           />
 
           {/* Mobil (< lg): 3er-Tab-Leiste (Liste / Kalender / Karte) */}
@@ -366,9 +541,10 @@ export function App() {
                   }`}
                 >
                   <EventMap
-                    events={events}
+                    events={sourceEvents}
                     filteredEvents={filteredEvents}
-                    filterState={filterState}
+                    filterState={legacyMapFilterState}
+                    radiusCenter={homeCoords}
                     loading={loading}
                     isVisible={compactSidebar ? sidebarTab === 'map' : mobileView === 'map'}
                     hoveredEventId={hoveredEventId}
@@ -453,10 +629,8 @@ export function App() {
                         event={ev}
                         allEvents={events}
                         isHighlighted={focusedEventId === ev.id}
-                        isOverlayWsdc={filterState.wsdcMode === 'include' && ev.wsdc}
-                        isOverlayProWorkshop={
-                          filterState.proWorkshopMode === 'include' && isProEvent(ev)
-                        }
+                        isOverlayWsdc={false}
+                        isOverlayProWorkshop={false}
                         onOpenCalendarMenu={handleOpenCalendarMenu}
                         onFocusOnMap={handleFocusOnMap}
                         onHoverEvent={setHoveredEventId}

@@ -4,6 +4,7 @@ import { buildGoogleMapsDirectionsUrl, buildGoogleMapsPlaceUrl } from '../lib/ca
 import { CATEGORY_COLORS } from '../lib/config.ts';
 import { formatEventDateDisplay, getEventLinks, getRegistrationLinkLabel } from '../lib/events.ts';
 import {
+  getBoundedCourseSessionCount,
   getCategoryLabel,
   getInklPartyLabel,
   getInklPartyTooltip,
@@ -23,6 +24,7 @@ interface Props {
 function CategoryBadge({ ev }: { ev: WcsEvent }) {
   const pro = isProEvent(ev);
   const inklPartyLabel = getInklPartyLabel(ev.inklParty);
+  const courseSessionCount = getBoundedCourseSessionCount(ev);
   return (
     <span class="inline-flex flex-wrap items-center gap-1 shrink-0">
       <span
@@ -33,6 +35,15 @@ function CategoryBadge({ ev }: { ev: WcsEvent }) {
       >
         {pro ? '★ Pro-Event' : getCategoryLabel(ev.kategorie)}
       </span>
+      {courseSessionCount !== null && (
+        <span
+          data-course-sessions={String(courseSessionCount)}
+          title={`${courseSessionCount} Kurstermine (${ev.wiederholung})`}
+          class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 border bg-sky-500/12 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300 border-sky-500/30"
+        >
+          {courseSessionCount} Termine
+        </span>
+      )}
       {inklPartyLabel && (
         <span
           title={getInklPartyTooltip(ev.inklParty)}

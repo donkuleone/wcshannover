@@ -8,6 +8,7 @@ import {
   togglePlannerCategory,
   type PlannerCategory,
   type PlannerFilterState,
+  type PlannerProScope,
   type PlannerWsdcScope,
 } from '../lib/plannerFilter.ts';
 import type { WcsEvent } from '../lib/types.ts';
@@ -53,8 +54,15 @@ const CATEGORY_BUTTONS: ReadonlyArray<{
   },
 ];
 
+const PRO_SCOPES: ReadonlyArray<{ value: PlannerProScope; label: string }> = [
+  { value: 'off', label: 'Aus' },
+  { value: 'region', label: 'Region' },
+  { value: 'de', label: 'DE' },
+];
+
 const WSDC_SCOPES: ReadonlyArray<{ value: PlannerWsdcScope; label: string }> = [
   { value: 'off', label: 'Aus' },
+  { value: 'region', label: 'Region' },
   { value: 'de', label: 'DE' },
   { value: 'dach', label: 'DACH' },
   { value: 'eu', label: 'Europa' },
@@ -75,13 +83,14 @@ export function PlannerFilterBar({
   const cityOptions = useMemo(() => getPlannerCityOptions(events, state), [events, state]);
   const clubOptions = useMemo(() => getPlannerClubOptions(events, state), [events, state]);
 
-  const noSourceActive = !state.includeRegional && !state.includePro && state.wsdcScope === 'off';
+  const noSourceActive =
+    !state.includeRegional && state.proScope === 'off' && state.wsdcScope === 'off';
   const isAllCategories = state.categories.length === 0;
 
   const hasActiveDeviation =
     state.categories.length > 0 ||
     state.includeRegional !== defaultState.includeRegional ||
-    state.includePro !== defaultState.includePro ||
+    state.proScope !== defaultState.proScope ||
     state.wsdcScope !== defaultState.wsdcScope ||
     state.city !== 'all' ||
     state.maxRadius !== null ||
@@ -207,51 +216,43 @@ export function PlannerFilterBar({
           </div>
         </div>
 
-        {/* Pro-Events An/Aus */}
+        {/* Pro-Events Aus / Region / DE */}
         <div class="flex items-center gap-2">
           <span class="text-xs font-bold text-teal-700 dark:text-teal-300">★ Pro-Events</span>
           <div
             id="planner-pro-control"
             role="group"
-            aria-label="Pro-Events ein- oder ausblenden"
+            aria-label="Pro-Events nach Region wählen"
             class="inline-flex items-center rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 p-0.5 gap-0.5"
           >
-            <button
-              type="button"
-              data-planner-pro="off"
-              aria-pressed={!state.includePro}
-              onClick={() => {
-                onUpdateState({ includePro: false });
-                trackUmamiEvent('Planer: Pro-Events', { aktiv: 'nein' });
-              }}
-              class={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
-                !state.includePro
-                  ? 'bg-wcsNavy-700 dark:bg-slate-600 text-white shadow-xs'
-                  : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
-              }`}
-            >
-              Aus
-            </button>
-            <button
-              type="button"
-              data-planner-pro="on"
-              aria-pressed={state.includePro}
-              onClick={() => {
-                onUpdateState({ includePro: true });
-                trackUmamiEvent('Planer: Pro-Events', { aktiv: 'ja' });
-              }}
-              class={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
-                state.includePro
-                  ? 'bg-teal-600 text-white shadow-xs'
-                  : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
-              }`}
-            >
-              An
-            </button>
+            {PRO_SCOPES.map((opt) => {
+              const active = state.proScope === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  data-planner-pro={opt.value}
+                  aria-pressed={active}
+                  onClick={() => {
+                    onUpdateState({ proScope: opt.value });
+                    trackUmamiEvent('Planer: Pro-Events', { bereich: opt.value });
+                  }}
+                  class={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                    active
+                      ? opt.value === 'off'
+                        ? 'bg-wcsNavy-700 dark:bg-slate-600 text-white shadow-xs'
+                        : 'bg-teal-600 text-white shadow-xs'
+                      : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {/* WSDC Aus / DE / DACH / Europa */}
+        {/* WSDC Aus / Region / DE / DACH / Europa */}
         <div class="flex items-center gap-2">
           <span class="text-xs font-bold text-violet-700 dark:text-violet-300">★ WSDC</span>
           <div

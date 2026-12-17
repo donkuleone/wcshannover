@@ -571,9 +571,11 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     expect(euCityOptions).toBeGreaterThan(dachCityOptions);
     await expect(page.locator('[data-conflict-notice="true"]').first()).toBeVisible();
 
-    // WSDC aus & Pro an -> Pro-Events in derselben Timeline sichtbar
+    // WSDC aus & Pro auf DE -> Pro-Events in derselben Timeline sichtbar
+    await expect(page.locator('#planner-wsdc-control [data-planner-wsdc="region"]')).toBeVisible();
+    await expect(page.locator('#planner-pro-control [data-planner-pro="region"]')).toBeVisible();
     await page.locator('#planner-wsdc-control [data-planner-wsdc="off"]').click();
-    await page.locator('#planner-pro-control [data-planner-pro="on"]').click();
+    await page.locator('#planner-pro-control [data-planner-pro="de"]').click();
     await expect(page.locator('[data-timeline-event-id]').first()).toBeVisible();
 
     const wsdcOverflow = await page.evaluate(() => ({

@@ -1,4 +1,5 @@
 import {
+  REGIONAL_RADIUS_KM,
   eventMatchesMaxRadius,
   eventMatchesWsdcRegion,
   eventOccursOnDate,
@@ -18,16 +19,17 @@ export const ALL_PLANNER_CATEGORIES: readonly PlannerCategory[] = [
   'sonstiges',
 ];
 
-export type PlannerWsdcScope = 'off' | 'de' | 'dach' | 'eu';
+export type PlannerProScope = 'off' | 'region' | 'de';
+export type PlannerWsdcScope = 'off' | 'region' | 'de' | 'dach' | 'eu';
 
 export interface PlannerFilterState {
   /** Leer = Alle Kategorien; sonst Mehrfachauswahl einzelner Kategorien. */
   categories: PlannerCategory[];
-  /** Regionale Events (<= 175 km) ein-/ausblenden. */
+  /** Reguläre regionale Events (<= 175 km, nicht-Pro/nicht-WSDC) ein-/ausblenden. */
   includeRegional: boolean;
-  /** Pro-Events (Spalte W pro = ja, regional & DE-weit) ein-/ausblenden. */
-  includePro: boolean;
-  /** WSDC-Festivals: aus, DE, DACH oder Europa. */
+  /** Pro-Events (Spalte W pro = ja): aus, Region (<= 175 km) oder DE-weit. */
+  proScope: PlannerProScope;
+  /** WSDC-Festivals: aus, Region (<= 175 km), DE, DACH oder Europa. */
   wsdcScope: PlannerWsdcScope;
   /** Einheitlicher Städtefilter (Dropdown) über alle aktiven Quellen. */
   city: string;
@@ -44,8 +46,8 @@ export interface PlannerFilterState {
 export const DEFAULT_PLANNER_FILTER: PlannerFilterState = {
   categories: [],
   includeRegional: true,
-  includePro: false,
-  wsdcScope: 'off',
+  proScope: 'region',
+  wsdcScope: 'region',
   city: 'all',
   maxRadius: null,
   club: 'all',
@@ -91,18 +93,24 @@ export function togglePlannerCategory(
   return ALL_PLANNER_CATEGORIES.filter((c) => next.includes(c));
 }
 
+function isWithinRegionalRadius(ev: Pick<WcsEvent, 'distanceKm'>): boolean {
+  return ev.distanceKm !== null && ev.distanceKm !== undefined && ev.distanceKm <= REGIONAL_RADIUS_KM;
+}
+
 export function eventMatchesPlannerSources(
   ev: Pick<WcsEvent, 'wsdc' | 'pro' | 'distanceKm' | 'countryCode'> &
     Partial<Pick<WcsEvent, 'region' | 'regionLabel' | 'ort'>>,
-  state: Pick<PlannerFilterState, 'includeRegional' | 'includePro' | 'wsdcScope'>,
+  state: Pick<PlannerFilterState, 'includeRegional' | 'proScope' | 'wsdcScope'>,
 ): boolean {
   if (ev.wsdc) {
-    return state.wsdcScope !== 'off' && eventMatchesWsdcRegion(ev, state.wsdcScope);
+    if (state.wsdcScope === 'off') return false;
+    if (state.wsdcScope === 'region') return isWithinRegionalRadius(ev);
+    return eventMatchesWsdcRegion(ev, state.wsdcScope);
   }
   if (isProEvent(ev)) {
-    if (state.includePro) return true;
-    if (state.includeRegional && isRegionalEvent(ev)) return true;
-    return false;
+    if (state.proScope === 'off') return false;
+    if (state.proScope === 'region') return isRegionalEvent(ev);
+    return true;
   }
   return state.includeRegional && isRegionalEvent(ev);
 }
@@ -266,14 +274,17 @@ export function toLegacyMapFilterState(state: PlannerFilterState): FilterState {
   const wsdcMode: FilterState['wsdcMode'] =
     state.wsdcScope === 'off'
       ? 'off'
-      : !state.includeRegional && !state.includePro
+      : !state.includeRegional && state.proScope === 'off'
         ? 'only'
         : 'include';
-  const proWorkshopMode: FilterState['proWorkshopMode'] = !state.includePro
-    ? 'off'
-    : !state.includeRegional && state.wsdcScope === 'off'
-      ? 'only'
-      : 'include';
+  const proWorkshopMode: FilterState['proWorkshopMode'] =
+    state.proScope === 'off'
+      ? 'off'
+      : !state.includeRegional && state.wsdcScope === 'off'
+        ? 'only'
+        : 'include';
+  const wsdcRegion: FilterState['wsdcRegion'] =
+    state.wsdcScope === 'dach' || state.wsdcScope === 'eu' ? state.wsdcScope : 'de';
 
   return {
     city: state.city,
@@ -281,7 +292,7 @@ export function toLegacyMapFilterState(state: PlannerFilterState): FilterState {
     proWorkshopCity: 'all',
     category: state.categories.length === 1 ? state.categories[0] : 'all',
     wsdcMode,
-    wsdcRegion: state.wsdcScope === 'off' ? 'de' : state.wsdcScope,
+    wsdcRegion,
     proWorkshopMode,
     maxRadius: state.maxRadius,
     club: state.club,
@@ -316,7 +327,7 @@ export function readPlannerFilterFromSearch(
       : base.categories;
 
   let includeRegional = base.includeRegional;
-  let includePro = base.includePro;
+  let proScope: PlannerProScope = base.proScope;
   let wsdcScope: PlannerWsdcScope = base.wsdcScope;
 
   const rawReg = params.get('reg');
@@ -324,27 +335,39 @@ export function readPlannerFilterFromSearch(
   else if (rawReg === '1' || rawReg === 'true') includeRegional = true;
 
   const rawPro = (params.get('pro') || '').toLowerCase();
-  if (rawPro === '1' || rawPro === 'true' || rawPro === 'include') {
-    includePro = true;
+  if (rawPro === 'off' || rawPro === '0' || rawPro === 'false') {
+    proScope = 'off';
+  } else if (rawPro === 'region') {
+    proScope = 'region';
+  } else if (rawPro === 'de' || rawPro === '1' || rawPro === 'true' || rawPro === 'include') {
+    proScope = 'de';
   } else if (rawPro === 'only') {
-    includePro = true;
+    proScope = 'de';
     if (rawReg === null) includeRegional = false;
-  } else if (rawPro === '0' || rawPro === 'false' || rawPro === 'off') {
-    includePro = false;
+    if (params.get('wsdc') === null) wsdcScope = 'off';
   }
 
   const rawWsdc = (params.get('wsdc') || '').toLowerCase();
   const rawWsdcRegion = (params.get('wsdcRegion') || '').toLowerCase();
-  if (rawWsdc === 'de' || rawWsdc === 'dach' || rawWsdc === 'eu') {
+  if (
+    rawWsdc === 'off' ||
+    rawWsdc === 'region' ||
+    rawWsdc === 'de' ||
+    rawWsdc === 'dach' ||
+    rawWsdc === 'eu'
+  ) {
     wsdcScope = rawWsdc;
-  } else if (rawWsdc === 'off' || rawWsdc === '0') {
+  } else if (rawWsdc === '0') {
     wsdcScope = 'off';
   } else if (rawWsdc === 'only' || rawWsdc === 'include') {
     wsdcScope =
       rawWsdcRegion === 'de' || rawWsdcRegion === 'dach' || rawWsdcRegion === 'eu'
         ? rawWsdcRegion
         : 'de';
-    if (rawWsdc === 'only' && rawReg === null) includeRegional = false;
+    if (rawWsdc === 'only') {
+      if (rawReg === null) includeRegional = false;
+      if (params.get('pro') === null) proScope = 'off';
+    }
   }
 
   const rawCity = (params.get('city') || '').trim();
@@ -364,7 +387,7 @@ export function readPlannerFilterFromSearch(
   return {
     categories,
     includeRegional,
-    includePro,
+    proScope,
     wsdcScope,
     city: city || 'all',
     maxRadius: parsedRadius,
@@ -388,8 +411,8 @@ export function buildPlannerFilterSearch(
   if (state.includeRegional !== defaults.includeRegional) {
     params.set('reg', state.includeRegional ? '1' : '0');
   }
-  if (state.includePro !== defaults.includePro) {
-    params.set('pro', state.includePro ? '1' : '0');
+  if (state.proScope !== defaults.proScope) {
+    params.set('pro', state.proScope);
   }
   if (state.wsdcScope !== defaults.wsdcScope) {
     params.set('wsdc', state.wsdcScope);

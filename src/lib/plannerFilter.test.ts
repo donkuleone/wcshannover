@@ -67,44 +67,59 @@ describe('plannerFilter', () => {
     expect(togglePlannerCategory(['party', 'workshop'], 'all')).toEqual([]);
   });
 
-  it('combines Regional, Pro, and WSDC sources cleanly and updates city dropdown options', () => {
+  it('combines Regional, Pro (off/region/de), and WSDC (off/region/de/dach/eu) sources cleanly and updates city dropdown options', () => {
     const events: WcsEvent[] = [
       makeEvent({ id: 'reg-party', kategorie: 'party', region: 'hannover', ort: 'Hannover', distanceKm: 0 }),
       makeEvent({ id: 'reg-kurs', kategorie: 'kurs', region: 'braunschweig', regionLabel: 'Braunschweig · ~65 km', ort: 'Braunschweig', distanceKm: 65 }),
+      makeEvent({ id: 'reg-pro', kategorie: 'workshop', region: 'hannover', ort: 'Hannover', distanceKm: 0, pro: true }),
       makeEvent({ id: 'de-pro', kategorie: 'workshop', region: 'dresden', regionLabel: 'Dresden · ~305 km', ort: 'Dresden', distanceKm: 305, pro: true }),
+      makeEvent({ id: 'reg-wsdc', kategorie: 'festival', region: 'hamburg', regionLabel: 'Hamburg · ~155 km', ort: 'Hamburg', distanceKm: 155, wsdc: true, countryCode: 'DE' }),
       makeEvent({ id: 'de-wsdc', kategorie: 'festival', region: 'berlin', regionLabel: 'Berlin · ~285 km', ort: 'Berlin', distanceKm: 285, wsdc: true, countryCode: 'DE' }),
       makeEvent({ id: 'at-wsdc', kategorie: 'festival', region: 'wels', regionLabel: 'Wels (AT) · ~675 km', ort: 'Wels', distanceKm: 675, wsdc: true, countryCode: 'AT' }),
       makeEvent({ id: 'fr-wsdc', kategorie: 'festival', region: 'paris', regionLabel: 'Paris (FR)', ort: 'Paris', distanceKm: 750, wsdc: true, countryCode: 'FR' }),
     ];
 
-    // Standard: nur Regional an
-    const regOnly = filterPlannerEvents(events, DEFAULT_PLANNER_FILTER);
-    expect(regOnly.map((e) => e.id)).toEqual(['reg-party', 'reg-kurs']);
+    // Standard: Regional an + Pro Region + WSDC Region -> alles innerhalb 175 km
+    const regDefault = filterPlannerEvents(events, DEFAULT_PLANNER_FILTER);
+    expect(regDefault.map((e) => e.id)).toEqual(['reg-party', 'reg-kurs', 'reg-pro', 'reg-wsdc']);
     expect(getPlannerCityOptions(events, DEFAULT_PLANNER_FILTER).map((c) => c.key)).toEqual([
       'hannover',
       'braunschweig',
+      'hamburg',
     ]);
 
-    // Regional aus + WSDC DACH an -> Berlin & Wels im Städte-Dropdown
+    // Nur Pro Region (Regional aus, WSDC aus)
+    const proRegionOnly: PlannerFilterState = {
+      ...DEFAULT_PLANNER_FILTER,
+      includeRegional: false,
+      proScope: 'region',
+      wsdcScope: 'off',
+    };
+    expect(filterPlannerEvents(events, proRegionOnly).map((e) => e.id)).toEqual(['reg-pro']);
+
+    // Regional aus + Pro aus + WSDC DACH -> Hamburg, Berlin & Wels im Städte-Dropdown
     const wsdcDachState: PlannerFilterState = {
       ...DEFAULT_PLANNER_FILTER,
       includeRegional: false,
+      proScope: 'off',
       wsdcScope: 'dach',
     };
     expect(filterPlannerEvents(events, wsdcDachState).map((e) => e.id)).toEqual([
+      'reg-wsdc',
       'de-wsdc',
       'at-wsdc',
     ]);
     expect(getPlannerCityOptions(events, wsdcDachState).map((c) => c.key)).toEqual([
       'berlin',
+      'hamburg',
       'wels',
     ]);
 
-    // Regional an + Pro an + WSDC DE an -> Dresden & Berlin erscheinen im selben Städte-Dropdown
+    // Regional an + Pro DE + WSDC DE -> Dresden, Hamburg & Berlin im selben Städte-Dropdown
     const combinedState: PlannerFilterState = {
       ...DEFAULT_PLANNER_FILTER,
       includeRegional: true,
-      includePro: true,
+      proScope: 'de',
       wsdcScope: 'de',
     };
     expect(getPlannerCityOptions(events, combinedState).map((c) => c.key)).toEqual([
@@ -112,6 +127,7 @@ describe('plannerFilter', () => {
       'berlin',
       'braunschweig',
       'dresden',
+      'hamburg',
     ]);
 
     // Multi-Kategorie: Partys + Kurse
@@ -127,10 +143,10 @@ describe('plannerFilter', () => {
     // Kategorie-Zähler
     const counts = getPlannerCategoryCounts(events, combinedState);
     expect(counts).toEqual({
-      all: 4,
+      all: 6,
       party: 1,
       kurs: 1,
-      workshop: 2, // de-pro (workshop) + de-wsdc (festival)
+      workshop: 4, // reg-pro + de-pro + reg-wsdc + de-wsdc
       sonstiges: 0,
     });
   });
@@ -140,21 +156,23 @@ describe('plannerFilter', () => {
       ...DEFAULT_PLANNER_FILTER,
       categories: ['party', 'kurs'],
       includeRegional: false,
-      includePro: true,
+      proScope: 'de',
       wsdcScope: 'eu',
       city: 'berlin',
     };
     const qs = buildPlannerFilterSearch(custom);
-    expect(qs).toBe('?cats=party%2Ckurs&reg=0&pro=1&wsdc=eu&city=berlin');
+    expect(qs).toBe('?cats=party%2Ckurs&reg=0&pro=de&wsdc=eu&city=berlin');
     expect(readPlannerFilterFromSearch(qs)).toEqual(custom);
 
     // Legacy Deep-Links
     const legacyWsdc = readPlannerFilterFromSearch('?wsdc=only&wsdcRegion=dach');
     expect(legacyWsdc.includeRegional).toBe(false);
+    expect(legacyWsdc.proScope).toBe('off');
     expect(legacyWsdc.wsdcScope).toBe('dach');
 
     const legacyPro = readPlannerFilterFromSearch('?pro=only');
     expect(legacyPro.includeRegional).toBe(false);
-    expect(legacyPro.includePro).toBe(true);
+    expect(legacyPro.proScope).toBe('de');
+    expect(legacyPro.wsdcScope).toBe('off');
   });
 });

@@ -49,7 +49,7 @@ export function Header({
         {/* Logo & Titel (Mobil-Header-Fix: min-w-0 flex-1 + truncate) */}
         <a
           href={isSubpage ? '/' : '#'}
-          class="flex items-center gap-2.5 sm:gap-3 group min-w-0 flex-1 xl:flex-initial overflow-hidden"
+          class="flex items-center gap-2.5 sm:gap-3 group min-w-0 flex-1 lg:flex-initial overflow-hidden"
         >
           <WcsLogo variant={isSubpage ? 'header-subpage' : 'header'} />
           <div class="leading-tight min-w-0">
@@ -58,14 +58,14 @@ export function Header({
             </span>
             <span class="block text-[11px] sm:text-xs font-medium text-wcsNavy-500 dark:text-slate-400 truncate">
               Hannover &amp; Region
-              <span class="hidden sm:inline"> · learn global. share local.</span>
+              <span class="hidden sm:inline lg:hidden xl:inline"> · learn global. share local.</span>
             </span>
           </div>
         </a>
 
-        {/* Desktop Navigation (ab xl: damit sie nie ins Logo läuft) */}
+        {/* Navigation: ab lg (iPad quer, >= 1024px) Event-Planer + Veranstaltungen sichtbar, ab xl (>= 1280px) komplett */}
         <nav
-          class="hidden xl:flex items-center gap-5 text-sm font-semibold text-wcsNavy-700 dark:text-slate-300 shrink-0"
+          class="hidden lg:flex items-center gap-4 xl:gap-5 text-sm font-semibold text-wcsNavy-700 dark:text-slate-300 shrink-0"
           aria-label="Hauptnavigation"
         >
           {/* Event-Planer Dropdown */}
@@ -127,15 +127,16 @@ export function Header({
             )}
           </div>
 
-          {NAV_ITEMS.map((item) =>
-            item.external ? (
+          {NAV_ITEMS.map((item, index) => {
+            const visibilityClass = index === 0 ? '' : 'hidden xl:inline';
+            return item.external ? (
               <a
                 key={item.label}
                 href={item.href}
                 target="_blank"
                 rel="noopener noreferrer"
                 data-umami-event="Shop (Navigation)"
-                class="whitespace-nowrap hover:text-wcsPink-500 transition-colors"
+                class={`${visibilityClass} whitespace-nowrap hover:text-wcsPink-500 transition-colors`}
               >
                 {item.label}
               </a>
@@ -143,12 +144,12 @@ export function Header({
               <a
                 key={item.label}
                 href={resolveHref(item.href, item.external)}
-                class="whitespace-nowrap hover:text-wcsPink-500 transition-colors"
+                class={`${visibilityClass} whitespace-nowrap hover:text-wcsPink-500 transition-colors`}
               >
                 {item.label}
               </a>
-            ),
-          )}
+            );
+          })}
         </nav>
 
         {/* Rechte Aktionen (shrink-0 schützt vor mobilem Umbruch) */}
@@ -271,14 +272,14 @@ export function Header({
         </div>
       </div>
 
-      {/* Mobile Navigation Drawer */}
+      {/* Mobile / Overflow Navigation Drawer */}
       {mobileMenuOpen && (
         <div
           id="mobile-menu"
           class="xl:hidden pb-4 pt-2 border-t border-wcsNavy-200/80 dark:border-slate-800 bg-wcsNavy-50 dark:bg-wcsNavy-900 px-4 space-y-2"
         >
-          {/* Event-Planer Unterpunkte mobil */}
-          <div class="rounded-2xl bg-wcsNavy-100/75 dark:bg-wcsNavy-800/70 border border-wcsNavy-200/80 dark:border-slate-700/80 p-2 space-y-1">
+          {/* Event-Planer Unterpunkte mobil (< lg, ab lg direkt im Header) */}
+          <div class="lg:hidden rounded-2xl bg-wcsNavy-100/75 dark:bg-wcsNavy-800/70 border border-wcsNavy-200/80 dark:border-slate-700/80 p-2 space-y-1">
             <span class="block px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-wcsPink-600 dark:text-wcsPink-400">
               Event-Planer
             </span>
@@ -298,8 +299,9 @@ export function Header({
             </div>
           </div>
 
-          {NAV_ITEMS.map((item) =>
-            item.external ? (
+          {NAV_ITEMS.map((item, index) => {
+            const visibilityClass = index === 0 ? 'lg:hidden' : '';
+            return item.external ? (
               <a
                 key={item.label}
                 href={item.href}
@@ -307,7 +309,7 @@ export function Header({
                 rel="noopener noreferrer"
                 data-umami-event="Shop (Mobil-Menü)"
                 onClick={() => setMobileMenuOpen(false)}
-                class="block px-3 py-2.5 rounded-xl text-sm font-semibold text-wcsNavy-800 dark:text-slate-200 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-800"
+                class={`${visibilityClass} block px-3 py-2.5 rounded-xl text-sm font-semibold text-wcsNavy-800 dark:text-slate-200 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-800`}
               >
                 {item.label}
               </a>
@@ -316,12 +318,12 @@ export function Header({
                 key={item.label}
                 href={resolveHref(item.href, item.external)}
                 onClick={() => setMobileMenuOpen(false)}
-                class="block px-3 py-2.5 rounded-xl text-sm font-semibold text-wcsNavy-800 dark:text-slate-200 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-800"
+                class={`${visibilityClass} block px-3 py-2.5 rounded-xl text-sm font-semibold text-wcsNavy-800 dark:text-slate-200 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-800`}
               >
                 {item.label}
               </a>
-            ),
-          )}
+            );
+          })}
 
           <button
             type="button"
@@ -331,7 +333,7 @@ export function Header({
               trackUmamiEvent('BPM-Zähler öffnen', { position: 'Mobil-Menü' });
               onOpenBpmModal?.('Mobil-Menü');
             }}
-            class="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold text-wcsNavy-800 dark:text-slate-200 bg-wcsNavy-100 dark:bg-wcsNavy-800 border border-wcsNavy-200/80 dark:border-transparent hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-700 cursor-pointer"
+            class="lg:hidden w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold text-wcsNavy-800 dark:text-slate-200 bg-wcsNavy-100 dark:bg-wcsNavy-800 border border-wcsNavy-200/80 dark:border-transparent hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-700 cursor-pointer"
           >
             <svg
               class="w-4 h-4 text-wcsPink-500 shrink-0"
@@ -358,7 +360,7 @@ export function Header({
               trackUmamiEvent('Veranstaltung melden öffnen', { position: 'Mobil-Menü' });
               onOpenSubmitModal?.();
             }}
-            class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold bg-wcsPink-500 text-white hover:bg-wcsPink-600 cursor-pointer"
+            class="lg:hidden w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold bg-wcsPink-500 text-white hover:bg-wcsPink-600 cursor-pointer"
           >
             + Veranstaltung melden
           </button>

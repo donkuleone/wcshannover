@@ -1774,6 +1774,66 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     }));
     expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth);
   });
+
+  test('iPad-Querformat (1024px & 1180px): Event-Planer & Veranstaltungen direkt im Header, Rest im Menü', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'Tablet-Querformat wird im Desktop-Projekt mit expliziter Viewport-Breite geprüft');
+
+    for (const width of [1024, 1180]) {
+      await page.setViewportSize({ width, height: 768 });
+      await page.goto('/', { waitUntil: 'domcontentloaded' });
+
+      const header = page.locator('header').first();
+      const brand = header.locator('a[href="#"]').first();
+      const nav = header.locator('nav[aria-label="Hauptnavigation"]');
+      const plannerBtn = page.locator('#nav-planner-dropdown-btn');
+      const eventsLink = nav.locator('a', { hasText: 'Veranstaltungen' });
+      const historyLink = nav.locator('a', { hasText: 'Geschichte' });
+      const impressumLink = nav.locator('a', { hasText: 'Impressum & Kontakt' });
+      const shopLink = nav.locator('a', { hasText: 'Shop' });
+      const mobileMenuBtn = page.locator('#mobile-menu-btn');
+      const actions = page.locator('#open-submit-modal-nav');
+
+      await expect(nav).toBeVisible();
+      await expect(plannerBtn).toBeVisible();
+      await expect(eventsLink).toBeVisible();
+      await expect(historyLink).toBeHidden();
+      await expect(impressumLink).toBeHidden();
+      await expect(shopLink).toBeHidden();
+      await expect(mobileMenuBtn).toBeVisible();
+
+      // Keine Überlappung zwischen Logo, Navigation und Aktionsleiste + kein horizontaler Überlauf
+      const [brandBox, navBox, actionsBox] = await Promise.all([
+        brand.boundingBox(),
+        nav.boundingBox(),
+        actions.boundingBox(),
+      ]);
+      expect(brandBox).not.toBeNull();
+      expect(navBox).not.toBeNull();
+      expect(actionsBox).not.toBeNull();
+      expect(brandBox!.x + brandBox!.width).toBeLessThanOrEqual(navBox!.x);
+      expect(navBox!.x + navBox!.width).toBeLessThanOrEqual(actionsBox!.x);
+
+      const overflow = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+      }));
+      expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth);
+
+      // Aufgeklapptes Menü zeigt auf lg nur die übrigen 3 Einträge (keine Duplikate)
+      await mobileMenuBtn.click();
+      const drawer = page.locator('#mobile-menu');
+      await expect(drawer).toBeVisible();
+      await expect(drawer.locator('a', { hasText: 'Veranstaltungen' })).toBeHidden();
+      await expect(drawer.locator('a', { hasText: 'Geschichte' })).toBeVisible();
+      await expect(drawer.locator('a', { hasText: 'Impressum & Kontakt' })).toBeVisible();
+      await expect(drawer.locator('a', { hasText: 'Shop' })).toBeVisible();
+      await mobileMenuBtn.click();
+      await expect(drawer).toHaveCount(0);
+    }
+  });
 });
 
 

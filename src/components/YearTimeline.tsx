@@ -107,6 +107,7 @@ export function YearTimeline({
   defaultIncludeRecurring = false,
 }: YearTimelineProps) {
   const [selectedYear, setSelectedYear] = useState<number | 'all'>('all');
+  const [onlyConflicts, setOnlyConflicts] = useState(false);
   const [includeRecurring, setIncludeRecurring] = useState(defaultIncludeRecurring);
   const effectiveIncludeRecurring = showRecurringToggle
     ? includeRecurring
@@ -133,30 +134,66 @@ export function YearTimeline({
     [events, effectiveYear, effectiveIncludeRecurring],
   );
 
-  const monthGroups = useMemo(
+  const allMonthGroups = useMemo(
     () => groupTimelineEventsByMonth(prepared.items),
     [prepared.items],
   );
 
-  const conflictMonthCount = useMemo(
-    () => monthGroups.reduce((sum, g) => sum + (g.conflictCount > 0 ? 1 : 0), 0),
+  const totalConflictCount = useMemo(
+    () => allMonthGroups.reduce((sum, g) => sum + g.conflictCount, 0),
+    [allMonthGroups],
+  );
+
+  const monthGroups = useMemo(() => {
+    if (!onlyConflicts) return allMonthGroups;
+    return allMonthGroups
+      .map((group) => {
+        const items = group.items.filter((item) => item.conflict !== null);
+        if (items.length === 0) return null;
+        let wsdcCount = 0;
+        let proCount = 0;
+        let regionalCount = 0;
+        for (const item of items) {
+          if (item.event.wsdc) wsdcCount++;
+          else if (isProEvent(item.event)) proCount++;
+          else regionalCount++;
+        }
+        return {
+          ...group,
+          items,
+          wsdcCount,
+          proCount,
+          regionalCount,
+          conflictCount: items.length,
+        };
+      })
+      .filter((g): g is NonNullable<typeof g> => g !== null);
+  }, [allMonthGroups, onlyConflicts]);
+
+  const displayedItemCount = useMemo(
+    () => monthGroups.reduce((sum, g) => sum + g.items.length, 0),
     [monthGroups],
+  );
+
+  const conflictMonthCount = useMemo(
+    () => allMonthGroups.reduce((sum, g) => sum + (g.conflictCount > 0 ? 1 : 0), 0),
+    [allMonthGroups],
   );
 
   return (
     <div id="wsdc-pro-timeline" class="space-y-5">
-      {/* Kompakte Timeline-Leiste: Zusammenfassung, Jahres-Auswahl, Serien-Toggle & Monats-Sprungmarken */}
+      {/* Kompakte Timeline-Leiste: Zusammenfassung, Konflikt-Filter, Jahres-Auswahl & Monats-Sprungmarken */}
       <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 px-4 sm:px-5 py-3.5 sm:py-4 shadow-sm space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2.5 text-xs">
           <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-wcsNavy-600 dark:text-slate-400">
             <span id="timeline-result-summary" class="font-extrabold text-wcsNavy-900 dark:text-white">
               {loading
                 ? 'Lade...'
-                : `${prepared.items.length} ${
-                    prepared.items.length === 1 ? 'Termin' : 'Termine'
+                : `${displayedItemCount} ${
+                    displayedItemCount === 1 ? 'Termin' : 'Termine'
                   } in ${monthGroups.length} ${monthGroups.length === 1 ? 'Monat' : 'Monaten'}`}
             </span>
-            {!loading && conflictMonthCount > 0 && (
+            {!loading && conflictMonthCount > 0 && !onlyConflicts && (
               <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 dark:text-amber-300">
                 <span aria-hidden="true">⚡</span>
                 <span>
@@ -195,6 +232,32 @@ export function YearTimeline({
                       })`}
                 </button>
               )}
+
+            {/* Nur Konflikte Pill */}
+            <button
+              type="button"
+              id="timeline-conflicts-only-toggle"
+              aria-pressed={onlyConflicts}
+              title="Zeigt ausschließlich Termine mit zeitlicher Überschneidung an"
+              onClick={() => {
+                const next = !onlyConflicts;
+                setOnlyConflicts(next);
+                trackUmamiEvent('Timeline: Konflikte', { aktiv: next ? 'ja' : 'nein' });
+              }}
+              class={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-bold border transition-colors cursor-pointer ${
+                onlyConflicts
+                  ? 'bg-amber-500 text-white border-amber-500 shadow-xs'
+                  : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300 hover:border-amber-500/60 hover:text-amber-700 dark:hover:text-amber-300'
+              }`}
+            >
+              <span aria-hidden="true">⚡</span>
+              <span>Nur Konflikte</span>
+              {!loading && (
+                <span class={onlyConflicts ? 'opacity-90' : 'opacity-65'}>
+                  ({totalConflictCount})
+                </span>
+              )}
+            </button>
 
             {/* Jahres-Pills */}
             {availableYears.length > 1 && (
@@ -278,23 +341,39 @@ export function YearTimeline({
       ) : monthGroups.length === 0 ? (
         <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-8 text-center space-y-2">
           <p class="text-sm font-bold text-wcsNavy-900 dark:text-white">
-            Keine datierten Termine für diese Filterauswahl gefunden.
+            {onlyConflicts && allMonthGroups.length > 0
+              ? 'Keine Termin-Überschneidungen in dieser Auswahl.'
+              : 'Keine datierten Termine für diese Filterauswahl gefunden.'}
           </p>
           <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
-            Passe oben die Filter an oder schalte WSDC-Festivals bzw. Pro-Events hinzu.
+            {onlyConflicts && allMonthGroups.length > 0
+              ? 'Alle Termine in der aktuellen Auswahl liegen überschneidungsfrei.'
+              : 'Passe oben die Filter an oder schalte WSDC-Festivals bzw. Pro-Events hinzu.'}
           </p>
-          {onResetFilters && (
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedYear('all');
-                onResetFilters();
-              }}
-              class="mt-2 inline-flex items-center px-3.5 py-1.5 rounded-xl text-xs font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white transition-colors cursor-pointer"
-            >
-              Filter zurücksetzen
-            </button>
-          )}
+          <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+            {onlyConflicts && allMonthGroups.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setOnlyConflicts(false)}
+                class="inline-flex items-center px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white transition-colors cursor-pointer"
+              >
+                Alle Termine anzeigen
+              </button>
+            )}
+            {onResetFilters && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedYear('all');
+                  setOnlyConflicts(false);
+                  onResetFilters();
+                }}
+                class="inline-flex items-center px-3.5 py-1.5 rounded-xl text-xs font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white transition-colors cursor-pointer"
+              >
+                Filter zurücksetzen
+              </button>
+            )}
+          </div>
         </div>
       ) : (
         <div class="space-y-6">

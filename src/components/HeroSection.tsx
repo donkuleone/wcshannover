@@ -142,8 +142,8 @@ export function HeroSection({
 
   const isHighlightsCardExpanded = citiesExpanded || descExpanded;
   const highlightsCardHeightClass = isHighlightsCardExpanded
-    ? 'min-h-[clamp(29rem,62svh,35rem)] lg:min-h-[clamp(30rem,calc(100svh-9rem),42rem)]'
-    : 'h-[clamp(29rem,62svh,35rem)] lg:h-[clamp(30rem,calc(100svh-9rem),42rem)]';
+    ? 'min-h-[clamp(33rem,68svh,38rem)] lg:min-h-[clamp(30rem,calc(100svh-8.5rem),56rem)]'
+    : 'h-[clamp(33rem,68svh,38rem)] lg:h-[clamp(30rem,calc(100svh-8.5rem),56rem)]';
 
   return (
     <section
@@ -153,7 +153,7 @@ export function HeroSection({
       <div class="pointer-events-none absolute -top-24 -left-24 w-80 h-80 rounded-full bg-wcsPink-500/25 dark:bg-wcsPink-500/20 blur-3xl" />
       <div class="pointer-events-none absolute -bottom-24 right-0 w-96 h-96 rounded-full bg-wcsNavy-300/35 dark:bg-wcsNavy-500/25 blur-3xl" />
 
-      <div class="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-7">
+      <div class="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 lg:py-6">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           {/* Linke Spalte: Logo, Titel & Community-Buttons */}
           <div class="lg:col-span-7 space-y-6">

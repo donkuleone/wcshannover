@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { buildGoogleMapsDirectionsUrl, buildGoogleMapsPlaceUrl } from '../lib/calendar.ts';
 import { CATEGORY_COLORS } from '../lib/config.ts';
@@ -69,7 +69,7 @@ function HighlightGeoActions({ ev }: { ev: WcsEvent }) {
   const mapsPlaceUrl = buildGoogleMapsPlaceUrl(ev);
   const mapsDirUrl = buildGoogleMapsDirectionsUrl(ev);
   const pillClass =
-    'inline-flex items-center px-1.5 py-0.5 rounded-md bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-[11px] font-semibold text-wcsNavy-700 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors';
+    'inline-flex items-center px-1.5 py-0.5 rounded-md bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-[11px] sm:text-xs font-semibold text-wcsNavy-700 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors';
 
   return (
     <span class="inline-flex flex-wrap items-center gap-1 align-middle">
@@ -107,7 +107,7 @@ function WhereWho({ ev, stacked = false }: { ev: WcsEvent; stacked?: boolean }) 
   const parts = [ev.ort, ev.veranstalter].filter(Boolean);
   if (stacked) {
     return (
-      <div class="text-[11px] text-wcsNavy-700 dark:text-slate-300 space-y-1">
+      <div class="text-[11px] sm:text-[13px] text-wcsNavy-700 dark:text-slate-300 space-y-1">
         {ev.ort ? (
           <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span class="inline-flex items-start gap-1 min-w-0">
@@ -127,7 +127,7 @@ function WhereWho({ ev, stacked = false }: { ev: WcsEvent; stacked?: boolean }) 
   }
   if (parts.length === 0) return <HighlightGeoActions ev={ev} />;
   return (
-    <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-wcsNavy-700 dark:text-slate-300 leading-snug">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] sm:text-xs text-wcsNavy-700 dark:text-slate-300 leading-snug">
       <span class="break-words">📍 {parts.join(' · ')}</span>
       <HighlightGeoActions ev={ev} />
     </div>
@@ -149,13 +149,13 @@ function ActionRow({
   return (
     <div
       data-hero-action-row="true"
-      class="flex flex-wrap items-center justify-end gap-1.5 pt-1 text-[11px] font-semibold"
+      class="flex flex-wrap items-center justify-end gap-1.5 pt-1 text-[11px] sm:text-xs font-semibold"
     >
       <button
         type="button"
         data-hero-calendar-btn="true"
         onClick={(e) => onOpenCalendarMenu(ev, 'Highlight', e.currentTarget)}
-        class="calendar-menu-btn inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 transition-colors cursor-pointer"
+        class="calendar-menu-btn inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 transition-colors cursor-pointer"
       >
         <span>Zum Kalender</span>
         <span class="wcs-cal-chevron text-[10px]">▾</span>
@@ -178,7 +178,7 @@ function ActionRow({
           rel="noopener noreferrer"
           data-hero-website-link="true"
           onClick={() => track('website')}
-          class="inline-flex items-center px-2 py-1 rounded-lg border border-wcsNavy-200 dark:border-slate-600 bg-wcsNavy-50 dark:bg-wcsNavy-800 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 transition-colors"
+          class="inline-flex items-center px-2.5 py-1 rounded-lg border border-wcsNavy-200 dark:border-slate-600 bg-wcsNavy-50 dark:bg-wcsNavy-800 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 transition-colors"
         >
           Website ↗
         </a>
@@ -189,7 +189,7 @@ function ActionRow({
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => track('anmeldung')}
-          class="inline-flex items-center px-2 py-1 rounded-lg border border-transparent bg-wcsPink-500 hover:bg-wcsPink-600 text-white transition-colors"
+          class="inline-flex items-center px-2.5 py-1 rounded-lg border border-transparent bg-wcsPink-500 hover:bg-wcsPink-600 text-white transition-colors"
         >
           {getRegistrationLinkLabel(links.anmeldung)} ↗
         </a>
@@ -228,7 +228,7 @@ function DetailCard({
   const descContainerRef = useRef<HTMLDivElement>(null);
   const descRef = useRef<HTMLParagraphElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const container = descContainerRef.current;
     const el = descRef.current;
     if (!container || !el || descExpanded || lockClamp || typeof window === 'undefined') return;
@@ -240,9 +240,9 @@ function DetailCard({
       if (containerHeight <= 0) return;
       const computed = window.getComputedStyle(el);
       const parsedLh = Number.parseFloat(computed.lineHeight);
-      const lineHeight = Number.isFinite(parsedLh) && parsedLh > 0 ? parsedLh : 16.5;
-      // 22 px Puffer für optionalen „Mehr anzeigen“-Button inkl. Abstand
-      const availableForDesc = containerHeight - 22;
+      const lineHeight = Number.isFinite(parsedLh) && parsedLh > 0 ? parsedLh : 20;
+      // 24 px Puffer für optionalen „Mehr anzeigen“-Button inkl. Abstand
+      const availableForDesc = containerHeight - 24;
       const nextLines = Math.max(3, Math.floor(availableForDesc / lineHeight));
       setMaxLines((prev) => (prev === nextLines ? prev : nextLines));
     };
@@ -305,16 +305,16 @@ function DetailCard({
   };
 
   return (
-    <div class="flex-1 min-h-0 flex flex-col gap-2 rounded-2xl bg-wcsNavy-100/75 dark:bg-wcsNavy-900/80 border border-wcsNavy-200/80 dark:border-slate-700/70 p-3.5">
+    <div class="flex-1 min-h-0 flex flex-col gap-2 sm:gap-2.5 rounded-2xl bg-wcsNavy-100/75 dark:bg-wcsNavy-900/80 border border-wcsNavy-200/80 dark:border-slate-700/70 p-3.5 sm:p-4">
       <div class="flex items-center justify-between gap-2 shrink-0">
         <CategoryBadge ev={ev} />
-        <span class="text-[11px] font-semibold text-wcsNavy-500 dark:text-slate-400 text-right">
+        <span class="text-[11px] sm:text-xs font-semibold text-wcsNavy-500 dark:text-slate-400 text-right">
           {formatEventDateDisplay(ev)}
           {ev.uhrzeit ? ` · ${ev.uhrzeit}` : ''}
         </span>
       </div>
       <h3
-        class={`${big ? 'text-sm sm:text-base' : 'text-xs sm:text-sm'} font-bold text-wcsNavy-900 dark:text-white leading-snug shrink-0`}
+        class={`${big ? 'text-sm sm:text-[17px]' : 'text-xs sm:text-sm'} font-bold text-wcsNavy-900 dark:text-white leading-snug shrink-0`}
       >
         {detailPath ? (
           <a
@@ -339,14 +339,16 @@ function DetailCard({
         <WhereWho ev={ev} stacked={big} />
       </div>
       {big && ev.preis && (
-        <p class="text-[11px] text-wcsNavy-700 dark:text-slate-300 shrink-0">💶 {ev.preis}</p>
+        <p class="text-[11px] sm:text-[13px] text-wcsNavy-700 dark:text-slate-300 shrink-0">
+          💶 {ev.preis}
+        </p>
       )}
       {big && ev.beschreibung && (
         <div
           ref={descContainerRef}
           class={
             descExpanded
-              ? 'space-y-1 shrink-0'
+              ? 'space-y-1.5 shrink-0'
               : 'flex-1 min-h-0 overflow-hidden flex flex-col gap-1'
           }
         >
@@ -354,7 +356,7 @@ function DetailCard({
             ref={descRef}
             data-hero-desc="true"
             data-hero-max-lines={String(maxLines)}
-            class={`text-[11px] text-wcsNavy-500 dark:text-slate-400 ${
+            class={`text-[11px] sm:text-[13px] leading-snug sm:leading-relaxed text-wcsNavy-600 dark:text-slate-300 ${
               descExpanded ? 'whitespace-pre-line' : ''
             }`}
             style={
@@ -376,7 +378,7 @@ function DetailCard({
                 type="button"
                 data-hero-desc-toggle="true"
                 onClick={handleToggleDesc}
-                class="text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
+                class="text-[11px] sm:text-xs font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
               >
                 {descExpanded ? 'Weniger anzeigen' : 'Mehr anzeigen'}
               </button>

@@ -24,11 +24,6 @@ import {
   type FilterState,
 } from '../lib/filter.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
-import {
-  DEFAULT_TIMELINE_FILTER,
-  readTimelineFilterFromSearch,
-  type TimelineFilterState,
-} from '../lib/timeline.ts';
 import type { EventsPayload, WcsEvent } from '../lib/types.ts';
 import {
   buildFilterSearch,
@@ -39,6 +34,7 @@ export type PlannerViewMode = 'calendar' | 'timeline' | 'map';
 
 interface PlannerPageProps {
   initialView: PlannerViewMode;
+  defaultFilter?: Partial<FilterState>;
 }
 
 const VIEW_META: Record<
@@ -51,27 +47,27 @@ const VIEW_META: Record<
     subscribePosition: string;
   }
 > = {
-  calendar: {
-    breadcrumb: 'Monatskalender',
-    heading: 'West Coast Swing Monatskalender & Terminplanung',
+  timeline: {
+    breadcrumb: 'Kombi-Planer',
+    heading: 'West Coast Swing Kombi-Planer',
     description:
-      'Behalte Partys, Kurse, Workshops und WSDC-Festivals im großen Monatsraster im Blick – oder wechsle oben direkt zur Jahres-Timeline und Event-Karte.',
+      'Alle regionalen Termine, Pro-Workshops und WSDC-Festivals auf einen Blick – mit Monats-Timeline, Überschneidungs-Check, Monatskalender und Event-Karte.',
     subscribeButtonId: 'kalender-hero-subscribe-btn',
     subscribePosition: 'Kalender-Hero',
   },
-  timeline: {
-    breadcrumb: 'WSDC & Pro-Events',
-    heading: 'WSDC-Festivals & Pro-Workshops Jahresübersicht',
+  calendar: {
+    breadcrumb: 'Kombi-Planer',
+    heading: 'West Coast Swing Monatskalender & Terminplanung',
     description:
-      'Alle kommenden WSDC-Registry-Events in Deutschland, DACH & Europa sowie kuratierte West-Coast-Swing-Pro-Workshops kompakt nach Monaten – mit Länderflagge und Überschneidungs-Check.',
-    subscribeButtonId: 'wsdc-hero-subscribe-btn',
-    subscribePosition: 'WSDC-Hero',
+      'Behalte Partys, Kurse, Workshops, Pro-Events und WSDC-Festivals im großen Monatsraster im Blick – oder wechsle oben direkt zu Timeline und Karte.',
+    subscribeButtonId: 'kalender-hero-subscribe-btn',
+    subscribePosition: 'Kalender-Hero',
   },
   map: {
-    breadcrumb: 'Event-Karte',
+    breadcrumb: 'Kombi-Planer',
     heading: 'West Coast Swing Event-Karte & Umkreisplanung',
     description:
-      'Plane Partys, Kurse, Workshops und WSDC-Festivals nach Entfernung ab Hannover – mit interaktivem Umkreis-Radius, Google-Maps-Route und direktem Wechsel zu Kalender & Jahres-Timeline.',
+      'Plane Partys, Kurse, Workshops, Pro-Events und WSDC-Festivals nach Entfernung ab Hannover – mit interaktivem Umkreis-Radius und Google-Maps-Route.',
     subscribeButtonId: 'karte-hero-subscribe-btn',
     subscribePosition: 'Karte-Hero',
   },
@@ -86,7 +82,28 @@ function readInitialPlannerView(fallback: PlannerViewMode): PlannerViewMode {
   return fallback;
 }
 
-export function PlannerPage({ initialView }: PlannerPageProps) {
+function readInitialPlannerFilter(defaultFilter?: Partial<FilterState>): FilterState {
+  const base: FilterState = { ...RESET_FILTER_STATE, ...(defaultFilter ?? {}) };
+  if (typeof window === 'undefined') return base;
+  const search = window.location.search;
+  const params = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);
+  const hasExplicitFilterParams = [
+    'city',
+    'wsdcCity',
+    'proCity',
+    'cat',
+    'wsdc',
+    'wsdcRegion',
+    'pro',
+    'radius',
+    'club',
+    'q',
+    'date',
+  ].some((key) => params.has(key));
+  return hasExplicitFilterParams ? readFilterStateFromSearch(search) : base;
+}
+
+export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
   const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
   const [payload, setPayload] = useState<EventsPayload | null>(null);
   const [loading, setLoading] = useState(true);
@@ -95,15 +112,8 @@ export function PlannerPage({ initialView }: PlannerPageProps) {
   const [viewMode, setViewMode] = useState<PlannerViewMode>(() =>
     readInitialPlannerView(initialView),
   );
-  const [timelineFilter, setTimelineFilter] = useState<TimelineFilterState>(() =>
-    typeof window !== 'undefined'
-      ? readTimelineFilterFromSearch(window.location.search)
-      : DEFAULT_TIMELINE_FILTER,
-  );
   const [filterState, setFilterState] = useState<FilterState>(() =>
-    typeof window !== 'undefined'
-      ? readFilterStateFromSearch(window.location.search)
-      : RESET_FILTER_STATE,
+    readInitialPlannerFilter(defaultFilter),
   );
   const [calendarMenu, setCalendarMenu] = useState<ActiveCalendarMenu | null>(null);
   const [hoveredEventId, setHoveredEventId] = useState<string | null>(null);
@@ -122,38 +132,18 @@ export function PlannerPage({ initialView }: PlannerPageProps) {
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-
-    let params: URLSearchParams;
-    if (viewMode === 'timeline') {
-      params = new URLSearchParams();
-      if (viewMode !== initialView) params.set('view', 'timeline');
-      if (timelineFilter.type !== DEFAULT_TIMELINE_FILTER.type) {
-        params.set('type', timelineFilter.type);
-      }
-      if (timelineFilter.region !== DEFAULT_TIMELINE_FILTER.region) {
-        params.set('region', timelineFilter.region);
-      }
-      if (timelineFilter.year !== 'all') {
-        params.set('year', String(timelineFilter.year));
-      }
-      if (timelineFilter.search.trim()) {
-        params.set('q', timelineFilter.search.trim());
-      }
-    } else {
-      const filterQs = buildFilterSearch(filterState);
-      params = new URLSearchParams(filterQs.startsWith('?') ? filterQs.slice(1) : filterQs);
-      if (viewMode !== initialView) {
-        params.set('view', viewMode);
-      }
+    const filterQs = buildFilterSearch(filterState);
+    const params = new URLSearchParams(filterQs.startsWith('?') ? filterQs.slice(1) : filterQs);
+    if (viewMode !== initialView) {
+      params.set('view', viewMode);
     }
-
     const qs = params.toString();
     const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`;
     const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
     if (nextUrl !== currentUrl) {
       window.history.replaceState(null, '', nextUrl);
     }
-  }, [viewMode, initialView, filterState, timelineFilter]);
+  }, [viewMode, initialView, filterState]);
 
   useEffect(() => {
     let active = true;
@@ -319,7 +309,7 @@ export function PlannerPage({ initialView }: PlannerPageProps) {
           </div>
         </section>
 
-        {/* Integrierter 3-Tab-Planer: Monatskalender | Jahres-Timeline | Event-Karte */}
+        {/* Integrierter 3-Tab-Planer mit einheitlicher Filterleiste über alle Tabs */}
         <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div
@@ -336,7 +326,7 @@ export function PlannerPage({ initialView }: PlannerPageProps) {
                 onClick={() => handleSwitchView('timeline')}
                 class={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                   viewMode === 'timeline'
-                    ? 'bg-violet-600 text-white shadow-xs'
+                    ? 'bg-wcsPink-500 text-white shadow-xs'
                     : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-900'
                 }`}
               >
@@ -373,150 +363,109 @@ export function PlannerPage({ initialView }: PlannerPageProps) {
             </div>
           </div>
 
-          {viewMode === 'timeline' ? (
-            loadError ? (
-              <div class="rounded-2xl bg-red-500/10 border border-red-400/40 p-4 text-sm text-red-700 dark:text-red-300">
-                Konnte <code>/data/events.json</code> nicht laden: {loadError}
-              </div>
-            ) : (
-              <div class="space-y-8">
-                <YearTimeline
-                  events={events}
-                  loading={loading}
-                  filter={timelineFilter}
-                  onChangeFilter={setTimelineFilter}
-                  onOpenCalendarMenu={handleOpenCalendarMenu}
-                  onOpenSubscribeModal={() => setSubscribeModalOpen(true)}
-                />
+          {/* Gemeinsame Filterleiste für Timeline, Kalender & Karte */}
+          <EventsFilterBar
+            events={events}
+            filteredEvents={filteredEvents}
+            state={filterState}
+            loading={loading}
+            onUpdateState={updateFilterState}
+            onResetFilters={resetFilters}
+            onOpenSubmitModal={() => setSubmitModalOpen(true)}
+            onOpenSubscribeModal={() => setSubscribeModalOpen(true)}
+            hideOrganizersLink
+          />
 
-                {/* Einordnung WSDC vs. Pro-Events */}
-                <div class="rounded-2xl bg-wcsNavy-150/85 dark:bg-wcsNavy-800/70 border border-wcsNavy-200 dark:border-slate-700/80 border-l-4 border-l-wcsPink-500 px-4 py-3.5 text-xs text-wcsNavy-700 dark:text-slate-300 leading-relaxed space-y-1.5">
-                  <p>
-                    <strong class="font-semibold text-wcsNavy-900 dark:text-white">
-                      ★ WSDC-Festivals
-                    </strong>{' '}
-                    sind offiziell beim World Swing Dance Council akkreditierte Mehrtages-Events mit
-                    Workshops, Partys und Punkte-Turnieren (Jack &amp; Jill).{' '}
-                    <strong class="font-semibold text-wcsNavy-900 dark:text-white">
-                      ★ Pro-Events
-                    </strong>{' '}
-                    sind redaktionell geprüfte West-Coast-Swing-Workshops, Intensives und Weekender
-                    in Deutschland mit Gast-Trainer:innen mindestens ab WSDC Advanced, All-Star oder
-                    Champion.
-                  </p>
-                  <p>
-                    Fehlt ein Pro-Workshop in Deutschland oder hat sich ein Termin geändert? Melde
-                    es gerne über{' '}
-                    <button
-                      type="button"
-                      onClick={() => setSubmitModalOpen(true)}
-                      class="font-semibold text-wcsPink-600 dark:text-wcsPink-400 underline hover:no-underline cursor-pointer"
-                    >
-                      „Veranstaltung melden“
-                    </button>
-                    .
-                  </p>
-                </div>
-              </div>
-            )
+          {loadError ? (
+            <div class="rounded-2xl bg-red-500/10 border border-red-400/40 p-4 text-sm text-red-700 dark:text-red-300">
+              Konnte <code>/data/events.json</code> nicht laden: {loadError}
+            </div>
+          ) : viewMode === 'timeline' ? (
+            <YearTimeline
+              events={filteredEvents}
+              loading={loading}
+              onOpenCalendarMenu={handleOpenCalendarMenu}
+              onFocusOnMap={handleFocusOnMap}
+              onResetFilters={resetFilters}
+            />
           ) : (
             <>
-              <EventsFilterBar
-                events={events}
-                filteredEvents={filteredEvents}
-                state={filterState}
-                loading={loading}
-                onUpdateState={updateFilterState}
-                onResetFilters={resetFilters}
-                onOpenSubmitModal={() => setSubmitModalOpen(true)}
-                onOpenSubscribeModal={() => setSubscribeModalOpen(true)}
-                hideOrganizersLink
-              />
-
-              {loadError ? (
-                <div class="rounded-2xl bg-red-500/10 border border-red-400/40 p-4 text-sm text-red-700 dark:text-red-300">
-                  Konnte <code>/data/events.json</code> nicht laden: {loadError}
-                </div>
+              {viewMode === 'calendar' ? (
+                <MonthCalendar
+                  events={calendarEvents}
+                  selectedDate={filterState.selectedDate}
+                  onSelectDate={(iso) => updateFilterState({ selectedDate: iso })}
+                  loading={loading}
+                  standalone
+                  onOpenCalendarMenu={handleOpenCalendarMenu}
+                  onCloseCalendarMenu={handleCloseCalendarMenu}
+                  onFocusOnMap={handleFocusOnMap}
+                  onOpenSubscribeModal={() => setSubscribeModalOpen(true)}
+                  onApplyDateToList={(iso) => {
+                    updateFilterState({ selectedDate: iso });
+                    document.getElementById('kalender-trefferliste')?.scrollIntoView({
+                      behavior: 'smooth',
+                      block: 'start',
+                    });
+                  }}
+                />
               ) : (
-                <>
-                  {viewMode === 'calendar' ? (
-                    <MonthCalendar
-                      events={calendarEvents}
-                      selectedDate={filterState.selectedDate}
-                      onSelectDate={(iso) => updateFilterState({ selectedDate: iso })}
-                      loading={loading}
-                      standalone
-                      onOpenCalendarMenu={handleOpenCalendarMenu}
-                      onCloseCalendarMenu={handleCloseCalendarMenu}
-                      onFocusOnMap={handleFocusOnMap}
-                      onOpenSubscribeModal={() => setSubscribeModalOpen(true)}
-                      onApplyDateToList={(iso) => {
-                        updateFilterState({ selectedDate: iso });
-                        document.getElementById('kalender-trefferliste')?.scrollIntoView({
-                          behavior: 'smooth',
-                          block: 'start',
-                        });
-                      }}
-                    />
-                  ) : (
-                    <EventMap
-                      events={events}
-                      filteredEvents={filteredEvents}
-                      filterState={filterState}
-                      loading={loading}
-                      isVisible
-                      standalone
-                      hoveredEventId={hoveredEventId}
-                      focusRequest={mapFocusRequest}
-                      onOpenCalendarMenu={handleOpenCalendarMenu}
-                      onCloseCalendarMenu={handleCloseCalendarMenu}
-                    />
-                  )}
-
-                  <div id="kalender-trefferliste" class="space-y-3 pt-2 scroll-mt-24">
-                    <div class="flex flex-wrap items-center justify-between gap-2 px-1">
-                      <h2 class="text-base sm:text-lg font-extrabold text-wcsNavy-900 dark:text-white">
-                        {loading
-                          ? 'Lade...'
-                          : `${filteredEvents.length} ${
-                              filteredEvents.length === 1 ? 'Veranstaltung' : 'Veranstaltungen'
-                            }${viewMode === 'map' ? ' in dieser Kartenauswahl' : ''}`}
-                        {filterState.selectedDate && (
-                          <span class="ml-2 text-sm font-semibold text-wcsPink-600 dark:text-wcsPink-400">
-                            · Tag: {formatDateDe(filterState.selectedDate)}
-                          </span>
-                        )}
-                      </h2>
-                      <a
-                        href="/#veranstaltungen"
-                        class="text-xs font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
-                      >
-                        Zur vollständigen Übersicht →
-                      </a>
-                    </div>
-
-                    {!loading && filteredEvents.length > 0 && (
-                      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-                        {filteredEvents.map((ev) => (
-                          <EventCard
-                            key={ev.id}
-                            event={ev}
-                            allEvents={events}
-                            isHighlighted={false}
-                            isOverlayWsdc={filterState.wsdcMode === 'include' && ev.wsdc}
-                            isOverlayProWorkshop={
-                              filterState.proWorkshopMode === 'include' && isProEvent(ev)
-                            }
-                            onOpenCalendarMenu={handleOpenCalendarMenu}
-                            onFocusOnMap={handleFocusOnMap}
-                            onHoverEvent={viewMode === 'map' ? setHoveredEventId : undefined}
-                          />
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </>
+                <EventMap
+                  events={events}
+                  filteredEvents={filteredEvents}
+                  filterState={filterState}
+                  loading={loading}
+                  isVisible
+                  standalone
+                  hoveredEventId={hoveredEventId}
+                  focusRequest={mapFocusRequest}
+                  onOpenCalendarMenu={handleOpenCalendarMenu}
+                  onCloseCalendarMenu={handleCloseCalendarMenu}
+                />
               )}
+
+              <div id="kalender-trefferliste" class="space-y-3 pt-2 scroll-mt-24">
+                <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+                  <h2 class="text-base sm:text-lg font-extrabold text-wcsNavy-900 dark:text-white">
+                    {loading
+                      ? 'Lade...'
+                      : `${filteredEvents.length} ${
+                          filteredEvents.length === 1 ? 'Veranstaltung' : 'Veranstaltungen'
+                        }${viewMode === 'map' ? ' in dieser Kartenauswahl' : ''}`}
+                    {filterState.selectedDate && (
+                      <span class="ml-2 text-sm font-semibold text-wcsPink-600 dark:text-wcsPink-400">
+                        · Tag: {formatDateDe(filterState.selectedDate)}
+                      </span>
+                    )}
+                  </h2>
+                  <a
+                    href="/#veranstaltungen"
+                    class="text-xs font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
+                  >
+                    Zur vollständigen Übersicht →
+                  </a>
+                </div>
+
+                {!loading && filteredEvents.length > 0 && (
+                  <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                    {filteredEvents.map((ev) => (
+                      <EventCard
+                        key={ev.id}
+                        event={ev}
+                        allEvents={events}
+                        isHighlighted={false}
+                        isOverlayWsdc={filterState.wsdcMode === 'include' && ev.wsdc}
+                        isOverlayProWorkshop={
+                          filterState.proWorkshopMode === 'include' && isProEvent(ev)
+                        }
+                        onOpenCalendarMenu={handleOpenCalendarMenu}
+                        onFocusOnMap={handleFocusOnMap}
+                        onHoverEvent={viewMode === 'map' ? setHoveredEventId : undefined}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
             </>
           )}
         </section>

@@ -171,4 +171,47 @@ describe('timeline helpers', () => {
     expect(buildTimelineSearch(DEFAULT_TIMELINE_FILTER)).toBe('');
     expect(readTimelineFilterFromSearch('')).toEqual(DEFAULT_TIMELINE_FILTER);
   });
+
+  it('ignores parent-child pairs in conflict detection and distinguishes weekday vs weekend conflicts', () => {
+    const parentWorkshop = makeEvent({
+      id: 'ws-1',
+      titel: 'Hannover Pro Weekend',
+      datum: '2027-02-13',
+      endDatum: '2027-02-14',
+      wsdc: false,
+      pro: true,
+    });
+    const childParty = makeEvent({
+      id: 'party-1',
+      titel: 'Hannover Samstagsparty',
+      datum: '2027-02-13',
+      endDatum: '',
+      parentId: 'ws-1',
+      wsdc: false,
+      pro: false,
+      kategorie: 'party',
+    });
+    const weekdayA = makeEvent({
+      id: 'wed-1',
+      titel: 'Mittwochs-Social A',
+      datum: '2027-02-17',
+      endDatum: '',
+      wsdc: false,
+      pro: false,
+    });
+    const weekdayB = makeEvent({
+      id: 'wed-2',
+      titel: 'Mittwochs-Social B',
+      datum: '2027-02-17',
+      endDatum: '',
+      wsdc: false,
+      pro: false,
+    });
+
+    const conflicts = detectTimelineConflicts([parentWorkshop, childParty, weekdayA, weekdayB]);
+    expect(conflicts.has('ws-1')).toBe(false);
+    expect(conflicts.has('party-1')).toBe(false);
+    expect(conflicts.get('wed-1')?.sameWeekend).toBe(false);
+    expect(conflicts.get('wed-1')?.peers.map((p) => p.id)).toEqual(['wed-2']);
+  });
 });

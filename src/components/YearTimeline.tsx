@@ -1,35 +1,60 @@
-import { useMemo } from 'preact/hooks';
+import { useMemo, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { getEventLinks, getRegistrationLinkLabel } from '../lib/events.ts';
 import { isProEvent } from '../lib/filter.ts';
 import { formatRadiusKm } from '../lib/geo.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
 import {
-  DEFAULT_TIMELINE_FILTER,
-  filterTimelineEvents,
-  getAvailableTimelineYears,
-  getTimelineFacetCounts,
+  getTimelineYearsFromEvents,
   groupTimelineEventsByMonth,
-  type TimelineFilterState,
-  type TimelineTypeFilter,
+  prepareTimelineEvents,
 } from '../lib/timeline.ts';
 import {
   classifyTicketStatus,
   parseTrainerList,
   type TicketStatusTone,
 } from '../lib/travel.ts';
-import type { WcsEvent, WsdcRegion } from '../lib/types.ts';
+import type { EventCategory, WcsEvent } from '../lib/types.ts';
 import type { CalendarArea } from './CalendarExportMenu.tsx';
 
 interface YearTimelineProps {
   events: readonly WcsEvent[];
   loading: boolean;
-  filter: TimelineFilterState;
-  onChangeFilter: (next: TimelineFilterState) => void;
   onOpenCalendarMenu: (event: WcsEvent, area: CalendarArea, anchorEl: HTMLElement) => void;
-  onOpenSubscribeModal?: () => void;
-  compactHeader?: boolean;
+  onFocusOnMap?: (event: WcsEvent) => void;
+  onResetFilters?: () => void;
 }
+
+const CATEGORY_META: Record<
+  EventCategory,
+  { label: string; badgeClass: string; borderClass: string }
+> = {
+  party: {
+    label: 'Party',
+    badgeClass: 'bg-wcsPink-500 text-white',
+    borderClass: 'border-l-wcsPink-500',
+  },
+  kurs: {
+    label: 'Kurs',
+    badgeClass: 'bg-sky-500 text-white',
+    borderClass: 'border-l-sky-500',
+  },
+  workshop: {
+    label: 'Workshop',
+    badgeClass: 'bg-amber-500 text-white',
+    borderClass: 'border-l-amber-500',
+  },
+  festival: {
+    label: 'Festival',
+    badgeClass: 'bg-indigo-600 text-white',
+    borderClass: 'border-l-indigo-600',
+  },
+  sonstiges: {
+    label: 'Sonstiges',
+    badgeClass: 'bg-emerald-500 text-white',
+    borderClass: 'border-l-emerald-500',
+  },
+};
 
 function getTicketStatusClasses(tone: TicketStatusTone): string {
   if (tone === 'positive') {
@@ -44,155 +69,108 @@ function getTicketStatusClasses(tone: TicketStatusTone): string {
   return 'bg-wcsNavy-150 dark:bg-wcsNavy-900 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700';
 }
 
+function getTimelineEventVisual(ev: WcsEvent): {
+  label: string;
+  badgeClass: string;
+  borderClass: string;
+} {
+  if (ev.wsdc) {
+    return {
+      label: '★ WSDC',
+      badgeClass: 'bg-violet-600 text-white',
+      borderClass: 'border-l-violet-600',
+    };
+  }
+  if (isProEvent(ev)) {
+    return {
+      label: '★ Pro-Event',
+      badgeClass: 'bg-teal-600 text-white',
+      borderClass: 'border-l-teal-600',
+    };
+  }
+  return CATEGORY_META[ev.kategorie] ?? CATEGORY_META.sonstiges;
+}
+
 export function YearTimeline({
   events,
   loading,
-  filter,
-  onChangeFilter,
   onOpenCalendarMenu,
-  onOpenSubscribeModal,
-  compactHeader = false,
+  onFocusOnMap,
+  onResetFilters,
 }: YearTimelineProps) {
+  const [selectedYear, setSelectedYear] = useState<number | 'all'>('all');
+  const [includeRecurring, setIncludeRecurring] = useState(false);
+
   const availableYears = useMemo(
-    () => getAvailableTimelineYears(events, filter.region, filter.type),
-    [events, filter.region, filter.type],
+    () => getTimelineYearsFromEvents(events, includeRecurring),
+    [events, includeRecurring],
   );
 
-  const effectiveFilter = useMemo<TimelineFilterState>(() => {
-    if (filter.year !== 'all' && availableYears.length > 0 && !availableYears.includes(filter.year)) {
-      return { ...filter, year: 'all' };
+  const effectiveYear = useMemo<number | 'all'>(() => {
+    if (selectedYear !== 'all' && availableYears.length > 0 && !availableYears.includes(selectedYear)) {
+      return 'all';
     }
-    return filter;
-  }, [filter, availableYears]);
+    return selectedYear;
+  }, [selectedYear, availableYears]);
 
-  const filteredEvents = useMemo(
-    () => filterTimelineEvents(events, effectiveFilter),
-    [events, effectiveFilter],
+  const prepared = useMemo(
+    () => prepareTimelineEvents(events, { year: effectiveYear, includeRecurring }),
+    [events, effectiveYear, includeRecurring],
   );
 
   const monthGroups = useMemo(
-    () => groupTimelineEventsByMonth(filteredEvents),
-    [filteredEvents],
+    () => groupTimelineEventsByMonth(prepared.items),
+    [prepared.items],
   );
 
-  const facetCounts = useMemo(
-    () => getTimelineFacetCounts(events, effectiveFilter),
-    [events, effectiveFilter],
-  );
-
-  const totalConflicts = useMemo(
+  const conflictMonthCount = useMemo(
     () => monthGroups.reduce((sum, g) => sum + (g.conflictCount > 0 ? 1 : 0), 0),
     [monthGroups],
   );
 
-  const isDefaultFilter =
-    effectiveFilter.type === DEFAULT_TIMELINE_FILTER.type &&
-    effectiveFilter.region === DEFAULT_TIMELINE_FILTER.region &&
-    effectiveFilter.year === DEFAULT_TIMELINE_FILTER.year &&
-    !effectiveFilter.search.trim();
-
-  const updateFilter = (patch: Partial<TimelineFilterState>) => {
-    const next = { ...effectiveFilter, ...patch };
-    onChangeFilter(next);
-    trackUmamiEvent('Timeline: Filter', {
-      typ: next.type,
-      raum: next.region,
-      jahr: String(next.year),
-    });
-  };
-
-  const TYPE_OPTIONS: ReadonlyArray<{ id: TimelineTypeFilter; label: string; activeClass: string }> = [
-    {
-      id: 'all',
-      label: 'Alle',
-      activeClass: 'bg-wcsPink-500 text-white shadow-xs',
-    },
-    {
-      id: 'wsdc',
-      label: '★ WSDC',
-      activeClass: 'bg-violet-600 text-white shadow-xs',
-    },
-    {
-      id: 'pro',
-      label: '★ Pro-Events',
-      activeClass: 'bg-teal-600 text-white shadow-xs',
-    },
-  ];
-
-  const REGION_OPTIONS: ReadonlyArray<{ id: WsdcRegion; label: string }> = [
-    { id: 'de', label: '🇩🇪 DE' },
-    { id: 'dach', label: 'DACH' },
-    { id: 'eu', label: '🇪🇺 Europa' },
-  ];
-
   return (
     <div id="wsdc-pro-timeline" class="space-y-5">
-      {/* Steuerungs- & Filterleiste */}
-      <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-4 sm:p-5 shadow-sm space-y-3.5">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          {/* Typ- & Raum-Filter */}
-          <div class="flex flex-wrap items-center gap-2.5">
-            <div
-              id="timeline-type-control"
-              role="group"
-              aria-label="Event-Typ filtern"
-              class="inline-flex flex-wrap items-center rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 p-1 gap-1"
-            >
-              {TYPE_OPTIONS.map((opt) => {
-                const active = effectiveFilter.type === opt.id;
-                const count = facetCounts.byType[opt.id];
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    data-timeline-type={opt.id}
-                    aria-pressed={active}
-                    onClick={() => updateFilter({ type: opt.id })}
-                    class={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                      active
-                        ? opt.activeClass
-                        : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
-                    }`}
-                  >
-                    {opt.label}{' '}
-                    <span class={active ? 'opacity-90' : 'opacity-65'}>
-                      ({loading ? '…' : count})
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+      {/* Kompakte Timeline-Leiste: Zusammenfassung, Jahres-Auswahl, Serien-Toggle & Monats-Sprungmarken */}
+      <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 px-4 sm:px-5 py-3.5 sm:py-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2.5 text-xs">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-wcsNavy-600 dark:text-slate-400">
+            <span id="timeline-result-summary" class="font-extrabold text-wcsNavy-900 dark:text-white">
+              {loading
+                ? 'Lade...'
+                : `${prepared.items.length} ${
+                    prepared.items.length === 1 ? 'Termin' : 'Termine'
+                  } in ${monthGroups.length} ${monthGroups.length === 1 ? 'Monat' : 'Monaten'}`}
+            </span>
+            {!loading && conflictMonthCount > 0 && (
+              <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 dark:text-amber-300">
+                <span aria-hidden="true">⚡</span>
+                <span>
+                  Überschneidungen in {conflictMonthCount}{' '}
+                  {conflictMonthCount === 1 ? 'Monat' : 'Monaten'} markiert
+                </span>
+              </span>
+            )}
+          </div>
 
-            <div
-              id="timeline-region-control"
-              role="group"
-              aria-label="Region filtern"
-              class="inline-flex items-center rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 p-1 gap-1"
-            >
-              {REGION_OPTIONS.map((opt) => {
-                const active = effectiveFilter.region === opt.id;
-                const count = facetCounts.byRegion[opt.id];
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    data-timeline-region={opt.id}
-                    aria-pressed={active}
-                    onClick={() => updateFilter({ region: opt.id })}
-                    class={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                      active
-                        ? 'bg-wcsNavy-800 dark:bg-slate-100 text-white dark:text-wcsNavy-900 shadow-xs'
-                        : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
-                    }`}
-                  >
-                    {opt.label}{' '}
-                    <span class={active ? 'opacity-90' : 'opacity-65'}>
-                      ({loading ? '…' : count})
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+          <div class="flex flex-wrap items-center gap-2">
+            {/* Optionaler Toggle für wiederkehrende Kurse/Serien */}
+            {!loading && (prepared.hiddenRecurringCount > 0 || includeRecurring) && (
+              <button
+                type="button"
+                id="timeline-recurring-toggle"
+                aria-pressed={includeRecurring}
+                onClick={() => setIncludeRecurring((prev) => !prev)}
+                class={`px-2.5 py-1 rounded-xl text-[11px] font-bold border transition-colors cursor-pointer ${
+                  includeRecurring
+                    ? 'bg-sky-500/15 border-sky-500/40 text-sky-700 dark:text-sky-300'
+                    : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300 hover:border-wcsPink-500'
+                }`}
+              >
+                {includeRecurring
+                  ? '✓ Regelmäßige Kurse aktiv'
+                  : `+ Regelmäßige Kurse (${prepared.hiddenRecurringCount})`}
+              </button>
+            )}
 
             {/* Jahres-Pills */}
             {availableYears.length > 1 && (
@@ -200,15 +178,18 @@ export function YearTimeline({
                 id="timeline-year-control"
                 role="group"
                 aria-label="Jahr filtern"
-                class="inline-flex items-center rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 p-1 gap-1"
+                class="inline-flex items-center rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 p-0.5 gap-0.5"
               >
                 <button
                   type="button"
                   data-timeline-year="all"
-                  aria-pressed={effectiveFilter.year === 'all'}
-                  onClick={() => updateFilter({ year: 'all' })}
-                  class={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                    effectiveFilter.year === 'all'
+                  aria-pressed={effectiveYear === 'all'}
+                  onClick={() => {
+                    setSelectedYear('all');
+                    trackUmamiEvent('Timeline: Jahr', { jahr: 'all' });
+                  }}
+                  class={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                    effectiveYear === 'all'
                       ? 'bg-wcsPink-500 text-white shadow-xs'
                       : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
                   }`}
@@ -216,15 +197,18 @@ export function YearTimeline({
                   Alle Jahre
                 </button>
                 {availableYears.map((yr) => {
-                  const active = effectiveFilter.year === yr;
+                  const active = effectiveYear === yr;
                   return (
                     <button
                       key={yr}
                       type="button"
                       data-timeline-year={String(yr)}
                       aria-pressed={active}
-                      onClick={() => updateFilter({ year: yr })}
-                      class={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                      onClick={() => {
+                        setSelectedYear(yr);
+                        trackUmamiEvent('Timeline: Jahr', { jahr: String(yr) });
+                      }}
+                      class={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
                         active
                           ? 'bg-wcsPink-500 text-white shadow-xs'
                           : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
@@ -237,92 +221,13 @@ export function YearTimeline({
               </div>
             )}
           </div>
-
-          {/* Suche */}
-          <div class="relative w-full lg:w-64 shrink-0">
-            <input
-              id="timeline-search-input"
-              type="search"
-              value={effectiveFilter.search}
-              onInput={(e) =>
-                onChangeFilter({
-                  ...effectiveFilter,
-                  search: (e.target as HTMLInputElement).value,
-                })
-              }
-              placeholder="Event, Stadt, Land oder Pro..."
-              aria-label="Jahres-Timeline durchsuchen"
-              class="w-full pl-9 pr-3 py-2 rounded-xl text-xs font-medium bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-900 dark:text-slate-100 placeholder:text-wcsNavy-500 dark:placeholder:text-slate-500 focus:outline-none focus:border-wcsPink-500"
-            />
-            <svg
-              class="w-4 h-4 text-wcsNavy-500 dark:text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="m21 21-4.35-4.35M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z"
-              />
-            </svg>
-          </div>
-        </div>
-
-        {/* Status- & Monats-Sprungleiste */}
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-wcsNavy-200/80 dark:border-slate-700/70 text-xs">
-          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-wcsNavy-600 dark:text-slate-400">
-            <span id="timeline-result-summary" class="font-bold text-wcsNavy-900 dark:text-white">
-              {loading
-                ? 'Lade...'
-                : `${filteredEvents.length} ${
-                    filteredEvents.length === 1 ? 'Event' : 'Events'
-                  } in ${monthGroups.length} ${monthGroups.length === 1 ? 'Monat' : 'Monaten'}`}
-            </span>
-            {!loading && totalConflicts > 0 && (
-              <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 dark:text-amber-300">
-                <span aria-hidden="true">⚡</span>
-                <span>
-                  Wochenend-Überschneidungen in {totalConflicts}{' '}
-                  {totalConflicts === 1 ? 'Monat' : 'Monaten'} markiert
-                </span>
-              </span>
-            )}
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            {!isDefaultFilter && (
-              <button
-                type="button"
-                id="timeline-reset-btn"
-                onClick={() => onChangeFilter({ ...DEFAULT_TIMELINE_FILTER })}
-                class="text-xs font-bold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
-              >
-                Filter zurücksetzen
-              </button>
-            )}
-            {compactHeader && onOpenSubscribeModal && (
-              <button
-                type="button"
-                onClick={() => {
-                  trackUmamiEvent('Kalender: Abo-Modal', { position: 'Kalender-Timeline' });
-                  onOpenSubscribeModal();
-                }}
-                class="inline-flex items-center gap-1 text-xs font-bold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
-              >
-                <span>Als Kalender abonnieren</span>
-              </button>
-            )}
-          </div>
         </div>
 
         {/* Monats-Sprungmarken */}
         {!loading && monthGroups.length > 1 && (
           <nav
             aria-label="Monate direkt anspringen"
-            class="flex items-center gap-1.5 overflow-x-auto pb-1 -mx-1 px-1"
+            class="flex items-center gap-1.5 overflow-x-auto pt-2 border-t border-wcsNavy-200/70 dark:border-slate-700/70 pb-0.5 -mx-1 px-1"
           >
             {monthGroups.map((group) => (
               <a
@@ -349,18 +254,23 @@ export function YearTimeline({
       ) : monthGroups.length === 0 ? (
         <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-8 text-center space-y-2">
           <p class="text-sm font-bold text-wcsNavy-900 dark:text-white">
-            Keine WSDC- oder Pro-Events für diese Auswahl gefunden.
+            Keine datierten Termine für diese Filterauswahl gefunden.
           </p>
           <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
-            Probiere eine größere Region (z. B. DACH oder Europa) oder setze die Filter zurück.
+            Passe oben die Filter an oder schalte WSDC-Festivals bzw. Pro-Events hinzu.
           </p>
-          <button
-            type="button"
-            onClick={() => onChangeFilter({ ...DEFAULT_TIMELINE_FILTER })}
-            class="mt-2 inline-flex items-center px-3.5 py-1.5 rounded-xl text-xs font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white transition-colors cursor-pointer"
-          >
-            Standardansicht wiederherstellen
-          </button>
+          {onResetFilters && (
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedYear('all');
+                onResetFilters();
+              }}
+              class="mt-2 inline-flex items-center px-3.5 py-1.5 rounded-xl text-xs font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white transition-colors cursor-pointer"
+            >
+              Filter zurücksetzen
+            </button>
+          )}
         </div>
       ) : (
         <div class="space-y-6">
@@ -382,18 +292,23 @@ export function YearTimeline({
                     {group.label}
                   </h2>
                   <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-wcsNavy-150 dark:bg-wcsNavy-800 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700">
-                    {group.items.length} {group.items.length === 1 ? 'Event' : 'Events'}
+                    {group.items.length} {group.items.length === 1 ? 'Termin' : 'Termine'}
                   </span>
                 </div>
-                <div class="flex items-center gap-2 text-[11px] font-semibold">
-                  {group.wsdcCount > 0 && (
-                    <span class="text-violet-700 dark:text-violet-300">
-                      ★ {group.wsdcCount} WSDC
+                <div class="flex flex-wrap items-center gap-2.5 text-[11px] font-semibold">
+                  {group.regionalCount > 0 && (
+                    <span class="text-wcsPink-600 dark:text-wcsPink-400">
+                      ● {group.regionalCount} Regional
                     </span>
                   )}
                   {group.proCount > 0 && (
                     <span class="text-teal-700 dark:text-teal-300">
                       ★ {group.proCount} Pro
+                    </span>
+                  )}
+                  {group.wsdcCount > 0 && (
+                    <span class="text-violet-700 dark:text-violet-300">
+                      ★ {group.wsdcCount} WSDC
                     </span>
                   )}
                 </div>
@@ -404,16 +319,13 @@ export function YearTimeline({
                 {group.items.map((item) => {
                   const { event: ev, countryFlag, countryName, city, dateBadge, conflict } = item;
                   const isPro = isProEvent(ev);
+                  const visual = getTimelineEventVisual(ev);
                   const detailPath = getEventDetailPath(ev);
                   const links = getEventLinks(ev);
                   const ticketBadge = classifyTicketStatus(ev.ticketStatus);
                   const trainers = parseTrainerList(ev.trainer);
                   const wsdcFlag = ev.wsdc ? 'ja' : 'nein';
                   const proFlag = isPro ? 'ja' : 'nein';
-
-                  const accentBorder = ev.wsdc
-                    ? 'border-l-4 border-l-violet-600'
-                    : 'border-l-4 border-l-teal-600';
 
                   const conflictSummary = conflict
                     ? conflict.peers
@@ -428,7 +340,7 @@ export function YearTimeline({
                       key={ev.id}
                       data-timeline-event-id={ev.id}
                       data-timeline-conflict={conflict ? 'true' : 'false'}
-                      class={`rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 ${accentBorder} px-3.5 sm:px-4 py-3 shadow-xs hover:border-wcsPink-500/40 transition-colors`}
+                      class={`rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 border-l-4 ${visual.borderClass} px-3.5 sm:px-4 py-3 shadow-xs hover:border-wcsPink-500/40 transition-colors`}
                     >
                       <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
                         {/* Linker Block: Datum + Inhalt */}
@@ -448,13 +360,15 @@ export function YearTimeline({
                           {/* Titel, Ort, Badges, Überschneidung */}
                           <div class="min-w-0 flex-1 space-y-1">
                             <div class="flex flex-wrap items-center gap-1.5">
-                              {ev.wsdc ? (
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-violet-600 text-white">
-                                  ★ WSDC
-                                </span>
-                              ) : (
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-teal-600 text-white">
-                                  ★ Pro-Event
+                              <span
+                                class={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold ${visual.badgeClass}`}
+                              >
+                                {visual.label}
+                              </span>
+
+                              {ev.inklParty === 'offen' && (
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-wcsPink-500/12 text-wcsPink-600 dark:text-wcsPink-400 border border-wcsPink-500/25">
+                                  ♪ inkl. offener Party
                                 </span>
                               )}
 
@@ -514,7 +428,10 @@ export function YearTimeline({
                               >
                                 <span aria-hidden="true">⚡</span>
                                 <span>
-                                  Selbes Wochenende wie {conflictSummary}
+                                  {conflict.sameWeekend
+                                    ? 'Selbes Wochenende wie '
+                                    : 'Am selben Tag wie '}
+                                  {conflictSummary}
                                 </span>
                               </p>
                             )}
@@ -523,6 +440,16 @@ export function YearTimeline({
 
                         {/* Rechter Block: Kompakte Aktionen */}
                         <div class="flex flex-wrap items-center gap-1.5 md:justify-end shrink-0 pl-0 md:pl-2">
+                          {onFocusOnMap && (
+                            <button
+                              type="button"
+                              onClick={() => onFocusOnMap(ev)}
+                              class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-200 hover:border-wcsPink-500 transition-colors cursor-pointer"
+                            >
+                              <span>Karte</span>
+                            </button>
+                          )}
+
                           <button
                             type="button"
                             onClick={(e) =>

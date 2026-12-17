@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_TIMELINE_FILTER,
+  buildTimelineMonthBlocks,
   buildTimelineSearch,
   detectTimelineConflicts,
   filterTimelineEvents,
@@ -310,5 +311,24 @@ describe('timeline helpers', () => {
 
     // Verfügbare Jahre berücksichtigen ausgerollte Serien
     expect(getTimelineYearsFromEvents(allEvents, true, '2027-01-01')).toEqual([2027]);
+  });
+
+  it('groups consecutive conflicting events into a single conflict-cluster block', () => {
+    const events: WcsEvent[] = [
+      makeEvent({ id: 'solo-1', datum: '2027-04-03', endDatum: '', wsdc: false, pro: false }),
+      makeEvent({ id: 'wk-a', datum: '2027-04-09', endDatum: '2027-04-11', wsdc: true }),
+      makeEvent({ id: 'wk-b', datum: '2027-04-10', endDatum: '', wsdc: false, pro: true }),
+      makeEvent({ id: 'wk-c', datum: '2027-04-11', endDatum: '', wsdc: false, pro: false }),
+      makeEvent({ id: 'solo-2', datum: '2027-04-24', endDatum: '', wsdc: false, pro: false }),
+    ];
+
+    const groups = groupTimelineEventsByMonth(events);
+    expect(groups.length).toBe(1);
+    const blocks = buildTimelineMonthBlocks(groups[0].items);
+    expect(blocks.map((b) => b.kind)).toEqual(['single', 'conflict-cluster', 'single']);
+    if (blocks[1].kind === 'conflict-cluster') {
+      expect(blocks[1].sameWeekend).toBe(true);
+      expect(blocks[1].items.map((i) => i.event.id)).toEqual(['wk-a', 'wk-b', 'wk-c']);
+    }
   });
 });

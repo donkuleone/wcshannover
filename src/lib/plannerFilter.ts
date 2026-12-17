@@ -12,6 +12,7 @@ import {
   calculateHaversineKm,
   formatCityDisplayName,
   normalizeKey,
+  resolveEventCountryCode,
 } from './geo.ts';
 import type { WcsEvent } from './types.ts';
 
@@ -147,7 +148,7 @@ export function resolveHomeCityCoords(
 
 /**
  * Liefert alle wählbaren Standorte im Regional-Filter (Hannover zuerst, dann alphabetisch
- * alle regionalen Städte mit bekannten Koordinaten).
+ * alle deutschen Städte aus dem Event-Bestand mit bekannten Koordinaten).
  */
 export function getPlannerHomeCityOptions(
   events: readonly WcsEvent[],
@@ -160,7 +161,7 @@ export function getPlannerHomeCityOptions(
   });
 
   for (const ev of events) {
-    if (!isRegionalEvent(ev)) continue;
+    if (resolveEventCountryCode(ev) !== 'DE') continue;
     const key = getEventCityKey(ev);
     if (!key || map.has(key)) continue;
     const coords = CITY_COORDS[key] ?? getEventCoords(ev);
@@ -224,12 +225,19 @@ function eventMatchesRegionalScope(
   homeCoords: readonly [number, number],
 ): boolean {
   if (scope === 'off') return false;
-  if (!isRegionalEvent(ev)) return false;
-  if (scope === 'all') return true;
+  if (ev.wsdc) return false;
 
+  const normalizedHome = normalizeKey(homeCity || 'hannover');
   const distKm = getEventDistanceFromHomeKm(ev, homeCity, homeCoords);
+
+  if (scope === 'all') {
+    if (distKm === null) {
+      return normalizedHome === 'hannover' && isRegionalEvent(ev);
+    }
+    return distKm <= REGIONAL_RADIUS_KM;
+  }
+
   if (scope === 'local') {
-    const normalizedHome = normalizeKey(homeCity || 'hannover');
     return distKm === 0 || normalizeKey(ev.region || ev.ort || '') === normalizedHome;
   }
   const maxKm = Number(scope);

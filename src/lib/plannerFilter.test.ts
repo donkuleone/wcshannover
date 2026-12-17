@@ -5,6 +5,7 @@ import {
   filterPlannerEvents,
   getPlannerCategoryCounts,
   getPlannerCityOptions,
+  getPlannerHomeCityOptions,
   readPlannerFilterFromSearch,
   togglePlannerCategory,
   type PlannerFilterState,
@@ -316,5 +317,94 @@ describe('plannerFilter', () => {
         maxRadius: 300,
       }).map((e) => e.id),
     ).toEqual(['bs-ev', 'wf-ev', 'berlin-wsdc']);
+  });
+
+  it('shows DE-wide socials (> 175 km from Hannover) within 175 km of a selected homeCity like Berlin and offers all DE cities as homeCity', () => {
+    const events: WcsEvent[] = [
+      makeEvent({
+        id: 'hannover-party',
+        kategorie: 'party',
+        region: 'hannover',
+        ort: 'Hannover',
+        distanceKm: 0,
+        lat: 52.3759,
+        lng: 9.732,
+        countryCode: 'DE',
+      }),
+      makeEvent({
+        id: 'berlin-social',
+        kategorie: 'party',
+        region: 'berlin',
+        regionLabel: 'Berlin · ~250 km',
+        ort: 'Berlin',
+        distanceKm: 250,
+        lat: 52.52,
+        lng: 13.405,
+        countryCode: 'DE',
+      }),
+      makeEvent({
+        id: 'leipzig-social',
+        kategorie: 'party',
+        region: 'leipzig',
+        regionLabel: 'Leipzig · ~225 km',
+        ort: 'Leipzig',
+        distanceKm: 225,
+        lat: 51.3397,
+        lng: 12.3731,
+        countryCode: 'DE',
+      }),
+      makeEvent({
+        id: 'paris-wsdc',
+        kategorie: 'festival',
+        region: 'paris',
+        regionLabel: 'Paris (FR) · ~750 km',
+        ort: 'Paris',
+        distanceKm: 750,
+        lat: 48.8566,
+        lng: 2.3522,
+        wsdc: true,
+        countryCode: 'FR',
+      }),
+    ];
+
+    // Standort-Dropdown enthält alle DE-Städte (Hannover zuerst, dann alphabetisch), aber kein Paris (FR)
+    expect(getPlannerHomeCityOptions(events).map((c) => c.key)).toEqual([
+      'hannover',
+      'berlin',
+      'leipzig',
+    ]);
+
+    // Standort Hannover + Alle (≤ 175 km) -> nur Hannover (Berlin & Leipzig > 175 km raus)
+    expect(
+      filterPlannerEvents(events, {
+        ...DEFAULT_PLANNER_FILTER,
+        homeCity: 'hannover',
+        regionalScope: 'all',
+        proScope: 'off',
+        wsdcScope: 'off',
+      }).map((e) => e.id),
+    ).toEqual(['hannover-party']);
+
+    // Standort Berlin + Lokal -> nur Berlin-Social
+    expect(
+      filterPlannerEvents(events, {
+        ...DEFAULT_PLANNER_FILTER,
+        homeCity: 'berlin',
+        regionalScope: 'local',
+        proScope: 'off',
+        wsdcScope: 'off',
+      }).map((e) => e.id),
+    ).toEqual(['berlin-social']);
+
+    // Standort Berlin + Alle (≤ 175 km ab Berlin) -> Berlin (0 km) + Leipzig (~149 km), ohne Hannover (~250 km)
+    expect(
+      filterPlannerEvents(events, {
+        ...DEFAULT_PLANNER_FILTER,
+        homeCity: 'berlin',
+        regionalScope: 'all',
+        proScope: 'off',
+        wsdcScope: 'off',
+      }).map((e) => e.id),
+    ).toEqual(['berlin-social', 'leipzig-social']);
   });
 });

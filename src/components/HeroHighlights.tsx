@@ -122,15 +122,9 @@ function WhereWho({ ev, stacked = false }: { ev: WcsEvent; stacked?: boolean }) 
 
 function ActionRow({
   ev,
-  canToggleDesc,
-  descExpanded,
-  onToggleDesc,
   onOpenCalendarMenu,
 }: {
   ev: WcsEvent;
-  canToggleDesc: boolean;
-  descExpanded: boolean;
-  onToggleDesc: () => void;
   onOpenCalendarMenu: Props['onOpenCalendarMenu'];
 }) {
   const links = getEventLinks(ev);
@@ -141,65 +135,51 @@ function ActionRow({
   return (
     <div
       data-hero-action-row="true"
-      class="flex items-center justify-between gap-2 pt-1"
+      class="flex flex-wrap items-center justify-end gap-1.5 pt-1 text-[11px] font-semibold"
     >
-      <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-semibold min-w-0">
-        {canToggleDesc && (
-          <button
-            type="button"
-            data-hero-desc-toggle="true"
-            onClick={onToggleDesc}
-            class="text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer whitespace-nowrap"
-          >
-            {descExpanded ? 'Weniger anzeigen' : 'Mehr anzeigen'}
-          </button>
-        )}
-      </div>
-      <div class="flex flex-wrap items-center justify-end gap-1.5 text-[11px] font-semibold shrink-0 ml-auto">
-        <button
-          type="button"
-          data-hero-calendar-btn="true"
-          onClick={(e) => onOpenCalendarMenu(ev, 'Highlight', e.currentTarget)}
-          class="calendar-menu-btn inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 transition-colors cursor-pointer"
+      <button
+        type="button"
+        data-hero-calendar-btn="true"
+        onClick={(e) => onOpenCalendarMenu(ev, 'Highlight', e.currentTarget)}
+        class="calendar-menu-btn inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 transition-colors cursor-pointer"
+      >
+        <span>Zum Kalender</span>
+        <span class="wcs-cal-chevron text-[10px]">▾</span>
+      </button>
+      {links.quelle && (
+        <a
+          href={links.quelle}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => track('quelle')}
+          class="inline-flex items-center px-1 py-1 text-wcsNavy-500 dark:text-slate-400 hover:text-wcsPink-500 transition-colors"
         >
-          <span>Zum Kalender</span>
-          <span class="wcs-cal-chevron text-[10px]">▾</span>
-        </button>
-        {links.quelle && (
-          <a
-            href={links.quelle}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => track('quelle')}
-            class="inline-flex items-center px-1 py-1 text-wcsNavy-500 dark:text-slate-400 hover:text-wcsPink-500 transition-colors"
-          >
-            Quelle ↗
-          </a>
-        )}
-        {links.website && (
-          <a
-            href={links.website}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-hero-website-link="true"
-            onClick={() => track('website')}
-            class="inline-flex items-center px-2 py-1 rounded-lg border border-wcsNavy-200 dark:border-slate-600 bg-wcsNavy-50 dark:bg-wcsNavy-800 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 transition-colors"
-          >
-            Website ↗
-          </a>
-        )}
-        {links.anmeldung && (
-          <a
-            href={links.anmeldung}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => track('anmeldung')}
-            class="inline-flex items-center px-2 py-1 rounded-lg border border-transparent bg-wcsPink-500 hover:bg-wcsPink-600 text-white transition-colors"
-          >
-            {getRegistrationLinkLabel(links.anmeldung)} ↗
-          </a>
-        )}
-      </div>
+          Quelle ↗
+        </a>
+      )}
+      {links.website && (
+        <a
+          href={links.website}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-hero-website-link="true"
+          onClick={() => track('website')}
+          class="inline-flex items-center px-2 py-1 rounded-lg border border-wcsNavy-200 dark:border-slate-600 bg-wcsNavy-50 dark:bg-wcsNavy-800 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 transition-colors"
+        >
+          Website ↗
+        </a>
+      )}
+      {links.anmeldung && (
+        <a
+          href={links.anmeldung}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => track('anmeldung')}
+          class="inline-flex items-center px-2 py-1 rounded-lg border border-transparent bg-wcsPink-500 hover:bg-wcsPink-600 text-white transition-colors"
+        >
+          {getRegistrationLinkLabel(links.anmeldung)} ↗
+        </a>
+      )}
     </div>
   );
 }
@@ -334,34 +314,42 @@ function DetailCard({
         <p class="text-[11px] text-wcsNavy-700 dark:text-slate-300">💶 {ev.preis}</p>
       )}
       {big && ev.beschreibung && (
-        <p
-          ref={descRef}
-          data-hero-desc="true"
-          data-hero-max-lines={String(maxLines)}
-          class={`text-[11px] text-wcsNavy-500 dark:text-slate-400 ${
-            descExpanded ? 'whitespace-pre-line' : ''
-          }`}
-          style={
-            descExpanded
-              ? undefined
-              : {
-                  display: '-webkit-box',
-                  WebkitBoxOrient: 'vertical',
-                  WebkitLineClamp: maxLines,
-                  overflow: 'hidden',
-                }
-          }
-        >
-          {ev.beschreibung}
-        </p>
+        <div class="space-y-1">
+          <p
+            ref={descRef}
+            data-hero-desc="true"
+            data-hero-max-lines={String(maxLines)}
+            class={`text-[11px] text-wcsNavy-500 dark:text-slate-400 ${
+              descExpanded ? 'whitespace-pre-line' : ''
+            }`}
+            style={
+              descExpanded
+                ? undefined
+                : {
+                    display: '-webkit-box',
+                    WebkitBoxOrient: 'vertical',
+                    WebkitLineClamp: maxLines,
+                    overflow: 'hidden',
+                  }
+            }
+          >
+            {ev.beschreibung}
+          </p>
+          {(isDescTruncated || descExpanded) && (
+            <div>
+              <button
+                type="button"
+                data-hero-desc-toggle="true"
+                onClick={handleToggleDesc}
+                class="text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
+              >
+                {descExpanded ? 'Weniger anzeigen' : 'Mehr anzeigen'}
+              </button>
+            </div>
+          )}
+        </div>
       )}
-      <ActionRow
-        ev={ev}
-        canToggleDesc={Boolean(big && ev.beschreibung && (isDescTruncated || descExpanded))}
-        descExpanded={descExpanded}
-        onToggleDesc={handleToggleDesc}
-        onOpenCalendarMenu={onOpenCalendarMenu}
-      />
+      <ActionRow ev={ev} onOpenCalendarMenu={onOpenCalendarMenu} />
     </div>
   );
 }

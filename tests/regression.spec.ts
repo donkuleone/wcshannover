@@ -170,6 +170,7 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
 
     const heroDesc = page.locator('p[data-hero-desc="true"]');
     const heroDescToggle = page.locator('button[data-hero-desc-toggle="true"]');
+    const heroActionRow = page.locator('[data-hero-action-row="true"]');
     if ((await heroDesc.count()) > 0) {
       const clampLines = Number((await heroDesc.getAttribute('data-hero-max-lines')) || '0');
       expect(clampLines).toBeGreaterThanOrEqual(3);
@@ -177,7 +178,10 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
         await expect(heroDescToggle).toBeVisible();
         await expect(heroDescToggle).toHaveText('Mehr anzeigen');
         const toggleBox = await heroDescToggle.boundingBox();
-        expect(toggleBox && calBox && toggleBox.x < calBox.x).toBe(true);
+        const actionRowBox = await heroActionRow.boundingBox();
+        expect(
+          toggleBox && actionRowBox && toggleBox.y + toggleBox.height <= actionRowBox.y + 1,
+        ).toBe(true);
         const collapsedHeight = (await heroDesc.boundingBox())?.height ?? 0;
         await heroDescToggle.click();
         await expect(heroDescToggle).toHaveText('Weniger anzeigen');

@@ -17,6 +17,7 @@ import { MonthCalendar } from './components/MonthCalendar.tsx';
 import { PlannerFilterBar } from './components/PlannerFilterBar.tsx';
 import { SubmitEventModal } from './components/SubmitEventModal.tsx';
 import { WhatsAppModal } from './components/WhatsAppModal.tsx';
+import { YearTimeline } from './components/YearTimeline.tsx';
 import { trackUmamiEvent } from './lib/analytics.ts';
 import { downloadEventsCsv } from './lib/csv.ts';
 import { formatDateDe } from './lib/events.ts';
@@ -38,7 +39,8 @@ import { applyTheme, getInitialTheme, type ThemeMode } from './lib/theme.ts';
 import type { EventsPayload, WcsEvent } from './lib/types.ts';
 import { readFocusedEventIdFromHash } from './lib/urlState.ts';
 
-type MobileView = 'list' | 'calendar' | 'map';
+type MobileView = 'list' | 'timeline' | 'calendar' | 'map';
+type ListViewMode = 'list' | 'timeline';
 
 export function App() {
   const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
@@ -54,6 +56,7 @@ export function App() {
   const [noticeExpanded, setNoticeExpanded] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [mobileView, setMobileView] = useState<MobileView>('list');
+  const [listViewMode, setListViewMode] = useState<ListViewMode>('list');
   const [sidebarTab, setSidebarTab] = useState<'calendar' | 'map'>('calendar');
   const [compactSidebar, setCompactSidebar] = useState<boolean>(() =>
     typeof window !== 'undefined'
@@ -287,7 +290,16 @@ export function App() {
 
   const handleSelectMobileView = (view: MobileView) => {
     setMobileView(view);
+    if (view === 'list' || view === 'timeline') {
+      setListViewMode(view);
+    }
     trackUmamiEvent('Mobil-Ansicht', { ansicht: view });
+  };
+
+  const handleSelectListView = (mode: ListViewMode) => {
+    setListViewMode(mode);
+    setMobileView((prev) => (prev === 'list' || prev === 'timeline' ? mode : prev));
+    trackUmamiEvent('Listen-Ansicht', { ansicht: mode });
   };
 
   const handleSelectSidebarTab = (tab: 'calendar' | 'map') => {
@@ -461,11 +473,12 @@ export function App() {
             onResetFilters={resetFilters}
           />
 
-          {/* Mobil (< lg): 3er-Tab-Leiste (Liste / Kalender / Karte) */}
-          <div class="lg:hidden grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 shadow-sm">
+          {/* Mobil (< lg): 4er-Tab-Leiste (Liste / Timeline / Kalender / Karte) */}
+          <div class="lg:hidden grid grid-cols-4 gap-1 p-1 rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 shadow-sm">
             {(
               [
-                { key: 'list', label: `Liste (${filteredEvents.length})` },
+                { key: 'list', label: 'Liste' },
+                { key: 'timeline', label: 'Timeline' },
                 { key: 'calendar', label: 'Kalender' },
                 { key: 'map', label: 'Karte' },
               ] as const
@@ -475,7 +488,7 @@ export function App() {
                 id={`mobile-tab-${tab.key}`}
                 type="button"
                 onClick={() => handleSelectMobileView(tab.key)}
-                class={`py-2 px-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                class={`py-2 px-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                   mobileView === tab.key
                     ? 'bg-wcsPink-500 text-white shadow-sm'
                     : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-900'
@@ -539,6 +552,7 @@ export function App() {
                     onApplyDateToList={(iso) => {
                       updateFilterState({ selectedDate: iso });
                       setMobileView('list');
+                      setListViewMode('list');
                     }}
                   />
                 </div>
@@ -563,32 +577,76 @@ export function App() {
                 </div>
               </div>
 
-              {/* Rechte Spalte (Desktop lg+): Trefferzeile + Event-Liste */}
+              {/* Rechte Spalte (Desktop lg+): Umschalter Liste / Timeline + Trefferzeile + Inhalt */}
               <div
-                class={`lg:col-span-8 space-y-3.5 ${mobileView === 'list' ? 'block' : 'hidden lg:block'}`}
+                class={`lg:col-span-8 space-y-3.5 ${
+                  mobileView === 'list' || mobileView === 'timeline' ? 'block' : 'hidden lg:block'
+                }`}
               >
-                <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-wcsNavy-600 dark:text-slate-400 px-1">
-                  <span>
-                    {loading
-                      ? 'Lade...'
-                      : `${listEntries.length} ${
-                          listEntries.length === 1 ? 'Termin' : 'Termine'
-                        } gefunden`}
-                    {filterState.selectedDate && (
-                      <span class="ml-1.5 text-wcsPink-600 dark:text-wcsPink-400">
-                        · Tag: {formatDateDe(filterState.selectedDate)}
-                      </span>
-                    )}
-                  </span>
+                <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+                  <div class="flex flex-wrap items-center gap-2.5">
+                    <div
+                      id="list-view-tabs"
+                      role="tablist"
+                      aria-label="Ansicht umschalten"
+                      class="hidden lg:inline-flex items-center gap-1 p-1 rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700"
+                    >
+                      {(
+                        [
+                          { key: 'list', label: 'Liste' },
+                          { key: 'timeline', label: 'Timeline' },
+                        ] as const
+                      ).map((tab) => (
+                        <button
+                          key={tab.key}
+                          id={`desktop-tab-${tab.key}`}
+                          role="tab"
+                          aria-selected={listViewMode === tab.key}
+                          type="button"
+                          onClick={() => handleSelectListView(tab.key)}
+                          class={`px-3 py-1 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                            listViewMode === tab.key
+                              ? 'bg-wcsPink-500 text-white shadow-sm'
+                              : 'text-wcsNavy-700 dark:text-slate-300 hover:text-wcsPink-600'
+                          }`}
+                        >
+                          {tab.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    <span class="text-xs font-semibold text-wcsNavy-600 dark:text-slate-400">
+                      {loading
+                        ? 'Lade...'
+                        : `${listEntries.length} ${
+                            listEntries.length === 1 ? 'Termin' : 'Termine'
+                          } gefunden`}
+                      {filterState.selectedDate && (
+                        <span class="ml-1.5 text-wcsPink-600 dark:text-wcsPink-400">
+                          · Tag: {formatDateDe(filterState.selectedDate)}
+                        </span>
+                      )}
+                    </span>
+                  </div>
 
                   {payload && (
-                    <span class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
+                    <span class="text-[11px] font-semibold text-wcsNavy-500 dark:text-slate-400">
                       Stand: {new Date(payload.generatedAt).toLocaleString('de-DE')}
                     </span>
                   )}
                 </div>
 
-                {loading ? (
+                {listViewMode === 'timeline' ? (
+                  <YearTimeline
+                    events={filteredEvents}
+                    loading={loading}
+                    onOpenCalendarMenu={handleOpenCalendarMenu}
+                    onFocusOnMap={handleFocusOnMap}
+                    onResetFilters={resetFilters}
+                    showRecurringToggle={false}
+                    defaultIncludeRecurring={true}
+                  />
+                ) : loading ? (
                   <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-8 text-center text-sm text-wcsNavy-500 dark:text-slate-400">
                     Lade...
                   </div>

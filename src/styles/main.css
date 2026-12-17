@@ -442,3 +442,13 @@ html:not(.dark) .calendar-menu-btn:not(.wcs-popup-geo-btn)[aria-expanded="true"]
     scroll-margin-top: calc(5.75rem + var(--timeline-bar-height, 8rem));
   }
 }
+
+@media (min-width: 1024px) and (min-height: 640px) {
+  .timeline-sticky-bar {
+    top: 6rem;
+  }
+
+  .timeline-month-section {
+    scroll-margin-top: calc(7rem + var(--timeline-bar-height, 8rem));
+  }
+}

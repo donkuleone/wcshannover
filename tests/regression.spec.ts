@@ -525,26 +525,26 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     }));
     expect(calOverflow.scrollWidth).toBeLessThanOrEqual(calOverflow.innerWidth);
 
-    // 4b. Stille SEO-Landingpage /wsdc/ (startet direkt im Timeline-Tab des 3-Tab-Planers)
+    // 4b. Stille SEO-Landingpage /wsdc/ (startet direkt im Timeline-Tab des Kombi-Planers mit WSDC DACH)
     await page.goto('/wsdc/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
       'https://www.wcs-hannover.de/wsdc/',
     );
     await expect(page.locator('#planner-tab-timeline')).toHaveAttribute('aria-selected', 'true');
-    await expect(page.locator('h1')).toContainText('WSDC-Festivals');
+    await expect(page.locator('h1')).toContainText('Kombi-Planer');
     await expect(page.locator('[data-timeline-month]').first()).toBeVisible({ timeout: 10_000 });
     const dachEventCount = await page.locator('[data-timeline-event-id]').count();
     expect(dachEventCount).toBeGreaterThan(5);
 
-    // Region auf Europa umschalten -> mehr Events & Wochenend-Überschneidungshinweise sichtbar
-    await page.locator('#timeline-region-control button[data-timeline-region="eu"]').click();
+    // Region in der gemeinsamen Filterleiste auf Europa umschalten -> mehr Events & Überschneidungshinweise sichtbar
+    await page.locator('#wsdc-region-control').getByRole('button', { name: /^Europa/ }).click();
     const euEventCount = await page.locator('[data-timeline-event-id]').count();
     expect(euEventCount).toBeGreaterThan(dachEventCount);
     await expect(page.locator('[data-conflict-notice="true"]').first()).toBeVisible();
 
-    // Typ auf Nur Pro-Events umschalten
-    await page.locator('#timeline-type-control button[data-timeline-type="pro"]').click();
+    // Auf Nur Pro umschalten -> Pro-Events in derselben Timeline sichtbar
+    await page.locator('#pro-workshop-mode-control').getByRole('button', { name: 'Nur Pro' }).click();
     await expect(page.locator('[data-timeline-event-id]').first()).toBeVisible();
 
     const wsdcOverflow = await page.evaluate(() => ({

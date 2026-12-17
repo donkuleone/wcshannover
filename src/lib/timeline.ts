@@ -57,6 +57,7 @@ export interface TimelineConflictPeer {
 
 export interface TimelineConflictInfo {
   peers: TimelineConflictPeer[];
+  sameWeekend: boolean;
 }
 
 export interface TimelineEventItem {
@@ -76,6 +77,7 @@ export interface TimelineMonthGroup {
   label: string;
   shortLabel: string;
   items: TimelineEventItem[];
+  regionalCount: number;
   wsdcCount: number;
   proCount: number;
   conflictCount: number;
@@ -238,12 +240,25 @@ export function detectTimelineConflicts(
   const conflicts = new Map<string, TimelineConflictInfo>();
 
   for (let i = 0; i < events.length; i++) {
+    const current = events[i];
     const peerIndices = new Set<number>();
+    let hasWeekendCollision = false;
+
     for (const key of eventKeys[i]) {
       const indices = bucketMap.get(key);
       if (!indices || indices.length < 2) continue;
       for (const idx of indices) {
-        if (idx !== i) peerIndices.add(idx);
+        if (idx === i) continue;
+        const peer = events[idx];
+        // Direkte Eltern-Kind-Paare (z. B. Workshop + zugehörige eigene Party) sind keine Kollision
+        if (
+          (current.parentId && current.parentId === peer.id) ||
+          (peer.parentId && peer.parentId === current.id)
+        ) {
+          continue;
+        }
+        peerIndices.add(idx);
+        if (key.startsWith('w:')) hasWeekendCollision = true;
       }
     }
 
@@ -265,7 +280,7 @@ export function detectTimelineConflicts(
         };
       });
 
-    conflicts.set(events[i].id, { peers: sortedPeers });
+    conflicts.set(current.id, { peers: sortedPeers, sameWeekend: hasWeekendCollision });
   }
 
   return conflicts;
@@ -374,6 +389,68 @@ export function filterTimelineEvents(
 }
 
 /**
+ * Bereitet eine bereits über die gemeinsame Filterleiste gefilterte Event-Liste
+ * für die Monats-Timeline auf (alle datierten Events: regional, Pro & WSDC).
+ * Wiederkehrende Serienangebote (z. B. wöchentliche Kurse) sind optional zuschaltbar.
+ */
+export function prepareTimelineEvents(
+  events: readonly WcsEvent[],
+  options?: { year?: number | 'all'; includeRecurring?: boolean },
+): {
+  items: WcsEvent[];
+  hiddenRecurringCount: number;
+  hiddenUndatedCount: number;
+} {
+  const year = options?.year ?? 'all';
+  const includeRecurring = options?.includeRecurring ?? false;
+  let hiddenRecurringCount = 0;
+  let hiddenUndatedCount = 0;
+  const items: WcsEvent[] = [];
+
+  for (const ev of events) {
+    if (!ev.datum || !/^\d{4}-\d{2}-\d{2}$/.test(ev.datum)) {
+      hiddenUndatedCount += 1;
+      continue;
+    }
+    if (!includeRecurring && Boolean(ev.wiederholung)) {
+      hiddenRecurringCount += 1;
+      continue;
+    }
+    if (year !== 'all' && Number(ev.datum.slice(0, 4)) !== year) {
+      continue;
+    }
+    items.push(ev);
+  }
+
+  items.sort((a, b) => {
+    const byStart = a.datum.localeCompare(b.datum);
+    if (byStart !== 0) return byStart;
+    const byEnd = (a.endDatum || a.datum).localeCompare(b.endDatum || b.datum);
+    if (byEnd !== 0) return byEnd;
+    return a.titel.localeCompare(b.titel, 'de');
+  });
+
+  return { items, hiddenRecurringCount, hiddenUndatedCount };
+}
+
+/**
+ * Liefert alle Jahre, für die datierte Events in der aktuellen Filterauswahl vorliegen.
+ */
+export function getTimelineYearsFromEvents(
+  events: readonly WcsEvent[],
+  includeRecurring = false,
+): number[] {
+  const years = new Set<number>();
+  for (const ev of events) {
+    if (!ev.datum || !/^\d{4}-\d{2}-\d{2}$/.test(ev.datum)) continue;
+    if (!includeRecurring && Boolean(ev.wiederholung)) continue;
+    const yr = Number(ev.datum.slice(0, 4));
+    if (Number.isFinite(yr)) years.add(yr);
+  }
+  return Array.from(years).sort((a, b) => a - b);
+}
+
+/**
  * Gruppiert gefilterte Timeline-Events nach Monaten (YYYY-MM) inkl. Überschneidungserkennung.
  */
 export function groupTimelineEventsByMonth(
@@ -398,6 +475,7 @@ export function groupTimelineEventsByMonth(
         label: `${MONTH_NAMES_DE[monthIndex] ?? match[2]} ${year}`,
         shortLabel: `${MONTH_SHORT_DE[monthIndex] ?? match[2]} ${String(year).slice(-2)}`,
         items: [],
+        regionalCount: 0,
         wsdcCount: 0,
         proCount: 0,
         conflictCount: 0,
@@ -420,6 +498,7 @@ export function groupTimelineEventsByMonth(
 
     if (ev.wsdc) group.wsdcCount += 1;
     else if (isProEvent(ev)) group.proCount += 1;
+    else group.regionalCount += 1;
     if (conflict) group.conflictCount += 1;
   }
 

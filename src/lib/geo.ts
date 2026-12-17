@@ -43,6 +43,7 @@ export const CITY_DISPLAY_NAMES: Record<string, string> = {
   paderborn: 'Paderborn',
   oldenburg: 'Oldenburg',
   baddriburg: 'Bad Driburg',
+  stade: 'Stade',
   berlin: 'Berlin',
   koeln: 'Köln',
   bonn: 'Bonn',
@@ -108,7 +109,7 @@ export const CITY_DISPLAY_NAMES: Record<string, string> = {
   sofia: 'Sofia',
 };
 
-/** 103 kuratierte Sofort-Städte (Region Hannover + DACH + europäische WSDC-Hubs) */
+/** 104 kuratierte Sofort-Städte (Region Hannover + DACH + europäische WSDC-Hubs) */
 export const CITY_COORDS: Record<string, readonly [number, number]> = {
   hannover: [52.3759, 9.732],
   garbsen: [52.4183, 9.5981],
@@ -150,6 +151,7 @@ export const CITY_COORDS: Record<string, readonly [number, number]> = {
   paderborn: [51.7189, 8.7575],
   oldenburg: [53.1435, 8.2146],
   baddriburg: [51.7376, 9.0176],
+  stade: [53.6009, 9.4763],
   berlin: [52.52, 13.405],
   koeln: [50.9375, 6.9603],
   bonn: [50.7374, 7.0982],

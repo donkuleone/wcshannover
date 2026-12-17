@@ -21,9 +21,10 @@ describe('geo utilities', () => {
     expect(normalizeKey('Bad Oeynhausen')).toBe('badoeynhausen');
   });
 
-  it('keeps all 103 curated CITY_COORDS entries', () => {
-    expect(Object.keys(CITY_COORDS).length).toBeGreaterThanOrEqual(103);
+  it('keeps all 104 curated CITY_COORDS entries', () => {
+    expect(Object.keys(CITY_COORDS).length).toBeGreaterThanOrEqual(104);
     expect(CITY_COORDS.hannover).toEqual(HANNOVER_COORDS);
+    expect(CITY_COORDS.stade).toBeDefined();
   });
 
   it('calculates plausible Haversine distances from Hannover', () => {
@@ -31,6 +32,9 @@ describe('geo utilities', () => {
     const toHamburg = calculateHaversineKm(HANNOVER_COORDS, CITY_COORDS.hamburg);
     expect(toHamburg).toBeGreaterThan(120);
     expect(toHamburg).toBeLessThan(150);
+    const toStade = calculateHaversineKm(HANNOVER_COORDS, CITY_COORDS.stade);
+    expect(toStade).toBeGreaterThan(130);
+    expect(toStade).toBeLessThan(145);
     const toBerlin = calculateHaversineKm(HANNOVER_COORDS, CITY_COORDS.berlin);
     expect(toBerlin).toBeGreaterThan(230);
     expect(toBerlin).toBeLessThan(270);

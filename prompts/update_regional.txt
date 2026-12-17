@@ -1,10 +1,10 @@
-# Auftrag: Täglicher Regional-Radar (≤ 175 km um Hannover)
+# Auftrag: Täglicher Regional-Radar (≤ 175 km Luftlinie um Hannover)
 
 Lies zuerst verbindlich `prompts/sheet_rules.md` und alle vorhandenen Einträge im Tabellenblatt `Events` des Google Sheets `WCS Region Hannover Events` (`1o-Ch6CUqoTkhTzzBKp9yQPDUae_hh8_sQsfkmf4Atv0`). Vermeide Duplikate.
 
-## Fokus dieses Laufs (ausschließlich Region ≤ 175 km + Meldungen)
-1. **Neue & geänderte regionale WCS-Veranstaltungen und Kurse (≤ 175 km um Hannover, nächste 24 Monate):**
-   Recherchiere gezielt neue Ankündigungen und Änderungen der letzten 24–48 Stunden für Partys, Socials, Workshops, Workshop-Weekends, Festivals, Intensives, Tanz-Tees sowie wöchentliche Vereins- und Tanzschulkurse (u. a. Hannover, Garbsen, Gehrden, Burgdorf, Neustadt a. Rbge., Hildesheim, Hameln, Göttingen, Bremen, Braunschweig, Bielefeld, Hamburg) aus Veranstalter-Webseiten, Swing-Kalendern, Eventbrite, Dance Dates und öffentlichen Ankündigungen.
+## Fokus dieses Laufs (ausschließlich Region ≤ 175 km Luftlinie + Meldungen)
+1. **Neue & geänderte regionale WCS-Veranstaltungen und Kurse (≤ 175 km Luftlinie um Hannover, nächste 24 Monate):**
+   Recherchiere gezielt neue Ankündigungen und Änderungen der letzten 24–48 Stunden für Partys, Socials, Workshops, Workshop-Weekends, Festivals, Intensives, Tanz-Tees sowie wöchentliche Vereins- und Tanzschulkurse (u. a. Hannover, Garbsen, Gehrden, Burgdorf, Neustadt a. Rbge., Hildesheim, Hameln, Göttingen, Bremen, Braunschweig, Bielefeld, Hamburg, Stade) aus Veranstalter-Webseiten, Swing-Kalendern, Eventbrite, Dance Dates und öffentlichen Ankündigungen.
    * **Regionale Pro-Events (≤ 175 km):** Haben regionale Workshops, Intensives oder Weekender (z. B. Dance Dates Workshop-Weekends) Gast-Trainer:innen nachweislich mindestens in WSDC `Advanced`, `All-Star` oder `Champion` (prüfen über `https://points.worldsdc.com/`), setze **Spalte W (`pro`) auf `ja`** (Spalte P `wsdc` leer lassen) und verfasse direkt eine ausführliche 2-Absatz-Beschreibung nach den Pro-Event-Regeln in `prompts/sheet_rules.md`.
    * **Vollständige Neuanlage:** Alle neuen regionalen Zeilen direkt vollständig nach `prompts/sheet_rules.md` befüllen (A–R sowie ggf. `wiederholung` V, `pro` W, `inkl_party` X, `parent_id` Y, `mitgliedschaft` Z — bei bekanntem Veranstalter aus bestehender Zeile übernehmen —, `mitgliedschaft_quelle` AA sowie belegte Felder aus `AB–AH`, insbesondere `ticket_status` inkl. Early-Bird-Frist, `anmeldung_modus`, `location_details`, `trainer`, `hotel_url`/`video_url` und bei echter Besonderheit `highlight` ohne Dopplung mit `beschreibung`). **Beschreibung (Spalte M) direkt ≥ 180 Zeichen** (Richtwert 180–350 Zeichen inkl. verifiziertem ÖPNV-/Standort-Hinweis, niemals kurze Einzeiler anlegen).
 2. **Prüf-Warteschlange & Status-Abgleich (regional):**

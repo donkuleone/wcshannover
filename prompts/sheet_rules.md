@@ -23,7 +23,7 @@ Diese Datei ist die verbindliche **Single Source of Truth** für alle automatisi
   * `festival` für alle WSDC-Events sowie große mehrtägige regionale/überregionale WCS-Festivals/Weekender.
   * `workshop` u. a. für regionale Workshops und Pro-Events/Intensives mit WSDC-Advanced/All-Star/Champion-Trainer:innen.
 * **G (`region`):** Kleinbuchstaben-Slug der Stadt/Region (z. B. `hannover`, `hamburg`, `dresden`).
-* **H (`regionLabel`):** Stadt · Entfernung ab Hannover; bei allen Orten außerhalb Hannovers immer mit km-Angabe im Format `Stadt · ~XXX km` (z. B. `Dresden · ~370 km`), da die Website regionale Events (`≤ 175 km`) von überregionalen Pro-Events (`> 175 km`) abgrenzt; außerhalb Deutschlands zusätzlich mit 2-stelligem ISO-Länderkürzel in Klammern (z. B. `Wels (AT) · ~675 km`, `Genf (CH) · ~835 km`, `Paris (FR) · ~775 km`).
+* **H (`regionLabel`):** Stadt · Entfernung **Luftlinie** ab Hannover (verbindlicher Standard, konsistent zur Haversine-Berechnung der Website); bei allen Orten außerhalb Hannovers immer mit km-Angabe im Format `Stadt · ~XXX km` (z. B. `Stade · ~137 km`, `Dresden · ~315 km`), da die Website regionale Events (`≤ 175 km` Luftlinie) von überregionalen Pro-Events (`> 175 km` Luftlinie) abgrenzt; außerhalb Deutschlands zusätzlich mit 2-stelligem ISO-Länderkürzel in Klammern (z. B. `Wels (AT) · ~560 km`, `Genf (CH) · ~735 km`, `Paris (FR) · ~650 km`).
 * **I (`ort`):** Konkrete Location / Adresse.
 * **J (`veranstalter`):** Offizieller Name des Vereins, der Tanzschule oder der Veranstalter:innen.
 * **K (`preis`):** Kompakte Preisangabe (sofern belegt).

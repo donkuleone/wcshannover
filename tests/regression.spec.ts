@@ -190,6 +190,39 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       }
     }
 
+    // Header + Hero füllen auf Desktop den gesamten Viewport aus; Regionale-Highlights-Box bleibt beim Blättern statisch hoch
+    const headerBox = await page.locator('header').first().boundingBox();
+    const heroSectionBox = await page.locator('section[data-hero-section="true"]').boundingBox();
+    const highlightsCard = page.locator('[data-hero-highlights-card="true"]');
+    const initialCardBox = await highlightsCard.boundingBox();
+    const viewport = page.viewportSize();
+    expect(headerBox && heroSectionBox && initialCardBox && viewport).toBeTruthy();
+    if (headerBox && heroSectionBox && initialCardBox && viewport) {
+      if (viewport.width >= 1024) {
+        expect(
+          Math.abs(headerBox.height + heroSectionBox.height - viewport.height),
+        ).toBeLessThanOrEqual(2);
+      } else {
+        expect(headerBox.height + heroSectionBox.height).toBeGreaterThanOrEqual(viewport.height - 2);
+      }
+      const nextBtn = page.locator('#hero-next-btn');
+      if ((await nextBtn.count()) > 0) {
+        const steps = 4;
+        for (let i = 0; i < steps; i++) {
+          await nextBtn.click();
+          const nextCardBox = await highlightsCard.boundingBox();
+          const nextHeroBox = await page.locator('section[data-hero-section="true"]').boundingBox();
+          expect(nextCardBox && Math.abs(nextCardBox.height - initialCardBox.height)).toBeLessThanOrEqual(1);
+          expect(nextHeroBox && Math.abs(nextHeroBox.height - heroSectionBox.height)).toBeLessThanOrEqual(1);
+        }
+        // Zurück auf Ausgangs-Event
+        const prevBtn = page.locator('#hero-prev-btn');
+        for (let i = 0; i < steps; i++) {
+          await prevBtn.click();
+        }
+      }
+    }
+
     const heroMapsLink = page.locator('a[data-hero-geo="maps"]');
     const heroRouteLink = page.locator('a[data-hero-geo="route"]');
     await expect(heroMapsLink).toBeVisible();

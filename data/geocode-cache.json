@@ -5,6 +5,12 @@
     "query": "Am alten Markt 14, 22926 Ahrensburg",
     "updatedAt": "2026-12-15"
   },
+  "ashland|ashland hills hotel and suites, ashland, or (usa)": {
+    "lat": null,
+    "lng": null,
+    "query": "Ashland Hills Hotel and Suites, Ashland, OR, Ashland (US)",
+    "updatedAt": "2026-12-17"
+  },
   "baddriburg|schützenhaus (tanzschule stüwe-weissenberg), schützenstraße 26, 33014 bad driburg": {
     "lat": 51.734193,
     "lng": 9.010703,
@@ -28,6 +34,12 @@
     "lng": 8.615993,
     "query": "Siemensstraße 21, 61352 Bad Homburg vor der Höhe",
     "updatedAt": "2026-12-15"
+  },
+  "bellevue|hyatt regency bellevue, bellevue, wa (usa)": {
+    "lat": 47.618258,
+    "lng": -122.20116,
+    "query": "Hyatt Regency Bellevue, Bellevue, WA, Bellevue (US)",
+    "updatedAt": "2026-12-17"
   },
   "berlin|junges tanzhaus berlin, lucy-lameck-straße 32, 12049 berlin (+ pre-party 02.06. tangoloft)": {
     "lat": 52.483827,
@@ -167,11 +179,35 @@
     "query": "1000 Bruxelles, Brüssel (BE)",
     "updatedAt": "2026-12-15"
   },
+  "burbank|burbank, california (usa)": {
+    "lat": 34.154144,
+    "lng": -118.33728,
+    "query": "Burbank, California, Burbank (US)",
+    "updatedAt": "2026-12-17"
+  },
   "burgdorf|tanzschule wiesrecker, burgdorf": {
     "lat": null,
     "lng": null,
     "query": "Tanzschule Wiesrecker, Burgdorf",
     "updatedAt": "2026-12-14"
+  },
+  "calgary|hyatt regency calgary, calgary, ab (kanada)": {
+    "lat": 51.046179,
+    "lng": -114.062596,
+    "query": "Hyatt Regency Calgary, Calgary, AB, Calgary (CA)",
+    "updatedAt": "2026-12-17"
+  },
+  "charlotte|hilton charlotte university place hotel, charlotte, north carolina (usa)": {
+    "lat": 35.308915,
+    "lng": -80.750529,
+    "query": "Hilton Charlotte University Place Hotel, Charlotte, North Carolina, Charlotte (US)",
+    "updatedAt": "2026-12-17"
+  },
+  "dallas|omni dallas, dallas, tx (usa)": {
+    "lat": 32.775278,
+    "lng": -96.804273,
+    "query": "OMNI Dallas, Dallas, TX, Dallas (US)",
+    "updatedAt": "2026-12-17"
   },
   "dresden|adtv tanzschule fischer (filiale cossebaude), dresdner straße 47, 01156 dresden": {
     "lat": 51.087234,
@@ -238,6 +274,12 @@
     "lng": 11.971654,
     "query": "Vikingsgatan 7, 411 04 Göteborg, Göteborg (SE)",
     "updatedAt": "2026-12-15"
+  },
+  "greenwoodvillage|sheraton denver, greenwood village, co (usa)": {
+    "lat": 39.589476,
+    "lng": -104.880005,
+    "query": "Sheraton Denver, Greenwood Village, CO, Greenwood Village (US)",
+    "updatedAt": "2026-12-17"
   },
   "guetersloh|adtv tanzschule stüwe-weissenberg, kirchstraße 22, 33330 gütersloh": {
     "lat": 51.904795,
@@ -383,11 +425,29 @@
     "query": "Marie-Wagenknecht-Straße 16, 31134 Hildesheim",
     "updatedAt": "2026-12-15"
   },
+  "hobart|hobart town hall, hobart, tasmania (australien)": {
+    "lat": -42.882586,
+    "lng": 147.331016,
+    "query": "Hobart Town Hall, Hobart, Tasmania, Hobart (AU)",
+    "updatedAt": "2026-12-17"
+  },
+  "incheon|best western premier incheon airport hotel, incheon (südkorea)": {
+    "lat": 37.438311,
+    "lng": 126.459703,
+    "query": "BEST WESTERN PREMIER INCHEON AIRPORT HOTEL, Incheon, Incheon (KR)",
+    "updatedAt": "2026-12-17"
+  },
   "kassel|rot-weiss-klub kassel e.v., damaschkestraße 10, 34121 kassel": {
     "lat": 51.295521,
     "lng": 9.483023,
     "query": "Damaschkestraße 10, 34121 Kassel",
     "updatedAt": "2026-12-15"
+  },
+  "kitchener|themuseum, kitchener, ontario (kanada)": {
+    "lat": 43.450094,
+    "lng": -80.489486,
+    "query": "THEMUSEUM, Kitchener, Ontario, Kitchener (CA)",
+    "updatedAt": "2026-12-17"
   },
   "koeln|leonardo royal hotel köln – am stadtwald, dürener straße 287, 50935 köln": {
     "lat": 50.927345,
@@ -413,11 +473,23 @@
     "query": "Venloer Str. 1031, 50829 Köln",
     "updatedAt": "2026-12-16"
   },
+  "lancaster|lancaster, lancaster, ca (usa)": {
+    "lat": 34.696592,
+    "lng": -118.13624,
+    "query": "Lancaster, Lancaster, CA, Lancaster (US)",
+    "updatedAt": "2026-12-17"
+  },
   "leppavirta|sport & spa hotel vesileppis, vokkolantie 1, 79100 leppävirta (finnland)": {
     "lat": 62.488315,
     "lng": 27.777111,
     "query": "Vokkolantie 1, 79100 Leppävirta",
     "updatedAt": "2026-12-15"
+  },
+  "louisville|crown plaza hotel louisville, louisville, kentucky (usa)": {
+    "lat": null,
+    "lng": null,
+    "query": "Crown Plaza Hotel Louisville, Louisville, Kentucky, Louisville (US)",
+    "updatedAt": "2026-12-17"
   },
   "lueneburg|tanzkult – die tanzschule, august-horch-straße 17, 21337 lüneburg": {
     "lat": 53.236795,
@@ -430,6 +502,18 @@
     "lng": null,
     "query": "Manchester M90 4WP, Manchester (UK)",
     "updatedAt": "2026-12-15"
+  },
+  "mansfield|envision, mansfield, massachusetts (usa)": {
+    "lat": 42.028549,
+    "lng": -71.250776,
+    "query": "Envision, Mansfield, Massachusetts, Mansfield (US)",
+    "updatedAt": "2026-12-17"
+  },
+  "monterey|monterey hyatt regency, monterey, ca (usa)": {
+    "lat": 36.591749,
+    "lng": -121.876986,
+    "query": "Monterey Hyatt Regency, Monterey, Ca, Monterey (US)",
+    "updatedAt": "2026-12-17"
   },
   "muelheim|tanzhaus mülheim, löhberg 22, 45468 mülheim an der ruhr": {
     "lat": 51.428421,
@@ -473,11 +557,29 @@
     "query": "Aegidiistraße 14, 48143 Münster",
     "updatedAt": "2026-12-15"
   },
+  "nashville|sheraton music city, nashville, tn (usa)": {
+    "lat": 36.144467,
+    "lng": -86.68301,
+    "query": "Sheraton Music City, Nashville, TN, Nashville (US)",
+    "updatedAt": "2026-12-17"
+  },
   "neustadt|tanzcentrum kressler, marktstraße 26–27, 31535 neustadt am rübenberge": {
     "lat": 52.504725,
     "lng": 9.458315,
     "query": "Marktstraße 26, 31535 Neustadt am Rübenberge",
     "updatedAt": "2026-12-14"
+  },
+  "newton|boston marriott newton, newton, ma (usa)": {
+    "lat": 42.346683,
+    "lng": -71.25882,
+    "query": "Boston Marriott Newton, Newton, MA, Newton (US)",
+    "updatedAt": "2026-12-17"
+  },
+  "newyork|danznik studios, new york, ny (usa)": {
+    "lat": null,
+    "lng": null,
+    "query": "Danznik Studios, New York, NY, New York (US)",
+    "updatedAt": "2026-12-17"
   },
   "nuernberg|myeventworld, klingenhofstraße 40, 90411 nürnberg": {
     "lat": 49.475765,
@@ -497,11 +599,29 @@
     "query": "26127 Oldenburg",
     "updatedAt": "2026-12-15"
   },
+  "orlando|rosen plaza, orlando, florida (usa)": {
+    "lat": 28.42997,
+    "lng": -81.472034,
+    "query": "Rosen Plaza, Orlando, Florida, Orlando (US)",
+    "updatedAt": "2026-12-17"
+  },
+  "orlando|the florida hotel, orlando, florida (usa)": {
+    "lat": 28.37366,
+    "lng": -81.281388,
+    "query": "The Florida Hotel, Orlando, Florida, Orlando (US)",
+    "updatedAt": "2026-12-17"
+  },
   "osnabrueck|tanzschule hull (hull dance & events), hasestraße 6–7, 49074 osnabrück": {
     "lat": 52.280691,
     "lng": 8.043182,
     "query": "Hasestraße 6, 49074 Osnabrück",
     "updatedAt": "2026-12-14"
+  },
+  "ottawa|ottawa marriott hotel, ottawa, ontario (kanada)": {
+    "lat": 45.419774,
+    "lng": -75.70343,
+    "query": "Ottawa Marriott Hotel, Ottawa, Ontario, Ottawa (CA)",
+    "updatedAt": "2026-12-17"
   },
   "paderborn|tanzschule stüwe-weissenberg, neuhäuser straße 28–30, 33102 paderborn": {
     "lat": 51.72212,
@@ -509,11 +629,59 @@
     "query": "Neuhäuser Straße 28, 33102 Paderborn",
     "updatedAt": "2026-12-15"
   },
+  "peterhof|new peterhof hotel, peterhof, st. petersburg (russland)": {
+    "lat": 59.879304,
+    "lng": 29.910353,
+    "query": "New Peterhof hotel, Peterhof, St. Petersburg, Peterhof (RU)",
+    "updatedAt": "2026-12-17"
+  },
+  "pittsburgh|doubletree by hilton hotel pittsburgh - green tree, pittsburgh, pennsylvania (usa)": {
+    "lat": 40.418726,
+    "lng": -80.058698,
+    "query": "DoubleTree by Hilton Hotel Pittsburgh - Green Tree, Pittsburgh, Pennsylvania, Pittsburgh (US)",
+    "updatedAt": "2026-12-17"
+  },
+  "portland|embassy suites by hilton portland airport, portland, or (usa)": {
+    "lat": null,
+    "lng": null,
+    "query": "Embassy Suites by Hilton Portland Airport, Portland, OR, Portland (US)",
+    "updatedAt": "2026-12-17"
+  },
   "reinbek|adtv tanzschule schaper, bergstraße 8, 21465 reinbek": {
     "lat": 53.511336,
     "lng": 10.251835,
     "query": "Bergstraße 8, 21465 Reinbek",
     "updatedAt": "2026-12-15"
+  },
+  "reston|hyatt regency reston, reston, va (usa)": {
+    "lat": 38.958277,
+    "lng": -77.355924,
+    "query": "Hyatt Regency Reston, Reston, VA, Reston (US)",
+    "updatedAt": "2026-12-17"
+  },
+  "roundrock|embassy suites by hilton round rock, round rock, texas (usa)": {
+    "lat": 30.569991,
+    "lng": -97.68736,
+    "query": "Embassy Suites by Hilton Round Rock, Round Rock, Texas, Round Rock (US)",
+    "updatedAt": "2026-12-17"
+  },
+  "sacramento|doubletree by hilton, sacramento, ca (usa)": {
+    "lat": 38.600881,
+    "lng": -121.432933,
+    "query": "Doubletree By Hilton, Sacramento, CA, Sacramento (US)",
+    "updatedAt": "2026-12-17"
+  },
+  "sanantonio|the westin san antonio north, san antonio, texas (usa)": {
+    "lat": 29.535667,
+    "lng": -98.564008,
+    "query": "The Westin San Antonio North, San Antonio, Texas, San Antonio (US)",
+    "updatedAt": "2026-12-17"
+  },
+  "sandiego|wyndham san diego bayside, san diego, ca (usa)": {
+    "lat": 32.718819,
+    "lng": -117.172375,
+    "query": "Wyndham San Diego Bayside, San Diego, CA, San Diego (US)",
+    "updatedAt": "2026-12-17"
   },
   "sanxenxo|sanxenxo (galicien, spanien)": {
     "lat": 42.422077,
@@ -521,11 +689,41 @@
     "query": "Sanxenxo",
     "updatedAt": "2026-12-14"
   },
+  "schaumburg|hyatt regency schaumburg, schaumburg, il (usa)": {
+    "lat": 42.052152,
+    "lng": -88.033779,
+    "query": "Hyatt Regency Schaumburg, SCHAUMBURG, IL, SCHAUMBURG (US)",
+    "updatedAt": "2026-12-17"
+  },
+  "silverspring|hollywood ballroom, silver spring, md (usa)": {
+    "lat": 39.055446,
+    "lng": -76.968211,
+    "query": "Hollywood Ballroom, Silver Spring, MD, Silver Spring (US)",
+    "updatedAt": "2026-12-17"
+  },
+  "singapore|one farrer hotel, singapore (singapur)": {
+    "lat": 1.31295,
+    "lng": 103.853971,
+    "query": "One Farrer Hotel, Singapore, Singapore (SG)",
+    "updatedAt": "2026-12-17"
+  },
+  "sopaulo|casa de portugal, são paulo (brasilien)": {
+    "lat": -23.55807,
+    "lng": -46.637098,
+    "query": "Casa de Portugal, São Paulo, São Paulo (BR)",
+    "updatedAt": "2026-12-17"
+  },
   "spiesenelversberg|vevio hotel & events, zum nassenwald 1, 66583 spiesen-elversberg": {
     "lat": 49.310003,
     "lng": 7.169376,
     "query": "Zum Nassenwald 1, 66583 Spiesen-Elversberg",
     "updatedAt": "2026-12-16"
+  },
+  "spring|marriott at springwoods village, spring, texas (usa)": {
+    "lat": null,
+    "lng": null,
+    "query": "Marriott at Springwoods Village, Spring, Texas, Spring (US)",
+    "updatedAt": "2026-12-17"
   },
   "stade|bbs i stade (jobelmann-schule, bewegungsraum), glückstädter straße 15, 21682 stade": {
     "lat": 53.606597,
@@ -539,6 +737,30 @@
     "query": "Harsefelder Straße 200, 21684 Stade",
     "updatedAt": "2026-12-17"
   },
+  "surfersparadise|mantra on view surfers paradise, surfers paradise, queensland (australien)": {
+    "lat": -27.998118,
+    "lng": 153.429126,
+    "query": "Mantra on View Surfers Paradise, Surfers Paradise, Queensland, Surfers Paradise (AU)",
+    "updatedAt": "2026-12-17"
+  },
+  "tigard|embassy suites by hilton portland, tigard, or (usa)": {
+    "lat": null,
+    "lng": null,
+    "query": "Embassy Suites By Hilton Portland, Tigard, OR, Tigard (US)",
+    "updatedAt": "2026-12-17"
+  },
+  "tulsa|doubletree warren place tulsa, tulsa, ok (usa)": {
+    "lat": null,
+    "lng": null,
+    "query": "DoubleTree Warren Place Tulsa, Tulsa, Ok, Tulsa (US)",
+    "updatedAt": "2026-12-17"
+  },
+  "ufa|art hall \"cherdak\", ufa (russland)": {
+    "lat": null,
+    "lng": null,
+    "query": "Art Hall \"Cherdak\", Ufa, Ufa (RU)",
+    "updatedAt": "2026-12-17"
+  },
   "ulm|adtv tanzschule tendance, neue straße 103, 89073 ulm": {
     "lat": 48.397759,
     "lng": 9.995153,
@@ -550,6 +772,24 @@
     "lng": 20.996573,
     "query": "The Westin Warsaw Hotel, Warschau",
     "updatedAt": "2026-12-15"
+  },
+  "wellington|swingvasion, wellington (neuseeland)": {
+    "lat": null,
+    "lng": null,
+    "query": "Swingvasion, Wellington, Wellington (NZ)",
+    "updatedAt": "2026-12-17"
+  },
+  "wilmington|doubletree by hilton hotel wilmington, wilmington, delaware (usa)": {
+    "lat": 39.81963,
+    "lng": -75.546765,
+    "query": "DoubleTree by Hilton Hotel Wilmington, Wilmington, Delaware, Wilmington (US)",
+    "updatedAt": "2026-12-17"
+  },
+  "windsorlocks|ramada inn windsor locks, ct, windsor locks, connecticut (usa)": {
+    "lat": null,
+    "lng": null,
+    "query": "Ramada Inn Windsor Locks, CT, Windsor Locks, Connecticut, Windsor Locks (US)",
+    "updatedAt": "2026-12-17"
   },
   "wolfsburg|adtv tanzschule wehke, am mühlengraben 24 (schillerteich center), 38440 wolfsburg": {
     "lat": 52.421515,

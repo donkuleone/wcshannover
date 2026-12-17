@@ -320,22 +320,30 @@ export function EventMap({
     }
     needsFitRef.current = false;
     const coords = matchedCoordsRef.current;
-    if (radiusCircleRef.current) {
+    const includeCircle = Boolean(radiusCircleRef.current) && filterState.city === 'all';
+
+    if (coords.length > 0) {
+      if (coords.length === 1 && !includeCircle) {
+        map.setView(coords[0], 13, { animate: false });
+        return;
+      }
+      const bounds = L.latLngBounds(coords);
+      if (includeCircle && radiusCircleRef.current) {
+        bounds.extend(radiusCircleRef.current.getBounds());
+      }
+      map.fitBounds(bounds, {
+        padding: [28, 28],
+        maxZoom: includeCircle ? 12 : 13,
+        animate: false,
+      });
+    } else if (radiusCircleRef.current) {
       map.fitBounds(radiusCircleRef.current.getBounds(), {
         padding: [24, 24],
         maxZoom: 12,
         animate: false,
       });
-    } else if (coords.length === 1) {
-      map.setView(coords[0], 13, { animate: false });
-    } else if (coords.length > 1) {
-      map.fitBounds(L.latLngBounds(coords), {
-        padding: [28, 28],
-        maxZoom: 13,
-        animate: false,
-      });
     } else {
-      map.setView([HANNOVER_COORDS[0], HANNOVER_COORDS[1]], 11, { animate: false });
+      map.setView([radiusCenter[0], radiusCenter[1]], 11, { animate: false });
     }
   };
 
@@ -453,7 +461,14 @@ export function EventMap({
     // Smart-Fit: erst bei sichtbarer Container-Größe anwenden, sonst für nächsten Tab-Wechsel merken
     map.invalidateSize({ animate: false });
     fitToCurrentView(map);
-  }, [pinGroups, filterState.maxRadius, filterState.wsdcMode, filterState.proWorkshopMode, radiusCenter]);
+  }, [
+    pinGroups,
+    filterState.city,
+    filterState.maxRadius,
+    filterState.wsdcMode,
+    filterState.proWorkshopMode,
+    radiusCenter,
+  ]);
 
   // Desktop-Hover-Highlight aus Event-Liste
   useEffect(() => {

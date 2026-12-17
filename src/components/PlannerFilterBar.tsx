@@ -187,8 +187,8 @@ export function PlannerFilterBar({
           <label for="planner-home-city" class="sr-only">
             Standort für Umkreis wählen
           </label>
-          <span class="inline-flex items-center gap-1">
-            <span aria-hidden="true" class="text-xs leading-none">
+          <span class="inline-flex items-center gap-1.5">
+            <span aria-hidden="true" class="text-sm leading-none">
               📍
             </span>
             <select
@@ -204,7 +204,7 @@ export function PlannerFilterBar({
                 onUpdateState(patch);
                 trackUmamiEvent('Planer: Standort', { ort: nextHome });
               }}
-              class={`rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 px-2.5 py-1 text-[11px] font-bold text-wcsNavy-900 dark:text-slate-100 focus:outline-none focus:border-wcsPink-500 transition-opacity ${
+              class={`rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 px-3 py-2 text-xs font-semibold text-wcsNavy-900 dark:text-slate-100 focus:outline-none focus:border-wcsPink-500 transition-opacity ${
                 state.regionalScope === 'off' ? 'opacity-65' : ''
               }`}
             >

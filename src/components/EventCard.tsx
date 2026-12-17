@@ -604,15 +604,9 @@ export function EventCard({
                 pro: proFlag,
               })
             }
-            class="group hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
+            class="hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
           >
-            {event.titel}{' '}
-            <span
-              aria-hidden="true"
-              class="inline-block text-wcsPink-600 dark:text-wcsPink-400 font-semibold transition-transform group-hover:translate-x-0.5"
-            >
-              ›
-            </span>
+            {event.titel}
           </a>
         ) : (
           event.titel

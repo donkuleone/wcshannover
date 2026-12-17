@@ -693,13 +693,17 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await expect(page.locator('#planner-home-city')).toBeVisible();
     await expect(page.locator('#planner-city-filter')).toBeVisible();
 
-    // Mehrfachauswahl im Kategoriefilter: Alle -> Partys -> Partys+Kurse -> Partys -> Alle
+    // Mehrfachauswahl im Kategoriefilter: Default Keine Kurse -> Partys -> Partys+Kurse -> Partys -> Alle -> Keine Kurse
     const catPartyBtn = page.locator('#planner-category-control [data-planner-category="party"]');
     const catKursBtn = page.locator('#planner-category-control [data-planner-category="kurs"]');
     const catAllBtn = page.locator('#planner-category-control [data-planner-category="all"]');
-    await expect(catAllBtn).toHaveAttribute('aria-pressed', 'true');
+    const catNoKursBtn = page.locator('#planner-category-control [data-planner-category="no-kurs"]');
+    await expect(catNoKursBtn).toHaveAttribute('aria-pressed', 'true');
+    await expect(catAllBtn).toHaveAttribute('aria-pressed', 'false');
+    await expect(catPartyBtn).toHaveAttribute('aria-pressed', 'false');
     await catPartyBtn.click();
     await expect(catPartyBtn).toHaveAttribute('aria-pressed', 'true');
+    await expect(catNoKursBtn).toHaveAttribute('aria-pressed', 'false');
     await expect(catAllBtn).toHaveAttribute('aria-pressed', 'false');
     await catKursBtn.click();
     await expect(catPartyBtn).toHaveAttribute('aria-pressed', 'true');
@@ -709,6 +713,9 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await expect(catPartyBtn).toHaveAttribute('aria-pressed', 'true');
     await catAllBtn.click();
     await expect(catAllBtn).toHaveAttribute('aria-pressed', 'true');
+    await expect(catNoKursBtn).toHaveAttribute('aria-pressed', 'false');
+    await catNoKursBtn.click();
+    await expect(catNoKursBtn).toHaveAttribute('aria-pressed', 'true');
 
     // 4b. Alle Events & Termine (/events/) startet direkt in der Listenansicht
     await page.goto('/events/?city=all', { waitUntil: 'domcontentloaded' });

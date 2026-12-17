@@ -3,10 +3,12 @@ import { trackUmamiEvent } from '../lib/analytics.ts';
 import { RADIUS_OPTIONS } from '../lib/filter.ts';
 import { calculateHaversineKm } from '../lib/geo.ts';
 import {
+  arePlannerCategoriesEqual,
   getPlannerCategoryCounts,
   getPlannerCityOptions,
   getPlannerClubOptions,
   getPlannerHomeCityOptions,
+  isNoKursCategories,
   togglePlannerCategory,
   type PlannerCategory,
   type PlannerFilterState,
@@ -148,9 +150,10 @@ export function PlannerFilterBar({
   const noSourceActive =
     state.regionalScope === 'off' && state.proScope === 'off' && state.wsdcScope === 'off';
   const isAllCategories = state.categories.length === 0;
+  const isNoKurs = isNoKursCategories(state.categories);
 
   const hasActiveDeviation =
-    state.categories.length > 0 ||
+    !arePlannerCategoriesEqual(state.categories, defaultState.categories) ||
     state.homeCity !== defaultState.homeCity ||
     state.regionalScope !== defaultState.regionalScope ||
     state.proScope !== defaultState.proScope ||
@@ -161,11 +164,16 @@ export function PlannerFilterBar({
     state.search.trim() !== '' ||
     state.selectedDate !== null;
 
-  const handleCategoryClick = (target: PlannerCategory | 'all') => {
+  const handleCategoryClick = (target: PlannerCategory | 'all' | 'no-kurs') => {
     const next = togglePlannerCategory(state.categories, target);
     onUpdateState({ categories: next });
     trackUmamiEvent('Planer: Kategorie', {
-      kategorien: next.length === 0 ? 'alle' : next.join(','),
+      kategorien:
+        next.length === 0
+          ? 'alle'
+          : isNoKursCategories(next)
+            ? 'keine-kurse'
+            : next.join(','),
     });
   };
 
@@ -200,8 +208,24 @@ export function PlannerFilterBar({
             {!loading && <span class="text-[10px] opacity-75">({categoryCounts.all})</span>}
           </button>
 
+          <button
+            type="button"
+            data-planner-category="no-kurs"
+            aria-pressed={isNoKurs}
+            onClick={() => handleCategoryClick('no-kurs')}
+            title="Partys, Workshops und Sonstiges ohne regelmäßige Kurse"
+            class={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+              isNoKurs
+                ? 'bg-wcsNavy-900 dark:bg-white text-white dark:text-wcsNavy-900 border-wcsNavy-900 dark:border-white shadow-xs'
+                : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-700 dark:text-slate-300 border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500'
+            }`}
+          >
+            <span>Keine Kurse</span>
+            {!loading && <span class="text-[10px] opacity-75">({categoryCounts.noKurs})</span>}
+          </button>
+
           {CATEGORY_BUTTONS.map((cat) => {
-            const active = state.categories.includes(cat.key);
+            const active = !isNoKurs && state.categories.includes(cat.key);
             const count = categoryCounts[cat.key];
             return (
               <button

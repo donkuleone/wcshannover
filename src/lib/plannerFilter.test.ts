@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_PLANNER_FILTER,
+  NO_KURS_CATEGORIES,
   buildPlannerFilterSearch,
   filterPlannerEvents,
   getPlannerCategoryCounts,
   getPlannerCityOptions,
   getPlannerHomeCityOptions,
+  isNoKursCategories,
   readPlannerFilterFromSearch,
   togglePlannerCategory,
   type PlannerFilterState,
@@ -43,7 +45,17 @@ function makeEvent(overrides: Partial<WcsEvent> = {}): WcsEvent {
 }
 
 describe('plannerFilter', () => {
-  it('toggles multi-select categories according to spec', () => {
+  it('defaults to Keine Kurse (party, workshop, sonstiges) and toggles multi-select categories according to spec', () => {
+    expect(DEFAULT_PLANNER_FILTER.categories).toEqual([...NO_KURS_CATEGORIES]);
+    expect(isNoKursCategories(DEFAULT_PLANNER_FILTER.categories)).toBe(true);
+
+    // Von Keine Kurse (Default) -> Klick Kurse -> ['kurs'] (1-Klick-Zugriff für Kurssuchende)
+    expect(togglePlannerCategory(NO_KURS_CATEGORIES, 'kurs')).toEqual(['kurs']);
+    // Von Keine Kurse (Default) -> Klick Partys -> ['party']
+    expect(togglePlannerCategory(NO_KURS_CATEGORIES, 'party')).toEqual(['party']);
+    // Von Alle Kategorien ([]) -> Klick Keine Kurse -> NO_KURS_CATEGORIES
+    expect(togglePlannerCategory([], 'no-kurs')).toEqual([...NO_KURS_CATEGORIES]);
+
     // Start: Alle Kategorien ([]) -> Klick Partys -> ['party']
     let cats = togglePlannerCategory([], 'party');
     expect(cats).toEqual(['party']);
@@ -66,6 +78,7 @@ describe('plannerFilter', () => {
 
     // Klick auf 'all' setzt immer zurück auf []
     expect(togglePlannerCategory(['party', 'workshop'], 'all')).toEqual([]);
+    expect(togglePlannerCategory(NO_KURS_CATEGORIES, 'all')).toEqual([]);
   });
 
   it('combines Regional (off/local/20/50/100/all), Pro (off/region/de), and WSDC (off/region/de/dach/eu) sources cleanly and updates city dropdown options', () => {
@@ -80,7 +93,7 @@ describe('plannerFilter', () => {
       makeEvent({ id: 'fr-wsdc', kategorie: 'festival', region: 'paris', regionLabel: 'Paris (FR)', ort: 'Paris', distanceKm: 750, wsdc: true, countryCode: 'FR' }),
     ];
 
-    // Standard: Regional 20 km + Pro Region + WSDC Region -> Hannover (0 km), reg-pro & reg-wsdc (ohne Braunschweig 65 km)
+    // Standard: Keine Kurse + Regional 20 km + Pro Region + WSDC Region -> Hannover (0 km), reg-pro & reg-wsdc (ohne Braunschweig 65 km)
     const regDefault = filterPlannerEvents(events, DEFAULT_PLANNER_FILTER);
     expect(regDefault.map((e) => e.id)).toEqual(['reg-party', 'reg-pro', 'reg-wsdc']);
     expect(getPlannerCityOptions(events, DEFAULT_PLANNER_FILTER).map((c) => c.key)).toEqual([
@@ -103,10 +116,11 @@ describe('plannerFilter', () => {
       'de-wsdc',
     ]);
 
-    // Regional 50 km -> Braunschweig (65 km) raus; 100 km -> Braunschweig wieder drin
+    // Regional 50 km -> Braunschweig (65 km) raus; 100 km mit Keine Kurse -> reg-kurs bleibt ausgeblendet; mit Alle Kategorien -> reg-kurs drin
     expect(
       filterPlannerEvents(events, {
         ...DEFAULT_PLANNER_FILTER,
+        categories: [],
         regionalScope: '50',
         proScope: 'off',
         wsdcScope: 'off',
@@ -115,6 +129,15 @@ describe('plannerFilter', () => {
     expect(
       filterPlannerEvents(events, {
         ...DEFAULT_PLANNER_FILTER,
+        regionalScope: '100',
+        proScope: 'off',
+        wsdcScope: 'off',
+      }).map((e) => e.id),
+    ).toEqual(['reg-party']);
+    expect(
+      filterPlannerEvents(events, {
+        ...DEFAULT_PLANNER_FILTER,
+        categories: [],
         regionalScope: '100',
         proScope: 'off',
         wsdcScope: 'off',
@@ -139,9 +162,10 @@ describe('plannerFilter', () => {
       'wels',
     ]);
 
-    // Regional Alle + Pro DE + WSDC DE -> Dresden, Hamburg & Berlin im selben Städte-Dropdown
+    // Regional Alle + Pro DE + WSDC DE + Alle Kategorien -> Dresden, Hamburg, Braunschweig & Berlin im selben Städte-Dropdown
     const combinedState: PlannerFilterState = {
       ...DEFAULT_PLANNER_FILTER,
+      categories: [],
       regionalScope: 'all',
       proScope: 'de',
       wsdcScope: 'de',
@@ -168,6 +192,7 @@ describe('plannerFilter', () => {
     const counts = getPlannerCategoryCounts(events, combinedState);
     expect(counts).toEqual({
       all: 6,
+      noKurs: 5,
       party: 1,
       kurs: 1,
       workshop: 4, // reg-pro + de-pro + reg-wsdc + de-wsdc
@@ -176,6 +201,18 @@ describe('plannerFilter', () => {
   });
 
   it('round-trips URL params and supports legacy wsdc/pro query links', () => {
+    // Default (Keine Kurse) produziert saubere URL ohne Query-String
+    expect(buildPlannerFilterSearch(DEFAULT_PLANNER_FILTER)).toBe('');
+    expect(readPlannerFilterFromSearch('')).toEqual(DEFAULT_PLANNER_FILTER);
+
+    // Alle Kategorien weicht vom Default ab -> ?cats=all
+    const allCatsState: PlannerFilterState = { ...DEFAULT_PLANNER_FILTER, categories: [] };
+    expect(buildPlannerFilterSearch(allCatsState)).toBe('?cats=all');
+    expect(readPlannerFilterFromSearch('?cats=all')).toEqual(allCatsState);
+
+    // Explizites ?cats=no-kurs -> Keine Kurse
+    expect(readPlannerFilterFromSearch('?cats=no-kurs').categories).toEqual([...NO_KURS_CATEGORIES]);
+
     const custom: PlannerFilterState = {
       ...DEFAULT_PLANNER_FILTER,
       categories: ['party', 'kurs'],

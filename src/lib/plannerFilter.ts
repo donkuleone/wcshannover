@@ -25,12 +25,30 @@ export const ALL_PLANNER_CATEGORIES: readonly PlannerCategory[] = [
   'sonstiges',
 ];
 
+/** Standard-Preset „Keine Kurse“: Partys, Workshops (inkl. Festivals) und Sonstiges. */
+export const NO_KURS_CATEGORIES: readonly PlannerCategory[] = ['party', 'workshop', 'sonstiges'];
+
+export function isNoKursCategories(categories: readonly PlannerCategory[]): boolean {
+  return (
+    categories.length === NO_KURS_CATEGORIES.length &&
+    NO_KURS_CATEGORIES.every((c) => categories.includes(c))
+  );
+}
+
+export function arePlannerCategoriesEqual(
+  a: readonly PlannerCategory[],
+  b: readonly PlannerCategory[],
+): boolean {
+  if (a.length !== b.length) return false;
+  return a.every((cat, i) => cat === b[i]);
+}
+
 export type PlannerRegionalScope = 'off' | 'local' | '20' | '50' | '100' | 'all';
 export type PlannerProScope = 'off' | 'region' | 'de';
 export type PlannerWsdcScope = 'off' | 'region' | 'de' | 'dach' | 'eu' | 'all';
 
 export interface PlannerFilterState {
-  /** Leer = Alle Kategorien; sonst Mehrfachauswahl einzelner Kategorien. */
+  /** Leer = Alle Kategorien; NO_KURS_CATEGORIES = Keine Kurse (Default); sonst Mehrfachauswahl. */
   categories: PlannerCategory[];
   /** Bezugs-Standort für Regional-Umkreis (Lokal / 20 / 50 / 100 km) & Region-Filter. */
   homeCity: string;
@@ -53,7 +71,7 @@ export interface PlannerFilterState {
 }
 
 export const DEFAULT_PLANNER_FILTER: PlannerFilterState = {
-  categories: [],
+  categories: [...NO_KURS_CATEGORIES],
   homeCity: 'hannover',
   regionalScope: '20',
   proScope: 'region',
@@ -79,6 +97,7 @@ export interface PlannerCityOption {
 
 export interface PlannerCategoryCounts {
   all: number;
+  noKurs: number;
   party: number;
   kurs: number;
   workshop: number;
@@ -88,17 +107,19 @@ export interface PlannerCategoryCounts {
 /**
  * Schaltet eine Kategorie in der Mehrfachauswahl um:
  * - Klick auf 'all' -> Alle Kategorien (`[]`).
- * - Von Alle Kategorien (`[]`) auf z. B. 'party' -> `['party']`.
+ * - Klick auf 'no-kurs' -> Keine Kurse (`['party', 'workshop', 'sonstiges']`).
+ * - Von einem Preset (`[]` oder `NO_KURS_CATEGORIES`) auf z. B. 'party' oder 'kurs' -> `[target]`.
  * - Weiterer Klick auf 'kurs' -> `['party', 'kurs']`.
  * - Nochmaliger Klick auf 'kurs' -> `['party']`.
  * - Abwählen der letzten aktiven Kategorie oder Auswählen aller 4 -> zurück auf `[]` (Alle).
  */
 export function togglePlannerCategory(
   current: readonly PlannerCategory[],
-  target: PlannerCategory | 'all',
+  target: PlannerCategory | 'all' | 'no-kurs',
 ): PlannerCategory[] {
   if (target === 'all') return [];
-  if (current.length === 0) return [target];
+  if (target === 'no-kurs') return [...NO_KURS_CATEGORIES];
+  if (current.length === 0 || isNoKursCategories(current)) return [target];
 
   const exists = current.includes(target);
   const next = exists ? current.filter((c) => c !== target) : [...current, target];
@@ -429,6 +450,7 @@ export function getPlannerCategoryCounts(
 
   return {
     all: base.length,
+    noKurs: base.filter((ev) => eventMatchesPlannerCategories(ev, NO_KURS_CATEGORIES)).length,
     party: base.filter((ev) => eventMatchesSinglePlannerCategory(ev, 'party')).length,
     kurs: base.filter((ev) => eventMatchesSinglePlannerCategory(ev, 'kurs')).length,
     workshop: base.filter((ev) => eventMatchesSinglePlannerCategory(ev, 'workshop')).length,
@@ -495,15 +517,26 @@ export function readPlannerFilterFromSearch(
   const base: PlannerFilterState = { ...DEFAULT_PLANNER_FILTER, ...fallback };
   const params = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);
 
-  const rawCats = params.get('cats') || params.get('cat') || '';
-  const parsedCats = rawCats
-    .split(',')
-    .map((s) => s.trim().toLowerCase())
-    .filter(isPlannerCategory);
-  const categories =
-    parsedCats.length > 0 && parsedCats.length < ALL_PLANNER_CATEGORIES.length
-      ? ALL_PLANNER_CATEGORIES.filter((c) => parsedCats.includes(c))
-      : base.categories;
+  const rawCats = (params.get('cats') || params.get('cat') || '').trim().toLowerCase();
+  let categories: PlannerCategory[];
+  if (!rawCats) {
+    categories = [...base.categories];
+  } else if (rawCats === 'all') {
+    categories = [];
+  } else if (rawCats === 'no-kurs') {
+    categories = [...NO_KURS_CATEGORIES];
+  } else {
+    const parsedCats = rawCats
+      .split(',')
+      .map((s) => s.trim())
+      .filter(isPlannerCategory);
+    categories =
+      parsedCats.length > 0 && parsedCats.length < ALL_PLANNER_CATEGORIES.length
+        ? ALL_PLANNER_CATEGORIES.filter((c) => parsedCats.includes(c))
+        : parsedCats.length >= ALL_PLANNER_CATEGORIES.length
+          ? []
+          : [...base.categories];
+  }
 
   const rawHome = (params.get('home') || '').trim();
   const homeCity = rawHome ? normalizeKey(rawHome) : base.homeCity;
@@ -606,8 +639,14 @@ export function buildPlannerFilterSearch(
   defaults: PlannerFilterState = DEFAULT_PLANNER_FILTER,
 ): string {
   const params = new URLSearchParams();
-  if (state.categories.length > 0) {
-    params.set('cats', state.categories.join(','));
+  if (!arePlannerCategoriesEqual(state.categories, defaults.categories)) {
+    if (state.categories.length === 0) {
+      params.set('cats', 'all');
+    } else if (isNoKursCategories(state.categories)) {
+      params.set('cats', 'no-kurs');
+    } else {
+      params.set('cats', state.categories.join(','));
+    }
   }
   if (state.homeCity !== defaults.homeCity) {
     params.set('home', state.homeCity);

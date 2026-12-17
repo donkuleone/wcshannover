@@ -4,6 +4,7 @@ import {
   getPlannerCategoryCounts,
   getPlannerCityOptions,
   getPlannerClubOptions,
+  getPlannerHomeCityOptions,
   togglePlannerCategory,
   type PlannerCategory,
   type PlannerFilterState,
@@ -89,6 +90,7 @@ export function PlannerFilterBar({
     () => getPlannerCategoryCounts(events, state),
     [events, state],
   );
+  const homeCityOptions = useMemo(() => getPlannerHomeCityOptions(events), [events]);
   const cityOptions = useMemo(() => getPlannerCityOptions(events, state), [events, state]);
   const clubOptions = useMemo(() => getPlannerClubOptions(events, state), [events, state]);
 
@@ -98,6 +100,7 @@ export function PlannerFilterBar({
 
   const hasActiveDeviation =
     state.categories.length > 0 ||
+    state.homeCity !== defaultState.homeCity ||
     state.regionalScope !== defaultState.regionalScope ||
     state.proScope !== defaultState.proScope ||
     state.wsdcScope !== defaultState.wsdcScope ||
@@ -176,11 +179,37 @@ export function PlannerFilterBar({
         </span>
       </div>
 
-      {/* Zeile 2: Quellen-Schalter (Regional · Pro-Events · WSDC) */}
+      {/* Zeile 2: Quellen-Schalter (Regional inkl. Standort · Pro-Events · WSDC) */}
       <div class="flex flex-wrap items-center gap-x-4 gap-y-2.5 pt-2.5 border-t border-wcsNavy-200/70 dark:border-slate-700/70">
-        {/* Regional: Aus / Lokal / 20 km / 50 km / 100 km / Alle */}
+        {/* Regional: Standort-Auswahl + Aus / Lokal / 20 km / 50 km / 100 km / Alle */}
         <div class="flex flex-wrap items-center gap-2">
           <span class="text-xs font-bold text-wcsNavy-700 dark:text-slate-200">Regional</span>
+          <label for="planner-home-city" class="sr-only">
+            Standort für Umkreis wählen
+          </label>
+          <select
+            id="planner-home-city"
+            value={state.homeCity}
+            title="Bezugs-Standort für Lokal, 20/50/100 km und Region"
+            onChange={(e) => {
+              const nextHome = (e.currentTarget as HTMLSelectElement).value;
+              const patch: Partial<PlannerFilterState> = { homeCity: nextHome };
+              if (state.regionalScope === 'off') {
+                patch.regionalScope = '20';
+              }
+              onUpdateState(patch);
+              trackUmamiEvent('Planer: Standort', { ort: nextHome });
+            }}
+            class={`rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 px-2.5 py-1 text-[11px] font-bold text-wcsNavy-900 dark:text-slate-100 focus:outline-none focus:border-wcsPink-500 transition-opacity ${
+              state.regionalScope === 'off' ? 'opacity-65' : ''
+            }`}
+          >
+            {homeCityOptions.map((opt) => (
+              <option key={opt.key} value={opt.key}>
+                📍 {opt.label}
+              </option>
+            ))}
+          </select>
           <div
             id="planner-regional-control"
             role="group"

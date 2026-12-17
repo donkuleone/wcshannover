@@ -24,7 +24,9 @@ import {
   getPlannerCityOptions,
   getPlannerClubOptions,
   readPlannerFilterFromSearch,
+  resolveHomeCityCoords,
   toLegacyMapFilterState,
+  withHomeCityDistances,
   type PlannerFilterState,
 } from '../lib/plannerFilter.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
@@ -160,14 +162,24 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
 
   const events = payload?.events ?? [];
 
+  const homeCoords = useMemo(
+    () => resolveHomeCityCoords(filterState.homeCity, events),
+    [filterState.homeCity, events],
+  );
+
   const sourceEvents = useMemo(
-    () => events.filter((ev) => eventMatchesPlannerSources(ev, filterState)),
-    [events, filterState],
+    () => events.filter((ev) => eventMatchesPlannerSources(ev, filterState, homeCoords)),
+    [events, filterState, homeCoords],
   );
 
   const filteredEvents = useMemo(
     () => filterPlannerEvents(events, filterState, { ignoreDate: false }),
     [events, filterState],
+  );
+
+  const displayFilteredEvents = useMemo(
+    () => withHomeCityDistances(filteredEvents, filterState.homeCity, homeCoords),
+    [filteredEvents, filterState.homeCity, homeCoords],
   );
 
   const calendarEvents = useMemo(
@@ -386,7 +398,7 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
             </div>
           ) : viewMode === 'timeline' ? (
             <YearTimeline
-              events={filteredEvents}
+              events={displayFilteredEvents}
               loading={loading}
               onOpenCalendarMenu={handleOpenCalendarMenu}
               onFocusOnMap={handleFocusOnMap}
@@ -420,6 +432,7 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
                   events={sourceEvents}
                   filteredEvents={filteredEvents}
                   filterState={legacyMapFilterState}
+                  radiusCenter={homeCoords}
                   loading={loading}
                   isVisible
                   standalone

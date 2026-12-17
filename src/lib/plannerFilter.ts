@@ -6,7 +6,13 @@ import {
   isRegionalEvent,
   type FilterState,
 } from './filter.ts';
-import { formatCityDisplayName, normalizeKey } from './geo.ts';
+import {
+  CITY_COORDS,
+  HANNOVER_COORDS,
+  calculateHaversineKm,
+  formatCityDisplayName,
+  normalizeKey,
+} from './geo.ts';
 import type { WcsEvent } from './types.ts';
 
 export type PlannerCategory = 'party' | 'kurs' | 'workshop' | 'sonstiges';
@@ -25,11 +31,13 @@ export type PlannerWsdcScope = 'off' | 'region' | 'de' | 'dach' | 'eu';
 export interface PlannerFilterState {
   /** Leer = Alle Kategorien; sonst Mehrfachauswahl einzelner Kategorien. */
   categories: PlannerCategory[];
-  /** Reguläre regionale Events (nicht-Pro/nicht-WSDC): Aus, Lokal (Hannover), 20/50/100 km oder Alle (≤ 175 km). */
+  /** Bezugs-Standort für Regional-Umkreis (Lokal / 20 / 50 / 100 km) & Region-Filter. */
+  homeCity: string;
+  /** Reguläre regionale Events (nicht-Pro/nicht-WSDC): Aus, Lokal, 20/50/100 km oder Alle (≤ 175 km). */
   regionalScope: PlannerRegionalScope;
-  /** Pro-Events (Spalte W pro = ja): Aus, Region (≤ 175 km) oder DE-weit. */
+  /** Pro-Events (Spalte W pro = ja): Aus, Region (≤ 175 km ab Standort) oder DE-weit. */
   proScope: PlannerProScope;
-  /** WSDC-Festivals: Aus, Region (≤ 175 km), DE, DACH oder Europa. */
+  /** WSDC-Festivals: Aus, Region (≤ 175 km ab Standort), DE, DACH oder Europa. */
   wsdcScope: PlannerWsdcScope;
   /** Einheitlicher Städtefilter (Dropdown) über alle aktiven Quellen. */
   city: string;
@@ -43,6 +51,7 @@ export interface PlannerFilterState {
 
 export const DEFAULT_PLANNER_FILTER: PlannerFilterState = {
   categories: [],
+  homeCity: 'hannover',
   regionalScope: 'all',
   proScope: 'region',
   wsdcScope: 'region',
@@ -51,6 +60,12 @@ export const DEFAULT_PLANNER_FILTER: PlannerFilterState = {
   search: '',
   selectedDate: null,
 };
+
+export interface PlannerHomeCityOption {
+  key: string;
+  label: string;
+  coords: readonly [number, number];
+}
 
 export interface PlannerCityOption {
   key: string;
@@ -90,40 +105,159 @@ export function togglePlannerCategory(
   return ALL_PLANNER_CATEGORIES.filter((c) => next.includes(c));
 }
 
-function isWithinRegionalRadius(ev: Pick<WcsEvent, 'distanceKm'>): boolean {
-  return ev.distanceKm !== null && ev.distanceKm !== undefined && ev.distanceKm <= REGIONAL_RADIUS_KM;
+function getEventCityKey(ev: Pick<WcsEvent, 'region' | 'ort'>): string {
+  return normalizeKey(ev.region || ev.ort || '');
+}
+
+function getEventCoords(
+  ev: Partial<Pick<WcsEvent, 'lat' | 'lng' | 'region' | 'ort'>>,
+): readonly [number, number] | null {
+  if (typeof ev.lat === 'number' && typeof ev.lng === 'number' && Number.isFinite(ev.lat) && Number.isFinite(ev.lng)) {
+    return [ev.lat, ev.lng];
+  }
+  const key = normalizeKey(ev.region || ev.ort || '');
+  return CITY_COORDS[key] ?? null;
+}
+
+/**
+ * Ermittelt die Koordinaten für einen gewählten Bezugs-Standort (z. B. 'hannover', 'braunschweig').
+ */
+export function resolveHomeCityCoords(
+  homeCity: string,
+  events?: readonly WcsEvent[],
+): readonly [number, number] {
+  const key = normalizeKey(homeCity || 'hannover');
+  if (CITY_COORDS[key]) return CITY_COORDS[key];
+  if (events) {
+    const match = events.find(
+      (ev) =>
+        getEventCityKey(ev) === key &&
+        typeof ev.lat === 'number' &&
+        typeof ev.lng === 'number',
+    );
+    if (match && match.lat !== null && match.lng !== null) {
+      return [match.lat, match.lng];
+    }
+  }
+  return HANNOVER_COORDS;
+}
+
+/**
+ * Liefert alle wählbaren Standorte im Regional-Filter (Hannover zuerst, dann alphabetisch
+ * alle regionalen Städte mit bekannten Koordinaten).
+ */
+export function getPlannerHomeCityOptions(
+  events: readonly WcsEvent[],
+): PlannerHomeCityOption[] {
+  const map = new Map<string, PlannerHomeCityOption>();
+  map.set('hannover', {
+    key: 'hannover',
+    label: 'Hannover',
+    coords: HANNOVER_COORDS,
+  });
+
+  for (const ev of events) {
+    if (!isRegionalEvent(ev)) continue;
+    const key = getEventCityKey(ev);
+    if (!key || map.has(key)) continue;
+    const coords = CITY_COORDS[key] ?? getEventCoords(ev);
+    if (!coords) continue;
+    map.set(key, {
+      key,
+      label: formatCityDisplayName(key, ev.regionLabel),
+      coords,
+    });
+  }
+
+  return Array.from(map.values()).sort((a, b) => {
+    if (a.key === 'hannover') return -1;
+    if (b.key === 'hannover') return 1;
+    return a.label.localeCompare(b.label, 'de');
+  });
+}
+
+/**
+ * Berechnet die Entfernung eines Events (in km) relativ zum gewählten Bezugs-Standort.
+ */
+export function getEventDistanceFromHomeKm(
+  ev: Pick<WcsEvent, 'distanceKm'> & Partial<Pick<WcsEvent, 'lat' | 'lng' | 'region' | 'ort'>>,
+  homeCity: string,
+  homeCoords: readonly [number, number],
+): number | null {
+  const normalizedHome = normalizeKey(homeCity || 'hannover');
+  const eventCityKey = normalizeKey(ev.region || ev.ort || '');
+  if (eventCityKey && eventCityKey === normalizedHome) return 0;
+
+  if (normalizedHome === 'hannover' && ev.distanceKm !== null && ev.distanceKm !== undefined) {
+    return ev.distanceKm;
+  }
+
+  const evCoords = getEventCoords(ev);
+  if (!evCoords) return normalizedHome === 'hannover' ? ev.distanceKm : null;
+  return Math.round(calculateHaversineKm(homeCoords, evCoords));
+}
+
+/**
+ * Erzeugt eine Event-Liste mit aktualisierten `distanceKm` relativ zum gewählten Standort
+ * (für Entfernungsanzeigen in der Timeline, ohne Originaldaten zu mutieren).
+ */
+export function withHomeCityDistances(
+  events: readonly WcsEvent[],
+  homeCity: string,
+  homeCoords: readonly [number, number],
+): WcsEvent[] {
+  const normalizedHome = normalizeKey(homeCity || 'hannover');
+  if (normalizedHome === 'hannover') return [...events];
+  return events.map((ev) => ({
+    ...ev,
+    distanceKm: getEventDistanceFromHomeKm(ev, normalizedHome, homeCoords),
+  }));
 }
 
 function eventMatchesRegionalScope(
-  ev: Pick<WcsEvent, 'wsdc' | 'distanceKm'> & Partial<Pick<WcsEvent, 'region'>>,
+  ev: Pick<WcsEvent, 'wsdc' | 'distanceKm'> & Partial<Pick<WcsEvent, 'lat' | 'lng' | 'region' | 'ort'>>,
   scope: PlannerRegionalScope,
+  homeCity: string,
+  homeCoords: readonly [number, number],
 ): boolean {
   if (scope === 'off') return false;
   if (!isRegionalEvent(ev)) return false;
   if (scope === 'all') return true;
+
+  const distKm = getEventDistanceFromHomeKm(ev, homeCity, homeCoords);
   if (scope === 'local') {
-    return ev.distanceKm === 0 || normalizeKey(ev.region || '') === 'hannover';
+    const normalizedHome = normalizeKey(homeCity || 'hannover');
+    return distKm === 0 || normalizeKey(ev.region || ev.ort || '') === normalizedHome;
   }
   const maxKm = Number(scope);
-  return ev.distanceKm !== null && ev.distanceKm !== undefined && ev.distanceKm <= maxKm;
+  return distKm !== null && distKm <= maxKm;
 }
 
 export function eventMatchesPlannerSources(
   ev: Pick<WcsEvent, 'wsdc' | 'pro' | 'distanceKm' | 'countryCode'> &
-    Partial<Pick<WcsEvent, 'region' | 'regionLabel' | 'ort'>>,
-  state: Pick<PlannerFilterState, 'regionalScope' | 'proScope' | 'wsdcScope'>,
+    Partial<Pick<WcsEvent, 'lat' | 'lng' | 'region' | 'regionLabel' | 'ort'>>,
+  state: Pick<PlannerFilterState, 'homeCity' | 'regionalScope' | 'proScope' | 'wsdcScope'>,
+  homeCoords?: readonly [number, number],
 ): boolean {
+  const resolvedCoords = homeCoords ?? resolveHomeCityCoords(state.homeCity);
+
   if (ev.wsdc) {
     if (state.wsdcScope === 'off') return false;
-    if (state.wsdcScope === 'region') return isWithinRegionalRadius(ev);
+    if (state.wsdcScope === 'region') {
+      const distKm = getEventDistanceFromHomeKm(ev, state.homeCity, resolvedCoords);
+      return distKm !== null && distKm <= REGIONAL_RADIUS_KM;
+    }
     return eventMatchesWsdcRegion(ev, state.wsdcScope);
   }
   if (isProEvent(ev)) {
     if (state.proScope === 'off') return false;
-    if (state.proScope === 'region') return isRegionalEvent(ev);
+    if (state.proScope === 'region') {
+      const distKm = getEventDistanceFromHomeKm(ev, state.homeCity, resolvedCoords);
+      return distKm !== null && distKm <= REGIONAL_RADIUS_KM;
+    }
     return true;
   }
-  return eventMatchesRegionalScope(ev, state.regionalScope);
+  return eventMatchesRegionalScope(ev, state.regionalScope, state.homeCity, resolvedCoords);
 }
 
 export function eventMatchesSinglePlannerCategory(
@@ -168,12 +302,8 @@ function eventMatchesPlannerSearch(ev: WcsEvent, query: string): boolean {
   return haystack.includes(q);
 }
 
-function getEventCityKey(ev: Pick<WcsEvent, 'region' | 'ort'>): string {
-  return normalizeKey(ev.region || ev.ort || '');
-}
-
 /**
- * Filtert Events anhand der Kombi-Planer-Filter (Quellen-Union, Mehrfach-Kategorien,
+ * Filtert Events anhand der Kombi-Planer-Filter (Standort + Quellen-Union, Mehrfach-Kategorien,
  * gemeinsamer Städtefilter, Veranstalter, Suche & optional Tag).
  */
 export function filterPlannerEvents(
@@ -182,8 +312,9 @@ export function filterPlannerEvents(
   options?: { ignoreDate?: boolean },
 ): WcsEvent[] {
   const ignoreDate = options?.ignoreDate ?? false;
+  const homeCoords = resolveHomeCityCoords(state.homeCity, events);
   return events.filter((ev) => {
-    if (!eventMatchesPlannerSources(ev, state)) return false;
+    if (!eventMatchesPlannerSources(ev, state, homeCoords)) return false;
     if (!eventMatchesPlannerCategories(ev, state.categories)) return false;
     if (state.city !== 'all' && getEventCityKey(ev) !== state.city) return false;
     if (state.club !== 'all' && ev.veranstalter !== state.club) return false;
@@ -203,9 +334,11 @@ export function getPlannerCityOptions(
   events: readonly WcsEvent[],
   state: PlannerFilterState,
 ): PlannerCityOption[] {
+  const homeCoords = resolveHomeCityCoords(state.homeCity, events);
+  const homeKey = normalizeKey(state.homeCity || 'hannover');
   const map = new Map<string, PlannerCityOption>();
   for (const ev of events) {
-    if (!eventMatchesPlannerSources(ev, state)) continue;
+    if (!eventMatchesPlannerSources(ev, state, homeCoords)) continue;
     if (!eventMatchesPlannerCategories(ev, state.categories)) continue;
     if (state.club !== 'all' && ev.veranstalter !== state.club) continue;
     if (!eventMatchesPlannerSearch(ev, state.search)) continue;
@@ -225,8 +358,8 @@ export function getPlannerCityOptions(
   }
 
   return Array.from(map.values()).sort((a, b) => {
-    if (a.key === 'hannover') return -1;
-    if (b.key === 'hannover') return 1;
+    if (a.key === homeKey) return -1;
+    if (b.key === homeKey) return 1;
     return a.label.localeCompare(b.label, 'de');
   });
 }
@@ -238,10 +371,11 @@ export function getPlannerClubOptions(
   events: readonly WcsEvent[],
   state: PlannerFilterState,
 ): string[] {
+  const homeCoords = resolveHomeCityCoords(state.homeCity, events);
   const set = new Set<string>();
   for (const ev of events) {
     if (!ev.veranstalter) continue;
-    if (!eventMatchesPlannerSources(ev, state)) continue;
+    if (!eventMatchesPlannerSources(ev, state, homeCoords)) continue;
     if (!eventMatchesPlannerCategories(ev, state.categories)) continue;
     if (state.city !== 'all' && getEventCityKey(ev) !== state.city) continue;
     if (!eventMatchesPlannerSearch(ev, state.search)) continue;
@@ -257,8 +391,9 @@ export function getPlannerCategoryCounts(
   events: readonly WcsEvent[],
   state: PlannerFilterState,
 ): PlannerCategoryCounts {
+  const homeCoords = resolveHomeCityCoords(state.homeCity, events);
   const base = events.filter((ev) => {
-    if (!eventMatchesPlannerSources(ev, state)) return false;
+    if (!eventMatchesPlannerSources(ev, state, homeCoords)) return false;
     if (state.city !== 'all' && getEventCityKey(ev) !== state.city) return false;
     if (state.club !== 'all' && ev.veranstalter !== state.club) return false;
     if (!eventMatchesPlannerSearch(ev, state.search)) return false;
@@ -340,6 +475,9 @@ export function readPlannerFilterFromSearch(
       ? ALL_PLANNER_CATEGORIES.filter((c) => parsedCats.includes(c))
       : base.categories;
 
+  const rawHome = (params.get('home') || '').trim();
+  const homeCity = rawHome ? normalizeKey(rawHome) : base.homeCity;
+
   let regionalScope: PlannerRegionalScope = base.regionalScope;
   let proScope: PlannerProScope = base.proScope;
   let wsdcScope: PlannerWsdcScope = base.wsdcScope;
@@ -405,6 +543,7 @@ export function readPlannerFilterFromSearch(
 
   return {
     categories,
+    homeCity: homeCity || 'hannover',
     regionalScope,
     proScope,
     wsdcScope,
@@ -425,6 +564,9 @@ export function buildPlannerFilterSearch(
   const params = new URLSearchParams();
   if (state.categories.length > 0) {
     params.set('cats', state.categories.join(','));
+  }
+  if (state.homeCity !== defaults.homeCity) {
+    params.set('home', state.homeCity);
   }
   if (state.regionalScope !== defaults.regionalScope) {
     params.set('reg', state.regionalScope);

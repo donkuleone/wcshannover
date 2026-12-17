@@ -506,6 +506,7 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await expect(page.locator('#wsdc-pro-timeline')).toBeVisible();
     await expect(page.locator('[data-timeline-month]').first()).toBeVisible({ timeout: 10_000 });
     await expect(page.locator('#timeline-recurring-toggle')).toHaveCount(0);
+    await expect(page.locator('#planner-home-city')).toBeVisible();
     await expect(page.locator('#planner-city-filter')).toBeVisible();
 
     // Mehrfachauswahl im Kategoriefilter: Alle -> Partys -> Partys+Kurse -> Partys -> Alle

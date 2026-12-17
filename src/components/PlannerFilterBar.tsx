@@ -1,6 +1,5 @@
 import { useMemo } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
-import { RADIUS_OPTIONS } from '../lib/filter.ts';
 import {
   getPlannerCategoryCounts,
   getPlannerCityOptions,
@@ -9,6 +8,7 @@ import {
   type PlannerCategory,
   type PlannerFilterState,
   type PlannerProScope,
+  type PlannerRegionalScope,
   type PlannerWsdcScope,
 } from '../lib/plannerFilter.ts';
 import type { WcsEvent } from '../lib/types.ts';
@@ -54,6 +54,15 @@ const CATEGORY_BUTTONS: ReadonlyArray<{
   },
 ];
 
+const REGIONAL_SCOPES: ReadonlyArray<{ value: PlannerRegionalScope; label: string }> = [
+  { value: 'off', label: 'Aus' },
+  { value: 'local', label: 'Lokal' },
+  { value: '20', label: '20 km' },
+  { value: '50', label: '50 km' },
+  { value: '100', label: '100 km' },
+  { value: 'all', label: 'Alle' },
+];
+
 const PRO_SCOPES: ReadonlyArray<{ value: PlannerProScope; label: string }> = [
   { value: 'off', label: 'Aus' },
   { value: 'region', label: 'Region' },
@@ -84,16 +93,15 @@ export function PlannerFilterBar({
   const clubOptions = useMemo(() => getPlannerClubOptions(events, state), [events, state]);
 
   const noSourceActive =
-    !state.includeRegional && state.proScope === 'off' && state.wsdcScope === 'off';
+    state.regionalScope === 'off' && state.proScope === 'off' && state.wsdcScope === 'off';
   const isAllCategories = state.categories.length === 0;
 
   const hasActiveDeviation =
     state.categories.length > 0 ||
-    state.includeRegional !== defaultState.includeRegional ||
+    state.regionalScope !== defaultState.regionalScope ||
     state.proScope !== defaultState.proScope ||
     state.wsdcScope !== defaultState.wsdcScope ||
     state.city !== 'all' ||
-    state.maxRadius !== null ||
     state.club !== 'all' ||
     state.search.trim() !== '' ||
     state.selectedDate !== null;
@@ -170,49 +178,39 @@ export function PlannerFilterBar({
 
       {/* Zeile 2: Quellen-Schalter (Regional · Pro-Events · WSDC) */}
       <div class="flex flex-wrap items-center gap-x-4 gap-y-2.5 pt-2.5 border-t border-wcsNavy-200/70 dark:border-slate-700/70">
-        {/* Regional An/Aus */}
-        <div class="flex items-center gap-2">
-          <span class="text-xs font-bold text-wcsNavy-700 dark:text-slate-200">
-            Regional <span class="font-medium text-wcsNavy-500 dark:text-slate-400">(≤ 175 km)</span>
-          </span>
+        {/* Regional: Aus / Lokal / 20 km / 50 km / 100 km / Alle */}
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold text-wcsNavy-700 dark:text-slate-200">Regional</span>
           <div
             id="planner-regional-control"
             role="group"
-            aria-label="Regionale Events ein- oder ausblenden"
-            class="inline-flex items-center rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 p-0.5 gap-0.5"
+            aria-label="Regionale Events nach Umkreis wählen"
+            class="inline-flex flex-wrap items-center rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 p-0.5 gap-0.5"
           >
-            <button
-              type="button"
-              data-planner-regional="off"
-              aria-pressed={!state.includeRegional}
-              onClick={() => {
-                onUpdateState({ includeRegional: false });
-                trackUmamiEvent('Planer: Regional', { aktiv: 'nein' });
-              }}
-              class={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
-                !state.includeRegional
-                  ? 'bg-wcsNavy-700 dark:bg-slate-600 text-white shadow-xs'
-                  : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
-              }`}
-            >
-              Aus
-            </button>
-            <button
-              type="button"
-              data-planner-regional="on"
-              aria-pressed={state.includeRegional}
-              onClick={() => {
-                onUpdateState({ includeRegional: true });
-                trackUmamiEvent('Planer: Regional', { aktiv: 'ja' });
-              }}
-              class={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
-                state.includeRegional
-                  ? 'bg-wcsPink-500 text-white shadow-xs'
-                  : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
-              }`}
-            >
-              An
-            </button>
+            {REGIONAL_SCOPES.map((opt) => {
+              const active = state.regionalScope === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  data-planner-regional={opt.value}
+                  aria-pressed={active}
+                  onClick={() => {
+                    onUpdateState({ regionalScope: opt.value });
+                    trackUmamiEvent('Planer: Regional', { bereich: opt.value });
+                  }}
+                  class={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                    active
+                      ? opt.value === 'off'
+                        ? 'bg-wcsNavy-700 dark:bg-slate-600 text-white shadow-xs'
+                        : 'bg-wcsPink-500 text-white shadow-xs'
+                      : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -253,13 +251,13 @@ export function PlannerFilterBar({
         </div>
 
         {/* WSDC Aus / Region / DE / DACH / Europa */}
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <span class="text-xs font-bold text-violet-700 dark:text-violet-300">★ WSDC</span>
           <div
             id="planner-wsdc-control"
             role="group"
             aria-label="WSDC-Festivals nach Region wählen"
-            class="inline-flex items-center rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 p-0.5 gap-0.5"
+            class="inline-flex flex-wrap items-center rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 p-0.5 gap-0.5"
           >
             {WSDC_SCOPES.map((opt) => {
               const active = state.wsdcScope === opt.value;
@@ -296,10 +294,10 @@ export function PlannerFilterBar({
         </div>
       )}
 
-      {/* Zeile 3: Stadt-Dropdown, Umkreis, Veranstalter, Suche & Reset */}
+      {/* Zeile 3: Einheitliches Städte-Dropdown, Veranstalter-Dropdown, Suche & Reset */}
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 pt-2.5 border-t border-wcsNavy-200/70 dark:border-slate-700/70">
         {/* Einheitliches Städte-Dropdown */}
-        <div class="lg:col-span-3">
+        <div class="lg:col-span-4">
           <label for="planner-city-filter" class="sr-only">
             Stadt filtern
           </label>
@@ -324,32 +322,8 @@ export function PlannerFilterBar({
           </select>
         </div>
 
-        {/* Umkreis-Dropdown */}
-        <div class="lg:col-span-2">
-          <label for="planner-radius-filter" class="sr-only">
-            Umkreis ab Hannover
-          </label>
-          <select
-            id="planner-radius-filter"
-            value={state.maxRadius === null ? 'all' : String(state.maxRadius)}
-            onChange={(e) => {
-              const val = (e.currentTarget as HTMLSelectElement).value;
-              onUpdateState({ maxRadius: val === 'all' ? null : Number(val) });
-              trackUmamiEvent('Planer: Umkreis', { km: val });
-            }}
-            class="w-full rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 px-3 py-2 text-xs font-semibold text-wcsNavy-900 dark:text-slate-100 focus:outline-none focus:border-wcsPink-500"
-          >
-            <option value="all">Alle Entfernungen</option>
-            {RADIUS_OPTIONS.map((km) => (
-              <option key={km} value={String(km)}>
-                {km === 0 ? 'Nur Hannover (0 km)' : `bis ${km} km`}
-              </option>
-            ))}
-          </select>
-        </div>
-
         {/* Veranstalter-Dropdown */}
-        <div class="lg:col-span-3">
+        <div class="lg:col-span-4">
           <label for="planner-club-filter" class="sr-only">
             Veranstalter filtern
           </label>
@@ -373,7 +347,7 @@ export function PlannerFilterBar({
         </div>
 
         {/* Suche + Reset */}
-        <div class="lg:col-span-4 flex items-center gap-2">
+        <div class="sm:col-span-2 lg:col-span-4 flex items-center gap-2">
           <label for="planner-search-input" class="sr-only">
             Veranstaltungen durchsuchen
           </label>

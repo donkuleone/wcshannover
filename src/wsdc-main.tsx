@@ -8,7 +8,7 @@ if (root) {
   render(
     <PlannerPage
       initialView="timeline"
-      defaultFilter={{ includeRegional: false, proScope: 'off', wsdcScope: 'dach' }}
+      defaultFilter={{ regionalScope: 'off', proScope: 'off', wsdcScope: 'dach' }}
     />,
     root,
   );

@@ -67,7 +67,7 @@ describe('plannerFilter', () => {
     expect(togglePlannerCategory(['party', 'workshop'], 'all')).toEqual([]);
   });
 
-  it('combines Regional, Pro (off/region/de), and WSDC (off/region/de/dach/eu) sources cleanly and updates city dropdown options', () => {
+  it('combines Regional (off/local/20/50/100/all), Pro (off/region/de), and WSDC (off/region/de/dach/eu) sources cleanly and updates city dropdown options', () => {
     const events: WcsEvent[] = [
       makeEvent({ id: 'reg-party', kategorie: 'party', region: 'hannover', ort: 'Hannover', distanceKm: 0 }),
       makeEvent({ id: 'reg-kurs', kategorie: 'kurs', region: 'braunschweig', regionLabel: 'Braunschweig · ~65 km', ort: 'Braunschweig', distanceKm: 65 }),
@@ -79,7 +79,7 @@ describe('plannerFilter', () => {
       makeEvent({ id: 'fr-wsdc', kategorie: 'festival', region: 'paris', regionLabel: 'Paris (FR)', ort: 'Paris', distanceKm: 750, wsdc: true, countryCode: 'FR' }),
     ];
 
-    // Standard: Regional an + Pro Region + WSDC Region -> alles innerhalb 175 km
+    // Standard: Regional Alle + Pro Region + WSDC Region -> alles innerhalb 175 km
     const regDefault = filterPlannerEvents(events, DEFAULT_PLANNER_FILTER);
     expect(regDefault.map((e) => e.id)).toEqual(['reg-party', 'reg-kurs', 'reg-pro', 'reg-wsdc']);
     expect(getPlannerCityOptions(events, DEFAULT_PLANNER_FILTER).map((c) => c.key)).toEqual([
@@ -88,19 +88,43 @@ describe('plannerFilter', () => {
       'hamburg',
     ]);
 
-    // Nur Pro Region (Regional aus, WSDC aus)
-    const proRegionOnly: PlannerFilterState = {
+    // Regional Lokal (nur Hannover) + Pro DE + WSDC DE -> Braunschweig (65 km) fliegt raus, Dresden & Berlin bleiben drin!
+    const localPlusOverregional: PlannerFilterState = {
       ...DEFAULT_PLANNER_FILTER,
-      includeRegional: false,
-      proScope: 'region',
-      wsdcScope: 'off',
+      regionalScope: 'local',
+      proScope: 'de',
+      wsdcScope: 'de',
     };
-    expect(filterPlannerEvents(events, proRegionOnly).map((e) => e.id)).toEqual(['reg-pro']);
+    expect(filterPlannerEvents(events, localPlusOverregional).map((e) => e.id)).toEqual([
+      'reg-party',
+      'reg-pro',
+      'de-pro',
+      'reg-wsdc',
+      'de-wsdc',
+    ]);
+
+    // Regional 50 km -> Braunschweig (65 km) raus; 100 km -> Braunschweig wieder drin
+    expect(
+      filterPlannerEvents(events, {
+        ...DEFAULT_PLANNER_FILTER,
+        regionalScope: '50',
+        proScope: 'off',
+        wsdcScope: 'off',
+      }).map((e) => e.id),
+    ).toEqual(['reg-party']);
+    expect(
+      filterPlannerEvents(events, {
+        ...DEFAULT_PLANNER_FILTER,
+        regionalScope: '100',
+        proScope: 'off',
+        wsdcScope: 'off',
+      }).map((e) => e.id),
+    ).toEqual(['reg-party', 'reg-kurs']);
 
     // Regional aus + Pro aus + WSDC DACH -> Hamburg, Berlin & Wels im Städte-Dropdown
     const wsdcDachState: PlannerFilterState = {
       ...DEFAULT_PLANNER_FILTER,
-      includeRegional: false,
+      regionalScope: 'off',
       proScope: 'off',
       wsdcScope: 'dach',
     };
@@ -115,10 +139,10 @@ describe('plannerFilter', () => {
       'wels',
     ]);
 
-    // Regional an + Pro DE + WSDC DE -> Dresden, Hamburg & Berlin im selben Städte-Dropdown
+    // Regional Alle + Pro DE + WSDC DE -> Dresden, Hamburg & Berlin im selben Städte-Dropdown
     const combinedState: PlannerFilterState = {
       ...DEFAULT_PLANNER_FILTER,
-      includeRegional: true,
+      regionalScope: 'all',
       proScope: 'de',
       wsdcScope: 'de',
     };
@@ -155,23 +179,23 @@ describe('plannerFilter', () => {
     const custom: PlannerFilterState = {
       ...DEFAULT_PLANNER_FILTER,
       categories: ['party', 'kurs'],
-      includeRegional: false,
+      regionalScope: 'local',
       proScope: 'de',
       wsdcScope: 'eu',
       city: 'berlin',
     };
     const qs = buildPlannerFilterSearch(custom);
-    expect(qs).toBe('?cats=party%2Ckurs&reg=0&pro=de&wsdc=eu&city=berlin');
+    expect(qs).toBe('?cats=party%2Ckurs&reg=local&pro=de&wsdc=eu&city=berlin');
     expect(readPlannerFilterFromSearch(qs)).toEqual(custom);
 
     // Legacy Deep-Links
     const legacyWsdc = readPlannerFilterFromSearch('?wsdc=only&wsdcRegion=dach');
-    expect(legacyWsdc.includeRegional).toBe(false);
+    expect(legacyWsdc.regionalScope).toBe('off');
     expect(legacyWsdc.proScope).toBe('off');
     expect(legacyWsdc.wsdcScope).toBe('dach');
 
     const legacyPro = readPlannerFilterFromSearch('?pro=only');
-    expect(legacyPro.includeRegional).toBe(false);
+    expect(legacyPro.regionalScope).toBe('off');
     expect(legacyPro.proScope).toBe('de');
     expect(legacyPro.wsdcScope).toBe('off');
   });

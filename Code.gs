@@ -8,6 +8,7 @@
  */
 
 const SHEET_EVENTS_NAME = 'Events';
+const SHEET_ARCHIV_NAME = 'Archiv';
 const SHEET_WHATSAPP_NAME = 'WhatsApp';
 const SHEET_SYNCLOG_NAME = 'SyncLog';
 const GEMINI_MODEL = 'gemini-2.5-flash';
@@ -68,7 +69,7 @@ function onOpen() {
     .addItem('Website jetzt synchronisieren (GitHub)', 'triggerGitHubEventsSync')
     .addSeparator()
     .addItem('Neue Events mit Gemini suchen', 'updateWcsEventsWithGemini')
-    .addItem('Vergangene Events archivieren', 'archivePastEvents')
+    .addItem('Vergangene Events ins Archiv verschieben', 'archivePastEvents')
     .addItem('Test-E-Mail für neuen Vorschlag senden', 'testEventNotificationEmail')
     .addItem('Test-Sync-Protokoll & E-Mail senden', 'testSyncReportEmail')
     .addToUi();
@@ -624,41 +625,79 @@ function archivePastEvents() {
   if (!sheet || sheet.getLastRow() < 2) return;
 
   const today = Utilities.formatDate(new Date(), 'Europe/Berlin', 'yyyy-MM-dd');
-  const range = sheet.getRange(2, 1, sheet.getLastRow() - 1, 5);
-  const values = range.getDisplayValues();
+  const colCount = Math.max(sheet.getLastColumn(), EVENT_HEADERS.length);
+  const lastRow = sheet.getLastRow();
+  const values = sheet.getRange(2, 1, lastRow - 1, colCount).getDisplayValues();
+  const rowsToArchive = [];
+  const rowIndicesToDelete = [];
   const archivedLabels = [];
+  var remainingActive = 0;
 
   for (var i = 0; i < values.length; i++) {
-    const status = String(values[i][0] || '').trim().toLowerCase();
-    const datum = normalizeIsoDateForArchive(values[i][1]);
-    const explicitEndDatum = normalizeIsoDateForArchive(values[i][2]);
-    const uhrzeit = String(values[i][3] || '').trim();
-    const titel = String(values[i][4] || '').trim();
-    if (status !== 'aktiv' || !datum) continue;
+    const row = values[i].slice(0, EVENT_HEADERS.length);
+    while (row.length < EVENT_HEADERS.length) row.push('');
 
-    const endDatum = (explicitEndDatum && explicitEndDatum > datum)
-      ? explicitEndDatum
-      : parseEventEndDateForArchive(datum, uhrzeit);
-    const effectiveEndDate = endDatum || datum;
-    if (effectiveEndDate < today) {
-      sheet.getRange(i + 2, 1).setValue('archiv');
+    const status = String(row[0] || '').trim().toLowerCase();
+    const datum = normalizeIsoDateForArchive(row[1]);
+    const explicitEndDatum = normalizeIsoDateForArchive(row[2]);
+    const uhrzeit = String(row[3] || '').trim();
+    const titel = String(row[4] || '').trim();
+    const wiederholung = String(row[21] || '').trim();
+
+    var shouldArchive = false;
+    if (status === 'archiv') {
+      shouldArchive = true;
+    } else if (status === 'aktiv' || status === 'manuell') {
+      if (wiederholung) {
+        // Wiederkehrende Angebote nur archivieren, wenn ein explizites Enddatum abgelaufen ist
+        if (explicitEndDatum && explicitEndDatum < today) {
+          shouldArchive = true;
+        }
+      } else if (datum) {
+        const endDatum = (explicitEndDatum && explicitEndDatum > datum)
+          ? explicitEndDatum
+          : parseEventEndDateForArchive(datum, uhrzeit);
+        const effectiveEndDate = endDatum || datum;
+        if (effectiveEndDate < today) {
+          shouldArchive = true;
+        }
+      }
+      if (!shouldArchive) {
+        remainingActive++;
+      }
+    }
+
+    if (shouldArchive) {
+      row[0] = 'archiv';
+      rowsToArchive.push(row);
+      rowIndicesToDelete.push(i + 2);
       archivedLabels.push((datum || '') + (titel ? ' – ' + titel : ''));
     }
   }
 
-  if (archivedLabels.length > 0) {
-    const preview = archivedLabels.slice(0, 5).join(', ');
-    const more = archivedLabels.length > 5 ? ', +' + (archivedLabels.length - 5) + ' weitere' : '';
-    appendSyncLogRow(ss, {
-      source: 'Apps-Script (Archiv)',
-      status: 'ok',
-      added: 0,
-      updated: 0,
-      removed: archivedLabels.length,
-      totalCount: '',
-      summary: 'Archiviert: ' + preview + more
-    });
+  if (rowsToArchive.length === 0) return;
+
+  // 1. Vollständige Zeilen (A–AH) zuerst verlustfrei ins Tabellenblatt "Archiv" anhängen
+  const archivSheet = ensureSheetWithHeaders(ss, SHEET_ARCHIV_NAME, EVENT_HEADERS);
+  const startTargetRow = archivSheet.getLastRow() + 1;
+  archivSheet.getRange(startTargetRow, 1, rowsToArchive.length, EVENT_HEADERS.length).setValues(rowsToArchive);
+
+  // 2. Verschobene Zeilen von unten nach oben aus "Events" entfernen
+  for (var j = rowIndicesToDelete.length - 1; j >= 0; j--) {
+    sheet.deleteRow(rowIndicesToDelete[j]);
   }
+
+  const preview = archivedLabels.slice(0, 5).join(', ');
+  const more = archivedLabels.length > 5 ? ', +' + (archivedLabels.length - 5) + ' weitere' : '';
+  appendSyncLogRow(ss, {
+    source: 'Apps-Script (Archiv)',
+    status: 'ok',
+    added: 0,
+    updated: 0,
+    removed: rowsToArchive.length,
+    totalCount: remainingActive,
+    summary: 'Ins Archiv verschoben: ' + preview + more
+  });
 }
 
 /**

@@ -4,7 +4,7 @@ Diese Datei ist die verbindliche **Single Source of Truth** für alle automatisi
 
 ## 1. Ziel-Sheet & Schreibregeln (`gsheets`-CLI)
 * **Google Sheet:** „WCS Region Hannover Events“ · Spreadsheet-ID: `1o-Ch6CUqoTkhTzzBKp9yQPDUae_hh8_sQsfkmf4Atv0`
-* **Tabellenblatt:** `Events`
+* **Tabellenblatt:** `Events` *(abgelaufene/archivierte Zeilen werden über `archivePastEvents()` in `Code.gs` verlustfrei ins Tabellenblatt `Archiv` mit identischem Schema `A–AH` ausgelagert, um `Events` dauerhaft schlank zu halten)*
 * **Spaltenumfang:** 18 Basisspalten `A–R` plus `V` (`wiederholung`), `W` (`pro`), `X` (`inkl_party`), `Y` (`parent_id`), `Z` (`mitgliedschaft`), `AA` (`mitgliedschaft_quelle`) sowie `AB–AH` (`hotel_url`, `trainer`, `ticket_status`, `video_url`, `anmeldung_modus`, `location_details`, `highlight`).
 * **Technische Spalten:** `T`/`U` (`lat`/`lng`) **immer leer lassen** (werden vom Sync-Skript gepflegt). `S` (`land`) optional ISO-2-Code (`DE`, `AT`, `CH`, …) oder leer lassen.
 * **Direkt schreiben & Sortier-Schutz:** Alle Änderungen direkt und ohne Rückfrage im Tabellenblatt `Events` durchführen (neue Zeilen in `A–R` sowie ggf. `V–AH` anhängen, bestehende gezielt in `A–R` und `V–AH` aktualisieren). **Niemals** Teilbereiche (z. B. nur `A–R`) umsortieren, da sonst `S–AH` zeilenweise versetzt werden – falls überhaupt sortiert wird, immer alle Spalten `A–AH` gemeinsam bewegen.

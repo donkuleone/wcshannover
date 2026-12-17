@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { getEventLinks, getRegistrationLinkLabel } from '../lib/events.ts';
 import { isProEvent } from '../lib/filter.ts';
@@ -185,10 +185,35 @@ export function YearTimeline({
     [allMonthGroups],
   );
 
+  const stickyBarRef = useRef<HTMLDivElement>(null);
+  const [stickyBarHeight, setStickyBarHeight] = useState(0);
+
+  useEffect(() => {
+    const el = stickyBarRef.current;
+    if (!el) return;
+    const update = () => setStickyBarHeight(el.offsetHeight);
+    update();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [monthGroups.length, availableYears.length, onlyConflicts, loading]);
+
   return (
-    <div id="wsdc-pro-timeline" class="space-y-5">
-      {/* Kompakte Timeline-Leiste: Zusammenfassung, Konflikt-Filter, Jahres-Auswahl & Monats-Sprungmarken */}
-      <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 px-4 sm:px-5 py-3.5 sm:py-4 shadow-sm space-y-3">
+    <div
+      id="wsdc-pro-timeline"
+      class="space-y-5"
+      style={
+        stickyBarHeight > 0
+          ? ({ '--timeline-bar-height': `${stickyBarHeight}px` } as Record<string, string>)
+          : undefined
+      }
+    >
+      {/* Kompakte Timeline-Leiste: sticky auf ausreichend großen Viewports */}
+      <div
+        ref={stickyBarRef}
+        class="timeline-sticky-bar rounded-3xl bg-wcsNavy-50/95 dark:bg-wcsNavy-800/95 backdrop-blur-md border border-wcsNavy-200 dark:border-slate-700/80 px-4 sm:px-5 py-3.5 sm:py-4 shadow-sm space-y-3"
+      >
         <div class="flex flex-wrap items-center justify-between gap-2.5 text-xs">
           <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-wcsNavy-600 dark:text-slate-400">
             <span id="timeline-result-summary" class="font-extrabold text-wcsNavy-900 dark:text-white">
@@ -399,7 +424,7 @@ export function YearTimeline({
               id={`timeline-month-${group.monthKey}`}
               data-timeline-month={group.monthKey}
               aria-labelledby={`timeline-heading-${group.monthKey}`}
-              class="scroll-mt-24 space-y-2.5"
+              class="timeline-month-section space-y-2.5"
             >
               {/* Monats-Kopfzeile */}
               <div class="flex flex-wrap items-center justify-between gap-2 px-1">

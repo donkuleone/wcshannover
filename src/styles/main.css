@@ -424,3 +424,21 @@ html:not(.dark) .calendar-menu-btn:not(.wcs-popup-geo-btn)[aria-expanded="true"]
   }
 }
 
+/* ============================================================================
+   Sticky Timeline Filter Bar (when viewport has sufficient width & height)
+   ============================================================================ */
+.timeline-month-section {
+  scroll-margin-top: 6rem;
+}
+
+@media (min-width: 768px) and (min-height: 640px) {
+  .timeline-sticky-bar {
+    position: sticky;
+    top: 4.75rem;
+    z-index: 25;
+  }
+
+  .timeline-month-section {
+    scroll-margin-top: calc(5.75rem + var(--timeline-bar-height, 8rem));
+  }
+}

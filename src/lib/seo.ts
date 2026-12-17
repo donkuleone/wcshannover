@@ -538,7 +538,7 @@ export function buildWsdcTimelineJsonLd(events: readonly WcsEvent[]) {
 }
 
 /**
- * Erzeugt die vollständige XML-Sitemap für /, /karte/, /kalender/, /wsdc/, /veranstalter/, /bpm/
+ * Erzeugt die vollständige XML-Sitemap für /, /planer/, /events/, /karte/, /kalender/, /wsdc/, /veranstalter/, /bpm/
  * sowie alle indexierbaren Event-Detailseiten (/events/<slug>/):
  * regionale Angebote (datiert & fortlaufend) + WSDC-Festivals im DACH-Raum (DE, AT, CH).
  * EU-WSDC-Events außerhalb DACH erhalten noindex und bleiben bewusst außerhalb der Sitemap.
@@ -547,8 +547,10 @@ export function buildSitemapXml(events: readonly WcsEvent[], todayIso: string): 
   const base = SITE_CONFIG.canonicalUrl.replace(/\/$/, '');
   const staticUrls: Array<{ loc: string; changefreq: string; priority: string }> = [
     { loc: `${base}/`, changefreq: 'daily', priority: '1.0' },
-    { loc: `${base}/karte/`, changefreq: 'daily', priority: '0.9' },
+    { loc: `${base}/planer/`, changefreq: 'daily', priority: '0.95' },
+    { loc: `${base}/events/`, changefreq: 'daily', priority: '0.9' },
     { loc: `${base}/kalender/`, changefreq: 'daily', priority: '0.9' },
+    { loc: `${base}/karte/`, changefreq: 'daily', priority: '0.9' },
     { loc: `${base}/wsdc/`, changefreq: 'daily', priority: '0.9' },
     { loc: `${base}/veranstalter/`, changefreq: 'weekly', priority: '0.85' },
     { loc: `${base}/bpm/`, changefreq: 'monthly', priority: '0.8' },

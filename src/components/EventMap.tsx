@@ -35,6 +35,7 @@ interface EventMapProps {
   onCloseCalendarMenu: () => void;
   standalone?: boolean;
   radiusCenter?: readonly [number, number];
+  fullPageHref?: string;
 }
 
 interface PinGroup {
@@ -158,6 +159,7 @@ export function EventMap({
   onCloseCalendarMenu,
   standalone = false,
   radiusCenter = HANNOVER_COORDS,
+  fullPageHref,
 }: EventMapProps) {
   const mapElRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
@@ -726,18 +728,31 @@ export function EventMap({
           )}
         </div>
 
-        {/* Fußzeile: Google Maps Gesamt-Link */}
-        <div class="flex items-center justify-between gap-2 text-[11px] text-wcsNavy-500 dark:text-slate-400">
+        {/* Fußzeile: Große Karte & Google Maps Gesamt-Link */}
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-wcsNavy-500 dark:text-slate-400">
           <span>Pins anklicken für Details &amp; Route</span>
-          <a
-            href="https://www.google.com/maps/search/?api=1&query=West+Coast+Swing+Hannover"
-            target="_blank"
-            rel="noopener noreferrer"
-            data-umami-event="Google Maps (Kartenübersicht)"
-            class="font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
-          >
-            In Google Maps ↗
-          </a>
+          <div class="flex items-center gap-3">
+            {!expanded && fullPageHref && (
+              <a
+                id="map-fullpage-link"
+                href={fullPageHref}
+                data-umami-event="Kontext-Link: Planer"
+                data-umami-event-ziel="karte"
+                class="font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
+              >
+                Große Karte ↗
+              </a>
+            )}
+            <a
+              href="https://www.google.com/maps/search/?api=1&query=West+Coast+Swing+Hannover"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-umami-event="Google Maps (Kartenübersicht)"
+              class="font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
+            >
+              In Google Maps ↗
+            </a>
+          </div>
         </div>
       </div>
     </>

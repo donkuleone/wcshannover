@@ -76,6 +76,7 @@ interface MonthCalendarProps {
   onApplyDateToList?: (isoDate: string) => void;
   onOpenSubscribeModal?: () => void;
   standalone?: boolean;
+  fullPageHref?: string;
 }
 
 export function MonthCalendar({
@@ -89,6 +90,7 @@ export function MonthCalendar({
   onApplyDateToList,
   onOpenSubscribeModal,
   standalone = false,
+  fullPageHref,
 }: MonthCalendarProps) {
   const todayIso = useMemo(() => getTodayIso(), []);
   const [{ year: viewYear, month: viewMonth }, setViewDate] = useState(() => ({
@@ -870,6 +872,20 @@ export function MonthCalendar({
                 })}
               </div>
             </div>
+            {fullPageHref && (
+              <div class="flex items-center justify-between gap-2 text-[11px] text-wcsNavy-500 dark:text-slate-400 pt-1.5 border-t border-wcsNavy-200/70 dark:border-slate-700/70">
+                <span>Tag anklicken zum Filtern</span>
+                <a
+                  id="calendar-fullpage-link"
+                  href={fullPageHref}
+                  data-umami-event="Kontext-Link: Planer"
+                  data-umami-event-ziel="kalender"
+                  class="font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
+                >
+                  Großer Kalender ↗
+                </a>
+              </div>
+            )}
           </>
         ) : (
           <>

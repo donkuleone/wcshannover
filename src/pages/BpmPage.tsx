@@ -131,19 +131,19 @@ export function BpmPage() {
             </a>
 
             <a
-              href="/kalender/"
+              href="/planer/"
               data-umami-event="Feature-Showcase"
-              data-umami-event-feature="kalender"
+              data-umami-event-feature="planer"
               class="group rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-500/60 p-4 transition-colors space-y-1"
             >
               <span class="text-xs font-bold text-wcsPink-600 dark:text-wcsPink-400">
                 Termin- &amp; Reiseplanung
               </span>
               <h3 class="text-sm font-extrabold text-wcsNavy-900 dark:text-white group-hover:text-wcsPink-500 transition-colors">
-                Kombi-Planer →
+                Event-Planer →
               </h3>
               <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
-                WSDC-/Pro-Jahres-Timeline, Monatskalender &amp; Event-Karte per Tab umschalten.
+                Jahres-Timeline, Liste, Monatskalender &amp; Event-Karte per Tab umschalten.
               </p>
             </a>
 

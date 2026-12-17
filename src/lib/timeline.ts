@@ -224,6 +224,109 @@ export function getWeekendKey(isoDate: string): string | null {
   return null;
 }
 
+export interface EventTimeRangeMinutes {
+  startMin: number;
+  endMin: number;
+}
+
+const TIME_RANGE_REGEX =
+  /(\d{1,2})[:.](\d{2})\s*(?:Uhr\s*)?(?:–|—|-|bis)\s*(\d{1,2})[:.](\d{2})/gi;
+
+function normalizeVenueKey(value: string | undefined): string {
+  return (value || '').trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+function isWeekendBlockingEvent(
+  ev: Pick<WcsEvent, 'datum' | 'endDatum'> &
+    Partial<Pick<WcsEvent, 'wsdc' | 'pro' | 'kategorie'>>,
+): boolean {
+  const span = getEventDateSpan(ev);
+  return (
+    span.length > 1 ||
+    Boolean(ev.wsdc) ||
+    Boolean(ev.pro && !ev.wsdc) ||
+    ev.kategorie === 'festival'
+  );
+}
+
+/**
+ * Extrahiert ein einzelnes eindeutiges Zeitfenster (`HH:MM – HH:MM`) in Minuten seit 00:00 Uhr.
+ * Gibt `null` zurück, wenn keine Endzeit angegeben ist oder mehrere Zeitfenster vorkommen
+ * (konservativer Fallback, damit keine echten Konflikte übersehen werden).
+ */
+export function parseEventTimeRangeMinutes(uhrzeit: string | undefined): EventTimeRangeMinutes | null {
+  if (!uhrzeit) return null;
+  const matches = Array.from(uhrzeit.matchAll(TIME_RANGE_REGEX));
+  if (matches.length !== 1) return null;
+
+  const [, sh, sm, eh, em] = matches[0];
+  const startH = Number(sh);
+  const startM = Number(sm);
+  const endH = Number(eh);
+  const endM = Number(em);
+  if (
+    startH > 23 ||
+    startM > 59 ||
+    endH > 24 ||
+    endM > 59 ||
+    (endH === 24 && endM > 0)
+  ) {
+    return null;
+  }
+
+  const startMin = startH * 60 + startM;
+  let endMin = endH * 60 + endM;
+  if (endMin <= startMin) {
+    endMin += 24 * 60;
+  }
+  return { startMin, endMin };
+}
+
+/**
+ * Prüft, ob zwei eintägige Termine am selben Tag zeitlich konfliktfrei hintereinander liegen:
+ * - Nur für eintägige, nicht-wochenendblockierende Termine mit eindeutigem Start- & Endzeitpunkt.
+ * - Gleicher Veranstalter oder gleicher Ort: 0 min Puffer (direkt hintereinander besuchbar, z. B. Kurse).
+ * - Gleiche Stadt (anderer Ort): mind. 30 min Wechselpuffer.
+ * - Unterschiedliche Städte: mind. 90 min Fahrzeitpuffer.
+ */
+export function areSameDayEventsTimeCompatible(
+  a: Pick<WcsEvent, 'datum' | 'endDatum' | 'uhrzeit' | 'veranstalter' | 'ort' | 'region'> &
+    Partial<Pick<WcsEvent, 'wsdc' | 'pro' | 'kategorie'>>,
+  b: Pick<WcsEvent, 'datum' | 'endDatum' | 'uhrzeit' | 'veranstalter' | 'ort' | 'region'> &
+    Partial<Pick<WcsEvent, 'wsdc' | 'pro' | 'kategorie'>>,
+): boolean {
+  if (isWeekendBlockingEvent(a) || isWeekendBlockingEvent(b)) return false;
+
+  const rangeA = parseEventTimeRangeMinutes(a.uhrzeit);
+  const rangeB = parseEventTimeRangeMinutes(b.uhrzeit);
+  if (!rangeA || !rangeB) return false;
+
+  let gapMin: number;
+  if (rangeA.endMin <= rangeB.startMin) {
+    gapMin = rangeB.startMin - rangeA.endMin;
+  } else if (rangeB.endMin <= rangeA.startMin) {
+    gapMin = rangeA.startMin - rangeB.endMin;
+  } else {
+    return false;
+  }
+
+  const orgA = normalizeVenueKey(a.veranstalter);
+  const orgB = normalizeVenueKey(b.veranstalter);
+  const ortA = normalizeVenueKey(a.ort);
+  const ortB = normalizeVenueKey(b.ort);
+  if ((orgA && orgA === orgB) || (ortA && ortA === ortB)) {
+    return gapMin >= 0;
+  }
+
+  const cityA = normalizeVenueKey(a.region);
+  const cityB = normalizeVenueKey(b.region);
+  if (cityA && cityA === cityB) {
+    return gapMin >= 30;
+  }
+
+  return gapMin >= 90;
+}
+
 /**
  * Erzeugt alle Überschneidungs-Schlüssel für ein Event:
  * - exakte Kalendertage (`d:YYYY-MM-DD`) für alle Termine
@@ -237,11 +340,7 @@ export function getEventOverlapKeys(
 ): Set<string> {
   const keys = new Set<string>();
   const span = getEventDateSpan(ev);
-  const isWeekendBlocking =
-    span.length > 1 ||
-    Boolean(ev.wsdc) ||
-    Boolean(ev.pro && !ev.wsdc) ||
-    ev.kategorie === 'festival';
+  const isWeekendBlocking = isWeekendBlockingEvent(ev);
 
   for (const iso of span) {
     keys.add(`d:${iso}`);
@@ -298,6 +397,10 @@ export function detectTimelineOccurrenceConflicts(
           (current.parentId && current.parentId === peer.id) ||
           (peer.parentId && peer.parentId === current.id)
         ) {
+          continue;
+        }
+        // Zwei eintägige Termine am selben Tag ohne zeitliche Überschneidung sind kein Konflikt
+        if (key.startsWith('d:') && areSameDayEventsTimeCompatible(current, peer)) {
           continue;
         }
         if (key.startsWith('w:')) hasWeekendCollision = true;

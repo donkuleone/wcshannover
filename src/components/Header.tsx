@@ -1,5 +1,5 @@
-import { useState } from 'preact/hooks';
-import { NAV_ITEMS } from '../lib/config';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { NAV_ITEMS, PLANNER_NAV_ITEMS } from '../lib/config';
 import type { ThemeMode } from '../lib/theme';
 import { trackUmamiEvent } from '../lib/analytics';
 import { WcsLogo } from './WcsLogo';
@@ -20,8 +20,28 @@ export function Header({
   isSubpage = false,
 }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [plannerMenuOpen, setPlannerMenuOpen] = useState(false);
+  const plannerDropdownRef = useRef<HTMLDivElement>(null);
   const resolveHref = (href: string, external: boolean) =>
     !external && isSubpage && href.startsWith('#') ? `/${href}` : href;
+
+  useEffect(() => {
+    if (!plannerMenuOpen) return;
+    const handlePointerDown = (e: MouseEvent) => {
+      if (plannerDropdownRef.current && !plannerDropdownRef.current.contains(e.target as Node)) {
+        setPlannerMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPlannerMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [plannerMenuOpen]);
 
   return (
     <header class="sticky top-0 z-40 bg-wcsNavy-50/95 dark:bg-wcsNavy-900/90 backdrop-blur-md border-b border-wcsNavy-200/90 dark:border-slate-800">
@@ -43,12 +63,78 @@ export function Header({
           </div>
         </a>
 
-        {/* Desktop Navigation (exakte Reihenfolge gemäß GEMINI.md, ab xl: damit sie nie ins Logo läuft) */}
+        {/* Desktop Navigation (ab xl: damit sie nie ins Logo läuft) */}
         <nav
-          class="hidden xl:flex items-center gap-6 text-sm font-semibold text-wcsNavy-700 dark:text-slate-300 shrink-0"
+          class="hidden xl:flex items-center gap-5 text-sm font-semibold text-wcsNavy-700 dark:text-slate-300 shrink-0"
           aria-label="Hauptnavigation"
         >
-          {NAV_ITEMS.map((item) =>
+          <a
+            href={resolveHref(NAV_ITEMS[0].href, NAV_ITEMS[0].external)}
+            class="whitespace-nowrap hover:text-wcsPink-500 transition-colors"
+          >
+            {NAV_ITEMS[0].label}
+          </a>
+
+          {/* Event-Planer Dropdown */}
+          <div ref={plannerDropdownRef} class="relative">
+            <button
+              type="button"
+              id="nav-planner-dropdown-btn"
+              aria-haspopup="menu"
+              aria-expanded={plannerMenuOpen}
+              aria-controls="nav-planner-dropdown-menu"
+              onClick={() => setPlannerMenuOpen((open) => !open)}
+              class={`inline-flex items-center gap-1 whitespace-nowrap hover:text-wcsPink-500 transition-colors cursor-pointer ${
+                plannerMenuOpen ? 'text-wcsPink-500' : ''
+              }`}
+            >
+              <span>Event-Planer</span>
+              <svg
+                class={`w-3.5 h-3.5 transition-transform duration-150 ${plannerMenuOpen ? 'rotate-180' : ''}`}
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+              </svg>
+            </button>
+
+            {plannerMenuOpen && (
+              <div
+                id="nav-planner-dropdown-menu"
+                role="menu"
+                aria-label="Event-Planer Ansichten"
+                class="absolute left-0 top-full mt-2.5 w-72 rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 shadow-xl p-1.5 z-50"
+              >
+                {PLANNER_NAV_ITEMS.map((item) => (
+                  <div key={item.key}>
+                    {item.dividerBefore && (
+                      <div class="my-1 border-t border-wcsNavy-200/80 dark:border-slate-700/80" />
+                    )}
+                    <a
+                      href={item.href}
+                      role="menuitem"
+                      data-umami-event="Navigation: Event-Planer"
+                      data-umami-event-ziel={item.key}
+                      onClick={() => setPlannerMenuOpen(false)}
+                      class="block px-3 py-2 rounded-xl hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-900/80 transition-colors group"
+                    >
+                      <span class="block text-xs font-extrabold text-wcsNavy-900 dark:text-white group-hover:text-wcsPink-500 transition-colors">
+                        {item.label}
+                      </span>
+                      <span class="block text-[11px] font-normal text-wcsNavy-500 dark:text-slate-400 leading-snug">
+                        {item.subtitle}
+                      </span>
+                    </a>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {NAV_ITEMS.slice(1).map((item) =>
             item.external ? (
               <a
                 key={item.label}
@@ -198,7 +284,36 @@ export function Header({
           id="mobile-menu"
           class="xl:hidden pb-4 pt-2 border-t border-wcsNavy-200/80 dark:border-slate-800 bg-wcsNavy-50 dark:bg-wcsNavy-900 px-4 space-y-2"
         >
-          {NAV_ITEMS.map((item) =>
+          <a
+            href={resolveHref(NAV_ITEMS[0].href, NAV_ITEMS[0].external)}
+            onClick={() => setMobileMenuOpen(false)}
+            class="block px-3 py-2.5 rounded-xl text-sm font-semibold text-wcsNavy-800 dark:text-slate-200 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-800"
+          >
+            {NAV_ITEMS[0].label}
+          </a>
+
+          {/* Event-Planer Unterpunkte mobil */}
+          <div class="rounded-2xl bg-wcsNavy-100/75 dark:bg-wcsNavy-800/70 border border-wcsNavy-200/80 dark:border-slate-700/80 p-2 space-y-1">
+            <span class="block px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-wcsPink-600 dark:text-wcsPink-400">
+              Event-Planer
+            </span>
+            <div class="grid grid-cols-2 gap-1">
+              {PLANNER_NAV_ITEMS.map((item) => (
+                <a
+                  key={item.key}
+                  href={item.href}
+                  data-umami-event="Navigation: Event-Planer"
+                  data-umami-event-ziel={item.key}
+                  onClick={() => setMobileMenuOpen(false)}
+                  class="block px-2.5 py-2 rounded-xl text-xs font-bold text-wcsNavy-800 dark:text-slate-200 hover:bg-wcsNavy-50 dark:hover:bg-wcsNavy-900 hover:text-wcsPink-500 transition-colors"
+                >
+                  {item.label}
+                </a>
+              ))}
+            </div>
+          </div>
+
+          {NAV_ITEMS.slice(1).map((item) =>
             item.external ? (
               <a
                 key={item.label}

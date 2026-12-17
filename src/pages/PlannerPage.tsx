@@ -51,23 +51,23 @@ const VIEW_META: Record<
   }
 > = {
   list: {
-    breadcrumb: 'Kombi-Planer',
-    heading: 'West Coast Swing Kombi-Planer',
+    breadcrumb: 'Events & Termine',
+    heading: 'West Coast Swing Events & Termine',
     description:
-      'Alle regionalen Termine, Kurse, Pro-Workshops und WSDC-Festivals auf einen Blick – mit Liste, Monats-Timeline, Überschneidungs-Check, Monatskalender und Event-Karte.',
+      'Alle regionalen Partys, Kurse, Workshops, Pro-Events und WSDC-Festivals als filterbare Liste – oder wechsle oben direkt zu Timeline, Monatskalender und Event-Karte.',
     subscribeButtonId: 'kalender-hero-subscribe-btn',
-    subscribePosition: 'Kalender-Hero',
+    subscribePosition: 'Events-Hero',
   },
   timeline: {
-    breadcrumb: 'Kombi-Planer',
-    heading: 'West Coast Swing Kombi-Planer',
+    breadcrumb: 'Event-Planer',
+    heading: 'West Coast Swing Event-Planer',
     description:
-      'Alle regionalen Termine, Pro-Workshops und WSDC-Festivals auf einen Blick – mit Monats-Timeline, Überschneidungs-Check, Monatskalender und Event-Karte.',
+      'Alle regionalen Termine, Pro-Workshops und WSDC-Festivals auf einen Blick – mit Jahres-Timeline, Überschneidungs-Check, Liste, Monatskalender und Event-Karte.',
     subscribeButtonId: 'kalender-hero-subscribe-btn',
-    subscribePosition: 'Kalender-Hero',
+    subscribePosition: 'Planer-Hero',
   },
   calendar: {
-    breadcrumb: 'Kombi-Planer',
+    breadcrumb: 'Monatskalender',
     heading: 'West Coast Swing Monatskalender & Terminplanung',
     description:
       'Behalte Partys, Kurse, Workshops, Pro-Events und WSDC-Festivals im großen Monatsraster im Blick – oder wechsle oben direkt zu Liste, Timeline und Karte.',
@@ -75,7 +75,7 @@ const VIEW_META: Record<
     subscribePosition: 'Kalender-Hero',
   },
   map: {
-    breadcrumb: 'Kombi-Planer',
+    breadcrumb: 'Event-Karte',
     heading: 'West Coast Swing Event-Karte & Umkreisplanung',
     description:
       'Plane Partys, Kurse, Workshops, Pro-Events und WSDC-Festivals nach Entfernung ab Hannover – mit interaktivem Umkreis-Radius und Google-Maps-Route.',

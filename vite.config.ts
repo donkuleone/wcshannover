@@ -67,8 +67,10 @@ function buildStaticRegionalHtmlSnapshot(events: readonly WcsEvent[]): string {
     <section id="funktionen">
       <h2>Planung &amp; Werkzeuge für West Coast Swing</h2>
       <ul>
-        <li><a href="/karte/">Interaktive Event-Karte &amp; Umkreisplanung</a> – Partys, Kurse, Workshops und WSDC-Festivals nach Entfernung ab Hannover mit Routenplanung.</li>
+        <li><a href="/planer/">West Coast Swing Event-Planer</a> – Jahres-Timeline mit Überschneidungs-Check, Liste, Monatskalender und Event-Karte in einem Werkzeug.</li>
+        <li><a href="/events/">Alle West Coast Swing Events &amp; Termine</a> – Filterbare Liste aller Partys, Kurse, Workshops, Pro-Events und WSDC-Festivals.</li>
         <li><a href="/kalender/">Monatskalender &amp; Terminplanung</a> – Alle Termine im Monatsraster mit Tagesdetails und Export für Apple &amp; Google Kalender.</li>
+        <li><a href="/karte/">Interaktive Event-Karte &amp; Umkreisplanung</a> – Partys, Kurse, Workshops und WSDC-Festivals nach Entfernung ab Hannover mit Routenplanung.</li>
         <li><a href="/wsdc/">WSDC- &amp; Pro-Event-Jahresübersicht</a> – Alle WSDC-Festivals in Deutschland, DACH &amp; Europa sowie Pro-Workshops kompakt nach Monaten mit Überschneidungs-Check.</li>
         <li><a href="/veranstalter/">Vereine, Tanzschulen &amp; Konditionen im Vergleich</a> – Alle regionalen WCS-Anbieter rund um Hannover inklusive Mitgliedschafts-Konditionen und offiziellen Quellen.</li>
         <li><a href="/bpm/">West Coast Swing BPM-Zähler</a> – Tap-Tempo per Touch oder Leertaste inklusive WCS-Tempo-Zonen.</li>
@@ -111,7 +113,7 @@ function buildStaticWsdcTimelineHtmlSnapshot(events: readonly WcsEvent[]): strin
       <p>Alle kommenden WSDC-Registry-Events in Deutschland, Österreich und der Schweiz sowie kuratierte West-Coast-Swing-Pro-Workshops kompakt nach Monaten sortiert.</p>
     </header>
 ${sectionsHtml}
-    <footer><p><a href="/">Zur Startseite</a> · <a href="/kalender/">Monatskalender</a> · <a href="/karte/">Event-Karte</a> · <a href="/veranstalter/">Anbieter &amp; Konditionen</a> · <a href="/bpm/">BPM-Zähler</a></p></footer>
+    <footer><p><a href="/">Zur Startseite</a> · <a href="/planer/">Event-Planer</a> · <a href="/events/">Alle Events</a> · <a href="/kalender/">Monatskalender</a> · <a href="/karte/">Event-Karte</a> · <a href="/veranstalter/">Anbieter &amp; Konditionen</a> · <a href="/bpm/">BPM-Zähler</a></p></footer>
   </main>`;
 }
 
@@ -309,6 +311,8 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: path.resolve(process.cwd(), 'index.html'),
+        planer: path.resolve(process.cwd(), 'planer/index.html'),
+        events: path.resolve(process.cwd(), 'events/index.html'),
         bpm: path.resolve(process.cwd(), 'bpm/index.html'),
         karte: path.resolve(process.cwd(), 'karte/index.html'),
         kalender: path.resolve(process.cwd(), 'kalender/index.html'),

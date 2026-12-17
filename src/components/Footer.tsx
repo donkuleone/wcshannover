@@ -1,4 +1,4 @@
-import { NAV_ITEMS, SITE_CONFIG } from '../lib/config';
+import { NAV_ITEMS, SITE_CONFIG, TOOL_FOOTER_LINKS } from '../lib/config';
 import { WcsLogo } from './WcsLogo';
 
 interface FooterProps {
@@ -68,30 +68,17 @@ export function Footer({ isSubpage = false }: FooterProps) {
             Planung &amp; Werkzeuge:
           </span>
           <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 font-medium">
-            <a
-              href="/kalender/"
-              data-umami-event="Tool-Link (Footer)"
-              data-umami-event-tool="kalender"
-              class="hover:text-wcsPink-500 transition-colors"
-            >
-              Kombi-Planer
-            </a>
-            <a
-              href="/veranstalter/"
-              data-umami-event="Tool-Link (Footer)"
-              data-umami-event-tool="veranstalter"
-              class="hover:text-wcsPink-500 transition-colors"
-            >
-              Anbieter &amp; Konditionen
-            </a>
-            <a
-              href="/bpm/"
-              data-umami-event="Tool-Link (Footer)"
-              data-umami-event-tool="bpm"
-              class="hover:text-wcsPink-500 transition-colors"
-            >
-              BPM-Zähler
-            </a>
+            {TOOL_FOOTER_LINKS.map((tool) => (
+              <a
+                key={tool.key}
+                href={tool.href}
+                data-umami-event="Tool-Link (Footer)"
+                data-umami-event-tool={tool.key}
+                class="hover:text-wcsPink-500 transition-colors"
+              >
+                {tool.label}
+              </a>
+            ))}
           </div>
         </div>
       </div>

@@ -36,6 +36,36 @@ const CARDS = [
       </div>`,
   },
   {
+    file: 'planer.png',
+    kicker: 'WEST COAST SWING EVENT-PLANER',
+    title: 'Jahres-Timeline, Kalender & Karte in einem Tool',
+    subtitle: 'Plane regionale Partys, Kurse, Pro-Workshops und WSDC-Festivals auf einen Blick – mit Überschneidungs-Check und 1-Klick-Export.',
+    pills: ['Jahres-Timeline', 'Überschneidungs-Check', 'Kalender & Karte', 'Regional + WSDC'],
+    url: 'www.wcs-hannover.de/planer/',
+    visual: `
+      <div class="visual-card">
+        <div class="mini-row"><span class="dot pink"></span><span>WCS Social Party · Hannover</span><span class="tag">Party</span></div>
+        <div class="mini-row"><span class="dot amber"></span><span>Pro-Workshop · Norddeutschland</span><span class="tag">Pro</span></div>
+        <div class="mini-row"><span class="dot violet"></span><span>🇩🇪 German Open · WSDC</span><span class="tag violet-tag">WSDC</span></div>
+        <div class="mini-row"><span class="dot blue"></span><span>⚡ Wochenend-Check · Aktiv</span><span class="tag">Planer</span></div>
+      </div>`,
+  },
+  {
+    file: 'events.png',
+    kicker: 'ALLE WEST COAST SWING TERMINE',
+    title: 'Partys, Kurse, Workshops & Festivals als Liste',
+    subtitle: 'Alle West-Coast-Swing-Angebote in Hannover, Region, Deutschland & Europa – filterbar nach Standort, Umkreis, Kategorie und Veranstalter.',
+    pills: ['Standort & Umkreis', 'Partys & Kurse', 'Pro-Workshops', '★ WSDC-Festivals'],
+    url: 'www.wcs-hannover.de/events/',
+    visual: `
+      <div class="visual-card">
+        <div class="mini-row"><span class="dot pink"></span><span>WCS Social Party · Hannover</span><span class="tag">Party</span></div>
+        <div class="mini-row"><span class="dot blue"></span><span>WCS Kurs &amp; Technik · Region</span><span class="tag">Kurs</span></div>
+        <div class="mini-row"><span class="dot amber"></span><span>Wochenend-Workshop · Pro</span><span class="tag">Workshop</span></div>
+        <div class="mini-row"><span class="dot violet"></span><span>★ WSDC-Festival · DACH / EU</span><span class="tag violet-tag">WSDC</span></div>
+      </div>`,
+  },
+  {
     file: 'karte.png',
     kicker: 'INTERAKTIVE KARTENPLANUNG',
     title: 'West Coast Swing Event-Karte & Umkreissuche',

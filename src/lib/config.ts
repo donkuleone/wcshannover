@@ -50,3 +50,51 @@ export const NAV_ITEMS = [
   { label: 'Impressum & Kontakt', href: '#impressum', external: false },
   { label: 'Shop', href: SITE_CONFIG.spreadshopUrl, external: true },
 ] as const;
+
+export const PLANNER_NAV_ITEMS = [
+  {
+    key: 'planer',
+    label: 'Event-Planer',
+    subtitle: 'Jahres-Timeline & Überschneidungs-Check',
+    href: '/planer/',
+    dividerBefore: false,
+  },
+  {
+    key: 'events',
+    label: 'Alle Events & Termine',
+    subtitle: 'Filterbare Liste (Regional, Pro & WSDC)',
+    href: '/events/',
+    dividerBefore: false,
+  },
+  {
+    key: 'kalender',
+    label: 'Monatskalender',
+    subtitle: 'Großes Monatsraster & Kalender-Export',
+    href: '/kalender/',
+    dividerBefore: false,
+  },
+  {
+    key: 'karte',
+    label: 'Event-Karte',
+    subtitle: 'Interaktive Karte & Umkreissuche',
+    href: '/karte/',
+    dividerBefore: false,
+  },
+  {
+    key: 'wsdc',
+    label: 'WSDC & Pro-Events',
+    subtitle: 'Festivals in DE, DACH & Europa',
+    href: '/wsdc/',
+    dividerBefore: true,
+  },
+] as const;
+
+export const TOOL_FOOTER_LINKS = [
+  { key: 'planer', label: 'Event-Planer', href: '/planer/' },
+  { key: 'events', label: 'Alle Events', href: '/events/' },
+  { key: 'kalender', label: 'Monatskalender', href: '/kalender/' },
+  { key: 'karte', label: 'Event-Karte', href: '/karte/' },
+  { key: 'wsdc', label: 'WSDC-Übersicht', href: '/wsdc/' },
+  { key: 'veranstalter', label: 'Anbieter & Konditionen', href: '/veranstalter/' },
+  { key: 'bpm', label: 'BPM-Zähler', href: '/bpm/' },
+] as const;

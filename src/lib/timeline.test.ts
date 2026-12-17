@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_TIMELINE_FILTER,
+  areSameDayEventsTimeCompatible,
   buildTimelineMonthBlocks,
   buildTimelineSearch,
   detectTimelineConflicts,
@@ -14,6 +15,7 @@ import {
   getWeekendKey,
   groupTimelineEventsByMonth,
   isTimelineEligibleEvent,
+  parseEventTimeRangeMinutes,
   prepareTimelineEvents,
   readTimelineFilterFromSearch,
 } from './timeline.ts';
@@ -372,5 +374,115 @@ describe('timeline helpers', () => {
       expect(blocks[1].sameWeekend).toBe(true);
       expect(blocks[1].items.map((i) => i.event.id)).toEqual(['wk-a', 'wk-b', 'wk-c']);
     }
+  });
+
+  it('parses single HH:MM time ranges and suppresses false same-day conflicts for sequential events', () => {
+    expect(parseEventTimeRangeMinutes('Montags, 18:30 – 19:30 Uhr')).toEqual({
+      startMin: 1110,
+      endMin: 1170,
+    });
+    expect(parseEventTimeRangeMinutes('20:00 - 01:00 Uhr')).toEqual({
+      startMin: 1200,
+      endMin: 1500,
+    });
+    expect(parseEventTimeRangeMinutes('ab 20:00 Uhr')).toBeNull();
+    expect(parseEventTimeRangeMinutes('Fr 19:00–23:00, Sa 11:00–18:00')).toBeNull();
+
+    // Zwei direkt aufeinanderfolgende SPOKUSA-Kurse am selben Ort/Veranstalter -> KEIN Konflikt
+    const spokusaAnfaenger = makeEvent({
+      id: 'spokusa-1',
+      titel: 'WCS Anfänger*innen',
+      datum: '2027-01-11',
+      endDatum: '',
+      uhrzeit: 'Montags, 18:30 – 19:30 Uhr',
+      kategorie: 'kurs',
+      region: 'hannover',
+      ort: 'Lilienthalstraße 2, 30179 Hannover',
+      veranstalter: 'SPOKUSA e.V. Hannover',
+      wsdc: false,
+      pro: false,
+    });
+    const spokusaFortg = makeEvent({
+      id: 'spokusa-2',
+      titel: 'WCS leicht Fortgeschrittene',
+      datum: '2027-01-11',
+      endDatum: '',
+      uhrzeit: 'Montags, 19:30 – 20:30 Uhr',
+      kategorie: 'kurs',
+      region: 'hannover',
+      ort: 'Lilienthalstraße 2, 30179 Hannover',
+      veranstalter: 'SPOKUSA e.V. Hannover',
+      wsdc: false,
+      pro: false,
+    });
+    // Überlappender Kurs zur selben Zeit -> ECHTER Konflikt
+    const overlapCourse = makeEvent({
+      id: 'other-overlap',
+      titel: 'Anderer Kurs parallel',
+      datum: '2027-01-11',
+      endDatum: '',
+      uhrzeit: '19:00 – 20:00 Uhr',
+      kategorie: 'kurs',
+      region: 'hannover',
+      ort: 'Anderer Saal, Hannover',
+      veranstalter: 'Andere Tanzschule',
+      wsdc: false,
+      pro: false,
+    });
+    // Andere Stadt, nahtlos (0 min Pause) -> bleibt Konflikt (Fahrzeit)
+    const otherCityImmediate = makeEvent({
+      id: 'bs-immediate',
+      titel: 'Kurs Braunschweig',
+      datum: '2027-01-11',
+      endDatum: '',
+      uhrzeit: '19:30 – 20:30 Uhr',
+      kategorie: 'kurs',
+      region: 'braunschweig',
+      ort: 'Tanzschule Braunschweig',
+      veranstalter: 'BS Swing',
+      wsdc: false,
+      pro: false,
+    });
+    // Andere Stadt, >= 90 min Pause -> KEIN Konflikt
+    const otherCityLater = makeEvent({
+      id: 'bs-later',
+      titel: 'Späte Party Braunschweig',
+      datum: '2027-01-11',
+      endDatum: '',
+      uhrzeit: '21:00 – 23:30 Uhr',
+      kategorie: 'party',
+      region: 'braunschweig',
+      ort: 'Tanzschule Braunschweig',
+      veranstalter: 'BS Swing',
+      wsdc: false,
+      pro: false,
+    });
+    // Ohne Endzeit -> konservativ weiterhin Konflikt
+    const openEndParty = makeEvent({
+      id: 'open-end',
+      titel: 'Social ab 20 Uhr',
+      datum: '2027-01-11',
+      endDatum: '',
+      uhrzeit: 'ab 20:00 Uhr',
+      kategorie: 'party',
+      region: 'hannover',
+      ort: 'Lilienthalstraße 2, 30179 Hannover',
+      veranstalter: 'SPOKUSA e.V. Hannover',
+      wsdc: false,
+      pro: false,
+    });
+
+    expect(areSameDayEventsTimeCompatible(spokusaAnfaenger, spokusaFortg)).toBe(true);
+    expect(areSameDayEventsTimeCompatible(spokusaAnfaenger, otherCityImmediate)).toBe(false);
+    expect(areSameDayEventsTimeCompatible(spokusaAnfaenger, otherCityLater)).toBe(true);
+    expect(areSameDayEventsTimeCompatible(spokusaAnfaenger, openEndParty)).toBe(false);
+
+    const noConflict = detectTimelineConflicts([spokusaAnfaenger, spokusaFortg]);
+    expect(noConflict.size).toBe(0);
+
+    const withOverlap = detectTimelineConflicts([spokusaAnfaenger, spokusaFortg, overlapCourse]);
+    expect(withOverlap.has('spokusa-1')).toBe(true);
+    expect(withOverlap.get('spokusa-1')?.peers.map((p) => p.id)).toEqual(['other-overlap']);
+    expect(withOverlap.get('spokusa-2')?.peers.map((p) => p.id)).toEqual(['other-overlap']);
   });
 });

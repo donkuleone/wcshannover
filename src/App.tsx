@@ -549,6 +549,7 @@ export function App() {
                     onCloseCalendarMenu={handleCloseCalendarMenu}
                     onFocusOnMap={handleFocusOnMap}
                     onOpenSubscribeModal={() => setSubscribeModalOpen(true)}
+                    fullPageHref={`/kalender/${buildPlannerFilterSearch(filterState)}`}
                     onApplyDateToList={(iso) => {
                       updateFilterState({ selectedDate: iso });
                       setMobileView('list');
@@ -573,6 +574,7 @@ export function App() {
                     focusRequest={mapFocusRequest}
                     onOpenCalendarMenu={handleOpenCalendarMenu}
                     onCloseCalendarMenu={handleCloseCalendarMenu}
+                    fullPageHref={`/karte/${buildPlannerFilterSearch(filterState)}`}
                   />
                 </div>
               </div>
@@ -629,11 +631,34 @@ export function App() {
                     </span>
                   </div>
 
-                  {payload && (
-                    <span class="text-[11px] font-semibold text-wcsNavy-500 dark:text-slate-400">
-                      Stand: {new Date(payload.generatedAt).toLocaleString('de-DE')}
-                    </span>
-                  )}
+                  <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    {listViewMode === 'timeline' ? (
+                      <a
+                        id="timeline-fullpage-link"
+                        href={`/planer/${buildPlannerFilterSearch(filterState)}`}
+                        data-umami-event="Kontext-Link: Planer"
+                        data-umami-event-ziel="planer"
+                        class="text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
+                      >
+                        Im Event-Planer öffnen ↗
+                      </a>
+                    ) : (
+                      <a
+                        id="events-fullpage-link"
+                        href={`/events/${buildPlannerFilterSearch(filterState)}`}
+                        data-umami-event="Kontext-Link: Planer"
+                        data-umami-event-ziel="events"
+                        class="text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
+                      >
+                        Alle Events (eigene Seite) ↗
+                      </a>
+                    )}
+                    {payload && (
+                      <span class="text-[11px] font-semibold text-wcsNavy-500 dark:text-slate-400">
+                        Stand: {new Date(payload.generatedAt).toLocaleString('de-DE')}
+                      </span>
+                    )}
+                  </div>
                 </div>
 
                 {listViewMode === 'timeline' ? (
@@ -736,7 +761,7 @@ export function App() {
               id="werkzeuge-heading"
               class="text-lg sm:text-xl font-extrabold text-wcsNavy-900 dark:text-white"
             >
-              Direkt zu Kombi-Planer, Anbieter-Vergleich &amp; BPM-Zähler
+              Direkt zu Event-Planer, Anbieter-Vergleich &amp; BPM-Zähler
             </h2>
           </div>
 
@@ -745,9 +770,9 @@ export function App() {
             class="grid grid-cols-1 sm:grid-cols-3 gap-3"
           >
             <a
-              href="/kalender/"
+              href="/planer/"
               data-umami-event="Feature-Showcase"
-              data-umami-event-feature="kalender"
+              data-umami-event-feature="planer"
               class="group flex items-start gap-3 rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-500/60 p-3.5 sm:p-4 shadow-xs transition-all"
             >
               <span class="shrink-0 mt-0.5 inline-flex items-center justify-center w-9 h-9 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsPink-500">
@@ -768,10 +793,10 @@ export function App() {
               </span>
               <div class="min-w-0">
                 <p class="text-xs sm:text-sm font-extrabold text-wcsNavy-900 dark:text-white group-hover:text-wcsPink-500 transition-colors">
-                  Kombi-Planer →
+                  Event-Planer →
                 </p>
                 <p class="text-[11px] sm:text-xs text-wcsNavy-500 dark:text-slate-400 leading-snug mt-0.5">
-                  WSDC-/Pro-Jahres-Timeline, Monatskalender &amp; Event-Karte per Tab umschalten.
+                  Jahres-Timeline, Liste, Monatskalender &amp; Event-Karte per Tab umschalten.
                 </p>
               </div>
             </a>

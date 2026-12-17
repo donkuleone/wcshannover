@@ -592,6 +592,19 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     const euCityOptions = await page.locator('#planner-city-filter option').count();
     expect(euCityOptions).toBeGreaterThan(dachCityOptions);
     await expect(page.locator('[data-conflict-notice="true"]').first()).toBeVisible();
+    await expect(page.locator('#timeline-conflicts-only-toggle')).toBeVisible();
+
+    // Bei konfliktfreier Teilmenge (Stadt mit genau 1 Termin) wird "Nur Konflikte" ausgeblendet
+    const singleEventCity = await page.locator('#planner-city-filter option').evaluateAll((opts) => {
+      const match = opts.find((o) => /\(1\)\s*$/.test(o.textContent ?? '') && (o as HTMLOptionElement).value !== 'all');
+      return match ? (match as HTMLOptionElement).value : null;
+    });
+    if (singleEventCity) {
+      await page.locator('#planner-city-filter').selectOption(singleEventCity);
+      await expect(page.locator('#timeline-conflicts-only-toggle')).toHaveCount(0);
+      await page.locator('#planner-city-filter').selectOption('all');
+      await expect(page.locator('#timeline-conflicts-only-toggle')).toBeVisible();
+    }
 
     // WSDC aus & Pro auf DE -> Pro-Events in derselben Timeline sichtbar
     await expect(page.locator('#planner-wsdc-control [data-planner-wsdc="region"]')).toBeVisible();

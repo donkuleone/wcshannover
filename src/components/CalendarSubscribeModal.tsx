@@ -126,11 +126,7 @@ export function CalendarSubscribeModal({
           <a
             href={webcalUrl}
             onClick={() => trackUmamiEvent('Kalender: Abo', { feed: feed.id, ziel: 'webcal' })}
-            class={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${
-              feed.recommended
-                ? 'bg-wcsPink-500 hover:bg-wcsPink-600 text-white shadow-xs'
-                : 'bg-wcsNavy-900 hover:bg-wcsNavy-800 dark:bg-wcsPink-500 dark:hover:bg-wcsPink-600 text-white'
-            }`}
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
           >
             <span>Apple / Outlook</span>
           </a>

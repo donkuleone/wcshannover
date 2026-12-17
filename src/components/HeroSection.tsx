@@ -197,9 +197,9 @@ export function HeroSection({
                   <span class="text-wcsPink-600 dark:text-wcsPink-400">Hannover &amp; Region</span>
                 </h1>
                 <p class="text-sm sm:text-base text-wcsNavy-700 dark:text-slate-300 max-w-xl xl:max-w-3xl leading-relaxed">
-                  Vor Ort tanzen, weltweit inspirieren lassen: alle WCS-Partys, Kurse und Workshops
-                  in Hannover &amp; Region – plus Pro-Events und WSDC-Festivals in Europa und
-                  darüber hinaus.
+                  Vor Ort tanzen, weltweit inspirieren lassen: WCS-Partys, Kurse &amp; Workshops in
+                  Hannover &amp; Region – plus europäische Socials, Pro-Events und WSDC-Festivals
+                  weltweit.
                 </p>
                 <p class="text-xs font-bold uppercase tracking-widest text-wcsPink-600 dark:text-wcsPink-400">
                   {SITE_CONFIG.claim}

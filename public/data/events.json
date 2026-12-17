@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-17T19:36:00.980Z",
+  "generatedAt": "2026-12-17T19:50:22.557Z",
   "todayIso": "2026-12-17",
   "count": 349,
   "regionalCount": 188,
@@ -222,11 +222,12 @@
       "veranstalter": "UCWDC Country Dance World Championships",
       "preis": "Siehe Veranstalterseite",
       "quelle": "https://points.worldsdc.com/",
-      "beschreibung": "Offizielles WSDC Registry Event in Dallas (USA) mit internationalen West-Coast-Swing-Workshops, Social-Partys und WSDC-Punkte-Turnieren (Jack & Jill). Austragungsort und Event-Hotel ist das OMNI Dallas. Aktuelle Infos zu Pässen, Zeitplan und Pros finden sich direkt auf der offiziellen Event-Website.",
+      "beschreibung": "Siebentägiges Weltmeisterschafts-Großevent im Omni Dallas Hotel in Texas über den Jahreswechsel, das neben Country-Tanz-Weltmeisterschaften auch offizielle WSDC-West-Coast-Swing-Turniere, Workshops und Socials bietet.",
       "hinzugefuegt_am": "2026-12-17",
       "wsdc": true,
       "pro": false,
       "hotelUrl": "https://www.omnihotels.com/hotels/dallas",
+      "highlight": "WSDC-Turniere im Rahmen der UCWDC Worlds: Siebentägiges Großevent über Silvester im Omni Dallas Hotel mit internationaler Meisterschafts-Bühne.",
       "website": "http://www.ucwdcworlds.com",
       "anmeldung": "",
       "wiederholung": "",
@@ -250,7 +251,7 @@
       "veranstalter": "Floorplay Swing Vacation",
       "preis": "Siehe Veranstalterseite",
       "quelle": "https://points.worldsdc.com/",
-      "beschreibung": "Offizielles WSDC Registry Event in Orlando (USA) mit internationalen West-Coast-Swing-Workshops, Social-Partys und WSDC-Punkte-Turnieren (Jack & Jill). Austragungsort und Event-Hotel ist das Rosen Plaza. Aktuelle Infos zu Pässen, Zeitplan und Pros finden sich direkt auf der offiziellen Event-Website.",
+      "beschreibung": "Sonniges Silvester-WSDC-Event im Rosen Plaza Hotel in Orlando (Florida) – ideal als entspannte Mischung aus Winterurlaub, gelevelten Workshops, WSDC-Competitions und langen Neujahrs-Socials.",
       "hinzugefuegt_am": "2026-12-17",
       "wsdc": true,
       "pro": false,
@@ -305,11 +306,11 @@
       "veranstalter": "Spotlight New Year's Celebration",
       "preis": "Siehe Veranstalterseite",
       "quelle": "https://points.worldsdc.com/",
-      "beschreibung": "Offizielles WSDC Registry Event in Nashville (USA) mit internationalen West-Coast-Swing-Workshops, Social-Partys und WSDC-Punkte-Turnieren (Jack & Jill). Austragungsort und Event-Hotel ist das Sheraton Music City. Aktuelle Infos zu Pässen, Zeitplan und Pros finden sich direkt auf der offiziellen Event-Website.",
+      "beschreibung": "Traditionsreiches Silvester-WSDC-Registry-Event in Nashville (Tennessee) im Sheraton Music City Hotel mit Workshops, offiziellen Jack-&-Jill-Turnieren und gemeinsamer Jahreswechsel-Party in der „Music City“.",
       "hinzugefuegt_am": "2026-12-17",
       "wsdc": true,
       "pro": false,
-      "hotelUrl": "https://www.marriott.com/en-us/hotels/bnasi-sheraton-music-city-nashville-airport/overview/?nst=paid&cid=PAI_GLB0004YFY_GLE000BHOR_GLF000OCGE&nst=paid&gclsrc=aw.ds&gad_source=1&gad_campaignid=1664874872&gbraid=0AAAAADilnif4oAP0YFoSnr-zpMWinTB3n&gclid=Cj0K",
+      "hotelUrl": "https://www.marriott.com/en-us/hotels/bnasi-sheraton-music-city-nashville-airport/overview/",
       "website": "http://www.spotlightnewyears.com",
       "anmeldung": "",
       "wiederholung": "",
@@ -1214,7 +1215,7 @@
       "veranstalter": "Monterey Swing Fest",
       "preis": "Siehe Veranstalterseite",
       "quelle": "https://points.worldsdc.com/",
-      "beschreibung": "Offizielles WSDC Registry Event in Monterey (USA) mit internationalen West-Coast-Swing-Workshops, Social-Partys und WSDC-Punkte-Turnieren (Jack & Jill). Austragungsort und Event-Hotel ist das Monterey Hyatt Regency. Aktuelle Infos zu Pässen, Zeitplan und Pros finden sich direkt auf der offiziellen Event-Website.",
+      "beschreibung": "Beliebtes kalifornisches WSDC-Registry-Event (14 Rings Production) im Hyatt Regency Monterey direkt an der Pazifikküste mit Workshops, WSDC-Punkte-Turnieren, Shows und entspannten Social-Nächten.",
       "hinzugefuegt_am": "2026-12-17",
       "wsdc": true,
       "pro": false,
@@ -1616,7 +1617,7 @@
       "hinzugefuegt_am": "2026-12-17",
       "wsdc": true,
       "pro": false,
-      "hotelUrl": "https://www.ihg.com/crowneplaza/hotels/us/en/louisville/sdfpl/hoteldetail?cm_mmc=GoogleMaps-_-CP-_-US-_-SDFPL",
+      "hotelUrl": "https://www.ihg.com/crowneplaza/hotels/us/en/louisville/sdfpl/hoteldetail",
       "website": "https://derbycityswing.com/",
       "anmeldung": "",
       "wiederholung": "",
@@ -2195,11 +2196,12 @@
       "veranstalter": "Swing & Snow",
       "preis": "Siehe Veranstalterseite",
       "quelle": "https://points.worldsdc.com/",
-      "beschreibung": "Offizielles WSDC Registry Event in Peterhof (Russland) mit internationalen West-Coast-Swing-Workshops, Social-Partys und WSDC-Punkte-Turnieren (Jack & Jill). Austragungsort und Event-Hotel ist das New Peterhof hotel. Aktuelle Infos zu Pässen, Zeitplan und Pros finden sich direkt auf der offiziellen Event-Website.",
+      "beschreibung": "Traditionsreiches St. Petersburger Winter-WCS-Wochenende („Swing & Snow“) im New Peterhof Hotel mit offiziellen WSDC Jack-&-Jill-Wettbewerben, Workshops und internationalem Pro-Lineup.",
       "hinzugefuegt_am": "2026-12-17",
       "wsdc": true,
       "pro": false,
       "hotelUrl": "https://new-peterhof.com/",
+      "highlight": "15. Jubiläumsausgabe mit 4 Nächten bis in den Morgen: Bekanntes Winter-Festival in Peterhof bei St. Petersburg inklusive Rising Star Routines.",
       "website": "http://swingandsnow.ru",
       "anmeldung": "",
       "wiederholung": "",
@@ -2254,11 +2256,12 @@
       "veranstalter": "Waterloo Ontario Open West Coast Swing Championships",
       "preis": "Siehe Veranstalterseite",
       "quelle": "https://points.worldsdc.com/",
-      "beschreibung": "Offizielles WSDC Registry Event in Kitchener (Kanada) mit internationalen West-Coast-Swing-Workshops, Social-Partys und WSDC-Punkte-Turnieren (Jack & Jill). Austragungsort und Event-Hotel ist das THEMUSEUM. Aktuelle Infos zu Pässen, Zeitplan und Pros finden sich direkt auf der offiziellen Event-Website.",
+      "beschreibung": "Kanadisches Winter-WSDC-Registry-Event („WOO“) in Kitchener (Ontario) im THEMUSEUM mit Workshops, offiziellen WSDC-Turnieren, Showcases und starkem nordamerikanischem Pro-Lineup.",
       "hinzugefuegt_am": "2026-12-17",
       "wsdc": true,
       "pro": false,
       "hotelUrl": "http://www.themuseum.ca",
+      "trainer": "Kenneth Rutland, Bryn Anderson, Joel & Chantelle",
       "website": "http://www.waterlooopenwcs.com",
       "anmeldung": "",
       "wiederholung": "",
@@ -2540,7 +2543,7 @@
       "hinzugefuegt_am": "2026-12-17",
       "wsdc": true,
       "pro": false,
-      "hotelUrl": "https://www.hilton.com/en/locations/usa/california/sacramento/doubletree-by-hilton/?WT.mc_id=zlada0ww1dt2psh3ggl4advbpp5dkt6multibr7_153659867_1003528&gclsrc=aw.ds&gad_source=1&gad_campaignid=714743991&gbraid=0AAAAADOgsqvMXhtpUHN9nwcpNgcrwDKSX&gclid=CjwKC",
+      "hotelUrl": "https://www.hilton.com/en/locations/usa/california/sacramento/doubletree-by-hilton/",
       "website": "http://www.capitalswingconvention.com",
       "anmeldung": "",
       "wiederholung": "",
@@ -3260,11 +3263,12 @@
       "veranstalter": "Rose City Swing",
       "preis": "Siehe Veranstalterseite",
       "quelle": "https://points.worldsdc.com/",
-      "beschreibung": "Offizielles WSDC Registry Event in Tigard (USA) mit internationalen West-Coast-Swing-Workshops, Social-Partys und WSDC-Punkte-Turnieren (Jack & Jill). Austragungsort und Event-Hotel ist das Embassy Suites By Hilton Portland. Aktuelle Infos zu Pässen, Zeitplan und Pros finden sich direkt auf der offiziellen Event-Website.",
+      "beschreibung": "Etabliertes WSDC-Registry-Event im Pazifischen Nordwesten (Portland, Oregon) mit gelevelten Workshops, WSDC-Turnieren und gastfreundlicher Social-Dance-Atmosphäre über das Februar-Wochenende.",
       "hinzugefuegt_am": "2026-12-17",
       "wsdc": true,
       "pro": false,
       "hotelUrl": "https://rosecityswing.com/hotel-and-travel/",
+      "highlight": "Kostenloser offizieller Livestream: Alle Wettbewerbe werden gratis live gestreamt; 2027 steht unter dem Jubiläumsmotto „Lucky 13 – Celebrating 13 Lucky Years“.",
       "website": "https://rosecityswing.com",
       "anmeldung": "",
       "wiederholung": "",
@@ -3287,11 +3291,12 @@
       "veranstalter": "Southern Lights Swing",
       "preis": "Siehe Veranstalterseite",
       "quelle": "https://points.worldsdc.com/",
-      "beschreibung": "Offizielles WSDC Registry Event in Hobart (Australien) mit internationalen West-Coast-Swing-Workshops, Social-Partys und WSDC-Punkte-Turnieren (Jack & Jill). Austragungsort und Event-Hotel ist das Hobart Town Hall. Aktuelle Infos zu Pässen, Zeitplan und Pros finden sich direkt auf der offiziellen Event-Website.",
+      "beschreibung": "Zweite Ausgabe des tasmanischen WSDC-Registry-Events in nipaluna/Hobart (Australien) mit Fokus auf Kreativität, Connection, Workshops, Performances und WSDC-Competitions.",
       "hinzugefuegt_am": "2026-12-17",
       "wsdc": true,
       "pro": false,
       "hotelUrl": "https://www.hobartcity.com.au/City-services/Venues-banners-and-signage/Halls-and-venues/Hobart-Town-Hall",
+      "highlight": "Tanzen in der historischen Hobart Town Hall: Verbindet WSDC-Workshops und Socials in Tasmanien gezielt mit freier Zeit für Ausflüge in die Natur rund um Hobart.",
       "website": "http://www.southernlightsswing.com.au",
       "anmeldung": "",
       "wiederholung": "",
@@ -3372,11 +3377,12 @@
       "veranstalter": "New York Flow Festival",
       "preis": "Siehe Veranstalterseite",
       "quelle": "https://points.worldsdc.com/",
-      "beschreibung": "Offizielles WSDC Registry Event in New York (USA) mit internationalen West-Coast-Swing-Workshops, Social-Partys und WSDC-Punkte-Turnieren (Jack & Jill). Austragungsort und Event-Hotel ist das Danznik Studios. Aktuelle Infos zu Pässen, Zeitplan und Pros finden sich direkt auf der offiziellen Event-Website.",
+      "beschreibung": "Urbanes WSDC-Registry-Wochenende mitten in New York City mit Workshops, WSDC-Punkte-Turnieren und Social Dancing direkt in Manhattan.",
       "hinzugefuegt_am": "2026-12-17",
       "wsdc": true,
       "pro": false,
       "hotelUrl": "https://www.danznik.com",
+      "highlight": "Limitiert auf 300 Competitor-Pässe mitten in NYC: Bewusst kompaktes Großstadt-Festival in den Danznik Studios mit kurzen Wegen und intensivem Social Dancing.",
       "website": "https://www.flowfest.nyc",
       "anmeldung": "",
       "wiederholung": "",
@@ -3512,11 +3518,12 @@
       "veranstalter": "MADjam (Mid Atlantic Dance Jam)",
       "preis": "Siehe Veranstalterseite",
       "quelle": "https://points.worldsdc.com/",
-      "beschreibung": "Offizielles WSDC Registry Event in Reston (USA) mit internationalen West-Coast-Swing-Workshops, Social-Partys und WSDC-Punkte-Turnieren (Jack & Jill). Austragungsort und Event-Hotel ist das Hyatt Regency Reston. Aktuelle Infos zu Pässen, Zeitplan und Pros finden sich direkt auf der offiziellen Event-Website.",
+      "beschreibung": "Eines der größten und traditionsreichsten WSDC-Registry-Events weltweit im Raum Washington, D.C. mit über 40 Stunden Workshops, vier großen Partynächten und hochkarätigen Wettbewerben für alle Levels.",
       "hinzugefuegt_am": "2026-12-17",
       "wsdc": true,
       "pro": false,
       "hotelUrl": "https://www.atlanticdancejam.com/hotel/",
+      "highlight": "„World's Largest West Coast Swing Party“: Seit über 20 Jahren eines der größten WSDC-Events weltweit mit Champions-Showcases, Preisgeldern und eigenen Formaten für Masters & All-Stars.",
       "website": "http://www.atlanticdancejam.com",
       "anmeldung": "",
       "wiederholung": "",
@@ -3567,11 +3574,12 @@
       "veranstalter": "Swingvasion",
       "preis": "Siehe Veranstalterseite",
       "quelle": "https://points.worldsdc.com/",
-      "beschreibung": "Offizielles WSDC Registry Event in Wellington (Neuseeland) mit internationalen West-Coast-Swing-Workshops, Social-Partys und WSDC-Punkte-Turnieren (Jack & Jill). Austragungsort und Event-Hotel ist das Swingvasion. Aktuelle Infos zu Pässen, Zeitplan und Pros finden sich direkt auf der offiziellen Event-Website.",
+      "beschreibung": "Neuseelands Hauptstadt-WSDC-Event im Te Whaea (National Dance and Drama Centre) in Wellington mit gelevelten Workshops, internationalen Pros, offiziellen WSDC Jack-&-Jill-Turnieren und Socials.",
       "hinzugefuegt_am": "2026-12-17",
       "wsdc": true,
       "pro": false,
       "hotelUrl": "https://www.tewhaea.org.nz/",
+      "highlight": "„Whimsicality“ Musicality Intensive & Lucky Steals: Startet am Freitag mit eigenem Musikalitäts-Intensive und ergänzt die WSDC-Turniere um das kreative Fun-Format Lucky Steals.",
       "website": "https://swingvasion.nz/",
       "anmeldung": "",
       "wiederholung": "",
@@ -3791,7 +3799,7 @@
       "hinzugefuegt_am": "2026-12-17",
       "wsdc": true,
       "pro": false,
-      "hotelUrl": "https://www.marriott.com/en-us/hotels/houns-houston-cityplace-marriott-at-springwoods-village/overview/?scid=f2ae0541-1279-4f24-b197-a979c79310b0",
+      "hotelUrl": "https://www.marriott.com/en-us/hotels/houns-houston-cityplace-marriott-at-springwoods-village/overview/",
       "website": "http://www.htownthrowdownwcs.com",
       "anmeldung": "",
       "wiederholung": "",
@@ -4035,7 +4043,7 @@
       "veranstalter": "The Boston Tea Party",
       "preis": "Siehe Veranstalterseite",
       "quelle": "https://points.worldsdc.com/",
-      "beschreibung": "Offizielles WSDC Registry Event in Newton (USA) mit internationalen West-Coast-Swing-Workshops, Social-Partys und WSDC-Punkte-Turnieren (Jack & Jill). Austragungsort und Event-Hotel ist das Boston Marriott Newton. Aktuelle Infos zu Pässen, Zeitplan und Pros finden sich direkt auf der offiziellen Event-Website.",
+      "beschreibung": "Traditionsreiches Ostküsten-WSDC-Registry-Event in Boston (Massachusetts) mit gelevelten Workshops, separat buchbaren Intensives, WSDC-Turnieren und vier Nächten Social Dancing.",
       "hinzugefuegt_am": "2026-12-17",
       "wsdc": true,
       "pro": false,
@@ -4566,11 +4574,12 @@
       "veranstalter": "Asia WCS Open 2027",
       "preis": "Siehe Veranstalterseite",
       "quelle": "https://points.worldsdc.com/",
-      "beschreibung": "Offizielles WSDC Registry Event in Singapore (Singapur) mit internationalen West-Coast-Swing-Workshops, Social-Partys und WSDC-Punkte-Turnieren (Jack & Jill). Austragungsort und Event-Hotel ist das One Farrer Hotel. Aktuelle Infos zu Pässen, Zeitplan und Pros finden sich direkt auf der offiziellen Event-Website.",
+      "beschreibung": "Eines der größten WSDC-Flagship-Festivals im gesamten asiatischen Raum in Singapur mit 7 gelevelten Workshop-Tracks (inkl. Auditions), nachmittäglichem Workshop-Start für späte Social-Tänzer:innen, Pro-Am-Turnieren und Social Dancing bis Montagmorgen.",
       "hinzugefuegt_am": "2026-12-17",
       "wsdc": true,
       "pro": false,
       "hotelUrl": "https://www.onefarrer.com/",
+      "highlight": "Gratis-Mitternachtssnack & Breakfast-Club-Challenge: Kostenloses Supper um Mitternacht vor dem Social Dancing plus Sticker-Challenge für alle, die vier Nächte bis morgens durchtanzen.",
       "website": "https://asiawcsopen.com/",
       "anmeldung": "",
       "wiederholung": "",
@@ -4898,7 +4907,7 @@
       "veranstalter": "SGI - Swing de Garotos Invitational",
       "preis": "Siehe Veranstalterseite",
       "quelle": "https://points.worldsdc.com/",
-      "beschreibung": "Offizielles WSDC Trial Event in São Paulo (Brasilien) mit internationalen West-Coast-Swing-Workshops, Social-Partys und WSDC-Punkte-Turnieren (Jack & Jill). Austragungsort und Event-Hotel ist das Casa de Portugal. Aktuelle Infos zu Pässen, Zeitplan und Pros finden sich direkt auf der offiziellen Event-Website.",
+      "beschreibung": "Südamerikas offizielles WSDC-Trial-Event in der Casa de Portugal im Stadtteil Liberdade (São Paulo, Brasilien) mit starkem Community-Geist, Workshops, internationalen Gästen und WSDC-Punkte-Turnieren.",
       "hinzugefuegt_am": "2026-12-17",
       "wsdc": true,
       "pro": false,
@@ -5228,11 +5237,13 @@
       "veranstalter": "Swingsation",
       "preis": "Siehe Veranstalterseite",
       "quelle": "https://points.worldsdc.com/",
-      "beschreibung": "Offizielles WSDC Registry Event in Surfers Paradise (Australien) mit internationalen West-Coast-Swing-Workshops, Social-Partys und WSDC-Punkte-Turnieren (Jack & Jill). Austragungsort und Event-Hotel ist das Mantra on View Surfers Paradise. Aktuelle Infos zu Pässen, Zeitplan und Pros finden sich direkt auf der offiziellen Event-Website.",
+      "beschreibung": "Fünftägiges australisches WSDC-Registry-Festival im Mantra on View Hotel direkt an der Gold Coast (Surfers Paradise) mit hochkarätigem Champion-Lineup, Workshops, Turnieren und Socials.",
       "hinzugefuegt_am": "2026-12-17",
       "wsdc": true,
       "pro": false,
       "hotelUrl": "https://all.accor.com/hotel/B3Q0/index.en.shtml",
+      "trainer": "Jakub Jakoubek, Emeline Rochefeuille, Kenneth Rutland, Bryn Anderson, Jesse Lopez, Ariel Peck, Zac & Maddy",
+      "highlight": "Strand-Festival an der Gold Coast + Newbies Welcome Program: Fünf Tage WCS im Mantra on View in Surfers Paradise mit eigenem Einsteiger-Begrüßungsprogramm und 7 Novice-Workshops.",
       "website": "https://rawconnection.com.au/swingsation/",
       "anmeldung": "",
       "wiederholung": "",
@@ -5364,7 +5375,7 @@
       "kategorie": "festival",
       "region": "stlouis",
       "regionLabel": "St. Louis (US)",
-      "distanceKm": null,
+      "distanceKm": 7301,
       "countryCode": "US",
       "ort": "Hilton St. Louis at the Ballpark, St. Louis, MO (USA)",
       "veranstalter": "Gateway Swing Classic",
@@ -5378,8 +5389,9 @@
       "website": "http://gatewayswing.com",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null
+      "lat": 38.625146,
+      "lng": -90.191121,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -5432,8 +5444,9 @@
       "website": "https://www.canadianswingchampionships.com",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null
+      "lat": 45.399733,
+      "lng": -71.939182,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -5488,8 +5501,9 @@
       "website": "http://www.nanaimodancefusion.ca",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null
+      "lat": 49.164587,
+      "lng": -123.936157,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -5628,8 +5642,9 @@
       "website": "http://www.usagrandnationals.com",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null
+      "lat": 33.884817,
+      "lng": -84.464802,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -5766,8 +5781,9 @@
       "website": "http://MichiganClassicSwing.com",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null
+      "lat": 42.246445,
+      "lng": -83.349012,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -5901,8 +5917,9 @@
       "website": "https://jackandjillorama.com/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null
+      "lat": 33.789577,
+      "lng": -117.916845,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -6010,8 +6027,9 @@
       "website": "http://www.swingapaloozaevent.com",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null
+      "lat": 30.421293,
+      "lng": -91.135956,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -6092,8 +6110,9 @@
       "website": "http://www.libertyswing.com",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null
+      "lat": 40.496298,
+      "lng": -74.441038,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -6369,8 +6388,9 @@
       "website": "https://www.WildWildWestie.com/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null
+      "lat": 32.897528,
+      "lng": -97.038718,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -6416,16 +6436,18 @@
       "veranstalter": "MY Swing 2027",
       "preis": "Siehe Veranstalterseite",
       "quelle": "https://points.worldsdc.com/",
-      "beschreibung": "Offizielles WSDC Registry Event in Kuala Lumpur (Malaysia) mit internationalen West-Coast-Swing-Workshops, Social-Partys und WSDC-Punkte-Turnieren (Jack & Jill). Austragungsort und Event-Hotel ist das Vivatel Kuala Lumpur. Aktuelle Infos zu Pässen, Zeitplan und Pros finden sich direkt auf der offiziellen Event-Website.",
+      "beschreibung": "Beliebtes südostasiatisches WSDC-Registry-Festival in Kuala Lumpur (Malaysia) mit gelevelten Workshops (inkl. Auditions), sehr offener Community und intensiven WSDC-Turnieren.",
       "hinzugefuegt_am": "2026-12-17",
       "wsdc": true,
       "pro": false,
       "hotelUrl": "https://www.vivatel.com.my/",
+      "highlight": "Ballroom zwischen Hotel und Mega-Mall: Kurze 2-Minuten-Wege zwischen Hotelzimmer, Tanzsaal und riesigem Einkaufszentrum plus legendärem Late-Night-Social bis zum Breakfast Club.",
       "website": "https://myswingopen.com/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null
+      "lat": 3.122886,
+      "lng": 101.71903,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -6506,8 +6528,9 @@
       "website": "https://revitalisewcs.melbourne/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null
+      "lat": -37.856287,
+      "lng": 145.029805,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -6865,8 +6888,9 @@
       "website": "https://nedancefestival.com/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null
+      "lat": 42.346683,
+      "lng": -71.25882,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -7054,8 +7078,9 @@
       "website": "https://summerhummerboston.com/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null
+      "lat": 42.497351,
+      "lng": -71.158516,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -7081,8 +7106,9 @@
       "website": "https://thebendconnection.com",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null
+      "lat": 44.079868,
+      "lng": -121.307003,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -7217,8 +7243,9 @@
       "website": "http://swingtimewcs.com/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null
+      "lat": 39.763,
+      "lng": -104.90431,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -7328,8 +7355,9 @@
       "website": "http://www.mmisl.com",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null
+      "lat": 38.731863,
+      "lng": -90.346203,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -7470,8 +7498,9 @@
       "website": "https://trilogywcs.com/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null
+      "lat": 35.830043,
+      "lng": -78.620336,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -7497,8 +7526,9 @@
       "website": "https://www.bestofthebestwcs.com/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null
+      "lat": -33.89054,
+      "lng": 151.126903,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -7770,8 +7800,9 @@
       "website": "https://boogiebythebay.com",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null
+      "lat": 37.593813,
+      "lng": -122.365367,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -7961,8 +7992,9 @@
       "website": "https://www.swustlicious.com/hotel",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null
+      "lat": 40.091338,
+      "lng": -75.369816,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -8043,8 +8075,9 @@
       "website": "https://www.hstswing.com/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null
+      "lat": 33.683106,
+      "lng": -117.884568,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -8070,8 +8103,9 @@
       "website": "https://spookyalbanyswing.com",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null
+      "lat": 42.761165,
+      "lng": -73.754605,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -8206,8 +8240,9 @@
       "website": "https://tbcwcs.com/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null
+      "lat": 27.945764,
+      "lng": -82.532736,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -8452,8 +8487,9 @@
       "website": "http://www.theopenswing.com",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null
+      "lat": 34.194,
+      "lng": -118.348045,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -8696,8 +8732,9 @@
       "website": "http://www.libertyswing.com",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null
+      "lat": 40.496298,
+      "lng": -74.441038,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",

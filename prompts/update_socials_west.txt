@@ -1,19 +1,17 @@
 # Auftrag: Wöchentliches Social-Radar – Cluster DE-West (> 175 km Luftlinie)
 
-Lies zuerst verbindlich `prompts/sheet_rules.md`, das Tabellenblatt `SocialQuellen` (gefiltert auf `cluster = DE-West` und `status = aktiv`) sowie bestehende überregionale `party`-Einträge im Tabellenblatt `Events` des Google Sheets `WCS Region Hannover Events` (`1o-Ch6CUqoTkhTzzBKp9yQPDUae_hh8_sQsfkmf4Atv0`). Vermeide Duplikate.
+Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende überregionale `party`-Einträge (inkl. jüngst abgelaufener Einträge als bekannte Veranstalter-URLs) im Tabellenblatt `Events` des Google Sheets `WCS Region Hannover Events` (`1o-Ch6CUqoTkhTzzBKp9yQPDUae_hh8_sQsfkmf4Atv0`). Vermeide Duplikate.
 
 ## Geografischer Zuständigkeitsbereich (`DE-West`, strikt > 175 km Luftlinie ab Hannover)
 * **Bundesländer:** Nordrhein-Westfalen (West/Rhein-Ruhr > 175 km, z. B. Köln, Düsseldorf, Bonn, Dortmund, Essen, Bochum, Duisburg, Mülheim, Aachen, Wuppertal), Hessen (Mitte/Süd > 175 km, z. B. Frankfurt am Main, Darmstadt, Wiesbaden, Bad Homburg, Gießen, Offenbach), Rheinland-Pfalz (z. B. Mainz, Koblenz, Trier, Kaiserslautern), Saarland (z. B. Saarbrücken).
 * **Strikt ausgeschlossen:** Alle Orte `≤ 175 km` Luftlinie um Hannover (z. B. Bielefeld, Münster, Paderborn, Gütersloh, Detmold, Kassel, Bad Driburg) — diese gehören ausschließlich in `prompts/update_regional.txt`.
 
 ## Fokus dieses Laufs (ausschließlich offene WCS-Partys, Socials & Practice-Abende)
-1. **Quellen-Registry (`SocialQuellen`) abarbeiten (Priorität 1):**
-   * Prüfe bis zu **15–20 aktive Quellen** aus `SocialQuellen` mit `cluster = DE-West` (ältestes `zuletzt_geprueft` zuerst) **direkt live vom Server** (`curl -sL` oder Live-Browser, niemals nur Such-Cache).
+1. **Bekannte Veranstalter aus `Events` live prüfen (Priorität 1):**
+   * Prüfe bekannte Veranstalter-URLs (Spalten `L`/`Q`) aus bestehenden oder jüngst abgelaufenen `party`-Zeilen im Cluster `DE-West` (max. 15–20 Quellen pro Lauf) **direkt live vom Server** (`curl -sL` oder Live-Browser, niemals nur Such-Cache).
    * Erfasse neue oder geänderte **offene WCS-Socials, Partys, Tanzabende und offene Practice-Abende** (nächste 6 Monate bei Einzelterminen bzw. laufend mit Spalte `V` `wiederholung` bei festen Reihen wie `Freitags`, `Jeden 1. Samstag im Monat`).
-   * Aktualisiere in `SocialQuellen` nach jedem Check Spalte `I` (`zuletzt_geprueft` = heute) und bei Funden Spalte `J` (`letzter_fund` = heute). Ist eine Quelle dauerhaft offline oder bietet kein WCS-Social mehr an, setze sie auf `pausiert` oder `inaktiv` mit kurzer Notiz in `K`.
 2. **Gezielte Discovery-Suche (Priorität 2, 2–3 Websuchen):**
-   * Suche nach neu angekündigten West-Coast-Swing-Socials/Partys im Cluster `DE-West` (z. B. `West Coast Swing Social Party Köln Düsseldorf Bonn Ruhrgebiet Frankfurt Darmstadt Mainz Saarbrücken`).
-   * Neu entdeckte regelmäßige Veranstalter/Communities direkt als neue Zeile in `SocialQuellen` registrieren (`status = aktiv`, `cluster = DE-West`, passende `bundesland`/`stadt`/`url`/`rhythmus`).
+   * Suche nach neu angekündigten West-Coast-Swing-Socials/Partys und noch nicht erfassten Veranstaltern im Cluster `DE-West` (z. B. `West Coast Swing Social Party Köln Düsseldorf Bonn Ruhrgebiet Frankfurt Darmstadt Mainz Saarbrücken`) und verifiziere jede Fundstelle live vom Server.
 3. **Eintrags-Qualität & Bestands-Check (`Events`):**
    * Immer `kategorie = party`, `wsdc` = leer, `pro` = leer, `land` (`S`) = `DE`, `regionLabel` (`H`) = `Stadt · ~XXX km` (Luftlinie ab Hannover), `id` (`N`) im Format `de-social-<stadt>-<kurzname>` (bzw. mit `-<jjjjmmtt>` bei Einzeltermin).
    * **Beschreibung (Spalte M) direkt ≥ 180 Zeichen** (Richtwert 180–350 Zeichen inkl. verifiziertem ÖPNV-/Anreisehinweis, Lead-First-Prinzip, niemals dünne Einzeiler).
@@ -26,4 +24,4 @@ Lies zuerst verbindlich `prompts/sheet_rules.md`, das Tabellenblatt `SocialQuell
 * **Keine** Events `≤ 175 km` Luftlinie um Hannover — dafür gibt es `prompts/update_regional.txt`.
 
 ## Abschluss
-Führe alle Änderungen direkt in `SocialQuellen` und `Events` aus, stoße bei ≥ 1 Änderung in `Events` `gh workflow run sync-events.yml --repo donkuleone/wcshannover` an und protokolliere genau eine Zeile im Tabellenblatt `SyncLog` mit **`quelle = Weekly-Socials-West`** nach `prompts/sheet_rules.md`.
+Führe alle Änderungen direkt im Tabellenblatt `Events` aus, stoße bei ≥ 1 Änderung `gh workflow run sync-events.yml --repo donkuleone/wcshannover` an und protokolliere genau eine Zeile im Tabellenblatt `SyncLog` mit **`quelle = Weekly-Socials-West`** nach `prompts/sheet_rules.md`.

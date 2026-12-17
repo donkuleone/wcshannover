@@ -13,7 +13,8 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` und alle vorhandenen Einträge 
    * **`manuell`-Schutz:** Zeilen mit `status = manuell` **niemals** auf `noinfo` setzen (nur Quelle/Website ergänzen, falls neu online auffindbar).
 
 ## Bewusst NICHT Teil dieses Laufs
-* Keine WSDC-Europa-Recherche und keine Recherche deutschlandweiter Pro-Events (`> 175 km`) — dafür gibt es `prompts/update_wsdc_pro.txt`.
+* Keine WSDC-Europa-/Weltweit-Recherche und keine Recherche deutschlandweiter Pro-Events (`> 175 km`) — dafür gibt es `prompts/update_wsdc_pro.txt` und `prompts/update_wsdc_global.txt`.
+* Keine europaweiten Socials außerhalb des 175-km-Luftlinien-Radius — dafür gibt es die Cluster-Prompts `prompts/update_socials_*.txt`.
 * Keine Massen-Anreicherung alter Beschreibungen oder Voll-Audit aller Bestandszeilen — dafür gibt es `prompts/update_qa_enrichment.txt`.
 
 ## Abschluss

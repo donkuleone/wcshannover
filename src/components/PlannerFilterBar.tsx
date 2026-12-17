@@ -1,6 +1,7 @@
-import { useMemo } from 'preact/hooks';
+import { useMemo, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { RADIUS_OPTIONS } from '../lib/filter.ts';
+import { calculateHaversineKm } from '../lib/geo.ts';
 import {
   getPlannerCategoryCounts,
   getPlannerCityOptions,
@@ -14,6 +15,7 @@ import {
   type PlannerWsdcScope,
 } from '../lib/plannerFilter.ts';
 import type { WcsEvent } from '../lib/types.ts';
+import { SearchableCityCombobox } from './SearchableCityCombobox.tsx';
 
 interface PlannerFilterBarProps {
   events: readonly WcsEvent[];
@@ -80,6 +82,16 @@ const WSDC_SCOPES: ReadonlyArray<{ value: PlannerWsdcScope; label: string }> = [
   { value: 'all', label: 'Alle' },
 ];
 
+const HOME_QUICK_PICKS = [
+  'hannover',
+  'berlin',
+  'hamburg',
+  'koeln',
+  'muenchen',
+  'frankfurt',
+  'stuttgart',
+] as const;
+
 export function PlannerFilterBar({
   events,
   state,
@@ -88,6 +100,8 @@ export function PlannerFilterBar({
   onUpdateState,
   onResetFilters,
 }: PlannerFilterBarProps) {
+  const [locating, setLocating] = useState(false);
+
   const categoryCounts = useMemo(
     () => getPlannerCategoryCounts(events, state),
     [events, state],
@@ -95,6 +109,41 @@ export function PlannerFilterBar({
   const homeCityOptions = useMemo(() => getPlannerHomeCityOptions(events), [events]);
   const cityOptions = useMemo(() => getPlannerCityOptions(events, state), [events, state]);
   const clubOptions = useMemo(() => getPlannerClubOptions(events, state), [events, state]);
+
+  const handleLocateMe = () => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation || homeCityOptions.length === 0) {
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const userCoords: readonly [number, number] = [
+          pos.coords.latitude,
+          pos.coords.longitude,
+        ];
+        let best = homeCityOptions[0];
+        let bestDist = Infinity;
+        for (const opt of homeCityOptions) {
+          const d = calculateHaversineKm(userCoords, opt.coords);
+          if (d < bestDist) {
+            bestDist = d;
+            best = opt;
+          }
+        }
+        const patch: Partial<PlannerFilterState> = { homeCity: best.key };
+        if (state.regionalScope === 'off') {
+          patch.regionalScope = '20';
+        }
+        onUpdateState(patch);
+        trackUmamiEvent('Planer: Standort', { ort: best.key, methode: 'geolocation' });
+        setLocating(false);
+      },
+      () => {
+        setLocating(false);
+      },
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 300_000 },
+    );
+  };
 
   const noSourceActive =
     state.regionalScope === 'off' && state.proScope === 'off' && state.wsdcScope === 'off';
@@ -190,16 +239,32 @@ export function PlannerFilterBar({
           <label for="planner-home-city" class="sr-only">
             Standort für Umkreis wählen
           </label>
-          <span class="inline-flex items-center gap-1.5">
-            <span aria-hidden="true" class="text-sm leading-none">
+          <span class="inline-flex items-center gap-1">
+            <button
+              type="button"
+              id="planner-geo-locate-btn"
+              onClick={handleLocateMe}
+              disabled={locating}
+              aria-label="Nächstgelegene Stadt per Standort ermitteln"
+              title="Nächstgelegene Stadt automatisch ermitteln (lokal im Browser)"
+              class={`p-1.5 rounded-lg text-sm leading-none transition-colors cursor-pointer ${
+                locating
+                  ? 'animate-pulse opacity-60'
+                  : 'hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
+              }`}
+            >
               📍
-            </span>
-            <select
+            </button>
+            <SearchableCityCombobox
               id="planner-home-city"
-              value={state.homeCity}
+              ariaLabel="Standort für Umkreis wählen"
               title="Bezugs-Standort für Lokal, 20/50/100 km und Region"
-              onChange={(e) => {
-                const nextHome = (e.currentTarget as HTMLSelectElement).value;
+              value={state.homeCity}
+              options={homeCityOptions}
+              quickPickKeys={HOME_QUICK_PICKS}
+              searchPlaceholder="Standort suchen..."
+              dimmed={state.regionalScope === 'off'}
+              onChange={(nextHome) => {
                 const patch: Partial<PlannerFilterState> = { homeCity: nextHome };
                 if (state.regionalScope === 'off') {
                   patch.regionalScope = '20';
@@ -207,16 +272,7 @@ export function PlannerFilterBar({
                 onUpdateState(patch);
                 trackUmamiEvent('Planer: Standort', { ort: nextHome });
               }}
-              class={`rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 px-3 py-2 text-xs font-semibold text-wcsNavy-900 dark:text-slate-100 focus:outline-none focus:border-wcsPink-500 transition-opacity ${
-                state.regionalScope === 'off' ? 'opacity-65' : ''
-              }`}
-            >
-              {homeCityOptions.map((opt) => (
-                <option key={opt.key} value={opt.key}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
+            />
           </span>
           <div
             id="planner-regional-control"
@@ -333,30 +389,27 @@ export function PlannerFilterBar({
 
       {/* Zeile 3: Einheitliches Städte-Dropdown, globaler Umkreis, Veranstalter, Suche & Reset */}
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 pt-2.5 border-t border-wcsNavy-200/70 dark:border-slate-700/70">
-        {/* Einheitliches Städte-Dropdown */}
+        {/* Einheitliche durchsuchbare Städte-Combobox */}
         <div class="lg:col-span-3">
           <label for="planner-city-filter" class="sr-only">
             Stadt filtern
           </label>
-          <select
+          <SearchableCityCombobox
             id="planner-city-filter"
+            ariaLabel="Stadt filtern"
             value={state.city}
-            onChange={(e) => {
-              const val = (e.currentTarget as HTMLSelectElement).value;
+            options={cityOptions}
+            allOption={{
+              key: 'all',
+              label: `Alle Städte${!loading ? ` (${cityOptions.length})` : ''}`,
+            }}
+            searchPlaceholder="Stadt filtern..."
+            fullWidth
+            onChange={(val) => {
               onUpdateState({ city: val });
               trackUmamiEvent('Planer: Stadt', { stadt: val });
             }}
-            class="w-full rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 px-3 py-2 text-xs font-semibold text-wcsNavy-900 dark:text-slate-100 focus:outline-none focus:border-wcsPink-500"
-          >
-            <option value="all">
-              Alle Städte{!loading ? ` (${cityOptions.length})` : ''}
-            </option>
-            {cityOptions.map((opt) => (
-              <option key={opt.key} value={opt.key}>
-                {opt.label} ({opt.count})
-              </option>
-            ))}
-          </select>
+          />
         </div>
 
         {/* Globaler Umkreis-Dropdown (filtert gesamten Ergebnissatz ab gewähltem Standort) */}

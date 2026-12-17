@@ -766,26 +766,40 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     ).toHaveAttribute('aria-pressed', 'true');
     const dachEventCount = await page.locator('[data-timeline-event-id]').count();
     expect(dachEventCount).toBeGreaterThan(5);
-    const dachCityOptions = await page.locator('#planner-city-filter option').count();
+    await page.locator('#planner-city-filter').click();
+    const dachCityOptions = await page.locator('#planner-city-filter-listbox [role="option"]').count();
+    await page.keyboard.press('Escape');
 
     // WSDC auf Europa umschalten -> mehr Events, mehr Städte im Dropdown & Überschneidungen sichtbar
     await page.locator('#planner-wsdc-control [data-planner-wsdc="eu"]').click();
     const euEventCount = await page.locator('[data-timeline-event-id]').count();
     expect(euEventCount).toBeGreaterThan(dachEventCount);
-    const euCityOptions = await page.locator('#planner-city-filter option').count();
+    await page.locator('#planner-city-filter').click();
+    const euCityOptions = await page.locator('#planner-city-filter-listbox [role="option"]').count();
     expect(euCityOptions).toBeGreaterThan(dachCityOptions);
-    await expect(page.locator('[data-conflict-notice="true"]').first()).toBeVisible();
-    await expect(page.locator('#timeline-conflicts-only-toggle')).toBeVisible();
 
     // Bei konfliktfreier Teilmenge (Stadt mit genau 1 Termin) wird "Nur Konflikte" ausgeblendet
-    const singleEventCity = await page.locator('#planner-city-filter option').evaluateAll((opts) => {
-      const match = opts.find((o) => /\(1\)\s*$/.test(o.textContent ?? '') && (o as HTMLOptionElement).value !== 'all');
-      return match ? (match as HTMLOptionElement).value : null;
-    });
+    const singleEventCity = await page
+      .locator('#planner-city-filter-listbox [role="option"]')
+      .evaluateAll((opts) => {
+        const match = opts.find(
+          (o) =>
+            /\(1\)/.test(o.textContent ?? '') &&
+            o.getAttribute('data-option-value') !== 'all',
+        );
+        return match ? match.getAttribute('data-option-value') : null;
+      });
     if (singleEventCity) {
-      await page.locator('#planner-city-filter').selectOption(singleEventCity);
+      await page
+        .locator(`#planner-city-filter-listbox [data-option-value="${singleEventCity}"]`)
+        .click();
       await expect(page.locator('#timeline-conflicts-only-toggle')).toHaveCount(0);
-      await page.locator('#planner-city-filter').selectOption('all');
+      await page.locator('#planner-city-filter').click();
+      await page.locator('#planner-city-filter-listbox [data-option-value="all"]').click();
+      await expect(page.locator('#timeline-conflicts-only-toggle')).toBeVisible();
+    } else {
+      await page.keyboard.press('Escape');
+      await expect(page.locator('[data-conflict-notice="true"]').first()).toBeVisible();
       await expect(page.locator('#timeline-conflicts-only-toggle')).toBeVisible();
     }
 

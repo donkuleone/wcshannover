@@ -5,5 +5,5 @@ import { PlannerPage } from './pages/PlannerPage.tsx';
 const root = document.getElementById('app');
 if (root) {
   root.innerHTML = '';
-  render(<PlannerPage initialView="timeline" />, root);
+  render(<PlannerPage initialView="list" />, root);
 }

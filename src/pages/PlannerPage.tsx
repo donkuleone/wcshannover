@@ -16,6 +16,7 @@ import { SubmitEventModal } from '../components/SubmitEventModal.tsx';
 import { YearTimeline } from '../components/YearTimeline.tsx';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { formatDateDe } from '../lib/events.ts';
+import { expandBoundedCoursesForList } from '../lib/filter.ts';
 import {
   DEFAULT_PLANNER_FILTER,
   buildPlannerFilterSearch,
@@ -32,7 +33,7 @@ import {
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
 import type { EventsPayload, WcsEvent } from '../lib/types.ts';
 
-export type PlannerViewMode = 'calendar' | 'timeline' | 'map';
+export type PlannerViewMode = 'list' | 'calendar' | 'timeline' | 'map';
 
 interface PlannerPageProps {
   initialView: PlannerViewMode;
@@ -49,6 +50,14 @@ const VIEW_META: Record<
     subscribePosition: string;
   }
 > = {
+  list: {
+    breadcrumb: 'Kombi-Planer',
+    heading: 'West Coast Swing Kombi-Planer',
+    description:
+      'Alle regionalen Termine, Kurse, Pro-Workshops und WSDC-Festivals auf einen Blick – mit Liste, Monats-Timeline, Überschneidungs-Check, Monatskalender und Event-Karte.',
+    subscribeButtonId: 'kalender-hero-subscribe-btn',
+    subscribePosition: 'Kalender-Hero',
+  },
   timeline: {
     breadcrumb: 'Kombi-Planer',
     heading: 'West Coast Swing Kombi-Planer',
@@ -61,7 +70,7 @@ const VIEW_META: Record<
     breadcrumb: 'Kombi-Planer',
     heading: 'West Coast Swing Monatskalender & Terminplanung',
     description:
-      'Behalte Partys, Kurse, Workshops, Pro-Events und WSDC-Festivals im großen Monatsraster im Blick – oder wechsle oben direkt zu Timeline und Karte.',
+      'Behalte Partys, Kurse, Workshops, Pro-Events und WSDC-Festivals im großen Monatsraster im Blick – oder wechsle oben direkt zu Liste, Timeline und Karte.',
     subscribeButtonId: 'kalender-hero-subscribe-btn',
     subscribePosition: 'Kalender-Hero',
   },
@@ -78,7 +87,7 @@ const VIEW_META: Record<
 function readInitialPlannerView(fallback: PlannerViewMode): PlannerViewMode {
   if (typeof window === 'undefined') return fallback;
   const raw = (new URLSearchParams(window.location.search).get('view') || '').toLowerCase();
-  if (raw === 'calendar' || raw === 'timeline' || raw === 'map') {
+  if (raw === 'list' || raw === 'calendar' || raw === 'timeline' || raw === 'map') {
     return raw;
   }
   return fallback;
@@ -182,6 +191,14 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
     [filteredEvents, filterState.homeCity, homeCoords],
   );
 
+  const listEntries = useMemo(
+    () =>
+      expandBoundedCoursesForList(displayFilteredEvents, {
+        selectedDate: filterState.selectedDate,
+      }),
+    [displayFilteredEvents, filterState.selectedDate],
+  );
+
   const calendarEvents = useMemo(
     () => filterPlannerEvents(events, filterState, { ignoreDate: true }),
     [events, filterState],
@@ -237,7 +254,13 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
     setViewMode(nextView);
     trackUmamiEvent('Planer: Ansicht', {
       ansicht:
-        nextView === 'calendar' ? 'monat' : nextView === 'timeline' ? 'timeline' : 'karte',
+        nextView === 'list'
+          ? 'liste'
+          : nextView === 'calendar'
+            ? 'monat'
+            : nextView === 'timeline'
+              ? 'timeline'
+              : 'karte',
     });
   }, []);
 
@@ -328,7 +351,7 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
           </div>
         </section>
 
-        {/* Integrierter 3-Tab-Planer mit einheitlicher Filterleiste über alle Tabs */}
+        {/* Integrierter 4-Tab-Planer mit einheitlicher Filterleiste über alle Tabs */}
         <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div
@@ -337,6 +360,20 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
               aria-label="Planer-Ansicht wählen"
               class="inline-flex flex-wrap items-center rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-1 gap-1 shadow-xs"
             >
+              <button
+                type="button"
+                role="tab"
+                id="planner-tab-list"
+                aria-selected={viewMode === 'list'}
+                onClick={() => handleSwitchView('list')}
+                class={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                  viewMode === 'list'
+                    ? 'bg-wcsPink-500 text-white shadow-xs'
+                    : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-900'
+                }`}
+              >
+                <span>Liste</span>
+              </button>
               <button
                 type="button"
                 role="tab"
@@ -382,7 +419,7 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
             </div>
           </div>
 
-          {/* Gemeinsame Filterleiste für Timeline, Kalender & Karte */}
+          {/* Gemeinsame Filterleiste für Liste, Timeline, Kalender & Karte */}
           <PlannerFilterBar
             events={events}
             state={filterState}
@@ -395,6 +432,95 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
           {loadError ? (
             <div class="rounded-2xl bg-red-500/10 border border-red-400/40 p-4 text-sm text-red-700 dark:text-red-300">
               Konnte <code>/data/events.json</code> nicht laden: {loadError}
+            </div>
+          ) : viewMode === 'list' ? (
+            <div id="planner-list-view" class="space-y-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-wcsNavy-600 dark:text-slate-400 px-1">
+                <span>
+                  {loading
+                    ? 'Lade...'
+                    : `${listEntries.length} ${
+                        listEntries.length === 1 ? 'Termin' : 'Termine'
+                      } gefunden`}
+                  {filterState.selectedDate && (
+                    <span class="ml-1.5 text-wcsPink-600 dark:text-wcsPink-400">
+                      · Tag: {formatDateDe(filterState.selectedDate)}
+                    </span>
+                  )}
+                </span>
+
+                {payload && (
+                  <span class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
+                    Stand: {new Date(payload.generatedAt).toLocaleString('de-DE')}
+                  </span>
+                )}
+              </div>
+
+              {loading ? (
+                <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-8 text-center text-sm text-wcsNavy-500 dark:text-slate-400">
+                  Lade...
+                </div>
+              ) : listEntries.length === 0 ? (
+                <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-8 text-center space-y-3">
+                  <p class="text-sm font-bold text-wcsNavy-900 dark:text-white">
+                    Keine passenden Termine für diese Filterauswahl gefunden.
+                  </p>
+                  <p class="text-xs text-wcsNavy-500 dark:text-slate-400">
+                    Tipp: Hebe den Umkreis-, Tages- oder Stadtfilter auf, um weitere Termine in der
+                    Region zu sehen.
+                  </p>
+                  <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+                    {filterState.maxRadius !== null && (
+                      <button
+                        type="button"
+                        onClick={() => updateFilterState({ maxRadius: null })}
+                        class="px-3.5 py-2 rounded-xl text-xs font-bold bg-violet-600 hover:bg-violet-700 text-white cursor-pointer"
+                      >
+                        Umkreis aufheben
+                      </button>
+                    )}
+                    {filterState.selectedDate && (
+                      <button
+                        type="button"
+                        onClick={() => updateFilterState({ selectedDate: null })}
+                        class="px-3.5 py-2 rounded-xl text-xs font-bold bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 cursor-pointer"
+                      >
+                        Tagesfilter aufheben
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={resetFilters}
+                      class="px-3.5 py-2 rounded-xl text-xs font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white cursor-pointer"
+                    >
+                      Alle Filter zurücksetzen
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div class="space-y-2.5">
+                  {listEntries.map((entry) => (
+                    <EventCard
+                      key={entry.instanceKey}
+                      event={entry.event}
+                      sourceEvent={entry.sourceEvent}
+                      occurrenceIndex={entry.occurrenceIndex}
+                      occurrenceTotal={entry.occurrenceTotal}
+                      domId={
+                        entry.isFirstForEvent
+                          ? `event-${entry.sourceEvent.id}`
+                          : `event-${entry.sourceEvent.id}-${entry.event.datum}`
+                      }
+                      allEvents={events}
+                      isHighlighted={false}
+                      isOverlayWsdc={false}
+                      isOverlayProWorkshop={false}
+                      onOpenCalendarMenu={handleOpenCalendarMenu}
+                      onFocusOnMap={handleFocusOnMap}
+                    />
+                  ))}
+                </div>
+              )}
             </div>
           ) : viewMode === 'timeline' ? (
             <YearTimeline
@@ -448,8 +574,8 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
                   <h2 class="text-base sm:text-lg font-extrabold text-wcsNavy-900 dark:text-white">
                     {loading
                       ? 'Lade...'
-                      : `${filteredEvents.length} ${
-                          filteredEvents.length === 1 ? 'Veranstaltung' : 'Veranstaltungen'
+                      : `${listEntries.length} ${
+                          listEntries.length === 1 ? 'Termin' : 'Termine'
                         }${viewMode === 'map' ? ' in dieser Kartenauswahl' : ''}`}
                     {filterState.selectedDate && (
                       <span class="ml-2 text-sm font-semibold text-wcsPink-600 dark:text-wcsPink-400">
@@ -465,12 +591,20 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
                   </a>
                 </div>
 
-                {!loading && filteredEvents.length > 0 && (
+                {!loading && listEntries.length > 0 && (
                   <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-                    {filteredEvents.map((ev) => (
+                    {listEntries.map((entry) => (
                       <EventCard
-                        key={ev.id}
-                        event={ev}
+                        key={entry.instanceKey}
+                        event={entry.event}
+                        sourceEvent={entry.sourceEvent}
+                        occurrenceIndex={entry.occurrenceIndex}
+                        occurrenceTotal={entry.occurrenceTotal}
+                        domId={
+                          entry.isFirstForEvent
+                            ? `event-${entry.sourceEvent.id}`
+                            : `event-${entry.sourceEvent.id}-${entry.event.datum}`
+                        }
                         allEvents={events}
                         isHighlighted={false}
                         isOverlayWsdc={false}

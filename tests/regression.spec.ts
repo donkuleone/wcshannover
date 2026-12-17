@@ -509,12 +509,15 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     }));
     expect(mapOverflow.scrollWidth).toBeLessThanOrEqual(mapOverflow.innerWidth);
 
-    // 4. Integrierter 3-Tab-Planer: /kalender/ startet per Default im Tab Jahres-Timeline
+    // 4. Integrierter 4-Tab-Planer: /kalender/ startet per Default im Tab Liste (ganz links)
     await page.goto('/kalender/?city=all', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
       'https://www.wcs-hannover.de/kalender/',
     );
+    await expect(page.locator('#planner-tab-list')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#planner-list-view article').first()).toBeVisible({ timeout: 10_000 });
+    await page.locator('#planner-tab-timeline').click();
     await expect(page.locator('#planner-tab-timeline')).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('#wsdc-pro-timeline')).toBeVisible();
     await expect(page.locator('[data-timeline-month]').first()).toBeVisible({ timeout: 10_000 });

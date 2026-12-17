@@ -236,7 +236,7 @@ describe('filterEvents, WSDC & Pro-Event rules', () => {
   });
 
   it('computes WSDC region counts and multi-day date spans', () => {
-    expect(getWsdcRegionCounts(SAMPLE_EVENTS)).toEqual({ de: 1, dach: 2, eu: 3 });
+    expect(getWsdcRegionCounts(SAMPLE_EVENTS)).toEqual({ de: 1, dach: 2, eu: 3, all: 3 });
     expect(eventMatchesDate(SAMPLE_EVENTS[2], '2026-12-21')).toBe(true);
     expect(getEventDateSpan(SAMPLE_EVENTS[2])).toEqual([
       '2026-12-19',

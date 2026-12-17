@@ -2,6 +2,7 @@ import { getTodayIso } from './events.ts';
 import {
   formatCityDisplayName,
   isDachCountryCode,
+  isEuropeanCountryCode,
   normalizeKey,
   resolveEventCountryCode,
 } from './geo.ts';
@@ -92,10 +93,11 @@ export function eventMatchesWsdcRegion(
   ev: Pick<WcsEvent, 'countryCode'> & Partial<Pick<WcsEvent, 'region' | 'regionLabel' | 'ort'>>,
   scope: WsdcRegion,
 ): boolean {
-  if (scope === 'eu') return true;
+  if (scope === 'all') return true;
   const cc = resolveEventCountryCode(ev);
   if (scope === 'de') return cc === 'DE';
   if (scope === 'dach') return isDachCountryCode(cc);
+  if (scope === 'eu') return isEuropeanCountryCode(cc);
   return true;
 }
 
@@ -543,13 +545,15 @@ export function getWsdcRegionCounts(events: readonly WcsEvent[]): Record<WsdcReg
   let de = 0;
   let dach = 0;
   let eu = 0;
+  let all = 0;
   for (const ev of events) {
     if (!ev.wsdc) continue;
-    eu += 1;
+    all += 1;
+    if (eventMatchesWsdcRegion(ev, 'eu')) eu += 1;
     if (eventMatchesWsdcRegion(ev, 'dach')) dach += 1;
     if (eventMatchesWsdcRegion(ev, 'de')) de += 1;
   }
-  return { de, dach, eu };
+  return { de, dach, eu, all };
 }
 
 export function getProWorkshopCount(events: readonly WcsEvent[]): number {

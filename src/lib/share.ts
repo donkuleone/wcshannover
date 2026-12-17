@@ -1,7 +1,7 @@
 import { SITE_CONFIG } from './config.ts';
 import { formatEventDateDisplay } from './events.ts';
 import { isOverregionalProEvent } from './filter.ts';
-import { formatCityDisplayName, resolveEventCountryCode } from './geo.ts';
+import { formatCityDisplayName, isEuropeanCountryCode, resolveEventCountryCode } from './geo.ts';
 import { getEventDetailPath } from './seo.ts';
 import type { WcsEvent, WsdcRegion } from './types.ts';
 
@@ -14,7 +14,7 @@ export interface EventSharePayload {
 }
 
 /**
- * Bestimmt den kleinsten passenden WSDC-Raum (de / dach / eu) für ein Event.
+ * Bestimmt den kleinsten passenden WSDC-Raum (de / dach / eu / all) für ein Event.
  */
 export function getWsdcRegionForEvent(
   ev: Pick<WcsEvent, 'countryCode'> & Partial<Pick<WcsEvent, 'region' | 'regionLabel' | 'ort'>>,
@@ -22,7 +22,8 @@ export function getWsdcRegionForEvent(
   const cc = resolveEventCountryCode(ev);
   if (!cc || cc === 'DE') return 'de';
   if (cc === 'AT' || cc === 'CH') return 'dach';
-  return 'eu';
+  if (isEuropeanCountryCode(cc)) return 'eu';
+  return 'all';
 }
 
 /**

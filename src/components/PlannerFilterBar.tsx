@@ -77,6 +77,7 @@ const WSDC_SCOPES: ReadonlyArray<{ value: PlannerWsdcScope; label: string }> = [
   { value: 'de', label: 'DE' },
   { value: 'dach', label: 'DACH' },
   { value: 'eu', label: 'Europa' },
+  { value: 'all', label: 'Alle' },
 ];
 
 export function PlannerFilterBar({

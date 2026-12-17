@@ -160,7 +160,7 @@ describe('timeline helpers', () => {
 
     const counts = getTimelineFacetCounts(events, DEFAULT_TIMELINE_FILTER);
     expect(counts.byType).toEqual({ all: 3, wsdc: 2, pro: 1 });
-    expect(counts.byRegion).toEqual({ de: 2, dach: 3, eu: 4 });
+    expect(counts.byRegion).toEqual({ de: 2, dach: 3, eu: 4, all: 4 });
   });
 
   it('round-trips URL query parameters cleanly', () => {

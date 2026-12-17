@@ -154,6 +154,26 @@ const COUNTRY_NAMES_DE: Record<string, string> = {
   LV: 'Lettland',
   LT: 'Litauen',
   EU: 'Europa',
+  US: 'USA',
+  CA: 'Kanada',
+  AU: 'Australien',
+  NZ: 'Neuseeland',
+  BR: 'Brasilien',
+  JP: 'Japan',
+  KR: 'Südkorea',
+  SG: 'Singapur',
+  TW: 'Taiwan',
+  IL: 'Israel',
+  RU: 'Russland',
+  MX: 'Mexiko',
+  ZA: 'Südafrika',
+  AR: 'Argentinien',
+  CL: 'Chile',
+  MY: 'Malaysia',
+  TH: 'Thailand',
+  IN: 'Indien',
+  CN: 'China',
+  HK: 'Hongkong',
 };
 
 /**
@@ -941,7 +961,8 @@ export function getTimelineFacetCounts(
   const byRegion: Record<WsdcRegion, number> = {
     de: inType.filter((ev) => eventMatchesWsdcRegion(ev, 'de')).length,
     dach: inType.filter((ev) => eventMatchesWsdcRegion(ev, 'dach')).length,
-    eu: inType.length,
+    eu: inType.filter((ev) => eventMatchesWsdcRegion(ev, 'eu')).length,
+    all: inType.length,
   };
 
   return { byType, byRegion };
@@ -960,7 +981,7 @@ export function readTimelineFilterFromSearch(search: string): TimelineFilterStat
 
   const rawRegion = (params.get('region') || '').toLowerCase();
   const region: WsdcRegion =
-    rawRegion === 'de' || rawRegion === 'dach' || rawRegion === 'eu'
+    rawRegion === 'de' || rawRegion === 'dach' || rawRegion === 'eu' || rawRegion === 'all'
       ? rawRegion
       : DEFAULT_TIMELINE_FILTER.region;
 

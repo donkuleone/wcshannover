@@ -1,0 +1,37 @@
+# Auftrag: WSDC-Events weltweit (außerhalb Europas, alle 2–4 Wochen)
+
+Lies zuerst verbindlich `prompts/sheet_rules.md` sowie alle bestehenden `wsdc = ja`-Einträge im Tabellenblatt `Events` des Google Sheets `WCS Region Hannover Events` (`1o-Ch6CUqoTkhTzzBKp9yQPDUae_hh8_sQsfkmf4Atv0`). Vermeide Duplikate.
+
+## Geografischer Zuständigkeitsbereich (strikt außerhalb Europas)
+* Alle offiziellen WSDC-Registry- und Trial-Events weltweit **außerhalb Europas** (u. a. USA, Kanada, Brasilien, Australien, Neuseeland, Japan, Südkorea, Singapur, Taiwan, Malaysia, Israel, Südafrika, Mexiko, Argentinien, Russland etc.) für das aktuelle Jahr und die nächsten 18–24 Monate.
+* **Strikt ausgeschlossen:** Europäische WSDC-Events (`DE, AT, CH, FR, GB/UK, NL, BE, PL, CZ, HU, SE, NO, FI, DK, IE, ES, PT, IT, SI, BG, RO, GR, HR, EE, LV, LT, LU, SK, IS, UA`) — diese bleiben exklusiv bei `prompts/update_wsdc_pro.txt`.
+
+## Fokus dieses Laufs
+1. **Offizielle WSDC-Datenquelle live abrufen:**
+   * Primärquelle: Offizielle WSDC Points Registry API `https://points.worldsdc.com/api/events` (paginiert nach den neuesten Seiten am Ende mit `start_date >= heute` und `event_status = Active`) sowie ergänzend `https://worldsdc.com/wp-json/goo1-wsdc/v1/od/events` (enthält Event-Namen und Koordinaten).
+   * Prüfe bestehende nicht-europäische WSDC-Einträge in `Events` auf geänderte Termine, URLs oder Absagen (`event_status` nicht mehr aktiv → auf `noinfo` setzen; `status = manuell` niemals anfassen).
+2. **Neue weltweite WSDC-Events vollständig & schlank anlegen:**
+   * `status` (`A`): `aktiv`
+   * `datum` (`B`) & `enddatum` (`C`): exakte ISO-Daten `YYYY-MM-DD` aus der WSDC-Registry
+   * `titel` (`E`): Offizieller Event-Name inkl. Typ in Klammern, z. B. `Atlanta Swing Classic (WSDC Registry Event)` bzw. `(WSDC Trial Event)`
+   * `kategorie` (`F`): `festival`
+   * `region` (`G`): Kleinbuchstaben-Slug der Stadt (z. B. `atlanta`, `singapore`, `sydney`)
+   * `regionLabel` (`H`): `Stadt (XX) · ~X.XXX km` (Luftlinie ab Hannover via Haversine, z. B. `Atlanta (US) · ~7.450 km`, `Singapur (SG) · ~10.100 km`)
+   * `ort` (`I`): Stadt, ggf. Bundesstaat/Region & Land (plus Hotelname, falls in der Registry belegt)
+   * `veranstalter` (`J`): Offizieller Event-Name bzw. Veranstalter
+   * `preis` (`K`): `Siehe Veranstalterseite` (falls kein konkreter Preis verifiziert)
+   * `quelle` (`L`): `https://points.worldsdc.com/` (bzw. `https://worldsdc.com/events/`)
+   * `beschreibung` (`M`): **Schlanker 1-Absatz-Text auf Deutsch (ca. 180–350 Zeichen, Lead-First-Prinzip)** — fasst Event-Typ (WSDC Registry/Trial Event), Austragungsort/Land, ggf. offizielles Event-Hotel und internationalen WSDC-Punkte-Charakter sachlich zusammen (keine 900-Zeichen-Reise-Essays nötig, da Übersee-Events `noindex` bleiben).
+   * `id` (`N`): `ev-wsdc-global-<slug>-<mmmjj>` (eindeutig, stabil)
+   * `wsdc` (`P`): `ja` · `pro` (`W`): **leer**
+   * `website` (`Q`): Offizielle Event-Website aus der WSDC-Registry (`https://...`), sofern valide
+   * `land` (`S`): 2-stelliger ISO-Ländercode (`US`, `CA`, `AU`, `NZ`, `BR`, `JP`, `KR`, `SG`, `TW`, `IL`, `RU`, `ZA`, `MX`, …)
+   * `hotel_url` (`AB`): Offizieller Hotel-Buchungslink aus der WSDC-Registry, sofern vorhanden und valide (`https://...`)
+   * **Technische Spalten `T`/`U` (`lat`/`lng`):** Wie immer leer lassen (werden von `sync-events.mjs` per Geocoding/Cache gepflegt — Hinweis: bei größeren Erstimporten ggf. `sync-events.mjs` mehrfach oder mit `--max-geocodes` laufen lassen).
+
+## Bewusst NICHT Teil dieses Laufs
+* Keine europäischen WSDC-Events und keine DE-weiten Pro-Events (`prompts/update_wsdc_pro.txt`).
+* Keine regionalen Kurse/Partys (`prompts/update_regional.txt`) und keine DE-Socials (`prompts/update_socials_*.txt`).
+
+## Abschluss
+Führe alle Änderungen direkt im Tabellenblatt `Events` aus, stoße bei ≥ 1 Änderung `gh workflow run sync-events.yml --repo donkuleone/wcshannover` an und protokolliere genau eine Zeile im Tabellenblatt `SyncLog` mit **`quelle = Biweekly-WSDC-Global`** nach `prompts/sheet_rules.md`.

@@ -407,4 +407,38 @@ describe('plannerFilter', () => {
       }).map((e) => e.id),
     ).toEqual(['berlin-social', 'leipzig-social']);
   });
+
+  it('distinguishes European (eu) from worldwide (all) WSDC events and round-trips ?wsdc=all', () => {
+    const events: WcsEvent[] = [
+      makeEvent({ id: 'de-wsdc', region: 'berlin', ort: 'Berlin', wsdc: true, countryCode: 'DE', distanceKm: 250 }),
+      makeEvent({ id: 'fr-wsdc', region: 'paris', ort: 'Paris', wsdc: true, countryCode: 'FR', distanceKm: 750 }),
+      makeEvent({ id: 'us-wsdc', region: 'atlanta', regionLabel: 'Atlanta (US) · ~7.450 km', ort: 'Atlanta, USA', wsdc: true, countryCode: 'US', distanceKm: 7450 }),
+      makeEvent({ id: 'sg-wsdc', region: 'singapore', regionLabel: 'Singapore (SG) · ~10.100 km', ort: 'Singapore', wsdc: true, countryCode: 'SG', distanceKm: 10100 }),
+    ];
+
+    expect(
+      filterPlannerEvents(events, {
+        ...DEFAULT_PLANNER_FILTER,
+        regionalScope: 'off',
+        proScope: 'off',
+        wsdcScope: 'eu',
+      }).map((e) => e.id),
+    ).toEqual(['de-wsdc', 'fr-wsdc']);
+
+    const allState: PlannerFilterState = {
+      ...DEFAULT_PLANNER_FILTER,
+      regionalScope: 'off',
+      proScope: 'off',
+      wsdcScope: 'all',
+    };
+    expect(filterPlannerEvents(events, allState).map((e) => e.id)).toEqual([
+      'de-wsdc',
+      'fr-wsdc',
+      'us-wsdc',
+      'sg-wsdc',
+    ]);
+    const qs = buildPlannerFilterSearch(allState);
+    expect(qs).toContain('wsdc=all');
+    expect(readPlannerFilterFromSearch(qs).wsdcScope).toBe('all');
+  });
 });

@@ -308,9 +308,21 @@ const NON_DACH_CITIES = new Set([
   'sanxenxo', 'lisbon', 'rome', 'milano', 'ljubljana', 'sofia',
 ]);
 
+const EUROPEAN_COUNTRY_CODES = new Set([
+  'DE', 'AT', 'CH', 'FR', 'GB', 'UK', 'NL', 'BE', 'LU', 'PL', 'CZ', 'SK', 'HU',
+  'SE', 'NO', 'FI', 'DK', 'IS', 'IE', 'ES', 'PT', 'IT', 'SI', 'HR', 'BA', 'RS',
+  'ME', 'MK', 'AL', 'BG', 'RO', 'GR', 'CY', 'MT', 'EE', 'LV', 'LT', 'UA', 'BY',
+  'MD', 'LI', 'MC', 'AD', 'SM', 'VA', 'EU',
+]);
+
 export function isDachCountryCode(countryCode: string): boolean {
   const cc = String(countryCode || '').trim().toUpperCase();
   return cc === 'DE' || cc === 'AT' || cc === 'CH';
+}
+
+export function isEuropeanCountryCode(countryCode: string): boolean {
+  const cc = String(countryCode || '').trim().toUpperCase();
+  return EUROPEAN_COUNTRY_CODES.has(cc);
 }
 
 export function detectEventCountryCode(
@@ -321,7 +333,7 @@ export function detectEventCountryCode(
 ): string {
   const explicit = String(explicitCountry || '').trim().toUpperCase();
   // Ein expliziter ausländischer ISO-2-Code hat Vorrang; ein pauschales/Standard-'DE'
-  // darf aber eindeutige Auslandshinweise wie "(CH)" oder "(UK)" in regionLabel/ort nicht überschreiben.
+  // darf aber eindeutige Auslandshinweise wie "(CH)" oder "(US)" in regionLabel/ort nicht überschreiben.
   if (/^[A-Z]{2}$/.test(explicit) && explicit !== 'DE') return explicit;
 
   const label = String(regionLabel || '');
@@ -348,6 +360,24 @@ export function detectEventCountryCode(
   if (/(slowenien|slovenia)/i.test(combined)) return 'SI';
   if (/(bulgarien|bulgaria)/i.test(combined)) return 'BG';
   if (/(großbritannien|grossbritannien|vereinigtes königreich|vereinigtes koenigreich|united kingdom|\buk\b|england|schottland|scotland)/i.test(combined)) return 'UK';
+  if (/(vereinigte staaten|united states|\busa\b)/i.test(combined)) return 'US';
+  if (/(kanada|canada)/i.test(combined)) return 'CA';
+  if (/(australien|australia)/i.test(combined)) return 'AU';
+  if (/(neuseeland|new zealand)/i.test(combined)) return 'NZ';
+  if (/(brasilien|brazil)/i.test(combined)) return 'BR';
+  if (/(japan)/i.test(combined)) return 'JP';
+  if (/(südkorea|suedkorea|south korea|korea)/i.test(combined)) return 'KR';
+  if (/(singapur|singapore)/i.test(combined)) return 'SG';
+  if (/(taiwan)/i.test(combined)) return 'TW';
+  if (/(israel)/i.test(combined)) return 'IL';
+  if (/(russland|russia)/i.test(combined)) return 'RU';
+  if (/(mexiko|mexico)/i.test(combined)) return 'MX';
+  if (/(südafrika|suedafrika|south africa)/i.test(combined)) return 'ZA';
+  if (/(argentinien|argentina)/i.test(combined)) return 'AR';
+  if (/(malaysia)/i.test(combined)) return 'MY';
+  if (/(thailand)/i.test(combined)) return 'TH';
+  if (/(indien|india)/i.test(combined)) return 'IN';
+  if (/(china)/i.test(combined)) return 'CN';
 
   const key = normalizeKey(regionKey);
   if (AT_CITIES.has(key)) return 'AT';

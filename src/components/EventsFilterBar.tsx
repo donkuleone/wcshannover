@@ -53,6 +53,7 @@ const WSDC_REGIONS: ReadonlyArray<{ key: WsdcRegion; label: string }> = [
   { key: 'de', label: 'DE' },
   { key: 'dach', label: 'DACH' },
   { key: 'eu', label: 'Europa' },
+  { key: 'all', label: 'Alle' },
 ];
 
 export function EventsFilterBar({

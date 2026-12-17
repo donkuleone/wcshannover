@@ -2,7 +2,7 @@ export type EventCategory = 'party' | 'kurs' | 'workshop' | 'festival' | 'sonsti
 
 export type InklPartyValue = 'offen' | 'teilnehmer' | '';
 
-export type WsdcRegion = 'de' | 'dach' | 'eu';
+export type WsdcRegion = 'de' | 'dach' | 'eu' | 'all';
 
 export type CoordSource = 'sheet' | 'nominatim' | 'city-fallback';
 

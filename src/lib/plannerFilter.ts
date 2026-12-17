@@ -27,7 +27,7 @@ export const ALL_PLANNER_CATEGORIES: readonly PlannerCategory[] = [
 
 export type PlannerRegionalScope = 'off' | 'local' | '20' | '50' | '100' | 'all';
 export type PlannerProScope = 'off' | 'region' | 'de';
-export type PlannerWsdcScope = 'off' | 'region' | 'de' | 'dach' | 'eu';
+export type PlannerWsdcScope = 'off' | 'region' | 'de' | 'dach' | 'eu' | 'all';
 
 export interface PlannerFilterState {
   /** Leer = Alle Kategorien; sonst Mehrfachauswahl einzelner Kategorien. */
@@ -38,7 +38,7 @@ export interface PlannerFilterState {
   regionalScope: PlannerRegionalScope;
   /** Pro-Events (Spalte W pro = ja): Aus, Region (≤ 175 km ab Standort) oder DE-weit. */
   proScope: PlannerProScope;
-  /** WSDC-Festivals: Aus, Region (≤ 175 km ab Standort), DE, DACH oder Europa. */
+  /** WSDC-Festivals: Aus, Region (≤ 175 km ab Standort), DE, DACH, Europa oder Alle (weltweit). */
   wsdcScope: PlannerWsdcScope;
   /** Einheitlicher Städtefilter (Dropdown) über alle aktiven Quellen. */
   city: string;
@@ -454,7 +454,9 @@ export function toLegacyMapFilterState(state: PlannerFilterState): FilterState {
         ? 'only'
         : 'include';
   const wsdcRegion: FilterState['wsdcRegion'] =
-    state.wsdcScope === 'dach' || state.wsdcScope === 'eu' ? state.wsdcScope : 'de';
+    state.wsdcScope === 'dach' || state.wsdcScope === 'eu' || state.wsdcScope === 'all'
+      ? state.wsdcScope
+      : 'de';
   const regionalRadius =
     state.regionalScope === '20' ||
     state.regionalScope === '50' ||
@@ -545,14 +547,18 @@ export function readPlannerFilterFromSearch(
     rawWsdc === 'region' ||
     rawWsdc === 'de' ||
     rawWsdc === 'dach' ||
-    rawWsdc === 'eu'
+    rawWsdc === 'eu' ||
+    rawWsdc === 'all'
   ) {
     wsdcScope = rawWsdc;
   } else if (rawWsdc === '0') {
     wsdcScope = 'off';
   } else if (rawWsdc === 'only' || rawWsdc === 'include') {
     wsdcScope =
-      rawWsdcRegion === 'de' || rawWsdcRegion === 'dach' || rawWsdcRegion === 'eu'
+      rawWsdcRegion === 'de' ||
+      rawWsdcRegion === 'dach' ||
+      rawWsdcRegion === 'eu' ||
+      rawWsdcRegion === 'all'
         ? rawWsdcRegion
         : 'de';
     if (rawWsdc === 'only') {

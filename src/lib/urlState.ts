@@ -12,7 +12,7 @@ import type { WsdcRegion } from './types.ts';
 const VALID_CATEGORIES = new Set<CategoryFilter>(['all', 'party', 'kurs', 'workshop', 'sonstiges']);
 const VALID_WSDC_MODES = new Set<WsdcMode>(['off', 'include', 'only']);
 const VALID_PRO_MODES = new Set<ProWorkshopMode>(['off', 'include', 'only']);
-const VALID_WSDC_REGIONS = new Set<WsdcRegion>(['de', 'dach', 'eu']);
+const VALID_WSDC_REGIONS = new Set<WsdcRegion>(['de', 'dach', 'eu', 'all']);
 
 /**
  * Liest Filter-Einstellungen aus der URL (?city=...&cat=...&wsdc=...&region=...&pro=...&radius=...&club=...&q=...&date=...)

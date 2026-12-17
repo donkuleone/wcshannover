@@ -125,7 +125,7 @@ export const CALENDAR_FEEDS: readonly CalendarFeedDefinition[] = [
     title: 'WSDC-Festivals (Europa)',
     calendarName: 'WCS WSDC-Festivals (Europa)',
     description: 'Alle offiziellen WSDC-Events in Europa auf einen Blick.',
-    matches: (ev) => Boolean(ev.wsdc),
+    matches: (ev) => Boolean(ev.wsdc) && eventMatchesWsdcRegion(ev, 'eu'),
   },
 ];
 

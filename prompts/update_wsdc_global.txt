@@ -20,14 +20,15 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie alle bestehenden `wsdc = 
    * `ort` (`I`): Stadt, ggf. Bundesstaat/Region & Land (plus Hotelname, falls in der Registry belegt)
    * `veranstalter` (`J`): Offizieller Event-Name bzw. Veranstalter
    * `preis` (`K`): `Siehe Veranstalterseite` (falls kein konkreter Preis verifiziert)
-   * `quelle` (`L`): `https://points.worldsdc.com/` (bzw. `https://worldsdc.com/events/`)
-   * `beschreibung` (`M`): **Schlanker 1-Absatz-Text auf Deutsch (ca. 180–350 Zeichen, Lead-First-Prinzip)** — fasst Event-Typ (WSDC Registry/Trial Event), Austragungsort/Land, ggf. offizielles Event-Hotel und internationalen WSDC-Punkte-Charakter sachlich zusammen (keine 900-Zeichen-Reise-Essays nötig, da Übersee-Events `noindex` bleiben).
+   * `quelle` (`L`): `https://points.worldsdc.com/`
+   * `beschreibung` (`M`): **Individueller 2-Absatz-Text auf Deutsch nach Lead-First-Prinzip (ca. 300–650 Zeichen)** — Absatz 1: Event-Typ (WSDC Registry/Trial Event), Profil & Charakter (auf Basis der offiziellen Event-Website, keine erfundenen Fakten); Absatz 2: offizielles Event-Hotel bzw. Venue, Flughafen-/Anreise-Infos und ggf. nahe Übernachtungsalternativen.
    * `id` (`N`): `ev-wsdc-global-<slug>-<mmmjj>` (eindeutig, stabil)
    * `wsdc` (`P`): `ja` · `pro` (`W`): **leer**
-   * `website` (`Q`): Offizielle Event-Website aus der WSDC-Registry (`https://...`), sofern valide
+   * `website` (`Q`): Offizielle Event-Website aus der WSDC-Registry (`https://...`), sofern valide (Tippfehler wie `www,domain` oder Tracking-Parameter vorab bereinigen)
    * `land` (`S`): 2-stelliger ISO-Ländercode (`US`, `CA`, `AU`, `NZ`, `BR`, `JP`, `KR`, `SG`, `TW`, `IL`, `RU`, `ZA`, `MX`, …)
-   * `hotel_url` (`AB`): Offizieller Hotel-Buchungslink aus der WSDC-Registry, sofern vorhanden und valide (`https://...`)
-   * **Technische Spalten `T`/`U` (`lat`/`lng`):** Wie immer leer lassen (werden von `sync-events.mjs` per Geocoding/Cache gepflegt — Hinweis: bei größeren Erstimporten ggf. `sync-events.mjs` mehrfach oder mit `--max-geocodes` laufen lassen).
+   * `hotel_url` (`AB`): Offizieller Hotel-Buchungslink aus der WSDC-Registry, sofern vorhanden und valide (`https://...`) — **Tracking-/Affiliate-Parameter (`?scid=`, `?cm_mmc=`, `?WT.mc_id=`, `?msclkid=`, `?SEO_id=`, `?utm_*`, `?gclsrc=`, `?fromRedirect=`) vor dem Eintragen immer entfernen**.
+   * `highlight` (`AH`): Nur ausfüllen, wenn eine **konkrete, auf der Event-Website belegte Szene-Besonderheit** vorliegt (z. B. Gründungsjahr/Tradition, kostenloser Beginner Track, Spezial-Ritual, Multi-Style-Format) — **keine Werbefloskeln und keine Dopplung zu `M` (`beschreibung`)**; sonst leer lassen.
+   * **Technische Spalten `T`/`U` (`lat`/`lng`):** Sofern exakte Koordinaten direkt aus `https://worldsdc.com/wp-json/goo1-wsdc/v1/od/events` vorliegen, dürfen diese beim Import direkt in `T`/`U` übernommen werden (spart Nominatim-Aufrufe); ansonsten leer lassen (werden von `sync-events.mjs` per Geocoding/Cache gepflegt).
 
 ## Bewusst NICHT Teil dieses Laufs
 * Keine europäischen WSDC-Events und keine DE-weiten Pro-Events (`prompts/update_wsdc_pro.txt`).

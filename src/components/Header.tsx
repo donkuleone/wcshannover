@@ -29,7 +29,7 @@ export function Header({
         {/* Logo & Titel (Mobil-Header-Fix: min-w-0 flex-1 + truncate) */}
         <a
           href={isSubpage ? '/' : '#'}
-          class="flex items-center gap-2.5 sm:gap-3 group min-w-0 flex-1 md:flex-initial"
+          class="flex items-center gap-2.5 sm:gap-3 group min-w-0 flex-1 xl:flex-initial overflow-hidden"
         >
           <WcsLogo variant={isSubpage ? 'header-subpage' : 'header'} />
           <div class="leading-tight min-w-0">
@@ -43,9 +43,9 @@ export function Header({
           </div>
         </a>
 
-        {/* Desktop Navigation (exakte Reihenfolge gemäß GEMINI.md) */}
+        {/* Desktop Navigation (exakte Reihenfolge gemäß GEMINI.md, ab xl: damit sie nie ins Logo läuft) */}
         <nav
-          class="hidden md:flex items-center gap-6 text-sm font-semibold text-wcsNavy-700 dark:text-slate-300 shrink-0"
+          class="hidden xl:flex items-center gap-6 text-sm font-semibold text-wcsNavy-700 dark:text-slate-300 shrink-0"
           aria-label="Hauptnavigation"
         >
           {NAV_ITEMS.map((item) =>
@@ -56,7 +56,7 @@ export function Header({
                 target="_blank"
                 rel="noopener noreferrer"
                 data-umami-event="Shop (Navigation)"
-                class="hover:text-wcsPink-500 transition-colors"
+                class="whitespace-nowrap hover:text-wcsPink-500 transition-colors"
               >
                 {item.label}
               </a>
@@ -64,7 +64,7 @@ export function Header({
               <a
                 key={item.label}
                 href={resolveHref(item.href, item.external)}
-                class="hover:text-wcsPink-500 transition-colors"
+                class="whitespace-nowrap hover:text-wcsPink-500 transition-colors"
               >
                 {item.label}
               </a>
@@ -175,7 +175,7 @@ export function Header({
             aria-label="Menü öffnen"
             aria-expanded={mobileMenuOpen}
             onClick={() => setMobileMenuOpen((open) => !open)}
-            class="md:hidden p-2 sm:p-2.5 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-800 text-wcsNavy-800 dark:text-slate-200 border border-wcsNavy-200 dark:border-transparent hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-700 transition-colors cursor-pointer"
+            class="xl:hidden p-2 sm:p-2.5 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-800 text-wcsNavy-800 dark:text-slate-200 border border-wcsNavy-200 dark:border-transparent hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-700 transition-colors cursor-pointer"
           >
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path
@@ -196,7 +196,7 @@ export function Header({
       {mobileMenuOpen && (
         <div
           id="mobile-menu"
-          class="md:hidden pb-4 pt-2 border-t border-wcsNavy-200/80 dark:border-slate-800 bg-wcsNavy-50 dark:bg-wcsNavy-900 px-4 space-y-2"
+          class="xl:hidden pb-4 pt-2 border-t border-wcsNavy-200/80 dark:border-slate-800 bg-wcsNavy-50 dark:bg-wcsNavy-900 px-4 space-y-2"
         >
           {NAV_ITEMS.map((item) =>
             item.external ? (

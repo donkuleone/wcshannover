@@ -9,9 +9,11 @@ import {
   getCountryFlag,
   getCountryNameDe,
   getTimelineFacetCounts,
+  getTimelineYearsFromEvents,
   getWeekendKey,
   groupTimelineEventsByMonth,
   isTimelineEligibleEvent,
+  prepareTimelineEvents,
   readTimelineFilterFromSearch,
 } from './timeline.ts';
 import type { WcsEvent } from './types.ts';
@@ -213,5 +215,100 @@ describe('timeline helpers', () => {
     expect(conflicts.has('party-1')).toBe(false);
     expect(conflicts.get('wed-1')?.sameWeekend).toBe(false);
     expect(conflicts.get('wed-1')?.peers.map((p) => p.id)).toEqual(['wed-2']);
+  });
+
+  it('auto-expands monthly-nth series, expands bounded weekly courses only when enabled, and excludes unbounded weekly courses', () => {
+    const monthlyParty = makeEvent({
+      id: 'monthly-party',
+      titel: 'WCS Party Hannover',
+      datum: '',
+      endDatum: '',
+      wiederholung: 'Jeden 3. Freitag im Monat',
+      kategorie: 'party',
+      region: 'hannover',
+      wsdc: false,
+      pro: false,
+    });
+    const boundedCourse = makeEvent({
+      id: 'spokusa-27164',
+      titel: 'WCS Anfänger 27164',
+      datum: '2027-01-11',
+      endDatum: '2027-03-15',
+      wiederholung: 'Montags',
+      kategorie: 'kurs',
+      region: 'hannover',
+      wsdc: false,
+      pro: false,
+    });
+    const unboundedCourse = makeEvent({
+      id: 'weekly-open',
+      titel: 'Offener Dienstags-Kurs',
+      datum: '2026-09-01',
+      endDatum: '',
+      wiederholung: 'Dienstags',
+      kategorie: 'kurs',
+      region: 'hannover',
+      wsdc: false,
+      pro: false,
+    });
+    const saturdayWorkshop = makeEvent({
+      id: 'sat-ws',
+      titel: 'Samstags-Workshop',
+      datum: '2027-01-16',
+      endDatum: '',
+      wiederholung: '',
+      kategorie: 'workshop',
+      region: 'hannover',
+      wsdc: false,
+      pro: true,
+    });
+
+    const allEvents = [monthlyParty, boundedCourse, unboundedCourse, saturdayWorkshop];
+
+    // Standardmodus (includeRecurring = false): Monats-Party automatisch ausgerollt (3 Monate),
+    // befristeter Kurs gezählt aber versteckt, unbefristeter Kurs ausgeblendet.
+    const defaultPrepared = prepareTimelineEvents(allEvents, {
+      todayIso: '2027-01-01',
+      monthlyHorizonMonths: 3,
+      includeRecurring: false,
+    });
+    expect(defaultPrepared.hiddenRecurringCount).toBe(1);
+    expect(defaultPrepared.hiddenUndatedCount).toBe(1);
+    const monthlyInstances = defaultPrepared.items.filter((i) => i.event.id === 'monthly-party');
+    expect(monthlyInstances.map((i) => i.event.datum)).toEqual([
+      '2027-01-15',
+      '2027-02-19',
+      '2027-03-19',
+    ]);
+    expect(monthlyInstances[0].occurrenceLabel).toBe('Monatlich');
+    expect(monthlyInstances[0].sourceEvent.datum).toBe('');
+
+    // Wochenend-Konflikt: 3. Freitag (2027-01-15) kollidiert mit Samstags-Workshop (2027-01-16)
+    const groupsDefault = groupTimelineEventsByMonth(defaultPrepared.items);
+    const janGroup = groupsDefault.find((g) => g.monthKey === '2027-01');
+    const janMonthly = janGroup?.items.find((i) => i.event.id === 'monthly-party');
+    expect(janMonthly?.conflict?.sameWeekend).toBe(true);
+    expect(janMonthly?.conflict?.peers.map((p) => p.id)).toEqual(['sat-ws']);
+
+    // Mit Kurstermine aktiv (includeRecurring = true): alle 10 Montage von SPOKUSA 27164 sichtbar
+    const withCourses = prepareTimelineEvents(allEvents, {
+      todayIso: '2027-01-01',
+      monthlyHorizonMonths: 3,
+      includeRecurring: true,
+    });
+    expect(withCourses.hiddenRecurringCount).toBe(0);
+    const courseInstances = withCourses.items.filter((i) => i.event.id === 'spokusa-27164');
+    expect(courseInstances.length).toBe(10);
+    expect(courseInstances[0].event.datum).toBe('2027-01-11');
+    expect(courseInstances[0].occurrenceLabel).toBe('Termin 1/10');
+    expect(courseInstances[9].event.datum).toBe('2027-03-15');
+    expect(courseInstances[9].occurrenceLabel).toBe('Termin 10/10');
+    // sourceEvent behält Original-Datum für stabile Detail-URLs
+    expect(courseInstances[9].sourceEvent.datum).toBe('2027-01-11');
+    // Unbefristeter Kurs bleibt ausgeschlossen
+    expect(withCourses.items.some((i) => i.event.id === 'weekly-open')).toBe(false);
+
+    // Verfügbare Jahre berücksichtigen ausgerollte Serien
+    expect(getTimelineYearsFromEvents(allEvents, true, '2027-01-01')).toEqual([2027]);
   });
 });

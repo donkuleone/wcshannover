@@ -153,13 +153,18 @@ export function YearTimeline({
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            {/* Optionaler Toggle für wiederkehrende Kurse/Serien */}
+            {/* Optionaler Toggle für befristete wöchentliche Kurse (alle Einzeltermine) */}
             {!loading && (prepared.hiddenRecurringCount > 0 || includeRecurring) && (
               <button
                 type="button"
                 id="timeline-recurring-toggle"
                 aria-pressed={includeRecurring}
-                onClick={() => setIncludeRecurring((prev) => !prev)}
+                title="Blendet alle Einzeltermine befristeter Kurse (Start- bis Enddatum) in der Timeline ein"
+                onClick={() => {
+                  const next = !includeRecurring;
+                  setIncludeRecurring(next);
+                  trackUmamiEvent('Timeline: Kurstermine', { aktiv: next ? 'ja' : 'nein' });
+                }}
                 class={`px-2.5 py-1 rounded-xl text-[11px] font-bold border transition-colors cursor-pointer ${
                   includeRecurring
                     ? 'bg-sky-500/15 border-sky-500/40 text-sky-700 dark:text-sky-300'
@@ -167,8 +172,10 @@ export function YearTimeline({
                 }`}
               >
                 {includeRecurring
-                  ? '✓ Regelmäßige Kurse aktiv'
-                  : `+ Regelmäßige Kurse (${prepared.hiddenRecurringCount})`}
+                  ? '✓ Kurstermine aktiv'
+                  : `+ Kurstermine (${prepared.hiddenRecurringCount} ${
+                      prepared.hiddenRecurringCount === 1 ? 'Kurs' : 'Kurse'
+                    })`}
               </button>
             )}
 
@@ -317,10 +324,20 @@ export function YearTimeline({
               {/* Event-Zeilen im Monat */}
               <div class="space-y-2">
                 {group.items.map((item) => {
-                  const { event: ev, countryFlag, countryName, city, dateBadge, conflict } = item;
+                  const {
+                    instanceKey,
+                    event: ev,
+                    sourceEvent,
+                    occurrenceLabel,
+                    countryFlag,
+                    countryName,
+                    city,
+                    dateBadge,
+                    conflict,
+                  } = item;
                   const isPro = isProEvent(ev);
                   const visual = getTimelineEventVisual(ev);
-                  const detailPath = getEventDetailPath(ev);
+                  const detailPath = getEventDetailPath(sourceEvent);
                   const links = getEventLinks(ev);
                   const ticketBadge = classifyTicketStatus(ev.ticketStatus);
                   const trainers = parseTrainerList(ev.trainer);
@@ -337,7 +354,7 @@ export function YearTimeline({
 
                   return (
                     <article
-                      key={ev.id}
+                      key={instanceKey}
                       data-timeline-event-id={ev.id}
                       data-timeline-conflict={conflict ? 'true' : 'false'}
                       class={`rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 border-l-4 ${visual.borderClass} px-3.5 sm:px-4 py-3 shadow-xs hover:border-wcsPink-500/40 transition-colors`}
@@ -365,6 +382,15 @@ export function YearTimeline({
                               >
                                 {visual.label}
                               </span>
+
+                              {occurrenceLabel && (
+                                <span
+                                  data-occurrence-label="true"
+                                  class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-wcsNavy-150 dark:bg-wcsNavy-900 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700"
+                                >
+                                  {occurrenceLabel}
+                                </span>
+                              )}
 
                               {ev.inklParty === 'offen' && (
                                 <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-wcsPink-500/12 text-wcsPink-600 dark:text-wcsPink-400 border border-wcsPink-500/25">
@@ -443,7 +469,7 @@ export function YearTimeline({
                           {onFocusOnMap && (
                             <button
                               type="button"
-                              onClick={() => onFocusOnMap(ev)}
+                              onClick={() => onFocusOnMap(sourceEvent)}
                               class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-200 hover:border-wcsPink-500 transition-colors cursor-pointer"
                             >
                               <span>Karte</span>

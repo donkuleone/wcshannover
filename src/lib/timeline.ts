@@ -1,7 +1,10 @@
+import { getTodayIso } from './events.ts';
 import {
   eventMatchesWsdcRegion,
+  getEventDatesInMonth,
   getEventDateSpan,
   isProEvent,
+  parseRecurrenceRule,
 } from './filter.ts';
 import { resolveEventCountryCode } from './geo.ts';
 import { getCleanCityName } from './travel.ts';
@@ -60,8 +63,18 @@ export interface TimelineConflictInfo {
   sameWeekend: boolean;
 }
 
-export interface TimelineEventItem {
+export interface TimelineOccurrence {
+  instanceKey: string;
   event: WcsEvent;
+  sourceEvent: WcsEvent;
+  occurrenceLabel?: string;
+}
+
+export interface TimelineEventItem {
+  instanceKey: string;
+  event: WcsEvent;
+  sourceEvent: WcsEvent;
+  occurrenceLabel?: string;
   countryCode: string;
   countryFlag: string;
   countryName: string;
@@ -216,16 +229,17 @@ export function getEventOverlapKeys(ev: Pick<WcsEvent, 'datum' | 'endDatum'>): S
 }
 
 /**
- * Erkennt Termin- und Wochenend-Überschneidungen innerhalb einer Liste sichtbarer Timeline-Events.
+ * Erkennt Termin- und Wochenend-Überschneidungen auf Basis konkreter Timeline-Instanzen
+ * (inkl. expandierter Monats-Serien und befristeter Kurstermine). Schlüssel ist `instanceKey`.
  */
-export function detectTimelineConflicts(
-  events: readonly WcsEvent[],
+export function detectTimelineOccurrenceConflicts(
+  occurrences: readonly TimelineOccurrence[],
 ): Map<string, TimelineConflictInfo> {
   const bucketMap = new Map<string, number[]>();
   const eventKeys: Array<Set<string>> = [];
 
-  for (let i = 0; i < events.length; i++) {
-    const keys = getEventOverlapKeys(events[i]);
+  for (let i = 0; i < occurrences.length; i++) {
+    const keys = getEventOverlapKeys(occurrences[i].event);
     eventKeys.push(keys);
     for (const key of keys) {
       let list = bucketMap.get(key);
@@ -239,9 +253,11 @@ export function detectTimelineConflicts(
 
   const conflicts = new Map<string, TimelineConflictInfo>();
 
-  for (let i = 0; i < events.length; i++) {
-    const current = events[i];
+  for (let i = 0; i < occurrences.length; i++) {
+    const currentOcc = occurrences[i];
+    const current = currentOcc.event;
     const peerIndices = new Set<number>();
+    const seenPeerIds = new Set<string>();
     let hasWeekendCollision = false;
 
     for (const key of eventKeys[i]) {
@@ -249,7 +265,9 @@ export function detectTimelineConflicts(
       if (!indices || indices.length < 2) continue;
       for (const idx of indices) {
         if (idx === i) continue;
-        const peer = events[idx];
+        const peer = occurrences[idx].event;
+        // Keine Selbst-Kollision mehrerer Termine derselben Serie
+        if (peer.id === current.id) continue;
         // Direkte Eltern-Kind-Paare (z. B. Workshop + zugehörige eigene Party) sind keine Kollision
         if (
           (current.parentId && current.parentId === peer.id) ||
@@ -257,8 +275,11 @@ export function detectTimelineConflicts(
         ) {
           continue;
         }
-        peerIndices.add(idx);
         if (key.startsWith('w:')) hasWeekendCollision = true;
+        if (!seenPeerIds.has(peer.id)) {
+          seenPeerIds.add(peer.id);
+          peerIndices.add(idx);
+        }
       }
     }
 
@@ -267,7 +288,7 @@ export function detectTimelineConflicts(
     const sortedPeers = Array.from(peerIndices)
       .sort((a, b) => a - b)
       .map((idx) => {
-        const peer = events[idx];
+        const peer = occurrences[idx].event;
         const cc = resolveEventCountryCode(peer);
         return {
           id: peer.id,
@@ -280,10 +301,24 @@ export function detectTimelineConflicts(
         };
       });
 
-    conflicts.set(current.id, { peers: sortedPeers, sameWeekend: hasWeekendCollision });
+    conflicts.set(currentOcc.instanceKey, { peers: sortedPeers, sameWeekend: hasWeekendCollision });
   }
 
   return conflicts;
+}
+
+/**
+ * Erkennt Termin- und Wochenend-Überschneidungen innerhalb einer Liste sichtbarer Timeline-Events.
+ */
+export function detectTimelineConflicts(
+  events: readonly WcsEvent[],
+): Map<string, TimelineConflictInfo> {
+  const occurrences: TimelineOccurrence[] = events.map((ev) => ({
+    instanceKey: ev.id,
+    event: ev,
+    sourceEvent: ev,
+  }));
+  return detectTimelineOccurrenceConflicts(occurrences);
 }
 
 /**
@@ -388,78 +423,226 @@ export function filterTimelineEvents(
     });
 }
 
+const DEFAULT_MONTHLY_HORIZON_MONTHS = 9;
+const MAX_BOUNDED_COURSE_MONTHS = 18;
+
+function isIsoDate(value: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(String(value || ''));
+}
+
+function expandMonthlyOccurrences(
+  ev: WcsEvent,
+  todayIso: string,
+  horizonMonths: number,
+): TimelineOccurrence[] {
+  const minIso =
+    isIsoDate(ev.datum) && (!todayIso || ev.datum > todayIso) ? ev.datum : todayIso || ev.datum;
+  if (!isIsoDate(minIso)) return [];
+
+  const startYear = Number(minIso.slice(0, 4));
+  const startMonthIndex = Number(minIso.slice(5, 7)) - 1;
+  const endBound = isIsoDate(ev.endDatum) ? ev.endDatum : '';
+  const result: TimelineOccurrence[] = [];
+
+  for (let offset = 0; offset < horizonMonths; offset++) {
+    const totalMonths = startYear * 12 + startMonthIndex + offset;
+    const y = Math.floor(totalMonths / 12);
+    const m = totalMonths % 12;
+    const monthStart = `${y}-${String(m + 1).padStart(2, '0')}-01`;
+    if (endBound && monthStart > endBound) break;
+
+    const dates = getEventDatesInMonth(ev, y, m, minIso);
+    for (const iso of dates) {
+      if (iso < minIso) continue;
+      if (endBound && iso > endBound) continue;
+      result.push({
+        instanceKey: `${ev.id}@${iso}`,
+        event: { ...ev, datum: iso, endDatum: '', wiederholung: '' },
+        sourceEvent: ev,
+        occurrenceLabel: 'Monatlich',
+      });
+    }
+  }
+  return result;
+}
+
+function expandBoundedWeeklyOccurrences(ev: WcsEvent, todayIso: string): TimelineOccurrence[] {
+  if (!isIsoDate(ev.datum) || !isIsoDate(ev.endDatum) || ev.endDatum < ev.datum) {
+    return [];
+  }
+
+  const startYear = Number(ev.datum.slice(0, 4));
+  const startMonthIndex = Number(ev.datum.slice(5, 7)) - 1;
+  const endYear = Number(ev.endDatum.slice(0, 4));
+  const endMonthIndex = Number(ev.endDatum.slice(5, 7)) - 1;
+  const spanMonths = Math.min(
+    MAX_BOUNDED_COURSE_MONTHS,
+    Math.max(1, (endYear - startYear) * 12 + (endMonthIndex - startMonthIndex) + 1),
+  );
+
+  const allDates: string[] = [];
+  for (let offset = 0; offset < spanMonths; offset++) {
+    const totalMonths = startYear * 12 + startMonthIndex + offset;
+    const y = Math.floor(totalMonths / 12);
+    const m = totalMonths % 12;
+    const dates = getEventDatesInMonth(ev, y, m, ev.datum);
+    for (const iso of dates) {
+      allDates.push(iso);
+    }
+  }
+
+  const totalCount = allDates.length;
+  const result: TimelineOccurrence[] = [];
+  for (let i = 0; i < totalCount; i++) {
+    const iso = allDates[i];
+    if (todayIso && iso < todayIso) continue;
+    result.push({
+      instanceKey: `${ev.id}@${iso}`,
+      event: { ...ev, datum: iso, endDatum: '', wiederholung: '' },
+      sourceEvent: ev,
+      occurrenceLabel: totalCount > 1 ? `Termin ${i + 1}/${totalCount}` : undefined,
+    });
+  }
+  return result;
+}
+
 /**
  * Bereitet eine bereits über die gemeinsame Filterleiste gefilterte Event-Liste
- * für die Monats-Timeline auf (alle datierten Events: regional, Pro & WSDC).
- * Wiederkehrende Serienangebote (z. B. wöchentliche Kurse) sind optional zuschaltbar.
+ * für die Monats-Timeline auf (alle datierten Events: regional, Pro & WSDC):
+ * - Monatliche Serien (`monthly-nth`, z. B. „Jeden 3. Freitag im Monat“) werden automatisch
+ *   für die nächsten ~9 Monate auf konkrete Einzeltermine ausgerollt.
+ * - Befristete wöchentliche Kurse (`weekly` mit Start- & Enddatum) werden gezählt und bei
+ *   `includeRecurring = true` auf alle tatsächlichen Kurstermine ausgerollt.
+ * - Unbefristete wöchentliche Kurse (ohne Enddatum) bleiben aus der Jahres-Timeline draußen
+ *   (sie stehen im Tab „Kalender“).
  */
 export function prepareTimelineEvents(
   events: readonly WcsEvent[],
-  options?: { year?: number | 'all'; includeRecurring?: boolean },
+  options?: {
+    year?: number | 'all';
+    includeRecurring?: boolean;
+    todayIso?: string;
+    monthlyHorizonMonths?: number;
+  },
 ): {
-  items: WcsEvent[];
+  items: TimelineOccurrence[];
   hiddenRecurringCount: number;
   hiddenUndatedCount: number;
 } {
   const year = options?.year ?? 'all';
   const includeRecurring = options?.includeRecurring ?? false;
+  const todayIso = options?.todayIso ?? getTodayIso();
+  const monthlyHorizonMonths = options?.monthlyHorizonMonths ?? DEFAULT_MONTHLY_HORIZON_MONTHS;
   let hiddenRecurringCount = 0;
   let hiddenUndatedCount = 0;
-  const items: WcsEvent[] = [];
+  const items: TimelineOccurrence[] = [];
 
   for (const ev of events) {
-    if (!ev.datum || !/^\d{4}-\d{2}-\d{2}$/.test(ev.datum)) {
-      hiddenUndatedCount += 1;
+    const rule = ev.wiederholung ? parseRecurrenceRule(ev.wiederholung) : null;
+
+    if (rule?.kind === 'monthly-nth') {
+      const expanded = expandMonthlyOccurrences(ev, todayIso, monthlyHorizonMonths);
+      for (const occ of expanded) {
+        if (year !== 'all' && Number(occ.event.datum.slice(0, 4)) !== year) continue;
+        items.push(occ);
+      }
       continue;
     }
-    if (!includeRecurring && Boolean(ev.wiederholung)) {
-      hiddenRecurringCount += 1;
+
+    if (rule?.kind === 'weekly') {
+      const hasBoundedRange =
+        isIsoDate(ev.datum) && isIsoDate(ev.endDatum) && ev.endDatum >= ev.datum;
+      if (!hasBoundedRange) {
+        hiddenUndatedCount += 1;
+        continue;
+      }
+      const expanded = expandBoundedWeeklyOccurrences(ev, todayIso).filter(
+        (occ) => year === 'all' || Number(occ.event.datum.slice(0, 4)) === year,
+      );
+      if (expanded.length === 0) continue;
+      if (!includeRecurring) {
+        hiddenRecurringCount += 1;
+        continue;
+      }
+      for (const occ of expanded) {
+        items.push(occ);
+      }
+      continue;
+    }
+
+    if (!isIsoDate(ev.datum)) {
+      hiddenUndatedCount += 1;
       continue;
     }
     if (year !== 'all' && Number(ev.datum.slice(0, 4)) !== year) {
       continue;
     }
-    items.push(ev);
+    items.push({
+      instanceKey: `${ev.id}@${ev.datum}`,
+      event: ev,
+      sourceEvent: ev,
+    });
   }
 
   items.sort((a, b) => {
-    const byStart = a.datum.localeCompare(b.datum);
+    const byStart = a.event.datum.localeCompare(b.event.datum);
     if (byStart !== 0) return byStart;
-    const byEnd = (a.endDatum || a.datum).localeCompare(b.endDatum || b.datum);
+    const byEnd = (a.event.endDatum || a.event.datum).localeCompare(
+      b.event.endDatum || b.event.datum,
+    );
     if (byEnd !== 0) return byEnd;
-    return a.titel.localeCompare(b.titel, 'de');
+    return a.event.titel.localeCompare(b.event.titel, 'de');
   });
 
   return { items, hiddenRecurringCount, hiddenUndatedCount };
 }
 
 /**
- * Liefert alle Jahre, für die datierte Events in der aktuellen Filterauswahl vorliegen.
+ * Liefert alle Jahre, für die datierte Events (inkl. ausgerollter Serien) vorliegen.
  */
 export function getTimelineYearsFromEvents(
   events: readonly WcsEvent[],
   includeRecurring = false,
+  todayIso?: string,
 ): number[] {
+  const prepared = prepareTimelineEvents(events, {
+    year: 'all',
+    includeRecurring,
+    todayIso,
+  });
   const years = new Set<number>();
-  for (const ev of events) {
-    if (!ev.datum || !/^\d{4}-\d{2}-\d{2}$/.test(ev.datum)) continue;
-    if (!includeRecurring && Boolean(ev.wiederholung)) continue;
-    const yr = Number(ev.datum.slice(0, 4));
+  for (const occ of prepared.items) {
+    const yr = Number(occ.event.datum.slice(0, 4));
     if (Number.isFinite(yr)) years.add(yr);
   }
   return Array.from(years).sort((a, b) => a - b);
 }
 
+function isTimelineOccurrence(entry: WcsEvent | TimelineOccurrence): entry is TimelineOccurrence {
+  return 'sourceEvent' in entry && 'instanceKey' in entry;
+}
+
 /**
- * Gruppiert gefilterte Timeline-Events nach Monaten (YYYY-MM) inkl. Überschneidungserkennung.
+ * Gruppiert gefilterte Timeline-Events oder ausgerollte Timeline-Instanzen nach Monaten (YYYY-MM)
+ * inkl. Überschneidungserkennung.
  */
 export function groupTimelineEventsByMonth(
-  events: readonly WcsEvent[],
+  entries: readonly (WcsEvent | TimelineOccurrence)[],
 ): TimelineMonthGroup[] {
-  const conflicts = detectTimelineConflicts(events);
+  const occurrences: TimelineOccurrence[] = entries.map((entry) =>
+    isTimelineOccurrence(entry)
+      ? entry
+      : {
+          instanceKey: `${entry.id}@${entry.datum}`,
+          event: entry,
+          sourceEvent: entry,
+        },
+  );
+  const conflicts = detectTimelineOccurrenceConflicts(occurrences);
   const groupMap = new Map<string, TimelineMonthGroup>();
 
-  for (const ev of events) {
+  for (const occ of occurrences) {
+    const ev = occ.event;
     const match = ev.datum.match(/^(\d{4})-(\d{2})-\d{2}$/);
     if (!match) continue;
     const year = Number(match[1]);
@@ -484,10 +667,13 @@ export function groupTimelineEventsByMonth(
     }
 
     const countryCode = resolveEventCountryCode(ev);
-    const conflict = conflicts.get(ev.id) ?? null;
+    const conflict = conflicts.get(occ.instanceKey) ?? null;
 
     group.items.push({
+      instanceKey: occ.instanceKey,
       event: ev,
+      sourceEvent: occ.sourceEvent,
+      occurrenceLabel: occ.occurrenceLabel,
       countryCode,
       countryFlag: getCountryFlag(countryCode),
       countryName: getCountryNameDe(countryCode),

@@ -175,6 +175,11 @@ export function YearTimeline({
     [monthGroups],
   );
 
+  const showCountryFlags = useMemo(
+    () => monthGroups.some((g) => g.items.some((item) => item.countryCode.toUpperCase() !== 'DE')),
+    [monthGroups],
+  );
+
   const conflictMonthCount = useMemo(
     () => allMonthGroups.reduce((sum, g) => sum + (g.conflictCount > 0 ? 1 : 0), 0),
     [allMonthGroups],
@@ -457,7 +462,7 @@ export function YearTimeline({
                       !inCluster && conflict
                         ? conflict.peers
                             .slice(0, 2)
-                            .map((p) => `${p.countryFlag} ${p.titel}`)
+                            .map((p) => (showCountryFlags ? `${p.countryFlag} ${p.titel}` : p.titel))
                             .join(', ') +
                           (conflict.peers.length > 2 ? ` +${conflict.peers.length - 2}` : '')
                         : '';
@@ -512,9 +517,11 @@ export function YearTimeline({
 
                                 <span
                                   class="inline-flex items-center gap-1 text-xs font-semibold text-wcsNavy-700 dark:text-slate-200"
-                                  title={countryName}
+                                  title={showCountryFlags ? countryName : undefined}
                                 >
-                                  <span aria-hidden="true">{countryFlag}</span>
+                                  {showCountryFlags && (
+                                    <span aria-hidden="true">{countryFlag}</span>
+                                  )}
                                   <span>{city}</span>
                                   {ev.distanceKm !== null && ev.distanceKm > 0 && (
                                     <span class="text-[11px] font-medium text-wcsNavy-500 dark:text-slate-400">

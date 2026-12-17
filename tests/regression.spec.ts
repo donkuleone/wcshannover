@@ -541,9 +541,14 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await catAllBtn.click();
     await expect(catAllBtn).toHaveAttribute('aria-pressed', 'true');
 
-    // Wechsel auf Monatskalender-Tab (inkl. Tagesdetails) & Event-Karte-Tab
+    // Wechsel auf Monatskalender-Tab (inkl. Pfeiltasten-Navigation & Tagesdetails) & Event-Karte-Tab
     await page.locator('#planner-tab-calendar').click();
     await expect(page.locator('#monatskalender')).toBeVisible();
+    const monthLabelBefore = await page.locator('#monatskalender h2, #monatskalender h3').first().innerText();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('#monatskalender h2, #monatskalender h3').first()).not.toHaveText(monthLabelBefore);
+    await page.keyboard.press('ArrowLeft');
+    await expect(page.locator('#monatskalender h2, #monatskalender h3').first()).toHaveText(monthLabelBefore);
     const calDay = page.locator('#monatskalender button[data-calendar-day]:not([disabled])').first();
     await expect(calDay).toBeVisible({ timeout: 10_000 });
     await calDay.click();

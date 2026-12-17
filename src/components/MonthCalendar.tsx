@@ -317,29 +317,40 @@ export function MonthCalendar({
     }
   }, [events, selectedDate]);
 
-  // Escape schließt Vollbild-Ansicht + Pfeiltasten blättern Monate + Scroll-Lock
+  // Escape schließt Vollbild-Ansicht + Scroll-Lock
   useEffect(() => {
     if (!expanded) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        if (
-          document.getElementById('calendar-export-menu') ||
-          document.getElementById('calendar-subscribe-modal')
-        ) {
-          return;
-        }
-        trackUmamiEvent('Kalender: Vollbild', { status: 'schließen' });
-        onCloseCalendarMenu?.();
-        setExpanded(false);
-        return;
-      }
-
-      if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const onEscape = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
       if (
         document.getElementById('calendar-export-menu') ||
         document.getElementById('calendar-subscribe-modal')
+      ) {
+        return;
+      }
+      trackUmamiEvent('Kalender: Vollbild', { status: 'schließen' });
+      onCloseCalendarMenu?.();
+      setExpanded(false);
+    };
+    window.addEventListener('keydown', onEscape, true);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onEscape, true);
+    };
+  }, [expanded, onCloseCalendarMenu]);
+
+  // Pfeiltasten (Links/Rechts) blättern Monate im Vollbild-Modus und im Kombi-Planer (standalone)
+  useEffect(() => {
+    if (!expanded && !standalone) return;
+    const onArrowKey = (e: KeyboardEvent) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (
+        document.getElementById('calendar-export-menu') ||
+        document.getElementById('calendar-subscribe-modal') ||
+        document.querySelector('[role="dialog"]')
       ) {
         return;
       }
@@ -354,20 +365,14 @@ export function MonthCalendar({
         return;
       }
 
-      if (e.key === 'ArrowLeft') {
-        e.preventDefault();
-        stepMonth('prev', 'Tastatur');
-      } else if (e.key === 'ArrowRight') {
-        e.preventDefault();
-        stepMonth('next', 'Tastatur');
-      }
+      e.preventDefault();
+      stepMonth(e.key === 'ArrowLeft' ? 'prev' : 'next', 'Tastatur');
     };
-    window.addEventListener('keydown', onKey, true);
+    window.addEventListener('keydown', onArrowKey, true);
     return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', onKey, true);
+      window.removeEventListener('keydown', onArrowKey, true);
     };
-  }, [expanded, onCloseCalendarMenu, stepMonth]);
+  }, [expanded, standalone, stepMonth]);
 
   // Events pro Tag abbilden (inkl. Mehrtages-Spannen & wiederkehrender Kurse ab Startdatum)
   const dayMap = useMemo(() => {

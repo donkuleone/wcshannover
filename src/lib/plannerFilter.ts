@@ -41,6 +41,8 @@ export interface PlannerFilterState {
   wsdcScope: PlannerWsdcScope;
   /** Einheitlicher Städtefilter (Dropdown) über alle aktiven Quellen. */
   city: string;
+  /** Globaler Umkreisfilter über den gesamten Ergebnissatz ab gewähltem Standort (km oder null). */
+  maxRadius: number | null;
   /** Veranstalter-Filter ('all' oder exakter Name). */
   club: string;
   /** Volltextsuche. */
@@ -56,6 +58,7 @@ export const DEFAULT_PLANNER_FILTER: PlannerFilterState = {
   proScope: 'region',
   wsdcScope: 'region',
   city: 'all',
+  maxRadius: null,
   club: 'all',
   search: '',
   selectedDate: null,
@@ -302,9 +305,21 @@ function eventMatchesPlannerSearch(ev: WcsEvent, query: string): boolean {
   return haystack.includes(q);
 }
 
+function eventMatchesGlobalRadius(
+  ev: Pick<WcsEvent, 'distanceKm'> & Partial<Pick<WcsEvent, 'lat' | 'lng' | 'region' | 'ort'>>,
+  maxRadius: number | null,
+  homeCity: string,
+  homeCoords: readonly [number, number],
+): boolean {
+  if (maxRadius === null) return true;
+  const distKm = getEventDistanceFromHomeKm(ev, homeCity, homeCoords);
+  if (distKm === null) return false;
+  return distKm <= maxRadius;
+}
+
 /**
  * Filtert Events anhand der Kombi-Planer-Filter (Standort + Quellen-Union, Mehrfach-Kategorien,
- * gemeinsamer Städtefilter, Veranstalter, Suche & optional Tag).
+ * gemeinsamer Städtefilter, globaler Umkreis, Veranstalter, Suche & optional Tag).
  */
 export function filterPlannerEvents(
   events: readonly WcsEvent[],
@@ -317,6 +332,7 @@ export function filterPlannerEvents(
     if (!eventMatchesPlannerSources(ev, state, homeCoords)) return false;
     if (!eventMatchesPlannerCategories(ev, state.categories)) return false;
     if (state.city !== 'all' && getEventCityKey(ev) !== state.city) return false;
+    if (!eventMatchesGlobalRadius(ev, state.maxRadius, state.homeCity, homeCoords)) return false;
     if (state.club !== 'all' && ev.veranstalter !== state.club) return false;
     if (!eventMatchesPlannerSearch(ev, state.search)) return false;
     if (!ignoreDate && state.selectedDate && !eventOccursOnDate(ev, state.selectedDate)) {
@@ -340,6 +356,7 @@ export function getPlannerCityOptions(
   for (const ev of events) {
     if (!eventMatchesPlannerSources(ev, state, homeCoords)) continue;
     if (!eventMatchesPlannerCategories(ev, state.categories)) continue;
+    if (!eventMatchesGlobalRadius(ev, state.maxRadius, state.homeCity, homeCoords)) continue;
     if (state.club !== 'all' && ev.veranstalter !== state.club) continue;
     if (!eventMatchesPlannerSearch(ev, state.search)) continue;
 
@@ -378,6 +395,7 @@ export function getPlannerClubOptions(
     if (!eventMatchesPlannerSources(ev, state, homeCoords)) continue;
     if (!eventMatchesPlannerCategories(ev, state.categories)) continue;
     if (state.city !== 'all' && getEventCityKey(ev) !== state.city) continue;
+    if (!eventMatchesGlobalRadius(ev, state.maxRadius, state.homeCity, homeCoords)) continue;
     if (!eventMatchesPlannerSearch(ev, state.search)) continue;
     set.add(ev.veranstalter);
   }
@@ -385,7 +403,7 @@ export function getPlannerClubOptions(
 }
 
 /**
- * Berechnet Live-Zähler je Kategorie (bei aktuellen Quellen/Ort/Veranstalter/Suche).
+ * Berechnet Live-Zähler je Kategorie (bei aktuellen Quellen/Ort/Umkreis/Veranstalter/Suche).
  */
 export function getPlannerCategoryCounts(
   events: readonly WcsEvent[],
@@ -395,6 +413,7 @@ export function getPlannerCategoryCounts(
   const base = events.filter((ev) => {
     if (!eventMatchesPlannerSources(ev, state, homeCoords)) return false;
     if (state.city !== 'all' && getEventCityKey(ev) !== state.city) return false;
+    if (!eventMatchesGlobalRadius(ev, state.maxRadius, state.homeCity, homeCoords)) return false;
     if (state.club !== 'all' && ev.veranstalter !== state.club) return false;
     if (!eventMatchesPlannerSearch(ev, state.search)) return false;
     return true;
@@ -428,12 +447,13 @@ export function toLegacyMapFilterState(state: PlannerFilterState): FilterState {
         : 'include';
   const wsdcRegion: FilterState['wsdcRegion'] =
     state.wsdcScope === 'dach' || state.wsdcScope === 'eu' ? state.wsdcScope : 'de';
-  const maxRadius =
+  const regionalRadius =
     state.regionalScope === '20' ||
     state.regionalScope === '50' ||
     state.regionalScope === '100'
       ? Number(state.regionalScope)
       : null;
+  const maxRadius = state.maxRadius !== null ? state.maxRadius : regionalRadius;
 
   return {
     city: state.city,
@@ -536,6 +556,12 @@ export function readPlannerFilterFromSearch(
   const rawCity = (params.get('city') || '').trim();
   const city = rawCity ? normalizeKey(rawCity) : base.city;
 
+  const rawRadius = params.get('radius');
+  const maxRadius =
+    rawRadius !== null && rawRadius !== '' && Number.isFinite(Number(rawRadius))
+      ? Number(rawRadius)
+      : base.maxRadius;
+
   const club = (params.get('club') || '').trim() || base.club;
   const q = (params.get('q') || '').trim();
   const rawDate = (params.get('date') || '').trim();
@@ -548,6 +574,7 @@ export function readPlannerFilterFromSearch(
     proScope,
     wsdcScope,
     city: city || 'all',
+    maxRadius,
     club,
     search: q,
     selectedDate,
@@ -579,6 +606,9 @@ export function buildPlannerFilterSearch(
   }
   if (state.city !== 'all') {
     params.set('city', state.city);
+  }
+  if (state.maxRadius !== null) {
+    params.set('radius', String(state.maxRadius));
   }
   if (state.club !== 'all') {
     params.set('club', state.club);

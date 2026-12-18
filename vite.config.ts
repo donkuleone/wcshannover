@@ -353,7 +353,10 @@ function copyBrandAssets(): Plugin {
         for (const entry of fs.readdirSync(brandSrcDir)) {
           const srcPath = path.join(brandSrcDir, entry);
           const destPath = path.join(OUT_DIR, entry);
-          if (fs.statSync(srcPath).isFile()) {
+          const stat = fs.statSync(srcPath);
+          if (stat.isDirectory()) {
+            fs.cpSync(srcPath, destPath, { recursive: true, force: true });
+          } else if (stat.isFile()) {
             fs.copyFileSync(srcPath, destPath);
           }
         }

@@ -131,5 +131,13 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
 
     expect(crossDomainCanonicalCount).toBeGreaterThan(0);
     expect(selfCanonicalCount).toBeGreaterThan(0);
+
+    // Verify all 7 OG images in dist-sugarpush/og/ match Sugar Push assets (no Hannover leak)
+    const ogFiles = ['home.png', 'planer.png', 'events.png', 'karte.png', 'kalender.png', 'bpm.png', 'wsdc.png'];
+    for (const file of ogFiles) {
+      const builtOg = fs.readFileSync(path.join(distDir, 'og', file));
+      const brandOg = fs.readFileSync(path.resolve(process.cwd(), 'public/brands/sugarpush/og', file));
+      expect(builtOg.equals(brandOg)).toBe(true);
+    }
   });
 });

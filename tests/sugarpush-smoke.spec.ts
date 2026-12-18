@@ -12,8 +12,8 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Smoke Tests', () => {
     await expect(page.locator('html')).toHaveAttribute('data-brand', 'sugarpush');
     await expect(page).toHaveTitle(/Sugar Push/);
     await expect(page.locator('[data-brand-logo="sugarpush"]').first()).toBeVisible();
-    await expect(page.locator('h1')).toContainText('sugar push.');
-    await expect(page.locator('header')).toContainText('West Coast Swing Events & Socials in Europa.');
+    await expect(page.locator('h1')).toContainText('Sugar Push');
+    await expect(page.locator('header')).toContainText('West Coast Swing Events & Socials in Europa & weltweit.');
 
     // Verify Nordic Teal CSS custom property override is active
     const accentColor = await page.evaluate(() =>
@@ -40,9 +40,9 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Smoke Tests', () => {
 
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('html')).toHaveAttribute('data-brand', 'sugarpush');
-    await expect(page.locator('h1')).toContainText('WCS Europe');
+    await expect(page.locator('h1')).toContainText('WCS Europe & Beyond');
     await expect(page.locator('header')).toContainText('Sugar Push');
-    await expect(page.locator('header')).toContainText('West Coast Swing Events and Socials across Europe.');
+    await expect(page.locator('header')).toContainText('West Coast Swing Events & Socials across Europe & beyond.');
 
     const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
     expect(canonical).toBe('https://sugarpush.dance/en/');

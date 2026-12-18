@@ -111,7 +111,7 @@ export function SugarPushLogo({ variant }: { variant: LogoVariant }) {
             font-size="8.2"
             letter-spacing="1.8"
           >
-            WEST COAST SWING EUROPE
+            WCS EUROPE &amp; BEYOND
           </text>
         </svg>
       </div>

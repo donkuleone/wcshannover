@@ -518,9 +518,7 @@ export function HeroSection({
                             ? locale === 'en'
                               ? 'Events near you'
                               : 'Events in deiner Nähe'
-                            : locale === 'en'
-                              ? 'Festival Highlights'
-                              : 'Event-Highlights'
+                            : 'Highlights'
                         : locale === 'en'
                           ? 'Regional Highlights'
                           : 'Regionale Highlights'}

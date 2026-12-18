@@ -14,6 +14,16 @@ import {
   HERO_CORE_CITY_KEYS,
   sortHeroCities,
 } from '../lib/pillLayout.ts';
+import {
+  clearStoredUserLocation,
+  computeSugarPushHighlightBuckets,
+  findNearestCityLabel,
+  readStoredUserLocation,
+  SUGARPUSH_NEAR_ME_RADIUS_KM,
+  type StoredUserLocation,
+  type SugarPushHighlightTab,
+  writeStoredUserLocation,
+} from '../lib/sugarpushHighlights.ts';
 import type { ThemeMode } from '../lib/theme.ts';
 import type { WcsEvent } from '../lib/types.ts';
 import type { CalendarArea } from './CalendarExportMenu.tsx';
@@ -44,7 +54,16 @@ export function HeroSection({
   onOpenSubscribeModal,
 }: HeroSectionProps) {
   const locale = getCurrentLocale();
+  const isSugarPush = ACTIVE_BRAND.id === 'sugarpush';
   const [heroCity, setHeroCity] = useState<string>(ACTIVE_BRAND.defaultHeroCity);
+  const [sugarPushTab, setSugarPushTab] = useState<SugarPushHighlightTab>(() =>
+    isSugarPush && readStoredUserLocation() ? 'near-me' : 'wsdc-eu',
+  );
+  const [userLocation, setUserLocation] = useState<StoredUserLocation | null>(() =>
+    isSugarPush ? readStoredUserLocation() : null,
+  );
+  const [locating, setLocating] = useState(false);
+  const [locationError, setLocationError] = useState<string | null>(null);
   const [index, setIndex] = useState(0);
   const [citiesExpanded, setCitiesExpanded] = useState(false);
   const [expandedDescIds, setExpandedDescIds] = useState<string[]>([]);
@@ -64,6 +83,69 @@ export function HeroSection({
     setExpandedDescIds([]);
   };
 
+  const handleSelectSugarPushTab = (nextTab: SugarPushHighlightTab) => {
+    setSugarPushTab(nextTab);
+    setLocationError(null);
+    setIndex(0);
+    setExpandedDescIds([]);
+  };
+
+  const handleClearUserLocation = () => {
+    clearStoredUserLocation();
+    setUserLocation(null);
+    setLocationError(null);
+    if (sugarPushTab === 'near-me') {
+      setSugarPushTab('wsdc-eu');
+    }
+    setIndex(0);
+    setExpandedDescIds([]);
+  };
+
+  const handleRequestUserLocation = () => {
+    if (userLocation) {
+      handleSelectSugarPushTab('near-me');
+      return;
+    }
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      setLocationError(
+        locale === 'en'
+          ? 'Location is not available in this browser.'
+          : 'Standortabfrage ist in diesem Browser nicht verfügbar.',
+      );
+      return;
+    }
+    setLocating(true);
+    setLocationError(null);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        const label = findNearestCityLabel([lat, lng], events);
+        const nextLoc: StoredUserLocation = {
+          lat,
+          lng,
+          ...(label ? { label } : {}),
+          updatedAt: Date.now(),
+        };
+        writeStoredUserLocation(nextLoc);
+        setUserLocation(nextLoc);
+        setSugarPushTab('near-me');
+        setLocating(false);
+        setIndex(0);
+        setExpandedDescIds([]);
+      },
+      () => {
+        setLocating(false);
+        setLocationError(
+          locale === 'en'
+            ? 'Location access declined. Showing WSDC Europe.'
+            : 'Standortzugriff abgelehnt – es werden WSDC-Events in Europa gezeigt.',
+        );
+      },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 },
+    );
+  };
+
   const handleToggleDescExpanded = (eventId: string, expanded: boolean) => {
     setExpandedDescIds((prev) => {
       if (expanded) {
@@ -74,11 +156,17 @@ export function HeroSection({
   };
 
   const regionalDatedEvents = useMemo(
-    () => events.filter((ev) => isRegionalEvent(ev) && Boolean(ev.datum)),
-    [events],
+    () => (isSugarPush ? [] : events.filter((ev) => isRegionalEvent(ev) && Boolean(ev.datum))),
+    [events, isSugarPush],
+  );
+
+  const sugarPushBuckets = useMemo(
+    () => (isSugarPush ? computeSugarPushHighlightBuckets(events, userLocation) : null),
+    [events, isSugarPush, userLocation],
   );
 
   const heroCities = useMemo(() => {
+    if (isSugarPush) return [];
     const map = new Map<string, { key: string; label: string; count: number }>();
     for (const ev of regionalDatedEvents) {
       const existing = map.get(ev.region);
@@ -93,7 +181,7 @@ export function HeroSection({
       }
     }
     return sortHeroCities([...map.values()]);
-  }, [regionalDatedEvents]);
+  }, [regionalDatedEvents, isSugarPush]);
 
   // Kern-Orte immer sichtbar, Rest ausklappbar (ausgewählter Ort bleibt sichtbar)
   const coreCityKeys = HERO_CORE_CITY_KEYS as readonly string[];
@@ -105,6 +193,7 @@ export function HeroSection({
   const [layoutTick, setLayoutTick] = useState(0);
 
   useEffect(() => {
+    if (isSugarPush) return;
     const el = pillsRef.current;
     if (!el || typeof ResizeObserver === 'undefined') return;
     let lastWidth = el.clientWidth;
@@ -116,9 +205,10 @@ export function HeroSection({
     });
     ro.observe(el);
     return () => ro.disconnect();
-  }, [loading, heroCities.length]);
+  }, [loading, heroCities.length, isSugarPush]);
 
   useLayoutEffect(() => {
+    if (isSugarPush) return;
     const box = pillsRef.current;
     const m = measureRef.current;
     if (!box || !m) return;
@@ -137,7 +227,7 @@ export function HeroSection({
         minVisible: coreCount,
       }),
     );
-  }, [heroCities, layoutTick, regionalDatedEvents.length, coreCount]);
+  }, [heroCities, layoutTick, regionalDatedEvents.length, coreCount, isSugarPush]);
 
   const visibleLimit = fitCount ?? coreCount;
   const extraCityCount = Math.max(0, heroCities.length - visibleLimit);
@@ -150,13 +240,27 @@ export function HeroSection({
         ? 'hannover'
         : 'all';
 
-  const highlights = useMemo(
-    () =>
-      effectiveCity === 'all'
-        ? regionalDatedEvents
-        : regionalDatedEvents.filter((ev) => ev.region === effectiveCity),
-    [regionalDatedEvents, effectiveCity],
-  );
+  const effectiveSugarPushTab: SugarPushHighlightTab =
+    sugarPushTab === 'near-me' && !userLocation ? 'wsdc-eu' : sugarPushTab;
+
+  const highlights = useMemo(() => {
+    if (isSugarPush && sugarPushBuckets) {
+      switch (effectiveSugarPushTab) {
+        case 'wsdc-global':
+          return sugarPushBuckets.wsdcGlobal;
+        case 'pro':
+          return sugarPushBuckets.pro;
+        case 'near-me':
+          return sugarPushBuckets.nearMe;
+        case 'wsdc-eu':
+        default:
+          return sugarPushBuckets.wsdcEu;
+      }
+    }
+    return effectiveCity === 'all'
+      ? regionalDatedEvents
+      : regionalDatedEvents.filter((ev) => ev.region === effectiveCity);
+  }, [isSugarPush, sugarPushBuckets, effectiveSugarPushTab, regionalDatedEvents, effectiveCity]);
 
   const hasExpandedDesc = expandedDescIds.length > 0;
   const isHighlightsCardExpanded = citiesExpanded || hasExpandedDesc;
@@ -396,10 +500,30 @@ export function HeroSection({
                 <div class="flex items-center justify-between gap-2 shrink-0 xl:flex-col xl:items-start xl:gap-2.5">
                   <div class="min-w-0">
                     <span class="block text-[11px] font-bold uppercase tracking-wider text-wcsPink-500">
-                      {locale === 'en' ? 'Upcoming' : 'Nächste Termine'}
+                      {isSugarPush && effectiveSugarPushTab === 'near-me'
+                        ? locale === 'en'
+                          ? `Within ${SUGARPUSH_NEAR_ME_RADIUS_KM} km`
+                          : `Im Umkreis von ${SUGARPUSH_NEAR_ME_RADIUS_KM} km`
+                        : locale === 'en'
+                          ? 'Upcoming'
+                          : 'Nächste Termine'}
                     </span>
                     <h2 class="text-base sm:text-lg font-extrabold text-wcsNavy-900 dark:text-white leading-tight">
-                      {locale === 'en' ? 'Regional Highlights' : 'Regionale Highlights'}
+                      {isSugarPush
+                        ? effectiveSugarPushTab === 'near-me' && userLocation?.label
+                          ? locale === 'en'
+                            ? `Near ${userLocation.label}`
+                            : `Rund um ${userLocation.label}`
+                          : effectiveSugarPushTab === 'near-me'
+                            ? locale === 'en'
+                              ? 'Events near you'
+                              : 'Events in deiner Nähe'
+                            : locale === 'en'
+                              ? 'Festival Highlights'
+                              : 'Event-Highlights'
+                        : locale === 'en'
+                          ? 'Regional Highlights'
+                          : 'Regionale Highlights'}
                     </h2>
                   </div>
 
@@ -412,8 +536,121 @@ export function HeroSection({
                   />
                 </div>
 
+                {/* SugarPush: kuratierte Highlight-Pills + Opt-in-Standortabfrage */}
+                {isSugarPush && !loading && sugarPushBuckets && (
+                  <div class="flex flex-col gap-2 shrink-0">
+                    <div id="hero-city-pills" class="flex flex-wrap gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        data-hero-pill="wsdc-eu"
+                        onClick={() => handleSelectSugarPushTab('wsdc-eu')}
+                        class={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
+                          effectiveSugarPushTab === 'wsdc-eu'
+                            ? 'bg-wcsPink-500 text-white border-wcsPink-500 shadow-xs'
+                            : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500'
+                        }`}
+                      >
+                        {locale === 'en' ? 'WSDC Europe' : 'WSDC Europa'} ({sugarPushBuckets.wsdcEu.length})
+                      </button>
+
+                      <button
+                        type="button"
+                        data-hero-pill="wsdc-global"
+                        onClick={() => handleSelectSugarPushTab('wsdc-global')}
+                        class={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
+                          effectiveSugarPushTab === 'wsdc-global'
+                            ? 'bg-wcsPink-500 text-white border-wcsPink-500 shadow-xs'
+                            : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500'
+                        }`}
+                      >
+                        {locale === 'en' ? 'WSDC Global' : 'WSDC weltweit'} ({sugarPushBuckets.wsdcGlobal.length})
+                      </button>
+
+                      <button
+                        type="button"
+                        data-hero-pill="pro"
+                        onClick={() => handleSelectSugarPushTab('pro')}
+                        class={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
+                          effectiveSugarPushTab === 'pro'
+                            ? 'bg-wcsPink-500 text-white border-wcsPink-500 shadow-xs'
+                            : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500'
+                        }`}
+                      >
+                        {locale === 'en' ? 'Pro Events' : 'Pro-Events'} ({sugarPushBuckets.pro.length})
+                      </button>
+
+                      <div class="inline-flex items-center gap-0.5">
+                        <button
+                          type="button"
+                          id="hero-near-me-btn"
+                          data-hero-pill="near-me"
+                          disabled={locating}
+                          onClick={handleRequestUserLocation}
+                          class={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer disabled:opacity-60 ${
+                            effectiveSugarPushTab === 'near-me'
+                              ? 'bg-wcsPink-500 text-white border-wcsPink-500 shadow-xs'
+                              : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500'
+                          }`}
+                        >
+                          <svg
+                            class="w-3 h-3 shrink-0"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.2"
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                          >
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"
+                            />
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"
+                            />
+                          </svg>
+                          <span>
+                            {locating
+                              ? locale === 'en'
+                                ? 'Locating…'
+                                : 'Suche…'
+                              : userLocation
+                                ? `${userLocation.label ? (locale === 'en' ? `Near ${userLocation.label}` : `Bei ${userLocation.label}`) : locale === 'en' ? 'Near me' : 'In der Nähe'} (${sugarPushBuckets.nearMe.length})`
+                                : locale === 'en'
+                                  ? 'Near me'
+                                  : 'In meiner Nähe'}
+                          </span>
+                        </button>
+                        {userLocation && (
+                          <button
+                            type="button"
+                            id="hero-near-me-clear"
+                            onClick={handleClearUserLocation}
+                            title={locale === 'en' ? 'Clear saved location' : 'Gespeicherten Standort entfernen'}
+                            aria-label={locale === 'en' ? 'Clear saved location' : 'Gespeicherten Standort entfernen'}
+                            class="inline-flex items-center justify-center w-5 h-5 rounded-full text-[11px] font-bold text-wcsNavy-500 dark:text-slate-400 hover:bg-wcsNavy-200 dark:hover:bg-slate-700 hover:text-wcsNavy-900 dark:hover:text-white cursor-pointer"
+                          >
+                            ×
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    {locationError && (
+                      <p
+                        id="hero-location-error"
+                        class="text-[11px] text-wcsNavy-600 dark:text-slate-400 leading-snug"
+                      >
+                        {locationError}
+                      </p>
+                    )}
+                  </div>
+                )}
+
                 {/* Städte-Buttons mit Anzahl der Treffer (Standard: Hannover) */}
-                {!loading && heroCities.length > 0 && (
+                {!isSugarPush && !loading && heroCities.length > 0 && (
                   <div
                     id="hero-city-pills"
                     ref={pillsRef}
@@ -520,7 +757,15 @@ export function HeroSection({
                         ? 'Currently no dated events for this selection.'
                         : 'Aktuell keine datierten Termine für diese Auswahl.'}
                     </p>
-                    {effectiveCity !== 'all' && (
+                    {isSugarPush && effectiveSugarPushTab !== 'wsdc-eu' ? (
+                      <button
+                        type="button"
+                        onClick={() => handleSelectSugarPushTab('wsdc-eu')}
+                        class="self-start font-bold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
+                      >
+                        {locale === 'en' ? 'Show WSDC Europe →' : 'WSDC Europa anzeigen →'}
+                      </button>
+                    ) : !isSugarPush && effectiveCity !== 'all' ? (
                       <button
                         type="button"
                         onClick={() => handleSelectCity('all')}
@@ -528,7 +773,7 @@ export function HeroSection({
                       >
                         {locale === 'en' ? 'Show all cities →' : 'Alle Städte anzeigen →'}
                       </button>
-                    )}
+                    ) : null}
                   </div>
                 ) : (
                   <HeroHighlights

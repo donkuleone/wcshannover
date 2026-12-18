@@ -55,10 +55,44 @@ export interface SubmissionRecord {
   publishedEventId: string;
 }
 
+function extractCookieValue(cookieHeader: string | null, name: string): string {
+  if (!cookieHeader) return '';
+  const parts = cookieHeader.split(';');
+  for (const part of parts) {
+    const idx = part.indexOf('=');
+    if (idx === -1) continue;
+    const key = part.slice(0, idx).trim();
+    if (key === name) {
+      return decodeURIComponent(part.slice(idx + 1).trim());
+    }
+  }
+  return '';
+}
+
+function decodeJwtPayload(jwt: string): Record<string, unknown> | null {
+  const segments = jwt.split('.');
+  if (segments.length !== 3) return null;
+  try {
+    const base64 = segments[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+    const json = atob(padded);
+    const parsed = JSON.parse(json);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+    const exp = Number((parsed as Record<string, unknown>).exp);
+    if (Number.isFinite(exp) && exp * 1000 < Date.now()) {
+      return null;
+    }
+    return parsed as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Prüft die Berechtigung eines Admin-Requests.
- * - Primär: Cloudflare Access Zero Trust (setzt `Cf-Access-Authenticated-User-Email`
- *   und `Cf-Access-Jwt-Assertion` am Edge).
+ * - Primär: Cloudflare Access Zero Trust:
+ *   1. `Cf-Access-Jwt-Assertion` Header (+ optional `Cf-Access-Authenticated-User-Email`)
+ *   2. Fallback auf `CF_Authorization` Cookie (bei Same-Origin Pages Functions)
  * - Optional: `Authorization: Bearer <ADMIN_API_TOKEN>` für Automations/CLI.
  * - Ohne eines von beiden: strict fail-closed (`authorized: false`).
  */
@@ -66,15 +100,30 @@ export function checkAdminAccess(
   headers: Headers,
   adminApiToken?: string,
 ): AdminIdentity {
-  const accessEmail = (headers.get('Cf-Access-Authenticated-User-Email') || '').trim();
-  const accessJwt = (headers.get('Cf-Access-Jwt-Assertion') || '').trim();
+  const accessEmailHeader = (headers.get('Cf-Access-Authenticated-User-Email') || '').trim();
+  const accessJwtHeader = (headers.get('Cf-Access-Jwt-Assertion') || '').trim();
+  const accessCookieJwt = extractCookieValue(headers.get('Cookie'), 'CF_Authorization');
 
-  if (accessEmail && accessJwt) {
-    return {
-      authorized: true,
-      email: accessEmail,
-      method: 'cloudflare-access',
-    };
+  const jwt = accessJwtHeader || accessCookieJwt;
+  if (jwt) {
+    const payload = decodeJwtPayload(jwt);
+    const emailFromJwt = payload ? String(payload.email || '').trim() : '';
+    const email = accessEmailHeader || emailFromJwt;
+    if (email && payload) {
+      return {
+        authorized: true,
+        email,
+        method: 'cloudflare-access',
+      };
+    }
+    if (accessEmailHeader && accessJwtHeader) {
+      // Abwärtskompatibel für synthetische Test-JWTs ohne Base64-Payload
+      return {
+        authorized: true,
+        email: accessEmailHeader,
+        method: 'cloudflare-access',
+      };
+    }
   }
 
   const configuredToken = (adminApiToken || '').trim();

@@ -36,6 +36,7 @@ const EMPTY_FORM: EventFormState = {
 
 async function fetchAdminJson<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, {
+    credentials: 'same-origin',
     ...init,
     headers: {
       'Content-Type': 'application/json',

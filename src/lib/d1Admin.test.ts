@@ -26,6 +26,34 @@ describe('Cloudflare D1 admin helpers', () => {
       method: 'cloudflare-access',
     });
 
+    // Valid JWT in CF_Authorization cookie (without email header) authorizes
+    const validPayload = btoa(
+      JSON.stringify({ email: 'cookie@sugarpush.dance', exp: Math.floor(Date.now() / 1000) + 3600 }),
+    )
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_')
+      .replace(/=+$/, '');
+    const cookieAccess = new Headers({
+      Cookie: `other=1; CF_Authorization=hdr.${validPayload}.sig`,
+    });
+    expect(checkAdminAccess(cookieAccess)).toEqual({
+      authorized: true,
+      email: 'cookie@sugarpush.dance',
+      method: 'cloudflare-access',
+    });
+
+    // Expired JWT in cookie must be rejected
+    const expiredPayload = btoa(
+      JSON.stringify({ email: 'cookie@sugarpush.dance', exp: Math.floor(Date.now() / 1000) - 60 }),
+    )
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_')
+      .replace(/=+$/, '');
+    const expiredCookie = new Headers({
+      Cookie: `CF_Authorization=hdr.${expiredPayload}.sig`,
+    });
+    expect(checkAdminAccess(expiredCookie).authorized).toBe(false);
+
     // Optional Bearer token check
     const bearerHeaders = new Headers({ Authorization: 'Bearer secret-123' });
     expect(checkAdminAccess(bearerHeaders, 'wrong-token').authorized).toBe(false);

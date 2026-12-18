@@ -11,7 +11,14 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende `party`-Eintr�
    * Prüfe bekannte Veranstalter-URLs (Spalten `L`/`Q`) aus bestehenden oder jüngst abgelaufenen `party`-Zeilen im Cluster `EU-Sued` (max. 15–20 Quellen pro Lauf) **direkt live vom Server** (`curl -sL` oder Live-Browser, niemals nur Such-Cache).
    * Erfasse neue oder geänderte **offene WCS-Socials, Partys, Tanzabende und offene Practice-Abende** (nächste 6 Monate bei Einzelterminen bzw. laufend mit Spalte `V` `wiederholung` bei festen Reihen wie `Freitags`, `Jeden 1. Samstag im Monat`).
 2. **Gezielte Discovery-Suche (Priorität 2, 2–3 Websuchen; bei < 10 bestehenden Einträgen im Cluster bis zu 5 Websuchen):**
-   * Suche nach neu angekündigten West-Coast-Swing-Socials/Partys und noch nicht erfassten Veranstaltern in Süd- und Südosteuropa (z. B. `West Coast Swing social party Milan Rome Turin Bologna Ljubljana Zagreb Bucharest Sofia Athens`) und verifiziere jede Fundstelle live vom Server.
+   * Suche nach neu angekündigten West-Coast-Swing-Socials/Partys und noch nicht erfassten Veranstaltern in Süd- und Südosteuropa (z. B. `West Coast Swing social party Milan Rome Turin Bologna Ljubljana Zagreb Bucharest Sofia Athens -Georgia -UGA`) und verifiziere jede Fundstelle live vom Server.
+   * **Gezielte lokale Communities & Watchlist (bei Lücken direkt prüfen):**
+     * **BG:** WCS Sofia (`https://wcs-sofia.com/schedule/` inkl. Google Calendar), WSDC Grand Party Sofia (`https://wcs-gps.com/`).
+     * **SI:** West Coast Swing Slovenija Zentralkalender (`https://wcs.si/dogodki/` – bündelt Studio Dansa, VYBES Studio `https://experience-dance.si/west-coast-swing-ljubljana/`, Dancing Buddha & Gibalni inštitut Vija Vaja).
+     * **IT:** Turin Cats (`https://www.turincats.com/workshop-serate-lindy-hop/`), Dance Vibe Studio Padua/Vicenza (`https://dancevibestudio.it/west-coast-swing/`), West Coast Swing Milano (`https://www.westcoastswingmilan.com/`), WCS Roma / Swing in Capital (`https://swingincapital.com/`), Bologna (Centro Bacchelli, Studio Movimento) sowie Aggregatoren `https://swingfever.it/eventi/` und `https://e-swing.it/styles/west-coast-swing`.
+     * **HR:** West Coast Swing Split (`https://wcs-split.com/`), Bandoleros Zagreb (`https://bandoleros.hr/plesovi/west-coast-swing`).
+     * **RO:** Bucharest Westies (`https://westies.ro/`), Swing 'n Shine Timișoara (`https://www.onevent.ro/event-organizer/swing-n-shine-west-coast-swing-timisoara/`), Napoca Westies Cluj-Napoca (`https://napocaswingfestival.ro/`).
+     * **GR:** Bei Suchen zu Athen immer `-Georgia -UGA` ausschließen, um US-Treffer zu vermeiden.
 3. **Eintrags-Qualität & Bestands-Check (`Events`):**
    * Immer `kategorie = party`, `wsdc` = leer, `pro` = leer, `land` (`S`) = passender ISO-2-Code (`IT`, `SI`, `HR`, `RO`, `BG`, `GR`), `regionLabel` (`H`) = `Stadt (XX) · ~XXX km` (Luftlinie ab Hannover), `id` (`N`) im Format `<land>-social-<stadt>-<kurzname>` (bzw. mit `-<jjjjmmtt>` bei Einzeltermin).
    * **Beschreibung (Spalte M) auf Deutsch, direkt ≥ 180 Zeichen** (Richtwert 180–350 Zeichen inkl. verifiziertem ÖPNV-/Anreisehinweis, Lead-First-Prinzip, niemals dünne Einzeiler).

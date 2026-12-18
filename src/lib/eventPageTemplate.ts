@@ -5,6 +5,7 @@ import {
   buildEventIcsContent,
 } from './calendar.ts';
 import {
+  ACTIVE_BRAND,
   CATEGORY_COLORS,
   LOGO_URL_CANDIDATES,
   NAV_ITEMS,
@@ -37,6 +38,7 @@ import { getOrganizerAnchorHref } from './organizers.ts';
 import {
   buildEventSlug,
   buildSingleEventDetailJsonLd,
+  getEventCanonicalUrl,
   getEventDetailPath,
   getEventDetailUrl,
   hasEventDetailPage,
@@ -131,7 +133,7 @@ const SHARED_INLINE_CSS = `
   --pro: #0d9488;
   --pro-text: #0f766e;
 }
-html.dark {
+.dark {
   --bg: #0F1524;
   --bg-hero: #090D17;
   --card: #161E31;
@@ -143,6 +145,36 @@ html.dark {
   --pink-text: #f472b6;
   --wsdc-text: #a78bfa;
   --pro-text: #2dd4bf;
+}
+html[data-brand="sugarpush"] {
+  --bg: #eff4f5;
+  --bg-hero: #e2ecee;
+  --card: #f7fafa;
+  --card-soft: #eff4f5;
+  --border: #c8dadf;
+  --text: #132129;
+  --text-strong: #0f1a20;
+  --muted: #45626b;
+  --pink: #0d9488;
+  --pink-hover: #0f766e;
+  --pink-text: #0f766e;
+  --pro: #d97706;
+  --pro-text: #b45309;
+}
+html[data-brand="sugarpush"].dark {
+  --bg: #0f1a20;
+  --bg-hero: #091014;
+  --card: #132129;
+  --card-soft: #0f1a20;
+  --border: #263b47;
+  --text: #e2e8f0;
+  --text-strong: #f7fafa;
+  --muted: #94a3b8;
+  --pink: #14b8a6;
+  --pink-hover: #0d9488;
+  --pink-text: #2dd4bf;
+  --pro: #f59e0b;
+  --pro-text: #fbbf24;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; overflow-x: clip; }
@@ -546,7 +578,10 @@ export function renderStaticEventDetailHtml(
 
   const dateDisplay = formatEventDateDisplay(ev);
   const slug = buildEventSlug(ev);
-  const canonicalUrl = getEventDetailUrl(ev) || `${SITE_CONFIG.canonicalUrl}events/${slug}/`;
+  const detailUrl = getEventDetailUrl(ev) || `${SITE_CONFIG.canonicalUrl}events/${slug}/`;
+  const canonicalUrl = getEventCanonicalUrl(ev) || detailUrl;
+  const robotsContent =
+    ACTIVE_BRAND.id === 'sugarpush' || isIndexable ? 'index, follow' : 'noindex, follow';
   const sharePayload = buildEventSharePayload(ev);
   const links = getEventLinks(ev);
   const badgeColor = isWsdc
@@ -698,14 +733,22 @@ export function renderStaticEventDetailHtml(
 
   const year = new Date().getFullYear();
 
+  const umamiTag = SITE_CONFIG.umamiWebsiteId
+    ? `<script defer src="https://cloud.umami.is/script.js" data-website-id="${escapeHtml(SITE_CONFIG.umamiWebsiteId)}" data-domains="${escapeHtml(ACTIVE_BRAND.umamiDomains)}"></script>`
+    : '';
+  const brandLogoHtml =
+    ACTIVE_BRAND.id === 'sugarpush'
+      ? `<svg width="48" height="48" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="120" height="120" rx="18" fill="#0F1A20"/><line x1="22" y1="96" x2="98" y2="96" stroke="#14B8A6" stroke-width="4.5" stroke-linecap="round"/><circle cx="44" cy="36" r="7.5" stroke="#F7FAFA" stroke-width="3.8"/><path d="M44 44C46 60 42 74 36 90M44 64L53 90M45 52L60 63" stroke="#F7FAFA" stroke-width="3.8" stroke-linecap="round"/><circle cx="76" cy="38" r="7.5" stroke="#F7FAFA" stroke-width="3.8"/><path d="M68 34C74 26 86 27 90 36" stroke="#14B8A6" stroke-width="5" stroke-linecap="round"/><path d="M76 46C73 61 77 74 84 90M75 65L66 90M75 53L60 63" stroke="#F7FAFA" stroke-width="3.8" stroke-linecap="round"/><circle cx="60" cy="63" r="3.2" fill="#14B8A6"/></svg>`
+      : `<img id="brand-logo-img" src="${escapeHtml(LOGO_URL_CANDIDATES[0])}" alt="Logo ${escapeHtml(ACTIVE_BRAND.title)}" width="48" height="48" />`;
+
   return `<!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-brand="${escapeHtml(ACTIVE_BRAND.id)}">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${escapeHtml(title)}</title>
   <meta name="description" content="${escapeHtml(description)}" />
-  <meta name="robots" content="${isIndexable ? 'index, follow' : 'noindex, follow'}" />
+  <meta name="robots" content="${robotsContent}" />
   <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />
 
   <meta property="og:type" content="website" />
@@ -713,17 +756,17 @@ export function renderStaticEventDetailHtml(
   <meta property="og:site_name" content="${escapeHtml(SITE_CONFIG.title)}" />
   <meta property="og:title" content="${escapeHtml(title)}" />
   <meta property="og:description" content="${escapeHtml(description)}" />
-  <meta property="og:url" content="${escapeHtml(canonicalUrl)}" />
-  <meta property="og:image" content="https://www.wcs-hannover.de/og/home.png" />
+  <meta property="og:url" content="${escapeHtml(detailUrl)}" />
+  <meta property="og:image" content="${escapeHtml(ACTIVE_BRAND.seo.defaultOgImage)}" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:type" content="image/png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${escapeHtml(title)}" />
   <meta name="twitter:description" content="${escapeHtml(description)}" />
-  <meta name="twitter:image" content="https://www.wcs-hannover.de/og/home.png" />
+  <meta name="twitter:image" content="${escapeHtml(ACTIVE_BRAND.seo.defaultOgImage)}" />
 
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='24' fill='%23161E31'/%3E%3Ccircle cx='44' cy='38' r='8' fill='none' stroke='%23FFFFFF' stroke-width='5'/%3E%3Cpath d='M44 46C44 63 39 75 33 93M44 67L54 93M44 53L62 60' fill='none' stroke='%23FFFFFF' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='76' cy='40' r='8' fill='none' stroke='%23FFFFFF' stroke-width='5'/%3E%3Cpath d='M67 36C73 27 87 28 92 38' fill='none' stroke='%23E83E8C' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M76 48C74 64 79 76 86 93M75 68L64 93M76 54L62 60' fill='none' stroke='%23FFFFFF' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="${escapeHtml(ACTIVE_BRAND.seo.faviconSvgDataUri)}" />
 
   <script>
     (function () {
@@ -736,7 +779,7 @@ export function renderStaticEventDetailHtml(
       } catch (err) {}
     })();
   </script>
-  <script defer src="https://cloud.umami.is/script.js" data-website-id="${escapeHtml(SITE_CONFIG.umamiWebsiteId)}" data-domains="www.wcs-hannover.de,wcs-hannover.de"></script>
+  ${umamiTag}
 
   <script type="application/ld+json">
   ${JSON.stringify(jsonLdGraph, null, 2)}
@@ -752,11 +795,11 @@ export function renderStaticEventDetailHtml(
     <div class="wrap header-inner">
       <a href="/" class="brand">
         <span class="brand-logo" data-logo-variant="header">
-          <img id="brand-logo-img" src="${escapeHtml(LOGO_URL_CANDIDATES[0])}" alt="Logo West Coast Swing Hannover" width="48" height="48" />
+          ${brandLogoHtml}
         </span>
         <span class="brand-text">
-          <span class="brand-title">West Coast Swing</span>
-          <span class="brand-sub">Hannover &amp; Region<span class="brand-sub-claim"> · ${escapeHtml(SITE_CONFIG.claim)}</span></span>
+          <span class="brand-title">${escapeHtml(ACTIVE_BRAND.headerTitle)}</span>
+          <span class="brand-sub">${escapeHtml(ACTIVE_BRAND.headerSubtitleDe)}<span class="brand-sub-claim"> · ${escapeHtml(SITE_CONFIG.claim)}</span></span>
         </span>
       </a>
       <nav class="header-nav" aria-label="Hauptnavigation">${navHtml}</nav>

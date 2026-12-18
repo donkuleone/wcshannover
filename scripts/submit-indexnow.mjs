@@ -17,8 +17,18 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const INDEXNOW_ENDPOINT = 'https://api.indexnow.org/indexnow';
-export const INDEXNOW_HOST = 'www.wcs-hannover.de';
-export const INDEXNOW_KEY = '5b2b3a9b0ef1213d5ae195af2c9dbd3d';
+export const BRAND_INDEXNOW_DEFAULTS = {
+  hannover: {
+    host: 'www.wcs-hannover.de',
+    key: '5b2b3a9b0ef1213d5ae195af2c9dbd3d',
+  },
+  sugarpush: {
+    host: 'sugarpush.dance',
+    key: '8e4c1a7f3b9d2056e1c4a8b7d3f9021e',
+  },
+};
+export const INDEXNOW_HOST = BRAND_INDEXNOW_DEFAULTS.hannover.host;
+export const INDEXNOW_KEY = BRAND_INDEXNOW_DEFAULTS.hannover.key;
 export const INDEXNOW_KEY_LOCATION = `https://${INDEXNOW_HOST}/${INDEXNOW_KEY}.txt`;
 export const INDEXNOW_MAX_URLS_PER_BATCH = 10_000;
 
@@ -170,8 +180,16 @@ async function main() {
   const explicitSitemap =
     sitemapFlagIdx >= 0 && args[sitemapFlagIdx + 1] ? args[sitemapFlagIdx + 1] : '';
 
-  const host = String(process.env.INDEXNOW_HOST || '').trim() || INDEXNOW_HOST;
-  const key = String(process.env.INDEXNOW_KEY || '').trim() || INDEXNOW_KEY;
+  const brandFlagIdx = args.indexOf('--brand');
+  const rawBrand =
+    (brandFlagIdx >= 0 && args[brandFlagIdx + 1] ? args[brandFlagIdx + 1] : '') ||
+    process.env.VITE_BRAND ||
+    'hannover';
+  const brandKey = rawBrand.trim().toLowerCase() === 'sugarpush' ? 'sugarpush' : 'hannover';
+  const brandDefaults = BRAND_INDEXNOW_DEFAULTS[brandKey];
+
+  const host = String(process.env.INDEXNOW_HOST || '').trim() || brandDefaults.host;
+  const key = String(process.env.INDEXNOW_KEY || '').trim() || brandDefaults.key;
   const keyLocation = `https://${host}/${key}.txt`;
 
   const sitemapPath = await resolveSitemapPath(explicitSitemap);

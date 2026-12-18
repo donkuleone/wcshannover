@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "leaflet/dist/leaflet.css";
+@import "../brands/sugarpush/theme.css";
 
 /* Class-based Dark Mode (matches localStorage key 'wcs-theme') */
 @custom-variant dark (&:where(.dark, .dark *));

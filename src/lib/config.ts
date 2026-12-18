@@ -1,22 +1,37 @@
+import { ACTIVE_BRAND, type BrandConfig } from '../brands/index.ts';
+import type { Locale } from './i18n.ts';
+
+export { ACTIVE_BRAND, BRAND_CONFIGS, getBrandConfig, resolveBrandId } from '../brands/index.ts';
+export type { BrandConfig, BrandFeatures, BrandId, BrandSeoConfig } from '../brands/index.ts';
+
+export function getLocalizedClaim(locale: Locale = 'de', brand: BrandConfig = ACTIVE_BRAND): string {
+  return locale === 'en' ? brand.claimEn : brand.claimDe;
+}
+
+export function getLocalizedTitle(locale: Locale = 'de', brand: BrandConfig = ACTIVE_BRAND): string {
+  return locale === 'en' ? brand.titleEn : brand.title;
+}
+
 /**
- * Feste URLs, Ressourcen-IDs und Konfigurationskonstanten für wcs-hannover.de
+ * Feste URLs, Ressourcen-IDs und Konfigurationskonstanten des aktiven Brands
  * (Single Source of Truth gemäß GEMINI.md).
  */
 export const SITE_CONFIG = {
-  canonicalUrl: 'https://www.wcs-hannover.de/',
-  title: 'West Coast Swing Hannover & Region',
-  claim: 'learn global. share local.',
-  liveSheetId: '1o-Ch6CUqoTkhTzzBKp9yQPDUae_hh8_sQsfkmf4Atv0',
-  stagingSheetId: '1TSrEBU-tJ8zASPN_MDBWx9zRodBW2AmYsgQFLWWMkPc',
-  sheetTab: 'Events',
-  appsScriptUrl:
-    'https://script.google.com/macros/s/AKfycbydXDLN5lzdJGtC9PARLYXIBQxnrPwWcIrkj4caauq8JKeaV2DmIJYcVH_F5yWmVEA6/exec',
-  facebookGroupUrl: 'https://www.facebook.com/groups/wcshannover',
-  spreadshopUrl: 'https://wcshannover.myspreadshop.de',
-  spotifyPlaylistId: '2zIRu8PJjS73QEYPZwy9LO',
-  spotifyPlaylistUrl:
-    'https://open.spotify.com/playlist/2zIRu8PJjS73QEYPZwy9LO?si=8BQKosc-TpiXTQK4BP0AYg&utm_source=copy-link&pi=QsrQ3DWKQS61e',
-  umamiWebsiteId: '966cde02-2075-4589-9dbb-56fde42b4f52',
+  canonicalUrl: ACTIVE_BRAND.canonicalUrl,
+  domain: ACTIVE_BRAND.domain,
+  title: ACTIVE_BRAND.title,
+  claim: ACTIVE_BRAND.claimDe,
+  liveSheetId: ACTIVE_BRAND.liveSheetId,
+  stagingSheetId: ACTIVE_BRAND.stagingSheetId,
+  sheetTab: ACTIVE_BRAND.sheetTab,
+  appsScriptUrl: ACTIVE_BRAND.appsScriptUrl,
+  facebookGroupUrl: ACTIVE_BRAND.facebookGroupUrl,
+  spreadshopUrl: ACTIVE_BRAND.spreadshopUrl,
+  spotifyPlaylistId: ACTIVE_BRAND.spotifyPlaylistId,
+  spotifyPlaylistUrl: ACTIVE_BRAND.spotifyPlaylistUrl,
+  umamiWebsiteId: ACTIVE_BRAND.umamiWebsiteId,
+  umamiDomains: ACTIVE_BRAND.umamiDomains,
+  indexNowKey: ACTIVE_BRAND.indexNowKey,
 } as const;
 
 export const LOGO_FILE_ID = '1IJL3oubfPS54iuk1KyBRGfUN5qKGZAjP';
@@ -41,15 +56,21 @@ export const CATEGORY_COLORS = {
   festival: '#4f46e5',
   sonstiges: '#10b981',
   wsdc: '#7c3aed',
-  proWorkshop: '#0d9488',
+  proWorkshop: ACTIVE_BRAND.id === 'sugarpush' ? '#d97706' : '#0d9488',
 } as const;
 
-export const NAV_ITEMS = [
+const ALL_NAV_ITEMS = [
   { label: 'Veranstaltungen', href: '#veranstaltungen', external: false },
-  { label: 'Geschichte', href: '#geschichte', external: false },
+  ...(ACTIVE_BRAND.features.hannoverHistory
+    ? [{ label: 'Geschichte', href: '#geschichte', external: false }]
+    : []),
   { label: 'Impressum & Kontakt', href: '#impressum', external: false },
-  { label: 'Shop', href: SITE_CONFIG.spreadshopUrl, external: true },
+  ...(ACTIVE_BRAND.features.spreadshop && ACTIVE_BRAND.spreadshopUrl
+    ? [{ label: 'Shop', href: ACTIVE_BRAND.spreadshopUrl, external: true }]
+    : []),
 ] as const;
+
+export const NAV_ITEMS = ALL_NAV_ITEMS;
 
 export const PLANNER_NAV_ITEMS = [
   {
@@ -89,13 +110,17 @@ export const PLANNER_NAV_ITEMS = [
   },
 ] as const;
 
-export const TOOL_FOOTER_LINKS = [
+const ALL_TOOL_FOOTER_LINKS = [
   { key: 'planer', label: 'Event-Planer', href: '/planer/' },
   { key: 'events', label: 'Alle Events', href: '/events/' },
   { key: 'kalender', label: 'Monatskalender', href: '/kalender/' },
   { key: 'karte', label: 'Event-Karte', href: '/karte/' },
   { key: 'wsdc', label: 'WSDC-Übersicht', href: '/wsdc/' },
-  { key: 'veranstalter', label: 'Anbieter & Konditionen', href: '/veranstalter/' },
+  ...(ACTIVE_BRAND.features.organizersDirectory
+    ? [{ key: 'veranstalter', label: 'Anbieter & Konditionen', href: '/veranstalter/' }]
+    : []),
   { key: 'bpm', label: 'BPM-Zähler', href: '/bpm/' },
   { key: 'netzwerk', label: 'Szene & Netzwerk', href: '/netzwerk/' },
 ] as const;
+
+export const TOOL_FOOTER_LINKS = ALL_TOOL_FOOTER_LINKS;

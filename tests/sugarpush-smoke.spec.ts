@@ -1,0 +1,62 @@
+import { expect, test } from '@playwright/test';
+
+test.describe('Sugar Push (VITE_BRAND=sugarpush) Smoke Tests', () => {
+  test('renders Sugar Push branding, Nordic Teal theme, and zero Hannover leaks on /', async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+
+    await page.goto('/', { waitUntil: 'networkidle' });
+
+    await expect(page.locator('html')).toHaveAttribute('data-brand', 'sugarpush');
+    await expect(page).toHaveTitle(/Sugar Push/);
+    await expect(page.locator('[data-brand-logo="sugarpush"]').first()).toBeVisible();
+    await expect(page.locator('h1')).toContainText('sugar push.');
+    await expect(page.locator('header')).toContainText('West Coast Swing Events & Socials in Europa.');
+
+    // Verify Nordic Teal CSS custom property override is active
+    const accentColor = await page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue('--color-wcsPink-500').trim(),
+    );
+    expect(accentColor.toLowerCase()).toBe('#0d9488');
+
+    // Verify Hannover-only community elements are hidden
+    await expect(page.locator('#open-whatsapp-modal-hero')).toHaveCount(0);
+    await expect(page.locator('#geschichte')).toHaveCount(0);
+    await expect(page.locator('a[data-umami-event="Facebook-Gruppe"]')).toHaveCount(0);
+    await expect(page.locator('a[data-umami-event="Shop (Hero)"]')).toHaveCount(0);
+
+    // Verify canonical & absence of Hannover Umami script
+    const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
+    expect(canonical).toBe('https://sugarpush.dance/');
+    await expect(page.locator('script[src*="cloud.umami.is"]')).toHaveCount(0);
+
+    expect(errors).toEqual([]);
+  });
+
+  test('renders English Sugar Push homepage on /en/', async ({ page }) => {
+    await page.goto('/en/', { waitUntil: 'networkidle' });
+
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.locator('html')).toHaveAttribute('data-brand', 'sugarpush');
+    await expect(page.locator('h1')).toContainText('WCS Europe');
+    await expect(page.locator('header')).toContainText('West Coast Swing events & socials across Europe.');
+
+    const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
+    expect(canonical).toBe('https://sugarpush.dance/en/');
+  });
+
+  test('loads planner, WSDC, and BPM subpages without errors', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+
+    for (const route of ['/planer/', '/wsdc/', '/bpm/']) {
+      await page.goto(route, { waitUntil: 'networkidle' });
+      await expect(page.locator('html')).toHaveAttribute('data-brand', 'sugarpush');
+      await expect(page.locator('[data-brand-logo="sugarpush"]').first()).toBeVisible();
+    }
+
+    expect(errors).toEqual([]);
+  });
+});

@@ -8,6 +8,7 @@ import {
   buildAllCalendarFeeds,
   buildCalendarFeedIcs,
 } from './src/lib/calendarFeeds.ts';
+import { ACTIVE_BRAND, getLocalizedClaim } from './src/lib/config.ts';
 import { formatEventDateDisplay, getEventLinks } from './src/lib/events.ts';
 import { renderStaticEventDetailHtml } from './src/lib/eventPageTemplate.ts';
 import { isRegionalEvent } from './src/lib/filter.ts';
@@ -27,6 +28,8 @@ import {
   groupTimelineEventsByMonth,
 } from './src/lib/timeline.ts';
 import type { EventsPayload, WcsEvent } from './src/lib/types.ts';
+
+const OUT_DIR = path.resolve(process.cwd(), process.env.VITE_OUT_DIR || 'dist');
 
 function escapeHtml(str: string): string {
   return String(str)
@@ -248,9 +251,136 @@ function injectStaticSeoSnapshot(): Plugin {
 }
 
 /**
+ * Passt HTML-Metadaten, data-brand, Favicon, Umami-Skript und Kanonische URLs
+ * an das aktive Brand (VITE_BRAND=hannover|sugarpush) an.
+ */
+function applyBrandHtmlTransform(): Plugin {
+  return {
+    name: 'wcs-brand-html-transform',
+    transformIndexHtml(html, ctx) {
+      let next = html.replace(/<html\s+([^>]*?)>/i, (full, attrs: string) => {
+        if (/data-brand=/i.test(attrs)) return full;
+        return `<html ${attrs} data-brand="${ACTIVE_BRAND.id}">`;
+      });
+
+      if (ACTIVE_BRAND.id !== 'sugarpush') {
+        return next;
+      }
+
+      const resolvedFile = ctx.filename ? path.resolve(ctx.filename) : '';
+      const rootIndex = path.resolve(process.cwd(), 'index.html');
+      const enRootIndex = path.resolve(process.cwd(), 'en/index.html');
+      const isEn = resolvedFile.includes(`${path.sep}en${path.sep}`) || resolvedFile === enRootIndex;
+      const isHome = !resolvedFile || resolvedFile === rootIndex || resolvedFile === enRootIndex;
+
+      next = next.replace(/https:\/\/www\.wcs-hannover\.de/g, 'https://sugarpush.dance');
+      next = next.replace(
+        /<meta property="og:site_name" content="[^"]*"\s*\/>/i,
+        `<meta property="og:site_name" content="${escapeHtml(ACTIVE_BRAND.title)}" />`,
+      );
+      next = next.replace(
+        /<link rel="icon" type="image\/svg\+xml" href="[^"]*"\s*\/>/i,
+        `<link rel="icon" type="image/svg+xml" href="${escapeHtml(ACTIVE_BRAND.seo.faviconSvgDataUri)}" />`,
+      );
+      next = next.replace(/<link rel="apple-touch-icon"[^>]*>\s*/i, '');
+
+      if (!ACTIVE_BRAND.umamiWebsiteId) {
+        next = next.replace(/<script defer src="https:\/\/cloud\.umami\.is\/script\.js"[^>]*><\/script>\s*/i, '');
+      } else {
+        next = next.replace(
+          /<script defer src="https:\/\/cloud\.umami\.is\/script\.js"[^>]*><\/script>/i,
+          `<script defer src="https://cloud.umami.is/script.js" data-website-id="${escapeHtml(ACTIVE_BRAND.umamiWebsiteId)}" data-domains="${escapeHtml(ACTIVE_BRAND.umamiDomains)}"></script>`,
+        );
+      }
+
+      if (isHome) {
+        const title = isEn ? ACTIVE_BRAND.seo.homeTitleEn : ACTIVE_BRAND.seo.homeTitleDe;
+        const desc = isEn ? ACTIVE_BRAND.seo.homeDescriptionEn : ACTIVE_BRAND.seo.homeDescriptionDe;
+        const ogTitle = isEn ? ACTIVE_BRAND.seo.homeOgTitleEn : ACTIVE_BRAND.seo.homeOgTitleDe;
+        const ogDesc = isEn
+          ? ACTIVE_BRAND.seo.homeOgDescriptionEn
+          : ACTIVE_BRAND.seo.homeOgDescriptionDe;
+        next = next
+          .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`)
+          .replace(
+            /<meta name="description" content="[^"]*"\s*\/>/i,
+            `<meta name="description" content="${escapeHtml(desc)}" />`,
+          )
+          .replace(
+            /<meta property="og:title" content="[^"]*"\s*\/>/i,
+            `<meta property="og:title" content="${escapeHtml(ogTitle)}" />`,
+          )
+          .replace(
+            /<meta property="og:description" content="[^"]*"\s*\/>/i,
+            `<meta property="og:description" content="${escapeHtml(ogDesc)}" />`,
+          )
+          .replace(
+            /<meta name="twitter:title" content="[^"]*"\s*\/>/i,
+            `<meta name="twitter:title" content="${escapeHtml(ACTIVE_BRAND.title)}" />`,
+          )
+          .replace(
+            /<meta name="twitter:description" content="[^"]*"\s*\/>/i,
+            `<meta name="twitter:description" content="${escapeHtml(ogDesc)}" />`,
+          );
+      } else {
+        next = next
+          .replace(/West Coast Swing Hannover &amp; Region/g, ACTIVE_BRAND.title)
+          .replace(/West Coast Swing Hannover & Region/g, ACTIVE_BRAND.title);
+      }
+
+      next = next.replace(/learn global\. share local\./g, getLocalizedClaim(isEn ? 'en' : 'de'));
+      return next;
+    },
+  };
+}
+
+/**
+ * Kopiert beim Production-Build ausschließlich die Root-Assets des aktiven Brands
+ * aus public/brands/<brand>/ in dist/ und entfernt Hannover-Altlasten bei Sugar Push.
+ */
+function copyBrandAssets(): Plugin {
+  return {
+    name: 'wcs-copy-brand-assets',
+    apply: 'build',
+    closeBundle() {
+      const distBrandsDir = path.join(OUT_DIR, 'brands');
+      if (fs.existsSync(distBrandsDir)) {
+        fs.rmSync(distBrandsDir, { recursive: true, force: true });
+      }
+
+      const brandSrcDir = path.resolve(process.cwd(), 'public', 'brands', ACTIVE_BRAND.id);
+      if (fs.existsSync(brandSrcDir)) {
+        for (const entry of fs.readdirSync(brandSrcDir)) {
+          const srcPath = path.join(brandSrcDir, entry);
+          const destPath = path.join(OUT_DIR, entry);
+          if (fs.statSync(srcPath).isFile()) {
+            fs.copyFileSync(srcPath, destPath);
+          }
+        }
+      }
+
+      if (ACTIVE_BRAND.id === 'sugarpush') {
+        const hannoverOnlyFiles = [
+          'CNAME',
+          'google0206b896824065dd.html',
+          '5b2b3a9b0ef1213d5ae195af2c9dbd3d.txt',
+        ];
+        for (const f of hannoverOnlyFiles) {
+          const p = path.join(OUT_DIR, f);
+          if (fs.existsSync(p)) fs.rmSync(p, { force: true });
+        }
+        const veranstalterDir = path.join(OUT_DIR, 'veranstalter');
+        if (fs.existsSync(veranstalterDir)) {
+          fs.rmSync(veranstalterDir, { recursive: true, force: true });
+        }
+      }
+    },
+  };
+}
+
+/**
  * Erzeugt nach dem Production-Build für jedes aktive Angebot (regional sowie alle WSDC-Festivals)
- * eine eigene statische Detailseite dist/events/<slug>/index.html (Regional & DACH-WSDC indexiert,
- * EU-WSDC außerhalb DACH mit noindex) sowie eine aktuelle dist/sitemap.xml.
+ * eine eigene statische Detailseite dist/events/<slug>/index.html sowie eine aktuelle dist/sitemap.xml.
  */
 function generateEventDetailPages(): Plugin {
   return {
@@ -265,7 +395,7 @@ function generateEventDetailPages(): Plugin {
         const payload = JSON.parse(raw) as EventsPayload;
         if (!Array.isArray(payload.events) || payload.events.length === 0) return;
 
-        const outDir = path.resolve(process.cwd(), 'dist');
+        const outDir = OUT_DIR;
         const detailEvents = payload.events.filter((ev) => hasEventDetailPage(ev));
         let regionalCount = 0;
         let wsdcIndexCount = 0;
@@ -287,7 +417,7 @@ function generateEventDetailPages(): Plugin {
         const sitemapXml = buildSitemapXml(payload.events, todayIso);
         fs.writeFileSync(path.join(outDir, 'sitemap.xml'), sitemapXml, 'utf8');
         console.log(
-          `✓ Statische Event-Detailseiten generiert: ${regionalCount} regional, ${wsdcIndexCount} WSDC DACH (index), ${wsdcNoindexCount} WSDC EU (noindex) + dist/sitemap.xml`,
+          `✓ [${ACTIVE_BRAND.id}] Statische Event-Detailseiten generiert: ${regionalCount} regional, ${wsdcIndexCount} WSDC/Pro (index), ${wsdcNoindexCount} übrige + sitemap.xml`,
         );
       } catch (err) {
         console.error('✗ Fehler beim Generieren der Event-Detailseiten:', err);
@@ -340,14 +470,14 @@ function generateCalendarFeeds(): Plugin {
         const payload = JSON.parse(raw) as EventsPayload;
         if (!Array.isArray(payload.events)) return;
 
-        const feedsDir = path.resolve(process.cwd(), 'dist', 'feeds');
+        const feedsDir = path.join(OUT_DIR, 'feeds');
         fs.mkdirSync(feedsDir, { recursive: true });
         const generated = buildAllCalendarFeeds(payload.events);
         for (const item of generated) {
           fs.writeFileSync(path.join(feedsDir, item.feed.filename), item.content, 'utf8');
         }
         const summary = generated.map((g) => `${g.feed.id}=${g.count}`).join(', ');
-        console.log(`✓ Abonnierbare Kalender-Feeds generiert (dist/feeds/*.ics): ${summary}`);
+        console.log(`✓ Abonnierbare Kalender-Feeds generiert (${path.basename(OUT_DIR)}/feeds/*.ics): ${summary}`);
       } catch (err) {
         console.error('✗ Fehler beim Generieren der Kalender-Feeds:', err);
       }
@@ -360,12 +490,15 @@ export default defineConfig({
   plugins: [
     preact(),
     tailwindcss(),
+    applyBrandHtmlTransform(),
     injectStaticSeoSnapshot(),
     generateEventDetailPages(),
     generateCalendarFeeds(),
+    copyBrandAssets(),
   ],
   build: {
-    outDir: 'dist',
+    outDir: OUT_DIR,
+    emptyOutDir: true,
     sourcemap: false,
     rollupOptions: {
       input: {

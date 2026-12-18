@@ -44,6 +44,12 @@ jobs:
       - name: Run browser regression checks (Playwright)
         run: npm run test:e2e
 
+      - name: Build Sugar Push bundle
+        run: npm run build:sugarpush
+
+      - name: Run Sugar Push smoke tests (Playwright)
+        run: npm run test:e2e:sugarpush
+
       - name: Upload GitHub Pages artifact (only on main)
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3
@@ -56,6 +62,14 @@ jobs:
         with:
           name: built-sitemap
           path: dist/sitemap.xml
+          retention-days: 1
+
+      - name: Upload Sugar Push artifact for Cloudflare Pages (only on main)
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sugarpush-dist
+          path: dist-sugarpush
           retention-days: 1
 
   deploy:
@@ -87,4 +101,52 @@ jobs:
       - name: Notify search engines via IndexNow
         continue-on-error: true
         run: node scripts/submit-indexnow.mjs --sitemap dist/sitemap.xml
+
+  deploy-sugarpush:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Cloudflare credentials
+        id: cf-check
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$CF_TOKEN" ] && [ -n "$CF_ACCOUNT" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "ℹ Cloudflare Secrets (CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID) nicht gesetzt – Deploy übersprungen."
+          fi
+
+      - name: Checkout repository (for IndexNow script)
+        if: steps.cf-check.outputs.enabled == 'true'
+        uses: actions/checkout@v4
+
+      - name: Download Sugar Push build artifact
+        if: steps.cf-check.outputs.enabled == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: sugarpush-dist
+          path: dist-sugarpush
+
+      - name: Deploy Sugar Push to Cloudflare Pages
+        if: steps.cf-check.outputs.enabled == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist-sugarpush --project-name=sugarpush
+
+      - name: Setup Node.js 22 (for IndexNow)
+        if: steps.cf-check.outputs.enabled == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Notify search engines via IndexNow (Sugar Push)
+        if: steps.cf-check.outputs.enabled == 'true'
+        continue-on-error: true
+        run: node scripts/submit-indexnow.mjs --brand sugarpush --sitemap dist-sugarpush/sitemap.xml
 

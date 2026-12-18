@@ -1,4 +1,4 @@
-import { NAV_ITEMS, SITE_CONFIG, TOOL_FOOTER_LINKS } from '../lib/config';
+import { ACTIVE_BRAND, getLocalizedClaim, NAV_ITEMS, SITE_CONFIG, TOOL_FOOTER_LINKS } from '../lib/config';
 import { getCurrentLocale, getLocalizedRoute, t, type RouteKey } from '../lib/i18n';
 import { WcsLogo } from './WcsLogo';
 
@@ -34,7 +34,7 @@ export function Footer({ isSubpage = false }: FooterProps) {
                 {SITE_CONFIG.title}
               </p>
               <p class="text-wcsNavy-500 dark:text-slate-400">
-                {SITE_CONFIG.claim} · www.wcs-hannover.de · &copy; {year}
+                {getLocalizedClaim(locale)} · {ACTIVE_BRAND.domain} · &copy; {year}
               </p>
             </div>
           </a>

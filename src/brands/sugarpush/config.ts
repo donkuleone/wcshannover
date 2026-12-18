@@ -27,7 +27,7 @@ export const SUGARPUSH_BRAND_CONFIG: BrandConfig = {
     facebookGroup: false,
     spreadshop: false,
     spotifyPlaylist: false,
-    hannoverHistory: true,
+    hannoverHistory: false,
     organizersDirectory: false,
   },
   seo: {

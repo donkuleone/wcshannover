@@ -846,9 +846,13 @@ export function App() {
               id="werkzeuge-heading"
               class="text-lg sm:text-xl font-extrabold text-wcsNavy-900 dark:text-white"
             >
-              {locale === 'en'
-                ? 'Jump straight to Event Planner, Local Clubs & BPM Counter'
-                : 'Direkt zu Event-Planer, Anbieter-Vergleich & BPM-Zähler'}
+              {ACTIVE_BRAND.features.organizersDirectory
+                ? locale === 'en'
+                  ? 'Jump straight to Event Planner, Local Clubs & BPM Counter'
+                  : 'Direkt zu Event-Planer, Anbieter-Vergleich & BPM-Zähler'
+                : locale === 'en'
+                  ? 'Jump straight to Event Planner & BPM Counter'
+                  : 'Direkt zu Event-Planer & BPM Counter'}
             </h2>
           </div>
 
@@ -946,7 +950,11 @@ export function App() {
               </span>
               <div class="min-w-0">
                 <p class="text-xs sm:text-sm font-extrabold text-wcsNavy-900 dark:text-white group-hover:text-wcsPink-500 transition-colors">
-                  {locale === 'en' ? 'WCS BPM Counter →' : 'WCS BPM-Zähler →'}
+                  {ACTIVE_BRAND.id === 'sugarpush'
+                    ? 'BPM Counter'
+                    : locale === 'en'
+                      ? 'WCS BPM Counter →'
+                      : 'WCS BPM-Zähler →'}
                 </p>
                 <p class="text-[11px] sm:text-xs text-wcsNavy-500 dark:text-slate-400 leading-snug mt-0.5">
                   {locale === 'en'

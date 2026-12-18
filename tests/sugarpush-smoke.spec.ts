@@ -21,11 +21,12 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Smoke Tests', () => {
     );
     expect(accentColor.toLowerCase()).toBe('#0d9488');
 
-    // Verify History section is present and Hannover-only community elements are hidden
-    await expect(page.locator('#geschichte')).toBeVisible();
+    // Verify History and Hannover-only community elements are hidden
+    await expect(page.locator('#geschichte')).toHaveCount(0);
     await expect(page.locator('#open-whatsapp-modal-hero')).toHaveCount(0);
     await expect(page.locator('a[data-umami-event="Facebook-Gruppe"]')).toHaveCount(0);
     await expect(page.locator('a[data-umami-event="Shop (Hero)"]')).toHaveCount(0);
+    await expect(page.locator('#feature-showcase a[data-umami-event-feature="bpm"] p').first()).toHaveText('BPM Counter');
 
     // Verify canonical, pre-launch noindex, and absence of Hannover Umami script
     const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
@@ -49,14 +50,17 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Smoke Tests', () => {
     expect(canonical).toBe('https://sugarpush.dance/en/');
   });
 
-  test('loads planner, WSDC, and BPM subpages without errors', async ({ page }) => {
+  test('loads planner, WSDC, BPM, and network subpages without errors or /veranstalter/ 404 links', async ({
+    page,
+  }) => {
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(err.message));
 
-    for (const route of ['/planer/', '/wsdc/', '/bpm/']) {
+    for (const route of ['/planer/', '/wsdc/', '/bpm/', '/netzwerk/', '/en/network/']) {
       await page.goto(route, { waitUntil: 'networkidle' });
       await expect(page.locator('html')).toHaveAttribute('data-brand', 'sugarpush');
       await expect(page.locator('[data-brand-logo="sugarpush"]').first()).toBeVisible();
+      await expect(page.locator('a[href^="/veranstalter/"]')).toHaveCount(0);
     }
 
     expect(errors).toEqual([]);

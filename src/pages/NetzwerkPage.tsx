@@ -4,6 +4,7 @@ import { Footer } from '../components/Footer.tsx';
 import { Header } from '../components/Header.tsx';
 import { SubmitEventModal } from '../components/SubmitEventModal.tsx';
 import { trackUmamiEvent } from '../lib/analytics.ts';
+import { ACTIVE_BRAND } from '../lib/config.ts';
 import { getCurrentLocale, getLocalizedRoute, t } from '../lib/i18n.ts';
 import { groupNetworkLinksBySection, NETWORK_LINKS } from '../lib/network.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
@@ -159,14 +160,16 @@ export function NetzwerkPage() {
               </p>
             </div>
             <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-              <a
-                href="/veranstalter/"
-                data-umami-event="Feature-Showcase"
-                data-umami-event-feature="veranstalter"
-                class="inline-flex items-center px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-wcsNavy-300 dark:border-slate-600 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
-              >
-                {t('network.ctaOrganizers', locale)}
-              </a>
+              {ACTIVE_BRAND.features.organizersDirectory && (
+                <a
+                  href="/veranstalter/"
+                  data-umami-event="Feature-Showcase"
+                  data-umami-event-feature="veranstalter"
+                  class="inline-flex items-center px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-wcsNavy-300 dark:border-slate-600 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
+                >
+                  {t('network.ctaOrganizers', locale)}
+                </a>
+              )}
               <a
                 href={`${homeHref}#impressum`}
                 class="inline-flex items-center px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-wcsPink-500 hover:bg-wcsPink-600 text-white transition-colors"

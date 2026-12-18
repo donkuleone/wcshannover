@@ -3,7 +3,7 @@ import { BpmCounter, getWcsTempoZones } from '../components/BpmCounter.tsx';
 import { Footer } from '../components/Footer.tsx';
 import { Header } from '../components/Header.tsx';
 import { SubmitEventModal } from '../components/SubmitEventModal.tsx';
-import { SITE_CONFIG } from '../lib/config.ts';
+import { ACTIVE_BRAND, SITE_CONFIG } from '../lib/config.ts';
 import { getCurrentLocale, getLocalizedRoute, t } from '../lib/i18n.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
 
@@ -157,22 +157,24 @@ export function BpmPage() {
               </p>
             </a>
 
-            <a
-              href="/veranstalter/"
-              data-umami-event="Feature-Showcase"
-              data-umami-event-feature="veranstalter"
-              class="group rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-500/60 p-4 transition-colors space-y-1"
-            >
-              <span class="text-xs font-bold text-wcsPink-600 dark:text-wcsPink-400">
-                {t('bpm.card.orgsEyebrow', locale)}
-              </span>
-              <h3 class="text-sm font-extrabold text-wcsNavy-900 dark:text-white group-hover:text-wcsPink-500 transition-colors">
-                {t('bpm.card.orgsTitle', locale)}
-              </h3>
-              <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
-                {t('bpm.card.orgsDesc', locale)}
-              </p>
-            </a>
+            {ACTIVE_BRAND.features.organizersDirectory && (
+              <a
+                href="/veranstalter/"
+                data-umami-event="Feature-Showcase"
+                data-umami-event-feature="veranstalter"
+                class="group rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-500/60 p-4 transition-colors space-y-1"
+              >
+                <span class="text-xs font-bold text-wcsPink-600 dark:text-wcsPink-400">
+                  {t('bpm.card.orgsEyebrow', locale)}
+                </span>
+                <h3 class="text-sm font-extrabold text-wcsNavy-900 dark:text-white group-hover:text-wcsPink-500 transition-colors">
+                  {t('bpm.card.orgsTitle', locale)}
+                </h3>
+                <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
+                  {t('bpm.card.orgsDesc', locale)}
+                </p>
+              </a>
+            )}
           </div>
         </section>
       </main>

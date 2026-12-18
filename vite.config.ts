@@ -639,6 +639,7 @@ export default defineConfig({
         veranstalter: path.resolve(process.cwd(), 'veranstalter/index.html'),
         netzwerk: path.resolve(process.cwd(), 'netzwerk/index.html'),
         stats: path.resolve(process.cwd(), 'stats/index.html'),
+        admin: path.resolve(process.cwd(), 'admin/index.html'),
         enMain: path.resolve(process.cwd(), 'en/index.html'),
         enPlaner: path.resolve(process.cwd(), 'en/planner/index.html'),
         enEvents: path.resolve(process.cwd(), 'en/events/index.html'),

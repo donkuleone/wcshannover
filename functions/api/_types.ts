@@ -3,10 +3,13 @@
  * (vermeidet eine zusätzliche Abhängigkeit auf @cloudflare/workers-types).
  */
 
+import { checkAdminAccess, type AdminIdentity } from '../../src/lib/d1Admin.ts';
+
 export interface D1PreparedStatement {
   bind(...values: unknown[]): D1PreparedStatement;
   all<T = Record<string, unknown>>(): Promise<{ results?: T[]; success: boolean }>;
   first<T = Record<string, unknown>>(): Promise<T | null>;
+  run(): Promise<{ success: boolean; meta?: { changes?: number } }>;
 }
 
 export interface D1Database {
@@ -15,6 +18,7 @@ export interface D1Database {
 
 export interface D1Env {
   DB?: D1Database;
+  ADMIN_API_TOKEN?: string;
 }
 
 export interface PagesFunctionContext<TParams extends Record<string, string> = Record<string, string>> {
@@ -48,4 +52,27 @@ export function missingDbResponse(corsHeaders: Record<string, string>): Response
     503,
     corsHeaders,
   );
+}
+
+export function requireAdmin(
+  context: PagesFunctionContext,
+  corsHeaders: Record<string, string>,
+): { ok: true; identity: AdminIdentity } | { ok: false; response: Response } {
+  const identity = checkAdminAccess(context.request.headers, context.env.ADMIN_API_TOKEN);
+  if (!identity.authorized) {
+    return {
+      ok: false,
+      response: jsonResponse(
+        {
+          ok: false,
+          error:
+            'Nicht autorisiert. Bitte über Cloudflare Access (/admin/) anmelden oder gültigen Bearer-Token übergeben.',
+        },
+        401,
+        corsHeaders,
+        'no-store',
+      ),
+    };
+  }
+  return { ok: true, identity };
 }

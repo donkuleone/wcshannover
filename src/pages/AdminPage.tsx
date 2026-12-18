@@ -1,0 +1,593 @@
+import { useCallback, useEffect, useState } from 'preact/hooks';
+import { Footer } from '../components/Footer.tsx';
+import { Header } from '../components/Header.tsx';
+import type { AdminOverviewPayload, SubmissionRecord } from '../lib/d1Admin.ts';
+import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
+import type { WcsEvent } from '../lib/types.ts';
+
+type AdminTab = 'submissions' | 'events';
+
+interface EventFormState {
+  id: string;
+  titel: string;
+  datum: string;
+  endDatum: string;
+  kategorie: string;
+  status: string;
+  ort: string;
+  veranstalter: string;
+  countryCode: string;
+  website: string;
+}
+
+const EMPTY_FORM: EventFormState = {
+  id: '',
+  titel: '',
+  datum: '',
+  endDatum: '',
+  kategorie: 'party',
+  status: 'aktiv',
+  ort: '',
+  veranstalter: '',
+  countryCode: 'DE',
+  website: '',
+};
+
+async function fetchAdminJson<T>(url: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(url, {
+    ...init,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(init?.headers || {}),
+    },
+  });
+  const data = (await res.json().catch(() => null)) as { error?: string } | null;
+  if (!res.ok) {
+    const err = new Error(data?.error || `HTTP ${res.status}`) as Error & { status?: number };
+    err.status = res.status;
+    throw err;
+  }
+  return data as T;
+}
+
+export function AdminPage() {
+  const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
+  const [activeTab, setActiveTab] = useState<AdminTab>('submissions');
+
+  const [overview, setOverview] = useState<AdminOverviewPayload | null>(null);
+  const [authRequired, setAuthRequired] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [feedbackMsg, setFeedbackMsg] = useState<string | null>(null);
+
+  const [submissions, setSubmissions] = useState<SubmissionRecord[]>([]);
+  const [reviewNotes, setReviewNotes] = useState<Record<string, string>>({});
+
+  const [eventsQuery, setEventsQuery] = useState('');
+  const [events, setEvents] = useState<WcsEvent[]>([]);
+  const [eventsTotal, setEventsTotal] = useState(0);
+  const [eventsLoading, setEventsLoading] = useState(false);
+
+  const [formState, setFormState] = useState<EventFormState>(EMPTY_FORM);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    applyTheme(theme, true);
+  }, [theme]);
+
+  const loadOverviewAndQueue = useCallback(async () => {
+    setLoading(true);
+    setErrorMsg(null);
+    setAuthRequired(false);
+    try {
+      const ov = await fetchAdminJson<AdminOverviewPayload>('/api/admin/overview');
+      setOverview(ov);
+      const subs = await fetchAdminJson<{ ok: true; submissions: SubmissionRecord[] }>(
+        '/api/admin/submissions?status=pending',
+      );
+      setSubmissions(subs.submissions || []);
+    } catch (err) {
+      const status = (err as { status?: number }).status;
+      if (status === 401) {
+        setAuthRequired(true);
+      } else {
+        setErrorMsg(err instanceof Error ? err.message : 'Fehler beim Laden des Admin-Bereichs.');
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  const loadEvents = useCallback(async (query: string) => {
+    setEventsLoading(true);
+    setErrorMsg(null);
+    try {
+      const params = new URLSearchParams({ limit: '50' });
+      if (query.trim()) params.set('q', query.trim());
+      const data = await fetchAdminJson<{ ok: true; total: number; events: WcsEvent[] }>(
+        `/api/admin/events?${params.toString()}`,
+      );
+      setEvents(data.events || []);
+      setEventsTotal(data.total ?? 0);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Events konnten nicht geladen werden.');
+    } finally {
+      setEventsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadOverviewAndQueue();
+  }, [loadOverviewAndQueue]);
+
+  useEffect(() => {
+    if (activeTab === 'events' && overview) {
+      loadEvents(eventsQuery);
+    }
+  }, [activeTab, overview, loadEvents]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const handleSubmissionAction = async (id: string, action: 'approve' | 'reject') => {
+    setSaving(true);
+    setErrorMsg(null);
+    setFeedbackMsg(null);
+    try {
+      const res = await fetchAdminJson<{ ok: true; publishedEventId?: string }>(
+        '/api/admin/submissions',
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            id,
+            action,
+            reviewNote: reviewNotes[id] || '',
+          }),
+        },
+      );
+      setFeedbackMsg(
+        action === 'approve'
+          ? `Meldung freigegeben und in D1 veröffentlicht (${res.publishedEventId || id}).`
+          : `Meldung abgelehnt (${id}).`,
+      );
+      await loadOverviewAndQueue();
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? `Aktion fehlgeschlagen – bitte erneut versuchen: ${err.message}`
+          : 'Aktion fehlgeschlagen – bitte erneut versuchen.',
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSaveEvent = async (e: Event) => {
+    e.preventDefault();
+    setSaving(true);
+    setErrorMsg(null);
+    setFeedbackMsg(null);
+    try {
+      const isEdit = Boolean(formState.id.trim());
+      const res = await fetchAdminJson<{ ok: true; event: WcsEvent }>('/api/admin/events', {
+        method: isEdit ? 'PUT' : 'POST',
+        body: JSON.stringify(formState),
+      });
+      setFeedbackMsg(
+        isEdit
+          ? `Event aktualisiert: ${res.event.titel}`
+          : `Neues Event in D1 angelegt: ${res.event.titel}`,
+      );
+      setFormState(EMPTY_FORM);
+      await Promise.all([loadEvents(eventsQuery), loadOverviewAndQueue()]);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? `Speichern fehlgeschlagen – bitte erneut versuchen: ${err.message}`
+          : 'Speichern fehlgeschlagen – bitte erneut versuchen.',
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDeleteEvent = async (ev: WcsEvent) => {
+    if (!window.confirm(`Event „${ev.titel}“ wirklich dauerhaft aus D1 löschen?`)) return;
+    setSaving(true);
+    setErrorMsg(null);
+    setFeedbackMsg(null);
+    try {
+      await fetchAdminJson<{ ok: true }>(`/api/admin/events?id=${encodeURIComponent(ev.id)}`, {
+        method: 'DELETE',
+      });
+      setFeedbackMsg(`Event gelöscht: ${ev.titel}`);
+      await Promise.all([loadEvents(eventsQuery), loadOverviewAndQueue()]);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? `Löschen fehlgeschlagen – bitte erneut versuchen: ${err.message}`
+          : 'Löschen fehlgeschlagen – bitte erneut versuchen.',
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div class="min-h-screen flex flex-col bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-100">
+      <Header
+        theme={theme}
+        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+        onOpenSubmitModal={() => {}}
+        onOpenBpmModal={() => {}}
+        isSubpage
+      />
+
+      <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-2 text-xs font-semibold">
+              <a href="/" class="text-wcsNavy-600 dark:text-slate-400 hover:text-wcsPink-500">
+                Startseite
+              </a>
+              <span class="text-wcsNavy-400 dark:text-slate-600">/</span>
+              <span class="text-wcsPink-600 dark:text-wcsPink-400 font-bold">Admin</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-wcsNavy-200/80 dark:bg-slate-800 text-wcsNavy-700 dark:text-slate-300">
+                Intern · Cloudflare Access
+              </span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white">
+              Admin &amp; Freigabe (Cloudflare D1)
+            </h1>
+            {overview && (
+              <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
+                Angemeldet als <strong>{overview.adminEmail}</strong> ({overview.authMethod}) ·{' '}
+                <strong>{overview.eventCount}</strong> Events ·{' '}
+                <strong>{overview.pendingSubmissions}</strong> offene Meldungen ·{' '}
+                <strong>{overview.openWhatsappRequests}</strong> WhatsApp-Anfragen
+              </p>
+            )}
+          </div>
+          {overview && (
+            <button
+              type="button"
+              onClick={loadOverviewAndQueue}
+              class="self-start sm:self-auto px-3.5 py-2 rounded-xl text-xs font-bold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500 transition-colors"
+            >
+              Aktualisieren
+            </button>
+          )}
+        </div>
+
+        {feedbackMsg && (
+          <div class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200 px-4 py-3 text-sm font-medium">
+            {feedbackMsg}
+          </div>
+        )}
+
+        {errorMsg && (
+          <div class="rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-800 dark:text-rose-200 px-4 py-3 text-sm flex flex-wrap items-center justify-between gap-3">
+            <span>{errorMsg}</span>
+            <button
+              type="button"
+              onClick={loadOverviewAndQueue}
+              class="px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold hover:bg-rose-700"
+            >
+              Erneut versuchen
+            </button>
+          </div>
+        )}
+
+        {loading && (
+          <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 p-8 text-center text-sm text-wcsNavy-600 dark:text-slate-400">
+            Prüfe Anmeldung &amp; lade Daten aus Cloudflare D1…
+          </div>
+        )}
+
+        {!loading && authRequired && (
+          <section class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-amber-500/40 p-6 sm:p-8 space-y-3">
+            <h2 class="text-lg font-bold text-wcsNavy-900 dark:text-white">
+              Anmeldung über Cloudflare Access erforderlich
+            </h2>
+            <p class="text-sm text-wcsNavy-700 dark:text-slate-300 leading-relaxed">
+              Die Admin-API (<code>/api/admin/*</code>) ist standardmäßig gesperrt (fail-closed, HTTP 401).
+              Bitte richte im Cloudflare-Dashboard unter <strong>Zero Trust → Access → Applications</strong> eine
+              Anwendung für <code>sugarpush.dance/admin*</code> und <code>sugarpush.dance/api/admin/*</code> ein
+              (Free Plan bis 50 Nutzer, Login per E-Mail-Einmalcode oder Google-Account).
+            </p>
+            <button
+              type="button"
+              onClick={loadOverviewAndQueue}
+              class="px-4 py-2 rounded-xl text-xs font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white"
+            >
+              Erneut prüfen
+            </button>
+          </section>
+        )}
+
+        {!loading && overview && (
+          <>
+            <div class="flex gap-2 border-b border-wcsNavy-200 dark:border-slate-700 pb-3">
+              <button
+                type="button"
+                onClick={() => setActiveTab('submissions')}
+                class={`px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
+                  activeTab === 'submissions'
+                    ? 'bg-wcsPink-500 text-white'
+                    : 'bg-wcsNavy-50 dark:bg-wcsNavy-800 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700'
+                }`}
+              >
+                Freigabe-Warteschlange ({overview.pendingSubmissions})
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('events')}
+                class={`px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
+                  activeTab === 'events'
+                    ? 'bg-wcsPink-500 text-white'
+                    : 'bg-wcsNavy-50 dark:bg-wcsNavy-800 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700'
+                }`}
+              >
+                Events verwalten ({overview.eventCount})
+              </button>
+            </div>
+
+            {activeTab === 'submissions' && (
+              <section class="space-y-4">
+                {submissions.length === 0 ? (
+                  <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 p-8 text-center text-sm text-wcsNavy-600 dark:text-slate-400">
+                    Aktuell keine offenen Event-Meldungen in der D1-Warteschlange.
+                  </div>
+                ) : (
+                  submissions.map((sub) => (
+                    <article
+                      key={sub.id}
+                      class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 p-5 space-y-3"
+                    >
+                      <div class="flex flex-wrap items-start justify-between gap-2">
+                        <div>
+                          <h3 class="text-base font-bold text-wcsNavy-900 dark:text-white">{sub.titel}</h3>
+                          <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
+                            {sub.datum || 'ohne Datum'} {sub.endDatum ? `– ${sub.endDatum}` : ''} · {sub.ort || 'ohne Ort'} ·{' '}
+                            {sub.veranstalter || 'unbekannt'}
+                          </p>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300">
+                          {sub.id}
+                        </span>
+                      </div>
+                      <input
+                        type="text"
+                        placeholder="Optionale Prüfnotiz…"
+                        value={reviewNotes[sub.id] || ''}
+                        onInput={(e) =>
+                          setReviewNotes((prev) => ({
+                            ...prev,
+                            [sub.id]: (e.currentTarget as HTMLInputElement).value,
+                          }))
+                        }
+                        class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
+                      />
+                      <div class="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          disabled={saving}
+                          onClick={() => handleSubmissionAction(sub.id, 'approve')}
+                          class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-50"
+                        >
+                          Freigeben &amp; veröffentlichen
+                        </button>
+                        <button
+                          type="button"
+                          disabled={saving}
+                          onClick={() => handleSubmissionAction(sub.id, 'reject')}
+                          class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600/10 hover:bg-rose-600/20 text-rose-700 dark:text-rose-300 border border-rose-500/30 disabled:opacity-50"
+                        >
+                          Ablehnen
+                        </button>
+                      </div>
+                    </article>
+                  ))
+                )}
+              </section>
+            )}
+
+            {activeTab === 'events' && (
+              <section class="grid lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 space-y-4">
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      loadEvents(eventsQuery);
+                    }}
+                    class="flex gap-2"
+                  >
+                    <input
+                      type="search"
+                      placeholder="Events in D1 durchsuchen (Titel, Ort, Veranstalter)…"
+                      value={eventsQuery}
+                      onInput={(e) => setEventsQuery((e.currentTarget as HTMLInputElement).value)}
+                      class="flex-1 px-3.5 py-2 rounded-xl text-sm bg-white dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700"
+                    />
+                    <button
+                      type="submit"
+                      class="px-4 py-2 rounded-xl text-xs font-bold bg-wcsNavy-800 dark:bg-slate-700 text-white"
+                    >
+                      Suchen
+                    </button>
+                  </form>
+
+                  <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
+                    {eventsLoading ? 'Lade…' : `${events.length} von ${eventsTotal} Treffern angezeigt`}
+                  </p>
+
+                  <div class="space-y-2.5">
+                    {events.map((ev) => (
+                      <div
+                        key={ev.id}
+                        class="rounded-xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 p-4 flex flex-wrap items-center justify-between gap-3"
+                      >
+                        <div class="min-w-0">
+                          <p class="text-sm font-bold text-wcsNavy-900 dark:text-white truncate">{ev.titel}</p>
+                          <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
+                            {ev.datum || 'laufend'} · {ev.kategorie} · {ev.countryCode || '—'} · {ev.ort || 'ohne Ort'}
+                          </p>
+                        </div>
+                        <div class="flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setFormState({
+                                id: ev.id,
+                                titel: ev.titel,
+                                datum: ev.datum || '',
+                                endDatum: ev.endDatum || '',
+                                kategorie: ev.kategorie || 'party',
+                                status: ev.status || 'aktiv',
+                                ort: ev.ort || '',
+                                veranstalter: ev.veranstalter || '',
+                                countryCode: ev.countryCode || 'DE',
+                                website: ev.website || '',
+                              })
+                            }
+                            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500"
+                          >
+                            Bearbeiten
+                          </button>
+                          <button
+                            type="button"
+                            disabled={saving}
+                            onClick={() => handleDeleteEvent(ev)}
+                            class="px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 disabled:opacity-50"
+                          >
+                            Löschen
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <form
+                  onSubmit={handleSaveEvent}
+                  class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 p-5 space-y-3 h-fit"
+                >
+                  <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-bold text-wcsNavy-900 dark:text-white">
+                      {formState.id ? 'Event bearbeiten' : 'Neues Event anlegen'}
+                    </h2>
+                    {formState.id && (
+                      <button
+                        type="button"
+                        onClick={() => setFormState(EMPTY_FORM)}
+                        class="text-xs text-wcsPink-600 dark:text-wcsPink-400 font-semibold"
+                      >
+                        Abbrechen
+                      </button>
+                    )}
+                  </div>
+                  <input
+                    required
+                    type="text"
+                    placeholder="Titel *"
+                    value={formState.titel}
+                    onInput={(e) => setFormState((s) => ({ ...s, titel: (e.currentTarget as HTMLInputElement).value }))}
+                    class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
+                  />
+                  <div class="grid grid-cols-2 gap-2">
+                    <input
+                      type="text"
+                      placeholder="Datum (YYYY-MM-DD)"
+                      value={formState.datum}
+                      onInput={(e) => setFormState((s) => ({ ...s, datum: (e.currentTarget as HTMLInputElement).value }))}
+                      class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Enddatum"
+                      value={formState.endDatum}
+                      onInput={(e) =>
+                        setFormState((s) => ({ ...s, endDatum: (e.currentTarget as HTMLInputElement).value }))
+                      }
+                      class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
+                    />
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <select
+                      value={formState.kategorie}
+                      onChange={(e) =>
+                        setFormState((s) => ({ ...s, kategorie: (e.currentTarget as HTMLSelectElement).value }))
+                      }
+                      class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
+                    >
+                      <option value="party">party</option>
+                      <option value="kurs">kurs</option>
+                      <option value="workshop">workshop</option>
+                      <option value="festival">festival</option>
+                      <option value="sonstiges">sonstiges</option>
+                    </select>
+                    <select
+                      value={formState.status}
+                      onChange={(e) =>
+                        setFormState((s) => ({ ...s, status: (e.currentTarget as HTMLSelectElement).value }))
+                      }
+                      class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
+                    >
+                      <option value="aktiv">aktiv</option>
+                      <option value="manuell">manuell</option>
+                      <option value="prüfen">prüfen</option>
+                      <option value="archiv">archiv</option>
+                      <option value="noinfo">noinfo</option>
+                    </select>
+                  </div>
+                  <input
+                    type="text"
+                    placeholder="Ort"
+                    value={formState.ort}
+                    onInput={(e) => setFormState((s) => ({ ...s, ort: (e.currentTarget as HTMLInputElement).value }))}
+                    class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Veranstalter"
+                    value={formState.veranstalter}
+                    onInput={(e) =>
+                      setFormState((s) => ({ ...s, veranstalter: (e.currentTarget as HTMLInputElement).value }))
+                    }
+                    class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
+                  />
+                  <div class="grid grid-cols-3 gap-2">
+                    <input
+                      type="text"
+                      placeholder="Land (DE)"
+                      value={formState.countryCode}
+                      onInput={(e) =>
+                        setFormState((s) => ({ ...s, countryCode: (e.currentTarget as HTMLInputElement).value }))
+                      }
+                      class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
+                    />
+                    <input
+                      type="url"
+                      placeholder="Website URL"
+                      value={formState.website}
+                      onInput={(e) =>
+                        setFormState((s) => ({ ...s, website: (e.currentTarget as HTMLInputElement).value }))
+                      }
+                      class="col-span-2 w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={saving}
+                    class="w-full px-4 py-2.5 rounded-xl text-xs font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white disabled:opacity-50"
+                  >
+                    {saving ? 'Speichere…' : formState.id ? 'Änderungen speichern' : 'Event in D1 speichern'}
+                  </button>
+                </form>
+              </section>
+            )}
+          </>
+        )}
+      </main>
+
+      <Footer />
+    </div>
+  );
+}

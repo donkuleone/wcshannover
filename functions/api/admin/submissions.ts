@@ -1,0 +1,160 @@
+/**
+ * GET / POST /api/admin/submissions
+ * Geschützte Freigabe-Warteschlange für eingegangene Event-Meldungen.
+ * POST: { id, action: "approve" | "reject", reviewNote?, eventOverrides? }
+ */
+import { buildUpsertEventQuery, getCorsHeaders } from '../../../src/lib/d1.ts';
+import {
+  normalizeAdminEventInput,
+  parseSubmissionRow,
+  validateSubmissionAction,
+} from '../../../src/lib/d1Admin.ts';
+import {
+  jsonResponse,
+  missingDbResponse,
+  requireAdmin,
+  type PagesFunctionContext,
+} from '../_types.ts';
+
+const ADMIN_CORS = (origin: string | null) => ({
+  ...getCorsHeaders(origin),
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+});
+
+export function onRequestOptions(context: PagesFunctionContext): Response {
+  return new Response(null, { status: 204, headers: ADMIN_CORS(context.request.headers.get('Origin')) });
+}
+
+export async function onRequestGet(context: PagesFunctionContext): Promise<Response> {
+  const corsHeaders = ADMIN_CORS(context.request.headers.get('Origin'));
+  const auth = requireAdmin(context, corsHeaders);
+  if (!auth.ok) return auth.response;
+
+  const db = context.env.DB;
+  if (!db) return missingDbResponse(corsHeaders);
+
+  try {
+    const url = new URL(context.request.url);
+    const statusParam = String(url.searchParams.get('status') || 'pending').toLowerCase();
+
+    const stmt =
+      statusParam === 'all'
+        ? db.prepare('SELECT * FROM submissions ORDER BY submitted_at DESC LIMIT 200;')
+        : db
+            .prepare('SELECT * FROM submissions WHERE status = ? ORDER BY submitted_at DESC LIMIT 200;')
+            .bind(statusParam === 'approved' || statusParam === 'rejected' ? statusParam : 'pending');
+
+    const result = await stmt.all<Record<string, unknown>>();
+    const submissions = (result.results || []).map((row) => parseSubmissionRow(row));
+
+    return jsonResponse(
+      { ok: true, count: submissions.length, submissions },
+      200,
+      corsHeaders,
+      'no-store',
+    );
+  } catch (err) {
+    return jsonResponse(
+      { ok: false, error: err instanceof Error ? err.message : 'Unexpected D1 error' },
+      500,
+      corsHeaders,
+    );
+  }
+}
+
+export async function onRequestPost(context: PagesFunctionContext): Promise<Response> {
+  const corsHeaders = ADMIN_CORS(context.request.headers.get('Origin'));
+  const auth = requireAdmin(context, corsHeaders);
+  if (!auth.ok) return auth.response;
+
+  const db = context.env.DB;
+  if (!db) return missingDbResponse(corsHeaders);
+
+  let body: Record<string, unknown>;
+  try {
+    body = (await context.request.json()) as Record<string, unknown>;
+  } catch {
+    return jsonResponse({ ok: false, error: 'Ungültiges JSON im Request-Body.' }, 400, corsHeaders);
+  }
+
+  const id = String(body.id || '').trim();
+  const action = validateSubmissionAction(body.action);
+  const reviewNote = String(body.reviewNote || '').trim();
+  if (!id || !action) {
+    return jsonResponse(
+      { ok: false, error: 'Felder "id" und "action" ("approve" | "reject") sind erforderlich.' },
+      400,
+      corsHeaders,
+    );
+  }
+
+  try {
+    const existingRow = await db
+      .prepare('SELECT * FROM submissions WHERE id = ? LIMIT 1;')
+      .bind(id)
+      .first<Record<string, unknown>>();
+
+    if (!existingRow) {
+      return jsonResponse({ ok: false, error: `Meldung "${id}" nicht gefunden.` }, 404, corsHeaders);
+    }
+
+    const submission = parseSubmissionRow(existingRow);
+    const nowIso = new Date().toISOString();
+
+    if (action === 'reject') {
+      await db
+        .prepare(
+          "UPDATE submissions SET status = 'rejected', reviewed_at = ?, reviewed_by = ?, review_note = ? WHERE id = ?;",
+        )
+        .bind(nowIso, auth.identity.email, reviewNote, id)
+        .run();
+
+      return jsonResponse({ ok: true, id, status: 'rejected' }, 200, corsHeaders, 'no-store');
+    }
+
+    // action === 'approve': Meldung normalisieren und direkt in `events` übernehmen
+    const overrides =
+      body.eventOverrides && typeof body.eventOverrides === 'object' && !Array.isArray(body.eventOverrides)
+        ? (body.eventOverrides as Record<string, unknown>)
+        : {};
+
+    const normalized = normalizeAdminEventInput({
+      ...submission.payload,
+      titel: overrides.titel ?? submission.titel,
+      datum: overrides.datum ?? submission.datum,
+      endDatum: overrides.endDatum ?? submission.endDatum,
+      ort: overrides.ort ?? submission.ort,
+      veranstalter: overrides.veranstalter ?? submission.veranstalter,
+      ...overrides,
+      status: 'aktiv',
+    });
+
+    if (!normalized.ok) {
+      return jsonResponse({ ok: false, error: normalized.error }, 400, corsHeaders);
+    }
+
+    const { sql, params } = buildUpsertEventQuery(normalized.row);
+    await db.prepare(sql).bind(...params).run();
+
+    await db
+      .prepare(
+        "UPDATE submissions SET status = 'approved', reviewed_at = ?, reviewed_by = ?, review_note = ?, published_event_id = ? WHERE id = ?;",
+      )
+      .bind(nowIso, auth.identity.email, reviewNote, normalized.row.id, id)
+      .run();
+
+    return jsonResponse(
+      { ok: true, id, status: 'approved', publishedEventId: normalized.row.id },
+      200,
+      corsHeaders,
+      'no-store',
+    );
+  } catch (err) {
+    return jsonResponse(
+      { ok: false, error: err instanceof Error ? err.message : 'Fehler bei Freigabe in D1.' },
+      500,
+      corsHeaders,
+    );
+  }
+}

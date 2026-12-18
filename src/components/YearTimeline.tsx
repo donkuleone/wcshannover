@@ -107,6 +107,7 @@ export function YearTimeline({
   defaultIncludeRecurring = false,
 }: YearTimelineProps) {
   const [selectedYear, setSelectedYear] = useState<number | 'all'>('all');
+  const [selectedMonth, setSelectedMonth] = useState<string | 'all'>('all');
   const [onlyConflicts, setOnlyConflicts] = useState(false);
   const [includeRecurring, setIncludeRecurring] = useState(defaultIncludeRecurring);
   const effectiveIncludeRecurring = showRecurringToggle
@@ -178,14 +179,38 @@ export function YearTimeline({
       .filter((g): g is NonNullable<typeof g> => g !== null);
   }, [allMonthGroups, effectiveOnlyConflicts]);
 
+  const effectiveMonth = useMemo<string | 'all'>(() => {
+    if (selectedMonth === 'all') return 'all';
+    return monthGroups.some((g) => g.monthKey === selectedMonth) ? selectedMonth : 'all';
+  }, [selectedMonth, monthGroups]);
+
+  useEffect(() => {
+    if (!loading && selectedMonth !== 'all' && effectiveMonth === 'all') {
+      setSelectedMonth('all');
+    }
+  }, [loading, selectedMonth, effectiveMonth]);
+
+  const visibleMonthGroups = useMemo(
+    () =>
+      effectiveMonth === 'all'
+        ? monthGroups
+        : monthGroups.filter((g) => g.monthKey === effectiveMonth),
+    [monthGroups, effectiveMonth],
+  );
+
+  const activeMonthGroup = effectiveMonth === 'all' ? null : (visibleMonthGroups[0] ?? null);
+
   const displayedItemCount = useMemo(
-    () => monthGroups.reduce((sum, g) => sum + g.items.length, 0),
-    [monthGroups],
+    () => visibleMonthGroups.reduce((sum, g) => sum + g.items.length, 0),
+    [visibleMonthGroups],
   );
 
   const showCountryFlags = useMemo(
-    () => monthGroups.some((g) => g.items.some((item) => item.countryCode.toUpperCase() !== 'DE')),
-    [monthGroups],
+    () =>
+      visibleMonthGroups.some((g) =>
+        g.items.some((item) => item.countryCode.toUpperCase() !== 'DE'),
+      ),
+    [visibleMonthGroups],
   );
 
   const conflictMonthCount = useMemo(
@@ -246,11 +271,25 @@ export function YearTimeline({
             <span id="timeline-result-summary" class="font-extrabold text-wcsNavy-900 dark:text-white">
               {loading
                 ? 'Lade...'
-                : `${displayedItemCount} ${
-                    displayedItemCount === 1 ? 'Termin' : 'Termine'
-                  } in ${monthGroups.length} ${monthGroups.length === 1 ? 'Monat' : 'Monaten'}`}
+                : activeMonthGroup
+                  ? `${displayedItemCount} ${
+                      displayedItemCount === 1 ? 'Termin' : 'Termine'
+                    } im ${activeMonthGroup.label}`
+                  : `${displayedItemCount} ${
+                      displayedItemCount === 1 ? 'Termin' : 'Termine'
+                    } in ${visibleMonthGroups.length} ${
+                      visibleMonthGroups.length === 1 ? 'Monat' : 'Monaten'
+                    }`}
             </span>
-            {!loading && conflictMonthCount > 0 && !effectiveOnlyConflicts && (
+            {!loading && !effectiveOnlyConflicts && activeMonthGroup && activeMonthGroup.conflictCount > 0 && (
+              <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 dark:text-amber-300">
+                <span>
+                  {activeMonthGroup.conflictCount}{' '}
+                  {activeMonthGroup.conflictCount === 1 ? 'Termin' : 'Termine'} mit Überschneidung
+                </span>
+              </span>
+            )}
+            {!loading && !effectiveOnlyConflicts && !activeMonthGroup && conflictMonthCount > 0 && (
               <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 dark:text-amber-300">
                 <span>
                   Überschneidungen in {conflictMonthCount}{' '}
@@ -369,39 +408,68 @@ export function YearTimeline({
           </div>
         </div>
 
-        {/* Monats-Sprungmarken */}
+        {/* Monats-Filter */}
         {!loading && monthGroups.length > 1 && (
-          <nav
-            aria-label="Monate direkt anspringen"
+          <div
+            id="timeline-month-control"
+            role="group"
+            aria-label="Monat filtern"
             class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-wcsNavy-200/70 dark:border-slate-700/70"
           >
+            <button
+              type="button"
+              data-timeline-month-filter="all"
+              aria-pressed={effectiveMonth === 'all'}
+              onClick={() => {
+                scrollTimelineIntoViewIfStuck();
+                setSelectedMonth('all');
+                trackUmamiEvent('Timeline: Monat', { monat: 'all' });
+              }}
+              class={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
+                effectiveMonth === 'all'
+                  ? 'bg-wcsPink-500 text-white border-wcsPink-500 shadow-xs'
+                  : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400'
+              }`}
+            >
+              <span>Alle Monate</span>
+            </button>
             {monthGroups.map((group) => {
               const hasConflicts = group.conflictCount > 0;
+              const isActive = effectiveMonth === group.monthKey;
               return (
-                <a
+                <button
                   key={group.monthKey}
-                  href={`#timeline-month-${group.monthKey}`}
+                  type="button"
+                  data-timeline-month-filter={group.monthKey}
                   data-month-has-conflicts={hasConflicts ? 'true' : 'false'}
+                  aria-pressed={isActive}
                   title={
                     hasConflicts
                       ? `${group.label}: ${group.conflictCount} Termine mit Überschneidung`
                       : group.label
                   }
-                  onClick={() =>
-                    trackUmamiEvent('Timeline: Monat-Sprung', { monat: group.monthKey })
-                  }
-                  class={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors ${
-                    hasConflicts
-                      ? 'bg-amber-500/15 dark:bg-amber-400/15 border-amber-500/45 dark:border-amber-400/40 text-amber-900 dark:text-amber-200 hover:border-amber-500 hover:bg-amber-500/25 dark:hover:bg-amber-400/25'
-                      : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400'
+                  onClick={() => {
+                    scrollTimelineIntoViewIfStuck();
+                    const next = isActive ? 'all' : group.monthKey;
+                    setSelectedMonth(next);
+                    trackUmamiEvent('Timeline: Monat', { monat: next });
+                  }}
+                  class={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
+                    isActive
+                      ? hasConflicts
+                        ? 'bg-amber-500 text-white border-amber-500 shadow-xs'
+                        : 'bg-wcsPink-500 text-white border-wcsPink-500 shadow-xs'
+                      : hasConflicts
+                        ? 'bg-amber-500/15 dark:bg-amber-400/15 border-amber-500/45 dark:border-amber-400/40 text-amber-900 dark:text-amber-200 hover:border-amber-500 hover:bg-amber-500/25 dark:hover:bg-amber-400/25'
+                        : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400'
                   }`}
                 >
                   <span>{group.shortLabel}</span>
-                  <span class="opacity-65">({group.items.length})</span>
-                </a>
+                  <span class={isActive ? 'opacity-90' : 'opacity-65'}>({group.items.length})</span>
+                </button>
               );
             })}
-          </nav>
+          </div>
         )}
       </div>
 
@@ -410,7 +478,7 @@ export function YearTimeline({
         <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-8 text-center text-sm text-wcsNavy-500 dark:text-slate-400">
           Lade...
         </div>
-      ) : monthGroups.length === 0 ? (
+      ) : visibleMonthGroups.length === 0 ? (
         <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-8 text-center space-y-2">
           <p class="text-sm font-bold text-wcsNavy-900 dark:text-white">
             Keine datierten Termine für diese Filterauswahl gefunden.
@@ -424,6 +492,7 @@ export function YearTimeline({
                 type="button"
                 onClick={() => {
                   setSelectedYear('all');
+                  setSelectedMonth('all');
                   setOnlyConflicts(false);
                   onResetFilters();
                 }}
@@ -436,7 +505,7 @@ export function YearTimeline({
         </div>
       ) : (
         <div class="space-y-6">
-          {monthGroups.map((group) => (
+          {visibleMonthGroups.map((group) => (
             <section
               key={group.monthKey}
               id={`timeline-month-${group.monthKey}`}

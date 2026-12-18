@@ -831,6 +831,26 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await page.locator('#planner-wsdc-control [data-planner-wsdc="eu"]').click();
     const euEventCount = await page.locator('[data-timeline-event-id]').count();
     expect(euEventCount).toBeGreaterThan(dachEventCount);
+
+    // Monats-Filter: Klick auf Monats-Pill filtert auf genau diesen Monat, erneuter Klick zeigt wieder alle
+    const totalTimelineMonths = await page.locator('[data-timeline-month]').count();
+    expect(totalTimelineMonths).toBeGreaterThan(1);
+    const firstMonthPill = page
+      .locator('#timeline-month-control [data-timeline-month-filter]:not([data-timeline-month-filter="all"])')
+      .first();
+    const firstMonthKey = await firstMonthPill.getAttribute('data-timeline-month-filter');
+    expect(firstMonthKey).toBeTruthy();
+    await firstMonthPill.click();
+    await expect(firstMonthPill).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-timeline-month]')).toHaveCount(1);
+    await expect(page.locator(`[data-timeline-month="${firstMonthKey}"]`)).toBeVisible();
+    await expect(page.locator('#timeline-result-summary')).toContainText(' im ');
+    await firstMonthPill.click();
+    await expect(
+      page.locator('#timeline-month-control [data-timeline-month-filter="all"]'),
+    ).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-timeline-month]')).toHaveCount(totalTimelineMonths);
+
     await page.locator('#planner-city-filter').click();
     const euCityOptions = await page.locator('#planner-city-filter-listbox [role="option"]').count();
     expect(euCityOptions).toBeGreaterThan(dachCityOptions);

@@ -1,0 +1,14 @@
+# Cloudflare Pages & D1 Konfiguration (Vorlage für Sugar Push Hybrid-Betrieb)
+# Vor dem ersten Live-Deploy im Cloudflare-Dashboard:
+#   1. D1-Datenbank anlegen (z. B. "sugarpush-events", Free Tier 0 €)
+#   2. Die erhaltene UUID unten bei database_id eintragen (oder nur im Pages-Dashboard binden)
+
+name = "sugarpush"
+compatibility_date = "2026-01-01"
+pages_build_output_dir = "dist-sugarpush"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sugarpush-events"
+# Platzhalter ersetzen, sobald die D1-Datenbank in Cloudflare angelegt wurde:
+database_id = "00000000-0000-0000-0000-000000000000"

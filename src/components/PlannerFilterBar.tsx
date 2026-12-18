@@ -184,11 +184,11 @@ export function PlannerFilterBar({
   return (
     <div
       id="planner-filter-bar"
-      class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-4 sm:p-5 shadow-sm space-y-3.5"
+      class="border-t-2 border-t-wcsNavy-300 dark:border-t-slate-600 border-b border-b-wcsNavy-200 dark:border-b-slate-700/80 bg-wcsNavy-50/90 dark:bg-wcsNavy-800/85 px-4 sm:px-5 py-3.5 sm:py-4 space-y-3"
     >
       {/* Zeile 1: Kategorie-Mehrfachauswahl */}
       <div class="flex flex-wrap items-center gap-2">
-        <span class="text-[11px] font-bold uppercase tracking-wide text-wcsNavy-500 dark:text-slate-400 mr-1">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-wcsNavy-500 dark:text-slate-400 mr-1">
           Kategorien
         </span>
         <div
@@ -202,10 +202,10 @@ export function PlannerFilterBar({
             data-planner-category="all"
             aria-pressed={isAllCategories}
             onClick={() => handleCategoryClick('all')}
-            class={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+            class={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold border transition-colors cursor-pointer ${
               isAllCategories
-                ? 'bg-wcsNavy-900 dark:bg-white text-white dark:text-wcsNavy-900 border-wcsNavy-900 dark:border-white shadow-xs'
-                : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-700 dark:text-slate-300 border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500'
+                ? 'bg-wcsNavy-900 dark:bg-white text-white dark:text-wcsNavy-900 border-wcsNavy-900 dark:border-white'
+                : 'bg-wcsNavy-100/90 dark:bg-wcsNavy-900 text-wcsNavy-700 dark:text-slate-300 border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500'
             }`}
           >
             <span>Alle Kategorien</span>
@@ -218,10 +218,10 @@ export function PlannerFilterBar({
             aria-pressed={isNoKurs}
             onClick={() => handleCategoryClick('no-kurs')}
             title="Partys, Workshops und Sonstiges ohne regelmäßige Kurse"
-            class={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+            class={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold border transition-colors cursor-pointer ${
               isNoKurs
-                ? 'bg-wcsNavy-900 dark:bg-white text-white dark:text-wcsNavy-900 border-wcsNavy-900 dark:border-white shadow-xs'
-                : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-700 dark:text-slate-300 border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500'
+                ? 'bg-wcsNavy-900 dark:bg-white text-white dark:text-wcsNavy-900 border-wcsNavy-900 dark:border-white'
+                : 'bg-wcsNavy-100/90 dark:bg-wcsNavy-900 text-wcsNavy-700 dark:text-slate-300 border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500'
             }`}
           >
             <span>Keine Kurse</span>
@@ -238,10 +238,10 @@ export function PlannerFilterBar({
                 data-planner-category={cat.key}
                 aria-pressed={active}
                 onClick={() => handleCategoryClick(cat.key)}
-                class={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                class={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold border transition-colors cursor-pointer ${
                   active
                     ? cat.activeClass
-                    : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-700 dark:text-slate-300 border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500'
+                    : 'bg-wcsNavy-100/90 dark:bg-wcsNavy-900 text-wcsNavy-700 dark:text-slate-300 border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500'
                 }`}
               >
                 <span
@@ -260,8 +260,8 @@ export function PlannerFilterBar({
       </div>
 
       {/* Zeile 2: Quellen-Schalter (Regional inkl. Standort · Pro-Events · WSDC) */}
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-2.5 pt-2.5 border-t border-wcsNavy-200/70 dark:border-slate-700/70">
-        {/* Regional: Standort-Auswahl + Aus / Lokal / 20 km / 50 km / 100 km / Alle */}
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2.5 pt-2.5 border-t border-wcsNavy-200/80 dark:border-slate-700/75">
+        {/* Regional: Standort-Auswahl + Aus / Lokal / 50 km / 100 km / Region / Alle */}
         <div class="flex flex-wrap items-center gap-2">
           <span class="text-xs font-bold text-wcsNavy-700 dark:text-slate-200">Regional</span>
           <label for="planner-home-city" class="sr-only">
@@ -275,13 +275,21 @@ export function PlannerFilterBar({
               disabled={locating}
               aria-label="Nächstgelegene Stadt per Standort ermitteln"
               title="Nächstgelegene Stadt automatisch ermitteln (lokal im Browser)"
-              class={`p-1.5 rounded-lg text-sm leading-none transition-colors cursor-pointer ${
-                locating
-                  ? 'animate-pulse opacity-60'
-                  : 'hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
+              class={`p-1.5 rounded-md border border-wcsNavy-200 dark:border-slate-700 bg-wcsNavy-100/90 dark:bg-wcsNavy-900 text-wcsNavy-600 dark:text-slate-300 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors cursor-pointer ${
+                locating ? 'animate-pulse opacity-60' : ''
               }`}
             >
-              📍
+              <svg
+                class="w-3.5 h-3.5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="4" />
+                <path stroke-linecap="round" d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+              </svg>
             </button>
             <SearchableCityCombobox
               id="planner-home-city"
@@ -306,7 +314,7 @@ export function PlannerFilterBar({
             id="planner-regional-control"
             role="group"
             aria-label="Regionale Events nach Umkreis wählen"
-            class="inline-flex flex-wrap items-center rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 p-0.5 gap-0.5"
+            class="inline-flex flex-wrap items-center rounded-md bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 p-0.5 gap-0.5"
           >
             {REGIONAL_SCOPES.map((opt) => {
               const active = state.regionalScope === opt.value;
@@ -321,11 +329,11 @@ export function PlannerFilterBar({
                     onUpdateState({ regionalScope: opt.value });
                     trackUmamiEvent('Planer: Regional', { bereich: opt.value });
                   }}
-                  class={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                  class={`px-2 py-1 rounded text-[11px] font-bold transition-colors cursor-pointer ${
                     active
                       ? opt.value === 'off'
-                        ? 'bg-wcsNavy-700 dark:bg-slate-600 text-white shadow-xs'
-                        : 'bg-wcsPink-500 text-white shadow-xs'
+                        ? 'bg-wcsNavy-700 dark:bg-slate-600 text-white'
+                        : 'bg-wcsPink-500 text-white'
                       : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
                   }`}
                 >
@@ -343,7 +351,7 @@ export function PlannerFilterBar({
             id="planner-pro-control"
             role="group"
             aria-label="Pro-Events nach Region wählen"
-            class="inline-flex items-center rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 p-0.5 gap-0.5"
+            class="inline-flex items-center rounded-md bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 p-0.5 gap-0.5"
           >
             {PRO_SCOPES.map((opt) => {
               const active = state.proScope === opt.value;
@@ -357,11 +365,11 @@ export function PlannerFilterBar({
                     onUpdateState({ proScope: opt.value });
                     trackUmamiEvent('Planer: Pro-Events', { bereich: opt.value });
                   }}
-                  class={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                  class={`px-2 py-1 rounded text-[11px] font-bold transition-colors cursor-pointer ${
                     active
                       ? opt.value === 'off'
-                        ? 'bg-wcsNavy-700 dark:bg-slate-600 text-white shadow-xs'
-                        : 'bg-teal-600 text-white shadow-xs'
+                        ? 'bg-wcsNavy-700 dark:bg-slate-600 text-white'
+                        : 'bg-teal-600 text-white'
                       : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
                   }`}
                 >
@@ -379,7 +387,7 @@ export function PlannerFilterBar({
             id="planner-wsdc-control"
             role="group"
             aria-label="WSDC-Festivals nach Region wählen"
-            class="inline-flex flex-wrap items-center rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 p-0.5 gap-0.5"
+            class="inline-flex flex-wrap items-center rounded-md bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 p-0.5 gap-0.5"
           >
             {WSDC_SCOPES.map((opt) => {
               const active = state.wsdcScope === opt.value;
@@ -393,11 +401,11 @@ export function PlannerFilterBar({
                     onUpdateState({ wsdcScope: opt.value });
                     trackUmamiEvent('Planer: WSDC', { bereich: opt.value });
                   }}
-                  class={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                  class={`px-2 py-1 rounded text-[11px] font-bold transition-colors cursor-pointer ${
                     active
                       ? opt.value === 'off'
-                        ? 'bg-wcsNavy-700 dark:bg-slate-600 text-white shadow-xs'
-                        : 'bg-violet-600 text-white shadow-xs'
+                        ? 'bg-wcsNavy-700 dark:bg-slate-600 text-white'
+                        : 'bg-violet-600 text-white'
                       : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
                   }`}
                 >
@@ -410,14 +418,14 @@ export function PlannerFilterBar({
       </div>
 
       {noSourceActive && (
-        <div class="rounded-xl bg-amber-500/10 border border-amber-500/30 px-3 py-2 text-xs text-amber-800 dark:text-amber-300">
+        <div class="border-l-[3px] border-l-amber-500 bg-amber-500/10 pl-3 pr-2 py-1.5 text-xs text-amber-800 dark:text-amber-300">
           Alle drei Bereiche (Regional, Pro-Events und WSDC) sind aktuell ausgeschaltet – schalte
           mindestens einen Bereich ein, um Termine zu sehen.
         </div>
       )}
 
       {/* Zeile 3: Einheitliches Städte-Dropdown, globaler Umkreis, Veranstalter, Suche & Reset */}
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 pt-2.5 border-t border-wcsNavy-200/70 dark:border-slate-700/70">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 pt-2.5 border-t border-wcsNavy-200/80 dark:border-slate-700/75">
         {/* Einheitliche durchsuchbare Städte-Combobox */}
         <div class="lg:col-span-3">
           <label for="planner-city-filter" class="sr-only">
@@ -454,7 +462,7 @@ export function PlannerFilterBar({
               onUpdateState({ maxRadius: val === 'all' ? null : Number(val) });
               trackUmamiEvent('Planer: Umkreis', { km: val });
             }}
-            class="w-full rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 px-3 py-2 text-xs font-semibold text-wcsNavy-900 dark:text-slate-100 focus:outline-none focus:border-wcsPink-500"
+            class="w-full rounded-md bg-wcsNavy-100/90 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 px-3 py-1.5 text-xs font-semibold text-wcsNavy-900 dark:text-slate-100 focus:outline-none focus:border-wcsPink-500"
           >
             <option value="all">Alle Entfernungen</option>
             {RADIUS_OPTIONS.map((km) => (
@@ -480,7 +488,7 @@ export function PlannerFilterBar({
               onUpdateState({ club: val });
               trackUmamiEvent('Planer: Veranstalter', { anbieter: val });
             }}
-            class="w-full rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 px-3 py-2 text-xs font-semibold text-wcsNavy-900 dark:text-slate-100 focus:outline-none focus:border-wcsPink-500"
+            class="w-full rounded-md bg-wcsNavy-100/90 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 px-3 py-1.5 text-xs font-semibold text-wcsNavy-900 dark:text-slate-100 focus:outline-none focus:border-wcsPink-500"
           >
             <option value="all">Alle Veranstalter</option>
             {clubOptions.map((club) => (
@@ -502,14 +510,14 @@ export function PlannerFilterBar({
             value={state.search}
             placeholder="Suche nach Titel, Ort, Pro..."
             onInput={(e) => onUpdateState({ search: (e.currentTarget as HTMLInputElement).value })}
-            class="w-full min-w-0 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 px-3 py-2 text-xs text-wcsNavy-900 dark:text-slate-100 placeholder:text-wcsNavy-500 dark:placeholder:text-slate-400 focus:outline-none focus:border-wcsPink-500"
+            class="w-full min-w-0 rounded-md bg-wcsNavy-100/90 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 px-3 py-1.5 text-xs text-wcsNavy-900 dark:text-slate-100 placeholder:text-wcsNavy-500 dark:placeholder:text-slate-400 focus:outline-none focus:border-wcsPink-500"
           />
           {hasActiveDeviation && (
             <button
               type="button"
               id="planner-reset-filters-btn"
               onClick={onResetFilters}
-              class="shrink-0 px-3 py-2 rounded-xl text-xs font-bold bg-wcsNavy-150 dark:bg-wcsNavy-900 border border-wcsNavy-300 dark:border-slate-600 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors cursor-pointer"
+              class="shrink-0 px-3 py-1.5 rounded-md text-xs font-bold bg-wcsNavy-150 dark:bg-wcsNavy-900 border border-wcsNavy-300 dark:border-slate-600 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors cursor-pointer"
             >
               Zurücksetzen
             </button>

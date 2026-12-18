@@ -194,7 +194,7 @@ export function SearchableCityCombobox({
         }}
         class={`${
           fullWidth ? 'w-full' : 'min-w-[130px] max-w-[210px]'
-        } inline-flex items-center justify-between gap-2 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 px-3 py-2 text-xs font-semibold text-wcsNavy-900 dark:text-slate-100 hover:border-wcsPink-500/70 focus:outline-none focus:border-wcsPink-500 transition-colors cursor-pointer ${
+        } inline-flex items-center justify-between gap-2 rounded-md bg-wcsNavy-100/90 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 px-3 py-1.5 text-xs font-semibold text-wcsNavy-900 dark:text-slate-100 hover:border-wcsPink-500/70 focus:outline-none focus:border-wcsPink-500 transition-colors cursor-pointer ${
           dimmed ? 'opacity-65' : ''
         }`}
       >
@@ -219,7 +219,7 @@ export function SearchableCityCombobox({
         <div
           class={`absolute left-0 top-full mt-1.5 z-50 ${
             fullWidth ? 'w-full min-w-[240px]' : 'w-[260px] max-w-[85vw]'
-          } rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 shadow-xl p-2 space-y-2`}
+          } rounded-lg bg-wcsNavy-50 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 shadow-lg p-2 space-y-2`}
         >
           {/* Suchfeld */}
           <div class="relative">
@@ -232,7 +232,7 @@ export function SearchableCityCombobox({
               aria-label={searchPlaceholder}
               onInput={(e) => setQuery((e.currentTarget as HTMLInputElement).value)}
               onKeyDown={handleInputKeyDown}
-              class="w-full rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-950 border border-wcsNavy-200 dark:border-slate-700 px-3 py-1.5 text-xs text-wcsNavy-900 dark:text-slate-100 placeholder:text-wcsNavy-500 dark:placeholder:text-slate-400 focus:outline-none focus:border-wcsPink-500"
+              class="w-full rounded-md bg-wcsNavy-100 dark:bg-wcsNavy-950 border border-wcsNavy-200 dark:border-slate-700 px-3 py-1.5 text-xs text-wcsNavy-900 dark:text-slate-100 placeholder:text-wcsNavy-500 dark:placeholder:text-slate-400 focus:outline-none focus:border-wcsPink-500"
             />
           </div>
 
@@ -246,7 +246,7 @@ export function SearchableCityCombobox({
                     key={pick.key}
                     type="button"
                     onClick={() => selectOption(pick.key)}
-                    class={`px-2 py-0.5 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer ${
+                    class={`px-2 py-0.5 rounded text-[11px] font-semibold transition-colors cursor-pointer ${
                       isSelected
                         ? 'bg-wcsPink-500 text-white'
                         : 'bg-wcsNavy-150 dark:bg-wcsNavy-800 text-wcsNavy-700 dark:text-slate-200 hover:bg-wcsNavy-200 dark:hover:bg-slate-700'

@@ -239,7 +239,7 @@ export function YearTimeline({
       {/* Kompakte Timeline-Leiste: sticky auf ausreichend großen Viewports */}
       <div
         ref={stickyBarRef}
-        class="timeline-sticky-bar rounded-lg bg-wcsNavy-50/95 dark:bg-wcsNavy-800/95 backdrop-blur-md border border-wcsNavy-200 dark:border-slate-700/80 px-4 sm:px-5 py-3 sm:py-3.5 space-y-2.5"
+        class="timeline-sticky-bar border-y border-wcsNavy-200 dark:border-slate-700/80 border-l-[3px] border-l-wcsPink-500 bg-wcsNavy-50/95 dark:bg-wcsNavy-800/95 backdrop-blur-md pl-3.5 pr-3 sm:pl-4 sm:pr-4 py-2.5 sm:py-3 space-y-2.5"
       >
         <div class="flex flex-wrap items-center justify-between gap-2.5 text-xs">
           <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-wcsNavy-600 dark:text-slate-400">
@@ -279,7 +279,7 @@ export function YearTimeline({
                   class={`px-2.5 py-1 rounded-md text-[11px] font-bold border transition-colors cursor-pointer ${
                     includeRecurring
                       ? 'bg-sky-500/15 border-sky-500/40 text-sky-700 dark:text-sky-300'
-                      : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300 hover:border-wcsPink-500'
+                      : 'bg-wcsNavy-100/90 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300 hover:border-wcsPink-500'
                   }`}
                 >
                   {includeRecurring
@@ -290,7 +290,7 @@ export function YearTimeline({
                 </button>
               )}
 
-            {/* Nur Konflikte Pill: nur anzeigen, wenn mindestens eine Überschneidung existiert */}
+            {/* Nur Konflikte Toggle: nur anzeigen, wenn mindestens eine Überschneidung existiert */}
             {!loading && totalConflictCount > 0 && (
               <button
                 type="button"
@@ -306,7 +306,7 @@ export function YearTimeline({
                 class={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold border transition-colors cursor-pointer ${
                   effectiveOnlyConflicts
                     ? 'bg-amber-500 text-white border-amber-500'
-                    : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300 hover:border-amber-500/60 hover:text-amber-700 dark:hover:text-amber-300'
+                    : 'bg-wcsNavy-100/90 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300 hover:border-amber-500/60 hover:text-amber-700 dark:hover:text-amber-300'
                 }`}
               >
                 <span>Nur Konflikte</span>
@@ -316,7 +316,7 @@ export function YearTimeline({
               </button>
             )}
 
-            {/* Jahres-Pills */}
+            {/* Jahres-Auswahl */}
             {availableYears.length > 1 && (
               <div
                 id="timeline-year-control"
@@ -333,7 +333,7 @@ export function YearTimeline({
                     setSelectedYear('all');
                     trackUmamiEvent('Timeline: Jahr', { jahr: 'all' });
                   }}
-                  class={`px-2.5 py-1 rounded text-[11px] font-bold transition-colors cursor-pointer ${
+                  class={`px-2 py-1 rounded text-[11px] font-bold transition-colors cursor-pointer ${
                     effectiveYear === 'all'
                       ? 'bg-wcsPink-500 text-white'
                       : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
@@ -354,7 +354,7 @@ export function YearTimeline({
                         setSelectedYear(yr);
                         trackUmamiEvent('Timeline: Jahr', { jahr: String(yr) });
                       }}
-                      class={`px-2.5 py-1 rounded text-[11px] font-bold transition-colors cursor-pointer ${
+                      class={`px-2 py-1 rounded text-[11px] font-bold transition-colors cursor-pointer ${
                         active
                           ? 'bg-wcsPink-500 text-white'
                           : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
@@ -369,11 +369,11 @@ export function YearTimeline({
           </div>
         </div>
 
-        {/* Monats-Sprungmarken */}
+        {/* Monats-Sprungmarken: ruhiger typografischer Index unter feiner Trennlinie */}
         {!loading && monthGroups.length > 1 && (
           <nav
             aria-label="Monate direkt anspringen"
-            class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-wcsNavy-200/75 dark:border-slate-700/75"
+            class="flex flex-wrap items-center gap-x-1 gap-y-1 pt-2 border-t border-wcsNavy-200/80 dark:border-slate-700/75"
           >
             {monthGroups.map((group) => {
               const hasConflicts = group.conflictCount > 0;
@@ -390,14 +390,14 @@ export function YearTimeline({
                   onClick={() =>
                     trackUmamiEvent('Timeline: Monat-Sprung', { monat: group.monthKey })
                   }
-                  class={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold border transition-colors ${
+                  class={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold transition-colors ${
                     hasConflicts
-                      ? 'bg-amber-500/12 dark:bg-amber-400/12 border-amber-500/45 dark:border-amber-400/40 text-amber-900 dark:text-amber-200 hover:border-amber-500 hover:bg-amber-500/20 dark:hover:bg-amber-400/20'
-                      : 'bg-wcsNavy-100/90 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400'
+                      ? 'bg-amber-500/12 dark:bg-amber-400/12 border-b-2 border-amber-500 text-amber-900 dark:text-amber-200 hover:bg-amber-500/20 dark:hover:bg-amber-400/20'
+                      : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-900 hover:text-wcsPink-600 dark:hover:text-wcsPink-400'
                   }`}
                 >
                   <span>{group.shortLabel}</span>
-                  <span class="opacity-65">({group.items.length})</span>
+                  <span class="opacity-60">({group.items.length})</span>
                 </a>
               );
             })}

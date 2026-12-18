@@ -358,7 +358,7 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
               id="planner-view-tabs"
               role="tablist"
               aria-label="Planer-Ansicht wählen"
-              class="inline-flex flex-wrap items-center rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-1 gap-1 shadow-xs"
+              class="inline-flex flex-wrap items-center rounded-md bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-1 gap-1"
             >
               <button
                 type="button"
@@ -366,9 +366,9 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
                 id="planner-tab-list"
                 aria-selected={viewMode === 'list'}
                 onClick={() => handleSwitchView('list')}
-                class={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                class={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded text-xs font-bold transition-colors cursor-pointer ${
                   viewMode === 'list'
-                    ? 'bg-wcsPink-500 text-white shadow-xs'
+                    ? 'bg-wcsPink-500 text-white'
                     : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-900'
                 }`}
               >
@@ -380,9 +380,9 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
                 id="planner-tab-timeline"
                 aria-selected={viewMode === 'timeline'}
                 onClick={() => handleSwitchView('timeline')}
-                class={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                class={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded text-xs font-bold transition-colors cursor-pointer ${
                   viewMode === 'timeline'
-                    ? 'bg-wcsPink-500 text-white shadow-xs'
+                    ? 'bg-wcsPink-500 text-white'
                     : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-900'
                 }`}
               >
@@ -394,9 +394,9 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
                 id="planner-tab-calendar"
                 aria-selected={viewMode === 'calendar'}
                 onClick={() => handleSwitchView('calendar')}
-                class={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                class={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded text-xs font-bold transition-colors cursor-pointer ${
                   viewMode === 'calendar'
-                    ? 'bg-wcsPink-500 text-white shadow-xs'
+                    ? 'bg-wcsPink-500 text-white'
                     : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-900'
                 }`}
               >
@@ -408,9 +408,9 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
                 id="planner-tab-map"
                 aria-selected={viewMode === 'map'}
                 onClick={() => handleSwitchView('map')}
-                class={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                class={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded text-xs font-bold transition-colors cursor-pointer ${
                   viewMode === 'map'
-                    ? 'bg-wcsPink-500 text-white shadow-xs'
+                    ? 'bg-wcsPink-500 text-white'
                     : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-900'
                 }`}
               >

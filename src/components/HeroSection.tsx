@@ -345,11 +345,11 @@ export function HeroSection({
           <div class="lg:col-span-5 xl:col-span-1">
             <div
               data-hero-highlights-card="true"
-              class={`rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 shadow-sm p-5 flex flex-col gap-3.5 sm:gap-4 xl:grid xl:grid-cols-[17rem_minmax(0,1fr)] xl:gap-5 ${highlightsCardHeightClass}`}
+              class={`border-t-2 border-t-wcsPink-500 border-b border-b-wcsNavy-200 dark:border-b-slate-700/80 bg-wcsNavy-50/85 dark:bg-wcsNavy-800/85 px-4 sm:px-5 py-4 sm:py-5 flex flex-col gap-3.5 sm:gap-4 xl:grid xl:grid-cols-[17rem_minmax(0,1fr)] xl:gap-6 ${highlightsCardHeightClass}`}
             >
               <div
                 data-hero-controls-col="true"
-                class="flex flex-col gap-3.5 sm:gap-4 shrink-0 xl:min-h-0"
+                class="flex flex-col gap-3 sm:gap-3.5 shrink-0 xl:min-h-0 pb-3 border-b border-wcsNavy-200/80 dark:border-slate-700/75 xl:pb-0 xl:border-b-0 xl:border-r xl:border-wcsNavy-200/90 dark:xl:border-slate-700/75 xl:pr-5"
               >
                 <div class="flex items-center justify-between gap-2 shrink-0 xl:flex-col xl:items-start xl:gap-2.5">
                   <div class="min-w-0">
@@ -401,10 +401,10 @@ export function HeroSection({
                         handleSelectCity('all');
                         trackUmamiEvent('Hero-Filter: Stadt', { stadt: 'all' });
                       }}
-                      class={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
+                      class={`px-2.5 py-1 rounded text-[11px] font-semibold border transition-colors cursor-pointer ${
                         effectiveCity === 'all'
-                          ? 'bg-wcsPink-500 text-white border-wcsPink-500 shadow-xs'
-                          : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500'
+                          ? 'bg-wcsPink-500 text-white border-wcsPink-500'
+                          : 'bg-wcsNavy-100/90 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500'
                       }`}
                     >
                       Alle ({regionalDatedEvents.length})
@@ -423,10 +423,10 @@ export function HeroSection({
                               handleSelectCity(c.key);
                               trackUmamiEvent('Hero-Filter: Stadt', { stadt: c.key });
                             }}
-                            class={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
+                            class={`px-2.5 py-1 rounded text-[11px] font-semibold border transition-colors cursor-pointer ${
                               active
-                                ? 'bg-wcsPink-500 text-white border-wcsPink-500 shadow-xs'
-                                : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500'
+                                ? 'bg-wcsPink-500 text-white border-wcsPink-500'
+                                : 'bg-wcsNavy-100/90 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500'
                             }`}
                           >
                             {c.label} ({c.count})
@@ -444,7 +444,7 @@ export function HeroSection({
                             sichtbar: citiesExpanded ? visibleLimit : heroCities.length,
                           });
                         }}
-                        class="px-2.5 py-1 rounded-full text-[11px] font-bold text-wcsPink-500 bg-wcsPink-500/10 hover:bg-wcsPink-500/20 cursor-pointer"
+                        class="px-2.5 py-1 rounded text-[11px] font-bold text-wcsPink-600 dark:text-wcsPink-400 bg-wcsPink-500/10 hover:bg-wcsPink-500/20 cursor-pointer"
                       >
                         {citiesExpanded ? 'Weniger Orte' : `+ ${extraCityCount} weitere Orte`}
                       </button>
@@ -462,7 +462,7 @@ export function HeroSection({
                     <p class="text-xs text-wcsNavy-500 dark:text-slate-400 text-center">Lade...</p>
                   </div>
                 ) : highlights.length === 0 ? (
-                  <div class="flex-1 min-h-0 flex flex-col justify-center rounded-2xl bg-wcsNavy-100/70 dark:bg-wcsNavy-900/70 p-4 text-xs text-wcsNavy-700 dark:text-slate-300 space-y-2">
+                  <div class="flex-1 min-h-0 flex flex-col justify-center border-l-[3px] border-l-wcsNavy-300 dark:border-l-slate-600 pl-3.5 py-2 text-xs text-wcsNavy-700 dark:text-slate-300 space-y-2">
                     <p>Aktuell keine datierten Termine für diese Auswahl.</p>
                     {effectiveCity !== 'all' && (
                       <button

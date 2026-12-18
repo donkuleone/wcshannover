@@ -405,63 +405,47 @@ export function App() {
             </div>
           </div>
 
-          {/* Hinweisbox (Mobil kompakt aufklappbar, ab sm: vollständig inline, mit Pink-Akzentbalken) */}
-          <div class="rounded-2xl bg-wcsNavy-150/85 dark:bg-wcsNavy-800/70 border border-wcsNavy-200 dark:border-slate-700/80 border-l-4 border-l-wcsPink-500 dark:border-l-wcsPink-500 px-3.5 sm:px-4 py-3 sm:py-3.5 flex items-start gap-2.5 sm:gap-3">
-            <svg
-              class="w-5 h-5 text-wcsPink-500 shrink-0 mt-0.5"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z"
-              />
-            </svg>
-            <div class="min-w-0 flex-1 text-xs sm:text-sm text-wcsNavy-700 dark:text-slate-300 leading-relaxed">
-              <p>
-                <strong class="font-semibold text-wcsNavy-900 dark:text-white">Hinweis:</strong>{' '}
-                Termine werden{' '}
-                <strong class="font-semibold text-wcsNavy-900 dark:text-white">
-                  automatisiert
-                </strong>{' '}
-                aus öffentlichen Quellen (Vereine, Tanzschulen, Facebook) erfasst.
-                <span
-                  id="content-notice-details"
-                  class={noticeExpanded ? 'block mt-1.5 sm:mt-0 sm:inline' : 'hidden sm:inline'}
-                >
-                  {' '}
-                  Stimmt eine Angabe nicht, liegt das meist an der Originalquelle. Fehlende Termine
-                  oder Korrekturen kannst du vorab über{' '}
-                  <button
-                    type="button"
-                    id="open-submit-modal-notice"
-                    onClick={() => {
-                      trackUmamiEvent('Veranstaltung melden öffnen', { position: 'Hinweisbox' });
-                      setSubmitModalOpen(true);
-                    }}
-                    class="font-semibold text-wcsPink-600 dark:text-wcsPink-400 underline hover:no-underline cursor-pointer"
-                  >
-                    „Veranstaltung melden“
-                  </button>{' '}
-                  einreichen – noch besser ist die Pflege direkt an der Quelle, damit alles
-                  automatisch aktuell bleibt.
-                </span>
-              </p>
-              <button
-                type="button"
-                id="toggle-content-notice-btn"
-                aria-expanded={noticeExpanded}
-                aria-controls="content-notice-details"
-                onClick={() => setNoticeExpanded((open) => !open)}
-                class="sm:hidden mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-wcsPink-600 dark:text-wcsPink-400 cursor-pointer"
+          {/* Hinweis (Mobil kompakt aufklappbar, ab sm: vollständig inline, mit Pink-Akzentlinie links) */}
+          <div class="border-l-4 border-l-wcsPink-500 dark:border-l-wcsPink-500 pl-3.5 sm:pl-4 py-1 text-xs sm:text-sm text-wcsNavy-700 dark:text-slate-300 leading-relaxed">
+            <p>
+              <strong class="font-semibold text-wcsNavy-900 dark:text-white">Hinweis:</strong>{' '}
+              Termine werden{' '}
+              <strong class="font-semibold text-wcsNavy-900 dark:text-white">
+                automatisiert
+              </strong>{' '}
+              aus öffentlichen Quellen (Vereine, Tanzschulen, Facebook) erfasst.
+              <span
+                id="content-notice-details"
+                class={noticeExpanded ? 'block mt-1.5 sm:mt-0 sm:inline' : 'hidden sm:inline'}
               >
-                {noticeExpanded ? 'Weniger anzeigen' : 'Mehr Infos & Korrekturen'}
-              </button>
-            </div>
+                {' '}
+                Stimmt eine Angabe nicht, liegt das meist an der Originalquelle. Fehlende Termine
+                oder Korrekturen kannst du vorab über{' '}
+                <button
+                  type="button"
+                  id="open-submit-modal-notice"
+                  onClick={() => {
+                    trackUmamiEvent('Veranstaltung melden öffnen', { position: 'Hinweisbox' });
+                    setSubmitModalOpen(true);
+                  }}
+                  class="font-semibold text-wcsPink-600 dark:text-wcsPink-400 underline hover:no-underline cursor-pointer"
+                >
+                  „Veranstaltung melden“
+                </button>{' '}
+                einreichen – noch besser ist die Pflege direkt an der Quelle, damit alles
+                automatisch aktuell bleibt.
+              </span>
+            </p>
+            <button
+              type="button"
+              id="toggle-content-notice-btn"
+              aria-expanded={noticeExpanded}
+              aria-controls="content-notice-details"
+              onClick={() => setNoticeExpanded((open) => !open)}
+              class="sm:hidden mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-wcsPink-600 dark:text-wcsPink-400 cursor-pointer"
+            >
+              {noticeExpanded ? 'Weniger anzeigen' : 'Mehr Infos & Korrekturen'}
+            </button>
           </div>
 
           <PlannerFilterBar
@@ -474,7 +458,7 @@ export function App() {
           />
 
           {/* Mobil (< lg): 4er-Tab-Leiste (Liste / Timeline / Kalender / Karte) */}
-          <div class="lg:hidden grid grid-cols-4 gap-1 p-1 rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 shadow-sm">
+          <div class="lg:hidden grid grid-cols-4 gap-1 p-1 rounded-md bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700">
             {(
               [
                 { key: 'list', label: 'Liste' },
@@ -488,9 +472,9 @@ export function App() {
                 id={`mobile-tab-${tab.key}`}
                 type="button"
                 onClick={() => handleSelectMobileView(tab.key)}
-                class={`py-2 px-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                class={`py-1.5 px-1.5 rounded text-xs font-bold transition-colors cursor-pointer ${
                   mobileView === tab.key
-                    ? 'bg-wcsPink-500 text-white shadow-sm'
+                    ? 'bg-wcsPink-500 text-white'
                     : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-900'
                 }`}
               >
@@ -500,7 +484,7 @@ export function App() {
           </div>
 
           {loadError ? (
-            <div class="rounded-2xl bg-red-500/10 border border-red-400/40 p-4 text-sm text-red-700 dark:text-red-300">
+            <div class="border-l-4 border-l-red-500 bg-red-500/10 pl-3.5 pr-3 py-2.5 text-sm text-red-700 dark:text-red-300">
               Konnte <code>/data/events.json</code> nicht laden: {loadError}
             </div>
           ) : (
@@ -510,7 +494,7 @@ export function App() {
                 {compactSidebar && (
                   <div
                     id="sidebar-view-tabs"
-                    class="hidden lg:grid grid-cols-2 gap-1 p-1 rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700"
+                    class="hidden lg:grid grid-cols-2 gap-1 p-1 rounded-md bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700"
                   >
                     {(
                       [
@@ -523,9 +507,9 @@ export function App() {
                         id={`sidebar-tab-${tab.key}`}
                         type="button"
                         onClick={() => handleSelectSidebarTab(tab.key)}
-                        class={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                        class={`px-3 py-1 rounded text-xs font-bold transition-colors cursor-pointer ${
                           sidebarTab === tab.key
-                            ? 'bg-wcsPink-500 text-white shadow-sm'
+                            ? 'bg-wcsPink-500 text-white'
                             : 'text-wcsNavy-700 dark:text-slate-300 hover:text-wcsPink-600'
                         }`}
                       >
@@ -591,7 +575,7 @@ export function App() {
                       id="list-view-tabs"
                       role="tablist"
                       aria-label="Ansicht umschalten"
-                      class="hidden lg:inline-flex items-center gap-1 p-1 rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700"
+                      class="hidden lg:inline-flex items-center gap-1 p-1 rounded-md bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700"
                     >
                       {(
                         [
@@ -606,9 +590,9 @@ export function App() {
                           aria-selected={listViewMode === tab.key}
                           type="button"
                           onClick={() => handleSelectListView(tab.key)}
-                          class={`px-3 py-1 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                          class={`px-3 py-1 rounded text-xs font-bold transition-colors cursor-pointer ${
                             listViewMode === tab.key
-                              ? 'bg-wcsPink-500 text-white shadow-sm'
+                              ? 'bg-wcsPink-500 text-white'
                               : 'text-wcsNavy-700 dark:text-slate-300 hover:text-wcsPink-600'
                           }`}
                         >

@@ -40,7 +40,7 @@ function CategoryBadge({ ev }: { ev: WcsEvent }) {
   return (
     <span class="inline-flex flex-wrap items-center gap-1 shrink-0">
       <span
-        class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold text-white shrink-0"
+        class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold text-white shrink-0"
         style={{
           backgroundColor: pro ? CATEGORY_COLORS.proWorkshop : CATEGORY_COLORS[ev.kategorie],
         }}
@@ -51,7 +51,7 @@ function CategoryBadge({ ev }: { ev: WcsEvent }) {
         <span
           data-course-sessions={String(courseSessionCount)}
           title={`${courseSessionCount} Kurstermine (${ev.wiederholung})`}
-          class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 border bg-sky-500/12 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300 border-sky-500/30"
+          class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 border bg-sky-500/12 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300 border-sky-500/30"
         >
           {courseSessionCount} Termine
         </span>
@@ -59,7 +59,7 @@ function CategoryBadge({ ev }: { ev: WcsEvent }) {
       {inklPartyLabel && (
         <span
           title={getInklPartyTooltip(ev.inklParty)}
-          class={`inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 border ${
+          class={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 border ${
             ev.inklParty === 'offen'
               ? 'bg-wcsPink-500/15 text-wcsPink-700 dark:bg-wcsPink-500/20 dark:text-wcsPink-300 border-wcsPink-500/30'
               : 'bg-indigo-500/10 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300 border-indigo-500/25'
@@ -78,7 +78,7 @@ function HighlightGeoActions({ ev }: { ev: WcsEvent }) {
   const mapsPlaceUrl = buildGoogleMapsPlaceUrl(ev);
   const mapsDirUrl = buildGoogleMapsDirectionsUrl(ev);
   const pillClass =
-    'inline-flex items-center px-1.5 py-0.5 rounded-md bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-[11px] sm:text-xs font-semibold text-wcsNavy-700 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors';
+    'inline-flex items-center px-1.5 py-0.5 rounded bg-wcsNavy-100/90 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-[11px] font-semibold text-wcsNavy-700 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors';
 
   return (
     <span class="inline-flex flex-wrap items-center gap-1 align-middle">
@@ -119,25 +119,26 @@ function WhereWho({ ev, stacked = false }: { ev: WcsEvent; stacked?: boolean }) 
       <div class="text-xs sm:text-sm text-wcsNavy-700 dark:text-slate-300 space-y-1">
         {ev.ort ? (
           <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span class="inline-flex items-start gap-1 min-w-0">
-              <span aria-hidden="true" class="shrink-0">
-                📍
-              </span>
-              <span class="break-words">{ev.ort}</span>
+            <span class="min-w-0 break-words font-medium text-wcsNavy-800 dark:text-slate-200">
+              {ev.ort}
             </span>
             <HighlightGeoActions ev={ev} />
           </div>
         ) : (
           <HighlightGeoActions ev={ev} />
         )}
-        {ev.veranstalter && <p>👥 {ev.veranstalter}</p>}
+        {ev.veranstalter && (
+          <p class="text-xs text-wcsNavy-500 dark:text-slate-400 font-medium">{ev.veranstalter}</p>
+        )}
       </div>
     );
   }
   if (parts.length === 0) return <HighlightGeoActions ev={ev} />;
   return (
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-sm text-wcsNavy-700 dark:text-slate-300 leading-snug">
-      <span class="break-words">📍 {parts.join(' · ')}</span>
+      <span class="break-words font-medium text-wcsNavy-800 dark:text-slate-200">
+        {parts.join(' · ')}
+      </span>
       <HighlightGeoActions ev={ev} />
     </div>
   );
@@ -164,7 +165,7 @@ function ActionRow({
         type="button"
         data-hero-calendar-btn="true"
         onClick={(e) => onOpenCalendarMenu(ev, 'Highlight', e.currentTarget)}
-        class="calendar-menu-btn inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 transition-colors cursor-pointer"
+        class="calendar-menu-btn inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-semibold bg-wcsNavy-100/90 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 transition-colors cursor-pointer"
       >
         <span>Zum Kalender</span>
         <span class="wcs-cal-chevron text-[10px]">▾</span>
@@ -187,7 +188,7 @@ function ActionRow({
           rel="noopener noreferrer"
           data-hero-website-link="true"
           onClick={() => track('website')}
-          class="inline-flex items-center px-2.5 py-1 rounded-lg border border-wcsNavy-200 dark:border-slate-600 bg-wcsNavy-50 dark:bg-wcsNavy-800 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 transition-colors"
+          class="inline-flex items-center px-2.5 py-1 rounded-md border border-wcsNavy-200 dark:border-slate-600 bg-wcsNavy-100/80 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 transition-colors"
         >
           Website ↗
         </a>
@@ -198,7 +199,7 @@ function ActionRow({
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => track('anmeldung')}
-          class="inline-flex items-center px-2.5 py-1 rounded-lg border border-transparent bg-wcsPink-500 hover:bg-wcsPink-600 text-white transition-colors"
+          class="inline-flex items-center px-2.5 py-1 rounded-md border border-transparent bg-wcsPink-500 hover:bg-wcsPink-600 text-white transition-colors"
         >
           {getRegistrationLinkLabel(links.anmeldung)} ↗
         </a>
@@ -317,14 +318,19 @@ function DetailCard({
     }
   };
 
+  const accentColor = isProEvent(ev)
+    ? CATEGORY_COLORS.proWorkshop
+    : CATEGORY_COLORS[ev.kategorie];
+
   return (
     <div
       data-hero-card="true"
+      style={{ borderLeftColor: accentColor }}
       class={`${
         descExpanded ? 'shrink-0' : 'flex-1 min-h-0'
       } flex flex-col ${
-        compact ? 'gap-1.5 sm:gap-2 p-3 sm:p-3.5' : 'gap-2 sm:gap-2.5 p-3.5 sm:p-4'
-      } rounded-2xl bg-wcsNavy-100/75 dark:bg-wcsNavy-900/80 border border-wcsNavy-200/80 dark:border-slate-700/70`}
+        compact ? 'gap-1.5 sm:gap-2 pl-3.5 sm:pl-4 pr-1 py-0.5' : 'gap-2 sm:gap-2.5 pl-3.5 sm:pl-4 pr-1 py-0.5'
+      } border-l-[3px]`}
     >
       <div class="flex items-start justify-between gap-2 shrink-0">
         <CategoryBadge ev={ev} />
@@ -365,9 +371,7 @@ function DetailCard({
         <WhereWho ev={ev} stacked={big && !compact} />
       </div>
       {big && ev.preis && (
-        <p class="text-xs sm:text-sm text-wcsNavy-700 dark:text-slate-300 shrink-0">
-          💶 {ev.preis}
-        </p>
+        <p class="text-xs sm:text-sm text-wcsNavy-600 dark:text-slate-300 shrink-0">{ev.preis}</p>
       )}
       {big && ev.beschreibung && (
         <div
@@ -442,7 +446,7 @@ export function HeroArrows({
     trackUmamiEvent('Hero: Blättern', { richtung: dir === 1 ? 'weiter' : 'zurück' });
   };
   const btn =
-    'p-2 rounded-xl bg-wcsNavy-100 hover:bg-wcsNavy-150 text-wcsNavy-800 border border-wcsNavy-200/70 dark:border-transparent dark:bg-white/10 dark:hover:bg-white/20 dark:text-white transition-colors cursor-pointer';
+    'p-1.5 rounded-md bg-wcsNavy-100 hover:bg-wcsNavy-150 text-wcsNavy-800 border border-wcsNavy-200/80 dark:border-slate-700 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white transition-colors cursor-pointer';
   return (
     <div class="flex items-center gap-1.5 shrink-0" id="hero-arrows">
       <button
@@ -517,7 +521,7 @@ export function HeroHighlights({
     <div
       data-hero-items-per-page={String(itemsPerPage)}
       class={`touch-pan-y flex-1 min-h-0 ${
-        isDual ? 'grid grid-cols-1 xl:grid-cols-2 gap-3.5 xl:items-stretch' : 'flex flex-col'
+        isDual ? 'grid grid-cols-1 xl:grid-cols-2 gap-5 xl:gap-6 xl:items-stretch' : 'flex flex-col'
       }`}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}

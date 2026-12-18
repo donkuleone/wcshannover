@@ -79,7 +79,7 @@ function buildStaticRegionalHtmlSnapshot(
         <li><a href="/en/wsdc/">WSDC &amp; Pro Event Annual Overview</a> – All WSDC festivals in Germany, DACH &amp; Europe plus pro workshops grouped by month with overlap check.</li>
         <li><a href="/veranstalter/">Clubs, Dance Schools &amp; Conditions (DE)</a> – Regional WCS organizers around Hannover including membership conditions and official sources.</li>
         <li><a href="/en/bpm/">West Coast Swing BPM Counter</a> – Tap tempo by touch or spacebar including WCS tempo zones.</li>
-        <li><a href="/netzwerk/">Scene, Partners &amp; Useful Links (DE)</a> – Curated recommendations around West Coast Swing and the Hannover swing scene.</li>
+        <li><a href="/en/network/">Scene, Partners &amp; Useful Links</a> – Curated recommendations around West Coast Swing and the Hannover swing scene.</li>
       </ul>
     </section>
     <section id="veranstaltungen">
@@ -386,6 +386,7 @@ export default defineConfig({
         enKarte: path.resolve(process.cwd(), 'en/map/index.html'),
         enKalender: path.resolve(process.cwd(), 'en/calendar/index.html'),
         enWsdc: path.resolve(process.cwd(), 'en/wsdc/index.html'),
+        enNetzwerk: path.resolve(process.cwd(), 'en/network/index.html'),
       },
     },
   },

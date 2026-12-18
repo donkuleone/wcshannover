@@ -2166,7 +2166,7 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     const footerNavLabels = await page.locator('footer nav a').allTextContents();
     expect(footerNavLabels.map((t) => t.trim())).toEqual([
       'Events',
-      'Community',
+      'History',
       'Contact & Imprint',
       'Shop',
     ]);
@@ -2240,6 +2240,11 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
         heading: 'Event Planner',
       },
       { path: '/en/bpm/', deHref: 'https://www.wcs-hannover.de/bpm/', heading: 'BPM' },
+      {
+        path: '/en/network/',
+        deHref: 'https://www.wcs-hannover.de/netzwerk/',
+        heading: 'Scene, Partners',
+      },
     ];
 
     for (const route of enRoutes) {
@@ -2263,6 +2268,7 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     expect(sitemapXml).toContain('<loc>https://www.wcs-hannover.de/en/</loc>');
     expect(sitemapXml).toContain('<loc>https://www.wcs-hannover.de/en/planner/</loc>');
     expect(sitemapXml).toContain('<loc>https://www.wcs-hannover.de/en/wsdc/</loc>');
+    expect(sitemapXml).toContain('<loc>https://www.wcs-hannover.de/en/network/</loc>');
     expect(sitemapXml).toContain('hreflang="en" href="https://www.wcs-hannover.de/en/calendar/"');
 
     expect(pageErrors).toEqual([]);

@@ -39,7 +39,7 @@ export const ROUTE_MAPPINGS: readonly RouteMapping[] = [
   { key: 'wsdc', de: '/wsdc/', en: '/en/wsdc/', changefreq: 'daily', priority: '0.9' },
   { key: 'bpm', de: '/bpm/', en: '/en/bpm/', changefreq: 'monthly', priority: '0.8' },
   { key: 'veranstalter', de: '/veranstalter/', en: null, changefreq: 'weekly', priority: '0.85' },
-  { key: 'netzwerk', de: '/netzwerk/', en: null, changefreq: 'monthly', priority: '0.7' },
+  { key: 'netzwerk', de: '/netzwerk/', en: '/en/network/', changefreq: 'monthly', priority: '0.7' },
   { key: 'stats', de: '/stats/', en: null, changefreq: 'weekly', priority: '0.5' },
 ] as const;
 
@@ -815,6 +815,19 @@ const DE_DICT = {
   // SearchableCityCombobox
   'combobox.searchPlaceholder': 'Stadt suchen...',
   'combobox.emptyText': 'Keine passende Stadt gefunden.',
+
+  // NetzwerkPage (Szene & Netzwerk)
+  'network.breadcrumb': 'Szene & Netzwerk',
+  'network.heading': 'Szene, Partner & weiterführende Links',
+  'network.lead':
+    'Kuratierte Empfehlungen rund um West Coast Swing, die Swing-Tanzszene in Hannover und nützliche deutschsprachige Anlaufstellen für Tänzerinnen und Tänzer.',
+  'network.topicsAria': 'Schwerpunkte',
+  'network.visitWebsite': 'Website besuchen',
+  'network.ctaHeading': 'Regionale Tanzschulen, Vereine & weitere Empfehlungen',
+  'network.ctaBody':
+    'Alle West-Coast-Swing-Vereine und Tanzschulen in Hannover & Region findest du gebündelt in unserer Anbieter-Übersicht. Kennst du eine weitere hilfreiche Szene-Seite? Schreib uns gern über das Kontaktformular.',
+  'network.ctaOrganizers': 'Anbieter & Konditionen →',
+  'network.ctaSuggest': 'Seite vorschlagen →',
 } as const;
 
 export type TranslationKey = keyof typeof DE_DICT;
@@ -835,7 +848,7 @@ const EN_DICT: Record<TranslationKey, string> = {
   'nav.planner.wsdc.label': 'WSDC & Pro Events',
   'nav.planner.wsdc.sub': 'Festivals in Germany, DACH & Europe',
   'nav.events': 'Events',
-  'nav.history': 'Community',
+  'nav.history': 'History',
   'nav.imprint': 'Contact & Imprint',
   'nav.shop': 'Shop',
   'nav.submitEvent': 'Submit event',
@@ -862,7 +875,7 @@ const EN_DICT: Record<TranslationKey, string> = {
   'footer.tool.wsdc': 'WSDC Overview',
   'footer.tool.veranstalter': 'Clubs & Schools (DE)',
   'footer.tool.bpm': 'BPM Counter',
-  'footer.tool.netzwerk': 'Scene & Network (DE)',
+  'footer.tool.netzwerk': 'Scene & Network',
   'footer.deOnlyHint': '(DE)',
 
   // Common
@@ -1242,6 +1255,19 @@ const EN_DICT: Record<TranslationKey, string> = {
   // SearchableCityCombobox
   'combobox.searchPlaceholder': 'Search city...',
   'combobox.emptyText': 'No matching city found.',
+
+  // NetzwerkPage (Scene & Network)
+  'network.breadcrumb': 'Scene & Network',
+  'network.heading': 'Scene, Partners & Useful Links',
+  'network.lead':
+    'Curated recommendations around West Coast Swing, the Hannover swing dance scene, and helpful German-speaking community portals for dancers.',
+  'network.topicsAria': 'Focus areas',
+  'network.visitWebsite': 'Visit website',
+  'network.ctaHeading': 'Regional dance schools, clubs & further recommendations',
+  'network.ctaBody':
+    'You can find all West Coast Swing clubs and dance schools in Hannover & Region in our local organizer overview. Know another helpful scene website? Send us a note via the contact form.',
+  'network.ctaOrganizers': 'Clubs & Schools (DE) →',
+  'network.ctaSuggest': 'Suggest a site →',
 };
 
 /**

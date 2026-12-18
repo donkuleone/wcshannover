@@ -1,3 +1,5 @@
+import type { Locale } from './i18n.ts';
+
 export type NetworkSectionId = 'wcs-portale' | 'region-swing' | 'hannover-region';
 
 export interface NetworkSectionMeta {
@@ -39,6 +41,25 @@ export const NETWORK_SECTIONS: readonly NetworkSectionMeta[] = [
     id: 'hannover-region',
     title: 'Hannover & Region',
     subtitle: 'Regionale Stadt-, Kultur- und Freizeitportale für Hannover und das Umland.',
+  },
+] as const;
+
+const NETWORK_SECTIONS_EN: readonly NetworkSectionMeta[] = [
+  {
+    id: 'wcs-portale',
+    title: 'National WCS Communities & Portals',
+    subtitle:
+      'Partner West Coast Swing communities, knowledge resources, and scene portals across Germany.',
+  },
+  {
+    id: 'region-swing',
+    title: 'Swing & Dance Scene in Hannover & Region',
+    subtitle: 'Partner swing communities and related partner-dance scenes right in our neighborhood.',
+  },
+  {
+    id: 'hannover-region',
+    title: 'Hannover & Region',
+    subtitle: 'Regional city, culture, and leisure portals for Hannover and the surrounding area.',
   },
 ] as const;
 
@@ -89,15 +110,57 @@ export const NETWORK_LINKS: readonly NetworkLinkItem[] = [
   },
 ] as const;
 
+const NETWORK_LINKS_EN_OVERRIDES: Record<
+  string,
+  Pick<NetworkLinkItem, 'scopeLabel' | 'description' | 'topics'>
+> = {
+  'west-coast-swing-net': {
+    scopeLabel: 'Germany & DACH',
+    description:
+      'Comprehensive German-language knowledge portal for West Coast Swing – covering fundamentals, technique, connection, musicality, dance history, music playlists, and a curated link directory for the German-speaking and European scene.',
+    topics: ['Technique & Basics', 'Musicality', 'Scene Links & Playlists'],
+  },
+  'wcs-hamburg': {
+    scopeLabel: 'Hamburg & North',
+    description:
+      'Independent community site for West Coast Swing in Hamburg and Northern Germany – featuring an up-to-date social and event calendar, class listings, local groups, videos, and links across the northern WCS scene.',
+    topics: ['Events & Socials', 'Classes & Lessons', 'WCS Northern Germany'],
+  },
+  'wcs-stuttgart': {
+    scopeLabel: 'Stuttgart & Region',
+    description:
+      'Independent, ad-free community portal for the West Coast Swing scene in Stuttgart and the surrounding region – with a social and workshop calendar, weekly newsletter updates, dance school overview, and info for beginners and experienced dancers.',
+    topics: ['Events & Socials', 'Community & Newsletter', 'WCS Southern Germany'],
+  },
+  'swing-hannover': {
+    scopeLabel: 'Hannover',
+    description:
+      'Central hub for the classic swing dance scene in and around Hannover covering Lindy Hop, Charleston, Balboa, Blues, Shag, and Boogie – with classes, workshops, venues, and a shared social calendar (including Swing Tanz Kultur Hannover e. V.).',
+    topics: ['Lindy Hop & Charleston', 'Balboa, Blues & Shag', 'Hannover Social Calendar'],
+  },
+};
+
 /**
  * Gruppiert Netzwerk-Links in der festen Reihenfolge von NETWORK_SECTIONS
  * und blendet leere Rubriken automatisch aus.
  */
 export function groupNetworkLinksBySection(
   links: readonly NetworkLinkItem[] = NETWORK_LINKS,
+  locale: Locale = 'de',
 ): NetworkSectionGroup[] {
-  return NETWORK_SECTIONS.map((section) => ({
-    section,
-    items: links.filter((item) => item.section === section.id),
-  })).filter((group) => group.items.length > 0);
+  const sections = locale === 'en' ? NETWORK_SECTIONS_EN : NETWORK_SECTIONS;
+  const localizedLinks =
+    locale === 'en'
+      ? links.map((item) => {
+          const override = NETWORK_LINKS_EN_OVERRIDES[item.id];
+          return override ? { ...item, ...override } : item;
+        })
+      : links;
+
+  return sections
+    .map((section) => ({
+      section,
+      items: localizedLinks.filter((item) => item.section === section.id),
+    }))
+    .filter((group) => group.items.length > 0);
 }

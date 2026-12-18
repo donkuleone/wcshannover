@@ -72,6 +72,7 @@ describe('i18n core & route mapping', () => {
     expect(getLocalizedRoute('kalender', 'en')).toBe('/en/calendar/');
     expect(getLocalizedRoute('wsdc', 'en')).toBe('/en/wsdc/');
     expect(getLocalizedRoute('bpm', 'en')).toBe('/en/bpm/');
+    expect(getLocalizedRoute('netzwerk', 'en')).toBe('/en/network/');
     expect(getLocalizedRoute('veranstalter', 'en')).toBe('/veranstalter/');
 
     expect(getAlternateLocalePath('/planer/', 'en', '?wsdc=eu')).toBe('/en/planner/?wsdc=eu');
@@ -80,6 +81,8 @@ describe('i18n core & route mapping', () => {
     expect(getAlternateLocalePath('/en/map/', 'de')).toBe('/karte/');
     expect(getAlternateLocalePath('/kalender/', 'en')).toBe('/en/calendar/');
     expect(getAlternateLocalePath('/en/calendar/', 'de')).toBe('/kalender/');
+    expect(getAlternateLocalePath('/netzwerk/', 'en')).toBe('/en/network/');
+    expect(getAlternateLocalePath('/en/network/', 'de')).toBe('/netzwerk/');
     expect(getAlternateLocalePath('/veranstalter/', 'en')).toBe('/en/');
     expect(getAlternateLocalePath('/events/2027-03-19-test/', 'en')).toBe('/en/');
   });

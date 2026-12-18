@@ -340,7 +340,6 @@ html.dark .btn-copied, html.dark .btn-copied:hover {
 .btn-primary:hover { background: var(--pink-hover); border-color: var(--pink-hover); color: #ffffff; }
 .btn-subtle { background: transparent; border-color: transparent; color: var(--muted); font-weight: 600; padding-left: 0.4rem; padding-right: 0.4rem; }
 .btn-subtle:hover { color: var(--pink); border-color: transparent; }
-.btn-icon { width: 14px; height: 14px; flex-shrink: 0; }
 .cal-dropdown { position: relative; display: inline-block; }
 .cal-chevron { font-size: 0.7rem; line-height: 1; transition: transform 0.15s ease; }
 .cal-dropdown.open .cal-chevron { transform: rotate(180deg); }
@@ -905,7 +904,7 @@ export function renderStaticEventDetailHtml(
       </div>
 
       <div class="actions">
-        <button type="button" id="share-event-btn" class="btn" data-share-title="${escapeHtml(sharePayload.title)}" data-share-text="${escapeHtml(sharePayload.text)}" data-share-url="${escapeHtml(sharePayload.url)}" aria-label="Link zu dieser Veranstaltung teilen oder kopieren"><svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="14.5" cy="4.5" r="2.2"/><circle cx="5.5" cy="10" r="2.2"/><circle cx="14.5" cy="15.5" r="2.2"/><path stroke-linecap="round" d="M7.4 8.9l5.2-3.2M7.4 11.1l5.2 3.2"/></svg><span>Teilen</span></button>
+        <button type="button" id="share-event-btn" class="btn" data-share-title="${escapeHtml(sharePayload.title)}" data-share-text="${escapeHtml(sharePayload.text)}" data-share-url="${escapeHtml(sharePayload.url)}" aria-label="Link zu dieser Veranstaltung teilen oder kopieren"><span>Teilen</span></button>
         ${
           isDated
             ? `<div class="cal-dropdown" id="detail-cal-dropdown">
@@ -984,7 +983,7 @@ export function renderStaticEventDetailHtml(
             : '';
         const quickLinksHtml = videoLink
           ? `<div class="facts-links">
-            <a class="fact-link-pill" data-event-video-link="true" href="${escapeHtml(videoLink.url)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Video" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">▶ ${escapeHtml(videoLink.label)} ↗</a>
+            <a class="fact-link-pill" data-event-video-link="true" href="${escapeHtml(videoLink.url)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Video" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">${escapeHtml(videoLink.label)} ↗</a>
           </div>`
           : '';
         return `<section class="facts-box" aria-label="Auf einen Blick" data-event-facts="true">
@@ -1013,7 +1012,7 @@ export function renderStaticEventDetailHtml(
         <div class="travel-actions">
           ${
             ev.hotelUrl
-              ? `<a class="btn btn-hotel-official" data-hotel-link="official" href="${escapeHtml(ev.hotelUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Hotel-Link" data-umami-event-typ="offiziell" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">🏨 Event-Hotel buchen ↗</a>`
+              ? `<a class="btn btn-hotel-official" data-hotel-link="official" href="${escapeHtml(ev.hotelUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Hotel-Link" data-umami-event-typ="offiziell" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">Event-Hotel buchen ↗</a>`
               : ''
           }
           ${
@@ -1026,9 +1025,9 @@ export function renderStaticEventDetailHtml(
               ? `<a class="btn" data-hotel-link="booking" href="${escapeHtml(bookingUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Hotel-Link" data-umami-event-typ="booking" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">Booking.com ↗</a>`
               : ''
           }
-          <a class="btn" data-travel-link="bahn" href="${escapeHtml(bahnUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Bahn-Anreise" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">🚆 Bahn-Anreise (bahn.de) ↗</a>
-          <a class="btn" data-travel-link="maps" href="${escapeHtml(mapsPlaceUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Google Maps (Detailseite)" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">📍 Google Maps ↗</a>
-          <a class="btn" data-travel-link="route" href="${escapeHtml(mapsDirUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Google Maps (Route)" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">🚗 Route (Maps) ↗</a>
+          <a class="btn" data-travel-link="bahn" href="${escapeHtml(bahnUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Bahn-Anreise" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">Bahn-Anreise (bahn.de) ↗</a>
+          <a class="btn" data-travel-link="maps" href="${escapeHtml(mapsPlaceUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Google Maps (Detailseite)" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">Google Maps ↗</a>
+          <a class="btn" data-travel-link="route" href="${escapeHtml(mapsDirUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Google Maps (Route)" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">Route (Maps) ↗</a>
         </div>
         ${
           showHotels
@@ -1054,7 +1053,7 @@ export function renderStaticEventDetailHtml(
             : '';
         return `<details class="membership-box" data-event-membership="true">
         <summary class="membership-box-summary">
-          <span>🪪 Hinweise zur Mitgliedschaft</span>
+          <span>Hinweise zur Mitgliedschaft</span>
           <span class="membership-box-chevron" aria-hidden="true">▾</span>
         </summary>
         <div class="membership-box-body">
@@ -1228,10 +1227,7 @@ export function renderStaticEventDetailHtml(
       if (!shareBtn) return;
       var resetTimer = null;
       var shareDefaultHtml = shareBtn.innerHTML;
-      var shareCopiedHtml =
-        '<svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">' +
-        '<path stroke-linecap="round" stroke-linejoin="round" d="M4.5 10.5l3.5 3.5 7.5-8"/>' +
-        '</svg><span>Kopiert</span>';
+      var shareCopiedHtml = '<span>Kopiert</span>';
 
       function trackShare(methode) {
         try {

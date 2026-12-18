@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { buildGoogleMapsDirectionsUrl, buildGoogleMapsPlaceUrl } from '../lib/calendar.ts';
-import { CATEGORY_COLORS } from '../lib/config.ts';
+import { ACTIVE_BRAND, CATEGORY_COLORS } from '../lib/config.ts';
 import {
   formatEventDateDisplay,
   formatInlinePrice,
@@ -559,7 +559,9 @@ export function EventCard({
         isOverlayWsdc
           ? 'border-l-4 border-l-violet-600 dark:border-l-violet-500'
           : isOverlayProWorkshop
-            ? 'border-l-4 border-l-teal-600 dark:border-l-teal-500'
+            ? ACTIVE_BRAND.id === 'sugarpush'
+              ? 'border-l-4 border-l-amber-600 dark:border-l-amber-500'
+              : 'border-l-4 border-l-teal-600 dark:border-l-teal-500'
             : ''
       }`}
     >

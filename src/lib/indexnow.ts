@@ -1,6 +1,8 @@
+import { ACTIVE_BRAND } from './config.ts';
+
 export const INDEXNOW_ENDPOINT = 'https://api.indexnow.org/indexnow';
-export const INDEXNOW_HOST = 'www.wcs-hannover.de';
-export const INDEXNOW_KEY = '5b2b3a9b0ef1213d5ae195af2c9dbd3d';
+export const INDEXNOW_HOST = ACTIVE_BRAND.domain;
+export const INDEXNOW_KEY = ACTIVE_BRAND.indexNowKey;
 export const INDEXNOW_KEY_LOCATION = `https://${INDEXNOW_HOST}/${INDEXNOW_KEY}.txt`;
 export const INDEXNOW_MAX_URLS_PER_BATCH = 10_000;
 

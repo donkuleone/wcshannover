@@ -3,9 +3,11 @@ import { defineConfig } from '@playwright/test';
 
 const SYSTEM_CHROME = '/usr/bin/google-chrome';
 const useSystemChrome = !process.env.CI && fs.existsSync(SYSTEM_CHROME);
+const isSugarPush = process.env.PLAYWRIGHT_BRAND === 'sugarpush';
 
 export default defineConfig({
   testDir: './tests',
+  testIgnore: isSugarPush ? ['**/regression.spec.ts'] : ['**/sugarpush-smoke.spec.ts'],
   timeout: 30_000,
   retries: process.env.CI ? 1 : 0,
   reporter: [['list']],
@@ -15,7 +17,9 @@ export default defineConfig({
     launchOptions: useSystemChrome ? { executablePath: SYSTEM_CHROME } : undefined,
   },
   webServer: {
-    command: 'npx vite preview --host 127.0.0.1 --port 4173 --strictPort',
+    command: isSugarPush
+      ? 'VITE_BRAND=sugarpush VITE_OUT_DIR=dist-sugarpush npx vite preview --host 127.0.0.1 --port 4173 --strictPort'
+      : 'npx vite preview --host 127.0.0.1 --port 4173 --strictPort',
     url: 'http://127.0.0.1:4173',
     reuseExistingServer: !process.env.CI,
     timeout: 15_000,

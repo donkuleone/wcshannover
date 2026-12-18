@@ -1,4 +1,4 @@
-import { SITE_CONFIG } from './config.ts';
+import { ACTIVE_BRAND, SITE_CONFIG, type BrandConfig } from './config.ts';
 import { extractShortTime, formatEventDateDisplay, getEventLinks } from './events.ts';
 import { isRegionalEvent } from './filter.ts';
 import {
@@ -43,18 +43,44 @@ export function hasEventDetailPage(ev: Pick<WcsEvent, 'titel'>): boolean {
 }
 
 /**
- * Prüft, ob eine statische Event-Detailseite indexiert (index, follow + sitemap.xml)
- * oder nur zum Teilen mit noindex, follow ausgeliefert wird:
- * - Alle aktiven regionalen Angebote -> index, follow
- * - WSDC-Festivals im DACH-Raum (DE, AT, CH) -> index, follow
- * - WSDC-Festivals im übrigen EU-Ausland -> noindex, follow (nicht in sitemap.xml)
+ * Prüft, ob eine statische Event-Detailseite auf dem jeweiligen Brand in die Sitemap
+ * aufgenommen & als self-canonical indexiert wird:
+ * - hannover: Alle aktiven regionalen Angebote + WSDC-Festivals im DACH-Raum (DE, AT, CH);
+ *   EU-WSDC außerhalb DACH -> noindex, follow (nicht in sitemap.xml).
+ * - sugarpush: Alle überregionalen Angebote (> 175 km), EU-Socials, Pro-Events & alle WSDC-Festivals;
+ *   rein regionale Non-WSDC-Events (<= 175 km) verweisen per Cross-Domain-Canonical auf wcs-hannover.de
+ *   (index, follow, nicht in sugarpush sitemap.xml).
  */
 export function isIndexableEventPage(
   ev: Pick<WcsEvent, 'wsdc'> &
-    Partial<Pick<WcsEvent, 'countryCode' | 'region' | 'regionLabel' | 'ort'>>,
+    Partial<Pick<WcsEvent, 'countryCode' | 'region' | 'regionLabel' | 'ort' | 'distanceKm'>>,
+  brand: BrandConfig = ACTIVE_BRAND,
 ): boolean {
+  if (brand.id === 'sugarpush') {
+    return !isRegionalEvent({ wsdc: ev.wsdc, distanceKm: ev.distanceKm ?? null });
+  }
   if (!ev.wsdc) return true;
   return isDachCountryCode(resolveEventCountryCode(ev));
+}
+
+/**
+ * Liefert die kanonische URL für eine Event-Detailseite unter Berücksichtigung von
+ * Cross-Domain-Canonicals im Multi-Brand-Setup.
+ */
+export function getEventCanonicalUrl(
+  ev: Pick<WcsEvent, 'wsdc' | 'id' | 'datum' | 'titel' | 'region' | 'regionLabel'> &
+    Partial<Pick<WcsEvent, 'kategorie' | 'distanceKm'>>,
+  brand: BrandConfig = ACTIVE_BRAND,
+): string | null {
+  const relPath = getEventDetailPath(ev);
+  if (!relPath) return null;
+  if (
+    brand.id === 'sugarpush' &&
+    isRegionalEvent({ wsdc: ev.wsdc, distanceKm: ev.distanceKm ?? null })
+  ) {
+    return `${brand.seo.partnerCanonicalUrl.replace(/\/$/, '')}${relPath}`;
+  }
+  return `${brand.canonicalUrl.replace(/\/$/, '')}${relPath}`;
 }
 
 function slugifyDe(input: string): string {
@@ -349,7 +375,7 @@ export function buildSingleDanceEventJsonLd(
     startDate: buildEventStartDateIso(ev.datum, ev.uhrzeit),
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     eventStatus: 'https://schema.org/EventScheduled',
-    image: ['https://www.wcs-hannover.de/og/home.png'],
+    image: [ACTIVE_BRAND.seo.defaultOgImage],
     url: canonicalEventUrl,
     location,
     performer: buildEventPerformer(ev),
@@ -445,7 +471,7 @@ export function buildSingleEventDetailJsonLd(
       name: ev.titel,
       description: ev.beschreibung || fallbackDesc,
       url: canonicalEventUrl,
-      image: ['https://www.wcs-hannover.de/og/home.png'],
+      image: [ACTIVE_BRAND.seo.defaultOgImage],
       inLanguage: 'de-DE',
       provider: {
         '@type': 'Organization',
@@ -477,7 +503,7 @@ export function buildSingleEventDetailJsonLd(
     name: ev.titel,
     description: ev.beschreibung || fallbackDesc,
     url: canonicalEventUrl,
-    image: ['https://www.wcs-hannover.de/og/home.png'],
+    image: [ACTIVE_BRAND.seo.defaultOgImage],
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     eventStatus: 'https://schema.org/EventScheduled',
     location,
@@ -544,8 +570,12 @@ export function buildWsdcTimelineJsonLd(events: readonly WcsEvent[]) {
  * regionale Angebote (datiert & fortlaufend) + WSDC-Festivals im DACH-Raum (DE, AT, CH).
  * EU-WSDC-Events außerhalb DACH erhalten noindex und bleiben bewusst außerhalb der Sitemap.
  */
-export function buildSitemapXml(events: readonly WcsEvent[], todayIso: string): string {
-  const base = SITE_CONFIG.canonicalUrl.replace(/\/$/, '');
+export function buildSitemapXml(
+  events: readonly WcsEvent[],
+  todayIso: string,
+  brand: BrandConfig = ACTIVE_BRAND,
+): string {
+  const base = brand.canonicalUrl.replace(/\/$/, '');
   const staticEntries: Array<{
     loc: string;
     changefreq: string;
@@ -555,6 +585,7 @@ export function buildSitemapXml(events: readonly WcsEvent[], todayIso: string): 
 
   for (const route of ROUTE_MAPPINGS) {
     if (route.key === 'stats') continue;
+    if (route.key === 'veranstalter' && !brand.features.organizersDirectory) continue;
     const deHref = `${base}${route.de}`;
     if (route.en) {
       const enHref = `${base}${route.en}`;
@@ -585,7 +616,7 @@ export function buildSitemapXml(events: readonly WcsEvent[], todayIso: string): 
   }
 
   const eventUrls = events
-    .filter((ev) => hasEventDetailPage(ev) && isIndexableEventPage(ev))
+    .filter((ev) => hasEventDetailPage(ev) && isIndexableEventPage(ev, brand))
     .map((ev) => ({
       loc: `${base}/events/${buildEventSlug(ev)}/`,
       changefreq: isDatedEvent(ev) ? 'weekly' : 'monthly',

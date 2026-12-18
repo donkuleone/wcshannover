@@ -19,6 +19,7 @@ import { SubmitEventModal } from './components/SubmitEventModal.tsx';
 import { WhatsAppModal } from './components/WhatsAppModal.tsx';
 import { YearTimeline } from './components/YearTimeline.tsx';
 import { trackUmamiEvent } from './lib/analytics.ts';
+import { ACTIVE_BRAND } from './lib/config.ts';
 import { downloadEventsCsv } from './lib/csv.ts';
 import { formatDateDe } from './lib/events.ts';
 import { expandBoundedCoursesForList, isOverregionalProEvent } from './lib/filter.ts';
@@ -827,7 +828,9 @@ export function App() {
           )}
         </section>
 
-        <HistorySection theme={theme} onOpenBpmModal={() => setBpmModalOpen(true)} />
+        {ACTIVE_BRAND.features.hannoverHistory && (
+          <HistorySection theme={theme} onOpenBpmModal={() => setBpmModalOpen(true)} />
+        )}
 
         {/* Planung & Werkzeuge: Direktlinks zu den eigenständigen Seiten über dem Impressum */}
         <section
@@ -885,37 +888,39 @@ export function App() {
               </div>
             </a>
 
-            <a
-              href="/veranstalter/"
-              data-umami-event="Feature-Showcase"
-              data-umami-event-feature="veranstalter"
-              class="group flex items-start gap-3 rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-500/60 p-3.5 sm:p-4 shadow-xs transition-all"
-            >
-              <span class="shrink-0 mt-0.5 inline-flex items-center justify-center w-9 h-9 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsPink-500">
-                <svg
-                  class="w-4.5 h-4.5"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21"
-                  />
-                </svg>
-              </span>
-              <div class="min-w-0">
-                <p class="text-xs sm:text-sm font-extrabold text-wcsNavy-900 dark:text-white group-hover:text-wcsPink-500 transition-colors">
-                  {t('bpm.card.orgsTitle', locale)}
-                </p>
-                <p class="text-[11px] sm:text-xs text-wcsNavy-500 dark:text-slate-400 leading-snug mt-0.5">
-                  {t('bpm.card.orgsDesc', locale)}
-                </p>
-              </div>
-            </a>
+            {ACTIVE_BRAND.features.organizersDirectory && (
+              <a
+                href="/veranstalter/"
+                data-umami-event="Feature-Showcase"
+                data-umami-event-feature="veranstalter"
+                class="group flex items-start gap-3 rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-500/60 p-3.5 sm:p-4 shadow-xs transition-all"
+              >
+                <span class="shrink-0 mt-0.5 inline-flex items-center justify-center w-9 h-9 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsPink-500">
+                  <svg
+                    class="w-4.5 h-4.5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21"
+                    />
+                  </svg>
+                </span>
+                <div class="min-w-0">
+                  <p class="text-xs sm:text-sm font-extrabold text-wcsNavy-900 dark:text-white group-hover:text-wcsPink-500 transition-colors">
+                    {t('bpm.card.orgsTitle', locale)}
+                  </p>
+                  <p class="text-[11px] sm:text-xs text-wcsNavy-500 dark:text-slate-400 leading-snug mt-0.5">
+                    {t('bpm.card.orgsDesc', locale)}
+                  </p>
+                </div>
+              </a>
+            )}
 
             <a
               href={getLocalizedRoute('bpm', locale)}
@@ -965,7 +970,9 @@ export function App() {
         events={events}
       />
       <SubmitEventModal open={submitModalOpen} onClose={() => setSubmitModalOpen(false)} />
-      <WhatsAppModal open={whatsAppModalOpen} onClose={() => setWhatsAppModalOpen(false)} />
+      {ACTIVE_BRAND.features.whatsappJoin && (
+        <WhatsAppModal open={whatsAppModalOpen} onClose={() => setWhatsAppModalOpen(false)} />
+      )}
       <BpmModal open={bpmModalOpen} onClose={() => setBpmModalOpen(false)} />
     </div>
   );

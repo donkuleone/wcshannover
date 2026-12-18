@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { NAV_ITEMS, PLANNER_NAV_ITEMS } from '../lib/config';
+import { ACTIVE_BRAND, getLocalizedClaim, NAV_ITEMS, PLANNER_NAV_ITEMS } from '../lib/config';
 import {
   getAlternateLocalePath,
   getCurrentLocale,
@@ -80,11 +80,17 @@ export function Header({
           <WcsLogo variant="header" />
           <div class="leading-tight min-w-0">
             <span class="block text-sm sm:text-base font-extrabold tracking-tight text-wcsNavy-800 dark:text-white group-hover:text-wcsPink-500 transition-colors truncate">
-              West Coast Swing
+              {ACTIVE_BRAND.headerTitle}
             </span>
             <span class="block text-[11px] sm:text-xs font-medium text-wcsNavy-500 dark:text-slate-400 truncate">
-              Hannover &amp; Region
-              <span class="hidden sm:inline lg:hidden xl:inline"> · learn global. share local.</span>
+              {(locale === 'en' ? ACTIVE_BRAND.headerSubtitleEn : ACTIVE_BRAND.headerSubtitleDe) ? (
+                <>
+                  {locale === 'en' ? ACTIVE_BRAND.headerSubtitleEn : ACTIVE_BRAND.headerSubtitleDe}
+                  <span class="hidden sm:inline lg:hidden xl:inline"> · {getLocalizedClaim(locale)}</span>
+                </>
+              ) : (
+                getLocalizedClaim(locale)
+              )}
             </span>
           </div>
         </a>

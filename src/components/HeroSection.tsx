@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
-import { SITE_CONFIG } from '../lib/config.ts';
+import { ACTIVE_BRAND, getLocalizedClaim, SITE_CONFIG } from '../lib/config.ts';
 import { isRegionalEvent } from '../lib/filter.ts';
 import { formatCityDisplayName } from '../lib/geo.ts';
 import { getCurrentLocale, t } from '../lib/i18n.ts';
@@ -44,7 +44,7 @@ export function HeroSection({
   onOpenSubscribeModal,
 }: HeroSectionProps) {
   const locale = getCurrentLocale();
-  const [heroCity, setHeroCity] = useState<string>('hannover');
+  const [heroCity, setHeroCity] = useState<string>(ACTIVE_BRAND.defaultHeroCity);
   const [index, setIndex] = useState(0);
   const [citiesExpanded, setCitiesExpanded] = useState(false);
   const [expandedDescIds, setExpandedDescIds] = useState<string[]>([]);
@@ -194,17 +194,35 @@ export function HeroSection({
               <WcsLogo variant="hero" />
 
               <div class="text-center sm:text-left space-y-3">
-                <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight text-wcsNavy-900 dark:text-white">
-                  West Coast Swing{' '}
-                  <span class="text-wcsPink-600 dark:text-wcsPink-400">Hannover &amp; Region</span>
-                </h1>
-                <p class="text-sm sm:text-base text-wcsNavy-700 dark:text-slate-300 max-w-xl xl:max-w-3xl leading-relaxed">
-                  {locale === 'en'
-                    ? 'Dance locally, get inspired globally: West Coast Swing socials, classes & workshops in Hannover & region – plus European socials, Pro Events, and WSDC festivals worldwide.'
-                    : 'Vor Ort tanzen, weltweit inspirieren lassen: WCS-Partys, Kurse & Workshops in Hannover & Region – plus europäische Socials, Pro-Events und WSDC-Festivals weltweit.'}
-                </p>
+                {ACTIVE_BRAND.id === 'sugarpush' ? (
+                  <>
+                    <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight text-wcsNavy-900 dark:text-white">
+                      Sugar Push{' '}
+                      <span class="text-wcsPink-600 dark:text-wcsPink-400">
+                        {locale === 'en' ? 'WCS Europe & Beyond' : 'WCS Europa & weltweit'}
+                      </span>
+                    </h1>
+                    <p class="text-sm sm:text-base text-wcsNavy-700 dark:text-slate-300 max-w-xl xl:max-w-3xl leading-relaxed">
+                      {locale === 'en'
+                        ? 'Curated West Coast Swing calendar across Europe & beyond: WSDC festivals worldwide, Pro workshops, local socials, annual timeline, and interactive event map.'
+                        : 'Kuratierter West Coast Swing Kalender für Europa & weltweit: WSDC-Festivals weltweit, Pro-Workshops, lokale Socials, Jahres-Timeline und interaktive Event-Karte.'}
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight text-wcsNavy-900 dark:text-white">
+                      West Coast Swing{' '}
+                      <span class="text-wcsPink-600 dark:text-wcsPink-400">Hannover &amp; Region</span>
+                    </h1>
+                    <p class="text-sm sm:text-base text-wcsNavy-700 dark:text-slate-300 max-w-xl xl:max-w-3xl leading-relaxed">
+                      {locale === 'en'
+                        ? 'Dance locally, get inspired globally: West Coast Swing socials, classes & workshops in Hannover & region – plus European socials, Pro Events, and WSDC festivals worldwide.'
+                        : 'Vor Ort tanzen, weltweit inspirieren lassen: WCS-Partys, Kurse & Workshops in Hannover & Region – plus europäische Socials, Pro-Events und WSDC-Festivals weltweit.'}
+                    </p>
+                  </>
+                )}
                 <p class="text-xs font-bold uppercase tracking-widest text-wcsPink-600 dark:text-wcsPink-400">
-                  {SITE_CONFIG.claim}
+                  {getLocalizedClaim(locale)}
                 </p>
               </div>
             </div>
@@ -219,17 +237,19 @@ export function HeroSection({
                 <span aria-hidden="true">↓</span>
               </a>
 
-              <button
-                type="button"
-                id="open-whatsapp-modal-hero"
-                onClick={() => {
-                  trackUmamiEvent('WhatsApp-Beitritt öffnen');
-                  onOpenWhatsAppModal?.();
-                }}
-                class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-colors cursor-pointer"
-              >
-                <span>{locale === 'en' ? 'WhatsApp Community' : 'WhatsApp-Community'}</span>
-              </button>
+              {ACTIVE_BRAND.features.whatsappJoin && (
+                <button
+                  type="button"
+                  id="open-whatsapp-modal-hero"
+                  onClick={() => {
+                    trackUmamiEvent('WhatsApp-Beitritt öffnen');
+                    onOpenWhatsAppModal?.();
+                  }}
+                  class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-colors cursor-pointer"
+                >
+                  <span>{locale === 'en' ? 'WhatsApp Community' : 'WhatsApp-Community'}</span>
+                </button>
+              )}
 
               <button
                 type="button"
@@ -257,35 +277,41 @@ export function HeroSection({
                 <span>{t('common.subscribeCalendar', locale)}</span>
               </button>
 
-              <a
-                href={SITE_CONFIG.facebookGroupUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-umami-event="Facebook-Gruppe"
-                class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 transition-colors"
-              >
-                <span>Facebook ↗</span>
-              </a>
+              {ACTIVE_BRAND.features.facebookGroup && SITE_CONFIG.facebookGroupUrl && (
+                <a
+                  href={SITE_CONFIG.facebookGroupUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-umami-event="Facebook-Gruppe"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 transition-colors"
+                >
+                  <span>Facebook ↗</span>
+                </a>
+              )}
 
-              <a
-                href={SITE_CONFIG.spotifyPlaylistUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-umami-event="Spotify-Playlist"
-                class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 transition-colors"
-              >
-                <span>Spotify ↗</span>
-              </a>
+              {ACTIVE_BRAND.features.spotifyPlaylist && SITE_CONFIG.spotifyPlaylistUrl && (
+                <a
+                  href={SITE_CONFIG.spotifyPlaylistUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-umami-event="Spotify-Playlist"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 transition-colors"
+                >
+                  <span>Spotify ↗</span>
+                </a>
+              )}
 
-              <a
-                href={SITE_CONFIG.spreadshopUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-umami-event="Shop (Hero)"
-                class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 transition-colors"
-              >
-                <span>Shop ↗</span>
-              </a>
+              {ACTIVE_BRAND.features.spreadshop && SITE_CONFIG.spreadshopUrl && (
+                <a
+                  href={SITE_CONFIG.spreadshopUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-umami-event="Shop (Hero)"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 transition-colors"
+                >
+                  <span>Shop ↗</span>
+                </a>
+              )}
 
               <button
                 type="button"

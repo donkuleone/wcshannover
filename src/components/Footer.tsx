@@ -92,6 +92,40 @@ export function Footer({ isSubpage = false }: FooterProps) {
             ))}
           </div>
         </div>
+
+        {ACTIVE_BRAND.id === 'hannover' && (
+          <div class="pt-3 border-t border-wcsNavy-200/50 dark:border-slate-800/60 text-center sm:text-left text-[11px] text-wcsNavy-500 dark:text-slate-400">
+            {locale === 'en' ? (
+              <>
+                Looking for WCS events across Europe &amp; beyond? Visit our sister platform{' '}
+                <a
+                  href="https://sugarpush.dance/en/"
+                  target="_blank"
+                  rel="noopener"
+                  data-umami-event="Partner-Link: Sugar Push"
+                  class="font-semibold text-wcsNavy-700 dark:text-slate-200 hover:text-wcsPink-500 transition-colors underline decoration-wcsNavy-300 dark:decoration-slate-600 underline-offset-2"
+                >
+                  sugarpush.dance ↗
+                </a>
+                .
+              </>
+            ) : (
+              <>
+                WCS-Events in ganz Europa &amp; weltweit? Entdecke unsere Schwesterplattform{' '}
+                <a
+                  href="https://sugarpush.dance/"
+                  target="_blank"
+                  rel="noopener"
+                  data-umami-event="Partner-Link: Sugar Push"
+                  class="font-semibold text-wcsNavy-700 dark:text-slate-200 hover:text-wcsPink-500 transition-colors underline decoration-wcsNavy-300 dark:decoration-slate-600 underline-offset-2"
+                >
+                  sugarpush.dance ↗
+                </a>
+                .
+              </>
+            )}
+          </div>
+        )}
       </div>
     </footer>
   );

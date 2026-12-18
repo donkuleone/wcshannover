@@ -1,7 +1,9 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { expect, test } from '@playwright/test';
 
-test.describe('Sugar Push (VITE_BRAND=sugarpush) Smoke Tests', () => {
-  test('renders Sugar Push branding, Nordic Teal theme, and zero Hannover leaks on /', async ({
+test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () => {
+  test('renders Sugar Push branding, Nordic Teal theme, and index, follow on /', async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -13,7 +15,9 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Smoke Tests', () => {
     await expect(page).toHaveTitle(/Sugar Push/);
     await expect(page.locator('[data-brand-logo="sugarpush"]').first()).toBeVisible();
     await expect(page.locator('h1')).toContainText('Sugar Push');
-    await expect(page.locator('header')).toContainText('West Coast Swing Events & Socials in Europa & weltweit.');
+    await expect(page.locator('header')).toContainText(
+      'West Coast Swing Events & Socials in Europa & weltweit.',
+    );
 
     // Verify Nordic Teal CSS custom property override is active
     const accentColor = await page.evaluate(() =>
@@ -26,28 +30,33 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Smoke Tests', () => {
     await expect(page.locator('#open-whatsapp-modal-hero')).toHaveCount(0);
     await expect(page.locator('a[data-umami-event="Facebook-Gruppe"]')).toHaveCount(0);
     await expect(page.locator('a[data-umami-event="Shop (Hero)"]')).toHaveCount(0);
-    await expect(page.locator('#feature-showcase a[data-umami-event-feature="bpm"] p').first()).toHaveText('BPM Counter');
+    await expect(
+      page.locator('#feature-showcase a[data-umami-event-feature="bpm"] p').first(),
+    ).toHaveText('BPM Counter');
 
-    // Verify canonical, pre-launch noindex, and absence of Hannover Umami script
+    // Verify canonical, Phase 3 index, follow, and absence of Hannover Umami script
     const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
     expect(canonical).toBe('https://sugarpush.dance/');
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index, follow');
     await expect(page.locator('script[src*="cloud.umami.is"]')).toHaveCount(0);
 
     expect(errors).toEqual([]);
   });
 
-  test('renders English Sugar Push homepage on /en/', async ({ page }) => {
+  test('renders English Sugar Push homepage on /en/ with index, follow', async ({ page }) => {
     await page.goto('/en/', { waitUntil: 'networkidle' });
 
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('html')).toHaveAttribute('data-brand', 'sugarpush');
     await expect(page.locator('h1')).toContainText('WCS Europe & Beyond');
     await expect(page.locator('header')).toContainText('Sugar Push');
-    await expect(page.locator('header')).toContainText('West Coast Swing Events & Socials across Europe & beyond.');
+    await expect(page.locator('header')).toContainText(
+      'West Coast Swing Events & Socials across Europe & beyond.',
+    );
 
     const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
     expect(canonical).toBe('https://sugarpush.dance/en/');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index, follow');
   });
 
   test('loads planner, WSDC, BPM, and network subpages without errors or /veranstalter/ 404 links', async ({
@@ -61,8 +70,66 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Smoke Tests', () => {
       await expect(page.locator('html')).toHaveAttribute('data-brand', 'sugarpush');
       await expect(page.locator('[data-brand-logo="sugarpush"]').first()).toBeVisible();
       await expect(page.locator('a[href^="/veranstalter/"]')).toHaveCount(0);
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index, follow');
     }
 
+    // Internal stats page must remain noindex
+    await page.goto('/stats/', { waitUntil: 'networkidle' });
+    const statsRobots = await page.locator('meta[name="robots"]').getAttribute('content');
+    expect(statsRobots || '').toContain('noindex');
+
     expect(errors).toEqual([]);
+  });
+
+  test('enforces strict Cross-Domain-Canonical & sitemap invariants on dist-sugarpush/', () => {
+    const distDir = path.resolve(process.cwd(), 'dist-sugarpush');
+    const sitemapPath = path.join(distDir, 'sitemap.xml');
+    const robotsPath = path.join(distDir, 'robots.txt');
+    const headersPath = path.join(distDir, '_headers');
+
+    // Pre-launch _headers noindex lock must be removed for Phase 3
+    expect(fs.existsSync(headersPath)).toBe(false);
+
+    const robots = fs.readFileSync(robotsPath, 'utf8');
+    expect(robots).toContain('Sitemap: https://sugarpush.dance/sitemap.xml');
+
+    const sitemap = fs.readFileSync(sitemapPath, 'utf8');
+    expect(sitemap).not.toContain('wcs-hannover.de');
+    expect(sitemap).not.toContain('/veranstalter/');
+    expect(sitemap).not.toContain('/stats/');
+
+    const eventsDir = path.join(distDir, 'events');
+    const slugs = fs
+      .readdirSync(eventsDir)
+      .filter((name) => fs.existsSync(path.join(eventsDir, name, 'index.html')));
+
+    let crossDomainCanonicalCount = 0;
+    let selfCanonicalCount = 0;
+
+    for (const slug of slugs) {
+      const html = fs.readFileSync(path.join(eventsDir, slug, 'index.html'), 'utf8');
+      const robotsMatch = html.match(/<meta name="robots" content="([^"]+)"/i);
+      const canonicalMatch = html.match(/<link rel="canonical" href="([^"]+)"/i);
+      const robotsMeta = robotsMatch?.[1] || '';
+      const canonicalUrl = canonicalMatch?.[1] || '';
+
+      // Critical SEO rule: NEVER combine noindex with Cross-Domain-Canonical
+      expect(robotsMeta).toBe('index, follow');
+
+      if (canonicalUrl.startsWith('https://www.wcs-hannover.de/events/')) {
+        crossDomainCanonicalCount += 1;
+        // Cross-Domain-Canonical URLs must NOT appear in sugarpush sitemap.xml
+        expect(sitemap).not.toContain(`/events/${slug}/`);
+      } else if (canonicalUrl.startsWith('https://sugarpush.dance/events/')) {
+        selfCanonicalCount += 1;
+        // Self-canonical URLs MUST appear in sugarpush sitemap.xml
+        expect(sitemap).toContain(`https://sugarpush.dance/events/${slug}/`);
+      } else {
+        throw new Error(`Unexpected canonical on ${slug}: ${canonicalUrl}`);
+      }
+    }
+
+    expect(crossDomainCanonicalCount).toBeGreaterThan(0);
+    expect(selfCanonicalCount).toBeGreaterThan(0);
   });
 });

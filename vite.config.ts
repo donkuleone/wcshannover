@@ -275,10 +275,6 @@ function applyBrandHtmlTransform(): Plugin {
 
       next = next.replace(/https:\/\/www\.wcs-hannover\.de/g, 'https://sugarpush.dance');
       next = next.replace(
-        /<meta name="robots" content="[^"]*"\s*\/>/i,
-        '<meta name="robots" content="noindex, nofollow" />',
-      );
-      next = next.replace(
         /<meta property="og:site_name" content="[^"]*"\s*\/>/i,
         `<meta property="og:site_name" content="${escapeHtml(ACTIVE_BRAND.title)}" />`,
       );

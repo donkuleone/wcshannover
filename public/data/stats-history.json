@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-18T13:36:47.041Z",
+  "updatedAt": "2026-12-18T22:00:03.190Z",
   "snapshots": [
     {
       "date": "2026-12-14",
@@ -503,8 +503,8 @@
       "totals": {
         "total": 531,
         "socials": 226,
-        "openWorkshopParties": 7,
-        "socialsTotal": 233,
+        "openWorkshopParties": 8,
+        "socialsTotal": 234,
         "kurse": 103,
         "workshops": 22,
         "festivals": 17,
@@ -570,7 +570,7 @@
         ],
         "DE": [
           245,
-          92
+          93
         ],
         "DK": [
           2,

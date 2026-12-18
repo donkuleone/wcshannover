@@ -498,7 +498,7 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
                   </div>
                 </div>
               ) : (
-                <div class="space-y-2.5">
+                <div class="bg-wcsNavy-50/90 dark:bg-wcsNavy-800/75 border-y border-wcsNavy-200 dark:border-slate-700/80 divide-y divide-wcsNavy-200/85 dark:divide-slate-700/75">
                   {listEntries.map((entry) => (
                     <EventCard
                       key={entry.instanceKey}
@@ -592,7 +592,7 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
                 </div>
 
                 {!loading && listEntries.length > 0 && (
-                  <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                  <div class="grid grid-cols-1 lg:grid-cols-2 lg:gap-x-6 bg-wcsNavy-50/90 dark:bg-wcsNavy-800/75 border-t border-wcsNavy-200 dark:border-slate-700/80 [&>article]:border-b [&>article]:border-wcsNavy-200/85 dark:[&>article]:border-slate-700/75">
                     {listEntries.map((entry) => (
                       <EventCard
                         key={entry.instanceKey}

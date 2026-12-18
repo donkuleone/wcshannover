@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { normalizeKey } from '../lib/geo.ts';
+import { getCurrentLocale, t } from '../lib/i18n.ts';
 
 export interface ComboboxOption {
   key: string;
@@ -66,12 +67,15 @@ export function SearchableCityCombobox({
   options,
   allOption,
   quickPickKeys,
-  searchPlaceholder = 'Stadt suchen...',
-  emptyText = 'Keine passende Stadt gefunden.',
+  searchPlaceholder,
+  emptyText,
   dimmed = false,
   fullWidth = false,
   onChange,
 }: SearchableCityComboboxProps) {
+  const locale = getCurrentLocale();
+  const effectivePlaceholder = searchPlaceholder ?? t('combobox.searchPlaceholder', locale);
+  const effectiveEmptyText = emptyText ?? t('combobox.emptyText', locale);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
@@ -228,8 +232,8 @@ export function SearchableCityCombobox({
               id={`${id}-search`}
               type="search"
               value={query}
-              placeholder={searchPlaceholder}
-              aria-label={searchPlaceholder}
+              placeholder={effectivePlaceholder}
+              aria-label={effectivePlaceholder}
               onInput={(e) => setQuery((e.currentTarget as HTMLInputElement).value)}
               onKeyDown={handleInputKeyDown}
               class="w-full rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-950 border border-wcsNavy-200 dark:border-slate-700 px-3 py-1.5 text-xs text-wcsNavy-900 dark:text-slate-100 placeholder:text-wcsNavy-500 dark:placeholder:text-slate-400 focus:outline-none focus:border-wcsPink-500"
@@ -268,7 +272,7 @@ export function SearchableCityCombobox({
           >
             {filteredOptions.length === 0 ? (
               <div class="px-2.5 py-3 text-center text-xs text-wcsNavy-500 dark:text-slate-400">
-                {emptyText}
+                {effectiveEmptyText}
               </div>
             ) : (
               filteredOptions.map((opt, idx) => {

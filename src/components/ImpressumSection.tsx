@@ -6,8 +6,10 @@ import {
   sanitizeMultiLine,
   sanitizeSingleLine,
 } from '../lib/forms.ts';
+import { getCurrentLocale, t } from '../lib/i18n.ts';
 
 export function ImpressumSection() {
+  const locale = getCurrentLocale();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [subject, setSubject] = useState('');
@@ -35,7 +37,7 @@ export function ImpressumSection() {
       trackUmamiEvent('Kontaktformular senden');
       setFeedback({
         ok: true,
-        text: 'Vielen Dank! Deine Nachricht wurde erfolgreich versendet.',
+        text: t('imprint.contactSuccess', locale),
       });
       setName('');
       setEmail('');
@@ -46,13 +48,15 @@ export function ImpressumSection() {
         ok: false,
         text:
           err instanceof Error
-            ? `Senden fehlgeschlagen: ${err.message}`
-            : 'Senden fehlgeschlagen. Bitte versuche es später erneut.',
+            ? t('imprint.contactErrorWithMsg', locale, { msg: err.message })
+            : t('imprint.contactErrorFallback', locale),
       });
     } finally {
       setSubmitting(false);
     }
   };
+
+  const legalNoticeEn = t('imprint.legalNoticeEn', locale);
 
   return (
     <section
@@ -62,10 +66,10 @@ export function ImpressumSection() {
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         <div class="space-y-1">
           <span class="text-xs font-bold uppercase tracking-wider text-wcsPink-500">
-            Rechtliches &amp; Transparenz
+            {t('imprint.eyebrow', locale)}
           </span>
           <h2 class="text-2xl font-extrabold text-wcsNavy-900 dark:text-white">
-            Impressum &amp; Kontakt
+            {t('imprint.heading', locale)}
           </h2>
         </div>
 
@@ -75,7 +79,7 @@ export function ImpressumSection() {
             <div class="h-full rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 shadow-sm p-6 space-y-4 text-xs sm:text-sm text-wcsNavy-700 dark:text-slate-300 leading-relaxed">
               <div>
                 <h3 class="font-bold text-wcsNavy-900 dark:text-white mb-1">
-                  Angaben &amp; redaktionell Verantwortlicher gemäß § 5 DDG und § 18 Abs. 2 MStV
+                  {t('imprint.legalTitle', locale)}
                 </h3>
                 <p>
                   Rolf Kulemann
@@ -88,45 +92,42 @@ export function ImpressumSection() {
 
               <div>
                 <h3 class="font-bold text-wcsNavy-900 dark:text-white mb-1">
-                  Haftung für Veranstaltungsinhalte &amp; Links
+                  {t('imprint.liabilityTitle', locale)}
                 </h3>
-                <p>
-                  Alle Termine, Kurse und Workshops werden sorgfältig aus öffentlichen Vereins-,
-                  Tanzschul- und Community-Ankündigungen zusammengetragen. Alle Angaben erfolgen
-                  ohne Gewähr – verbindlich sind stets die Informationen auf den verlinkten Seiten
-                  der jeweiligen Veranstalter.
-                </p>
+                <p>{t('imprint.liabilityBody', locale)}</p>
               </div>
 
               <div class="space-y-2 pt-2 border-t border-wcsNavy-200/80 dark:border-slate-700/70">
-                <h3 class="font-bold text-wcsNavy-900 dark:text-white">Datenschutz</h3>
+                <h3 class="font-bold text-wcsNavy-900 dark:text-white">
+                  {t('imprint.privacyTitle', locale)}
+                </h3>
                 <p>
                   <strong class="text-wcsNavy-900 dark:text-slate-200">
-                    Formulare &amp; Kontaktanfragen:
+                    {t('imprint.privacyFormsLabel', locale)}
                   </strong>{' '}
-                  Wenn du freiwillig ein Formular absendest (Veranstaltung melden,
-                  WhatsApp-Beitritt oder Kontaktformular), werden deine eingegebenen Daten
-                  ausschließlich zur Bearbeitung deiner Anfrage verarbeitet. Die technische
-                  Übermittlung und Speicherung erfolgt über Dienste der Google Ireland Limited.
+                  {t('imprint.privacyFormsBody', locale)}
                 </p>
                 <p>
                   <strong class="text-wcsNavy-900 dark:text-slate-200">
-                    Zugriffsstatistiken (Umami):
+                    {t('imprint.privacyUmamiLabel', locale)}
                   </strong>{' '}
-                  Zur datensparsamen Reichweitenmessung nutzt diese Webseite <em>Umami Analytics</em>
-                  . Dabei werden <strong>keine Cookies</strong> gesetzt und keine personenbezogenen
-                  Nutzerprofile erstellt; es werden lediglich anonymisierte, aggregierte
-                  Nutzungsdaten (z.&nbsp;B. Seitenaufrufe, Gerätetyp und verweisende Webseite)
-                  erfasst.
+                  {t('imprint.privacyUmamiBodyPre', locale)}
+                  <em>Umami Analytics</em>
+                  {t('imprint.privacyUmamiBodyMid', locale)}
+                  <strong>{t('imprint.privacyUmamiNoCookies', locale)}</strong>
+                  {t('imprint.privacyUmamiBodyPost', locale)}
                 </p>
                 <p>
                   <strong class="text-wcsNavy-900 dark:text-slate-200">
-                    Interaktive Karte &amp; Google Maps:
+                    {t('imprint.privacyMapsLabel', locale)}
                   </strong>{' '}
-                  Zur Anzeige der regionalen Veranstaltungskarte werden Kartenkacheln über
-                  OpenStreetMap geladen. Über die Schaltflächen „Google Maps“ bzw. „Route“ verlässt
-                  du diese Webseite und wechselst direkt zum externen Dienst Google Maps.
+                  {t('imprint.privacyMapsBody', locale)}
                 </p>
+                {legalNoticeEn && (
+                  <p class="pt-1 text-[11px] italic text-wcsNavy-500 dark:text-slate-400">
+                    {legalNoticeEn}
+                  </p>
+                )}
               </div>
             </div>
           </div>
@@ -136,11 +137,10 @@ export function ImpressumSection() {
             <div class="h-full rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-6 space-y-4 shadow-sm">
               <div>
                 <h3 class="text-lg font-extrabold text-wcsNavy-900 dark:text-white">
-                  Direkte Nachricht senden
+                  {t('imprint.contactTitle', locale)}
                 </h3>
                 <p class="text-xs text-wcsNavy-500 dark:text-slate-400 mt-0.5">
-                  Fragen, Korrekturen zu einem Termin oder Anregungen zur Seite? Schreib uns gerne
-                  direkt.
+                  {t('imprint.contactSub', locale)}
                 </p>
               </div>
 
@@ -150,7 +150,7 @@ export function ImpressumSection() {
                     for="contact-name"
                     class="block text-xs font-semibold text-wcsNavy-800 dark:text-slate-300 mb-1"
                   >
-                    Dein Name *
+                    {t('imprint.contactName', locale)}
                   </label>
                   <input
                     type="text"
@@ -168,7 +168,7 @@ export function ImpressumSection() {
                     for="contact-email"
                     class="block text-xs font-semibold text-wcsNavy-800 dark:text-slate-300 mb-1"
                   >
-                    Deine E-Mail-Adresse *
+                    {t('imprint.contactEmail', locale)}
                   </label>
                   <input
                     type="email"
@@ -186,13 +186,13 @@ export function ImpressumSection() {
                     for="contact-subject"
                     class="block text-xs font-semibold text-wcsNavy-800 dark:text-slate-300 mb-1"
                   >
-                    Betreff
+                    {t('imprint.contactSubject', locale)}
                   </label>
                   <input
                     type="text"
                     id="contact-subject"
                     maxLength={FORM_LIMITS.contactSubject}
-                    placeholder="z. B. Termin-Korrektur oder Frage"
+                    placeholder={t('imprint.contactSubjectPlaceholder', locale)}
                     value={subject}
                     onInput={(e) => setSubject((e.target as HTMLInputElement).value)}
                     class="w-full px-3.5 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-900 dark:text-slate-100 placeholder-wcsNavy-500/70 dark:placeholder-slate-400 focus:outline-none focus:border-wcsPink-500"
@@ -205,7 +205,7 @@ export function ImpressumSection() {
                       for="contact-message"
                       class="block text-xs font-semibold text-wcsNavy-800 dark:text-slate-300"
                     >
-                      Nachricht *
+                      {t('imprint.contactMessage', locale)}
                     </label>
                     <span
                       class={`text-[11px] tabular-nums ${
@@ -249,7 +249,9 @@ export function ImpressumSection() {
                   disabled={submitting}
                   class="w-full py-2.5 px-4 rounded-xl text-sm font-bold bg-wcsNavy-800 hover:bg-wcsPink-500 dark:bg-wcsPink-500 dark:hover:bg-wcsPink-600 text-white disabled:opacity-60 transition-colors cursor-pointer"
                 >
-                  {submitting ? 'Wird gesendet...' : 'Nachricht absenden'}
+                  {submitting
+                    ? t('imprint.contactSubmitting', locale)
+                    : t('imprint.contactSubmit', locale)}
                 </button>
               </form>
             </div>

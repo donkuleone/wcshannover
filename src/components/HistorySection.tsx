@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { SITE_CONFIG } from '../lib/config.ts';
+import { getCurrentLocale, t } from '../lib/i18n.ts';
 import type { ThemeMode } from '../lib/theme.ts';
 
 interface HistorySectionProps {
@@ -9,6 +10,7 @@ interface HistorySectionProps {
 }
 
 export function HistorySection({ theme, onOpenBpmModal }: HistorySectionProps) {
+  const locale = getCurrentLocale();
   const [spotifyLoaded, setSpotifyLoaded] = useState(false);
 
   const spotifyEmbedSrc = `https://open.spotify.com/embed/playlist/${SITE_CONFIG.spotifyPlaylistId}?utm_source=generator&theme=${
@@ -23,15 +25,13 @@ export function HistorySection({ theme, onOpenBpmModal }: HistorySectionProps) {
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div class="max-w-3xl space-y-2">
           <span class="text-xs font-bold uppercase tracking-wider text-wcsPink-500">
-            Der Tanz &amp; seine Wurzeln
+            {t('history.eyebrow', locale)}
           </span>
           <h2 class="text-2xl sm:text-3xl font-extrabold text-wcsNavy-900 dark:text-white">
-            Was ist West Coast Swing?
+            {t('history.heading', locale)}
           </h2>
           <p class="text-sm sm:text-base text-wcsNavy-700 dark:text-slate-300 leading-relaxed">
-            West Coast Swing (WCS) ist ein moderner, geschmeidiger Paartanz auf einer gedachten
-            Linie (dem „Slot“). Er lebt von kreativer Improvisation, direkter Musikalität und einem
-            entspannten Miteinander auf der Tanzfläche.
+            {t('history.lead', locale)}
           </p>
         </div>
 
@@ -42,13 +42,10 @@ export function HistorySection({ theme, onOpenBpmModal }: HistorySectionProps) {
               01
             </div>
             <h3 class="text-lg font-extrabold text-wcsNavy-900 dark:text-white">
-              Wurzeln im Lindy Hop
+              {t('history.card1.title', locale)}
             </h3>
             <p class="text-sm text-wcsNavy-700 dark:text-slate-300 leading-relaxed">
-              Entstanden in den 1930er- und 1940er-Jahren an der US-amerikanischen Westküste aus dem
-              Lindy Hop (geprägt u.&nbsp;a. durch Dean Collins und Skippy Blair), entwickelte sich
-              WCS von einem Swing-Tanz zu einem extrem vielseitigen Social Dance – seit 1988 sogar
-              offizieller Staatstanz Kaliforniens.
+              {t('history.card1.body', locale)}
             </p>
           </article>
 
@@ -58,12 +55,10 @@ export function HistorySection({ theme, onOpenBpmModal }: HistorySectionProps) {
               02
             </div>
             <h3 class="text-lg font-extrabold text-wcsNavy-900 dark:text-white">
-              Dialog statt starrer Choreo
+              {t('history.card2.title', locale)}
             </h3>
             <p class="text-sm text-wcsNavy-700 dark:text-slate-300 leading-relaxed">
-              Im West Coast Swing gibt es keine auswendig gelernten Folgen. Leader und Follower
-              gestalten den Tanz gemeinsam als Gespräch zur Musik – inklusive freier Rollenwahl
-              (All-Skate / Switch) und häufigem Partnerwechsel auf Partys.
+              {t('history.card2.body', locale)}
             </p>
           </article>
 
@@ -80,16 +75,15 @@ export function HistorySection({ theme, onOpenBpmModal }: HistorySectionProps) {
                 data-umami-event="Spotify-Playlist (Geschichte)"
                 class="text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:underline"
               >
-                In Spotify öffnen ↗
+                {t('history.spotifyOpen', locale)}
               </a>
             </div>
 
             <h3 class="text-lg font-extrabold text-wcsNavy-900 dark:text-white">
-              Moderne Musik &amp; Improvisation
+              {t('history.card3.title', locale)}
             </h3>
             <p class="text-sm text-wcsNavy-700 dark:text-slate-300 leading-relaxed">
-              Getanzt wird zu fast allem im 4/4-Takt: aktueller Pop, R&amp;B, Funk, Soul, Blues,
-              Acoustic-Cover oder moderner Swing. Hör direkt in unsere Community-Playlist rein:
+              {t('history.card3.body', locale)}
             </p>
 
             {/* Datenschutzfreundlicher 2-Klick-Spotify-Player */}
@@ -100,7 +94,7 @@ export function HistorySection({ theme, onOpenBpmModal }: HistorySectionProps) {
               {!spotifyLoaded ? (
                 <div id="spotify-consent-box" class="p-4 text-center space-y-2.5">
                   <p class="text-xs text-wcsNavy-500 dark:text-slate-400">
-                    Beim Laden des Players wird eine Verbindung zu Spotify aufgebaut.
+                    {t('history.spotifyConsent', locale)}
                   </p>
                   <button
                     type="button"
@@ -114,7 +108,7 @@ export function HistorySection({ theme, onOpenBpmModal }: HistorySectionProps) {
                     <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                       <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.59 14.42a.62.62 0 0 1-.86.21c-2.35-1.44-5.31-1.76-8.8-.96a.62.62 0 1 1-.28-1.21c3.82-.87 7.1-.5 9.73 1.11.3.18.39.56.21.85Zm1.22-2.72a.78.78 0 0 1-1.07.26c-2.69-1.65-6.79-2.13-9.97-1.17a.78.78 0 1 1-.45-1.49c3.64-1.1 8.16-.57 11.24 1.32.36.22.48.7.25 1.08Zm.11-2.83C14.7 8.95 9.38 8.78 6.3 9.71a.93.93 0 1 1-.54-1.79c3.54-1.07 9.42-.87 13.13 1.33a.93.93 0 0 1-.97 1.62Z" />
                     </svg>
-                    <span>Spotify-Player laden</span>
+                    <span>{t('history.spotifyLoadBtn', locale)}</span>
                   </button>
                 </div>
               ) : (
@@ -156,7 +150,7 @@ export function HistorySection({ theme, onOpenBpmModal }: HistorySectionProps) {
                   d="M3 12h3.5l2.2-6.5 3.6 13 2.5-8.5L16.8 12H21"
                 />
               </svg>
-              <span>Song-Tempo messen (BPM-Zähler)</span>
+              <span>{t('history.bpmBtn', locale)}</span>
             </button>
           </article>
         </div>

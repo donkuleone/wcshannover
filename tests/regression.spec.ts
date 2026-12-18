@@ -2177,6 +2177,16 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       'Description currently in German',
     );
 
+    // Geschichte-, Impressum- & Kontakt-Sektionen sowie Modals auf /en/ sind ebenfalls auf Englisch
+    await expect(page.locator('#geschichte h2')).toHaveText('What is West Coast Swing?');
+    await expect(page.locator('#impressum h2')).toHaveText('Imprint & Contact');
+    await expect(page.locator('#contact-submit-btn')).toHaveText('Send message');
+
+    await page.locator('#open-whatsapp-modal-hero').click();
+    await expect(page.locator('#whatsapp-modal-title')).toHaveText('Join the WhatsApp community');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#whatsapp-modal')).toHaveCount(0);
+
     // Kein horizontaler Überlauf auf /en/
     const overflow = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,

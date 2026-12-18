@@ -689,6 +689,132 @@ const DE_DICT = {
     'Alle Termine werden redaktionell recherchiert und laufend aktualisiert. Bitte prüfe vor der Anreise kurz die offizielle Veranstalter-Website auf kurzfristige Änderungen.',
   'home.sidebar.calendar': 'Kalender',
   'home.sidebar.map': 'Karte',
+
+  // HistorySection (Was ist West Coast Swing?)
+  'history.eyebrow': 'Der Tanz & seine Wurzeln',
+  'history.heading': 'Was ist West Coast Swing?',
+  'history.lead':
+    'West Coast Swing (WCS) ist ein moderner, geschmeidiger Paartanz auf einer gedachten Linie (dem „Slot“). Er lebt von kreativer Improvisation, direkter Musikalität und einem entspannten Miteinander auf der Tanzfläche.',
+  'history.card1.title': 'Wurzeln im Lindy Hop',
+  'history.card1.body':
+    'Entstanden in den 1930er- und 1940er-Jahren an der US-amerikanischen Westküste aus dem Lindy Hop (geprägt u. a. durch Dean Collins und Skippy Blair), entwickelte sich WCS von einem Swing-Tanz zu einem extrem vielseitigen Social Dance – seit 1988 sogar offizieller Staatstanz Kaliforniens.',
+  'history.card2.title': 'Dialog statt starrer Choreo',
+  'history.card2.body':
+    'Im West Coast Swing gibt es keine auswendig gelernten Folgen. Leader und Follower gestalten den Tanz gemeinsam als Gespräch zur Musik – inklusive freier Rollenwahl (All-Skate / Switch) und häufigem Partnerwechsel auf Partys.',
+  'history.card3.title': 'Moderne Musik & Improvisation',
+  'history.card3.body':
+    'Getanzt wird zu fast allem im 4/4-Takt: aktueller Pop, R&B, Funk, Soul, Blues, Acoustic-Cover oder moderner Swing. Hör direkt in unsere Community-Playlist rein:',
+  'history.spotifyOpen': 'In Spotify öffnen ↗',
+  'history.spotifyConsent': 'Beim Laden des Players wird eine Verbindung zu Spotify aufgebaut.',
+  'history.spotifyLoadBtn': 'Spotify-Player laden',
+  'history.bpmBtn': 'Song-Tempo messen (BPM-Zähler)',
+
+  // CommunitySongPlayer
+  'song.errorEmpty': 'Aktuell keine Songs in der Playlist verfügbar.',
+  'song.errorLoad': 'Playlist konnte gerade nicht geladen werden.',
+  'song.errorPreview': 'Vorschau konnte nicht abgespielt werden.',
+  'song.openSpotifyPlaylist': 'Playlist in Spotify öffnen ↗',
+  'song.pause': 'Pausieren',
+  'song.play': 'Abspielen',
+  'song.badge': '🎲 Zufälliger Community-Song · Hörprobe',
+  'song.next': 'Nächster',
+  'song.spotifyTitle': 'Diesen Song in der WCS-Hannover-Playlist auf Spotify öffnen',
+  'song.closeAria': 'Community-Song-Player schließen',
+
+  // ImpressumSection (Impressum, Datenschutz & Kontakt)
+  'imprint.eyebrow': 'Rechtliches & Transparenz',
+  'imprint.heading': 'Impressum & Kontakt',
+  'imprint.legalTitle':
+    'Angaben & redaktionell Verantwortlicher gemäß § 5 DDG und § 18 Abs. 2 MStV',
+  'imprint.liabilityTitle': 'Haftung für Veranstaltungsinhalte & Links',
+  'imprint.liabilityBody':
+    'Alle Termine, Kurse und Workshops werden sorgfältig aus öffentlichen Vereins-, Tanzschul- und Community-Ankündigungen zusammengetragen. Alle Angaben erfolgen ohne Gewähr – verbindlich sind stets die Informationen auf den verlinkten Seiten der jeweiligen Veranstalter.',
+  'imprint.privacyTitle': 'Datenschutz',
+  'imprint.privacyFormsLabel': 'Formulare & Kontaktanfragen:',
+  'imprint.privacyFormsBody':
+    'Wenn du freiwillig ein Formular absendest (Veranstaltung melden, WhatsApp-Beitritt oder Kontaktformular), werden deine eingegebenen Daten ausschließlich zur Bearbeitung deiner Anfrage verarbeitet. Die technische Übermittlung und Speicherung erfolgt über Dienste der Google Ireland Limited.',
+  'imprint.privacyUmamiLabel': 'Zugriffsstatistiken (Umami):',
+  'imprint.privacyUmamiBodyPre': 'Zur datensparsamen Reichweitenmessung nutzt diese Webseite ',
+  'imprint.privacyUmamiBodyMid': '. Dabei werden ',
+  'imprint.privacyUmamiNoCookies': 'keine Cookies',
+  'imprint.privacyUmamiBodyPost':
+    ' gesetzt und keine personenbezogenen Nutzerprofile erstellt; es werden lediglich anonymisierte, aggregierte Nutzungsdaten (z. B. Seitenaufrufe, Gerätetyp und verweisende Webseite) erfasst.',
+  'imprint.privacyMapsLabel': 'Interaktive Karte & Google Maps:',
+  'imprint.privacyMapsBody':
+    'Zur Anzeige der regionalen Veranstaltungskarte werden Kartenkacheln über OpenStreetMap geladen. Über die Schaltflächen „Google Maps“ bzw. „Route“ verlässt du diese Webseite und wechselst direkt zum externen Dienst Google Maps.',
+  'imprint.legalNoticeEn': '',
+  'imprint.contactTitle': 'Direkte Nachricht senden',
+  'imprint.contactSub':
+    'Fragen, Korrekturen zu einem Termin oder Anregungen zur Seite? Schreib uns gerne direkt.',
+  'imprint.contactName': 'Dein Name *',
+  'imprint.contactEmail': 'Deine E-Mail-Adresse *',
+  'imprint.contactSubject': 'Betreff',
+  'imprint.contactSubjectPlaceholder': 'z. B. Termin-Korrektur oder Frage',
+  'imprint.contactMessage': 'Nachricht *',
+  'imprint.contactSubmit': 'Nachricht absenden',
+  'imprint.contactSubmitting': 'Wird gesendet...',
+  'imprint.contactSuccess': 'Vielen Dank! Deine Nachricht wurde erfolgreich versendet.',
+  'imprint.contactErrorWithMsg': 'Senden fehlgeschlagen: {msg}',
+  'imprint.contactErrorFallback': 'Senden fehlgeschlagen. Bitte versuche es später erneut.',
+
+  // SubmitEventModal
+  'submit.title': 'Veranstaltung oder Kurs melden',
+  'submit.subtitle':
+    'Dein Vorschlag wird geprüft und anschließend im Live-Kalender freigeschaltet.',
+  'submit.evTitle': 'Titel der Veranstaltung / des Kurses *',
+  'submit.evTitlePlaceholder': 'z. B. WCS Social Dance',
+  'submit.evClub': 'Verein / Tanzschule / Organisator *',
+  'submit.evClubPlaceholder': 'z. B. SPOKUSA e.V.',
+  'submit.evCategory': 'Kategorie',
+  'submit.cat.party': 'Party / Social',
+  'submit.cat.kurs': 'Kurs',
+  'submit.cat.workshop': 'Workshop',
+  'submit.cat.festival': 'Festival / Weekender',
+  'submit.cat.sonstiges': 'Sonstiges',
+  'submit.evSchedule': 'Uhrzeit / Rhythmus *',
+  'submit.evSchedulePlaceholder': 'z. B. 20:00 – 00:00 Uhr oder dienstags 19:30',
+  'submit.evDate': 'Startdatum (leer bei laufendem Kurs)',
+  'submit.evEndDate': 'Enddatum (optional, Mehrtages-Event)',
+  'submit.evCity': 'Stadt / Region',
+  'submit.evCityOther': 'Sonstige Stadt...',
+  'submit.evCustomCity': 'Stadtname *',
+  'submit.evCustomCityPlaceholder': 'z. B. Lüneburg oder Paderborn',
+  'submit.evLocation': 'Veranstaltungsort / Adresse',
+  'submit.evLocationPlaceholder': 'z. B. Straße, PLZ, Stadt',
+  'submit.evPrice': 'Preis / Eintritt',
+  'submit.evPricePlaceholder': 'z. B. 10 € oder Vereinsmitgliedschaft',
+  'submit.evTrainers': 'Trainer*innen / DJs (optional)',
+  'submit.evWebsite': 'Website-Link (optional)',
+  'submit.evRegistration': 'Anmelde- / Ticket-Link (optional)',
+  'submit.evUrl': 'Weitere Quelle (z. B. Facebook-Post, optional)',
+  'submit.evDescription': 'Kurzbeschreibung',
+  'submit.submitBtn': 'Vorschlag zur Prüfung einreichen',
+  'submit.submittingBtn': 'Wird gesendet...',
+  'submit.success':
+    'Vielen Dank! Dein Vorschlag wurde gespeichert (Status „prüfen“) und wird bald freigeschaltet.',
+  'submit.errorWithMsg': 'Fehler beim Senden: {msg}',
+  'submit.errorFallback': 'Fehler beim Senden. Bitte versuche es später erneut.',
+
+  // WhatsAppModal
+  'whatsapp.title': 'WhatsApp-Community beitreten',
+  'whatsapp.subtitle':
+    'Zum Schutz vor Spam erfolgt die Aufnahme manuell durch die Community-Admins.',
+  'whatsapp.name': 'Dein Name *',
+  'whatsapp.phone': 'Mobilnummer (für WhatsApp) *',
+  'whatsapp.phonePlaceholder': 'z. B. +49 170 1234567',
+  'whatsapp.club': 'Verein / Tanzschule / Erfahrung (optional)',
+  'whatsapp.clubPlaceholder': 'z. B. Einsteiger oder SPOKUSA',
+  'whatsapp.note': 'Kurze Nachricht (optional)',
+  'whatsapp.submitBtn': 'Beitrittsanfrage absenden',
+  'whatsapp.submittingBtn': 'Wird gesendet...',
+  'whatsapp.success':
+    'Anfrage eingegangen! Ein Admin fügt dich zeitnah zur WhatsApp-Community hinzu.',
+  'whatsapp.errorWithMsg': 'Senden fehlgeschlagen: {msg}',
+  'whatsapp.errorFallback': 'Senden fehlgeschlagen. Bitte versuche es später erneut.',
+
+  // SearchableCityCombobox
+  'combobox.searchPlaceholder': 'Stadt suchen...',
+  'combobox.emptyText': 'Keine passende Stadt gefunden.',
 } as const;
 
 export type TranslationKey = keyof typeof DE_DICT;
@@ -989,6 +1115,133 @@ const EN_DICT: Record<TranslationKey, string> = {
     'All events are curated and updated regularly. Please double-check the official organizer website before traveling in case of last-minute changes.',
   'home.sidebar.calendar': 'Calendar',
   'home.sidebar.map': 'Map',
+
+  // HistorySection (What is West Coast Swing?)
+  'history.eyebrow': 'The dance & its roots',
+  'history.heading': 'What is West Coast Swing?',
+  'history.lead':
+    'West Coast Swing (WCS) is a modern, smooth partner dance danced in a linear slot. It thrives on creative improvisation, direct musicality, and a welcoming social floor.',
+  'history.card1.title': 'Roots in Lindy Hop',
+  'history.card1.body':
+    'Born in the 1930s and 1940s on the US West Coast out of Lindy Hop (shaped by pioneers such as Dean Collins and Skippy Blair), WCS evolved from a swing dance into an extraordinarily versatile social dance – and has been the official state dance of California since 1988.',
+  'history.card2.title': 'Conversation over choreography',
+  'history.card2.body':
+    'In West Coast Swing there are no memorized routines. Leaders and followers shape the dance together as a conversation with the music – including free role choice (all-skate / switch) and frequent partner rotation at socials.',
+  'history.card3.title': 'Modern music & improvisation',
+  'history.card3.body':
+    'You can dance WCS to almost anything in 4/4 time: contemporary pop, R&B, funk, soul, blues, acoustic covers, or modern swing. Listen directly to our community playlist:',
+  'history.spotifyOpen': 'Open in Spotify ↗',
+  'history.spotifyConsent': 'Loading the player establishes a connection to Spotify.',
+  'history.spotifyLoadBtn': 'Load Spotify player',
+  'history.bpmBtn': 'Measure song tempo (BPM Counter)',
+
+  // CommunitySongPlayer
+  'song.errorEmpty': 'No songs are currently available in the playlist.',
+  'song.errorLoad': 'Could not load the playlist right now.',
+  'song.errorPreview': 'Could not play the audio preview.',
+  'song.openSpotifyPlaylist': 'Open playlist in Spotify ↗',
+  'song.pause': 'Pause',
+  'song.play': 'Play',
+  'song.badge': '🎲 Random community song · Preview',
+  'song.next': 'Next',
+  'song.spotifyTitle': 'Open this track in the WCS Hannover Spotify playlist',
+  'song.closeAria': 'Close community song player',
+
+  // ImpressumSection (Imprint, Privacy & Contact)
+  'imprint.eyebrow': 'Legal & Transparency',
+  'imprint.heading': 'Imprint & Contact',
+  'imprint.legalTitle':
+    'Legal notice & editorial responsibility pursuant to § 5 DDG and § 18 (2) MStV (Germany)',
+  'imprint.liabilityTitle': 'Liability for event listings & external links',
+  'imprint.liabilityBody':
+    'All events, classes, and workshops are curated carefully from public club, dance school, and community announcements. All details are provided without guarantee – the official organizer pages linked on each listing are always binding.',
+  'imprint.privacyTitle': 'Privacy Policy',
+  'imprint.privacyFormsLabel': 'Forms & contact requests:',
+  'imprint.privacyFormsBody':
+    'When you voluntarily submit a form (event submission, WhatsApp join request, or contact form), the data you enter is processed solely to handle your request. Technical transmission and storage take place via services of Google Ireland Limited.',
+  'imprint.privacyUmamiLabel': 'Usage analytics (Umami):',
+  'imprint.privacyUmamiBodyPre': 'For privacy-friendly reach measurement, this website uses ',
+  'imprint.privacyUmamiBodyMid': '. ',
+  'imprint.privacyUmamiNoCookies': 'No cookies',
+  'imprint.privacyUmamiBodyPost':
+    ' are set and no personal user profiles are created; only anonymized, aggregated usage metrics (such as page views, device type, and referrer) are recorded.',
+  'imprint.privacyMapsLabel': 'Interactive map & Google Maps:',
+  'imprint.privacyMapsBody':
+    'Map tiles are loaded via OpenStreetMap to display the interactive event map. Clicking “Google Maps” or “Directions” leaves this website and opens the external Google Maps service directly.',
+  'imprint.legalNoticeEn':
+    'Note: This English summary is provided for convenience; the German version on wcs-hannover.de is legally binding.',
+  'imprint.contactTitle': 'Send a direct message',
+  'imprint.contactSub':
+    'Questions, corrections to an event listing, or suggestions for the site? Feel free to write to us directly.',
+  'imprint.contactName': 'Your name *',
+  'imprint.contactEmail': 'Your email address *',
+  'imprint.contactSubject': 'Subject',
+  'imprint.contactSubjectPlaceholder': 'e.g. Event correction or question',
+  'imprint.contactMessage': 'Message *',
+  'imprint.contactSubmit': 'Send message',
+  'imprint.contactSubmitting': 'Sending...',
+  'imprint.contactSuccess': 'Thank you! Your message has been sent successfully.',
+  'imprint.contactErrorWithMsg': 'Failed to send: {msg}',
+  'imprint.contactErrorFallback': 'Failed to send. Please try again later.',
+
+  // SubmitEventModal
+  'submit.title': 'Submit an event or class',
+  'submit.subtitle':
+    'Your submission will be reviewed and then published in the live calendar.',
+  'submit.evTitle': 'Event or class title *',
+  'submit.evTitlePlaceholder': 'e.g. WCS Social Dance',
+  'submit.evClub': 'Club / dance school / organizer *',
+  'submit.evClubPlaceholder': 'e.g. SPOKUSA e.V.',
+  'submit.evCategory': 'Category',
+  'submit.cat.party': 'Party / Social',
+  'submit.cat.kurs': 'Class',
+  'submit.cat.workshop': 'Workshop',
+  'submit.cat.festival': 'Festival / Weekender',
+  'submit.cat.sonstiges': 'Other',
+  'submit.evSchedule': 'Time / schedule *',
+  'submit.evSchedulePlaceholder': 'e.g. 20:00 – 00:00 or Tuesdays 19:30',
+  'submit.evDate': 'Start date (leave blank for ongoing class)',
+  'submit.evEndDate': 'End date (optional, multi-day event)',
+  'submit.evCity': 'City / region',
+  'submit.evCityOther': 'Other city...',
+  'submit.evCustomCity': 'City name *',
+  'submit.evCustomCityPlaceholder': 'e.g. Berlin, Amsterdam, or Prague',
+  'submit.evLocation': 'Venue / address',
+  'submit.evLocationPlaceholder': 'e.g. Street, postal code, city',
+  'submit.evPrice': 'Price / admission',
+  'submit.evPricePlaceholder': 'e.g. €10 or club membership',
+  'submit.evTrainers': 'Instructors / DJs (optional)',
+  'submit.evWebsite': 'Website URL (optional)',
+  'submit.evRegistration': 'Registration / ticket URL (optional)',
+  'submit.evUrl': 'Additional source (e.g. Facebook post, optional)',
+  'submit.evDescription': 'Short description',
+  'submit.submitBtn': 'Submit for review',
+  'submit.submittingBtn': 'Sending...',
+  'submit.success':
+    'Thank you! Your submission has been saved for review and will be published soon.',
+  'submit.errorWithMsg': 'Failed to submit: {msg}',
+  'submit.errorFallback': 'Failed to submit. Please try again later.',
+
+  // WhatsAppModal
+  'whatsapp.title': 'Join the WhatsApp community',
+  'whatsapp.subtitle':
+    'To prevent spam, community admins add new members manually.',
+  'whatsapp.name': 'Your name *',
+  'whatsapp.phone': 'Mobile number (for WhatsApp) *',
+  'whatsapp.phonePlaceholder': 'e.g. +49 170 1234567',
+  'whatsapp.club': 'Club / dance school / experience (optional)',
+  'whatsapp.clubPlaceholder': 'e.g. Beginner or SPOKUSA',
+  'whatsapp.note': 'Short message (optional)',
+  'whatsapp.submitBtn': 'Send join request',
+  'whatsapp.submittingBtn': 'Sending...',
+  'whatsapp.success':
+    'Request received! An admin will add you to the WhatsApp community shortly.',
+  'whatsapp.errorWithMsg': 'Failed to send: {msg}',
+  'whatsapp.errorFallback': 'Failed to send. Please try again later.',
+
+  // SearchableCityCombobox
+  'combobox.searchPlaceholder': 'Search city...',
+  'combobox.emptyText': 'No matching city found.',
 };
 
 /**

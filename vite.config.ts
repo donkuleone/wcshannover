@@ -11,6 +11,7 @@ import {
 import { formatEventDateDisplay, getEventLinks } from './src/lib/events.ts';
 import { renderStaticEventDetailHtml } from './src/lib/eventPageTemplate.ts';
 import { isRegionalEvent } from './src/lib/filter.ts';
+import type { Locale } from './src/lib/i18n.ts';
 import {
   buildEventSlug,
   buildHomepageEventsJsonLd,
@@ -36,11 +37,14 @@ function escapeHtml(str: string): string {
     .replace(/'/g, '&#39;');
 }
 
-function buildStaticRegionalHtmlSnapshot(events: readonly WcsEvent[]): string {
+function buildStaticRegionalHtmlSnapshot(
+  events: readonly WcsEvent[],
+  locale: Locale = 'de',
+): string {
   const regional = events.filter((ev) => isRegionalEvent(ev)).slice(0, 30);
   const itemsHtml = regional
     .map((ev) => {
-      const dateText = formatEventDateDisplay(ev);
+      const dateText = formatEventDateDisplay(ev, locale);
       const meta = [dateText, ev.uhrzeit, ev.ort || ev.regionLabel, ev.veranstalter]
         .filter(Boolean)
         .map(escapeHtml)
@@ -58,6 +62,36 @@ function buildStaticRegionalHtmlSnapshot(events: readonly WcsEvent[]): string {
       return `      <article><h3>${titleHtml}</h3><p>${meta}${linkHtml}</p></article>`;
     })
     .join('\n');
+
+  if (locale === 'en') {
+    return `<main class="max-w-5xl mx-auto px-4 py-10 space-y-6">
+    <header>
+      <h1>West Coast Swing Hannover &amp; Region</h1>
+      <p>learn global. share local. All West Coast Swing socials, classes, workshops and clubs in Hannover, Garbsen, Gehrden, Hildesheim, Braunschweig, Bremen and surrounding areas.</p>
+    </header>
+    <section id="funktionen">
+      <h2>Planning &amp; Tools for West Coast Swing</h2>
+      <ul>
+        <li><a href="/en/planner/">West Coast Swing Event Planner</a> – Annual timeline with overlap check, list, monthly calendar and interactive map in one tool.</li>
+        <li><a href="/en/events/">All West Coast Swing Events &amp; Dates</a> – Filterable list of all socials, classes, workshops, pro events and WSDC festivals.</li>
+        <li><a href="/en/calendar/">Monthly Calendar &amp; Schedule</a> – All dates in a monthly grid with daily details and export for Apple &amp; Google Calendar.</li>
+        <li><a href="/en/map/">Interactive Event Map &amp; Radius Search</a> – Socials, classes, workshops and WSDC festivals by distance from Hannover with directions.</li>
+        <li><a href="/en/wsdc/">WSDC &amp; Pro Event Annual Overview</a> – All WSDC festivals in Germany, DACH &amp; Europe plus pro workshops grouped by month with overlap check.</li>
+        <li><a href="/veranstalter/">Clubs, Dance Schools &amp; Conditions (DE)</a> – Regional WCS organizers around Hannover including membership conditions and official sources.</li>
+        <li><a href="/en/bpm/">West Coast Swing BPM Counter</a> – Tap tempo by touch or spacebar including WCS tempo zones.</li>
+        <li><a href="/netzwerk/">Scene, Partners &amp; Useful Links (DE)</a> – Curated recommendations around West Coast Swing and the Hannover swing scene.</li>
+      </ul>
+    </section>
+    <section id="veranstaltungen">
+      <h2>Upcoming Regional Events &amp; Classes</h2>
+${itemsHtml}
+    </section>
+    <section id="impressum">
+      <h2>Legal Notice &amp; Contact</h2>
+      <p>Responsible according to § 5 DDG and § 18 Abs. 2 MStV: Rolf Kulemann, Passweg 3, 30659 Hannover, Germany.</p>
+    </section>
+  </main>`;
+  }
 
   return `<main class="max-w-5xl mx-auto px-4 py-10 space-y-6">
     <header>
@@ -88,25 +122,45 @@ ${itemsHtml}
   </main>`;
 }
 
-function buildStaticWsdcTimelineHtmlSnapshot(events: readonly WcsEvent[]): string {
+function buildStaticWsdcTimelineHtmlSnapshot(
+  events: readonly WcsEvent[],
+  locale: Locale = 'de',
+): string {
   const dachEvents = filterTimelineEvents(events, DEFAULT_TIMELINE_FILTER);
-  const groups = groupTimelineEventsByMonth(dachEvents);
+  const groups = groupTimelineEventsByMonth(dachEvents, locale);
   const sectionsHtml = groups
     .map((group) => {
       const listHtml = group.items
         .map((item) => {
           const ev = item.event;
           const detailPath = getEventDetailPath(ev);
-          const typeLabel = ev.wsdc ? 'WSDC-Festival' : 'Pro-Event';
+          const typeLabel = ev.wsdc
+            ? locale === 'en'
+              ? 'WSDC Festival'
+              : 'WSDC-Festival'
+            : locale === 'en'
+              ? 'Pro Event'
+              : 'Pro-Event';
           const titleHtml = detailPath
             ? `<a href="${escapeHtml(detailPath)}">${escapeHtml(ev.titel)}</a>`
             : escapeHtml(ev.titel);
-          return `        <li><strong>${escapeHtml(formatEventDateDisplay(ev))}</strong> · ${escapeHtml(item.countryFlag)} ${escapeHtml(item.city)} · ${titleHtml} (${typeLabel})</li>`;
+          return `        <li><strong>${escapeHtml(formatEventDateDisplay(ev, locale))}</strong> · ${escapeHtml(item.countryFlag)} ${escapeHtml(item.city)} · ${titleHtml} (${typeLabel})</li>`;
         })
         .join('\n');
       return `    <section>\n      <h2>${escapeHtml(group.label)}</h2>\n      <ul>\n${listHtml}\n      </ul>\n    </section>`;
     })
     .join('\n');
+
+  if (locale === 'en') {
+    return `<main class="max-w-5xl mx-auto px-4 py-10 space-y-6">
+    <header>
+      <h1>WSDC Events Germany &amp; Europe – Annual Timeline &amp; Pro Workshops</h1>
+      <p>All upcoming WSDC Registry events in Germany, Austria and Switzerland plus curated West Coast Swing pro workshops grouped by month.</p>
+    </header>
+${sectionsHtml}
+    <footer><p><a href="/en/">Home</a> · <a href="/en/planner/">Event Planner</a> · <a href="/en/events/">All Events</a> · <a href="/en/calendar/">Monthly Calendar</a> · <a href="/en/map/">Event Map</a> · <a href="/veranstalter/">Organizers &amp; Conditions (DE)</a> · <a href="/en/bpm/">BPM Counter</a> · <a href="/netzwerk/">Scene &amp; Network (DE)</a></p></footer>
+  </main>`;
+  }
 
   return `<main class="max-w-5xl mx-auto px-4 py-10 space-y-6">
     <header>
@@ -119,7 +173,7 @@ ${sectionsHtml}
 }
 
 /**
- * Bettet beim Build für Startseite (index.html) und WSDC-Jahresübersicht (wsdc/index.html):
+ * Bettet beim Build für Startseite (index.html, en/index.html) und WSDC-Jahresübersicht (wsdc/index.html, en/wsdc/index.html):
  * 1) angereichertes Schema.org JSON-LD (ItemList aus DanceEvent-Einträgen) ein
  * 2) einen semantischen HTML-Snapshot in #app ein, der von Preact beim Mount ersetzt wird.
  */
@@ -128,13 +182,17 @@ function injectStaticSeoSnapshot(): Plugin {
     name: 'wcs-inject-static-seo',
     transformIndexHtml(html, ctx) {
       const rootIndex = path.resolve(process.cwd(), 'index.html');
+      const enRootIndex = path.resolve(process.cwd(), 'en/index.html');
       const wsdcIndex = path.resolve(process.cwd(), 'wsdc/index.html');
+      const enWsdcIndex = path.resolve(process.cwd(), 'en/wsdc/index.html');
       const resolvedFile = ctx.filename ? path.resolve(ctx.filename) : '';
-      const isHome = !resolvedFile || resolvedFile === rootIndex;
-      const isWsdc = resolvedFile === wsdcIndex;
+      const isHome = !resolvedFile || resolvedFile === rootIndex || resolvedFile === enRootIndex;
+      const isWsdc = resolvedFile === wsdcIndex || resolvedFile === enWsdcIndex;
       if (!isHome && !isWsdc) {
         return html;
       }
+      const locale: Locale =
+        resolvedFile === enRootIndex || resolvedFile === enWsdcIndex ? 'en' : 'de';
 
       const eventsPath = path.resolve(process.cwd(), 'public/data/events.json');
       if (!fs.existsSync(eventsPath)) return html;
@@ -152,7 +210,7 @@ function injectStaticSeoSnapshot(): Plugin {
           );
 
           if (ctx.bundle) {
-            const snapshot = buildStaticWsdcTimelineHtmlSnapshot(payload.events);
+            const snapshot = buildStaticWsdcTimelineHtmlSnapshot(payload.events, locale);
             nextHtml = nextHtml.replace(
               /<div id="app">[\s\S]*?<\/div>/,
               `<div id="app">\n${snapshot}\n    </div>`,
@@ -174,7 +232,7 @@ function injectStaticSeoSnapshot(): Plugin {
 
         // Statischen HTML-Snapshot nur im Production-Build in #app injizieren
         if (ctx.bundle) {
-          const snapshot = buildStaticRegionalHtmlSnapshot(payload.events);
+          const snapshot = buildStaticRegionalHtmlSnapshot(payload.events, locale);
           nextHtml = nextHtml.replace(
             '<div id="app"></div>',
             `<div id="app">\n${snapshot}\n    </div>`,
@@ -321,6 +379,13 @@ export default defineConfig({
         veranstalter: path.resolve(process.cwd(), 'veranstalter/index.html'),
         netzwerk: path.resolve(process.cwd(), 'netzwerk/index.html'),
         stats: path.resolve(process.cwd(), 'stats/index.html'),
+        enMain: path.resolve(process.cwd(), 'en/index.html'),
+        enPlaner: path.resolve(process.cwd(), 'en/planner/index.html'),
+        enEvents: path.resolve(process.cwd(), 'en/events/index.html'),
+        enBpm: path.resolve(process.cwd(), 'en/bpm/index.html'),
+        enKarte: path.resolve(process.cwd(), 'en/map/index.html'),
+        enKalender: path.resolve(process.cwd(), 'en/calendar/index.html'),
+        enWsdc: path.resolve(process.cwd(), 'en/wsdc/index.html'),
       },
     },
   },

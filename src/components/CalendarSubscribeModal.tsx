@@ -9,6 +9,7 @@ import {
   type CalendarFeedDefinition,
   type CalendarFeedId,
 } from '../lib/calendarFeeds.ts';
+import { getCurrentLocale } from '../lib/i18n.ts';
 import type { WcsEvent } from '../lib/types.ts';
 
 interface CalendarSubscribeModalProps {
@@ -47,6 +48,7 @@ export function CalendarSubscribeModal({
   onClose,
   events,
 }: CalendarSubscribeModalProps) {
+  const locale = getCurrentLocale();
   const [copiedFeedId, setCopiedFeedId] = useState<CalendarFeedId | null>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -109,7 +111,7 @@ export function CalendarSubscribeModal({
               </h4>
               {feed.recommended && (
                 <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-wcsPink-500/15 text-wcsPink-700 dark:text-wcsPink-300 border border-wcsPink-500/30">
-                  Empfohlen
+                  {locale === 'en' ? 'Recommended' : 'Empfohlen'}
                 </span>
               )}
             </div>
@@ -118,7 +120,14 @@ export function CalendarSubscribeModal({
             </p>
           </div>
           <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300">
-            {count} {count === 1 ? 'Termin' : 'Termine'}
+            {count}{' '}
+            {locale === 'en'
+              ? count === 1
+                ? 'event'
+                : 'events'
+              : count === 1
+                ? 'Termin'
+                : 'Termine'}
           </span>
         </div>
 
@@ -138,7 +147,7 @@ export function CalendarSubscribeModal({
             onClick={() => trackUmamiEvent('Kalender: Abo', { feed: feed.id, ziel: 'google' })}
             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
           >
-            <span>Google Kalender ↗</span>
+            <span>{locale === 'en' ? 'Google Calendar ↗' : 'Google Kalender ↗'}</span>
           </a>
 
           <button
@@ -146,7 +155,15 @@ export function CalendarSubscribeModal({
             onClick={() => handleCopyUrl(feed)}
             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300 hover:border-wcsPink-500 transition-colors cursor-pointer"
           >
-            <span>{isCopied ? '✓ URL kopiert' : 'URL kopieren'}</span>
+            <span>
+              {isCopied
+                ? locale === 'en'
+                  ? '✓ URL copied'
+                  : '✓ URL kopiert'
+                : locale === 'en'
+                  ? 'Copy URL'
+                  : 'URL kopieren'}
+            </span>
           </button>
         </div>
       </div>
@@ -168,23 +185,24 @@ export function CalendarSubscribeModal({
         <div class="flex items-start justify-between gap-3">
           <div class="space-y-1">
             <span class="block text-[11px] font-bold uppercase tracking-wider text-wcsPink-500">
-              iCal / webcal:// Abo-Feeds
+              {locale === 'en' ? 'iCal / webcal:// Calendar Feeds' : 'iCal / webcal:// Abo-Feeds'}
             </span>
             <h3
               id="calendar-subscribe-modal-title"
               class="text-lg sm:text-xl font-extrabold text-wcsNavy-900 dark:text-white"
             >
-              Kalender abonnieren
+              {locale === 'en' ? 'Subscribe to calendar' : 'Kalender abonnieren'}
             </h3>
             <p class="text-xs sm:text-sm text-wcsNavy-600 dark:text-slate-300 leading-relaxed">
-              Abonniere einen passenden Feed – neue und geänderte West-Coast-Swing-Termine
-              erscheinen automatisch als eigener Kalender in Apple, Google oder Outlook.
+              {locale === 'en'
+                ? 'Subscribe to a feed – new and updated West Coast Swing events appear automatically as a separate calendar in Apple Calendar, Google Calendar, or Outlook.'
+                : 'Abonniere einen passenden Feed – neue und geänderte West-Coast-Swing-Termine erscheinen automatisch als eigener Kalender in Apple, Google oder Outlook.'}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Schließen"
+            aria-label={locale === 'en' ? 'Close' : 'Schließen'}
             class="shrink-0 p-2 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-500 hover:text-wcsNavy-900 dark:hover:text-white cursor-pointer"
           >
             ✕
@@ -194,14 +212,16 @@ export function CalendarSubscribeModal({
         <div class="space-y-4">
           <div class="space-y-2.5">
             <h4 class="text-xs font-bold uppercase tracking-wider text-wcsNavy-500 dark:text-slate-400">
-              Region Hannover &amp; Umgebung (≤ 175 km)
+              {locale === 'en'
+                ? 'Hannover Region & Surroundings (≤ 175 km)'
+                : 'Region Hannover & Umgebung (≤ 175 km)'}
             </h4>
             <div class="space-y-2.5">{regionFeeds.map(renderFeedCard)}</div>
           </div>
 
           <div class="space-y-2.5">
             <h4 class="text-xs font-bold uppercase tracking-wider text-wcsNavy-500 dark:text-slate-400">
-              Überregional &amp; Festivals
+              {locale === 'en' ? 'Overregional & Festivals' : 'Überregional & Festivals'}
             </h4>
             <div class="space-y-2.5">{overregionalFeeds.map(renderFeedCard)}</div>
           </div>
@@ -209,18 +229,39 @@ export function CalendarSubscribeModal({
 
         <details class="rounded-2xl bg-wcsNavy-100/70 dark:bg-wcsNavy-900/60 border border-wcsNavy-200 dark:border-slate-700/80 px-4 py-3 text-xs text-wcsNavy-700 dark:text-slate-300">
           <summary class="font-bold text-wcsNavy-900 dark:text-white cursor-pointer select-none">
-            Wie oft aktualisiert sich der abonnierte Kalender?
+            {locale === 'en'
+              ? 'How often does the subscribed calendar update?'
+              : 'Wie oft aktualisiert sich der abonnierte Kalender?'}
           </summary>
           <p class="mt-2 leading-relaxed">
-            Die Feeds werden automatisch nach jeder Datenaktualisierung neu erzeugt.{' '}
-            <strong class="font-semibold text-wcsNavy-900 dark:text-white">
-              Apple Kalender &amp; Outlook
-            </strong>{' '}
-            rufen Änderungen meist alle paar Stunden ab;{' '}
-            <strong class="font-semibold text-wcsNavy-900 dark:text-white">Google Kalender</strong>{' '}
-            aktualisiert abonnierte Feeds typischerweise ca. einmal täglich. Du kannst den
-            abonnierten Kalender jederzeit in deiner Kalender-App ein-/ausblenden oder wieder
-            entfernen.
+            {locale === 'en' ? (
+              <>
+                Feeds are regenerated automatically after every data update.{' '}
+                <strong class="font-semibold text-wcsNavy-900 dark:text-white">
+                  Apple Calendar &amp; Outlook
+                </strong>{' '}
+                usually refresh every few hours;{' '}
+                <strong class="font-semibold text-wcsNavy-900 dark:text-white">
+                  Google Calendar
+                </strong>{' '}
+                typically refreshes subscribed feeds about once a day. You can toggle or unsubscribe
+                at any time in your calendar app.
+              </>
+            ) : (
+              <>
+                Die Feeds werden automatisch nach jeder Datenaktualisierung neu erzeugt.{' '}
+                <strong class="font-semibold text-wcsNavy-900 dark:text-white">
+                  Apple Kalender &amp; Outlook
+                </strong>{' '}
+                rufen Änderungen meist alle paar Stunden ab;{' '}
+                <strong class="font-semibold text-wcsNavy-900 dark:text-white">
+                  Google Kalender
+                </strong>{' '}
+                aktualisiert abonnierte Feeds typischerweise ca. einmal täglich. Du kannst den
+                abonnierten Kalender jederzeit in deiner Kalender-App ein-/ausblenden oder wieder
+                entfernen.
+              </>
+            )}
           </p>
         </details>
       </div>

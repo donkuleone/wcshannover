@@ -602,7 +602,21 @@ export function getRadiusCount(
   ).length;
 }
 
-export function getCategoryLabel(cat: EventCategory): string {
+export function getCategoryLabel(cat: EventCategory, locale: 'de' | 'en' = 'de'): string {
+  if (locale === 'en') {
+    switch (cat) {
+      case 'party':
+        return 'Party';
+      case 'kurs':
+        return 'Class';
+      case 'workshop':
+        return 'Workshop';
+      case 'festival':
+        return 'Festival';
+      default:
+        return 'Other';
+    }
+  }
   switch (cat) {
     case 'party':
       return 'Party';
@@ -617,13 +631,33 @@ export function getCategoryLabel(cat: EventCategory): string {
   }
 }
 
-export function getInklPartyLabel(inklParty?: WcsEvent['inklParty']): string {
+export function getInklPartyLabel(
+  inklParty?: WcsEvent['inklParty'],
+  locale: 'de' | 'en' = 'de',
+): string {
+  if (locale === 'en') {
+    if (inklParty === 'offen') return '♪ incl. open party';
+    if (inklParty === 'teilnehmer') return '♪ incl. social';
+    return '';
+  }
   if (inklParty === 'offen') return '♪ inkl. offener Party';
   if (inklParty === 'teilnehmer') return '♪ inkl. Social';
   return '';
 }
 
-export function getInklPartyTooltip(inklParty?: WcsEvent['inklParty']): string {
+export function getInklPartyTooltip(
+  inklParty?: WcsEvent['inklParty'],
+  locale: 'de' | 'en' = 'de',
+): string {
+  if (locale === 'en') {
+    if (inklParty === 'offen') {
+      return 'Open party during this event – accessible without a workshop pass.';
+    }
+    if (inklParty === 'teilnehmer') {
+      return 'Social / party for event participants.';
+    }
+    return '';
+  }
   if (inklParty === 'offen') {
     return 'Offene Party im Rahmen dieser Veranstaltung – auch ohne Workshop-Ticket besuchbar.';
   }

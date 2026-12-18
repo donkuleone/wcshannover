@@ -20,6 +20,13 @@ import {
   isProEvent,
 } from '../lib/filter.ts';
 import { getOrganizerAnchorHref } from '../lib/organizers.ts';
+import {
+  getCurrentLocale,
+  t,
+  translateLocationDetailTag,
+  translateRecurrence,
+  translateRegistrationMode,
+} from '../lib/i18n.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
 import { buildEventPermalink, shareEvent } from '../lib/share.ts';
 import {
@@ -80,18 +87,22 @@ function CompactDescription({
   highlight?: string;
   detailPath?: string | null;
 }) {
+  const locale = getCurrentLocale();
   const [expanded, setExpanded] = useState(false);
   const [isTruncated, setIsTruncated] = useState(false);
   const paragraphRef = useRef<HTMLParagraphElement>(null);
-  const membershipSources = parseMembershipSources(mitgliedschaftQuelle);
+  const membershipSources = parseMembershipSources(mitgliedschaftQuelle, locale);
   const trainers = parseTrainerList(trainer);
-  const locationTags = parseLocationDetails(locationDetails);
-  const videoLink = parseVideoLink(videoUrl);
+  const locationTags = parseLocationDetails(locationDetails).map((tag) =>
+    translateLocationDetailTag(tag, locale),
+  );
+  const videoLink = parseVideoLink(videoUrl, locale);
+  const translatedAnmeldungModus = translateRegistrationMode(anmeldungModus, locale);
   const highlightText = String(highlight || '').trim();
   const hasEnrichmentInfo =
     Boolean(highlightText) ||
     trainers.length > 0 ||
-    Boolean(anmeldungModus) ||
+    Boolean(translatedAnmeldungModus) ||
     locationTags.length > 0 ||
     Boolean(videoLink) ||
     Boolean(hotelUrl);
@@ -142,9 +153,19 @@ function CompactDescription({
       class="text-xs text-wcsNavy-700/90 dark:text-slate-300/90 leading-relaxed"
     >
       {text && (
-        <p ref={paragraphRef} class={!expanded ? 'line-clamp-2' : 'whitespace-pre-line'}>
-          {text}
-        </p>
+        <>
+          {locale === 'en' && (
+            <span
+              data-german-desc-hint="true"
+              class="inline-block mb-0.5 text-[10px] font-medium text-wcsNavy-500 dark:text-slate-400 italic"
+            >
+              {t('card.germanDescHint', locale)}
+            </span>
+          )}
+          <p ref={paragraphRef} class={!expanded ? 'line-clamp-2' : 'whitespace-pre-line'}>
+            {text}
+          </p>
+        </>
       )}
       {expanded && hasEnrichmentInfo && (
         <div
@@ -153,14 +174,18 @@ function CompactDescription({
         >
           {highlightText && (
             <div data-event-highlight="true">
-              <span class="font-bold text-wcsNavy-900 dark:text-white">Besonderheit: </span>
+              <span class="font-bold text-wcsNavy-900 dark:text-white">
+                {t('card.highlight', locale)}{' '}
+              </span>
               <span>{highlightText}</span>
             </div>
           )}
           {trainers.length > 0 && (
             <div class="flex flex-wrap items-center gap-1" data-event-trainers="true">
               <span class="font-bold text-wcsNavy-900 dark:text-white mr-0.5">
-                {wsdcFlag === 'ja' || proFlag === 'ja' ? 'Pros:' : 'Trainer:innen:'}
+                {wsdcFlag === 'ja' || proFlag === 'ja'
+                  ? t('card.pros', locale)
+                  : t('card.trainers', locale)}
               </span>
               {trainers.map((name) => (
                 <a
@@ -168,7 +193,7 @@ function CompactDescription({
                   href={buildTrainerYoutubeSearchUrl(name)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  title={`Videos von ${name} (West Coast Swing) auf YouTube suchen`}
+                  title={t('card.trainerYoutubeTitle', locale, { name })}
                   onClick={() => trackUmamiEvent('Trainer-Video (YouTube)', { trainer: name })}
                   class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 font-semibold text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
                 >
@@ -177,15 +202,19 @@ function CompactDescription({
               ))}
             </div>
           )}
-          {anmeldungModus && (
+          {translatedAnmeldungModus && (
             <div data-event-partner-mode="true">
-              <span class="font-bold text-wcsNavy-900 dark:text-white">Anmeldung: </span>
-              <span>{anmeldungModus}</span>
+              <span class="font-bold text-wcsNavy-900 dark:text-white">
+                {t('card.registration', locale)}{' '}
+              </span>
+              <span>{translatedAnmeldungModus}</span>
             </div>
           )}
           {locationTags.length > 0 && (
             <div class="flex flex-wrap items-center gap-1" data-event-location-details="true">
-              <span class="font-bold text-wcsNavy-900 dark:text-white mr-0.5">Location:</span>
+              <span class="font-bold text-wcsNavy-900 dark:text-white mr-0.5">
+                {t('card.location', locale)}
+              </span>
               {locationTags.map((tag) => (
                 <span
                   key={tag}
@@ -208,7 +237,7 @@ function CompactDescription({
                   }
                   class="font-semibold text-violet-700 dark:text-violet-300 hover:underline"
                 >
-                  🏨 Event-Hotel ↗
+                  🏨 {t('card.eventHotel', locale)} ↗
                 </a>
               )}
               {videoLink && (
@@ -239,13 +268,19 @@ function CompactDescription({
         >
           {mitgliedschaft && (
             <div>
-              <span class="font-bold text-wcsNavy-900 dark:text-white">🪪 Mitgliedschaft: </span>
+              <span class="font-bold text-wcsNavy-900 dark:text-white">
+                🪪 {t('card.membership', locale)}{' '}
+              </span>
               <span class="whitespace-pre-line">{mitgliedschaft}</span>
             </div>
           )}
           {membershipSources.length > 0 && (
             <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-wcsNavy-500 dark:text-slate-400">
-              <span>{membershipSources.length > 1 ? 'Quellen:' : 'Quelle:'}</span>
+              <span>
+                {membershipSources.length > 1
+                  ? `${t('common.sources', locale)}:`
+                  : `${t('common.source', locale)}:`}
+              </span>
               {membershipSources.map((src) => (
                 <a
                   key={src.url}
@@ -267,7 +302,9 @@ function CompactDescription({
               }
               class="inline-flex items-center gap-1 text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
             >
-              Alle Anbieter &amp; Konditionen vergleichen →
+              {locale === 'en'
+                ? 'Compare all local clubs & fees (DE) →'
+                : 'Alle Anbieter & Konditionen vergleichen →'}
             </a>
           </div>
         </div>
@@ -280,7 +317,7 @@ function CompactDescription({
           {parentEvent && (
             <span class="inline-flex items-center gap-1 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900/70 border border-wcsNavy-200 dark:border-slate-700 px-2 py-0.5">
               <span aria-hidden="true">🔗</span>
-              <span>Teil von:</span>
+              <span>{t('card.partOf', locale)}</span>
               {getEventDetailPath(parentEvent) ? (
                 <a
                   href={getEventDetailPath(parentEvent)!}
@@ -296,7 +333,11 @@ function CompactDescription({
           {childEvents.map((child) => {
             const childPath = getEventDetailPath(child);
             const childLabel =
-              child.kategorie === 'party' ? 'Zugehörige Party:' : 'Zugehöriger Termin:';
+              child.kategorie === 'party'
+                ? t('card.relatedParty', locale)
+                : locale === 'en'
+                  ? 'Related event:'
+                  : 'Zugehöriger Termin:';
             return (
               <span
                 key={child.id}
@@ -310,12 +351,12 @@ function CompactDescription({
                     class="font-semibold text-wcsPink-700 dark:text-wcsPink-300 hover:underline"
                   >
                     {child.titel}
-                    {child.datum ? ` (${formatEventDateDisplay(child)})` : ''}
+                    {child.datum ? ` (${formatEventDateDisplay(child, locale)})` : ''}
                   </a>
                 ) : (
                   <span class="font-semibold">
                     {child.titel}
-                    {child.datum ? ` (${formatEventDateDisplay(child)})` : ''}
+                    {child.datum ? ` (${formatEventDateDisplay(child, locale)})` : ''}
                   </span>
                 )}
               </span>
@@ -332,7 +373,7 @@ function CompactDescription({
               data-has-relations={hasExtraDetails ? 'true' : undefined}
               class="event-desc-toggle-btn text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
             >
-              {expanded ? 'Weniger anzeigen' : 'Mehr anzeigen'}
+              {expanded ? t('common.less', locale) : t('common.more', locale)}
             </button>
           )}
           {(isTruncated || hasExtraDetails || expanded) && detailPath && (
@@ -353,7 +394,7 @@ function CompactDescription({
               }
               class="text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
             >
-              Mehr Details →
+              {locale === 'en' ? 'More details (DE) →' : 'Mehr Details →'}
             </a>
           )}
         </div>
@@ -377,6 +418,7 @@ function InlineGeoActions({
   mapsDirUrl: string;
   onFocusOnMap?: (ev: WcsEvent) => void;
 }) {
+  const locale = getCurrentLocale();
   const pillClass =
     'inline-flex items-center px-1.5 py-0.5 rounded-md bg-wcsNavy-100 dark:bg-wcsNavy-900/90 border border-wcsNavy-200/90 dark:border-slate-700 text-[11px] font-semibold text-wcsNavy-700 dark:text-slate-300 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors';
 
@@ -395,7 +437,7 @@ function InlineGeoActions({
           }}
           class={`${pillClass} cursor-pointer`}
         >
-          Karte
+          {t('common.mapShort', locale)}
         </button>
       )}
       <a
@@ -416,7 +458,7 @@ function InlineGeoActions({
         }
         class={pillClass}
       >
-        Route ↗
+        {t('common.route', locale)} ↗
       </a>
     </span>
   );
@@ -436,12 +478,13 @@ export function EventCard({
   onFocusOnMap,
   onHoverEvent,
 }: EventCardProps) {
+  const locale = getCurrentLocale();
   const canonicalEvent = sourceEvent ?? event;
   const links = getEventLinks(canonicalEvent);
   const wsdcFlag = canonicalEvent.wsdc ? 'ja' : 'nein';
   const isProWorkshop = isProEvent(canonicalEvent);
   const proFlag = isProWorkshop ? 'ja' : 'nein';
-  const inklPartyLabel = getInklPartyLabel(canonicalEvent.inklParty);
+  const inklPartyLabel = getInklPartyLabel(canonicalEvent.inklParty, locale);
   const hasOccurrenceBadge =
     occurrenceIndex !== undefined && occurrenceTotal !== undefined && occurrenceTotal >= 2;
   const courseSessionCount = hasOccurrenceBadge
@@ -455,10 +498,10 @@ export function EventCard({
       ? CATEGORY_COLORS.proWorkshop
       : CATEGORY_COLORS[canonicalEvent.kategorie];
   const badgeLabel = canonicalEvent.wsdc
-    ? '★ WSDC-Festival'
+    ? t('card.badge.wsdc', locale)
     : isProWorkshop
-      ? '★ Pro-Event'
-      : getCategoryLabel(canonicalEvent.kategorie);
+      ? t('card.badge.pro', locale)
+      : getCategoryLabel(canonicalEvent.kategorie, locale);
 
   const mapsPlaceUrl = buildGoogleMapsPlaceUrl(canonicalEvent);
   const mapsDirUrl = buildGoogleMapsDirectionsUrl(canonicalEvent);
@@ -468,6 +511,7 @@ export function EventCard({
     !isOrganizerInLocation(canonicalEvent.veranstalter, canonicalEvent.ort);
   const detailPath = getEventDetailPath(canonicalEvent);
   const permalink = buildEventPermalink(canonicalEvent);
+  const recurrenceDisplay = translateRecurrence(canonicalEvent.wiederholung, locale);
 
   const [shareCopied, setShareCopied] = useState(false);
   const shareTimerRef = useRef<number | null>(null);
@@ -531,25 +575,35 @@ export function EventCard({
           {hasOccurrenceBadge && (
             <span
               data-course-occurrence={`${occurrenceIndex}/${occurrenceTotal}`}
-              title={`Termin ${occurrenceIndex} von ${occurrenceTotal}${canonicalEvent.wiederholung ? ` (${canonicalEvent.wiederholung})` : ''}`}
+              title={`${
+                locale === 'en'
+                  ? `Session ${occurrenceIndex} of ${occurrenceTotal}`
+                  : `Termin ${occurrenceIndex} von ${occurrenceTotal}`
+              }${recurrenceDisplay ? ` (${recurrenceDisplay})` : ''}`}
               class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap border bg-sky-500/12 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300 border-sky-500/30"
             >
-              Termin {occurrenceIndex} von {occurrenceTotal}
+              {locale === 'en'
+                ? `Session ${occurrenceIndex} of ${occurrenceTotal}`
+                : `Termin ${occurrenceIndex} von ${occurrenceTotal}`}
             </span>
           )}
           {courseSessionCount !== null && (
             <span
               data-course-sessions={String(courseSessionCount)}
-              title={`${courseSessionCount} Kurstermine (${canonicalEvent.wiederholung})`}
+              title={`${
+                locale === 'en'
+                  ? `${courseSessionCount} class sessions`
+                  : `${courseSessionCount} Kurstermine`
+              }${recurrenceDisplay ? ` (${recurrenceDisplay})` : ''}`}
               class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap border bg-sky-500/12 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300 border-sky-500/30"
             >
-              {courseSessionCount} Termine
+              {t('card.sessionsCount', locale, { count: courseSessionCount })}
             </span>
           )}
           {inklPartyLabel && (
             <span
               data-inkl-party={event.inklParty}
-              title={getInklPartyTooltip(event.inklParty)}
+              title={getInklPartyTooltip(event.inklParty, locale)}
               class={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap border ${
                 event.inklParty === 'offen'
                   ? 'bg-wcsPink-500/15 text-wcsPink-700 dark:bg-wcsPink-500/20 dark:text-wcsPink-300 border-wcsPink-500/30'
@@ -560,7 +614,7 @@ export function EventCard({
             </span>
           )}
           {(() => {
-            const ticketBadge = classifyTicketStatus(event.ticketStatus);
+            const ticketBadge = classifyTicketStatus(event.ticketStatus, undefined, locale);
             if (!ticketBadge) return null;
             const toneClass =
               ticketBadge.tone === 'positive'
@@ -580,7 +634,7 @@ export function EventCard({
             );
           })()}
           <span class="text-xs sm:text-[13px] font-semibold text-wcsPink-600 dark:text-wcsPink-400">
-            {formatEventDateDisplay(event)}
+            {formatEventDateDisplay(event, locale)}
             {event.uhrzeit ? ` · ${event.uhrzeit}` : ''}
           </span>
         </div>
@@ -696,15 +750,25 @@ export function EventCard({
             onClick={(e) => onOpenCalendarMenu(event, 'Liste', e.currentTarget)}
             class="calendar-menu-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-xs font-semibold text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 transition-colors cursor-pointer"
           >
-            <span>Zum Kalender</span>
+            <span>{t('common.addToCalendar', locale)}</span>
             <span class="wcs-cal-chevron text-[10px]">▾</span>
           </button>
           <button
             type="button"
             onClick={handleShare}
             data-share-url={permalink}
-            aria-label={`Link zu „${event.titel}“ teilen oder kopieren`}
-            title={shareCopied ? 'Permalink kopiert' : 'Permalink teilen oder kopieren'}
+            aria-label={
+              locale === 'en'
+                ? `Share or copy link to "${event.titel}"`
+                : `Link zu „${event.titel}“ teilen oder kopieren`
+            }
+            title={
+              shareCopied
+                ? t('common.copied', locale)
+                : locale === 'en'
+                  ? 'Share or copy permalink'
+                  : 'Permalink teilen oder kopieren'
+            }
             class={`event-share-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
               shareCopied
                 ? 'bg-emerald-500/15 dark:bg-emerald-500/20 border-emerald-500/50 text-emerald-700 dark:text-emerald-300'
@@ -737,7 +801,13 @@ export function EventCard({
                 <path stroke-linecap="round" d="M7.4 8.9l5.2-3.2M7.4 11.1l5.2 3.2" />
               </svg>
             )}
-            <span>{shareCopied ? 'Kopiert' : 'Teilen'}</span>
+            <span>
+              {shareCopied
+                ? locale === 'en'
+                  ? 'Copied'
+                  : 'Kopiert'
+                : t('common.share', locale)}
+            </span>
           </button>
         </div>
 
@@ -758,7 +828,7 @@ export function EventCard({
                 }
                 class="text-wcsNavy-500 dark:text-slate-400 hover:text-wcsPink-500 transition-colors"
               >
-                Quelle ↗
+                {t('common.source', locale)} ↗
               </a>
             )}
             {links.website && (
@@ -776,7 +846,7 @@ export function EventCard({
                 }
                 class="px-2.5 py-1 rounded-lg border border-wcsNavy-200 dark:border-slate-600 bg-wcsNavy-100/80 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 transition-colors"
               >
-                Website ↗
+                {t('common.website', locale)} ↗
               </a>
             )}
             {links.anmeldung && (
@@ -794,7 +864,7 @@ export function EventCard({
                 }
                 class="px-2.5 py-1 rounded-lg bg-wcsPink-500 hover:bg-wcsPink-600 text-white shadow-sm transition-colors"
               >
-                {getRegistrationLinkLabel(links.anmeldung)} ↗
+                {getRegistrationLinkLabel(links.anmeldung, locale)} ↗
               </a>
             )}
           </div>

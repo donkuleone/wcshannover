@@ -17,6 +17,7 @@ import {
   formatCityDisplayName,
   formatRadiusKm,
 } from '../lib/geo.ts';
+import { getCurrentLocale, t, type Locale } from '../lib/i18n.ts';
 import type { WcsEvent } from '../lib/types.ts';
 import type { CalendarArea } from './CalendarExportMenu.tsx';
 
@@ -55,7 +56,12 @@ function escapeHtml(str: string): string {
     .replace(/'/g, '&#39;');
 }
 
-function buildPopupEventRowHtml(ev: WcsEvent, isMuted: boolean, isMulti: boolean): string {
+function buildPopupEventRowHtml(
+  ev: WcsEvent,
+  isMuted: boolean,
+  isMulti: boolean,
+  locale: Locale,
+): string {
   const links = getEventLinks(ev);
   const wsdcFlag = ev.wsdc ? 'ja' : 'nein';
   const isProWorkshop = isProEvent(ev);
@@ -66,11 +72,11 @@ function buildPopupEventRowHtml(ev: WcsEvent, isMuted: boolean, isMulti: boolean
       ? CATEGORY_COLORS.proWorkshop
       : CATEGORY_COLORS[ev.kategorie];
   const badgeText = ev.wsdc
-    ? '★ WSDC-Festival'
+    ? t('card.badge.wsdc', locale)
     : isProWorkshop
-      ? '★ Pro-Event'
-      : getCategoryLabel(ev.kategorie);
-  const inklPartyLabel = getInklPartyLabel(ev.inklParty);
+      ? t('card.badge.pro', locale)
+      : getCategoryLabel(ev.kategorie, locale);
+  const inklPartyLabel = getInklPartyLabel(ev.inklParty, locale);
   const inklPartyBadgeHtml = inklPartyLabel
     ? `<span style="display:inline-block;padding:0.1rem 0.4rem;border-radius:9999px;font-size:10px;font-weight:700;${
         ev.inklParty === 'offen'
@@ -84,17 +90,17 @@ function buildPopupEventRowHtml(ev: WcsEvent, isMuted: boolean, isMulti: boolean
   const linkHtmlParts: string[] = [];
   if (links.quelle) {
     linkHtmlParts.push(
-      `<a href="${escapeHtml(links.quelle)}" target="_blank" rel="noopener noreferrer" data-popup-link="quelle" data-popup-wsdc="${wsdcFlag}" data-popup-pro="${proFlag}" style="font-size:11px;font-weight:600;color:#64748b;text-decoration:none;">Quelle ↗</a>`,
+      `<a href="${escapeHtml(links.quelle)}" target="_blank" rel="noopener noreferrer" data-popup-link="quelle" data-popup-wsdc="${wsdcFlag}" data-popup-pro="${proFlag}" style="font-size:11px;font-weight:600;color:#64748b;text-decoration:none;">${escapeHtml(t('common.source', locale))} ↗</a>`,
     );
   }
   if (links.website) {
     linkHtmlParts.push(
-      `<a href="${escapeHtml(links.website)}" target="_blank" rel="noopener noreferrer" data-popup-link="website" data-popup-wsdc="${wsdcFlag}" data-popup-pro="${proFlag}" class="wcs-popup-geo-btn">Website ↗</a>`,
+      `<a href="${escapeHtml(links.website)}" target="_blank" rel="noopener noreferrer" data-popup-link="website" data-popup-wsdc="${wsdcFlag}" data-popup-pro="${proFlag}" class="wcs-popup-geo-btn">${escapeHtml(t('common.website', locale))} ↗</a>`,
     );
   }
   if (links.anmeldung) {
     linkHtmlParts.push(
-      `<a href="${escapeHtml(links.anmeldung)}" target="_blank" rel="noopener noreferrer" data-popup-link="anmeldung" data-popup-wsdc="${wsdcFlag}" data-popup-pro="${proFlag}" style="display:inline-flex;align-items:center;padding:0.25rem 0.55rem;border-radius:0.5rem;font-size:11px;font-weight:700;background:#E83E8C;color:#ffffff;text-decoration:none;">${escapeHtml(getRegistrationLinkLabel(links.anmeldung))} ↗</a>`,
+      `<a href="${escapeHtml(links.anmeldung)}" target="_blank" rel="noopener noreferrer" data-popup-link="anmeldung" data-popup-wsdc="${wsdcFlag}" data-popup-pro="${proFlag}" style="display:inline-flex;align-items:center;padding:0.25rem 0.55rem;border-radius:0.5rem;font-size:11px;font-weight:700;background:#E83E8C;color:#ffffff;text-decoration:none;">${escapeHtml(getRegistrationLinkLabel(links.anmeldung, locale))} ↗</a>`,
     );
   }
 
@@ -105,38 +111,38 @@ function buildPopupEventRowHtml(ev: WcsEvent, isMuted: boolean, isMulti: boolean
           <span style="display:inline-block;padding:0.12rem 0.45rem;border-radius:9999px;font-size:10px;font-weight:700;color:#ffffff;background:${badgeColor};">${escapeHtml(badgeText)}</span>
           ${inklPartyBadgeHtml}
         </span>
-        <span style="font-size:10px;font-weight:600;color:#E83E8C;">${escapeHtml(formatEventDateDisplay(ev))}</span>
+        <span style="font-size:10px;font-weight:600;color:#E83E8C;">${escapeHtml(formatEventDateDisplay(ev, locale))}</span>
       </div>
       <div style="font-size:12px;font-weight:800;line-height:1.3;margin-bottom:0.2rem;">${escapeHtml(ev.titel)}</div>
       ${isMulti && ev.ort ? `<div style="font-size:11px;opacity:0.8;margin-bottom:0.25rem;">${escapeHtml(ev.ort)}</div>` : ''}
       <div style="display:flex;flex-wrap:wrap;gap:0.3rem;margin-top:0.35rem;">
         <a href="${escapeHtml(mapsUrl)}" target="_blank" rel="noopener noreferrer" data-popup-maps="place" data-popup-wsdc="${wsdcFlag}" data-popup-pro="${proFlag}" class="wcs-popup-geo-btn">Google Maps ↗</a>
-        <a href="${escapeHtml(routeUrl)}" target="_blank" rel="noopener noreferrer" data-popup-maps="route" data-popup-wsdc="${wsdcFlag}" data-popup-pro="${proFlag}" class="wcs-popup-geo-btn">Route ↗</a>
-        <button type="button" data-popup-cal-id="${escapeHtml(ev.id)}" class="wcs-popup-geo-btn calendar-menu-btn">Zum Kalender <span class="wcs-cal-chevron">▾</span></button>
+        <a href="${escapeHtml(routeUrl)}" target="_blank" rel="noopener noreferrer" data-popup-maps="route" data-popup-wsdc="${wsdcFlag}" data-popup-pro="${proFlag}" class="wcs-popup-geo-btn">${escapeHtml(t('common.route', locale))} ↗</a>
+        <button type="button" data-popup-cal-id="${escapeHtml(ev.id)}" class="wcs-popup-geo-btn calendar-menu-btn">${escapeHtml(t('common.addToCalendar', locale))} <span class="wcs-cal-chevron">▾</span></button>
       </div>
       ${linkHtmlParts.length > 0 ? `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.35rem;margin-top:0.35rem;">${linkHtmlParts.join('')}</div>` : ''}
     </div>
   `;
 }
 
-function buildPopupHtml(group: PinGroup): string {
+function buildPopupHtml(group: PinGroup, locale: Locale = getCurrentLocale()): string {
   const allEvents = [...group.matchedEvents, ...group.mutedEvents];
   const isMulti = allEvents.length > 1;
   const distLine =
     group.distanceKm >= 10
-      ? ` · ca. ${escapeHtml(formatRadiusKm(group.distanceKm))} ab Hannover`
+      ? ` · ${escapeHtml(t('map.popupFromHannover', locale, { km: formatRadiusKm(group.distanceKm) }))}`
       : '';
 
   const rowsHtml = [
-    ...group.matchedEvents.map((ev) => buildPopupEventRowHtml(ev, false, isMulti)),
-    ...group.mutedEvents.map((ev) => buildPopupEventRowHtml(ev, true, isMulti)),
+    ...group.matchedEvents.map((ev) => buildPopupEventRowHtml(ev, false, isMulti, locale)),
+    ...group.mutedEvents.map((ev) => buildPopupEventRowHtml(ev, true, isMulti, locale)),
   ].join('');
 
   return `
     <div class="wcs-popup-body">
       <div style="margin-bottom:0.45rem;">
         <div style="font-size:12px;font-weight:800;line-height:1.25;">${escapeHtml(group.label)}</div>
-        <div style="font-size:10.5px;opacity:0.75;margin-top:0.15rem;">${allEvents.length} ${allEvents.length === 1 ? 'Termin' : 'Termine'}${distLine}</div>
+        <div style="font-size:10.5px;opacity:0.75;margin-top:0.15rem;">${allEvents.length} ${allEvents.length === 1 ? t('map.popupEventSingle', locale) : t('map.popupEventPlural', locale)}${distLine}</div>
       </div>
       <div class="wcs-popup-events-scroll">
         ${rowsHtml}
@@ -159,6 +165,7 @@ export function EventMap({
   radiusCenter = HANNOVER_COORDS,
   fullPageHref,
 }: EventMapProps) {
+  const locale = getCurrentLocale();
   const mapElRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
@@ -575,12 +582,16 @@ export function EventMap({
               <div class="flex items-start justify-between gap-3 pb-2.5 border-b border-wcsNavy-200/80 dark:border-slate-700/80">
                 <div class="min-w-0">
                   <h3 class="text-base sm:text-lg font-extrabold text-wcsNavy-900 dark:text-white leading-tight">
-                    Event-Karte
+                    {t('map.title', locale)}
                   </h3>
                   <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400 mt-0.5">
                     {loading
-                      ? 'Lade...'
-                      : `${matchedSpotCount} ${matchedSpotCount === 1 ? 'Standort' : 'Standorte'} im Fokus`}
+                      ? locale === 'en'
+                        ? 'Loading...'
+                        : 'Lade...'
+                      : locale === 'en'
+                        ? `${matchedSpotCount} ${matchedSpotCount === 1 ? 'location' : 'locations'} in view`
+                        : `${matchedSpotCount} ${matchedSpotCount === 1 ? 'Standort' : 'Standorte'} im Fokus`}
                   </p>
                 </div>
 
@@ -588,12 +599,12 @@ export function EventMap({
                   type="button"
                   id="map-expand-btn"
                   onClick={toggleExpanded}
-                  title="Vollbild schließen"
-                  aria-label="Vollbild schließen"
+                  title={t('map.fullscreenClose', locale)}
+                  aria-label={t('map.fullscreenClose', locale)}
                   class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-wcsPink-500 hover:bg-wcsPink-600 text-white border border-wcsPink-500 shadow-sm cursor-pointer font-bold text-xs"
                 >
                   <span aria-hidden="true">✕</span>
-                  <span>Schließen</span>
+                  <span>{t('common.close', locale)}</span>
                 </button>
               </div>
 
@@ -642,12 +653,16 @@ export function EventMap({
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
                   <h3 class="text-sm sm:text-base font-extrabold text-wcsNavy-900 dark:text-white leading-tight">
-                    Event-Karte
+                    {t('map.title', locale)}
                   </h3>
                   <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400 mt-0.5">
                     {loading
-                      ? 'Lade...'
-                      : `${matchedSpotCount} ${matchedSpotCount === 1 ? 'Standort' : 'Standorte'} im Fokus`}
+                      ? locale === 'en'
+                        ? 'Loading...'
+                        : 'Lade...'
+                      : locale === 'en'
+                        ? `${matchedSpotCount} ${matchedSpotCount === 1 ? 'location' : 'locations'} in view`
+                        : `${matchedSpotCount} ${matchedSpotCount === 1 ? 'Standort' : 'Standorte'} im Fokus`}
                   </p>
                 </div>
 
@@ -655,8 +670,8 @@ export function EventMap({
                   type="button"
                   id="map-expand-btn"
                   onClick={toggleExpanded}
-                  title="Karte im Vollbild öffnen"
-                  aria-label="Karte im Vollbild öffnen"
+                  title={t('map.fullscreenOpen', locale)}
+                  aria-label={t('map.fullscreenOpen', locale)}
                   class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-wcsPink-500/12 dark:bg-wcsPink-500/20 text-wcsPink-700 dark:text-wcsPink-300 border border-wcsPink-500/40 dark:border-wcsPink-400/45 hover:bg-wcsPink-500 hover:text-white hover:border-wcsPink-500 dark:hover:bg-wcsPink-500 dark:hover:text-white dark:hover:border-wcsPink-500 shadow-xs transition-colors cursor-pointer"
                 >
                   <svg
@@ -673,7 +688,7 @@ export function EventMap({
                       d="M3.75 9V5.25A1.5 1.5 0 0 1 5.25 3.75H9M15 3.75h3.75a1.5 1.5 0 0 1 1.5 1.5V9M20.25 15v3.75a1.5 1.5 0 0 1-1.5 1.5H15M9 20.25H5.25a1.5 1.5 0 0 1-1.5-1.5V15"
                     />
                   </svg>
-                  <span>Vollbild</span>
+                  <span>{locale === 'en' ? 'Fullscreen' : 'Vollbild'}</span>
                 </button>
               </div>
 
@@ -728,14 +743,18 @@ export function EventMap({
               id="map-loading-overlay"
               class="absolute inset-0 z-30 flex items-center justify-center bg-wcsNavy-50/80 dark:bg-wcsNavy-900/80 text-xs font-bold text-wcsNavy-700 dark:text-slate-300"
             >
-              Lade...
+              {locale === 'en' ? 'Loading...' : 'Lade...'}
             </div>
           )}
         </div>
 
         {/* Fußzeile: Hinweis & Große Karte */}
         <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-wcsNavy-500 dark:text-slate-400">
-          <span>Pins anklicken für Details &amp; Route</span>
+          <span>
+            {locale === 'en'
+              ? 'Click pins for details & directions'
+              : 'Pins anklicken für Details & Route'}
+          </span>
           {!expanded && fullPageHref && (
             <a
               id="map-fullpage-link"
@@ -744,7 +763,7 @@ export function EventMap({
               data-umami-event-ziel="karte"
               class="font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
             >
-              Große Karte ↗
+              {t('map.openFullPage', locale)}
             </a>
           )}
         </div>

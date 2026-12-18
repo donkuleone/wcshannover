@@ -1,5 +1,12 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { NAV_ITEMS, PLANNER_NAV_ITEMS } from '../lib/config';
+import {
+  getAlternateLocalePath,
+  getCurrentLocale,
+  getLocalizedRoute,
+  t,
+  type RouteKey,
+} from '../lib/i18n';
 import type { ThemeMode } from '../lib/theme';
 import { trackUmamiEvent } from '../lib/analytics';
 import { WcsLogo } from './WcsLogo';
@@ -12,6 +19,12 @@ interface HeaderProps {
   isSubpage?: boolean;
 }
 
+const NAV_LABEL_KEYS: Record<string, 'nav.events' | 'nav.history' | 'nav.imprint' | 'nav.shop'> = {
+  '#veranstaltungen': 'nav.events',
+  '#geschichte': 'nav.history',
+  '#impressum': 'nav.imprint',
+};
+
 export function Header({
   theme,
   onToggleTheme,
@@ -19,11 +32,24 @@ export function Header({
   onOpenBpmModal,
   isSubpage = false,
 }: HeaderProps) {
+  const locale = getCurrentLocale();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [plannerMenuOpen, setPlannerMenuOpen] = useState(false);
   const plannerDropdownRef = useRef<HTMLDivElement>(null);
-  const resolveHref = (href: string, external: boolean) =>
-    !external && isSubpage && href.startsWith('#') ? `/${href}` : href;
+  const homeHref = getLocalizedRoute('home', locale);
+  const resolveHref = (href: string, external: boolean) => {
+    if (external) return href;
+    if (isSubpage && href.startsWith('#')) {
+      return `${homeHref}${href}`;
+    }
+    return href;
+  };
+
+  const currentPath = typeof window !== 'undefined' ? window.location.pathname : homeHref;
+  const currentSearch = typeof window !== 'undefined' ? window.location.search : '';
+  const currentHash = typeof window !== 'undefined' ? window.location.hash : '';
+  const deHref = getAlternateLocalePath(currentPath, 'de', currentSearch, currentHash);
+  const enHref = getAlternateLocalePath(currentPath, 'en', currentSearch, currentHash);
 
   useEffect(() => {
     if (!plannerMenuOpen) return;
@@ -48,7 +74,7 @@ export function Header({
       <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
         {/* Logo & Titel (Mobil-Header-Fix: min-w-0 flex-1 + truncate) */}
         <a
-          href={isSubpage ? '/' : '#'}
+          href={isSubpage ? homeHref : '#'}
           class="flex items-center gap-2.5 sm:gap-3 group min-w-0 flex-1 lg:flex-initial overflow-hidden"
         >
           <WcsLogo variant="header" />
@@ -66,7 +92,7 @@ export function Header({
         {/* Navigation: ab lg (iPad quer, >= 1024px) Event-Planer + Veranstaltungen sichtbar, ab xl (>= 1280px) komplett */}
         <nav
           class="hidden lg:flex items-center gap-4 xl:gap-5 text-sm font-semibold text-wcsNavy-700 dark:text-slate-300 shrink-0"
-          aria-label="Hauptnavigation"
+          aria-label={t('nav.ariaMain', locale)}
         >
           {/* Event-Planer Dropdown */}
           <div ref={plannerDropdownRef} class="relative">
@@ -81,7 +107,7 @@ export function Header({
                 plannerMenuOpen ? 'text-wcsPink-500' : ''
               }`}
             >
-              <span>Event-Planer</span>
+              <span>{t('nav.planner', locale)}</span>
               <svg
                 class={`w-3.5 h-3.5 transition-transform duration-150 ${plannerMenuOpen ? 'rotate-180' : ''}`}
                 fill="none"
@@ -98,37 +124,47 @@ export function Header({
               <div
                 id="nav-planner-dropdown-menu"
                 role="menu"
-                aria-label="Event-Planer Ansichten"
+                aria-label={t('nav.plannerViewsAria', locale)}
                 class="absolute left-0 top-full mt-2.5 w-72 rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 shadow-xl p-1.5 z-50"
               >
-                {PLANNER_NAV_ITEMS.map((item) => (
-                  <div key={item.key}>
-                    {item.dividerBefore && (
-                      <div class="my-1 border-t border-wcsNavy-200/80 dark:border-slate-700/80" />
-                    )}
-                    <a
-                      href={item.href}
-                      role="menuitem"
-                      data-umami-event="Navigation: Event-Planer"
-                      data-umami-event-ziel={item.key}
-                      onClick={() => setPlannerMenuOpen(false)}
-                      class="block px-3 py-2 rounded-xl hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-900/80 transition-colors group"
-                    >
-                      <span class="block text-xs font-extrabold text-wcsNavy-900 dark:text-white group-hover:text-wcsPink-500 transition-colors">
-                        {item.label}
-                      </span>
-                      <span class="block text-[11px] font-normal text-wcsNavy-500 dark:text-slate-400 leading-snug">
-                        {item.subtitle}
-                      </span>
-                    </a>
-                  </div>
-                ))}
+                {PLANNER_NAV_ITEMS.map((item) => {
+                  const routeHref = getLocalizedRoute(item.key as RouteKey, locale);
+                  const label = t(`nav.planner.${item.key}.label` as Parameters<typeof t>[0], locale);
+                  const subtitle = t(
+                    `nav.planner.${item.key}.sub` as Parameters<typeof t>[0],
+                    locale,
+                  );
+                  return (
+                    <div key={item.key}>
+                      {item.dividerBefore && (
+                        <div class="my-1 border-t border-wcsNavy-200/80 dark:border-slate-700/80" />
+                      )}
+                      <a
+                        href={routeHref}
+                        role="menuitem"
+                        data-umami-event="Navigation: Event-Planer"
+                        data-umami-event-ziel={item.key}
+                        onClick={() => setPlannerMenuOpen(false)}
+                        class="block px-3 py-2 rounded-xl hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-900/80 transition-colors group"
+                      >
+                        <span class="block text-xs font-extrabold text-wcsNavy-900 dark:text-white group-hover:text-wcsPink-500 transition-colors">
+                          {label}
+                        </span>
+                        <span class="block text-[11px] font-normal text-wcsNavy-500 dark:text-slate-400 leading-snug">
+                          {subtitle}
+                        </span>
+                      </a>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>
 
           {NAV_ITEMS.map((item, index) => {
             const visibilityClass = index === 0 ? '' : 'hidden xl:inline';
+            const labelKey = item.external ? 'nav.shop' : NAV_LABEL_KEYS[item.href];
+            const label = labelKey ? t(labelKey, locale) : item.label;
             return item.external ? (
               <a
                 key={item.label}
@@ -138,7 +174,7 @@ export function Header({
                 data-umami-event="Shop (Navigation)"
                 class={`${visibilityClass} whitespace-nowrap hover:text-wcsPink-500 transition-colors`}
               >
-                {item.label}
+                {label}
               </a>
             ) : (
               <a
@@ -146,14 +182,14 @@ export function Header({
                 href={resolveHref(item.href, item.external)}
                 class={`${visibilityClass} whitespace-nowrap hover:text-wcsPink-500 transition-colors`}
               >
-                {item.label}
+                {label}
               </a>
             );
           })}
         </nav>
 
         {/* Rechte Aktionen (shrink-0 schützt vor mobilem Umbruch) */}
-        <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+        <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           <button
             type="button"
             id="open-submit-modal-nav"
@@ -173,15 +209,15 @@ export function Header({
             >
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
             </svg>
-            <span>Veranstaltung melden</span>
+            <span>{t('nav.submitEvent', locale)}</span>
           </button>
 
           {/* BPM-Zähler Schnellzugriff (Soft-Navy mit pinker EKG-Linie) */}
           <button
             type="button"
             id="open-bpm-modal-nav"
-            title="BPM-Zähler (Tap-Tempo) öffnen"
-            aria-label="BPM-Zähler öffnen"
+            title={t('nav.bpmTitle', locale)}
+            aria-label={t('nav.bpmAria', locale)}
             onClick={() => {
               trackUmamiEvent('BPM-Zähler öffnen', { position: 'Header' });
               onOpenBpmModal?.('Header');
@@ -205,11 +241,58 @@ export function Header({
             <span>BPM</span>
           </button>
 
+          {/* Dezenter DE/EN Sprachumschalter (ab sm direkt sichtbar, mobil im Menü) */}
+          <div
+            id="lang-switcher"
+            role="group"
+            aria-label={t('nav.langSwitchAria', locale)}
+            class="hidden sm:inline-flex items-center p-0.5 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700/80 text-[11px] font-extrabold"
+          >
+            {locale === 'de' ? (
+              <span
+                aria-current="true"
+                class="px-2 py-1.5 rounded-lg bg-wcsNavy-900 dark:bg-white text-white dark:text-wcsNavy-900"
+              >
+                DE
+              </span>
+            ) : (
+              <a
+                href={deHref}
+                hreflang="de"
+                aria-label={t('nav.langSwitchToDe', locale)}
+                onClick={() => trackUmamiEvent('Sprache wechseln', { ziel: 'de', position: 'Header' })}
+                class="px-2 py-1.5 rounded-lg text-wcsNavy-600 dark:text-slate-300 hover:text-wcsPink-500 transition-colors"
+              >
+                DE
+              </a>
+            )}
+            {locale === 'en' ? (
+              <span
+                aria-current="true"
+                class="px-2 py-1.5 rounded-lg bg-wcsNavy-900 dark:bg-white text-white dark:text-wcsNavy-900"
+              >
+                EN
+              </span>
+            ) : (
+              <a
+                href={enHref}
+                hreflang="en"
+                aria-label={t('nav.langSwitchToEn', locale)}
+                onClick={() => trackUmamiEvent('Sprache wechseln', { ziel: 'en', position: 'Header' })}
+                class="px-2 py-1.5 rounded-lg text-wcsNavy-600 dark:text-slate-300 hover:text-wcsPink-500 transition-colors"
+              >
+                EN
+              </a>
+            )}
+          </div>
+
           {/* Dark/Light Mode Toggle */}
           <button
             type="button"
             id="theme-toggle-btn"
-            aria-label={theme === 'dark' ? 'Zum Hellmodus wechseln' : 'Zum Dunkelmodus wechseln'}
+            aria-label={
+              theme === 'dark' ? t('nav.themeToLight', locale) : t('nav.themeToDark', locale)
+            }
             onClick={onToggleTheme}
             class="p-2 sm:p-2.5 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-800 text-wcsNavy-800 dark:text-slate-200 border border-wcsNavy-200 dark:border-transparent hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-700 transition-colors cursor-pointer"
           >
@@ -252,7 +335,7 @@ export function Header({
           <button
             type="button"
             id="mobile-menu-btn"
-            aria-label="Menü öffnen"
+            aria-label={t('nav.menuOpen', locale)}
             aria-expanded={mobileMenuOpen}
             onClick={() => setMobileMenuOpen((open) => !open)}
             class="xl:hidden p-2 sm:p-2.5 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-800 text-wcsNavy-800 dark:text-slate-200 border border-wcsNavy-200 dark:border-transparent hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-700 transition-colors cursor-pointer"
@@ -278,29 +361,76 @@ export function Header({
           id="mobile-menu"
           class="xl:hidden pb-4 pt-2 border-t border-wcsNavy-200/80 dark:border-slate-800 bg-wcsNavy-50 dark:bg-wcsNavy-900 px-4 space-y-2"
         >
+          {/* Mobiler Sprachumschalter */}
+          <div class="sm:hidden flex items-center justify-between px-2 py-1.5 rounded-xl bg-wcsNavy-100/75 dark:bg-wcsNavy-800/70 border border-wcsNavy-200/80 dark:border-slate-700/80">
+            <span class="text-xs font-bold text-wcsNavy-700 dark:text-slate-300">
+              {t('nav.langSwitchAria', locale)}
+            </span>
+            <div class="inline-flex items-center p-0.5 rounded-lg bg-wcsNavy-50 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-xs font-extrabold">
+              {locale === 'de' ? (
+                <span class="px-2.5 py-1 rounded-md bg-wcsNavy-900 dark:bg-white text-white dark:text-wcsNavy-900">
+                  DE
+                </span>
+              ) : (
+                <a
+                  href={deHref}
+                  hreflang="de"
+                  onClick={() =>
+                    trackUmamiEvent('Sprache wechseln', { ziel: 'de', position: 'Mobil-Menü' })
+                  }
+                  class="px-2.5 py-1 rounded-md text-wcsNavy-600 dark:text-slate-300 hover:text-wcsPink-500"
+                >
+                  DE
+                </a>
+              )}
+              {locale === 'en' ? (
+                <span class="px-2.5 py-1 rounded-md bg-wcsNavy-900 dark:bg-white text-white dark:text-wcsNavy-900">
+                  EN
+                </span>
+              ) : (
+                <a
+                  href={enHref}
+                  hreflang="en"
+                  onClick={() =>
+                    trackUmamiEvent('Sprache wechseln', { ziel: 'en', position: 'Mobil-Menü' })
+                  }
+                  class="px-2.5 py-1 rounded-md text-wcsNavy-600 dark:text-slate-300 hover:text-wcsPink-500"
+                >
+                  EN
+                </a>
+              )}
+            </div>
+          </div>
+
           {/* Event-Planer Unterpunkte mobil (< lg, ab lg direkt im Header) */}
           <div class="lg:hidden rounded-2xl bg-wcsNavy-100/75 dark:bg-wcsNavy-800/70 border border-wcsNavy-200/80 dark:border-slate-700/80 p-2 space-y-1">
             <span class="block px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-wcsPink-600 dark:text-wcsPink-400">
-              Event-Planer
+              {t('nav.planner', locale)}
             </span>
             <div class="grid grid-cols-2 gap-1">
-              {PLANNER_NAV_ITEMS.map((item) => (
-                <a
-                  key={item.key}
-                  href={item.href}
-                  data-umami-event="Navigation: Event-Planer"
-                  data-umami-event-ziel={item.key}
-                  onClick={() => setMobileMenuOpen(false)}
-                  class="block px-2.5 py-2 rounded-xl text-xs font-bold text-wcsNavy-800 dark:text-slate-200 hover:bg-wcsNavy-50 dark:hover:bg-wcsNavy-900 hover:text-wcsPink-500 transition-colors"
-                >
-                  {item.label}
-                </a>
-              ))}
+              {PLANNER_NAV_ITEMS.map((item) => {
+                const routeHref = getLocalizedRoute(item.key as RouteKey, locale);
+                const label = t(`nav.planner.${item.key}.label` as Parameters<typeof t>[0], locale);
+                return (
+                  <a
+                    key={item.key}
+                    href={routeHref}
+                    data-umami-event="Navigation: Event-Planer"
+                    data-umami-event-ziel={item.key}
+                    onClick={() => setMobileMenuOpen(false)}
+                    class="block px-2.5 py-2 rounded-xl text-xs font-bold text-wcsNavy-800 dark:text-slate-200 hover:bg-wcsNavy-50 dark:hover:bg-wcsNavy-900 hover:text-wcsPink-500 transition-colors"
+                  >
+                    {label}
+                  </a>
+                );
+              })}
             </div>
           </div>
 
           {NAV_ITEMS.map((item, index) => {
             const visibilityClass = index === 0 ? 'lg:hidden' : '';
+            const labelKey = item.external ? 'nav.shop' : NAV_LABEL_KEYS[item.href];
+            const label = labelKey ? t(labelKey, locale) : item.label;
             return item.external ? (
               <a
                 key={item.label}
@@ -311,7 +441,7 @@ export function Header({
                 onClick={() => setMobileMenuOpen(false)}
                 class={`${visibilityClass} block px-3 py-2.5 rounded-xl text-sm font-semibold text-wcsNavy-800 dark:text-slate-200 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-800`}
               >
-                {item.label}
+                {label}
               </a>
             ) : (
               <a
@@ -320,7 +450,7 @@ export function Header({
                 onClick={() => setMobileMenuOpen(false)}
                 class={`${visibilityClass} block px-3 py-2.5 rounded-xl text-sm font-semibold text-wcsNavy-800 dark:text-slate-200 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-800`}
               >
-                {item.label}
+                {label}
               </a>
             );
           })}
@@ -349,7 +479,7 @@ export function Header({
                 d="M3 12h3.5l2.2-6.5 3.6 13 2.5-8.5L16.8 12H21"
               />
             </svg>
-            <span>BPM-Zähler (Tap-Tempo)</span>
+            <span>{t('nav.bpmMobile', locale)}</span>
           </button>
 
           <button
@@ -362,7 +492,7 @@ export function Header({
             }}
             class="lg:hidden w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold bg-wcsPink-500 text-white hover:bg-wcsPink-600 cursor-pointer"
           >
-            + Veranstaltung melden
+            {t('nav.submitEventMobile', locale)}
           </button>
         </div>
       )}

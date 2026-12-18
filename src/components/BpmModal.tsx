@@ -1,3 +1,4 @@
+import { getCurrentLocale } from '../lib/i18n.ts';
 import { BpmCounter, getWcsTempoMeta } from './BpmCounter.tsx';
 
 export { getWcsTempoMeta };
@@ -9,6 +10,7 @@ interface BpmModalProps {
 
 export function BpmModal({ open, onClose }: BpmModalProps) {
   if (!open) return null;
+  const locale = getCurrentLocale();
 
   return (
     <div
@@ -27,16 +29,18 @@ export function BpmModal({ open, onClose }: BpmModalProps) {
         <div class="flex items-center justify-between gap-2">
           <div>
             <h3 id="bpm-modal-title" class="text-lg font-extrabold text-wcsNavy-900 dark:text-white">
-              BPM-Zähler
+              {locale === 'en' ? 'BPM Counter' : 'BPM-Zähler'}
             </h3>
             <p class="text-xs text-wcsNavy-500 dark:text-slate-400">
-              Tippe im Takt der Musik auf die Fläche.
+              {locale === 'en'
+                ? 'Tap the pad to the beat of the music.'
+                : 'Tippe im Takt der Musik auf die Fläche.'}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="BPM-Zähler schließen"
+            aria-label={locale === 'en' ? 'Close BPM counter' : 'BPM-Zähler schließen'}
             class="p-2 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-500 hover:text-wcsNavy-900 dark:hover:text-white cursor-pointer"
           >
             ✕

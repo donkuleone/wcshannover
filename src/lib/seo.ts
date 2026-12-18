@@ -7,6 +7,7 @@ import {
   isDachCountryCode,
   resolveEventCountryCode,
 } from './geo.ts';
+import { ROUTE_MAPPINGS } from './i18n.ts';
 import { classifyTicketStatus, parseTrainerList } from './travel.ts';
 import type { WcsEvent } from './types.ts';
 
@@ -545,17 +546,43 @@ export function buildWsdcTimelineJsonLd(events: readonly WcsEvent[]) {
  */
 export function buildSitemapXml(events: readonly WcsEvent[], todayIso: string): string {
   const base = SITE_CONFIG.canonicalUrl.replace(/\/$/, '');
-  const staticUrls: Array<{ loc: string; changefreq: string; priority: string }> = [
-    { loc: `${base}/`, changefreq: 'daily', priority: '1.0' },
-    { loc: `${base}/planer/`, changefreq: 'daily', priority: '0.95' },
-    { loc: `${base}/events/`, changefreq: 'daily', priority: '0.9' },
-    { loc: `${base}/kalender/`, changefreq: 'daily', priority: '0.9' },
-    { loc: `${base}/karte/`, changefreq: 'daily', priority: '0.9' },
-    { loc: `${base}/wsdc/`, changefreq: 'daily', priority: '0.9' },
-    { loc: `${base}/veranstalter/`, changefreq: 'weekly', priority: '0.85' },
-    { loc: `${base}/bpm/`, changefreq: 'monthly', priority: '0.8' },
-    { loc: `${base}/netzwerk/`, changefreq: 'monthly', priority: '0.7' },
-  ];
+  const staticEntries: Array<{
+    loc: string;
+    changefreq: string;
+    priority: string;
+    alternates?: Array<{ hreflang: string; href: string }>;
+  }> = [];
+
+  for (const route of ROUTE_MAPPINGS) {
+    if (route.key === 'stats') continue;
+    const deHref = `${base}${route.de}`;
+    if (route.en) {
+      const enHref = `${base}${route.en}`;
+      const alternates = [
+        { hreflang: 'de', href: deHref },
+        { hreflang: 'en', href: enHref },
+        { hreflang: 'x-default', href: deHref },
+      ];
+      staticEntries.push({
+        loc: deHref,
+        changefreq: route.changefreq,
+        priority: route.priority,
+        alternates,
+      });
+      staticEntries.push({
+        loc: enHref,
+        changefreq: route.changefreq,
+        priority: route.priority,
+        alternates,
+      });
+    } else {
+      staticEntries.push({
+        loc: deHref,
+        changefreq: route.changefreq,
+        priority: route.priority,
+      });
+    }
+  }
 
   const eventUrls = events
     .filter((ev) => hasEventDetailPage(ev) && isIndexableEventPage(ev))
@@ -563,21 +590,31 @@ export function buildSitemapXml(events: readonly WcsEvent[], todayIso: string): 
       loc: `${base}/events/${buildEventSlug(ev)}/`,
       changefreq: isDatedEvent(ev) ? 'weekly' : 'monthly',
       priority: ev.wsdc ? '0.65' : isDatedEvent(ev) ? '0.7' : '0.75',
+      alternates: undefined as Array<{ hreflang: string; href: string }> | undefined,
     }));
 
-  const entries = [...staticUrls, ...eventUrls]
-    .map(
-      (u) => `  <url>
-    <loc>${u.loc}</loc>
+  const entries = [...staticEntries, ...eventUrls]
+    .map((u) => {
+      const altLines = u.alternates
+        ? '\n' +
+          u.alternates
+            .map(
+              (alt) =>
+                `    <xhtml:link rel="alternate" hreflang="${alt.hreflang}" href="${alt.href}" />`,
+            )
+            .join('\n')
+        : '';
+      return `  <url>
+    <loc>${u.loc}</loc>${altLines}
     <lastmod>${todayIso}</lastmod>
     <changefreq>${u.changefreq}</changefreq>
     <priority>${u.priority}</priority>
-  </url>`,
-    )
+  </url>`;
+    })
     .join('\n');
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${entries}
 </urlset>
 `;

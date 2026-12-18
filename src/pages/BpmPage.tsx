@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'preact/hooks';
-import { BpmCounter, WCS_TEMPO_ZONES } from '../components/BpmCounter.tsx';
+import { BpmCounter, getWcsTempoZones } from '../components/BpmCounter.tsx';
 import { Footer } from '../components/Footer.tsx';
 import { Header } from '../components/Header.tsx';
 import { SubmitEventModal } from '../components/SubmitEventModal.tsx';
 import { SITE_CONFIG } from '../lib/config.ts';
+import { getCurrentLocale, getLocalizedRoute, t } from '../lib/i18n.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
 
 export function BpmPage() {
+  const locale = getCurrentLocale();
   const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
   const [submitModalOpen, setSubmitModalOpen] = useState(false);
 
@@ -17,6 +19,8 @@ export function BpmPage() {
   const toggleTheme = () => {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   };
+
+  const zones = getWcsTempoZones(locale);
 
   return (
     <div class="min-h-screen flex flex-col">
@@ -46,22 +50,23 @@ export function BpmPage() {
               <div class="lg:col-span-5 space-y-2 sm:space-y-3">
                 <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
                   <a
-                    href="/"
+                    href={getLocalizedRoute('home', locale)}
                     class="text-wcsNavy-600 dark:text-slate-400 hover:text-wcsPink-500 transition-colors"
                   >
-                    Startseite
+                    {t('common.home', locale)}
                   </a>
                   <span class="text-wcsNavy-400 dark:text-slate-600">/</span>
-                  <span class="text-wcsPink-600 dark:text-wcsPink-400 font-bold">BPM-Zähler</span>
+                  <span class="text-wcsPink-600 dark:text-wcsPink-400 font-bold">
+                    {t('bpm.breadcrumb', locale)}
+                  </span>
                 </div>
 
                 <div class="space-y-1.5 sm:space-y-2">
                   <h1 class="text-xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white leading-tight">
-                    West Coast Swing BPM-Zähler
+                    {t('bpm.heading', locale)}
                   </h1>
                   <p class="text-xs sm:text-sm lg:text-base text-wcsNavy-700 dark:text-slate-300 leading-relaxed">
-                    Miss das Tempo jedes Songs in Sekunden per Touch, Mausklick oder Leertaste –
-                    inklusive direkter Einordnung in die typischen West-Coast-Swing-Tempo-Zonen.
+                    {t('bpm.lead', locale)}
                   </p>
                 </div>
               </div>
@@ -82,15 +87,15 @@ export function BpmPage() {
           <aside class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 shadow-sm p-5 sm:p-6 space-y-4">
             <div>
               <span class="block text-[11px] font-bold uppercase tracking-wider text-wcsPink-500">
-                Orientierung für Training &amp; Party
+                {t('bpm.zonesEyebrow', locale)}
               </span>
               <h2 class="text-lg font-extrabold text-wcsNavy-900 dark:text-white">
-                Typische WCS-Tempo-Zonen
+                {t('bpm.zonesHeading', locale)}
               </h2>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              {WCS_TEMPO_ZONES.map((zone) => (
+              {zones.map((zone) => (
                 <div
                   key={zone.range}
                   class="rounded-2xl bg-wcsNavy-100/75 dark:bg-wcsNavy-900/70 border border-wcsNavy-200/80 dark:border-slate-700/70 p-3.5 space-y-1.5 flex flex-col"
@@ -125,30 +130,30 @@ export function BpmPage() {
               class="group rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-500/60 p-4 transition-colors space-y-1"
             >
               <span class="text-xs font-bold text-wcsPink-600 dark:text-wcsPink-400">
-                Musik &amp; Training
+                {t('bpm.card.musicEyebrow', locale)}
               </span>
               <h3 class="text-sm font-extrabold text-wcsNavy-900 dark:text-white group-hover:text-wcsPink-500 transition-colors">
-                Community Spotify-Playlist ↗
+                {t('bpm.card.musicTitle', locale)}
               </h3>
               <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
-                Direkt aktuelle West-Coast-Swing-Songs aus Hannover anhören und das Tempo testen.
+                {t('bpm.card.musicDesc', locale)}
               </p>
             </a>
 
             <a
-              href="/planer/"
+              href={getLocalizedRoute('planer', locale)}
               data-umami-event="Feature-Showcase"
               data-umami-event-feature="planer"
               class="group rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-500/60 p-4 transition-colors space-y-1"
             >
               <span class="text-xs font-bold text-wcsPink-600 dark:text-wcsPink-400">
-                Termin- &amp; Reiseplanung
+                {t('bpm.card.plannerEyebrow', locale)}
               </span>
               <h3 class="text-sm font-extrabold text-wcsNavy-900 dark:text-white group-hover:text-wcsPink-500 transition-colors">
-                Event-Planer →
+                {t('bpm.card.plannerTitle', locale)}
               </h3>
               <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
-                Jahres-Timeline, Liste, Monatskalender &amp; Event-Karte per Tab umschalten.
+                {t('bpm.card.plannerDesc', locale)}
               </p>
             </a>
 
@@ -159,13 +164,13 @@ export function BpmPage() {
               class="group rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-500/60 p-4 transition-colors space-y-1"
             >
               <span class="text-xs font-bold text-wcsPink-600 dark:text-wcsPink-400">
-                Regionaler Vergleich
+                {t('bpm.card.orgsEyebrow', locale)}
               </span>
               <h3 class="text-sm font-extrabold text-wcsNavy-900 dark:text-white group-hover:text-wcsPink-500 transition-colors">
-                Anbieter &amp; Konditionen →
+                {t('bpm.card.orgsTitle', locale)}
               </h3>
               <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
-                Vereine &amp; Tanzschulen rund um Hannover inkl. Mitgliedschaften im Überblick.
+                {t('bpm.card.orgsDesc', locale)}
               </p>
             </a>
           </div>

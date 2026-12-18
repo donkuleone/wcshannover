@@ -2135,4 +2135,126 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     expect(Math.abs(after.scrollY - before.scrollY)).toBeLessThanOrEqual(2);
     expect(Math.abs(after.top - before.top)).toBeLessThanOrEqual(2);
   });
+
+  test('Mehrsprachigkeit (DE/EN): /en/ Startseite, Sprachumschalter mit Query-Erhalt & hreflang', async ({
+    page,
+    isMobile,
+  }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await page.goto('/en/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.locator('#veranstaltungen')).toBeVisible();
+    await expect(page.locator('#veranstaltungen article').first()).toBeVisible({ timeout: 10_000 });
+
+    // Reziproke hreflang-Tags vorhanden
+    await expect(page.locator('link[rel="alternate"][hreflang="de"]')).toHaveAttribute(
+      'href',
+      'https://www.wcs-hannover.de/',
+    );
+    await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute(
+      'href',
+      'https://www.wcs-hannover.de/en/',
+    );
+    await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute(
+      'href',
+      'https://www.wcs-hannover.de/',
+    );
+
+    // Englische UI-Texte & Footer-Navigation
+    const footerNavLabels = await page.locator('footer nav a').allTextContents();
+    expect(footerNavLabels.map((t) => t.trim())).toEqual([
+      'Events',
+      'Community',
+      'Contact & Imprint',
+      'Shop',
+    ]);
+
+    // Hinweis auf deutschsprachige Event-Beschreibungen in Phase 1
+    await expect(page.locator('[data-german-desc-hint="true"]').first()).toBeVisible();
+    await expect(page.locator('[data-german-desc-hint="true"]').first()).toContainText(
+      'Description currently in German',
+    );
+
+    // Kein horizontaler Überlauf auf /en/
+    const overflow = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    }));
+    expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth);
+
+    // Sprachumschalter auf /planer/?wsdc=dach wechselt auf /en/planner/?wsdc=dach und zurück
+    await page.goto('/planer/?wsdc=dach', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+    if (isMobile) {
+      await page.locator('#mobile-menu-btn').click();
+      await page.locator('#mobile-menu a[hreflang="en"]').click();
+    } else {
+      await page.locator('#lang-switcher a[hreflang="en"]').click();
+    }
+    await expect(page).toHaveURL(/\/en\/planner\/\?wsdc=dach$/);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.locator('h1')).toContainText('Event Planner');
+
+    if (isMobile) {
+      await page.locator('#mobile-menu-btn').click();
+      await page.locator('#mobile-menu a[hreflang="de"]').click();
+    } else {
+      await page.locator('#lang-switcher a[hreflang="de"]').click();
+    }
+    await expect(page).toHaveURL(/\/planer\/\?wsdc=dach$/);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+
+    expect(pageErrors).toEqual([]);
+  });
+
+  test('Mehrsprachigkeit (DE/EN): alle /en/ Unterseiten & mehrsprachige sitemap.xml', async ({
+    page,
+    request,
+  }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    const enRoutes: Array<{ path: string; deHref: string; heading: string }> = [
+      { path: '/en/events/', deHref: 'https://www.wcs-hannover.de/events/', heading: 'Events' },
+      {
+        path: '/en/calendar/',
+        deHref: 'https://www.wcs-hannover.de/kalender/',
+        heading: 'Calendar',
+      },
+      { path: '/en/map/', deHref: 'https://www.wcs-hannover.de/karte/', heading: 'Map' },
+      {
+        path: '/en/wsdc/',
+        deHref: 'https://www.wcs-hannover.de/wsdc/',
+        heading: 'Event Planner',
+      },
+      { path: '/en/bpm/', deHref: 'https://www.wcs-hannover.de/bpm/', heading: 'BPM' },
+    ];
+
+    for (const route of enRoutes) {
+      await page.goto(route.path, { waitUntil: 'domcontentloaded' });
+      await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+      await expect(page.locator('h1').first()).toContainText(route.heading);
+      await expect(page.locator('link[rel="alternate"][hreflang="de"]')).toHaveAttribute(
+        'href',
+        route.deHref,
+      );
+      await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute(
+        'href',
+        `https://www.wcs-hannover.de${route.path}`,
+      );
+    }
+
+    const sitemapRes = await request.get('/sitemap.xml');
+    expect(sitemapRes.ok()).toBeTruthy();
+    const sitemapXml = await sitemapRes.text();
+    expect(sitemapXml).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"');
+    expect(sitemapXml).toContain('<loc>https://www.wcs-hannover.de/en/</loc>');
+    expect(sitemapXml).toContain('<loc>https://www.wcs-hannover.de/en/planner/</loc>');
+    expect(sitemapXml).toContain('<loc>https://www.wcs-hannover.de/en/wsdc/</loc>');
+    expect(sitemapXml).toContain('hreflang="en" href="https://www.wcs-hannover.de/en/calendar/"');
+
+    expect(pageErrors).toEqual([]);
+  });
 });

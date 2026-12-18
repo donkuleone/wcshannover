@@ -23,31 +23,21 @@ import {
   isProEvent,
 } from '../lib/filter.ts';
 import { formatCityDisplayName } from '../lib/geo.ts';
-import type { WcsEvent } from '../lib/types.ts';
+import {
+  DAY_HEADERS_MON_FIRST,
+  MONTH_NAMES,
+  getCurrentLocale,
+  t,
+} from '../lib/i18n.ts';
+import type { EventCategory, WcsEvent } from '../lib/types.ts';
 import type { CalendarArea } from './CalendarExportMenu.tsx';
 
-const MONTH_NAMES_DE = [
-  'Januar',
-  'Februar',
-  'März',
-  'April',
-  'Mai',
-  'Juni',
-  'Juli',
-  'August',
-  'September',
-  'Oktober',
-  'November',
-  'Dezember',
-];
-const DAY_HEADERS_DE = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
-
-const LEGEND_ITEMS: ReadonlyArray<{ label: string; color: string }> = [
-  { label: 'Party', color: CATEGORY_COLORS.party },
-  { label: 'Kurs', color: CATEGORY_COLORS.kurs },
-  { label: 'Workshop', color: CATEGORY_COLORS.workshop },
-  { label: 'Festival', color: CATEGORY_COLORS.festival },
-  { label: 'Sonstiges', color: CATEGORY_COLORS.sonstiges },
+const LEGEND_ITEMS: ReadonlyArray<{ cat: EventCategory; color: string }> = [
+  { cat: 'party', color: CATEGORY_COLORS.party },
+  { cat: 'kurs', color: CATEGORY_COLORS.kurs },
+  { cat: 'workshop', color: CATEGORY_COLORS.workshop },
+  { cat: 'festival', color: CATEGORY_COLORS.festival },
+  { cat: 'sonstiges', color: CATEGORY_COLORS.sonstiges },
 ];
 
 interface DayCellInfo {
@@ -92,6 +82,9 @@ export function MonthCalendar({
   standalone = false,
   fullPageHref,
 }: MonthCalendarProps) {
+  const locale = getCurrentLocale();
+  const monthNames = MONTH_NAMES[locale];
+  const dayHeaders = DAY_HEADERS_MON_FIRST[locale];
   const todayIso = useMemo(() => getTodayIso(), []);
   const [{ year: viewYear, month: viewMonth }, setViewDate] = useState(() => ({
     year: Number(todayIso.slice(0, 4)),
@@ -521,13 +514,17 @@ export function MonthCalendar({
             <div class="flex items-start justify-between gap-3 shrink-0 pb-2.5 border-b border-wcsNavy-200/80 dark:border-slate-700/80">
               <div class="min-w-0">
                 <h3 class="text-base sm:text-lg font-extrabold text-wcsNavy-900 dark:text-white leading-tight">
-                  {MONTH_NAMES_DE[viewMonth]} {viewYear}
+                  {monthNames[viewMonth]} {viewYear}
                 </h3>
                 <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5">
                   <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
                     {loading
-                      ? 'Lade...'
-                      : `${monthEventCount} ${monthEventCount === 1 ? 'Termin' : 'Termine'} im ${MONTH_NAMES_DE[viewMonth]}`}
+                      ? locale === 'en'
+                        ? 'Loading...'
+                        : 'Lade...'
+                      : locale === 'en'
+                        ? `${monthEventCount} ${monthEventCount === 1 ? 'event' : 'events'} in ${monthNames[viewMonth]}`
+                        : `${monthEventCount} ${monthEventCount === 1 ? 'Termin' : 'Termine'} im ${monthNames[viewMonth]}`}
                   </p>
                   {selectedDate && (
                     <button
@@ -535,7 +532,7 @@ export function MonthCalendar({
                       onClick={() => onSelectDate(null)}
                       class="text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
                     >
-                      · Tagesfilter aufheben ✕
+                      {locale === 'en' ? '· Clear day filter ✕' : '· Tagesfilter aufheben ✕'}
                     </button>
                   )}
                 </div>
@@ -566,7 +563,7 @@ export function MonthCalendar({
                         d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5m-9-3.75h.008v.008H12v-.008Z"
                       />
                     </svg>
-                    <span>Kalender abonnieren</span>
+                    <span>{t('common.subscribeCalendar', locale)}</span>
                   </button>
                 )}
 
@@ -574,12 +571,12 @@ export function MonthCalendar({
                   type="button"
                   id="calendar-expand-btn"
                   onClick={toggleExpanded}
-                  title="Vollbild schließen"
-                  aria-label="Vollbild schließen"
+                  title={t('calendar.fullscreenClose', locale)}
+                  aria-label={t('calendar.fullscreenClose', locale)}
                   class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-wcsPink-500 hover:bg-wcsPink-600 text-white border border-wcsPink-500 shadow-sm cursor-pointer font-bold text-xs"
                 >
                   <span aria-hidden="true">✕</span>
-                  <span>Schließen</span>
+                  <span>{t('common.close', locale)}</span>
                 </button>
               </div>
             </div>
@@ -593,8 +590,8 @@ export function MonthCalendar({
                 <button
                   type="button"
                   onClick={prevMonth}
-                  title="Vorheriger Monat (←)"
-                  aria-label="Vorheriger Monat"
+                  title={`${t('calendar.prevMonth', locale)} (←)`}
+                  aria-label={t('calendar.prevMonth', locale)}
                   class="min-w-[38px] min-h-[36px] px-2.5 py-1.5 rounded-xl text-base leading-none font-bold bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
                 >
                   ‹
@@ -604,13 +601,13 @@ export function MonthCalendar({
                   onClick={goToday}
                   class="min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-bold bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
                 >
-                  Heute
+                  {t('calendar.today', locale)}
                 </button>
                 <button
                   type="button"
                   onClick={nextMonth}
-                  title="Nächster Monat (→)"
-                  aria-label="Nächster Monat"
+                  title={`${t('calendar.nextMonth', locale)} (→)`}
+                  aria-label={t('calendar.nextMonth', locale)}
                   class="min-w-[38px] min-h-[36px] px-2.5 py-1.5 rounded-xl text-base leading-none font-bold bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
                 >
                   ›
@@ -620,12 +617,12 @@ export function MonthCalendar({
               {!loading && (
                 <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-wcsNavy-600 dark:text-slate-300">
                   {LEGEND_ITEMS.map((item) => (
-                    <span key={item.label} class="inline-flex items-center gap-1.5">
+                    <span key={item.cat} class="inline-flex items-center gap-1.5">
                       <span
                         class="w-2 h-2 rounded-full shrink-0"
                         style={{ backgroundColor: item.color }}
                       />
-                      <span>{item.label}</span>
+                      <span>{getCategoryLabel(item.cat, locale)}</span>
                     </span>
                   ))}
                   {hasAnyWsdc && (
@@ -643,7 +640,7 @@ export function MonthCalendar({
                         class="w-2 h-2 rounded-full shrink-0"
                         style={{ backgroundColor: CATEGORY_COLORS.proWorkshop }}
                       />
-                      <span>★ Pro-Event</span>
+                      <span>{t('card.badge.pro', locale)}</span>
                     </span>
                   )}
                 </div>
@@ -656,13 +653,17 @@ export function MonthCalendar({
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
                 <h3 class="text-sm sm:text-base font-extrabold text-wcsNavy-900 dark:text-white leading-tight">
-                  {MONTH_NAMES_DE[viewMonth]} {viewYear}
+                  {monthNames[viewMonth]} {viewYear}
                 </h3>
                 <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5">
                   <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
                     {loading
-                      ? 'Lade...'
-                      : `${monthEventCount} ${monthEventCount === 1 ? 'Termin' : 'Termine'}`}
+                      ? locale === 'en'
+                        ? 'Loading...'
+                        : 'Lade...'
+                      : monthEventCount === 1
+                        ? t('calendar.eventCount', locale)
+                        : t('calendar.eventsCount', locale, { count: monthEventCount })}
                   </p>
                   {selectedDate && (
                     <button
@@ -670,7 +671,7 @@ export function MonthCalendar({
                       onClick={() => onSelectDate(null)}
                       class="text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
                     >
-                      · Tagesfilter aufheben ✕
+                      {locale === 'en' ? '· Clear day filter ✕' : '· Tagesfilter aufheben ✕'}
                     </button>
                   )}
                 </div>
@@ -681,8 +682,8 @@ export function MonthCalendar({
                   <button
                     type="button"
                     id="calendar-subscribe-btn"
-                    title="Kalender abonnieren"
-                    aria-label="Kalender abonnieren"
+                    title={t('common.subscribeCalendar', locale)}
+                    aria-label={t('common.subscribeCalendar', locale)}
                     onClick={() => {
                       trackUmamiEvent('Kalender: Abo-Modal', {
                         position: standalone ? 'Kalender-Seite' : 'Minikalender',
@@ -707,7 +708,7 @@ export function MonthCalendar({
                         d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5m-9-3.75h.008v.008H12v-.008Z"
                       />
                     </svg>
-                    {standalone && <span>Kalender abonnieren</span>}
+                    {standalone && <span>{t('common.subscribeCalendar', locale)}</span>}
                   </button>
                 )}
 
@@ -715,8 +716,8 @@ export function MonthCalendar({
                   type="button"
                   id="calendar-expand-btn"
                   onClick={toggleExpanded}
-                  title="Kalender im Vollbild mit allen Termin-Details öffnen"
-                  aria-label="Kalender im Vollbild öffnen"
+                  title={t('calendar.fullscreenOpen', locale)}
+                  aria-label={t('calendar.fullscreenOpen', locale)}
                   class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-wcsPink-500/12 dark:bg-wcsPink-500/20 text-wcsPink-700 dark:text-wcsPink-300 border border-wcsPink-500/40 dark:border-wcsPink-400/45 hover:bg-wcsPink-500 hover:text-white hover:border-wcsPink-500 dark:hover:bg-wcsPink-500 dark:hover:text-white dark:hover:border-wcsPink-500 shadow-xs transition-colors cursor-pointer"
                 >
                   <svg
@@ -733,7 +734,7 @@ export function MonthCalendar({
                       d="M3.75 9V5.25A1.5 1.5 0 0 1 5.25 3.75H9M15 3.75h3.75a1.5 1.5 0 0 1 1.5 1.5V9M20.25 15v3.75a1.5 1.5 0 0 1-1.5 1.5H15M9 20.25H5.25a1.5 1.5 0 0 1-1.5-1.5V15"
                     />
                   </svg>
-                  <span>Vollbild</span>
+                  <span>{locale === 'en' ? 'Fullscreen' : 'Vollbild'}</span>
                 </button>
               </div>
             </div>
@@ -744,7 +745,7 @@ export function MonthCalendar({
                 <button
                   type="button"
                   onClick={prevMonth}
-                  aria-label="Vorheriger Monat"
+                  aria-label={t('calendar.prevMonth', locale)}
                   class="px-2 py-1 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer text-xs font-bold leading-none"
                 >
                   ‹
@@ -754,12 +755,12 @@ export function MonthCalendar({
                   onClick={goToday}
                   class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
                 >
-                  Heute
+                  {t('calendar.today', locale)}
                 </button>
                 <button
                   type="button"
                   onClick={nextMonth}
-                  aria-label="Nächster Monat"
+                  aria-label={t('calendar.nextMonth', locale)}
                   class="px-2 py-1 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer text-xs font-bold leading-none"
                 >
                   ›
@@ -769,12 +770,12 @@ export function MonthCalendar({
               {standalone && !loading && (
                 <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-wcsNavy-600 dark:text-slate-300">
                   {LEGEND_ITEMS.map((item) => (
-                    <span key={item.label} class="inline-flex items-center gap-1.5">
+                    <span key={item.cat} class="inline-flex items-center gap-1.5">
                       <span
                         class="w-2 h-2 rounded-full shrink-0"
                         style={{ backgroundColor: item.color }}
                       />
-                      <span>{item.label}</span>
+                      <span>{getCategoryLabel(item.cat, locale)}</span>
                     </span>
                   ))}
                   {hasAnyWsdc && (
@@ -792,7 +793,7 @@ export function MonthCalendar({
                         class="w-2 h-2 rounded-full shrink-0"
                         style={{ backgroundColor: CATEGORY_COLORS.proWorkshop }}
                       />
-                      <span>★ Pro-Event</span>
+                      <span>{t('card.badge.pro', locale)}</span>
                     </span>
                   )}
                 </div>
@@ -802,11 +803,13 @@ export function MonthCalendar({
         )}
 
         {loading ? (
-          <p class="text-xs text-wcsNavy-500 dark:text-slate-400 py-8 text-center">Lade...</p>
+          <p class="text-xs text-wcsNavy-500 dark:text-slate-400 py-8 text-center">
+            {locale === 'en' ? 'Loading...' : 'Lade...'}
+          </p>
         ) : !isWide ? (
           <>
             <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-wcsNavy-500 dark:text-slate-400">
-              {DAY_HEADERS_DE.map((d) => (
+              {dayHeaders.map((d) => (
                 <div key={d} class="py-1">
                   {d}
                 </div>
@@ -840,7 +843,9 @@ export function MonthCalendar({
                       }}
                       title={
                         hasEvents
-                          ? `${info!.count} Termin(e) am ${cell.day}.${pad2(viewMonth + 1)}.${viewYear}`
+                          ? locale === 'en'
+                            ? `${info!.count} event(s) on ${cell.day} ${monthNames[viewMonth]} ${viewYear}`
+                            : `${info!.count} Termin(e) am ${cell.day}.${pad2(viewMonth + 1)}.${viewYear}`
                           : undefined
                       }
                       class={`h-10 rounded-xl flex flex-col items-center justify-center gap-0.5 text-xs font-semibold transition-all ${
@@ -874,7 +879,9 @@ export function MonthCalendar({
             </div>
             {fullPageHref && (
               <div class="flex items-center justify-between gap-2 text-[11px] text-wcsNavy-500 dark:text-slate-400 pt-1.5 border-t border-wcsNavy-200/70 dark:border-slate-700/70">
-                <span>Tag anklicken zum Filtern</span>
+                <span>
+                  {locale === 'en' ? 'Click a day to filter' : 'Tag anklicken zum Filtern'}
+                </span>
                 <a
                   id="calendar-fullpage-link"
                   href={fullPageHref}
@@ -882,7 +889,7 @@ export function MonthCalendar({
                   data-umami-event-ziel="kalender"
                   class="font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
                 >
-                  Großer Kalender ↗
+                  {t('calendar.openFullPage', locale)}
                 </a>
               </div>
             )}
@@ -895,7 +902,7 @@ export function MonthCalendar({
               data-calendar-swipe-grid={expanded ? 'fullscreen' : 'standalone'}
             >
               <div class="grid grid-cols-7 gap-1 sm:gap-1.5 text-center text-[11px] font-bold text-wcsNavy-500 dark:text-slate-400 sticky top-0 z-10 bg-wcsNavy-50 dark:bg-wcsNavy-800 pb-1.5 px-0.5">
-                {DAY_HEADERS_DE.map((d) => (
+                {dayHeaders.map((d) => (
                   <div key={d} class="py-1">
                     {d}
                   </div>
@@ -1034,7 +1041,7 @@ export function MonthCalendar({
                           })}
                           {overflowCount > 0 && (
                             <span class="px-1 text-[10px] font-bold text-wcsPink-600 dark:text-wcsPink-400">
-                              +{overflowCount} weitere
+                              {t('calendar.moreEvents', locale, { count: overflowCount })}
                             </span>
                           )}
                         </div>
@@ -1054,11 +1061,13 @@ export function MonthCalendar({
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div class="flex items-center gap-2">
                     <h4 class="text-xs sm:text-sm font-extrabold text-wcsNavy-900 dark:text-white">
-                      {formatDateDe(previewDate)}
+                      {formatDateDe(previewDate, locale)}
                     </h4>
                     <span class="text-[11px] font-semibold text-wcsNavy-500 dark:text-slate-400">
-                      · {previewEvents.length}{' '}
-                      {previewEvents.length === 1 ? 'Termin' : 'Termine'}
+                      ·{' '}
+                      {previewEvents.length === 1
+                        ? t('calendar.eventCount', locale)
+                        : t('calendar.eventsCount', locale, { count: previewEvents.length })}
                     </span>
                   </div>
 
@@ -1082,13 +1091,17 @@ export function MonthCalendar({
                       class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white transition-colors cursor-pointer"
                     >
                       {selectedDate === previewDate
-                        ? 'Tagesfilter aktiv · Zur Liste'
-                        : 'In Liste filtern'}
+                        ? locale === 'en'
+                          ? 'Day filter active · Go to list'
+                          : 'Tagesfilter aktiv · Zur Liste'
+                        : t('calendar.applyToList', locale)}
                     </button>
                     <button
                       type="button"
                       onClick={() => setPreviewDate(null)}
-                      aria-label="Tagesdetails schließen"
+                      aria-label={
+                        locale === 'en' ? 'Close day details' : 'Tagesdetails schließen'
+                      }
                       class="px-2 py-1 rounded-lg text-xs font-bold bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300 hover:border-wcsPink-500 cursor-pointer"
                     >
                       ✕
@@ -1105,10 +1118,10 @@ export function MonthCalendar({
                         ? CATEGORY_COLORS.proWorkshop
                         : CATEGORY_COLORS[ev.kategorie];
                     const badgeLabel = ev.wsdc
-                      ? '★ WSDC-Festival'
+                      ? t('card.badge.wsdc', locale)
                       : isPro
-                        ? '★ Pro-Event'
-                        : getCategoryLabel(ev.kategorie);
+                        ? t('card.badge.pro', locale)
+                        : getCategoryLabel(ev.kategorie, locale);
                     const links = getEventLinks(ev);
                     const wsdcFlag = ev.wsdc ? 'ja' : 'nein';
                     const proFlag = isPro ? 'ja' : 'nein';
@@ -1134,21 +1147,21 @@ export function MonthCalendar({
                             >
                               {badgeLabel}
                             </span>
-                            {getInklPartyLabel(ev.inklParty) && (
+                            {getInklPartyLabel(ev.inklParty, locale) && (
                               <span
-                                title={getInklPartyTooltip(ev.inklParty)}
+                                title={getInklPartyTooltip(ev.inklParty, locale)}
                                 class={`inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold border ${
                                   ev.inklParty === 'offen'
                                     ? 'bg-wcsPink-500/15 text-wcsPink-700 dark:bg-wcsPink-500/20 dark:text-wcsPink-300 border-wcsPink-500/30'
                                     : 'bg-indigo-500/10 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300 border-indigo-500/25'
                                 }`}
                               >
-                                {getInklPartyLabel(ev.inklParty)}
+                                {getInklPartyLabel(ev.inklParty, locale)}
                               </span>
                             )}
                           </div>
                           <span class="text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400">
-                            {formatEventDateDisplay(ev)}
+                            {formatEventDateDisplay(ev, locale)}
                             {ev.uhrzeit ? ` · ${ev.uhrzeit}` : ''}
                           </span>
                         </div>
@@ -1185,7 +1198,7 @@ export function MonthCalendar({
                                 }}
                                 class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
                               >
-                                Karte
+                                {t('common.mapShort', locale)}
                               </button>
                             )}
                             {onOpenCalendarMenu && (
@@ -1196,7 +1209,7 @@ export function MonthCalendar({
                                 }
                                 class="calendar-menu-btn px-2 py-1 rounded-lg text-[11px] font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
                               >
-                                Zum Kalender ▾
+                                {t('common.addToCalendar', locale)} ▾
                               </button>
                             )}
                           </div>
@@ -1218,7 +1231,7 @@ export function MonthCalendar({
                                   }
                                   class="text-[11px] font-semibold text-wcsNavy-500 dark:text-slate-400 hover:text-wcsPink-600 dark:hover:text-wcsPink-400"
                                 >
-                                  Quelle ↗
+                                  {t('common.source', locale)} ↗
                                 </a>
                               )}
                               {links.website && (
@@ -1236,7 +1249,7 @@ export function MonthCalendar({
                                   }
                                   class="px-2 py-1 rounded-lg text-[11px] font-bold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500"
                                 >
-                                  Website ↗
+                                  {t('common.website', locale)} ↗
                                 </a>
                               )}
                               {links.anmeldung && (
@@ -1254,7 +1267,7 @@ export function MonthCalendar({
                                   }
                                   class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white"
                                 >
-                                  {getRegistrationLinkLabel(links.anmeldung)} ↗
+                                  {getRegistrationLinkLabel(links.anmeldung, locale)} ↗
                                 </a>
                               )}
                             </div>
@@ -1267,12 +1280,24 @@ export function MonthCalendar({
               </div>
             ) : (
               <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[11px] text-wcsNavy-500 dark:text-slate-400 shrink-0 pt-1 border-t border-wcsNavy-200/70 dark:border-slate-700/70">
-                <span>Tag anklicken für alle Details, Links &amp; Kalender-Export</span>
-                <span class="sm:hidden">← / → Wischen für Monatswechsel</span>
+                <span>
+                  {locale === 'en'
+                    ? 'Click any day for details, links & calendar export'
+                    : 'Tag anklicken für alle Details, Links & Kalender-Export'}
+                </span>
+                <span class="sm:hidden">
+                  {locale === 'en'
+                    ? 'Swipe ← / → to switch months'
+                    : '← / → Wischen für Monatswechsel'}
+                </span>
                 <span class="hidden sm:inline">
                   {expanded
-                    ? '← / → Monat wechseln · Escape zum Schließen'
-                    : 'Wischen oder ‹ / › für Monatswechsel'}
+                    ? locale === 'en'
+                      ? '← / → switch month · Escape to close'
+                      : '← / → Monat wechseln · Escape zum Schließen'
+                    : locale === 'en'
+                      ? 'Swipe or click ‹ / › to switch months'
+                      : 'Wischen oder ‹ / › für Monatswechsel'}
                 </span>
               </div>
             )}

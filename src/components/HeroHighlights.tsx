@@ -18,6 +18,7 @@ import {
   normalizeHighlightStartIndex,
   stepHighlightIndex,
 } from '../lib/heroHighlights.ts';
+import { getCurrentLocale, t } from '../lib/i18n.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
 import type { WcsEvent } from '../lib/types.ts';
 import type { CalendarArea } from './CalendarExportMenu.tsx';
@@ -34,8 +35,9 @@ interface Props {
 }
 
 function CategoryBadge({ ev }: { ev: WcsEvent }) {
+  const locale = getCurrentLocale();
   const pro = isProEvent(ev);
-  const inklPartyLabel = getInklPartyLabel(ev.inklParty);
+  const inklPartyLabel = getInklPartyLabel(ev.inklParty, locale);
   const courseSessionCount = getBoundedCourseSessionCount(ev);
   return (
     <span class="inline-flex flex-wrap items-center gap-1 shrink-0">
@@ -45,20 +47,24 @@ function CategoryBadge({ ev }: { ev: WcsEvent }) {
           backgroundColor: pro ? CATEGORY_COLORS.proWorkshop : CATEGORY_COLORS[ev.kategorie],
         }}
       >
-        {pro ? '★ Pro-Event' : getCategoryLabel(ev.kategorie)}
+        {pro ? t('card.badge.pro', locale) : getCategoryLabel(ev.kategorie, locale)}
       </span>
       {courseSessionCount !== null && (
         <span
           data-course-sessions={String(courseSessionCount)}
-          title={`${courseSessionCount} Kurstermine (${ev.wiederholung})`}
+          title={`${
+            locale === 'en'
+              ? `${courseSessionCount} class sessions`
+              : `${courseSessionCount} Kurstermine`
+          } (${ev.wiederholung})`}
           class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 border bg-sky-500/12 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300 border-sky-500/30"
         >
-          {courseSessionCount} Termine
+          {t('card.sessionsCount', locale, { count: courseSessionCount })}
         </span>
       )}
       {inklPartyLabel && (
         <span
-          title={getInklPartyTooltip(ev.inklParty)}
+          title={getInklPartyTooltip(ev.inklParty, locale)}
           class={`inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 border ${
             ev.inklParty === 'offen'
               ? 'bg-wcsPink-500/15 text-wcsPink-700 dark:bg-wcsPink-500/20 dark:text-wcsPink-300 border-wcsPink-500/30'
@@ -73,6 +79,7 @@ function CategoryBadge({ ev }: { ev: WcsEvent }) {
 }
 
 function HighlightGeoActions({ ev }: { ev: WcsEvent }) {
+  const locale = getCurrentLocale();
   const wsdcFlag = ev.wsdc ? 'ja' : 'nein';
   const proFlag = isProEvent(ev) ? 'ja' : 'nein';
   const mapsPlaceUrl = buildGoogleMapsPlaceUrl(ev);
@@ -106,7 +113,7 @@ function HighlightGeoActions({ ev }: { ev: WcsEvent }) {
         }
         class={pillClass}
       >
-        Route ↗
+        {t('common.route', locale)} ↗
       </a>
     </span>
   );
@@ -150,6 +157,7 @@ function ActionRow({
   ev: WcsEvent;
   onOpenCalendarMenu: Props['onOpenCalendarMenu'];
 }) {
+  const locale = getCurrentLocale();
   const links = getEventLinks(ev);
   const wsdcFlag = ev.wsdc ? 'ja' : 'nein';
   const proFlag = isProEvent(ev) ? 'ja' : 'nein';
@@ -166,7 +174,7 @@ function ActionRow({
         onClick={(e) => onOpenCalendarMenu(ev, 'Highlight', e.currentTarget)}
         class="calendar-menu-btn inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 transition-colors cursor-pointer"
       >
-        <span>Zum Kalender</span>
+        <span>{t('common.addToCalendar', locale)}</span>
         <span class="wcs-cal-chevron text-[10px]">▾</span>
       </button>
       {links.quelle && (
@@ -177,7 +185,7 @@ function ActionRow({
           onClick={() => track('quelle')}
           class="inline-flex items-center px-1 py-1 text-wcsNavy-500 dark:text-slate-400 hover:text-wcsPink-500 transition-colors"
         >
-          Quelle ↗
+          {t('common.source', locale)} ↗
         </a>
       )}
       {links.website && (
@@ -189,7 +197,7 @@ function ActionRow({
           onClick={() => track('website')}
           class="inline-flex items-center px-2.5 py-1 rounded-lg border border-wcsNavy-200 dark:border-slate-600 bg-wcsNavy-50 dark:bg-wcsNavy-800 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 transition-colors"
         >
-          Website ↗
+          {t('common.website', locale)} ↗
         </a>
       )}
       {links.anmeldung && (
@@ -200,7 +208,7 @@ function ActionRow({
           onClick={() => track('anmeldung')}
           class="inline-flex items-center px-2.5 py-1 rounded-lg border border-transparent bg-wcsPink-500 hover:bg-wcsPink-600 text-white transition-colors"
         >
-          {getRegistrationLinkLabel(links.anmeldung)} ↗
+          {getRegistrationLinkLabel(links.anmeldung, locale)} ↗
         </a>
       )}
     </div>
@@ -225,6 +233,7 @@ function DetailCard({
   onDescExpandedChange?: (expanded: boolean) => void;
   lockClamp?: boolean;
 }) {
+  const locale = getCurrentLocale();
   const detailPath = getEventDetailPath(ev);
   const wsdcFlag = ev.wsdc ? 'ja' : 'nein';
   const proFlag = isProEvent(ev) ? 'ja' : 'nein';
@@ -329,7 +338,7 @@ function DetailCard({
       <div class="flex items-start justify-between gap-2 shrink-0">
         <CategoryBadge ev={ev} />
         <span class="text-[11px] sm:text-xs xl:text-[13px] font-semibold text-wcsNavy-500 dark:text-slate-400 text-right">
-          {formatEventDateDisplay(ev)}
+          {formatEventDateDisplay(ev, locale)}
           {ev.uhrzeit ? ` · ${ev.uhrzeit}` : ''}
         </span>
       </div>
@@ -406,7 +415,7 @@ function DetailCard({
                 onClick={handleToggleDesc}
                 class="text-xs xl:text-[13px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
               >
-                {descExpanded ? 'Weniger anzeigen' : 'Mehr anzeigen'}
+                {descExpanded ? t('common.less', locale) : t('common.more', locale)}
               </button>
             </div>
           )}

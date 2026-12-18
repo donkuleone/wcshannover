@@ -17,6 +17,7 @@ import { YearTimeline } from '../components/YearTimeline.tsx';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { formatDateDe } from '../lib/events.ts';
 import { expandBoundedCoursesForList } from '../lib/filter.ts';
+import { getBcp47Locale, getCurrentLocale, getLocalizedRoute, t, type Locale } from '../lib/i18n.ts';
 import {
   DEFAULT_PLANNER_FILTER,
   buildPlannerFilterSearch,
@@ -40,49 +41,26 @@ interface PlannerPageProps {
   defaultFilter?: Partial<PlannerFilterState>;
 }
 
-const VIEW_META: Record<
-  PlannerViewMode,
-  {
-    breadcrumb: string;
-    heading: string;
-    description: string;
-    subscribeButtonId: string;
-    subscribePosition: string;
-  }
-> = {
-  list: {
-    breadcrumb: 'Events & Termine',
-    heading: 'West Coast Swing Events & Termine',
-    description:
-      'Plane dein West-Coast-Swing-Jahr von lokalen Partys bis zu internationalen WSDC-Festivals – kompakt gefiltert und auf einen Blick vergleichbar.',
-    subscribeButtonId: 'kalender-hero-subscribe-btn',
-    subscribePosition: 'Events-Hero',
-  },
-  timeline: {
-    breadcrumb: 'Event-Planer',
-    heading: 'West Coast Swing Event-Planer',
-    description:
-      'Plane dein West-Coast-Swing-Jahr von lokalen Partys bis zu internationalen WSDC-Festivals – entlang der Jahres-Timeline mit direktem Überschneidungs-Check.',
-    subscribeButtonId: 'kalender-hero-subscribe-btn',
-    subscribePosition: 'Planer-Hero',
-  },
-  calendar: {
-    breadcrumb: 'Monatskalender',
-    heading: 'West Coast Swing Monatskalender & Terminplanung',
-    description:
-      'Plane dein West-Coast-Swing-Jahr von lokalen Partys bis zu internationalen WSDC-Festivals – Monat für Monat im klaren Terminraster.',
-    subscribeButtonId: 'kalender-hero-subscribe-btn',
-    subscribePosition: 'Kalender-Hero',
-  },
-  map: {
-    breadcrumb: 'Event-Karte',
-    heading: 'West Coast Swing Event-Karte & Umkreisplanung',
-    description:
-      'Plane dein West-Coast-Swing-Jahr von lokalen Partys bis zu internationalen WSDC-Festivals – auf der Event-Karte nach Entfernung, Umkreis und Route.',
-    subscribeButtonId: 'karte-hero-subscribe-btn',
-    subscribePosition: 'Karte-Hero',
-  },
-};
+function getViewMeta(view: PlannerViewMode, locale: Locale) {
+  const subscribeMap: Record<
+    PlannerViewMode,
+    { subscribeButtonId: string; subscribePosition: string }
+  > = {
+    list: { subscribeButtonId: 'kalender-hero-subscribe-btn', subscribePosition: 'Events-Hero' },
+    timeline: { subscribeButtonId: 'kalender-hero-subscribe-btn', subscribePosition: 'Planer-Hero' },
+    calendar: {
+      subscribeButtonId: 'kalender-hero-subscribe-btn',
+      subscribePosition: 'Kalender-Hero',
+    },
+    map: { subscribeButtonId: 'karte-hero-subscribe-btn', subscribePosition: 'Karte-Hero' },
+  };
+  return {
+    breadcrumb: t(`planner.meta.${view}.breadcrumb` as Parameters<typeof t>[0], locale),
+    heading: t(`planner.meta.${view}.heading` as Parameters<typeof t>[0], locale),
+    description: t(`planner.meta.${view}.desc` as Parameters<typeof t>[0], locale),
+    ...subscribeMap[view],
+  };
+}
 
 function readInitialPlannerView(fallback: PlannerViewMode): PlannerViewMode {
   if (typeof window === 'undefined') return fallback;
@@ -100,6 +78,7 @@ function readInitialPlannerFilter(defaultFilter?: Partial<PlannerFilterState>): 
 }
 
 export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
+  const locale = getCurrentLocale();
   const defaultPlannerState = useMemo<PlannerFilterState>(
     () => ({ ...DEFAULT_PLANNER_FILTER, ...(defaultFilter ?? {}) }),
     [defaultFilter],
@@ -280,7 +259,8 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   };
 
-  const meta = VIEW_META[viewMode];
+  const meta = getViewMeta(viewMode, locale);
+  const homeHref = getLocalizedRoute('home', locale);
 
   return (
     <div class="min-h-screen flex flex-col">
@@ -303,10 +283,10 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
             <div class="space-y-2 max-w-2xl">
               <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
                 <a
-                  href="/"
+                  href={homeHref}
                   class="text-wcsNavy-600 dark:text-slate-400 hover:text-wcsPink-500 transition-colors"
                 >
-                  Startseite
+                  {t('common.home', locale)}
                 </a>
                 <span class="text-wcsNavy-400 dark:text-slate-600">/</span>
                 <span class="text-wcsPink-600 dark:text-wcsPink-400 font-bold">
@@ -345,7 +325,7 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
                     d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5"
                   />
                 </svg>
-                <span>Kalender abonnieren</span>
+                <span>{t('common.subscribeCalendar', locale)}</span>
               </button>
             </div>
           </div>
@@ -357,7 +337,7 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
             <div
               id="planner-view-tabs"
               role="tablist"
-              aria-label="Planer-Ansicht wählen"
+              aria-label={t('planner.view.aria', locale)}
               class="inline-flex flex-wrap items-center rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-1 gap-1 shadow-xs"
             >
               <button
@@ -372,7 +352,7 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
                     : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-900'
                 }`}
               >
-                <span>Liste</span>
+                <span>{t('planner.view.list', locale)}</span>
               </button>
               <button
                 type="button"
@@ -386,7 +366,7 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
                     : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-900'
                 }`}
               >
-                <span>Timeline</span>
+                <span>{t('planner.view.timeline', locale)}</span>
               </button>
               <button
                 type="button"
@@ -400,7 +380,7 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
                     : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-900'
                 }`}
               >
-                <span>Kalender</span>
+                <span>{t('planner.view.calendar', locale)}</span>
               </button>
               <button
                 type="button"
@@ -414,7 +394,7 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
                     : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-900'
                 }`}
               >
-                <span>Karte</span>
+                <span>{t('planner.view.map', locale)}</span>
               </button>
             </div>
           </div>
@@ -431,43 +411,46 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
 
           {loadError ? (
             <div class="rounded-2xl bg-red-500/10 border border-red-400/40 p-4 text-sm text-red-700 dark:text-red-300">
-              Konnte <code>/data/events.json</code> nicht laden: {loadError}
+              {t('common.loadError', locale)} <code>/data/events.json</code>: {loadError}
             </div>
           ) : viewMode === 'list' ? (
             <div id="planner-list-view" class="space-y-3.5">
               <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-wcsNavy-600 dark:text-slate-400 px-1">
                 <span>
                   {loading
-                    ? 'Lade...'
-                    : `${listEntries.length} ${
-                        listEntries.length === 1 ? 'Termin' : 'Termine'
-                      } gefunden`}
+                    ? locale === 'en'
+                      ? 'Loading...'
+                      : 'Lade...'
+                    : locale === 'en'
+                      ? `${listEntries.length} ${listEntries.length === 1 ? 'event' : 'events'} found`
+                      : `${listEntries.length} ${listEntries.length === 1 ? 'Termin' : 'Termine'} gefunden`}
                   {filterState.selectedDate && (
                     <span class="ml-1.5 text-wcsPink-600 dark:text-wcsPink-400">
-                      · Tag: {formatDateDe(filterState.selectedDate)}
+                      · {locale === 'en' ? 'Day:' : 'Tag:'}{' '}
+                      {formatDateDe(filterState.selectedDate, locale)}
                     </span>
                   )}
                 </span>
 
                 {payload && (
                   <span class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
-                    Stand: {new Date(payload.generatedAt).toLocaleString('de-DE')}
+                    {locale === 'en' ? 'Updated:' : 'Stand:'}{' '}
+                    {new Date(payload.generatedAt).toLocaleString(getBcp47Locale(locale))}
                   </span>
                 )}
               </div>
 
               {loading ? (
                 <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-8 text-center text-sm text-wcsNavy-500 dark:text-slate-400">
-                  Lade...
+                  {locale === 'en' ? 'Loading...' : 'Lade...'}
                 </div>
               ) : listEntries.length === 0 ? (
                 <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-8 text-center space-y-3">
                   <p class="text-sm font-bold text-wcsNavy-900 dark:text-white">
-                    Keine passenden Termine für diese Filterauswahl gefunden.
+                    {t('planner.emptyTitle', locale)}
                   </p>
                   <p class="text-xs text-wcsNavy-500 dark:text-slate-400">
-                    Tipp: Hebe den Umkreis-, Tages- oder Stadtfilter auf, um weitere Termine in der
-                    Region zu sehen.
+                    {t('planner.emptyBody', locale)}
                   </p>
                   <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
                     {filterState.maxRadius !== null && (
@@ -476,7 +459,7 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
                         onClick={() => updateFilterState({ maxRadius: null })}
                         class="px-3.5 py-2 rounded-xl text-xs font-bold bg-violet-600 hover:bg-violet-700 text-white cursor-pointer"
                       >
-                        Umkreis aufheben
+                        {locale === 'en' ? 'Clear radius' : 'Umkreis aufheben'}
                       </button>
                     )}
                     {filterState.selectedDate && (
@@ -485,7 +468,7 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
                         onClick={() => updateFilterState({ selectedDate: null })}
                         class="px-3.5 py-2 rounded-xl text-xs font-bold bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 cursor-pointer"
                       >
-                        Tagesfilter aufheben
+                        {t('planner.clearDateFilter', locale)}
                       </button>
                     )}
                     <button
@@ -493,7 +476,7 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
                       onClick={resetFilters}
                       class="px-3.5 py-2 rounded-xl text-xs font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white cursor-pointer"
                     >
-                      Alle Filter zurücksetzen
+                      {t('common.resetFilters', locale)}
                     </button>
                   </div>
                 </div>
@@ -573,21 +556,28 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
                 <div class="flex flex-wrap items-center justify-between gap-2 px-1">
                   <h2 class="text-base sm:text-lg font-extrabold text-wcsNavy-900 dark:text-white">
                     {loading
-                      ? 'Lade...'
-                      : `${listEntries.length} ${
-                          listEntries.length === 1 ? 'Termin' : 'Termine'
-                        }${viewMode === 'map' ? ' in dieser Kartenauswahl' : ''}`}
+                      ? locale === 'en'
+                        ? 'Loading...'
+                        : 'Lade...'
+                      : locale === 'en'
+                        ? `${listEntries.length} ${listEntries.length === 1 ? 'event' : 'events'}${
+                            viewMode === 'map' ? ' in this map selection' : ''
+                          }`
+                        : `${listEntries.length} ${listEntries.length === 1 ? 'Termin' : 'Termine'}${
+                            viewMode === 'map' ? ' in dieser Kartenauswahl' : ''
+                          }`}
                     {filterState.selectedDate && (
                       <span class="ml-2 text-sm font-semibold text-wcsPink-600 dark:text-wcsPink-400">
-                        · Tag: {formatDateDe(filterState.selectedDate)}
+                        · {locale === 'en' ? 'Day:' : 'Tag:'}{' '}
+                        {formatDateDe(filterState.selectedDate, locale)}
                       </span>
                     )}
                   </h2>
                   <a
-                    href="/#veranstaltungen"
+                    href={`${homeHref}#veranstaltungen`}
                     class="text-xs font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
                   >
-                    Zur vollständigen Übersicht →
+                    {locale === 'en' ? 'Full overview →' : 'Zur vollständigen Übersicht →'}
                   </a>
                 </div>
 

@@ -1,5 +1,6 @@
 import { getTodayIso, isValidHttpUrl, pad2 } from './events.ts';
 import { formatCityDisplayName } from './geo.ts';
+import { MONTH_SHORT, type Locale } from './i18n.ts';
 import type { WcsEvent } from './types.ts';
 
 export type TicketStatusTone = 'positive' | 'warning' | 'danger' | 'neutral';
@@ -111,13 +112,21 @@ function hasSpecificVenue(ev: Pick<WcsEvent, 'ort' | 'region' | 'regionLabel'>):
  */
 export function buildGoogleHotelsUrl(
   ev: Pick<WcsEvent, 'datum' | 'endDatum' | 'ort' | 'region' | 'regionLabel'>,
+  locale: Locale = 'de',
 ): string {
   const stay = resolveHotelStayDates(ev);
   const location = buildLocationQuery(ev);
-  const query = hasSpecificVenue(ev) ? `Hotels nahe ${location}` : `Hotels ${location}`;
+  const query = hasSpecificVenue(ev)
+    ? locale === 'en'
+      ? `Hotels near ${location}`
+      : `Hotels nahe ${location}`
+    : `Hotels ${location}`;
   const params = new URLSearchParams({
     q: query,
   });
+  if (locale === 'en') {
+    params.set('hl', 'en');
+  }
   if (stay) {
     params.set('checkin', stay.checkIn);
     params.set('checkout', stay.checkOut);
@@ -133,6 +142,7 @@ export function buildGoogleHotelsUrl(
 export function buildBookingComUrl(
   ev: Pick<WcsEvent, 'datum' | 'endDatum' | 'ort' | 'region' | 'regionLabel'> &
     Partial<Pick<WcsEvent, 'lat' | 'lng' | 'coordSource'>>,
+  locale: Locale = 'de',
 ): string {
   const stay = resolveHotelStayDates(ev);
   const location = buildLocationQuery(ev);
@@ -158,7 +168,8 @@ export function buildBookingComUrl(
     params.set('checkin', stay.checkIn);
     params.set('checkout', stay.checkOut);
   }
-  return `https://www.booking.com/searchresults.de.html?${params.toString()}`;
+  const page = locale === 'en' ? 'searchresults.en-gb.html' : 'searchresults.de.html';
+  return `https://www.booking.com/${page}?${params.toString()}`;
 }
 
 interface DbStation {
@@ -228,6 +239,7 @@ function encodeHashPairs(pairs: Array<[string, string]>): string {
  */
 export function buildBahnDeUrl(
   ev: Pick<WcsEvent, 'datum' | 'region' | 'regionLabel'>,
+  locale: Locale = 'de',
 ): string {
   const city = getCleanCityName(ev);
   const regionKey = String(ev.region || '').trim().toLowerCase();
@@ -271,7 +283,11 @@ export function buildBahnDeUrl(
     pairs.push(['hd', `${ev.datum}T12:00:00`], ['hza', 'D']);
   }
 
-  return `https://www.bahn.de/buchung/fahrplan/suche#${encodeHashPairs(pairs)}`;
+  const baseUrl =
+    locale === 'en'
+      ? 'https://int.bahn.de/en/buchung/fahrplan/suche'
+      : 'https://www.bahn.de/buchung/fahrplan/suche';
+  return `${baseUrl}#${encodeHashPairs(pairs)}`;
 }
 
 /**
@@ -309,6 +325,8 @@ function parseTicketDeadline(raw: string): {
   deadlineIso: string;
   shortDe: string;
   fullDe: string;
+  shortEn: string;
+  fullEn: string;
   prefix: string;
 } | null {
   const deMatch = raw.match(/^(.*?)\bbis\s+(\d{1,2})\.(\d{1,2})\.(\d{4})\b/i);
@@ -317,10 +335,13 @@ function parseTicketDeadline(raw: string): {
     const month = Number(deMatch[3]);
     const year = Number(deMatch[4]);
     if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+      const monEn = MONTH_SHORT.en[month - 1] ?? pad2(month);
       return {
         deadlineIso: `${year}-${pad2(month)}-${pad2(day)}`,
         shortDe: `${pad2(day)}.${pad2(month)}.`,
         fullDe: `${pad2(day)}.${pad2(month)}.${year}`,
+        shortEn: `${day} ${monEn}`,
+        fullEn: `${day} ${monEn} ${year}`,
         prefix: deMatch[1].replace(/[(\s–-]+$/, '').trim(),
       };
     }
@@ -332,16 +353,36 @@ function parseTicketDeadline(raw: string): {
     const month = Number(isoMatch[3]);
     const day = Number(isoMatch[4]);
     if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+      const monEn = MONTH_SHORT.en[month - 1] ?? pad2(month);
       return {
         deadlineIso: `${year}-${pad2(month)}-${pad2(day)}`,
         shortDe: `${pad2(day)}.${pad2(month)}.`,
         fullDe: `${pad2(day)}.${pad2(month)}.${year}`,
+        shortEn: `${day} ${monEn}`,
+        fullEn: `${day} ${monEn} ${year}`,
         prefix: isoMatch[1].replace(/[(\s–-]+$/, '').trim(),
       };
     }
   }
 
   return null;
+}
+
+function translateTicketLabelEn(raw: string): string {
+  const lower = raw.trim().toLowerCase();
+  if (lower === 'ausverkauft' || lower === 'ausgebucht') return 'Sold out';
+  if (lower === 'warteliste follower') return 'Waitlist Follower';
+  if (lower === 'warteliste leader') return 'Waitlist Leader';
+  if (lower === 'warteliste') return 'Waitlist';
+  if (lower === 'restplätze' || lower === 'restplaetze') return 'Limited spots';
+  if (lower === 'abendkasse') return 'Door tickets';
+  return raw
+    .replace(/\bWarteliste\b/gi, 'Waitlist')
+    .replace(/\bAusverkauft\b/gi, 'Sold out')
+    .replace(/\bRestplätze\b/gi, 'Limited spots')
+    .replace(/\bAbendkasse\b/gi, 'Door tickets')
+    .replace(/\bAnmeldung offen\b/gi, 'Registration open')
+    .replace(/\bFrist\b/gi, 'Deadline');
 }
 
 /**
@@ -353,6 +394,7 @@ function parseTicketDeadline(raw: string): {
 export function classifyTicketStatus(
   raw?: string,
   todayIso = getTodayIso(),
+  locale: Locale = 'de',
 ): TicketStatusBadge | null {
   const fullLabel = String(raw || '').trim();
   if (!fullLabel) return null;
@@ -362,7 +404,7 @@ export function classifyTicketStatus(
 
   const deadline = parseTicketDeadline(fullLabel);
   let daysLeft: number | undefined;
-  let compactLabel = fullLabel;
+  let compactLabel = locale === 'en' ? translateTicketLabelEn(fullLabel) : fullLabel;
 
   if (deadline) {
     if (deadline.deadlineIso < todayIso) {
@@ -373,12 +415,22 @@ export function classifyTicketStatus(
     if (Number.isFinite(todayMs) && Number.isFinite(deadlineMs)) {
       daysLeft = Math.round((deadlineMs - todayMs) / 86_400_000);
     }
-    const baseText = deadline.prefix || 'Frist';
-    compactLabel = `${baseText} bis ${deadline.shortDe}`;
+    const baseText =
+      locale === 'en'
+        ? translateTicketLabelEn(deadline.prefix || 'Deadline')
+        : deadline.prefix || 'Frist';
+    compactLabel =
+      locale === 'en'
+        ? `${baseText} until ${deadline.shortEn}`
+        : `${baseText} bis ${deadline.shortDe}`;
+    const fullDeadlineLabel =
+      locale === 'en'
+        ? `${baseText} until ${deadline.fullEn}`
+        : `${baseText} bis ${deadline.fullDe}`;
     if (daysLeft !== undefined && daysLeft <= 7) {
       return {
         label: `⏰ ${compactLabel}`,
-        fullLabel: `${baseText} bis ${deadline.fullDe}`,
+        fullLabel: fullDeadlineLabel,
         tone: 'warning',
         deadlineIso: deadline.deadlineIso,
         daysLeft,
@@ -400,8 +452,10 @@ export function classifyTicketStatus(
   return {
     label: compactLabel,
     fullLabel: deadline
-      ? `${deadline.prefix || 'Frist'} bis ${deadline.fullDe}`
-      : fullLabel,
+      ? locale === 'en'
+        ? `${translateTicketLabelEn(deadline.prefix || 'Deadline')} until ${deadline.fullEn}`
+        : `${deadline.prefix || 'Frist'} bis ${deadline.fullDe}`
+      : compactLabel,
     tone,
     ...(deadline ? { deadlineIso: deadline.deadlineIso } : {}),
     ...(daysLeft !== undefined ? { daysLeft } : {}),
@@ -429,14 +483,26 @@ export function parseLocationDetails(raw?: string): string[] {
 /**
  * Parst einen optionalen Video-/Aftermovie-Link (`video_url`) mit passendem Label.
  */
-export function parseVideoLink(raw?: string): VideoLinkInfo | null {
+export function parseVideoLink(raw?: string, locale: Locale = 'de'): VideoLinkInfo | null {
   if (!isValidHttpUrl(raw)) return null;
   const url = String(raw).trim();
   if (/(youtube\.com|youtu\.be)/i.test(url)) {
-    return { url, label: 'Aftermovie / Video auf YouTube', platform: 'youtube' };
+    return {
+      url,
+      label: locale === 'en' ? 'Aftermovie / Video on YouTube' : 'Aftermovie / Video auf YouTube',
+      platform: 'youtube',
+    };
   }
   if (/vimeo\.com/i.test(url)) {
-    return { url, label: 'Event-Video auf Vimeo', platform: 'vimeo' };
+    return {
+      url,
+      label: locale === 'en' ? 'Event video on Vimeo' : 'Event-Video auf Vimeo',
+      platform: 'vimeo',
+    };
   }
-  return { url, label: 'Aftermovie / Event-Video ansehen', platform: 'other' };
+  return {
+    url,
+    label: locale === 'en' ? 'Watch aftermovie / event video' : 'Aftermovie / Event-Video ansehen',
+    platform: 'other',
+  };
 }

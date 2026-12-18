@@ -2,6 +2,7 @@ import { useMemo, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { RADIUS_OPTIONS } from '../lib/filter.ts';
 import { calculateHaversineKm } from '../lib/geo.ts';
+import { getCurrentLocale, t, type Locale, type TranslationKey } from '../lib/i18n.ts';
 import {
   arePlannerCategoriesEqual,
   getPlannerCategoryCounts,
@@ -30,31 +31,31 @@ interface PlannerFilterBarProps {
 
 const CATEGORY_BUTTONS: ReadonlyArray<{
   key: PlannerCategory;
-  label: string;
+  labelKey: TranslationKey;
   activeClass: string;
   dotClass: string;
 }> = [
   {
     key: 'party',
-    label: 'Partys',
+    labelKey: 'filter.cat.party',
     activeClass: 'bg-wcsPink-500 text-white border-wcsPink-500 shadow-xs',
     dotClass: 'bg-wcsPink-500',
   },
   {
     key: 'kurs',
-    label: 'Kurse',
+    labelKey: 'filter.cat.kurs',
     activeClass: 'bg-sky-500 text-white border-sky-500 shadow-xs',
     dotClass: 'bg-sky-500',
   },
   {
     key: 'workshop',
-    label: 'Workshops',
+    labelKey: 'filter.cat.workshop',
     activeClass: 'bg-amber-500 text-white border-amber-500 shadow-xs',
     dotClass: 'bg-amber-500',
   },
   {
     key: 'sonstiges',
-    label: 'Sonstiges',
+    labelKey: 'filter.cat.sonstiges',
     activeClass: 'bg-emerald-500 text-white border-emerald-500 shadow-xs',
     dotClass: 'bg-emerald-500',
   },
@@ -62,30 +63,30 @@ const CATEGORY_BUTTONS: ReadonlyArray<{
 
 const REGIONAL_SCOPES: ReadonlyArray<{
   value: PlannerRegionalScope;
-  label: string;
-  title: string;
+  labelKey: TranslationKey;
+  titleKey: TranslationKey;
 }> = [
-  { value: 'off', label: 'Aus', title: 'Reguläre Events & Socials ausblenden' },
-  { value: 'local', label: 'Lokal', title: 'Gewählte Stadt + 15 km Luftlinie' },
-  { value: '50', label: '50 km', title: 'Bis 50 km Luftlinie ab gewähltem Standort' },
-  { value: '100', label: '100 km', title: 'Bis 100 km Luftlinie ab gewähltem Standort' },
-  { value: 'region', label: 'Region', title: 'Bis 175 km Luftlinie ab gewähltem Standort' },
-  { value: 'all', label: 'Alle', title: 'Alle regulären Events & Socials (ohne Entfernungs-Limit)' },
+  { value: 'off', labelKey: 'filter.regional.off', titleKey: 'filter.regional.offTitle' },
+  { value: 'local', labelKey: 'filter.regional.local', titleKey: 'filter.regional.localTitle' },
+  { value: '50', labelKey: 'filter.regional.50', titleKey: 'filter.regional.50Title' },
+  { value: '100', labelKey: 'filter.regional.100', titleKey: 'filter.regional.100Title' },
+  { value: 'region', labelKey: 'filter.regional.region', titleKey: 'filter.regional.regionTitle' },
+  { value: 'all', labelKey: 'filter.regional.all', titleKey: 'filter.regional.allTitle' },
 ];
 
-const PRO_SCOPES: ReadonlyArray<{ value: PlannerProScope; label: string }> = [
-  { value: 'off', label: 'Aus' },
-  { value: 'region', label: 'Region' },
-  { value: 'de', label: 'DE' },
+const PRO_SCOPES: ReadonlyArray<{ value: PlannerProScope; labelKey: TranslationKey }> = [
+  { value: 'off', labelKey: 'filter.pro.off' },
+  { value: 'region', labelKey: 'filter.pro.region' },
+  { value: 'de', labelKey: 'filter.pro.de' },
 ];
 
-const WSDC_SCOPES: ReadonlyArray<{ value: PlannerWsdcScope; label: string }> = [
-  { value: 'off', label: 'Aus' },
-  { value: 'region', label: 'Region' },
-  { value: 'de', label: 'DE' },
-  { value: 'dach', label: 'DACH' },
-  { value: 'eu', label: 'Europa' },
-  { value: 'all', label: 'Alle' },
+const WSDC_SCOPES: ReadonlyArray<{ value: PlannerWsdcScope; labelKey: TranslationKey }> = [
+  { value: 'off', labelKey: 'filter.wsdc.off' },
+  { value: 'region', labelKey: 'filter.wsdc.region' },
+  { value: 'de', labelKey: 'filter.wsdc.de' },
+  { value: 'dach', labelKey: 'filter.wsdc.dach' },
+  { value: 'eu', labelKey: 'filter.wsdc.eu' },
+  { value: 'all', labelKey: 'filter.wsdc.all' },
 ];
 
 const HOME_QUICK_PICKS = [
@@ -106,6 +107,7 @@ export function PlannerFilterBar({
   onUpdateState,
   onResetFilters,
 }: PlannerFilterBarProps) {
+  const locale: Locale = getCurrentLocale();
   const [locating, setLocating] = useState(false);
 
   const categoryCounts = useMemo(
@@ -193,12 +195,12 @@ export function PlannerFilterBar({
       {/* Zeile 1: Kategorie-Mehrfachauswahl */}
       <div class="flex flex-wrap items-center gap-2">
         <span class="text-[11px] font-bold uppercase tracking-wide text-wcsNavy-500 dark:text-slate-400 mr-1">
-          Kategorien
+          {t('filter.categories', locale)}
         </span>
         <div
           id="planner-category-control"
           role="group"
-          aria-label="Kategorien filtern (Mehrfachauswahl)"
+          aria-label={t('filter.categoriesAria', locale)}
           class="flex flex-wrap items-center gap-1.5"
         >
           <button
@@ -212,7 +214,7 @@ export function PlannerFilterBar({
                 : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-700 dark:text-slate-300 border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500'
             }`}
           >
-            <span>Alle Kategorien</span>
+            <span>{t('filter.allCategories', locale)}</span>
             {!loading && <span class="text-[10px] opacity-75">({categoryCounts.all})</span>}
           </button>
 
@@ -221,14 +223,14 @@ export function PlannerFilterBar({
             data-planner-category="no-kurs"
             aria-pressed={isNoKurs}
             onClick={() => handleCategoryClick('no-kurs')}
-            title="Partys, Workshops und Sonstiges ohne regelmäßige Kurse"
+            title={t('filter.noCoursesTitle', locale)}
             class={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
               isNoKurs
                 ? 'bg-wcsNavy-900 dark:bg-white text-white dark:text-wcsNavy-900 border-wcsNavy-900 dark:border-white shadow-xs'
                 : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-700 dark:text-slate-300 border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500'
             }`}
           >
-            <span>Keine Kurse</span>
+            <span>{t('filter.noCourses', locale)}</span>
             {!loading && <span class="text-[10px] opacity-75">({categoryCounts.noKurs})</span>}
           </button>
 
@@ -252,14 +254,14 @@ export function PlannerFilterBar({
                   aria-hidden="true"
                   class={`w-2 h-2 rounded-full ${active ? 'bg-white' : cat.dotClass}`}
                 />
-                <span>{cat.label}</span>
+                <span>{t(cat.labelKey, locale)}</span>
                 {!loading && <span class="text-[10px] opacity-75">({count})</span>}
               </button>
             );
           })}
         </div>
         <span class="text-[11px] text-wcsNavy-500 dark:text-slate-400 hidden sm:inline">
-          Mehrfachauswahl möglich
+          {locale === 'en' ? 'Multi-select supported' : 'Mehrfachauswahl möglich'}
         </span>
       </div>
 
@@ -267,9 +269,11 @@ export function PlannerFilterBar({
       <div class="flex flex-wrap items-center gap-x-4 gap-y-2.5 pt-2.5 border-t border-wcsNavy-200/70 dark:border-slate-700/70">
         {/* Regional: Standort-Auswahl + Aus / Lokal / 20 km / 50 km / 100 km / Alle */}
         <div class="flex flex-wrap items-center gap-2">
-          <span class="text-xs font-bold text-wcsNavy-700 dark:text-slate-200">Regional</span>
+          <span class="text-xs font-bold text-wcsNavy-700 dark:text-slate-200">
+            {t('filter.regionalLabel', locale)}
+          </span>
           <label for="planner-home-city" class="sr-only">
-            Standort für Umkreis wählen
+            {t('filter.homeCityAria', locale)}
           </label>
           <span class="inline-flex items-center gap-1">
             <button
@@ -277,8 +281,12 @@ export function PlannerFilterBar({
               id="planner-geo-locate-btn"
               onClick={handleLocateMe}
               disabled={locating}
-              aria-label="Nächstgelegene Stadt per Standort ermitteln"
-              title="Nächstgelegene Stadt automatisch ermitteln (lokal im Browser)"
+              aria-label={t('filter.locateMe', locale)}
+              title={
+                locale === 'en'
+                  ? 'Automatically find nearest city (stays local in your browser)'
+                  : 'Nächstgelegene Stadt automatisch ermitteln (lokal im Browser)'
+              }
               class={`p-1.5 rounded-lg text-sm leading-none transition-colors cursor-pointer ${
                 locating
                   ? 'animate-pulse opacity-60'
@@ -289,12 +297,16 @@ export function PlannerFilterBar({
             </button>
             <SearchableCityCombobox
               id="planner-home-city"
-              ariaLabel="Standort für Umkreis wählen"
-              title="Bezugs-Standort für Lokal (+15 km), 50/100 km und Region (175 km)"
+              ariaLabel={t('filter.homeCityAria', locale)}
+              title={
+                locale === 'en'
+                  ? 'Reference city for Local (+15 km), 50/100 km, and Region (175 km)'
+                  : 'Bezugs-Standort für Lokal (+15 km), 50/100 km und Region (175 km)'
+              }
               value={state.homeCity}
               options={homeCityOptions}
               quickPickKeys={HOME_QUICK_PICKS}
-              searchPlaceholder="Standort suchen..."
+              searchPlaceholder={locale === 'en' ? 'Search location...' : 'Standort suchen...'}
               dimmed={state.regionalScope === 'off'}
               onChange={(nextHome) => {
                 const patch: Partial<PlannerFilterState> = { homeCity: nextHome };
@@ -309,7 +321,11 @@ export function PlannerFilterBar({
           <div
             id="planner-regional-control"
             role="group"
-            aria-label="Regionale Events nach Umkreis wählen"
+            aria-label={
+              locale === 'en'
+                ? 'Filter regional events by distance'
+                : 'Regionale Events nach Umkreis wählen'
+            }
             class="inline-flex flex-wrap items-center rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 p-0.5 gap-0.5"
           >
             {REGIONAL_SCOPES.map((opt) => {
@@ -319,7 +335,7 @@ export function PlannerFilterBar({
                   key={opt.value}
                   type="button"
                   data-planner-regional={opt.value}
-                  title={opt.title}
+                  title={t(opt.titleKey, locale)}
                   aria-pressed={active}
                   onClick={() => {
                     onUpdateState({ regionalScope: opt.value });
@@ -333,7 +349,7 @@ export function PlannerFilterBar({
                       : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
                   }`}
                 >
-                  {opt.label}
+                  {t(opt.labelKey, locale)}
                 </button>
               );
             })}
@@ -342,11 +358,15 @@ export function PlannerFilterBar({
 
         {/* Pro-Events Aus / Region / DE */}
         <div class="flex items-center gap-2">
-          <span class="text-xs font-bold text-teal-700 dark:text-teal-300">★ Pro-Events</span>
+          <span class="text-xs font-bold text-teal-700 dark:text-teal-300">
+            ★ {t('filter.proLabel', locale)}
+          </span>
           <div
             id="planner-pro-control"
             role="group"
-            aria-label="Pro-Events nach Region wählen"
+            aria-label={
+              locale === 'en' ? 'Filter Pro Events by region' : 'Pro-Events nach Region wählen'
+            }
             class="inline-flex items-center rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 p-0.5 gap-0.5"
           >
             {PRO_SCOPES.map((opt) => {
@@ -369,7 +389,7 @@ export function PlannerFilterBar({
                       : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
                   }`}
                 >
-                  {opt.label}
+                  {t(opt.labelKey, locale)}
                 </button>
               );
             })}
@@ -378,11 +398,17 @@ export function PlannerFilterBar({
 
         {/* WSDC Aus / Region / DE / DACH / Europa */}
         <div class="flex flex-wrap items-center gap-2">
-          <span class="text-xs font-bold text-violet-700 dark:text-violet-300">★ WSDC</span>
+          <span class="text-xs font-bold text-violet-700 dark:text-violet-300">
+            ★ {t('filter.wsdcLabel', locale)}
+          </span>
           <div
             id="planner-wsdc-control"
             role="group"
-            aria-label="WSDC-Festivals nach Region wählen"
+            aria-label={
+              locale === 'en'
+                ? 'Filter WSDC festivals by region'
+                : 'WSDC-Festivals nach Region wählen'
+            }
             class="inline-flex flex-wrap items-center rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 p-0.5 gap-0.5"
           >
             {WSDC_SCOPES.map((opt) => {
@@ -405,7 +431,7 @@ export function PlannerFilterBar({
                       : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
                   }`}
                 >
-                  {opt.label}
+                  {t(opt.labelKey, locale)}
                 </button>
               );
             })}
@@ -415,8 +441,7 @@ export function PlannerFilterBar({
 
       {noSourceActive && (
         <div class="rounded-xl bg-amber-500/10 border border-amber-500/30 px-3 py-2 text-xs text-amber-800 dark:text-amber-300">
-          Alle drei Bereiche (Regional, Pro-Events und WSDC) sind aktuell ausgeschaltet – schalte
-          mindestens einen Bereich ein, um Termine zu sehen.
+          {t('filter.noSourceWarning', locale)}
         </div>
       )}
 
@@ -425,18 +450,19 @@ export function PlannerFilterBar({
         {/* Einheitliche durchsuchbare Städte-Combobox */}
         <div class="lg:col-span-3">
           <label for="planner-city-filter" class="sr-only">
-            Stadt filtern
+            {t('filter.cityLabel', locale)}
           </label>
           <SearchableCityCombobox
             id="planner-city-filter"
-            ariaLabel="Stadt filtern"
+            ariaLabel={t('filter.cityLabel', locale)}
             value={state.city}
             options={cityOptions}
             allOption={{
               key: 'all',
-              label: `Alle Städte${!loading ? ` (${cityOptions.length})` : ''}`,
+              label: `${t('filter.allCities', locale)}${!loading ? ` (${cityOptions.length})` : ''}`,
             }}
-            searchPlaceholder="Stadt filtern..."
+            searchPlaceholder={locale === 'en' ? 'Filter city...' : 'Stadt filtern...'}
+            emptyText={t('filter.comboboxNoResults', locale)}
             fullWidth
             onChange={(val) => {
               onUpdateState({ city: val });
@@ -448,7 +474,7 @@ export function PlannerFilterBar({
         {/* Globaler Umkreis-Dropdown (filtert gesamten Ergebnissatz ab gewähltem Standort) */}
         <div class="lg:col-span-2">
           <label for="planner-radius-filter" class="sr-only">
-            Gesamtreichweite ab Standort
+            {t('filter.radiusLabel', locale)}
           </label>
           <select
             id="planner-radius-filter"
@@ -460,12 +486,12 @@ export function PlannerFilterBar({
             }}
             class="w-full rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 px-3 py-2 text-xs font-semibold text-wcsNavy-900 dark:text-slate-100 focus:outline-none focus:border-wcsPink-500"
           >
-            <option value="all">Alle Entfernungen</option>
+            <option value="all">{locale === 'en' ? 'All distances' : 'Alle Entfernungen'}</option>
             {RADIUS_OPTIONS.map((km) => (
               <option key={km} value={String(km)}>
                 {km === 0
-                  ? `Nur ${homeCityOptions.find((h) => h.key === state.homeCity)?.label ?? 'Standort'} (0 km)`
-                  : `bis ${km} km`}
+                  ? `${locale === 'en' ? 'Only' : 'Nur'} ${homeCityOptions.find((h) => h.key === state.homeCity)?.label ?? (locale === 'en' ? 'location' : 'Standort')} (0 km)`
+                  : t('filter.radiusUpTo', locale, { km })}
               </option>
             ))}
           </select>
@@ -474,19 +500,23 @@ export function PlannerFilterBar({
         {/* Durchsuchbare Veranstalter-Combobox */}
         <div class="lg:col-span-3">
           <label for="planner-club-filter" class="sr-only">
-            Veranstalter filtern
+            {t('filter.clubLabel', locale)}
           </label>
           <SearchableCityCombobox
             id="planner-club-filter"
-            ariaLabel="Veranstalter filtern"
+            ariaLabel={t('filter.clubLabel', locale)}
             value={state.club}
             options={clubComboboxOptions}
             allOption={{
               key: 'all',
-              label: `Alle Veranstalter${!loading ? ` (${clubOptions.length})` : ''}`,
+              label: `${t('filter.allClubs', locale)}${!loading ? ` (${clubOptions.length})` : ''}`,
             }}
-            searchPlaceholder="Veranstalter suchen..."
-            emptyText="Kein passender Veranstalter gefunden."
+            searchPlaceholder={locale === 'en' ? 'Search organizer...' : 'Veranstalter suchen...'}
+            emptyText={
+              locale === 'en'
+                ? 'No matching organizer found.'
+                : 'Kein passender Veranstalter gefunden.'
+            }
             fullWidth
             onChange={(val) => {
               onUpdateState({ club: val });
@@ -498,13 +528,13 @@ export function PlannerFilterBar({
         {/* Suche + Reset */}
         <div class="lg:col-span-4 flex items-center gap-2">
           <label for="planner-search-input" class="sr-only">
-            Veranstaltungen durchsuchen
+            {t('filter.searchPlaceholder', locale)}
           </label>
           <input
             id="planner-search-input"
             type="search"
             value={state.search}
-            placeholder="Suche nach Titel, Ort, Pro..."
+            placeholder={t('filter.searchPlaceholder', locale)}
             onInput={(e) => onUpdateState({ search: (e.currentTarget as HTMLInputElement).value })}
             class="w-full min-w-0 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 px-3 py-2 text-xs text-wcsNavy-900 dark:text-slate-100 placeholder:text-wcsNavy-500 dark:placeholder:text-slate-400 focus:outline-none focus:border-wcsPink-500"
           />
@@ -515,7 +545,7 @@ export function PlannerFilterBar({
               onClick={onResetFilters}
               class="shrink-0 px-3 py-2 rounded-xl text-xs font-bold bg-wcsNavy-150 dark:bg-wcsNavy-900 border border-wcsNavy-300 dark:border-slate-600 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors cursor-pointer"
             >
-              Zurücksetzen
+              {t('common.reset', locale)}
             </button>
           )}
         </div>

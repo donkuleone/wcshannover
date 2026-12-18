@@ -21,6 +21,7 @@ import { YearTimeline } from './components/YearTimeline.tsx';
 import { trackUmamiEvent } from './lib/analytics.ts';
 import { ACTIVE_BRAND } from './lib/config.ts';
 import { downloadEventsCsv } from './lib/csv.ts';
+import { loadEventsPayloadWithFallback } from './lib/d1Client.ts';
 import { formatDateDe } from './lib/events.ts';
 import { expandBoundedCoursesForList, isOverregionalProEvent } from './lib/filter.ts';
 import { normalizeKey } from './lib/geo.ts';
@@ -110,12 +111,8 @@ export function App() {
   useEffect(() => {
     let active = true;
     setLoading(true);
-    fetch('/data/events.json')
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json() as Promise<EventsPayload>;
-      })
-      .then((data) => {
+    loadEventsPayloadWithFallback(typeof window !== 'undefined' ? window.location.search : '')
+      .then(({ payload: data }) => {
         if (!active) return;
         setPayload(data);
         setLoading(false);

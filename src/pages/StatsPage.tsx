@@ -4,6 +4,7 @@ import { Footer } from '../components/Footer.tsx';
 import { Header } from '../components/Header.tsx';
 import { StatsTimelineChart } from '../components/StatsTimelineChart.tsx';
 import { SubmitEventModal } from '../components/SubmitEventModal.tsx';
+import { fetchD1Health, type D1HealthStatus } from '../lib/d1Client.ts';
 import { REGIONAL_RADIUS_KM } from '../lib/filter.ts';
 import { formatRadiusKm } from '../lib/geo.ts';
 import {
@@ -107,6 +108,18 @@ export function StatsPage() {
         setLoading(false);
       });
 
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const [d1Health, setD1Health] = useState<D1HealthStatus | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchD1Health().then((status) => {
+      if (active && status) setD1Health(status);
+    });
     return () => {
       active = false;
     };
@@ -361,9 +374,22 @@ export function StatsPage() {
                   Ländern, Städten und Event-Typen – als Entscheidungshilfe für gezieltes Nachpflegen.
                 </p>
                 {stats && (
-                  <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
-                    Datenstand: <strong class="text-wcsNavy-800 dark:text-slate-200">{formatGermanTimestamp(stats.generatedAt)}</strong>
-                  </p>
+                  <div class="flex flex-wrap items-center gap-2 text-xs text-wcsNavy-600 dark:text-slate-400">
+                    <span>
+                      Datenstand: <strong class="text-wcsNavy-800 dark:text-slate-200">{formatGermanTimestamp(stats.generatedAt)}</strong>
+                    </span>
+                    {d1Health && (
+                      <a
+                        href="/?source=d1"
+                        class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 hover:bg-emerald-500/20 transition-colors"
+                        title="Live-Ansicht über Cloudflare D1 API (?source=d1) testen"
+                      >
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+                        Cloudflare D1 Live · {d1Health.eventCount} Events
+                        {d1Health.lastSyncAt ? ` · Sync ${formatGermanTimestamp(d1Health.lastSyncAt)}` : ''}
+                      </a>
+                    )}
+                  </div>
                 )}
               </div>
 

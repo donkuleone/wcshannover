@@ -1,0 +1,455 @@
+import { getEventLinks } from './events.ts';
+import { isProEvent, isRegionalEvent, REGIONAL_RADIUS_KM } from './filter.ts';
+import {
+  formatCityDisplayName,
+  isDachCountryCode,
+  isEuropeanCountryCode,
+  normalizeKey,
+  resolveEventCountryCode,
+} from './geo.ts';
+import { getCountryFlag, getCountryNameDe } from './timeline.ts';
+import type { WcsEvent } from './types.ts';
+
+export type StatsRegionScope = 'dach' | 'eu' | 'global';
+
+export type SeedingHint = 'wsdc-no-socials' | 'low-socials' | 'well-covered';
+
+export interface CategoryBreakdown {
+  total: number;
+  /** Reine Party-/Social-Zeilen (kategorie === 'party', nicht WSDC). */
+  socials: number;
+  /** Non-Party-Events mit explizit offener Party (inklParty === 'offen'). */
+  openWorkshopParties: number;
+  /** Gesamtzahl der Social-Gelegenheiten (socials + openWorkshopParties). */
+  socialsTotal: number;
+  kurse: number;
+  /** Non-WSDC-Workshops (inkl. regionaler & überregionaler Pro-Workshops). */
+  workshops: number;
+  /** Non-WSDC-Festivals (z. B. Weekender ohne WSDC-Akkreditierung). */
+  festivals: number;
+  sonstiges: number;
+  /** Redaktionell verifizierte Pro-Events (pro = ja, nicht WSDC). */
+  proEvents: number;
+  /** Offizielle WSDC-Events (wsdc = ja). */
+  wsdcEvents: number;
+  /** Wiederkehrende Angebote (wiederholung gesetzt). */
+  recurring: number;
+}
+
+export interface CityStats extends CategoryBreakdown {
+  cityKey: string;
+  cityName: string;
+  countryCode: string;
+  distanceKm: number | null;
+}
+
+export interface CountryStats extends CategoryBreakdown {
+  countryCode: string;
+  countryName: string;
+  flag: string;
+  scope: StatsRegionScope;
+  citiesCount: number;
+  cities: CityStats[];
+  seedingHint: SeedingHint;
+}
+
+export interface MissingEuCountry {
+  countryCode: string;
+  countryName: string;
+  flag: string;
+}
+
+export interface DataQualityStats {
+  missingCoords: number;
+  cityFallbackCoords: number;
+  missingDescription: number;
+  missingLinks: number;
+  manualStatus: number;
+}
+
+export interface ScopeCounts {
+  /** Regionale Angebote (<= 175 km, nicht WSDC) */
+  regionalHannover: number;
+  /** Überregionale DE-Angebote (> 175 km, nicht WSDC) */
+  overregionalDe: number;
+  /** DACH gesamt (DE + AT + CH, inkl. WSDC) */
+  dach: number;
+  /** Europa gesamt (inkl. DACH & WSDC) */
+  europe: number;
+  /** Außerhalb Europas (Global) */
+  globalNonEurope: number;
+}
+
+export interface DatasetStats {
+  generatedAt: string;
+  todayIso: string;
+  totals: CategoryBreakdown;
+  countryCount: number;
+  cityCount: number;
+  scopes: ScopeCounts;
+  countries: CountryStats[];
+  /** Europäische Länder mit Events (v. a. WSDC/Pro), aber noch 0 Socials. */
+  euCountriesWithoutSocials: CountryStats[];
+  /** Europäische Länder mit genau 1–2 Socials (Ausbau-Kandidaten). */
+  euCountriesLowSocials: CountryStats[];
+  /** Relevante europäische Länder ohne jeden Event-Eintrag. */
+  missingEuCountries: MissingEuCountry[];
+  quality: DataQualityStats;
+}
+
+/**
+ * Kuratierte Liste europäischer Länder mit aktiver oder potenzieller WCS-Szene
+ * für den Seeding-Radar ("weiße Flecken" mit 0 Events).
+ */
+export const TRACKED_EUROPEAN_COUNTRIES: readonly string[] = [
+  'DE', 'AT', 'CH', 'NL', 'BE', 'LU', 'FR', 'GB', 'IE',
+  'PL', 'CZ', 'SK', 'HU', 'SE', 'NO', 'FI', 'DK',
+  'ES', 'PT', 'IT', 'SI', 'HR', 'BG', 'RO', 'EE', 'LV', 'LT', 'GR',
+];
+
+function createEmptyBreakdown(): CategoryBreakdown {
+  return {
+    total: 0,
+    socials: 0,
+    openWorkshopParties: 0,
+    socialsTotal: 0,
+    kurse: 0,
+    workshops: 0,
+    festivals: 0,
+    sonstiges: 0,
+    proEvents: 0,
+    wsdcEvents: 0,
+    recurring: 0,
+  };
+}
+
+function addEventToBreakdown(target: CategoryBreakdown, ev: WcsEvent): void {
+  target.total += 1;
+
+  if (ev.wiederholung && ev.wiederholung.trim()) {
+    target.recurring += 1;
+  }
+
+  if (ev.wsdc) {
+    target.wsdcEvents += 1;
+    if (ev.inklParty === 'offen') {
+      target.openWorkshopParties += 1;
+      target.socialsTotal += 1;
+    }
+    return;
+  }
+
+  if (isProEvent(ev)) {
+    target.proEvents += 1;
+  }
+
+  if (ev.kategorie === 'party') {
+    target.socials += 1;
+    target.socialsTotal += 1;
+  } else {
+    if (ev.kategorie === 'kurs') target.kurse += 1;
+    else if (ev.kategorie === 'workshop') target.workshops += 1;
+    else if (ev.kategorie === 'festival') target.festivals += 1;
+    else target.sonstiges += 1;
+
+    if (ev.inklParty === 'offen') {
+      target.openWorkshopParties += 1;
+      target.socialsTotal += 1;
+    }
+  }
+}
+
+export function normalizeStatsCountryCode(rawCode: string): string {
+  const code = String(rawCode || '').trim().toUpperCase();
+  if (!code) return 'DE';
+  if (code === 'UK') return 'GB';
+  return code;
+}
+
+function classifyCountryScope(countryCode: string): StatsRegionScope {
+  if (isDachCountryCode(countryCode)) return 'dach';
+  if (isEuropeanCountryCode(countryCode)) return 'eu';
+  return 'global';
+}
+
+function classifySeedingHint(
+  scope: StatsRegionScope,
+  socialsTotal: number,
+  wsdcOrProCount: number,
+): SeedingHint {
+  if (scope === 'global') return 'well-covered';
+  if (socialsTotal === 0 && wsdcOrProCount > 0) return 'wsdc-no-socials';
+  if (socialsTotal < 3) return 'low-socials';
+  return 'well-covered';
+}
+
+/**
+ * Berechnet vollständige Abdeckungs-, Länder-, Städte- und Qualitätsstatistiken
+ * direkt aus den aktiven Events (public/data/events.json).
+ */
+export function computeDatasetStats(
+  events: readonly WcsEvent[],
+  meta: { generatedAt?: string; todayIso?: string } = {},
+): DatasetStats {
+  const totals = createEmptyBreakdown();
+  const scopes: ScopeCounts = {
+    regionalHannover: 0,
+    overregionalDe: 0,
+    dach: 0,
+    europe: 0,
+    globalNonEurope: 0,
+  };
+  const quality: DataQualityStats = {
+    missingCoords: 0,
+    cityFallbackCoords: 0,
+    missingDescription: 0,
+    missingLinks: 0,
+    manualStatus: 0,
+  };
+
+  interface CountryAccumulator {
+    countryCode: string;
+    breakdown: CategoryBreakdown;
+    cities: Map<string, { cityKey: string; cityName: string; distanceKm: number | null; breakdown: CategoryBreakdown }>;
+  }
+
+  const countryMap = new Map<string, CountryAccumulator>();
+  const globalCityKeys = new Set<string>();
+
+  for (const ev of events) {
+    addEventToBreakdown(totals, ev);
+
+    const countryCode = normalizeStatsCountryCode(resolveEventCountryCode(ev));
+    const scope = classifyCountryScope(countryCode);
+
+    if (scope === 'dach') {
+      scopes.dach += 1;
+      scopes.europe += 1;
+    } else if (scope === 'eu') {
+      scopes.europe += 1;
+    } else {
+      scopes.globalNonEurope += 1;
+    }
+
+    if (isRegionalEvent(ev)) {
+      scopes.regionalHannover += 1;
+    } else if (
+      countryCode === 'DE' &&
+      !ev.wsdc &&
+      ev.distanceKm !== null &&
+      ev.distanceKm > REGIONAL_RADIUS_KM
+    ) {
+      scopes.overregionalDe += 1;
+    }
+
+    // Datenqualität
+    if (ev.lat === null || ev.lng === null || !Number.isFinite(ev.lat) || !Number.isFinite(ev.lng)) {
+      quality.missingCoords += 1;
+    } else if (ev.coordSource === 'city-fallback') {
+      quality.cityFallbackCoords += 1;
+    }
+    if (!String(ev.beschreibung || '').trim()) {
+      quality.missingDescription += 1;
+    }
+    const links = getEventLinks(ev);
+    if (!links.website && !links.anmeldung && !links.quelle) {
+      quality.missingLinks += 1;
+    }
+    if (ev.status === 'manuell') {
+      quality.manualStatus += 1;
+    }
+
+    // Land & Stadt aggregieren
+    let countryAcc = countryMap.get(countryCode);
+    if (!countryAcc) {
+      countryAcc = {
+        countryCode,
+        breakdown: createEmptyBreakdown(),
+        cities: new Map(),
+      };
+      countryMap.set(countryCode, countryAcc);
+    }
+    addEventToBreakdown(countryAcc.breakdown, ev);
+
+    const cityName = formatCityDisplayName(ev.region, ev.regionLabel);
+    const cityKey = normalizeKey(ev.region || cityName) || 'unbekannt';
+    globalCityKeys.add(`${countryCode}:${cityKey}`);
+
+    let cityAcc = countryAcc.cities.get(cityKey);
+    if (!cityAcc) {
+      cityAcc = {
+        cityKey,
+        cityName,
+        distanceKm: ev.distanceKm ?? null,
+        breakdown: createEmptyBreakdown(),
+      };
+      countryAcc.cities.set(cityKey, cityAcc);
+    } else if (
+      ev.distanceKm !== null &&
+      ev.distanceKm !== undefined &&
+      (cityAcc.distanceKm === null || ev.distanceKm < cityAcc.distanceKm)
+    ) {
+      cityAcc.distanceKm = ev.distanceKm;
+    }
+    addEventToBreakdown(cityAcc.breakdown, ev);
+  }
+
+  const countries: CountryStats[] = Array.from(countryMap.values())
+    .map((acc) => {
+      const scope = classifyCountryScope(acc.countryCode);
+      const cities: CityStats[] = Array.from(acc.cities.values())
+        .map((c) => ({
+          cityKey: c.cityKey,
+          cityName: c.cityName,
+          countryCode: acc.countryCode,
+          distanceKm: c.distanceKm,
+          ...c.breakdown,
+        }))
+        .sort((a, b) => b.total - a.total || a.cityName.localeCompare(b.cityName, 'de'));
+
+      return {
+        countryCode: acc.countryCode,
+        countryName: getCountryNameDe(acc.countryCode),
+        flag: getCountryFlag(acc.countryCode),
+        scope,
+        citiesCount: cities.length,
+        cities,
+        seedingHint: classifySeedingHint(
+          scope,
+          acc.breakdown.socialsTotal,
+          acc.breakdown.wsdcEvents + acc.breakdown.proEvents,
+        ),
+        ...acc.breakdown,
+      };
+    })
+    .sort((a, b) => b.total - a.total || a.countryName.localeCompare(b.countryName, 'de'));
+
+  const presentCodes = new Set(countries.map((c) => c.countryCode));
+
+  const euCountriesWithoutSocials = countries
+    .filter((c) => c.scope !== 'global' && c.socialsTotal === 0)
+    .sort((a, b) => b.total - a.total || a.countryName.localeCompare(b.countryName, 'de'));
+
+  const euCountriesLowSocials = countries
+    .filter((c) => c.scope !== 'global' && c.socialsTotal > 0 && c.socialsTotal < 3)
+    .sort((a, b) => a.socialsTotal - b.socialsTotal || b.total - a.total);
+
+  const missingEuCountries: MissingEuCountry[] = TRACKED_EUROPEAN_COUNTRIES
+    .filter((code) => !presentCodes.has(code))
+    .map((code) => ({
+      countryCode: code,
+      countryName: getCountryNameDe(code),
+      flag: getCountryFlag(code),
+    }));
+
+  return {
+    generatedAt: meta.generatedAt || '',
+    todayIso: meta.todayIso || new Date().toISOString().slice(0, 10),
+    totals,
+    countryCount: countries.length,
+    cityCount: globalCityKeys.size,
+    scopes,
+    countries,
+    euCountriesWithoutSocials,
+    euCountriesLowSocials,
+    missingEuCountries,
+    quality,
+  };
+}
+
+/**
+ * Kurze Einzeiler-Zusammenfassung für Betreff & SyncLog.
+ */
+export function formatStatsOneLineSummary(stats: DatasetStats): string {
+  return `Wochen-Statistik: ${stats.totals.total} Events · ${stats.countryCount} Länder · ${stats.cityCount} Städte (${stats.totals.socialsTotal} Socials, ${stats.totals.proEvents} Pro, ${stats.totals.wsdcEvents} WSDC, ${stats.totals.kurse} Kurse)`;
+}
+
+function padRight(text: string, width: number): string {
+  const str = String(text);
+  return str.length >= width ? str.slice(0, width) : str + ' '.repeat(width - str.length);
+}
+
+function padLeft(value: number | string, width: number): string {
+  const str = String(value);
+  return str.length >= width ? str : ' '.repeat(width - str.length) + str;
+}
+
+/**
+ * Erzeugt einen kompakten, gut lesbaren Klartext-Wochenbericht für E-Mail & Zwischenablage.
+ */
+export function formatStatsPlainTextReport(
+  stats: DatasetStats,
+  options: { statsUrl?: string } = {},
+): string {
+  const statsUrl = options.statsUrl || 'https://www.wcs-hannover.de/stats/';
+  const lines: string[] = [];
+
+  lines.push(`WCS HANNOVER – DATENSTATISTIK & SEEDING-REPORT (${stats.todayIso})`);
+  lines.push(`Interaktive Live-Ansicht: ${statsUrl}`);
+  lines.push('');
+
+  lines.push('ÜBERBLICK:');
+  lines.push(`• Aktive Angebote gesamt: ${stats.totals.total} in ${stats.countryCount} Ländern und ${stats.cityCount} Städten`);
+  lines.push(
+    `• Räume:                  ${stats.scopes.regionalHannover} Region Hannover (≤ ${REGIONAL_RADIUS_KM} km) · ${stats.scopes.overregionalDe} Rest-DE (Non-WSDC) · ${stats.scopes.europe} Europa gesamt · ${stats.scopes.globalNonEurope} Global (außerhalb EU)`,
+  );
+  lines.push('');
+
+  lines.push('NACH KATEGORIE / EVENT-TYP:');
+  const openPartyNote =
+    stats.totals.openWorkshopParties > 0
+      ? ` (${stats.totals.socials} reine Partys + ${stats.totals.openWorkshopParties} offene Workshop-Partys)`
+      : '';
+  lines.push(`• Socials / Partys:       ${stats.totals.socialsTotal}${openPartyNote}`);
+  lines.push(`• Kurse:                  ${stats.totals.kurse} (${stats.totals.recurring} wiederkehrende Angebote gesamt)`);
+  lines.push(`• Workshops (Non-WSDC):   ${stats.totals.workshops}`);
+  lines.push(`• Pro-Events (Non-WSDC):  ${stats.totals.proEvents}`);
+  lines.push(`• WSDC-Festivals:         ${stats.totals.wsdcEvents}`);
+  lines.push(`• Sonstige Festivals:     ${stats.totals.festivals}`);
+  lines.push(`• Sonstiges:              ${stats.totals.sonstiges}`);
+  lines.push('');
+
+  lines.push('LÄNDER-ÜBERSICHT (TOP 20 NACH EVENTS):');
+  lines.push('Land                      Städte  Socials  Kurse  Pro  WSDC  Gesamt');
+  lines.push('-------------------------------------------------------------------');
+  for (const c of stats.countries.slice(0, 20)) {
+    const label = `${c.countryCode} ${c.countryName}`;
+    lines.push(
+      `${padRight(label, 25)} ${padLeft(c.citiesCount, 6)}  ${padLeft(c.socialsTotal, 7)}  ${padLeft(c.kurse, 5)}  ${padLeft(c.proEvents, 3)}  ${padLeft(c.wsdcEvents, 4)}  ${padLeft(c.total, 6)}`,
+    );
+  }
+  if (stats.countries.length > 20) {
+    lines.push(`... sowie ${stats.countries.length - 20} weitere Länder (alle Details unter ${statsUrl})`);
+  }
+  lines.push('');
+
+  lines.push('SEEDING-RADAR (EUROPA):');
+  if (stats.euCountriesWithoutSocials.length > 0) {
+    const list = stats.euCountriesWithoutSocials
+      .map((c) => `${c.countryName} (${c.wsdcEvents} WSDC, ${c.proEvents} Pro, ${c.total} ges.)`)
+      .join(' · ');
+    lines.push(`• Mit Events, aber 0 Socials (${stats.euCountriesWithoutSocials.length}): ${list}`);
+  } else {
+    lines.push('• Mit Events, aber 0 Socials: Keine – alle abgedeckten EU-Länder haben mindestens 1 Social.');
+  }
+
+  if (stats.euCountriesLowSocials.length > 0) {
+    const list = stats.euCountriesLowSocials
+      .map((c) => `${c.countryName} (${c.socialsTotal} Social${c.socialsTotal === 1 ? '' : 's'})`)
+      .join(' · ');
+    lines.push(`• Wenige Socials (1–2) (${stats.euCountriesLowSocials.length}): ${list}`);
+  }
+
+  if (stats.missingEuCountries.length > 0) {
+    const list = stats.missingEuCountries.map((c) => c.countryName).join(', ');
+    lines.push(`• Noch 0 Events in Europa (${stats.missingEuCountries.length}): ${list}`);
+  }
+  lines.push('');
+
+  lines.push('DATENQUALITÄT:');
+  lines.push(
+    `• Ohne Koordinaten: ${stats.quality.missingCoords} · City-Fallback-Koordinaten: ${stats.quality.cityFallbackCoords} · Ohne Beschreibung: ${stats.quality.missingDescription} · Ohne Link: ${stats.quality.missingLinks} · Status "manuell": ${stats.quality.manualStatus}`,
+  );
+
+  return lines.join('\n');
+}

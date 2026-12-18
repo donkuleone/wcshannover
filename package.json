@@ -15,6 +15,8 @@
     "sync:playlist": "node scripts/sync-playlist.mjs",
     "indexnow": "node scripts/submit-indexnow.mjs",
     "indexnow:dry": "node scripts/submit-indexnow.mjs --dry-run",
+    "report:stats": "node scripts/send-weekly-stats-report.mjs",
+    "report:stats:dry": "node scripts/send-weekly-stats-report.mjs --dry-run",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",

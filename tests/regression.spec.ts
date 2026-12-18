@@ -1959,7 +1959,41 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       await expect(drawer).toHaveCount(0);
     }
   });
+
+  test('Interne Datenstatistik-Seite (/stats/) ist noindex, nicht in Sitemap und zeigt Länder- & Städte-Drilldown', async ({ page, request }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/stats/');
+
+    // noindex, nofollow sicherstellen
+    const robotsMeta = await page.locator('meta[name="robots"]').getAttribute('content');
+    expect(robotsMeta).toBe('noindex, nofollow');
+
+    // KPI-Karten & Länder-Tabelle werden aus events.json geladen
+    await expect(page.locator('#stats-kpi-grid')).toBeVisible();
+    const totalEventsText = await page.locator('[data-stat="total-events"]').textContent();
+    expect(Number((totalEventsText || '').replace(/\./g, ''))).toBeGreaterThan(0);
+
+    const countryCountText = await page.locator('[data-stat="country-count"]').textContent();
+    expect(Number(countryCountText)).toBeGreaterThan(0);
+
+    // Deutschland-Zeile anklicken -> Städte-Drilldown öffnet sich
+    const deRow = page.locator('#stats-country-DE');
+    await expect(deRow).toBeVisible();
+    await deRow.click();
+    await expect(page.locator('#stats-countries-table')).toContainText('Städte in Deutschland');
+    await expect(page.locator('#stats-countries-table')).toContainText('Hannover');
+
+    // Seeding-Radar sichtbar
+    await expect(page.locator('#stats-seeding-radar')).toBeVisible();
+
+    // /stats/ darf NICHT in sitemap.xml stehen
+    const sitemapRes = await request.get('/sitemap.xml');
+    expect(sitemapRes.ok()).toBeTruthy();
+    const sitemapXml = await sitemapRes.text();
+    expect(sitemapXml).not.toContain('/stats/');
+  });
 });
+
 
 
 

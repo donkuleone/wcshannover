@@ -1,0 +1,39 @@
+name: Weekly Data Statistics Report
+
+on:
+  schedule:
+    # Jeden Montag um 07:00 UTC (08:00 MEZ / 09:00 MESZ)
+    - cron: '0 7 * * 1'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Nur im GitHub-Actions-Log ausgeben (keine E-Mail senden)'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  weekly-stats:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Generate and send weekly stats email report
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            node scripts/send-weekly-stats-report.mjs --dry-run
+          else
+            node scripts/send-weekly-stats-report.mjs
+          fi
+        env:
+          SYNC_REPORT_SECRET: ${{ secrets.SYNC_REPORT_SECRET }}
+          EVENTS_SOURCE_URL: ${{ vars.EVENTS_SOURCE_URL }}

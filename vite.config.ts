@@ -320,6 +320,7 @@ export default defineConfig({
         wsdc: path.resolve(process.cwd(), 'wsdc/index.html'),
         veranstalter: path.resolve(process.cwd(), 'veranstalter/index.html'),
         netzwerk: path.resolve(process.cwd(), 'netzwerk/index.html'),
+        stats: path.resolve(process.cwd(), 'stats/index.html'),
       },
     },
   },

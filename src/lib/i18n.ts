@@ -734,15 +734,19 @@ const DE_DICT = {
   'imprint.privacyFormsLabel': 'Formulare & Kontaktanfragen:',
   'imprint.privacyFormsBody':
     'Wenn du freiwillig ein Formular absendest (Veranstaltung melden, WhatsApp-Beitritt oder Kontaktformular), werden deine eingegebenen Daten ausschließlich zur Bearbeitung deiner Anfrage verarbeitet. Die technische Übermittlung und Speicherung erfolgt über Dienste der Google Ireland Limited.',
+  'imprint.privacyFormsBodyNoWhatsApp':
+    'Wenn du freiwillig ein Formular absendest (Veranstaltung melden oder Kontaktformular), werden deine eingegebenen Daten ausschließlich zur Bearbeitung deiner Anfrage verarbeitet. Die technische Übermittlung und Speicherung erfolgt über Dienste der Google Ireland Limited.',
   'imprint.privacyUmamiLabel': 'Zugriffsstatistiken (Umami):',
   'imprint.privacyUmamiBodyPre': 'Zur datensparsamen Reichweitenmessung nutzt diese Webseite ',
   'imprint.privacyUmamiBodyMid': '. Dabei werden ',
   'imprint.privacyUmamiNoCookies': 'keine Cookies',
   'imprint.privacyUmamiBodyPost':
     ' gesetzt und keine personenbezogenen Nutzerprofile erstellt; es werden lediglich anonymisierte, aggregierte Nutzungsdaten (z. B. Seitenaufrufe, Gerätetyp und verweisende Webseite) erfasst.',
+  'imprint.privacyCloudflareLabel': 'Zugriffsstatistiken (Cloudflare Web Analytics):',
+  'imprint.privacyCloudflareBodyMid': ' (Cloudflare, Inc.). Dabei werden ',
   'imprint.privacyMapsLabel': 'Interaktive Karte & Google Maps:',
   'imprint.privacyMapsBody':
-    'Zur Anzeige der regionalen Veranstaltungskarte werden Kartenkacheln über OpenStreetMap geladen. Über die Schaltflächen „Google Maps“ bzw. „Route“ verlässt du diese Webseite und wechselst direkt zum externen Dienst Google Maps.',
+    'Zur Anzeige der interaktiven Veranstaltungskarte werden Kartenkacheln über OpenStreetMap geladen. Über die Schaltflächen „Google Maps“ bzw. „Route“ verlässt du diese Webseite und wechselst direkt zum externen Dienst Google Maps.',
   'imprint.legalNoticeEn': '',
   'imprint.contactTitle': 'Direkte Nachricht senden',
   'imprint.contactSub':
@@ -1174,12 +1178,16 @@ const EN_DICT: Record<TranslationKey, string> = {
   'imprint.privacyFormsLabel': 'Forms & contact requests:',
   'imprint.privacyFormsBody':
     'When you voluntarily submit a form (event submission, WhatsApp join request, or contact form), the data you enter is processed solely to handle your request. Technical transmission and storage take place via services of Google Ireland Limited.',
+  'imprint.privacyFormsBodyNoWhatsApp':
+    'When you voluntarily submit a form (event submission or contact form), the data you enter is processed solely to handle your request. Technical transmission and storage take place via services of Google Ireland Limited.',
   'imprint.privacyUmamiLabel': 'Usage analytics (Umami):',
   'imprint.privacyUmamiBodyPre': 'For privacy-friendly reach measurement, this website uses ',
   'imprint.privacyUmamiBodyMid': '. ',
   'imprint.privacyUmamiNoCookies': 'No cookies',
   'imprint.privacyUmamiBodyPost':
     ' are set and no personal user profiles are created; only anonymized, aggregated usage metrics (such as page views, device type, and referrer) are recorded.',
+  'imprint.privacyCloudflareLabel': 'Usage analytics (Cloudflare Web Analytics):',
+  'imprint.privacyCloudflareBodyMid': ' (by Cloudflare, Inc.). ',
   'imprint.privacyMapsLabel': 'Interactive map & Google Maps:',
   'imprint.privacyMapsBody':
     'Map tiles are loaded via OpenStreetMap to display the interactive event map. Clicking “Google Maps” or “Directions” leaves this website and opens the external Google Maps service directly.',

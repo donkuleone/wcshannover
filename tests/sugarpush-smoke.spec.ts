@@ -40,6 +40,11 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index, follow');
     await expect(page.locator('script[src*="cloud.umami.is"]')).toHaveCount(0);
 
+    // Verify Sugar Push imprint/privacy mentions Cloudflare Web Analytics (not Umami or WhatsApp join)
+    await expect(page.locator('#impressum')).toContainText('Cloudflare Web Analytics');
+    await expect(page.locator('#impressum')).not.toContainText('Umami Analytics');
+    await expect(page.locator('#impressum')).not.toContainText('WhatsApp-Beitritt');
+
     expect(errors).toEqual([]);
   });
 

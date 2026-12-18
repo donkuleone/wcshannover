@@ -6,10 +6,13 @@ import {
   sanitizeMultiLine,
   sanitizeSingleLine,
 } from '../lib/forms.ts';
+import { ACTIVE_BRAND } from '../lib/config.ts';
 import { getCurrentLocale, t } from '../lib/i18n.ts';
 
 export function ImpressumSection() {
   const locale = getCurrentLocale();
+  const usesUmami = Boolean(ACTIVE_BRAND.umamiWebsiteId);
+  const hasWhatsappJoin = ACTIVE_BRAND.features.whatsappJoin;
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [subject, setSubject] = useState('');
@@ -107,15 +110,21 @@ export function ImpressumSection() {
                   <strong class="text-wcsNavy-900 dark:text-slate-200">
                     {t('imprint.privacyFormsLabel', locale)}
                   </strong>{' '}
-                  {t('imprint.privacyFormsBody', locale)}
+                  {hasWhatsappJoin
+                    ? t('imprint.privacyFormsBody', locale)
+                    : t('imprint.privacyFormsBodyNoWhatsApp', locale)}
                 </p>
                 <p>
                   <strong class="text-wcsNavy-900 dark:text-slate-200">
-                    {t('imprint.privacyUmamiLabel', locale)}
+                    {usesUmami
+                      ? t('imprint.privacyUmamiLabel', locale)
+                      : t('imprint.privacyCloudflareLabel', locale)}
                   </strong>{' '}
                   {t('imprint.privacyUmamiBodyPre', locale)}
-                  <em>Umami Analytics</em>
-                  {t('imprint.privacyUmamiBodyMid', locale)}
+                  <em>{usesUmami ? 'Umami Analytics' : 'Cloudflare Web Analytics'}</em>
+                  {usesUmami
+                    ? t('imprint.privacyUmamiBodyMid', locale)
+                    : t('imprint.privacyCloudflareBodyMid', locale)}
                   <strong>{t('imprint.privacyUmamiNoCookies', locale)}</strong>
                   {t('imprint.privacyUmamiBodyPost', locale)}
                 </p>

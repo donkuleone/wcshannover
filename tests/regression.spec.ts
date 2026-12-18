@@ -711,6 +711,37 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await expect(page.locator('#timeline-recurring-toggle')).toHaveCount(0);
     await expect(page.locator('#planner-home-city')).toBeVisible();
     await expect(page.locator('#planner-city-filter')).toBeVisible();
+    await expect(page.locator('#planner-club-filter')).toBeVisible();
+    await expect(page.locator('#planner-club-filter')).toHaveAttribute('role', 'combobox');
+
+    // Veranstalter-Combobox: öffnen, Suchfeld nutzen, Option wählen und wieder zurücksetzen
+    await page.locator('#planner-club-filter').click();
+    await expect(page.locator('#planner-club-filter-search')).toBeVisible();
+    const clubOptionsBefore = await page
+      .locator('#planner-club-filter-listbox [role="option"]')
+      .count();
+    expect(clubOptionsBefore).toBeGreaterThan(1);
+    const firstClubName = await page
+      .locator('#planner-club-filter-listbox [role="option"]:not([data-option-value="all"])')
+      .first()
+      .getAttribute('data-option-value');
+    if (firstClubName) {
+      await page.locator('#planner-club-filter-search').fill(firstClubName.slice(0, 6));
+      const filteredClubOption = page.locator(
+        `#planner-club-filter-listbox [data-option-value="${firstClubName.replace(/"/g, '\\"')}"]`,
+      );
+      await expect(filteredClubOption).toBeVisible();
+      await filteredClubOption.click();
+      await expect(page.locator('#planner-club-filter')).toHaveAttribute(
+        'data-value',
+        firstClubName,
+      );
+      await page.locator('#planner-club-filter').click();
+      await page.locator('#planner-club-filter-listbox [data-option-value="all"]').click();
+      await expect(page.locator('#planner-club-filter')).toHaveAttribute('data-value', 'all');
+    } else {
+      await page.keyboard.press('Escape');
+    }
 
     // Mehrfachauswahl im Kategoriefilter: Default Keine Kurse -> Partys -> Partys+Kurse -> Partys -> Alle -> Keine Kurse
     const catPartyBtn = page.locator('#planner-category-control [data-planner-category="party"]');

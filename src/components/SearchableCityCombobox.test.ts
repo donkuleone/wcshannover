@@ -39,4 +39,19 @@ describe('filterComboboxOptions', () => {
     const res3 = filterComboboxOptions(SAMPLE, 'atla');
     expect(res3.map((o) => o.key)).toEqual(['atlanta']);
   });
+
+  it('matches multi-word organizer names umlaut-tolerantly', () => {
+    const clubs: ComboboxOption[] = [
+      { key: 'Dance Dates', label: 'Dance Dates' },
+      { key: 'TanzCentrum Kressler', label: 'TanzCentrum Kressler' },
+      { key: 'TSV Krähenwinkel/Kaltenweide', label: 'TSV Krähenwinkel/Kaltenweide' },
+    ];
+    expect(filterComboboxOptions(clubs, 'kress').map((o) => o.key)).toEqual([
+      'TanzCentrum Kressler',
+    ]);
+    expect(filterComboboxOptions(clubs, 'kraehen').map((o) => o.key)).toEqual([
+      'TSV Krähenwinkel/Kaltenweide',
+    ]);
+    expect(filterComboboxOptions(clubs, 'dance').map((o) => o.key)).toEqual(['Dance Dates']);
+  });
 });

@@ -17,7 +17,7 @@ import {
   type PlannerWsdcScope,
 } from '../lib/plannerFilter.ts';
 import type { WcsEvent } from '../lib/types.ts';
-import { SearchableCityCombobox } from './SearchableCityCombobox.tsx';
+import { SearchableCityCombobox, type ComboboxOption } from './SearchableCityCombobox.tsx';
 
 interface PlannerFilterBarProps {
   events: readonly WcsEvent[];
@@ -115,6 +115,10 @@ export function PlannerFilterBar({
   const homeCityOptions = useMemo(() => getPlannerHomeCityOptions(events), [events]);
   const cityOptions = useMemo(() => getPlannerCityOptions(events, state), [events, state]);
   const clubOptions = useMemo(() => getPlannerClubOptions(events, state), [events, state]);
+  const clubComboboxOptions = useMemo<ComboboxOption[]>(
+    () => clubOptions.map((club) => ({ key: club, label: club })),
+    [clubOptions],
+  );
 
   const handleLocateMe = () => {
     if (typeof navigator === 'undefined' || !navigator.geolocation || homeCityOptions.length === 0) {
@@ -467,28 +471,28 @@ export function PlannerFilterBar({
           </select>
         </div>
 
-        {/* Veranstalter-Dropdown */}
+        {/* Durchsuchbare Veranstalter-Combobox */}
         <div class="lg:col-span-3">
           <label for="planner-club-filter" class="sr-only">
             Veranstalter filtern
           </label>
-          <select
+          <SearchableCityCombobox
             id="planner-club-filter"
+            ariaLabel="Veranstalter filtern"
             value={state.club}
-            onChange={(e) => {
-              const val = (e.currentTarget as HTMLSelectElement).value;
+            options={clubComboboxOptions}
+            allOption={{
+              key: 'all',
+              label: `Alle Veranstalter${!loading ? ` (${clubOptions.length})` : ''}`,
+            }}
+            searchPlaceholder="Veranstalter suchen..."
+            emptyText="Kein passender Veranstalter gefunden."
+            fullWidth
+            onChange={(val) => {
               onUpdateState({ club: val });
               trackUmamiEvent('Planer: Veranstalter', { anbieter: val });
             }}
-            class="w-full rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 px-3 py-2 text-xs font-semibold text-wcsNavy-900 dark:text-slate-100 focus:outline-none focus:border-wcsPink-500"
-          >
-            <option value="all">Alle Veranstalter</option>
-            {clubOptions.map((club) => (
-              <option key={club} value={club}>
-                {club}
-              </option>
-            ))}
-          </select>
+          />
         </div>
 
         {/* Suche + Reset */}

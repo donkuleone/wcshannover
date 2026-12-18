@@ -87,6 +87,8 @@ export function ImpressumSection() {
                   Passweg 3
                   <br />
                   30659 Hannover
+                  <br />
+                  {t('imprint.country', locale)}
                 </p>
               </div>
 

@@ -726,6 +726,7 @@ const DE_DICT = {
   'imprint.heading': 'Impressum & Kontakt',
   'imprint.legalTitle':
     'Angaben & redaktionell Verantwortlicher gemäß § 5 DDG und § 18 Abs. 2 MStV',
+  'imprint.country': 'Deutschland',
   'imprint.liabilityTitle': 'Haftung für Veranstaltungsinhalte & Links',
   'imprint.liabilityBody':
     'Alle Termine, Kurse und Workshops werden sorgfältig aus öffentlichen Vereins-, Tanzschul- und Community-Ankündigungen zusammengetragen. Alle Angaben erfolgen ohne Gewähr – verbindlich sind stets die Informationen auf den verlinkten Seiten der jeweiligen Veranstalter.',
@@ -1165,6 +1166,7 @@ const EN_DICT: Record<TranslationKey, string> = {
   'imprint.heading': 'Imprint & Contact',
   'imprint.legalTitle':
     'Legal notice & editorial responsibility pursuant to § 5 DDG and § 18 (2) MStV (Germany)',
+  'imprint.country': 'Germany',
   'imprint.liabilityTitle': 'Liability for event listings & external links',
   'imprint.liabilityBody':
     'All events, classes, and workshops are curated carefully from public club, dance school, and community announcements. All details are provided without guarantee – the official organizer pages linked on each listing are always binding.',

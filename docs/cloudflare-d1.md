@@ -18,14 +18,14 @@ Dieser Branch (`feat/cloudflare-d1-hybrid`) bereitet die **Cloudflare-D1-Integra
 | `functions/api/events.ts` | `GET /api/events` (Filter: `region`, `kategorie`, `country`/`land`, `wsdc`, `pro`, `q`, `limit`, `offset`) |
 | `functions/api/events/[id].ts` | `GET /api/events/:id` |
 | `functions/api/health.ts` | `GET /api/health` (`eventCount` + `sync_meta`) |
-| `wrangler.toml` | Vorlage für das Cloudflare-Pages-D1-Binding `DB` |
+| `wrangler.toml.example` | Vorlage für das Cloudflare-Pages-D1-Binding `DB` (bei Bedarf als `wrangler.toml` mit echter UUID nutzen) |
 | `.github/workflows/sync-events.yml` | Optionaler Sync-Step (überspringt sauber, solange `CLOUDFLARE_D1_DATABASE_ID` nicht gesetzt ist) |
 
 ## Einmalige Einrichtung bei Cloudflare (0 €)
 
 1. Im Cloudflare-Dashboard unter **Storage & Databases → D1** eine neue Datenbank anlegen (z. B. `sugarpush-events`).
 2. Sicherstellen, dass dein bestehendes `CLOUDFLARE_API_TOKEN` die Berechtigung **D1 → Edit** besitzt.
-3. Die neue `database_id` als GitHub Repository Secret **`CLOUDFLARE_D1_DATABASE_ID`** hinterlegen (und optional in `wrangler.toml` ersetzen).
+3. Die neue `database_id` als GitHub Repository Secret **`CLOUDFLARE_D1_DATABASE_ID`** hinterlegen (und optional in einer lokalen `wrangler.toml` statt `wrangler.toml.example`).
 4. Im Cloudflare-Pages-Projekt von `sugarpush.dance` unter **Settings → Functions → D1 database bindings** das Binding **`DB`** auf `sugarpush-events` setzen.
 5. Schema einmalig anwenden:
    ```bash

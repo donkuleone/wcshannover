@@ -1,0 +1,100 @@
+/**
+ * POST /api/submit
+ * Öffentlicher Formular-Endpunkt für Cloudflare D1 (Phase 4):
+ * - Event-Meldungen (ohne action / action="event_submit") → Tabelle `submissions` (status='pending')
+ * - WhatsApp-Beitritt (action="whatsapp_join") → Tabelle `whatsapp_requests` (status='offen')
+ *
+ * Hinweis: Kein stiller Fallback bei Fehlern – liefert bei Problemen klare HTTP-Fehlercodes.
+ */
+import { getCorsHeaders } from '../../src/lib/d1.ts';
+import {
+  validateEventSubmissionPayload,
+  validateWhatsappRequestPayload,
+} from '../../src/lib/d1Submit.ts';
+import {
+  jsonResponse,
+  missingDbResponse,
+  type PagesFunctionContext,
+} from './_types.ts';
+
+const MAX_BODY_BYTES = 16_384;
+
+const SUBMIT_CORS = (origin: string | null) => ({
+  ...getCorsHeaders(origin),
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+});
+
+export function onRequestOptions(context: PagesFunctionContext): Response {
+  return new Response(null, { status: 204, headers: SUBMIT_CORS(context.request.headers.get('Origin')) });
+}
+
+export async function onRequestPost(context: PagesFunctionContext): Promise<Response> {
+  const corsHeaders = SUBMIT_CORS(context.request.headers.get('Origin'));
+  const db = context.env.DB;
+  if (!db) return missingDbResponse(corsHeaders);
+
+  const rawText = await context.request.text();
+  if (new TextEncoder().encode(rawText).length > MAX_BODY_BYTES) {
+    return jsonResponse(
+      { ok: false, error: 'Die Eingabe ist insgesamt zu lang. Bitte kürze deine Angaben.' },
+      413,
+      corsHeaders,
+    );
+  }
+
+  let body: Record<string, unknown>;
+  try {
+    body = JSON.parse(rawText) as Record<string, unknown>;
+  } catch {
+    return jsonResponse({ ok: false, error: 'Ungültiges JSON im Request-Body.' }, 400, corsHeaders);
+  }
+
+  const action = String(body.action ?? '').trim();
+
+  try {
+    if (action === 'whatsapp_join') {
+      const validated = validateWhatsappRequestPayload(body);
+      if (!validated.ok) {
+        return jsonResponse({ ok: false, error: validated.error }, 400, corsHeaders);
+      }
+      const { id, name, phone, clubLevel, note } = validated.data;
+      await db
+        .prepare(
+          "INSERT INTO whatsapp_requests (id, status, name, phone, club_level, note) VALUES (?, 'offen', ?, ?, ?, ?);",
+        )
+        .bind(id, name, phone, clubLevel, note)
+        .run();
+
+      return jsonResponse({ ok: true, id, target: 'whatsapp_requests' }, 201, corsHeaders, 'no-store');
+    }
+
+    if (action === '' || action === 'event_submit') {
+      const validated = validateEventSubmissionPayload(body);
+      if (!validated.ok) {
+        return jsonResponse({ ok: false, error: validated.error }, 400, corsHeaders);
+      }
+      const { id, titel, datum, endDatum, ort, veranstalter, payload } = validated.data;
+      await db
+        .prepare(
+          "INSERT INTO submissions (id, status, titel, datum, end_datum, ort, veranstalter, payload_json) VALUES (?, 'pending', ?, ?, ?, ?, ?, ?);",
+        )
+        .bind(id, titel, datum, endDatum, ort, veranstalter, JSON.stringify(payload))
+        .run();
+
+      return jsonResponse({ ok: true, id, target: 'submissions' }, 201, corsHeaders, 'no-store');
+    }
+
+    return jsonResponse(
+      { ok: false, error: `Unbekannte Formular-Aktion: "${action}".` },
+      400,
+      corsHeaders,
+    );
+  } catch (err) {
+    return jsonResponse(
+      { ok: false, error: err instanceof Error ? err.message : 'Fehler beim Speichern in D1.' },
+      500,
+      corsHeaders,
+    );
+  }
+}

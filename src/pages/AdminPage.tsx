@@ -2,10 +2,11 @@ import { useCallback, useEffect, useState } from 'preact/hooks';
 import { Footer } from '../components/Footer.tsx';
 import { Header } from '../components/Header.tsx';
 import type { AdminOverviewPayload, SubmissionRecord } from '../lib/d1Admin.ts';
+import type { WhatsappRequestRecord, WhatsappRequestStatus } from '../lib/d1Submit.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
 import type { WcsEvent } from '../lib/types.ts';
 
-type AdminTab = 'submissions' | 'events';
+type AdminTab = 'submissions' | 'whatsapp' | 'events';
 
 interface EventFormState {
   id: string;
@@ -62,6 +63,7 @@ export function AdminPage() {
 
   const [submissions, setSubmissions] = useState<SubmissionRecord[]>([]);
   const [reviewNotes, setReviewNotes] = useState<Record<string, string>>({});
+  const [whatsappRequests, setWhatsappRequests] = useState<WhatsappRequestRecord[]>([]);
 
   const [eventsQuery, setEventsQuery] = useState('');
   const [events, setEvents] = useState<WcsEvent[]>([]);
@@ -82,10 +84,16 @@ export function AdminPage() {
     try {
       const ov = await fetchAdminJson<AdminOverviewPayload>('/api/admin/overview');
       setOverview(ov);
-      const subs = await fetchAdminJson<{ ok: true; submissions: SubmissionRecord[] }>(
-        '/api/admin/submissions?status=pending',
-      );
+      const [subs, wa] = await Promise.all([
+        fetchAdminJson<{ ok: true; submissions: SubmissionRecord[] }>(
+          '/api/admin/submissions?status=pending',
+        ),
+        fetchAdminJson<{ ok: true; requests: WhatsappRequestRecord[] }>(
+          '/api/admin/whatsapp?status=all',
+        ),
+      ]);
       setSubmissions(subs.submissions || []);
+      setWhatsappRequests(wa.requests || []);
     } catch (err) {
       const status = (err as { status?: number }).status;
       if (status === 401) {
@@ -153,6 +161,28 @@ export function AdminPage() {
         err instanceof Error
           ? `Aktion fehlgeschlagen – bitte erneut versuchen: ${err.message}`
           : 'Aktion fehlgeschlagen – bitte erneut versuchen.',
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleWhatsappStatus = async (id: string, status: WhatsappRequestStatus) => {
+    setSaving(true);
+    setErrorMsg(null);
+    setFeedbackMsg(null);
+    try {
+      await fetchAdminJson<{ ok: true }>('/api/admin/whatsapp', {
+        method: 'POST',
+        body: JSON.stringify({ id, status }),
+      });
+      setFeedbackMsg(`WhatsApp-Anfrage auf „${status}“ gesetzt (${id}).`);
+      await loadOverviewAndQueue();
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? `Status-Update fehlgeschlagen – bitte erneut versuchen: ${err.message}`
+          : 'Status-Update fehlgeschlagen – bitte erneut versuchen.',
       );
     } finally {
       setSaving(false);
@@ -318,6 +348,17 @@ export function AdminPage() {
               </button>
               <button
                 type="button"
+                onClick={() => setActiveTab('whatsapp')}
+                class={`px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
+                  activeTab === 'whatsapp'
+                    ? 'bg-wcsPink-500 text-white'
+                    : 'bg-wcsNavy-50 dark:bg-wcsNavy-800 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700'
+                }`}
+              >
+                WhatsApp-Anfragen ({overview.openWhatsappRequests})
+              </button>
+              <button
+                type="button"
                 onClick={() => setActiveTab('events')}
                 class={`px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
                   activeTab === 'events'
@@ -328,6 +369,50 @@ export function AdminPage() {
                 Events verwalten ({overview.eventCount})
               </button>
             </div>
+
+            {activeTab === 'whatsapp' && (
+              <section class="space-y-3">
+                {whatsappRequests.length === 0 ? (
+                  <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 p-8 text-center text-sm text-wcsNavy-600 dark:text-slate-400">
+                    Aktuell keine WhatsApp-Beitrittsanfragen in Cloudflare D1.
+                  </div>
+                ) : (
+                  whatsappRequests.map((req) => (
+                    <article
+                      key={req.id}
+                      class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 p-5 flex flex-wrap items-start justify-between gap-4"
+                    >
+                      <div class="space-y-1">
+                        <h3 class="text-base font-bold text-wcsNavy-900 dark:text-white">{req.name}</h3>
+                        <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
+                          {req.phone} · {req.clubLevel || 'ohne Verein/Level'} · Status: <strong>{req.status}</strong>
+                        </p>
+                        {req.note && (
+                          <p class="text-xs text-wcsNavy-700 dark:text-slate-300 pt-1">{req.note}</p>
+                        )}
+                      </div>
+                      <div class="flex flex-wrap gap-2">
+                        {(['offen', 'eingeladen', 'erledigt'] as const).map((status) => (
+                          <button
+                            key={status}
+                            type="button"
+                            disabled={saving || req.status === status}
+                            onClick={() => handleWhatsappStatus(req.id, status)}
+                            class={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors disabled:opacity-50 ${
+                              req.status === status
+                                ? 'bg-wcsPink-500 text-white'
+                                : 'bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500'
+                            }`}
+                          >
+                            {status}
+                          </button>
+                        ))}
+                      </div>
+                    </article>
+                  ))
+                )}
+              </section>
+            )}
 
             {activeTab === 'submissions' && (
               <section class="space-y-4">

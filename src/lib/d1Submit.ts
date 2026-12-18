@@ -1,0 +1,166 @@
+/**
+ * Validierung und Normalisierung für öffentliche Formular-Einreichungen nach Cloudflare D1
+ * (Phase 4: Event melden → submissions, WhatsApp-Beitritt → whatsapp_requests).
+ */
+
+export const ALLOWED_WHATSAPP_STATUSES = new Set(['offen', 'eingeladen', 'erledigt']);
+export type WhatsappRequestStatus = 'offen' | 'eingeladen' | 'erledigt';
+
+export interface WhatsappRequestRecord {
+  id: string;
+  status: WhatsappRequestStatus;
+  name: string;
+  phone: string;
+  clubLevel: string;
+  note: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface NormalizedEventSubmission {
+  id: string;
+  titel: string;
+  datum: string;
+  endDatum: string;
+  ort: string;
+  veranstalter: string;
+  payload: Record<string, unknown>;
+}
+
+export interface NormalizedWhatsappRequest {
+  id: string;
+  name: string;
+  phone: string;
+  clubLevel: string;
+  note: string;
+}
+
+function cleanSingle(value: unknown, maxLen: number): string {
+  return String(value ?? '')
+    .replace(/[\r\n\t]+/g, ' ')
+    .trim()
+    .slice(0, maxLen);
+}
+
+function cleanMulti(value: unknown, maxLen: number): string {
+  return String(value ?? '')
+    .replace(/\r\n?/g, '\n')
+    .trim()
+    .slice(0, maxLen);
+}
+
+export function generateSubmissionId(prefix: 'sub' | 'wa'): string {
+  const ts = Date.now().toString(36);
+  const rand = Math.random().toString(36).slice(2, 7);
+  return `${prefix}-${ts}-${rand}`;
+}
+
+export function validateWhatsappStatus(value: unknown): WhatsappRequestStatus | null {
+  const normalized = String(value ?? '').trim().toLowerCase();
+  if (normalized === 'offen' || normalized === 'eingeladen' || normalized === 'erledigt') {
+    return normalized;
+  }
+  return null;
+}
+
+export function validateEventSubmissionPayload(
+  raw: Record<string, unknown>,
+): { ok: true; data: NormalizedEventSubmission } | { ok: false; error: string } {
+  const titel = cleanSingle(raw.title ?? raw.titel, 120);
+  if (!titel) {
+    return { ok: false, error: 'Bitte gib einen Veranstaltungstitel an.' };
+  }
+
+  const datum = cleanSingle(raw.date ?? raw.datum, 20);
+  if (datum && !/^\d{4}-\d{2}-\d{2}$/.test(datum)) {
+    return { ok: false, error: 'Ungültiges Datumsformat (erwartet YYYY-MM-DD).' };
+  }
+
+  const endDatum = cleanSingle(raw.endDate ?? raw.endDatum, 20);
+  if (endDatum && !/^\d{4}-\d{2}-\d{2}$/.test(endDatum)) {
+    return { ok: false, error: 'Ungültiges Enddatum (erwartet YYYY-MM-DD).' };
+  }
+
+  const veranstalter = cleanSingle(raw.club ?? raw.veranstalter, 100);
+  const ort = cleanSingle(raw.location ?? raw.ort, 180);
+  const city = cleanSingle(raw.city ?? raw.region, 60);
+  const regionLabel = cleanSingle(raw.regionLabel, 100);
+  const uhrzeit = cleanSingle(raw.schedule ?? raw.uhrzeit, 80);
+  const preis = cleanSingle(raw.price ?? raw.preis, 80);
+  const trainer = cleanSingle(raw.trainers ?? raw.trainer, 120);
+  const website = cleanSingle(raw.website, 500);
+  const anmeldung = cleanSingle(raw.registration ?? raw.anmeldung, 500);
+  const quelle = cleanSingle(raw.url ?? raw.quelle, 500);
+  const beschreibung = cleanMulti(raw.description ?? raw.beschreibung, 500);
+  const level = cleanSingle(raw.level, 80);
+
+  const payload: Record<string, unknown> = {
+    titel,
+    datum,
+    endDatum,
+    uhrzeit,
+    kategorie: String(raw.kategorie ?? 'sonstiges').trim().toLowerCase() || 'sonstiges',
+    region: city,
+    regionLabel,
+    ort,
+    veranstalter,
+    preis,
+    trainer,
+    website,
+    anmeldung,
+    quelle: quelle && quelle !== website && quelle !== anmeldung ? quelle : '',
+    beschreibung,
+    level,
+  };
+
+  return {
+    ok: true,
+    data: {
+      id: generateSubmissionId('sub'),
+      titel,
+      datum,
+      endDatum,
+      ort,
+      veranstalter,
+      payload,
+    },
+  };
+}
+
+export function validateWhatsappRequestPayload(
+  raw: Record<string, unknown>,
+): { ok: true; data: NormalizedWhatsappRequest } | { ok: false; error: string } {
+  const name = cleanSingle(raw.name, 80);
+  const phone = cleanSingle(raw.phone, 30);
+  if (!name) {
+    return { ok: false, error: 'Bitte gib deinen Namen an.' };
+  }
+  if (!phone || phone.replace(/\D/g, '').length < 6) {
+    return { ok: false, error: 'Bitte gib eine gültige Mobilnummer an.' };
+  }
+
+  return {
+    ok: true,
+    data: {
+      id: generateSubmissionId('wa'),
+      name,
+      phone,
+      clubLevel: cleanSingle(raw.club ?? raw.clubLevel, 120),
+      note: cleanMulti(raw.note, 500),
+    },
+  };
+}
+
+export function parseWhatsappRequestRow(row: Record<string, unknown>): WhatsappRequestRecord {
+  const status = validateWhatsappStatus(row.status) || 'offen';
+  return {
+    id: String(row.id || ''),
+    status,
+    name: String(row.name || ''),
+    phone: String(row.phone || ''),
+    clubLevel: String(row.club_level || ''),
+    note: String(row.note || ''),
+    createdAt: String(row.created_at || ''),
+    updatedAt: String(row.updated_at || ''),
+  };
+}

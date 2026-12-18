@@ -33,27 +33,27 @@ interface YearTimelineProps {
 
 const CATEGORY_META: Record<
   EventCategory,
-  { badgeClass: string; borderClass: string }
+  { badgeClass: string; accentClass: string }
 > = {
   party: {
     badgeClass: 'bg-wcsPink-500 text-white',
-    borderClass: 'border-l-wcsPink-500 dark:border-l-wcsPink-500',
+    accentClass: 'bg-wcsPink-500 dark:bg-wcsPink-500',
   },
   kurs: {
     badgeClass: 'bg-sky-500 text-white',
-    borderClass: 'border-l-sky-500 dark:border-l-sky-500',
+    accentClass: 'bg-sky-500 dark:bg-sky-500',
   },
   workshop: {
     badgeClass: 'bg-amber-500 text-white',
-    borderClass: 'border-l-amber-500 dark:border-l-amber-500',
+    accentClass: 'bg-amber-500 dark:bg-amber-500',
   },
   festival: {
     badgeClass: 'bg-indigo-600 text-white',
-    borderClass: 'border-l-indigo-600 dark:border-l-indigo-500',
+    accentClass: 'bg-indigo-600 dark:bg-indigo-500',
   },
   sonstiges: {
     badgeClass: 'bg-emerald-500 text-white',
-    borderClass: 'border-l-emerald-500 dark:border-l-emerald-500',
+    accentClass: 'bg-emerald-500 dark:bg-emerald-500',
   },
 };
 
@@ -76,20 +76,20 @@ function getTimelineEventVisual(
 ): {
   label: string;
   badgeClass: string;
-  borderClass: string;
+  accentClass: string;
 } {
   if (ev.wsdc) {
     return {
       label: '★ WSDC',
       badgeClass: 'bg-violet-600 text-white',
-      borderClass: 'border-l-violet-600 dark:border-l-violet-500',
+      accentClass: 'bg-violet-600 dark:bg-violet-500',
     };
   }
   if (isProEvent(ev)) {
     return {
       label: t('card.badge.pro', locale),
       badgeClass: 'bg-teal-600 text-white',
-      borderClass: 'border-l-teal-600 dark:border-l-teal-500',
+      accentClass: 'bg-teal-600 dark:bg-teal-500',
     };
   }
   const style = CATEGORY_META[ev.kategorie] ?? CATEGORY_META.sonstiges;
@@ -629,8 +629,12 @@ export function YearTimeline({
                         data-timeline-conflict={conflict ? 'true' : 'false'}
                         onMouseEnter={() => onHoverEvent?.(sourceEvent.id)}
                         onMouseLeave={() => onHoverEvent?.(null)}
-                        class={`rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/95 border border-wcsNavy-200 dark:border-slate-700/80 border-l-4 ${visual.borderClass} px-3.5 sm:px-4 py-3 shadow-xs hover:border-wcsPink-500/40 transition-colors`}
+                        class="relative overflow-hidden rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/95 border border-wcsNavy-200 dark:border-slate-700/80 pl-4 pr-3.5 sm:pl-[19px] sm:pr-4 py-3 shadow-xs hover:border-wcsPink-500/40 transition-colors"
                       >
+                        <span
+                          aria-hidden="true"
+                          class={`pointer-events-none absolute inset-y-0 left-0 w-1 ${visual.accentClass}`}
+                        />
                         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
                           {/* Linker Block: Datum + Inhalt */}
                           <div class="flex items-start gap-3 sm:gap-4 min-w-0 flex-1">

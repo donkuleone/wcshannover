@@ -538,7 +538,7 @@ export function YearTimeline({
                             <div class="min-w-0 flex-1 space-y-1">
                               <div class="flex flex-wrap items-center gap-1.5">
                                 <span
-                                  class={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold ${visual.badgeClass}`}
+                                  class={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 whitespace-nowrap ${visual.badgeClass}`}
                                 >
                                   {visual.label}
                                 </span>
@@ -546,15 +546,25 @@ export function YearTimeline({
                                 {occurrenceLabel && (
                                   <span
                                     data-occurrence-label="true"
-                                    class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-wcsNavy-150 dark:bg-wcsNavy-900 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700"
+                                    class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap bg-wcsNavy-150 dark:bg-wcsNavy-900 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700"
                                   >
                                     {occurrenceLabel}
                                   </span>
                                 )}
 
                                 {ev.inklParty === 'offen' && (
-                                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-wcsPink-500/12 text-wcsPink-600 dark:text-wcsPink-400 border border-wcsPink-500/25">
+                                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap bg-wcsPink-500/12 text-wcsPink-600 dark:text-wcsPink-400 border border-wcsPink-500/25">
                                     ♪ inkl. offener Party
+                                  </span>
+                                )}
+
+                                {ticketBadge && (
+                                  <span
+                                    data-timeline-ticket-status="true"
+                                    class={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap ${getTicketStatusClasses(ticketBadge.tone)}`}
+                                    title={ticketBadge.fullLabel}
+                                  >
+                                    {ticketBadge.label}
                                   </span>
                                 )}
 
@@ -572,15 +582,6 @@ export function YearTimeline({
                                     </span>
                                   )}
                                 </span>
-
-                                {ticketBadge && (
-                                  <span
-                                    class={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${getTicketStatusClasses(ticketBadge.tone)}`}
-                                    title={ticketBadge.fullLabel}
-                                  >
-                                    {ticketBadge.label}
-                                  </span>
-                                )}
                               </div>
 
                               <h3 class="text-sm sm:text-[15px] font-extrabold text-wcsNavy-900 dark:text-white leading-snug">

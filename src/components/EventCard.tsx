@@ -523,7 +523,7 @@ export function EventCard({
       <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <div class="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
           <span
-            class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold text-white shrink-0"
+            class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold text-white shrink-0 whitespace-nowrap"
             style={{ backgroundColor: badgeColor }}
           >
             {badgeLabel}
@@ -532,7 +532,7 @@ export function EventCard({
             <span
               data-course-occurrence={`${occurrenceIndex}/${occurrenceTotal}`}
               title={`Termin ${occurrenceIndex} von ${occurrenceTotal}${canonicalEvent.wiederholung ? ` (${canonicalEvent.wiederholung})` : ''}`}
-              class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 border bg-sky-500/12 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300 border-sky-500/30"
+              class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap border bg-sky-500/12 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300 border-sky-500/30"
             >
               Termin {occurrenceIndex} von {occurrenceTotal}
             </span>
@@ -541,7 +541,7 @@ export function EventCard({
             <span
               data-course-sessions={String(courseSessionCount)}
               title={`${courseSessionCount} Kurstermine (${canonicalEvent.wiederholung})`}
-              class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 border bg-sky-500/12 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300 border-sky-500/30"
+              class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap border bg-sky-500/12 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300 border-sky-500/30"
             >
               {courseSessionCount} Termine
             </span>
@@ -550,7 +550,7 @@ export function EventCard({
             <span
               data-inkl-party={event.inklParty}
               title={getInklPartyTooltip(event.inklParty)}
-              class={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 border ${
+              class={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap border ${
                 event.inklParty === 'offen'
                   ? 'bg-wcsPink-500/15 text-wcsPink-700 dark:bg-wcsPink-500/20 dark:text-wcsPink-300 border-wcsPink-500/30'
                   : 'bg-indigo-500/10 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300 border-indigo-500/25'
@@ -573,7 +573,7 @@ export function EventCard({
             return (
               <span
                 data-event-ticket-status="true"
-                class={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 border ${toneClass}`}
+                class={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap border ${toneClass}`}
               >
                 {ticketBadge.label}
               </span>

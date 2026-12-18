@@ -1,0 +1,58 @@
+/**
+ * GET /api/health
+ * Liefert Status, Event-Anzahl und sync_meta der Cloudflare-D1-Datenbank.
+ */
+import { getCorsHeaders } from '../../src/lib/d1.ts';
+import {
+  jsonResponse,
+  missingDbResponse,
+  type PagesFunctionContext,
+} from './_types.ts';
+
+export function onRequestOptions(context: PagesFunctionContext): Response {
+  const corsHeaders = getCorsHeaders(context.request.headers.get('Origin'));
+  return new Response(null, { status: 204, headers: corsHeaders });
+}
+
+export async function onRequestGet(context: PagesFunctionContext): Promise<Response> {
+  const corsHeaders = getCorsHeaders(context.request.headers.get('Origin'));
+  const db = context.env.DB;
+  if (!db) return missingDbResponse(corsHeaders);
+
+  try {
+    const [countRow, metaResult] = await Promise.all([
+      db.prepare('SELECT COUNT(*) AS total FROM events;').first<{ total: number }>(),
+      db.prepare('SELECT key, value, updated_at FROM sync_meta;').all<{
+        key: string;
+        value: string;
+        updated_at: string;
+      }>(),
+    ]);
+
+    const meta: Record<string, string> = {};
+    for (const row of metaResult.results || []) {
+      meta[row.key] = row.value;
+    }
+
+    return jsonResponse(
+      {
+        ok: true,
+        source: 'cloudflare-d1',
+        eventCount: Number(countRow?.total ?? 0),
+        meta,
+      },
+      200,
+      corsHeaders,
+      'no-store',
+    );
+  } catch (err) {
+    return jsonResponse(
+      {
+        ok: false,
+        error: err instanceof Error ? err.message : 'Unexpected D1 health error',
+      },
+      500,
+      corsHeaders,
+    );
+  }
+}

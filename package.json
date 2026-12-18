@@ -13,6 +13,8 @@
     "preview": "vite preview",
     "sync": "node scripts/sync-events.mjs",
     "sync:offline": "node scripts/sync-events.mjs --no-geocode",
+    "sync:d1": "node scripts/sync-d1.mjs",
+    "sync:d1:dry": "node scripts/sync-d1.mjs --dry-run",
     "sync:playlist": "node scripts/sync-playlist.mjs",
     "indexnow": "node scripts/submit-indexnow.mjs",
     "indexnow:dry": "node scripts/submit-indexnow.mjs --dry-run",

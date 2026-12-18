@@ -178,6 +178,7 @@ export function App() {
 
   const handledFocusIdRef = useRef<string | null>(null);
   const scrolledFocusIdRef = useRef<string | null>(null);
+  const scrolledInitialHashRef = useRef(false);
 
   useEffect(() => {
     if (!focusedEventId || loading) return;
@@ -239,6 +240,27 @@ export function App() {
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   }, [focusedEventId, loading, filteredEvents]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || loading || focusedEventId) return;
+    if (scrolledInitialHashRef.current) return;
+    scrolledInitialHashRef.current = true;
+
+    const rawHash = window.location.hash;
+    if (!rawHash || rawHash.length < 2) return;
+    let targetId = '';
+    try {
+      targetId = decodeURIComponent(rawHash.slice(1));
+    } catch {
+      return;
+    }
+    const el = document.getElementById(targetId);
+    if (!el) return;
+
+    window.requestAnimationFrame(() => {
+      el.scrollIntoView({ behavior: 'auto', block: 'start' });
+    });
+  }, [loading, focusedEventId]);
 
   const updateFilterState = useCallback((patch: Partial<PlannerFilterState>) => {
     setFilterState((prev) => ({ ...prev, ...patch }));

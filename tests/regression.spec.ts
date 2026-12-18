@@ -961,6 +961,17 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     }));
     expect(netzwerkOverflow.scrollWidth).toBeLessThanOrEqual(netzwerkOverflow.innerWidth);
 
+    // Sprunglink „Seite vorschlagen →“ (/#impressum) muss auch nach dem Event-Laden bei #impressum landen
+    await page.locator('main a[href="/#impressum"]').first().click();
+    await page.waitForURL(/\/#impressum$/);
+    await expect(page.locator('#veranstaltungen article').first()).toBeVisible({ timeout: 10000 });
+    await page.waitForFunction(() => {
+      const el = document.getElementById('impressum');
+      if (!el) return false;
+      const rect = el.getBoundingClientRect();
+      return rect.top >= 0 && rect.top < window.innerHeight * 0.5;
+    });
+
     expect(pageErrors).toEqual([]);
   });
 

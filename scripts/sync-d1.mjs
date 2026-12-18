@@ -20,8 +20,10 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  D1_EVENT_COLUMNS,
   buildSyncSqlScript,
   mapEventToD1Row,
+  toSqlLiteral,
 } from '../src/lib/d1.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -137,19 +139,32 @@ async function main() {
   }
 
   // Idempotenter Sync in kompakten Batches über die D1 HTTP-API:
-  // 1) Alle aktuellen Events per UPSERT schreiben
+  // 1) Alle aktuellen Events per UPSERT schreiben (als Array vollständiger Statements,
+  //    damit mehrzeilige Beschreibungen mit "\n" niemals zerschnitten werden!)
   // 2) Veraltete Zeilen löschen, die nicht mehr in events.json enthalten sind
   // 3) sync_meta aktualisieren
   const activeIds = rows.map((r) => r.id);
-  const lines = sqlScript
-    .split('\n')
-    .filter((line) => line.trim() && !line.startsWith('--') && line.trim() !== 'DELETE FROM events;');
+  const cols = D1_EVENT_COLUMNS.join(', ');
+  const updates = D1_EVENT_COLUMNS.filter((c) => c !== 'id')
+    .map((c) => `${c} = excluded.${c}`)
+    .join(', ');
+
+  const statements = rows.map((row) => {
+    const values = D1_EVENT_COLUMNS.map((c) => toSqlLiteral(row[c])).join(', ');
+    return `INSERT INTO events (${cols}, updated_at) VALUES (${values}, strftime('%Y-%m-%dT%H:%M:%SZ', 'now')) ON CONFLICT(id) DO UPDATE SET ${updates}, updated_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now');`;
+  });
+
+  for (const [key, value] of Object.entries(meta)) {
+    statements.push(
+      `INSERT INTO sync_meta (key, value, updated_at) VALUES (${toSqlLiteral(key)}, ${toSqlLiteral(value)}, strftime('%Y-%m-%dT%H:%M:%SZ', 'now')) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now');`,
+    );
+  }
 
   let sentStatements = 0;
-  for (let i = 0; i < lines.length; i += args.batchSize) {
-    const batchSql = lines.slice(i, i + args.batchSize).join('\n');
-    await executeD1Query({ accountId, databaseId, apiToken, sql: batchSql });
-    sentStatements += lines.slice(i, i + args.batchSize).length;
+  for (let i = 0; i < statements.length; i += args.batchSize) {
+    const batch = statements.slice(i, i + args.batchSize);
+    await executeD1Query({ accountId, databaseId, apiToken, sql: batch.join('\n') });
+    sentStatements += batch.length;
   }
 
   if (activeIds.length > 0) {

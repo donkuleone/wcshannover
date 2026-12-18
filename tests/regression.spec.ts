@@ -2067,4 +2067,52 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       0,
     );
   });
+
+  test('Hauptseite Timeline: Klick auf Karte fokussiert Pin ohne Liste zu verschieben', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 950 });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+
+    const timelineTab = page.locator('#desktop-tab-timeline');
+    await expect(timelineTab).toBeVisible({ timeout: 10_000 });
+    await timelineTab.click();
+    await expect(page.locator('#wsdc-pro-timeline')).toBeVisible({ timeout: 10_000 });
+
+    const items = page.locator('#wsdc-pro-timeline [data-timeline-event-id]');
+    await expect(items.first()).toBeVisible({ timeout: 10_000 });
+    const count = await items.count();
+    const targetIndex = Math.min(4, Math.max(0, count - 1));
+    const targetItem = items.nth(targetIndex);
+    const mapBtn = targetItem.getByRole('button', { name: 'Karte', exact: true });
+    await expect(mapBtn).toBeVisible();
+
+    // Ziel-Event in den sichtbaren Bereich scrollen (typische Nutzer-Position weiter unten in der Timeline)
+    await targetItem.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(100);
+
+    const before = await targetItem.evaluate((el) => ({
+      scrollY: window.scrollY,
+      top: el.getBoundingClientRect().top,
+    }));
+
+    await mapBtn.click();
+
+    // Pin auf der Karte wird fokussiert/gepulst
+    await expect(page.locator('#events-map-container .wcs-map-pin.wcs-map-pin-pulse')).toHaveCount(
+      1,
+      { timeout: 5_000 },
+    );
+
+    // Kurz warten, um sicherzustellen, dass kein verzögerter Smooth-Scroll die Liste verschiebt
+    await page.waitForTimeout(350);
+
+    const after = await targetItem.evaluate((el) => ({
+      scrollY: window.scrollY,
+      top: el.getBoundingClientRect().top,
+    }));
+
+    expect(Math.abs(after.scrollY - before.scrollY)).toBeLessThanOrEqual(2);
+    expect(Math.abs(after.top - before.top)).toBeLessThanOrEqual(2);
+  });
 });

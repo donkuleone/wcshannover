@@ -310,9 +310,17 @@ export function App() {
     setMobileView('map');
     setSidebarTab('map');
     setMapFocusRequest((prev) => ({ event: ev, nonce: (prev?.nonce ?? 0) + 1 }));
-    const mapCard = document.getElementById('event-karte');
-    if (mapCard) {
-      mapCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    // Auf Desktop (lg+) ist die Karte in der linken Sticky-Spalte direkt neben Liste/Timeline sichtbar.
+    // Ein Seiten-Scroll würde dort die Liste unter dem Mauszeiger verschieben; nur auf Mobil (< lg) zur Karte scrollen.
+    const isDesktop =
+      typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches;
+    if (!isDesktop) {
+      window.requestAnimationFrame(() => {
+        document.getElementById('event-karte')?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'center',
+        });
+      });
     }
   }, []);
 

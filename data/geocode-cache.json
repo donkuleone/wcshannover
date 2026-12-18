@@ -11,6 +11,12 @@
     "query": "Adalbertsteinweg 208, 52066 Aachen",
     "updatedAt": "2026-12-18"
   },
+  "aarhus|skovvangskolen, skovvangsvej 150, 8200 aarhus n": {
+    "lat": 56.175534,
+    "lng": 10.208733,
+    "query": "Skovvangsvej 150, 8200 Aarhus N, Aarhus (DK)",
+    "updatedAt": "2026-12-18"
+  },
   "ahrensburg|edvardsson die tanzschule, am alten markt 14, 22926 ahrensburg": {
     "lat": 53.676979,
     "lng": 10.239687,

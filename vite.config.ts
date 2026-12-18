@@ -284,6 +284,48 @@ function applyBrandHtmlTransform(): Plugin {
       );
       next = next.replace(/<link rel="apple-touch-icon"[^>]*>\s*/i, '');
 
+      // Sugar Push Root-Tausch: EN auf /, DE auf /de/, x-default auf EN-Root
+      const sugarPushRouteMap: Array<{ deOld: string; enOld: string; deNew: string; enNew: string }> = [
+        { deOld: '/', enOld: '/en/', deNew: '/de/', enNew: '/' },
+        { deOld: '/planer/', enOld: '/en/planner/', deNew: '/de/planer/', enNew: '/planner/' },
+        { deOld: '/events/', enOld: '/en/events/', deNew: '/de/events/', enNew: '/events/' },
+        { deOld: '/kalender/', enOld: '/en/calendar/', deNew: '/de/kalender/', enNew: '/calendar/' },
+        { deOld: '/karte/', enOld: '/en/map/', deNew: '/de/karte/', enNew: '/map/' },
+        { deOld: '/wsdc/', enOld: '/en/wsdc/', deNew: '/de/wsdc/', enNew: '/wsdc/' },
+        { deOld: '/bpm/', enOld: '/en/bpm/', deNew: '/de/bpm/', enNew: '/bpm/' },
+        { deOld: '/netzwerk/', enOld: '/en/network/', deNew: '/de/netzwerk/', enNew: '/network/' },
+      ];
+      for (const mapping of sugarPushRouteMap) {
+        const deOldUrl = `https://sugarpush.dance${mapping.deOld}`;
+        const enOldUrl = `https://sugarpush.dance${mapping.enOld}`;
+        const deNewUrl = `https://sugarpush.dance${mapping.deNew}`;
+        const enNewUrl = `https://sugarpush.dance${mapping.enNew}`;
+        next = next
+          .replace(
+            new RegExp(`hreflang="de" href="${deOldUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`, 'g'),
+            `hreflang="de" href="${deNewUrl}"`,
+          )
+          .replace(
+            new RegExp(`hreflang="en" href="${enOldUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`, 'g'),
+            `hreflang="en" href="${enNewUrl}"`,
+          )
+          .replace(
+            new RegExp(`hreflang="x-default" href="${deOldUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`, 'g'),
+            `hreflang="x-default" href="${enNewUrl}"`,
+          );
+        const targetCanonical = isEn ? enNewUrl : deNewUrl;
+        const oldCanonical = isEn ? enOldUrl : deOldUrl;
+        next = next
+          .replace(
+            new RegExp(`<link rel="canonical" href="${oldCanonical.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`, 'g'),
+            `<link rel="canonical" href="${targetCanonical}"`,
+          )
+          .replace(
+            new RegExp(`<meta property="og:url" content="${oldCanonical.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`, 'g'),
+            `<meta property="og:url" content="${targetCanonical}"`,
+          );
+      }
+
       if (!ACTIVE_BRAND.umamiWebsiteId) {
         next = next.replace(/<script defer src="https:\/\/cloud\.umami\.is\/script\.js"[^>]*><\/script>\s*/i, '');
       } else {
@@ -335,6 +377,87 @@ function applyBrandHtmlTransform(): Plugin {
 }
 
 /**
+ * Verschiebt im Sugar-Push-Build die gebauten HTML-Seiten sauber auf
+ * EN-Root (`/`, `/planner/`, `/map/`, ...) und DE-Unterordner (`/de/`, `/de/planer/`, ...).
+ * Statische Event-Detailseiten unter `events/<slug>/` bleiben unverändert.
+ */
+function relocateSugarPushLocaleRoutes(outDir: string): void {
+  const moves: Array<{ deFrom: string; deTo: string; enFrom: string; enTo: string }> = [
+    { deFrom: 'index.html', deTo: 'de/index.html', enFrom: 'en/index.html', enTo: 'index.html' },
+    {
+      deFrom: 'planer/index.html',
+      deTo: 'de/planer/index.html',
+      enFrom: 'en/planner/index.html',
+      enTo: 'planner/index.html',
+    },
+    {
+      deFrom: 'events/index.html',
+      deTo: 'de/events/index.html',
+      enFrom: 'en/events/index.html',
+      enTo: 'events/index.html',
+    },
+    {
+      deFrom: 'kalender/index.html',
+      deTo: 'de/kalender/index.html',
+      enFrom: 'en/calendar/index.html',
+      enTo: 'calendar/index.html',
+    },
+    {
+      deFrom: 'karte/index.html',
+      deTo: 'de/karte/index.html',
+      enFrom: 'en/map/index.html',
+      enTo: 'map/index.html',
+    },
+    {
+      deFrom: 'wsdc/index.html',
+      deTo: 'de/wsdc/index.html',
+      enFrom: 'en/wsdc/index.html',
+      enTo: 'wsdc/index.html',
+    },
+    {
+      deFrom: 'bpm/index.html',
+      deTo: 'de/bpm/index.html',
+      enFrom: 'en/bpm/index.html',
+      enTo: 'bpm/index.html',
+    },
+    {
+      deFrom: 'netzwerk/index.html',
+      deTo: 'de/netzwerk/index.html',
+      enFrom: 'en/network/index.html',
+      enTo: 'network/index.html',
+    },
+  ];
+
+  // Zuerst alle DE-Dateien nach /de/ kopieren (damit index.html / wsdc/index.html / bpm/index.html / events/index.html nicht überschrieben werden)
+  for (const m of moves) {
+    const src = path.join(outDir, m.deFrom);
+    const dst = path.join(outDir, m.deTo);
+    if (fs.existsSync(src)) {
+      fs.mkdirSync(path.dirname(dst), { recursive: true });
+      fs.copyFileSync(src, dst);
+    }
+  }
+
+  // Danach alle EN-Dateien auf den Root verschieben
+  for (const m of moves) {
+    const src = path.join(outDir, m.enFrom);
+    const dst = path.join(outDir, m.enTo);
+    if (fs.existsSync(src)) {
+      fs.mkdirSync(path.dirname(dst), { recursive: true });
+      fs.copyFileSync(src, dst);
+    }
+  }
+
+  // Alte/doppelte Verzeichnisse aufräumen (events/ bleibt für events/index.html + events/<slug>/)
+  for (const obsoleteDir of ['en', 'planer', 'kalender', 'karte', 'netzwerk']) {
+    const p = path.join(outDir, obsoleteDir);
+    if (fs.existsSync(p)) {
+      fs.rmSync(p, { recursive: true, force: true });
+    }
+  }
+}
+
+/**
  * Kopiert beim Production-Build ausschließlich die Root-Assets des aktiven Brands
  * aus public/brands/<brand>/ in dist/ und entfernt Hannover-Altlasten bei Sugar Push.
  */
@@ -363,6 +486,7 @@ function copyBrandAssets(): Plugin {
       }
 
       if (ACTIVE_BRAND.id === 'sugarpush') {
+        relocateSugarPushLocaleRoutes(OUT_DIR);
         const hannoverOnlyFiles = [
           'CNAME',
           'google0206b896824065dd.html',

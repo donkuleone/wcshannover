@@ -3,15 +3,18 @@ import { formatDateDe, formatEventDateDisplay, getRegistrationLinkLabel } from '
 import { getCategoryLabel, getInklPartyLabel } from './filter.ts';
 import {
   BILINGUAL_ROUTES,
+  detectPreferredBrowserLocale,
   getAlternateLocalePath,
   getCountryName,
   getLocaleFromPath,
   getLocalizedRoute,
+  hasAlternateLocaleRoute,
   t,
   translateLocationDetailTag,
   translateRecurrence,
   translateRegistrationMode,
 } from './i18n.ts';
+import { SUGARPUSH_BRAND_CONFIG } from '../brands/index.ts';
 import { buildSitemapXml } from './seo.ts';
 import { formatTimelineDateBadge, groupTimelineEventsByMonth } from './timeline.ts';
 import {
@@ -165,5 +168,43 @@ describe('i18n core & route mapping', () => {
         `hreflang="en" href="https://www.wcs-hannover.de${route.en}"`,
       );
     }
+  });
+
+  it('uses EN root + /de/ routes and x-default EN root on Sugar Push', () => {
+    expect(getLocaleFromPath('/', 'sugarpush')).toBe('en');
+    expect(getLocaleFromPath('/planner/', 'sugarpush')).toBe('en');
+    expect(getLocaleFromPath('/de', 'sugarpush')).toBe('de');
+    expect(getLocaleFromPath('/de/', 'sugarpush')).toBe('de');
+    expect(getLocaleFromPath('/de/planer/', 'sugarpush')).toBe('de');
+
+    expect(getLocalizedRoute('home', 'en', 'sugarpush')).toBe('/');
+    expect(getLocalizedRoute('home', 'de', 'sugarpush')).toBe('/de/');
+    expect(getLocalizedRoute('planer', 'en', 'sugarpush')).toBe('/planner/');
+    expect(getLocalizedRoute('planer', 'de', 'sugarpush')).toBe('/de/planer/');
+
+    expect(getAlternateLocalePath('/', 'de', '?q=berlin', '#veranstaltungen', 'sugarpush')).toBe(
+      '/de/?q=berlin#veranstaltungen',
+    );
+    expect(getAlternateLocalePath('/de/planer/', 'en', '?wsdc=eu', '', 'sugarpush')).toBe(
+      '/planner/?wsdc=eu',
+    );
+
+    expect(hasAlternateLocaleRoute('/', 'sugarpush')).toBe(true);
+    expect(hasAlternateLocaleRoute('/de/planer/', 'sugarpush')).toBe(true);
+    expect(hasAlternateLocaleRoute('/events/2027-03-19-test/', 'sugarpush')).toBe(false);
+    expect(hasAlternateLocaleRoute('/stats/', 'sugarpush')).toBe(false);
+
+    expect(detectPreferredBrowserLocale(['de-DE', 'en-US'])).toBe('de');
+    expect(detectPreferredBrowserLocale(['en-GB', 'de'])).toBe('en');
+    expect(detectPreferredBrowserLocale(['fr-FR', 'de-AT'])).toBe('de');
+    expect(detectPreferredBrowserLocale(['fr-FR', 'es-ES'])).toBeNull();
+
+    const spXml = buildSitemapXml([], '2026-12-18', SUGARPUSH_BRAND_CONFIG);
+    expect(spXml).toContain('<loc>https://sugarpush.dance/</loc>');
+    expect(spXml).toContain('<loc>https://sugarpush.dance/de/</loc>');
+    expect(spXml).toContain('hreflang="x-default" href="https://sugarpush.dance/"');
+    expect(spXml).toContain('hreflang="de" href="https://sugarpush.dance/de/"');
+    expect(spXml).toContain('hreflang="en" href="https://sugarpush.dance/"');
+    expect(spXml).not.toContain('https://sugarpush.dance/en/');
   });
 });

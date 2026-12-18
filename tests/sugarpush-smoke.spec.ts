@@ -3,7 +3,7 @@ import path from 'node:path';
 import { expect, test } from '@playwright/test';
 
 test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () => {
-  test('renders Sugar Push branding, Nordic Teal theme, and index, follow on /', async ({
+  test('renders English Sugar Push branding, Nordic Teal theme, and index, follow on /', async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -11,12 +11,13 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
 
     await page.goto('/', { waitUntil: 'networkidle' });
 
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('html')).toHaveAttribute('data-brand', 'sugarpush');
     await expect(page).toHaveTitle(/Sugar Push/);
     await expect(page.locator('[data-brand-logo="sugarpush"]').first()).toBeVisible();
-    await expect(page.locator('h1')).toContainText('Sugar Push');
+    await expect(page.locator('h1')).toContainText('WCS Europe & Beyond');
     await expect(page.locator('header')).toContainText(
-      'West Coast Swing Events & Socials in Europa & weltweit.',
+      'West Coast Swing Events & Socials across Europe & beyond.',
     );
 
     // Verify Nordic Teal CSS custom property override is active
@@ -34,34 +35,70 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
       page.locator('#feature-showcase a[data-umami-event-feature="bpm"] p').first(),
     ).toHaveText('BPM Counter');
 
-    // Verify canonical, Phase 3 index, follow, and absence of Hannover Umami script
+    // Verify canonical, hreflang x-default -> EN root, Phase 3 index, follow, and absence of Hannover Umami script
     const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
     expect(canonical).toBe('https://sugarpush.dance/');
+    await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute(
+      'href',
+      'https://sugarpush.dance/',
+    );
+    await expect(page.locator('link[rel="alternate"][hreflang="de"]')).toHaveAttribute(
+      'href',
+      'https://sugarpush.dance/de/',
+    );
+    await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute(
+      'href',
+      'https://sugarpush.dance/',
+    );
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index, follow');
     await expect(page.locator('script[src*="cloud.umami.is"]')).toHaveCount(0);
 
     // Verify Sugar Push imprint/privacy mentions Cloudflare Web Analytics (not Umami or WhatsApp join)
     await expect(page.locator('#impressum')).toContainText('Cloudflare Web Analytics');
     await expect(page.locator('#impressum')).not.toContainText('Umami Analytics');
-    await expect(page.locator('#impressum')).not.toContainText('WhatsApp-Beitritt');
+    await expect(page.locator('#impressum')).not.toContainText('WhatsApp join');
 
     expect(errors).toEqual([]);
   });
 
-  test('renders English Sugar Push homepage on /en/ with index, follow', async ({ page }) => {
-    await page.goto('/en/', { waitUntil: 'networkidle' });
+  test('renders German Sugar Push homepage on /de/ with index, follow and Cloudflare privacy copy', async ({
+    page,
+  }) => {
+    await page.goto('/de/', { waitUntil: 'networkidle' });
 
-    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
     await expect(page.locator('html')).toHaveAttribute('data-brand', 'sugarpush');
-    await expect(page.locator('h1')).toContainText('WCS Europe & Beyond');
-    await expect(page.locator('header')).toContainText('Sugar Push');
+    await expect(page.locator('h1')).toContainText('Sugar Push');
     await expect(page.locator('header')).toContainText(
-      'West Coast Swing Events & Socials across Europe & beyond.',
+      'West Coast Swing Events & Socials in Europa & weltweit.',
     );
 
     const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
-    expect(canonical).toBe('https://sugarpush.dance/en/');
+    expect(canonical).toBe('https://sugarpush.dance/de/');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index, follow');
+    await expect(page.locator('#impressum')).toContainText('Cloudflare Web Analytics');
+    await expect(page.locator('#impressum')).not.toContainText('Umami Analytics');
+    await expect(page.locator('#impressum')).not.toContainText('WhatsApp-Beitritt');
+  });
+
+  test('shows dismissible German language banner on / when browser prefers German', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ locale: 'de-DE' });
+    const page = await context.newPage();
+
+    await page.goto('/', { waitUntil: 'networkidle' });
+    const banner = page.locator('#language-banner');
+    await expect(banner).toBeVisible();
+    await expect(banner).toContainText('Diese Seite ist auch auf Deutsch verfügbar.');
+    await expect(banner.locator('a[href="/de/"]')).toBeVisible();
+
+    await page.locator('#language-banner-dismiss').click();
+    await expect(banner).toHaveCount(0);
+
+    await page.reload({ waitUntil: 'networkidle' });
+    await expect(page.locator('#language-banner')).toHaveCount(0);
+    await context.close();
   });
 
   test('loads planner, WSDC, BPM, and network subpages without errors or /veranstalter/ 404 links', async ({
@@ -70,7 +107,7 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(err.message));
 
-    for (const route of ['/planer/', '/wsdc/', '/bpm/', '/netzwerk/', '/en/network/']) {
+    for (const route of ['/planner/', '/de/planer/', '/wsdc/', '/de/wsdc/', '/bpm/', '/network/', '/de/netzwerk/']) {
       await page.goto(route, { waitUntil: 'networkidle' });
       await expect(page.locator('html')).toHaveAttribute('data-brand', 'sugarpush');
       await expect(page.locator('[data-brand-logo="sugarpush"]').first()).toBeVisible();

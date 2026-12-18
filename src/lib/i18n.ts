@@ -4,6 +4,8 @@
  * sowie deterministisches Mapping strukturierter Google-Sheet-Felder.
  */
 
+import { ACTIVE_BRAND, type BrandId } from '../brands/index.ts';
+
 export type Locale = 'de' | 'en';
 
 export type RouteKey =
@@ -26,11 +28,16 @@ export interface RouteMapping {
   priority: string;
 }
 
+export function getDefaultLocale(brandId: BrandId = ACTIVE_BRAND.id): Locale {
+  return brandId === 'sugarpush' ? 'en' : 'de';
+}
+
 /**
- * Zentrale Routen-Tabelle (DE <-> EN) inklusive lokalisierter englischer Slugs
- * gemäß Design Doc Mehrsprachigkeit (DE/EN).
+ * Zentrale Routen-Tabellen (DE <-> EN) inklusive lokalisierter englischer Slugs.
+ * Hannover: `/` = DE, `/en/` = EN
+ * Sugar Push: `/` = EN, `/de/` = DE
  */
-export const ROUTE_MAPPINGS: readonly RouteMapping[] = [
+const ROUTE_MAPPINGS_HANNOVER: readonly RouteMapping[] = [
   { key: 'home', de: '/', en: '/en/', changefreq: 'daily', priority: '1.0' },
   { key: 'planer', de: '/planer/', en: '/en/planner/', changefreq: 'daily', priority: '0.95' },
   { key: 'events', de: '/events/', en: '/en/events/', changefreq: 'daily', priority: '0.9' },
@@ -42,6 +49,25 @@ export const ROUTE_MAPPINGS: readonly RouteMapping[] = [
   { key: 'netzwerk', de: '/netzwerk/', en: '/en/network/', changefreq: 'monthly', priority: '0.7' },
   { key: 'stats', de: '/stats/', en: null, changefreq: 'weekly', priority: '0.5' },
 ] as const;
+
+const ROUTE_MAPPINGS_SUGARPUSH: readonly RouteMapping[] = [
+  { key: 'home', de: '/de/', en: '/', changefreq: 'daily', priority: '1.0' },
+  { key: 'planer', de: '/de/planer/', en: '/planner/', changefreq: 'daily', priority: '0.95' },
+  { key: 'events', de: '/de/events/', en: '/events/', changefreq: 'daily', priority: '0.9' },
+  { key: 'kalender', de: '/de/kalender/', en: '/calendar/', changefreq: 'daily', priority: '0.9' },
+  { key: 'karte', de: '/de/karte/', en: '/map/', changefreq: 'daily', priority: '0.9' },
+  { key: 'wsdc', de: '/de/wsdc/', en: '/wsdc/', changefreq: 'daily', priority: '0.9' },
+  { key: 'bpm', de: '/de/bpm/', en: '/bpm/', changefreq: 'monthly', priority: '0.8' },
+  { key: 'veranstalter', de: '/veranstalter/', en: null, changefreq: 'weekly', priority: '0.85' },
+  { key: 'netzwerk', de: '/de/netzwerk/', en: '/network/', changefreq: 'monthly', priority: '0.7' },
+  { key: 'stats', de: '/stats/', en: null, changefreq: 'weekly', priority: '0.5' },
+] as const;
+
+export function getRouteMappings(brandId: BrandId = ACTIVE_BRAND.id): readonly RouteMapping[] {
+  return brandId === 'sugarpush' ? ROUTE_MAPPINGS_SUGARPUSH : ROUTE_MAPPINGS_HANNOVER;
+}
+
+export const ROUTE_MAPPINGS: readonly RouteMapping[] = getRouteMappings();
 
 export const BILINGUAL_ROUTES = ROUTE_MAPPINGS.filter(
   (r): r is RouteMapping & { en: string } => r.en !== null,
@@ -56,16 +82,23 @@ function normalizePathname(pathname: string): string {
 
 /**
  * Ermittelt die aktive Sprache deterministisch aus dem URL-Pfad.
- * `/en` oder `/en/...` -> `'en'`, alle anderen Pfade -> `'de'`.
+ * Hannover: `/en` oder `/en/...` -> `'en'`, sonst `'de'`.
+ * Sugar Push: `/de` oder `/de/...` -> `'de'`, sonst `'en'`.
  */
-export function getLocaleFromPath(pathname: string): Locale {
+export function getLocaleFromPath(
+  pathname: string,
+  brandId: BrandId = ACTIVE_BRAND.id,
+): Locale {
   const norm = normalizePathname(pathname);
+  if (brandId === 'sugarpush') {
+    return norm === '/de/' || norm.startsWith('/de/') ? 'de' : 'en';
+  }
   return norm === '/en/' || norm.startsWith('/en/') ? 'en' : 'de';
 }
 
 /**
  * Liefert die aktuelle Sprache im Browser (aus `window.location.pathname`,
- * Fallback `document.documentElement.lang`, Standard `'de'`).
+ * Fallback `document.documentElement.lang`, Standard je nach aktivem Brand).
  */
 export function getCurrentLocale(): Locale {
   if (typeof window !== 'undefined' && window.location?.pathname) {
@@ -74,19 +107,41 @@ export function getCurrentLocale(): Locale {
   if (typeof document !== 'undefined') {
     const lang = (document.documentElement?.lang || '').toLowerCase();
     if (lang.startsWith('en')) return 'en';
+    if (lang.startsWith('de')) return 'de';
   }
-  return 'de';
+  return getDefaultLocale();
 }
 
 /**
  * Gibt den lokalisierten Pfad für einen bekannten Routen-Schlüssel zurück.
  * Für rein deutsche Seiten (`en === null`) wird der deutsche Pfad zurückgegeben.
  */
-export function getLocalizedRoute(key: RouteKey, locale: Locale): string {
-  const found = ROUTE_MAPPINGS.find((r) => r.key === key);
-  if (!found) return locale === 'en' ? '/en/' : '/';
+export function getLocalizedRoute(
+  key: RouteKey,
+  locale: Locale,
+  brandId: BrandId = ACTIVE_BRAND.id,
+): string {
+  const mappings = getRouteMappings(brandId);
+  const found = mappings.find((r) => r.key === key);
+  const fallbackHome = brandId === 'sugarpush' ? (locale === 'de' ? '/de/' : '/') : locale === 'en' ? '/en/' : '/';
+  if (!found) return fallbackHome;
   if (locale === 'en' && found.en) return found.en;
   return found.de;
+}
+
+/**
+ * Prüft, ob für den aktuellen Pfad eine echte zweisprachige Gegenseite existiert
+ * (z. B. false für `/events/<slug>/`, `/stats/` oder `/veranstalter/`).
+ */
+export function hasAlternateLocaleRoute(
+  pathname: string,
+  brandId: BrandId = ACTIVE_BRAND.id,
+): boolean {
+  const norm = normalizePathname(pathname);
+  const mappings = getRouteMappings(brandId);
+  return mappings.some(
+    (route) => route.en !== null && (norm === route.de || norm === route.en),
+  );
 }
 
 /**
@@ -98,16 +153,18 @@ export function getAlternateLocalePath(
   targetLocale: Locale,
   search = '',
   hash = '',
+  brandId: BrandId = ACTIVE_BRAND.id,
 ): string {
   const norm = normalizePathname(pathname);
-  const current = getLocaleFromPath(norm);
+  const current = getLocaleFromPath(norm, brandId);
   if (current === targetLocale) {
     return `${norm}${search}${hash}`;
   }
 
-  for (const route of ROUTE_MAPPINGS) {
+  const mappings = getRouteMappings(brandId);
+  for (const route of mappings) {
     if (targetLocale === 'en' && norm === route.de) {
-      const target = route.en ?? '/en/';
+      const target = route.en ?? (brandId === 'sugarpush' ? '/' : '/en/');
       return `${target}${route.en ? search : ''}${route.en ? hash : ''}`;
     }
     if (targetLocale === 'de' && route.en && norm === route.en) {
@@ -115,8 +172,34 @@ export function getAlternateLocalePath(
     }
   }
 
-  // Fallback für rein deutsche Detail- oder Sonderseiten (z. B. /events/<slug>/)
+  // Fallback für einsprachige Detail- oder Sonderseiten (z. B. /events/<slug>/)
+  if (brandId === 'sugarpush') {
+    return targetLocale === 'de' ? '/de/' : '/';
+  }
   return targetLocale === 'en' ? '/en/' : '/';
+}
+
+/**
+ * Ermittelt die erste unterstützte Sprache (`de` oder `en`) aus den
+ * Browser-Präferenzen (`navigator.languages`). Gibt `null` zurück, wenn
+ * keine unterstützte Sprache angegeben ist (z. B. `fr`, `es`, `pl`).
+ */
+export function detectPreferredBrowserLocale(languages?: readonly string[]): Locale | null {
+  const list =
+    languages ??
+    (typeof navigator !== 'undefined'
+      ? navigator.languages?.length
+        ? navigator.languages
+        : navigator.language
+          ? [navigator.language]
+          : []
+      : []);
+  for (const entry of list) {
+    const lower = String(entry || '').trim().toLowerCase();
+    if (lower.startsWith('de')) return 'de';
+    if (lower.startsWith('en')) return 'en';
+  }
+  return null;
 }
 
 export function getBcp47Locale(locale: Locale): string {

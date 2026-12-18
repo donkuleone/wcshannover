@@ -7,7 +7,7 @@ import {
   isDachCountryCode,
   resolveEventCountryCode,
 } from './geo.ts';
-import { ROUTE_MAPPINGS } from './i18n.ts';
+import { getRouteMappings } from './i18n.ts';
 import { classifyTicketStatus, parseTrainerList } from './travel.ts';
 import type { WcsEvent } from './types.ts';
 
@@ -583,25 +583,27 @@ export function buildSitemapXml(
     alternates?: Array<{ hreflang: string; href: string }>;
   }> = [];
 
-  for (const route of ROUTE_MAPPINGS) {
+  const routeMappings = getRouteMappings(brand.id);
+  for (const route of routeMappings) {
     if (route.key === 'stats') continue;
     if (route.key === 'veranstalter' && !brand.features.organizersDirectory) continue;
     const deHref = `${base}${route.de}`;
     if (route.en) {
       const enHref = `${base}${route.en}`;
+      const xDefaultHref = brand.id === 'sugarpush' ? enHref : deHref;
       const alternates = [
         { hreflang: 'de', href: deHref },
         { hreflang: 'en', href: enHref },
-        { hreflang: 'x-default', href: deHref },
+        { hreflang: 'x-default', href: xDefaultHref },
       ];
       staticEntries.push({
-        loc: deHref,
+        loc: brand.id === 'sugarpush' ? enHref : deHref,
         changefreq: route.changefreq,
         priority: route.priority,
         alternates,
       });
       staticEntries.push({
-        loc: enHref,
+        loc: brand.id === 'sugarpush' ? deHref : enHref,
         changefreq: route.changefreq,
         priority: route.priority,
         alternates,

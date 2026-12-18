@@ -9,6 +9,7 @@ import {
 } from '../lib/i18n';
 import type { ThemeMode } from '../lib/theme';
 import { trackUmamiEvent } from '../lib/analytics';
+import { LanguageBanner, markLanguageBannerDismissed } from './LanguageBanner';
 import { WcsLogo } from './WcsLogo';
 
 interface HeaderProps {
@@ -70,6 +71,7 @@ export function Header({
   }, [plannerMenuOpen]);
 
   return (
+    <>
     <header class="sticky top-0 z-40 bg-wcsNavy-50/95 dark:bg-wcsNavy-900/90 backdrop-blur-md border-b border-wcsNavy-200/90 dark:border-slate-800">
       <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
         {/* Logo & Titel (Mobil-Header-Fix: min-w-0 flex-1 + truncate) */}
@@ -266,7 +268,10 @@ export function Header({
                 href={deHref}
                 hreflang="de"
                 aria-label={t('nav.langSwitchToDe', locale)}
-                onClick={() => trackUmamiEvent('Sprache wechseln', { ziel: 'de', position: 'Header' })}
+                onClick={() => {
+                  markLanguageBannerDismissed();
+                  trackUmamiEvent('Sprache wechseln', { ziel: 'de', position: 'Header' });
+                }}
                 class="px-2 py-1.5 rounded-lg text-wcsNavy-600 dark:text-slate-300 hover:text-wcsPink-500 transition-colors"
               >
                 DE
@@ -284,7 +289,10 @@ export function Header({
                 href={enHref}
                 hreflang="en"
                 aria-label={t('nav.langSwitchToEn', locale)}
-                onClick={() => trackUmamiEvent('Sprache wechseln', { ziel: 'en', position: 'Header' })}
+                onClick={() => {
+                  markLanguageBannerDismissed();
+                  trackUmamiEvent('Sprache wechseln', { ziel: 'en', position: 'Header' });
+                }}
                 class="px-2 py-1.5 rounded-lg text-wcsNavy-600 dark:text-slate-300 hover:text-wcsPink-500 transition-colors"
               >
                 EN
@@ -381,9 +389,10 @@ export function Header({
                 <a
                   href={deHref}
                   hreflang="de"
-                  onClick={() =>
-                    trackUmamiEvent('Sprache wechseln', { ziel: 'de', position: 'Mobil-Menü' })
-                  }
+                  onClick={() => {
+                    markLanguageBannerDismissed();
+                    trackUmamiEvent('Sprache wechseln', { ziel: 'de', position: 'Mobil-Menü' });
+                  }}
                   class="px-2.5 py-1 rounded-md text-wcsNavy-600 dark:text-slate-300 hover:text-wcsPink-500"
                 >
                   DE
@@ -397,9 +406,10 @@ export function Header({
                 <a
                   href={enHref}
                   hreflang="en"
-                  onClick={() =>
-                    trackUmamiEvent('Sprache wechseln', { ziel: 'en', position: 'Mobil-Menü' })
-                  }
+                  onClick={() => {
+                    markLanguageBannerDismissed();
+                    trackUmamiEvent('Sprache wechseln', { ziel: 'en', position: 'Mobil-Menü' });
+                  }}
                   class="px-2.5 py-1 rounded-md text-wcsNavy-600 dark:text-slate-300 hover:text-wcsPink-500"
                 >
                   EN
@@ -503,5 +513,7 @@ export function Header({
         </div>
       )}
     </header>
+    <LanguageBanner />
+    </>
   );
 }

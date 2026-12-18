@@ -50,12 +50,23 @@ export function getActiveAppsScriptUrl(): string {
   return '';
 }
 
+export const D1_SUBMIT_ENDPOINT = 'https://sugarpush.dance/api/submit';
+
+function shouldRouteToD1Submit(payload: Record<string, unknown>): boolean {
+  const action = String(payload.action ?? '').trim();
+  return action === '' || action === 'event_submit' || action === 'whatsapp_join';
+}
+
 /**
- * Sendet Formular-Payloads an Google Apps Script (Content-Type: text/plain;charset=utf-8
- * vermeidet CORS-Preflight und entspricht dem bestehenden Code.gs-Vertrag).
+ * Sendet Formular-Payloads:
+ * - Event-Meldungen & WhatsApp-Beitritt (Phase 4): direkt an Cloudflare D1 (`/api/submit`)
+ *   ohne stillen Fallback (klare Fehlermeldung bei Problemen).
+ * - Kontakt-Nachrichten (`contact_message`): vorerst weiter an Google Apps Script
+ *   für direkten E-Mail-Versand.
  */
 export async function postToWebApp(payload: Record<string, unknown>): Promise<WebAppResponse> {
-  const endpoint = getActiveAppsScriptUrl();
+  const useD1 = shouldRouteToD1Submit(payload);
+  const endpoint = useD1 ? D1_SUBMIT_ENDPOINT : getActiveAppsScriptUrl();
   if (!endpoint) {
     throw new Error('Es ist keine gültige Web-App-URL konfiguriert.');
   }
@@ -68,13 +79,18 @@ export async function postToWebApp(payload: Record<string, unknown>): Promise<We
 
   const res = await fetch(endpoint, {
     method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    headers: {
+      'Content-Type': useD1 ? 'application/json' : 'text/plain;charset=utf-8',
+    },
     body,
     redirect: 'follow',
   });
 
   if (!res.ok) {
-    throw new Error(`Server-Antwort HTTP ${res.status}`);
+    const errPayload = (await res.json().catch(() => null)) as WebAppResponse | null;
+    throw new Error(
+      errPayload?.error || `Server-Antwort HTTP ${res.status} – bitte erneut versuchen.`,
+    );
   }
 
   const data = (await res.json()) as WebAppResponse;

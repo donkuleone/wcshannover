@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="de" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin &amp; Freigabe (Intern) | Sugar Push / WCS Hannover</title>
+    <meta name="description" content="Interne Verwaltungs- und Freigabe-Oberfläche für die Cloudflare-D1-Datenbank." />
+    <meta name="robots" content="noindex, nofollow" />
+
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='24' fill='%23161E31'/%3E%3Ccircle cx='44' cy='38' r='8' fill='none' stroke='%23FFFFFF' stroke-width='5'/%3E%3Cpath d='M44 46C44 63 39 75 33 93M44 67L54 93M44 53L62 60' fill='none' stroke='%23FFFFFF' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='76' cy='40' r='8' fill='none' stroke='%23FFFFFF' stroke-width='5'/%3E%3Cpath d='M67 36C73 27 87 28 92 38' fill='none' stroke='%23E83E8C' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M76 48C74 64 79 76 86 93M75 68L64 93M76 54L62 60' fill='none' stroke='%23FFFFFF' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('wcs-theme');
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (saved === 'dark' || (!saved && prefersDark)) {
+                    document.documentElement.classList.add('dark');
+                }
+            } catch (err) {}
+        })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+</head>
+<body class="bg-wcsNavy-100 text-wcsNavy-800 dark:bg-wcsNavy-900 dark:text-slate-100 antialiased selection:bg-wcsPink-500 selection:text-white transition-colors duration-200">
+    <div id="app">
+        <main class="max-w-5xl mx-auto px-4 py-10">
+            <h1>Admin &amp; Freigabe</h1>
+            <p>Lade Admin-Bereich…</p>
+        </main>
+    </div>
+    <script type="module" src="/src/admin-main.tsx"></script>
+</body>
+</html>

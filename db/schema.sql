@@ -62,3 +62,49 @@ CREATE TABLE IF NOT EXISTS sync_meta (
   value TEXT NOT NULL,
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
 );
+
+-- Eingangs-Warteschlange für neue Event-Meldungen (ersetzt künftig status='prüfen' im Sheet)
+CREATE TABLE IF NOT EXISTS submissions (
+  id TEXT PRIMARY KEY,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
+  titel TEXT NOT NULL,
+  datum TEXT NOT NULL DEFAULT '',
+  end_datum TEXT NOT NULL DEFAULT '',
+  ort TEXT NOT NULL DEFAULT '',
+  veranstalter TEXT NOT NULL DEFAULT '',
+  payload_json TEXT NOT NULL,
+  submitted_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+  reviewed_at TEXT,
+  reviewed_by TEXT NOT NULL DEFAULT '',
+  review_note TEXT NOT NULL DEFAULT '',
+  published_event_id TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS idx_submissions_status ON submissions (status, submitted_at DESC);
+
+-- WhatsApp-Beitrittsanfragen (ersetzt künftig Tab "WhatsApp" im Sheet)
+CREATE TABLE IF NOT EXISTS whatsapp_requests (
+  id TEXT PRIMARY KEY,
+  status TEXT NOT NULL DEFAULT 'offen' CHECK (status IN ('offen', 'eingeladen', 'erledigt')),
+  name TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  club_level TEXT NOT NULL DEFAULT '',
+  note TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+);
+CREATE INDEX IF NOT EXISTS idx_whatsapp_status ON whatsapp_requests (status, created_at DESC);
+
+-- Sync-Protokoll (ersetzt künftig Tab "SyncLog" im Sheet)
+CREATE TABLE IF NOT EXISTS sync_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+  source TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'ok' CHECK (status IN ('ok', 'keine_aenderungen', 'fehler')),
+  added INTEGER NOT NULL DEFAULT 0,
+  updated INTEGER NOT NULL DEFAULT 0,
+  removed INTEGER NOT NULL DEFAULT 0,
+  total_count INTEGER NOT NULL DEFAULT 0,
+  summary TEXT NOT NULL DEFAULT '',
+  details_url TEXT NOT NULL DEFAULT ''
+);
+

@@ -41,7 +41,8 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Smoke Tests', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('html')).toHaveAttribute('data-brand', 'sugarpush');
     await expect(page.locator('h1')).toContainText('WCS Europe');
-    await expect(page.locator('header')).toContainText('West Coast Swing events & socials across Europe.');
+    await expect(page.locator('header')).toContainText('Sugar Push');
+    await expect(page.locator('header')).toContainText('West Coast Swing Events and Socials across Europe.');
 
     const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
     expect(canonical).toBe('https://sugarpush.dance/en/');

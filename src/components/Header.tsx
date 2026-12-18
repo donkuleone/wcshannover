@@ -83,8 +83,14 @@ export function Header({
               {ACTIVE_BRAND.headerTitle}
             </span>
             <span class="block text-[11px] sm:text-xs font-medium text-wcsNavy-500 dark:text-slate-400 truncate">
-              {locale === 'en' ? ACTIVE_BRAND.headerSubtitleEn : ACTIVE_BRAND.headerSubtitleDe}
-              <span class="hidden sm:inline lg:hidden xl:inline"> · {getLocalizedClaim(locale)}</span>
+              {(locale === 'en' ? ACTIVE_BRAND.headerSubtitleEn : ACTIVE_BRAND.headerSubtitleDe) ? (
+                <>
+                  {locale === 'en' ? ACTIVE_BRAND.headerSubtitleEn : ACTIVE_BRAND.headerSubtitleDe}
+                  <span class="hidden sm:inline lg:hidden xl:inline"> · {getLocalizedClaim(locale)}</span>
+                </>
+              ) : (
+                getLocalizedClaim(locale)
+              )}
             </span>
           </div>
         </a>

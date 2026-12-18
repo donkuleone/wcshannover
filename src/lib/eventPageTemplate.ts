@@ -799,7 +799,11 @@ export function renderStaticEventDetailHtml(
         </span>
         <span class="brand-text">
           <span class="brand-title">${escapeHtml(ACTIVE_BRAND.headerTitle)}</span>
-          <span class="brand-sub">${escapeHtml(ACTIVE_BRAND.headerSubtitleDe)}<span class="brand-sub-claim"> · ${escapeHtml(SITE_CONFIG.claim)}</span></span>
+          <span class="brand-sub">${
+            ACTIVE_BRAND.headerSubtitleDe
+              ? `${escapeHtml(ACTIVE_BRAND.headerSubtitleDe)}<span class="brand-sub-claim"> · ${escapeHtml(SITE_CONFIG.claim)}</span>`
+              : escapeHtml(SITE_CONFIG.claim)
+          }</span>
         </span>
       </a>
       <nav class="header-nav" aria-label="Hauptnavigation">${navHtml}</nav>

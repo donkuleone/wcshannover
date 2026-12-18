@@ -6,12 +6,9 @@ import { CATEGORY_COLORS } from '../lib/config.ts';
 import { formatEventDateDisplay, getEventLinks, getRegistrationLinkLabel } from '../lib/events.ts';
 import {
   REGIONAL_RADIUS_KM,
-  eventMatchesWsdcRegion,
   getCategoryLabel,
   getInklPartyLabel,
-  isOverregionalProEvent,
   isProEvent,
-  isRegionalEvent,
   type FilterState,
 } from '../lib/filter.ts';
 import {
@@ -44,6 +41,7 @@ interface PinGroup {
   lng: number;
   label: string;
   distanceKm: number;
+  distanceFromCenterKm: number;
   matchedEvents: WcsEvent[];
   mutedEvents: WcsEvent[];
 }
@@ -182,20 +180,25 @@ export function EventMap({
     eventsByIdRef.current = map;
   }, [events]);
 
-  // Sichtbare Events für die Karte (bei WSDC / DE-Pro auf Aus bleiben überregionale Pins ausgeblendet)
+  // Sichtbare Events für die Karte:
+  // `events` enthält bereits die quellen-gefilterten Events passend zum gewählten Standort
+  // (`sourceEvents` aus `eventMatchesPlannerSources`); zusätzlich garantieren wir, dass
+  // jeder gefilterte Treffer (`filteredEvents`) mit Koordinaten immer einen Marker erhält.
   const mapVisibleEvents = useMemo(() => {
-    return events.filter((ev) => {
-      if (ev.lat === null || ev.lng === null) return false;
-      if (ev.wsdc) {
-        if (filterState.wsdcMode === 'off') return false;
-        return eventMatchesWsdcRegion(ev, filterState.wsdcRegion);
-      }
-      if (isOverregionalProEvent(ev)) {
-        return filterState.proWorkshopMode !== 'off';
-      }
-      return isRegionalEvent(ev);
-    });
-  }, [events, filterState.wsdcMode, filterState.wsdcRegion, filterState.proWorkshopMode]);
+    const seen = new Set<string>();
+    const result: WcsEvent[] = [];
+    for (const ev of events) {
+      if (ev.lat === null || ev.lng === null || seen.has(ev.id)) continue;
+      seen.add(ev.id);
+      result.push(ev);
+    }
+    for (const ev of filteredEvents) {
+      if (ev.lat === null || ev.lng === null || seen.has(ev.id)) continue;
+      seen.add(ev.id);
+      result.push(ev);
+    }
+    return result;
+  }, [events, filteredEvents]);
 
   const matchedIds = useMemo(
     () => new Set(filteredEvents.map((ev) => ev.id)),
@@ -212,12 +215,14 @@ export function EventMap({
       if (!group) {
         const cityName = formatCityDisplayName(ev.region, ev.regionLabel);
         const dist = calculateHaversineKm(HANNOVER_COORDS, [ev.lat, ev.lng]);
+        const distFromCenter = calculateHaversineKm(radiusCenter, [ev.lat, ev.lng]);
         group = {
           key,
           lat: ev.lat,
           lng: ev.lng,
           label: ev.ort || cityName,
           distanceKm: dist,
+          distanceFromCenterKm: distFromCenter,
           matchedEvents: [],
           mutedEvents: [],
         };
@@ -230,7 +235,7 @@ export function EventMap({
       }
     }
     return [...map.values()];
-  }, [mapVisibleEvents, matchedIds]);
+  }, [mapVisibleEvents, matchedIds, radiusCenter]);
 
   // Leaflet-Karte einmal initialisieren (ausschließlich OpenStreetMap Kacheln)
   useEffect(() => {
@@ -526,7 +531,7 @@ export function EventMap({
                 g.matchedEvents.some((e) => isProEvent(e)) ||
                 g.mutedEvents.some((e) => isProEvent(e)),
             )
-          : pinGroups.filter((g) => g.distanceKm <= REGIONAL_RADIUS_KM);
+          : pinGroups.filter((g) => g.distanceFromCenterKm <= REGIONAL_RADIUS_KM);
 
     if (targets.length > 0) {
       map.fitBounds(

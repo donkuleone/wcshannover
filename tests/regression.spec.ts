@@ -2034,8 +2034,37 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     const sitemapXml = await sitemapRes.text();
     expect(sitemapXml).not.toContain('/stats/');
   });
+
+  test('Hauptseite Timeline + Karte: Standort Amsterdam (50 km) zeigt Marker & Hover-Highlight', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 950 });
+    await page.goto('/?home=amsterdam&reg=50', { waitUntil: 'domcontentloaded' });
+
+    // Auf Timeline-Ansicht wechseln
+    const timelineTab = page.locator('#desktop-tab-timeline');
+    await expect(timelineTab).toBeVisible({ timeout: 10_000 });
+    await timelineTab.click();
+    await expect(page.locator('#wsdc-pro-timeline')).toBeVisible({ timeout: 10_000 });
+
+    // Aktive (nicht-gedimmte) Pins müssen für Amsterdam/50 km auf der Karte gerendert sein
+    const activePins = page.locator('#events-map-container .wcs-map-pin:not(.wcs-map-pin-dimmed)');
+    await expect(activePins.first()).toBeVisible({ timeout: 10_000 });
+    expect(await activePins.count()).toBeGreaterThan(0);
+
+    // Über ersten Timeline-Eintrag hovern -> passender Pin auf der Karte erhält Hover-Highlight
+    const firstTimelineItem = page.locator('#wsdc-pro-timeline [data-timeline-event-id]').first();
+    await expect(firstTimelineItem).toBeVisible();
+    await firstTimelineItem.hover();
+    await expect(page.locator('#events-map-container .wcs-map-pin.wcs-map-pin-hover')).toHaveCount(
+      1,
+      { timeout: 5_000 },
+    );
+
+    // Maus wegbewegen -> Highlight verschwindet wieder
+    await page.mouse.move(0, 0);
+    await expect(page.locator('#events-map-container .wcs-map-pin.wcs-map-pin-hover')).toHaveCount(
+      0,
+    );
+  });
 });
-
-
-
-

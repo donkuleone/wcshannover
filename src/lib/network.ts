@@ -66,6 +66,17 @@ export const NETWORK_LINKS: readonly NetworkLinkItem[] = [
     topics: ['Termine & Partys', 'Kurse & Unterricht', 'WCS Norddeutschland'],
   },
   {
+    id: 'wcs-stuttgart',
+    name: 'West Coast Swing Stuttgart',
+    url: 'https://wcsstuttgart.dance/',
+    displayHost: 'wcsstuttgart.dance',
+    section: 'wcs-portale',
+    scopeLabel: 'Stuttgart & Region',
+    description:
+      'Unabhängiges, werbefreies Community-Portal der West-Coast-Swing-Szene in Stuttgart und Umgebung – mit aktuellem Party- und Workshop-Kalender, wöchentlichen Termin-Updates per Newsletter, Tanzschul-Übersicht sowie Infos für Einsteiger:innen und Fortgeschrittene.',
+    topics: ['Termine & Partys', 'Community & Newsletter', 'WCS Süddeutschland'],
+  },
+  {
     id: 'swing-hannover',
     name: 'Swing Hannover',
     url: 'https://www.swing-hannover.de/',

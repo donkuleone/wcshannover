@@ -941,6 +941,13 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await expect(wcsHamburgLink).toHaveAttribute('target', '_blank');
     expect(await wcsHamburgLink.getAttribute('rel')).not.toContain('nofollow');
 
+    const wcsStuttgartLink = page
+      .locator('[data-network-id="wcs-stuttgart"] a[href="https://wcsstuttgart.dance/"]')
+      .first();
+    await expect(wcsStuttgartLink).toBeVisible();
+    await expect(wcsStuttgartLink).toHaveAttribute('target', '_blank');
+    expect(await wcsStuttgartLink.getAttribute('rel')).not.toContain('nofollow');
+
     const swingHannoverLink = page
       .locator('[data-network-id="swing-hannover"] a[href="https://www.swing-hannover.de/"]')
       .first();

@@ -6,10 +6,11 @@ import {
 } from './network';
 
 describe('network links data', () => {
-  it('enthält west-coast-swing.net, westcoastswing-hamburg.net und swing-hannover.de mit gültigen HTTPS-URLs', () => {
+  it('enthält west-coast-swing.net, westcoastswing-hamburg.net, wcsstuttgart.dance und swing-hannover.de mit gültigen HTTPS-URLs', () => {
     const ids = NETWORK_LINKS.map((item) => item.id);
     expect(ids).toContain('west-coast-swing-net');
     expect(ids).toContain('wcs-hamburg');
+    expect(ids).toContain('wcs-stuttgart');
     expect(ids).toContain('swing-hannover');
 
     for (const item of NETWORK_LINKS) {
@@ -34,7 +35,11 @@ describe('network links data', () => {
     const groups = groupNetworkLinksBySection();
     expect(groups.length).toBe(2);
     expect(groups[0].section.id).toBe('wcs-portale');
-    expect(groups[0].items.map((i) => i.id)).toEqual(['west-coast-swing-net', 'wcs-hamburg']);
+    expect(groups[0].items.map((i) => i.id)).toEqual([
+      'west-coast-swing-net',
+      'wcs-hamburg',
+      'wcs-stuttgart',
+    ]);
     expect(groups[1].section.id).toBe('region-swing');
     expect(groups[1].items.map((i) => i.id)).toEqual(['swing-hannover']);
   });

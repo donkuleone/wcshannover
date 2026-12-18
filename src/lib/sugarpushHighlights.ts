@@ -10,10 +10,12 @@ import type { WcsEvent } from './types.ts';
 
 export type SugarPushHighlightTab = 'wsdc-eu' | 'wsdc-global' | 'pro' | 'near-me';
 
-export const SUGARPUSH_NEAR_ME_RADIUS_KM = 100;
-export const SUGARPUSH_NEAR_ME_FALLBACK_RADIUS_KM = 200;
+export const SUGARPUSH_NEAR_ME_RADIUS_KM = 200;
+export const SUGARPUSH_NEAR_ME_COURSE_RADIUS_KM = 75;
+export const SUGARPUSH_NEAR_ME_WINDOW_DAYS = 30;
 export const SUGARPUSH_NEAR_ME_MIN_EVENTS = 6;
 export const SUGARPUSH_NEAR_ME_MAX_EVENTS = 12;
+export const SUGARPUSH_NEAR_ME_MAX_COURSES = 3;
 export const SUGARPUSH_WSDC_WINDOW_DAYS = 90;
 export const SUGARPUSH_MIN_CURATED_EVENTS = 12;
 export const SUGARPUSH_NEAREST_CITY_MAX_KM = 120;
@@ -53,6 +55,13 @@ function compareByDateThenTitle(a: WcsEvent, b: WcsEvent): number {
   const db = b.datum || '';
   if (da !== db) return da.localeCompare(db);
   return a.titel.localeCompare(b.titel, 'en');
+}
+
+function compareByDistanceThenDate(a: WcsEvent, b: WcsEvent): number {
+  const da = typeof a.distanceKm === 'number' ? a.distanceKm : Infinity;
+  const db = typeof b.distanceKm === 'number' ? b.distanceKm : Infinity;
+  if (da !== db) return da - db;
+  return compareByDateThenTitle(a, b);
 }
 
 export function isBeginnerCourse(ev: Pick<WcsEvent, 'kategorie' | 'titel' | 'beschreibung'>): boolean {
@@ -119,92 +128,90 @@ function sliceUpcomingWindow(
   todayIso: string,
   windowDays: number,
   minCount: number,
+  maxCount?: number,
 ): WcsEvent[] {
   const cutoffIso = addDaysIso(todayIso, windowDays);
   const inWindow = sortedEvents.filter((ev) => ev.datum && ev.datum <= cutoffIso);
-  if (inWindow.length >= minCount) {
-    return inWindow;
-  }
-  return sortedEvents.slice(0, Math.max(minCount, inWindow.length));
+  const picked =
+    inWindow.length >= minCount ? inWindow : sortedEvents.slice(0, Math.max(minCount, inWindow.length));
+  return typeof maxCount === 'number' ? picked.slice(0, maxCount) : picked;
 }
 
 function curateNearMeEvents(
-  sortedCandidates: readonly WcsEvent[],
-  maxCount = SUGARPUSH_NEAR_ME_MAX_EVENTS,
+  sortedEvents: readonly WcsEvent[],
+  todayIso: string,
+  windowDays: number,
+  minCount: number,
+  maxCount: number,
+  maxCourses = SUGARPUSH_NEAR_ME_MAX_COURSES,
 ): WcsEvent[] {
-  const proWsdc: WcsEvent[] = [];
-  const parties: WcsEvent[] = [];
-  const courses: WcsEvent[] = [];
-  const workshops: WcsEvent[] = [];
+  const cutoffIso = addDaysIso(todayIso, windowDays);
+  const inWindow = sortedEvents.filter((ev) => ev.datum && ev.datum <= cutoffIso);
+  const pool = inWindow.length >= minCount ? inWindow : sortedEvents;
 
-  for (const ev of sortedCandidates) {
-    if (ev.wsdc || ev.pro) {
-      proWsdc.push(ev);
-    } else if (ev.kategorie === 'party') {
-      parties.push(ev);
-    } else if (ev.kategorie === 'kurs') {
-      courses.push(ev);
-    } else if (ev.kategorie === 'workshop' || ev.kategorie === 'festival') {
-      workshops.push(ev);
+  const nonCourses = pool.filter((ev) => ev.kategorie !== 'kurs');
+  const courses = pool.filter((ev) => ev.kategorie === 'kurs');
+
+  // Kurse nach Entfernung priorisieren (nähere zuerst, dann Datum).
+  const beginnerCourses = courses
+    .filter((ev) => isBeginnerCourse(ev))
+    .sort(compareByDistanceThenDate);
+  const higherLevelCourses = courses
+    .filter((ev) => !isBeginnerCourse(ev))
+    .sort(compareByDistanceThenDate);
+
+  // Maximal 3 Kurse: höchstens 1 Anfängerkurs (den nächstgelegenen),
+  // die übrigen Kurs-Slots mit höheren Levels (nächstgelegene zuerst).
+  const selectedCourses: WcsEvent[] = [];
+  if (beginnerCourses.length > 0 && maxCourses > 0) {
+    selectedCourses.push(beginnerCourses[0]);
+  }
+  for (const ev of higherLevelCourses) {
+    if (selectedCourses.length >= maxCourses) break;
+    selectedCourses.push(ev);
+  }
+
+  const remainingSlots = Math.max(0, maxCount - selectedCourses.length);
+  const selectedNonCourses = nonCourses.slice(0, remainingSlots);
+
+  // Wenn durch das Kurs-Limit noch Slots frei sind, mit weiteren Nicht-Kursen
+  // aus dem Gesamtbestand auffüllen (falls pool === inWindow war).
+  if (selectedNonCourses.length + selectedCourses.length < minCount && pool === inWindow) {
+    const pickedIds = new Set(selectedNonCourses.map((ev) => ev.id));
+    const extraNonCourses = sortedEvents.filter(
+      (ev) => ev.kategorie !== 'kurs' && !pickedIds.has(ev.id),
+    );
+    for (const ev of extraNonCourses) {
+      if (selectedNonCourses.length + selectedCourses.length >= Math.min(minCount, maxCount)) break;
+      selectedNonCourses.push(ev);
     }
   }
 
-  // Bei Kursen Anfängerkurse zuerst berücksichtigen, sonst chronologisch
-  const prioritizedCourses = [
-    ...courses.filter((ev) => isBeginnerCourse(ev)),
-    ...courses.filter((ev) => !isBeginnerCourse(ev)),
-  ];
+  selectedNonCourses.sort(compareByDateThenTitle);
 
-  const pickedIds = new Set<string>();
-  const picked: WcsEvent[] = [];
-  const addFromBucket = (bucket: readonly WcsEvent[], limit: number) => {
-    let added = 0;
-    for (const ev of bucket) {
-      if (picked.length >= maxCount || added >= limit) break;
-      if (pickedIds.has(ev.id)) continue;
-      pickedIds.add(ev.id);
-      picked.push(ev);
-      added += 1;
+  // Platzierung: Kurse frühestens auf Platz 2 (Index 1) und möglichst
+  // niemals zwei Kurse direkt hintereinander (N, C, N, C, N, C, ...).
+  const result: WcsEvent[] = [];
+  let nonCourseIdx = 0;
+  let courseIdx = 0;
+
+  while (nonCourseIdx < selectedNonCourses.length || courseIdx < selectedCourses.length) {
+    const lastWasCourse = result.length > 0 && result[result.length - 1].kategorie === 'kurs';
+    const canPlaceCourse =
+      courseIdx < selectedCourses.length &&
+      (result.length > 0 || nonCourseIdx >= selectedNonCourses.length) &&
+      (!lastWasCourse || nonCourseIdx >= selectedNonCourses.length);
+
+    if (canPlaceCourse) {
+      result.push(selectedCourses[courseIdx++]);
+    } else if (nonCourseIdx < selectedNonCourses.length) {
+      result.push(selectedNonCourses[nonCourseIdx++]);
+    } else if (courseIdx < selectedCourses.length) {
+      result.push(selectedCourses[courseIdx++]);
     }
-  };
-
-  // Bis zu je 3 pro Kategorie (Party, Kurs, Workshop, Pro/WSDC)
-  addFromBucket(proWsdc, 3);
-  addFromBucket(parties, 3);
-  addFromBucket(prioritizedCourses, 3);
-  addFromBucket(workshops, 3);
-
-  // Übrige Slots chronologisch aus allen übrigen Treffern auffüllen
-  for (const ev of sortedCandidates) {
-    if (picked.length >= maxCount) break;
-    if (pickedIds.has(ev.id)) continue;
-    pickedIds.add(ev.id);
-    picked.push(ev);
   }
 
-  // Spotlight-Reihenfolge:
-  // 1. Anfängerkurs (falls vorhanden) an Position 0
-  // 2. Prominentestes Event (WSDC/Pro, sonst Festival/Workshop) an Position 1
-  const ordered: WcsEvent[] = [];
-  const remaining = [...picked].sort(compareByDateThenTitle);
-
-  const beginnerIdx = remaining.findIndex((ev) => isBeginnerCourse(ev));
-  if (beginnerIdx >= 0) {
-    ordered.push(remaining.splice(beginnerIdx, 1)[0]);
-  }
-
-  const prominentIdx =
-    remaining.findIndex((ev) => ev.wsdc) >= 0
-      ? remaining.findIndex((ev) => ev.wsdc)
-      : remaining.findIndex((ev) => ev.pro) >= 0
-        ? remaining.findIndex((ev) => ev.pro)
-        : remaining.findIndex((ev) => ev.kategorie === 'festival' || ev.kategorie === 'workshop');
-
-  if (prominentIdx >= 0) {
-    ordered.push(remaining.splice(prominentIdx, 1)[0]);
-  }
-
-  return [...ordered, ...remaining];
+  return result;
 }
 
 export function computeSugarPushHighlightBuckets(
@@ -215,18 +222,22 @@ export function computeSugarPushHighlightBuckets(
     windowDays?: number;
     minCurated?: number;
     radiusKm?: number;
-    fallbackRadiusKm?: number;
+    courseRadiusKm?: number;
+    nearMeWindowDays?: number;
     minNearMe?: number;
     maxNearMe?: number;
+    maxNearMeCourses?: number;
   },
 ): SugarPushHighlightBuckets {
   const todayIso = options?.todayIso ?? getTodayIso();
   const windowDays = options?.windowDays ?? SUGARPUSH_WSDC_WINDOW_DAYS;
   const minCurated = options?.minCurated ?? SUGARPUSH_MIN_CURATED_EVENTS;
   const radiusKm = options?.radiusKm ?? SUGARPUSH_NEAR_ME_RADIUS_KM;
-  const fallbackRadiusKm = options?.fallbackRadiusKm ?? SUGARPUSH_NEAR_ME_FALLBACK_RADIUS_KM;
+  const courseRadiusKm = options?.courseRadiusKm ?? SUGARPUSH_NEAR_ME_COURSE_RADIUS_KM;
+  const nearMeWindowDays = options?.nearMeWindowDays ?? SUGARPUSH_NEAR_ME_WINDOW_DAYS;
   const minNearMe = options?.minNearMe ?? SUGARPUSH_NEAR_ME_MIN_EVENTS;
   const maxNearMe = options?.maxNearMe ?? SUGARPUSH_NEAR_ME_MAX_EVENTS;
+  const maxNearMeCourses = options?.maxNearMeCourses ?? SUGARPUSH_NEAR_ME_MAX_COURSES;
 
   const dated = events
     .filter((ev) => {
@@ -239,8 +250,7 @@ export function computeSugarPushHighlightBuckets(
   const wsdcEuAll: WcsEvent[] = [];
   const wsdcGlobalAll: WcsEvent[] = [];
   const proAll: WcsEvent[] = [];
-  const nearMePrimary: WcsEvent[] = [];
-  const nearMeFallback: WcsEvent[] = [];
+  const nearMeAll: WcsEvent[] = [];
 
   for (const ev of dated) {
     if (ev.wsdc) {
@@ -256,31 +266,22 @@ export function computeSugarPushHighlightBuckets(
 
     if (userLocation) {
       const dist = getEventDistanceFromPoint(ev, [userLocation.lat, userLocation.lng]);
-      if (dist !== null) {
-        if (dist <= radiusKm) {
-          nearMePrimary.push({ ...ev, distanceKm: dist });
-        }
-        if (dist <= fallbackRadiusKm) {
-          nearMeFallback.push({ ...ev, distanceKm: dist });
-        }
+      const maxAllowedDist = ev.kategorie === 'kurs' ? Math.min(radiusKm, courseRadiusKm) : radiusKm;
+      if (dist !== null && dist <= maxAllowedDist) {
+        nearMeAll.push({ ...ev, distanceKm: dist });
       }
     }
   }
-
-  const useFallbackRadius =
-    userLocation !== null &&
-    nearMePrimary.length < minNearMe &&
-    nearMeFallback.length > nearMePrimary.length;
-  const activeNearMePool = useFallbackRadius ? nearMeFallback : nearMePrimary;
-  const activeNearMeRadiusKm = useFallbackRadius ? fallbackRadiusKm : radiusKm;
 
   return {
     wsdcEu: sliceUpcomingWindow(wsdcEuAll, todayIso, windowDays, minCurated),
     wsdcGlobal: sliceUpcomingWindow(wsdcGlobalAll, todayIso, windowDays, minCurated),
     pro: sliceUpcomingWindow(proAll, todayIso, windowDays, minCurated),
-    nearMe: userLocation ? curateNearMeEvents(activeNearMePool, maxNearMe) : [],
-    nearMeTotalCount: userLocation ? activeNearMePool.length : 0,
-    nearMeRadiusKm: activeNearMeRadiusKm,
+    nearMe: userLocation
+      ? curateNearMeEvents(nearMeAll, todayIso, nearMeWindowDays, minNearMe, maxNearMe, maxNearMeCourses)
+      : [],
+    nearMeTotalCount: userLocation ? nearMeAll.length : 0,
+    nearMeRadiusKm: radiusKm,
   };
 }
 

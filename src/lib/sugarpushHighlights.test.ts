@@ -100,6 +100,57 @@ describe('sugarpushHighlights', () => {
     expect(findNearestCityLabel([0, 0], [])).toBeUndefined();
   });
 
+  it('curates max 12 nearby events with beginner course first and Pro/WSDC second', () => {
+    const events: WcsEvent[] = [
+      // 4 courses (including 1 beginner course later in the month)
+      makeEvent({ id: 'kurs-adv-1', datum: '2027-01-02', region: 'hannover', lat: 52.38, lng: 9.73, kategorie: 'kurs', titel: 'WCS Advanced Technik' }),
+      makeEvent({ id: 'kurs-adv-2', datum: '2027-01-03', region: 'hannover', lat: 52.38, lng: 9.73, kategorie: 'kurs', titel: 'WCS Intermediate' }),
+      makeEvent({ id: 'kurs-adv-3', datum: '2027-01-04', region: 'hannover', lat: 52.38, lng: 9.73, kategorie: 'kurs', titel: 'WCS Musicality' }),
+      makeEvent({ id: 'kurs-beg', datum: '2027-01-12', region: 'hannover', lat: 52.38, lng: 9.73, kategorie: 'kurs', titel: 'WCS Anfängerkurs Neustart' }),
+      // 4 parties
+      makeEvent({ id: 'party-1', datum: '2027-01-01', region: 'hannover', lat: 52.38, lng: 9.73, kategorie: 'party', titel: 'Friday Social 1' }),
+      makeEvent({ id: 'party-2', datum: '2027-01-08', region: 'hannover', lat: 52.38, lng: 9.73, kategorie: 'party', titel: 'Friday Social 2' }),
+      makeEvent({ id: 'party-3', datum: '2027-01-15', region: 'hannover', lat: 52.38, lng: 9.73, kategorie: 'party', titel: 'Friday Social 3' }),
+      makeEvent({ id: 'party-4', datum: '2027-01-22', region: 'hannover', lat: 52.38, lng: 9.73, kategorie: 'party', titel: 'Friday Social 4' }),
+      // 3 workshops
+      makeEvent({ id: 'ws-1', datum: '2027-01-09', region: 'hannover', lat: 52.38, lng: 9.73, kategorie: 'workshop', titel: 'Local Workshop 1' }),
+      makeEvent({ id: 'ws-2', datum: '2027-01-16', region: 'hannover', lat: 52.38, lng: 9.73, kategorie: 'workshop', titel: 'Local Workshop 2' }),
+      makeEvent({ id: 'ws-3', datum: '2027-01-23', region: 'hannover', lat: 52.38, lng: 9.73, kategorie: 'workshop', titel: 'Local Workshop 3' }),
+      // 2 prominent events (Pro + WSDC)
+      makeEvent({ id: 'pro-1', datum: '2027-01-19', region: 'hannover', lat: 52.38, lng: 9.73, kategorie: 'workshop', pro: true, titel: 'Pro Intensive' }),
+      makeEvent({ id: 'wsdc-1', datum: '2027-02-05', region: 'hannover', lat: 52.38, lng: 9.73, kategorie: 'festival', wsdc: true, titel: 'Hannover Open' }),
+    ];
+
+    const buckets = computeSugarPushHighlightBuckets(
+      events,
+      { lat: 52.3759, lng: 9.732, label: 'Hannover', updatedAt: Date.now() },
+      { todayIso, radiusKm: 100, fallbackRadiusKm: 200, minNearMe: 6, maxNearMe: 12 },
+    );
+
+    expect(buckets.nearMeRadiusKm).toBe(100);
+    expect(buckets.nearMeTotalCount).toBe(13);
+    expect(buckets.nearMe).toHaveLength(12);
+    expect(buckets.nearMe[0]?.id).toBe('kurs-beg');
+    expect(buckets.nearMe[1]?.id).toBe('wsdc-1');
+  });
+
+  it('widens radius from 100 km to 200 km when fewer than minNearMe events exist', () => {
+    const events: WcsEvent[] = [
+      makeEvent({ id: 'near-1', datum: '2027-01-05', region: 'hannover', lat: 52.38, lng: 9.73, kategorie: 'party' }),
+      makeEvent({ id: 'mid-1', datum: '2027-01-10', region: 'hamburg', lat: 53.5511, lng: 9.9937, kategorie: 'party' }),
+    ];
+
+    const buckets = computeSugarPushHighlightBuckets(
+      events,
+      { lat: 52.3759, lng: 9.732, label: 'Hannover', updatedAt: Date.now() },
+      { todayIso, radiusKm: 100, fallbackRadiusKm: 200, minNearMe: 6, maxNearMe: 12 },
+    );
+
+    expect(buckets.nearMeRadiusKm).toBe(200);
+    expect(buckets.nearMeTotalCount).toBe(2);
+    expect(buckets.nearMe.map((e) => e.id)).toEqual(['near-1', 'mid-1']);
+  });
+
   it('validates stored user location objects safely', () => {
     expect(isValidStoredUserLocation({ lat: 52.3, lng: 9.7, label: 'Hannover', updatedAt: 123 })).toBe(true);
     expect(isValidStoredUserLocation({ lat: 999, lng: 9.7, updatedAt: 123 })).toBe(false);

@@ -502,8 +502,8 @@ export function HeroSection({
                     <span class="block text-[11px] font-bold uppercase tracking-wider text-wcsPink-500">
                       {isSugarPush && effectiveSugarPushTab === 'near-me'
                         ? locale === 'en'
-                          ? `Within ${SUGARPUSH_NEAR_ME_RADIUS_KM} km`
-                          : `Im Umkreis von ${SUGARPUSH_NEAR_ME_RADIUS_KM} km`
+                          ? `Within ${sugarPushBuckets?.nearMeRadiusKm ?? SUGARPUSH_NEAR_ME_RADIUS_KM} km`
+                          : `Im Umkreis von ${sugarPushBuckets?.nearMeRadiusKm ?? SUGARPUSH_NEAR_ME_RADIUS_KM} km`
                         : locale === 'en'
                           ? 'Upcoming'
                           : 'Nächste Termine'}
@@ -635,6 +635,18 @@ export function HeroSection({
                         )}
                       </div>
                     </div>
+
+                    {effectiveSugarPushTab === 'near-me' &&
+                      sugarPushBuckets.nearMeTotalCount > sugarPushBuckets.nearMe.length && (
+                        <a
+                          href="#veranstaltungen"
+                          class="self-start text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
+                        >
+                          {locale === 'en'
+                            ? `Showing ${sugarPushBuckets.nearMe.length} of ${sugarPushBuckets.nearMeTotalCount} within ${sugarPushBuckets.nearMeRadiusKm} km →`
+                            : `${sugarPushBuckets.nearMe.length} von ${sugarPushBuckets.nearMeTotalCount} im Umkreis von ${sugarPushBuckets.nearMeRadiusKm} km →`}
+                        </a>
+                      )}
 
                     {locationError && (
                       <p

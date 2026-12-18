@@ -3,6 +3,7 @@ import { trackUmamiEvent } from '../lib/analytics.ts';
 import { SITE_CONFIG } from '../lib/config.ts';
 import { isRegionalEvent } from '../lib/filter.ts';
 import { formatCityDisplayName } from '../lib/geo.ts';
+import { getCurrentLocale, t } from '../lib/i18n.ts';
 import {
   computeHighlightItemsPerPage,
   getVisibleHighlightEvents,
@@ -42,6 +43,7 @@ export function HeroSection({
   onOpenBpmModal,
   onOpenSubscribeModal,
 }: HeroSectionProps) {
+  const locale = getCurrentLocale();
   const [heroCity, setHeroCity] = useState<string>('hannover');
   const [index, setIndex] = useState(0);
   const [citiesExpanded, setCitiesExpanded] = useState(false);
@@ -197,9 +199,9 @@ export function HeroSection({
                   <span class="text-wcsPink-600 dark:text-wcsPink-400">Hannover &amp; Region</span>
                 </h1>
                 <p class="text-sm sm:text-base text-wcsNavy-700 dark:text-slate-300 max-w-xl xl:max-w-3xl leading-relaxed">
-                  Vor Ort tanzen, weltweit inspirieren lassen: WCS-Partys, Kurse &amp; Workshops in
-                  Hannover &amp; Region – plus europäische Socials, Pro-Events und WSDC-Festivals
-                  weltweit.
+                  {locale === 'en'
+                    ? 'Dance locally, get inspired globally: West Coast Swing socials, classes & workshops in Hannover & region – plus European socials, Pro Events, and WSDC festivals worldwide.'
+                    : 'Vor Ort tanzen, weltweit inspirieren lassen: WCS-Partys, Kurse & Workshops in Hannover & Region – plus europäische Socials, Pro-Events und WSDC-Festivals weltweit.'}
                 </p>
                 <p class="text-xs font-bold uppercase tracking-widest text-wcsPink-600 dark:text-wcsPink-400">
                   {SITE_CONFIG.claim}
@@ -213,7 +215,7 @@ export function HeroSection({
                 href="#veranstaltungen"
                 class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white shadow-sm transition-colors"
               >
-                <span>Zu den Terminen</span>
+                <span>{locale === 'en' ? 'Browse events' : 'Zu den Terminen'}</span>
                 <span aria-hidden="true">↓</span>
               </a>
 
@@ -226,7 +228,7 @@ export function HeroSection({
                 }}
                 class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-colors cursor-pointer"
               >
-                <span>WhatsApp-Community</span>
+                <span>{locale === 'en' ? 'WhatsApp Community' : 'WhatsApp-Community'}</span>
               </button>
 
               <button
@@ -252,7 +254,7 @@ export function HeroSection({
                     d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5m-9-3.75h.008v.008H12v-.008Z"
                   />
                 </svg>
-                <span>Kalender abonnieren</span>
+                <span>{t('common.subscribeCalendar', locale)}</span>
               </button>
 
               <a
@@ -308,14 +310,22 @@ export function HeroSection({
                     d="M3 12h3.5l2.2-6.5 3.6 13 2.5-8.5L16.8 12H21"
                   />
                 </svg>
-                <span>BPM-Zähler</span>
+                <span>{locale === 'en' ? 'BPM Counter' : 'BPM-Zähler'}</span>
               </button>
 
               <button
                 type="button"
                 id="random-song-btn"
-                title="Zufälligen Community-Song abspielen"
-                aria-label="Zufälligen Community-Song abspielen"
+                title={
+                  locale === 'en'
+                    ? 'Play a random community track'
+                    : 'Zufälligen Community-Song abspielen'
+                }
+                aria-label={
+                  locale === 'en'
+                    ? 'Play a random community track'
+                    : 'Zufälligen Community-Song abspielen'
+                }
                 onClick={() => songPlayerRef.current?.playRandom()}
                 class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 transition-colors cursor-pointer"
               >
@@ -333,7 +343,7 @@ export function HeroSection({
                     d="M9 19V6l12-3v13M9 19a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Zm12-3a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z"
                   />
                 </svg>
-                <span>Zufallssong</span>
+                <span>{locale === 'en' ? 'Random track' : 'Zufallssong'}</span>
               </button>
             </div>
 
@@ -354,10 +364,10 @@ export function HeroSection({
                 <div class="flex items-center justify-between gap-2 shrink-0 xl:flex-col xl:items-start xl:gap-2.5">
                   <div class="min-w-0">
                     <span class="block text-[11px] font-bold uppercase tracking-wider text-wcsPink-500">
-                      Nächste Termine
+                      {locale === 'en' ? 'Upcoming' : 'Nächste Termine'}
                     </span>
                     <h2 class="text-base sm:text-lg font-extrabold text-wcsNavy-900 dark:text-white leading-tight">
-                      Regionale Highlights
+                      {locale === 'en' ? 'Regional Highlights' : 'Regionale Highlights'}
                     </h2>
                   </div>
 
@@ -384,7 +394,7 @@ export function HeroSection({
                       class="pointer-events-none invisible absolute left-0 top-0 flex h-0 w-max gap-1.5 overflow-hidden whitespace-nowrap"
                     >
                       <span class="px-2.5 py-1 border text-[11px] font-semibold">
-                        Alle ({regionalDatedEvents.length})
+                        {t('common.all', locale)} ({regionalDatedEvents.length})
                       </span>
                       {heroCities.map((c) => (
                         <span key={c.key} class="px-2.5 py-1 border text-[11px] font-semibold">
@@ -392,7 +402,9 @@ export function HeroSection({
                         </span>
                       ))}
                       <span class="px-2.5 py-1 border text-[11px] font-bold">
-                        + {heroCities.length} weitere Orte
+                        {locale === 'en'
+                          ? `+ ${heroCities.length} more cities`
+                          : `+ ${heroCities.length} weitere Orte`}
                       </span>
                     </div>
                     <button
@@ -407,7 +419,7 @@ export function HeroSection({
                           : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500'
                       }`}
                     >
-                      Alle ({regionalDatedEvents.length})
+                      {t('common.all', locale)} ({regionalDatedEvents.length})
                     </button>
                     {heroCities
                       .filter(
@@ -446,7 +458,13 @@ export function HeroSection({
                         }}
                         class="px-2.5 py-1 rounded-full text-[11px] font-bold text-wcsPink-500 bg-wcsPink-500/10 hover:bg-wcsPink-500/20 cursor-pointer"
                       >
-                        {citiesExpanded ? 'Weniger Orte' : `+ ${extraCityCount} weitere Orte`}
+                        {citiesExpanded
+                          ? locale === 'en'
+                            ? 'Fewer cities'
+                            : 'Weniger Orte'
+                          : locale === 'en'
+                            ? `+ ${extraCityCount} more cities`
+                            : `+ ${extraCityCount} weitere Orte`}
                       </button>
                     )}
                   </div>
@@ -459,18 +477,24 @@ export function HeroSection({
               >
                 {loading ? (
                   <div class="flex-1 min-h-0 flex items-center justify-center">
-                    <p class="text-xs text-wcsNavy-500 dark:text-slate-400 text-center">Lade...</p>
+                    <p class="text-xs text-wcsNavy-500 dark:text-slate-400 text-center">
+                      {locale === 'en' ? 'Loading...' : 'Lade...'}
+                    </p>
                   </div>
                 ) : highlights.length === 0 ? (
                   <div class="flex-1 min-h-0 flex flex-col justify-center rounded-2xl bg-wcsNavy-100/70 dark:bg-wcsNavy-900/70 p-4 text-xs text-wcsNavy-700 dark:text-slate-300 space-y-2">
-                    <p>Aktuell keine datierten Termine für diese Auswahl.</p>
+                    <p>
+                      {locale === 'en'
+                        ? 'Currently no dated events for this selection.'
+                        : 'Aktuell keine datierten Termine für diese Auswahl.'}
+                    </p>
                     {effectiveCity !== 'all' && (
                       <button
                         type="button"
                         onClick={() => handleSelectCity('all')}
                         class="self-start font-bold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
                       >
-                        Alle Städte anzeigen →
+                        {locale === 'en' ? 'Show all cities →' : 'Alle Städte anzeigen →'}
                       </button>
                     )}
                   </div>

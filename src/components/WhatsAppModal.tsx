@@ -6,6 +6,7 @@ import {
   sanitizeMultiLine,
   sanitizeSingleLine,
 } from '../lib/forms.ts';
+import { getCurrentLocale, t } from '../lib/i18n.ts';
 
 interface WhatsAppModalProps {
   open: boolean;
@@ -16,6 +17,7 @@ interface WhatsAppModalProps {
  * WhatsApp-Beitrittsanfrage (bewusst kein öffentlicher Einladungslink – GEMINI.md Tabu #8).
  */
 export function WhatsAppModal({ open, onClose }: WhatsAppModalProps) {
+  const locale = getCurrentLocale();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [club, setClub] = useState('');
@@ -54,7 +56,7 @@ export function WhatsAppModal({ open, onClose }: WhatsAppModalProps) {
       trackUmamiEvent('WhatsApp-Beitritt senden');
       setFeedback({
         ok: true,
-        text: 'Anfrage eingegangen! Ein Admin fügt dich zeitnah zur WhatsApp-Community hinzu.',
+        text: t('whatsapp.success', locale),
       });
       setName('');
       setPhone('');
@@ -65,8 +67,8 @@ export function WhatsAppModal({ open, onClose }: WhatsAppModalProps) {
         ok: false,
         text:
           err instanceof Error
-            ? `Senden fehlgeschlagen: ${err.message}`
-            : 'Senden fehlgeschlagen. Bitte versuche es später erneut.',
+            ? t('whatsapp.errorWithMsg', locale, { msg: err.message })
+            : t('whatsapp.errorFallback', locale),
       });
     } finally {
       setSubmitting(false);
@@ -91,16 +93,16 @@ export function WhatsAppModal({ open, onClose }: WhatsAppModalProps) {
               id="whatsapp-modal-title"
               class="text-lg font-extrabold text-wcsNavy-900 dark:text-white"
             >
-              WhatsApp-Community beitreten
+              {t('whatsapp.title', locale)}
             </h3>
             <p class="text-xs text-wcsNavy-500 dark:text-slate-400">
-              Zum Schutz vor Spam erfolgt die Aufnahme manuell durch die Community-Admins.
+              {t('whatsapp.subtitle', locale)}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Schließen"
+            aria-label={t('common.close', locale)}
             class="p-2 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-500 hover:text-wcsNavy-900 dark:hover:text-white cursor-pointer"
           >
             ✕
@@ -110,7 +112,7 @@ export function WhatsAppModal({ open, onClose }: WhatsAppModalProps) {
         <form id="whatsapp-join-form" onSubmit={handleSubmit} class="space-y-3">
           <div>
             <label for="wa-name" class="block text-xs font-semibold mb-1">
-              Dein Name *
+              {t('whatsapp.name', locale)}
             </label>
             <input
               type="text"
@@ -125,14 +127,14 @@ export function WhatsAppModal({ open, onClose }: WhatsAppModalProps) {
 
           <div>
             <label for="wa-phone" class="block text-xs font-semibold mb-1">
-              Mobilnummer (für WhatsApp) *
+              {t('whatsapp.phone', locale)}
             </label>
             <input
               type="tel"
               id="wa-phone"
               required
               maxLength={FORM_LIMITS.waPhone}
-              placeholder="z. B. +49 170 1234567"
+              placeholder={t('whatsapp.phonePlaceholder', locale)}
               value={phone}
               onInput={(e) => setPhone((e.target as HTMLInputElement).value)}
               class="w-full px-3.5 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
@@ -141,13 +143,13 @@ export function WhatsAppModal({ open, onClose }: WhatsAppModalProps) {
 
           <div>
             <label for="wa-club" class="block text-xs font-semibold mb-1">
-              Verein / Tanzschule / Erfahrung (optional)
+              {t('whatsapp.club', locale)}
             </label>
             <input
               type="text"
               id="wa-club"
               maxLength={FORM_LIMITS.waClub}
-              placeholder="z. B. Einsteiger oder SPOKUSA"
+              placeholder={t('whatsapp.clubPlaceholder', locale)}
               value={club}
               onInput={(e) => setClub((e.target as HTMLInputElement).value)}
               class="w-full px-3.5 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
@@ -157,7 +159,7 @@ export function WhatsAppModal({ open, onClose }: WhatsAppModalProps) {
           <div>
             <div class="flex items-baseline justify-between gap-2 mb-1">
               <label for="wa-note" class="block text-xs font-semibold">
-                Kurze Nachricht (optional)
+                {t('whatsapp.note', locale)}
               </label>
               <span
                 class={`text-[11px] tabular-nums ${
@@ -198,7 +200,7 @@ export function WhatsAppModal({ open, onClose }: WhatsAppModalProps) {
             disabled={submitting}
             class="w-full py-2.5 px-4 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-60 transition-colors cursor-pointer"
           >
-            {submitting ? 'Wird gesendet...' : 'Beitrittsanfrage absenden'}
+            {submitting ? t('whatsapp.submittingBtn', locale) : t('whatsapp.submitBtn', locale)}
           </button>
         </form>
       </div>

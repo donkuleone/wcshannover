@@ -4,10 +4,12 @@ import { Footer } from '../components/Footer.tsx';
 import { Header } from '../components/Header.tsx';
 import { SubmitEventModal } from '../components/SubmitEventModal.tsx';
 import { trackUmamiEvent } from '../lib/analytics.ts';
-import { groupNetworkLinksBySection } from '../lib/network.ts';
+import { getCurrentLocale, getLocalizedRoute, t } from '../lib/i18n.ts';
+import { groupNetworkLinksBySection, NETWORK_LINKS } from '../lib/network.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
 
 export function NetzwerkPage() {
+  const locale = getCurrentLocale();
   const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
   const [submitModalOpen, setSubmitModalOpen] = useState(false);
   const [bpmModalOpen, setBpmModalOpen] = useState(false);
@@ -20,7 +22,8 @@ export function NetzwerkPage() {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   };
 
-  const groups = groupNetworkLinksBySection();
+  const groups = groupNetworkLinksBySection(NETWORK_LINKS, locale);
+  const homeHref = getLocalizedRoute('home', locale);
 
   return (
     <div class="min-h-screen flex flex-col">
@@ -42,22 +45,21 @@ export function NetzwerkPage() {
           <div class="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-9 space-y-2.5">
             <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
               <a
-                href="/"
+                href={homeHref}
                 class="text-wcsNavy-600 dark:text-slate-400 hover:text-wcsPink-500 transition-colors"
               >
-                Startseite
+                {t('common.home', locale)}
               </a>
               <span class="text-wcsNavy-400 dark:text-slate-600">/</span>
               <span class="text-wcsPink-600 dark:text-wcsPink-400 font-bold">
-                Szene &amp; Netzwerk
+                {t('network.breadcrumb', locale)}
               </span>
             </div>
             <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white leading-tight">
-              Szene, Partner &amp; weiterführende Links
+              {t('network.heading', locale)}
             </h1>
             <p class="text-sm sm:text-base text-wcsNavy-700 dark:text-slate-300 leading-relaxed max-w-2xl">
-              Kuratierte Empfehlungen rund um West Coast Swing, die Swing-Tanzszene in Hannover und
-              nützliche deutschsprachige Anlaufstellen für Tänzerinnen und Tänzer.
+              {t('network.lead', locale)}
             </p>
           </div>
         </section>
@@ -108,7 +110,7 @@ export function NetzwerkPage() {
                       </p>
 
                       {item.topics.length > 0 && (
-                        <ul class="flex flex-wrap gap-1.5 pt-1" aria-label="Schwerpunkte">
+                        <ul class="flex flex-wrap gap-1.5 pt-1" aria-label={t('network.topicsAria', locale)}>
                           {item.topics.map((topic) => (
                             <li
                               key={topic}
@@ -137,7 +139,7 @@ export function NetzwerkPage() {
                         }
                         class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold border border-wcsNavy-300 dark:border-slate-600 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
                       >
-                        Website besuchen <span aria-hidden="true">↗</span>
+                        {t('network.visitWebsite', locale)} <span aria-hidden="true">↗</span>
                       </a>
                     </div>
                   </article>
@@ -150,12 +152,10 @@ export function NetzwerkPage() {
           <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/60 border border-wcsNavy-200 dark:border-slate-700/80 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="space-y-1 max-w-xl">
               <h2 class="text-base font-bold text-wcsNavy-900 dark:text-white">
-                Regionale Tanzschulen, Vereine &amp; weitere Empfehlungen
+                {t('network.ctaHeading', locale)}
               </h2>
               <p class="text-sm text-wcsNavy-600 dark:text-slate-400 leading-relaxed">
-                Alle West-Coast-Swing-Vereine und Tanzschulen in Hannover &amp; Region findest du
-                gebündelt in unserer Anbieter-Übersicht. Kennst du eine weitere hilfreiche
-                Szene-Seite? Schreib uns gern über das Kontaktformular.
+                {t('network.ctaBody', locale)}
               </p>
             </div>
             <div class="flex flex-wrap items-center gap-2.5 shrink-0">
@@ -165,13 +165,13 @@ export function NetzwerkPage() {
                 data-umami-event-feature="veranstalter"
                 class="inline-flex items-center px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-wcsNavy-300 dark:border-slate-600 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
               >
-                Anbieter &amp; Konditionen →
+                {t('network.ctaOrganizers', locale)}
               </a>
               <a
-                href="/#impressum"
+                href={`${homeHref}#impressum`}
                 class="inline-flex items-center px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-wcsPink-500 hover:bg-wcsPink-600 text-white transition-colors"
               >
-                Seite vorschlagen →
+                {t('network.ctaSuggest', locale)}
               </a>
             </div>
           </div>

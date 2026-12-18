@@ -22,6 +22,7 @@ import { trackUmamiEvent } from './lib/analytics.ts';
 import { downloadEventsCsv } from './lib/csv.ts';
 import { formatDateDe } from './lib/events.ts';
 import { expandBoundedCoursesForList, isOverregionalProEvent } from './lib/filter.ts';
+import { getBcp47Locale, getCurrentLocale, getLocalizedRoute, t } from './lib/i18n.ts';
 import {
   DEFAULT_PLANNER_FILTER,
   buildPlannerFilterSearch,
@@ -44,6 +45,7 @@ type MobileView = 'list' | 'timeline' | 'calendar' | 'map';
 type ListViewMode = 'list' | 'timeline';
 
 export function App() {
+  const locale = getCurrentLocale();
   const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
   const [payload, setPayload] = useState<EventsPayload | null>(null);
   const [loading, setLoading] = useState(true);
@@ -375,10 +377,10 @@ export function App() {
           <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
             <div>
               <span class="text-xs font-bold uppercase tracking-wider text-wcsPink-500">
-                Live-Kalender &amp; Event-Karte
+                {locale === 'en' ? 'Live Calendar & Event Map' : 'Live-Kalender & Event-Karte'}
               </span>
               <h2 class="text-2xl sm:text-3xl font-extrabold text-wcsNavy-900 dark:text-white">
-                Veranstaltungen &amp; Kurse
+                {locale === 'en' ? 'Events, Socials & Classes' : 'Veranstaltungen & Kurse'}
               </h2>
             </div>
 
@@ -406,7 +408,7 @@ export function App() {
                     d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5m-9-3.75h.008v.008H12v-.008Z"
                   />
                 </svg>
-                <span>Kalender abonnieren</span>
+                <span>{t('common.subscribeCalendar', locale)}</span>
               </button>
 
               <a
@@ -416,7 +418,9 @@ export function App() {
                 data-umami-event-position="Aktionsleiste"
                 class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
               >
-                <span>Anbieter &amp; Konditionen →</span>
+                <span>
+                  {locale === 'en' ? 'Clubs & Schools (DE) →' : 'Anbieter & Konditionen →'}
+                </span>
               </a>
 
               <button
@@ -424,7 +428,9 @@ export function App() {
                 onClick={handleCopyShareUrl}
                 class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 transition-colors cursor-pointer"
               >
-                <span>{copiedLink ? '✓ Link kopiert' : 'Filter-Link kopieren'}</span>
+                <span>
+                  {copiedLink ? `✓ ${t('common.linkCopied', locale)}` : t('common.copyLink', locale)}
+                </span>
               </button>
 
               <button
@@ -436,7 +442,9 @@ export function App() {
                 }}
                 class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 disabled:opacity-50 transition-colors cursor-pointer"
               >
-                <span>CSV-Export ({filteredEvents.length})</span>
+                <span>
+                  {t('common.csvExport', locale)} ({filteredEvents.length})
+                </span>
               </button>
             </div>
           </div>
@@ -458,35 +466,66 @@ export function App() {
               />
             </svg>
             <div class="min-w-0 flex-1 text-xs sm:text-sm text-wcsNavy-700 dark:text-slate-300 leading-relaxed">
-              <p>
-                <strong class="font-semibold text-wcsNavy-900 dark:text-white">Hinweis:</strong>{' '}
-                Termine werden{' '}
-                <strong class="font-semibold text-wcsNavy-900 dark:text-white">
-                  automatisiert
-                </strong>{' '}
-                aus öffentlichen Quellen (Vereine, Tanzschulen, Facebook) erfasst.
-                <span
-                  id="content-notice-details"
-                  class={noticeExpanded ? 'block mt-1.5 sm:mt-0 sm:inline' : 'hidden sm:inline'}
-                >
-                  {' '}
-                  Stimmt eine Angabe nicht, liegt das meist an der Originalquelle. Fehlende Termine
-                  oder Korrekturen kannst du vorab über{' '}
-                  <button
-                    type="button"
-                    id="open-submit-modal-notice"
-                    onClick={() => {
-                      trackUmamiEvent('Veranstaltung melden öffnen', { position: 'Hinweisbox' });
-                      setSubmitModalOpen(true);
-                    }}
-                    class="font-semibold text-wcsPink-600 dark:text-wcsPink-400 underline hover:no-underline cursor-pointer"
+              {locale === 'en' ? (
+                <p>
+                  <strong class="font-semibold text-wcsNavy-900 dark:text-white">Note:</strong>{' '}
+                  Events are collected{' '}
+                  <strong class="font-semibold text-wcsNavy-900 dark:text-white">
+                    automatically
+                  </strong>{' '}
+                  from public organizer sources (clubs, dance schools, WSDC registry).
+                  <span
+                    id="content-notice-details"
+                    class={noticeExpanded ? 'block mt-1.5 sm:mt-0 sm:inline' : 'hidden sm:inline'}
                   >
-                    „Veranstaltung melden“
-                  </button>{' '}
-                  einreichen – noch besser ist die Pflege direkt an der Quelle, damit alles
-                  automatisch aktuell bleibt.
-                </span>
-              </p>
+                    {' '}
+                    Please double-check the official organizer website before traveling. You can
+                    report missing events or corrections via{' '}
+                    <button
+                      type="button"
+                      id="open-submit-modal-notice"
+                      onClick={() => {
+                        trackUmamiEvent('Veranstaltung melden öffnen', { position: 'Hinweisbox' });
+                        setSubmitModalOpen(true);
+                      }}
+                      class="font-semibold text-wcsPink-600 dark:text-wcsPink-400 underline hover:no-underline cursor-pointer"
+                    >
+                      "Submit event"
+                    </button>
+                    .
+                  </span>
+                </p>
+              ) : (
+                <p>
+                  <strong class="font-semibold text-wcsNavy-900 dark:text-white">Hinweis:</strong>{' '}
+                  Termine werden{' '}
+                  <strong class="font-semibold text-wcsNavy-900 dark:text-white">
+                    automatisiert
+                  </strong>{' '}
+                  aus öffentlichen Quellen (Vereine, Tanzschulen, Facebook) erfasst.
+                  <span
+                    id="content-notice-details"
+                    class={noticeExpanded ? 'block mt-1.5 sm:mt-0 sm:inline' : 'hidden sm:inline'}
+                  >
+                    {' '}
+                    Stimmt eine Angabe nicht, liegt das meist an der Originalquelle. Fehlende
+                    Termine oder Korrekturen kannst du vorab über{' '}
+                    <button
+                      type="button"
+                      id="open-submit-modal-notice"
+                      onClick={() => {
+                        trackUmamiEvent('Veranstaltung melden öffnen', { position: 'Hinweisbox' });
+                        setSubmitModalOpen(true);
+                      }}
+                      class="font-semibold text-wcsPink-600 dark:text-wcsPink-400 underline hover:no-underline cursor-pointer"
+                    >
+                      „Veranstaltung melden“
+                    </button>{' '}
+                    einreichen – noch besser ist die Pflege direkt an der Quelle, damit alles
+                    automatisch aktuell bleibt.
+                  </span>
+                </p>
+              )}
               <button
                 type="button"
                 id="toggle-content-notice-btn"
@@ -495,7 +534,11 @@ export function App() {
                 onClick={() => setNoticeExpanded((open) => !open)}
                 class="sm:hidden mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-wcsPink-600 dark:text-wcsPink-400 cursor-pointer"
               >
-                {noticeExpanded ? 'Weniger anzeigen' : 'Mehr Infos & Korrekturen'}
+                {noticeExpanded
+                  ? t('common.less', locale)
+                  : locale === 'en'
+                    ? 'More info & corrections'
+                    : 'Mehr Infos & Korrekturen'}
               </button>
             </div>
           </div>
@@ -513,10 +556,10 @@ export function App() {
           <div class="lg:hidden grid grid-cols-4 gap-1 p-1 rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 shadow-sm">
             {(
               [
-                { key: 'list', label: 'Liste' },
-                { key: 'timeline', label: 'Timeline' },
-                { key: 'calendar', label: 'Kalender' },
-                { key: 'map', label: 'Karte' },
+                { key: 'list', label: t('planner.view.list', locale) },
+                { key: 'timeline', label: t('planner.view.timeline', locale) },
+                { key: 'calendar', label: t('planner.view.calendar', locale) },
+                { key: 'map', label: t('planner.view.map', locale) },
               ] as const
             ).map((tab) => (
               <button
@@ -537,7 +580,7 @@ export function App() {
 
           {loadError ? (
             <div class="rounded-2xl bg-red-500/10 border border-red-400/40 p-4 text-sm text-red-700 dark:text-red-300">
-              Konnte <code>/data/events.json</code> nicht laden: {loadError}
+              {t('common.loadError', locale)} <code>/data/events.json</code>: {loadError}
             </div>
           ) : (
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -550,8 +593,8 @@ export function App() {
                   >
                     {(
                       [
-                        { key: 'calendar', label: 'Kalender' },
-                        { key: 'map', label: 'Karte' },
+                        { key: 'calendar', label: t('home.sidebar.calendar', locale) },
+                        { key: 'map', label: t('home.sidebar.map', locale) },
                       ] as const
                     ).map((tab) => (
                       <button
@@ -585,7 +628,7 @@ export function App() {
                     onCloseCalendarMenu={handleCloseCalendarMenu}
                     onFocusOnMap={handleFocusOnMap}
                     onOpenSubscribeModal={() => setSubscribeModalOpen(true)}
-                    fullPageHref={`/kalender/${buildPlannerFilterSearch(filterState)}`}
+                    fullPageHref={`${getLocalizedRoute('kalender', locale)}${buildPlannerFilterSearch(filterState)}`}
                     onApplyDateToList={(iso) => {
                       updateFilterState({ selectedDate: iso });
                       setMobileView('list');
@@ -610,7 +653,7 @@ export function App() {
                     focusRequest={mapFocusRequest}
                     onOpenCalendarMenu={handleOpenCalendarMenu}
                     onCloseCalendarMenu={handleCloseCalendarMenu}
-                    fullPageHref={`/karte/${buildPlannerFilterSearch(filterState)}`}
+                    fullPageHref={`${getLocalizedRoute('karte', locale)}${buildPlannerFilterSearch(filterState)}`}
                   />
                 </div>
               </div>
@@ -626,13 +669,13 @@ export function App() {
                     <div
                       id="list-view-tabs"
                       role="tablist"
-                      aria-label="Ansicht umschalten"
+                      aria-label={t('planner.view.aria', locale)}
                       class="hidden lg:inline-flex items-center gap-1 p-1 rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700"
                     >
                       {(
                         [
-                          { key: 'list', label: 'Liste' },
-                          { key: 'timeline', label: 'Timeline' },
+                          { key: 'list', label: t('planner.view.list', locale) },
+                          { key: 'timeline', label: t('planner.view.timeline', locale) },
                         ] as const
                       ).map((tab) => (
                         <button
@@ -655,13 +698,16 @@ export function App() {
 
                     <span class="text-xs font-semibold text-wcsNavy-600 dark:text-slate-400">
                       {loading
-                        ? 'Lade...'
-                        : `${listEntries.length} ${
-                            listEntries.length === 1 ? 'Termin' : 'Termine'
-                          } gefunden`}
+                        ? locale === 'en'
+                          ? 'Loading...'
+                          : 'Lade...'
+                        : locale === 'en'
+                          ? `${listEntries.length} ${listEntries.length === 1 ? 'event' : 'events'} found`
+                          : `${listEntries.length} ${listEntries.length === 1 ? 'Termin' : 'Termine'} gefunden`}
                       {filterState.selectedDate && (
                         <span class="ml-1.5 text-wcsPink-600 dark:text-wcsPink-400">
-                          · Tag: {formatDateDe(filterState.selectedDate)}
+                          · {locale === 'en' ? 'Day:' : 'Tag:'}{' '}
+                          {formatDateDe(filterState.selectedDate, locale)}
                         </span>
                       )}
                     </span>
@@ -671,27 +717,28 @@ export function App() {
                     {listViewMode === 'timeline' ? (
                       <a
                         id="timeline-fullpage-link"
-                        href={`/planer/${buildPlannerFilterSearch(filterState)}`}
+                        href={`${getLocalizedRoute('planer', locale)}${buildPlannerFilterSearch(filterState)}`}
                         data-umami-event="Kontext-Link: Planer"
                         data-umami-event-ziel="planer"
                         class="text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
                       >
-                        Event-Planer ↗
+                        {t('nav.planner', locale)} ↗
                       </a>
                     ) : (
                       <a
                         id="events-fullpage-link"
-                        href={`/events/${buildPlannerFilterSearch(filterState)}`}
+                        href={`${getLocalizedRoute('events', locale)}${buildPlannerFilterSearch(filterState)}`}
                         data-umami-event="Kontext-Link: Planer"
                         data-umami-event-ziel="events"
                         class="text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
                       >
-                        Alle Events ↗
+                        {t('footer.tool.events', locale)} ↗
                       </a>
                     )}
                     {payload && (
                       <span class="text-[11px] font-semibold text-wcsNavy-500 dark:text-slate-400">
-                        Stand: {new Date(payload.generatedAt).toLocaleString('de-DE')}
+                        {locale === 'en' ? 'Updated:' : 'Stand:'}{' '}
+                        {new Date(payload.generatedAt).toLocaleString(getBcp47Locale(locale))}
                       </span>
                     )}
                   </div>
@@ -710,16 +757,15 @@ export function App() {
                   />
                 ) : loading ? (
                   <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-8 text-center text-sm text-wcsNavy-500 dark:text-slate-400">
-                    Lade...
+                    {locale === 'en' ? 'Loading...' : 'Lade...'}
                   </div>
                 ) : listEntries.length === 0 ? (
                   <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-8 text-center space-y-3">
                     <p class="text-sm font-bold text-wcsNavy-900 dark:text-white">
-                      Keine passenden Termine für diese Filterauswahl gefunden.
+                      {t('planner.emptyTitle', locale)}
                     </p>
                     <p class="text-xs text-wcsNavy-500 dark:text-slate-400">
-                      Tipp: Hebe den Umkreis-, Tages- oder Stadtfilter auf, um weitere Termine in
-                      der Region zu sehen.
+                      {t('planner.emptyBody', locale)}
                     </p>
                     <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
                       {filterState.maxRadius !== null && (
@@ -728,7 +774,7 @@ export function App() {
                           onClick={() => updateFilterState({ maxRadius: null })}
                           class="px-3.5 py-2 rounded-xl text-xs font-bold bg-violet-600 hover:bg-violet-700 text-white cursor-pointer"
                         >
-                          Umkreis aufheben
+                          {locale === 'en' ? 'Clear radius' : 'Umkreis aufheben'}
                         </button>
                       )}
                       {filterState.selectedDate && (
@@ -737,7 +783,7 @@ export function App() {
                           onClick={() => updateFilterState({ selectedDate: null })}
                           class="px-3.5 py-2 rounded-xl text-xs font-bold bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 cursor-pointer"
                         >
-                          Tagesfilter aufheben
+                          {t('planner.clearDateFilter', locale)}
                         </button>
                       )}
                       <button
@@ -745,7 +791,7 @@ export function App() {
                         onClick={resetFilters}
                         class="px-3.5 py-2 rounded-xl text-xs font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white cursor-pointer"
                       >
-                        Alle Filter zurücksetzen
+                        {t('common.resetFilters', locale)}
                       </button>
                     </div>
                   </div>
@@ -791,13 +837,15 @@ export function App() {
         >
           <div class="space-y-1">
             <span class="block text-[11px] font-bold uppercase tracking-wider text-wcsPink-500">
-              Planung &amp; Werkzeuge
+              {locale === 'en' ? 'Planning & Tools' : 'Planung & Werkzeuge'}
             </span>
             <h2
               id="werkzeuge-heading"
               class="text-lg sm:text-xl font-extrabold text-wcsNavy-900 dark:text-white"
             >
-              Direkt zu Event-Planer, Anbieter-Vergleich &amp; BPM-Zähler
+              {locale === 'en'
+                ? 'Jump straight to Event Planner, Local Clubs & BPM Counter'
+                : 'Direkt zu Event-Planer, Anbieter-Vergleich & BPM-Zähler'}
             </h2>
           </div>
 
@@ -806,7 +854,7 @@ export function App() {
             class="grid grid-cols-1 sm:grid-cols-3 gap-3"
           >
             <a
-              href="/planer/"
+              href={getLocalizedRoute('planer', locale)}
               data-umami-event="Feature-Showcase"
               data-umami-event-feature="planer"
               class="group flex items-start gap-3 rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-500/60 p-3.5 sm:p-4 shadow-xs transition-all"
@@ -829,10 +877,10 @@ export function App() {
               </span>
               <div class="min-w-0">
                 <p class="text-xs sm:text-sm font-extrabold text-wcsNavy-900 dark:text-white group-hover:text-wcsPink-500 transition-colors">
-                  Event-Planer →
+                  {t('bpm.card.plannerTitle', locale)}
                 </p>
                 <p class="text-[11px] sm:text-xs text-wcsNavy-500 dark:text-slate-400 leading-snug mt-0.5">
-                  Jahres-Timeline, Liste, Monatskalender &amp; Event-Karte per Tab umschalten.
+                  {t('bpm.card.plannerDesc', locale)}
                 </p>
               </div>
             </a>
@@ -861,16 +909,16 @@ export function App() {
               </span>
               <div class="min-w-0">
                 <p class="text-xs sm:text-sm font-extrabold text-wcsNavy-900 dark:text-white group-hover:text-wcsPink-500 transition-colors">
-                  Anbieter &amp; Konditionen →
+                  {t('bpm.card.orgsTitle', locale)}
                 </p>
                 <p class="text-[11px] sm:text-xs text-wcsNavy-500 dark:text-slate-400 leading-snug mt-0.5">
-                  Vereine &amp; Tanzschulen der Region inkl. Mitgliedschafts-Konditionen vergleichen.
+                  {t('bpm.card.orgsDesc', locale)}
                 </p>
               </div>
             </a>
 
             <a
-              href="/bpm/"
+              href={getLocalizedRoute('bpm', locale)}
               data-umami-event="Feature-Showcase"
               data-umami-event-feature="bpm"
               class="group flex items-start gap-3 rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-500/60 p-3.5 sm:p-4 shadow-xs transition-all"
@@ -893,10 +941,12 @@ export function App() {
               </span>
               <div class="min-w-0">
                 <p class="text-xs sm:text-sm font-extrabold text-wcsNavy-900 dark:text-white group-hover:text-wcsPink-500 transition-colors">
-                  WCS BPM-Zähler →
+                  {locale === 'en' ? 'WCS BPM Counter →' : 'WCS BPM-Zähler →'}
                 </p>
                 <p class="text-[11px] sm:text-xs text-wcsNavy-500 dark:text-slate-400 leading-snug mt-0.5">
-                  Song-Tempo per Tap oder Leertaste messen inkl. WCS-Tempo-Zonen.
+                  {locale === 'en'
+                    ? 'Measure song tempo by tap or Spacebar with WCS tempo zones.'
+                    : 'Song-Tempo per Tap oder Leertaste messen inkl. WCS-Tempo-Zonen.'}
                 </p>
               </div>
             </a>

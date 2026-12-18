@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { getEventLinks, getRegistrationLinkLabel } from '../lib/events.ts';
-import { isProEvent } from '../lib/filter.ts';
+import { getCategoryLabel, getInklPartyLabel, isProEvent } from '../lib/filter.ts';
 import { formatRadiusKm } from '../lib/geo.ts';
+import { getCurrentLocale, t, type Locale } from '../lib/i18n.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
 import {
   buildTimelineMonthBlocks,
@@ -32,30 +33,25 @@ interface YearTimelineProps {
 
 const CATEGORY_META: Record<
   EventCategory,
-  { label: string; badgeClass: string; borderClass: string }
+  { badgeClass: string; borderClass: string }
 > = {
   party: {
-    label: 'Party',
     badgeClass: 'bg-wcsPink-500 text-white',
     borderClass: 'border-l-wcsPink-500 dark:border-l-wcsPink-500',
   },
   kurs: {
-    label: 'Kurs',
     badgeClass: 'bg-sky-500 text-white',
     borderClass: 'border-l-sky-500 dark:border-l-sky-500',
   },
   workshop: {
-    label: 'Workshop',
     badgeClass: 'bg-amber-500 text-white',
     borderClass: 'border-l-amber-500 dark:border-l-amber-500',
   },
   festival: {
-    label: 'Festival',
     badgeClass: 'bg-indigo-600 text-white',
     borderClass: 'border-l-indigo-600 dark:border-l-indigo-500',
   },
   sonstiges: {
-    label: 'Sonstiges',
     badgeClass: 'bg-emerald-500 text-white',
     borderClass: 'border-l-emerald-500 dark:border-l-emerald-500',
   },
@@ -74,7 +70,10 @@ function getTicketStatusClasses(tone: TicketStatusTone): string {
   return 'bg-wcsNavy-150 dark:bg-wcsNavy-900 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700';
 }
 
-function getTimelineEventVisual(ev: WcsEvent): {
+function getTimelineEventVisual(
+  ev: WcsEvent,
+  locale: Locale,
+): {
   label: string;
   badgeClass: string;
   borderClass: string;
@@ -88,12 +87,16 @@ function getTimelineEventVisual(ev: WcsEvent): {
   }
   if (isProEvent(ev)) {
     return {
-      label: '★ Pro-Event',
+      label: t('card.badge.pro', locale),
       badgeClass: 'bg-teal-600 text-white',
       borderClass: 'border-l-teal-600 dark:border-l-teal-500',
     };
   }
-  return CATEGORY_META[ev.kategorie] ?? CATEGORY_META.sonstiges;
+  const style = CATEGORY_META[ev.kategorie] ?? CATEGORY_META.sonstiges;
+  return {
+    ...style,
+    label: getCategoryLabel(ev.kategorie, locale),
+  };
 }
 
 export function YearTimeline({
@@ -106,6 +109,7 @@ export function YearTimeline({
   showRecurringToggle = true,
   defaultIncludeRecurring = false,
 }: YearTimelineProps) {
+  const locale = getCurrentLocale();
   const [selectedYear, setSelectedYear] = useState<number | 'all'>('all');
   const [selectedMonth, setSelectedMonth] = useState<string | 'all'>('all');
   const [onlyConflicts, setOnlyConflicts] = useState(false);
@@ -131,13 +135,14 @@ export function YearTimeline({
       prepareTimelineEvents(events, {
         year: effectiveYear,
         includeRecurring: effectiveIncludeRecurring,
+        locale,
       }),
-    [events, effectiveYear, effectiveIncludeRecurring],
+    [events, effectiveYear, effectiveIncludeRecurring, locale],
   );
 
   const allMonthGroups = useMemo(
-    () => groupTimelineEventsByMonth(prepared.items),
-    [prepared.items],
+    () => groupTimelineEventsByMonth(prepared.items, locale),
+    [prepared.items, locale],
   );
 
   const totalConflictCount = useMemo(
@@ -270,30 +275,52 @@ export function YearTimeline({
           <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-wcsNavy-600 dark:text-slate-400">
             <span id="timeline-result-summary" class="font-extrabold text-wcsNavy-900 dark:text-white">
               {loading
-                ? 'Lade...'
+                ? locale === 'en'
+                  ? 'Loading...'
+                  : 'Lade...'
                 : activeMonthGroup
-                  ? `${displayedItemCount} ${
-                      displayedItemCount === 1 ? 'Termin' : 'Termine'
-                    } im ${activeMonthGroup.label}`
-                  : `${displayedItemCount} ${
-                      displayedItemCount === 1 ? 'Termin' : 'Termine'
-                    } in ${visibleMonthGroups.length} ${
-                      visibleMonthGroups.length === 1 ? 'Monat' : 'Monaten'
-                    }`}
+                  ? locale === 'en'
+                    ? `${displayedItemCount} ${
+                        displayedItemCount === 1 ? 'event' : 'events'
+                      } in ${activeMonthGroup.label}`
+                    : `${displayedItemCount} ${
+                        displayedItemCount === 1 ? 'Termin' : 'Termine'
+                      } im ${activeMonthGroup.label}`
+                  : locale === 'en'
+                    ? `${displayedItemCount} ${
+                        displayedItemCount === 1 ? 'event' : 'events'
+                      } in ${visibleMonthGroups.length} ${
+                        visibleMonthGroups.length === 1 ? 'month' : 'months'
+                      }`
+                    : `${displayedItemCount} ${
+                        displayedItemCount === 1 ? 'Termin' : 'Termine'
+                      } in ${visibleMonthGroups.length} ${
+                        visibleMonthGroups.length === 1 ? 'Monat' : 'Monaten'
+                      }`}
             </span>
             {!loading && !effectiveOnlyConflicts && activeMonthGroup && activeMonthGroup.conflictCount > 0 && (
               <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 dark:text-amber-300">
                 <span>
-                  {activeMonthGroup.conflictCount}{' '}
-                  {activeMonthGroup.conflictCount === 1 ? 'Termin' : 'Termine'} mit Überschneidung
+                  {locale === 'en'
+                    ? `${activeMonthGroup.conflictCount} overlapping ${
+                        activeMonthGroup.conflictCount === 1 ? 'event' : 'events'
+                      }`
+                    : `${activeMonthGroup.conflictCount} ${
+                        activeMonthGroup.conflictCount === 1 ? 'Termin' : 'Termine'
+                      } mit Überschneidung`}
                 </span>
               </span>
             )}
             {!loading && !effectiveOnlyConflicts && !activeMonthGroup && conflictMonthCount > 0 && (
               <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 dark:text-amber-300">
                 <span>
-                  Überschneidungen in {conflictMonthCount}{' '}
-                  {conflictMonthCount === 1 ? 'Monat' : 'Monaten'} markiert
+                  {locale === 'en'
+                    ? `Overlaps marked in ${conflictMonthCount} ${
+                        conflictMonthCount === 1 ? 'month' : 'months'
+                      }`
+                    : `Überschneidungen in ${conflictMonthCount} ${
+                        conflictMonthCount === 1 ? 'Monat' : 'Monaten'
+                      } markiert`}
                 </span>
               </span>
             )}
@@ -308,7 +335,11 @@ export function YearTimeline({
                   type="button"
                   id="timeline-recurring-toggle"
                   aria-pressed={includeRecurring}
-                  title="Blendet alle Einzeltermine befristeter Kurse (Start- bis Enddatum) in der Timeline ein"
+                  title={
+                    locale === 'en'
+                      ? 'Shows all individual dates of weekly classes in the timeline'
+                      : 'Blendet alle Einzeltermine befristeter Kurse (Start- bis Enddatum) in der Timeline ein'
+                  }
                   onClick={() => {
                     scrollTimelineIntoViewIfStuck();
                     const next = !includeRecurring;
@@ -322,10 +353,14 @@ export function YearTimeline({
                   }`}
                 >
                   {includeRecurring
-                    ? '✓ Kurstermine aktiv'
-                    : `+ Kurstermine (${prepared.hiddenRecurringCount} ${
-                        prepared.hiddenRecurringCount === 1 ? 'Kurs' : 'Kurse'
-                      })`}
+                    ? locale === 'en'
+                      ? '✓ Weekly classes active'
+                      : '✓ Kurstermine aktiv'
+                    : locale === 'en'
+                      ? `+ Weekly classes (${prepared.hiddenRecurringCount})`
+                      : `+ Kurstermine (${prepared.hiddenRecurringCount} ${
+                          prepared.hiddenRecurringCount === 1 ? 'Kurs' : 'Kurse'
+                        })`}
                 </button>
               )}
 
@@ -335,7 +370,11 @@ export function YearTimeline({
                 type="button"
                 id="timeline-conflicts-only-toggle"
                 aria-pressed={effectiveOnlyConflicts}
-                title="Zeigt ausschließlich Termine mit zeitlicher Überschneidung an"
+                title={
+                  locale === 'en'
+                    ? 'Show only events with date/weekend overlaps'
+                    : 'Zeigt ausschließlich Termine mit zeitlicher Überschneidung an'
+                }
                 onClick={() => {
                   scrollTimelineIntoViewIfStuck();
                   const next = !effectiveOnlyConflicts;
@@ -348,7 +387,7 @@ export function YearTimeline({
                     : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300 hover:border-amber-500/60 hover:text-amber-700 dark:hover:text-amber-300'
                 }`}
               >
-                <span>Nur Konflikte</span>
+                <span>{locale === 'en' ? 'Overlaps only' : 'Nur Konflikte'}</span>
                 <span class={effectiveOnlyConflicts ? 'opacity-90' : 'opacity-65'}>
                   ({totalConflictCount})
                 </span>
@@ -360,7 +399,7 @@ export function YearTimeline({
               <div
                 id="timeline-year-control"
                 role="group"
-                aria-label="Jahr filtern"
+                aria-label={locale === 'en' ? 'Filter year' : 'Jahr filtern'}
                 class="inline-flex items-center rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 p-0.5 gap-0.5"
               >
                 <button
@@ -378,7 +417,7 @@ export function YearTimeline({
                       : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
                   }`}
                 >
-                  Alle Jahre
+                  {t('timeline.yearAll', locale)}
                 </button>
                 {availableYears.map((yr) => {
                   const active = effectiveYear === yr;
@@ -413,7 +452,7 @@ export function YearTimeline({
           <div
             id="timeline-month-control"
             role="group"
-            aria-label="Monat filtern"
+            aria-label={locale === 'en' ? 'Filter month' : 'Monat filtern'}
             class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-wcsNavy-200/70 dark:border-slate-700/70"
           >
             <button
@@ -431,7 +470,7 @@ export function YearTimeline({
                   : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400'
               }`}
             >
-              <span>Alle Monate</span>
+              <span>{t('timeline.monthAll', locale)}</span>
             </button>
             {monthGroups.map((group) => {
               const hasConflicts = group.conflictCount > 0;
@@ -445,7 +484,9 @@ export function YearTimeline({
                   aria-pressed={isActive}
                   title={
                     hasConflicts
-                      ? `${group.label}: ${group.conflictCount} Termine mit Überschneidung`
+                      ? locale === 'en'
+                        ? `${group.label}: ${group.conflictCount} overlapping events`
+                        : `${group.label}: ${group.conflictCount} Termine mit Überschneidung`
                       : group.label
                   }
                   onClick={() => {
@@ -476,15 +517,15 @@ export function YearTimeline({
       {/* Ladezustand / Leerer Zustand / Monatsgruppen */}
       {loading ? (
         <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-8 text-center text-sm text-wcsNavy-500 dark:text-slate-400">
-          Lade...
+          {locale === 'en' ? 'Loading...' : 'Lade...'}
         </div>
       ) : visibleMonthGroups.length === 0 ? (
         <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-8 text-center space-y-2">
           <p class="text-sm font-bold text-wcsNavy-900 dark:text-white">
-            Keine datierten Termine für diese Filterauswahl gefunden.
+            {t('timeline.emptyTitle', locale)}
           </p>
           <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
-            Passe oben die Filter an oder schalte WSDC-Festivals bzw. Pro-Events hinzu.
+            {t('timeline.emptyBody', locale)}
           </p>
           <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
             {onResetFilters && (
@@ -498,7 +539,7 @@ export function YearTimeline({
                 }}
                 class="inline-flex items-center px-3.5 py-1.5 rounded-xl text-xs font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white transition-colors cursor-pointer"
               >
-                Filter zurücksetzen
+                {t('common.resetFilters', locale)}
               </button>
             )}
           </div>
@@ -523,7 +564,9 @@ export function YearTimeline({
                     {group.label}
                   </h2>
                   <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-wcsNavy-150 dark:bg-wcsNavy-800 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700">
-                    {group.items.length} {group.items.length === 1 ? 'Termin' : 'Termine'}
+                    {group.items.length === 1
+                      ? t('timeline.eventInMonth', locale)
+                      : t('timeline.eventsInMonth', locale, { count: group.items.length })}
                   </span>
                 </div>
                 <div class="flex flex-wrap items-center gap-2.5 text-[11px] font-semibold">
@@ -561,10 +604,10 @@ export function YearTimeline({
                       conflict,
                     } = item;
                     const isPro = isProEvent(ev);
-                    const visual = getTimelineEventVisual(ev);
+                    const visual = getTimelineEventVisual(ev, locale);
                     const detailPath = getEventDetailPath(sourceEvent);
                     const links = getEventLinks(ev);
-                    const ticketBadge = classifyTicketStatus(ev.ticketStatus);
+                    const ticketBadge = classifyTicketStatus(ev.ticketStatus, undefined, locale);
                     const trainers = parseTrainerList(ev.trainer);
                     const wsdcFlag = ev.wsdc ? 'ja' : 'nein';
                     const proFlag = isPro ? 'ja' : 'nein';
@@ -623,7 +666,7 @@ export function YearTimeline({
 
                                 {ev.inklParty === 'offen' && (
                                   <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap bg-wcsPink-500/12 text-wcsPink-600 dark:text-wcsPink-400 border border-wcsPink-500/25">
-                                    ♪ inkl. offener Party
+                                    {getInklPartyLabel('offen', locale)}
                                   </span>
                                 )}
 
@@ -684,7 +727,10 @@ export function YearTimeline({
                                   data-conflict-notice="true"
                                   class="inline-flex flex-wrap items-center gap-1 text-[11px] font-semibold text-amber-800 dark:text-amber-300"
                                 >
-                                  <span>Überschneidung mit {isolatedConflictSummary}</span>
+                                  <span>
+                                    {locale === 'en' ? 'Overlaps with' : 'Überschneidung mit'}{' '}
+                                    {isolatedConflictSummary}
+                                  </span>
                                 </p>
                               )}
                             </div>
@@ -698,7 +744,7 @@ export function YearTimeline({
                                 onClick={() => onFocusOnMap(sourceEvent)}
                                 class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-200 hover:border-wcsPink-500 transition-colors cursor-pointer"
                               >
-                                <span>Karte</span>
+                                <span>{t('common.mapShort', locale)}</span>
                               </button>
                             )}
 
@@ -709,7 +755,7 @@ export function YearTimeline({
                               }
                               class="calendar-menu-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-200 hover:border-wcsPink-500 transition-colors cursor-pointer"
                             >
-                              <span>Zum Kalender ▾</span>
+                              <span>{t('common.addToCalendar', locale)} ▾</span>
                             </button>
 
                             {links.website && (
@@ -727,7 +773,7 @@ export function YearTimeline({
                                 }
                                 class="inline-flex items-center px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-wcsNavy-50 dark:bg-wcsNavy-900 border border-wcsNavy-300 dark:border-slate-600 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 transition-colors"
                               >
-                                Website ↗
+                                {t('common.website', locale)} ↗
                               </a>
                             )}
 
@@ -746,7 +792,7 @@ export function YearTimeline({
                                 }
                                 class="inline-flex items-center px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white transition-colors"
                               >
-                                {getRegistrationLinkLabel(links.anmeldung)} ↗
+                                {getRegistrationLinkLabel(links.anmeldung, locale)} ↗
                               </a>
                             )}
 
@@ -762,7 +808,7 @@ export function YearTimeline({
                                 }
                                 class="inline-flex items-center px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-wcsPink-600 dark:text-wcsPink-400 hover:bg-wcsPink-500/10 transition-colors"
                               >
-                                Details →
+                                {t('common.details', locale)} →
                               </a>
                             )}
                           </div>
@@ -787,8 +833,13 @@ export function YearTimeline({
                         >
                           <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/15 dark:bg-amber-400/15 text-amber-900 dark:text-amber-200 border border-amber-500/30 dark:border-amber-400/25">
                             <span>
-                              {block.items.length} konkurrierende Termine ·{' '}
-                              {block.sameWeekend ? 'selbes Wochenende' : 'selber Tag'}
+                              {locale === 'en'
+                                ? `${block.items.length} overlapping events · ${
+                                    block.sameWeekend ? 'same weekend' : 'same day'
+                                  }`
+                                : `${block.items.length} konkurrierende Termine · ${
+                                    block.sameWeekend ? 'selbes Wochenende' : 'selber Tag'
+                                  }`}
                             </span>
                           </span>
                         </div>

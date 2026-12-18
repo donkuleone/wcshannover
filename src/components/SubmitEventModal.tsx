@@ -7,6 +7,7 @@ import {
   sanitizeSingleLine,
 } from '../lib/forms.ts';
 import { normalizeKey } from '../lib/geo.ts';
+import { getCurrentLocale, t } from '../lib/i18n.ts';
 
 interface SubmitEventModalProps {
   open: boolean;
@@ -36,6 +37,7 @@ const CITY_PRESETS = [
  * Bewusst KEINE WSDC-Auswahl (gemäß GEMINI.md Tabu #11).
  */
 export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
+  const locale = getCurrentLocale();
   const [title, setTitle] = useState('');
   const [club, setClub] = useState('');
   const [level, setLevel] = useState('party');
@@ -105,7 +107,7 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
       trackUmamiEvent('Veranstaltung melden');
       setFeedback({
         ok: true,
-        text: 'Vielen Dank! Dein Vorschlag wurde gespeichert (Status „prüfen“) und wird bald freigeschaltet.',
+        text: t('submit.success', locale),
       });
       setTitle('');
       setClub('');
@@ -125,8 +127,8 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
         ok: false,
         text:
           err instanceof Error
-            ? `Fehler beim Senden: ${err.message}`
-            : 'Fehler beim Senden. Bitte versuche es später erneut.',
+            ? t('submit.errorWithMsg', locale, { msg: err.message })
+            : t('submit.errorFallback', locale),
       });
     } finally {
       setSubmitting(false);
@@ -148,16 +150,16 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
         <div class="flex items-center justify-between gap-2">
           <div>
             <h3 id="submit-modal-title" class="text-lg font-extrabold text-wcsNavy-900 dark:text-white">
-              Veranstaltung oder Kurs melden
+              {t('submit.title', locale)}
             </h3>
             <p class="text-xs text-wcsNavy-500 dark:text-slate-400">
-              Dein Vorschlag wird geprüft und anschließend im Live-Kalender freigeschaltet.
+              {t('submit.subtitle', locale)}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Schließen"
+            aria-label={t('common.close', locale)}
             class="p-2 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-500 hover:text-wcsNavy-900 dark:hover:text-white cursor-pointer"
           >
             ✕
@@ -168,14 +170,14 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label for="ev-title" class="block text-xs font-semibold mb-1">
-                Titel der Veranstaltung / des Kurses *
+                {t('submit.evTitle', locale)}
               </label>
               <input
                 type="text"
                 id="ev-title"
                 required
                 maxLength={FORM_LIMITS.eventTitle}
-                placeholder="z. B. WCS Social Dance"
+                placeholder={t('submit.evTitlePlaceholder', locale)}
                 value={title}
                 onInput={(e) => setTitle((e.target as HTMLInputElement).value)}
                 class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
@@ -183,14 +185,14 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
             </div>
             <div>
               <label for="ev-club" class="block text-xs font-semibold mb-1">
-                Verein / Tanzschule / Organisator *
+                {t('submit.evClub', locale)}
               </label>
               <input
                 type="text"
                 id="ev-club"
                 required
                 maxLength={FORM_LIMITS.eventClub}
-                placeholder="z. B. SPOKUSA e.V."
+                placeholder={t('submit.evClubPlaceholder', locale)}
                 value={club}
                 onInput={(e) => setClub((e.target as HTMLInputElement).value)}
                 class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
@@ -201,7 +203,7 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label for="ev-category" class="block text-xs font-semibold mb-1">
-                Kategorie
+                {t('submit.evCategory', locale)}
               </label>
               <select
                 id="ev-category"
@@ -209,23 +211,23 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
                 onChange={(e) => setLevel((e.target as HTMLSelectElement).value)}
                 class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
               >
-                <option value="party">Party / Social</option>
-                <option value="kurs">Kurs</option>
-                <option value="workshop">Workshop</option>
-                <option value="festival">Festival / Weekender</option>
-                <option value="sonstiges">Sonstiges</option>
+                <option value="party">{t('submit.cat.party', locale)}</option>
+                <option value="kurs">{t('submit.cat.kurs', locale)}</option>
+                <option value="workshop">{t('submit.cat.workshop', locale)}</option>
+                <option value="festival">{t('submit.cat.festival', locale)}</option>
+                <option value="sonstiges">{t('submit.cat.sonstiges', locale)}</option>
               </select>
             </div>
             <div>
               <label for="ev-schedule" class="block text-xs font-semibold mb-1">
-                Uhrzeit / Rhythmus *
+                {t('submit.evSchedule', locale)}
               </label>
               <input
                 type="text"
                 id="ev-schedule"
                 required
                 maxLength={FORM_LIMITS.eventSchedule}
-                placeholder="z. B. 20:00 – 00:00 Uhr oder dienstags 19:30"
+                placeholder={t('submit.evSchedulePlaceholder', locale)}
                 value={schedule}
                 onInput={(e) => setSchedule((e.target as HTMLInputElement).value)}
                 class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
@@ -236,7 +238,7 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label for="ev-date" class="block text-xs font-semibold mb-1">
-                Startdatum (leer bei laufendem Kurs)
+                {t('submit.evDate', locale)}
               </label>
               <input
                 type="date"
@@ -248,7 +250,7 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
             </div>
             <div>
               <label for="ev-end-date" class="block text-xs font-semibold mb-1">
-                Enddatum (optional, Mehrtages-Event)
+                {t('submit.evEndDate', locale)}
               </label>
               <input
                 type="date"
@@ -264,7 +266,7 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label for="ev-city" class="block text-xs font-semibold mb-1">
-                Stadt / Region
+                {t('submit.evCity', locale)}
               </label>
               <select
                 id="ev-city"
@@ -274,20 +276,20 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
               >
                 {CITY_PRESETS.map((c) => (
                   <option key={c.key} value={c.key}>
-                    {c.label}
+                    {c.key === 'sonstige' ? t('submit.evCityOther', locale) : c.label}
                   </option>
                 ))}
               </select>
             </div>
             <div>
               <label for="ev-location" class="block text-xs font-semibold mb-1">
-                Veranstaltungsort / Adresse
+                {t('submit.evLocation', locale)}
               </label>
               <input
                 type="text"
                 id="ev-location"
                 maxLength={FORM_LIMITS.eventLocation}
-                placeholder="z. B. Straße, PLZ, Stadt"
+                placeholder={t('submit.evLocationPlaceholder', locale)}
                 value={location}
                 onInput={(e) => setLocation((e.target as HTMLInputElement).value)}
                 class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
@@ -298,14 +300,14 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
           {isCustomCity && (
             <div>
               <label for="ev-custom-city" class="block text-xs font-semibold mb-1">
-                Stadtname *
+                {t('submit.evCustomCity', locale)}
               </label>
               <input
                 type="text"
                 id="ev-custom-city"
                 required
                 maxLength={FORM_LIMITS.eventCity}
-                placeholder="z. B. Lüneburg oder Paderborn"
+                placeholder={t('submit.evCustomCityPlaceholder', locale)}
                 value={customCity}
                 onInput={(e) => setCustomCity((e.target as HTMLInputElement).value)}
                 class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
@@ -316,13 +318,13 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label for="ev-price" class="block text-xs font-semibold mb-1">
-                Preis / Eintritt
+                {t('submit.evPrice', locale)}
               </label>
               <input
                 type="text"
                 id="ev-price"
                 maxLength={FORM_LIMITS.eventPrice}
-                placeholder="z. B. 10 € oder Vereinsmitgliedschaft"
+                placeholder={t('submit.evPricePlaceholder', locale)}
                 value={price}
                 onInput={(e) => setPrice((e.target as HTMLInputElement).value)}
                 class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
@@ -330,7 +332,7 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
             </div>
             <div>
               <label for="ev-trainers" class="block text-xs font-semibold mb-1">
-                Trainer*innen / DJs (optional)
+                {t('submit.evTrainers', locale)}
               </label>
               <input
                 type="text"
@@ -346,7 +348,7 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label for="ev-website" class="block text-xs font-semibold mb-1">
-                Website-Link (optional)
+                {t('submit.evWebsite', locale)}
               </label>
               <input
                 type="url"
@@ -360,7 +362,7 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
             </div>
             <div>
               <label for="ev-registration" class="block text-xs font-semibold mb-1">
-                Anmelde- / Ticket-Link (optional)
+                {t('submit.evRegistration', locale)}
               </label>
               <input
                 type="url"
@@ -376,7 +378,7 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
 
           <div>
             <label for="ev-url" class="block text-xs font-semibold mb-1">
-              Weitere Quelle (z. B. Facebook-Post, optional)
+              {t('submit.evUrl', locale)}
             </label>
             <input
               type="url"
@@ -392,7 +394,7 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
           <div>
             <div class="flex items-baseline justify-between gap-2 mb-1">
               <label for="ev-description" class="block text-xs font-semibold">
-                Kurzbeschreibung
+                {t('submit.evDescription', locale)}
               </label>
               <span
                 class={`text-[11px] tabular-nums ${
@@ -433,7 +435,7 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
             disabled={submitting}
             class="w-full py-2.5 px-4 rounded-xl text-sm font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white disabled:opacity-60 transition-colors cursor-pointer"
           >
-            {submitting ? 'Wird gesendet...' : 'Vorschlag zur Prüfung einreichen'}
+            {submitting ? t('submit.submittingBtn', locale) : t('submit.submitBtn', locale)}
           </button>
         </form>
       </div>

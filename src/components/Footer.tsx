@@ -1,22 +1,31 @@
 import { NAV_ITEMS, SITE_CONFIG, TOOL_FOOTER_LINKS } from '../lib/config';
+import { getCurrentLocale, getLocalizedRoute, t, type RouteKey } from '../lib/i18n';
 import { WcsLogo } from './WcsLogo';
 
 interface FooterProps {
   isSubpage?: boolean;
 }
 
+const NAV_LABEL_KEYS: Record<string, 'nav.events' | 'nav.history' | 'nav.imprint' | 'nav.shop'> = {
+  '#veranstaltungen': 'nav.events',
+  '#geschichte': 'nav.history',
+  '#impressum': 'nav.imprint',
+};
+
 export function Footer({ isSubpage = false }: FooterProps) {
+  const locale = getCurrentLocale();
   const year = new Date().getFullYear();
+  const homeHref = getLocalizedRoute('home', locale);
   const resolveHref = (href: string, external: boolean) =>
-    !external && isSubpage && href.startsWith('#') ? `/${href}` : href;
+    !external && isSubpage && href.startsWith('#') ? `${homeHref}${href}` : href;
 
   return (
     <footer class="border-t border-wcsNavy-200 dark:border-slate-800 bg-wcsNavy-50 dark:bg-wcsNavy-900">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-5">
         <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
           <a
-            href={isSubpage ? '/' : '#'}
-            aria-label={isSubpage ? 'Zur Startseite' : 'Nach oben scrollen'}
+            href={isSubpage ? homeHref : '#'}
+            aria-label={isSubpage ? t('footer.toHome', locale) : t('footer.scrollTop', locale)}
             class="flex items-center gap-3 group"
           >
             <WcsLogo variant="footer" />
@@ -31,11 +40,13 @@ export function Footer({ isSubpage = false }: FooterProps) {
           </a>
 
           <nav
-            aria-label="Footer-Navigation"
+            aria-label={t('footer.ariaNav', locale)}
             class="flex flex-wrap items-center gap-4 text-xs sm:text-sm font-medium text-wcsNavy-700 dark:text-slate-400"
           >
-            {NAV_ITEMS.map((item) =>
-              item.external ? (
+            {NAV_ITEMS.map((item) => {
+              const labelKey = item.external ? 'nav.shop' : NAV_LABEL_KEYS[item.href];
+              const label = labelKey ? t(labelKey, locale) : item.label;
+              return item.external ? (
                 <a
                   key={item.label}
                   href={item.href}
@@ -44,7 +55,7 @@ export function Footer({ isSubpage = false }: FooterProps) {
                   data-umami-event="Shop (Footer)"
                   class="hover:text-wcsPink-500 transition-colors"
                 >
-                  {item.label}
+                  {label}
                 </a>
               ) : (
                 <a
@@ -52,10 +63,10 @@ export function Footer({ isSubpage = false }: FooterProps) {
                   href={resolveHref(item.href, item.external)}
                   class="hover:text-wcsPink-500 transition-colors"
                 >
-                  {item.label}
+                  {label}
                 </a>
-              ),
-            )}
+              );
+            })}
           </nav>
         </div>
 
@@ -65,18 +76,18 @@ export function Footer({ isSubpage = false }: FooterProps) {
           class="pt-4 border-t border-wcsNavy-200/70 dark:border-slate-800/80 flex flex-wrap items-center justify-center sm:justify-between gap-x-5 gap-y-2 text-xs text-wcsNavy-500 dark:text-slate-400"
         >
           <span class="font-semibold text-wcsNavy-700 dark:text-slate-300">
-            Planung &amp; Werkzeuge:
+            {t('footer.toolsHeading', locale)}
           </span>
           <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 font-medium">
             {TOOL_FOOTER_LINKS.map((tool) => (
               <a
                 key={tool.key}
-                href={tool.href}
+                href={getLocalizedRoute(tool.key as RouteKey, locale)}
                 data-umami-event="Tool-Link (Footer)"
                 data-umami-event-tool={tool.key}
                 class="hover:text-wcsPink-500 transition-colors"
               >
-                {tool.label}
+                {t(`footer.tool.${tool.key}` as Parameters<typeof t>[0], locale)}
               </a>
             ))}
           </div>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { SITE_CONFIG } from '../lib/config.ts';
+import { getCurrentLocale, t } from '../lib/i18n.ts';
 import {
   buildSpotifyPlaylistTrackUrl,
   extractVerifiedPlaylistTracks,
@@ -26,6 +27,7 @@ function formatSec(sec: number): string {
 }
 
 export function CommunitySongPlayer({ actionRef }: CommunitySongPlayerProps) {
+  const locale = getCurrentLocale();
   const audioRef = useRef<HTMLAudioElement>(null);
   const [tracks, setTracks] = useState<PlaylistTrack[] | null>(null);
   const [currentTrack, setCurrentTrack] = useState<PlaylistTrack | null>(null);
@@ -102,12 +104,12 @@ export function CommunitySongPlayer({ actionRef }: CommunitySongPlayerProps) {
       setTracks(pool);
       const next = pickRandomTrack(pool, currentTrack?.id);
       if (!next) {
-        setError('Aktuell keine Songs in der Playlist verfügbar.');
+        setError(t('song.errorEmpty', locale));
         return;
       }
       playTrackNow(next, aktion, trackEvent);
     } catch {
-      setError('Playlist konnte gerade nicht geladen werden.');
+      setError(t('song.errorLoad', locale));
     }
   };
 
@@ -187,7 +189,7 @@ export function CommunitySongPlayer({ actionRef }: CommunitySongPlayerProps) {
         }}
         onError={() => {
           setIsPlaying(false);
-          setError('Vorschau konnte nicht abgespielt werden.');
+          setError(t('song.errorPreview', locale));
         }}
       />
 
@@ -201,7 +203,7 @@ export function CommunitySongPlayer({ actionRef }: CommunitySongPlayerProps) {
               rel="noopener noreferrer"
               class="underline font-semibold"
             >
-              Playlist in Spotify öffnen ↗
+              {t('song.openSpotifyPlaylist', locale)}
             </a>
           </p>
         ) : null
@@ -214,7 +216,7 @@ export function CommunitySongPlayer({ actionRef }: CommunitySongPlayerProps) {
             <button
               type="button"
               id="random-song-toggle-btn"
-              aria-label={isPlaying ? 'Pausieren' : 'Abspielen'}
+              aria-label={isPlaying ? t('song.pause', locale) : t('song.play', locale)}
               onClick={handleTogglePlay}
               class="w-10 h-10 rounded-full bg-wcsPink-500 hover:bg-wcsPink-600 text-white flex items-center justify-center shrink-0 shadow-sm transition-colors cursor-pointer"
             >
@@ -231,7 +233,7 @@ export function CommunitySongPlayer({ actionRef }: CommunitySongPlayerProps) {
 
             <div class="min-w-0 flex-1">
               <span class="block text-[10px] font-bold uppercase tracking-wider text-wcsPink-500">
-                🎲 Zufälliger Community-Song · Hörprobe
+                {t('song.badge', locale)}
               </span>
               <p class="text-xs sm:text-sm font-bold text-wcsNavy-900 dark:text-white truncate">
                 {currentTrack.title}
@@ -252,14 +254,14 @@ export function CommunitySongPlayer({ actionRef }: CommunitySongPlayerProps) {
                 class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white transition-colors cursor-pointer"
               >
                 <span aria-hidden="true">↻</span>
-                <span>Nächster</span>
+                <span>{t('song.next', locale)}</span>
               </button>
               <a
                 id="random-song-spotify-link"
                 href={trackUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                title="Diesen Song in der WCS-Hannover-Playlist auf Spotify öffnen"
+                title={t('song.spotifyTitle', locale)}
                 onClick={() => {
                   audioRef.current?.pause();
                   setIsPlaying(false);
@@ -271,7 +273,7 @@ export function CommunitySongPlayer({ actionRef }: CommunitySongPlayerProps) {
               </a>
               <button
                 type="button"
-                aria-label="Community-Song-Player schließen"
+                aria-label={t('song.closeAria', locale)}
                 onClick={handleClose}
                 class="px-2 py-1.5 rounded-lg text-[11px] font-bold bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-600 dark:text-slate-300 hover:border-wcsPink-500 cursor-pointer"
               >

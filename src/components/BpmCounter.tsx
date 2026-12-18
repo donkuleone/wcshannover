@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
+import { getCurrentLocale, getLocalizedRoute, type Locale } from '../lib/i18n.ts';
 
 const DEBOUNCE_MS = 180;
 const AUTO_RESET_MS = 2500;
@@ -49,30 +50,69 @@ export const WCS_TEMPO_ZONES: readonly WcsTempoZone[] = [
   },
 ] as const;
 
-export function getWcsTempoMeta(bpm: number) {
+export const WCS_TEMPO_ZONES_EN: readonly WcsTempoZone[] = [
+  {
+    range: '< 88 BPM',
+    label: 'Slow · Blues / Acoustic feel',
+    shortTitle: 'Slow (Blues & Acoustic)',
+    description: 'Plenty of room for musicality, slow delays, body movement, and expressive connection.',
+    cls: 'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300',
+    dotColor: '#0ea5e9',
+  },
+  {
+    range: '88–108 BPM',
+    label: 'Classic WCS Groove',
+    shortTitle: 'Classic WCS Groove',
+    description: 'The West Coast Swing sweet spot for social dancing, smooth basics, and relaxed variations.',
+    cls: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
+    dotColor: '#10b981',
+  },
+  {
+    range: '109–120 BPM',
+    label: 'Up-Tempo · Lively Social Dance',
+    shortTitle: 'Up-Tempo (Pop & Funk)',
+    description: 'Energetic pop, funk, and R&B tracks with clear drive and crisp triple steps.',
+    cls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
+    dotColor: '#f59e0b',
+  },
+  {
+    range: '> 120 BPM',
+    label: 'Very Fast · High Energy',
+    shortTitle: 'Very Fast (High Energy)',
+    description: 'Compact steps, responsive frame, and athletic energy – great for high-energy party highlights.',
+    cls: 'bg-wcsPink-100 text-wcsPink-700 dark:bg-wcsPink-900/40 dark:text-wcsPink-300',
+    dotColor: '#E83E8C',
+  },
+] as const;
+
+export function getWcsTempoZones(locale: Locale = 'de'): readonly WcsTempoZone[] {
+  return locale === 'en' ? WCS_TEMPO_ZONES_EN : WCS_TEMPO_ZONES;
+}
+
+export function getWcsTempoMeta(bpm: number, locale: Locale = 'de') {
   if (bpm < 88) {
     return {
-      label: 'Langsam · Blues / Acoustic-Feel',
+      label: locale === 'en' ? 'Slow · Blues / Acoustic feel' : 'Langsam · Blues / Acoustic-Feel',
       trackZone: 'Langsam (< 88)',
       cls: 'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300',
     };
   }
   if (bpm <= 108) {
     return {
-      label: 'Klassischer WCS-Groove',
+      label: locale === 'en' ? 'Classic WCS Groove' : 'Klassischer WCS-Groove',
       trackZone: 'Klassischer WCS-Groove (88–108)',
       cls: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
     };
   }
   if (bpm <= 120) {
     return {
-      label: 'Up-Tempo · Flotter Social Dance',
+      label: locale === 'en' ? 'Up-Tempo · Lively Social Dance' : 'Up-Tempo · Flotter Social Dance',
       trackZone: 'Up-Tempo (109–120)',
       cls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
     };
   }
   return {
-    label: 'Sehr schnell · High-Energy',
+    label: locale === 'en' ? 'Very Fast · High Energy' : 'Sehr schnell · High-Energy',
     trackZone: 'Sehr schnell (> 120)',
     cls: 'bg-wcsPink-100 text-wcsPink-700 dark:bg-wcsPink-900/40 dark:text-wcsPink-300',
   };
@@ -91,6 +131,7 @@ export function BpmCounter({
   onEscape,
   showStandaloneLink = false,
 }: BpmCounterProps) {
+  const locale = getCurrentLocale();
   const [bpm, setBpm] = useState<number | null>(null);
   const [tapCount, setTapCount] = useState(0);
   const [pulsing, setPulsing] = useState(false);
@@ -112,7 +153,7 @@ export function BpmCounter({
       tapsRef.current.length >= 4 &&
       latestBpmRef.current !== null
     ) {
-      const meta = getWcsTempoMeta(latestBpmRef.current);
+      const meta = getWcsTempoMeta(latestBpmRef.current, 'de');
       trackUmamiEvent('BPM gemessen', {
         bpm: latestBpmRef.current,
         zone: meta.trackZone,
@@ -214,7 +255,7 @@ export function BpmCounter({
     };
   }, [active, onEscape, registerTap, resetCounter]);
 
-  const meta = bpm !== null ? getWcsTempoMeta(bpm) : null;
+  const meta = bpm !== null ? getWcsTempoMeta(bpm, locale) : null;
   const isStandalone = variant === 'standalone';
 
   return (
@@ -235,7 +276,7 @@ export function BpmCounter({
         }`}
       >
         <span class="text-[11px] font-bold uppercase tracking-widest text-wcsPink-600 dark:text-wcsPink-400">
-          Hier im Beat tippen
+          {locale === 'en' ? 'Tap here to the beat' : 'Hier im Beat tippen'}
         </span>
 
         <div class="flex items-baseline justify-center gap-2">
@@ -260,33 +301,45 @@ export function BpmCounter({
               : 'bg-wcsNavy-150 dark:bg-wcsNavy-800 text-wcsNavy-800 dark:text-slate-300'
           }`}
         >
-          {meta ? meta.label : 'Bereit zum Messen'}
+          {meta ? meta.label : locale === 'en' ? 'Ready to measure' : 'Bereit zum Messen'}
         </span>
 
         <span id="bpm-tap-info" class="text-[11px] font-medium text-wcsNavy-500 dark:text-slate-400">
           {tapCount === 0
-            ? 'Tippe mindestens 2× im Takt des Songs'
+            ? locale === 'en'
+              ? 'Tap at least twice to the beat of the song'
+              : 'Tippe mindestens 2× im Takt des Songs'
             : tapCount === 1
-              ? '1. Beat erfasst – weiter tippen...'
-              : `Gemittelt über ${tapCount} Taps`}
+              ? locale === 'en'
+                ? '1st beat recorded – keep tapping...'
+                : '1. Beat erfasst – weiter tippen...'
+              : locale === 'en'
+                ? `Averaged over ${tapCount} taps`
+                : `Gemittelt über ${tapCount} Taps`}
         </span>
       </button>
 
       <div class="flex flex-wrap items-center justify-between gap-2 sm:gap-3 pt-0.5">
         <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400 leading-snug">
-          Startet nach 2,5 Sek. Pause automatisch neu.
+          {locale === 'en'
+            ? 'Resets automatically after a 2.5s pause.'
+            : 'Startet nach 2,5 Sek. Pause automatisch neu.'}
           <br class="hidden sm:inline" />
-          <span class="hidden sm:inline">Am PC funktioniert auch die Leertaste.</span>
+          <span class="hidden sm:inline">
+            {locale === 'en'
+              ? 'On desktop, you can also press Space.'
+              : 'Am PC funktioniert auch die Leertaste.'}
+          </span>
         </p>
 
         <div class="flex items-center gap-2">
           {showStandaloneLink && (
             <a
-              href="/bpm/"
+              href={getLocalizedRoute('bpm', locale)}
               data-umami-event="BPM-Zähler: Standalone öffnen"
               class="shrink-0 px-3 py-2 rounded-xl text-xs font-semibold text-wcsNavy-700 dark:text-slate-300 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
             >
-              Als eigene Seite ↗
+              {locale === 'en' ? 'Open full page ↗' : 'Als eigene Seite ↗'}
             </a>
           )}
           <button
@@ -295,7 +348,7 @@ export function BpmCounter({
             onClick={() => resetCounter(true)}
             class="shrink-0 px-4 py-2 rounded-xl text-xs font-bold bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-200 hover:bg-wcsNavy-150 dark:hover:bg-slate-800 border border-wcsNavy-200 dark:border-slate-700 transition-colors cursor-pointer"
           >
-            Zurücksetzen
+            {locale === 'en' ? 'Reset' : 'Zurücksetzen'}
           </button>
         </div>
       </div>

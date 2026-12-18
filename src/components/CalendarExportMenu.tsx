@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { buildGoogleCalendarUrl, triggerEventIcsDownload } from '../lib/calendar.ts';
 import { isProEvent } from '../lib/filter.ts';
+import { getCurrentLocale } from '../lib/i18n.ts';
 import type { WcsEvent } from '../lib/types.ts';
 
 export type CalendarArea = 'Liste' | 'Highlight' | 'Karte' | 'Kalender' | 'Timeline';
@@ -65,6 +66,7 @@ export function CalendarExportMenu({ menu, onClose }: CalendarExportMenuProps) {
     top = Math.max(12, menu.anchorRect.top - menuHeight - 6);
   }
 
+  const locale = getCurrentLocale();
   const gcalUrl = buildGoogleCalendarUrl(menu.event);
   const wsdcFlag = menu.event.wsdc ? 'ja' : 'nein';
   const proFlag = isProEvent(menu.event) ? 'ja' : 'nein';
@@ -92,7 +94,9 @@ export function CalendarExportMenu({ menu, onClose }: CalendarExportMenuProps) {
         }}
         class="w-full text-left px-3 py-2 rounded-xl hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-700 text-wcsNavy-900 dark:text-slate-100 transition-colors cursor-pointer"
       >
-        <span class="block font-bold">Apple Kalender (.ics)</span>
+        <span class="block font-bold">
+          {locale === 'en' ? 'Apple Calendar (.ics)' : 'Apple Kalender (.ics)'}
+        </span>
         <span class="block text-[11px] text-wcsNavy-500 dark:text-slate-400">
           iPhone, Mac &amp; Outlook
         </span>
@@ -114,9 +118,11 @@ export function CalendarExportMenu({ menu, onClose }: CalendarExportMenuProps) {
         }}
         class="block w-full text-left px-3 py-2 rounded-xl hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-700 text-wcsNavy-900 dark:text-slate-100 transition-colors"
       >
-        <span class="block font-bold">Google Kalender ↗</span>
+        <span class="block font-bold">
+          {locale === 'en' ? 'Google Calendar ↗' : 'Google Kalender ↗'}
+        </span>
         <span class="block text-[11px] text-wcsNavy-500 dark:text-slate-400">
-          Direkt im Browser speichern
+          {locale === 'en' ? 'Save directly in browser' : 'Direkt im Browser speichern'}
         </span>
       </a>
     </div>

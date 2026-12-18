@@ -6,6 +6,7 @@ import {
   isCoordPlausibleForRegion,
   normalizeKey,
 } from './geo.ts';
+import { MONTH_SHORT, WEEKDAY_SHORT_DOT, type Locale } from './i18n.ts';
 import type {
   EventCategory,
   EventLinks,
@@ -13,8 +14,6 @@ import type {
   MembershipSourceLink,
   WcsEvent,
 } from './types.ts';
-
-const WEEKDAY_SHORT_DE = ['So.', 'Mo.', 'Di.', 'Mi.', 'Do.', 'Fr.', 'Sa.'];
 
 export function pad2(num: number): string {
   return String(num).padStart(2, '0');
@@ -63,40 +62,47 @@ export function getEventLinks(
 
 /**
  * Liefert ein passendes Button-Label für Spalte R (`anmeldung`):
- * Bei Vereins-Mitgliedschafts-/Aufnahmeantrags-Links „Mitgliedschaft“,
- * bei Probetraining-/Schnupper-Links „Probetraining“, sonst „Anmeldung“.
+ * Bei Vereins-Mitgliedschafts-/Aufnahmeantrags-Links „Mitgliedschaft“ / „Membership“,
+ * bei Probetraining-/Schnupper-Links „Probetraining“ / „Trial class“, sonst „Anmeldung“ / „Register“.
  */
-export function getRegistrationLinkLabel(url: string): string {
+export function getRegistrationLinkLabel(url: string, locale: Locale = 'de'): string {
   const normalized = String(url || '').trim().toLowerCase();
-  if (!normalized) return 'Anmeldung';
+  if (!normalized) return locale === 'en' ? 'Register' : 'Anmeldung';
   if (
     /(mitglied|beitritt|aufnahmeantrag|aufnahme-antrag|membership|vereinsbeitritt)/i.test(
       normalized,
     )
   ) {
-    return 'Mitgliedschaft';
+    return locale === 'en' ? 'Membership' : 'Mitgliedschaft';
   }
   if (/(probetraining|schnupperstunde|probestunde)/i.test(normalized)) {
-    return 'Probetraining';
+    return locale === 'en' ? 'Trial class' : 'Probetraining';
   }
-  return 'Anmeldung';
+  return locale === 'en' ? 'Register' : 'Anmeldung';
 }
 
-function deriveMembershipSourceLabel(url: string): string {
+function deriveMembershipSourceLabel(url: string, locale: Locale = 'de'): string {
   const lower = url.toLowerCase();
-  if (/satzung/.test(lower)) return 'Satzung';
-  if (/beitragsordnung|beitraege|beitrag/.test(lower)) return 'Beitragsordnung';
-  if (/agb|geschaeftsbedingung/.test(lower)) return 'AGB';
-  if (/preis|tarif/.test(lower)) return 'Preise & Tarife';
-  if (/aufnahme|beitritt|mitglied/.test(lower)) return 'Mitgliedschafts-Infos';
-  return 'Tarife & Infos';
+  if (/satzung/.test(lower)) return locale === 'en' ? 'Bylaws (DE)' : 'Satzung';
+  if (/beitragsordnung|beitraege|beitrag/.test(lower)) {
+    return locale === 'en' ? 'Fee schedule (DE)' : 'Beitragsordnung';
+  }
+  if (/agb|geschaeftsbedingung/.test(lower)) return locale === 'en' ? 'Terms (DE)' : 'AGB';
+  if (/preis|tarif/.test(lower)) return locale === 'en' ? 'Pricing & Fees' : 'Preise & Tarife';
+  if (/aufnahme|beitritt|mitglied/.test(lower)) {
+    return locale === 'en' ? 'Membership info' : 'Mitgliedschafts-Infos';
+  }
+  return locale === 'en' ? 'Fees & Info' : 'Tarife & Infos';
 }
 
 /**
  * Parst eine oder mehrere (durch `|` oder Zeilenumbruch getrennte) Quellen-URLs
  * aus Spalte AA (`mitgliedschaft_quelle`) in deduplizierte, sprechend beschriftete Links.
  */
-export function parseMembershipSources(raw?: string): MembershipSourceLink[] {
+export function parseMembershipSources(
+  raw?: string,
+  locale: Locale = 'de',
+): MembershipSourceLink[] {
   if (!raw) return [];
   const parts = String(raw)
     .split(/[\n|]+/)
@@ -110,7 +116,7 @@ export function parseMembershipSources(raw?: string): MembershipSourceLink[] {
     const norm = normalizeUrlForCompare(part);
     if (seen.has(norm)) continue;
     seen.add(norm);
-    links.push({ url: part, label: deriveMembershipSourceLabel(part) });
+    links.push({ url: part, label: deriveMembershipSourceLabel(part, locale) });
   }
   return links;
 }
@@ -190,13 +196,18 @@ export function parseEventEndDate(startIso: string, uhrzeitStr: string): string 
   return candidate > startIso ? candidate : '';
 }
 
-export function formatDateDe(isoDate: string): string {
-  if (!isoDate) return 'Laufend / regelmäßig';
+export function formatDateDe(isoDate: string, locale: Locale = 'de'): string {
+  if (!isoDate) return locale === 'en' ? 'Ongoing / regular' : 'Laufend / regelmäßig';
   const parts = isoDate.split('-').map(Number);
   if (parts.length !== 3) return isoDate;
   const d = new Date(parts[0], parts[1] - 1, parts[2]);
   if (Number.isNaN(d.getTime())) return isoDate;
-  return `${WEEKDAY_SHORT_DE[d.getDay()]} ${pad2(parts[2])}.${pad2(parts[1])}.${parts[0]}`;
+  const weekday = WEEKDAY_SHORT_DOT[locale][d.getDay()];
+  if (locale === 'en') {
+    const mon = MONTH_SHORT.en[parts[1] - 1] ?? pad2(parts[1]);
+    return `${weekday} ${parts[2]} ${mon} ${parts[0]}`;
+  }
+  return `${weekday} ${pad2(parts[2])}.${pad2(parts[1])}.${parts[0]}`;
 }
 
 export function extractShortTime(uhrzeit: string): string {
@@ -205,33 +216,43 @@ export function extractShortTime(uhrzeit: string): string {
   return `${pad2(Number(match[1]))}:${match[2]}`;
 }
 
-function formatDateShortNoYearDe(isoDate: string): string {
+function formatDateShortNoYear(isoDate: string, locale: Locale = 'de'): string {
   const parts = isoDate.split('-').map(Number);
   if (parts.length !== 3) return isoDate;
   const d = new Date(parts[0], parts[1] - 1, parts[2]);
   if (Number.isNaN(d.getTime())) return isoDate;
-  return `${WEEKDAY_SHORT_DE[d.getDay()]} ${pad2(parts[2])}.${pad2(parts[1])}.`;
+  const weekday = WEEKDAY_SHORT_DOT[locale][d.getDay()];
+  if (locale === 'en') {
+    const mon = MONTH_SHORT.en[parts[1] - 1] ?? pad2(parts[1]);
+    return `${weekday} ${parts[2]} ${mon}`;
+  }
+  return `${weekday} ${pad2(parts[2])}.${pad2(parts[1])}.`;
 }
 
 export function formatEventDateDisplay(
   ev: Pick<WcsEvent, 'datum' | 'endDatum'> & Partial<Pick<WcsEvent, 'wiederholung'>>,
+  locale: Locale = 'de',
 ): string {
-  if (!ev.datum) return 'Laufend / regelmäßig';
+  if (!ev.datum) return locale === 'en' ? 'Ongoing / regular' : 'Laufend / regelmäßig';
   if (ev.wiederholung) {
     if (ev.endDatum && ev.endDatum > ev.datum) {
-      return `Ab ${formatDateDe(ev.datum)} (bis ${formatDateDe(ev.endDatum)})`;
+      return locale === 'en'
+        ? `From ${formatDateDe(ev.datum, 'en')} (until ${formatDateDe(ev.endDatum, 'en')})`
+        : `Ab ${formatDateDe(ev.datum, 'de')} (bis ${formatDateDe(ev.endDatum, 'de')})`;
     }
-    return `Ab ${formatDateDe(ev.datum)} · regelmäßig`;
+    return locale === 'en'
+      ? `From ${formatDateDe(ev.datum, 'en')} · recurring`
+      : `Ab ${formatDateDe(ev.datum, 'de')} · regelmäßig`;
   }
   if (ev.endDatum && ev.endDatum > ev.datum) {
     const startYear = ev.datum.slice(0, 4);
     const endYear = ev.endDatum.slice(0, 4);
     if (startYear === endYear) {
-      return `${formatDateShortNoYearDe(ev.datum)} – ${formatDateDe(ev.endDatum)}`;
+      return `${formatDateShortNoYear(ev.datum, locale)} – ${formatDateDe(ev.endDatum, locale)}`;
     }
-    return `${formatDateDe(ev.datum)} – ${formatDateDe(ev.endDatum)}`;
+    return `${formatDateDe(ev.datum, locale)} – ${formatDateDe(ev.endDatum, locale)}`;
   }
-  return formatDateDe(ev.datum);
+  return formatDateDe(ev.datum, locale);
 }
 
 function parseOptionalCoord(raw: unknown, min: number, max: number): number | null {

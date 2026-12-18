@@ -714,7 +714,7 @@ export function App() {
                     </div>
                   </div>
                 ) : (
-                  <div class="space-y-2.5">
+                  <div class="bg-wcsNavy-50/90 dark:bg-wcsNavy-800/75 border-y border-wcsNavy-200 dark:border-slate-700/80 divide-y divide-wcsNavy-200/85 dark:divide-slate-700/75">
                     {listEntries.map((entry) => (
                       <EventCard
                         key={entry.instanceKey}

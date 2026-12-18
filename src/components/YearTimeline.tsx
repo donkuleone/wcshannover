@@ -239,7 +239,7 @@ export function YearTimeline({
       {/* Kompakte Timeline-Leiste: sticky auf ausreichend großen Viewports */}
       <div
         ref={stickyBarRef}
-        class="timeline-sticky-bar rounded-3xl bg-wcsNavy-50/95 dark:bg-wcsNavy-800/95 backdrop-blur-md border border-wcsNavy-200 dark:border-slate-700/80 px-4 sm:px-5 py-3.5 sm:py-4 shadow-sm space-y-3"
+        class="timeline-sticky-bar border-y border-wcsNavy-200 dark:border-slate-700/80 bg-wcsNavy-50/95 dark:bg-wcsNavy-800/95 backdrop-blur-md px-3.5 sm:px-5 py-3 sm:py-3.5 space-y-2.5"
       >
         <div class="flex flex-wrap items-center justify-between gap-2.5 text-xs">
           <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-wcsNavy-600 dark:text-slate-400">
@@ -276,7 +276,7 @@ export function YearTimeline({
                     setIncludeRecurring(next);
                     trackUmamiEvent('Timeline: Kurstermine', { aktiv: next ? 'ja' : 'nein' });
                   }}
-                  class={`px-2.5 py-1 rounded-xl text-[11px] font-bold border transition-colors cursor-pointer ${
+                  class={`px-2.5 py-1 rounded-md text-[11px] font-bold border transition-colors cursor-pointer ${
                     includeRecurring
                       ? 'bg-sky-500/15 border-sky-500/40 text-sky-700 dark:text-sky-300'
                       : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300 hover:border-wcsPink-500'
@@ -290,7 +290,7 @@ export function YearTimeline({
                 </button>
               )}
 
-            {/* Nur Konflikte Pill: nur anzeigen, wenn mindestens eine Überschneidung existiert */}
+            {/* Nur Konflikte Toggle: nur anzeigen, wenn mindestens eine Überschneidung existiert */}
             {!loading && totalConflictCount > 0 && (
               <button
                 type="button"
@@ -303,9 +303,9 @@ export function YearTimeline({
                   setOnlyConflicts(next);
                   trackUmamiEvent('Timeline: Konflikte', { aktiv: next ? 'ja' : 'nein' });
                 }}
-                class={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-bold border transition-colors cursor-pointer ${
+                class={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold border transition-colors cursor-pointer ${
                   effectiveOnlyConflicts
-                    ? 'bg-amber-500 text-white border-amber-500 shadow-xs'
+                    ? 'bg-amber-500 text-white border-amber-500'
                     : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300 hover:border-amber-500/60 hover:text-amber-700 dark:hover:text-amber-300'
                 }`}
               >
@@ -316,13 +316,13 @@ export function YearTimeline({
               </button>
             )}
 
-            {/* Jahres-Pills */}
+            {/* Jahres-Auswahl */}
             {availableYears.length > 1 && (
               <div
                 id="timeline-year-control"
                 role="group"
                 aria-label="Jahr filtern"
-                class="inline-flex items-center rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 p-0.5 gap-0.5"
+                class="inline-flex items-center rounded-md bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 p-0.5 gap-0.5"
               >
                 <button
                   type="button"
@@ -333,9 +333,9 @@ export function YearTimeline({
                     setSelectedYear('all');
                     trackUmamiEvent('Timeline: Jahr', { jahr: 'all' });
                   }}
-                  class={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                  class={`px-2.5 py-1 rounded text-[11px] font-bold transition-colors cursor-pointer ${
                     effectiveYear === 'all'
-                      ? 'bg-wcsPink-500 text-white shadow-xs'
+                      ? 'bg-wcsPink-500 text-white'
                       : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
                   }`}
                 >
@@ -354,9 +354,9 @@ export function YearTimeline({
                         setSelectedYear(yr);
                         trackUmamiEvent('Timeline: Jahr', { jahr: String(yr) });
                       }}
-                      class={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                      class={`px-2.5 py-1 rounded text-[11px] font-bold transition-colors cursor-pointer ${
                         active
-                          ? 'bg-wcsPink-500 text-white shadow-xs'
+                          ? 'bg-wcsPink-500 text-white'
                           : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
                       }`}
                     >
@@ -373,7 +373,7 @@ export function YearTimeline({
         {!loading && monthGroups.length > 1 && (
           <nav
             aria-label="Monate direkt anspringen"
-            class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-wcsNavy-200/70 dark:border-slate-700/70"
+            class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-wcsNavy-200/75 dark:border-slate-700/75"
           >
             {monthGroups.map((group) => {
               const hasConflicts = group.conflictCount > 0;
@@ -390,10 +390,10 @@ export function YearTimeline({
                   onClick={() =>
                     trackUmamiEvent('Timeline: Monat-Sprung', { monat: group.monthKey })
                   }
-                  class={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors ${
+                  class={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold border transition-colors ${
                     hasConflicts
                       ? 'bg-amber-500/15 dark:bg-amber-400/15 border-amber-500/45 dark:border-amber-400/40 text-amber-900 dark:text-amber-200 hover:border-amber-500 hover:bg-amber-500/25 dark:hover:bg-amber-400/25'
-                      : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400'
+                      : 'bg-wcsNavy-100/80 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400'
                   }`}
                 >
                   <span>{group.shortLabel}</span>
@@ -407,11 +407,11 @@ export function YearTimeline({
 
       {/* Ladezustand / Leerer Zustand / Monatsgruppen */}
       {loading ? (
-        <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-8 text-center text-sm text-wcsNavy-500 dark:text-slate-400">
+        <div class="border-y border-wcsNavy-200 dark:border-slate-700/80 bg-wcsNavy-50/90 dark:bg-wcsNavy-800/75 p-8 text-center text-sm text-wcsNavy-500 dark:text-slate-400">
           Lade...
         </div>
       ) : monthGroups.length === 0 ? (
-        <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-8 text-center space-y-2">
+        <div class="border-y border-wcsNavy-200 dark:border-slate-700/80 bg-wcsNavy-50/90 dark:bg-wcsNavy-800/75 p-8 text-center space-y-2">
           <p class="text-sm font-bold text-wcsNavy-900 dark:text-white">
             Keine datierten Termine für diese Filterauswahl gefunden.
           </p>
@@ -427,7 +427,7 @@ export function YearTimeline({
                   setOnlyConflicts(false);
                   onResetFilters();
                 }}
-                class="inline-flex items-center px-3.5 py-1.5 rounded-xl text-xs font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white transition-colors cursor-pointer"
+                class="inline-flex items-center px-3.5 py-1.5 rounded-md text-xs font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white transition-colors cursor-pointer"
               >
                 Filter zurücksetzen
               </button>
@@ -435,29 +435,29 @@ export function YearTimeline({
           </div>
         </div>
       ) : (
-        <div class="space-y-6">
+        <div class="space-y-8">
           {monthGroups.map((group) => (
             <section
               key={group.monthKey}
               id={`timeline-month-${group.monthKey}`}
               data-timeline-month={group.monthKey}
               aria-labelledby={`timeline-heading-${group.monthKey}`}
-              class="timeline-month-section space-y-2.5"
+              class="timeline-month-section"
             >
-              {/* Monats-Kopfzeile */}
-              <div class="flex flex-wrap items-center justify-between gap-2 px-1">
-                <div class="flex items-center gap-2.5">
+              {/* Monats-Kopfzeile mit klarer Trennlinie */}
+              <div class="flex flex-wrap items-baseline justify-between gap-2 pb-2 border-b-2 border-wcsNavy-300/85 dark:border-slate-600/85 px-1">
+                <div class="flex items-baseline gap-2.5">
                   <h2
                     id={`timeline-heading-${group.monthKey}`}
                     class="text-base sm:text-lg font-extrabold text-wcsNavy-900 dark:text-white tracking-tight"
                   >
                     {group.label}
                   </h2>
-                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-wcsNavy-150 dark:bg-wcsNavy-800 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700">
+                  <span class="text-xs font-semibold text-wcsNavy-500 dark:text-slate-400">
                     {group.items.length} {group.items.length === 1 ? 'Termin' : 'Termine'}
                   </span>
                 </div>
-                <div class="flex flex-wrap items-center gap-2.5 text-[11px] font-semibold">
+                <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold">
                   {group.regionalCount > 0 && (
                     <span class="text-wcsPink-600 dark:text-wcsPink-400">
                       ● {group.regionalCount} Regional
@@ -477,7 +477,7 @@ export function YearTimeline({
               </div>
 
               {/* Event-Zeilen & Überschneidungs-Cluster im Monat */}
-              <div class="space-y-2.5">
+              <div class="bg-wcsNavy-50/90 dark:bg-wcsNavy-800/75 border-b border-wcsNavy-200 dark:border-slate-700/80 divide-y divide-wcsNavy-200/85 dark:divide-slate-700/75">
                 {(() => {
                   const renderEventRow = (item: TimelineEventItem, inCluster: boolean) => {
                     const {
@@ -517,18 +517,20 @@ export function YearTimeline({
                         data-timeline-conflict={conflict ? 'true' : 'false'}
                         onMouseEnter={() => onHoverEvent?.(sourceEvent.id)}
                         onMouseLeave={() => onHoverEvent?.(null)}
-                        class={`rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/95 border border-wcsNavy-200 dark:border-slate-700/80 border-l-4 ${visual.borderClass} px-3.5 sm:px-4 py-3 shadow-xs hover:border-wcsPink-500/40 transition-colors`}
+                        class={`border-l-[3px] ${visual.borderClass} ${
+                          inCluster ? 'ml-2 pl-3 pr-3 sm:pr-4' : 'pl-3.5 sm:pl-4 pr-3 sm:pr-4'
+                        } py-3 hover:bg-wcsNavy-100/50 dark:hover:bg-wcsNavy-900/40 transition-colors`}
                       >
-                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5 md:gap-4">
                           {/* Linker Block: Datum + Inhalt */}
                           <div class="flex items-start gap-3 sm:gap-4 min-w-0 flex-1">
-                            {/* Datums-Spalte */}
-                            <div class="shrink-0 w-24 sm:w-28 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900/90 border border-wcsNavy-200/80 dark:border-slate-700/70 px-2.5 py-1.5 text-center">
+                            {/* Datums-Spalte (typografisch klar, ohne Box) */}
+                            <div class="shrink-0 w-24 sm:w-28 pt-0.5 text-left">
                               <div class="text-xs sm:text-[13px] font-extrabold text-wcsNavy-900 dark:text-white leading-tight tabular-nums">
                                 {dateBadge.dateText}
                               </div>
                               {dateBadge.weekdayText && (
-                                <div class="text-[10px] font-semibold text-wcsNavy-500 dark:text-slate-400 mt-0.5">
+                                <div class="text-[11px] font-medium text-wcsNavy-500 dark:text-slate-400 mt-0.5">
                                   {dateBadge.weekdayText}
                                 </div>
                               )}
@@ -538,7 +540,7 @@ export function YearTimeline({
                             <div class="min-w-0 flex-1 space-y-1">
                               <div class="flex flex-wrap items-center gap-1.5">
                                 <span
-                                  class={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold ${visual.badgeClass}`}
+                                  class={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] uppercase tracking-wide font-extrabold ${visual.badgeClass}`}
                                 >
                                   {visual.label}
                                 </span>
@@ -546,14 +548,14 @@ export function YearTimeline({
                                 {occurrenceLabel && (
                                   <span
                                     data-occurrence-label="true"
-                                    class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-wcsNavy-150 dark:bg-wcsNavy-900 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700"
+                                    class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-wcsNavy-150 dark:bg-wcsNavy-900 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700"
                                   >
                                     {occurrenceLabel}
                                   </span>
                                 )}
 
                                 {ev.inklParty === 'offen' && (
-                                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-wcsPink-500/12 text-wcsPink-600 dark:text-wcsPink-400 border border-wcsPink-500/25">
+                                  <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-wcsPink-500/12 text-wcsPink-600 dark:text-wcsPink-400 border border-wcsPink-500/25">
                                     ♪ inkl. offener Party
                                   </span>
                                 )}
@@ -575,7 +577,7 @@ export function YearTimeline({
 
                                 {ticketBadge && (
                                   <span
-                                    class={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${getTicketStatusClasses(ticketBadge.tone)}`}
+                                    class={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold ${getTicketStatusClasses(ticketBadge.tone)}`}
                                     title={ticketBadge.fullLabel}
                                   >
                                     {ticketBadge.label}
@@ -626,7 +628,7 @@ export function YearTimeline({
                               <button
                                 type="button"
                                 onClick={() => onFocusOnMap(sourceEvent)}
-                                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-200 hover:border-wcsPink-500 transition-colors cursor-pointer"
+                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold bg-wcsNavy-100/90 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-200 hover:border-wcsPink-500 transition-colors cursor-pointer"
                               >
                                 <span>Karte</span>
                               </button>
@@ -637,7 +639,7 @@ export function YearTimeline({
                               onClick={(e) =>
                                 onOpenCalendarMenu(ev, 'Timeline', e.currentTarget as HTMLElement)
                               }
-                              class="calendar-menu-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-200 hover:border-wcsPink-500 transition-colors cursor-pointer"
+                              class="calendar-menu-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold bg-wcsNavy-100/90 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-200 hover:border-wcsPink-500 transition-colors cursor-pointer"
                             >
                               <span>Zum Kalender ▾</span>
                             </button>
@@ -655,7 +657,7 @@ export function YearTimeline({
                                     pro: proFlag,
                                   })
                                 }
-                                class="inline-flex items-center px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-wcsNavy-50 dark:bg-wcsNavy-900 border border-wcsNavy-300 dark:border-slate-600 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 transition-colors"
+                                class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-bold bg-wcsNavy-50 dark:bg-wcsNavy-900 border border-wcsNavy-300 dark:border-slate-600 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 transition-colors"
                               >
                                 Website ↗
                               </a>
@@ -674,7 +676,7 @@ export function YearTimeline({
                                     pro: proFlag,
                                   })
                                 }
-                                class="inline-flex items-center px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white transition-colors"
+                                class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white transition-colors"
                               >
                                 {getRegistrationLinkLabel(links.anmeldung)} ↗
                               </a>
@@ -690,7 +692,7 @@ export function YearTimeline({
                                     pro: proFlag,
                                   })
                                 }
-                                class="inline-flex items-center px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-wcsPink-600 dark:text-wcsPink-400 hover:bg-wcsPink-500/10 transition-colors"
+                                class="inline-flex items-center px-2 py-1 rounded-md text-[11px] font-bold text-wcsPink-600 dark:text-wcsPink-400 hover:underline transition-colors"
                               >
                                 Details →
                               </a>
@@ -709,20 +711,18 @@ export function YearTimeline({
                       <div
                         key={`cluster-${block.key}`}
                         data-timeline-conflict-cluster="true"
-                        class="rounded-2xl bg-amber-500/[0.06] dark:bg-amber-400/[0.07] border border-amber-500/35 dark:border-amber-400/30 p-2 sm:p-2.5 space-y-2"
+                        class="bg-amber-500/[0.06] dark:bg-amber-400/[0.07] border-l-[3px] border-l-amber-500 dark:border-l-amber-400"
                       >
                         <div
                           data-conflict-notice="true"
-                          class="flex items-center justify-end px-1 pt-0.5"
+                          class="flex items-center justify-between px-3.5 sm:px-4 py-1.5 border-b border-amber-500/25 dark:border-amber-400/20 text-[11px] font-bold text-amber-900 dark:text-amber-200"
                         >
-                          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/15 dark:bg-amber-400/15 text-amber-900 dark:text-amber-200 border border-amber-500/30 dark:border-amber-400/25">
-                            <span>
-                              {block.items.length} konkurrierende Termine ·{' '}
-                              {block.sameWeekend ? 'selbes Wochenende' : 'selber Tag'}
-                            </span>
+                          <span>
+                            {block.items.length} konkurrierende Termine ·{' '}
+                            {block.sameWeekend ? 'selbes Wochenende' : 'selber Tag'}
                           </span>
                         </div>
-                        <div class="space-y-2">
+                        <div class="divide-y divide-amber-500/20 dark:divide-amber-400/20">
                           {block.items.map((item) => renderEventRow(item, true))}
                         </div>
                       </div>

@@ -149,10 +149,13 @@ function CompactDescription({
       {expanded && hasEnrichmentInfo && (
         <div
           data-event-enrichment="true"
-          class="mt-2 pt-2 border-t border-wcsNavy-200/70 dark:border-slate-700/70 text-[11px] sm:text-xs text-wcsNavy-700 dark:text-slate-300 space-y-1.5"
+          class="mt-2.5 pt-2.5 border-t border-wcsNavy-200/75 dark:border-slate-700/75 text-[11px] sm:text-xs text-wcsNavy-700 dark:text-slate-300 space-y-1.5"
         >
           {highlightText && (
-            <div data-event-highlight="true">
+            <div
+              data-event-highlight="true"
+              class="pl-2.5 border-l-2 border-wcsPink-500/70"
+            >
               <span class="font-bold text-wcsNavy-900 dark:text-white">Besonderheit: </span>
               <span>{highlightText}</span>
             </div>
@@ -170,7 +173,7 @@ function CompactDescription({
                   rel="noopener noreferrer"
                   title={`Videos von ${name} (West Coast Swing) auf YouTube suchen`}
                   onClick={() => trackUmamiEvent('Trainer-Video (YouTube)', { trainer: name })}
-                  class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 font-semibold text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
+                  class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-wcsNavy-100/80 dark:bg-wcsNavy-900/80 border border-wcsNavy-200 dark:border-slate-700 font-semibold text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
                 >
                   {name} <span aria-hidden="true">↗</span>
                 </a>
@@ -189,7 +192,7 @@ function CompactDescription({
               {locationTags.map((tag) => (
                 <span
                   key={tag}
-                  class="inline-flex items-center px-1.5 py-0.5 rounded-full bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300"
+                  class="inline-flex items-center px-1.5 py-0.5 rounded bg-wcsNavy-100/80 dark:bg-wcsNavy-900/80 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300"
                 >
                   {tag}
                 </span>
@@ -197,7 +200,7 @@ function CompactDescription({
             </div>
           )}
           {(hotelUrl || videoLink) && (
-            <div class="flex flex-wrap items-center gap-2 pt-0.5">
+            <div class="flex flex-wrap items-center gap-3 pt-0.5">
               {hotelUrl && (
                 <a
                   href={hotelUrl}
@@ -208,7 +211,7 @@ function CompactDescription({
                   }
                   class="font-semibold text-violet-700 dark:text-violet-300 hover:underline"
                 >
-                  🏨 Event-Hotel ↗
+                  Event-Hotel ↗
                 </a>
               )}
               {videoLink && (
@@ -225,7 +228,7 @@ function CompactDescription({
                   }
                   class="font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
                 >
-                  ▶ {videoLink.label} ↗
+                  {videoLink.label} ↗
                 </a>
               )}
             </div>
@@ -235,11 +238,11 @@ function CompactDescription({
       {expanded && hasMembershipInfo && (
         <div
           data-event-membership="true"
-          class="mt-1.5 rounded-xl bg-wcsNavy-100/80 dark:bg-wcsNavy-900/70 border border-wcsNavy-200 dark:border-slate-700 px-2.5 py-2 text-[11px] sm:text-xs text-wcsNavy-700 dark:text-slate-300 leading-relaxed space-y-1"
+          class="mt-2.5 pl-3 py-0.5 border-l-2 border-wcsPink-500/75 text-[11px] sm:text-xs text-wcsNavy-700 dark:text-slate-300 leading-relaxed space-y-1"
         >
           {mitgliedschaft && (
             <div>
-              <span class="font-bold text-wcsNavy-900 dark:text-white">🪪 Mitgliedschaft: </span>
+              <span class="font-bold text-wcsNavy-900 dark:text-white">Mitgliedschaft: </span>
               <span class="whitespace-pre-line">{mitgliedschaft}</span>
             </div>
           )}
@@ -275,12 +278,11 @@ function CompactDescription({
       {expanded && hasRelations && (
         <div
           data-event-relations="true"
-          class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] sm:text-xs text-wcsNavy-600 dark:text-slate-300"
+          class="mt-2 pl-3 py-0.5 border-l-2 border-wcsNavy-300 dark:border-slate-600 space-y-1 text-[11px] sm:text-xs text-wcsNavy-600 dark:text-slate-300"
         >
           {parentEvent && (
-            <span class="inline-flex items-center gap-1 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900/70 border border-wcsNavy-200 dark:border-slate-700 px-2 py-0.5">
-              <span aria-hidden="true">🔗</span>
-              <span>Teil von:</span>
+            <div class="flex flex-wrap items-center gap-x-1">
+              <span class="font-semibold text-wcsNavy-800 dark:text-slate-200">Teil von:</span>
               {getEventDetailPath(parentEvent) ? (
                 <a
                   href={getEventDetailPath(parentEvent)!}
@@ -291,19 +293,17 @@ function CompactDescription({
               ) : (
                 <span class="font-semibold">{parentEvent.titel}</span>
               )}
-            </span>
+            </div>
           )}
           {childEvents.map((child) => {
             const childPath = getEventDetailPath(child);
             const childLabel =
               child.kategorie === 'party' ? 'Zugehörige Party:' : 'Zugehöriger Termin:';
             return (
-              <span
-                key={child.id}
-                class="inline-flex items-center gap-1 rounded-lg bg-wcsPink-500/10 dark:bg-wcsPink-500/15 border border-wcsPink-500/25 px-2 py-0.5"
-              >
-                <span aria-hidden="true">🎉</span>
-                <span>{childLabel}</span>
+              <div key={child.id} class="flex flex-wrap items-center gap-x-1">
+                <span class="font-semibold text-wcsNavy-800 dark:text-slate-200">
+                  {childLabel}
+                </span>
                 {childPath ? (
                   <a
                     href={childPath}
@@ -318,7 +318,7 @@ function CompactDescription({
                     {child.datum ? ` (${formatEventDateDisplay(child)})` : ''}
                   </span>
                 )}
-              </span>
+              </div>
             );
           })}
         </div>
@@ -377,36 +377,46 @@ function InlineGeoActions({
   mapsDirUrl: string;
   onFocusOnMap?: (ev: WcsEvent) => void;
 }) {
-  const pillClass =
-    'inline-flex items-center px-1.5 py-0.5 rounded-md bg-wcsNavy-100 dark:bg-wcsNavy-900/90 border border-wcsNavy-200/90 dark:border-slate-700 text-[11px] font-semibold text-wcsNavy-700 dark:text-slate-300 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors';
+  const linkClass =
+    'text-[11px] font-semibold text-wcsNavy-500 dark:text-slate-400 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 underline decoration-wcsNavy-300/80 dark:decoration-slate-600 underline-offset-2 transition-colors';
+
+  const hasMapFocus = Boolean(onFocusOnMap && event.lat !== null && event.lng !== null);
 
   return (
-    <span class="inline-flex flex-wrap items-center gap-1 align-middle">
-      {onFocusOnMap && event.lat !== null && event.lng !== null && (
-        <button
-          type="button"
-          onClick={() => {
-            trackUmamiEvent('Karte: Event fokussieren', {
-              titel: event.titel,
-              wsdc: wsdcFlag,
-              pro: proFlag,
-            });
-            onFocusOnMap(event);
-          }}
-          class={`${pillClass} cursor-pointer`}
-        >
-          Karte
-        </button>
+    <span class="inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5 align-middle">
+      {hasMapFocus && (
+        <>
+          <button
+            type="button"
+            onClick={() => {
+              trackUmamiEvent('Karte: Event fokussieren', {
+                titel: event.titel,
+                wsdc: wsdcFlag,
+                pro: proFlag,
+              });
+              onFocusOnMap!(event);
+            }}
+            class={`${linkClass} cursor-pointer`}
+          >
+            Karte
+          </button>
+          <span aria-hidden="true" class="text-[11px] text-wcsNavy-300 dark:text-slate-600">
+            ·
+          </span>
+        </>
       )}
       <a
         href={mapsPlaceUrl}
         target="_blank"
         rel="noopener noreferrer"
         onClick={() => trackUmamiEvent('Google Maps (Liste)', { wsdc: wsdcFlag, pro: proFlag })}
-        class={pillClass}
+        class={linkClass}
       >
         Maps ↗
       </a>
+      <span aria-hidden="true" class="text-[11px] text-wcsNavy-300 dark:text-slate-600">
+        ·
+      </span>
       <a
         href={mapsDirUrl}
         target="_blank"
@@ -414,7 +424,7 @@ function InlineGeoActions({
         onClick={() =>
           trackUmamiEvent('Google Maps (Route)', { bereich: 'Liste', wsdc: wsdcFlag, pro: proFlag })
         }
-        class={pillClass}
+        class={linkClass}
       >
         Route ↗
       </a>
@@ -459,6 +469,11 @@ export function EventCard({
     : isProWorkshop
       ? '★ Pro-Event'
       : getCategoryLabel(canonicalEvent.kategorie);
+  const leftAccentColor = isOverlayWsdc
+    ? CATEGORY_COLORS.wsdc
+    : isOverlayProWorkshop
+      ? CATEGORY_COLORS.proWorkshop
+      : badgeColor;
 
   const mapsPlaceUrl = buildGoogleMapsPlaceUrl(canonicalEvent);
   const mapsDirUrl = buildGoogleMapsDirectionsUrl(canonicalEvent);
@@ -507,23 +522,18 @@ export function EventCard({
       id={domId ?? `event-${canonicalEvent.id}`}
       onMouseEnter={() => onHoverEvent?.(canonicalEvent.id)}
       onMouseLeave={() => onHoverEvent?.(null)}
-      class={`rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border p-3.5 sm:p-4 space-y-2 shadow-sm transition-all ${
+      style={isHighlighted ? undefined : { borderLeftColor: leftAccentColor }}
+      class={`border-l-[3px] pl-3.5 sm:pl-4 pr-3 sm:pr-4 py-3.5 sm:py-4 space-y-2 transition-colors ${
         isHighlighted
-          ? 'border-wcsPink-500 ring-2 ring-wcsPink-500/30'
-          : 'border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsNavy-300 dark:hover:border-slate-600'
-      } ${
-        isOverlayWsdc
-          ? 'border-l-4 border-l-violet-600 dark:border-l-violet-500'
-          : isOverlayProWorkshop
-            ? 'border-l-4 border-l-teal-600 dark:border-l-teal-500'
-            : ''
+          ? 'border-wcsPink-500 bg-wcsPink-500/[0.07] dark:bg-wcsPink-500/[0.12] ring-1 ring-inset ring-wcsPink-500/40'
+          : 'hover:bg-wcsNavy-100/50 dark:hover:bg-wcsNavy-900/40'
       }`}
     >
       {/* Kompakte Kopfzeile: Badge + Datum/Uhrzeit links, Region/km rechts */}
       <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <div class="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
           <span
-            class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold text-white shrink-0"
+            class="inline-flex items-center px-2 py-0.5 rounded text-[10px] uppercase tracking-wide font-bold text-white shrink-0"
             style={{ backgroundColor: badgeColor }}
           >
             {badgeLabel}
@@ -532,7 +542,7 @@ export function EventCard({
             <span
               data-course-occurrence={`${occurrenceIndex}/${occurrenceTotal}`}
               title={`Termin ${occurrenceIndex} von ${occurrenceTotal}${canonicalEvent.wiederholung ? ` (${canonicalEvent.wiederholung})` : ''}`}
-              class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 border bg-sky-500/12 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300 border-sky-500/30"
+              class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 border bg-sky-500/12 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300 border-sky-500/30"
             >
               Termin {occurrenceIndex} von {occurrenceTotal}
             </span>
@@ -541,7 +551,7 @@ export function EventCard({
             <span
               data-course-sessions={String(courseSessionCount)}
               title={`${courseSessionCount} Kurstermine (${canonicalEvent.wiederholung})`}
-              class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 border bg-sky-500/12 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300 border-sky-500/30"
+              class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 border bg-sky-500/12 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300 border-sky-500/30"
             >
               {courseSessionCount} Termine
             </span>
@@ -550,7 +560,7 @@ export function EventCard({
             <span
               data-inkl-party={event.inklParty}
               title={getInklPartyTooltip(event.inklParty)}
-              class={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 border ${
+              class={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 border ${
                 event.inklParty === 'offen'
                   ? 'bg-wcsPink-500/15 text-wcsPink-700 dark:bg-wcsPink-500/20 dark:text-wcsPink-300 border-wcsPink-500/30'
                   : 'bg-indigo-500/10 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300 border-indigo-500/25'
@@ -573,7 +583,7 @@ export function EventCard({
             return (
               <span
                 data-event-ticket-status="true"
-                class={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 border ${toneClass}`}
+                class={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 border ${toneClass}`}
               >
                 {ticketBadge.label}
               </span>
@@ -616,12 +626,9 @@ export function EventCard({
       {/* Details: Ort + Inline-Geo, redundanzfreier Veranstalter/Preis, Beschreibung */}
       <div class="space-y-1 text-xs sm:text-[13px] text-wcsNavy-700 dark:text-slate-300">
         {event.ort && (
-          <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span class="inline-flex items-start gap-1.5 min-w-0">
-              <span class="text-wcsNavy-500 dark:text-slate-400 shrink-0" aria-hidden="true">
-                📍
-              </span>
-              <span class="break-words">{event.ort}</span>
+          <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+            <span class="font-medium text-wcsNavy-800 dark:text-slate-200 break-words">
+              {event.ort}
             </span>
             <InlineGeoActions
               event={event}
@@ -679,7 +686,7 @@ export function EventCard({
       </div>
 
       {/* Schlanker Footer: Zum Kalender + Teilen + Feste Link-Hierarchie */}
-      <div class="pt-2 border-t border-wcsNavy-200/75 dark:border-slate-700/75 flex flex-wrap items-center justify-between gap-2">
+      <div class="pt-1.5 flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-1.5">
           {!event.ort && (
             <InlineGeoActions
@@ -694,7 +701,7 @@ export function EventCard({
           <button
             type="button"
             onClick={(e) => onOpenCalendarMenu(event, 'Liste', e.currentTarget)}
-            class="calendar-menu-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-xs font-semibold text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 transition-colors cursor-pointer"
+            class="calendar-menu-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-wcsNavy-100/90 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-xs font-semibold text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 transition-colors cursor-pointer"
           >
             <span>Zum Kalender</span>
             <span class="wcs-cal-chevron text-[10px]">▾</span>
@@ -705,10 +712,10 @@ export function EventCard({
             data-share-url={permalink}
             aria-label={`Link zu „${event.titel}“ teilen oder kopieren`}
             title={shareCopied ? 'Permalink kopiert' : 'Permalink teilen oder kopieren'}
-            class={`event-share-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
+            class={`event-share-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-md border text-xs font-semibold transition-colors cursor-pointer ${
               shareCopied
                 ? 'bg-emerald-500/15 dark:bg-emerald-500/20 border-emerald-500/50 text-emerald-700 dark:text-emerald-300'
-                : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600'
+                : 'bg-wcsNavy-100/90 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600'
             }`}
           >
             {shareCopied ? (
@@ -774,7 +781,7 @@ export function EventCard({
                     pro: proFlag,
                   })
                 }
-                class="px-2.5 py-1 rounded-lg border border-wcsNavy-200 dark:border-slate-600 bg-wcsNavy-100/80 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 transition-colors"
+                class="px-2.5 py-1 rounded-md border border-wcsNavy-200 dark:border-slate-600 bg-wcsNavy-100/80 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 transition-colors"
               >
                 Website ↗
               </a>
@@ -792,7 +799,7 @@ export function EventCard({
                     pro: proFlag,
                   })
                 }
-                class="px-2.5 py-1 rounded-lg bg-wcsPink-500 hover:bg-wcsPink-600 text-white shadow-sm transition-colors"
+                class="px-2.5 py-1 rounded-md bg-wcsPink-500 hover:bg-wcsPink-600 text-white shadow-xs transition-colors"
               >
                 {getRegistrationLinkLabel(links.anmeldung)} ↗
               </a>

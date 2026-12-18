@@ -69,7 +69,7 @@ describe('Multi-Brand configuration & symmetric split-indexing', () => {
     expect(SUGARPUSH_BRAND_CONFIG.umamiWebsiteId).toBe('');
     expect(HANNOVER_BRAND_CONFIG.features.whatsappJoin).toBe(true);
     expect(SUGARPUSH_BRAND_CONFIG.features.whatsappJoin).toBe(false);
-    expect(SUGARPUSH_BRAND_CONFIG.features.hannoverHistory).toBe(false);
+    expect(SUGARPUSH_BRAND_CONFIG.features.hannoverHistory).toBe(true);
     expect(SUGARPUSH_BRAND_CONFIG.features.organizersDirectory).toBe(false);
   });
 

@@ -21,9 +21,9 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Smoke Tests', () => {
     );
     expect(accentColor.toLowerCase()).toBe('#0d9488');
 
-    // Verify Hannover-only community elements are hidden
+    // Verify History section is present and Hannover-only community elements are hidden
+    await expect(page.locator('#geschichte')).toBeVisible();
     await expect(page.locator('#open-whatsapp-modal-hero')).toHaveCount(0);
-    await expect(page.locator('#geschichte')).toHaveCount(0);
     await expect(page.locator('a[data-umami-event="Facebook-Gruppe"]')).toHaveCount(0);
     await expect(page.locator('a[data-umami-event="Shop (Hero)"]')).toHaveCount(0);
 

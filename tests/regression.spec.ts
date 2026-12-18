@@ -887,6 +887,42 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     }));
     expect(orgOverflow.scrollWidth).toBeLessThanOrEqual(orgOverflow.innerWidth);
 
+    // 6. Standalone Szene & Netzwerk (/netzwerk/)
+    await expect(page.locator('#footer-tools-links a[href="/netzwerk/"]')).toBeVisible();
+    await page.goto('/netzwerk/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      'https://www.wcs-hannover.de/netzwerk/',
+    );
+    await expect(page.locator('h1')).toContainText('Szene, Partner');
+
+    const wcsNetLink = page
+      .locator('[data-network-id="west-coast-swing-net"] a[href="https://www.west-coast-swing.net/"]')
+      .first();
+    await expect(wcsNetLink).toBeVisible();
+    await expect(wcsNetLink).toHaveAttribute('target', '_blank');
+    expect(await wcsNetLink.getAttribute('rel')).not.toContain('nofollow');
+
+    const wcsHamburgLink = page
+      .locator('[data-network-id="wcs-hamburg"] a[href="https://westcoastswing-hamburg.net/"]')
+      .first();
+    await expect(wcsHamburgLink).toBeVisible();
+    await expect(wcsHamburgLink).toHaveAttribute('target', '_blank');
+    expect(await wcsHamburgLink.getAttribute('rel')).not.toContain('nofollow');
+
+    const swingHannoverLink = page
+      .locator('[data-network-id="swing-hannover"] a[href="https://www.swing-hannover.de/"]')
+      .first();
+    await expect(swingHannoverLink).toBeVisible();
+    await expect(swingHannoverLink).toHaveAttribute('target', '_blank');
+    expect(await swingHannoverLink.getAttribute('rel')).not.toContain('nofollow');
+
+    const netzwerkOverflow = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    }));
+    expect(netzwerkOverflow.scrollWidth).toBeLessThanOrEqual(netzwerkOverflow.innerWidth);
+
     expect(pageErrors).toEqual([]);
   });
 

@@ -401,6 +401,7 @@ describe('seo helpers (Paket 2 + WSDC Option 2)', () => {
     expect(xml).toContain('https://www.wcs-hannover.de/wsdc/</loc>');
     expect(xml).toContain('https://www.wcs-hannover.de/veranstalter/</loc>');
     expect(xml).toContain('https://www.wcs-hannover.de/bpm/</loc>');
+    expect(xml).toContain('https://www.wcs-hannover.de/netzwerk/</loc>');
     expect(xml).toContain('https://www.wcs-hannover.de/events/2026-12-19-wcs-weihnachts-party-hannover-');
     expect(xml).toContain('https://www.wcs-hannover.de/events/kurs-wcs-fortlaufend-');
     expect(xml).toContain('german-open');

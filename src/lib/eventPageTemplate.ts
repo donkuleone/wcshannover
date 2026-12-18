@@ -1088,6 +1088,7 @@ export function renderStaticEventDetailHtml(
           <a href="/wsdc/" data-umami-event="Tool-Link (Footer)" data-umami-event-tool="wsdc">WSDC-Übersicht</a>
           <a href="/veranstalter/" data-umami-event="Tool-Link (Footer)" data-umami-event-tool="veranstalter">Anbieter &amp; Konditionen</a>
           <a href="/bpm/" data-umami-event="Tool-Link (Footer)" data-umami-event-tool="bpm">BPM-Zähler</a>
+          <a href="/netzwerk/" data-umami-event="Tool-Link (Footer)" data-umami-event-tool="netzwerk">Szene &amp; Netzwerk</a>
         </div>
       </div>
     </div>

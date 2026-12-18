@@ -74,6 +74,7 @@ function buildStaticRegionalHtmlSnapshot(events: readonly WcsEvent[]): string {
         <li><a href="/wsdc/">WSDC- &amp; Pro-Event-Jahresübersicht</a> – Alle WSDC-Festivals in Deutschland, DACH &amp; Europa sowie Pro-Workshops kompakt nach Monaten mit Überschneidungs-Check.</li>
         <li><a href="/veranstalter/">Vereine, Tanzschulen &amp; Konditionen im Vergleich</a> – Alle regionalen WCS-Anbieter rund um Hannover inklusive Mitgliedschafts-Konditionen und offiziellen Quellen.</li>
         <li><a href="/bpm/">West Coast Swing BPM-Zähler</a> – Tap-Tempo per Touch oder Leertaste inklusive WCS-Tempo-Zonen.</li>
+        <li><a href="/netzwerk/">Szene, Partner &amp; weiterführende Links</a> – Kuratierte Empfehlungen rund um West Coast Swing und die Swing-Szene in Hannover.</li>
       </ul>
     </section>
     <section id="veranstaltungen">
@@ -113,7 +114,7 @@ function buildStaticWsdcTimelineHtmlSnapshot(events: readonly WcsEvent[]): strin
       <p>Alle kommenden WSDC-Registry-Events in Deutschland, Österreich und der Schweiz sowie kuratierte West-Coast-Swing-Pro-Workshops kompakt nach Monaten sortiert.</p>
     </header>
 ${sectionsHtml}
-    <footer><p><a href="/">Zur Startseite</a> · <a href="/planer/">Event-Planer</a> · <a href="/events/">Alle Events</a> · <a href="/kalender/">Monatskalender</a> · <a href="/karte/">Event-Karte</a> · <a href="/veranstalter/">Anbieter &amp; Konditionen</a> · <a href="/bpm/">BPM-Zähler</a></p></footer>
+    <footer><p><a href="/">Zur Startseite</a> · <a href="/planer/">Event-Planer</a> · <a href="/events/">Alle Events</a> · <a href="/kalender/">Monatskalender</a> · <a href="/karte/">Event-Karte</a> · <a href="/veranstalter/">Anbieter &amp; Konditionen</a> · <a href="/bpm/">BPM-Zähler</a> · <a href="/netzwerk/">Szene &amp; Netzwerk</a></p></footer>
   </main>`;
 }
 
@@ -318,6 +319,7 @@ export default defineConfig({
         kalender: path.resolve(process.cwd(), 'kalender/index.html'),
         wsdc: path.resolve(process.cwd(), 'wsdc/index.html'),
         veranstalter: path.resolve(process.cwd(), 'veranstalter/index.html'),
+        netzwerk: path.resolve(process.cwd(), 'netzwerk/index.html'),
       },
     },
   },

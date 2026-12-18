@@ -50,6 +50,14 @@ jobs:
         with:
           path: dist
 
+      - name: Upload built sitemap for IndexNow (only on main)
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: built-sitemap
+          path: dist/sitemap.xml
+          retention-days: 1
+
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build-and-test
@@ -61,3 +69,22 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Checkout repository (for IndexNow script)
+        uses: actions/checkout@v4
+
+      - name: Download built sitemap
+        uses: actions/download-artifact@v4
+        with:
+          name: built-sitemap
+          path: dist
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Notify search engines via IndexNow
+        continue-on-error: true
+        run: node scripts/submit-indexnow.mjs --sitemap dist/sitemap.xml
+

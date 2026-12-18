@@ -1,0 +1,259 @@
+#!/usr/bin/env node
+/**
+ * Meldet alle kanonischen URLs aus der Sitemap nach einem erfolgreichen Deploy
+ * per IndexNow (https://api.indexnow.org/indexnow) an alle teilnehmenden
+ * Suchmaschinen (Microsoft Bing — inkl. DuckDuckGo, Ecosia, Yahoo &
+ * ChatGPT-Suche/Bing-Index — sowie Yandex, Naver, Seznam.cz und Yep).
+ *
+ * Verwendung:
+ *   node scripts/submit-indexnow.mjs [--dry-run] [--skip-verify] [--sitemap <pfad>]
+ *
+ * Hinweis:
+ *   Die öffentliche Verifizierungsdatei liegt unter
+ *   `public/<INDEXNOW_KEY>.txt` → `https://www.wcs-hannover.de/<INDEXNOW_KEY>.txt`.
+ */
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export const INDEXNOW_ENDPOINT = 'https://api.indexnow.org/indexnow';
+export const INDEXNOW_HOST = 'www.wcs-hannover.de';
+export const INDEXNOW_KEY = '5b2b3a9b0ef1213d5ae195af2c9dbd3d';
+export const INDEXNOW_KEY_LOCATION = `https://${INDEXNOW_HOST}/${INDEXNOW_KEY}.txt`;
+export const INDEXNOW_MAX_URLS_PER_BATCH = 10_000;
+
+const VERIFY_ATTEMPTS = 4;
+const VERIFY_DELAY_MS = 5_000;
+const REQUEST_TIMEOUT_MS = 15_000;
+
+/**
+ * Extrahiert alle eindeutigen HTTPS-URLs des Ziel-Hosts aus einer XML-Sitemap.
+ */
+export function extractSitemapUrls(xml, expectedHost = INDEXNOW_HOST) {
+  const urls = [];
+  const seen = new Set();
+  const locRegex = /<loc>\s*([^<\s]+)\s*<\/loc>/gi;
+
+  for (const match of xml.matchAll(locRegex)) {
+    const raw = match[1]
+      .replace(/&amp;/g, '&')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .replace(/&apos;/g, "'")
+      .trim();
+    if (!raw) continue;
+    try {
+      const parsed = new URL(raw);
+      if (parsed.protocol !== 'https:') continue;
+      if (parsed.host !== expectedHost) continue;
+      const normalized = parsed.toString();
+      if (!seen.has(normalized)) {
+        seen.add(normalized);
+        urls.push(normalized);
+      }
+    } catch {
+      // Ungültige URLs still überspringen
+    }
+  }
+  return urls;
+}
+
+/**
+ * Teilt eine URL-Liste in IndexNow-kompatible Batches (max. 10.000 URLs).
+ */
+export function chunkUrls(urls, batchSize = INDEXNOW_MAX_URLS_PER_BATCH) {
+  const safeSize = Math.max(1, Math.min(INDEXNOW_MAX_URLS_PER_BATCH, Math.floor(batchSize)));
+  const batches = [];
+  for (let i = 0; i < urls.length; i += safeSize) {
+    batches.push(urls.slice(i, i + safeSize));
+  }
+  return batches;
+}
+
+/**
+ * Baut den standardkonformen JSON-Body für die IndexNow-API.
+ */
+export function buildIndexNowPayload(
+  urlList,
+  {
+    host = INDEXNOW_HOST,
+    key = INDEXNOW_KEY,
+    keyLocation = `https://${host}/${key}.txt`,
+  } = {},
+) {
+  return {
+    host,
+    key,
+    keyLocation,
+    urlList,
+  };
+}
+
+/**
+ * IndexNow akzeptiert HTTP 200 (OK) und 202 (Accepted – Key-Prüfung ausstehend).
+ */
+export function isIndexNowSuccessStatus(status) {
+  return status === 200 || status === 202;
+}
+
+async function sleep(ms) {
+  await new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function resolveSitemapPath(explicitPath) {
+  const candidates = explicitPath
+    ? [explicitPath]
+    : ['dist/sitemap.xml', 'public/sitemap.xml'];
+
+  for (const candidate of candidates) {
+    try {
+      await fs.access(candidate);
+      return candidate;
+    } catch {
+      // Nächsten Pfad probieren
+    }
+  }
+  throw new Error(`Keine Sitemap gefunden (geprüft: ${candidates.join(', ')}).`);
+}
+
+async function verifyKeyLocationLive(keyLocation, expectedKey) {
+  for (let attempt = 1; attempt <= VERIFY_ATTEMPTS; attempt++) {
+    try {
+      const res = await fetch(keyLocation, {
+        method: 'GET',
+        headers: { 'User-Agent': 'wcs-hannover-indexnow/1.0' },
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      });
+      if (res.ok) {
+        const body = (await res.text()).trim();
+        if (body === expectedKey) {
+          console.log(`✓ IndexNow-Key-Datei live erreichbar (${keyLocation}).`);
+          return true;
+        }
+        console.warn(
+          `⚠ Versuch ${attempt}/${VERIFY_ATTEMPTS}: Inhalt unter ${keyLocation} weicht vom erwarteten Key ab.`,
+        );
+      } else {
+        console.warn(
+          `⚠ Versuch ${attempt}/${VERIFY_ATTEMPTS}: ${keyLocation} antwortete mit HTTP ${res.status}.`,
+        );
+      }
+    } catch (error) {
+      console.warn(
+        `⚠ Versuch ${attempt}/${VERIFY_ATTEMPTS}: Abruf von ${keyLocation} fehlgeschlagen (${error instanceof Error ? error.message : String(error)}).`,
+      );
+    }
+
+    if (attempt < VERIFY_ATTEMPTS) {
+      await sleep(VERIFY_DELAY_MS);
+    }
+  }
+  return false;
+}
+
+async function appendStepSummary(markdown) {
+  const summaryPath = process.env.GITHUB_STEP_SUMMARY;
+  if (!summaryPath) return;
+  try {
+    await fs.appendFile(summaryPath, `${markdown}\n`, 'utf8');
+  } catch {
+    // Summary-Schreibfehler ignorieren
+  }
+}
+
+async function main() {
+  const args = process.argv.slice(2);
+  const dryRun = args.includes('--dry-run');
+  const skipVerify = args.includes('--skip-verify');
+  const sitemapFlagIdx = args.indexOf('--sitemap');
+  const explicitSitemap =
+    sitemapFlagIdx >= 0 && args[sitemapFlagIdx + 1] ? args[sitemapFlagIdx + 1] : '';
+
+  const host = String(process.env.INDEXNOW_HOST || '').trim() || INDEXNOW_HOST;
+  const key = String(process.env.INDEXNOW_KEY || '').trim() || INDEXNOW_KEY;
+  const keyLocation = `https://${host}/${key}.txt`;
+
+  const sitemapPath = await resolveSitemapPath(explicitSitemap);
+  const xml = await fs.readFile(sitemapPath, 'utf8');
+  const urls = extractSitemapUrls(xml, host);
+
+  if (urls.length === 0) {
+    throw new Error(`Keine gültigen URLs für ${host} in ${sitemapPath} gefunden.`);
+  }
+
+  const batches = chunkUrls(urls);
+  console.log(
+    `ℹ IndexNow: ${urls.length} URLs aus ${sitemapPath} (${batches.length} Batch${batches.length > 1 ? 'es' : ''}) für ${host}.`,
+  );
+
+  if (dryRun) {
+    console.log(`ℹ Dry-Run aktiv – erster Payload-Auszug:`);
+    console.log(
+      JSON.stringify(
+        buildIndexNowPayload(urls.slice(0, 5), { host, key, keyLocation }),
+        null,
+        2,
+      ),
+    );
+    return;
+  }
+
+  if (!skipVerify) {
+    const verified = await verifyKeyLocationLive(keyLocation, key);
+    if (!verified) {
+      const msg = `IndexNow übersprungen: Key-Datei ${keyLocation} ist noch nicht live erreichbar.`;
+      console.warn(`⚠ ${msg}`);
+      await appendStepSummary(`### IndexNow\n- ⚠ ${msg}\n`);
+      return;
+    }
+  }
+
+  const results = [];
+  for (let i = 0; i < batches.length; i++) {
+    const batch = batches[i];
+    const payload = buildIndexNowPayload(batch, { host, key, keyLocation });
+
+    const res = await fetch(INDEXNOW_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        'User-Agent': 'wcs-hannover-indexnow/1.0',
+      },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
+
+    const responseText = (await res.text()).trim();
+    if (!isIndexNowSuccessStatus(res.status)) {
+      throw new Error(
+        `IndexNow Batch ${i + 1}/${batches.length} fehlgeschlagen (HTTP ${res.status}): ${responseText || 'keine Antwort'}`,
+      );
+    }
+
+    results.push(`Batch ${i + 1}: HTTP ${res.status} (${batch.length} URLs)`);
+    console.log(`✓ IndexNow Batch ${i + 1}/${batches.length}: HTTP ${res.status} (${batch.length} URLs gemeldet).`);
+  }
+
+  await appendStepSummary(
+    [
+      '### IndexNow-Benachrichtigung',
+      `- **Endpoint:** \`${INDEXNOW_ENDPOINT}\` (Bing, DuckDuckGo, Ecosia, Yahoo, ChatGPT-Suche/Bing-Index, Yandex, Naver, Seznam, Yep)`,
+      `- **Gemeldete URLs:** ${urls.length} (aus \`${sitemapPath}\`)`,
+      `- **Ergebnis:** ${results.join(', ')}`,
+    ].join('\n'),
+  );
+}
+
+const isDirectRun =
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
+
+if (isDirectRun) {
+  main().catch(async (error) => {
+    const message = error instanceof Error ? error.message : String(error);
+    console.error(`✖ IndexNow-Fehler: ${message}`);
+    await appendStepSummary(`### IndexNow-Benachrichtigung\n- ⚠ Fehler: ${message}\n`);
+    process.exitCode = 1;
+  });
+}

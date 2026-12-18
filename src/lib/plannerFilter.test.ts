@@ -9,7 +9,9 @@ import {
   getPlannerHomeCityOptions,
   isNoKursCategories,
   readPlannerFilterFromSearch,
+  resolveHomeCityCoords,
   togglePlannerCategory,
+  withHomeCityDistances,
   type PlannerFilterState,
 } from './plannerFilter.ts';
 import type { WcsEvent } from './types.ts';
@@ -571,5 +573,81 @@ describe('plannerFilter', () => {
     const qs = buildPlannerFilterSearch(allState);
     expect(qs).toContain('wsdc=all');
     expect(readPlannerFilterFromSearch(qs).wsdcScope).toBe('all');
+  });
+
+  it('recalculates both distanceKm and regionLabel in withHomeCityDistances for any selected homeCity', () => {
+    const ahrensburgEvent = makeEvent({
+      id: 'ev-ahrensburg',
+      region: 'ahrensburg',
+      regionLabel: 'Ahrensburg · ~150 km',
+      ort: 'Ahrensburg',
+      lat: 53.676979,
+      lng: 10.239687,
+      distanceKm: 150,
+    });
+    const xmasSwing = makeEvent({
+      id: 'ev-hh-xmas',
+      titel: 'Hamburg Christmas Swing',
+      region: 'hamburg',
+      regionLabel: 'Hamburg · ~155 km',
+      ort: 'Hamburg',
+      lat: 53.620874,
+      lng: 9.952882,
+      distanceKm: 155,
+      pro: true,
+    });
+    const amsterdamEvent = makeEvent({
+      id: 'ev-ams',
+      region: 'amsterdam',
+      regionLabel: 'Amsterdam (NL) · ~330 km',
+      ort: 'Amsterdam',
+      countryCode: 'NL',
+      lat: 52.3676,
+      lng: 4.9041,
+      distanceKm: 330,
+    });
+    const noCoordsEvent = makeEvent({
+      id: 'ev-nocoords',
+      region: 'badhomburg',
+      regionLabel: 'Bad Homburg · ~250 km',
+      ort: 'Bad Homburg',
+      lat: null,
+      lng: null,
+      distanceKm: 250,
+    });
+
+    const allEvents = [ahrensburgEvent, xmasSwing, amsterdamEvent, noCoordsEvent];
+
+    // Hannover (Default): Originalwerte unverändert
+    const fromHannover = withHomeCityDistances(
+      allEvents,
+      'hannover',
+      resolveHomeCityCoords('hannover', allEvents),
+    );
+    expect(fromHannover[1].distanceKm).toBe(155);
+    expect(fromHannover[1].regionLabel).toBe('Hamburg · ~155 km');
+
+    // Ahrensburg (nicht in CITY_COORDS, Koordinaten aus Event-lat/lng):
+    const ahrensburgCoords = resolveHomeCityCoords('ahrensburg', allEvents);
+    const fromAhrensburg = withHomeCityDistances(allEvents, 'ahrensburg', ahrensburgCoords);
+    expect(fromAhrensburg[0].distanceKm).toBe(0);
+    expect(fromAhrensburg[0].regionLabel).toBe('Ahrensburg · 0 km');
+    expect(fromAhrensburg[1].distanceKm).toBe(20);
+    expect(fromAhrensburg[1].regionLabel).toBe('Hamburg · ~20 km');
+    // Event ohne Koordinaten zeigt keine veraltete Hannover-Entfernung mehr
+    expect(fromAhrensburg[3].distanceKm).toBeNull();
+    expect(fromAhrensburg[3].regionLabel).toBe('Bad Homburg');
+
+    // Amsterdam (mit Länderkürzel im Label):
+    const amsterdamCoords = resolveHomeCityCoords('amsterdam', allEvents);
+    const fromAmsterdam = withHomeCityDistances(allEvents, 'amsterdam', amsterdamCoords);
+    expect(fromAmsterdam[2].distanceKm).toBe(0);
+    expect(fromAmsterdam[2].regionLabel).toBe('Amsterdam (NL) · 0 km');
+    expect(fromAmsterdam[1].distanceKm).toBe(365);
+    expect(fromAmsterdam[1].regionLabel).toBe('Hamburg · ~365 km');
+
+    // Original-Objekte bleiben unmutiert
+    expect(xmasSwing.distanceKm).toBe(155);
+    expect(xmasSwing.regionLabel).toBe('Hamburg · ~155 km');
   });
 });

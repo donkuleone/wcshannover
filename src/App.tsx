@@ -32,6 +32,7 @@ import {
   readPlannerFilterFromSearch,
   resolveHomeCityCoords,
   toLegacyMapFilterState,
+  withHomeCityDistances,
   type PlannerFilterState,
 } from './lib/plannerFilter.ts';
 import { getWsdcRegionForEvent } from './lib/share.ts';
@@ -142,12 +143,17 @@ export function App() {
     [events, filterState],
   );
 
+  const displayFilteredEvents = useMemo(
+    () => withHomeCityDistances(filteredEvents, filterState.homeCity, homeCoords),
+    [filteredEvents, filterState.homeCity, homeCoords],
+  );
+
   const listEntries = useMemo(
     () =>
-      expandBoundedCoursesForList(filteredEvents, {
+      expandBoundedCoursesForList(displayFilteredEvents, {
         selectedDate: filterState.selectedDate,
       }),
-    [filteredEvents, filterState.selectedDate],
+    [displayFilteredEvents, filterState.selectedDate],
   );
 
   const calendarEvents = useMemo(
@@ -685,7 +691,7 @@ export function App() {
 
                 {listViewMode === 'timeline' ? (
                   <YearTimeline
-                    events={filteredEvents}
+                    events={displayFilteredEvents}
                     loading={loading}
                     onOpenCalendarMenu={handleOpenCalendarMenu}
                     onFocusOnMap={handleFocusOnMap}

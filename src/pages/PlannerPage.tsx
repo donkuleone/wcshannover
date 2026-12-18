@@ -498,7 +498,7 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
                   </div>
                 </div>
               ) : (
-                <div class="space-y-2.5">
+                <div class="border-y border-wcsNavy-200 dark:border-slate-700/80 divide-y divide-wcsNavy-200/90 dark:divide-slate-700/75">
                   {listEntries.map((entry) => (
                     <EventCard
                       key={entry.instanceKey}
@@ -592,27 +592,31 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
                 </div>
 
                 {!loading && listEntries.length > 0 && (
-                  <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                  <div class="grid grid-cols-1 lg:grid-cols-2 gap-x-6 border-t border-wcsNavy-200 dark:border-slate-700/80">
                     {listEntries.map((entry) => (
-                      <EventCard
+                      <div
                         key={entry.instanceKey}
-                        event={entry.event}
-                        sourceEvent={entry.sourceEvent}
-                        occurrenceIndex={entry.occurrenceIndex}
-                        occurrenceTotal={entry.occurrenceTotal}
-                        domId={
-                          entry.isFirstForEvent
-                            ? `event-${entry.sourceEvent.id}`
-                            : `event-${entry.sourceEvent.id}-${entry.event.datum}`
-                        }
-                        allEvents={events}
-                        isHighlighted={false}
-                        isOverlayWsdc={false}
-                        isOverlayProWorkshop={false}
-                        onOpenCalendarMenu={handleOpenCalendarMenu}
-                        onFocusOnMap={handleFocusOnMap}
-                        onHoverEvent={viewMode === 'map' ? setHoveredEventId : undefined}
-                      />
+                        class="border-b border-wcsNavy-200/90 dark:border-slate-700/75"
+                      >
+                        <EventCard
+                          event={entry.event}
+                          sourceEvent={entry.sourceEvent}
+                          occurrenceIndex={entry.occurrenceIndex}
+                          occurrenceTotal={entry.occurrenceTotal}
+                          domId={
+                            entry.isFirstForEvent
+                              ? `event-${entry.sourceEvent.id}`
+                              : `event-${entry.sourceEvent.id}-${entry.event.datum}`
+                          }
+                          allEvents={events}
+                          isHighlighted={false}
+                          isOverlayWsdc={false}
+                          isOverlayProWorkshop={false}
+                          onOpenCalendarMenu={handleOpenCalendarMenu}
+                          onFocusOnMap={handleFocusOnMap}
+                          onHoverEvent={viewMode === 'map' ? setHoveredEventId : undefined}
+                        />
+                      </div>
                     ))}
                   </div>
                 )}

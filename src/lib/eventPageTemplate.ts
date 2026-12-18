@@ -292,15 +292,20 @@ main { flex: 1; padding-top: 1.5rem; padding-bottom: 3rem; }
 }
 .breadcrumb a:hover { color: var(--pink); }
 .card {
-  background: var(--card); border: 1px solid var(--border);
-  border-radius: 1.5rem; padding: 1.5rem; box-shadow: 0 2px 10px rgba(15, 21, 36, 0.06);
+  background: var(--card);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  border-left: 4px solid var(--accent, var(--pink));
+  border-right: none;
+  border-radius: 0;
+  padding: 1.35rem 1.15rem 1.6rem 1.25rem;
 }
-.card-wsdc { border-left: 4px solid var(--wsdc); }
-.card-pro { border-left: 4px solid var(--pro); }
+.card-wsdc { border-left-color: var(--wsdc); }
+.card-pro { border-left-color: var(--pro); }
 .badge-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.75rem; }
 .badge {
-  display: inline-flex; align-items: center; padding: 0.25rem 0.65rem; border-radius: 9999px;
-  font-size: 0.75rem; font-weight: 700; color: #ffffff;
+  display: inline-flex; align-items: center; padding: 0.2rem 0.55rem; border-radius: 0.25rem;
+  font-size: 0.74rem; font-weight: 700; color: #ffffff;
 }
 .region-pill { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
 h1 {
@@ -308,23 +313,24 @@ h1 {
   font-size: clamp(1.45rem, 3.2vw, 2.15rem); font-weight: 800; line-height: 1.2; color: var(--text-strong);
 }
 .meta-grid {
-  display: grid; grid-template-columns: 1fr; gap: 0.75rem;
-  margin: 1rem 0 1.25rem; padding: 1rem; border-radius: 1rem;
-  background: var(--card-soft); border: 1px solid var(--border);
+  display: grid; grid-template-columns: 1fr; gap: 0.85rem 1.5rem;
+  margin: 1.1rem 0 1.25rem; padding: 1rem 0;
+  border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  background: transparent;
 }
 .meta-item { font-size: 0.9rem; line-height: 1.45; }
 .meta-item-wide { grid-column: 1 / -1; }
-.meta-label { display: block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 0.15rem; }
+.meta-label { display: block; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 0.15rem; }
 .meta-value { font-weight: 600; color: var(--text-strong); white-space: pre-line; }
 .meta-value-date { font-weight: 700; color: var(--pink-text); }
 .meta-link { color: var(--text-strong); text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 2px; transition: color 0.15s ease, text-decoration-color 0.15s ease; }
 .meta-link:hover { color: var(--pink); text-decoration-color: var(--pink); }
-.desc { font-size: 0.96rem; line-height: 1.65; color: var(--text); white-space: pre-line; margin: 0 0 1.35rem; }
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; margin: 0 0 1.25rem; }
+.desc { font-size: 0.96rem; line-height: 1.7; color: var(--text); white-space: pre-line; max-width: 68ch; margin: 0 0 1.35rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0 0 1.35rem; }
 .card > :last-child { margin-bottom: 0; }
 .btn {
   display: inline-flex; align-items: center; gap: 0.35rem;
-  padding: 0.55rem 0.95rem; border-radius: 0.75rem;
+  padding: 0.48rem 0.88rem; border-radius: 0.42rem;
   font-family: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer;
   transition: all 0.15s ease;
   background: var(--card-soft); border: 1px solid var(--border); color: var(--text-strong);
@@ -346,65 +352,71 @@ html.dark .btn-copied, html.dark .btn-copied:hover {
 .cal-dropdown.open .cal-chevron { transform: rotate(180deg); }
 .cal-menu {
   position: absolute; left: 0; top: calc(100% + 0.4rem); z-index: 40;
-  min-width: 230px; padding: 0.35rem; border-radius: 0.9rem;
+  min-width: 230px; padding: 0.35rem; border-radius: 0.6rem;
   background: var(--card); border: 1px solid var(--border);
   box-shadow: 0 12px 28px rgba(15, 21, 36, 0.16);
 }
 html.dark .cal-menu { box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45); }
 .cal-menu[hidden] { display: none; }
 .cal-menu-item {
-  display: block; padding: 0.55rem 0.7rem; border-radius: 0.65rem;
+  display: block; padding: 0.5rem 0.65rem; border-radius: 0.42rem;
   color: var(--text-strong); transition: background 0.12s ease, color 0.12s ease;
 }
 .cal-menu-item:hover { background: var(--card-soft); color: var(--pink); }
 .cal-menu-item strong { display: block; font-size: 0.82rem; font-weight: 700; }
 .cal-menu-item small { display: block; font-size: 0.72rem; font-weight: 500; color: var(--muted); margin-top: 0.1rem; }
-.section-title { font-size: 1.05rem; font-weight: 800; color: var(--text-strong); margin: 2rem 0 0.85rem; }
-.related-grid { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
-.related-card {
-  display: block; background: var(--card); border: 1px solid var(--border);
-  border-radius: 1rem; padding: 0.95rem 1.05rem; transition: border-color 0.15s ease;
+.section-title {
+  font-size: 1.02rem; font-weight: 800; color: var(--text-strong);
+  margin: 2.25rem 0 0.85rem; padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--border);
 }
-.related-card:hover { border-color: var(--pink); }
-.related-card-wsdc { border-left: 3px solid var(--wsdc); }
-.related-card-wsdc:hover { border-color: var(--wsdc); }
-.related-card-pro { border-left: 3px solid var(--pro); }
-.related-card-pro:hover { border-color: var(--pro); }
+.related-grid { display: grid; grid-template-columns: 1fr; gap: 0 1.5rem; }
+.related-card {
+  display: block; background: var(--card);
+  border: none; border-bottom: 1px solid var(--border);
+  border-left: 3px solid var(--accent, var(--pink));
+  border-radius: 0; padding: 0.85rem 1rem;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.related-card:hover { background: var(--card-soft); }
+.related-card-wsdc { border-left-color: var(--wsdc); }
+.related-card-pro { border-left-color: var(--pro); }
 .related-date { font-size: 0.75rem; font-weight: 700; color: var(--pink-text); }
 .related-card-wsdc .related-date { color: var(--wsdc-text); }
 .related-card-pro .related-date { color: var(--pro-text); }
 .related-title { font-size: 0.92rem; font-weight: 800; color: var(--text-strong); margin: 0.2rem 0; }
 .related-meta { font-size: 0.78rem; color: var(--muted); }
 .badge-social-open {
-  display: inline-flex; align-items: center; padding: 0.22rem 0.65rem; border-radius: 9999px;
+  display: inline-flex; align-items: center; padding: 0.18rem 0.55rem; border-radius: 0.25rem;
   font-size: 0.72rem; font-weight: 700;
   background: rgba(232, 62, 140, 0.14); color: #be185d; border: 1px solid rgba(232, 62, 140, 0.3);
 }
 html.dark .badge-social-open { background: rgba(232, 62, 140, 0.2); color: #f9a8d4; }
 .badge-social-internal {
-  display: inline-flex; align-items: center; padding: 0.22rem 0.65rem; border-radius: 9999px;
+  display: inline-flex; align-items: center; padding: 0.18rem 0.55rem; border-radius: 0.25rem;
   font-size: 0.72rem; font-weight: 700;
   background: rgba(99, 102, 241, 0.12); color: #4338ca; border: 1px solid rgba(99, 102, 241, 0.28);
 }
 html.dark .badge-social-internal { background: rgba(129, 140, 248, 0.18); color: #c7d2fe; }
 .relation-box {
-  margin: 0.9rem 0 0; padding: 0.75rem 0.95rem; border-radius: 0.9rem;
-  background: var(--bg-soft, var(--bg)); border: 1px solid var(--border);
-  font-size: 0.84rem; display: flex; flex-direction: column; gap: 0.4rem;
+  margin: 0.65rem 0 0.25rem; padding: 0.35rem 0 0.35rem 0.85rem;
+  border-left: 3px solid var(--pink); background: transparent;
+  font-size: 0.85rem; display: flex; flex-direction: column; gap: 0.35rem;
 }
 .relation-item { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
 .relation-item a { font-weight: 700; color: var(--pink); }
 .relation-item a:hover { text-decoration: underline; }
 .membership-box {
-  margin: 1rem 0 1.35rem; border-radius: 0.95rem;
-  background: var(--bg-soft, var(--bg)); border: 1px solid var(--border);
-  border-left: 4px solid var(--pink);
+  margin: 1.35rem 0 0; padding: 1.1rem 0 0;
+  border-top: 1px solid var(--border);
+  background: transparent;
 }
 .membership-box-summary {
   list-style: none; cursor: pointer;
   display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
-  padding: 0.75rem 1.05rem;
-  font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+  padding: 0.35rem 0 0.35rem 0.85rem;
+  border-left: 3px solid var(--pink);
+  font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
   color: var(--text-strong); user-select: none;
 }
 .membership-box-summary::-webkit-details-marker { display: none; }
@@ -414,10 +426,11 @@ html.dark .badge-social-internal { background: rgba(129, 140, 248, 0.18); color:
 }
 .membership-box[open] .membership-box-chevron { transform: rotate(180deg); }
 .membership-box-body {
-  padding: 0 1.05rem 0.9rem;
+  padding: 0.65rem 0 0.2rem 0.85rem;
+  border-left: 3px solid var(--pink);
 }
 .membership-box-text {
-  margin: 0; font-size: 0.88rem; line-height: 1.55; color: var(--text); white-space: pre-line;
+  margin: 0; font-size: 0.88rem; line-height: 1.6; color: var(--text); white-space: pre-line;
 }
 .membership-box-sources {
   margin: 0.5rem 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem;
@@ -427,7 +440,7 @@ html.dark .badge-social-internal { background: rgba(129, 140, 248, 0.18); color:
 .membership-box-sources a:hover { text-decoration: underline; }
 .badge-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
 .badge-ticket {
-  display: inline-flex; align-items: center; padding: 0.22rem 0.65rem; border-radius: 9999px;
+  display: inline-flex; align-items: center; padding: 0.18rem 0.55rem; border-radius: 0.25rem;
   font-size: 0.72rem; font-weight: 700; border: 1px solid transparent;
 }
 .badge-ticket-positive { background: rgba(16, 185, 129, 0.14); color: #047857; border-color: rgba(16, 185, 129, 0.32); }
@@ -438,57 +451,57 @@ html.dark .badge-ticket-warning { background: rgba(245, 158, 11, 0.22); color: #
 html.dark .badge-ticket-danger { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
 .badge-ticket-neutral { background: var(--card-soft); color: var(--text-strong); border-color: var(--border); }
 .facts-box {
-  margin: 0 0 1.25rem; padding: 0.9rem 1rem; border-radius: 1rem;
-  background: var(--card-soft); border: 1px solid var(--border);
-  display: flex; flex-direction: column; gap: 0.75rem;
+  margin: 1.35rem 0 0; padding: 1.25rem 0 0;
+  border-top: 1px solid var(--border); background: transparent;
+  display: flex; flex-direction: column; gap: 0.9rem;
 }
 .facts-row { display: flex; flex-direction: column; gap: 0.35rem; }
 .facts-label {
-  font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+  font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
   color: var(--muted);
 }
 .chip-list { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
 .trainer-chip {
   display: inline-flex; align-items: center; gap: 0.25rem;
-  padding: 0.28rem 0.65rem; border-radius: 9999px;
+  padding: 0.25rem 0.6rem; border-radius: 0.3rem;
   font-size: 0.78rem; font-weight: 600;
-  background: var(--card); border: 1px solid var(--border); color: var(--text-strong);
+  background: var(--card-soft); border: 1px solid var(--border); color: var(--text-strong);
   transition: border-color 0.15s ease, color 0.15s ease;
 }
 .trainer-chip:hover { border-color: var(--wsdc); color: var(--wsdc-text); }
 .fact-chip {
   display: inline-flex; align-items: center;
-  padding: 0.24rem 0.6rem; border-radius: 9999px;
+  padding: 0.22rem 0.55rem; border-radius: 0.3rem;
   font-size: 0.76rem; font-weight: 600;
-  background: var(--card); border: 1px solid var(--border); color: var(--text);
+  background: var(--card-soft); border: 1px solid var(--border); color: var(--text);
 }
 .facts-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .fact-link-pill {
   display: inline-flex; align-items: center; gap: 0.3rem;
-  padding: 0.35rem 0.75rem; border-radius: 0.75rem;
+  padding: 0.32rem 0.7rem; border-radius: 0.38rem;
   font-size: 0.78rem; font-weight: 700;
-  background: var(--card); border: 1px solid var(--border); color: var(--text-strong);
+  background: var(--card-soft); border: 1px solid var(--border); color: var(--text-strong);
   transition: border-color 0.15s ease, color 0.15s ease;
 }
 .fact-link-pill:hover { border-color: var(--pink); color: var(--pink); }
 .fact-highlight {
-  margin: 0; padding: 0.1rem 0 0.1rem 0.75rem;
-  border-left: 3px solid var(--pink);
-  font-size: 0.88rem; line-height: 1.55; color: var(--text);
+  margin: 0; padding: 0.15rem 0 0.15rem 0.85rem;
+  border-left: 3px solid var(--accent, var(--pink));
+  font-size: 0.9rem; line-height: 1.6; color: var(--text);
 }
 .card-wsdc .fact-highlight { border-left-color: var(--wsdc); }
 .card-pro .fact-highlight { border-left-color: var(--pro); }
 .travel-box {
-  margin: 0 0 1.35rem; padding: 1rem 1.1rem; border-radius: 1rem;
-  background: var(--card-soft); border: 1px solid var(--border);
+  margin: 1.35rem 0 0; padding: 1.25rem 0 0;
+  border-top: 1px solid var(--border); background: transparent;
 }
 .travel-box-head {
   display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
-  gap: 0.4rem; margin-bottom: 0.7rem;
+  gap: 0.4rem; margin-bottom: 0.75rem;
 }
 .travel-box-title {
-  margin: 0; font-size: 0.85rem; font-weight: 800; text-transform: uppercase;
-  letter-spacing: 0.04em; color: var(--text-strong);
+  margin: 0; font-size: 0.82rem; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.05em; color: var(--text-strong);
 }
 .travel-box-sub { font-size: 0.76rem; font-weight: 600; color: var(--muted); }
 .travel-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
@@ -518,6 +531,7 @@ html.dark .badge-ticket-danger { background: rgba(239, 68, 68, 0.22); color: #fc
   .brand-sub { font-size: 0.75rem; }
   .brand-sub-claim { display: inline; }
   .theme-btn, .mobile-menu-btn { padding: 0.625rem; }
+  .card { padding: 1.9rem 2rem 2.15rem 2.1rem; }
   .meta-grid { grid-template-columns: repeat(2, 1fr); }
   .related-grid { grid-template-columns: repeat(2, 1fr); }
   .footer-top { flex-direction: row; }
@@ -685,7 +699,12 @@ export function renderStaticEventDetailHtml(
               : relIsPro
                 ? 'related-card related-card-pro'
                 : 'related-card';
-            return `<a class="${relClass}" href="${escapeHtml(relPath)}" data-umami-event="Event-Detailseite" data-umami-event-bereich="Verwandte Termine" data-umami-event-wsdc="${relWsdcFlag}" data-umami-event-pro="${relProFlag}">
+            const relColor = rel.wsdc
+              ? CATEGORY_COLORS.wsdc
+              : relIsPro
+                ? CATEGORY_COLORS.proWorkshop
+                : CATEGORY_COLORS[rel.kategorie];
+            return `<a class="${relClass}" style="--accent:${escapeHtml(relColor)}" href="${escapeHtml(relPath)}" data-umami-event="Event-Detailseite" data-umami-event-bereich="Verwandte Termine" data-umami-event-wsdc="${relWsdcFlag}" data-umami-event-pro="${relProFlag}">
           <div class="related-date">${escapeHtml(formatEventDateDisplay(rel))}${rel.uhrzeit ? ` · ${escapeHtml(rel.uhrzeit)}` : ''}</div>
           <div class="related-title">${escapeHtml(rel.titel)}</div>
           <div class="related-meta">${escapeHtml(rel.regionLabel || rel.ort || relCity)}</div>
@@ -799,7 +818,7 @@ export function renderStaticEventDetailHtml(
       <span>${escapeHtml(cityName)}</span>
     </nav>
 
-    <article class="card${isWsdc ? ' card-wsdc' : isProWorkshop ? ' card-pro' : ''}">
+    <article class="card${isWsdc ? ' card-wsdc' : isProWorkshop ? ' card-pro' : ''}" style="--accent:${escapeHtml(badgeColor)}">
       <div class="badge-row">
         <div class="badge-group">
           <span class="badge" style="background:${escapeHtml(badgeColor)}">${escapeHtml(badgeLabel)}</span>
@@ -828,7 +847,7 @@ export function renderStaticEventDetailHtml(
           const parentPath = getEventDetailPath(parentEvent);
           const parentTitle = escapeHtml(parentEvent.titel);
           items.push(
-            `<div class="relation-item"><span aria-hidden="true">🔗</span><span>Teil der Veranstaltung:</span>${
+            `<div class="relation-item"><span>Teil der Veranstaltung:</span>${
               parentPath
                 ? `<a href="${escapeHtml(parentPath)}">${parentTitle}</a>`
                 : `<strong>${parentTitle}</strong>`
@@ -847,7 +866,7 @@ export function renderStaticEventDetailHtml(
             .join(' · ');
           const label = child.kategorie === 'party' ? 'Zugehörige Party:' : 'Zugehöriger Termin:';
           items.push(
-            `<div class="relation-item"><span aria-hidden="true">🎉</span><span>${label}</span>${
+            `<div class="relation-item"><span>${label}</span>${
               childPath
                 ? `<a href="${escapeHtml(childPath)}">${childTitle}</a>`
                 : `<strong>${childTitle}</strong>`
@@ -955,7 +974,7 @@ export function renderStaticEventDetailHtml(
         }
         const highlightHtml = highlightText
           ? `<div class="facts-row" data-event-highlight="true">
-          <span class="facts-label">✨ Besonderheit</span>
+          <span class="facts-label">Besonderheit</span>
           <p class="fact-highlight">${escapeHtml(highlightText)}</p>
         </div>`
           : '';

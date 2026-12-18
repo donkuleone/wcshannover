@@ -1986,6 +1986,19 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     // Seeding-Radar sichtbar
     await expect(page.locator('#stats-seeding-radar')).toBeVisible();
 
+    // Filter „Seeding-Kandidaten“ -> ersten Kandidaten aufklappen -> Begründung & max. 3 Maßnahmen sichtbar
+    await page.getByRole('button', { name: 'Seeding-Kandidaten' }).click();
+    const firstCandidateRow = page.locator('#stats-countries-table tbody tr[id^="stats-country-"]').first();
+    await expect(firstCandidateRow).toBeVisible();
+    await firstCandidateRow.click();
+    const recBox = page.locator('[data-seeding-recommendation]').first();
+    await expect(recBox).toBeVisible();
+    await expect(recBox).toContainText('Warum Seeding-Kandidat?');
+    await expect(recBox).toContainText('Vorgeschlagene Maßnahmen');
+    const actionItemsCount = await recBox.locator('ol li').count();
+    expect(actionItemsCount).toBeGreaterThanOrEqual(1);
+    expect(actionItemsCount).toBeLessThanOrEqual(3);
+
     // /stats/ darf NICHT in sitemap.xml stehen
     const sitemapRes = await request.get('/sitemap.xml');
     expect(sitemapRes.ok()).toBeTruthy();

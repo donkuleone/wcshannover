@@ -43,6 +43,17 @@ export interface CityStats extends CategoryBreakdown {
   distanceKm: number | null;
 }
 
+export interface SeedingRecommendation {
+  /** Datenbasierte Begründung, warum das Land als Seeding-Kandidat eingestuft wurde. */
+  reason: string;
+  /** Maximal 3 konkrete, umsetzbare Maßnahmenoptionen passend zum Projekt-Workflow. */
+  actions: string[];
+  /** Zugehöriger wöchentlicher Europa-Social-Cluster-Prompt (falls vorhanden). */
+  clusterPrompt: string | null;
+  /** Bereits erfasste Städte im Land, die Events haben, aber noch 0 Socials. */
+  citiesWithoutSocials: string[];
+}
+
 export interface CountryStats extends CategoryBreakdown {
   countryCode: string;
   countryName: string;
@@ -51,12 +62,14 @@ export interface CountryStats extends CategoryBreakdown {
   citiesCount: number;
   cities: CityStats[];
   seedingHint: SeedingHint;
+  seedingRecommendation: SeedingRecommendation | null;
 }
 
 export interface MissingEuCountry {
   countryCode: string;
   countryName: string;
   flag: string;
+  seedingRecommendation: SeedingRecommendation;
 }
 
 export interface DataQualityStats {
@@ -183,6 +196,162 @@ function classifySeedingHint(
   return 'well-covered';
 }
 
+const EU_CLUSTER_PROMPTS: Record<string, { file: string; schedule: string }> = {
+  AT: { file: 'prompts/update_socials_at_ch.txt', schedule: 'Mi 06:00' },
+  CH: { file: 'prompts/update_socials_at_ch.txt', schedule: 'Mi 06:00' },
+  NL: { file: 'prompts/update_socials_nl.txt', schedule: 'Do 04:00' },
+  FR: { file: 'prompts/update_socials_eu_west_fr_be.txt', schedule: 'Fr 04:00' },
+  BE: { file: 'prompts/update_socials_eu_west_fr_be.txt', schedule: 'Fr 04:00' },
+  LU: { file: 'prompts/update_socials_eu_west_fr_be.txt', schedule: 'Fr 04:00' },
+  GB: { file: 'prompts/update_socials_eu_west_uk_es.txt', schedule: 'Fr 06:00' },
+  IE: { file: 'prompts/update_socials_eu_west_uk_es.txt', schedule: 'Fr 06:00' },
+  ES: { file: 'prompts/update_socials_eu_west_uk_es.txt', schedule: 'Fr 06:00' },
+  PT: { file: 'prompts/update_socials_eu_west_uk_es.txt', schedule: 'Fr 06:00' },
+  SE: { file: 'prompts/update_socials_eu_nord.txt', schedule: 'Sa 04:00' },
+  NO: { file: 'prompts/update_socials_eu_nord.txt', schedule: 'Sa 04:00' },
+  FI: { file: 'prompts/update_socials_eu_nord.txt', schedule: 'Sa 04:00' },
+  DK: { file: 'prompts/update_socials_eu_nord.txt', schedule: 'Sa 04:00' },
+  IS: { file: 'prompts/update_socials_eu_nord.txt', schedule: 'Sa 04:00' },
+  PL: { file: 'prompts/update_socials_eu_ost.txt', schedule: 'Sa 06:00' },
+  CZ: { file: 'prompts/update_socials_eu_ost.txt', schedule: 'Sa 06:00' },
+  HU: { file: 'prompts/update_socials_eu_ost.txt', schedule: 'Sa 06:00' },
+  SK: { file: 'prompts/update_socials_eu_ost.txt', schedule: 'Sa 06:00' },
+  EE: { file: 'prompts/update_socials_eu_ost.txt', schedule: 'Sa 06:00' },
+  LV: { file: 'prompts/update_socials_eu_ost.txt', schedule: 'Sa 06:00' },
+  LT: { file: 'prompts/update_socials_eu_ost.txt', schedule: 'Sa 06:00' },
+  IT: { file: 'prompts/update_socials_eu_sued.txt', schedule: 'So 06:00' },
+  SI: { file: 'prompts/update_socials_eu_sued.txt', schedule: 'So 06:00' },
+  HR: { file: 'prompts/update_socials_eu_sued.txt', schedule: 'So 06:00' },
+  RO: { file: 'prompts/update_socials_eu_sued.txt', schedule: 'So 06:00' },
+  BG: { file: 'prompts/update_socials_eu_sued.txt', schedule: 'So 06:00' },
+  GR: { file: 'prompts/update_socials_eu_sued.txt', schedule: 'So 06:00' },
+};
+
+const EU_COUNTRY_HUBS: Record<string, string> = {
+  LU: 'Luxemburg-Stadt',
+  SK: 'Bratislava',
+  DK: 'Kopenhagen & Aarhus',
+  HR: 'Zagreb',
+  RO: 'Bukarest & Cluj-Napoca',
+  EE: 'Tallinn',
+  LV: 'Riga',
+  LT: 'Vilnius',
+  GR: 'Athen & Thessaloniki',
+  IE: 'Dublin & Dundalk',
+  SI: 'Ljubljana',
+  BG: 'Sofia',
+};
+
+function formatCityList(cities: readonly string[], limit = 4): string {
+  if (cities.length === 0) return '';
+  const shown = cities.slice(0, limit).join(', ');
+  return cities.length > limit ? `${shown} (+${cities.length - limit} weitere)` : shown;
+}
+
+export function buildCountrySeedingRecommendation(params: {
+  countryCode: string;
+  countryName: string;
+  scope: StatsRegionScope;
+  seedingHint: SeedingHint;
+  breakdown: CategoryBreakdown;
+  cities: readonly CityStats[];
+}): SeedingRecommendation | null {
+  const { countryCode, countryName, seedingHint, breakdown, cities } = params;
+  if (seedingHint === 'well-covered') return null;
+
+  const cluster = EU_CLUSTER_PROMPTS[countryCode] ?? null;
+  const citiesWithoutSocials = cities
+    .filter((c) => c.socialsTotal === 0)
+    .map((c) => c.cityName);
+  const focusCities = formatCityList(
+    citiesWithoutSocials.length > 0 ? citiesWithoutSocials : cities.map((c) => c.cityName),
+    3,
+  );
+
+  const eventParts: string[] = [];
+  if (breakdown.wsdcEvents > 0) {
+    eventParts.push(`${breakdown.wsdcEvents} WSDC-Festival${breakdown.wsdcEvents === 1 ? '' : 's'}`);
+  }
+  if (breakdown.proEvents > 0) {
+    eventParts.push(`${breakdown.proEvents} Pro-Event${breakdown.proEvents === 1 ? '' : 's'}`);
+  }
+  if (eventParts.length === 0) {
+    eventParts.push(`${breakdown.total} Event${breakdown.total === 1 ? '' : 's'}`);
+  }
+
+  let reason: string;
+  if (seedingHint === 'wsdc-no-socials') {
+    reason = `In ${countryName} sind ${eventParts.join(' und ')} in ${cities.length} ${cities.length === 1 ? 'Stadt' : 'Städten'} erfasst, aber bisher 0 offene Socials. Die lokale WCS-Szene ist über die Großevents bereits nachgewiesen – regelmäßige Partys für Reisende fehlen noch komplett.`;
+  } else {
+    const cityGapNote =
+      citiesWithoutSocials.length > 0
+        ? ` In ${formatCityList(citiesWithoutSocials, 3)} sind zwar Events erfasst, aber noch keine Socials.`
+        : '';
+    reason = `In ${countryName} gibt es ${eventParts.join(' und ')} in ${cities.length} ${cities.length === 1 ? 'Stadt' : 'Städten'}, aber erst ${breakdown.socialsTotal} Social${breakdown.socialsTotal === 1 ? '' : 's'} (Richtwert: ≥ 3 für verlässliche Länder-Abdeckung).${cityGapNote}`;
+  }
+
+  const actions: string[] = [];
+
+  if (focusCities) {
+    actions.push(
+      `On-Demand-Seeding gezielt für ${countryName} (${focusCities}): Einmaligen Suchlauf mit prompts/update_socials_bundesland.txt direkt im Chat starten.`,
+    );
+  } else {
+    actions.push(
+      `On-Demand-Seeding für ${countryName}: Einmaligen Suchlauf mit prompts/update_socials_bundesland.txt direkt im Chat starten.`,
+    );
+  }
+
+  if (cluster) {
+    actions.push(
+      `Wöchentlichen Cluster-Prompt schärfen: ${cluster.file} (läuft ${cluster.schedule}) um gezielte lokale WCS-Communities, Tanzschulen oder Facebook-Gruppen in ${countryName} ergänzen.`,
+    );
+  } else if (countryCode === 'DE') {
+    actions.push(
+      'DE-Social-Cluster prüfen: prompts/update_socials_nord_ost.txt, _west.txt und _sued.txt auf regionale Lücken prüfen.',
+    );
+  }
+
+  if (breakdown.wsdcEvents > 0 || breakdown.proEvents > 0) {
+    actions.push(
+      `Veranstalter der bestehenden WSDC-/Pro-Events in ${countryName} abklopfen: Deren Websites und Social-Media-Kanäle verweisen fast immer auf lokale wöchentliche oder monatliche Socials.`,
+    );
+  }
+
+  return {
+    reason,
+    actions: actions.slice(0, 3),
+    clusterPrompt: cluster?.file ?? null,
+    citiesWithoutSocials,
+  };
+}
+
+export function buildMissingCountrySeedingRecommendation(
+  countryCode: string,
+  countryName: string,
+): SeedingRecommendation {
+  const cluster = EU_CLUSTER_PROMPTS[countryCode] ?? null;
+  const hubs = EU_COUNTRY_HUBS[countryCode] || `die Hauptstadt von ${countryName}`;
+
+  const actions: string[] = [
+    `Kurz-Check auf aktive WCS-Szene: Gezielt nach „West Coast Swing ${hubs}“ (Websites, Facebook-Gruppen, Instagram) suchen.`,
+    `Bei Treffern Erstbefüllung über prompts/update_socials_bundesland.txt für ${countryName} (${hubs}) durchführen.`,
+  ];
+
+  if (cluster) {
+    actions.push(
+      `Dauerhafte Pflege absichern: Prüfen, ob ${countryName} im wöchentlichen Cluster-Prompt ${cluster.file} (${cluster.schedule}) bereits als Suchziel enthalten ist.`,
+    );
+  }
+
+  return {
+    reason: `Für ${countryName} ist bislang kein einziges Event (weder WSDC noch Social) erfasst – potenzieller weißer Fleck auf der Europa-Karte für WCS-Reisende.`,
+    actions: actions.slice(0, 3),
+    clusterPrompt: cluster?.file ?? null,
+    citiesWithoutSocials: [],
+  };
+}
+
 /**
  * Berechnet vollständige Abdeckungs-, Länder-, Städte- und Qualitätsstatistiken
  * direkt aus den aktiven Events (public/data/events.json).
@@ -307,18 +476,29 @@ export function computeDatasetStats(
         }))
         .sort((a, b) => b.total - a.total || a.cityName.localeCompare(b.cityName, 'de'));
 
+      const countryName = getCountryNameDe(acc.countryCode);
+      const seedingHint = classifySeedingHint(
+        scope,
+        acc.breakdown.socialsTotal,
+        acc.breakdown.wsdcEvents + acc.breakdown.proEvents,
+      );
+
       return {
         countryCode: acc.countryCode,
-        countryName: getCountryNameDe(acc.countryCode),
+        countryName,
         flag: getCountryFlag(acc.countryCode),
         scope,
         citiesCount: cities.length,
         cities,
-        seedingHint: classifySeedingHint(
+        seedingHint,
+        seedingRecommendation: buildCountrySeedingRecommendation({
+          countryCode: acc.countryCode,
+          countryName,
           scope,
-          acc.breakdown.socialsTotal,
-          acc.breakdown.wsdcEvents + acc.breakdown.proEvents,
-        ),
+          seedingHint,
+          breakdown: acc.breakdown,
+          cities,
+        }),
         ...acc.breakdown,
       };
     })
@@ -336,11 +516,15 @@ export function computeDatasetStats(
 
   const missingEuCountries: MissingEuCountry[] = TRACKED_EUROPEAN_COUNTRIES
     .filter((code) => !presentCodes.has(code))
-    .map((code) => ({
-      countryCode: code,
-      countryName: getCountryNameDe(code),
-      flag: getCountryFlag(code),
-    }));
+    .map((code) => {
+      const countryName = getCountryNameDe(code);
+      return {
+        countryCode: code,
+        countryName,
+        flag: getCountryFlag(code),
+        seedingRecommendation: buildMissingCountrySeedingRecommendation(code, countryName),
+      };
+    });
 
   return {
     generatedAt: meta.generatedAt || '',

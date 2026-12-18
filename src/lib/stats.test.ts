@@ -145,19 +145,31 @@ describe('computeDatasetStats', () => {
 
     const ie = stats.countries.find((c) => c.countryCode === 'IE');
     expect(ie?.seedingHint).toBe('wsdc-no-socials');
+    expect(ie?.seedingRecommendation?.reason).toContain('Irland');
+    expect(ie?.seedingRecommendation?.reason).toContain('0 offene Socials');
+    expect(ie?.seedingRecommendation?.clusterPrompt).toBe('prompts/update_socials_eu_west_uk_es.txt');
+    expect(ie?.seedingRecommendation?.actions.length).toBeGreaterThanOrEqual(1);
+    expect(ie?.seedingRecommendation?.actions.length).toBeLessThanOrEqual(3);
     expect(stats.euCountriesWithoutSocials.map((c) => c.countryCode)).toEqual(['IE']);
 
     const gb = stats.countries.find((c) => c.countryCode === 'GB');
     expect(gb?.seedingHint).toBe('low-socials');
+    expect(gb?.seedingRecommendation?.actions.length).toBeLessThanOrEqual(3);
     expect(stats.euCountriesLowSocials.map((c) => c.countryCode)).toEqual(['GB', 'DE']);
 
-    // Fehlende EU-Länder enthalten z. B. AT, CH, NL, aber nicht DE, GB, IE
+    const us = stats.countries.find((c) => c.countryCode === 'US');
+    expect(us?.seedingRecommendation).toBeNull();
+
+    // Fehlende EU-Länder enthalten z. B. AT, CH, NL (mit Empfehlung), aber nicht DE, GB, IE
     const missingCodes = stats.missingEuCountries.map((c) => c.countryCode);
     expect(missingCodes).toContain('AT');
     expect(missingCodes).toContain('NL');
     expect(missingCodes).not.toContain('DE');
     expect(missingCodes).not.toContain('GB');
     expect(missingCodes).not.toContain('IE');
+    const missingDk = stats.missingEuCountries.find((c) => c.countryCode === 'DK');
+    expect(missingDk?.seedingRecommendation.reason).toContain('Dänemark');
+    expect(missingDk?.seedingRecommendation.actions.length).toBeLessThanOrEqual(3);
 
     expect(stats.quality).toEqual({
       missingCoords: 1,

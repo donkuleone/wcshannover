@@ -56,6 +56,7 @@ export function StatsPage() {
   const [sortField, setSortField] = useState<SortField>('total');
   const [sortDesc, setSortDesc] = useState(true);
   const [expandedCountries, setExpandedCountries] = useState<Record<string, boolean>>({});
+  const [selectedMissingCountryCode, setSelectedMissingCountryCode] = useState<string | null>(null);
   const [copiedReport, setCopiedReport] = useState(false);
 
   const [submitModalOpen, setSubmitModalOpen] = useState(false);
@@ -464,18 +465,73 @@ export function StatsPage() {
                       </p>
                     ) : (
                       <div class="flex flex-wrap gap-1.5">
-                        {stats.missingEuCountries.map((c) => (
-                          <span
-                            key={c.countryCode}
-                            class="px-2.5 py-1 rounded-lg text-xs font-medium bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300"
-                          >
-                            {c.flag} {c.countryName}
-                          </span>
-                        ))}
+                        {stats.missingEuCountries.map((c) => {
+                          const isSelected = selectedMissingCountryCode === c.countryCode;
+                          return (
+                            <button
+                              key={c.countryCode}
+                              type="button"
+                              onClick={() =>
+                                setSelectedMissingCountryCode((prev) =>
+                                  prev === c.countryCode ? null : c.countryCode,
+                                )
+                              }
+                              aria-pressed={isSelected}
+                              class={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors ${
+                                isSelected
+                                  ? 'bg-wcsPink-500 text-white border-wcsPink-500'
+                                  : 'bg-wcsNavy-50 dark:bg-wcsNavy-800 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300 hover:border-wcsPink-500'
+                              }`}
+                            >
+                              {c.flag} {c.countryName}
+                            </button>
+                          );
+                        })}
                       </div>
                     )}
                   </div>
                 </div>
+
+                {selectedMissingCountryCode && (() => {
+                  const missing = stats.missingEuCountries.find(
+                    (c) => c.countryCode === selectedMissingCountryCode,
+                  );
+                  if (!missing) return null;
+                  const rec = missing.seedingRecommendation;
+                  return (
+                    <div
+                      id={`stats-missing-rec-${missing.countryCode}`}
+                      class="rounded-xl bg-wcsNavy-100/80 dark:bg-wcsNavy-900/70 border border-wcsNavy-200 dark:border-slate-700 p-4 space-y-2.5"
+                    >
+                      <div class="flex items-start justify-between gap-3">
+                        <div class="text-xs font-extrabold text-wcsNavy-900 dark:text-white">
+                          Seeding-Empfehlung: {missing.flag} {missing.countryName} (0 Events)
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedMissingCountryCode(null)}
+                          class="text-xs font-semibold text-wcsNavy-500 dark:text-slate-400 hover:text-wcsPink-500"
+                        >
+                          Schließen
+                        </button>
+                      </div>
+                      <p class="text-xs text-wcsNavy-700 dark:text-slate-300 leading-relaxed">
+                        <strong class="text-wcsNavy-900 dark:text-white">Warum empfohlen:</strong>{' '}
+                        {rec.reason}
+                      </p>
+                      <div class="space-y-1">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-wcsNavy-500 dark:text-slate-400">
+                          Vorgeschlagene Maßnahmen
+                        </div>
+                        <ol class="list-decimal list-inside space-y-1 text-xs text-wcsNavy-700 dark:text-slate-300 leading-relaxed">
+                          {rec.actions.map((action, idx) => (
+                            <li key={idx}>{action}</li>
+                          ))}
+                        </ol>
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
 
               {/* 4. Interaktive Länder- & Städte-Tabelle */}
@@ -486,7 +542,7 @@ export function StatsPage() {
                       Länder- &amp; Städte-Abdeckung
                     </h2>
                     <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
-                      Zeile anklicken, um alle erfassten Städte des Landes aufzuklappen.
+                      Zeile anklicken für Städte-Drilldown sowie Begründung &amp; konkrete Maßnahmen bei Seeding-Kandidaten.
                     </p>
                   </div>
 
@@ -645,12 +701,54 @@ export function StatsPage() {
 
                               {isExpanded && (
                                 <tr key={`${country.countryCode}-cities`} class="bg-wcsNavy-100/60 dark:bg-wcsNavy-900/50">
-                                  <td colSpan={8} class="px-4 py-3">
-                                    <div class="space-y-2">
-                                      <div class="text-[11px] font-bold uppercase tracking-wider text-wcsNavy-500 dark:text-slate-400">
-                                        Städte in {country.countryName} ({country.citiesCount})
-                                      </div>
-                                      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                                  <td colSpan={8} class="px-4 py-3.5">
+                                    <div class="space-y-3">
+                                      {country.seedingRecommendation && (
+                                        <div
+                                          data-seeding-recommendation={country.countryCode}
+                                          class={`rounded-xl p-3.5 space-y-2 border ${
+                                            country.seedingHint === 'wsdc-no-socials'
+                                              ? 'bg-rose-50/80 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800/60'
+                                              : 'bg-amber-50/80 dark:bg-amber-950/25 border-amber-200 dark:border-amber-800/60'
+                                          }`}
+                                        >
+                                          <div class="flex flex-wrap items-center justify-between gap-2">
+                                            <span
+                                              class={`text-[11px] font-extrabold uppercase tracking-wider ${
+                                                country.seedingHint === 'wsdc-no-socials'
+                                                  ? 'text-rose-800 dark:text-rose-200'
+                                                  : 'text-amber-800 dark:text-amber-200'
+                                              }`}
+                                            >
+                                              Warum Seeding-Kandidat?
+                                            </span>
+                                            {country.seedingRecommendation.clusterPrompt && (
+                                              <span class="text-[11px] font-mono text-wcsNavy-600 dark:text-slate-400">
+                                                {country.seedingRecommendation.clusterPrompt}
+                                              </span>
+                                            )}
+                                          </div>
+                                          <p class="text-xs text-wcsNavy-800 dark:text-slate-200 leading-relaxed">
+                                            {country.seedingRecommendation.reason}
+                                          </p>
+                                          <div class="space-y-1 pt-0.5">
+                                            <div class="text-[11px] font-bold uppercase tracking-wider text-wcsNavy-600 dark:text-slate-400">
+                                              Vorgeschlagene Maßnahmen
+                                            </div>
+                                            <ol class="list-decimal list-inside space-y-1 text-xs text-wcsNavy-800 dark:text-slate-200 leading-relaxed">
+                                              {country.seedingRecommendation.actions.map((action, idx) => (
+                                                <li key={idx}>{action}</li>
+                                              ))}
+                                            </ol>
+                                          </div>
+                                        </div>
+                                      )}
+
+                                      <div class="space-y-2">
+                                        <div class="text-[11px] font-bold uppercase tracking-wider text-wcsNavy-500 dark:text-slate-400">
+                                          Städte in {country.countryName} ({country.citiesCount})
+                                        </div>
+                                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                                         {country.cities.map((city) => (
                                           <div
                                             key={`${country.countryCode}-${city.cityKey}`}
@@ -684,6 +782,7 @@ export function StatsPage() {
                                             </span>
                                           </div>
                                         ))}
+                                        </div>
                                       </div>
                                     </div>
                                   </td>

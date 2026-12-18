@@ -17,10 +17,15 @@ import {
   formatStatsOneLineSummary,
   formatStatsPlainTextReport,
 } from '../src/lib/stats.ts';
+import {
+  buildStatsHistorySnapshot,
+  computeStatsDelta,
+} from '../src/lib/statsHistory.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
 const DEFAULT_EVENTS_PATH = path.join(ROOT_DIR, 'public', 'data', 'events.json');
+const DEFAULT_HISTORY_PATH = path.join(ROOT_DIR, 'public', 'data', 'stats-history.json');
 const DEFAULT_APPS_SCRIPT_URL =
   'https://script.google.com/macros/s/AKfycbydXDLN5lzdJGtC9PARLYXIBQxnrPwWcIrkj4caauq8JKeaV2DmIJYcVH_F5yWmVEA6/exec';
 const DEFAULT_STATS_URL = 'https://www.wcs-hannover.de/stats/';
@@ -28,6 +33,7 @@ const DEFAULT_STATS_URL = 'https://www.wcs-hannover.de/stats/';
 function parseArgs(argv) {
   let dryRun = false;
   let inputPath = DEFAULT_EVENTS_PATH;
+  let historyPath = DEFAULT_HISTORY_PATH;
   let writeLog = false;
 
   for (let i = 0; i < argv.length; i += 1) {
@@ -39,10 +45,13 @@ function parseArgs(argv) {
     } else if (arg === '--input' && argv[i + 1]) {
       inputPath = path.resolve(argv[i + 1]);
       i += 1;
+    } else if (arg === '--history' && argv[i + 1]) {
+      historyPath = path.resolve(argv[i + 1]);
+      i += 1;
     }
   }
 
-  return { dryRun, inputPath, writeLog };
+  return { dryRun, inputPath, historyPath, writeLog };
 }
 
 function resolveSource() {
@@ -63,7 +72,7 @@ function resolveRunUrl() {
 }
 
 async function main() {
-  const { dryRun, inputPath, writeLog } = parseArgs(process.argv.slice(2));
+  const { dryRun, inputPath, historyPath, writeLog } = parseArgs(process.argv.slice(2));
 
   const raw = await fs.readFile(inputPath, 'utf8');
   const payload = JSON.parse(raw);
@@ -74,8 +83,19 @@ async function main() {
     todayIso: payload?.todayIso || new Date().toISOString().slice(0, 10),
   });
 
-  const summary = formatStatsOneLineSummary(stats);
-  const details = formatStatsPlainTextReport(stats, { statsUrl: DEFAULT_STATS_URL });
+  let delta = null;
+  try {
+    const historyRaw = await fs.readFile(historyPath, 'utf8');
+    const historyPayload = JSON.parse(historyRaw);
+    const snapshots = Array.isArray(historyPayload?.snapshots) ? historyPayload.snapshots : [];
+    const currentSnap = buildStatsHistorySnapshot(stats);
+    delta = computeStatsDelta(snapshots, currentSnap, 7);
+  } catch {
+    delta = null;
+  }
+
+  const summary = formatStatsOneLineSummary(stats, delta);
+  const details = formatStatsPlainTextReport(stats, { statsUrl: DEFAULT_STATS_URL, delta });
 
   if (dryRun) {
     console.log(summary);

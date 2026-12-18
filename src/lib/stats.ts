@@ -8,6 +8,11 @@ import {
   resolveEventCountryCode,
 } from './geo.ts';
 import { getCountryFlag, getCountryNameDe } from './timeline.ts';
+import {
+  formatDeltaSummaryLine,
+  formatSignedDelta,
+  type StatsDeltaSummary,
+} from './statsHistory.ts';
 import type { WcsEvent } from './types.ts';
 
 export type StatsRegionScope = 'dach' | 'eu' | 'global';
@@ -634,8 +639,14 @@ export function computeDatasetStats(
 /**
  * Kurze Einzeiler-Zusammenfassung für Betreff & SyncLog.
  */
-export function formatStatsOneLineSummary(stats: DatasetStats): string {
-  return `Wochen-Statistik: ${stats.totals.total} Events · ${stats.countryCount} Länder · ${stats.cityCount} Städte (${stats.totals.socialsTotal} Socials, ${stats.totals.proEvents} Pro, ${stats.totals.wsdcEvents} WSDC, ${stats.totals.kurse} Kurse)`;
+export function formatStatsOneLineSummary(
+  stats: DatasetStats,
+  delta?: StatsDeltaSummary | null,
+): string {
+  const deltaSuffix = delta
+    ? ` [${formatSignedDelta(delta.total)} aktiv, ${formatSignedDelta(delta.socialsTotal)} Socials vs. ${delta.daysSpan}T]`
+    : '';
+  return `Wochen-Statistik: ${stats.totals.total} Events · ${stats.countryCount} Länder · ${stats.cityCount} Städte (${stats.totals.socialsTotal} Socials, ${stats.totals.proEvents} Pro, ${stats.totals.wsdcEvents} WSDC, ${stats.totals.kurse} Kurse)${deltaSuffix}`;
 }
 
 function padRight(text: string, width: number): string {
@@ -653,7 +664,7 @@ function padLeft(value: number | string, width: number): string {
  */
 export function formatStatsPlainTextReport(
   stats: DatasetStats,
-  options: { statsUrl?: string } = {},
+  options: { statsUrl?: string; delta?: StatsDeltaSummary | null } = {},
 ): string {
   const statsUrl = options.statsUrl || 'https://www.wcs-hannover.de/stats/';
   const lines: string[] = [];
@@ -667,6 +678,9 @@ export function formatStatsPlainTextReport(
   lines.push(
     `• Räume:                  ${stats.scopes.regionalHannover} Region Hannover (≤ ${REGIONAL_RADIUS_KM} km) · ${stats.scopes.overregionalDe} Rest-DE (Non-WSDC) · ${stats.scopes.europe} Europa gesamt · ${stats.scopes.globalNonEurope} Global (außerhalb EU)`,
   );
+  if (options.delta) {
+    lines.push(`• ${formatDeltaSummaryLine(options.delta)}`);
+  }
   lines.push('');
 
   lines.push('NACH KATEGORIE / EVENT-TYP:');

@@ -1976,6 +1976,17 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     const countryCountText = await page.locator('[data-stat="country-count"]').textContent();
     expect(Number(countryCountText)).toBeGreaterThan(0);
 
+    // KPI-Delta-Badges & Zeitverlaufs-Chart aus stats-history.json
+    await expect(page.locator('[data-stat-delta="total"]')).toBeVisible();
+    const timelineSection = page.locator('#stats-timeline-section');
+    await expect(timelineSection).toBeVisible();
+    await expect(timelineSection.locator('svg')).toBeVisible();
+    await timelineSection.locator('[data-timeline-tab="coverage"]').click();
+    await expect(timelineSection).toContainText('EU-Länder mit Socials');
+    await timelineSection.locator('[data-timeline-tab="quality"]').click();
+    await expect(timelineSection).toContainText('Ohne Koordinaten');
+    await timelineSection.locator('[data-timeline-range="all"]').click();
+
     // Deutschland-Zeile anklicken -> Städte-Drilldown öffnet sich
     const deRow = page.locator('#stats-country-DE');
     await expect(deRow).toBeVisible();

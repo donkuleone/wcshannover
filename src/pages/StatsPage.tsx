@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { BpmModal } from '../components/BpmModal.tsx';
 import { Footer } from '../components/Footer.tsx';
 import { Header } from '../components/Header.tsx';
+import { StatsTimelineChart } from '../components/StatsTimelineChart.tsx';
 import { SubmitEventModal } from '../components/SubmitEventModal.tsx';
 import { REGIONAL_RADIUS_KM } from '../lib/filter.ts';
 import { formatRadiusKm } from '../lib/geo.ts';
@@ -14,6 +15,13 @@ import {
   type CountryStats,
   type SeedingAction,
 } from '../lib/stats.ts';
+import {
+  buildStatsHistorySnapshot,
+  computeStatsDelta,
+  formatSignedDelta,
+  upsertStatsHistorySnapshot,
+  type StatsHistoryPayload,
+} from '../lib/statsHistory.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
 import type { EventsPayload } from '../lib/types.ts';
 
@@ -52,6 +60,7 @@ function getSeedingBadge(country: CountryStats): { label: string; cls: string } 
 export function StatsPage() {
   const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
   const [payload, setPayload] = useState<EventsPayload | null>(null);
+  const [historyPayload, setHistoryPayload] = useState<StatsHistoryPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -75,14 +84,21 @@ export function StatsPage() {
   useEffect(() => {
     let active = true;
     setLoading(true);
-    fetch('/data/events.json')
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json() as Promise<EventsPayload>;
-      })
-      .then((data) => {
+
+    const eventsPromise = fetch('/data/events.json').then((res) => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json() as Promise<EventsPayload>;
+    });
+
+    const historyPromise = fetch('/data/stats-history.json')
+      .then((res) => (res.ok ? (res.json() as Promise<StatsHistoryPayload>) : null))
+      .catch(() => null);
+
+    Promise.all([eventsPromise, historyPromise])
+      .then(([data, history]) => {
         if (!active) return;
         setPayload(data);
+        setHistoryPayload(history);
         setLoading(false);
       })
       .catch((err: unknown) => {
@@ -103,6 +119,18 @@ export function StatsPage() {
       todayIso: payload.todayIso,
     });
   }, [payload]);
+
+  const { historySnapshots, delta7d } = useMemo(() => {
+    if (!stats) {
+      return { historySnapshots: [], delta7d: null };
+    }
+    const currentSnap = buildStatsHistorySnapshot(stats);
+    const { payload: merged } = upsertStatsHistorySnapshot(historyPayload, currentSnap);
+    return {
+      historySnapshots: merged.snapshots,
+      delta7d: computeStatsDelta(merged.snapshots, currentSnap, 7),
+    };
+  }, [stats, historyPayload]);
 
   const actionsById = useMemo(() => {
     const map = new Map<string, SeedingAction>();
@@ -216,7 +244,7 @@ export function StatsPage() {
 
   const handleCopyPlainTextReport = async () => {
     if (!stats) return;
-    const text = formatStatsPlainTextReport(stats);
+    const text = formatStatsPlainTextReport(stats, { delta: delta7d });
     try {
       await navigator.clipboard.writeText(text);
       setCopiedReport(true);
@@ -378,8 +406,25 @@ export function StatsPage() {
               {/* 1. Kopf-KPIs */}
               <div id="stats-kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-4 space-y-1">
-                  <div class="text-[11px] font-bold uppercase tracking-wider text-wcsNavy-500 dark:text-slate-400">
-                    Aktive Angebote
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-wcsNavy-500 dark:text-slate-400">
+                      Aktive Angebote
+                    </div>
+                    {delta7d && (
+                      <span
+                        data-stat-delta="total"
+                        title={`Veränderung seit ${delta7d.baselineDate} (${delta7d.daysSpan} Tage)`}
+                        class={`px-1.5 py-0.5 rounded-md text-[11px] font-bold tabular-nums ${
+                          delta7d.total > 0
+                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300'
+                            : delta7d.total < 0
+                              ? 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300'
+                              : 'bg-wcsNavy-200/70 text-wcsNavy-700 dark:bg-slate-700 dark:text-slate-300'
+                        }`}
+                      >
+                        {formatSignedDelta(delta7d.total)} ({delta7d.daysSpan}T)
+                      </span>
+                    )}
                   </div>
                   <div class="text-3xl font-extrabold text-wcsNavy-900 dark:text-white" data-stat="total-events">
                     {stats.totals.total.toLocaleString('de-DE')}
@@ -390,8 +435,25 @@ export function StatsPage() {
                 </div>
 
                 <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-4 space-y-1">
-                  <div class="text-[11px] font-bold uppercase tracking-wider text-wcsNavy-500 dark:text-slate-400">
-                    Geografische Abdeckung
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-wcsNavy-500 dark:text-slate-400">
+                      Geografische Abdeckung
+                    </div>
+                    {delta7d && (
+                      <span
+                        data-stat-delta="cities"
+                        title={`Städte-Veränderung seit ${delta7d.baselineDate} (${delta7d.daysSpan} Tage)`}
+                        class={`px-1.5 py-0.5 rounded-md text-[11px] font-bold tabular-nums ${
+                          delta7d.cities > 0
+                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300'
+                            : delta7d.cities < 0
+                              ? 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300'
+                              : 'bg-wcsNavy-200/70 text-wcsNavy-700 dark:bg-slate-700 dark:text-slate-300'
+                        }`}
+                      >
+                        {formatSignedDelta(delta7d.cities)} Städte
+                      </span>
+                    )}
                   </div>
                   <div class="text-3xl font-extrabold text-wcsNavy-900 dark:text-white">
                     <span data-stat="country-count">{stats.countryCount}</span>{' '}
@@ -403,8 +465,25 @@ export function StatsPage() {
                 </div>
 
                 <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-4 space-y-1">
-                  <div class="text-[11px] font-bold uppercase tracking-wider text-wcsPink-600 dark:text-wcsPink-400">
-                    Socials &amp; Partys
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-wcsPink-600 dark:text-wcsPink-400">
+                      Socials &amp; Partys
+                    </div>
+                    {delta7d && (
+                      <span
+                        data-stat-delta="socials"
+                        title={`Socials-Veränderung seit ${delta7d.baselineDate} (${delta7d.daysSpan} Tage)`}
+                        class={`px-1.5 py-0.5 rounded-md text-[11px] font-bold tabular-nums ${
+                          delta7d.socialsTotal > 0
+                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300'
+                            : delta7d.socialsTotal < 0
+                              ? 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300'
+                              : 'bg-wcsNavy-200/70 text-wcsNavy-700 dark:bg-slate-700 dark:text-slate-300'
+                        }`}
+                      >
+                        {formatSignedDelta(delta7d.socialsTotal)} ({delta7d.daysSpan}T)
+                      </span>
+                    )}
                   </div>
                   <div class="text-3xl font-extrabold text-wcsNavy-900 dark:text-white" data-stat="socials-total">
                     {stats.totals.socialsTotal.toLocaleString('de-DE')}
@@ -415,8 +494,25 @@ export function StatsPage() {
                 </div>
 
                 <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-4 space-y-1">
-                  <div class="text-[11px] font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">
-                    WSDC · Pro · Kurse
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">
+                      WSDC · Pro · Kurse
+                    </div>
+                    {delta7d && (
+                      <span
+                        data-stat-delta="eu-gaps"
+                        title={`EU-Seeding-Lücken (0 Socials + fehlend) seit ${delta7d.baselineDate}`}
+                        class={`px-1.5 py-0.5 rounded-md text-[11px] font-bold tabular-nums ${
+                          delta7d.euGaps < 0
+                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300'
+                            : delta7d.euGaps > 0
+                              ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300'
+                              : 'bg-wcsNavy-200/70 text-wcsNavy-700 dark:bg-slate-700 dark:text-slate-300'
+                        }`}
+                      >
+                        EU-Lücken {formatSignedDelta(delta7d.euGaps)}
+                      </span>
+                    )}
                   </div>
                   <div class="text-3xl font-extrabold text-wcsNavy-900 dark:text-white">
                     <span data-stat="wsdc-count">{stats.totals.wsdcEvents}</span>
@@ -430,6 +526,9 @@ export function StatsPage() {
                   </div>
                 </div>
               </div>
+
+              {/* 1b. Zeitverlauf */}
+              <StatsTimelineChart snapshots={historySnapshots} />
 
               {/* 2. Kategorie-Verteilung */}
               <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-5 space-y-4">

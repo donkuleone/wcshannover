@@ -33,11 +33,17 @@ import {
   formatPlainTextReport,
 } from '../src/lib/diff.ts';
 import { buildSitemapXml } from '../src/lib/seo.ts';
+import { computeDatasetStats } from '../src/lib/stats.ts';
+import {
+  buildStatsHistorySnapshot,
+  upsertStatsHistorySnapshot,
+} from '../src/lib/statsHistory.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
 const DEFAULT_CACHE_PATH = path.join(ROOT_DIR, 'data', 'geocode-cache.json');
 const DEFAULT_OUTPUT_PATH = path.join(ROOT_DIR, 'public', 'data', 'events.json');
+const DEFAULT_HISTORY_PATH = path.join(ROOT_DIR, 'public', 'data', 'stats-history.json');
 
 const DEFAULT_APPS_SCRIPT_URL =
   'https://script.google.com/macros/s/AKfycbydXDLN5lzdJGtC9PARLYXIBQxnrPwWcIrkj4caauq8JKeaV2DmIJYcVH_F5yWmVEA6/exec';
@@ -427,6 +433,37 @@ async function main() {
     }
   } else {
     console.log(`→ Unverändert: ${path.relative(ROOT_DIR, args.outputPath)} (keine Änderungen)`);
+  }
+
+  // Täglichen Statistik-Snapshot in public/data/stats-history.json fortschreiben (nur bei Standard-Output)
+  if (path.resolve(args.outputPath) === path.resolve(DEFAULT_OUTPUT_PATH)) {
+    try {
+      const existingHistoryRaw = await fs.readFile(DEFAULT_HISTORY_PATH, 'utf8').catch(() => '');
+      const existingHistory = existingHistoryRaw ? JSON.parse(existingHistoryRaw) : null;
+      const stats = computeDatasetStats(events, { generatedAt: timestampIso, todayIso });
+      const snapshot = buildStatsHistorySnapshot(stats, todayIso);
+      const { payload: nextHistory, changed: historyChanged } = upsertStatsHistorySnapshot(
+        existingHistory,
+        snapshot,
+        timestampIso,
+      );
+      if (historyChanged || !existingHistoryRaw) {
+        await fs.mkdir(path.dirname(DEFAULT_HISTORY_PATH), { recursive: true });
+        await fs.writeFile(
+          DEFAULT_HISTORY_PATH,
+          JSON.stringify(nextHistory, null, 2) + '\n',
+          'utf8',
+        );
+        console.log(
+          `→ Statistik-Historie aktualisiert: ${path.relative(ROOT_DIR, DEFAULT_HISTORY_PATH)} (${nextHistory.snapshots.length} Tage)`,
+        );
+      }
+    } catch (err) {
+      console.warn(
+        '⚠ Konnte stats-history.json nicht aktualisieren:',
+        err instanceof Error ? err.message : err,
+      );
+    }
   }
 
   if (cacheChanged || !(await fs.stat(args.cachePath).catch(() => null))) {

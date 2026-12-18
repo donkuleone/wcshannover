@@ -21,7 +21,7 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende `party`-Eintr�
 ## Bewusst NICHT Teil dieses Laufs
 * **Keine** regulären Wochenkurse, Kursstarts oder reine Anfänger-Workshops aufnehmen (nur offene Socials/Partys; ein kurzer Vor-Party-Taster gehört als Info in die Party-Beschreibung).
 * **Keine** WSDC-Festivals (`wsdc = ja`) — dafür gibt es `prompts/update_wsdc_pro.txt`.
-* **Keine** Socials anderer Cluster (`DE`, `AT`, `CH`, `NL`, `EU-West`, `EU-Ost-Sued`).
+* **Keine** Socials anderer Cluster (`DE`, `AT`, `CH`, `NL`, `EU-West-FR-BE`, `EU-West-UK-ES`, `EU-Ost`, `EU-Sued`).
 
 ## Abschluss
 Führe alle Änderungen direkt im Tabellenblatt `Events` aus, stoße bei ≥ 1 Änderung `gh workflow run sync-events.yml --repo donkuleone/wcshannover` an und protokolliere genau eine Zeile im Tabellenblatt `SyncLog` mit **`quelle = Weekly-Socials-EU-Nord`** nach `prompts/sheet_rules.md`.

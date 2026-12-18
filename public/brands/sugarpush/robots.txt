@@ -1,4 +1,2 @@
 User-agent: *
 Allow: /
-
-Sitemap: https://sugarpush.dance/sitemap.xml

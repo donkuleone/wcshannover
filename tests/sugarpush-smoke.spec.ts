@@ -27,9 +27,10 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Smoke Tests', () => {
     await expect(page.locator('a[data-umami-event="Facebook-Gruppe"]')).toHaveCount(0);
     await expect(page.locator('a[data-umami-event="Shop (Hero)"]')).toHaveCount(0);
 
-    // Verify canonical & absence of Hannover Umami script
+    // Verify canonical, pre-launch noindex, and absence of Hannover Umami script
     const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
     expect(canonical).toBe('https://sugarpush.dance/');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
     await expect(page.locator('script[src*="cloud.umami.is"]')).toHaveCount(0);
 
     expect(errors).toEqual([]);

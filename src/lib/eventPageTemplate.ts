@@ -581,7 +581,11 @@ export function renderStaticEventDetailHtml(
   const detailUrl = getEventDetailUrl(ev) || `${SITE_CONFIG.canonicalUrl}events/${slug}/`;
   const canonicalUrl = getEventCanonicalUrl(ev) || detailUrl;
   const robotsContent =
-    ACTIVE_BRAND.id === 'sugarpush' || isIndexable ? 'index, follow' : 'noindex, follow';
+    ACTIVE_BRAND.id === 'sugarpush'
+      ? 'noindex, nofollow'
+      : isIndexable
+        ? 'index, follow'
+        : 'noindex, follow';
   const sharePayload = buildEventSharePayload(ev);
   const links = getEventLinks(ev);
   const badgeColor = isWsdc

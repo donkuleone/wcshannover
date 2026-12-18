@@ -150,13 +150,13 @@ jobs:
           command: pages deploy dist-sugarpush --project-name=sugarpush --branch=${{ github.head_ref }}
 
       - name: Setup Node.js 22 (for IndexNow)
-        if: steps.cf-check.outputs.enabled == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        if: steps.cf-check.outputs.enabled == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.ENABLE_SUGARPUSH_INDEXNOW == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
       - name: Notify search engines via IndexNow (Sugar Push)
-        if: steps.cf-check.outputs.enabled == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        if: steps.cf-check.outputs.enabled == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.ENABLE_SUGARPUSH_INDEXNOW == 'true'
         continue-on-error: true
         run: node scripts/submit-indexnow.mjs --brand sugarpush --sitemap dist-sugarpush/sitemap.xml
 

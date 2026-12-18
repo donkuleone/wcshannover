@@ -1,0 +1,50 @@
+# Weekly Top-1 Seeding-Worker (Europa) – WCS Hannover & Region
+
+Verbindliche Basis: Lies vor Beginn zwingend `prompts/sheet_rules.md` und `prompts/update_socials_bundesland.txt`. Alle dort definierten Spalten-, Format-, Qualitäts- und `SyncLog`-Regeln gelten vollständig.
+
+## Ziel & Leitplanken
+Dieser wöchentliche Auftrag (Montag 09:00 Uhr, direkt nach dem 07:00-Uhr-Statistik-Report) arbeitet vollautomatisch genau **einen** priorisierten europäischen Seeding-Kandidaten pro Woche ab – mit strengem Budget-Cap und Cooldown-Gedächtnis:
+
+1. **Budget-Cap:** Maximal **1 Land pro Wochenlauf** (max. 2 Maßnahmen für dieses eine Land, z. B. `<CC>-SEED` + `<CC>-ORGS` oder `<CC>-CHECK` + `<CC>-SEED`). Niemals mehrere Länder in einem Lauf abarbeiten.
+2. **Cooldown-Schutz:** Prüfe `prompts/seeding_cooldown.json`. Überspringe jedes Land, für das ein Eintrag in `history` existiert, dessen Cooldown noch nicht abgelaufen ist (`seeded`: 30 Tage, `no_scene_found`: 90 Tage, `cluster_updated`: 45 Tage).
+3. **Änderungs-Grenze:**
+   - Neue, sauber verifizierte offene WCS-Socials dürfen direkt ins Google Sheet **„WCS Region Hannover Events“** (Tab `Events`, ID `1o-Ch6CUqoTkhTzzBKp9yQPDUae_hh8_sQsfkmf4Atv0`) eingetragen und im `SyncLog` protokolliert werden.
+   - Falls sich konkrete neue lokale WCS-Communities/Suchziele für einen bestehenden Cluster-Prompt (`prompts/update_socials_*.txt`) ergeben, erstelle dafür einen separaten Feature-Branch + Pull Request zur kurzen Sichtung (nicht blind nach `main` pushen).
+   - **Niemals** eigenständig neue wiederkehrende Automations (`create_trigger`) anlegen.
+
+## Ablauf (Schritt für Schritt)
+
+1. **Datenstand & Kandidaten ermitteln:**
+   - Führe `git pull` im Repo `/home/antigravity/donkuleone/wcshannover` aus.
+   - Ermittle die aktuellen europäischen Seeding-Kandidaten deterministisch aus `public/data/events.json` mithilfe von `src/lib/stats.ts` (z. B. per kurzem `node --experimental-strip-types -e` Skript, das `computeDatasetStats()` auf `public/data/events.json` ausführt).
+   - Lies `prompts/seeding_cooldown.json` und filtere alle Länder heraus, deren Cooldown zum heutigen Datum noch aktiv ist.
+
+2. **Genau 1 Top-1-Land nach strikter Priorität auswählen:**
+   - **Priorität 1:** `euCountriesWithoutSocials` (Länder mit WSDC-/Pro-Events, aber 0 Socials – höchste Events-Zahl zuerst).
+   - **Priorität 2:** `euCountriesLowSocials` (europäische Länder mit 1–2 Socials – wenigste Socials / höchste Events-Zahl zuerst).
+   - **Priorität 3:** `missingEuCountries` (beobachtete europäische Länder mit 0 Events).
+   - Falls aktuell alle Kandidaten im Cooldown sind: Beende den Lauf sauber ohne Änderungen und protokolliere `keine_aenderungen` im `SyncLog`.
+
+3. **Maßnahme(n) für das gewählte Top-1-Land ausführen:**
+   - **Bei Priorität 1 oder 2 (`<CC>-SEED` + ggf. `<CC>-ORGS`):**
+     - Führe das On-Demand-Seeding gemäß `prompts/update_socials_bundesland.txt` gezielt für das Land und seine Fokus-Städte ohne Socials durch.
+     - Klopfe zusätzlich die Veranstalter der bereits in `public/data/events.json` erfassten WSDC-/Pro-Events des Landes auf regelmäßige lokale Socials ab.
+   - **Bei Priorität 3 (`<CC>-CHECK` + ggf. `<CC>-SEED`):**
+     - Suche gezielt nach einer aktiven WCS-Szene in den wichtigsten Städten/Hubs des Landes (Websites, Facebook-Gruppen, Instagram, Tanzschulen).
+     - Bei verifizierten Treffern: Erstbefüllung direkt ins Google Sheet (`Events`). Bei keinen verifizierten Treffern: als `no_scene_found` (90 Tage Cooldown) vermerken.
+
+4. **Cooldown-Log & Bericht aktualisieren:**
+   - Ergänze einen neuen Eintrag in `prompts/seeding_cooldown.json` unter `history`:
+     ```json
+     {
+       "date": "YYYY-MM-DD",
+       "countryCode": "CC",
+       "countryName": "Land",
+       "actionIds": ["CC-SEED"],
+       "outcome": "seeded | no_scene_found | cluster_updated",
+       "addedEvents": 0,
+       "note": "Kurze Zusammenfassung der geprüften Städte/Quellen"
+     }
+     ```
+   - Committe und pushe die Aktualisierung von `prompts/seeding_cooldown.json` sauber auf `main` (Commit-Message: `chore(seeding): cooldown-log für <CC> (<outcome>)`).
+   - Protokolliere das Ergebnis im Google-Sheet-Tab `SyncLog` mit `quelle = "Weekly Top-1 Seeding-Worker (<CC>)"` und gib am Ende eine kompakte Übersicht (gewähltes Land, ausgeführte IDs, neu eingetragene Events, ggf. PR-Link für Cluster-Prompt-Schärfung) aus.

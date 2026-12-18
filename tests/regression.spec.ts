@@ -1995,9 +1995,27 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await expect(recBox).toBeVisible();
     await expect(recBox).toContainText('Warum Seeding-Kandidat?');
     await expect(recBox).toContainText('Vorgeschlagene Maßnahmen');
-    const actionItemsCount = await recBox.locator('ol li').count();
+    const actionItems = recBox.locator('[data-seeding-action]');
+    const actionItemsCount = await actionItems.count();
     expect(actionItemsCount).toBeGreaterThanOrEqual(1);
     expect(actionItemsCount).toBeLessThanOrEqual(3);
+
+    const firstAction = actionItems.first();
+    const firstActionId = await firstAction.getAttribute('data-seeding-action');
+    expect(firstActionId).toMatch(/^[A-Z]{2}-(SEED|CLUSTER|ORGS|CHECK)$/);
+    const deepLinkHref = await firstAction.locator('[data-deeplink-action]').getAttribute('href');
+    expect(deepLinkHref).toMatch(/^antigravity:\/\/open\?prompt=/);
+    await expect(firstAction.locator('[data-copy-action]')).toBeVisible();
+
+    // Checkbox anhaken -> Sammel-Auswahl-Leiste erscheint inkl. ID & Deep-Link
+    await firstAction.locator('input[type="checkbox"]').check();
+    const batchBar = page.locator('#stats-batch-bar');
+    await expect(batchBar).toBeVisible();
+    await expect(batchBar).toContainText(firstActionId!);
+    const batchDeepLinkHref = await page.locator('#stats-batch-deeplink').getAttribute('href');
+    expect(batchDeepLinkHref).toMatch(/^antigravity:\/\/open\?prompt=/);
+    await page.locator('#stats-batch-clear').click();
+    await expect(batchBar).toHaveCount(0);
 
     // /stats/ darf NICHT in sitemap.xml stehen
     const sitemapRes = await request.get('/sitemap.xml');

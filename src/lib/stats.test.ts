@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildAntigravityDeepLink,
+  buildBatchSeedingPrompt,
   computeDatasetStats,
+  findSeedingActionById,
+  formatSeedingActionIdsPrompt,
   formatStatsOneLineSummary,
   formatStatsPlainTextReport,
   normalizeStatsCountryCode,
@@ -148,8 +152,13 @@ describe('computeDatasetStats', () => {
     expect(ie?.seedingRecommendation?.reason).toContain('Irland');
     expect(ie?.seedingRecommendation?.reason).toContain('0 offene Socials');
     expect(ie?.seedingRecommendation?.clusterPrompt).toBe('prompts/update_socials_eu_west_uk_es.txt');
-    expect(ie?.seedingRecommendation?.actions.length).toBeGreaterThanOrEqual(1);
-    expect(ie?.seedingRecommendation?.actions.length).toBeLessThanOrEqual(3);
+    expect(ie?.seedingRecommendation?.actions.map((a) => a.id)).toEqual([
+      'IE-SEED',
+      'IE-CLUSTER',
+      'IE-ORGS',
+    ]);
+    expect(ie?.seedingRecommendation?.actions[0].prompt).toContain('[IE-SEED]');
+    expect(ie?.seedingRecommendation?.actions[0].deepLink).toMatch(/^antigravity:\/\/open\?prompt=/);
     expect(stats.euCountriesWithoutSocials.map((c) => c.countryCode)).toEqual(['IE']);
 
     const gb = stats.countries.find((c) => c.countryCode === 'GB');
@@ -169,7 +178,28 @@ describe('computeDatasetStats', () => {
     expect(missingCodes).not.toContain('IE');
     const missingDk = stats.missingEuCountries.find((c) => c.countryCode === 'DK');
     expect(missingDk?.seedingRecommendation.reason).toContain('Dänemark');
-    expect(missingDk?.seedingRecommendation.actions.length).toBeLessThanOrEqual(3);
+    expect(missingDk?.seedingRecommendation.actions.map((a) => a.id)).toEqual([
+      'DK-CHECK',
+      'DK-SEED',
+      'DK-CLUSTER',
+    ]);
+
+    // ID-Lookup & Sammel-Prompt-Helfer
+    const resolvedIe = findSeedingActionById(stats, 'ie-seed');
+    expect(resolvedIe?.countryCode).toBe('IE');
+    expect(resolvedIe?.action.id).toBe('IE-SEED');
+    const resolvedDk = findSeedingActionById(stats, 'DK-CHECK');
+    expect(resolvedDk?.countryCode).toBe('DK');
+    expect(findSeedingActionById(stats, 'ZZ-NONE')).toBeNull();
+
+    const batchActions = [resolvedIe!.action, resolvedDk!.action];
+    const batchPrompt = buildBatchSeedingPrompt(batchActions);
+    expect(batchPrompt).toContain('[IE-SEED]');
+    expect(batchPrompt).toContain('[DK-CHECK]');
+    expect(formatSeedingActionIdsPrompt(batchActions)).toBe(
+      'Führe bitte folgende Seeding-Maßnahmen aus: IE-SEED, DK-CHECK',
+    );
+    expect(buildAntigravityDeepLink('Hallo Welt')).toBe('antigravity://open?prompt=Hallo%20Welt');
 
     expect(stats.quality).toEqual({
       missingCoords: 1,
@@ -180,7 +210,7 @@ describe('computeDatasetStats', () => {
     });
   });
 
-  it('erzeugt kompakte Einzeiler- und Klartext-Berichte inkl. Live-Link', () => {
+  it('erzeugt kompakte Einzeiler- und Klartext-Berichte inkl. Live-Link und Maßnahmen-IDs', () => {
     const stats = computeDatasetStats(
       [
         makeEvent({ id: '1', kategorie: 'party' }),
@@ -199,5 +229,7 @@ describe('computeDatasetStats', () => {
     expect(report).toContain('https://www.wcs-hannover.de/stats/');
     expect(report).toContain('SEEDING-RADAR (EUROPA)');
     expect(report).toContain('DE Deutschland');
+    expect(report).toContain('[DE-SEED]');
+    expect(report).toContain('Schnellstart im Antigravity-Chat');
   });
 });

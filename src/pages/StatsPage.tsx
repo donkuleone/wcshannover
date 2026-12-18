@@ -6,9 +6,13 @@ import { SubmitEventModal } from '../components/SubmitEventModal.tsx';
 import { REGIONAL_RADIUS_KM } from '../lib/filter.ts';
 import { formatRadiusKm } from '../lib/geo.ts';
 import {
+  buildAntigravityDeepLink,
+  buildBatchSeedingPrompt,
   computeDatasetStats,
+  formatSeedingActionIdsPrompt,
   formatStatsPlainTextReport,
   type CountryStats,
+  type SeedingAction,
 } from '../lib/stats.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
 import type { EventsPayload } from '../lib/types.ts';
@@ -57,6 +61,8 @@ export function StatsPage() {
   const [sortDesc, setSortDesc] = useState(true);
   const [expandedCountries, setExpandedCountries] = useState<Record<string, boolean>>({});
   const [selectedMissingCountryCode, setSelectedMissingCountryCode] = useState<string | null>(null);
+  const [selectedActionIds, setSelectedActionIds] = useState<string[]>([]);
+  const [copiedActionKey, setCopiedActionKey] = useState<string | null>(null);
   const [copiedReport, setCopiedReport] = useState(false);
 
   const [submitModalOpen, setSubmitModalOpen] = useState(false);
@@ -97,6 +103,40 @@ export function StatsPage() {
       todayIso: payload.todayIso,
     });
   }, [payload]);
+
+  const actionsById = useMemo(() => {
+    const map = new Map<string, SeedingAction>();
+    if (!stats) return map;
+    for (const c of stats.countries) {
+      for (const action of c.seedingRecommendation?.actions ?? []) {
+        map.set(action.id, action);
+      }
+    }
+    for (const m of stats.missingEuCountries) {
+      for (const action of m.seedingRecommendation.actions) {
+        map.set(action.id, action);
+      }
+    }
+    return map;
+  }, [stats]);
+
+  const selectedActions = useMemo(
+    () =>
+      selectedActionIds
+        .map((id) => actionsById.get(id))
+        .filter((a): a is SeedingAction => Boolean(a)),
+    [selectedActionIds, actionsById],
+  );
+
+  const batchPrompt = useMemo(
+    () => buildBatchSeedingPrompt(selectedActions),
+    [selectedActions],
+  );
+
+  const batchDeepLink = useMemo(
+    () => (batchPrompt ? buildAntigravityDeepLink(batchPrompt) : ''),
+    [batchPrompt],
+  );
 
   const filteredCountries = useMemo(() => {
     if (!stats) return [];
@@ -143,6 +183,25 @@ export function StatsPage() {
     setExpandedCountries((prev) => ({ ...prev, [code]: !prev[code] }));
   };
 
+  const toggleActionSelected = (actionId: string) => {
+    setSelectedActionIds((prev) =>
+      prev.includes(actionId) ? prev.filter((id) => id !== actionId) : [...prev, actionId],
+    );
+  };
+
+  const copyWithFeedback = async (key: string, text: string) => {
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedActionKey(key);
+      window.setTimeout(() => {
+        setCopiedActionKey((prev) => (prev === key ? null : prev));
+      }, 2200);
+    } catch {
+      // Fallback: ignorieren, wenn Clipboard-API im Browser gesperrt ist
+    }
+  };
+
   const focusCountryFromRadar = (countryCode: string) => {
     setScopeFilter('all');
     setSearchQuery('');
@@ -170,6 +229,62 @@ export function StatsPage() {
   const toggleTheme = () => {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   };
+
+  const renderSeedingActionList = (actions: readonly SeedingAction[]) => (
+    <ul class="space-y-2">
+      {actions.map((action) => {
+        const isChecked = selectedActionIds.includes(action.id);
+        const isCopied = copiedActionKey === action.id;
+        return (
+          <li
+            key={action.id}
+            data-seeding-action={action.id}
+            class={`rounded-lg border px-3 py-2 transition-colors ${
+              isChecked
+                ? 'bg-wcsPink-500/10 dark:bg-wcsPink-500/15 border-wcsPink-500/60'
+                : 'bg-wcsNavy-50/80 dark:bg-wcsNavy-800/80 border-wcsNavy-200/80 dark:border-slate-700/70'
+            }`}
+          >
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+              <label class="flex items-start gap-2.5 cursor-pointer flex-1 min-w-0">
+                <input
+                  type="checkbox"
+                  checked={isChecked}
+                  onChange={() => toggleActionSelected(action.id)}
+                  aria-label={`Maßnahme ${action.id} für Sammel-Prompt auswählen`}
+                  class="mt-0.5 h-3.5 w-3.5 rounded border-wcsNavy-300 text-wcsPink-500 focus:ring-wcsPink-500 shrink-0"
+                />
+                <span class="text-xs text-wcsNavy-800 dark:text-slate-200 leading-relaxed">
+                  <code class="mr-1.5 px-1.5 py-0.5 rounded bg-wcsNavy-200/80 dark:bg-slate-800 text-[11px] font-bold text-wcsNavy-900 dark:text-slate-100">
+                    {action.id}
+                  </code>
+                  {action.label}
+                </span>
+              </label>
+
+              <div class="flex flex-wrap items-center gap-1.5 shrink-0 pl-6 sm:pl-0">
+                <button
+                  type="button"
+                  data-copy-action={action.id}
+                  onClick={() => copyWithFeedback(action.id, action.prompt)}
+                  class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
+                >
+                  {isCopied ? 'Kopiert' : 'Prompt kopieren'}
+                </button>
+                <a
+                  href={action.deepLink}
+                  data-deeplink-action={action.id}
+                  class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white transition-colors"
+                >
+                  In Antigravity öffnen ↗
+                </a>
+              </div>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
 
   const renderSortIndicator = (field: SortField) => {
     if (sortField !== field) return <span class="opacity-30 ml-1">▾</span>;
@@ -519,15 +634,11 @@ export function StatsPage() {
                         <strong class="text-wcsNavy-900 dark:text-white">Warum empfohlen:</strong>{' '}
                         {rec.reason}
                       </p>
-                      <div class="space-y-1">
+                      <div class="space-y-1.5">
                         <div class="text-[11px] font-bold uppercase tracking-wider text-wcsNavy-500 dark:text-slate-400">
-                          Vorgeschlagene Maßnahmen
+                          Vorgeschlagene Maßnahmen (IDs direkt im Antigravity-Chat nutzbar)
                         </div>
-                        <ol class="list-decimal list-inside space-y-1 text-xs text-wcsNavy-700 dark:text-slate-300 leading-relaxed">
-                          {rec.actions.map((action, idx) => (
-                            <li key={idx}>{action}</li>
-                          ))}
-                        </ol>
+                        {renderSeedingActionList(rec.actions)}
                       </div>
                     </div>
                   );
@@ -731,15 +842,11 @@ export function StatsPage() {
                                           <p class="text-xs text-wcsNavy-800 dark:text-slate-200 leading-relaxed">
                                             {country.seedingRecommendation.reason}
                                           </p>
-                                          <div class="space-y-1 pt-0.5">
+                                          <div class="space-y-1.5 pt-0.5">
                                             <div class="text-[11px] font-bold uppercase tracking-wider text-wcsNavy-600 dark:text-slate-400">
-                                              Vorgeschlagene Maßnahmen
+                                              Vorgeschlagene Maßnahmen (IDs direkt im Antigravity-Chat nutzbar)
                                             </div>
-                                            <ol class="list-decimal list-inside space-y-1 text-xs text-wcsNavy-800 dark:text-slate-200 leading-relaxed">
-                                              {country.seedingRecommendation.actions.map((action, idx) => (
-                                                <li key={idx}>{action}</li>
-                                              ))}
-                                            </ol>
+                                            {renderSeedingActionList(country.seedingRecommendation.actions)}
                                           </div>
                                         </div>
                                       )}
@@ -830,6 +937,61 @@ export function StatsPage() {
                   ))}
                 </div>
               </div>
+
+              {selectedActions.length > 0 && (
+                <div
+                  id="stats-batch-bar"
+                  role="region"
+                  aria-label="Sammel-Auswahl für Seeding-Maßnahmen"
+                  class="sticky bottom-3 z-30 rounded-2xl bg-wcsNavy-900 dark:bg-wcsNavy-950 text-white border border-wcsPink-500/50 shadow-xl px-4 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3"
+                >
+                  <div class="min-w-0 space-y-0.5">
+                    <div class="text-xs font-extrabold text-wcsPink-300">
+                      {selectedActions.length} {selectedActions.length === 1 ? 'Maßnahme' : 'Maßnahmen'} ausgewählt
+                    </div>
+                    <div class="text-xs font-mono text-slate-200 truncate">
+                      {selectedActions.map((a) => a.id).join(', ')}
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      id="stats-batch-copy-ids"
+                      onClick={() =>
+                        copyWithFeedback('batch-ids', formatSeedingActionIdsPrompt(selectedActions))
+                      }
+                      class="px-3 py-1.5 rounded-xl text-xs font-bold bg-wcsNavy-800 hover:bg-wcsNavy-700 border border-slate-600 text-slate-100 transition-colors"
+                    >
+                      {copiedActionKey === 'batch-ids' ? 'IDs kopiert' : 'IDs kopieren'}
+                    </button>
+                    <button
+                      type="button"
+                      id="stats-batch-copy-prompt"
+                      onClick={() => copyWithFeedback('batch-prompt', batchPrompt)}
+                      class="px-3 py-1.5 rounded-xl text-xs font-bold bg-wcsNavy-800 hover:bg-wcsNavy-700 border border-slate-600 text-slate-100 transition-colors"
+                    >
+                      {copiedActionKey === 'batch-prompt'
+                        ? 'Sammel-Prompt kopiert'
+                        : 'Sammel-Prompt kopieren'}
+                    </button>
+                    <a
+                      id="stats-batch-deeplink"
+                      href={batchDeepLink}
+                      class="px-3 py-1.5 rounded-xl text-xs font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white transition-colors"
+                    >
+                      In Antigravity öffnen ↗
+                    </a>
+                    <button
+                      type="button"
+                      id="stats-batch-clear"
+                      onClick={() => setSelectedActionIds([])}
+                      class="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition-colors"
+                    >
+                      Leeren
+                    </button>
+                  </div>
+                </div>
+              )}
             </>
           )}
         </section>

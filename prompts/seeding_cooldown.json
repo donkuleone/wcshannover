@@ -1,0 +1,8 @@
+{
+  "cooldownDays": {
+    "seeded": 30,
+    "no_scene_found": 90,
+    "cluster_updated": 45
+  },
+  "history": []
+}

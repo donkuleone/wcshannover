@@ -43,11 +43,25 @@ export interface CityStats extends CategoryBreakdown {
   distanceKm: number | null;
 }
 
+export type SeedingActionKind = 'seed' | 'cluster' | 'orgs' | 'check';
+
+export interface SeedingAction {
+  /** Stabile, sprechende Maßnahmen-ID, z. B. "AT-SEED", "AT-CLUSTER", "AT-ORGS", "DK-CHECK". */
+  id: string;
+  kind: SeedingActionKind;
+  /** Menschenlesbare Beschreibung der Maßnahme. */
+  label: string;
+  /** Selbsttragender Ausführungs-Prompt für Antigravity (Zwischenablage & Deep-Link). */
+  prompt: string;
+  /** Offizieller Antigravity-Desktop-Deep-Link (`antigravity://open?prompt=...`). */
+  deepLink: string;
+}
+
 export interface SeedingRecommendation {
   /** Datenbasierte Begründung, warum das Land als Seeding-Kandidat eingestuft wurde. */
   reason: string;
   /** Maximal 3 konkrete, umsetzbare Maßnahmenoptionen passend zum Projekt-Workflow. */
-  actions: string[];
+  actions: SeedingAction[];
   /** Zugehöriger wöchentlicher Europa-Social-Cluster-Prompt (falls vorhanden). */
   clusterPrompt: string | null;
   /** Bereits erfasste Städte im Land, die Events haben, aber noch 0 Socials. */
@@ -248,6 +262,66 @@ function formatCityList(cities: readonly string[], limit = 4): string {
   return cities.length > limit ? `${shown} (+${cities.length - limit} weitere)` : shown;
 }
 
+export function buildAntigravityDeepLink(prompt: string): string {
+  return `antigravity://open?prompt=${encodeURIComponent(prompt)}`;
+}
+
+function createSeedingAction(
+  id: string,
+  kind: SeedingActionKind,
+  label: string,
+  prompt: string,
+): SeedingAction {
+  return {
+    id,
+    kind,
+    label,
+    prompt,
+    deepLink: buildAntigravityDeepLink(prompt),
+  };
+}
+
+export function buildBatchSeedingPrompt(actions: readonly SeedingAction[]): string {
+  if (actions.length === 0) return '';
+  if (actions.length === 1) return actions[0].prompt;
+
+  const lines: string[] = [
+    `Führe im Repo donkuleone/wcshannover (Google Sheet „WCS Region Hannover Events“, Tab Events) folgende ${actions.length} Seeding-Maßnahmen nacheinander aus. Lies zuerst prompts/sheet_rules.md und protokolliere alle Sheet-Änderungen im SyncLog:`,
+    '',
+  ];
+  actions.forEach((action, index) => {
+    lines.push(`${index + 1}. [${action.id}] ${action.label}`);
+  });
+  return lines.join('\n');
+}
+
+export function formatSeedingActionIdsPrompt(actions: readonly SeedingAction[]): string {
+  if (actions.length === 0) return '';
+  return `Führe bitte folgende Seeding-Maßnahmen aus: ${actions.map((a) => a.id).join(', ')}`;
+}
+
+export function findSeedingActionById(
+  stats: DatasetStats,
+  rawId: string,
+): { countryCode: string; countryName: string; action: SeedingAction } | null {
+  const targetId = String(rawId || '').trim().toUpperCase();
+  if (!targetId) return null;
+
+  for (const country of stats.countries) {
+    const found = country.seedingRecommendation?.actions.find((a) => a.id === targetId);
+    if (found) {
+      return { countryCode: country.countryCode, countryName: country.countryName, action: found };
+    }
+  }
+  for (const missing of stats.missingEuCountries) {
+    const found = missing.seedingRecommendation.actions.find((a) => a.id === targetId);
+    if (found) {
+      return { countryCode: missing.countryCode, countryName: missing.countryName, action: found };
+    }
+  }
+  return null;
+}
+
 export function buildCountrySeedingRecommendation(params: {
   countryCode: string;
   countryName: string;
@@ -290,32 +364,39 @@ export function buildCountrySeedingRecommendation(params: {
     reason = `In ${countryName} gibt es ${eventParts.join(' und ')} in ${cities.length} ${cities.length === 1 ? 'Stadt' : 'Städten'}, aber erst ${breakdown.socialsTotal} Social${breakdown.socialsTotal === 1 ? '' : 's'} (Richtwert: ≥ 3 für verlässliche Länder-Abdeckung).${cityGapNote}`;
   }
 
-  const actions: string[] = [];
+  const actions: SeedingAction[] = [];
 
-  if (focusCities) {
-    actions.push(
-      `On-Demand-Seeding gezielt für ${countryName} (${focusCities}): Einmaligen Suchlauf mit prompts/update_socials_bundesland.txt direkt im Chat starten.`,
-    );
-  } else {
-    actions.push(
-      `On-Demand-Seeding für ${countryName}: Einmaligen Suchlauf mit prompts/update_socials_bundesland.txt direkt im Chat starten.`,
-    );
-  }
+  const seedId = `${countryCode}-SEED`;
+  const seedLabel = focusCities
+    ? `On-Demand-Seeding gezielt für ${countryName} (${focusCities}): Einmaligen Suchlauf mit prompts/update_socials_bundesland.txt direkt im Chat starten.`
+    : `On-Demand-Seeding für ${countryName}: Einmaligen Suchlauf mit prompts/update_socials_bundesland.txt direkt im Chat starten.`;
+  const seedPrompt = `[${seedId}] Führe im Repo donkuleone/wcshannover ein einmaliges On-Demand-Seeding für ${countryName}${
+    focusCities ? ` (Fokus-Städte: ${focusCities})` : ''
+  } durch. Lies prompts/sheet_rules.md und prompts/update_socials_bundesland.txt, recherchiere offene WCS-Socials, trage verifizierte Treffer direkt ins Google Sheet „WCS Region Hannover Events“ (Tab Events) ein und protokolliere den Lauf im SyncLog.`;
+  actions.push(createSeedingAction(seedId, 'seed', seedLabel, seedPrompt));
 
   if (cluster) {
-    actions.push(
-      `Wöchentlichen Cluster-Prompt schärfen: ${cluster.file} (läuft ${cluster.schedule}) um gezielte lokale WCS-Communities, Tanzschulen oder Facebook-Gruppen in ${countryName} ergänzen.`,
-    );
+    const clusterId = `${countryCode}-CLUSTER`;
+    const clusterLabel = `Wöchentlichen Cluster-Prompt schärfen: ${cluster.file} (läuft ${cluster.schedule}) um gezielte lokale WCS-Communities, Tanzschulen oder Facebook-Gruppen in ${countryName} ergänzen.`;
+    const clusterPromptText = `[${clusterId}] Schärfe im Repo donkuleone/wcshannover den wöchentlichen Cluster-Prompt ${cluster.file} (läuft ${cluster.schedule}): Recherchiere aktive lokale WCS-Communities, Tanzschulen und Facebook-/Instagram-Gruppen in ${countryName}${
+      focusCities ? ` (${focusCities})` : ''
+    }, ergänze sie gezielt als Suchziele in ${cluster.file} und erstelle einen sauberen Commit/PR.`;
+    actions.push(createSeedingAction(clusterId, 'cluster', clusterLabel, clusterPromptText));
   } else if (countryCode === 'DE') {
-    actions.push(
-      'DE-Social-Cluster prüfen: prompts/update_socials_nord_ost.txt, _west.txt und _sued.txt auf regionale Lücken prüfen.',
-    );
+    const clusterId = 'DE-CLUSTER';
+    const clusterLabel =
+      'DE-Social-Cluster prüfen: prompts/update_socials_nord_ost.txt, _west.txt und _sued.txt auf regionale Lücken prüfen.';
+    const clusterPromptText = `[${clusterId}] Prüfe im Repo donkuleone/wcshannover die DE-Social-Cluster-Prompts (prompts/update_socials_nord_ost.txt, prompts/update_socials_west.txt, prompts/update_socials_sued.txt) auf regionale Lücken in Deutschland${
+      focusCities ? ` (u. a. ${focusCities})` : ''
+    } und ergänze fehlende lokale WCS-Communities als Suchziele.`;
+    actions.push(createSeedingAction(clusterId, 'cluster', clusterLabel, clusterPromptText));
   }
 
   if (breakdown.wsdcEvents > 0 || breakdown.proEvents > 0) {
-    actions.push(
-      `Veranstalter der bestehenden WSDC-/Pro-Events in ${countryName} abklopfen: Deren Websites und Social-Media-Kanäle verweisen fast immer auf lokale wöchentliche oder monatliche Socials.`,
-    );
+    const orgsId = `${countryCode}-ORGS`;
+    const orgsLabel = `Veranstalter der bestehenden WSDC-/Pro-Events in ${countryName} abklopfen: Deren Websites und Social-Media-Kanäle verweisen fast immer auf lokale wöchentliche oder monatliche Socials.`;
+    const orgsPrompt = `[${orgsId}] Prüfe im Repo donkuleone/wcshannover die Veranstalter der bereits erfassten WSDC-/Pro-Events in ${countryName} (aus public/data/events.json) auf regelmäßige lokale WCS-Socials (Websites, Social Media). Lies prompts/sheet_rules.md, trage verifizierte offene Socials direkt ins Google Sheet „WCS Region Hannover Events“ (Tab Events) ein und protokolliere den Lauf im SyncLog.`;
+    actions.push(createSeedingAction(orgsId, 'orgs', orgsLabel, orgsPrompt));
   }
 
   return {
@@ -333,15 +414,24 @@ export function buildMissingCountrySeedingRecommendation(
   const cluster = EU_CLUSTER_PROMPTS[countryCode] ?? null;
   const hubs = EU_COUNTRY_HUBS[countryCode] || `die Hauptstadt von ${countryName}`;
 
-  const actions: string[] = [
-    `Kurz-Check auf aktive WCS-Szene: Gezielt nach „West Coast Swing ${hubs}“ (Websites, Facebook-Gruppen, Instagram) suchen.`,
-    `Bei Treffern Erstbefüllung über prompts/update_socials_bundesland.txt für ${countryName} (${hubs}) durchführen.`,
+  const checkId = `${countryCode}-CHECK`;
+  const checkLabel = `Kurz-Check auf aktive WCS-Szene: Gezielt nach „West Coast Swing ${hubs}“ (Websites, Facebook-Gruppen, Instagram) suchen.`;
+  const checkPrompt = `[${checkId}] Prüfe im Repo donkuleone/wcshannover per Web-Recherche, ob es in ${countryName} (insbesondere ${hubs}) eine aktive West-Coast-Swing-Szene (Websites, Facebook-Gruppen, Instagram, Tanzschulen) gibt. Fasse das Ergebnis kurz zusammen und trage verifizierte offene Socials gemäß prompts/sheet_rules.md direkt ins Google Sheet „WCS Region Hannover Events“ ein.`;
+
+  const seedId = `${countryCode}-SEED`;
+  const seedLabel = `Bei Treffern Erstbefüllung über prompts/update_socials_bundesland.txt für ${countryName} (${hubs}) durchführen.`;
+  const seedPrompt = `[${seedId}] Führe im Repo donkuleone/wcshannover eine Erstbefüllung für ${countryName} (${hubs}) durch. Lies prompts/sheet_rules.md und prompts/update_socials_bundesland.txt, recherchiere offene WCS-Socials, trage verifizierte Treffer direkt ins Google Sheet „WCS Region Hannover Events“ (Tab Events) ein und protokolliere den Lauf im SyncLog.`;
+
+  const actions: SeedingAction[] = [
+    createSeedingAction(checkId, 'check', checkLabel, checkPrompt),
+    createSeedingAction(seedId, 'seed', seedLabel, seedPrompt),
   ];
 
   if (cluster) {
-    actions.push(
-      `Dauerhafte Pflege absichern: Prüfen, ob ${countryName} im wöchentlichen Cluster-Prompt ${cluster.file} (${cluster.schedule}) bereits als Suchziel enthalten ist.`,
-    );
+    const clusterId = `${countryCode}-CLUSTER`;
+    const clusterLabel = `Dauerhafte Pflege absichern: Prüfen, ob ${countryName} im wöchentlichen Cluster-Prompt ${cluster.file} (${cluster.schedule}) bereits als Suchziel enthalten ist.`;
+    const clusterPromptText = `[${clusterId}] Prüfe im Repo donkuleone/wcshannover, ob ${countryName} (${hubs}) im wöchentlichen Cluster-Prompt ${cluster.file} (${cluster.schedule}) bereits als Suchziel enthalten ist, und ergänze fehlende lokale WCS-Communities oder Städte dort sauber.`;
+    actions.push(createSeedingAction(clusterId, 'cluster', clusterLabel, clusterPromptText));
   }
 
   return {
@@ -610,7 +700,10 @@ export function formatStatsPlainTextReport(
   lines.push('SEEDING-RADAR (EUROPA):');
   if (stats.euCountriesWithoutSocials.length > 0) {
     const list = stats.euCountriesWithoutSocials
-      .map((c) => `${c.countryName} (${c.wsdcEvents} WSDC, ${c.proEvents} Pro, ${c.total} ges.)`)
+      .map((c) => {
+        const primaryId = c.seedingRecommendation?.actions[0]?.id;
+        return `${c.countryName} (${c.wsdcEvents} WSDC, ${c.proEvents} Pro, ${c.total} ges.)${primaryId ? ` [${primaryId}]` : ''}`;
+      })
       .join(' · ');
     lines.push(`• Mit Events, aber 0 Socials (${stats.euCountriesWithoutSocials.length}): ${list}`);
   } else {
@@ -619,14 +712,29 @@ export function formatStatsPlainTextReport(
 
   if (stats.euCountriesLowSocials.length > 0) {
     const list = stats.euCountriesLowSocials
-      .map((c) => `${c.countryName} (${c.socialsTotal} Social${c.socialsTotal === 1 ? '' : 's'})`)
+      .map((c) => {
+        const primaryId = c.seedingRecommendation?.actions[0]?.id;
+        return `${c.countryName} (${c.socialsTotal} Social${c.socialsTotal === 1 ? '' : 's'})${primaryId ? ` [${primaryId}]` : ''}`;
+      })
       .join(' · ');
     lines.push(`• Wenige Socials (1–2) (${stats.euCountriesLowSocials.length}): ${list}`);
   }
 
   if (stats.missingEuCountries.length > 0) {
-    const list = stats.missingEuCountries.map((c) => c.countryName).join(', ');
+    const list = stats.missingEuCountries
+      .map((c) => {
+        const primaryId = c.seedingRecommendation.actions[0]?.id;
+        return `${c.countryName}${primaryId ? ` [${primaryId}]` : ''}`;
+      })
+      .join(', ');
     lines.push(`• Noch 0 Events in Europa (${stats.missingEuCountries.length}): ${list}`);
+  }
+  const topIds = [
+    ...stats.euCountriesWithoutSocials.slice(0, 3).map((c) => c.seedingRecommendation?.actions[0]?.id),
+    ...stats.euCountriesLowSocials.slice(0, 2).map((c) => c.seedingRecommendation?.actions[0]?.id),
+  ].filter(Boolean);
+  if (topIds.length > 0) {
+    lines.push(`• Schnellstart im Antigravity-Chat: „Führe ${topIds.slice(0, 3).join(', ')} aus“ (alle Details & Copy-Buttons unter ${statsUrl})`);
   }
   lines.push('');
 

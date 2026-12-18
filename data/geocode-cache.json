@@ -11,6 +11,12 @@
     "query": "Am alten Markt 14, 22926 Ahrensburg",
     "updatedAt": "2026-12-15"
   },
+  "amsterdam|baila bel air, anthony fokkerweg 3, amsterdam": {
+    "lat": 52.344829,
+    "lng": 4.842582,
+    "query": "Anthony Fokkerweg 3, Amsterdam",
+    "updatedAt": "2026-12-18"
+  },
   "ashfield|polish club ashfield, ashfield, nsw (australien)": {
     "lat": -33.89054,
     "lng": 151.126903,
@@ -137,6 +143,18 @@
     "query": "Universitätsstraße 25, 33615 Bielefeld",
     "updatedAt": "2026-12-15"
   },
+  "bochum|discofox & more, alte wittener straße 22, 44803 bochum": {
+    "lat": 51.469803,
+    "lng": 7.268652,
+    "query": "Alte Wittener Straße 22, 44803 Bochum",
+    "updatedAt": "2026-12-18"
+  },
+  "bochum|tanzlocation phönix, hattinger straße 821 (eingang & parkplatz: am poter), 44879 bochum-linden": {
+    "lat": 51.427007,
+    "lng": 7.162517,
+    "query": "Hattinger Straße 821, 44879 Bochum-Linden",
+    "updatedAt": "2026-12-18"
+  },
   "bonn|tanzhaus bonn, belderberg 24, 53111 bonn": {
     "lat": 50.735382,
     "lng": 7.10489,
@@ -227,6 +245,36 @@
     "query": "1000 Bruxelles, Brüssel (BE)",
     "updatedAt": "2026-12-15"
   },
+  "budapest|everydance táncstúdió, nándorfejérvári út 40/a, 1116 budapest": {
+    "lat": 47.460439,
+    "lng": 19.045785,
+    "query": "Nándorfejérvári út 40/A, 1116 Budapest",
+    "updatedAt": "2026-12-18"
+  },
+  "budapest|hotel bara, hegyalja út 34-36, 1118 budapest": {
+    "lat": 47.487857,
+    "lng": 19.029776,
+    "query": "Hegyalja út 34, 1118 Budapest",
+    "updatedAt": "2026-12-18"
+  },
+  "budapest|hölgyválasz stúdió, paulay ede u. 41, 1061 budapest": {
+    "lat": 47.501931,
+    "lng": 19.060038,
+    "query": "Paulay Ede u. 41, 1061 Budapest",
+    "updatedAt": "2026-12-18"
+  },
+  "budapest|mta irodaház (goldance), etele út 59-61, 1119 budapest": {
+    "lat": 47.464464,
+    "lng": 19.029515,
+    "query": "Etele út 59, 1119 Budapest",
+    "updatedAt": "2026-12-18"
+  },
+  "budapest|szent gellért sportcsarnok, villányi út 5-7, 1114 budapest": {
+    "lat": 47.478901,
+    "lng": 19.04525,
+    "query": "Villányi út 5, 1114 Budapest",
+    "updatedAt": "2026-12-18"
+  },
   "burbank|burbank, california (usa)": {
     "lat": 34.154144,
     "lng": -118.33728,
@@ -287,6 +335,12 @@
     "query": "OMNI Dallas, Dallas, TX, Dallas (US)",
     "updatedAt": "2026-12-17"
   },
+  "denhaag|dancehague, daendelsstraat 57, 2595 xt den haag": {
+    "lat": 52.078639,
+    "lng": 4.333844,
+    "query": "Daendelsstraat 57, 2595 XT Den Haag, Den Haag (NL)",
+    "updatedAt": "2026-12-18"
+  },
   "denver|doubletree by hilton hotel denver, denver, co (usa)": {
     "lat": 39.763,
     "lng": -104.90431,
@@ -305,11 +359,23 @@
     "query": "Dresdner Straße 47, 01156 Dresden",
     "updatedAt": "2026-12-16"
   },
+  "dresden|tanzschule fischer (felsenkeller), am eiswurmlager 1, 01189 dresden": {
+    "lat": 51.022468,
+    "lng": 13.700502,
+    "query": "Am Eiswurmlager 1, 01189 Dresden",
+    "updatedAt": "2026-12-18"
+  },
   "duesseldorf|boston-club e.v. düsseldorf, vennhauser allee 135, 40627 düsseldorf": {
     "lat": 51.205301,
     "lng": 6.856152,
     "query": "Vennhauser Allee 135, 40627 Düsseldorf",
     "updatedAt": "2026-12-15"
+  },
+  "duesseldorf|tanzschule dresen, duisburger straße 93–95, 40479 düsseldorf": {
+    "lat": 51.233197,
+    "lng": 6.784582,
+    "query": "Duisburger Straße 93, 40479 Düsseldorf",
+    "updatedAt": "2026-12-18"
   },
   "duesseldorf|tanzschule dresen, duisburger straße 95, 40479 düsseldorf": {
     "lat": 51.233111,
@@ -329,11 +395,23 @@
     "query": "Edinburgh",
     "updatedAt": "2026-12-14"
   },
+  "eindhoven|apparatenfabriek (strijp-s), torenallee 30, 5617 bd eindhoven": {
+    "lat": 51.446874,
+    "lng": 5.457086,
+    "query": "Torenallee 30, 5617 BD Eindhoven, Eindhoven (NL)",
+    "updatedAt": "2026-12-18"
+  },
   "etobicoke|sheraton toronto airport hotel & conference centre, etobicoke, ontario (kanada)": {
     "lat": null,
     "lng": null,
     "query": "Sheraton Toronto Airport Hotel & Conference Centre, Etobicoke, Ontario, Etobicoke (CA)",
     "updatedAt": "2026-12-17"
+  },
+  "frankfurt|tanzschule frankfurt tanzt, reuterweg 16, 60323 frankfurt am main": {
+    "lat": 50.117517,
+    "lng": 8.671282,
+    "query": "Reuterweg 16, 60323 Frankfurt am Main",
+    "updatedAt": "2026-12-18"
   },
   "freiburg|ballhaus freiburg, leo-wohleb-str. 1, 79098 freiburg im breisgau": {
     "lat": 47.989859,
@@ -346,6 +424,12 @@
     "lng": 7.82774,
     "query": "Ensisheimer Straße 8, 79110 Freiburg im Breisgau",
     "updatedAt": "2026-12-15"
+  },
+  "freiburg|time west coast swing, neunlindenstraße 30a, 79106 freiburg im breisgau": {
+    "lat": 48.012228,
+    "lng": 7.843954,
+    "query": "Neunlindenstraße 30A, 79106 Freiburg im Breisgau",
+    "updatedAt": "2026-12-18"
   },
   "garbsen|tanzcentrum kressler, havelser straße 3, 30823 garbsen": {
     "lat": 52.425898,
@@ -515,6 +599,12 @@
     "query": "Lilienthalstraße 2, 30179 Hannover",
     "updatedAt": "2026-12-16"
   },
+  "helsinki|avec dance club, sturenkatu 27, 00510 helsinki": {
+    "lat": 60.193799,
+    "lng": 24.95598,
+    "query": "Sturenkatu 27, 00510 Helsinki",
+    "updatedAt": "2026-12-18"
+  },
   "herndon|tba, herndon, va (usa)": {
     "lat": null,
     "lng": null,
@@ -587,6 +677,12 @@
     "query": "Salierring 33, 50677 Köln",
     "updatedAt": "2026-12-15"
   },
+  "koeln|tor 28, machabäerstraße 28, 50668 köln": {
+    "lat": 50.946253,
+    "lng": 6.958146,
+    "query": "Tor 28, Machabäerstraße 28, 50668 Köln",
+    "updatedAt": "2026-12-18"
+  },
   "koeln|tor28, machabäerstraße 28, 50668 köln": {
     "lat": null,
     "lng": null,
@@ -617,11 +713,53 @@
     "query": "Holiday Inn Express & Suites: Latham, Latham, NY, Latham (US)",
     "updatedAt": "2026-12-17"
   },
+  "leeuwarden|k&b business center, ouddeelstraat 7a, 8936 az leeuwarden": {
+    "lat": null,
+    "lng": null,
+    "query": "Ouddeelstraat 7A, 8936 AZ Leeuwarden, Leeuwarden (NL)",
+    "updatedAt": "2026-12-18"
+  },
+  "leipzig|tanzschule traumtänzer, windmühlenstraße 24, 04107 leipzig": {
+    "lat": 51.331634,
+    "lng": 12.37884,
+    "query": "Windmühlenstraße 24, 04107 Leipzig",
+    "updatedAt": "2026-12-18"
+  },
   "leppavirta|sport & spa hotel vesileppis, vokkolantie 1, 79100 leppävirta (finnland)": {
     "lat": 62.488315,
     "lng": 27.777111,
     "query": "Vokkolantie 1, 79100 Leppävirta",
     "updatedAt": "2026-12-15"
+  },
+  "lissabon|jazzy dance studios santos, av. brasília 254, 1200-109 lissabon": {
+    "lat": 38.705976,
+    "lng": -9.152525,
+    "query": "Av. Brasília 254, 1200 Lissabon, Lissabon (PT)",
+    "updatedAt": "2026-12-18"
+  },
+  "lissabon|rua serpa pinto 19, chiado, lissabon": {
+    "lat": 38.709886,
+    "lng": -9.141518,
+    "query": "Rua Serpa Pinto 19, Chiado, Lissabon, Lissabon (PT)",
+    "updatedAt": "2026-12-18"
+  },
+  "lissabon|time out market lisboa, av. 24 de julho 49, lissabon": {
+    "lat": 38.706994,
+    "lng": -9.145693,
+    "query": "Av. 24 de Julho 49, Lissabon, Lissabon (PT)",
+    "updatedAt": "2026-12-18"
+  },
+  "london|christ church united reformed church, chase side, enfield, en2 6nj": {
+    "lat": 51.658752,
+    "lng": -0.088148,
+    "query": "EN2 6NJ, London",
+    "updatedAt": "2026-12-18"
+  },
+  "london|dragon hall, 17 stukeley street, holborn, london wc2b 5lt": {
+    "lat": 51.516497,
+    "lng": -0.122707,
+    "query": "17 Stukeley Street, Holborn, London WC2B 5LT",
+    "updatedAt": "2026-12-18"
   },
   "louisville|crown plaza hotel louisville, louisville, kentucky (usa)": {
     "lat": null,
@@ -634,6 +772,36 @@
     "lng": 10.458426,
     "query": "August-Horch-Straße 17, 21337 Lüneburg",
     "updatedAt": "2026-12-15"
+  },
+  "madrid|círculo de baile, plaza del conde del valle de súchil 3, madrid": {
+    "lat": 40.432135,
+    "lng": -3.707264,
+    "query": "Plaza del Conde del Valle de Súchil 3, Madrid",
+    "updatedAt": "2026-12-18"
+  },
+  "madrid|escuela de baile madrid 47, c/ jorge juan 127, madrid": {
+    "lat": null,
+    "lng": null,
+    "query": "Escuela de baile Madrid 47, C/ Jorge Juan 127, Madrid",
+    "updatedAt": "2026-12-18"
+  },
+  "madrid|farándula swing club, c/ maría teresa sáenz de heredia 44, 28030 madrid": {
+    "lat": 40.425526,
+    "lng": -3.650753,
+    "query": "C/ María Teresa Sáenz de Heredia 44, 28030 Madrid",
+    "updatedAt": "2026-12-18"
+  },
+  "madrid|rldance, calle de la magdalena 7, madrid": {
+    "lat": 40.412435,
+    "lng": -3.702297,
+    "query": "Calle de la Magdalena 7, Madrid",
+    "updatedAt": "2026-12-18"
+  },
+  "mailand|scuola yamambò, via bisceglie 74, 20152 milano": {
+    "lat": 45.452151,
+    "lng": 9.117285,
+    "query": "Via Bisceglie 74, 20152 Milano",
+    "updatedAt": "2026-12-18"
   },
   "malvern|malvern town hall, malvern, victoria (australien)": {
     "lat": -37.856287,
@@ -677,11 +845,23 @@
     "query": "Gneisenaustraße 16, 80992 München",
     "updatedAt": "2026-12-15"
   },
+  "muenchen|kizztalk dance academy (arnulfstraße 195, bauteil 4, 5. og, 80634 münchen)": {
+    "lat": 48.124708,
+    "lng": 11.537275,
+    "query": "Kizztalk Dance Academy, München",
+    "updatedAt": "2026-12-18"
+  },
   "muenchen|tanzsportclub savoy münchen e.v., neumarkter straße 71, 81673 münchen": {
     "lat": 48.132895,
     "lng": 11.623948,
     "query": "Neumarkter Straße 71, 81673 München",
     "updatedAt": "2026-12-15"
+  },
+  "muenchen|vereinsheim boogie-bären münchen (ug), gneisenaustr. 16, 80992 münchen": {
+    "lat": 48.178506,
+    "lng": 11.531816,
+    "query": "Gneisenaustr. 16, 80992 München",
+    "updatedAt": "2026-12-18"
   },
   "muenster|mensa am ring, domagkstraße 61, 48149 münster": {
     "lat": 51.965515,
@@ -736,6 +916,12 @@
     "lng": null,
     "query": "Danznik Studios, New York, NY, New York (US)",
     "updatedAt": "2026-12-17"
+  },
+  "nijmegen|salsa tipica, de kolk 16, 6541 av nijmegen": {
+    "lat": 51.855754,
+    "lng": 5.838247,
+    "query": "De Kolk 16, 6541 AV Nijmegen, Nijmegen (NL)",
+    "updatedAt": "2026-12-18"
   },
   "nuernberg|myeventworld, klingenhofstraße 40, 90411 nürnberg": {
     "lat": 49.475765,
@@ -797,6 +983,12 @@
     "query": "Neuhäuser Straße 28, 33102 Paderborn",
     "updatedAt": "2026-12-15"
   },
+  "paris|temple du swing, 32 bd de vaugirard, 75015 paris": {
+    "lat": 48.841425,
+    "lng": 2.31755,
+    "query": "32 Bd de Vaugirard, 75015 Paris",
+    "updatedAt": "2026-12-18"
+  },
   "peterhof|new peterhof hotel, peterhof, st. petersburg (russland)": {
     "lat": 59.879304,
     "lng": 29.910353,
@@ -826,6 +1018,18 @@
     "lng": null,
     "query": "Embassy Suites by Hilton Portland Airport, Portland, OR, Portland (US)",
     "updatedAt": "2026-12-17"
+  },
+  "posen|west coast swing dance studio, os. oświecenia 59, poznań": {
+    "lat": 52.39006,
+    "lng": 16.958507,
+    "query": "os. Oświecenia 59, Poznań, Posen / Poznań (PL)",
+    "updatedAt": "2026-12-18"
+  },
+  "prag|top dance prague, štorchova 1555/5, 180 00 praha 8": {
+    "lat": 50.103987,
+    "lng": 14.46432,
+    "query": "Štorchova 1555, 180 00 Praha 8, Prag (CZ)",
+    "updatedAt": "2026-12-18"
   },
   "raleigh|hilton raleigh north hills, raleigh, north carolina (usa)": {
     "lat": 35.830043,
@@ -971,11 +1175,23 @@
     "query": "Renaissance hotel, St. Louis, Mo, St. Louis (US)",
     "updatedAt": "2026-12-17"
   },
+  "stockholm|epic studios, rökerigatan 21, 121 62 johanneshov, stockholm": {
+    "lat": 59.291222,
+    "lng": 18.082021,
+    "query": "Rökerigatan 21, 121 62 Johanneshov, Stockholm",
+    "updatedAt": "2026-12-18"
+  },
   "stpetersburg|azimut city hotel, st.petersburg, st. petersburg (russland)": {
     "lat": null,
     "lng": null,
     "query": "Azimut City Hotel, St.Petersburg, St. Petersburg, St.Petersburg (RU)",
     "updatedAt": "2026-12-17"
+  },
+  "stuttgart|tanzloft stuttgart, leuschnerstraße 36, 70176 stuttgart": {
+    "lat": 48.776601,
+    "lng": 9.165227,
+    "query": "Leuschnerstraße 36, 70176 Stuttgart",
+    "updatedAt": "2026-12-18"
   },
   "surfersparadise|mantra on view surfers paradise, surfers paradise, queensland (australien)": {
     "lat": -27.998118,
@@ -1019,6 +1235,18 @@
     "query": "Neue Straße 103, 89073 Ulm",
     "updatedAt": "2026-12-16"
   },
+  "uppsala|udc arken, skomakargatan 2, sala backe, uppsala": {
+    "lat": 59.870679,
+    "lng": 17.66832,
+    "query": "Skomakargatan 2, Sala backe, Uppsala, Uppsala (SE)",
+    "updatedAt": "2026-12-18"
+  },
+  "veghel|dans & zalencentrum van de burgt, prins willem alexander sportpark 5, 5461 xl veghel": {
+    "lat": 51.626184,
+    "lng": 5.5405,
+    "query": "Prins Willem Alexander Sportpark 5, 5461 XL Veghel, Veghel (NL)",
+    "updatedAt": "2026-12-18"
+  },
   "warsaw|the westin warsaw hotel (warschau, polen)": {
     "lat": 52.235276,
     "lng": 20.996573,
@@ -1042,6 +1270,18 @@
     "lng": null,
     "query": "Ramada Inn Windsor Locks, CT, Windsor Locks, Connecticut, Windsor Locks (US)",
     "updatedAt": "2026-12-17"
+  },
+  "winssen|de arend, notaris stephanus roesstraat 28, 6645 aj winssen": {
+    "lat": 51.883228,
+    "lng": 5.70871,
+    "query": "Notaris Stephanus Roesstraat 28, 6645 AJ Winssen, Winssen (NL)",
+    "updatedAt": "2026-12-18"
+  },
+  "winterthur|archbar, archstrasse 2, 8400 winterthur": {
+    "lat": 47.498533,
+    "lng": 8.72352,
+    "query": "Archstrasse 2, 8400 Winterthur, Winterthur (CH)",
+    "updatedAt": "2026-12-18"
   },
   "woburn|crowne plaza woburn, woburn, ma (usa)": {
     "lat": 42.497351,

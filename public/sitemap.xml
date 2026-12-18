@@ -49,6 +49,24 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/netzwerk/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2026-12-18-goldance-wcs-buli-etele-ut-budapest-1kfypn/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2026-12-18-swingting-holborn-london-1ji8vu/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/2026-12-18-swiss-open-wcs-wsdc-trial-event-genf-mphuzu/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
@@ -67,13 +85,67 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.wcs-hannover.de/events/2026-12-19-wcs-den-haag-social-dancing-party-den-haag-nl-lxs8ky/</loc>
+    <loc>https://www.wcs-hannover.de/events/2026-12-19-let-s-dance-gala-edition-nijmegen-nl-15spyn/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2026-12-19-pottswing-dezember-bochum-zbd57d/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2026-12-19-soiree-wcs-speciale-noel-paris-1hijl9/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2026-12-19-wcs-christmas-party-night-xxl-duesseldorf-e6yk57/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2026-12-19-wcs-den-haag-potluck-x-mas-dancing-party-den-haag-nl-1yvgqv/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2026-12-19-wcs-karacsonyi-gala-2026-budapest-dk8x2b/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2026-12-19-wcs-milano-serata-social-mailand-it-14enf6/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2026-12-19-wcs-party-dresden-mjfn2i/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.wcs-hannover.de/events/2026-12-19-west-coast-swing-party-berlin-xgy62u/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2026-12-20-goldance-karacsonyi-gala-tequila-gold-party-wcs-budapest-s3oyyy/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2026-12-20-time-wcs-tanztee-freie-uebungszeit-freiburg-s2gp2x/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -97,7 +169,31 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/2026-12-22-wcs-prague-dienstags-party-prag-cz-t40xlp/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2026-12-23-elokaracsonyi-midibuli-a-hoelgyvalaszban-budapest-1xrmi9/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/2026-12-23-wcs-party-x-mas-edition-rapperswil-ch-1oxoy2/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2026-12-25-christmas-dance-party-3-raum-party-mit-wcs-floor-stuttgart-15osjc/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2026-12-26-west-coast-swing-party-3x3-madness-muenchen-mav96t/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -109,13 +205,49 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/2026-12-27-ams2dance-christmas-new-year-social-amsterdam-xbjoy9/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2026-12-27-chill-swing-buli-ferivel-budapest-1r44fy/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2026-12-27-matinee-social-leeuwarden-leeuwarden-nl-1t98gg/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2026-12-27-tardeo-navideno-wcs-im-farandula-swing-club-madrid-185ka8/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/2026-12-30-swingvester-wsdc-registry-event-wels-42bq81/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.65</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/2026-12-31-new-year-swing-2026-szilveszteri-beach-party-budapest-10hwml/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/2026-12-31-silvesterparty-white-gold-night-mit-west-coast-s-braunschweig-8ynz8t/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2026-12-31-sylwester-2026-im-west-coast-swing-dance-studio-posen-poznan-pl-9kd4oj/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -127,7 +259,31 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/2027-01-02-we-cs-love-the-90-s-wcs-party-winssen-nl-1qx3fz/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-01-03-cologne-westie-brunch-social-koeln-1h2qf5/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-01-03-especial-reyes-socialito-wcs-workshops-madrid-5hvbf/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/2027-01-03-wcs-social-eindhoven-neujahrs-sonntag-eindhoven-nl-w0g2wz/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-01-05-wcs-party-at-chiado-with-free-taster-class-lissabon-pt-hunjkv/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -146,6 +302,12 @@
   </url>
   <url>
     <loc>https://www.wcs-hannover.de/events/2027-01-07-wcs-social-im-tanzbogen-donnerstag-wien-1jmvxd/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-01-08-social-veghel-van-de-burgt-veghel-nl-utalta/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -175,6 +337,12 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/2027-01-09-let-s-dance-new-years-edition-nijmegen-nl-1jownu/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/2027-01-09-open-house-tag-der-offenen-tuer-inkl-west-coast-braunschweig-12uoz1/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
@@ -187,7 +355,19 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/2027-01-09-wcs-den-haag-social-dancing-party-den-haag-nl-4xei3c/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/2027-01-09-wcs-party-im-sabor-latino-winterthur-ch-10rbhk/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-01-09-west-coast-swing-party-workshops-stuttgart-f962yo/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -241,6 +421,12 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/2027-01-12-chiado-free-open-wcs-practice-lissabon-pt-3gs0st/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/2027-01-12-kursstart-west-coast-swing-beginner-6-wochen-ahrensburg-14rj4w/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
@@ -259,7 +445,19 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/2027-01-13-dance-with-us-social-muenchen-14zoip/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/2027-01-13-wcs-level-3-einstiegstermin-garbsen-15z0sw/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-01-14-ams2dance-wcs-open-practice-donnerstag-amsterdam-1m0eg6/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -301,7 +499,25 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/2027-01-15-avec-social-fridays-wcs-room-helsinki-1h1yyb/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/2027-01-15-kursstart-west-coast-swing-level-1-bremen-186ijj/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-01-15-wanna-dance-wcs-workshop-socialdans-stockholm-k20gpi/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-01-15-wcs-party-no-mercado-lissabon-pt-1l3o67/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -337,13 +553,55 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/2027-01-16-los-saraos-west-coast-swing-madrid-1ytm2t/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-01-16-social-dance-night-leeuwarden-leeuwarden-nl-2ahvn1/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-01-16-west-coast-swing-party-3-samstag-leipzig-1tebth/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-01-17-ams2dance-2nd-anniversary-social-amsterdam-2badqe/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/2027-01-17-kursstart-west-coast-swing-level-2-bielefeld-1foh6s/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/2027-01-17-les-dimanches-j-nj-le-defi-du-temple-paris-nmuz4h/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/2027-01-17-wcs-level-2-einstiegstermin-neustadt-a-rbge-86sa87/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-01-17-wcs-party-at-jazzy-santos-lissabon-pt-1p2sg7/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-01-17-wcs-social-eindhoven-sonntag-eindhoven-nl-1osxo7/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -386,6 +644,12 @@
   </url>
   <url>
     <loc>https://www.wcs-hannover.de/events/2027-01-22-chaos-swing-festival-2027-dresden-myajw6/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-01-22-wcs-offenes-training-bochum-1lbkeo/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -463,13 +727,43 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/2027-01-30-enfield-westie-party-london-1d3l66/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/2027-01-30-saturday-swing-westiefeld-bielefeld-11f0hu/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/2027-01-30-social-dance-night-leeuwarden-leeuwarden-nl-1so84c/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-01-30-vewcs-loerdagssocial-uppsala-se-2p738v/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-01-30-wcs-workshops-social-bei-rldance-madrid-17pl5i/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/2027-01-30-westie-beat-party-basel-13cv2u/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-01-31-ams2dance-sunday-social-dancing-party-amsterdam-8ioz16/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -499,10 +793,22 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/2027-02-03-vewcs-socialdans-am-mittwoch-uppsala-se-1eybda/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/2027-02-04-swingtzerland-wsdc-registry-event-zuerich-a34i5o/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-02-04-west-coast-swing-party-frankfurt-8q0mrd/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.wcs-hannover.de/events/2027-02-05-ball-des-hochschulsports-muenster-inkl-wcs-works-fwzyha/</loc>
@@ -518,6 +824,12 @@
   </url>
   <url>
     <loc>https://www.wcs-hannover.de/events/2027-02-06-berlin-loves-wcs-social-open-class-148xa5/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-02-06-cologne-westie-brunch-social-koeln-1knumv/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -547,6 +859,12 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/2027-02-08-westie-bash-in-der-archbar-winterthur-ch-1m4qdp/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/2027-02-09-euro-dance-festival-wsdc-registry-event-rust-kq60j5/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
@@ -566,6 +884,18 @@
   </url>
   <url>
     <loc>https://www.wcs-hannover.de/events/2027-02-13-kursstart-west-coast-swing-level-2-4-termine-bremen-45cusy/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-02-13-leiden-oegstgeest-wcs-social-oegstgeest-nl-1agz19/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-02-13-los-saraos-west-coast-swing-madrid-16aadx/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -601,6 +931,12 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/2027-02-17-wcs-party-im-club-silbando-zuerich-10ky44/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/2027-02-19-carnival-swing-2027-koeln-1gsk8p/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
@@ -620,6 +956,12 @@
   </url>
   <url>
     <loc>https://www.wcs-hannover.de/events/2027-02-19-kursstart-west-coast-swing-paare-anfaengerkurs-hildesheim-ohq8l2/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-02-20-wcs-dance-practice-kreuzlingen-ch-evmh2h/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -733,7 +1075,19 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/2027-03-07-les-dimanches-j-nj-debutant-intermediaire-paris-1jsks3/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/2027-03-07-west-coast-swing-mit-vorkenntnissen-bad-driburg-svd8tl/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-03-12-wcs-party-im-club-silbando-zuerich-1o3w61/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -745,7 +1099,25 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/2027-03-13-los-saraos-west-coast-swing-madrid-lokt3c/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-03-13-west-coast-swing-party-duisburg-s6uds8/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/2027-03-13-west-coast-swing-trainings-wochenende-mit-mejrem-bad-homburg-1lzbgq/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-03-16-wcs-party-im-club-silbando-zuerich-1ateh4/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -757,7 +1129,31 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/2027-03-20-enfield-westie-party-london-11ubln/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/2027-03-20-open-ballroom-special-west-coast-swing-party-ink-braunschweig-xnrnw3/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-03-20-social-utrecht-dutch-westie-academy-utrecht-nl-m5vd7x/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-03-21-cologne-westie-brunch-social-koeln-1o20cw/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-03-24-wcs-party-im-club-silbando-zuerich-1ia4yp/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -799,6 +1195,18 @@
     <priority>0.65</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/2027-04-09-wcs-party-im-club-silbando-zuerich-1x6vmy/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-04-10-enfield-westie-party-london-1g34h3/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/2027-04-11-kursstart-workshop-west-coast-swing-fortgeschrit-bremen-d4srr0/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
@@ -818,6 +1226,12 @@
   </url>
   <url>
     <loc>https://www.wcs-hannover.de/events/2027-04-13-kursstart-west-coast-swing-level-2-bielefeld-q3to9g/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-04-16-wcs-party-im-rhythmia-zuerich-1eqhdw/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -847,7 +1261,25 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/2027-04-17-los-saraos-west-coast-swing-madrid-1v2i3n/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/2027-04-17-uebungsabend-wcs-muenster-13xkde/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-04-18-les-dimanches-j-nj-inter-inter-avance-paris-1255zs/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-04-20-wcs-party-im-club-silbando-zuerich-zuyvu4/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -865,13 +1297,31 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/2027-04-24-wcs-party-im-club-silbando-zuerich-9qvvf8/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/2027-04-25-connecting-europe-workshops-mit-jerome-speck-muenchen-pbv2ig/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/2027-04-28-wcs-party-im-club-silbando-zuerich-wzp258/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/2027-05-03-west-coast-swing-basic-kursstart-wichtrup-muenst-muenster-ep9uvk/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-05-08-enfield-westie-party-london-1qjvvh/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -884,6 +1334,18 @@
   </url>
   <url>
     <loc>https://www.wcs-hannover.de/events/2027-05-14-swingmany-festival-west-coast-swing-2027-bad-homburg-hurqou/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-05-14-wcs-party-im-club-silbando-zuerich-ukgz5e/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-05-18-wcs-pa-danspaviljongen-uppsala-se-mwb5ns/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -919,6 +1381,24 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/2027-05-22-los-saraos-west-coast-swing-madrid-1t9wep/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-05-22-wcs-party-im-club-silbando-zuerich-ced85k/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-05-22-west-coast-swing-party-duisburg-1e9ykg/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/2027-05-23-kursstart-west-coast-swing-level-1-einsteiger-bielefeld-fk8dil/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
@@ -931,7 +1411,19 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/2027-05-25-wcs-party-im-club-silbando-zuerich-1p3qye/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/2027-05-28-tanznacht-last-friday-swing-hamburg-inb540/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-06-02-wcs-party-im-club-silbando-zuerich-3mnh4c/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -949,6 +1441,12 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/2027-06-06-les-dimanches-j-nj-profs-du-tds-paris-aclb3g/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/2027-06-07-west-coast-swing-basic-kursstart-wichtrup-muenst-muenster-lyald9/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
@@ -959,6 +1457,12 @@
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-06-11-wcs-party-im-club-silbando-zuerich-1hkuq1/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.wcs-hannover.de/events/2027-06-17-baroqueswing-wsdc-registry-event-ludwigsburg-1sydw4/</loc>
@@ -1189,10 +1693,40 @@
     <priority>0.65</priority>
   </url>
   <url>
-    <loc>https://www.wcs-hannover.de/events/2026-12-17-ams2dance-wcs-open-practice-donnerstag-amsterdam-xtsnts/</loc>
+    <loc>https://www.wcs-hannover.de/events/laufend-after-wcs-du-jeudi-paris-1j42nc/</loc>
     <lastmod>2026-12-18</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/laufend-after-wcs-du-mardi-paris-zi7nkt/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/laufend-argo-movement-open-practice-oslo-1mswo3/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/laufend-bwcs-sunday-socials-bruessel-be-qo86w5/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/laufend-main-coast-swing-social-wuerzburg-18wzm6/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/laufend-main-coast-swing-tea-dance-wuerzburg-121vli/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://www.wcs-hannover.de/events/laufend-mein-tanzstudio-west-coast-swing-party-hamburg-150q94/</loc>
@@ -1207,7 +1741,19 @@
     <priority>0.75</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/laufend-piatkowe-praktisy-westowe-breslau-wroc-aw-pl-sfj0j/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/laufend-sonntags-uebungsabend-inkl-west-coast-swing-hildesheim-af0hbh/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/laufend-super-secret-moves-tanzparty-nuernberg-bkim21/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
@@ -1237,6 +1783,18 @@
     <priority>0.75</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/laufend-wcs-open-practice-leipzig-pwuh5a/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/laufend-wcs-practice-evenings-on-fridays-bruessel-be-19lgu7/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/laufend-wcs-practice-lounge-mittwoch-braunschweig-110zh2/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
@@ -1255,6 +1813,12 @@
     <priority>0.75</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/laufend-weekly-social-night-koeln-knrs76/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/kurs-west-coast-swing-kurs-fuer-fortgeschrittene-hann-hannover-1g34ji/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
@@ -1268,6 +1832,12 @@
   </url>
   <url>
     <loc>https://www.wcs-hannover.de/events/kurs-west-coast-swing-a1-a2-hochschulsport-bielefeld-j7nhg3/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/laufend-west-coast-swing-abend-in-der-tanzbar-binningen-binningen-ch-15d8zn/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
@@ -1304,6 +1874,12 @@
   </url>
   <url>
     <loc>https://www.wcs-hannover.de/events/kurs-west-coast-swing-club-1-club-2-fortlaufend-hamburg-1buytm/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/laufend-west-coast-swing-dansekveld-trondheim-14zy1n/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
@@ -1393,7 +1969,25 @@
     <priority>0.75</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/laufend-west-coast-swing-party-1-freitag-leipzig-om1n8k/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/laufend-west-coast-swing-practice-time-stuttgart-mua2rs/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/laufend-west-coast-swing-social-bremen-11u3yd/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/laufend-west-coast-swing-social-night-duesseldorf-k23ztf/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>

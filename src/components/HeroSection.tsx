@@ -42,6 +42,7 @@ interface HeroSectionProps {
   onOpenWhatsAppModal?: () => void;
   onOpenBpmModal?: () => void;
   onOpenSubscribeModal?: () => void;
+  onShowLocalEvents?: (cityLabel?: string, radiusKm?: number) => void;
 }
 
 export function HeroSection({
@@ -52,6 +53,7 @@ export function HeroSection({
   onOpenWhatsAppModal,
   onOpenBpmModal,
   onOpenSubscribeModal,
+  onShowLocalEvents,
 }: HeroSectionProps) {
   const locale = getCurrentLocale();
   const isSugarPush = ACTIVE_BRAND.id === 'sugarpush';
@@ -640,11 +642,15 @@ export function HeroSection({
                       sugarPushBuckets.nearMeTotalCount > sugarPushBuckets.nearMe.length && (
                         <a
                           href="#veranstaltungen"
+                          onClick={() =>
+                            onShowLocalEvents?.(
+                              userLocation?.label,
+                              sugarPushBuckets.nearMeRadiusKm,
+                            )
+                          }
                           class="self-start text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
                         >
-                          {locale === 'en'
-                            ? `Showing ${sugarPushBuckets.nearMe.length} of ${sugarPushBuckets.nearMeTotalCount} within ${sugarPushBuckets.nearMeRadiusKm} km →`
-                            : `${sugarPushBuckets.nearMe.length} von ${sugarPushBuckets.nearMeTotalCount} im Umkreis von ${sugarPushBuckets.nearMeRadiusKm} km →`}
+                          {locale === 'en' ? 'All local events →' : 'Alle lokalen Events →'}
                         </a>
                       )}
 

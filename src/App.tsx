@@ -23,6 +23,7 @@ import { ACTIVE_BRAND } from './lib/config.ts';
 import { downloadEventsCsv } from './lib/csv.ts';
 import { formatDateDe } from './lib/events.ts';
 import { expandBoundedCoursesForList, isOverregionalProEvent } from './lib/filter.ts';
+import { normalizeKey } from './lib/geo.ts';
 import { getBcp47Locale, getCurrentLocale, getLocalizedRoute, t } from './lib/i18n.ts';
 import {
   DEFAULT_PLANNER_FILTER,
@@ -31,6 +32,7 @@ import {
   filterPlannerEvents,
   getPlannerCityOptions,
   getPlannerClubOptions,
+  getPlannerHomeCityOptions,
   readPlannerFilterFromSearch,
   resolveHomeCityCoords,
   toLegacyMapFilterState,
@@ -368,6 +370,19 @@ export function App() {
           onOpenWhatsAppModal={() => setWhatsAppModalOpen(true)}
           onOpenBpmModal={() => setBpmModalOpen(true)}
           onOpenSubscribeModal={() => setSubscribeModalOpen(true)}
+          onShowLocalEvents={(cityLabel, radiusKm) => {
+            const targetKey = normalizeKey(cityLabel || '');
+            const options = getPlannerHomeCityOptions(events);
+            const matched = targetKey ? options.find((opt) => opt.key === targetKey) : undefined;
+            setFilterState({
+              ...DEFAULT_PLANNER_FILTER,
+              homeCity: matched ? matched.key : filterState.homeCity,
+              regionalScope: 'all',
+              proScope: 'de',
+              wsdcScope: 'all',
+              maxRadius: radiusKm ?? 200,
+            });
+          }}
         />
 
         {/* VERANSTALTUNGEN: Kopfzeile + Hinweisbox + einheitliche Filterleiste + 2-Spalten-Layout */}

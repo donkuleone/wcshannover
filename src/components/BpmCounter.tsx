@@ -218,7 +218,7 @@ export function BpmCounter({
   const isStandalone = variant === 'standalone';
 
   return (
-    <div class="space-y-4">
+    <div class={isStandalone ? 'space-y-3 sm:space-y-4' : 'space-y-4'}>
       <button
         type="button"
         id="bpm-tap-pad"
@@ -227,8 +227,10 @@ export function BpmCounter({
           registerTap('Touch/Maus');
         }}
         class={`bpm-tap-pad w-full ${
-          isStandalone ? 'min-h-[280px] sm:min-h-[340px]' : 'min-h-[250px] sm:min-h-[270px]'
-        } rounded-3xl bg-gradient-to-br from-wcsNavy-100 via-wcsNavy-50 to-wcsPink-50/55 dark:from-wcsNavy-900 dark:via-wcsNavy-950 dark:to-wcsNavy-900 border-2 border-wcsPink-500/40 hover:border-wcsPink-500 shadow-inner flex flex-col items-center justify-center gap-3 p-6 text-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-wcsPink-500/60 ${
+          isStandalone
+            ? 'min-h-[220px] sm:min-h-[260px] lg:min-h-[280px] gap-2 sm:gap-3 p-4 sm:p-6'
+            : 'min-h-[250px] sm:min-h-[270px] gap-3 p-6'
+        } rounded-3xl bg-gradient-to-br from-wcsNavy-100 via-wcsNavy-50 to-wcsPink-50/55 dark:from-wcsNavy-900 dark:via-wcsNavy-950 dark:to-wcsNavy-900 border-2 border-wcsPink-500/40 hover:border-wcsPink-500 shadow-inner flex flex-col items-center justify-center text-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-wcsPink-500/60 ${
           pulsing ? 'bpm-tap-pulse' : ''
         }`}
       >
@@ -240,7 +242,7 @@ export function BpmCounter({
           <span
             id="bpm-value-display"
             class={`${
-              isStandalone ? 'text-8xl sm:text-9xl' : 'text-7xl sm:text-8xl'
+              isStandalone ? 'text-7xl sm:text-8xl lg:text-9xl' : 'text-7xl sm:text-8xl'
             } font-extrabold tracking-tight text-wcsNavy-900 dark:text-white tabular-nums leading-none`}
           >
             {bpm !== null ? bpm : '--'}
@@ -270,10 +272,10 @@ export function BpmCounter({
         </span>
       </button>
 
-      <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+      <div class="flex flex-wrap items-center justify-between gap-2 sm:gap-3 pt-0.5">
         <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400 leading-snug">
           Startet nach 2,5 Sek. Pause automatisch neu.
-          <br />
+          <br class="hidden sm:inline" />
           <span class="hidden sm:inline">Am PC funktioniert auch die Leertaste.</span>
         </p>
 

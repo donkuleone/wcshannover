@@ -650,7 +650,26 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     );
     await expect(page.locator('h1')).toContainText('BPM-Zähler');
     const pad = page.locator('#bpm-tap-pad');
+    const counterCard = page.locator('#bpm-counter-card');
     await expect(pad).toBeVisible();
+    await expect(page.locator('#bpm-reset-btn')).toBeVisible();
+
+    // Above-the-fold-Check: Zähler-Karte inkl. Tap-Pad & Reset muss ohne Scrollen komplett sichtbar sein
+    const initialViewport = page.viewportSize();
+    for (const vp of [
+      { width: 1280, height: 720 },
+      { width: 375, height: 667 },
+    ]) {
+      await page.setViewportSize(vp);
+      const box = await counterCard.boundingBox();
+      expect(box).not.toBeNull();
+      expect(box!.y).toBeGreaterThanOrEqual(0);
+      expect(box!.y + box!.height).toBeLessThanOrEqual(vp.height);
+    }
+    if (initialViewport) {
+      await page.setViewportSize(initialViewport);
+    }
+
     for (let i = 0; i < 4; i++) {
       await pad.dispatchEvent('pointerdown');
       if (i < 3) await page.waitForTimeout(300);

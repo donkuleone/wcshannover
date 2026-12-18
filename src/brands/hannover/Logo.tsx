@@ -5,7 +5,7 @@ export type LogoVariant = 'header' | 'hero' | 'footer';
 
 const CONTAINER_CLASSES: Record<LogoVariant, string> = {
   header:
-    'w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-white border border-wcsNavy-200 dark:border-slate-700 shadow-sm overflow-hidden shrink-0 flex items-center justify-center',
+    'w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-white border border-wcsNavy-200 dark:border-slate-700 group-hover:border-wcsPink-500 group-active:border-wcsPink-500 group-focus-visible:border-wcsPink-500 group-data-[brand-active=true]:border-wcsPink-500 transition-colors shadow-sm overflow-hidden shrink-0 flex items-center justify-center',
   hero:
     'w-48 h-48 sm:w-56 sm:h-56 rounded-3xl bg-white shadow-xl dark:shadow-2xl ring-4 ring-wcsPink-500/25 dark:ring-wcsPink-500/35 border-2 border-wcsNavy-50 dark:border-white overflow-hidden shrink-0 flex items-center justify-center mx-auto sm:mx-0',
   footer:

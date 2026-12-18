@@ -36,6 +36,8 @@ export function Header({
   const locale = getCurrentLocale();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [plannerMenuOpen, setPlannerMenuOpen] = useState(false);
+  const [logoActive, setLogoActive] = useState(false);
+  const logoFlashTimerRef = useRef<number | null>(null);
   const plannerDropdownRef = useRef<HTMLDivElement>(null);
   const homeHref = getLocalizedRoute('home', locale);
   const resolveHref = (href: string, external: boolean) => {
@@ -45,6 +47,25 @@ export function Header({
     }
     return href;
   };
+
+  const triggerLogoFlash = () => {
+    setLogoActive(true);
+    if (logoFlashTimerRef.current !== null) {
+      window.clearTimeout(logoFlashTimerRef.current);
+    }
+    logoFlashTimerRef.current = window.setTimeout(() => {
+      setLogoActive(false);
+      logoFlashTimerRef.current = null;
+    }, 280);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (logoFlashTimerRef.current !== null) {
+        window.clearTimeout(logoFlashTimerRef.current);
+      }
+    };
+  }, []);
 
   const currentPath = typeof window !== 'undefined' ? window.location.pathname : homeHref;
   const currentSearch = typeof window !== 'undefined' ? window.location.search : '';
@@ -77,11 +98,19 @@ export function Header({
         {/* Logo & Titel (Mobil-Header-Fix: min-w-0 flex-1 + truncate) */}
         <a
           href={isSubpage ? homeHref : '#'}
+          onClick={triggerLogoFlash}
+          data-brand-active={logoActive ? 'true' : undefined}
           class="flex items-center gap-2.5 sm:gap-3 group min-w-0 flex-1 lg:flex-initial overflow-hidden"
         >
           <WcsLogo variant="header" />
           <div class="leading-tight min-w-0">
-            <span class="block text-sm sm:text-base font-extrabold tracking-tight text-wcsNavy-800 dark:text-white group-hover:text-wcsPink-500 transition-colors truncate">
+            <span
+              class={`block text-sm sm:text-base font-extrabold tracking-tight transition-colors truncate ${
+                logoActive
+                  ? 'text-wcsPink-500'
+                  : 'text-wcsNavy-800 dark:text-white group-hover:text-wcsPink-500 group-active:text-wcsPink-500 group-focus-visible:text-wcsPink-500'
+              }`}
+            >
               {ACTIVE_BRAND.headerTitle}
             </span>
             <span class="block text-[11px] sm:text-xs font-medium text-wcsNavy-500 dark:text-slate-400 truncate">

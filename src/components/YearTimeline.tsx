@@ -37,27 +37,27 @@ const CATEGORY_META: Record<
   party: {
     label: 'Party',
     badgeClass: 'bg-wcsPink-500 text-white',
-    borderClass: 'border-l-wcsPink-500',
+    borderClass: 'border-l-wcsPink-500 dark:border-l-wcsPink-500',
   },
   kurs: {
     label: 'Kurs',
     badgeClass: 'bg-sky-500 text-white',
-    borderClass: 'border-l-sky-500',
+    borderClass: 'border-l-sky-500 dark:border-l-sky-500',
   },
   workshop: {
     label: 'Workshop',
     badgeClass: 'bg-amber-500 text-white',
-    borderClass: 'border-l-amber-500',
+    borderClass: 'border-l-amber-500 dark:border-l-amber-500',
   },
   festival: {
     label: 'Festival',
     badgeClass: 'bg-indigo-600 text-white',
-    borderClass: 'border-l-indigo-600',
+    borderClass: 'border-l-indigo-600 dark:border-l-indigo-500',
   },
   sonstiges: {
     label: 'Sonstiges',
     badgeClass: 'bg-emerald-500 text-white',
-    borderClass: 'border-l-emerald-500',
+    borderClass: 'border-l-emerald-500 dark:border-l-emerald-500',
   },
 };
 
@@ -83,14 +83,14 @@ function getTimelineEventVisual(ev: WcsEvent): {
     return {
       label: '★ WSDC',
       badgeClass: 'bg-violet-600 text-white',
-      borderClass: 'border-l-violet-600',
+      borderClass: 'border-l-violet-600 dark:border-l-violet-500',
     };
   }
   if (isProEvent(ev)) {
     return {
       label: '★ Pro-Event',
       badgeClass: 'bg-teal-600 text-white',
-      borderClass: 'border-l-teal-600',
+      borderClass: 'border-l-teal-600 dark:border-l-teal-500',
     };
   }
   return CATEGORY_META[ev.kategorie] ?? CATEGORY_META.sonstiges;

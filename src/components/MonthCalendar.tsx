@@ -1120,9 +1120,9 @@ export function MonthCalendar({
                         key={ev.id}
                         class={`rounded-2xl bg-wcsNavy-100/80 dark:bg-wcsNavy-900/80 border border-wcsNavy-200 dark:border-slate-700 p-3 space-y-1.5 ${
                           ev.wsdc
-                            ? 'border-l-4 border-l-violet-500'
+                            ? 'border-l-4 border-l-violet-500 dark:border-l-violet-500'
                             : isPro
-                              ? 'border-l-4 border-l-teal-500'
+                              ? 'border-l-4 border-l-teal-500 dark:border-l-teal-500'
                               : ''
                         }`}
                       >

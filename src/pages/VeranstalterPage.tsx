@@ -486,7 +486,7 @@ export function VeranstalterPage() {
               </div>
 
               {/* Neutralitäts- & Aktualitätshinweis */}
-              <div class="rounded-2xl bg-wcsNavy-150/85 dark:bg-wcsNavy-800/70 border border-wcsNavy-200 dark:border-slate-700/80 border-l-4 border-l-wcsPink-500 px-3.5 sm:px-4 py-3 text-xs text-wcsNavy-700 dark:text-slate-300 leading-relaxed">
+              <div class="rounded-2xl bg-wcsNavy-150/85 dark:bg-wcsNavy-800/70 border border-wcsNavy-200 dark:border-slate-700/80 border-l-4 border-l-wcsPink-500 dark:border-l-wcsPink-500 px-3.5 sm:px-4 py-3 text-xs text-wcsNavy-700 dark:text-slate-300 leading-relaxed">
                 <strong class="font-semibold text-wcsNavy-900 dark:text-white">Hinweis:</strong> Die
                 Übersicht wird automatisch aus den aktiven regionalen Einträgen erzeugt und stellt
                 ausschließlich sachliche Angaben laut öffentlicher Websites, Beitragsordnungen und

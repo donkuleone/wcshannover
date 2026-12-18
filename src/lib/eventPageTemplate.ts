@@ -340,6 +340,7 @@ html.dark .btn-copied, html.dark .btn-copied:hover {
 .btn-primary:hover { background: var(--pink-hover); border-color: var(--pink-hover); color: #ffffff; }
 .btn-subtle { background: transparent; border-color: transparent; color: var(--muted); font-weight: 600; padding-left: 0.4rem; padding-right: 0.4rem; }
 .btn-subtle:hover { color: var(--pink); border-color: transparent; }
+.btn-icon { width: 14px; height: 14px; flex-shrink: 0; }
 .cal-dropdown { position: relative; display: inline-block; }
 .cal-chevron { font-size: 0.7rem; line-height: 1; transition: transform 0.15s ease; }
 .cal-dropdown.open .cal-chevron { transform: rotate(180deg); }
@@ -904,7 +905,7 @@ export function renderStaticEventDetailHtml(
       </div>
 
       <div class="actions">
-        <button type="button" id="share-event-btn" class="btn" data-share-title="${escapeHtml(sharePayload.title)}" data-share-text="${escapeHtml(sharePayload.text)}" data-share-url="${escapeHtml(sharePayload.url)}" aria-label="Link zu dieser Veranstaltung teilen oder kopieren"><span>Teilen</span></button>
+        <button type="button" id="share-event-btn" class="btn" data-share-title="${escapeHtml(sharePayload.title)}" data-share-text="${escapeHtml(sharePayload.text)}" data-share-url="${escapeHtml(sharePayload.url)}" aria-label="Link zu dieser Veranstaltung teilen oder kopieren"><svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="14.5" cy="4.5" r="2.2"/><circle cx="5.5" cy="10" r="2.2"/><circle cx="14.5" cy="15.5" r="2.2"/><path stroke-linecap="round" d="M7.4 8.9l5.2-3.2M7.4 11.1l5.2 3.2"/></svg><span>Teilen</span></button>
         ${
           isDated
             ? `<div class="cal-dropdown" id="detail-cal-dropdown">
@@ -1227,7 +1228,10 @@ export function renderStaticEventDetailHtml(
       if (!shareBtn) return;
       var resetTimer = null;
       var shareDefaultHtml = shareBtn.innerHTML;
-      var shareCopiedHtml = '<span>Kopiert</span>';
+      var shareCopiedHtml =
+        '<svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">' +
+        '<path stroke-linecap="round" stroke-linejoin="round" d="M4.5 10.5l3.5 3.5 7.5-8"/>' +
+        '</svg><span>Kopiert</span>';
 
       function trackShare(methode) {
         try {

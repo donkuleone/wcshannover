@@ -271,8 +271,7 @@ describe('travel & enrichment helpers', () => {
     expect(html).toContain('>Bahn-Anreise (bahn.de) ↗</a>');
     expect(html).toContain('>Google Maps ↗</a>');
     expect(html).toContain('>Route (Maps) ↗</a>');
-    expect(html).toContain('><span>Teilen</span></button>');
-    expect(html).not.toContain('btn-icon');
+    expect(html).toContain('</svg><span>Teilen</span></button>');
     expect(html).not.toContain('▶');
     expect(html).not.toContain('🏨');
     expect(html).not.toContain('🚆');

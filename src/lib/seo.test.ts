@@ -268,7 +268,7 @@ describe('seo helpers (Paket 2 + WSDC Option 2)', () => {
     expect(htmlDe).toContain('data-umami-event="Tool-Link (Footer)" data-umami-event-tool="wsdc">WSDC-Übersicht</a>');
     expect(htmlDe).toContain('id="detail-cal-btn"');
     expect(htmlDe).toContain('id="detail-cal-menu"');
-    expect(htmlDe).not.toContain('class="btn-icon"');
+    expect(htmlDe).toContain('class="btn-icon"');
     expect(htmlDe).not.toContain('Auf der Event-Karte');
     expect(htmlDe).not.toContain('Im Live-Kalender');
     expect(htmlDe).toContain('class="meta-value meta-value-date"');

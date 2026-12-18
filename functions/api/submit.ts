@@ -8,6 +8,12 @@
  */
 import { getCorsHeaders } from '../../src/lib/d1.ts';
 import {
+  DEFAULT_NOTIFY_FROM,
+  buildEventSubmissionEmail,
+  buildWhatsappRequestEmail,
+  sendResendEmail,
+} from '../../src/lib/d1Notify.ts';
+import {
   validateEventSubmissionPayload,
   validateWhatsappRequestPayload,
 } from '../../src/lib/d1Submit.ts';
@@ -51,6 +57,9 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
   }
 
   const action = String(body.action ?? '').trim();
+  const resendApiKey = String(context.env.RESEND_API_KEY || '').trim();
+  const notifyTo = String(context.env.NOTIFY_EMAIL_TO || '').trim();
+  const notifyFrom = String(context.env.NOTIFY_EMAIL_FROM || '').trim() || DEFAULT_NOTIFY_FROM;
 
   try {
     if (action === 'whatsapp_join') {
@@ -66,7 +75,24 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         .bind(id, name, phone, clubLevel, note)
         .run();
 
-      return jsonResponse({ ok: true, id, target: 'whatsapp_requests' }, 201, corsHeaders, 'no-store');
+      let notified = false;
+      if (resendApiKey && notifyTo) {
+        const mail = buildWhatsappRequestEmail(validated.data);
+        notified = await sendResendEmail({
+          apiKey: resendApiKey,
+          from: notifyFrom,
+          to: notifyTo,
+          subject: mail.subject,
+          text: mail.text,
+        });
+      }
+
+      return jsonResponse(
+        { ok: true, id, target: 'whatsapp_requests', notified },
+        201,
+        corsHeaders,
+        'no-store',
+      );
     }
 
     if (action === '' || action === 'event_submit') {
@@ -82,7 +108,24 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         .bind(id, titel, datum, endDatum, ort, veranstalter, JSON.stringify(payload))
         .run();
 
-      return jsonResponse({ ok: true, id, target: 'submissions' }, 201, corsHeaders, 'no-store');
+      let notified = false;
+      if (resendApiKey && notifyTo) {
+        const mail = buildEventSubmissionEmail(validated.data);
+        notified = await sendResendEmail({
+          apiKey: resendApiKey,
+          from: notifyFrom,
+          to: notifyTo,
+          subject: mail.subject,
+          text: mail.text,
+        });
+      }
+
+      return jsonResponse(
+        { ok: true, id, target: 'submissions', notified },
+        201,
+        corsHeaders,
+        'no-store',
+      );
     }
 
     return jsonResponse(

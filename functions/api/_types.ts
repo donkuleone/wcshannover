@@ -19,6 +19,9 @@ export interface D1Database {
 export interface D1Env {
   DB?: D1Database;
   ADMIN_API_TOKEN?: string;
+  RESEND_API_KEY?: string;
+  NOTIFY_EMAIL_TO?: string;
+  NOTIFY_EMAIL_FROM?: string;
 }
 
 export interface PagesFunctionContext<TParams extends Record<string, string> = Record<string, string>> {

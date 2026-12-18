@@ -52,9 +52,18 @@ async function fetchAdminJson<T>(url: string, init?: RequestInit): Promise<T> {
   return data as T;
 }
 
+function getInitialAdminTab(): AdminTab {
+  if (typeof window === 'undefined') return 'submissions';
+  const param = new URLSearchParams(window.location.search).get('tab')?.toLowerCase();
+  if (param === 'whatsapp' || param === 'events' || param === 'submissions') {
+    return param;
+  }
+  return 'submissions';
+}
+
 export function AdminPage() {
   const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
-  const [activeTab, setActiveTab] = useState<AdminTab>('submissions');
+  const [activeTab, setActiveTab] = useState<AdminTab>(() => getInitialAdminTab());
 
   const [overview, setOverview] = useState<AdminOverviewPayload | null>(null);
   const [authRequired, setAuthRequired] = useState(false);

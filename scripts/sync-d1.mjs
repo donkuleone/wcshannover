@@ -27,11 +27,14 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
 const DEFAULT_INPUT_PATH = path.join(ROOT_DIR, 'public', 'data', 'events.json');
+const DEFAULT_SCHEMA_PATH = path.join(ROOT_DIR, 'db', 'schema.sql');
 const DEFAULT_BATCH_SIZE = 50;
 
 function parseArgs(argv) {
   const args = {
     input: DEFAULT_INPUT_PATH,
+    schemaPath: DEFAULT_SCHEMA_PATH,
+    skipSchema: false,
     sqlOut: null,
     dryRun: false,
     batchSize: DEFAULT_BATCH_SIZE,
@@ -41,8 +44,12 @@ function parseArgs(argv) {
     const token = argv[i];
     if (token === '--dry-run') {
       args.dryRun = true;
+    } else if (token === '--no-schema') {
+      args.skipSchema = true;
     } else if (token === '--input' && argv[i + 1]) {
       args.input = path.resolve(argv[++i]);
+    } else if (token === '--schema' && argv[i + 1]) {
+      args.schemaPath = path.resolve(argv[++i]);
     } else if (token === '--sql-out' && argv[i + 1]) {
       args.sqlOut = path.resolve(argv[++i]);
     } else if (token === '--batch-size' && argv[i + 1]) {
@@ -120,6 +127,13 @@ async function main() {
       'ℹ Cloudflare D1 Credentials (CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN / CLOUDFLARE_D1_DATABASE_ID) nicht vollständig gesetzt – Live-Sync übersprungen.',
     );
     return;
+  }
+
+  // 0) Schema idempotent sicherstellen (CREATE TABLE/INDEX IF NOT EXISTS)
+  if (!args.skipSchema) {
+    const schemaSql = await fs.readFile(args.schemaPath, 'utf8');
+    await executeD1Query({ accountId, databaseId, apiToken, sql: schemaSql });
+    console.log(`✓ D1-Schema geprüft/angewendet: ${path.basename(args.schemaPath)}`);
   }
 
   // Idempotenter Sync in kompakten Batches über die D1 HTTP-API:

@@ -5,6 +5,12 @@
     "query": "801 Greenwich Ave., RI, 801 Greenwich Ave. (US)",
     "updatedAt": "2026-12-17"
   },
+  "aachen|dance fusion aachen, adalbertsteinweg 208, 52066 aachen": {
+    "lat": 50.772776,
+    "lng": 6.111078,
+    "query": "Adalbertsteinweg 208, 52066 Aachen",
+    "updatedAt": "2026-12-18"
+  },
   "ahrensburg|edvardsson die tanzschule, am alten markt 14, 22926 ahrensburg": {
     "lat": 53.676979,
     "lng": 10.239687,
@@ -53,6 +59,12 @@
     "query": "Boston Marriott Newton, Auburndale, Massachusetts, Auburndale (US)",
     "updatedAt": "2026-12-17"
   },
+  "baar|tanzschule dancepoint, mühlegasse 18, 6340 baar": {
+    "lat": 47.199282,
+    "lng": 8.526406,
+    "query": "Mühlegasse 18, 6340 Baar, Baar / Zug (CH)",
+    "updatedAt": "2026-12-18"
+  },
   "baddriburg|schützenhaus (tanzschule stüwe-weissenberg), schützenstraße 26, 33014 bad driburg": {
     "lat": 51.734193,
     "lng": 9.010703,
@@ -70,6 +82,12 @@
     "lng": null,
     "query": "Tanzschule Stüwe-Weissenberg, Bad Driburg",
     "updatedAt": "2026-12-14"
+  },
+  "badhomburg|tanzschule taktgefühl, siemensstraße 21, 61352 bad homburg v. d. h.": {
+    "lat": null,
+    "lng": null,
+    "query": "Siemensstraße 21, 61352 Bad Homburg v. d. H.",
+    "updatedAt": "2026-12-18"
   },
   "badhomburg|tanzschule taktgefühl, siemensstraße 21, 61352 bad homburg vor der höhe": {
     "lat": 50.217252,
@@ -119,6 +137,12 @@
     "query": "Tanzschule weRK36, Ella-Barowsky-Straße 70, 10829 Berlin",
     "updatedAt": "2026-12-17"
   },
+  "bern|tanzlounge, neuengasse 24, 3011 bern": {
+    "lat": 46.949048,
+    "lng": 7.442419,
+    "query": "Neuengasse 24, 3011 Bern",
+    "updatedAt": "2026-12-18"
+  },
   "bielefeld|adtv tanzschule weissenberg, breite straße 47, 33602 bielefeld": {
     "lat": 52.016633,
     "lng": 8.530236,
@@ -143,6 +167,12 @@
     "query": "Universitätsstraße 25, 33615 Bielefeld",
     "updatedAt": "2026-12-15"
   },
+  "binningen|tanzbar binningen, hauptstrasse 129, 4102 binningen": {
+    "lat": 47.537649,
+    "lng": 7.571763,
+    "query": "Hauptstrasse 129, 4102 Binningen, Binningen (CH)",
+    "updatedAt": "2026-12-18"
+  },
   "bochum|discofox & more, alte wittener straße 22, 44803 bochum": {
     "lat": 51.469803,
     "lng": 7.268652,
@@ -160,6 +190,12 @@
     "lng": 7.10489,
     "query": "Belderberg 24, 53111 Bonn",
     "updatedAt": "2026-12-16"
+  },
+  "bonn|tanzhaus bonn, gerhardstraße 1, 53225 bonn": {
+    "lat": 50.750609,
+    "lng": 7.130781,
+    "query": "Gerhardstraße 1, 53225 Bonn",
+    "updatedAt": "2026-12-18"
   },
   "bonn|tanzschule bonn tanzt (belderberg 24 / kaiserstr. 63) & eventmanufaktur, 53113 bonn": {
     "lat": 50.719821,
@@ -238,6 +274,24 @@
     "lng": 8.790841,
     "query": "Rosenkranz 2, 28217 Bremen",
     "updatedAt": "2026-12-14"
+  },
+  "breslau|tutaj mwk, plac hirszfelda 14 (1. og), wrocław": {
+    "lat": 51.094781,
+    "lng": 17.015761,
+    "query": "plac Hirszfelda 14, Wrocław, Breslau / Wrocław (PL)",
+    "updatedAt": "2026-12-18"
+  },
+  "bruessel|emergences, rue des cultivateurs 54, 1040 etterbeek": {
+    "lat": 50.831437,
+    "lng": 4.393624,
+    "query": "Rue des Cultivateurs 54, 1040 Etterbeek, Brüssel (BE)",
+    "updatedAt": "2026-12-18"
+  },
+  "bruessel|salle dublin, rue de dublin 13, 1050 ixelles": {
+    "lat": 50.836926,
+    "lng": 4.367048,
+    "query": "Rue de Dublin 13, 1050 Ixelles, Brüssel (BE)",
+    "updatedAt": "2026-12-18"
   },
   "brussels|brüssel / brussels, 1000 bruxelles (belgien)": {
     "lat": 50.846869,
@@ -371,6 +425,12 @@
     "query": "Vennhauser Allee 135, 40627 Düsseldorf",
     "updatedAt": "2026-12-15"
   },
+  "duesseldorf|tanzschule dresen (saal 1), duisburger straße 93–95, 40479 düsseldorf": {
+    "lat": 51.233197,
+    "lng": 6.784582,
+    "query": "Duisburger Straße 93, 40479 Düsseldorf",
+    "updatedAt": "2026-12-18"
+  },
   "duesseldorf|tanzschule dresen, duisburger straße 93–95, 40479 düsseldorf": {
     "lat": 51.233197,
     "lng": 6.784582,
@@ -382,6 +442,12 @@
     "lng": 6.784638,
     "query": "Duisburger Straße 95, 40479 Düsseldorf",
     "updatedAt": "2026-12-15"
+  },
+  "duisburg|tanzschule paulerberg, danziger straße 11–13, 47057 duisburg-neudorf": {
+    "lat": 51.431162,
+    "lng": 6.781384,
+    "query": "Danziger Straße 11, 47057 Duisburg-Neudorf",
+    "updatedAt": "2026-12-18"
   },
   "dundalk|carrickdale hotel & spa, ravensdale, carrickcarnan, dundalk, co. louth a91 pr63 (irland)": {
     "lat": 54.004641,
@@ -411,6 +477,12 @@
     "lat": 50.117517,
     "lng": 8.671282,
     "query": "Reuterweg 16, 60323 Frankfurt am Main",
+    "updatedAt": "2026-12-18"
+  },
+  "frankfurt|tanzschule monika bauer, kaiserstraße 42, 60329 frankfurt am main": {
+    "lat": 50.109014,
+    "lng": 8.670041,
+    "query": "Kaiserstraße 42, 60329 Frankfurt am Main",
     "updatedAt": "2026-12-18"
   },
   "freiburg|ballhaus freiburg, leo-wohleb-str. 1, 79098 freiburg im breisgau": {
@@ -647,6 +719,12 @@
     "query": "Hilton Irvine/Orange County Airport, Irvine, CA, Irvine (US)",
     "updatedAt": "2026-12-17"
   },
+  "karlsruhe|tanzloft karlsruhe, durmersheimer straße 159, 76189 karlsruhe": {
+    "lat": 48.994479,
+    "lng": 8.344339,
+    "query": "Durmersheimer Straße 159, 76189 Karlsruhe",
+    "updatedAt": "2026-12-18"
+  },
   "kassel|rot-weiss-klub kassel e.v., damaschkestraße 10, 34121 kassel": {
     "lat": 51.295521,
     "lng": 9.483023,
@@ -670,6 +748,12 @@
     "lng": 6.90355,
     "query": "Dürener Straße 287, 50935 Köln",
     "updatedAt": "2026-12-15"
+  },
+  "koeln|tanzraum zentrum, salierring 33, 50677 köln": {
+    "lat": 50.92724,
+    "lng": 6.944043,
+    "query": "Salierring 33, 50677 Köln",
+    "updatedAt": "2026-12-18"
   },
   "koeln|tanzschule tanzraum köln zentrum, salierring 33, 50677 köln": {
     "lat": 50.92724,
@@ -695,6 +779,12 @@
     "query": "Venloer Str. 1031, 50829 Köln",
     "updatedAt": "2026-12-16"
   },
+  "kreuzlingen|tanzschule robinson, bachstrasse 10, 8280 kreuzlingen": {
+    "lat": 47.645946,
+    "lng": 9.16986,
+    "query": "Bachstrasse 10, 8280 Kreuzlingen, Kreuzlingen (CH)",
+    "updatedAt": "2026-12-18"
+  },
   "kualalumpur|vivatel kuala lumpur, kuala lumpur (malaysia)": {
     "lat": 3.122886,
     "lng": 101.71903,
@@ -713,6 +803,12 @@
     "query": "Holiday Inn Express & Suites: Latham, Latham, NY, Latham (US)",
     "updatedAt": "2026-12-17"
   },
+  "lausanne|k'danse lausanne, avenue des boveresses 44, 1010 lausanne": {
+    "lat": 46.535412,
+    "lng": 6.665655,
+    "query": "Avenue des Boveresses 44, 1010 Lausanne, Lausanne (CH)",
+    "updatedAt": "2026-12-18"
+  },
   "leeuwarden|k&b business center, ouddeelstraat 7a, 8936 az leeuwarden": {
     "lat": null,
     "lng": null,
@@ -730,6 +826,12 @@
     "lng": 27.777111,
     "query": "Vokkolantie 1, 79100 Leppävirta",
     "updatedAt": "2026-12-15"
+  },
+  "linz|tanzschule dancing world, galvanistraße 4, 4040 linz": {
+    "lat": 48.332507,
+    "lng": 14.303187,
+    "query": "Galvanistraße 4, 4040 Linz, Linz (AT)",
+    "updatedAt": "2026-12-18"
   },
   "lissabon|jazzy dance studios santos, av. brasília 254, 1200-109 lissabon": {
     "lat": 38.705976,
@@ -772,6 +874,12 @@
     "lng": 10.458426,
     "query": "August-Horch-Straße 17, 21337 Lüneburg",
     "updatedAt": "2026-12-15"
+  },
+  "luzern|sousol, baselstrasse 13, 6003 luzern": {
+    "lat": 47.051737,
+    "lng": 8.298509,
+    "query": "Baselstrasse 13, 6003 Luzern, Luzern (CH)",
+    "updatedAt": "2026-12-18"
   },
   "madrid|círculo de baile, plaza del conde del valle de súchil 3, madrid": {
     "lat": 40.432135,
@@ -827,11 +935,23 @@
     "query": "Monterey Hyatt Regency, Monterey, Ca, Monterey (US)",
     "updatedAt": "2026-12-17"
   },
+  "montreal|doubletree by hilton montreal, 1255 rue jeanne mance, montreal, qc, kanada": {
+    "lat": null,
+    "lng": null,
+    "query": "1255 rue Jeanne Mance, Montreal, QC, Kanada, Montreal (CA)",
+    "updatedAt": "2026-12-18"
+  },
   "muelheim|tanzhaus mülheim, löhberg 22, 45468 mülheim an der ruhr": {
     "lat": 51.428421,
     "lng": 6.881541,
     "query": "Löhberg 22, 45468 Mülheim an der Ruhr",
     "updatedAt": "2026-12-15"
+  },
+  "muenchen|adtv tanzschule neubeck, lindwurmstraße 103, 80337 münchen": {
+    "lat": 48.128273,
+    "lng": 11.556329,
+    "query": "Lindwurmstraße 103, 80337 München",
+    "updatedAt": "2026-12-18"
   },
   "muenchen|boogie-bären münchen e.v. (geplant), gneisenaustraße 16, 80992 münchen": {
     "lat": 48.178506,
@@ -856,6 +976,12 @@
     "lng": 11.623948,
     "query": "Neumarkter Straße 71, 81673 München",
     "updatedAt": "2026-12-15"
+  },
+  "muenchen|tws im deutschen theater, schwanthalerstraße 13, 80336 münchen": {
+    "lat": 48.136898,
+    "lng": 11.562043,
+    "query": "Schwanthalerstraße 13, 80336 München",
+    "updatedAt": "2026-12-18"
   },
   "muenchen|vereinsheim boogie-bären münchen (ug), gneisenaustr. 16, 80992 münchen": {
     "lat": 48.178506,
@@ -929,6 +1055,18 @@
     "query": "Klingenhofstraße 40, 90411 Nürnberg",
     "updatedAt": "2026-12-16"
   },
+  "nuernberg|turnhalle willstätter-gymnasium (gegenüber egidienplatz 37, 90403 nürnberg)": {
+    "lat": null,
+    "lng": null,
+    "query": "Turnhalle Willstätter-Gymnasium, Nürnberg",
+    "updatedAt": "2026-12-18"
+  },
+  "oegstgeest|cultuurhuis de paulus, warmonderweg 2, 2341 kv oegstgeest": {
+    "lat": 52.175166,
+    "lng": 4.47195,
+    "query": "Warmonderweg 2, 2341 KV Oegstgeest, Oegstgeest (NL)",
+    "updatedAt": "2026-12-18"
+  },
   "oldenburg|adtv-tanzschule ralf beyer, hansa-ring 48, 26133 oldenburg": {
     "lat": 53.119808,
     "lng": 8.214664,
@@ -958,6 +1096,12 @@
     "lng": -81.281388,
     "query": "The Florida Hotel, Orlando, Florida, Orlando (US)",
     "updatedAt": "2026-12-17"
+  },
+  "oslo|studio orient, arbeidergata 4, oslo": {
+    "lat": 59.91416,
+    "lng": 10.74075,
+    "query": "Arbeidergata 4, Oslo",
+    "updatedAt": "2026-12-18"
   },
   "osnabrueck|tanzschule hull (hull dance & events), hasestraße 6–7, 49074 osnabrück": {
     "lat": 52.280691,
@@ -1037,6 +1181,12 @@
     "query": "Hilton Raleigh North Hills, Raleigh, North Carolina, Raleigh (US)",
     "updatedAt": "2026-12-17"
   },
+  "regensburg|tanzschule danceimperial (saal 4), dr.-gessler-straße 41, 93051 regensburg": {
+    "lat": 49.006497,
+    "lng": 12.062607,
+    "query": "Dr.-Gessler-Straße 41, 93051 Regensburg",
+    "updatedAt": "2026-12-18"
+  },
   "reinbek|adtv tanzschule schaper, bergstraße 8, 21465 reinbek": {
     "lat": 53.511336,
     "lng": 10.251835,
@@ -1072,6 +1222,12 @@
     "lng": -121.432933,
     "query": "Doubletree By Hilton, Sacramento, CA, Sacramento (US)",
     "updatedAt": "2026-12-17"
+  },
+  "salzburg|dance base / art base, ziegeleistraße 18e, 5020 salzburg": {
+    "lat": 47.824971,
+    "lng": 13.058246,
+    "query": "Ziegeleistraße 18e, 5020 Salzburg",
+    "updatedAt": "2026-12-18"
   },
   "sanantonio|the westin san antonio north, san antonio, texas (usa)": {
     "lat": 29.535667,
@@ -1211,6 +1367,12 @@
     "query": "Embassy Suites By Hilton Portland, Tigard, OR, Tigard (US)",
     "updatedAt": "2026-12-17"
   },
+  "trondheim|trondheim swingklubb, østre rosten 4c, trondheim": {
+    "lat": 63.367766,
+    "lng": 10.380584,
+    "query": "Østre Rosten 4C, Trondheim",
+    "updatedAt": "2026-12-18"
+  },
   "tulsa|doubletree warren place tulsa, tulsa, ok (usa)": {
     "lat": null,
     "lng": null,
@@ -1239,6 +1401,18 @@
     "lat": 59.870679,
     "lng": 17.66832,
     "query": "Skomakargatan 2, Sala backe, Uppsala, Uppsala (SE)",
+    "updatedAt": "2026-12-18"
+  },
+  "uppsala|uppsala danspaviljong, stadsträdgården, uppsala": {
+    "lat": null,
+    "lng": null,
+    "query": "Uppsala Danspaviljong, Stadsträdgården, Uppsala, Uppsala (SE)",
+    "updatedAt": "2026-12-18"
+  },
+  "utrecht|de musketon, hondsrug 19, 3524 bp utrecht": {
+    "lat": 52.064175,
+    "lng": 5.136305,
+    "query": "Hondsrug 19, 3524 BP Utrecht, Utrecht (NL)",
     "updatedAt": "2026-12-18"
   },
   "veghel|dans & zalencentrum van de burgt, prins willem alexander sportpark 5, 5461 xl veghel": {
@@ -1300,6 +1474,24 @@
     "lng": null,
     "query": "ADTV Tanzschule Wehke, Wolfsburg",
     "updatedAt": "2026-12-14"
+  },
+  "wuerzburg|kleks-haus, matterstockstr. 32, 97080 würzburg": {
+    "lat": 49.802369,
+    "lng": 9.947022,
+    "query": "Matterstockstr. 32, 97080 Würzburg",
+    "updatedAt": "2026-12-18"
+  },
+  "zuerich|club silbando, förrlibuckstrasse 62, 8005 zürich": {
+    "lat": 47.392403,
+    "lng": 8.515698,
+    "query": "Förrlibuckstrasse 62, 8005 Zürich",
+    "updatedAt": "2026-12-18"
+  },
+  "zuerich|rhythmia salsa tanzschule, badenerstrasse 551, 8048 zürich": {
+    "lat": 47.383269,
+    "lng": 8.49899,
+    "query": "Badenerstrasse 551, 8048 Zürich",
+    "updatedAt": "2026-12-18"
   },
   "zuerich|tanzwerk 101, pfingstweidstrasse 101, 8005 zürich (schweiz)": {
     "lat": null,

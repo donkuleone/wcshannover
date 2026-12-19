@@ -398,7 +398,9 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
           ? 'submit.mode.workshop.title'
           : mode === 'detailed'
             ? 'submit.mode.detailed.title'
-            : null;
+            : mode === 'link'
+              ? 'submit.mode.link.title'
+              : null;
 
   return (
     <div
@@ -445,43 +447,51 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
         </div>
 
         {mode === 'choose' && (
-          <div class="space-y-4">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {chooserCards.map((card) => (
-                <button
-                  key={card.mode}
-                  type="button"
-                  data-submit-mode={card.mode}
-                  onClick={() => selectMode(card.mode)}
-                  class={`text-left p-4 rounded-2xl border border-wcsNavy-200 dark:border-slate-700 bg-white/70 dark:bg-wcsNavy-900/70 transition-colors cursor-pointer flex flex-col gap-1.5 ${card.accent}`}
-                >
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-base font-extrabold text-wcsNavy-900 dark:text-white flex items-center gap-1.5">
-                      <span aria-hidden="true">{card.icon}</span>
-                      <span>{t(card.titleKey, locale)}</span>
-                    </span>
-                  </div>
-                  <span class="text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400">
-                    {t(card.badgeKey, locale)}
-                  </span>
-                  <p class="text-xs text-wcsNavy-600 dark:text-slate-300 leading-snug">
-                    {t(card.descKey, locale)}
-                  </p>
-                </button>
-              ))}
-            </div>
-
-            <div class="pt-1 text-center text-xs text-wcsNavy-500 dark:text-slate-400">
-              <span>{t('submit.mode.link.prompt', locale)} </span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {chooserCards.map((card) => (
               <button
+                key={card.mode}
                 type="button"
-                data-submit-mode="link"
-                onClick={() => selectMode('link')}
-                class="font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
+                data-submit-mode={card.mode}
+                onClick={() => selectMode(card.mode)}
+                class={`text-left p-4 rounded-2xl border border-wcsNavy-200 dark:border-slate-700 bg-white/70 dark:bg-wcsNavy-900/70 transition-colors cursor-pointer flex flex-col gap-1.5 ${card.accent}`}
               >
-                {t('submit.mode.link.cta', locale)}
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-base font-extrabold text-wcsNavy-900 dark:text-white flex items-center gap-1.5">
+                    <span aria-hidden="true">{card.icon}</span>
+                    <span>{t(card.titleKey, locale)}</span>
+                  </span>
+                </div>
+                <span class="text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400">
+                  {t(card.badgeKey, locale)}
+                </span>
+                <p class="text-xs text-wcsNavy-600 dark:text-slate-300 leading-snug">
+                  {t(card.descKey, locale)}
+                </p>
               </button>
-            </div>
+            ))}
+            <button
+              type="button"
+              data-submit-mode="link"
+              onClick={() => selectMode('link')}
+              class="sm:col-span-2 text-left p-4 rounded-2xl border border-wcsNavy-200 dark:border-slate-700 bg-white/70 dark:bg-wcsNavy-900/70 hover:border-indigo-400 dark:hover:border-indigo-500/70 transition-colors cursor-pointer flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
+            >
+              <div class="flex flex-col gap-1">
+                <span class="text-base font-extrabold text-wcsNavy-900 dark:text-white flex items-center gap-1.5">
+                  <span aria-hidden="true">🔗</span>
+                  <span>{t('submit.mode.link.title', locale)}</span>
+                </span>
+                <span class="text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400">
+                  {t('submit.mode.link.badge', locale)}
+                </span>
+                <p class="text-xs text-wcsNavy-600 dark:text-slate-300 leading-snug">
+                  {t('submit.mode.link.desc', locale)}
+                </p>
+              </div>
+              <span aria-hidden="true" class="hidden sm:inline-block text-lg font-bold text-wcsPink-600 dark:text-wcsPink-400 pl-2">
+                →
+              </span>
+            </button>
           </div>
         )}
 

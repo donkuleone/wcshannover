@@ -967,9 +967,7 @@ const DE_DICT = {
   'submit.evEmailPlaceholder': 'name@beispiel.de',
   'submit.evEmailHint':
     'Nur für die Info zu Freigabe oder Ablehnung – wird nicht veröffentlicht.',
-  'submit.submitBtn': 'Vorschlag zur Prüfung einreichen',
-  'submit.submitQuickBtn': 'Schnellmeldung absenden',
-  'submit.submitLinkBtn': 'Link teilen',
+  'submit.submitBtn': 'Zur Prüfung einreichen',
   'submit.submittingBtn': 'Wird gesendet...',
   'submit.success':
     'Vielen Dank! Dein Vorschlag wurde gespeichert (Status „prüfen“) und wird bald freigeschaltet.',
@@ -1503,8 +1501,6 @@ const EN_DICT: Record<TranslationKey, string> = {
   'submit.evEmailHint':
     'Only used to notify you about approval or rejection – never published.',
   'submit.submitBtn': 'Submit for review',
-  'submit.submitQuickBtn': 'Send quick submission',
-  'submit.submitLinkBtn': 'Share link',
   'submit.submittingBtn': 'Sending...',
   'submit.success':
     'Thank you! Your submission has been saved for review and will be published soon.',

@@ -593,7 +593,7 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
     </>
   );
 
-  const renderFeedbackAndSubmit = (btnKey: TranslationKey) => (
+  const renderFeedbackAndSubmit = () => (
     <>
       <div>
         <label for="ev-submitter-email" class="block text-xs font-semibold mb-1">
@@ -631,7 +631,7 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
         disabled={submitting}
         class="w-full py-2.5 px-4 rounded-xl text-sm font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white disabled:opacity-60 transition-colors cursor-pointer"
       >
-        {submitting ? t('submit.submittingBtn', locale) : t(btnKey, locale)}
+        {submitting ? t('submit.submittingBtn', locale) : t('submit.submitBtn', locale)}
       </button>
     </>
   );
@@ -989,7 +989,7 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
               2,
             )}
 
-            {renderFeedbackAndSubmit('submit.submitQuickBtn')}
+            {renderFeedbackAndSubmit()}
 
             <div class="text-center">
               <button
@@ -1197,7 +1197,7 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
             </div>
 
             {renderDescriptionField('submit.evDescription')}
-            {renderFeedbackAndSubmit('submit.submitBtn')}
+            {renderFeedbackAndSubmit()}
           </form>
         )}
 
@@ -1391,7 +1391,7 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
             </div>
 
             {renderDescriptionField('submit.evDescription')}
-            {renderFeedbackAndSubmit('submit.submitBtn')}
+            {renderFeedbackAndSubmit()}
           </form>
         )}
 
@@ -1605,7 +1605,7 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
               </div>
             </fieldset>
 
-            {renderFeedbackAndSubmit('submit.submitBtn')}
+            {renderFeedbackAndSubmit()}
           </form>
         )}
 
@@ -1650,7 +1650,7 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
               2,
             )}
 
-            {renderFeedbackAndSubmit('submit.submitLinkBtn')}
+            {renderFeedbackAndSubmit()}
           </form>
         )}
       </div>

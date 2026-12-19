@@ -304,8 +304,6 @@ export function AdminPage() {
     setErrorMsg(null);
     setFeedbackMsg(null);
     try {
-      const dataUrl = await handleLoadStoredFlyer(sub.id);
-      if (!dataUrl) return;
       const res = await fetchAdminJson<{
         ok: true;
         source: string;
@@ -314,7 +312,7 @@ export function AdminPage() {
       }>('/api/admin/extract-flyer', {
         method: 'POST',
         body: JSON.stringify({
-          dataUrl,
+          submissionId: sub.id,
           sourceUrl: getSubmissionUrl(sub),
           note: String(sub.payload?.beschreibung || ''),
         }),

@@ -16,7 +16,12 @@ import {
   parseGeminiJsonResponse,
   validateFlyerImageInput,
 } from '../../../src/lib/urlExtract.ts';
-import { jsonResponse, requireAdmin, type PagesFunctionContext } from '../_types.ts';
+import {
+  jsonResponse,
+  missingDbResponse,
+  requireAdmin,
+  type PagesFunctionContext,
+} from '../_types.ts';
 
 const ADMIN_CORS = (origin: string | null) => ({
   ...getCorsHeaders(origin),
@@ -42,10 +47,62 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
     return jsonResponse({ ok: false, error: 'Ungültiges JSON im Request-Body.' }, 400, corsHeaders);
   }
 
+  let rawDataUrl = body.dataUrl;
+  let rawBase64 = body.imageBase64;
+  let rawMimeType = body.mimeType;
+
+  const submissionId = String(body.submissionId || '').trim();
+  const hasInlineImage = Boolean(
+    String(rawDataUrl || '').trim() || String(rawBase64 || '').trim(),
+  );
+
+  if (submissionId && !hasInlineImage) {
+    const db = context.env.DB;
+    if (!db) return missingDbResponse(corsHeaders);
+
+    try {
+      await db
+        .prepare(
+          `CREATE TABLE IF NOT EXISTS submission_flyers (
+            submission_id TEXT PRIMARY KEY,
+            mime_type TEXT NOT NULL,
+            data_base64 TEXT NOT NULL,
+            size_bytes INTEGER NOT NULL DEFAULT 0,
+            created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+          );`,
+        )
+        .run();
+
+      const row = await db
+        .prepare(
+          'SELECT mime_type, data_base64 FROM submission_flyers WHERE submission_id = ? LIMIT 1;',
+        )
+        .bind(submissionId)
+        .first<Record<string, unknown>>();
+
+      if (!row) {
+        return jsonResponse(
+          { ok: false, error: 'Kein gespeicherter Flyer für diese Meldung gefunden.' },
+          404,
+          corsHeaders,
+        );
+      }
+      rawMimeType = String(row.mime_type || 'image/webp');
+      rawBase64 = String(row.data_base64 || '');
+      rawDataUrl = '';
+    } catch (err) {
+      return jsonResponse(
+        { ok: false, error: err instanceof Error ? err.message : 'Unexpected D1 error' },
+        500,
+        corsHeaders,
+      );
+    }
+  }
+
   const image = validateFlyerImageInput({
-    dataUrl: body.dataUrl,
-    imageBase64: body.imageBase64,
-    mimeType: body.mimeType,
+    dataUrl: rawDataUrl,
+    imageBase64: rawBase64,
+    mimeType: rawMimeType,
   });
   if (!image.ok) {
     return jsonResponse({ ok: false, error: image.error }, 400, corsHeaders);

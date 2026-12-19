@@ -293,6 +293,7 @@ function applyBrandHtmlTransform(): Plugin {
         { deOld: '/karte/', enOld: '/en/map/', deNew: '/de/karte/', enNew: '/map/' },
         { deOld: '/wsdc/', enOld: '/en/wsdc/', deNew: '/de/wsdc/', enNew: '/wsdc/' },
         { deOld: '/bpm/', enOld: '/en/bpm/', deNew: '/de/bpm/', enNew: '/bpm/' },
+        { deOld: '/melden/', enOld: '/en/submit/', deNew: '/de/melden/', enNew: '/submit/' },
         { deOld: '/netzwerk/', enOld: '/en/network/', deNew: '/de/netzwerk/', enNew: '/network/' },
       ];
       for (const mapping of sugarPushRouteMap) {
@@ -419,6 +420,12 @@ function relocateSugarPushLocaleRoutes(outDir: string): void {
       deTo: 'de/bpm/index.html',
       enFrom: 'en/bpm/index.html',
       enTo: 'bpm/index.html',
+    },
+    {
+      deFrom: 'melden/index.html',
+      deTo: 'de/melden/index.html',
+      enFrom: 'en/submit/index.html',
+      enTo: 'submit/index.html',
     },
     {
       deFrom: 'netzwerk/index.html',
@@ -633,6 +640,7 @@ export default defineConfig({
         planer: path.resolve(process.cwd(), 'planer/index.html'),
         events: path.resolve(process.cwd(), 'events/index.html'),
         bpm: path.resolve(process.cwd(), 'bpm/index.html'),
+        melden: path.resolve(process.cwd(), 'melden/index.html'),
         karte: path.resolve(process.cwd(), 'karte/index.html'),
         kalender: path.resolve(process.cwd(), 'kalender/index.html'),
         wsdc: path.resolve(process.cwd(), 'wsdc/index.html'),
@@ -644,6 +652,7 @@ export default defineConfig({
         enPlaner: path.resolve(process.cwd(), 'en/planner/index.html'),
         enEvents: path.resolve(process.cwd(), 'en/events/index.html'),
         enBpm: path.resolve(process.cwd(), 'en/bpm/index.html'),
+        enSubmit: path.resolve(process.cwd(), 'en/submit/index.html'),
         enKarte: path.resolve(process.cwd(), 'en/map/index.html'),
         enKalender: path.resolve(process.cwd(), 'en/calendar/index.html'),
         enWsdc: path.resolve(process.cwd(), 'en/wsdc/index.html'),

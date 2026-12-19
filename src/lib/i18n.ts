@@ -16,6 +16,7 @@ export type RouteKey =
   | 'karte'
   | 'wsdc'
   | 'bpm'
+  | 'melden'
   | 'veranstalter'
   | 'netzwerk'
   | 'stats';
@@ -45,6 +46,7 @@ const ROUTE_MAPPINGS_HANNOVER: readonly RouteMapping[] = [
   { key: 'karte', de: '/karte/', en: '/en/map/', changefreq: 'daily', priority: '0.9' },
   { key: 'wsdc', de: '/wsdc/', en: '/en/wsdc/', changefreq: 'daily', priority: '0.9' },
   { key: 'bpm', de: '/bpm/', en: '/en/bpm/', changefreq: 'monthly', priority: '0.8' },
+  { key: 'melden', de: '/melden/', en: '/en/submit/', changefreq: 'monthly', priority: '0.7' },
   { key: 'veranstalter', de: '/veranstalter/', en: null, changefreq: 'weekly', priority: '0.85' },
   { key: 'netzwerk', de: '/netzwerk/', en: '/en/network/', changefreq: 'monthly', priority: '0.7' },
   { key: 'stats', de: '/stats/', en: null, changefreq: 'weekly', priority: '0.5' },
@@ -58,6 +60,7 @@ const ROUTE_MAPPINGS_SUGARPUSH: readonly RouteMapping[] = [
   { key: 'karte', de: '/de/karte/', en: '/map/', changefreq: 'daily', priority: '0.9' },
   { key: 'wsdc', de: '/de/wsdc/', en: '/wsdc/', changefreq: 'daily', priority: '0.9' },
   { key: 'bpm', de: '/de/bpm/', en: '/bpm/', changefreq: 'monthly', priority: '0.8' },
+  { key: 'melden', de: '/de/melden/', en: '/submit/', changefreq: 'monthly', priority: '0.7' },
   { key: 'veranstalter', de: '/veranstalter/', en: null, changefreq: 'weekly', priority: '0.85' },
   { key: 'netzwerk', de: '/de/netzwerk/', en: '/network/', changefreq: 'monthly', priority: '0.7' },
   { key: 'stats', de: '/stats/', en: null, changefreq: 'weekly', priority: '0.5' },
@@ -845,6 +848,12 @@ const DE_DICT = {
   'imprint.contactErrorWithMsg': 'Senden fehlgeschlagen: {msg}',
   'imprint.contactErrorFallback': 'Senden fehlgeschlagen. Bitte versuche es später erneut.',
 
+  // MeldenPage (Standalone /melden/ & /en/submit/)
+  'melden.breadcrumb': 'Veranstaltung melden',
+  'melden.heading': 'West Coast Swing Event oder Kurs melden',
+  'melden.lead':
+    'Wähle einfach den passenden Weg: in 10 Sekunden einen Link teilen, schnell ein Social ankündigen oder alle Details für den Kalender eintragen.',
+
   // SubmitEventModal
   'submit.title': 'Veranstaltung oder Kurs melden',
   'submit.subtitle':
@@ -1349,6 +1358,12 @@ const EN_DICT: Record<TranslationKey, string> = {
   'imprint.contactSuccess': 'Thank you! Your message has been sent successfully.',
   'imprint.contactErrorWithMsg': 'Failed to send: {msg}',
   'imprint.contactErrorFallback': 'Failed to send. Please try again later.',
+
+  // MeldenPage (Standalone /melden/ & /en/submit/)
+  'melden.breadcrumb': 'Submit an event',
+  'melden.heading': 'Submit a West Coast Swing Event or Class',
+  'melden.lead':
+    'Pick the option that fits best: share a link in 10 seconds, send a quick Save the Date for a social, or enter full details for the calendar.',
 
   // SubmitEventModal
   'submit.title': 'Submit an event or class',

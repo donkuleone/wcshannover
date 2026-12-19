@@ -155,6 +155,21 @@ const CARDS = [
         <div class="mini-row"><span class="dot teal"></span><span>Weekend Overlap Check</span><span class="tag teal-tag">Live</span></div>
       </div>`,
   },
+  {
+    file: 'melden.png',
+    kicker: 'COMMUNITY SUBMISSION',
+    title: 'Submit a WCS Event or Class',
+    subtitle: 'Share a link in 10 seconds or submit socials, regular classes, workshops, and festivals directly to the calendar.',
+    pills: ['Share a link', 'Quick social', 'Classes', 'Workshops & Festivals'],
+    url: 'sugarpush.dance/submit/',
+    visual: `
+      <div class="visual-card">
+        <div class="mini-row"><span class="dot teal"></span><span>Just share a link</span><span class="tag teal-tag">10 sec</span></div>
+        <div class="mini-row"><span class="dot amber"></span><span>Social / Party (Quick submit)</span><span class="tag amber-tag">20 sec</span></div>
+        <div class="mini-row"><span class="dot violet"></span><span>Regular Class</span><span class="tag violet-tag">Weekly</span></div>
+        <div class="mini-row"><span class="dot teal"></span><span>Workshop / Festival</span><span class="tag">Details</span></div>
+      </div>`,
+  },
 ];
 
 function renderCardHtml(card) {

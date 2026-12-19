@@ -153,6 +153,21 @@ const CARDS = [
         <div class="mini-row"><span class="dot amber"></span><span>⚡ Wochenend-Überschneidung</span><span class="tag">Check</span></div>
       </div>`,
   },
+  {
+    file: 'melden.png',
+    kicker: 'COMMUNITY-EINREICHUNG',
+    title: 'WCS Event oder Kurs melden',
+    subtitle: 'Teile einen Link in 10 Sekunden oder melde Socials, regelmäßige Kurse, Workshops und Festivals direkt für den Kalender.',
+    pills: ['Link teilen', 'Social schnell', 'Kurse', 'Workshops & Festivals'],
+    url: 'www.wcs-hannover.de/melden/',
+    visual: `
+      <div class="visual-card">
+        <div class="mini-row"><span class="dot blue"></span><span>Nur einen Link teilen</span><span class="tag">10 Sek.</span></div>
+        <div class="mini-row"><span class="dot pink"></span><span>Social / Party (Schnellmeldung)</span><span class="tag pink-tag">20 Sek.</span></div>
+        <div class="mini-row"><span class="dot green"></span><span>Regelmäßiger Kurs</span><span class="tag">Wöchentl.</span></div>
+        <div class="mini-row"><span class="dot amber"></span><span>Workshop / Festival</span><span class="tag">Details</span></div>
+      </div>`,
+  },
 ];
 
 function renderCardHtml(card) {

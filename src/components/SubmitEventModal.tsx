@@ -14,7 +14,8 @@ import { getCurrentLocale, t, type TranslationKey } from '../lib/i18n.ts';
 
 interface SubmitEventModalProps {
   open: boolean;
-  onClose: () => void;
+  onClose?: () => void;
+  inline?: boolean;
 }
 
 type SubmitMode = SubmitModalMode;
@@ -58,15 +59,15 @@ const INPUT_CLASS =
   'w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700';
 
 /**
- * Modal „Veranstaltung oder Kurs melden“ mit 2×2-Einstiegsweiche:
+ * Modal (bzw. Inline-Ansicht auf /melden/ & /en/submit/) „Veranstaltung oder Kurs melden“:
+ * - Nur einen Link teilen (oben als Vollbreiten-Karte)
  * - Social / Party (Schnellmeldung)
  * - Regelmäßiger Kurs (Wochentag, befristet oder fortlaufend)
  * - Workshop / Festival (ein- oder mehrtägig)
  * - Ausführlich / Sonstiges (alle Felder, z. B. ohne eigene Website)
- * - Dezenter Einzeiler: Nur einen Link teilen
  * Bewusst KEINE WSDC-Auswahl (gemäß GEMINI.md Tabu #11).
  */
-export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
+export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventModalProps) {
   const locale = getCurrentLocale();
   const [mode, setMode] = useState<SubmitMode>('choose');
   const [title, setTitle] = useState('');
@@ -94,11 +95,11 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
 
   const handleClose = () => {
     clearSubmitDeepLink();
-    onClose();
+    onClose?.();
   };
 
   useEffect(() => {
-    if (!open) return;
+    if (!open && !inline) return;
     const initialMode =
       typeof window !== 'undefined'
         ? parseSubmitDeepLink(window.location.search, window.location.hash).mode
@@ -112,14 +113,15 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
       setLevel('workshop');
     }
     setFeedback(null);
+    if (inline) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') handleClose();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+  }, [open, onClose, inline]);
 
-  if (!open) return null;
+  if (!open && !inline) return null;
 
   const isCustomCity = city === 'sonstige';
   const isCustomRecurrence = recurrence === 'custom';
@@ -427,16 +429,30 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
 
   return (
     <div
-      id="submit-event-modal"
-      role="dialog"
-      aria-modal="true"
+      id={inline ? 'submit-event-inline' : 'submit-event-modal'}
+      role={inline ? undefined : 'dialog'}
+      aria-modal={inline ? undefined : 'true'}
       aria-labelledby="submit-modal-title"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) handleClose();
-      }}
-      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm"
+      onClick={
+        inline
+          ? undefined
+          : (e) => {
+              if (e.target === e.currentTarget) handleClose();
+            }
+      }
+      class={
+        inline
+          ? 'w-full'
+          : 'fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm'
+      }
     >
-      <div class="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 shadow-2xl p-6 space-y-4">
+      <div
+        class={
+          inline
+            ? 'w-full rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 shadow-lg p-6 sm:p-8 space-y-5'
+            : 'w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 shadow-2xl p-6 space-y-4'
+        }
+      >
         <div class="flex items-start justify-between gap-2">
           <div class="space-y-1">
             {mode !== 'choose' && (
@@ -459,14 +475,16 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
                 : t('submit.subtitle', locale)}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={handleClose}
-            aria-label={t('common.close', locale)}
-            class="p-2 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-500 hover:text-wcsNavy-900 dark:hover:text-white cursor-pointer"
-          >
-            ✕
-          </button>
+          {!inline && (
+            <button
+              type="button"
+              onClick={handleClose}
+              aria-label={t('common.close', locale)}
+              class="p-2 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-500 hover:text-wcsNavy-900 dark:hover:text-white cursor-pointer"
+            >
+              ✕
+            </button>
+          )}
         </div>
 
         {mode === 'choose' && (

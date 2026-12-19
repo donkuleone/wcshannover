@@ -133,6 +133,9 @@ export function parseSubmitDeepLink(
   if (params.has('submit')) {
     return { open: true, mode: resolveSubmitMode(params.get('submit')) };
   }
+  if (params.has('mode')) {
+    return { open: false, mode: resolveSubmitMode(params.get('mode')) };
+  }
 
   const normalizedHash = hash.replace(/^#/, '').trim();
   if (normalizedHash) {

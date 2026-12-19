@@ -35,7 +35,7 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
       page.locator('#feature-showcase a[data-umami-event-feature="bpm"] p').first(),
     ).toHaveText('BPM Counter');
 
-    // Verify canonical, hreflang x-default -> EN root, Phase 3 index, follow, and absence of Hannover Umami script
+    // Verify canonical, hreflang x-default -> EN root, Phase 3 index, follow, and Sugar Push Umami script
     const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
     expect(canonical).toBe('https://sugarpush.dance/');
     await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute(
@@ -51,17 +51,25 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
       'https://sugarpush.dance/',
     );
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index, follow');
-    await expect(page.locator('script[src*="cloud.umami.is"]')).toHaveCount(0);
+    const umamiScript = page.locator('script[src*="cloud.umami.is"]');
+    await expect(umamiScript).toHaveCount(1);
+    await expect(umamiScript).toHaveAttribute(
+      'data-website-id',
+      'f29703f1-a41b-40f1-88f1-f707d50a1d36',
+    );
+    await expect(umamiScript).toHaveAttribute(
+      'data-domains',
+      'sugarpush.dance,www.sugarpush.dance',
+    );
 
-    // Verify Sugar Push imprint/privacy mentions Cloudflare Web Analytics (not Umami or WhatsApp join)
-    await expect(page.locator('#impressum')).toContainText('Cloudflare Web Analytics');
-    await expect(page.locator('#impressum')).not.toContainText('Umami Analytics');
+    // Verify Sugar Push imprint/privacy mentions Umami Analytics (not WhatsApp join)
+    await expect(page.locator('#impressum')).toContainText('Umami Analytics');
     await expect(page.locator('#impressum')).not.toContainText('WhatsApp join');
 
     expect(errors).toEqual([]);
   });
 
-  test('renders German Sugar Push homepage on /de/ with index, follow and Cloudflare privacy copy', async ({
+  test('renders German Sugar Push homepage on /de/ with index, follow and Umami privacy copy', async ({
     page,
   }) => {
     await page.goto('/de/', { waitUntil: 'networkidle' });
@@ -76,8 +84,7 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
     const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
     expect(canonical).toBe('https://sugarpush.dance/de/');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index, follow');
-    await expect(page.locator('#impressum')).toContainText('Cloudflare Web Analytics');
-    await expect(page.locator('#impressum')).not.toContainText('Umami Analytics');
+    await expect(page.locator('#impressum')).toContainText('Umami Analytics');
     await expect(page.locator('#impressum')).not.toContainText('WhatsApp-Beitritt');
   });
 

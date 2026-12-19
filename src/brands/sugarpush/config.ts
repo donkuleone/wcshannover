@@ -19,7 +19,7 @@ export const SUGARPUSH_BRAND_CONFIG: BrandConfig = {
   spotifyPlaylistId: '2zIRu8PJjS73QEYPZwy9LO',
   spotifyPlaylistUrl:
     'https://open.spotify.com/playlist/2zIRu8PJjS73QEYPZwy9LO?si=8BQKosc-TpiXTQK4BP0AYg&utm_source=copy-link&pi=QsrQ3DWKQS61e',
-  umamiWebsiteId: '',
+  umamiWebsiteId: 'f29703f1-a41b-40f1-88f1-f707d50a1d36',
   umamiDomains: 'sugarpush.dance,www.sugarpush.dance',
   indexNowKey: '8e4c1a7f3b9d2056e1c4a8b7d3f9021e',
   features: {

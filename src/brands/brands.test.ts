@@ -66,7 +66,7 @@ describe('Multi-Brand configuration & symmetric split-indexing', () => {
     expect(HANNOVER_BRAND_CONFIG.domain).toBe('www.wcs-hannover.de');
     expect(SUGARPUSH_BRAND_CONFIG.domain).toBe('sugarpush.dance');
     expect(SUGARPUSH_BRAND_CONFIG.canonicalUrl).toBe('https://sugarpush.dance/');
-    expect(SUGARPUSH_BRAND_CONFIG.umamiWebsiteId).toBe('');
+    expect(SUGARPUSH_BRAND_CONFIG.umamiWebsiteId).toBe('f29703f1-a41b-40f1-88f1-f707d50a1d36');
     expect(HANNOVER_BRAND_CONFIG.features.whatsappJoin).toBe(true);
     expect(SUGARPUSH_BRAND_CONFIG.features.whatsappJoin).toBe(false);
     expect(SUGARPUSH_BRAND_CONFIG.features.hannoverHistory).toBe(false);

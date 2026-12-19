@@ -420,7 +420,7 @@ export function AdminPage() {
       const statusNote = res.publishedStatus === 'manuell' ? ', Status: manuell (ohne URL)' : '';
       setFeedbackMsg(
         action === 'approve'
-          ? `Meldung freigegeben und in D1 veröffentlicht (${res.publishedEventId || id}${statusNote}).${notifyNote}`
+          ? `Meldung freigegeben und veröffentlicht (${res.publishedEventId || id}${statusNote}).${notifyNote}`
           : `Meldung abgelehnt (${id}).${notifyNote}`,
       );
       setSubmissionDrafts((prev) => {
@@ -481,7 +481,7 @@ export function AdminPage() {
       setFeedbackMsg(
         isEdit
           ? `Event aktualisiert: ${res.event.titel}`
-          : `Neues Event in D1 angelegt: ${res.event.titel}`,
+          : `Neues Event angelegt: ${res.event.titel}`,
       );
       setFormState(EMPTY_FORM);
       await Promise.all([loadEvents(eventsQuery), loadOverviewAndQueue()]);
@@ -497,7 +497,7 @@ export function AdminPage() {
   };
 
   const handleDeleteEvent = async (ev: WcsEvent) => {
-    if (!window.confirm(`Event „${ev.titel}“ wirklich dauerhaft aus D1 löschen?`)) return;
+    if (!window.confirm(`Event „${ev.titel}“ wirklich dauerhaft löschen?`)) return;
     setSaving(true);
     setErrorMsg(null);
     setFeedbackMsg(null);
@@ -538,11 +538,11 @@ export function AdminPage() {
               <span class="text-wcsNavy-400 dark:text-slate-600">/</span>
               <span class="text-wcsPink-600 dark:text-wcsPink-400 font-bold">Admin</span>
               <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-wcsNavy-200/80 dark:bg-slate-800 text-wcsNavy-700 dark:text-slate-300">
-                Intern · Cloudflare Access
+                Intern
               </span>
             </div>
             <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white">
-              Admin &amp; Freigabe (Cloudflare D1)
+              Admin &amp; Freigabe
             </h1>
             {overview && (
               <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
@@ -585,7 +585,7 @@ export function AdminPage() {
 
         {loading && (
           <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 p-8 text-center text-sm text-wcsNavy-600 dark:text-slate-400">
-            Prüfe Anmeldung &amp; lade Daten aus Cloudflare D1…
+            Prüfe Anmeldung &amp; lade Daten…
           </div>
         )}
 
@@ -652,7 +652,7 @@ export function AdminPage() {
               <section class="space-y-3">
                 {whatsappRequests.length === 0 ? (
                   <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 p-8 text-center text-sm text-wcsNavy-600 dark:text-slate-400">
-                    Aktuell keine WhatsApp-Beitrittsanfragen in Cloudflare D1.
+                    Aktuell keine WhatsApp-Beitrittsanfragen.
                   </div>
                 ) : (
                   whatsappRequests.map((req) => (
@@ -696,7 +696,7 @@ export function AdminPage() {
               <section class="space-y-4">
                 {submissions.length === 0 ? (
                   <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 p-8 text-center text-sm text-wcsNavy-600 dark:text-slate-400">
-                    Aktuell keine offenen Event-Meldungen in der D1-Warteschlange.
+                    Aktuell keine offenen Event-Meldungen.
                   </div>
                 ) : (
                   submissions.map((sub) => {
@@ -1110,7 +1110,7 @@ export function AdminPage() {
                   >
                     <input
                       type="search"
-                      placeholder="Events in D1 durchsuchen (Titel, Ort, Veranstalter)…"
+                      placeholder="Events durchsuchen (Titel, Ort, Veranstalter)…"
                       value={eventsQuery}
                       onInput={(e) => setEventsQuery((e.currentTarget as HTMLInputElement).value)}
                       class="flex-1 px-3.5 py-2 rounded-xl text-sm bg-white dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700"
@@ -1308,7 +1308,7 @@ export function AdminPage() {
                     disabled={saving}
                     class="w-full px-4 py-2.5 rounded-xl text-xs font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white disabled:opacity-50"
                   >
-                    {saving ? 'Speichere…' : formState.id ? 'Änderungen speichern' : 'Event in D1 speichern'}
+                    {saving ? 'Speichere…' : formState.id ? 'Änderungen speichern' : 'Event speichern'}
                   </button>
                 </form>
               </section>

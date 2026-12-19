@@ -355,29 +355,29 @@ export function renderLandingPageHtml(
   const mapCtaHref = `${getLocalizedRoute('karte', locale, brand.id)}${filterQuery}`;
   const filterCtaLabel = isCountry
     ? isEn
-      ? 'Open WSDC list →'
-      : 'WSDC-Liste öffnen →'
+      ? `Open ${displayName} WSDC list →`
+      : `${displayName} WSDC filtern →`
     : isEn
       ? `Open ${page.cityName} in list →`
       : `${page.cityName} filtern →`;
   const timelineAria = isCountry
     ? isEn
-      ? 'Open WSDC events in timeline'
-      : 'WSDC-Events in der Timeline öffnen'
+      ? `Open ${displayName} WSDC events in timeline`
+      : `${displayName}-WSDC-Events in der Timeline öffnen`
     : isEn
       ? `Open ${page.cityName} events in timeline`
       : `${page.cityName} in der Timeline öffnen`;
   const calendarAria = isCountry
     ? isEn
-      ? 'Open WSDC events in monthly calendar'
-      : 'WSDC-Events im Monatskalender öffnen'
+      ? `Open ${displayName} WSDC events in monthly calendar`
+      : `${displayName}-WSDC-Events im Monatskalender öffnen`
     : isEn
       ? `Open ${page.cityName} events in monthly calendar`
       : `${page.cityName} im Monatskalender öffnen`;
   const mapAria = isCountry
     ? isEn
-      ? 'Open WSDC events on event map'
-      : 'WSDC-Events auf der Event-Karte öffnen'
+      ? `Open ${displayName} WSDC events on event map`
+      : `${displayName}-WSDC-Events auf der Event-Karte öffnen`
     : isEn
       ? `Open ${page.cityName} events on event map`
       : `${page.cityName} auf der Event-Karte öffnen`;

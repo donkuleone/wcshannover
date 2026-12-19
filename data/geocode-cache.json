@@ -353,11 +353,23 @@
     "query": "Etele út 59, 1119 Budapest",
     "updatedAt": "2026-12-18"
   },
+  "budapest|sugár event – club royal terem (sugár fitness), örs vezér tere 24 (2. og), 1148 budapest": {
+    "lat": 47.504536,
+    "lng": 19.137411,
+    "query": "Örs vezér tere 24, 1148 Budapest",
+    "updatedAt": "2026-12-19"
+  },
   "budapest|szent gellért sportcsarnok, villányi út 5-7, 1114 budapest": {
     "lat": 47.478901,
     "lng": 19.04525,
     "query": "Villányi út 5, 1114 Budapest",
     "updatedAt": "2026-12-18"
+  },
+  "budapest|táncosok klubja, reitter ferenc u. 27, 1135 budapest": {
+    "lat": 47.527231,
+    "lng": 19.083646,
+    "query": "Reitter Ferenc u. 27, 1135 Budapest",
+    "updatedAt": "2026-12-19"
   },
   "bukarest|club rio (sala de pe colț), strada bărăției 31, bucurești": {
     "lat": 44.43066,
@@ -430,6 +442,12 @@
     "lng": -96.804273,
     "query": "OMNI Dallas, Dallas, TX, Dallas (US)",
     "updatedAt": "2026-12-17"
+  },
+  "debrecen|turn termek – turn 2, déli sor 29, 4031 debrecen": {
+    "lat": null,
+    "lng": null,
+    "query": "Turn Termek – TURN 2, Déli sor 29, 4031 Debrecen, Debrecen (HU)",
+    "updatedAt": "2026-12-19"
   },
   "denhaag|dancehague, daendelsstraat 57, 2595 xt den haag": {
     "lat": 52.078639,
@@ -874,6 +892,12 @@
     "lng": null,
     "query": "ul. Ludowa 6, 30 Kraków",
     "updatedAt": "2026-12-18"
+  },
+  "krakow|warsztatowa5, ul. juliana dunajewskiego 5, 31-133 kraków": {
+    "lat": null,
+    "lng": null,
+    "query": "Warsztatowa5, ul. Juliana Dunajewskiego 5, 31 Kraków",
+    "updatedAt": "2026-12-19"
   },
   "kreuzlingen|tanzschule robinson, bachstrasse 10, 8280 kreuzlingen": {
     "lat": 47.645946,

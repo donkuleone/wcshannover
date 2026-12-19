@@ -22,6 +22,8 @@ export interface D1Env {
   RESEND_API_KEY?: string;
   NOTIFY_EMAIL_TO?: string;
   NOTIFY_EMAIL_FROM?: string;
+  GEMINI_API_KEY?: string;
+  GEMINI_MODEL?: string;
 }
 
 export interface PagesFunctionContext<TParams extends Record<string, string> = Record<string, string>> {

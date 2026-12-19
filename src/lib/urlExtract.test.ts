@@ -1,0 +1,93 @@
+import { describe, expect, it } from 'vitest';
+import {
+  buildAntigravityExtractDeepLink,
+  createEmptyEventDraft,
+  extractStructuredFromHtml,
+  isSafePublicHttpUrl,
+  parseGeminiJsonResponse,
+} from './urlExtract.ts';
+
+describe('urlExtract helpers', () => {
+  it('allows only public http/https URLs and blocks private hosts', () => {
+    expect(isSafePublicHttpUrl('https://www.example.org/event')).toBe(true);
+    expect(isSafePublicHttpUrl('http://dance.de/party')).toBe(true);
+    expect(isSafePublicHttpUrl('ftp://example.org/file')).toBe(false);
+    expect(isSafePublicHttpUrl('http://localhost:8080/admin')).toBe(false);
+    expect(isSafePublicHttpUrl('http://127.0.0.1/secret')).toBe(false);
+    expect(isSafePublicHttpUrl('http://192.168.1.5/')).toBe(false);
+    expect(isSafePublicHttpUrl('javascript:alert(1)')).toBe(false);
+  });
+
+  it('extracts Schema.org Event JSON-LD and falls back to OpenGraph tags', () => {
+    const html = `
+      <html>
+        <head>
+          <title>Fallback Title</title>
+          <meta property="og:description" content="Fallback description." />
+          <script type="application/ld+json">
+            {
+              "@context": "https://schema.org",
+              "@type": "DanceEvent",
+              "name": "WCS Friday Social",
+              "startDate": "2027-03-12T20:00:00+01:00",
+              "endDate": "2027-03-12T23:55:00+01:00",
+              "organizer": { "@type": "Organization", "name": "SPOKUSA e.V." },
+              "location": {
+                "@type": "Place",
+                "name": "Tanzsaal Nord",
+                "address": {
+                  "@type": "PostalAddress",
+                  "streetAddress": "Musterstr. 1",
+                  "postalCode": "30159",
+                  "addressLocality": "Hannover"
+                }
+              },
+              "offers": { "@type": "Offer", "price": "10", "priceCurrency": "EUR" },
+              "description": "Offene Social Party für alle Level."
+            }
+          </script>
+        </head>
+        <body><p>Mehr Text auf der Seite.</p></body>
+      </html>
+    `;
+    const result = extractStructuredFromHtml(html, 'https://example.org/social');
+    expect(result.hasSchemaEvent).toBe(true);
+    expect(result.draft.titel).toBe('WCS Friday Social');
+    expect(result.draft.datum).toBe('2027-03-12');
+    expect(result.draft.uhrzeit).toBe('20:00 – 23:55 Uhr');
+    expect(result.draft.veranstalter).toBe('SPOKUSA e.V.');
+    expect(result.draft.ort).toBe('Tanzsaal Nord, Musterstr. 1, 30159 Hannover');
+    expect(result.draft.regionLabel).toBe('Hannover');
+    expect(result.draft.preis).toBe('10 €');
+    expect(result.draft.kategorie).toBe('party');
+  });
+
+  it('parses fenced Gemini JSON responses and preserves fallback values', () => {
+    const fallback = createEmptyEventDraft('https://example.org/ws');
+    fallback.ort = 'Studio A';
+    const parsed = parseGeminiJsonResponse(
+      '```json\n{"titel":"Spring Workshop","datum":"2027-05-01","endDatum":"2027-05-02","kategorie":"workshop","inklParty":"offen","trainer":"Max & Anna"}\n```',
+      fallback,
+    );
+    expect(parsed).not.toBeNull();
+    expect(parsed?.titel).toBe('Spring Workshop');
+    expect(parsed?.datum).toBe('2027-05-01');
+    expect(parsed?.endDatum).toBe('2027-05-02');
+    expect(parsed?.kategorie).toBe('workshop');
+    expect(parsed?.inklParty).toBe('offen');
+    expect(parsed?.ort).toBe('Studio A');
+    expect(parsed?.trainer).toBe('Max & Anna');
+  });
+
+  it('builds encoded Antigravity deep links for link-only submissions', () => {
+    const href = buildAntigravityExtractDeepLink({
+      submissionId: 'sub-42',
+      url: 'https://example.org/event',
+      note: 'Tolle Party',
+    });
+    expect(href.startsWith('antigravity://open?prompt=')).toBe(true);
+    expect(decodeURIComponent(href)).toContain('sub-42');
+    expect(decodeURIComponent(href)).toContain('https://example.org/event');
+    expect(decodeURIComponent(href)).toContain('Tolle Party');
+  });
+});

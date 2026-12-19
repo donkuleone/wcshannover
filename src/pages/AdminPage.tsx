@@ -5,8 +5,37 @@ import type { AdminOverviewPayload, SubmissionRecord } from '../lib/d1Admin.ts';
 import type { WhatsappRequestRecord, WhatsappRequestStatus } from '../lib/d1Submit.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
 import type { WcsEvent } from '../lib/types.ts';
+import {
+  buildAntigravityExtractDeepLink,
+  createEmptyEventDraft,
+  type ExtractedEventDraft,
+} from '../lib/urlExtract.ts';
 
 type AdminTab = 'submissions' | 'whatsapp' | 'events';
+
+const SUBMISSION_MODE_BADGES: Record<string, { label: string; className: string }> = {
+  link: {
+    label: '🔗 Link-Tipp',
+    className: 'bg-sky-500/15 text-sky-700 dark:text-sky-300',
+  },
+  social: {
+    label: '⚡ Schnellmeldung',
+    className: 'bg-wcsPink-500/15 text-wcsPink-700 dark:text-wcsPink-300',
+  },
+  kurs: {
+    label: '🔄 Kurs',
+    className: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+  },
+  workshop: {
+    label: '🎓 Workshop / Festival',
+    className: 'bg-violet-500/15 text-violet-700 dark:text-violet-300',
+  },
+};
+
+function getSubmissionUrl(sub: SubmissionRecord): string {
+  const p = sub.payload || {};
+  return String(p.quelle || p.website || p.anmeldung || '').trim();
+}
 
 interface EventFormState {
   id: string;
@@ -73,6 +102,11 @@ export function AdminPage() {
 
   const [submissions, setSubmissions] = useState<SubmissionRecord[]>([]);
   const [reviewNotes, setReviewNotes] = useState<Record<string, string>>({});
+  const [extractingId, setExtractingId] = useState<string | null>(null);
+  const [submissionDrafts, setSubmissionDrafts] = useState<Record<string, ExtractedEventDraft>>({});
+  const [extractMeta, setExtractMeta] = useState<
+    Record<string, { source: string; warnings: string[] }>
+  >({});
   const [whatsappRequests, setWhatsappRequests] = useState<WhatsappRequestRecord[]>([]);
 
   const [eventsQuery, setEventsQuery] = useState('');
@@ -144,7 +178,64 @@ export function AdminPage() {
     }
   }, [activeTab, overview, loadEvents]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const handleExtractUrl = async (sub: SubmissionRecord) => {
+    const url = getSubmissionUrl(sub);
+    if (!url) {
+      setErrorMsg('Diese Meldung enthält keine gültige URL zum Auslesen.');
+      return;
+    }
+    setExtractingId(sub.id);
+    setErrorMsg(null);
+    setFeedbackMsg(null);
+    try {
+      const res = await fetchAdminJson<{
+        ok: true;
+        source: string;
+        geminiConfigured: boolean;
+        extracted: ExtractedEventDraft;
+        warnings?: string[];
+      }>('/api/admin/extract-url', {
+        method: 'POST',
+        body: JSON.stringify({ url }),
+      });
+      setSubmissionDrafts((prev) => ({ ...prev, [sub.id]: res.extracted }));
+      setExtractMeta((prev) => ({
+        ...prev,
+        [sub.id]: {
+          source: res.source,
+          warnings: res.warnings || [],
+        },
+      }));
+      setFeedbackMsg(
+        res.source === 'gemini+meta'
+          ? 'Daten mit Gemini Flash + Metadaten ausgelesen – bitte kurz prüfen und freigeben.'
+          : 'Strukturierte Daten aus der URL ausgelesen – bitte prüfen und ggf. ergänzen.',
+      );
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? `URL-Extraktion fehlgeschlagen: ${err.message}`
+          : 'URL-Extraktion fehlgeschlagen – nutze ggf. den Antigravity-Button.',
+      );
+    } finally {
+      setExtractingId(null);
+    }
+  };
+
+  const updateDraftField = (
+    id: string,
+    field: keyof ExtractedEventDraft,
+    value: string,
+  ) => {
+    setSubmissionDrafts((prev) => {
+      const current = prev[id];
+      if (!current) return prev;
+      return { ...prev, [id]: { ...current, [field]: value } };
+    });
+  };
+
   const handleSubmissionAction = async (id: string, action: 'approve' | 'reject') => {
+    const draft = submissionDrafts[id];
     setSaving(true);
     setErrorMsg(null);
     setFeedbackMsg(null);
@@ -157,6 +248,7 @@ export function AdminPage() {
             id,
             action,
             reviewNote: reviewNotes[id] || '',
+            ...(action === 'approve' && draft ? { eventOverrides: draft } : {}),
           }),
         },
       );
@@ -165,6 +257,16 @@ export function AdminPage() {
           ? `Meldung freigegeben und in D1 veröffentlicht (${res.publishedEventId || id}).`
           : `Meldung abgelehnt (${id}).`,
       );
+      setSubmissionDrafts((prev) => {
+        const next = { ...prev };
+        delete next[id];
+        return next;
+      });
+      setExtractMeta((prev) => {
+        const next = { ...prev };
+        delete next[id];
+        return next;
+      });
       await loadOverviewAndQueue();
     } catch (err) {
       setErrorMsg(
@@ -431,55 +533,320 @@ export function AdminPage() {
                     Aktuell keine offenen Event-Meldungen in der D1-Warteschlange.
                   </div>
                 ) : (
-                  submissions.map((sub) => (
-                    <article
-                      key={sub.id}
-                      class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 p-5 space-y-3"
-                    >
-                      <div class="flex flex-wrap items-start justify-between gap-2">
-                        <div>
-                          <h3 class="text-base font-bold text-wcsNavy-900 dark:text-white">{sub.titel}</h3>
-                          <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
-                            {sub.datum || 'ohne Datum'} {sub.endDatum ? `– ${sub.endDatum}` : ''} · {sub.ort || 'ohne Ort'} ·{' '}
-                            {sub.veranstalter || 'unbekannt'}
-                          </p>
+                  submissions.map((sub) => {
+                    const modeKey = String(sub.payload?.mode || '');
+                    const modeBadge = SUBMISSION_MODE_BADGES[modeKey];
+                    const subUrl = getSubmissionUrl(sub);
+                    const isLinkOnly = modeKey === 'link';
+                    const draft = submissionDrafts[sub.id];
+                    const meta = extractMeta[sub.id];
+                    const isExtracting = extractingId === sub.id;
+                    const canApprove = !isLinkOnly || Boolean(draft && draft.titel.trim());
+
+                    return (
+                      <article
+                        key={sub.id}
+                        class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 p-5 space-y-3"
+                      >
+                        <div class="flex flex-wrap items-start justify-between gap-2">
+                          <div class="space-y-0.5">
+                            <div class="flex flex-wrap items-center gap-2">
+                              <h3 class="text-base font-bold text-wcsNavy-900 dark:text-white">{sub.titel}</h3>
+                              {modeBadge && (
+                                <span
+                                  class={`px-2 py-0.5 rounded-full text-[11px] font-bold ${modeBadge.className}`}
+                                >
+                                  {modeBadge.label}
+                                </span>
+                              )}
+                            </div>
+                            <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
+                              {sub.datum || 'ohne Datum'} {sub.endDatum ? `– ${sub.endDatum}` : ''} ·{' '}
+                              {sub.ort || 'ohne Ort'} · {sub.veranstalter || 'unbekannt'}
+                            </p>
+                            {subUrl && (
+                              <p class="text-xs">
+                                <a
+                                  href={subUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  class="text-sky-600 dark:text-sky-400 hover:underline break-all"
+                                >
+                                  {subUrl} ↗
+                                </a>
+                              </p>
+                            )}
+                            {typeof sub.payload?.beschreibung === 'string' &&
+                              sub.payload.beschreibung.trim() && (
+                                <p class="text-xs text-wcsNavy-700 dark:text-slate-300 pt-1">
+                                  {sub.payload.beschreibung}
+                                </p>
+                              )}
+                          </div>
+                          <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300">
+                            {sub.id}
+                          </span>
                         </div>
-                        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300">
-                          {sub.id}
-                        </span>
-                      </div>
-                      <input
-                        type="text"
-                        placeholder="Optionale Prüfnotiz…"
-                        value={reviewNotes[sub.id] || ''}
-                        onInput={(e) =>
-                          setReviewNotes((prev) => ({
-                            ...prev,
-                            [sub.id]: (e.currentTarget as HTMLInputElement).value,
-                          }))
-                        }
-                        class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
-                      />
-                      <div class="flex flex-wrap gap-2">
-                        <button
-                          type="button"
-                          disabled={saving}
-                          onClick={() => handleSubmissionAction(sub.id, 'approve')}
-                          class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-50"
-                        >
-                          Freigeben &amp; veröffentlichen
-                        </button>
-                        <button
-                          type="button"
-                          disabled={saving}
-                          onClick={() => handleSubmissionAction(sub.id, 'reject')}
-                          class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600/10 hover:bg-rose-600/20 text-rose-700 dark:text-rose-300 border border-rose-500/30 disabled:opacity-50"
-                        >
-                          Ablehnen
-                        </button>
-                      </div>
-                    </article>
-                  ))
+
+                        {isLinkOnly && subUrl && (
+                          <div class="flex flex-wrap gap-2 pt-1">
+                            <button
+                              type="button"
+                              disabled={isExtracting || saving}
+                              onClick={() => handleExtractUrl(sub)}
+                              class="px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white disabled:opacity-50"
+                            >
+                              {isExtracting ? 'Lese URL aus…' : 'Daten aus URL auslesen'}
+                            </button>
+                            <a
+                              href={buildAntigravityExtractDeepLink({
+                                submissionId: sub.id,
+                                url: subUrl,
+                                note: String(sub.payload?.beschreibung || ''),
+                              })}
+                              class="px-3.5 py-2 rounded-xl text-xs font-bold bg-wcsNavy-200/70 hover:bg-wcsNavy-200 dark:bg-wcsNavy-900 dark:hover:bg-slate-700 text-wcsNavy-900 dark:text-white border border-wcsNavy-300 dark:border-slate-600"
+                            >
+                              In Antigravity extrahieren ↗
+                            </a>
+                            {!draft && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setSubmissionDrafts((prev) => ({
+                                    ...prev,
+                                    [sub.id]: createEmptyEventDraft(subUrl),
+                                  }))
+                                }
+                                class="px-3.5 py-2 rounded-xl text-xs font-semibold text-wcsNavy-600 dark:text-slate-300 hover:underline"
+                              >
+                                Manuell ausfüllen
+                              </button>
+                            )}
+                          </div>
+                        )}
+
+                        {draft && (
+                          <div class="rounded-xl bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 p-4 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                              <p class="text-xs font-bold text-wcsNavy-800 dark:text-slate-200">
+                                Prüf-Entwurf vor Freigabe
+                              </p>
+                              {meta && (
+                                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                                  Quelle: {meta.source}
+                                </span>
+                              )}
+                            </div>
+                            {meta && meta.warnings.length > 0 && (
+                              <ul class="text-[11px] text-amber-700 dark:text-amber-300 list-disc pl-4 space-y-0.5">
+                                {meta.warnings.map((w, idx) => (
+                                  <li key={idx}>{w}</li>
+                                ))}
+                              </ul>
+                            )}
+                            <div class="grid sm:grid-cols-2 gap-2.5">
+                              <input
+                                type="text"
+                                placeholder="Titel *"
+                                value={draft.titel}
+                                onInput={(e) =>
+                                  updateDraftField(sub.id, 'titel', (e.currentTarget as HTMLInputElement).value)
+                                }
+                                class="px-3 py-1.5 rounded-lg text-xs bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700"
+                              />
+                              <select
+                                value={draft.kategorie}
+                                onChange={(e) =>
+                                  updateDraftField(
+                                    sub.id,
+                                    'kategorie',
+                                    (e.currentTarget as HTMLSelectElement).value,
+                                  )
+                                }
+                                class="px-3 py-1.5 rounded-lg text-xs bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700"
+                              >
+                                <option value="party">Party / Social</option>
+                                <option value="kurs">Kurs</option>
+                                <option value="workshop">Workshop</option>
+                                <option value="festival">Festival / Weekender</option>
+                                <option value="sonstiges">Sonstiges</option>
+                              </select>
+                              <input
+                                type="date"
+                                value={draft.datum}
+                                onInput={(e) =>
+                                  updateDraftField(sub.id, 'datum', (e.currentTarget as HTMLInputElement).value)
+                                }
+                                class="px-3 py-1.5 rounded-lg text-xs bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700"
+                              />
+                              <input
+                                type="date"
+                                value={draft.endDatum}
+                                onInput={(e) =>
+                                  updateDraftField(
+                                    sub.id,
+                                    'endDatum',
+                                    (e.currentTarget as HTMLInputElement).value,
+                                  )
+                                }
+                                class="px-3 py-1.5 rounded-lg text-xs bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700"
+                              />
+                              <input
+                                type="text"
+                                placeholder="Uhrzeit"
+                                value={draft.uhrzeit}
+                                onInput={(e) =>
+                                  updateDraftField(
+                                    sub.id,
+                                    'uhrzeit',
+                                    (e.currentTarget as HTMLInputElement).value,
+                                  )
+                                }
+                                class="px-3 py-1.5 rounded-lg text-xs bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700"
+                              />
+                              <input
+                                type="text"
+                                placeholder="Stadt / Region"
+                                value={draft.regionLabel}
+                                onInput={(e) =>
+                                  updateDraftField(
+                                    sub.id,
+                                    'regionLabel',
+                                    (e.currentTarget as HTMLInputElement).value,
+                                  )
+                                }
+                                class="px-3 py-1.5 rounded-lg text-xs bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700"
+                              />
+                              <input
+                                type="text"
+                                placeholder="Ort / Location"
+                                value={draft.ort}
+                                onInput={(e) =>
+                                  updateDraftField(sub.id, 'ort', (e.currentTarget as HTMLInputElement).value)
+                                }
+                                class="px-3 py-1.5 rounded-lg text-xs bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700"
+                              />
+                              <input
+                                type="text"
+                                placeholder="Veranstalter"
+                                value={draft.veranstalter}
+                                onInput={(e) =>
+                                  updateDraftField(
+                                    sub.id,
+                                    'veranstalter',
+                                    (e.currentTarget as HTMLInputElement).value,
+                                  )
+                                }
+                                class="px-3 py-1.5 rounded-lg text-xs bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700"
+                              />
+                              <input
+                                type="text"
+                                placeholder="Preis"
+                                value={draft.preis}
+                                onInput={(e) =>
+                                  updateDraftField(sub.id, 'preis', (e.currentTarget as HTMLInputElement).value)
+                                }
+                                class="px-3 py-1.5 rounded-lg text-xs bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700"
+                              />
+                              <input
+                                type="text"
+                                placeholder="Trainer*innen / DJs"
+                                value={draft.trainer}
+                                onInput={(e) =>
+                                  updateDraftField(
+                                    sub.id,
+                                    'trainer',
+                                    (e.currentTarget as HTMLInputElement).value,
+                                  )
+                                }
+                                class="px-3 py-1.5 rounded-lg text-xs bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700"
+                              />
+                              <input
+                                type="url"
+                                placeholder="Website-URL"
+                                value={draft.website}
+                                onInput={(e) =>
+                                  updateDraftField(
+                                    sub.id,
+                                    'website',
+                                    (e.currentTarget as HTMLInputElement).value,
+                                  )
+                                }
+                                class="px-3 py-1.5 rounded-lg text-xs bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700"
+                              />
+                              <input
+                                type="url"
+                                placeholder="Anmelde-URL"
+                                value={draft.anmeldung}
+                                onInput={(e) =>
+                                  updateDraftField(
+                                    sub.id,
+                                    'anmeldung',
+                                    (e.currentTarget as HTMLInputElement).value,
+                                  )
+                                }
+                                class="px-3 py-1.5 rounded-lg text-xs bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700"
+                              />
+                            </div>
+                            <textarea
+                              rows={3}
+                              placeholder="Beschreibung"
+                              value={draft.beschreibung}
+                              onInput={(e) =>
+                                updateDraftField(
+                                  sub.id,
+                                  'beschreibung',
+                                  (e.currentTarget as HTMLTextAreaElement).value,
+                                )
+                              }
+                              class="w-full px-3 py-1.5 rounded-lg text-xs bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700"
+                            />
+                          </div>
+                        )}
+
+                        <input
+                          type="text"
+                          placeholder="Optionale Prüfnotiz…"
+                          value={reviewNotes[sub.id] || ''}
+                          onInput={(e) =>
+                            setReviewNotes((prev) => ({
+                              ...prev,
+                              [sub.id]: (e.currentTarget as HTMLInputElement).value,
+                            }))
+                          }
+                          class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
+                        />
+                        <div class="flex flex-wrap gap-2 items-center">
+                          <button
+                            type="button"
+                            disabled={saving || !canApprove}
+                            title={
+                              !canApprove
+                                ? 'Bitte zuerst URL auslesen oder manuell ausfüllen, damit kein leeres Event veröffentlicht wird.'
+                                : undefined
+                            }
+                            onClick={() => handleSubmissionAction(sub.id, 'approve')}
+                            class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-40"
+                          >
+                            Freigeben &amp; veröffentlichen
+                          </button>
+                          <button
+                            type="button"
+                            disabled={saving}
+                            onClick={() => handleSubmissionAction(sub.id, 'reject')}
+                            class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600/10 hover:bg-rose-600/20 text-rose-700 dark:text-rose-300 border border-rose-500/30 disabled:opacity-50"
+                          >
+                            Ablehnen
+                          </button>
+                          {!canApprove && (
+                            <span class="text-[11px] text-amber-700 dark:text-amber-300">
+                              Erst URL auslesen oder manuell ausfüllen, bevor dieser Link-Tipp live geht.
+                            </span>
+                          )}
+                        </div>
+                      </article>
+                    );
+                  })
                 )}
               </section>
             )}

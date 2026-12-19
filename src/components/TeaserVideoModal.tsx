@@ -1,0 +1,291 @@
+import { useEffect, useRef } from 'preact/hooks';
+import type { TeaserVideoConfig } from '../brands/types.ts';
+import { trackUmamiEvent } from '../lib/analytics.ts';
+import { getCurrentLocale } from '../lib/i18n.ts';
+
+interface TeaserVideoModalProps {
+  open: boolean;
+  video: TeaserVideoConfig | undefined;
+  onClose: () => void;
+  onOpenSubmitModal?: () => void;
+}
+
+/**
+ * Cookie-freies HTML5-Video-Modal für die Kurz-Tour auf wcs-hannover.de
+ * (Medien über Cloudflare R2; <video> wird erst beim Öffnen gemountet -> 0 KB beim Seitenaufruf).
+ */
+export function TeaserVideoModal({
+  open,
+  video,
+  onClose,
+  onOpenSubmitModal,
+}: TeaserVideoModalProps) {
+  const locale = getCurrentLocale();
+  const isEn = locale === 'en';
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const playTrackedRef = useRef(false);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  useEffect(() => {
+    if (!open) {
+      playTrackedRef.current = false;
+      return;
+    }
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        videoRef.current?.pause();
+        onCloseRef.current();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      videoRef.current?.pause();
+    };
+  }, [open]);
+
+  if (!open || !video) return null;
+
+  const handleClose = () => {
+    videoRef.current?.pause();
+    onClose();
+  };
+
+  const handleJumpToEvents = () => {
+    handleClose();
+    const target = document.getElementById('veranstaltungen');
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const handleOpenSubmit = () => {
+    handleClose();
+    trackUmamiEvent('Veranstaltung melden öffnen', { position: 'Teaser-Video-Modal' });
+    onOpenSubmitModal?.();
+  };
+
+  return (
+    <div
+      id="teaser-video-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="teaser-video-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) handleClose();
+      }}
+      class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/75 backdrop-blur-sm"
+    >
+      <div class="w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 shadow-2xl overflow-hidden">
+        {/* Kopfzeile */}
+        <div class="flex items-start justify-between gap-3 px-5 sm:px-6 py-4 border-b border-wcsNavy-200/80 dark:border-slate-700/80 bg-white/90 dark:bg-wcsNavy-900/60">
+          <div class="space-y-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-wcsPink-500/12 text-wcsPink-600 dark:text-wcsPink-400">
+                {isEn
+                  ? `Quick Tour · ${video.durationStamp} min`
+                  : `Kurz-Tour · ${video.durationStamp} Min`}
+              </span>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-wcsNavy-100 dark:bg-wcsNavy-800 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200/80 dark:border-slate-700">
+                {isEn ? '100% cookie-free · HTML5' : '100 % cookie-frei · HTML5'}
+              </span>
+              {video.subtitlesEn && (
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/12 text-sky-700 dark:text-sky-300">
+                  CC: DE / EN
+                </span>
+              )}
+            </div>
+            <h3
+              id="teaser-video-modal-title"
+              class="text-base sm:text-xl font-extrabold text-wcsNavy-900 dark:text-white leading-snug"
+            >
+              {isEn
+                ? 'How West Coast Swing Hannover works'
+                : 'So funktioniert West Coast Swing Hannover'}
+            </h3>
+          </div>
+
+          <button
+            type="button"
+            id="close-teaser-video-modal"
+            onClick={handleClose}
+            aria-label={isEn ? 'Close video' : 'Video schließen'}
+            class="shrink-0 w-9 h-9 inline-flex items-center justify-center rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-600 dark:text-slate-300 hover:text-wcsNavy-900 dark:hover:text-white hover:border-wcsPink-500 transition-colors cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
+
+        {/* HTML5-Video-Player */}
+        <div class="p-4 sm:p-6 space-y-4">
+          <div class="relative rounded-2xl overflow-hidden bg-slate-950 shadow-lg ring-1 ring-black/10 dark:ring-white/10">
+            <video
+              ref={videoRef}
+              id="teaser-video-player"
+              controls
+              preload="metadata"
+              playsInline
+              crossOrigin="anonymous"
+              poster={video.poster}
+              onPlay={() => {
+                if (!playTrackedRef.current) {
+                  playTrackedRef.current = true;
+                  trackUmamiEvent('Teaser-Video abgespielt', { sprache: locale });
+                }
+              }}
+              class="w-full aspect-video block bg-slate-950"
+            >
+              <source src={video.src} type="video/mp4" />
+              {video.subtitlesEn && (
+                <track
+                  kind="subtitles"
+                  src={video.subtitlesEn}
+                  srcLang="en"
+                  label="English"
+                  default={isEn}
+                />
+              )}
+            </video>
+          </div>
+
+          {/* Fußzeile mit Kurzbeschreibung & Direkt-CTAs */}
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-0.5">
+            <p class="text-xs sm:text-sm text-wcsNavy-600 dark:text-slate-300 leading-relaxed">
+              {isEn
+                ? 'Local scene, Europe & worldwide, overlap planner, flyer upload & DE/EN in under 2 minutes.'
+                : 'Lokale Szene, Europa & weltweit, Konfliktplanung, Flyer-Upload & DE/EN in unter 2 Minuten.'}
+            </p>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={handleJumpToEvents}
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors cursor-pointer"
+              >
+                <span>{isEn ? 'Browse events ↓' : 'Zu den Terminen ↓'}</span>
+              </button>
+              {onOpenSubmitModal && (
+                <button
+                  type="button"
+                  onClick={handleOpenSubmit}
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white shadow-xs transition-colors cursor-pointer"
+                >
+                  <span>{isEn ? '+ Submit event' : '+ Veranstaltung melden'}</span>
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+interface TeaserVideoBannerProps {
+  video: TeaserVideoConfig | undefined;
+  onOpenModal: () => void;
+}
+
+/**
+ * Zweit-Anker direkt über #geschichte („Was ist West Coast Swing?“):
+ * Kompakte 16:9-Vorschaukarte mit Poster-Thumbnail & Play-Overlay – öffnet das HTML5-Video-Modal.
+ */
+export function TeaserVideoBanner({ video, onOpenModal }: TeaserVideoBannerProps) {
+  const locale = getCurrentLocale();
+  const isEn = locale === 'en';
+  if (!video) return null;
+
+  const handleOpen = () => {
+    trackUmamiEvent('Teaser-Video öffnen', { position: 'Geschichte' });
+    onOpenModal();
+  };
+
+  return (
+    <section
+      id="kurz-tour"
+      aria-labelledby="kurz-tour-heading"
+      class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-2"
+    >
+      <div class="rounded-3xl bg-gradient-to-br from-white via-wcsNavy-50/90 to-wcsPink-50/70 dark:from-wcsNavy-800/95 dark:via-wcsNavy-800/90 dark:to-wcsNavy-900 border border-wcsPink-500/30 dark:border-wcsPink-500/35 shadow-sm p-4 sm:p-6 grid grid-cols-1 md:grid-cols-[20rem_minmax(0,1fr)] lg:grid-cols-[22rem_minmax(0,1fr)] gap-5 sm:gap-6 items-center">
+        {/* Klickbare 16:9-Poster-Vorschau */}
+        <button
+          type="button"
+          id="open-teaser-video-banner-thumb"
+          onClick={handleOpen}
+          aria-label={
+            isEn
+              ? `Play Quick Tour video (${video.durationStamp} min)`
+              : `Kurz-Tour-Video abspielen (${video.durationStamp} Min)`
+          }
+          class="group relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-950 shadow-md ring-1 ring-black/10 dark:ring-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-wcsPink-500 cursor-pointer text-left"
+        >
+          <img
+            src={video.poster}
+            alt={
+              isEn
+                ? 'Video preview: West Coast Swing Hannover Quick Tour'
+                : 'Video-Vorschau: West Coast Swing Hannover Kurz-Tour'
+            }
+            loading="lazy"
+            decoding="async"
+            class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+          />
+          <span
+            aria-hidden="true"
+            class="absolute inset-0 bg-slate-950/20 group-hover:bg-slate-950/10 transition-colors flex items-center justify-center"
+          >
+            <span class="w-14 h-14 rounded-full bg-wcsPink-500/95 group-hover:bg-wcsPink-600 group-hover:scale-105 transition-all border-[3px] border-white shadow-lg flex items-center justify-center text-white pl-1">
+              <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 5.14v14l11-7-11-7Z" />
+              </svg>
+            </span>
+          </span>
+          <span class="absolute right-2.5 bottom-2.5 px-2 py-0.5 rounded-lg bg-slate-950/85 text-white text-[11px] font-extrabold tabular-nums">
+            {video.durationStamp}
+          </span>
+        </button>
+
+        {/* Text & Play-CTA */}
+        <div class="space-y-2.5 min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-wcsPink-500/12 text-wcsPink-600 dark:text-wcsPink-400">
+              {isEn ? 'New here? · Video Quick Tour' : 'Neu hier? · Video-Kurz-Tour'}
+            </span>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-wcsNavy-100/90 dark:bg-wcsNavy-900 text-wcsNavy-600 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700">
+              {isEn ? '100% cookie-free · EN subtitles' : '100 % cookie-frei · HTML5'}
+            </span>
+          </div>
+
+          <h2
+            id="kurz-tour-heading"
+            class="text-lg sm:text-2xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white leading-snug"
+          >
+            {isEn
+              ? 'West Coast Swing Hannover in under 2 minutes'
+              : 'West Coast Swing Hannover in unter 2 Minuten'}
+          </h2>
+
+          <p class="text-xs sm:text-sm text-wcsNavy-700 dark:text-slate-300 leading-relaxed">
+            {isEn
+              ? 'Discover local socials & classes, add Pro Events and WSDC festivals across Europe or worldwide, spot date overlaps instantly, and submit events via flyer drag & drop – free and ad-free.'
+              : 'Entdecke lokale Socials & Kurse, schalte Pro-Events und WSDC-Festivals in Europa oder weltweit dazu, erkenne Termin-Konflikte sofort und melde eigene Events per Flyer-Upload – kostenlos & werbefrei.'}
+          </p>
+
+          <div class="pt-1">
+            <button
+              type="button"
+              id="open-teaser-video-banner-btn"
+              onClick={handleOpen}
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white shadow-sm transition-colors cursor-pointer"
+            >
+              <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 5.14v14l11-7-11-7Z" />
+              </svg>
+              <span>{isEn ? 'Play Quick Tour' : 'Kurz-Tour abspielen'}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -10,16 +10,8 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
 
 ## Onboarding, Video & Reichweite
 
-* **Teaser-Video („Kurz-Tour“) nativ per HTML5 auf `wcs-hannover.de` einbinden (später umsetzen):**
-  * **Ziel:** Neuen Besuchern (und Veranstaltern) in unter 2 Minuten den Mehrwert der Plattform zeigen – ohne Stammbesucher zu bremsen und 100 % cookie-frei.
-  * **Platzierung:**
-    1. **Hauptplatz:** Kompakter Pill-Button `▶ Kurz-Tour (2 Min)` direkt neben dem Claim `learn global. share local.` im Hero-Kopfbereich (so bleibt die darunterliegende Button-Leiste inkl. `Zufallssong` einzeilig und die *Regionalen Highlights* rutschen keinen Pixel nach unten) → öffnet zentriertes **HTML5-Video-Modal** (Schließen per `✕`, Außenklick & `Escape`, inkl. Sprung-CTAs *„Zu den Terminen“* & *„Veranstaltung melden“*).
-    2. **Optionaler Zweit-Anker:** 16:9-Vorschaukarte mit Poster-Thumbnail & Play-Overlay über der `#geschichte`-Sektion (öffnet dasselbe Modal).
-  * **Technik (HTML5-Methode):**
-    * Natives `<video controls preload="none" poster="...">` (0 Bytes beim Seitenaufruf, kein LCP-Einfluss, keine Drittanbieter-Cookies).
-    * Komprimierte Web-MP4 (`~8–14 MB`, unterhalb des Cloudflare-Pages-Limits von 25 MiB — wahlweise via **Cloudflare R2** oder `public/media/`) plus optionaler englischer Untertitel-Track (`subtitles-en.vtt`) für `/en/`.
-    * Nur auf `wcs-hannover.de` (`ACTIVE_BRAND.id === 'hannover'`), nicht auf `sugarpush.dance`; Umami-Tracking `Teaser-Video öffnen` (`{ position: 'Hero' | 'Geschichte' }`).
-  * **Referenz-Assets & Design Doc:** Architektur, Upload-Anleitung & Migrationsplan in `docs/cloudflare-r2.md`, Master-Video unter `videos/wcs-hannover-teaser.mp4`, Thumbnail unter `videos/wcs-hannover-teaser-thumbnail.png`, Kern-Argumente in `docs/killer-features.md`.
+* **Teaser-Video („Kurz-Tour“) nativ per HTML5 auf `wcs-hannover.de` einbinden — *Umgesetzt (19.12.2026)*:**
+  * Live über Cloudflare R2 (`https://media.sugarpush.dance/hannover/videos/wcs-hannover-teaser-v1.mp4` + `.webp` + `.en.vtt`), eingebunden als Hero-Pill (`#open-teaser-video-hero`), HTML5-Video-Modal (`#teaser-video-modal`) und Zweit-Anker (`#kurz-tour`) über `#geschichte` (nur `wcs-hannover.de`, Details in `docs/cloudflare-r2.md`).
 * **Eigenen Kurzclip für Veranstalter & kleine Communities prüfen (~45–60 s):**
   * Fokus auf Killer-Feature #1 aus `docs/killer-features.md`: kostenlose Reichweite + eigene, teilbare Event-Detailseite auch ohne eigene Website (inkl. Flyer-Drag-&-Drop & Konfliktplanung).
 

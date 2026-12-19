@@ -71,6 +71,12 @@ describe('Multi-Brand configuration & symmetric split-indexing', () => {
     expect(SUGARPUSH_BRAND_CONFIG.features.whatsappJoin).toBe(false);
     expect(SUGARPUSH_BRAND_CONFIG.features.hannoverHistory).toBe(false);
     expect(SUGARPUSH_BRAND_CONFIG.features.organizersDirectory).toBe(false);
+    expect(HANNOVER_BRAND_CONFIG.teaserVideo?.src).toMatch(
+      /^https:\/\/media\.sugarpush\.dance\/hannover\/videos\/.*\.mp4$/,
+    );
+    expect(HANNOVER_BRAND_CONFIG.teaserVideo?.poster).toMatch(/\.webp$/);
+    expect(HANNOVER_BRAND_CONFIG.teaserVideo?.subtitlesEn).toMatch(/\.en\.vtt$/);
+    expect(SUGARPUSH_BRAND_CONFIG.teaserVideo).toBeUndefined();
   });
 
   it('applies symmetric split-indexing and Cross-Domain-Canonical on sugarpush', () => {

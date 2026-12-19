@@ -24,6 +24,15 @@ export interface BrandSeoConfig {
   homeOgDescriptionEn: string;
 }
 
+export interface TeaserVideoConfig {
+  src: string;
+  poster: string;
+  subtitlesEn?: string;
+  durationLabelDe: string;
+  durationLabelEn: string;
+  durationStamp: string;
+}
+
 export interface BrandConfig {
   id: BrandId;
   domain: string;
@@ -49,4 +58,5 @@ export interface BrandConfig {
   indexNowKey: string;
   features: BrandFeatures;
   seo: BrandSeoConfig;
+  teaserVideo?: TeaserVideoConfig;
 }

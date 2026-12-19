@@ -1,6 +1,6 @@
 # Design Doc: Zusätzliche Datenhaltung in Cloudflare R2 (Medien & Assets)
 
-* **Status:** Phase 0 & 1 live (`wcs-media` aktiv über `https://media.sugarpush.dance`), Phase 2 (Frontend-Einbindung) im Backlog
+* **Status:** Phase 0, 1 & 2 umgesetzt (`wcs-media` live über `https://media.sugarpush.dance`, HTML5-Integration auf `https://www.wcs-hannover.de/`)
 * **Erstellt:** 19.12.2026
 * **Geltungsbereich:** `https://www.wcs-hannover.de/` & `https://sugarpush.dance/`
 * **Zugehörige Dokumente:** [docs/cloudflare-d1.md](./cloudflare-d1.md) · [docs/backlog.md](./backlog.md) · [docs/killer-features.md](./killer-features.md)
@@ -252,7 +252,7 @@ bucket_name = "wcs-private"
 | :--- | :--- | :--- | :--- | :--- |
 | **Phase 0 – Setup** | R2 aktivieren, Bucket `wcs-media` (`WEUR`), Custom Domain `media.sugarpush.dance` (TLS 1.2) + CORS einrichten | ~5 Min (Dashboard) | Cloudflare-Zugang (Zone `sugarpush.dance`) | **Abgeschlossen (19.12.2026)** |
 | **Phase 1 – Video-Upload (MVP)** | Web-MP4 (`11,64 MB`), WebP-Poster (`24 KB`) & EN-Untertitel (`.vtt`) nach `wcs-media/hannover/videos/` hochgeladen; HTTP 200, MIME-Types, `Accept-Ranges: bytes` & CORS live verifiziert | ~5 Min | Phase 0 | **Abgeschlossen (19.12.2026)** |
-| **Phase 2 – Website-Integration** | Hero-Pill neben Claim + `TeaserVideoModal.tsx` (HTML5 `<video>`) + optional Zweit-Anker über `#geschichte` + Umami-Event + Tests (`npm run test:all`) + `GEMINI.md`-Sync | ~1–2 Std (Code-PR) | Phase 1 + Go von Rolf | Im Backlog |
+| **Phase 2 – Website-Integration** | Hero-Pill neben Claim (`#open-teaser-video-hero`) + `TeaserVideoModal.tsx` (HTML5 `<video>`) + Zweit-Anker über `#geschichte` (`#kurz-tour`) + Umami-Events + Tests + `GEMINI.md`-Sync | ~1 Std | Phase 1 + Go von Rolf | **Abgeschlossen (19.12.2026)** |
 | **Phase 3a – Weitere Videos** | Veranstalter-Kurzclip (~45–60 s, Fokus Killer-Feature #1 aus `docs/killer-features.md`) für `/melden/` & Social Media auf demselben R2-Bucket ablegen | Nach Bedarf | Phase 1 | Idee |
 | **Phase 3b – Flyer-Migration (optional)** | Temporäre Event-Flyer aus D1 (`submission_flyers`, Base64) in privaten Bucket `wcs-private` mit R2-Lifecycle-Rule (**Auto-Delete nach 30 Tagen**) auslagern; D1 speichert nur noch `r2_key` | ~2–3 Std | Separater privater Bucket + R2-Binding | Option (niedrige Prio, solange D1-Limit weit entfernt ist) |
 | **Phase 3c – D1-Backups (optional)** | Nächtlicher/wöchentlicher D1-Snapshot im privaten Bucket `wcs-private/backups/` via `sync-events.yml` (ergänzend zum Google-Sheet-Spiegel) | ~1 Std | Privater Bucket | Option |
@@ -269,7 +269,7 @@ bucket_name = "wcs-private"
 | **R2-E2** | **Custom Domain:** `https://media.sugarpush.dance` (Minimum TLS 1.2; später bei DNS-Umzug optional zusätzlich `media.wcs-hannover.de`) | `https://media.sugarpush.dance` | **Entschieden & live verbunden (19.12.2026)** |
 | **R2-E3** | **Upload-Workflow für den Start:** **Weg A** = Cloudflare-Dashboard (`dash.cloudflare.com`, Drag & Drop, 0 Code), **Weg B** = Wrangler CLI (Terminal, inkl. Cache-Header) oder **Weg C** = eigener Upload in unserer Admin-Konsole (`https://sugarpush.dance/admin/`)? | Start mit **Weg A** (Cloudflare-Dashboard) | **Entschieden (19.12.2026): Weg A (Cloudflare-Dashboard Drag & Drop)** |
 | **R2-E4** | **Web-Komprimierung:** Sollen wir vor deinem ersten Upload direkt lokal die schlanke ~10-MB-Web-MP4 + `.webp`-Poster + `.en.vtt`-Untertitel aus unserem bestehenden Video erzeugen? | Ja (spart ~62 % Ladezeit bei voller 1080p-Schärfe) | **Entschieden & erledigt (19.12.2026): `videos/r2-upload/` (`11,64 MB` MP4, `24 KB` WebP, `2 KB` EN-VTT)** |
-| **R2-E5** | **Zweit-Anker über `#geschichte`:** Zusätzlich zum Hero-Button neben dem Claim anzeigen oder erst einmal nur den Hero-Button? | Hero-Button Pflicht, Zweit-Anker optional nach Geschmack | Offen |
+| **R2-E5** | **Zweit-Anker über `#geschichte`:** Zusätzlich zum Hero-Button neben dem Claim anzeigen oder erst einmal nur den Hero-Button? | Hero-Button Pflicht, Zweit-Anker optional nach Geschmack | **Entschieden & umgesetzt (19.12.2026): Alle 3 Mockups (Hero-Pill + HTML5-Modal + Zweit-Anker `#kurz-tour` über `#geschichte`)** |
 
 ### Protokoll getroffener Festlegungen
 
@@ -287,3 +287,4 @@ bucket_name = "wcs-private"
 | **19.12.2026** | `R2-E2` Blocker entdeckt (`wcs-hannover.de` DNS bei IONOS) | Cloudflare lehnt `media.wcs-hannover.de` ab, weil die Zone `wcs-hannover.de` noch im IONOS-DNS (GitHub Pages) liegt und nicht im Cloudflare-DNS. Empfohlene Lösung: **`media.sugarpush.dance`** (Zone bereits aktiv in Cloudflare DNS, keine Redirect-Kollision, 100 % konsistent zum Cloudflare-Backend auf `sugarpush.dance` & Multi-Brand-sauber). Alternative wäre `media.wcshannover.de` (Alias-Zone in Cloudflare, ggf. Redirect-Rule prüfen) oder späterer DNS-Umzug von `wcs-hannover.de`. |
 | **19.12.2026** | `R2-E2` live umgesetzt (`media.sugarpush.dance`) | Custom Domain **`https://media.sugarpush.dance`** (Minimum TLS 1.2) erfolgreich mit Bucket `wcs-media` verbunden. Klargestellt: Für normale Besucher im HTML5-Player auf `wcs-hannover.de` ist die Medien-Domain nicht sichtbar (nur in DevTools/Quelltext, analog zu `sugarpush.dance/api/*`). Nächster Schritt: CORS speichern & Ordner `hannover/videos/` mit den 3 Dateien aus `videos/r2-upload/` befüllen. |
 | **19.12.2026** | Phase 0 & Phase 1 live verifiziert | Alle 3 Assets unter `https://media.sugarpush.dance/hannover/videos/` per `HEAD`-Request geprüft: `HTTP 200`, korrekte MIME-Types (`video/mp4`, `image/webp`, `text/vtt`), `Accept-Ranges: bytes` aktiv und `Access-Control-Allow-Origin: https://www.wcs-hannover.de` bestätigt. Phase 0 & 1 abgeschlossen; Phase 2 (Frontend-Einbindung auf `wcs-hannover.de`) wartet im Backlog auf Freigabe (offen: `R2-E5`). |
+| **19.12.2026** | `R2-E5` entschieden & Phase 2 umgesetzt | Freigabe für alle 3 Mockups (`Hero-Pill` neben Claim, `TeaserVideoModal` mit HTML5-`<video>` + EN-Untertiteln, `TeaserVideoBanner` `#kurz-tour` über `#geschichte`). Exklusiv für `ACTIVE_BRAND.id === 'hannover'` (`src/brands/hannover/config.ts`, `src/components/TeaserVideoModal.tsx`, `HeroSection.tsx`, `App.tsx`) umgesetzt; `sugarpush.dance` bleibt vollständig unberührt. |

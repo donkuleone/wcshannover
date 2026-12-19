@@ -42,6 +42,7 @@ interface HeroSectionProps {
   onOpenWhatsAppModal?: () => void;
   onOpenBpmModal?: () => void;
   onOpenSubscribeModal?: () => void;
+  onOpenTeaserVideoModal?: () => void;
   onShowLocalEvents?: (cityLabel?: string, radiusKm?: number) => void;
 }
 
@@ -53,6 +54,7 @@ export function HeroSection({
   onOpenWhatsAppModal,
   onOpenBpmModal,
   onOpenSubscribeModal,
+  onOpenTeaserVideoModal,
   onShowLocalEvents,
 }: HeroSectionProps) {
   const locale = getCurrentLocale();
@@ -327,15 +329,47 @@ export function HeroSection({
                     </p>
                   </>
                 )}
-                <p
-                  class={
-                    ACTIVE_BRAND.id === 'sugarpush'
-                      ? 'text-xs sm:text-sm font-bold tracking-wide text-wcsPink-600 dark:text-wcsPink-400'
-                      : 'text-xs font-bold tracking-wide text-wcsPink-600 dark:text-wcsPink-400'
-                  }
-                >
-                  {getLocalizedClaim(locale)}
-                </p>
+                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-x-3.5 gap-y-2">
+                  <p
+                    class={
+                      ACTIVE_BRAND.id === 'sugarpush'
+                        ? 'text-xs sm:text-sm font-bold tracking-wide text-wcsPink-600 dark:text-wcsPink-400'
+                        : 'text-xs font-bold tracking-wide text-wcsPink-600 dark:text-wcsPink-400'
+                    }
+                  >
+                    {getLocalizedClaim(locale)}
+                  </p>
+                  {ACTIVE_BRAND.teaserVideo && onOpenTeaserVideoModal && (
+                    <button
+                      type="button"
+                      id="open-teaser-video-hero"
+                      onClick={() => {
+                        trackUmamiEvent('Teaser-Video öffnen', { position: 'Hero' });
+                        onOpenTeaserVideoModal();
+                      }}
+                      class="inline-flex items-center gap-1.5 pl-1.5 pr-3 py-1 rounded-full text-xs font-extrabold bg-white/95 dark:bg-wcsNavy-800 text-wcsNavy-900 dark:text-white border border-wcsPink-500/60 dark:border-wcsPink-500/55 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 shadow-xs ring-2 ring-wcsPink-500/12 hover:ring-wcsPink-500/25 transition-all cursor-pointer"
+                    >
+                      <span
+                        aria-hidden="true"
+                        class="w-5 h-5 rounded-full bg-wcsPink-500 text-white inline-flex items-center justify-center pl-0.5 shrink-0"
+                      >
+                        <svg class="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 24 24">
+                          <path d="M8 5.14v14l11-7-11-7Z" />
+                        </svg>
+                      </span>
+                      <span>
+                        {locale === 'en' ? 'Quick Tour' : 'Kurz-Tour'}{' '}
+                        <span class="font-semibold opacity-65">
+                          (
+                          {locale === 'en'
+                            ? ACTIVE_BRAND.teaserVideo.durationLabelEn
+                            : ACTIVE_BRAND.teaserVideo.durationLabelDe}
+                          )
+                        </span>
+                      </span>
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
 

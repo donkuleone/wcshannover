@@ -2288,4 +2288,69 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
 
     expect(pageErrors).toEqual([]);
   });
+
+  test('HTML5 Teaser-Video („Kurz-Tour“) im Hero & über #geschichte öffnet R2-Modal und schließt per Escape', async ({
+    page,
+  }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await page.route('https://media.sugarpush.dance/**', (route) =>
+      route.fulfill({ status: 204, body: '' }),
+    );
+
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    const heroBtn = page.locator('#open-teaser-video-hero');
+    await expect(heroBtn).toBeVisible();
+    await expect(heroBtn).toContainText('Kurz-Tour');
+
+    // Vor dem Öffnen existiert kein <video>-Element (0 KB Traffic beim Seitenaufruf)
+    await expect(page.locator('#teaser-video-modal')).toHaveCount(0);
+    await expect(page.locator('#teaser-video-player')).toHaveCount(0);
+
+    // Öffnen über Hero-Pill -> HTML5-Modal mit R2-MP4, WebP-Poster & EN-Untertiteln
+    await heroBtn.click();
+    const modal = page.locator('#teaser-video-modal');
+    await expect(modal).toBeVisible();
+    const videoEl = page.locator('#teaser-video-player');
+    await expect(videoEl).toBeVisible();
+    await expect(videoEl).toHaveAttribute(
+      'poster',
+      'https://media.sugarpush.dance/hannover/videos/wcs-hannover-teaser-v1.webp',
+    );
+    await expect(videoEl.locator('source')).toHaveAttribute(
+      'src',
+      'https://media.sugarpush.dance/hannover/videos/wcs-hannover-teaser-v1.mp4',
+    );
+    await expect(videoEl.locator('track[srclang="en"]')).toHaveAttribute(
+      'src',
+      'https://media.sugarpush.dance/hannover/videos/wcs-hannover-teaser-v1.en.vtt',
+    );
+
+    // Schließen per Escape
+    await page.keyboard.press('Escape');
+    await expect(modal).toHaveCount(0);
+
+    // Zweit-Anker über #geschichte öffnet dasselbe Modal
+    const bannerBtn = page.locator('#open-teaser-video-banner-btn');
+    await expect(bannerBtn).toBeVisible();
+    await bannerBtn.click();
+    await expect(modal).toBeVisible();
+    await page.locator('#close-teaser-video-modal').click();
+    await expect(modal).toHaveCount(0);
+
+    // Englische Startseite (/en/) zeigt englische Labels & aktiviert EN-Untertitel standardmäßig
+    await page.goto('/en/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#open-teaser-video-hero')).toContainText('Quick Tour');
+    await page.locator('#open-teaser-video-hero').click();
+    await expect(page.locator('#teaser-video-modal-title')).toContainText(
+      'How West Coast Swing Hannover works',
+    );
+    await expect(page.locator('#teaser-video-player track[srclang="en"]')).toHaveAttribute(
+      'default',
+      '',
+    );
+
+    expect(pageErrors).toEqual([]);
+  });
 });

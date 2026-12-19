@@ -16,6 +16,7 @@ import { ImpressumSection } from './components/ImpressumSection.tsx';
 import { MonthCalendar } from './components/MonthCalendar.tsx';
 import { PlannerFilterBar } from './components/PlannerFilterBar.tsx';
 import { SubmitEventModal } from './components/SubmitEventModal.tsx';
+import { TeaserVideoBanner, TeaserVideoModal } from './components/TeaserVideoModal.tsx';
 import { WhatsAppModal } from './components/WhatsAppModal.tsx';
 import { YearTimeline } from './components/YearTimeline.tsx';
 import { trackUmamiEvent } from './lib/analytics.ts';
@@ -84,6 +85,7 @@ export function App() {
   const [whatsAppModalOpen, setWhatsAppModalOpen] = useState(false);
   const [bpmModalOpen, setBpmModalOpen] = useState(false);
   const [subscribeModalOpen, setSubscribeModalOpen] = useState(false);
+  const [teaserVideoModalOpen, setTeaserVideoModalOpen] = useState(false);
 
   useEffect(() => {
     applyTheme(theme, true);
@@ -367,6 +369,9 @@ export function App() {
           onOpenWhatsAppModal={() => setWhatsAppModalOpen(true)}
           onOpenBpmModal={() => setBpmModalOpen(true)}
           onOpenSubscribeModal={() => setSubscribeModalOpen(true)}
+          onOpenTeaserVideoModal={
+            ACTIVE_BRAND.teaserVideo ? () => setTeaserVideoModalOpen(true) : undefined
+          }
           onShowLocalEvents={(cityLabel, radiusKm) => {
             const targetKey = normalizeKey(cityLabel || '');
             const options = getPlannerHomeCityOptions(events);
@@ -840,6 +845,13 @@ export function App() {
           )}
         </section>
 
+        {ACTIVE_BRAND.teaserVideo && (
+          <TeaserVideoBanner
+            video={ACTIVE_BRAND.teaserVideo}
+            onOpenModal={() => setTeaserVideoModalOpen(true)}
+          />
+        )}
+
         {ACTIVE_BRAND.features.hannoverHistory && (
           <HistorySection theme={theme} onOpenBpmModal={() => setBpmModalOpen(true)} />
         )}
@@ -994,6 +1006,14 @@ export function App() {
         <WhatsAppModal open={whatsAppModalOpen} onClose={() => setWhatsAppModalOpen(false)} />
       )}
       <BpmModal open={bpmModalOpen} onClose={() => setBpmModalOpen(false)} />
+      {ACTIVE_BRAND.teaserVideo && (
+        <TeaserVideoModal
+          open={teaserVideoModalOpen}
+          video={ACTIVE_BRAND.teaserVideo}
+          onClose={() => setTeaserVideoModalOpen(false)}
+          onOpenSubmitModal={() => setSubmitModalOpen(true)}
+        />
+      )}
     </div>
   );
 }

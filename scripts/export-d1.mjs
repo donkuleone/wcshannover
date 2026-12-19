@@ -1,0 +1,353 @@
+#!/usr/bin/env node
+/**
+ * WCS Hannover & Sugar Push – Export von Cloudflare D1 → public/data/events.json
+ *
+ * Ziel-Architektur (D1 als Single Source of Truth):
+ *   Cloudflare D1 → scripts/export-d1.mjs → public/data/events.json, sitemap.xml, stats-history.json
+ *
+ * Aufruf:
+ *   node scripts/export-d1.mjs --dry-run
+ *   node scripts/export-d1.mjs --input public/data/events.json --dry-run
+ *   node scripts/export-d1.mjs --archive-past
+ *   node scripts/export-d1.mjs --report-out /tmp/sync-report.json --commit-msg-out /tmp/sync-commit-msg.txt
+ *
+ * Benötigte Env-Vars für den Live-Export aus D1:
+ *   CLOUDFLARE_ACCOUNT_ID
+ *   CLOUDFLARE_API_TOKEN (Berechtigung: D1 → Edit für --archive-past, sonst Read)
+ *   CLOUDFLARE_D1_DATABASE_ID
+ */
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { mapD1RowToApiEvent } from '../src/lib/d1.ts';
+import {
+  isEventVisibleInExport,
+  normalizeExportEvent,
+  sortExportEvents,
+} from '../src/lib/d1Mirror.ts';
+import { getTodayIso } from '../src/lib/events.ts';
+import {
+  diffEvents,
+  formatCommitMessage,
+  formatMarkdownSummary,
+  formatOneLineSummary,
+  formatPlainTextReport,
+} from '../src/lib/diff.ts';
+import { buildSitemapXml } from '../src/lib/seo.ts';
+import { computeDatasetStats } from '../src/lib/stats.ts';
+import {
+  buildStatsHistorySnapshot,
+  upsertStatsHistorySnapshot,
+} from '../src/lib/statsHistory.ts';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT_DIR = path.resolve(__dirname, '..');
+const DEFAULT_OUTPUT_PATH = path.join(ROOT_DIR, 'public', 'data', 'events.json');
+const DEFAULT_HISTORY_PATH = path.join(ROOT_DIR, 'public', 'data', 'stats-history.json');
+
+function resolveSyncSource() {
+  const eventName = String(process.env.GITHUB_EVENT_NAME || '').trim();
+  if (eventName === 'schedule') return 'D1-Export (4h-Cron)';
+  if (eventName === 'repository_dispatch') return 'D1-Export (Admin/Dispatch)';
+  if (eventName === 'workflow_dispatch') return 'D1-Export (Manuell)';
+  if (eventName) return `D1-Export (${eventName})`;
+  return 'D1-Export (Lokal)';
+}
+
+function resolveRunUrl() {
+  const server = String(process.env.GITHUB_SERVER_URL || '').trim();
+  const repo = String(process.env.GITHUB_REPOSITORY || '').trim();
+  const runId = String(process.env.GITHUB_RUN_ID || '').trim();
+  if (server && repo && runId) {
+    return `${server}/${repo}/actions/runs/${runId}`;
+  }
+  return '';
+}
+
+function parseArgs(argv) {
+  const args = {
+    input: null,
+    outputPath: DEFAULT_OUTPUT_PATH,
+    historyPath: DEFAULT_HISTORY_PATH,
+    reportOut: process.env.SYNC_REPORT_PATH || null,
+    commitMsgOut: process.env.SYNC_COMMIT_MSG_PATH || null,
+    archivePast: false,
+    dryRun: false,
+    allRowsOut: null,
+  };
+
+  for (let i = 0; i < argv.length; i += 1) {
+    const token = argv[i];
+    if (token === '--input' && argv[i + 1]) {
+      args.input = path.resolve(argv[++i]);
+    } else if (token === '--output' && argv[i + 1]) {
+      args.outputPath = path.resolve(argv[++i]);
+    } else if (token === '--history' && argv[i + 1]) {
+      args.historyPath = path.resolve(argv[++i]);
+    } else if (token === '--report-out' && argv[i + 1]) {
+      args.reportOut = path.resolve(argv[++i]);
+    } else if (token === '--commit-msg-out' && argv[i + 1]) {
+      args.commitMsgOut = path.resolve(argv[++i]);
+    } else if (token === '--all-rows-out' && argv[i + 1]) {
+      args.allRowsOut = path.resolve(argv[++i]);
+    } else if (token === '--archive-past') {
+      args.archivePast = true;
+    } else if (token === '--dry-run') {
+      args.dryRun = true;
+    }
+  }
+  return args;
+}
+
+async function readJsonIfExists(filePath, fallback) {
+  try {
+    return JSON.parse(await fs.readFile(filePath, 'utf8'));
+  } catch {
+    return fallback;
+  }
+}
+
+async function executeD1Query({ accountId, databaseId, apiToken, sql, params = [] }) {
+  const endpoint = `https://api.cloudflare.com/client/v4/accounts/${accountId}/d1/database/${databaseId}/query`;
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${apiToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ sql, params }),
+  });
+
+  const payload = await response.json().catch(() => null);
+  if (!response.ok || !payload?.success) {
+    const message = payload?.errors?.map((e) => e.message).join('; ') || response.statusText;
+    throw new Error(`Cloudflare D1 API Fehler (${response.status}): ${message}`);
+  }
+  return payload.result;
+}
+
+async function archiveExpiredEventsInD1({ accountId, databaseId, apiToken, todayIso, dryRun }) {
+  const sql = `
+    SELECT id FROM events
+    WHERE lower(status) IN ('aktiv', 'manuell')
+      AND (
+        (trim(COALESCE(wiederholung, '')) = '' AND trim(COALESCE(NULLIF(end_datum, ''), datum, '')) != '' AND trim(COALESCE(NULLIF(end_datum, ''), datum, '')) < ?)
+        OR (trim(COALESCE(wiederholung, '')) != '' AND trim(COALESCE(end_datum, '')) != '' AND trim(end_datum) < ?)
+      );
+  `;
+  const res = await executeD1Query({ accountId, databaseId, apiToken, sql, params: [todayIso, todayIso] });
+  const ids = (res?.[0]?.results || []).map((row) => String(row.id));
+
+  if (ids.length === 0 || dryRun) {
+    return ids.length;
+  }
+
+  for (let i = 0; i < ids.length; i += 50) {
+    const chunk = ids.slice(i, i + 50);
+    const placeholders = chunk.map(() => '?').join(', ');
+    await executeD1Query({
+      accountId,
+      databaseId,
+      apiToken,
+      sql: `UPDATE events SET status = 'archiv', updated_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now') WHERE id IN (${placeholders});`,
+      params: chunk,
+    });
+  }
+  return ids.length;
+}
+
+async function fetchAllEventsFromD1({ accountId, databaseId, apiToken }) {
+  const res = await executeD1Query({
+    accountId,
+    databaseId,
+    apiToken,
+    sql: 'SELECT * FROM events ORDER BY datum ASC, titel ASC;',
+  });
+  const rows = res?.[0]?.results || [];
+  return rows.map((row) => mapD1RowToApiEvent(row));
+}
+
+async function main() {
+  const args = parseArgs(process.argv.slice(2));
+  const now = new Date();
+  const timestampIso = now.toISOString();
+  const todayIso = getTodayIso(now);
+
+  let allEvents;
+  let archivedCount = 0;
+
+  if (args.input) {
+    const raw = JSON.parse(await fs.readFile(args.input, 'utf8'));
+    const list = Array.isArray(raw) ? raw : Array.isArray(raw.events) ? raw.events : null;
+    if (!list) {
+      throw new Error(`Ungültiges Eingabeformat in ${args.input}: Erwartet Array oder { events: [...] }.`);
+    }
+    allEvents = list;
+    console.log(`ℹ Lade ${allEvents.length} Events aus lokaler Datei: ${args.input}`);
+  } else {
+    const accountId = String(process.env.CLOUDFLARE_ACCOUNT_ID || '').trim();
+    const apiToken = String(process.env.CLOUDFLARE_API_TOKEN || '').trim();
+    const databaseId = String(process.env.CLOUDFLARE_D1_DATABASE_ID || '').trim();
+
+    if (!accountId || !apiToken || !databaseId) {
+      throw new Error(
+        'Cloudflare D1 Credentials fehlen (CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN / CLOUDFLARE_D1_DATABASE_ID). Für lokalen Test --input <datei> verwenden.',
+      );
+    }
+
+    if (args.archivePast) {
+      archivedCount = await archiveExpiredEventsInD1({
+        accountId,
+        databaseId,
+        apiToken,
+        todayIso,
+        dryRun: args.dryRun,
+      });
+      console.log(
+        args.dryRun
+          ? `ℹ Dry-Run: ${archivedCount} abgelaufene Events würden auf status='archiv' gesetzt.`
+          : `✓ ${archivedCount} abgelaufene Events in D1 auf status='archiv' gesetzt.`,
+      );
+    }
+
+    allEvents = await fetchAllEventsFromD1({ accountId, databaseId, apiToken });
+    console.log(`✓ ${allEvents.length} Gesamtzeilen aus Cloudflare D1 geladen.`);
+  }
+
+  if (args.allRowsOut && !args.dryRun) {
+    await fs.mkdir(path.dirname(args.allRowsOut), { recursive: true });
+    await fs.writeFile(
+      args.allRowsOut,
+      JSON.stringify({ generatedAt: timestampIso, todayIso, count: allEvents.length, events: allEvents }, null, 2) + '\n',
+      'utf8',
+    );
+  }
+
+  const visibleEvents = sortExportEvents(
+    allEvents.filter((ev) => isEventVisibleInExport(ev, todayIso)),
+    todayIso,
+  ).map((ev) => normalizeExportEvent(ev));
+
+  const previousPayload = await readJsonIfExists(args.outputPath, null);
+  const previousEvents = Array.isArray(previousPayload?.events) ? previousPayload.events : [];
+
+  const regionalCount = visibleEvents.filter((ev) => !ev.wsdc).length;
+  const wsdcCount = visibleEvents.filter((ev) => ev.wsdc).length;
+  const proCount = visibleEvents.filter((ev) => !ev.wsdc && ev.pro).length;
+
+  const diff = diffEvents(previousEvents, visibleEvents, todayIso);
+  const eventsSerializedChanged =
+    !previousPayload ||
+    previousPayload.schemaVersion !== 2 ||
+    JSON.stringify(previousEvents) !== JSON.stringify(visibleEvents);
+
+  const meta = {
+    timestampIso,
+    todayIso,
+    source: resolveSyncSource(),
+    totalCount: visibleEvents.length,
+    regionalCount,
+    wsdcCount,
+    nominatimCalls: 0,
+    runUrl: resolveRunUrl(),
+  };
+
+  const oneLineSummary = formatOneLineSummary(diff, meta);
+  const commitMessage = formatCommitMessage(diff, meta);
+  const markdownSummary = formatMarkdownSummary(diff, meta);
+  const plainTextReport = formatPlainTextReport(diff, meta);
+
+  const report = {
+    status: diff.hasChanges ? 'ok' : 'keine_aenderungen',
+    hasChanges: diff.hasChanges,
+    eventsSerializedChanged,
+    archivedInD1: archivedCount,
+    source: meta.source,
+    timestampIso,
+    todayIso,
+    runUrl: meta.runUrl,
+    counts: {
+      total: visibleEvents.length,
+      allInD1: allEvents.length,
+      regional: regionalCount,
+      wsdc: wsdcCount,
+      pro: proCount,
+      added: diff.added.length,
+      updated: diff.updated.length,
+      removed: diff.removed.length,
+      removedExpired: diff.removedExpired.length,
+      removedOther: diff.removedOther.length,
+      nominatimCalls: 0,
+    },
+    oneLineSummary,
+    commitMessage,
+    markdownSummary,
+    plainTextReport,
+  };
+
+  console.log(
+    `✓ Export bereit: ${visibleEvents.length} sichtbare Termine (${regionalCount} regional, ${wsdcCount} WSDC, ${proCount} Pro-Events) aus ${allEvents.length} D1-Zeilen.`,
+  );
+  console.log(`→ Diff: ${oneLineSummary}`);
+
+  if (args.reportOut) {
+    await fs.mkdir(path.dirname(args.reportOut), { recursive: true });
+    await fs.writeFile(args.reportOut, JSON.stringify(report, null, 2) + '\n', 'utf8');
+  }
+  if (args.commitMsgOut) {
+    await fs.mkdir(path.dirname(args.commitMsgOut), { recursive: true });
+    await fs.writeFile(args.commitMsgOut, commitMessage, 'utf8');
+  }
+
+  if (args.dryRun) {
+    console.log('ℹ Dry-Run aktiv – keine Dateien geschrieben.');
+    return;
+  }
+
+  if (eventsSerializedChanged) {
+    const payload = {
+      schemaVersion: 2,
+      generatedAt: timestampIso,
+      todayIso,
+      count: visibleEvents.length,
+      regionalCount,
+      wsdcCount,
+      proCount,
+      events: visibleEvents,
+    };
+    await fs.mkdir(path.dirname(args.outputPath), { recursive: true });
+    await fs.writeFile(args.outputPath, JSON.stringify(payload, null, 2) + '\n', 'utf8');
+    console.log(`→ Geschrieben: ${path.relative(ROOT_DIR, args.outputPath)}`);
+
+    const sitemapPath = path.join(ROOT_DIR, 'public', 'sitemap.xml');
+    try {
+      const sitemapPrev = await fs.readFile(sitemapPath, 'utf8').catch(() => '');
+      const updatedSitemap = buildSitemapXml(visibleEvents, todayIso);
+      if (updatedSitemap !== sitemapPrev) {
+        await fs.writeFile(sitemapPath, updatedSitemap, 'utf8');
+        console.log(`→ Sitemap aktualisiert: public/sitemap.xml (lastmod=${todayIso})`);
+      }
+    } catch (err) {
+      console.warn('⚠ Sitemap konnte nicht aktualisiert werden:', err instanceof Error ? err.message : err);
+    }
+
+    try {
+      const historyPrev = await readJsonIfExists(args.historyPath, null);
+      const stats = computeDatasetStats(visibleEvents, { generatedAt: timestampIso, todayIso });
+      const snapshot = buildStatsHistorySnapshot(stats, { date: todayIso });
+      const updatedHistory = upsertStatsHistorySnapshot(historyPrev, snapshot);
+      await fs.mkdir(path.dirname(args.historyPath), { recursive: true });
+      await fs.writeFile(args.historyPath, JSON.stringify(updatedHistory, null, 2) + '\n', 'utf8');
+      console.log(`→ Statistik-Historie aktualisiert: ${path.relative(ROOT_DIR, args.historyPath)}`);
+    } catch (err) {
+      console.warn('⚠ Statistik-Historie konnte nicht aktualisiert werden:', err instanceof Error ? err.message : err);
+    }
+  } else {
+    console.log('ℹ Keine inhaltlichen Änderungen gegenüber dem bestehenden events.json.');
+  }
+}
+
+main().catch((err) => {
+  console.error('✗ D1-Export fehlgeschlagen:', err instanceof Error ? err.message : err);
+  process.exit(1);
+});

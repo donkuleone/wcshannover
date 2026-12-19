@@ -12,7 +12,22 @@ import {
   type ExtractedEventDraft,
 } from '../lib/urlExtract.ts';
 
-type AdminTab = 'submissions' | 'whatsapp' | 'events';
+type AdminTab = 'submissions' | 'whatsapp' | 'events' | 'limits';
+
+interface RateLimitEntry {
+  bucketKey: string;
+  day: string;
+  count: number;
+  updatedAt: string;
+}
+
+interface RateLimitsPayload {
+  ok: boolean;
+  today: string;
+  ipLimit: number;
+  globalLimit: number;
+  entries: RateLimitEntry[];
+}
 
 const SUBMISSION_MODE_BADGES: Record<string, { label: string; className: string }> = {
   link: {
@@ -164,6 +179,8 @@ export function AdminPage() {
   const [whatsappRequests, setWhatsappRequests] = useState<WhatsappRequestRecord[]>([]);
 
   const [eventsQuery, setEventsQuery] = useState('');
+  const [rateLimits, setRateLimits] = useState<RateLimitsPayload | null>(null);
+  const [rateLimitsLoading, setRateLimitsLoading] = useState(false);
   const [events, setEvents] = useState<WcsEvent[]>([]);
   const [eventsTotal, setEventsTotal] = useState(0);
   const [eventsLoading, setEventsLoading] = useState(false);
@@ -252,11 +269,46 @@ export function AdminPage() {
     }
   }, [submissions]);
 
+  const loadRateLimits = useCallback(async () => {
+    setRateLimitsLoading(true);
+    try {
+      const data = await fetchAdminJson<RateLimitsPayload>('/api/admin/extract-rate-limits');
+      setRateLimits(data);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Fehler beim Laden der KI-Rate-Limits.');
+    } finally {
+      setRateLimitsLoading(false);
+    }
+  }, []);
+
+  const resetRateLimits = async (params?: { bucketKey?: string; day?: string }) => {
+    const qs = new URLSearchParams();
+    if (params?.bucketKey) qs.set('bucketKey', params.bucketKey);
+    if (params?.day) qs.set('day', params.day);
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    setRateLimitsLoading(true);
+    setErrorMsg(null);
+    setFeedbackMsg(null);
+    try {
+      const res = await fetchAdminJson<{ ok: boolean; deleted: number }>(
+        `/api/admin/extract-rate-limits${suffix}`,
+        { method: 'DELETE' },
+      );
+      setFeedbackMsg(`${res.deleted} Rate-Limit-Eintrag${res.deleted === 1 ? '' : 'e'} zurückgesetzt.`);
+      await loadRateLimits();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Zurücksetzen fehlgeschlagen.');
+      setRateLimitsLoading(false);
+    }
+  };
+
   useEffect(() => {
     if (activeTab === 'events' && overview) {
       loadEvents(eventsQuery);
+    } else if (activeTab === 'limits' && overview) {
+      loadRateLimits();
     }
-  }, [activeTab, overview, loadEvents]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [activeTab, overview, loadEvents, loadRateLimits]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleExtractUrl = async (sub: SubmissionRecord) => {
     const url = getSubmissionUrl(sub);
@@ -879,7 +931,119 @@ export function AdminPage() {
               >
                 Events verwalten ({overview.eventCount})
               </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('limits')}
+                class={`px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
+                  activeTab === 'limits'
+                    ? 'bg-wcsPink-500 text-white'
+                    : 'bg-wcsNavy-50 dark:bg-wcsNavy-800 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700'
+                }`}
+              >
+                KI-Rate-Limits
+              </button>
             </div>
+
+            {activeTab === 'limits' && (
+              <section class="space-y-4">
+                <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 p-5 flex flex-wrap items-center justify-between gap-3">
+                  <div class="space-y-1 text-xs text-wcsNavy-600 dark:text-slate-300">
+                    <h2 class="text-sm font-bold text-wcsNavy-900 dark:text-white">
+                      Öffentliche Flyer- &amp; URL-Analyse (Rate-Limits)
+                    </h2>
+                    {rateLimits ? (
+                      <p>
+                        Heute (UTC): <strong>{rateLimits.today}</strong> · Limit pro IP/Tag:{' '}
+                        <strong>{rateLimits.ipLimit}</strong> · Globales Tageslimit:{' '}
+                        <strong>{rateLimits.globalLimit}</strong> · Einträge:{' '}
+                        <strong>{rateLimits.entries.length}</strong>
+                      </p>
+                    ) : (
+                      <p>Lade aktuelle Rate-Limit-Einträge…</p>
+                    )}
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      disabled={rateLimitsLoading}
+                      onClick={() => void loadRateLimits()}
+                      class="px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-400 cursor-pointer disabled:opacity-50"
+                    >
+                      Aktualisieren
+                    </button>
+                    <button
+                      type="button"
+                      disabled={rateLimitsLoading || !rateLimits?.entries.length}
+                      onClick={() => {
+                        if (window.confirm('Wirklich alle KI-Rate-Limits in D1 zurücksetzen?')) {
+                          void resetRateLimits();
+                        }
+                      }}
+                      class="px-3 py-2 rounded-xl text-xs font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 border border-rose-500/30 cursor-pointer disabled:opacity-50"
+                    >
+                      Alle Limits zurücksetzen
+                    </button>
+                  </div>
+                </div>
+
+                <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 overflow-x-auto">
+                  {rateLimits && rateLimits.entries.length > 0 ? (
+                    <table class="w-full text-left text-xs">
+                      <thead class="border-b border-wcsNavy-200 dark:border-slate-700 text-[11px] uppercase tracking-wide text-wcsNavy-500 dark:text-slate-400">
+                        <tr>
+                          <th class="px-4 py-3">Bucket-Key (gehashte IP / global)</th>
+                          <th class="px-4 py-3">Tag (UTC)</th>
+                          <th class="px-4 py-3">Zähler</th>
+                          <th class="px-4 py-3">Zuletzt aktualisiert</th>
+                          <th class="px-4 py-3 text-right">Aktion</th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-wcsNavy-200/70 dark:divide-slate-700/70">
+                        {rateLimits.entries.map((entry) => (
+                          <tr key={`${entry.bucketKey}|${entry.day}`}>
+                            <td class="px-4 py-2.5 font-mono text-[11px]">
+                              {entry.bucketKey === '__global__' ? (
+                                <span class="font-bold text-wcsPink-600 dark:text-wcsPink-400">
+                                  __global__
+                                </span>
+                              ) : (
+                                entry.bucketKey
+                              )}
+                            </td>
+                            <td class="px-4 py-2.5 tabular-nums">{entry.day}</td>
+                            <td class="px-4 py-2.5 font-bold tabular-nums">{entry.count}</td>
+                            <td class="px-4 py-2.5 text-wcsNavy-500 dark:text-slate-400 tabular-nums">
+                              {entry.updatedAt || '–'}
+                            </td>
+                            <td class="px-4 py-2.5 text-right">
+                              <button
+                                type="button"
+                                disabled={rateLimitsLoading}
+                                onClick={() =>
+                                  void resetRateLimits({
+                                    bucketKey: entry.bucketKey,
+                                    day: entry.day,
+                                  })
+                                }
+                                class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 cursor-pointer disabled:opacity-50"
+                              >
+                                Zurücksetzen
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  ) : (
+                    <div class="p-8 text-center text-sm text-wcsNavy-600 dark:text-slate-400">
+                      {rateLimitsLoading
+                        ? 'Lade Einträge…'
+                        : 'Aktuell keine gespeicherten Rate-Limit-Einträge vorhanden.'}
+                    </div>
+                  )}
+                </div>
+              </section>
+            )}
 
             {activeTab === 'whatsapp' && (
               <section class="space-y-3">

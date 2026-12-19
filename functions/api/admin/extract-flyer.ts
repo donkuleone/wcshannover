@@ -175,7 +175,10 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         geminiRes = await callGeminiVision(false);
       } else {
         return jsonResponse(
-          { ok: false, error: `Gemini Vision API antwortete mit HTTP 400.` },
+          {
+            ok: false,
+            error: `Gemini Vision API antwortete mit HTTP 400${errText ? `: ${errText.slice(0, 180)}` : '.'}`,
+          },
           502,
           corsHeaders,
         );
@@ -183,8 +186,12 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
     }
 
     if (!geminiRes.ok) {
+      const errText = await geminiRes.text().catch(() => '');
       return jsonResponse(
-        { ok: false, error: `Gemini Vision API antwortete mit HTTP ${geminiRes.status}.` },
+        {
+          ok: false,
+          error: `Gemini Vision API antwortete mit HTTP ${geminiRes.status}${errText ? `: ${errText.slice(0, 180)}` : '.'}`,
+        },
         502,
         corsHeaders,
       );
@@ -230,7 +237,10 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
       );
     }
     return jsonResponse(
-      { ok: false, error: 'Gemini Vision API ist aktuell nicht erreichbar.' },
+      {
+        ok: false,
+        error: `Gemini Vision API Fehler: ${err instanceof Error ? err.message : 'nicht erreichbar.'}`,
+      },
       502,
       corsHeaders,
     );

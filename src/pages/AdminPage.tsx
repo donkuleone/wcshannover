@@ -90,13 +90,25 @@ async function fetchAdminJson<T>(
   } finally {
     window.clearTimeout(timer);
   }
-  const data = (await res.json().catch(() => null)) as { error?: string } | null;
+  const rawBody = await res.text().catch(() => '');
+  let data: { error?: string } | null = null;
+  if (rawBody) {
+    try {
+      data = JSON.parse(rawBody) as { error?: string };
+    } catch {
+      data = null;
+    }
+  }
   if (!res.ok) {
-    const err = new Error(data?.error || `HTTP ${res.status}`) as Error & { status?: number };
+    const snippet =
+      !data && rawBody && !/<html/i.test(rawBody) ? ` (${rawBody.trim().slice(0, 120)})` : '';
+    const err = new Error(data?.error || `HTTP ${res.status}${snippet}`) as Error & {
+      status?: number;
+    };
     err.status = res.status;
     throw err;
   }
-  return data as T;
+  return (data ?? {}) as T;
 }
 
 function getInitialAdminTab(): AdminTab {

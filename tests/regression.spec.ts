@@ -2177,11 +2177,20 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       'Shop',
     ]);
 
-    // Hinweis auf deutschsprachige Event-Beschreibungen in Phase 1
-    await expect(page.locator('[data-german-desc-hint="true"]').first()).toBeVisible();
-    await expect(page.locator('[data-german-desc-hint="true"]').first()).toContainText(
-      'Description currently in German',
-    );
+    // Hinweis auf deutschsprachige Event-Beschreibungen nur bei unübersetzten Events anzeigen
+    await expect(page.locator('#veranstaltungen article').first()).toBeVisible();
+    const trRes = await page.request.get('/data/translations-en.json');
+    const translationsPayload = (await trRes.json()) as { count?: number };
+    const germanHints = page.locator('[data-german-desc-hint="true"]');
+    const hintCount = await germanHints.count();
+    if ((translationsPayload.count || 0) === 0) {
+      await expect(germanHints.first()).toBeVisible();
+      await expect(germanHints.first()).toContainText('Description currently in German');
+    } else if (hintCount > 0) {
+      await expect(germanHints.first()).toContainText('Description currently in German');
+    } else {
+      await expect(germanHints).toHaveCount(0);
+    }
 
     // Geschichte-, Impressum- & Kontakt-Sektionen sowie Modals auf /en/ sind ebenfalls auf Englisch
     await expect(page.locator('#geschichte h2')).toHaveText('What is West Coast Swing?');

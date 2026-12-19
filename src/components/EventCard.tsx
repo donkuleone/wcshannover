@@ -164,7 +164,12 @@ function CompactDescription({
               {t('card.germanDescHint', locale)}
             </span>
           )}
-          <p ref={paragraphRef} class={!expanded ? 'line-clamp-2' : 'whitespace-pre-line'}>
+          <p
+            ref={paragraphRef}
+            class={`text-xs sm:text-sm leading-snug sm:leading-relaxed ${
+              !expanded ? 'line-clamp-2' : 'whitespace-pre-line'
+            }`}
+          >
             {text}
           </p>
         </>

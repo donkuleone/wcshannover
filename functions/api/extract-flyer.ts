@@ -26,6 +26,7 @@ export function onRequestOptions(context: PagesFunctionContext): Response {
 export async function onRequestPost(context: PagesFunctionContext): Promise<Response> {
   const corsHeaders = PUBLIC_CORS(context.request.headers.get('Origin'));
 
+  try {
   const rawText = await context.request.text();
   if (new TextEncoder().encode(rawText).length > MAX_BODY_BYTES) {
     return jsonResponse(
@@ -134,4 +135,16 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
     corsHeaders,
     'no-store',
   );
+  } catch (err) {
+    return jsonResponse(
+      {
+        ok: false,
+        reason: 'unavailable',
+        error: `Flyer-Analyse fehlgeschlagen: ${err instanceof Error ? err.message : 'Unbekannter Fehler.'}`,
+      },
+      500,
+      corsHeaders,
+      'no-store',
+    );
+  }
 }

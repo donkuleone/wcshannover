@@ -451,8 +451,8 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
       setExtractMessage(
         data?.error ||
           (locale === 'en'
-            ? 'Could not read details automatically – you can still submit the flyer directly.'
-            : 'Daten konnten nicht automatisch ausgelesen werden – du kannst den Flyer einfach direkt einsenden.'),
+            ? `Could not read details automatically (HTTP ${res.status}) – you can still submit the flyer directly.`
+            : `Daten konnten nicht automatisch ausgelesen werden (HTTP ${res.status}) – du kannst den Flyer einfach direkt einsenden.`),
       );
     } catch {
       setExtractStatus('fallback');

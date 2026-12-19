@@ -103,20 +103,7 @@ export async function runFlyerVisionExtraction(opts: {
   };
 
   try {
-    let geminiRes = await callGeminiVision(true);
-
-    if (!geminiRes.ok && geminiRes.status === 400) {
-      const errText = await geminiRes.text().catch(() => '');
-      if (/thinking/i.test(errText)) {
-        geminiRes = await callGeminiVision(false);
-      } else {
-        return {
-          ok: false,
-          status: 502,
-          error: `Gemini Vision API antwortete mit HTTP 400${errText ? `: ${errText.slice(0, 180)}` : '.'}`,
-        };
-      }
-    }
+    let geminiRes = await callGeminiVision(false);
 
     if (!geminiRes.ok) {
       const errText = await geminiRes.text().catch(() => '');

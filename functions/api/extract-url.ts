@@ -24,6 +24,7 @@ export function onRequestOptions(context: PagesFunctionContext): Response {
 export async function onRequestPost(context: PagesFunctionContext): Promise<Response> {
   const corsHeaders = PUBLIC_CORS(context.request.headers.get('Origin'));
 
+  try {
   let body: Record<string, unknown>;
   try {
     body = (await context.request.json()) as Record<string, unknown>;
@@ -122,4 +123,16 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
     corsHeaders,
     'no-store',
   );
+  } catch (err) {
+    return jsonResponse(
+      {
+        ok: false,
+        reason: 'unavailable',
+        error: `Link-Analyse fehlgeschlagen: ${err instanceof Error ? err.message : 'Unbekannter Fehler.'}`,
+      },
+      500,
+      corsHeaders,
+      'no-store',
+    );
+  }
 }

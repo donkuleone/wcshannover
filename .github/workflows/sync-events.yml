@@ -1,4 +1,4 @@
-name: Sync Events from Google Sheet
+name: Sync Events from Cloudflare D1
 
 on:
   schedule:
@@ -24,11 +24,13 @@ jobs:
         with:
           node-version: 22
 
-      - name: Run event sync & central geocoding
+      - name: Export events from Cloudflare D1
         id: sync_events
-        run: npm run sync -- --report-out /tmp/sync-report.json --commit-msg-out /tmp/sync-commit-msg.txt
+        run: node scripts/export-d1.mjs --archive-past --report-out /tmp/sync-report.json --commit-msg-out /tmp/sync-commit-msg.txt
         env:
-          EVENTS_SOURCE_URL: ${{ vars.EVENTS_SOURCE_URL }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_D1_DATABASE_ID: ${{ secrets.CLOUDFLARE_D1_DATABASE_ID }}
 
       - name: Sync community Spotify playlist
         id: sync_playlist
@@ -43,15 +45,15 @@ jobs:
             echo "playlist_changed=true" >> "$GITHUB_OUTPUT"
           fi
 
-          if git diff --quiet public/data/events.json public/data/stats-history.json public/data/playlist.json public/sitemap.xml data/geocode-cache.json; then
+          if git diff --quiet public/data/events.json public/data/stats-history.json public/data/playlist.json public/sitemap.xml; then
             echo "pushed=false" >> "$GITHUB_OUTPUT"
-            echo "Keine Änderungen an Event-Daten, Statistik-Historie, Playlist, Sitemap oder Geocode-Cache."
+            echo "Keine Änderungen an Event-Daten, Statistik-Historie, Playlist oder Sitemap."
             exit 0
           fi
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/data/events.json public/data/stats-history.json public/data/playlist.json public/sitemap.xml data/geocode-cache.json
+          git add public/data/events.json public/data/stats-history.json public/data/playlist.json public/sitemap.xml
 
           if [ -s /tmp/sync-commit-msg.txt ]; then
             if ! git diff --cached --quiet public/data/playlist.json && git diff --cached --quiet public/data/events.json; then
@@ -60,16 +62,18 @@ jobs:
               git commit -F /tmp/sync-commit-msg.txt
             fi
           else
-            git commit -m "chore(data): sync events, playlist, sitemap & geocode cache"
+            git commit -m "chore(data): export events from D1, sync playlist & sitemap"
           fi
           git push
           echo "pushed=true" >> "$GITHUB_OUTPUT"
 
-      - name: Sync events snapshot to Cloudflare D1 (optional)
+      - name: Mirror Cloudflare D1 snapshot to Google Sheet (read-only backup)
         if: steps.sync_events.outcome == 'success'
         continue-on-error: true
-        run: node scripts/sync-d1.mjs
+        run: node scripts/sync-d1-to-sheet.mjs --include-whatsapp --no-log
         env:
+          EVENTS_SOURCE_URL: ${{ vars.EVENTS_SOURCE_URL }}
+          SYNC_REPORT_SECRET: ${{ secrets.SYNC_REPORT_SECRET }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_D1_DATABASE_ID: ${{ secrets.CLOUDFLARE_D1_DATABASE_ID }}

@@ -8,6 +8,7 @@ import {
   getPlannerCategoryCounts,
   getPlannerCityOptions,
   getPlannerClubOptions,
+  getPlannerCountryOptions,
   getPlannerHomeCityOptions,
   isNoKursCategories,
   togglePlannerCategory,
@@ -115,7 +116,12 @@ export function PlannerFilterBar({
     [events, state],
   );
   const homeCityOptions = useMemo(() => getPlannerHomeCityOptions(events), [events]);
+  const countryOptions = useMemo(
+    () => getPlannerCountryOptions(events, state, locale),
+    [events, state, locale],
+  );
   const cityOptions = useMemo(() => getPlannerCityOptions(events, state), [events, state]);
+  const showCountryFilter = countryOptions.length > 1 || state.country !== 'all';
   const clubOptions = useMemo(() => getPlannerClubOptions(events, state), [events, state]);
   const clubComboboxOptions = useMemo<ComboboxOption[]>(
     () => clubOptions.map((club) => ({ key: club, label: club })),
@@ -168,6 +174,7 @@ export function PlannerFilterBar({
     state.regionalScope !== defaultState.regionalScope ||
     state.proScope !== defaultState.proScope ||
     state.wsdcScope !== defaultState.wsdcScope ||
+    state.country !== 'all' ||
     state.city !== 'all' ||
     state.maxRadius !== null ||
     state.club !== 'all' ||
@@ -445,10 +452,35 @@ export function PlannerFilterBar({
         </div>
       )}
 
-      {/* Zeile 3: Einheitliches Städte-Dropdown, globaler Umkreis, Veranstalter, Suche & Reset */}
+      {/* Zeile 3: Land (bei >1 Land), Einheitliches Städte-Dropdown, globaler Umkreis, Veranstalter, Suche & Reset */}
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 pt-2.5 border-t border-wcsNavy-200/70 dark:border-slate-700/70">
+        {showCountryFilter && (
+          <div class="lg:col-span-2">
+            <label for="planner-country-filter" class="sr-only">
+              {locale === 'en' ? 'Country' : 'Land'}
+            </label>
+            <SearchableCityCombobox
+              id="planner-country-filter"
+              ariaLabel={locale === 'en' ? 'Country' : 'Land'}
+              value={state.country}
+              options={countryOptions}
+              allOption={{
+                key: 'all',
+                label: `${locale === 'en' ? 'All countries' : 'Alle Länder'}${!loading ? ` (${countryOptions.length})` : ''}`,
+              }}
+              searchPlaceholder={locale === 'en' ? 'Filter country...' : 'Land filtern...'}
+              emptyText={locale === 'en' ? 'No matching country found.' : 'Kein passendes Land gefunden.'}
+              fullWidth
+              onChange={(val) => {
+                onUpdateState({ country: val, city: 'all' });
+                trackUmamiEvent('Planer: Land', { land: val });
+              }}
+            />
+          </div>
+        )}
+
         {/* Einheitliche durchsuchbare Städte-Combobox */}
-        <div class="lg:col-span-3">
+        <div class={showCountryFilter ? 'lg:col-span-2' : 'lg:col-span-3'}>
           <label for="planner-city-filter" class="sr-only">
             {t('filter.cityLabel', locale)}
           </label>
@@ -526,7 +558,7 @@ export function PlannerFilterBar({
         </div>
 
         {/* Suche + Reset */}
-        <div class="lg:col-span-4 flex items-center gap-2">
+        <div class={`${showCountryFilter ? 'lg:col-span-3' : 'lg:col-span-4'} flex items-center gap-2`}>
           <label for="planner-search-input" class="sr-only">
             {t('filter.searchPlaceholder', locale)}
           </label>

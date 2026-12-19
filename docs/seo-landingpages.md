@@ -41,6 +41,6 @@ Dieses Dokument beschreibt das schlanke, datenbasierte Landingpage-Konzept für 
 * **Slug-Sicherheit:** Event-Detailseiten beginnen immer mit `YYYY-MM-DD-`, `kurs-` oder `laufend-`; Stadt-Landingpages sind reine Orts-Slugs (z. B. `hamburg`, `berlin`), sodass es keine Pfadkollisionen gibt.
 * **Filter-CTAs auf Landingpages:** Alle 4 Planer-Ansichten (`Liste`, `Timeline`, `Monatskalender`, `Event-Karte`) übernehmen den passenden Filter per Query-Parameter und tragen `rel="nofollow"`, um unnötiges Parameter-Crawling zu vermeiden.
 
-## Backlog
+## Umgesetzter Länderfilter
 
-* **Echter Länderfilter (`country=<CC>`) im interaktiven Planer:** Aktuell verlinken die WSDC-Länderseiten (z. B. `/wsdc/france/`) mit `?wsdc=all&reg=off&pro=off` auf die globale WSDC-Ansicht. Optional später um einen `country`-Parameter in `plannerFilter.ts` erweitern, damit auch die interaktiven Ansichten direkt auf das jeweilige Land filtern.
+* **Echter Länderfilter (`country=<CC>`) im interaktiven Planer:** In `plannerFilter.ts` und `PlannerFilterBar.tsx` umgesetzt (nur sichtbar, sobald mehr als 1 Land im aktuellen Filter-Set vorhanden ist). WSDC-Länderseiten verlinken auf `?wsdc=all&reg=off&pro=off&country=<CC>` für alle 4 Ansichten (`Liste`, `Timeline`, `Monatskalender`, `Event-Karte`).

@@ -96,7 +96,7 @@ function buildStaticRegionalHtmlSnapshot(
         <li><a href="/en/calendar/">Monthly Calendar &amp; Schedule</a> – All dates in a monthly grid with daily details and export for Apple &amp; Google Calendar.</li>
         <li><a href="/en/map/">Interactive Event Map &amp; Radius Search</a> – Socials, classes, workshops and WSDC festivals by distance from Hannover with directions.</li>
         <li><a href="/en/wsdc/">WSDC &amp; Pro Event Annual Overview</a> – All WSDC festivals in Germany, DACH &amp; Europe plus pro workshops grouped by month with overlap check.</li>
-        <li><a href="/veranstalter/">Clubs, Dance Schools &amp; Conditions (DE)</a> – Regional WCS organizers around Hannover including membership conditions and official sources.</li>
+        ${ACTIVE_BRAND.features.organizersDirectory ? '<li><a href="/veranstalter/">Clubs, Dance Schools &amp; Conditions (DE)</a> – Regional WCS organizers around Hannover including membership conditions and official sources.</li>' : ''}
         <li><a href="/en/bpm/">West Coast Swing BPM Counter</a> – Tap tempo by touch or spacebar including WCS tempo zones.</li>
         <li><a href="/en/network/">Scene, Partners &amp; Useful Links</a> – Curated recommendations around West Coast Swing and the Hannover swing scene.</li>
       </ul>
@@ -125,7 +125,7 @@ ${itemsHtml}
         <li><a href="/kalender/">Monatskalender &amp; Terminplanung</a> – Alle Termine im Monatsraster mit Tagesdetails und Export für Apple &amp; Google Kalender.</li>
         <li><a href="/karte/">Interaktive Event-Karte &amp; Umkreisplanung</a> – Partys, Kurse, Workshops und WSDC-Festivals nach Entfernung ab Hannover mit Routenplanung.</li>
         <li><a href="/wsdc/">WSDC- &amp; Pro-Event-Jahresübersicht</a> – Alle WSDC-Festivals in Deutschland, DACH &amp; Europa sowie Pro-Workshops kompakt nach Monaten mit Überschneidungs-Check.</li>
-        <li><a href="/veranstalter/">Vereine, Tanzschulen &amp; Konditionen im Vergleich</a> – Alle regionalen WCS-Anbieter rund um Hannover inklusive Mitgliedschafts-Konditionen und offiziellen Quellen.</li>
+        ${ACTIVE_BRAND.features.organizersDirectory ? '<li><a href="/veranstalter/">Vereine, Tanzschulen &amp; Konditionen im Vergleich</a> – Alle regionalen WCS-Anbieter rund um Hannover inklusive Mitgliedschafts-Konditionen und offiziellen Quellen.</li>' : ''}
         <li><a href="/bpm/">West Coast Swing BPM-Zähler</a> – Tap-Tempo per Touch oder Leertaste inklusive WCS-Tempo-Zonen.</li>
         <li><a href="/netzwerk/">Szene, Partner &amp; weiterführende Links</a> – Kuratierte Empfehlungen rund um West Coast Swing und die Swing-Szene in Hannover.</li>
       </ul>
@@ -187,7 +187,7 @@ function buildStaticWsdcTimelineHtmlSnapshot(
       <p>All upcoming WSDC Registry events in Germany, Austria and Switzerland plus curated West Coast Swing pro workshops grouped by month.</p>
     </header>
 ${sectionsHtml}${countryRowHtml}
-    <footer><p><a href="/en/">Home</a> · <a href="/en/planner/">Event Planner</a> · <a href="/en/events/">All Events</a> · <a href="/en/calendar/">Monthly Calendar</a> · <a href="/en/map/">Event Map</a> · <a href="/veranstalter/">Organizers &amp; Conditions (DE)</a> · <a href="/en/bpm/">BPM Counter</a> · <a href="/netzwerk/">Scene &amp; Network (DE)</a></p></footer>
+    <footer><p><a href="/en/">Home</a> · <a href="/en/planner/">Event Planner</a> · <a href="/en/events/">All Events</a> · <a href="/en/calendar/">Monthly Calendar</a> · <a href="/en/map/">Event Map</a>${ACTIVE_BRAND.features.organizersDirectory ? ' · <a href="/veranstalter/">Organizers &amp; Conditions (DE)</a>' : ''} · <a href="/en/bpm/">BPM Counter</a> · <a href="/netzwerk/">Scene &amp; Network (DE)</a></p></footer>
   </main>`;
   }
 
@@ -197,7 +197,7 @@ ${sectionsHtml}${countryRowHtml}
       <p>Alle kommenden WSDC-Registry-Events in Deutschland, Österreich und der Schweiz sowie kuratierte West-Coast-Swing-Pro-Workshops kompakt nach Monaten sortiert.</p>
     </header>
 ${sectionsHtml}${countryRowHtml}
-    <footer><p><a href="/">Zur Startseite</a> · <a href="/planer/">Event-Planer</a> · <a href="/events/">Alle Events</a> · <a href="/kalender/">Monatskalender</a> · <a href="/karte/">Event-Karte</a> · <a href="/veranstalter/">Anbieter &amp; Konditionen</a> · <a href="/bpm/">BPM-Zähler</a> · <a href="/netzwerk/">Szene &amp; Netzwerk</a></p></footer>
+    <footer><p><a href="/">Zur Startseite</a> · <a href="/planer/">Event-Planer</a> · <a href="/events/">Alle Events</a> · <a href="/kalender/">Monatskalender</a> · <a href="/karte/">Event-Karte</a>${ACTIVE_BRAND.features.organizersDirectory ? ' · <a href="/veranstalter/">Anbieter &amp; Konditionen</a>' : ''} · <a href="/bpm/">BPM-Zähler</a> · <a href="/netzwerk/">Szene &amp; Netzwerk</a></p></footer>
   </main>`;
 }
 

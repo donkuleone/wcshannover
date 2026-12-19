@@ -15,6 +15,7 @@ import {
   normalizeKey,
   resolveEventCountryCode,
 } from './geo.ts';
+import { getCountryName, type Locale } from './i18n.ts';
 import type { WcsEvent } from './types.ts';
 
 export type PlannerCategory = 'party' | 'kurs' | 'workshop' | 'sonstiges';
@@ -62,6 +63,8 @@ export interface PlannerFilterState {
   proScope: PlannerProScope;
   /** WSDC-Festivals: Aus, Region (≤ 175 km ab Standort), DE, DACH, Europa oder Alle (weltweit). */
   wsdcScope: PlannerWsdcScope;
+  /** Einheitlicher Länderfilter ('all' oder ISO-2 Code wie 'DE', 'FR', 'US'). */
+  country: string;
   /** Einheitlicher Städtefilter (Dropdown) über alle aktiven Quellen. */
   city: string;
   /** Globaler Umkreisfilter über den gesamten Ergebnissatz ab gewähltem Standort (km oder null). */
@@ -80,6 +83,7 @@ export const DEFAULT_PLANNER_FILTER: PlannerFilterState = {
   regionalScope: 'local',
   proScope: 'region',
   wsdcScope: 'region',
+  country: 'all',
   city: 'all',
   maxRadius: null,
   club: 'all',
@@ -132,6 +136,14 @@ export function togglePlannerCategory(
     return [];
   }
   return ALL_PLANNER_CATEGORIES.filter((c) => next.includes(c));
+}
+
+function getEventCountryKey(
+  ev: Pick<WcsEvent, 'countryCode' | 'region' | 'regionLabel' | 'ort'>,
+): string {
+  const cc = resolveEventCountryCode(ev).toUpperCase();
+  if (cc === 'UK') return 'GB';
+  return /^[A-Z]{2}$/.test(cc) && cc !== 'EU' ? cc : '';
 }
 
 function getEventCityKey(ev: Pick<WcsEvent, 'region' | 'ort'>): string {
@@ -391,6 +403,7 @@ export function filterPlannerEvents(
   return events.filter((ev) => {
     if (!eventMatchesPlannerSources(ev, state, homeCoords)) return false;
     if (!eventMatchesPlannerCategories(ev, state.categories)) return false;
+    if (state.country !== 'all' && getEventCountryKey(ev) !== state.country) return false;
     if (state.city !== 'all' && getEventCityKey(ev) !== state.city) return false;
     if (!eventMatchesGlobalRadius(ev, state.maxRadius, state.homeCity, homeCoords)) return false;
     if (state.club !== 'all' && ev.veranstalter !== state.club) return false;
@@ -400,6 +413,39 @@ export function filterPlannerEvents(
     }
     return true;
   });
+}
+
+/**
+ * Liefert die verfügbaren Länder für das Länder-Dropdown auf Basis aller
+ * aktuell aktivierten Quellen und übrigen Filter (ohne `country` und `city`).
+ */
+export function getPlannerCountryOptions(
+  events: readonly WcsEvent[],
+  state: PlannerFilterState,
+  locale: Locale = 'de',
+): PlannerCityOption[] {
+  const homeCoords = resolveHomeCityCoords(state.homeCity, events);
+  const map = new Map<string, PlannerCityOption>();
+  for (const ev of events) {
+    if (!eventMatchesPlannerSources(ev, state, homeCoords)) continue;
+    if (!eventMatchesPlannerCategories(ev, state.categories)) continue;
+    if (!eventMatchesGlobalRadius(ev, state.maxRadius, state.homeCity, homeCoords)) continue;
+    if (state.club !== 'all' && ev.veranstalter !== state.club) continue;
+    if (!eventMatchesPlannerSearch(ev, state.search)) continue;
+
+    const cc = getEventCountryKey(ev);
+    if (!cc) continue;
+    const existing = map.get(cc);
+    if (existing) {
+      existing.count += 1;
+    } else {
+      const label = cc === 'GB' ? (locale === 'en' ? 'United Kingdom' : 'Großbritannien') : getCountryName(cc, locale) || cc;
+      map.set(cc, { key: cc, label, count: 1 });
+    }
+  }
+  return Array.from(map.values()).sort(
+    (a, b) => b.count - a.count || a.label.localeCompare(b.label, locale),
+  );
 }
 
 /**
@@ -416,6 +462,7 @@ export function getPlannerCityOptions(
   for (const ev of events) {
     if (!eventMatchesPlannerSources(ev, state, homeCoords)) continue;
     if (!eventMatchesPlannerCategories(ev, state.categories)) continue;
+    if (state.country !== 'all' && getEventCountryKey(ev) !== state.country) continue;
     if (!eventMatchesGlobalRadius(ev, state.maxRadius, state.homeCity, homeCoords)) continue;
     if (state.club !== 'all' && ev.veranstalter !== state.club) continue;
     if (!eventMatchesPlannerSearch(ev, state.search)) continue;
@@ -454,6 +501,7 @@ export function getPlannerClubOptions(
     if (!ev.veranstalter) continue;
     if (!eventMatchesPlannerSources(ev, state, homeCoords)) continue;
     if (!eventMatchesPlannerCategories(ev, state.categories)) continue;
+    if (state.country !== 'all' && getEventCountryKey(ev) !== state.country) continue;
     if (state.city !== 'all' && getEventCityKey(ev) !== state.city) continue;
     if (!eventMatchesGlobalRadius(ev, state.maxRadius, state.homeCity, homeCoords)) continue;
     if (!eventMatchesPlannerSearch(ev, state.search)) continue;
@@ -472,6 +520,7 @@ export function getPlannerCategoryCounts(
   const homeCoords = resolveHomeCityCoords(state.homeCity, events);
   const base = events.filter((ev) => {
     if (!eventMatchesPlannerSources(ev, state, homeCoords)) return false;
+    if (state.country !== 'all' && getEventCountryKey(ev) !== state.country) return false;
     if (state.city !== 'all' && getEventCityKey(ev) !== state.city) return false;
     if (!eventMatchesGlobalRadius(ev, state.maxRadius, state.homeCity, homeCoords)) return false;
     if (state.club !== 'all' && ev.veranstalter !== state.club) return false;
@@ -635,6 +684,11 @@ export function readPlannerFilterFromSearch(
     }
   }
 
+  const rawCountry = (params.get('country') || '').trim().toUpperCase();
+  const normalizedCountry = rawCountry === 'UK' ? 'GB' : rawCountry;
+  const country =
+    normalizedCountry && /^[A-Z]{2}$/.test(normalizedCountry) ? normalizedCountry : base.country;
+
   const rawCity = (params.get('city') || '').trim();
   const city = rawCity ? normalizeKey(rawCity) : base.city;
   if (rawCity && city && city !== 'all' && city !== (homeCity || 'hannover') && !rawReg) {
@@ -658,6 +712,7 @@ export function readPlannerFilterFromSearch(
     regionalScope,
     proScope,
     wsdcScope,
+    country: country || 'all',
     city: city || 'all',
     maxRadius,
     club,
@@ -694,6 +749,9 @@ export function buildPlannerFilterSearch(
   }
   if (state.wsdcScope !== defaults.wsdcScope) {
     params.set('wsdc', state.wsdcScope);
+  }
+  if (state.country !== 'all') {
+    params.set('country', state.country);
   }
   if (state.city !== 'all') {
     params.set('city', state.city);

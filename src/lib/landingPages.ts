@@ -346,16 +346,41 @@ export function renderLandingPageHtml(
   const hubRoute = isCountry ? 'wsdc' : 'events';
   const hubHref = getLocalizedRoute(hubRoute, locale, brand.id);
   const hubLabel = isCountry ? (isEn ? 'WSDC Overview' : 'WSDC-Übersicht') : 'Events';
-  const filterCtaHref = isCountry
-    ? `${hubHref}?wsdc=all&reg=off&pro=off`
-    : `${hubHref}?cats=all&reg=all&pro=de&wsdc=all&city=${encodeURIComponent(page.key)}`;
+  const filterQuery = isCountry
+    ? '?wsdc=all&reg=off&pro=off'
+    : `?cats=all&reg=all&pro=de&wsdc=all&city=${encodeURIComponent(page.key)}`;
+  const filterCtaHref = `${hubHref}${filterQuery}`;
+  const timelineCtaHref = `${getLocalizedRoute('planer', locale, brand.id)}${filterQuery}`;
+  const calendarCtaHref = `${getLocalizedRoute('kalender', locale, brand.id)}${filterQuery}`;
+  const mapCtaHref = `${getLocalizedRoute('karte', locale, brand.id)}${filterQuery}`;
   const filterCtaLabel = isCountry
     ? isEn
-      ? 'Open WSDC annual planner →'
-      : 'Zum WSDC-Jahresplaner →'
+      ? 'Open WSDC list →'
+      : 'WSDC-Liste öffnen →'
     : isEn
-      ? `Filter ${page.cityName} in interactive list →`
-      : `${page.cityName} in der Filter-Liste öffnen →`;
+      ? `Open ${page.cityName} in list →`
+      : `${page.cityName} filtern →`;
+  const timelineAria = isCountry
+    ? isEn
+      ? 'Open WSDC events in timeline'
+      : 'WSDC-Events in der Timeline öffnen'
+    : isEn
+      ? `Open ${page.cityName} events in timeline`
+      : `${page.cityName} in der Timeline öffnen`;
+  const calendarAria = isCountry
+    ? isEn
+      ? 'Open WSDC events in monthly calendar'
+      : 'WSDC-Events im Monatskalender öffnen'
+    : isEn
+      ? `Open ${page.cityName} events in monthly calendar`
+      : `${page.cityName} im Monatskalender öffnen`;
+  const mapAria = isCountry
+    ? isEn
+      ? 'Open WSDC events on event map'
+      : 'WSDC-Events auf der Event-Karte öffnen'
+    : isEn
+      ? `Open ${page.cityName} events on event map`
+      : `${page.cityName} auf der Event-Karte öffnen`;
 
   const eventsHtml = page.events
     .map((ev) => {
@@ -507,9 +532,10 @@ export function renderLandingPageHtml(
     <h1>${escapeHtml(h1)}</h1>
     <p class="intro">${escapeHtml(intro)}</p>
     <div class="cta-row">
-      <a class="btn btn-primary" href="${escapeHtml(filterCtaHref)}">${escapeHtml(filterCtaLabel)}</a>
-      <a class="btn" href="${escapeHtml(getLocalizedRoute('karte', locale, brand.id))}">${isEn ? 'Event Map' : 'Event-Karte'}</a>
-      <a class="btn" href="${escapeHtml(getLocalizedRoute('kalender', locale, brand.id))}">${isEn ? 'Calendar' : 'Monatskalender'}</a>
+      <a class="btn btn-primary" href="${escapeHtml(filterCtaHref)}" rel="nofollow">${escapeHtml(filterCtaLabel)}</a>
+      <a class="btn" href="${escapeHtml(timelineCtaHref)}" rel="nofollow" aria-label="${escapeHtml(timelineAria)}">Timeline</a>
+      <a class="btn" href="${escapeHtml(calendarCtaHref)}" rel="nofollow" aria-label="${escapeHtml(calendarAria)}">${isEn ? 'Calendar' : 'Monatskalender'}</a>
+      <a class="btn" href="${escapeHtml(mapCtaHref)}" rel="nofollow" aria-label="${escapeHtml(mapAria)}">${isEn ? 'Event Map' : 'Event-Karte'}</a>
     </div>
     <section class="event-list">
 ${eventsHtml}

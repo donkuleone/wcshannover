@@ -39,3 +39,8 @@ Dieses Dokument beschreibt das schlanke, datenbasierte Landingpage-Konzept für 
 * **Build-Integration:** `vite.config.ts` (`generateLandingPages()` + ruhige Linkzeile in den statischen `/events/`- und `/wsdc/`-Snapshots).
 * **Sitemap-Integration:** `src/lib/seo.ts` (`buildSitemapXml()` nimmt pro Brand ausschließlich die eigenen Landingpages auf).
 * **Slug-Sicherheit:** Event-Detailseiten beginnen immer mit `YYYY-MM-DD-`, `kurs-` oder `laufend-`; Stadt-Landingpages sind reine Orts-Slugs (z. B. `hamburg`, `berlin`), sodass es keine Pfadkollisionen gibt.
+* **Filter-CTAs auf Landingpages:** Alle 4 Planer-Ansichten (`Liste`, `Timeline`, `Monatskalender`, `Event-Karte`) übernehmen den passenden Filter per Query-Parameter und tragen `rel="nofollow"`, um unnötiges Parameter-Crawling zu vermeiden.
+
+## Backlog
+
+* **Echter Länderfilter (`country=<CC>`) im interaktiven Planer:** Aktuell verlinken die WSDC-Länderseiten (z. B. `/wsdc/france/`) mit `?wsdc=all&reg=off&pro=off` auf die globale WSDC-Ansicht. Optional später um einen `country`-Parameter in `plannerFilter.ts` erweitern, damit auch die interaktiven Ansichten direkt auf das jeweilige Land filtern.

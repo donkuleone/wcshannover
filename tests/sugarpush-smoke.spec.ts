@@ -188,5 +188,15 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
       const brandOg = fs.readFileSync(path.resolve(process.cwd(), 'public/brands/sugarpush/og', file));
       expect(builtOg.equals(brandOg)).toBe(true);
     }
+
+    // Verify Sugar Push 404.html has no Hannover branding leak
+    const notFoundHtml = fs.readFileSync(path.join(distDir, '404.html'), 'utf8');
+    expect(notFoundHtml).toContain('Sugar Push');
+    expect(notFoundHtml).not.toContain('Hannover');
+
+    // Verify legacy /en/ redirects file is bundled for Cloudflare Pages
+    const redirects = fs.readFileSync(path.join(distDir, '_redirects'), 'utf8');
+    expect(redirects).toContain('/en/ / 301');
+    expect(redirects).toContain('/en/* /:splat 301');
   });
 });

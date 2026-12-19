@@ -99,7 +99,7 @@ export function Footer({ isSubpage = false }: FooterProps) {
               <>
                 Looking for WCS events across Europe &amp; beyond? Visit our sister platform{' '}
                 <a
-                  href="https://sugarpush.dance/en/"
+                  href="https://sugarpush.dance/"
                   target="_blank"
                   rel="noopener"
                   data-umami-event="Partner-Link: Sugar Push"
@@ -113,7 +113,7 @@ export function Footer({ isSubpage = false }: FooterProps) {
               <>
                 WCS-Events in ganz Europa &amp; weltweit? Entdecke unsere Schwesterplattform{' '}
                 <a
-                  href="https://sugarpush.dance/"
+                  href="https://sugarpush.dance/de/"
                   target="_blank"
                   rel="noopener"
                   data-umami-event="Partner-Link: Sugar Push"

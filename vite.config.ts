@@ -368,7 +368,8 @@ function applyBrandHtmlTransform(): Plugin {
       } else {
         next = next
           .replace(/West Coast Swing Hannover &amp; Region/g, ACTIVE_BRAND.title)
-          .replace(/West Coast Swing Hannover & Region/g, ACTIVE_BRAND.title);
+          .replace(/West Coast Swing Hannover & Region/g, ACTIVE_BRAND.title)
+          .replace(/\|\s*WCS Hannover\b/g, `| ${ACTIVE_BRAND.title}`);
       }
 
       next = next.replace(/learn global\. share local\./g, getLocalizedClaim(isEn ? 'en' : 'de'));

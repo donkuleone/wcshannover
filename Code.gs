@@ -104,7 +104,7 @@ function doPost(e) {
     if (!data || typeof data !== 'object') {
       return jsonResponse({ ok: false, error: 'Ungültiges Anfrageformat.' });
     }
-    if (data.action !== 'sync_report' && rawBody.length > MAX_PUBLIC_POST_CHARS) {
+    if (data.action !== 'sync_report' && data.action !== 'sync_snapshot_from_d1' && rawBody.length > MAX_PUBLIC_POST_CHARS) {
       return jsonResponse({ ok: false, error: 'Die Eingabe ist insgesamt zu lang. Bitte kürze deine Angaben.' });
     }
     const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -220,6 +220,78 @@ function doPost(e) {
         emailed: shouldSendEmail,
         message: 'Sync-Bericht verarbeitet'
       });
+    }
+
+    // Fall C2: Read-Only-Spiegel von Cloudflare D1 zurück ins Google Sheet (geschützt per SYNC_REPORT_SECRET)
+    if (data.action === 'sync_snapshot_from_d1') {
+      const props = PropertiesService.getScriptProperties();
+      const expectedSecret = String(props.getProperty('SYNC_REPORT_SECRET') || '').trim();
+      const providedSecret = String(data.secret || '').trim();
+      if (!expectedSecret || !providedSecret || providedSecret !== expectedSecret) {
+        return jsonResponse({ ok: false, error: 'Nicht autorisiert (SYNC_REPORT_SECRET ungültig oder nicht gesetzt).' });
+      }
+
+      const targetName = String(data.targetSheet || SHEET_EVENTS_NAME).trim();
+      let headers = EVENT_HEADERS;
+      let sheetName = SHEET_EVENTS_NAME;
+      if (targetName === SHEET_WHATSAPP_NAME) {
+        sheetName = SHEET_WHATSAPP_NAME;
+        headers = WHATSAPP_HEADERS;
+      } else if (targetName !== SHEET_EVENTS_NAME) {
+        return jsonResponse({ ok: false, error: 'Ungültiges targetSheet: ' + targetName });
+      }
+
+      const incomingRows = Array.isArray(data.rows) ? data.rows : [];
+      const shouldReplace = Boolean(data.replace);
+      const sheet = ensureSheetWithHeaders(ss, sheetName, headers);
+
+      const lock = LockService.getScriptLock();
+      lock.waitLock(30000);
+      try {
+        if (shouldReplace) {
+          sheet.clearContents();
+          sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+        }
+
+        let written = 0;
+        if (incomingRows.length > 0) {
+          const normalized = incomingRows.map(function (row) {
+            const arr = Array.isArray(row) ? row : [];
+            const out = new Array(headers.length);
+            for (let c = 0; c < headers.length; c++) {
+              out[c] = escapeSheetCell(arr[c] === null || arr[c] === undefined ? '' : arr[c]);
+            }
+            return out;
+          });
+          const startRow = Math.max(2, sheet.getLastRow() + 1);
+          sheet.getRange(startRow, 1, normalized.length, headers.length).setValues(normalized);
+          written = normalized.length;
+        }
+
+        if (data.logReport && typeof data.logReport === 'object') {
+          appendSyncLogRow(ss, {
+            timestamp: timestamp,
+            source: String(data.logReport.source || 'D1→Sheet-Mirror').trim(),
+            status: String(data.logReport.status || 'ok').trim(),
+            added: data.logReport.added,
+            updated: data.logReport.updated,
+            removed: data.logReport.removed,
+            totalCount: data.logReport.totalCount,
+            summary: String(data.logReport.summary || '').trim(),
+            runUrl: String(data.logReport.runUrl || '').trim()
+          });
+        }
+
+        return jsonResponse({
+          ok: true,
+          sheet: sheetName,
+          replaced: shouldReplace,
+          written: written,
+          lastRow: sheet.getLastRow()
+        });
+      } finally {
+        lock.releaseLock();
+      }
     }
 
     // Fall D: Neuer Veranstaltungs- oder Kursvorschlag -> Blatt "Events"

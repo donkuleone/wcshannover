@@ -12,7 +12,8 @@ import { ACTIVE_BRAND, getLocalizedClaim } from './src/lib/config.ts';
 import { formatEventDateDisplay, getEventLinks } from './src/lib/events.ts';
 import { renderStaticEventDetailHtml } from './src/lib/eventPageTemplate.ts';
 import { isRegionalEvent } from './src/lib/filter.ts';
-import type { Locale } from './src/lib/i18n.ts';
+import { getLocalizedRoute, type Locale } from './src/lib/i18n.ts';
+import { aggregateRegionalOrganizers } from './src/lib/organizers.ts';
 import {
   buildEventSlug,
   buildHomepageEventsJsonLd,
@@ -180,8 +181,137 @@ ${sectionsHtml}
   </main>`;
 }
 
+function buildStaticEventsHtmlSnapshot(
+  events: readonly WcsEvent[],
+  locale: Locale = 'de',
+): string {
+  const isSugarPush = ACTIVE_BRAND.id === 'sugarpush';
+  const dated = events
+    .filter((ev) => /^\d{4}-\d{2}-\d{2}$/.test(ev.datum || ''))
+    .filter((ev) =>
+      isSugarPush ? !isRegionalEvent(ev) : true,
+    )
+    .sort((a, b) => a.datum.localeCompare(b.datum) || a.titel.localeCompare(b.titel, locale))
+    .slice(0, 40);
+
+  const itemsHtml = dated
+    .map((ev) => {
+      const dateText = formatEventDateDisplay(ev, locale);
+      const detailPath = getEventDetailPath(ev, locale, ACTIVE_BRAND);
+      const meta = [dateText, ev.uhrzeit, ev.regionLabel || ev.ort, ev.veranstalter]
+        .filter(Boolean)
+        .map(escapeHtml)
+        .join(' · ');
+      const titleHtml = detailPath
+        ? `<a href="${escapeHtml(detailPath)}">${escapeHtml(ev.titel)}</a>`
+        : escapeHtml(ev.titel);
+      return `      <li><strong>${titleHtml}</strong> – ${meta}</li>`;
+    })
+    .join('\n');
+
+  const homeHref = getLocalizedRoute('home', locale);
+  const plannerHref = getLocalizedRoute('planer', locale);
+  const calendarHref = getLocalizedRoute('kalender', locale);
+  const mapHref = getLocalizedRoute('karte', locale);
+  const wsdcHref = getLocalizedRoute('wsdc', locale);
+
+  if (locale === 'en') {
+    const heading = isSugarPush
+      ? 'West Coast Swing Events &amp; Socials across Europe &amp; beyond'
+      : 'West Coast Swing Events &amp; Socials';
+    const intro = isSugarPush
+      ? 'Upcoming WSDC festivals, Pro workshops, and West Coast Swing socials across Europe and beyond.'
+      : 'Upcoming West Coast Swing socials, classes, workshops, Pro Events, and WSDC festivals in Hannover, Germany, and Europe.';
+    const extraNav = !isSugarPush
+      ? ' · <a href="/veranstalter/">Organizers &amp; Conditions (DE)</a>'
+      : '';
+    return `<main class="max-w-5xl mx-auto px-4 py-10 space-y-6">
+    <header>
+      <h1>${heading}</h1>
+      <p>${intro}</p>
+      <p><a href="${homeHref}">Home</a> · <a href="${plannerHref}">Event Planner</a> · <a href="${calendarHref}">Calendar</a> · <a href="${mapHref}">Map</a> · <a href="${wsdcHref}">WSDC Overview</a>${extraNav}</p>
+    </header>
+    <section>
+      <h2>Upcoming Events</h2>
+      <ul>
+${itemsHtml}
+      </ul>
+    </section>
+  </main>`;
+  }
+
+  const heading = isSugarPush
+    ? 'West Coast Swing Events &amp; Socials in Europa &amp; weltweit'
+    : 'West Coast Swing Events &amp; Termine';
+  const intro = isSugarPush
+    ? 'Kommende WSDC-Festivals, Pro-Workshops und West-Coast-Swing-Socials in Europa und weltweit.'
+    : 'Kommende West-Coast-Swing-Partys, Kurse, Workshops, Pro-Events und WSDC-Festivals in Hannover, Region, Deutschland und Europa.';
+  const extraNav = !isSugarPush
+    ? ' · <a href="/veranstalter/">Anbieter &amp; Konditionen</a>'
+    : '';
+  return `<main class="max-w-5xl mx-auto px-4 py-10 space-y-6">
+    <header>
+      <h1>${heading}</h1>
+      <p>${intro}</p>
+      <p><a href="${homeHref}">Zur Startseite</a> · <a href="${plannerHref}">Event-Planer</a> · <a href="${calendarHref}">Monatskalender</a> · <a href="${mapHref}">Event-Karte</a> · <a href="${wsdcHref}">WSDC-Übersicht</a>${extraNav}</p>
+    </header>
+    <section>
+      <h2>Kommende Termine</h2>
+      <ul>
+${itemsHtml}
+      </ul>
+    </section>
+  </main>`;
+}
+
+function buildStaticOrganizersHtmlSnapshot(events: readonly WcsEvent[]): string {
+  const organizers = aggregateRegionalOrganizers(events);
+  const cardsHtml = organizers
+    .map((org) => {
+      const meta = [
+        org.regions.join(', '),
+        `${org.eventCount} ${org.eventCount === 1 ? 'Angebot' : 'Angebote'}`,
+      ]
+        .filter(Boolean)
+        .map(escapeHtml)
+        .join(' · ');
+      const membershipHtml = org.mitgliedschaft
+        ? `\n        <p><strong>Mitgliedschaft &amp; Konditionen:</strong> ${escapeHtml(org.mitgliedschaft)}</p>`
+        : '';
+      const sourcesHtml =
+        org.membershipSources.length > 0
+          ? `\n        <p>Quellen: ${org.membershipSources
+              .map(
+                (src) =>
+                  `<a href="${escapeHtml(src.url)}" rel="noopener noreferrer">${escapeHtml(src.label)}</a>`,
+              )
+              .join(' · ')}</p>`
+          : '';
+      const websiteHtml = org.website
+        ? ` · <a href="${escapeHtml(org.website)}" rel="noopener noreferrer">Website</a>`
+        : '';
+      return `      <article id="org-${escapeHtml(org.slug)}">
+        <h2>${escapeHtml(org.name)}</h2>
+        <p>${meta}${websiteHtml}</p>${membershipHtml}${sourcesHtml}
+      </article>`;
+    })
+    .join('\n');
+
+  return `<main class="max-w-5xl mx-auto px-4 py-10 space-y-6">
+    <header>
+      <h1>West Coast Swing Vereine, Tanzschulen &amp; Veranstalter im Überblick</h1>
+      <p>Vergleiche ${organizers.length} regionale West-Coast-Swing-Vereine, Tanzschulen und Veranstalter rund um Hannover – inklusive Mitgliedschafts-Konditionen, Beitragsordnungen und direktem Einstieg zu allen aktuellen Terminen.</p>
+      <p><a href="/">Zur Startseite</a> · <a href="/events/">Alle Events</a> · <a href="/karte/">Event-Karte</a> · <a href="/kalender/">Monatskalender</a> · <a href="/bpm/">BPM-Zähler</a></p>
+    </header>
+    <section>
+${cardsHtml}
+    </section>
+  </main>`;
+}
+
 /**
- * Bettet beim Build für Startseite (index.html, en/index.html) und WSDC-Jahresübersicht (wsdc/index.html, en/wsdc/index.html):
+ * Bettet beim Build für Startseite (index.html, en/index.html), WSDC-Jahresübersicht (wsdc/index.html, en/wsdc/index.html),
+ * Events-Übersicht (events/index.html, en/events/index.html) und Veranstalter-Übersicht (veranstalter/index.html):
  * 1) angereichertes Schema.org JSON-LD (ItemList aus DanceEvent-Einträgen) ein
  * 2) einen semantischen HTML-Snapshot in #app ein, der von Preact beim Mount ersetzt wird.
  */
@@ -193,14 +323,24 @@ function injectStaticSeoSnapshot(): Plugin {
       const enRootIndex = path.resolve(process.cwd(), 'en/index.html');
       const wsdcIndex = path.resolve(process.cwd(), 'wsdc/index.html');
       const enWsdcIndex = path.resolve(process.cwd(), 'en/wsdc/index.html');
+      const eventsIndex = path.resolve(process.cwd(), 'events/index.html');
+      const enEventsIndex = path.resolve(process.cwd(), 'en/events/index.html');
+      const veranstalterIndex = path.resolve(process.cwd(), 'veranstalter/index.html');
       const resolvedFile = ctx.filename ? path.resolve(ctx.filename) : '';
       const isHome = !resolvedFile || resolvedFile === rootIndex || resolvedFile === enRootIndex;
       const isWsdc = resolvedFile === wsdcIndex || resolvedFile === enWsdcIndex;
-      if (!isHome && !isWsdc) {
+      const isEvents = resolvedFile === eventsIndex || resolvedFile === enEventsIndex;
+      const isVeranstalter =
+        resolvedFile === veranstalterIndex && ACTIVE_BRAND.features.organizersDirectory;
+      if (!isHome && !isWsdc && !isEvents && !isVeranstalter) {
         return html;
       }
       const locale: Locale =
-        resolvedFile === enRootIndex || resolvedFile === enWsdcIndex ? 'en' : 'de';
+        resolvedFile === enRootIndex ||
+        resolvedFile === enWsdcIndex ||
+        resolvedFile === enEventsIndex
+          ? 'en'
+          : 'de';
 
       const eventsPath = path.resolve(process.cwd(), 'public/data/events.json');
       if (!fs.existsSync(eventsPath)) return html;
@@ -209,6 +349,22 @@ function injectStaticSeoSnapshot(): Plugin {
         const raw = fs.readFileSync(eventsPath, 'utf8');
         const payload = JSON.parse(raw) as EventsPayload;
         if (!Array.isArray(payload.events) || payload.events.length === 0) return html;
+
+        if (isEvents && ctx.bundle) {
+          const snapshot = buildStaticEventsHtmlSnapshot(payload.events, locale);
+          return html.replace(
+            /<div id="app">[\s\S]*?<\/div>/,
+            `<div id="app">\n${snapshot}\n    </div>`,
+          );
+        }
+
+        if (isVeranstalter && ctx.bundle) {
+          const snapshot = buildStaticOrganizersHtmlSnapshot(payload.events);
+          return html.replace(
+            /<div id="app">[\s\S]*?<\/div>/,
+            `<div id="app">\n${snapshot}\n    </div>`,
+          );
+        }
 
         if (isWsdc && html.includes('id="dynamic-wsdc-jsonld"')) {
           const jsonLd = JSON.stringify(buildWsdcTimelineJsonLd(payload.events), null, 2);

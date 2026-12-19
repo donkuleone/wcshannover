@@ -3,6 +3,8 @@
  * (Phase 4: Event melden → submissions, WhatsApp-Beitritt → whatsapp_requests).
  */
 
+import { isAllowedGoogleMapsUrl } from './googleMapsLink.ts';
+
 export const ALLOWED_WHATSAPP_STATUSES = new Set(['offen', 'eingeladen', 'erledigt']);
 export type WhatsappRequestStatus = 'offen' | 'eingeladen' | 'erledigt';
 
@@ -132,6 +134,19 @@ export function validateEventSubmissionPayload(
   const rawInklParty = cleanSingle(raw.inklParty ?? raw.inkl_party, 20).toLowerCase();
   const inklParty = rawInklParty === 'offen' || rawInklParty === 'teilnehmer' ? rawInklParty : '';
   const anmeldungModus = cleanSingle(raw.anmeldungModus ?? raw.anmeldung_modus, 60);
+  const rawMapsUrl = cleanSingle(raw.mapsUrl, 500);
+  const mapsUrl = rawMapsUrl && isAllowedGoogleMapsUrl(rawMapsUrl) ? rawMapsUrl : '';
+  const rawLat = typeof raw.lat === 'number' ? raw.lat : Number.parseFloat(String(raw.lat ?? ''));
+  const rawLng = typeof raw.lng === 'number' ? raw.lng : Number.parseFloat(String(raw.lng ?? ''));
+  const hasValidCoords =
+    Number.isFinite(rawLat) &&
+    Number.isFinite(rawLng) &&
+    rawLat >= -90 &&
+    rawLat <= 90 &&
+    rawLng >= -180 &&
+    rawLng <= 180;
+  const lat = hasValidCoords ? Math.round(rawLat * 1_000_000) / 1_000_000 : null;
+  const lng = hasValidCoords ? Math.round(rawLng * 1_000_000) / 1_000_000 : null;
 
   let titel = cleanSingle(raw.title ?? raw.titel, 120);
   if (!titel && mode === 'social') {
@@ -163,6 +178,8 @@ export function validateEventSubmissionPayload(
     region: city,
     regionLabel,
     ort,
+    ...(mapsUrl ? { mapsUrl } : {}),
+    ...(lat !== null && lng !== null ? { lat, lng } : {}),
     veranstalter,
     preis,
     trainer,

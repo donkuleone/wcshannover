@@ -54,6 +54,7 @@ export function getActiveAppsScriptUrl(): string {
 }
 
 export const D1_SUBMIT_ENDPOINT = 'https://sugarpush.dance/api/submit';
+export const D1_RESOLVE_MAPS_ENDPOINT = 'https://sugarpush.dance/api/resolve-maps-link';
 
 function shouldRouteToD1Submit(payload: Record<string, unknown>): boolean {
   const action = String(payload.action ?? '').trim();

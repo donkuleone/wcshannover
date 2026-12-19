@@ -4,6 +4,7 @@ import {
   buildPreviewEventFromFormState,
   buildSubmitModePath,
   clearSubmitDeepLink,
+  D1_RESOLVE_MAPS_ENDPOINT,
   FORM_LIMITS,
   parseSubmitDeepLink,
   postToWebApp,
@@ -12,6 +13,15 @@ import {
   supportsSubmitPreview,
   type SubmitModalMode,
 } from '../lib/forms.ts';
+import {
+  extractFirstUrl,
+  formatFallbackLocationFromParsed,
+  isGoogleMapsUrl,
+  isShortGoogleMapsUrl,
+  matchCityOptionKey,
+  parseGoogleMapsUrl,
+  type ResolvedGoogleMapsLocation,
+} from '../lib/googleMapsLink.ts';
 import { ACTIVE_BRAND } from '../lib/config.ts';
 import { CITY_DISPLAY_NAMES, normalizeKey } from '../lib/geo.ts';
 import { getCurrentLocale, getLocalizedRoute, t, type TranslationKey } from '../lib/i18n.ts';
@@ -110,6 +120,16 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
   const [linkCopied, setLinkCopied] = useState(false);
   const [activeTab, setActiveTab] = useState<'form' | 'preview'>('form');
   const [previewKind, setPreviewKind] = useState<PreviewKind>('detail');
+  const [mapsUrl, setMapsUrl] = useState('');
+  const [mapsCoords, setMapsCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [mapsStatus, setMapsStatus] = useState<'idle' | 'loading' | 'resolved' | 'error'>('idle');
+  const [mapsResolvedAddress, setMapsResolvedAddress] = useState('');
+  const [mapsMatchedCity, setMapsMatchedCity] = useState('');
+  const [mapsUndoSnapshot, setMapsUndoSnapshot] = useState<{
+    location: string;
+    city: string;
+    customCity: string;
+  } | null>(null);
 
   const cityOptions = useMemo(
     () => buildSubmitCityOptions(t('submit.evCityOther', locale)),
@@ -207,6 +227,106 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
     setDescription('');
     setSubmitterEmail('');
     setActiveTab('form');
+    setMapsUrl('');
+    setMapsCoords(null);
+    setMapsStatus('idle');
+    setMapsResolvedAddress('');
+    setMapsMatchedCity('');
+    setMapsUndoSnapshot(null);
+  };
+
+  const applyResolvedMapsData = (
+    originalUrl: string,
+    address: string,
+    matchedCityName: string,
+    lat: number | null,
+    lng: number | null,
+  ) => {
+    const cleanAddress = sanitizeSingleLine(address, FORM_LIMITS.eventLocation);
+    if (cleanAddress) {
+      setLocation(cleanAddress);
+      setMapsResolvedAddress(cleanAddress);
+    }
+    setMapsUrl(originalUrl.slice(0, FORM_LIMITS.eventUrl));
+    setMapsCoords(lat !== null && lng !== null ? { lat, lng } : null);
+
+    let appliedCityLabel = '';
+    if (matchedCityName) {
+      const matchedKey = matchCityOptionKey(matchedCityName, cityOptions);
+      if (matchedKey) {
+        setCity(matchedKey);
+        setCustomCity('');
+        appliedCityLabel = cityOptions.find((c) => c.key === matchedKey)?.label || matchedCityName;
+      }
+    }
+    setMapsMatchedCity(appliedCityLabel);
+    setMapsStatus(cleanAddress ? 'resolved' : 'error');
+  };
+
+  const resolveMapsLinkInput = async (rawValue: string) => {
+    if (!isGoogleMapsUrl(rawValue)) return;
+    const extractedUrl = extractFirstUrl(rawValue);
+    if (!extractedUrl) return;
+
+    setMapsUndoSnapshot({ location, city, customCity });
+    setMapsUrl(extractedUrl.slice(0, FORM_LIMITS.eventUrl));
+    setMapsMatchedCity('');
+    setMapsResolvedAddress('');
+    setMapsStatus('loading');
+
+    const localParsed = isShortGoogleMapsUrl(extractedUrl) ? null : parseGoogleMapsUrl(extractedUrl);
+    const localFallback = localParsed ? formatFallbackLocationFromParsed(localParsed) : '';
+
+    try {
+      const res = await fetch(D1_RESOLVE_MAPS_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: extractedUrl }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as Partial<ResolvedGoogleMapsLocation>;
+        if (data.ok && (data.address || (data.lat != null && data.lng != null))) {
+          applyResolvedMapsData(
+            data.originalUrl || extractedUrl,
+            data.address || localFallback,
+            data.city || '',
+            typeof data.lat === 'number' ? data.lat : localParsed?.lat ?? null,
+            typeof data.lng === 'number' ? data.lng : localParsed?.lng ?? null,
+          );
+          return;
+        }
+      }
+    } catch {
+      // Netzwerk-/CORS-Fallback auf lokales URL-Parsing
+    }
+
+    if (localParsed && (localFallback || (localParsed.lat !== null && localParsed.lng !== null))) {
+      applyResolvedMapsData(
+        extractedUrl,
+        localFallback,
+        '',
+        localParsed.lat,
+        localParsed.lng,
+      );
+      return;
+    }
+
+    setLocation(sanitizeSingleLine(extractedUrl, FORM_LIMITS.eventLocation));
+    setMapsStatus('error');
+  };
+
+  const handleUndoMapsLink = () => {
+    if (mapsUndoSnapshot) {
+      setLocation(mapsUndoSnapshot.location);
+      setCity(mapsUndoSnapshot.city);
+      setCustomCity(mapsUndoSnapshot.customCity);
+    }
+    setMapsUrl('');
+    setMapsCoords(null);
+    setMapsStatus('idle');
+    setMapsResolvedAddress('');
+    setMapsMatchedCity('');
+    setMapsUndoSnapshot(null);
   };
 
   const handleSubmit = async (e: Event) => {
@@ -272,6 +392,8 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
       city: mode === 'link' ? '' : effectiveCityKey,
       regionLabel: mode === 'link' ? '' : regionLabel,
       location: mode === 'link' ? '' : cleanLocation,
+      ...(mode !== 'link' && mapsUrl ? { mapsUrl } : {}),
+      ...(mode !== 'link' && mapsCoords ? { lat: mapsCoords.lat, lng: mapsCoords.lng } : {}),
       price: mode === 'social' || mode === 'link' ? '' : sanitizeSingleLine(price, FORM_LIMITS.eventPrice),
       trainers:
         mode === 'social' || mode === 'link' ? '' : sanitizeSingleLine(trainers, FORM_LIMITS.eventTrainers),
@@ -379,11 +501,77 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
             maxLength={FORM_LIMITS.eventLocation}
             placeholder={t('submit.evLocationPlaceholder', locale)}
             value={location}
-            onInput={(e) => setLocation((e.target as HTMLInputElement).value)}
+            onInput={(e) => {
+              const nextValue = (e.target as HTMLInputElement).value;
+              setLocation(nextValue);
+              if (mapsStatus !== 'idle' && !nextValue.trim()) {
+                setMapsUrl('');
+                setMapsCoords(null);
+                setMapsStatus('idle');
+                setMapsResolvedAddress('');
+                setMapsMatchedCity('');
+                setMapsUndoSnapshot(null);
+              }
+            }}
+            onPaste={(e) => {
+              const pastedText = e.clipboardData?.getData('text') || '';
+              if (isGoogleMapsUrl(pastedText)) {
+                e.preventDefault();
+                void resolveMapsLinkInput(pastedText);
+              }
+            }}
+            onBlur={(e) => {
+              const currentValue = (e.target as HTMLInputElement).value;
+              if (mapsStatus !== 'loading' && isGoogleMapsUrl(currentValue)) {
+                void resolveMapsLinkInput(currentValue);
+              }
+            }}
             class={INPUT_CLASS}
           />
         </div>
       </div>
+
+      {mapsStatus !== 'idle' && (
+        <div
+          role="status"
+          aria-live="polite"
+          data-maps-resolve-status={mapsStatus}
+          class={`flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl text-[11px] leading-snug border ${
+            mapsStatus === 'resolved'
+              ? 'bg-emerald-500/10 text-emerald-800 dark:text-emerald-200 border-emerald-400/35'
+              : mapsStatus === 'error'
+                ? 'bg-amber-500/10 text-amber-800 dark:text-amber-200 border-amber-400/35'
+                : 'bg-sky-500/10 text-sky-800 dark:text-sky-200 border-sky-400/35'
+          }`}
+        >
+          <div class="space-y-0.5">
+            {mapsStatus === 'loading' && <span>{t('submit.evMapsResolving', locale)}</span>}
+            {mapsStatus === 'resolved' && (
+              <>
+                <p class="font-semibold">
+                  {t('submit.evMapsResolved', locale, { address: mapsResolvedAddress })}
+                </p>
+                <p class="opacity-85">
+                  {t('submit.evMapsOriginalSaved', locale)}
+                  {mapsMatchedCity
+                    ? ` ${t('submit.evMapsCityAutoSelected', locale, { city: mapsMatchedCity })}`
+                    : ''}
+                </p>
+              </>
+            )}
+            {mapsStatus === 'error' && <span>{t('submit.evMapsError', locale)}</span>}
+          </div>
+          {mapsStatus !== 'loading' && (
+            <button
+              type="button"
+              onClick={handleUndoMapsLink}
+              class="shrink-0 font-semibold underline hover:opacity-80 cursor-pointer"
+            >
+              {t('submit.evMapsUndo', locale)}
+            </button>
+          )}
+        </div>
+      )}
 
       {isCustomCity && (
         <div>

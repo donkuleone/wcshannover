@@ -141,4 +141,33 @@ describe('Cloudflare D1 public submission helpers', () => {
       'offen',
     );
   });
+
+  it('preserves valid Google Maps metadata and drops invalid mapsUrl or coordinates', () => {
+    const valid = validateEventSubmissionPayload({
+      title: 'Social Night',
+      location: 'Tanzhaus, Lister Meile 12, 30161 Hannover',
+      mapsUrl: 'https://maps.app.goo.gl/AbCdEf123',
+      lat: 52.3712345,
+      lng: 9.7381234,
+    });
+    expect(valid.ok).toBe(true);
+    if (valid.ok) {
+      expect(valid.data.payload.mapsUrl).toBe('https://maps.app.goo.gl/AbCdEf123');
+      expect(valid.data.payload.lat).toBe(52.371235);
+      expect(valid.data.payload.lng).toBe(9.738123);
+    }
+
+    const invalid = validateEventSubmissionPayload({
+      title: 'Social Night 2',
+      mapsUrl: 'https://evil.example.com/maps/place/Test',
+      lat: 999,
+      lng: 9.73,
+    });
+    expect(invalid.ok).toBe(true);
+    if (invalid.ok) {
+      expect(invalid.data.payload.mapsUrl).toBeUndefined();
+      expect(invalid.data.payload.lat).toBeUndefined();
+      expect(invalid.data.payload.lng).toBeUndefined();
+    }
+  });
 });

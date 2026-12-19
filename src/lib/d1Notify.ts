@@ -81,6 +81,10 @@ export function buildEventSubmissionEmail(data: NormalizedEventSubmission): Noti
     ...(data.payload.uhrzeit ? [`Uhrzeit: ${String(data.payload.uhrzeit)}`] : []),
     ...(data.payload.wiederholung ? [`Wiederholung: ${String(data.payload.wiederholung)}`] : []),
     `Ort: ${data.ort || '—'}`,
+    ...(data.payload.mapsUrl ? [`Google Maps: ${String(data.payload.mapsUrl)}`] : []),
+    ...(data.payload.lat != null && data.payload.lng != null
+      ? [`Koordinaten: ${String(data.payload.lat)}, ${String(data.payload.lng)}`]
+      : []),
     `Veranstalter: ${data.veranstalter || '—'}`,
     ...(data.payload.trainer ? [`Trainer*innen: ${String(data.payload.trainer)}`] : []),
     ...(data.payload.inkl_party ? [`Inkl. Party: ${String(data.payload.inkl_party)}`] : []),

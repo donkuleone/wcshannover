@@ -53,6 +53,7 @@ export interface SubmissionRecord {
   reviewedBy: string;
   reviewNote: string;
   publishedEventId: string;
+  hasFlyer?: boolean;
 }
 
 function extractCookieValue(cookieHeader: string | null, name: string): string {
@@ -299,5 +300,6 @@ export function parseSubmissionRow(row: Record<string, unknown>): SubmissionReco
     reviewedBy: String(row.reviewed_by || ''),
     reviewNote: String(row.review_note || ''),
     publishedEventId: String(row.published_event_id || ''),
+    hasFlyer: Number(row.has_flyer || 0) === 1 || row.has_flyer === true,
   };
 }

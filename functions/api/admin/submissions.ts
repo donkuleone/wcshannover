@@ -46,11 +46,29 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
     const url = new URL(context.request.url);
     const statusParam = String(url.searchParams.get('status') || 'pending').toLowerCase();
 
+    await db
+      .prepare(
+        `CREATE TABLE IF NOT EXISTS submission_flyers (
+          submission_id TEXT PRIMARY KEY,
+          mime_type TEXT NOT NULL,
+          data_base64 TEXT NOT NULL,
+          size_bytes INTEGER NOT NULL DEFAULT 0,
+          created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+        );`,
+      )
+      .run();
+
     const stmt =
       statusParam === 'all'
-        ? db.prepare('SELECT * FROM submissions ORDER BY submitted_at DESC LIMIT 200;')
+        ? db.prepare(
+            `SELECT s.*, EXISTS(SELECT 1 FROM submission_flyers f WHERE f.submission_id = s.id) AS has_flyer
+             FROM submissions s ORDER BY s.submitted_at DESC LIMIT 200;`,
+          )
         : db
-            .prepare('SELECT * FROM submissions WHERE status = ? ORDER BY submitted_at DESC LIMIT 200;')
+            .prepare(
+              `SELECT s.*, EXISTS(SELECT 1 FROM submission_flyers f WHERE f.submission_id = s.id) AS has_flyer
+               FROM submissions s WHERE s.status = ? ORDER BY s.submitted_at DESC LIMIT 200;`,
+            )
             .bind(statusParam === 'approved' || statusParam === 'rejected' ? statusParam : 'pending');
 
     const result = await stmt.all<Record<string, unknown>>();
@@ -126,6 +144,8 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         .bind(nowIso, auth.identity.email, reviewNote, id)
         .run();
 
+      await db.prepare('DELETE FROM submission_flyers WHERE submission_id = ?;').bind(id).run();
+
       let submitterNotified = false;
       if (canNotifySubmitter) {
         const mail = buildSubmissionDecisionEmail({
@@ -187,6 +207,8 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
       )
       .bind(nowIso, auth.identity.email, reviewNote, normalized.row.id, id)
       .run();
+
+    await db.prepare('DELETE FROM submission_flyers WHERE submission_id = ?;').bind(id).run();
 
     const brandMeta = resolveBrandMailMeta(sourceBrand);
     const slug = buildEventSlug({

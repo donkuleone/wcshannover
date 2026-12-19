@@ -25,7 +25,15 @@ import {
   type PagesFunctionContext,
 } from './_types.ts';
 
-const MAX_BODY_BYTES = 16_384;
+const MAX_BODY_BYTES = 1_100_000;
+
+const ENSURE_FLYERS_TABLE_SQL = `CREATE TABLE IF NOT EXISTS submission_flyers (
+  submission_id TEXT PRIMARY KEY,
+  mime_type TEXT NOT NULL,
+  data_base64 TEXT NOT NULL,
+  size_bytes INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+);`;
 
 const SUBMIT_CORS = (origin: string | null) => ({
   ...getCorsHeaders(origin),
@@ -152,13 +160,23 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
       if (!validated.ok) {
         return jsonResponse({ ok: false, error: validated.error }, 400, corsHeaders);
       }
-      const { id, titel, datum, endDatum, ort, veranstalter, payload } = validated.data;
+      const { id, titel, datum, endDatum, ort, veranstalter, payload, flyer } = validated.data;
       await db
         .prepare(
           "INSERT INTO submissions (id, status, titel, datum, end_datum, ort, veranstalter, payload_json) VALUES (?, 'pending', ?, ?, ?, ?, ?, ?);",
         )
         .bind(id, titel, datum, endDatum, ort, veranstalter, JSON.stringify(payload))
         .run();
+
+      if (flyer) {
+        await db.prepare(ENSURE_FLYERS_TABLE_SQL).run();
+        await db
+          .prepare(
+            'INSERT OR REPLACE INTO submission_flyers (submission_id, mime_type, data_base64, size_bytes) VALUES (?, ?, ?, ?);',
+          )
+          .bind(id, flyer.mimeType, flyer.base64, flyer.sizeBytes)
+          .run();
+      }
 
       let notified = false;
       if (resendApiKey && notifyTo) {
@@ -173,7 +191,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
       }
 
       return jsonResponse(
-        { ok: true, id, target: 'submissions', notified },
+        { ok: true, id, target: 'submissions', notified, hasFlyer: Boolean(flyer) },
         201,
         corsHeaders,
         'no-store',

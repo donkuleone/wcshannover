@@ -104,6 +104,10 @@ export function AdminPage() {
   const [reviewNotes, setReviewNotes] = useState<Record<string, string>>({});
   const [extractingId, setExtractingId] = useState<string | null>(null);
   const [extractingFlyerForm, setExtractingFlyerForm] = useState(false);
+  const [storedFlyers, setStoredFlyers] = useState<
+    Record<string, { dataUrl: string; sizeBytes: number }>
+  >({});
+  const [loadingFlyerId, setLoadingFlyerId] = useState<string | null>(null);
   const [submissionDrafts, setSubmissionDrafts] = useState<Record<string, ExtractedEventDraft>>({});
   const [extractMeta, setExtractMeta] = useState<
     Record<string, { source: string; warnings: string[] }>
@@ -262,6 +266,76 @@ export function AdminPage() {
       }));
       setFeedbackMsg(
         'Flyer per Gemini Vision ausgelesen – bitte kurz prüfen und freigeben.',
+      );
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? `Flyer-Analyse fehlgeschlagen: ${err.message}`
+          : 'Flyer-Analyse fehlgeschlagen.',
+      );
+    } finally {
+      setExtractingId(null);
+    }
+  };
+
+  const handleLoadStoredFlyer = async (subId: string): Promise<string | null> => {
+    const cached = storedFlyers[subId];
+    if (cached) return cached.dataUrl;
+    setLoadingFlyerId(subId);
+    setErrorMsg(null);
+    try {
+      const res = await fetchAdminJson<{
+        ok: true;
+        dataUrl: string;
+        sizeBytes: number;
+      }>(`/api/admin/submission-flyer?id=${encodeURIComponent(subId)}`);
+      setStoredFlyers((prev) => ({
+        ...prev,
+        [subId]: { dataUrl: res.dataUrl, sizeBytes: res.sizeBytes },
+      }));
+      return res.dataUrl;
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? `Flyer konnte nicht geladen werden: ${err.message}`
+          : 'Flyer konnte nicht geladen werden.',
+      );
+      return null;
+    } finally {
+      setLoadingFlyerId(null);
+    }
+  };
+
+  const handleExtractStoredFlyer = async (sub: SubmissionRecord) => {
+    setExtractingId(sub.id);
+    setErrorMsg(null);
+    setFeedbackMsg(null);
+    try {
+      const dataUrl = await handleLoadStoredFlyer(sub.id);
+      if (!dataUrl) return;
+      const res = await fetchAdminJson<{
+        ok: true;
+        source: string;
+        extracted: ExtractedEventDraft;
+        warnings?: string[];
+      }>('/api/admin/extract-flyer', {
+        method: 'POST',
+        body: JSON.stringify({
+          dataUrl,
+          sourceUrl: getSubmissionUrl(sub),
+          note: String(sub.payload?.beschreibung || ''),
+        }),
+      });
+      setSubmissionDrafts((prev) => ({ ...prev, [sub.id]: res.extracted }));
+      setExtractMeta((prev) => ({
+        ...prev,
+        [sub.id]: {
+          source: res.source,
+          warnings: res.warnings || [],
+        },
+      }));
+      setFeedbackMsg(
+        'Hochgeladener Flyer per Gemini Vision ausgelesen – bitte kurz prüfen und freigeben.',
       );
     } catch (err) {
       setErrorMsg(
@@ -658,6 +732,11 @@ export function AdminPage() {
                                   {modeBadge.label}
                                 </span>
                               )}
+                              {sub.hasFlyer && (
+                                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-violet-500/15 text-violet-700 dark:text-violet-300">
+                                  Flyer
+                                </span>
+                              )}
                             </div>
                             <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
                               {sub.datum || 'ohne Datum'} {sub.endDatum ? `– ${sub.endDatum}` : ''} ·{' '}
@@ -691,6 +770,18 @@ export function AdminPage() {
                                   {sub.payload.beschreibung}
                                 </p>
                               )}
+                            {sub.hasFlyer && storedFlyers[sub.id] && (
+                              <div class="pt-2 flex items-start gap-3">
+                                <img
+                                  src={storedFlyers[sub.id].dataUrl}
+                                  alt={`Flyer ${sub.id}`}
+                                  class="max-h-56 w-auto rounded-xl border border-wcsNavy-200 dark:border-slate-700 bg-white"
+                                />
+                                <span class="text-[11px] text-wcsNavy-500 dark:text-slate-400 tabular-nums">
+                                  {Math.round(storedFlyers[sub.id].sizeBytes / 1024)} KB · wird nach Freigabe/Ablehnung gelöscht
+                                </span>
+                              </div>
+                            )}
                           </div>
                           <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300">
                             {sub.id}
@@ -720,12 +811,40 @@ export function AdminPage() {
                               </a>
                             </>
                           )}
+                          {sub.hasFlyer && (
+                            <>
+                              <button
+                                type="button"
+                                disabled={isExtracting || saving}
+                                onClick={() => void handleExtractStoredFlyer(sub)}
+                                class="px-3.5 py-2 rounded-xl text-xs font-bold bg-violet-600 hover:bg-violet-700 text-white disabled:opacity-50"
+                              >
+                                {isExtracting ? 'Analysiere Flyer…' : 'Flyer auslesen (1 Klick)'}
+                              </button>
+                              {!storedFlyers[sub.id] && (
+                                <button
+                                  type="button"
+                                  disabled={loadingFlyerId === sub.id}
+                                  onClick={() => void handleLoadStoredFlyer(sub.id)}
+                                  class="px-3 py-2 rounded-xl text-xs font-semibold bg-wcsNavy-200/70 hover:bg-wcsNavy-200 dark:bg-wcsNavy-900 dark:hover:bg-slate-700 text-wcsNavy-900 dark:text-white border border-wcsNavy-300 dark:border-slate-600 disabled:opacity-50"
+                                >
+                                  {loadingFlyerId === sub.id ? 'Lade…' : 'Vorschau laden'}
+                                </button>
+                              )}
+                            </>
+                          )}
                           <label
-                            class={`px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer bg-violet-600 hover:bg-violet-700 text-white ${
-                              isExtracting || saving ? 'opacity-50 pointer-events-none' : ''
-                            }`}
+                            class={`px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer ${
+                              sub.hasFlyer
+                                ? 'bg-wcsNavy-200/70 hover:bg-wcsNavy-200 dark:bg-wcsNavy-900 dark:hover:bg-slate-700 text-wcsNavy-900 dark:text-white border border-wcsNavy-300 dark:border-slate-600'
+                                : 'bg-violet-600 hover:bg-violet-700 text-white'
+                            } ${isExtracting || saving ? 'opacity-50 pointer-events-none' : ''}`}
                           >
-                            {isExtracting ? 'Analysiere…' : 'Flyer auslesen'}
+                            {isExtracting
+                              ? 'Analysiere…'
+                              : sub.hasFlyer
+                                ? 'Anderen Flyer hochladen'
+                                : 'Flyer auslesen'}
                             <input
                               type="file"
                               accept="image/jpeg,image/png,image/webp,image/gif"
@@ -739,7 +858,7 @@ export function AdminPage() {
                               }}
                             />
                           </label>
-                          {isLinkOnly && subUrl && !draft && (
+                          {isLinkOnly && !draft && (
                             <button
                               type="button"
                               onClick={() =>

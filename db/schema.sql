@@ -81,6 +81,15 @@ CREATE TABLE IF NOT EXISTS submissions (
 );
 CREATE INDEX IF NOT EXISTS idx_submissions_status ON submissions (status, submitted_at DESC);
 
+-- Temporäre Flyer-Anhänge zu offenen Event-Meldungen (werden nach Freigabe/Ablehnung gelöscht)
+CREATE TABLE IF NOT EXISTS submission_flyers (
+  submission_id TEXT PRIMARY KEY,
+  mime_type TEXT NOT NULL,
+  data_base64 TEXT NOT NULL,
+  size_bytes INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+);
+
 -- WhatsApp-Beitrittsanfragen (ersetzt künftig Tab "WhatsApp" im Sheet)
 CREATE TABLE IF NOT EXISTS whatsapp_requests (
   id TEXT PRIMARY KEY,

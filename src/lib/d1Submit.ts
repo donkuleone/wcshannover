@@ -1,7 +1,12 @@
-/**
- * Validierung und Normalisierung für öffentliche Formular-Einreichungen nach Cloudflare D1
- * (Phase 4: Event melden → submissions, WhatsApp-Beitritt → whatsapp_requests).
- */
+import { validateFlyerImageInput } from './urlExtract.ts';
+
+export const MAX_SUBMISSION_FLYER_BYTES = 700 * 1024; // 700 KB nach Browser-Komprimierung
+
+export interface NormalizedSubmissionFlyer {
+  mimeType: string;
+  base64: string;
+  sizeBytes: number;
+}
 
 import { isAllowedGoogleMapsUrl } from './googleMapsLink.ts';
 
@@ -27,6 +32,7 @@ export interface NormalizedEventSubmission {
   ort: string;
   veranstalter: string;
   payload: Record<string, unknown>;
+  flyer?: NormalizedSubmissionFlyer;
 }
 
 export interface NormalizedWhatsappRequest {
@@ -148,13 +154,41 @@ export function validateEventSubmissionPayload(
   const lat = hasValidCoords ? Math.round(rawLat * 1_000_000) / 1_000_000 : null;
   const lng = hasValidCoords ? Math.round(rawLng * 1_000_000) / 1_000_000 : null;
 
+  let flyer: NormalizedSubmissionFlyer | undefined;
+  const rawFlyerDataUrl = raw.flyerDataUrl;
+  if (rawFlyerDataUrl !== undefined && rawFlyerDataUrl !== null && String(rawFlyerDataUrl).trim() !== '') {
+    const validatedFlyer = validateFlyerImageInput({ dataUrl: rawFlyerDataUrl });
+    if (!validatedFlyer.ok) {
+      return { ok: false, error: validatedFlyer.error };
+    }
+    const padding = validatedFlyer.base64.endsWith('==')
+      ? 2
+      : validatedFlyer.base64.endsWith('=')
+        ? 1
+        : 0;
+    const sizeBytes = Math.floor((validatedFlyer.base64.length * 3) / 4) - padding;
+    if (sizeBytes > MAX_SUBMISSION_FLYER_BYTES) {
+      return {
+        ok: false,
+        error: `Der Flyer ist nach der Komprimierung noch zu groß (max. ${Math.round(MAX_SUBMISSION_FLYER_BYTES / 1024)} KB).`,
+      };
+    }
+    flyer = {
+      mimeType: validatedFlyer.mimeType,
+      base64: validatedFlyer.base64,
+      sizeBytes,
+    };
+  }
+
   let titel = cleanSingle(raw.title ?? raw.titel, 120);
   if (!titel && mode === 'social') {
     const fallbackPlace = ort || regionLabel;
     titel = fallbackPlace ? cleanSingle(`WCS Social (${fallbackPlace})`, 120) : '';
   } else if (!titel && mode === 'link') {
     const host = extractUrlHostname(quelle || website || anmeldung);
-    titel = host ? cleanSingle(`Link-Tipp (${host})`, 120) : '';
+    titel = host ? cleanSingle(`Link-Tipp (${host})`, 120) : flyer ? 'Flyer-Meldung' : '';
+  } else if (!titel && flyer) {
+    titel = 'Flyer-Meldung';
   }
 
   if (!titel) {
@@ -169,6 +203,7 @@ export function validateEventSubmissionPayload(
     ...(mode ? { mode } : {}),
     sourceBrand,
     ...(submitterEmail ? { submitterEmail } : {}),
+    ...(flyer ? { hasFlyer: true } : {}),
     titel,
     datum,
     endDatum,
@@ -202,6 +237,7 @@ export function validateEventSubmissionPayload(
       ort,
       veranstalter,
       payload,
+      ...(flyer ? { flyer } : {}),
     },
   };
 }

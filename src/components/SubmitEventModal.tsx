@@ -26,7 +26,9 @@ import { ACTIVE_BRAND } from '../lib/config.ts';
 import { CITY_DISPLAY_NAMES, normalizeKey } from '../lib/geo.ts';
 import { getCurrentLocale, getLocalizedRoute, t, type TranslationKey } from '../lib/i18n.ts';
 import { SearchableCityCombobox, type ComboboxOption } from './SearchableCityCombobox.tsx';
+import { FlyerDropzone } from './FlyerDropzone.tsx';
 import { SubmitEventPreview, type PreviewKind } from './SubmitEventPreview.tsx';
+import type { CompressedFlyerResult } from '../lib/flyerUpload.ts';
 
 interface SubmitEventModalProps {
   open: boolean;
@@ -130,6 +132,7 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
     city: string;
     customCity: string;
   } | null>(null);
+  const [flyer, setFlyer] = useState<CompressedFlyerResult | null>(null);
 
   const cityOptions = useMemo(
     () => buildSubmitCityOptions(t('submit.evCityOther', locale)),
@@ -226,6 +229,7 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
     setUrl('');
     setDescription('');
     setSubmitterEmail('');
+    setFlyer(null);
     setActiveTab('form');
     setMapsUrl('');
     setMapsCoords(null);
@@ -363,7 +367,16 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
     } else if (mode === 'detailed') {
       if (!cleanTitle || !cleanClub || !cleanSchedule) return;
     } else if (mode === 'link') {
-      if (!cleanUrl) return;
+      if (!cleanUrl && !flyer) {
+        setFeedback({
+          ok: false,
+          text:
+            locale === 'en'
+              ? 'Please enter an event URL or upload a flyer image.'
+              : 'Bitte gib einen Event-Link ein oder lade einen Flyer hoch.',
+        });
+        return;
+      }
     }
 
     const resolvedCategory =
@@ -409,6 +422,7 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
           : sanitizeSingleLine(registration, FORM_LIMITS.eventUrl),
       url: mode === 'workshop' || mode === 'kurs' || mode === 'social' ? '' : cleanUrl,
       description: sanitizeMultiLine(description, FORM_LIMITS.eventDescription),
+      ...(mode === 'link' && flyer ? { flyerDataUrl: flyer.dataUrl } : {}),
     };
 
     setSubmitting(true);
@@ -1615,12 +1629,14 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
           <form id="submit-event-form" onSubmit={handleSubmit} class="space-y-3">
             <div>
               <label for="ev-url" class="block text-xs font-semibold mb-1">
-                {t('submit.evUrlRequired', locale)}
+                {flyer
+                  ? t('submit.evUrl', locale)
+                  : t('submit.evUrlRequired', locale)}
               </label>
               <input
                 type="url"
                 id="ev-url"
-                required
+                required={!flyer}
                 maxLength={FORM_LIMITS.eventUrl}
                 placeholder="https://..."
                 value={url}
@@ -1628,6 +1644,16 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
                 class={INPUT_CLASS}
               />
             </div>
+
+            <FlyerDropzone
+              locale={locale}
+              value={flyer}
+              onChange={(next) => {
+                setFlyer(next);
+                if (next && feedback && !feedback.ok) setFeedback(null);
+              }}
+              disabled={submitting}
+            />
 
             <div>
               <label for="ev-title" class="block text-xs font-semibold mb-1">

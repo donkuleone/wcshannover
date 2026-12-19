@@ -197,6 +197,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
                   generationConfig: {
                     temperature: 0.1,
                     responseMimeType: 'application/json',
+                    thinkingConfig: { thinkingBudget: 0 },
                   },
                 }),
               });

@@ -4,6 +4,7 @@ import { Header } from '../components/Header.tsx';
 import type { AdminOverviewPayload, SubmissionRecord } from '../lib/d1Admin.ts';
 import type { WhatsappRequestRecord, WhatsappRequestStatus } from '../lib/d1Submit.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
+import { compressFlyerImage } from '../lib/flyerUpload.ts';
 import type { WcsEvent } from '../lib/types.ts';
 import {
   buildAntigravityExtractDeepLink,
@@ -229,20 +230,12 @@ export function AdminPage() {
     }
   };
 
-  const readFileAsDataUrl = (file: File): Promise<string> =>
-    new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result || ''));
-      reader.onerror = () => reject(new Error('Bild konnte nicht gelesen werden.'));
-      reader.readAsDataURL(file);
-    });
-
   const handleExtractFlyerForSubmission = async (sub: SubmissionRecord, file: File) => {
     setExtractingId(sub.id);
     setErrorMsg(null);
     setFeedbackMsg(null);
     try {
-      const dataUrl = await readFileAsDataUrl(file);
+      const { dataUrl } = await compressFlyerImage(file);
       const res = await fetchAdminJson<{
         ok: true;
         source: string;
@@ -353,7 +346,7 @@ export function AdminPage() {
     setErrorMsg(null);
     setFeedbackMsg(null);
     try {
-      const dataUrl = await readFileAsDataUrl(file);
+      const { dataUrl } = await compressFlyerImage(file);
       const res = await fetchAdminJson<{
         ok: true;
         extracted: ExtractedEventDraft;

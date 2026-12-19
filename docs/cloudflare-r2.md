@@ -288,3 +288,49 @@ bucket_name = "wcs-private"
 | **19.12.2026** | `R2-E2` live umgesetzt (`media.sugarpush.dance`) | Custom Domain **`https://media.sugarpush.dance`** (Minimum TLS 1.2) erfolgreich mit Bucket `wcs-media` verbunden. Klargestellt: Für normale Besucher im HTML5-Player auf `wcs-hannover.de` ist die Medien-Domain nicht sichtbar (nur in DevTools/Quelltext, analog zu `sugarpush.dance/api/*`). Nächster Schritt: CORS speichern & Ordner `hannover/videos/` mit den 3 Dateien aus `videos/r2-upload/` befüllen. |
 | **19.12.2026** | Phase 0 & Phase 1 live verifiziert | Alle 3 Assets unter `https://media.sugarpush.dance/hannover/videos/` per `HEAD`-Request geprüft: `HTTP 200`, korrekte MIME-Types (`video/mp4`, `image/webp`, `text/vtt`), `Accept-Ranges: bytes` aktiv und `Access-Control-Allow-Origin: https://www.wcs-hannover.de` bestätigt. Phase 0 & 1 abgeschlossen; Phase 2 (Frontend-Einbindung auf `wcs-hannover.de`) wartet im Backlog auf Freigabe (offen: `R2-E5`). |
 | **19.12.2026** | `R2-E5` entschieden & Phase 2 umgesetzt | Freigabe für alle 3 Mockups (`Hero-Pill` neben Claim, `TeaserVideoModal` mit HTML5-`<video>` + EN-Untertiteln, `TeaserVideoBanner` `#kurz-tour` über `#geschichte`). Exklusiv für `ACTIVE_BRAND.id === 'hannover'` (`src/brands/hannover/config.ts`, `src/components/TeaserVideoModal.tsx`, `HeroSection.tsx`, `App.tsx`) umgesetzt; `sugarpush.dance` bleibt vollständig unberührt. |
+
+---
+
+## Flyer-Anzeige: Implementierungsideen (Entwurf, 19.12.2026)
+
+**Ziel:** Melder:innen entscheiden per Haken, ob ihr Flyer nur zum Auslesen der Daten dient (wird danach verworfen) oder dauerhaft in der Event-Darstellung erscheint.
+
+### 1. Meldeformular & Einwilligung
+* Checkbox `Flyer auch auf der Event-Seite anzeigen` (Default aus) + Pflicht-Hinweis zu Urheber-/Nutzungsrecht; optional Alt-Text-Feld (Barrierefreiheit, Fallback = Titel + Datum).
+* Zustand wird mit der Submission gespeichert (`flyer_public = 1`). Der Magic-Edit-Link (`/melden/#edit=<token>`) darf Flyer später ersetzen/entfernen (Stufe **C**, Admin-Prüfung) bzw. `flyer_public` zurücknehmen (Stufe B).
+
+### 2. Speicherung
+* Bestehend: temporärer Flyer (`submission_flyers`, Base64 in D1 bzw. Ziel Phase 3b `wcs-private/flyers/<submission-id>.webp`, 30-Tage-Auto-Delete).
+* Neu bei Haken: Client skaliert vor Upload (Canvas → WebP, max. 1600 px lange Kante, ~80 % Qualität, Ziel ≤ 300 KB) + Thumb 400 px. Ablage in `wcs-media` unter `hannover/events/<event-id>/flyer-v1.webp` und `flyer-v1-thumb.webp` (Versionssuffix, damit Cache-Busting bei Ersatz; `Cache-Control: public, max-age=31536000, immutable`).
+* Freigabe im Admin: erst jetzt Kopie von `private` → `public` (kein öffentlicher Zugriff vor Moderation). Bei Ablehnung/Löschen des Events oder Absage der Veröffentlichung: R2-Objekte mitlöschen (Cleanup-Job).
+* D1 (Migration `006_event_flyers.sql`): `events.flyer_url`, `events.flyer_thumb_url`, `events.flyer_alt`, `events.flyer_w/h` (vermeidet Layout-Sprung). Nicht in `events.json` ablegen, außer der öffentlichen URL.
+* Upload-Weg: Variante **A** über Pages Function (`env.MEDIA_BUCKET.put`, Binding nötig, Größenlimit ~5 MB, MIME-Sniffing JPEG/PNG/WebP/PDF-Seite1 abgelehnt) – empfohlen; Variante **B** Presigned-URL direkt zu R2 (weniger Last, mehr Komplexität). PDFs bewusst nicht öffentlich ausspielen.
+
+### 3. Anzeige (Varianten)
+| Variante | Beschreibung | Bewertung |
+| :--- | :--- | :--- |
+| **A – Thumbnail + Lightbox (Empfehlung)** | Card: kleines Thumb (~64–80 px, `loading="lazy"`) hinter `Mehr anzeigen`; Detailseite: Thumb ~240 px neben „Auf einen Blick“, Klick öffnet Lightbox (natives `<dialog>`, `Esc`, Fokus-Falle, Pinch-Zoom, Download-Link). | Ruhiges Layout, kaum Zusatzlast, Barrierefrei machbar |
+| B – Hero-Banner auf Detailseite | Flyer groß oben, Daten darunter. | Schön bei Hochformat-Flyern, aber verdrängt Fakten |
+| C – Nur Detailseite | Card bleibt unverändert. | Minimalster Eingriff, weniger Entdeckbarkeit |
+| D – Galerie-Modus | Mehrere Bilder (Flyer + Line-up). | Später, falls Bedarf |
+
+### 4. Performance, SEO & Datenschutz
+* Thumbs mit festen `width/height`, Lazy-Loading, `srcset` (400/800/1600); kein Laden auf Cards ohne geöffnetes `Mehr anzeigen`.
+* SEO: `og:image`/JSON-LD `image` = Flyer, sonst Brand-OG-Fallback; Split-Indexing und Brand-Reinheit prüfen (Hannover-Flyer nicht in `sugarpush`-Smoke-Leaks; Medien-Domain `media.sugarpush.dance` ist für beide Brands erreichbar, Prefix je Brand).
+* Datenschutz: Flyer können Personenfotos enthalten → Hinweis im Formular, Takedown-Weg (`Flyer entfernen`-Link/Admin), keine EXIF-Daten (Canvas-Re-Encode entfernt sie).
+* Moderation: Admin-Tab zeigt Flyer-Vorschau neben Diff; optional Gemini-Check auf unpassende Inhalte.
+
+### 5. Umsetzungsschritte (Vorschlag)
+1. R2-Binding `MEDIA_BUCKET` + Migration `006`.
+2. Client-Resize + Checkbox in `/melden/`, `submissions.ts` speichert Flag.
+3. Freigabe-Pfad `private → public` + Cleanup.
+4. `EventCard`/Detailseite: Thumb + Lightbox, OG-Image.
+5. Edit-Link-Stufen, Admin-Vorschau, Tests (Vitest Resize/Flag, Playwright Lightbox), Doku-Sync (`GEMINI.md`, `sheet_rules.md`).
+
+### Offene Entscheidungen
+| ID | Frage | Empfehlung |
+| :--- | :--- | :--- |
+| **R2-E6** | Anzeige-Variante A/B/C? | A |
+| **R2-E7** | Upload via Pages Function oder Presigned-URL? | Pages Function |
+| **R2-E8** | Flyer-Änderung per Edit-Link live (B) oder Admin-Prüfung (C)? | C |
+| **R2-E9** | Dürfen Flyer auch auf `sugarpush.dance` erscheinen? | Ja, gleiche Datenquelle |

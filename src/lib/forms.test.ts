@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import codeGs from '../../Code.gs?raw';
 import {
+  buildPreviewEventFromFormState,
   buildSubmitModePath,
   FORM_LIMITS,
   MAX_FORM_PAYLOAD_BYTES,
@@ -8,6 +9,7 @@ import {
   postToWebApp,
   sanitizeMultiLine,
   sanitizeSingleLine,
+  supportsSubmitPreview,
 } from './forms.ts';
 
 describe('Formular-Limits & Sanitization (forms.ts)', () => {
@@ -82,5 +84,90 @@ describe('Formular-Limits & Sanitization (forms.ts)', () => {
     expect(parseSubmitDeepLink('', '', '/melden/detail/')).toEqual({ open: false, mode: 'detailed' });
     expect(parseSubmitDeepLink('', '', '/submit/details/')).toEqual({ open: false, mode: 'detailed' });
     expect(parseSubmitDeepLink('', '', '/melden/')).toEqual({ open: false, mode: 'choose' });
+  });
+
+  it('activates preview only for non-link submission modes', () => {
+    expect(supportsSubmitPreview('choose')).toBe(false);
+    expect(supportsSubmitPreview('link')).toBe(false);
+    expect(supportsSubmitPreview('social')).toBe(true);
+    expect(supportsSubmitPreview('kurs')).toBe(true);
+    expect(supportsSubmitPreview('workshop')).toBe(true);
+    expect(supportsSubmitPreview('detailed')).toBe(true);
+  });
+
+  it('builds sanitized preview events with placeholders and mode-specific fields', () => {
+    const placeholders = {
+      title: 'Titel deiner Veranstaltung',
+      organizer: 'Veranstalter',
+      location: 'Adresse oder Tanzschule',
+      schedule: 'z. B. 19:30 – 23:00 Uhr',
+    };
+
+    const social = buildPreviewEventFromFormState({
+      mode: 'social',
+      title: '',
+      club: 'Ignoriert',
+      level: 'workshop',
+      schedule: '',
+      recurrence: 'Dienstags',
+      customRecurrence: '',
+      ongoing: true,
+      date: '2026-12-20',
+      endDate: '2026-12-22',
+      city: 'hannover',
+      customCity: '',
+      regionLabel: 'Hannover',
+      location: '',
+      price: '20 €',
+      trainers: 'Pro Trainer',
+      registrationMode: 'Solo & Paar',
+      openParty: true,
+      website: 'https://example.org',
+      registration: 'https://example.org/reg',
+      url: 'https://example.org/src',
+      description: 'Kurze Beschreibung',
+      placeholders,
+    });
+    expect(social.titel).toBe(placeholders.title);
+    expect(social.kategorie).toBe('party');
+    expect(social.endDatum).toBe('');
+    expect(social.preis).toBe('');
+    expect(social.website).toBe('');
+    expect(social.inklParty).toBe('');
+
+    const workshop = buildPreviewEventFromFormState({
+      mode: 'workshop',
+      title: 'Winter WCS Intensive',
+      club: 'Swing Hannover',
+      level: 'workshop',
+      schedule: '10:00 – 18:00 Uhr',
+      recurrence: '',
+      customRecurrence: '',
+      ongoing: false,
+      date: '2027-01-16',
+      endDate: '2027-01-17',
+      city: 'sonstige',
+      customCity: 'Osnabrück',
+      regionLabel: 'Hannover',
+      location: 'Tanzhaus Musterstr. 1',
+      price: '95 €',
+      trainers: 'Max Mustermann, Erika Muster',
+      registrationMode: 'Ohne Partner möglich',
+      openParty: true,
+      website: 'https://example.org/ws',
+      registration: 'https://example.org/ws/reg',
+      url: 'https://example.org/src',
+      description: 'Absatz 1\n\nAbsatz 2',
+      placeholders,
+    });
+    expect(workshop.titel).toBe('Winter WCS Intensive');
+    expect(workshop.region).toBe('osnabrueck');
+    expect(workshop.regionLabel).toBe('Osnabrück');
+    expect(workshop.endDatum).toBe('2027-01-17');
+    expect(workshop.inklParty).toBe('offen');
+    expect(workshop.anmeldungModus).toBe('Ohne Partner möglich');
+    expect(workshop.quelle).toBe('');
+    expect(workshop.website).toBe('https://example.org/ws');
+    expect(workshop.anmeldung).toBe('https://example.org/ws/reg');
   });
 });

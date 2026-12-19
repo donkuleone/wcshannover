@@ -560,10 +560,78 @@ html.dark .badge-ticket-danger { background: rgba(239, 68, 68, 0.22); color: #fc
 }
 `;
 
+export interface EventDetailTemplateOptions {
+  preview?: boolean;
+  theme?: 'light' | 'dark';
+  locale?: 'de' | 'en';
+}
+
 export function renderStaticEventDetailHtml(
   ev: WcsEvent,
   allEvents: readonly WcsEvent[],
+  options: EventDetailTemplateOptions = {},
 ): string {
+  const isPreview = Boolean(options.preview);
+  const previewTheme = options.theme === 'dark' ? 'dark' : 'light';
+  const isEn = isPreview && options.locale === 'en';
+  const L = isEn
+    ? {
+        home: 'Home',
+        events: 'Events',
+        dateAndTime: 'Date &amp; time',
+        scheduleAndTime: 'Schedule &amp; time',
+        venue: 'Venue',
+        organizer: 'Organizer',
+        price: 'Admission / price',
+        regMode: 'Registration (solo / couple)',
+        share: 'Share',
+        addToCalendar: 'Add to calendar',
+        source: 'Source',
+        trainers: 'Instructors',
+        guestPros: 'Guest pros &amp; instructor lineup',
+        atAGlance: 'At a glance',
+        travel: 'Getting there',
+        travelAndStay: 'Travel &amp; stay',
+        bahn: 'Train (bahn.de)',
+        route: 'Directions (Maps)',
+        travelNote: 'Neutral, cookie-free links – prefilled with date &amp; destination.',
+        openParty: 'incl. open party',
+        internalSocial: 'incl. social',
+        catParty: 'Party',
+        catKurs: 'Class',
+        catWorkshop: 'Workshop',
+        catFestival: 'Festival',
+        catSonstiges: 'Other',
+      }
+    : {
+        home: 'Startseite',
+        events: 'Veranstaltungen',
+        dateAndTime: 'Datum &amp; Uhrzeit',
+        scheduleAndTime: 'Rhythmus &amp; Uhrzeit',
+        venue: 'Ort',
+        organizer: 'Veranstalter',
+        price: 'Eintritt / Preis',
+        regMode: 'Anmeldung (Solo / Paar)',
+        share: 'Teilen',
+        addToCalendar: 'Zum Kalender',
+        source: 'Quelle',
+        trainers: 'Trainer:innen',
+        guestPros: 'Gast-Pros &amp; Trainer-Lineup',
+        atAGlance: 'Auf einen Blick',
+        travel: 'Anreise',
+        travelAndStay: 'Anreise &amp; Übernachtung',
+        bahn: 'Bahn-Anreise (bahn.de)',
+        route: 'Route (Maps)',
+        travelNote: 'Neutrale, cookie-freie Direktlinks – automatisch vorbefüllt mit Datum &amp; Zielort.',
+        openParty: getInklPartyLabel('offen') || 'inkl. offener Party',
+        internalSocial: getInklPartyLabel('teilnehmer') || 'inkl. Social',
+        catParty: getCategoryLabel('party'),
+        catKurs: getCategoryLabel('kurs'),
+        catWorkshop: getCategoryLabel('workshop'),
+        catFestival: getCategoryLabel('festival'),
+        catSonstiges: getCategoryLabel('sonstiges'),
+      };
+
   const cityName = formatCityDisplayName(ev.region, ev.regionLabel);
   const isDated = isDatedEvent(ev);
   const isWsdc = Boolean(ev.wsdc);
@@ -589,11 +657,22 @@ export function renderStaticEventDetailHtml(
     : isProWorkshop
       ? CATEGORY_COLORS.proWorkshop
       : CATEGORY_COLORS[ev.kategorie];
+  const categoryLabelLocalized = isEn
+    ? ev.kategorie === 'party'
+      ? L.catParty
+      : ev.kategorie === 'kurs'
+        ? L.catKurs
+        : ev.kategorie === 'workshop'
+          ? L.catWorkshop
+          : ev.kategorie === 'festival'
+            ? L.catFestival
+            : L.catSonstiges
+    : getCategoryLabel(ev.kategorie);
   const badgeLabel = isWsdc
     ? '★ WSDC-Festival'
     : isProWorkshop
       ? '★ Pro-Event'
-      : getCategoryLabel(ev.kategorie);
+      : categoryLabelLocalized;
   const mapsPlaceUrl = buildGoogleMapsPlaceUrl(ev);
   const mapsDirUrl = buildGoogleMapsDirectionsUrl(ev);
   const googleCalUrl = isDated ? buildGoogleCalendarUrl(ev) : '';
@@ -611,12 +690,12 @@ export function renderStaticEventDetailHtml(
     ? 'WSDC-Festivals'
     : isProWorkshop
       ? 'Pro-Events'
-      : 'Veranstaltungen';
+      : L.events;
   const sectionCrumbCanonicalUrl = `${SITE_CONFIG.canonicalUrl.replace(/\/$/, '')}/#veranstaltungen`;
 
   const title = isDated
-    ? `${ev.titel} – ${dateDisplay} in ${cityName} | WCS Hannover`
-    : `${ev.titel} – ${cityName} | WCS Hannover`;
+    ? `${ev.titel} – ${dateDisplay} in ${cityName} | ${SITE_CONFIG.title}`
+    : `${ev.titel} – ${cityName} | ${SITE_CONFIG.title}`;
   const description = truncateMeta(
     isWsdc
       ? ev.beschreibung
@@ -733,42 +812,22 @@ export function renderStaticEventDetailHtml(
 
   const year = new Date().getFullYear();
 
-  const umamiTag = SITE_CONFIG.umamiWebsiteId
-    ? `<script defer src="https://cloud.umami.is/script.js" data-website-id="${escapeHtml(SITE_CONFIG.umamiWebsiteId)}" data-domains="${escapeHtml(ACTIVE_BRAND.umamiDomains)}"></script>`
-    : '';
+  const umamiTag =
+    !isPreview && SITE_CONFIG.umamiWebsiteId
+      ? `<script defer src="https://cloud.umami.is/script.js" data-website-id="${escapeHtml(SITE_CONFIG.umamiWebsiteId)}" data-domains="${escapeHtml(ACTIVE_BRAND.umamiDomains)}"></script>`
+      : '';
   const brandLogoHtml =
     ACTIVE_BRAND.id === 'sugarpush'
       ? `<svg width="48" height="48" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="120" height="120" rx="18" fill="#0F1A20"/><line x1="22" y1="96" x2="98" y2="96" stroke="#14B8A6" stroke-width="4.5" stroke-linecap="round"/><circle cx="44" cy="36" r="7.5" stroke="#F7FAFA" stroke-width="3.8"/><path d="M44 44C46 60 42 74 36 90M44 64L53 90M45 52L60 63" stroke="#F7FAFA" stroke-width="3.8" stroke-linecap="round"/><circle cx="76" cy="38" r="7.5" stroke="#F7FAFA" stroke-width="3.8"/><path d="M68 34C74 26 86 27 90 36" stroke="#14B8A6" stroke-width="5" stroke-linecap="round"/><path d="M76 46C73 61 77 74 84 90M75 65L66 90M75 53L60 63" stroke="#F7FAFA" stroke-width="3.8" stroke-linecap="round"/><circle cx="60" cy="63" r="3.2" fill="#14B8A6"/></svg>`
       : `<img id="brand-logo-img" src="${escapeHtml(LOGO_URL_CANDIDATES[0])}" alt="Logo ${escapeHtml(ACTIVE_BRAND.title)}" width="48" height="48" />`;
 
-  return `<!DOCTYPE html>
-<html lang="de" data-brand="${escapeHtml(ACTIVE_BRAND.id)}">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${escapeHtml(title)}</title>
-  <meta name="description" content="${escapeHtml(description)}" />
-  <meta name="robots" content="${robotsContent}" />
-  <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />
+  const previewCss = isPreview
+    ? `\n    main.wrap { max-width: none; padding: 16px; }\n    .card { padding: 20px; border-radius: 18px; }\n    .card a, .actions button { pointer-events: none; cursor: default; }\n    .breadcrumb a { pointer-events: none; cursor: default; }\n  `
+    : '';
 
-  <meta property="og:type" content="website" />
-  <meta property="og:locale" content="de_DE" />
-  <meta property="og:site_name" content="${escapeHtml(SITE_CONFIG.title)}" />
-  <meta property="og:title" content="${escapeHtml(title)}" />
-  <meta property="og:description" content="${escapeHtml(description)}" />
-  <meta property="og:url" content="${escapeHtml(detailUrl)}" />
-  <meta property="og:image" content="${escapeHtml(ACTIVE_BRAND.seo.defaultOgImage)}" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:type" content="image/png" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="${escapeHtml(title)}" />
-  <meta name="twitter:description" content="${escapeHtml(description)}" />
-  <meta name="twitter:image" content="${escapeHtml(ACTIVE_BRAND.seo.defaultOgImage)}" />
-
-  <link rel="icon" type="image/svg+xml" href="${escapeHtml(ACTIVE_BRAND.seo.faviconSvgDataUri)}" />
-
-  <script>
+  const themeScript = isPreview
+    ? ''
+    : `<script>
     (function () {
       try {
         var saved = localStorage.getItem('wcs-theme');
@@ -778,20 +837,17 @@ export function renderStaticEventDetailHtml(
         }
       } catch (err) {}
     })();
-  </script>
-  ${umamiTag}
+  </script>`;
 
-  <script type="application/ld+json">
+  const jsonLdScript = isPreview
+    ? ''
+    : `<script type="application/ld+json">
   ${JSON.stringify(jsonLdGraph, null, 2)}
-  </script>
+  </script>`;
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-  <style>${SHARED_INLINE_CSS}</style>
-</head>
-<body>
-  <header class="site-header">
+  const headerHtml = isPreview
+    ? ''
+    : `<header class="site-header">
     <div class="wrap header-inner">
       <a href="/" class="brand">
         <span class="brand-logo" data-logo-variant="header">
@@ -835,11 +891,54 @@ export function renderStaticEventDetailHtml(
         ${mobileNavLinksHtml}
       </div>
     </div>
-  </header>
+  </header>`;
+
+  const htmlLang = isEn ? 'en' : 'de';
+  const htmlClassAttr = isPreview && previewTheme === 'dark' ? ' class="dark"' : '';
+
+  return `<!DOCTYPE html>
+<html lang="${htmlLang}" data-brand="${escapeHtml(ACTIVE_BRAND.id)}"${htmlClassAttr}>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(title)}</title>
+  <meta name="description" content="${escapeHtml(description)}" />
+  <meta name="robots" content="${robotsContent}" />
+  <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="${isEn ? 'en_US' : 'de_DE'}" />
+  <meta property="og:site_name" content="${escapeHtml(SITE_CONFIG.title)}" />
+  <meta property="og:title" content="${escapeHtml(title)}" />
+  <meta property="og:description" content="${escapeHtml(description)}" />
+  <meta property="og:url" content="${escapeHtml(detailUrl)}" />
+  <meta property="og:image" content="${escapeHtml(ACTIVE_BRAND.seo.defaultOgImage)}" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:type" content="image/png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="${escapeHtml(title)}" />
+  <meta name="twitter:description" content="${escapeHtml(description)}" />
+  <meta name="twitter:image" content="${escapeHtml(ACTIVE_BRAND.seo.defaultOgImage)}" />
+
+  <link rel="icon" type="image/svg+xml" href="${escapeHtml(ACTIVE_BRAND.seo.faviconSvgDataUri)}" />
+
+  ${themeScript}
+  ${umamiTag}
+
+  ${jsonLdScript}
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <style>${SHARED_INLINE_CSS}${previewCss}</style>
+</head>
+<body>
+  ${headerHtml}
 
   <main class="wrap">
     <nav class="breadcrumb" aria-label="Breadcrumb">
-      <a href="/">Startseite</a>
+      <a href="/">${L.home}</a>
       <span aria-hidden="true">/</span>
       <a href="${escapeHtml(sectionCrumbHref)}"${sectionCrumbHref.includes('?') ? ' rel="nofollow"' : ''}>${escapeHtml(sectionCrumbLabel)}</a>
       <span aria-hidden="true">/</span>
@@ -852,7 +951,7 @@ export function renderStaticEventDetailHtml(
           <span class="badge" style="background:${escapeHtml(badgeColor)}">${escapeHtml(badgeLabel)}</span>
           ${
             getInklPartyLabel(ev.inklParty)
-              ? `<span class="${ev.inklParty === 'offen' ? 'badge-social-open' : 'badge-social-internal'}" title="${escapeHtml(getInklPartyTooltip(ev.inklParty))}">${escapeHtml(getInklPartyLabel(ev.inklParty))}</span>`
+              ? `<span class="${ev.inklParty === 'offen' ? 'badge-social-open' : 'badge-social-internal'}" title="${escapeHtml(getInklPartyTooltip(ev.inklParty))}">${escapeHtml(ev.inklParty === 'offen' ? L.openParty : L.internalSocial)}</span>`
               : ''
           }
           ${(() => {
@@ -906,17 +1005,17 @@ export function renderStaticEventDetailHtml(
 
       <div class="meta-grid">
         <div class="meta-item">
-          <span class="meta-label">${isDated ? 'Datum &amp; Uhrzeit' : 'Rhythmus &amp; Uhrzeit'}</span>
+          <span class="meta-label">${isDated ? L.dateAndTime : L.scheduleAndTime}</span>
           <span class="meta-value meta-value-date">${escapeHtml(dateDisplay)}${ev.uhrzeit ? ` · ${escapeHtml(ev.uhrzeit)}` : ''}</span>
         </div>
         <div class="meta-item">
-          <span class="meta-label">Ort</span>
+          <span class="meta-label">${L.venue}</span>
           <span class="meta-value">${escapeHtml(ev.ort || cityName)}</span>
         </div>
         ${
           showOrganizer
             ? `<div class="meta-item">
-          <span class="meta-label">Veranstalter</span>
+          <span class="meta-label">${L.organizer}</span>
           <span class="meta-value">${
             links.website
               ? `<a class="meta-link" href="${escapeHtml(links.website)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="website" data-umami-event-bereich="Detailseite-Veranstalter" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">${escapeHtml(ev.veranstalter)} ↗</a>`
@@ -928,7 +1027,7 @@ export function renderStaticEventDetailHtml(
         ${
           ev.preis
             ? `<div class="meta-item${ev.preis.length > 55 || ev.preis.includes('\n') ? ' meta-item-wide' : ''}">
-          <span class="meta-label">Eintritt / Preis</span>
+          <span class="meta-label">${L.price}</span>
           <span class="meta-value">${escapeHtml(ev.preis)}</span>
         </div>`
             : ''
@@ -944,7 +1043,7 @@ export function renderStaticEventDetailHtml(
         ${
           ev.anmeldungModus
             ? `<div class="meta-item" data-event-partner-mode="true">
-          <span class="meta-label">Anmeldung (Solo / Paar)</span>
+          <span class="meta-label">${L.regMode}</span>
           <span class="meta-value">${escapeHtml(ev.anmeldungModus)}</span>
         </div>`
             : ''
@@ -952,12 +1051,12 @@ export function renderStaticEventDetailHtml(
       </div>
 
       <div class="actions">
-        <button type="button" id="share-event-btn" class="btn" data-share-title="${escapeHtml(sharePayload.title)}" data-share-text="${escapeHtml(sharePayload.text)}" data-share-url="${escapeHtml(sharePayload.url)}" aria-label="Link zu dieser Veranstaltung teilen oder kopieren"><svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="14.5" cy="4.5" r="2.2"/><circle cx="5.5" cy="10" r="2.2"/><circle cx="14.5" cy="15.5" r="2.2"/><path stroke-linecap="round" d="M7.4 8.9l5.2-3.2M7.4 11.1l5.2 3.2"/></svg><span>Teilen</span></button>
+        <button type="button" id="share-event-btn" class="btn" data-share-title="${escapeHtml(sharePayload.title)}" data-share-text="${escapeHtml(sharePayload.text)}" data-share-url="${escapeHtml(sharePayload.url)}" aria-label="Link zu dieser Veranstaltung teilen oder kopieren"><svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="14.5" cy="4.5" r="2.2"/><circle cx="5.5" cy="10" r="2.2"/><circle cx="14.5" cy="15.5" r="2.2"/><path stroke-linecap="round" d="M7.4 8.9l5.2-3.2M7.4 11.1l5.2 3.2"/></svg><span>${L.share}</span></button>
         ${
           isDated
             ? `<div class="cal-dropdown" id="detail-cal-dropdown">
           <button type="button" id="detail-cal-btn" class="btn calendar-menu-btn" aria-haspopup="menu" aria-expanded="false">
-            <span>Zum Kalender</span>
+            <span>${L.addToCalendar}</span>
             <span class="cal-chevron" aria-hidden="true">▾</span>
           </button>
           <div id="detail-cal-menu" class="cal-menu" role="menu" hidden>
@@ -985,7 +1084,7 @@ export function renderStaticEventDetailHtml(
         }
         ${
           !isWsdc && links.quelle
-            ? `<a class="btn btn-subtle" href="${escapeHtml(links.quelle)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="quelle" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">Quelle ↗</a>`
+            ? `<a class="btn btn-subtle" href="${escapeHtml(links.quelle)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="quelle" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">${L.source} ↗</a>`
             : ''
         }
       </div>
@@ -1009,7 +1108,7 @@ export function renderStaticEventDetailHtml(
         const trainersHtml =
           trainers.length > 0
             ? `<div class="facts-row" data-event-trainers="true">
-          <span class="facts-label">${isWsdc || isProWorkshop ? 'Gast-Pros &amp; Trainer-Lineup' : 'Trainer:innen'}</span>
+          <span class="facts-label">${isWsdc || isProWorkshop ? L.guestPros : L.trainers}</span>
           <div class="chip-list">
             ${trainers
               .map(
@@ -1034,7 +1133,7 @@ export function renderStaticEventDetailHtml(
             <a class="fact-link-pill" data-event-video-link="true" href="${escapeHtml(videoLink.url)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Video" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">${escapeHtml(videoLink.label)} ↗</a>
           </div>`
           : '';
-        return `<section class="facts-box" aria-label="Auf einen Blick" data-event-facts="true">
+        return `<section class="facts-box" aria-label="${L.atAGlance}" data-event-facts="true">
         ${highlightHtml}
         ${trainersHtml}
         ${locationHtml}
@@ -1054,7 +1153,7 @@ export function renderStaticEventDetailHtml(
         const bookingUrl = showHotels ? buildBookingComUrl(ev) : '';
         return `<section class="travel-box" aria-labelledby="travel-heading" data-event-travel="true">
         <div class="travel-box-head">
-          <h2 id="travel-heading" class="travel-box-title">${showHotels ? 'Anreise &amp; Übernachtung' : 'Anreise'}</h2>
+          <h2 id="travel-heading" class="travel-box-title">${showHotels ? L.travelAndStay : L.travel}</h2>
           ${staySub ? `<span class="travel-box-sub">${escapeHtml(staySub)}</span>` : ''}
         </div>
         <div class="travel-actions">
@@ -1073,13 +1172,13 @@ export function renderStaticEventDetailHtml(
               ? `<a class="btn" data-hotel-link="booking" href="${escapeHtml(bookingUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Hotel-Link" data-umami-event-typ="booking" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">Booking.com ↗</a>`
               : ''
           }
-          <a class="btn" data-travel-link="bahn" href="${escapeHtml(bahnUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Bahn-Anreise" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">Bahn-Anreise (bahn.de) ↗</a>
+          <a class="btn" data-travel-link="bahn" href="${escapeHtml(bahnUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Bahn-Anreise" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">${L.bahn} ↗</a>
           <a class="btn" data-travel-link="maps" href="${escapeHtml(mapsPlaceUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Google Maps (Detailseite)" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">Google Maps ↗</a>
-          <a class="btn" data-travel-link="route" href="${escapeHtml(mapsDirUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Google Maps (Route)" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">Route (Maps) ↗</a>
+          <a class="btn" data-travel-link="route" href="${escapeHtml(mapsDirUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Google Maps (Route)" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">${L.route} ↗</a>
         </div>
         ${
           showHotels
-            ? '<p class="travel-box-note">Neutrale, cookie-freie Direktlinks – automatisch vorbefüllt mit Datum &amp; Zielort.</p>'
+            ? `<p class="travel-box-note">${L.travelNote}</p>`
             : ''
         }
       </section>`;
@@ -1118,10 +1217,13 @@ export function renderStaticEventDetailHtml(
       })()}
     </article>
 
-    ${relatedHtml}
+    ${isPreview ? '' : relatedHtml}
   </main>
 
-  <footer class="site-footer">
+  ${
+    isPreview
+      ? ''
+      : `<footer class="site-footer">
     <div class="wrap">
       <div class="footer-top">
         <div>
@@ -1147,10 +1249,12 @@ export function renderStaticEventDetailHtml(
         </div>
       </div>
     </div>
-  </footer>
+  </footer>`
+  }
 
   <script>
     (function () {
+      ${isPreview ? 'return;' : ''}
       var btn = document.getElementById('theme-toggle-btn');
       function syncThemeBtnLabel() {
         if (!btn) return;

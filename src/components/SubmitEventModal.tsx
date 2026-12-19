@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import {
+  buildPreviewEventFromFormState,
   buildSubmitModePath,
   clearSubmitDeepLink,
   FORM_LIMITS,
@@ -8,11 +9,13 @@ import {
   postToWebApp,
   sanitizeMultiLine,
   sanitizeSingleLine,
+  supportsSubmitPreview,
   type SubmitModalMode,
 } from '../lib/forms.ts';
 import { ACTIVE_BRAND } from '../lib/config.ts';
 import { normalizeKey } from '../lib/geo.ts';
 import { getCurrentLocale, getLocalizedRoute, t, type TranslationKey } from '../lib/i18n.ts';
+import { SubmitEventPreview, type PreviewKind } from './SubmitEventPreview.tsx';
 
 interface SubmitEventModalProps {
   open: boolean;
@@ -96,6 +99,8 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
   const [linkCopied, setLinkCopied] = useState(false);
+  const [activeTab, setActiveTab] = useState<'form' | 'preview'>('form');
+  const [previewKind, setPreviewKind] = useState<PreviewKind>('detail');
 
   const handleClose = () => {
     clearSubmitDeepLink();
@@ -150,6 +155,7 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
 
   const selectMode = (nextMode: SubmitMode) => {
     setMode(nextMode);
+    setActiveTab('form');
     setFeedback(null);
     if (inline && typeof window !== 'undefined') {
       const nextUrl = new URL(window.location.href);
@@ -186,6 +192,7 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
     setUrl('');
     setDescription('');
     setSubmitterEmail('');
+    setActiveTab('form');
   };
 
   const handleSubmit = async (e: Event) => {
@@ -479,6 +486,69 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
               ? 'submit.mode.link.title'
               : null;
 
+  const canPreview = supportsSubmitPreview(mode);
+  const presetCityLabel = CITY_PRESETS.find((c) => c.key === city)?.label || 'Hannover';
+  const previewEvent = useMemo(() => {
+    if (!canPreview) return null;
+    return buildPreviewEventFromFormState({
+      mode,
+      title,
+      club,
+      level,
+      schedule,
+      recurrence,
+      customRecurrence,
+      ongoing,
+      date,
+      endDate,
+      city,
+      customCity,
+      regionLabel: presetCityLabel,
+      location,
+      price,
+      trainers,
+      registrationMode,
+      openParty,
+      website,
+      registration,
+      url,
+      description,
+      placeholders: {
+        title: t('submit.preview.placeholderTitle', locale),
+        organizer: t('submit.preview.placeholderOrganizer', locale),
+        location: t('submit.preview.placeholderLocation', locale),
+        schedule: t('submit.preview.placeholderSchedule', locale),
+      },
+    });
+  }, [
+    canPreview,
+    mode,
+    title,
+    club,
+    level,
+    schedule,
+    recurrence,
+    customRecurrence,
+    ongoing,
+    date,
+    endDate,
+    city,
+    customCity,
+    presetCityLabel,
+    location,
+    price,
+    trainers,
+    registrationMode,
+    openParty,
+    website,
+    registration,
+    url,
+    description,
+    locale,
+  ]);
+
+  const isPreviewOpen = canPreview && activeTab === 'preview' && Boolean(previewEvent);
+
   return (
     <div
       id={inline ? 'submit-event-inline' : 'submit-event-modal'}
@@ -502,7 +572,7 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
         class={
           inline
             ? 'w-full rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 shadow-lg p-6 sm:p-8 space-y-5'
-            : 'w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 shadow-2xl p-6 space-y-4'
+            : `w-full ${isPreviewOpen ? 'max-w-3xl' : 'max-w-xl'} max-h-[90vh] overflow-y-auto rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 shadow-2xl p-6 space-y-4 transition-[max-width]`
         }
       >
         <div class="flex items-start justify-between gap-2">
@@ -552,6 +622,52 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
           </div>
         </div>
 
+        {canPreview && (
+          <div
+            role="tablist"
+            aria-label={t('submit.tab.preview', locale)}
+            class="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'form'}
+              data-submit-tab="form"
+              onClick={() => setActiveTab('form')}
+              class={`py-2 px-3 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                activeTab === 'form'
+                  ? 'bg-white dark:bg-wcsNavy-800 text-wcsNavy-900 dark:text-white shadow-sm'
+                  : 'text-wcsNavy-600 dark:text-slate-400 hover:text-wcsNavy-900 dark:hover:text-white'
+              }`}
+            >
+              {t('submit.tab.form', locale)}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'preview'}
+              data-submit-tab="preview"
+              onClick={() => setActiveTab('preview')}
+              class={`py-2 px-3 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                activeTab === 'preview'
+                  ? 'bg-white dark:bg-wcsNavy-800 text-wcsPink-600 dark:text-wcsPink-400 shadow-sm'
+                  : 'text-wcsNavy-600 dark:text-slate-400 hover:text-wcsNavy-900 dark:hover:text-white'
+              }`}
+            >
+              {t('submit.tab.preview', locale)}
+            </button>
+          </div>
+        )}
+
+        {isPreviewOpen && previewEvent && (
+          <SubmitEventPreview
+            event={previewEvent}
+            locale={locale}
+            previewKind={previewKind}
+            onChangeKind={setPreviewKind}
+          />
+        )}
+
         {mode === 'choose' && (
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <button
@@ -599,6 +715,7 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
           </div>
         )}
 
+        <div class={isPreviewOpen ? 'hidden' : ''}>
         {mode === 'social' && (
           <form id="submit-event-form" onSubmit={handleSubmit} class="space-y-3">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1290,6 +1407,8 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
             {renderFeedbackAndSubmit('submit.submitBtn')}
           </form>
         )}
+
+        </div>
 
         {mode === 'link' && (
           <form id="submit-event-form" onSubmit={handleSubmit} class="space-y-3">

@@ -1,5 +1,7 @@
 import { SITE_CONFIG, STORAGE_KEYS } from './config.ts';
 import { isValidHttpUrl } from './events.ts';
+import { normalizeKey } from './geo.ts';
+import type { EventCategory, WcsEvent } from './types.ts';
 
 export interface WebAppResponse {
   ok: boolean;
@@ -211,3 +213,133 @@ export function clearSubmitDeepLink(): void {
   }
   window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
 }
+
+export function supportsSubmitPreview(mode: SubmitModalMode): boolean {
+  return mode !== 'choose' && mode !== 'link';
+}
+
+export interface SubmitPreviewFormInput {
+  mode: SubmitModalMode;
+  title: string;
+  club: string;
+  level: string;
+  schedule: string;
+  recurrence: string;
+  customRecurrence: string;
+  ongoing: boolean;
+  date: string;
+  endDate: string;
+  city: string;
+  customCity: string;
+  regionLabel: string;
+  location: string;
+  price: string;
+  trainers: string;
+  registrationMode: string;
+  openParty: boolean;
+  website: string;
+  registration: string;
+  url: string;
+  description: string;
+  placeholders: {
+    title: string;
+    organizer: string;
+    location: string;
+    schedule: string;
+  };
+}
+
+const VALID_PREVIEW_CATEGORIES = new Set<EventCategory>([
+  'party',
+  'kurs',
+  'workshop',
+  'festival',
+  'sonstiges',
+]);
+
+export function buildPreviewEventFromFormState(input: SubmitPreviewFormInput): WcsEvent {
+  const { mode } = input;
+  const cleanTitle = sanitizeSingleLine(input.title, FORM_LIMITS.eventTitle);
+  const cleanClub = sanitizeSingleLine(input.club, FORM_LIMITS.eventClub);
+  const cleanSchedule = sanitizeSingleLine(input.schedule, FORM_LIMITS.eventSchedule);
+  const cleanCustomCity = sanitizeSingleLine(input.customCity, FORM_LIMITS.eventCity);
+  const cleanLocation = sanitizeSingleLine(input.location, FORM_LIMITS.eventLocation);
+  const cleanDescription = sanitizeMultiLine(input.description, FORM_LIMITS.eventDescription);
+  const cleanPrice =
+    mode === 'social' ? '' : sanitizeSingleLine(input.price, FORM_LIMITS.eventPrice);
+  const cleanTrainers =
+    mode === 'social' ? '' : sanitizeSingleLine(input.trainers, FORM_LIMITS.eventTrainers);
+  const cleanWebsite =
+    mode === 'social' ? '' : sanitizeSingleLine(input.website, FORM_LIMITS.eventUrl);
+  const cleanRegistration =
+    mode === 'social' ? '' : sanitizeSingleLine(input.registration, FORM_LIMITS.eventUrl);
+  const cleanSourceUrl =
+    mode === 'detailed' ? sanitizeSingleLine(input.url, FORM_LIMITS.eventUrl) : '';
+
+  const isCustomCity = input.city === 'sonstige';
+  const region = isCustomCity
+    ? (normalizeKey(cleanCustomCity) || 'sonstige').slice(0, FORM_LIMITS.eventCity)
+    : input.city || 'hannover';
+  const regionLabel = isCustomCity ? cleanCustomCity || 'Hannover' : input.regionLabel || 'Hannover';
+
+  const rawCategory =
+    mode === 'social' ? 'party' : mode === 'kurs' ? 'kurs' : input.level;
+  const kategorie: EventCategory = VALID_PREVIEW_CATEGORIES.has(rawCategory as EventCategory)
+    ? (rawCategory as EventCategory)
+    : 'sonstiges';
+
+  const rawRecurrence =
+    mode === 'kurs'
+      ? sanitizeSingleLine(
+          input.recurrence === 'custom' ? input.customRecurrence : input.recurrence,
+          80,
+        )
+      : '';
+
+  const validEndDate =
+    !(mode === 'kurs' && input.ongoing) &&
+    mode !== 'social' &&
+    input.date &&
+    input.endDate &&
+    input.endDate > input.date
+      ? input.endDate
+      : '';
+
+  const safeWebsite = isValidHttpUrl(cleanWebsite) ? cleanWebsite : '';
+  const safeRegistration = isValidHttpUrl(cleanRegistration) ? cleanRegistration : '';
+  const safeSource = isValidHttpUrl(cleanSourceUrl) ? cleanSourceUrl : '';
+
+  return {
+    id: 'preview-event',
+    status: 'aktiv',
+    datum: input.date || '',
+    endDatum: validEndDate,
+    uhrzeit: cleanSchedule || input.placeholders.schedule,
+    titel: cleanTitle || input.placeholders.title,
+    kategorie,
+    region,
+    regionLabel,
+    distanceKm: null,
+    countryCode: 'DE',
+    ort: cleanLocation || input.placeholders.location,
+    veranstalter: cleanClub || (mode === 'social' ? '' : input.placeholders.organizer),
+    preis: cleanPrice,
+    quelle: safeSource,
+    beschreibung: cleanDescription,
+    hinzugefuegt_am: '',
+    wsdc: false,
+    pro: false,
+    inklParty: input.openParty && mode === 'workshop' ? 'offen' : '',
+    trainer: cleanTrainers || undefined,
+    anmeldungModus:
+      input.registrationMode && (mode === 'workshop' || mode === 'detailed')
+        ? input.registrationMode
+        : undefined,
+    website: safeWebsite,
+    anmeldung: safeRegistration,
+    wiederholung: rawRecurrence,
+    lat: null,
+    lng: null,
+  };
+}
+

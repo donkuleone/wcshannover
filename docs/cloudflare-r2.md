@@ -255,7 +255,7 @@ bucket_name = "wcs-private"
 | **Phase 2 – Website-Integration** | Hero-Pill neben Claim (`#open-teaser-video-hero`) + `TeaserVideoModal.tsx` (HTML5 `<video>`) + Zweit-Anker über `#geschichte` (`#kurz-tour`) + Umami-Events + Tests + `GEMINI.md`-Sync | ~1 Std | Phase 1 + Go von Rolf | **Abgeschlossen (19.12.2026)** |
 | **Phase 3a – Weitere Videos** | Veranstalter-Kurzclip (~45–60 s, Fokus Killer-Feature #1 aus `docs/killer-features.md`) für `/melden/` & Social Media auf demselben R2-Bucket ablegen | Nach Bedarf | Phase 1 | Idee |
 | **Phase 3b – Flyer-Migration (optional)** | Temporäre Event-Flyer aus D1 (`submission_flyers`, Base64) in privaten Bucket `wcs-private` mit R2-Lifecycle-Rule (**Auto-Delete nach 30 Tagen**) auslagern; D1 speichert nur noch `r2_key` | ~2–3 Std | Separater privater Bucket + R2-Binding | Option (niedrige Prio, solange D1-Limit weit entfernt ist) |
-| **Phase 3c – D1-Backups (optional)** | Nächtlicher/wöchentlicher D1-Snapshot im privaten Bucket `wcs-private/backups/` via `sync-events.yml` (ergänzend zum Google-Sheet-Spiegel) | ~1 Std | Privater Bucket | Option |
+| **Phase 3c – D1-Backups (optional)** | Nächtlicher/wöchentlicher D1-Snapshot im privaten Bucket `wcs-private/backups/` via `sync-events.yml` | ~1 Std | Privater Bucket | Option |
 
 ---
 

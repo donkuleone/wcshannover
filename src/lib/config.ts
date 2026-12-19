@@ -21,10 +21,6 @@ export const SITE_CONFIG = {
   domain: ACTIVE_BRAND.domain,
   title: ACTIVE_BRAND.title,
   claim: ACTIVE_BRAND.claimDe,
-  liveSheetId: ACTIVE_BRAND.liveSheetId,
-  stagingSheetId: ACTIVE_BRAND.stagingSheetId,
-  sheetTab: ACTIVE_BRAND.sheetTab,
-  appsScriptUrl: ACTIVE_BRAND.appsScriptUrl,
   facebookGroupUrl: ACTIVE_BRAND.facebookGroupUrl,
   spreadshopUrl: ACTIVE_BRAND.spreadshopUrl,
   spotifyPlaylistId: ACTIVE_BRAND.spotifyPlaylistId,
@@ -46,7 +42,6 @@ export const LOGO_URL_CANDIDATES: readonly string[] = [
 export const STORAGE_KEYS = {
   theme: 'wcs-theme',
   geocodeCache: 'wcs-geocode-cache-v1',
-  appsScriptUrl: 'wcs-apps-script-url',
 } as const;
 
 export const CATEGORY_COLORS = {

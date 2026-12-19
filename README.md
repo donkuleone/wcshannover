@@ -1,12 +1,11 @@
 # wcshannover
 West Coast Swing Hannover & Region – https://www.wcs-hannover.de/
 
-**v2** (Branch `main`): Vite + Preact + TypeScript + Tailwind CSS v4, Events aus Google Sheet via `scripts/sync-events.mjs` → `public/data/events.json`.
+**v2** (Branch `main`): Vite + Preact + TypeScript + Tailwind CSS v4, Events aus Cloudflare D1 via `scripts/export-d1.mjs` → `public/data/events.json` (Workflow `sync-events.yml`).
 
 ```bash
 npm ci
 npm run dev              # lokale Entwicklung
-npm run sync             # Events aus dem Sheet laden (inkl. Geocoding)
 npm run report:stats:dry # Datenstatistik- & Seeding-Report lokal ausgeben
 npm run test:all         # Vitest + Build + Playwright
 ```

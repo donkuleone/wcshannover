@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BRAND_CONFIGS,
   HANNOVER_BRAND_CONFIG,
   SUGARPUSH_BRAND_CONFIG,
   resolveBrandId,
@@ -60,9 +59,7 @@ describe('Multi-Brand configuration & symmetric split-indexing', () => {
     expect(resolveBrandId('unknown')).toBe('hannover');
   });
 
-  it('keeps shared Google Sheet IDs identical across brands while separating domains & features', () => {
-    expect(BRAND_CONFIGS.hannover.liveSheetId).toBe(BRAND_CONFIGS.sugarpush.liveSheetId);
-    expect(BRAND_CONFIGS.hannover.stagingSheetId).toBe(BRAND_CONFIGS.sugarpush.stagingSheetId);
+  it('separates domains & features across brands', () => {
     expect(HANNOVER_BRAND_CONFIG.domain).toBe('www.wcs-hannover.de');
     expect(SUGARPUSH_BRAND_CONFIG.domain).toBe('sugarpush.dance');
     expect(SUGARPUSH_BRAND_CONFIG.canonicalUrl).toBe('https://sugarpush.dance/');

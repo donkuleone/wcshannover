@@ -1,6 +1,6 @@
 /**
  * Gemeinsame Hilfsfunktionen für die Cloudflare-D1-Integration
- * (Google-Sheet-Hybrid: events.json → D1 → lesende Pages-Function-API).
+ * (D1 → events.json-Export & lesende Pages-Function-API).
  */
 
 export const D1_EVENT_COLUMNS = [
@@ -291,7 +291,7 @@ export function buildSyncSqlScript(
     .join(', ');
 
   const lines: string[] = [
-    '-- Generiert von scripts/sync-d1.mjs (idempotenter Snapshot-Sync)',
+    '-- Generiert von buildSyncSqlScript (idempotenter Snapshot-Sync)',
     'DELETE FROM events;',
   ];
 

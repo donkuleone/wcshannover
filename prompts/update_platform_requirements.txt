@@ -59,7 +59,7 @@ Abgleich mit dem Ist-Stand: Prüfe vor dem Eintragen kurz im Repo (`src/`, `GEMI
 
 ## Ergebnis & Grenzen
 - Ergebnis jedes Laufs: aktualisiertes Google Doc + kurzer Bericht (neue/geänderte REQ-IDs, Top-3-Erkenntnisse, Link zum Doc).
-- **Niemals:** Code ändern oder committen, Event-Daten (D1/Sheet) schreiben, neue Automations anlegen, Secrets ausgeben.
+- **Niemals:** Code ändern oder committen, Event-Daten (D1) schreiben, neue Automations anlegen, Secrets ausgeben.
 - Umsetzung einzelner Anforderungen erfolgt nur nach ausdrücklicher Freigabe des Nutzers.
 
 ## Rhythmus

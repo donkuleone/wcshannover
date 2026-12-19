@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  SHEET_EVENT_HEADERS,
-  chunkArray,
   isEventVisibleInExport,
-  mapEventToSheetRow,
   normalizeExportEvent,
   sortExportEvents,
 } from './d1Mirror.ts';
@@ -79,43 +76,12 @@ describe('d1Mirror', () => {
     expect(sorted.map((e) => e.id)).toEqual(['future1', 'future2', 'futureRec', 'undated', 'running']);
   });
 
-  it('erzeugt genau 34 Spalten A–AH passend zu Code.gs und hält wsdc vor pro', () => {
-    expect(SHEET_EVENT_HEADERS).toHaveLength(34);
-    const row = mapEventToSheetRow(
-      makeEvent({
-        wsdc: true,
-        pro: true,
-        inklParty: 'teilnehmer',
-        trainer: 'Pro A, Pro B',
-        highlight: 'Live-Musik am Samstag',
-        countryCode: 'de',
-      }),
-    );
-    expect(row).toHaveLength(34);
-    expect(row[0]).toBe('aktiv'); // status
-    expect(row[13]).toBe('ev-test-1'); // id
-    expect(row[15]).toBe('ja'); // wsdc
-    expect(row[18]).toBe('DE'); // land
-    expect(row[22]).toBe(''); // pro bleibt leer bei wsdc=ja
-    expect(row[23]).toBe('teilnehmer'); // inkl_party
-    expect(row[28]).toBe('Pro A, Pro B'); // trainer
-    expect(row[33]).toBe('Live-Musik am Samstag'); // highlight
-  });
-
-  it('setzt pro = ja für Non-WSDC Pro-Events und lässt leere optionale Felder aus Export-JSON weg', () => {
-    const row = mapEventToSheetRow(makeEvent({ wsdc: false, pro: true }));
-    expect(row[15]).toBe('');
-    expect(row[22]).toBe('ja');
-
+  it('hält wsdc vor pro und lässt leere optionale Felder aus Export-JSON weg', () => {
+    expect(normalizeExportEvent(makeEvent({ wsdc: false, pro: true })).pro).toBe(true);
     const exported = normalizeExportEvent(makeEvent({ wsdc: true, pro: true, trainer: 'Max Mustermann' }));
     expect(exported.wsdc).toBe(true);
     expect(exported.pro).toBe(false);
     expect(exported.trainer).toBe('Max Mustermann');
     expect('hotelUrl' in exported).toBe(false);
-  });
-
-  it('teilt Zeilen sauber in Chunks auf', () => {
-    expect(chunkArray([1, 2, 3, 4, 5], 2)).toEqual([[1, 2], [3, 4], [5]]);
-    expect(chunkArray([], 100)).toEqual([]);
   });
 });

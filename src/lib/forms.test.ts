@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import codeGs from '../../Code.gs?raw';
 import {
   buildPreviewEventFromFormState,
   buildSubmitModePath,
@@ -44,13 +43,6 @@ describe('Formular-Limits & Sanitization (forms.ts)', () => {
       }),
     ).rejects.toThrow(/zu lang/i);
     expect(fetchSpy).not.toHaveBeenCalled();
-  });
-
-  it('hält die Feldlängen-Limits in Code.gs synchron zum Frontend', () => {
-    expect(codeGs).toContain(`eventDescription: ${FORM_LIMITS.eventDescription}`);
-    expect(codeGs).toContain(`waNote: ${FORM_LIMITS.waNote}`);
-    expect(codeGs).toContain(`contactMessage: ${FORM_LIMITS.contactMessage}`);
-    expect(codeGs).toContain(`MAX_PUBLIC_POST_CHARS = ${MAX_FORM_PAYLOAD_BYTES}`);
   });
 
   it('parst Deep-Links für Veranstaltung melden inkl. Unteroptionen', () => {

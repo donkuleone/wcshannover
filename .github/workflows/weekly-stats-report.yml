@@ -35,5 +35,4 @@ jobs:
             node scripts/send-weekly-stats-report.mjs
           fi
         env:
-          SYNC_REPORT_SECRET: ${{ secrets.SYNC_REPORT_SECRET }}
-          EVENTS_SOURCE_URL: ${{ vars.EVENTS_SOURCE_URL }}
+          ADMIN_API_TOKEN: ${{ secrets.ADMIN_API_TOKEN }}

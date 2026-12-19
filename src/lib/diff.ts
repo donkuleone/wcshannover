@@ -191,7 +191,7 @@ export function formatDeltaBadges(diff: EventsDiff): string {
 }
 
 /**
- * Kompakte einzeilige Zusammenfassung für Google-Sheet-SyncLog-Zellen.
+ * Kompakte einzeilige Zusammenfassung (E-Mail-Betreff, Logs).
  */
 export function formatOneLineSummary(
   diff: EventsDiff,

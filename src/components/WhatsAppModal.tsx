@@ -47,7 +47,6 @@ export function WhatsAppModal({ open, onClose }: WhatsAppModalProps) {
     try {
       await postToWebApp({
         action: 'whatsapp_join',
-        sheet: 'WhatsApp',
         name: cleanName,
         phone: cleanPhone,
         club: sanitizeSingleLine(club, FORM_LIMITS.waClub),

@@ -1,6 +1,6 @@
 # Auftrag: WSDC-Events (Europa) & Deutschlandweite Pro-Events (> 175 km Luftlinie)
 
-Lies zuerst verbindlich `prompts/sheet_rules.md` und alle vorhandenen Einträge in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=1000` mit `Authorization: Bearer $ADMIN_API_TOKEN`; Google Sheet `Events` ist Read-Only-Spiegel). Vermeide Duplikate.
+Lies zuerst verbindlich `prompts/sheet_rules.md` und alle vorhandenen Einträge in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=1000` mit `Authorization: Bearer $ADMIN_API_TOKEN`). Vermeide Duplikate.
 
 ## Fokus dieses Laufs (ausschließlich WSDC Europa & DE-weite Pro-Events)
 1. **Offizielle europäische WSDC-Events (aktuelles Jahr & Folgejahr):**

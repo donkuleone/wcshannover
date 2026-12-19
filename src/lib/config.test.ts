@@ -11,8 +11,6 @@ import {
 describe('site configuration invariants (GEMINI.md)', () => {
   it('preserves canonical domain and fixed resource IDs', () => {
     expect(SITE_CONFIG.canonicalUrl).toBe('https://www.wcs-hannover.de/');
-    expect(SITE_CONFIG.liveSheetId).toBe('1o-Ch6CUqoTkhTzzBKp9yQPDUae_hh8_sQsfkmf4Atv0');
-    expect(SITE_CONFIG.stagingSheetId).toBe('1TSrEBU-tJ8zASPN_MDBWx9zRodBW2AmYsgQFLWWMkPc');
     expect(SITE_CONFIG.spotifyPlaylistId).toBe('2zIRu8PJjS73QEYPZwy9LO');
     expect(SITE_CONFIG.umamiWebsiteId).toBe('966cde02-2075-4589-9dbb-56fde42b4f52');
     expect(LOGO_FILE_ID).toBe('1IJL3oubfPS54iuk1KyBRGfUN5qKGZAjP');
@@ -29,7 +27,6 @@ describe('site configuration invariants (GEMINI.md)', () => {
     expect(STORAGE_KEYS).toEqual({
       theme: 'wcs-theme',
       geocodeCache: 'wcs-geocode-cache-v1',
-      appsScriptUrl: 'wcs-apps-script-url',
     });
   });
 

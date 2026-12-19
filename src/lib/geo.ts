@@ -284,7 +284,7 @@ export const MAX_REGION_COORD_DEVIATION_KM = 50;
 
 /**
  * Prüft, ob gegebene Koordinaten plausibel zur angegebenen Stadt (regionKey) passen.
- * Schützt vor verschobenen Sheet-Spalten oder falschen Nominatim-Treffern in anderen Städten.
+ * Schützt vor verschobenen Import-Spalten oder falschen Nominatim-Treffern in anderen Städten.
  * Für Städte außerhalb von CITY_COORDS wird true zurückgegeben.
  */
 export function isCoordPlausibleForRegion(

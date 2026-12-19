@@ -1,6 +1,6 @@
 # Auftrag: Wöchentliches Social-Radar – Cluster DE-Sued (> 175 km Luftlinie)
 
-Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende überregionale `party`-Einträge (inkl. jüngst abgelaufener Einträge als bekannte Veranstalter-URLs) in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=1000` mit `Authorization: Bearer $ADMIN_API_TOKEN`; Google Sheet `Events` ist Read-Only-Spiegel). Vermeide Duplikate.
+Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende überregionale `party`-Einträge (inkl. jüngst abgelaufener Einträge als bekannte Veranstalter-URLs) in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=1000` mit `Authorization: Bearer $ADMIN_API_TOKEN`). Vermeide Duplikate.
 
 ## Geografischer Zuständigkeitsbereich (`DE-Sued`, strikt > 175 km Luftlinie ab Hannover)
 * **Bundesländer:** Bayern, Baden-Württemberg.

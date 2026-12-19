@@ -5,7 +5,7 @@ Diese Datei ist die verbindliche **Single Source of Truth** für alle automatisi
 ## 1. Ziel-Datenbank & Schreibregeln (Cloudflare D1 Admin-API)
 * **Hauptdatenquelle (Single Source of Truth):** Cloudflare D1 (`sugarpush-events`) über die geschützte Admin-API **`https://sugarpush.dance/api/admin/events`**
 * **Authentifizierung:** `Authorization: Bearer $ADMIN_API_TOKEN` (Token niemals im Prompt, Repo oder Chat hartcodieren!).
-* **Google Sheet ist Read-Only-Spiegel:** Das Google Sheet „WCS Region Hannover Events“ (`1o-Ch6CUqoTkhTzzBKp9yQPDUae_hh8_sQsfkmf4Atv0`, Tab `Events`) wird **automatisch** vom Workflow `sync-events.yml` aus D1 gespiegelt und trägt einen Read-Only-Warnschutz. **Niemals direkt in den Tab `Events` des Google Sheets schreiben!**
+* **Kein Google Sheet mehr:** Das frühere Google Sheet („WCS Region Hannover Events“) wurde abgeschafft. D1 ist die einzige Datenquelle; niemals Sheets/Apps Script ansprechen. (Ein Datei-Export folgt später als Admin-Download.)
 * **Lesen (Bestandsabgleich & Duplikatschutz):**
   * Mit Token (inkl. `archiv`, `noinfo`, `manuell`, `prüfen`):
     `GET https://sugarpush.dance/api/admin/events?limit=1000` mit Header `Authorization: Bearer $ADMIN_API_TOKEN`
@@ -95,15 +95,15 @@ Informativer, gut lesbarer Text auf Deutsch **ohne Markdown und ohne Aufzählung
 * **Spaltenregeln für europaweite Socials in `Events`:** `kategorie = party`, `wsdc` = leer, `pro` = leer, `land` (`S`) = 2-stelliger ISO-Ländercode (`DE`, `AT`, `CH`, `NL`, `FR`, `GB`, `SE`, `PL`, `CZ`, `HU`, `IT`, `ES`, …), `regionLabel` (`H`) = `Stadt · ~XXX km` (in DE) bzw. `Stadt (XX) · ~XXX km` (Luftlinie ab Hannover), `id` (`N`) im Format `<land>-social-<stadt>-<kurzname>` (z. B. `de-social-...`, `at-social-...`, `ch-social-...`, `nl-social-...`, `fr-social-...`, bzw. mit `-<jjjjmmtt>` bei Einzeltermin). Regelmäßige Socials mit festem Rhythmus als **eine** wiederkehrende Zeile mit Spalte `V` (`wiederholung`, z. B. `Freitags`, `Jeden 1. Samstag im Monat`) pflegen; Beschreibung (Spalte `M`) auf Deutsch nach den Regional-Party-Regeln (**≥ 180–350 Zeichen**, Lead-First, inkl. verifiziertem ÖPNV-Hinweis).
 * **Cluster-Aufteilung (10 rotierende Europa-Shards):** `DE-Nord-Ost`, `DE-West`, `DE-Sued`, `AT-CH` (Österreich & Schweiz), `NL` (Niederlande), `EU-West-FR-BE` (FR, BE, LU), `EU-West-UK-ES` (GB, IE, ES, PT), `EU-Nord` (SE, NO, DK, FI, IS), `EU-Ost` (PL, CZ, HU, SK & Baltikum) sowie `EU-Sued` (IT, SI, HR, RO, BG, GR). Bekannte Veranstalter-URLs (Spalten `L`/`Q`) werden direkt aus bestehenden und jüngst abgelaufenen `Events`-Zeilen im Cluster bezogen und durch gezielte Discovery-Suchen ergänzt.
 
-## 5. Abschluss jedes Laufs (Sync, SyncLog & Zusammenfassung)
+## 5. Abschluss jedes Laufs (Sync, Lauf-Abschluss & Zusammenfassung)
 1. **GitHub-Sync & Read-Only-Spiegel:** Bei mindestens einer Änderung in D1 direkt den Workflow anstoßen:
    `gh workflow run sync-events.yml --repo donkuleone/wcshannover`
-   *(exportiert D1 → `public/data/events.json`, deployed beide Seiten und spiegelt D1 automatisch Read-Only zurück ins Google Sheet `Events`)*
+   *(exportiert D1 → `public/data/events.json`, deployed beide Seiten)*
 2. **Lauf beenden (Pflicht bei JEDEM Lauf, auch bei 0 Änderungen):** `POST https://sugarpush.dance/api/admin/runs/<runId>` mit `Authorization: Bearer $ADMIN_API_TOKEN` und Body (alle Felder optional):
    `{"status":"ok|keine_aenderungen|fehler","summary":"<kompakt inkl. wichtigster Event-Titel>","details_url":"<Workflow-Run-URL bzw. https://github.com/donkuleone/wcshannover/actions>","errors":<Anzahl Abruf-/Schreibfehler>,"urls_checked":<Anzahl geprüfter Quell-URLs>,"model":"<Modellname>","tokens_in":<n>,"tokens_out":<n>,"cost_estimate":<USD>}`
    * **Nie selbst zählen:** `neu`/`geändert`/`angereichert`/`archiviert`/`gelöscht` und `aktiv_gesamt` werden vom Backend aus den mit `X-Run-Id` geschriebenen Änderungen berechnet.
    * `model`, `tokens_in`, `tokens_out`, `cost_estimate` **nur mitsenden, wenn die Laufumgebung die Werte tatsächlich liefert** – niemals schätzen oder erfinden (sonst weglassen).
-   * **Google-Sheet-Tabs `SyncLog` und `RunLog` sind Read-Only:** `SyncLog` ist nur noch Altbestand (nicht mehr durch Prompts beschreiben!), `RunLog` wird automatisch aus D1 (`sync_runs`) vom Workflow `sync-events.yml` gespiegelt. Wo Einzel-Prompts „im `SyncLog` protokollieren“ sagen, ist stattdessen dieser Lauf-Abschluss (`POST /api/admin/runs/<runId>`) gemeint.
+   * **Kein Sheet-/SyncLog-Eintrag mehr:** Wo Einzel-Prompts noch „SyncLog“ erwähnen, ist stattdessen dieser Lauf-Abschluss gemeint. Die Lauf-Historie steht im Admin-Dashboard (`https://sugarpush.dance/admin/?tab=analytics`).
    * **Quellen-Kennungen (`source`) je Prompt:**
 
      | Prompt | `source` |

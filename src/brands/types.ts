@@ -45,10 +45,6 @@ export interface BrandConfig {
   claimDe: string;
   claimEn: string;
   defaultHeroCity: string;
-  liveSheetId: string;
-  stagingSheetId: string;
-  sheetTab: string;
-  appsScriptUrl: string;
   facebookGroupUrl: string;
   spreadshopUrl: string;
   spotifyPlaylistId: string;

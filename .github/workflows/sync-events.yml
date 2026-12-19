@@ -83,30 +83,18 @@ jobs:
           git push
           echo "pushed=true" >> "$GITHUB_OUTPUT"
 
-      - name: Mirror Cloudflare D1 snapshot to Google Sheet (read-only backup)
-        if: steps.sync_events.outcome == 'success'
-        continue-on-error: true
-        run: node scripts/sync-d1-to-sheet.mjs --include-whatsapp --include-runlog --no-log
-        env:
-          EVENTS_SOURCE_URL: ${{ vars.EVENTS_SOURCE_URL }}
-          SYNC_REPORT_SECRET: ${{ secrets.SYNC_REPORT_SECRET }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_D1_DATABASE_ID: ${{ secrets.CLOUDFLARE_D1_DATABASE_ID }}
-
       - name: Trigger GitHub Pages deploy on data changes
         if: steps.commit.outputs.pushed == 'true'
         run: gh workflow run deploy.yml --ref main
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Send SyncLog & email report on changes or errors
+      - name: Send email report on changes or errors
         if: always()
         run: node scripts/send-sync-report.mjs
         env:
           SYNC_REPORT_PATH: /tmp/sync-report.json
-          SYNC_REPORT_SECRET: ${{ secrets.SYNC_REPORT_SECRET }}
-          EVENTS_SOURCE_URL: ${{ vars.EVENTS_SOURCE_URL }}
+          ADMIN_API_TOKEN: ${{ secrets.ADMIN_API_TOKEN }}
           PLAYLIST_CHANGED: ${{ steps.commit.outputs.playlist_changed }}
           SYNC_STEP_OUTCOME: ${{ steps.sync_events.outcome }}
           PLAYLIST_STEP_OUTCOME: ${{ steps.sync_playlist.outcome }}

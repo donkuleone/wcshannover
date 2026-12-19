@@ -1,4 +1,3 @@
-import { SHARED_SHEET_CONFIG } from '../hannover/config.ts';
 import type { BrandConfig } from '../types.ts';
 
 export const SUGARPUSH_BRAND_CONFIG: BrandConfig = {
@@ -13,7 +12,6 @@ export const SUGARPUSH_BRAND_CONFIG: BrandConfig = {
   claimDe: 'West Coast Swing Events & Socials in Europa & weltweit.',
   claimEn: 'West Coast Swing Events & Socials across Europe & beyond.',
   defaultHeroCity: 'all',
-  ...SHARED_SHEET_CONFIG,
   facebookGroupUrl: '',
   spreadshopUrl: '',
   spotifyPlaylistId: '2zIRu8PJjS73QEYPZwy9LO',

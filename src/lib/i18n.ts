@@ -1,7 +1,7 @@
 /**
  * Leichtgewichtiges, TypeScript-abgesichertes i18n-Modul (DE/EN) für wcs-hannover.de.
  * Single Source of Truth für Locale-Erkennung, /en/-Routen-Mapping, UI-Texte
- * sowie deterministisches Mapping strukturierter Google-Sheet-Felder.
+ * sowie deterministisches Mapping strukturierter Event-Felder.
  */
 
 import { ACTIVE_BRAND, type BrandId } from '../brands/index.ts';

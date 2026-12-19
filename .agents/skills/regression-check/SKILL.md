@@ -16,7 +16,7 @@ Führe diese Checkliste nach jeder Änderung an `src/`, `index.html` oder `publi
 Prüfe im Diff (`src/lib/config.ts`, `src/components/`, `index.html`):
 
 1. **Sauberer Rahmen:** Beginnt `index.html` exakt mit `<!DOCTYPE html>` und endet mit `</html>` ohne Markdown-Backticks, und baut `npm run build` fehlerfrei?
-2. **Feste IDs unverändert:** Sind `GOOGLE_SHEET_ID`, `GOOGLE_APPS_SCRIPT_URL`, `LOGO_FILE_ID`, `SPOTIFY_PLAYLIST_ID`, Umami Website-ID und die drei `localStorage`-Keys (`wcs-theme`, `wcs-geocode-cache-v1`, `wcs-apps-script-url`) unverändert?
+2. **Feste IDs unverändert:** Sind `LOGO_FILE_ID`, `SPOTIFY_PLAYLIST_ID`, Umami Website-ID und die zwei `localStorage`-Keys (`wcs-theme`, `wcs-geocode-cache-v1`) unverändert?
 3. **Impressum & Tabu-Liste:** Steht exakt `Rolf Kulemann` (ohne „h“) im Impressum? Wurde keiner der 11 Tabu-Punkte aus `GEMINI.md` versehentlich eingeführt?
 4. **Tracking erhalten & mitdenken:** Sind alle `data-umami-event`-Attribute und `trackUmamiEvent()`-Aufrufe (insbesondere `BPM-Zähler öffnen`, `BPM gemessen` und alle Filter-Events) intakt, und wurden neue/geänderte Funktionen gemäß Abschnitt 5 von `GEMINI.md` mit sinnvollem Umami-Tracking versehen?
 
@@ -25,7 +25,7 @@ Prüfe im Diff (`src/lib/config.ts`, `src/components/`, `index.html`):
 Starte bei Bedarf einen lokalen statischen Server (z. B. `py -m http.server 8080` unter Windows bzw. `npm run preview`) und prüfe `http://localhost:8080` im Browser-Agent:
 
 1. **Konsole:** Keine JavaScript-Fehler (`console.error` / uncaught exceptions) beim Laden, Filtern und Modal-Öffnen.
-2. **Ladezustand & Live-Daten:** Beim Klick auf „Aktualisieren“ zeigen alle Sheet-Bereiche kurz `Lade...`, danach erscheinen echte Live-Events (Standardfilter: `Hannover`, WSDC-Modus: `Aus`).
+2. **Ladezustand & Live-Daten:** Beim Klick auf „Aktualisieren“ zeigen alle datenabhängigen Bereiche kurz `Lade...`, danach erscheinen echte Live-Events (Standardfilter: `Hannover`, WSDC-Modus: `Aus`).
 3. **WSDC-3-Stufen-Filter (`Aus` / `+ Einblenden` / `Nur WSDC`) & WSDC-Raum (`DE` / `DACH` / `Europa`):**
    * Startzustand zeigt Hannover ohne WSDC-Events; regionale Städte-Pills bleiben frei von reinen Fern-WSDC-Städten; `#wsdc-region-control` ist ausgeblendet (`#wsdc-mode-control[data-mode="off"]`).
    * `+ Einblenden` färbt `#wsdc-mode-control` violett ein und integriert direkt den Raum-Filter (`#wsdc-region-control`: `DE` / `DACH` / `Europa` inkl. Live-Zählern, Default `DE`; Erklärtext im Info-Popover `#wsdc-info-btn` / `#wsdc-info-popover`); mischt lokale Events mit den WSDC-Events des gewählten Raums (einzelnes violettes `★ WSDC-Festival`-Badge ohne doppeltes Kategorie-Badge, linker violetter Akzentbalken, Mehrtages-Punkte im Monatskalender). Wechsel zwischen `DE`, `DACH` und `Europa` aktualisiert Liste, Kalender, Karte und Zähler konsistent.
@@ -58,4 +58,4 @@ Starte bei Bedarf einen lokalen statischen Server (z. B. `py -m http.server 8080
 
 ## 3. Doku-Sync prüfen
 
-Falls sich bewusst eine feste ID, ein Tracking-Event, das Sheet-Schema, ein Prüfpunkt oder eine Design-Invariante geändert hat, aktualisiere `GEMINI.md` sowie betroffene Skills unter `.agents/skills/` (inkl. dieser `SKILL.md`) direkt im selben Commit mit und erwähne die Änderung im Abschlussbericht.
+Falls sich bewusst eine feste ID, ein Tracking-Event, das Datenmodell, ein Prüfpunkt oder eine Design-Invariante geändert hat, aktualisiere `GEMINI.md` sowie betroffene Skills unter `.agents/skills/` (inkl. dieser `SKILL.md`) direkt im selben Commit mit und erwähne die Änderung im Abschlussbericht.

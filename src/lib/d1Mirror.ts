@@ -1,58 +1,9 @@
 /**
- * Hilfsfunktionen für die Rückwärts-Richtung (Cloudflare D1 → events.json & Google Sheet Mirror).
+ * Hilfsfunktionen für die Rückwärts-Richtung (Cloudflare D1 → public/data/events.json).
  *
- * Wiederverwendbar in scripts/export-d1.mjs, scripts/sync-d1-to-sheet.mjs und Unit-Tests.
+ * Wiederverwendbar in scripts/export-d1.mjs und Unit-Tests.
  */
 import type { D1ApiEvent } from './d1.ts';
-
-/**
- * Verbindliche Spaltenreihenfolge A–AH im Google-Sheet-Tab "Events" (identisch zu EVENT_HEADERS in Code.gs).
- */
-export const SHEET_EVENT_HEADERS = [
-  'status',
-  'datum',
-  'enddatum',
-  'uhrzeit',
-  'titel',
-  'kategorie',
-  'region',
-  'regionLabel',
-  'ort',
-  'veranstalter',
-  'preis',
-  'quelle',
-  'beschreibung',
-  'id',
-  'hinzugefuegt_am',
-  'wsdc',
-  'website',
-  'anmeldung',
-  'land',
-  'lat',
-  'lng',
-  'wiederholung',
-  'pro',
-  'inkl_party',
-  'parent_id',
-  'mitgliedschaft',
-  'mitgliedschaft_quelle',
-  'hotel_url',
-  'trainer',
-  'ticket_status',
-  'video_url',
-  'anmeldung_modus',
-  'location_details',
-  'highlight',
-] as const;
-
-export const WHATSAPP_SHEET_HEADERS = [
-  'status',
-  'eingegangen_am',
-  'name',
-  'mobilnummer',
-  'verein_level',
-  'nachricht',
-] as const;
 
 function text(value: unknown): string {
   return value == null ? '' : String(value).trim();
@@ -168,68 +119,4 @@ export function normalizeExportEvent(event: D1ApiEvent): Record<string, unknown>
   out.coordSource = text(event.coordSource);
 
   return out;
-}
-
-/**
- * Konvertiert ein Event aus D1 (API-/JSON-Format) in ein 34-spaltiges Array
- * exakt passend zu EVENT_HEADERS (A–AH) im Google-Sheet-Tab "Events".
- */
-export function mapEventToSheetRow(event: Partial<D1ApiEvent> | Record<string, unknown>): string[] {
-  const rec = event as Record<string, unknown>;
-  const isWsdc = rec.wsdc === true || rec.wsdc === 1 || String(rec.wsdc).toLowerCase() === 'ja';
-  const isProRaw = rec.pro === true || rec.pro === 1 || String(rec.pro).toLowerCase() === 'ja';
-  // Laut GEMINI.md hat wsdc stets Vorrang: Spalte W (pro) bleibt bei wsdc = ja leer.
-  const isPro = isProRaw && !isWsdc;
-
-  const lat = rec.lat === null || rec.lat === undefined || rec.lat === '' ? '' : String(rec.lat);
-  const lng = rec.lng === null || rec.lng === undefined || rec.lng === '' ? '' : String(rec.lng);
-
-  return [
-    text(rec.status) || 'aktiv',
-    text(rec.datum),
-    text(rec.endDatum ?? rec.end_datum),
-    text(rec.uhrzeit),
-    text(rec.titel),
-    text(rec.kategorie) || 'sonstiges',
-    text(rec.region),
-    text(rec.regionLabel ?? rec.region_label),
-    text(rec.ort),
-    text(rec.veranstalter),
-    text(rec.preis),
-    text(rec.quelle),
-    text(rec.beschreibung),
-    text(rec.id),
-    text(rec.hinzugefuegt_am),
-    isWsdc ? 'ja' : '',
-    text(rec.website),
-    text(rec.anmeldung),
-    text(rec.countryCode ?? rec.country_code).toUpperCase(),
-    lat,
-    lng,
-    text(rec.wiederholung),
-    isPro ? 'ja' : '',
-    text(rec.inklParty ?? rec.inkl_party),
-    text(rec.parentId ?? rec.parent_id),
-    text(rec.mitgliedschaft),
-    text(rec.mitgliedschaftQuelle ?? rec.mitgliedschaft_quelle),
-    text(rec.hotelUrl ?? rec.hotel_url),
-    text(rec.trainer),
-    text(rec.ticketStatus ?? rec.ticket_status),
-    text(rec.videoUrl ?? rec.video_url),
-    text(rec.anmeldungModus ?? rec.anmeldung_modus),
-    text(rec.locationDetails ?? rec.location_details),
-    text(rec.highlight),
-  ];
-}
-
-/**
- * Zerlegt ein Array in gleichmäßige Chunks für zuverlässige Apps-Script-POSTs.
- */
-export function chunkArray<T>(items: T[], chunkSize: number): T[][] {
-  const size = Math.max(1, Math.floor(chunkSize));
-  const chunks: T[][] = [];
-  for (let i = 0; i < items.length; i += size) {
-    chunks.push(items.slice(i, i + size));
-  }
-  return chunks;
 }

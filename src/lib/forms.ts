@@ -1,4 +1,3 @@
-import { SITE_CONFIG, STORAGE_KEYS } from './config.ts';
 import { isValidHttpUrl } from './events.ts';
 import { normalizeKey } from './geo.ts';
 import type { EventCategory, WcsEvent } from './types.ts';
@@ -41,59 +40,30 @@ export function sanitizeMultiLine(value: string, maxLength: number): string {
   return value.replace(/\r\n?/g, '\n').trim().slice(0, maxLength);
 }
 
-export function getActiveAppsScriptUrl(): string {
-  if (isValidHttpUrl(SITE_CONFIG.appsScriptUrl)) {
-    return SITE_CONFIG.appsScriptUrl.trim();
-  }
-  try {
-    const stored = window.localStorage.getItem(STORAGE_KEYS.appsScriptUrl);
-    if (isValidHttpUrl(stored)) return stored!.trim();
-  } catch {
-    // Ignore storage errors
-  }
-  return '';
-}
-
 export const D1_SUBMIT_ENDPOINT = 'https://sugarpush.dance/api/submit';
 export const D1_RESOLVE_MAPS_ENDPOINT = 'https://sugarpush.dance/api/resolve-maps-link';
 export const D1_EXTRACT_FLYER_ENDPOINT = 'https://sugarpush.dance/api/extract-flyer';
 export const D1_EXTRACT_URL_ENDPOINT = 'https://sugarpush.dance/api/extract-url';
-
-function shouldRouteToD1Submit(payload: Record<string, unknown>): boolean {
-  const action = String(payload.action ?? '').trim();
-  return (
-    action === '' ||
-    action === 'event_submit' ||
-    action === 'whatsapp_join' ||
-    action === 'contact_message'
-  );
-}
 
 /**
  * Sendet Formular-Payloads direkt an Cloudflare D1 / Resend (`/api/submit`)
  * ohne stillen Fallback (klare Fehlermeldung bei Problemen).
  */
 export async function postToWebApp(payload: Record<string, unknown>): Promise<WebAppResponse> {
-  const useD1 = shouldRouteToD1Submit(payload);
-  const endpoint = useD1 ? D1_SUBMIT_ENDPOINT : getActiveAppsScriptUrl();
-  if (!endpoint) {
-    throw new Error('Es ist keine gültige Web-App-URL konfiguriert.');
-  }
-
   const body = JSON.stringify(payload);
   const byteLength = new TextEncoder().encode(body).length;
   const maxBytes =
-    useD1 && typeof payload.flyerDataUrl === 'string' && payload.flyerDataUrl.length > 0
+    typeof payload.flyerDataUrl === 'string' && payload.flyerDataUrl.length > 0
       ? MAX_FLYER_FORM_PAYLOAD_BYTES
       : MAX_FORM_PAYLOAD_BYTES;
   if (byteLength > maxBytes) {
     throw new Error('Die Eingabe ist insgesamt zu lang. Bitte kürze deine Angaben.');
   }
 
-  const res = await fetch(endpoint, {
+  const res = await fetch(D1_SUBMIT_ENDPOINT, {
     method: 'POST',
     headers: {
-      'Content-Type': useD1 ? 'application/json' : 'text/plain;charset=utf-8',
+      'Content-Type': 'application/json',
     },
     body,
     redirect: 'follow',

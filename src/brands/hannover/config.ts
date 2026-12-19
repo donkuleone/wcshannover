@@ -1,13 +1,5 @@
 import type { BrandConfig } from '../types.ts';
 
-export const SHARED_SHEET_CONFIG = {
-  liveSheetId: '1o-Ch6CUqoTkhTzzBKp9yQPDUae_hh8_sQsfkmf4Atv0',
-  stagingSheetId: '1TSrEBU-tJ8zASPN_MDBWx9zRodBW2AmYsgQFLWWMkPc',
-  sheetTab: 'Events',
-  appsScriptUrl:
-    'https://script.google.com/macros/s/AKfycbydXDLN5lzdJGtC9PARLYXIBQxnrPwWcIrkj4caauq8JKeaV2DmIJYcVH_F5yWmVEA6/exec',
-} as const;
-
 export const HANNOVER_BRAND_CONFIG: BrandConfig = {
   id: 'hannover',
   domain: 'www.wcs-hannover.de',
@@ -20,7 +12,6 @@ export const HANNOVER_BRAND_CONFIG: BrandConfig = {
   claimDe: 'learn global. share local.',
   claimEn: 'learn global. share local.',
   defaultHeroCity: 'hannover',
-  ...SHARED_SHEET_CONFIG,
   facebookGroupUrl: 'https://www.facebook.com/groups/wcshannover',
   spreadshopUrl: 'https://wcshannover.myspreadshop.de',
   spotifyPlaylistId: '2zIRu8PJjS73QEYPZwy9LO',

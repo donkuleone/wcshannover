@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildAuthorTrustList,
   countApprovedFirstSubmissions,
   emailDomainMatchesWebsite,
   evaluateTrust,
@@ -107,6 +108,40 @@ describe('editTrust', () => {
     });
     expect(plan.live).toHaveLength(0);
     expect(plan.review).toHaveLength(1);
+  });
+
+  it('builds an author list with effective trust and explicit decisions', () => {
+    const submissions = [
+      { payload: { submitterEmail: 'Lisa@Gmail.com' }, publishedEventId: 'e1', reviewedAt: '2026-12-02' },
+      { payload: { submitterEmail: 'info@kressler.de' }, publishedEventId: 'e2', reviewedAt: '2026-12-01' },
+      { payload: { submitterEmail: 'x@web.de', isEdit: true }, publishedEventId: 'e3', reviewedAt: '2026-12-03' },
+      { payload: { submitterEmail: 'bob@web.de' }, publishedEventId: 'e4', reviewedAt: '2026-11-01' },
+    ];
+    const events = [
+      { id: 'e1', titel: 'Social', website: '' },
+      { id: 'e2', titel: 'Kurs', website: 'https://kressler.de' },
+      { id: 'e4', titel: 'Party', website: '' },
+    ];
+    const list = buildAuthorTrustList({
+      submissions,
+      events,
+      senders: [{ type: 'email', value: 'bob@web.de', level: 'trusted' }],
+    });
+    expect(list.map((a) => a.email)).toEqual(['lisa@gmail.com', 'info@kressler.de', 'bob@web.de']);
+    expect(list[0]).toMatchObject({ trusted: false, explicit: null, reason: 'none', eventCount: 1 });
+    expect(list[1]).toMatchObject({ trusted: true, reason: 'domain' });
+    expect(list[2]).toMatchObject({ trusted: true, reason: 'whitelist', explicit: 'trusted' });
+
+    const blocked = buildAuthorTrustList({
+      submissions,
+      events,
+      senders: [{ type: 'email', value: 'info@kressler.de', level: 'blocked' }],
+    });
+    expect(blocked.find((a) => a.email === 'info@kressler.de')).toMatchObject({
+      trusted: false,
+      blocked: true,
+      explicit: 'blocked',
+    });
   });
 
   it('handles pending suffix helpers', () => {

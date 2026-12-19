@@ -36,7 +36,7 @@ Admin (/admin/) & Formulare (/api/submit) & 15 Automations (/api/admin/events)
 | `functions/api/_editApply.ts` | Feldänderungen auf `events` anwenden (Protokoll-Quelle `edit_link`), Vertrauens-Lookup, Tages-Limit (`EDIT_LIVE_LIMIT_PER_DAY`, Standard 5) |
 | `functions/api/admin/edit-tokens.ts` | `POST` `list`/`revoke`/`rotate` je Event |
 | `functions/api/admin/edit-activity.ts` | `GET` Live-Übernahmen (`reviewed_by = auto:edit-link`), `POST` `revert`/`confirm` (Admin-Tab `?tab=edits`) |
-| `functions/api/admin/trusted-senders.ts` | `GET` (optional `?suggest=1`) / `POST` `add`/`revoke` der Vertrauens-Whitelist |
+| `functions/api/admin/trusted-senders.ts` | `GET` (optional `?suggest=1` Domain-Vorschläge, `?authors=1` Autorenliste mit effektivem Vertrauensstatus für den Schalter im Admin-UI) / `POST` `add`/`revoke` der Vertrauens-Whitelist |
 
 ## Magic-Edit-Link – Trust first (Stand 19.12.2026)
 

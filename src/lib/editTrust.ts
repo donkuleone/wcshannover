@@ -305,6 +305,90 @@ export function planEditApplication(params: {
   return { live, review, liveArchive, reviewArchive, cancellationPending };
 }
 
+export interface AuthorTrustRow {
+  email: string;
+  eventCount: number;
+  lastEventTitle: string;
+  lastApprovedAt: string;
+  explicit: 'trusted' | 'blocked' | null;
+  trusted: boolean;
+  blocked: boolean;
+  reason: TrustReason;
+}
+
+/**
+ * Autoren-Übersicht für den Admin: bekannte Melder-E-Mails (aus freigegebenen Erst-Meldungen)
+ * inkl. effektivem Vertrauensstatus und ggf. expliziter Admin-Entscheidung.
+ * `submissions` muss nach `reviewedAt` absteigend sortiert sein (neueste zuerst).
+ */
+export function buildAuthorTrustList(params: {
+  submissions: Array<{ payload: Record<string, unknown>; publishedEventId: string; reviewedAt?: string }>;
+  events: Array<{ id: string; titel?: string; website?: string }>;
+  senders: Array<{ type: 'domain' | 'email'; value: string; level: 'trusted' | 'blocked' }>;
+  minApproved?: number;
+}): AuthorTrustRow[] {
+  const eventById = new Map(params.events.map((e) => [e.id, e]));
+  const groups = new Map<
+    string,
+    { email: string; eventIds: Set<string>; lastEventTitle: string; lastApprovedAt: string }
+  >();
+
+  for (const sub of params.submissions) {
+    if (!sub.publishedEventId || sub.payload?.isEdit === true) continue;
+    const raw = String(sub.payload?.submitterEmail ?? '').trim();
+    const key = normalizeEmailForTrust(raw);
+    if (!key || !key.includes('@')) continue;
+    let group = groups.get(key);
+    if (!group) {
+      group = {
+        email: key,
+        eventIds: new Set<string>(),
+        lastEventTitle: String(eventById.get(sub.publishedEventId)?.titel || sub.payload?.titel || ''),
+        lastApprovedAt: String(sub.reviewedAt || ''),
+      };
+      groups.set(key, group);
+    }
+    group.eventIds.add(sub.publishedEventId);
+  }
+
+  const findListed = (email: string): 'trusted' | 'blocked' | null => {
+    const domain = registrableDomain(emailDomain(email));
+    const matches = params.senders.filter(
+      (s) => (s.type === 'email' && s.value === email) || (s.type === 'domain' && s.value === domain),
+    );
+    if (matches.some((m) => m.level === 'blocked')) return 'blocked';
+    if (matches.some((m) => m.level === 'trusted')) return 'trusted';
+    return null;
+  };
+
+  const rows: AuthorTrustRow[] = [];
+  for (const group of groups.values()) {
+    const websites = [...group.eventIds].map((id) => String(eventById.get(id)?.website || ''));
+    const matchingSite = websites.find((site) => emailDomainMatchesWebsite(group.email, site)) ?? websites[0] ?? '';
+    const decision = evaluateTrust({
+      email: group.email,
+      eventWebsite: matchingSite,
+      approvedCount: group.eventIds.size,
+      minApproved: params.minApproved,
+      listed: findListed(group.email),
+    });
+    const explicitEmail = params.senders.find((s) => s.type === 'email' && s.value === group.email);
+    rows.push({
+      email: group.email,
+      eventCount: group.eventIds.size,
+      lastEventTitle: group.lastEventTitle,
+      lastApprovedAt: group.lastApprovedAt,
+      explicit: explicitEmail ? explicitEmail.level : null,
+      trusted: decision.trusted,
+      blocked: decision.blocked,
+      reason: decision.reason,
+    });
+  }
+  return rows.sort(
+    (a, b) => b.lastApprovedAt.localeCompare(a.lastApprovedAt) || a.email.localeCompare(b.email),
+  );
+}
+
 export interface SuggestedDomain {
   domain: string;
   veranstalter: string[];

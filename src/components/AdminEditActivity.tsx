@@ -33,6 +33,25 @@ interface SenderEntry {
   revoked_at: string | null;
 }
 
+interface AuthorRow {
+  email: string;
+  eventCount: number;
+  lastEventTitle: string;
+  lastApprovedAt: string;
+  explicit: 'trusted' | 'blocked' | null;
+  trusted: boolean;
+  blocked: boolean;
+  reason: 'blocked' | 'whitelist' | 'domain' | 'approved_count' | 'none';
+}
+
+const REASON_LABELS: Record<AuthorRow['reason'], string> = {
+  blocked: 'gesperrt',
+  whitelist: 'manuell / Whitelist',
+  domain: 'Mail-Domain passt',
+  approved_count: 'ab 5 freigegebenen Meldungen',
+  none: 'noch nicht vertraut',
+};
+
 interface Suggestion {
   domain: string;
   veranstalter: string[];
@@ -59,6 +78,8 @@ export function AdminEditActivity({
 }) {
   const [items, setItems] = useState<LiveItem[]>([]);
   const [entries, setEntries] = useState<SenderEntry[]>([]);
+  const [authors, setAuthors] = useState<AuthorRow[]>([]);
+  const [authorFilter, setAuthorFilter] = useState('');
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -78,10 +99,11 @@ export function AdminEditActivity({
     try {
       const [activity, senders] = await Promise.all([
         fetchJson<{ items: LiveItem[] }>('/api/admin/edit-activity'),
-        fetchJson<{ entries: SenderEntry[] }>('/api/admin/trusted-senders'),
+        fetchJson<{ entries: SenderEntry[]; authors: AuthorRow[] }>('/api/admin/trusted-senders?authors=1'),
       ]);
       setItems(activity.items || []);
       setEntries(senders.entries || []);
+      setAuthors(senders.authors || []);
     } catch (err) {
       say(err instanceof Error ? err.message : 'Laden fehlgeschlagen.', true);
     } finally {
@@ -271,6 +293,87 @@ export function AdminEditActivity({
             );
           })
         )}
+      </section>
+
+      <section class="space-y-3">
+        <h2 class="text-base font-bold text-wcsNavy-900 dark:text-white">Autoren (aus freigegebenen Meldungen)</h2>
+        <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
+          Alle erfassten Melder-E-Mail-Adressen. Der Schalter vergibt oder entzieht das Vertrauen explizit
+          (gilt vor den automatischen Regeln). „Automatisch“ nimmt die manuelle Entscheidung zurück.
+        </p>
+        <div class={card}>
+          <input
+            type="search"
+            value={authorFilter}
+            placeholder="Autor:innen filtern (E-Mail oder Event)…"
+            onInput={(e) => setAuthorFilter((e.target as HTMLInputElement).value)}
+            class="w-full rounded-lg border border-wcsNavy-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs"
+          />
+          <ul class="divide-y divide-wcsNavy-200 dark:divide-slate-700 text-xs max-h-[28rem] overflow-y-auto">
+            {authors.length === 0 && (
+              <li class="py-2 text-wcsNavy-500 dark:text-slate-400">Noch keine erfassten Autor:innen.</li>
+            )}
+            {authors
+              .filter((a) => {
+                const q = authorFilter.trim().toLowerCase();
+                return !q || a.email.includes(q) || a.lastEventTitle.toLowerCase().includes(q);
+              })
+              .map((a) => (
+                <li key={a.email} class="py-2 flex flex-wrap items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="font-semibold truncate">{a.email}</div>
+                    <div class="text-wcsNavy-500 dark:text-slate-400">
+                      {a.eventCount} Event(s)
+                      {a.lastEventTitle ? ` · zuletzt: ${a.lastEventTitle}` : ''} ·{' '}
+                      <span
+                        class={
+                          a.blocked
+                            ? 'text-rose-700 dark:text-rose-300 font-semibold'
+                            : a.trusted
+                              ? 'text-emerald-700 dark:text-emerald-300 font-semibold'
+                              : ''
+                        }
+                      >
+                        {REASON_LABELS[a.reason]}
+                      </span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    {a.explicit && (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void saveSender('revoke', 'email', a.email)}
+                        class="text-[11px] underline text-wcsNavy-600 dark:text-slate-300 disabled:opacity-50"
+                      >
+                        Automatisch
+                      </button>
+                    )}
+                    <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        role="switch"
+                        checked={a.trusted}
+                        disabled={busy}
+                        aria-label={`Vertrauen für ${a.email}`}
+                        onChange={(e) =>
+                          void saveSender(
+                            'add',
+                            'email',
+                            a.email,
+                            (e.target as HTMLInputElement).checked ? 'trusted' : 'blocked',
+                            'manuell (Autorenliste)',
+                          )
+                        }
+                        class="h-4 w-4 accent-wcsPink-500"
+                      />
+                      <span class="font-bold">{a.trusted ? 'vertraut' : 'nicht vertraut'}</span>
+                    </label>
+                  </div>
+                </li>
+              ))}
+          </ul>
+        </div>
       </section>
 
       <section class="space-y-3">

@@ -5,7 +5,10 @@
  * - POST { action: "add" | "revoke", type: "domain" | "email", value, level?: "trusted" | "blocked", note? }
  */
 import { getCorsHeaders } from '../../../src/lib/d1.ts';
+import { parseSubmissionRow } from '../../../src/lib/d1Admin.ts';
 import {
+  DEFAULT_TRUST_MIN_APPROVED,
+  buildAuthorTrustList,
   emailDomain,
   hostFromUrl,
   isFreemailDomain,
@@ -14,7 +17,7 @@ import {
   suggestTrustedDomains,
 } from '../../../src/lib/editTrust.ts';
 import { isValidEmailAddress } from '../../../src/lib/d1Submit.ts';
-import { ensureTrustedSendersTable } from '../_editApply.ts';
+import { ensureTrustedSendersTable, parsePositiveInt } from '../_editApply.ts';
 import {
   jsonResponse,
   missingDbResponse,
@@ -57,7 +60,35 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
       suggestions = suggestTrustedDomains(events.results || [], existing).slice(0, 60);
     }
 
-    return jsonResponse({ ok: true, entries, suggestions }, 200, corsHeaders, 'no-store');
+    let authors: ReturnType<typeof buildAuthorTrustList> = [];
+    if (new URL(context.request.url).searchParams.get('authors') === '1') {
+      const approved = await db
+        .prepare(
+          "SELECT payload_json, published_event_id, reviewed_at FROM submissions WHERE status = 'approved' AND published_event_id <> '' ORDER BY reviewed_at DESC LIMIT 3000;",
+        )
+        .all<{ payload_json: string; published_event_id: string; reviewed_at: string | null }>();
+      const eventRows = await db
+        .prepare('SELECT id, titel, website FROM events;')
+        .all<{ id: string; titel: string; website: string }>();
+      authors = buildAuthorTrustList({
+        submissions: (approved.results || []).map((row) => ({
+          payload: parseSubmissionRow({ payload_json: row.payload_json }).payload,
+          publishedEventId: row.published_event_id,
+          reviewedAt: String(row.reviewed_at || ''),
+        })),
+        events: eventRows.results || [],
+        senders: entries
+          .filter((e) => !e.revoked_at)
+          .map((e) => ({
+            type: String(e.type) as 'domain' | 'email',
+            value: String(e.value),
+            level: String(e.level) as 'trusted' | 'blocked',
+          })),
+        minApproved: parsePositiveInt(context.env.EDIT_TRUST_MIN_APPROVED, DEFAULT_TRUST_MIN_APPROVED),
+      });
+    }
+
+    return jsonResponse({ ok: true, entries, suggestions, authors }, 200, corsHeaders, 'no-store');
   } catch (err) {
     return jsonResponse(
       { ok: false, error: err instanceof Error ? err.message : 'Fehler beim Laden der Whitelist.' },

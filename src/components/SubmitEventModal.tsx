@@ -358,7 +358,6 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
 
   const chooserCards: Array<{
     mode: Exclude<SubmitMode, 'choose' | 'link'>;
-    icon: string;
     titleKey: TranslationKey;
     badgeKey: TranslationKey;
     descKey: TranslationKey;
@@ -366,7 +365,6 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
   }> = [
     {
       mode: 'social',
-      icon: '⚡',
       titleKey: 'submit.mode.social.title',
       badgeKey: 'submit.mode.social.badge',
       descKey: 'submit.mode.social.desc',
@@ -374,7 +372,6 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
     },
     {
       mode: 'kurs',
-      icon: '🔄',
       titleKey: 'submit.mode.kurs.title',
       badgeKey: 'submit.mode.kurs.badge',
       descKey: 'submit.mode.kurs.desc',
@@ -382,7 +379,6 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
     },
     {
       mode: 'workshop',
-      icon: '🎓',
       titleKey: 'submit.mode.workshop.title',
       badgeKey: 'submit.mode.workshop.badge',
       descKey: 'submit.mode.workshop.desc',
@@ -390,7 +386,6 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
     },
     {
       mode: 'detailed',
-      icon: '📝',
       titleKey: 'submit.mode.detailed.title',
       badgeKey: 'submit.mode.detailed.badge',
       descKey: 'submit.mode.detailed.desc',
@@ -464,9 +459,8 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
               class="sm:col-span-2 text-left p-4 rounded-2xl border border-wcsNavy-200 dark:border-slate-700 bg-white/70 dark:bg-wcsNavy-900/70 hover:border-indigo-400 dark:hover:border-indigo-500/70 transition-colors cursor-pointer flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
             >
               <div class="flex flex-col gap-1">
-                <span class="text-base font-extrabold text-wcsNavy-900 dark:text-white flex items-center gap-1.5">
-                  <span aria-hidden="true">🔗</span>
-                  <span>{t('submit.mode.link.title', locale)}</span>
+                <span class="text-base font-extrabold text-wcsNavy-900 dark:text-white">
+                  {t('submit.mode.link.title', locale)}
                 </span>
                 <span class="text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400">
                   {t('submit.mode.link.badge', locale)}
@@ -488,9 +482,8 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
                 class={`text-left p-4 rounded-2xl border border-wcsNavy-200 dark:border-slate-700 bg-white/70 dark:bg-wcsNavy-900/70 transition-colors cursor-pointer flex flex-col gap-1.5 ${card.accent}`}
               >
                 <div class="flex items-center justify-between gap-2">
-                  <span class="text-base font-extrabold text-wcsNavy-900 dark:text-white flex items-center gap-1.5">
-                    <span aria-hidden="true">{card.icon}</span>
-                    <span>{t(card.titleKey, locale)}</span>
+                  <span class="text-base font-extrabold text-wcsNavy-900 dark:text-white">
+                    {t(card.titleKey, locale)}
                   </span>
                 </div>
                 <span class="text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400">

@@ -10,6 +10,7 @@ export interface WebAppResponse {
 }
 
 export const MAX_FORM_PAYLOAD_BYTES = 16_384;
+export const MAX_FLYER_FORM_PAYLOAD_BYTES = 1_100_000;
 
 export const FORM_LIMITS = {
   eventTitle: 120,
@@ -79,7 +80,11 @@ export async function postToWebApp(payload: Record<string, unknown>): Promise<We
 
   const body = JSON.stringify(payload);
   const byteLength = new TextEncoder().encode(body).length;
-  if (byteLength > MAX_FORM_PAYLOAD_BYTES) {
+  const maxBytes =
+    useD1 && typeof payload.flyerDataUrl === 'string' && payload.flyerDataUrl.length > 0
+      ? MAX_FLYER_FORM_PAYLOAD_BYTES
+      : MAX_FORM_PAYLOAD_BYTES;
+  if (byteLength > maxBytes) {
     throw new Error('Die Eingabe ist insgesamt zu lang. Bitte kürze deine Angaben.');
   }
 

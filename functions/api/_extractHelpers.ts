@@ -145,7 +145,12 @@ export async function runFlyerVisionExtraction(opts: {
   }
 }
 
-export type UrlExtractionSource = 'gemini-vision+meta' | 'gemini+meta' | 'schema+meta' | 'meta';
+export type UrlExtractionSource =
+  | 'gemini-vision'
+  | 'gemini-vision+meta'
+  | 'gemini+meta'
+  | 'schema+meta'
+  | 'meta';
 
 export type UrlExtractionResult =
   | {
@@ -173,48 +178,7 @@ export async function runUrlExtraction(opts: {
   onBeforeGemini?: () => Promise<{ ok: boolean; warning?: string }>;
 }): Promise<UrlExtractionResult> {
   const warnings: string[] = [];
-  let html = '';
-
-  try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
-    try {
-      const res = await fetch(opts.url, {
-        signal: controller.signal,
-        redirect: 'follow',
-        headers: {
-          'User-Agent': 'SugarPushEventBot/1.0 (+https://sugarpush.dance)',
-          Accept: 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.1',
-          'Accept-Language': 'de,en;q=0.8',
-        },
-      });
-      if (!res.ok) {
-        return {
-          ok: false,
-          status: 502,
-          error: `Seite konnte nicht geladen werden (HTTP ${res.status}).`,
-        };
-      }
-      html = (await res.text()).slice(0, MAX_HTML_BYTES);
-    } finally {
-      clearTimeout(timer);
-    }
-  } catch (err) {
-    const msg = err instanceof Error && err.name === 'AbortError' ? 'Timeout (8s)' : 'Netzwerkfehler';
-    return {
-      ok: false,
-      status: 502,
-      error: `Seite nicht erreichbar (${msg}).`,
-    };
-  }
-
-  const { draft, hasSchemaEvent, hasMeta, pageText } = extractStructuredFromHtml(html, opts.url);
-  let finalDraft = draft;
-  let source: UrlExtractionSource = hasSchemaEvent ? 'schema+meta' : 'meta';
   const geminiConfigured = Boolean(opts.apiKey);
-  const geminiEndpoint = geminiConfigured ? buildGeminiEndpoint(opts.model, opts.apiKey) : '';
-
-  let usedGemini = false;
   let rateLimited = false;
   let quotaChecked = false;
   let quotaAllowed = true;
@@ -231,6 +195,126 @@ export async function runUrlExtraction(opts: {
     }
     return quotaAllowed;
   };
+
+  let html = '';
+
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+    try {
+      const res = await fetch(opts.url, {
+        signal: controller.signal,
+        redirect: 'follow',
+        headers: {
+          'User-Agent': 'SugarPushEventBot/1.0 (+https://sugarpush.dance)',
+          Accept:
+            'text/html,application/xhtml+xml,image/webp,image/png,image/jpeg,image/gif;q=0.9,*/*;q=0.1',
+          'Accept-Language': 'de,en;q=0.8',
+        },
+      });
+      if (!res.ok) {
+        return {
+          ok: false,
+          status: 502,
+          error: `Seite konnte nicht geladen werden (HTTP ${res.status}).`,
+        };
+      }
+
+      const rawMime = (res.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
+      const mimeType = rawMime === 'image/jpg' ? 'image/jpeg' : rawMime;
+      if (mimeType.startsWith('image/')) {
+        const maxMb = Math.round(MAX_FLYER_IMAGE_BYTES / (1024 * 1024));
+        if (!ALLOWED_FLYER_MIME_TYPES.has(mimeType)) {
+          return {
+            ok: false,
+            status: 415,
+            error: 'Nicht unterstütztes Bildformat. Erlaubt sind JPEG, PNG, WebP oder GIF.',
+          };
+        }
+        const contentLength = Number(res.headers.get('Content-Length') || 0);
+        if (Number.isFinite(contentLength) && contentLength > MAX_FLYER_IMAGE_BYTES) {
+          return {
+            ok: false,
+            status: 413,
+            error: `Das Bild unter der URL ist zu groß (max. ${maxMb} MB).`,
+          };
+        }
+        const buf = await res.arrayBuffer();
+        if (buf.byteLength === 0 || buf.byteLength > MAX_FLYER_IMAGE_BYTES) {
+          return {
+            ok: false,
+            status: 413,
+            error: `Das Bild unter der URL ist leer oder zu groß (max. ${maxMb} MB).`,
+          };
+        }
+        if (!geminiConfigured) {
+          return {
+            ok: false,
+            status: 503,
+            error: 'Direkte Bild-URLs können nur mit aktiviertem GEMINI_API_KEY ausgewertet werden.',
+          };
+        }
+        if (!(await ensureGeminiQuota())) {
+          return {
+            ok: true,
+            url: opts.url,
+            source: 'meta',
+            geminiConfigured: true,
+            extracted: createEmptyEventDraft(opts.url),
+            warnings,
+            hasSchemaEvent: false,
+            hasMeta: false,
+            usedGemini: false,
+            rateLimited: true,
+          };
+        }
+        const visionResult = await runFlyerVisionExtraction({
+          apiKey: opts.apiKey,
+          model: opts.model,
+          image: { mimeType, base64: arrayBufferToBase64(buf) },
+          sourceUrl: opts.url,
+          fallbackDraft: createEmptyEventDraft(opts.url),
+        });
+        if (!visionResult.ok) {
+          return {
+            ok: false,
+            status: visionResult.status,
+            error: visionResult.error,
+          };
+        }
+        return {
+          ok: true,
+          url: opts.url,
+          source: 'gemini-vision',
+          geminiConfigured: true,
+          extracted: visionResult.extracted,
+          warnings,
+          hasSchemaEvent: false,
+          hasMeta: false,
+          usedGemini: true,
+          rateLimited: false,
+        };
+      }
+
+      html = (await res.text()).slice(0, MAX_HTML_BYTES);
+    } finally {
+      clearTimeout(timer);
+    }
+  } catch (err) {
+    const msg = err instanceof Error && err.name === 'AbortError' ? 'Timeout (8s)' : 'Netzwerkfehler';
+    return {
+      ok: false,
+      status: 502,
+      error: `Seite nicht erreichbar (${msg}).`,
+    };
+  }
+
+  const { draft, hasSchemaEvent, hasMeta, pageText } = extractStructuredFromHtml(html, opts.url);
+  let finalDraft = draft;
+  let source: UrlExtractionSource = hasSchemaEvent ? 'schema+meta' : 'meta';
+  const geminiEndpoint = geminiConfigured ? buildGeminiEndpoint(opts.model, opts.apiKey) : '';
+
+  let usedGemini = false;
 
   if (geminiConfigured && pageText.length > 40) {
     if (await ensureGeminiQuota()) {

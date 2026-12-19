@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { runUrlExtraction } from '../../functions/api/_extractHelpers.ts';
 import {
   arrayBufferToBase64,
   buildAntigravityExtractDeepLink,
@@ -131,5 +132,124 @@ describe('urlExtract helpers', () => {
 
     const bytes = new TextEncoder().encode('hello');
     expect(arrayBufferToBase64(bytes.buffer)).toBe(btoa('hello'));
+  });
+});
+
+describe('runUrlExtraction direct image URLs', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('passes supported image URLs directly to Gemini Vision', async () => {
+    const fakeImage = new Uint8Array([0xff, 0xd8, 0xff, 0xe0]).buffer;
+    const fetchMock = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(
+        new Response(fakeImage, {
+          status: 200,
+          headers: { 'Content-Type': 'image/jpeg; charset=binary' },
+        }),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            candidates: [
+              {
+                content: {
+                  parts: [
+                    {
+                      text: JSON.stringify({
+                        titel: 'Flyer Party',
+                        datum: '2027-06-12',
+                        kategorie: 'party',
+                      }),
+                    },
+                  ],
+                },
+              },
+            ],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      );
+
+    const res = await runUrlExtraction({
+      url: 'https://example.org/flyer.jpg',
+      apiKey: 'test-key',
+      model: 'gemini-3.8-flash',
+    });
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(res.ok).toBe(true);
+    if (res.ok) {
+      expect(res.source).toBe('gemini-vision');
+      expect(res.usedGemini).toBe(true);
+      expect(res.extracted.titel).toBe('Flyer Party');
+      expect(res.extracted.datum).toBe('2027-06-12');
+    }
+  });
+
+  it('rejects unsupported image formats like SVG', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response('<svg></svg>', {
+        status: 200,
+        headers: { 'Content-Type': 'image/svg+xml' },
+      }),
+    );
+
+    const res = await runUrlExtraction({
+      url: 'https://example.org/flyer.svg',
+      apiKey: 'test-key',
+      model: 'gemini-3.8-flash',
+    });
+
+    expect(res.ok).toBe(false);
+    if (!res.ok) {
+      expect(res.status).toBe(415);
+    }
+  });
+
+  it('returns 503 for direct image URLs when GEMINI_API_KEY is missing', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(new Uint8Array([1, 2, 3]).buffer, {
+        status: 200,
+        headers: { 'Content-Type': 'image/png' },
+      }),
+    );
+
+    const res = await runUrlExtraction({
+      url: 'https://example.org/flyer.png',
+      apiKey: '',
+      model: 'gemini-3.8-flash',
+    });
+
+    expect(res.ok).toBe(false);
+    if (!res.ok) {
+      expect(res.status).toBe(503);
+    }
+  });
+
+  it('respects rate limit quota for direct image URLs', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(new Uint8Array([1, 2, 3]).buffer, {
+        status: 200,
+        headers: { 'Content-Type': 'image/webp' },
+      }),
+    );
+
+    const res = await runUrlExtraction({
+      url: 'https://example.org/flyer.webp',
+      apiKey: 'test-key',
+      model: 'gemini-3.8-flash',
+      onBeforeGemini: async () => ({ ok: false, warning: 'Limit erreicht.' }),
+    });
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(res.ok).toBe(true);
+    if (res.ok) {
+      expect(res.rateLimited).toBe(true);
+      expect(res.usedGemini).toBe(false);
+      expect(res.warnings).toContain('Limit erreicht.');
+    }
   });
 });

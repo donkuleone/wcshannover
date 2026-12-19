@@ -339,11 +339,13 @@ export function AdminPage() {
         },
       }));
       setFeedbackMsg(
-        res.source === 'gemini-vision+meta'
-          ? 'Daten mit Gemini Vision (Vorschaubild/Flyer) + Metadaten ausgelesen – bitte kurz prüfen und freigeben.'
-          : res.source === 'gemini+meta'
-            ? 'Daten mit Gemini Flash + Metadaten ausgelesen – bitte kurz prüfen und freigeben.'
-            : 'Strukturierte Daten aus der URL ausgelesen – bitte prüfen und ggf. ergänzen.',
+        res.source === 'gemini-vision'
+          ? 'Daten direkt aus der Bild-URL mit Gemini Vision ausgelesen – bitte kurz prüfen und freigeben.'
+          : res.source === 'gemini-vision+meta'
+            ? 'Daten mit Gemini Vision (Vorschaubild/Flyer) + Metadaten ausgelesen – bitte kurz prüfen und freigeben.'
+            : res.source === 'gemini+meta'
+              ? 'Daten mit Gemini Flash + Metadaten ausgelesen – bitte kurz prüfen und freigeben.'
+              : 'Strukturierte Daten aus der URL ausgelesen – bitte prüfen und ggf. ergänzen.',
       );
     } catch (err) {
       setErrorMsg(

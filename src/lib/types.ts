@@ -71,6 +71,8 @@ export interface WcsEvent {
   lat: number | null;
   lng: number | null;
   coordSource?: CoordSource;
+  /** Nur zur Laufzeit gesetzt, wenn eine EN-Übersetzung der Beschreibung angewendet wurde. */
+  beschreibungTranslated?: boolean;
 }
 
 export interface EventsPayload {

@@ -1,3 +1,5 @@
+import { getCurrentLocale } from './i18n.ts';
+import { applyEventTranslation, loadTranslationsForLocale } from './translations.ts';
 import type { EventsPayload, WcsEvent } from './types.ts';
 
 export const D1_API_BASE_URL = 'https://sugarpush.dance';
@@ -105,10 +107,25 @@ export async function fetchEventsPayloadFromD1(
   } as EventsPayload;
 }
 
+async function applyLocaleTranslations(
+  payload: EventsPayload,
+  fetchImpl: typeof fetch,
+): Promise<EventsPayload> {
+  const locale = getCurrentLocale();
+  if (locale !== 'en') return payload;
+  const translations = await loadTranslationsForLocale(locale, fetchImpl);
+  if (!translations || Object.keys(translations).length === 0) return payload;
+  return {
+    ...payload,
+    events: payload.events.map((ev) => applyEventTranslation(ev, translations[ev.id]).event),
+  };
+}
+
 /**
  * Pilot-Loader: Lädt standardmäßig weiterhin die schnelle, statische /data/events.json.
  * Mit `?source=d1` liest das Frontend live aus Cloudflare D1 (mit automatischem Fallback
  * auf /data/events.json, falls die API nicht erreichbar ist).
+ * Im EN-Modus werden zusätzlich /data/translations-en.json geladen und angewendet.
  */
 export async function loadEventsPayloadWithFallback(
   search: string,
@@ -118,17 +135,17 @@ export async function loadEventsPayloadWithFallback(
   if (shouldUseD1Source(search)) {
     try {
       const payload = await fetchEventsPayloadFromD1(apiBaseUrl, fetchImpl);
-      return { payload, source: 'cloudflare-d1' };
+      return { payload: await applyLocaleTranslations(payload, fetchImpl), source: 'cloudflare-d1' };
     } catch {
       const res = await fetchImpl('/data/events.json');
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const payload = (await res.json()) as EventsPayload;
-      return { payload, source: 'fallback-json' };
+      return { payload: await applyLocaleTranslations(payload, fetchImpl), source: 'fallback-json' };
     }
   }
 
   const res = await fetchImpl('/data/events.json');
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const payload = (await res.json()) as EventsPayload;
-  return { payload, source: 'static-json' };
+  return { payload: await applyLocaleTranslations(payload, fetchImpl), source: 'static-json' };
 }

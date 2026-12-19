@@ -39,11 +39,13 @@ import {
   buildStatsHistorySnapshot,
   upsertStatsHistorySnapshot,
 } from '../src/lib/statsHistory.ts';
+import { cleanTranslationFields } from '../src/lib/translations.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
 const DEFAULT_OUTPUT_PATH = path.join(ROOT_DIR, 'public', 'data', 'events.json');
 const DEFAULT_HISTORY_PATH = path.join(ROOT_DIR, 'public', 'data', 'stats-history.json');
+const DEFAULT_TRANSLATIONS_EN_PATH = path.join(ROOT_DIR, 'public', 'data', 'translations-en.json');
 
 function resolveSyncSource() {
   const eventName = String(process.env.GITHUB_EVENT_NAME || '').trim();
@@ -346,6 +348,67 @@ async function main() {
     }
   } else {
     console.log('ℹ Keine inhaltlichen Änderungen gegenüber dem bestehenden events.json.');
+  }
+
+  // Optionaler Export der EN-Übersetzungen aus event_translations (Option A)
+  if (!args.input) {
+    const accountId = String(process.env.CLOUDFLARE_ACCOUNT_ID || '').trim();
+    const apiToken = String(process.env.CLOUDFLARE_API_TOKEN || '').trim();
+    const databaseId = String(process.env.CLOUDFLARE_D1_DATABASE_ID || '').trim();
+    try {
+      const visibleIds = new Set(visibleEvents.map((ev) => String(ev.id)));
+      const trRows = await executeD1Query({
+        accountId,
+        databaseId,
+        apiToken,
+        sql: `SELECT event_id, beschreibung, highlight, mitgliedschaft, preis
+              FROM event_translations
+              WHERE lang = 'en'
+              ORDER BY event_id ASC;`,
+      });
+      const translations = {};
+      for (const row of trRows) {
+        const eventId = String(row.event_id || '').trim();
+        if (!eventId || !visibleIds.has(eventId)) continue;
+        const cleaned = cleanTranslationFields(row);
+        if (Object.keys(cleaned).length > 0) {
+          translations[eventId] = cleaned;
+        }
+      }
+      const prevTr = await readJsonIfExists(DEFAULT_TRANSLATIONS_EN_PATH, null);
+      const prevMap = prevTr && typeof prevTr.translations === 'object' ? prevTr.translations : {};
+      const trChanged =
+        !prevTr || JSON.stringify(prevMap) !== JSON.stringify(translations);
+      if (trChanged) {
+        const trPayload = {
+          schemaVersion: 1,
+          lang: 'en',
+          generatedAt: timestampIso,
+          count: Object.keys(translations).length,
+          translations,
+        };
+        await fs.mkdir(path.dirname(DEFAULT_TRANSLATIONS_EN_PATH), { recursive: true });
+        await fs.writeFile(
+          DEFAULT_TRANSLATIONS_EN_PATH,
+          JSON.stringify(trPayload, null, 2) + '\n',
+          'utf8',
+        );
+        console.log(
+          `→ EN-Übersetzungen aktualisiert: ${path.relative(ROOT_DIR, DEFAULT_TRANSLATIONS_EN_PATH)} (${trPayload.count} Einträge)`,
+        );
+      } else {
+        console.log(
+          `ℹ Keine Änderungen bei EN-Übersetzungen (${Object.keys(translations).length} Einträge).`,
+        );
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (msg.includes('no such table')) {
+        console.log('ℹ Tabelle event_translations existiert noch nicht in D1 – EN-Export übersprungen.');
+      } else {
+        console.warn('⚠ EN-Übersetzungen konnten nicht exportiert werden:', msg);
+      }
+    }
   }
 }
 

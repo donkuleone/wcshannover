@@ -49,6 +49,15 @@ interface EventFormState {
   veranstalter: string;
   countryCode: string;
   website: string;
+  preis: string;
+  beschreibung: string;
+  highlight: string;
+  mitgliedschaft: string;
+  enPreis: string;
+  enBeschreibung: string;
+  enHighlight: string;
+  enMitgliedschaft: string;
+  enIsManual: boolean;
 }
 
 const EMPTY_FORM: EventFormState = {
@@ -62,6 +71,15 @@ const EMPTY_FORM: EventFormState = {
   veranstalter: '',
   countryCode: 'DE',
   website: '',
+  preis: '',
+  beschreibung: '',
+  highlight: '',
+  mitgliedschaft: '',
+  enPreis: '',
+  enBeschreibung: '',
+  enHighlight: '',
+  enMitgliedschaft: '',
+  enIsManual: false,
 };
 
 async function fetchAdminJson<T>(
@@ -151,6 +169,9 @@ export function AdminPage() {
   const [eventsLoading, setEventsLoading] = useState(false);
 
   const [formState, setFormState] = useState<EventFormState>(EMPTY_FORM);
+  const [editorLang, setEditorLang] = useState<'de' | 'en'>('de');
+  const [translating, setTranslating] = useState(false);
+  const [loadingEnTranslation, setLoadingEnTranslation] = useState(false);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -518,6 +539,129 @@ export function AdminPage() {
     }
   };
 
+  const handleEditEvent = async (ev: WcsEvent) => {
+    setFormState({
+      id: ev.id,
+      titel: ev.titel,
+      datum: ev.datum || '',
+      endDatum: ev.endDatum || '',
+      kategorie: ev.kategorie || 'party',
+      status: ev.status || 'aktiv',
+      ort: ev.ort || '',
+      veranstalter: ev.veranstalter || '',
+      countryCode: ev.countryCode || 'DE',
+      website: ev.website || '',
+      preis: ev.preis || '',
+      beschreibung: ev.beschreibung || '',
+      highlight: ev.highlight || '',
+      mitgliedschaft: ev.mitgliedschaft || '',
+      enPreis: '',
+      enBeschreibung: '',
+      enHighlight: '',
+      enMitgliedschaft: '',
+      enIsManual: false,
+    });
+    setEditorLang('de');
+    setLoadingEnTranslation(true);
+    try {
+      const trRes = await fetchAdminJson<{
+        ok: true;
+        translation: {
+          preis?: string;
+          beschreibung?: string;
+          highlight?: string;
+          mitgliedschaft?: string;
+          is_manual?: boolean;
+        } | null;
+      }>(`/api/admin/translations?event_id=${encodeURIComponent(ev.id)}&lang=en`);
+      if (trRes.translation) {
+        setFormState((prev) =>
+          prev.id === ev.id
+            ? {
+                ...prev,
+                enPreis: trRes.translation?.preis || '',
+                enBeschreibung: trRes.translation?.beschreibung || '',
+                enHighlight: trRes.translation?.highlight || '',
+                enMitgliedschaft: trRes.translation?.mitgliedschaft || '',
+                enIsManual: Boolean(trRes.translation?.is_manual),
+              }
+            : prev,
+        );
+      }
+    } catch {
+      // Wenn Tabelle noch nicht migriert ist oder offline: still ignorieren
+    } finally {
+      setLoadingEnTranslation(false);
+    }
+  };
+
+  const handleAutoTranslate = async () => {
+    setTranslating(true);
+    setErrorMsg(null);
+    setFeedbackMsg(null);
+    try {
+      const res = await fetchAdminJson<{
+        ok: true;
+        direction: 'de-to-en' | 'en-to-de';
+        translated: {
+          beschreibung?: string;
+          highlight?: string;
+          mitgliedschaft?: string;
+          preis?: string;
+        };
+      }>('/api/admin/translate', {
+        method: 'POST',
+        body: JSON.stringify({
+          direction: 'auto',
+          titel: formState.titel,
+          de: {
+            beschreibung: formState.beschreibung,
+            highlight: formState.highlight,
+            mitgliedschaft: formState.mitgliedschaft,
+            preis: formState.preis,
+          },
+          en: {
+            beschreibung: formState.enBeschreibung,
+            highlight: formState.enHighlight,
+            mitgliedschaft: formState.enMitgliedschaft,
+            preis: formState.enPreis,
+          },
+        }),
+      });
+      const tr = res.translated || {};
+      if (res.direction === 'de-to-en') {
+        setFormState((s) => ({
+          ...s,
+          enBeschreibung: tr.beschreibung || s.enBeschreibung,
+          enHighlight: tr.highlight || s.enHighlight,
+          enMitgliedschaft: tr.mitgliedschaft || s.enMitgliedschaft,
+          enPreis: tr.preis || s.enPreis,
+          enIsManual: true,
+        }));
+        setEditorLang('en');
+        setFeedbackMsg('EN-Felder automatisch aus DE übersetzt – bitte kurz prüfen und speichern.');
+      } else {
+        setFormState((s) => ({
+          ...s,
+          beschreibung: tr.beschreibung || s.beschreibung,
+          highlight: tr.highlight || s.highlight,
+          mitgliedschaft: tr.mitgliedschaft || s.mitgliedschaft,
+          preis: tr.preis || s.preis,
+        }));
+        setEditorLang('de');
+        setFeedbackMsg('DE-Felder automatisch aus EN übersetzt – bitte kurz prüfen und speichern.');
+      }
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? `Automatische Übersetzung fehlgeschlagen: ${err.message}`
+          : 'Automatische Übersetzung fehlgeschlagen.',
+      );
+    } finally {
+      setTranslating(false);
+    }
+  };
+
   const handleSaveEvent = async (e: Event) => {
     e.preventDefault();
     setSaving(true);
@@ -527,14 +671,52 @@ export function AdminPage() {
       const isEdit = Boolean(formState.id.trim());
       const res = await fetchAdminJson<{ ok: true; event: WcsEvent }>('/api/admin/events', {
         method: isEdit ? 'PUT' : 'POST',
-        body: JSON.stringify(formState),
+        body: JSON.stringify({
+          id: formState.id,
+          titel: formState.titel,
+          datum: formState.datum,
+          endDatum: formState.endDatum,
+          kategorie: formState.kategorie,
+          status: formState.status,
+          ort: formState.ort,
+          veranstalter: formState.veranstalter,
+          countryCode: formState.countryCode,
+          website: formState.website,
+          preis: formState.preis,
+          beschreibung: formState.beschreibung,
+          highlight: formState.highlight,
+          mitgliedschaft: formState.mitgliedschaft,
+        }),
       });
+
+      const hasEnContent = Boolean(
+        formState.enBeschreibung.trim() ||
+          formState.enHighlight.trim() ||
+          formState.enMitgliedschaft.trim() ||
+          formState.enPreis.trim(),
+      );
+      if (hasEnContent && res.event?.id) {
+        await fetchAdminJson<{ ok: true }>('/api/admin/translations', {
+          method: 'PUT',
+          body: JSON.stringify({
+            event_id: res.event.id,
+            lang: 'en',
+            beschreibung: formState.enBeschreibung,
+            highlight: formState.enHighlight,
+            mitgliedschaft: formState.enMitgliedschaft,
+            preis: formState.enPreis,
+            is_manual: true,
+          }),
+        });
+      }
+
       setFeedbackMsg(
         isEdit
-          ? `Event aktualisiert: ${res.event.titel}`
-          : `Neues Event angelegt: ${res.event.titel}`,
+          ? `Event aktualisiert: ${res.event.titel}${hasEnContent ? ' (inkl. EN)' : ''}`
+          : `Neues Event angelegt: ${res.event.titel}${hasEnContent ? ' (inkl. EN)' : ''}`,
       );
       setFormState(EMPTY_FORM);
+      setEditorLang('de');
       await Promise.all([loadEvents(eventsQuery), loadOverviewAndQueue()]);
     } catch (err) {
       setErrorMsg(
@@ -1193,20 +1375,7 @@ export function AdminPage() {
                         <div class="flex gap-2 shrink-0">
                           <button
                             type="button"
-                            onClick={() =>
-                              setFormState({
-                                id: ev.id,
-                                titel: ev.titel,
-                                datum: ev.datum || '',
-                                endDatum: ev.endDatum || '',
-                                kategorie: ev.kategorie || 'party',
-                                status: ev.status || 'aktiv',
-                                ort: ev.ort || '',
-                                veranstalter: ev.veranstalter || '',
-                                countryCode: ev.countryCode || 'DE',
-                                website: ev.website || '',
-                              })
-                            }
+                            onClick={() => void handleEditEvent(ev)}
                             class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500"
                           >
                             Bearbeiten
@@ -1354,6 +1523,152 @@ export function AdminPage() {
                       class="col-span-2 w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
                     />
                   </div>
+
+                  {/* Mehrsprachige Texte (DE / EN) + Automatisch übersetzen */}
+                  <div class="pt-2 border-t border-wcsNavy-200 dark:border-slate-700 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div class="inline-flex rounded-lg bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 p-0.5 text-[11px] font-bold">
+                        <button
+                          type="button"
+                          onClick={() => setEditorLang('de')}
+                          data-admin-lang-tab="de"
+                          class={`px-2.5 py-1 rounded-md transition-colors ${
+                            editorLang === 'de'
+                              ? 'bg-wcsNavy-900 text-white dark:bg-white dark:text-wcsNavy-900'
+                              : 'text-wcsNavy-600 dark:text-slate-400 hover:text-wcsNavy-900 dark:hover:text-white'
+                          }`}
+                        >
+                          DE {formState.beschreibung.trim() ? '●' : '○'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEditorLang('en')}
+                          data-admin-lang-tab="en"
+                          class={`px-2.5 py-1 rounded-md transition-colors ${
+                            editorLang === 'en'
+                              ? 'bg-wcsNavy-900 text-white dark:bg-white dark:text-wcsNavy-900'
+                              : 'text-wcsNavy-600 dark:text-slate-400 hover:text-wcsNavy-900 dark:hover:text-white'
+                          }`}
+                        >
+                          EN {loadingEnTranslation ? '…' : formState.enBeschreibung.trim() ? '●' : '○'}
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        data-admin-auto-translate="true"
+                        disabled={translating || saving}
+                        onClick={() => void handleAutoTranslate()}
+                        class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-teal-600 hover:bg-teal-700 text-white disabled:opacity-50"
+                        title="Erkennt automatisch, welche Sprache fehlt (DE→EN oder EN→DE) und übersetzt per Gemini."
+                      >
+                        {translating ? 'Übersetze…' : 'Automatisch übersetzen'}
+                      </button>
+                    </div>
+
+                    {editorLang === 'de' ? (
+                      <div class="space-y-2">
+                        <input
+                          type="text"
+                          placeholder="Preis (DE)"
+                          value={formState.preis}
+                          onInput={(e) =>
+                            setFormState((s) => ({ ...s, preis: (e.currentTarget as HTMLInputElement).value }))
+                          }
+                          class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
+                        />
+                        <textarea
+                          rows={4}
+                          placeholder="Beschreibung (DE)"
+                          value={formState.beschreibung}
+                          onInput={(e) =>
+                            setFormState((s) => ({
+                              ...s,
+                              beschreibung: (e.currentTarget as HTMLTextAreaElement).value,
+                            }))
+                          }
+                          class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
+                        />
+                        <textarea
+                          rows={2}
+                          placeholder="Highlight / Besonderheit (DE)"
+                          value={formState.highlight}
+                          onInput={(e) =>
+                            setFormState((s) => ({
+                              ...s,
+                              highlight: (e.currentTarget as HTMLTextAreaElement).value,
+                            }))
+                          }
+                          class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
+                        />
+                        <textarea
+                          rows={2}
+                          placeholder="Mitgliedschaft (DE)"
+                          value={formState.mitgliedschaft}
+                          onInput={(e) =>
+                            setFormState((s) => ({
+                              ...s,
+                              mitgliedschaft: (e.currentTarget as HTMLTextAreaElement).value,
+                            }))
+                          }
+                          class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
+                        />
+                      </div>
+                    ) : (
+                      <div class="space-y-2">
+                        <input
+                          type="text"
+                          placeholder="Price (EN)"
+                          value={formState.enPreis}
+                          onInput={(e) =>
+                            setFormState((s) => ({ ...s, enPreis: (e.currentTarget as HTMLInputElement).value }))
+                          }
+                          class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
+                        />
+                        <textarea
+                          rows={4}
+                          placeholder="Description (EN)"
+                          value={formState.enBeschreibung}
+                          onInput={(e) =>
+                            setFormState((s) => ({
+                              ...s,
+                              enBeschreibung: (e.currentTarget as HTMLTextAreaElement).value,
+                            }))
+                          }
+                          class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
+                        />
+                        <textarea
+                          rows={2}
+                          placeholder="Highlight / Special note (EN)"
+                          value={formState.enHighlight}
+                          onInput={(e) =>
+                            setFormState((s) => ({
+                              ...s,
+                              enHighlight: (e.currentTarget as HTMLTextAreaElement).value,
+                            }))
+                          }
+                          class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
+                        />
+                        <textarea
+                          rows={2}
+                          placeholder="Membership details (EN)"
+                          value={formState.enMitgliedschaft}
+                          onInput={(e) =>
+                            setFormState((s) => ({
+                              ...s,
+                              enMitgliedschaft: (e.currentTarget as HTMLTextAreaElement).value,
+                            }))
+                          }
+                          class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
+                        />
+                        {formState.enIsManual && (
+                          <p class="text-[10px] text-wcsNavy-500 dark:text-slate-400">
+                            Manuell gepflegt – wird vom automatischen Batch-Sync nicht überschrieben.
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
                   <button
                     type="submit"
                     disabled={saving}

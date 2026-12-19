@@ -70,6 +70,7 @@ function CompactDescription({
   hotelUrl,
   highlight,
   detailPath,
+  descriptionIsTranslated,
 }: {
   text: string;
   wsdcFlag: 'ja' | 'nein';
@@ -86,6 +87,7 @@ function CompactDescription({
   hotelUrl?: string;
   highlight?: string;
   detailPath?: string | null;
+  descriptionIsTranslated?: boolean;
 }) {
   const locale = getCurrentLocale();
   const [expanded, setExpanded] = useState(false);
@@ -154,7 +156,7 @@ function CompactDescription({
     >
       {text && (
         <>
-          {locale === 'en' && (
+          {locale === 'en' && !descriptionIsTranslated && (
             <span
               data-german-desc-hint="true"
               class="inline-block mb-0.5 text-[10px] font-medium text-wcsNavy-500 dark:text-slate-400 italic"
@@ -730,6 +732,7 @@ export function EventCard({
             hotelUrl={event.hotelUrl}
             highlight={event.highlight}
             detailPath={detailPath}
+            descriptionIsTranslated={event.beschreibungTranslated}
           />
         )}
       </div>

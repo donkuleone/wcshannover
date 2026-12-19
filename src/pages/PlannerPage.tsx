@@ -18,6 +18,7 @@ import { trackUmamiEvent } from '../lib/analytics.ts';
 import { formatDateDe } from '../lib/events.ts';
 import { expandBoundedCoursesForList } from '../lib/filter.ts';
 import { getBcp47Locale, getCurrentLocale, getLocalizedRoute, t, type Locale } from '../lib/i18n.ts';
+import { applyEventTranslation, loadTranslationsForLocale } from '../lib/translations.ts';
 import {
   DEFAULT_PLANNER_FILTER,
   buildPlannerFilterSearch,
@@ -127,14 +128,24 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
   useEffect(() => {
     let active = true;
     setLoading(true);
-    fetch('/data/events.json')
-      .then((res) => {
+    Promise.all([
+      fetch('/data/events.json').then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json() as Promise<EventsPayload>;
-      })
-      .then((data) => {
+      }),
+      loadTranslationsForLocale(locale),
+    ])
+      .then(([data, translations]) => {
         if (!active) return;
-        setPayload(data);
+        const hasTranslations = translations && Object.keys(translations).length > 0;
+        const nextPayload =
+          locale === 'en' && hasTranslations
+            ? {
+                ...data,
+                events: data.events.map((ev) => applyEventTranslation(ev, translations[ev.id]).event),
+              }
+            : data;
+        setPayload(nextPayload);
         setLoading(false);
       })
       .catch((err: unknown) => {

@@ -139,6 +139,11 @@ export async function onRequestDelete(context: PagesFunctionContext): Promise<Re
     if (deleted === 0) {
       return jsonResponse({ ok: false, error: `Event "${id}" nicht gefunden.` }, 404, corsHeaders);
     }
+    try {
+      await db.prepare('DELETE FROM event_translations WHERE event_id = ?;').bind(id).run();
+    } catch {
+      // Tabelle event_translations existiert ggf. vor Migration noch nicht
+    }
     return jsonResponse({ ok: true, id, deleted }, 200, corsHeaders, 'no-store');
   } catch (err) {
     return jsonResponse(

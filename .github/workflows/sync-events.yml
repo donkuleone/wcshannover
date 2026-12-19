@@ -24,6 +24,21 @@ jobs:
         with:
           node-version: 22
 
+      - name: Translate new or changed events in D1 (DE -> EN)
+        continue-on-error: true
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "ℹ GEMINI_API_KEY nicht gesetzt – Übersetzungsschritt übersprungen."
+            exit 0
+          fi
+          node scripts/translate-d1.mjs --batch-size 10
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_D1_DATABASE_ID: ${{ secrets.CLOUDFLARE_D1_DATABASE_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ secrets.GEMINI_MODEL || vars.GEMINI_MODEL }}
+
       - name: Export events from Cloudflare D1
         id: sync_events
         run: node scripts/export-d1.mjs --archive-past --report-out /tmp/sync-report.json --commit-msg-out /tmp/sync-commit-msg.txt
@@ -45,15 +60,15 @@ jobs:
             echo "playlist_changed=true" >> "$GITHUB_OUTPUT"
           fi
 
-          if git diff --quiet public/data/events.json public/data/stats-history.json public/data/playlist.json public/sitemap.xml; then
+          if git diff --quiet public/data/events.json public/data/translations-en.json public/data/stats-history.json public/data/playlist.json public/sitemap.xml; then
             echo "pushed=false" >> "$GITHUB_OUTPUT"
-            echo "Keine Änderungen an Event-Daten, Statistik-Historie, Playlist oder Sitemap."
+            echo "Keine Änderungen an Event-Daten, Übersetzungen, Statistik-Historie, Playlist oder Sitemap."
             exit 0
           fi
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/data/events.json public/data/stats-history.json public/data/playlist.json public/sitemap.xml
+          git add public/data/events.json public/data/translations-en.json public/data/stats-history.json public/data/playlist.json public/sitemap.xml
 
           if [ -s /tmp/sync-commit-msg.txt ]; then
             if ! git diff --cached --quiet public/data/playlist.json && git diff --cached --quiet public/data/events.json; then

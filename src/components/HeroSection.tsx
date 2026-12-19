@@ -331,7 +331,7 @@ export function HeroSection({
                   class={
                     ACTIVE_BRAND.id === 'sugarpush'
                       ? 'text-xs sm:text-sm font-bold tracking-wide text-wcsPink-600 dark:text-wcsPink-400'
-                      : 'text-xs font-bold uppercase tracking-widest text-wcsPink-600 dark:text-wcsPink-400'
+                      : 'text-xs font-bold tracking-wide text-wcsPink-600 dark:text-wcsPink-400'
                   }
                 >
                   {getLocalizedClaim(locale)}

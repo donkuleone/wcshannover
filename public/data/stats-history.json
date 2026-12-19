@@ -1,830 +1,833 @@
 {
-  "schemaVersion": 1,
-  "updatedAt": "2026-12-19T05:04:35.396Z",
-  "snapshots": [
-    {
-      "date": "2026-12-14",
-      "totals": {
-        "total": 162,
-        "socials": 20,
-        "openWorkshopParties": 0,
-        "socialsTotal": 20,
-        "kurse": 55,
-        "workshops": 17,
-        "festivals": 3,
-        "sonstiges": 2,
-        "proEvents": 0,
-        "wsdcEvents": 65,
-        "recurring": 18
+  "changed": false,
+  "payload": {
+    "schemaVersion": 1,
+    "updatedAt": "2026-12-19T05:04:35.396Z",
+    "snapshots": [
+      {
+        "date": "2026-12-14",
+        "totals": {
+          "total": 162,
+          "socials": 20,
+          "openWorkshopParties": 0,
+          "socialsTotal": 20,
+          "kurse": 55,
+          "workshops": 17,
+          "festivals": 3,
+          "sonstiges": 2,
+          "proEvents": 0,
+          "wsdcEvents": 65,
+          "recurring": 18
+        },
+        "scopes": {
+          "regionalHannover": 97,
+          "overregionalDe": 0,
+          "dach": 114,
+          "europe": 162,
+          "globalNonEurope": 0
+        },
+        "coverage": {
+          "countries": 18,
+          "cities": 63,
+          "euWithSocials": 1,
+          "euNoSocials": 17,
+          "euLowSocials": 0,
+          "euMissing": 10
+        },
+        "quality": {
+          "missingCoords": 0,
+          "cityFallbackCoords": 86,
+          "missingDescription": 0,
+          "missingLinks": 0,
+          "manualStatus": 0
+        },
+        "byCountry": {
+          "AT": [
+            3,
+            0
+          ],
+          "BE": [
+            1,
+            0
+          ],
+          "BG": [
+            1,
+            0
+          ],
+          "CH": [
+            1,
+            0
+          ],
+          "CZ": [
+            2,
+            0
+          ],
+          "DE": [
+            110,
+            20
+          ],
+          "ES": [
+            2,
+            0
+          ],
+          "FI": [
+            1,
+            0
+          ],
+          "FR": [
+            12,
+            0
+          ],
+          "GB": [
+            6,
+            0
+          ],
+          "HU": [
+            3,
+            0
+          ],
+          "IT": [
+            3,
+            0
+          ],
+          "NL": [
+            2,
+            0
+          ],
+          "NO": [
+            3,
+            0
+          ],
+          "PL": [
+            4,
+            0
+          ],
+          "PT": [
+            1,
+            0
+          ],
+          "SE": [
+            6,
+            0
+          ],
+          "SI": [
+            1,
+            0
+          ]
+        }
       },
-      "scopes": {
-        "regionalHannover": 97,
-        "overregionalDe": 0,
-        "dach": 114,
-        "europe": 162,
-        "globalNonEurope": 0
+      {
+        "date": "2026-12-15",
+        "totals": {
+          "total": 244,
+          "socials": 28,
+          "openWorkshopParties": 0,
+          "socialsTotal": 28,
+          "kurse": 101,
+          "workshops": 28,
+          "festivals": 12,
+          "sonstiges": 2,
+          "proEvents": 0,
+          "wsdcEvents": 73,
+          "recurring": 18
+        },
+        "scopes": {
+          "regionalHannover": 154,
+          "overregionalDe": 17,
+          "dach": 190,
+          "europe": 244,
+          "globalNonEurope": 0
+        },
+        "coverage": {
+          "countries": 19,
+          "cities": 78,
+          "euWithSocials": 1,
+          "euNoSocials": 18,
+          "euLowSocials": 0,
+          "euMissing": 9
+        },
+        "quality": {
+          "missingCoords": 2,
+          "cityFallbackCoords": 41,
+          "missingDescription": 0,
+          "missingLinks": 0,
+          "manualStatus": 0
+        },
+        "byCountry": {
+          "AT": [
+            3,
+            0
+          ],
+          "BE": [
+            2,
+            0
+          ],
+          "BG": [
+            1,
+            0
+          ],
+          "CH": [
+            2,
+            0
+          ],
+          "CZ": [
+            2,
+            0
+          ],
+          "DE": [
+            185,
+            28
+          ],
+          "ES": [
+            2,
+            0
+          ],
+          "FI": [
+            2,
+            0
+          ],
+          "FR": [
+            12,
+            0
+          ],
+          "GB": [
+            7,
+            0
+          ],
+          "HU": [
+            4,
+            0
+          ],
+          "IE": [
+            1,
+            0
+          ],
+          "IT": [
+            3,
+            0
+          ],
+          "NL": [
+            2,
+            0
+          ],
+          "NO": [
+            3,
+            0
+          ],
+          "PL": [
+            4,
+            0
+          ],
+          "PT": [
+            1,
+            0
+          ],
+          "SE": [
+            7,
+            0
+          ],
+          "SI": [
+            1,
+            0
+          ]
+        }
       },
-      "coverage": {
-        "countries": 18,
-        "cities": 63,
-        "euWithSocials": 1,
-        "euNoSocials": 17,
-        "euLowSocials": 0,
-        "euMissing": 10
+      {
+        "date": "2026-12-16",
+        "totals": {
+          "total": 253,
+          "socials": 34,
+          "openWorkshopParties": 1,
+          "socialsTotal": 35,
+          "kurse": 103,
+          "workshops": 22,
+          "festivals": 17,
+          "sonstiges": 2,
+          "proEvents": 30,
+          "wsdcEvents": 75,
+          "recurring": 37
+        },
+        "scopes": {
+          "regionalHannover": 156,
+          "overregionalDe": 22,
+          "dach": 199,
+          "europe": 253,
+          "globalNonEurope": 0
+        },
+        "coverage": {
+          "countries": 19,
+          "cities": 81,
+          "euWithSocials": 1,
+          "euNoSocials": 18,
+          "euLowSocials": 0,
+          "euMissing": 9
+        },
+        "quality": {
+          "missingCoords": 2,
+          "cityFallbackCoords": 71,
+          "missingDescription": 0,
+          "missingLinks": 0,
+          "manualStatus": 2
+        },
+        "byCountry": {
+          "AT": [
+            3,
+            0
+          ],
+          "BE": [
+            2,
+            0
+          ],
+          "BG": [
+            1,
+            0
+          ],
+          "CH": [
+            2,
+            0
+          ],
+          "CZ": [
+            2,
+            0
+          ],
+          "DE": [
+            194,
+            35
+          ],
+          "ES": [
+            2,
+            0
+          ],
+          "FI": [
+            2,
+            0
+          ],
+          "FR": [
+            12,
+            0
+          ],
+          "GB": [
+            7,
+            0
+          ],
+          "HU": [
+            4,
+            0
+          ],
+          "IE": [
+            1,
+            0
+          ],
+          "IT": [
+            3,
+            0
+          ],
+          "NL": [
+            2,
+            0
+          ],
+          "NO": [
+            3,
+            0
+          ],
+          "PL": [
+            4,
+            0
+          ],
+          "PT": [
+            1,
+            0
+          ],
+          "SE": [
+            7,
+            0
+          ],
+          "SI": [
+            1,
+            0
+          ]
+        }
       },
-      "quality": {
-        "missingCoords": 0,
-        "cityFallbackCoords": 86,
-        "missingDescription": 0,
-        "missingLinks": 0,
-        "manualStatus": 0
+      {
+        "date": "2026-12-17",
+        "totals": {
+          "total": 367,
+          "socials": 62,
+          "openWorkshopParties": 1,
+          "socialsTotal": 63,
+          "kurse": 104,
+          "workshops": 22,
+          "festivals": 17,
+          "sonstiges": 2,
+          "proEvents": 30,
+          "wsdcEvents": 160,
+          "recurring": 82
+        },
+        "scopes": {
+          "regionalHannover": 157,
+          "overregionalDe": 31,
+          "dach": 221,
+          "europe": 282,
+          "globalNonEurope": 85
+        },
+        "coverage": {
+          "countries": 28,
+          "cities": 163,
+          "euWithSocials": 4,
+          "euNoSocials": 15,
+          "euLowSocials": 0,
+          "euMissing": 9
+        },
+        "quality": {
+          "missingCoords": 28,
+          "cityFallbackCoords": 75,
+          "missingDescription": 0,
+          "missingLinks": 0,
+          "manualStatus": 2
+        },
+        "byCountry": {
+          "AT": [
+            6,
+            3
+          ],
+          "AU": [
+            4,
+            0
+          ],
+          "BE": [
+            2,
+            0
+          ],
+          "BG": [
+            1,
+            0
+          ],
+          "BR": [
+            1,
+            0
+          ],
+          "CA": [
+            6,
+            0
+          ],
+          "CH": [
+            11,
+            9
+          ],
+          "CZ": [
+            2,
+            0
+          ],
+          "DE": [
+            204,
+            44
+          ],
+          "ES": [
+            2,
+            0
+          ],
+          "FI": [
+            2,
+            0
+          ],
+          "FR": [
+            12,
+            0
+          ],
+          "GB": [
+            7,
+            0
+          ],
+          "HU": [
+            4,
+            0
+          ],
+          "IE": [
+            1,
+            0
+          ],
+          "IT": [
+            3,
+            0
+          ],
+          "KR": [
+            1,
+            0
+          ],
+          "MY": [
+            1,
+            0
+          ],
+          "NL": [
+            9,
+            7
+          ],
+          "NO": [
+            3,
+            0
+          ],
+          "NZ": [
+            1,
+            0
+          ],
+          "PL": [
+            4,
+            0
+          ],
+          "PT": [
+            1,
+            0
+          ],
+          "RU": [
+            3,
+            0
+          ],
+          "SE": [
+            7,
+            0
+          ],
+          "SG": [
+            2,
+            0
+          ],
+          "SI": [
+            1,
+            0
+          ],
+          "US": [
+            66,
+            0
+          ]
+        }
       },
-      "byCountry": {
-        "AT": [
-          3,
-          0
-        ],
-        "BE": [
-          1,
-          0
-        ],
-        "BG": [
-          1,
-          0
-        ],
-        "CH": [
-          1,
-          0
-        ],
-        "CZ": [
-          2,
-          0
-        ],
-        "DE": [
-          110,
-          20
-        ],
-        "ES": [
-          2,
-          0
-        ],
-        "FI": [
-          1,
-          0
-        ],
-        "FR": [
-          12,
-          0
-        ],
-        "GB": [
-          6,
-          0
-        ],
-        "HU": [
-          3,
-          0
-        ],
-        "IT": [
-          3,
-          0
-        ],
-        "NL": [
-          2,
-          0
-        ],
-        "NO": [
-          3,
-          0
-        ],
-        "PL": [
-          4,
-          0
-        ],
-        "PT": [
-          1,
-          0
-        ],
-        "SE": [
-          6,
-          0
-        ],
-        "SI": [
-          1,
-          0
-        ]
+      {
+        "date": "2026-12-18",
+        "totals": {
+          "total": 531,
+          "socials": 226,
+          "openWorkshopParties": 8,
+          "socialsTotal": 234,
+          "kurse": 103,
+          "workshops": 22,
+          "festivals": 17,
+          "sonstiges": 2,
+          "proEvents": 30,
+          "wsdcEvents": 161,
+          "recurring": 150
+        },
+        "scopes": {
+          "regionalHannover": 156,
+          "overregionalDe": 73,
+          "dach": 291,
+          "europe": 445,
+          "globalNonEurope": 86
+        },
+        "coverage": {
+          "countries": 31,
+          "cities": 208,
+          "euWithSocials": 21,
+          "euNoSocials": 1,
+          "euLowSocials": 3,
+          "euMissing": 6
+        },
+        "quality": {
+          "missingCoords": 37,
+          "cityFallbackCoords": 81,
+          "missingDescription": 0,
+          "missingLinks": 0,
+          "manualStatus": 2
+        },
+        "byCountry": {
+          "AT": [
+            10,
+            7
+          ],
+          "AU": [
+            4,
+            0
+          ],
+          "BE": [
+            9,
+            7
+          ],
+          "BG": [
+            3,
+            2
+          ],
+          "BR": [
+            1,
+            0
+          ],
+          "CA": [
+            7,
+            0
+          ],
+          "CH": [
+            36,
+            34
+          ],
+          "CZ": [
+            7,
+            5
+          ],
+          "DE": [
+            245,
+            93
+          ],
+          "DK": [
+            2,
+            2
+          ],
+          "ES": [
+            10,
+            8
+          ],
+          "FI": [
+            5,
+            3
+          ],
+          "FR": [
+            19,
+            7
+          ],
+          "GB": [
+            12,
+            5
+          ],
+          "HU": [
+            10,
+            6
+          ],
+          "IE": [
+            1,
+            0
+          ],
+          "IT": [
+            7,
+            4
+          ],
+          "KR": [
+            1,
+            0
+          ],
+          "LU": [
+            2,
+            2
+          ],
+          "MY": [
+            1,
+            0
+          ],
+          "NL": [
+            23,
+            21
+          ],
+          "NO": [
+            8,
+            5
+          ],
+          "NZ": [
+            1,
+            0
+          ],
+          "PL": [
+            11,
+            7
+          ],
+          "PT": [
+            5,
+            4
+          ],
+          "RO": [
+            3,
+            3
+          ],
+          "RU": [
+            3,
+            0
+          ],
+          "SE": [
+            11,
+            4
+          ],
+          "SG": [
+            2,
+            0
+          ],
+          "SI": [
+            6,
+            5
+          ],
+          "US": [
+            66,
+            0
+          ]
+        }
+      },
+      {
+        "date": "2026-12-19",
+        "totals": {
+          "total": 539,
+          "socials": 235,
+          "openWorkshopParties": 8,
+          "socialsTotal": 243,
+          "kurse": 102,
+          "workshops": 22,
+          "festivals": 17,
+          "sonstiges": 2,
+          "proEvents": 30,
+          "wsdcEvents": 161,
+          "recurring": 154
+        },
+        "scopes": {
+          "regionalHannover": 155,
+          "overregionalDe": 73,
+          "dach": 289,
+          "europe": 453,
+          "globalNonEurope": 86
+        },
+        "coverage": {
+          "countries": 31,
+          "cities": 211,
+          "euWithSocials": 21,
+          "euNoSocials": 1,
+          "euLowSocials": 2,
+          "euMissing": 6
+        },
+        "quality": {
+          "missingCoords": 38,
+          "cityFallbackCoords": 84,
+          "missingDescription": 0,
+          "missingLinks": 0,
+          "manualStatus": 2
+        },
+        "byCountry": {
+          "AT": [
+            9,
+            6
+          ],
+          "AU": [
+            4,
+            0
+          ],
+          "BE": [
+            9,
+            7
+          ],
+          "BG": [
+            3,
+            2
+          ],
+          "BR": [
+            1,
+            0
+          ],
+          "CA": [
+            7,
+            0
+          ],
+          "CH": [
+            36,
+            34
+          ],
+          "CZ": [
+            7,
+            5
+          ],
+          "DE": [
+            244,
+            93
+          ],
+          "DK": [
+            3,
+            3
+          ],
+          "ES": [
+            10,
+            8
+          ],
+          "FI": [
+            5,
+            3
+          ],
+          "FR": [
+            19,
+            7
+          ],
+          "GB": [
+            11,
+            4
+          ],
+          "HU": [
+            13,
+            9
+          ],
+          "IE": [
+            1,
+            0
+          ],
+          "IT": [
+            7,
+            4
+          ],
+          "KR": [
+            1,
+            0
+          ],
+          "LU": [
+            2,
+            2
+          ],
+          "MY": [
+            1,
+            0
+          ],
+          "NL": [
+            23,
+            21
+          ],
+          "NO": [
+            11,
+            8
+          ],
+          "NZ": [
+            1,
+            0
+          ],
+          "PL": [
+            14,
+            10
+          ],
+          "PT": [
+            5,
+            4
+          ],
+          "RO": [
+            3,
+            3
+          ],
+          "RU": [
+            3,
+            0
+          ],
+          "SE": [
+            12,
+            5
+          ],
+          "SG": [
+            2,
+            0
+          ],
+          "SI": [
+            6,
+            5
+          ],
+          "US": [
+            66,
+            0
+          ]
+        }
       }
-    },
-    {
-      "date": "2026-12-15",
-      "totals": {
-        "total": 244,
-        "socials": 28,
-        "openWorkshopParties": 0,
-        "socialsTotal": 28,
-        "kurse": 101,
-        "workshops": 28,
-        "festivals": 12,
-        "sonstiges": 2,
-        "proEvents": 0,
-        "wsdcEvents": 73,
-        "recurring": 18
-      },
-      "scopes": {
-        "regionalHannover": 154,
-        "overregionalDe": 17,
-        "dach": 190,
-        "europe": 244,
-        "globalNonEurope": 0
-      },
-      "coverage": {
-        "countries": 19,
-        "cities": 78,
-        "euWithSocials": 1,
-        "euNoSocials": 18,
-        "euLowSocials": 0,
-        "euMissing": 9
-      },
-      "quality": {
-        "missingCoords": 2,
-        "cityFallbackCoords": 41,
-        "missingDescription": 0,
-        "missingLinks": 0,
-        "manualStatus": 0
-      },
-      "byCountry": {
-        "AT": [
-          3,
-          0
-        ],
-        "BE": [
-          2,
-          0
-        ],
-        "BG": [
-          1,
-          0
-        ],
-        "CH": [
-          2,
-          0
-        ],
-        "CZ": [
-          2,
-          0
-        ],
-        "DE": [
-          185,
-          28
-        ],
-        "ES": [
-          2,
-          0
-        ],
-        "FI": [
-          2,
-          0
-        ],
-        "FR": [
-          12,
-          0
-        ],
-        "GB": [
-          7,
-          0
-        ],
-        "HU": [
-          4,
-          0
-        ],
-        "IE": [
-          1,
-          0
-        ],
-        "IT": [
-          3,
-          0
-        ],
-        "NL": [
-          2,
-          0
-        ],
-        "NO": [
-          3,
-          0
-        ],
-        "PL": [
-          4,
-          0
-        ],
-        "PT": [
-          1,
-          0
-        ],
-        "SE": [
-          7,
-          0
-        ],
-        "SI": [
-          1,
-          0
-        ]
-      }
-    },
-    {
-      "date": "2026-12-16",
-      "totals": {
-        "total": 253,
-        "socials": 34,
-        "openWorkshopParties": 1,
-        "socialsTotal": 35,
-        "kurse": 103,
-        "workshops": 22,
-        "festivals": 17,
-        "sonstiges": 2,
-        "proEvents": 30,
-        "wsdcEvents": 75,
-        "recurring": 37
-      },
-      "scopes": {
-        "regionalHannover": 156,
-        "overregionalDe": 22,
-        "dach": 199,
-        "europe": 253,
-        "globalNonEurope": 0
-      },
-      "coverage": {
-        "countries": 19,
-        "cities": 81,
-        "euWithSocials": 1,
-        "euNoSocials": 18,
-        "euLowSocials": 0,
-        "euMissing": 9
-      },
-      "quality": {
-        "missingCoords": 2,
-        "cityFallbackCoords": 71,
-        "missingDescription": 0,
-        "missingLinks": 0,
-        "manualStatus": 2
-      },
-      "byCountry": {
-        "AT": [
-          3,
-          0
-        ],
-        "BE": [
-          2,
-          0
-        ],
-        "BG": [
-          1,
-          0
-        ],
-        "CH": [
-          2,
-          0
-        ],
-        "CZ": [
-          2,
-          0
-        ],
-        "DE": [
-          194,
-          35
-        ],
-        "ES": [
-          2,
-          0
-        ],
-        "FI": [
-          2,
-          0
-        ],
-        "FR": [
-          12,
-          0
-        ],
-        "GB": [
-          7,
-          0
-        ],
-        "HU": [
-          4,
-          0
-        ],
-        "IE": [
-          1,
-          0
-        ],
-        "IT": [
-          3,
-          0
-        ],
-        "NL": [
-          2,
-          0
-        ],
-        "NO": [
-          3,
-          0
-        ],
-        "PL": [
-          4,
-          0
-        ],
-        "PT": [
-          1,
-          0
-        ],
-        "SE": [
-          7,
-          0
-        ],
-        "SI": [
-          1,
-          0
-        ]
-      }
-    },
-    {
-      "date": "2026-12-17",
-      "totals": {
-        "total": 367,
-        "socials": 62,
-        "openWorkshopParties": 1,
-        "socialsTotal": 63,
-        "kurse": 104,
-        "workshops": 22,
-        "festivals": 17,
-        "sonstiges": 2,
-        "proEvents": 30,
-        "wsdcEvents": 160,
-        "recurring": 82
-      },
-      "scopes": {
-        "regionalHannover": 157,
-        "overregionalDe": 31,
-        "dach": 221,
-        "europe": 282,
-        "globalNonEurope": 85
-      },
-      "coverage": {
-        "countries": 28,
-        "cities": 163,
-        "euWithSocials": 4,
-        "euNoSocials": 15,
-        "euLowSocials": 0,
-        "euMissing": 9
-      },
-      "quality": {
-        "missingCoords": 28,
-        "cityFallbackCoords": 75,
-        "missingDescription": 0,
-        "missingLinks": 0,
-        "manualStatus": 2
-      },
-      "byCountry": {
-        "AT": [
-          6,
-          3
-        ],
-        "AU": [
-          4,
-          0
-        ],
-        "BE": [
-          2,
-          0
-        ],
-        "BG": [
-          1,
-          0
-        ],
-        "BR": [
-          1,
-          0
-        ],
-        "CA": [
-          6,
-          0
-        ],
-        "CH": [
-          11,
-          9
-        ],
-        "CZ": [
-          2,
-          0
-        ],
-        "DE": [
-          204,
-          44
-        ],
-        "ES": [
-          2,
-          0
-        ],
-        "FI": [
-          2,
-          0
-        ],
-        "FR": [
-          12,
-          0
-        ],
-        "GB": [
-          7,
-          0
-        ],
-        "HU": [
-          4,
-          0
-        ],
-        "IE": [
-          1,
-          0
-        ],
-        "IT": [
-          3,
-          0
-        ],
-        "KR": [
-          1,
-          0
-        ],
-        "MY": [
-          1,
-          0
-        ],
-        "NL": [
-          9,
-          7
-        ],
-        "NO": [
-          3,
-          0
-        ],
-        "NZ": [
-          1,
-          0
-        ],
-        "PL": [
-          4,
-          0
-        ],
-        "PT": [
-          1,
-          0
-        ],
-        "RU": [
-          3,
-          0
-        ],
-        "SE": [
-          7,
-          0
-        ],
-        "SG": [
-          2,
-          0
-        ],
-        "SI": [
-          1,
-          0
-        ],
-        "US": [
-          66,
-          0
-        ]
-      }
-    },
-    {
-      "date": "2026-12-18",
-      "totals": {
-        "total": 531,
-        "socials": 226,
-        "openWorkshopParties": 8,
-        "socialsTotal": 234,
-        "kurse": 103,
-        "workshops": 22,
-        "festivals": 17,
-        "sonstiges": 2,
-        "proEvents": 30,
-        "wsdcEvents": 161,
-        "recurring": 150
-      },
-      "scopes": {
-        "regionalHannover": 156,
-        "overregionalDe": 73,
-        "dach": 291,
-        "europe": 445,
-        "globalNonEurope": 86
-      },
-      "coverage": {
-        "countries": 31,
-        "cities": 208,
-        "euWithSocials": 21,
-        "euNoSocials": 1,
-        "euLowSocials": 3,
-        "euMissing": 6
-      },
-      "quality": {
-        "missingCoords": 37,
-        "cityFallbackCoords": 81,
-        "missingDescription": 0,
-        "missingLinks": 0,
-        "manualStatus": 2
-      },
-      "byCountry": {
-        "AT": [
-          10,
-          7
-        ],
-        "AU": [
-          4,
-          0
-        ],
-        "BE": [
-          9,
-          7
-        ],
-        "BG": [
-          3,
-          2
-        ],
-        "BR": [
-          1,
-          0
-        ],
-        "CA": [
-          7,
-          0
-        ],
-        "CH": [
-          36,
-          34
-        ],
-        "CZ": [
-          7,
-          5
-        ],
-        "DE": [
-          245,
-          93
-        ],
-        "DK": [
-          2,
-          2
-        ],
-        "ES": [
-          10,
-          8
-        ],
-        "FI": [
-          5,
-          3
-        ],
-        "FR": [
-          19,
-          7
-        ],
-        "GB": [
-          12,
-          5
-        ],
-        "HU": [
-          10,
-          6
-        ],
-        "IE": [
-          1,
-          0
-        ],
-        "IT": [
-          7,
-          4
-        ],
-        "KR": [
-          1,
-          0
-        ],
-        "LU": [
-          2,
-          2
-        ],
-        "MY": [
-          1,
-          0
-        ],
-        "NL": [
-          23,
-          21
-        ],
-        "NO": [
-          8,
-          5
-        ],
-        "NZ": [
-          1,
-          0
-        ],
-        "PL": [
-          11,
-          7
-        ],
-        "PT": [
-          5,
-          4
-        ],
-        "RO": [
-          3,
-          3
-        ],
-        "RU": [
-          3,
-          0
-        ],
-        "SE": [
-          11,
-          4
-        ],
-        "SG": [
-          2,
-          0
-        ],
-        "SI": [
-          6,
-          5
-        ],
-        "US": [
-          66,
-          0
-        ]
-      }
-    },
-    {
-      "date": "2026-12-19",
-      "totals": {
-        "total": 539,
-        "socials": 235,
-        "openWorkshopParties": 8,
-        "socialsTotal": 243,
-        "kurse": 102,
-        "workshops": 22,
-        "festivals": 17,
-        "sonstiges": 2,
-        "proEvents": 30,
-        "wsdcEvents": 161,
-        "recurring": 154
-      },
-      "scopes": {
-        "regionalHannover": 155,
-        "overregionalDe": 73,
-        "dach": 289,
-        "europe": 453,
-        "globalNonEurope": 86
-      },
-      "coverage": {
-        "countries": 31,
-        "cities": 211,
-        "euWithSocials": 21,
-        "euNoSocials": 1,
-        "euLowSocials": 2,
-        "euMissing": 6
-      },
-      "quality": {
-        "missingCoords": 38,
-        "cityFallbackCoords": 84,
-        "missingDescription": 0,
-        "missingLinks": 0,
-        "manualStatus": 2
-      },
-      "byCountry": {
-        "AT": [
-          9,
-          6
-        ],
-        "AU": [
-          4,
-          0
-        ],
-        "BE": [
-          9,
-          7
-        ],
-        "BG": [
-          3,
-          2
-        ],
-        "BR": [
-          1,
-          0
-        ],
-        "CA": [
-          7,
-          0
-        ],
-        "CH": [
-          36,
-          34
-        ],
-        "CZ": [
-          7,
-          5
-        ],
-        "DE": [
-          244,
-          93
-        ],
-        "DK": [
-          3,
-          3
-        ],
-        "ES": [
-          10,
-          8
-        ],
-        "FI": [
-          5,
-          3
-        ],
-        "FR": [
-          19,
-          7
-        ],
-        "GB": [
-          11,
-          4
-        ],
-        "HU": [
-          13,
-          9
-        ],
-        "IE": [
-          1,
-          0
-        ],
-        "IT": [
-          7,
-          4
-        ],
-        "KR": [
-          1,
-          0
-        ],
-        "LU": [
-          2,
-          2
-        ],
-        "MY": [
-          1,
-          0
-        ],
-        "NL": [
-          23,
-          21
-        ],
-        "NO": [
-          11,
-          8
-        ],
-        "NZ": [
-          1,
-          0
-        ],
-        "PL": [
-          14,
-          10
-        ],
-        "PT": [
-          5,
-          4
-        ],
-        "RO": [
-          3,
-          3
-        ],
-        "RU": [
-          3,
-          0
-        ],
-        "SE": [
-          12,
-          5
-        ],
-        "SG": [
-          2,
-          0
-        ],
-        "SI": [
-          6,
-          5
-        ],
-        "US": [
-          66,
-          0
-        ]
-      }
-    }
-  ]
+    ]
+  }
 }

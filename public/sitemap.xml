@@ -127,6 +127,24 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/melden/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.wcs-hannover.de/melden/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.wcs-hannover.de/en/submit/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.wcs-hannover.de/melden/" />
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/en/submit/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.wcs-hannover.de/melden/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.wcs-hannover.de/en/submit/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.wcs-hannover.de/melden/" />
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/veranstalter/</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>

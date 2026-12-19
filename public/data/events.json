@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-19T05:04:35.396Z",
+  "generatedAt": "2026-12-19T10:18:40.752Z",
   "todayIso": "2026-12-19",
   "count": 539,
   "regionalCount": 378,
@@ -688,7 +688,8 @@
       "anmeldung": "",
       "wiederholung": "",
       "lat": null,
-      "lng": null
+      "lng": null,
+      "coordSource": ""
     },
     {
       "status": "aktiv",
@@ -1082,7 +1083,8 @@
       "anmeldung": "",
       "wiederholung": "",
       "lat": null,
-      "lng": null
+      "lng": null,
+      "coordSource": ""
     },
     {
       "status": "aktiv",
@@ -1335,7 +1337,8 @@
       "anmeldung": "",
       "wiederholung": "",
       "lat": null,
-      "lng": null
+      "lng": null,
+      "coordSource": ""
     },
     {
       "status": "aktiv",
@@ -1903,7 +1906,8 @@
       "anmeldung": "",
       "wiederholung": "",
       "lat": null,
-      "lng": null
+      "lng": null,
+      "coordSource": ""
     },
     {
       "status": "aktiv",
@@ -3452,7 +3456,8 @@
       "anmeldung": "",
       "wiederholung": "",
       "lat": null,
-      "lng": null
+      "lng": null,
+      "coordSource": ""
     },
     {
       "status": "aktiv",
@@ -3911,7 +3916,8 @@
       "anmeldung": "",
       "wiederholung": "",
       "lat": null,
-      "lng": null
+      "lng": null,
+      "coordSource": ""
     },
     {
       "status": "aktiv",
@@ -4580,7 +4586,8 @@
       "anmeldung": "",
       "wiederholung": "",
       "lat": null,
-      "lng": null
+      "lng": null,
+      "coordSource": ""
     },
     {
       "status": "aktiv",
@@ -5239,7 +5246,8 @@
       "anmeldung": "",
       "wiederholung": "Jeden 1. Freitag im Monat",
       "lat": null,
-      "lng": null
+      "lng": null,
+      "coordSource": ""
     },
     {
       "status": "aktiv",
@@ -6394,7 +6402,8 @@
       "anmeldung": "",
       "wiederholung": "",
       "lat": null,
-      "lng": null
+      "lng": null,
+      "coordSource": ""
     },
     {
       "status": "aktiv",
@@ -6509,7 +6518,8 @@
       "anmeldung": "",
       "wiederholung": "",
       "lat": null,
-      "lng": null
+      "lng": null,
+      "coordSource": ""
     },
     {
       "status": "aktiv",
@@ -6877,7 +6887,8 @@
       "anmeldung": "",
       "wiederholung": "",
       "lat": null,
-      "lng": null
+      "lng": null,
+      "coordSource": ""
     },
     {
       "status": "aktiv",
@@ -6988,7 +6999,8 @@
       "anmeldung": "",
       "wiederholung": "",
       "lat": null,
-      "lng": null
+      "lng": null,
+      "coordSource": ""
     },
     {
       "status": "aktiv",
@@ -7128,7 +7140,8 @@
       "anmeldung": "",
       "wiederholung": "",
       "lat": null,
-      "lng": null
+      "lng": null,
+      "coordSource": ""
     },
     {
       "status": "aktiv",
@@ -7778,7 +7791,8 @@
       "anmeldung": "",
       "wiederholung": "",
       "lat": null,
-      "lng": null
+      "lng": null,
+      "coordSource": ""
     },
     {
       "status": "aktiv",
@@ -8622,7 +8636,8 @@
       "anmeldung": "https://detonationdance.com/register/",
       "wiederholung": "",
       "lat": null,
-      "lng": null
+      "lng": null,
+      "coordSource": ""
     },
     {
       "status": "aktiv",
@@ -8649,7 +8664,8 @@
       "anmeldung": "",
       "wiederholung": "",
       "lat": null,
-      "lng": null
+      "lng": null,
+      "coordSource": ""
     },
     {
       "status": "aktiv",
@@ -9012,7 +9028,8 @@
       "anmeldung": "",
       "wiederholung": "",
       "lat": null,
-      "lng": null
+      "lng": null,
+      "coordSource": ""
     },
     {
       "status": "aktiv",
@@ -9181,7 +9198,8 @@
       "anmeldung": "",
       "wiederholung": "",
       "lat": null,
-      "lng": null
+      "lng": null,
+      "coordSource": ""
     },
     {
       "status": "aktiv",
@@ -9355,7 +9373,8 @@
       "anmeldung": "",
       "wiederholung": "Dienstags",
       "lat": null,
-      "lng": null
+      "lng": null,
+      "coordSource": ""
     },
     {
       "status": "aktiv",
@@ -10148,7 +10167,8 @@
       "anmeldung": "",
       "wiederholung": "",
       "lat": null,
-      "lng": null
+      "lng": null,
+      "coordSource": ""
     },
     {
       "status": "aktiv",
@@ -10598,7 +10618,8 @@
       "anmeldung": "",
       "wiederholung": "",
       "lat": null,
-      "lng": null
+      "lng": null,
+      "coordSource": ""
     },
     {
       "status": "aktiv",
@@ -10768,7 +10789,8 @@
       "anmeldung": "",
       "wiederholung": "",
       "lat": null,
-      "lng": null
+      "lng": null,
+      "coordSource": ""
     },
     {
       "status": "aktiv",
@@ -10824,7 +10846,8 @@
       "anmeldung": "",
       "wiederholung": "",
       "lat": null,
-      "lng": null
+      "lng": null,
+      "coordSource": ""
     },
     {
       "status": "aktiv",
@@ -10852,7 +10875,8 @@
       "anmeldung": "",
       "wiederholung": "",
       "lat": null,
-      "lng": null
+      "lng": null,
+      "coordSource": ""
     },
     {
       "status": "aktiv",
@@ -10938,7 +10962,8 @@
       "anmeldung": "",
       "wiederholung": "",
       "lat": null,
-      "lng": null
+      "lng": null,
+      "coordSource": ""
     },
     {
       "status": "aktiv",
@@ -10993,7 +11018,8 @@
       "anmeldung": "",
       "wiederholung": "",
       "lat": null,
-      "lng": null
+      "lng": null,
+      "coordSource": ""
     },
     {
       "status": "aktiv",
@@ -11216,7 +11242,8 @@
       "anmeldung": "",
       "wiederholung": "",
       "lat": null,
-      "lng": null
+      "lng": null,
+      "coordSource": ""
     },
     {
       "status": "aktiv",
@@ -11244,7 +11271,8 @@
       "anmeldung": "",
       "wiederholung": "",
       "lat": null,
-      "lng": null
+      "lng": null,
+      "coordSource": ""
     },
     {
       "status": "aktiv",
@@ -11299,7 +11327,8 @@
       "anmeldung": "",
       "wiederholung": "",
       "lat": null,
-      "lng": null
+      "lng": null,
+      "coordSource": ""
     },
     {
       "status": "aktiv",
@@ -11437,7 +11466,8 @@
       "anmeldung": "",
       "wiederholung": "",
       "lat": null,
-      "lng": null
+      "lng": null,
+      "coordSource": ""
     },
     {
       "status": "aktiv",
@@ -11631,7 +11661,8 @@
       "anmeldung": "",
       "wiederholung": "",
       "lat": null,
-      "lng": null
+      "lng": null,
+      "coordSource": ""
     },
     {
       "status": "aktiv",
@@ -11860,7 +11891,8 @@
       "anmeldung": "",
       "wiederholung": "",
       "lat": null,
-      "lng": null
+      "lng": null,
+      "coordSource": ""
     },
     {
       "status": "aktiv",
@@ -12191,7 +12223,8 @@
       "anmeldung": "",
       "wiederholung": "",
       "lat": null,
-      "lng": null
+      "lng": null,
+      "coordSource": ""
     },
     {
       "status": "aktiv",
@@ -12218,7 +12251,8 @@
       "anmeldung": "",
       "wiederholung": "",
       "lat": null,
-      "lng": null
+      "lng": null,
+      "coordSource": ""
     },
     {
       "status": "aktiv",
@@ -12495,7 +12529,8 @@
       "anmeldung": "",
       "wiederholung": "",
       "lat": null,
-      "lng": null
+      "lng": null,
+      "coordSource": ""
     },
     {
       "status": "aktiv",
@@ -12661,7 +12696,8 @@
       "anmeldung": "",
       "wiederholung": "",
       "lat": null,
-      "lng": null
+      "lng": null,
+      "coordSource": ""
     },
     {
       "status": "aktiv",
@@ -12771,7 +12807,8 @@
       "anmeldung": "",
       "wiederholung": "",
       "lat": null,
-      "lng": null
+      "lng": null,
+      "coordSource": ""
     },
     {
       "status": "aktiv",
@@ -14046,7 +14083,8 @@
       "anmeldung": "https://www.dancefusion.com.pl/grafik/",
       "wiederholung": "Donnerstags",
       "lat": null,
-      "lng": null
+      "lng": null,
+      "coordSource": ""
     },
     {
       "status": "aktiv",

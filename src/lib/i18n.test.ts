@@ -144,7 +144,7 @@ describe('i18n core & route mapping', () => {
     expect(groups[0]?.items[0]?.countryName).toBe('Germany');
 
     expect(getCategoryLabel('kurs', 'en')).toBe('Class');
-    expect(getInklPartyLabel('offen', 'en')).toBe('♪ incl. open party');
+    expect(getInklPartyLabel('offen', 'en')).toBe('♪ Open social');
     expect(getRegistrationLinkLabel('https://example.com/register', 'en')).toBe('Register');
 
     const badge = classifyTicketStatus('Early Bird bis 15.02.2027', '2027-01-10', 'en');

@@ -636,12 +636,12 @@ export function getInklPartyLabel(
   locale: 'de' | 'en' = 'de',
 ): string {
   if (locale === 'en') {
-    if (inklParty === 'offen') return '♪ incl. open party';
+    if (inklParty === 'offen') return '♪ Open social';
     if (inklParty === 'teilnehmer') return '♪ incl. social';
     return '';
   }
-  if (inklParty === 'offen') return '♪ inkl. offener Party';
-  if (inklParty === 'teilnehmer') return '♪ inkl. Social';
+  if (inklParty === 'offen') return '♪ Offene Party';
+  if (inklParty === 'teilnehmer') return '♪ inkl. Party';
   return '';
 }
 
@@ -651,10 +651,10 @@ export function getInklPartyTooltip(
 ): string {
   if (locale === 'en') {
     if (inklParty === 'offen') {
-      return 'Open party during this event – accessible without a workshop pass.';
+      return 'Open social during this event – accessible without a workshop pass.';
     }
     if (inklParty === 'teilnehmer') {
-      return 'Social / party for event participants.';
+      return 'Social for event participants.';
     }
     return '';
   }
@@ -662,7 +662,7 @@ export function getInklPartyTooltip(
     return 'Offene Party im Rahmen dieser Veranstaltung – auch ohne Workshop-Ticket besuchbar.';
   }
   if (inklParty === 'teilnehmer') {
-    return 'Social / Party im Rahmen dieser Veranstaltung für Teilnehmende.';
+    return 'Party im Rahmen dieser Veranstaltung für Teilnehmende.';
   }
   return '';
 }

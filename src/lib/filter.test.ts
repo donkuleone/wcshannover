@@ -400,8 +400,8 @@ describe('urlState serialization & parsing', () => {
     expect(getParentEvent(linkedParty, list)?.id).toBe('ws-internal');
     expect(getParentEvent(pureParty, list)).toBeNull();
     expect(getChildEvents(internalWs, list).map((e) => e.id)).toEqual(['p-linked']);
-    expect(getInklPartyLabel('offen')).toBe('♪ inkl. offener Party');
-    expect(getInklPartyLabel('teilnehmer')).toBe('♪ inkl. Social');
+    expect(getInklPartyLabel('offen')).toBe('♪ Offene Party');
+    expect(getInklPartyLabel('teilnehmer')).toBe('♪ inkl. Party');
     expect(getInklPartyLabel('')).toBe('');
   });
 

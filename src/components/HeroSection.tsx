@@ -198,6 +198,18 @@ export function HeroSection({
 
   useEffect(() => {
     if (isSugarPush) return;
+    // Pill-Breiten ändern sich, sobald Webfonts (Inter/Plus Jakarta Sans) geladen sind -> neu messen
+    let cancelled = false;
+    document.fonts?.ready.then(() => {
+      if (!cancelled) setLayoutTick((t) => t + 1);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isSugarPush]);
+
+  useEffect(() => {
+    if (isSugarPush) return;
     const el = pillsRef.current;
     if (!el || typeof ResizeObserver === 'undefined') return;
     let lastWidth = el.clientWidth;

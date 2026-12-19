@@ -412,10 +412,16 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     const viewport = page.viewportSize();
     const isXl = Boolean(viewport && viewport.width >= 1280);
     const maxRows = isXl ? 5 : 3;
-    const rows = await pills.evaluate(
-      (el) => new Set(Array.from(el.children).filter((c) => (c as HTMLElement).offsetHeight > 0).map((c) => (c as HTMLElement).offsetTop)).size,
-    );
-    expect(rows).toBeLessThanOrEqual(maxRows);
+    // Layout der Pills stellt sich erst nach Hydration/Messung ein -> pollen statt einmalig messen
+    await expect
+      .poll(
+        () =>
+          pills.evaluate(
+            (el) => new Set(Array.from(el.children).filter((c) => (c as HTMLElement).offsetHeight > 0).map((c) => (c as HTMLElement).offsetTop)).size,
+          ),
+        { timeout: 5000 },
+      )
+      .toBeLessThanOrEqual(maxRows);
 
     const toggle = page.locator('#toggle-hero-cities-btn');
     if (await toggle.count()) {

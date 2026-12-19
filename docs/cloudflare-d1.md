@@ -1,41 +1,55 @@
-# Cloudflare D1 Hybrid-Setup (Google Sheet → D1 → Read-API)
+# Cloudflare D1 – Live-Architektur (D1 als Single Source of Truth + Read-Only Sheet-Spiegel)
 
-Dieser Branch (`feat/cloudflare-d1-hybrid`) bereitet die **Cloudflare-D1-Integration** im **Google-Sheet-Hybrid-Modell** vor:
+Seit **PR #11 (19.12.2026)** ist **Cloudflare D1 (`sugarpush-events`)** die alleinige *Single Source of Truth* für `wcs-hannover.de` und `sugarpush.dance`. Das Google Sheet (`Events`-Tab) dient als **automatischer Read-Only-Spiegel / Backup** (mit `warningOnly`-Schutz).
 
-* Das **Google Sheet** bleibt weiterhin eure gewohnte Oberfläche zur händischen Prüfung und Freigabe (`status = prüfen → aktiv`).
-* `scripts/sync-d1.mjs` spiegelt die fertig normalisierte `public/data/events.json` idempotent nach Cloudflare D1.
-* `functions/api/` stellt eine schlanke, lesende REST-API mit CORS für `https://www.wcs-hannover.de` und `https://sugarpush.dance` bereit – **ohne** API-Token im Browser.
-* Kosten: **0 €** im Cloudflare Workers Free Tier (5 GB Speicher, 5 Mio. Reads/Tag, 100k Writes/Tag, 100k Worker-Requests/Tag; hartes Limit statt Rechnung).
+```text
+Admin (/admin/) & Formulare (/api/submit) & 15 Automations (/api/admin/events)
+        │
+        ▼
+  Cloudflare D1 (sugarpush-events)  ◄── Single Source of Truth
+        │
+        ├──▶ scripts/export-d1.mjs (--archive-past)  ──▶ public/data/events.json, sitemap.xml, stats-history.json
+        │                                                └──▶ GitHub Pages (wcs-hannover.de) & Cloudflare Pages (sugarpush.dance)
+        └──▶ scripts/sync-d1-to-sheet.mjs            ──▶ Code.gs (sync_snapshot_from_d1) ──▶ Google Sheet (Read-Only Mirror)
+```
 
-## Enthalten in diesem Branch
+## Zentrale Dateien & Endpunkte
 
-| Datei | Zweck |
+| Datei / Endpunkt | Zweck |
 | :--- | :--- |
-| `db/schema.sql` | SQLite/D1-Schema (`events` + Indizes + `sync_meta`) |
-| `src/lib/d1.ts` | Mapping, SQL-Builder, Filter-Parser & CORS-Helper |
-| `src/lib/d1.test.ts` | Vitest-Unit-Tests für alle D1-Helper |
-| `scripts/sync-d1.mjs` | Idempotenter Sync aus `public/data/events.json` (`--dry-run`, `--sql-out`, HTTP-API) |
-| `functions/api/events.ts` | `GET /api/events` (Filter: `region`, `kategorie`, `country`/`land`, `wsdc`, `pro`, `q`, `limit`, `offset`) |
-| `functions/api/events/[id].ts` | `GET /api/events/:id` |
+| `db/schema.sql` | SQLite/D1-Schema (`events`, `submissions`, `whatsapp_requests`, `sync_log`, `sync_meta`) |
+| `src/lib/d1.ts` | Mapping (`events.json` ↔ D1), SQL-Builder, Filter-Parser & CORS-Helper |
+| `src/lib/d1Admin.ts` | Fail-Closed Auth (`Cf-Access-Jwt-Assertion` / `Authorization: Bearer $ADMIN_API_TOKEN`) & Validierung |
+| `src/lib/d1Mirror.ts` | Sichtbarkeit, Sortierung, Export-Normalisierung & 34-Spalten-Mapping (`A–AH`) für den Sheet-Mirror |
+| `scripts/export-d1.mjs` | Exportiert D1 → `public/data/events.json`, `sitemap.xml` & `stats-history.json` (inkl. `--archive-past`) |
+| `scripts/sync-d1-to-sheet.mjs` | Spiegelt D1-Zeilen in Chunks (100 Zeilen/Chunk, optional `--include-whatsapp`) via `Code.gs` ins Sheet |
+| `scripts/sync-d1.mjs` | Legacy-Skript aus der Hybrid-Phase (**nicht** mehr in `sync-events.yml` aktiv!) |
+| `functions/api/events.ts` | Öffentliche Read-API `GET /api/events` |
+| `functions/api/admin/events.ts` | Geschützte CRUD-API (`GET/POST/PUT/DELETE /api/admin/events`) |
 | `functions/api/health.ts` | `GET /api/health` (`eventCount` + `sync_meta`) |
-| `wrangler.toml.example` | Vorlage für das Cloudflare-Pages-D1-Binding `DB` (bei Bedarf als `wrangler.toml` mit echter UUID nutzen) |
-| `.github/workflows/sync-events.yml` | Optionaler Sync-Step (überspringt sauber, solange `CLOUDFLARE_D1_DATABASE_ID` nicht gesetzt ist) |
 
-## Einmalige Einrichtung bei Cloudflare (0 €)
+## Sicherheit & Cloudflare Zero Trust
 
-1. Im Cloudflare-Dashboard unter **Storage & Databases → D1** eine neue Datenbank anlegen (z. B. `sugarpush-events`).
-2. Sicherstellen, dass dein bestehendes `CLOUDFLARE_API_TOKEN` die Berechtigung **D1 → Edit** besitzt.
-3. Die neue `database_id` als GitHub Repository Secret **`CLOUDFLARE_D1_DATABASE_ID`** hinterlegen (und optional in einer lokalen `wrangler.toml` statt `wrangler.toml.example`).
-4. Im Cloudflare-Pages-Projekt von `sugarpush.dance` unter **Settings → Functions → D1 database bindings** das Binding **`DB`** auf `sugarpush-events` setzen.
-5. Schema einmalig anwenden:
-   ```bash
-   npx wrangler d1 execute sugarpush-events --remote --file=db/schema.sql
-   ```
+* `/admin/` und `/api/admin/*` liegen hinter **Cloudflare Access** (`sugarpush.dance`, Policy `Admin Allow`).
+* Für die 15 geplanten Automations existiert in derselben Access-App ein **Public Path Override** für `/api/admin/events` (und `/api/admin/events/`).
+* Der Endpunkt `/api/admin/events` selbst prüft per `requireAdmin()` **strict fail-closed**:
+  * ohne Token / JWT → `HTTP 401`
+  * mit gültigem `Authorization: Bearer $ADMIN_API_TOKEN` → `HTTP 200` / `201`
+* `/admin/` und alle anderen `/api/admin/*`-Routen liefern ohne Cloudflare-Access-Login weiterhin `HTTP 302` → Login.
+
+## Checkliste bei Änderungen am Datenmodell (neue Spalte/Feld)
+
+1. **`db/schema.sql`** erweitern + einmalig `ALTER TABLE events ADD COLUMN ...;` auf der Live-D1 ausführen.
+2. **`src/lib/d1.ts`** aktualisieren (`D1_EVENT_COLUMNS`, `D1EventRow`, `D1ApiEvent`, `mapEventToD1Row`, `mapD1RowToApiEvent`).
+3. **`src/lib/d1Mirror.ts`** aktualisieren (`SHEET_EVENT_HEADERS`, `normalizeExportEvent`, `mapEventToSheetRow`).
+4. **`Code.gs`** (`EVENT_HEADERS`) aktualisieren und als neue Web-App-Version bereitstellen, damit der Read-Only-Mirror die neue Spalte übernimmt.
+5. **`prompts/sheet_rules.md`** (neues JSON-Feld) & **`GEMINI.md`** synchron anpassen.
+6. Tests & Dry-Runs ausführen (`npm test`, `npx tsc --noEmit`, `node scripts/export-d1.mjs --dry-run`).
 
 ## Lokal testen (ohne Cloudflare-Zugang)
 
 ```bash
-npm run sync:d1:dry
-node scripts/sync-d1.mjs --dry-run --sql-out /tmp/d1-sync.sql
+node scripts/export-d1.mjs --input public/data/events.json --dry-run
+node scripts/sync-d1-to-sheet.mjs --input public/data/events.json --dry-run
 npm test
 ```

@@ -270,9 +270,18 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
     <>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label for="ev-city" class="block text-xs font-semibold mb-1">
-            {t('submit.evCity', locale)}
-          </label>
+          <div class="flex items-baseline justify-between gap-2 mb-1">
+            <label for="ev-city" class="block text-xs font-semibold">
+              {t('submit.evCity', locale)}
+            </label>
+            <button
+              type="button"
+              onClick={() => setCity(isCustomCity ? 'hannover' : 'sonstige')}
+              class="text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
+            >
+              {t(isCustomCity ? 'submit.evCityBackToList' : 'submit.evCityAddNew', locale)}
+            </button>
+          </div>
           <select
             id="ev-city"
             value={city}
@@ -448,28 +457,6 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
 
         {mode === 'choose' && (
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {chooserCards.map((card) => (
-              <button
-                key={card.mode}
-                type="button"
-                data-submit-mode={card.mode}
-                onClick={() => selectMode(card.mode)}
-                class={`text-left p-4 rounded-2xl border border-wcsNavy-200 dark:border-slate-700 bg-white/70 dark:bg-wcsNavy-900/70 transition-colors cursor-pointer flex flex-col gap-1.5 ${card.accent}`}
-              >
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-base font-extrabold text-wcsNavy-900 dark:text-white flex items-center gap-1.5">
-                    <span aria-hidden="true">{card.icon}</span>
-                    <span>{t(card.titleKey, locale)}</span>
-                  </span>
-                </div>
-                <span class="text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400">
-                  {t(card.badgeKey, locale)}
-                </span>
-                <p class="text-xs text-wcsNavy-600 dark:text-slate-300 leading-snug">
-                  {t(card.descKey, locale)}
-                </p>
-              </button>
-            ))}
             <button
               type="button"
               data-submit-mode="link"
@@ -492,6 +479,28 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
                 →
               </span>
             </button>
+            {chooserCards.map((card) => (
+              <button
+                key={card.mode}
+                type="button"
+                data-submit-mode={card.mode}
+                onClick={() => selectMode(card.mode)}
+                class={`text-left p-4 rounded-2xl border border-wcsNavy-200 dark:border-slate-700 bg-white/70 dark:bg-wcsNavy-900/70 transition-colors cursor-pointer flex flex-col gap-1.5 ${card.accent}`}
+              >
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-base font-extrabold text-wcsNavy-900 dark:text-white flex items-center gap-1.5">
+                    <span aria-hidden="true">{card.icon}</span>
+                    <span>{t(card.titleKey, locale)}</span>
+                  </span>
+                </div>
+                <span class="text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400">
+                  {t(card.badgeKey, locale)}
+                </span>
+                <p class="text-xs text-wcsNavy-600 dark:text-slate-300 leading-snug">
+                  {t(card.descKey, locale)}
+                </p>
+              </button>
+            ))}
           </div>
         )}
 

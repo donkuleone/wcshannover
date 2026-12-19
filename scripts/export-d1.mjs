@@ -357,7 +357,7 @@ async function main() {
     const databaseId = String(process.env.CLOUDFLARE_D1_DATABASE_ID || '').trim();
     try {
       const visibleIds = new Set(visibleEvents.map((ev) => String(ev.id)));
-      const trRows = await executeD1Query({
+      const trRes = await executeD1Query({
         accountId,
         databaseId,
         apiToken,
@@ -366,6 +366,7 @@ async function main() {
               WHERE lang = 'en'
               ORDER BY event_id ASC;`,
       });
+      const trRows = trRes?.[0]?.results || [];
       const translations = {};
       for (const row of trRows) {
         const eventId = String(row.event_id || '').trim();

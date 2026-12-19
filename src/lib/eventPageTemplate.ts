@@ -787,7 +787,8 @@ export function renderStaticEventDetailHtml(
     : isProWorkshop
       ? L.proCrumb
       : L.events;
-  const sectionCrumbCanonicalUrl = `${SITE_CONFIG.canonicalUrl.replace(/\/$/, '')}${homeHref}#veranstaltungen`;
+  const sectionCrumbRoute = isWsdc ? 'wsdc' : 'events';
+  const sectionCrumbCanonicalUrl = `${SITE_CONFIG.canonicalUrl.replace(/\/$/, '')}${getLocalizedRoute(sectionCrumbRoute, locale)}`;
 
   const title = isDated
     ? `${ev.titel} – ${dateDisplay} in ${cityName} | ${SITE_CONFIG.title}`

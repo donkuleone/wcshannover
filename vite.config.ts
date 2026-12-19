@@ -818,9 +818,6 @@ function generateSubmitModePages(): Plugin {
         template: string,
         meta: SubmitModeMeta['de'],
         canonicalUrl: string,
-        deUrl: string,
-        enUrl: string,
-        xDefaultUrl: string,
       ) => {
         const titleEsc = escapeHtml(meta.title);
         const brandEsc = escapeHtml(ACTIVE_BRAND.title);
@@ -834,21 +831,14 @@ function generateSubmitModePages(): Plugin {
             `<meta name="description" content="${descEsc}" />`,
           )
           .replace(
+            /<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/i,
+            '<meta name="robots" content="noindex, follow" />',
+          )
+          .replace(
             /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i,
             `<link rel="canonical" href="${canonicalUrl}" />`,
           )
-          .replace(
-            /<link\s+rel="alternate"\s+hreflang="de"\s+href="[^"]*"\s*\/?>/i,
-            `<link rel="alternate" hreflang="de" href="${deUrl}" />`,
-          )
-          .replace(
-            /<link\s+rel="alternate"\s+hreflang="en"\s+href="[^"]*"\s*\/?>/i,
-            `<link rel="alternate" hreflang="en" href="${enUrl}" />`,
-          )
-          .replace(
-            /<link\s+rel="alternate"\s+hreflang="x-default"\s+href="[^"]*"\s*\/?>/i,
-            `<link rel="alternate" hreflang="x-default" href="${xDefaultUrl}" />`,
-          )
+          .replace(/\s*<link\s+rel="alternate"\s+hreflang="[^"]*"\s+href="[^"]*"\s*\/?>/gi, '')
           .replace(
             /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i,
             `<meta property="og:title" content="${titleEsc}" />`,
@@ -882,13 +872,12 @@ function generateSubmitModePages(): Plugin {
         const enPath = `${enBasePath}${page.enSlug}/`;
         const deUrl = `${baseOrigin}${dePath}`;
         const enUrl = `${baseOrigin}${enPath}`;
-        const xDefaultUrl = isSugarPush ? enUrl : deUrl;
 
         const deOutDir = path.join(OUT_DIR, dePath.replace(/^\/+/, ''));
         fs.mkdirSync(deOutDir, { recursive: true });
         fs.writeFileSync(
           path.join(deOutDir, 'index.html'),
-          renderVariant(deTemplate, page.de, deUrl, deUrl, enUrl, xDefaultUrl),
+          renderVariant(deTemplate, page.de, deUrl),
           'utf8',
         );
 
@@ -896,7 +885,7 @@ function generateSubmitModePages(): Plugin {
         fs.mkdirSync(enOutDir, { recursive: true });
         fs.writeFileSync(
           path.join(enOutDir, 'index.html'),
-          renderVariant(enTemplate, page.en, enUrl, deUrl, enUrl, xDefaultUrl),
+          renderVariant(enTemplate, page.en, enUrl),
           'utf8',
         );
       }

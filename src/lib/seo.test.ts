@@ -274,7 +274,7 @@ describe('seo helpers (Paket 2 + WSDC Option 2)', () => {
     expect(htmlDe).toContain('class="meta-value meta-value-date"');
     expect(htmlDe).toContain('.meta-value-date { font-weight: 700; color: var(--pink-text); }');
     expect(htmlDe).toContain('href="/?wsdc=only&amp;region=de#veranstaltungen" rel="nofollow"');
-    expect(htmlDe).toContain('"item": "https://www.wcs-hannover.de/#veranstaltungen"');
+    expect(htmlDe).toContain('"item": "https://www.wcs-hannover.de/wsdc/"');
     expect(htmlDe).not.toContain('"item": "https://www.wcs-hannover.de/?wsdc=');
 
     const htmlEu = renderStaticEventDetailHtml(wsdcEu, [wsdcDe, wsdcEu]);
@@ -313,7 +313,7 @@ describe('seo helpers (Paket 2 + WSDC Option 2)', () => {
     expect(htmlPro).toContain("pro: 'ja'");
     expect(htmlPro).toContain('data-umami-event-titel="Oster-Intensive Dresden"');
     expect(htmlPro).toContain('href="/?pro=only#veranstaltungen" rel="nofollow"');
-    expect(htmlPro).toContain('"item": "https://www.wcs-hannover.de/#veranstaltungen"');
+    expect(htmlPro).toContain('"item": "https://www.wcs-hannover.de/events/"');
     expect(htmlPro).not.toContain('"item": "https://www.wcs-hannover.de/?pro=');
     expect(htmlPro).toContain('Pro-Events');
 

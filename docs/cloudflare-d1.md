@@ -23,8 +23,8 @@ Admin (/admin/) & Formulare (/api/submit) & 15 Automations (/api/admin/events)
 | `scripts/export-d1.mjs` | Exportiert D1 → `public/data/events.json`, `sitemap.xml` & `stats-history.json` (inkl. `--archive-past`) |
 | `functions/api/events.ts` | Öffentliche Read-API `GET /api/events` |
 | `functions/api/admin/events.ts` | Geschützte CRUD-API (`GET/POST/PUT/DELETE /api/admin/events`) |
-| `db/migrations/004_sync_runs.sql` | Run-Analytics: `sync_runs` (je Lauf), `event_changes` (Änderungsprotokoll, dauerhaft), `dataset_snapshots` (wöchentlich) – vor Nutzung einmalig per `wrangler d1 execute` anwenden |
-| `src/lib/runAnalytics.ts` | Diff/Klassifikation (`create/update/enrich/archive/reactivate/delete`), Snapshot-Aggregation, Ranking, Ampel „überfällig“ |
+| `db/migrations/004_sync_runs.sql` | Run-Analytics: `sync_runs` (je Lauf), `event_changes` (Änderungsprotokoll, dauerhaft), `dataset_snapshots` (wöchentlich) – wird automatisch angewendet (s. u.) |
+| `scripts/apply-d1-migrations.mjs` + `.github/workflows/db-migrate.yml` | **Automatische Migrationen:** Jeder Push auf `main`, der `db/migrations/**` ändert, wendet neue Migrationen einmalig auf die Live-D1 an (Tracking-Tabelle `_migrations`; Baseline 001/002). Neue Migrationen als `NNN_name.sql` ablegen, Statements mit `;` am Zeilenende, keine Handarbeit mit `wrangler` nötig |`n| `src/lib/runAnalytics.ts` | Diff/Klassifikation (`create/update/enrich/archive/reactivate/delete`), Snapshot-Aggregation, Ranking, Ampel „überfällig“ |
 | `functions/api/_runLog.ts` | Atomares Schreiben von Mutation + Protokoll (D1 `batch`), Run-Kontext (`X-Run-Id`), Stale-Run-Cleanup, Wochen-Snapshot |
 | `functions/api/admin/runs.ts` / `runs/[id].ts` | `POST /api/admin/runs` (Lauf starten), `POST /api/admin/runs/<id>` (beenden, Zähler serverseitig), `GET` Liste/Detail |
 | `functions/api/admin/report-email.ts` | `POST /api/admin/report-email { subject, text }` – E-Mail-Berichte aus GitHub Actions (Resend, Bearer `ADMIN_API_TOKEN`; Texte aus `src/lib/reportMail.ts`) |

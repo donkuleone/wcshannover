@@ -618,10 +618,18 @@ export function buildWsdcTimelineJsonLd(events: readonly WcsEvent[]) {
  * regionale Angebote (datiert & fortlaufend) + WSDC-Festivals im DACH-Raum (DE, AT, CH).
  * EU-WSDC-Events außerhalb DACH erhalten noindex und bleiben bewusst außerhalb der Sitemap.
  */
+export interface SitemapExtraEntry {
+  loc: string;
+  changefreq: string;
+  priority: string;
+  alternates?: Array<{ hreflang: string; href: string }>;
+}
+
 export function buildSitemapXml(
   events: readonly WcsEvent[],
   todayIso: string,
   brand: BrandConfig = ACTIVE_BRAND,
+  extraEntries: readonly SitemapExtraEntry[] = [],
 ): string {
   const base = brand.canonicalUrl.replace(/\/$/, '');
   const staticEntries: Array<{
@@ -692,7 +700,7 @@ export function buildSitemapXml(
           ];
     });
 
-  const entries = [...staticEntries, ...eventUrls]
+  const entries = [...staticEntries, ...extraEntries, ...eventUrls]
     .map((u) => {
       const altLines = u.alternates
         ? '\n' +

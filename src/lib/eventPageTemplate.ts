@@ -579,6 +579,7 @@ export interface EventDetailTemplateOptions {
   theme?: 'light' | 'dark';
   locale?: 'de' | 'en';
   hasEnTranslation?: boolean;
+  landingLinks?: Array<{ label: string; href: string }>;
 }
 
 export function renderStaticEventDetailHtml(
@@ -917,6 +918,15 @@ export function renderStaticEventDetailHtml(
     : isOverregionalPro
       ? L.relatedPro
       : L.relatedRegional;
+  const landingLinksHtml =
+    Array.isArray(options.landingLinks) && options.landingLinks.length > 0
+      ? `<p style="margin-top:0.85rem;font-size:0.82rem;color:var(--muted);">${options.landingLinks
+          .map(
+            (l) =>
+              `<a href="${escapeHtml(l.href)}" style="font-weight:700;color:var(--pink-text);">${escapeHtml(l.label)} →</a>`,
+          )
+          .join(' · ')}</p>`
+      : '';
   const relatedHtml =
     related.length > 0
       ? `<section aria-labelledby="related-heading">
@@ -942,8 +952,9 @@ export function renderStaticEventDetailHtml(
           })
           .join('\n        ')}
       </div>
+      ${landingLinksHtml}
     </section>`
-      : '';
+      : landingLinksHtml;
 
   const year = new Date().getFullYear();
 

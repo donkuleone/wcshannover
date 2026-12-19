@@ -15,6 +15,15 @@ import { isRegionalEvent } from './src/lib/filter.ts';
 import { getLocalizedRoute, type Locale } from './src/lib/i18n.ts';
 import { aggregateRegionalOrganizers } from './src/lib/organizers.ts';
 import {
+  findCityLandingForEvent,
+  findWsdcCountryLandingForEvent,
+  getCityLandingPath,
+  getWsdcCountryLandingPath,
+  renderLandingPageHtml,
+  selectCityLandingPages,
+  selectWsdcCountryLandingPages,
+} from './src/lib/landingPages.ts';
+import {
   buildEventSlug,
   buildHomepageEventsJsonLd,
   buildSitemapXml,
@@ -22,6 +31,7 @@ import {
   getEventDetailPath,
   hasEventDetailPage,
   isIndexableEventPage,
+  type SitemapExtraEntry,
 } from './src/lib/seo.ts';
 import {
   DEFAULT_TIMELINE_FILTER,
@@ -160,13 +170,23 @@ function buildStaticWsdcTimelineHtmlSnapshot(
     })
     .join('\n');
 
+  const countryPages = selectWsdcCountryLandingPages(events, ACTIVE_BRAND);
+  const countryRowHtml =
+    countryPages.length > 0
+      ? `\n    <nav aria-label="${locale === 'en' ? 'WSDC by country' : 'WSDC nach Land'}"><p>${locale === 'en' ? 'WSDC by country:' : 'WSDC nach Land:'} ${countryPages
+          .map(
+            (p) =>
+              `<a href="${escapeHtml(getWsdcCountryLandingPath(p, locale, ACTIVE_BRAND))}">${escapeHtml(locale === 'en' ? p.nameEn : p.nameDe)} (${p.events.length})</a>`,
+          )
+          .join(' · ')}</p></nav>`
+      : '';
   if (locale === 'en') {
     return `<main class="max-w-5xl mx-auto px-4 py-10 space-y-6">
     <header>
       <h1>WSDC Events Germany &amp; Europe – Annual Timeline &amp; Pro Workshops</h1>
       <p>All upcoming WSDC Registry events in Germany, Austria and Switzerland plus curated West Coast Swing pro workshops grouped by month.</p>
     </header>
-${sectionsHtml}
+${sectionsHtml}${countryRowHtml}
     <footer><p><a href="/en/">Home</a> · <a href="/en/planner/">Event Planner</a> · <a href="/en/events/">All Events</a> · <a href="/en/calendar/">Monthly Calendar</a> · <a href="/en/map/">Event Map</a> · <a href="/veranstalter/">Organizers &amp; Conditions (DE)</a> · <a href="/en/bpm/">BPM Counter</a> · <a href="/netzwerk/">Scene &amp; Network (DE)</a></p></footer>
   </main>`;
   }
@@ -176,7 +196,7 @@ ${sectionsHtml}
       <h1>WSDC Events Deutschland 2027 &amp; West Coast Swing Pro-Workshops Jahresübersicht</h1>
       <p>Alle kommenden WSDC-Registry-Events in Deutschland, Österreich und der Schweiz sowie kuratierte West-Coast-Swing-Pro-Workshops kompakt nach Monaten sortiert.</p>
     </header>
-${sectionsHtml}
+${sectionsHtml}${countryRowHtml}
     <footer><p><a href="/">Zur Startseite</a> · <a href="/planer/">Event-Planer</a> · <a href="/events/">Alle Events</a> · <a href="/kalender/">Monatskalender</a> · <a href="/karte/">Event-Karte</a> · <a href="/veranstalter/">Anbieter &amp; Konditionen</a> · <a href="/bpm/">BPM-Zähler</a> · <a href="/netzwerk/">Szene &amp; Netzwerk</a></p></footer>
   </main>`;
 }
@@ -215,6 +235,17 @@ function buildStaticEventsHtmlSnapshot(
   const mapHref = getLocalizedRoute('karte', locale);
   const wsdcHref = getLocalizedRoute('wsdc', locale);
 
+  const cityPages = selectCityLandingPages(events, ACTIVE_BRAND);
+  const cityRowHtml =
+    cityPages.length > 0
+      ? `\n    <nav aria-label="${locale === 'en' ? 'Events by city' : 'Events nach Stadt'}"><p>${locale === 'en' ? 'By city:' : 'Nach Stadt:'} ${cityPages
+          .map(
+            (p) =>
+              `<a href="${escapeHtml(getCityLandingPath(p.slug, locale, ACTIVE_BRAND))}">${escapeHtml(p.cityName)} (${p.events.length})</a>`,
+          )
+          .join(' · ')}</p></nav>`
+      : '';
+
   if (locale === 'en') {
     const heading = isSugarPush
       ? 'West Coast Swing Events &amp; Socials across Europe &amp; beyond'
@@ -236,7 +267,7 @@ function buildStaticEventsHtmlSnapshot(
       <ul>
 ${itemsHtml}
       </ul>
-    </section>
+    </section>${cityRowHtml}
   </main>`;
   }
 
@@ -260,7 +291,7 @@ ${itemsHtml}
       <ul>
 ${itemsHtml}
       </ul>
-    </section>
+    </section>${cityRowHtml}
   </main>`;
 }
 
@@ -777,9 +808,13 @@ function generateEventDetailPages(): Plugin {
         let enTranslatedCount = 0;
         const missingEnEvents: string[] = [];
 
+        const cityPages = selectCityLandingPages(payload.events, ACTIVE_BRAND);
+        const countryPages = selectWsdcCountryLandingPages(payload.events, ACTIVE_BRAND);
+        const isSugarPush = ACTIVE_BRAND.id === 'sugarpush';
+        const baseOrigin = ACTIVE_BRAND.canonicalUrl.replace(/\/$/, '');
+
         for (const ev of detailEvents) {
           const slug = buildEventSlug(ev);
-          const isSugarPush = ACTIVE_BRAND.id === 'sugarpush';
           const deTargetDir = isSugarPush
             ? path.join(outDir, 'de', 'events', slug)
             : path.join(outDir, 'events', slug);
@@ -787,8 +822,36 @@ function generateEventDetailPages(): Plugin {
             ? path.join(outDir, 'events', slug)
             : path.join(outDir, 'en', 'events', slug);
 
+          const cityMatch = findCityLandingForEvent(ev, cityPages);
+          const countryMatch = findWsdcCountryLandingForEvent(ev, countryPages);
+          const landingLinksDe: Array<{ label: string; href: string }> = [];
+          const landingLinksEn: Array<{ label: string; href: string }> = [];
+          if (cityMatch) {
+            landingLinksDe.push({
+              label: `Alle Termine in ${cityMatch.cityName}`,
+              href: getCityLandingPath(cityMatch.slug, 'de', ACTIVE_BRAND),
+            });
+            landingLinksEn.push({
+              label: `All events in ${cityMatch.cityName}`,
+              href: getCityLandingPath(cityMatch.slug, 'en', ACTIVE_BRAND),
+            });
+          }
+          if (countryMatch) {
+            landingLinksDe.push({
+              label: `Alle WSDC-Events in ${countryMatch.nameDe}`,
+              href: getWsdcCountryLandingPath(countryMatch, 'de', ACTIVE_BRAND),
+            });
+            landingLinksEn.push({
+              label: `All WSDC events in ${countryMatch.nameEn}`,
+              href: getWsdcCountryLandingPath(countryMatch, 'en', ACTIVE_BRAND),
+            });
+          }
+
           fs.mkdirSync(deTargetDir, { recursive: true });
-          const html = renderStaticEventDetailHtml(ev, payload.events, { locale: 'de' });
+          const html = renderStaticEventDetailHtml(ev, payload.events, {
+            locale: 'de',
+            landingLinks: landingLinksDe,
+          });
           fs.writeFileSync(path.join(deTargetDir, 'index.html'), html, 'utf8');
 
           const { event: evEn, hasTranslatedDescription } = applyEventTranslation(
@@ -804,6 +867,7 @@ function generateEventDetailPages(): Plugin {
           const enHtml = renderStaticEventDetailHtml(evEn, eventsEn, {
             locale: 'en',
             hasEnTranslation: hasTranslatedDescription,
+            landingLinks: landingLinksEn,
           });
           fs.writeFileSync(path.join(enTargetDir, 'index.html'), enHtml, 'utf8');
 
@@ -812,15 +876,85 @@ function generateEventDetailPages(): Plugin {
           else wsdcNoindexCount += 1;
         }
 
+        // Statische Stadt- & Länder-Landingpages generieren (docs/seo-landingpages.md)
+        const landingSitemapEntries: SitemapExtraEntry[] = [];
+        for (const page of cityPages) {
+          const deRel = getCityLandingPath(page.slug, 'de', ACTIVE_BRAND);
+          const enRel = getCityLandingPath(page.slug, 'en', ACTIVE_BRAND);
+          const deDir = path.join(outDir, deRel.replace(/^\/+/, ''));
+          const enDir = path.join(outDir, enRel.replace(/^\/+/, ''));
+          fs.mkdirSync(deDir, { recursive: true });
+          fs.mkdirSync(enDir, { recursive: true });
+          fs.writeFileSync(
+            path.join(deDir, 'index.html'),
+            renderLandingPageHtml(page, 'de', ACTIVE_BRAND, cityPages),
+            'utf8',
+          );
+          const enPage = {
+            ...page,
+            events: page.events.map((ev) => applyEventTranslation(ev, enTranslations[ev.id]).event),
+          };
+          fs.writeFileSync(
+            path.join(enDir, 'index.html'),
+            renderLandingPageHtml(enPage, 'en', ACTIVE_BRAND, cityPages),
+            'utf8',
+          );
+          const deHref = `${baseOrigin}${deRel}`;
+          const enHref = `${baseOrigin}${enRel}`;
+          const alternates = [
+            { hreflang: 'de', href: deHref },
+            { hreflang: 'en', href: enHref },
+            { hreflang: 'x-default', href: isSugarPush ? enHref : deHref },
+          ];
+          landingSitemapEntries.push(
+            { loc: isSugarPush ? enHref : deHref, changefreq: 'daily', priority: '0.85', alternates },
+            { loc: isSugarPush ? deHref : enHref, changefreq: 'daily', priority: '0.85', alternates },
+          );
+        }
+
+        for (const page of countryPages) {
+          const deRel = getWsdcCountryLandingPath(page, 'de', ACTIVE_BRAND);
+          const enRel = getWsdcCountryLandingPath(page, 'en', ACTIVE_BRAND);
+          const deDir = path.join(outDir, deRel.replace(/^\/+/, ''));
+          const enDir = path.join(outDir, enRel.replace(/^\/+/, ''));
+          fs.mkdirSync(deDir, { recursive: true });
+          fs.mkdirSync(enDir, { recursive: true });
+          fs.writeFileSync(
+            path.join(deDir, 'index.html'),
+            renderLandingPageHtml(page, 'de', ACTIVE_BRAND, countryPages),
+            'utf8',
+          );
+          const enPage = {
+            ...page,
+            events: page.events.map((ev) => applyEventTranslation(ev, enTranslations[ev.id]).event),
+          };
+          fs.writeFileSync(
+            path.join(enDir, 'index.html'),
+            renderLandingPageHtml(enPage, 'en', ACTIVE_BRAND, countryPages),
+            'utf8',
+          );
+          const deHref = `${baseOrigin}${deRel}`;
+          const enHref = `${baseOrigin}${enRel}`;
+          const alternates = [
+            { hreflang: 'de', href: deHref },
+            { hreflang: 'en', href: enHref },
+            { hreflang: 'x-default', href: enHref },
+          ];
+          landingSitemapEntries.push(
+            { loc: enHref, changefreq: 'weekly', priority: '0.85', alternates },
+            { loc: deHref, changefreq: 'weekly', priority: '0.85', alternates },
+          );
+        }
+
         const todayIso = payload.todayIso || new Date().toISOString().slice(0, 10);
-        const sitemapXml = buildSitemapXml(payload.events, todayIso);
+        const sitemapXml = buildSitemapXml(payload.events, todayIso, ACTIVE_BRAND, landingSitemapEntries);
         fs.writeFileSync(path.join(outDir, 'sitemap.xml'), sitemapXml, 'utf8');
         const enCoveragePct =
           detailEvents.length > 0
             ? Math.round((enTranslatedCount / detailEvents.length) * 100)
             : 100;
         console.log(
-          `✓ [${ACTIVE_BRAND.id}] Statische Event-Detailseiten generiert (DE + EN): ${regionalCount} regional, ${wsdcIndexCount} WSDC/Pro (index), ${wsdcNoindexCount} übrige (${enTranslatedCount}/${detailEvents.length} = ${enCoveragePct}% mit EN-Beschreibung) + sitemap.xml`,
+          `✓ [${ACTIVE_BRAND.id}] Statische Event-Detailseiten generiert (DE + EN): ${regionalCount} regional, ${wsdcIndexCount} WSDC/Pro (index), ${wsdcNoindexCount} übrige (${enTranslatedCount}/${detailEvents.length} = ${enCoveragePct}% mit EN-Beschreibung) + ${cityPages.length} Städte- & ${countryPages.length} WSDC-Länder-Landingpages + sitemap.xml`,
         );
         if (missingEnEvents.length > 0) {
           const sample = missingEnEvents.slice(0, 5).join(', ');

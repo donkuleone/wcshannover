@@ -25,11 +25,17 @@ function loadImageFromFile(file: File): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const objectUrl = URL.createObjectURL(file);
     const img = new Image();
+    const timer = window.setTimeout(() => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error('Bildladen hat zu lange gedauert (Timeout nach 8 s).'));
+    }, 8_000);
     img.onload = () => {
+      window.clearTimeout(timer);
       URL.revokeObjectURL(objectUrl);
       resolve(img);
     };
     img.onerror = () => {
+      window.clearTimeout(timer);
       URL.revokeObjectURL(objectUrl);
       reject(new Error('Bild konnte nicht gelesen werden.'));
     };

@@ -64,15 +64,32 @@ const EMPTY_FORM: EventFormState = {
   website: '',
 };
 
-async function fetchAdminJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, {
-    credentials: 'same-origin',
-    ...init,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(init?.headers || {}),
-    },
-  });
+async function fetchAdminJson<T>(
+  url: string,
+  init?: RequestInit,
+  timeoutMs = 30_000,
+): Promise<T> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      credentials: 'same-origin',
+      ...init,
+      signal: init?.signal || controller.signal,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(init?.headers || {}),
+      },
+    });
+  } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      throw new Error(`Zeitüberschreitung nach ${Math.round(timeoutMs / 1000)} s – bitte erneut versuchen.`);
+    }
+    throw err;
+  } finally {
+    window.clearTimeout(timer);
+  }
   const data = (await res.json().catch(() => null)) as { error?: string } | null;
   if (!res.ok) {
     const err = new Error(data?.error || `HTTP ${res.status}`) as Error & { status?: number };

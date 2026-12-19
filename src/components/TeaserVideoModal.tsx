@@ -126,7 +126,7 @@ export function TeaserVideoModal({
               controls
               preload="metadata"
               playsInline
-              crossOrigin="anonymous"
+              crossOrigin={isEn && video.subtitlesEn ? 'anonymous' : undefined}
               poster={video.poster}
               onPlay={() => {
                 if (!playTrackedRef.current) {

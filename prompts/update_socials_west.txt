@@ -1,6 +1,6 @@
 # Auftrag: Wöchentliches Social-Radar – Cluster DE-West (> 175 km Luftlinie)
 
-Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende überregionale `party`-Einträge (inkl. jüngst abgelaufener Einträge als bekannte Veranstalter-URLs) im Tabellenblatt `Events` des Google Sheets `WCS Region Hannover Events` (`1o-Ch6CUqoTkhTzzBKp9yQPDUae_hh8_sQsfkmf4Atv0`). Vermeide Duplikate.
+Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende überregionale `party`-Einträge (inkl. jüngst abgelaufener Einträge als bekannte Veranstalter-URLs) in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=1000` mit `Authorization: Bearer $ADMIN_API_TOKEN`; Google Sheet `Events` ist Read-Only-Spiegel). Vermeide Duplikate.
 
 ## Geografischer Zuständigkeitsbereich (`DE-West`, strikt > 175 km Luftlinie ab Hannover)
 * **Bundesländer:** Nordrhein-Westfalen (West/Rhein-Ruhr > 175 km, z. B. Köln, Düsseldorf, Bonn, Dortmund, Essen, Bochum, Duisburg, Mülheim, Aachen, Wuppertal), Hessen (Mitte/Süd > 175 km, z. B. Frankfurt am Main, Darmstadt, Wiesbaden, Bad Homburg, Gießen, Offenbach), Rheinland-Pfalz (z. B. Mainz, Koblenz, Trier, Kaiserslautern), Saarland (z. B. Saarbrücken).
@@ -24,4 +24,4 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende überregionale
 * **Keine** Events `≤ 175 km` Luftlinie um Hannover — dafür gibt es `prompts/update_regional.txt`.
 
 ## Abschluss
-Führe alle Änderungen direkt im Tabellenblatt `Events` aus, stoße bei ≥ 1 Änderung `gh workflow run sync-events.yml --repo donkuleone/wcshannover` an und protokolliere genau eine Zeile im Tabellenblatt `SyncLog` mit **`quelle = Weekly-Socials-West`** nach `prompts/sheet_rules.md`.
+Führe alle Änderungen direkt über die D1-Admin-API (`POST`/`PUT https://sugarpush.dance/api/admin/events` mit `Authorization: Bearer $ADMIN_API_TOKEN`) aus, stoße bei ≥ 1 Änderung `gh workflow run sync-events.yml --repo donkuleone/wcshannover` an und protokolliere genau eine Zeile im Tabellenblatt `SyncLog` mit **`quelle = Weekly-Socials-West`** nach `prompts/sheet_rules.md`.

@@ -1,6 +1,6 @@
 # Auftrag: Datenqualität, URL-Hygiene & Bestands-Anreicherung (QA)
 
-Lies zuerst verbindlich `prompts/sheet_rules.md` und alle vorhandenen Einträge im Tabellenblatt `Events` des Google Sheets `WCS Region Hannover Events` (`1o-Ch6CUqoTkhTzzBKp9yQPDUae_hh8_sQsfkmf4Atv0`).
+Lies zuerst verbindlich `prompts/sheet_rules.md` und alle vorhandenen Einträge in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=1000` mit `Authorization: Bearer $ADMIN_API_TOKEN`; Google Sheet `Events` ist Read-Only-Spiegel).
 
 ## Strikte „Don't Touch“-Regel (wichtig!)
 Bearbeite **nur** Einträge mit echten, objektiven Lücken oder Fehlern. **Schreibe bereits vollständige, individuelle und gut formulierte Beschreibungen niemals aus Tatendrang um** und mache keine rein kosmetischen Mini-Edits. Wenn der Bestand sauber ist und es keinen echten Nachbesserungsbedarf gibt, protokolliere sauber `keine_aenderungen` im `SyncLog` und beende den Lauf.
@@ -33,4 +33,4 @@ Bearbeite **nur** Einträge mit echten, objektiven Lücken oder Fehlern. **Schre
    * Prüfe gezielt über offizielle Event-Seiten, FAQs und Community-Erfahrungsberichte (z. B. *Your Dance Buddy*), ob ein WSDC- oder Pro-Event eine **echte, erklärenswerte Besonderheit** besitzt (Rituale wie das Briefumschlag-Ritual, Live-Musik/Acoustic-Sets, besondere Locations wie Dachterrasse/Schloss/Schiff, besondere Social- oder Competition-Formate), und trage diese prägnant in 1–2 Sätzen in Spalte `AH` (`highlight`) ein — bei fehlender echter Besonderheit Spalte `AH` strikt leer lassen (keine Werbefloskeln). **Keine Dopplung:** Was in `AH` (`highlight`) steht, nicht gleichzeitig in `M` (`beschreibung`) wiederholen (ggf. dort gezielt streichen).
 
 ## Abschluss
-Führe alle Änderungen direkt im Sheet aus, stoße bei ≥ 1 Änderung `gh workflow run sync-events.yml --repo donkuleone/wcshannover` an und protokolliere genau eine Zeile im Tabellenblatt `SyncLog` mit **`quelle = Weekly-QA`** nach `prompts/sheet_rules.md`.
+Führe alle Änderungen direkt über die D1-Admin-API (`POST`/`PUT https://sugarpush.dance/api/admin/events` mit `Authorization: Bearer $ADMIN_API_TOKEN`) aus, stoße bei ≥ 1 Änderung `gh workflow run sync-events.yml --repo donkuleone/wcshannover` an und protokolliere genau eine Zeile im Tabellenblatt `SyncLog` mit **`quelle = Weekly-QA`** nach `prompts/sheet_rules.md`.

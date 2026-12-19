@@ -1,6 +1,6 @@
 # Auftrag: WSDC-Events weltweit (außerhalb Europas, alle 2–4 Wochen)
 
-Lies zuerst verbindlich `prompts/sheet_rules.md` sowie alle bestehenden `wsdc = ja`-Einträge im Tabellenblatt `Events` des Google Sheets `WCS Region Hannover Events` (`1o-Ch6CUqoTkhTzzBKp9yQPDUae_hh8_sQsfkmf4Atv0`). Vermeide Duplikate.
+Lies zuerst verbindlich `prompts/sheet_rules.md` sowie alle bestehenden `wsdc = ja`-Einträge in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=1000` mit `Authorization: Bearer $ADMIN_API_TOKEN`; Google Sheet `Events` ist Read-Only-Spiegel). Vermeide Duplikate.
 
 ## Geografischer Zuständigkeitsbereich (strikt außerhalb Europas)
 * Alle offiziellen WSDC-Registry- und Trial-Events weltweit **außerhalb Europas** (u. a. USA, Kanada, Brasilien, Australien, Neuseeland, Japan, Südkorea, Singapur, Taiwan, Malaysia, Israel, Südafrika, Mexiko, Argentinien, Russland etc.) für das aktuelle Jahr und die nächsten 18–24 Monate.
@@ -35,4 +35,4 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie alle bestehenden `wsdc = 
 * Keine regionalen Kurse/Partys (`prompts/update_regional.txt`) und keine Europa-Socials (`prompts/update_socials_*.txt`).
 
 ## Abschluss
-Führe alle Änderungen direkt im Tabellenblatt `Events` aus, stoße bei ≥ 1 Änderung `gh workflow run sync-events.yml --repo donkuleone/wcshannover` an und protokolliere genau eine Zeile im Tabellenblatt `SyncLog` mit **`quelle = Biweekly-WSDC-Global`** nach `prompts/sheet_rules.md`.
+Führe alle Änderungen direkt über die D1-Admin-API (`POST`/`PUT https://sugarpush.dance/api/admin/events` mit `Authorization: Bearer $ADMIN_API_TOKEN`) aus, stoße bei ≥ 1 Änderung `gh workflow run sync-events.yml --repo donkuleone/wcshannover` an und protokolliere genau eine Zeile im Tabellenblatt `SyncLog` mit **`quelle = Biweekly-WSDC-Global`** nach `prompts/sheet_rules.md`.

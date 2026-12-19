@@ -8,7 +8,7 @@ Dieser wöchentliche Auftrag (Montag 09:00 Uhr, direkt nach dem 07:00-Uhr-Statis
 1. **Budget-Cap:** Maximal **1 Land pro Wochenlauf** (max. 2 Maßnahmen für dieses eine Land, z. B. `<CC>-SEED` + `<CC>-ORGS` oder `<CC>-CHECK` + `<CC>-SEED`). Niemals mehrere Länder in einem Lauf abarbeiten.
 2. **Cooldown-Schutz:** Prüfe `prompts/seeding_cooldown.json`. Überspringe jedes Land, für das ein Eintrag in `history` existiert, dessen Cooldown noch nicht abgelaufen ist (`seeded`: 30 Tage, `no_scene_found`: 90 Tage, `cluster_updated`: 45 Tage).
 3. **Änderungs-Grenze:**
-   - Neue, sauber verifizierte offene WCS-Socials dürfen direkt ins Google Sheet **„WCS Region Hannover Events“** (Tab `Events`, ID `1o-Ch6CUqoTkhTzzBKp9yQPDUae_hh8_sQsfkmf4Atv0`) eingetragen und im `SyncLog` protokolliert werden.
+   - Neue, sauber verifizierte offene WCS-Socials dürfen direkt über die D1-Admin-API (`POST https://sugarpush.dance/api/admin/events` mit `Authorization: Bearer $ADMIN_API_TOKEN`) eingetragen und im `SyncLog` protokolliert werden.
    - Falls sich konkrete neue lokale WCS-Communities/Suchziele für einen bestehenden Cluster-Prompt (`prompts/update_socials_*.txt`) ergeben, erstelle dafür einen separaten Feature-Branch + Pull Request zur kurzen Sichtung (nicht blind nach `main` pushen).
    - **Niemals** eigenständig neue wiederkehrende Automations (`create_trigger`) anlegen.
 
@@ -31,7 +31,7 @@ Dieser wöchentliche Auftrag (Montag 09:00 Uhr, direkt nach dem 07:00-Uhr-Statis
      - Klopfe zusätzlich die Veranstalter der bereits in `public/data/events.json` erfassten WSDC-/Pro-Events des Landes auf regelmäßige lokale Socials ab.
    - **Bei Priorität 3 (`<CC>-CHECK` + ggf. `<CC>-SEED`):**
      - Suche gezielt nach einer aktiven WCS-Szene in den wichtigsten Städten/Hubs des Landes (Websites, Facebook-Gruppen, Instagram, Tanzschulen).
-     - Bei verifizierten Treffern: Erstbefüllung direkt ins Google Sheet (`Events`). Bei keinen verifizierten Treffern: als `no_scene_found` (90 Tage Cooldown) vermerken.
+     - Bei verifizierten Treffern: Erstbefüllung direkt über die D1-Admin-API (`POST https://sugarpush.dance/api/admin/events`). Bei keinen verifizierten Treffern: als `no_scene_found` (90 Tage Cooldown) vermerken.
 
 4. **Cooldown-Log & Bericht aktualisieren:**
    - Ergänze einen neuen Eintrag in `prompts/seeding_cooldown.json` unter `history`:

@@ -1,6 +1,6 @@
 # Auftrag: WSDC-Events (Europa) & Deutschlandweite Pro-Events (> 175 km Luftlinie)
 
-Lies zuerst verbindlich `prompts/sheet_rules.md` und alle vorhandenen Einträge im Tabellenblatt `Events` des Google Sheets `WCS Region Hannover Events` (`1o-Ch6CUqoTkhTzzBKp9yQPDUae_hh8_sQsfkmf4Atv0`). Vermeide Duplikate.
+Lies zuerst verbindlich `prompts/sheet_rules.md` und alle vorhandenen Einträge in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=1000` mit `Authorization: Bearer $ADMIN_API_TOKEN`; Google Sheet `Events` ist Read-Only-Spiegel). Vermeide Duplikate.
 
 ## Fokus dieses Laufs (ausschließlich WSDC Europa & DE-weite Pro-Events)
 1. **Offizielle europäische WSDC-Events (aktuelles Jahr & Folgejahr):**
@@ -22,4 +22,4 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` und alle vorhandenen Einträge 
 * Keine Massen-Anreicherung bereits gepflegter regionaler Kurse oder Mitgliedschafts-Recherchen — dafür gibt es `prompts/update_qa_enrichment.txt`.
 
 ## Abschluss
-Führe alle Änderungen direkt im Sheet aus, stoße bei ≥ 1 Änderung `gh workflow run sync-events.yml --repo donkuleone/wcshannover` an und protokolliere genau eine Zeile im Tabellenblatt `SyncLog` mit **`quelle = Weekly-WSDC-Pro`** nach `prompts/sheet_rules.md`.
+Führe alle Änderungen direkt über die D1-Admin-API (`POST`/`PUT https://sugarpush.dance/api/admin/events` mit `Authorization: Bearer $ADMIN_API_TOKEN`) aus, stoße bei ≥ 1 Änderung `gh workflow run sync-events.yml --repo donkuleone/wcshannover` an und protokolliere genau eine Zeile im Tabellenblatt `SyncLog` mit **`quelle = Weekly-WSDC-Pro`** nach `prompts/sheet_rules.md`.

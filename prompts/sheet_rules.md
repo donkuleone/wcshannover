@@ -1,13 +1,23 @@
-# Gemeinsame Sheet- & Qualitätsregeln (WCS Region Hannover Events)
+# Gemeinsame Daten- & Qualitätsregeln (WCS Region Hannover / Sugar Push – Cloudflare D1)
 
 Diese Datei ist die verbindliche **Single Source of Truth** für alle automatisierten Update-Prompts unter `prompts/`. Jeder Lauf liest zuerst diese Regeln und befolgt sie strikt.
 
-## 1. Ziel-Sheet & Schreibregeln (`gsheets`-CLI)
-* **Google Sheet:** „WCS Region Hannover Events“ · Spreadsheet-ID: `1o-Ch6CUqoTkhTzzBKp9yQPDUae_hh8_sQsfkmf4Atv0`
-* **Tabellenblatt:** `Events` *(abgelaufene/archivierte Zeilen werden über `archivePastEvents()` in `Code.gs` verlustfrei ins Tabellenblatt `Archiv` mit identischem Schema `A–AH` ausgelagert, um `Events` dauerhaft schlank zu halten)*
-* **Spaltenumfang:** 18 Basisspalten `A–R` plus `V` (`wiederholung`), `W` (`pro`), `X` (`inkl_party`), `Y` (`parent_id`), `Z` (`mitgliedschaft`), `AA` (`mitgliedschaft_quelle`) sowie `AB–AH` (`hotel_url`, `trainer`, `ticket_status`, `video_url`, `anmeldung_modus`, `location_details`, `highlight`).
-* **Technische Spalten:** `T`/`U` (`lat`/`lng`) **immer leer lassen** (werden vom Sync-Skript gepflegt). `S` (`land`) optional ISO-2-Code (`DE`, `AT`, `CH`, …) oder leer lassen.
-* **Direkt schreiben & Sortier-Schutz:** Alle Änderungen direkt und ohne Rückfrage im Tabellenblatt `Events` durchführen (neue Zeilen in `A–R` sowie ggf. `V–AH` anhängen, bestehende gezielt in `A–R` und `V–AH` aktualisieren). **Niemals** Teilbereiche (z. B. nur `A–R`) umsortieren, da sonst `S–AH` zeilenweise versetzt werden – falls überhaupt sortiert wird, immer alle Spalten `A–AH` gemeinsam bewegen.
+## 1. Ziel-Datenbank & Schreibregeln (Cloudflare D1 Admin-API)
+* **Hauptdatenquelle (Single Source of Truth):** Cloudflare D1 (`sugarpush-events`) über die geschützte Admin-API **`https://sugarpush.dance/api/admin/events`**
+* **Authentifizierung:** `Authorization: Bearer $ADMIN_API_TOKEN` (Token niemals im Prompt, Repo oder Chat hartcodieren!).
+* **Google Sheet ist Read-Only-Spiegel:** Das Google Sheet „WCS Region Hannover Events“ (`1o-Ch6CUqoTkhTzzBKp9yQPDUae_hh8_sQsfkmf4Atv0`, Tab `Events`) wird **automatisch** vom Workflow `sync-events.yml` aus D1 gespiegelt und trägt einen Read-Only-Warnschutz. **Niemals direkt in den Tab `Events` des Google Sheets schreiben!**
+* **Lesen (Bestandsabgleich & Duplikatschutz):**
+  * Mit Token (inkl. `archiv`, `noinfo`, `manuell`, `prüfen`):
+    `GET https://sugarpush.dance/api/admin/events?limit=1000` mit Header `Authorization: Bearer $ADMIN_API_TOKEN`
+  * Öffentlich (nur aktive Events, ohne Token):
+    `GET https://sugarpush.dance/api/events?limit=1000` bzw. `public/data/events.json`
+* **Schreiben (Upsert über REST-API):**
+  * **Neues Event anlegen:** `POST https://sugarpush.dance/api/admin/events` (JSON-Body, HTTP `201`)
+  * **Bestehendes Event aktualisieren:** `PUT https://sugarpush.dance/api/admin/events` (JSON-Body mit bestehender `id`, HTTP `200`)
+  * **Abgelaufene Events:** werden vom Workflow (`export-d1.mjs --archive-past`) automatisch auf `status = "archiv"` gesetzt (niemals löschen!).
+* **JSON-Feldnamen (exakt passend zu `src/lib/d1.ts`):** `id`, `status`, `datum`, `endDatum`, `uhrzeit`, `titel`, `kategorie`, `region`, `regionLabel`, `countryCode`, `ort`, `veranstalter`, `preis`, `quelle`, `beschreibung`, `hinzugefuegt_am`, `wsdc` (`true`/`false`), `pro` (`true`/`false`), `inklParty`, `parentId`, `mitgliedschaft`, `mitgliedschaftQuelle`, `hotelUrl`, `trainer`, `ticketStatus`, `videoUrl`, `anmeldungModus`, `locationDetails`, `highlight`, `website`, `anmeldung`, `wiederholung`.
+* **Technische Felder:** `lat`/`lng`/`distanceKm` **nicht raten** (optional leer/`null` lassen; werden beim zentralen Sync/Export bzw. über bestehende Cache-Werte ergänzt). `countryCode` (entspricht ehemals Spalte `S` / `land`) optional ISO-2-Code (`DE`, `AT`, `CH`, …).
+* **Direkt schreiben:** Alle Änderungen direkt und ohne Rückfrage über die D1-Admin-API durchführen (`POST` für neue Events, `PUT` für gezielte Updates bestehender Events per `id`). Niemals bestehende IDs ändern!
 * **Live-Verifikation statt Such-Cache (KRITISCH):** Websuche (`google_search`) und indexbasierte Browse-Tools liefern gerade bei kleineren Vereins- und Tanzschul-Webseiten (z. B. Jimdo, WordPress) mitunter **stark veraltete Cache-Stände** (alte Startdaten, alte Uhrzeiten, früherer Trainingsort oder altes Trainerteam). Vor dem **Neuanlegen** sowie vor **Änderungen an Datum, Uhrzeit, Ort, Trainerteam oder Preis** die offizielle Veranstalter-URL deshalb immer **direkt live vom Server abrufen** (z. B. per `curl -sL` mit HTML-Textextraktion oder im Live-Browser bei JS-gerenderten Seiten) — niemals allein auf Such-Snippets oder gecachte Seitenabrufe verlassen!
 * **Mehrere Kurse/Levels auf einer Seite vollständig prüfen:** Vereins- und Tanzschulseiten bündeln häufig mehrere Kurse auf derselben Unterseite (z. B. *Beginner-Class* mit neuem Starttermin + fortlaufendes *Level 1* zu unterschiedlichen Uhrzeiten). Immer den gesamten Live-Text der Seite auswerten und alle aktuell laufenden bzw. angekündigten Kurse als eigene, sauber getrennte Zeilen erfassen.
 * **Ausschlüsse (strikt):** `bailaspot.com` sowie offensichtliche Test-, Entwurfs- oder Staging-URLs (z. B. `/test-`, `/staging`, `/draft`, `/demo`) und rohe PDF-Exporte (`format=pdf`) **vollständig exkludieren** (niemals in `quelle`, `website` oder `anmeldung` verwenden).
@@ -82,8 +92,9 @@ Informativer, gut lesbarer Text auf Deutsch **ohne Markdown und ohne Aufzählung
 * **Cluster-Aufteilung (10 rotierende Europa-Shards):** `DE-Nord-Ost`, `DE-West`, `DE-Sued`, `AT-CH` (Österreich & Schweiz), `NL` (Niederlande), `EU-West-FR-BE` (FR, BE, LU), `EU-West-UK-ES` (GB, IE, ES, PT), `EU-Nord` (SE, NO, DK, FI, IS), `EU-Ost` (PL, CZ, HU, SK & Baltikum) sowie `EU-Sued` (IT, SI, HR, RO, BG, GR). Bekannte Veranstalter-URLs (Spalten `L`/`Q`) werden direkt aus bestehenden und jüngst abgelaufenen `Events`-Zeilen im Cluster bezogen und durch gezielte Discovery-Suchen ergänzt.
 
 ## 5. Abschluss jedes Laufs (Sync, SyncLog & Zusammenfassung)
-1. **GitHub-Sync:** Bei mindestens einer Änderung im Sheet direkt den Workflow anstoßen:
+1. **GitHub-Sync & Read-Only-Spiegel:** Bei mindestens einer Änderung in D1 direkt den Workflow anstoßen:
    `gh workflow run sync-events.yml --repo donkuleone/wcshannover`
+   *(exportiert D1 → `public/data/events.json`, deployed beide Seiten und spiegelt D1 automatisch Read-Only zurück ins Google Sheet `Events`)*
 2. **SyncLog-Eintrag (Pflicht bei JEDEM Lauf, auch bei 0 Änderungen):** Genau eine Zeile im Tabellenblatt `SyncLog` desselben Sheets über `gsheets mutate batch` (`op: "append"`, `range: "SyncLog!A1"`) in `A–I`:
    * `A` (`zeitpunkt`): Europe/Berlin `YYYY-MM-DD HH:MM`
    * `B` (`quelle`): Kennung des jeweiligen Prompts (siehe Einzel-Prompt)
@@ -91,4 +102,4 @@ Informativer, gut lesbarer Text auf Deutsch **ohne Markdown und ohne Aufzählung
    * `D` (`neu`), `E` (`geaendert`), `F` (`entfernt_archiv`), `G` (`aktiv_gesamt`)
    * `H` (`zusammenfassung`): kompakt inkl. wichtigster Event-Titel
    * `I` (`details_link`): Workflow-Run-URL bzw. `https://github.com/donkuleone/wcshannover/actions`
-3. **Ausgabe:** Kompakte Zusammenfassung aller Änderungen am Ende des Laufs (neu, aktualisiert/reaktiviert, bereinigt/angereichert, auf `noinfo` gesetzt, GitHub-Sync & SyncLog-Eintrag).
+3. **Ausgabe:** Kompakte Zusammenfassung aller Änderungen am Ende des Laufs (neu, aktualisiert/reaktiviert, bereinigt/angereichert, auf `noinfo` gesetzt, D1-API-Status, GitHub-Sync & SyncLog-Eintrag).

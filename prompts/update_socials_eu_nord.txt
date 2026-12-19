@@ -1,6 +1,6 @@
 # Auftrag: Wöchentliches Social-Radar – Cluster EU-Nord (SE, NO, DK, FI, IS)
 
-Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende `party`-Einträge im Cluster `EU-Nord` (inkl. jüngst abgelaufener Einträge als bekannte Veranstalter-URLs) im Tabellenblatt `Events` des Google Sheets `WCS Region Hannover Events` (`1o-Ch6CUqoTkhTzzBKp9yQPDUae_hh8_sQsfkmf4Atv0`). Vermeide Duplikate.
+Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende `party`-Einträge im Cluster `EU-Nord` (inkl. jüngst abgelaufener Einträge als bekannte Veranstalter-URLs) in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=1000` mit `Authorization: Bearer $ADMIN_API_TOKEN`; Google Sheet `Events` ist Read-Only-Spiegel). Vermeide Duplikate.
 
 ## Geografischer Zuständigkeitsbereich (`EU-Nord`)
 * **Länder:** Schweden (`SE`), Norwegen (`NO`), Dänemark (`DK`), Finnland (`FI`), Island (`IS`).
@@ -28,4 +28,4 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende `party`-Eintr�
 * **Keine** Socials anderer Cluster (`DE`, `AT`, `CH`, `NL`, `EU-West-FR-BE`, `EU-West-UK-ES`, `EU-Ost`, `EU-Sued`).
 
 ## Abschluss
-Führe alle Änderungen direkt im Tabellenblatt `Events` aus, stoße bei ≥ 1 Änderung `gh workflow run sync-events.yml --repo donkuleone/wcshannover` an und protokolliere genau eine Zeile im Tabellenblatt `SyncLog` mit **`quelle = Weekly-Socials-EU-Nord`** nach `prompts/sheet_rules.md`.
+Führe alle Änderungen direkt über die D1-Admin-API (`POST`/`PUT https://sugarpush.dance/api/admin/events` mit `Authorization: Bearer $ADMIN_API_TOKEN`) aus, stoße bei ≥ 1 Änderung `gh workflow run sync-events.yml --repo donkuleone/wcshannover` an und protokolliere genau eine Zeile im Tabellenblatt `SyncLog` mit **`quelle = Weekly-Socials-EU-Nord`** nach `prompts/sheet_rules.md`.

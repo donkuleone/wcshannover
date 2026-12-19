@@ -1,6 +1,6 @@
 # Auftrag: Wöchentliches Social-Radar – Cluster DE-Nord-Ost (> 175 km Luftlinie)
 
-Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende überregionale `party`-Einträge (inkl. jüngst abgelaufener Einträge als bekannte Veranstalter-URLs) im Tabellenblatt `Events` des Google Sheets `WCS Region Hannover Events` (`1o-Ch6CUqoTkhTzzBKp9yQPDUae_hh8_sQsfkmf4Atv0`). Vermeide Duplikate.
+Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende überregionale `party`-Einträge (inkl. jüngst abgelaufener Einträge als bekannte Veranstalter-URLs) in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=1000` mit `Authorization: Bearer $ADMIN_API_TOKEN`; Google Sheet `Events` ist Read-Only-Spiegel). Vermeide Duplikate.
 
 ## Geografischer Zuständigkeitsbereich (`DE-Nord-Ost`, strikt > 175 km Luftlinie ab Hannover)
 * **Bundesländer:** Berlin, Brandenburg, Mecklenburg-Vorpommern, Sachsen, Sachsen-Anhalt (Ost > 175 km, z. B. Halle, Dessau), Schleswig-Holstein (Nord > 175 km, z. B. Kiel, Lübeck, Flensburg), Thüringen (> 175 km, z. B. Erfurt, Jena, Weimar).
@@ -25,4 +25,4 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende überregionale
 * **Keine** Events `≤ 175 km` Luftlinie um Hannover — dafür gibt es `prompts/update_regional.txt`.
 
 ## Abschluss
-Führe alle Änderungen direkt im Tabellenblatt `Events` aus, stoße bei ≥ 1 Änderung `gh workflow run sync-events.yml --repo donkuleone/wcshannover` an und protokolliere genau eine Zeile im Tabellenblatt `SyncLog` mit **`quelle = Weekly-Socials-NordOst`** nach `prompts/sheet_rules.md`.
+Führe alle Änderungen direkt über die D1-Admin-API (`POST`/`PUT https://sugarpush.dance/api/admin/events` mit `Authorization: Bearer $ADMIN_API_TOKEN`) aus, stoße bei ≥ 1 Änderung `gh workflow run sync-events.yml --repo donkuleone/wcshannover` an und protokolliere genau eine Zeile im Tabellenblatt `SyncLog` mit **`quelle = Weekly-Socials-NordOst`** nach `prompts/sheet_rules.md`.

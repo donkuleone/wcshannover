@@ -1,0 +1,47 @@
+# Killer-Features & Mehrwert – WCS Hannover & Sugar Push
+
+Lebende Sammlung der stärksten Verkaufs-, Nutzen- und Kommunikationsargumente für **https://www.wcs-hannover.de/** (lokal/regional + europäische Anbindung) und **https://sugarpush.dance/** (international) – als Grundlage für Teaser-Videos, Social-Media-Posts, Veranstalter-Ansprache und Weiterentwicklung.
+
+---
+
+## Für Veranstalter, Vereine & kleine Communities
+
+1. **Kostenlose Reichweite & eigene Event-Landingpage – auch ohne eigene Website**
+   * Viele lokale WCS-Communities, kleine Vereine oder Einzel-Veranstalter betreiben keine eigene Website (oder kommunizieren nur in geschlossenen WhatsApp-/Facebook-Gruppen).
+   * Jedes gemeldete Event erhält kostenlos eine **eigene, dauerhaft teilbare Event-Detailseite** (`/events/<slug>/`) inkl. Google-Auffindbarkeit (SEO & JSON-LD), sauberer WhatsApp-/Social-Media-Vorschau, Google-Maps-/Anreise- & Kalender-Export-Links – **auf Deutsch und Englisch**.
+   * Sofortige Sichtbarkeit in der gesamten WCS-Community (Filter, Event-Karte, Kalender-Abo, Jahres-Timeline) ohne Werbebudget oder eigene Web-Pflege.
+2. **Event-Meldung in Sekunden: Flyer-Drag-&-Drop, Link-Import & Live-Vorschau**
+   * Einfach einen Event-Flyer per Drag & Drop hineinziehen oder einen Link teilen – Titel, Datum, Uhrzeit, Ort, Preis und Beschreibung werden automatisch erkannt.
+   * Vor dem Absenden lässt sich alles im **Vorschau-Tab** live als komplette Detailseite und als Event-Karte prüfen.
+   * Der direkte Formular-Link lässt sich per **`Link kopieren`** sofort in Vereins- oder Orga-Gruppen teilen.
+3. **Konfliktplanung gegen Termin-Überschneidungen (`Nur Konflikte`)**
+   * Die Jahres-Timeline markiert automatisch konkurrierende Termine am selben Wochenende (regional, Pro-Events & WSDC-Festivals).
+   * Ideal für Veranstalter, um bei der Terminwahl für eigene Partys oder Workshops Überschneidungen mit großen Szene-Events rechtzeitig zu vermeiden.
+
+---
+
+## Für Tänzer:innen
+
+4. **Lokale Szene + Europa & weltweit an einem Ort**
+   * Alle regelmäßigen Kurse, offenen Socials, Workshops und Partys rund um Hannover (bis 175 km) – nahtlos kombinierbar mit deutschlandweiten **`★ Pro-Events`** und offiziellen **`★ WSDC-Festivals`** in Europa und weltweit (`WSDC → Alle`).
+   * Filterbar nach Kategorie (inkl. `Keine Kurse`), Standort/Umkreis, Land, Stadt, Veranstalter und Volltext – plus interaktive **Event-Karte** und **Monatskalender**.
+5. **Tiefe Event-Infos auf einen Blick (Pros, Ticket-Status, Besonderheit, Reise-Links)**
+   * Klickbare **`Pros:`**-Lineup-Chips (direkte YouTube-Suche), farbcodierter **Ticket-Status** (`Early Bird`, `Warteliste`, `Restplätze`, `Ausverkauft`), Szene-Highlights sowie vorbefüllte Hotel-, Bahn- und Routen-Links auf den Detailseiten.
+6. **Kalender-Abo & smarte Alltags-Helfer**
+   * Gefilterte Termine direkt als **iCal-Abo** in Apple-, Google- oder Outlook-Kalender übernehmen – immer automatisch aktuell.
+   * **Anbieter- & Konditionen-Vergleich** (`/veranstalter/`): transparente Übersicht zu Vereinen, Tanzschulen, Beiträgen und Laufzeiten.
+   * **Integrierter BPM-Zähler** (`/bpm/` & Header-Schnellzugriff) mit WCS-Tempo-Zonen zum Live-Mittippen.
+
+---
+
+## Für internationale Gäste & Offenheit der Szene
+
+7. **Echte Mehrsprachigkeit (DE / EN) inkl. übersetzter lokaler Event-Texte**
+   * Per DE/EN-Umschalter wechselt nicht nur die Benutzeroberfläche – auch die Beschreibungen, Highlights und Konditionen lokaler Hannover-Events stehen komplett auf Englisch bereit.
+   * Ideal für internationale Tänzer:innen, Expats, Studierende und Reisende, die spontan nach Socials oder Kursen in der Region suchen.
+
+---
+
+## Grundprinzip
+
+* **100 % kostenlos, werbefrei, datensparsam (kein Cookie-Banner, kein Tracking-Müll) und von der Community für die Community.**

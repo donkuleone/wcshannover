@@ -9,6 +9,7 @@
  *   node scripts/sync-d1-to-sheet.mjs --dry-run
  *   node scripts/sync-d1-to-sheet.mjs --input public/data/events.json --dry-run
  *   node scripts/sync-d1-to-sheet.mjs --include-whatsapp
+ *   node scripts/sync-d1-to-sheet.mjs --include-whatsapp --include-runlog   (zusätzlich Tab RunLog aus D1 sync_runs)
  *
  * Benötigte Env-Vars für den Live-Spiegel:
  *   EVENTS_SOURCE_URL (oder Standard-Apps-Script-URL)
@@ -19,6 +20,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { mapD1RowToApiEvent } from '../src/lib/d1.ts';
+import { mapRunToSheetRow } from '../src/lib/runAnalytics.ts';
 import {
   chunkArray,
   mapEventToSheetRow,
@@ -37,6 +39,7 @@ function parseArgs(argv) {
     url: process.env.EVENTS_SOURCE_URL || DEFAULT_APPS_SCRIPT_URL,
     chunkSize: DEFAULT_CHUNK_SIZE,
     includeWhatsapp: false,
+    includeRunlog: false,
     dryRun: false,
     noLog: false,
   };
@@ -54,6 +57,8 @@ function parseArgs(argv) {
       }
     } else if (token === '--include-whatsapp') {
       args.includeWhatsapp = true;
+    } else if (token === '--include-runlog') {
+      args.includeRunlog = true;
     } else if (token === '--dry-run') {
       args.dryRun = true;
     } else if (token === '--no-log') {
@@ -115,6 +120,7 @@ async function main() {
 
   let eventRows = [];
   let whatsappRows = [];
+  let runlogRows = [];
 
   if (args.input || (!process.env.CLOUDFLARE_D1_DATABASE_ID && args.dryRun)) {
     const inputPath = args.input || DEFAULT_INPUT_PATH;
@@ -158,6 +164,24 @@ async function main() {
         String(r.note || ''),
       ]);
       console.log(`✓ ${whatsappRows.length} WhatsApp-Zeilen aus Cloudflare D1 geladen.`);
+    }
+
+    if (args.includeRunlog) {
+      try {
+        const runRes = await executeD1Query({
+          accountId,
+          databaseId,
+          apiToken,
+          sql: "SELECT * FROM sync_runs WHERE status <> 'running' ORDER BY started_at DESC;",
+        });
+        runlogRows = (runRes?.[0]?.results || []).map((r) => mapRunToSheetRow(r));
+        console.log(`✓ ${runlogRows.length} Lauf-Zeilen (sync_runs) aus Cloudflare D1 geladen.`);
+      } catch (err) {
+        console.warn(
+          '⚠ sync_runs nicht lesbar (Migration 004 fehlt?) – RunLog-Spiegel übersprungen:',
+          err instanceof Error ? err.message : err,
+        );
+      }
     }
   }
 
@@ -255,6 +279,20 @@ async function main() {
           `✓ WhatsApp Chunk ${i + 1}/${waChunks.length} geschrieben (${res.written} Zeilen, lastRow=${res.lastRow}).`,
         );
       }
+    }
+  }
+
+  if (args.includeRunlog && runlogRows.length > 0) {
+    const runChunks = chunkArray(runlogRows, args.chunkSize);
+    for (let i = 0; i < runChunks.length; i += 1) {
+      const res = await postMirrorChunk(args.url, {
+        action: 'sync_snapshot_from_d1',
+        secret,
+        targetSheet: 'RunLog',
+        replace: i === 0,
+        rows: runChunks[i],
+      });
+      console.log(`✓ RunLog Chunk ${i + 1}/${runChunks.length} geschrieben (${res.written} Zeilen, lastRow=${res.lastRow}).`);
     }
   }
 

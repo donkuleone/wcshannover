@@ -16,6 +16,7 @@ import {
   sendResendEmail,
 } from '../../../src/lib/d1Notify.ts';
 import { isValidEmailAddress } from '../../../src/lib/d1Submit.ts';
+import { buildChangeRecord, loadExistingEvent, runWithChangeLog } from '../_runLog.ts';
 import { buildEventSlug } from '../../../src/lib/seo.ts';
 import {
   jsonResponse,
@@ -199,7 +200,12 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
     }
 
     const { sql, params } = buildUpsertEventQuery(normalized.row);
-    await db.prepare(sql).bind(...params).run();
+    const existingEvent = await loadExistingEvent(db, normalized.row.id);
+    const changeRec = buildChangeRecord(existingEvent, normalized.row as unknown as Record<string, unknown>, {
+      runId: null,
+      source: 'submission',
+    });
+    await runWithChangeLog(db, db.prepare(sql).bind(...params), changeRec);
 
     await db
       .prepare(

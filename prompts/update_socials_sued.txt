@@ -23,4 +23,4 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende überregionale
 * **Keine** WSDC-Festivals oder DE-weite Pro-Events (`pro = ja`) — dafür gibt es `prompts/update_wsdc_pro.txt`.
 
 ## Abschluss
-Führe alle Änderungen direkt über die D1-Admin-API (`POST`/`PUT https://sugarpush.dance/api/admin/events` mit `Authorization: Bearer $ADMIN_API_TOKEN`) aus, stoße bei ≥ 1 Änderung `gh workflow run sync-events.yml --repo donkuleone/wcshannover` an und protokolliere genau eine Zeile im Tabellenblatt `SyncLog` mit **`quelle = Weekly-Socials-Sued`** nach `prompts/sheet_rules.md`.
+Führe alle Änderungen direkt über die D1-Admin-API (`POST`/`PUT https://sugarpush.dance/api/admin/events` mit `Authorization: Bearer $ADMIN_API_TOKEN`) aus, stoße bei ≥ 1 Änderung `gh workflow run sync-events.yml --repo donkuleone/wcshannover` an und führe Lauf-Start und -Abschluss nach `prompts/sheet_rules.md` (§1 Lauf-Protokollierung, §5) mit **`source = socials_sued`** aus (Header `X-Run-Id` bei jedem Schreibzugriff; kein `SyncLog`-Eintrag mehr).

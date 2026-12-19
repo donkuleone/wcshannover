@@ -11,6 +11,7 @@ const SHEET_EVENTS_NAME = 'Events';
 const SHEET_ARCHIV_NAME = 'Archiv';
 const SHEET_WHATSAPP_NAME = 'WhatsApp';
 const SHEET_SYNCLOG_NAME = 'SyncLog';
+const SHEET_RUNLOG_NAME = 'RunLog';
 const GEMINI_MODEL = 'gemini-2.5-flash';
 
 const EVENT_HEADERS = [
@@ -30,6 +31,13 @@ const WHATSAPP_HEADERS = [
 const SYNCLOG_HEADERS = [
   'zeitpunkt', 'quelle', 'status', 'neu', 'geaendert', 'entfernt_archiv',
   'aktiv_gesamt', 'zusammenfassung', 'details_link'
+];
+
+// Read-Only-Spiegel der D1-Tabelle sync_runs (Run-Analytics, wird komplett ersetzt)
+const RUNLOG_HEADERS = [
+  'zeitpunkt', 'quelle', 'status', 'neu', 'geaendert', 'angereichert', 'archiviert',
+  'geloescht', 'fehler', 'aktiv_gesamt', 'dauer_s', 'modell', 'tokens_in', 'tokens_out',
+  'kosten_usd', 'zusammenfassung', 'details_link', 'run_id'
 ];
 
 const GITHUB_SYNC_REPO = 'donkuleone/wcshannover';
@@ -237,6 +245,9 @@ function doPost(e) {
       if (targetName === SHEET_WHATSAPP_NAME) {
         sheetName = SHEET_WHATSAPP_NAME;
         headers = WHATSAPP_HEADERS;
+      } else if (targetName === SHEET_RUNLOG_NAME) {
+        sheetName = SHEET_RUNLOG_NAME;
+        headers = RUNLOG_HEADERS;
       } else if (targetName !== SHEET_EVENTS_NAME) {
         return jsonResponse({ ok: false, error: 'Ungültiges targetSheet: ' + targetName });
       }

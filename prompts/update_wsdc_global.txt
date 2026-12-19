@@ -35,4 +35,4 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie alle bestehenden `wsdc = 
 * Keine regionalen Kurse/Partys (`prompts/update_regional.txt`) und keine Europa-Socials (`prompts/update_socials_*.txt`).
 
 ## Abschluss
-Führe alle Änderungen direkt über die D1-Admin-API (`POST`/`PUT https://sugarpush.dance/api/admin/events` mit `Authorization: Bearer $ADMIN_API_TOKEN`) aus, stoße bei ≥ 1 Änderung `gh workflow run sync-events.yml --repo donkuleone/wcshannover` an und protokolliere genau eine Zeile im Tabellenblatt `SyncLog` mit **`quelle = Biweekly-WSDC-Global`** nach `prompts/sheet_rules.md`.
+Führe alle Änderungen direkt über die D1-Admin-API (`POST`/`PUT https://sugarpush.dance/api/admin/events` mit `Authorization: Bearer $ADMIN_API_TOKEN`) aus, stoße bei ≥ 1 Änderung `gh workflow run sync-events.yml --repo donkuleone/wcshannover` an und führe Lauf-Start und -Abschluss nach `prompts/sheet_rules.md` (§1 Lauf-Protokollierung, §5) mit **`source = wsdc_global`** aus (Header `X-Run-Id` bei jedem Schreibzugriff; kein `SyncLog`-Eintrag mehr).

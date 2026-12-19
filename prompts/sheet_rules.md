@@ -17,7 +17,11 @@ Diese Datei ist die verbindliche **Single Source of Truth** für alle automatisi
   * **Abgelaufene Events:** werden vom Workflow (`export-d1.mjs --archive-past`) automatisch auf `status = "archiv"` gesetzt (niemals löschen!).
 * **JSON-Feldnamen (exakt passend zu `src/lib/d1.ts`):** `id`, `status`, `datum`, `endDatum`, `uhrzeit`, `titel`, `kategorie`, `region`, `regionLabel`, `countryCode`, `ort`, `veranstalter`, `preis`, `quelle`, `beschreibung`, `hinzugefuegt_am`, `wsdc` (`true`/`false`), `pro` (`true`/`false`), `inklParty`, `parentId`, `mitgliedschaft`, `mitgliedschaftQuelle`, `hotelUrl`, `trainer`, `ticketStatus`, `videoUrl`, `anmeldungModus`, `locationDetails`, `highlight`, `website`, `anmeldung`, `wiederholung`.
 * **Technische Felder:** `lat`/`lng`/`distanceKm` **nicht raten** (optional leer/`null` lassen; werden beim zentralen Sync/Export bzw. über bestehende Cache-Werte ergänzt). `countryCode` (entspricht ehemals Spalte `S` / `land`) optional ISO-2-Code (`DE`, `AT`, `CH`, …).
-* **Direkt schreiben:** Alle Änderungen direkt und ohne Rückfrage über die D1-Admin-API durchführen (`POST` für neue Events, `PUT` für gezielte Updates bestehender Events per `id`). Niemals bestehende IDs ändern!
+* **Lauf-Protokollierung (Run-Analytics, verbindlich für jeden Lauf):** Jeder Lauf wird in D1 als Lauf erfasst, damit das Admin-Dashboard (`https://sugarpush.dance/admin/?tab=analytics`) Ertrag, Zeitverlauf und Datenqualität auswerten kann. **Die Zähler ermittelt das Backend selbst** – der Prompt zählt nichts und trägt keine Zahlen ein.
+  1. **Lauf starten (ganz am Anfang):** `POST https://sugarpush.dance/api/admin/runs` mit Header `Authorization: Bearer $ADMIN_API_TOKEN` und Body `{"source":"<kennung>"}` (Kennung siehe Tabelle in §5, HTTP `201`) → Antwort enthält `runId`.
+  2. **Bei JEDEM Event-Schreibzugriff** (`POST`/`PUT`/`DELETE` auf `/api/admin/events`) zusätzlich den Header **`X-Run-Id: <runId>`** mitsenden. Fehlt der Header, wird die Änderung als „unbekannt“ ohne Lauf-Zuordnung protokolliert.
+  3. **Lauf beenden (immer, auch bei 0 Änderungen oder Fehlern):** siehe §5 Punkt 2.
+  4. Schlägt Schritt 1 fehl (z. B. HTTP 5xx), den Lauf trotzdem normal durchführen und das im Abschlussbericht vermerken – Datenpflege hat Vorrang vor Protokollierung.* **Direkt schreiben:** Alle Änderungen direkt und ohne Rückfrage über die D1-Admin-API durchführen (`POST` für neue Events, `PUT` für gezielte Updates bestehender Events per `id`). Niemals bestehende IDs ändern!
 * **Live-Verifikation statt Such-Cache (KRITISCH):** Websuche (`google_search`) und indexbasierte Browse-Tools liefern gerade bei kleineren Vereins- und Tanzschul-Webseiten (z. B. Jimdo, WordPress) mitunter **stark veraltete Cache-Stände** (alte Startdaten, alte Uhrzeiten, früherer Trainingsort oder altes Trainerteam). Vor dem **Neuanlegen** sowie vor **Änderungen an Datum, Uhrzeit, Ort, Trainerteam oder Preis** die offizielle Veranstalter-URL deshalb immer **direkt live vom Server abrufen** (z. B. per `curl -sL` mit HTML-Textextraktion oder im Live-Browser bei JS-gerenderten Seiten) — niemals allein auf Such-Snippets oder gecachte Seitenabrufe verlassen!
 * **Mehrere Kurse/Levels auf einer Seite vollständig prüfen:** Vereins- und Tanzschulseiten bündeln häufig mehrere Kurse auf derselben Unterseite (z. B. *Beginner-Class* mit neuem Starttermin + fortlaufendes *Level 1* zu unterschiedlichen Uhrzeiten). Immer den gesamten Live-Text der Seite auswerten und alle aktuell laufenden bzw. angekündigten Kurse als eigene, sauber getrennte Zeilen erfassen.
 * **Ausschlüsse (strikt):** `bailaspot.com` sowie offensichtliche Test-, Entwurfs- oder Staging-URLs (z. B. `/test-`, `/staging`, `/draft`, `/demo`) und rohe PDF-Exporte (`format=pdf`) **vollständig exkludieren** (niemals in `quelle`, `website` oder `anmeldung` verwenden).
@@ -95,11 +99,22 @@ Informativer, gut lesbarer Text auf Deutsch **ohne Markdown und ohne Aufzählung
 1. **GitHub-Sync & Read-Only-Spiegel:** Bei mindestens einer Änderung in D1 direkt den Workflow anstoßen:
    `gh workflow run sync-events.yml --repo donkuleone/wcshannover`
    *(exportiert D1 → `public/data/events.json`, deployed beide Seiten und spiegelt D1 automatisch Read-Only zurück ins Google Sheet `Events`)*
-2. **SyncLog-Eintrag (Pflicht bei JEDEM Lauf, auch bei 0 Änderungen):** Genau eine Zeile im Tabellenblatt `SyncLog` desselben Sheets über `gsheets mutate batch` (`op: "append"`, `range: "SyncLog!A1"`) in `A–I`:
-   * `A` (`zeitpunkt`): Europe/Berlin `YYYY-MM-DD HH:MM`
-   * `B` (`quelle`): Kennung des jeweiligen Prompts (siehe Einzel-Prompt)
-   * `C` (`status`): `ok` / `keine_aenderungen` / `fehler`
-   * `D` (`neu`), `E` (`geaendert`), `F` (`entfernt_archiv`), `G` (`aktiv_gesamt`)
-   * `H` (`zusammenfassung`): kompakt inkl. wichtigster Event-Titel
-   * `I` (`details_link`): Workflow-Run-URL bzw. `https://github.com/donkuleone/wcshannover/actions`
-3. **Ausgabe:** Kompakte Zusammenfassung aller Änderungen am Ende des Laufs (neu, aktualisiert/reaktiviert, bereinigt/angereichert, auf `noinfo` gesetzt, D1-API-Status, GitHub-Sync & SyncLog-Eintrag).
+2. **Lauf beenden (Pflicht bei JEDEM Lauf, auch bei 0 Änderungen):** `POST https://sugarpush.dance/api/admin/runs/<runId>` mit `Authorization: Bearer $ADMIN_API_TOKEN` und Body (alle Felder optional):
+   `{"status":"ok|keine_aenderungen|fehler","summary":"<kompakt inkl. wichtigster Event-Titel>","details_url":"<Workflow-Run-URL bzw. https://github.com/donkuleone/wcshannover/actions>","errors":<Anzahl Abruf-/Schreibfehler>,"urls_checked":<Anzahl geprüfter Quell-URLs>,"model":"<Modellname>","tokens_in":<n>,"tokens_out":<n>,"cost_estimate":<USD>}`
+   * **Nie selbst zählen:** `neu`/`geändert`/`angereichert`/`archiviert`/`gelöscht` und `aktiv_gesamt` werden vom Backend aus den mit `X-Run-Id` geschriebenen Änderungen berechnet.
+   * `model`, `tokens_in`, `tokens_out`, `cost_estimate` **nur mitsenden, wenn die Laufumgebung die Werte tatsächlich liefert** – niemals schätzen oder erfinden (sonst weglassen).
+   * **Google-Sheet-Tabs `SyncLog` und `RunLog` sind Read-Only:** `SyncLog` ist nur noch Altbestand (nicht mehr durch Prompts beschreiben!), `RunLog` wird automatisch aus D1 (`sync_runs`) vom Workflow `sync-events.yml` gespiegelt. Wo Einzel-Prompts „im `SyncLog` protokollieren“ sagen, ist stattdessen dieser Lauf-Abschluss (`POST /api/admin/runs/<runId>`) gemeint.
+   * **Quellen-Kennungen (`source`) je Prompt:**
+
+     | Prompt | `source` |
+     |---|---|
+     | `update_regional.txt` | `regional` |
+     | `update_wsdc_pro.txt` | `wsdc_pro` |
+     | `update_wsdc_global.txt` | `wsdc_global` |
+     | `update_qa_enrichment.txt` | `qa_enrichment` |
+     | `update_seeding_weekly.txt` | `seeding_weekly` |
+     | `update_socials_nord_ost.txt` / `_west` / `_sued` / `_at_ch` / `_nl` | `socials_nord_ost` / `socials_west` / `socials_sued` / `socials_at_ch` / `socials_nl` |
+     | `update_socials_eu_west_fr_be.txt` / `_eu_west_uk_es` / `_eu_nord` / `_eu_ost` / `_eu_sued` | `socials_eu_west_fr_be` / `socials_eu_west_uk_es` / `socials_eu_nord` / `socials_eu_ost` / `socials_eu_sued` |
+     | `update_socials_bundesland.txt` (On-Demand) | `socials_bundesland` |
+     | Manuelle Admin-Edits / Freigaben / Magic-Edit | automatisch `manual_admin` / `submission` / `edit_link` |
+3. **Ausgabe:** Kompakte Zusammenfassung aller Änderungen am Ende des Laufs (neu, aktualisiert/reaktiviert, bereinigt/angereichert, auf `noinfo` gesetzt, D1-API-Status, GitHub-Sync & Lauf-Abschluss).

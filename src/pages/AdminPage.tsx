@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
+import { AdminAnalytics } from '../components/AdminAnalytics.tsx';
 import { Footer } from '../components/Footer.tsx';
 import { Header } from '../components/Header.tsx';
 import type { AdminOverviewPayload, SubmissionRecord } from '../lib/d1Admin.ts';
@@ -12,7 +13,7 @@ import {
   type ExtractedEventDraft,
 } from '../lib/urlExtract.ts';
 
-type AdminTab = 'submissions' | 'whatsapp' | 'events' | 'limits';
+type AdminTab = 'submissions' | 'whatsapp' | 'events' | 'limits' | 'analytics';
 
 interface RateLimitEntry {
   bucketKey: string;
@@ -147,7 +148,7 @@ async function fetchAdminJson<T>(
 function getInitialAdminTab(): AdminTab {
   if (typeof window === 'undefined') return 'submissions';
   const param = new URLSearchParams(window.location.search).get('tab')?.toLowerCase();
-  if (param === 'whatsapp' || param === 'events' || param === 'submissions') {
+  if (param === 'whatsapp' || param === 'events' || param === 'submissions' || param === 'analytics') {
     return param;
   }
   return 'submissions';
@@ -944,7 +945,20 @@ export function AdminPage() {
               >
                 KI-Rate-Limits
               </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('analytics')}
+                class={`px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
+                  activeTab === 'analytics'
+                    ? 'bg-wcsPink-500 text-white'
+                    : 'bg-wcsNavy-50 dark:bg-wcsNavy-800 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700'
+                }`}
+              >
+                Analytics
+              </button>
             </div>
+
+            {activeTab === 'analytics' && <AdminAnalytics fetchJson={fetchAdminJson} />}
 
             {activeTab === 'limits' && (
               <section class="space-y-4">

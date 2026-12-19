@@ -11,6 +11,14 @@ import {
 } from '../../../src/lib/d1.ts';
 import { normalizeAdminEventInput } from '../../../src/lib/d1Admin.ts';
 import {
+  RUN_HEADERS,
+  buildChangeRecord,
+  buildDeleteChangeRecord,
+  loadExistingEvent,
+  resolveRunContext,
+  runWithChangeLog,
+} from '../_runLog.ts';
+import {
   jsonResponse,
   missingDbResponse,
   requireAdmin,
@@ -20,7 +28,7 @@ import {
 const ADMIN_CORS = (origin: string | null) => ({
   ...getCorsHeaders(origin),
   'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization, ' + RUN_HEADERS,
 });
 
 export function onRequestOptions(context: PagesFunctionContext): Response {
@@ -91,7 +99,10 @@ async function handleUpsert(
 
   try {
     const { sql, params } = buildUpsertEventQuery(normalized.row);
-    await db.prepare(sql).bind(...params).run();
+    const runCtx = await resolveRunContext(context, db, auth.identity.method);
+    const existing = await loadExistingEvent(db, normalized.row.id);
+    const rec = buildChangeRecord(existing, normalized.row as unknown as Record<string, unknown>, runCtx);
+    await runWithChangeLog(db, db.prepare(sql).bind(...params), rec);
 
     return jsonResponse(
       {
@@ -134,8 +145,14 @@ export async function onRequestDelete(context: PagesFunctionContext): Promise<Re
   }
 
   try {
-    const result = await db.prepare('DELETE FROM events WHERE id = ?;').bind(id).run();
-    const deleted = Number(result.meta?.changes ?? 0);
+    const runCtx = await resolveRunContext(context, db, auth.identity.method);
+    const existing = await loadExistingEvent(db, id);
+    const rec = existing ? buildDeleteChangeRecord(existing, runCtx) : null;
+    const { changes: deleted } = await runWithChangeLog(
+      db,
+      db.prepare('DELETE FROM events WHERE id = ?;').bind(id),
+      rec,
+    );
     if (deleted === 0) {
       return jsonResponse({ ok: false, error: `Event "${id}" nicht gefunden.` }, 404, corsHeaders);
     }

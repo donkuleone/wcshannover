@@ -14,6 +14,10 @@ export interface D1PreparedStatement {
 
 export interface D1Database {
   prepare(query: string): D1PreparedStatement;
+  /** Atomare Ausführung mehrerer Statements (Cloudflare D1 `batch`). */
+  batch?(
+    statements: D1PreparedStatement[],
+  ): Promise<{ success: boolean; meta?: { changes?: number } }[]>;
 }
 
 export interface D1Env {

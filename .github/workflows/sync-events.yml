@@ -86,7 +86,7 @@ jobs:
       - name: Mirror Cloudflare D1 snapshot to Google Sheet (read-only backup)
         if: steps.sync_events.outcome == 'success'
         continue-on-error: true
-        run: node scripts/sync-d1-to-sheet.mjs --include-whatsapp --no-log
+        run: node scripts/sync-d1-to-sheet.mjs --include-whatsapp --include-runlog --no-log
         env:
           EVENTS_SOURCE_URL: ${{ vars.EVENTS_SOURCE_URL }}
           SYNC_REPORT_SECRET: ${{ secrets.SYNC_REPORT_SECRET }}

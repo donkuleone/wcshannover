@@ -347,8 +347,8 @@ export function renderLandingPageHtml(
   const hubHref = getLocalizedRoute(hubRoute, locale, brand.id);
   const hubLabel = isCountry ? (isEn ? 'WSDC Overview' : 'WSDC-Übersicht') : 'Events';
   const filterCtaHref = isCountry
-    ? hubHref
-    : `${hubHref}?q=${encodeURIComponent(page.cityName)}`;
+    ? `${hubHref}?wsdc=all&reg=off&pro=off`
+    : `${hubHref}?cats=all&reg=all&pro=de&wsdc=all&city=${encodeURIComponent(page.key)}`;
   const filterCtaLabel = isCountry
     ? isEn
       ? 'Open WSDC annual planner →'

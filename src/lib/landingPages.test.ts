@@ -107,6 +107,20 @@ describe('static city & WSDC country landing pages (Split-Indexing)', () => {
     expect(htmlEn).toContain('hreflang="x-default" href="https://sugarpush.dance/wsdc/france/"');
     expect(htmlEn).toContain('"@type": "BreadcrumbList"');
     expect(htmlEn).toContain('WSDC Events in France');
+    expect(htmlEn).toContain('href="/wsdc/?wsdc=all&amp;reg=off&amp;pro=off"');
     expect(htmlEn).not.toContain('Hannover');
+
+    const cityEvents = Array.from({ length: 6 }, (_, i) =>
+      makeEvent({
+        id: `hh-${i}`,
+        titel: `Hamburg Event ${i + 1}`,
+        region: 'hamburg',
+        regionLabel: 'Hamburg · ~130 km',
+        distanceKm: 130,
+      }),
+    );
+    const [hhPage] = selectCityLandingPages(cityEvents, HANNOVER_BRAND_CONFIG);
+    const hhHtml = renderLandingPageHtml(hhPage, 'de', HANNOVER_BRAND_CONFIG, [hhPage]);
+    expect(hhHtml).toContain('href="/events/?cats=all&amp;reg=all&amp;pro=de&amp;wsdc=all&amp;city=hamburg"');
   });
 });

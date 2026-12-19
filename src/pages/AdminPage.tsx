@@ -904,15 +904,15 @@ export function AdminPage() {
                     {events.map((ev) => (
                       <div
                         key={ev.id}
-                        class="rounded-xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 p-4 flex flex-wrap items-center justify-between gap-3"
+                        class="rounded-xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                       >
-                        <div class="min-w-0">
+                        <div class="min-w-0 flex-1">
                           <p class="text-sm font-bold text-wcsNavy-900 dark:text-white truncate">{ev.titel}</p>
                           <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
                             {ev.datum || 'laufend'} · {ev.kategorie} · {ev.countryCode || '—'} · {ev.ort || 'ohne Ort'}
                           </p>
                         </div>
-                        <div class="flex gap-2">
+                        <div class="flex gap-2 shrink-0">
                           <button
                             type="button"
                             onClick={() =>

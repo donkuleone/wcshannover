@@ -291,7 +291,7 @@ function DetailCard({
 
   useEffect(() => {
     const el = descRef.current;
-    if (!el || descExpanded || maxLines === null) return;
+    if (!el || descExpanded) return;
 
     let cancelled = false;
     const measure = () => {
@@ -316,7 +316,7 @@ function DetailCard({
       cancelled = true;
       observer?.disconnect();
     };
-  }, [ev.beschreibung, descExpanded, maxLines]);
+  }, [ev.beschreibung, descExpanded, effectiveMaxLines]);
 
   const handleToggleDesc = () => {
     const next = !descExpanded;

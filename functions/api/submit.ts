@@ -19,6 +19,7 @@ import {
   validateEventSubmissionPayload,
   validateWhatsappRequestPayload,
 } from '../../src/lib/d1Submit.ts';
+import { analyzePayloadUrls, formatRiskSummary } from '../../src/lib/urlRisk.ts';
 import {
   jsonResponse,
   missingDbResponse,
@@ -160,7 +161,10 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
       if (!validated.ok) {
         return jsonResponse({ ok: false, error: validated.error }, 400, corsHeaders);
       }
-      const { id, titel, datum, endDatum, ort, veranstalter, payload, flyer } = validated.data;
+      const { id, titel, datum, endDatum, ort, veranstalter, flyer } = validated.data;
+      // Phishing-Heuristik (offline): Verdacht wird im Admin-UI markiert, die Meldung bleibt ohnehin in der Prüfung
+      const urlRisk = analyzePayloadUrls(validated.data.payload);
+      const payload = urlRisk.level === 'none' ? validated.data.payload : { ...validated.data.payload, urlRisk };
       await db
         .prepare(
           "INSERT INTO submissions (id, status, titel, datum, end_datum, ort, veranstalter, payload_json) VALUES (?, 'pending', ?, ?, ?, ?, ?, ?);",
@@ -181,12 +185,13 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
       let notified = false;
       if (resendApiKey && notifyTo) {
         const mail = buildEventSubmissionEmail(validated.data);
+        const riskLines = formatRiskSummary(urlRisk);
         notified = await sendResendEmail({
           apiKey: resendApiKey,
           from: mail.from || notifyFrom,
           to: notifyTo,
-          subject: mail.subject,
-          text: mail.text,
+          subject: `${urlRisk.level === 'suspicious' ? '⚠ Link-Verdacht – ' : ''}${mail.subject}`,
+          text: riskLines.length > 0 ? `${riskLines.join('\n')}\n\n${mail.text}` : mail.text,
         });
       }
 

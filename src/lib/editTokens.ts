@@ -3,6 +3,8 @@
  * Reine Web-Crypto-API (kompatibel mit Cloudflare Pages Functions & Node/Vitest).
  */
 
+import type { FieldsRisk } from './urlRisk.ts';
+
 export const ENSURE_EDIT_TOKENS_TABLE_SQL = `CREATE TABLE IF NOT EXISTS event_edit_tokens (
   token_hash TEXT PRIMARY KEY,
   submission_id TEXT NOT NULL DEFAULT '',
@@ -127,6 +129,8 @@ export interface EventDiffEntry {
   label: string;
   before: string;
   after: string;
+  /** Phishing-Heuristik (`src/lib/urlRisk.ts`) für den neuen Wert, nur gesetzt bei Auffälligkeiten. */
+  risk?: FieldsRisk;
 }
 
 /**

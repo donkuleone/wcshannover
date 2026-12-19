@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { AdminAnalytics } from '../components/AdminAnalytics.tsx';
 import { AdminEditActivity } from '../components/AdminEditActivity.tsx';
+import { UrlRiskBanner } from '../components/UrlRiskBanner.tsx';
+import type { FieldsRisk } from '../lib/urlRisk.ts';
 import { Footer } from '../components/Footer.tsx';
 import { Header } from '../components/Header.tsx';
 import type { AdminOverviewPayload, SubmissionRecord } from '../lib/d1Admin.ts';
@@ -565,6 +567,20 @@ export function AdminPage() {
   };
 
   const handleSubmissionAction = async (id: string, action: 'approve' | 'reject') => {
+    if (action === 'approve') {
+      const target = submissions.find((s) => s.id === id);
+      const risk = target?.payload?.urlRisk as FieldsRisk | undefined;
+      if (
+        risk?.level === 'suspicious' &&
+        !window.confirm(
+          `⚠ Phishing-Verdacht bei dieser Meldung:\n\n${risk.findings
+            .map((f) => `• ${f.field}: ${f.url} – ${f.reasons.join('; ')}`)
+            .join('\n')}\n\nTrotzdem freigeben?`,
+        )
+      ) {
+        return;
+      }
+    }
     const draft = submissionDrafts[id];
     setSaving(true);
     setErrorMsg(null);
@@ -1246,6 +1262,9 @@ export function AdminPage() {
                                 </span>
                               )}
                             </div>
+                            {sub.payload?.urlRisk ? (
+                              <UrlRiskBanner risk={sub.payload.urlRisk as FieldsRisk} />
+                            ) : null}
                             {isEdit && (
                               <div class="mt-2 rounded-xl border border-indigo-200 dark:border-indigo-900/60 bg-indigo-50/60 dark:bg-indigo-950/30 p-3 text-xs space-y-1.5">
                                 <div class="flex flex-wrap items-center justify-between gap-2">

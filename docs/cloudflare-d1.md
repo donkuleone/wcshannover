@@ -32,7 +32,7 @@ Admin (/admin/) & Formulare (/api/submit) & 15 Automations (/api/admin/events)
 | `functions/api/health.ts` | `GET /api/health` (`eventCount` + `sync_meta`) |
 | `db/migrations/003_event_edit_tokens.sql` / `005_trusted_senders.sql` | Magic-Edit-Links (`event_edit_tokens`: nur SHA-256-Hash) und Vertrauens-Whitelist (`trusted_senders`: `type` domain\|email, `level` trusted\|blocked, `revoked_at`) |
 | `src/lib/editTokens.ts` / `src/lib/editTrust.ts` | Token-Erzeugung, editierbare Feld-Whitelist, Diff; Stufenlogik A/B/C, Vertrauensbewertung (Whitelist > Mail-Domain = Event-Website > ≥ 5 freigegebene Erst-Meldungen), Domain-Vorschläge |
-| `functions/api/edit-event.ts` | **Öffentlich, token-geschützt** (`X-Edit-Token`): `GET` Event + Vertrauensstatus, `POST` Direkt-Übernahme (Stufe A, B bei Vertrauen) + Prüfmeldung für den Rest |
+| `src/lib/urlRisk.ts` | Offline-Phishing-Heuristik (Score; `suspicious` = nie live, immer Prüfung + Markierung im Admin-UI/Mail; Ergebnis in `payload.urlRisk` bzw. `diff[].risk`) |`n| `functions/api/edit-event.ts` | **Öffentlich, token-geschützt** (`X-Edit-Token`): `GET` Event + Vertrauensstatus, `POST` Direkt-Übernahme (Stufe A, B bei Vertrauen) + Prüfmeldung für den Rest |
 | `functions/api/_editApply.ts` | Feldänderungen auf `events` anwenden (Protokoll-Quelle `edit_link`), Vertrauens-Lookup, Tages-Limit (`EDIT_LIVE_LIMIT_PER_DAY`, Standard 5) |
 | `functions/api/admin/edit-tokens.ts` | `POST` `list`/`revoke`/`rotate` je Event |
 | `functions/api/admin/edit-activity.ts` | `GET` Live-Übernahmen (`reviewed_by = auto:edit-link`), `POST` `revert`/`confirm` (Admin-Tab `?tab=edits`) |

@@ -37,6 +37,7 @@ import {
   TRUST_REASON_LABELS,
   planEditApplication,
 } from '../../src/lib/editTrust.ts';
+import { formatRiskSummary, type FieldsRisk } from '../../src/lib/urlRisk.ts';
 import {
   applyEventFieldChanges,
   isLiveEditRateLimited,
@@ -166,6 +167,17 @@ function toChangeMap(diff: EventDiffEntry[]): Record<string, string> {
   return map;
 }
 
+/** Fasst die Phishing-Befunde aller Diff-Einträge für Admin-Anzeige & Mail zusammen. */
+function collectRisk(entries: EventDiffEntry[]): FieldsRisk {
+  const findings = entries.flatMap((e) => e.risk?.findings ?? []);
+  const level = findings.some((f) => f.level === 'suspicious')
+    ? 'suspicious'
+    : findings.length > 0
+      ? 'notice'
+      : 'none';
+  return { level, findings };
+}
+
 export async function onRequestPost(context: PagesFunctionContext): Promise<Response> {
   const corsHeaders = EDIT_CORS(context.request.headers.get('Origin'));
   const db = context.env.DB;
@@ -273,6 +285,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         trustReason: trust.reason,
         trusted: trust.trusted,
         cancellationPending: plan.cancellationPending,
+        suspicious: plan.suspicious,
         archived: plan.liveArchive,
         beforeStatus,
         beforeSnapshot: before,
@@ -330,6 +343,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
             ...basePayload,
             beforeSnapshot: liveAfter,
             diff: plan.review,
+            urlRisk: collectRisk(plan.review),
           }),
           nowIso,
         )
@@ -358,6 +372,9 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         ...(editorName ? [`Eingereicht von: ${editorName}`] : []),
         ...(editorNote ? [`Notiz: ${editorNote}`] : []),
         '',
+        ...(plan.suspicious
+          ? ['⚠ PHISHING-VERDACHT – nie automatisch live, bitte genau prüfen:', ...formatRiskSummary(collectRisk(plan.review)), '']
+          : []),
         ...(appliedNow
           ? [
               archivedNow ? 'SOFORT LIVE: Event archiviert (Entfernen).' : 'SOFORT LIVE übernommen:',
@@ -381,7 +398,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         apiKey: resendApiKey,
         from: notifyFrom,
         to: notifyTo,
-        subject: `${appliedNow ? 'Live-Änderung' : 'Änderungswunsch'} (${actionLabel}): ${proposed.titel}`,
+        subject: `${plan.suspicious ? '⚠ Link-Verdacht – ' : ''}${appliedNow ? 'Live-Änderung' : 'Änderungswunsch'} (${actionLabel}): ${proposed.titel}`,
         text,
       });
     }
@@ -398,6 +415,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         reviewFields: plan.review.map((d) => d.field),
         reviewArchive: plan.reviewArchive,
         cancellationPending: plan.cancellationPending,
+        suspicious: plan.suspicious,
         trusted: trust.trusted,
         notified,
       },

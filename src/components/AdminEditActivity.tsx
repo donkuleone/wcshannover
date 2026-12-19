@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'preact/hooks';
 import type { EventDiffEntry } from '../lib/editTokens.ts';
+import { UrlRiskBanner } from './UrlRiskBanner.tsx';
 
 type FetchJson = <T>(url: string, init?: RequestInit, timeoutMs?: number) => Promise<T>;
 
@@ -243,6 +244,7 @@ export function AdminEditActivity({
                       <span class="font-semibold">{d.label}:</span>{' '}
                       <span class="line-through opacity-70">{d.before || '—'}</span> →{' '}
                       <span class="font-semibold text-emerald-700 dark:text-emerald-300">{d.after || '—'}</span>
+                      {d.risk && <UrlRiskBanner risk={d.risk} />}
                     </div>
                   ))}
                   {p.archived && <div class="font-semibold text-rose-700 dark:text-rose-300">Event archiviert (Entfernen)</div>}

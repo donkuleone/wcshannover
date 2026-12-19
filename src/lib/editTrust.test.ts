@@ -144,6 +144,28 @@ describe('editTrust', () => {
     });
   });
 
+  it('always routes phishing suspicion to review, even for trusted senders, and marks it', () => {
+    const diff = [
+      d('beschreibung', 'Party', 'Party, Tickets: http://paypal-login.top/pay'),
+      d('ticket_status', '', 'Ausverkauft https://bit.ly/x'),
+      d('uhrzeit', '20:00', '21:00'),
+    ];
+    const plan = planEditApplication({ diff, quickAction: 'none', trust: { trusted: true, blocked: false } });
+    expect(plan.suspicious).toBe(true);
+    expect(plan.live.map((e) => e.field)).toEqual(['uhrzeit']);
+    expect(plan.review.map((e) => e.field)).toEqual(['beschreibung', 'ticket_status']);
+    expect(plan.review[0].risk?.level).toBe('suspicious');
+    expect(plan.review[0].risk?.findings[0].reasons.join(' ')).toContain('Imitiert');
+
+    const clean = planEditApplication({
+      diff: [d('website', 'https://a.de', 'https://b.de')],
+      quickAction: 'none',
+      trust: { trusted: true, blocked: false },
+    });
+    expect(clean.suspicious).toBe(false);
+    expect(clean.review[0].risk).toBeUndefined();
+  });
+
   it('handles pending suffix helpers', () => {
     expect(withPendingSuffix('Abgesagt')).toBe('Abgesagt (wird geprüft)');
     expect(withPendingSuffix('Abgesagt (wird geprüft)')).toBe('Abgesagt (wird geprüft)');

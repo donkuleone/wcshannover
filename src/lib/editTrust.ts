@@ -10,6 +10,7 @@
  * Reine Funktionen (ohne DB-Zugriff), damit sie in Vitest und in Pages Functions nutzbar sind.
  */
 import type { EditQuickAction, EditableEventField, EventDiffEntry } from './editTokens.ts';
+import { analyzePayloadUrls } from './urlRisk.ts';
 
 export const DEFAULT_TRUST_MIN_APPROVED = 5;
 export const DEFAULT_LIVE_EDITS_PER_DAY = 5;
@@ -251,6 +252,8 @@ export interface EditPlan {
   liveArchive: boolean;
   reviewArchive: boolean;
   cancellationPending: boolean;
+  /** Mindestens ein neuer Wert hat Phishing-Verdacht → nie live, egal welche Vertrauensstufe. */
+  suspicious: boolean;
 }
 
 /**
@@ -266,10 +269,19 @@ export function planEditApplication(params: {
   const live: EventDiffEntry[] = [];
   const review: EventDiffEntry[] = [];
   let cancellationPending = false;
+  let suspicious = false;
 
   const noLive = trust.blocked || Boolean(params.rateLimited);
 
-  for (const entry of diff) {
+  for (const rawEntry of diff) {
+    // Phishing-Heuristik: Verdacht geht IMMER in die Prüfung (auch für künftige Autoren-Admins)
+    const risk = analyzePayloadUrls({ [rawEntry.field]: rawEntry.after });
+    const entry: EventDiffEntry = risk.level === 'none' ? rawEntry : { ...rawEntry, risk };
+    if (risk.level === 'suspicious') {
+      suspicious = true;
+      review.push(entry);
+      continue;
+    }
     if (noLive) {
       review.push(entry);
       continue;
@@ -302,7 +314,7 @@ export function planEditApplication(params: {
   const liveArchive = wantsArchive && trust.trusted && !noLive;
   const reviewArchive = wantsArchive && !liveArchive;
 
-  return { live, review, liveArchive, reviewArchive, cancellationPending };
+  return { live, review, liveArchive, reviewArchive, cancellationPending, suspicious };
 }
 
 export interface AuthorTrustRow {

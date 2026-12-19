@@ -78,7 +78,7 @@ Unbekannt ──► Vertraut (automatisch / Schalter) ──► Autoren-Admin (A
 | Risiko | Gegenmaßnahme |
 | :--- | :--- |
 | Geteilter Edit-Link → Antrag durch Dritte | Name Pflicht, Freigabe nur durch Rolf, Rückfrage per Mail möglich |
-| Phishing-/Spam-URLs live (Stufe C) | Revert, Info-Mail mit Diff, Tageslimit, Widerruf mit einem Klick, URL-Änderungen im Feed hervorgehoben |
+| Phishing-/Spam-URLs live (Stufe C) | **Automatische Phishing-Heuristik (`src/lib/urlRisk.ts`, umgesetzt 19.12.2026): Verdacht geht immer in die Prüfung – auch für Autoren-Admins – und wird markiert**; zusätzlich Revert, Info-Mail mit Diff, Tageslimit, Widerruf mit einem Klick |
 | Gefälschte Absender-E-Mail bei neuen Events | Pflicht-Double-Opt-in per Bestätigungs-Mail |
 | Event-Flut / Duplikate durch Fremd-Veranstalter-Meldungen | Duplikat-Erkennung, Tageslimit, Revert (Archiv) |
 | Falsche Zuordnung `veranstalter` (Verein weiß nichts davon) | Vereine können Meldung über Whitelist-Domain/Edit-Link korrigieren; Revert/Widerruf bei Beschwerde |

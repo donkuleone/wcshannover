@@ -71,8 +71,9 @@ export function getEventCanonicalUrl(
   ev: Pick<WcsEvent, 'wsdc' | 'id' | 'datum' | 'titel' | 'region' | 'regionLabel'> &
     Partial<Pick<WcsEvent, 'kategorie' | 'distanceKm'>>,
   brand: BrandConfig = ACTIVE_BRAND,
+  locale: 'de' | 'en' = 'de',
 ): string | null {
-  const relPath = getEventDetailPath(ev);
+  const relPath = getEventDetailPath(ev, locale);
   if (!relPath) return null;
   if (
     brand.id === 'sugarpush' &&
@@ -138,17 +139,20 @@ export function getEventDetailPath(
   ev: Pick<WcsEvent, 'wsdc' | 'id' | 'datum' | 'titel' | 'region' | 'regionLabel'> & {
     kategorie?: WcsEvent['kategorie'];
   },
+  locale: 'de' | 'en' = 'de',
 ): string | null {
   if (!hasEventDetailPage(ev)) return null;
-  return `/events/${buildEventSlug(ev)}/`;
+  const prefix = locale === 'en' ? '/en/events/' : '/events/';
+  return `${prefix}${buildEventSlug(ev)}/`;
 }
 
 export function getEventDetailUrl(
   ev: Pick<WcsEvent, 'wsdc' | 'id' | 'datum' | 'titel' | 'region' | 'regionLabel'> & {
     kategorie?: WcsEvent['kategorie'];
   },
+  locale: 'de' | 'en' = 'de',
 ): string | null {
-  const relPath = getEventDetailPath(ev);
+  const relPath = getEventDetailPath(ev, locale);
   if (!relPath) return null;
   return `${SITE_CONFIG.canonicalUrl.replace(/\/$/, '')}${relPath}`;
 }
@@ -619,12 +623,23 @@ export function buildSitemapXml(
 
   const eventUrls = events
     .filter((ev) => hasEventDetailPage(ev) && isIndexableEventPage(ev, brand))
-    .map((ev) => ({
-      loc: `${base}/events/${buildEventSlug(ev)}/`,
-      changefreq: isDatedEvent(ev) ? 'weekly' : 'monthly',
-      priority: ev.wsdc ? '0.65' : isDatedEvent(ev) ? '0.7' : '0.75',
-      alternates: undefined as Array<{ hreflang: string; href: string }> | undefined,
-    }));
+    .flatMap((ev) => {
+      const slug = buildEventSlug(ev);
+      const deHref = `${base}/events/${slug}/`;
+      const enHref = `${base}/en/events/${slug}/`;
+      const xDefaultHref = brand.id === 'sugarpush' ? enHref : deHref;
+      const alternates = [
+        { hreflang: 'de', href: deHref },
+        { hreflang: 'en', href: enHref },
+        { hreflang: 'x-default', href: xDefaultHref },
+      ];
+      const changefreq = isDatedEvent(ev) ? 'weekly' : 'monthly';
+      const priority = ev.wsdc ? '0.65' : isDatedEvent(ev) ? '0.7' : '0.75';
+      return [
+        { loc: deHref, changefreq, priority, alternates },
+        { loc: enHref, changefreq, priority, alternates },
+      ];
+    });
 
   const entries = [...staticEntries, ...eventUrls]
     .map((u) => {

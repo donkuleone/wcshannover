@@ -605,7 +605,7 @@ export function YearTimeline({
                     } = item;
                     const isPro = isProEvent(ev);
                     const visual = getTimelineEventVisual(ev, locale);
-                    const detailPath = getEventDetailPath(sourceEvent);
+                    const detailPath = getEventDetailPath(sourceEvent, locale);
                     const links = getEventLinks(ev);
                     const ticketBadge = classifyTicketStatus(ev.ticketStatus, undefined, locale);
                     const trainers = parseTrainerList(ev.trainer);

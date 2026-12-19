@@ -84,14 +84,31 @@ function normalizePathname(pathname: string): string {
 }
 
 /**
+ * Prüft, ob ein Pfad eine statische Event-Detailseite (`/events/<slug>/` oder `/en/events/<slug>/`) ist.
+ * (Die Übersichtsseite `/events/` und `/en/events/` selbst liefert `null`.)
+ */
+function matchEventDetailSlug(pathname: string): { slug: string; locale: Locale } | null {
+  const norm = normalizePathname(pathname);
+  const enMatch = /^\/en\/events\/([^/]+)\/$/.exec(norm);
+  if (enMatch) return { slug: enMatch[1], locale: 'en' };
+  const deMatch = /^\/events\/([^/]+)\/$/.exec(norm);
+  if (deMatch) return { slug: deMatch[1], locale: 'de' };
+  return null;
+}
+
+/**
  * Ermittelt die aktive Sprache deterministisch aus dem URL-Pfad.
  * Hannover: `/en` oder `/en/...` -> `'en'`, sonst `'de'`.
  * Sugar Push: `/de` oder `/de/...` -> `'de'`, sonst `'en'`.
+ * Ausnahme (URL-stabil): Event-Detailseiten liegen auf beiden Brands unter `/events/<slug>/` (DE)
+ * und `/en/events/<slug>/` (EN).
  */
 export function getLocaleFromPath(
   pathname: string,
   brandId: BrandId = ACTIVE_BRAND.id,
 ): Locale {
+  const detailMatch = matchEventDetailSlug(pathname);
+  if (detailMatch) return detailMatch.locale;
   const norm = normalizePathname(pathname);
   if (brandId === 'sugarpush') {
     return norm === '/de/' || norm.startsWith('/de/') ? 'de' : 'en';
@@ -134,12 +151,13 @@ export function getLocalizedRoute(
 
 /**
  * Prüft, ob für den aktuellen Pfad eine echte zweisprachige Gegenseite existiert
- * (z. B. false für `/events/<slug>/`, `/stats/` oder `/veranstalter/`).
+ * (z. B. true für `/events/<slug>/` & `/en/events/<slug>/`, false für `/stats/` oder `/veranstalter/`).
  */
 export function hasAlternateLocaleRoute(
   pathname: string,
   brandId: BrandId = ACTIVE_BRAND.id,
 ): boolean {
+  if (matchEventDetailSlug(pathname)) return true;
   const norm = normalizePathname(pathname);
   const mappings = getRouteMappings(brandId);
   return mappings.some(
@@ -159,6 +177,17 @@ export function getAlternateLocalePath(
   brandId: BrandId = ACTIVE_BRAND.id,
 ): string {
   const norm = normalizePathname(pathname);
+  const detailMatch = matchEventDetailSlug(norm);
+  if (detailMatch) {
+    if (detailMatch.locale === targetLocale) {
+      return `${norm}${search}${hash}`;
+    }
+    const targetPath =
+      targetLocale === 'en'
+        ? `/en/events/${detailMatch.slug}/`
+        : `/events/${detailMatch.slug}/`;
+    return `${targetPath}${search}${hash}`;
+  }
   const current = getLocaleFromPath(norm, brandId);
   if (current === targetLocale) {
     return `${norm}${search}${hash}`;
@@ -1071,7 +1100,7 @@ const EN_DICT: Record<TranslationKey, string> = {
   'common.more': 'Show more',
   'common.less': 'Show less',
   'common.details': 'Details',
-  'common.detailsOpen': 'Open event details (DE)',
+  'common.detailsOpen': 'Open event details',
   'common.source': 'Source',
   'common.sources': 'Sources',
   'common.website': 'Website',

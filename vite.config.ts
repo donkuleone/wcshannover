@@ -27,6 +27,11 @@ import {
   filterTimelineEvents,
   groupTimelineEventsByMonth,
 } from './src/lib/timeline.ts';
+import {
+  applyEventTranslation,
+  type EventTranslationFields,
+  type TranslationsPayload,
+} from './src/lib/translations.ts';
 import type { EventsPayload, WcsEvent } from './src/lib/types.ts';
 
 const OUT_DIR = path.resolve(process.cwd(), process.env.VITE_OUT_DIR || 'dist');
@@ -531,17 +536,49 @@ function generateEventDetailPages(): Plugin {
         if (!Array.isArray(payload.events) || payload.events.length === 0) return;
 
         const outDir = OUT_DIR;
+        const translationsPath = path.resolve(process.cwd(), 'public/data/translations-en.json');
+        let enTranslations: Record<string, EventTranslationFields> = {};
+        if (fs.existsSync(translationsPath)) {
+          try {
+            const trPayload = JSON.parse(
+              fs.readFileSync(translationsPath, 'utf8'),
+            ) as Partial<TranslationsPayload>;
+            if (trPayload && typeof trPayload.translations === 'object' && trPayload.translations) {
+              enTranslations = trPayload.translations;
+            }
+          } catch (trErr) {
+            console.warn('⚠ Konnte translations-en.json nicht laden:', trErr);
+          }
+        }
+
+        const eventsEn = payload.events.map(
+          (ev) => applyEventTranslation(ev, enTranslations[ev.id]).event,
+        );
         const detailEvents = payload.events.filter((ev) => hasEventDetailPage(ev));
         let regionalCount = 0;
         let wsdcIndexCount = 0;
         let wsdcNoindexCount = 0;
+        let enTranslatedCount = 0;
 
         for (const ev of detailEvents) {
           const slug = buildEventSlug(ev);
           const targetDir = path.join(outDir, 'events', slug);
           fs.mkdirSync(targetDir, { recursive: true });
-          const html = renderStaticEventDetailHtml(ev, payload.events);
+          const html = renderStaticEventDetailHtml(ev, payload.events, { locale: 'de' });
           fs.writeFileSync(path.join(targetDir, 'index.html'), html, 'utf8');
+
+          const { event: evEn, hasTranslatedDescription } = applyEventTranslation(
+            ev,
+            enTranslations[ev.id],
+          );
+          if (hasTranslatedDescription) enTranslatedCount += 1;
+          const enTargetDir = path.join(outDir, 'en', 'events', slug);
+          fs.mkdirSync(enTargetDir, { recursive: true });
+          const enHtml = renderStaticEventDetailHtml(evEn, eventsEn, {
+            locale: 'en',
+            hasEnTranslation: hasTranslatedDescription,
+          });
+          fs.writeFileSync(path.join(enTargetDir, 'index.html'), enHtml, 'utf8');
 
           if (!ev.wsdc) regionalCount += 1;
           else if (isIndexableEventPage(ev)) wsdcIndexCount += 1;
@@ -552,7 +589,7 @@ function generateEventDetailPages(): Plugin {
         const sitemapXml = buildSitemapXml(payload.events, todayIso);
         fs.writeFileSync(path.join(outDir, 'sitemap.xml'), sitemapXml, 'utf8');
         console.log(
-          `✓ [${ACTIVE_BRAND.id}] Statische Event-Detailseiten generiert: ${regionalCount} regional, ${wsdcIndexCount} WSDC/Pro (index), ${wsdcNoindexCount} übrige + sitemap.xml`,
+          `✓ [${ACTIVE_BRAND.id}] Statische Event-Detailseiten generiert (DE + EN): ${regionalCount} regional, ${wsdcIndexCount} WSDC/Pro (index), ${wsdcNoindexCount} übrige (${enTranslatedCount} mit EN-Beschreibung) + sitemap.xml`,
         );
       } catch (err) {
         console.error('✗ Fehler beim Generieren der Event-Detailseiten:', err);

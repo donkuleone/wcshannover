@@ -403,9 +403,37 @@ describe('seo helpers (Paket 2 + WSDC Option 2)', () => {
     expect(xml).toContain('https://www.wcs-hannover.de/bpm/</loc>');
     expect(xml).toContain('https://www.wcs-hannover.de/netzwerk/</loc>');
     expect(xml).toContain('https://www.wcs-hannover.de/events/2026-12-19-wcs-weihnachts-party-hannover-');
+    expect(xml).toContain('https://www.wcs-hannover.de/en/events/2026-12-19-wcs-weihnachts-party-hannover-');
+    expect(xml).toContain('hreflang="en" href="https://www.wcs-hannover.de/en/events/2026-12-19-wcs-weihnachts-party-hannover-');
     expect(xml).toContain('https://www.wcs-hannover.de/events/kurs-wcs-fortlaufend-');
+    expect(xml).toContain('https://www.wcs-hannover.de/en/events/kurs-wcs-fortlaufend-');
     expect(xml).toContain('german-open');
     expect(xml).toContain('swingvester');
     expect(xml).not.toContain('french-open');
+  });
+
+  it('rendert englische Event-Detailseiten mit hreflang, Sprachwechsler und optionalem DE-Hinweis', () => {
+    const ev = makeEvent({
+      id: 'en-detail-1',
+      beschreibung: 'English workshop description.',
+      preis: '25 €',
+    });
+    const htmlWithEn = renderStaticEventDetailHtml(ev, [ev], {
+      locale: 'en',
+      hasEnTranslation: true,
+    });
+    expect(htmlWithEn).toContain('<html lang="en"');
+    expect(htmlWithEn).toContain('hreflang="de" href="https://www.wcs-hannover.de/events/');
+    expect(htmlWithEn).toContain('hreflang="en" href="https://www.wcs-hannover.de/en/events/');
+    expect(htmlWithEn).toContain('class="lang-switch-link"');
+    expect(htmlWithEn).toContain('English workshop description.');
+    expect(htmlWithEn).not.toContain('data-german-desc-hint="true"');
+
+    const htmlWithoutEn = renderStaticEventDetailHtml(ev, [ev], {
+      locale: 'en',
+      hasEnTranslation: false,
+    });
+    expect(htmlWithoutEn).toContain('data-german-desc-hint="true"');
+    expect(htmlWithoutEn).toContain('Description currently in German.');
   });
 });

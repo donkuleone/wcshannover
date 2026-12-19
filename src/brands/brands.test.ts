@@ -132,7 +132,8 @@ describe('Multi-Brand configuration & symmetric split-indexing', () => {
     const xml = buildSitemapXml([regional, wsdc], '2026-12-18', SUGARPUSH_BRAND_CONFIG);
     expect(xml).toContain('https://sugarpush.dance/');
     expect(xml).toContain('https://sugarpush.dance/de/');
-    expect(xml).not.toContain('https://sugarpush.dance/en/');
+    expect(xml).not.toContain('<loc>https://sugarpush.dance/en/</loc>');
+    expect(xml).toContain('https://sugarpush.dance/en/events/');
     expect(xml).not.toContain('/veranstalter/');
     expect(xml).not.toContain('hannover-social');
     expect(xml).toContain('french-open-wcs');

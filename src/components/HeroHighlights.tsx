@@ -234,7 +234,7 @@ function DetailCard({
   lockClamp?: boolean;
 }) {
   const locale = getCurrentLocale();
-  const detailPath = getEventDetailPath(ev);
+  const detailPath = getEventDetailPath(ev, locale);
   const wsdcFlag = ev.wsdc ? 'ja' : 'nein';
   const proFlag = isProEvent(ev) ? 'ja' : 'nein';
   const minLines = 3;

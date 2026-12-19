@@ -34,6 +34,7 @@ import {
   isDachCountryCode,
   resolveEventCountryCode,
 } from './geo.ts';
+import { getLocalizedRoute, t } from './i18n.ts';
 import { getOrganizerAnchorHref } from './organizers.ts';
 import {
   buildEventSlug,
@@ -261,6 +262,19 @@ html.dark .nav-planner-item:hover { background: rgba(15, 21, 36, 0.8); }
 .nav-planner-item:hover .nav-planner-item-label { color: var(--pink); }
 .nav-planner-item-sub {
   display: block; font-size: 0.6875rem; font-weight: 400; color: var(--muted); line-height: 1.35;
+}
+.lang-switch-link {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 0.42rem 0.65rem; border-radius: 0.75rem;
+  font-size: 0.75rem; font-weight: 800; letter-spacing: 0.03em;
+  background: #e2e8f3; border: 1px solid #c8d3e4; color: #2b3a55;
+  transition: background 150ms ease, color 150ms ease;
+}
+.lang-switch-link:hover { background: #d8e1f0; color: var(--pink); }
+html.dark .lang-switch-link { background: #161E31; border-color: transparent; color: #e2e8f0; }
+html.dark .lang-switch-link:hover { background: #212f50; color: #f472b6; }
+.desc-german-hint {
+  margin-top: 0.6rem; font-size: 0.78rem; font-style: italic; color: var(--muted);
 }
 .header-actions { display: flex; align-items: center; gap: 0.375rem; flex-shrink: 0; }
 .theme-btn, .mobile-menu-btn {
@@ -564,6 +578,7 @@ export interface EventDetailTemplateOptions {
   preview?: boolean;
   theme?: 'light' | 'dark';
   locale?: 'de' | 'en';
+  hasEnTranslation?: boolean;
 }
 
 export function renderStaticEventDetailHtml(
@@ -573,7 +588,9 @@ export function renderStaticEventDetailHtml(
 ): string {
   const isPreview = Boolean(options.preview);
   const previewTheme = options.theme === 'dark' ? 'dark' : 'light';
-  const isEn = isPreview && options.locale === 'en';
+  const locale: 'de' | 'en' = options.locale === 'en' ? 'en' : 'de';
+  const isEn = locale === 'en';
+  const hasEnTranslation = Boolean(options.hasEnTranslation);
   const L = isEn
     ? {
         home: 'Home',
@@ -584,19 +601,55 @@ export function renderStaticEventDetailHtml(
         organizer: 'Organizer',
         price: 'Admission / price',
         regMode: 'Registration (solo / couple)',
+        ticketStatusLabel: 'Ticket status &amp; deadline',
         share: 'Share',
+        shareCopied: 'Copied',
+        shareAria: 'Share or copy link to this event',
         addToCalendar: 'Add to calendar',
+        appleCal: 'Apple Calendar (.ics)',
+        appleCalSub: 'iPhone, iPad, Mac &amp; Outlook',
+        googleCal: 'Google Calendar ↗',
+        googleCalSub: 'Open in browser or app',
         source: 'Source',
         trainers: 'Instructors',
         guestPros: 'Guest pros &amp; instructor lineup',
+        highlightLabel: '✨ Highlight',
+        locationDetailsLabel: 'Location details',
         atAGlance: 'At a glance',
         travel: 'Getting there',
         travelAndStay: 'Travel &amp; stay',
+        bookEventHotel: 'Book event hotel',
         bahn: 'Train (bahn.de)',
         route: 'Directions (Maps)',
         travelNote: 'Neutral, cookie-free links – prefilled with date &amp; destination.',
+        night: 'night',
+        nights: 'nights',
         openParty: 'incl. open party',
         internalSocial: 'incl. social',
+        wsdcBadge: '★ WSDC Festival',
+        proBadge: '★ Pro Event',
+        wsdcCrumb: 'WSDC Festivals',
+        proCrumb: 'Pro Events',
+        partOf: 'Part of event:',
+        relatedParty: 'Related party:',
+        relatedEvent: 'Related event:',
+        relatedWsdc: 'More WSDC Festivals',
+        relatedPro: 'More Pro Events &amp; dates',
+        relatedRegional: 'More regional West Coast Swing dates',
+        membershipHeading: 'Membership details',
+        membershipSourceOne: 'Source:',
+        membershipSourceMany: 'Sources:',
+        membershipCompare: 'Compare all local clubs &amp; fees (DE) →',
+        membershipNote: 'Without guarantee – the organizer’s current website, fee schedule and bylaws apply.',
+        germanDescHint: 'Description currently in German.',
+        footerToolsTitle: 'Planning &amp; tools:',
+        plannerLabel: 'Event Planner',
+        mainNavAria: 'Main navigation',
+        footerNavAria: 'Footer navigation',
+        menuOpen: 'Open menu',
+        menuClose: 'Close menu',
+        darkToggle: 'Switch to dark mode',
+        lightToggle: 'Switch to light mode',
         catParty: 'Party',
         catKurs: 'Class',
         catWorkshop: 'Workshop',
@@ -612,19 +665,55 @@ export function renderStaticEventDetailHtml(
         organizer: 'Veranstalter',
         price: 'Eintritt / Preis',
         regMode: 'Anmeldung (Solo / Paar)',
+        ticketStatusLabel: 'Ticket-Status &amp; Frist',
         share: 'Teilen',
+        shareCopied: 'Kopiert',
+        shareAria: 'Link zu dieser Veranstaltung teilen oder kopieren',
         addToCalendar: 'Zum Kalender',
+        appleCal: 'Apple Kalender (.ics)',
+        appleCalSub: 'iPhone, iPad, Mac &amp; Outlook',
+        googleCal: 'Google Kalender ↗',
+        googleCalSub: 'Im Browser oder der App öffnen',
         source: 'Quelle',
         trainers: 'Trainer:innen',
         guestPros: 'Gast-Pros &amp; Trainer-Lineup',
+        highlightLabel: '✨ Besonderheit',
+        locationDetailsLabel: 'Location-Details',
         atAGlance: 'Auf einen Blick',
         travel: 'Anreise',
         travelAndStay: 'Anreise &amp; Übernachtung',
+        bookEventHotel: 'Event-Hotel buchen',
         bahn: 'Bahn-Anreise (bahn.de)',
         route: 'Route (Maps)',
         travelNote: 'Neutrale, cookie-freie Direktlinks – automatisch vorbefüllt mit Datum &amp; Zielort.',
+        night: 'Nacht',
+        nights: 'Nächte',
         openParty: getInklPartyLabel('offen') || 'inkl. offener Party',
         internalSocial: getInklPartyLabel('teilnehmer') || 'inkl. Social',
+        wsdcBadge: '★ WSDC-Festival',
+        proBadge: '★ Pro-Event',
+        wsdcCrumb: 'WSDC-Festivals',
+        proCrumb: 'Pro-Events',
+        partOf: 'Teil der Veranstaltung:',
+        relatedParty: 'Zugehörige Party:',
+        relatedEvent: 'Zugehöriger Termin:',
+        relatedWsdc: 'Weitere WSDC-Festivals',
+        relatedPro: 'Weitere Pro-Events &amp; Termine',
+        relatedRegional: 'Weitere regionale West-Coast-Swing-Termine',
+        membershipHeading: 'Hinweise zur Mitgliedschaft',
+        membershipSourceOne: 'Quelle:',
+        membershipSourceMany: 'Quellen:',
+        membershipCompare: 'Alle Anbieter &amp; Konditionen vergleichen →',
+        membershipNote: 'Angaben ohne Gewähr – maßgeblich sind die aktuelle Website, Beitragsordnung bzw. Satzung des Veranstalters.',
+        germanDescHint: '',
+        footerToolsTitle: 'Planung &amp; Werkzeuge:',
+        plannerLabel: 'Event-Planer',
+        mainNavAria: 'Hauptnavigation',
+        footerNavAria: 'Footer-Navigation',
+        menuOpen: 'Menü öffnen',
+        menuClose: 'Menü schließen',
+        darkToggle: 'Zum Dunkelmodus wechseln',
+        lightToggle: 'Zum Hellmodus wechseln',
         catParty: getCategoryLabel('party'),
         catKurs: getCategoryLabel('kurs'),
         catWorkshop: getCategoryLabel('workshop'),
@@ -644,10 +733,16 @@ export function renderStaticEventDetailHtml(
   const wsdcScopeParam =
     countryCode === 'DE' ? 'de' : isDachCountryCode(countryCode) ? 'dach' : 'eu';
 
-  const dateDisplay = formatEventDateDisplay(ev);
+  const dateDisplay = formatEventDateDisplay(ev, locale);
   const slug = buildEventSlug(ev);
-  const detailUrl = getEventDetailUrl(ev) || `${SITE_CONFIG.canonicalUrl}events/${slug}/`;
-  const canonicalUrl = getEventCanonicalUrl(ev) || detailUrl;
+  const detailPath = getEventDetailPath(ev, locale) || `${isEn ? '/en' : ''}/events/${slug}/`;
+  const altLocale: 'de' | 'en' = isEn ? 'de' : 'en';
+  const altDetailPath = getEventDetailPath(ev, altLocale) || `${altLocale === 'en' ? '/en' : ''}/events/${slug}/`;
+  const detailUrl = getEventDetailUrl(ev, locale) || `${SITE_CONFIG.canonicalUrl.replace(/\/$/, '')}${detailPath}`;
+  const deCanonicalUrl = getEventCanonicalUrl(ev, ACTIVE_BRAND, 'de') || `${SITE_CONFIG.canonicalUrl.replace(/\/$/, '')}/events/${slug}/`;
+  const enCanonicalUrl = getEventCanonicalUrl(ev, ACTIVE_BRAND, 'en') || `${SITE_CONFIG.canonicalUrl.replace(/\/$/, '')}/en/events/${slug}/`;
+  const canonicalUrl = isEn ? enCanonicalUrl : deCanonicalUrl;
+  const xDefaultUrl = ACTIVE_BRAND.id === 'sugarpush' ? enCanonicalUrl : deCanonicalUrl;
   const robotsContent =
     ACTIVE_BRAND.id === 'sugarpush' || isIndexable ? 'index, follow' : 'noindex, follow';
   const sharePayload = buildEventSharePayload(ev);
@@ -669,9 +764,9 @@ export function renderStaticEventDetailHtml(
             : L.catSonstiges
     : getCategoryLabel(ev.kategorie);
   const badgeLabel = isWsdc
-    ? '★ WSDC-Festival'
+    ? L.wsdcBadge
     : isProWorkshop
-      ? '★ Pro-Event'
+      ? L.proBadge
       : categoryLabelLocalized;
   const mapsPlaceUrl = buildGoogleMapsPlaceUrl(ev);
   const mapsDirUrl = buildGoogleMapsDirectionsUrl(ev);
@@ -681,33 +776,46 @@ export function renderStaticEventDetailHtml(
     : '';
   const icsFilename = `${slug}.ics`;
 
+  const homeHref = getLocalizedRoute('home', locale);
   const sectionCrumbHref = isWsdc
-    ? `/?wsdc=only&region=${wsdcScopeParam}#veranstaltungen`
+    ? `${homeHref}?wsdc=only&region=${wsdcScopeParam}#veranstaltungen`
     : isProWorkshop
-      ? '/?pro=only#veranstaltungen'
-      : '/#veranstaltungen';
+      ? `${homeHref}?pro=only#veranstaltungen`
+      : `${homeHref}#veranstaltungen`;
   const sectionCrumbLabel = isWsdc
-    ? 'WSDC-Festivals'
+    ? L.wsdcCrumb
     : isProWorkshop
-      ? 'Pro-Events'
+      ? L.proCrumb
       : L.events;
-  const sectionCrumbCanonicalUrl = `${SITE_CONFIG.canonicalUrl.replace(/\/$/, '')}/#veranstaltungen`;
+  const sectionCrumbCanonicalUrl = `${SITE_CONFIG.canonicalUrl.replace(/\/$/, '')}${homeHref}#veranstaltungen`;
 
   const title = isDated
     ? `${ev.titel} – ${dateDisplay} in ${cityName} | ${SITE_CONFIG.title}`
     : `${ev.titel} – ${cityName} | ${SITE_CONFIG.title}`;
   const description = truncateMeta(
-    isWsdc
-      ? ev.beschreibung
-        ? `${dateDisplay} in ${ev.regionLabel || cityName}: ${ev.beschreibung}`
-        : `${ev.titel} (${dateDisplay}) in ${ev.ort || cityName} – WSDC-Festival im West Coast Swing Kalender mit Karte, Route & Kalender-Export.`
-      : isProWorkshop
+    isEn
+      ? isWsdc
         ? ev.beschreibung
           ? `${dateDisplay} in ${ev.regionLabel || cityName}: ${ev.beschreibung}`
-          : `${ev.titel} (${dateDisplay}) in ${ev.ort || cityName} – West Coast Swing Pro-Event mit Karte, Route & Kalender-Export.`
-        : ev.beschreibung
-          ? `${isDated ? dateDisplay : 'Regelmäßig'}${ev.uhrzeit ? `, ${ev.uhrzeit}` : ''} in ${cityName}: ${ev.beschreibung}`
-          : `${ev.titel} (${isDated ? dateDisplay : 'laufendes Angebot'}${ev.uhrzeit ? `, ${ev.uhrzeit}` : ''}) in ${ev.ort || cityName}. West Coast Swing Termine, Kurse, Karte & Kalender für Hannover & Region.`,
+          : `${ev.titel} (${dateDisplay}) in ${ev.ort || cityName} – WSDC festival in the West Coast Swing calendar with map, directions & calendar export.`
+        : isProWorkshop
+          ? ev.beschreibung
+            ? `${dateDisplay} in ${ev.regionLabel || cityName}: ${ev.beschreibung}`
+            : `${ev.titel} (${dateDisplay}) in ${ev.ort || cityName} – West Coast Swing pro event with map, directions & calendar export.`
+          : ev.beschreibung
+            ? `${isDated ? dateDisplay : 'Regular'}${ev.uhrzeit ? `, ${ev.uhrzeit}` : ''} in ${cityName}: ${ev.beschreibung}`
+            : `${ev.titel} (${isDated ? dateDisplay : 'ongoing event'}${ev.uhrzeit ? `, ${ev.uhrzeit}` : ''}) in ${ev.ort || cityName}. West Coast Swing dates, classes, map & calendar.`
+      : isWsdc
+        ? ev.beschreibung
+          ? `${dateDisplay} in ${ev.regionLabel || cityName}: ${ev.beschreibung}`
+          : `${ev.titel} (${dateDisplay}) in ${ev.ort || cityName} – WSDC-Festival im West Coast Swing Kalender mit Karte, Route & Kalender-Export.`
+        : isProWorkshop
+          ? ev.beschreibung
+            ? `${dateDisplay} in ${ev.regionLabel || cityName}: ${ev.beschreibung}`
+            : `${ev.titel} (${dateDisplay}) in ${ev.ort || cityName} – West Coast Swing Pro-Event mit Karte, Route & Kalender-Export.`
+          : ev.beschreibung
+            ? `${isDated ? dateDisplay : 'Regelmäßig'}${ev.uhrzeit ? `, ${ev.uhrzeit}` : ''} in ${cityName}: ${ev.beschreibung}`
+            : `${ev.titel} (${isDated ? dateDisplay : 'laufendes Angebot'}${ev.uhrzeit ? `, ${ev.uhrzeit}` : ''}) in ${ev.ort || cityName}. West Coast Swing Termine, Kurse, Karte & Kalender für Hannover & Region.`,
   );
 
   const detailLd = buildSingleEventDetailJsonLd(ev);
@@ -745,43 +853,67 @@ export function renderStaticEventDetailHtml(
     Boolean(ev.veranstalter) && !isOrganizerInLocation(ev.veranstalter, ev.ort);
   const related = pickRelatedEvents(ev, allEvents);
 
-  const plannerDropdownItemsHtml = PLANNER_NAV_ITEMS.map(
-    (item) =>
-      `${item.dividerBefore ? '<div class="nav-planner-divider"></div>' : ''}<a href="${escapeHtml(item.href)}" role="menuitem" class="nav-planner-item" data-umami-event="Navigation: Event-Planer" data-umami-event-ziel="${escapeHtml(item.key)}"><span class="nav-planner-item-label">${escapeHtml(item.label)}</span><span class="nav-planner-item-sub">${escapeHtml(item.subtitle)}</span></a>`,
-  ).join('');
+  const plannerDropdownItemsHtml = PLANNER_NAV_ITEMS.map((item) => {
+    const label =
+      isEn && item.key === 'planer'
+        ? t('footer.tool.planer', 'en')
+        : isEn && item.key === 'events'
+          ? t('footer.tool.events', 'en')
+          : isEn && item.key === 'kalender'
+            ? t('footer.tool.kalender', 'en')
+            : isEn && item.key === 'karte'
+              ? t('footer.tool.karte', 'en')
+              : isEn && item.key === 'wsdc'
+                ? t('footer.tool.wsdc', 'en')
+                : item.label;
+    const href = getLocalizedRoute(item.key, locale);
+    return `${item.dividerBefore ? '<div class="nav-planner-divider"></div>' : ''}<a href="${escapeHtml(href)}" role="menuitem" class="nav-planner-item" data-umami-event="Navigation: Event-Planer" data-umami-event-ziel="${escapeHtml(item.key)}"><span class="nav-planner-item-label">${escapeHtml(label)}</span><span class="nav-planner-item-sub">${escapeHtml(item.subtitle)}</span></a>`;
+  }).join('');
 
-  const plannerDropdownHtml = `<div class="nav-planner-dropdown" id="nav-planner-dropdown"><button type="button" id="nav-planner-dropdown-btn" class="header-nav-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="nav-planner-dropdown-menu"><span>Event-Planer</span><svg class="nav-chevron" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg></button><div id="nav-planner-dropdown-menu" class="nav-planner-menu" role="menu" aria-label="Event-Planer Ansichten" hidden>${plannerDropdownItemsHtml}</div></div>`;
+  const plannerDropdownHtml = `<div class="nav-planner-dropdown" id="nav-planner-dropdown"><button type="button" id="nav-planner-dropdown-btn" class="header-nav-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="nav-planner-dropdown-menu"><span>${L.plannerLabel}</span><svg class="nav-chevron" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg></button><div id="nav-planner-dropdown-menu" class="nav-planner-menu" role="menu" aria-label="${L.plannerLabel}" hidden>${plannerDropdownItemsHtml}</div></div>`;
 
   const navHtml =
     plannerDropdownHtml +
     NAV_ITEMS.map((item) =>
       item.external
         ? `<a href="${escapeHtml(item.href)}" target="_blank" rel="noopener noreferrer" data-umami-event="Shop (Navigation)">${escapeHtml(item.label)}</a>`
-        : `<a href="/${escapeHtml(item.href)}">${escapeHtml(item.label)}</a>`,
+        : `<a href="${escapeHtml(homeHref + item.href)}">${escapeHtml(item.label)}</a>`,
     ).join('');
 
-  const mobilePlannerLinksHtml = PLANNER_NAV_ITEMS.map(
-    (item) =>
-      `<a href="${escapeHtml(item.href)}" class="mobile-planner-link" data-umami-event="Navigation: Event-Planer" data-umami-event-ziel="${escapeHtml(item.key)}">${escapeHtml(item.label)}</a>`,
-  ).join('');
+  const mobilePlannerLinksHtml = PLANNER_NAV_ITEMS.map((item) => {
+    const href = getLocalizedRoute(item.key, locale);
+    const label =
+      isEn && item.key === 'planer'
+        ? t('footer.tool.planer', 'en')
+        : isEn && item.key === 'events'
+          ? t('footer.tool.events', 'en')
+          : isEn && item.key === 'kalender'
+            ? t('footer.tool.kalender', 'en')
+            : isEn && item.key === 'karte'
+              ? t('footer.tool.karte', 'en')
+              : isEn && item.key === 'wsdc'
+                ? t('footer.tool.wsdc', 'en')
+                : item.label;
+    return `<a href="${escapeHtml(href)}" class="mobile-planner-link" data-umami-event="Navigation: Event-Planer" data-umami-event-ziel="${escapeHtml(item.key)}">${escapeHtml(label)}</a>`;
+  }).join('');
 
   const mobileNavLinksHtml = NAV_ITEMS.map((item) =>
     item.external
       ? `<a href="${escapeHtml(item.href)}" target="_blank" rel="noopener noreferrer" class="mobile-nav-link" data-umami-event="Shop (Mobil-Menü)">${escapeHtml(item.label)}</a>`
-      : `<a href="/${escapeHtml(item.href)}" class="mobile-nav-link">${escapeHtml(item.label)}</a>`,
+      : `<a href="${escapeHtml(homeHref + item.href)}" class="mobile-nav-link">${escapeHtml(item.label)}</a>`,
   ).join('');
 
   const footerNavHtml = NAV_ITEMS.map((item) =>
     item.external
       ? `<a href="${escapeHtml(item.href)}" target="_blank" rel="noopener noreferrer" data-umami-event="Shop (Footer)">${escapeHtml(item.label)}</a>`
-      : `<a href="/${escapeHtml(item.href)}">${escapeHtml(item.label)}</a>`,
+      : `<a href="${escapeHtml(homeHref + item.href)}">${escapeHtml(item.label)}</a>`,
   ).join('');
 
   const relatedHeading = isWsdc
-    ? 'Weitere WSDC-Festivals'
+    ? L.relatedWsdc
     : isOverregionalPro
-      ? 'Weitere Pro-Events & Termine'
-      : 'Weitere regionale West-Coast-Swing-Termine';
+      ? L.relatedPro
+      : L.relatedRegional;
   const relatedHtml =
     related.length > 0
       ? `<section aria-labelledby="related-heading">
@@ -789,7 +921,7 @@ export function renderStaticEventDetailHtml(
       <div class="related-grid">
         ${related
           .map((rel) => {
-            const relPath = getEventDetailPath(rel) || '/#veranstaltungen';
+            const relPath = getEventDetailPath(rel, locale) || `${homeHref}#veranstaltungen`;
             const relCity = formatCityDisplayName(rel.region, rel.regionLabel);
             const relIsPro = isProEvent(rel);
             const relWsdcFlag = rel.wsdc ? 'ja' : 'nein';
@@ -800,7 +932,7 @@ export function renderStaticEventDetailHtml(
                 ? 'related-card related-card-pro'
                 : 'related-card';
             return `<a class="${relClass}" href="${escapeHtml(relPath)}" data-umami-event="Event-Detailseite" data-umami-event-bereich="Verwandte Termine" data-umami-event-wsdc="${relWsdcFlag}" data-umami-event-pro="${relProFlag}">
-          <div class="related-date">${escapeHtml(formatEventDateDisplay(rel))}${rel.uhrzeit ? ` · ${escapeHtml(rel.uhrzeit)}` : ''}</div>
+          <div class="related-date">${escapeHtml(formatEventDateDisplay(rel, locale))}${rel.uhrzeit ? ` · ${escapeHtml(rel.uhrzeit)}` : ''}</div>
           <div class="related-title">${escapeHtml(rel.titel)}</div>
           <div class="related-meta">${escapeHtml(rel.regionLabel || rel.ort || relCity)}</div>
         </a>`;
@@ -849,7 +981,7 @@ export function renderStaticEventDetailHtml(
     ? ''
     : `<header class="site-header">
     <div class="wrap header-inner">
-      <a href="/" class="brand">
+      <a href="${escapeHtml(homeHref)}" class="brand">
         <span class="brand-logo" data-logo-variant="header">
           ${brandLogoHtml}
         </span>
@@ -862,9 +994,10 @@ export function renderStaticEventDetailHtml(
           }</span>
         </span>
       </a>
-      <nav class="header-nav" aria-label="Hauptnavigation">${navHtml}</nav>
+      <nav class="header-nav" aria-label="${L.mainNavAria}">${navHtml}</nav>
       <div class="header-actions">
-        <button type="button" id="theme-toggle-btn" class="theme-btn" aria-label="Zum Dunkelmodus wechseln">
+        <a href="${escapeHtml(altDetailPath)}" class="lang-switch-link" hreflang="${altLocale}" aria-label="${isEn ? 'Auf Deutsch wechseln' : 'Switch to English'}">${altLocale.toUpperCase()}</a>
+        <button type="button" id="theme-toggle-btn" class="theme-btn" aria-label="${L.darkToggle}">
           <svg class="theme-icon-sun" data-theme-icon="sun" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" />
           </svg>
@@ -872,7 +1005,7 @@ export function renderStaticEventDetailHtml(
             <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z" />
           </svg>
         </button>
-        <button type="button" id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Menü öffnen" aria-expanded="false" aria-controls="mobile-menu">
+        <button type="button" id="mobile-menu-btn" class="mobile-menu-btn" aria-label="${L.menuOpen}" aria-expanded="false" aria-controls="mobile-menu">
           <svg class="menu-icon-open" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
           </svg>
@@ -885,7 +1018,7 @@ export function renderStaticEventDetailHtml(
     <div id="mobile-menu" class="mobile-menu" hidden>
       <div class="mobile-menu-inner">
         <div class="mobile-planner-box">
-          <span class="mobile-planner-title">Event-Planer</span>
+          <span class="mobile-planner-title">${L.plannerLabel}</span>
           <div class="mobile-planner-grid">${mobilePlannerLinksHtml}</div>
         </div>
         ${mobileNavLinksHtml}
@@ -905,6 +1038,13 @@ export function renderStaticEventDetailHtml(
   <meta name="description" content="${escapeHtml(description)}" />
   <meta name="robots" content="${robotsContent}" />
   <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />
+  ${
+    isPreview
+      ? ''
+      : `<link rel="alternate" hreflang="de" href="${escapeHtml(deCanonicalUrl)}" />
+  <link rel="alternate" hreflang="en" href="${escapeHtml(enCanonicalUrl)}" />
+  <link rel="alternate" hreflang="x-default" href="${escapeHtml(xDefaultUrl)}" />`
+  }
 
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="${isEn ? 'en_US' : 'de_DE'}" />
@@ -938,7 +1078,7 @@ export function renderStaticEventDetailHtml(
 
   <main class="wrap">
     <nav class="breadcrumb" aria-label="Breadcrumb">
-      <a href="/">${L.home}</a>
+      <a href="${escapeHtml(homeHref)}">${L.home}</a>
       <span aria-hidden="true">/</span>
       <a href="${escapeHtml(sectionCrumbHref)}"${sectionCrumbHref.includes('?') ? ' rel="nofollow"' : ''}>${escapeHtml(sectionCrumbLabel)}</a>
       <span aria-hidden="true">/</span>
@@ -950,12 +1090,12 @@ export function renderStaticEventDetailHtml(
         <div class="badge-group">
           <span class="badge" style="background:${escapeHtml(badgeColor)}">${escapeHtml(badgeLabel)}</span>
           ${
-            getInklPartyLabel(ev.inklParty)
-              ? `<span class="${ev.inklParty === 'offen' ? 'badge-social-open' : 'badge-social-internal'}" title="${escapeHtml(getInklPartyTooltip(ev.inklParty))}">${escapeHtml(ev.inklParty === 'offen' ? L.openParty : L.internalSocial)}</span>`
+            getInklPartyLabel(ev.inklParty, locale)
+              ? `<span class="${ev.inklParty === 'offen' ? 'badge-social-open' : 'badge-social-internal'}" title="${escapeHtml(getInklPartyTooltip(ev.inklParty, locale))}">${escapeHtml(ev.inklParty === 'offen' ? L.openParty : L.internalSocial)}</span>`
               : ''
           }
           ${(() => {
-            const ticketBadge = classifyTicketStatus(ev.ticketStatus);
+            const ticketBadge = classifyTicketStatus(ev.ticketStatus, undefined, locale);
             if (!ticketBadge) return '';
             return `<span class="badge-ticket badge-ticket-${ticketBadge.tone}" data-event-ticket-status="true">${escapeHtml(ticketBadge.label)}</span>`;
           })()}
@@ -971,10 +1111,10 @@ export function renderStaticEventDetailHtml(
         if (!parentEvent && childEvents.length === 0) return '';
         const items: string[] = [];
         if (parentEvent) {
-          const parentPath = getEventDetailPath(parentEvent);
+          const parentPath = getEventDetailPath(parentEvent, locale);
           const parentTitle = escapeHtml(parentEvent.titel);
           items.push(
-            `<div class="relation-item"><span aria-hidden="true">🔗</span><span>Teil der Veranstaltung:</span>${
+            `<div class="relation-item"><span aria-hidden="true">🔗</span><span>${L.partOf}</span>${
               parentPath
                 ? `<a href="${escapeHtml(parentPath)}">${parentTitle}</a>`
                 : `<strong>${parentTitle}</strong>`
@@ -982,16 +1122,16 @@ export function renderStaticEventDetailHtml(
           );
         }
         for (const child of childEvents) {
-          const childPath = getEventDetailPath(child);
+          const childPath = getEventDetailPath(child, locale);
           const childTitle = escapeHtml(child.titel);
           const childMeta = [
-            child.datum ? formatEventDateDisplay(child) : '',
+            child.datum ? formatEventDateDisplay(child, locale) : '',
             child.uhrzeit || '',
             child.preis || '',
           ]
             .filter(Boolean)
             .join(' · ');
-          const label = child.kategorie === 'party' ? 'Zugehörige Party:' : 'Zugehöriger Termin:';
+          const label = child.kategorie === 'party' ? L.relatedParty : L.relatedEvent;
           items.push(
             `<div class="relation-item"><span aria-hidden="true">🎉</span><span>${label}</span>${
               childPath
@@ -1033,10 +1173,10 @@ export function renderStaticEventDetailHtml(
             : ''
         }
         ${(() => {
-          const ticketBadge = classifyTicketStatus(ev.ticketStatus);
+          const ticketBadge = classifyTicketStatus(ev.ticketStatus, undefined, locale);
           if (!ticketBadge?.deadlineIso) return '';
           return `<div class="meta-item" data-event-ticket-deadline="true">
-          <span class="meta-label">Ticket-Status &amp; Frist</span>
+          <span class="meta-label">${L.ticketStatusLabel}</span>
           <span class="meta-value">${escapeHtml(ticketBadge.fullLabel)}</span>
         </div>`;
         })()}
@@ -1051,7 +1191,7 @@ export function renderStaticEventDetailHtml(
       </div>
 
       <div class="actions">
-        <button type="button" id="share-event-btn" class="btn" data-share-title="${escapeHtml(sharePayload.title)}" data-share-text="${escapeHtml(sharePayload.text)}" data-share-url="${escapeHtml(sharePayload.url)}" aria-label="Link zu dieser Veranstaltung teilen oder kopieren"><svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="14.5" cy="4.5" r="2.2"/><circle cx="5.5" cy="10" r="2.2"/><circle cx="14.5" cy="15.5" r="2.2"/><path stroke-linecap="round" d="M7.4 8.9l5.2-3.2M7.4 11.1l5.2 3.2"/></svg><span>${L.share}</span></button>
+        <button type="button" id="share-event-btn" class="btn" data-share-title="${escapeHtml(sharePayload.title)}" data-share-text="${escapeHtml(sharePayload.text)}" data-share-url="${escapeHtml(sharePayload.url)}" aria-label="${L.shareAria}"><svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="14.5" cy="4.5" r="2.2"/><circle cx="5.5" cy="10" r="2.2"/><circle cx="14.5" cy="15.5" r="2.2"/><path stroke-linecap="round" d="M7.4 8.9l5.2-3.2M7.4 11.1l5.2 3.2"/></svg><span>${L.share}</span></button>
         ${
           isDated
             ? `<div class="cal-dropdown" id="detail-cal-dropdown">
@@ -1061,12 +1201,12 @@ export function renderStaticEventDetailHtml(
           </button>
           <div id="detail-cal-menu" class="cal-menu" role="menu" hidden>
             <a role="menuitem" class="cal-menu-item" href="${escapeHtml(icsDataUri)}" download="${escapeHtml(icsFilename)}" data-umami-event="Kalender-Export (.ics)" data-umami-event-titel="${escapeHtml(ev.titel)}" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">
-              <strong>Apple Kalender (.ics)</strong>
-              <small>iPhone, iPad, Mac &amp; Outlook</small>
+              <strong>${L.appleCal}</strong>
+              <small>${L.appleCalSub}</small>
             </a>
             <a role="menuitem" class="cal-menu-item" href="${escapeHtml(googleCalUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Kalender-Export (Google)" data-umami-event-titel="${escapeHtml(ev.titel)}" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">
-              <strong>Google Kalender ↗</strong>
-              <small>Im Browser oder der App öffnen</small>
+              <strong>${L.googleCal}</strong>
+              <small>${L.googleCalSub}</small>
             </a>
           </div>
         </div>`
@@ -1079,7 +1219,7 @@ export function renderStaticEventDetailHtml(
         }
         ${
           links.anmeldung
-            ? `<a class="btn btn-primary" href="${escapeHtml(links.anmeldung)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="anmeldung" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">${escapeHtml(getRegistrationLinkLabel(links.anmeldung))} ↗</a>`
+            ? `<a class="btn btn-primary" href="${escapeHtml(links.anmeldung)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="anmeldung" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">${escapeHtml(getRegistrationLinkLabel(links.anmeldung, locale))} ↗</a>`
             : ''
         }
         ${
@@ -1089,7 +1229,7 @@ export function renderStaticEventDetailHtml(
         }
       </div>
 
-      ${ev.beschreibung ? `<p class="desc">${escapeHtml(ev.beschreibung)}</p>` : ''}
+      ${ev.beschreibung ? `<p class="desc">${escapeHtml(ev.beschreibung)}</p>${isEn && !hasEnTranslation ? `<p class="desc-german-hint" data-german-desc-hint="true">${L.germanDescHint}</p>` : ''}` : ''}
 
       ${(() => {
         const trainers = parseTrainerList(ev.trainer);
@@ -1101,7 +1241,7 @@ export function renderStaticEventDetailHtml(
         }
         const highlightHtml = highlightText
           ? `<div class="facts-row" data-event-highlight="true">
-          <span class="facts-label">✨ Besonderheit</span>
+          <span class="facts-label">${L.highlightLabel}</span>
           <p class="fact-highlight">${escapeHtml(highlightText)}</p>
         </div>`
           : '';
@@ -1113,7 +1253,7 @@ export function renderStaticEventDetailHtml(
             ${trainers
               .map(
                 (name) =>
-                  `<a class="trainer-chip" href="${escapeHtml(buildTrainerYoutubeSearchUrl(name))}" target="_blank" rel="noopener noreferrer" title="Videos von ${escapeHtml(name)} (West Coast Swing) auf YouTube suchen" data-umami-event="Trainer-Video (YouTube)" data-umami-event-trainer="${escapeHtml(name)}">${escapeHtml(name)} <span aria-hidden="true">↗</span></a>`,
+                  `<a class="trainer-chip" href="${escapeHtml(buildTrainerYoutubeSearchUrl(name))}" target="_blank" rel="noopener noreferrer" title="${isEn ? `Search YouTube for ${escapeHtml(name)} (West Coast Swing)` : `Videos von ${escapeHtml(name)} (West Coast Swing) auf YouTube suchen`}" data-umami-event="Trainer-Video (YouTube)" data-umami-event-trainer="${escapeHtml(name)}">${escapeHtml(name)} <span aria-hidden="true">↗</span></a>`,
               )
               .join('')}
           </div>
@@ -1122,7 +1262,7 @@ export function renderStaticEventDetailHtml(
         const locationHtml =
           locationTags.length > 0
             ? `<div class="facts-row" data-event-location-details="true">
-          <span class="facts-label">Location-Details</span>
+          <span class="facts-label">${L.locationDetailsLabel}</span>
           <div class="chip-list">
             ${locationTags.map((tag) => `<span class="fact-chip">${escapeHtml(tag)}</span>`).join('')}
           </div>
@@ -1146,7 +1286,7 @@ export function renderStaticEventDetailHtml(
         const stay = resolveHotelStayDates(ev);
         const staySub =
           showHotels && stay
-            ? `${formatEventDateDisplay({ datum: stay.checkIn, endDatum: stay.checkOut })} (${stay.nights} ${stay.nights === 1 ? 'Nacht' : 'Nächte'})`
+            ? `${formatEventDateDisplay({ datum: stay.checkIn, endDatum: stay.checkOut }, locale)} (${stay.nights} ${stay.nights === 1 ? L.night : L.nights})`
             : '';
         const bahnUrl = buildBahnDeUrl(ev);
         const googleHotelsUrl = showHotels ? buildGoogleHotelsUrl(ev) : '';
@@ -1159,7 +1299,7 @@ export function renderStaticEventDetailHtml(
         <div class="travel-actions">
           ${
             ev.hotelUrl
-              ? `<a class="btn btn-hotel-official" data-hotel-link="official" href="${escapeHtml(ev.hotelUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Hotel-Link" data-umami-event-typ="offiziell" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">Event-Hotel buchen ↗</a>`
+              ? `<a class="btn btn-hotel-official" data-hotel-link="official" href="${escapeHtml(ev.hotelUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Hotel-Link" data-umami-event-typ="offiziell" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">${L.bookEventHotel} ↗</a>`
               : ''
           }
           ${
@@ -1185,12 +1325,12 @@ export function renderStaticEventDetailHtml(
       })()}
 
       ${(() => {
-        const membershipSources = parseMembershipSources(ev.mitgliedschaftQuelle);
+        const membershipSources = parseMembershipSources(ev.mitgliedschaftQuelle, locale);
         if (!ev.mitgliedschaft && membershipSources.length === 0) return '';
         const sourcesHtml =
           membershipSources.length > 0
             ? `<div class="membership-box-sources"><span>${
-                membershipSources.length > 1 ? 'Quellen:' : 'Quelle:'
+                membershipSources.length > 1 ? L.membershipSourceMany : L.membershipSourceOne
               }</span>${membershipSources
                 .map(
                   (src) =>
@@ -1200,7 +1340,7 @@ export function renderStaticEventDetailHtml(
             : '';
         return `<details class="membership-box" data-event-membership="true">
         <summary class="membership-box-summary">
-          <span>Hinweise zur Mitgliedschaft</span>
+          <span>${L.membershipHeading}</span>
           <span class="membership-box-chevron" aria-hidden="true">▾</span>
         </summary>
         <div class="membership-box-body">
@@ -1208,10 +1348,10 @@ export function renderStaticEventDetailHtml(
           ${sourcesHtml}
           ${
             ACTIVE_BRAND.features.organizersDirectory
-              ? `<p class="membership-box-sources"><a href="${escapeHtml(getOrganizerAnchorHref(ev.veranstalter))}" data-umami-event="Anbieter-Vergleich" data-umami-event-position="Detailseite">Alle Anbieter &amp; Konditionen vergleichen →</a></p>`
+              ? `<p class="membership-box-sources"><a href="${escapeHtml(getOrganizerAnchorHref(ev.veranstalter))}" data-umami-event="Anbieter-Vergleich" data-umami-event-position="Detailseite">${L.membershipCompare}</a></p>`
               : ''
           }
-          <p class="membership-box-note">Angaben ohne Gewähr – maßgeblich sind die aktuelle Website, Beitragsordnung bzw. Satzung des Veranstalters.</p>
+          <p class="membership-box-note">${L.membershipNote}</p>
         </div>
       </details>`;
       })()}
@@ -1229,23 +1369,23 @@ export function renderStaticEventDetailHtml(
         <div>
           <strong>${escapeHtml(SITE_CONFIG.title)}</strong> · ${escapeHtml(SITE_CONFIG.claim)} · &copy; ${year}
         </div>
-        <nav class="footer-nav" aria-label="Footer-Navigation">${footerNavHtml}</nav>
+        <nav class="footer-nav" aria-label="${L.footerNavAria}">${footerNavHtml}</nav>
       </div>
       <div class="footer-tools-bar">
-        <span>Planung &amp; Werkzeuge:</span>
+        <span>${L.footerToolsTitle}</span>
         <div class="footer-tools">
-          <a href="/planer/" data-umami-event="Tool-Link (Footer)" data-umami-event-tool="planer">Event-Planer</a>
-          <a href="/events/" data-umami-event="Tool-Link (Footer)" data-umami-event-tool="events">Alle Events</a>
-          <a href="/kalender/" data-umami-event="Tool-Link (Footer)" data-umami-event-tool="kalender">Monatskalender</a>
-          <a href="/karte/" data-umami-event="Tool-Link (Footer)" data-umami-event-tool="karte">Event-Karte</a>
-          <a href="/wsdc/" data-umami-event="Tool-Link (Footer)" data-umami-event-tool="wsdc">WSDC-Übersicht</a>
+          <a href="${escapeHtml(getLocalizedRoute('planer', locale))}" data-umami-event="Tool-Link (Footer)" data-umami-event-tool="planer">${escapeHtml(t('footer.tool.planer', locale))}</a>
+          <a href="${escapeHtml(getLocalizedRoute('events', locale))}" data-umami-event="Tool-Link (Footer)" data-umami-event-tool="events">${escapeHtml(t('footer.tool.events', locale))}</a>
+          <a href="${escapeHtml(getLocalizedRoute('kalender', locale))}" data-umami-event="Tool-Link (Footer)" data-umami-event-tool="kalender">${escapeHtml(t('footer.tool.kalender', locale))}</a>
+          <a href="${escapeHtml(getLocalizedRoute('karte', locale))}" data-umami-event="Tool-Link (Footer)" data-umami-event-tool="karte">${escapeHtml(t('footer.tool.karte', locale))}</a>
+          <a href="${escapeHtml(getLocalizedRoute('wsdc', locale))}" data-umami-event="Tool-Link (Footer)" data-umami-event-tool="wsdc">${escapeHtml(t('footer.tool.wsdc', locale))}</a>
           ${
             ACTIVE_BRAND.features.organizersDirectory
-              ? '<a href="/veranstalter/" data-umami-event="Tool-Link (Footer)" data-umami-event-tool="veranstalter">Anbieter &amp; Konditionen</a>'
+              ? `<a href="/veranstalter/" data-umami-event="Tool-Link (Footer)" data-umami-event-tool="veranstalter">${escapeHtml(t('footer.tool.veranstalter', locale))}</a>`
               : ''
           }
-          <a href="/bpm/" data-umami-event="Tool-Link (Footer)" data-umami-event-tool="bpm">BPM-Zähler</a>
-          <a href="/netzwerk/" data-umami-event="Tool-Link (Footer)" data-umami-event-tool="netzwerk">Szene &amp; Netzwerk</a>
+          <a href="${escapeHtml(getLocalizedRoute('bpm', locale))}" data-umami-event="Tool-Link (Footer)" data-umami-event-tool="bpm">${escapeHtml(t('footer.tool.bpm', locale))}</a>
+          <a href="${escapeHtml(getLocalizedRoute('netzwerk', locale))}" data-umami-event="Tool-Link (Footer)" data-umami-event-tool="netzwerk">${escapeHtml(t('footer.tool.netzwerk', locale))}</a>
         </div>
       </div>
     </div>
@@ -1259,7 +1399,7 @@ export function renderStaticEventDetailHtml(
       function syncThemeBtnLabel() {
         if (!btn) return;
         var isDark = document.documentElement.classList.contains('dark');
-        btn.setAttribute('aria-label', isDark ? 'Zum Hellmodus wechseln' : 'Zum Dunkelmodus wechseln');
+        btn.setAttribute('aria-label', isDark ? '${L.lightToggle}' : '${L.darkToggle}');
       }
       if (btn) {
         syncThemeBtnLabel();
@@ -1308,7 +1448,7 @@ export function renderStaticEventDetailHtml(
         function setMobileMenuOpen(open) {
           mobileMenu.hidden = !open;
           mobileMenuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-          mobileMenuBtn.setAttribute('aria-label', open ? 'Menü schließen' : 'Menü öffnen');
+          mobileMenuBtn.setAttribute('aria-label', open ? '${L.menuClose}' : '${L.menuOpen}');
         }
         mobileMenuBtn.addEventListener('click', function () {
           setMobileMenuOpen(mobileMenu.hidden);
@@ -1391,7 +1531,7 @@ export function renderStaticEventDetailHtml(
       var shareCopiedHtml =
         '<svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">' +
         '<path stroke-linecap="round" stroke-linejoin="round" d="M4.5 10.5l3.5 3.5 7.5-8"/>' +
-        '</svg><span>Kopiert</span>';
+        '</svg><span>${L.shareCopied}</span>';
 
       function trackShare(methode) {
         try {

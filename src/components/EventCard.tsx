@@ -325,9 +325,9 @@ function CompactDescription({
             <span class="inline-flex items-center gap-1 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900/70 border border-wcsNavy-200 dark:border-slate-700 px-2 py-0.5">
               <span aria-hidden="true">🔗</span>
               <span>{t('card.partOf', locale)}</span>
-              {getEventDetailPath(parentEvent) ? (
+              {getEventDetailPath(parentEvent, locale) ? (
                 <a
-                  href={getEventDetailPath(parentEvent)!}
+                  href={getEventDetailPath(parentEvent, locale)!}
                   class="font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
                 >
                   {parentEvent.titel}
@@ -338,7 +338,7 @@ function CompactDescription({
             </span>
           )}
           {childEvents.map((child) => {
-            const childPath = getEventDetailPath(child);
+            const childPath = getEventDetailPath(child, locale);
             const childLabel =
               child.kategorie === 'party'
                 ? t('card.relatedParty', locale)
@@ -401,7 +401,7 @@ function CompactDescription({
               }
               class="text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
             >
-              {locale === 'en' ? 'More details (DE) →' : 'Mehr Details →'}
+              {locale === 'en' ? 'More details →' : 'Mehr Details →'}
             </a>
           )}
         </div>
@@ -516,7 +516,7 @@ export function EventCard({
   const showOrganizerSeparately =
     Boolean(canonicalEvent.veranstalter) &&
     !isOrganizerInLocation(canonicalEvent.veranstalter, canonicalEvent.ort);
-  const detailPath = getEventDetailPath(canonicalEvent);
+  const detailPath = getEventDetailPath(canonicalEvent, locale);
   const permalink = buildEventPermalink(canonicalEvent);
   const recurrenceDisplay = translateRecurrence(canonicalEvent.wiederholung, locale);
 

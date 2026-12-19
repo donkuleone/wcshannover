@@ -87,7 +87,12 @@ describe('i18n core & route mapping', () => {
     expect(getAlternateLocalePath('/netzwerk/', 'en')).toBe('/en/network/');
     expect(getAlternateLocalePath('/en/network/', 'de')).toBe('/netzwerk/');
     expect(getAlternateLocalePath('/veranstalter/', 'en')).toBe('/en/');
-    expect(getAlternateLocalePath('/events/2027-03-19-test/', 'en')).toBe('/en/');
+    expect(getAlternateLocalePath('/events/2027-03-19-test/', 'en')).toBe(
+      '/en/events/2027-03-19-test/',
+    );
+    expect(getAlternateLocalePath('/en/events/2027-03-19-test/', 'de')).toBe(
+      '/events/2027-03-19-test/',
+    );
   });
 
   it('supports typed translation lookup and interpolation', () => {
@@ -191,7 +196,10 @@ describe('i18n core & route mapping', () => {
 
     expect(hasAlternateLocaleRoute('/', 'sugarpush')).toBe(true);
     expect(hasAlternateLocaleRoute('/de/planer/', 'sugarpush')).toBe(true);
-    expect(hasAlternateLocaleRoute('/events/2027-03-19-test/', 'sugarpush')).toBe(false);
+    expect(hasAlternateLocaleRoute('/events/2027-03-19-test/', 'sugarpush')).toBe(true);
+    expect(hasAlternateLocaleRoute('/en/events/2027-03-19-test/', 'sugarpush')).toBe(true);
+    expect(getLocaleFromPath('/events/2027-03-19-test/', 'sugarpush')).toBe('de');
+    expect(getLocaleFromPath('/en/events/2027-03-19-test/', 'sugarpush')).toBe('en');
     expect(hasAlternateLocaleRoute('/stats/', 'sugarpush')).toBe(false);
 
     expect(detectPreferredBrowserLocale(['de-DE', 'en-US'])).toBe('de');

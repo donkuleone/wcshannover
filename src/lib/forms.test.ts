@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import codeGs from '../../Code.gs?raw';
 import {
+  buildSubmitModePath,
   FORM_LIMITS,
   MAX_FORM_PAYLOAD_BYTES,
   parseSubmitDeepLink,
@@ -64,5 +65,22 @@ describe('Formular-Limits & Sanitization (forms.ts)', () => {
     expect(parseSubmitDeepLink('?melden=detailed', '')).toEqual({ open: true, mode: 'detailed' });
     expect(parseSubmitDeepLink('', '#melden=social')).toEqual({ open: true, mode: 'social' });
     expect(parseSubmitDeepLink('?melden=unknown', '')).toEqual({ open: true, mode: 'choose' });
+  });
+
+  it('builds and parses clean submit mode subpaths for DE and EN', () => {
+    expect(buildSubmitModePath('/melden/', 'choose', 'de')).toBe('/melden/');
+    expect(buildSubmitModePath('/melden/', 'social', 'de')).toBe('/melden/social/');
+    expect(buildSubmitModePath('/melden/', 'kurs', 'de')).toBe('/melden/kurs/');
+    expect(buildSubmitModePath('/melden/', 'detailed', 'de')).toBe('/melden/detail/');
+    expect(buildSubmitModePath('/submit/', 'kurs', 'en')).toBe('/submit/class/');
+    expect(buildSubmitModePath('/submit/', 'detailed', 'en')).toBe('/submit/details/');
+
+    expect(parseSubmitDeepLink('', '', '/melden/social/')).toEqual({ open: false, mode: 'social' });
+    expect(parseSubmitDeepLink('', '', '/de/melden/kurs/')).toEqual({ open: false, mode: 'kurs' });
+    expect(parseSubmitDeepLink('', '', '/submit/class/')).toEqual({ open: false, mode: 'kurs' });
+    expect(parseSubmitDeepLink('', '', '/en/submit/workshop/')).toEqual({ open: false, mode: 'workshop' });
+    expect(parseSubmitDeepLink('', '', '/melden/detail/')).toEqual({ open: false, mode: 'detailed' });
+    expect(parseSubmitDeepLink('', '', '/submit/details/')).toEqual({ open: false, mode: 'detailed' });
+    expect(parseSubmitDeepLink('', '', '/melden/')).toEqual({ open: false, mode: 'choose' });
   });
 });

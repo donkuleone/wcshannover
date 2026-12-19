@@ -114,18 +114,60 @@ const SUBMIT_MODE_ALIASES: Record<string, Exclude<SubmitModalMode, 'choose'>> = 
   festival: 'workshop',
   detailed: 'detailed',
   full: 'detailed',
+  detail: 'detailed',
+  details: 'detailed',
   ausfuehrlich: 'detailed',
   sonstiges: 'detailed',
 };
+
+export type ConcreteSubmitMode = Exclude<SubmitModalMode, 'choose'>;
+
+const SUBMIT_MODE_SLUGS: Record<'de' | 'en', Record<ConcreteSubmitMode, string>> = {
+  de: {
+    link: 'link',
+    social: 'social',
+    kurs: 'kurs',
+    workshop: 'workshop',
+    detailed: 'detail',
+  },
+  en: {
+    link: 'link',
+    social: 'social',
+    kurs: 'class',
+    workshop: 'workshop',
+    detailed: 'details',
+  },
+};
+
+export function getSubmitModeSlug(mode: ConcreteSubmitMode, locale: 'de' | 'en' = 'de'): string {
+  return SUBMIT_MODE_SLUGS[locale][mode];
+}
+
+export function buildSubmitModePath(
+  basePath: string,
+  mode: SubmitModalMode,
+  locale: 'de' | 'en' = 'de',
+): string {
+  const normalizedBase = basePath.endsWith('/') ? basePath : `${basePath}/`;
+  if (mode === 'choose') return normalizedBase;
+  return `${normalizedBase}${getSubmitModeSlug(mode, locale)}/`;
+}
 
 function resolveSubmitMode(raw: string | null): SubmitModalMode {
   const key = String(raw ?? '').trim().toLowerCase();
   return SUBMIT_MODE_ALIASES[key] || 'choose';
 }
 
+function resolveSubmitModeFromPathname(pathname: string): SubmitModalMode {
+  const match = pathname.match(/^\/(?:(?:de|en)\/)?(?:melden|submit)\/([^/?#]+)\/?$/i);
+  if (!match) return 'choose';
+  return resolveSubmitMode(match[1]);
+}
+
 export function parseSubmitDeepLink(
   search: string,
   hash = '',
+  pathname = '',
 ): { open: boolean; mode: SubmitModalMode } {
   const params = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);
   if (params.has('melden')) {
@@ -145,6 +187,11 @@ export function parseSubmitDeepLink(
     if (key === 'melden' || key === 'submit') {
       return { open: true, mode: resolveSubmitMode(rawValue) };
     }
+  }
+
+  const pathMode = resolveSubmitModeFromPathname(pathname);
+  if (pathMode !== 'choose') {
+    return { open: false, mode: pathMode };
   }
 
   return { open: false, mode: 'choose' };

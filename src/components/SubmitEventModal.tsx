@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import {
+  buildSubmitModePath,
   clearSubmitDeepLink,
   FORM_LIMITS,
   parseSubmitDeepLink,
@@ -104,8 +105,7 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
   const getShareUrl = (targetMode: SubmitMode) => {
     if (typeof window === 'undefined') return '';
     const basePath = getLocalizedRoute('melden', locale);
-    const query = targetMode === 'choose' ? '' : `?mode=${encodeURIComponent(targetMode)}`;
-    return `${window.location.origin}${basePath}${query}`;
+    return `${window.location.origin}${buildSubmitModePath(basePath, targetMode, locale)}`;
   };
 
   const handleCopyLink = async () => {
@@ -124,7 +124,7 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
     if (!open && !inline) return;
     const initialMode =
       typeof window !== 'undefined'
-        ? parseSubmitDeepLink(window.location.search, window.location.hash).mode
+        ? parseSubmitDeepLink(window.location.search, window.location.hash, window.location.pathname).mode
         : 'choose';
     setMode(initialMode);
     if (initialMode === 'social') {
@@ -153,11 +153,9 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
     setFeedback(null);
     if (inline && typeof window !== 'undefined') {
       const nextUrl = new URL(window.location.href);
-      if (nextMode === 'choose') {
-        nextUrl.searchParams.delete('mode');
-      } else {
-        nextUrl.searchParams.set('mode', nextMode);
-      }
+      const basePath = getLocalizedRoute('melden', locale);
+      nextUrl.pathname = buildSubmitModePath(basePath, nextMode, locale);
+      nextUrl.searchParams.delete('mode');
       window.history.replaceState(null, '', `${nextUrl.pathname}${nextUrl.search}${nextUrl.hash}`);
     }
     if (nextMode === 'social') {

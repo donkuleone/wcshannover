@@ -620,6 +620,204 @@ function generateCalendarFeeds(): Plugin {
   };
 }
 
+interface SubmitModeMeta {
+  deSlug: string;
+  enSlug: string;
+  de: { title: string; description: string; ogDescription: string; imageAlt: string };
+  en: { title: string; description: string; ogDescription: string; imageAlt: string };
+}
+
+const SUBMIT_MODE_PAGES: SubmitModeMeta[] = [
+  {
+    deSlug: 'link',
+    enSlug: 'link',
+    de: {
+      title: 'West Coast Swing Event per Link teilen (10 Sek.)',
+      description: 'Teile einfach den Link zu einer West Coast Swing Veranstaltung, Party oder einem Kurs – wir ergänzen die Details automatisch für den Kalender.',
+      ogDescription: 'Link einfügen, absenden, fertig: Teile ein WCS-Event in 10 Sekunden für den Kalender.',
+      imageAlt: 'West Coast Swing Event per Link teilen',
+    },
+    en: {
+      title: 'Share a West Coast Swing Event Link (10 sec)',
+      description: 'Simply share the link to a West Coast Swing event, social, or class – we will enrich the details for the calendar.',
+      ogDescription: 'Paste a link, hit send, done: share a WCS event in 10 seconds for the calendar.',
+      imageAlt: 'Share a West Coast Swing event link',
+    },
+  },
+  {
+    deSlug: 'social',
+    enSlug: 'social',
+    de: {
+      title: 'West Coast Swing Social / Party melden',
+      description: 'Melde eine West Coast Swing Social oder Party mit Datum, Uhrzeit, Ort und optionalem Link direkt für den Kalender.',
+      ogDescription: 'Trage eine WCS Social oder Tanzparty in wenigen Sekunden in den Kalender ein.',
+      imageAlt: 'West Coast Swing Social / Party melden',
+    },
+    en: {
+      title: 'Submit a West Coast Swing Social / Party',
+      description: 'Submit a West Coast Swing social or dance party with date, time, venue, and optional link directly to the calendar.',
+      ogDescription: 'Add a WCS social or dance party to the calendar in just a few seconds.',
+      imageAlt: 'Submit a West Coast Swing social or party',
+    },
+  },
+  {
+    deSlug: 'kurs',
+    enSlug: 'class',
+    de: {
+      title: 'West Coast Swing Kurs melden',
+      description: 'Melde einen regelmäßigen oder mehrwöchigen West Coast Swing Kurs mit Wochentag, Uhrzeit, Level und Ort für den Kalender.',
+      ogDescription: 'Trage einen regelmäßigen WCS-Kurs oder Einsteigerkurs direkt in den Kalender ein.',
+      imageAlt: 'West Coast Swing Kurs melden',
+    },
+    en: {
+      title: 'Submit a West Coast Swing Class',
+      description: 'Submit a recurring or multi-week West Coast Swing class with weekday, time, level, and location to the calendar.',
+      ogDescription: 'Add a recurring WCS class or beginner course directly to the calendar.',
+      imageAlt: 'Submit a West Coast Swing class',
+    },
+  },
+  {
+    deSlug: 'workshop',
+    enSlug: 'workshop',
+    de: {
+      title: 'West Coast Swing Workshop oder Festival melden',
+      description: 'Melde einen West Coast Swing Workshop, Weekender oder ein Festival mit Datum, Trainer:innen, Ort und Ticket-Link.',
+      ogDescription: 'Trage einen WCS-Workshop, Weekender oder ein Festival direkt in den Kalender ein.',
+      imageAlt: 'West Coast Swing Workshop oder Festival melden',
+    },
+    en: {
+      title: 'Submit a West Coast Swing Workshop or Festival',
+      description: 'Submit a West Coast Swing workshop, weekender, or festival with dates, teachers, venue, and ticket link.',
+      ogDescription: 'Add a WCS workshop, weekender, or festival directly to the calendar.',
+      imageAlt: 'Submit a West Coast Swing workshop or festival',
+    },
+  },
+  {
+    deSlug: 'detail',
+    enSlug: 'details',
+    de: {
+      title: 'West Coast Swing Event ausführlich melden',
+      description: 'Melde ein West Coast Swing Event mit allen Details wie Beschreibung, Preis, Anmeldung, Trainer:innen und Ort.',
+      ogDescription: 'Ausführliches Meldeformular für WCS-Partys, Kurse, Workshops und Festivals.',
+      imageAlt: 'West Coast Swing Event ausführlich melden',
+    },
+    en: {
+      title: 'Submit a West Coast Swing Event in Detail',
+      description: 'Submit a West Coast Swing event with full details including description, price, registration, teachers, and venue.',
+      ogDescription: 'Detailed submission form for WCS socials, classes, workshops, and festivals.',
+      imageAlt: 'Submit a West Coast Swing event in detail',
+    },
+  },
+];
+
+function generateSubmitModePages(): Plugin {
+  return {
+    name: 'wcs-generate-submit-mode-pages',
+    apply: 'build',
+    closeBundle() {
+      const isSugarPush = ACTIVE_BRAND.id === 'sugarpush';
+      const baseOrigin = ACTIVE_BRAND.canonicalUrl.replace(/\/+$/, '');
+      const deBasePath = isSugarPush ? '/de/melden/' : '/melden/';
+      const enBasePath = isSugarPush ? '/submit/' : '/en/submit/';
+
+      const deTemplatePath = path.join(OUT_DIR, deBasePath.replace(/^\/+/, ''), 'index.html');
+      const enTemplatePath = path.join(OUT_DIR, enBasePath.replace(/^\/+/, ''), 'index.html');
+      if (!fs.existsSync(deTemplatePath) || !fs.existsSync(enTemplatePath)) return;
+
+      const deTemplate = fs.readFileSync(deTemplatePath, 'utf8');
+      const enTemplate = fs.readFileSync(enTemplatePath, 'utf8');
+
+      const renderVariant = (
+        template: string,
+        meta: SubmitModeMeta['de'],
+        canonicalUrl: string,
+        deUrl: string,
+        enUrl: string,
+        xDefaultUrl: string,
+      ) => {
+        const titleEsc = escapeHtml(meta.title);
+        const brandEsc = escapeHtml(ACTIVE_BRAND.title);
+        const descEsc = escapeHtml(meta.description);
+        const ogDescEsc = escapeHtml(meta.ogDescription);
+        const altEsc = escapeHtml(meta.imageAlt);
+        return template
+          .replace(/<title>[\s\S]*?<\/title>/i, `<title>${titleEsc} | ${brandEsc}</title>`)
+          .replace(
+            /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
+            `<meta name="description" content="${descEsc}" />`,
+          )
+          .replace(
+            /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i,
+            `<link rel="canonical" href="${canonicalUrl}" />`,
+          )
+          .replace(
+            /<link\s+rel="alternate"\s+hreflang="de"\s+href="[^"]*"\s*\/?>/i,
+            `<link rel="alternate" hreflang="de" href="${deUrl}" />`,
+          )
+          .replace(
+            /<link\s+rel="alternate"\s+hreflang="en"\s+href="[^"]*"\s*\/?>/i,
+            `<link rel="alternate" hreflang="en" href="${enUrl}" />`,
+          )
+          .replace(
+            /<link\s+rel="alternate"\s+hreflang="x-default"\s+href="[^"]*"\s*\/?>/i,
+            `<link rel="alternate" hreflang="x-default" href="${xDefaultUrl}" />`,
+          )
+          .replace(
+            /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i,
+            `<meta property="og:title" content="${titleEsc}" />`,
+          )
+          .replace(
+            /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i,
+            `<meta property="og:description" content="${ogDescEsc}" />`,
+          )
+          .replace(
+            /<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/i,
+            `<meta property="og:url" content="${canonicalUrl}" />`,
+          )
+          .replace(
+            /<meta\s+property="og:image:alt"\s+content="[^"]*"\s*\/?>/i,
+            `<meta property="og:image:alt" content="${altEsc}" />`,
+          )
+          .replace(
+            /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/i,
+            `<meta name="twitter:title" content="${titleEsc}" />`,
+          )
+          .replace(
+            /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/i,
+            `<meta name="twitter:description" content="${ogDescEsc}" />`,
+          )
+          .replace(/<h1>[\s\S]*?<\/h1>/i, `<h1>${titleEsc}</h1>`)
+          .replace(/<p>[\s\S]*?<\/p>/i, `<p>${descEsc}</p>`);
+      };
+
+      for (const page of SUBMIT_MODE_PAGES) {
+        const dePath = `${deBasePath}${page.deSlug}/`;
+        const enPath = `${enBasePath}${page.enSlug}/`;
+        const deUrl = `${baseOrigin}${dePath}`;
+        const enUrl = `${baseOrigin}${enPath}`;
+        const xDefaultUrl = isSugarPush ? enUrl : deUrl;
+
+        const deOutDir = path.join(OUT_DIR, dePath.replace(/^\/+/, ''));
+        fs.mkdirSync(deOutDir, { recursive: true });
+        fs.writeFileSync(
+          path.join(deOutDir, 'index.html'),
+          renderVariant(deTemplate, page.de, deUrl, deUrl, enUrl, xDefaultUrl),
+          'utf8',
+        );
+
+        const enOutDir = path.join(OUT_DIR, enPath.replace(/^\/+/, ''));
+        fs.mkdirSync(enOutDir, { recursive: true });
+        fs.writeFileSync(
+          path.join(enOutDir, 'index.html'),
+          renderVariant(enTemplate, page.en, enUrl, deUrl, enUrl, xDefaultUrl),
+          'utf8',
+        );
+      }
+      console.log(`✓ [${ACTIVE_BRAND.id}] Submit-Modus-Unterseiten generiert (${SUBMIT_MODE_PAGES.length * 2} Seiten DE/EN)`);
+    },
+  };
+}
+
 export default defineConfig({
   base: '/',
   plugins: [
@@ -630,6 +828,7 @@ export default defineConfig({
     generateEventDetailPages(),
     generateCalendarFeeds(),
     copyBrandAssets(),
+    generateSubmitModePages(),
   ],
   build: {
     outDir: OUT_DIR,

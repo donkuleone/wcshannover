@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'preact/hooks';
+import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { Footer } from '../components/Footer.tsx';
 import { Header } from '../components/Header.tsx';
 import type { AdminOverviewPayload, SubmissionRecord } from '../lib/d1Admin.ts';
@@ -109,6 +109,7 @@ export function AdminPage() {
     Record<string, { dataUrl: string; sizeBytes: number }>
   >({});
   const [loadingFlyerId, setLoadingFlyerId] = useState<string | null>(null);
+  const requestedFlyerIdsRef = useRef<Set<string>>(new Set());
   const [submissionDrafts, setSubmissionDrafts] = useState<Record<string, ExtractedEventDraft>>({});
   const [extractMeta, setExtractMeta] = useState<
     Record<string, { source: string; warnings: string[] }>
@@ -177,6 +178,29 @@ export function AdminPage() {
   useEffect(() => {
     loadOverviewAndQueue();
   }, [loadOverviewAndQueue]);
+
+  useEffect(() => {
+    const missing = submissions.filter(
+      (s) => s.hasFlyer && !requestedFlyerIdsRef.current.has(s.id),
+    );
+    if (missing.length === 0) return;
+    for (const sub of missing) {
+      requestedFlyerIdsRef.current.add(sub.id);
+      fetchAdminJson<{ ok: true; dataUrl: string; sizeBytes: number }>(
+        `/api/admin/submission-flyer?id=${encodeURIComponent(sub.id)}`,
+      )
+        .then((res) => {
+          setStoredFlyers((prev) =>
+            prev[sub.id]
+              ? prev
+              : { ...prev, [sub.id]: { dataUrl: res.dataUrl, sizeBytes: res.sizeBytes } },
+          );
+        })
+        .catch(() => {
+          // Vorschau bleibt optional; Nutzer kann bei Bedarf manuell nachladen
+        });
+    }
+  }, [submissions]);
 
   useEffect(() => {
     if (activeTab === 'events' && overview) {

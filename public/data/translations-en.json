@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-19T13:17:57.242Z",
-  "count": 529,
+  "generatedAt": "2026-12-19T14:19:48.905Z",
+  "count": 539,
   "translations": {
     "at-social-linz-dancingworld-20270130": {
       "beschreibung": "Open West Coast Swing social evening at Tanzschule Dancing World in Linz-Urfahr for all levels. Enjoy social dancing and practice to current WCS music on the spacious dance floor with a well-maintained bar area and seating – drop-ins are warmly welcome. The venue in Linz-Urfahr is easily reachable by public transit via tram/bus towards Dornach as well as by car.",
@@ -497,6 +497,11 @@
       "mitgliedschaft": "WCS beginner/continuation (Levels 1–4) as fixed 5-week courses (€75 per person); ongoing WCS Club (Level 5) from €45/month per person or All-Inclusive membership for 3, 6, or 12 months (includes all course offerings). Cancellation online/in writing according to terms and conditions.",
       "preis": "€75 per person (5 × 45 min.)"
     },
+    "ev-bi-weissenberg-l2-jan27": {
+      "beschreibung": "5-week West Coast Swing beyond-basics class (Level 2) on Sunday evenings at ADTV Tanzschule Weissenberg in Bielefeld with partner rotation. Building upon the basics, technique, connection, and new pattern combinations are refined. Central downtown location near the Jahnplatz Stadtbahn hub (including Line 4 from Bielefeld Hbf).",
+      "mitgliedschaft": "WCS beginner/beyond-basics (Levels 1–4) as fixed-term 5-week courses (75 € per person); ongoing WCS Club (Level 5) from 45 €/month per person or all-inclusive membership for 3, 6, or 12 months (includes all course offerings). Cancellation online/in writing according to terms and conditions.",
+      "preis": "75 € per person (5 × 45 min)"
+    },
     "ev-bi-weissenberg-l2-jun27": {
       "beschreibung": "5-week West Coast Swing intermediate course (Level 2) on Sunday evenings at ADTV Tanzschule Weissenberg in Bielefeld with partner rotation. This summer start builds upon Level 1 fundamentals, expanding technique and pattern repertoire. Central downtown location near the Jahnplatz Stadtbahn transit hub (including line 4 from Bielefeld Hbf).",
       "mitgliedschaft": "WCS intro/improver classes (Level 1–4) as fixed 5-week courses (€75 per person); ongoing WCS Club (Level 5) from €45/month per person, or all-inclusive membership for 3, 6, or 12 months (covers all dance classes). Cancellation online/in writing according to terms and conditions.",
@@ -516,6 +521,11 @@
       "beschreibung": "5-week advanced West Coast Swing course (Level 4) on Sunday evenings at ADTV Tanzschule Weissenberg in Bielefeld with partner rotation. Focuses on in-depth connection, musicality, and varied patterns for the social dance floor. Central downtown location near the Jahnplatz light rail hub (including Line 4 from Bielefeld Hbf).",
       "mitgliedschaft": "WCS beginner/continuation (Levels 1–4) as fixed 5-week courses (€75 per person); ongoing WCS Club (Level 5) from €45/month per person or All-Inclusive membership for 3, 6, or 12 months (includes all course offerings). Cancellation online/in writing according to terms and conditions.",
       "preis": "€75 per person (5 × 45 min.)"
+    },
+    "ev-bi-weissenberg-l4-jan27": {
+      "beschreibung": "5-week West Coast Swing advanced course (Level 4) on Tuesday evenings at ADTV Tanzschule Weissenberg in Bielefeld with partner rotation. Focused on refined lead-follow technique, musicality, and more demanding combinations. Central downtown location near the Jahnplatz Stadtbahn hub (including Line 4 from Hbf).",
+      "mitgliedschaft": "WCS beginner/beyond-basics (Levels 1–4) as fixed-term 5-week courses (75 € per person); ongoing WCS Club (Level 5) from 45 €/month per person or all-inclusive membership for 3, 6, or 12 months (includes all course offerings). Cancellation online/in writing according to terms and conditions.",
+      "preis": "75 € per person (5 × 45 min)"
     },
     "ev-bi-weissenberg-l4-jun27": {
       "beschreibung": "5-week West Coast Swing advanced course (Level 4) on Tuesday evenings at ADTV Tanzschule Weissenberg in Bielefeld with partner rotation. For experienced dancers focusing on musicality, technical fine-tuning, and free combinations. Central downtown location near the Jahnplatz Stadtbahn transit hub (including line 4 from Hbf).",
@@ -582,6 +592,11 @@
     "ev-bremen-timetodance-l2-jan27": {
       "beschreibung": "4-week continuation course (16.01.–06.02.2027) covering Whip & variations, Underarm Turn, and Sugar Tuck. Public transit: Directly accessible from Bremen Hauptbahnhof via tram line 10 (and line 2 from the city center) to the \"Wartburgstraße\" stop.",
       "preis": "€60 per person (4 × 60 min)"
+    },
+    "ev-bs-btsc-kurs-jan27": {
+      "beschreibung": "New Monday beginner course with no prior experience required at Braunschweiger TSC (Saal 3, Entrance A) covering basic patterns such as Sugar Push and Left Side Pass. Open to singles, couples, the LGBTIQIA+ community, and allies with partner rotation; please bring clean, flat dance shoes for the hardwood floor (planned as an ongoing offering). Public transit: From Braunschweig Hbf take tram lines 1 and 2 to the \"Bürgerpark\" stop (approx. 3-minute walk).",
+      "mitgliedschaft": "Club membership recreational sports adults (ages 21+): 40 €/month (33 € basic fee + 7 € group fee; reduced 35 €/month with 5 € discount for pupils, apprentices, university students & FSJ/BFD volunteers ages 21–27, as well as Braunschweig-Pass holders; children/youth under 21: 30 €/month). Notice period of 4 weeks to the end of the quarter (ages 21+; under 21: 3-month minimum term, 4 weeks to month-end). Mandatory 5 volunteer service hours/year from age 14 (otherwise 15 €/hour, max. 75 €/year).",
+      "preis": "See btsc.de"
     },
     "ev-bs-btsc-party-mar27": {
       "beschreibung": "Relaxed WCS evening at Braunschweiger TSC on Böcklerstraße for all experience levels with free admission (reservation via YesTicket). For newcomers without prior experience, a free taster class runs from 7:00 PM to 8:00 PM before open social dancing starts at 8:00 PM. Public transit: From Braunschweig Hbf take tram lines 1 and 2 to the \"Bürgerpark\" stop (approx. 3-minute walk).",
@@ -768,6 +783,10 @@
     "ev-gt-weissenberg-l1-apr27": {
       "beschreibung": "Five-week beginner West Coast Swing course without prior experience at Stüwe-Weissenberg in Gütersloh. Covers characteristic slot fundamentals and initial patterns to modern 4/4 music with regular partner rotation. Public transit: Central downtown location – just about a 5-minute walk from Gütersloh Hauptbahnhof and ZOB.",
       "preis": "€75 per person (5 × 45 min.)"
+    },
+    "ev-gt-weissenberg-l1-jan27": {
+      "beschreibung": "Five-week beginner course for West Coast Swing with no prior experience required at Stüwe-Weissenberg in Gütersloh. Covers the characteristic slot fundamentals and initial patterns to modern 4/4 music with regular partner rotation. Public transit: Central downtown location – only about a 5-minute walk from Gütersloh Hauptbahnhof and ZOB.",
+      "preis": "75 € per person (5 × 45 min)"
     },
     "ev-gt-weissenberg-l1-jun27": {
       "beschreibung": "Five-week beginner course for West Coast Swing with no prior experience required, hosted at Stüwe-Weissenberg in Gütersloh. Teaches essential slot fundamentals and basic patterns to modern 4/4 music with regular partner rotation. Public transit: Central downtown location—only about a 5-minute walk from Gütersloh Hauptbahnhof and ZOB.",
@@ -1001,6 +1020,11 @@
       "mitgliedschaft": "Couples dance subscription (“Dance On Demand”): €59/month (12 mo.), €69/month (3 mo.), or €79/month (1 mo.) per person – incl. all couples dance classes at all locations & free admission to dance parties. Cancellable with 1 month's notice in text form after the minimum term.",
       "preis": "From €59 / month (membership)"
     },
+    "ev-neustadt-kressler-l2-jan27b": {
+      "beschreibung": "Additional start date for the West Coast Swing Level 2 beyond-basics course at TanzCentrum Kressler Neustadt am Rübenberge to reinforce leading, connection, and new patterns. Central downtown location (Marktstraße 26–27). Public transit: within walking distance of Neustadt am Rübenberge station (S-Bahn S2 from Hannover Hbf, as well as RE1/RE8).",
+      "mitgliedschaft": "Partner dance subscription (\"Dance On Demand\"): 59 €/month (12 months), 69 €/month (3 months), or 79 €/month (1 month) per person – includes all partner dance courses across all locations & free admission to dance parties. Cancellable in text form with 1 month's notice after the minimum term.",
+      "preis": "From 59 € / month (membership)"
+    },
     "ev-neustadt-kressler-l3-jan27": {
       "beschreibung": "Start date for the advanced West Coast Swing Level 3 class at TanzCentrum Kressler Neustadt am Rübenberge, focusing on technique, musicality, and smooth combinations. Central downtown location (Marktstraße 26–27). Public transit: Within walking distance from Neustadt am Rübenberge station (S-Bahn S2 from Hannover Hbf and RE1/RE8).",
       "mitgliedschaft": "Partner dance subscription (\"Dance On Demand\"): €59/month (12 mos.), €69/month (3 mos.), or €79/month (1 mo.) per person – incl. all partner dance classes at all locations & free admission to dance parties. After the minimum term, cancellable in writing with 1 month notice.",
@@ -1015,6 +1039,10 @@
       "beschreibung": "6-week West Coast Swing beginner course (75 minutes per session) on Tuesday evenings at ADTV-Tanzschule Ralf Beyer in Oldenburg. With no prior experience required, participants learn the basic patterns, rhythm, and lead/follow of this modern swing dance step by step – easily accessible at the studio at Hansa-Ring 48.",
       "mitgliedschaft": "Special Club membership (SPC, incl. WCS): 45 €/month per person (up to 2×/week) or dance flat rate 65 €/month per person (entire program); open-ended contract with a 3-month minimum term, cancelable monthly thereafter. Beginner courses (6 × 75 min, 90 € per person) also available without a subscription; trial lesson 15 €.",
       "preis": "90 € per person (6 × 75 min)"
+    },
+    "ev-ol-ttc-ws-jan27": {
+      "beschreibung": "2-hour West Coast Swing workshop with Herbert Janßen for beginners and the curious at Tanz-Turnier-Club Oldenburg e.V. In the auditorium on Gorch-Fock-Straße, participants gain a compact, hands-on introduction to basic patterns and musicality; registration directly via the club's event page.",
+      "preis": "10 € per couple (free for TTC members)"
     },
     "ev-osnabrueck-hull-wcs-jan27": {
       "beschreibung": "Introductory session for the West Coast Swing classes (Level 1–3) at Tanzschule Hull in downtown Osnabrück (Hasestraße 6–7). New enrollments and free trial classes in the ongoing courses are possible on the 1st of each month – centrally located and well connected to the downtown bus network.",
@@ -1793,6 +1821,10 @@
       "beschreibung": "Beginner-friendly weekly West Coast Swing party at Temple du Swing on Thursday evenings: around 80% of the music is played at a comfortable medium tempo, allowing less experienced dancers to practice and build social dance confidence in a relaxed setting. No registration required, payment on site in cash. Easy to reach via Métro stations Montparnasse and Pasteur (Galerie Le Marché de Vaugirard).",
       "preis": "10 € guests / 8 € TDS & Int. (cash)"
     },
+    "fr-social-paris-tds-dimanche-jnj-20270117": {
+      "beschreibung": "Sunday WCS social party at Temple du Swing followed by a fun Jack & Jill spotlight (\"Le défi du temple\"): From 17:00 to 20:30, the floor is open for social dancing for all levels, followed by a one-hour J'nJ spotlight round starting at 20:30. No pre-registration required for the party, payment in cash on site. Convenient access via Métro Montparnasse or Pasteur (Galerie Le Marché de Vaugirard).",
+      "preis": "10 € guests / 8 € TDS (cash; +5 € J'nJ)"
+    },
     "fr-social-paris-tds-dimanche-jnj-20270307": {
       "beschreibung": "Relaxed WCS Sunday afternoon at Temple du Swing featuring social dancing from 17:00 to 20:30, followed by a Jack & Jill spotlight specifically for Débutant and Intermédiaire dancers (20:30–21:30). Perfect for getting a first taste of competition in a casual setting or simply enjoying three and a half hours of open dancing. Located directly next to the Montparnasse and Pasteur métro stations.",
       "preis": "€10 guests / €8 TDS (cash; +€5 J'nJ)"
@@ -2034,6 +2066,10 @@
       "beschreibung": "Festive afternoon social dancing party by Ams2dance in Amsterdam between Christmas and New Year. Four hours of relaxed West Coast Swing dancing for all levels with no partner required, open to drop-in guests outside of regular classes. Dance studio Baila Bel Air is located on Anthony Fokkerweg in southern Amsterdam and is easily accessible.",
       "preis": "See organizer website"
     },
+    "nl-social-amsterdam-ams2dance-20270117": {
+      "beschreibung": "Anniversary social celebrating two years of Ams2dance and Kristina's 35th birthday in Amsterdam. Prior to the four-hour social dancing party, an accompanying workshop takes place from 12:00 to 14:00. The social is open to all Westies and can be attended drop-in without a fixed dance partner or prior class registration.",
+      "preis": "See organizer website"
+    },
     "nl-social-amsterdam-ams2dance-20270131": {
       "beschreibung": "Open Sunday afternoon party by Ams2dance at Baila Bel Air in Amsterdam with four continuous hours of West Coast Swing. Beginner bootcamps run beforehand starting at 12:00, allowing experienced dancers and newcomers to share the floor together from 14:00 onward. Drop-ins without a partner and without an active course booking are warmly welcome.",
       "preis": "See organizer website"
@@ -2064,6 +2100,10 @@
     },
     "nl-social-eindhoven-20270103": {
       "beschreibung": "First West Coast Swing social of the new year in Eindhoven on the 4th floor of the ApparatenFabriek at the Strijp-S area. Beginners and experienced Westies from Brabant and the border region dance for three hours in a relaxed atmosphere – first-time visitors join for free. Just a few minutes' walk from Eindhoven Strijp-S train station.",
+      "preis": "First visit free / see website"
+    },
+    "nl-social-eindhoven-so": {
+      "beschreibung": "Regular Sunday afternoon social by West Coast Swing Eindhoven in the popular Strijp-S creative district. Three hours of relaxed West Coast Swing dancing at the ApparatenFabriek for local Westies and travelers from Brabant and neighboring countries, open to all levels without a fixed dance partner. Easy access via the Strijp-S district in Eindhoven.",
       "preis": "First visit free / see website"
     },
     "nl-social-houten-westiedancecamp-do": {
@@ -2197,6 +2237,10 @@
     "pt-social-lissabon-chiado-practice-di": {
       "beschreibung": "Weekly free open practice session by West Coast Swing Portugal in the heart of Lisbon's Chiado district (January to April course cycle): Every Tuesday right after the evening classes, local dancers and guests meet for nearly an hour of relaxed open dancing and practice – completely free of charge and no partner required.",
       "preis": "Free"
+    },
+    "pt-social-lissabon-jazzy-santos-20270117": {
+      "beschreibung": "Sunday WCS social by West Coast Swing Portugal at the well-known Jazzy Dance Studios right on the banks of the Tagus in Lisbon-Santos: Open party for the local community and international guests for relaxed dancing over the weekend. Exact time and admission fee will be announced shortly before the event on the WCS Portugal schedule page.",
+      "preis": "See organizer website"
     },
     "pt-social-lissabon-mercado-20270115": {
       "beschreibung": "Free public West Coast Swing party by West Coast Swing Portugal at the famous Time Out Market Lisboa: Two and a half hours of open social dancing on Friday evening in a lively market hall atmosphere for local Westies, newcomers, and international guests. Free admission and no advance registration required — just drop in and dance.",

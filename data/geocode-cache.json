@@ -587,6 +587,12 @@
     "query": "Vikingsgatan 7, 411 04 Göteborg, Göteborg (SE)",
     "updatedAt": "2026-12-15"
   },
+  "goteborg|wartagården, södra sälöfjordsgatan 29, 418 73 göteborg": {
+    "lat": 57.710873,
+    "lng": 11.903317,
+    "query": "Södra Sälöfjordsgatan 29, 418 73 Göteborg, Göteborg (SE)",
+    "updatedAt": "2026-12-19"
+  },
   "greenwoodvillage|sheraton denver, greenwood village, co (usa)": {
     "lat": 39.589476,
     "lng": -104.880005,
@@ -845,6 +851,12 @@
     "query": "Østerbrogade 240, 2100 København Ø, Kopenhagen (DK)",
     "updatedAt": "2026-12-18"
   },
+  "kopenhagen|øster farimagsgade skole (den gule sal), øster farimagsgade 40, 2100 københavn ø": {
+    "lat": 55.692564,
+    "lng": 12.577568,
+    "query": "Øster Farimagsgade 40, 2100 København Ø, Kopenhagen (DK)",
+    "updatedAt": "2026-12-19"
+  },
   "krakow|skalski dance school (sala duża), ul. tatarska 5, 30-103 kraków": {
     "lat": null,
     "lng": null,
@@ -868,6 +880,12 @@
     "lng": 9.16986,
     "query": "Bachstrasse 10, 8280 Kreuzlingen, Kreuzlingen (CH)",
     "updatedAt": "2026-12-18"
+  },
+  "kristiansand|vågsbygd kultursenter, kirsten flagstads vei 30, 4621 kristiansand": {
+    "lat": 58.125413,
+    "lng": 7.954052,
+    "query": "Kirsten Flagstads vei 30, 4621 Kristiansand, Kristiansand (NO)",
+    "updatedAt": "2026-12-19"
   },
   "kualalumpur|vivatel kuala lumpur, kuala lumpur (malaysia)": {
     "lat": 3.122886,
@@ -1241,6 +1259,12 @@
     "query": "Nordahl Bruns gate 22, 0165 Oslo",
     "updatedAt": "2026-12-18"
   },
+  "oslo|sagene samfunnshus, kristiansands gate 2, 0463 oslo": {
+    "lat": 59.938268,
+    "lng": 10.752807,
+    "query": "Kristiansands gate 2, 0463 Oslo",
+    "updatedAt": "2026-12-19"
+  },
   "oslo|studio orient, arbeidergata 4, oslo": {
     "lat": 59.91416,
     "lng": 10.74075,
@@ -1546,6 +1570,12 @@
     "lng": 21.247311,
     "query": "Strada Johann Heinrich Pestalozzi 20, Timișoara, Timișoara (RO)",
     "updatedAt": "2026-12-18"
+  },
+  "tromso|lhl tromsø, storgata 132a (seiteneingang), 9008 tromsø": {
+    "lat": 69.654092,
+    "lng": 18.960361,
+    "query": "Storgata 132A, 9008 Tromsø, Tromsø (NO)",
+    "updatedAt": "2026-12-19"
   },
   "trondheim|trondheim swingklubb, østre rosten 4c, trondheim": {
     "lat": 63.367766,

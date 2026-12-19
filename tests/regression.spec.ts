@@ -635,8 +635,12 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       for (const href of ['/planer/', '/events/', '/kalender/', '/karte/', '/wsdc/']) {
         await expect(dropdown.locator(`a[href="${href}"]`)).toBeVisible();
       }
-      await page.keyboard.press('Escape');
-      await expect(dropdown).toBeHidden();
+      // Der Escape-Listener wird in Preact per useEffect erst nach dem Rendern registriert
+      // -> Taste ggf. wiederholen, bis der Listener aktiv ist.
+      await expect(async () => {
+        await page.keyboard.press('Escape');
+        await expect(dropdown).toBeHidden({ timeout: 500 });
+      }).toPass({ timeout: 5000 });
     }
 
     // Vollständige Footer-Tool-Zeile

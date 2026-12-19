@@ -2,7 +2,11 @@
  * E-Mail-Benachrichtigungen für neue Cloudflare-D1-Eingänge via Resend (Free Tier: 3.000/Mo, 0 €).
  * Aktiviert sich automatisch, sobald `RESEND_API_KEY` und `NOTIFY_EMAIL_TO` im Pages-Projekt gesetzt sind.
  */
-import type { NormalizedEventSubmission, NormalizedWhatsappRequest } from './d1Submit.ts';
+import type {
+  NormalizedContactMessage,
+  NormalizedEventSubmission,
+  NormalizedWhatsappRequest,
+} from './d1Submit.ts';
 
 export const ADMIN_BASE_URL = 'https://sugarpush.dance/admin/';
 export const DEFAULT_NOTIFY_FROM = 'Sugar Push <noreply@sugarpush.dance>';
@@ -165,6 +169,29 @@ export function buildWhatsappRequestEmail(data: NormalizedWhatsappRequest): Noti
     subject,
     text: lines.join('\n'),
     reviewUrl,
+  };
+}
+
+export function buildContactMessageEmail(
+  data: NormalizedContactMessage,
+): NotificationEmail & { replyTo: string } {
+  const brandMeta = resolveBrandMailMeta(data.sourceBrand);
+  const subject = `[${brandMeta.brandName} Kontakt] ${data.subject}`;
+  const lines = [
+    `Neue Kontaktanfrage über ${brandMeta.brandName} (${brandMeta.baseUrl.replace(/^https?:\/\/(www\.)?/, '')}):`,
+    '',
+    `Name: ${data.name}`,
+    `E-Mail: ${data.email}`,
+    `Betreff: ${data.subject}`,
+    '',
+    data.message,
+  ];
+  return {
+    from: brandMeta.from,
+    subject,
+    text: lines.join('\n'),
+    replyTo: data.email,
+    reviewUrl: brandMeta.baseUrl,
   };
 }
 

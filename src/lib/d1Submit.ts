@@ -226,3 +226,39 @@ export function parseWhatsappRequestRow(row: Record<string, unknown>): WhatsappR
     updatedAt: String(row.updated_at || ''),
   };
 }
+
+export interface NormalizedContactMessage {
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  sourceBrand: 'hannover' | 'sugarpush';
+}
+
+export function validateContactMessagePayload(
+  raw: Record<string, unknown>,
+  options?: { origin?: string | null },
+): { ok: true; data: NormalizedContactMessage } | { ok: false; error: string } {
+  const name = cleanSingle(raw.name, 80);
+  const email = cleanSingle(raw.email, 160).toLowerCase();
+  const subject = cleanSingle(raw.subject, 120) || 'Kontaktanfrage über die Webseite';
+  const message = cleanMulti(raw.message, 500);
+
+  if (!name || !email || !message) {
+    return { ok: false, error: 'Name, E-Mail und Nachricht sind Pflichtfelder.' };
+  }
+  if (!isValidEmailAddress(email)) {
+    return { ok: false, error: 'Bitte gib eine gültige E-Mail-Adresse an.' };
+  }
+
+  return {
+    ok: true,
+    data: {
+      name,
+      email,
+      subject,
+      message,
+      sourceBrand: normalizeSourceBrand(raw.sourceBrand, options?.origin),
+    },
+  };
+}

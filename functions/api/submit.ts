@@ -9,11 +9,13 @@
 import { getCorsHeaders } from '../../src/lib/d1.ts';
 import {
   DEFAULT_NOTIFY_FROM,
+  buildContactMessageEmail,
   buildEventSubmissionEmail,
   buildWhatsappRequestEmail,
   sendResendEmail,
 } from '../../src/lib/d1Notify.ts';
 import {
+  validateContactMessagePayload,
   validateEventSubmissionPayload,
   validateWhatsappRequestPayload,
 } from '../../src/lib/d1Submit.ts';
@@ -90,6 +92,54 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
       return jsonResponse(
         { ok: true, id, target: 'whatsapp_requests', notified },
         201,
+        corsHeaders,
+        'no-store',
+      );
+    }
+
+    if (action === 'contact_message') {
+      const validated = validateContactMessagePayload(body, {
+        origin: context.request.headers.get('Origin'),
+      });
+      if (!validated.ok) {
+        return jsonResponse({ ok: false, error: validated.error }, 400, corsHeaders);
+      }
+      if (!resendApiKey || !notifyTo) {
+        return jsonResponse(
+          {
+            ok: false,
+            error:
+              'E-Mail-Versand ist aktuell nicht konfiguriert (RESEND_API_KEY / NOTIFY_EMAIL_TO).',
+          },
+          503,
+          corsHeaders,
+        );
+      }
+
+      const mail = buildContactMessageEmail(validated.data);
+      const sent = await sendResendEmail({
+        apiKey: resendApiKey,
+        from: mail.from || notifyFrom,
+        to: notifyTo,
+        replyTo: mail.replyTo,
+        subject: mail.subject,
+        text: mail.text,
+      });
+
+      if (!sent) {
+        return jsonResponse(
+          {
+            ok: false,
+            error: 'Die Kontaktanfrage konnte gerade nicht versendet werden. Bitte versuche es später erneut.',
+          },
+          502,
+          corsHeaders,
+        );
+      }
+
+      return jsonResponse(
+        { ok: true, target: 'contact_message', notified: true },
+        200,
         corsHeaders,
         'no-store',
       );

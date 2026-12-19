@@ -57,15 +57,17 @@ export const D1_SUBMIT_ENDPOINT = 'https://sugarpush.dance/api/submit';
 
 function shouldRouteToD1Submit(payload: Record<string, unknown>): boolean {
   const action = String(payload.action ?? '').trim();
-  return action === '' || action === 'event_submit' || action === 'whatsapp_join';
+  return (
+    action === '' ||
+    action === 'event_submit' ||
+    action === 'whatsapp_join' ||
+    action === 'contact_message'
+  );
 }
 
 /**
- * Sendet Formular-Payloads:
- * - Event-Meldungen & WhatsApp-Beitritt (Phase 4): direkt an Cloudflare D1 (`/api/submit`)
- *   ohne stillen Fallback (klare Fehlermeldung bei Problemen).
- * - Kontakt-Nachrichten (`contact_message`): vorerst weiter an Google Apps Script
- *   für direkten E-Mail-Versand.
+ * Sendet Formular-Payloads direkt an Cloudflare D1 / Resend (`/api/submit`)
+ * ohne stillen Fallback (klare Fehlermeldung bei Problemen).
  */
 export async function postToWebApp(payload: Record<string, unknown>): Promise<WebAppResponse> {
   const useD1 = shouldRouteToD1Submit(payload);

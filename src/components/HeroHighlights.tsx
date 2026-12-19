@@ -20,6 +20,11 @@ import {
 } from '../lib/heroHighlights.ts';
 import { getCurrentLocale, t } from '../lib/i18n.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
+import {
+  buildTrainerYoutubeSearchUrl,
+  classifyTicketStatus,
+  parseTrainerList,
+} from '../lib/travel.ts';
 import type { WcsEvent } from '../lib/types.ts';
 import type { CalendarArea } from './CalendarExportMenu.tsx';
 
@@ -39,15 +44,34 @@ function CategoryBadge({ ev }: { ev: WcsEvent }) {
   const pro = isProEvent(ev);
   const inklPartyLabel = getInklPartyLabel(ev.inklParty, locale);
   const courseSessionCount = getBoundedCourseSessionCount(ev);
+  const ticketBadge = classifyTicketStatus(ev.ticketStatus, undefined, locale);
+  const badgeColor = ev.wsdc
+    ? CATEGORY_COLORS.wsdc
+    : pro
+      ? CATEGORY_COLORS.proWorkshop
+      : CATEGORY_COLORS[ev.kategorie];
+  const badgeLabel = ev.wsdc
+    ? t('card.badge.wsdc', locale)
+    : pro
+      ? t('card.badge.pro', locale)
+      : getCategoryLabel(ev.kategorie, locale);
+  const ticketToneClass = ticketBadge
+    ? ticketBadge.tone === 'positive'
+      ? 'bg-emerald-500/15 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300 border-emerald-500/30'
+      : ticketBadge.tone === 'warning'
+        ? 'bg-amber-500/15 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300 border-amber-500/35'
+        : ticketBadge.tone === 'danger'
+          ? 'bg-red-500/15 text-red-700 dark:bg-red-500/20 dark:text-red-300 border-red-500/30'
+          : 'bg-wcsNavy-100 text-wcsNavy-700 dark:bg-wcsNavy-900 dark:text-slate-300 border-wcsNavy-200 dark:border-slate-700'
+    : '';
   return (
     <span class="inline-flex flex-wrap items-center gap-1 shrink-0">
       <span
+        data-hero-category-badge="true"
         class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold text-white shrink-0"
-        style={{
-          backgroundColor: pro ? CATEGORY_COLORS.proWorkshop : CATEGORY_COLORS[ev.kategorie],
-        }}
+        style={{ backgroundColor: badgeColor }}
       >
-        {pro ? t('card.badge.pro', locale) : getCategoryLabel(ev.kategorie, locale)}
+        {badgeLabel}
       </span>
       {courseSessionCount !== null && (
         <span
@@ -72,6 +96,14 @@ function CategoryBadge({ ev }: { ev: WcsEvent }) {
           }`}
         >
           {inklPartyLabel}
+        </span>
+      )}
+      {ticketBadge && (
+        <span
+          data-hero-ticket-status="true"
+          class={`inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap border ${ticketToneClass}`}
+        >
+          {ticketBadge.label}
         </span>
       )}
     </span>
@@ -237,6 +269,9 @@ function DetailCard({
   const detailPath = getEventDetailPath(ev, locale);
   const wsdcFlag = ev.wsdc ? 'ja' : 'nein';
   const proFlag = isProEvent(ev) ? 'ja' : 'nein';
+  const trainers = parseTrainerList(ev.trainer);
+  const highlightText = String(ev.highlight || '').trim();
+  const hasEnrichmentInfo = Boolean(highlightText) || trainers.length > 0;
   const minLines = 3;
   const [localDescExpanded, setLocalDescExpanded] = useState(false);
   const descExpanded = controlledExpanded ?? localDescExpanded;
@@ -373,12 +408,24 @@ function DetailCard({
       <div class="shrink-0">
         <WhereWho ev={ev} stacked={big && !compact} />
       </div>
+      {big && trainers.length > 0 && !descExpanded && (
+        <p
+          data-hero-trainers-preview="true"
+          title={trainers.join(', ')}
+          class="text-[11px] sm:text-xs text-wcsNavy-600 dark:text-slate-300 truncate shrink-0"
+        >
+          <span class="font-semibold text-wcsNavy-800 dark:text-slate-200">
+            {ev.wsdc || isProEvent(ev) ? t('card.pros', locale) : t('card.trainers', locale)}
+          </span>{' '}
+          {trainers.join(', ')}
+        </p>
+      )}
       {big && ev.preis && (
         <p class="text-xs sm:text-sm text-wcsNavy-700 dark:text-slate-300 shrink-0">
           💶 {ev.preis}
         </p>
       )}
-      {big && ev.beschreibung && (
+      {big && (ev.beschreibung || hasEnrichmentInfo) && (
         <div
           ref={descContainerRef}
           class={
@@ -387,27 +434,66 @@ function DetailCard({
               : 'flex-1 min-h-0 overflow-hidden flex flex-col gap-1'
           }
         >
-          <p
-            ref={descRef}
-            data-hero-desc="true"
-            data-hero-max-lines={String(effectiveMaxLines)}
-            class={`text-xs sm:text-sm leading-snug sm:leading-relaxed text-wcsNavy-600 dark:text-slate-300 ${
-              descExpanded ? 'whitespace-pre-line' : ''
-            }`}
-            style={
-              descExpanded
-                ? undefined
-                : {
-                    display: '-webkit-box',
-                    WebkitBoxOrient: 'vertical',
-                    WebkitLineClamp: effectiveMaxLines,
-                    overflow: 'hidden',
-                  }
-            }
-          >
-            {ev.beschreibung}
-          </p>
-          {(isDescTruncated || descExpanded) && (
+          {ev.beschreibung && (
+            <p
+              ref={descRef}
+              data-hero-desc="true"
+              data-hero-max-lines={String(effectiveMaxLines)}
+              class={`text-xs sm:text-sm leading-snug sm:leading-relaxed text-wcsNavy-600 dark:text-slate-300 ${
+                descExpanded ? 'whitespace-pre-line' : ''
+              }`}
+              style={
+                descExpanded
+                  ? undefined
+                  : {
+                      display: '-webkit-box',
+                      WebkitBoxOrient: 'vertical',
+                      WebkitLineClamp: effectiveMaxLines,
+                      overflow: 'hidden',
+                    }
+              }
+            >
+              {ev.beschreibung}
+            </p>
+          )}
+          {descExpanded && hasEnrichmentInfo && (
+            <div
+              data-hero-enrichment="true"
+              class="pt-1.5 border-t border-wcsNavy-200/70 dark:border-slate-700/70 text-[11px] sm:text-xs text-wcsNavy-700 dark:text-slate-300 space-y-1.5"
+            >
+              {highlightText && (
+                <div data-hero-highlight="true">
+                  <span class="font-bold text-wcsNavy-900 dark:text-white">
+                    {t('card.highlight', locale)}{' '}
+                  </span>
+                  <span>{highlightText}</span>
+                </div>
+              )}
+              {trainers.length > 0 && (
+                <div class="flex flex-wrap items-center gap-1" data-hero-trainers="true">
+                  <span class="font-bold text-wcsNavy-900 dark:text-white mr-0.5">
+                    {ev.wsdc || isProEvent(ev)
+                      ? t('card.pros', locale)
+                      : t('card.trainers', locale)}
+                  </span>
+                  {trainers.map((name) => (
+                    <a
+                      key={name}
+                      href={buildTrainerYoutubeSearchUrl(name)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={t('card.trainerYoutubeTitle', locale, { name })}
+                      onClick={() => trackUmamiEvent('Trainer-Video (YouTube)', { trainer: name })}
+                      class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 font-semibold text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
+                    >
+                      {name} <span aria-hidden="true">↗</span>
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+          {(isDescTruncated || hasEnrichmentInfo || descExpanded) && (
             <div class={`shrink-0 ${descExpanded ? '' : 'mt-auto pt-0.5'}`}>
               <button
                 type="button"

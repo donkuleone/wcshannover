@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
+  arrayBufferToBase64,
   buildAntigravityExtractDeepLink,
+  buildGeminiFlyerPrompt,
   createEmptyEventDraft,
+  extractOgImageUrl,
   extractStructuredFromHtml,
   isSafePublicHttpUrl,
   parseGeminiJsonResponse,
+  validateFlyerImageInput,
 } from './urlExtract.ts';
 
 describe('urlExtract helpers', () => {
@@ -89,5 +93,43 @@ describe('urlExtract helpers', () => {
     expect(decodeURIComponent(href)).toContain('sub-42');
     expect(decodeURIComponent(href)).toContain('https://example.org/event');
     expect(decodeURIComponent(href)).toContain('Tolle Party');
+  });
+
+  it('extracts and resolves safe og:image / twitter:image URLs', () => {
+    const html = '<meta property="og:image" content="/assets/flyer-2027.jpg" />';
+    expect(extractOgImageUrl(html, 'https://dance.example.org/events/party')).toBe(
+      'https://dance.example.org/assets/flyer-2027.jpg',
+    );
+    const unsafeHtml = '<meta property="og:image" content="http://127.0.0.1/secret.png" />';
+    expect(extractOgImageUrl(unsafeHtml, 'https://dance.example.org/')).toBe('');
+  });
+
+  it('validates flyer image data URLs and base64 payloads safely', () => {
+    const sample = btoa('fake-image-bytes');
+    const ok = validateFlyerImageInput({ dataUrl: `data:image/jpg;base64,${sample}` });
+    expect(ok).toEqual({ ok: true, mimeType: 'image/jpeg', base64: sample });
+
+    expect(
+      validateFlyerImageInput({ mimeType: 'image/svg+xml', imageBase64: sample }).ok,
+    ).toBe(false);
+    expect(
+      validateFlyerImageInput({ mimeType: 'image/png', imageBase64: 'not*base64!' }).ok,
+    ).toBe(false);
+    expect(validateFlyerImageInput({}).ok).toBe(false);
+  });
+
+  it('builds flyer Vision prompts and encodes ArrayBuffers as base64', () => {
+    const prompt = buildGeminiFlyerPrompt({
+      sourceUrl: 'https://example.org/party',
+      note: 'WhatsApp-Flyer',
+      pageText: 'Nur wenig Text',
+    });
+    expect(prompt).toContain('Event-Flyers');
+    expect(prompt).toContain('https://example.org/party');
+    expect(prompt).toContain('WhatsApp-Flyer');
+    expect(prompt).toContain('Nur wenig Text');
+
+    const bytes = new TextEncoder().encode('hello');
+    expect(arrayBufferToBase64(bytes.buffer)).toBe(btoa('hello'));
   });
 });

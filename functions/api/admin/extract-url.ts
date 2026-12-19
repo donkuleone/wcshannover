@@ -9,7 +9,12 @@
  */
 import { getCorsHeaders } from '../../../src/lib/d1.ts';
 import {
+  ALLOWED_FLYER_MIME_TYPES,
+  MAX_FLYER_IMAGE_BYTES,
+  arrayBufferToBase64,
   buildGeminiExtractPrompt,
+  buildGeminiFlyerPrompt,
+  extractOgImageUrl,
   extractStructuredFromHtml,
   isSafePublicHttpUrl,
   parseGeminiJsonResponse,
@@ -23,6 +28,7 @@ const ADMIN_CORS = (origin: string | null) => ({
 });
 
 const FETCH_TIMEOUT_MS = 8_000;
+const IMAGE_FETCH_TIMEOUT_MS = 5_000;
 const MAX_HTML_BYTES = 350_000;
 const DEFAULT_GEMINI_MODEL = 'gemini-3.8-flash';
 
@@ -94,18 +100,22 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
 
   const { draft, hasSchemaEvent, hasMeta, pageText } = extractStructuredFromHtml(html, rawUrl);
   let finalDraft = draft;
-  let source: 'gemini+meta' | 'schema+meta' | 'meta' = hasSchemaEvent ? 'schema+meta' : 'meta';
+  let source: 'gemini-vision+meta' | 'gemini+meta' | 'schema+meta' | 'meta' = hasSchemaEvent
+    ? 'schema+meta'
+    : 'meta';
 
   const geminiApiKey = String(context.env.GEMINI_API_KEY || '').trim();
   const geminiModel = String(context.env.GEMINI_MODEL || '').trim() || DEFAULT_GEMINI_MODEL;
   const geminiConfigured = Boolean(geminiApiKey);
+  const geminiEndpoint = geminiConfigured
+    ? `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+        geminiModel,
+      )}:generateContent?key=${encodeURIComponent(geminiApiKey)}`
+    : '';
 
   if (geminiConfigured && pageText.length > 40) {
     try {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-        geminiModel,
-      )}:generateContent?key=${encodeURIComponent(geminiApiKey)}`;
-      const geminiRes = await fetch(endpoint, {
+      const geminiRes = await fetch(geminiEndpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -136,6 +146,80 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
     }
   } else if (!geminiConfigured) {
     warnings.push('GEMINI_API_KEY ist noch nicht in Cloudflare Pages gesetzt (nur Schema.org/Meta-Daten genutzt).');
+  }
+
+  // Fallback: Wenn die Seite kaum Text oder keine Kernfakten (Datum/Ort) liefert,
+  // das og:image/twitter:image per Gemini Vision als möglichen Flyer mitanalysieren.
+  const needsVisionFallback =
+    geminiConfigured &&
+    (pageText.length < 250 || (!hasSchemaEvent && !finalDraft.datum && !finalDraft.ort));
+  if (needsVisionFallback) {
+    const ogImageUrl = extractOgImageUrl(html, rawUrl);
+    if (ogImageUrl) {
+      try {
+        const imgController = new AbortController();
+        const imgTimer = setTimeout(() => imgController.abort(), IMAGE_FETCH_TIMEOUT_MS);
+        try {
+          const imgRes = await fetch(ogImageUrl, {
+            signal: imgController.signal,
+            redirect: 'follow',
+            headers: {
+              'User-Agent': 'SugarPushEventBot/1.0 (+https://sugarpush.dance)',
+              Accept: 'image/webp,image/png,image/jpeg,image/gif;q=0.8',
+            },
+          });
+          if (imgRes.ok) {
+            const rawMime = (imgRes.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
+            const mimeType = rawMime === 'image/jpg' ? 'image/jpeg' : rawMime;
+            const buf = await imgRes.arrayBuffer();
+            if (
+              ALLOWED_FLYER_MIME_TYPES.has(mimeType) &&
+              buf.byteLength > 0 &&
+              buf.byteLength <= MAX_FLYER_IMAGE_BYTES
+            ) {
+              const visionRes = await fetch(geminiEndpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  contents: [
+                    {
+                      parts: [
+                        { text: buildGeminiFlyerPrompt({ sourceUrl: rawUrl, pageText }) },
+                        {
+                          inline_data: {
+                            mime_type: mimeType,
+                            data: arrayBufferToBase64(buf),
+                          },
+                        },
+                      ],
+                    },
+                  ],
+                  generationConfig: {
+                    temperature: 0.1,
+                    responseMimeType: 'application/json',
+                  },
+                }),
+              });
+              if (visionRes.ok) {
+                const visionJson = (await visionRes.json()) as {
+                  candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+                };
+                const vText = visionJson.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                const mergedVision = vText ? parseGeminiJsonResponse(vText, finalDraft) : null;
+                if (mergedVision) {
+                  finalDraft = mergedVision;
+                  source = 'gemini-vision+meta';
+                }
+              }
+            }
+          }
+        } finally {
+          clearTimeout(imgTimer);
+        }
+      } catch {
+        warnings.push('Vorschaubild (og:image) konnte nicht zusätzlich per Vision ausgewertet werden.');
+      }
+    }
   }
 
   if (!hasSchemaEvent && !hasMeta && source === 'meta') {

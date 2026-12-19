@@ -4,6 +4,7 @@ import {
   generateEventSlugId,
   normalizeAdminEventInput,
   parseSubmissionRow,
+  resolveApprovedSubmissionStatus,
   validateSubmissionAction,
 } from './d1Admin';
 
@@ -120,5 +121,17 @@ describe('Cloudflare D1 admin helpers', () => {
     const badJson = parseSubmissionRow({ id: 'sub-2', status: 'weird', payload_json: '{broken' });
     expect(badJson.status).toBe('pending');
     expect(badJson.payload).toEqual({});
+  });
+
+  it('uses status "manuell" when approving submissions without any URL', () => {
+    expect(resolveApprovedSubmissionStatus({})).toBe('manuell');
+    expect(resolveApprovedSubmissionStatus({ quelle: '  ', website: '', anmeldung: '' })).toBe(
+      'manuell',
+    );
+    expect(resolveApprovedSubmissionStatus({ quelle: 'https://example.com/party' })).toBe('aktiv');
+    expect(resolveApprovedSubmissionStatus({ website: 'https://example.com' })).toBe('aktiv');
+    expect(resolveApprovedSubmissionStatus({ anmeldung: 'https://tickets.example.com' })).toBe(
+      'aktiv',
+    );
   });
 });

@@ -1,0 +1,144 @@
+/**
+ * POST /api/admin/extract-flyer
+ * Geschützter Admin-Endpoint zum Auslesen eines Event-Flyers / Screenshots
+ * (z. B. aus WhatsApp oder Instagram-Story) über Gemini Flash Vision.
+ *
+ * Erwartet JSON:
+ *   { dataUrl?: string, imageBase64?: string, mimeType?: string, note?: string, sourceUrl?: string }
+ *
+ * Speichert NICHTS direkt in D1 – liefert nur einen Draft für das Prüf- oder Anlegen-Formular im Admin.
+ */
+import { getCorsHeaders } from '../../../src/lib/d1.ts';
+import {
+  buildGeminiFlyerPrompt,
+  createEmptyEventDraft,
+  isSafePublicHttpUrl,
+  parseGeminiJsonResponse,
+  validateFlyerImageInput,
+} from '../../../src/lib/urlExtract.ts';
+import { jsonResponse, requireAdmin, type PagesFunctionContext } from '../_types.ts';
+
+const ADMIN_CORS = (origin: string | null) => ({
+  ...getCorsHeaders(origin),
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+});
+
+const DEFAULT_GEMINI_MODEL = 'gemini-3.8-flash';
+
+export function onRequestOptions(context: PagesFunctionContext): Response {
+  return new Response(null, { status: 204, headers: ADMIN_CORS(context.request.headers.get('Origin')) });
+}
+
+export async function onRequestPost(context: PagesFunctionContext): Promise<Response> {
+  const corsHeaders = ADMIN_CORS(context.request.headers.get('Origin'));
+  const auth = requireAdmin(context, corsHeaders);
+  if (!auth.ok) return auth.response;
+
+  let body: Record<string, unknown>;
+  try {
+    body = (await context.request.json()) as Record<string, unknown>;
+  } catch {
+    return jsonResponse({ ok: false, error: 'Ungültiges JSON im Request-Body.' }, 400, corsHeaders);
+  }
+
+  const image = validateFlyerImageInput({
+    dataUrl: body.dataUrl,
+    imageBase64: body.imageBase64,
+    mimeType: body.mimeType,
+  });
+  if (!image.ok) {
+    return jsonResponse({ ok: false, error: image.error }, 400, corsHeaders);
+  }
+
+  const geminiApiKey = String(context.env.GEMINI_API_KEY || '').trim();
+  const geminiModel = String(context.env.GEMINI_MODEL || '').trim() || DEFAULT_GEMINI_MODEL;
+  if (!geminiApiKey) {
+    return jsonResponse(
+      {
+        ok: false,
+        error: 'GEMINI_API_KEY ist noch nicht in Cloudflare Pages gesetzt (für Flyer-Analyse erforderlich).',
+      },
+      503,
+      corsHeaders,
+    );
+  }
+
+  const rawSourceUrl = String(body.sourceUrl || '').trim();
+  const sourceUrl = rawSourceUrl && isSafePublicHttpUrl(rawSourceUrl) ? rawSourceUrl : '';
+  const note = String(body.note || '').trim();
+  const fallback = createEmptyEventDraft(sourceUrl);
+
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+    geminiModel,
+  )}:generateContent?key=${encodeURIComponent(geminiApiKey)}`;
+
+  try {
+    const geminiRes = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [
+          {
+            parts: [
+              { text: buildGeminiFlyerPrompt({ note, sourceUrl }) },
+              {
+                inline_data: {
+                  mime_type: image.mimeType,
+                  data: image.base64,
+                },
+              },
+            ],
+          },
+        ],
+        generationConfig: {
+          temperature: 0.1,
+          responseMimeType: 'application/json',
+        },
+      }),
+    });
+
+    if (!geminiRes.ok) {
+      return jsonResponse(
+        { ok: false, error: `Gemini Vision API antwortete mit HTTP ${geminiRes.status}.` },
+        502,
+        corsHeaders,
+      );
+    }
+
+    const geminiJson = (await geminiRes.json()) as {
+      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+    };
+    const text = geminiJson.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const extracted = text ? parseGeminiJsonResponse(text, fallback) : null;
+    if (!extracted) {
+      return jsonResponse(
+        {
+          ok: false,
+          error: 'Gemini-Antwort war nicht als Event-JSON lesbar – bitte Bildausschnitt prüfen oder manuell ausfüllen.',
+        },
+        422,
+        corsHeaders,
+      );
+    }
+
+    return jsonResponse(
+      {
+        ok: true,
+        source: 'gemini-vision',
+        geminiConfigured: true,
+        extracted,
+        warnings: [],
+      },
+      200,
+      corsHeaders,
+      'no-store',
+    );
+  } catch {
+    return jsonResponse(
+      { ok: false, error: 'Gemini Vision API ist aktuell nicht erreichbar.' },
+      502,
+      corsHeaders,
+    );
+  }
+}

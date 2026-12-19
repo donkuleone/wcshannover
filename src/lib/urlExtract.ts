@@ -382,3 +382,116 @@ export function buildAntigravityExtractDeepLink(params: {
   ];
   return `antigravity://open?prompt=${encodeURIComponent(lines.join('\n'))}`;
 }
+
+export const ALLOWED_FLYER_MIME_TYPES = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/gif',
+]);
+
+export const MAX_FLYER_IMAGE_BYTES = 4 * 1024 * 1024; // 4 MB decoded
+
+export function extractOgImageUrl(html: string, baseUrl: string): string {
+  const raw =
+    extractMetaContent(html, 'og:image:secure_url') ||
+    extractMetaContent(html, 'og:image') ||
+    extractMetaContent(html, 'twitter:image') ||
+    extractMetaContent(html, 'twitter:image:src');
+  if (!raw) return '';
+  try {
+    const resolved = new URL(raw, baseUrl).toString();
+    return isSafePublicHttpUrl(resolved) ? resolved : '';
+  } catch {
+    return '';
+  }
+}
+
+export function buildGeminiFlyerPrompt(options: {
+  note?: string;
+  sourceUrl?: string;
+  pageText?: string;
+} = {}): string {
+  const lines = [
+    'Analysiere dieses Bild eines möglichen West-Coast-Swing-Event-Flyers (oder Screenshots) und extrahiere genau eine Veranstaltung als reines JSON-Objekt (ohne Markdown-Codeblock).',
+    'Regeln:',
+    '- Nur eindeutig auf dem Flyer bzw. im Begleittext lesbare Fakten übernehmen, niemals erfinden. Unbekannte Felder als leerer String "".',
+    '- datum / endDatum im Format YYYY-MM-DD (endDatum nur setzen, wenn mehrtägig und > datum).',
+    '- kategorie muss einer dieser Werte sein: "party", "kurs", "workshop", "festival", "sonstiges".',
+    '- inklParty: "offen" nur wenn explizit auch ohne Workshop-Ticket besuchbar, sonst "".',
+    '- beschreibung auf Deutsch, sachlich, max. 450 Zeichen.',
+    '- trainer kommagetrennt, falls Gast-Trainer/DJs genannt sind.',
+    '- website / anmeldung nur als vollständige https://-URL eintragen, falls eindeutig auf dem Flyer sichtbar.',
+  ];
+  if (options.sourceUrl) {
+    lines.push(`Quell-URL: ${options.sourceUrl}`);
+  }
+  if (options.note) {
+    lines.push(`Zusatzhinweis: ${cleanText(options.note, 300)}`);
+  }
+  lines.push(
+    '',
+    'Gib exakt diese JSON-Keys zurück:',
+    '{"titel":"","datum":"","endDatum":"","uhrzeit":"","kategorie":"party","regionLabel":"","ort":"","veranstalter":"","preis":"","trainer":"","website":"","anmeldung":"","beschreibung":"","inklParty":"","anmeldungModus":"","wiederholung":""}',
+  );
+  if (options.pageText) {
+    lines.push('', '--- BEGLEITTEXT DER SEITE ---', options.pageText.slice(0, 4_000));
+  }
+  return lines.join('\n');
+}
+
+export function validateFlyerImageInput(input: {
+  dataUrl?: unknown;
+  imageBase64?: unknown;
+  mimeType?: unknown;
+}): { ok: true; mimeType: string; base64: string } | { ok: false; error: string } {
+  let mimeType = String(input.mimeType ?? '').trim().toLowerCase();
+  let base64 = String(input.imageBase64 ?? '').trim();
+
+  const rawDataUrl = String(input.dataUrl ?? '').trim();
+  if (rawDataUrl) {
+    const match = rawDataUrl.match(/^data:([^;,]+);base64,(.+)$/s);
+    if (!match) {
+      return { ok: false, error: 'Ungültige Bild-Data-URL.' };
+    }
+    mimeType = match[1].trim().toLowerCase();
+    base64 = match[2].replace(/\s+/g, '');
+  } else {
+    base64 = base64.replace(/\s+/g, '');
+  }
+
+  if (mimeType === 'image/jpg') {
+    mimeType = 'image/jpeg';
+  }
+  if (!ALLOWED_FLYER_MIME_TYPES.has(mimeType)) {
+    return {
+      ok: false,
+      error: 'Nicht unterstütztes Bildformat. Erlaubt sind JPEG, PNG, WebP oder GIF.',
+    };
+  }
+  if (!base64 || !/^[A-Za-z0-9+/=]+$/.test(base64)) {
+    return { ok: false, error: 'Bilddaten fehlen oder sind nicht gültig Base64-kodiert.' };
+  }
+
+  const padding = base64.endsWith('==') ? 2 : base64.endsWith('=') ? 1 : 0;
+  const approxBytes = Math.floor((base64.length * 3) / 4) - padding;
+  if (approxBytes <= 0 || approxBytes > MAX_FLYER_IMAGE_BYTES) {
+    return {
+      ok: false,
+      error: `Das Bild ist zu groß (max. ${Math.round(MAX_FLYER_IMAGE_BYTES / (1024 * 1024))} MB).`,
+    };
+  }
+
+  return { ok: true, mimeType, base64 };
+}
+
+export function arrayBufferToBase64(buffer: ArrayBuffer): string {
+  const bytes = new Uint8Array(buffer);
+  const chunkSize = 0x8000;
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    const chunk = bytes.subarray(i, i + chunkSize);
+    binary += String.fromCharCode(...chunk);
+  }
+  return btoa(binary);
+}

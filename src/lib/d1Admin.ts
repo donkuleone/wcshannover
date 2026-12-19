@@ -253,6 +253,23 @@ export function validateSubmissionAction(value: unknown): SubmissionAction | nul
   return null;
 }
 
+/**
+ * Bestimmt den Veröffentlichungs-Status beim Freigeben einer Meldung:
+ * - Mit mindestens einer URL (`quelle`, `website` oder `anmeldung`): `aktiv`
+ * - Ohne URL (z. B. reines Save-the-Date): `manuell`, damit automatische
+ *   Läufe (`Daily-Regional`) den Eintrag nicht auf `noinfo` zurücksetzen.
+ */
+export function resolveApprovedSubmissionStatus(
+  event: Record<string, unknown>,
+): 'aktiv' | 'manuell' {
+  const hasUrl = Boolean(
+    String(event.quelle ?? '').trim() ||
+      String(event.website ?? '').trim() ||
+      String(event.anmeldung ?? '').trim(),
+  );
+  return hasUrl ? 'aktiv' : 'manuell';
+}
+
 export function parseSubmissionRow(row: Record<string, unknown>): SubmissionRecord {
   let payload: Record<string, unknown> = {};
   try {

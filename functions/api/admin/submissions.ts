@@ -7,6 +7,7 @@ import { buildUpsertEventQuery, getCorsHeaders } from '../../../src/lib/d1.ts';
 import {
   normalizeAdminEventInput,
   parseSubmissionRow,
+  resolveApprovedSubmissionStatus,
   validateSubmissionAction,
 } from '../../../src/lib/d1Admin.ts';
 import {
@@ -157,7 +158,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         ? (body.eventOverrides as Record<string, unknown>)
         : {};
 
-    const normalized = normalizeAdminEventInput({
+    const mergedEventInput: Record<string, unknown> = {
       ...submission.payload,
       titel: overrides.titel ?? submission.titel,
       datum: overrides.datum ?? submission.datum,
@@ -165,7 +166,12 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
       ort: overrides.ort ?? submission.ort,
       veranstalter: overrides.veranstalter ?? submission.veranstalter,
       ...overrides,
-      status: 'aktiv',
+    };
+    const publishedStatus = resolveApprovedSubmissionStatus(mergedEventInput);
+
+    const normalized = normalizeAdminEventInput({
+      ...mergedEventInput,
+      status: publishedStatus,
     });
 
     if (!normalized.ok) {
@@ -213,7 +219,15 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
     }
 
     return jsonResponse(
-      { ok: true, id, status: 'approved', publishedEventId: normalized.row.id, eventUrl, submitterNotified },
+      {
+        ok: true,
+        id,
+        status: 'approved',
+        publishedEventId: normalized.row.id,
+        publishedStatus,
+        eventUrl,
+        submitterNotified,
+      },
       200,
       corsHeaders,
       'no-store',

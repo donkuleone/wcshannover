@@ -103,6 +103,7 @@ export function AdminPage() {
   const [submissions, setSubmissions] = useState<SubmissionRecord[]>([]);
   const [reviewNotes, setReviewNotes] = useState<Record<string, string>>({});
   const [extractingId, setExtractingId] = useState<string | null>(null);
+  const [extractingFlyerForm, setExtractingFlyerForm] = useState(false);
   const [submissionDrafts, setSubmissionDrafts] = useState<Record<string, ExtractedEventDraft>>({});
   const [extractMeta, setExtractMeta] = useState<
     Record<string, { source: string; warnings: string[] }>
@@ -207,9 +208,11 @@ export function AdminPage() {
         },
       }));
       setFeedbackMsg(
-        res.source === 'gemini+meta'
-          ? 'Daten mit Gemini Flash + Metadaten ausgelesen – bitte kurz prüfen und freigeben.'
-          : 'Strukturierte Daten aus der URL ausgelesen – bitte prüfen und ggf. ergänzen.',
+        res.source === 'gemini-vision+meta'
+          ? 'Daten mit Gemini Vision (Vorschaubild/Flyer) + Metadaten ausgelesen – bitte kurz prüfen und freigeben.'
+          : res.source === 'gemini+meta'
+            ? 'Daten mit Gemini Flash + Metadaten ausgelesen – bitte kurz prüfen und freigeben.'
+            : 'Strukturierte Daten aus der URL ausgelesen – bitte prüfen und ggf. ergänzen.',
       );
     } catch (err) {
       setErrorMsg(
@@ -219,6 +222,95 @@ export function AdminPage() {
       );
     } finally {
       setExtractingId(null);
+    }
+  };
+
+  const readFileAsDataUrl = (file: File): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(new Error('Bild konnte nicht gelesen werden.'));
+      reader.readAsDataURL(file);
+    });
+
+  const handleExtractFlyerForSubmission = async (sub: SubmissionRecord, file: File) => {
+    setExtractingId(sub.id);
+    setErrorMsg(null);
+    setFeedbackMsg(null);
+    try {
+      const dataUrl = await readFileAsDataUrl(file);
+      const res = await fetchAdminJson<{
+        ok: true;
+        source: string;
+        extracted: ExtractedEventDraft;
+        warnings?: string[];
+      }>('/api/admin/extract-flyer', {
+        method: 'POST',
+        body: JSON.stringify({
+          dataUrl,
+          sourceUrl: getSubmissionUrl(sub),
+          note: String(sub.payload?.beschreibung || ''),
+        }),
+      });
+      setSubmissionDrafts((prev) => ({ ...prev, [sub.id]: res.extracted }));
+      setExtractMeta((prev) => ({
+        ...prev,
+        [sub.id]: {
+          source: res.source,
+          warnings: res.warnings || [],
+        },
+      }));
+      setFeedbackMsg(
+        'Flyer per Gemini Vision ausgelesen – bitte kurz prüfen und freigeben.',
+      );
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? `Flyer-Analyse fehlgeschlagen: ${err.message}`
+          : 'Flyer-Analyse fehlgeschlagen.',
+      );
+    } finally {
+      setExtractingId(null);
+    }
+  };
+
+  const handleExtractFlyerForForm = async (file: File) => {
+    setExtractingFlyerForm(true);
+    setErrorMsg(null);
+    setFeedbackMsg(null);
+    try {
+      const dataUrl = await readFileAsDataUrl(file);
+      const res = await fetchAdminJson<{
+        ok: true;
+        extracted: ExtractedEventDraft;
+      }>('/api/admin/extract-flyer', {
+        method: 'POST',
+        body: JSON.stringify({ dataUrl }),
+      });
+      const ex = res.extracted;
+      const hasUrl = Boolean(ex.website.trim() || ex.anmeldung.trim() || ex.quelle.trim());
+      setFormState((prev) => ({
+        ...prev,
+        titel: ex.titel || prev.titel,
+        datum: ex.datum || prev.datum,
+        endDatum: ex.endDatum || prev.endDatum,
+        kategorie: ex.kategorie || prev.kategorie,
+        status: prev.id ? prev.status : hasUrl ? 'aktiv' : 'manuell',
+        ort: ex.ort || prev.ort,
+        veranstalter: ex.veranstalter || prev.veranstalter,
+        website: ex.website || prev.website,
+      }));
+      setFeedbackMsg(
+        `Flyer ausgelesen und ins Formular übernommen (${hasUrl ? 'Status: aktiv' : 'Status: manuell, ohne URL'}). Bitte kurz prüfen.`,
+      );
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? `Flyer-Analyse fehlgeschlagen: ${err.message}`
+          : 'Flyer-Analyse fehlgeschlagen.',
+      );
+    } finally {
+      setExtractingFlyerForm(false);
     }
   };
 
@@ -243,6 +335,7 @@ export function AdminPage() {
       const res = await fetchAdminJson<{
         ok: true;
         publishedEventId?: string;
+        publishedStatus?: 'aktiv' | 'manuell';
         submitterNotified?: boolean;
       }>(
         '/api/admin/submissions',
@@ -257,9 +350,10 @@ export function AdminPage() {
         },
       );
       const notifyNote = res.submitterNotified ? ' E-Mail-Rückmeldung gesendet.' : '';
+      const statusNote = res.publishedStatus === 'manuell' ? ', Status: manuell (ohne URL)' : '';
       setFeedbackMsg(
         action === 'approve'
-          ? `Meldung freigegeben und in D1 veröffentlicht (${res.publishedEventId || id}).${notifyNote}`
+          ? `Meldung freigegeben und in D1 veröffentlicht (${res.publishedEventId || id}${statusNote}).${notifyNote}`
           : `Meldung abgelehnt (${id}).${notifyNote}`,
       );
       setSubmissionDrafts((prev) => {
@@ -603,42 +697,63 @@ export function AdminPage() {
                           </span>
                         </div>
 
-                        {isLinkOnly && subUrl && (
-                          <div class="flex flex-wrap gap-2 pt-1">
-                            <button
-                              type="button"
-                              disabled={isExtracting || saving}
-                              onClick={() => handleExtractUrl(sub)}
-                              class="px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white disabled:opacity-50"
-                            >
-                              {isExtracting ? 'Lese URL aus…' : 'Daten aus URL auslesen'}
-                            </button>
-                            <a
-                              href={buildAntigravityExtractDeepLink({
-                                submissionId: sub.id,
-                                url: subUrl,
-                                note: String(sub.payload?.beschreibung || ''),
-                              })}
-                              class="px-3.5 py-2 rounded-xl text-xs font-bold bg-wcsNavy-200/70 hover:bg-wcsNavy-200 dark:bg-wcsNavy-900 dark:hover:bg-slate-700 text-wcsNavy-900 dark:text-white border border-wcsNavy-300 dark:border-slate-600"
-                            >
-                              In Antigravity extrahieren ↗
-                            </a>
-                            {!draft && (
+                        <div class="flex flex-wrap gap-2 pt-1 items-center">
+                          {isLinkOnly && subUrl && (
+                            <>
                               <button
                                 type="button"
-                                onClick={() =>
-                                  setSubmissionDrafts((prev) => ({
-                                    ...prev,
-                                    [sub.id]: createEmptyEventDraft(subUrl),
-                                  }))
-                                }
-                                class="px-3.5 py-2 rounded-xl text-xs font-semibold text-wcsNavy-600 dark:text-slate-300 hover:underline"
+                                disabled={isExtracting || saving}
+                                onClick={() => handleExtractUrl(sub)}
+                                class="px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white disabled:opacity-50"
                               >
-                                Manuell ausfüllen
+                                {isExtracting ? 'Lese URL aus…' : 'Daten aus URL auslesen'}
                               </button>
-                            )}
-                          </div>
-                        )}
+                              <a
+                                href={buildAntigravityExtractDeepLink({
+                                  submissionId: sub.id,
+                                  url: subUrl,
+                                  note: String(sub.payload?.beschreibung || ''),
+                                })}
+                                class="px-3.5 py-2 rounded-xl text-xs font-bold bg-wcsNavy-200/70 hover:bg-wcsNavy-200 dark:bg-wcsNavy-900 dark:hover:bg-slate-700 text-wcsNavy-900 dark:text-white border border-wcsNavy-300 dark:border-slate-600"
+                              >
+                                In Antigravity extrahieren ↗
+                              </a>
+                            </>
+                          )}
+                          <label
+                            class={`px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer bg-violet-600 hover:bg-violet-700 text-white ${
+                              isExtracting || saving ? 'opacity-50 pointer-events-none' : ''
+                            }`}
+                          >
+                            {isExtracting ? 'Analysiere…' : 'Flyer auslesen'}
+                            <input
+                              type="file"
+                              accept="image/jpeg,image/png,image/webp,image/gif"
+                              class="sr-only"
+                              disabled={isExtracting || saving}
+                              onChange={(e) => {
+                                const input = e.currentTarget as HTMLInputElement;
+                                const file = input.files?.[0];
+                                input.value = '';
+                                if (file) void handleExtractFlyerForSubmission(sub, file);
+                              }}
+                            />
+                          </label>
+                          {isLinkOnly && subUrl && !draft && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setSubmissionDrafts((prev) => ({
+                                  ...prev,
+                                  [sub.id]: createEmptyEventDraft(subUrl),
+                                }))
+                              }
+                              class="px-3.5 py-2 rounded-xl text-xs font-semibold text-wcsNavy-600 dark:text-slate-300 hover:underline"
+                            >
+                              Manuell ausfüllen
+                            </button>
+                          )}
+                        </div>
 
                         {draft && (
                           <div class="rounded-xl bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 p-4 space-y-3">
@@ -951,19 +1066,40 @@ export function AdminPage() {
                   onSubmit={handleSaveEvent}
                   class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 p-5 space-y-3 h-fit"
                 >
-                  <div class="flex items-center justify-between">
+                  <div class="flex items-center justify-between gap-2">
                     <h2 class="text-sm font-bold text-wcsNavy-900 dark:text-white">
                       {formState.id ? 'Event bearbeiten' : 'Neues Event anlegen'}
                     </h2>
-                    {formState.id && (
-                      <button
-                        type="button"
-                        onClick={() => setFormState(EMPTY_FORM)}
-                        class="text-xs text-wcsPink-600 dark:text-wcsPink-400 font-semibold"
+                    <div class="flex items-center gap-2">
+                      <label
+                        class={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer bg-violet-600 hover:bg-violet-700 text-white ${
+                          extractingFlyerForm || saving ? 'opacity-50 pointer-events-none' : ''
+                        }`}
                       >
-                        Abbrechen
-                      </button>
-                    )}
+                        {extractingFlyerForm ? 'Analysiere…' : 'Flyer auslesen'}
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp,image/gif"
+                          class="sr-only"
+                          disabled={extractingFlyerForm || saving}
+                          onChange={(e) => {
+                            const input = e.currentTarget as HTMLInputElement;
+                            const file = input.files?.[0];
+                            input.value = '';
+                            if (file) void handleExtractFlyerForForm(file);
+                          }}
+                        />
+                      </label>
+                      {formState.id && (
+                        <button
+                          type="button"
+                          onClick={() => setFormState(EMPTY_FORM)}
+                          class="text-xs text-wcsPink-600 dark:text-wcsPink-400 font-semibold"
+                        >
+                          Abbrechen
+                        </button>
+                      )}
+                    </div>
                   </div>
                   <input
                     required

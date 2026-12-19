@@ -90,6 +90,35 @@ describe('Cloudflare D1 public submission helpers', () => {
     }
   });
 
+  it('validates optional submitterEmail and resolves sourceBrand from payload or origin', () => {
+    expect(
+      validateEventSubmissionPayload({ title: 'Test', submitterEmail: 'nicht-gueltig' }).ok,
+    ).toBe(false);
+
+    const withEmail = validateEventSubmissionPayload(
+      {
+        title: 'Test Event',
+        submitterEmail: '  Max.Muster@Example.DE ',
+      },
+      { origin: 'https://sugarpush.dance' },
+    );
+    expect(withEmail.ok).toBe(true);
+    if (withEmail.ok) {
+      expect(withEmail.data.payload.submitterEmail).toBe('max.muster@example.de');
+      expect(withEmail.data.payload.sourceBrand).toBe('sugarpush');
+    }
+
+    const withoutEmail = validateEventSubmissionPayload({
+      title: 'Test Event 2',
+      sourceBrand: 'hannover',
+    });
+    expect(withoutEmail.ok).toBe(true);
+    if (withoutEmail.ok) {
+      expect(withoutEmail.data.payload.submitterEmail).toBeUndefined();
+      expect(withoutEmail.data.payload.sourceBrand).toBe('hannover');
+    }
+  });
+
   it('validates WhatsApp join requests and statuses', () => {
     expect(validateWhatsappRequestPayload({ name: '', phone: '+49170123456' }).ok).toBe(false);
     expect(validateWhatsappRequestPayload({ name: 'Max', phone: '123' }).ok).toBe(false);

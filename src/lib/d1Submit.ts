@@ -65,6 +65,22 @@ export function validateWhatsappStatus(value: unknown): WhatsappRequestStatus | 
 
 const ALLOWED_SUBMISSION_MODES = new Set(['social', 'kurs', 'workshop', 'detailed', 'link']);
 const ALLOWED_CATEGORIES = new Set(['party', 'kurs', 'workshop', 'festival', 'sonstiges']);
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+export type SourceBrand = 'hannover' | 'sugarpush';
+
+export function isValidEmailAddress(value: string): boolean {
+  return EMAIL_RE.test(value) && value.length <= 160;
+}
+
+export function normalizeSourceBrand(value: unknown, origin?: string | null): SourceBrand {
+  const normalized = cleanSingle(value, 30).toLowerCase();
+  if (normalized === 'sugarpush' || normalized === 'sugarpush.dance') return 'sugarpush';
+  if (normalized === 'hannover' || normalized === 'wcs-hannover.de') return 'hannover';
+  const orig = String(origin || '').toLowerCase();
+  if (orig.includes('sugarpush.dance')) return 'sugarpush';
+  return 'hannover';
+}
 
 function extractUrlHostname(rawUrl: string): string {
   try {
@@ -76,6 +92,7 @@ function extractUrlHostname(rawUrl: string): string {
 
 export function validateEventSubmissionPayload(
   raw: Record<string, unknown>,
+  options?: { origin?: string | null },
 ): { ok: true; data: NormalizedEventSubmission } | { ok: false; error: string } {
   const rawMode = cleanSingle(raw.mode, 20).toLowerCase();
   const mode = ALLOWED_SUBMISSION_MODES.has(rawMode) ? rawMode : '';
@@ -89,6 +106,15 @@ export function validateEventSubmissionPayload(
   if (endDatum && !/^\d{4}-\d{2}-\d{2}$/.test(endDatum)) {
     return { ok: false, error: 'Ungültiges Enddatum (erwartet YYYY-MM-DD).' };
   }
+
+  const submitterEmail = cleanSingle(raw.submitterEmail ?? raw.email, 160).toLowerCase();
+  if (submitterEmail && !isValidEmailAddress(submitterEmail)) {
+    return {
+      ok: false,
+      error: 'Bitte gib eine gültige E-Mail-Adresse an oder lasse das Feld leer.',
+    };
+  }
+  const sourceBrand = normalizeSourceBrand(raw.sourceBrand, options?.origin);
 
   const veranstalter = cleanSingle(raw.club ?? raw.veranstalter, 100);
   const ort = cleanSingle(raw.location ?? raw.ort, 180);
@@ -126,6 +152,8 @@ export function validateEventSubmissionPayload(
 
   const payload: Record<string, unknown> = {
     ...(mode ? { mode } : {}),
+    sourceBrand,
+    ...(submitterEmail ? { submitterEmail } : {}),
     titel,
     datum,
     endDatum,

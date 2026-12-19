@@ -6,11 +6,44 @@ import type { NormalizedEventSubmission, NormalizedWhatsappRequest } from './d1S
 
 export const ADMIN_BASE_URL = 'https://sugarpush.dance/admin/';
 export const DEFAULT_NOTIFY_FROM = 'Sugar Push <noreply@sugarpush.dance>';
+export const DEFAULT_NOTIFY_ADDRESS = 'noreply@sugarpush.dance';
+export const DEFAULT_REPLY_TO = 'rolf.kulemann@gmail.com';
+
+export interface BrandMailMeta {
+  brand: 'hannover' | 'sugarpush';
+  brandName: string;
+  from: string;
+  baseUrl: string;
+}
+
+export function resolveBrandMailMeta(sourceBrand?: unknown): BrandMailMeta {
+  const normalized = String(sourceBrand || '').trim().toLowerCase();
+  if (normalized === 'sugarpush' || normalized === 'sugarpush.dance') {
+    return {
+      brand: 'sugarpush',
+      brandName: 'Sugar Push',
+      from: `Sugar Push <${DEFAULT_NOTIFY_ADDRESS}>`,
+      baseUrl: 'https://sugarpush.dance',
+    };
+  }
+  return {
+    brand: 'hannover',
+    brandName: 'WCS Hannover',
+    from: `WCS Hannover <${DEFAULT_NOTIFY_ADDRESS}>`,
+    baseUrl: 'https://www.wcs-hannover.de',
+  };
+}
 
 export interface NotificationEmail {
   subject: string;
   text: string;
   reviewUrl: string;
+}
+
+export interface SubmitterDecisionEmail {
+  from: string;
+  subject: string;
+  text: string;
 }
 
 const MODE_LABELS: Record<string, string> = {
@@ -28,12 +61,16 @@ export function buildEventSubmissionEmail(data: NormalizedEventSubmission): Noti
     : 'ohne Datum';
   const modeKey = String(data.payload.mode || '');
   const modeLabel = MODE_LABELS[modeKey] || '';
+  const submitterEmail = String(data.payload.submitterEmail || '').trim();
+  const brandMeta = resolveBrandMailMeta(data.payload.sourceBrand);
   const subject = `Neue WCS-Event-Meldung: ${data.titel}${data.datum ? ` (${data.datum})` : ''}`;
 
   const lines = [
     'Es ist eine neue Event-Meldung in der Cloudflare-D1-Warteschlange eingegangen:',
     '',
     ...(modeLabel ? [`Meldeart: ${modeLabel}`] : []),
+    `Herkunft: ${brandMeta.brandName} (${brandMeta.baseUrl.replace(/^https?:\/\/(www\.)?/, '')})`,
+    ...(submitterEmail ? [`Rückmelde-E-Mail: ${submitterEmail}`] : []),
     `Titel: ${data.titel}`,
     ...(data.payload.kategorie ? [`Kategorie: ${String(data.payload.kategorie)}`] : []),
     `Datum: ${datePart}`,
@@ -58,6 +95,53 @@ export function buildEventSubmissionEmail(data: NormalizedEventSubmission): Noti
     text: lines.join('\n'),
     reviewUrl,
   };
+}
+
+export function buildSubmissionDecisionEmail(params: {
+  decision: 'approved' | 'rejected';
+  titel: string;
+  eventUrl?: string | null;
+  reviewNote?: string;
+  sourceBrand?: unknown;
+}): SubmitterDecisionEmail {
+  const brandMeta = resolveBrandMailMeta(params.sourceBrand);
+  const note = String(params.reviewNote || '').trim();
+  const titel = String(params.titel || 'deine Veranstaltung').trim();
+
+  if (params.decision === 'approved') {
+    const targetUrl = String(params.eventUrl || '').trim() || `${brandMeta.baseUrl}/events/`;
+    const subject = `Freigegeben: ${titel} (${brandMeta.brandName})`;
+    const lines = [
+      'Hallo,',
+      '',
+      `vielen Dank für deine Meldung! Deine Veranstaltung „${titel}“ wurde geprüft und auf ${brandMeta.brandName} freigegeben.`,
+      '',
+      `Link zur Veranstaltung: ${targetUrl}`,
+      '',
+      'Hinweis: Falls der Link direkt nach dem Eintreffen dieser E-Mail noch nicht erreichbar ist, versuche es bitte in wenigen Minuten noch einmal (die statische Detailseite wird automatisch aktualisiert).',
+      ...(note ? ['', `Hinweis der Redaktion: ${note}`] : []),
+      '',
+      `Bei Fragen oder Änderungswünschen kannst du einfach auf diese E-Mail antworten.`,
+      '',
+      'Viele Grüße',
+      `Dein ${brandMeta.brandName}-Team`,
+    ];
+    return { from: brandMeta.from, subject, text: lines.join('\n') };
+  }
+
+  const subject = `Rückmeldung zu deiner Meldung: ${titel} (${brandMeta.brandName})`;
+  const lines = [
+    'Hallo,',
+    '',
+    `vielen Dank für deine Meldung zu „${titel}“. Nach der Prüfung können wir den Eintrag aktuell leider nicht auf ${brandMeta.brandName} veröffentlichen.`,
+    ...(note ? ['', `Begründung / Hinweis: ${note}`] : []),
+    '',
+    'Falls du Rückfragen hast oder fehlende Angaben nachreichen möchtest, antworte einfach direkt auf diese E-Mail.',
+    '',
+    'Viele Grüße',
+    `Dein ${brandMeta.brandName}-Team`,
+  ];
+  return { from: brandMeta.from, subject, text: lines.join('\n') };
 }
 
 export function buildWhatsappRequestEmail(data: NormalizedWhatsappRequest): NotificationEmail {
@@ -90,22 +174,29 @@ export async function sendResendEmail(
     to: string;
     subject: string;
     text: string;
+    replyTo?: string;
   },
   fetchImpl: typeof fetch = fetch,
 ): Promise<boolean> {
   try {
+    const body: Record<string, unknown> = {
+      from: options.from,
+      to: [options.to],
+      subject: options.subject,
+      text: options.text,
+    };
+    const replyTo = String(options.replyTo || '').trim();
+    if (replyTo) {
+      body.reply_to = replyTo;
+    }
+
     const res = await fetchImpl('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${options.apiKey}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({
-        from: options.from,
-        to: [options.to],
-        subject: options.subject,
-        text: options.text,
-      }),
+      body: JSON.stringify(body),
     });
     return res.ok;
   } catch {

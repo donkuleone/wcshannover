@@ -945,6 +945,10 @@ const DE_DICT = {
   'submit.evNoteOptional': 'Kurze Notiz (optional)',
   'submit.evNoteSocialPlaceholder': 'z. B. Save the Date, Preis & weitere Infos folgen.',
   'submit.evNoteLinkPlaceholder': 'Optional: kurzer Hinweis, was man auf der Seite findet.',
+  'submit.evEmail': 'Deine E-Mail für Rückmeldung (optional)',
+  'submit.evEmailPlaceholder': 'name@beispiel.de',
+  'submit.evEmailHint':
+    'Nur für die Info zu Freigabe oder Ablehnung – wird nicht veröffentlicht.',
   'submit.submitBtn': 'Vorschlag zur Prüfung einreichen',
   'submit.submitQuickBtn': 'Schnellmeldung absenden',
   'submit.submitLinkBtn': 'Link teilen',
@@ -1458,6 +1462,10 @@ const EN_DICT: Record<TranslationKey, string> = {
   'submit.evNoteOptional': 'Short note (optional)',
   'submit.evNoteSocialPlaceholder': 'e.g. Save the Date, price & more details to follow.',
   'submit.evNoteLinkPlaceholder': 'Optional: brief note about what is on the page.',
+  'submit.evEmail': 'Your email for status updates (optional)',
+  'submit.evEmailPlaceholder': 'name@example.com',
+  'submit.evEmailHint':
+    'Only used to notify you about approval or rejection – never published.',
   'submit.submitBtn': 'Submit for review',
   'submit.submitQuickBtn': 'Send quick submission',
   'submit.submitLinkBtn': 'Share link',

@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   buildEventSubmissionEmail,
+  buildSubmissionDecisionEmail,
   buildWhatsappRequestEmail,
+  resolveBrandMailMeta,
   sendResendEmail,
 } from './d1Notify';
 
@@ -16,6 +18,8 @@ describe('Cloudflare D1 email notifications', () => {
       veranstalter: 'WCS Hannover',
       payload: {
         mode: 'kurs',
+        sourceBrand: 'hannover',
+        submitterEmail: 'melder@example.de',
         kategorie: 'kurs',
         uhrzeit: '19:30 Uhr',
         wiederholung: 'Dienstags',
@@ -27,9 +31,38 @@ describe('Cloudflare D1 email notifications', () => {
     expect(mail.subject).toBe('Neue WCS-Event-Meldung: Hannover Social (2027-01-15)');
     expect(mail.reviewUrl).toBe('https://sugarpush.dance/admin/?tab=submissions');
     expect(mail.text).toContain('Meldeart: Regelmäßiger Kurs');
+    expect(mail.text).toContain('Herkunft: WCS Hannover (wcs-hannover.de)');
+    expect(mail.text).toContain('Rückmelde-E-Mail: melder@example.de');
     expect(mail.text).toContain('Wiederholung: Dienstags');
     expect(mail.text).toContain(mail.reviewUrl);
     expect(mail.text).toContain('sub-123');
+  });
+
+  it('builds brand-aware approved and rejected submitter decision emails', () => {
+    expect(resolveBrandMailMeta('hannover').from).toBe('WCS Hannover <noreply@sugarpush.dance>');
+    expect(resolveBrandMailMeta('sugarpush').from).toBe('Sugar Push <noreply@sugarpush.dance>');
+
+    const approved = buildSubmissionDecisionEmail({
+      decision: 'approved',
+      titel: 'Hannover Friday Social',
+      eventUrl: 'https://www.wcs-hannover.de/events/2027-01-15-hannover-friday-social-abc123/',
+      sourceBrand: 'hannover',
+    });
+    expect(approved.from).toBe('WCS Hannover <noreply@sugarpush.dance>');
+    expect(approved.subject).toContain('Freigegeben: Hannover Friday Social (WCS Hannover)');
+    expect(approved.text).toContain(
+      'https://www.wcs-hannover.de/events/2027-01-15-hannover-friday-social-abc123/',
+    );
+
+    const rejected = buildSubmissionDecisionEmail({
+      decision: 'rejected',
+      titel: 'Unvollständiger Link',
+      reviewNote: 'Bitte Datum und Ort ergänzen.',
+      sourceBrand: 'sugarpush',
+    });
+    expect(rejected.from).toBe('Sugar Push <noreply@sugarpush.dance>');
+    expect(rejected.subject).toContain('Rückmeldung zu deiner Meldung: Unvollständiger Link (Sugar Push)');
+    expect(rejected.text).toContain('Bitte Datum und Ort ergänzen.');
   });
 
   it('builds WhatsApp request email with direct review link', () => {
@@ -46,20 +79,23 @@ describe('Cloudflare D1 email notifications', () => {
     expect(mail.text).toContain('wa-456');
   });
 
-  it('handles Resend API success and failures gracefully', async () => {
+  it('handles Resend API success, reply_to, and failures gracefully', async () => {
     const okFetch = vi.fn(async () => new Response('{"id":"m1"}', { status: 200 })) as unknown as typeof fetch;
     expect(
       await sendResendEmail(
         {
           apiKey: 're_test',
-          from: 'Sugar Push <noreply@sugarpush.dance>',
-          to: 'admin@example.com',
+          from: 'WCS Hannover <noreply@sugarpush.dance>',
+          to: 'user@example.com',
           subject: 'Test',
           text: 'Body',
+          replyTo: 'rolf.kulemann@gmail.com',
         },
         okFetch,
       ),
     ).toBe(true);
+    const callBody = JSON.parse(String((okFetch as unknown as ReturnType<typeof vi.fn>).mock.calls[0][1].body));
+    expect(callBody.reply_to).toBe('rolf.kulemann@gmail.com');
 
     const failFetch = vi.fn(async () => new Response('error', { status: 500 })) as unknown as typeof fetch;
     expect(

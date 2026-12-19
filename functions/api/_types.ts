@@ -22,6 +22,7 @@ export interface D1Env {
   RESEND_API_KEY?: string;
   NOTIFY_EMAIL_TO?: string;
   NOTIFY_EMAIL_FROM?: string;
+  NOTIFY_EMAIL_REPLY_TO?: string;
   GEMINI_API_KEY?: string;
   GEMINI_MODEL?: string;
 }

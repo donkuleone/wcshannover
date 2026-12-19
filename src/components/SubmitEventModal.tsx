@@ -9,6 +9,7 @@ import {
   sanitizeSingleLine,
   type SubmitModalMode,
 } from '../lib/forms.ts';
+import { ACTIVE_BRAND } from '../lib/config.ts';
 import { normalizeKey } from '../lib/geo.ts';
 import { getCurrentLocale, getLocalizedRoute, t, type TranslationKey } from '../lib/i18n.ts';
 
@@ -90,6 +91,7 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
   const [registration, setRegistration] = useState('');
   const [url, setUrl] = useState('');
   const [description, setDescription] = useState('');
+  const [submitterEmail, setSubmitterEmail] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
   const [linkCopied, setLinkCopied] = useState(false);
@@ -185,6 +187,7 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
     setRegistration('');
     setUrl('');
     setDescription('');
+    setSubmitterEmail('');
   };
 
   const handleSubmit = async (e: Event) => {
@@ -197,6 +200,7 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
     const cleanCustomCity = sanitizeSingleLine(customCity, FORM_LIMITS.eventCity);
     const cleanLocation = sanitizeSingleLine(location, FORM_LIMITS.eventLocation);
     const cleanUrl = sanitizeSingleLine(url, FORM_LIMITS.eventUrl);
+    const cleanEmail = sanitizeSingleLine(submitterEmail, FORM_LIMITS.eventEmail);
     const cleanRecurrence =
       mode === 'kurs'
         ? sanitizeSingleLine(isCustomRecurrence ? customRecurrence : recurrence, 80)
@@ -227,6 +231,8 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
 
     const payload: Record<string, unknown> = {
       mode,
+      sourceBrand: ACTIVE_BRAND.id,
+      ...(cleanEmail ? { submitterEmail: cleanEmail } : {}),
       title: cleanTitle,
       club: cleanClub,
       level: resolvedCategory,
@@ -384,6 +390,25 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
 
   const renderFeedbackAndSubmit = (btnKey: TranslationKey) => (
     <>
+      <div>
+        <label for="ev-submitter-email" class="block text-xs font-semibold mb-1">
+          {t('submit.evEmail', locale)}
+        </label>
+        <input
+          type="email"
+          id="ev-submitter-email"
+          autoComplete="email"
+          maxLength={FORM_LIMITS.eventEmail}
+          placeholder={t('submit.evEmailPlaceholder', locale)}
+          value={submitterEmail}
+          onInput={(e) => setSubmitterEmail((e.target as HTMLInputElement).value)}
+          class={INPUT_CLASS}
+        />
+        <p class="mt-1 text-[11px] text-wcsNavy-500 dark:text-slate-400">
+          {t('submit.evEmailHint', locale)}
+        </p>
+      </div>
+
       {feedback && (
         <div
           class={`text-xs font-semibold p-3 rounded-xl ${

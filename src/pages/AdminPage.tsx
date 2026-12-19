@@ -240,7 +240,11 @@ export function AdminPage() {
     setErrorMsg(null);
     setFeedbackMsg(null);
     try {
-      const res = await fetchAdminJson<{ ok: true; publishedEventId?: string }>(
+      const res = await fetchAdminJson<{
+        ok: true;
+        publishedEventId?: string;
+        submitterNotified?: boolean;
+      }>(
         '/api/admin/submissions',
         {
           method: 'POST',
@@ -252,10 +256,11 @@ export function AdminPage() {
           }),
         },
       );
+      const notifyNote = res.submitterNotified ? ' E-Mail-Rückmeldung gesendet.' : '';
       setFeedbackMsg(
         action === 'approve'
-          ? `Meldung freigegeben und in D1 veröffentlicht (${res.publishedEventId || id}).`
-          : `Meldung abgelehnt (${id}).`,
+          ? `Meldung freigegeben und in D1 veröffentlicht (${res.publishedEventId || id}).${notifyNote}`
+          : `Meldung abgelehnt (${id}).${notifyNote}`,
       );
       setSubmissionDrafts((prev) => {
         const next = { ...prev };
@@ -564,6 +569,16 @@ export function AdminPage() {
                               {sub.datum || 'ohne Datum'} {sub.endDatum ? `– ${sub.endDatum}` : ''} ·{' '}
                               {sub.ort || 'ohne Ort'} · {sub.veranstalter || 'unbekannt'}
                             </p>
+                            {typeof sub.payload?.submitterEmail === 'string' &&
+                              sub.payload.submitterEmail.trim() && (
+                                <p class="text-xs text-wcsNavy-600 dark:text-slate-300">
+                                  Rückmelde-E-Mail:{' '}
+                                  <span class="font-semibold">{sub.payload.submitterEmail}</span>
+                                  {sub.payload?.sourceBrand === 'sugarpush'
+                                    ? ' · sugarpush.dance'
+                                    : ' · wcs-hannover.de'}
+                                </p>
+                              )}
                             {subUrl && (
                               <p class="text-xs">
                                 <a
@@ -806,7 +821,12 @@ export function AdminPage() {
 
                         <input
                           type="text"
-                          placeholder="Optionale Prüfnotiz…"
+                          placeholder={
+                            typeof sub.payload?.submitterEmail === 'string' &&
+                            sub.payload.submitterEmail.trim()
+                              ? 'Optionale Prüfnotiz (wird in der Rückmelde-E-Mail mitgesendet)…'
+                              : 'Optionale Prüfnotiz…'
+                          }
                           value={reviewNotes[sub.id] || ''}
                           onInput={(e) =>
                             setReviewNotes((prev) => ({

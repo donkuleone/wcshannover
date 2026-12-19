@@ -96,7 +96,9 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
     }
 
     if (action === '' || action === 'event_submit') {
-      const validated = validateEventSubmissionPayload(body);
+      const validated = validateEventSubmissionPayload(body, {
+        origin: context.request.headers.get('Origin'),
+      });
       if (!validated.ok) {
         return jsonResponse({ ok: false, error: validated.error }, 400, corsHeaders);
       }

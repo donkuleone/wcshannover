@@ -10,6 +10,14 @@ import {
   validateSubmissionAction,
 } from '../../../src/lib/d1Admin.ts';
 import {
+  DEFAULT_REPLY_TO,
+  buildSubmissionDecisionEmail,
+  resolveBrandMailMeta,
+  sendResendEmail,
+} from '../../../src/lib/d1Notify.ts';
+import { isValidEmailAddress } from '../../../src/lib/d1Submit.ts';
+import { buildEventSlug } from '../../../src/lib/seo.ts';
+import {
   jsonResponse,
   missingDbResponse,
   requireAdmin,
@@ -89,6 +97,9 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
     );
   }
 
+  const resendApiKey = String(context.env.RESEND_API_KEY || '').trim();
+  const notifyReplyTo = String(context.env.NOTIFY_EMAIL_REPLY_TO || '').trim() || DEFAULT_REPLY_TO;
+
   try {
     const existingRow = await db
       .prepare('SELECT * FROM submissions WHERE id = ? LIMIT 1;')
@@ -100,6 +111,11 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
     }
 
     const submission = parseSubmissionRow(existingRow);
+    const submitterEmail = String(submission.payload?.submitterEmail || '').trim().toLowerCase();
+    const canNotifySubmitter = Boolean(
+      resendApiKey && submitterEmail && isValidEmailAddress(submitterEmail),
+    );
+    const sourceBrand = submission.payload?.sourceBrand;
     const nowIso = new Date().toISOString();
 
     if (action === 'reject') {
@@ -110,7 +126,30 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         .bind(nowIso, auth.identity.email, reviewNote, id)
         .run();
 
-      return jsonResponse({ ok: true, id, status: 'rejected' }, 200, corsHeaders, 'no-store');
+      let submitterNotified = false;
+      if (canNotifySubmitter) {
+        const mail = buildSubmissionDecisionEmail({
+          decision: 'rejected',
+          titel: submission.titel,
+          reviewNote,
+          sourceBrand,
+        });
+        submitterNotified = await sendResendEmail({
+          apiKey: resendApiKey,
+          from: mail.from,
+          to: submitterEmail,
+          subject: mail.subject,
+          text: mail.text,
+          replyTo: notifyReplyTo,
+        });
+      }
+
+      return jsonResponse(
+        { ok: true, id, status: 'rejected', submitterNotified },
+        200,
+        corsHeaders,
+        'no-store',
+      );
     }
 
     // action === 'approve': Meldung normalisieren und direkt in `events` übernehmen
@@ -144,8 +183,38 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
       .bind(nowIso, auth.identity.email, reviewNote, normalized.row.id, id)
       .run();
 
+    const brandMeta = resolveBrandMailMeta(sourceBrand);
+    const slug = buildEventSlug({
+      id: normalized.row.id,
+      datum: normalized.row.datum,
+      titel: normalized.row.titel,
+      region: normalized.row.region,
+      regionLabel: normalized.row.region_label,
+      kategorie: normalized.row.kategorie as 'party' | 'kurs' | 'workshop' | 'festival' | 'sonstiges',
+    });
+    const eventUrl = `${brandMeta.baseUrl}/events/${slug}/`;
+
+    let submitterNotified = false;
+    if (canNotifySubmitter) {
+      const mail = buildSubmissionDecisionEmail({
+        decision: 'approved',
+        titel: normalized.row.titel,
+        eventUrl,
+        reviewNote,
+        sourceBrand,
+      });
+      submitterNotified = await sendResendEmail({
+        apiKey: resendApiKey,
+        from: mail.from,
+        to: submitterEmail,
+        subject: mail.subject,
+        text: mail.text,
+        replyTo: notifyReplyTo,
+      });
+    }
+
     return jsonResponse(
-      { ok: true, id, status: 'approved', publishedEventId: normalized.row.id },
+      { ok: true, id, status: 'approved', publishedEventId: normalized.row.id, eventUrl, submitterNotified },
       200,
       corsHeaders,
       'no-store',

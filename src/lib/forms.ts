@@ -19,6 +19,7 @@ export const FORM_LIMITS = {
   eventTrainers: 120,
   eventUrl: 500,
   eventDescription: 500,
+  eventEmail: 160,
   waName: 80,
   waPhone: 30,
   waClub: 120,

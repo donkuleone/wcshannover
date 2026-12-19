@@ -232,7 +232,7 @@ function injectStaticSeoSnapshot(): Plugin {
           return html;
         }
 
-        const jsonLd = JSON.stringify(buildHomepageEventsJsonLd(payload.events), null, 2);
+        const jsonLd = JSON.stringify(buildHomepageEventsJsonLd(payload.events, { locale }), null, 2);
         let nextHtml = html.replace(
           /<script type="application\/ld\+json" id="dynamic-events-jsonld">[\s\S]*?<\/script>/,
           `<script type="application/ld+json" id="dynamic-events-jsonld">\n    ${jsonLd}\n    </script>`,
@@ -363,6 +363,10 @@ function applyBrandHtmlTransform(): Plugin {
             `<meta property="og:description" content="${escapeHtml(ogDesc)}" />`,
           )
           .replace(
+            /<meta property="og:image:alt" content="[^"]*"\s*\/>/i,
+            `<meta property="og:image:alt" content="${escapeHtml(ogTitle)}" />`,
+          )
+          .replace(
             /<meta name="twitter:title" content="[^"]*"\s*\/>/i,
             `<meta name="twitter:title" content="${escapeHtml(ACTIVE_BRAND.title)}" />`,
           )
@@ -370,6 +374,46 @@ function applyBrandHtmlTransform(): Plugin {
             /<meta name="twitter:description" content="[^"]*"\s*\/>/i,
             `<meta name="twitter:description" content="${escapeHtml(ogDesc)}" />`,
           );
+
+        const sugarPushHomeUrl = isEn ? 'https://sugarpush.dance/' : 'https://sugarpush.dance/de/';
+        const sugarPushJsonLd = JSON.stringify(
+          {
+            '@context': 'https://schema.org',
+            '@graph': [
+              {
+                '@type': 'WebSite',
+                '@id': `${sugarPushHomeUrl}#website`,
+                url: sugarPushHomeUrl,
+                name: ACTIVE_BRAND.title,
+                inLanguage: isEn ? 'en-GB' : 'de-DE',
+                potentialAction: {
+                  '@type': 'SearchAction',
+                  target: {
+                    '@type': 'EntryPoint',
+                    urlTemplate: `${sugarPushHomeUrl}?q={search_term_string}`,
+                  },
+                  'query-input': 'required name=search_term_string',
+                },
+              },
+              {
+                '@type': 'Organization',
+                '@id': 'https://sugarpush.dance/#organization',
+                name: ACTIVE_BRAND.title,
+                url: 'https://sugarpush.dance/',
+                logo: ACTIVE_BRAND.seo.defaultOgImage,
+                image: ACTIVE_BRAND.seo.defaultOgImage,
+                description: desc,
+                sameAs: ['https://www.wcs-hannover.de/'],
+              },
+            ],
+          },
+          null,
+          2,
+        );
+        next = next.replace(
+          /<script type="application\/ld\+json">[\s\S]*?<\/script>/i,
+          `<script type="application/ld+json">\n    ${sugarPushJsonLd}\n    </script>`,
+        );
       } else {
         next = next
           .replace(/West Coast Swing Hannover &amp; Region/g, ACTIVE_BRAND.title)
@@ -562,17 +606,23 @@ function generateEventDetailPages(): Plugin {
 
         for (const ev of detailEvents) {
           const slug = buildEventSlug(ev);
-          const targetDir = path.join(outDir, 'events', slug);
-          fs.mkdirSync(targetDir, { recursive: true });
+          const isSugarPush = ACTIVE_BRAND.id === 'sugarpush';
+          const deTargetDir = isSugarPush
+            ? path.join(outDir, 'de', 'events', slug)
+            : path.join(outDir, 'events', slug);
+          const enTargetDir = isSugarPush
+            ? path.join(outDir, 'events', slug)
+            : path.join(outDir, 'en', 'events', slug);
+
+          fs.mkdirSync(deTargetDir, { recursive: true });
           const html = renderStaticEventDetailHtml(ev, payload.events, { locale: 'de' });
-          fs.writeFileSync(path.join(targetDir, 'index.html'), html, 'utf8');
+          fs.writeFileSync(path.join(deTargetDir, 'index.html'), html, 'utf8');
 
           const { event: evEn, hasTranslatedDescription } = applyEventTranslation(
             ev,
             enTranslations[ev.id],
           );
           if (hasTranslatedDescription) enTranslatedCount += 1;
-          const enTargetDir = path.join(outDir, 'en', 'events', slug);
           fs.mkdirSync(enTargetDir, { recursive: true });
           const enHtml = renderStaticEventDetailHtml(evEn, eventsEn, {
             locale: 'en',

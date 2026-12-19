@@ -197,9 +197,15 @@ describe('i18n core & route mapping', () => {
     expect(hasAlternateLocaleRoute('/', 'sugarpush')).toBe(true);
     expect(hasAlternateLocaleRoute('/de/planer/', 'sugarpush')).toBe(true);
     expect(hasAlternateLocaleRoute('/events/2027-03-19-test/', 'sugarpush')).toBe(true);
-    expect(hasAlternateLocaleRoute('/en/events/2027-03-19-test/', 'sugarpush')).toBe(true);
-    expect(getLocaleFromPath('/events/2027-03-19-test/', 'sugarpush')).toBe('de');
-    expect(getLocaleFromPath('/en/events/2027-03-19-test/', 'sugarpush')).toBe('en');
+    expect(hasAlternateLocaleRoute('/de/events/2027-03-19-test/', 'sugarpush')).toBe(true);
+    expect(getLocaleFromPath('/events/2027-03-19-test/', 'sugarpush')).toBe('en');
+    expect(getLocaleFromPath('/de/events/2027-03-19-test/', 'sugarpush')).toBe('de');
+    expect(getAlternateLocalePath('/events/2027-03-19-test/', 'de', '', '', 'sugarpush')).toBe(
+      '/de/events/2027-03-19-test/',
+    );
+    expect(getAlternateLocalePath('/de/events/2027-03-19-test/', 'en', '', '', 'sugarpush')).toBe(
+      '/events/2027-03-19-test/',
+    );
     expect(hasAlternateLocaleRoute('/stats/', 'sugarpush')).toBe(false);
 
     expect(detectPreferredBrowserLocale(['de-DE', 'en-US'])).toBe('de');

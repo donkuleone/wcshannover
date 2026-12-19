@@ -165,21 +165,26 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
       // Critical SEO rule: NEVER combine noindex with Cross-Domain-Canonical
       expect(robotsMeta).toBe('index, follow');
 
-      if (canonicalUrl.startsWith('https://www.wcs-hannover.de/events/')) {
+      if (canonicalUrl.startsWith('https://www.wcs-hannover.de/en/events/')) {
         crossDomainCanonicalCount += 1;
         // Cross-Domain-Canonical URLs must NOT appear in sugarpush sitemap.xml
         expect(sitemap).not.toContain(`/events/${slug}/`);
       } else if (canonicalUrl.startsWith('https://sugarpush.dance/events/')) {
         selfCanonicalCount += 1;
-        // Self-canonical URLs MUST appear in sugarpush sitemap.xml
+        // Self-canonical EN URLs MUST appear in sugarpush sitemap.xml
         expect(sitemap).toContain(`https://sugarpush.dance/events/${slug}/`);
+        expect(sitemap).toContain(`https://sugarpush.dance/de/events/${slug}/`);
+        expect(fs.existsSync(path.join(distDir, 'de', 'events', slug, 'index.html'))).toBe(true);
       } else {
         throw new Error(`Unexpected canonical on ${slug}: ${canonicalUrl}`);
       }
+      // Sugar Push event detail pages must never carry Hannover JSON-LD branding
+      expect(html).not.toContain('"West Coast Swing Hannover & Region"');
     }
 
     expect(crossDomainCanonicalCount).toBeGreaterThan(0);
     expect(selfCanonicalCount).toBeGreaterThan(0);
+    expect(sitemap).not.toContain('https://sugarpush.dance/en/');
 
     // Verify all 7 OG images in dist-sugarpush/og/ match Sugar Push assets (no Hannover leak)
     const ogFiles = ['home.png', 'planer.png', 'events.png', 'karte.png', 'kalender.png', 'bpm.png', 'wsdc.png'];

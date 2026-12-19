@@ -73,14 +73,17 @@ export function getEventCanonicalUrl(
   brand: BrandConfig = ACTIVE_BRAND,
   locale: 'de' | 'en' = 'de',
 ): string | null {
-  const relPath = getEventDetailPath(ev, locale);
-  if (!relPath) return null;
+  if (!hasEventDetailPage(ev)) return null;
   if (
     brand.id === 'sugarpush' &&
     isRegionalEvent({ wsdc: ev.wsdc, distanceKm: ev.distanceKm ?? null })
   ) {
-    return `${brand.seo.partnerCanonicalUrl.replace(/\/$/, '')}${relPath}`;
+    const slug = buildEventSlug(ev);
+    const partnerPath = locale === 'en' ? `/en/events/${slug}/` : `/events/${slug}/`;
+    return `${brand.seo.partnerCanonicalUrl.replace(/\/$/, '')}${partnerPath}`;
   }
+  const relPath = getEventDetailPath(ev, locale, brand);
+  if (!relPath) return null;
   return `${brand.canonicalUrl.replace(/\/$/, '')}${relPath}`;
 }
 
@@ -140,9 +143,17 @@ export function getEventDetailPath(
     kategorie?: WcsEvent['kategorie'];
   },
   locale: 'de' | 'en' = 'de',
+  brand: BrandConfig = ACTIVE_BRAND,
 ): string | null {
   if (!hasEventDetailPage(ev)) return null;
-  const prefix = locale === 'en' ? '/en/events/' : '/events/';
+  const prefix =
+    brand.id === 'sugarpush'
+      ? locale === 'de'
+        ? '/de/events/'
+        : '/events/'
+      : locale === 'en'
+        ? '/en/events/'
+        : '/events/';
   return `${prefix}${buildEventSlug(ev)}/`;
 }
 
@@ -151,10 +162,11 @@ export function getEventDetailUrl(
     kategorie?: WcsEvent['kategorie'];
   },
   locale: 'de' | 'en' = 'de',
+  brand: BrandConfig = ACTIVE_BRAND,
 ): string | null {
-  const relPath = getEventDetailPath(ev, locale);
+  const relPath = getEventDetailPath(ev, locale, brand);
   if (!relPath) return null;
-  return `${SITE_CONFIG.canonicalUrl.replace(/\/$/, '')}${relPath}`;
+  return `${brand.canonicalUrl.replace(/\/$/, '')}${relPath}`;
 }
 
 /**
@@ -339,12 +351,14 @@ function toSchemaCountryCode(countryCode: string): string {
  */
 export function buildSingleDanceEventJsonLd(
   ev: WcsEvent,
-  options?: { includeContext?: boolean },
+  options?: { includeContext?: boolean; locale?: 'de' | 'en'; brand?: BrandConfig },
 ): Record<string, unknown> {
+  const locale = options?.locale ?? 'de';
+  const brand = options?.brand ?? ACTIVE_BRAND;
   const cityName = formatCityDisplayName(ev.region, ev.regionLabel);
-  const detailUrl = getEventDetailUrl(ev);
+  const detailUrl = getEventDetailUrl(ev, locale, brand);
   const links = getEventLinks(ev);
-  const canonicalEventUrl = detailUrl || links.infoUrl || SITE_CONFIG.canonicalUrl;
+  const canonicalEventUrl = detailUrl || links.infoUrl || brand.canonicalUrl;
 
   const fallbackCoords = CITY_COORDS[ev.region] ?? null;
   const lat = ev.lat ?? fallbackCoords?.[0] ?? null;
@@ -379,7 +393,8 @@ export function buildSingleDanceEventJsonLd(
     startDate: buildEventStartDateIso(ev.datum, ev.uhrzeit),
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     eventStatus: 'https://schema.org/EventScheduled',
-    image: [ACTIVE_BRAND.seo.defaultOgImage],
+    inLanguage: locale === 'en' ? 'en-GB' : 'de-DE',
+    image: [brand.seo.defaultOgImage],
     url: canonicalEventUrl,
     location,
     performer: buildEventPerformer(ev),
@@ -390,9 +405,14 @@ export function buildSingleDanceEventJsonLd(
     eventObj.endDate = endDateIso;
   }
 
-  const fallbackDesc = ev.wsdc
-    ? `${ev.titel} (${formatEventDateDisplay(ev)}) in ${cityName} – West Coast Swing WSDC-Festival im Kalender von WCS Hannover.`
-    : `${ev.titel} (${formatEventDateDisplay(ev)}) in ${cityName} – West Coast Swing Hannover & Region.`;
+  const fallbackDesc =
+    locale === 'en'
+      ? ev.wsdc
+        ? `${ev.titel} (${formatEventDateDisplay(ev, locale)}) in ${cityName} – West Coast Swing WSDC festival listed on ${brand.title}.`
+        : `${ev.titel} (${formatEventDateDisplay(ev, locale)}) in ${cityName} – ${brand.title}.`
+      : ev.wsdc
+        ? `${ev.titel} (${formatEventDateDisplay(ev)}) in ${cityName} – West Coast Swing WSDC-Festival im Kalender von ${brand.title}.`
+        : `${ev.titel} (${formatEventDateDisplay(ev)}) in ${cityName} – ${brand.title}.`;
   eventObj.description = ev.beschreibung || fallbackDesc;
 
   if (ev.veranstalter) {
@@ -422,16 +442,18 @@ export function buildSingleDanceEventJsonLd(
  */
 export function buildSingleEventDetailJsonLd(
   ev: WcsEvent,
-  options?: { includeContext?: boolean },
+  options?: { includeContext?: boolean; locale?: 'de' | 'en'; brand?: BrandConfig },
 ): Record<string, unknown> {
   if (isDatedEvent(ev)) {
     return buildSingleDanceEventJsonLd(ev, options);
   }
 
+  const locale = options?.locale ?? 'de';
+  const brand = options?.brand ?? ACTIVE_BRAND;
   const cityName = formatCityDisplayName(ev.region, ev.regionLabel);
-  const detailUrl = getEventDetailUrl(ev);
+  const detailUrl = getEventDetailUrl(ev, locale, brand);
   const links = getEventLinks(ev);
-  const canonicalEventUrl = detailUrl || links.infoUrl || SITE_CONFIG.canonicalUrl;
+  const canonicalEventUrl = detailUrl || links.infoUrl || brand.canonicalUrl;
 
   const fallbackCoords = CITY_COORDS[ev.region] ?? null;
   const lat = ev.lat ?? fallbackCoords?.[0] ?? null;
@@ -462,7 +484,10 @@ export function buildSingleEventDetailJsonLd(
   };
 
   const scheduleText = [ev.wiederholung, ev.uhrzeit].filter(Boolean).join(' · ');
-  const fallbackDesc = `${ev.titel}${scheduleText ? ` (${scheduleText})` : ''} in ${cityName} – West Coast Swing Hannover & Region.`;
+  const fallbackDesc =
+    locale === 'en'
+      ? `${ev.titel}${scheduleText ? ` (${scheduleText})` : ''} in ${cityName} – ${brand.title}.`
+      : `${ev.titel}${scheduleText ? ` (${scheduleText})` : ''} in ${cityName} – ${brand.title}.`;
   const offer = parseOfferFromPrice(ev.preis, links.anmeldung || canonicalEventUrl, {
     validFrom: resolveOfferValidFrom(ev),
     ticketStatus: ev.ticketStatus,
@@ -475,11 +500,11 @@ export function buildSingleEventDetailJsonLd(
       name: ev.titel,
       description: ev.beschreibung || fallbackDesc,
       url: canonicalEventUrl,
-      image: [ACTIVE_BRAND.seo.defaultOgImage],
-      inLanguage: 'de-DE',
+      image: [brand.seo.defaultOgImage],
+      inLanguage: locale === 'en' ? 'en-GB' : 'de-DE',
       provider: {
         '@type': 'Organization',
-        name: ev.veranstalter || SITE_CONFIG.title,
+        name: ev.veranstalter || brand.title,
         ...(links.website ? { sameAs: links.website } : {}),
       },
       hasCourseInstance: {
@@ -507,7 +532,8 @@ export function buildSingleEventDetailJsonLd(
     name: ev.titel,
     description: ev.beschreibung || fallbackDesc,
     url: canonicalEventUrl,
-    image: [ACTIVE_BRAND.seo.defaultOgImage],
+    image: [brand.seo.defaultOgImage],
+    inLanguage: locale === 'en' ? 'en-GB' : 'de-DE',
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     eventStatus: 'https://schema.org/EventScheduled',
     location,
@@ -524,19 +550,37 @@ export function buildSingleEventDetailJsonLd(
 }
 
 /**
- * Erzeugt die angereicherte Schema.org ItemList für die Startseite (bis zu 25 datierte regionale Events,
- * ohne WSDC) mit Verlinkung auf die eigenen /events/<slug>/-Detailseiten.
+ * Erzeugt die angereicherte Schema.org ItemList für die Startseite (bis zu 25 datierte Events)
+ * mit Verlinkung auf die eigenen Detailseiten.
  */
-export function buildHomepageEventsJsonLd(events: readonly WcsEvent[]) {
-  const datedRegional = events.filter((ev) => isDatedRegionalEvent(ev)).slice(0, 25);
+export function buildHomepageEventsJsonLd(
+  events: readonly WcsEvent[],
+  options?: { locale?: 'de' | 'en'; brand?: BrandConfig },
+) {
+  const locale = options?.locale ?? 'de';
+  const brand = options?.brand ?? ACTIVE_BRAND;
+  const listEvents =
+    brand.id === 'sugarpush'
+      ? events
+          .filter((ev) => isDatedEvent(ev) && !isRegionalEvent({ wsdc: ev.wsdc, distanceKm: ev.distanceKm ?? null }))
+          .sort((a, b) => a.datum.localeCompare(b.datum) || a.titel.localeCompare(b.titel, 'en'))
+          .slice(0, 25)
+      : events.filter((ev) => isDatedRegionalEvent(ev)).slice(0, 25);
   return {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: 'West Coast Swing Veranstaltungen Hannover & Region',
-    itemListElement: datedRegional.map((ev, idx) => ({
+    name:
+      brand.id === 'sugarpush'
+        ? locale === 'en'
+          ? 'West Coast Swing Events & WSDC Festivals in Europe & beyond'
+          : 'West Coast Swing Events & WSDC-Festivals in Europa & weltweit'
+        : locale === 'en'
+          ? 'West Coast Swing Events Hannover & Region'
+          : 'West Coast Swing Veranstaltungen Hannover & Region',
+    itemListElement: listEvents.map((ev, idx) => ({
       '@type': 'ListItem',
       position: idx + 1,
-      item: buildSingleDanceEventJsonLd(ev),
+      item: buildSingleDanceEventJsonLd(ev, { locale, brand }),
     })),
   };
 }
@@ -625,8 +669,10 @@ export function buildSitemapXml(
     .filter((ev) => hasEventDetailPage(ev) && isIndexableEventPage(ev, brand))
     .flatMap((ev) => {
       const slug = buildEventSlug(ev);
-      const deHref = `${base}/events/${slug}/`;
-      const enHref = `${base}/en/events/${slug}/`;
+      const deHref =
+        brand.id === 'sugarpush' ? `${base}/de/events/${slug}/` : `${base}/events/${slug}/`;
+      const enHref =
+        brand.id === 'sugarpush' ? `${base}/events/${slug}/` : `${base}/en/events/${slug}/`;
       const xDefaultHref = brand.id === 'sugarpush' ? enHref : deHref;
       const alternates = [
         { hreflang: 'de', href: deHref },
@@ -635,10 +681,15 @@ export function buildSitemapXml(
       ];
       const changefreq = isDatedEvent(ev) ? 'weekly' : 'monthly';
       const priority = ev.wsdc ? '0.65' : isDatedEvent(ev) ? '0.7' : '0.75';
-      return [
-        { loc: deHref, changefreq, priority, alternates },
-        { loc: enHref, changefreq, priority, alternates },
-      ];
+      return brand.id === 'sugarpush'
+        ? [
+            { loc: enHref, changefreq, priority, alternates },
+            { loc: deHref, changefreq, priority, alternates },
+          ]
+        : [
+            { loc: deHref, changefreq, priority, alternates },
+            { loc: enHref, changefreq, priority, alternates },
+          ];
     });
 
   const entries = [...staticEntries, ...eventUrls]

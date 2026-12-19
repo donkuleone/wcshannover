@@ -818,7 +818,9 @@ export function renderStaticEventDetailHtml(
             : `${ev.titel} (${isDated ? dateDisplay : 'laufendes Angebot'}${ev.uhrzeit ? `, ${ev.uhrzeit}` : ''}) in ${ev.ort || cityName}. West Coast Swing Termine, Kurse, Karte & Kalender für Hannover & Region.`,
   );
 
-  const detailLd = buildSingleEventDetailJsonLd(ev);
+  const detailLd = buildSingleEventDetailJsonLd(ev, { locale });
+  const homeCanonicalUrl = `${SITE_CONFIG.canonicalUrl.replace(/\/$/, '')}${homeHref}`;
+  const shouldEmitHreflang = !isPreview && (ACTIVE_BRAND.id === 'sugarpush' || isIndexable);
   const jsonLdGraph = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -829,8 +831,8 @@ export function renderStaticEventDetailHtml(
           {
             '@type': 'ListItem',
             position: 1,
-            name: 'West Coast Swing Hannover & Region',
-            item: SITE_CONFIG.canonicalUrl,
+            name: ACTIVE_BRAND.title,
+            item: homeCanonicalUrl,
           },
           {
             '@type': 'ListItem',
@@ -1039,11 +1041,11 @@ export function renderStaticEventDetailHtml(
   <meta name="robots" content="${robotsContent}" />
   <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />
   ${
-    isPreview
-      ? ''
-      : `<link rel="alternate" hreflang="de" href="${escapeHtml(deCanonicalUrl)}" />
+    shouldEmitHreflang
+      ? `<link rel="alternate" hreflang="de" href="${escapeHtml(deCanonicalUrl)}" />
   <link rel="alternate" hreflang="en" href="${escapeHtml(enCanonicalUrl)}" />
   <link rel="alternate" hreflang="x-default" href="${escapeHtml(xDefaultUrl)}" />`
+      : ''
   }
 
   <meta property="og:type" content="website" />

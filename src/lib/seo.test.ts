@@ -279,6 +279,9 @@ describe('seo helpers (Paket 2 + WSDC Option 2)', () => {
 
     const htmlEu = renderStaticEventDetailHtml(wsdcEu, [wsdcDe, wsdcEu]);
     expect(htmlEu).toContain('<meta name="robots" content="noindex, follow" />');
+    expect(htmlEu).not.toContain('rel="alternate" hreflang="de"');
+    expect(htmlEu).not.toContain('rel="alternate" hreflang="en"');
+    expect(htmlEu).not.toContain('rel="alternate" hreflang="x-default"');
     expect(htmlEu).toContain('★ WSDC-Festival');
     expect(htmlEu).toContain('class="meta-value meta-value-date"');
     expect(htmlEu).toContain('href="/?wsdc=only&amp;region=eu#veranstaltungen" rel="nofollow"');
@@ -425,6 +428,8 @@ describe('seo helpers (Paket 2 + WSDC Option 2)', () => {
     expect(htmlWithEn).toContain('<html lang="en"');
     expect(htmlWithEn).toContain('hreflang="de" href="https://www.wcs-hannover.de/events/');
     expect(htmlWithEn).toContain('hreflang="en" href="https://www.wcs-hannover.de/en/events/');
+    expect(htmlWithEn).toContain('"url": "https://www.wcs-hannover.de/en/events/');
+    expect(htmlWithEn).toContain('"inLanguage": "en-GB"');
     expect(htmlWithEn).toContain('class="lang-switch-link"');
     expect(htmlWithEn).toContain('English workshop description.');
     expect(htmlWithEn).not.toContain('data-german-desc-hint="true"');

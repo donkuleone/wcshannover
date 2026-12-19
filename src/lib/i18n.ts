@@ -84,11 +84,23 @@ function normalizePathname(pathname: string): string {
 }
 
 /**
- * Prüft, ob ein Pfad eine statische Event-Detailseite (`/events/<slug>/` oder `/en/events/<slug>/`) ist.
- * (Die Übersichtsseite `/events/` und `/en/events/` selbst liefert `null`.)
+ * Prüft, ob ein Pfad eine statische Event-Detailseite ist.
+ * Hannover: `/events/<slug>/` (DE) und `/en/events/<slug>/` (EN).
+ * Sugar Push: `/events/<slug>/` (EN) und `/de/events/<slug>/` (DE).
+ * (Die Übersichtsseiten `/events/`, `/en/events/` und `/de/events/` selbst liefern `null`.)
  */
-function matchEventDetailSlug(pathname: string): { slug: string; locale: Locale } | null {
+function matchEventDetailSlug(
+  pathname: string,
+  brandId: BrandId = ACTIVE_BRAND.id,
+): { slug: string; locale: Locale } | null {
   const norm = normalizePathname(pathname);
+  if (brandId === 'sugarpush') {
+    const deMatch = /^\/de\/events\/([^/]+)\/$/.exec(norm);
+    if (deMatch) return { slug: deMatch[1], locale: 'de' };
+    const enMatch = /^\/events\/([^/]+)\/$/.exec(norm);
+    if (enMatch) return { slug: enMatch[1], locale: 'en' };
+    return null;
+  }
   const enMatch = /^\/en\/events\/([^/]+)\/$/.exec(norm);
   if (enMatch) return { slug: enMatch[1], locale: 'en' };
   const deMatch = /^\/events\/([^/]+)\/$/.exec(norm);
@@ -100,14 +112,12 @@ function matchEventDetailSlug(pathname: string): { slug: string; locale: Locale 
  * Ermittelt die aktive Sprache deterministisch aus dem URL-Pfad.
  * Hannover: `/en` oder `/en/...` -> `'en'`, sonst `'de'`.
  * Sugar Push: `/de` oder `/de/...` -> `'de'`, sonst `'en'`.
- * Ausnahme (URL-stabil): Event-Detailseiten liegen auf beiden Brands unter `/events/<slug>/` (DE)
- * und `/en/events/<slug>/` (EN).
  */
 export function getLocaleFromPath(
   pathname: string,
   brandId: BrandId = ACTIVE_BRAND.id,
 ): Locale {
-  const detailMatch = matchEventDetailSlug(pathname);
+  const detailMatch = matchEventDetailSlug(pathname, brandId);
   if (detailMatch) return detailMatch.locale;
   const norm = normalizePathname(pathname);
   if (brandId === 'sugarpush') {
@@ -157,7 +167,7 @@ export function hasAlternateLocaleRoute(
   pathname: string,
   brandId: BrandId = ACTIVE_BRAND.id,
 ): boolean {
-  if (matchEventDetailSlug(pathname)) return true;
+  if (matchEventDetailSlug(pathname, brandId)) return true;
   const norm = normalizePathname(pathname);
   const mappings = getRouteMappings(brandId);
   return mappings.some(
@@ -177,15 +187,19 @@ export function getAlternateLocalePath(
   brandId: BrandId = ACTIVE_BRAND.id,
 ): string {
   const norm = normalizePathname(pathname);
-  const detailMatch = matchEventDetailSlug(norm);
+  const detailMatch = matchEventDetailSlug(norm, brandId);
   if (detailMatch) {
     if (detailMatch.locale === targetLocale) {
       return `${norm}${search}${hash}`;
     }
     const targetPath =
-      targetLocale === 'en'
-        ? `/en/events/${detailMatch.slug}/`
-        : `/events/${detailMatch.slug}/`;
+      brandId === 'sugarpush'
+        ? targetLocale === 'de'
+          ? `/de/events/${detailMatch.slug}/`
+          : `/events/${detailMatch.slug}/`
+        : targetLocale === 'en'
+          ? `/en/events/${detailMatch.slug}/`
+          : `/events/${detailMatch.slug}/`;
     return `${targetPath}${search}${hash}`;
   }
   const current = getLocaleFromPath(norm, brandId);

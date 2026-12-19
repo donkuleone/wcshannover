@@ -104,15 +104,21 @@ describe('Multi-Brand configuration & symmetric split-indexing', () => {
 
     // Sugar Push: regional non-WSDC points Cross-Domain-Canonical to wcs-hannover.de & stays out of sitemap
     expect(isIndexableEventPage(regionalHannover, SUGARPUSH_BRAND_CONFIG)).toBe(false);
-    expect(getEventCanonicalUrl(regionalHannover, SUGARPUSH_BRAND_CONFIG)).toMatch(
+    expect(getEventCanonicalUrl(regionalHannover, SUGARPUSH_BRAND_CONFIG, 'de')).toMatch(
       /^https:\/\/www\.wcs-hannover\.de\/events\//,
     );
+    expect(getEventCanonicalUrl(regionalHannover, SUGARPUSH_BRAND_CONFIG, 'en')).toMatch(
+      /^https:\/\/www\.wcs-hannover\.de\/en\/events\//,
+    );
 
-    // Sugar Push: EU socials & WSDC events are self-canonical & in sugarpush sitemap
+    // Sugar Push: EU socials & WSDC events are self-canonical (EN root /events/, DE /de/events/) & in sugarpush sitemap
     expect(isIndexableEventPage(euSocial, SUGARPUSH_BRAND_CONFIG)).toBe(true);
     expect(isIndexableEventPage(wsdcEu, SUGARPUSH_BRAND_CONFIG)).toBe(true);
-    expect(getEventCanonicalUrl(wsdcEu, SUGARPUSH_BRAND_CONFIG)).toMatch(
+    expect(getEventCanonicalUrl(wsdcEu, SUGARPUSH_BRAND_CONFIG, 'en')).toMatch(
       /^https:\/\/sugarpush\.dance\/events\//,
+    );
+    expect(getEventCanonicalUrl(wsdcEu, SUGARPUSH_BRAND_CONFIG, 'de')).toMatch(
+      /^https:\/\/sugarpush\.dance\/de\/events\//,
     );
   });
 
@@ -132,8 +138,9 @@ describe('Multi-Brand configuration & symmetric split-indexing', () => {
     const xml = buildSitemapXml([regional, wsdc], '2026-12-18', SUGARPUSH_BRAND_CONFIG);
     expect(xml).toContain('https://sugarpush.dance/');
     expect(xml).toContain('https://sugarpush.dance/de/');
-    expect(xml).not.toContain('<loc>https://sugarpush.dance/en/</loc>');
-    expect(xml).toContain('https://sugarpush.dance/en/events/');
+    expect(xml).not.toContain('https://sugarpush.dance/en/');
+    expect(xml).toContain('https://sugarpush.dance/events/');
+    expect(xml).toContain('https://sugarpush.dance/de/events/');
     expect(xml).not.toContain('/veranstalter/');
     expect(xml).not.toContain('hannover-social');
     expect(xml).toContain('french-open-wcs');

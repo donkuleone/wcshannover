@@ -324,8 +324,12 @@ async function main() {
     }
   }
 
+  const remainingMissing = Math.max(0, queue.length - savedCount);
+  const coveredAfter = Math.max(0, events.length - skippedEmpty - remainingMissing);
+  const eligibleTotal = Math.max(0, events.length - skippedEmpty);
+  const coveragePct = eligibleTotal > 0 ? Math.round((coveredAfter / eligibleTotal) * 100) : 100;
   console.log(
-    `✓ Fertig: ${savedCount} Übersetzungen in D1 gespeichert, ${failedBatches} fehlgeschlagene Batches.`,
+    `✓ Fertig: ${savedCount} Übersetzungen in D1 gespeichert, ${failedBatches} fehlgeschlagene Batches · EN-Abdeckung: ${coveredAfter}/${eligibleTotal} (${coveragePct}%).`,
   );
   if (failedBatches > 0 && savedCount === 0) {
     process.exit(1);

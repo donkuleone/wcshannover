@@ -775,6 +775,7 @@ function generateEventDetailPages(): Plugin {
         let wsdcIndexCount = 0;
         let wsdcNoindexCount = 0;
         let enTranslatedCount = 0;
+        const missingEnEvents: string[] = [];
 
         for (const ev of detailEvents) {
           const slug = buildEventSlug(ev);
@@ -794,7 +795,11 @@ function generateEventDetailPages(): Plugin {
             ev,
             enTranslations[ev.id],
           );
-          if (hasTranslatedDescription) enTranslatedCount += 1;
+          if (hasTranslatedDescription) {
+            enTranslatedCount += 1;
+          } else if ((ev.beschreibung || '').trim()) {
+            missingEnEvents.push(`${ev.id} (${ev.titel})`);
+          }
           fs.mkdirSync(enTargetDir, { recursive: true });
           const enHtml = renderStaticEventDetailHtml(evEn, eventsEn, {
             locale: 'en',
@@ -810,9 +815,20 @@ function generateEventDetailPages(): Plugin {
         const todayIso = payload.todayIso || new Date().toISOString().slice(0, 10);
         const sitemapXml = buildSitemapXml(payload.events, todayIso);
         fs.writeFileSync(path.join(outDir, 'sitemap.xml'), sitemapXml, 'utf8');
+        const enCoveragePct =
+          detailEvents.length > 0
+            ? Math.round((enTranslatedCount / detailEvents.length) * 100)
+            : 100;
         console.log(
-          `✓ [${ACTIVE_BRAND.id}] Statische Event-Detailseiten generiert (DE + EN): ${regionalCount} regional, ${wsdcIndexCount} WSDC/Pro (index), ${wsdcNoindexCount} übrige (${enTranslatedCount} mit EN-Beschreibung) + sitemap.xml`,
+          `✓ [${ACTIVE_BRAND.id}] Statische Event-Detailseiten generiert (DE + EN): ${regionalCount} regional, ${wsdcIndexCount} WSDC/Pro (index), ${wsdcNoindexCount} übrige (${enTranslatedCount}/${detailEvents.length} = ${enCoveragePct}% mit EN-Beschreibung) + sitemap.xml`,
         );
+        if (missingEnEvents.length > 0) {
+          const sample = missingEnEvents.slice(0, 5).join(', ');
+          const extra = missingEnEvents.length > 5 ? ` … (+${missingEnEvents.length - 5} weitere)` : '';
+          console.warn(
+            `⚠ [${ACTIVE_BRAND.id}] EN-Beschreibung fehlt bei ${missingEnEvents.length} Event(s): ${sample}${extra}`,
+          );
+        }
       } catch (err) {
         console.error('✗ Fehler beim Generieren der Event-Detailseiten:', err);
       }

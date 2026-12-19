@@ -13,8 +13,9 @@ import {
   type SubmitModalMode,
 } from '../lib/forms.ts';
 import { ACTIVE_BRAND } from '../lib/config.ts';
-import { normalizeKey } from '../lib/geo.ts';
+import { CITY_DISPLAY_NAMES, normalizeKey } from '../lib/geo.ts';
 import { getCurrentLocale, getLocalizedRoute, t, type TranslationKey } from '../lib/i18n.ts';
+import { SearchableCityCombobox, type ComboboxOption } from './SearchableCityCombobox.tsx';
 import { SubmitEventPreview, type PreviewKind } from './SubmitEventPreview.tsx';
 
 interface SubmitEventModalProps {
@@ -25,23 +26,31 @@ interface SubmitEventModalProps {
 
 type SubmitMode = SubmitModalMode;
 
-const CITY_PRESETS = [
-  { key: 'hannover', label: 'Hannover' },
-  { key: 'garbsen', label: 'Garbsen' },
-  { key: 'gehrden', label: 'Gehrden' },
-  { key: 'burgdorf', label: 'Burgdorf' },
-  { key: 'neustadt', label: 'Neustadt a. Rbge.' },
-  { key: 'hildesheim', label: 'Hildesheim' },
-  { key: 'celle', label: 'Celle' },
-  { key: 'hameln', label: 'Hameln' },
-  { key: 'braunschweig', label: 'Braunschweig' },
-  { key: 'wolfsburg', label: 'Wolfsburg' },
-  { key: 'bielefeld', label: 'Bielefeld' },
-  { key: 'goettingen', label: 'Göttingen' },
-  { key: 'bremen', label: 'Bremen' },
-  { key: 'hamburg', label: 'Hamburg' },
-  { key: 'sonstige', label: 'Sonstige Stadt...' },
-] as const;
+const SUBMIT_CITY_QUICK_PICKS: readonly string[] =
+  ACTIVE_BRAND.id === 'sugarpush'
+    ? ['berlin', 'hamburg', 'muenchen', 'wien', 'zuerich', 'paris', 'london']
+    : ['hannover', 'garbsen', 'hildesheim', 'braunschweig', 'bremen', 'hamburg'];
+
+/**
+ * Erzeugt die durchsuchbare Städteliste für das Event-Melde-Modal auf Basis der
+ * kuratierten CITY_DISPLAY_NAMES (dedupliziert nach Label, z. B. kein doppeltes Genf),
+ * alphabetisch sortiert mit abschließendem Eintrag für „Sonstige Stadt...“.
+ */
+export function buildSubmitCityOptions(otherLabel: string): ComboboxOption[] {
+  const seenLabels = new Set<string>();
+  const cities: ComboboxOption[] = [];
+
+  for (const [key, label] of Object.entries(CITY_DISPLAY_NAMES)) {
+    const labelNorm = normalizeKey(label);
+    if (seenLabels.has(labelNorm)) continue;
+    seenLabels.add(labelNorm);
+    cities.push({ key, label });
+  }
+
+  cities.sort((a, b) => a.label.localeCompare(b.label, 'de'));
+  cities.push({ key: 'sonstige', label: otherLabel });
+  return cities;
+}
 
 const WEEKDAY_PRESETS: Array<{ value: string; labelKey: TranslationKey }> = [
   { value: 'Montags', labelKey: 'submit.weekday.mon' },
@@ -102,6 +111,11 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
   const [activeTab, setActiveTab] = useState<'form' | 'preview'>('form');
   const [previewKind, setPreviewKind] = useState<PreviewKind>('detail');
 
+  const cityOptions = useMemo(
+    () => buildSubmitCityOptions(t('submit.evCityOther', locale)),
+    [locale],
+  );
+
   const handleClose = () => {
     clearSubmitDeepLink();
     onClose?.();
@@ -142,7 +156,7 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
     setFeedback(null);
     if (inline) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') handleClose();
+      if (e.key === 'Escape' && !e.defaultPrevented) handleClose();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -214,7 +228,8 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
     const effectiveCityKey = isCustomCity
       ? (normalizeKey(cleanCustomCity) || 'sonstige').slice(0, FORM_LIMITS.eventCity)
       : city;
-    const presetLabel = CITY_PRESETS.find((c) => c.key === city)?.label || 'Hannover';
+    const presetLabel =
+      cityOptions.find((c) => c.key === city)?.label || CITY_DISPLAY_NAMES[city] || 'Hannover';
     const regionLabel = isCustomCity ? cleanCustomCity : presetLabel;
 
     if (mode !== 'link' && isCustomCity && !cleanCustomCity) return;
@@ -343,18 +358,15 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
               {t(isCustomCity ? 'submit.evCityBackToList' : 'submit.evCityAddNew', locale)}
             </button>
           </div>
-          <select
+          <SearchableCityCombobox
             id="ev-city"
+            ariaLabel={t('submit.evCity', locale)}
             value={city}
-            onChange={(e) => setCity((e.target as HTMLSelectElement).value)}
-            class={INPUT_CLASS}
-          >
-            {CITY_PRESETS.map((c) => (
-              <option key={c.key} value={c.key}>
-                {c.key === 'sonstige' ? t('submit.evCityOther', locale) : c.label}
-              </option>
-            ))}
-          </select>
+            options={cityOptions}
+            quickPickKeys={SUBMIT_CITY_QUICK_PICKS}
+            fullWidth
+            onChange={(nextKey) => setCity(nextKey)}
+          />
         </div>
         <div>
           <label for="ev-location" class="block text-xs font-semibold mb-1">
@@ -487,7 +499,8 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
               : null;
 
   const canPreview = supportsSubmitPreview(mode);
-  const presetCityLabel = CITY_PRESETS.find((c) => c.key === city)?.label || 'Hannover';
+  const presetCityLabel =
+    cityOptions.find((c) => c.key === city)?.label || CITY_DISPLAY_NAMES[city] || 'Hannover';
   const previewEvent = useMemo(() => {
     if (!canPreview) return null;
     return buildPreviewEventFromFormState({

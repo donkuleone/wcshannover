@@ -132,6 +132,7 @@ export function SearchableCityCombobox({
     const handleKeyDown = (ev: KeyboardEvent) => {
       if (ev.key === 'Escape') {
         ev.preventDefault();
+        ev.stopPropagation();
         setOpen(false);
         setQuery('');
         triggerRef.current?.focus();

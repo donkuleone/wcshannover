@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { filterComboboxOptions, type ComboboxOption } from './SearchableCityCombobox.tsx';
+import { buildSubmitCityOptions } from './SubmitEventModal.tsx';
 
 const SAMPLE: ComboboxOption[] = [
   { key: 'hannover', label: 'Hannover', count: 42 },
@@ -55,3 +56,32 @@ describe('filterComboboxOptions', () => {
     expect(filterComboboxOptions(clubs, 'dance').map((o) => o.key)).toEqual(['Dance Dates']);
   });
 });
+
+describe('buildSubmitCityOptions', () => {
+  it('builds a deduplicated, sorted list of curated cities with trailing "sonstige"', () => {
+    const options = buildSubmitCityOptions('Sonstige Stadt...');
+    expect(options.length).toBeGreaterThan(90);
+    expect(options[options.length - 1]).toEqual({
+      key: 'sonstige',
+      label: 'Sonstige Stadt...',
+    });
+
+    const labels = options.slice(0, -1).map((o) => o.label);
+    const uniqueLabels = new Set(labels);
+    expect(uniqueLabels.size).toBe(labels.length);
+    expect(labels.filter((l) => l === 'Genf')).toEqual(['Genf']);
+    expect(labels).toContain('Hannover');
+    expect(labels).toContain('Berlin');
+    expect(labels).toContain('Paris');
+    expect(labels).toContain('London');
+  });
+
+  it('works cleanly with umlaut-tolerant combobox filtering', () => {
+    const options = buildSubmitCityOptions('Other city...');
+    expect(filterComboboxOptions(options, 'muen').map((o) => o.key)).toContain('muenchen');
+    expect(filterComboboxOptions(options, 'zuer').map((o) => o.key)).toContain('zuerich');
+    expect(filterComboboxOptions(options, 'sonstige').map((o) => o.key)).toContain('sonstige');
+    expect(filterComboboxOptions(options, 'other').map((o) => o.key)).toEqual(['sonstige']);
+  });
+});
+

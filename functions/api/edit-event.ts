@@ -3,9 +3,15 @@
  * Öffentlicher (aber token-geschützter) Endpunkt für Magic-Edit-Links.
  * Token wird über `X-Edit-Token` Header übertragen (verhindert Token in URL-/Access-Logs).
  *
- * - GET: Lädt die editierbaren Felder des verknüpften Events (ohne interne Felder).
- * - POST: Legt eine Änderungsmeldung (status='pending', payload.isEdit=true) mit
- *   Vorher/Nachher-Diff in `submissions` an – kein blindes Direkt-Überschreiben.
+ * - GET: Lädt die editierbaren Felder des verknüpften Events (ohne interne Felder)
+ *   plus Vertrauens-Info (welche Änderungen sofort live gehen).
+ * - POST: Trust first – Änderungen werden nach Stufen aufgeteilt (siehe `src/lib/editTrust.ts`):
+ *   - Stufe A (Ticket-Status, Uhrzeit) immer sofort live,
+ *   - Stufe B (Datum, Ort, Preis, Beschreibung … sowie Entfernen) live bei vertrauenswürdigen Melder:innen,
+ *   - Stufe C (URL-Felder, Titel, Kategorie, Veranstalter) immer Admin-Prüfung.
+ *   Direkt übernommene Änderungen werden als `approved`-Eintrag (`reviewed_by = auto:edit-link`) mit
+ *   `beforeSnapshot` protokolliert und sind im Admin-UI per Klick zurücknehmbar. Der Rest landet als
+ *   `pending`-Änderungsmeldung mit Vorher/Nachher-Diff in der Warteschlange.
  */
 import { getCorsHeaders } from '../../src/lib/d1.ts';
 import {
@@ -24,10 +30,23 @@ import {
   isPlausibleEditToken,
   normalizeQuickAction,
   type EditableEventField,
+  type EventDiffEntry,
 } from '../../src/lib/editTokens.ts';
+import {
+  AUTO_REVIEWER,
+  TRUST_REASON_LABELS,
+  planEditApplication,
+} from '../../src/lib/editTrust.ts';
+import {
+  applyEventFieldChanges,
+  isLiveEditRateLimited,
+  loadTrustDecision,
+  resolveSubmitterEmail,
+} from './_editApply.ts';
 import {
   jsonResponse,
   missingDbResponse,
+  type D1Database,
   type PagesFunctionContext,
 } from './_types.ts';
 
@@ -51,7 +70,7 @@ interface TokenRow {
 }
 
 async function resolveActiveToken(
-  db: NonNullable<PagesFunctionContext['env']['DB']>,
+  db: D1Database,
   rawToken: string,
 ): Promise<{ ok: true; tokenRow: TokenRow; eventRow: Record<string, unknown> } | { ok: false; status: number; error: string }> {
   if (!isPlausibleEditToken(rawToken)) {
@@ -105,6 +124,18 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
     }
 
     const event = extractEditableEventFields(resolved.eventRow);
+    let trusted = false;
+    try {
+      const email = await resolveSubmitterEmail(db, resolved.tokenRow.published_event_id);
+      const decision = await loadTrustDecision(db, context.env, {
+        email,
+        eventWebsite: event.website,
+      });
+      trusted = decision.trusted;
+    } catch {
+      trusted = false;
+    }
+
     return jsonResponse(
       {
         ok: true,
@@ -113,6 +144,7 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
           publishedEventId: resolved.tokenRow.published_event_id,
           sourceBrand: resolved.tokenRow.source_brand || 'hannover',
           expiresAt: resolved.tokenRow.expires_at,
+          trusted,
         },
       },
       200,
@@ -126,6 +158,12 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
       corsHeaders,
     );
   }
+}
+
+function toChangeMap(diff: EventDiffEntry[]): Record<string, string> {
+  const map: Record<string, string> = {};
+  for (const entry of diff) map[entry.field] = entry.after;
+  return map;
 }
 
 export async function onRequestPost(context: PagesFunctionContext): Promise<Response> {
@@ -147,7 +185,10 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
       return jsonResponse({ ok: false, error: resolved.error }, resolved.status, corsHeaders, 'no-store');
     }
 
+    const eventId = resolved.tokenRow.published_event_id;
+    const sourceBrand = resolved.tokenRow.source_brand || 'hannover';
     const before = extractEditableEventFields(resolved.eventRow);
+    const beforeStatus = String(resolved.eventRow.status || 'aktiv');
     const quickAction = normalizeQuickAction(body.quickAction);
     const editorName = String(body.editorName || '').trim().slice(0, 80);
     const editorNote = String(body.editorNote || '').trim().slice(0, 600);
@@ -167,9 +208,10 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
     if (quickAction === 'sold_out') {
       proposed.ticket_status = 'Ausverkauft';
     } else if (quickAction === 'waitlist') {
-      proposed.ticket_status = proposed.ticket_status && proposed.ticket_status.toLowerCase().includes('warteliste')
-        ? proposed.ticket_status
-        : 'Warteliste';
+      proposed.ticket_status =
+        proposed.ticket_status && proposed.ticket_status.toLowerCase().includes('warteliste')
+          ? proposed.ticket_status
+          : 'Warteliste';
     } else if (quickAction === 'cancelled') {
       proposed.ticket_status = 'Abgesagt';
     }
@@ -180,75 +222,166 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
 
     const diff = buildEventEditDiff(before, proposed);
     if (diff.length === 0 && quickAction === 'none' && !editorNote) {
-      return jsonResponse(
-        { ok: false, error: 'Es wurden keine Änderungen vorgenommen.' },
-        400,
-        corsHeaders,
-      );
+      return jsonResponse({ ok: false, error: 'Es wurden keine Änderungen vorgenommen.' }, 400, corsHeaders);
     }
 
-    const submissionId = `edit-${Date.now().toString(36)}-${crypto.randomUUID().slice(0, 8)}`;
-    const nowIso = new Date().toISOString();
+    // --- Vertrauen & Stufenplan ---------------------------------------------------------------
+    const submitterEmail = await resolveSubmitterEmail(db, eventId);
+    const trust = await loadTrustDecision(db, context.env, {
+      email: submitterEmail,
+      eventWebsite: before.website,
+    });
+    const rateLimited = await isLiveEditRateLimited(db, context.env, eventId);
+    const plan = planEditApplication({ diff, quickAction, trust, rateLimited });
 
-    const payload: Record<string, unknown> = {
-      ...proposed,
+    const nowIso = new Date().toISOString();
+    const stamp = `${Date.now().toString(36)}-${crypto.randomUUID().slice(0, 8)}`;
+    const basePayload = {
       isEdit: true,
-      publishedEventId: resolved.tokenRow.published_event_id,
-      sourceBrand: resolved.tokenRow.source_brand || 'hannover',
+      publishedEventId: eventId,
+      sourceBrand,
       quickAction,
       editorName,
       editorNote,
-      beforeSnapshot: before,
-      diff,
     };
 
-    await db
-      .prepare(
-        `INSERT INTO submissions (id, status, titel, datum, end_datum, ort, veranstalter, payload_json, submitted_at)
-         VALUES (?, 'pending', ?, ?, ?, ?, ?, ?, ?);`,
-      )
-      .bind(
-        submissionId,
-        proposed.titel,
-        proposed.datum,
-        proposed.endDatum,
-        proposed.ort,
-        proposed.veranstalter,
-        JSON.stringify(payload),
-        nowIso,
-      )
-      .run();
+    let appliedNow = false;
+    let liveSubmissionId = '';
+    let archivedNow = false;
+
+    // 1) Sofort live übernehmen -----------------------------------------------------------------
+    if (plan.live.length > 0 || plan.liveArchive) {
+      const changes = toChangeMap(plan.live);
+      const applied = await applyEventFieldChanges(db, eventId, changes, {
+        statusOverride: plan.liveArchive ? 'archiv' : undefined,
+      });
+      if (!applied.ok) {
+        return jsonResponse(
+          { ok: false, error: applied.error },
+          applied.notFound ? 404 : 400,
+          corsHeaders,
+          'no-store',
+        );
+      }
+      appliedNow = true;
+      archivedNow = plan.liveArchive;
+      liveSubmissionId = `edit-live-${stamp}`;
+      const livePayload = {
+        ...basePayload,
+        autoApplied: true,
+        appliedAt: nowIso,
+        trustReason: trust.reason,
+        trusted: trust.trusted,
+        cancellationPending: plan.cancellationPending,
+        archived: plan.liveArchive,
+        beforeStatus,
+        beforeSnapshot: before,
+        diff: plan.live,
+      };
+      await db
+        .prepare(
+          `INSERT INTO submissions (id, status, titel, datum, end_datum, ort, veranstalter, payload_json, submitted_at, reviewed_at, reviewed_by, review_note, published_event_id)
+           VALUES (?, 'approved', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+        )
+        .bind(
+          liveSubmissionId,
+          applied.row.titel,
+          applied.row.datum,
+          applied.row.end_datum,
+          applied.row.ort,
+          applied.row.veranstalter,
+          JSON.stringify(livePayload),
+          nowIso,
+          nowIso,
+          AUTO_REVIEWER,
+          `Automatisch übernommen (${TRUST_REASON_LABELS[trust.reason]})`,
+          eventId,
+        )
+        .run();
+    }
+
+    // 2) Rest zur Prüfung in die Warteschlange --------------------------------------------------
+    let pendingSubmissionId = '';
+    const needsReviewEntry =
+      plan.review.length > 0 ||
+      plan.reviewArchive ||
+      (!appliedNow && (quickAction !== 'none' || Boolean(editorNote)));
+    if (needsReviewEntry) {
+      // Basis für die Prüfmeldung = Stand nach den bereits live gegangenen Änderungen
+      const liveAfter: Record<EditableEventField, string> = { ...before } as Record<EditableEventField, string>;
+      for (const entry of plan.live) liveAfter[entry.field] = entry.after;
+      const reviewProposed: Record<EditableEventField, string> = { ...liveAfter };
+      for (const entry of plan.review) reviewProposed[entry.field] = entry.after;
+      pendingSubmissionId = `edit-${stamp}`;
+      await db
+        .prepare(
+          `INSERT INTO submissions (id, status, titel, datum, end_datum, ort, veranstalter, payload_json, submitted_at)
+           VALUES (?, 'pending', ?, ?, ?, ?, ?, ?, ?);`,
+        )
+        .bind(
+          pendingSubmissionId,
+          reviewProposed.titel,
+          reviewProposed.datum,
+          reviewProposed.endDatum,
+          reviewProposed.ort,
+          reviewProposed.veranstalter,
+          JSON.stringify({
+            ...reviewProposed,
+            ...basePayload,
+            beforeSnapshot: liveAfter,
+            diff: plan.review,
+          }),
+          nowIso,
+        )
+        .run();
+    }
 
     await db
       .prepare('UPDATE event_edit_tokens SET last_used_at = ? WHERE token_hash = ?;')
       .bind(nowIso, resolved.tokenRow.token_hash)
       .run();
 
-    // Admin-Benachrichtigung (best-effort)
+    // 3) Admin-Benachrichtigung (best-effort) ---------------------------------------------------
     const resendApiKey = String(context.env.RESEND_API_KEY || '').trim();
     const notifyTo = String(context.env.NOTIFY_EMAIL_TO || '').trim();
     const notifyFrom = String(context.env.NOTIFY_EMAIL_FROM || '').trim() || DEFAULT_NOTIFY_FROM;
     let notified = false;
     if (resendApiKey && notifyTo) {
       const actionLabel = QUICK_ACTION_LABELS[quickAction];
-      const diffLines = diff.map((d) => `• ${d.label}: "${d.before || '—'}" → "${d.after || '—'}"`);
+      const fmt = (list: EventDiffEntry[]) =>
+        list.map((d) => `• ${d.label}: "${d.before || '—'}" → "${d.after || '—'}"`);
       const text = [
-        `Änderungsvorschlag für bestehendes Event: ${proposed.titel}`,
+        `Änderung an bestehendem Event: ${proposed.titel}`,
         `Aktion: ${actionLabel}`,
-        `Event-ID: ${resolved.tokenRow.published_event_id}`,
+        `Event-ID: ${eventId}`,
+        `Vertrauen: ${TRUST_REASON_LABELS[trust.reason]}${rateLimited ? ' · Tageslimit für Direkt-Änderungen erreicht' : ''}`,
         ...(editorName ? [`Eingereicht von: ${editorName}`] : []),
         ...(editorNote ? [`Notiz: ${editorNote}`] : []),
         '',
-        ...(diffLines.length > 0 ? ['Änderungen:', ...diffLines] : ['(Keine Feldänderung, nur Aktion/Notiz)']),
-        '',
-        `Direkt prüfen: ${ADMIN_BASE_URL}?tab=submissions`,
+        ...(appliedNow
+          ? [
+              archivedNow ? 'SOFORT LIVE: Event archiviert (Entfernen).' : 'SOFORT LIVE übernommen:',
+              ...fmt(plan.live),
+              ...(plan.cancellationPending ? ['(Absage zunächst als „wird geprüft“ markiert – bitte bestätigen.)'] : []),
+              `Zurücknehmen/Bestätigen: ${ADMIN_BASE_URL}?tab=edits`,
+              '',
+            ]
+          : []),
+        ...(needsReviewEntry
+          ? [
+              'ZUR PRÜFUNG:',
+              ...(plan.review.length > 0 ? fmt(plan.review) : ['(Aktion/Notiz ohne Feldänderung)']),
+              ...(plan.reviewArchive ? ['• Entfernen beantragt'] : []),
+              `Direkt prüfen: ${ADMIN_BASE_URL}?tab=submissions`,
+            ]
+          : []),
       ].join('\n');
 
       notified = await sendResendEmail({
         apiKey: resendApiKey,
         from: notifyFrom,
         to: notifyTo,
-        subject: `Änderungswunsch (${actionLabel}): ${proposed.titel}`,
+        subject: `${appliedNow ? 'Live-Änderung' : 'Änderungswunsch'} (${actionLabel}): ${proposed.titel}`,
         text,
       });
     }
@@ -256,9 +389,16 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
     return jsonResponse(
       {
         ok: true,
-        submissionId,
+        submissionId: pendingSubmissionId || liveSubmissionId,
         quickAction,
         diffCount: diff.length,
+        appliedNow,
+        archivedNow,
+        liveFields: plan.live.map((d) => d.field),
+        reviewFields: plan.review.map((d) => d.field),
+        reviewArchive: plan.reviewArchive,
+        cancellationPending: plan.cancellationPending,
+        trusted: trust.trusted,
         notified,
       },
       201,

@@ -33,6 +33,10 @@ export interface D1Env {
   GEMINI_MODEL_TRANSLATE?: string;
   PUBLIC_EXTRACT_IP_DAILY_LIMIT?: string;
   PUBLIC_EXTRACT_GLOBAL_DAILY_LIMIT?: string;
+  /** Mindestanzahl freigegebener Erst-Meldungen für automatisches Vertrauen (Standard 5). */
+  EDIT_TRUST_MIN_APPROVED?: string;
+  /** Max. direkt live übernommene Änderungen je Event und 24 h (Standard 5). */
+  EDIT_LIVE_LIMIT_PER_DAY?: string;
 }
 
 export interface PagesFunctionContext<TParams extends Record<string, string> = Record<string, string>> {

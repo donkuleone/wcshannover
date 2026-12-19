@@ -30,6 +30,21 @@ Admin (/admin/) & Formulare (/api/submit) & 15 Automations (/api/admin/events)
 | `functions/api/admin/report-email.ts` | `POST /api/admin/report-email { subject, text }` – E-Mail-Berichte aus GitHub Actions (Resend, Bearer `ADMIN_API_TOKEN`; Texte aus `src/lib/reportMail.ts`) |
 | `functions/api/admin/analytics.ts` | `GET /api/admin/analytics?days=30` – Aggregationen für den Admin-Tab `Analytics` (`src/components/AdminAnalytics.tsx`) |
 | `functions/api/health.ts` | `GET /api/health` (`eventCount` + `sync_meta`) |
+| `db/migrations/003_event_edit_tokens.sql` / `005_trusted_senders.sql` | Magic-Edit-Links (`event_edit_tokens`: nur SHA-256-Hash) und Vertrauens-Whitelist (`trusted_senders`: `type` domain\|email, `level` trusted\|blocked, `revoked_at`) |
+| `src/lib/editTokens.ts` / `src/lib/editTrust.ts` | Token-Erzeugung, editierbare Feld-Whitelist, Diff; Stufenlogik A/B/C, Vertrauensbewertung (Whitelist > Mail-Domain = Event-Website > ≥ 5 freigegebene Erst-Meldungen), Domain-Vorschläge |
+| `functions/api/edit-event.ts` | **Öffentlich, token-geschützt** (`X-Edit-Token`): `GET` Event + Vertrauensstatus, `POST` Direkt-Übernahme (Stufe A, B bei Vertrauen) + Prüfmeldung für den Rest |
+| `functions/api/_editApply.ts` | Feldänderungen auf `events` anwenden (Protokoll-Quelle `edit_link`), Vertrauens-Lookup, Tages-Limit (`EDIT_LIVE_LIMIT_PER_DAY`, Standard 5) |
+| `functions/api/admin/edit-tokens.ts` | `POST` `list`/`revoke`/`rotate` je Event |
+| `functions/api/admin/edit-activity.ts` | `GET` Live-Übernahmen (`reviewed_by = auto:edit-link`), `POST` `revert`/`confirm` (Admin-Tab `?tab=edits`) |
+| `functions/api/admin/trusted-senders.ts` | `GET` (optional `?suggest=1`) / `POST` `add`/`revoke` der Vertrauens-Whitelist |
+
+## Magic-Edit-Link – Trust first (Stand 19.12.2026)
+
+* Nach der Freigabe einer Meldung mit Rückmelde-E-Mail enthält die Freigabe-Mail `https://…/melden/#edit=<token>` (32 Byte, nur SHA-256-Hash in D1, Hash-Fragment gegen Referrer-/Log-Leaks).
+* **Stufen:** A (immer live): `ticket_status`, `uhrzeit` · B (live bei Vertrauen): `datum`, `endDatum`, `ort`, `preis`, `beschreibung`, `trainer`, `location_details`, `anmeldung_modus`, `wiederholung`, `inkl_party`, `Entfernen` (→ `status = archiv`) · C (immer Prüfung): `titel`, `kategorie`, `veranstalter`, `website`, `anmeldung`, `hotel_url`, `video_url`. Neue URLs/Domains in Freitext (z. B. `beschreibung`) gehen immer in die Prüfung.
+* **Vertrauen:** Whitelist/Blocklist (`trusted_senders`) > Mail-Domain (kein Freemail) = Domain der Event-Website > ≥ `EDIT_TRUST_MIN_APPROVED` (Standard 5) freigegebene Erst-Meldungen pro E-Mail (Edits zählen nicht, Gmail-Aliase normalisiert). Vertrauen hängt am Token, nicht am Formular (Spoofing-Schutz).
+* **Absagen:** Von nicht vertrauten Absendern sofort live als `Abgesagt (wird geprüft)` (Badge `danger`, JSON-LD `EventCancelled`), im Admin-Tab `Live-Änderungen & Vertrauen` per `Absage bestätigen` oder `Zurücknehmen`.
+* **Sicherheitsnetze:** Info-Mail mit Diff bei jeder Live-Übernahme, Ein-Klick-Revert (`beforeSnapshot`/`diff` in `submissions.payload_json`, `autoApplied = true`), Tageslimit je Event, Token sperren/rotieren, Protokoll-Quelle `edit_link` im Run-Analytics.
 
 ## Sicherheit & Cloudflare Zero Trust
 

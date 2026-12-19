@@ -376,6 +376,11 @@ function translateTicketLabelEn(raw: string): string {
   if (lower === 'warteliste') return 'Waitlist';
   if (lower === 'restplätze' || lower === 'restplaetze') return 'Limited spots';
   if (lower === 'abendkasse') return 'Door tickets';
+  if (/^abgesagt\b/.test(lower)) {
+    return raw
+      .replace(/\bAbgesagt\b/i, 'Cancelled')
+      .replace(/\(wird gepr(?:ü|ue)ft\)/i, '(under review)');
+  }
   return raw
     .replace(/\bWarteliste\b/gi, 'Waitlist')
     .replace(/\bAusverkauft\b/gi, 'Sold out')
@@ -439,7 +444,7 @@ export function classifyTicketStatus(
   }
 
   let tone: TicketStatusTone = 'neutral';
-  if (/(ausverkauft|sold\s*out|ausgebucht|geschlossen|closed)/.test(lower)) {
+  if (/(ausverkauft|sold\s*out|ausgebucht|geschlossen|closed|abgesagt|cancel+ed)/.test(lower)) {
     tone = 'danger';
   } else if (/(warteliste|waitlist|restpl|wenige|fast\s*voll|limited|knapp)/.test(lower)) {
     tone = 'warning';

@@ -195,6 +195,16 @@ describe('travel & enrichment helpers', () => {
       fullLabel: 'Warteliste Follower',
       tone: 'warning',
     });
+    expect(classifyTicketStatus('Abgesagt')).toEqual({
+      label: 'Abgesagt',
+      fullLabel: 'Abgesagt',
+      tone: 'danger',
+    });
+    expect(classifyTicketStatus('Abgesagt (wird geprüft)', undefined, 'en')).toEqual({
+      label: 'Cancelled (under review)',
+      fullLabel: 'Cancelled (under review)',
+      tone: 'danger',
+    });
     expect(classifyTicketStatus('Ausverkauft')).toEqual({
       label: 'Ausverkauft',
       fullLabel: 'Ausverkauft',

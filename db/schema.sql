@@ -192,3 +192,27 @@ CREATE TABLE IF NOT EXISTS dataset_snapshots (
   data TEXT NOT NULL DEFAULT '{}'
 );
 
+
+-- Magic-Edit-Links (Migration 003): nur SHA-256-Hash des Tokens, nie Klartext
+CREATE TABLE IF NOT EXISTS event_edit_tokens (
+  token_hash TEXT PRIMARY KEY,
+  submission_id TEXT NOT NULL DEFAULT '',
+  published_event_id TEXT NOT NULL,
+  source_brand TEXT NOT NULL DEFAULT 'hannover',
+  expires_at TEXT NOT NULL,
+  revoked_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+  last_used_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_event_edit_tokens_event ON event_edit_tokens (published_event_id);
+
+-- Vertrauenswuerdige / gesperrte Absender fuer Direkt-Aenderungen ueber Edit-Links (Migration 005)
+CREATE TABLE IF NOT EXISTS trusted_senders (
+  type TEXT NOT NULL,
+  value TEXT NOT NULL,
+  level TEXT NOT NULL DEFAULT 'trusted',
+  note TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+  revoked_at TEXT,
+  PRIMARY KEY (type, value)
+);

@@ -19,6 +19,16 @@ function resolveEditApiUrl(): string {
   return 'https://sugarpush.dance/api/edit-event';
 }
 
+interface SubmitResult {
+  appliedNow: boolean;
+  archivedNow: boolean;
+  liveFields: string[];
+  reviewFields: string[];
+  reviewArchive: boolean;
+  cancellationPending: boolean;
+  trusted: boolean;
+}
+
 interface EditEventPanelProps {
   token: string;
   locale: Locale;
@@ -37,6 +47,9 @@ export function EditEventPanel({ token, locale }: EditEventPanelProps) {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [trusted, setTrusted] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [result, setResult] = useState<SubmitResult | null>(null);
 
   const dateSectionRef = useRef<HTMLDivElement>(null);
 
@@ -56,7 +69,7 @@ export function EditEventPanel({ token, locale }: EditEventPanelProps) {
           ok?: boolean;
           error?: string;
           event?: EditableEventSnapshot;
-          meta?: { expiresAt?: string };
+          meta?: { expiresAt?: string; trusted?: boolean };
         };
         if (!res.ok || !data.ok || !data.event) {
           throw new Error(
@@ -70,6 +83,7 @@ export function EditEventPanel({ token, locale }: EditEventPanelProps) {
           setOriginal(data.event);
           setForm({ ...data.event });
           setExpiresAt(String(data.meta?.expiresAt || ''));
+          setTrusted(Boolean(data.meta?.trusted));
         }
       })
       .catch((err) => {
@@ -90,7 +104,7 @@ export function EditEventPanel({ token, locale }: EditEventPanelProps) {
     return () => {
       cancelled = true;
     };
-  }, [token, isEn]);
+  }, [token, isEn, reloadKey]);
 
   const applyQuickAction = (action: EditQuickAction) => {
     setSubmitError('');
@@ -155,13 +169,14 @@ export function EditEventPanel({ token, locale }: EditEventPanelProps) {
           changes,
         }),
       });
-      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      const data = (await res.json().catch(() => ({}))) as SubmitResult & { ok?: boolean; error?: string };
       if (!res.ok || !data.ok) {
         throw new Error(
           data.error ||
             (isEn ? 'Could not submit changes.' : 'Änderungen konnten nicht gesendet werden.'),
         );
       }
+      setResult(data);
       setSubmitted(true);
     } catch (err) {
       setSubmitError(
@@ -201,26 +216,62 @@ export function EditEventPanel({ token, locale }: EditEventPanelProps) {
   }
 
   if (submitted) {
+    const appliedNow = Boolean(result?.appliedNow);
+    const hasReview = Boolean(result && (result.reviewFields.length > 0 || result.reviewArchive));
     return (
       <div class="rounded-2xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/80 dark:bg-emerald-950/30 p-6 sm:p-8 space-y-3">
         <div class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
-          {isEn ? 'Change submitted' : 'Änderung eingegangen'}
+          {appliedNow
+            ? isEn
+              ? 'Live now'
+              : 'Sofort live'
+            : isEn
+              ? 'Change submitted'
+              : 'Änderung eingegangen'}
         </div>
         <h2 class="text-xl font-extrabold text-wcsNavy-900 dark:text-white">
-          {isEn ? 'Thanks! We will review your update shortly.' : 'Danke! Wir prüfen deine Änderung zeitnah.'}
+          {appliedNow
+            ? isEn
+              ? 'Thanks! Your update is already live.'
+              : 'Danke! Deine Änderung ist bereits live.'
+            : isEn
+              ? 'Thanks! We will review your update shortly.'
+              : 'Danke! Wir prüfen deine Änderung zeitnah.'}
         </h2>
         <p class="text-sm text-wcsNavy-700 dark:text-slate-300">
-          {quickAction !== 'none'
-            ? `${QUICK_ACTION_LABELS[quickAction]} · `
-            : ''}
-          {isEn
-            ? `${diff.length} field(s) changed. As soon as approved, the event page updates automatically.`
-            : `${diff.length} Feld(er) geändert. Sobald wir die Änderung freigeben, wird die Event-Seite automatisch aktualisiert.`}
+          {quickAction !== 'none' ? `${QUICK_ACTION_LABELS[quickAction]} · ` : ''}
+          {appliedNow
+            ? isEn
+              ? `${result?.liveFields.length || 0} field(s) updated${result?.archivedNow ? ' and the event was removed' : ''}. The event page refreshes within a few minutes.`
+              : `${result?.liveFields.length || 0} Feld(er) aktualisiert${result?.archivedNow ? ', Event entfernt' : ''}. Die Event-Seite aktualisiert sich in wenigen Minuten.`
+            : isEn
+              ? `${diff.length} field(s) changed. As soon as approved, the event page updates automatically.`
+              : `${diff.length} Feld(er) geändert. Sobald wir die Änderung freigeben, wird die Event-Seite automatisch aktualisiert.`}
         </p>
+        {result?.cancellationPending && (
+          <p class="text-xs text-amber-800 dark:text-amber-200">
+            {isEn
+              ? 'The cancellation is shown immediately as "under review" and will be confirmed shortly.'
+              : 'Die Absage wird sofort als „Abgesagt – wird geprüft“ angezeigt und zeitnah von uns bestätigt.'}
+          </p>
+        )}
+        {appliedNow && hasReview && (
+          <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
+            {isEn
+              ? 'Links, title, category and organizer changes are reviewed before they go live.'
+              : 'Links, Titel, Kategorie und Veranstalter-Änderungen werden vor der Veröffentlichung kurz geprüft.'}
+          </p>
+        )}
         <div class="pt-2">
           <button
             type="button"
-            onClick={() => setSubmitted(false)}
+            onClick={() => {
+              setSubmitted(false);
+              setResult(null);
+              setQuickAction('none');
+              setEditorNote('');
+              setReloadKey((k) => k + 1);
+            }}
             class="inline-flex items-center rounded-xl border border-wcsNavy-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2 text-sm font-semibold text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-400 transition-colors"
           >
             {isEn ? 'Edit again' : 'Weitere Änderung einreichen'}
@@ -274,8 +325,8 @@ export function EditEventPanel({ token, locale }: EditEventPanelProps) {
           </h2>
           <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
             {isEn
-              ? 'Tip: Share this link with your organizing team so everyone can keep the event up to date. Changes go through a quick review before going live.'
-              : 'Tipp: Du kannst diesen Link einfach im Orga-Team teilen und ablegen, damit ihr das Event gemeinsam aktuell halten könnt. Änderungen werden kurz geprüft und danach live übernommen.'}
+              ? 'Tip: Share this link with your organizing team so everyone can keep the event up to date. Ticket status and time changes go live immediately; links, title and category are reviewed first.'
+              : 'Tipp: Du kannst diesen Link einfach im Orga-Team teilen und ablegen, damit ihr das Event gemeinsam aktuell halten könnt. Ticket-Status und Uhrzeit gehen sofort live; Links, Titel und Kategorie werden vorab kurz geprüft.'}
             {expiresAt ? ` (${isEn ? 'Valid until' : 'Gültig bis'} ${expiresAt.slice(0, 10)})` : ''}
           </p>
         </div>
@@ -503,8 +554,12 @@ export function EditEventPanel({ token, locale }: EditEventPanelProps) {
         <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
           <span class="text-xs text-wcsNavy-500 dark:text-slate-400">
             {isEn
-              ? 'Changes are reviewed before going live.'
-              : 'Änderungen werden vor der Veröffentlichung kurz geprüft.'}
+              ? trusted
+                ? 'Trusted sender: most changes go live immediately; links, title and category are reviewed.'
+                : 'Ticket status and time go live immediately; other changes are reviewed first.'
+              : trusted
+                ? 'Vertrauenswürdig: Die meisten Änderungen gehen sofort live; Links, Titel und Kategorie werden kurz geprüft.'
+                : 'Ticket-Status und Uhrzeit gehen sofort live; andere Änderungen werden vorab kurz geprüft.'}
           </span>
           <button
             type="submit"

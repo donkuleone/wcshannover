@@ -392,7 +392,9 @@ export function buildSingleDanceEventJsonLd(
     name: ev.titel,
     startDate: buildEventStartDateIso(ev.datum, ev.uhrzeit),
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-    eventStatus: 'https://schema.org/EventScheduled',
+    eventStatus: /abgesagt|cancel+ed/i.test(String(ev.ticketStatus ?? ''))
+      ? 'https://schema.org/EventCancelled'
+      : 'https://schema.org/EventScheduled',
     inLanguage: locale === 'en' ? 'en-GB' : 'de-DE',
     image: [brand.seo.defaultOgImage],
     url: canonicalEventUrl,
@@ -535,7 +537,9 @@ export function buildSingleEventDetailJsonLd(
     image: [brand.seo.defaultOgImage],
     inLanguage: locale === 'en' ? 'en-GB' : 'de-DE',
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-    eventStatus: 'https://schema.org/EventScheduled',
+    eventStatus: /abgesagt|cancel+ed/i.test(String(ev.ticketStatus ?? ''))
+      ? 'https://schema.org/EventCancelled'
+      : 'https://schema.org/EventScheduled',
     location,
   };
   if (ev.veranstalter) {

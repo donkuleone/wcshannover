@@ -571,10 +571,26 @@ function applyBrandHtmlTransform(): Plugin {
           `<script type="application/ld+json">\n    ${sugarPushJsonLd}\n    </script>`,
         );
       } else {
+        const eventsIndex = path.resolve(process.cwd(), 'events/index.html');
+        const enEventsIndex = path.resolve(process.cwd(), 'en/events/index.html');
         next = next
           .replace(/West Coast Swing Hannover &amp; Region/g, ACTIVE_BRAND.title)
           .replace(/West Coast Swing Hannover & Region/g, ACTIVE_BRAND.title)
           .replace(/\|\s*WCS Hannover\b/g, `| ${ACTIVE_BRAND.title}`);
+        if (resolvedFile === eventsIndex) {
+          next = next
+            .replace(
+              /in Hannover, Region, Deutschland &amp; Europa/g,
+              'in Europa &amp; weltweit',
+            )
+            .replace(/in Hannover, Deutschland und Europa/g, 'in Europa und weltweit')
+            .replace(
+              /West Coast Swing Events &amp; Termine Hannover, Deutschland &amp; Europa/g,
+              'Sugar Push – West Coast Swing Events &amp; Socials in Europa &amp; weltweit',
+            );
+        } else if (resolvedFile === enEventsIndex) {
+          next = next.replace(/in Hannover, Germany, and across Europe/g, 'across Europe and beyond');
+        }
       }
 
       next = next.replace(/learn global\. share local\./g, getLocalizedClaim(isEn ? 'en' : 'de'));

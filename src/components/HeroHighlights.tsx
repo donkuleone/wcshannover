@@ -408,7 +408,7 @@ function DetailCard({
             {ev.beschreibung}
           </p>
           {(isDescTruncated || descExpanded) && (
-            <div class="shrink-0">
+            <div class={`shrink-0 ${descExpanded ? '' : 'mt-auto pt-0.5'}`}>
               <button
                 type="button"
                 data-hero-desc-toggle="true"

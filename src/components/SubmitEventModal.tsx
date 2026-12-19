@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import {
+  clearSubmitDeepLink,
   FORM_LIMITS,
+  parseSubmitDeepLink,
   postToWebApp,
   sanitizeMultiLine,
   sanitizeSingleLine,
+  type SubmitModalMode,
 } from '../lib/forms.ts';
 import { normalizeKey } from '../lib/geo.ts';
 import { getCurrentLocale, t, type TranslationKey } from '../lib/i18n.ts';
@@ -14,7 +17,7 @@ interface SubmitEventModalProps {
   onClose: () => void;
 }
 
-type SubmitMode = 'choose' | 'social' | 'kurs' | 'workshop' | 'detailed' | 'link';
+type SubmitMode = SubmitModalMode;
 
 const CITY_PRESETS = [
   { key: 'hannover', label: 'Hannover' },
@@ -89,12 +92,28 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
 
+  const handleClose = () => {
+    clearSubmitDeepLink();
+    onClose();
+  };
+
   useEffect(() => {
     if (!open) return;
-    setMode('choose');
+    const initialMode =
+      typeof window !== 'undefined'
+        ? parseSubmitDeepLink(window.location.search, window.location.hash).mode
+        : 'choose';
+    setMode(initialMode);
+    if (initialMode === 'social') {
+      setLevel('party');
+    } else if (initialMode === 'kurs') {
+      setLevel('kurs');
+    } else if (initialMode === 'workshop') {
+      setLevel('workshop');
+    }
     setFeedback(null);
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') handleClose();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -413,7 +432,7 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
       aria-modal="true"
       aria-labelledby="submit-modal-title"
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget) handleClose();
       }}
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm"
     >
@@ -442,7 +461,7 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleClose}
             aria-label={t('common.close', locale)}
             class="p-2 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-500 hover:text-wcsNavy-900 dark:hover:text-white cursor-pointer"
           >

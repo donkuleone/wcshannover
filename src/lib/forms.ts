@@ -99,3 +99,64 @@ export async function postToWebApp(payload: Record<string, unknown>): Promise<We
   }
   return data;
 }
+
+export type SubmitModalMode = 'choose' | 'social' | 'kurs' | 'workshop' | 'detailed' | 'link';
+
+const SUBMIT_MODE_ALIASES: Record<string, Exclude<SubmitModalMode, 'choose'>> = {
+  link: 'link',
+  url: 'link',
+  social: 'social',
+  party: 'social',
+  kurs: 'kurs',
+  class: 'kurs',
+  workshop: 'workshop',
+  festival: 'workshop',
+  detailed: 'detailed',
+  full: 'detailed',
+  ausfuehrlich: 'detailed',
+  sonstiges: 'detailed',
+};
+
+function resolveSubmitMode(raw: string | null): SubmitModalMode {
+  const key = String(raw ?? '').trim().toLowerCase();
+  return SUBMIT_MODE_ALIASES[key] || 'choose';
+}
+
+export function parseSubmitDeepLink(
+  search: string,
+  hash = '',
+): { open: boolean; mode: SubmitModalMode } {
+  const params = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);
+  if (params.has('melden')) {
+    return { open: true, mode: resolveSubmitMode(params.get('melden')) };
+  }
+  if (params.has('submit')) {
+    return { open: true, mode: resolveSubmitMode(params.get('submit')) };
+  }
+
+  const normalizedHash = hash.replace(/^#/, '').trim();
+  if (normalizedHash) {
+    const [rawKey, rawValue = ''] = normalizedHash.split('=');
+    const key = rawKey.toLowerCase();
+    if (key === 'melden' || key === 'submit') {
+      return { open: true, mode: resolveSubmitMode(rawValue) };
+    }
+  }
+
+  return { open: false, mode: 'choose' };
+}
+
+export function clearSubmitDeepLink(): void {
+  if (typeof window === 'undefined') return;
+  const parsed = parseSubmitDeepLink(window.location.search, window.location.hash);
+  if (!parsed.open) return;
+
+  const url = new URL(window.location.href);
+  url.searchParams.delete('melden');
+  url.searchParams.delete('submit');
+  const hashKey = url.hash.replace(/^#/, '').split('=')[0].trim().toLowerCase();
+  if (hashKey === 'melden' || hashKey === 'submit') {
+    url.hash = '';
+  }
+  window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+}

@@ -3,6 +3,7 @@ import codeGs from '../../Code.gs?raw';
 import {
   FORM_LIMITS,
   MAX_FORM_PAYLOAD_BYTES,
+  parseSubmitDeepLink,
   postToWebApp,
   sanitizeMultiLine,
   sanitizeSingleLine,
@@ -47,5 +48,21 @@ describe('Formular-Limits & Sanitization (forms.ts)', () => {
     expect(codeGs).toContain(`waNote: ${FORM_LIMITS.waNote}`);
     expect(codeGs).toContain(`contactMessage: ${FORM_LIMITS.contactMessage}`);
     expect(codeGs).toContain(`MAX_PUBLIC_POST_CHARS = ${MAX_FORM_PAYLOAD_BYTES}`);
+  });
+
+  it('parst Deep-Links für Veranstaltung melden inkl. Unteroptionen', () => {
+    expect(parseSubmitDeepLink('', '')).toEqual({ open: false, mode: 'choose' });
+    expect(parseSubmitDeepLink('?melden', '')).toEqual({ open: true, mode: 'choose' });
+    expect(parseSubmitDeepLink('?submit', '')).toEqual({ open: true, mode: 'choose' });
+    expect(parseSubmitDeepLink('?melden=link', '')).toEqual({ open: true, mode: 'link' });
+    expect(parseSubmitDeepLink('?melden=social', '')).toEqual({ open: true, mode: 'social' });
+    expect(parseSubmitDeepLink('?submit=party', '')).toEqual({ open: true, mode: 'social' });
+    expect(parseSubmitDeepLink('?melden=kurs', '')).toEqual({ open: true, mode: 'kurs' });
+    expect(parseSubmitDeepLink('?submit=class', '')).toEqual({ open: true, mode: 'kurs' });
+    expect(parseSubmitDeepLink('?melden=workshop', '')).toEqual({ open: true, mode: 'workshop' });
+    expect(parseSubmitDeepLink('?melden=festival', '')).toEqual({ open: true, mode: 'workshop' });
+    expect(parseSubmitDeepLink('?melden=detailed', '')).toEqual({ open: true, mode: 'detailed' });
+    expect(parseSubmitDeepLink('', '#melden=social')).toEqual({ open: true, mode: 'social' });
+    expect(parseSubmitDeepLink('?melden=unknown', '')).toEqual({ open: true, mode: 'choose' });
   });
 });

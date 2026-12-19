@@ -9,6 +9,7 @@ import {
 } from '../lib/i18n';
 import type { ThemeMode } from '../lib/theme';
 import { trackUmamiEvent } from '../lib/analytics';
+import { parseSubmitDeepLink } from '../lib/forms';
 import { LanguageBanner, markLanguageBannerDismissed } from './LanguageBanner';
 import { WcsLogo } from './WcsLogo';
 
@@ -58,6 +59,13 @@ export function Header({
       logoFlashTimerRef.current = null;
     }, 280);
   };
+
+  useEffect(() => {
+    if (!onOpenSubmitModal || typeof window === 'undefined') return;
+    if (parseSubmitDeepLink(window.location.search, window.location.hash).open) {
+      onOpenSubmitModal();
+    }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     return () => {

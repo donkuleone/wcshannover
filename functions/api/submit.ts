@@ -115,7 +115,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         const mail = buildEventSubmissionEmail(validated.data);
         notified = await sendResendEmail({
           apiKey: resendApiKey,
-          from: notifyFrom,
+          from: mail.from || notifyFrom,
           to: notifyTo,
           subject: mail.subject,
           text: mail.text,

@@ -28,6 +28,7 @@ describe('Cloudflare D1 email notifications', () => {
         beschreibung: 'Tolle Party.',
       },
     });
+    expect(mail.from).toBe('WCS Hannover <noreply@sugarpush.dance>');
     expect(mail.subject).toBe('Neue WCS-Event-Meldung: Hannover Social (2027-01-15)');
     expect(mail.reviewUrl).toBe('https://sugarpush.dance/admin/?tab=submissions');
     expect(mail.text).toContain('Meldeart: Regelmäßiger Kurs');
@@ -36,6 +37,17 @@ describe('Cloudflare D1 email notifications', () => {
     expect(mail.text).toContain('Wiederholung: Dienstags');
     expect(mail.text).toContain(mail.reviewUrl);
     expect(mail.text).toContain('sub-123');
+
+    const spMail = buildEventSubmissionEmail({
+      id: 'sub-124',
+      titel: 'Berlin Social',
+      datum: '2027-02-01',
+      endDatum: '',
+      ort: 'Berlin',
+      veranstalter: 'WCS Berlin',
+      payload: { sourceBrand: 'sugarpush' },
+    });
+    expect(spMail.from).toBe('Sugar Push <noreply@sugarpush.dance>');
   });
 
   it('builds brand-aware approved and rejected submitter decision emails', () => {
@@ -89,13 +101,13 @@ describe('Cloudflare D1 email notifications', () => {
           to: 'user@example.com',
           subject: 'Test',
           text: 'Body',
-          replyTo: 'rolf.kulemann@gmail.com',
+          replyTo: 'reply@example.com',
         },
         okFetch,
       ),
     ).toBe(true);
     const callBody = JSON.parse(String((okFetch as unknown as ReturnType<typeof vi.fn>).mock.calls[0][1].body));
-    expect(callBody.reply_to).toBe('rolf.kulemann@gmail.com');
+    expect(callBody.reply_to).toBe('reply@example.com');
 
     const failFetch = vi.fn(async () => new Response('error', { status: 500 })) as unknown as typeof fetch;
     expect(

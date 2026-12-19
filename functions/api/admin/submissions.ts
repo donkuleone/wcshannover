@@ -10,7 +10,6 @@ import {
   validateSubmissionAction,
 } from '../../../src/lib/d1Admin.ts';
 import {
-  DEFAULT_REPLY_TO,
   buildSubmissionDecisionEmail,
   resolveBrandMailMeta,
   sendResendEmail,
@@ -98,7 +97,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
   }
 
   const resendApiKey = String(context.env.RESEND_API_KEY || '').trim();
-  const notifyReplyTo = String(context.env.NOTIFY_EMAIL_REPLY_TO || '').trim() || DEFAULT_REPLY_TO;
+  const notifyReplyTo = String(context.env.NOTIFY_EMAIL_REPLY_TO || '').trim();
 
   try {
     const existingRow = await db

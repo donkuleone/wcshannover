@@ -7,7 +7,6 @@ import type { NormalizedEventSubmission, NormalizedWhatsappRequest } from './d1S
 export const ADMIN_BASE_URL = 'https://sugarpush.dance/admin/';
 export const DEFAULT_NOTIFY_FROM = 'Sugar Push <noreply@sugarpush.dance>';
 export const DEFAULT_NOTIFY_ADDRESS = 'noreply@sugarpush.dance';
-export const DEFAULT_REPLY_TO = 'rolf.kulemann@gmail.com';
 
 export interface BrandMailMeta {
   brand: 'hannover' | 'sugarpush';
@@ -35,6 +34,7 @@ export function resolveBrandMailMeta(sourceBrand?: unknown): BrandMailMeta {
 }
 
 export interface NotificationEmail {
+  from?: string;
   subject: string;
   text: string;
   reviewUrl: string;
@@ -91,6 +91,7 @@ export function buildEventSubmissionEmail(data: NormalizedEventSubmission): Noti
   ];
 
   return {
+    from: brandMeta.from,
     subject,
     text: lines.join('\n'),
     reviewUrl,

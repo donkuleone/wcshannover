@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-19T14:19:48.905Z",
-  "count": 539,
+  "generatedAt": "2026-12-19T21:34:06.273Z",
+  "count": 541,
   "translations": {
     "at-social-linz-dancingworld-20270130": {
       "beschreibung": "Open West Coast Swing social evening at Tanzschule Dancing World in Linz-Urfahr for all levels. Enjoy social dancing and practice to current WCS music on the spacious dance floor with a well-maintained bar area and seating – drop-ins are warmly welcome. The venue in Linz-Urfahr is easily reachable by public transit via tram/bus towards Dornach as well as by car.",
@@ -2063,12 +2063,12 @@
       "beschreibung": "Guided WCS practice and social evening hosted by West Coast Swing Luxembourg a.s.b.l. (WCSLux) in English and French. Following this session at Altrimenti, further Thursday dates will take place in 2027 on 21.01., 11.03., 29.04., and 03.06.2027 at Youth Hostel Luxembourg City. Public transit: buses and trams are free of charge throughout Luxembourg; Parking Monterey is located approx. 100 m away."
     },
     "nl-social-amsterdam-ams2dance-20261227": {
-      "beschreibung": "Festive afternoon social dancing party by Ams2dance in Amsterdam between Christmas and New Year. Four hours of relaxed West Coast Swing dancing for all levels with no partner required, open to drop-in guests outside of regular classes. Dance studio Baila Bel Air is located on Anthony Fokkerweg in southern Amsterdam and is easily accessible.",
-      "preis": "See organizer website"
+      "beschreibung": "Festive afternoon social dancing party by Ams2dance in Amsterdam between Christmas and New Year. Four hours of relaxed West Coast Swing dancing for all levels with no partner required, open via drop-in also to guests outside of regular classes. The dance school Baila Bel Air is located on Anthony Fokkerweg in the south of Amsterdam and is easily accessible.",
+      "preis": "Early Bird €10 (until 20 Dec 2026), €15 thereafter"
     },
     "nl-social-amsterdam-ams2dance-20270117": {
-      "beschreibung": "Anniversary social celebrating two years of Ams2dance and Kristina's 35th birthday in Amsterdam. Prior to the four-hour social dancing party, an accompanying workshop takes place from 12:00 to 14:00. The social is open to all Westies and can be attended drop-in without a fixed dance partner or prior class registration.",
-      "preis": "See organizer website"
+      "beschreibung": "Anniversary social celebrating two years of Ams2dance and Kristina's 35th birthday in Amsterdam. Before the four-hour social dancing party, an accompanying workshop takes place from 12:00 to 14:00. The social is open to all Westies and can be attended via drop-in without a fixed dance partner or prior course registration.",
+      "preis": "€10"
     },
     "nl-social-amsterdam-ams2dance-20270131": {
       "beschreibung": "Open Sunday afternoon party by Ams2dance at Baila Bel Air in Amsterdam with four continuous hours of West Coast Swing. Beginner bootcamps run beforehand starting at 12:00, allowing experienced dancers and newcomers to share the floor together from 14:00 onward. Drop-ins without a partner and without an active course booking are warmly welcome.",
@@ -2110,6 +2110,10 @@
       "beschreibung": "Weekly extended West Coast Swing social night by Westie Dance Camp at Kunsthuis Houten near Utrecht: After evening classes, the floor opens for three and a half hours of open social dancing until 1:00 AM. Large parking lot directly behind the building and direct Sprinter train connection from Utrecht Centraal to Houten station.",
       "preis": "€10 (Social)"
     },
+    "nl-social-joure-sicora-20270213": {
+      "beschreibung": "Valentine's dance party by Dansstudio Sicora in Joure, Friesland, featuring a dedicated room for West Coast Swing, Solo Dance/Modern Line, and Latin, while Salsa, Bachata, and Kizomba run in the second room. Following a short introductory workshop by SalseroMboka, the party starts around 21:00 and goes until 01:00. Party- en Zalencentrum ’t Haske is easily accessible between the A6 and A7, with free parking right at the door.",
+      "preis": "€10 until 12 Feb 2027, €12.50 thereafter"
+    },
     "nl-social-leeuwarden-sicora-20261227": {
       "beschreibung": "Relaxed Sunday afternoon matinee by Dansstudio Sicora in Leeuwarden focused on West Coast Swing, solo dance, and modern line. Three hours of casual social dancing between the holidays at the K&B Business Center, open to guests and members alike with no partner required.",
       "preis": "5 € (3.50 € for members)"
@@ -2121,6 +2125,10 @@
     "nl-social-leeuwarden-sicora-20270130": {
       "beschreibung": "Second January edition of the Social Dance Night by Dansstudio Sicora at K&B Business Center in Leeuwarden. Four and a half hours of social dancing featuring West Coast Swing, solo dance, and modern line in a friendly Frisian community atmosphere. Guests and solo dancers are warmly welcome without a fixed dance partner.",
       "preis": "€7.50 (€5 members)"
+    },
+    "nl-social-middelrode-moerkoal-20261222": {
+      "beschreibung": "Relaxed West Coast Swing social evening on the two Tuesdays of the Christmas holidays at Dorpshuis De Moerkoal in Middelrode, south of ’s-Hertogenbosch. Three hours of social dancing in a friendly atmosphere with WCS music via playlist; no registration or advance tickets required, just drop by and dance.",
+      "preis": "max. €5"
     },
     "nl-social-nijmegen-tipica-20261219": {
       "beschreibung": "Festive Gala edition of the Let's Dance series at Dansschool Tipica in Nijmegen featuring four hours of West Coast Swing social dancing. The easily accessible dance school near the German border is a popular gathering spot for dancers from Gelderland and the Lower Rhine region. No partner required to attend.",
@@ -2139,8 +2147,8 @@
       "preis": "See organizer website"
     },
     "nl-social-veghel-vandeburgt-20270108": {
-      "beschreibung": "Open Friday night WCS social at Dans & Zalencentrum Van de Burgt in Veghel (North Brabant) between Eindhoven and 's-Hertogenbosch. Three hours of relaxed social dancing to kick off the weekend for all levels with no pre-registration needed; tickets are available directly at the door on site.",
-      "preis": "At the door"
+      "beschreibung": "Open Friday evening WCS social at Dans & Zalencentrum Van de Burgt in Veghel (North Brabant) between Eindhoven and 's-Hertogenbosch. Three hours of relaxed social dancing to kick off the weekend for all levels with no advance registration; tickets are available directly at the door on site.",
+      "preis": "€9 (incl. water for the whole evening)"
     },
     "nl-social-winssen-djjohn-20270102": {
       "beschreibung": "New Year's theme party hosted by WCS DJ John (DJ Little John) at the De Arend community center in Winssen, west of Nijmegen. Four and a half hours of West Coast Swing focusing exclusively on the best beats of the 90s. Advance tickets are available via WeTicket; no fixed partner needed to attend.",

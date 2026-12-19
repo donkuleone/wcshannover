@@ -10,7 +10,7 @@ import {
   type SubmitModalMode,
 } from '../lib/forms.ts';
 import { normalizeKey } from '../lib/geo.ts';
-import { getCurrentLocale, t, type TranslationKey } from '../lib/i18n.ts';
+import { getCurrentLocale, getLocalizedRoute, t, type TranslationKey } from '../lib/i18n.ts';
 
 interface SubmitEventModalProps {
   open: boolean;
@@ -92,10 +92,30 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
   const [description, setDescription] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+  const [linkCopied, setLinkCopied] = useState(false);
 
   const handleClose = () => {
     clearSubmitDeepLink();
     onClose?.();
+  };
+
+  const getShareUrl = (targetMode: SubmitMode) => {
+    if (typeof window === 'undefined') return '';
+    const basePath = getLocalizedRoute('melden', locale);
+    const query = targetMode === 'choose' ? '' : `?mode=${encodeURIComponent(targetMode)}`;
+    return `${window.location.origin}${basePath}${query}`;
+  };
+
+  const handleCopyLink = async () => {
+    const shareUrl = getShareUrl(mode);
+    if (!shareUrl) return;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setLinkCopied(true);
+      window.setTimeout(() => setLinkCopied(false), 2000);
+    } catch {
+      window.prompt(t('submit.copyLink', locale), shareUrl);
+    }
   };
 
   useEffect(() => {
@@ -129,6 +149,15 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
   const selectMode = (nextMode: SubmitMode) => {
     setMode(nextMode);
     setFeedback(null);
+    if (inline && typeof window !== 'undefined') {
+      const nextUrl = new URL(window.location.href);
+      if (nextMode === 'choose') {
+        nextUrl.searchParams.delete('mode');
+      } else {
+        nextUrl.searchParams.set('mode', nextMode);
+      }
+      window.history.replaceState(null, '', `${nextUrl.pathname}${nextUrl.search}${nextUrl.hash}`);
+    }
     if (nextMode === 'social') {
       setLevel('party');
     } else if (nextMode === 'kurs') {
@@ -475,16 +504,29 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
                 : t('submit.subtitle', locale)}
             </p>
           </div>
-          {!inline && (
+          <div class="flex items-center gap-2 shrink-0">
             <button
               type="button"
-              onClick={handleClose}
-              aria-label={t('common.close', locale)}
-              class="p-2 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-500 hover:text-wcsNavy-900 dark:hover:text-white cursor-pointer"
+              onClick={handleCopyLink}
+              class={`px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
+                linkCopied
+                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-400/40'
+                  : 'bg-wcsNavy-100/80 dark:bg-wcsNavy-900 text-wcsNavy-600 dark:text-slate-300 border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-400 hover:text-wcsPink-600 dark:hover:text-wcsPink-400'
+              }`}
             >
-              ✕
+              {t(linkCopied ? 'submit.linkCopied' : 'submit.copyLink', locale)}
             </button>
-          )}
+            {!inline && (
+              <button
+                type="button"
+                onClick={handleClose}
+                aria-label={t('common.close', locale)}
+                class="p-2 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-500 hover:text-wcsNavy-900 dark:hover:text-white cursor-pointer"
+              >
+                ✕
+              </button>
+            )}
+          </div>
         </div>
 
         {mode === 'choose' && (

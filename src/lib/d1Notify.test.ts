@@ -15,6 +15,10 @@ describe('Cloudflare D1 email notifications', () => {
       ort: 'Tanzschule Hannover',
       veranstalter: 'WCS Hannover',
       payload: {
+        mode: 'kurs',
+        kategorie: 'kurs',
+        uhrzeit: '19:30 Uhr',
+        wiederholung: 'Dienstags',
         website: 'https://example.org',
         anmeldung: 'https://example.org/anmeldung',
         beschreibung: 'Tolle Party.',
@@ -22,6 +26,8 @@ describe('Cloudflare D1 email notifications', () => {
     });
     expect(mail.subject).toBe('Neue WCS-Event-Meldung: Hannover Social (2027-01-15)');
     expect(mail.reviewUrl).toBe('https://sugarpush.dance/admin/?tab=submissions');
+    expect(mail.text).toContain('Meldeart: Regelmäßiger Kurs');
+    expect(mail.text).toContain('Wiederholung: Dienstags');
     expect(mail.text).toContain(mail.reviewUrl);
     expect(mail.text).toContain('sub-123');
   });

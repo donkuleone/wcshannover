@@ -7,12 +7,14 @@ import {
   sanitizeSingleLine,
 } from '../lib/forms.ts';
 import { normalizeKey } from '../lib/geo.ts';
-import { getCurrentLocale, t } from '../lib/i18n.ts';
+import { getCurrentLocale, t, type TranslationKey } from '../lib/i18n.ts';
 
 interface SubmitEventModalProps {
   open: boolean;
   onClose: () => void;
 }
+
+type SubmitMode = 'choose' | 'social' | 'kurs' | 'workshop' | 'detailed' | 'link';
 
 const CITY_PRESETS = [
   { key: 'hannover', label: 'Hannover' },
@@ -32,16 +34,45 @@ const CITY_PRESETS = [
   { key: 'sonstige', label: 'Sonstige Stadt...' },
 ] as const;
 
+const WEEKDAY_PRESETS: Array<{ value: string; labelKey: TranslationKey }> = [
+  { value: 'Montags', labelKey: 'submit.weekday.mon' },
+  { value: 'Dienstags', labelKey: 'submit.weekday.tue' },
+  { value: 'Mittwochs', labelKey: 'submit.weekday.wed' },
+  { value: 'Donnerstags', labelKey: 'submit.weekday.thu' },
+  { value: 'Freitags', labelKey: 'submit.weekday.fri' },
+  { value: 'Samstags', labelKey: 'submit.weekday.sat' },
+  { value: 'Sonntags', labelKey: 'submit.weekday.sun' },
+];
+
+const REGISTRATION_MODE_OPTIONS: Array<{ value: string; labelKey: TranslationKey }> = [
+  { value: '', labelKey: 'submit.regMode.none' },
+  { value: 'Ohne Partner möglich', labelKey: 'submit.regMode.soloOk' },
+  { value: 'Paarweise Anmeldung', labelKey: 'submit.regMode.couple' },
+  { value: 'Solo & Paar', labelKey: 'submit.regMode.both' },
+];
+
+const INPUT_CLASS =
+  'w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700';
+
 /**
- * Modal „Veranstaltung oder Kurs melden“.
+ * Modal „Veranstaltung oder Kurs melden“ mit 2×2-Einstiegsweiche:
+ * - Social / Party (Schnellmeldung)
+ * - Regelmäßiger Kurs (Wochentag, befristet oder fortlaufend)
+ * - Workshop / Festival (ein- oder mehrtägig)
+ * - Ausführlich / Sonstiges (alle Felder, z. B. ohne eigene Website)
+ * - Dezenter Einzeiler: Nur einen Link teilen
  * Bewusst KEINE WSDC-Auswahl (gemäß GEMINI.md Tabu #11).
  */
 export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
   const locale = getCurrentLocale();
+  const [mode, setMode] = useState<SubmitMode>('choose');
   const [title, setTitle] = useState('');
   const [club, setClub] = useState('');
   const [level, setLevel] = useState('party');
   const [schedule, setSchedule] = useState('');
+  const [recurrence, setRecurrence] = useState('Dienstags');
+  const [customRecurrence, setCustomRecurrence] = useState('');
+  const [ongoing, setOngoing] = useState(true);
   const [date, setDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [city, setCity] = useState('hannover');
@@ -49,6 +80,8 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
   const [location, setLocation] = useState('');
   const [price, setPrice] = useState('');
   const [trainers, setTrainers] = useState('');
+  const [registrationMode, setRegistrationMode] = useState('');
+  const [openParty, setOpenParty] = useState(false);
   const [website, setWebsite] = useState('');
   const [registration, setRegistration] = useState('');
   const [url, setUrl] = useState('');
@@ -58,6 +91,8 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
 
   useEffect(() => {
     if (!open) return;
+    setMode('choose');
+    setFeedback(null);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
@@ -68,15 +103,54 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
   if (!open) return null;
 
   const isCustomCity = city === 'sonstige';
+  const isCustomRecurrence = recurrence === 'custom';
+
+  const selectMode = (nextMode: SubmitMode) => {
+    setMode(nextMode);
+    setFeedback(null);
+    if (nextMode === 'social') {
+      setLevel('party');
+    } else if (nextMode === 'kurs') {
+      setLevel('kurs');
+    } else if (nextMode === 'workshop') {
+      if (level !== 'workshop' && level !== 'festival') setLevel('workshop');
+    }
+  };
+
+  const resetFields = () => {
+    setTitle('');
+    setClub('');
+    setSchedule('');
+    setCustomRecurrence('');
+    setOngoing(true);
+    setDate('');
+    setEndDate('');
+    setCustomCity('');
+    setLocation('');
+    setPrice('');
+    setTrainers('');
+    setRegistrationMode('');
+    setOpenParty(false);
+    setWebsite('');
+    setRegistration('');
+    setUrl('');
+    setDescription('');
+  };
 
   const handleSubmit = async (e: Event) => {
     e.preventDefault();
+    if (mode === 'choose') return;
+
     const cleanTitle = sanitizeSingleLine(title, FORM_LIMITS.eventTitle);
     const cleanClub = sanitizeSingleLine(club, FORM_LIMITS.eventClub);
     const cleanSchedule = sanitizeSingleLine(schedule, FORM_LIMITS.eventSchedule);
     const cleanCustomCity = sanitizeSingleLine(customCity, FORM_LIMITS.eventCity);
-    if (!cleanTitle || !cleanClub || !cleanSchedule) return;
-    if (isCustomCity && !cleanCustomCity) return;
+    const cleanLocation = sanitizeSingleLine(location, FORM_LIMITS.eventLocation);
+    const cleanUrl = sanitizeSingleLine(url, FORM_LIMITS.eventUrl);
+    const cleanRecurrence =
+      mode === 'kurs'
+        ? sanitizeSingleLine(isCustomRecurrence ? customRecurrence : recurrence, 80)
+        : '';
 
     const effectiveCityKey = isCustomCity
       ? (normalizeKey(cleanCustomCity) || 'sonstige').slice(0, FORM_LIMITS.eventCity)
@@ -84,44 +158,71 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
     const presetLabel = CITY_PRESETS.find((c) => c.key === city)?.label || 'Hannover';
     const regionLabel = isCustomCity ? cleanCustomCity : presetLabel;
 
+    if (mode !== 'link' && isCustomCity && !cleanCustomCity) return;
+
+    if (mode === 'social') {
+      if (!date || !cleanSchedule || !cleanLocation) return;
+    } else if (mode === 'kurs') {
+      if (!cleanTitle || !cleanClub || !cleanRecurrence || !cleanSchedule || !cleanLocation) return;
+    } else if (mode === 'workshop') {
+      if (!cleanTitle || !cleanClub || !date || !cleanSchedule || !cleanLocation) return;
+    } else if (mode === 'detailed') {
+      if (!cleanTitle || !cleanClub || !cleanSchedule) return;
+    } else if (mode === 'link') {
+      if (!cleanUrl) return;
+    }
+
+    const resolvedCategory =
+      mode === 'social' ? 'party' : mode === 'kurs' ? 'kurs' : mode === 'link' ? 'sonstiges' : level;
+
+    const payload: Record<string, unknown> = {
+      mode,
+      title: cleanTitle,
+      club: cleanClub,
+      level: resolvedCategory,
+      kategorie: resolvedCategory,
+      date: mode === 'link' ? '' : date,
+      endDate:
+        mode !== 'link' &&
+        !(mode === 'kurs' && ongoing) &&
+        mode !== 'social' &&
+        date &&
+        endDate &&
+        endDate > date
+          ? endDate
+          : '',
+      schedule: mode === 'link' ? '' : cleanSchedule,
+      ...(cleanRecurrence ? { recurrence: cleanRecurrence } : {}),
+      city: mode === 'link' ? '' : effectiveCityKey,
+      regionLabel: mode === 'link' ? '' : regionLabel,
+      location: mode === 'link' ? '' : cleanLocation,
+      price: mode === 'social' || mode === 'link' ? '' : sanitizeSingleLine(price, FORM_LIMITS.eventPrice),
+      trainers:
+        mode === 'social' || mode === 'link' ? '' : sanitizeSingleLine(trainers, FORM_LIMITS.eventTrainers),
+      ...(registrationMode && (mode === 'workshop' || mode === 'detailed')
+        ? { anmeldungModus: registrationMode }
+        : {}),
+      ...(openParty && mode === 'workshop' ? { inklParty: 'offen' } : {}),
+      website:
+        mode === 'social' || mode === 'link' ? '' : sanitizeSingleLine(website, FORM_LIMITS.eventUrl),
+      registration:
+        mode === 'social' || mode === 'link'
+          ? ''
+          : sanitizeSingleLine(registration, FORM_LIMITS.eventUrl),
+      url: mode === 'workshop' || mode === 'kurs' || mode === 'social' ? '' : cleanUrl,
+      description: sanitizeMultiLine(description, FORM_LIMITS.eventDescription),
+    };
+
     setSubmitting(true);
     setFeedback(null);
     try {
-      await postToWebApp({
-        title: cleanTitle,
-        club: cleanClub,
-        level,
-        date,
-        endDate: date && endDate && endDate > date ? endDate : '',
-        schedule: cleanSchedule,
-        city: effectiveCityKey,
-        regionLabel,
-        location: sanitizeSingleLine(location, FORM_LIMITS.eventLocation),
-        price: sanitizeSingleLine(price, FORM_LIMITS.eventPrice),
-        trainers: sanitizeSingleLine(trainers, FORM_LIMITS.eventTrainers),
-        website: sanitizeSingleLine(website, FORM_LIMITS.eventUrl),
-        registration: sanitizeSingleLine(registration, FORM_LIMITS.eventUrl),
-        url: sanitizeSingleLine(url, FORM_LIMITS.eventUrl),
-        description: sanitizeMultiLine(description, FORM_LIMITS.eventDescription),
-      });
-      trackUmamiEvent('Veranstaltung melden');
+      await postToWebApp(payload);
+      trackUmamiEvent('Veranstaltung melden', { mode });
       setFeedback({
         ok: true,
         text: t('submit.success', locale),
       });
-      setTitle('');
-      setClub('');
-      setSchedule('');
-      setDate('');
-      setEndDate('');
-      setCustomCity('');
-      setLocation('');
-      setPrice('');
-      setTrainers('');
-      setWebsite('');
-      setRegistration('');
-      setUrl('');
-      setDescription('');
+      resetFields();
     } catch (err: unknown) {
       setFeedback({
         ok: false,
@@ -135,6 +236,170 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
     }
   };
 
+  const renderDescriptionField = (labelKey: TranslationKey, placeholder?: string, rows = 3) => (
+    <div>
+      <div class="flex items-baseline justify-between gap-2 mb-1">
+        <label for="ev-description" class="block text-xs font-semibold">
+          {t(labelKey, locale)}
+        </label>
+        <span
+          class={`text-[11px] tabular-nums ${
+            description.length >= FORM_LIMITS.eventDescription
+              ? 'text-wcsPink-600 dark:text-wcsPink-400 font-semibold'
+              : description.length >= FORM_LIMITS.eventDescription - 50
+                ? 'text-amber-600 dark:text-amber-400 font-semibold'
+                : 'text-wcsNavy-500 dark:text-slate-400'
+          }`}
+        >
+          {description.length} / {FORM_LIMITS.eventDescription}
+        </span>
+      </div>
+      <textarea
+        id="ev-description"
+        rows={rows}
+        maxLength={FORM_LIMITS.eventDescription}
+        placeholder={placeholder}
+        value={description}
+        onInput={(e) => setDescription((e.target as HTMLTextAreaElement).value)}
+        class={INPUT_CLASS}
+      />
+    </div>
+  );
+
+  const renderCityAndLocation = (locationRequired: boolean) => (
+    <>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label for="ev-city" class="block text-xs font-semibold mb-1">
+            {t('submit.evCity', locale)}
+          </label>
+          <select
+            id="ev-city"
+            value={city}
+            onChange={(e) => setCity((e.target as HTMLSelectElement).value)}
+            class={INPUT_CLASS}
+          >
+            {CITY_PRESETS.map((c) => (
+              <option key={c.key} value={c.key}>
+                {c.key === 'sonstige' ? t('submit.evCityOther', locale) : c.label}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label for="ev-location" class="block text-xs font-semibold mb-1">
+            {t(locationRequired ? 'submit.evLocationRequired' : 'submit.evLocation', locale)}
+          </label>
+          <input
+            type="text"
+            id="ev-location"
+            required={locationRequired}
+            maxLength={FORM_LIMITS.eventLocation}
+            placeholder={t('submit.evLocationPlaceholder', locale)}
+            value={location}
+            onInput={(e) => setLocation((e.target as HTMLInputElement).value)}
+            class={INPUT_CLASS}
+          />
+        </div>
+      </div>
+
+      {isCustomCity && (
+        <div>
+          <label for="ev-custom-city" class="block text-xs font-semibold mb-1">
+            {t('submit.evCustomCity', locale)}
+          </label>
+          <input
+            type="text"
+            id="ev-custom-city"
+            required
+            maxLength={FORM_LIMITS.eventCity}
+            placeholder={t('submit.evCustomCityPlaceholder', locale)}
+            value={customCity}
+            onInput={(e) => setCustomCity((e.target as HTMLInputElement).value)}
+            class={INPUT_CLASS}
+          />
+        </div>
+      )}
+    </>
+  );
+
+  const renderFeedbackAndSubmit = (btnKey: TranslationKey) => (
+    <>
+      {feedback && (
+        <div
+          class={`text-xs font-semibold p-3 rounded-xl ${
+            feedback.ok
+              ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-400/40'
+              : 'bg-red-500/15 text-red-700 dark:text-red-300 border border-red-400/40'
+          }`}
+        >
+          {feedback.text}
+        </div>
+      )}
+
+      <button
+        type="submit"
+        disabled={submitting}
+        class="w-full py-2.5 px-4 rounded-xl text-sm font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white disabled:opacity-60 transition-colors cursor-pointer"
+      >
+        {submitting ? t('submit.submittingBtn', locale) : t(btnKey, locale)}
+      </button>
+    </>
+  );
+
+  const chooserCards: Array<{
+    mode: Exclude<SubmitMode, 'choose' | 'link'>;
+    icon: string;
+    titleKey: TranslationKey;
+    badgeKey: TranslationKey;
+    descKey: TranslationKey;
+    accent: string;
+  }> = [
+    {
+      mode: 'social',
+      icon: '⚡',
+      titleKey: 'submit.mode.social.title',
+      badgeKey: 'submit.mode.social.badge',
+      descKey: 'submit.mode.social.desc',
+      accent: 'hover:border-wcsPink-400 dark:hover:border-wcsPink-500/70',
+    },
+    {
+      mode: 'kurs',
+      icon: '🔄',
+      titleKey: 'submit.mode.kurs.title',
+      badgeKey: 'submit.mode.kurs.badge',
+      descKey: 'submit.mode.kurs.desc',
+      accent: 'hover:border-emerald-400 dark:hover:border-emerald-500/70',
+    },
+    {
+      mode: 'workshop',
+      icon: '🎓',
+      titleKey: 'submit.mode.workshop.title',
+      badgeKey: 'submit.mode.workshop.badge',
+      descKey: 'submit.mode.workshop.desc',
+      accent: 'hover:border-amber-400 dark:hover:border-amber-500/70',
+    },
+    {
+      mode: 'detailed',
+      icon: '📝',
+      titleKey: 'submit.mode.detailed.title',
+      badgeKey: 'submit.mode.detailed.badge',
+      descKey: 'submit.mode.detailed.desc',
+      accent: 'hover:border-sky-400 dark:hover:border-sky-500/70',
+    },
+  ];
+
+  const activeModeTitleKey: TranslationKey | null =
+    mode === 'social'
+      ? 'submit.mode.social.title'
+      : mode === 'kurs'
+        ? 'submit.mode.kurs.title'
+        : mode === 'workshop'
+          ? 'submit.mode.workshop.title'
+          : mode === 'detailed'
+            ? 'submit.mode.detailed.title'
+            : null;
+
   return (
     <div
       id="submit-event-modal"
@@ -147,13 +412,26 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm"
     >
       <div class="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 shadow-2xl p-6 space-y-4">
-        <div class="flex items-center justify-between gap-2">
-          <div>
+        <div class="flex items-start justify-between gap-2">
+          <div class="space-y-1">
+            {mode !== 'choose' && (
+              <button
+                type="button"
+                onClick={() => selectMode('choose')}
+                class="text-xs font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
+              >
+                {t('submit.backToChooser', locale)}
+              </button>
+            )}
             <h3 id="submit-modal-title" class="text-lg font-extrabold text-wcsNavy-900 dark:text-white">
-              {t('submit.title', locale)}
+              {activeModeTitleKey
+                ? t(activeModeTitleKey, locale)
+                : t('submit.title', locale)}
             </h3>
             <p class="text-xs text-wcsNavy-500 dark:text-slate-400">
-              {t('submit.subtitle', locale)}
+              {mode === 'choose'
+                ? t('submit.chooseSubtitle', locale)
+                : t('submit.subtitle', locale)}
             </p>
           </div>
           <button
@@ -166,58 +444,412 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
           </button>
         </div>
 
-        <form id="submit-event-form" onSubmit={handleSubmit} class="space-y-3">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label for="ev-title" class="block text-xs font-semibold mb-1">
-                {t('submit.evTitle', locale)}
-              </label>
-              <input
-                type="text"
-                id="ev-title"
-                required
-                maxLength={FORM_LIMITS.eventTitle}
-                placeholder={t('submit.evTitlePlaceholder', locale)}
-                value={title}
-                onInput={(e) => setTitle((e.target as HTMLInputElement).value)}
-                class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
-              />
+        {mode === 'choose' && (
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {chooserCards.map((card) => (
+                <button
+                  key={card.mode}
+                  type="button"
+                  data-submit-mode={card.mode}
+                  onClick={() => selectMode(card.mode)}
+                  class={`text-left p-4 rounded-2xl border border-wcsNavy-200 dark:border-slate-700 bg-white/70 dark:bg-wcsNavy-900/70 transition-colors cursor-pointer flex flex-col gap-1.5 ${card.accent}`}
+                >
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-base font-extrabold text-wcsNavy-900 dark:text-white flex items-center gap-1.5">
+                      <span aria-hidden="true">{card.icon}</span>
+                      <span>{t(card.titleKey, locale)}</span>
+                    </span>
+                  </div>
+                  <span class="text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400">
+                    {t(card.badgeKey, locale)}
+                  </span>
+                  <p class="text-xs text-wcsNavy-600 dark:text-slate-300 leading-snug">
+                    {t(card.descKey, locale)}
+                  </p>
+                </button>
+              ))}
             </div>
-            <div>
-              <label for="ev-club" class="block text-xs font-semibold mb-1">
-                {t('submit.evClub', locale)}
-              </label>
-              <input
-                type="text"
-                id="ev-club"
-                required
-                maxLength={FORM_LIMITS.eventClub}
-                placeholder={t('submit.evClubPlaceholder', locale)}
-                value={club}
-                onInput={(e) => setClub((e.target as HTMLInputElement).value)}
-                class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
-              />
+
+            <div class="pt-1 text-center text-xs text-wcsNavy-500 dark:text-slate-400">
+              <span>{t('submit.mode.link.prompt', locale)} </span>
+              <button
+                type="button"
+                data-submit-mode="link"
+                onClick={() => selectMode('link')}
+                class="font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
+              >
+                {t('submit.mode.link.cta', locale)}
+              </button>
             </div>
           </div>
+        )}
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label for="ev-category" class="block text-xs font-semibold mb-1">
-                {t('submit.evCategory', locale)}
-              </label>
-              <select
-                id="ev-category"
-                value={level}
-                onChange={(e) => setLevel((e.target as HTMLSelectElement).value)}
-                class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
-              >
-                <option value="party">{t('submit.cat.party', locale)}</option>
-                <option value="kurs">{t('submit.cat.kurs', locale)}</option>
-                <option value="workshop">{t('submit.cat.workshop', locale)}</option>
-                <option value="festival">{t('submit.cat.festival', locale)}</option>
-                <option value="sonstiges">{t('submit.cat.sonstiges', locale)}</option>
-              </select>
+        {mode === 'social' && (
+          <form id="submit-event-form" onSubmit={handleSubmit} class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="ev-date" class="block text-xs font-semibold mb-1">
+                  {t('submit.evDateRequired', locale)}
+                </label>
+                <input
+                  type="date"
+                  id="ev-date"
+                  required
+                  value={date}
+                  onInput={(e) => setDate((e.target as HTMLInputElement).value)}
+                  class={INPUT_CLASS}
+                />
+              </div>
+              <div>
+                <label for="ev-schedule" class="block text-xs font-semibold mb-1">
+                  {t('submit.evScheduleTime', locale)}
+                </label>
+                <input
+                  type="text"
+                  id="ev-schedule"
+                  required
+                  maxLength={FORM_LIMITS.eventSchedule}
+                  placeholder={t('submit.evScheduleTimePlaceholder', locale)}
+                  value={schedule}
+                  onInput={(e) => setSchedule((e.target as HTMLInputElement).value)}
+                  class={INPUT_CLASS}
+                />
+              </div>
             </div>
+
+            {renderCityAndLocation(true)}
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="ev-title" class="block text-xs font-semibold mb-1">
+                  {t('submit.evTitleOptional', locale)}
+                </label>
+                <input
+                  type="text"
+                  id="ev-title"
+                  maxLength={FORM_LIMITS.eventTitle}
+                  placeholder={t('submit.evTitleSocialPlaceholder', locale)}
+                  value={title}
+                  onInput={(e) => setTitle((e.target as HTMLInputElement).value)}
+                  class={INPUT_CLASS}
+                />
+              </div>
+              <div>
+                <label for="ev-club" class="block text-xs font-semibold mb-1">
+                  {t('submit.evClubOptional', locale)}
+                </label>
+                <input
+                  type="text"
+                  id="ev-club"
+                  maxLength={FORM_LIMITS.eventClub}
+                  placeholder={t('submit.evClubPlaceholder', locale)}
+                  value={club}
+                  onInput={(e) => setClub((e.target as HTMLInputElement).value)}
+                  class={INPUT_CLASS}
+                />
+              </div>
+            </div>
+
+            {renderDescriptionField(
+              'submit.evNoteOptional',
+              t('submit.evNoteSocialPlaceholder', locale),
+              2,
+            )}
+
+            {renderFeedbackAndSubmit('submit.submitQuickBtn')}
+
+            <div class="text-center">
+              <button
+                type="button"
+                onClick={() => selectMode('detailed')}
+                class="text-xs font-semibold text-wcsNavy-500 dark:text-slate-400 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 hover:underline cursor-pointer"
+              >
+                {t('submit.switchToDetailed', locale)}
+              </button>
+            </div>
+          </form>
+        )}
+
+        {mode === 'kurs' && (
+          <form id="submit-event-form" onSubmit={handleSubmit} class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="ev-title" class="block text-xs font-semibold mb-1">
+                  {t('submit.evTitle', locale)}
+                </label>
+                <input
+                  type="text"
+                  id="ev-title"
+                  required
+                  maxLength={FORM_LIMITS.eventTitle}
+                  placeholder={t('submit.evTitlePlaceholder', locale)}
+                  value={title}
+                  onInput={(e) => setTitle((e.target as HTMLInputElement).value)}
+                  class={INPUT_CLASS}
+                />
+              </div>
+              <div>
+                <label for="ev-club" class="block text-xs font-semibold mb-1">
+                  {t('submit.evClub', locale)}
+                </label>
+                <input
+                  type="text"
+                  id="ev-club"
+                  required
+                  maxLength={FORM_LIMITS.eventClub}
+                  placeholder={t('submit.evClubPlaceholder', locale)}
+                  value={club}
+                  onInput={(e) => setClub((e.target as HTMLInputElement).value)}
+                  class={INPUT_CLASS}
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="ev-recurrence" class="block text-xs font-semibold mb-1">
+                  {t('submit.evRecurrence', locale)}
+                </label>
+                <select
+                  id="ev-recurrence"
+                  value={recurrence}
+                  onChange={(e) => setRecurrence((e.target as HTMLSelectElement).value)}
+                  class={INPUT_CLASS}
+                >
+                  {WEEKDAY_PRESETS.map((d) => (
+                    <option key={d.value} value={d.value}>
+                      {t(d.labelKey, locale)}
+                    </option>
+                  ))}
+                  <option value="custom">{t('submit.evRecurrenceOther', locale)}</option>
+                </select>
+              </div>
+              <div>
+                <label for="ev-schedule" class="block text-xs font-semibold mb-1">
+                  {t('submit.evScheduleTime', locale)}
+                </label>
+                <input
+                  type="text"
+                  id="ev-schedule"
+                  required
+                  maxLength={FORM_LIMITS.eventSchedule}
+                  placeholder={t('submit.evScheduleTimePlaceholder', locale)}
+                  value={schedule}
+                  onInput={(e) => setSchedule((e.target as HTMLInputElement).value)}
+                  class={INPUT_CLASS}
+                />
+              </div>
+            </div>
+
+            {isCustomRecurrence && (
+              <div>
+                <label for="ev-custom-recurrence" class="block text-xs font-semibold mb-1">
+                  {t('submit.evCustomRecurrence', locale)}
+                </label>
+                <input
+                  type="text"
+                  id="ev-custom-recurrence"
+                  required
+                  maxLength={80}
+                  placeholder={t('submit.evCustomRecurrencePlaceholder', locale)}
+                  value={customRecurrence}
+                  onInput={(e) => setCustomRecurrence((e.target as HTMLInputElement).value)}
+                  class={INPUT_CLASS}
+                />
+              </div>
+            )}
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+              <div>
+                <label for="ev-date" class="block text-xs font-semibold mb-1">
+                  {t('submit.evStartDateOptional', locale)}
+                </label>
+                <input
+                  type="date"
+                  id="ev-date"
+                  value={date}
+                  onInput={(e) => setDate((e.target as HTMLInputElement).value)}
+                  class={INPUT_CLASS}
+                />
+              </div>
+              <label class="flex items-center gap-2 text-xs font-semibold text-wcsNavy-700 dark:text-slate-200 pb-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  id="ev-ongoing"
+                  checked={ongoing}
+                  onChange={(e) => setOngoing((e.target as HTMLInputElement).checked)}
+                  class="rounded border-wcsNavy-300 text-wcsPink-500 focus:ring-wcsPink-500"
+                />
+                <span>{t('submit.evOngoing', locale)}</span>
+              </label>
+            </div>
+
+            {!ongoing && (
+              <div>
+                <label for="ev-end-date" class="block text-xs font-semibold mb-1">
+                  {t('submit.evEndDateCourse', locale)}
+                </label>
+                <input
+                  type="date"
+                  id="ev-end-date"
+                  min={date || undefined}
+                  value={endDate}
+                  onInput={(e) => setEndDate((e.target as HTMLInputElement).value)}
+                  class={INPUT_CLASS}
+                />
+              </div>
+            )}
+
+            {renderCityAndLocation(true)}
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="ev-price" class="block text-xs font-semibold mb-1">
+                  {t('submit.evPrice', locale)}
+                </label>
+                <input
+                  type="text"
+                  id="ev-price"
+                  maxLength={FORM_LIMITS.eventPrice}
+                  placeholder={t('submit.evPricePlaceholder', locale)}
+                  value={price}
+                  onInput={(e) => setPrice((e.target as HTMLInputElement).value)}
+                  class={INPUT_CLASS}
+                />
+              </div>
+              <div>
+                <label for="ev-trainers" class="block text-xs font-semibold mb-1">
+                  {t('submit.evTrainers', locale)}
+                </label>
+                <input
+                  type="text"
+                  id="ev-trainers"
+                  maxLength={FORM_LIMITS.eventTrainers}
+                  value={trainers}
+                  onInput={(e) => setTrainers((e.target as HTMLInputElement).value)}
+                  class={INPUT_CLASS}
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="ev-website" class="block text-xs font-semibold mb-1">
+                  {t('submit.evWebsite', locale)}
+                </label>
+                <input
+                  type="url"
+                  id="ev-website"
+                  maxLength={FORM_LIMITS.eventUrl}
+                  placeholder="https://..."
+                  value={website}
+                  onInput={(e) => setWebsite((e.target as HTMLInputElement).value)}
+                  class={INPUT_CLASS}
+                />
+              </div>
+              <div>
+                <label for="ev-registration" class="block text-xs font-semibold mb-1">
+                  {t('submit.evRegistration', locale)}
+                </label>
+                <input
+                  type="url"
+                  id="ev-registration"
+                  maxLength={FORM_LIMITS.eventUrl}
+                  placeholder="https://..."
+                  value={registration}
+                  onInput={(e) => setRegistration((e.target as HTMLInputElement).value)}
+                  class={INPUT_CLASS}
+                />
+              </div>
+            </div>
+
+            {renderDescriptionField('submit.evDescription')}
+            {renderFeedbackAndSubmit('submit.submitBtn')}
+          </form>
+        )}
+
+        {mode === 'workshop' && (
+          <form id="submit-event-form" onSubmit={handleSubmit} class="space-y-3">
+            <div class="flex gap-2">
+              {(['workshop', 'festival'] as const).map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setLevel(cat)}
+                  class={`flex-1 py-1.5 px-3 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                    level === cat
+                      ? 'bg-wcsPink-500 text-white border-wcsPink-500'
+                      : 'bg-wcsNavy-100/75 dark:bg-wcsNavy-900 text-wcsNavy-700 dark:text-slate-200 border-wcsNavy-200 dark:border-slate-700'
+                  }`}
+                >
+                  {t(cat === 'workshop' ? 'submit.cat.workshop' : 'submit.cat.festival', locale)}
+                </button>
+              ))}
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="ev-title" class="block text-xs font-semibold mb-1">
+                  {t('submit.evTitle', locale)}
+                </label>
+                <input
+                  type="text"
+                  id="ev-title"
+                  required
+                  maxLength={FORM_LIMITS.eventTitle}
+                  placeholder={t('submit.evTitlePlaceholder', locale)}
+                  value={title}
+                  onInput={(e) => setTitle((e.target as HTMLInputElement).value)}
+                  class={INPUT_CLASS}
+                />
+              </div>
+              <div>
+                <label for="ev-club" class="block text-xs font-semibold mb-1">
+                  {t('submit.evClub', locale)}
+                </label>
+                <input
+                  type="text"
+                  id="ev-club"
+                  required
+                  maxLength={FORM_LIMITS.eventClub}
+                  placeholder={t('submit.evClubPlaceholder', locale)}
+                  value={club}
+                  onInput={(e) => setClub((e.target as HTMLInputElement).value)}
+                  class={INPUT_CLASS}
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="ev-date" class="block text-xs font-semibold mb-1">
+                  {t('submit.evStartDateRequired', locale)}
+                </label>
+                <input
+                  type="date"
+                  id="ev-date"
+                  required
+                  value={date}
+                  onInput={(e) => setDate((e.target as HTMLInputElement).value)}
+                  class={INPUT_CLASS}
+                />
+              </div>
+              <div>
+                <label for="ev-end-date" class="block text-xs font-semibold mb-1">
+                  {t('submit.evEndDate', locale)}
+                </label>
+                <input
+                  type="date"
+                  id="ev-end-date"
+                  min={date || undefined}
+                  value={endDate}
+                  onInput={(e) => setEndDate((e.target as HTMLInputElement).value)}
+                  class={INPUT_CLASS}
+                />
+              </div>
+            </div>
+
             <div>
               <label for="ev-schedule" class="block text-xs font-semibold mb-1">
                 {t('submit.evSchedule', locale)}
@@ -227,139 +859,90 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
                 id="ev-schedule"
                 required
                 maxLength={FORM_LIMITS.eventSchedule}
-                placeholder={t('submit.evSchedulePlaceholder', locale)}
+                placeholder={t('submit.evScheduleTimePlaceholder', locale)}
                 value={schedule}
                 onInput={(e) => setSchedule((e.target as HTMLInputElement).value)}
-                class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
+                class={INPUT_CLASS}
               />
             </div>
-          </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label for="ev-date" class="block text-xs font-semibold mb-1">
-                {t('submit.evDate', locale)}
-              </label>
-              <input
-                type="date"
-                id="ev-date"
-                value={date}
-                onInput={(e) => setDate((e.target as HTMLInputElement).value)}
-                class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
-              />
-            </div>
-            <div>
-              <label for="ev-end-date" class="block text-xs font-semibold mb-1">
-                {t('submit.evEndDate', locale)}
-              </label>
-              <input
-                type="date"
-                id="ev-end-date"
-                min={date || undefined}
-                value={endDate}
-                onInput={(e) => setEndDate((e.target as HTMLInputElement).value)}
-                class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
-              />
-            </div>
-          </div>
+            {renderCityAndLocation(true)}
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label for="ev-city" class="block text-xs font-semibold mb-1">
-                {t('submit.evCity', locale)}
-              </label>
-              <select
-                id="ev-city"
-                value={city}
-                onChange={(e) => setCity((e.target as HTMLSelectElement).value)}
-                class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
-              >
-                {CITY_PRESETS.map((c) => (
-                  <option key={c.key} value={c.key}>
-                    {c.key === 'sonstige' ? t('submit.evCityOther', locale) : c.label}
-                  </option>
-                ))}
-              </select>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="ev-trainers" class="block text-xs font-semibold mb-1">
+                  {t('submit.evTrainers', locale)}
+                </label>
+                <input
+                  type="text"
+                  id="ev-trainers"
+                  maxLength={FORM_LIMITS.eventTrainers}
+                  value={trainers}
+                  onInput={(e) => setTrainers((e.target as HTMLInputElement).value)}
+                  class={INPUT_CLASS}
+                />
+              </div>
+              <div>
+                <label for="ev-registration-mode" class="block text-xs font-semibold mb-1">
+                  {t('submit.evRegistrationMode', locale)}
+                </label>
+                <select
+                  id="ev-registration-mode"
+                  value={registrationMode}
+                  onChange={(e) => setRegistrationMode((e.target as HTMLSelectElement).value)}
+                  class={INPUT_CLASS}
+                >
+                  {REGISTRATION_MODE_OPTIONS.map((opt) => (
+                    <option key={opt.value || 'none'} value={opt.value}>
+                      {t(opt.labelKey, locale)}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
-            <div>
-              <label for="ev-location" class="block text-xs font-semibold mb-1">
-                {t('submit.evLocation', locale)}
-              </label>
-              <input
-                type="text"
-                id="ev-location"
-                maxLength={FORM_LIMITS.eventLocation}
-                placeholder={t('submit.evLocationPlaceholder', locale)}
-                value={location}
-                onInput={(e) => setLocation((e.target as HTMLInputElement).value)}
-                class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
-              />
-            </div>
-          </div>
 
-          {isCustomCity && (
-            <div>
-              <label for="ev-custom-city" class="block text-xs font-semibold mb-1">
-                {t('submit.evCustomCity', locale)}
-              </label>
+            <label class="flex items-center gap-2 text-xs font-semibold text-wcsNavy-700 dark:text-slate-200 cursor-pointer">
               <input
-                type="text"
-                id="ev-custom-city"
-                required
-                maxLength={FORM_LIMITS.eventCity}
-                placeholder={t('submit.evCustomCityPlaceholder', locale)}
-                value={customCity}
-                onInput={(e) => setCustomCity((e.target as HTMLInputElement).value)}
-                class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
+                type="checkbox"
+                id="ev-open-party"
+                checked={openParty}
+                onChange={(e) => setOpenParty((e.target as HTMLInputElement).checked)}
+                class="rounded border-wcsNavy-300 text-wcsPink-500 focus:ring-wcsPink-500"
               />
-            </div>
-          )}
+              <span>{t('submit.evOpenParty', locale)}</span>
+            </label>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label for="ev-price" class="block text-xs font-semibold mb-1">
-                {t('submit.evPrice', locale)}
-              </label>
-              <input
-                type="text"
-                id="ev-price"
-                maxLength={FORM_LIMITS.eventPrice}
-                placeholder={t('submit.evPricePlaceholder', locale)}
-                value={price}
-                onInput={(e) => setPrice((e.target as HTMLInputElement).value)}
-                class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
-              />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="ev-price" class="block text-xs font-semibold mb-1">
+                  {t('submit.evPrice', locale)}
+                </label>
+                <input
+                  type="text"
+                  id="ev-price"
+                  maxLength={FORM_LIMITS.eventPrice}
+                  placeholder={t('submit.evPricePlaceholder', locale)}
+                  value={price}
+                  onInput={(e) => setPrice((e.target as HTMLInputElement).value)}
+                  class={INPUT_CLASS}
+                />
+              </div>
+              <div>
+                <label for="ev-website" class="block text-xs font-semibold mb-1">
+                  {t('submit.evWebsite', locale)}
+                </label>
+                <input
+                  type="url"
+                  id="ev-website"
+                  maxLength={FORM_LIMITS.eventUrl}
+                  placeholder="https://..."
+                  value={website}
+                  onInput={(e) => setWebsite((e.target as HTMLInputElement).value)}
+                  class={INPUT_CLASS}
+                />
+              </div>
             </div>
-            <div>
-              <label for="ev-trainers" class="block text-xs font-semibold mb-1">
-                {t('submit.evTrainers', locale)}
-              </label>
-              <input
-                type="text"
-                id="ev-trainers"
-                maxLength={FORM_LIMITS.eventTrainers}
-                value={trainers}
-                onInput={(e) => setTrainers((e.target as HTMLInputElement).value)}
-                class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
-              />
-            </div>
-          </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label for="ev-website" class="block text-xs font-semibold mb-1">
-                {t('submit.evWebsite', locale)}
-              </label>
-              <input
-                type="url"
-                id="ev-website"
-                maxLength={FORM_LIMITS.eventUrl}
-                placeholder="https://..."
-                value={website}
-                onInput={(e) => setWebsite((e.target as HTMLInputElement).value)}
-                class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
-              />
-            </div>
             <div>
               <label for="ev-registration" class="block text-xs font-semibold mb-1">
                 {t('submit.evRegistration', locale)}
@@ -371,73 +954,271 @@ export function SubmitEventModal({ open, onClose }: SubmitEventModalProps) {
                 placeholder="https://..."
                 value={registration}
                 onInput={(e) => setRegistration((e.target as HTMLInputElement).value)}
-                class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
+                class={INPUT_CLASS}
               />
             </div>
-          </div>
 
-          <div>
-            <label for="ev-url" class="block text-xs font-semibold mb-1">
-              {t('submit.evUrl', locale)}
-            </label>
-            <input
-              type="url"
-              id="ev-url"
-              maxLength={FORM_LIMITS.eventUrl}
-              placeholder="https://..."
-              value={url}
-              onInput={(e) => setUrl((e.target as HTMLInputElement).value)}
-              class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
-            />
-          </div>
+            {renderDescriptionField('submit.evDescription')}
+            {renderFeedbackAndSubmit('submit.submitBtn')}
+          </form>
+        )}
 
-          <div>
-            <div class="flex items-baseline justify-between gap-2 mb-1">
-              <label for="ev-description" class="block text-xs font-semibold">
-                {t('submit.evDescription', locale)}
+        {mode === 'detailed' && (
+          <form id="submit-event-form" onSubmit={handleSubmit} class="space-y-4">
+            <fieldset class="space-y-3">
+              <legend class="text-xs font-bold uppercase tracking-wide text-wcsNavy-500 dark:text-slate-400">
+                {t('submit.section.basics', locale)}
+              </legend>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="ev-title" class="block text-xs font-semibold mb-1">
+                    {t('submit.evTitle', locale)}
+                  </label>
+                  <input
+                    type="text"
+                    id="ev-title"
+                    required
+                    maxLength={FORM_LIMITS.eventTitle}
+                    placeholder={t('submit.evTitlePlaceholder', locale)}
+                    value={title}
+                    onInput={(e) => setTitle((e.target as HTMLInputElement).value)}
+                    class={INPUT_CLASS}
+                  />
+                </div>
+                <div>
+                  <label for="ev-club" class="block text-xs font-semibold mb-1">
+                    {t('submit.evClub', locale)}
+                  </label>
+                  <input
+                    type="text"
+                    id="ev-club"
+                    required
+                    maxLength={FORM_LIMITS.eventClub}
+                    placeholder={t('submit.evClubPlaceholder', locale)}
+                    value={club}
+                    onInput={(e) => setClub((e.target as HTMLInputElement).value)}
+                    class={INPUT_CLASS}
+                  />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="ev-category" class="block text-xs font-semibold mb-1">
+                    {t('submit.evCategory', locale)}
+                  </label>
+                  <select
+                    id="ev-category"
+                    value={level}
+                    onChange={(e) => setLevel((e.target as HTMLSelectElement).value)}
+                    class={INPUT_CLASS}
+                  >
+                    <option value="party">{t('submit.cat.party', locale)}</option>
+                    <option value="kurs">{t('submit.cat.kurs', locale)}</option>
+                    <option value="workshop">{t('submit.cat.workshop', locale)}</option>
+                    <option value="festival">{t('submit.cat.festival', locale)}</option>
+                    <option value="sonstiges">{t('submit.cat.sonstiges', locale)}</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="ev-schedule" class="block text-xs font-semibold mb-1">
+                    {t('submit.evSchedule', locale)}
+                  </label>
+                  <input
+                    type="text"
+                    id="ev-schedule"
+                    required
+                    maxLength={FORM_LIMITS.eventSchedule}
+                    placeholder={t('submit.evSchedulePlaceholder', locale)}
+                    value={schedule}
+                    onInput={(e) => setSchedule((e.target as HTMLInputElement).value)}
+                    class={INPUT_CLASS}
+                  />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="ev-date" class="block text-xs font-semibold mb-1">
+                    {t('submit.evDate', locale)}
+                  </label>
+                  <input
+                    type="date"
+                    id="ev-date"
+                    value={date}
+                    onInput={(e) => setDate((e.target as HTMLInputElement).value)}
+                    class={INPUT_CLASS}
+                  />
+                </div>
+                <div>
+                  <label for="ev-end-date" class="block text-xs font-semibold mb-1">
+                    {t('submit.evEndDate', locale)}
+                  </label>
+                  <input
+                    type="date"
+                    id="ev-end-date"
+                    min={date || undefined}
+                    value={endDate}
+                    onInput={(e) => setEndDate((e.target as HTMLInputElement).value)}
+                    class={INPUT_CLASS}
+                  />
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="space-y-3 pt-2 border-t border-wcsNavy-200/70 dark:border-slate-700/70">
+              <legend class="text-xs font-bold uppercase tracking-wide text-wcsNavy-500 dark:text-slate-400">
+                {t('submit.section.venue', locale)}
+              </legend>
+              {renderCityAndLocation(false)}
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="ev-price" class="block text-xs font-semibold mb-1">
+                    {t('submit.evPrice', locale)}
+                  </label>
+                  <input
+                    type="text"
+                    id="ev-price"
+                    maxLength={FORM_LIMITS.eventPrice}
+                    placeholder={t('submit.evPricePlaceholder', locale)}
+                    value={price}
+                    onInput={(e) => setPrice((e.target as HTMLInputElement).value)}
+                    class={INPUT_CLASS}
+                  />
+                </div>
+                <div>
+                  <label for="ev-trainers" class="block text-xs font-semibold mb-1">
+                    {t('submit.evTrainers', locale)}
+                  </label>
+                  <input
+                    type="text"
+                    id="ev-trainers"
+                    maxLength={FORM_LIMITS.eventTrainers}
+                    value={trainers}
+                    onInput={(e) => setTrainers((e.target as HTMLInputElement).value)}
+                    class={INPUT_CLASS}
+                  />
+                </div>
+              </div>
+              <div>
+                <label for="ev-registration-mode" class="block text-xs font-semibold mb-1">
+                  {t('submit.evRegistrationMode', locale)}
+                </label>
+                <select
+                  id="ev-registration-mode"
+                  value={registrationMode}
+                  onChange={(e) => setRegistrationMode((e.target as HTMLSelectElement).value)}
+                  class={INPUT_CLASS}
+                >
+                  {REGISTRATION_MODE_OPTIONS.map((opt) => (
+                    <option key={opt.value || 'none'} value={opt.value}>
+                      {t(opt.labelKey, locale)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </fieldset>
+
+            <fieldset class="space-y-3 pt-2 border-t border-wcsNavy-200/70 dark:border-slate-700/70">
+              <legend class="text-xs font-bold uppercase tracking-wide text-wcsNavy-500 dark:text-slate-400">
+                {t('submit.section.details', locale)}
+              </legend>
+              <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400 -mt-1">
+                {t('submit.section.detailsHint', locale)}
+              </p>
+              {renderDescriptionField('submit.evDescription')}
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="ev-website" class="block text-xs font-semibold mb-1">
+                    {t('submit.evWebsite', locale)}
+                  </label>
+                  <input
+                    type="url"
+                    id="ev-website"
+                    maxLength={FORM_LIMITS.eventUrl}
+                    placeholder="https://..."
+                    value={website}
+                    onInput={(e) => setWebsite((e.target as HTMLInputElement).value)}
+                    class={INPUT_CLASS}
+                  />
+                </div>
+                <div>
+                  <label for="ev-registration" class="block text-xs font-semibold mb-1">
+                    {t('submit.evRegistration', locale)}
+                  </label>
+                  <input
+                    type="url"
+                    id="ev-registration"
+                    maxLength={FORM_LIMITS.eventUrl}
+                    placeholder="https://..."
+                    value={registration}
+                    onInput={(e) => setRegistration((e.target as HTMLInputElement).value)}
+                    class={INPUT_CLASS}
+                  />
+                </div>
+              </div>
+              <div>
+                <label for="ev-url" class="block text-xs font-semibold mb-1">
+                  {t('submit.evUrl', locale)}
+                </label>
+                <input
+                  type="url"
+                  id="ev-url"
+                  maxLength={FORM_LIMITS.eventUrl}
+                  placeholder="https://..."
+                  value={url}
+                  onInput={(e) => setUrl((e.target as HTMLInputElement).value)}
+                  class={INPUT_CLASS}
+                />
+              </div>
+            </fieldset>
+
+            {renderFeedbackAndSubmit('submit.submitBtn')}
+          </form>
+        )}
+
+        {mode === 'link' && (
+          <form id="submit-event-form" onSubmit={handleSubmit} class="space-y-3">
+            <div>
+              <label for="ev-url" class="block text-xs font-semibold mb-1">
+                {t('submit.evUrlRequired', locale)}
               </label>
-              <span
-                class={`text-[11px] tabular-nums ${
-                  description.length >= FORM_LIMITS.eventDescription
-                    ? 'text-wcsPink-600 dark:text-wcsPink-400 font-semibold'
-                    : description.length >= FORM_LIMITS.eventDescription - 50
-                      ? 'text-amber-600 dark:text-amber-400 font-semibold'
-                      : 'text-wcsNavy-500 dark:text-slate-400'
-                }`}
-              >
-                {description.length} / {FORM_LIMITS.eventDescription}
-              </span>
+              <input
+                type="url"
+                id="ev-url"
+                required
+                maxLength={FORM_LIMITS.eventUrl}
+                placeholder="https://..."
+                value={url}
+                onInput={(e) => setUrl((e.target as HTMLInputElement).value)}
+                class={INPUT_CLASS}
+              />
             </div>
-            <textarea
-              id="ev-description"
-              rows={3}
-              maxLength={FORM_LIMITS.eventDescription}
-              value={description}
-              onInput={(e) => setDescription((e.target as HTMLTextAreaElement).value)}
-              class="w-full px-3 py-2 rounded-xl text-sm bg-wcsNavy-100/75 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
-            />
-          </div>
 
-          {feedback && (
-            <div
-              class={`text-xs font-semibold p-3 rounded-xl ${
-                feedback.ok
-                  ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-400/40'
-                  : 'bg-red-500/15 text-red-700 dark:text-red-300 border border-red-400/40'
-              }`}
-            >
-              {feedback.text}
+            <div>
+              <label for="ev-title" class="block text-xs font-semibold mb-1">
+                {t('submit.evTitleOptional', locale)}
+              </label>
+              <input
+                type="text"
+                id="ev-title"
+                maxLength={FORM_LIMITS.eventTitle}
+                placeholder={t('submit.evTitleLinkPlaceholder', locale)}
+                value={title}
+                onInput={(e) => setTitle((e.target as HTMLInputElement).value)}
+                class={INPUT_CLASS}
+              />
             </div>
-          )}
 
-          <button
-            type="submit"
-            disabled={submitting}
-            class="w-full py-2.5 px-4 rounded-xl text-sm font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white disabled:opacity-60 transition-colors cursor-pointer"
-          >
-            {submitting ? t('submit.submittingBtn', locale) : t('submit.submitBtn', locale)}
-          </button>
-        </form>
+            {renderDescriptionField(
+              'submit.evNoteOptional',
+              t('submit.evNoteLinkPlaceholder', locale),
+              2,
+            )}
+
+            {renderFeedbackAndSubmit('submit.submitLinkBtn')}
+          </form>
+        )}
       </div>
     </div>
   );

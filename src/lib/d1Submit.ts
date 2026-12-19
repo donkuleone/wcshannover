@@ -63,13 +63,22 @@ export function validateWhatsappStatus(value: unknown): WhatsappRequestStatus | 
   return null;
 }
 
+const ALLOWED_SUBMISSION_MODES = new Set(['social', 'kurs', 'workshop', 'detailed', 'link']);
+const ALLOWED_CATEGORIES = new Set(['party', 'kurs', 'workshop', 'festival', 'sonstiges']);
+
+function extractUrlHostname(rawUrl: string): string {
+  try {
+    return new URL(rawUrl).hostname.replace(/^www\./i, '');
+  } catch {
+    return '';
+  }
+}
+
 export function validateEventSubmissionPayload(
   raw: Record<string, unknown>,
 ): { ok: true; data: NormalizedEventSubmission } | { ok: false; error: string } {
-  const titel = cleanSingle(raw.title ?? raw.titel, 120);
-  if (!titel) {
-    return { ok: false, error: 'Bitte gib einen Veranstaltungstitel an.' };
-  }
+  const rawMode = cleanSingle(raw.mode, 20).toLowerCase();
+  const mode = ALLOWED_SUBMISSION_MODES.has(rawMode) ? rawMode : '';
 
   const datum = cleanSingle(raw.date ?? raw.datum, 20);
   if (datum && !/^\d{4}-\d{2}-\d{2}$/.test(datum)) {
@@ -86,6 +95,7 @@ export function validateEventSubmissionPayload(
   const city = cleanSingle(raw.city ?? raw.region, 60);
   const regionLabel = cleanSingle(raw.regionLabel, 100);
   const uhrzeit = cleanSingle(raw.schedule ?? raw.uhrzeit, 80);
+  const wiederholung = cleanSingle(raw.recurrence ?? raw.wiederholung, 80);
   const preis = cleanSingle(raw.price ?? raw.preis, 80);
   const trainer = cleanSingle(raw.trainers ?? raw.trainer, 120);
   const website = cleanSingle(raw.website, 500);
@@ -93,19 +103,43 @@ export function validateEventSubmissionPayload(
   const quelle = cleanSingle(raw.url ?? raw.quelle, 500);
   const beschreibung = cleanMulti(raw.description ?? raw.beschreibung, 500);
   const level = cleanSingle(raw.level, 80);
+  const rawInklParty = cleanSingle(raw.inklParty ?? raw.inkl_party, 20).toLowerCase();
+  const inklParty = rawInklParty === 'offen' || rawInklParty === 'teilnehmer' ? rawInklParty : '';
+  const anmeldungModus = cleanSingle(raw.anmeldungModus ?? raw.anmeldung_modus, 60);
+
+  let titel = cleanSingle(raw.title ?? raw.titel, 120);
+  if (!titel && mode === 'social') {
+    const fallbackPlace = ort || regionLabel;
+    titel = fallbackPlace ? cleanSingle(`WCS Social (${fallbackPlace})`, 120) : '';
+  } else if (!titel && mode === 'link') {
+    const host = extractUrlHostname(quelle || website || anmeldung);
+    titel = host ? cleanSingle(`Link-Tipp (${host})`, 120) : '';
+  }
+
+  if (!titel) {
+    return { ok: false, error: 'Bitte gib einen Veranstaltungstitel an.' };
+  }
+
+  const rawCategory = String(raw.kategorie ?? raw.level ?? '').trim().toLowerCase();
+  const defaultCategory = mode === 'social' ? 'party' : mode === 'kurs' ? 'kurs' : 'sonstiges';
+  const kategorie = ALLOWED_CATEGORIES.has(rawCategory) ? rawCategory : defaultCategory;
 
   const payload: Record<string, unknown> = {
+    ...(mode ? { mode } : {}),
     titel,
     datum,
     endDatum,
     uhrzeit,
-    kategorie: String(raw.kategorie ?? 'sonstiges').trim().toLowerCase() || 'sonstiges',
+    ...(wiederholung ? { wiederholung } : {}),
+    kategorie,
     region: city,
     regionLabel,
     ort,
     veranstalter,
     preis,
     trainer,
+    ...(inklParty ? { inkl_party: inklParty } : {}),
+    ...(anmeldungModus ? { anmeldung_modus: anmeldungModus } : {}),
     website,
     anmeldung,
     quelle: quelle && quelle !== website && quelle !== anmeldung ? quelle : '',

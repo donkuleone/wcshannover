@@ -30,6 +30,66 @@ describe('Cloudflare D1 public submission helpers', () => {
     }
   });
 
+  it('supports social quick submit, kurs recurrence, workshop flags, and link-only fallback title', () => {
+    const social = validateEventSubmissionPayload({
+      mode: 'social',
+      date: '2027-02-14',
+      schedule: '20:00 Uhr',
+      city: 'hannover',
+      regionLabel: 'Hannover',
+      location: 'Tanzschule X',
+      description: 'Save the Date',
+    });
+    expect(social.ok).toBe(true);
+    if (social.ok) {
+      expect(social.data.titel).toBe('WCS Social (Tanzschule X)');
+      expect(social.data.payload.mode).toBe('social');
+      expect(social.data.payload.kategorie).toBe('party');
+    }
+
+    const kurs = validateEventSubmissionPayload({
+      mode: 'kurs',
+      title: 'WCS Basics',
+      club: 'SPOKUSA',
+      level: 'kurs',
+      schedule: '19:30 – 21:00 Uhr',
+      recurrence: 'Dienstags',
+      location: 'Sporthalle',
+    });
+    expect(kurs.ok).toBe(true);
+    if (kurs.ok) {
+      expect(kurs.data.payload.kategorie).toBe('kurs');
+      expect(kurs.data.payload.wiederholung).toBe('Dienstags');
+    }
+
+    const workshop = validateEventSubmissionPayload({
+      mode: 'workshop',
+      title: 'Spring Workshop',
+      club: 'WCS Club',
+      level: 'workshop',
+      date: '2027-04-10',
+      endDate: '2027-04-11',
+      inklParty: 'offen',
+      anmeldungModus: 'Ohne Partner möglich',
+    });
+    expect(workshop.ok).toBe(true);
+    if (workshop.ok) {
+      expect(workshop.data.payload.kategorie).toBe('workshop');
+      expect(workshop.data.payload.inkl_party).toBe('offen');
+      expect(workshop.data.payload.anmeldung_modus).toBe('Ohne Partner möglich');
+    }
+
+    const link = validateEventSubmissionPayload({
+      mode: 'link',
+      url: 'https://www.example-dance.de/party',
+    });
+    expect(link.ok).toBe(true);
+    if (link.ok) {
+      expect(link.data.titel).toBe('Link-Tipp (example-dance.de)');
+      expect(link.data.payload.quelle).toBe('https://www.example-dance.de/party');
+    }
+  });
+
   it('validates WhatsApp join requests and statuses', () => {
     expect(validateWhatsappRequestPayload({ name: '', phone: '+49170123456' }).ok).toBe(false);
     expect(validateWhatsappRequestPayload({ name: 'Max', phone: '123' }).ok).toBe(false);

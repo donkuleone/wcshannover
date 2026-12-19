@@ -379,6 +379,12 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       await page.locator('#open-submit-modal-mobile').click();
     }
     await expect(page.locator('#submit-event-modal')).toBeVisible();
+    await expect(page.locator('[data-submit-mode="social"]')).toBeVisible();
+    await expect(page.locator('[data-submit-mode="kurs"]')).toBeVisible();
+    await expect(page.locator('[data-submit-mode="workshop"]')).toBeVisible();
+    await expect(page.locator('[data-submit-mode="detailed"]')).toBeVisible();
+    await expect(page.locator('[data-submit-mode="link"]')).toBeVisible();
+    await page.locator('[data-submit-mode="detailed"]').click();
     await expect(page.locator('#ev-title')).toHaveAttribute('maxlength', '120');
     await expect(page.locator('#ev-club')).toHaveAttribute('maxlength', '100');
     await expect(page.locator('#ev-schedule')).toHaveAttribute('maxlength', '80');

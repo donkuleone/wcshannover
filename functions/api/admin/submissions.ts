@@ -17,6 +17,15 @@ import {
 } from '../../../src/lib/d1Notify.ts';
 import { isValidEmailAddress } from '../../../src/lib/d1Submit.ts';
 import { buildChangeRecord, loadExistingEvent, runWithChangeLog } from '../_runLog.ts';
+import {
+  ENSURE_EDIT_TOKENS_INDEX_SQL,
+  ENSURE_EDIT_TOKENS_TABLE_SQL,
+  buildEditEventUrl,
+  computeEditTokenExpiry,
+  generateEditToken,
+  hashEditToken,
+  normalizeQuickAction,
+} from '../../../src/lib/editTokens.ts';
 import { buildEventSlug } from '../../../src/lib/seo.ts';
 import {
   jsonResponse,
@@ -179,8 +188,30 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         ? (body.eventOverrides as Record<string, unknown>)
         : {};
 
+    const isEditSubmission = submission.payload?.isEdit === true;
+    const targetPublishedEventId = String(submission.payload?.publishedEventId || '').trim();
+    const quickAction = normalizeQuickAction(submission.payload?.quickAction);
+
+    let existingEventBase: Record<string, unknown> = {};
+    if (isEditSubmission && targetPublishedEventId) {
+      const existingEventRow = await db
+        .prepare('SELECT * FROM events WHERE id = ? LIMIT 1;')
+        .bind(targetPublishedEventId)
+        .first<Record<string, unknown>>();
+      if (existingEventRow) {
+        existingEventBase = {
+          ...existingEventRow,
+          endDatum: existingEventRow.end_datum ?? existingEventRow.endDatum,
+          regionLabel: existingEventRow.region_label ?? existingEventRow.regionLabel,
+          hinzugefuegtAm: existingEventRow.hinzugefuegt_am ?? existingEventRow.hinzugefuegtAm,
+        };
+      }
+    }
+
     const mergedEventInput: Record<string, unknown> = {
+      ...existingEventBase,
       ...submission.payload,
+      ...(isEditSubmission && targetPublishedEventId ? { id: targetPublishedEventId } : {}),
       titel: overrides.titel ?? submission.titel,
       datum: overrides.datum ?? submission.datum,
       endDatum: overrides.endDatum ?? submission.endDatum,
@@ -188,7 +219,12 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
       veranstalter: overrides.veranstalter ?? submission.veranstalter,
       ...overrides,
     };
-    const publishedStatus = resolveApprovedSubmissionStatus(mergedEventInput);
+    const publishedStatus =
+      isEditSubmission && quickAction === 'delete_request'
+        ? 'archiv'
+        : isEditSubmission && typeof existingEventBase.status === 'string' && existingEventBase.status
+          ? String(existingEventBase.status)
+          : resolveApprovedSubmissionStatus(mergedEventInput);
 
     const normalized = normalizeAdminEventInput({
       ...mergedEventInput,
@@ -227,12 +263,37 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
     });
     const eventUrl = `${brandMeta.baseUrl}/events/${slug}/`;
 
+    // Magic-Edit-Link erzeugen (nur bei Erst-Freigabe mit gültiger Rückmelde-E-Mail)
+    let editUrl = '';
+    let editTokenCreated = false;
+    if (!isEditSubmission && canNotifySubmitter) {
+      await db.prepare(ENSURE_EDIT_TOKENS_TABLE_SQL).run();
+      await db.prepare(ENSURE_EDIT_TOKENS_INDEX_SQL).run();
+      const rawToken = generateEditToken();
+      const tokenHash = await hashEditToken(rawToken);
+      const expiresAt = computeEditTokenExpiry({
+        datum: normalized.row.datum,
+        endDatum: normalized.row.end_datum,
+        wiederholung: normalized.row.wiederholung,
+      });
+      await db
+        .prepare(
+          `INSERT INTO event_edit_tokens (token_hash, submission_id, published_event_id, source_brand, expires_at, created_at)
+           VALUES (?, ?, ?, ?, ?, ?);`,
+        )
+        .bind(tokenHash, id, normalized.row.id, brandMeta.brand, expiresAt, nowIso)
+        .run();
+      editUrl = buildEditEventUrl(brandMeta.baseUrl, rawToken);
+      editTokenCreated = true;
+    }
+
     let submitterNotified = false;
     if (canNotifySubmitter) {
       const mail = buildSubmissionDecisionEmail({
         decision: 'approved',
         titel: normalized.row.titel,
         eventUrl,
+        editUrl: editUrl || undefined,
         reviewNote,
         sourceBrand,
       });
@@ -254,6 +315,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         publishedEventId: normalized.row.id,
         publishedStatus,
         eventUrl,
+        editTokenCreated,
         submitterNotified,
       },
       200,

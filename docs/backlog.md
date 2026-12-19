@@ -19,16 +19,81 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
 
 * **Magic-Edit-Link zum Nachbearbeiten eigener Event-Meldungen (ohne Login):**
   * **Ziel:** Melder:innen, die ihre E-Mail-Adresse (`submitterEmail`) angeben, erhalten per E-Mail einen persönlichen Link, über den sie **genau dieses eine Event** jederzeit selbst nachbearbeiten können (z. B. geänderte Uhrzeit, Preis, Ticket-Status, Zusatzinfos oder kurzfristige Absage) – ohne Account, Passwort oder Mail-Ping-Pong.
+  * **Team- & Orga-Sharing (Kernnutzen / Pitch-Winkel):** Der Link in der Bestätigungsmail lässt sich bewusst **einfach im Social-/Orga-Team teilen und ablegen** (z. B. als Bookmark, im Vereins-Chat oder in den Gruppen-Notizen). So können mehrere Personen dasselbe Event gemeinsam und systematisch pflegen – ganz ohne geteilte Passwörter oder Benutzerverwaltung. *Wichtiges Sicherheitsprinzip:* Weil der Link als teilbarer Bearer-Token funktioniert, federt der Prüf-Workflow (Admin-Diff statt blindem Direkt-Überschreiben) Fehlbedienungen oder geleakte Links ab; im Admin-UI bleibt der Token jederzeit widerruf- bzw. rotierbar.
   * **Favorisierter Ablauf (Prüf-Workflow):** Bearbeitung funktioniert im Prinzip wie ein erneutes Einsenden: Das bestehende Meldeformular (`/melden/`) öffnet sich vorausgefüllt für dieses Event und legt beim Absenden eine Änderungsmeldung in der Admin-Warteschlange an (**Status wieder auf „Prüfen“** mit Vorher/Nachher-Diff im Admin-UI statt unkontrolliertem Direkt-Überschreiben redaktioneller Felder/Übersetzungen).
   * **Technik-Skizze (Cloudflare D1 & Resend):**
-    * Kryptografischer Zufalls-Token (32 Bytes, Base64URL) statt rein zustandslos signiertem Link; in D1 nur der SHA-256-Hash in einer Tabelle `event_edit_tokens` (`token_hash`, `submission_id`, `published_event_id`, `expires_at`, `revoked_at`) – dadurch im Admin-UI einzeln sperrbar und zeitlich begrenzt (z. B. Ablauf 14 Tage nach `end_datum` bzw. 12 Monate bei wiederkehrenden Kursen).
+    * Kryptografischer Zufalls-Token (32 Bytes, Base64URL) statt rein zustandslos signiertem Link; in D1 nur der SHA-256-Hash in einer Tabelle `event_edit_tokens` (`token_hash`, `submission_id`, `published_event_id`, `expires_at`, `revoked_at`) – dadurch im Admin-UI einzeln sperrbar (z. B. bei Team-Wechsel oder Leak) und zeitlich begrenzt (z. B. Ablauf 14 Tage nach `end_datum` bzw. 12 Monate bei wiederkehrenden Kursen).
     * Token über Hash-Fragment oder sofortiges `history.replaceState` vor Referrer-/Log-Leaks schützen; niemals in `events.json` oder öffentliche APIs exportieren.
     * Nur melder-relevante Felder editierbar (keine internen/redaktionellen Felder wie `wsdc`, `pro`, Koordinaten oder `event_translations`); optional eigener Button für kurzfristige Absage/Verschiebung.
-  * **Offene Entscheidungen (später klären):**
+  * **Offene Entscheidungen & Umsetzungs-Hinweise (später klären):**
     1. **Versandzeitpunkt der Mail:** Erst in der Freigabe-Mail (`functions/api/admin/submissions.ts`, 0 % Mail-Bombing-Risiko) oder schon direkt nach dem Einsenden (`functions/api/submit.ts`, dann zwingend mit D1-Rate-Limit)?
     2. **Prüf-Modus:** Immer komplett über Admin-Diff freigeben (Tendenz) oder ausgewählte zeitkritische Felder (z. B. `ticket_status`, `uhrzeit`, Absage) optional direkt live schalten?
     3. **Verhalten vor Erst-Freigabe:** Darf der Link solange `status = 'pending'` ist die eigene offene Meldung direkt aktualisieren?
     4. **Umgang mit bestehenden Events / QA-Automations:** Markierung von Veranstalter-Änderungen, damit automatisierte Recherche-/QA-Läufe bewusste Korrekturen nicht überschreiben, und klarer Hinweis im UI auf die Build-/Prüf-Verzögerung.
+    5. **Optionaler Absender-Hinweis bei Team-Nutzung:** Bei Änderungsmeldungen freiwilliges Feld „Wer reicht die Änderung ein?“ (z. B. Vorname), damit im Admin-Diff und bei Rückfragen klar ist, wer aus dem Orga-Team die Änderung geschickt hat – ohne den Ablauf schwerfälliger zu machen.
+    6. **Token-Hygiene bei Team-Wechsel / Leak (Admin-UI):** Einfacher Button „Link sperren / neu erzeugen“ (`revoked_at` in `event_edit_tokens`), damit ein geteilter Link bei Bedarf sofort rotiert werden kann; außerdem kein direktes Löschen oder ungesichertes Überschreiben von Live-Daten über den geteilten Link.
+    7. **Vertrauens-Signale / späteres Auto-Approve (Idee für Ausbaustufe):** Prüfen, ob bestimmte Quick Actions (z. B. `ticket_status`) oder wiederkehrend vertrauenswürdige Bearbeiter:innen/Orga-Teams künftig auch ohne vorherigen Admin-Prüfschritt direkt live schalten dürfen.
+    * **Stufenplan (festgelegt 19.12.2026):**
+      * **Schritt 1 – MVP (Branch `feat/magic-edit-link`):** D1-Migration `003_event_edit_tokens.sql`, Token-Erzeugung in der Freigabe-Mail (`functions/api/admin/submissions.ts`), `GET/POST /api/edit-event`, vorausgefüllter Bearbeitungs-Modus unter `/melden/#edit=<token>` mit Quick-Action-Leiste (`Ausverkauft`, `Warteliste`, `Event abgesagt`, `Termin verschieben`, `Entfernen beantragen`) + optionalem Feld „Wer reicht die Änderung ein?“, sowie im Admin-UI ein Vorher/Nachher-Diff und **`Link sperren / neu erzeugen`**.
+      * **Schritt 2 – Feinschliff aus der Praxis:** Ggf. eigene visuelle Darstellung für `Abgesagt`-Status auf Event-Cards/Detailseiten sowie Entscheidung über Vertrauen/Auto-Approve für ausgewählte Quick Actions.
+      * **Schritt 3 – Eigenes Paket: Dauerhafter Event-Flyer über R2 (`wcs-media`):** Bewusst getrennt vom Magic-Edit-MVP. R2-Binding in Cloudflare Pages, WebP-Upload (`events/<id>/flyer-v1.webp`), neues Feld `flyer_url` in D1. **Wichtige UX-Anforderung:** Nutzer:innen müssen explizit wählen können, ob der hochgeladene Flyer **nur zur automatischen Datenübernahme** dient oder **auch öffentlich in der Event-Card / Detailseite angezeigt** werden soll.
+    * **Bewertung / Produkt-Einordnung:** Pragmatisch starkes Feature für lose Social-Orga-Teams (kein Account-/Passwort-Overhead, stattdessen Bookmark/Notiz im Team-Chat). Der eigentliche Sicherheits-Joker ist die Kombination aus **Admin-Diff** und **widerrufbarem Token** – dadurch bleibt der Link alltagstauglich teilbar, ohne unbemerkte Live-Änderungen zu riskieren. Auch als Pitch-Winkel deutlich stärker über den Alltagsnutzen (*„Euer Event-Link fürs ganze Orga-Team – gemeinsam aktuell halten, ohne Account“*) als über die Technik (*„Magic Link“*) zu kommunizieren.
+
+## Community & Matching
+
+* **Anmeldepartner-Suche / „Pair Up“ für Events (ohne Login im MVP):**
+  * **Problem & Ziel:** Bei vielen WCS-Workshops, Pro-Events und WSDC-Festivals sind Follower-Plätze früh auf der Warteliste oder nur noch über **paarweise Anmeldung** verfügbar. Oft suchen Follower eine:n Leader:in zur gemeinsamen Anmeldung – seltener auch umgekehrt. Umgekehrt gibt es erfahrene Leader:innen (oder Follower), die wissen, dass Plätze knapp sind, und sich **aktiv als Anmeldepartner:in anbieten**.
+  * **Namensvorschläge (DE / EN):**
+    * **DE:** *Anmeldepartner-Suche* (klar abgegrenzt von Dating/Dauer-Tanzpartner), *Partner-Suche* (kurz), *Zusammen anmelden*
+    * **EN (`sugarpush.dance`):** *Registration Partner*, *Pair Up* (Subtitle: *„Find a Leader/Follower to register together“*)
+    * **Status-Labels im Eintrag:** *Suche Leader*, *Suche Follower*, *Biete mich als Leader an*, *Biete mich als Follower an*
+  * **Architektur-Empfehlung: MVP ohne Benutzersystem (Cloudflare D1 & Resend):**
+    * Ein klassischer Account-Zwang erzeugt bei einem typischen Einmal-Bedarf (ein konkretes Event) zu hohe Reibung und birgt ein Cold-Start-Risiko. Das bewährte Muster aus dem Magic-Edit-Link lässt sich direkt wiederverwenden:
+      1. **Eintrag ohne Login:** Event-ID, Richtung/Rolle, Vorname/Anzeigename, optional WSDC-Division/Level (z. B. *Newcomer / Novice / Intermediate / All-Star*), kurzer Freitext (z. B. Pass-Art, Anreise) sowie **private E-Mail-Adresse** (niemals öffentlich).
+      2. **Double-Opt-In & Magic-Link:** Bestätigungsmail gegen Fake-Einträge + persönlicher Token-Link (SHA-256-Hash in D1) zum Bearbeiten oder sofortigen Markieren als *„Gefunden / erledigt“*.
+      3. **Anonymer Erstkontakt (E-Mail-Relay):** Interessierte senden eine kurze Nachricht über ein Formular; die Backend-Function leitet sie per Resend weiter, sodass keine E-Mail-Adressen öffentlich gescrapt werden können.
+      4. **Automatische Hygiene:** Automatischer Ablauf nach Event-`enddatum`, Rate-Limit pro IP/E-Mail sowie ein einfacher „Melden“-Link gegen Missbrauch.
+  * **Wann wäre ein echtes User-System erst nötig?**
+    * Erst bei *Cross-Event*-Funktionen wie In-App-Chat, Push-Benachrichtigungen für neue Matches, dauerhaftem Tänzerprofil, verifizierter WSDC-ID oder Merklisten/Favoriten.
+  * **Anbindung an bestehende Felder:**
+    * Besonders stark direkt bei Events mit `ticket_status` = `Warteliste Follower`, `Warteliste Leader` oder `anmeldung_modus` = `Paarweise Anmeldung` einblendbar.
+    * **Status:** Priorisierung bestätigt (19.12.2026) – **vor** der Fahrgemeinschaftssuche umsetzen; D1-Struktur/UI idealerweise direkt modular anlegen (`board_type: pairup | ride`), damit Mitfahrgelegenheiten später mit geringem Zusatzaufwand zugeschaltet werden können.
+  * **Offene Entscheidungen (später klären):**
+    1. **Scope:** Erst auf `wcs-hannover.de` (z. B. regionale Workshops/Pro-Events) oder direkt auf beiden Brands (inkl. WSDC-Festivals auf `sugarpush.dance`)?
+    2. **Verifizierung / Level-Angabe:** Freitext, Dropdown für WSDC-Division oder optionaler Link zu `points.worldsdc.com`?
+    3. **Kontakt-Weitergabe:** E-Mail sofort per `Reply-To` teilen oder erst nach expliziter Rückantwort (Double-Blind-Relay)?
+    4. **Abgrenzung zu Event-Kommentaren / WhatsApp:** Klare Fokus-Regel, dass es ausschließlich um die gemeinsame Anmeldung für das konkrete Event geht (kein allgemeines Profil-/Dating-Board).
+
+* **Fahrgemeinschaftssuche / Mitfahrgelegenheiten für Events *(mittlere Priorität, nach „Pair Up“ – abgestimmt 19.12.2026)*:**
+  * **Problem & Ziel:** Tänzer:innen fahren regelmäßig zu regionalen Socials, Workshops oder überregionalen WSDC-/Pro-Events – oft allein im Auto, obwohl andere aus derselben Stadt/Ecke ebenfalls dorthin wollen. Gesucht wird ein einfaches Matching für *„Biete Fahrt“* und *„Suche Fahrt“* direkt am jeweiligen Event.
+  * **Einordnung gegenüber allgemeinen Apps (z. B. BlaBlaCar) & WhatsApp-Gruppen:**
+    * **Pro spezialisierte Event-Plattform:**
+      * *Konkreter Event-Bezug statt generischer Strecke:* Ziel, Datum und typische Rückfahrtzeiten (oft spät nachts nach dem Social) stehen durch das Event schon fest.
+      * *Vertrauen & Szene-Kontext:* Mit anderen WCS-Tänzer:innen zu fahren hat eine deutlich geringere Hemmschwelle als mit völlig Fremden.
+      * *Schließt Lücke zwischen BlaBlaCar & WhatsApp:* Für regionale Strecken (`≤ 175 km`) ist BlaBlaCar meist zu umständlich/gebührenpflichtig; in WhatsApp-Gruppen gehen Mitfahranfragen dagegen schnell im Chat unter.
+      * *Organische Integration:* Auf den Event-Detailseiten passt das Feature direkt in den bestehenden Bereich *„Anreise & Übernachtung“*.
+    * **Kontra / Risiken:**
+      * *Starkes Cold-Start-/Liquiditätsproblem:* Höhere Hürde als bei der Anmeldepartner-Suche – neben dem Event müssen auch *Startort/Korridor*, *Richtung/Zeiten* und *freie Plätze* zusammenpassen.
+      * *Region vs. international:* Auf `wcs-hannover.de` (Startpunkt Hannover & Umland zu Events in HB/HH/B/Bielefeld etc.) ist die Trefferwahrscheinlichkeit am größten; weltweit auf `sugarpush.dance` verpufft die Masse durch zu große Streuung.
+      * *Kurzfristige Änderungen & Abgrenzung:* Pläne ändern sich häufig; rechtlich/redaktionell muss klar sein, dass es nur ein unverbindliches Community-Board (ohne Vermittlungsgebühr/Haftung, private Spritkosten-Teilung) ist.
+  * **Bewertung & empfohlener Ansatz:**
+    * Gute, alltagsnahe Ergänzung, **prioritär aber hinter der Anmeldepartner-Suche (`Pair Up`)**. Beide Ideen teilen sich praktisch dieselbe login-freie MVP-Architektur (Cloudflare D1 + Resend).
+    * **Architektur-Empfehlung (wie „Pair Up“, ohne Login):**
+      1. Eintrag pro `event_id`: Typ (*Biete Fahrt* / *Suche Fahrt*), Startort (Stadt/PLZ), optional Korridor/Zwischenstopps, Hin-/Rückfahrt, freie Plätze, optional kurzer Hinweis (z. B. *Sprit teilen*, Gepäck), Vorname + private E-Mail.
+      2. Double-Opt-In + Magic-Link (SHA-256-Hash in D1) zum Bearbeiten oder schnellen Schließen (*„Auto voll / erledigt“*).
+      3. Anonymer Erstkontakt per Resend-E-Mail-Relay (keine Mail-Adressen/Telefonnummern öffentlich).
+      4. Automatischer Ablauf nach Event-`enddatum` + Rate-Limit & Melden-Link.
+    * **Technik-Synergie:** Falls *Pair Up* zuerst umgesetzt wird, die D1-Struktur/UI direkt modular halten (z. B. `board_type`: `pairup` | `ride`), damit Fahrgemeinschaften später mit wenig Zusatzaufwand zugeschaltet werden können.
+  * **Offene Entscheidungen (später klären):**
+    1. **Scope:** Erst nur ab/für `wcs-hannover.de` (regional + beliebte Fernziele wie HH/B/HB) oder direkt für beide Brands?
+    2. **Verfügbarkeits-Handling:** Reicht *„Auto voll / erledigt“* per Magic-Link oder brauchen Fahrer:innen einen einfachen Zähler für freie Plätze?
+    3. **Rechtlicher Hinweis:** Kurzer Standard-Disclaimer (*unverbindliches Community-Schwarzes-Brett, Absprache & Kostenbeteiligung privat*).
+    4. **Umkreis-Matching (Ausbaustufe):** Reicht im MVP die Anzeige pro Event (sortiert/gefiltert nach Startort) oder braucht es eine einfache Geo-Entfernung zwischen Startorten?
+
+* **Judges-Vermittlung für Veranstalter *(niedrige Priorität / Parkplatz-Idee)*:**
+  * **Grobe Idee:** Einfache Vermittlung/Übersicht, wenn Veranstalter für Competitions/Jack & Jills noch **Judges** suchen – bzw. erfahrene Tänzer:innen/Judges sich für bestimmte Termine oder Regionen anbieten können.
+  * **Einordnung:** Läuft in der WCS-Szene in der Regel bereits über bestehende Kanäle/Plattformen; daher bewusst mit **niedriger Priorität** nur grob festgehalten. Erst wieder aufgreifen, falls tatsächlich eine Lücke sichtbar wird (und dann vorher prüfen, welche Lösungen es schon gibt).
+
 
 
 ## Admin-Konsole & Betrieb

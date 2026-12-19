@@ -110,12 +110,14 @@ export function buildSubmissionDecisionEmail(params: {
   decision: 'approved' | 'rejected';
   titel: string;
   eventUrl?: string | null;
+  editUrl?: string | null;
   reviewNote?: string;
   sourceBrand?: unknown;
 }): SubmitterDecisionEmail {
   const brandMeta = resolveBrandMailMeta(params.sourceBrand);
   const note = String(params.reviewNote || '').trim();
   const titel = String(params.titel || 'deine Veranstaltung').trim();
+  const editUrl = String(params.editUrl || '').trim();
 
   if (params.decision === 'approved') {
     const targetUrl = String(params.eventUrl || '').trim() || `${brandMeta.baseUrl}/events/`;
@@ -126,6 +128,14 @@ export function buildSubmissionDecisionEmail(params: {
       `vielen Dank für deine Meldung! Deine Veranstaltung „${titel}“ wurde geprüft und auf ${brandMeta.brandName} freigegeben.`,
       '',
       `Link zur Veranstaltung: ${targetUrl}`,
+      ...(editUrl
+        ? [
+            '',
+            'Event später selbst aktualisieren (ohne Account):',
+            editUrl,
+            'Tipp für Orga-Teams: Du kannst diese E-Mail einfach an dein Team weiterleiten oder den Link gemeinsam ablegen, um das Event systematisch aktuell zu halten. Änderungen werden kurz geprüft und danach live übernommen.',
+          ]
+        : []),
       '',
       'Hinweis: Falls der Link direkt nach dem Eintreffen dieser E-Mail noch nicht erreichbar ist, versuche es bitte in wenigen Minuten noch einmal (die statische Detailseite wird automatisch aktualisiert).',
       ...(note ? ['', `Hinweis der Redaktion: ${note}`] : []),

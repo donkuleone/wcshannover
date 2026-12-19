@@ -4,6 +4,7 @@ import { Footer } from '../components/Footer.tsx';
 import { Header } from '../components/Header.tsx';
 import type { AdminOverviewPayload, SubmissionRecord } from '../lib/d1Admin.ts';
 import type { WhatsappRequestRecord, WhatsappRequestStatus } from '../lib/d1Submit.ts';
+import type { EventDiffEntry } from '../lib/editTokens.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
 import { compressFlyerImage } from '../lib/flyerUpload.ts';
 import type { WcsEvent } from '../lib/types.ts';
@@ -520,6 +521,42 @@ export function AdminPage() {
     });
   };
 
+  const handleEditTokenAction = async (
+    eventId: string,
+    action: 'revoke' | 'rotate',
+    sourceBrand?: string,
+  ) => {
+    setSaving(true);
+    setErrorMsg(null);
+    setFeedbackMsg(null);
+    try {
+      const res = await fetchAdminJson<{
+        ok: true;
+        revoked?: boolean;
+        rotated?: boolean;
+        editUrl?: string;
+        expiresAt?: string;
+      }>('/api/admin/edit-tokens', {
+        method: 'POST',
+        body: JSON.stringify({ eventId, action, sourceBrand }),
+      });
+      if (action === 'rotate' && res.editUrl) {
+        try {
+          await navigator.clipboard.writeText(res.editUrl);
+          setFeedbackMsg(`Neuer Bearbeitungs-Link erzeugt und kopiert (gültig bis ${String(res.expiresAt || '').slice(0, 10)}): ${res.editUrl}`);
+        } catch {
+          setFeedbackMsg(`Neuer Bearbeitungs-Link erzeugt: ${res.editUrl}`);
+        }
+      } else {
+        setFeedbackMsg(`Bearbeitungs-Link(s) für ${eventId} wurden gesperrt.`);
+      }
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Fehler bei der Link-Verwaltung.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const handleSubmissionAction = async (id: string, action: 'approve' | 'reject') => {
     const draft = submissionDrafts[id];
     setSaving(true);
@@ -530,6 +567,7 @@ export function AdminPage() {
         ok: true;
         publishedEventId?: string;
         publishedStatus?: 'aktiv' | 'manuell';
+        editTokenCreated?: boolean;
         submitterNotified?: boolean;
       }>(
         '/api/admin/submissions',
@@ -543,7 +581,11 @@ export function AdminPage() {
           }),
         },
       );
-      const notifyNote = res.submitterNotified ? ' E-Mail-Rückmeldung gesendet.' : '';
+      const notifyNote = res.submitterNotified
+        ? res.editTokenCreated
+          ? ' E-Mail inkl. Bearbeitungs-Link gesendet.'
+          : ' E-Mail-Rückmeldung gesendet.'
+        : '';
       const statusNote = res.publishedStatus === 'manuell' ? ', Status: manuell (ohne URL)' : '';
       setFeedbackMsg(
         action === 'approve'
@@ -1115,6 +1157,14 @@ export function AdminPage() {
                   submissions.map((sub) => {
                     const modeKey = String(sub.payload?.mode || '');
                     const modeBadge = SUBMISSION_MODE_BADGES[modeKey];
+                    const isEdit = sub.payload?.isEdit === true;
+                    const editEventId = String(sub.payload?.publishedEventId || '');
+                    const editDiff = Array.isArray(sub.payload?.diff)
+                      ? (sub.payload.diff as EventDiffEntry[])
+                      : [];
+                    const editQuickAction = String(sub.payload?.quickAction || 'none');
+                    const editorName = String(sub.payload?.editorName || '').trim();
+                    const editorNote = String(sub.payload?.editorNote || '').trim();
                     const subUrl = getSubmissionUrl(sub);
                     const isLinkOnly = modeKey === 'link';
                     const draft = submissionDrafts[sub.id];
@@ -1131,6 +1181,26 @@ export function AdminPage() {
                           <div class="space-y-0.5">
                             <div class="flex flex-wrap items-center gap-2">
                               <h3 class="text-base font-bold text-wcsNavy-900 dark:text-white">{sub.titel}</h3>
+                              {isEdit && (
+                                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">
+                                  Änderung
+                                </span>
+                              )}
+                              {isEdit && editQuickAction !== 'none' && (
+                                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300">
+                                  {editQuickAction === 'sold_out'
+                                    ? 'Ausverkauft'
+                                    : editQuickAction === 'waitlist'
+                                      ? 'Warteliste'
+                                      : editQuickAction === 'cancelled'
+                                        ? 'Event abgesagt'
+                                        : editQuickAction === 'postponed'
+                                          ? 'Termin verschoben'
+                                          : editQuickAction === 'delete_request'
+                                            ? 'Entfernen beantragt'
+                                            : editQuickAction}
+                                </span>
+                              )}
                               {modeBadge && (
                                 <span
                                   class={`px-2 py-0.5 rounded-full text-[11px] font-bold ${modeBadge.className}`}
@@ -1144,6 +1214,64 @@ export function AdminPage() {
                                 </span>
                               )}
                             </div>
+                            {isEdit && (
+                              <div class="mt-2 rounded-xl border border-indigo-200 dark:border-indigo-900/60 bg-indigo-50/60 dark:bg-indigo-950/30 p-3 text-xs space-y-1.5">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                  <span class="font-bold text-indigo-800 dark:text-indigo-200">
+                                    Event-ID: {editEventId || '—'}
+                                    {editorName ? ` · von ${editorName}` : ''}
+                                  </span>
+                                  {editEventId && (
+                                    <div class="flex flex-wrap gap-1.5">
+                                      <button
+                                        type="button"
+                                        disabled={saving}
+                                        onClick={() =>
+                                          handleEditTokenAction(
+                                            editEventId,
+                                            'revoke',
+                                            String(sub.payload?.sourceBrand || 'hannover'),
+                                          )
+                                        }
+                                        class="px-2 py-0.5 rounded-lg border border-rose-300 dark:border-rose-800 text-[11px] font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/50 disabled:opacity-50"
+                                      >
+                                        Link sperren
+                                      </button>
+                                      <button
+                                        type="button"
+                                        disabled={saving}
+                                        onClick={() =>
+                                          handleEditTokenAction(
+                                            editEventId,
+                                            'rotate',
+                                            String(sub.payload?.sourceBrand || 'hannover'),
+                                          )
+                                        }
+                                        class="px-2 py-0.5 rounded-lg border border-indigo-300 dark:border-indigo-700 text-[11px] font-semibold text-indigo-700 dark:text-indigo-200 hover:bg-indigo-100/70 dark:hover:bg-indigo-900/40 disabled:opacity-50"
+                                      >
+                                        Link neu erzeugen
+                                      </button>
+                                    </div>
+                                  )}
+                                </div>
+                                {editorNote && (
+                                  <p class="text-wcsNavy-700 dark:text-slate-300">Notiz: {editorNote}</p>
+                                )}
+                                {editDiff.length > 0 && (
+                                  <div class="space-y-0.5 pt-1 border-t border-indigo-200/70 dark:border-indigo-900/50">
+                                    {editDiff.map((d) => (
+                                      <div key={d.field} class="text-wcsNavy-700 dark:text-slate-300">
+                                        <span class="font-semibold">{d.label}:</span>{' '}
+                                        <span class="line-through opacity-70">{d.before || '—'}</span> →{' '}
+                                        <span class="font-semibold text-emerald-700 dark:text-emerald-300">
+                                          {d.after || '—'}
+                                        </span>
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+                            )}
                             <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
                               {sub.datum || 'ohne Datum'} {sub.endDatum ? `– ${sub.endDatum}` : ''} ·{' '}
                               {sub.ort || 'ohne Ort'} · {sub.veranstalter || 'unbekannt'}

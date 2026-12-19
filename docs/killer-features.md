@@ -17,17 +17,21 @@ Lebende Sammlung der stärksten Verkaufs-, Nutzen- und Kommunikationsargumente f
 3. **Konfliktplanung gegen Termin-Überschneidungen (`Nur Konflikte`)**
    * Die Jahres-Timeline markiert automatisch konkurrierende Termine am selben Wochenende (regional, Pro-Events & WSDC-Festivals).
    * Ideal für Veranstalter, um bei der Terminwahl für eigene Partys oder Workshops Überschneidungen mit großen Szene-Events rechtzeitig zu vermeiden.
+4. **Gemeinsam pflegen ohne Account – per teilbarem Bearbeitungs-Link *(in Planung)***
+   * Nach der Freigabe erhalten Melder:innen einen eigenen Bearbeitungs-Link für genau ihr Event – ohne Login, Passwort oder Benutzerverwaltung.
+   * **Besonders praktisch für Social-Orga-Teams:** Die Bestätigungsmail (bzw. der Link) lässt sich einfach im Orga-Team teilen und ablegen, sodass mehrere Personen dasselbe Event gemeinsam und systematisch aktuell halten können (Änderungen laufen sauber über den kurzen Prüf-Workflow).
+   * *Werbetext-Entwurf:* „Kein Account, kein Passwort-Sharing: Einfach euren Event-Link im Orga-Team ablegen und euer Social gemeinsam aktuell halten.“
 
 ---
 
 ## Für Tänzer:innen
 
-4. **Lokale Szene + Europa & weltweit an einem Ort**
+5. **Lokale Szene + Europa & weltweit an einem Ort**
    * Alle regelmäßigen Kurse, offenen Socials, Workshops und Partys rund um Hannover (bis 175 km) – nahtlos kombinierbar mit deutschlandweiten **`★ Pro-Events`** und offiziellen **`★ WSDC-Festivals`** in Europa und weltweit (`WSDC → Alle`).
    * Filterbar nach Kategorie (inkl. `Keine Kurse`), Standort/Umkreis, Land, Stadt, Veranstalter und Volltext – plus interaktive **Event-Karte** und **Monatskalender**.
-5. **Tiefe Event-Infos auf einen Blick (Pros, Ticket-Status, Besonderheit, Reise-Links)**
+6. **Tiefe Event-Infos auf einen Blick (Pros, Ticket-Status, Besonderheit, Reise-Links)**
    * Klickbare **`Pros:`**-Lineup-Chips (direkte YouTube-Suche), farbcodierter **Ticket-Status** (`Early Bird`, `Warteliste`, `Restplätze`, `Ausverkauft`), Szene-Highlights sowie vorbefüllte Hotel-, Bahn- und Routen-Links auf den Detailseiten.
-6. **Kalender-Abo & smarte Alltags-Helfer**
+7. **Kalender-Abo & smarte Alltags-Helfer**
    * Gefilterte Termine direkt als **iCal-Abo** in Apple-, Google- oder Outlook-Kalender übernehmen – immer automatisch aktuell.
    * **Anbieter- & Konditionen-Vergleich** (`/veranstalter/`): transparente Übersicht zu Vereinen, Tanzschulen, Beiträgen und Laufzeiten.
    * **Integrierter BPM-Zähler** (`/bpm/` & Header-Schnellzugriff) mit WCS-Tempo-Zonen zum Live-Mittippen.
@@ -36,7 +40,7 @@ Lebende Sammlung der stärksten Verkaufs-, Nutzen- und Kommunikationsargumente f
 
 ## Für internationale Gäste & Offenheit der Szene
 
-7. **Echte Mehrsprachigkeit (DE / EN) inkl. übersetzter lokaler Event-Texte**
+8. **Echte Mehrsprachigkeit (DE / EN) inkl. übersetzter lokaler Event-Texte**
    * Per DE/EN-Umschalter wechselt nicht nur die Benutzeroberfläche – auch die Beschreibungen, Highlights und Konditionen lokaler Hannover-Events stehen komplett auf Englisch bereit.
    * Ideal für internationale Tänzer:innen, Expats, Studierende und Reisende, die spontan nach Socials oder Kursen in der Region suchen.
 

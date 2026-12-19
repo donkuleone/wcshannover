@@ -1,17 +1,39 @@
 import { useEffect, useState } from 'preact/hooks';
+import { EditEventPanel } from '../components/EditEventPanel.tsx';
 import { Footer } from '../components/Footer.tsx';
 import { Header } from '../components/Header.tsx';
 import { SubmitEventModal } from '../components/SubmitEventModal.tsx';
 import { getCurrentLocale, getLocalizedRoute, t } from '../lib/i18n.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
 
+function readEditTokenFromHash(): string {
+  if (typeof window === 'undefined') return '';
+  const hash = window.location.hash || '';
+  const match = hash.match(/^#edit=([^&]+)/);
+  if (!match) return '';
+  try {
+    return decodeURIComponent(match[1]).trim();
+  } catch {
+    return match[1].trim();
+  }
+}
+
 export function MeldenPage() {
   const locale = getCurrentLocale();
   const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
+  const [editToken, setEditToken] = useState<string>(() => readEditTokenFromHash());
 
   useEffect(() => {
     applyTheme(theme, true);
   }, [theme]);
+
+  useEffect(() => {
+    const token = readEditTokenFromHash();
+    if (token) {
+      setEditToken(token);
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  }, []);
 
   const toggleTheme = () => {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
@@ -50,7 +72,11 @@ export function MeldenPage() {
         </section>
 
         <section class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
-          <SubmitEventModal open inline />
+          {editToken ? (
+            <EditEventPanel token={editToken} locale={locale} />
+          ) : (
+            <SubmitEventModal open inline />
+          )}
         </section>
       </main>
 

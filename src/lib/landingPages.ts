@@ -260,8 +260,11 @@ a { color: inherit; text-decoration: none; }
 .brand { display: flex; align-items: center; gap: 0.65rem; font-weight: 800; color: var(--text-strong); font-size: 0.95rem; }
 .brand-logo { width: 38px; height: 38px; border-radius: 0.9rem; overflow: hidden; background: #fff; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .brand-logo img, .brand-logo svg { width: 100%; height: 100%; object-fit: cover; display: block; }
-.lang-switch { display: inline-flex; padding: 0.4rem 0.65rem; border-radius: 0.7rem; font-size: 0.75rem; font-weight: 800; background: var(--card-soft); border: 1px solid var(--border); color: var(--text-strong); }
-.lang-switch:hover { color: var(--pink); border-color: var(--pink); }
+.lang-switcher { display: inline-flex; align-items: center; padding: 2px; border-radius: 0.75rem; font-size: 11px; font-weight: 800; line-height: 1; background: var(--card-soft); border: 1px solid var(--border); }
+.lang-switcher-active { padding: 0.375rem 0.5rem; border-radius: 0.5rem; background: #0F1524; color: #ffffff; }
+html.dark .lang-switcher-active { background: #ffffff; color: #0F1524; }
+.lang-switch-link { padding: 0.375rem 0.5rem; border-radius: 0.5rem; color: var(--muted); transition: color 150ms ease; }
+.lang-switch-link:hover { color: var(--pink); }
 main { flex: 1; padding: 1.5rem 0 3rem; }
 .breadcrumb { display: flex; flex-wrap: wrap; gap: 0.4rem; font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-bottom: 1rem; }
 .breadcrumb a:hover { color: var(--pink); }
@@ -518,7 +521,11 @@ export function renderLandingPageHtml(
         <span class="brand-logo">${brandLogoHtml}</span>
         <span>${escapeHtml(brand.headerTitle)}</span>
       </a>
-      <a href="${escapeHtml(altPath)}" class="lang-switch" hreflang="${altLocale}">${altLocale.toUpperCase()}</a>
+      <div id="lang-switcher" class="lang-switcher" role="group" aria-label="${isEn ? 'Choose language' : 'Sprache wählen'}">${
+        isEn
+          ? `<a href="${escapeHtml(altPath)}" class="lang-switch-link" hreflang="de" aria-label="Auf Deutsch wechseln">DE</a><span aria-current="true" class="lang-switcher-active">EN</span>`
+          : `<span aria-current="true" class="lang-switcher-active">DE</span><a href="${escapeHtml(altPath)}" class="lang-switch-link" hreflang="en" aria-label="Switch to English">EN</a>`
+      }</div>
     </div>
   </header>
   <main class="wrap">

@@ -263,16 +263,24 @@ html.dark .nav-planner-item:hover { background: rgba(15, 21, 36, 0.8); }
 .nav-planner-item-sub {
   display: block; font-size: 0.6875rem; font-weight: 400; color: var(--muted); line-height: 1.35;
 }
-.lang-switch-link {
-  display: inline-flex; align-items: center; justify-content: center;
-  padding: 0.42rem 0.65rem; border-radius: 0.75rem;
-  font-size: 0.75rem; font-weight: 800; letter-spacing: 0.03em;
-  background: #e2e8f3; border: 1px solid #c8d3e4; color: #2b3a55;
-  transition: background 150ms ease, color 150ms ease;
+.lang-switcher {
+  display: inline-flex; align-items: center; padding: 2px; border-radius: 0.75rem;
+  font-size: 11px; font-weight: 800; line-height: 1;
+  background: #e2e8f3; border: 1px solid #c8d3e4;
 }
-.lang-switch-link:hover { background: #d8e1f0; color: var(--pink); }
-html.dark .lang-switch-link { background: #161E31; border-color: transparent; color: #e2e8f0; }
-html.dark .lang-switch-link:hover { background: #212f50; color: #f472b6; }
+html.dark .lang-switcher { background: #161E31; border-color: rgba(51, 65, 85, 0.8); }
+.lang-switcher-active {
+  padding: 0.375rem 0.5rem; border-radius: 0.5rem;
+  background: #0F1524; color: #ffffff;
+}
+html.dark .lang-switcher-active { background: #ffffff; color: #0F1524; }
+.lang-switch-link {
+  padding: 0.375rem 0.5rem; border-radius: 0.5rem;
+  color: #4c5c79; transition: color 150ms ease;
+}
+.lang-switch-link:hover { color: var(--pink); }
+html.dark .lang-switch-link { color: #cbd5e1; }
+html.dark .lang-switch-link:hover { color: var(--pink); }
 .desc-german-hint {
   margin-top: 0.6rem; font-size: 0.78rem; font-style: italic; color: var(--muted);
 }
@@ -1010,7 +1018,11 @@ export function renderStaticEventDetailHtml(
       </a>
       <nav class="header-nav" aria-label="${L.mainNavAria}">${navHtml}</nav>
       <div class="header-actions">
-        <a href="${escapeHtml(altDetailPath)}" class="lang-switch-link" hreflang="${altLocale}" aria-label="${isEn ? 'Auf Deutsch wechseln' : 'Switch to English'}">${altLocale.toUpperCase()}</a>
+        <div id="lang-switcher" class="lang-switcher" role="group" aria-label="${isEn ? 'Choose language' : 'Sprache wählen'}">${
+          isEn
+            ? `<a href="${escapeHtml(altDetailPath)}" class="lang-switch-link" hreflang="de" aria-label="Auf Deutsch wechseln">DE</a><span aria-current="true" class="lang-switcher-active">EN</span>`
+            : `<span aria-current="true" class="lang-switcher-active">DE</span><a href="${escapeHtml(altDetailPath)}" class="lang-switch-link" hreflang="en" aria-label="Switch to English">EN</a>`
+        }</div>
         <button type="button" id="theme-toggle-btn" class="theme-btn" aria-label="${L.darkToggle}">
           <svg class="theme-icon-sun" data-theme-icon="sun" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" />

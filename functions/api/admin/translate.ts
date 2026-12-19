@@ -6,13 +6,13 @@
  */
 import { getCorsHeaders } from '../../../src/lib/d1.ts';
 import {
-  DEFAULT_GEMINI_MODEL,
   buildTranslationBatchPrompt,
   cleanTranslationFields,
   parseTranslationBatchResponse,
   resolveAutoTranslationPlan,
   type TranslationDirection,
 } from '../../../src/lib/translations.ts';
+import { resolveTranslateModel } from '../_extractHelpers.ts';
 import { jsonResponse, requireAdmin, type PagesFunctionContext } from '../_types.ts';
 
 const ADMIN_CORS = (origin: string | null) => ({
@@ -69,7 +69,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
     );
   }
 
-  const geminiModel = String(context.env.GEMINI_MODEL || '').trim() || DEFAULT_GEMINI_MODEL;
+  const geminiModel = resolveTranslateModel(context.env);
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
     geminiModel,
   )}:generateContent?key=${encodeURIComponent(geminiApiKey)}`;

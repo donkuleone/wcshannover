@@ -25,6 +25,10 @@ export interface D1Env {
   NOTIFY_EMAIL_REPLY_TO?: string;
   GEMINI_API_KEY?: string;
   GEMINI_MODEL?: string;
+  GEMINI_MODEL_FLYER?: string;
+  GEMINI_MODEL_TRANSLATE?: string;
+  PUBLIC_EXTRACT_IP_DAILY_LIMIT?: string;
+  PUBLIC_EXTRACT_GLOBAL_DAILY_LIMIT?: string;
 }
 
 export interface PagesFunctionContext<TParams extends Record<string, string> = Record<string, string>> {

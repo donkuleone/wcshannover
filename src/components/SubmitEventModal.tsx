@@ -4,6 +4,8 @@ import {
   buildPreviewEventFromFormState,
   buildSubmitModePath,
   clearSubmitDeepLink,
+  D1_EXTRACT_FLYER_ENDPOINT,
+  D1_EXTRACT_URL_ENDPOINT,
   D1_RESOLVE_MAPS_ENDPOINT,
   FORM_LIMITS,
   parseSubmitDeepLink,
@@ -13,6 +15,7 @@ import {
   supportsSubmitPreview,
   type SubmitModalMode,
 } from '../lib/forms.ts';
+import type { ExtractedEventDraft } from '../lib/urlExtract.ts';
 import {
   extractFirstUrl,
   formatFallbackLocationFromParsed,
@@ -133,6 +136,12 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
     customCity: string;
   } | null>(null);
   const [flyer, setFlyer] = useState<CompressedFlyerResult | null>(null);
+  const [extractStatus, setExtractStatus] = useState<
+    'idle' | 'loading' | 'success' | 'fallback'
+  >('idle');
+  const [extractMessage, setExtractMessage] = useState('');
+  const [extractSource, setExtractSource] = useState<'flyer' | 'url' | null>(null);
+  const [reviewFromExtract, setReviewFromExtract] = useState(false);
 
   const cityOptions = useMemo(
     () => buildSubmitCityOptions(t('submit.evCityOther', locale)),
@@ -230,6 +239,10 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
     setDescription('');
     setSubmitterEmail('');
     setFlyer(null);
+    setExtractStatus('idle');
+    setExtractMessage('');
+    setExtractSource(null);
+    setReviewFromExtract(false);
     setActiveTab('form');
     setMapsUrl('');
     setMapsCoords(null);
@@ -317,6 +330,190 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
 
     setLocation(sanitizeSingleLine(extractedUrl, FORM_LIMITS.eventLocation));
     setMapsStatus('error');
+  };
+
+  const applyExtractedDraft = (draft: ExtractedEventDraft, kind: 'flyer' | 'url') => {
+    const cleanTitle = sanitizeSingleLine(draft.titel || '', FORM_LIMITS.eventTitle);
+    const cleanClub = sanitizeSingleLine(draft.veranstalter || '', FORM_LIMITS.eventClub);
+    const cleanSchedule = sanitizeSingleLine(draft.uhrzeit || '', FORM_LIMITS.eventSchedule);
+    const cleanLocation = sanitizeSingleLine(draft.ort || '', FORM_LIMITS.eventLocation);
+    const cleanPrice = sanitizeSingleLine(draft.preis || '', FORM_LIMITS.eventPrice);
+    const cleanTrainers = sanitizeSingleLine(draft.trainer || '', FORM_LIMITS.eventTrainers);
+    const cleanWebsite = sanitizeSingleLine(draft.website || '', FORM_LIMITS.eventUrl);
+    const cleanReg = sanitizeSingleLine(draft.anmeldung || '', FORM_LIMITS.eventUrl);
+    const cleanDesc = sanitizeMultiLine(draft.beschreibung || '', FORM_LIMITS.eventDescription);
+    const cleanRec = sanitizeSingleLine(draft.wiederholung || '', 80);
+
+    if (cleanTitle) setTitle(cleanTitle);
+    if (cleanClub) setClub(cleanClub);
+    if (draft.datum && /^\d{4}-\d{2}-\d{2}$/.test(draft.datum)) setDate(draft.datum);
+    if (draft.endDatum && /^\d{4}-\d{2}-\d{2}$/.test(draft.endDatum)) {
+      setEndDate(draft.endDatum);
+      setOngoing(false);
+    } else if (cleanRec) {
+      setOngoing(true);
+    }
+    if (cleanSchedule) setSchedule(cleanSchedule);
+    if (cleanLocation) setLocation(cleanLocation);
+    if (cleanPrice) setPrice(cleanPrice);
+    if (cleanTrainers) setTrainers(cleanTrainers);
+    if (cleanWebsite) setWebsite(cleanWebsite);
+    if (cleanReg) setRegistration(cleanReg);
+    if (draft.anmeldungModus) setRegistrationMode(draft.anmeldungModus);
+    if (draft.inklParty === 'offen') setOpenParty(true);
+    if (cleanDesc) setDescription(cleanDesc);
+    if (draft.quelle && !url.trim()) setUrl(sanitizeSingleLine(draft.quelle, FORM_LIMITS.eventUrl));
+
+    const cityCandidate = (draft.regionLabel || draft.region || draft.ort || '').trim();
+    if (cityCandidate) {
+      const matchedKey = matchCityOptionKey(cityCandidate, cityOptions);
+      if (matchedKey) {
+        setCity(matchedKey);
+        setCustomCity('');
+      } else if (draft.regionLabel) {
+        setCity('sonstige');
+        setCustomCity(sanitizeSingleLine(draft.regionLabel, FORM_LIMITS.eventCity));
+      }
+    }
+
+    let targetMode: SubmitMode = 'detailed';
+    if (cleanRec) {
+      targetMode = 'kurs';
+      const preset = WEEKDAY_PRESETS.find(
+        (w) => w.value.toLowerCase() === cleanRec.toLowerCase(),
+      );
+      if (preset) {
+        setRecurrence(preset.value);
+        setCustomRecurrence('');
+      } else {
+        setRecurrence('custom');
+        setCustomRecurrence(cleanRec);
+      }
+      setLevel('kurs');
+    } else if (draft.kategorie === 'party') {
+      targetMode = 'social';
+      setLevel('party');
+    } else if (draft.kategorie === 'workshop' || draft.kategorie === 'festival') {
+      targetMode = 'workshop';
+      setLevel(draft.kategorie);
+    } else {
+      targetMode = 'detailed';
+      setLevel(draft.kategorie || 'sonstiges');
+    }
+
+    setMode(targetMode);
+    setActiveTab('form');
+    setReviewFromExtract(true);
+    setExtractSource(kind);
+    setExtractStatus('success');
+    setExtractMessage(
+      locale === 'en'
+        ? kind === 'flyer'
+          ? 'Extracted from flyer – please review and adjust anything before submitting.'
+          : 'Extracted from link – please review and adjust anything before submitting.'
+        : kind === 'flyer'
+          ? 'Daten aus dem Flyer übernommen – bitte kurz prüfen und ggf. korrigieren.'
+          : 'Daten aus dem Link übernommen – bitte kurz prüfen und ggf. korrigieren.',
+    );
+  };
+
+  const runPublicFlyerExtract = async (nextFlyer: CompressedFlyerResult) => {
+    setExtractStatus('loading');
+    setExtractSource('flyer');
+    setExtractMessage(
+      locale === 'en'
+        ? 'Reading event details from flyer…'
+        : 'Event-Daten werden aus dem Flyer ausgelesen…',
+    );
+    try {
+      const res = await fetch(D1_EXTRACT_FLYER_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          dataUrl: nextFlyer.dataUrl,
+          note: sanitizeMultiLine(description, FORM_LIMITS.eventDescription),
+          sourceUrl: sanitizeSingleLine(url, FORM_LIMITS.eventUrl),
+        }),
+      });
+      const data = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        extracted?: ExtractedEventDraft;
+        error?: string;
+        reason?: string;
+      } | null;
+
+      if (res.ok && data?.ok && data.extracted) {
+        applyExtractedDraft(data.extracted, 'flyer');
+        return;
+      }
+
+      setExtractStatus('fallback');
+      setExtractMessage(
+        data?.error ||
+          (locale === 'en'
+            ? 'Could not read details automatically – you can still submit the flyer directly.'
+            : 'Daten konnten nicht automatisch ausgelesen werden – du kannst den Flyer einfach direkt einsenden.'),
+      );
+    } catch {
+      setExtractStatus('fallback');
+      setExtractMessage(
+        locale === 'en'
+          ? 'Auto-reading is temporarily unavailable – you can still submit the flyer directly.'
+          : 'Automatisches Auslesen ist gerade nicht erreichbar – du kannst den Flyer einfach direkt einsenden.',
+      );
+    }
+  };
+
+  const runPublicUrlExtract = async () => {
+    const cleanUrl = sanitizeSingleLine(url, FORM_LIMITS.eventUrl);
+    if (!cleanUrl || !/^https?:\/\//i.test(cleanUrl)) return;
+    setExtractStatus('loading');
+    setExtractSource('url');
+    setExtractMessage(
+      locale === 'en'
+        ? 'Reading event details from link…'
+        : 'Event-Daten werden aus dem Link ausgelesen…',
+    );
+    try {
+      const res = await fetch(D1_EXTRACT_URL_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: cleanUrl }),
+      });
+      const data = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        extracted?: ExtractedEventDraft;
+        error?: string;
+      } | null;
+
+      if (res.ok && data?.ok && data.extracted) {
+        const hasAny = Boolean(
+          data.extracted.titel ||
+            data.extracted.datum ||
+            data.extracted.ort ||
+            data.extracted.beschreibung,
+        );
+        if (hasAny) {
+          applyExtractedDraft(data.extracted, 'url');
+          return;
+        }
+      }
+
+      setExtractStatus('fallback');
+      setExtractMessage(
+        data?.error ||
+          (locale === 'en'
+            ? 'Could not read details from this link – you can submit it directly as a tip.'
+            : 'Aus diesem Link konnten keine Details ausgelesen werden – du kannst ihn direkt als Tipp einsenden.'),
+      );
+    } catch {
+      setExtractStatus('fallback');
+      setExtractMessage(
+        locale === 'en'
+          ? 'Auto-reading is temporarily unavailable – you can submit the link directly as a tip.'
+          : 'Automatisches Auslesen ist gerade nicht erreichbar – du kannst den Link direkt als Tipp einsenden.',
+      );
+    }
   };
 
   const handleUndoMapsLink = () => {
@@ -422,7 +619,7 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
           : sanitizeSingleLine(registration, FORM_LIMITS.eventUrl),
       url: mode === 'workshop' || mode === 'kurs' || mode === 'social' ? '' : cleanUrl,
       description: sanitizeMultiLine(description, FORM_LIMITS.eventDescription),
-      ...(mode === 'link' && flyer ? { flyerDataUrl: flyer.dataUrl } : {}),
+      ...(flyer ? { flyerDataUrl: flyer.dataUrl } : {}),
     };
 
     setSubmitting(true);
@@ -881,6 +1078,60 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
             previewKind={previewKind}
             onChangeKind={setPreviewKind}
           />
+        )}
+
+        {reviewFromExtract && mode !== 'choose' && mode !== 'link' && (
+          <div
+            role="status"
+            aria-live="polite"
+            class="flex items-start gap-3 p-3 rounded-2xl border border-emerald-500/40 bg-emerald-50/70 dark:bg-emerald-950/30 text-xs"
+          >
+            {flyer && (
+              <img
+                src={flyer.dataUrl}
+                alt={locale === 'en' ? 'Flyer preview' : 'Flyer-Vorschau'}
+                class="h-16 w-12 object-cover rounded-lg border border-wcsNavy-200 dark:border-slate-700 bg-white shrink-0"
+              />
+            )}
+            <div class="flex-1 min-w-0 space-y-1">
+              <p class="font-bold text-emerald-900 dark:text-emerald-200">
+                {extractMessage ||
+                  (locale === 'en'
+                    ? 'Extracted automatically – please review before submitting.'
+                    : 'Automatisch übernommen – bitte kurz prüfen und ggf. korrigieren.')}
+              </p>
+              <p class="text-[11px] text-emerald-800/85 dark:text-emerald-300/85">
+                {flyer
+                  ? locale === 'en'
+                    ? 'The flyer stays attached for admin review and is deleted afterwards.'
+                    : 'Der Flyer bleibt zur Gegenprüfung angehängt und wird danach automatisch gelöscht.'
+                  : locale === 'en'
+                    ? 'You can also switch to the Preview tab to verify everything.'
+                    : 'Du kannst oben auch auf „Vorschau“ wechseln, um das Ergebnis anzusehen.'}
+              </p>
+              <div class="flex flex-wrap gap-2 pt-0.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setReviewFromExtract(false);
+                    selectMode('link');
+                  }}
+                  class="text-[11px] font-semibold text-emerald-900 dark:text-emerald-200 underline hover:opacity-80 cursor-pointer"
+                >
+                  {locale === 'en' ? 'Back to link/flyer' : 'Zurück zu Link/Flyer'}
+                </button>
+                {flyer && (
+                  <button
+                    type="button"
+                    onClick={() => setFlyer(null)}
+                    class="text-[11px] font-semibold text-rose-700 dark:text-rose-300 underline hover:opacity-80 cursor-pointer"
+                  >
+                    {locale === 'en' ? 'Remove flyer' : 'Flyer entfernen'}
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
         )}
 
         {mode === 'choose' && (
@@ -1633,16 +1884,32 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
                   ? t('submit.evUrl', locale)
                   : t('submit.evUrlRequired', locale)}
               </label>
-              <input
-                type="url"
-                id="ev-url"
-                required={!flyer}
-                maxLength={FORM_LIMITS.eventUrl}
-                placeholder="https://..."
-                value={url}
-                onInput={(e) => setUrl((e.target as HTMLInputElement).value)}
-                class={INPUT_CLASS}
-              />
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input
+                  type="url"
+                  id="ev-url"
+                  required={!flyer}
+                  maxLength={FORM_LIMITS.eventUrl}
+                  placeholder="https://..."
+                  value={url}
+                  onInput={(e) => setUrl((e.target as HTMLInputElement).value)}
+                  class={INPUT_CLASS}
+                />
+                <button
+                  type="button"
+                  disabled={submitting || extractStatus === 'loading' || !/^https?:\/\//i.test(url.trim())}
+                  onClick={() => void runPublicUrlExtract()}
+                  class="px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-wcsNavy-200/80 dark:bg-wcsNavy-900 hover:bg-wcsPink-500/15 text-wcsNavy-900 dark:text-white border border-wcsNavy-300 dark:border-slate-700 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {extractStatus === 'loading' && extractSource === 'url'
+                    ? locale === 'en'
+                      ? 'Reading…'
+                      : 'Lese aus…'
+                    : locale === 'en'
+                      ? 'Read link'
+                      : 'Daten auslesen'}
+                </button>
+              </div>
             </div>
 
             <FlyerDropzone
@@ -1651,9 +1918,32 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
               onChange={(next) => {
                 setFlyer(next);
                 if (next && feedback && !feedback.ok) setFeedback(null);
+                if (next) {
+                  void runPublicFlyerExtract(next);
+                } else {
+                  setExtractStatus('idle');
+                  setExtractMessage('');
+                  setExtractSource(null);
+                }
               }}
-              disabled={submitting}
+              disabled={submitting || extractStatus === 'loading'}
             />
+
+            {extractStatus !== 'idle' && extractMessage && (
+              <div
+                role="status"
+                aria-live="polite"
+                class={`px-3 py-2 rounded-xl text-[11px] leading-snug border ${
+                  extractStatus === 'loading'
+                    ? 'bg-sky-500/10 text-sky-800 dark:text-sky-200 border-sky-400/35'
+                    : extractStatus === 'fallback'
+                      ? 'bg-amber-500/10 text-amber-800 dark:text-amber-200 border-amber-400/35'
+                      : 'bg-emerald-500/10 text-emerald-800 dark:text-emerald-200 border-emerald-400/35'
+                }`}
+              >
+                {extractMessage}
+              </div>
+            )}
 
             <div>
               <label for="ev-title" class="block text-xs font-semibold mb-1">

@@ -135,7 +135,10 @@ async function main() {
   const apiToken = String(process.env.CLOUDFLARE_API_TOKEN || '').trim();
   const databaseId = String(process.env.CLOUDFLARE_D1_DATABASE_ID || '').trim();
   const geminiApiKey = String(process.env.GEMINI_API_KEY || '').trim();
-  const geminiModel = String(process.env.GEMINI_MODEL || '').trim() || DEFAULT_GEMINI_MODEL;
+  const geminiModel =
+    String(process.env.GEMINI_MODEL_TRANSLATE || '').trim() ||
+    String(process.env.GEMINI_MODEL || '').trim() ||
+    DEFAULT_GEMINI_MODEL;
 
   let events = [];
   const existingMap = new Map();

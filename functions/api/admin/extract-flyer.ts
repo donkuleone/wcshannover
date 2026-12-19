@@ -10,12 +10,10 @@
  */
 import { getCorsHeaders } from '../../../src/lib/d1.ts';
 import {
-  buildGeminiFlyerPrompt,
-  createEmptyEventDraft,
   isSafePublicHttpUrl,
-  parseGeminiJsonResponse,
   validateFlyerImageInput,
 } from '../../../src/lib/urlExtract.ts';
+import { resolveFlyerModel, runFlyerVisionExtraction } from '../_extractHelpers.ts';
 import {
   jsonResponse,
   missingDbResponse,
@@ -28,8 +26,6 @@ const ADMIN_CORS = (origin: string | null) => ({
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type, Authorization',
 });
-
-const DEFAULT_GEMINI_MODEL = 'gemini-3.8-flash';
 
 export function onRequestOptions(context: PagesFunctionContext): Response {
   return new Response(null, { status: 204, headers: ADMIN_CORS(context.request.headers.get('Origin')) });
@@ -109,7 +105,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
   }
 
   const geminiApiKey = String(context.env.GEMINI_API_KEY || '').trim();
-  const geminiModel = String(context.env.GEMINI_MODEL || '').trim() || DEFAULT_GEMINI_MODEL;
+  const geminiModel = resolveFlyerModel(context.env);
   if (!geminiApiKey) {
     return jsonResponse(
       {
@@ -124,125 +120,30 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
   const rawSourceUrl = String(body.sourceUrl || '').trim();
   const sourceUrl = rawSourceUrl && isSafePublicHttpUrl(rawSourceUrl) ? rawSourceUrl : '';
   const note = String(body.note || '').trim();
-  const fallback = createEmptyEventDraft(sourceUrl);
 
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-    geminiModel,
-  )}:generateContent?key=${encodeURIComponent(geminiApiKey)}`;
+  const result = await runFlyerVisionExtraction({
+    apiKey: geminiApiKey,
+    model: geminiModel,
+    image: { mimeType: image.mimeType, base64: image.base64 },
+    note,
+    sourceUrl,
+  });
 
-  const GEMINI_TIMEOUT_MS = 25_000;
-
-  const callGeminiVision = async (includeThinkingConfig: boolean) => {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), GEMINI_TIMEOUT_MS);
-    try {
-      return await fetch(endpoint, {
-        method: 'POST',
-        signal: controller.signal,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [
-            {
-              parts: [
-                { text: buildGeminiFlyerPrompt({ note, sourceUrl }) },
-                {
-                  inline_data: {
-                    mime_type: image.mimeType,
-                    data: image.base64,
-                  },
-                },
-              ],
-            },
-          ],
-          generationConfig: {
-            temperature: 0.1,
-            responseMimeType: 'application/json',
-            ...(includeThinkingConfig ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
-          },
-        }),
-      });
-    } finally {
-      clearTimeout(timer);
-    }
-  };
-
-  try {
-    let geminiRes = await callGeminiVision(true);
-
-    if (!geminiRes.ok && geminiRes.status === 400) {
-      const errText = await geminiRes.text().catch(() => '');
-      if (/thinking/i.test(errText)) {
-        geminiRes = await callGeminiVision(false);
-      } else {
-        return jsonResponse(
-          {
-            ok: false,
-            error: `Gemini Vision API antwortete mit HTTP 400${errText ? `: ${errText.slice(0, 180)}` : '.'}`,
-          },
-          502,
-          corsHeaders,
-        );
-      }
-    }
-
-    if (!geminiRes.ok) {
-      const errText = await geminiRes.text().catch(() => '');
-      return jsonResponse(
-        {
-          ok: false,
-          error: `Gemini Vision API antwortete mit HTTP ${geminiRes.status}${errText ? `: ${errText.slice(0, 180)}` : '.'}`,
-        },
-        502,
-        corsHeaders,
-      );
-    }
-
-    const geminiJson = (await geminiRes.json()) as {
-      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-    };
-    const text = geminiJson.candidates?.[0]?.content?.parts?.[0]?.text || '';
-    const extracted = text ? parseGeminiJsonResponse(text, fallback) : null;
-    if (!extracted) {
-      return jsonResponse(
-        {
-          ok: false,
-          error: 'Gemini-Antwort war nicht als Event-JSON lesbar – bitte Bildausschnitt prüfen oder manuell ausfüllen.',
-        },
-        422,
-        corsHeaders,
-      );
-    }
-
-    return jsonResponse(
-      {
-        ok: true,
-        source: 'gemini-vision',
-        geminiConfigured: true,
-        extracted,
-        warnings: [],
-      },
-      200,
-      corsHeaders,
-      'no-store',
-    );
-  } catch (err) {
-    if (err instanceof Error && err.name === 'AbortError') {
-      return jsonResponse(
-        {
-          ok: false,
-          error: 'Gemini Vision API hat zu lange gebraucht (Timeout nach 25 s) – bitte erneut versuchen.',
-        },
-        504,
-        corsHeaders,
-      );
-    }
-    return jsonResponse(
-      {
-        ok: false,
-        error: `Gemini Vision API Fehler: ${err instanceof Error ? err.message : 'nicht erreichbar.'}`,
-      },
-      502,
-      corsHeaders,
-    );
+  if (!result.ok) {
+    return jsonResponse({ ok: false, error: result.error }, result.status, corsHeaders);
   }
+
+  return jsonResponse(
+    {
+      ok: true,
+      source: 'gemini-vision',
+      geminiConfigured: true,
+      extracted: result.extracted,
+      model: result.model,
+      warnings: [],
+    },
+    200,
+    corsHeaders,
+    'no-store',
+  );
 }

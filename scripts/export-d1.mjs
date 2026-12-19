@@ -336,9 +336,11 @@ async function main() {
       const stats = computeDatasetStats(visibleEvents, { generatedAt: timestampIso, todayIso });
       const snapshot = buildStatsHistorySnapshot(stats, { date: todayIso });
       const updatedHistory = upsertStatsHistorySnapshot(historyPrev, snapshot);
-      await fs.mkdir(path.dirname(args.historyPath), { recursive: true });
-      await fs.writeFile(args.historyPath, JSON.stringify(updatedHistory, null, 2) + '\n', 'utf8');
-      console.log(`→ Statistik-Historie aktualisiert: ${path.relative(ROOT_DIR, args.historyPath)}`);
+      if (updatedHistory.changed) {
+        await fs.mkdir(path.dirname(args.historyPath), { recursive: true });
+        await fs.writeFile(args.historyPath, JSON.stringify(updatedHistory.payload, null, 2) + '\n', 'utf8');
+        console.log(`→ Statistik-Historie aktualisiert: ${path.relative(ROOT_DIR, args.historyPath)}`);
+      }
     } catch (err) {
       console.warn('⚠ Statistik-Historie konnte nicht aktualisiert werden:', err instanceof Error ? err.message : err);
     }

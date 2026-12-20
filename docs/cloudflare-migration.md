@@ -1,4 +1,4 @@
-﻿# Migrationsleitfaden: Umzug von `wcs-hannover.de` von GitHub Pages zu Cloudflare
+# Migrationsleitfaden: Umzug von `wcs-hannover.de` von GitHub Pages zu Cloudflare
 
 * **Status:** Planungs- & Migrationsleitfaden (noch nicht umgesetzt)
 * **Erstellt:** 19.12.2026
@@ -463,3 +463,5 @@ Voraussetzung: Phasen 1–5 abgeschlossen und stabil.
 * D1 kennt meines Wissens keine Umbenennung (im Dashboard gegenprüfen). Vorgehen: neue Datenbank `wcs-db` anlegen → Schema/Daten per `wrangler d1 export` importieren → Bindings (`DB`) in beiden Pages-Projekten, `CLOUDFLARE_D1_DATABASE_ID` in GitHub sowie `wrangler.toml.example`, `db/`-Kommentare, `docs/cloudflare-d1.md` und `GEMINI.md` anpassen.
 * Während des Wechsels keine Schreibzugriffe (Automations, Meldungen, Admin pausieren); alte Datenbank noch eine Weile als Backup behalten.
 * Erst **nach** Etappe 1–3 durchführen, nicht mitten im Domain-Umzug.
+
+**Ergänzung 20.12.2026 – Google Search Console per DNS-TXT verifizieren (vor dem Cutover):** Cloudflare Pages leitet /google0206b896824065dd.html per 308 auf /google0206b896824065dd um (200 mit korrektem Inhalt). Ob Googles Datei-Prüfung dem Redirect folgt, ist unklar. Daher in der Search Console eine Domain-Property für wcs-hannover.de anlegen und den TXT-Eintrag in der Cloudflare-Zone setzen (nach Phase 2, vor Phase 4). Die URL-Präfix-Property bleibt daneben bestehen.

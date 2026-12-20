@@ -1,0 +1,104 @@
+# WCS Hannover – Übersicht aller Automations
+
+*Projekt: [wcs-hannover.de](https://www.wcs-hannover.de/)  •  Repo: [donkuleone/wcshannover](https://github.com/donkuleone/wcshannover)  •  Stand: 18.12.2026  •  Ist-Zustand: 14/14 Automations aktiv (Remote)*
+
+## 1\. Überblick & Zielbild
+
+Für die automatisierte Pflege des Google Sheets [WCS Region Hannover Events](https://docs.google.com/spreadsheets/d/1o-Ch6CUqoTkhTzzBKp9yQPDUae_hh8_sQsfkmf4Atv0/edit) sind insgesamt **14 geplante Antigravity-Automations** vorgesehen. Jede Automation zieht zuerst den aktuellen Stand des Repositories (`git pull`), liest die gemeinsame Regelbasis `prompts/sheet_rules.md` sowie ihren eigenen Fokus-Prompt und protokolliert das Ergebnis im Tabellenblatt `SyncLog`. Durch die zeitliche Entzerrung über alle Wochentage (Zeitzone `Europe/Berlin`) laufen alle Aufträge kollisionsfrei zueinander sowie zum 4-stündigen GitHub-Actions-Sync.
+
+**Namenskonvention:** Alle Automations folgen einheitlich dem Schema **`WCS Hannover – <Thema> (<Rhythmus>)`**. Dieses Präfix steht verbindlich auch am Anfang jedes Trigger-Prompt-Texts („WCS Hannover – \<Thema\> (\<Rhythmus\>): ...“), damit per API angelegte Automations (die in der UI zunächst nur eine ID als Namen tragen) direkt per Copy & Paste sprechend benannt werden können. Alle 14 Automations sind im Automations-Tab als Remote-Jobs angelegt und aktiv (grün).
+
+**Empfohlene Setup-Einstellungen in Antigravity (für alle 14 Automations):**
+
+**• Ausführungsort: Remote (Cloud)** — läuft nachts zuverlässig unabhängig vom eigenen Rechner und hat direkten Zugriff auf `/home/antigravity/donkuleone/wcshannover` sowie die verbundenen Plugins (gsheets, github).
+
+**• Konversationsmodus: Neue Konversation pro Lauf (New conversation each run)** — verhindert Kontext-Überlauf und unnötigen Token-Verbrauch, isoliert eventuelle Fehler pro Durchlauf und stellt sicher, dass jeder Lauf immer die aktuellen Regeln (git pull) sowie das Live-Sheet als Single Source of Truth nutzt.
+
+**• Modell: Flash (Standard)** für den täglichen Regional-Radar, WSDC Global und alle 10 Social-Radar-Cluster (bestes Verhältnis aus Regel-Treue, Geschwindigkeit und Quota-Verbrauch). Für **Bestands-QA & Anreicherung** sowie optional **WSDC Europa & DE Pro-Events** (je 1×/Woche) empfiehlt sich **Pro** wegen der komplexen Prüf-, Text- und Verifikationsregeln. **Flash Lite** wird für diese 34-Spalten-Sheet-Workflows nicht empfohlen.
+
+## 2\. Gesamtübersicht aller 14 Pflicht-Automations
+
+Die folgende Tabelle listet den aktuellen Ist-Zustand aller 14 aktiven Remote-Automations inklusive Status, Namen, Prompt-Datei, realem Zeitplan (Europe/Berlin, laut Automations-UI) und fachlicher Zuständigkeit:
+
+| \# | Status | Automation-Name | Prompt-Datei | Zeitplan (Europe/Berlin) | Was macht sie? (Klartext) |
+| :---- | :---- | :---- | :---- | :---- | :---- |
+| 1 | Aktiv | WCS Hannover – Regional-Radar (täglich) · 02:00 | prompts/update\_regional.txt | Täglich, 02:00 (Remote) | Sucht täglich alle neuen & geänderten WCS-Kurse, Partys, Workshops und Festivals im 175-km-Radius um Hannover und hält sie aktuell. |
+| 2 | Aktiv | WCS Hannover – WSDC & Pro-Events | prompts/update\_wsdc\_pro.txt | Mo & Do, 03:00 (Remote) | Pflegt alle offiziellen WSDC-Events in Europa sowie deutschlandweite Pro-Events (\> 175 km) mit Advanced+/All-Star/Champion-Gasttrainern. |
+| 3 | Aktiv | WCS Hannover – Datenqualität & Anreicherung | prompts/update\_qa\_enrichment.txt | Di & Fr, 03:00 (Remote) | Prüft bestehende Einträge auf kaputte/Tracking-URLs, fehlende Enddaten, Mitgliedschafts-Infos und Zusatzspalten (Hotel, Trainer, Ticket-Status). |
+| 4 | Aktiv | WCS Hannover – WSDC Global (1. & 15.) | prompts/update\_wsdc\_global.txt | So, 05:00 (wöchentlich, Remote) | Ruft alle offiziellen WSDC-Events außerhalb Europas (USA, Kanada, Asien, Ozeanien, Südamerika etc.) direkt aus der WSDC-API ab. |
+| 5 | Aktiv | WCS Hannover – Social-Radar DE-Nord-Ost (wöchentlich) | prompts/update\_socials\_nord\_ost.txt | Mo, 04:00 (Remote) | Sucht wöchentlich offene WCS-Partys & Socials (\> 175 km) in Berlin, Brandenburg, MV, Sachsen, Sachsen-Anhalt, SH-Nord und Thüringen. |
+| 6 | Aktiv | WCS Hannover – Social-Radar DE-West (wöchentlich) | prompts/update\_socials\_west.txt | Di, 04:00 (Remote) | Sucht wöchentlich offene WCS-Partys & Socials (\> 175 km) in NRW (Rhein-Ruhr/Köln/Düsseldorf), Hessen (Rhein-Main), RLP und Saarland. |
+| 7 | Aktiv | WCS Hannover – Social-Radar DE-Süd (wöchentlich) | prompts/update\_socials\_sued.txt | Mi, 04:00 (Remote) | Sucht wöchentlich offene WCS-Partys & Socials (\> 175 km) in Bayern und Baden-Württemberg (z. B. München, Nürnberg, Stuttgart, Freiburg). |
+| 8 | Aktiv | WCS Hannover – Social-Radar AT-CH (wöchentlich) | prompts/update\_socials\_at\_ch.txt | Mi, 06:00 (Remote) | Sucht wöchentlich offene WCS-Partys & Socials in ganz Österreich (Wien, Graz, Linz, Salzburg etc.) und der Schweiz (Zürich, Basel, Bern etc.). |
+| 9 | Aktiv | WCS Hannover – Social-Radar NL (wöchentlich) | prompts/update\_socials\_nl.txt | Do, 04:00 (Remote) | Sucht wöchentlich offene WCS-Partys & Socials in den gesamten Niederlanden (Amsterdam, Utrecht, Rotterdam, Eindhoven, Den Haag etc.). |
+| 10 | Aktiv | WCS Hannover – Social-Radar EU-West FR-BE-LU (wöchentlich) | prompts/update\_socials\_eu\_west\_fr\_be.txt | Fr, 04:00 (Remote) | Sucht wöchentlich offene WCS-Partys & Socials in Frankreich, Belgien und Luxemburg (Paris, Lyon, Toulouse, Brüssel, Antwerpen etc.). |
+| 11 | Aktiv | WCS Hannover – Social-Radar EU-West UK-IE-ES-PT (wöchentlich) | prompts/update\_socials\_eu\_west\_uk\_es.txt | Fr, 06:00 (Remote) | Sucht wöchentlich offene WCS-Partys & Socials im Vereinigten Königreich, Irland, Spanien und Portugal (London, Dublin, Madrid, Barcelona, Lissabon etc.). |
+| 12 | Aktiv | WCS Hannover – Social-Radar EU-Nord (wöchentlich) | prompts/update\_socials\_eu\_nord.txt | Sa, 04:00 (Remote) | Sucht wöchentlich offene WCS-Partys & Socials in Nordeuropa / Skandinavien (Schweden, Norwegen, Dänemark, Finnland, Island). |
+| 13 | Aktiv | WCS Hannover – Social-Radar EU-Ost (wöchentlich) | prompts/update\_socials\_eu\_ost.txt | Sa, 06:00 (Remote) | Sucht wöchentlich offene WCS-Partys & Socials in Polen, Tschechien, Ungarn, der Slowakei und dem Baltikum (Warschau, Krakau, Prag, Budapest etc.). |
+| 14 | Aktiv | WCS Hannover – Social-Radar EU-Süd (wöchentlich) | prompts/update\_socials\_eu\_sued.txt | So, 06:00 (Remote) | Sucht wöchentlich offene WCS-Partys & Socials in Italien, Slowenien, Kroatien, Rumänien, Bulgarien und Griechenland (Mailand, Rom, Ljubljana, Zagreb etc.). |
+
+Alle 14 Automations sind aktiv (Remote) und vollständig kollisionsfrei getaktet (mindestens 1–3 Stunden Puffer zwischen allen Läufen).
+
+## 3\. Copy-&-Paste-Prompts für alle 14 Automations
+
+Alle 14 Automations (alle 14 aktiv, Remote) verwenden dasselbe kompakte Prompt-Format. Kopiere für jede Automation den jeweiligen Namen, Cron-Ausdruck und grauen Prompt-Text direkt in das Prompt-Feld der Antigravity-Automations-UI:
+
+Nr. 1 (Aktiv) — WCS Hannover – Regional-Radar (täglich) · 02:00  \|  Täglich, 02:00 (Remote)  \|  Modell: Flash
+
+`WCS Hannover – Regional-Radar (täglich): Dies ist ein geplanter Auftrag für das Google Sheet „WCS Region Hannover Events“. Führe zuerst git pull im Repo /home/antigravity/donkuleone/wcshannover aus, lies dann prompts/sheet_rules.md und prompts/update_regional.txt und führe den Auftrag vollständig aus.`
+
+Nr. 2 (Aktiv) — WCS Hannover – WSDC & Pro-Events  \|  Mo & Do, 03:00 (Remote)  \|  Modell: Pro (oder Flash)
+
+`WCS Hannover – WSDC Europa & DE Pro-Events (wöchentlich): Dies ist ein geplanter Auftrag für das Google Sheet „WCS Region Hannover Events“. Führe zuerst git pull im Repo /home/antigravity/donkuleone/wcshannover aus, lies dann prompts/sheet_rules.md und prompts/update_wsdc_pro.txt und führe den Auftrag vollständig aus.`
+
+Nr. 3 (Aktiv) — WCS Hannover – Datenqualität & Anreicherung  \|  Di & Fr, 03:00 (Remote)  \|  Modell: Pro
+
+`WCS Hannover – Bestands-QA & Anreicherung (wöchentlich): Dies ist ein geplanter Auftrag für das Google Sheet „WCS Region Hannover Events“. Führe zuerst git pull im Repo /home/antigravity/donkuleone/wcshannover aus, lies dann prompts/sheet_rules.md und prompts/update_qa_enrichment.txt und führe den Auftrag vollständig aus.`
+
+Nr. 4 (Aktiv) — WCS Hannover – WSDC Global (1. & 15.)  \|  So, 05:00 (wöchentlich, Remote)  \|  Modell: Flash
+
+`WCS Hannover – WSDC Global (1. & 15.): Dies ist ein geplanter Auftrag für das Google Sheet „WCS Region Hannover Events“. Führe zuerst git pull im Repo /home/antigravity/donkuleone/wcshannover aus, lies dann prompts/sheet_rules.md und prompts/update_wsdc_global.txt und führe den Auftrag vollständig aus.`
+
+Nr. 5 (Aktiv) — WCS Hannover – Social-Radar DE-Nord-Ost (wöchentlich)  \|  Mo, 04:00 (Remote)  \|  Modell: Flash
+
+`WCS Hannover – Social-Radar DE-Nord-Ost (wöchentlich): Dies ist ein geplanter Auftrag für das Google Sheet „WCS Region Hannover Events“. Führe zuerst git pull im Repo /home/antigravity/donkuleone/wcshannover aus, lies dann prompts/sheet_rules.md und prompts/update_socials_nord_ost.txt und führe den Auftrag vollständig aus.`
+
+Nr. 6 (Aktiv) — WCS Hannover – Social-Radar DE-West (wöchentlich)  \|  Di, 04:00 (Remote)  \|  Modell: Flash
+
+`WCS Hannover – Social-Radar DE-West (wöchentlich): Dies ist ein geplanter Auftrag für das Google Sheet „WCS Region Hannover Events“. Führe zuerst git pull im Repo /home/antigravity/donkuleone/wcshannover aus, lies dann prompts/sheet_rules.md und prompts/update_socials_west.txt und führe den Auftrag vollständig aus.`
+
+Nr. 7 (Aktiv) — WCS Hannover – Social-Radar DE-Süd (wöchentlich)  \|  Mi, 04:00 (Remote)  \|  Modell: Flash
+
+`WCS Hannover – Social-Radar DE-Süd (wöchentlich): Dies ist ein geplanter Auftrag für das Google Sheet „WCS Region Hannover Events“. Führe zuerst git pull im Repo /home/antigravity/donkuleone/wcshannover aus, lies dann prompts/sheet_rules.md und prompts/update_socials_sued.txt und führe den Auftrag vollständig aus.`
+
+Nr. 8 (Aktiv) — WCS Hannover – Social-Radar AT-CH (wöchentlich)  \|  Mi, 06:00 (Remote)  \|  Modell: Flash
+
+`WCS Hannover – Social-Radar AT-CH (wöchentlich): Dies ist ein geplanter Auftrag für das Google Sheet „WCS Region Hannover Events“. Führe zuerst git pull im Repo /home/antigravity/donkuleone/wcshannover aus, lies dann prompts/sheet_rules.md und prompts/update_socials_at_ch.txt und führe den Auftrag vollständig aus.`
+
+Nr. 9 (Aktiv) — WCS Hannover – Social-Radar NL (wöchentlich)  \|  Do, 04:00 (Remote)  \|  Modell: Flash
+
+`WCS Hannover – Social-Radar NL (wöchentlich): Dies ist ein geplanter Auftrag für das Google Sheet „WCS Region Hannover Events“. Führe zuerst git pull im Repo /home/antigravity/donkuleone/wcshannover aus, lies dann prompts/sheet_rules.md und prompts/update_socials_nl.txt und führe den Auftrag vollständig aus.`
+
+Nr. 10 (Aktiv) — WCS Hannover – Social-Radar EU-West FR-BE-LU (wöchentlich)  \|  Fr, 04:00 (Remote)  \|  Modell: Flash
+
+`WCS Hannover – Social-Radar EU-West FR-BE-LU (wöchentlich): Dies ist ein geplanter Auftrag für das Google Sheet „WCS Region Hannover Events“. Führe zuerst git pull im Repo /home/antigravity/donkuleone/wcshannover aus, lies dann prompts/sheet_rules.md und prompts/update_socials_eu_west_fr_be.txt und führe den Auftrag vollständig aus.\n\nNr. 11 (Aktiv) — WCS Hannover – Social-Radar EU-West UK-IE-ES-PT (wöchentlich)  |  Fr, 06:00 (Remote)  |  Modell: Flash\n\nWCS Hannover – Social-Radar EU-West UK-IE-ES-PT (wöchentlich): Dies ist ein geplanter Auftrag für das Google Sheet „WCS Region Hannover Events“. Führe zuerst git pull im Repo /home/antigravity/donkuleone/wcshannover aus, lies dann prompts/sheet_rules.md und prompts/update_socials_eu_west_uk_es.txt und führe den Auftrag vollständig aus.`
+
+Nr. 12 (Aktiv) — WCS Hannover – Social-Radar EU-Nord (wöchentlich)  \|  Sa, 04:00 (Remote)  \|  Modell: Flash
+
+`WCS Hannover – Social-Radar EU-Nord (wöchentlich): Dies ist ein geplanter Auftrag für das Google Sheet „WCS Region Hannover Events“. Führe zuerst git pull im Repo /home/antigravity/donkuleone/wcshannover aus, lies dann prompts/sheet_rules.md und prompts/update_socials_eu_nord.txt und führe den Auftrag vollständig aus.`
+
+Nr. 13 (Aktiv) — WCS Hannover – Social-Radar EU-Ost (wöchentlich)  \|  Sa, 06:00 (Remote)  \|  Modell: Flash\\n\\nWCS Hannover – Social-Radar EU-Ost (wöchentlich): Dies ist ein geplanter Auftrag für das Google Sheet „WCS Region Hannover Events“. Führe zuerst git pull im Repo /home/antigravity/donkuleone/wcshannover aus, lies dann prompts/sheet\_rules.md und prompts/update\_socials\_eu\_ost.txt und führe den Auftrag vollständig aus.\\n\\nNr. 14 (Aktiv) — WCS Hannover – Social-Radar EU-Süd (wöchentlich)  \|  So, 06:00 (Remote)  \|  Modell: Flash
+
+`WCS Hannover – Social-Radar EU-Süd (wöchentlich): Dies ist ein geplanter Auftrag für das Google Sheet „WCS Region Hannover Events“. Führe zuerst git pull im Repo /home/antigravity/donkuleone/wcshannover aus, lies dann prompts/sheet_rules.md und prompts/update_socials_eu_sued.txt und führe den Auftrag vollständig aus.`
+
+## 4\. Ergänzende Jobs & On-Demand-Vorlagen
+
+* **Nr. 15 (Aktiv) — WCS Hannover – Weekly Top-1 Seeding-Worker (wöchentlich) \| Mo, 09:00 (Europe/Berlin):** Wählt anhand von public/data/events.json und prompts/seeding\_cooldown.json genau 1 priorisiertes europäisches Land pro Woche (Prio 1: 0 Socials → Prio 2: 1–2 Socials → Prio 3: 0 Events) und arbeitet es als Paket ab: Bei Prio 1/2 führt der Worker \<CC\>-SEED \+ \<CC\>-ORGS direkt ins Google Sheet aus, bei Prio 3 \<CC\>-CHECK \+ bei Treffern \<CC\>-SEED; neue Suchziele für \<CC\>-CLUSTER (prompts/update\_socials\_\*.txt) werden ausschließlich per Pull Request vorgeschlagen. Steuerdatei: prompts/update\_seeding\_weekly.txt.
+
+Neben den 14 oben genannten geplanten Antigravity-Automations gibt es drei weitere Komponenten im Gesamtsystem, für die ausdrücklich keine zusätzliche Antigravity-Automation angelegt werden muss:
+
+* **On-Demand (keine Automation):** `prompts/update_socials_bundesland.txt` dient ausschließlich der manuellen Erstbefüllung einzelner Bundesländer, Kantone oder Regionen (z. B. Bayern, NRW, Wien, Paris) und wird nur bei Bedarf direkt im Chat gestartet.  
+* **GitHub Actions Sync (bereits aktiv):** `.github/workflows/sync-events.yml` läuft automatisch alle 4 Stunden um :17 UTC sowie auf Zuruf (workflow\_dispatch / repository\_dispatch), synchronisiert das Google Sheet nach public/data/events.json und baut die Website neu.  
+* **Datenstatistik- & Seeding-Report (GitHub Actions \+ Web-Dashboard, bereits aktiv):** Das unverlinkte interne Dashboard (noindex, nofollow) ist jederzeit live abrufbar unter [https\://www\.wcs-hannover.de/stats/](https://www.wcs-hannover.de/stats/) (Länder, Städte-Drilldown, Socials, Kurse, Pro-, WSDC-Events, Seeding-Radar Europa & Datenqualität). Zusätzlich versendet .github/workflows/weekly-stats-report.yml jeden Montag um 07:00 UTC (08:00 MEZ / 09:00 MESZ) automatisch einen kompakten E-Mail-Digest über Apps Script – jederzeit auch manuell per workflow\_dispatch oder lokal via npm run report:stats:dry auslösbar.
+
+*WCS Hannover & Region • Automations-Übersicht • Stand 18.12.2026*  

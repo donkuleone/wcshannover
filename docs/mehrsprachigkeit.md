@@ -1,0 +1,111 @@
+# WCS Hannover – Design Doc: Mehrsprachigkeit (DE/EN)
+
+**Status: Phase 1 & Phase 2-Pipeline umgesetzt (D1 Option A \+ Admin-UI)  •  Stand:** 19.12.2026  •  **Plattform:** [wcs-hannover.de](https://www.wcs-hannover.de/)  •  **Sprachen:** Deutsch (Primär) \+ Englisch
+
+**TL;DR – Aktueller Stand der Bewertung:** Unsere statische Vite/Preact-Architektur trägt eine zweisprachige Version (DE \+ EN) ohne grundlegenden Umbau. Mit 531 aktiven Events aus 31 Ländern (davon 54 % außerhalb Deutschlands) ist der Nutzen für die europäische WCS-Szene bereits heute real. Empfohlen wird ein pragmatischer 2-Phasen-Ansatz: zuerst UI-Mehrsprachigkeit inkl. Mapping strukturierter Event-Felder und /en/-Kernrouten (ohne Änderungen am Google Sheet), danach optional hash-gecachte Übersetzungen der Event-Beschreibungen auf Basis realer Nutzungsdaten.
+
+## 1\. Ausgangslage & Motivation
+
+West Coast Swing Hannover & Region ist als regionales Community-Portal gestartet, hat sich durch den Ausbau des WSDC-Radars, der deutschlandweiten Pro-Events sowie der zehn europäischen Social-Cluster jedoch zu einem überregionalen Planungswerkzeug entwickelt. Ein Blick in den aktuellen Datenbestand (public/data/events.json) zeigt diese Verschiebung deutlich: Von insgesamt 531 aktiven Angeboten liegen bereits 286 Events (54 %) außerhalb Deutschlands – verteilt auf 31 Länder, darunter starke europäische Cluster in der Schweiz (36), den Niederlanden (23), Frankreich (19), Großbritannien (12), Polen (11), Schweden (11), Ungarn (10), Österreich (10), Spanien (10) und Belgien (9) sowie 161 WSDC-Festivals weltweit.
+
+Insbesondere der Event-Planer (/planer/), die WSDC-Jahresübersicht (/wsdc/), die interaktive Karte (/karte/) und der BPM-Zähler (/bpm/) bieten Tänzerinnen und Tänzern in ganz Europa einen direkten Mehrwert ohne Hannover-Bezug. Da die internationale West-Coast-Swing-Szene nahezu vollständig auf Englisch kommuniziert, senkt eine englische Oberfläche die Einstiegshürde beim Teilen von Links drastisch und erschließt zusätzlich englischsprachige Suchanfragen. Weitere Sprachen neben Deutsch und Englisch stehen derzeit in keinem sinnvollen Verhältnis zum Pflegeaufwand.
+
+## 2\. Ziele & Nicht-Ziele
+
+Um den Umfang kontrollierbar zu halten und die Wartbarkeit des Projekts nicht zu gefährden, gelten für die Konzeption klare Abgrenzungen:
+
+* **Ziel:** Vollständig nutzbare englische Oberfläche (DE \+ EN) für die international relevanten Werkzeuge (Planer, WSDC-Übersicht, Event-Liste, Karte, Kalender, BPM-Zähler) inklusive sauberer Lokalisierung von Datumsformaten, Kategorien, Badges, Wochentagen und Reise-Deep-Links.  
+* **Ziel:** Null Mehraufwand für das Google Sheet und die bestehenden 15+ Recherche-/Seeding-Automations – das Sheet bleibt die alleinige, schlanke Datenquelle.  
+* **Ziel:** TypeScript-abgesicherte Sprachschlüssel (t('key')), sodass fehlende Übersetzungen bereits beim Build (tsc \--noEmit) auffallen.  
+* **Nicht-Ziel:** Unterstützung weiterer Sprachen über Deutsch und Englisch hinaus (z. B. Französisch, Spanisch, Polnisch).  
+* **Nicht-Ziel:** Aufblähen des Google Sheets um parallele englische Freitextspalten (beschreibung\_en, highlight\_en) oder Umbau der Recherche-Prompts auf zweisprachigen Output.  
+* **Nicht-Ziel:** Tiefgreifende Übersetzung rein regionaler Hannover-Seiten mit deutschem Rechts-/Vereinsbezug (z. B. Impressum, regionale Vereins-Konditionen auf /veranstalter/).
+
+## 3\. Architektur-Bewertung & System-Impact
+
+Die v2-Architektur (Vite 6 \+ Preact \+ TypeScript \+ statisches Hosting auf GitHub Pages ohne Backend) eignet sich sehr gut für Mehrsprachigkeit. Da kein schweres i18n-Framework benötigt wird, reicht ein leichtgewichtiges, typisiertes Dictionary-Modul (src/lib/i18n.ts). Die folgende Übersicht bewertet den konkreten Impact auf alle Systembereiche:
+
+| Systembereich | Konkrete Auswirkungen | Aufwand | Risiko |
+| :---- | :---- | :---- | :---- |
+| UI & Komponenten (src/) | Umstellung von \~20 Komponenten und 5 Seiten auf t('key'); dezenter DE/EN-Umschalter im Header. | Mittel | Niedrig |
+| Locale-Logik & Mapping | Datumsformate (de-DE / en-GB), Wochentage, Wiederholungen, Länderlabels, Reise-Links (hl=en, bahn.de/en) und feste Sheet-Werte (ticket\_status, anmeldung\_modus). | Klein–Mittel | Niedrig |
+| Vite Build, SSG & SEO | Bei /en/-Pfaden: zusätzliche Entry-HTMLs bzw. Build-Ausgaben, hreflang-Tags, erweiterte sitemap.xml und ggf. englische OG-Images. Build-Zeit bleibt im Sekundenbereich. | Mittel | Niedrig |
+| Google Sheet & Automations | Unverändert, solange keine \_en-Spalten eingeführt werden. Alle 15+ Prompts und SyncLog bleiben unberührt. | Keiner (Phase 1\) | Sehr niedrig |
+| Event-Freitexte (Daten) | 531 Events enthalten aktuell nur deutsche beschreibung/highlight-Texte. Ohne Phase 2 bleiben Beschreibungen in EN-Ansicht deutsch. | Hoch (nur Phase 2\) | Mittel |
+| Tests & laufende Wartung | Vitest-/Playwright-Erweiterung um Sprachwechsel und /en/-Smoke-Checks; künftig neue UI-Texte in 2 Dictionaries pflegen (per TypeScript abgesichert). | Klein | Niedrig |
+
+Fazit zum System-Impact: Technisch existiert kein Architektur-Blocker. Der einzige echte Kostentreiber ist die Frage, ob und wie redaktionelle Event-Freitexte (beschreibung, highlight) ebenfalls übersetzt werden – nicht die Anwendung selbst.
+
+## 4\. Zentrale Architektur-Entscheidungen
+
+### 4.1 URL-Struktur & SEO: Client-Schalter vs. /en/-Subpfade
+
+Die wichtigste Weichenstellung betrifft das Routing. Beide Optionen sind technisch sauber umsetzbar, unterscheiden sich jedoch deutlich bei Sichtbarkeit und Teilbarkeit:
+
+| Kriterium | Option A: Nur Client-Schalter (localStorage) | Option B: Echte /en/-Pfade (Empfehlung) |
+| :---- | :---- | :---- |
+| URL-Beispiel | wcs-hannover.de/planer/ (Sprache per State) | wcs-hannover.de/en/planer/ |
+| Google-SEO (EN) | Kein englisches Ranking (Crawler sieht DE) | Volles EN-SEO via hreflang \+ sitemap.xml |
+| Geteilte Links | Empfänger landen ggf. zunächst auf Deutsch | Link öffnet garantiert auf Englisch |
+| Build-Komplexität | Minimal (keine neuen HTML-Entrypoints) | Moderat (zweiter HTML-Satz \+ hreflang) |
+
+Empfehlung: Option B (/en/-Pfade) für alle international relevanten Seiten. Da die Domain wcs-hannover.de selbst lokal klingt, sind saubere englische Ziel-URLs (/en/planer/, /en/wsdc/, /en/karte/) sowohl für das Teilen in europäischen Communitys als auch für englische Suchanfragen („WSDC events Europe 2027“, „West Coast Swing socials Europe“) entscheidend.
+
+### 4.2 Event-Daten: Warum das Google Sheet einsprachig bleiben sollte
+
+Strukturierte Event-Daten (Datum, Ort, Land, Entfernung, Kategorie, WSDC/Pro-Status, ticket\_status, anmeldung\_modus, location\_details, Links) lassen sich vollständig deterministisch im Code auf Englisch abbilden – ohne eine einzige Spalte im Sheet zu ändern. Nur redaktionelle Freitexte (beschreibung, highlight) sind sprachgebunden.
+
+**Architektur-Prinzip für Phase 2:** Falls englische Event-Beschreibungen später gewünscht sind, sollten sie nicht im Google Sheet gepflegt werden, sondern automatisiert über einen hash-gecachten Übersetzungsschritt in scripts/sync-events.mjs (z. B. Ausgabe nach public/data/translations-en.json) entstehen. So werden nur neue oder geänderte Texte übersetzt, das Sheet bleibt bei 34 Spalten und alle bestehenden Automations bleiben unverändert.
+
+### 4.3 Seitenabdeckung: Kern-Tools vs. lokale Hannover-Seiten
+
+Nicht jede Seite hat denselben internationalen Nutzen. Eine klare Priorisierung spart Aufwand ohne Qualitätsverlust:
+
+* Priorität 1 – Internationale Kern-Tools (/en/planer/, /en/wsdc/, /en/karte/, /en/events/, /en/kalender/, /en/bpm/): Vollständige englische UI, Metadaten, hreflang und Sitemap-Einträge.  
+* Priorität 2 – Einstieg (/en/): Kompakte englische Startseite mit Fokus auf EU-Planer, WSDC-Übersicht und Hannover-Community.  
+* Bewusst deutsch / minimal (kein voller EN-Spiegel nötig): /veranstalter/ (regionale Vereins-Konditionen & Satzungen), /stats/ (internes Daten-Dashboard) sowie Impressum/Datenschutz.
+
+### 4.4 Domain-Strategie: wcs-hannover.de vs. .dance-Domain
+
+Im Zusammenhang mit der internationalen Öffnung steht zur Diskussion, ob eine vorhandene .dance-Domain als neue Hauptdomain genutzt werden sollte, um die regionale Assoziation von wcs-hannover.de zu lösen. Da bereits Google-Indexierung, Backlinks, drei Cloudflare-Alias-Domains und abonnierte .ics-Kalender-Feeds auf wcs-hannover.de zeigen, ergeben sich drei strategische Optionen:
+
+| Option | Konzept | Bewertung / Risiko |
+| :---- | :---- | :---- |
+| 1\. Alias / EN-Einstieg (kurzfristig empfohlen) | www\.wcs-hannover.de bleibt Hauptdomain; .dance-Domain leitet per Cloudflare 301 auf /en/ oder /en/planer/ weiter. | Kein SEO-Verlust, keine Migrationskosten, bestehende .ics-Feeds & lokale Hannover-Relevanz bleiben 100 % stabil. |
+| 2\. Hauptdomain-Wechsel auf .dance | Umzug der Canonical-Domain auf .dance; wcs-hannover.de \+ 3 Aliase leiten per 301 inkl. Pfadübernahme weiter. | Starkes internationales Branding, aber 4–12 Wochen SEO-Übergangsphase sowie Umstellung von CNAME, GSC, IndexNow, Canonicals, Umami & .ics-Redirects. Nur sinnvoll vor einem großen EN-Rollout und bei langfristiger EU-Positionierung. |
+| 3\. Zwei getrennte Domains (DE vs. EN) | wcs-hannover.de für DE, .dance für EN. | Nicht empfohlen: GitHub Pages erlaubt nur 1 Custom Domain pro Site und die Domain-Autorität wird zersplittert. |
+
+Klärung (18.12.2026): Die vorhandenen .dance-Domains (wcs-hannover.dance, wcshannover.dance, ggf. westcoastswing-hannover.dance) tragen ebenfalls „hannover“ im Namen. Ein Hauptdomain-Wechsel löst die regionale Bindung daher nicht auf, würde aber SEO- und Migrationsaufwand verursachen. Empfohlener Kurs: www\.wcs-hannover.de bleibt Hauptdomain; die .dance-Domains werden bei Bedarf über Cloudflare als 301-Aliase (analog zu den bestehenden .de-Aliasen) weitergeleitet.
+
+Update 18.12.2026 – Sugar Push (sugarpush.dance) live (Phase 3): Die geo-unabhängige Schwesterplattform läuft als Multi-Brand-Build (VITE\_BRAND=sugarpush, PR #6 & PR #7 auf main) mit symmetrischem Split-Indexing, DE/EN-UI, Cloudflare Web Analytics und verifizierter GSC-Sitemap (391 URLs). Zweisprachigkeit (DE & EN) ist dort von Beginn an gesetzt und baut direkt auf der hier beschriebenen i18n-Architektur auf. Details siehe [**Sugar Push (sugarpush.dance) – Visions- & Architektur-Dokument**](https://docs.google.com/document/d/1bshoTcyCncXypU5sSTZUtwZq523DIE-VQpGW6hUzKWQ/edit).
+
+## 5\. Empfohlener 2-Phasen-Fahrplan
+
+Statt eines großen Komplettumbaus empfiehlt sich eine schrittweise Umsetzung, bei der Phase 1 bereits rund 90 % des Nutzens für internationale Tänzerinnen und Tänzer liefert und datenbasiert (über Umami Analytics) zeigt, ob sich Phase 2 lohnt:
+
+| Phase | Umfang & Liefergegenstände | Abhängigkeiten | Status |
+| :---- | :---- | :---- | :---- |
+| Phase 1: UI \+ /en/-Kernrouten | Typisiertes src/lib/i18n.ts (DE/EN), DE/EN-Schalter im Header & Mobil-Menü (#lang-switcher), Locale-Formatierung & Mapping strukturierter Felder, 8 /en/-Routen (/en/, /en/planner/, /en/events/, /en/calendar/, /en/map/, /en/wsdc/, /en/bpm/, /en/network/) mit reziprokem hreflang & mehrsprachiger sitemap.xml, Vitest- & Playwright-Checks. | Entscheidung zu /en/-Routing & Seitenumfang (geklärt) | Umgesetzt ✓ (PR #5 auf main) |
+| Phase 2: Daten-Übersetzung (optional) | Hash-gecachte EN-Übersetzung von beschreibung & highlight für WSDC-, Pro- und EU-Events im Sync-Pipeline-Schritt \+ englische Event-Detailseiten (/en/events/\<slug\>/). | Umami-Auswertung nach Phase 1 \+ Übersetzungs-Provider | Umgesetzt ✓ (D1 event\_translations, Backfill offen) |
+
+Durch diese Aufteilung bleibt das Risiko minimal: Phase 1 greift weder in das Google Sheet noch in die laufenden Automations ein und lässt sich in einem klar abgegrenzten Feature-Branch sauber testen.
+
+## 6\. Offene Fragen für die nächste Entscheidung
+
+**Hinweis:** Die folgenden Punkte sollten vor dem Start der Implementierung kurz geklärt werden, damit URL-Struktur und Umfang von Beginn an stabil bleiben.
+
+1. Routing-Entscheidung (geklärt & umgesetzt): Direkt mit echten /en/-Pfaden (inkl. reziprokem hreflang, EN-SEO-Snapshots & mehrsprachiger sitemap.xml) gestartet.  
+2. URL-Slugs unter /en/ (geklärt & umgesetzt): Lokalisierte englische Slugs verwenden (/en/planner/, /en/map/, /en/calendar/, /en/network/; neutral bleiben /en/, /en/events/, /en/wsdc/, /en/bpm/). Deutsche Pfade bleiben 100 % unverändert. Begründung (SEO): Direkter Ranking-Effekt gering, aber spürbar bessere SERP-CTR & Vertrauen beim Teilen; technisch nur eine kleine Route-Mapping-Tabelle in src/lib/i18n.ts nötig, da hreflang bidirektional unabhängig von identischen Slugs funktioniert.  
+3. Umgang mit deutschen Event-Beschreibungen in Phase 1 (geklärt & umgesetzt): In der EN-Ansicht wird die deutsche Beschreibung mit dezentem Hinweis („Description currently in German“, data-german-desc-hint="true") angezeigt.  
+4. Spracherkennung beim Erstbesuch (geklärt & umgesetzt): Strikt neutral über die aufgerufene URL (/en/ \-\> EN, sonst DE; kein automatischer Browser-Redirect, manueller Wechsel jederzeit über #lang-switcher mit Query-/Hash-Erhalt).\\nDomain-Strategie (geklärt): www\.wcs-hannover.de bleibt Hauptdomain; wcs-hannover.dance / wcshannover.dance bleiben optional als Cloudflare-301-Aliase (kein Hauptdomain-Wechsel, solange keine neutrale EU-Domain gewünscht ist).
+
+*WCS Hannover & Region · wcs-hannover.de · Design Doc Mehrsprachigkeit (DE/EN) · Stand: 19.12.2026*
+
+7\. Entscheidung 19.12.2026: Phase 2 nach Cloudflare-D1-Umstellung (Option A)
+
+Mit der vollständigen Umstellung auf Cloudflare D1 als Single Source of Truth (Google Sheet nur noch Read-Only-Spiegel) wurde Option A verbindlich umgesetzt:  
+• D1-Schema: Neue Tabelle event\_translations (db/migrations/001\_event\_translations.sql) mit den Feldern beschreibung, highlight, mitgliedschaft, preis, source\_hash (SHA-256), is\_manual (schützt manuelle Admin-Edits vor Batch-Überschreibungen), provider und updated\_at. Die events-Tabelle und der Google-Sheet-Spiegel (A–AH) bleiben unverändert.  
+• Batch-Pipeline: scripts/translate-d1.mjs (Gemini Flash, Batch-Modus, SHA-256-Delta-Check, \--dry-run / \--only-priority / \--limit) läuft im 4h-Sync (.github/workflows/sync-events.yml) direkt vor scripts/export-d1.mjs (nur aktiv, wenn GEMINI\_API\_KEY als Secret gesetzt ist).  
+• Frontend-Auslieferung: scripts/export-d1.mjs exportiert EN-Übersetzungen nach public/data/translations-en.json. Deutsche Seiten laden die Datei nicht; EN-Seiten (sugarpush.dance & wcs-hannover.de/en/) wenden die Übersetzungen automatisch an und blenden den Hinweis "Description currently in German" aus, sobald eine EN-Beschreibung vorliegt.  
+• Admin-UI (/admin/): DE/EN-Tabs im Event-Editor für Preis, Beschreibung, Highlight und Mitgliedschaft inkl. "Automatisch übersetzen"-Knopf (POST /api/admin/translate erkennt automatisch, welche Sprache/Felder fehlen: DE→EN oder EN→DE) und direktem Speichern nach D1 (GET/PUT/DELETE /api/admin/translations).  
+• Offener nächster Schritt (Backfill): Einmalig db/migrations/001\_event\_translations.sql gegen die Live-D1-Datenbank ausführen und anschließend node scripts/translate-d1.mjs \--batch-size 10 für alle aktiven Events starten.  

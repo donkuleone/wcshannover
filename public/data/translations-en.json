@@ -1,9 +1,12 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-20T05:16:33.265Z",
-  "count": 530,
+  "generatedAt": "2026-12-20T15:37:32.224Z",
+  "count": 531,
   "translations": {
+    "adm-test": {
+      "beschreibung": "Hello world"
+    },
     "at-social-linz-dancingworld-20270130": {
       "beschreibung": "Open West Coast Swing social evening at Tanzschule Dancing World in Linz-Urfahr for all levels. Enjoy social dancing and practice to current WCS music on the spacious dance floor with a well-maintained bar area and seating – drop-ins are warmly welcome. The venue in Linz-Urfahr is easily reachable by public transit via tram/bus towards Dornach as well as by car.",
       "preis": "5€"

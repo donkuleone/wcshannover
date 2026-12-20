@@ -5677,6 +5677,24 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/2027-11-25-hannover-region-1l8d7c/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.wcs-hannover.de/events/2027-11-25-hannover-region-1l8d7c/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.wcs-hannover.de/en/events/2027-11-25-hannover-region-1l8d7c/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.wcs-hannover.de/events/2027-11-25-hannover-region-1l8d7c/" />
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/en/events/2027-11-25-hannover-region-1l8d7c/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.wcs-hannover.de/events/2027-11-25-hannover-region-1l8d7c/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.wcs-hannover.de/en/events/2027-11-25-hannover-region-1l8d7c/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.wcs-hannover.de/events/2027-11-25-hannover-region-1l8d7c/" />
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/2027-11-26-tanznacht-last-friday-swing-hamburg-13584k/</loc>
     <xhtml:link rel="alternate" hreflang="de" href="https://www.wcs-hannover.de/events/2027-11-26-tanznacht-last-friday-swing-hamburg-13584k/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.wcs-hannover.de/en/events/2027-11-26-tanznacht-last-friday-swing-hamburg-13584k/" />
@@ -5765,6 +5783,24 @@
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/laufend-test-region-1tnxcl/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.wcs-hannover.de/events/laufend-test-region-1tnxcl/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.wcs-hannover.de/en/events/laufend-test-region-1tnxcl/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.wcs-hannover.de/events/laufend-test-region-1tnxcl/" />
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/en/events/laufend-test-region-1tnxcl/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.wcs-hannover.de/events/laufend-test-region-1tnxcl/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.wcs-hannover.de/en/events/laufend-test-region-1tnxcl/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.wcs-hannover.de/events/laufend-test-region-1tnxcl/" />
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://www.wcs-hannover.de/events/laufend-after-wcs-du-jeudi-paris-1j42nc/</loc>

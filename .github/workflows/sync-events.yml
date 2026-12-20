@@ -12,18 +12,25 @@ permissions:
   contents: write
   actions: write
 
-concurrency:
-  group: sync-events
-  cancel-in-progress: false
-
 jobs:
-  sync:
+  debounce:
+    if: github.event_name == 'repository_dispatch'
     runs-on: ubuntu-latest
+    concurrency:
+      group: sync-events-debounce
+      cancel-in-progress: true
     steps:
       - name: Debounce rapid admin updates
-        if: github.event_name == 'repository_dispatch'
         run: sleep 120
 
+  sync:
+    needs: debounce
+    if: ${{ !cancelled() && (needs.debounce.result == 'success' || needs.debounce.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    concurrency:
+      group: sync-events
+      cancel-in-progress: false
+    steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 

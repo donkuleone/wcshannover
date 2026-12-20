@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   parseWhatsappRequestRow,
+  validateEventDateRange,
   validateEventSubmissionPayload,
   validateWhatsappRequestPayload,
   validateWhatsappStatus,
@@ -10,6 +11,49 @@ describe('Cloudflare D1 public submission helpers', () => {
   it('validates event submission payloads and deduplicates fallback url', () => {
     expect(validateEventSubmissionPayload({ title: '' }).ok).toBe(false);
     expect(validateEventSubmissionPayload({ title: 'Test', date: '18.12.2026' }).ok).toBe(false);
+
+    expect(validateEventSubmissionPayload({ title: 'Past', date: '2026-12-19' }, { today: '2026-12-20' })).toMatchObject({
+      ok: false,
+      error: 'Termine in der Vergangenheit können nicht angelegt werden.',
+    });
+    expect(
+      validateEventSubmissionPayload({ title: 'Bad Range', date: '2027-01-12', endDate: '2027-01-10' }, { today: '2026-12-20' }),
+    ).toMatchObject({
+      ok: false,
+      error: 'Das Enddatum darf nicht vor dem Startdatum liegen.',
+    });
+    // Laufendes Mehrtages-Event (Start gestern, Ende morgen) bleibt gültig
+    expect(
+      validateEventSubmissionPayload({ title: 'Ongoing', date: '2026-12-19', endDate: '2026-12-21' }, { today: '2026-12-20' }).ok,
+    ).toBe(true);
+    // Wiederkehrendes Angebot darf ein früheres Startdatum haben, solange kein vergangenes Enddatum gesetzt ist
+    expect(
+      validateEventSubmissionPayload(
+        { title: 'Weekly', date: '2026-09-01', recurrence: 'Dienstags' },
+        { today: '2026-12-20' },
+      ).ok,
+    ).toBe(true);
+    // Bearbeiten: Verschieben in die Vergangenheit wird blockiert, unverändertes Datum erlaubt
+    expect(
+      validateEventDateRange({
+        datum: '2026-12-19',
+        endDatum: '',
+        today: '2026-12-20',
+        isEdit: true,
+        beforeDatum: '2026-12-25',
+        beforeEndDatum: '',
+      }),
+    ).toBe('Termine können nicht in die Vergangenheit verschoben werden.');
+    expect(
+      validateEventDateRange({
+        datum: '2026-12-19',
+        endDatum: '2026-12-21',
+        today: '2026-12-20',
+        isEdit: true,
+        beforeDatum: '2026-12-19',
+        beforeEndDatum: '2026-12-21',
+      }),
+    ).toBeNull();
 
     const ok = validateEventSubmissionPayload({
       title: 'Hannover Social\nExtra',

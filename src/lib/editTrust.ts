@@ -2,8 +2,8 @@
  * Vertrauens- & Stufenlogik für Änderungen über den Magic-Edit-Link (Trust first).
  *
  * Stufen:
- * - A (immer direkt live): `ticket_status` (Ausverkauft/Warteliste/Abgesagt …), `uhrzeit`
- * - B (direkt live bei vertrauenswürdigen Melder:innen): Datum, Ort, Preis, Beschreibung, Trainer …
+ * - A (immer direkt live): `ticket_status` (Ausverkauft/Warteliste/Abgesagt …), `uhrzeit`, `datum`, `endDatum`
+ * - B (direkt live bei vertrauenswürdigen Melder:innen): Ort, Preis, Beschreibung, Trainer …
  *   sowie `Entfernen beantragen` (Archivierung)
  * - C (immer Admin-Prüfung): alle URL-Felder, Titel, Kategorie, Veranstalter
  *
@@ -19,10 +19,8 @@ export const DEFAULT_HERO_LIVE_EDITS_PER_DAY = 25;
 export const AUTO_REVIEWER = 'auto:edit-link';
 export const PENDING_REVIEW_SUFFIX = ' (wird geprüft)';
 
-export const TIER_A_FIELDS: readonly EditableEventField[] = ['uhrzeit', 'ticket_status'];
+export const TIER_A_FIELDS: readonly EditableEventField[] = ['uhrzeit', 'ticket_status', 'datum', 'endDatum'];
 export const TIER_B_FIELDS: readonly EditableEventField[] = [
-  'datum',
-  'endDatum',
   'ort',
   'preis',
   'beschreibung',

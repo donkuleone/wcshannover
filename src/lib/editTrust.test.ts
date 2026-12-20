@@ -59,19 +59,21 @@ describe('editTrust', () => {
     expect(evaluateTrust({ ...base, email: '' }).trusted).toBe(false);
   });
 
-  it('plans tier A live for everyone, tier B only for trusted, tier C always review', () => {
+  it('plans tier A live for everyone (incl. date shifts), tier B only for trusted, tier C always review', () => {
     const diff = [
       d('uhrzeit', '20:00', '21:00'),
       d('ticket_status', '', 'Ausverkauft'),
+      d('datum', '2026-12-20', '2026-12-27'),
+      d('endDatum', '2026-12-20', '2026-12-27'),
       d('preis', '10 €', '12 €'),
       d('website', 'https://a.de', 'https://b.de'),
     ];
     const untrusted = planEditApplication({ diff, quickAction: 'none', trust: { trusted: false, blocked: false } });
-    expect(untrusted.live.map((e) => e.field)).toEqual(['uhrzeit', 'ticket_status']);
+    expect(untrusted.live.map((e) => e.field)).toEqual(['uhrzeit', 'ticket_status', 'datum', 'endDatum']);
     expect(untrusted.review.map((e) => e.field)).toEqual(['preis', 'website']);
 
     const trusted = planEditApplication({ diff, quickAction: 'none', trust: { trusted: true, blocked: false } });
-    expect(trusted.live.map((e) => e.field)).toEqual(['uhrzeit', 'ticket_status', 'preis']);
+    expect(trusted.live.map((e) => e.field)).toEqual(['uhrzeit', 'ticket_status', 'datum', 'endDatum', 'preis']);
     expect(trusted.review.map((e) => e.field)).toEqual(['website']);
   });
 

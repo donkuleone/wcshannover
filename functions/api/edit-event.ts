@@ -6,14 +6,15 @@
  * - GET: Lädt die editierbaren Felder des verknüpften Events (ohne interne Felder)
  *   plus Vertrauens-Info (welche Änderungen sofort live gehen).
  * - POST: Trust first – Änderungen werden nach Stufen aufgeteilt (siehe `src/lib/editTrust.ts`):
- *   - Stufe A (Ticket-Status, Uhrzeit) immer sofort live,
- *   - Stufe B (Datum, Ort, Preis, Beschreibung … sowie Entfernen) live bei vertrauenswürdigen Melder:innen,
+ *   - Stufe A (Ticket-Status, Uhrzeit, Datum, Enddatum) immer sofort live,
+ *   - Stufe B (Ort, Preis, Beschreibung … sowie Entfernen) live bei vertrauenswürdigen Melder:innen,
  *   - Stufe C (URL-Felder, Titel, Kategorie, Veranstalter) immer Admin-Prüfung.
  *   Direkt übernommene Änderungen werden als `approved`-Eintrag (`reviewed_by = auto:edit-link`) mit
  *   `beforeSnapshot` protokolliert und sind im Admin-UI per Klick zurücknehmbar. Der Rest landet als
  *   `pending`-Änderungsmeldung mit Vorher/Nachher-Diff in der Warteschlange.
  */
 import { getCorsHeaders } from '../../src/lib/d1.ts';
+import { validateEventDateRange } from '../../src/lib/d1Submit.ts';
 import {
   DEFAULT_NOTIFY_FROM,
   resolveAdminBaseUrl,
@@ -351,6 +352,18 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
 
     if (!proposed.titel) {
       return jsonResponse({ ok: false, error: 'Bitte gib einen Titel an.' }, 400, corsHeaders);
+    }
+
+    const dateError = validateEventDateRange({
+      datum: proposed.datum,
+      endDatum: proposed.endDatum,
+      wiederholung: proposed.wiederholung,
+      isEdit: true,
+      beforeDatum: before.datum,
+      beforeEndDatum: before.endDatum,
+    });
+    if (dateError) {
+      return jsonResponse({ ok: false, error: dateError }, 400, corsHeaders);
     }
 
     const diff = buildEventEditDiff(before, proposed);

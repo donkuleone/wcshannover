@@ -70,6 +70,9 @@ export const PUBLIC_ERRORS_EN: Record<string, string> = {
   // Formular-Validierung (d1Submit)
   'Ungültiges Datumsformat (erwartet YYYY-MM-DD).': 'Invalid date format (expected YYYY-MM-DD).',
   'Ungültiges Enddatum (erwartet YYYY-MM-DD).': 'Invalid end date (expected YYYY-MM-DD).',
+  'Das Enddatum darf nicht vor dem Startdatum liegen.': 'The end date cannot be before the start date.',
+  'Termine in der Vergangenheit können nicht angelegt werden.': 'Events in the past cannot be created.',
+  'Termine können nicht in die Vergangenheit verschoben werden.': 'Events cannot be moved to the past.',
   'Bitte gib eine gültige E-Mail-Adresse an oder lasse das Feld leer.': 'Please enter a valid email address or leave the field empty.',
   'Bitte gib einen Veranstaltungstitel an.': 'Please enter an event title.',
   'Bitte gib deinen Namen an.': 'Please enter your name.',

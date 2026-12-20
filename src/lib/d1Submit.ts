@@ -107,9 +107,76 @@ function extractUrlHostname(rawUrl: string): string {
   }
 }
 
+export function todayBerlinIso(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin' }).format(now);
+}
+
+/**
+ * Prüft Datumsformat, Reihenfolge (`endDatum >= datum`) und verhindert Termine in der Vergangenheit.
+ * Wiederkehrende Angebote (`wiederholung`) dürfen ein früheres Startdatum haben, solange kein
+ * vergangenes `endDatum` gesetzt ist (konsistent zur Sichtbarkeitsregel in GEMINI.md).
+ */
+export function validateEventDateRange(params: {
+  datum: string;
+  endDatum: string;
+  wiederholung?: string;
+  today?: string;
+  isEdit?: boolean;
+  beforeDatum?: string;
+  beforeEndDatum?: string;
+}): string | null {
+  const datum = String(params.datum || '').trim();
+  const endDatum = String(params.endDatum || '').trim();
+  if (datum && !/^\d{4}-\d{2}-\d{2}$/.test(datum)) {
+    return 'Ungültiges Datumsformat (erwartet YYYY-MM-DD).';
+  }
+  if (endDatum && !/^\d{4}-\d{2}-\d{2}$/.test(endDatum)) {
+    return 'Ungültiges Enddatum (erwartet YYYY-MM-DD).';
+  }
+  if (datum && endDatum && endDatum < datum) {
+    return 'Das Enddatum darf nicht vor dem Startdatum liegen.';
+  }
+  const today = params.today || todayBerlinIso();
+  const recurring = Boolean(String(params.wiederholung || '').trim());
+
+  if (params.isEdit) {
+    const beforeDatum = String(params.beforeDatum || '').trim();
+    const beforeEndDatum = String(params.beforeEndDatum || '').trim();
+    const datumChanged = datum !== beforeDatum;
+    const endChanged = endDatum !== beforeEndDatum;
+    if (!datumChanged && !endChanged) return null;
+    if (recurring) {
+      if (endChanged && endDatum && endDatum < today) {
+        return 'Termine können nicht in die Vergangenheit verschoben werden.';
+      }
+      return null;
+    }
+    if ((datumChanged && datum && datum < today) || (endChanged && endDatum && endDatum < today)) {
+      return 'Termine können nicht in die Vergangenheit verschoben werden.';
+    }
+    const effectiveEnd = endDatum || datum;
+    if (effectiveEnd && effectiveEnd < today) {
+      return 'Termine können nicht in die Vergangenheit verschoben werden.';
+    }
+    return null;
+  }
+
+  if (recurring) {
+    if (endDatum && endDatum < today) {
+      return 'Termine in der Vergangenheit können nicht angelegt werden.';
+    }
+    return null;
+  }
+  const effectiveEnd = endDatum || datum;
+  if (effectiveEnd && effectiveEnd < today) {
+    return 'Termine in der Vergangenheit können nicht angelegt werden.';
+  }
+  return null;
+}
+
 export function validateEventSubmissionPayload(
   raw: Record<string, unknown>,
-  options?: { origin?: string | null },
+  options?: { origin?: string | null; today?: string },
 ): { ok: true; data: NormalizedEventSubmission } | { ok: false; error: string } {
   const rawMode = cleanSingle(raw.mode, 20).toLowerCase();
   const mode = ALLOWED_SUBMISSION_MODES.has(rawMode) ? rawMode : '';
@@ -140,6 +207,15 @@ export function validateEventSubmissionPayload(
   const regionLabel = cleanSingle(raw.regionLabel, 100);
   const uhrzeit = cleanSingle(raw.schedule ?? raw.uhrzeit, 80);
   const wiederholung = cleanSingle(raw.recurrence ?? raw.wiederholung, 80);
+  const dateError = validateEventDateRange({
+    datum,
+    endDatum,
+    wiederholung,
+    today: options?.today,
+  });
+  if (dateError) {
+    return { ok: false, error: dateError };
+  }
   const preis = cleanSingle(raw.price ?? raw.preis, 80);
   const trainer = cleanSingle(raw.trainers ?? raw.trainer, 120);
   const website = cleanSingle(raw.website, 500);

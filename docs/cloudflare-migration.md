@@ -467,3 +467,10 @@ Voraussetzung: Phasen 1–5 abgeschlossen und stabil.
 **Ergänzung 20.12.2026 – Google Search Console per DNS-TXT verifizieren (vor dem Cutover):** Cloudflare Pages leitet /google0206b896824065dd.html per 308 auf /google0206b896824065dd um (200 mit korrektem Inhalt). Ob Googles Datei-Prüfung dem Redirect folgt, ist unklar. Daher in der Search Console eine Domain-Property für wcs-hannover.de anlegen und den TXT-Eintrag in der Cloudflare-Zone setzen (nach Phase 2, vor Phase 4). Die URL-Präfix-Property bleibt daneben bestehen.
 
 **Reihenfolge der Restarbeiten (Stand 20.12.2026):** (1) einige Tage beobachten, (2) GitHub Pages abschalten und aufräumen (CNAME, Pages-Job, pages:/id-token:-Rechte), (3) Etappe 3 Functions & Admin auf Hannover, (4) zuletzt D1-Umbenennung nach wcs-db.
+
+**To-do: Resend für WCS Hannover einrichten (analog Sugar Push, Etappe 3)**
+* In Resend die Domain `wcs-hannover.de` hinzufügen und verifizieren; die von Resend genannten DNS-Einträge (SPF/DKIM, meist auf einer Subdomain wie `send.`) in der Cloudflare-Zone anlegen. Prüfen, dass sie nicht mit dem bestehenden Root-SPF von Email Routing (`include:_spf.mx.cloudflare.net`) kollidieren.
+* Absender für die Hannover-Marke festlegen (z. B. `WCS Hannover <noreply@wcs-hannover.de>`), `reply_to` auf `kontakt@wcs-hannover.de`; im Code prüfen, wie der Absender pro Marke gewählt wird (`NOTIFY_EMAIL_FROM`, dynamischer Absendername in `src/lib/d1Notify.ts`, `functions/api/submit.ts`).
+* Mailtexte bleiben DE/EN (siehe `GEMINI.md`), Links in Freigabe-/Edit-Link-/Hero-Mails pro Marke auf die richtige Domain prüfen.
+* DMARC-TXT (`_dmarc`, zunächst `v=DMARC1; p=none`) setzen, wenn Resend und Email Routing laufen, damit weitergeleitete und versendete Mails sauber zugestellt werden.
+* Optional: Antworten als `kontakt@wcs-hannover.de` (Gmail „Senden als“ über Resend-SMTP).

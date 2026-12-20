@@ -24,15 +24,25 @@ describe('Cloudflare D1 public submission helpers', () => {
     });
     // Laufendes Mehrtages-Event (Start gestern, Ende morgen) bleibt gültig
     expect(
-      validateEventSubmissionPayload({ title: 'Ongoing', date: '2026-12-19', endDate: '2026-12-21' }, { today: '2026-12-20' }).ok,
+      validateEventSubmissionPayload(
+        { title: 'Ongoing', date: '2026-12-19', endDate: '2026-12-21', location: 'Hannover' },
+        { today: '2026-12-20' },
+      ).ok,
     ).toBe(true);
     // Wiederkehrendes Angebot darf ein früheres Startdatum haben, solange kein vergangenes Enddatum gesetzt ist
     expect(
       validateEventSubmissionPayload(
-        { title: 'Weekly', date: '2026-09-01', recurrence: 'Dienstags' },
+        { title: 'Weekly', date: '2026-09-01', recurrence: 'Dienstags', location: 'Hannover' },
         { today: '2026-12-20' },
       ).ok,
     ).toBe(true);
+    // Fehlender Ort oder fehlendes Datum (ohne Wiederholung) wird abgelehnt
+    expect(
+      validateEventSubmissionPayload({ title: 'No Location', date: '2027-01-15' }),
+    ).toMatchObject({ ok: false, error: 'Bitte gib einen Ort (mindestens die Stadt) an.' });
+    expect(
+      validateEventSubmissionPayload({ title: 'No Date', location: 'Hannover' }),
+    ).toMatchObject({ ok: false, error: 'Bitte gib ein Datum oder eine Wiederholung an.' });
     // Bearbeiten: Verschieben in die Vergangenheit wird blockiert, unverändertes Datum erlaubt
     expect(
       validateEventDateRange({
@@ -113,6 +123,7 @@ describe('Cloudflare D1 public submission helpers', () => {
       level: 'workshop',
       date: '2027-04-10',
       endDate: '2027-04-11',
+      location: 'Hannover',
       inklParty: 'offen',
       anmeldungModus: 'Ohne Partner möglich',
     });
@@ -142,6 +153,8 @@ describe('Cloudflare D1 public submission helpers', () => {
     const withEmail = validateEventSubmissionPayload(
       {
         title: 'Test Event',
+        date: '2027-02-01',
+        location: 'Hannover',
         submitterEmail: '  Max.Muster@Example.DE ',
       },
       { origin: 'https://sugarpush.dance' },
@@ -154,6 +167,8 @@ describe('Cloudflare D1 public submission helpers', () => {
 
     const withoutEmail = validateEventSubmissionPayload({
       title: 'Test Event 2',
+      date: '2027-02-01',
+      location: 'Hannover',
       sourceBrand: 'hannover',
     });
     expect(withoutEmail.ok).toBe(true);
@@ -164,11 +179,11 @@ describe('Cloudflare D1 public submission helpers', () => {
   });
 
   it('stores the submitter language (explicit locale, else brand default) for localized emails', () => {
-    const sp = validateEventSubmissionPayload({ title: 'A', sourceBrand: 'sugarpush' });
-    const spDe = validateEventSubmissionPayload({ title: 'A', sourceBrand: 'sugarpush', locale: 'de' });
-    const hn = validateEventSubmissionPayload({ title: 'A', sourceBrand: 'hannover' });
-    const hnEn = validateEventSubmissionPayload({ title: 'A', sourceBrand: 'hannover', locale: ' EN ' });
-    const bad = validateEventSubmissionPayload({ title: 'A', sourceBrand: 'hannover', locale: 'fr' });
+    const sp = validateEventSubmissionPayload({ title: 'A', date: '2027-02-01', location: 'Hannover', sourceBrand: 'sugarpush' });
+    const spDe = validateEventSubmissionPayload({ title: 'A', date: '2027-02-01', location: 'Hannover', sourceBrand: 'sugarpush', locale: 'de' });
+    const hn = validateEventSubmissionPayload({ title: 'A', date: '2027-02-01', location: 'Hannover', sourceBrand: 'hannover' });
+    const hnEn = validateEventSubmissionPayload({ title: 'A', date: '2027-02-01', location: 'Hannover', sourceBrand: 'hannover', locale: ' EN ' });
+    const bad = validateEventSubmissionPayload({ title: 'A', date: '2027-02-01', location: 'Hannover', sourceBrand: 'hannover', locale: 'fr' });
     expect(sp.ok && sp.data.payload.locale).toBe('en');
     expect(spDe.ok && spDe.data.payload.locale).toBe('de');
     expect(hn.ok && hn.data.payload.locale).toBe('de');
@@ -202,6 +217,7 @@ describe('Cloudflare D1 public submission helpers', () => {
   it('preserves valid Google Maps metadata and drops invalid mapsUrl or coordinates', () => {
     const valid = validateEventSubmissionPayload({
       title: 'Social Night',
+      date: '2027-02-01',
       location: 'Tanzhaus, Lister Meile 12, 30161 Hannover',
       mapsUrl: 'https://maps.app.goo.gl/AbCdEf123',
       lat: 52.3712345,
@@ -216,6 +232,8 @@ describe('Cloudflare D1 public submission helpers', () => {
 
     const invalid = validateEventSubmissionPayload({
       title: 'Social Night 2',
+      date: '2027-02-01',
+      location: 'Hannover',
       mapsUrl: 'https://evil.example.com/maps/place/Test',
       lat: 999,
       lng: 9.73,

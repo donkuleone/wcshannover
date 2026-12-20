@@ -335,13 +335,30 @@ export function normalizeAdminEventInput(
     };
   }
 
-  const rawCategory = String(raw.kategorie ?? 'sonstiges').trim().toLowerCase();
+  const rawCategory = String(raw.kategorie ?? '').trim().toLowerCase();
+  if (!rawCategory) {
+    return { ok: false, error: 'Feld "kategorie" ist erforderlich.' };
+  }
   const kategorie = ALLOWED_EVENT_CATEGORIES.has(rawCategory) ? rawCategory : '';
   if (!kategorie) {
     return {
       ok: false,
       error: `Ungültige kategorie "${rawCategory}". Erlaubt: ${[...ALLOWED_EVENT_CATEGORIES].join(', ')}.`,
     };
+  }
+
+  const ort = String(raw.ort ?? '').trim();
+  const wiederholung = String(raw.wiederholung ?? '').trim();
+  if (status !== 'archiv') {
+    if (!ort) {
+      return { ok: false, error: 'Feld "ort" ist erforderlich (mindestens Stadt).' };
+    }
+    if (!datum && !wiederholung) {
+      return {
+        ok: false,
+        error: 'Feld "datum" ist erforderlich (oder eine Wiederholung angeben).',
+      };
+    }
   }
 
   const existingId = String(raw.id ?? '').trim();

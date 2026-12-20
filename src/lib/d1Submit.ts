@@ -281,6 +281,15 @@ export function validateEventSubmissionPayload(
     return { ok: false, error: 'Bitte gib einen Veranstaltungstitel an.' };
   }
 
+  if (mode !== 'link') {
+    if (!ort && !regionLabel) {
+      return { ok: false, error: 'Bitte gib einen Ort (mindestens die Stadt) an.' };
+    }
+    if (!datum && !wiederholung) {
+      return { ok: false, error: 'Bitte gib ein Datum oder eine Wiederholung an.' };
+    }
+  }
+
   const rawCategory = String(raw.kategorie ?? raw.level ?? '').trim().toLowerCase();
   const defaultCategory = mode === 'social' ? 'party' : mode === 'kurs' ? 'kurs' : 'sonstiges';
   const kategorie = ALLOWED_CATEGORIES.has(rawCategory) ? rawCategory : defaultCategory;

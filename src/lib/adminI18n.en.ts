@@ -180,7 +180,7 @@ export const ADMIN_EN: Record<string, string> = {
   'Sonstiges': 'Other',
   'Uhrzeit': 'Time',
   'Stadt / Region': 'City / Region',
-  'Ort / Location': 'Place / Venue',
+  'Ort / Location *': 'Place / Venue *',
   'Veranstalter': 'Organizer',
   'Preis': 'Price',
   'Trainer*innen / DJs': 'Teachers / DJs',
@@ -210,6 +210,7 @@ export const ADMIN_EN: Record<string, string> = {
   'Event bearbeiten': 'Edit event',
   'Neues Event anlegen': 'Create new event',
   'Abbrechen': 'Cancel',
+  'Datum': 'Date',
   'Datum *': 'Date *',
   'Bitte wähle ein Datum aus.': 'Please choose a date.',
   'Das Enddatum darf nicht vor dem Startdatum liegen.': 'The end date cannot be before the start date.',
@@ -226,7 +227,7 @@ export const ADMIN_EN: Record<string, string> = {
   'prüfen': 'review',
   'archiv': 'archived',
   'noinfo': 'noinfo',
-  'Ort': 'Place',
+  'Ort *': 'Place *',
   'Land (DE)': 'Country (DE)',
   'Website URL': 'Website URL',
   'DE': 'DE',
@@ -557,6 +558,7 @@ export const ADMIN_EN: Record<string, string> = {
 export const ADMIN_EN_EXTRA: Record<string, string> = {
   Titel: 'Title',
   Datum: 'Date',
+  Ort: 'Place',
   Wiederholung: 'Recurrence',
   Kategorie: 'Category',
   'Ticket-Status': 'Ticket status',
@@ -575,6 +577,10 @@ export const ADMIN_EN_EXTRA: Record<string, string> = {
 
 /** Meldungen der Admin-API (Server) → Englisch. Fehlende Texte erscheinen unübersetzt (Test schlägt dann fehl). */
 export const ADMIN_SERVER_EN: Record<string, string> = {
+  'Feld "kategorie" ist erforderlich.': 'Field "kategorie" is required.',
+  'Feld "ort" ist erforderlich (mindestens Stadt).': 'Field "ort" is required (at least the city).',
+  'Feld "datum" ist erforderlich (oder eine Wiederholung angeben).':
+    'Field "datum" is required (or provide a recurrence).',
   'GITHUB_DISPATCH_TOKEN ist in dieser Umgebung nicht konfiguriert.':
     'GITHUB_DISPATCH_TOKEN is not configured in this environment.',
   'Sync-Trigger ist per ENABLE_SYNC_TRIGGER deaktiviert.':

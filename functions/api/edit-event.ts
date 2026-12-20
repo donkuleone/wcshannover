@@ -354,6 +354,26 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
       return jsonResponse({ ok: false, error: 'Bitte gib einen Titel an.' }, 400, corsHeaders);
     }
 
+    if (quickAction !== 'delete_request') {
+      if (!proposed.ort) {
+        return jsonResponse(
+          { ok: false, error: 'Bitte gib einen Ort (mindestens die Stadt) an.' },
+          400,
+          corsHeaders,
+        );
+      }
+      if (!proposed.kategorie) {
+        return jsonResponse({ ok: false, error: 'Bitte wähle eine Kategorie aus.' }, 400, corsHeaders);
+      }
+      if (!proposed.datum && !proposed.wiederholung) {
+        return jsonResponse(
+          { ok: false, error: 'Bitte gib ein Datum oder eine Wiederholung an.' },
+          400,
+          corsHeaders,
+        );
+      }
+    }
+
     const dateError = validateEventDateRange({
       datum: proposed.datum,
       endDatum: proposed.endDatum,

@@ -168,17 +168,41 @@ describe('Cloudflare D1 admin helpers', () => {
 
   it('validates and normalizes admin event payloads', () => {
     expect(normalizeAdminEventInput({ titel: '' }).ok).toBe(false);
-    expect(normalizeAdminEventInput({ titel: 'Test', datum: '20.12.2026' }).ok).toBe(false);
-    expect(normalizeAdminEventInput({ titel: 'Test', kategorie: 'unbekannt' }).ok).toBe(false);
-    expect(normalizeAdminEventInput({ titel: 'Test', status: 'kaputt' }).ok).toBe(false);
+    expect(normalizeAdminEventInput({ titel: 'Test', datum: '20.12.2026', kategorie: 'party', ort: 'Hannover' }).ok).toBe(false);
+    expect(normalizeAdminEventInput({ titel: 'Test', datum: '2027-01-15', kategorie: 'unbekannt', ort: 'Hannover' }).ok).toBe(false);
+    expect(normalizeAdminEventInput({ titel: 'Test', datum: '2027-01-15', kategorie: '', ort: 'Hannover' }).ok).toBe(false);
+    expect(normalizeAdminEventInput({ titel: 'Test', datum: '2027-01-15', kategorie: 'party', ort: '' }).ok).toBe(false);
+    expect(normalizeAdminEventInput({ titel: 'Test', datum: '', kategorie: 'party', ort: 'Hannover' }).ok).toBe(false);
+    expect(normalizeAdminEventInput({ titel: 'Test', datum: '2027-01-15', kategorie: 'party', ort: 'Hannover', status: 'kaputt' }).ok).toBe(false);
     expect(
-      normalizeAdminEventInput({ titel: 'Test' }, { requireExistingId: true }).ok,
+      normalizeAdminEventInput({ titel: 'Test', datum: '2027-01-15', kategorie: 'party', ort: 'Hannover' }, { requireExistingId: true }).ok,
     ).toBe(false);
+
+    // Wiederkehrendes Event ohne festes Datum bleibt gültig
+    expect(
+      normalizeAdminEventInput({
+        titel: 'Weekly Social',
+        kategorie: 'party',
+        ort: 'Hannover',
+        wiederholung: 'Dienstags',
+        status: 'aktiv',
+      }).ok,
+    ).toBe(true);
+
+    // Archiv-Datensatz ohne Ort/Datum bleibt gültig
+    expect(
+      normalizeAdminEventInput({
+        titel: 'Alt-Event',
+        kategorie: 'party',
+        status: 'archiv',
+      }).ok,
+    ).toBe(true);
 
     const valid = normalizeAdminEventInput({
       titel: 'Hannover Social Pilot',
       datum: '2027-01-15',
       kategorie: 'party',
+      ort: 'Hannover',
       status: 'aktiv',
       countryCode: 'de',
       wsdc: false,

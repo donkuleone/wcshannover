@@ -27,6 +27,9 @@ export const PUBLIC_ERRORS_EN: Record<string, string> = {
   'Die zugehörige Veranstaltung wurde nicht mehr gefunden.': 'The related event could not be found anymore.',
   'Fehler beim Laden des Events.': 'Error loading the event.',
   'Bitte gib einen Titel an.': 'Please enter a title.',
+  'Bitte gib einen Ort (mindestens die Stadt) an.': 'Please enter a location (at least the city).',
+  'Bitte wähle eine Kategorie aus.': 'Please choose a category.',
+  'Bitte gib ein Datum oder eine Wiederholung an.': 'Please enter a date or a recurrence.',
   'Es wurden keine Änderungen vorgenommen.': 'No changes were made.',
   'Fehler beim Speichern der Änderung.': 'Error saving the change.',
 

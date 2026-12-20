@@ -389,7 +389,7 @@ export function EditEventPanel({ token, locale }: EditEventPanelProps) {
       <div class="rounded-2xl border border-wcsNavy-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="sm:col-span-2">
-            <label class={labelCls}>{EDITABLE_FIELD_LABELS.titel}</label>
+            <label class={labelCls}>{EDITABLE_FIELD_LABELS.titel} *</label>
             <input
               type="text"
               required
@@ -400,9 +400,13 @@ export function EditEventPanel({ token, locale }: EditEventPanelProps) {
           </div>
 
           <div ref={dateSectionRef}>
-            <label class={labelCls}>{EDITABLE_FIELD_LABELS.datum}</label>
+            <label class={labelCls}>
+              {EDITABLE_FIELD_LABELS.datum}
+              {form.wiederholung.trim() ? '' : ' *'}
+            </label>
             <input
               type="date"
+              required={!form.wiederholung.trim()}
               value={form.datum}
               onInput={(e) => updateField('datum', (e.target as HTMLInputElement).value)}
               class={inputCls}
@@ -438,9 +442,10 @@ export function EditEventPanel({ token, locale }: EditEventPanelProps) {
           </div>
 
           <div>
-            <label class={labelCls}>{EDITABLE_FIELD_LABELS.ort}</label>
+            <label class={labelCls}>{EDITABLE_FIELD_LABELS.ort} *</label>
             <input
               type="text"
+              required
               value={form.ort}
               onInput={(e) => updateField('ort', (e.target as HTMLInputElement).value)}
               class={inputCls}

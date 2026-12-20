@@ -1740,10 +1740,12 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
                 <div>
                   <label for="ev-date" class="block text-xs font-semibold mb-1">
                     {t('submit.evDate', locale)}
+                    {recurrence.trim() ? '' : ' *'}
                   </label>
                   <input
                     type="date"
                     id="ev-date"
+                    required={!recurrence.trim()}
                     value={date}
                     onInput={(e) => setDate((e.target as HTMLInputElement).value)}
                     class={INPUT_CLASS}
@@ -1769,7 +1771,7 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
               <legend class="text-xs font-bold uppercase tracking-wide text-wcsNavy-500 dark:text-slate-400">
                 {t('submit.section.venue', locale)}
               </legend>
-              {renderCityAndLocation(false)}
+              {renderCityAndLocation(true)}
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label for="ev-price" class="block text-xs font-semibold mb-1">

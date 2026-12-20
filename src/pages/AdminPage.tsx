@@ -1007,7 +1007,7 @@ export function AdminPage() {
 
         {!loading && overview && (
           <>
-            <div class="flex gap-2 border-b border-wcsNavy-200 dark:border-slate-700 pb-3">
+            <div class="flex flex-wrap gap-2 border-b border-wcsNavy-200 dark:border-slate-700 pb-3">
               <button
                 type="button"
                 onClick={() => setActiveTab('submissions')}

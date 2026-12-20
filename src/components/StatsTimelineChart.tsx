@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'preact/hooks';
+import { ta } from '../lib/adminI18n.ts';
+import { getBcp47Locale, getCurrentLocale } from '../lib/i18n.ts';
 import {
   filterSnapshotsByRange,
   formatSignedDelta,
@@ -212,11 +214,14 @@ export function StatsTimelineChart({ snapshots }: StatsTimelineChartProps) {
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
           <h2 class="text-base font-extrabold text-wcsNavy-900 dark:text-white">
-            Entwicklung im Zeitverlauf
+            {ta('Entwicklung im Zeitverlauf')}
           </h2>
           <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
-            Tägliche Snapshots aus <code class="text-[11px] px-1 py-0.5 rounded bg-wcsNavy-200/70 dark:bg-slate-800">stats-history.json</code> ({snapshots.length}{' '}
-            {snapshots.length === 1 ? 'Tag' : 'Tage'} erfasst)
+            {ta('Tägliche Snapshots aus')}{' '}
+            <code class="text-[11px] px-1 py-0.5 rounded bg-wcsNavy-200/70 dark:bg-slate-800">stats-history.json</code>{' '}
+            {snapshots.length === 1
+              ? ta('(1 Tag erfasst)')
+              : ta('({n} Tage erfasst)', { n: snapshots.length })}
           </p>
         </div>
 
@@ -224,7 +229,7 @@ export function StatsTimelineChart({ snapshots }: StatsTimelineChartProps) {
           {/* Metrik-Tabs */}
           <div
             role="tablist"
-            aria-label="Verlaufs-Metrik wählen"
+            aria-label={ta('Verlaufs-Metrik wählen')}
             class="inline-flex rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900/70 border border-wcsNavy-200/80 dark:border-slate-700 p-0.5"
           >
             {TAB_LABELS.map((tab) => {
@@ -243,7 +248,7 @@ export function StatsTimelineChart({ snapshots }: StatsTimelineChartProps) {
                       : 'text-wcsNavy-600 dark:text-slate-400 hover:text-wcsNavy-900 dark:hover:text-slate-200'
                   }`}
                 >
-                  {tab.label}
+                  {ta(tab.label)}
                 </button>
               );
             })}
@@ -252,7 +257,7 @@ export function StatsTimelineChart({ snapshots }: StatsTimelineChartProps) {
           {/* Zeitraum-Filter */}
           <div
             role="group"
-            aria-label="Zeitraum wählen"
+            aria-label={ta('Zeitraum wählen')}
             class="inline-flex rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900/70 border border-wcsNavy-200/80 dark:border-slate-700 p-0.5"
           >
             {RANGE_OPTIONS.map((opt) => {
@@ -273,7 +278,7 @@ export function StatsTimelineChart({ snapshots }: StatsTimelineChartProps) {
                       : 'text-wcsNavy-600 dark:text-slate-400 hover:text-wcsNavy-900 dark:hover:text-slate-200'
                   }`}
                 >
-                  {opt.label}
+                  {ta(opt.label)}
                 </button>
               );
             })}
@@ -284,10 +289,10 @@ export function StatsTimelineChart({ snapshots }: StatsTimelineChartProps) {
       {/* Legende & aktiver Datenpunkt */}
       <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-wcsNavy-100/70 dark:bg-wcsNavy-900/60 border border-wcsNavy-200/70 dark:border-slate-700/70 px-3 py-2 text-xs">
         <div class="font-bold text-wcsNavy-800 dark:text-slate-200">
-          Stand {formatFullDateDe(activeSnap.date)}
+          {ta('Stand {date}', { date: formatFullDateDe(activeSnap.date) })}
           {hoveredIdx === null && visibleSnapshots.length > 1 && (
             <span class="ml-1.5 text-[11px] font-normal text-wcsNavy-500 dark:text-slate-400">
-              (aktuellster Tag – zum Vergleichen über Kurve fahren)
+              {ta('(aktuellster Tag – zum Vergleichen über Kurve fahren)')}
             </span>
           )}
         </div>
@@ -298,9 +303,9 @@ export function StatsTimelineChart({ snapshots }: StatsTimelineChartProps) {
             return (
               <div key={s.id} class="inline-flex items-center gap-1.5">
                 <span class={`w-2.5 h-2.5 rounded-full shrink-0 ${s.dotClass}`} />
-                <span class="text-wcsNavy-600 dark:text-slate-400">{s.label}:</span>
+                <span class="text-wcsNavy-600 dark:text-slate-400">{ta(s.label)}:</span>
                 <strong class="text-wcsNavy-900 dark:text-white tabular-nums">
-                  {val.toLocaleString('de-DE')}
+                  {val.toLocaleString(getBcp47Locale(getCurrentLocale()))}
                 </strong>
                 {spanDiff !== null && activeIdx === visibleSnapshots.length - 1 && (
                   <span class="text-[11px] text-wcsNavy-500 dark:text-slate-400 tabular-nums">
@@ -319,7 +324,7 @@ export function StatsTimelineChart({ snapshots }: StatsTimelineChartProps) {
           viewBox={`0 0 ${chartGeometry.width} ${chartGeometry.height}`}
           class="w-full h-auto min-w-[320px] select-none"
           role="img"
-          aria-label={`Zeitverlauf ${TAB_LABELS.find((t) => t.id === metricTab)?.label ?? ''}`}
+          aria-label={ta('Zeitverlauf {label}', { label: ta(TAB_LABELS.find((t) => t.id === metricTab)?.label ?? '') })}
           onMouseLeave={() => setHoveredIdx(null)}
         >
           {/* Horizontale Grid-Linien & Y-Achse */}
@@ -454,7 +459,7 @@ export function StatsTimelineChart({ snapshots }: StatsTimelineChartProps) {
 
       {visibleSnapshots.length < 3 && (
         <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
-          Die Zeitreihe wächst automatisch mit jedem täglichen Daten-Sync – schon nach wenigen Tagen werden Trends und Seeding-Effekte klar sichtbar.
+          {ta('Die Zeitreihe wächst automatisch mit jedem täglichen Daten-Sync – schon nach wenigen Tagen werden Trends und Seeding-Effekte klar sichtbar.')}
         </p>
       )}
     </section>

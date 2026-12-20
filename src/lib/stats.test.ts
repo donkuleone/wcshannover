@@ -226,7 +226,7 @@ describe('computeDatasetStats', () => {
     expect(oneLine).toContain('1 Kurse');
 
     const report = formatStatsPlainTextReport(stats);
-    expect(report).toContain('https://www.wcs-hannover.de/stats/');
+    expect(report).toContain('https://www.wcs-hannover.de/admin/?tab=stats');
     expect(report).toContain('SEEDING-RADAR (EUROPA)');
     expect(report).toContain('DE Deutschland');
     expect(report).toContain('[DE-SEED]');

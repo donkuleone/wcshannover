@@ -666,7 +666,7 @@ export function formatStatsPlainTextReport(
   stats: DatasetStats,
   options: { statsUrl?: string; delta?: StatsDeltaSummary | null } = {},
 ): string {
-  const statsUrl = options.statsUrl || 'https://www.wcs-hannover.de/stats/';
+  const statsUrl = options.statsUrl || 'https://www.wcs-hannover.de/admin/?tab=stats';
   const lines: string[] = [];
 
   lines.push(`WCS HANNOVER – DATENSTATISTIK & SEEDING-REPORT (${stats.todayIso})`);

@@ -122,10 +122,10 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index, follow');
     }
 
-    // Internal stats page must remain noindex
-    await page.goto('/stats/', { waitUntil: 'networkidle' });
-    const statsRobots = await page.locator('meta[name="robots"]').getAttribute('content');
-    expect(statsRobots || '').toContain('noindex');
+    // Internal stats page is now inside the protected Admin dashboard (/admin/?tab=stats)
+    await page.goto('/admin/', { waitUntil: 'networkidle' });
+    const adminRobots = await page.locator('meta[name="robots"]').getAttribute('content');
+    expect(adminRobots || '').toContain('noindex');
 
     expect(errors).toEqual([]);
   });
@@ -138,6 +138,11 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
 
     // Pre-launch _headers noindex lock must be removed for Phase 3
     expect(fs.existsSync(headersPath)).toBe(false);
+
+    // Unprotected standalone /stats/ page must not be built anymore; _redirects forwards to /admin/?tab=stats
+    expect(fs.existsSync(path.join(distDir, 'stats', 'index.html'))).toBe(false);
+    const redirects = fs.readFileSync(path.join(distDir, '_redirects'), 'utf8');
+    expect(redirects).toContain('/stats/ /admin/?tab=stats 301');
 
     const robots = fs.readFileSync(robotsPath, 'utf8');
     expect(robots).toContain('Sitemap: https://sugarpush.dance/sitemap.xml');

@@ -1996,9 +1996,30 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     }
   });
 
-  test('Interne Datenstatistik-Seite (/stats/) ist noindex, nicht in Sitemap und zeigt Länder- & Städte-Drilldown', async ({ page, request }) => {
+  test('Interne Datenstatistik im Admin-Dashboard (/admin/?tab=stats) zeigt Länder- & Städte-Drilldown; /stats/ ist nicht mehr öffentlich', async ({ page, request }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
-    await page.goto('/stats/');
+    await page.route('**/api/admin/**', async (route) => {
+      const url = route.request().url();
+      let body: Record<string, unknown> = { ok: true };
+      if (url.includes('/api/admin/overview')) {
+        body = {
+          ok: true,
+          eventCount: 541,
+          pendingSubmissions: 0,
+          openWhatsappRequests: 0,
+          adminEmail: 'rolf@example.org',
+          authMethod: 'cloudflare-access',
+          meta: {},
+        };
+      } else if (url.includes('/api/admin/submissions')) {
+        body = { ok: true, count: 0, submissions: [] };
+      } else if (url.includes('/api/admin/whatsapp')) {
+        body = { ok: true, count: 0, requests: [] };
+      }
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    });
+
+    await page.goto('/admin/?tab=stats&lang=de');
 
     // noindex, nofollow sicherstellen
     const robotsMeta = await page.locator('meta[name="robots"]').getAttribute('content');

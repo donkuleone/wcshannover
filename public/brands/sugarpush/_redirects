@@ -2,3 +2,7 @@
 /en / 301
 /en/ / 301
 /en/* /:splat 301
+
+# Internal stats moved into the Cloudflare Access protected Admin dashboard
+/stats /admin/?tab=stats 301
+/stats/ /admin/?tab=stats 301

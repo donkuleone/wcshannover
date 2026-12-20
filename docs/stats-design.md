@@ -1,6 +1,6 @@
 # WCS Hannover – Datenstatistik (/stats/): Architektur, Design & Features
 
-**Status: Live auf main**  *•  Stand: 18.12.2026  •  Live-Dashboard:* [wcs-hannover.de/stats/](https://www.wcs-hannover.de/stats/)  *•  Repository:* [donkuleone/wcshannover](https://github.com/donkuleone/wcshannover)
+**Status: Live im Admin-Dashboard (`/admin/?tab=stats`, beide Brands, Cloudflare Access)**  *•  Stand: 20.12.2026  •  Live-Dashboard:* [wcs-hannover.de/admin/?tab=stats](https://www.wcs-hannover.de/admin/?tab=stats) · [sugarpush.dance/admin/?tab=stats](https://sugarpush.dance/admin/?tab=stats)  *•  Repository:* [donkuleone/wcshannover](https://github.com/donkuleone/wcshannover)
 
 ## 1\. Ziel & Einordnung
 
@@ -29,7 +29,7 @@ Die folgende Übersicht ordnet die Funktionsbausteine von /stats/ den jeweiligen
 | Kern-Aggregation & Seeding-Logik | src/lib/stats.ts | KPIs, Kategorie-Breakdown, Länder-/Städte-Drilldown, Seeding-Hints, deterministische Maßnahmen-IDs (\<CC\>-SEED/CLUSTER/ORGS/CHECK), Klartext-Report | Aktiv |
 | Zeitreihen- & Delta-Logik | src/lib/statsHistory.ts | Tages-Snapshot-Aufbau inkl. byCountry, Tages-Upsert mit Change-Detection, Zeitraum-Filter (14T/30T/90T/Alle), 7-Tage-Delta inkl. Fallback | Aktiv |
 | Inline-SVG-Timeline | src/components/StatsTimelineChart.tsx | Zero-Dependency-Liniendiagramm mit 3 Metrik-Tabs (Bestand & Socials, EU-Abdeckung, Datenqualität), Zeitraum-Toggle & interaktivem Tag-Hover | Aktiv |
-| Dashboard-UI (/stats/) | src/pages/StatsPage.tsx | Kopf-KPIs inkl. Delta-Badges, Timeline-Chart, Kategorie-Kacheln, EU-Seeding-Radar, Sammel-Auswahl-Leiste mit Antigravity-Deep-Links, Ländertabelle, Datenqualität | Aktiv |
+| Dashboard-UI (`/admin/?tab=stats`) | `src/components/AdminStats.tsx` | Kopf-KPIs inkl. Delta-Badges, Timeline-Chart, Kategorie-Kacheln, EU-Seeding-Radar, Sammel-Auswahl-Leiste mit Antigravity-Deep-Links, Ländertabelle, Datenqualität (DE/EN via `ta()`, geschützt hinter Cloudflare Access; `/stats/` leitet per `301` weiter) | Aktiv |
 | Automatische Historisierung | scripts/sync-events.mjs & sync-events.yml | Schreibt bei jedem 4h-/Manuell-Sync den aktuellen Tages-Snapshot nach public/data/stats-history.json (max. 1 Eintrag pro Tag) | Aktiv |
 | Git-Historien-Backfill | scripts/backfill-stats-history.mjs | Idempotentes Einmal-/Nachpflege-Skript: rekonstruiert vergangene Tages-Snapshots aus git log von public/data/events.json | Aktiv |
 | Wochen-E-Mail-Digest | scripts/send-weekly-stats-report.mjs | Montags 07:00 UTC per Apps-Script-Webhook: Kompakt-Report inkl. Vorwochen-Delta (Δ 7T) und Schnellstart-IDs für Antigravity | Aktiv |

@@ -28,7 +28,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
 const DEFAULT_EVENTS_PATH = path.join(ROOT_DIR, 'public', 'data', 'events.json');
 const DEFAULT_HISTORY_PATH = path.join(ROOT_DIR, 'public', 'data', 'stats-history.json');
-const DEFAULT_STATS_URL = 'https://www.wcs-hannover.de/stats/';
+const DEFAULT_STATS_URL = 'https://www.wcs-hannover.de/admin/?tab=stats';
 
 function parseArgs(argv) {
   let dryRun = false;

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { AdminAnalytics } from '../components/AdminAnalytics.tsx';
 import { AdminEditActivity } from '../components/AdminEditActivity.tsx';
+import { AdminStats } from '../components/AdminStats.tsx';
 import { UrlRiskBanner } from '../components/UrlRiskBanner.tsx';
 import type { FieldsRisk } from '../lib/urlRisk.ts';
 import { Footer } from '../components/Footer.tsx';
@@ -19,7 +20,7 @@ import {
 import { applyAdminLocale, resolveInitialAdminLocale, ta, translateRiskReason, translateServerMessage } from '../lib/adminI18n.ts';
 import type { Locale } from '../lib/i18n.ts';
 
-type AdminTab = 'submissions' | 'whatsapp' | 'events' | 'limits' | 'analytics' | 'edits';
+type AdminTab = 'submissions' | 'whatsapp' | 'events' | 'limits' | 'analytics' | 'stats' | 'edits';
 
 interface RateLimitEntry {
   bucketKey: string;
@@ -158,7 +159,9 @@ function getInitialAdminTab(): AdminTab {
     param === 'whatsapp' ||
     param === 'events' ||
     param === 'submissions' ||
+    param === 'limits' ||
     param === 'analytics' ||
+    param === 'stats' ||
     param === 'edits'
   ) {
     return param;
@@ -1058,6 +1061,15 @@ export function AdminPage() {
               >{ta('Analytics')}</button>
               <button
                 type="button"
+                onClick={() => setActiveTab('stats')}
+                class={`px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
+                  activeTab === 'stats'
+                    ? 'bg-wcsPink-500 text-white'
+                    : 'bg-wcsNavy-50 dark:bg-wcsNavy-800 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700'
+                }`}
+              >{ta('Statistik & Seeding')}</button>
+              <button
+                type="button"
                 onClick={() => setActiveTab('edits')}
                 class={`px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
                   activeTab === 'edits'
@@ -1068,6 +1080,7 @@ export function AdminPage() {
             </div>
 
             {activeTab === 'analytics' && <AdminAnalytics fetchJson={fetchAdminJson} />}
+            {activeTab === 'stats' && <AdminStats />}
             {activeTab === 'edits' && (
               <AdminEditActivity
                 fetchJson={fetchAdminJson}

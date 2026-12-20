@@ -1,0 +1,3 @@
+# Internal stats moved into the Cloudflare Access protected Admin dashboard
+/stats /admin/?tab=stats 301
+/stats/ /admin/?tab=stats 301

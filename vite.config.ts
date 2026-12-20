@@ -1244,7 +1244,6 @@ export default defineConfig({
         wsdc: path.resolve(process.cwd(), 'wsdc/index.html'),
         veranstalter: path.resolve(process.cwd(), 'veranstalter/index.html'),
         netzwerk: path.resolve(process.cwd(), 'netzwerk/index.html'),
-        stats: path.resolve(process.cwd(), 'stats/index.html'),
         admin: path.resolve(process.cwd(), 'admin/index.html'),
         enMain: path.resolve(process.cwd(), 'en/index.html'),
         enPlaner: path.resolve(process.cwd(), 'en/planner/index.html'),

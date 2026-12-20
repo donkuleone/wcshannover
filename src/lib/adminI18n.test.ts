@@ -2,6 +2,8 @@ import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 import adminActivitySrc from '../components/AdminEditActivity.tsx?raw';
 import adminAnalyticsSrc from '../components/AdminAnalytics.tsx?raw';
+import adminStatsSrc from '../components/AdminStats.tsx?raw';
+import statsTimelineChartSrc from '../components/StatsTimelineChart.tsx?raw';
 import urlRiskBannerSrc from '../components/UrlRiskBanner.tsx?raw';
 import adminPageSrc from '../pages/AdminPage.tsx?raw';
 import { ADMIN_EN, ADMIN_EN_EXTRA, ADMIN_SERVER_EN, ADMIN_SERVER_PATTERNS } from './adminI18n.en.ts';
@@ -19,6 +21,8 @@ const ADMIN_SOURCES: Record<string, string> = {
   'AdminPage.tsx': adminPageSrc,
   'AdminAnalytics.tsx': adminAnalyticsSrc,
   'AdminEditActivity.tsx': adminActivitySrc,
+  'AdminStats.tsx': adminStatsSrc,
+  'StatsTimelineChart.tsx': statsTimelineChartSrc,
   'UrlRiskBanner.tsx': urlRiskBannerSrc,
 };
 
@@ -49,6 +53,19 @@ const DYNAMIC_KEYS = [
   'Mail-Domain passt',
   'ab 5 freigegebenen Meldungen',
   'noch nicht vertraut',
+  // StatsTimelineChart
+  'Bestand & Socials',
+  'EU-Abdeckung',
+  'Datenqualität',
+  '14T',
+  '30T',
+  '90T',
+  'Socials & Partys',
+  'EU-Länder mit Socials',
+  'Offene EU-Lücken (0 Socials / fehlend)',
+  'Ohne Koordinaten',
+  'Ohne Beschreibung',
+  'Ohne Link',
 ];
 
 function collectStaticKeys(): Set<string> {

@@ -93,4 +93,13 @@ test.describe('Admin-UI: DE/EN', () => {
       await expect(page.getByText(german)).toHaveCount(0);
     }
   });
+
+  test('"Stats & Seeding" tab is translated to English inside /admin/?tab=stats', async ({ page }) => {
+    await page.goto('/admin/?lang=en&tab=stats');
+    await expect(page.getByRole('button', { name: 'Stats & Seeding' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Data Statistics & Seeding Report' })).toBeVisible();
+    await expect(page.locator('#stats-kpi-grid')).toBeVisible();
+    await expect(page.getByText('Aktive Angebote')).toHaveCount(0);
+    await expect(page.getByText('Seeding-Radar Europa')).toHaveCount(0);
+  });
 });

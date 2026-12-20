@@ -16,6 +16,8 @@ import {
   createEmptyEventDraft,
   type ExtractedEventDraft,
 } from '../lib/urlExtract.ts';
+import { applyAdminLocale, resolveInitialAdminLocale, ta, translateRiskReason, translateServerMessage } from '../lib/adminI18n.ts';
+import type { Locale } from '../lib/i18n.ts';
 
 type AdminTab = 'submissions' | 'whatsapp' | 'events' | 'limits' | 'analytics' | 'edits';
 
@@ -122,7 +124,7 @@ async function fetchAdminJson<T>(
     });
   } catch (err) {
     if (err instanceof Error && err.name === 'AbortError') {
-      throw new Error(`Zeitüberschreitung nach ${Math.round(timeoutMs / 1000)} s – bitte erneut versuchen.`);
+      throw new Error(ta('Zeitüberschreitung nach {p0} s – bitte erneut versuchen.', { p0: Math.round(timeoutMs / 1000) }));
     }
     throw err;
   } finally {
@@ -140,7 +142,7 @@ async function fetchAdminJson<T>(
   if (!res.ok) {
     const snippet =
       !data && rawBody && !/<html/i.test(rawBody) ? ` (${rawBody.trim().slice(0, 120)})` : '';
-    const err = new Error(data?.error || `HTTP ${res.status}${snippet}`) as Error & {
+    const err = new Error(data?.error ? translateServerMessage(data.error) : `HTTP ${res.status}${snippet}`) as Error & {
       status?: number;
     };
     err.status = res.status;
@@ -166,6 +168,19 @@ function getInitialAdminTab(): AdminTab {
 
 export function AdminPage() {
   const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
+  // Sprache (DE/EN): nicht URL-basiert, siehe src/lib/adminI18n.ts. Wird vor dem ersten Render gesetzt.
+  const [adminLocale, setAdminLocale] = useState<Locale>(() => {
+    const initial = resolveInitialAdminLocale();
+    applyAdminLocale(initial, false);
+    return initial;
+  });
+  const changeAdminLocale = (next: Locale) => {
+    applyAdminLocale(next);
+    setAdminLocale(next);
+  };
+  useEffect(() => {
+    document.title = ta('Admin & Freigabe (Intern) | Sugar Push / WCS Hannover');
+  }, [adminLocale]);
   const [activeTab, setActiveTab] = useState<AdminTab>(() => getInitialAdminTab());
 
   const [overview, setOverview] = useState<AdminOverviewPayload | null>(null);
@@ -228,7 +243,7 @@ export function AdminPage() {
       if (status === 401) {
         setAuthRequired(true);
       } else {
-        setErrorMsg(err instanceof Error ? err.message : 'Fehler beim Laden des Admin-Bereichs.');
+        setErrorMsg(err instanceof Error ? err.message : ta('Fehler beim Laden des Admin-Bereichs.'));
       }
     } finally {
       setLoading(false);
@@ -247,7 +262,7 @@ export function AdminPage() {
       setEvents(data.events || []);
       setEventsTotal(data.total ?? 0);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Events konnten nicht geladen werden.');
+      setErrorMsg(err instanceof Error ? err.message : ta('Events konnten nicht geladen werden.'));
     } finally {
       setEventsLoading(false);
     }
@@ -286,7 +301,7 @@ export function AdminPage() {
       const data = await fetchAdminJson<RateLimitsPayload>('/api/admin/extract-rate-limits');
       setRateLimits(data);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Fehler beim Laden der KI-Rate-Limits.');
+      setErrorMsg(err instanceof Error ? err.message : ta('Fehler beim Laden der KI-Rate-Limits.'));
     } finally {
       setRateLimitsLoading(false);
     }
@@ -305,10 +320,14 @@ export function AdminPage() {
         `/api/admin/extract-rate-limits${suffix}`,
         { method: 'DELETE' },
       );
-      setFeedbackMsg(`${res.deleted} Rate-Limit-Eintrag${res.deleted === 1 ? '' : 'e'} zurückgesetzt.`);
+      setFeedbackMsg(
+        res.deleted === 1
+          ? ta('1 Rate-Limit-Eintrag zurückgesetzt.')
+          : ta('{deleted} Rate-Limit-Einträge zurückgesetzt.', { deleted: res.deleted }),
+      );
       await loadRateLimits();
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Zurücksetzen fehlgeschlagen.');
+      setErrorMsg(err instanceof Error ? err.message : ta('Zurücksetzen fehlgeschlagen.'));
       setRateLimitsLoading(false);
     }
   };
@@ -324,7 +343,7 @@ export function AdminPage() {
   const handleExtractUrl = async (sub: SubmissionRecord) => {
     const url = getSubmissionUrl(sub);
     if (!url) {
-      setErrorMsg('Diese Meldung enthält keine gültige URL zum Auslesen.');
+      setErrorMsg(ta('Diese Meldung enthält keine gültige URL zum Auslesen.'));
       return;
     }
     setExtractingId(sub.id);
@@ -351,18 +370,18 @@ export function AdminPage() {
       }));
       setFeedbackMsg(
         res.source === 'gemini-vision'
-          ? 'Daten direkt aus der Bild-URL mit Gemini Vision ausgelesen – bitte kurz prüfen und freigeben.'
+          ? ta('Daten direkt aus der Bild-URL mit Gemini Vision ausgelesen – bitte kurz prüfen und freigeben.')
           : res.source === 'gemini-vision+meta'
-            ? 'Daten mit Gemini Vision (Vorschaubild/Flyer) + Metadaten ausgelesen – bitte kurz prüfen und freigeben.'
+            ? ta('Daten mit Gemini Vision (Vorschaubild/Flyer) + Metadaten ausgelesen – bitte kurz prüfen und freigeben.')
             : res.source === 'gemini+meta'
-              ? 'Daten mit Gemini Flash + Metadaten ausgelesen – bitte kurz prüfen und freigeben.'
-              : 'Strukturierte Daten aus der URL ausgelesen – bitte prüfen und ggf. ergänzen.',
+              ? ta('Daten mit Gemini Flash + Metadaten ausgelesen – bitte kurz prüfen und freigeben.')
+              : ta('Strukturierte Daten aus der URL ausgelesen – bitte prüfen und ggf. ergänzen.'),
       );
     } catch (err) {
       setErrorMsg(
         err instanceof Error
-          ? `URL-Extraktion fehlgeschlagen: ${err.message}`
-          : 'URL-Extraktion fehlgeschlagen – nutze ggf. den Antigravity-Button.',
+          ? ta('URL-Extraktion fehlgeschlagen: {message}', { message: err.message })
+          : ta('URL-Extraktion fehlgeschlagen – nutze ggf. den Antigravity-Button.'),
       );
     } finally {
       setExtractingId(null);
@@ -397,13 +416,13 @@ export function AdminPage() {
         },
       }));
       setFeedbackMsg(
-        'Flyer per Gemini Vision ausgelesen – bitte kurz prüfen und freigeben.',
+        ta('Flyer per Gemini Vision ausgelesen – bitte kurz prüfen und freigeben.'),
       );
     } catch (err) {
       setErrorMsg(
         err instanceof Error
-          ? `Flyer-Analyse fehlgeschlagen: ${err.message}`
-          : 'Flyer-Analyse fehlgeschlagen.',
+          ? ta('Flyer-Analyse fehlgeschlagen: {message}', { message: err.message })
+          : ta('Flyer-Analyse fehlgeschlagen.'),
       );
     } finally {
       setExtractingId(null);
@@ -429,8 +448,8 @@ export function AdminPage() {
     } catch (err) {
       setErrorMsg(
         err instanceof Error
-          ? `Flyer konnte nicht geladen werden: ${err.message}`
-          : 'Flyer konnte nicht geladen werden.',
+          ? ta('Flyer konnte nicht geladen werden: {message}', { message: err.message })
+          : ta('Flyer konnte nicht geladen werden.'),
       );
       return null;
     } finally {
@@ -465,13 +484,13 @@ export function AdminPage() {
         },
       }));
       setFeedbackMsg(
-        'Hochgeladener Flyer per Gemini Vision ausgelesen – bitte kurz prüfen und freigeben.',
+        ta('Hochgeladener Flyer per Gemini Vision ausgelesen – bitte kurz prüfen und freigeben.'),
       );
     } catch (err) {
       setErrorMsg(
         err instanceof Error
-          ? `Flyer-Analyse fehlgeschlagen: ${err.message}`
-          : 'Flyer-Analyse fehlgeschlagen.',
+          ? ta('Flyer-Analyse fehlgeschlagen: {message}', { message: err.message })
+          : ta('Flyer-Analyse fehlgeschlagen.'),
       );
     } finally {
       setExtractingId(null);
@@ -505,13 +524,13 @@ export function AdminPage() {
         website: ex.website || prev.website,
       }));
       setFeedbackMsg(
-        `Flyer ausgelesen und ins Formular übernommen (${hasUrl ? 'Status: aktiv' : 'Status: manuell, ohne URL'}). Bitte kurz prüfen.`,
+        ta('Flyer ausgelesen und ins Formular übernommen ({p0}). Bitte kurz prüfen.', { p0: hasUrl ? ta('Status: aktiv') : ta('Status: manuell, ohne URL') }),
       );
     } catch (err) {
       setErrorMsg(
         err instanceof Error
-          ? `Flyer-Analyse fehlgeschlagen: ${err.message}`
-          : 'Flyer-Analyse fehlgeschlagen.',
+          ? ta('Flyer-Analyse fehlgeschlagen: {message}', { message: err.message })
+          : ta('Flyer-Analyse fehlgeschlagen.'),
       );
     } finally {
       setExtractingFlyerForm(false);
@@ -552,15 +571,15 @@ export function AdminPage() {
       if (action === 'rotate' && res.editUrl) {
         try {
           await navigator.clipboard.writeText(res.editUrl);
-          setFeedbackMsg(`Neuer Bearbeitungs-Link erzeugt und kopiert (gültig bis ${String(res.expiresAt || '').slice(0, 10)}): ${res.editUrl}`);
+          setFeedbackMsg(ta('Neuer Bearbeitungs-Link erzeugt und kopiert (gültig bis {p0}): {editUrl}', { p0: String(res.expiresAt || '').slice(0, 10), editUrl: res.editUrl }));
         } catch {
-          setFeedbackMsg(`Neuer Bearbeitungs-Link erzeugt: ${res.editUrl}`);
+          setFeedbackMsg(ta('Neuer Bearbeitungs-Link erzeugt: {editUrl}', { editUrl: res.editUrl }));
         }
       } else {
-        setFeedbackMsg(`Bearbeitungs-Link(s) für ${eventId} wurden gesperrt.`);
+        setFeedbackMsg(ta('Bearbeitungs-Link(s) für {eventId} wurden gesperrt.', { eventId }));
       }
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Fehler bei der Link-Verwaltung.');
+      setErrorMsg(err instanceof Error ? err.message : ta('Fehler bei der Link-Verwaltung.'));
     } finally {
       setSaving(false);
     }
@@ -573,9 +592,9 @@ export function AdminPage() {
       if (
         risk?.level === 'suspicious' &&
         !window.confirm(
-          `⚠ Phishing-Verdacht bei dieser Meldung:\n\n${risk.findings
-            .map((f) => `• ${f.field}: ${f.url} – ${f.reasons.join('; ')}`)
-            .join('\n')}\n\nTrotzdem freigeben?`,
+          ta('⚠ Phishing-Verdacht bei dieser Meldung:\n\n{p0}\n\nTrotzdem freigeben?', { p0: risk.findings
+            .map((f) => `• ${f.field}: ${f.url} – ${f.reasons.map((r) => translateRiskReason(r)).join('; ')}`)
+            .join('\n') }),
         )
       ) {
         return;
@@ -606,14 +625,14 @@ export function AdminPage() {
       );
       const notifyNote = res.submitterNotified
         ? res.editTokenCreated
-          ? ' E-Mail inkl. Bearbeitungs-Link gesendet.'
-          : ' E-Mail-Rückmeldung gesendet.'
+          ? ta(' E-Mail inkl. Bearbeitungs-Link gesendet.')
+          : ta(' E-Mail-Rückmeldung gesendet.')
         : '';
-      const statusNote = res.publishedStatus === 'manuell' ? ', Status: manuell (ohne URL)' : '';
+      const statusNote = res.publishedStatus === 'manuell' ? ta(', Status: manuell (ohne URL)') : '';
       setFeedbackMsg(
         action === 'approve'
-          ? `Meldung freigegeben und veröffentlicht (${res.publishedEventId || id}${statusNote}).${notifyNote}`
-          : `Meldung abgelehnt (${id}).${notifyNote}`,
+          ? ta('Meldung freigegeben und veröffentlicht ({p0}{statusNote}).{notifyNote}', { p0: res.publishedEventId || id, statusNote, notifyNote })
+          : ta('Meldung abgelehnt ({id}).{notifyNote}', { id, notifyNote }),
       );
       setSubmissionDrafts((prev) => {
         const next = { ...prev };
@@ -629,8 +648,8 @@ export function AdminPage() {
     } catch (err) {
       setErrorMsg(
         err instanceof Error
-          ? `Aktion fehlgeschlagen – bitte erneut versuchen: ${err.message}`
-          : 'Aktion fehlgeschlagen – bitte erneut versuchen.',
+          ? ta('Aktion fehlgeschlagen – bitte erneut versuchen: {message}', { message: err.message })
+          : ta('Aktion fehlgeschlagen – bitte erneut versuchen.'),
       );
     } finally {
       setSaving(false);
@@ -646,13 +665,13 @@ export function AdminPage() {
         method: 'POST',
         body: JSON.stringify({ id, status }),
       });
-      setFeedbackMsg(`WhatsApp-Anfrage auf „${status}“ gesetzt (${id}).`);
+      setFeedbackMsg(ta('WhatsApp-Anfrage auf „{status}“ gesetzt ({id}).', { status: ta(status), id }));
       await loadOverviewAndQueue();
     } catch (err) {
       setErrorMsg(
         err instanceof Error
-          ? `Status-Update fehlgeschlagen – bitte erneut versuchen: ${err.message}`
-          : 'Status-Update fehlgeschlagen – bitte erneut versuchen.',
+          ? ta('Status-Update fehlgeschlagen – bitte erneut versuchen: {message}', { message: err.message })
+          : ta('Status-Update fehlgeschlagen – bitte erneut versuchen.'),
       );
     } finally {
       setSaving(false);
@@ -759,7 +778,7 @@ export function AdminPage() {
           enIsManual: true,
         }));
         setEditorLang('en');
-        setFeedbackMsg('EN-Felder automatisch aus DE übersetzt – bitte kurz prüfen und speichern.');
+        setFeedbackMsg(ta('EN-Felder automatisch aus DE übersetzt – bitte kurz prüfen und speichern.'));
       } else {
         setFormState((s) => ({
           ...s,
@@ -769,13 +788,13 @@ export function AdminPage() {
           preis: tr.preis || s.preis,
         }));
         setEditorLang('de');
-        setFeedbackMsg('DE-Felder automatisch aus EN übersetzt – bitte kurz prüfen und speichern.');
+        setFeedbackMsg(ta('DE-Felder automatisch aus EN übersetzt – bitte kurz prüfen und speichern.'));
       }
     } catch (err) {
       setErrorMsg(
         err instanceof Error
-          ? `Automatische Übersetzung fehlgeschlagen: ${err.message}`
-          : 'Automatische Übersetzung fehlgeschlagen.',
+          ? ta('Automatische Übersetzung fehlgeschlagen: {message}', { message: err.message })
+          : ta('Automatische Übersetzung fehlgeschlagen.'),
       );
     } finally {
       setTranslating(false);
@@ -832,8 +851,8 @@ export function AdminPage() {
 
       setFeedbackMsg(
         isEdit
-          ? `Event aktualisiert: ${res.event.titel}${hasEnContent ? ' (inkl. EN)' : ''}`
-          : `Neues Event angelegt: ${res.event.titel}${hasEnContent ? ' (inkl. EN)' : ''}`,
+          ? ta('Event aktualisiert: {titel}{p1}', { titel: res.event.titel, p1: hasEnContent ? ta(' (inkl. EN)') : '' })
+          : ta('Neues Event angelegt: {titel}{p1}', { titel: res.event.titel, p1: hasEnContent ? ta(' (inkl. EN)') : '' }),
       );
       setFormState(EMPTY_FORM);
       setEditorLang('de');
@@ -841,8 +860,8 @@ export function AdminPage() {
     } catch (err) {
       setErrorMsg(
         err instanceof Error
-          ? `Speichern fehlgeschlagen – bitte erneut versuchen: ${err.message}`
-          : 'Speichern fehlgeschlagen – bitte erneut versuchen.',
+          ? ta('Speichern fehlgeschlagen – bitte erneut versuchen: {message}', { message: err.message })
+          : ta('Speichern fehlgeschlagen – bitte erneut versuchen.'),
       );
     } finally {
       setSaving(false);
@@ -850,7 +869,7 @@ export function AdminPage() {
   };
 
   const handleDeleteEvent = async (ev: WcsEvent) => {
-    if (!window.confirm(`Event „${ev.titel}“ wirklich dauerhaft löschen?`)) return;
+    if (!window.confirm(ta('Event „{titel}“ wirklich dauerhaft löschen?', { titel: ev.titel }))) return;
     setSaving(true);
     setErrorMsg(null);
     setFeedbackMsg(null);
@@ -858,13 +877,13 @@ export function AdminPage() {
       await fetchAdminJson<{ ok: true }>(`/api/admin/events?id=${encodeURIComponent(ev.id)}`, {
         method: 'DELETE',
       });
-      setFeedbackMsg(`Event gelöscht: ${ev.titel}`);
+      setFeedbackMsg(ta('Event gelöscht: {titel}', { titel: ev.titel }));
       await Promise.all([loadEvents(eventsQuery), loadOverviewAndQueue()]);
     } catch (err) {
       setErrorMsg(
         err instanceof Error
-          ? `Löschen fehlgeschlagen – bitte erneut versuchen: ${err.message}`
-          : 'Löschen fehlgeschlagen – bitte erneut versuchen.',
+          ? ta('Löschen fehlgeschlagen – bitte erneut versuchen: {message}', { message: err.message })
+          : ta('Löschen fehlgeschlagen – bitte erneut versuchen.'),
       );
     } finally {
       setSaving(false);
@@ -879,31 +898,24 @@ export function AdminPage() {
         onOpenSubmitModal={() => {}}
         onOpenBpmModal={() => {}}
         isSubpage
+        onLocaleChange={changeAdminLocale}
       />
 
       <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
           <div class="space-y-1.5">
             <div class="flex items-center gap-2 text-xs font-semibold">
-              <a href="/" class="text-wcsNavy-600 dark:text-slate-400 hover:text-wcsPink-500">
-                Startseite
-              </a>
+              <a href="/" class="text-wcsNavy-600 dark:text-slate-400 hover:text-wcsPink-500">{ta('Startseite')}</a>
               <span class="text-wcsNavy-400 dark:text-slate-600">/</span>
-              <span class="text-wcsPink-600 dark:text-wcsPink-400 font-bold">Admin</span>
-              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-wcsNavy-200/80 dark:bg-slate-800 text-wcsNavy-700 dark:text-slate-300">
-                Intern
-              </span>
+              <span class="text-wcsPink-600 dark:text-wcsPink-400 font-bold">{ta('Admin')}</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-wcsNavy-200/80 dark:bg-slate-800 text-wcsNavy-700 dark:text-slate-300">{ta('Intern')}</span>
             </div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white">
-              Admin &amp; Freigabe
-            </h1>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white">{ta('Admin & Freigabe')}</h1>
             {overview && (
-              <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
-                Angemeldet als <strong>{overview.adminEmail}</strong> ({overview.authMethod}) ·{' '}
-                <strong>{overview.eventCount}</strong> Events ·{' '}
-                <strong>{overview.pendingSubmissions}</strong> offene Meldungen ·{' '}
-                <strong>{overview.openWhatsappRequests}</strong> WhatsApp-Anfragen
-              </p>
+              <p class="text-xs text-wcsNavy-600 dark:text-slate-400">{ta('Angemeldet als')}{' '}<strong>{overview.adminEmail}</strong> ({overview.authMethod}) ·{' '}
+                <strong>{overview.eventCount}</strong>{' '}{ta('Events ·')}{' '}
+                <strong>{overview.pendingSubmissions}</strong>{' '}{ta('offene Meldungen ·')}{' '}
+                <strong>{overview.openWhatsappRequests}</strong>{' '}{ta('WhatsApp-Anfragen')}</p>
             )}
           </div>
           {overview && (
@@ -911,9 +923,7 @@ export function AdminPage() {
               type="button"
               onClick={loadOverviewAndQueue}
               class="self-start sm:self-auto px-3.5 py-2 rounded-xl text-xs font-bold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500 transition-colors"
-            >
-              Aktualisieren
-            </button>
+            >{ta('Aktualisieren')}</button>
           )}
         </div>
 
@@ -930,36 +940,23 @@ export function AdminPage() {
               type="button"
               onClick={loadOverviewAndQueue}
               class="px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold hover:bg-rose-700"
-            >
-              Erneut versuchen
-            </button>
+            >{ta('Erneut versuchen')}</button>
           </div>
         )}
 
         {loading && (
-          <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 p-8 text-center text-sm text-wcsNavy-600 dark:text-slate-400">
-            Prüfe Anmeldung &amp; lade Daten…
-          </div>
+          <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 p-8 text-center text-sm text-wcsNavy-600 dark:text-slate-400">{ta('Prüfe Anmeldung & lade Daten…')}</div>
         )}
 
         {!loading && authRequired && (
           <section class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-amber-500/40 p-6 sm:p-8 space-y-3">
-            <h2 class="text-lg font-bold text-wcsNavy-900 dark:text-white">
-              Anmeldung über Cloudflare Access erforderlich
-            </h2>
-            <p class="text-sm text-wcsNavy-700 dark:text-slate-300 leading-relaxed">
-              Die Admin-API (<code>/api/admin/*</code>) ist standardmäßig gesperrt (fail-closed, HTTP 401).
-              Bitte richte im Cloudflare-Dashboard unter <strong>Zero Trust → Access → Applications</strong> eine
-              Anwendung für <code>sugarpush.dance/admin*</code> und <code>sugarpush.dance/api/admin/*</code> ein
-              (Free Plan bis 50 Nutzer, Login per E-Mail-Einmalcode oder Google-Account).
-            </p>
+            <h2 class="text-lg font-bold text-wcsNavy-900 dark:text-white">{ta('Anmeldung über Cloudflare Access erforderlich')}</h2>
+            <p class="text-sm text-wcsNavy-700 dark:text-slate-300 leading-relaxed">{ta('Die Admin-API (')}<code>{ta('/api/admin/*')}</code>{ta(') ist standardmäßig gesperrt (fail-closed, HTTP 401). Bitte richte im Cloudflare-Dashboard unter')}{' '}<strong>{ta('Zero Trust → Access → Applications')}</strong>{' '}{ta('eine Anwendung für')}{' '}<code>{ta('sugarpush.dance/admin*')}</code>{' '}{ta('und')}{' '}<code>{ta('sugarpush.dance/api/admin/*')}</code>{' '}{ta('ein (Free Plan bis 50 Nutzer, Login per E-Mail-Einmalcode oder Google-Account).')}</p>
             <button
               type="button"
               onClick={loadOverviewAndQueue}
               class="px-4 py-2 rounded-xl text-xs font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white"
-            >
-              Erneut prüfen
-            </button>
+            >{ta('Erneut prüfen')}</button>
           </section>
         )}
 
@@ -974,8 +971,7 @@ export function AdminPage() {
                     ? 'bg-wcsPink-500 text-white'
                     : 'bg-wcsNavy-50 dark:bg-wcsNavy-800 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700'
                 }`}
-              >
-                Freigabe-Warteschlange ({overview.pendingSubmissions})
+              >{ta('Freigabe-Warteschlange (')}{overview.pendingSubmissions})
               </button>
               <button
                 type="button"
@@ -985,8 +981,7 @@ export function AdminPage() {
                     ? 'bg-wcsPink-500 text-white'
                     : 'bg-wcsNavy-50 dark:bg-wcsNavy-800 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700'
                 }`}
-              >
-                WhatsApp-Anfragen ({overview.openWhatsappRequests})
+              >{ta('WhatsApp-Anfragen (')}{overview.openWhatsappRequests})
               </button>
               <button
                 type="button"
@@ -996,8 +991,7 @@ export function AdminPage() {
                     ? 'bg-wcsPink-500 text-white'
                     : 'bg-wcsNavy-50 dark:bg-wcsNavy-800 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700'
                 }`}
-              >
-                Events verwalten ({overview.eventCount})
+              >{ta('Events verwalten (')}{overview.eventCount})
               </button>
               <button
                 type="button"
@@ -1007,9 +1001,7 @@ export function AdminPage() {
                     ? 'bg-wcsPink-500 text-white'
                     : 'bg-wcsNavy-50 dark:bg-wcsNavy-800 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700'
                 }`}
-              >
-                KI-Rate-Limits
-              </button>
+              >{ta('KI-Rate-Limits')}</button>
               <button
                 type="button"
                 onClick={() => setActiveTab('analytics')}
@@ -1018,9 +1010,7 @@ export function AdminPage() {
                     ? 'bg-wcsPink-500 text-white'
                     : 'bg-wcsNavy-50 dark:bg-wcsNavy-800 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700'
                 }`}
-              >
-                Analytics
-              </button>
+              >{ta('Analytics')}</button>
               <button
                 type="button"
                 onClick={() => setActiveTab('edits')}
@@ -1029,9 +1019,7 @@ export function AdminPage() {
                     ? 'bg-wcsPink-500 text-white'
                     : 'bg-wcsNavy-50 dark:bg-wcsNavy-800 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700'
                 }`}
-              >
-                Live-Änderungen &amp; Vertrauen
-              </button>
+              >{ta('Live-Änderungen & Vertrauen')}</button>
             </div>
 
             {activeTab === 'analytics' && <AdminAnalytics fetchJson={fetchAdminJson} />}
@@ -1054,18 +1042,15 @@ export function AdminPage() {
               <section class="space-y-4">
                 <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 p-5 flex flex-wrap items-center justify-between gap-3">
                   <div class="space-y-1 text-xs text-wcsNavy-600 dark:text-slate-300">
-                    <h2 class="text-sm font-bold text-wcsNavy-900 dark:text-white">
-                      Öffentliche Flyer- &amp; URL-Analyse (Rate-Limits)
-                    </h2>
+                    <h2 class="text-sm font-bold text-wcsNavy-900 dark:text-white">{ta('Öffentliche Flyer- & URL-Analyse (Rate-Limits)')}</h2>
                     {rateLimits ? (
-                      <p>
-                        Heute (UTC): <strong>{rateLimits.today}</strong> · Limit pro IP/Tag:{' '}
-                        <strong>{rateLimits.ipLimit}</strong> · Globales Tageslimit:{' '}
-                        <strong>{rateLimits.globalLimit}</strong> · Einträge:{' '}
+                      <p>{ta('Heute (UTC):')}{' '}<strong>{rateLimits.today}</strong>{' '}{ta('· Limit pro IP/Tag:')}{' '}
+                        <strong>{rateLimits.ipLimit}</strong>{' '}{ta('· Globales Tageslimit:')}{' '}
+                        <strong>{rateLimits.globalLimit}</strong>{' '}{ta('· Einträge:')}{' '}
                         <strong>{rateLimits.entries.length}</strong>
                       </p>
                     ) : (
-                      <p>Lade aktuelle Rate-Limit-Einträge…</p>
+                      <p>{ta('Lade aktuelle Rate-Limit-Einträge…')}</p>
                     )}
                   </div>
                   <div class="flex flex-wrap gap-2">
@@ -1074,21 +1059,17 @@ export function AdminPage() {
                       disabled={rateLimitsLoading}
                       onClick={() => void loadRateLimits()}
                       class="px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-400 cursor-pointer disabled:opacity-50"
-                    >
-                      Aktualisieren
-                    </button>
+                    >{ta('Aktualisieren')}</button>
                     <button
                       type="button"
                       disabled={rateLimitsLoading || !rateLimits?.entries.length}
                       onClick={() => {
-                        if (window.confirm('Wirklich alle KI-Rate-Limits in D1 zurücksetzen?')) {
+                        if (window.confirm(ta('Wirklich alle KI-Rate-Limits in D1 zurücksetzen?'))) {
                           void resetRateLimits();
                         }
                       }}
                       class="px-3 py-2 rounded-xl text-xs font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 border border-rose-500/30 cursor-pointer disabled:opacity-50"
-                    >
-                      Alle Limits zurücksetzen
-                    </button>
+                    >{ta('Alle Limits zurücksetzen')}</button>
                   </div>
                 </div>
 
@@ -1097,11 +1078,11 @@ export function AdminPage() {
                     <table class="w-full text-left text-xs">
                       <thead class="border-b border-wcsNavy-200 dark:border-slate-700 text-[11px] uppercase tracking-wide text-wcsNavy-500 dark:text-slate-400">
                         <tr>
-                          <th class="px-4 py-3">Bucket-Key (gehashte IP / global)</th>
-                          <th class="px-4 py-3">Tag (UTC)</th>
-                          <th class="px-4 py-3">Zähler</th>
-                          <th class="px-4 py-3">Zuletzt aktualisiert</th>
-                          <th class="px-4 py-3 text-right">Aktion</th>
+                          <th class="px-4 py-3">{ta('Bucket-Key (gehashte IP / global)')}</th>
+                          <th class="px-4 py-3">{ta('Tag (UTC)')}</th>
+                          <th class="px-4 py-3">{ta('Zähler')}</th>
+                          <th class="px-4 py-3">{ta('Zuletzt aktualisiert')}</th>
+                          <th class="px-4 py-3 text-right">{ta('Aktion')}</th>
                         </tr>
                       </thead>
                       <tbody class="divide-y divide-wcsNavy-200/70 dark:divide-slate-700/70">
@@ -1109,9 +1090,7 @@ export function AdminPage() {
                           <tr key={`${entry.bucketKey}|${entry.day}`}>
                             <td class="px-4 py-2.5 font-mono text-[11px]">
                               {entry.bucketKey === '__global__' ? (
-                                <span class="font-bold text-wcsPink-600 dark:text-wcsPink-400">
-                                  __global__
-                                </span>
+                                <span class="font-bold text-wcsPink-600 dark:text-wcsPink-400">{ta('__global__')}</span>
                               ) : (
                                 entry.bucketKey
                               )}
@@ -1132,9 +1111,7 @@ export function AdminPage() {
                                   })
                                 }
                                 class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 cursor-pointer disabled:opacity-50"
-                              >
-                                Zurücksetzen
-                              </button>
+                              >{ta('Zurücksetzen')}</button>
                             </td>
                           </tr>
                         ))}
@@ -1143,8 +1120,8 @@ export function AdminPage() {
                   ) : (
                     <div class="p-8 text-center text-sm text-wcsNavy-600 dark:text-slate-400">
                       {rateLimitsLoading
-                        ? 'Lade Einträge…'
-                        : 'Aktuell keine gespeicherten Rate-Limit-Einträge vorhanden.'}
+                        ? ta('Lade Einträge…')
+                        : ta('Aktuell keine gespeicherten Rate-Limit-Einträge vorhanden.')}
                     </div>
                   )}
                 </div>
@@ -1154,9 +1131,7 @@ export function AdminPage() {
             {activeTab === 'whatsapp' && (
               <section class="space-y-3">
                 {whatsappRequests.length === 0 ? (
-                  <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 p-8 text-center text-sm text-wcsNavy-600 dark:text-slate-400">
-                    Aktuell keine WhatsApp-Beitrittsanfragen.
-                  </div>
+                  <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 p-8 text-center text-sm text-wcsNavy-600 dark:text-slate-400">{ta('Aktuell keine WhatsApp-Beitrittsanfragen.')}</div>
                 ) : (
                   whatsappRequests.map((req) => (
                     <article
@@ -1166,7 +1141,7 @@ export function AdminPage() {
                       <div class="space-y-1">
                         <h3 class="text-base font-bold text-wcsNavy-900 dark:text-white">{req.name}</h3>
                         <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
-                          {req.phone} · {req.clubLevel || 'ohne Verein/Level'} · Status: <strong>{req.status}</strong>
+                          {req.phone} · {req.clubLevel || ta('ohne Verein/Level')}{' '}{ta('· Status:')}{' '}<strong>{ta(req.status)}</strong>
                         </p>
                         {req.note && (
                           <p class="text-xs text-wcsNavy-700 dark:text-slate-300 pt-1">{req.note}</p>
@@ -1185,7 +1160,7 @@ export function AdminPage() {
                                 : 'bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500'
                             }`}
                           >
-                            {status}
+                            {ta(status)}
                           </button>
                         ))}
                       </div>
@@ -1198,9 +1173,7 @@ export function AdminPage() {
             {activeTab === 'submissions' && (
               <section class="space-y-4">
                 {submissions.length === 0 ? (
-                  <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 p-8 text-center text-sm text-wcsNavy-600 dark:text-slate-400">
-                    Aktuell keine offenen Event-Meldungen.
-                  </div>
+                  <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 p-8 text-center text-sm text-wcsNavy-600 dark:text-slate-400">{ta('Aktuell keine offenen Event-Meldungen.')}</div>
                 ) : (
                   submissions.map((sub) => {
                     const modeKey = String(sub.payload?.mode || '');
@@ -1230,22 +1203,20 @@ export function AdminPage() {
                             <div class="flex flex-wrap items-center gap-2">
                               <h3 class="text-base font-bold text-wcsNavy-900 dark:text-white">{sub.titel}</h3>
                               {isEdit && (
-                                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">
-                                  Änderung
-                                </span>
+                                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">{ta('Änderung')}</span>
                               )}
                               {isEdit && editQuickAction !== 'none' && (
                                 <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300">
                                   {editQuickAction === 'sold_out'
-                                    ? 'Ausverkauft'
+                                    ? ta('Ausverkauft')
                                     : editQuickAction === 'waitlist'
-                                      ? 'Warteliste'
+                                      ? ta('Warteliste')
                                       : editQuickAction === 'cancelled'
-                                        ? 'Event abgesagt'
+                                        ? ta('Event abgesagt')
                                         : editQuickAction === 'postponed'
-                                          ? 'Termin verschoben'
+                                          ? ta('Termin verschoben')
                                           : editQuickAction === 'delete_request'
-                                            ? 'Entfernen beantragt'
+                                            ? ta('Entfernen beantragt')
                                             : editQuickAction}
                                 </span>
                               )}
@@ -1253,13 +1224,11 @@ export function AdminPage() {
                                 <span
                                   class={`px-2 py-0.5 rounded-full text-[11px] font-bold ${modeBadge.className}`}
                                 >
-                                  {modeBadge.label}
+                                  {ta(modeBadge.label)}
                                 </span>
                               )}
                               {sub.hasFlyer && (
-                                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-violet-500/15 text-violet-700 dark:text-violet-300">
-                                  Flyer
-                                </span>
+                                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-violet-500/15 text-violet-700 dark:text-violet-300">{ta('Flyer')}</span>
                               )}
                             </div>
                             {sub.payload?.urlRisk ? (
@@ -1268,9 +1237,8 @@ export function AdminPage() {
                             {isEdit && (
                               <div class="mt-2 rounded-xl border border-indigo-200 dark:border-indigo-900/60 bg-indigo-50/60 dark:bg-indigo-950/30 p-3 text-xs space-y-1.5">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
-                                  <span class="font-bold text-indigo-800 dark:text-indigo-200">
-                                    Event-ID: {editEventId || '—'}
-                                    {editorName ? ` · von ${editorName}` : ''}
+                                  <span class="font-bold text-indigo-800 dark:text-indigo-200">{ta('Event-ID:')}{' '}{editEventId || '—'}
+                                    {editorName ? ta(' · von {editorName}', { editorName }) : ''}
                                   </span>
                                   {editEventId && (
                                     <div class="flex flex-wrap gap-1.5">
@@ -1285,9 +1253,7 @@ export function AdminPage() {
                                           )
                                         }
                                         class="px-2 py-0.5 rounded-lg border border-rose-300 dark:border-rose-800 text-[11px] font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/50 disabled:opacity-50"
-                                      >
-                                        Link sperren
-                                      </button>
+                                      >{ta('Link sperren')}</button>
                                       <button
                                         type="button"
                                         disabled={saving}
@@ -1299,20 +1265,18 @@ export function AdminPage() {
                                           )
                                         }
                                         class="px-2 py-0.5 rounded-lg border border-indigo-300 dark:border-indigo-700 text-[11px] font-semibold text-indigo-700 dark:text-indigo-200 hover:bg-indigo-100/70 dark:hover:bg-indigo-900/40 disabled:opacity-50"
-                                      >
-                                        Link neu erzeugen
-                                      </button>
+                                      >{ta('Link neu erzeugen')}</button>
                                     </div>
                                   )}
                                 </div>
                                 {editorNote && (
-                                  <p class="text-wcsNavy-700 dark:text-slate-300">Notiz: {editorNote}</p>
+                                  <p class="text-wcsNavy-700 dark:text-slate-300">{ta('Notiz:')}{' '}{editorNote}</p>
                                 )}
                                 {editDiff.length > 0 && (
                                   <div class="space-y-0.5 pt-1 border-t border-indigo-200/70 dark:border-indigo-900/50">
                                     {editDiff.map((d) => (
                                       <div key={d.field} class="text-wcsNavy-700 dark:text-slate-300">
-                                        <span class="font-semibold">{d.label}:</span>{' '}
+                                        <span class="font-semibold">{ta(d.label)}:</span>{' '}
                                         <span class="line-through opacity-70">{d.before || '—'}</span> →{' '}
                                         <span class="font-semibold text-emerald-700 dark:text-emerald-300">
                                           {d.after || '—'}
@@ -1324,17 +1288,16 @@ export function AdminPage() {
                               </div>
                             )}
                             <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
-                              {sub.datum || 'ohne Datum'} {sub.endDatum ? `– ${sub.endDatum}` : ''} ·{' '}
-                              {sub.ort || 'ohne Ort'} · {sub.veranstalter || 'unbekannt'}
+                              {sub.datum || ta('ohne Datum')} {sub.endDatum ? `– ${sub.endDatum}` : ''} ·{' '}
+                              {sub.ort || ta('ohne Ort')} · {sub.veranstalter || ta('unbekannt')}
                             </p>
                             {typeof sub.payload?.submitterEmail === 'string' &&
                               sub.payload.submitterEmail.trim() && (
-                                <p class="text-xs text-wcsNavy-600 dark:text-slate-300">
-                                  Rückmelde-E-Mail:{' '}
+                                <p class="text-xs text-wcsNavy-600 dark:text-slate-300">{ta('Rückmelde-E-Mail:')}{' '}
                                   <span class="font-semibold">{sub.payload.submitterEmail}</span>
                                   {sub.payload?.sourceBrand === 'sugarpush'
-                                    ? ' · sugarpush.dance'
-                                    : ' · wcs-hannover.de'}
+                                    ? ta(' · sugarpush.dance')
+                                    : ta(' · wcs-hannover.de')}
                                 </p>
                               )}
                             {subUrl && (
@@ -1359,12 +1322,11 @@ export function AdminPage() {
                               <div class="pt-2 flex items-start gap-3">
                                 <img
                                   src={storedFlyers[sub.id].dataUrl}
-                                  alt={`Flyer ${sub.id}`}
+                                  alt={ta('Flyer {id}', { id: sub.id })}
                                   class="max-h-56 w-auto rounded-xl border border-wcsNavy-200 dark:border-slate-700 bg-white"
                                 />
                                 <span class="text-[11px] text-wcsNavy-500 dark:text-slate-400 tabular-nums">
-                                  {Math.round(storedFlyers[sub.id].sizeBytes / 1024)} KB · wird nach Freigabe/Ablehnung gelöscht
-                                </span>
+                                  {Math.round(storedFlyers[sub.id].sizeBytes / 1024)}{' '}{ta('KB · wird nach Freigabe/Ablehnung gelöscht')}</span>
                               </div>
                             )}
                           </div>
@@ -1382,7 +1344,7 @@ export function AdminPage() {
                                 onClick={() => handleExtractUrl(sub)}
                                 class="px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white disabled:opacity-50"
                               >
-                                {isExtracting ? 'Lese URL aus…' : 'Daten aus URL auslesen'}
+                                {isExtracting ? ta('Lese URL aus…') : ta('Daten aus URL auslesen')}
                               </button>
                               <a
                                 href={buildAntigravityExtractDeepLink({
@@ -1391,9 +1353,7 @@ export function AdminPage() {
                                   note: String(sub.payload?.beschreibung || ''),
                                 })}
                                 class="px-3.5 py-2 rounded-xl text-xs font-bold bg-wcsNavy-200/70 hover:bg-wcsNavy-200 dark:bg-wcsNavy-900 dark:hover:bg-slate-700 text-wcsNavy-900 dark:text-white border border-wcsNavy-300 dark:border-slate-600"
-                              >
-                                In Antigravity extrahieren ↗
-                              </a>
+                              >{ta('In Antigravity extrahieren ↗')}</a>
                             </>
                           )}
                           {sub.hasFlyer && (
@@ -1404,7 +1364,7 @@ export function AdminPage() {
                                 onClick={() => void handleExtractStoredFlyer(sub)}
                                 class="px-3.5 py-2 rounded-xl text-xs font-bold bg-violet-600 hover:bg-violet-700 text-white disabled:opacity-50"
                               >
-                                {isExtracting ? 'Analysiere Flyer…' : 'Flyer auslesen (1 Klick)'}
+                                {isExtracting ? ta('Analysiere Flyer…') : ta('Flyer auslesen (1 Klick)')}
                               </button>
                               {!storedFlyers[sub.id] && (
                                 <button
@@ -1413,7 +1373,7 @@ export function AdminPage() {
                                   onClick={() => void handleLoadStoredFlyer(sub.id)}
                                   class="px-3 py-2 rounded-xl text-xs font-semibold bg-wcsNavy-200/70 hover:bg-wcsNavy-200 dark:bg-wcsNavy-900 dark:hover:bg-slate-700 text-wcsNavy-900 dark:text-white border border-wcsNavy-300 dark:border-slate-600 disabled:opacity-50"
                                 >
-                                  {loadingFlyerId === sub.id ? 'Lade…' : 'Vorschau laden'}
+                                  {loadingFlyerId === sub.id ? ta('Lade…') : ta('Vorschau laden')}
                                 </button>
                               )}
                             </>
@@ -1426,10 +1386,10 @@ export function AdminPage() {
                             } ${isExtracting || saving ? 'opacity-50 pointer-events-none' : ''}`}
                           >
                             {isExtracting
-                              ? 'Analysiere…'
+                              ? ta('Analysiere…')
                               : sub.hasFlyer
-                                ? 'Anderen Flyer hochladen'
-                                : 'Flyer auslesen'}
+                                ? ta('Anderen Flyer hochladen')
+                                : ta('Flyer auslesen')}
                             <input
                               type="file"
                               accept="image/jpeg,image/png,image/webp,image/gif"
@@ -1453,21 +1413,16 @@ export function AdminPage() {
                                 }))
                               }
                               class="px-3.5 py-2 rounded-xl text-xs font-semibold text-wcsNavy-600 dark:text-slate-300 hover:underline"
-                            >
-                              Manuell ausfüllen
-                            </button>
+                            >{ta('Manuell ausfüllen')}</button>
                           )}
                         </div>
 
                         {draft && (
                           <div class="rounded-xl bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 p-4 space-y-3">
                             <div class="flex flex-wrap items-center justify-between gap-2">
-                              <p class="text-xs font-bold text-wcsNavy-800 dark:text-slate-200">
-                                Prüf-Entwurf vor Freigabe
-                              </p>
+                              <p class="text-xs font-bold text-wcsNavy-800 dark:text-slate-200">{ta('Prüf-Entwurf vor Freigabe')}</p>
                               {meta && (
-                                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
-                                  Quelle: {meta.source}
+                                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">{ta('Quelle:')}{' '}{meta.source}
                                 </span>
                               )}
                             </div>
@@ -1481,7 +1436,7 @@ export function AdminPage() {
                             <div class="grid sm:grid-cols-2 gap-2.5">
                               <input
                                 type="text"
-                                placeholder="Titel *"
+                                placeholder={ta('Titel *')}
                                 value={draft.titel}
                                 onInput={(e) =>
                                   updateDraftField(sub.id, 'titel', (e.currentTarget as HTMLInputElement).value)
@@ -1499,11 +1454,11 @@ export function AdminPage() {
                                 }
                                 class="px-3 py-1.5 rounded-lg text-xs bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700"
                               >
-                                <option value="party">Party / Social</option>
-                                <option value="kurs">Kurs</option>
-                                <option value="workshop">Workshop</option>
-                                <option value="festival">Festival / Weekender</option>
-                                <option value="sonstiges">Sonstiges</option>
+                                <option value="party">{ta('Party / Social')}</option>
+                                <option value="kurs">{ta('Kurs')}</option>
+                                <option value="workshop">{ta('Workshop')}</option>
+                                <option value="festival">{ta('Festival / Weekender')}</option>
+                                <option value="sonstiges">{ta('Sonstiges')}</option>
                               </select>
                               <input
                                 type="date"
@@ -1527,7 +1482,7 @@ export function AdminPage() {
                               />
                               <input
                                 type="text"
-                                placeholder="Uhrzeit"
+                                placeholder={ta('Uhrzeit')}
                                 value={draft.uhrzeit}
                                 onInput={(e) =>
                                   updateDraftField(
@@ -1540,7 +1495,7 @@ export function AdminPage() {
                               />
                               <input
                                 type="text"
-                                placeholder="Stadt / Region"
+                                placeholder={ta('Stadt / Region')}
                                 value={draft.regionLabel}
                                 onInput={(e) =>
                                   updateDraftField(
@@ -1553,7 +1508,7 @@ export function AdminPage() {
                               />
                               <input
                                 type="text"
-                                placeholder="Ort / Location"
+                                placeholder={ta('Ort / Location')}
                                 value={draft.ort}
                                 onInput={(e) =>
                                   updateDraftField(sub.id, 'ort', (e.currentTarget as HTMLInputElement).value)
@@ -1562,7 +1517,7 @@ export function AdminPage() {
                               />
                               <input
                                 type="text"
-                                placeholder="Veranstalter"
+                                placeholder={ta('Veranstalter')}
                                 value={draft.veranstalter}
                                 onInput={(e) =>
                                   updateDraftField(
@@ -1575,7 +1530,7 @@ export function AdminPage() {
                               />
                               <input
                                 type="text"
-                                placeholder="Preis"
+                                placeholder={ta('Preis')}
                                 value={draft.preis}
                                 onInput={(e) =>
                                   updateDraftField(sub.id, 'preis', (e.currentTarget as HTMLInputElement).value)
@@ -1584,7 +1539,7 @@ export function AdminPage() {
                               />
                               <input
                                 type="text"
-                                placeholder="Trainer*innen / DJs"
+                                placeholder={ta('Trainer*innen / DJs')}
                                 value={draft.trainer}
                                 onInput={(e) =>
                                   updateDraftField(
@@ -1597,7 +1552,7 @@ export function AdminPage() {
                               />
                               <input
                                 type="url"
-                                placeholder="Website-URL"
+                                placeholder={ta('Website-URL')}
                                 value={draft.website}
                                 onInput={(e) =>
                                   updateDraftField(
@@ -1610,7 +1565,7 @@ export function AdminPage() {
                               />
                               <input
                                 type="url"
-                                placeholder="Anmelde-URL"
+                                placeholder={ta('Anmelde-URL')}
                                 value={draft.anmeldung}
                                 onInput={(e) =>
                                   updateDraftField(
@@ -1624,7 +1579,7 @@ export function AdminPage() {
                             </div>
                             <textarea
                               rows={3}
-                              placeholder="Beschreibung"
+                              placeholder={ta('Beschreibung')}
                               value={draft.beschreibung}
                               onInput={(e) =>
                                 updateDraftField(
@@ -1643,8 +1598,8 @@ export function AdminPage() {
                           placeholder={
                             typeof sub.payload?.submitterEmail === 'string' &&
                             sub.payload.submitterEmail.trim()
-                              ? 'Optionale Prüfnotiz (wird in der Rückmelde-E-Mail mitgesendet)…'
-                              : 'Optionale Prüfnotiz…'
+                              ? ta('Optionale Prüfnotiz (wird in der Rückmelde-E-Mail mitgesendet)…')
+                              : ta('Optionale Prüfnotiz…')
                           }
                           value={reviewNotes[sub.id] || ''}
                           onInput={(e) =>
@@ -1661,26 +1616,20 @@ export function AdminPage() {
                             disabled={saving || !canApprove}
                             title={
                               !canApprove
-                                ? 'Bitte zuerst URL auslesen oder manuell ausfüllen, damit kein leeres Event veröffentlicht wird.'
+                                ? ta('Bitte zuerst URL auslesen oder manuell ausfüllen, damit kein leeres Event veröffentlicht wird.')
                                 : undefined
                             }
                             onClick={() => handleSubmissionAction(sub.id, 'approve')}
                             class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-40"
-                          >
-                            Freigeben &amp; veröffentlichen
-                          </button>
+                          >{ta('Freigeben & veröffentlichen')}</button>
                           <button
                             type="button"
                             disabled={saving}
                             onClick={() => handleSubmissionAction(sub.id, 'reject')}
                             class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600/10 hover:bg-rose-600/20 text-rose-700 dark:text-rose-300 border border-rose-500/30 disabled:opacity-50"
-                          >
-                            Ablehnen
-                          </button>
+                          >{ta('Ablehnen')}</button>
                           {!canApprove && (
-                            <span class="text-[11px] text-amber-700 dark:text-amber-300">
-                              Erst URL auslesen oder manuell ausfüllen, bevor dieser Link-Tipp live geht.
-                            </span>
+                            <span class="text-[11px] text-amber-700 dark:text-amber-300">{ta('Erst URL auslesen oder manuell ausfüllen, bevor dieser Link-Tipp live geht.')}</span>
                           )}
                         </div>
                       </article>
@@ -1702,7 +1651,7 @@ export function AdminPage() {
                   >
                     <input
                       type="search"
-                      placeholder="Events durchsuchen (Titel, Ort, Veranstalter)…"
+                      placeholder={ta('Events durchsuchen (Titel, Ort, Veranstalter)…')}
                       value={eventsQuery}
                       onInput={(e) => setEventsQuery((e.currentTarget as HTMLInputElement).value)}
                       class="flex-1 px-3.5 py-2 rounded-xl text-sm bg-white dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700"
@@ -1710,13 +1659,11 @@ export function AdminPage() {
                     <button
                       type="submit"
                       class="px-4 py-2 rounded-xl text-xs font-bold bg-wcsNavy-800 dark:bg-slate-700 text-white"
-                    >
-                      Suchen
-                    </button>
+                    >{ta('Suchen')}</button>
                   </form>
 
                   <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
-                    {eventsLoading ? 'Lade…' : `${events.length} von ${eventsTotal} Treffern angezeigt`}
+                    {eventsLoading ? ta('Lade…') : ta('{length} von {eventsTotal} Treffern angezeigt', { length: events.length, eventsTotal })}
                   </p>
 
                   <div class="space-y-2.5">
@@ -1728,7 +1675,7 @@ export function AdminPage() {
                         <div class="min-w-0 flex-1">
                           <p class="text-sm font-bold text-wcsNavy-900 dark:text-white truncate">{ev.titel}</p>
                           <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
-                            {ev.datum || 'laufend'} · {ev.kategorie} · {ev.countryCode || '—'} · {ev.ort || 'ohne Ort'}
+                            {ev.datum || ta('laufend')} · {ev.kategorie} · {ev.countryCode || '—'} · {ev.ort || ta('ohne Ort')}
                           </p>
                         </div>
                         <div class="flex gap-2 shrink-0">
@@ -1736,17 +1683,13 @@ export function AdminPage() {
                             type="button"
                             onClick={() => void handleEditEvent(ev)}
                             class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500"
-                          >
-                            Bearbeiten
-                          </button>
+                          >{ta('Bearbeiten')}</button>
                           <button
                             type="button"
                             disabled={saving}
                             onClick={() => handleDeleteEvent(ev)}
                             class="px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 disabled:opacity-50"
-                          >
-                            Löschen
-                          </button>
+                          >{ta('Löschen')}</button>
                         </div>
                       </div>
                     ))}
@@ -1759,7 +1702,7 @@ export function AdminPage() {
                 >
                   <div class="flex items-center justify-between gap-2">
                     <h2 class="text-sm font-bold text-wcsNavy-900 dark:text-white">
-                      {formState.id ? 'Event bearbeiten' : 'Neues Event anlegen'}
+                      {formState.id ? ta('Event bearbeiten') : ta('Neues Event anlegen')}
                     </h2>
                     <div class="flex items-center gap-2">
                       <label
@@ -1767,7 +1710,7 @@ export function AdminPage() {
                           extractingFlyerForm || saving ? 'opacity-50 pointer-events-none' : ''
                         }`}
                       >
-                        {extractingFlyerForm ? 'Analysiere…' : 'Flyer auslesen'}
+                        {extractingFlyerForm ? ta('Analysiere…') : ta('Flyer auslesen')}
                         <input
                           type="file"
                           accept="image/jpeg,image/png,image/webp,image/gif"
@@ -1786,16 +1729,14 @@ export function AdminPage() {
                           type="button"
                           onClick={() => setFormState(EMPTY_FORM)}
                           class="text-xs text-wcsPink-600 dark:text-wcsPink-400 font-semibold"
-                        >
-                          Abbrechen
-                        </button>
+                        >{ta('Abbrechen')}</button>
                       )}
                     </div>
                   </div>
                   <input
                     required
                     type="text"
-                    placeholder="Titel *"
+                    placeholder={ta('Titel *')}
                     value={formState.titel}
                     onInput={(e) => setFormState((s) => ({ ...s, titel: (e.currentTarget as HTMLInputElement).value }))}
                     class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
@@ -1803,14 +1744,14 @@ export function AdminPage() {
                   <div class="grid grid-cols-2 gap-2">
                     <input
                       type="text"
-                      placeholder="Datum (YYYY-MM-DD)"
+                      placeholder={ta('Datum (YYYY-MM-DD)')}
                       value={formState.datum}
                       onInput={(e) => setFormState((s) => ({ ...s, datum: (e.currentTarget as HTMLInputElement).value }))}
                       class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
                     />
                     <input
                       type="text"
-                      placeholder="Enddatum"
+                      placeholder={ta('Enddatum')}
                       value={formState.endDatum}
                       onInput={(e) =>
                         setFormState((s) => ({ ...s, endDatum: (e.currentTarget as HTMLInputElement).value }))
@@ -1826,11 +1767,11 @@ export function AdminPage() {
                       }
                       class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
                     >
-                      <option value="party">party</option>
-                      <option value="kurs">kurs</option>
-                      <option value="workshop">workshop</option>
-                      <option value="festival">festival</option>
-                      <option value="sonstiges">sonstiges</option>
+                      <option value="party">{ta('party')}</option>
+                      <option value="kurs">{ta('kurs')}</option>
+                      <option value="workshop">{ta('workshop')}</option>
+                      <option value="festival">{ta('festival')}</option>
+                      <option value="sonstiges">{ta('sonstiges')}</option>
                     </select>
                     <select
                       value={formState.status}
@@ -1839,23 +1780,23 @@ export function AdminPage() {
                       }
                       class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
                     >
-                      <option value="aktiv">aktiv</option>
-                      <option value="manuell">manuell</option>
-                      <option value="prüfen">prüfen</option>
-                      <option value="archiv">archiv</option>
-                      <option value="noinfo">noinfo</option>
+                      <option value="aktiv">{ta('aktiv')}</option>
+                      <option value="manuell">{ta('manuell')}</option>
+                      <option value="prüfen">{ta('prüfen')}</option>
+                      <option value="archiv">{ta('archiv')}</option>
+                      <option value="noinfo">{ta('noinfo')}</option>
                     </select>
                   </div>
                   <input
                     type="text"
-                    placeholder="Ort"
+                    placeholder={ta('Ort')}
                     value={formState.ort}
                     onInput={(e) => setFormState((s) => ({ ...s, ort: (e.currentTarget as HTMLInputElement).value }))}
                     class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
                   />
                   <input
                     type="text"
-                    placeholder="Veranstalter"
+                    placeholder={ta('Veranstalter')}
                     value={formState.veranstalter}
                     onInput={(e) =>
                       setFormState((s) => ({ ...s, veranstalter: (e.currentTarget as HTMLInputElement).value }))
@@ -1865,7 +1806,7 @@ export function AdminPage() {
                   <div class="grid grid-cols-3 gap-2">
                     <input
                       type="text"
-                      placeholder="Land (DE)"
+                      placeholder={ta('Land (DE)')}
                       value={formState.countryCode}
                       onInput={(e) =>
                         setFormState((s) => ({ ...s, countryCode: (e.currentTarget as HTMLInputElement).value }))
@@ -1874,7 +1815,7 @@ export function AdminPage() {
                     />
                     <input
                       type="url"
-                      placeholder="Website URL"
+                      placeholder={ta('Website URL')}
                       value={formState.website}
                       onInput={(e) =>
                         setFormState((s) => ({ ...s, website: (e.currentTarget as HTMLInputElement).value }))
@@ -1896,8 +1837,7 @@ export function AdminPage() {
                               ? 'bg-wcsNavy-900 text-white dark:bg-white dark:text-wcsNavy-900'
                               : 'text-wcsNavy-600 dark:text-slate-400 hover:text-wcsNavy-900 dark:hover:text-white'
                           }`}
-                        >
-                          DE {formState.beschreibung.trim() ? '●' : '○'}
+                        >{ta('DE')}{' '}{formState.beschreibung.trim() ? '●' : '○'}
                         </button>
                         <button
                           type="button"
@@ -1908,8 +1848,7 @@ export function AdminPage() {
                               ? 'bg-wcsNavy-900 text-white dark:bg-white dark:text-wcsNavy-900'
                               : 'text-wcsNavy-600 dark:text-slate-400 hover:text-wcsNavy-900 dark:hover:text-white'
                           }`}
-                        >
-                          EN {loadingEnTranslation ? '…' : formState.enBeschreibung.trim() ? '●' : '○'}
+                        >{ta('EN')}{' '}{loadingEnTranslation ? '…' : formState.enBeschreibung.trim() ? '●' : '○'}
                         </button>
                       </div>
                       <button
@@ -1918,9 +1857,9 @@ export function AdminPage() {
                         disabled={translating || saving}
                         onClick={() => void handleAutoTranslate()}
                         class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-teal-600 hover:bg-teal-700 text-white disabled:opacity-50"
-                        title="Erkennt automatisch, welche Sprache fehlt (DE→EN oder EN→DE) und übersetzt per Gemini."
+                        title={ta('Erkennt automatisch, welche Sprache fehlt (DE→EN oder EN→DE) und übersetzt per Gemini.')}
                       >
-                        {translating ? 'Übersetze…' : 'Automatisch übersetzen'}
+                        {translating ? ta('Übersetze…') : ta('Automatisch übersetzen')}
                       </button>
                     </div>
 
@@ -1928,7 +1867,7 @@ export function AdminPage() {
                       <div class="space-y-2">
                         <input
                           type="text"
-                          placeholder="Preis (DE)"
+                          placeholder={ta('Preis (DE)')}
                           value={formState.preis}
                           onInput={(e) =>
                             setFormState((s) => ({ ...s, preis: (e.currentTarget as HTMLInputElement).value }))
@@ -1937,7 +1876,7 @@ export function AdminPage() {
                         />
                         <textarea
                           rows={4}
-                          placeholder="Beschreibung (DE)"
+                          placeholder={ta('Beschreibung (DE)')}
                           value={formState.beschreibung}
                           onInput={(e) =>
                             setFormState((s) => ({
@@ -1949,7 +1888,7 @@ export function AdminPage() {
                         />
                         <textarea
                           rows={2}
-                          placeholder="Highlight / Besonderheit (DE)"
+                          placeholder={ta('Highlight / Besonderheit (DE)')}
                           value={formState.highlight}
                           onInput={(e) =>
                             setFormState((s) => ({
@@ -1961,7 +1900,7 @@ export function AdminPage() {
                         />
                         <textarea
                           rows={2}
-                          placeholder="Mitgliedschaft (DE)"
+                          placeholder={ta('Mitgliedschaft (DE)')}
                           value={formState.mitgliedschaft}
                           onInput={(e) =>
                             setFormState((s) => ({
@@ -1976,7 +1915,7 @@ export function AdminPage() {
                       <div class="space-y-2">
                         <input
                           type="text"
-                          placeholder="Price (EN)"
+                          placeholder={ta('Price (EN)')}
                           value={formState.enPreis}
                           onInput={(e) =>
                             setFormState((s) => ({ ...s, enPreis: (e.currentTarget as HTMLInputElement).value }))
@@ -1985,7 +1924,7 @@ export function AdminPage() {
                         />
                         <textarea
                           rows={4}
-                          placeholder="Description (EN)"
+                          placeholder={ta('Description (EN)')}
                           value={formState.enBeschreibung}
                           onInput={(e) =>
                             setFormState((s) => ({
@@ -1997,7 +1936,7 @@ export function AdminPage() {
                         />
                         <textarea
                           rows={2}
-                          placeholder="Highlight / Special note (EN)"
+                          placeholder={ta('Highlight / Special note (EN)')}
                           value={formState.enHighlight}
                           onInput={(e) =>
                             setFormState((s) => ({
@@ -2009,7 +1948,7 @@ export function AdminPage() {
                         />
                         <textarea
                           rows={2}
-                          placeholder="Membership details (EN)"
+                          placeholder={ta('Membership details (EN)')}
                           value={formState.enMitgliedschaft}
                           onInput={(e) =>
                             setFormState((s) => ({
@@ -2020,9 +1959,7 @@ export function AdminPage() {
                           class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
                         />
                         {formState.enIsManual && (
-                          <p class="text-[10px] text-wcsNavy-500 dark:text-slate-400">
-                            Manuell gepflegt – wird vom automatischen Batch-Sync nicht überschrieben.
-                          </p>
+                          <p class="text-[10px] text-wcsNavy-500 dark:text-slate-400">{ta('Manuell gepflegt – wird vom automatischen Batch-Sync nicht überschrieben.')}</p>
                         )}
                       </div>
                     )}
@@ -2033,7 +1970,7 @@ export function AdminPage() {
                     disabled={saving}
                     class="w-full px-4 py-2.5 rounded-xl text-xs font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white disabled:opacity-50"
                   >
-                    {saving ? 'Speichere…' : formState.id ? 'Änderungen speichern' : 'Event speichern'}
+                    {saving ? ta('Speichere…') : formState.id ? ta('Änderungen speichern') : ta('Event speichern')}
                   </button>
                 </form>
               </section>

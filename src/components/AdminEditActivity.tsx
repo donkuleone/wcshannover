@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'preact/hooks';
 import type { EventDiffEntry } from '../lib/editTokens.ts';
 import { UrlRiskBanner } from './UrlRiskBanner.tsx';
+import { ta } from '../lib/adminI18n.ts';
 
 type FetchJson = <T>(url: string, init?: RequestInit, timeoutMs?: number) => Promise<T>;
 
@@ -108,7 +109,7 @@ export function AdminEditActivity({
       setAuthors(senders.authors || []);
       if (senders.minApproved) setMinApproved(senders.minApproved);
     } catch (err) {
-      say(err instanceof Error ? err.message : 'Laden fehlgeschlagen.', true);
+      say(err instanceof Error ? err.message : ta('Laden fehlgeschlagen.'), true);
     } finally {
       setLoading(false);
     }
@@ -125,16 +126,18 @@ export function AdminEditActivity({
         method: 'POST',
         body: JSON.stringify({ submissionId: id, action }),
       });
+      const revertedCount = (res.reverted || []).length;
+      const skippedFields = (res.skipped || []).join(', ');
       say(
         action === 'revert'
-          ? `Änderung zurückgenommen (${(res.reverted || []).length} Feld(er)${
-              res.skipped && res.skipped.length ? `, übersprungen weil seither geändert: ${res.skipped.join(', ')}` : ''
-            }).`
-          : 'Absage bestätigt.',
+          ? skippedFields
+            ? ta('Änderung zurückgenommen ({count} Feld(er)); übersprungen, weil seither geändert: {fields}.', { count: revertedCount, fields: skippedFields })
+            : ta('Änderung zurückgenommen ({count} Feld(er)).', { count: revertedCount })
+          : ta('Absage bestätigt.'),
       );
       await load();
     } catch (err) {
-      say(err instanceof Error ? err.message : 'Aktion fehlgeschlagen.', true);
+      say(err instanceof Error ? err.message : ta('Aktion fehlgeschlagen.'), true);
     } finally {
       setBusy(false);
     }
@@ -153,15 +156,22 @@ export function AdminEditActivity({
         method: 'POST',
         body: JSON.stringify({ action, type, value, level, note }),
       });
+      const isDomain = type === 'domain';
       say(
         action === 'add'
-          ? `${type === 'domain' ? 'Domain' : 'E-Mail'} ${value} ${level === 'blocked' ? 'gesperrt' : 'als vertrauenswürdig gespeichert'}.`
-          : `Eintrag ${value} entfernt.`,
+          ? level === 'blocked'
+            ? isDomain
+              ? ta('Domain {value} gesperrt.', { value })
+              : ta('E-Mail {value} gesperrt.', { value })
+            : isDomain
+              ? ta('Domain {value} als vertrauenswürdig gespeichert.', { value })
+              : ta('E-Mail {value} als vertrauenswürdig gespeichert.', { value })
+          : ta('Eintrag {value} entfernt.', { value }),
       );
       setSuggestions((prev) => prev.filter((s) => s.domain !== value));
       await load();
     } catch (err) {
-      say(err instanceof Error ? err.message : 'Speichern fehlgeschlagen.', true);
+      say(err instanceof Error ? err.message : ta('Speichern fehlgeschlagen.'), true);
     } finally {
       setBusy(false);
     }
@@ -173,7 +183,7 @@ export function AdminEditActivity({
       const res = await fetchJson<{ suggestions: Suggestion[] }>('/api/admin/trusted-senders?suggest=1');
       setSuggestions(res.suggestions || []);
     } catch (err) {
-      say(err instanceof Error ? err.message : 'Vorschläge konnten nicht geladen werden.', true);
+      say(err instanceof Error ? err.message : ta('Vorschläge konnten nicht geladen werden.'), true);
     } finally {
       setBusy(false);
     }
@@ -186,33 +196,24 @@ export function AdminEditActivity({
     <div class="space-y-8">
       <section class="space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <h2 class="text-base font-bold text-wcsNavy-900 dark:text-white">
-            Live übernommene Änderungen (Trust first)
-          </h2>
+          <h2 class="text-base font-bold text-wcsNavy-900 dark:text-white">{ta('Live übernommene Änderungen (Trust first)')}</h2>
           <button
             type="button"
             onClick={() => void load()}
             disabled={loading || busy}
             class={`${btn} border-wcsNavy-300 dark:border-slate-600 text-wcsNavy-700 dark:text-slate-200`}
-          >
-            Aktualisieren
-          </button>
+          >{ta('Aktualisieren')}</button>
         </div>
-        <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
-          Änderungen über Edit-Links, die ohne Vorab-Prüfung live gingen. Jede lässt sich mit einem Klick
-          zurücknehmen; Absagen von nicht vertrauten Absendern sind als „wird geprüft“ markiert.
-        </p>
+        <p class="text-xs text-wcsNavy-600 dark:text-slate-400">{ta('Änderungen über Edit-Links, die ohne Vorab-Prüfung live gingen. Jede lässt sich mit einem Klick zurücknehmen; Absagen von nicht vertrauten Absendern sind als „wird geprüft“ markiert.')}</p>
         {loading ? (
-          <p class="text-sm text-wcsNavy-500">Lade…</p>
+          <p class="text-sm text-wcsNavy-500">{ta('Lade…')}</p>
         ) : items.length === 0 ? (
-          <div class={`${card} text-sm text-wcsNavy-600 dark:text-slate-300`}>
-            Noch keine automatisch übernommenen Änderungen.
-          </div>
+          <div class={`${card} text-sm text-wcsNavy-600 dark:text-slate-300`}>{ta('Noch keine automatisch übernommenen Änderungen.')}</div>
         ) : (
           items.map((item) => {
             const p = item.payload || {};
             const reverted = Boolean(p.revertedAt);
-            const action = p.quickAction && p.quickAction !== 'none' ? QUICK_LABELS[p.quickAction] : '';
+            const action = p.quickAction && p.quickAction !== 'none' ? ta(QUICK_LABELS[p.quickAction]) : '';
             return (
               <article key={item.id} class={`${card} ${reverted ? 'opacity-60' : ''}`}>
                 <div class="flex flex-wrap items-center gap-2">
@@ -223,33 +224,29 @@ export function AdminEditActivity({
                     </span>
                   )}
                   {p.cancellationPending && !p.confirmedAt && !reverted && (
-                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-800 dark:text-amber-200">
-                      Absage wird geprüft
-                    </span>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-800 dark:text-amber-200">{ta('Absage wird geprüft')}</span>
                   )}
                   {reverted && (
-                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-500/20 text-slate-700 dark:text-slate-300">
-                      zurückgenommen
-                    </span>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-500/20 text-slate-700 dark:text-slate-300">{ta('zurückgenommen')}</span>
                   )}
                 </div>
                 <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
                   {item.submittedAt.slice(0, 16).replace('T', ' ')} · {item.publishedEventId} ·{' '}
                   {item.reviewNote}
-                  {p.editorName ? ` · von ${p.editorName}` : ''}
+                  {p.editorName ? ta(' · von {editorName}', { editorName: p.editorName }) : ''}
                   {item.submitterEmail ? ` · ${item.submitterEmail}` : ''}
                 </p>
-                {p.editorNote && <p class="text-xs text-wcsNavy-700 dark:text-slate-300">Notiz: {p.editorNote}</p>}
+                {p.editorNote && <p class="text-xs text-wcsNavy-700 dark:text-slate-300">{ta('Notiz:')}{' '}{p.editorNote}</p>}
                 <div class="space-y-0.5 text-xs">
                   {(p.diff || []).map((d) => (
                     <div key={d.field} class="text-wcsNavy-700 dark:text-slate-300">
-                      <span class="font-semibold">{d.label}:</span>{' '}
+                      <span class="font-semibold">{ta(d.label)}:</span>{' '}
                       <span class="line-through opacity-70">{d.before || '—'}</span> →{' '}
                       <span class="font-semibold text-emerald-700 dark:text-emerald-300">{d.after || '—'}</span>
                       {d.risk && <UrlRiskBanner risk={d.risk} />}
                     </div>
                   ))}
-                  {p.archived && <div class="font-semibold text-rose-700 dark:text-rose-300">Event archiviert (Entfernen)</div>}
+                  {p.archived && <div class="font-semibold text-rose-700 dark:text-rose-300">{ta('Event archiviert (Entfernen)')}</div>}
                 </div>
                 {!reverted && (
                   <div class="flex flex-wrap gap-2 pt-1">
@@ -258,18 +255,14 @@ export function AdminEditActivity({
                       disabled={busy}
                       onClick={() => void runActivity(item.id, 'revert')}
                       class={`${btn} border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/50`}
-                    >
-                      Zurücknehmen
-                    </button>
+                    >{ta('Zurücknehmen')}</button>
                     {p.cancellationPending && !p.confirmedAt && (
                       <button
                         type="button"
                         disabled={busy}
                         onClick={() => void runActivity(item.id, 'confirm')}
                         class={`${btn} border-emerald-400 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40`}
-                      >
-                        Absage bestätigen
-                      </button>
+                      >{ta('Absage bestätigen')}</button>
                     )}
                     {item.submitterEmail && (
                       <>
@@ -278,17 +271,13 @@ export function AdminEditActivity({
                           disabled={busy}
                           onClick={() => void saveSender('add', 'email', item.submitterEmail, 'trusted', 'aus Live-Änderung')}
                           class={`${btn} border-wcsNavy-300 dark:border-slate-600 text-wcsNavy-700 dark:text-slate-200`}
-                        >
-                          Absender vertrauen
-                        </button>
+                        >{ta('Absender vertrauen')}</button>
                         <button
                           type="button"
                           disabled={busy}
                           onClick={() => void saveSender('add', 'email', item.submitterEmail, 'blocked', 'aus Live-Änderung')}
                           class={`${btn} border-wcsNavy-300 dark:border-slate-600 text-wcsNavy-700 dark:text-slate-200`}
-                        >
-                          Absender sperren
-                        </button>
+                        >{ta('Absender sperren')}</button>
                       </>
                     )}
                   </div>
@@ -300,24 +289,19 @@ export function AdminEditActivity({
       </section>
 
       <section class="space-y-3">
-        <h2 class="text-base font-bold text-wcsNavy-900 dark:text-white">Autoren (aus freigegebenen Meldungen)</h2>
-        <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
-          Alle erfassten Melder-E-Mail-Adressen. <strong>Vertrauen</strong> vergibt das Vertrauen sofort – auch wenn noch
-          nicht genug Meldungen vorliegen. <strong>Nicht vertrauen</strong> sperrt (alles geht in die Prüfung).
-          <strong> Automatisch</strong> nimmt die manuelle Entscheidung zurück (dann gelten Domain-Abgleich und
-          Mindestanzahl).
-        </p>
+        <h2 class="text-base font-bold text-wcsNavy-900 dark:text-white">{ta('Autoren (aus freigegebenen Meldungen)')}</h2>
+        <p class="text-xs text-wcsNavy-600 dark:text-slate-400">{ta('Alle erfassten Melder-E-Mail-Adressen.')}{' '}<strong>{ta('Vertrauen')}</strong>{' '}{ta('vergibt das Vertrauen sofort – auch wenn noch nicht genug Meldungen vorliegen.')}{' '}<strong>{ta('Nicht vertrauen')}</strong>{' '}{ta('sperrt (alles geht in die Prüfung).')}<strong>{' '}{ta('Automatisch')}</strong>{' '}{ta('nimmt die manuelle Entscheidung zurück (dann gelten Domain-Abgleich und Mindestanzahl).')}</p>
         <div class={card}>
           <input
             type="search"
             value={authorFilter}
-            placeholder="Autor:innen filtern (E-Mail oder Event)…"
+            placeholder={ta('Autor:innen filtern (E-Mail oder Event)…')}
             onInput={(e) => setAuthorFilter((e.target as HTMLInputElement).value)}
             class="w-full rounded-lg border border-wcsNavy-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs"
           />
           <ul class="divide-y divide-wcsNavy-200 dark:divide-slate-700 text-xs max-h-[28rem] overflow-y-auto">
             {authors.length === 0 && (
-              <li class="py-2 text-wcsNavy-500 dark:text-slate-400">Noch keine erfassten Autor:innen.</li>
+              <li class="py-2 text-wcsNavy-500 dark:text-slate-400">{ta('Noch keine erfassten Autor:innen.')}</li>
             )}
             {authors
               .filter((a) => {
@@ -329,9 +313,8 @@ export function AdminEditActivity({
                   <div class="min-w-0">
                     <div class="font-semibold truncate">{a.email}</div>
                     <div class="text-wcsNavy-500 dark:text-slate-400">
-                      {a.eventCount} Event(s)
-                      {a.reason === 'none' || a.reason === 'approved_count' ? ` (${a.eventCount}/${minApproved} für Auto-Vertrauen)` : ''}
-                      {a.lastEventTitle ? ` · zuletzt: ${a.lastEventTitle}` : ''} ·{' '}
+                      {a.eventCount}{' '}{ta('Event(s)')}{a.reason === 'none' || a.reason === 'approved_count' ? ta(' ({eventCount}/{minApproved} für Auto-Vertrauen)', { eventCount: a.eventCount, minApproved }) : ''}
+                      {a.lastEventTitle ? ta(' · zuletzt: {lastEventTitle}', { lastEventTitle: a.lastEventTitle }) : ''} ·{' '}
                       <span
                         class={
                           a.blocked
@@ -341,16 +324,16 @@ export function AdminEditActivity({
                               : ''
                         }
                       >
-                        {REASON_LABELS[a.reason]}
+                        {ta(REASON_LABELS[a.reason])}
                       </span>
                     </div>
                   </div>
-                  <div class="flex items-center gap-2" role="group" aria-label={`Vertrauen für ${a.email}`}>
+                  <div class="flex items-center gap-2" role="group" aria-label={ta('Vertrauen für {email}', { email: a.email })}>
                     {(
                       [
-                        { id: 'auto', label: 'Automatisch', hint: 'Es gelten die automatischen Regeln (Domain, Mindestanzahl Meldungen)' },
-                        { id: 'trusted', label: 'Vertrauen', hint: 'Sofort vertrauen – unabhängig von der Anzahl der Meldungen' },
-                        { id: 'blocked', label: 'Nicht vertrauen', hint: 'Gesperrt: alle Änderungen gehen in die Prüfung' },
+                        { id: 'auto', label: ta('Automatisch'), hint: ta('Es gelten die automatischen Regeln (Domain, Mindestanzahl Meldungen)') },
+                        { id: 'trusted', label: ta('Vertrauen'), hint: ta('Sofort vertrauen – unabhängig von der Anzahl der Meldungen') },
+                        { id: 'blocked', label: ta('Nicht vertrauen'), hint: ta('Gesperrt: alle Änderungen gehen in die Prüfung') },
                       ] as const
                     ).map((opt) => {
                       const active = (a.explicit ?? 'auto') === opt.id;
@@ -390,11 +373,8 @@ export function AdminEditActivity({
       </section>
 
       <section class="space-y-3">
-        <h2 class="text-base font-bold text-wcsNavy-900 dark:text-white">Vertrauenswürdige Absender</h2>
-        <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
-          Automatisch vertraut wird ab 5 freigegebenen Erst-Meldungen oder wenn die Mail-Domain zur Event-Website
-          passt. Hier ergänzt du Domains/Adressen manuell (Sofort-Vertrauen) oder sperrst Absender.
-        </p>
+        <h2 class="text-base font-bold text-wcsNavy-900 dark:text-white">{ta('Vertrauenswürdige Absender')}</h2>
+        <p class="text-xs text-wcsNavy-600 dark:text-slate-400">{ta('Automatisch vertraut wird ab 5 freigegebenen Erst-Meldungen oder wenn die Mail-Domain zur Event-Website passt. Hier ergänzt du Domains/Adressen manuell (Sofort-Vertrauen) oder sperrst Absender.')}</p>
         <div class={card}>
           <div class="flex flex-wrap gap-2 items-end">
             <select
@@ -402,8 +382,8 @@ export function AdminEditActivity({
               onChange={(e) => setNewType((e.target as HTMLSelectElement).value as 'domain' | 'email')}
               class="rounded-lg border border-wcsNavy-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs"
             >
-              <option value="domain">Domain</option>
-              <option value="email">E-Mail</option>
+              <option value="domain">{ta('Domain')}</option>
+              <option value="email">{ta('E-Mail')}</option>
             </select>
             <input
               type="text"
@@ -415,7 +395,7 @@ export function AdminEditActivity({
             <input
               type="text"
               value={newNote}
-              placeholder="Notiz (optional)"
+              placeholder={ta('Notiz (optional)')}
               onInput={(e) => setNewNote((e.target as HTMLInputElement).value)}
               class="w-44 rounded-lg border border-wcsNavy-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs"
             />
@@ -429,9 +409,7 @@ export function AdminEditActivity({
                 });
               }}
               class={`${btn} bg-wcsPink-500 border-wcsPink-500 text-white`}
-            >
-              Vertrauen
-            </button>
+            >{ta('Vertrauen')}</button>
             <button
               type="button"
               disabled={busy || !newValue.trim()}
@@ -442,14 +420,12 @@ export function AdminEditActivity({
                 });
               }}
               class={`${btn} border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300`}
-            >
-              Sperren
-            </button>
+            >{ta('Sperren')}</button>
           </div>
 
           <ul class="divide-y divide-wcsNavy-200 dark:divide-slate-700 text-xs">
             {entries.filter((e) => !e.revoked_at).length === 0 && (
-              <li class="py-2 text-wcsNavy-500 dark:text-slate-400">Noch keine Einträge.</li>
+              <li class="py-2 text-wcsNavy-500 dark:text-slate-400">{ta('Noch keine Einträge.')}</li>
             )}
             {entries
               .filter((e) => !e.revoked_at)
@@ -463,7 +439,7 @@ export function AdminEditActivity({
                           : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                       }`}
                     >
-                      {e.level === 'blocked' ? 'gesperrt' : 'vertraut'}
+                      {e.level === 'blocked' ? ta('gesperrt') : ta('vertraut')}
                     </span>
                     <span class="font-semibold">{e.value}</span>{' '}
                     <span class="text-wcsNavy-500 dark:text-slate-400">
@@ -475,9 +451,7 @@ export function AdminEditActivity({
                     disabled={busy}
                     onClick={() => void saveSender('revoke', e.type, e.value)}
                     class={`${btn} border-wcsNavy-300 dark:border-slate-600 text-wcsNavy-700 dark:text-slate-200`}
-                  >
-                    Entfernen
-                  </button>
+                  >{ta('Entfernen')}</button>
                 </li>
               ))}
           </ul>
@@ -485,15 +459,13 @@ export function AdminEditActivity({
 
         <div class={card}>
           <div class="flex items-center justify-between gap-2">
-            <h3 class="text-sm font-bold text-wcsNavy-900 dark:text-white">Vorschläge aus Veranstalter-Websites</h3>
+            <h3 class="text-sm font-bold text-wcsNavy-900 dark:text-white">{ta('Vorschläge aus Veranstalter-Websites')}</h3>
             <button
               type="button"
               disabled={busy}
               onClick={() => void loadSuggestions()}
               class={`${btn} border-wcsNavy-300 dark:border-slate-600 text-wcsNavy-700 dark:text-slate-200`}
-            >
-              Vorschläge laden
-            </button>
+            >{ta('Vorschläge laden')}</button>
           </div>
           {suggestions.length > 0 && (
             <ul class="flex flex-wrap gap-2">
@@ -503,7 +475,7 @@ export function AdminEditActivity({
                     type="button"
                     disabled={busy}
                     onClick={() => void saveSender('add', 'domain', s.domain, 'trusted', s.veranstalter.join(' / '))}
-                    title={`${s.veranstalter.join(' / ')} · ${s.eventCount} Event(s)`}
+                    title={ta('{p0} · {eventCount} Event(s)', { p0: s.veranstalter.join(' / '), eventCount: s.eventCount })}
                     class="px-2.5 py-1 rounded-full text-[11px] font-semibold border border-wcsNavy-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-400"
                   >
                     + {s.domain} <span class="opacity-60">({s.eventCount})</span>

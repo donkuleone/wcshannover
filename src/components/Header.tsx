@@ -5,6 +5,7 @@ import {
   getCurrentLocale,
   getLocalizedRoute,
   t,
+  type Locale,
   type RouteKey,
 } from '../lib/i18n';
 import type { ThemeMode } from '../lib/theme';
@@ -19,6 +20,8 @@ interface HeaderProps {
   onOpenSubmitModal?: () => void;
   onOpenBpmModal?: (position: 'Header' | 'Mobil-Menü') => void;
   isSubpage?: boolean;
+  /** Wenn gesetzt, wechselt der DE/EN-Umschalter die Sprache ohne Seitenwechsel (Admin-UI). */
+  onLocaleChange?: (locale: Locale) => void;
 }
 
 const NAV_LABEL_KEYS: Record<string, 'nav.events' | 'nav.history' | 'nav.imprint' | 'nav.shop'> = {
@@ -33,6 +36,7 @@ export function Header({
   onOpenSubmitModal,
   onOpenBpmModal,
   isSubpage = false,
+  onLocaleChange,
 }: HeaderProps) {
   const locale = getCurrentLocale();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -305,8 +309,12 @@ export function Header({
                 href={deHref}
                 hreflang="de"
                 aria-label={t('nav.langSwitchToDe', locale)}
-                onClick={() => {
+                onClick={(e) => {
                   markLanguageBannerDismissed();
+                  if (onLocaleChange) {
+                    e.preventDefault();
+                    onLocaleChange('de');
+                  }
                   trackUmamiEvent('Sprache wechseln', { ziel: 'de', position: 'Header' });
                 }}
                 class="px-2 py-1.5 rounded-lg text-wcsNavy-600 dark:text-slate-300 hover:text-wcsPink-500 transition-colors"
@@ -326,8 +334,12 @@ export function Header({
                 href={enHref}
                 hreflang="en"
                 aria-label={t('nav.langSwitchToEn', locale)}
-                onClick={() => {
+                onClick={(e) => {
                   markLanguageBannerDismissed();
+                  if (onLocaleChange) {
+                    e.preventDefault();
+                    onLocaleChange('en');
+                  }
                   trackUmamiEvent('Sprache wechseln', { ziel: 'en', position: 'Header' });
                 }}
                 class="px-2 py-1.5 rounded-lg text-wcsNavy-600 dark:text-slate-300 hover:text-wcsPink-500 transition-colors"
@@ -426,8 +438,12 @@ export function Header({
                 <a
                   href={deHref}
                   hreflang="de"
-                  onClick={() => {
+                  onClick={(e) => {
                     markLanguageBannerDismissed();
+                    if (onLocaleChange) {
+                      e.preventDefault();
+                      onLocaleChange('de');
+                    }
                     trackUmamiEvent('Sprache wechseln', { ziel: 'de', position: 'Mobil-Menü' });
                   }}
                   class="px-2.5 py-1 rounded-md text-wcsNavy-600 dark:text-slate-300 hover:text-wcsPink-500"
@@ -443,8 +459,12 @@ export function Header({
                 <a
                   href={enHref}
                   hreflang="en"
-                  onClick={() => {
+                  onClick={(e) => {
                     markLanguageBannerDismissed();
+                    if (onLocaleChange) {
+                      e.preventDefault();
+                      onLocaleChange('en');
+                    }
                     trackUmamiEvent('Sprache wechseln', { ziel: 'en', position: 'Mobil-Menü' });
                   }}
                   class="px-2.5 py-1 rounded-md text-wcsNavy-600 dark:text-slate-300 hover:text-wcsPink-500"

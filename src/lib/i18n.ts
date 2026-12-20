@@ -126,11 +126,22 @@ export function getLocaleFromPath(
   return norm === '/en/' || norm.startsWith('/en/') ? 'en' : 'de';
 }
 
+let localeOverride: Locale | null = null;
+
+/**
+ * Erzwingt eine Sprache unabhängig vom URL-Pfad (genutzt vom Admin-UI, das nur unter `/admin/` erreichbar ist
+ * und deshalb keine `/en/`-Route besitzt). `null` hebt die Erzwingung auf.
+ */
+export function setLocaleOverride(locale: Locale | null): void {
+  localeOverride = locale;
+}
+
 /**
  * Liefert die aktuelle Sprache im Browser (aus `window.location.pathname`,
  * Fallback `document.documentElement.lang`, Standard je nach aktivem Brand).
  */
 export function getCurrentLocale(): Locale {
+  if (localeOverride) return localeOverride;
   if (typeof window !== 'undefined' && window.location?.pathname) {
     return getLocaleFromPath(window.location.pathname);
   }

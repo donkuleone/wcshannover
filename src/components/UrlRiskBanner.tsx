@@ -1,4 +1,5 @@
 import type { FieldsRisk } from '../lib/urlRisk.ts';
+import { ta, translateRiskReason } from '../lib/adminI18n.ts';
 
 /**
  * Markierung für Phishing-Verdacht (`suspicious`) bzw. Hinweise (`notice`) aus der Offline-Heuristik
@@ -17,7 +18,7 @@ export function UrlRiskBanner({ risk, compact = false }: { risk?: FieldsRisk | n
       }`}
     >
       <div class="font-bold">
-        {suspicious ? '⚠ Phishing-Verdacht – bitte genau prüfen (wird nie automatisch live geschaltet)' : 'Link-Hinweis'}
+        {suspicious ? ta('⚠ Phishing-Verdacht – bitte genau prüfen (wird nie automatisch live geschaltet)') : ta('Link-Hinweis')}
       </div>
       {!compact && (
         <ul class="space-y-1">
@@ -36,7 +37,7 @@ export function UrlRiskBanner({ risk, compact = false }: { risk?: FieldsRisk | n
                   {f.url}
                 </a>
               )}
-              <span class="opacity-80"> – {f.reasons.join('; ')}</span>
+              <span class="opacity-80"> – {f.reasons.map((r) => translateRiskReason(r)).join('; ')}</span>
             </li>
           ))}
         </ul>

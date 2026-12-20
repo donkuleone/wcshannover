@@ -1,6 +1,8 @@
 import { Fragment, type ComponentChildren } from 'preact';
 import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
 import type { OverdueEntry, RunRow, SnapshotData, SourceRanking } from '../lib/runAnalytics.ts';
+import { ta } from '../lib/adminI18n.ts';
+import { getBcp47Locale, getCurrentLocale } from '../lib/i18n.ts';
 
 type FetchJson = <T>(url: string, init?: RequestInit, timeoutMs?: number) => Promise<T>;
 
@@ -77,7 +79,7 @@ function fmtDateTime(iso: string | null | undefined): string {
   if (!iso) return '–';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleString('de-DE', {
+  return d.toLocaleString(getBcp47Locale(getCurrentLocale()), {
     timeZone: 'Europe/Berlin',
     day: '2-digit',
     month: '2-digit',
@@ -92,7 +94,7 @@ function fmtDuration(ms: number | null | undefined): string {
   const s = Math.round(ms / 1000);
   if (s < 60) return `${s} s`;
   const m = Math.floor(s / 60);
-  return `${m} min ${String(s % 60).padStart(2, '0')} s`;
+  return ta('{m} min {s} s', { m, s: String(s % 60).padStart(2, '0') });
 }
 
 function statusBadge(status: string) {
@@ -104,9 +106,9 @@ function statusBadge(status: string) {
   };
   const label: Record<string, string> = {
     ok: 'ok',
-    keine_aenderungen: 'keine Änd.',
-    fehler: 'Fehler',
-    running: 'läuft',
+    keine_aenderungen: ta('keine Änd.'),
+    fehler: ta('Fehler'),
+    running: ta('läuft'),
   };
   return (
     <span class={`px-2 py-0.5 rounded-full text-[10px] font-bold ${map[status] || map.keine_aenderungen}`}>
@@ -164,7 +166,7 @@ function StackedBars({ series }: { series: ReturnType<typeof buildDailySeries> }
   const bw = (W - pad.l - pad.r) / Math.max(series.length, 1);
   const y = (v: number) => H - pad.b - (v / max) * (H - pad.t - pad.b);
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} class="w-full h-auto" role="img" aria-label="Änderungen pro Tag">
+    <svg viewBox={`0 0 ${W} ${H}`} class="w-full h-auto" role="img" aria-label={ta('Änderungen pro Tag')}>
       <line x1={pad.l} x2={W - pad.r} y1={H - pad.b} y2={H - pad.b} stroke="currentColor" opacity="0.25" />
       <text x={2} y={y(max) + 4} font-size="10" fill="currentColor" opacity="0.6">
         {max}
@@ -182,7 +184,7 @@ function StackedBars({ series }: { series: ReturnType<typeof buildDailySeries> }
         };
         return (
           <g key={s.day}>
-            <title>{`${s.day}: +${s.added} neu · ~${s.changed} geändert · −${s.removed} entfernt`}</title>
+            <title>{ta('{day}: +{added} neu · ~{changed} geändert · −{removed} entfernt', { day: s.day, added: s.added, changed: s.changed, removed: s.removed })}</title>
             {seg(s.added, '#10b981')}
             {seg(s.changed, '#3b82f6')}
             {seg(s.removed, '#f43f5e')}
@@ -215,7 +217,7 @@ function LineChart({
   const y = (v: number) => H - pad.b - (v / max) * (H - pad.t - pad.b);
   return (
     <div>
-      <svg viewBox={`0 0 ${W} ${H}`} class="w-full h-auto" role="img" aria-label="Bestandsverlauf">
+      <svg viewBox={`0 0 ${W} ${H}`} class="w-full h-auto" role="img" aria-label={ta('Bestandsverlauf')}>
         <line x1={pad.l} x2={W - pad.r} y1={H - pad.b} y2={H - pad.b} stroke="currentColor" opacity="0.25" />
         <text x={2} y={y(max) + 4} font-size="10" fill="currentColor" opacity="0.6">
           {max}
@@ -292,7 +294,7 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
       const res = await fetchJson<AnalyticsPayload>(`/api/admin/analytics?days=${days}`);
       setData(res);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Analytics konnten nicht geladen werden.');
+      setError(err instanceof Error ? err.message : ta('Analytics konnten nicht geladen werden.'));
     } finally {
       setLoading(false);
     }
@@ -337,11 +339,11 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
     return {
       labels: snaps.map((s) => s.week),
       lines: [
-        { name: 'Gesamt', color: '#6366f1', values: snaps.map((s) => s.activeTotal) },
+        { name: ta('Gesamt'), color: '#6366f1', values: snaps.map((s) => s.activeTotal) },
         { name: 'WSDC', color: '#a855f7', values: snaps.map((s) => s.data.byScope?.wsdc ?? 0) },
         { name: 'Pro', color: '#14b8a6', values: snaps.map((s) => s.data.byScope?.pro ?? 0) },
-        { name: 'Regional', color: '#f59e0b', values: snaps.map((s) => s.data.byScope?.regional ?? 0) },
-        { name: 'Überregional', color: '#ec4899', values: snaps.map((s) => s.data.byScope?.beyond ?? 0) },
+        { name: ta('Regional'), color: '#f59e0b', values: snaps.map((s) => s.data.byScope?.regional ?? 0) },
+        { name: ta('Überregional'), color: '#ec4899', values: snaps.map((s) => s.data.byScope?.beyond ?? 0) },
       ],
     };
   }, [data]);
@@ -363,14 +365,12 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
           type="button"
           onClick={() => void load()}
           class="px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 cursor-pointer"
-        >
-          Erneut versuchen
-        </button>
+        >{ta('Erneut versuchen')}</button>
       </div>
     );
   }
 
-  if (!data) return <p class="text-xs text-wcsNavy-500">Lade Analytics…</p>;
+  if (!data) return <p class="text-xs text-wcsNavy-500">{ta('Lade Analytics…')}</p>;
 
   const t = data.totals;
   const removed = t.archived + t.deleted;
@@ -379,7 +379,7 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
   return (
     <section class="space-y-4" data-admin-analytics>
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-sm font-bold text-wcsNavy-900 dark:text-white">Lauf-Analytics</h2>
+        <h2 class="text-sm font-bold text-wcsNavy-900 dark:text-white">{ta('Lauf-Analytics')}</h2>
         <div class="flex flex-wrap items-center gap-1.5">
           {RANGES.map((r) => (
             <button
@@ -392,7 +392,7 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
                   : 'bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700'
               }`}
             >
-              {r.label}
+              {ta(r.label)}
             </button>
           ))}
           <button
@@ -401,35 +401,34 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
             onClick={() => void load()}
             class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 cursor-pointer disabled:opacity-50"
           >
-            {loading ? '…' : 'Aktualisieren'}
+            {loading ? '…' : ta('Aktualisieren')}
           </button>
         </div>
       </div>
 
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <Kpi label="Neu" value={t.created + t.reactivated} hint={`${t.reactivated} reaktiviert`} tone="text-emerald-600 dark:text-emerald-400" />
-        <Kpi label="Geändert" value={t.updated + t.enriched} hint={`${t.enriched} nur angereichert`} tone="text-blue-600 dark:text-blue-400" />
-        <Kpi label="Entfernt" value={removed} hint={`${t.archived} archiviert · ${t.deleted} gelöscht`} tone="text-rose-600 dark:text-rose-400" />
-        <Kpi label="Aktive Events" value={data.quality.active} hint={`${t.runs} Läufe · ${t.failedRuns} mit Fehler`} />
+        <Kpi label={ta('Neu')} value={t.created + t.reactivated} hint={ta('{reactivated} reaktiviert', { reactivated: t.reactivated })} tone="text-emerald-600 dark:text-emerald-400" />
+        <Kpi label={ta('Geändert')} value={t.updated + t.enriched} hint={ta('{enriched} nur angereichert', { enriched: t.enriched })} tone="text-blue-600 dark:text-blue-400" />
+        <Kpi label={ta('Entfernt')} value={removed} hint={ta('{archived} archiviert · {deleted} gelöscht', { archived: t.archived, deleted: t.deleted })} tone="text-rose-600 dark:text-rose-400" />
+        <Kpi label={ta('Aktive Events')} value={data.quality.active} hint={ta('{runs} Läufe · {failedRuns} mit Fehler', { runs: t.runs, failedRuns: t.failedRuns })} />
       </div>
 
       <div class={`${CARD} p-4`}>
         <div class="flex items-center justify-between mb-1">
-          <h3 class="text-xs font-bold text-wcsNavy-900 dark:text-white">Änderungen im Zeitverlauf</h3>
+          <h3 class="text-xs font-bold text-wcsNavy-900 dark:text-white">{ta('Änderungen im Zeitverlauf')}</h3>
           <div class="flex gap-3 text-[11px]">
-            <span class="inline-flex items-center gap-1"><i class="inline-block w-2 h-2 rounded-sm bg-emerald-500" />neu</span>
-            <span class="inline-flex items-center gap-1"><i class="inline-block w-2 h-2 rounded-sm bg-blue-500" />geändert</span>
-            <span class="inline-flex items-center gap-1"><i class="inline-block w-2 h-2 rounded-sm bg-rose-500" />entfernt</span>
+            <span class="inline-flex items-center gap-1"><i class="inline-block w-2 h-2 rounded-sm bg-emerald-500" />{ta('neu')}</span>
+            <span class="inline-flex items-center gap-1"><i class="inline-block w-2 h-2 rounded-sm bg-blue-500" />{ta('geändert')}</span>
+            <span class="inline-flex items-center gap-1"><i class="inline-block w-2 h-2 rounded-sm bg-rose-500" />{ta('entfernt')}</span>
           </div>
         </div>
         <StackedBars series={series} />
-        {days > 120 && <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400">Balken = Wochensummen.</p>}
+        {days > 120 && <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400">{ta('Balken = Wochensummen.')}</p>}
       </div>
 
       <div class={`${CARD} overflow-x-auto`}>
         <div class="flex items-center justify-between px-4 pt-3">
-          <h3 class="text-xs font-bold text-wcsNavy-900 dark:text-white">
-            Läufe {showAllRuns ? `(${data.days} Tage)` : '(letzte 14 Tage)'}
+          <h3 class="text-xs font-bold text-wcsNavy-900 dark:text-white">{ta('Läufe')}{' '}{showAllRuns ? ta('({days} Tage)', { days: data.days }) : ta('(letzte 14 Tage)')}
           </h3>
           {data.runs.length > defaultRuns.length || showAllRuns ? (
             <button
@@ -437,25 +436,23 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
               onClick={() => setShowAllRuns((v) => !v)}
               class="text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 cursor-pointer"
             >
-              {showAllRuns ? 'Weniger' : `Alle ${data.runs.length} anzeigen`}
+              {showAllRuns ? ta('Weniger') : ta('Alle {length} anzeigen', { length: data.runs.length })}
             </button>
           ) : null}
         </div>
         {defaultRuns.length === 0 ? (
-          <p class="px-4 py-4 text-xs text-wcsNavy-500 dark:text-slate-400">
-            Noch keine Läufe erfasst. Läufe erscheinen, sobald Prompts <code>POST /api/admin/runs</code> nutzen.
-          </p>
+          <p class="px-4 py-4 text-xs text-wcsNavy-500 dark:text-slate-400">{ta('Noch keine Läufe erfasst. Läufe erscheinen, sobald Prompts')}{' '}<code>{ta('POST /api/admin/runs')}</code>{' '}{ta('nutzen.')}</p>
         ) : (
           <table class="w-full text-left text-xs mt-2">
             <thead class="border-y border-wcsNavy-200 dark:border-slate-700 text-[11px] uppercase tracking-wide text-wcsNavy-500 dark:text-slate-400">
               <tr>
-                <th class="px-4 py-2">Start</th>
-                <th class="px-4 py-2">Quelle</th>
-                <th class="px-4 py-2">Status</th>
-                <th class="px-4 py-2 text-right">+ neu</th>
-                <th class="px-4 py-2 text-right">~ geändert</th>
-                <th class="px-4 py-2 text-right">− entfernt</th>
-                <th class="px-4 py-2 text-right">Dauer</th>
+                <th class="px-4 py-2">{ta('Start')}</th>
+                <th class="px-4 py-2">{ta('Quelle')}</th>
+                <th class="px-4 py-2">{ta('Status')}</th>
+                <th class="px-4 py-2 text-right">{ta('+ neu')}</th>
+                <th class="px-4 py-2 text-right">{ta('~ geändert')}</th>
+                <th class="px-4 py-2 text-right">{ta('− entfernt')}</th>
+                <th class="px-4 py-2 text-right">{ta('Dauer')}</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-wcsNavy-200/70 dark:divide-slate-700/70">
@@ -476,7 +473,7 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
                   {openRun === r.run_id && (
                     <tr key={`${r.run_id}-detail`}>
                       <td colSpan={7} class="px-4 py-3 bg-white/60 dark:bg-wcsNavy-900/40">
-                        {detailLoading && <p>Lade Details…</p>}
+                        {detailLoading && <p>{ta('Lade Details…')}</p>}
                         {detail && (
                           <div class="space-y-2">
                             {String(detail.run.summary || '') && <p>{String(detail.run.summary)}</p>}
@@ -487,18 +484,16 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   class="text-wcsPink-600 dark:text-wcsPink-400 underline"
-                                >
-                                  Workflow-/Build-Log ↗
-                                </a>
+                                >{ta('Workflow-/Build-Log ↗')}</a>
                               </p>
                             )}
                             {detail.changes.length === 0 ? (
-                              <p class="text-wcsNavy-500 dark:text-slate-400">Keine protokollierten Event-Änderungen.</p>
+                              <p class="text-wcsNavy-500 dark:text-slate-400">{ta('Keine protokollierten Event-Änderungen.')}</p>
                             ) : (
                               <ul class="space-y-0.5">
                                 {detail.changes.map((c, i) => (
                                   <li key={`${c.event_id}-${i}`}>
-                                    <strong>{ACTION_LABEL[c.action] || c.action}</strong> ·{' '}
+                                    <strong>{ta(ACTION_LABEL[c.action] || c.action)}</strong> ·{' '}
                                     {c.titel || c.event_id}
                                     {c.country ? ` · ${c.country}` : ''}
                                     {c.fields ? <span class="text-wcsNavy-500 dark:text-slate-400"> ({c.fields})</span> : null}
@@ -518,19 +513,19 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
         )}
       </div>
 
-      <Fold title="Ertrag pro Prompt (Ranking)">
+      <Fold title={ta('Ertrag pro Prompt (Ranking)')}>
         {data.ranking.length === 0 ? (
-          <p>Noch keine abgeschlossenen Läufe im Zeitraum.</p>
+          <p>{ta('Noch keine abgeschlossenen Läufe im Zeitraum.')}</p>
         ) : (
           <table class="w-full text-left">
             <thead class="text-[11px] uppercase tracking-wide text-wcsNavy-500 dark:text-slate-400">
               <tr>
-                <th class="py-1 pr-3">Quelle</th>
-                <th class="py-1 pr-3 text-right">Läufe</th>
-                <th class="py-1 pr-3 text-right">Ø Änderungen</th>
-                <th class="py-1 pr-3 text-right">Neu gesamt</th>
-                <th class="py-1 pr-3 text-right">Leerlauf</th>
-                <th class="py-1 text-right">Fehler</th>
+                <th class="py-1 pr-3">{ta('Quelle')}</th>
+                <th class="py-1 pr-3 text-right">{ta('Läufe')}</th>
+                <th class="py-1 pr-3 text-right">{ta('Ø Änderungen')}</th>
+                <th class="py-1 pr-3 text-right">{ta('Neu gesamt')}</th>
+                <th class="py-1 pr-3 text-right">{ta('Leerlauf')}</th>
+                <th class="py-1 text-right">{ta('Fehler')}</th>
               </tr>
             </thead>
             <tbody>
@@ -549,19 +544,17 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
         )}
       </Fold>
 
-      <Fold title="Bestandsverlauf (wöchentlich)">
+      <Fold title={ta('Bestandsverlauf (wöchentlich)')}>
         {data.snapshots.length < 2 ? (
-          <p>
-            Erst {data.snapshots.length} Schnappschuss vorhanden – der Verlauf entsteht mit jeder Woche automatisch.
-          </p>
+          <p>{ta('Erst')}{' '}{data.snapshots.length}{' '}{ta('Schnappschuss vorhanden – der Verlauf entsteht mit jeder Woche automatisch.')}</p>
         ) : (
           <LineChart labels={snapshotLines.labels} lines={snapshotLines.lines} />
         )}
       </Fold>
 
-      <Fold title="Länder (aktueller Bestand, Δ seit erstem Schnappschuss)">
+      <Fold title={ta('Länder (aktueller Bestand, Δ seit erstem Schnappschuss)')}>
         {countryRows.length === 0 ? (
-          <p>Noch kein Schnappschuss vorhanden.</p>
+          <p>{ta('Noch kein Schnappschuss vorhanden.')}</p>
         ) : (
           <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2">
             {countryRows.map((c) => (
@@ -578,35 +571,33 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
         )}
       </Fold>
 
-      <Fold title="Datenqualität">
+      <Fold title={ta('Datenqualität')}>
         <ul class="space-y-1">
-          <li>Aktive Events: <strong>{data.quality.active}</strong> · auf <code>noinfo</code>: <strong>{data.quality.noinfo}</strong></li>
-          <li>Ohne Beschreibung: <strong>{data.quality.noDescription}</strong></li>
-          <li>Ohne Koordinaten: <strong>{data.quality.noCoords}</strong></li>
-          <li>Ohne Website/Anmeldung: <strong>{data.quality.noLink}</strong></li>
+          <li>{ta('Aktive Events:')}{' '}<strong>{data.quality.active}</strong>{' '}{ta('· auf')}{' '}<code>{ta('noinfo')}</code>: <strong>{data.quality.noinfo}</strong></li>
+          <li>{ta('Ohne Beschreibung:')}{' '}<strong>{data.quality.noDescription}</strong></li>
+          <li>{ta('Ohne Koordinaten:')}{' '}<strong>{data.quality.noCoords}</strong></li>
+          <li>{ta('Ohne Website/Anmeldung:')}{' '}<strong>{data.quality.noLink}</strong></li>
           {latestSnap?.data.completeness && (
-            <li class="text-wcsNavy-500 dark:text-slate-400">
-              Vollständigkeit (Schnappschuss {latestSnap.week}): Beschreibung {latestSnap.data.completeness.beschreibung} % ·
-              Koordinaten {latestSnap.data.completeness.coords} % · Link {latestSnap.data.completeness.website} % · Trainer (Pro/WSDC){' '}
+            <li class="text-wcsNavy-500 dark:text-slate-400">{ta('Vollständigkeit (Schnappschuss')}{' '}{latestSnap.week}{ta('): Beschreibung')}{' '}{latestSnap.data.completeness.beschreibung}{' '}{ta('% · Koordinaten')}{' '}{latestSnap.data.completeness.coords}{' '}{ta('% · Link')}{' '}{latestSnap.data.completeness.website}{' '}{ta('% · Trainer (Pro/WSDC)')}{' '}
               {latestSnap.data.completeness.trainer} %
             </li>
           )}
         </ul>
       </Fold>
 
-      <Fold title={`Gesundheit: überfällige Automations (${data.overdue.filter((o) => o.overdue).length})`}>
+      <Fold title={ta('Gesundheit: überfällige Automations ({p0})', { p0: data.overdue.filter((o) => o.overdue).length })}>
         <table class="w-full text-left">
           <tbody>
             {data.overdue.map((o) => (
               <tr key={o.source} class="border-t border-wcsNavy-200/70 dark:border-slate-700/70">
                 <td class="py-1 pr-3 font-semibold">{o.source}</td>
-                <td class="py-1 pr-3">{o.lastRunAt ? fmtDateTime(o.lastRunAt) : 'noch nie'}</td>
+                <td class="py-1 pr-3">{o.lastRunAt ? fmtDateTime(o.lastRunAt) : ta('noch nie')}</td>
                 <td class="py-1 pr-3 text-right tabular-nums">
-                  {o.hoursSince === null ? '–' : `vor ${o.hoursSince} h`} / erwartet ≤ {o.expectedHours} h
+                  {o.hoursSince === null ? '–' : ta('vor {hoursSince} h', { hoursSince: o.hoursSince })}{' '}{ta('/ erwartet ≤')}{' '}{o.expectedHours} h
                 </td>
                 <td class="py-1 text-right">
                   <span class={o.overdue ? 'text-rose-600 font-bold' : 'text-emerald-600 font-bold'}>
-                    {o.overdue ? '● überfällig' : '● ok'}
+                    {o.overdue ? ta('● überfällig') : ta('● ok')}
                   </span>
                 </td>
               </tr>
@@ -616,11 +607,10 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
       </Fold>
 
       {data.tokens.runsWithTokens > 0 && (
-        <Fold title="Token- & Kosten-Tracking">
+        <Fold title={ta('Token- & Kosten-Tracking')}>
           <p>
-            {data.tokens.runsWithTokens} Läufe mit Angaben · Eingabe <strong>{data.tokens.tokensIn.toLocaleString('de-DE')}</strong> ·
-            Ausgabe <strong>{data.tokens.tokensOut.toLocaleString('de-DE')}</strong> · geschätzte Kosten{' '}
-            <strong>{data.tokens.cost.toLocaleString('de-DE', { style: 'currency', currency: 'USD' })}</strong>
+            {data.tokens.runsWithTokens}{' '}{ta('Läufe mit Angaben · Eingabe')}{' '}<strong>{data.tokens.tokensIn.toLocaleString(getBcp47Locale(getCurrentLocale()))}</strong>{' '}{ta('· Ausgabe')}{' '}<strong>{data.tokens.tokensOut.toLocaleString(getBcp47Locale(getCurrentLocale()))}</strong>{' '}{ta('· geschätzte Kosten')}{' '}
+            <strong>{data.tokens.cost.toLocaleString(getBcp47Locale(getCurrentLocale()), { style: 'currency', currency: 'USD' })}</strong>
           </p>
         </Fold>
       )}

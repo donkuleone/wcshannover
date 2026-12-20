@@ -92,9 +92,10 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
 
-  # WCS Hannover auf Cloudflare Pages (rein statisch). Bewusst KEIN Checkout vor dem Upload,
-  # damit ./functions/ nicht mitdeployed wird (API/Admin laufen nur auf sugarpush.dance).
-  # GitHub Pages bleibt bis zum DNS-Cutover parallel live; IndexNow läuft weiter im Job `deploy`.
+  # WCS Hannover auf Cloudflare Pages inkl. Functions (/api/*, /admin/ hinter Cloudflare Access).
+  # Der Checkout liegt VOR dem Wrangler-Deploy, damit ./functions/ mitdeployed wird.
+  # D1-Binding `DB`, Secrets und CF_ACCESS_* sind im Pages-Projekt `wcs-hannover` konfiguriert.
+  # Ersetzt den GitHub-Pages-Betrieb; IndexNow läuft ab hier.
   deploy-hannover:
     if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     needs: build-and-test
@@ -112,6 +113,10 @@ jobs:
             echo "enabled=false" >> "$GITHUB_OUTPUT"
             echo "ℹ Cloudflare Secrets nicht gesetzt – Deploy übersprungen."
           fi
+
+      - name: Checkout repository (inkl. functions/)
+        if: steps.cf-check.outputs.enabled == 'true'
+        uses: actions/checkout@v4
 
       - name: Download Hannover build artifact
         if: steps.cf-check.outputs.enabled == 'true'
@@ -135,11 +140,6 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy dist --project-name=wcs-hannover --branch=${{ github.head_ref }}
-
-      # Erst NACH dem Wrangler-Deploy auschecken, damit ./functions/ nicht mitdeployed wird.
-      - name: Checkout repository (for IndexNow script)
-        if: steps.cf-check.outputs.enabled == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        uses: actions/checkout@v4
 
       - name: Download built sitemap
         if: steps.cf-check.outputs.enabled == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

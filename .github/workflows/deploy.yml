@@ -92,24 +92,6 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
 
-      - name: Checkout repository (for IndexNow script)
-        uses: actions/checkout@v4
-
-      - name: Download built sitemap
-        uses: actions/download-artifact@v4
-        with:
-          name: built-sitemap
-          path: dist
-
-      - name: Setup Node.js 22
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Notify search engines via IndexNow
-        continue-on-error: true
-        run: node scripts/submit-indexnow.mjs --sitemap dist/sitemap.xml
-
   # WCS Hannover auf Cloudflare Pages (rein statisch). Bewusst KEIN Checkout vor dem Upload,
   # damit ./functions/ nicht mitdeployed wird (API/Admin laufen nur auf sugarpush.dance).
   # GitHub Pages bleibt bis zum DNS-Cutover parallel live; IndexNow läuft weiter im Job `deploy`.
@@ -153,6 +135,29 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy dist --project-name=wcs-hannover --branch=${{ github.head_ref }}
+
+      # Erst NACH dem Wrangler-Deploy auschecken, damit ./functions/ nicht mitdeployed wird.
+      - name: Checkout repository (for IndexNow script)
+        if: steps.cf-check.outputs.enabled == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/checkout@v4
+
+      - name: Download built sitemap
+        if: steps.cf-check.outputs.enabled == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/download-artifact@v4
+        with:
+          name: built-sitemap
+          path: dist
+
+      - name: Setup Node.js 22 (for IndexNow)
+        if: steps.cf-check.outputs.enabled == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Notify search engines via IndexNow (WCS Hannover)
+        if: steps.cf-check.outputs.enabled == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        run: node scripts/submit-indexnow.mjs --sitemap dist/sitemap.xml
 
   deploy-sugarpush:
     if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'

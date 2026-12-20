@@ -33,7 +33,7 @@ describe('Cloudflare D1 email notifications', () => {
     });
     expect(mail.from).toBe('WCS Hannover <noreply@wcs-hannover.de>');
     expect(mail.subject).toBe('Neue WCS-Event-Meldung: Hannover Social (2027-01-15)');
-    expect(mail.reviewUrl).toBe('https://sugarpush.dance/admin/?tab=submissions');
+    expect(mail.reviewUrl).toBe('https://www.wcs-hannover.de/admin/?tab=submissions');
     expect(mail.text).toContain('Meldeart: Regelmäßiger Kurs');
     expect(mail.text).toContain('Herkunft: WCS Hannover (wcs-hannover.de)');
     expect(mail.text).toContain('Rückmelde-E-Mail: melder@example.de');
@@ -51,6 +51,7 @@ describe('Cloudflare D1 email notifications', () => {
       payload: { sourceBrand: 'sugarpush' },
     });
     expect(spMail.from).toBe('Sugar Push <noreply@sugarpush.dance>');
+    expect(spMail.reviewUrl).toBe('https://sugarpush.dance/admin/?tab=submissions');
   });
 
   it('builds brand-aware approved and rejected submitter decision emails', () => {
@@ -161,7 +162,7 @@ describe('Cloudflare D1 email notifications', () => {
       note: 'Hallo!',
     });
     expect(mail.subject).toBe('Neue WhatsApp-Anfrage: Alex');
-    expect(mail.reviewUrl).toBe('https://sugarpush.dance/admin/?tab=whatsapp');
+    expect(mail.reviewUrl).toBe('https://www.wcs-hannover.de/admin/?tab=whatsapp');
     expect(mail.text).toContain(mail.reviewUrl);
     expect(mail.text).toContain('wa-456');
   });

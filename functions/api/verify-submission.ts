@@ -7,7 +7,7 @@
  */
 import { getCorsHeaders } from '../../src/lib/d1.ts';
 import { parseSubmissionRow } from '../../src/lib/d1Admin.ts';
-import { ADMIN_BASE_URL, DEFAULT_NOTIFY_FROM, sendResendEmail } from '../../src/lib/d1Notify.ts';
+import { DEFAULT_NOTIFY_FROM, resolveAdminBaseUrl, sendResendEmail } from '../../src/lib/d1Notify.ts';
 import { hashEditToken, isPlausibleEditToken } from '../../src/lib/editTokens.ts';
 import { normalizeEmailForTrust } from '../../src/lib/editTrust.ts';
 import { HERO_PUBLISH_REVIEWER, evaluateAutoPublish } from '../../src/lib/heroPublish.ts';
@@ -146,7 +146,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
           `Melder:in: ${email}`,
           `Event: ${result.eventUrl}`,
           '',
-          `Zurücknehmen (archivieren): ${ADMIN_BASE_URL}?tab=edits`,
+          `Zurücknehmen (archivieren): ${resolveAdminBaseUrl(submission.payload.sourceBrand)}?tab=edits`,
         ].join('\n'),
       }).catch(() => false);
     }

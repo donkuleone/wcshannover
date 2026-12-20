@@ -39,6 +39,10 @@ export function resolveBrandMailMeta(sourceBrand?: unknown): BrandMailMeta {
   };
 }
 
+export function resolveAdminBaseUrl(sourceBrand?: unknown): string {
+  return `${resolveBrandMailMeta(sourceBrand).baseUrl}/admin/`;
+}
+
 export interface NotificationEmail {
   from?: string;
   subject: string;
@@ -61,14 +65,14 @@ const MODE_LABELS: Record<string, string> = {
 };
 
 export function buildEventSubmissionEmail(data: NormalizedEventSubmission): NotificationEmail {
-  const reviewUrl = `${ADMIN_BASE_URL}?tab=submissions`;
+  const brandMeta = resolveBrandMailMeta(data.payload.sourceBrand);
+  const reviewUrl = `${brandMeta.baseUrl}/admin/?tab=submissions`;
   const datePart = data.datum
     ? `${data.datum}${data.endDatum ? ` – ${data.endDatum}` : ''}`
     : 'ohne Datum';
   const modeKey = String(data.payload.mode || '');
   const modeLabel = MODE_LABELS[modeKey] || '';
   const submitterEmail = String(data.payload.submitterEmail || '').trim();
-  const brandMeta = resolveBrandMailMeta(data.payload.sourceBrand);
   const subject = `Neue WCS-Event-Meldung: ${data.titel}${data.datum ? ` (${data.datum})` : ''}`;
 
   const lines = [
@@ -364,7 +368,7 @@ export function buildHeroDecisionEmail(params: {
   };
 }
 export function buildWhatsappRequestEmail(data: NormalizedWhatsappRequest): NotificationEmail {
-  const reviewUrl = `${ADMIN_BASE_URL}?tab=whatsapp`;
+  const reviewUrl = `${resolveAdminBaseUrl('hannover')}?tab=whatsapp`;
   const subject = `Neue WhatsApp-Anfrage: ${data.name}`;
 
   const lines = [

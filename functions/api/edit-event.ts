@@ -15,8 +15,8 @@
  */
 import { getCorsHeaders } from '../../src/lib/d1.ts';
 import {
-  ADMIN_BASE_URL,
   DEFAULT_NOTIFY_FROM,
+  resolveAdminBaseUrl,
   resolveMailLocale,
   sendResendEmail,
 } from '../../src/lib/d1Notify.ts';
@@ -282,7 +282,7 @@ async function handleHeroRequest(
           ]
         : []),
       '',
-      `Prüfen & freigeben: ${ADMIN_BASE_URL}?tab=edits`,
+      `Prüfen & freigeben: ${resolveAdminBaseUrl(sourceBrand)}?tab=edits`,
     ].join('\n');
     notified = await sendResendEmail({
       apiKey: resendApiKey,
@@ -501,7 +501,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
               archivedNow ? 'SOFORT LIVE: Event archiviert (Entfernen).' : 'SOFORT LIVE übernommen:',
               ...fmt(plan.live),
               ...(plan.cancellationPending ? ['(Absage zunächst als „wird geprüft“ markiert – bitte bestätigen.)'] : []),
-              `Zurücknehmen/Bestätigen: ${ADMIN_BASE_URL}?tab=edits`,
+              `Zurücknehmen/Bestätigen: ${resolveAdminBaseUrl(sourceBrand)}?tab=edits`,
               '',
             ]
           : []),
@@ -510,7 +510,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
               'ZUR PRÜFUNG:',
               ...(plan.review.length > 0 ? fmt(plan.review) : ['(Aktion/Notiz ohne Feldänderung)']),
               ...(plan.reviewArchive ? ['• Entfernen beantragt'] : []),
-              `Direkt prüfen: ${ADMIN_BASE_URL}?tab=submissions`,
+              `Direkt prüfen: ${resolveAdminBaseUrl(sourceBrand)}?tab=submissions`,
             ]
           : []),
       ].join('\n');

@@ -37,7 +37,7 @@ export function onRequestOptions(context: PagesFunctionContext): Response {
 
 export async function onRequestGet(context: PagesFunctionContext): Promise<Response> {
   const corsHeaders = ADMIN_CORS(context.request.headers.get('Origin'));
-  const auth = requireAdmin(context, corsHeaders);
+  const auth = await requireAdmin(context, corsHeaders);
   if (!auth.ok) return auth.response;
 
   const db = context.env.DB;
@@ -79,7 +79,7 @@ async function handleUpsert(
   requireExistingId: boolean,
 ): Promise<Response> {
   const corsHeaders = ADMIN_CORS(context.request.headers.get('Origin'));
-  const auth = requireAdmin(context, corsHeaders);
+  const auth = await requireAdmin(context, corsHeaders);
   if (!auth.ok) return auth.response;
 
   const db = context.env.DB;
@@ -132,7 +132,7 @@ export function onRequestPut(context: PagesFunctionContext): Promise<Response> {
 
 export async function onRequestDelete(context: PagesFunctionContext): Promise<Response> {
   const corsHeaders = ADMIN_CORS(context.request.headers.get('Origin'));
-  const auth = requireAdmin(context, corsHeaders);
+  const auth = await requireAdmin(context, corsHeaders);
   if (!auth.ok) return auth.response;
 
   const db = context.env.DB;

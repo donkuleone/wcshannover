@@ -70,60 +70,200 @@ function extractCookieValue(cookieHeader: string | null, name: string): string {
   return '';
 }
 
-function decodeJwtPayload(jwt: string): Record<string, unknown> | null {
-  const segments = jwt.split('.');
-  if (segments.length !== 3) return null;
+/** Konfiguration zur Prüfung von Cloudflare-Access-JWTs (pro Pages-Projekt/Domain). */
+export interface AccessVerifyConfig {
+  /** Team-Domain, z. B. `mein-team.cloudflareaccess.com`. */
+  teamDomain: string;
+  /** Erlaubte Audience-Tags (AUD) der Access-Apps dieser Domain. */
+  audiences: string[];
+}
+
+export interface AccessVerifyDeps {
+  fetchImpl?: typeof fetch;
+  nowMs?: number;
+}
+
+interface JwkEntry {
+  kid?: string;
+  kty?: string;
+  [key: string]: unknown;
+}
+
+const JWKS_TTL_MS = 60 * 60 * 1000;
+const JWKS_MIN_REFETCH_MS = 60 * 1000;
+const jwksCache = new Map<string, { keys: JwkEntry[]; fetchedAt: number }>();
+
+/** Nur für Tests: leert den In-Memory-Cache der Access-Schlüssel. */
+export function clearAccessJwksCache(): void {
+  jwksCache.clear();
+}
+
+/**
+ * Baut die Access-Konfiguration aus den Umgebungsvariablen
+ * `CF_ACCESS_TEAM_DOMAIN` und `CF_ACCESS_AUD` (mehrere AUD per Komma).
+ * Ohne vollständige Konfiguration → `null` (Access-Login wird dann abgelehnt, fail-closed).
+ */
+export function parseAccessConfig(
+  teamDomain?: string,
+  audience?: string,
+): AccessVerifyConfig | null {
+  const team = (teamDomain || '')
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, '')
+    .replace(/\/+$/, '');
+  const audiences = (audience || '')
+    .split(',')
+    .map((value) => value.trim())
+    .filter(Boolean);
+  if (!/^[a-z0-9-]+\.cloudflareaccess\.com$/.test(team) || audiences.length === 0) {
+    return null;
+  }
+  return { teamDomain: team, audiences };
+}
+
+function base64UrlToBytes(value: string): Uint8Array<ArrayBuffer> {
+  const base64 = value.replace(/-/g, '+').replace(/_/g, '/');
+  const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+  const binary = atob(padded);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+function parseJsonSegment(segment: string): Record<string, unknown> | null {
   try {
-    const base64 = segments[1].replace(/-/g, '+').replace(/_/g, '/');
-    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
-    const json = atob(padded);
-    const parsed = JSON.parse(json);
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
-    const exp = Number((parsed as Record<string, unknown>).exp);
-    if (Number.isFinite(exp) && exp * 1000 < Date.now()) {
-      return null;
-    }
-    return parsed as Record<string, unknown>;
+    const parsed = JSON.parse(new TextDecoder().decode(base64UrlToBytes(segment)));
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+      ? (parsed as Record<string, unknown>)
+      : null;
   } catch {
     return null;
   }
 }
 
+async function loadJwks(
+  teamDomain: string,
+  fetchImpl: typeof fetch,
+  nowMs: number,
+  forceRefresh: boolean,
+): Promise<JwkEntry[]> {
+  const cached = jwksCache.get(teamDomain);
+  if (
+    cached &&
+    !(forceRefresh && nowMs - cached.fetchedAt > JWKS_MIN_REFETCH_MS) &&
+    nowMs - cached.fetchedAt < JWKS_TTL_MS
+  ) {
+    return cached.keys;
+  }
+  try {
+    const res = await fetchImpl(`https://${teamDomain}/cdn-cgi/access/certs`);
+    if (!res.ok) return cached?.keys ?? [];
+    const body = (await res.json()) as { keys?: JwkEntry[] };
+    const keys = Array.isArray(body.keys) ? body.keys : [];
+    jwksCache.set(teamDomain, { keys, fetchedAt: nowMs });
+    return keys;
+  } catch {
+    return cached?.keys ?? [];
+  }
+}
+
 /**
- * Prüft die Berechtigung eines Admin-Requests.
- * - Primär: Cloudflare Access Zero Trust:
- *   1. `Cf-Access-Jwt-Assertion` Header (+ optional `Cf-Access-Authenticated-User-Email`)
- *   2. Fallback auf `CF_Authorization` Cookie (bei Same-Origin Pages Functions)
- * - Optional: `Authorization: Bearer <ADMIN_API_TOKEN>` für Automations/CLI.
- * - Ohne eines von beiden: strict fail-closed (`authorized: false`).
+ * Verifiziert ein Cloudflare-Access-JWT vollständig:
+ * RS256-Signatur (JWKS der Team-Domain), Aussteller, Audience, Ablauf und E-Mail.
  */
-export function checkAdminAccess(
+export async function verifyAccessJwt(
+  jwt: string,
+  config: AccessVerifyConfig,
+  deps: AccessVerifyDeps = {},
+): Promise<{ email: string } | null> {
+  const fetchImpl = deps.fetchImpl ?? fetch;
+  const nowMs = deps.nowMs ?? Date.now();
+
+  const segments = jwt.split('.');
+  if (segments.length !== 3) return null;
+  const header = parseJsonSegment(segments[0]);
+  const payload = parseJsonSegment(segments[1]);
+  if (!header || !payload) return null;
+  if (header.alg !== 'RS256' || typeof header.kid !== 'string' || !header.kid) return null;
+
+  const exp = Number(payload.exp);
+  if (!Number.isFinite(exp) || exp * 1000 <= nowMs) return null;
+  if (payload.nbf !== undefined) {
+    const nbf = Number(payload.nbf);
+    if (!Number.isFinite(nbf) || nbf * 1000 > nowMs + 60_000) return null;
+  }
+  if (payload.iss !== `https://${config.teamDomain}`) return null;
+
+  const tokenAudiences = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
+  if (!tokenAudiences.some((aud) => typeof aud === 'string' && config.audiences.includes(aud))) {
+    return null;
+  }
+
+  const email = typeof payload.email === 'string' ? payload.email.trim() : '';
+  if (!email) return null;
+
+  let keys = await loadJwks(config.teamDomain, fetchImpl, nowMs, false);
+  let jwk = keys.find((key) => key.kid === header.kid && key.kty === 'RSA');
+  if (!jwk) {
+    keys = await loadJwks(config.teamDomain, fetchImpl, nowMs, true);
+    jwk = keys.find((key) => key.kid === header.kid && key.kty === 'RSA');
+  }
+  if (!jwk) return null;
+
+  try {
+    const cryptoKey = await crypto.subtle.importKey(
+      'jwk',
+      jwk as JsonWebKey,
+      { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+      false,
+      ['verify'],
+    );
+    const valid = await crypto.subtle.verify(
+      'RSASSA-PKCS1-v1_5',
+      cryptoKey,
+      base64UrlToBytes(segments[2]),
+      new TextEncoder().encode(`${segments[0]}.${segments[1]}`),
+    );
+    return valid ? { email } : null;
+  } catch {
+    return null;
+  }
+}
+
+function constantTimeEqual(a: string, b: string): boolean {
+  const encoder = new TextEncoder();
+  const left = encoder.encode(a);
+  const right = encoder.encode(b);
+  let diff = left.length ^ right.length;
+  const length = Math.max(left.length, right.length);
+  for (let i = 0; i < length; i += 1) {
+    diff |= (left[i] ?? 0) ^ (right[i] ?? 0);
+  }
+  return diff === 0;
+}
+
+/**
+ * Prüft die Berechtigung eines Admin-Requests (strikt fail-closed).
+ * - Cloudflare Access: Das JWT (`Cf-Access-Jwt-Assertion` oder Cookie `CF_Authorization`)
+ *   wird kryptografisch geprüft (Signatur, Aussteller, Audience, Ablauf). Die E-Mail stammt
+ *   ausschließlich aus dem verifizierten Token – nie aus frei setzbaren Headern.
+ *   Ohne `access`-Konfiguration (CF_ACCESS_TEAM_DOMAIN/CF_ACCESS_AUD) wird Access abgelehnt.
+ * - Optional: `Authorization: Bearer <ADMIN_API_TOKEN>` für Automations/CLI.
+ */
+export async function checkAdminAccess(
   headers: Headers,
   adminApiToken?: string,
-): AdminIdentity {
-  const accessEmailHeader = (headers.get('Cf-Access-Authenticated-User-Email') || '').trim();
-  const accessJwtHeader = (headers.get('Cf-Access-Jwt-Assertion') || '').trim();
-  const accessCookieJwt = extractCookieValue(headers.get('Cookie'), 'CF_Authorization');
-
-  const jwt = accessJwtHeader || accessCookieJwt;
-  if (jwt) {
-    const payload = decodeJwtPayload(jwt);
-    const emailFromJwt = payload ? String(payload.email || '').trim() : '';
-    const email = accessEmailHeader || emailFromJwt;
-    if (email && payload) {
-      return {
-        authorized: true,
-        email,
-        method: 'cloudflare-access',
-      };
-    }
-    if (accessEmailHeader && accessJwtHeader) {
-      // Abwärtskompatibel für synthetische Test-JWTs ohne Base64-Payload
-      return {
-        authorized: true,
-        email: accessEmailHeader,
-        method: 'cloudflare-access',
-      };
+  access: AccessVerifyConfig | null = null,
+  deps: AccessVerifyDeps = {},
+): Promise<AdminIdentity> {
+  const jwt =
+    (headers.get('Cf-Access-Jwt-Assertion') || '').trim() ||
+    extractCookieValue(headers.get('Cookie'), 'CF_Authorization');
+  if (jwt && access) {
+    const verified = await verifyAccessJwt(jwt, access, deps);
+    if (verified) {
+      return { authorized: true, email: verified.email, method: 'cloudflare-access' };
     }
   }
 
@@ -131,20 +271,12 @@ export function checkAdminAccess(
   const authHeader = (headers.get('Authorization') || '').trim();
   if (configuredToken && authHeader.startsWith('Bearer ')) {
     const provided = authHeader.slice('Bearer '.length).trim();
-    if (provided && provided === configuredToken) {
-      return {
-        authorized: true,
-        email: 'api-token@automation',
-        method: 'bearer-token',
-      };
+    if (provided && constantTimeEqual(provided, configuredToken)) {
+      return { authorized: true, email: 'api-token@automation', method: 'bearer-token' };
     }
   }
 
-  return {
-    authorized: false,
-    email: '',
-    method: 'none',
-  };
+  return { authorized: false, email: '', method: 'none' };
 }
 
 /**

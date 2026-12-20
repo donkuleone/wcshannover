@@ -69,3 +69,14 @@ Admin (/admin/) & Formulare (/api/submit) & 15 Automations (/api/admin/events)
 node scripts/export-d1.mjs --input public/data/events.json --dry-run
 npm test
 ```
+
+### Pflicht-Variablen für die Access-Prüfung (seit 20.12.2026)
+
+Die Admin-API vertraut **keinen** frei setzbaren `Cf-Access-*`-Headern mehr. Jede Pages-Umgebung, die `/api/admin/*` ausliefert, braucht:
+
+| Variable | Wert |
+| :--- | :--- |
+| `CF_ACCESS_TEAM_DOMAIN` | Team-Domain, z. B. `twilight-bird-e438.cloudflareaccess.com` |
+| `CF_ACCESS_AUD` | AUD-Tag der Access-App dieser Domain (mehrere Tags per Komma) |
+
+Fehlen sie, wird der Access-Login **abgelehnt** (fail-closed); nur der Bearer-Token funktioniert dann noch. Jede zusätzliche Domain mit Functions (z. B. `www.wcs-hannover.de` in Etappe 3) braucht eine eigene Access-App und ihren AUD-Tag in `CF_ACCESS_AUD`.

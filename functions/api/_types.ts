@@ -3,7 +3,7 @@
  * (vermeidet eine zusätzliche Abhängigkeit auf @cloudflare/workers-types).
  */
 
-import { checkAdminAccess, type AdminIdentity } from '../../src/lib/d1Admin.ts';
+import { checkAdminAccess, parseAccessConfig, type AdminIdentity } from '../../src/lib/d1Admin.ts';
 
 export interface D1PreparedStatement {
   bind(...values: unknown[]): D1PreparedStatement;
@@ -23,6 +23,10 @@ export interface D1Database {
 export interface D1Env {
   DB?: D1Database;
   ADMIN_API_TOKEN?: string;
+  /** Team-Domain für die Prüfung von Cloudflare-Access-JWTs, z. B. 	eam.cloudflareaccess.com. */
+  CF_ACCESS_TEAM_DOMAIN?: string;
+  /** AUD-Tag(s) der Access-App(s) dieser Domain (mehrere per Komma). */
+  CF_ACCESS_AUD?: string;
   RESEND_API_KEY?: string;
   NOTIFY_EMAIL_TO?: string;
   NOTIFY_EMAIL_FROM?: string;
@@ -76,11 +80,15 @@ export function missingDbResponse(corsHeaders: Record<string, string>): Response
   );
 }
 
-export function requireAdmin(
+export async function requireAdmin(
   context: PagesFunctionContext,
   corsHeaders: Record<string, string>,
-): { ok: true; identity: AdminIdentity } | { ok: false; response: Response } {
-  const identity = checkAdminAccess(context.request.headers, context.env.ADMIN_API_TOKEN);
+): Promise<{ ok: true; identity: AdminIdentity } | { ok: false; response: Response }> {
+  const identity = await checkAdminAccess(
+    context.request.headers,
+    context.env.ADMIN_API_TOKEN,
+    parseAccessConfig(context.env.CF_ACCESS_TEAM_DOMAIN, context.env.CF_ACCESS_AUD),
+  );
   if (!identity.authorized) {
     return {
       ok: false,

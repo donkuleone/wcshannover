@@ -38,7 +38,7 @@ export function onRequestOptions(context: PagesFunctionContext): Response {
 
 export async function onRequestGet(context: PagesFunctionContext): Promise<Response> {
   const corsHeaders = ADMIN_CORS(context.request.headers.get('Origin'));
-  const auth = requireAdmin(context, corsHeaders);
+  const auth = await requireAdmin(context, corsHeaders);
   if (!auth.ok) return auth.response;
   const db = context.env.DB;
   if (!db) return missingDbResponse(corsHeaders);
@@ -102,7 +102,7 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
 
 export async function onRequestPost(context: PagesFunctionContext): Promise<Response> {
   const corsHeaders = ADMIN_CORS(context.request.headers.get('Origin'));
-  const auth = requireAdmin(context, corsHeaders);
+  const auth = await requireAdmin(context, corsHeaders);
   if (!auth.ok) return auth.response;
   const db = context.env.DB;
   if (!db) return missingDbResponse(corsHeaders);

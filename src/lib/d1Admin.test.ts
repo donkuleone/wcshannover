@@ -1,6 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import {
   checkAdminAccess,
+  clearAccessJwksCache,
+  parseAccessConfig,
   generateEventSlugId,
   normalizeAdminEventInput,
   parseSubmissionRow,
@@ -9,62 +11,154 @@ import {
 } from './d1Admin';
 
 describe('Cloudflare D1 admin helpers', () => {
-  it('enforces fail-closed auth checks', () => {
-    expect(checkAdminAccess(new Headers()).authorized).toBe(false);
+  describe('Cloudflare Access JWT-Prüfung', () => {
+    const TEAM = 'test-team.cloudflareaccess.com';
+    const AUD = 'aud-tag-123';
+    const config = { teamDomain: TEAM, audiences: [AUD] };
+    const nowSec = Math.floor(Date.now() / 1000);
 
-    // Partial Access headers must NOT authorize
-    const emailOnly = new Headers({ 'Cf-Access-Authenticated-User-Email': 'admin@sugarpush.dance' });
-    expect(checkAdminAccess(emailOnly).authorized).toBe(false);
+    function b64url(input: string | Uint8Array): string {
+      const bytes = typeof input === 'string' ? new TextEncoder().encode(input) : input;
+      let binary = '';
+      for (const b of bytes) binary += String.fromCharCode(b);
+      return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
 
-    // Complete Cloudflare Access headers authorize
-    const fullAccess = new Headers({
-      'Cf-Access-Authenticated-User-Email': 'admin@sugarpush.dance',
-      'Cf-Access-Jwt-Assertion': 'header.payload.sig',
-    });
-    expect(checkAdminAccess(fullAccess)).toEqual({
-      authorized: true,
-      email: 'admin@sugarpush.dance',
-      method: 'cloudflare-access',
+    async function makeKeys(kid: string) {
+      const pair = (await crypto.subtle.generateKey(
+        {
+          name: 'RSASSA-PKCS1-v1_5',
+          modulusLength: 2048,
+          publicExponent: new Uint8Array([1, 0, 1]),
+          hash: 'SHA-256',
+        },
+        true,
+        ['sign', 'verify'],
+      )) as CryptoKeyPair;
+      const jwk = (await crypto.subtle.exportKey('jwk', pair.publicKey)) as JsonWebKey;
+      return { privateKey: pair.privateKey, jwks: { keys: [{ ...jwk, kid, alg: 'RS256', use: 'sig' }] } };
+    }
+
+    async function sign(
+      privateKey: CryptoKey,
+      kid: string,
+      claims: Record<string, unknown>,
+    ): Promise<string> {
+      const head = b64url(JSON.stringify({ alg: 'RS256', kid, typ: 'JWT' }));
+      const body = b64url(JSON.stringify(claims));
+      const sig = await crypto.subtle.sign(
+        'RSASSA-PKCS1-v1_5',
+        privateKey,
+        new TextEncoder().encode(`${head}.${body}`),
+      );
+      return `${head}.${body}.${b64url(new Uint8Array(sig))}`;
+    }
+
+    const goodClaims = {
+      email: 'admin@example.org',
+      iss: `https://${TEAM}`,
+      aud: [AUD],
+      exp: nowSec + 3600,
+    };
+
+    function fetchWith(jwks: unknown): typeof fetch {
+      return (async () => new Response(JSON.stringify(jwks), { status: 200 })) as typeof fetch;
+    }
+
+    beforeEach(() => clearAccessJwksCache());
+
+    it('akzeptiert ein korrekt signiertes Token (Header und Cookie) und liest die E-Mail aus dem Token', async () => {
+      const { privateKey, jwks } = await makeKeys('kid-1');
+      const jwt = await sign(privateKey, 'kid-1', goodClaims);
+      const deps = { fetchImpl: fetchWith(jwks) };
+
+      const viaHeader = new Headers({
+        'Cf-Access-Jwt-Assertion': jwt,
+        'Cf-Access-Authenticated-User-Email': 'fake@evil.example',
+      });
+      expect(await checkAdminAccess(viaHeader, undefined, config, deps)).toEqual({
+        authorized: true,
+        email: 'admin@example.org',
+        method: 'cloudflare-access',
+      });
+
+      const viaCookie = new Headers({ Cookie: `x=1; CF_Authorization=${jwt}` });
+      expect((await checkAdminAccess(viaCookie, undefined, config, deps)).authorized).toBe(true);
     });
 
-    // Valid JWT in CF_Authorization cookie (without email header) authorizes
-    const validPayload = btoa(
-      JSON.stringify({ email: 'cookie@sugarpush.dance', exp: Math.floor(Date.now() / 1000) + 3600 }),
-    )
-      .replace(/\+/g, '-')
-      .replace(/\//g, '_')
-      .replace(/=+$/, '');
-    const cookieAccess = new Headers({
-      Cookie: `other=1; CF_Authorization=hdr.${validPayload}.sig`,
-    });
-    expect(checkAdminAccess(cookieAccess)).toEqual({
-      authorized: true,
-      email: 'cookie@sugarpush.dance',
-      method: 'cloudflare-access',
+    it('lehnt gefälschte Header, unsignierte und manipulierte Tokens ab', async () => {
+      const { privateKey, jwks } = await makeKeys('kid-1');
+      const jwt = await sign(privateKey, 'kid-1', goodClaims);
+      const deps = { fetchImpl: fetchWith(jwks) };
+
+      // Die frühere Lücke: beliebiger Text im JWT-Header + E-Mail-Header
+      const forged = new Headers({
+        'Cf-Access-Authenticated-User-Email': 'admin@example.org',
+        'Cf-Access-Jwt-Assertion': 'header.payload.sig',
+      });
+      expect((await checkAdminAccess(forged, undefined, config, deps)).authorized).toBe(false);
+
+      // Unsigniert mit plausiblem Payload
+      const unsigned = `${b64url('{"alg":"RS256","kid":"kid-1"}')}.${b64url(JSON.stringify(goodClaims))}.AAAA`;
+      expect(
+        (await checkAdminAccess(new Headers({ 'Cf-Access-Jwt-Assertion': unsigned }), undefined, config, deps))
+          .authorized,
+      ).toBe(false);
+
+      // Payload nachträglich ausgetauscht (Signatur passt nicht mehr)
+      const [h, , s] = jwt.split('.');
+      const tampered = `${h}.${b64url(JSON.stringify({ ...goodClaims, email: 'other@example.org' }))}.${s}`;
+      expect(
+        (await checkAdminAccess(new Headers({ 'Cf-Access-Jwt-Assertion': tampered }), undefined, config, deps))
+          .authorized,
+      ).toBe(false);
     });
 
-    // Expired JWT in cookie must be rejected
-    const expiredPayload = btoa(
-      JSON.stringify({ email: 'cookie@sugarpush.dance', exp: Math.floor(Date.now() / 1000) - 60 }),
-    )
-      .replace(/\+/g, '-')
-      .replace(/\//g, '_')
-      .replace(/=+$/, '');
-    const expiredCookie = new Headers({
-      Cookie: `CF_Authorization=hdr.${expiredPayload}.sig`,
-    });
-    expect(checkAdminAccess(expiredCookie).authorized).toBe(false);
+    it('prüft Audience, Aussteller, Ablauf, Schlüssel und Konfiguration', async () => {
+      const { privateKey, jwks } = await makeKeys('kid-1');
+      const other = await makeKeys('kid-1');
+      const deps = { fetchImpl: fetchWith(jwks) };
+      const check = async (claims: Record<string, unknown>, key = privateKey, cfg: typeof config | null = config) =>
+        (
+          await checkAdminAccess(
+            new Headers({ 'Cf-Access-Jwt-Assertion': await sign(key, 'kid-1', claims) }),
+            undefined,
+            cfg,
+            deps,
+          )
+        ).authorized;
 
-    // Optional Bearer token check
+      expect(await check(goodClaims)).toBe(true);
+      expect(await check({ ...goodClaims, aud: ['anderer-tag'] })).toBe(false);
+      expect(await check({ ...goodClaims, iss: 'https://evil.cloudflareaccess.com' })).toBe(false);
+      expect(await check({ ...goodClaims, exp: nowSec - 60 })).toBe(false);
+      expect(await check({ ...goodClaims, email: '' })).toBe(false);
+      expect(await check(goodClaims, other.privateKey)).toBe(false); // falscher Schlüssel
+      expect(await check(goodClaims, privateKey, null)).toBe(false); // keine Konfiguration → fail-closed
+    });
+
+    it('parseAccessConfig akzeptiert nur gültige Team-Domains mit AUD', () => {
+      expect(parseAccessConfig('https://Team-X.cloudflareaccess.com/', ' a , b ')).toEqual({
+        teamDomain: 'team-x.cloudflareaccess.com',
+        audiences: ['a', 'b'],
+      });
+      expect(parseAccessConfig('evil.example.com', 'a')).toBeNull();
+      expect(parseAccessConfig('team.cloudflareaccess.com', '')).toBeNull();
+      expect(parseAccessConfig(undefined, undefined)).toBeNull();
+    });
+  });
+
+  it('prüft den Bearer-Token fail-closed', async () => {
+    expect((await checkAdminAccess(new Headers())).authorized).toBe(false);
     const bearerHeaders = new Headers({ Authorization: 'Bearer secret-123' });
-    expect(checkAdminAccess(bearerHeaders, 'wrong-token').authorized).toBe(false);
-    expect(checkAdminAccess(bearerHeaders, 'secret-123')).toEqual({
+    expect((await checkAdminAccess(bearerHeaders, 'wrong-token')).authorized).toBe(false);
+    expect((await checkAdminAccess(bearerHeaders)).authorized).toBe(false);
+    expect(await checkAdminAccess(bearerHeaders, 'secret-123')).toEqual({
       authorized: true,
       email: 'api-token@automation',
       method: 'bearer-token',
     });
   });
-
   it('generates clean URL-safe slug IDs', () => {
     expect(generateEventSlugId('Größtes WCS-Social in München!', '2026-12-20')).toBe(
       'adm-groesstes-wcs-social-in-muenchen-2026-12-20',

@@ -27,7 +27,7 @@ export function onRequestOptions(context: PagesFunctionContext): Response {
 
 export async function onRequestPost(context: PagesFunctionContext): Promise<Response> {
   const corsHeaders = ADMIN_CORS(context.request.headers.get('Origin'));
-  const auth = requireAdmin(context, corsHeaders);
+  const auth = await requireAdmin(context, corsHeaders);
   if (!auth.ok) return auth.response;
 
   const geminiApiKey = String(context.env.GEMINI_API_KEY || '').trim();

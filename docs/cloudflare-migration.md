@@ -417,6 +417,7 @@ Solange Phase 5 (Abschaltung von GitHub Pages) noch nicht durchgeführt wurde, i
 
 | **20.12.2026** | E-Mail-Umfang geklärt | IONOS-Mail wird nicht genutzt; MX/SPF werden nur mitkopiert (DNS only), E-Mail-Umzug ist zurückgestellt und nicht Teil der Website-Migration. Mail-Tests in Phase 2/5.2 entfallen. |
 | **20.12.2026** | Staffelung entschieden | Umzug zuerst rein statisch (Option A), Functions/Admin auf Hannover als eigener Folgeschritt (Phase 6). PR-Previews: Ja. |
+| **20.12.2026** | GitHub-Repo auf `private` vorgemerkt | Nach Abschaltung von GitHub Pages im Rahmen der Migration prüfen, ob `donkuleone/wcshannover` auf **privat** gestellt werden soll (Voraussetzung: ausreichend Luft im GitHub-Free-Limit von 2.000 Actions-Minuten/Monat; `GITHUB_TOKEN`/PAT-Zugriff für `SYNC_DISPATCH_URL` prüfen). |
 
 
 
@@ -454,7 +455,7 @@ Voraussetzung: Phasen 1–5 abgeschlossen und stabil.
 | **1 – Umzug & DNS** | `www.wcs-hannover.de` läuft über Cloudflare, DNS komplett bei Cloudflare | Phasen 1–5 dieses Dokuments inkl. PR-Previews; nach 24–48 h GitHub Pages abschalten, `CNAME` & alten Deploy-Job entfernen | **Umgesetzt am 20.12.2026** (Zone aktiv, `www` auf Pages, Apex-301, GSC-Domain-Property per TXT, IndexNow in `deploy-hannover`); offen: GitHub Pages nach 24–48 h abschalten & aufräumen |
 | **2 – Kontakt-E-Mail** | `kontakt@wcs-hannover.de` kommt im bestehenden Postfach an | Cloudflare **Email Routing** (kostenlos, nur Weiterleitung) statt IONOS-Postfach; alte IONOS-MX/SPF-Einträge löschen; DMARC-TXT (`_dmarc`) setzen; Testmail. Optional Antworten als `kontakt@…` via Gmail „Senden als“ oder Resend | **Umgesetzt am 20.12.2026** (`kontakt@wcs-hannover.de` → Gmail, Catch-all aus, Testmail angekommen); offen: DMARC-TXT, Antworten als `kontakt@…` |
 | **3 – Functions & Admin auf Hannover** | `www.wcs-hannover.de/admin/` im Hannover-Look | Phase 6 (Abschnitt 9); zusätzlich Resend-Domain `wcs-hannover.de` verifizieren (SPF/DKIM) und Domain in Mail-Links pro Marke prüfen | Geplant |
-| **4 – Extras** | Feinschliff | DNSSEC aktivieren (DS-Eintrag bei IONOS); optional `media.wcs-hannover.de` auf R2-Bucket `wcs-media` (First-Party-Video); optional GSC-Domain-Property; kosmetisch: D1-Datenbank `sugarpush-events` → `wcs-db` umbenennen (siehe Hinweis unten); Doku-Sync (`GEMINI.md`, `docs/cloudflare-d1.md`, `docs/cloudflare-r2.md`, regression-check-Skill) | Optional |
+| **4 – Extras** | Feinschliff | DNSSEC aktivieren (DS-Eintrag bei IONOS); optional `media.wcs-hannover.de` auf R2-Bucket `wcs-media` (First-Party-Video); optional GSC-Domain-Property; kosmetisch: D1-Datenbank `sugarpush-events` → `wcs-db` umbenennen (siehe Hinweis unten); optional GitHub-Repo auf **privat** setzen (siehe Hinweis unten); Doku-Sync (`GEMINI.md`, `docs/cloudflare-d1.md`, `docs/cloudflare-r2.md`, regression-check-Skill) | Optional |
 
 **Entscheidung E-Mail:** Keine kostenpflichtige Lösung. Weiterleitung über Cloudflare Email Routing; IONOS-Mail bleibt ungenutzt. Voraussetzung ist die aktive Zone aus Etappe 1.
 
@@ -466,7 +467,14 @@ Voraussetzung: Phasen 1–5 abgeschlossen und stabil.
 
 **Ergänzung 20.12.2026 – Google Search Console per DNS-TXT verifizieren (vor dem Cutover):** Cloudflare Pages leitet /google0206b896824065dd.html per 308 auf /google0206b896824065dd um (200 mit korrektem Inhalt). Ob Googles Datei-Prüfung dem Redirect folgt, ist unklar. Daher in der Search Console eine Domain-Property für wcs-hannover.de anlegen und den TXT-Eintrag in der Cloudflare-Zone setzen (nach Phase 2, vor Phase 4). Die URL-Präfix-Property bleibt daneben bestehen.
 
-**Reihenfolge der Restarbeiten (Stand 20.12.2026):** (1) einige Tage beobachten, (2) GitHub Pages abschalten und aufräumen (CNAME, Pages-Job, pages:/id-token:-Rechte), (3) Etappe 3 Functions & Admin auf Hannover, (4) zuletzt D1-Umbenennung nach wcs-db.
+**Reihenfolge der Restarbeiten (Stand 20.12.2026):** (1) einige Tage beobachten, (2) GitHub Pages abschalten und aufräumen (CNAME, Pages-Job, pages:/id-token:-Rechte), (3) Etappe 3 Functions & Admin auf Hannover, (4) zuletzt D1-Umbenennung nach wcs-db & optional Repo auf `private` prüfen.
+
+**Vorgemerkt (20.12.2026): GitHub-Repository `donkuleone/wcshannover` auf `private` setzen?**
+* **Frühestens sinnvoll:** sobald GitHub Pages abgeschaltet und aus `.github/workflows/deploy.yml` entfernt ist (im GitHub-Free-Plan erfordert GitHub Pages ein öffentliches Repo).
+* **Vorab prüfen:**
+  * **GitHub-Actions-Minuten:** Öffentliche Repos sind kostenlos/unbegrenzt; im Free-Plan haben private Repos **2.000 Minuten/Monat** (Abrechnung pro Job auf volle Minute aufgerundet – `sync-events.yml` alle 4 h + `deploy.yml` mit Playwright-Builds).
+  * **PAT-/Token-Zugriff:** Token für `SYNC_DISPATCH_URL` (`src/lib/syncTrigger.ts`) muss Zugriff auf das private Repo haben (`repo`-Scope bzw. passendes Fine-grained PAT).
+* **Status:** Wird vom Nutzer noch gegen den aktuellen Actions-Verbrauch geprüft.
 
 **To-do: Resend für WCS Hannover einrichten (analog Sugar Push, Etappe 3)**
 * In Resend die Domain `wcs-hannover.de` hinzufügen und verifizieren; die von Resend genannten DNS-Einträge (SPF/DKIM, meist auf einer Subdomain wie `send.`) in der Cloudflare-Zone anlegen. Prüfen, dass sie nicht mit dem bestehenden Root-SPF von Email Routing (`include:_spf.mx.cloudflare.net`) kollidieren.

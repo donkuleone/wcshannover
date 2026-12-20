@@ -4183,6 +4183,24 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/2027-04-08-test-region-sog8j5/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.wcs-hannover.de/events/2027-04-08-test-region-sog8j5/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.wcs-hannover.de/en/events/2027-04-08-test-region-sog8j5/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.wcs-hannover.de/events/2027-04-08-test-region-sog8j5/" />
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/en/events/2027-04-08-test-region-sog8j5/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.wcs-hannover.de/events/2027-04-08-test-region-sog8j5/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.wcs-hannover.de/en/events/2027-04-08-test-region-sog8j5/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.wcs-hannover.de/events/2027-04-08-test-region-sog8j5/" />
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/2027-04-08-franconian-swing-project-wsdc-trial-event-nuernberg-1vema1/</loc>
     <xhtml:link rel="alternate" hreflang="de" href="https://www.wcs-hannover.de/events/2027-04-08-franconian-swing-project-wsdc-trial-event-nuernberg-1vema1/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.wcs-hannover.de/en/events/2027-04-08-franconian-swing-project-wsdc-trial-event-nuernberg-1vema1/" />
@@ -5765,24 +5783,6 @@
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.65</priority>
-  </url>
-  <url>
-    <loc>https://www.wcs-hannover.de/events/laufend-test-region-1tnxcl/</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.wcs-hannover.de/events/laufend-test-region-1tnxcl/" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.wcs-hannover.de/en/events/laufend-test-region-1tnxcl/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.wcs-hannover.de/events/laufend-test-region-1tnxcl/" />
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
-  </url>
-  <url>
-    <loc>https://www.wcs-hannover.de/en/events/laufend-test-region-1tnxcl/</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.wcs-hannover.de/events/laufend-test-region-1tnxcl/" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.wcs-hannover.de/en/events/laufend-test-region-1tnxcl/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.wcs-hannover.de/events/laufend-test-region-1tnxcl/" />
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://www.wcs-hannover.de/events/laufend-after-wcs-du-jeudi-paris-1j42nc/</loc>

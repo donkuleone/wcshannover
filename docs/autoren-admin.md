@@ -1,4 +1,4 @@
-# Design Doc: Autoren-Admin (Arbeitstitel; Rollenname offen, Favorit „⚓ Event-Admiral“)
+# Design Doc: Community Hero (technisch: uthor_admin, früher Arbeitstitel 
 
 * **Status:** Idee festgelegt (19.12.2026), **Umsetzung offen** – Umsetzungsplan unten.
 * **Geltungsbereich:** `https://www.wcs-hannover.de/` & `https://sugarpush.dance/`
@@ -25,7 +25,7 @@ Unbekannt ──► Vertraut (automatisch / Schalter) ──► Autoren-Admin (A
 | 3 | **Geltungsbereich** | **Nicht** auf Events der eigenen E-Mail beschränkt: Viele Freiwillige organisieren Events **für beliebige Vereine** (ohne Mitgliedschaft, ohne Vereins-Mail). Autoren-Admins dürfen **alle Events bekannt geben, die sie bekannt geben wollen** – der Status hängt **an der Person (E-Mail), nicht am Veranstalter/Verein**. |
 | 4 | **Ablauf** | Kein Ablauf; nur manueller Widerruf. |
 | 5 | **Badge** | Öffentliches Badge für Events von Autoren-Admins (siehe 4.4). |
-| 6 | **Name** | Offen (Favorit `⚓ Event-Admiral`, intern `author_admin`). |
+| 6 | **Name** | **Community Hero / Heroes (kurz Hero)** – entschieden 20.12.2026; intern `author_admin`. Badge-Text z. B. `🦸 Von Community Hero gepflegt`. |
 
 **Abgeleitete Konsequenzen des erweiterten Geltungsbereichs:**
 * Neue Meldungen laufen über `/melden/` ohne Token → Identität nur über die E-Mail-Adresse ⇒ **Mail-Bestätigung (Double-Opt-in) ist Pflicht**, sonst könnte jemand die Adresse eines Autoren-Admins fälschen.
@@ -66,7 +66,7 @@ Unbekannt ──► Vertraut (automatisch / Schalter) ──► Autoren-Admin (A
 ### 4.4 Phase 4 – Öffentliches Badge *(~2–3 h)*
 * Flag `events.verified_author` wird beim Live-Schalten/Freigeben durch einen Autoren-Admin gesetzt; beim **Widerruf** eines Autoren-Admins für alle seine Events zurückgesetzt (Abfrage über `submissions.published_event_id` + E-Mail).
 * Datenmodell-Checkliste: `db/schema.sql`, `src/lib/d1.ts`, `src/lib/d1Mirror.ts`, `src/lib/types.ts`, Export (`scripts/export-d1.mjs`), Parser `src/lib/events.ts`.
-* Anzeige: kleines Badge `✓ Verifizierte:r Veranstalter:in` (Arbeitstext; später Rollenname) auf Event-Card (hinter `Mehr anzeigen`) und Detailseite, DE/EN, beide Brands; Tests in `tests/regression.spec.ts`.
+* Anzeige: kleines Badge `🦸 Von Community Hero gepflegt` / `🦸 Run by a Community Hero` (bewusst nicht „verifiziert“, siehe Hinweis zu Fremdveranstalter-Events; Wertschätzungs-Ausbau siehe `docs/community-heroes.md`) auf Event-Card (hinter `Mehr anzeigen`) und Detailseite, DE/EN, beide Brands; Tests in `tests/regression.spec.ts`.
 * **Open Question:** Badge nur auf Detailseite oder auch auf Karte/Timeline? (Tendenz: Card + Detailseite.)
 
 ### 4.5 Phase 5 – Doku & Rollout *(~1 h)*
@@ -93,7 +93,7 @@ Unbekannt ──► Vertraut (automatisch / Schalter) ──► Autoren-Admin (A
 | **19.12.2026** | **Geltungsbereich erweitert** | Status gilt **personenbezogen für alle Events**, die die Person bekannt geben will – nicht nur für Events der eigenen E-Mail/des eigenen Vereins (Freiwillige organisieren für beliebige Vereine). Double-Opt-in für neue Events wird dadurch Pflicht. |
 
 ### Offene Fragen
-1. **Rollenname** (Favorit `⚓ Event-Admiral`).
+1. ~~Rollenname~~ → **entschieden: Community Hero** (20.12.2026).
 2. Dürfen Autoren-Admins künftig auch **bestehende Events anderer** bearbeiten (z. B. über „Event übernehmen“ im Admin-Feed/Suche)? MVP: nein.
 3. Höhe der Tageslimits (Änderungen/Event, neue Events/Autor:in).
 4. Badge-Platzierung (Card + Detailseite vs. zusätzlich Karte/Timeline).

@@ -46,6 +46,13 @@ Lebende Sammlung der stärksten Verkaufs-, Nutzen- und Kommunikationsargumente f
 
 ---
 
+## Für die Menschen hinter der Szene
+
+9. **Community Heroes – Wertschätzung für Freiwillige *(Vision, in Planung)***
+   * Ohne die vielen Menschen, die unentgeltlich Events organisieren, Flyer gestalten, mit Veranstalter:innen sprechen oder Thekendienst machen, gäbe es keine Community. **Community Heroes** bekommen auf beiden Brands Sichtbarkeit und Dank: direkt live veröffentlichen (kein Prüf-Stau), ein Hero-Badge am Event, eine Heroes-Seite mit Opt-in-Profilen, „Danke“ von Tänzer:innen und einen persönlichen Jahresrückblick.
+   * *Werbetext-Entwurf:* „Du organisierst, wir feiern dich. Community Heroes halten die Szene am Laufen – dafür sagen wir Danke.“ Details: `docs/community-heroes.md`.
+
+---
 ## Grundprinzip
 
 * **100 % kostenlos, werbefrei, datensparsam (kein Cookie-Banner, kein Tracking-Müll) und von der Community für die Community.**

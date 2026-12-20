@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-20T15:58:47.374Z",
+  "generatedAt": "2026-12-20T16:03:23.400Z",
   "todayIso": "2026-12-20",
   "count": 531,
   "regionalCount": 370,
@@ -12795,7 +12795,7 @@
       "veranstalter": "",
       "preis": "",
       "quelle": "",
-      "beschreibung": "<TEST>",
+      "beschreibung": "<TEST> hallo",
       "hinzugefuegt_am": "2026-12-20",
       "wsdc": false,
       "pro": false,

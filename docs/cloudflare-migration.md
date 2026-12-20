@@ -1,4 +1,4 @@
-# Migrationsleitfaden: Umzug von `wcs-hannover.de` von GitHub Pages zu Cloudflare
+﻿# Migrationsleitfaden: Umzug von `wcs-hannover.de` von GitHub Pages zu Cloudflare
 
 * **Status:** Planungs- & Migrationsleitfaden (noch nicht umgesetzt)
 * **Erstellt:** 19.12.2026
@@ -14,7 +14,7 @@
 | Bereich | Heute (Ist) | Ziel (Soll) |
 | :--- | :--- | :--- |
 | **Quellcode, PRs & CI/CD** | GitHub (`donkuleone/wcshannover`, GitHub Actions) | **Bleibt unverändert auf GitHub** (Tests, Builds, 4h-D1-Sync, Weekly-Report) |
-| **Domain-Registrar & E-Mail** | IONOS (`wcs-hannover.de`, Mail über `mx00/mx01.ionos.de`) | **Bleibt unverändert bei IONOS** (kein Domain-Transfer/AuthCode nötig!) |
+| **Domain-Registrar** | IONOS (`wcs-hannover.de`) | **Bleibt unverändert bei IONOS** (kein Domain-Transfer/AuthCode nötig!). E-Mail wird nicht genutzt (siehe Abschnitt 2.1). |
 | **DNS & SSL/TLS** | IONOS-Nameserver (`ui-dns.*`) + GitHub-Pages-SSL | **Cloudflare DNS & Edge-SSL** (analog `sugarpush.dance` & den 3 Alias-Domains) |
 | **Web-Hosting (Static Site)** | **GitHub Pages** (`donkuleone.github.io`, `public/CNAME`) | **Cloudflare Pages** (eigenes Direct-Upload-Projekt `wcs-hannover`) |
 | **Backend-API, D1, R2 & Admin** | Cloudflare (`sugarpush.dance/api/*`, `/admin/`, `media.sugarpush.dance`) | **Bleibt zentral auf `sugarpush.dance`** (optional `media.wcs-hannover.de` als zusätzliche R2-Domain) |
@@ -45,6 +45,8 @@ GitHub (Repo + Actions: Vitest, Build, Playwright, 4h D1-Export)
 
 ## 2. Ist-Zustand (verifiziert am 19.12.2026)
 
+> **Hinweis (20.12.2026):** Die IONOS-Mailpostfächer werden nicht genutzt. E-Mail-Kontinuität ist daher **kein Blocker**; der Mail-Umzug ist ausdrücklich zurückgestellt. Die MX-/SPF-Einträge werden beim Zonen-Import lediglich unverändert mitübernommen.
+
 ### 2.1 Aktuelle Live-DNS-Einträge von `wcs-hannover.de` (bei IONOS)
 
 | Host | Typ | Aktueller Wert | Funktion / Hinweis |
@@ -53,8 +55,8 @@ GitHub (Repo + Actions: Vitest, Build, Playwright, 4h D1-Export)
 | `@` (`wcs-hannover.de`) | `A` | `185.199.108.153`, `.109.153`, `.110.153`, `.111.153` | GitHub Pages IPv4 (Apex → Redirect auf `www`) |
 | `@` (`wcs-hannover.de`) | `AAAA` | `2606:50c0:8000::153` bis `8003::153` | GitHub Pages IPv6 (Apex → Redirect auf `www`) |
 | `www` (`www.wcs-hannover.de`) | `CNAME` | `donkuleone.github.io` | GitHub Pages Live-Ziel |
-| `@` (`wcs-hannover.de`) | `MX` | `mx00.ionos.de` (Prio `10`), `mx01.ionos.de` (Prio `10`) | **KRITISCH:** E-Mail-Empfang über IONOS! |
-| `@` (`wcs-hannover.de`) | `TXT` | `v=spf1 include:_spf-eu.ionos.com ~all` | **KRITISCH:** SPF-Eintrag für IONOS-E-Mail-Versand! |
+| `@` (`wcs-hannover.de`) | `MX` | `mx00.ionos.de` (Prio `10`), `mx01.ionos.de` (Prio `10`) | Ungenutzt (Stand 20.12.2026: IONOS-Mail wird nicht verwendet). Wird nur der Vollständigkeit halber nach Cloudflare mitkopiert (*DNS only*); Umzug/Neuaufbau einer Mail-Lösung ist **nicht** Teil dieser Migration. |
+| `@` (`wcs-hannover.de`) | `TXT` | `v=spf1 include:_spf-eu.ionos.com ~all` | Ungenutzt (gehört zur nicht genutzten IONOS-Mail); unkritisch, kann mitkopiert werden. |
 
 > **Wichtig vor dem Umzug:** Im IONOS-DNS-Panel zusätzlich prüfen, ob weitere nicht-standardmäßige Subdomains oder Einträge existieren (z. B. DKIM-CNAMEs/TXTs, `_dmarc`, `autodiscover`, Google-Search-Console-TXT-Verifizierungen oder andere Subdomains), die ein einfacher DNS-Scan nicht automatisch erkennt.
 
@@ -73,7 +75,7 @@ GitHub (Repo + Actions: Vitest, Build, Playwright, 4h D1-Export)
 | ID | Entscheidung | Optionen | Empfehlung |
 | :--- | :--- | :--- | :--- |
 | **CF-E1** | **Deploy-Modus in Cloudflare Pages** | **Direct Upload** via `deploy.yml` (`wrangler-action`) vs. Cloudflare-Git-Integration | **Direct Upload** (wie `sugarpush`): Deploy erfolgt erst, nachdem Vitest + Build + Playwright grün sind; keine doppelten Builds; volle Kontrolle über `functions/`. |
-| **CF-E2** | **Umgang mit `functions/` & `/admin/` auf `wcs-hannover.de`** | **Option A (Single-API):** API & Admin bleiben exklusiv auf `sugarpush.dance`; `wcs-hannover` deployt rein statisch ohne `functions/` und ohne `/admin/`.<br>**Option B (Dual-API):** Beide Pages-Projekte bekommen D1/Secrets/Access. | **Option A (dringend empfohlen):** Verhindert ungeschützte `/api/admin/*`-Routen oder HTTP-500-Fehler auf `wcs-hannover.de` und vermeidet doppelte Secret-/Zero-Trust-Pflege. |
+| **CF-E2** | **Umgang mit `functions/` & `/admin/` auf `wcs-hannover.de`** *(Entscheidung 20.12.2026: zuerst Option A, danach separat Option B – siehe Phase 6)* | **Option A (Single-API):** API & Admin bleiben exklusiv auf `sugarpush.dance`; `wcs-hannover` deployt rein statisch ohne `functions/` und ohne `/admin/`.<br>**Option B (Dual-API):** Beide Pages-Projekte bekommen D1/Secrets/Access. | **Option A (dringend empfohlen):** Verhindert ungeschützte `/api/admin/*`-Routen oder HTTP-500-Fehler auf `wcs-hannover.de` und vermeidet doppelte Secret-/Zero-Trust-Pflege. |
 | **CF-E3** | **PR-Previews für `wcs-hannover`** | Bei Pull Requests Vorschau auf `*.wcs-hannover.pages.dev` deployen (wie `sugarpush`)? | **Ja**, kombiniert mit `X-Robots-Tag: noindex, nofollow` auf `*.pages.dev`, damit Suchmaschinen keine Preview-URLs indexieren. |
 | **CF-E4** | **R2 Custom Domain `media.wcs-hannover.de`** | Nach dem DNS-Umzug zusätzlich `https://media.wcs-hannover.de` auf den bestehenden Bucket `wcs-media` schalten? | **Optional (einfacher Bonus):** 2 Minuten im Dashboard, 100 % First-Party für `wcs-hannover.de`, `media.sugarpush.dance` bleibt parallel aktiv. |
 | **CF-E5** | **Custom HTTP-Header (`_headers`)** | Eigene Cache- & Security-Header (`immutable` für `/assets/*`, `max-age=300` für `/data/*.json`, Security-Header) ergänzen? | **Ja**, sauber in `public/brands/hannover/_headers` ablegen. |
@@ -90,7 +92,7 @@ Im Job `deploy-hannover` wird `actions/download-artifact@v4` (`hannover-dist` �
 
 ## 4. Schritt-für-Schritt-Migrationsplan (Zero-Downtime Cutover)
 
-Die Reihenfolge ist bewusst so gewählt, dass `https://www.wcs-hannover.de/` und der E-Mail-Betrieb (`@wcs-hannover.de`) zu **keinem Zeitpunkt ausfallen** und jederzeit innerhalb von Minuten zurückgerollt werden können.
+Die Reihenfolge ist bewusst so gewählt, dass `https://www.wcs-hannover.de/` zu **keinem Zeitpunkt ausfällt** und jederzeit innerhalb von Minuten zurückgerollt werden kann.
 
 ### Phase 1 – Vorbereitung in Cloudflare (0 Risiko für Live-Betrieb)
 
@@ -134,7 +136,7 @@ Die Reihenfolge ist bewusst so gewählt, dass `https://www.wcs-hannover.de/` und
 4. **Nameserver bei IONOS umstellen:**
    * Cloudflare nennt zwei Nameserver (im selben Account in der Regel identisch zu `sugarpush.dance` / `wcshannover.de`, z. B. `hans.ns.cloudflare.com` und `teagan.ns.cloudflare.com` – exakt die im Dashboard angezeigten Werte übernehmen!).
    * Im IONOS-Kundencenter → *Domains & SSL → `wcs-hannover.de` → Nameserver → Eigene Nameserver verwenden* → die beiden Cloudflare-Nameserver eintragen und speichern.
-5. **Aktivierung & E-Mail-Kontinuität verifizieren:**
+5. **Aktivierung verifizieren:**
    * Warten (typischerweise 15 Minuten bis wenige Stunden), bis die Zone `wcs-hannover.de` in Cloudflare den Status **Active** zeigt.
    * Prüfen per PowerShell:
      ```powershell
@@ -142,7 +144,7 @@ Die Reihenfolge ist bewusst so gewählt, dass `https://www.wcs-hannover.de/` und
      Resolve-DnsName wcs-hannover.de -Type MX
      Resolve-DnsName wcs-hannover.de -Type TXT
      ```
-   * **E-Mail-Test:** Eine Test-E-Mail an und von einer `@wcs-hannover.de`-Adresse senden (falls IONOS-Postfächer/Weiterleitungen genutzt werden) und Zustellung prüfen.
+   * **E-Mail:** nicht nötig (IONOS-Mail ungenutzt, Umzug zurückgestellt).
    * **Website-Check:** `https://www.wcs-hannover.de/` lädt unterbrechungsfrei weiter von GitHub Pages.
 
 ---
@@ -359,7 +361,7 @@ curl.exe -sI "https://www.wcs-hannover.de/feeds/region-termine.ics" | Select-Str
 * [ ] Startseite (`https://www.wcs-hannover.de/`) lädt Events, Karte (OSM-Kacheln), Monatskalender und Dark Mode fehlerfrei.
 * [ ] Formulare testen (CORS gegen `https://sugarpush.dance/api/submit` – `https://www.wcs-hannover.de` ist bereits in `ALLOWED_CORS_ORIGINS` in `src/lib/d1.ts` freigegeben!).
 * [ ] Umami-Dashboard prüfen: Seitenaufrufe auf `www.wcs-hannover.de` laufen weiter ein (`data-domains="www.wcs-hannover.de,wcs-hannover.de"`).
-* [ ] E-Mail-Empfang und -Versand auf `@wcs-hannover.de` (IONOS MX/SPF) funktioniert ohne Verzögerung.
+* [ ] (Entfällt: E-Mail wird nicht genutzt.)
 * [ ] Einen manuellen `workflow_dispatch` von `deploy.yml` auslösen und prüfen, dass sowohl `deploy-hannover`, `deploy-sugarpush` als auch IndexNow grün durchlaufen.
 * [ ] Google Search Console nach 2–3 Tagen prüfen: keine neuen 404s, Redirect-Fehler oder Canonical-Hinweise.
 
@@ -392,7 +394,7 @@ Solange Phase 5 (Abschaltung von GitHub Pages) noch nicht durchgeführt wurde, i
      * `@` → die 4 GitHub-Pages-`A`-Records (`185.199.108-111.153`) & `AAAA`-Records (`2606:50c0:8000-8003::153`) (**DNS only**).
      * Redirect-Rule `Apex to www (301)` deaktivieren.
   3. Nach 1–5 Minuten liefert GitHub Pages wieder live aus.
-* **Problem schon in Phase 2 (DNS/E-Mail-Probleme nach NS-Wechsel):**
+* **Problem schon in Phase 2 (DNS-Probleme nach NS-Wechsel):**
   * Im IONOS-Kundencenter die Nameserver wieder auf **IONOS-Standard-Nameserver** zurücksetzen (die alten IONOS-DNS-Records bleiben dort in der Regel erhalten bzw. lassen sich aus dem Export aus Phase 2.1 sofort wiederherstellen).
 
 ---
@@ -402,8 +404,8 @@ Solange Phase 5 (Abschaltung von GitHub Pages) noch nicht durchgeführt wurde, i
 | ID | Thema | Empfehlung | Status |
 | :--- | :--- | :--- | :--- |
 | **CF-E1** | Direct Upload (`deploy.yml`) statt Git-Integration für Projekt `wcs-hannover` | Direct Upload | Offen |
-| **CF-E2** | Option A: `wcs-hannover` rein statisch (keine `functions/`, kein `/admin/`; Backend zentral auf `sugarpush.dance`) | Option A | Offen |
-| **CF-E3** | PR-Previews für `wcs-hannover` aktivieren (inkl. `noindex`-Schutz für `*.pages.dev`) | Ja | Offen |
+| **CF-E2** | Zuerst Option A (rein statisch), danach als eigener Schritt Option B (Functions + Admin auf Hannover, Phase 6) | A dann B | **Entschieden (20.12.2026)** |
+| **CF-E3** | PR-Previews für `wcs-hannover` aktivieren (inkl. `noindex`-Schutz für `*.pages.dev`) | Ja | **Entschieden (20.12.2026): Ja** |
 | **CF-E4** | Nach DNS-Umzug zusätzlich `https://media.wcs-hannover.de` auf R2 `wcs-media` schalten | Optional | Offen |
 | **CF-E5** | Eigene Cache- & Security-Header via `public/brands/hannover/_headers` | Ja | Offen |
 
@@ -412,3 +414,52 @@ Solange Phase 5 (Abschaltung von GitHub Pages) noch nicht durchgeführt wurde, i
 | Datum | Thema | Ergebnis |
 | :--- | :--- | :--- |
 | **19.12.2026** | Migrationsleitfaden erstellt | Erstfassung von `docs/cloudflare-migration.md` auf Basis des verifizierten Live-DNS (`ui-dns.*`, IONOS MX/SPF, GitHub Pages A/AAAA/CNAME) sowie der bestehenden `sugarpush.dance`-Cloudflare-Architektur angelegt. |
+
+| **20.12.2026** | E-Mail-Umfang geklärt | IONOS-Mail wird nicht genutzt; MX/SPF werden nur mitkopiert (DNS only), E-Mail-Umzug ist zurückgestellt und nicht Teil der Website-Migration. Mail-Tests in Phase 2/5.2 entfallen. |
+| **20.12.2026** | Staffelung entschieden | Umzug zuerst rein statisch (Option A), Functions/Admin auf Hannover als eigener Folgeschritt (Phase 6). PR-Previews: Ja. |
+
+
+
+---
+
+## 9. Phase 6 – Functions & Admin-UI auf `www.wcs-hannover.de` (eigener Folgeschritt, nach stabilem Umzug)
+
+**Ziel:** `https://www.wcs-hannover.de/admin/` im Hannover-Look statt Absprung auf `sugarpush.dance`. Beide Pages-Projekte nutzen dieselbe D1 (`sugarpush-events`). Motivation: alles zentral bei Cloudflare statt verteilt auf GitHub und Cloudflare.
+
+Voraussetzung: Phasen 1–5 abgeschlossen und stabil.
+
+1. **Code prüfen/anpassen (ich):**
+   * `requireAdmin()` in `src/lib/d1Admin.ts`: Access-Audience (AUD) darf nicht auf die Sugar-Push-App festgelegt sein, sondern muss pro Domain konfigurierbar sein.
+   * Admin-UI im Hannover-Build: Branding und Sprache prüfen.
+   * Links in Mails (Freigabe, Edit-Link, Hero-Verifizierung) je Marke auf die richtige Domain setzen.
+   * Endpunkte `D1_SUBMIT_ENDPOINT` usw. in `src/lib/forms.ts`/`d1Client.ts` auf Same-Origin umstellen oder bewusst bei `sugarpush.dance` belassen.
+2. **Deploy anpassen (ich):** Job `deploy-hannover` mit `actions/checkout@v4` vor dem Wrangler-Upload, damit `functions/` mitdeployed wird (der Trick aus Abschnitt 3 entfällt).
+3. **Cloudflare-Pages-Projekt `wcs-hannover` konfigurieren (du):**
+   * D1-Binding `DB` → `sugarpush-events`.
+   * Alle Secrets/Variablen wie im Projekt `sugarpush` hinterlegen (`ADMIN_API_TOKEN`, `RESEND_API_KEY`, `NOTIFY_EMAIL_*`, `GEMINI_API_KEY` usw.), jeweils für Production und Preview.
+4. **Cloudflare Access (du):** Zweite Access-App für `www.wcs-hannover.de/admin/*` und `/api/admin/*` mit derselben Policy `Admin Allow`; AUD-Wert an mich geben. Public-Path-Override für `/api/admin/events` nur anlegen, wenn Automations dort schreiben sollen (Standard: bleiben bei `sugarpush.dance`).
+5. **Verifikation:** `/admin/` ohne Login → Redirect zum Access-Login; `/api/admin/events` ohne Token → 401/302; mit Login Admin-UI im Hannover-Look; Formular-Test; Preview-Deploys dürfen keine ungeschützten Admin-Routen liefern (Preview-URLs in Access einbeziehen oder Functions dort sperren).
+6. **Doku-Sync:** `GEMINI.md` (Admin-UI-URL, Access-Beschreibung), `docs/cloudflare-d1.md`.
+
+> **Offener Punkt:** Secrets sind dann in zwei Pages-Projekten (und teils in GitHub) zu pflegen. Pro Secret bei Änderung beide Projekte anfassen.
+
+
+
+---
+
+## 10. Etappenplan (Stand 20.12.2026)
+
+| Etappe | Ziel | Inhalt | Status |
+| :--- | :--- | :--- | :--- |
+| **1 – Umzug & DNS** | `www.wcs-hannover.de` läuft über Cloudflare, DNS komplett bei Cloudflare | Phasen 1–5 dieses Dokuments inkl. PR-Previews; nach 24–48 h GitHub Pages abschalten, `CNAME` & alten Deploy-Job entfernen | Geplant (heute) |
+| **2 – Kontakt-E-Mail** | `kontakt@wcs-hannover.de` kommt im bestehenden Postfach an | Cloudflare **Email Routing** (kostenlos, nur Weiterleitung) statt IONOS-Postfach; alte IONOS-MX/SPF-Einträge löschen; DMARC-TXT (`_dmarc`) setzen; Testmail. Optional Antworten als `kontakt@…` via Gmail „Senden als“ oder Resend | Geplant |
+| **3 – Functions & Admin auf Hannover** | `www.wcs-hannover.de/admin/` im Hannover-Look | Phase 6 (Abschnitt 9); zusätzlich Resend-Domain `wcs-hannover.de` verifizieren (SPF/DKIM) und Domain in Mail-Links pro Marke prüfen | Geplant |
+| **4 – Extras** | Feinschliff | DNSSEC aktivieren (DS-Eintrag bei IONOS); optional `media.wcs-hannover.de` auf R2-Bucket `wcs-media` (First-Party-Video); optional GSC-Domain-Property; kosmetisch: D1-Datenbank `sugarpush-events` → `wcs-db` umbenennen (siehe Hinweis unten); Doku-Sync (`GEMINI.md`, `docs/cloudflare-d1.md`, `docs/cloudflare-r2.md`, regression-check-Skill) | Optional |
+
+**Entscheidung E-Mail:** Keine kostenpflichtige Lösung. Weiterleitung über Cloudflare Email Routing; IONOS-Mail bleibt ungenutzt. Voraussetzung ist die aktive Zone aus Etappe 1.
+
+**Kosmetisch (Etappe 4, niedrige Priorität): D1-Umbenennung `sugarpush-events` → `wcs-db`**
+* Entscheidung 20.12.2026: markenneutraler Name **`wcs-db`**, weil beide Marken dieselbe Datenbank nutzen (keine zweite Datenbank für Hannover).
+* D1 kennt meines Wissens keine Umbenennung (im Dashboard gegenprüfen). Vorgehen: neue Datenbank `wcs-db` anlegen → Schema/Daten per `wrangler d1 export` importieren → Bindings (`DB`) in beiden Pages-Projekten, `CLOUDFLARE_D1_DATABASE_ID` in GitHub sowie `wrangler.toml.example`, `db/`-Kommentare, `docs/cloudflare-d1.md` und `GEMINI.md` anpassen.
+* Während des Wechsels keine Schreibzugriffe (Automations, Meldungen, Admin pausieren); alte Datenbank noch eine Weile als Backup behalten.
+* Erst **nach** Etappe 1–3 durchführen, nicht mitten im Domain-Umzug.

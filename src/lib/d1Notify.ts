@@ -11,6 +11,8 @@ import type {
 export const ADMIN_BASE_URL = 'https://sugarpush.dance/admin/';
 export const DEFAULT_NOTIFY_FROM = 'Sugar Push <noreply@sugarpush.dance>';
 export const DEFAULT_NOTIFY_ADDRESS = 'noreply@sugarpush.dance';
+export const HANNOVER_NOTIFY_ADDRESS = 'noreply@wcs-hannover.de';
+export const HANNOVER_REPLY_TO_ADDRESS = 'kontakt@wcs-hannover.de';
 
 export interface BrandMailMeta {
   brand: 'hannover' | 'sugarpush';
@@ -32,7 +34,7 @@ export function resolveBrandMailMeta(sourceBrand?: unknown): BrandMailMeta {
   return {
     brand: 'hannover',
     brandName: 'WCS Hannover',
-    from: `WCS Hannover <${DEFAULT_NOTIFY_ADDRESS}>`,
+    from: `WCS Hannover <${HANNOVER_NOTIFY_ADDRESS}>`,
     baseUrl: 'https://www.wcs-hannover.de',
   };
 }

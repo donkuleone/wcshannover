@@ -31,7 +31,7 @@ describe('Cloudflare D1 email notifications', () => {
         beschreibung: 'Tolle Party.',
       },
     });
-    expect(mail.from).toBe('WCS Hannover <noreply@sugarpush.dance>');
+    expect(mail.from).toBe('WCS Hannover <noreply@wcs-hannover.de>');
     expect(mail.subject).toBe('Neue WCS-Event-Meldung: Hannover Social (2027-01-15)');
     expect(mail.reviewUrl).toBe('https://sugarpush.dance/admin/?tab=submissions');
     expect(mail.text).toContain('Meldeart: Regelmäßiger Kurs');
@@ -54,7 +54,7 @@ describe('Cloudflare D1 email notifications', () => {
   });
 
   it('builds brand-aware approved and rejected submitter decision emails', () => {
-    expect(resolveBrandMailMeta('hannover').from).toBe('WCS Hannover <noreply@sugarpush.dance>');
+    expect(resolveBrandMailMeta('hannover').from).toBe('WCS Hannover <noreply@wcs-hannover.de>');
     expect(resolveBrandMailMeta('sugarpush').from).toBe('Sugar Push <noreply@sugarpush.dance>');
 
     const approved = buildSubmissionDecisionEmail({
@@ -63,7 +63,7 @@ describe('Cloudflare D1 email notifications', () => {
       eventUrl: 'https://www.wcs-hannover.de/events/2027-01-15-hannover-friday-social-abc123/',
       sourceBrand: 'hannover',
     });
-    expect(approved.from).toBe('WCS Hannover <noreply@sugarpush.dance>');
+    expect(approved.from).toBe('WCS Hannover <noreply@wcs-hannover.de>');
     expect(approved.subject).toContain('Freigegeben: Hannover Friday Social (WCS Hannover)');
     expect(approved.text).toContain(
       'https://www.wcs-hannover.de/events/2027-01-15-hannover-friday-social-abc123/',
@@ -118,7 +118,7 @@ describe('Cloudflare D1 email notifications', () => {
       locale: 'en',
     });
     expect(approvedHannoverEn.subject).toBe('Approved: Friday Social (WCS Hannover)');
-    expect(approvedHannoverEn.from).toBe('WCS Hannover <noreply@sugarpush.dance>');
+    expect(approvedHannoverEn.from).toBe('WCS Hannover <noreply@wcs-hannover.de>');
   });
 
   it('builds Community Hero decision emails (DE/EN, brand + locale aware)', () => {

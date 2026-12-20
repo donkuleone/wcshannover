@@ -102,9 +102,7 @@ export const ADMIN_EN: Record<string, string> = {
     ') is blocked by default (fail-closed, HTTP 401). In the Cloudflare dashboard, under',
   'Zero Trust → Access → Applications': 'Zero Trust → Access → Applications',
   'eine Anwendung für': 'please create an application for',
-  'sugarpush.dance/admin*': 'sugarpush.dance/admin*',
   'und': 'and',
-  'sugarpush.dance/api/admin/*': 'sugarpush.dance/api/admin/*',
   'ein (Free Plan bis 50 Nutzer, Login per E-Mail-Einmalcode oder Google-Account).':
     '(free plan up to 50 users, login via email one-time code or Google account).',
   'Erneut prüfen': 'Check again',

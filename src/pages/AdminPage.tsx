@@ -996,7 +996,7 @@ export function AdminPage() {
         {!loading && authRequired && (
           <section class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-amber-500/40 p-6 sm:p-8 space-y-3">
             <h2 class="text-lg font-bold text-wcsNavy-900 dark:text-white">{ta('Anmeldung über Cloudflare Access erforderlich')}</h2>
-            <p class="text-sm text-wcsNavy-700 dark:text-slate-300 leading-relaxed">{ta('Die Admin-API (')}<code>{ta('/api/admin/*')}</code>{ta(') ist standardmäßig gesperrt (fail-closed, HTTP 401). Bitte richte im Cloudflare-Dashboard unter')}{' '}<strong>{ta('Zero Trust → Access → Applications')}</strong>{' '}{ta('eine Anwendung für')}{' '}<code>{ta('sugarpush.dance/admin*')}</code>{' '}{ta('und')}{' '}<code>{ta('sugarpush.dance/api/admin/*')}</code>{' '}{ta('ein (Free Plan bis 50 Nutzer, Login per E-Mail-Einmalcode oder Google-Account).')}</p>
+            <p class="text-sm text-wcsNavy-700 dark:text-slate-300 leading-relaxed">{ta('Die Admin-API (')}<code>{ta('/api/admin/*')}</code>{ta(') ist standardmäßig gesperrt (fail-closed, HTTP 401). Bitte richte im Cloudflare-Dashboard unter')}{' '}<strong>{ta('Zero Trust → Access → Applications')}</strong>{' '}{ta('eine Anwendung für')}{' '}<code>{`${typeof window !== 'undefined' && window.location.host ? window.location.host : 'www.wcs-hannover.de'}/admin*`}</code>{' '}{ta('und')}{' '}<code>{`${typeof window !== 'undefined' && window.location.host ? window.location.host : 'www.wcs-hannover.de'}/api/admin/*`}</code>{' '}{ta('ein (Free Plan bis 50 Nutzer, Login per E-Mail-Einmalcode oder Google-Account).')}</p>
             <button
               type="button"
               onClick={loadOverviewAndQueue}

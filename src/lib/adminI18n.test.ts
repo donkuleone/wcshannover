@@ -105,8 +105,16 @@ describe('adminI18n (UI texts)', () => {
   it('translates with parameters and falls back to German for unknown keys', () => {
     expect(translateAdmin('Zurücknehmen', 'en')).toBe('Revert');
     expect(translateAdmin('Zurücknehmen', 'de')).toBe('Zurücknehmen');
-    expect(translateAdmin('Event gelöscht: {titel}', 'en', { titel: 'Social' })).toBe('Event deleted: Social');
-    expect(translateAdmin('Event gelöscht: {titel}', 'de', { titel: 'Social' })).toBe('Event gelöscht: Social');
+    expect(
+      translateAdmin('Event gelöscht: {titel} – Live-Seite wird in wenigen Minuten aktualisiert.', 'en', {
+        titel: 'Social',
+      }),
+    ).toBe('Event deleted: Social – live site will update in a few minutes.');
+    expect(
+      translateAdmin('Event gelöscht: {titel} – Live-Seite wird in wenigen Minuten aktualisiert.', 'de', {
+        titel: 'Social',
+      }),
+    ).toBe('Event gelöscht: Social – Live-Seite wird in wenigen Minuten aktualisiert.');
     expect(translateAdmin('Nicht übersetzter Text', 'en')).toBe('Nicht übersetzter Text');
     expect(fillParams('a {x} {y}', { x: 1 })).toBe('a 1 {y}');
   });

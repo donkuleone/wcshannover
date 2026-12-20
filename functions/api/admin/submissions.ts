@@ -8,6 +8,7 @@ import { parseSubmissionRow, validateSubmissionAction } from '../../../src/lib/d
 import { buildSubmissionDecisionEmail, sendResendEmail } from '../../../src/lib/d1Notify.ts';
 import { isValidEmailAddress } from '../../../src/lib/d1Submit.ts';
 import { approveSubmissionRecord } from '../_publishSubmission.ts';
+import { scheduleSyncDispatch } from '../_triggerSync.ts';
 import {
   jsonResponse,
   missingDbResponse,
@@ -180,6 +181,12 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
       return jsonResponse({ ok: false, error: result.error }, 400, corsHeaders);
     }
 
+    const syncTriggered = scheduleSyncDispatch(context, {
+      source: 'submission',
+      runId: null,
+      reason: 'admin_submission_approve',
+    });
+
     return jsonResponse(
       {
         ok: true,
@@ -190,6 +197,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         eventUrl: result.eventUrl,
         editTokenCreated: result.editTokenCreated,
         submitterNotified: result.submitterNotified,
+        syncTriggered,
       },
       200,
       corsHeaders,

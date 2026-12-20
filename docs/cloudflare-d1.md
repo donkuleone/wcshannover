@@ -80,3 +80,13 @@ Die Admin-API vertraut **keinen** frei setzbaren `Cf-Access-*`-Headern mehr. Jed
 | `CF_ACCESS_AUD` | AUD-Tag der Access-App dieser Domain (mehrere Tags per Komma) |
 
 Fehlen sie, wird der Access-Login **abgelehnt** (fail-closed); nur der Bearer-Token funktioniert dann noch. Jede zusätzliche Domain mit Functions (z. B. `www.wcs-hannover.de` in Etappe 3) braucht eine eigene Access-App und ihren AUD-Tag in `CF_ACCESS_AUD`.
+
+## Automatischer Sync nach manuellen Admin-Änderungen
+
+Umgesetzt auf Branch `feat/admin-sync-dispatch` (Entscheidung vom 20.12.2026, nach Test-Events, die bis zum nächsten 4h-Sync im statischen `events.json` sichtbar blieben):
+
+* **Auslöser (Automations ausgenommen):** Nach erfolgreichem `POST`, `PUT` oder `DELETE` auf `/api/admin/events` (sowie manuellen Freigaben in `submissions.ts`) löst `functions/api/_triggerSync.ts` (Logik in `src/lib/syncTrigger.ts`) per `context.waitUntil()` den bestehenden GitHub-`repository_dispatch`-Trigger (`event_type: sync-events`) aus. Schreibzugriffe mit `X-Run-Id` (Automations/Prompts), `api_unassigned` (Bearer-Token ohne Run-ID) sowie Hero-Auto-Publish lösen **keinen** Trigger aus und laufen weiter über den normalen 4h-Cron.
+* **Debounce im Workflow (`.github/workflows/sync-events.yml`):** `concurrency: { group: sync-events, cancel-in-progress: false }` plus `sleep 120` nur bei `github.event_name == 'repository_dispatch'`, damit mehrere schnelle Admin-Änderungen in einem Sync-Lauf gebündelt werden. Kein zusätzlicher State in D1 nötig.
+* **Fehlertoleranz:** Schlägt der Dispatch fehl, wird nur geloggt (`console.warn`); der Admin-Schreibzugriff bleibt erfolgreich, und der nächste 4h-Sync zieht den Stand nach.
+* **Admin-UI:** Nach dem Löschen eines Events erscheint je nach `syncTriggered` der Hinweis, dass die Live-Seite in wenigen Minuten bzw. beim nächsten Sync aktualisiert wird (DE/EN über `ta()` / `ADMIN_EN`). Zusätzlich steht im Admin-Header ein Button **„Live-Sync starten“** (`POST /api/admin/sync`), mit dem der Export-Workflow jederzeit manuell ausgelöst werden kann.
+* **Voraussetzung (Secret, nicht im Repo):** Fine-grained GitHub-Token (Name auf GitHub: `cloudflare-sync-dispatch`) als Cloudflare-Pages-Secret `GITHUB_DISPATCH_TOKEN` (Repository `donkuleone/wcshannover`, `Contents: Read and write`). Optionales Flag: `ENABLE_SYNC_TRIGGER` (`false`/`0` deaktiviert).

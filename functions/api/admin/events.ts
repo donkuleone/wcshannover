@@ -24,6 +24,7 @@ import {
   requireAdmin,
   type PagesFunctionContext,
 } from '../_types.ts';
+import { scheduleSyncDispatch } from '../_triggerSync.ts';
 
 const ADMIN_CORS = (origin: string | null) => ({
   ...getCorsHeaders(origin),
@@ -103,11 +104,17 @@ async function handleUpsert(
     const existing = await loadExistingEvent(db, normalized.row.id);
     const rec = buildChangeRecord(existing, normalized.row as unknown as Record<string, unknown>, runCtx);
     await runWithChangeLog(db, db.prepare(sql).bind(...params), rec);
+    const syncTriggered = scheduleSyncDispatch(context, {
+      source: runCtx.source,
+      runId: runCtx.runId,
+      reason: requireExistingId ? 'admin_update' : 'admin_create',
+    });
 
     return jsonResponse(
       {
         ok: true,
         event: mapD1RowToApiEvent(normalized.row as unknown as Record<string, unknown>),
+        syncTriggered,
       },
       requireExistingId ? 200 : 201,
       corsHeaders,
@@ -161,7 +168,12 @@ export async function onRequestDelete(context: PagesFunctionContext): Promise<Re
     } catch {
       // Tabelle event_translations existiert ggf. vor Migration noch nicht
     }
-    return jsonResponse({ ok: true, id, deleted }, 200, corsHeaders, 'no-store');
+    const syncTriggered = scheduleSyncDispatch(context, {
+      source: runCtx.source,
+      runId: runCtx.runId,
+      reason: 'admin_delete',
+    });
+    return jsonResponse({ ok: true, id, deleted, syncTriggered }, 200, corsHeaders, 'no-store');
   } catch (err) {
     return jsonResponse(
       { ok: false, error: err instanceof Error ? err.message : 'Fehler beim Löschen in D1.' },

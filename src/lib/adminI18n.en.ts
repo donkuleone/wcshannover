@@ -66,7 +66,19 @@ export const ADMIN_EN: Record<string, string> = {
   'Speichern fehlgeschlagen – bitte erneut versuchen: {message}': 'Saving failed – please try again: {message}',
   'Speichern fehlgeschlagen – bitte erneut versuchen.': 'Saving failed – please try again.',
   'Event „{titel}“ wirklich dauerhaft löschen?': 'Really delete the event “{titel}” permanently?',
-  'Event gelöscht: {titel}': 'Event deleted: {titel}',
+  'Event gelöscht: {titel} – Live-Seite wird in wenigen Minuten aktualisiert.':
+    'Event deleted: {titel} – live site will update in a few minutes.',
+  'Event gelöscht: {titel} – Live-Seite wird beim nächsten Sync aktualisiert.':
+    'Event deleted: {titel} – live site will update on the next sync.',
+  'Live-Sync starten': 'Run live sync',
+  'Starte Sync…': 'Starting sync…',
+  'Löst den GitHub-Export von D1 in die Live-Website aus':
+    'Triggers the GitHub export from D1 to the live website',
+  'Live-Sync angestoßen – die Website wird in wenigen Minuten aktualisiert.':
+    'Live sync triggered – the website will update in a few minutes.',
+  'Sync konnte nicht angestoßen werden: {message}':
+    'Could not trigger live sync: {message}',
+  'Sync konnte nicht angestoßen werden.': 'Could not trigger live sync.',
   'Löschen fehlgeschlagen – bitte erneut versuchen: {message}': 'Deleting failed – please try again: {message}',
   'Löschen fehlgeschlagen – bitte erneut versuchen.': 'Deleting failed – please try again.',
   'Admin & Freigabe (Intern) | Sugar Push / WCS Hannover': 'Admin & Approval (Internal) | Sugar Push / WCS Hannover',
@@ -433,6 +445,11 @@ export const ADMIN_EN_EXTRA: Record<string, string> = {
 
 /** Meldungen der Admin-API (Server) → Englisch. Fehlende Texte erscheinen unübersetzt (Test schlägt dann fehl). */
 export const ADMIN_SERVER_EN: Record<string, string> = {
+  'GITHUB_DISPATCH_TOKEN ist in dieser Umgebung nicht konfiguriert.':
+    'GITHUB_DISPATCH_TOKEN is not configured in this environment.',
+  'Sync-Trigger ist per ENABLE_SYNC_TRIGGER deaktiviert.':
+    'Sync trigger is disabled via ENABLE_SYNC_TRIGGER.',
+  'Sync-Dispatch an GitHub fehlgeschlagen.': 'Sync dispatch to GitHub failed.',
   'Fehler beim Laden der Live-Änderungen.': 'Error loading the live changes.',
   'Ungültiges JSON im Request-Body.': 'Invalid JSON in the request body.',
   'Felder "submissionId" und "action" ("revert" | "confirm") erforderlich.':

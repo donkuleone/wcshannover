@@ -12,10 +12,18 @@ permissions:
   contents: write
   actions: write
 
+concurrency:
+  group: sync-events
+  cancel-in-progress: false
+
 jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
+      - name: Debounce rapid admin updates
+        if: github.event_name == 'repository_dispatch'
+        run: sleep 120
+
       - name: Checkout repository
         uses: actions/checkout@v4
 

@@ -45,12 +45,17 @@ export interface D1Env {
   EDIT_HERO_LIVE_LIMIT_PER_DAY?: string;
   /** Max. direkt veröffentlichte neue Events je Community Hero und 24 h (Standard 10). */
   HERO_NEW_EVENTS_PER_DAY?: string;
+  /** Fine-grained GitHub-Token (Contents: read/write) für `repository_dispatch` nach manuellen Admin-Änderungen. */
+  GITHUB_DISPATCH_TOKEN?: string;
+  /** Optionales Feature-Flag (`false`/`0` deaktiviert den sofortigen Sync-Dispatch). */
+  ENABLE_SYNC_TRIGGER?: string;
 }
 
 export interface PagesFunctionContext<TParams extends Record<string, string> = Record<string, string>> {
   request: Request;
   env: D1Env;
   params: TParams;
+  waitUntil?: (promise: Promise<unknown>) => void;
 }
 
 export function jsonResponse(

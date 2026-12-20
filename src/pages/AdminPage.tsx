@@ -216,6 +216,7 @@ export function AdminPage() {
   const [translating, setTranslating] = useState(false);
   const [loadingEnTranslation, setLoadingEnTranslation] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [syncing, setSyncing] = useState(false);
 
   useEffect(() => {
     applyTheme(theme, true);
@@ -874,10 +875,21 @@ export function AdminPage() {
     setErrorMsg(null);
     setFeedbackMsg(null);
     try {
-      await fetchAdminJson<{ ok: true }>(`/api/admin/events?id=${encodeURIComponent(ev.id)}`, {
-        method: 'DELETE',
-      });
-      setFeedbackMsg(ta('Event gelöscht: {titel}', { titel: ev.titel }));
+      const res = await fetchAdminJson<{ ok: true; syncTriggered?: boolean }>(
+        `/api/admin/events?id=${encodeURIComponent(ev.id)}`,
+        {
+          method: 'DELETE',
+        },
+      );
+      setFeedbackMsg(
+        res.syncTriggered
+          ? ta('Event gelöscht: {titel} – Live-Seite wird in wenigen Minuten aktualisiert.', {
+              titel: ev.titel,
+            })
+          : ta('Event gelöscht: {titel} – Live-Seite wird beim nächsten Sync aktualisiert.', {
+              titel: ev.titel,
+            }),
+      );
       await Promise.all([loadEvents(eventsQuery), loadOverviewAndQueue()]);
     } catch (err) {
       setErrorMsg(
@@ -887,6 +899,28 @@ export function AdminPage() {
       );
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleTriggerSync = async () => {
+    setSyncing(true);
+    setErrorMsg(null);
+    setFeedbackMsg(null);
+    try {
+      await fetchAdminJson<{ ok: true; triggered: boolean }>('/api/admin/sync', {
+        method: 'POST',
+      });
+      setFeedbackMsg(
+        ta('Live-Sync angestoßen – die Website wird in wenigen Minuten aktualisiert.'),
+      );
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? ta('Sync konnte nicht angestoßen werden: {message}', { message: err.message })
+          : ta('Sync konnte nicht angestoßen werden.'),
+      );
+    } finally {
+      setSyncing(false);
     }
   };
 
@@ -919,11 +953,22 @@ export function AdminPage() {
             )}
           </div>
           {overview && (
-            <button
-              type="button"
-              onClick={loadOverviewAndQueue}
-              class="self-start sm:self-auto px-3.5 py-2 rounded-xl text-xs font-bold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500 transition-colors"
-            >{ta('Aktualisieren')}</button>
+            <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+              <button
+                type="button"
+                onClick={handleTriggerSync}
+                disabled={syncing}
+                title={ta('Löst den GitHub-Export von D1 in die Live-Website aus')}
+                class="px-3.5 py-2 rounded-xl text-xs font-bold bg-wcsPink-500 hover:bg-wcsPink-600 disabled:opacity-60 text-white transition-colors"
+              >
+                {syncing ? ta('Starte Sync…') : ta('Live-Sync starten')}
+              </button>
+              <button
+                type="button"
+                onClick={loadOverviewAndQueue}
+                class="px-3.5 py-2 rounded-xl text-xs font-bold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500 transition-colors"
+              >{ta('Aktualisieren')}</button>
+            </div>
           )}
         </div>
 

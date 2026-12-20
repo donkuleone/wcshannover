@@ -141,8 +141,6 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
 
     // Unprotected standalone /stats/ page must not be built anymore; _redirects forwards to /admin/?tab=stats
     expect(fs.existsSync(path.join(distDir, 'stats', 'index.html'))).toBe(false);
-    const redirects = fs.readFileSync(path.join(distDir, '_redirects'), 'utf8');
-    expect(redirects).toContain('/stats/ /admin/?tab=stats 301');
 
     const robots = fs.readFileSync(robotsPath, 'utf8');
     expect(robots).toContain('Sitemap: https://sugarpush.dance/sitemap.xml');
@@ -204,9 +202,10 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
     expect(notFoundHtml).toContain('Sugar Push');
     expect(notFoundHtml).not.toContain('Hannover');
 
-    // Verify legacy /en/ redirects file is bundled for Cloudflare Pages
+    // Verify redirects file is bundled for Cloudflare Pages (legacy /en/ + moved /stats/)
     const redirects = fs.readFileSync(path.join(distDir, '_redirects'), 'utf8');
     expect(redirects).toContain('/en/ / 301');
     expect(redirects).toContain('/en/* /:splat 301');
+    expect(redirects).toContain('/stats/ /admin/?tab=stats 301');
   });
 });

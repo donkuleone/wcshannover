@@ -7,7 +7,7 @@ import type { FieldsRisk } from '../lib/urlRisk.ts';
 import { Footer } from '../components/Footer.tsx';
 import { Header } from '../components/Header.tsx';
 import type { AdminOverviewPayload, SubmissionRecord } from '../lib/d1Admin.ts';
-import type { WhatsappRequestRecord, WhatsappRequestStatus } from '../lib/d1Submit.ts';
+import { todayBerlinIso, type WhatsappRequestRecord, type WhatsappRequestStatus } from '../lib/d1Submit.ts';
 import type { EventDiffEntry } from '../lib/editTokens.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
 import { compressFlyerImage } from '../lib/flyerUpload.ts';
@@ -807,9 +807,19 @@ export function AdminPage() {
 
   const handleSaveEvent = async (e: Event) => {
     e.preventDefault();
-    setSaving(true);
     setErrorMsg(null);
     setFeedbackMsg(null);
+    const trimmedDatum = formState.datum.trim();
+    const trimmedEndDatum = formState.endDatum.trim();
+    if (!trimmedDatum) {
+      setErrorMsg(ta('Bitte wähle ein Datum aus.'));
+      return;
+    }
+    if (trimmedEndDatum && trimmedEndDatum < trimmedDatum) {
+      setErrorMsg(ta('Das Enddatum darf nicht vor dem Startdatum liegen.'));
+      return;
+    }
+    setSaving(true);
     try {
       const isEdit = Boolean(formState.id.trim());
       const res = await fetchAdminJson<{ ok: true; event: WcsEvent }>('/api/admin/events', {
@@ -1800,23 +1810,49 @@ export function AdminPage() {
                     class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
                   />
                   <div class="grid grid-cols-2 gap-2">
-                    <input
-                      type="text"
-                      placeholder={ta('Datum (YYYY-MM-DD)')}
-                      value={formState.datum}
-                      onInput={(e) => setFormState((s) => ({ ...s, datum: (e.currentTarget as HTMLInputElement).value }))}
-                      class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
-                    />
-                    <input
-                      type="text"
-                      placeholder={ta('Enddatum')}
-                      value={formState.endDatum}
-                      onInput={(e) =>
-                        setFormState((s) => ({ ...s, endDatum: (e.currentTarget as HTMLInputElement).value }))
-                      }
-                      class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
-                    />
+                    <label class="block space-y-1">
+                      <span class="block text-[11px] font-semibold text-wcsNavy-600 dark:text-slate-300">
+                        {ta('Datum *')}
+                      </span>
+                      <input
+                        required
+                        type="date"
+                        aria-label={ta('Datum *')}
+                        value={formState.datum}
+                        onInput={(e) => setFormState((s) => ({ ...s, datum: (e.currentTarget as HTMLInputElement).value }))}
+                        class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
+                      />
+                    </label>
+                    <label class="block space-y-1">
+                      <span class="block text-[11px] font-semibold text-wcsNavy-600 dark:text-slate-300">
+                        {ta('Enddatum')}
+                      </span>
+                      <input
+                        type="date"
+                        aria-label={ta('Enddatum')}
+                        min={formState.datum || undefined}
+                        value={formState.endDatum}
+                        onInput={(e) =>
+                          setFormState((s) => ({ ...s, endDatum: (e.currentTarget as HTMLInputElement).value }))
+                        }
+                        class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
+                      />
+                    </label>
                   </div>
+                  {(() => {
+                    const today = todayBerlinIso();
+                    const isPast =
+                      (formState.datum && formState.datum < today) ||
+                      (formState.endDatum && formState.endDatum < today);
+                    if (!isPast) return null;
+                    return (
+                      <p class="rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 px-3 py-2 text-[11px] text-amber-800 dark:text-amber-200">
+                        {ta(
+                          'Hinweis: Mindestens ein Datum liegt in der Vergangenheit. Du kannst es trotzdem speichern (z. B. historisch), es wird auf der Website aber ggf. ausgeblendet.',
+                        )}
+                      </p>
+                    );
+                  })()}
                   <div class="grid grid-cols-2 gap-2">
                     <select
                       value={formState.kategorie}

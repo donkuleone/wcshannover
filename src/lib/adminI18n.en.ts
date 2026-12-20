@@ -210,7 +210,11 @@ export const ADMIN_EN: Record<string, string> = {
   'Event bearbeiten': 'Edit event',
   'Neues Event anlegen': 'Create new event',
   'Abbrechen': 'Cancel',
-  'Datum (YYYY-MM-DD)': 'Date (YYYY-MM-DD)',
+  'Datum *': 'Date *',
+  'Bitte wähle ein Datum aus.': 'Please choose a date.',
+  'Das Enddatum darf nicht vor dem Startdatum liegen.': 'The end date cannot be before the start date.',
+  'Hinweis: Mindestens ein Datum liegt in der Vergangenheit. Du kannst es trotzdem speichern (z. B. historisch), es wird auf der Website aber ggf. ausgeblendet.':
+    'Note: At least one date is in the past. You can still save it (e.g. for historical events), though it may be hidden on the website.',
   'Enddatum': 'End date',
   'party': 'party',
   'kurs': 'course',

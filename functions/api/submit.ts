@@ -20,6 +20,7 @@ import {
   validateWhatsappRequestPayload,
 } from '../../src/lib/d1Submit.ts';
 import { analyzePayloadUrls, formatRiskSummary } from '../../src/lib/urlRisk.ts';
+import { prepareHeroConfirmation } from './_heroPublish.ts';
 import {
   jsonResponse,
   missingDbResponse,
@@ -183,20 +184,30 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
       }
 
       let notified = false;
+      // Community Hero: Bestätigungs-Mail → nach Klick wird die Meldung direkt veröffentlicht (Phase 3)
+      let needsEmailConfirmation = false;
+      try {
+        needsEmailConfirmation = await prepareHeroConfirmation(db, context.env, { id, titel, payload });
+      } catch {
+        needsEmailConfirmation = false;
+      }
       if (resendApiKey && notifyTo) {
         const mail = buildEventSubmissionEmail(validated.data);
         const riskLines = formatRiskSummary(urlRisk);
+        const heroLine = needsEmailConfirmation
+          ? ['🦸 Community Hero: Bestätigungs-Mail versendet – die Meldung wird nach Klick automatisch veröffentlicht (sonst bleibt sie hier in der Prüfung).', '']
+          : [];
         notified = await sendResendEmail({
           apiKey: resendApiKey,
           from: mail.from || notifyFrom,
           to: notifyTo,
-          subject: `${urlRisk.level === 'suspicious' ? '⚠ Link-Verdacht – ' : ''}${mail.subject}`,
-          text: riskLines.length > 0 ? `${riskLines.join('\n')}\n\n${mail.text}` : mail.text,
+          subject: `${urlRisk.level === 'suspicious' ? '⚠ Link-Verdacht – ' : ''}${needsEmailConfirmation ? '🦸 ' : ''}${mail.subject}`,
+          text: [...heroLine, ...(riskLines.length > 0 ? [...riskLines, ''] : []), mail.text].join('\n'),
         });
       }
 
       return jsonResponse(
-        { ok: true, id, target: 'submissions', notified, hasFlyer: Boolean(flyer) },
+        { ok: true, id, target: 'submissions', notified, hasFlyer: Boolean(flyer), needsEmailConfirmation },
         201,
         corsHeaders,
         'no-store',

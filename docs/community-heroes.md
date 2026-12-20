@@ -46,7 +46,7 @@
 
 | Stufe | Inhalt | Abhängigkeit |
 | :--- | :--- | :--- |
-| **0 – Rolle & Antrag** | Hero-Status beantragen & freigeben (Phase 1 + 2 aus `docs/autoren-admin.md`), Beschriftung „Community Hero“, Willkommens-/Dankesmail (H7) | Vertrauens-System (umgesetzt) |
+| **0 – Rolle & Antrag** *(umgesetzt 20.12.2026)* | Hero-Status beantragen & freigeben (Phase 1 + 2 + 3 aus `docs/autoren-admin.md`: alle Felder live, neue Events per Mail-Bestätigung live), Beschriftung „Community Hero“, Willkommens-/Dankesmail (H7) | Vertrauens-System (umgesetzt) |
 | **1 – Sichtbarkeit am Event** | Hero-Badge (H1) + Meilenstein-Badges (H6, nur in Mail/Profil) | Phase 4 `autoren-admin.md` (Flag `verified_author`) |
 | **2 – Öffentliche Anerkennung** | Heroes-Seite mit Opt-in-Profilen (H2) | Profil-Daten (D1) + Foto-Upload (R2, siehe `docs/cloudflare-r2.md`) |
 | **3 – Dank & Wirkung** | „Danke“-Button (H3), Wirkungs-Feedback (H4) | Rate-Limit, Umami-Aggregation |

@@ -389,6 +389,7 @@ export const ADMIN_EN: Record<string, string> = {
 
   // --- Community Heroes ---
   'Community Hero': 'Community Hero',
+  'Neues Event (Community Hero)': 'New event (Community Hero)',
   'Community Hero: alle Änderungen gehen sofort live (außer verdächtige Links)':
     'Community Hero: all changes go live immediately (except suspicious links)',
   'E-Mail {value} als Community Hero gespeichert.': 'Email {value} saved as Community Hero.',

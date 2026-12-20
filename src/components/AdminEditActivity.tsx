@@ -19,6 +19,7 @@ interface LiveItem {
     editorNote?: string;
     trustReason?: string;
     cancellationPending?: boolean;
+    autoPublished?: boolean;
     archived?: boolean;
     revertedAt?: string;
     revertedBy?: string;
@@ -340,6 +341,11 @@ export function AdminEditActivity({
               <article key={item.id} class={`${card} ${reverted ? 'opacity-60' : ''}`}>
                 <div class="flex flex-wrap items-center gap-2">
                   <h3 class="text-sm font-bold text-wcsNavy-900 dark:text-white">{item.titel}</h3>
+                  {p.autoPublished && (
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-800 dark:text-amber-200">
+                      {ta('Neues Event (Community Hero)')}
+                    </span>
+                  )}
                   {action && (
                     <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300">
                       {action}

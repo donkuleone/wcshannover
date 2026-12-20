@@ -39,6 +39,8 @@ export interface D1Env {
   EDIT_LIVE_LIMIT_PER_DAY?: string;
   /** Wie `EDIT_LIVE_LIMIT_PER_DAY`, aber für Community Heroes (Standard 25). */
   EDIT_HERO_LIVE_LIMIT_PER_DAY?: string;
+  /** Max. direkt veröffentlichte neue Events je Community Hero und 24 h (Standard 10). */
+  HERO_NEW_EVENTS_PER_DAY?: string;
 }
 
 export interface PagesFunctionContext<TParams extends Record<string, string> = Record<string, string>> {

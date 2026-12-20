@@ -55,6 +55,10 @@ export const PUBLIC_ERRORS_EN: Record<string, string> = {
   'Du bist bereits Community Hero.': 'You are already a Community Hero.',
   'Deine Anfrage wird bereits geprüft.': 'Your request is already being reviewed.',
   'Für diese Adresse ist aktuell keine Anfrage möglich.': 'A request is currently not possible for this address.',
+  // E-Mail-Bestätigung (Community Hero)
+  'Dieser Bestätigungs-Link ist ungültig oder abgelaufen.': 'This confirmation link is invalid or has expired.',
+  'Fehler bei der Bestätigung.': 'Error during confirmation.',
+
   // Google-Maps-Link
   'Bitte gib einen gültigen Google-Maps-Link an.': 'Please provide a valid Google Maps link.',
   'Die URL ist kein unterstützter Google-Maps-Link.': 'The URL is not a supported Google Maps link.',

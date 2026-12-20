@@ -1025,6 +1025,8 @@ const DE_DICT = {
   'submit.submittingBtn': 'Wird gesendet...',
   'submit.success':
     'Vielen Dank! Dein Vorschlag wurde gespeichert (Status „prüfen“) und wird bald freigeschaltet.',
+  'submit.successHero':
+    'Danke, Community Hero! \ud83e\uddb8 Wir haben dir eine E-Mail geschickt \u2013 sobald du dort auf den Best\u00e4tigungs-Link klickst, geht dein Event sofort live.',
   'submit.errorWithMsg': 'Fehler beim Senden: {msg}',
   'submit.errorFallback': 'Fehler beim Senden. Bitte versuche es später erneut.',
 
@@ -1558,6 +1560,8 @@ const EN_DICT: Record<TranslationKey, string> = {
   'submit.submittingBtn': 'Sending...',
   'submit.success':
     'Thank you! Your submission has been saved for review and will be published soon.',
+  'submit.successHero':
+    'Thank you, Community Hero! \ud83e\uddb8 We have sent you an email \u2013 as soon as you click the confirmation link, your event goes live right away.',
   'submit.errorWithMsg': 'Failed to submit: {msg}',
   'submit.errorFallback': 'Failed to submit. Please try again later.',
 

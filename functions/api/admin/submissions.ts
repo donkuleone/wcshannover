@@ -3,30 +3,11 @@
  * Geschützte Freigabe-Warteschlange für eingegangene Event-Meldungen.
  * POST: { id, action: "approve" | "reject", reviewNote?, eventOverrides? }
  */
-import { buildUpsertEventQuery, getCorsHeaders } from '../../../src/lib/d1.ts';
-import {
-  normalizeAdminEventInput,
-  parseSubmissionRow,
-  resolveApprovedSubmissionStatus,
-  validateSubmissionAction,
-} from '../../../src/lib/d1Admin.ts';
-import {
-  buildSubmissionDecisionEmail,
-  resolveBrandMailMeta,
-  sendResendEmail,
-} from '../../../src/lib/d1Notify.ts';
+import { getCorsHeaders } from '../../../src/lib/d1.ts';
+import { parseSubmissionRow, validateSubmissionAction } from '../../../src/lib/d1Admin.ts';
+import { buildSubmissionDecisionEmail, sendResendEmail } from '../../../src/lib/d1Notify.ts';
 import { isValidEmailAddress } from '../../../src/lib/d1Submit.ts';
-import { buildChangeRecord, loadExistingEvent, runWithChangeLog } from '../_runLog.ts';
-import {
-  ENSURE_EDIT_TOKENS_INDEX_SQL,
-  ENSURE_EDIT_TOKENS_TABLE_SQL,
-  buildEditEventUrl,
-  computeEditTokenExpiry,
-  generateEditToken,
-  hashEditToken,
-  normalizeQuickAction,
-} from '../../../src/lib/editTokens.ts';
-import { buildEventSlug } from '../../../src/lib/seo.ts';
+import { approveSubmissionRecord } from '../_publishSubmission.ts';
 import {
   jsonResponse,
   missingDbResponse,
@@ -189,124 +170,14 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         ? (body.eventOverrides as Record<string, unknown>)
         : {};
 
-    const isEditSubmission = submission.payload?.isEdit === true;
-    const targetPublishedEventId = String(submission.payload?.publishedEventId || '').trim();
-    const quickAction = normalizeQuickAction(submission.payload?.quickAction);
-
-    let existingEventBase: Record<string, unknown> = {};
-    if (isEditSubmission && targetPublishedEventId) {
-      const existingEventRow = await db
-        .prepare('SELECT * FROM events WHERE id = ? LIMIT 1;')
-        .bind(targetPublishedEventId)
-        .first<Record<string, unknown>>();
-      if (existingEventRow) {
-        existingEventBase = {
-          ...existingEventRow,
-          endDatum: existingEventRow.end_datum ?? existingEventRow.endDatum,
-          regionLabel: existingEventRow.region_label ?? existingEventRow.regionLabel,
-          hinzugefuegtAm: existingEventRow.hinzugefuegt_am ?? existingEventRow.hinzugefuegtAm,
-        };
-      }
-    }
-
-    const mergedEventInput: Record<string, unknown> = {
-      ...existingEventBase,
-      ...submission.payload,
-      ...(isEditSubmission && targetPublishedEventId ? { id: targetPublishedEventId } : {}),
-      titel: overrides.titel ?? submission.titel,
-      datum: overrides.datum ?? submission.datum,
-      endDatum: overrides.endDatum ?? submission.endDatum,
-      ort: overrides.ort ?? submission.ort,
-      veranstalter: overrides.veranstalter ?? submission.veranstalter,
-      ...overrides,
-    };
-    const publishedStatus =
-      isEditSubmission && quickAction === 'delete_request'
-        ? 'archiv'
-        : isEditSubmission && typeof existingEventBase.status === 'string' && existingEventBase.status
-          ? String(existingEventBase.status)
-          : resolveApprovedSubmissionStatus(mergedEventInput);
-
-    const normalized = normalizeAdminEventInput({
-      ...mergedEventInput,
-      status: publishedStatus,
+    const result = await approveSubmissionRecord(db, context.env, {
+      submission,
+      reviewer: auth.identity.email,
+      reviewNote,
+      overrides,
     });
-
-    if (!normalized.ok) {
-      return jsonResponse({ ok: false, error: normalized.error }, 400, corsHeaders);
-    }
-
-    const { sql, params } = buildUpsertEventQuery(normalized.row);
-    const existingEvent = await loadExistingEvent(db, normalized.row.id);
-    const changeRec = buildChangeRecord(existingEvent, normalized.row as unknown as Record<string, unknown>, {
-      runId: null,
-      source: 'submission',
-    });
-    await runWithChangeLog(db, db.prepare(sql).bind(...params), changeRec);
-
-    await db
-      .prepare(
-        "UPDATE submissions SET status = 'approved', reviewed_at = ?, reviewed_by = ?, review_note = ?, published_event_id = ? WHERE id = ?;",
-      )
-      .bind(nowIso, auth.identity.email, reviewNote, normalized.row.id, id)
-      .run();
-
-    await db.prepare('DELETE FROM submission_flyers WHERE submission_id = ?;').bind(id).run();
-
-    const brandMeta = resolveBrandMailMeta(sourceBrand);
-    const slug = buildEventSlug({
-      id: normalized.row.id,
-      datum: normalized.row.datum,
-      titel: normalized.row.titel,
-      region: normalized.row.region,
-      regionLabel: normalized.row.region_label,
-      kategorie: normalized.row.kategorie as 'party' | 'kurs' | 'workshop' | 'festival' | 'sonstiges',
-    });
-    const eventUrl = `${brandMeta.baseUrl}/events/${slug}/`;
-
-    // Magic-Edit-Link erzeugen (nur bei Erst-Freigabe mit gültiger Rückmelde-E-Mail)
-    let editUrl = '';
-    let editTokenCreated = false;
-    if (!isEditSubmission && canNotifySubmitter) {
-      await db.prepare(ENSURE_EDIT_TOKENS_TABLE_SQL).run();
-      await db.prepare(ENSURE_EDIT_TOKENS_INDEX_SQL).run();
-      const rawToken = generateEditToken();
-      const tokenHash = await hashEditToken(rawToken);
-      const expiresAt = computeEditTokenExpiry({
-        datum: normalized.row.datum,
-        endDatum: normalized.row.end_datum,
-        wiederholung: normalized.row.wiederholung,
-      });
-      await db
-        .prepare(
-          `INSERT INTO event_edit_tokens (token_hash, submission_id, published_event_id, source_brand, expires_at, created_at)
-           VALUES (?, ?, ?, ?, ?, ?);`,
-        )
-        .bind(tokenHash, id, normalized.row.id, brandMeta.brand, expiresAt, nowIso)
-        .run();
-      editUrl = buildEditEventUrl(brandMeta.baseUrl, rawToken);
-      editTokenCreated = true;
-    }
-
-    let submitterNotified = false;
-    if (canNotifySubmitter) {
-      const mail = buildSubmissionDecisionEmail({
-        decision: 'approved',
-        titel: normalized.row.titel,
-        eventUrl,
-        editUrl: editUrl || undefined,
-        reviewNote,
-        sourceBrand,
-        locale: submission.payload?.locale,
-      });
-      submitterNotified = await sendResendEmail({
-        apiKey: resendApiKey,
-        from: mail.from,
-        to: submitterEmail,
-        subject: mail.subject,
-        text: mail.text,
-        replyTo: notifyReplyTo,
-      });
+    if (!result.ok) {
+      return jsonResponse({ ok: false, error: result.error }, 400, corsHeaders);
     }
 
     return jsonResponse(
@@ -314,11 +185,11 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         ok: true,
         id,
         status: 'approved',
-        publishedEventId: normalized.row.id,
-        publishedStatus,
-        eventUrl,
-        editTokenCreated,
-        submitterNotified,
+        publishedEventId: result.row.id,
+        publishedStatus: result.publishedStatus,
+        eventUrl: result.eventUrl,
+        editTokenCreated: result.editTokenCreated,
+        submitterNotified: result.submitterNotified,
       },
       200,
       corsHeaders,

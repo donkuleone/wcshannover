@@ -3,6 +3,7 @@ import {
   buildEventSubmissionEmail,
   buildSubmissionDecisionEmail,
   buildHeroDecisionEmail,
+  buildSubmissionVerifyEmail,
   resolveMailLocale,
   buildWhatsappRequestEmail,
   resolveBrandMailMeta,
@@ -138,6 +139,17 @@ describe('Cloudflare D1 email notifications', () => {
 
     const rejectedDe = buildHeroDecisionEmail({ decision: 'rejected', name: 'Lisa', sourceBrand: 'sugarpush', locale: 'de' });
     expect(rejectedDe.subject).toBe('Zu deiner Community-Hero-Anfrage (Sugar Push)');
+  });
+
+  it('builds the Community Hero confirmation email (DE/EN) with the verify link', () => {
+    const de = buildSubmissionVerifyEmail({ titel: 'Friday Social', verifyUrl: 'https://www.wcs-hannover.de/melden/#verify=abc', sourceBrand: 'hannover' });
+    expect(de.subject).toBe('Bitte bestätigen, damit es live geht: Friday Social (WCS Hannover)');
+    expect(de.text).toContain('https://www.wcs-hannover.de/melden/#verify=abc');
+    expect(de.text).toContain('48 Stunden');
+    const en = buildSubmissionVerifyEmail({ titel: 'Friday Social', verifyUrl: 'https://sugarpush.dance/submit/#verify=abc', sourceBrand: 'sugarpush' });
+    expect(en.subject).toBe('Please confirm to publish: Friday Social (Sugar Push)');
+    expect(en.text).toContain('valid for 48 hours');
+    expect(en.text).not.toMatch(/Hallo|Bitte/);
   });
 
   it('builds WhatsApp request email with direct review link', () => {

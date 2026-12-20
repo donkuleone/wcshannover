@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'preact/hooks';
 import { EditEventPanel } from '../components/EditEventPanel.tsx';
+import { VerifySubmissionPanel } from '../components/VerifySubmissionPanel.tsx';
 import { Footer } from '../components/Footer.tsx';
 import { Header } from '../components/Header.tsx';
 import { SubmitEventModal } from '../components/SubmitEventModal.tsx';
 import { getCurrentLocale, getLocalizedRoute, t } from '../lib/i18n.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
 
-function readEditTokenFromHash(): string {
+function readTokenFromHash(kind: 'edit' | 'verify'): string {
   if (typeof window === 'undefined') return '';
   const hash = window.location.hash || '';
-  const match = hash.match(/^#edit=([^&]+)/);
+  const match = hash.match(new RegExp(`^#${kind}=([^&]+)`));
   if (!match) return '';
   try {
     return decodeURIComponent(match[1]).trim();
@@ -21,16 +22,19 @@ function readEditTokenFromHash(): string {
 export function MeldenPage() {
   const locale = getCurrentLocale();
   const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
-  const [editToken, setEditToken] = useState<string>(() => readEditTokenFromHash());
+  const [editToken, setEditToken] = useState<string>(() => readTokenFromHash('edit'));
+  const [verifyToken, setVerifyToken] = useState<string>(() => readTokenFromHash('verify'));
 
   useEffect(() => {
     applyTheme(theme, true);
   }, [theme]);
 
   useEffect(() => {
-    const token = readEditTokenFromHash();
-    if (token) {
-      setEditToken(token);
+    const token = readTokenFromHash('edit');
+    const verify = readTokenFromHash('verify');
+    if (token) setEditToken(token);
+    if (verify) setVerifyToken(verify);
+    if (token || verify) {
       window.history.replaceState(null, '', window.location.pathname + window.location.search);
     }
   }, []);
@@ -72,7 +76,9 @@ export function MeldenPage() {
         </section>
 
         <section class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
-          {editToken ? (
+          {verifyToken ? (
+            <VerifySubmissionPanel token={verifyToken} locale={locale} />
+          ) : editToken ? (
             <EditEventPanel token={editToken} locale={locale} />
           ) : (
             <SubmitEventModal open inline />

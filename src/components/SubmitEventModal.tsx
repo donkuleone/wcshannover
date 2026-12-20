@@ -627,11 +627,11 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
     setSubmitting(true);
     setFeedback(null);
     try {
-      await postToWebApp(payload);
+      const response = await postToWebApp(payload);
       trackUmamiEvent('Veranstaltung melden', { mode });
       setFeedback({
         ok: true,
-        text: t('submit.success', locale),
+        text: t(response.needsEmailConfirmation ? 'submit.successHero' : 'submit.success', locale),
       });
       resetFields();
     } catch (err: unknown) {

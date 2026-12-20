@@ -7,6 +7,8 @@ export interface WebAppResponse {
   ok: boolean;
   message?: string;
   error?: string;
+  /** Community Hero: Meldung wird nach Klick auf den Mail-Link direkt veröffentlicht. */
+  needsEmailConfirmation?: boolean;
 }
 
 export const MAX_FORM_PAYLOAD_BYTES = 16_384;

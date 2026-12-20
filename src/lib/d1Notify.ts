@@ -218,6 +218,56 @@ export function buildSubmissionDecisionEmail(params: {
   ];
   return { from: brandMeta.from, subject, text: lines.join('\n') };
 }
+/**
+ * Bestätigungs-Mail für Community Heroes: Nach Klick auf den Link wird die Meldung direkt veröffentlicht
+ * (Double-Opt-in – schützt vor gefälschten Absender-Adressen).
+ */
+export function buildSubmissionVerifyEmail(params: {
+  titel: string;
+  verifyUrl: string;
+  sourceBrand?: unknown;
+  locale?: unknown;
+}): SubmitterDecisionEmail {
+  const brandMeta = resolveBrandMailMeta(params.sourceBrand);
+  const locale = resolveMailLocale(params.locale, params.sourceBrand);
+  const titel = String(params.titel || '').trim();
+  if (locale === 'en') {
+    return {
+      from: brandMeta.from,
+      subject: `Please confirm to publish: ${titel} (${brandMeta.brandName})`,
+      text: [
+        'Hi,',
+        '',
+        `thanks for submitting “${titel}” – as a Community Hero your event can go live right away.`,
+        'Please confirm that this submission is from you:',
+        '',
+        params.verifyUrl,
+        '',
+        'After your confirmation the event is published immediately (the link is valid for 48 hours). If you did not submit this event, simply ignore this email – nothing will be published.',
+        '',
+        'With gratitude,',
+        `Your ${brandMeta.brandName} team`,
+      ].join('\n'),
+    };
+  }
+  return {
+    from: brandMeta.from,
+    subject: `Bitte bestätigen, damit es live geht: ${titel} (${brandMeta.brandName})`,
+    text: [
+      'Hallo,',
+      '',
+      `danke für deine Meldung „${titel}“ – als Community Hero kann dein Event sofort live gehen.`,
+      'Bitte bestätige kurz, dass die Meldung von dir stammt:',
+      '',
+      params.verifyUrl,
+      '',
+      'Nach deiner Bestätigung wird das Event direkt veröffentlicht (der Link ist 48 Stunden gültig). Falls du dieses Event nicht gemeldet hast, ignoriere diese E-Mail einfach – es wird dann nichts veröffentlicht.',
+      '',
+      'Mit Dank,',
+      `Dein ${brandMeta.brandName}-Team`,
+    ].join('\n'),
+  };
+}
 /** Mail an Antragsteller:innen des Community-Hero-Status (Freigabe/Ablehnung), DE/EN je Sprache der Anfrage. */
 export function buildHeroDecisionEmail(params: {
   decision: 'approved' | 'rejected';
@@ -244,7 +294,7 @@ export function buildHeroDecisionEmail(params: {
           'What changes for you:',
           '• Changes to your events now go live immediately – no review step in between (we only take a quick look if a link looks suspicious).',
           '• Use the same edit link as before to keep your events up to date. Share it with your team if you organize together.',
-          '• New events still go through the short review for now – we are working on making that faster for Heroes, too.',
+          '• New events: after submitting you get a short confirmation email – one click and your event goes live immediately (similar events or suspicious links are still checked by us).',
           ...(note ? ['', `A personal note: ${note}`] : []),
           '',
           'Communities live from people like you. If you have ideas, questions or want to tell us what you need, just reply to this email.',
@@ -284,7 +334,7 @@ export function buildHeroDecisionEmail(params: {
         'Das ändert sich für dich:',
         '• Änderungen an deinen Events gehen ab sofort direkt live – ohne Prüfschritt (nur wenn ein Link verdächtig aussieht, schauen wir kurz drauf).',
         '• Nutze weiter deinen bekannten Bearbeitungs-Link, um deine Events aktuell zu halten. Teile ihn gern mit deinem Orga-Team.',
-        '• Neue Events laufen vorerst noch durch die kurze Prüfung – daran arbeiten wir, damit es auch dort für Heroes schneller geht.',
+        '• Neue Events: Nach dem Absenden bekommst du eine kurze Bestätigungs-Mail – ein Klick, und dein Event geht sofort live (bei ähnlichen Events oder auffälligen Links schauen wir vorher kurz drauf).',
         ...(note ? ['', `Eine persönliche Notiz: ${note}`] : []),
         '',
         'Eine Community lebt von Menschen wie dir. Wenn du Ideen oder Fragen hast oder uns sagen möchtest, was du brauchst, antworte einfach auf diese E-Mail.',

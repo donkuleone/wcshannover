@@ -16,6 +16,7 @@ import {
   stripPendingSuffix,
 } from '../../../src/lib/editTrust.ts';
 import { applyEventFieldChanges, resolveSubmitterEmail } from '../_editApply.ts';
+import { HERO_PUBLISH_REVIEWER } from '../../../src/lib/heroPublish.ts';
 import {
   jsonResponse,
   missingDbResponse,
@@ -42,8 +43,8 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
 
   try {
     const result = await db
-      .prepare('SELECT * FROM submissions WHERE reviewed_by = ? ORDER BY submitted_at DESC LIMIT 100;')
-      .bind(AUTO_REVIEWER)
+      .prepare('SELECT * FROM submissions WHERE reviewed_by IN (?, ?) ORDER BY submitted_at DESC LIMIT 100;')
+      .bind(AUTO_REVIEWER, HERO_PUBLISH_REVIEWER)
       .all<Record<string, unknown>>();
     const items = (result.results || []).map((row) => parseSubmissionRow(row));
 
@@ -107,8 +108,8 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
 
   try {
     const row = await db
-      .prepare('SELECT * FROM submissions WHERE id = ? AND reviewed_by = ? LIMIT 1;')
-      .bind(submissionId, AUTO_REVIEWER)
+      .prepare('SELECT * FROM submissions WHERE id = ? AND reviewed_by IN (?, ?) LIMIT 1;')
+      .bind(submissionId, AUTO_REVIEWER, HERO_PUBLISH_REVIEWER)
       .first<Record<string, unknown>>();
     if (!row) {
       return jsonResponse({ ok: false, error: 'Live-Änderung nicht gefunden.' }, 404, corsHeaders);
@@ -149,6 +150,25 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         )
         .run();
       return jsonResponse({ ok: true, action, eventId }, 200, corsHeaders, 'no-store');
+    }
+
+    // action === 'revert' für direkt veröffentlichte neue Events (Community Hero): Event archivieren, Edit-Links sperren
+    if (payload.autoPublished === true) {
+      const archived = await applyEventFieldChanges(db, eventId, {}, { statusOverride: 'archiv' });
+      if (!archived.ok) return jsonResponse({ ok: false, error: archived.error }, 400, corsHeaders);
+      await db
+        .prepare('UPDATE event_edit_tokens SET revoked_at = ? WHERE published_event_id = ? AND revoked_at IS NULL;')
+        .bind(nowIso, eventId)
+        .run();
+      await db
+        .prepare('UPDATE submissions SET payload_json = ?, review_note = ? WHERE id = ?;')
+        .bind(
+          JSON.stringify({ ...payload, revertedAt: nowIso, revertedBy: auth.identity.email, revertSkipped: [] }),
+          `Zurückgenommen (archiviert) von ${auth.identity.email}`,
+          submissionId,
+        )
+        .run();
+      return jsonResponse({ ok: true, action, eventId, reverted: ['status'], skipped: [] }, 200, corsHeaders, 'no-store');
     }
 
     // action === 'revert'

@@ -451,8 +451,8 @@ Voraussetzung: Phasen 1–5 abgeschlossen und stabil.
 
 | Etappe | Ziel | Inhalt | Status |
 | :--- | :--- | :--- | :--- |
-| **1 – Umzug & DNS** | `www.wcs-hannover.de` läuft über Cloudflare, DNS komplett bei Cloudflare | Phasen 1–5 dieses Dokuments inkl. PR-Previews; nach 24–48 h GitHub Pages abschalten, `CNAME` & alten Deploy-Job entfernen | Geplant (heute) |
-| **2 – Kontakt-E-Mail** | `kontakt@wcs-hannover.de` kommt im bestehenden Postfach an | Cloudflare **Email Routing** (kostenlos, nur Weiterleitung) statt IONOS-Postfach; alte IONOS-MX/SPF-Einträge löschen; DMARC-TXT (`_dmarc`) setzen; Testmail. Optional Antworten als `kontakt@…` via Gmail „Senden als“ oder Resend | Geplant |
+| **1 – Umzug & DNS** | `www.wcs-hannover.de` läuft über Cloudflare, DNS komplett bei Cloudflare | Phasen 1–5 dieses Dokuments inkl. PR-Previews; nach 24–48 h GitHub Pages abschalten, `CNAME` & alten Deploy-Job entfernen | **Umgesetzt am 20.12.2026** (Zone aktiv, `www` auf Pages, Apex-301, GSC-Domain-Property per TXT, IndexNow in `deploy-hannover`); offen: GitHub Pages nach 24–48 h abschalten & aufräumen |
+| **2 – Kontakt-E-Mail** | `kontakt@wcs-hannover.de` kommt im bestehenden Postfach an | Cloudflare **Email Routing** (kostenlos, nur Weiterleitung) statt IONOS-Postfach; alte IONOS-MX/SPF-Einträge löschen; DMARC-TXT (`_dmarc`) setzen; Testmail. Optional Antworten als `kontakt@…` via Gmail „Senden als“ oder Resend | **Umgesetzt am 20.12.2026** (`kontakt@wcs-hannover.de` → Gmail, Catch-all aus, Testmail angekommen); offen: DMARC-TXT, Antworten als `kontakt@…` |
 | **3 – Functions & Admin auf Hannover** | `www.wcs-hannover.de/admin/` im Hannover-Look | Phase 6 (Abschnitt 9); zusätzlich Resend-Domain `wcs-hannover.de` verifizieren (SPF/DKIM) und Domain in Mail-Links pro Marke prüfen | Geplant |
 | **4 – Extras** | Feinschliff | DNSSEC aktivieren (DS-Eintrag bei IONOS); optional `media.wcs-hannover.de` auf R2-Bucket `wcs-media` (First-Party-Video); optional GSC-Domain-Property; kosmetisch: D1-Datenbank `sugarpush-events` → `wcs-db` umbenennen (siehe Hinweis unten); Doku-Sync (`GEMINI.md`, `docs/cloudflare-d1.md`, `docs/cloudflare-r2.md`, regression-check-Skill) | Optional |
 
@@ -465,3 +465,5 @@ Voraussetzung: Phasen 1–5 abgeschlossen und stabil.
 * Erst **nach** Etappe 1–3 durchführen, nicht mitten im Domain-Umzug.
 
 **Ergänzung 20.12.2026 – Google Search Console per DNS-TXT verifizieren (vor dem Cutover):** Cloudflare Pages leitet /google0206b896824065dd.html per 308 auf /google0206b896824065dd um (200 mit korrektem Inhalt). Ob Googles Datei-Prüfung dem Redirect folgt, ist unklar. Daher in der Search Console eine Domain-Property für wcs-hannover.de anlegen und den TXT-Eintrag in der Cloudflare-Zone setzen (nach Phase 2, vor Phase 4). Die URL-Präfix-Property bleibt daneben bestehen.
+
+**Reihenfolge der Restarbeiten (Stand 20.12.2026):** (1) einige Tage beobachten, (2) GitHub Pages abschalten und aufräumen (CNAME, Pages-Job, pages:/id-token:-Rechte), (3) Etappe 3 Functions & Admin auf Hannover, (4) zuletzt D1-Umbenennung nach wcs-db.

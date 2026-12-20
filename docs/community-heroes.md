@@ -48,7 +48,7 @@
 | :--- | :--- | :--- | :--- |
 | **0 – Rolle & Antrag** | Hero-Status beantragen & freigeben (Phase 1 + 2 + 3 aus `docs/autoren-admin.md`: alle Felder live, neue Events per Mail-Bestätigung live), Beschriftung „Community Hero“, Willkommens-/Dankesmail (H7) | Vertrauens-System | **Umgesetzt (20.12.2026)** |
 | **1 – Sichtbarkeit am Event** | **Hero-Badge** (H1): schlicht **„🦸 Hero“** (DE/EN) auf Event-Card (hinter „Mehr anzeigen“) und Detailseite, **anonym** (kein Name), **rückwirkend** für alle Events der Person; verschwindet bei Entzug/Sperre (Phase 4 aus `docs/autoren-admin.md`) | Flag `events.hero` | **Umgesetzt (20.12.2026)** |
-| **2 – Öffentliche Anerkennung** *(separate Stufe, noch nicht umgesetzt)* | **Heroes-Seite** mit Opt-in-Profilen (H2) **und „Danke“-Button** (H3) – bewusst gemeinsam geplant, weil beide Profil-Daten, Opt-in-Texte, Moderation und Datenschutzhinweise brauchen | Profil-Daten (D1), Foto-Upload (R2, siehe `docs/cloudflare-r2.md`), Rate-Limit/Missbrauchsschutz, offene Fragen unten | **Geplant** |
+| **2 – Öffentliche Anerkennung** *(separate Stufe, **zurückgestellt**)* | **Heroes-Seite** mit Opt-in-Profilen (H2) **und „Danke“-Button** (H3) – bewusst gemeinsam geplant, weil beide Profil-Daten, Opt-in-Texte, Moderation und Datenschutzhinweise brauchen | Profil-Daten (D1), Foto-Upload (R2, siehe `docs/cloudflare-r2.md`), Rate-Limit/Missbrauchsschutz, offene Fragen unten | **Zurückgestellt (20.12.2026)** – bei Umsetzung zuerst für **Sugar Push** |
 | **3 – Wirkung** | Wirkungs-Feedback (H4), Meilensteine (H6) | Umami-Aggregation | Idee |
 | **4 – Rituale** | Jahresrückblick (H5), Hero des Monats (H10), Nominierungen (H9) | Daten aus Stufe 0–3 | Idee |
 
@@ -67,6 +67,7 @@
 | Datum | Thema | Ergebnis |
 | :--- | :--- | :--- |
 | **20.12.2026** | **Rollenname** | **„Community Hero“ / „Community Heroes“ (kurz „Hero“)** ersetzt „Autoren-Admin“/„Event-Admiral“ als sichtbaren Namen; technischer Bezeichner bleibt `author_admin`. |
+| **20.12.2026** | **Stufe 2 zurückgestellt** | Heroes-Seite + „Danke“-Button sind Rolf aktuell **zu groß** und werden **zurückgestellt** (nicht verworfen). Falls sie kommen, hat **Sugar Push Priorität** (internationales Publikum, Community-Aufbau), `wcs-hannover.de` erst danach. Möglicher kleinerer Einstieg bei Wiederaufnahme: erst der „Danke“-Button, dann die Heroes-Seite. |
 | **20.12.2026** | **Badge-Text & Umfang** | Das Badge heißt schlicht **„Hero“** (🦸 Hero), **anonym** (kein Name am Badge; Namen nur auf der späteren Heroes-Seite per Opt-in) und gilt **rückwirkend** auch für Events, die die Person vor der Freischaltung gemeldet hat. |
 | **20.12.2026** | **Stufen-Aufteilung** | Heroes-Seite + „Danke“-Button werden in eine **separate Stufe 2** verlagert; zuerst kommt das Badge (Stufe 1). |
 | **20.12.2026** | **Leitidee** | Plattform soll Freiwilligen **Sichtbarkeit und Wertschätzung** geben, damit sie intrinsisch motiviert Community-Events organisieren, Flyer gestalten, mit Veranstalter:innen sprechen, Thekendienst machen usw. – auf **beiden Brands**. Leitplanken siehe Abschnitt 2. |

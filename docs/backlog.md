@@ -217,3 +217,11 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
   * **Recht & Datenschutz:** Impressum/Datenschutz um Hinweis auf externe Zahlungsanbieter ergänzen; keine personenbezogenen Daten von Unterstützer:innen im Repo/`events.json`.
   * **Offene Entscheidungen:** (S1) Plattform (gewünscht: Patreon; Alternativen Ko-fi/Liberapay + PayPal.me), (S2) Rechtsform/Steuerstatus vorab klären (Steuerberater:in), (S3) Wording „Unterstützen“ vs. „Spenden“, (S4) Perks ja/nein (ohne Perks = steuerlich einfacher), (S5) Platzierung nur auf Hannover, nur Sugar Push oder beide.
   * **Aufwand grob:** Link-MVP ca. 0,5 Tag (Footer-Button, i18n, Tracking, Test, Impressum-Hinweis); Steuer-/Rechtsklärung separat vorab.
+
+## Performance & Live-Aktualität
+
+* **Build- & Live-Zeiten bei kleinen Updates verkürzen (Event-Detailseiten on-demand / Edge-Cache) – Idee (20.12.2026, später prüfen):**
+  * **Motivation / UX:** Aktuell dauert es nach einem manuellen Admin-Edit (oder Community-Hero-Edit) durch Debounce (`sleep 120`), D1-Export (`sync-events.yml`) und statischen Komplett-Build (`deploy.yml`) einige Minuten, bis Änderungen auf den Live-Seiten erscheinen. Gerade für Freiwillige und **Community Heroes**, die sich die Mühe machen, Events zu pflegen, ist schnelles, sichtbares Feedback („meine Änderung ist sofort live“) ein spürbares Qualitäts- und Wertschätzungsmerkmal.
+  * **Bevorzugter Ansatz (Option 2 statt inkrementellem SSG-Build):** Statt inkrementelles HTML-Bauen in GitHub Actions nachzurüsten (fehleranfällig wegen Übersichtslisten, Sitemap, Split-Indexing und Aufräumen gelöschter Seiten), perspektivisch **Event-Detailseiten per Cloudflare Pages Functions direkt aus D1 rendern** und über den Edge-Cache ausliefern (kurze TTL oder gezielte Invalidierung pro Slug).
+  * **Ergänzender Zwischenschritt (optional):** Bis dahin bleibt der aktuelle Komplett-Build aktiv; falls nötig, könnten später zuerst kleinere Beschleunigungen (z. B. kürzeres Debounce-Fenster oder selektive Brand-Deploys bei rein überregionalen Änderungen) geprüft werden.
+  * **Voraussetzung / Leitplanken:** Split-Indexing-Zuständigkeit (`wcs-hannover.de` ↔ `sugarpush.dance`), Canonicals, `hreflang` und JSON-LD müssen beim Edge-Rendering unverändert identisch bleiben; erst umsetzen, wenn Nutzerzahl/Build-Zeit den Mehraufwand für Runtime-Logik rechtfertigen.

@@ -61,6 +61,7 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
     }
 
     let authors: ReturnType<typeof buildAuthorTrustList> = [];
+    const minApproved = parsePositiveInt(context.env.EDIT_TRUST_MIN_APPROVED, DEFAULT_TRUST_MIN_APPROVED);
     if (new URL(context.request.url).searchParams.get('authors') === '1') {
       const approved = await db
         .prepare(
@@ -84,11 +85,11 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
             value: String(e.value),
             level: String(e.level) as 'trusted' | 'blocked',
           })),
-        minApproved: parsePositiveInt(context.env.EDIT_TRUST_MIN_APPROVED, DEFAULT_TRUST_MIN_APPROVED),
+        minApproved,
       });
     }
 
-    return jsonResponse({ ok: true, entries, suggestions, authors }, 200, corsHeaders, 'no-store');
+    return jsonResponse({ ok: true, entries, suggestions, authors, minApproved }, 200, corsHeaders, 'no-store');
   } catch (err) {
     return jsonResponse(
       { ok: false, error: err instanceof Error ? err.message : 'Fehler beim Laden der Whitelist.' },

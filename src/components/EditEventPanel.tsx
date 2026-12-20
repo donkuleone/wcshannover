@@ -9,6 +9,7 @@ import {
 } from '../lib/editTokens.ts';
 import type { Locale } from '../lib/i18n';
 import { localizeError } from '../lib/publicErrors.ts';
+import { HeroRequestCard, type HeroUiStatus } from './HeroRequestCard.tsx';
 
 function resolveEditApiUrl(): string {
   if (typeof window !== 'undefined') {
@@ -49,6 +50,9 @@ export function EditEventPanel({ token, locale }: EditEventPanelProps) {
   const [submitError, setSubmitError] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [trusted, setTrusted] = useState(false);
+  const [isHero, setIsHero] = useState(false);
+  const [heroStatus, setHeroStatus] = useState<HeroUiStatus>('unavailable');
+  const [heroRetryDays, setHeroRetryDays] = useState<number | undefined>(undefined);
   const [reloadKey, setReloadKey] = useState(0);
   const [result, setResult] = useState<SubmitResult | null>(null);
 
@@ -70,7 +74,12 @@ export function EditEventPanel({ token, locale }: EditEventPanelProps) {
           ok?: boolean;
           error?: string;
           event?: EditableEventSnapshot;
-          meta?: { expiresAt?: string; trusted?: boolean };
+          meta?: {
+            expiresAt?: string;
+            trusted?: boolean;
+            isHero?: boolean;
+            hero?: { status?: HeroUiStatus; retryAfterDays?: number };
+          };
         };
         if (!res.ok || !data.ok || !data.event) {
           throw new Error(
@@ -85,6 +94,9 @@ export function EditEventPanel({ token, locale }: EditEventPanelProps) {
           setForm({ ...data.event });
           setExpiresAt(String(data.meta?.expiresAt || ''));
           setTrusted(Boolean(data.meta?.trusted));
+          setIsHero(Boolean(data.meta?.isHero));
+          setHeroStatus(data.meta?.hero?.status ?? 'unavailable');
+          setHeroRetryDays(data.meta?.hero?.retryAfterDays);
         }
       })
       .catch((err) => {
@@ -365,6 +377,15 @@ export function EditEventPanel({ token, locale }: EditEventPanelProps) {
         </div>
       </div>
 
+      <HeroRequestCard
+        endpoint={resolveEditApiUrl()}
+        token={token}
+        locale={locale}
+        status={isHero ? 'hero' : heroStatus}
+        retryAfterDays={heroRetryDays}
+        onRequested={() => setHeroStatus('pending')}
+      />
+
       <div class="rounded-2xl border border-wcsNavy-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="sm:col-span-2">
@@ -555,12 +576,16 @@ export function EditEventPanel({ token, locale }: EditEventPanelProps) {
         <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
           <span class="text-xs text-wcsNavy-500 dark:text-slate-400">
             {isEn
-              ? trusted
-                ? 'Trusted sender: most changes go live immediately; links, title and category are reviewed.'
-                : 'Ticket status and time go live immediately; other changes are reviewed first.'
-              : trusted
-                ? 'Vertrauenswürdig: Die meisten Änderungen gehen sofort live; Links, Titel und Kategorie werden kurz geprüft.'
-                : 'Ticket-Status und Uhrzeit gehen sofort live; andere Änderungen werden vorab kurz geprüft.'}
+              ? isHero
+                ? 'Community Hero: your changes go live immediately (suspicious links are checked first).'
+                : trusted
+                  ? 'Trusted sender: most changes go live immediately; links, title and category are reviewed.'
+                  : 'Ticket status and time go live immediately; other changes are reviewed first.'
+              : isHero
+                ? 'Community Hero: Deine Änderungen gehen sofort live (verdächtige Links werden vorab geprüft).'
+                : trusted
+                  ? 'Vertrauenswürdig: Die meisten Änderungen gehen sofort live; Links, Titel und Kategorie werden kurz geprüft.'
+                  : 'Ticket-Status und Uhrzeit gehen sofort live; andere Änderungen werden vorab kurz geprüft.'}
           </span>
           <button
             type="submit"

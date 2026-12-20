@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   buildEventSubmissionEmail,
   buildSubmissionDecisionEmail,
+  buildHeroDecisionEmail,
   resolveMailLocale,
   buildWhatsappRequestEmail,
   resolveBrandMailMeta,
@@ -117,6 +118,26 @@ describe('Cloudflare D1 email notifications', () => {
     });
     expect(approvedHannoverEn.subject).toBe('Approved: Friday Social (WCS Hannover)');
     expect(approvedHannoverEn.from).toBe('WCS Hannover <noreply@sugarpush.dance>');
+  });
+
+  it('builds Community Hero decision emails (DE/EN, brand + locale aware)', () => {
+    const approvedDe = buildHeroDecisionEmail({ decision: 'approved', name: 'Lisa', sourceBrand: 'hannover' });
+    expect(approvedDe.subject).toBe('🦸 Willkommen, Community Hero! (WCS Hannover)');
+    expect(approvedDe.text).toContain('Hallo Lisa,');
+    expect(approvedDe.text).toContain('gehen ab sofort direkt live');
+
+    const approvedEn = buildHeroDecisionEmail({ decision: 'approved', name: 'Sam', sourceBrand: 'sugarpush', note: 'Thanks for the flyers!' });
+    expect(approvedEn.subject).toBe('🦸 Welcome, Community Hero! (Sugar Push)');
+    expect(approvedEn.text).toContain('Hi Sam,');
+    expect(approvedEn.text).toContain('A personal note: Thanks for the flyers!');
+    expect(approvedEn.text).not.toMatch(/Hallo|Willkommen/);
+
+    const rejectedEn = buildHeroDecisionEmail({ decision: 'rejected', name: '', sourceBrand: 'hannover', locale: 'en' });
+    expect(rejectedEn.subject).toBe('About your Community Hero request (WCS Hannover)');
+    expect(rejectedEn.text).toContain('apply again');
+
+    const rejectedDe = buildHeroDecisionEmail({ decision: 'rejected', name: 'Lisa', sourceBrand: 'sugarpush', locale: 'de' });
+    expect(rejectedDe.subject).toBe('Zu deiner Community-Hero-Anfrage (Sugar Push)');
   });
 
   it('builds WhatsApp request email with direct review link', () => {

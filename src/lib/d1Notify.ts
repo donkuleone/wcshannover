@@ -218,6 +218,99 @@ export function buildSubmissionDecisionEmail(params: {
   ];
   return { from: brandMeta.from, subject, text: lines.join('\n') };
 }
+/** Mail an Antragsteller:innen des Community-Hero-Status (Freigabe/Ablehnung), DE/EN je Sprache der Anfrage. */
+export function buildHeroDecisionEmail(params: {
+  decision: 'approved' | 'rejected';
+  name: string;
+  sourceBrand?: unknown;
+  locale?: unknown;
+  note?: string;
+}): SubmitterDecisionEmail {
+  const brandMeta = resolveBrandMailMeta(params.sourceBrand);
+  const locale = resolveMailLocale(params.locale, params.sourceBrand);
+  const name = String(params.name || '').trim();
+  const note = String(params.note || '').trim();
+
+  if (locale === 'en') {
+    if (params.decision === 'approved') {
+      return {
+        from: brandMeta.from,
+        subject: `🦸 Welcome, Community Hero! (${brandMeta.brandName})`,
+        text: [
+          name ? `Hi ${name},` : 'Hi,',
+          '',
+          `thank you – for your time, your energy and everything you do for the dance community. We are happy to welcome you as a Community Hero on ${brandMeta.brandName}! 🦸`,
+          '',
+          'What changes for you:',
+          '• Changes to your events now go live immediately – no review step in between (we only take a quick look if a link looks suspicious).',
+          '• Use the same edit link as before to keep your events up to date. Share it with your team if you organize together.',
+          '• New events still go through the short review for now – we are working on making that faster for Heroes, too.',
+          ...(note ? ['', `A personal note: ${note}`] : []),
+          '',
+          'Communities live from people like you. If you have ideas, questions or want to tell us what you need, just reply to this email.',
+          '',
+          'With gratitude,',
+          `Your ${brandMeta.brandName} team`,
+        ].join('\n'),
+      };
+    }
+    return {
+      from: brandMeta.from,
+      subject: `About your Community Hero request (${brandMeta.brandName})`,
+      text: [
+        name ? `Hi ${name},` : 'Hi,',
+        '',
+        `thank you for your interest in becoming a Community Hero on ${brandMeta.brandName} and for everything you already do for the community.`,
+        'We cannot grant the status right now – this is not a judgement of your work. Your events can still be updated with your edit link as before.',
+        ...(note ? ['', `Note: ${note}`] : []),
+        '',
+        'Feel free to reply to this email if you have questions – and you are welcome to apply again in a while.',
+        '',
+        'Best regards,',
+        `Your ${brandMeta.brandName} team`,
+      ].join('\n'),
+    };
+  }
+
+  if (params.decision === 'approved') {
+    return {
+      from: brandMeta.from,
+      subject: `🦸 Willkommen, Community Hero! (${brandMeta.brandName})`,
+      text: [
+        name ? `Hallo ${name},` : 'Hallo,',
+        '',
+        `danke – für deine Zeit, deine Energie und alles, was du für die Tanz-Community tust. Wir freuen uns, dich als Community Hero auf ${brandMeta.brandName} willkommen zu heißen! 🦸`,
+        '',
+        'Das ändert sich für dich:',
+        '• Änderungen an deinen Events gehen ab sofort direkt live – ohne Prüfschritt (nur wenn ein Link verdächtig aussieht, schauen wir kurz drauf).',
+        '• Nutze weiter deinen bekannten Bearbeitungs-Link, um deine Events aktuell zu halten. Teile ihn gern mit deinem Orga-Team.',
+        '• Neue Events laufen vorerst noch durch die kurze Prüfung – daran arbeiten wir, damit es auch dort für Heroes schneller geht.',
+        ...(note ? ['', `Eine persönliche Notiz: ${note}`] : []),
+        '',
+        'Eine Community lebt von Menschen wie dir. Wenn du Ideen oder Fragen hast oder uns sagen möchtest, was du brauchst, antworte einfach auf diese E-Mail.',
+        '',
+        'Mit Dank,',
+        `Dein ${brandMeta.brandName}-Team`,
+      ].join('\n'),
+    };
+  }
+  return {
+    from: brandMeta.from,
+    subject: `Zu deiner Community-Hero-Anfrage (${brandMeta.brandName})`,
+    text: [
+      name ? `Hallo ${name},` : 'Hallo,',
+      '',
+      `danke für dein Interesse, Community Hero auf ${brandMeta.brandName} zu werden, und für alles, was du schon für die Community tust.`,
+      'Aktuell können wir den Status leider nicht vergeben – das ist keine Bewertung deiner Arbeit. Deine Events kannst du weiterhin wie gewohnt über deinen Bearbeitungs-Link pflegen.',
+      ...(note ? ['', `Hinweis: ${note}`] : []),
+      '',
+      'Bei Fragen antworte gern auf diese E-Mail – und du kannst dich später jederzeit erneut bewerben.',
+      '',
+      'Viele Grüße',
+      `Dein ${brandMeta.brandName}-Team`,
+    ].join('\n'),
+  };
+}
 export function buildWhatsappRequestEmail(data: NormalizedWhatsappRequest): NotificationEmail {
   const reviewUrl = `${ADMIN_BASE_URL}?tab=whatsapp`;
   const subject = `Neue WhatsApp-Anfrage: ${data.name}`;

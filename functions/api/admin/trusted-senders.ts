@@ -2,7 +2,7 @@
  * GET / POST /api/admin/trusted-senders
  * Verwaltung der Vertrauens-Whitelist für Magic-Edit-Links.
  * - GET:  Einträge + (mit `?suggest=1`) Domain-Vorschläge aus den Veranstalter-Websites
- * - POST { action: "add" | "revoke", type: "domain" | "email", value, level?: "trusted" | "blocked", note? }
+ * - POST { action: "add" | "revoke", type: "domain" | "email", value, level?: "trusted" | "blocked" | "admin" (admin = Community Hero, nur type=email), note? }
  */
 import { getCorsHeaders } from '../../../src/lib/d1.ts';
 import { parseSubmissionRow } from '../../../src/lib/d1Admin.ts';
@@ -83,7 +83,7 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
           .map((e) => ({
             type: String(e.type) as 'domain' | 'email',
             value: String(e.value),
-            level: String(e.level) as 'trusted' | 'blocked',
+            level: String(e.level) as 'trusted' | 'blocked' | 'admin',
           })),
         minApproved,
       });
@@ -115,7 +115,8 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
 
   const action = String(body.action || '').trim().toLowerCase();
   const type = String(body.type || '').trim().toLowerCase();
-  const level = String(body.level || 'trusted').trim().toLowerCase() === 'blocked' ? 'blocked' : 'trusted';
+  const rawLevel = String(body.level || 'trusted').trim().toLowerCase();
+  const level = rawLevel === 'blocked' ? 'blocked' : rawLevel === 'admin' && type === 'email' ? 'admin' : 'trusted';
   const note = String(body.note || '').trim().slice(0, 200);
   const rawValue = String(body.value || '').trim();
 

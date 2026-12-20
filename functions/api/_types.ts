@@ -37,6 +37,8 @@ export interface D1Env {
   EDIT_TRUST_MIN_APPROVED?: string;
   /** Max. direkt live übernommene Änderungen je Event und 24 h (Standard 5). */
   EDIT_LIVE_LIMIT_PER_DAY?: string;
+  /** Wie `EDIT_LIVE_LIMIT_PER_DAY`, aber für Community Heroes (Standard 25). */
+  EDIT_HERO_LIVE_LIMIT_PER_DAY?: string;
 }
 
 export interface PagesFunctionContext<TParams extends Record<string, string> = Record<string, string>> {

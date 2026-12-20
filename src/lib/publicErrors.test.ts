@@ -4,7 +4,7 @@ import { PUBLIC_ERRORS_EN, PUBLIC_ERROR_PATTERNS, localizeError } from './public
 const sources = import.meta.glob(
   [
     '../../functions/api/{submit,edit-event,extract-flyer,extract-url,resolve-maps-link,_extractHelpers}.ts',
-    './{d1Submit,urlExtract,flyerUpload,forms}.ts',
+    './{d1Submit,urlExtract,flyerUpload,forms,heroRequest}.ts',
   ],
   { query: '?raw', import: 'default', eager: true },
 ) as Record<string, string>;

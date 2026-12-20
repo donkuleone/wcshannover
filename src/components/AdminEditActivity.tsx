@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'preact/hooks';
 import type { EventDiffEntry } from '../lib/editTokens.ts';
+import type { FieldsRisk } from '../lib/urlRisk.ts';
 import { UrlRiskBanner } from './UrlRiskBanner.tsx';
 import { ta } from '../lib/adminI18n.ts';
 
@@ -29,10 +30,25 @@ interface LiveItem {
 interface SenderEntry {
   type: 'domain' | 'email';
   value: string;
-  level: 'trusted' | 'blocked';
+  level: 'trusted' | 'blocked' | 'admin';
   note: string;
   created_at: string;
   revoked_at: string | null;
+}
+
+interface HeroRequest {
+  id: string;
+  email: string;
+  name: string;
+  organisation: string;
+  website: string;
+  message: string;
+  locale: string;
+  sourceBrand: string;
+  createdAt: string;
+  urlRisk: FieldsRisk | null;
+  eventCount: number;
+  events: Array<{ id: string; titel: string }>;
 }
 
 interface AuthorRow {
@@ -40,14 +56,16 @@ interface AuthorRow {
   eventCount: number;
   lastEventTitle: string;
   lastApprovedAt: string;
-  explicit: 'trusted' | 'blocked' | null;
+  explicit: 'trusted' | 'blocked' | 'admin' | null;
   trusted: boolean;
   blocked: boolean;
-  reason: 'blocked' | 'whitelist' | 'domain' | 'approved_count' | 'none';
+  hero?: boolean;
+  reason: 'blocked' | 'hero' | 'whitelist' | 'domain' | 'approved_count' | 'none';
 }
 
 const REASON_LABELS: Record<AuthorRow['reason'], string> = {
   blocked: 'gesperrt',
+  hero: 'Community Hero',
   whitelist: 'manuell / Whitelist',
   domain: 'Mail-Domain passt',
   approved_count: 'ab 5 freigegebenen Meldungen',
@@ -81,6 +99,8 @@ export function AdminEditActivity({
   const [items, setItems] = useState<LiveItem[]>([]);
   const [entries, setEntries] = useState<SenderEntry[]>([]);
   const [authors, setAuthors] = useState<AuthorRow[]>([]);
+  const [heroRequests, setHeroRequests] = useState<HeroRequest[]>([]);
+  const [heroNotes, setHeroNotes] = useState<Record<string, string>>({});
   const [minApproved, setMinApproved] = useState(5);
   const [authorFilter, setAuthorFilter] = useState('');
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
@@ -100,13 +120,15 @@ export function AdminEditActivity({
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [activity, senders] = await Promise.all([
+      const [activity, senders, heroes] = await Promise.all([
         fetchJson<{ items: LiveItem[] }>('/api/admin/edit-activity'),
         fetchJson<{ entries: SenderEntry[]; authors: AuthorRow[]; minApproved?: number }>('/api/admin/trusted-senders?authors=1'),
+        fetchJson<{ requests: HeroRequest[] }>('/api/admin/hero-requests').catch(() => ({ requests: [] as HeroRequest[] })),
       ]);
       setItems(activity.items || []);
       setEntries(senders.entries || []);
       setAuthors(senders.authors || []);
+      setHeroRequests(heroes.requests || []);
       if (senders.minApproved) setMinApproved(senders.minApproved);
     } catch (err) {
       say(err instanceof Error ? err.message : ta('Laden fehlgeschlagen.'), true);
@@ -143,11 +165,40 @@ export function AdminEditActivity({
     }
   };
 
+  const decideHero = async (id: string, action: 'approve' | 'reject') => {
+    setBusy(true);
+    try {
+      const res = await fetchJson<{ notified?: boolean }>('/api/admin/hero-requests', {
+        method: 'POST',
+        body: JSON.stringify({ id, action, note: heroNotes[id] || '' }),
+      });
+      say(
+        action === 'approve'
+          ? res.notified
+            ? ta('Community Hero freigeschaltet – Willkommens-Mail gesendet.')
+            : ta('Community Hero freigeschaltet.')
+          : res.notified
+            ? ta('Anfrage abgelehnt – Mail gesendet.')
+            : ta('Anfrage abgelehnt.'),
+      );
+      setHeroNotes((prev) => {
+        const next = { ...prev };
+        delete next[id];
+        return next;
+      });
+      await load();
+    } catch (err) {
+      say(err instanceof Error ? err.message : ta('Aktion fehlgeschlagen.'), true);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const saveSender = async (
     action: 'add' | 'revoke',
     type: 'domain' | 'email',
     value: string,
-    level: 'trusted' | 'blocked' = 'trusted',
+    level: 'trusted' | 'blocked' | 'admin' = 'trusted',
     note = '',
   ) => {
     setBusy(true);
@@ -159,7 +210,9 @@ export function AdminEditActivity({
       const isDomain = type === 'domain';
       say(
         action === 'add'
-          ? level === 'blocked'
+          ? level === 'admin'
+            ? ta('E-Mail {value} als Community Hero gespeichert.', { value })
+            : level === 'blocked'
             ? isDomain
               ? ta('Domain {value} gesperrt.', { value })
               : ta('E-Mail {value} gesperrt.', { value })
@@ -194,6 +247,75 @@ export function AdminEditActivity({
 
   return (
     <div class="space-y-8">
+      <section class="space-y-3" id="hero-requests">
+        <h2 class="text-base font-bold text-wcsNavy-900 dark:text-white">
+          {ta('Community-Hero-Anfragen')}
+          {heroRequests.length > 0 && (
+            <span class="ml-2 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-800 dark:text-amber-200">
+              {heroRequests.length}
+            </span>
+          )}
+        </h2>
+        <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
+          {ta('Freiwillige, die den Community-Hero-Status beantragt haben. Nach Freigabe gehen alle ihre Änderungen sofort live (außer bei Phishing-Verdacht).')}
+        </p>
+        {heroRequests.length === 0 ? (
+          <div class={`${card} text-sm text-wcsNavy-600 dark:text-slate-300`}>{ta('Aktuell keine offenen Hero-Anfragen.')}</div>
+        ) : (
+          heroRequests.map((r) => (
+            <article key={r.id} class={card}>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-sm font-bold text-wcsNavy-900 dark:text-white">🦸 {r.name}</h3>
+                <span class="text-xs text-wcsNavy-600 dark:text-slate-400">{r.email}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-wcsNavy-200/70 dark:bg-slate-700 text-wcsNavy-700 dark:text-slate-200">
+                  {r.sourceBrand} · {r.locale.toUpperCase()}
+                </span>
+              </div>
+              <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
+                {r.createdAt.slice(0, 16).replace('T', ' ')} · {r.eventCount} {ta('Event(s)')}
+                {r.events.length > 0 ? `: ${r.events.map((e) => e.titel).join(', ')}` : ''}
+              </p>
+              {r.organisation && (
+                <p class="text-xs">
+                  <span class="font-semibold">{ta('Verein / Organisation:')}</span> {r.organisation}
+                </p>
+              )}
+              {r.website && (
+                <p class="text-xs break-all">
+                  <span class="font-semibold">{ta('Website / Profil:')}</span> <code>{r.website}</code>
+                </p>
+              )}
+              <UrlRiskBanner risk={r.urlRisk} />
+              {r.message && <p class="text-xs text-wcsNavy-700 dark:text-slate-300 whitespace-pre-line">{r.message}</p>}
+              <input
+                type="text"
+                value={heroNotes[r.id] || ''}
+                placeholder={ta('Optionale persönliche Notiz an die Person (wird in der Mail mitgesendet)…')}
+                onInput={(e) => setHeroNotes((prev) => ({ ...prev, [r.id]: (e.target as HTMLInputElement).value }))}
+                class="w-full rounded-lg border border-wcsNavy-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs"
+              />
+              <div class="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void decideHero(r.id, 'approve')}
+                  class={`${btn} bg-amber-500 border-amber-500 text-white`}
+                >
+                  {ta('Als Community Hero freischalten')}
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void decideHero(r.id, 'reject')}
+                  class={`${btn} border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300`}
+                >
+                  {ta('Ablehnen')}
+                </button>
+              </div>
+            </article>
+          ))
+        )}
+      </section>
       <section class="space-y-3">
         <div class="flex items-center justify-between gap-2">
           <h2 class="text-base font-bold text-wcsNavy-900 dark:text-white">{ta('Live übernommene Änderungen (Trust first)')}</h2>
@@ -333,6 +455,7 @@ export function AdminEditActivity({
                       [
                         { id: 'auto', label: ta('Automatisch'), hint: ta('Es gelten die automatischen Regeln (Domain, Mindestanzahl Meldungen)') },
                         { id: 'trusted', label: ta('Vertrauen'), hint: ta('Sofort vertrauen – unabhängig von der Anzahl der Meldungen') },
+                        { id: 'admin', label: ta('Community Hero'), hint: ta('Community Hero: alle Änderungen gehen sofort live (außer verdächtige Links)') },
                         { id: 'blocked', label: ta('Nicht vertrauen'), hint: ta('Gesperrt: alle Änderungen gehen in die Prüfung') },
                       ] as const
                     ).map((opt) => {
@@ -340,7 +463,9 @@ export function AdminEditActivity({
                       const tone =
                         opt.id === 'trusted'
                           ? 'bg-emerald-600 border-emerald-600 text-white'
-                          : opt.id === 'blocked'
+                          : opt.id === 'admin'
+                            ? 'bg-amber-500 border-amber-500 text-white'
+                            : opt.id === 'blocked'
                             ? 'bg-rose-600 border-rose-600 text-white'
                             : 'bg-wcsNavy-700 border-wcsNavy-700 text-white dark:bg-slate-500 dark:border-slate-500';
                       return (
@@ -436,10 +561,12 @@ export function AdminEditActivity({
                       class={`px-1.5 py-0.5 rounded-full text-[10px] font-bold mr-2 ${
                         e.level === 'blocked'
                           ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
-                          : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                          : e.level === 'admin'
+                            ? 'bg-amber-500/20 text-amber-800 dark:text-amber-200'
+                            : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                       }`}
                     >
-                      {e.level === 'blocked' ? ta('gesperrt') : ta('vertraut')}
+                      {e.level === 'blocked' ? ta('gesperrt') : e.level === 'admin' ? ta('Community Hero') : ta('vertraut')}
                     </span>
                     <span class="font-semibold">{e.value}</span>{' '}
                     <span class="text-wcsNavy-500 dark:text-slate-400">

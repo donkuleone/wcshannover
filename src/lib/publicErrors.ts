@@ -49,6 +49,12 @@ export const PUBLIC_ERRORS_EN: Record<string, string> = {
   'Ungültige Bild-Data-URL.': 'Invalid image data URL.',
   'Bilddaten fehlen oder sind nicht gültig Base64-kodiert.': 'Image data is missing or not valid Base64.',
 
+  // Community-Hero-Anfrage
+  'Bitte gib deinen Namen an (mindestens 2 Zeichen).': 'Please enter your name (at least 2 characters).',
+  'Bitte bestätige den Hinweis zur Speicherung deiner Angaben.': 'Please confirm the notice about storing your details.',
+  'Du bist bereits Community Hero.': 'You are already a Community Hero.',
+  'Deine Anfrage wird bereits geprüft.': 'Your request is already being reviewed.',
+  'Für diese Adresse ist aktuell keine Anfrage möglich.': 'A request is currently not possible for this address.',
   // Google-Maps-Link
   'Bitte gib einen gültigen Google-Maps-Link an.': 'Please provide a valid Google Maps link.',
   'Die URL ist kein unterstützter Google-Maps-Link.': 'The URL is not a supported Google Maps link.',
@@ -80,6 +86,7 @@ export const PUBLIC_ERRORS_EN: Record<string, string> = {
 type PatternFn = (match: RegExpMatchArray, tr: (text: string) => string) => string;
 
 export const PUBLIC_ERROR_PATTERNS: Array<[RegExp, PatternFn]> = [
+  [/^Eine neue Anfrage ist erst in (\d+) Tagen möglich\.$/, (m) => `A new request is possible in ${m[1]} days.`],
   [/^Unbekannte Formular-Aktion: "(.*)"\.$/, (m) => `Unknown form action: "${m[1]}".`],
   [/^Flyer-Analyse fehlgeschlagen: (.+)$/, (m, tr) => `Flyer analysis failed: ${tr(m[1])}`],
   [/^Link-Analyse fehlgeschlagen: (.+)$/, (m, tr) => `Link analysis failed: ${tr(m[1])}`],

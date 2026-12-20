@@ -5,6 +5,7 @@ import { buildUpsertEventQuery, type D1EventRow } from '../../src/lib/d1.ts';
 import { normalizeAdminEventInput, parseSubmissionRow } from '../../src/lib/d1Admin.ts';
 import { isValidEmailAddress } from '../../src/lib/d1Submit.ts';
 import {
+  DEFAULT_HERO_LIVE_EDITS_PER_DAY,
   DEFAULT_LIVE_EDITS_PER_DAY,
   DEFAULT_TRUST_MIN_APPROVED,
   AUTO_REVIEWER,
@@ -99,7 +100,7 @@ export async function loadTrustDecision(
 ): Promise<TrustDecision> {
   const email = String(params.email || '').trim();
   if (!email) {
-    return { trusted: false, blocked: false, reason: 'none', approvedCount: 0 };
+    return { trusted: false, blocked: false, hero: false, reason: 'none', approvedCount: 0 };
   }
   await ensureTrustedSendersTable(db);
 
@@ -113,8 +114,9 @@ export async function loadTrustDecision(
     .bind(normalizedEmail, domainReg)
     .all<{ type: string; value: string; level: string }>();
   const entries = listRes.results || [];
-  let listed: 'trusted' | 'blocked' | null = null;
+  let listed: 'trusted' | 'blocked' | 'admin' | null = null;
   if (entries.some((e) => e.level === 'blocked')) listed = 'blocked';
+  else if (entries.some((e) => e.level === 'admin' && e.type === 'email')) listed = 'admin';
   else if (entries.some((e) => e.level === 'trusted')) listed = 'trusted';
 
   const approvedRes = await db
@@ -144,6 +146,7 @@ export async function isLiveEditRateLimited(
   env: D1Env,
   eventId: string,
   now = new Date(),
+  isHero = false,
 ): Promise<boolean> {
   const since = new Date(now.getTime() - 24 * 3_600_000).toISOString();
   const row = await db
@@ -152,6 +155,8 @@ export async function isLiveEditRateLimited(
     )
     .bind(AUTO_REVIEWER, eventId, since)
     .first<{ c: number }>();
-  const limit = parsePositiveInt(env.EDIT_LIVE_LIMIT_PER_DAY, DEFAULT_LIVE_EDITS_PER_DAY);
+  const limit = isHero
+    ? parsePositiveInt(env.EDIT_HERO_LIVE_LIMIT_PER_DAY, DEFAULT_HERO_LIVE_EDITS_PER_DAY)
+    : parsePositiveInt(env.EDIT_LIVE_LIMIT_PER_DAY, DEFAULT_LIVE_EDITS_PER_DAY);
   return Number(row?.c ?? 0) >= limit;
 }

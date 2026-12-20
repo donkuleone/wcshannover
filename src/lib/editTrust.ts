@@ -14,6 +14,8 @@ import { analyzePayloadUrls } from './urlRisk.ts';
 
 export const DEFAULT_TRUST_MIN_APPROVED = 5;
 export const DEFAULT_LIVE_EDITS_PER_DAY = 5;
+/** Community Heroes (technisch `author_admin`) pflegen oft viele Events – höheres Tageslimit. */
+export const DEFAULT_HERO_LIVE_EDITS_PER_DAY = 25;
 export const AUTO_REVIEWER = 'auto:edit-link';
 export const PENDING_REVIEW_SUFFIX = ' (wird geprüft)';
 
@@ -40,11 +42,13 @@ export const TIER_C_FIELDS: readonly EditableEventField[] = [
   'video_url',
 ];
 
-export type TrustReason = 'blocked' | 'whitelist' | 'domain' | 'approved_count' | 'none';
+export type TrustReason = 'blocked' | 'hero' | 'whitelist' | 'domain' | 'approved_count' | 'none';
 
 export interface TrustDecision {
   trusted: boolean;
   blocked: boolean;
+  /** Community Hero (`author_admin`): alle Felder außer verdächtigen Links gehen live. */
+  hero: boolean;
   reason: TrustReason;
   approvedCount: number;
 }
@@ -197,12 +201,13 @@ export function evaluateTrust(params: {
   eventWebsite: string;
   approvedCount: number;
   minApproved?: number;
-  listed?: 'trusted' | 'blocked' | null;
+  listed?: 'trusted' | 'blocked' | 'admin' | null;
 }): TrustDecision {
   const minApproved = params.minApproved ?? DEFAULT_TRUST_MIN_APPROVED;
-  const base = { approvedCount: params.approvedCount };
+  const base = { approvedCount: params.approvedCount, hero: false };
   if (!params.email) return { ...base, trusted: false, blocked: false, reason: 'none' };
   if (params.listed === 'blocked') return { ...base, trusted: false, blocked: true, reason: 'blocked' };
+  if (params.listed === 'admin') return { ...base, hero: true, trusted: true, blocked: false, reason: 'hero' };
   if (params.listed === 'trusted') return { ...base, trusted: true, blocked: false, reason: 'whitelist' };
   if (emailDomainMatchesWebsite(params.email, params.eventWebsite)) {
     return { ...base, trusted: true, blocked: false, reason: 'domain' };
@@ -215,6 +220,7 @@ export function evaluateTrust(params: {
 
 export const TRUST_REASON_LABELS: Record<TrustReason, string> = {
   blocked: 'gesperrt',
+  hero: 'Community Hero',
   whitelist: 'Whitelist',
   domain: 'Mail-Domain passt zur Event-Website',
   approved_count: 'mehrfach freigegebene Meldungen',
@@ -262,7 +268,7 @@ export interface EditPlan {
 export function planEditApplication(params: {
   diff: EventDiffEntry[];
   quickAction: EditQuickAction;
-  trust: Pick<TrustDecision, 'trusted' | 'blocked'>;
+  trust: Pick<TrustDecision, 'trusted' | 'blocked'> & { hero?: boolean };
   rateLimited?: boolean;
 }): EditPlan {
   const { diff, quickAction, trust } = params;
@@ -286,11 +292,11 @@ export function planEditApplication(params: {
       review.push(entry);
       continue;
     }
-    if (TIER_C_FIELDS.includes(entry.field)) {
+    if (TIER_C_FIELDS.includes(entry.field) && !trust.hero) {
       review.push(entry);
       continue;
     }
-    if (introducesNewUrl(entry.before, entry.after)) {
+    if (introducesNewUrl(entry.before, entry.after) && !trust.hero) {
       review.push(entry);
       continue;
     }
@@ -304,6 +310,10 @@ export function planEditApplication(params: {
       continue;
     }
     if (TIER_B_FIELDS.includes(entry.field) && trust.trusted) {
+      live.push(entry);
+      continue;
+    }
+    if (TIER_C_FIELDS.includes(entry.field) && trust.hero) {
       live.push(entry);
       continue;
     }
@@ -322,9 +332,11 @@ export interface AuthorTrustRow {
   eventCount: number;
   lastEventTitle: string;
   lastApprovedAt: string;
-  explicit: 'trusted' | 'blocked' | null;
+  explicit: 'trusted' | 'blocked' | 'admin' | null;
   trusted: boolean;
   blocked: boolean;
+  /** Community Hero (`author_admin`). */
+  hero: boolean;
   reason: TrustReason;
 }
 
@@ -336,7 +348,7 @@ export interface AuthorTrustRow {
 export function buildAuthorTrustList(params: {
   submissions: Array<{ payload: Record<string, unknown>; publishedEventId: string; reviewedAt?: string }>;
   events: Array<{ id: string; titel?: string; website?: string }>;
-  senders: Array<{ type: 'domain' | 'email'; value: string; level: 'trusted' | 'blocked' }>;
+  senders: Array<{ type: 'domain' | 'email'; value: string; level: 'trusted' | 'blocked' | 'admin' }>;
   minApproved?: number;
 }): AuthorTrustRow[] {
   const eventById = new Map(params.events.map((e) => [e.id, e]));
@@ -363,12 +375,13 @@ export function buildAuthorTrustList(params: {
     group.eventIds.add(sub.publishedEventId);
   }
 
-  const findListed = (email: string): 'trusted' | 'blocked' | null => {
+  const findListed = (email: string): 'trusted' | 'blocked' | 'admin' | null => {
     const domain = registrableDomain(emailDomain(email));
     const matches = params.senders.filter(
       (s) => (s.type === 'email' && s.value === email) || (s.type === 'domain' && s.value === domain),
     );
     if (matches.some((m) => m.level === 'blocked')) return 'blocked';
+    if (matches.some((m) => m.level === 'admin')) return 'admin';
     if (matches.some((m) => m.level === 'trusted')) return 'trusted';
     return null;
   };
@@ -393,6 +406,7 @@ export function buildAuthorTrustList(params: {
       explicit: explicitEmail ? explicitEmail.level : null,
       trusted: decision.trusted,
       blocked: decision.blocked,
+      hero: decision.hero,
       reason: decision.reason,
     });
   }

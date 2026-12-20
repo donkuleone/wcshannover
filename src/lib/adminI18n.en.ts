@@ -387,6 +387,23 @@ export const ADMIN_EN: Record<string, string> = {
   'Vorschläge laden': 'Load suggestions',
   '{p0} · {eventCount} Event(s)': '{p0} · {eventCount} event(s)',
 
+  // --- Community Heroes ---
+  'Community Hero': 'Community Hero',
+  'Community Hero: alle Änderungen gehen sofort live (außer verdächtige Links)':
+    'Community Hero: all changes go live immediately (except suspicious links)',
+  'E-Mail {value} als Community Hero gespeichert.': 'Email {value} saved as Community Hero.',
+  'Community Hero freigeschaltet – Willkommens-Mail gesendet.': 'Community Hero approved – welcome email sent.',
+  'Community Hero freigeschaltet.': 'Community Hero approved.',
+  'Anfrage abgelehnt – Mail gesendet.': 'Request rejected – email sent.',
+  'Anfrage abgelehnt.': 'Request rejected.',
+  'Community-Hero-Anfragen': 'Community Hero requests',
+  'Freiwillige, die den Community-Hero-Status beantragt haben. Nach Freigabe gehen alle ihre Änderungen sofort live (außer bei Phishing-Verdacht).':
+    'Volunteers who requested Community Hero status. Once approved, all their changes go live immediately (except on phishing suspicion).',
+  'Aktuell keine offenen Hero-Anfragen.': 'There are currently no open Hero requests.',
+  'Verein / Organisation:': 'Club / organization:',
+  'Website / Profil:': 'Website / profile:',
+  'Optionale persönliche Notiz an die Person (wird in der Mail mitgesendet)…': 'Optional personal note to the person (sent along in the email)…',
+  'Als Community Hero freischalten': 'Approve as Community Hero',
   // --- Phishing-Banner ---
   '⚠ Phishing-Verdacht – bitte genau prüfen (wird nie automatisch live geschaltet)':
     '⚠ Phishing suspicion – please check carefully (never goes live automatically)',
@@ -471,6 +488,9 @@ export const ADMIN_SERVER_EN: Record<string, string> = {
   'Fehler beim Aktualisieren in D1.': 'Error updating in D1.',
   'D1 binding "DB" is not configured on this Cloudflare Pages project yet.':
     'D1 binding "DB" is not configured on this Cloudflare Pages project yet.',
+  'Fehler beim Laden der Hero-Anfragen.': 'Error loading the Hero requests.',
+  'Diese Anfrage wurde bereits entschieden.': 'This request has already been decided.',
+  'Fehler beim Speichern der Entscheidung.': 'Error saving the decision.',
   'Nicht autorisiert. Bitte über Cloudflare Access (/admin/) anmelden oder gültigen Bearer-Token übergeben.':
     'Not authorized. Please sign in via Cloudflare Access (/admin/) or provide a valid bearer token.',
 };

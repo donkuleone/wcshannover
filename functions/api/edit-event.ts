@@ -17,6 +17,7 @@ import { getCorsHeaders } from '../../src/lib/d1.ts';
 import {
   ADMIN_BASE_URL,
   DEFAULT_NOTIFY_FROM,
+  resolveMailLocale,
   sendResendEmail,
 } from '../../src/lib/d1Notify.ts';
 import {
@@ -44,6 +45,9 @@ import {
   loadTrustDecision,
   resolveSubmitterEmail,
 } from './_editApply.ts';
+import { ensureHeroRequestsTable, loadHeroState } from './_heroRequests.ts';
+import { analyzeHeroWebsite, validateHeroRequest } from '../../src/lib/heroRequest.ts';
+import { normalizeEmailForTrust } from '../../src/lib/editTrust.ts';
 import {
   jsonResponse,
   missingDbResponse,
@@ -126,6 +130,8 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
 
     const event = extractEditableEventFields(resolved.eventRow);
     let trusted = false;
+    let isHero = false;
+    let heroStatus: { status: string; retryAfterDays?: number } = { status: 'unavailable' };
     try {
       const email = await resolveSubmitterEmail(db, resolved.tokenRow.published_event_id);
       const decision = await loadTrustDecision(db, context.env, {
@@ -133,6 +139,9 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
         eventWebsite: event.website,
       });
       trusted = decision.trusted;
+      isHero = decision.hero;
+      const heroState = await loadHeroState(db, email, decision);
+      heroStatus = { status: heroState.status, retryAfterDays: heroState.retryAfterDays };
     } catch {
       trusted = false;
     }
@@ -146,6 +155,8 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
           sourceBrand: resolved.tokenRow.source_brand || 'hannover',
           expiresAt: resolved.tokenRow.expires_at,
           trusted,
+          isHero,
+          hero: heroStatus,
         },
       },
       200,
@@ -178,6 +189,113 @@ function collectRisk(entries: EventDiffEntry[]): FieldsRisk {
   return { level, findings };
 }
 
+/**
+ * POST { action: "request_hero", name, organisation?, website?, message?, consent: true }
+ * Community-Hero-Status beantragen (technisch `author_admin`). Wirkt erst nach Freigabe durch den Admin.
+ */
+async function handleHeroRequest(
+  context: PagesFunctionContext,
+  db: D1Database,
+  resolved: { tokenRow: TokenRow; eventRow: Record<string, unknown> },
+  body: Record<string, unknown>,
+  corsHeaders: Record<string, string>,
+): Promise<Response> {
+  const validated = validateHeroRequest(body);
+  if (!validated.ok) {
+    return jsonResponse({ ok: false, error: validated.error }, 400, corsHeaders, 'no-store');
+  }
+
+  const eventId = resolved.tokenRow.published_event_id;
+  const event = extractEditableEventFields(resolved.eventRow);
+  const email = await resolveSubmitterEmail(db, eventId);
+  if (!email) {
+    return jsonResponse(
+      { ok: false, error: 'Für diese Adresse ist aktuell keine Anfrage möglich.' },
+      403,
+      corsHeaders,
+      'no-store',
+    );
+  }
+  const decision = await loadTrustDecision(db, context.env, { email, eventWebsite: event.website });
+  const state = await loadHeroState(db, email, decision);
+  if (state.status !== 'ready') {
+    const messages: Record<string, string> = {
+      hero: 'Du bist bereits Community Hero.',
+      pending: 'Deine Anfrage wird bereits geprüft.',
+      cooldown: `Eine neue Anfrage ist erst in ${state.retryAfterDays ?? 30} Tagen möglich.`,
+      unavailable: 'Für diese Adresse ist aktuell keine Anfrage möglich.',
+    };
+    return jsonResponse(
+      { ok: false, error: messages[state.status] || messages.unavailable },
+      409,
+      corsHeaders,
+      'no-store',
+    );
+  }
+
+  const sourceBrand = resolved.tokenRow.source_brand || 'hannover';
+  const locale = resolveMailLocale(body.locale, sourceBrand);
+  const risk = analyzeHeroWebsite(validated.data.website);
+  const id = `hero-${Date.now().toString(36)}-${crypto.randomUUID().slice(0, 8)}`;
+  await ensureHeroRequestsTable(db);
+  await db
+    .prepare(
+      `INSERT INTO author_admin_requests (id, email, email_normalized, name, organisation, website, message, locale, source_brand, source_event_id, url_risk, status, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?);`,
+    )
+    .bind(
+      id,
+      email,
+      normalizeEmailForTrust(email),
+      validated.data.name,
+      validated.data.organisation,
+      validated.data.website,
+      validated.data.message,
+      locale,
+      sourceBrand,
+      eventId,
+      risk ? JSON.stringify(risk) : '',
+      new Date().toISOString(),
+    )
+    .run();
+
+  const resendApiKey = String(context.env.RESEND_API_KEY || '').trim();
+  const notifyTo = String(context.env.NOTIFY_EMAIL_TO || '').trim();
+  const notifyFrom = String(context.env.NOTIFY_EMAIL_FROM || '').trim() || DEFAULT_NOTIFY_FROM;
+  let notified = false;
+  if (resendApiKey && notifyTo) {
+    const text = [
+      'Neue Anfrage für den Community-Hero-Status:',
+      '',
+      `Name: ${validated.data.name}`,
+      `E-Mail: ${email}`,
+      ...(validated.data.organisation ? [`Verein/Organisation: ${validated.data.organisation}`] : []),
+      ...(validated.data.website ? [`Website/Profil: ${validated.data.website}`] : []),
+      ...(validated.data.message ? [`Nachricht: ${validated.data.message}`] : []),
+      `Bisheriges Event (Link-Quelle): ${event.titel} (${eventId})`,
+      `Herkunft: ${sourceBrand} · Sprache: ${locale}`,
+      ...(risk
+        ? [
+            '',
+            '⚠ Link-Hinweis zur angegebenen Website:',
+            ...formatRiskSummary({ level: risk.level as 'notice' | 'suspicious', findings: risk.findings }),
+          ]
+        : []),
+      '',
+      `Prüfen & freigeben: ${ADMIN_BASE_URL}?tab=edits`,
+    ].join('\n');
+    notified = await sendResendEmail({
+      apiKey: resendApiKey,
+      from: notifyFrom,
+      to: notifyTo,
+      subject: `🦸 Neue Community-Hero-Anfrage: ${validated.data.name}`,
+      text,
+    });
+  }
+
+  return jsonResponse({ ok: true, requestId: id, notified }, 201, corsHeaders, 'no-store');
+}
+
 export async function onRequestPost(context: PagesFunctionContext): Promise<Response> {
   const corsHeaders = EDIT_CORS(context.request.headers.get('Origin'));
   const db = context.env.DB;
@@ -198,6 +316,9 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
     }
 
     const eventId = resolved.tokenRow.published_event_id;
+    if (String(body.action || '') === 'request_hero') {
+      return await handleHeroRequest(context, db, resolved, body, corsHeaders);
+    }
     const sourceBrand = resolved.tokenRow.source_brand || 'hannover';
     const before = extractEditableEventFields(resolved.eventRow);
     const beforeStatus = String(resolved.eventRow.status || 'aktiv');
@@ -243,7 +364,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
       email: submitterEmail,
       eventWebsite: before.website,
     });
-    const rateLimited = await isLiveEditRateLimited(db, context.env, eventId);
+    const rateLimited = await isLiveEditRateLimited(db, context.env, eventId, new Date(), trust.hero);
     const plan = planEditApplication({ diff, quickAction, trust, rateLimited });
 
     const nowIso = new Date().toISOString();

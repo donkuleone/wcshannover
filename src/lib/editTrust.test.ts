@@ -166,6 +166,49 @@ describe('editTrust', () => {
     expect(clean.review[0].risk).toBeUndefined();
   });
 
+  it('Community Heroes: all tiers go live (incl. URLs/title/removal), except phishing suspicion; blocked beats hero', () => {
+    const hero = { trusted: true, blocked: false, hero: true };
+    const plan = planEditApplication({
+      diff: [
+        d('titel', 'Alt', 'Neu'),
+        d('website', 'https://a.de', 'https://b.de'),
+        d('beschreibung', 'Party', 'Mehr Infos auf www.neue-seite.de'),
+        d('preis', '10 €', '12 €'),
+        d('anmeldung', 'https://a.de/x', 'https://bit.ly/abc'),
+      ],
+      quickAction: 'delete_request',
+      trust: hero,
+    });
+    expect(plan.live.map((e) => e.field)).toEqual(['titel', 'website', 'beschreibung', 'preis']);
+    expect(plan.review.map((e) => e.field)).toEqual(['anmeldung']);
+    expect(plan.suspicious).toBe(true);
+    expect(plan.liveArchive).toBe(true);
+
+    const blockedHero = planEditApplication({
+      diff: [d('titel', 'A', 'B')],
+      quickAction: 'none',
+      trust: { trusted: false, blocked: true, hero: false },
+    });
+    expect(blockedHero.live).toHaveLength(0);
+
+    expect(evaluateTrust({ email: 'a@x.de', eventWebsite: '', approvedCount: 0, listed: 'admin' })).toMatchObject({
+      hero: true,
+      trusted: true,
+      reason: 'hero',
+    });
+    expect(evaluateTrust({ email: 'a@x.de', eventWebsite: '', approvedCount: 9, listed: 'blocked' })).toMatchObject({
+      hero: false,
+      blocked: true,
+    });
+
+    const list = buildAuthorTrustList({
+      submissions: [{ payload: { submitterEmail: 'lisa@x.de' }, publishedEventId: 'e1', reviewedAt: '2026-12-01' }],
+      events: [{ id: 'e1', titel: 'Social' }],
+      senders: [{ type: 'email', value: 'lisa@x.de', level: 'admin' }],
+    });
+    expect(list[0]).toMatchObject({ explicit: 'admin', hero: true, trusted: true, reason: 'hero' });
+  });
+
   it('handles pending suffix helpers', () => {
     expect(withPendingSuffix('Abgesagt')).toBe('Abgesagt (wird geprüft)');
     expect(withPendingSuffix('Abgesagt (wird geprüft)')).toBe('Abgesagt (wird geprüft)');

@@ -1,6 +1,6 @@
 # Design Doc: Community Hero (technisch: uthor_admin, früher Arbeitstitel 
 
-* **Status:** Idee festgelegt (19.12.2026), **Umsetzung offen** – Umsetzungsplan unten.
+* **Status:** Idee festgelegt (19.12.2026) · **Phase 1 + 2 umgesetzt (20.12.2026):** Antrag im Bearbeitungsmodus, Admin-Freigabe (`?tab=edits`), vierte Stufe „Community Hero“ in der Autorenauswahl, alle Felder live (außer Phishing-Verdacht/Sperre), Willkommens-/Absage-Mail DE/EN. **Offen:** Phase 3 (neue Events direkt live mit Double-Opt-in), Phase 4 (öffentliches Badge), Wertschätzungs-Ausbau (`docs/community-heroes.md`).
 * **Geltungsbereich:** `https://www.wcs-hannover.de/` & `https://sugarpush.dance/`
 * **Zugehörige Dokumente:** [docs/backlog.md](./backlog.md) (Magic-Edit-Link, Trust first) · [docs/cloudflare-d1.md](./cloudflare-d1.md) · [docs/killer-features.md](./killer-features.md)
 * **Lebendes Dokument:** Neue Entscheidungen im Abschnitt [Entscheidungsprotokoll](#6-entscheidungsprotokoll) mitschreiben.

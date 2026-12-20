@@ -24,7 +24,7 @@ Unbekannt ──► Vertraut (automatisch / Schalter) ──► Autoren-Admin (A
 | 2 | **Neue Events** | Autoren-Admins dürfen **neue Events direkt live** stellen. |
 | 3 | **Geltungsbereich** | **Nicht** auf Events der eigenen E-Mail beschränkt: Viele Freiwillige organisieren Events **für beliebige Vereine** (ohne Mitgliedschaft, ohne Vereins-Mail). Autoren-Admins dürfen **alle Events bekannt geben, die sie bekannt geben wollen** – der Status hängt **an der Person (E-Mail), nicht am Veranstalter/Verein**. |
 | 4 | **Ablauf** | Kein Ablauf; nur manueller Widerruf. |
-| 5 | **Badge** | Öffentliches Badge für Events von Autoren-Admins (siehe 4.4). |
+| 5 | **Badge** | Öffentliches Badge **„Hero“** (anonym, rückwirkend) an Events von Community Heroes (siehe 4.4; umgesetzt 20.12.2026). |
 | 6 | **Name** | **Community Hero / Heroes (kurz Hero)** – entschieden 20.12.2026; intern `author_admin`. Badge-Text z. B. `🦸 Von Community Hero gepflegt`. |
 
 **Abgeleitete Konsequenzen des erweiterten Geltungsbereichs:**
@@ -63,12 +63,12 @@ Unbekannt ──► Vertraut (automatisch / Schalter) ──► Autoren-Admin (A
 4. **Revert für Veröffentlichungen:** `edit-activity` kennt `autoPublished` → `Zurücknehmen` archiviert das Event (`status = archiv`) und sperrt optional den Edit-Token; Info-Mail an Rolf bei jeder Auto-Veröffentlichung.
 5. Tests: Verifizierungs-Token (Ablauf, Einmalnutzung), Duplikat-Erkennung, Limit.
 
-### 4.4 Phase 4 – Öffentliches Badge *(~2–3 h)*
-* Flag `events.verified_author` wird beim Live-Schalten/Freigeben durch einen Autoren-Admin gesetzt; beim **Widerruf** eines Autoren-Admins für alle seine Events zurückgesetzt (Abfrage über `submissions.published_event_id` + E-Mail).
-* Datenmodell-Checkliste: `db/schema.sql`, `src/lib/d1.ts`, `src/lib/d1Mirror.ts`, `src/lib/types.ts`, Export (`scripts/export-d1.mjs`), Parser `src/lib/events.ts`.
-* Anzeige: kleines Badge `🦸 Von Community Hero gepflegt` / `🦸 Run by a Community Hero` (bewusst nicht „verifiziert“, siehe Hinweis zu Fremdveranstalter-Events; Wertschätzungs-Ausbau siehe `docs/community-heroes.md`) auf Event-Card (hinter `Mehr anzeigen`) und Detailseite, DE/EN, beide Brands; Tests in `tests/regression.spec.ts`.
-* **Open Question:** Badge nur auf Detailseite oder auch auf Karte/Timeline? (Tendenz: Card + Detailseite.)
-
+### 4.4 Phase 4 – Öffentliches Badge „Hero“ *(~2–3 h, umgesetzt 20.12.2026)*
+* **Entscheidungen (Rolf, 20.12.2026):** Badge-Text schlicht **„Hero“** (🦸 Hero, DE/EN), **anonym** (kein Name), **rückwirkend** für alle Events der Person. Heroes-Seite und „Danke“-Button sind **separate Stufe 2** (`docs/community-heroes.md`).
+* **Datenmodell:** Spalte `events.hero` (`INTEGER NOT NULL DEFAULT 0`, Migration `008`). Das Flag wird **bewusst nicht in `D1_EVENT_COLUMNS`** geführt (generischer Upsert/Sync), sondern separat per `UPDATE events SET hero = ?` gepflegt und fehlertolerant behandelt – so können Deployment und Migration in beliebiger Reihenfolge laufen, ohne dass Schreibzugriffe auf `events` scheitern.
+* **Pflege des Flags:** gesetzt für alle Events, deren freigegebene Erst-Meldung von der Hero-E-Mail stammt, bei (a) Freischaltung (Admin-Freigabe der Anfrage oder Stufe „Community Hero“ in der Autorenauswahl), (b) direkter Veröffentlichung durch einen Hero (Phase 3), (c) Admin-Freigabe einer neuen Meldung eines Heroes; **zurückgesetzt** bei Entzug, Sperre oder Wechsel auf eine andere Stufe.
+* **Datenfluss:** D1 → `scripts/export-d1.mjs` → `events.json` (`hero: true`) → `d1Mirror`/Typen → Event-Card (hinter „Mehr anzeigen“) & statische Detailseite (neben dem Veranstalter), Tooltip erklärt die Rolle; keine Änderung an Karte/Timeline. Auf der Website erscheint das Badge nach dem nächsten Daten-Sync (alle 4 h).
+* **Wortwahl:** bewusst nicht „verifiziert“ (siehe Hinweis zu Fremdveranstalter-Events); Tooltip: *„Dieses Event wird von einem Community Hero betreut – Änderungen gehen direkt live.“*
 ### 4.5 Phase 5 – Doku & Rollout *(~1 h)*
 * `GEMINI.md` (Abschnitt Magic-Edit-Link & Trust first, Rollen/Stufen), `docs/cloudflare-d1.md`, `docs/backlog.md`-Status, `.agents/skills/regression-check/SKILL.md`, Prompt-/Run-Analytics-Quellen (`prompts/sheet_rules.md` §5 falls neue Quelle).
 * Rollout: Phase 1+2 zuerst (geringes Risiko), Phase 3 danach separat testen (Double-Opt-in), Phase 4 zuletzt.

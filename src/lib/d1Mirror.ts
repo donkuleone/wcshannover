@@ -117,6 +117,7 @@ export function normalizeExportEvent(event: D1ApiEvent): Record<string, unknown>
   out.lat = event.lat;
   out.lng = event.lng;
   out.coordSource = text(event.coordSource);
+  if (event.hero) out.hero = true;
 
   return out;
 }

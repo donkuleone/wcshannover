@@ -441,4 +441,18 @@ describe('seo helpers (Paket 2 + WSDC Option 2)', () => {
     expect(htmlWithoutEn).toContain('data-german-desc-hint="true"');
     expect(htmlWithoutEn).toContain('Description currently in German.');
   });
+
+  it('rendert das anonyme Hero-Badge nur bei Events von Community Heroes (DE/EN, mit Tooltip)', () => {
+    const heroEvent = makeEvent({ hero: true });
+    const de = renderStaticEventDetailHtml(heroEvent, [heroEvent]);
+    expect(de).toContain('data-event-hero="true"');
+    expect(de).toContain('🦸 Hero');
+    expect(de).toContain('Dieses Event wird von einem Community Hero betreut');
+
+    const en = renderStaticEventDetailHtml(heroEvent, [heroEvent], { locale: 'en' });
+    expect(en).toContain('This event is run by a Community Hero');
+
+    const normal = makeEvent();
+    expect(renderStaticEventDetailHtml(normal, [normal])).not.toContain('data-event-hero="true"');
+  });
 });

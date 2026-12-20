@@ -83,5 +83,7 @@ describe('d1Mirror', () => {
     expect(exported.pro).toBe(false);
     expect(exported.trainer).toBe('Max Mustermann');
     expect('hotelUrl' in exported).toBe(false);
+    expect('hero' in exported).toBe(false);
+    expect(normalizeExportEvent(makeEvent({ hero: true })).hero).toBe(true);
   });
 });

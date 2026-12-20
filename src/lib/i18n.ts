@@ -693,6 +693,8 @@ const DE_DICT = {
   // EventCard
   'card.germanDescHint': '',
   'card.highlight': 'Besonderheit:',
+  'card.hero': '🦸 Hero',
+  'card.heroTooltip': 'Dieses Event wird von einem Community Hero betreut – Änderungen gehen direkt live.',
   'card.pros': 'Pros:',
   'card.trainers': 'Trainer:innen:',
   'card.trainerYoutubeTitle': 'Videos von {name} (West Coast Swing) auf YouTube suchen',
@@ -1227,6 +1229,8 @@ const EN_DICT: Record<TranslationKey, string> = {
   // EventCard
   'card.germanDescHint': 'Description currently in German',
   'card.highlight': 'Highlight:',
+  'card.hero': '🦸 Hero',
+  'card.heroTooltip': 'This event is run by a Community Hero – changes go live right away.',
   'card.pros': 'Pros:',
   'card.trainers': 'Instructors:',
   'card.trainerYoutubeTitle': 'Search {name} (West Coast Swing) videos on YouTube',

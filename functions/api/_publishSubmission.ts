@@ -25,6 +25,7 @@ import {
   normalizeQuickAction,
 } from '../../src/lib/editTokens.ts';
 import { buildEventSlug } from '../../src/lib/seo.ts';
+import { markHeroIfAuthorIsHero } from './_heroFlag.ts';
 import { buildChangeRecord, loadExistingEvent, runWithChangeLog } from './_runLog.ts';
 import type { D1Database, D1Env } from './_types.ts';
 
@@ -135,6 +136,9 @@ export async function approveSubmissionRecord(
     .run();
 
   await db.prepare('DELETE FROM submission_flyers WHERE submission_id = ?;').bind(id).run();
+
+  // Hero-Badge: neue Events von Community Heroes markieren (fehlertolerant, siehe _heroFlag.ts)
+  if (!isEditSubmission && submitterEmail) await markHeroIfAuthorIsHero(db, normalized.row.id, submitterEmail);
 
   const brandMeta = resolveBrandMailMeta(sourceBrand);
   const slug = buildEventSlug({

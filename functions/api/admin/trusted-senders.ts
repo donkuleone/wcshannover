@@ -18,6 +18,7 @@ import {
 } from '../../../src/lib/editTrust.ts';
 import { isValidEmailAddress } from '../../../src/lib/d1Submit.ts';
 import { ensureTrustedSendersTable, parsePositiveInt } from '../_editApply.ts';
+import { syncHeroFlagForEmail } from '../_heroFlag.ts';
 import {
   jsonResponse,
   missingDbResponse,
@@ -166,6 +167,8 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         .bind(new Date().toISOString(), type, value)
         .run();
     }
+    // Hero-Badge der Events dieser Adresse an den neuen Status anpassen (Freischaltung/Entzug/Sperre)
+    if (type === 'email') await syncHeroFlagForEmail(db, value);
     return jsonResponse({ ok: true, action, type, value, level }, 200, corsHeaders, 'no-store');
   } catch (err) {
     return jsonResponse(

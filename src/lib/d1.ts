@@ -120,6 +120,8 @@ export interface D1ApiEvent {
   lat: number | null;
   lng: number | null;
   coordSource: string;
+  /** Community-Hero-Badge (nur gesetzt, wenn true). */
+  hero?: boolean;
 }
 
 export interface EventQueryFilters {
@@ -247,6 +249,8 @@ export function mapD1RowToApiEvent(row: Record<string, unknown>): D1ApiEvent {
     lat: numOrNull(row.lat),
     lng: numOrNull(row.lng),
     coordSource: str(row.coord_source),
+    // Community-Hero-Badge (Spalte `events.hero`, nur gesetzt wenn 1 – Migration 008)
+    ...(Number(row.hero) === 1 ? { hero: true } : {}),
   };
 }
 

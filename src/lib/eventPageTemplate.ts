@@ -491,6 +491,11 @@ html.dark .badge-ticket-warning { background: rgba(245, 158, 11, 0.22); color: #
 .badge-ticket-danger { background: rgba(239, 68, 68, 0.14); color: #b91c1c; border-color: rgba(239, 68, 68, 0.32); }
 html.dark .badge-ticket-danger { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
 .badge-ticket-neutral { background: var(--card-soft); color: var(--text-strong); border-color: var(--border); }
+.badge-hero {
+  display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.22rem 0.65rem; border-radius: 9999px; cursor: help;
+  font-size: 0.72rem; font-weight: 700; background: rgba(245, 158, 11, 0.16); color: #92400e; border: 1px solid rgba(245, 158, 11, 0.4);
+}
+html.dark .badge-hero { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
 .facts-box {
   margin: 0 0 1.25rem; padding: 0.9rem 1rem; border-radius: 1rem;
   background: var(--card-soft); border: 1px solid var(--border);
@@ -611,6 +616,9 @@ export function renderStaticEventDetailHtml(
         price: 'Admission / price',
         regMode: 'Registration (solo / couple)',
         ticketStatusLabel: 'Ticket status &amp; deadline',
+    heroLabel: 'Community',
+    heroBadge: '🦸 Hero',
+    heroTooltip: 'This event is run by a Community Hero – changes go live right away.',
         share: 'Share',
         shareCopied: 'Copied',
         shareAria: 'Share or copy link to this event',
@@ -675,6 +683,9 @@ export function renderStaticEventDetailHtml(
         price: 'Eintritt / Preis',
         regMode: 'Anmeldung (Solo / Paar)',
         ticketStatusLabel: 'Ticket-Status &amp; Frist',
+    heroLabel: 'Community',
+    heroBadge: '🦸 Hero',
+    heroTooltip: 'Dieses Event wird von einem Community Hero betreut – Änderungen gehen direkt live.',
         share: 'Teilen',
         shareCopied: 'Kopiert',
         shareAria: 'Link zu dieser Veranstaltung teilen oder kopieren',
@@ -1187,6 +1198,14 @@ export function renderStaticEventDetailHtml(
               ? `<a class="meta-link" href="${escapeHtml(links.website)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="website" data-umami-event-bereich="Detailseite-Veranstalter" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">${escapeHtml(ev.veranstalter)} ↗</a>`
               : escapeHtml(ev.veranstalter)
           }</span>
+        </div>`
+            : ''
+        }
+        ${
+          ev.hero
+            ? `<div class="meta-item">
+          <span class="meta-label">${L.heroLabel}</span>
+          <span class="meta-value"><span class="badge-hero" data-event-hero="true" title="${escapeHtml(L.heroTooltip)}">${L.heroBadge}</span></span>
         </div>`
             : ''
         }

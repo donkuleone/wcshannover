@@ -69,6 +69,7 @@ function CompactDescription({
   videoUrl,
   hotelUrl,
   highlight,
+  hero,
   detailPath,
   descriptionIsTranslated,
 }: {
@@ -86,6 +87,8 @@ function CompactDescription({
   videoUrl?: string;
   hotelUrl?: string;
   highlight?: string;
+  /** Von einem Community Hero betreut (Badge „Hero“, anonym). */
+  hero?: boolean;
   detailPath?: string | null;
   descriptionIsTranslated?: boolean;
 }) {
@@ -102,6 +105,7 @@ function CompactDescription({
   const translatedAnmeldungModus = translateRegistrationMode(anmeldungModus, locale);
   const highlightText = String(highlight || '').trim();
   const hasEnrichmentInfo =
+    Boolean(hero) ||
     Boolean(highlightText) ||
     trainers.length > 0 ||
     Boolean(translatedAnmeldungModus) ||
@@ -179,6 +183,16 @@ function CompactDescription({
           data-event-enrichment="true"
           class="mt-2 pt-2 border-t border-wcsNavy-200/70 dark:border-slate-700/70 text-[11px] sm:text-xs text-wcsNavy-700 dark:text-slate-300 space-y-1.5"
         >
+          {hero && (
+            <div data-event-hero="true">
+              <span
+                title={t('card.heroTooltip', locale)}
+                class="inline-flex items-center gap-1 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500/30 px-2 py-0.5 font-bold cursor-help"
+              >
+                {t('card.hero', locale)}
+              </span>
+            </div>
+          )}
           {highlightText && (
             <div data-event-highlight="true">
               <span class="font-bold text-wcsNavy-900 dark:text-white">
@@ -736,6 +750,7 @@ export function EventCard({
             videoUrl={event.videoUrl}
             hotelUrl={event.hotelUrl}
             highlight={event.highlight}
+            hero={event.hero}
             detailPath={detailPath}
             descriptionIsTranslated={event.beschreibungTranslated}
           />

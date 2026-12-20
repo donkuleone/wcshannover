@@ -11,6 +11,7 @@ import { buildHeroDecisionEmail, sendResendEmail } from '../../../src/lib/d1Noti
 import { normalizeEmailForTrust } from '../../../src/lib/editTrust.ts';
 import { ensureTrustedSendersTable } from '../_editApply.ts';
 import { ensureHeroRequestsTable } from '../_heroRequests.ts';
+import { syncHeroFlagForEmail } from '../_heroFlag.ts';
 import {
   jsonResponse,
   missingDbResponse,
@@ -184,6 +185,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
       )
       .bind(action === 'approve' ? 'approved' : 'rejected', nowIso, auth.identity.email, note, id)
       .run();
+    if (action === 'approve') await syncHeroFlagForEmail(db, row.email_normalized);
 
     let notified = false;
     const resendApiKey = String(context.env.RESEND_API_KEY || '').trim();

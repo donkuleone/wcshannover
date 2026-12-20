@@ -65,6 +65,8 @@ export interface WcsEvent {
   anmeldungModus?: string;
   locationDetails?: string;
   highlight?: string;
+  /** Von einem Community Hero betreut (anonymes Badge "Hero", Flag `events.hero` in D1). */
+  hero?: boolean;
   website: string;
   anmeldung: string;
   wiederholung: string;

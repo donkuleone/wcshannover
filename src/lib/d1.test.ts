@@ -66,6 +66,14 @@ describe('Cloudflare D1 helpers', () => {
     expect(apiEvent.lat).toBeCloseTo(52.3759, 4);
     expect(apiEvent.lng).toBeCloseTo(9.732, 4);
     expect(apiEvent.titel).toBe("Andy's WCS Night");
+    expect('hero' in apiEvent).toBe(false);
+  });
+
+  it('exposes the Community Hero badge flag only when events.hero = 1', () => {
+    const row = mapEventToD1Row(sampleEvent) as unknown as Record<string, unknown>;
+    expect(mapD1RowToApiEvent({ ...row, hero: 1 }).hero).toBe(true);
+    expect('hero' in mapD1RowToApiEvent({ ...row, hero: 0 })).toBe(false);
+    expect('hero' in mapD1RowToApiEvent(row)).toBe(false);
   });
 
   it('throws if event has no id', () => {

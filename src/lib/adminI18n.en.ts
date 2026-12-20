@@ -204,6 +204,7 @@ export const ADMIN_EN: Record<string, string> = {
   'Events durchsuchen (Titel, Ort, Veranstalter)…': 'Search events (title, place, organizer)…',
   'Suchen': 'Search',
   '{length} von {eventsTotal} Treffern angezeigt': '{length} of {eventsTotal} results shown',
+  'CSV-Export ({count})': 'CSV export ({count})',
   'laufend': 'ongoing',
   'Bearbeiten': 'Edit',
   'Löschen': 'Delete',

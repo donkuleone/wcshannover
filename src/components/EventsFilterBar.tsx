@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
-import { downloadEventsCsv } from '../lib/csv.ts';
 import {
   RADIUS_OPTIONS,
   buildCityOptions,
@@ -58,7 +57,6 @@ const WSDC_REGIONS: ReadonlyArray<{ key: WsdcRegion; label: string }> = [
 
 export function EventsFilterBar({
   events,
-  filteredEvents,
   state,
   loading,
   onUpdateState,
@@ -176,7 +174,7 @@ export function EventsFilterBar({
 
   return (
     <div class="space-y-4">
-      {/* Kopfzeile + Aktionen (Link kopieren, CSV-Export) */}
+      {/* Kopfzeile + Aktionen (Link kopieren) */}
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
           <span class="text-xs font-bold uppercase tracking-wider text-wcsPink-500">
@@ -236,18 +234,6 @@ export function EventsFilterBar({
             class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 transition-colors cursor-pointer"
           >
             <span>{copiedLink ? '✓ Link kopiert' : 'Filter-Link kopieren'}</span>
-          </button>
-
-          <button
-            type="button"
-            disabled={loading || filteredEvents.length === 0}
-            onClick={() => {
-              trackUmamiEvent('CSV-Export', { anzahl: filteredEvents.length });
-              downloadEventsCsv(filteredEvents);
-            }}
-            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 disabled:opacity-50 transition-colors cursor-pointer"
-          >
-            <span>CSV-Export ({filteredEvents.length})</span>
           </button>
         </div>
       </div>

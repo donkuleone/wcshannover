@@ -8,6 +8,7 @@ import { Footer } from '../components/Footer.tsx';
 import { Header } from '../components/Header.tsx';
 import type { AdminOverviewPayload, SubmissionRecord } from '../lib/d1Admin.ts';
 import { todayBerlinIso, type WhatsappRequestRecord, type WhatsappRequestStatus } from '../lib/d1Submit.ts';
+import { downloadEventsCsv } from '../lib/csv.ts';
 import type { EventDiffEntry } from '../lib/editTokens.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
 import { compressFlyerImage } from '../lib/flyerUpload.ts';
@@ -1734,9 +1735,19 @@ export function AdminPage() {
                     >{ta('Suchen')}</button>
                   </form>
 
-                  <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
-                    {eventsLoading ? ta('Lade…') : ta('{length} von {eventsTotal} Treffern angezeigt', { length: events.length, eventsTotal })}
-                  </p>
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
+                      {eventsLoading ? ta('Lade…') : ta('{length} von {eventsTotal} Treffern angezeigt', { length: events.length, eventsTotal })}
+                    </p>
+                    <button
+                      type="button"
+                      disabled={eventsLoading || events.length === 0}
+                      onClick={() => downloadEventsCsv(events)}
+                      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 disabled:opacity-50 transition-colors cursor-pointer"
+                    >
+                      <span>{ta('CSV-Export ({count})', { count: events.length })}</span>
+                    </button>
+                  </div>
 
                   <div class="space-y-2.5">
                     {events.map((ev) => (

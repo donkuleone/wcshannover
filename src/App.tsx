@@ -21,7 +21,6 @@ import { WhatsAppModal } from './components/WhatsAppModal.tsx';
 import { YearTimeline } from './components/YearTimeline.tsx';
 import { trackUmamiEvent } from './lib/analytics.ts';
 import { ACTIVE_BRAND } from './lib/config.ts';
-import { downloadEventsCsv } from './lib/csv.ts';
 import { loadEventsPayloadWithFallback } from './lib/d1Client.ts';
 import { formatDateDe } from './lib/events.ts';
 import { expandBoundedCoursesForList, isOverregionalProEvent } from './lib/filter.ts';
@@ -448,20 +447,6 @@ export function App() {
               >
                 <span>
                   {copiedLink ? `✓ ${t('common.linkCopied', locale)}` : t('common.copyLink', locale)}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                disabled={loading || filteredEvents.length === 0}
-                onClick={() => {
-                  trackUmamiEvent('CSV-Export', { anzahl: filteredEvents.length });
-                  downloadEventsCsv(filteredEvents);
-                }}
-                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 disabled:opacity-50 transition-colors cursor-pointer"
-              >
-                <span>
-                  {t('common.csvExport', locale)} ({filteredEvents.length})
                 </span>
               </button>
             </div>

@@ -119,6 +119,19 @@ describe('Cloudflare D1 public submission helpers', () => {
     }
   });
 
+  it('stores the submitter language (explicit locale, else brand default) for localized emails', () => {
+    const sp = validateEventSubmissionPayload({ title: 'A', sourceBrand: 'sugarpush' });
+    const spDe = validateEventSubmissionPayload({ title: 'A', sourceBrand: 'sugarpush', locale: 'de' });
+    const hn = validateEventSubmissionPayload({ title: 'A', sourceBrand: 'hannover' });
+    const hnEn = validateEventSubmissionPayload({ title: 'A', sourceBrand: 'hannover', locale: ' EN ' });
+    const bad = validateEventSubmissionPayload({ title: 'A', sourceBrand: 'hannover', locale: 'fr' });
+    expect(sp.ok && sp.data.payload.locale).toBe('en');
+    expect(spDe.ok && spDe.data.payload.locale).toBe('de');
+    expect(hn.ok && hn.data.payload.locale).toBe('de');
+    expect(hnEn.ok && hnEn.data.payload.locale).toBe('en');
+    expect(bad.ok && bad.data.payload.locale).toBe('de');
+  });
+
   it('validates WhatsApp join requests and statuses', () => {
     expect(validateWhatsappRequestPayload({ name: '', phone: '+49170123456' }).ok).toBe(false);
     expect(validateWhatsappRequestPayload({ name: 'Max', phone: '123' }).ok).toBe(false);

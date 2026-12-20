@@ -28,6 +28,7 @@ import {
 import { ACTIVE_BRAND } from '../lib/config.ts';
 import { CITY_DISPLAY_NAMES, normalizeKey } from '../lib/geo.ts';
 import { getCurrentLocale, getLocalizedRoute, t, type TranslationKey } from '../lib/i18n.ts';
+import { localizeError } from '../lib/publicErrors.ts';
 import { SearchableCityCombobox, type ComboboxOption } from './SearchableCityCombobox.tsx';
 import { FlyerDropzone } from './FlyerDropzone.tsx';
 import { SubmitEventPreview, type PreviewKind } from './SubmitEventPreview.tsx';
@@ -449,7 +450,7 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
 
       setExtractStatus('fallback');
       setExtractMessage(
-        data?.error ||
+        (data?.error ? localizeError(data.error, locale) : '') ||
           (locale === 'en'
             ? `Could not read details automatically (HTTP ${res.status}) – you can still submit the flyer directly.`
             : `Daten konnten nicht automatisch ausgelesen werden (HTTP ${res.status}) – du kannst den Flyer einfach direkt einsenden.`),
@@ -501,7 +502,7 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
 
       setExtractStatus('fallback');
       setExtractMessage(
-        data?.error ||
+        (data?.error ? localizeError(data.error, locale) : '') ||
           (locale === 'en'
             ? 'Could not read details from this link – you can submit it directly as a tip.'
             : 'Aus diesem Link konnten keine Details ausgelesen werden – du kannst ihn direkt als Tipp einsenden.'),
@@ -582,6 +583,7 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
     const payload: Record<string, unknown> = {
       mode,
       sourceBrand: ACTIVE_BRAND.id,
+      locale,
       ...(cleanEmail ? { submitterEmail: cleanEmail } : {}),
       title: cleanTitle,
       club: cleanClub,

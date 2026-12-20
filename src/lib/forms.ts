@@ -1,6 +1,7 @@
 import { isValidHttpUrl } from './events.ts';
 import { normalizeKey } from './geo.ts';
 import type { EventCategory, WcsEvent } from './types.ts';
+import { localizeError } from './publicErrors.ts';
 
 export interface WebAppResponse {
   ok: boolean;
@@ -57,7 +58,7 @@ export async function postToWebApp(payload: Record<string, unknown>): Promise<We
       ? MAX_FLYER_FORM_PAYLOAD_BYTES
       : MAX_FORM_PAYLOAD_BYTES;
   if (byteLength > maxBytes) {
-    throw new Error('Die Eingabe ist insgesamt zu lang. Bitte kürze deine Angaben.');
+    throw new Error(localizeError('Die Eingabe ist insgesamt zu lang. Bitte kürze deine Angaben.'));
   }
 
   const res = await fetch(D1_SUBMIT_ENDPOINT, {
@@ -72,13 +73,13 @@ export async function postToWebApp(payload: Record<string, unknown>): Promise<We
   if (!res.ok) {
     const errPayload = (await res.json().catch(() => null)) as WebAppResponse | null;
     throw new Error(
-      errPayload?.error || `Server-Antwort HTTP ${res.status} – bitte erneut versuchen.`,
+      localizeError(errPayload?.error || `Server-Antwort HTTP ${res.status} – bitte erneut versuchen.`),
     );
   }
 
   const data = (await res.json()) as WebAppResponse;
   if (!data || !data.ok) {
-    throw new Error(data?.error || 'Die Anfrage konnte nicht verarbeitet werden.');
+    throw new Error(localizeError(data?.error || 'Die Anfrage konnte nicht verarbeitet werden.'));
   }
   return data;
 }

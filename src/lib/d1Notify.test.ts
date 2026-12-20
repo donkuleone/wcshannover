@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   buildEventSubmissionEmail,
   buildSubmissionDecisionEmail,
+  resolveMailLocale,
   buildWhatsappRequestEmail,
   resolveBrandMailMeta,
   sendResendEmail,
@@ -71,10 +72,51 @@ describe('Cloudflare D1 email notifications', () => {
       titel: 'Unvollständiger Link',
       reviewNote: 'Bitte Datum und Ort ergänzen.',
       sourceBrand: 'sugarpush',
+      locale: 'de',
     });
     expect(rejected.from).toBe('Sugar Push <noreply@sugarpush.dance>');
     expect(rejected.subject).toContain('Rückmeldung zu deiner Meldung: Unvollständiger Link (Sugar Push)');
     expect(rejected.text).toContain('Bitte Datum und Ort ergänzen.');
+  });
+
+  it('localizes submitter emails: explicit locale wins, otherwise brand default (Sugar Push EN, Hannover DE)', () => {
+    expect(resolveMailLocale('en', 'hannover')).toBe('en');
+    expect(resolveMailLocale('de', 'sugarpush')).toBe('de');
+    expect(resolveMailLocale(undefined, 'sugarpush')).toBe('en');
+    expect(resolveMailLocale('xx', 'hannover')).toBe('de');
+
+    const approvedEn = buildSubmissionDecisionEmail({
+      decision: 'approved',
+      titel: 'Berlin Social',
+      eventUrl: 'https://sugarpush.dance/events/berlin-social/',
+      editUrl: 'https://sugarpush.dance/melden/#edit=abc',
+      sourceBrand: 'sugarpush',
+    });
+    expect(approvedEn.subject).toBe('Approved: Berlin Social (Sugar Push)');
+    expect(approvedEn.text).toContain('has been reviewed and published on Sugar Push');
+    expect(approvedEn.text).toContain('Update your event yourself later (no account needed):');
+    expect(approvedEn.text).toContain('https://sugarpush.dance/melden/#edit=abc');
+    expect(approvedEn.text).not.toMatch(/Hallo|Freigegeben|Viele Grüße/);
+
+    const rejectedEn = buildSubmissionDecisionEmail({
+      decision: 'rejected',
+      titel: 'Unclear link',
+      reviewNote: 'Please add date and place.',
+      sourceBrand: 'sugarpush',
+      locale: 'en',
+    });
+    expect(rejectedEn.subject).toBe('Feedback on your submission: Unclear link (Sugar Push)');
+    expect(rejectedEn.text).toContain('Reason / note: Please add date and place.');
+
+    // Englisch auch auf wcs-hannover.de (Seitensprache EN)
+    const approvedHannoverEn = buildSubmissionDecisionEmail({
+      decision: 'approved',
+      titel: 'Friday Social',
+      sourceBrand: 'hannover',
+      locale: 'en',
+    });
+    expect(approvedHannoverEn.subject).toBe('Approved: Friday Social (WCS Hannover)');
+    expect(approvedHannoverEn.from).toBe('WCS Hannover <noreply@sugarpush.dance>');
   });
 
   it('builds WhatsApp request email with direct review link', () => {

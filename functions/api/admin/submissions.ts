@@ -163,6 +163,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
           titel: submission.titel,
           reviewNote,
           sourceBrand,
+          locale: submission.payload?.locale,
         });
         submitterNotified = await sendResendEmail({
           apiKey: resendApiKey,
@@ -296,6 +297,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         editUrl: editUrl || undefined,
         reviewNote,
         sourceBrand,
+        locale: submission.payload?.locale,
       });
       submitterNotified = await sendResendEmail({
         apiKey: resendApiKey,

@@ -1,3 +1,4 @@
+import { localizeError } from './publicErrors.ts';
 /**
  * Browserseitige Bildkomprimierung für temporäre Flyer-Uploads auf /melden/.
  * Zielgröße: <= 650 KB (passt sicher in D1 submission_flyers und /api/submit).
@@ -27,7 +28,7 @@ function loadImageFromFile(file: File): Promise<HTMLImageElement> {
     const img = new Image();
     const timer = window.setTimeout(() => {
       URL.revokeObjectURL(objectUrl);
-      reject(new Error('Bildladen hat zu lange gedauert (Timeout nach 8 s).'));
+      reject(new Error(localizeError('Bildladen hat zu lange gedauert (Timeout nach 8 s).')));
     }, 8_000);
     img.onload = () => {
       window.clearTimeout(timer);
@@ -37,7 +38,7 @@ function loadImageFromFile(file: File): Promise<HTMLImageElement> {
     img.onerror = () => {
       window.clearTimeout(timer);
       URL.revokeObjectURL(objectUrl);
-      reject(new Error('Bild konnte nicht gelesen werden.'));
+      reject(new Error(localizeError('Bild konnte nicht gelesen werden.')));
     };
     img.src = objectUrl;
   });
@@ -45,17 +46,17 @@ function loadImageFromFile(file: File): Promise<HTMLImageElement> {
 
 export async function compressFlyerImage(file: File): Promise<CompressedFlyerResult> {
   if (!file.type.startsWith('image/')) {
-    throw new Error('Bitte eine Bilddatei auswählen (JPEG, PNG oder WebP).');
+    throw new Error(localizeError('Bitte eine Bilddatei auswählen (JPEG, PNG oder WebP).'));
   }
   if (file.size > MAX_CLIENT_FLYER_INPUT_BYTES) {
-    throw new Error('Die Datei ist zu groß (max. 15 MB).');
+    throw new Error(localizeError('Die Datei ist zu groß (max. 15 MB).'));
   }
 
   const img = await loadImageFromFile(file);
   let width = img.naturalWidth || img.width;
   let height = img.naturalHeight || img.height;
   if (!width || !height) {
-    throw new Error('Ungültige Bildabmessungen.');
+    throw new Error(localizeError('Ungültige Bildabmessungen.'));
   }
 
   const scale = Math.min(1, MAX_DIMENSION_PX / Math.max(width, height));
@@ -67,7 +68,7 @@ export async function compressFlyerImage(file: File): Promise<CompressedFlyerRes
   canvas.height = height;
   const ctx = canvas.getContext('2d');
   if (!ctx) {
-    throw new Error('Canvas wird von diesem Browser nicht unterstützt.');
+    throw new Error(localizeError('Canvas wird von diesem Browser nicht unterstützt.'));
   }
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, width, height);
@@ -107,5 +108,5 @@ export async function compressFlyerImage(file: File): Promise<CompressedFlyerRes
     }
   }
 
-  throw new Error('Der Flyer konnte nicht weit genug verkleinert werden (max. 650 KB).');
+  throw new Error(localizeError('Der Flyer konnte nicht weit genug verkleinert werden (max. 650 KB).'));
 }

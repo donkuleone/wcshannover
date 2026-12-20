@@ -7,7 +7,8 @@ import {
   type EditQuickAction,
   type EditableEventSnapshot,
 } from '../lib/editTokens.ts';
-import type { Locale } from '../lib/i18n.ts';
+import type { Locale } from '../lib/i18n';
+import { localizeError } from '../lib/publicErrors.ts';
 
 function resolveEditApiUrl(): string {
   if (typeof window !== 'undefined') {
@@ -73,7 +74,7 @@ export function EditEventPanel({ token, locale }: EditEventPanelProps) {
         };
         if (!res.ok || !data.ok || !data.event) {
           throw new Error(
-            data.error ||
+            (data.error ? localizeError(data.error, locale) : '') ||
               (isEn
                 ? 'This edit link is invalid or has expired.'
                 : 'Dieser Bearbeitungs-Link ist ungültig oder abgelaufen.'),
@@ -172,7 +173,7 @@ export function EditEventPanel({ token, locale }: EditEventPanelProps) {
       const data = (await res.json().catch(() => ({}))) as SubmitResult & { ok?: boolean; error?: string };
       if (!res.ok || !data.ok) {
         throw new Error(
-          data.error ||
+          (data.error ? localizeError(data.error, locale) : '') ||
             (isEn ? 'Could not submit changes.' : 'Änderungen konnten nicht gesendet werden.'),
         );
       }

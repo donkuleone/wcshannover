@@ -106,6 +106,15 @@ export function buildEventSubmissionEmail(data: NormalizedEventSubmission): Noti
   };
 }
 
+export type MailLocale = 'de' | 'en';
+
+/** Sprache der Mail an Melder:innen: explizit (`payload.locale`), sonst Brand-Standard (Sugar Push EN, Hannover DE). */
+export function resolveMailLocale(locale: unknown, sourceBrand?: unknown): MailLocale {
+  const normalized = String(locale || '').trim().toLowerCase();
+  if (normalized === 'de' || normalized === 'en') return normalized;
+  return resolveBrandMailMeta(sourceBrand).brand === 'sugarpush' ? 'en' : 'de';
+}
+
 export function buildSubmissionDecisionEmail(params: {
   decision: 'approved' | 'rejected';
   titel: string;
@@ -113,11 +122,58 @@ export function buildSubmissionDecisionEmail(params: {
   editUrl?: string | null;
   reviewNote?: string;
   sourceBrand?: unknown;
+  locale?: unknown;
 }): SubmitterDecisionEmail {
   const brandMeta = resolveBrandMailMeta(params.sourceBrand);
+  const locale = resolveMailLocale(params.locale, params.sourceBrand);
   const note = String(params.reviewNote || '').trim();
-  const titel = String(params.titel || 'deine Veranstaltung').trim();
+  const titel = String(params.titel || (locale === 'en' ? 'your event' : 'deine Veranstaltung')).trim();
   const editUrl = String(params.editUrl || '').trim();
+
+  if (locale === 'en') {
+    if (params.decision === 'approved') {
+      const targetUrl = String(params.eventUrl || '').trim() || `${brandMeta.baseUrl}/events/`;
+      const subject = `Approved: ${titel} (${brandMeta.brandName})`;
+      const lines = [
+        'Hello,',
+        '',
+        `thank you for your submission! Your event “${titel}” has been reviewed and published on ${brandMeta.brandName}.`,
+        '',
+        `Link to your event: ${targetUrl}`,
+        ...(editUrl
+          ? [
+              '',
+              'Update your event yourself later (no account needed):',
+              editUrl,
+              'Tip for organizing teams: forward this email to your team or store the link together, so you can keep the event up to date as a group. Ticket status and time changes go live right away; links, title and category are reviewed first.',
+            ]
+          : []),
+        '',
+        'Note: if the link is not reachable right after this email arrives, please try again in a few minutes (the static detail page is updated automatically).',
+        ...(note ? ['', `Note from the editors: ${note}`] : []),
+        '',
+        'If you have questions or want changes, just reply to this email.',
+        '',
+        'Best regards,',
+        `Your ${brandMeta.brandName} team`,
+      ];
+      return { from: brandMeta.from, subject, text: lines.join('\n') };
+    }
+
+    const subject = `Feedback on your submission: ${titel} (${brandMeta.brandName})`;
+    const lines = [
+      'Hello,',
+      '',
+      `thank you for your submission “${titel}”. After review, we unfortunately cannot publish the entry on ${brandMeta.brandName} at the moment.`,
+      ...(note ? ['', `Reason / note: ${note}`] : []),
+      '',
+      'If you have questions or want to add missing details, simply reply to this email.',
+      '',
+      'Best regards,',
+      `Your ${brandMeta.brandName} team`,
+    ];
+    return { from: brandMeta.from, subject, text: lines.join('\n') };
+  }
 
   if (params.decision === 'approved') {
     const targetUrl = String(params.eventUrl || '').trim() || `${brandMeta.baseUrl}/events/`;
@@ -133,7 +189,7 @@ export function buildSubmissionDecisionEmail(params: {
             '',
             'Event später selbst aktualisieren (ohne Account):',
             editUrl,
-            'Tipp für Orga-Teams: Du kannst diese E-Mail einfach an dein Team weiterleiten oder den Link gemeinsam ablegen, um das Event systematisch aktuell zu halten. Änderungen werden kurz geprüft und danach live übernommen.',
+            'Tipp für Orga-Teams: Du kannst diese E-Mail einfach an dein Team weiterleiten oder den Link gemeinsam ablegen, um das Event systematisch aktuell zu halten. Ticket-Status und Uhrzeit gehen sofort live; Links, Titel und Kategorie werden vorab kurz geprüft.',
           ]
         : []),
       '',
@@ -162,7 +218,6 @@ export function buildSubmissionDecisionEmail(params: {
   ];
   return { from: brandMeta.from, subject, text: lines.join('\n') };
 }
-
 export function buildWhatsappRequestEmail(data: NormalizedWhatsappRequest): NotificationEmail {
   const reviewUrl = `${ADMIN_BASE_URL}?tab=whatsapp`;
   const subject = `Neue WhatsApp-Anfrage: ${data.name}`;

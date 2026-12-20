@@ -90,6 +90,15 @@ export function normalizeSourceBrand(value: unknown, origin?: string | null): So
   return 'hannover';
 }
 
+export type SubmissionLocale = 'de' | 'en';
+
+/** Sprache der Melder:in (Seitensprache beim Absenden); Fallback: Brand-Standard (Sugar Push EN, Hannover DE). */
+export function normalizeSubmissionLocale(value: unknown, sourceBrand: SourceBrand): SubmissionLocale {
+  const normalized = cleanSingle(value, 5).toLowerCase();
+  if (normalized === 'de' || normalized === 'en') return normalized;
+  return sourceBrand === 'sugarpush' ? 'en' : 'de';
+}
+
 function extractUrlHostname(rawUrl: string): string {
   try {
     return new URL(rawUrl).hostname.replace(/^www\./i, '');
@@ -123,6 +132,7 @@ export function validateEventSubmissionPayload(
     };
   }
   const sourceBrand = normalizeSourceBrand(raw.sourceBrand, options?.origin);
+  const locale = normalizeSubmissionLocale(raw.locale, sourceBrand);
 
   const veranstalter = cleanSingle(raw.club ?? raw.veranstalter, 100);
   const ort = cleanSingle(raw.location ?? raw.ort, 180);
@@ -202,6 +212,7 @@ export function validateEventSubmissionPayload(
   const payload: Record<string, unknown> = {
     ...(mode ? { mode } : {}),
     sourceBrand,
+    locale,
     ...(submitterEmail ? { submitterEmail } : {}),
     ...(flyer ? { hasFlyer: true } : {}),
     titel,

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-19T21:34:06.273Z",
-  "count": 541,
+  "generatedAt": "2026-12-20T05:16:33.265Z",
+  "count": 530,
   "translations": {
     "at-social-linz-dancingworld-20270130": {
       "beschreibung": "Open West Coast Swing social evening at Tanzschule Dancing World in Linz-Urfahr for all levels. Enjoy social dancing and practice to current WCS music on the spacious dance floor with a well-maintained bar area and seating – drop-ins are warmly welcome. The venue in Linz-Urfahr is easily reachable by public transit via tram/bus towards Dornach as well as by car.",
@@ -257,9 +257,6 @@
       "beschreibung": "Extended March special edition of the \"36 GRAD – West Coast Swing Party\" in the erst.werk hall at Tanzschule weRK36 in Berlin-Schöneberg with Amelie until midnight. The DJ lineup features an eclectic mix of WCS classics, modern charts, and song requests for all levels in a relaxed atmosphere with bar service. Public transit: S-Bahn station Schöneberg (S1, S41, S42, S46) directly next door, ICE station Berlin Südkreuz within walking distance.",
       "preis": "10 € (Members 8 €)"
     },
-    "de-social-bochum-ruhrgebiet-pottswing-20261219": {
-      "beschreibung": "Monthly Ruhr area social by West Coast Swing Ruhrgebiet at the air-conditioned dance venue Phönix in Bochum-Linden, featuring a festive December edition. Following the workshops, the dance floor opens for relaxed social dancing with a bar right next to the floor for both beginners and experienced Westies. Parking: Free parking directly in front of the signposted entrance at Am Poter."
-    },
     "de-social-bochum-ruhrgebiet-training-20270122": {
       "beschreibung": "Open West Coast Swing practice session by West Coast Swing Ruhrgebiet in the Bochum district of Laer for self-guided practice of patterns, technique, and social dancing. Instructors and experienced dancers are on hand to answer questions; solo, in pairs, or in small groups. Public transit & parking: Located directly at the “Laer Mitte” stop; parking spaces on the main street (not in the backyard)."
     },
@@ -274,10 +271,6 @@
     "de-social-duesseldorf-dresen-social": {
       "beschreibung": "Weekly West Coast Swing party in Hall 1 at Tanzschule Dresen in Düsseldorf-Pempelfort with free admission. A regular gathering spot for the Düsseldorf and Rhine-Ruhr Westie scene for relaxed weekday social dancing and practice, open to both guests and members. Transit: Approx. 4–5 minutes' walk from U-Bahn station Nordstraße (U78, U79) or tram stop Sternstraße (701, 705, 706).",
       "preis": "Free admission"
-    },
-    "de-social-duesseldorf-dresen-xmas-20261219": {
-      "beschreibung": "Festive XXL edition of the West Coast Swing party across both halls of Tanzschule Dresen in Düsseldorf-Pempelfort. Offering a holiday atmosphere, plenty of room on two dance floors, and a piggyback promo for members, the evening is open to all Westies from across the Rhineland. Public transit: Approx. 4–5 minute walk from U-Bahn Nordstraße (U78, U79) or tram stop Sternstraße (701, 705, 706).",
-      "preis": "Guests 8 € / Members 6 €"
     },
     "de-social-duisburg-paulerberg-20270313": {
       "beschreibung": "Pure West Coast Swing dance party with continuous WCS music and no long breaks at Duisburg's traditional ADTV-Tanzschule Paulerberg. Open to beginners with basic knowledge, experienced dancers, and guests with open seating. Public transit & parking: Located right next to the east exit of Duisburg Hauptbahnhof; free parking at Ludgeriplatz.",
@@ -307,10 +300,6 @@
       "beschreibung": "Kick off the 2027 dance year together at the New Year's Party at Tanzloft Karlsruhe featuring West Coast Swing as well as Ballroom and Latin. All levels and guests are welcome to enjoy a relaxed evening on the dance floor. Easy access via the Karlsruhe tram toward Grünwinkel/Rheinstetten, with parking available around Durmersheimer Straße.",
       "preis": "10 €"
     },
-    "de-social-karlsruhe-tanzloft-xmas-20261219": {
-      "beschreibung": "Christmas dance party at Tanzloft Karlsruhe with a dedicated West Coast Swing floor alongside Ballroom and Latin – an open WCS pre-party slot kicks off at 7:00 PM. Open to local dancers and guests from the Karlsruhe region. Accessible from Karlsruhe Hauptbahnhof via tram toward Rheinstetten/Grünwinkel (stop at Durmersheimer Straße).",
-      "preis": "10€"
-    },
     "de-social-koeln-csc-brunch-20270103": {
       "beschreibung": "Cozy monthly West Coast Swing brunch with social dancing, coffee, and a potluck buffet at Tor 28 in Cologne to kick off the new year. Open to beginners and experienced Westies with no advance registration required; feel free to bring something for the shared buffet. Public transit: approx. 5 minutes' walk from Cologne Central Station (Breslauer Platz exit; U-Bahn 5, 16, 18 as well as S6, S11, S12, S19).",
       "preis": "€5 contribution (potluck buffet)"
@@ -329,10 +318,6 @@
     },
     "de-social-koeln-tanzraum-brunch-20261220": {
       "beschreibung": "Christmas West Coast Swing Sunday brunch at Tanzraum Zentrum in Cologne for a relaxed year-end celebration with punch, snacks, and plenty of social dancing. All levels are welcome to dance and connect together in a laid-back afternoon atmosphere. Located directly on Salierring with excellent transit connections via KVB stop Barbarossaplatz (lines 12, 15, 16, 18).",
-      "preis": "See website"
-    },
-    "de-social-koeln-westie-night-20261219": {
-      "beschreibung": "Monthly Cologne Westie Night by Cologne Swing Connection at the popular Tor 28 in Cologne's Kunibertsviertel. Following a 90-minute themed workshop starting at 5:00 PM, the dance floor is open for West Coast Swing social dancing from 6:30 PM until midnight. Centrally located on Machabäerstraße, just an eight-minute walk from Cologne Central Station and Ebertplatz.",
       "preis": "See website"
     },
     "de-social-leipzig-open-practice": {
@@ -1837,10 +1822,6 @@
       "beschreibung": "Season finale of the popular Sunday social series at Temple du Swing: Following three and a half hours of open social dancing (5:00 PM – 8:30 PM), a special Jack & Jill spotlight with the studio's instructor team starts at 8:30 PM. Open admission without prior registration for guests from Paris and around the world. Easily reachable via the Montparnasse and Pasteur Métro stations.",
       "preis": "€10 guests / €8 TDS (cash; +€5 J'nJ)"
     },
-    "fr-social-paris-tds-noel-20261219": {
-      "beschreibung": "Festive Christmas WCS party at Temple du Swing in Paris-Montparnasse: Two parallel drop-in workshops start at 20:00 (Beginner and Intermediate/Advanced), followed by four hours of a 100% West Coast Swing DJ set until 01:00. Soft drinks are included (please bring your own cup or bottle), payment on site in cash. Accessible via Métro Montparnasse or Pasteur.",
-      "preis": "12 € party / 15 € incl. workshop (guests, cash)"
-    },
     "gb-social-london-enfield-westieparty-20270130": {
       "beschreibung": "Three-hour Saturday WCS party by EastonSwing in North London (Enfield): Pure social dancing without classes to a mix of modern chart hits, R&B, blues, and WCS classics—the first hour intentionally starts with easily danceable, clear rhythms for a relaxed start for all levels. Registration and booking directly via Passport.dance.",
       "preis": "See booking page"
@@ -1885,18 +1866,9 @@
       "beschreibung": "Community-organized, non-profit West Coast Swing New Year's Eve party at EveryDance Táncstúdió in Budapest's Újbuda district with a \"Beach Party\" theme in the middle of winter. Open to local dancers and international guests wishing to ring in the New Year on the WCS dance floor. Easily accessible via the Etele út / Fehérvári út tram hub (Lines 1, 17, 41, 47).",
       "preis": "8,500 Ft until Dec 20, thereafter / at the door 10,000 Ft"
     },
-    "hu-social-budapest-wcs-karacsonyi-gala-20261219": {
-      "beschreibung": "Major Christmas West Coast Swing gala for the Hungarian community at Hotel Bara, featuring multiple DJ sets late into the night, finger food, refreshments, and a relaxed semi-formal dress code. An optional three-hour Xmas skillshop precedes the event; no fixed dance partner is required for the gala evening. Well connected via bus lines 8E, 108E, 110, and 112 (stop Ménesi út / BAH-csomópont).",
-      "highlight": "60-minute acoustic live set by Tarr Dávid, 8-couple Invitational Jack & Jill show, a secret taxi dancer team, and a raffle with prizes valued at over 150,000 Ft.",
-      "preis": "12,900 Ft (Late Bird / at the door)"
-    },
     "hu-social-debrecen-szilveszter-20261231": {
       "beschreibung": "Open New Year's Eve dance night in Debrecen featuring West Coast Swing at Studio Turn Termek (TURN 2) until 4:00 AM. For dancers in eastern Hungary, this New Year's Eve provides a welcoming opportunity for social dancing outside of Budapest; latest details and the Facebook event link can be found on WCSHírek.hu.",
       "preis": "See organizer website"
-    },
-    "it-social-mailand-wcs-milan-20261219": {
-      "beschreibung": "Open West Coast Swing social night by the Milan community at Scuola Yamambò with selected music and a relaxed atmosphere. Preceded by an open-level workshop with Tommaso and Juliane (20:00–21:00) and a free Primi Passi beginner taster (21:00–21:30). Direct public transit connection via metro station Bisceglie on the red line M1.",
-      "preis": "See organizer website (Primi Passi taster free)"
     },
     "it-social-padua-dancevibe-donnerstag": {
       "beschreibung": "Weekly open West Coast Swing social evening every Thursday from 22:00 to 24:00 at Radio City Music Hall in Padua, right after the evening classes by Dance Vibe Studio. Open to all levels, no partner required. Public transit: Sorio 34 bus stop about a 2-minute walk away, with the Cavalletto tram stop also nearby."
@@ -2086,10 +2058,6 @@
       "beschreibung": "Big New Year's WCS party by Westie Dance Camp at the well-known CanDance Studios in Amsterdam-West: On January 1st, swing into the new dance year for five hours – open to local Westies and international guests with no partner required. Directly accessible via Metro 50/51 to Isolatorweg station, with free and convenient parking available in the surrounding area.",
       "preis": "See organizer website"
     },
-    "nl-social-denhaag-20261219": {
-      "beschreibung": "Cozy West Coast Swing social party by West Coast Swing Den Haag at Studio DanceHague – including a pre-social workshop (19:00–20:00, basic knowledge of 6-count patterns & whip recommended) followed by open social dancing until 23:00. Easily accessible from Den Haag Centraal via tram and bus in the Bezuidenhout district.",
-      "preis": "10 € (7.50 € students)"
-    },
     "nl-social-denhaag-party-sa": {
       "beschreibung": "Regular biweekly West Coast Swing party by the The Hague community with a welcoming atmosphere and dancers from all across South Holland. The evening begins at 19:00 with an all-level pre-social warm-up workshop, followed by three hours of open social dancing until 23:00 at DanceHague on Daendelsstraat.",
       "preis": "10 € (7.50 € students)"
@@ -2129,10 +2097,6 @@
     "nl-social-middelrode-moerkoal-20261222": {
       "beschreibung": "Relaxed West Coast Swing social evening on the two Tuesdays of the Christmas holidays at Dorpshuis De Moerkoal in Middelrode, south of ’s-Hertogenbosch. Three hours of social dancing in a friendly atmosphere with WCS music via playlist; no registration or advance tickets required, just drop by and dance.",
       "preis": "max. €5"
-    },
-    "nl-social-nijmegen-tipica-20261219": {
-      "beschreibung": "Festive Gala edition of the Let's Dance series at Dansschool Tipica in Nijmegen featuring four hours of West Coast Swing social dancing. The easily accessible dance school near the German border is a popular gathering spot for dancers from Gelderland and the Lower Rhine region. No partner required to attend.",
-      "preis": "€7.50"
     },
     "nl-social-nijmegen-tipica-20270109": {
       "beschreibung": "New Year's edition of the West Coast Swing party series Let's Dance at Dansschool Tipica in Nijmegen. From 20:30 to 00:30, the dance school at De Kolk welcomes you to four hours of relaxed social dancing to kick off the new dance year. Thanks to its cross-border location in Nijmegen, it is also convenient for dancers from the Kleve area and the Ruhr region.",
@@ -2260,10 +2224,6 @@
     "ro-social-bukarest-westies-mittwoch": {
       "beschreibung": "Weekly West Coast Swing practice-party by the long-standing Bucharest Westies community (active since 2010) every Wednesday evening at Club Rio following classes. A relaxed opportunity for local dancers and visitors to practice new moves and get to know the Bucharest scene. Public transit: approx. 5 minutes' walk from Piața Unirii metro station (M1/M2/M3)."
     },
-    "ro-social-timisoara-swingnshine-20261219": {
-      "beschreibung": "Open West Coast Swing Christmas social party (edition #8) by the Swing 'n Shine Timișoara community at Dance Stage Timișoara, welcoming all levels up to complete beginners without a dance partner. Relaxed BYOB concept for drinks and snacks; please bring clean indoor shoes. Future Saturday editions are announced regularly on the organizer's website.",
-      "preis": "30 RON"
-    },
     "se-social-goteborg-west-coast-nights-mittwoch": {
       "beschreibung": "Weekly open West Coast Swing evening by West Coast Nights on Hisingen: Alternating between an all-levels workshop (120/100 SEK) or structured practice (95/75 SEK) at 18:30, followed by free social dancing at 19:30 (knowledge of five basic patterns recommended). Public transit: Spårvagn 5 or 6 from Göteborg C in approx. 15 mins to Sälöfjordsgatan; free on-site parking.",
       "preis": "95–120 SEK guests (members 75–100 SEK; annual membership 100 SEK)"
@@ -2297,10 +2257,6 @@
     "si-social-ljubljana-vijavaja-party-20261226": {
       "beschreibung": "Monthly West Coast Swing party at Gibalni inštitut Vija Vaja in Ljubljana directly following the themed workshop with Matjaž Brinovec. Running until 01:00, this open dance night welcomes the local scene and guests for relaxed social dancing; admission is included for workshop participants, and all upcoming dates are listed on wcs.si.",
       "preis": "5 € (free for workshop participants)"
-    },
-    "si-social-ljubljana-vybes-party-20261219": {
-      "beschreibung": "Monthly West Coast Swing party at VYBES Studio in Ljubljana featuring five hours of social dancing late into the night, starting right after the themed workshop by Jure and Katarina. The event series takes place on rotating Saturdays of the month for a voluntary contribution of 5 €; future dates are listed on the West Coast Swing Slovenija calendar.",
-      "preis": "5 € (voluntary contribution)"
     },
     "si-social-ljubljana-vybes-practice": {
       "beschreibung": "Weekly open West Coast Swing group practice on Thursday afternoons at VYBES Studio in Ljubljana for all levels. Ideal for refining technique, musicality, and social dancing routine; flexible drop-in or 3-month package available. Current dates are regularly updated in the wcs.si community calendar.",

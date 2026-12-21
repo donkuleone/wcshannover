@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-20T20:10:05.282Z",
-  "count": 530,
+  "generatedAt": "2026-12-21T05:53:02.889Z",
+  "count": 523,
   "translations": {
     "at-social-linz-dancingworld-20270130": {
       "beschreibung": "Open West Coast Swing social evening at Tanzschule Dancing World in Linz-Urfahr for all levels. Enjoy social dancing and practice to current WCS music on the spacious dance floor with a well-maintained bar area and seating – drop-ins are warmly welcome. The venue in Linz-Urfahr is easily reachable by public transit via tram/bus towards Dornach as well as by car.",
@@ -280,10 +280,6 @@
       "beschreibung": "May edition of the dedicated West Coast Swing party at Tanzschule Paulerberg with varied, non-stop WCS music for smooth social dancing. Both guests and members of all experience levels are welcome, no pre-registration required at the door. Transit & parking: A few minutes' walk from the east exit of Duisburg Hauptbahnhof; free parking at Ludgeriplatz.",
       "preis": "€7.50 per person"
     },
-    "de-social-frankfurt-monikabauer-20261220": {
-      "beschreibung": "Cozy year-end Sunday party at Tanzschule Monika Bauer in the heart of Frankfurt's Bahnhofsviertel, featuring a dedicated West Coast Swing floor in Hall 2. Alongside relaxed social dancing, there will be waffles, hot apple punch, and a shared potluck buffet. Extremely central location on Kaiserstraße, just a five-minute walk from Frankfurt Hauptbahnhof.",
-      "preis": "See website"
-    },
     "de-social-frankfurt-monikabauer-20270124": {
       "beschreibung": "Open dance day and subsequent evening party at Tanzschule Monika Bauer in Frankfurt featuring taster workshops and social dancing, including West Coast Swing. Starting at 20:00, the afternoon transitions into the open party with a welcome drink – facilitated partner rotation makes it easy to join in even without a dance partner. Just a few minutes' walk from Frankfurt Hauptbahnhof.",
       "preis": "€9 advance booking (guests)"
@@ -291,10 +287,6 @@
     "de-social-frankfurt-tanzt-party": {
       "beschreibung": "Monthly West Coast Swing party in a central downtown Frankfurt location near the Alte Oper, held on the 1st Thursday of the month with a preceding basic and all-level workshop. Open to singles and couples of all experience levels; confirmed upcoming dates include Feb 4 and Mar 4, 2027. Public transit: approx. 5–10 minutes on foot from U-Bahn Alte Oper (U6, U7, and bus 64).",
       "preis": "Members free (guests according to online booking)"
-    },
-    "de-social-freiburg-time-tanztee-20261220": {
-      "beschreibung": "Open Sunday tea dance with three and a half hours of free West Coast Swing practice time at the TIME West Coast Swing studio in Freiburg. This relaxed format invites local dancers and guests from the border triangle region for social dancing, practicing, and a shared potluck buffet. Public transit access via Freiburg Stadtbahn line 2 to the Zollhallenplatz stop.",
-      "preis": "Free admission (donation / potluck buffet)"
     },
     "de-social-karlsruhe-tanzloft-neujahr-20270109": {
       "beschreibung": "Kick off the 2027 dance year together at the New Year's Party at Tanzloft Karlsruhe featuring West Coast Swing as well as Ballroom and Latin. All levels and guests are welcome to enjoy a relaxed evening on the dance floor. Easy access via the Karlsruhe tram toward Grünwinkel/Rheinstetten, with parking available around Durmersheimer Straße.",
@@ -315,10 +307,6 @@
     "de-social-koeln-csc-weekly-social": {
       "beschreibung": "Weekly West Coast Swing community night at Tor 28 in Cologne, featuring an open Social Class beforehand followed by social dancing for all levels and roles. No advance registration or fixed dance partner required; BYO drinks. Public transit: approx. 5 minutes' walk from Cologne Hauptbahnhof (Breslauer Platz exit; U-Bahn 5, 16, 18 as well as S6, S11, S12, S19).",
       "preis": "Social only €5 (CSC students free) / Social Class + Social €20"
-    },
-    "de-social-koeln-tanzraum-brunch-20261220": {
-      "beschreibung": "Christmas West Coast Swing Sunday brunch at Tanzraum Zentrum in Cologne for a relaxed year-end celebration with punch, snacks, and plenty of social dancing. All levels are welcome to dance and connect together in a laid-back afternoon atmosphere. Located directly on Salierring with excellent transit connections via KVB stop Barbarossaplatz (lines 12, 15, 16, 18).",
-      "preis": "See website"
     },
     "de-social-leipzig-open-practice": {
       "beschreibung": "Twice-weekly open West Coast Swing practice hosted by West Coast Swing Leipzig for open dancing, practicing, and connecting with the local community. Traveling Westies are warmly welcome to drop in without prior registration. Public transit: S-Bahn station Leipzig Bayerischer Bahnhof (S1–S6) and tram lines 2, 9, and 16 at Bayerischer Platz are just a few minutes' walk away.",
@@ -539,10 +527,6 @@
     },
     "ev-bremen-renz-wcs2-feb27": {
       "beschreibung": "Intermediate course and workshop for advanced dancers (WCS ++) at Tanzschule Renz in Bremen. Public transit: 5–10 minutes on foot from Bremen Hauptbahnhof, or via Tram Line 10 to “Falkenstraße” (140 m) or Line 1 and Bus 26/27/63 to “Am Wall”.",
-      "preis": "See organizer website"
-    },
-    "ev-bremen-renz-ws-dec26": {
-      "beschreibung": "Afternoon workshop for advanced dancers (WCS ++) at ADTV Tanzschule Renz & Partner in Bremen. A compact one-hour session on Bornstraße near the main train station for dancers with solid fundamentals; clean indoor change shoes are required for the dance floor, and drinks are available at the in-house bar.",
       "preis": "See organizer website"
     },
     "ev-bremen-tanzarena-l1-jan27": {
@@ -1718,11 +1702,6 @@
       "highlight": "New Year's Eve countdown on 2,000 m² of dance floor: New Year festival across seven floors and three bars at Tanzschule Hippmann – including German-language entry levels and five long party nights.",
       "preis": "See organizer website"
     },
-    "ev-wsdc-swiss-open-dec26": {
-      "beschreibung": "WSDC Trial Event in Geneva featuring three days of workshops across five levels, Jack & Jill competitions, and festive parties right before Christmas. Special highlights include the holiday-themed Strictly competitions and an international community from Switzerland, France, and across Europe.\n\nWorkshops, competitions, social dancing, and hotel rooms are all under one roof as an all-in-one event at the Hilton Geneva Hotel and Conference Centre right by Geneva Airport. A free airport shuttle and complimentary Geneva public transport ticket make travel easy; additional business hotels around the airport (Palexpo/Cointrin) offer nearby alternatives if needed.",
-      "highlight": "Pre-Christmas Strictly specials right before the holidays: Festive Christmas Strictly competitions and a free Geneva public transport ticket directly from the airport event hotel.",
-      "preis": "See organizer website"
-    },
     "ev-wsdc-trinity-swing-feb27": {
       "beschreibung": "Ireland's premier WSDC Registry festival in Dundalk (north of Dublin) featuring Champion instructors, a dedicated beginner track for WCS newcomers, WSDC competitions, a capped capacity for plenty of dance space, and the iconic joint pub night on Sunday.\n\nThe venue and event hotel is the 4-star Carrickdale Hotel & Spa (Ravensdale, Dundalk) offering spacious rooms (including family rooms for room sharing) and free cancellation up to 48 hours before arrival. Alternatively, nearby B&Bs and hotels in Dundalk and Newry are available; easily accessible via Dublin or Belfast airports.",
       "preis": "See organizer website"
@@ -1853,10 +1832,6 @@
     "hu-social-budapest-goldance-etele": {
       "beschreibung": "Regular West Coast Swing party night hosted by Budapest dance school Goldance every first and third Friday of the month in the modern dance hall on Etele út. Dancers of all levels and out-of-town guests gather on the spacious parquet floor for versatile WCS music until 2:00 AM. Easily accessible via Tram 1 (Bártfai utca / Etele út) and Metro M4 (Bikás park).",
       "preis": "See organizer website"
-    },
-    "hu-social-budapest-goldance-tequila-20261220": {
-      "beschreibung": "Festive end-of-year party by Goldance dance school featuring a dedicated West Coast Swing floor in the second-floor foyer, with music curated by DJ Drazsé and DJ Tia. Following the afternoon show program, the large multi-floor party opens with a buffet in an elegant atmosphere. Convenient public transit access via Tram 1 (Bártfai utca / Etele út) and Metro M4 (Bikás park).",
-      "preis": "3,200 Ft (2,200 Ft with pass)"
     },
     "hu-social-budapest-midibuli-20261223": {
       "beschreibung": "Pre-Christmas West Coast Swing social party right in the heart of downtown Budapest at the popular Hölgyválasz Stúdió. The relaxed Wednesday evening MIDIbuli format offers three hours of open social dancing for all levels and Vienna/Budapest travelers in a central location. Excellent public transport connections via Metro M1 (Opera station, approx. 4 min walk) and M2/M3 via Deák Ferenc tér.",
@@ -2061,10 +2036,6 @@
     "nl-social-denhaag-party-sa": {
       "beschreibung": "Regular biweekly West Coast Swing party by the The Hague community with a welcoming atmosphere and dancers from all across South Holland. The evening begins at 19:00 with an all-level pre-social warm-up workshop, followed by three hours of open social dancing until 23:00 at DanceHague on Daendelsstraat.",
       "preis": "10 € (7.50 € students)"
-    },
-    "nl-social-eindhoven-20261220": {
-      "beschreibung": "Festive Sunday afternoon social by West Coast Swing Eindhoven in the industrial-chic ApparatenFabriek in the creative district Strijp-S. Three hours of relaxed social dancing for all levels with no partner required – first-time visitors to an Eindhoven social can attend for free. Located directly next to Eindhoven Strijp-S train station.",
-      "preis": "First visit free / see website"
     },
     "nl-social-eindhoven-20270103": {
       "beschreibung": "First West Coast Swing social of the new year in Eindhoven on the 4th floor of the ApparatenFabriek at the Strijp-S area. Beginners and experienced Westies from Brabant and the border region dance for three hours in a relaxed atmosphere – first-time visitors join for free. Just a few minutes' walk from Eindhoven Strijp-S train station.",

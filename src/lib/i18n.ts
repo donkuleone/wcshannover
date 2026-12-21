@@ -201,6 +201,33 @@ export function getAlternateLocalePath(
   brandId: BrandId = ACTIVE_BRAND.id,
 ): string {
   const norm = normalizePathname(pathname);
+  const proMatch = norm.match(
+    brandId === 'sugarpush'
+      ? /^\/(de\/)?pros\/([^/]+)\/$/
+      : /^\/(en\/)?pros\/([^/]+)\/$/,
+  );
+  if (proMatch && proMatch[2]) {
+    const proLocale: Locale =
+      brandId === 'sugarpush'
+        ? proMatch[1]
+          ? 'de'
+          : 'en'
+        : proMatch[1]
+          ? 'en'
+          : 'de';
+    if (proLocale === targetLocale) {
+      return `${norm}${search}${hash}`;
+    }
+    const targetPath =
+      brandId === 'sugarpush'
+        ? targetLocale === 'de'
+          ? `/de/pros/${proMatch[2]}/`
+          : `/pros/${proMatch[2]}/`
+        : targetLocale === 'en'
+          ? `/en/pros/${proMatch[2]}/`
+          : `/pros/${proMatch[2]}/`;
+    return `${targetPath}${search}${hash}`;
+  }
   const detailMatch = matchEventDetailSlug(norm, brandId);
   if (detailMatch) {
     if (detailMatch.locale === targetLocale) {

@@ -188,6 +188,12 @@ describe('i18n core & route mapping', () => {
     expect(getLocaleFromPath('/de/planer/', 'sugarpush')).toBe('de');
 
     expect(getLocalizedRoute('home', 'en', 'sugarpush')).toBe('/');
+    expect(
+      getAlternateLocalePath('/de/pros/emeline-rochefeuille/', 'en', '', '', 'sugarpush'),
+    ).toBe('/pros/emeline-rochefeuille/');
+    expect(
+      getAlternateLocalePath('/pros/emeline-rochefeuille/', 'de', '', '', 'sugarpush'),
+    ).toBe('/de/pros/emeline-rochefeuille/');
     expect(getLocalizedRoute('home', 'de', 'sugarpush')).toBe('/de/');
     expect(getLocalizedRoute('planer', 'en', 'sugarpush')).toBe('/planner/');
     expect(getLocalizedRoute('planer', 'de', 'sugarpush')).toBe('/de/planer/');

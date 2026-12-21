@@ -151,6 +151,29 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
     3. **Rechtlicher Hinweis:** Kurzer Standard-Disclaimer (*unverbindliches Community-Schwarzes-Brett, Absprache & Kostenbeteiligung privat*).
     4. **Umkreis-Matching (Ausbaustufe):** Reicht im MVP die Anzeige pro Event (sortiert/gefiltert nach Startort) oder braucht es eine einfache Geo-Entfernung zwischen Startorten?
 
+* **Ticket-Abgabe / Ticket-Übernahme („Ticket Transfer“) für Events *(aufgenommen 21.12.2026)*:**
+  * **Auslöser / Praxisbeispiel (Screenshot aus WhatsApp-Community, 21.12.2026):** *„Leader-Teil für Couple-Ticket SwingVester vakant. Bei Interesse PN an mich.“*
+  * **Problem & Ziel:** Tänzer:innen möchten kurzfristig bereits gekaufte Tickets abgeben (z. B. Krankheit, Terminüberschneidung) — oder einen **einzelnen Part aus einem Couple-Ticket** (Leader-/Follower-Teil) neu besetzen. Umgekehrt suchen Interessierte genau für ausverkaufte Events oder Wartelisten noch ein Ticket. In WhatsApp gehen solche Meldungen nach wenigen Stunden im Chat-Verlauf unter; direkt an der Event-Detailseite wären sie dauerhaft auffindbar, bis sie vergeben sind.
+  * **Einordnung & Stärken (Kommentar):**
+    * *Sehr realer, akuter Bedarf:* Anders als bei allgemeinen Flohmarkt-/Social-Gruppen ist der Event-Bezug schon klar — besonders wertvoll bei `ticket_status` = `Ausverkauft`, `Warteliste Leader` oder `Warteliste Follower`.
+    * *Starke Nähe zu „Pair Up“:* Ein freier **Leader- oder Follower-Teil aus einem Couple-Ticket** liegt fachlich direkt neben der Anmeldepartner-Suche (`Pair Up`). Man könnte `ticket` entweder als drittes Modul auf derselben Basis bauen (`board_type: pairup | ride | ticket`) oder den Couple-Ticket-Fall sogar nah an `Pair Up` andocken.
+    * *Gegenüber WhatsApp:* Auf der Event-Seite sieht man auf einen Blick alle noch **offenen** Ticket-Angebote/-Gesuche — inklusive einfachem *„Vergeben / erledigt“*-Knopf per Magic-Link, damit niemand veraltete Anfragen anschreibt.
+  * **Risiken & wichtige Leitplanken (bei Tickets strenger als bei Pair Up / Ride!):**
+    * *Betrugs-/Scam-Risiko (es fließt Geld):* Ticket-Weiterverkäufe ziehen im Netz schneller Scammer an als reine Partner- oder Mitfahrgesuche. Deshalb klare Abgrenzung: **reines schwarzes Brett ohne Zahlungsabwicklung, ohne Treuhand, ohne Haftung**.
+    * *Anti-Scam-Hinweis direkt im UI & in der Relay-Mail:* Empfehlung, nur über vertrauenswürdige Wege zu zahlen, den Namen/Transfer direkt beim Veranstalter zu verifizieren und auffällige Angebote über den *„Melden“*-Link sofort zu flaggen.
+    * *Kein Wucher / kein Resale-Marktplatz:* Bewusst als **Community-Weitergabe zum Originalpreis (oder darunter)** framen (kein Bieter- oder Aufpreis-System).
+    * *Transfer-Regeln der Veranstalter:* Manche Events erlauben Namensänderungen nur bis zu einer Frist, gegen Gebühr oder gar nicht (kurzer Hinweis im Formular/Eintrag).
+  * **Architektur-Empfehlung (wie „Pair Up“ & „Fahrgemeinschaften“, ohne Login):**
+    1. Selbe modulare D1-Struktur + Resend: `board_type: 'pairup' | 'ride' | 'ticket'`.
+    2. Felder pro `event_id`: Typ (*Biete Ticket* / *Suche Ticket*), Ticket-Art (*Einzelticket / Full Pass* | *Teil eines Couple-Tickets*), Rolle (*Leader* / *Follower* / *Egal*), Level/Pass-Typ (kurzer Freitext), optional Preis (Hinweis: max. Originalpreis), kurzer Text, Vorname + private E-Mail (niemals öffentlich).
+    3. Double-Opt-In + persönlicher Magic-Link (SHA-256-Hash in D1) zum Bearbeiten oder sofortigen Markieren als *„Vergeben / erledigt“*.
+    4. Anonymer Erstkontakt per Resend-E-Mail-Relay (keine offenen Mail-Adressen/Telefonnummern).
+    5. Automatischer Ablauf nach Event-`enddatum`, Rate-Limit pro IP/E-Mail + *„Melden“*-Link (bei Meldung sofortige Admin-Prüfung/Deaktivierung).
+  * **Offene Entscheidungen (später klären):**
+    1. **Scope:** Erst auf `wcs-hannover.de` (geringeres Scam-Risiko durch engere regionale Community) oder direkt auf beiden Brands (inkl. großer WSDC-Festivals auf `sugarpush.dance`)?
+    2. **Reihenfolge:** Zusammen mit `Pair Up` als gemeinsames `board_type`-MVP (`pairup` + `ticket`) starten oder `ticket` erst nach Praxistest von `Pair Up` aktivieren?
+    3. **Vertrauens-/Schutz-Niveau:** Reicht Double-Opt-In + Disclaimer + Melden-Link, oder sollten Ticket-Angebote (im Gegensatz zu `Pair Up`) vor Veröffentlichung optional durch Admins/Community Heroes kurz freigegeben werden?
+
 * **Judges-Vermittlung für Veranstalter *(niedrige Priorität / Parkplatz-Idee)*:**
   * **Grobe Idee:** Einfache Vermittlung/Übersicht, wenn Veranstalter für Competitions/Jack & Jills noch **Judges** suchen – bzw. erfahrene Tänzer:innen/Judges sich für bestimmte Termine oder Regionen anbieten können.
   * **Einordnung:** Läuft in der WCS-Szene in der Regel bereits über bestehende Kanäle/Plattformen; daher bewusst mit **niedriger Priorität** nur grob festgehalten. Erst wieder aufgreifen, falls tatsächlich eine Lücke sichtbar wird (und dann vorher prüfen, welche Lösungen es schon gibt).

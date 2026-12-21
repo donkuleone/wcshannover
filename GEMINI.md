@@ -28,7 +28,7 @@ Der aktuelle Quellcode auf Branch `main` (v2: Vite + Preact + TypeScript, siehe 
 ## 2. Feste URLs & Ressourcen-IDs (nicht verändern!)
 * **Live-Domain (Canonical):** `https://www.wcs-hannover.de/`
 * **Alias-/Weiterleitungs-Domains (Registrar IONOS, DNS & SSL über Cloudflare):** `wcshannover.de`, `westcoastswing-hannover.de`, `westcoastswinghannover.de` (je `@` und `www` als proxied `AAAA 100::` mit dynamischer Cloudflare-Redirect-Rule `301` auf `https://www.wcs-hannover.de` inkl. Pfadübernahme)
-* **Logo (Google Drive):** ID `1IJL3oubfPS54iuk1KyBRGfUN5qKGZAjP` · Primär-URL: `https://lh3.googleusercontent.com/d/1IJL3oubfPS54iuk1KyBRGfUN5qKGZAjP` (mehrstufiger Fallback inkl. Inline-SVG erhalten)
+* **Logo:** Primär lokal im Repo unter `public/logo-hannover.jpg` (`https://www.wcs-hannover.de/logo-hannover.jpg`, in `copyBrandAssets()` aus `dist-sugarpush/` entfernt) · Google-Drive-Fallback: ID `1IJL3oubfPS54iuk1KyBRGfUN5qKGZAjP` (`https://lh3.googleusercontent.com/d/1IJL3oubfPS54iuk1KyBRGfUN5qKGZAjP`, mehrstufiger Fallback inkl. Inline-SVG erhalten)
 * **Facebook-Gruppe:** `https://www.facebook.com/groups/wcshannover`
 * **Spreadshop:** `https://wcshannover.myspreadshop.de`
 * **Spotify-Playlist:** ID `2zIRu8PJjS73QEYPZwy9LO` · URL: `https://open.spotify.com/playlist/2zIRu8PJjS73QEYPZwy9LO?si=8BQKosc-TpiXTQK4BP0AYg&utm_source=copy-link&pi=QsrQ3DWKQS61e`

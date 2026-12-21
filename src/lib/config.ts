@@ -33,6 +33,7 @@ export const SITE_CONFIG = {
 export const LOGO_FILE_ID = '1IJL3oubfPS54iuk1KyBRGfUN5qKGZAjP';
 
 export const LOGO_URL_CANDIDATES: readonly string[] = [
+  '/logo-hannover.jpg',
   `https://lh3.googleusercontent.com/d/${LOGO_FILE_ID}`,
   `https://drive.google.com/thumbnail?id=${LOGO_FILE_ID}&sz=w1000`,
   `https://drive.google.com/uc?export=view&id=${LOGO_FILE_ID}`,

@@ -764,6 +764,7 @@ function copyBrandAssets(): Plugin {
           'CNAME',
           'google0206b896824065dd.html',
           '5b2b3a9b0ef1213d5ae195af2c9dbd3d.txt',
+          'logo-hannover.jpg',
         ];
         for (const f of hannoverOnlyFiles) {
           const p = path.join(OUT_DIR, f);

@@ -16,9 +16,10 @@ describe('site configuration invariants (GEMINI.md)', () => {
     expect(LOGO_FILE_ID).toBe('1IJL3oubfPS54iuk1KyBRGfUN5qKGZAjP');
   });
 
-  it('provides multi-stage Google Drive logo fallback URLs starting with lh3', () => {
-    expect(LOGO_URL_CANDIDATES.length).toBeGreaterThanOrEqual(3);
-    expect(LOGO_URL_CANDIDATES[0]).toBe(
+  it('uses local repo logo first with multi-stage Google Drive fallback URLs', () => {
+    expect(LOGO_URL_CANDIDATES.length).toBeGreaterThanOrEqual(4);
+    expect(LOGO_URL_CANDIDATES[0]).toBe('/logo-hannover.jpg');
+    expect(LOGO_URL_CANDIDATES[1]).toBe(
       'https://lh3.googleusercontent.com/d/1IJL3oubfPS54iuk1KyBRGfUN5qKGZAjP',
     );
   });

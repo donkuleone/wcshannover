@@ -10,6 +10,42 @@ import { chromium } from '@playwright/test';
 const OUT_DIR = path.resolve(process.cwd(), 'public/og');
 const SYSTEM_CHROME = '/usr/bin/google-chrome';
 
+const LOCAL_LOGO_PATH = path.resolve(process.cwd(), 'public/logo-hannover.jpg');
+const LOGO_FILE_ID = '1IJL3oubfPS54iuk1KyBRGfUN5qKGZAjP';
+const LOGO_URL_CANDIDATES = [
+  `https://lh3.googleusercontent.com/d/${LOGO_FILE_ID}`,
+  `https://drive.google.com/thumbnail?id=${LOGO_FILE_ID}&sz=w1000`,
+  `https://drive.google.com/uc?export=view&id=${LOGO_FILE_ID}`,
+];
+
+async function loadLogoMarkup() {
+  if (fs.existsSync(LOCAL_LOGO_PATH)) {
+    const buf = fs.readFileSync(LOCAL_LOGO_PATH);
+    if (buf.length > 1000) {
+      const dataUri = `data:image/jpeg;base64,${buf.toString('base64')}`;
+      console.log(`✓ Lokales WCS-Hannover-Logo geladen (${Math.round(buf.length / 1024)} KB) von public/logo-hannover.jpg`);
+      return `<img src="${dataUri}" alt="Logo West Coast Swing Hannover" class="logo-img" />`;
+    }
+  }
+  for (const url of LOGO_URL_CANDIDATES) {
+    try {
+      const res = await fetch(url, { redirect: 'follow' });
+      if (!res.ok) continue;
+      const contentType = res.headers.get('content-type') || 'image/jpeg';
+      if (!contentType.startsWith('image/')) continue;
+      const buf = Buffer.from(await res.arrayBuffer());
+      if (buf.length < 1000) continue;
+      const dataUri = `data:${contentType.split(';')[0]};base64,${buf.toString('base64')}`;
+      console.log(`✓ Echtes WCS-Hannover-Logo geladen (${Math.round(buf.length / 1024)} KB) von ${url}`);
+      return `<img src="${dataUri}" alt="Logo West Coast Swing Hannover" class="logo-img" />`;
+    } catch (err) {
+      console.warn(`⚠ Logo-Abruf fehlgeschlagen (${url}):`, err?.message || err);
+    }
+  }
+  console.warn('⚠ Konnte das echte Logo nicht laden – nutze SVG-Fallback.');
+  return LOGO_SVG;
+}
+
 const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="64" height="64">
   <rect width="120" height="120" rx="26" fill="#161E31"/>
   <circle cx="44" cy="38" r="8" fill="none" stroke="#FFFFFF" stroke-width="5"/>
@@ -170,7 +206,7 @@ const CARDS = [
   },
 ];
 
-function renderCardHtml(card) {
+function renderCardHtml(card, logoMarkup) {
   return `<!DOCTYPE html>
 <html lang="de">
 <head>
@@ -202,9 +238,16 @@ function renderCardHtml(card) {
   }
   .brand { display: flex; align-items: center; gap: 16px; }
   .logo-box {
-    width: 68px; height: 68px; border-radius: 18px; background: #ffffff;
+    width: 76px; height: 76px; border-radius: 18px; background: #ffffff;
+    overflow: hidden;
     display: flex; align-items: center; justify-content: center;
     box-shadow: 0 10px 25px rgba(0,0,0,0.28);
+  }
+  .logo-img {
+    width: 100%; height: 100%;
+    object-fit: cover; object-position: center;
+    transform: scale(1.08);
+    display: block;
   }
   .brand-name { font-size: 20px; font-weight: 800; color: #ffffff; letter-spacing: -0.01em; }
   .brand-claim { font-size: 14px; font-weight: 600; color: #94a3b8; margin-top: 2px; }
@@ -294,7 +337,7 @@ function renderCardHtml(card) {
   <div class="glow-2"></div>
   <div class="top">
     <div class="brand">
-      <div class="logo-box">${LOGO_SVG}</div>
+      <div class="logo-box">${logoMarkup}</div>
       <div>
         <div class="brand-name">West Coast Swing Hannover &amp; Region</div>
         <div class="brand-claim">learn global. share local.</div>
@@ -320,6 +363,7 @@ function renderCardHtml(card) {
 
 async function main() {
   fs.mkdirSync(OUT_DIR, { recursive: true });
+  const logoMarkup = await loadLogoMarkup();
   const browser = await chromium.launch({
     headless: true,
     ...(fs.existsSync(SYSTEM_CHROME) ? { executablePath: SYSTEM_CHROME } : {}),
@@ -330,7 +374,7 @@ async function main() {
       deviceScaleFactor: 1,
     });
     for (const card of CARDS) {
-      await page.setContent(renderCardHtml(card), { waitUntil: 'load' });
+      await page.setContent(renderCardHtml(card, logoMarkup), { waitUntil: 'load' });
       const outPath = path.join(OUT_DIR, card.file);
       await page.screenshot({ path: outPath, type: 'png' });
       console.log(`✓ Generiert: public/og/${card.file}`);

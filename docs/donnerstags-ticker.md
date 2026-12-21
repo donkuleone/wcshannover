@@ -8,6 +8,11 @@ Ziel ist ein leichtgewichtiges, 100 % clientseitiges Feature, mit dem Tänzer:in
 * **Direkter Nutzen für Community Heroes & Trainer:innen (inkl. Projektinitiator):** Der Initiator von `wcs-hannover.de` baut als Trainer und Community Hero die lokale West-Coast-Swing-Community in Hannover seit drei Jahren maßgeblich mit auf (über 300 Unterrichtsstunden, mehrere hundert Teilnehmende über die verschiedenen Angebote hinweg) und informiert die eigene WhatsApp-Gruppe regelmäßig über kommende Veranstaltungen.
 * **Echtes Dogfooding:** Das Feature entsteht also nicht nur als theoretischer Growth-Loop, sondern löst einen konkreten, wiederkehrenden Pflege- und Kommunikationsbedarf direkt in der eigenen Praxis – und skaliert genauso für andere Community Heroes, Trainer:innen und Stadt-Hubs auf `sugarpush.dance`.
 
+### Feedback aus dem ersten Live-Test *(21.12.2026, 🔥 Killer-Feature)*
+* **Einzel-Links-Option behalten:** Der Schalter *„Einzel-Links je Event“* (Standard: aus, nur 1 Link am Ende) hat sich direkt bewährt – je nach Empfänger:in/Zielgruppe ist es sinnvoll, Termine direkt anklickbar zu verschicken.
+* **Offener UX-Punkt (Mobile-Scrollweg):** Den Button `WhatsApp-Text` künftig näher an die **Ergebnisliste** holen (z. B. direkt neben der Trefferanzahl), damit Nutzer:innen auf dem Smartphone nach dem Prüfen der Vorschau nicht weit zurück durch den recht umfangreichen Filterbereich scrollen müssen.
+* **Offene Erweiterungsidee (Zeitraum-Optionen):** Zusätzliche Zeiträume **„Nächste 14 Tage“** und **„Nächste 30 Tage“** evaluieren (mit sinnvollem Deckel/UI-Kompaktheit).
+
 ---
 
 ## 1. UX- & Interaktions-Konzept

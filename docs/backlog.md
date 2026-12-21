@@ -238,7 +238,7 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
 | **1. „Mein WCS-Jahr“ + Share-Link** | Viralität unter Freund:innen | Gering–Mittel (rein Frontend) | Ja, 100 % | 🔄 In Arbeit (`feat/personal-watchlist`) |
 | **2. Dynamische Filter-.ics-Abos (`webcal://`)** | Langfristige Bindung (Retention) | Gering (1 Cloudflare Function) | Ja, 100 % | Offen (neu) |
 | **3. Einbettbares Community-Widget (`/embed/`)** | Verbreitung (B2B2C) & Community Heroes | Gering (abgespeckte Listen-View) | Ja, 100 % | Offen (neu) |
-| **4. Pro- & Trainer-Radar (`/pros/`)** | Alleinstellungsmerkmal, SEO & Shares | Mittel (Normalisierung `trainer`-Feld) | Ja, 100 % | 🔄 Teilweise umgesetzt (MVP: `src/lib/pros.ts`, `ProsPage.tsx`, `/pros/` + `/en/pros/`, `EventCard`-Links, kuratierte Profile `public/data/pro-profiles.json` + Prompt `prompts/update_pro_profiles.txt`) |
+| **4. Pro- & Trainer-Radar (`/pros/`)** | Alleinstellungsmerkmal, SEO & Shares | Mittel (Normalisierung `trainer`-Feld) | Ja, 100 % | ✅ Live auf `sugarpush.dance/pros/` (Stand 21.12.2026: MVP + 160 statische DE/EN-Profilseiten + 23 kuratierte Profile + `wsdcDivision` + 35 WSDC-Lineups in D1 + AdminStats-Abdeckung) |
 | **5. „WCS-Saisonkarte“ (9:16 Instagram Story)** | Instagram-Viralität (Wrapped/Flighty-Look) | Mittel (clientseitiges HTML5 Canvas) | Ja, 100 % | Offen (neu) |
 | **6. „Donnerstags-Ticker“ (WhatsApp-Digest)** | Wöchentlicher Gruppen-Traffic | Sehr gering (Text-/Share-Helfer) | Ja, 100 % | Offen — Konzept in [docs/donnerstags-ticker.md](./donnerstags-ticker.md) |
 
@@ -285,6 +285,7 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
 ## Betrieb & Skalierung *(aus Aktionsplan 21.12.2026)*
 
 * **Admin-Zugriff für Co-Admins (optional, ~2 Min., kein Code):** Falls weitere Personen Zugriff auf `/admin/` erhalten sollen, in Cloudflare Zero Trust → *Access* → *Applications* die E-Mail-Adressen in der Allow-Policy ergänzen (Login per One-Time PIN).
+* **`ADMIN_API_TOKEN` rotieren *(21.12.2026, später nach Stabilisierung)*:** Token an allen 3 Stellen synchron erneuern — (1) Cloudflare Pages (*Settings → Variables and Secrets*), (2) GitHub Actions Secrets (`ADMIN_API_TOKEN`), (3) Antigravity-App/Automations-Umgebung. *(Generierung: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`)*
 * **Englische Übersetzungen (`event_translations`) im Blick behalten:** Regelmäßig prüfen, wie viele aktive Events in D1 noch keinen EN-Eintrag besitzen, und den Batch-Übersetzungslauf (`scripts/translate-d1.mjs` in `sync-events.yml`) konsequent mitlaufen lassen.
 * **Monitoring & Caching für `sugarpush.dance`:** In den wöchentlichen Stats-Reports (`weekly-stats-report.yml`) und `sync_runs` beobachten, ob Fehlerquoten oder Antwortzeiten bei `GET /api/events` steigen; bei Bedarf gezieltes Edge-Caching vorschalten.
 * **`docs/todo.md` als Single Source of Truth:** Sobald einer dieser Punkte konkret zur manuellen Abarbeitung ansteht, dort unter `## Offen` eintragen.

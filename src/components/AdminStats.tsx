@@ -578,6 +578,18 @@ export function AdminStats() {
                 return Boolean(tr && (tr.beschreibung || tr.highlight || tr.preis || tr.mitgliedschaft));
               }).length;
               const missingEnCount = Math.max(0, totalActive - translatedActiveCount);
+              const looksGerman = (raw?: string) => {
+                const text = String(raw || '').trim();
+                if (!text) return false;
+                return (
+                  /[äöüß]/i.test(text) ||
+                  /\b(und|der|die|das|mit|für|bei|von|ist|sind|einer|einem|über|auch|werden|gibt|Tage|Partys|Festivals|Anmeldung)\b/i.test(
+                    text,
+                  )
+                );
+              };
+              const deOkCount = activeEvents.filter((ev) => looksGerman(ev.beschreibung)).length;
+              const deMissingOrEnCount = Math.max(0, totalActive - deOkCount);
               const pct = (n: number, total: number) =>
                 total > 0 ? Math.round((n / total) * 100) : 0;
 
@@ -589,14 +601,14 @@ export function AdminStats() {
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <h3 class="text-sm sm:text-base font-extrabold text-wcsNavy-900 dark:text-white">
-                        {ta('Seeding-Stand: Pro-Radar & EN-Übersetzungen')}
+                        {ta('Seeding-Stand: Pro-Radar & Übersetzungen (DE/EN)')}
                       </h3>
                       <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
                         {ta('Aktuelle Abdeckung aus events.json, pro-profiles.json und translations-en.json')}
                       </p>
                     </div>
                   </div>
-                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                     <div class="rounded-xl bg-white dark:bg-wcsNavy-900/70 border border-wcsNavy-200/80 dark:border-slate-700/70 p-3.5 space-y-2">
                       <div class="flex items-center justify-between text-xs font-bold text-wcsNavy-700 dark:text-slate-300">
                         <span>{ta('WSDC mit Trainer-Lineup')}</span>
@@ -681,6 +693,27 @@ export function AdminStats() {
                       </div>
                       <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400 tabular-nums">
                         {ta('Offen: {count}', { count: missingEnCount })}
+                      </p>
+                    </div>
+
+                    <div class="rounded-xl bg-white dark:bg-wcsNavy-900/70 border border-wcsNavy-200/80 dark:border-slate-700/70 p-3.5 space-y-2">
+                      <div class="flex items-center justify-between text-xs font-bold text-wcsNavy-700 dark:text-slate-300">
+                        <span>{ta('DE-Texte (Primärfeld)')}</span>
+                        <span class="tabular-nums text-sky-600 dark:text-sky-400">
+                          {pct(deOkCount, totalActive)}%
+                        </span>
+                      </div>
+                      <div class="text-xl font-extrabold text-wcsNavy-900 dark:text-white tabular-nums">
+                        {deOkCount} / {totalActive}
+                      </div>
+                      <div class="h-1.5 rounded-full bg-wcsNavy-200/80 dark:bg-slate-700 overflow-hidden">
+                        <div
+                          class="h-full rounded-full bg-sky-500 transition-all"
+                          style={{ width: `${pct(deOkCount, totalActive)}%` }}
+                        />
+                      </div>
+                      <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400 tabular-nums">
+                        {ta('Leer / evtl. EN: {count}', { count: deMissingOrEnCount })}
                       </p>
                     </div>
                   </div>

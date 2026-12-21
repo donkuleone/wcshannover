@@ -5,6 +5,8 @@ import { fetchD1Health, type D1HealthStatus } from '../lib/d1Client.ts';
 import { REGIONAL_RADIUS_KM } from '../lib/filter.ts';
 import { formatRadiusKm } from '../lib/geo.ts';
 import { getBcp47Locale, getCurrentLocale } from '../lib/i18n.ts';
+import { aggregatePros, type ProProfilesPayload } from '../lib/pros.ts';
+import type { TranslationsPayload } from '../lib/translations.ts';
 import {
   buildAntigravityDeepLink,
   buildBatchSeedingPrompt,
@@ -58,6 +60,8 @@ function getSeedingBadge(country: CountryStats): { label: string; cls: string } 
 export function AdminStats() {
   const [payload, setPayload] = useState<EventsPayload | null>(null);
   const [historyPayload, setHistoryPayload] = useState<StatsHistoryPayload | null>(null);
+  const [proProfilesPayload, setProProfilesPayload] = useState<ProProfilesPayload | null>(null);
+  const [translationsPayload, setTranslationsPayload] = useState<TranslationsPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [d1Health, setD1Health] = useState<D1HealthStatus | null>(null);
@@ -88,11 +92,21 @@ export function AdminStats() {
       .then((res) => (res.ok ? (res.json() as Promise<StatsHistoryPayload>) : null))
       .catch(() => null);
 
-    Promise.all([eventsPromise, historyPromise])
-      .then(([data, history]) => {
+    const proProfilesPromise = fetch('/data/pro-profiles.json')
+      .then((res) => (res.ok ? (res.json() as Promise<ProProfilesPayload>) : null))
+      .catch(() => null);
+
+    const translationsPromise = fetch('/data/translations-en.json')
+      .then((res) => (res.ok ? (res.json() as Promise<TranslationsPayload>) : null))
+      .catch(() => null);
+
+    Promise.all([eventsPromise, historyPromise, proProfilesPromise, translationsPromise])
+      .then(([data, history, proProfiles, translations]) => {
         if (!active) return;
         setPayload(data);
         setHistoryPayload(history);
+        setProProfilesPayload(proProfiles);
+        setTranslationsPayload(translations);
         setLoading(false);
       })
       .catch((err: unknown) => {
@@ -532,6 +546,147 @@ export function AdminStats() {
               </div>
             </div>
           </div>
+
+          {/* 1a. Datenqualität: Pro-Radar & EN-Übersetzungen */}
+          {payload &&
+            (() => {
+              const activeEvents = (payload.events || []).filter((ev) => {
+                const st = String(ev.status || '').toLowerCase();
+                return st === 'aktiv' || st === 'manuell';
+              });
+              const totalActive = activeEvents.length;
+              const withTrainer = activeEvents.filter(
+                (ev) => ev.trainer && String(ev.trainer).trim().length > 0,
+              ).length;
+              const wsdcEvents = activeEvents.filter((ev) => Boolean(ev.wsdc));
+              const wsdcWithTrainer = wsdcEvents.filter(
+                (ev) => ev.trainer && String(ev.trainer).trim().length > 0,
+              ).length;
+              const deWsdcEvents = wsdcEvents.filter(
+                (ev) => String(ev.countryCode || '').toUpperCase() === 'DE',
+              );
+              const deWsdcWithTrainer = deWsdcEvents.filter(
+                (ev) => ev.trainer && String(ev.trainer).trim().length > 0,
+              ).length;
+              const pros = aggregatePros(payload.events || [], { todayIso: payload.todayIso });
+              const curatedMap = proProfilesPayload?.profiles || {};
+              const curatedCount = pros.filter((p) => Boolean(curatedMap[p.slug])).length;
+              const withDivisionCount = pros.filter((p) => Boolean(curatedMap[p.slug]?.wsdcDivision)).length;
+              const enMap = translationsPayload?.translations || {};
+              const translatedActiveCount = activeEvents.filter((ev) => {
+                const tr = enMap[ev.id];
+                return Boolean(tr && (tr.beschreibung || tr.highlight || tr.preis || tr.mitgliedschaft));
+              }).length;
+              const missingEnCount = Math.max(0, totalActive - translatedActiveCount);
+              const pct = (n: number, total: number) =>
+                total > 0 ? Math.round((n / total) * 100) : 0;
+
+              return (
+                <div
+                  id="stats-enrichment-coverage"
+                  class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-5 space-y-4"
+                >
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 class="text-sm sm:text-base font-extrabold text-wcsNavy-900 dark:text-white">
+                        {ta('Seeding-Stand: Pro-Radar & EN-Übersetzungen')}
+                      </h3>
+                      <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
+                        {ta('Aktuelle Abdeckung aus events.json, pro-profiles.json und translations-en.json')}
+                      </p>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div class="rounded-xl bg-white dark:bg-wcsNavy-900/70 border border-wcsNavy-200/80 dark:border-slate-700/70 p-3.5 space-y-2">
+                      <div class="flex items-center justify-between text-xs font-bold text-wcsNavy-700 dark:text-slate-300">
+                        <span>{ta('WSDC mit Trainer-Lineup')}</span>
+                        <span class="tabular-nums text-violet-600 dark:text-violet-400">
+                          {pct(wsdcWithTrainer, wsdcEvents.length)}%
+                        </span>
+                      </div>
+                      <div class="text-xl font-extrabold text-wcsNavy-900 dark:text-white tabular-nums">
+                        {wsdcWithTrainer} / {wsdcEvents.length}
+                      </div>
+                      <div class="h-1.5 rounded-full bg-wcsNavy-200/80 dark:bg-slate-700 overflow-hidden">
+                        <div
+                          class="h-full rounded-full bg-violet-500 transition-all"
+                          style={{ width: `${pct(wsdcWithTrainer, wsdcEvents.length)}%` }}
+                        />
+                      </div>
+                      <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400 tabular-nums">
+                        {ta('DE: {deDone}/{deTotal}', {
+                          deDone: deWsdcWithTrainer,
+                          deTotal: deWsdcEvents.length,
+                        })}
+                      </p>
+                    </div>
+
+                    <div class="rounded-xl bg-white dark:bg-wcsNavy-900/70 border border-wcsNavy-200/80 dark:border-slate-700/70 p-3.5 space-y-2">
+                      <div class="flex items-center justify-between text-xs font-bold text-wcsNavy-700 dark:text-slate-300">
+                        <span>{ta('Alle Events mit trainer')}</span>
+                        <span class="tabular-nums text-teal-600 dark:text-teal-400">
+                          {pct(withTrainer, totalActive)}%
+                        </span>
+                      </div>
+                      <div class="text-xl font-extrabold text-wcsNavy-900 dark:text-white tabular-nums">
+                        {withTrainer} / {totalActive}
+                      </div>
+                      <div class="h-1.5 rounded-full bg-wcsNavy-200/80 dark:bg-slate-700 overflow-hidden">
+                        <div
+                          class="h-full rounded-full bg-teal-500 transition-all"
+                          style={{ width: `${pct(withTrainer, totalActive)}%` }}
+                        />
+                      </div>
+                      <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400 tabular-nums">
+                        {ta('Eindeutige Pros/Paare: {count}', { count: pros.length })}
+                      </p>
+                    </div>
+
+                    <div class="rounded-xl bg-white dark:bg-wcsNavy-900/70 border border-wcsNavy-200/80 dark:border-slate-700/70 p-3.5 space-y-2">
+                      <div class="flex items-center justify-between text-xs font-bold text-wcsNavy-700 dark:text-slate-300">
+                        <span>{ta('Kuratierte Pro-Profile')}</span>
+                        <span class="tabular-nums text-wcsPink-600 dark:text-wcsPink-400">
+                          {pct(curatedCount, pros.length)}%
+                        </span>
+                      </div>
+                      <div class="text-xl font-extrabold text-wcsNavy-900 dark:text-white tabular-nums">
+                        {curatedCount} / {pros.length}
+                      </div>
+                      <div class="h-1.5 rounded-full bg-wcsNavy-200/80 dark:bg-slate-700 overflow-hidden">
+                        <div
+                          class="h-full rounded-full bg-wcsPink-500 transition-all"
+                          style={{ width: `${pct(curatedCount, pros.length)}%` }}
+                        />
+                      </div>
+                      <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400 tabular-nums">
+                        {ta('Mit WSDC-Division: {count}', { count: withDivisionCount })}
+                      </p>
+                    </div>
+
+                    <div class="rounded-xl bg-white dark:bg-wcsNavy-900/70 border border-wcsNavy-200/80 dark:border-slate-700/70 p-3.5 space-y-2">
+                      <div class="flex items-center justify-between text-xs font-bold text-wcsNavy-700 dark:text-slate-300">
+                        <span>{ta('EN-Übersetzungen')}</span>
+                        <span class="tabular-nums text-emerald-600 dark:text-emerald-400">
+                          {pct(translatedActiveCount, totalActive)}%
+                        </span>
+                      </div>
+                      <div class="text-xl font-extrabold text-wcsNavy-900 dark:text-white tabular-nums">
+                        {translatedActiveCount} / {totalActive}
+                      </div>
+                      <div class="h-1.5 rounded-full bg-wcsNavy-200/80 dark:bg-slate-700 overflow-hidden">
+                        <div
+                          class="h-full rounded-full bg-emerald-500 transition-all"
+                          style={{ width: `${pct(translatedActiveCount, totalActive)}%` }}
+                        />
+                      </div>
+                      <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400 tabular-nums">
+                        {ta('Offen: {count}', { count: missingEnCount })}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
 
           {/* 1b. Zeitverlauf */}
           <StatsTimelineChart snapshots={historySnapshots} />

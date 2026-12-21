@@ -553,6 +553,17 @@ export const ADMIN_EN: Record<string, string> = {
   '90T': '90d',
   'EU-Länder mit Socials': 'EU countries with socials',
   'Offene EU-Lücken (0 Socials / fehlend)': 'Open EU gaps (0 socials / missing)',
+  'Seeding-Stand: Pro-Radar & EN-Übersetzungen': 'Seeding status: Pro Radar & EN translations',
+  'Aktuelle Abdeckung aus events.json, pro-profiles.json und translations-en.json':
+    'Current coverage from events.json, pro-profiles.json, and translations-en.json',
+  'WSDC mit Trainer-Lineup': 'WSDC with trainer lineup',
+  'DE: {deDone}/{deTotal}': 'DE: {deDone}/{deTotal}',
+  'Alle Events mit trainer': 'All events with trainer',
+  'Eindeutige Pros/Paare: {count}': 'Unique pros/couples: {count}',
+  'Kuratierte Pro-Profile': 'Curated pro profiles',
+  'Mit WSDC-Division: {count}': 'With WSDC division: {count}',
+  'EN-Übersetzungen': 'EN translations',
+  'Offen: {count}': 'Missing: {count}',
 };
 
 /** Zusätzliche (dynamische) Anzeigetexte: Feldbezeichnungen aus `editTokens.ts` und Status-Wörter. */

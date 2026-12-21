@@ -48,12 +48,12 @@ export const HANNOVER_BRAND_CONFIG: BrandConfig = {
       'Discover West Coast Swing socials, classes, workshops, Pro Events, and WSDC festivals in Hannover, Germany, and Europe.',
   },
   teaserVideo: {
-    src: 'https://media.sugarpush.dance/hannover/videos/wcs-hannover-teaser-v1.mp4',
-    poster: 'https://media.sugarpush.dance/hannover/videos/wcs-hannover-teaser-v1.webp',
-    subtitlesEn: 'https://media.sugarpush.dance/hannover/videos/wcs-hannover-teaser-v1.en.vtt',
+    src: 'https://media.sugarpush.dance/hannover/videos/wcs-hannover-teaser-v2.mp4',
+    poster: 'https://media.sugarpush.dance/hannover/videos/wcs-hannover-teaser-v2.webp',
+    subtitlesEn: 'https://media.sugarpush.dance/hannover/videos/wcs-hannover-teaser-v2.en.vtt',
     durationLabelDe: '2 Min',
     durationLabelEn: '2 min',
-    durationStamp: '1:52',
+    durationStamp: '1:53',
     trackLabel: 'kurz-tour',
   },
   whatsappVideo: {

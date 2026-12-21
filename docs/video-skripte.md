@@ -20,7 +20,7 @@ Lebendes Dokument für **alle Video-Skripte, Besprechungen, Motivationen, Sprech
 
 | # | Thema / Feature | Brand | Sprache / UT | Status | Assets |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | Plattform-Teaser („Kurz-Tour“) | `wcs-hannover.de` | DE + EN-UT | Live (R2) | `videos/r2-upload/wcs-hannover-teaser-v1.{mp4,webp,en.vtt}` |
+| 1 | Plattform-Teaser („Kurz-Tour“) | `wcs-hannover.de` | DE (Gemini TTS + Musik) + EN-UT | **v2 live (R2, `-56 %` Größe, 21.12.2026)** | `videos/r2-upload/wcs-hannover-teaser-v2.{mp4,webp,en.vtt}` (`5,11 MB` statt `11,64 MB`) |
 | 2 | Flyer-Upload & Mehrsprachigkeit | `wcs-hannover.de` | DE | Erstellt | `videos/wcs-hannover-flyer-und-mehrsprachigkeit.mp4` |
 | 3 | **WhatsApp-Text teilen & Favoriten-Bonus** | `wcs-hannover.de` | DE (Gemini TTS + Musik) + EN-UT | **Final v4 erstellt & visuell geprüft (21.12.2026)** | `videos/wcs-hannover-whatsapp-und-favoriten.{mp4,webp,en.vtt}` + `-thumbnail.png` |
 

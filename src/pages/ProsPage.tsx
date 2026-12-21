@@ -474,6 +474,33 @@ export function ProsPage() {
                       )}
                     </section>
                   )}
+                {activePro.coTeachers.length > 0 && (
+                  <section class="rounded-2xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-4 sm:p-5 space-y-3">
+                    <h2 class="text-sm sm:text-base font-extrabold text-wcsNavy-900 dark:text-white">
+                      {isEn
+                        ? 'Often on the same lineup'
+                        : 'Häufig zusammen auf dem Lineup'}
+                    </h2>
+                    <div class="flex flex-wrap gap-2">
+                      {activePro.coTeachers.slice(0, 12).map((co) => (
+                        <a
+                          key={co.slug}
+                          href={getProRadarLocalPath(co.slug, locale)}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            navigateToPro(co.slug);
+                          }}
+                          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-wcsNavy-50 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500 text-xs font-semibold text-wcsNavy-800 dark:text-slate-200 transition-colors"
+                        >
+                          <span>{co.name}</span>
+                          <span class="text-[10px] font-bold text-wcsNavy-400 dark:text-slate-400">
+                            {co.count}
+                          </span>
+                        </a>
+                      ))}
+                    </div>
+                  </section>
+                )}
                 <h2 class="text-lg font-extrabold text-wcsNavy-900 dark:text-white">
                   {isEn
                     ? `Upcoming events (${activePro.upcomingEvents.length})`
@@ -552,34 +579,6 @@ export function ProsPage() {
               </div>
 
               <aside class="lg:col-span-4 space-y-4">
-                {activePro.coTeachers.length > 0 && (
-                  <div class="rounded-2xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-5 space-y-3">
-                    <h2 class="text-sm font-extrabold text-wcsNavy-900 dark:text-white">
-                      {isEn
-                        ? 'Often on the same lineup'
-                        : 'Häufig zusammen auf dem Lineup'}
-                    </h2>
-                    <div class="flex flex-wrap gap-2">
-                      {activePro.coTeachers.slice(0, 12).map((co) => (
-                        <a
-                          key={co.slug}
-                          href={getProRadarLocalPath(co.slug, locale)}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            navigateToPro(co.slug);
-                          }}
-                          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-wcsNavy-50 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500 text-xs font-semibold text-wcsNavy-800 dark:text-slate-200 transition-colors"
-                        >
-                          <span>{co.name}</span>
-                          <span class="text-[10px] font-bold text-wcsNavy-400 dark:text-slate-400">
-                            {co.count}
-                          </span>
-                        </a>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
                 <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-900/70 border border-wcsNavy-200/80 dark:border-slate-700/70 p-4 text-xs text-wcsNavy-600 dark:text-slate-300 leading-relaxed space-y-2">
                   <p class="font-bold text-wcsNavy-900 dark:text-white">
                     {isEn ? 'Missing an event or lineup?' : 'Fehlt ein Termin oder Lineup?'}

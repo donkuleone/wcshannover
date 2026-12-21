@@ -259,7 +259,7 @@ Die folgenden Messwerte dokumentieren den Ausgangsstand kurz nach dem Livegang v
 | Tranco Top-1M-Ranking | Nicht gelistet (ranks: \[\]) | Normal für junge regionale Nischen-Domain; langfristige Benchmark. |
 | Öffentliche Authority-Indexes (Open PageRank / DR / DA) | Noch kein öffentlicher Eintrag | Frische Domain; erste messbare Werte nach Backlink-Aufbau (Abschnitt 6\) und Crawling-Zyklen erwartet. |
 | Sichtbare externe Erwähnungen im Google-Index | 2 Reddit-Launch-Posts (17.12.2026: r/WestCoastSwing, r/Hannover); west-coast-swing.net laut Betreiber aktiv (Recrawl ausstehend) | Ausgangsbasis vor dem aktiven Vereins- und Community-Outreach (Abschnitt 6.2). |
-| Google Search Console (Klicks / Impressionen / Ø-Position) | Manuell aus GSC ergänzen | Einzige offizielle Google-Datenquelle für reale Sichtbarkeit (monatlicher Vergleich empfohlen). |
+| Google Search Console (Klicks / Impressionen / Ø-Position) | Erste 7 Tage (13.–19.12.2026): 23 Klicks · 272 Imp · Ø CTR 8,46 % (Details siehe 8.5 & 8.6) | Einzige offizielle Google-Datenquelle für reale Sichtbarkeit (monatlicher Vergleich empfohlen). |
 
 ### 8.3 Google-Ranking-Stichprobe zentraler Suchbegriffe (18.12.2026)
 
@@ -319,5 +319,26 @@ Erster vollständiger Abgleich der Google Search Console (Seiten-Indexierung) f�
 4. **Check in 2–4 Wochen & Vorbereitung Phase 4:**
    * Wachstum von `sugarpush.dance` (Indexiert-Anzahl, entdeckte Sitemap-URLs) beobachten; optional für `/`, `/wsdc/`, `/planer/`, `/bpm/` manuell *Indexierung beantragen*.
    * Sobald `sugarpush.dance` Traktion hat: `isIndexableEventPage` in `src/lib/seo.ts` für `wcs-hannover.de` auf regional (`≤ 175 km`) schärfen (`> 175 km` per Cross-Domain-Canonical → `sugarpush.dance`, ohne `noindex`) und den Umgang mit `/en/events/` auf `wcs-hannover.de` entscheiden.
+
+### 8.6 Google Search Console – Performance-Baseline `www.wcs-hannover.de` (13.–19.12.2026)
+
+Auswertung der ersten 7 aktiven Tage in der Google Search Console (Suchtyp: Web, Export vom 21.12.2026).
+
+| Kennzahl | Wert (13.–19.12.2026) | Einordnung |
+| :---- | ---: | :---- |
+| **Klicks gesamt** | **23** | Startseite `/` liefert 19 von 23 Klicks (`24,7 %` CTR) |
+| **Impressionen gesamt** | **272** | Anstieg von `3`/Tag (13.12.) auf `96`/Tag (19.12.) – Faktor **32×** |
+| **Ø CTR** | **8,46 %** | Für eine junge Launch-Domain sehr stark |
+| **Ø Position** | **21,3 → 9,3** | Deutlicher Sprung Richtung Seite 1 innerhalb einer Woche |
+| **Geräte** | Mobil: `16 Klicks / 182 Imp` (`Ø Pos. 7,05`) | Computer: `4 / 78` (`Pos. 19,15`) · Tablet: `3 / 12` (`Pos. 4,25`) |
+| **Länder** | Deutschland: `21 Klicks / 244 Imp` (~90 %) | Erste Impressionen aus CH, AT, FI, US, NL, RO, FR, SE, UA, VN |
+
+#### Wichtigste Beobachtungen (Suchanfragen & Seiten)
+
+* **Hauptkeyword auf Seite 1:** `west coast swing hannover` erreicht bereits **3 Klicks · 11 Imp · 27,3 % CTR · Position 8,55** (am 18.12. in der Stichprobe noch außerhalb der Top 10).
+* **Tool-Seiten ziehen an:** `/kalender/` (`1 Klick · 14 Imp`), `/bpm/` (`1 Klick · 4 Imp · Pos. 5,25`).
+* **Überregionale Events ranken schnell, aber noch 0 Klicks:** z. B. *Hamburg Christmas Swing* (`45 Imp · Pos. 7,1`), *German Open 2027* (`15 Imp · Pos. 5,4`), *Carnival Swing Köln*, *D-Town Swing Düsseldorf*, *Friendship Swing* (alle Pos. 4–10). Potenzieller Quick Win später: nutzwertigere Snippets/Titles (Termin, Ort, Preis & Kalender-Export).
+* **Bestätigung der Indexierungs-Diagnose:** Unter den Top-35 Seiten taucht nur `/en/` mit `2 Imp` (`0 Klicks`) auf – keine einzige `/en/events/…`-Seite erzeugt bisher nennenswerte Sichtbarkeit auf `wcs-hannover.de`.
+* **Schlussfolgerung:** Solange `sugarpush.dance` erst bei 3 indexierten Seiten steht, bleibt `wcs-hannover.de` SEO-seitig unverändert (Phase 3), um die bereits gewonnenen Festival- und Event-Rankings (Pos. 4–8) nicht zu verlieren.
 
 *West Coast Swing Hannover & Region  •  v3 SEO-Offensive  •  Aktualisiert am 21.12.2026*  

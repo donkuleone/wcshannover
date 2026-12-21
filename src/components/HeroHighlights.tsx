@@ -19,9 +19,9 @@ import {
   stepHighlightIndex,
 } from '../lib/heroHighlights.ts';
 import { getCurrentLocale, t } from '../lib/i18n.ts';
+import { buildProSlug, getProRadarUrl } from '../lib/pros.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
 import {
-  buildTrainerYoutubeSearchUrl,
   classifyTicketStatus,
   parseTrainerList,
 } from '../lib/travel.ts';
@@ -271,7 +271,7 @@ function DetailCard({
   const proFlag = isProEvent(ev) ? 'ja' : 'nein';
   const trainers = parseTrainerList(ev.trainer);
   const highlightText = String(ev.highlight || '').trim();
-  const hasEnrichmentInfo = Boolean(highlightText) || trainers.length > 0;
+  const hasEnrichmentInfo = Boolean(highlightText);
   const minLines = 3;
   const [localDescExpanded, setLocalDescExpanded] = useState(false);
   const descExpanded = controlledExpanded ?? localDescExpanded;
@@ -408,7 +408,7 @@ function DetailCard({
       <div class="shrink-0">
         <WhereWho ev={ev} stacked={big && !compact} />
       </div>
-      {big && trainers.length > 0 && !descExpanded && (
+      {big && trainers.length > 0 && (
         <p
           data-hero-trainers-preview="true"
           title={trainers.join(', ')}
@@ -417,7 +417,29 @@ function DetailCard({
           <span class="font-semibold text-wcsNavy-800 dark:text-slate-200">
             {ev.wsdc || isProEvent(ev) ? t('card.pros', locale) : t('card.trainers', locale)}
           </span>{' '}
-          {trainers.join(', ')}
+          {trainers.map((name, i) => {
+            const proUrl = getProRadarUrl(buildProSlug(name), locale);
+            const isExternal = proUrl.startsWith('http');
+            return (
+              <span key={name}>
+                {i > 0 && ', '}
+                <a
+                  href={proUrl}
+                  target={isExternal ? '_blank' : undefined}
+                  rel={isExternal ? 'noopener noreferrer' : undefined}
+                  title={
+                    locale === 'en'
+                      ? `All upcoming events with ${name} in Pro Radar`
+                      : `Alle kommenden Termine mit ${name} im Pro-Radar`
+                  }
+                  onClick={() => trackUmamiEvent('Pro-Radar (HeroHighlight)', { trainer: name })}
+                  class="hover:text-wcsPink-600 dark:hover:text-wcsPink-400 hover:underline transition-colors"
+                >
+                  {name}
+                </a>
+              </span>
+            );
+          })}
         </p>
       )}
       {big && ev.preis && (
@@ -467,28 +489,6 @@ function DetailCard({
                     {t('card.highlight', locale)}{' '}
                   </span>
                   <span>{highlightText}</span>
-                </div>
-              )}
-              {trainers.length > 0 && (
-                <div class="flex flex-wrap items-center gap-1" data-hero-trainers="true">
-                  <span class="font-bold text-wcsNavy-900 dark:text-white mr-0.5">
-                    {ev.wsdc || isProEvent(ev)
-                      ? t('card.pros', locale)
-                      : t('card.trainers', locale)}
-                  </span>
-                  {trainers.map((name) => (
-                    <a
-                      key={name}
-                      href={buildTrainerYoutubeSearchUrl(name)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      title={t('card.trainerYoutubeTitle', locale, { name })}
-                      onClick={() => trackUmamiEvent('Trainer-Video (YouTube)', { trainer: name })}
-                      class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 font-semibold text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
-                    >
-                      {name} <span aria-hidden="true">↗</span>
-                    </a>
-                  ))}
                 </div>
               )}
             </div>

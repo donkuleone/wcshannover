@@ -484,6 +484,7 @@ function applyBrandHtmlTransform(): Plugin {
         { deOld: '/kalender/', enOld: '/en/calendar/', deNew: '/de/kalender/', enNew: '/calendar/' },
         { deOld: '/karte/', enOld: '/en/map/', deNew: '/de/karte/', enNew: '/map/' },
         { deOld: '/wsdc/', enOld: '/en/wsdc/', deNew: '/de/wsdc/', enNew: '/wsdc/' },
+        { deOld: '/pros/', enOld: '/en/pros/', deNew: '/de/pros/', enNew: '/pros/' },
         { deOld: '/bpm/', enOld: '/en/bpm/', deNew: '/de/bpm/', enNew: '/bpm/' },
         { deOld: '/melden/', enOld: '/en/submit/', deNew: '/de/melden/', enNew: '/submit/' },
         { deOld: '/netzwerk/', enOld: '/en/network/', deNew: '/de/netzwerk/', enNew: '/network/' },
@@ -667,6 +668,12 @@ function relocateSugarPushLocaleRoutes(outDir: string): void {
       deTo: 'de/wsdc/index.html',
       enFrom: 'en/wsdc/index.html',
       enTo: 'wsdc/index.html',
+    },
+    {
+      deFrom: 'pros/index.html',
+      deTo: 'de/pros/index.html',
+      enFrom: 'en/pros/index.html',
+      enTo: 'pros/index.html',
     },
     {
       deFrom: 'bpm/index.html',

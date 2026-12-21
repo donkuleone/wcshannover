@@ -167,6 +167,11 @@ describe('i18n core & route mapping', () => {
     const xml = buildSitemapXml([], '2026-12-18');
     expect(xml).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"');
     for (const route of BILINGUAL_ROUTES) {
+      // Split-Indexing: /pros/ gehört kanonisch ausschließlich zu sugarpush.dance
+      if (route.key === 'pros') {
+        expect(xml).not.toContain(`<loc>https://www.wcs-hannover.de${route.de}</loc>`);
+        continue;
+      }
       expect(xml).toContain(`<loc>https://www.wcs-hannover.de${route.de}</loc>`);
       expect(xml).toContain(`<loc>https://www.wcs-hannover.de${route.en}</loc>`);
       expect(xml).toContain(

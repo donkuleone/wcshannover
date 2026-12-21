@@ -72,6 +72,11 @@ Details, Priorisierung & UX-Varianten: **[docs/backlog.md](./backlog.md)** und *
     * Durchsuchbare Übersichten kommender Workshops & Festivals pro Gast-Pro auf Basis des bestehenden D1-Feldes `trainer`.
 
 ---
+## Hinweise für künftige Teaser- & Feature-Videos
+
+* **Vorschaubild / Thumbnail Pflichtcheck:** Bei jeder künftigen Videogenerierung immer explizit prüfen, dass ein gutes, aussagekräftiges Vorschaubild (Poster/Thumbnail, z. B. `1280×720` als `.webp` für Web/R2 bzw. passendes Cover für Social Media) erzeugt und visuell kontrolliert wird — kein schwarzer, unscharfer oder zufälliger erster Frame.
+
+---
 ## Grundprinzip
 
 * **100 % kostenlos, werbefrei, datensparsam (kein Cookie-Banner, kein Tracking-Müll) und von der Community für die Community.**

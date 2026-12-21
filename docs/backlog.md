@@ -253,7 +253,7 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
 
 | Feature | Haupt-Effekt | Technischer Aufwand | Zero-Login | Status / Bezug |
 | :--- | :--- | :--- | :--- | :--- |
-| **1. „Mein WCS-Jahr“ + Share-Link** | Viralität unter Freund:innen | Gering–Mittel (rein Frontend) | Ja, 100 % | 🔄 In Arbeit (`feat/personal-watchlist`) |
+| **1. „Mein WCS-Jahr“ + Share-Link** | Viralität unter Freund:innen | Gering–Mittel (rein Frontend) | Ja, 100 % | ✅ Gemergt auf `main` (21.12.2026: inkl. WhatsApp-Teilen per Quellen-Umschalter im `WeekendDigestModal`) |
 | **2. Dynamische Filter-.ics-Abos (`webcal://`)** | Langfristige Bindung (Retention) | Gering (1 Cloudflare Function) | Ja, 100 % | Offen (neu) |
 | **3. Einbettbares Community-Widget (`/embed/`)** | Verbreitung (B2B2C) & Community Heroes | Gering (abgespeckte Listen-View) | Ja, 100 % | Offen (neu) |
 | **4. Pro- & Trainer-Radar (`/pros/`)** | Alleinstellungsmerkmal, SEO & Shares | Mittel (Normalisierung `trainer`-Feld) | Ja, 100 % | ✅ Live auf `sugarpush.dance/pros/` (Stand 21.12.2026: MVP + 160 statische DE/EN-Profilseiten + 23 kuratierte Profile + `wsdcDivision` + 35 WSDC-Lineups in D1 + AdminStats-Abdeckung) |

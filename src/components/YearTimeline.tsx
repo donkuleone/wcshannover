@@ -27,6 +27,8 @@ interface YearTimelineProps {
   onFocusOnMap?: (event: WcsEvent) => void;
   onHoverEvent?: (eventId: string | null) => void;
   onResetFilters?: () => void;
+  savedIdSet?: ReadonlySet<string>;
+  onToggleSaved?: (event: WcsEvent) => void;
   showRecurringToggle?: boolean;
   defaultIncludeRecurring?: boolean;
 }
@@ -106,6 +108,8 @@ export function YearTimeline({
   onFocusOnMap,
   onHoverEvent,
   onResetFilters,
+  savedIdSet,
+  onToggleSaved,
   showRecurringToggle = true,
   defaultIncludeRecurring = false,
 }: YearTimelineProps) {
@@ -742,6 +746,37 @@ export function YearTimeline({
 
                           {/* Rechter Block: Kompakte Aktionen */}
                           <div class="flex flex-wrap items-center gap-1.5 md:justify-end shrink-0 pl-0 md:pl-2">
+                            {onToggleSaved &&
+                              (() => {
+                                const isSaved = Boolean(savedIdSet?.has(sourceEvent.id));
+                                return (
+                                  <button
+                                    type="button"
+                                    onClick={() => onToggleSaved(sourceEvent)}
+                                    data-watchlist-toggle={sourceEvent.id}
+                                    aria-pressed={isSaved}
+                                    aria-label={
+                                      isSaved
+                                        ? `„${sourceEvent.titel}“ von der Merkliste entfernen`
+                                        : `„${sourceEvent.titel}“ zur Merkliste hinzufügen`
+                                    }
+                                    title={
+                                      isSaved ? 'Von Merkliste entfernen' : 'Zur Merkliste hinzufügen'
+                                    }
+                                    class={`event-watchlist-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-colors cursor-pointer ${
+                                      isSaved
+                                        ? 'bg-amber-500/15 dark:bg-amber-400/20 border-amber-500/50 text-amber-800 dark:text-amber-200'
+                                        : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-200 hover:border-amber-500 hover:text-amber-700 dark:hover:text-amber-300'
+                                    }`}
+                                  >
+                                    <span aria-hidden="true" class="leading-none">
+                                      {isSaved ? '★' : '☆'}
+                                    </span>
+                                    <span>{isSaved ? 'Gemerkt' : 'Merken'}</span>
+                                  </button>
+                                );
+                              })()}
+
                             {onFocusOnMap && (
                               <button
                                 type="button"

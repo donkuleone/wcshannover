@@ -49,6 +49,8 @@ interface EventCardProps {
   isHighlighted?: boolean;
   isOverlayWsdc?: boolean;
   isOverlayProWorkshop?: boolean;
+  isSaved?: boolean;
+  onToggleSaved?: (ev: WcsEvent) => void;
   onOpenCalendarMenu: (ev: WcsEvent, area: CalendarArea, anchorEl: HTMLElement) => void;
   onFocusOnMap?: (ev: WcsEvent) => void;
   onHoverEvent?: (eventId: string | null) => void;
@@ -473,6 +475,8 @@ export function EventCard({
   isHighlighted = false,
   isOverlayWsdc = false,
   isOverlayProWorkshop = false,
+  isSaved = false,
+  onToggleSaved,
   onOpenCalendarMenu,
   onFocusOnMap,
   onHoverEvent,
@@ -849,6 +853,30 @@ export function EventCard({
                 : t('common.share', locale)}
             </span>
           </button>
+          {onToggleSaved && (
+            <button
+              type="button"
+              onClick={() => onToggleSaved(canonicalEvent)}
+              data-watchlist-toggle={canonicalEvent.id}
+              aria-pressed={isSaved}
+              aria-label={
+                isSaved
+                  ? `„${canonicalEvent.titel}“ von der Merkliste entfernen`
+                  : `„${canonicalEvent.titel}“ zur Merkliste hinzufügen`
+              }
+              title={isSaved ? 'Von Merkliste entfernen' : 'Zur Merkliste hinzufügen'}
+              class={`event-watchlist-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
+                isSaved
+                  ? 'bg-amber-500/15 dark:bg-amber-400/20 border-amber-500/50 text-amber-800 dark:text-amber-200'
+                  : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-amber-500 hover:text-amber-700 dark:hover:text-amber-300'
+              }`}
+            >
+              <span aria-hidden="true" class="leading-none">
+                {isSaved ? '★' : '☆'}
+              </span>
+              <span>{isSaved ? 'Gemerkt' : 'Merken'}</span>
+            </button>
+          )}
         </div>
 
         {((!event.wsdc && links.quelle) || links.website || links.anmeldung) && (

@@ -57,7 +57,7 @@ Der aktuelle Quellcode auf Branch `main` (v2: Vite + Preact + TypeScript, siehe 
   3. Kontakt (`#contact-form`): `{ action: 'contact_message', name, email, subject, message }`
   4. E-Mail-Bericht (`scripts/send-sync-report.mjs` aus `.github/workflows/sync-events.yml` und `scripts/send-weekly-stats-report.mjs`): `POST https://sugarpush.dance/api/admin/report-email` mit `{ subject, text }` und `Authorization: Bearer $ADMIN_API_TOKEN` *(GitHub Repository Secret `ADMIN_API_TOKEN`; Versand per Resend an `NOTIFY_EMAIL_TO`; Texte aus `src/lib/reportMail.ts`; ohne Secret wird der Versand mit Hinweis übersprungen)*
   *(Absicherung: Alle Formulare erzwingen Feldlimits über `FORM_LIMITS` in `src/lib/forms.ts` – insbesondere max. 500 Zeichen inkl. Zeichenzähler für alle mehrzeiligen Textfelder `Kurzbeschreibung`, `Kurze Nachricht` und `Nachricht` – sowie ein Gesamtlimit je öffentlichem Formular-POST; serverseitig validiert `src/lib/d1Submit.ts` erneut inkl. Zeilenumbruch-/URL-Bereinigung.)*
-* **`localStorage`-Keys (nicht umbenennen):** `wcs-theme`, `wcs-geocode-cache-v1`
+* **`localStorage`-Keys (nicht umbenennen):** `wcs-theme`, `wcs-geocode-cache-v1`, `wcs-saved-events-v1` (Persönliche Merkliste / „Mein WCS-Jahr“)
 
 ---
 

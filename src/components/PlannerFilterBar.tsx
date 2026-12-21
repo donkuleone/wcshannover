@@ -19,6 +19,7 @@ import {
   type PlannerWsdcScope,
 } from '../lib/plannerFilter.ts';
 import type { WcsEvent } from '../lib/types.ts';
+import type { WatchlistViewMode } from '../lib/watchlist.ts';
 import { SearchableCityCombobox, type ComboboxOption } from './SearchableCityCombobox.tsx';
 
 interface PlannerFilterBarProps {
@@ -28,6 +29,9 @@ interface PlannerFilterBarProps {
   loading: boolean;
   onUpdateState: (patch: Partial<PlannerFilterState>) => void;
   onResetFilters: () => void;
+  watchlistMode?: WatchlistViewMode;
+  savedCount?: number;
+  onToggleWatchlist?: () => void;
 }
 
 const CATEGORY_BUTTONS: ReadonlyArray<{
@@ -107,6 +111,9 @@ export function PlannerFilterBar({
   loading,
   onUpdateState,
   onResetFilters,
+  watchlistMode = 'off',
+  savedCount = 0,
+  onToggleWatchlist,
 }: PlannerFilterBarProps) {
   const locale: Locale = getCurrentLocale();
   const [locating, setLocating] = useState(false);
@@ -163,12 +170,17 @@ export function PlannerFilterBar({
     );
   };
 
+  const isWatchlistActive = watchlistMode !== 'off';
   const noSourceActive =
-    state.regionalScope === 'off' && state.proScope === 'off' && state.wsdcScope === 'off';
+    !isWatchlistActive &&
+    state.regionalScope === 'off' &&
+    state.proScope === 'off' &&
+    state.wsdcScope === 'off';
   const isAllCategories = state.categories.length === 0;
   const isNoKurs = isNoKursCategories(state.categories);
 
   const hasActiveDeviation =
+    isWatchlistActive ||
     !arePlannerCategoriesEqual(state.categories, defaultState.categories) ||
     state.homeCity !== defaultState.homeCity ||
     state.regionalScope !== defaultState.regionalScope ||
@@ -199,7 +211,7 @@ export function PlannerFilterBar({
       id="planner-filter-bar"
       class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-4 sm:p-5 shadow-sm space-y-3.5"
     >
-      {/* Zeile 1: Kategorie-Mehrfachauswahl */}
+      {/* Zeile 1: Kategorie-Mehrfachauswahl + Merkliste-Toggle */}
       <div class="flex flex-wrap items-center gap-2">
         <span class="text-[11px] font-bold uppercase tracking-wide text-wcsNavy-500 dark:text-slate-400 mr-1">
           {t('filter.categories', locale)}
@@ -267,9 +279,33 @@ export function PlannerFilterBar({
             );
           })}
         </div>
-        <span class="text-[11px] text-wcsNavy-500 dark:text-slate-400 hidden sm:inline">
+        <span class="text-[11px] text-wcsNavy-500 dark:text-slate-400 hidden xl:inline">
           {locale === 'en' ? 'Multi-select supported' : 'Mehrfachauswahl möglich'}
         </span>
+        {onToggleWatchlist && (
+          <button
+            type="button"
+            id="planner-watchlist-toggle"
+            aria-pressed={isWatchlistActive}
+            onClick={onToggleWatchlist}
+            title="Nur gemerkte Events anzeigen (Mein WCS-Jahr)"
+            class={`sm:ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+              watchlistMode === 'shared'
+                ? 'bg-violet-600 text-white border-violet-600 shadow-xs'
+                : watchlistMode === 'mine'
+                  ? 'bg-amber-500 text-white border-amber-500 shadow-xs'
+                  : savedCount > 0
+                    ? 'bg-amber-500/12 dark:bg-amber-400/15 text-amber-900 dark:text-amber-200 border-amber-500/40 hover:border-amber-500'
+                    : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-700 dark:text-slate-300 border-wcsNavy-200 dark:border-slate-700 hover:border-amber-500'
+            }`}
+          >
+            <span aria-hidden="true">{isWatchlistActive || savedCount > 0 ? '★' : '☆'}</span>
+            <span>{watchlistMode === 'shared' ? 'Geteilte Merkliste' : 'Merkliste'}</span>
+            {watchlistMode !== 'shared' && savedCount > 0 && (
+              <span class="text-[10px] opacity-85">({savedCount})</span>
+            )}
+          </button>
+        )}
       </div>
 
       {/* Zeile 2: Quellen-Schalter (Regional inkl. Standort · Pro-Events · WSDC) */}

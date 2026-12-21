@@ -306,6 +306,76 @@ export function buildCalendarFeedIcs(
 }
 
 /**
+ * Erzeugt eine vollständige, RFC-5545-konforme .ics-Datei für eine beliebige Auswahl
+ * von Events (z. B. die persönliche Merkliste / „Mein WCS-Jahr“).
+ */
+export function buildMultiEventIcsContent(
+  events: readonly WcsEvent[],
+  options?: {
+    calendarName?: string;
+    description?: string;
+    now?: Date;
+  },
+): { content: string; exportedCount: number; skippedCount: number } {
+  const now = options?.now ?? new Date();
+  const stamp = formatUtcStamp(now);
+  const calendarName = options?.calendarName || 'Mein WCS-Jahr (wcs-hannover.de)';
+  const description =
+    options?.description || 'Persönliche Merkliste von West Coast Swing Hannover & Region.';
+
+  const schedulable = events.filter((ev) => isSchedulableForCalendarFeed(ev));
+  const skippedCount = Math.max(0, events.length - schedulable.length);
+
+  const lines: string[] = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//WCS Hannover & Region//Veranstaltungskalender//DE',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    `NAME:${escapeIcsText(calendarName)}`,
+    `X-WR-CALNAME:${escapeIcsText(calendarName)}`,
+    `X-WR-CALDESC:${escapeIcsText(description)}`,
+    'X-WR-TIMEZONE:Europe/Berlin',
+    ...EUROPE_BERLIN_VTIMEZONE,
+  ];
+
+  for (const ev of schedulable) {
+    lines.push(...buildVEventLines(ev, stamp, now));
+  }
+
+  lines.push('END:VCALENDAR');
+  return {
+    content: `${lines.map((line) => foldIcsLine(line)).join('\r\n')}\r\n`,
+    exportedCount: schedulable.length,
+    skippedCount,
+  };
+}
+
+/**
+ * Löst im Browser den Download einer Sammel-.ics-Datei für mehrere Events aus.
+ */
+export function downloadMultiEventIcs(
+  events: readonly WcsEvent[],
+  filename = 'mein-wcs-jahr.ics',
+  options?: { calendarName?: string; description?: string },
+): { exportedCount: number; skippedCount: number } {
+  const { content, exportedCount, skippedCount } = buildMultiEventIcsContent(events, options);
+  if (exportedCount === 0 || typeof document === 'undefined') {
+    return { exportedCount, skippedCount };
+  }
+  const blob = new Blob([content], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return { exportedCount, skippedCount };
+}
+
+/**
  * Erzeugt alle konfigurierten Kalender-Feeds als Map (Dateiname -> .ics-Inhalt + Anzahl).
  */
 export function buildAllCalendarFeeds(

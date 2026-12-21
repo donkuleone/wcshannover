@@ -12,10 +12,16 @@ import {
   type DigestMode,
 } from '../lib/weekendDigest.ts';
 
+export type DigestSource = 'filter' | 'watchlist';
+
 interface WeekendDigestModalProps {
   open: boolean;
   onClose: () => void;
   events: readonly WcsEvent[];
+  /** Optional saved/watchlist events to enable the "★ Favoriten" source switch. */
+  watchlistEvents?: readonly WcsEvent[];
+  /** Preferred source when opening the modal. Defaults to 'filter'. */
+  defaultSource?: DigestSource;
   /** Currently selected city key (e.g. 'hannover', 'berlin', or 'all'). */
   city?: string;
   /** Optional human-readable area label for the digest header. */
@@ -29,7 +35,9 @@ const MODE_OPTIONS: ReadonlyArray<{
   labelDe: string;
   labelEn: string;
   id: string;
+  watchlistOnly?: boolean;
 }> = [
+  { key: 'all', labelDe: 'Alle', labelEn: 'All', id: 'digest-mode-all', watchlistOnly: true },
   { key: 'weekend', labelDe: 'WE', labelEn: 'WE', id: 'digest-mode-weekend' },
   { key: 'next7days', labelDe: '7 T.', labelEn: '7d', id: 'digest-mode-next7days' },
   { key: 'next14days', labelDe: '14 T.', labelEn: '14d', id: 'digest-mode-next14days' },
@@ -40,17 +48,36 @@ export function WeekendDigestModal({
   open,
   onClose,
   events,
+  watchlistEvents = [],
+  defaultSource = 'filter',
   city,
   areaLabel,
   filterSummary,
 }: WeekendDigestModalProps) {
   const locale = getCurrentLocale();
   const isEn = locale === 'en';
-  const [mode, setMode] = useState<DigestMode>('next7days');
+  const hasWatchlist = watchlistEvents.length > 0;
+  const resolveInitialSource = (): DigestSource =>
+    defaultSource === 'watchlist' && hasWatchlist ? 'watchlist' : 'filter';
+  const [source, setSource] = useState<DigestSource>(resolveInitialSource);
+  const [mode, setMode] = useState<DigestMode>(() =>
+    resolveInitialSource() === 'watchlist' ? 'all' : 'next7days',
+  );
   const [includeEventLinks, setIncludeEventLinks] = useState(false);
+  const [includeIntroLine, setIncludeIntroLine] = useState(true);
   const [customText, setCustomText] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [canNativeShare, setCanNativeShare] = useState(false);
+
+  // Sync source & sensible default timeframe whenever the modal opens
+  useEffect(() => {
+    if (!open) return;
+    const nextSource = resolveInitialSource();
+    setSource(nextSource);
+    setMode(nextSource === 'watchlist' ? 'all' : 'next7days');
+    setCustomText(null);
+    setCopied(false);
+  }, [open, defaultSource, hasWatchlist]);
 
   useEffect(() => {
     setCanNativeShare(typeof navigator !== 'undefined' && typeof navigator.share === 'function');
@@ -65,27 +92,39 @@ export function WeekendDigestModal({
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [open, onClose]);
 
+  const isWatchlistSource = source === 'watchlist' && hasWatchlist;
+  const activeEvents = isWatchlistSource ? watchlistEvents : events;
   const maxItems = getDigestMaxItems(mode);
   const digestWindow = useMemo(() => resolveDigestWindow(new Date(), mode), [mode, open]);
 
   const selection = useMemo(
     () =>
-      selectDigestEvents(events, digestWindow, {
+      selectDigestEvents(activeEvents, digestWindow, {
         maxItems,
         locale,
         brand: ACTIVE_BRAND,
       }),
-    [events, digestWindow, maxItems, locale],
+    [activeEvents, digestWindow, maxItems, locale],
   );
 
   const footerUrl = useMemo(
     () =>
-      buildDigestFooterUrl(ACTIVE_BRAND, locale, {
-        city,
-        currentUrl: typeof window !== 'undefined' ? window.location.href : undefined,
-      }),
-    [city, locale, open],
+      isWatchlistSource
+        ? buildDigestFooterUrl(ACTIVE_BRAND, locale, {
+            savedIds: watchlistEvents.map((ev) => ev.id),
+          })
+        : buildDigestFooterUrl(ACTIVE_BRAND, locale, {
+            city,
+            currentUrl: typeof window !== 'undefined' ? window.location.href : undefined,
+          }),
+    [isWatchlistSource, watchlistEvents, city, locale, open],
   );
+
+  const introLine = isWatchlistSource && includeIntroLine
+    ? isEn
+      ? 'Hey! Here are the WCS events I saved – wanna join? ✨'
+      : 'Hey! Das sind meine vorgemerkten WCS-Termine – wer ist dabei? ✨'
+    : undefined;
 
   const generatedText = useMemo(
     () =>
@@ -95,8 +134,10 @@ export function WeekendDigestModal({
         footerUrl,
         areaLabel,
         includeEventLinks,
+        isWatchlist: isWatchlistSource,
+        introLine,
       }),
-    [selection, locale, footerUrl, areaLabel, includeEventLinks],
+    [selection, locale, footerUrl, areaLabel, includeEventLinks, isWatchlistSource, introLine],
   );
 
   const displayText = customText ?? generatedText;
@@ -105,9 +146,15 @@ export function WeekendDigestModal({
   useEffect(() => {
     setCustomText(null);
     setCopied(false);
-  }, [mode, includeEventLinks, open]);
+  }, [source, mode, includeEventLinks, includeIntroLine, open]);
 
   if (!open) return null;
+
+  const handleSourceChange = (next: DigestSource) => {
+    if (next === source) return;
+    setSource(next);
+    setMode(next === 'watchlist' ? 'all' : mode === 'all' ? 'next7days' : mode);
+  };
 
   const handleCopy = async () => {
     if (!displayText.trim()) return;
@@ -116,6 +163,7 @@ export function WeekendDigestModal({
       setCopied(true);
       trackUmamiEvent('WhatsApp-Digest kopiert', {
         brand: ACTIVE_BRAND.id,
+        source: isWatchlistSource ? 'watchlist' : 'filter',
         mode,
         count: selection.shownCount,
         method: 'clipboard',
@@ -132,6 +180,7 @@ export function WeekendDigestModal({
       await navigator.share({ text: displayText });
       trackUmamiEvent('WhatsApp-Digest kopiert', {
         brand: ACTIVE_BRAND.id,
+        source: isWatchlistSource ? 'watchlist' : 'filter',
         mode,
         count: selection.shownCount,
         method: 'share',
@@ -173,13 +222,17 @@ export function WeekendDigestModal({
               <span>{isEn ? 'Message for WhatsApp' : 'Nachricht für WhatsApp'}</span>
             </h3>
             <p class="text-xs text-wcsNavy-500 dark:text-slate-400 mt-0.5">
-              {filterSummary
+              {isWatchlistSource
                 ? isEn
-                  ? `Based on active page filter (${filterSummary})`
-                  : `Basis: Aktueller Seitenfilter (${filterSummary})`
-                : isEn
-                  ? 'Based on your active page filter.'
-                  : 'Basis: Deine aktuell gefilterte Ergebnisliste.'}
+                  ? `Based on your saved favorites (${watchlistEvents.length})`
+                  : `Basis: Meine Favoriten (${watchlistEvents.length})`
+                : filterSummary
+                  ? isEn
+                    ? `Based on active page filter (${filterSummary})`
+                    : `Basis: Aktueller Seitenfilter (${filterSummary})`
+                  : isEn
+                    ? 'Based on your active page filter.'
+                    : 'Basis: Deine aktuell gefilterte Ergebnisliste.'}
             </p>
           </div>
           <button
@@ -194,10 +247,48 @@ export function WeekendDigestModal({
 
         {/* Body */}
         <div class="p-5 space-y-4 overflow-y-auto">
+          {/* Lightweight source switch when user has saved favorites */}
+          {hasWatchlist && (
+            <div
+              class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-xs"
+              role="group"
+              aria-label={isEn ? 'Choose event source' : 'Quelle wählen'}
+            >
+              <button
+                type="button"
+                id="digest-source-filter"
+                aria-pressed={!isWatchlistSource}
+                onClick={() => handleSourceChange('filter')}
+                class={`px-2.5 py-1.5 rounded-lg font-bold transition-colors cursor-pointer ${
+                  !isWatchlistSource
+                    ? 'bg-emerald-600 text-white shadow-xs'
+                    : 'text-wcsNavy-700 dark:text-slate-300 hover:text-wcsNavy-950 dark:hover:text-white'
+                }`}
+              >
+                {isEn ? 'Current filter' : 'Aktueller Filter'}
+              </button>
+              <button
+                type="button"
+                id="digest-source-watchlist"
+                aria-pressed={isWatchlistSource}
+                onClick={() => handleSourceChange('watchlist')}
+                class={`px-2.5 py-1.5 rounded-lg font-bold transition-colors cursor-pointer ${
+                  isWatchlistSource
+                    ? 'bg-amber-500 text-wcsNavy-950 shadow-xs'
+                    : 'text-wcsNavy-700 dark:text-slate-300 hover:text-wcsNavy-950 dark:hover:text-white'
+                }`}
+              >
+                {isEn
+                  ? `★ Favorites (${watchlistEvents.length})`
+                  : `★ Favoriten (${watchlistEvents.length})`}
+              </button>
+            </div>
+          )}
+
           {/* Compact 1-line period pills + dynamic limit count */}
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="inline-flex p-1 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-xs gap-0.5">
-              {MODE_OPTIONS.map((opt) => (
+              {MODE_OPTIONS.filter((opt) => !opt.watchlistOnly || isWatchlistSource).map((opt) => (
                 <button
                   key={opt.key}
                   type="button"
@@ -222,7 +313,7 @@ export function WeekendDigestModal({
             </span>
           </div>
 
-          {/* Formatting option (not a duplicate category filter) */}
+          {/* Formatting options */}
           <div class="flex flex-wrap gap-x-5 gap-y-2 text-xs text-wcsNavy-800 dark:text-slate-200">
             <label class="inline-flex items-center gap-2 cursor-pointer select-none">
               <input
@@ -234,6 +325,22 @@ export function WeekendDigestModal({
               />
               <span>{isEn ? 'Individual links per event' : 'Einzel-Links je Event'}</span>
             </label>
+            {isWatchlistSource && (
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  id="digest-opt-intro"
+                  checked={includeIntroLine}
+                  onChange={(e) => setIncludeIntroLine((e.target as HTMLInputElement).checked)}
+                  class="accent-emerald-600 rounded"
+                />
+                <span>
+                  {isEn
+                    ? 'Short invite line on top ("Wanna join?")'
+                    : 'Kurze Einladung oben („Wer ist dabei?“)'}
+                </span>
+              </label>
+            )}
           </div>
 
           {isEmpty ? (

@@ -14,6 +14,10 @@ Ziel ist ein leichtgewichtiges, 100 % clientseitiges Feature, mit dem Tänzer:in
   * Teilen-/Export-Aktionen (`WhatsApp-Text`, `Kalender abonnieren`, `Filter-Link kopieren`) kompakt **direkt zwischen Hinweisbox und Filter** gebündelt (mobil einzeilig scrollbar); neben der Überschrift bleibt nur der Verzeichnis-Link (*Anbieter & Konditionen* bzw. *Pro- & Trainer-Radar*).
   * Doppelten Kategoriefilter (`Nur Socials & Partys`) entfernt → **Single Source of Truth** ist der aktive Seitenfilter; stattdessen zeigt der Modal-Header eine ruhige 1-Zeilen-Kontextanzeige (*„Basis: Aktueller Seitenfilter (Ohne Kurse)“*).
   * Kompakte 1-Zeilen-Pills **`WE | 7 T. | 14 T. | 30 T.`** (EN: **`WE | 7d | 14d | 30d`**) mit dynamischem Event-Limit (`12 / 12 / 18 / 25`).
+* **Umgesetzt (v2.1 – Favoriten-Integration, 21.12.2026):**
+  * `feat/personal-watchlist` auf `main` gemergt (`localStorage`-Merkliste `wcs-saved-events-v1`, `?saved=id1,id2,...`-Share-Link, `WatchlistToolbar`).
+  * **Quellen-Umschalter** im `WeekendDigestModal` (`Aktueller Filter` vs. `★ Favoriten (n)`, nur sichtbar wenn Favoriten gespeichert sind), neuer Zeitraum-Modus **`Alle`** (Standard bei Favoriten, Limit `40`), optionale 1-Zeilen-Einladung (*„Hey! Das sind meine vorgemerkten WCS-Termine – wer ist dabei? ✨“*) sowie Footer-Link direkt als `?saved=...`-Share-URL.
+  * Zusätzlicher **`WhatsApp`**-Button direkt in der `WatchlistToolbar` (`App.tsx` & `PlannerPage.tsx`), Umami-Event `WhatsApp-Digest kopiert` um `source: 'filter' | 'watchlist'` ergänzt.
 
 ---
 

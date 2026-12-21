@@ -5,13 +5,14 @@ import { getCityLandingPath } from './landingPages.ts';
 import { getEventDetailUrl } from './seo.ts';
 import type { WcsEvent } from './types.ts';
 
-export type DigestMode = 'weekend' | 'next7days' | 'next14days' | 'next30days';
+export type DigestMode = 'weekend' | 'next7days' | 'next14days' | 'next30days' | 'all';
 
 export const DIGEST_MAX_ITEMS: Record<DigestMode, number> = {
   weekend: 12,
   next7days: 12,
   next14days: 18,
   next30days: 25,
+  all: 40,
 };
 
 export function getDigestMaxItems(mode: DigestMode): number {
@@ -68,6 +69,10 @@ export interface FormatDigestMeta {
   /** Area label shown in the header, e.g. "Hannover & Region" or "Berlin & Area". */
   areaLabel?: string;
   includeEventLinks?: boolean;
+  /** Formats the message as a personal shared watchlist ("Mein WCS-Plan"). */
+  isWatchlist?: boolean;
+  /** Optional short invite line prepended above the heading. */
+  introLine?: string;
 }
 
 const DEFAULT_MAX_ITEMS = 12;
@@ -132,6 +137,14 @@ function addDaysLocal(date: Date, days: number): Date {
 export function resolveDigestWindow(now: Date, mode: DigestMode): DigestWindow {
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const startIso = toLocalIsoDate(today);
+
+  if (mode === 'all') {
+    return {
+      mode,
+      startIso,
+      endIso: '9999-12-31',
+    };
+  }
 
   if (mode === 'next7days' || mode === 'next14days' || mode === 'next30days') {
     const days = mode === 'next7days' ? 7 : mode === 'next14days' ? 14 : 30;
@@ -273,12 +286,29 @@ export function selectDigestEvents(
     brand = ACTIVE_BRAND,
   } = options;
 
-  const days = enumerateIsoDates(window.startIso, window.endIso);
+  const days = window.mode === 'all' ? [] : enumerateIsoDates(window.startIso, window.endIso);
   const candidates: DigestEventEntry[] = [];
 
   for (const ev of events) {
     if (ev.status !== 'aktiv' && ev.status !== 'manuell') continue;
     if (partiesOnly && ev.kategorie !== 'party') continue;
+
+    if (window.mode === 'all') {
+      const effectiveEnd = ev.endDatum || ev.datum;
+      if (!ev.wiederholung && effectiveEnd && effectiveEnd < window.startIso) continue;
+      const occurrenceIso =
+        ev.datum && ev.datum >= window.startIso ? ev.datum : window.startIso;
+      candidates.push({
+        event: ev,
+        occurrenceIso,
+        spanLabel: buildMultiDaySpanLabel(ev, locale),
+        timeLabel: extractStartTime(ev.uhrzeit),
+        placeLabel: formatPlaceLabel(ev),
+        tag: resolveCompactTag(ev, locale),
+        eventUrl: resolveEventUrl(ev, locale, brand),
+      });
+      continue;
+    }
 
     // For recurring events, pick each occurrence in the window; for single/multi-day, pick ONLY the first occurrence in the window
     if (ev.wiederholung) {
@@ -359,9 +389,18 @@ export function selectDigestEvents(
 export function buildDigestFooterUrl(
   brand: BrandConfig,
   locale: Locale,
-  options: { city?: string; currentUrl?: string } = {},
+  options: { city?: string; currentUrl?: string; savedIds?: readonly string[] } = {},
 ): string {
   const base = brand.canonicalUrl.replace(/\/$/, '');
+  if (options.savedIds && options.savedIds.length > 0) {
+    const plannerPath = brand.id === 'sugarpush' && locale === 'de' ? '/de/planer/' : '/planer/';
+    const uniqueIds = Array.from(
+      new Set(options.savedIds.map((id) => id.trim()).filter(Boolean)),
+    ).slice(0, 120);
+    if (uniqueIds.length > 0) {
+      return `${base}${plannerPath}?saved=${uniqueIds.map(encodeURIComponent).join(',')}`;
+    }
+  }
   const city = (options.city || '').trim().toLowerCase();
   if (city && city !== 'all') {
     return `${base}${getCityLandingPath(city, locale, brand)}`;
@@ -381,7 +420,14 @@ export function buildDigestFooterUrl(
 export function formatWhatsAppDigest(selection: DigestSelection, meta: FormatDigestMeta): string {
   if (selection.shownCount === 0) return '';
 
-  const { locale, brand = ACTIVE_BRAND, footerUrl, includeEventLinks = false } = meta;
+  const {
+    locale,
+    brand = ACTIVE_BRAND,
+    footerUrl,
+    includeEventLinks = false,
+    isWatchlist = false,
+    introLine,
+  } = meta;
   const defaultArea =
     brand.id === 'sugarpush'
       ? locale === 'en'
@@ -393,8 +439,12 @@ export function formatWhatsAppDigest(selection: DigestSelection, meta: FormatDig
   const area = (meta.areaLabel || '').trim() || defaultArea;
   const rangeLabel = formatWindowRangeLabel(selection.window, locale);
 
-  const title =
-    selection.window.mode === 'weekend'
+  const count = selection.totalCount;
+  const title = isWatchlist
+    ? locale === 'en'
+      ? `⭐ *My WCS Plan* (${count} event${count === 1 ? '' : 's'})`
+      : `⭐ *Mein WCS-Plan* (${count} Termin${count === 1 ? '' : 'e'})`
+    : selection.window.mode === 'weekend'
       ? locale === 'en'
         ? `🕺 *WCS Weekend – ${area}* (${rangeLabel})`
         : `🕺 *WCS Wochenende – ${area}* (${rangeLabel})`
@@ -406,11 +456,20 @@ export function formatWhatsAppDigest(selection: DigestSelection, meta: FormatDig
           ? locale === 'en'
             ? `🕺 *WCS Next 30 Days – ${area}* (${rangeLabel})`
             : `🕺 *WCS in den nächsten 30 Tagen – ${area}* (${rangeLabel})`
-          : locale === 'en'
-            ? `🕺 *WCS Next 7 Days – ${area}* (${rangeLabel})`
-            : `🕺 *WCS in den nächsten 7 Tagen – ${area}* (${rangeLabel})`;
+          : selection.window.mode === 'all'
+            ? locale === 'en'
+              ? `🕺 *Upcoming WCS Events – ${area}*`
+              : `🕺 *Kommende WCS-Termine – ${area}*`
+            : locale === 'en'
+              ? `🕺 *WCS Next 7 Days – ${area}* (${rangeLabel})`
+              : `🕺 *WCS in den nächsten 7 Tagen – ${area}* (${rangeLabel})`;
 
-  const lines: string[] = [title, ''];
+  const lines: string[] = [];
+  const trimmedIntro = (introLine || '').trim();
+  if (trimmedIntro) {
+    lines.push(trimmedIntro, '');
+  }
+  lines.push(title, '');
 
   for (const group of selection.groups) {
     lines.push(`*${group.heading}*`);
@@ -437,9 +496,13 @@ export function formatWhatsAppDigest(selection: DigestSelection, meta: FormatDig
   }
 
   lines.push(
-    locale === 'en'
-      ? '📍 Full details, map & calendar export:'
-      : '📍 Alle Details, Karte & Kalender-Export:',
+    isWatchlist
+      ? locale === 'en'
+        ? '📌 Open plan, copy to yours & export .ics:'
+        : '📌 Plan öffnen, übernehmen & als .ics exportieren:'
+      : locale === 'en'
+        ? '📍 Full details, map & calendar export:'
+        : '📍 Alle Details, Karte & Kalender-Export:',
   );
   lines.push(footerUrl);
 

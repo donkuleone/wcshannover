@@ -17,6 +17,7 @@ import { MonthCalendar } from './components/MonthCalendar.tsx';
 import { PlannerFilterBar } from './components/PlannerFilterBar.tsx';
 import { SubmitEventModal } from './components/SubmitEventModal.tsx';
 import { TeaserVideoBanner, TeaserVideoModal } from './components/TeaserVideoModal.tsx';
+import { WatchlistToolbar } from './components/WatchlistToolbar.tsx';
 import { WeekendDigestModal } from './components/WeekendDigestModal.tsx';
 import { WhatsAppModal } from './components/WhatsAppModal.tsx';
 import { YearTimeline } from './components/YearTimeline.tsx';
@@ -25,7 +26,7 @@ import { ACTIVE_BRAND } from './lib/config.ts';
 import { formatDigestFilterSummary } from './lib/weekendDigest.ts';
 import { loadEventsPayloadWithFallback } from './lib/d1Client.ts';
 import { formatDateDe } from './lib/events.ts';
-import { expandBoundedCoursesForList, isOverregionalProEvent } from './lib/filter.ts';
+import { expandBoundedCoursesForList, isOverregionalProEvent, isProEvent } from './lib/filter.ts';
 import { normalizeKey } from './lib/geo.ts';
 import { getBcp47Locale, getCurrentLocale, getLocalizedRoute, t } from './lib/i18n.ts';
 import {
@@ -46,6 +47,12 @@ import { getWsdcRegionForEvent } from './lib/share.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from './lib/theme.ts';
 import type { EventsPayload, WcsEvent } from './lib/types.ts';
 import { readFocusedEventIdFromHash } from './lib/urlState.ts';
+import { useWatchlist } from './lib/useWatchlist.ts';
+import {
+  readSavedParamFromSearch,
+  resolveWatchlistEvents,
+  type WatchlistViewMode,
+} from './lib/watchlist.ts';
 
 type MobileView = 'list' | 'timeline' | 'calendar' | 'map';
 type ListViewMode = 'list' | 'timeline';
@@ -56,6 +63,17 @@ export function App() {
   const [payload, setPayload] = useState<EventsPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+
+  const watchlist = useWatchlist();
+  const initialSaved = useMemo(
+    () =>
+      typeof window !== 'undefined'
+        ? readSavedParamFromSearch(window.location.search)
+        : { mode: 'off' as WatchlistViewMode, sharedIds: [] as string[] },
+    [],
+  );
+  const [watchlistMode, setWatchlistMode] = useState<WatchlistViewMode>(initialSaved.mode);
+  const [sharedWatchlistIds, setSharedWatchlistIds] = useState<string[]>(initialSaved.sharedIds);
 
   const [filterState, setFilterState] = useState<PlannerFilterState>(() =>
     typeof window !== 'undefined'
@@ -87,6 +105,7 @@ export function App() {
   const [bpmModalOpen, setBpmModalOpen] = useState(false);
   const [subscribeModalOpen, setSubscribeModalOpen] = useState(false);
   const [digestModalOpen, setDigestModalOpen] = useState(false);
+  const [digestDefaultSource, setDigestDefaultSource] = useState<'filter' | 'watchlist'>('filter');
   const [teaserVideoModalOpen, setTeaserVideoModalOpen] = useState(false);
 
   useEffect(() => {
@@ -104,13 +123,20 @@ export function App() {
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const qs = buildPlannerFilterSearch(filterState, DEFAULT_PLANNER_FILTER);
-    const nextUrl = `${window.location.pathname}${qs}${window.location.hash}`;
+    const filterQs = buildPlannerFilterSearch(filterState, DEFAULT_PLANNER_FILTER);
+    const params = new URLSearchParams(filterQs.startsWith('?') ? filterQs.slice(1) : filterQs);
+    if (watchlistMode === 'shared' && sharedWatchlistIds.length > 0) {
+      params.set('saved', sharedWatchlistIds.join(','));
+    } else if (watchlistMode === 'mine') {
+      params.set('saved', 'mine');
+    }
+    const qs = params.toString();
+    const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`;
     const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
     if (nextUrl !== currentUrl) {
       window.history.replaceState(null, '', nextUrl);
     }
-  }, [filterState]);
+  }, [filterState, watchlistMode, sharedWatchlistIds]);
 
   useEffect(() => {
     let active = true;
@@ -134,19 +160,46 @@ export function App() {
 
   const events = payload?.events ?? [];
 
+  const ownWatchlist = useMemo(
+    () => resolveWatchlistEvents(events, watchlist.savedIds),
+    [events, watchlist.savedIds],
+  );
+
+  const activeWatchlist = useMemo(() => {
+    if (watchlistMode === 'shared') {
+      return resolveWatchlistEvents(events, sharedWatchlistIds);
+    }
+    if (watchlistMode === 'mine') {
+      return ownWatchlist;
+    }
+    return { events: [] as WcsEvent[], missingCount: 0 };
+  }, [watchlistMode, events, sharedWatchlistIds, ownWatchlist]);
+
+  const effectiveBaseEvents = watchlistMode !== 'off' ? activeWatchlist.events : events;
+  const effectiveFilterState = useMemo<PlannerFilterState>(
+    () =>
+      watchlistMode !== 'off'
+        ? { ...filterState, regionalScope: 'all', proScope: 'de', wsdcScope: 'eu' }
+        : filterState,
+    [watchlistMode, filterState],
+  );
+
   const homeCoords = useMemo(
     () => resolveHomeCityCoords(filterState.homeCity, events),
     [filterState.homeCity, events],
   );
 
   const sourceEvents = useMemo(
-    () => events.filter((ev) => eventMatchesPlannerSources(ev, filterState, homeCoords)),
-    [events, filterState, homeCoords],
+    () =>
+      effectiveBaseEvents.filter((ev) =>
+        eventMatchesPlannerSources(ev, effectiveFilterState, homeCoords),
+      ),
+    [effectiveBaseEvents, effectiveFilterState, homeCoords],
   );
 
   const filteredEvents = useMemo(
-    () => filterPlannerEvents(events, filterState, { ignoreDate: false }),
-    [events, filterState],
+    () => filterPlannerEvents(effectiveBaseEvents, effectiveFilterState, { ignoreDate: false }),
+    [effectiveBaseEvents, effectiveFilterState],
   );
 
   const displayFilteredEvents = useMemo(
@@ -163,30 +216,30 @@ export function App() {
   );
 
   const calendarEvents = useMemo(
-    () => filterPlannerEvents(events, filterState, { ignoreDate: true }),
-    [events, filterState],
+    () => filterPlannerEvents(effectiveBaseEvents, effectiveFilterState, { ignoreDate: true }),
+    [effectiveBaseEvents, effectiveFilterState],
   );
 
   const legacyMapFilterState = useMemo(
-    () => toLegacyMapFilterState(filterState),
-    [filterState],
+    () => toLegacyMapFilterState(effectiveFilterState),
+    [effectiveFilterState],
   );
 
   useEffect(() => {
     if (loading) return;
     if (filterState.city !== 'all') {
-      const availableCities = getPlannerCityOptions(events, filterState);
+      const availableCities = getPlannerCityOptions(effectiveBaseEvents, effectiveFilterState);
       if (!availableCities.some((c) => c.key === filterState.city)) {
         setFilterState((prev) => (prev.city === 'all' ? prev : { ...prev, city: 'all' }));
       }
     }
     if (filterState.club !== 'all') {
-      const availableClubs = getPlannerClubOptions(events, filterState);
+      const availableClubs = getPlannerClubOptions(effectiveBaseEvents, effectiveFilterState);
       if (!availableClubs.includes(filterState.club)) {
         setFilterState((prev) => (prev.club === 'all' ? prev : { ...prev, club: 'all' }));
       }
     }
-  }, [loading, events, filterState]);
+  }, [loading, effectiveBaseEvents, effectiveFilterState, filterState.city, filterState.club]);
 
   const handledFocusIdRef = useRef<string | null>(null);
   const scrolledFocusIdRef = useRef<string | null>(null);
@@ -281,6 +334,50 @@ export function App() {
   const resetFilters = useCallback(() => {
     setFilterState({ ...DEFAULT_PLANNER_FILTER });
     setFocusedEventId(null);
+    setWatchlistMode('off');
+    setSharedWatchlistIds([]);
+  }, []);
+
+  const handleToggleWatchlistMode = useCallback(() => {
+    setWatchlistMode((prev) => {
+      const next: WatchlistViewMode = prev === 'off' ? 'mine' : 'off';
+      if (next === 'off') {
+        setSharedWatchlistIds([]);
+      }
+      trackUmamiEvent('Merkliste: Ansicht', {
+        modus: next,
+        anzahl: ownWatchlist.events.length,
+      });
+      return next;
+    });
+  }, [ownWatchlist.events.length]);
+
+  const handleToggleSavedEvent = useCallback(
+    (ev: WcsEvent, bereich: 'Liste' | 'Timeline') => {
+      const added = watchlist.toggleSaved(ev.id);
+      trackUmamiEvent('Merkliste: Event', {
+        aktion: added ? 'hinzufuegen' : 'entfernen',
+        bereich,
+        wsdc: ev.wsdc ? 'ja' : 'nein',
+        pro: isProEvent(ev) ? 'ja' : 'nein',
+      });
+    },
+    [watchlist],
+  );
+
+  const handleImportShared = useCallback(() => {
+    const validIds = activeWatchlist.events.map((ev) => ev.id);
+    return watchlist.mergeSaved(validIds);
+  }, [activeWatchlist.events, watchlist]);
+
+  const handleSwitchToMine = useCallback(() => {
+    setSharedWatchlistIds([]);
+    setWatchlistMode('mine');
+  }, []);
+
+  const handleExitWatchlist = useCallback(() => {
+    setSharedWatchlistIds([]);
+    setWatchlistMode('off');
   }, []);
 
   const handleCopyShareUrl = async () => {
@@ -559,6 +656,7 @@ export function App() {
               id="open-whatsapp-digest-btn"
               onClick={() => {
                 trackUmamiEvent('WhatsApp-Digest öffnen', { position: 'Filter-Aktionsleiste' });
+                setDigestDefaultSource('filter');
                 setDigestModalOpen(true);
               }}
               class="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-600/10 dark:bg-emerald-500/15 border border-emerald-500/40 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 transition-colors cursor-pointer"
@@ -592,12 +690,37 @@ export function App() {
           </div>
 
           <PlannerFilterBar
-            events={events}
-            state={filterState}
+            events={effectiveBaseEvents}
+            state={effectiveFilterState}
             defaultState={DEFAULT_PLANNER_FILTER}
             loading={loading}
             onUpdateState={updateFilterState}
             onResetFilters={resetFilters}
+            watchlistMode={watchlistMode}
+            savedCount={ownWatchlist.events.length}
+            onToggleWatchlist={handleToggleWatchlistMode}
+          />
+
+          <WatchlistToolbar
+            mode={watchlistMode}
+            events={activeWatchlist.events}
+            missingCount={activeWatchlist.missingCount}
+            ownSavedIdSet={watchlist.savedIdSet}
+            sharePathname="/planer/"
+            shareView="timeline"
+            plannerHref="/planer/?saved=mine"
+            onImportShared={handleImportShared}
+            onClearMine={watchlist.clearSaved}
+            onExitWatchlist={handleExitWatchlist}
+            onSwitchToMine={handleSwitchToMine}
+            onShareWhatsApp={() => {
+              trackUmamiEvent('WhatsApp-Digest öffnen', {
+                position: 'Watchlist-Toolbar',
+                source: 'watchlist',
+              });
+              setDigestDefaultSource('watchlist');
+              setDigestModalOpen(true);
+            }}
           />
 
           {/* Mobil (< lg): 4er-Tab-Leiste (Liste / Timeline / Kalender / Karte) */}
@@ -800,6 +923,8 @@ export function App() {
                     onFocusOnMap={handleFocusOnMap}
                     onHoverEvent={setHoveredEventId}
                     onResetFilters={resetFilters}
+                    savedIdSet={watchlist.savedIdSet}
+                    onToggleSaved={(ev) => handleToggleSavedEvent(ev, 'Timeline')}
                     showRecurringToggle={false}
                     defaultIncludeRecurring={true}
                   />
@@ -810,10 +935,18 @@ export function App() {
                 ) : listEntries.length === 0 ? (
                   <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-8 text-center space-y-3">
                     <p class="text-sm font-bold text-wcsNavy-900 dark:text-white">
-                      {t('planner.emptyTitle', locale)}
+                      {watchlistMode !== 'off'
+                        ? locale === 'en'
+                          ? 'No matching events in this watchlist.'
+                          : 'Aktuell keine passenden Termine in dieser Merkliste.'
+                        : t('planner.emptyTitle', locale)}
                     </p>
                     <p class="text-xs text-wcsNavy-500 dark:text-slate-400">
-                      {t('planner.emptyBody', locale)}
+                      {watchlistMode !== 'off'
+                        ? locale === 'en'
+                          ? 'Tap “☆ Save” on any event or show all events again.'
+                          : 'Klicke bei beliebigen Events auf „☆ Merken“ oder zeige wieder alle Events an.'
+                        : t('planner.emptyBody', locale)}
                     </p>
                     <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
                       {filterState.maxRadius !== null && (
@@ -863,6 +996,8 @@ export function App() {
                         }
                         isOverlayWsdc={false}
                         isOverlayProWorkshop={false}
+                        isSaved={watchlist.isSaved(entry.sourceEvent.id)}
+                        onToggleSaved={(ev) => handleToggleSavedEvent(ev, 'Liste')}
                         onOpenCalendarMenu={handleOpenCalendarMenu}
                         onFocusOnMap={handleFocusOnMap}
                         onHoverEvent={setHoveredEventId}
@@ -1069,6 +1204,10 @@ export function App() {
         open={digestModalOpen}
         onClose={() => setDigestModalOpen(false)}
         events={filteredEvents}
+        watchlistEvents={
+          activeWatchlist.events.length > 0 ? activeWatchlist.events : ownWatchlist.events
+        }
+        defaultSource={digestDefaultSource}
         city={filterState.city}
         filterSummary={formatDigestFilterSummary(filterState.categories, locale)}
       />

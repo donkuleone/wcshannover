@@ -255,4 +255,43 @@ describe('formatWhatsAppDigest & buildDigestFooterUrl', () => {
       'Partys · Hannover',
     );
   });
+
+  it('supports watchlist mode ("all") with ?saved= footer link and intro line', () => {
+    const soon = makeEvent({ id: 'ev-1', datum: '2026-12-26', titel: 'Party Near' });
+    const later = makeEvent({ id: 'ev-2', datum: '2027-06-15', titel: 'Summer Festival', wsdc: true });
+    const past = makeEvent({ id: 'ev-past', datum: '2026-11-01', titel: 'Old Event' });
+
+    const wAll = resolveDigestWindow(new Date(2026, 11, 21), 'all');
+    const sel = selectDigestEvents([soon, later, past], wAll, { locale: 'de' });
+    expect(sel.shownCount).toBe(2);
+    expect(sel.groups.map((g) => g.isoDate)).toEqual(['2026-12-26', '2027-06-15']);
+
+    const deUrl = buildDigestFooterUrl(HANNOVER_BRAND_CONFIG, 'de', {
+      savedIds: ['ev-1', 'ev-2'],
+    });
+    expect(deUrl).toBe('https://www.wcs-hannover.de/planer/?saved=ev-1,ev-2');
+
+    const enUrl = buildDigestFooterUrl(SUGARPUSH_BRAND_CONFIG, 'en', {
+      savedIds: ['ev-1', 'ev-2'],
+    });
+    expect(enUrl).toBe('https://sugarpush.dance/planer/?saved=ev-1,ev-2');
+
+    const deSugarUrl = buildDigestFooterUrl(SUGARPUSH_BRAND_CONFIG, 'de', {
+      savedIds: ['ev-1'],
+    });
+    expect(deSugarUrl).toBe('https://sugarpush.dance/de/planer/?saved=ev-1');
+
+    const msg = formatWhatsAppDigest(sel, {
+      locale: 'de',
+      brand: HANNOVER_BRAND_CONFIG,
+      footerUrl: deUrl,
+      isWatchlist: true,
+      introLine: 'Hey! Wer ist dabei?',
+    });
+    expect(msg).toContain('Hey! Wer ist dabei?');
+    expect(msg).toContain('⭐ *Mein WCS-Plan* (2 Termine)');
+    expect(msg).toContain('📌 Plan öffnen, übernehmen & als .ics exportieren:');
+    expect(msg).toContain(deUrl);
+    expect(msg.match(/https?:\/\//g)).toHaveLength(1);
+  });
 });

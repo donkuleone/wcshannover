@@ -2384,4 +2384,79 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
 
     expect(pageErrors).toEqual([]);
   });
+
+  test('Persönliche & teilbare Merkliste („Mein WCS-Jahr“) auf /planer/ und Detailseiten', async ({
+    page,
+  }) => {
+    // 1. Auf /planer/ (Timeline) ein Event merken und Persistenz nach Reload prüfen
+    await page.goto('/planer/', { waitUntil: 'domcontentloaded' });
+    const firstToggle = page.locator('[data-watchlist-toggle]').first();
+    await expect(firstToggle).toBeVisible();
+    const firstId = await firstToggle.getAttribute('data-watchlist-toggle');
+    expect(firstId).toBeTruthy();
+
+    await firstToggle.click();
+    await expect(firstToggle).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#planner-watchlist-toggle')).toContainText('(1)');
+
+    // Reload: localStorage-Persistenz prüfen
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#planner-watchlist-toggle')).toContainText('(1)');
+
+    // Merklisten-Ansicht einschalten -> Toolbar mit Teilen & ICS-Export sichtbar
+    await page.locator('#planner-watchlist-toggle').click();
+    await expect(page.locator('#watchlist-toolbar')).toBeVisible();
+    await expect(page.locator('#watchlist-toolbar')).toHaveAttribute('data-watchlist-mode', 'mine');
+    await expect(page.locator('#watchlist-share-btn')).toBeVisible();
+    await expect(page.locator('#watchlist-export-ics-btn')).toBeVisible();
+
+    // 2. Geteilte Merklisten-URL (?saved=...) darf eigene Merkliste nicht überschreiben
+    const payload = await page.evaluate(async () => {
+      const res = await fetch('/data/events.json');
+      return res.json();
+    });
+    const otherEvent = payload.events.find(
+      (ev: { id: string; datum: string }) => ev.id !== firstId && Boolean(ev.datum),
+    );
+    expect(otherEvent).toBeTruthy();
+
+    await page.goto(`/planer/?saved=${encodeURIComponent(otherEvent.id)}`, {
+      waitUntil: 'domcontentloaded',
+    });
+    await expect(page.locator('#watchlist-toolbar')).toHaveAttribute('data-watchlist-mode', 'shared');
+    await expect(page.locator('#watchlist-import-btn')).toBeVisible();
+
+    // Eigene localStorage-Liste enthält weiterhin nur firstId
+    const beforeImport = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem('wcs-saved-events-v1') || '[]'),
+    );
+    expect(beforeImport).toEqual([firstId]);
+
+    // Übernehmen fügt otherEvent hinzu, ohne firstId zu verlieren
+    await page.locator('#watchlist-import-btn').click();
+    const afterImport = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem('wcs-saved-events-v1') || '[]'),
+    );
+    expect(afterImport).toEqual([firstId, otherEvent.id]);
+
+    // 3. Statische Detailseite liest & schreibt denselben localStorage-Key
+    const detailLink = page.locator('a[href^="/events/"]').first();
+    const detailHref = await detailLink.getAttribute('href');
+    expect(detailHref).toBeTruthy();
+    await page.goto(detailHref!, { waitUntil: 'domcontentloaded' });
+    const detailBtn = page.locator('#detail-watchlist-btn');
+    await expect(detailBtn).toBeVisible();
+    const detailId = await detailBtn.getAttribute('data-watchlist-id');
+    const wasPressed = (await detailBtn.getAttribute('aria-pressed')) === 'true';
+    await detailBtn.click();
+    await expect(detailBtn).toHaveAttribute('aria-pressed', wasPressed ? 'false' : 'true');
+    const storedAfterDetail = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem('wcs-saved-events-v1') || '[]'),
+    );
+    if (wasPressed) {
+      expect(storedAfterDetail).not.toContain(detailId);
+    } else {
+      expect(storedAfterDetail).toContain(detailId);
+    }
+  });
 });

@@ -260,7 +260,12 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
 * **4. Pro- & Trainer-Radar (`/pros/`):**
   * Auf Basis des bestehenden D1-Feldes `trainer` (Normalisierung der Namen): Such-/Filterfunktion nach Trainer:in sowie automatische Pro-Übersichten (Liste + Karte + Überschneidungs-Check).
   * Optional kombinierbar mit Feature 2 (Kalender-Abo für bestimmte Pros oder *„Alle Pro-Workshops in meinem 250-km-Umkreis“*).
+  * **Neu (Idee 21.12.2026):** **„Top 10 nach kommenden Terminen“** (für Deutschland bzw. umschaltbar je Land/Europa) als kompakter Einstiegsblock auf `/pros/` — ohne Wertung/Ranking der Qualität, rein faktenbasiert nach Anzahl kommender eingetragener Termine.
   * Starker SEO- & Share-Hebel (*„[Pro Name] West Coast Swing Europe 2027“*).
+* **4b. Regionale Trainer:innen & Community Heroes auf `wcs-hannover.de` *(aufgenommen am 21.12.2026, offen)*:**
+  * **Klare Trennung zu `sugarpush.dance/pros/` (Split-Indexing):** Internationale Touring-Pros, All-Stars & WSDC-Headliner liegen kanonisch bei `sugarpush.dance/pros/`; `wcs-hannover.de` fokussiert sich auf **lokale Trainer:innen & Community Heroes** aus Hannover & Region (`≤ 175 km`).
+  * **Inhalt & Verzahnung:** Kompakte, wertschätzende Profile (Verein/Tanzschule, Unterrichtsfokus, Einsteiger-Eignung, regelmäßige Kurse/Socials) – ideal verknüpfbar mit `/veranstalter/` und der bestehenden Vision in **[docs/community-heroes.md](./community-heroes.md)**.
+  * **Leitplanke (DSGVO & Wertschätzung):** Anders als bei internationalen Touring-Pros mit öffentlichen Press-Bios gilt bei lokalen Trainer:innen/Ehrenamtlichen konsequent **Opt-in** bzw. Beschränkung auf offizielle Vereins-/Tanzschul-Informationen (keine ungefragte Web-/Social-Media-Auswertung über Privatpersonen, kein Ranking).
 * **5. „WCS-Saisonkarte“ (1-Klick-Instagram-Story, 9:16):**
   * Erzeugt 100 % clientseitig per HTML5 Canvas eine 9:16-PNG-Grafik im Dark-Teal-Stil von `sugarpush.dance` (Wrapped-/Flighty-Look): minimalistische Europakarte mit Flugbögen/Pins, Kennzahlen (z. B. *„6 WSDC-Festivals · 4 Länder · ~4.200 km Luftlinie“*), Event-Liste mit Monaten, Footer `sugarpush.dance`.
   * Export als PNG + natives `navigator.share()` auf Mobile — null Serverlast, null Login.

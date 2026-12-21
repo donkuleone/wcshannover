@@ -3,7 +3,7 @@ import { trackUmamiEvent } from '../lib/analytics.ts';
 import { ACTIVE_BRAND, getLocalizedClaim, SITE_CONFIG } from '../lib/config.ts';
 import { isRegionalEvent } from '../lib/filter.ts';
 import { formatCityDisplayName } from '../lib/geo.ts';
-import { getCurrentLocale, t } from '../lib/i18n.ts';
+import { getCurrentLocale, getLocalizedRoute, t } from '../lib/i18n.ts';
 import {
   computeHighlightItemsPerPage,
   getVisibleHighlightEvents,
@@ -468,6 +468,33 @@ export function HeroSection({
                   class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 transition-colors"
                 >
                   <span>Shop ↗</span>
+                </a>
+              )}
+
+              {isSugarPush && (
+                <a
+                  href={getLocalizedRoute('pros', locale)}
+                  id="open-pro-radar-hero"
+                  data-umami-event="Pro-Radar (Hero)"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsPink-500/50 text-wcsNavy-900 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
+                >
+                  <svg
+                    class="w-4 h-4 text-wcsPink-500 shrink-0"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"
+                    />
+                  </svg>
+                  <span>
+                    {locale === 'en' ? 'Pro & Teacher Radar' : 'Pro- & Trainer-Radar'}
+                  </span>
                 </a>
               )}
 

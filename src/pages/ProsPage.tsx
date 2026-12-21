@@ -341,6 +341,8 @@ export function ProsPage() {
                         : `${activePro.eventCount} kommende ${activePro.eventCount === 1 ? 'Veranstaltung' : 'Termine'}`}
                       {activePro.countries.length > 0 && ` · ${activePro.countries.join(', ')}`}
                       {activePro.wsdcCount > 0 && ` · ${activePro.wsdcCount} WSDC`}
+                      {activeCuratedProfile?.wsdcDivision &&
+                        ` · ${activeCuratedProfile.wsdcDivision}`}
                     </p>
                   </div>
                 </div>
@@ -665,6 +667,11 @@ export function ProsPage() {
 
                   <div class="flex items-center justify-between gap-2 pt-2 border-t border-wcsNavy-100 dark:border-slate-700/60">
                     <div class="flex flex-wrap items-center gap-1.5">
+                      {curatedProfiles[pro.slug]?.wsdcDivision === 'Champion' && (
+                        <span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-bold">
+                          Champion
+                        </span>
+                      )}
                       {pro.wsdcCount > 0 && (
                         <span class="px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-700 dark:text-violet-300 text-[10px] font-bold">
                           WSDC

@@ -7,10 +7,19 @@
       "taglineEn": "WCS instructor & Advanced/All-Star competitor teaching workshop weekends across Germany & Europe",
       "bioDe": "Lea Hörner ist eine aktive deutsche West-Coast-Swing-Tänzerin, Trainerin (WCS Academy / PDIA Intermediate Instructor) und Turniertänzerin auf Advanced-/All-Star-Niveau. Sie ist regelmäßig als Gast-Trainerin bei Workshop-Wochenenden und Festivals in Deutschland – unter anderem in Hamburg, Hannover, München und Nürnberg – im Einsatz und unterrichtet häufig gemeinsam mit Partnern wie Joscha Brick oder Florian Simon.",
       "bioEn": "Lea Hörner is a German West Coast Swing dancer, instructor (WCS Academy / PDIA Intermediate Instructor), and competitor active at the Advanced/All-Star level. She regularly teaches at workshop weekends and festivals across Germany—including Hamburg, Hannover, Munich, and Nuremberg—often partnering with instructors such as Joscha Brick and Florian Simon.",
-      "teachingFocus": ["Workshop Weekends", "Social Dancing", "Partnering", "Competition Experience"],
+      "teachingFocus": [
+        "Workshop Weekends",
+        "Social Dancing",
+        "Partnering",
+        "Competition Experience"
+      ],
       "communityVoices": [],
-      "sources": ["https://www.wcsacademy.de/", "https://www.tanzschule-stender.de/"],
-      "updatedAt": "2026-12-21"
+      "sources": [
+        "https://www.wcsacademy.de/",
+        "https://www.tanzschule-stender.de/"
+      ],
+      "updatedAt": "2026-12-21",
+      "wsdcDivision": "Advanced"
     },
     "marc-heldt": {
       "homeBase": "Düsseldorf, Deutschland",
@@ -18,7 +27,12 @@
       "taglineEn": "ADTV teacher, Global PDIA Master Instructor & All-Star competitor (Tanzschule Dresen)",
       "bioDe": "Marc Heldt zählt zu den prägendsten West-Coast-Swing-Lehrern in Deutschland und Europa. Er kommt ursprünglich aus dem Standard- und Latein-Turniersport (Bundeskader), leitet die Tanzschule Dresen in Düsseldorf und entdeckte 2010 seine Leidenschaft für West Coast Swing. Als zertifizierter GSDTA-Specialist-Teacher (Skippy Blair) sowie Global-PDIA-Master-Instructor bildet er selbst WCS-Trainer:innen aus und unterrichtet als international gefragter Coach, Wertungsrichter und Event-Direktor.",
       "bioEn": "Marc Heldt is one of the most influential West Coast Swing instructors in Germany and Europe. Rooted in competitive Ballroom and Latin (German federal youth squad), he co-runs Tanzschule Dresen in Düsseldorf and discovered WCS in 2010. Certified as both a GSDTA Specialist Teacher (Skippy Blair) and Global PDIA Master Instructor, he trains new WCS teachers while competing at the All-Star level and teaching internationally.",
-      "teachingFocus": ["Structure & Technique", "Teacher Training", "GSDTA / PDIA", "Social & Judging"],
+      "teachingFocus": [
+        "Structure & Technique",
+        "Teacher Training",
+        "GSDTA / PDIA",
+        "Social & Judging"
+      ],
       "communityVoices": [
         {
           "summaryDe": "Veranstalter und offizielle Profilbeschreibungen heben besonders seinen strukturierten, informativen und zugleich spontanen, humorvollen Unterrichtsstil hervor.",
@@ -27,8 +41,13 @@
           "sourceUrl": "https://www.marcheldt.com/"
         }
       ],
-      "sources": ["https://www.marcheldt.com/", "https://www.wcsacademy.de/", "https://www.workshopfestival.de/"],
-      "updatedAt": "2026-12-21"
+      "sources": [
+        "https://www.marcheldt.com/",
+        "https://www.wcsacademy.de/",
+        "https://www.workshopfestival.de/"
+      ],
+      "updatedAt": "2026-12-21",
+      "wsdcDivision": "All-Star"
     },
     "florian-simon": {
       "homeBase": "Düsseldorf, Deutschland",
@@ -36,7 +55,12 @@
       "taglineEn": "All-Star competitor, ADTV teacher & WCS Academy Master Instructor with a musical background",
       "bioDe": "Florian Simon verbindet zwölf Jahre klassische Musikausbildung am Cello mit professioneller Tanzpädagogik (ADTV-Tanzlehrer IHK, Abschluss 2018). Seit 2017 liegt sein Schwerpunkt auf West Coast Swing: Er ist All-Star-Turniertänzer, zertifizierter Master Instructor (WCS Academy / Global PDIA) und unterrichtet fest an der Tanzschule Dresen in Düsseldorf sowie deutschland- und europaweit auf Workshops und Festivals.",
       "bioEn": "Florian Simon blends twelve years of classical cello training with formal dance pedagogy (ADTV-certified teacher, 2018). Focused on West Coast Swing since 2017, he competes at the All-Star level, holds Master Instructor certification through WCS Academy / Global PDIA, and teaches regularly at Tanzschule Dresen in Düsseldorf as well as at workshops and festivals across Germany and Europe.",
-      "teachingFocus": ["Musicality", "Technical Precision", "Connection", "Social Dancing"],
+      "teachingFocus": [
+        "Musicality",
+        "Technical Precision",
+        "Connection",
+        "Social Dancing"
+      ],
       "communityVoices": [
         {
           "summaryDe": "Festival-Vorstellungen betonen bei ihm die Verbindung aus technischer Präzision, Musikalität, klarer Connection und spürbarem Spaß am Social Dancing.",
@@ -45,8 +69,13 @@
           "sourceUrl": "https://www.workshopfestival.de/"
         }
       ],
-      "sources": ["https://www.floriansimon.de/", "https://www.wcsacademy.de/", "https://www.workshopfestival.de/"],
-      "updatedAt": "2026-12-21"
+      "sources": [
+        "https://www.floriansimon.de/",
+        "https://www.wcsacademy.de/",
+        "https://www.workshopfestival.de/"
+      ],
+      "updatedAt": "2026-12-21",
+      "wsdcDivision": "All-Star"
     },
     "mejrem-halidovic": {
       "homeBase": "Bad Homburg, Deutschland",
@@ -54,7 +83,12 @@
       "taglineEn": "ADTV teacher, WCS Master Instructor & co-director of Tanzschule Taktgefühl",
       "bioDe": "Mejrem Halidovic ist ausgebildete ADTV-Tanzlehrerin und seit 2014 zertifizierte WCS-Master-Instructorin (Global PDIA / WCS Academy). Gemeinsam mit Lars Weingarten leitet sie die Tanzschule Taktgefühl in Bad Homburg und unterrichtet deutschland- und europaweit auf Festivals, Workshop-Wochenenden und Tanzreisen. Ihr Fokus liegt auf präziser Bewegungstechnik, Musikalität, Körpergefühl und verständlicher Connection.",
       "bioEn": "Mejrem Halidovic is an ADTV-certified dance teacher and WCS Master Instructor (Global PDIA / WCS Academy) since 2014. Together with Lars Weingarten she co-runs Tanzschule Taktgefühl in Bad Homburg and teaches at festivals, workshop weekends, and dance trips across Germany and Europe, focusing on clean movement mechanics, musicality, body awareness, and clear connection.",
-      "teachingFocus": ["Technique", "Musicality", "Body Awareness", "Connection"],
+      "teachingFocus": [
+        "Technique",
+        "Musicality",
+        "Body Awareness",
+        "Connection"
+      ],
       "communityVoices": [
         {
           "summaryDe": "Die Tanzschule beschreibt ihren Unterricht als Verbindung aus hohem fachlichem Anspruch und einer lockeren, humorvollen und nahbaren Atmosphäre.",
@@ -63,8 +97,12 @@
           "sourceUrl": "https://www.taktgefühl-hg.de/"
         }
       ],
-      "sources": ["https://www.west-coast-swing-munich.com/", "https://www.swingvester.com/"],
-      "updatedAt": "2026-12-21"
+      "sources": [
+        "https://www.west-coast-swing-munich.com/",
+        "https://www.swingvester.com/"
+      ],
+      "updatedAt": "2026-12-21",
+      "wsdcDivision": "All-Star"
     },
     "lars-weingarten": {
       "homeBase": "Bad Homburg, Deutschland",
@@ -72,9 +110,17 @@
       "taglineEn": "ADTV teacher, longtime WCS educator & co-director of Tanzschule Taktgefühl",
       "bioDe": "Lars Weingarten ist ADTV-Tanzlehrer und Tanzsporttrainer und tanzt sowie unterrichtet seit 2012 aktiv West Coast Swing. Er engagierte sich über viele Jahre im ADTV-Ausbildungsteam (2018–2022 Co-Leitung des Fachbereichs WCS) und leitet gemeinsam mit Mejrem Halidovic die Tanzschule Taktgefühl in Bad Homburg. Neben Kursen und Festivals widmet er sich auch der digitalen Trainer-Ausbildung.",
       "bioEn": "Lars Weingarten is an ADTV dance teacher and dancesport coach who has been dancing and teaching West Coast Swing since 2012. He spent years in the ADTV teacher-training team (co-leading its WCS department 2018–2022) and co-runs Tanzschule Taktgefühl in Bad Homburg with Mejrem Halidovic. His teaching combines technical precision with social dancing and partner communication.",
-      "teachingFocus": ["Teacher Training", "Social Dancing", "Technical Precision", "Communication"],
+      "teachingFocus": [
+        "Teacher Training",
+        "Social Dancing",
+        "Technical Precision",
+        "Communication"
+      ],
       "communityVoices": [],
-      "sources": ["https://www.west-coast-swing-munich.com/", "https://swingmany.de/"],
+      "sources": [
+        "https://www.west-coast-swing-munich.com/",
+        "https://swingmany.de/"
+      ],
       "updatedAt": "2026-12-21"
     },
     "jerome-speck": {
@@ -83,7 +129,12 @@
       "taglineEn": "ADTV teacher, Advanced/All-Star competitor & co-organizer of Carnival Swing (Cologne)",
       "bioDe": "Jérôme Speck ist ADTV-Tanzlehrer (M.Sc. Psychologie) aus Köln und begann 2017 in Lyon mit West Coast Swing. Er startet auf Advanced-/All-Star-Niveau (WSDC #16959) und unterrichtet regelmäßig gemeinsam mit Hanna Junk an der Tanzschule Tanzraum sowie europaweit auf Festivals und Bootcamps. Daneben organisiert das Duo Kölner Events wie Carnival Swing und das Cologne Swing Weekend.",
       "bioEn": "Jérôme Speck is a Cologne-based ADTV dance teacher (M.Sc. Psychology) who started West Coast Swing in Lyon in 2017. Competing at the Advanced/All-Star level (WSDC #16959), he teaches regularly alongside Hanna Junk at Tanzschule Tanzraum and across Europe, while co-organizing Cologne events such as Carnival Swing and Cologne Swing Weekend.",
-      "teachingFocus": ["Mechanics", "Cause & Effect", "Dynamic Movement", "Connection"],
+      "teachingFocus": [
+        "Mechanics",
+        "Cause & Effect",
+        "Dynamic Movement",
+        "Connection"
+      ],
       "communityVoices": [
         {
           "summaryDe": "Workshop-Beschreibungen heben seinen analytischen Dialog-Ansatz („Communication & Reaction“, „Rock & Go“) und alltagstaugliche dynamische Figuren hervor.",
@@ -92,8 +143,12 @@
           "sourceUrl": "https://www.tanzschule-tanzraum.de/"
         }
       ],
-      "sources": ["https://www.tanzschule-tanzraum.de/", "https://swingmany.de/"],
-      "updatedAt": "2026-12-21"
+      "sources": [
+        "https://www.tanzschule-tanzraum.de/",
+        "https://swingmany.de/"
+      ],
+      "updatedAt": "2026-12-21",
+      "wsdcDivision": "Advanced"
     },
     "hanna-junk": {
       "homeBase": "Köln, Deutschland",
@@ -101,10 +156,19 @@
       "taglineEn": "All-Star competitor with S-Class Latin roots & co-organizer of Carnival Swing",
       "bioDe": "Hanna Junk tanzt seit ihrem sechsten Lebensjahr, brachte Erfahrung aus der internationalen Latein-S-Klasse (DOSB Trainer C) mit und konzentriert sich seit 2023 auf West Coast Swing. Mit ihrer starken technischen Basis stieg sie rasch bis in die WSDC-All-Stars auf. Gemeinsam mit Jérôme Speck unterrichtet sie in Köln (u. a. Tanzschule Tanzraum), auf europäischen Festivals und organisiert regionale Swing-Weekends.",
       "bioEn": "Hanna Junk has been dancing since age six, bringing a competitive S-Class Latin background (DOSB Trainer C) before focusing on West Coast Swing in 2023. Leveraging her technical foundation she rapidly reached the WSDC All-Stars division. Together with Jérôme Speck she teaches in Cologne (including Tanzschule Tanzraum), headlines European workshops, and co-organizes local swing weekends.",
-      "teachingFocus": ["Footwork", "Spins & Balance", "Musicality", "Dynamic Partnering"],
+      "teachingFocus": [
+        "Footwork",
+        "Spins & Balance",
+        "Musicality",
+        "Dynamic Partnering"
+      ],
       "communityVoices": [],
-      "sources": ["https://www.tanzschule-tanzraum.de/", "https://swingmany.de/"],
-      "updatedAt": "2026-12-21"
+      "sources": [
+        "https://www.tanzschule-tanzraum.de/",
+        "https://swingmany.de/"
+      ],
+      "updatedAt": "2026-12-21",
+      "wsdcDivision": "All-Star"
     },
     "sara-mouchon": {
       "homeBase": "Spanien",
@@ -112,10 +176,18 @@
       "taglineEn": "All-Star competitor & key community builder in the Spanish WCS scene",
       "bioDe": "Sara Mouchon bringt über 30 Jahre Tanzerfahrung aus Ballett, Jazz und Turniertanz mit und entdeckte 2009 West Coast Swing. Sie startet auf WSDC-All-Star-Niveau und gilt als eine der wichtigsten treibenden Kräfte beim Aufbau der spanischen Westie-Szene. Gemeinsam mit Fran Vidal unterrichtet sie regelmäßig in Madrid/Barcelona (u. a. „Los Saraos“, BeeMAD, Madrid Westie Fest) sowie europaweit.",
       "bioEn": "Sara Mouchon brings over 30 years of dance experience across ballet, jazz, and ballroom, discovering West Coast Swing in 2009. Competing at the WSDC All-Star level, she is widely recognized for helping build Spain’s Westie community. Together with Fran Vidal she teaches regularly in Madrid and Barcelona (including Los Saraos, BeeMAD, and Madrid Westie Fest) and across Europe.",
-      "teachingFocus": ["Musicality", "Creative Freedom", "Community Building", "Social Dancing"],
+      "teachingFocus": [
+        "Musicality",
+        "Creative Freedom",
+        "Community Building",
+        "Social Dancing"
+      ],
       "communityVoices": [],
-      "sources": ["https://www.beemadwcs.com/"],
-      "updatedAt": "2026-12-21"
+      "sources": [
+        "https://www.beemadwcs.com/"
+      ],
+      "updatedAt": "2026-12-21",
+      "wsdcDivision": "All-Star"
     },
     "fran-vidal": {
       "homeBase": "Spanien",
@@ -123,9 +195,16 @@
       "taglineEn": "WCS instructor & competitor with sports science and dancesport roots",
       "bioDe": "Fran Vidal begann bereits im Kindesalter im Turniertanz und verfügt über ein Studium der Sport- und Bewegungswissenschaften. In der europäischen WCS-Szene ist er als erfahrener Turniertänzer und Dozent unterwegs und leitet gemeinsam mit Sara Mouchon regelmäßige Klassen, Themen-Workshops und Event-Reihen wie „Los Saraos West Coast Swing“ sowie Festival-Lineups in Spanien und Europa.",
       "bioEn": "Fran Vidal started in competitive dancesport as a child and holds a degree in Physical Activity and Sports Sciences. Active across the European WCS circuit as both competitor and instructor, he partners with Sara Mouchon to teach regular classes, thematic workshops, and recurring events such as Los Saraos West Coast Swing alongside major Spanish and European festivals.",
-      "teachingFocus": ["Technical Foundations", "Partnering", "Body Mechanics", "Social Dancing"],
+      "teachingFocus": [
+        "Technical Foundations",
+        "Partnering",
+        "Body Mechanics",
+        "Social Dancing"
+      ],
       "communityVoices": [],
-      "sources": ["https://www.beemadwcs.com/"],
+      "sources": [
+        "https://www.beemadwcs.com/"
+      ],
       "updatedAt": "2026-12-21"
     },
     "emeline-rochefeuille": {
@@ -134,7 +213,12 @@
       "taglineEn": "International WCS artist & educator (half of “J'Em” with Jakub Jakoubek)",
       "bioDe": "Emeline Rochefeuille stammt von La Réunion, lebt in Berlin und zählt weltweit zu den bekanntesten WCS-Tänzerinnen und Choreografinnen. Ihr Hintergrund reicht von Latein/Standard über Contemporary und Modern bis Brazilian Zouk und Contact Improvisation; 2014 fand sie zum West Coast Swing. Gemeinsam mit Jakub Jakoubek („J'Em“) unterrichtet sie weltweit mit Fokus auf fließende Bewegung, Achtsamkeit und musikalische Improvisation.",
       "bioEn": "Originally from Réunion Island and based in Berlin, Emeline Rochefeuille is an internationally acclaimed WCS dancer, choreographer, and movement artist. Her background spans Ballroom/Latin, contemporary, modern, Brazilian Zouk, and contact improvisation before discovering WCS in 2014. Together with Jakub Jakoubek (“J'Em”), she teaches worldwide with a focus on fluidity, mindful communication, and organic musical improvisation.",
-      "teachingFocus": ["Movement Quality", "Musicality", "Improvisation", "Mindful Connection"],
+      "teachingFocus": [
+        "Movement Quality",
+        "Musicality",
+        "Improvisation",
+        "Mindful Connection"
+      ],
       "communityVoices": [
         {
           "summaryDe": "Festival- und Duo-Vorstellungen beschreiben J'Em als „Movement Lovers“, die Contemporary-Elemente organisch mit klarer Kommunikation und Musikalität verbinden.",
@@ -143,7 +227,10 @@
           "sourceUrl": "https://jemwcs.com/"
         }
       ],
-      "sources": ["https://jemwcs.com/", "https://time-to-swing.de/"],
+      "sources": [
+        "https://jemwcs.com/",
+        "https://time-to-swing.de/"
+      ],
       "updatedAt": "2026-12-21"
     },
     "joscha-brick": {
@@ -152,7 +239,12 @@
       "taglineEn": "Nuremberg-based All-Star competitor & coach focused on social dancing & connection",
       "bioDe": "Joscha Brick ist ausgebildeter Tanzlehrer aus Nürnberg und kam 2017 zum West Coast Swing. Auf dem WSDC-Circuit startet er auf All-Star-/Champions-Niveau (u. a. Sieg im Advanced Jack & Jill bei den Bavarian Open). Er unterrichtet seit 2018 wöchentliche Kurse – unter anderem bei Super Secret Moves e.V. in Nürnberg – sowie europaweite Workshops, Intensives und Privatcoachings.",
       "bioEn": "Joscha Brick is a trained dance teacher based in Nuremberg who discovered West Coast Swing in 2017. Competing at the WSDC All-Star/Champions level (including an Advanced Jack & Jill win at Bavarian Open), he has taught weekly classes since 2018—including at Super Secret Moves e.V.—alongside workshops, intensives, and private coaching across Europe.",
-      "teachingFocus": ["Social Dancing", "Connection", "Spins & Turns", "Coaching"],
+      "teachingFocus": [
+        "Social Dancing",
+        "Connection",
+        "Spins & Turns",
+        "Coaching"
+      ],
       "communityVoices": [
         {
           "summaryDe": "Auf seiner Website betont er, dass sein Herz trotz Turniererfolgen besonders für den Social Floor, kreative Freiheit und echte Begegnungen schlägt.",
@@ -161,8 +253,12 @@
           "sourceUrl": "https://joschabrick.de/"
         }
       ],
-      "sources": ["https://joschabrick.de/", "https://www.super-secret-moves.com/"],
-      "updatedAt": "2026-12-21"
+      "sources": [
+        "https://joschabrick.de/",
+        "https://www.super-secret-moves.com/"
+      ],
+      "updatedAt": "2026-12-21",
+      "wsdcDivision": "All-Star"
     },
     "maxence-martin": {
       "homeBase": "Frankreich",
@@ -170,10 +266,19 @@
       "taglineEn": "Champion-level WCS pioneer from France (Westie Award “Best International Dancer”)",
       "bioDe": "Maxence Martin (Schwarzgurt im Judo) begann seine Tanzkarriere im Lindy Hop, bevor er ab 2007 intensiv in Kalifornien West Coast Swing trainierte. Er gehört zu den ersten europäischen Tänzern in der Champions-Division und wurde mit dem Westie Award als „Best International Dancer“ ausgezeichnet. Weltweit unterrichtet er auf Top-Festivals mit Fokus auf Körpermechanik, dynamisches Partnering und präzise Fußarbeit.",
       "bioEn": "A black belt in judo who started dancing Lindy Hop, Maxence Martin began training intensively in California in 2007. One of the first European dancers to break into the elite Champions division, he earned the Westie Award for “Best International Dancer.” He headlines festivals worldwide with workshops focused on body mechanics, dynamic partnering, and clean footwork.",
-      "teachingFocus": ["Body Mechanics", "Partnering Dynamics", "Footwork", "Musicality"],
+      "teachingFocus": [
+        "Body Mechanics",
+        "Partnering Dynamics",
+        "Footwork",
+        "Musicality"
+      ],
       "communityVoices": [],
-      "sources": ["https://wintercoastswing.com/", "https://santaswing.pl/"],
-      "updatedAt": "2026-12-21"
+      "sources": [
+        "https://wintercoastswing.com/",
+        "https://santaswing.pl/"
+      ],
+      "updatedAt": "2026-12-21",
+      "wsdcDivision": "Champion"
     },
     "virginie-grondin": {
       "homeBase": "Frankreich",
@@ -181,9 +286,17 @@
       "taglineEn": "Top French WCS competitor & educator with classical and contemporary roots",
       "bioDe": "Virginie Grondin tanzt seit ihrem fünften Lebensjahr (Rock 'n' Roll, Boogie-Woogie, Modern Jazz, Klassik & Contemporary am Conservatoire) und entdeckte 2007 West Coast Swing. Sie zählt zu den profiliertesten europäischen WCS-Tänzerinnen mit Titeln u. a. bei den UK Open sowie Top-Platzierungen auf US-Events. Häufig gemeinsam mit Maxence Martin unterrichtet sie weltweit mit Fokus auf Musikalität, Verbindung und fließende Mechanik.",
       "bioEn": "Virginie Grondin began training at age five across rock 'n' roll, boogie-woogie, modern jazz, classical, and contemporary dance before discovering West Coast Swing in 2007. One of Europe’s leading WCS dancers—with titles including UK Open and top placements at major US events—she frequently partners with Maxence Martin, teaching musical interpretation, seamless connection, and fluid mechanics worldwide.",
-      "teachingFocus": ["Musical Interpretation", "Fluid Mechanics", "Connection", "Contemporary Flair"],
+      "teachingFocus": [
+        "Musical Interpretation",
+        "Fluid Mechanics",
+        "Connection",
+        "Contemporary Flair"
+      ],
       "communityVoices": [],
-      "sources": ["https://santaswing.pl/", "https://westiespringthing.com/"],
+      "sources": [
+        "https://santaswing.pl/",
+        "https://westiespringthing.com/"
+      ],
       "updatedAt": "2026-12-21"
     },
     "semion-ovsiannikov": {
@@ -192,9 +305,17 @@
       "taglineEn": "International WCS pro & US Open Classic finalist (partnered with Maria Elizarova)",
       "bioDe": "Semion Ovsiannikov begann mit acht Jahren im Standard- und Latein-Tanzsport und wechselte nach Ausflügen in Salsa, Bachata und Discofox vollständig zum West Coast Swing. Seit 2013 bildet er ein international erfolgreiches Tanz- und Trainerduo mit Maria Elizarova (u. a. US Open Classic Finals, Platz 2 in 2018) und unterrichtet weltweit mit Fokus auf Musikalität, weiche Connection und Humor.",
       "bioEn": "Semion Ovsiannikov began in Ballroom and Latin at age eight before exploring salsa, bachata, and discofox and committing fully to West Coast Swing. Partnered with Maria Elizarova since 2013 (US Open Classic finalists, 2nd place in 2018), he teaches worldwide with a focus on musicality, smooth connection, and humor.",
-      "teachingFocus": ["Musicality", "Connection", "Contemporary Crossover", "Dialogue"],
+      "teachingFocus": [
+        "Musicality",
+        "Connection",
+        "Contemporary Crossover",
+        "Dialogue"
+      ],
       "communityVoices": [],
-      "sources": ["https://wcs-budafest.com/", "https://westiespringthing.com/"],
+      "sources": [
+        "https://wcs-budafest.com/",
+        "https://westiespringthing.com/"
+      ],
       "updatedAt": "2026-12-21"
     },
     "maria-elizarova": {
@@ -203,9 +324,17 @@
       "taglineEn": "International WCS pro & US Open Classic finalist (partnered with Semion Ovsiannikov)",
       "bioDe": "Maria Elizarova startete 2007 mit Tanzen (u. a. Discofox/Hustle, Salsa und Solo-Choreografie), bevor sie zum West Coast Swing wechselte. Seit 2013 tanzt und unterrichtet sie weltweit gemeinsam mit Semion Ovsiannikov (u. a. 2. Platz US Open Classic 2018) und verbindet Elemente aus Contemporary, Urban und Zouk mit vielseitigem Styling und musikalischer Tiefe.",
       "bioEn": "Maria Elizarova began dancing in 2007 (hustle/discofox, salsa, and solo choreography) before focusing on West Coast Swing. Partnered with Semion Ovsiannikov since 2013 (2nd place US Open Classic 2018), she teaches worldwide blending contemporary, urban, and Zouk influences with versatile styling and musical depth.",
-      "teachingFocus": ["Styling", "Musical Depth", "Movement Freedom", "Partnering"],
+      "teachingFocus": [
+        "Styling",
+        "Musical Depth",
+        "Movement Freedom",
+        "Partnering"
+      ],
       "communityVoices": [],
-      "sources": ["https://wcs-budafest.com/", "https://westiespringthing.com/"],
+      "sources": [
+        "https://wcs-budafest.com/",
+        "https://westiespringthing.com/"
+      ],
       "updatedAt": "2026-12-21"
     },
     "sarah-latton": {
@@ -214,9 +343,17 @@
       "taglineEn": "Pro dancer (“Let's Dance”), 3x Latin Showdance champion & WCS instructor",
       "bioDe": "Sarah Latton ist eine bekannte deutsche Profitänzerin (u. a. RTL „Let's Dance“), dreifache Meisterin im Latein-Showdance und ausgebildete Tanzlehrerin. Nach 17 Jahren Turniersport erweiterte sie ihren Schwerpunkt deutlich um West Coast Swing – unter anderem mit Platz 3 bei den Open Swing Dance Championships in Los Angeles (Sophisticated Routine, mit Marc Heldt) sowie Workshops und Festivals in ganz Deutschland.",
       "bioEn": "Sarah Latton is a well-known German professional dancer (featured on RTL’s “Let’s Dance”), three-time Latin Showdance champion, and certified dance teacher. After 17 years in competitive Latin, she expanded deeply into West Coast Swing—earning 3rd place at The Open Swing Dance Championships (Sophisticated Routine with Marc Heldt) and teaching workshops across Germany.",
-      "teachingFocus": ["Technique", "Styling", "Connection", "Musicality"],
+      "teachingFocus": [
+        "Technique",
+        "Styling",
+        "Connection",
+        "Musicality"
+      ],
       "communityVoices": [],
-      "sources": ["https://www.sarahlatton.de/", "https://www.hamburg-dance-academy.de/"],
+      "sources": [
+        "https://www.sarahlatton.de/",
+        "https://www.hamburg-dance-academy.de/"
+      ],
       "updatedAt": "2026-12-21"
     },
     "bryn-anderson": {
@@ -225,10 +362,19 @@
       "taglineEn": "NASDE champion & world-class WCS instructor (partnered with Kenneth “KP” Rutland)",
       "bioDe": "Bryn Anderson begann bereits im Alter von fünf Jahren mit West Coast Swing und ergänzte ihr Training um Ballett, Jazz, Contemporary und Latein. Seit 2017 tanzt und unterrichtet sie mit Kenneth „KP“ Rutland (NASDE Champions, Top-Platzierungen bei The Open) und verbindet weltweit klassische WCS-Grundlagen mit Street-Style- und Contemporary-Einflüssen.",
       "bioEn": "Bryn Anderson started West Coast Swing at age five and cross-trained in ballet, jazz, contemporary, and Latin. Partnered with Kenneth “KP” Rutland since 2017 (NASDE champions, top finishers at The Open), she teaches globally blending classic WCS fundamentals with street-style and contemporary concepts.",
-      "teachingFocus": ["Fundamentals", "Street & Contemporary Fusion", "Musicality", "Connection"],
+      "teachingFocus": [
+        "Fundamentals",
+        "Street & Contemporary Fusion",
+        "Musicality",
+        "Connection"
+      ],
       "communityVoices": [],
-      "sources": ["https://www.swingvester.com/", "https://theplatformwcs.nyc/"],
-      "updatedAt": "2026-12-21"
+      "sources": [
+        "https://www.swingvester.com/",
+        "https://theplatformwcs.nyc/"
+      ],
+      "updatedAt": "2026-12-21",
+      "wsdcDivision": "Champion"
     },
     "kenneth-rutland": {
       "homeBase": "USA",
@@ -236,10 +382,19 @@
       "taglineEn": "NASDE champion & international WCS pro with hip-hop roots (with Bryn Anderson)",
       "bioDe": "Kenneth „KP“ Rutland wuchs mit Hip-Hop auf und entdeckte nach Salsa, Bachata, Kizomba und DFW Swingout 2015 seine Hauptdisziplin West Coast Swing. Seit 2017 startet und unterrichtet er international gemeinsam mit Bryn Anderson (NASDE Champions, The-Open-Erfolge) – bekannt für markante Isolationen, Rhythmusvariationen und kreative Verbindung von Street-Dance-Elementen mit WCS.",
       "bioEn": "Kenneth “KP” Rutland grew up dancing hip-hop and explored salsa, bachata, kizomba, and DFW Swingout before focusing on West Coast Swing in 2015. Partnered with Bryn Anderson since 2017 (NASDE champions, top finishes at The Open), he teaches worldwide combining isolations, rhythm variations, and street-dance styling with smooth WCS technique.",
-      "teachingFocus": ["Isolations", "Hip-Hop Fusion", "Musicality", "Rhythm Variations"],
+      "teachingFocus": [
+        "Isolations",
+        "Hip-Hop Fusion",
+        "Musicality",
+        "Rhythm Variations"
+      ],
       "communityVoices": [],
-      "sources": ["https://www.swingvester.com/", "https://theplatformwcs.nyc/"],
-      "updatedAt": "2026-12-21"
+      "sources": [
+        "https://www.swingvester.com/",
+        "https://theplatformwcs.nyc/"
+      ],
+      "updatedAt": "2026-12-21",
+      "wsdcDivision": "Champion"
     },
     "jakub-jakoubek": {
       "homeBase": "Berlin, Deutschland",
@@ -247,7 +402,12 @@
       "taglineEn": "International WCS artist & educator from Czechia (half of “J'Em” with Emeline Rochefeuille)",
       "bioDe": "Jakub Jakoubek stammt aus Tschechien, lebt in Berlin und bringt einen starken Hintergrund im Standard- und Latein-Turniersport mit. Seit 2016 bildet er gemeinsam mit Emeline Rochefeuille das weltweit gefragte Duo „J'Em“ (u. a. Sieg in der Classic Division bei The Open) und unterrichtet internationale Workshops rund um organische Bewegung, Verbindung, Improvisation und Musikalität.",
       "bioEn": "Originally from the Czech Republic and based in Berlin, Jakub Jakoubek brings a strong Ballroom and Latin background to West Coast Swing. Since 2016 he has formed half of the acclaimed duo “J'Em” with Emeline Rochefeuille (including winning Classic Division at The Open), teaching organic movement, partner dialogue, improvisation, and musicality worldwide.",
-      "teachingFocus": ["Organic Movement", "Partner Dialogue", "Musicality", "Improvisation"],
+      "teachingFocus": [
+        "Organic Movement",
+        "Partner Dialogue",
+        "Musicality",
+        "Improvisation"
+      ],
       "communityVoices": [
         {
           "summaryDe": "Festival-Beschreibungen betonen beim Duo J'Em die Verbindung aus klarer Körperkommunikation, Contemporary-Einflüssen und spielerischer Improvisation.",
@@ -256,7 +416,10 @@
           "sourceUrl": "https://jemwcs.com/"
         }
       ],
-      "sources": ["https://jemwcs.com/", "https://time-to-swing.de/"],
+      "sources": [
+        "https://jemwcs.com/",
+        "https://time-to-swing.de/"
+      ],
       "updatedAt": "2026-12-21"
     },
     "christina-landowski": {
@@ -265,10 +428,18 @@
       "taglineEn": "ADTV dance teacher, All-Star competitor & versatile switch educator (Lead & Follow)",
       "bioDe": "Christina Landowski ist zertifizierte ADTV-Tanzlehrerin aus Deutschland und startet auf WSDC-All-Star-Niveau. Sie ist in der europäischen Szene besonders dafür bekannt, beide Rollen (Lead und Follow) souverän zu beherrschen und regelmäßig im Switching zu unterrichten und anzutreten. Ihr Unterrichtsschwerpunkt liegt auf sauberer Technik, Körpermechanik und Musikalität.",
       "bioEn": "Christina Landowski is a certified ADTV dance instructor based in Germany competing at the WSDC All-Star level. Known across Europe for her versatility in both roles (leading and following), she frequently teaches and competes in switching divisions with a focus on solid technique, body mechanics, and musicality.",
-      "teachingFocus": ["Lead & Follow Switching", "Technique", "Body Mechanics", "Musicality"],
+      "teachingFocus": [
+        "Lead & Follow Switching",
+        "Technique",
+        "Body Mechanics",
+        "Musicality"
+      ],
       "communityVoices": [],
-      "sources": ["https://time-to-swing.de/"],
-      "updatedAt": "2026-12-21"
+      "sources": [
+        "https://time-to-swing.de/"
+      ],
+      "updatedAt": "2026-12-21",
+      "wsdcDivision": "All-Star"
     },
     "fabio-zanardelli": {
       "homeBase": "Berlin, Deutschland",
@@ -276,9 +447,17 @@
       "taglineEn": "ADTV teacher & WCS instructor (weRK36 Berlin) with hip-hop & ballroom roots",
       "bioDe": "Fabio Zanardelli unterrichtet seit 2016 professionell und bringt Erfahrungen aus Hip-Hop, Urban Styles, Contemporary sowie Standard/Latein mit. An der Berliner Tanzschule weRK36 leitet er nahezu täglich West-Coast-Swing-Kurse von Beginner bis Advanced und startet aktiv auf europäischen WSDC-Festivals.",
       "bioEn": "Fabio Zanardelli has taught professionally since 2016, bringing roots in hip-hop, urban styles, contemporary, and ballroom/Latin. At Tanzschule weRK36 in Berlin he teaches West Coast Swing classes across levels from beginner to advanced and actively competes on the European WSDC circuit.",
-      "teachingFocus": ["Dynamics", "Musicality", "Urban Crossover", "Technique"],
+      "teachingFocus": [
+        "Dynamics",
+        "Musicality",
+        "Urban Crossover",
+        "Technique"
+      ],
       "communityVoices": [],
-      "sources": ["https://www.werk36.de/", "https://fabiozanardellidance.de/"],
+      "sources": [
+        "https://www.werk36.de/",
+        "https://fabiozanardellidance.de/"
+      ],
       "updatedAt": "2026-12-21"
     },
     "florian-hamm": {
@@ -287,7 +466,12 @@
       "taglineEn": "All-Star competitor, WCS Wednesdays organizer & analytical biomechanics coach",
       "bioDe": "Florian Hamm begann seine Tanzreise 2018 in Graz, lebt heute in Berlin und startet international in der WSDC-All-Star-Division. Als studierter Musiker (Klavier & Violine) und ausgebildeter Yogalehrer bringt er eine besonders analytische, anatomisch fundierte Perspektive in den Unterricht – sowohl bei seinen „WCS Wednesdays“ in Berlin als auch auf Workshops im In- und Ausland.",
       "bioEn": "Florian Hamm began dancing in Graz in 2018, is now based in Berlin, and competes in the WSDC All-Star division. Trained in classical music (piano & violin) and as a yoga teacher, he brings an analytical, anatomy-informed teaching style to his Berlin “WCS Wednesdays” series as well as workshops across Europe.",
-      "teachingFocus": ["Biomechanics", "Structure", "Musicality", "Foundations"],
+      "teachingFocus": [
+        "Biomechanics",
+        "Structure",
+        "Musicality",
+        "Foundations"
+      ],
       "communityVoices": [
         {
           "summaryDe": "Workshop-Ankündigungen beschreiben seinen Stil als analytisch, strukturiert und konzeptuell – mit klarem Fokus auf Anatomie und Bewegungsmechanik.",
@@ -296,8 +480,12 @@
           "sourceUrl": "https://wcs-wednesdays.de/"
         }
       ],
-      "sources": ["https://wcs-wednesdays.de/", "https://hepcatclub.com/"],
-      "updatedAt": "2026-12-21"
+      "sources": [
+        "https://wcs-wednesdays.de/",
+        "https://hepcatclub.com/"
+      ],
+      "updatedAt": "2026-12-21",
+      "wsdcDivision": "All-Star"
     },
     "igor-pitangui": {
       "homeBase": "International",
@@ -305,10 +493,18 @@
       "taglineEn": "International WCS champion & director of Global Grand Prix WCS Championships",
       "bioDe": "Igor Pitangui verfügt über mehr als 15 Jahre Erfahrung im West Coast Swing, ist für seine Vielseitigkeit in beiden Rollen (Lead & Follow) bekannt und organisiert die Global Grand Prix WCS Championships. Gemeinsam mit seiner Tanzpartnerin Fernanda Dubiel tourt er weltweit durch über 30 Länder mit Workshops zu Connection, Musikalität und dynamischer Bewegung.",
       "bioEn": "Igor Pitangui brings over 15 years of West Coast Swing experience, is widely known for his versatility in both leading and following, and directs the Global Grand Prix WCS Championships. Together with Fernanda Dubiel he has taught across more than 30 countries, focusing on connection, musicality, and dynamic movement.",
-      "teachingFocus": ["Connection", "Musicality", "Dynamic Movement", "Both Roles"],
+      "teachingFocus": [
+        "Connection",
+        "Musicality",
+        "Dynamic Movement",
+        "Both Roles"
+      ],
       "communityVoices": [],
-      "sources": ["https://igorandfernanda.com/"],
-      "updatedAt": "2026-12-21"
+      "sources": [
+        "https://igorandfernanda.com/"
+      ],
+      "updatedAt": "2026-12-21",
+      "wsdcDivision": "Champion"
     }
   }
 }

@@ -261,6 +261,7 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
   * Auf Basis des bestehenden D1-Feldes `trainer` (Normalisierung der Namen): Such-/Filterfunktion nach Trainer:in sowie automatische Pro-Übersichten (Liste + Karte + Überschneidungs-Check).
   * Optional kombinierbar mit Feature 2 (Kalender-Abo für bestimmte Pros oder *„Alle Pro-Workshops in meinem 250-km-Umkreis“*).
   * **Neu (Idee 21.12.2026):** **„Top 10 nach kommenden Terminen“** (für Deutschland bzw. umschaltbar je Land/Europa) als kompakter Einstiegsblock auf `/pros/` — ohne Wertung/Ranking der Qualität, rein faktenbasiert nach Anzahl kommender eingetragener Termine.
+  * **Umgesetzt (21.12.2026):** **Competition-Status (WSDC Division)** als optionales Feld `wsdcDivision` (`Champion` | `All-Star` | `Advanced`) in `public/data/pro-profiles.json` — ruhig in der Profil-Meta-Zeile unter dem Namen; auf Übersichtskarten nur `Champion` hervorgehoben.
   * Starker SEO- & Share-Hebel (*„[Pro Name] West Coast Swing Europe 2027“*).
 * **4b. Regionale Trainer:innen & Community Heroes auf `wcs-hannover.de` *(aufgenommen am 21.12.2026, offen)*:**
   * **Klare Trennung zu `sugarpush.dance/pros/` (Split-Indexing):** Internationale Touring-Pros, All-Stars & WSDC-Headliner liegen kanonisch bei `sugarpush.dance/pros/`; `wcs-hannover.de` fokussiert sich auf **lokale Trainer:innen & Community Heroes** aus Hannover & Region (`≤ 175 km`).

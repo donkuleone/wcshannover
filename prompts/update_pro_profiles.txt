@@ -36,6 +36,7 @@ Schlüssel unter `profiles` ist der exakte Slug aus `buildProSlug(name)` in `src
   "profiles": {
     "beispiel-pro": {
       "homeBase": "Deutschland",
+      "wsdcDivision": "All-Star",
       "taglineDe": "Kurzcharakteristik auf Deutsch",
       "taglineEn": "Short one-line summary in English",
       "bioDe": "2–4 sachliche Sätze über Hintergrund, Stil und typische Workshop-Schwerpunkte.",

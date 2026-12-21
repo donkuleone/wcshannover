@@ -21,6 +21,7 @@ export interface ProCommunityVoice {
 
 export interface ProCuratedProfile {
   homeBase?: string;
+  wsdcDivision?: 'Champion' | 'All-Star' | 'Advanced';
   taglineDe?: string;
   taglineEn?: string;
   bioDe?: string;

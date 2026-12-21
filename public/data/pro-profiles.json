@@ -185,6 +185,130 @@
       "communityVoices": [],
       "sources": ["https://santaswing.pl/", "https://westiespringthing.com/"],
       "updatedAt": "2026-12-21"
+    },
+    "semion-ovsiannikov": {
+      "homeBase": "International",
+      "taglineDe": "Internationaler WCS-Pro & US-Open-Classic-Finalist (Duo mit Maria Elizarova)",
+      "taglineEn": "International WCS pro & US Open Classic finalist (partnered with Maria Elizarova)",
+      "bioDe": "Semion Ovsiannikov begann mit acht Jahren im Standard- und Latein-Tanzsport und wechselte nach Ausflügen in Salsa, Bachata und Discofox vollständig zum West Coast Swing. Seit 2013 bildet er ein international erfolgreiches Tanz- und Trainerduo mit Maria Elizarova (u. a. US Open Classic Finals, Platz 2 in 2018) und unterrichtet weltweit mit Fokus auf Musikalität, weiche Connection und Humor.",
+      "bioEn": "Semion Ovsiannikov began in Ballroom and Latin at age eight before exploring salsa, bachata, and discofox and committing fully to West Coast Swing. Partnered with Maria Elizarova since 2013 (US Open Classic finalists, 2nd place in 2018), he teaches worldwide with a focus on musicality, smooth connection, and humor.",
+      "teachingFocus": ["Musicality", "Connection", "Contemporary Crossover", "Dialogue"],
+      "communityVoices": [],
+      "sources": ["https://wcs-budafest.com/", "https://westiespringthing.com/"],
+      "updatedAt": "2026-12-21"
+    },
+    "maria-elizarova": {
+      "homeBase": "International",
+      "taglineDe": "Internationale WCS-Pro & US-Open-Classic-Finalistin (Duo mit Semion Ovsiannikov)",
+      "taglineEn": "International WCS pro & US Open Classic finalist (partnered with Semion Ovsiannikov)",
+      "bioDe": "Maria Elizarova startete 2007 mit Tanzen (u. a. Discofox/Hustle, Salsa und Solo-Choreografie), bevor sie zum West Coast Swing wechselte. Seit 2013 tanzt und unterrichtet sie weltweit gemeinsam mit Semion Ovsiannikov (u. a. 2. Platz US Open Classic 2018) und verbindet Elemente aus Contemporary, Urban und Zouk mit vielseitigem Styling und musikalischer Tiefe.",
+      "bioEn": "Maria Elizarova began dancing in 2007 (hustle/discofox, salsa, and solo choreography) before focusing on West Coast Swing. Partnered with Semion Ovsiannikov since 2013 (2nd place US Open Classic 2018), she teaches worldwide blending contemporary, urban, and Zouk influences with versatile styling and musical depth.",
+      "teachingFocus": ["Styling", "Musical Depth", "Movement Freedom", "Partnering"],
+      "communityVoices": [],
+      "sources": ["https://wcs-budafest.com/", "https://westiespringthing.com/"],
+      "updatedAt": "2026-12-21"
+    },
+    "sarah-latton": {
+      "homeBase": "Deutschland",
+      "taglineDe": "Profitänzerin („Let's Dance“), dreifache Latein-Showdance-Meisterin & WCS-Trainerin",
+      "taglineEn": "Pro dancer (“Let's Dance”), 3x Latin Showdance champion & WCS instructor",
+      "bioDe": "Sarah Latton ist eine bekannte deutsche Profitänzerin (u. a. RTL „Let's Dance“), dreifache Meisterin im Latein-Showdance und ausgebildete Tanzlehrerin. Nach 17 Jahren Turniersport erweiterte sie ihren Schwerpunkt deutlich um West Coast Swing – unter anderem mit Platz 3 bei den Open Swing Dance Championships in Los Angeles (Sophisticated Routine, mit Marc Heldt) sowie Workshops und Festivals in ganz Deutschland.",
+      "bioEn": "Sarah Latton is a well-known German professional dancer (featured on RTL’s “Let’s Dance”), three-time Latin Showdance champion, and certified dance teacher. After 17 years in competitive Latin, she expanded deeply into West Coast Swing—earning 3rd place at The Open Swing Dance Championships (Sophisticated Routine with Marc Heldt) and teaching workshops across Germany.",
+      "teachingFocus": ["Technique", "Styling", "Connection", "Musicality"],
+      "communityVoices": [],
+      "sources": ["https://www.sarahlatton.de/", "https://www.hamburg-dance-academy.de/"],
+      "updatedAt": "2026-12-21"
+    },
+    "bryn-anderson": {
+      "homeBase": "USA",
+      "taglineDe": "NASDE-Champion & Top-WCS-Trainerin (Duo mit Kenneth „KP“ Rutland)",
+      "taglineEn": "NASDE champion & world-class WCS instructor (partnered with Kenneth “KP” Rutland)",
+      "bioDe": "Bryn Anderson begann bereits im Alter von fünf Jahren mit West Coast Swing und ergänzte ihr Training um Ballett, Jazz, Contemporary und Latein. Seit 2017 tanzt und unterrichtet sie mit Kenneth „KP“ Rutland (NASDE Champions, Top-Platzierungen bei The Open) und verbindet weltweit klassische WCS-Grundlagen mit Street-Style- und Contemporary-Einflüssen.",
+      "bioEn": "Bryn Anderson started West Coast Swing at age five and cross-trained in ballet, jazz, contemporary, and Latin. Partnered with Kenneth “KP” Rutland since 2017 (NASDE champions, top finishers at The Open), she teaches globally blending classic WCS fundamentals with street-style and contemporary concepts.",
+      "teachingFocus": ["Fundamentals", "Street & Contemporary Fusion", "Musicality", "Connection"],
+      "communityVoices": [],
+      "sources": ["https://www.swingvester.com/", "https://theplatformwcs.nyc/"],
+      "updatedAt": "2026-12-21"
+    },
+    "kenneth-rutland": {
+      "homeBase": "USA",
+      "taglineDe": "NASDE-Champion & internationaler WCS-Pro mit Hip-Hop-Wurzeln (mit Bryn Anderson)",
+      "taglineEn": "NASDE champion & international WCS pro with hip-hop roots (with Bryn Anderson)",
+      "bioDe": "Kenneth „KP“ Rutland wuchs mit Hip-Hop auf und entdeckte nach Salsa, Bachata, Kizomba und DFW Swingout 2015 seine Hauptdisziplin West Coast Swing. Seit 2017 startet und unterrichtet er international gemeinsam mit Bryn Anderson (NASDE Champions, The-Open-Erfolge) – bekannt für markante Isolationen, Rhythmusvariationen und kreative Verbindung von Street-Dance-Elementen mit WCS.",
+      "bioEn": "Kenneth “KP” Rutland grew up dancing hip-hop and explored salsa, bachata, kizomba, and DFW Swingout before focusing on West Coast Swing in 2015. Partnered with Bryn Anderson since 2017 (NASDE champions, top finishes at The Open), he teaches worldwide combining isolations, rhythm variations, and street-dance styling with smooth WCS technique.",
+      "teachingFocus": ["Isolations", "Hip-Hop Fusion", "Musicality", "Rhythm Variations"],
+      "communityVoices": [],
+      "sources": ["https://www.swingvester.com/", "https://theplatformwcs.nyc/"],
+      "updatedAt": "2026-12-21"
+    },
+    "jakub-jakoubek": {
+      "homeBase": "Berlin, Deutschland",
+      "taglineDe": "Internationaler WCS-Künstler & Trainer aus Tschechien (Duo „J'Em“ mit Emeline Rochefeuille)",
+      "taglineEn": "International WCS artist & educator from Czechia (half of “J'Em” with Emeline Rochefeuille)",
+      "bioDe": "Jakub Jakoubek stammt aus Tschechien, lebt in Berlin und bringt einen starken Hintergrund im Standard- und Latein-Turniersport mit. Seit 2016 bildet er gemeinsam mit Emeline Rochefeuille das weltweit gefragte Duo „J'Em“ (u. a. Sieg in der Classic Division bei The Open) und unterrichtet internationale Workshops rund um organische Bewegung, Verbindung, Improvisation und Musikalität.",
+      "bioEn": "Originally from the Czech Republic and based in Berlin, Jakub Jakoubek brings a strong Ballroom and Latin background to West Coast Swing. Since 2016 he has formed half of the acclaimed duo “J'Em” with Emeline Rochefeuille (including winning Classic Division at The Open), teaching organic movement, partner dialogue, improvisation, and musicality worldwide.",
+      "teachingFocus": ["Organic Movement", "Partner Dialogue", "Musicality", "Improvisation"],
+      "communityVoices": [
+        {
+          "summaryDe": "Festival-Beschreibungen betonen beim Duo J'Em die Verbindung aus klarer Körperkommunikation, Contemporary-Einflüssen und spielerischer Improvisation.",
+          "summaryEn": "Festival profiles highlight J'Em’s blend of clear physical communication, contemporary influences, and playful improvisation.",
+          "sourceLabel": "jemwcs.com",
+          "sourceUrl": "https://jemwcs.com/"
+        }
+      ],
+      "sources": ["https://jemwcs.com/", "https://time-to-swing.de/"],
+      "updatedAt": "2026-12-21"
+    },
+    "christina-landowski": {
+      "homeBase": "Deutschland",
+      "taglineDe": "ADTV-Tanzlehrerin, All-Star-Tänzerin & versierte Switch-Trainerin (Lead & Follow)",
+      "taglineEn": "ADTV dance teacher, All-Star competitor & versatile switch educator (Lead & Follow)",
+      "bioDe": "Christina Landowski ist zertifizierte ADTV-Tanzlehrerin aus Deutschland und startet auf WSDC-All-Star-Niveau. Sie ist in der europäischen Szene besonders dafür bekannt, beide Rollen (Lead und Follow) souverän zu beherrschen und regelmäßig im Switching zu unterrichten und anzutreten. Ihr Unterrichtsschwerpunkt liegt auf sauberer Technik, Körpermechanik und Musikalität.",
+      "bioEn": "Christina Landowski is a certified ADTV dance instructor based in Germany competing at the WSDC All-Star level. Known across Europe for her versatility in both roles (leading and following), she frequently teaches and competes in switching divisions with a focus on solid technique, body mechanics, and musicality.",
+      "teachingFocus": ["Lead & Follow Switching", "Technique", "Body Mechanics", "Musicality"],
+      "communityVoices": [],
+      "sources": ["https://time-to-swing.de/"],
+      "updatedAt": "2026-12-21"
+    },
+    "fabio-zanardelli": {
+      "homeBase": "Berlin, Deutschland",
+      "taglineDe": "ADTV-Tanzlehrer & WCS-Trainer (weRK36 Berlin) mit Hip-Hop- & Latein-Background",
+      "taglineEn": "ADTV teacher & WCS instructor (weRK36 Berlin) with hip-hop & ballroom roots",
+      "bioDe": "Fabio Zanardelli unterrichtet seit 2016 professionell und bringt Erfahrungen aus Hip-Hop, Urban Styles, Contemporary sowie Standard/Latein mit. An der Berliner Tanzschule weRK36 leitet er nahezu täglich West-Coast-Swing-Kurse von Beginner bis Advanced und startet aktiv auf europäischen WSDC-Festivals.",
+      "bioEn": "Fabio Zanardelli has taught professionally since 2016, bringing roots in hip-hop, urban styles, contemporary, and ballroom/Latin. At Tanzschule weRK36 in Berlin he teaches West Coast Swing classes across levels from beginner to advanced and actively competes on the European WSDC circuit.",
+      "teachingFocus": ["Dynamics", "Musicality", "Urban Crossover", "Technique"],
+      "communityVoices": [],
+      "sources": ["https://www.werk36.de/", "https://fabiozanardellidance.de/"],
+      "updatedAt": "2026-12-21"
+    },
+    "florian-hamm": {
+      "homeBase": "Berlin, Deutschland",
+      "taglineDe": "All-Star-Tänzer, WCS-Wednesdays-Initiator & analytischer Biomechanik-Coach",
+      "taglineEn": "All-Star competitor, WCS Wednesdays organizer & analytical biomechanics coach",
+      "bioDe": "Florian Hamm begann seine Tanzreise 2018 in Graz, lebt heute in Berlin und startet international in der WSDC-All-Star-Division. Als studierter Musiker (Klavier & Violine) und ausgebildeter Yogalehrer bringt er eine besonders analytische, anatomisch fundierte Perspektive in den Unterricht – sowohl bei seinen „WCS Wednesdays“ in Berlin als auch auf Workshops im In- und Ausland.",
+      "bioEn": "Florian Hamm began dancing in Graz in 2018, is now based in Berlin, and competes in the WSDC All-Star division. Trained in classical music (piano & violin) and as a yoga teacher, he brings an analytical, anatomy-informed teaching style to his Berlin “WCS Wednesdays” series as well as workshops across Europe.",
+      "teachingFocus": ["Biomechanics", "Structure", "Musicality", "Foundations"],
+      "communityVoices": [
+        {
+          "summaryDe": "Workshop-Ankündigungen beschreiben seinen Stil als analytisch, strukturiert und konzeptuell – mit klarem Fokus auf Anatomie und Bewegungsmechanik.",
+          "summaryEn": "Workshop listings describe his style as analytical, structured, and conceptual, emphasizing anatomy and movement mechanics.",
+          "sourceLabel": "wcs-wednesdays.de",
+          "sourceUrl": "https://wcs-wednesdays.de/"
+        }
+      ],
+      "sources": ["https://wcs-wednesdays.de/", "https://hepcatclub.com/"],
+      "updatedAt": "2026-12-21"
+    },
+    "igor-pitangui": {
+      "homeBase": "International",
+      "taglineDe": "Internationaler WCS-Champion & Direktor der Global Grand Prix WCS Championships",
+      "taglineEn": "International WCS champion & director of Global Grand Prix WCS Championships",
+      "bioDe": "Igor Pitangui verfügt über mehr als 15 Jahre Erfahrung im West Coast Swing, ist für seine Vielseitigkeit in beiden Rollen (Lead & Follow) bekannt und organisiert die Global Grand Prix WCS Championships. Gemeinsam mit seiner Tanzpartnerin Fernanda Dubiel tourt er weltweit durch über 30 Länder mit Workshops zu Connection, Musikalität und dynamischer Bewegung.",
+      "bioEn": "Igor Pitangui brings over 15 years of West Coast Swing experience, is widely known for his versatility in both leading and following, and directs the Global Grand Prix WCS Championships. Together with Fernanda Dubiel he has taught across more than 30 countries, focusing on connection, musicality, and dynamic movement.",
+      "teachingFocus": ["Connection", "Musicality", "Dynamic Movement", "Both Roles"],
+      "communityVoices": [],
+      "sources": ["https://igorandfernanda.com/"],
+      "updatedAt": "2026-12-21"
     }
   }
 }

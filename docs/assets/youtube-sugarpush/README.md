@@ -1,6 +1,6 @@
 # Sugar Push – YouTube Channel Assets & Copy
 
-Ready-to-use branding assets and English copy for the official **Sugar Push** (`https://sugarpush.dance/`) YouTube channel.
+Ready-to-use branding assets and English copy for the official **Sugar Push** (`https://sugarpush.dance/`) YouTube channel: **`https://www.youtube.com/@sugarpushdance`** (`Sugar Push – West Coast Swing`).
 
 Regenerate the PNGs anytime with:
 
@@ -101,10 +101,11 @@ Useful links:
 
 ## Quick Launch Checklist
 
-- [ ] Claim handle (ideally `@sugarpushdance`).
-- [ ] Upload `sugarpush-youtube-logo-800x800.png` as profile picture.
-- [ ] Upload `sugarpush-youtube-banner-2560x1440.png` as banner (verify safe-area preview).
-- [ ] Upload `sugarpush-youtube-watermark-150x150.png` as video watermark (display: *Entire video*).
-- [ ] Add English channel description, keywords, and link to `https://sugarpush.dance/`.
+- [x] Claim handle (`@sugarpushdance`, 21.12.2026).
+- [x] Set channel name to `Sugar Push – West Coast Swing`.
+- [x] Upload `sugarpush-youtube-logo-800x800.png` as profile picture.
+- [x] Upload `sugarpush-youtube-banner-2560x1440.png` as banner (verify safe-area preview).
+- [x] Upload `sugarpush-youtube-watermark-150x150.png` as video watermark (display: *Entire video*).
+- [x] Add English channel description, keywords, upload default template, and link to `https://sugarpush.dance/`.
 - [ ] Keep videos out until Sugar Push EN videos are ready (ideally start with 3–5 short videos: platform teaser, map/planner, WSDC/Pro overview, BPM counter).
-- [ ] Later (once live): add the YouTube channel URL to `sameAs` in Sugar Push structured data (`JSON-LD`).
+- [ ] Later (once live): add `https://www.youtube.com/@sugarpushdance` to `sameAs` in Sugar Push structured data (`JSON-LD`).

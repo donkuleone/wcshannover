@@ -290,4 +290,34 @@ Da der öffentliche Google PageRank (0–10) nicht mehr existiert, definiert die
 * **Warum PR 3–4 (bzw. DR 15–25) für Platz 1 in Hannover ausreicht:** Die direkten Wettbewerber auf Seite 1 (spokusa.de, ttc-gelb-weiss.de, kressler.de, bodscheller.de, psh-bult.de) sind regionale Vereine und Tanzschulen mit niedriger bis mittlerer Domain-Autorität. Einzige Ausnahme mit sehr hoher Domain-Autorität ist hannover96.de – dort rankt jedoch nur eine einzelne, statische Kurs-News. Gegen solche Einzelseiten setzt sich eine spezialisierte, ständig aktualisierte Community-Plattform mit hoher thematischer Tiefe (Topical Authority) bereits mit solidem regionalem Linkprofil durch.  
 * **Wichtigster Hebel neben der reinen Kennzahl:** Qualität schlägt Masse. Schon 10–15 echte, thematisch passende Links aus Hannover (z. B. SPOKUSA, TTC Gelb-Weiß, Let's Dance e.V., swing-hannover.de, hannover.de) und der deutschen WCS-Szene (west-coast-swing.net, westcoastswing-hamburg.net, wcsgermany.com) mit natürlichen Ankertexten („West Coast Swing Hannover“, „WCS Hannover“) wirken deutlich stärker als Dutzende generische Verzeichnis-Links.
 
-*West Coast Swing Hannover & Region  •  v3 SEO-Offensive  •  Aktualisiert am 18.12.2026*  
+### 8.5 Google Search Console – Indexierungs-Baseline (Stand 21.12.2026)
+
+Erster vollständiger Abgleich der Google Search Console (Seiten-Indexierung) für beide Brands nach dem Multi-Page-/Event-Detailseiten-Rollout und dem Soft Launch von `sugarpush.dance`.
+
+| Kennzahl | `www.wcs-hannover.de` | `sugarpush.dance` |
+| :---- | ---: | ---: |
+| URLs in aktueller Sitemap (Build) | **813** (397 DE + 397 EN + 19 andere) | **802** (383 EN + 383 DE + 36 andere) |
+| GSC **Indexiert** | **402** | **3** |
+| GSC **Nicht indexiert** | **314** | **22** |
+| – *Gecrawlt – zurzeit nicht indexiert* | **288** *(Validierung: fehlgeschlagen)* | **17** *(Validierung: nicht gestartet)* |
+| – *Alternative Seite mit richtigem kanonischen Tag* | **15** | **3** |
+| – *Seite mit Weiterleitung* | **11** | **2** |
+
+#### Detailauswertung der 288 „Gecrawlt – zurzeit nicht indexiert“-URLs (`www.wcs-hannover.de`)
+
+* **Crawl-Zeitpunkt:** 283 URLs am 19.12.2026, 5 URLs am 20.12.2026 (ein einzelner initialer Crawl-Schub). 284 URLs sind noch in der aktuellen Sitemap, 4 bereits abgelaufen (19.12.2026).
+* **Sprachverteilung:** **247 URLs (85,8 %) sind `/en/events/…`**, nur **39 URLs (13,5 %) sind DE `/events/…`**, plus 2 sonstige (`/melden/`, `/en/planner/`).
+* **Regionale Aufteilung (Luftlinie ab Hannover):**
+  * **DE (`/events/…`, 39):** 11 regional (`≤ 175 km`, meist Randregionen/Kurse; unter 50 km nur Hameln), **22 überregional (`> 175 km` / Ausland**, z. B. Oslo, Lissabon, Budapest, Tromsø, Krakau, Brüssel, Zürich, Berlin, Köln), 0 WSDC, 6 nicht zugeordnet/abgelaufen.
+  * **EN (`/en/events/…`, 247):** 96 regional (`≤ 175 km`), **124 überregional (`> 175 km` / Ausland)**, 13 WSDC, 14 nicht zugeordnet/abgelaufen.
+
+#### Diagnose & Konsequenz für Phase 4 (Split-Indexing)
+
+1. **Deutsche Hannover-Kernseiten sind gesund:** Fast alle regionalen deutschen Event-Detailseiten von `wcs-hannover.de` wurden bereits indexiert.
+2. **Aktuelle Überlappung im Code:** In `src/lib/seo.ts` (`isIndexableEventPage`) gilt für `wcs-hannover.de` derzeit `if (!ev.wsdc) return true;`, wodurch auch überregionale EU-Socials (`> 175 km`) auf `wcs-hannover.de` als `index, follow` + `self-canonical` in der Sitemap stehen – parallel zu `sugarpush.dance`.
+3. **Bewusstes Vorgehen (keine Sofort-Änderung in Phase 3):** `wcs-hannover.de` bleibt wie vereinbart unverändert, solange `sugarpush.dance` erst bei 3 indexierten Seiten steht.
+4. **Check in 2–4 Wochen & Vorbereitung Phase 4:**
+   * Wachstum von `sugarpush.dance` (Indexiert-Anzahl, entdeckte Sitemap-URLs) beobachten; optional für `/`, `/wsdc/`, `/planer/`, `/bpm/` manuell *Indexierung beantragen*.
+   * Sobald `sugarpush.dance` Traktion hat: `isIndexableEventPage` in `src/lib/seo.ts` für `wcs-hannover.de` auf regional (`≤ 175 km`) schärfen (`> 175 km` per Cross-Domain-Canonical → `sugarpush.dance`, ohne `noindex`) und den Umgang mit `/en/events/` auf `wcs-hannover.de` entscheiden.
+
+*West Coast Swing Hannover & Region  •  v3 SEO-Offensive  •  Aktualisiert am 21.12.2026*  

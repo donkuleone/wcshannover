@@ -170,9 +170,10 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
     4. Anonymer Erstkontakt per Resend-E-Mail-Relay (keine offenen Mail-Adressen/Telefonnummern).
     5. Automatischer Ablauf nach Event-`enddatum`, Rate-Limit pro IP/E-Mail + *„Melden“*-Link (bei Meldung sofortige Admin-Prüfung/Deaktivierung).
   * **Offene Entscheidungen (später klären):**
-    1. **Scope:** Erst auf `wcs-hannover.de` (geringeres Scam-Risiko durch engere regionale Community) oder direkt auf beiden Brands (inkl. großer WSDC-Festivals auf `sugarpush.dance`)?
+    1. **Scope / Brand-Zuordnung:** Tendenz (Rolf, 21.12.2026) eher **exklusiver für `sugarpush.dance`** (internationale WSDC-/Festival-Events); Integration auf `wcs-hannover.de` bleibt als Option für die spätere Diskussion offen.
     2. **Reihenfolge:** Zusammen mit `Pair Up` als gemeinsames `board_type`-MVP (`pairup` + `ticket`) starten oder `ticket` erst nach Praxistest von `Pair Up` aktivieren?
     3. **Vertrauens-/Schutz-Niveau:** Reicht Double-Opt-In + Disclaimer + Melden-Link, oder sollten Ticket-Angebote (im Gegensatz zu `Pair Up`) vor Veröffentlichung optional durch Admins/Community Heroes kurz freigegeben werden?
+  * **Festgelegter Zuschnitt (Rolf, 21.12.2026):** Reines **Zusammenbringen von Anbieter:in und Interessent:in** (Angebot einstellen, suchen, Interesse melden). **Alles danach läuft bewusst außerhalb der Plattform** — inklusive Bezahlung sowie des meist nötigen E-Mail-Ping-Pongs mit dem Veranstalter (Ticket-ID / Namen umhängen). Kein Checkout, kein Treuhand-Service, keine Transfer-Abwicklung, keine Haftung.
 
 * **Judges-Vermittlung für Veranstalter *(niedrige Priorität / Parkplatz-Idee)*:**
   * **Grobe Idee:** Einfache Vermittlung/Übersicht, wenn Veranstalter für Competitions/Jack & Jills noch **Judges** suchen – bzw. erfahrene Tänzer:innen/Judges sich für bestimmte Termine oder Regionen anbieten können.

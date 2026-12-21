@@ -1327,6 +1327,30 @@ function generateProProfilePages(): Plugin {
             `<link rel="alternate" hreflang="x-default" href="${enUrl}" />`,
           )
           .replace(
+            /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i,
+            `<meta property="og:title" content="${titleEsc}" />`,
+          )
+          .replace(
+            /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i,
+            `<meta property="og:description" content="${descEsc}" />`,
+          )
+          .replace(
+            /<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/i,
+            `<meta property="og:url" content="${canonicalUrl}" />`,
+          )
+          .replace(
+            /<meta\s+property="og:image:alt"\s+content="[^"]*"\s*\/?>/i,
+            `<meta property="og:image:alt" content="${nameEsc}" />`,
+          )
+          .replace(
+            /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/i,
+            `<meta name="twitter:title" content="${titleEsc}" />`,
+          )
+          .replace(
+            /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/i,
+            `<meta name="twitter:description" content="${descEsc}" />`,
+          )
+          .replace(
             /<div id="app">[\s\S]*?<\/div>/i,
             `<div id="app"><main><h1>${nameEsc}</h1><p>${descEsc}</p><p><a href="${backHref}">${escapeHtml(backLabel)}</a></p></main></div>`,
           );

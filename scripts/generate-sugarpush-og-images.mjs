@@ -156,6 +156,21 @@ const CARDS = [
       </div>`,
   },
   {
+    file: 'pros.png',
+    kicker: 'PRO & TEACHER RADAR',
+    title: 'Discover West Coast Swing Pros & Upcoming Workshops',
+    subtitle: 'Curated pro profiles, teaching focus, WSDC divisions, and all upcoming festivals and intensives across Europe & beyond.',
+    pills: ['Curated Profiles', 'Upcoming Lineups', 'Co-Teachers', 'DE / EN'],
+    url: 'sugarpush.dance/pros/',
+    visual: `
+      <div class="visual-card">
+        <div class="mini-row"><span class="dot amber"></span><span>Champions &amp; All-Stars</span><span class="tag amber-tag">WSDC</span></div>
+        <div class="mini-row"><span class="dot teal"></span><span>Curated Bios &amp; Focus</span><span class="tag teal-tag">DE / EN</span></div>
+        <div class="mini-row"><span class="dot violet"></span><span>Upcoming Festival Dates</span><span class="tag violet-tag">Live</span></div>
+        <div class="mini-row"><span class="dot blue"></span><span>Often on the Same Lineup</span><span class="tag">Radar</span></div>
+      </div>`,
+  },
+  {
     file: 'melden.png',
     kicker: 'COMMUNITY SUBMISSION',
     title: 'Submit a WCS Event or Class',

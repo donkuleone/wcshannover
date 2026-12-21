@@ -78,14 +78,17 @@ export function ProsPage() {
   const [sortMode, setSortMode] = useState<ProSortMode>('count');
   const [copiedLink, setCopiedLink] = useState(false);
   const [editModalOpen, setEditModalOpen] = useState(false);
-  const [editCategory, setEditCategory] = useState<'division' | 'bio' | 'homeBase' | 'source' | 'other'>('division');
+  const [editCategory, setEditCategory] = useState<'division' | 'bio' | 'homeBase' | 'source' | 'other' | 'remove'>('division');
   const [editMessage, setEditMessage] = useState('');
   const [editSourceUrl, setEditSourceUrl] = useState('');
   const [editEmail, setEditEmail] = useState('');
   const [editHp, setEditHp] = useState('');
   const [editSubmitting, setEditSubmitting] = useState(false);
   const [editSuccess, setEditSuccess] = useState(false);
+  const [editSuccessNeedsConfirm, setEditSuccessNeedsConfirm] = useState(false);
   const [editError, setEditError] = useState<string | null>(null);
+  const [confirmState, setConfirmState] = useState<'idle' | 'loading' | 'confirmed' | 'already' | 'error'>('idle');
+  const [confirmMessage, setConfirmMessage] = useState<string | null>(null);
 
   useEffect(() => {
     applyTheme(theme, true);
@@ -125,6 +128,69 @@ export function ProsPage() {
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const hash = window.location.hash || '';
+    const match = hash.match(/confirm-removal=([^&]+)/);
+    if (!match?.[1]) return;
+    let token = match[1];
+    try {
+      token = decodeURIComponent(token);
+    } catch {
+      // keep raw
+    }
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    setConfirmState('loading');
+    setConfirmMessage(null);
+    fetch('/api/pro-edit-confirm', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token, locale }),
+    })
+      .then(async (res) => {
+        const data = (await res.json()) as {
+          ok?: boolean;
+          alreadyConfirmed?: boolean;
+          proName?: string;
+          error?: string;
+        };
+        if (!res.ok || !data.ok) {
+          setConfirmState('error');
+          setConfirmMessage(
+            data.error ||
+              (isEn
+                ? 'Could not confirm your removal request.'
+                : 'Der Löschantrag konnte nicht bestätigt werden.'),
+          );
+          return;
+        }
+        if (data.alreadyConfirmed) {
+          setConfirmState('already');
+          setConfirmMessage(
+            isEn
+              ? `Your removal request for ${data.proName || 'this profile'} was already confirmed.`
+              : `Dein Löschantrag für ${data.proName || 'dieses Profil'} wurde bereits bestätigt.`,
+          );
+        } else {
+          setConfirmState('confirmed');
+          setConfirmMessage(
+            isEn
+              ? `Thank you! Your removal request for ${data.proName || 'this profile'} is confirmed and will be reviewed shortly.`
+              : `Vielen Dank! Dein Löschantrag für ${data.proName || 'dieses Profil'} ist bestätigt und wird zeitnah geprüft.`,
+          );
+          trackUmamiEvent('Pro-Löschantrag bestätigt', { pro: data.proName || '' });
+        }
+      })
+      .catch(() => {
+        setConfirmState('error');
+        setConfirmMessage(
+          isEn
+            ? 'Network error while confirming your request.'
+            : 'Netzwerkfehler beim Bestätigen des Löschantrags.',
+        );
+      });
+  }, [isEn, locale]);
 
   const allPros = useMemo(
     () => mergeCuratedPros(aggregatePros(events), curatedProfiles),
@@ -193,8 +259,11 @@ export function ProsPage() {
   const openEditModal = () => {
     setEditModalOpen(true);
     setEditSuccess(false);
+    setEditSuccessNeedsConfirm(false);
     setEditError(null);
   };
+
+  const isRemovalCategory = editCategory === 'remove';
 
   const handleSubmitEditRequest = async (e: Event) => {
     e.preventDefault();
@@ -216,7 +285,11 @@ export function ProsPage() {
           locale,
         }),
       });
-      const data = (await res.json()) as { ok?: boolean; error?: string };
+      const data = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        needsConfirmation?: boolean;
+      };
       if (!res.ok || !data.ok) {
         setEditError(
           data.error ||
@@ -224,10 +297,14 @@ export function ProsPage() {
         );
       } else {
         setEditSuccess(true);
+        setEditSuccessNeedsConfirm(Boolean(data.needsConfirmation));
         setEditMessage('');
         setEditSourceUrl('');
         setEditEmail('');
-        trackUmamiEvent('Pro-Korrekturvorschlag gesendet', { pro: activePro.name });
+        trackUmamiEvent('Pro-Korrekturvorschlag gesendet', {
+          pro: activePro.name,
+          category: editCategory,
+        });
       }
     } catch {
       setEditError(
@@ -449,7 +526,37 @@ export function ProsPage() {
         </section>
 
         {/* Hauptinhalt */}
-        <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+        <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-5">
+          {confirmState !== 'idle' && (
+            <div
+              role="status"
+              class={`rounded-2xl border p-4 flex items-start justify-between gap-3 text-sm ${
+                confirmState === 'error'
+                  ? 'bg-red-500/10 border-red-500/30 text-red-800 dark:text-red-200'
+                  : confirmState === 'loading'
+                    ? 'bg-sky-500/10 border-sky-500/30 text-sky-800 dark:text-sky-200'
+                    : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-800 dark:text-emerald-200'
+              }`}
+            >
+              <span>
+                {confirmState === 'loading'
+                  ? isEn
+                    ? 'Confirming your removal request…'
+                    : 'Bestätige deinen Löschantrag…'
+                  : confirmMessage}
+              </span>
+              {confirmState !== 'loading' && (
+                <button
+                  type="button"
+                  onClick={() => setConfirmState('idle')}
+                  aria-label={isEn ? 'Close' : 'Schließen'}
+                  class="text-lg leading-none opacity-70 hover:opacity-100 cursor-pointer"
+                >
+                  ×
+                </button>
+              )}
+            </div>
+          )}
           {loading ? (
             <p class="text-sm text-wcsNavy-600 dark:text-slate-400">
               {isEn ? 'Loading pros & upcoming events…' : 'Lade Pros & kommende Termine…'}
@@ -827,9 +934,13 @@ export function ProsPage() {
             {editSuccess ? (
               <div class="space-y-4">
                 <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-3.5 text-sm text-emerald-800 dark:text-emerald-200">
-                  {isEn
-                    ? 'Thank you! Your suggestion has been sent privately for review.'
-                    : 'Vielen Dank! Dein Hinweis wurde vertraulich zur Prüfung versendet.'}
+                  {editSuccessNeedsConfirm
+                    ? isEn
+                      ? 'Almost done! Please check your email inbox (including spam) and click the confirmation link within 48 hours. Only after confirmation will we review your removal request.'
+                      : 'Fast geschafft! Bitte prüfe dein Postfach (auch den Spam-Ordner) und klicke innerhalb von 48 Stunden auf den Bestätigungslink. Erst danach erhalten wir deinen Löschantrag zur Prüfung.'
+                    : isEn
+                      ? 'Thank you! Your suggestion has been sent privately for review.'
+                      : 'Vielen Dank! Dein Hinweis wurde vertraulich zur Prüfung versendet.'}
                 </div>
                 <button
                   type="button"
@@ -862,7 +973,8 @@ export function ProsPage() {
                           | 'bio'
                           | 'homeBase'
                           | 'source'
-                          | 'other',
+                          | 'other'
+                          | 'remove',
                       )
                     }
                     class="w-full px-3 py-2 rounded-xl bg-wcsNavy-50 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-sm text-wcsNavy-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-wcsPink-500/60"
@@ -880,11 +992,37 @@ export function ProsPage() {
                       {isEn ? 'Source / link' : 'Quelle / Link'}
                     </option>
                     <option value="other">{isEn ? 'Other' : 'Sonstiges'}</option>
+                    <option value="remove">
+                      {isEn ? 'Request profile removal' : 'Profil entfernen / löschen'}
+                    </option>
                   </select>
                 </label>
 
+                {isRemovalCategory && (
+                  <div class="rounded-xl bg-amber-500/10 border border-amber-500/30 p-3 text-xs text-amber-900 dark:text-amber-200 leading-relaxed space-y-1.5">
+                    <p>
+                      {isEn
+                        ? 'We review removal requests manually and send you a confirmation email first (double opt-in). Curated profile details are removed after review; event lineups remain unchanged unless noted.'
+                        : 'Wir prüfen Löschanträge manuell und schicken dir zuerst einen Bestätigungslink per E-Mail (Double-Opt-In). Kuratierte Profildaten werden nach Prüfung entfernt.'}
+                    </p>
+                    <p class="opacity-90">
+                      {isEn
+                        ? 'Tip: If you are not using an email from your website or studio, add a link to your Instagram or web profile so we can verify your request easily.'
+                        : 'Tipp: Falls du keine E-Mail deiner Website oder Tanzschule nutzt, gib kurz einen Link zu deinem Instagram- oder Web-Profil an, damit wir die Anfrage eindeutig zuordnen können.'}
+                    </p>
+                  </div>
+                )}
+
                 <label class="block space-y-1 text-xs font-bold text-wcsNavy-700 dark:text-slate-200">
-                  <span>{isEn ? 'Your correction or note *' : 'Dein Hinweis / Korrektur *'}</span>
+                  <span>
+                    {isRemovalCategory
+                      ? isEn
+                        ? 'Reason / comment *'
+                        : 'Begründung / Kommentar *'
+                      : isEn
+                        ? 'Your correction or note *'
+                        : 'Dein Hinweis / Korrektur *'}
+                  </span>
                   <textarea
                     required
                     minLength={8}
@@ -893,16 +1031,28 @@ export function ProsPage() {
                     value={editMessage}
                     onInput={(e) => setEditMessage((e.target as HTMLTextAreaElement).value)}
                     placeholder={
-                      isEn
-                        ? 'e.g. Correct division is Advanced, or updated studio bio...'
-                        : 'z. B. Richtige Division ist Advanced, oder aktualisierte Tanzschule…'
+                      isRemovalCategory
+                        ? isEn
+                          ? 'e.g. Please remove my profile from the Pro Radar, or duplicate/typo…'
+                          : 'z. B. Bitte mein Profil aus dem Pro-Radar entfernen, oder Fehler/Duplikat…'
+                        : isEn
+                          ? 'e.g. Correct division is Advanced, or updated studio bio...'
+                          : 'z. B. Richtige Division ist Advanced, oder aktualisierte Tanzschule…'
                     }
                     class="w-full px-3 py-2 rounded-xl bg-wcsNavy-50 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-sm text-wcsNavy-900 dark:text-white placeholder:text-wcsNavy-400 focus:outline-none focus:ring-2 focus:ring-wcsPink-500/60"
                   />
                 </label>
 
                 <label class="block space-y-1 text-xs font-bold text-wcsNavy-700 dark:text-slate-200">
-                  <span>{isEn ? 'Source URL (optional)' : 'Quellen-URL (optional)'}</span>
+                  <span>
+                    {isRemovalCategory
+                      ? isEn
+                        ? 'Website / Instagram for verification (optional)'
+                        : 'Website / Instagram zur Verifizierung (optional)'
+                      : isEn
+                        ? 'Source URL (optional)'
+                        : 'Quellen-URL (optional)'}
+                  </span>
                   <input
                     type="url"
                     value={editSourceUrl}
@@ -914,10 +1064,17 @@ export function ProsPage() {
 
                 <label class="block space-y-1 text-xs font-bold text-wcsNavy-700 dark:text-slate-200">
                   <span>
-                    {isEn ? 'Your email for replies (optional)' : 'Deine E-Mail für Rückfragen (optional)'}
+                    {isRemovalCategory
+                      ? isEn
+                        ? 'Your email (required for confirmation link) *'
+                        : 'Deine E-Mail (Pflicht für Bestätigungslink) *'
+                      : isEn
+                        ? 'Your email for replies (optional)'
+                        : 'Deine E-Mail für Rückfragen (optional)'}
                   </span>
                   <input
                     type="email"
+                    required={isRemovalCategory}
                     value={editEmail}
                     onInput={(e) => setEditEmail((e.target as HTMLInputElement).value)}
                     placeholder="name@example.com"
@@ -940,15 +1097,23 @@ export function ProsPage() {
                   <button
                     type="submit"
                     disabled={editSubmitting}
-                    class="px-4 py-2 rounded-xl bg-wcsPink-500 hover:bg-wcsPink-600 disabled:opacity-60 text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer"
+                    class={`px-4 py-2 rounded-xl disabled:opacity-60 text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+                      isRemovalCategory
+                        ? 'bg-rose-600 hover:bg-rose-700'
+                        : 'bg-wcsPink-500 hover:bg-wcsPink-600'
+                    }`}
                   >
                     {editSubmitting
                       ? isEn
                         ? 'Sending…'
                         : 'Sende…'
-                      : isEn
-                        ? 'Send suggestion'
-                        : 'Hinweis senden'}
+                      : isRemovalCategory
+                        ? isEn
+                          ? 'Request removal'
+                          : 'Löschung beantragen'
+                        : isEn
+                          ? 'Send suggestion'
+                          : 'Hinweis senden'}
                   </button>
                 </div>
               </form>

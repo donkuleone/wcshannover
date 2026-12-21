@@ -37,6 +37,11 @@ export interface D1Env {
   GEMINI_MODEL_TRANSLATE?: string;
   PUBLIC_EXTRACT_IP_DAILY_LIMIT?: string;
   PUBLIC_EXTRACT_GLOBAL_DAILY_LIMIT?: string;
+  /** Limits für Pro-Radar Änderungs- & Löschanträge (Double-Opt-In). */
+  PRO_EDIT_IP_DAILY_LIMIT?: string;
+  PRO_EDIT_GLOBAL_DAILY_LIMIT?: string;
+  PRO_REMOVAL_EMAIL_DAILY_LIMIT?: string;
+  PRO_REMOVAL_TOKEN_TTL_HOURS?: string;
   /** Mindestanzahl freigegebener Erst-Meldungen für automatisches Vertrauen (Standard 5). */
   EDIT_TRUST_MIN_APPROVED?: string;
   /** Max. direkt live übernommene Änderungen je Event und 24 h (Standard 5). */

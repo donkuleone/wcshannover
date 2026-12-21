@@ -1,7 +1,8 @@
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
-import adminActivitySrc from '../components/AdminEditActivity.tsx?raw';
+import adminEditActivitySrc from '../components/AdminEditActivity.tsx?raw';
 import adminAnalyticsSrc from '../components/AdminAnalytics.tsx?raw';
+import adminProRequestsSrc from '../components/AdminProRequests.tsx?raw';
 import adminStatsSrc from '../components/AdminStats.tsx?raw';
 import statsTimelineChartSrc from '../components/StatsTimelineChart.tsx?raw';
 import urlRiskBannerSrc from '../components/UrlRiskBanner.tsx?raw';
@@ -20,7 +21,8 @@ const serverSources = import.meta.glob('../../functions/api/{_types.ts,admin/**/
 const ADMIN_SOURCES: Record<string, string> = {
   'AdminPage.tsx': adminPageSrc,
   'AdminAnalytics.tsx': adminAnalyticsSrc,
-  'AdminEditActivity.tsx': adminActivitySrc,
+  'AdminEditActivity.tsx': adminEditActivitySrc,
+  'AdminProRequests.tsx': adminProRequestsSrc,
   'AdminStats.tsx': adminStatsSrc,
   'StatsTimelineChart.tsx': statsTimelineChartSrc,
   'UrlRiskBanner.tsx': urlRiskBannerSrc,
@@ -66,6 +68,17 @@ const DYNAMIC_KEYS = [
   'Ohne Koordinaten',
   'Ohne Beschreibung',
   'Ohne Link',
+  // AdminProRequests dynamic category/status labels
+  'WSDC-Division',
+  'Bio / Tagline / Fokus',
+  'Heimatbasis / Tanzschule',
+  'Quelle / Link',
+  'Sonstiges',
+  'Löschantrag',
+  'Wartet auf Bestätigung',
+  'Offen',
+  'Erledigt',
+  'Abgelehnt',
 ];
 
 function collectStaticKeys(): Set<string> {

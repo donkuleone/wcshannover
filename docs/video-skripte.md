@@ -16,6 +16,22 @@ Lebendes Dokument für **alle Video-Skripte, Besprechungen, Motivationen, Sprech
 
 ---
 
+## YouTube-Kanal-Strategie (`sugarpush.dance`, 21.12.2026)
+
+* **Entscheidung:** Ja, ein schlanker **Teaser- & Erklär-Kanal auf YouTube** lohnt sich insbesondere für `sugarpush.dance` (internationale Zielgruppe, zusätzliche Entdeckbarkeit über YouTube-Suche, Marken-Vertrauen & spätere `sameAs`-Verknüpfung im `JSON-LD`). Kein großer Redaktionsdruck — Ziel sind langfristig **3–5 saubere, kurze EN-Videos** (Plattform-Teaser, Karte/Planer, WSDC/Pro-Übersicht, BPM-Counter, ggf. Community Heroes).
+* **SEO-Einordnung:** Kanal-/Beschreibungslinks sind `nofollow`, wirken also v. a. über Referral-Traffic, Marken-Signale und YouTube-Sichtbarkeit (nicht als klassischer Backlink-Juice).
+* **Hosting-Rolle:** Videos auf der Website bleiben primär auf Cloudflare R2 (schnell, werbefrei, datenschutzfreundlich); YouTube dient als zusätzlicher Kanal/Handle für Teaser & Shorts.
+* **Timing:** Handle (bevorzugt `@sugarpushdance`) und Kanalprofil können bereits angelegt werden; aktive Befüllung erst, sobald `sugarpush.dance` EN-Videos produziert werden (Brand-Trennung bleibt gewahrt).
+* **Fertige Assets & Texte (im Repo unter [`docs/assets/youtube-sugarpush/`](./assets/youtube-sugarpush/)):**
+  * Logo (`800×800` PNG, rund-crop-sicher): [`sugarpush-youtube-logo-800x800.png`](./assets/youtube-sugarpush/sugarpush-youtube-logo-800x800.png)
+  * Banner (`2560×1440` PNG, Safe Area `1546×423`): [`sugarpush-youtube-banner-2560x1440.png`](./assets/youtube-sugarpush/sugarpush-youtube-banner-2560x1440.png)
+  * Video-Wasserzeichen (`150×150` PNG, transparent): [`sugarpush-youtube-watermark-150x150.png`](./assets/youtube-sugarpush/sugarpush-youtube-watermark-150x150.png)
+  * EN-Kanaltexte, Handle-Vorschläge, Keywords & Upload-Template: [`docs/assets/youtube-sugarpush/README.md`](./assets/youtube-sugarpush/README.md)
+  * Reproduzierbares Generator-Skript: [`scripts/generate-sugarpush-youtube-assets.mjs`](../scripts/generate-sugarpush-youtube-assets.mjs)
+* **Wichtig:** Videos selbst werden **nicht** ins Git-Repository eingecheckt (`videos/` ist in `.gitignore`).
+
+---
+
 ## Übersicht aller Videos
 
 | # | Thema / Feature | Brand | Sprache / UT | Status | Assets |

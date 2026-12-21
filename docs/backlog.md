@@ -240,7 +240,7 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
 | **3. Einbettbares Community-Widget (`/embed/`)** | Verbreitung (B2B2C) & Community Heroes | Gering (abgespeckte Listen-View) | Ja, 100 % | Offen (neu) |
 | **4. Pro- & Trainer-Radar (`/pros/`)** | Alleinstellungsmerkmal, SEO & Shares | Mittel (Normalisierung `trainer`-Feld) | Ja, 100 % | ✅ Live auf `sugarpush.dance/pros/` (Stand 21.12.2026: MVP + 160 statische DE/EN-Profilseiten + 23 kuratierte Profile + `wsdcDivision` + 35 WSDC-Lineups in D1 + AdminStats-Abdeckung) |
 | **5. „WCS-Saisonkarte“ (9:16 Instagram Story)** | Instagram-Viralität (Wrapped/Flighty-Look) | Mittel (clientseitiges HTML5 Canvas) | Ja, 100 % | Offen (neu) |
-| **6. „Donnerstags-Ticker“ (WhatsApp-Digest)** | Wöchentlicher Gruppen-Traffic | Sehr gering (Text-/Share-Helfer) | Ja, 100 % | Offen — Konzept in [docs/donnerstags-ticker.md](./donnerstags-ticker.md) |
+| **6. „Donnerstags-Ticker“ (WhatsApp-Digest)** | Wöchentlicher Gruppen-Traffic | Sehr gering (Text-/Share-Helfer) | Ja, 100 % | ✅ MVP umgesetzt (Variante A, 21.12.2026: beide Brands, `WeekendDigestModal`) — Konzept in [docs/donnerstags-ticker.md](./donnerstags-ticker.md) |
 
 ### Kurzbeschreibung der neuen Bausteine
 
@@ -278,6 +278,7 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
   * Erzeugt 100 % clientseitig per HTML5 Canvas eine 9:16-PNG-Grafik im Dark-Teal-Stil von `sugarpush.dance` (Wrapped-/Flighty-Look): minimalistische Europakarte mit Flugbögen/Pins, Kennzahlen (z. B. *„6 WSDC-Festivals · 4 Länder · ~4.200 km Luftlinie“*), Event-Liste mit Monaten, Footer `sugarpush.dance`.
   * Export als PNG + natives `navigator.share()` auf Mobile — null Serverlast, null Login.
 * **6. „Donnerstags-Ticker“ (1-Klick-WhatsApp-Digest):**
+  * **Konkreter Eigenbedarf / Dogfooding *(21.12.2026)*:** Direkter Praxisnutzen für beide Brands (`wcs-hannover.de` & `sugarpush.dance`) – u. a. für den Projektinitiator selbst (Trainer & Community Hero in Hannover, 3 Jahre Community-Aufbau, 300+ Unterrichtsstunden, mehrere hundert Teilnehmende über verschiedene Angebote), um die eigene WhatsApp-Gruppe schnell und sauber über die nächsten Events (z. B. nächste 7 Tage) zu informieren.
   * Detailliertes UX- & Technik-Konzept (inkl. Link-Preview-Hygiene, DE/EN-Vorlagen, `src/lib/weekendDigest.ts`, `WeekendDigestModal.tsx`, 5-Schritte-Plan für ~3–4 h): **[docs/donnerstags-ticker.md](./donnerstags-ticker.md)**.
 
 ### Priorisierte Reihenfolge & offene UI-Entscheidung (Top 2 Features)

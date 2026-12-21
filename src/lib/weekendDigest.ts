@@ -1,0 +1,427 @@
+import { ACTIVE_BRAND, type BrandConfig } from '../brands/index.ts';
+import { eventOccursOnDate } from './filter.ts';
+import type { Locale } from './i18n.ts';
+import { getCityLandingPath } from './landingPages.ts';
+import { getEventDetailUrl } from './seo.ts';
+import type { WcsEvent } from './types.ts';
+
+export type DigestMode = 'next7days' | 'weekend';
+
+export interface DigestWindow {
+  mode: DigestMode;
+  startIso: string;
+  endIso: string;
+}
+
+export interface DigestEventEntry {
+  event: WcsEvent;
+  /** First relevant ISO date (YYYY-MM-DD) inside the selected window. */
+  occurrenceIso: string;
+  /** Optional short span label for multi-day events, e.g. "Fr–So" or "Fri–Sun". */
+  spanLabel: string;
+  /** Extracted HH:MM start time or empty string. */
+  timeLabel: string;
+  /** Compact city / venue label. */
+  placeLabel: string;
+  /** Optional single status/category tag (WSDC, Pro, Ausverkauft, Abgesagt, ...). */
+  tag: string;
+  /** Optional direct URL to the event detail page or official website. */
+  eventUrl: string | null;
+}
+
+export interface DigestDayGroup {
+  isoDate: string;
+  heading: string;
+  entries: DigestEventEntry[];
+}
+
+export interface DigestSelection {
+  window: DigestWindow;
+  groups: DigestDayGroup[];
+  totalCount: number;
+  shownCount: number;
+  omittedCount: number;
+}
+
+export interface SelectDigestOptions {
+  maxItems?: number;
+  partiesOnly?: boolean;
+  locale?: Locale;
+  brand?: BrandConfig;
+}
+
+export interface FormatDigestMeta {
+  locale: Locale;
+  brand?: BrandConfig;
+  footerUrl: string;
+  /** Area label shown in the header, e.g. "Hannover & Region" or "Berlin & Area". */
+  areaLabel?: string;
+  includeEventLinks?: boolean;
+}
+
+const DEFAULT_MAX_ITEMS = 12;
+
+const WEEKDAYS_LONG_DE = [
+  'Sonntag',
+  'Montag',
+  'Dienstag',
+  'Mittwoch',
+  'Donnerstag',
+  'Freitag',
+  'Samstag',
+];
+const WEEKDAYS_SHORT_DE = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+const WEEKDAYS_LONG_EN = [
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+];
+const WEEKDAYS_SHORT_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTHS_SHORT_EN = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+
+function pad2(n: number): string {
+  return String(n).padStart(2, '0');
+}
+
+export function toLocalIsoDate(date: Date): string {
+  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+}
+
+export function parseIsoDateLocal(iso: string): Date {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+function addDaysLocal(date: Date, days: number): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+}
+
+/**
+ * Resolves the local date window for the WhatsApp digest.
+ * - `next7days`: today through today + 7 days (inclusive)
+ * - `weekend`: Mon–Thu -> upcoming Fri–Sun; Fri–Sun -> today–Sun
+ */
+export function resolveDigestWindow(now: Date, mode: DigestMode): DigestWindow {
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const startIso = toLocalIsoDate(today);
+
+  if (mode === 'next7days') {
+    return {
+      mode,
+      startIso,
+      endIso: toLocalIsoDate(addDaysLocal(today, 7)),
+    };
+  }
+
+  const jsDay = today.getDay(); // 0=Sun, 1=Mon, ..., 5=Fri, 6=Sat
+  if (jsDay >= 1 && jsDay <= 4) {
+    const daysToFriday = 5 - jsDay;
+    const friday = addDaysLocal(today, daysToFriday);
+    const sunday = addDaysLocal(friday, 2);
+    return {
+      mode,
+      startIso: toLocalIsoDate(friday),
+      endIso: toLocalIsoDate(sunday),
+    };
+  }
+
+  // Friday, Saturday, Sunday -> today through Sunday
+  const daysToSunday = jsDay === 0 ? 0 : 7 - jsDay;
+  return {
+    mode,
+    startIso,
+    endIso: toLocalIsoDate(addDaysLocal(today, daysToSunday)),
+  };
+}
+
+function enumerateIsoDates(startIso: string, endIso: string): string[] {
+  const dates: string[] = [];
+  let cursor = parseIsoDateLocal(startIso);
+  const end = parseIsoDateLocal(endIso);
+  for (let i = 0; i < 31 && cursor <= end; i += 1) {
+    dates.push(toLocalIsoDate(cursor));
+    cursor = addDaysLocal(cursor, 1);
+  }
+  return dates;
+}
+
+export function formatDayHeading(iso: string, locale: Locale): string {
+  const d = parseIsoDateLocal(iso);
+  if (locale === 'en') {
+    return `${WEEKDAYS_LONG_EN[d.getDay()]}, ${MONTHS_SHORT_EN[d.getMonth()]} ${d.getDate()}`;
+  }
+  return `${WEEKDAYS_LONG_DE[d.getDay()]}, ${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.`;
+}
+
+export function formatWindowRangeLabel(window: DigestWindow, locale: Locale): string {
+  const start = parseIsoDateLocal(window.startIso);
+  const end = parseIsoDateLocal(window.endIso);
+  if (window.startIso === window.endIso) {
+    return locale === 'en'
+      ? `${WEEKDAYS_SHORT_EN[start.getDay()]} ${MONTHS_SHORT_EN[start.getMonth()]} ${start.getDate()}`
+      : `${WEEKDAYS_SHORT_DE[start.getDay()]} ${pad2(start.getDate())}.${pad2(start.getMonth() + 1)}.`;
+  }
+  if (locale === 'en') {
+    return `${WEEKDAYS_SHORT_EN[start.getDay()]} ${MONTHS_SHORT_EN[start.getMonth()]} ${start.getDate()} – ${WEEKDAYS_SHORT_EN[end.getDay()]} ${MONTHS_SHORT_EN[end.getMonth()]} ${end.getDate()}`;
+  }
+  return `${WEEKDAYS_SHORT_DE[start.getDay()]} ${pad2(start.getDate())}.${pad2(start.getMonth() + 1)}. – ${WEEKDAYS_SHORT_DE[end.getDay()]} ${pad2(end.getDate())}.${pad2(end.getMonth() + 1)}.`;
+}
+
+function extractStartTime(uhrzeit: string): string {
+  const match = String(uhrzeit || '').match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/);
+  if (!match) return '';
+  return `${pad2(Number(match[1]))}:${match[2]}`;
+}
+
+function formatPlaceLabel(ev: WcsEvent): string {
+  const city = (ev.regionLabel || '').trim();
+  const venueRaw = (ev.ort || '').trim();
+  if (city) {
+    // Keep venue hint concise when clearly distinct from city (e.g. "Hannover (SPOKUSA)")
+    const firstPart = venueRaw.split(',')[0]?.trim() || '';
+    if (
+      firstPart &&
+      firstPart.length <= 24 &&
+      !firstPart.toLowerCase().includes(city.toLowerCase()) &&
+      !/\d/.test(firstPart)
+    ) {
+      return `${city} (${firstPart})`;
+    }
+    return city;
+  }
+  return venueRaw.split(',')[0]?.trim() || '';
+}
+
+function resolveCompactTag(ev: WcsEvent, locale: Locale): string {
+  const status = String(ev.ticketStatus || '')
+    .trim()
+    .toLowerCase();
+  if (status.includes('abgesagt') || status.includes('cancel')) {
+    return locale === 'en' ? 'Cancelled' : 'Abgesagt';
+  }
+  if (status.includes('ausverkauft') || status.includes('sold out')) {
+    return locale === 'en' ? 'Sold out' : 'Ausverkauft';
+  }
+  if (ev.wsdc) return 'WSDC';
+  if (ev.pro) return 'Pro';
+  if (status.includes('abendkasse') || status.includes('door')) {
+    return locale === 'en' ? 'Door tickets' : 'Abendkasse';
+  }
+  return '';
+}
+
+function buildMultiDaySpanLabel(ev: WcsEvent, locale: Locale): string {
+  if (ev.wiederholung) return '';
+  if (!ev.datum || !ev.endDatum || ev.endDatum <= ev.datum) return '';
+  const start = parseIsoDateLocal(ev.datum);
+  const end = parseIsoDateLocal(ev.endDatum);
+  const names = locale === 'en' ? WEEKDAYS_SHORT_EN : WEEKDAYS_SHORT_DE;
+  const startDay = names[start.getDay()];
+  const endDay = names[end.getDay()];
+  return startDay && endDay ? `${startDay}–${endDay}` : '';
+}
+
+function resolveEventUrl(ev: WcsEvent, locale: Locale, brand: BrandConfig): string | null {
+  const detailUrl = getEventDetailUrl(ev, locale, brand);
+  if (detailUrl) return detailUrl;
+  const external = (ev.website || ev.anmeldung || ev.quelle || '').trim();
+  return /^https?:\/\//i.test(external) ? external : null;
+}
+
+/**
+ * Selects, deduplicates (multi-day events appear once), sorts, and groups events
+ * inside the given digest window.
+ */
+export function selectDigestEvents(
+  events: readonly WcsEvent[],
+  window: DigestWindow,
+  options: SelectDigestOptions = {},
+): DigestSelection {
+  const {
+    maxItems = DEFAULT_MAX_ITEMS,
+    partiesOnly = false,
+    locale = 'de',
+    brand = ACTIVE_BRAND,
+  } = options;
+
+  const days = enumerateIsoDates(window.startIso, window.endIso);
+  const candidates: DigestEventEntry[] = [];
+
+  for (const ev of events) {
+    if (ev.status !== 'aktiv' && ev.status !== 'manuell') continue;
+    if (partiesOnly && ev.kategorie !== 'party') continue;
+
+    // For recurring events, pick each occurrence in the window; for single/multi-day, pick ONLY the first occurrence in the window
+    if (ev.wiederholung) {
+      for (const iso of days) {
+        if (eventOccursOnDate(ev, iso, window.startIso)) {
+          candidates.push({
+            event: ev,
+            occurrenceIso: iso,
+            spanLabel: '',
+            timeLabel: extractStartTime(ev.uhrzeit),
+            placeLabel: formatPlaceLabel(ev),
+            tag: resolveCompactTag(ev, locale),
+            eventUrl: resolveEventUrl(ev, locale, brand),
+          });
+        }
+      }
+    } else {
+      const firstIso = days.find((iso) => eventOccursOnDate(ev, iso, window.startIso));
+      if (!firstIso) continue;
+      candidates.push({
+        event: ev,
+        occurrenceIso: firstIso,
+        spanLabel: buildMultiDaySpanLabel(ev, locale),
+        timeLabel: extractStartTime(ev.uhrzeit),
+        placeLabel: formatPlaceLabel(ev),
+        tag: resolveCompactTag(ev, locale),
+        eventUrl: resolveEventUrl(ev, locale, brand),
+      });
+    }
+  }
+
+  candidates.sort((a, b) => {
+    if (a.occurrenceIso !== b.occurrenceIso) {
+      return a.occurrenceIso.localeCompare(b.occurrenceIso);
+    }
+    const ta = a.timeLabel || '99:99';
+    const tb = b.timeLabel || '99:99';
+    if (ta !== tb) return ta.localeCompare(tb);
+    const da = a.event.distanceKm ?? Number.POSITIVE_INFINITY;
+    const db = b.event.distanceKm ?? Number.POSITIVE_INFINITY;
+    if (da !== db) return da - db;
+    return a.event.titel.localeCompare(b.event.titel, locale);
+  });
+
+  const totalCount = candidates.length;
+  const shown = candidates.slice(0, Math.max(0, maxItems));
+  const omittedCount = Math.max(0, totalCount - shown.length);
+
+  const groupMap = new Map<string, DigestEventEntry[]>();
+  for (const entry of shown) {
+    const existing = groupMap.get(entry.occurrenceIso);
+    if (existing) {
+      existing.push(entry);
+    } else {
+      groupMap.set(entry.occurrenceIso, [entry]);
+    }
+  }
+
+  const groups: DigestDayGroup[] = Array.from(groupMap.entries()).map(([isoDate, entries]) => ({
+    isoDate,
+    heading: formatDayHeading(isoDate, locale),
+    entries,
+  }));
+
+  return {
+    window,
+    groups,
+    totalCount,
+    shownCount: shown.length,
+    omittedCount,
+  };
+}
+
+/**
+ * Resolves the single clean footer URL (link-preview hygiene):
+ * prefers a city landing page when a specific city filter is active.
+ */
+export function buildDigestFooterUrl(
+  brand: BrandConfig,
+  locale: Locale,
+  options: { city?: string; currentUrl?: string } = {},
+): string {
+  const base = brand.canonicalUrl.replace(/\/$/, '');
+  const city = (options.city || '').trim().toLowerCase();
+  if (city && city !== 'all') {
+    return `${base}${getCityLandingPath(city, locale, brand)}`;
+  }
+  if (options.currentUrl && /^https?:\/\//i.test(options.currentUrl)) {
+    return options.currentUrl;
+  }
+  if (brand.id === 'sugarpush') {
+    return locale === 'de' ? `${base}/de/` : `${base}/`;
+  }
+  return locale === 'en' ? `${base}/en/` : `${base}/`;
+}
+
+/**
+ * Formats the digest selection into WhatsApp-ready text.
+ */
+export function formatWhatsAppDigest(selection: DigestSelection, meta: FormatDigestMeta): string {
+  if (selection.shownCount === 0) return '';
+
+  const { locale, brand = ACTIVE_BRAND, footerUrl, includeEventLinks = false } = meta;
+  const defaultArea =
+    brand.id === 'sugarpush'
+      ? locale === 'en'
+        ? 'Europe & beyond'
+        : 'Europa & mehr'
+      : locale === 'en'
+        ? 'Hannover & Region'
+        : 'Hannover & Region';
+  const area = (meta.areaLabel || '').trim() || defaultArea;
+  const rangeLabel = formatWindowRangeLabel(selection.window, locale);
+
+  const title =
+    selection.window.mode === 'weekend'
+      ? locale === 'en'
+        ? `🕺 *WCS Weekend – ${area}* (${rangeLabel})`
+        : `🕺 *WCS Wochenende – ${area}* (${rangeLabel})`
+      : locale === 'en'
+        ? `🕺 *WCS Next 7 Days – ${area}* (${rangeLabel})`
+        : `🕺 *WCS in den nächsten 7 Tagen – ${area}* (${rangeLabel})`;
+
+  const lines: string[] = [title, ''];
+
+  for (const group of selection.groups) {
+    lines.push(`*${group.heading}*`);
+    for (const entry of group.entries) {
+      const prefix = entry.timeLabel ? `${entry.timeLabel} · ` : '';
+      const span = entry.spanLabel ? ` (${entry.spanLabel})` : '';
+      const place = entry.placeLabel ? ` – ${entry.placeLabel}` : '';
+      const tag = entry.tag ? ` · ${entry.tag}` : '';
+      lines.push(`• ${prefix}*${entry.event.titel}*${span}${place}${tag}`);
+      if (includeEventLinks && entry.eventUrl) {
+        lines.push(`  ${entry.eventUrl}`);
+      }
+    }
+    lines.push('');
+  }
+
+  if (selection.omittedCount > 0) {
+    lines.push(
+      locale === 'en'
+        ? `… and ${selection.omittedCount} more event${selection.omittedCount === 1 ? '' : 's'} in the calendar.`
+        : `… und ${selection.omittedCount} weitere${selection.omittedCount === 1 ? 'r Termin' : ' Termine'} im Kalender.`,
+    );
+    lines.push('');
+  }
+
+  lines.push(
+    locale === 'en'
+      ? '📍 Full details, map & calendar export:'
+      : '📍 Alle Details, Karte & Kalender-Export:',
+  );
+  lines.push(footerUrl);
+
+  return lines.join('\n');
+}

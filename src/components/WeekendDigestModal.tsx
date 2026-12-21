@@ -1,0 +1,340 @@
+import { useEffect, useMemo, useState } from 'preact/hooks';
+import { ACTIVE_BRAND } from '../brands/index.ts';
+import { trackUmamiEvent } from '../lib/analytics.ts';
+import { getCurrentLocale } from '../lib/i18n.ts';
+import type { WcsEvent } from '../lib/types.ts';
+import {
+  buildDigestFooterUrl,
+  formatWhatsAppDigest,
+  resolveDigestWindow,
+  selectDigestEvents,
+  type DigestMode,
+} from '../lib/weekendDigest.ts';
+
+interface WeekendDigestModalProps {
+  open: boolean;
+  onClose: () => void;
+  events: readonly WcsEvent[];
+  /** Currently selected city key (e.g. 'hannover', 'berlin', or 'all'). */
+  city?: string;
+  /** Optional human-readable area label for the digest header. */
+  areaLabel?: string;
+}
+
+export function WeekendDigestModal({
+  open,
+  onClose,
+  events,
+  city,
+  areaLabel,
+}: WeekendDigestModalProps) {
+  const locale = getCurrentLocale();
+  const isEn = locale === 'en';
+  const [mode, setMode] = useState<DigestMode>('next7days');
+  const [partiesOnly, setPartiesOnly] = useState(false);
+  const [includeEventLinks, setIncludeEventLinks] = useState(false);
+  const [customText, setCustomText] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [canNativeShare, setCanNativeShare] = useState(false);
+
+  useEffect(() => {
+    setCanNativeShare(typeof navigator !== 'undefined' && typeof navigator.share === 'function');
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [open, onClose]);
+
+  const digestWindow = useMemo(() => resolveDigestWindow(new Date(), mode), [mode, open]);
+
+  const selection = useMemo(
+    () =>
+      selectDigestEvents(events, digestWindow, {
+        maxItems: 12,
+        partiesOnly,
+        locale,
+        brand: ACTIVE_BRAND,
+      }),
+    [events, digestWindow, partiesOnly, locale],
+  );
+
+  const footerUrl = useMemo(
+    () =>
+      buildDigestFooterUrl(ACTIVE_BRAND, locale, {
+        city,
+        currentUrl: typeof window !== 'undefined' ? window.location.href : undefined,
+      }),
+    [city, locale, open],
+  );
+
+  const generatedText = useMemo(
+    () =>
+      formatWhatsAppDigest(selection, {
+        locale,
+        brand: ACTIVE_BRAND,
+        footerUrl,
+        areaLabel,
+        includeEventLinks,
+      }),
+    [selection, locale, footerUrl, areaLabel, includeEventLinks],
+  );
+
+  const displayText = customText ?? generatedText;
+
+  // Reset manual edits when regenerating with different options
+  useEffect(() => {
+    setCustomText(null);
+    setCopied(false);
+  }, [mode, partiesOnly, includeEventLinks, open]);
+
+  if (!open) return null;
+
+  const handleCopy = async () => {
+    if (!displayText.trim()) return;
+    try {
+      await navigator.clipboard.writeText(displayText);
+      setCopied(true);
+      trackUmamiEvent('WhatsApp-Digest kopiert', {
+        brand: ACTIVE_BRAND.id,
+        mode,
+        count: selection.shownCount,
+        method: 'clipboard',
+      });
+      window.setTimeout(() => setCopied(false), 2200);
+    } catch {
+      // Clipboard API unavailable
+    }
+  };
+
+  const handleShare = async () => {
+    if (!displayText.trim() || !canNativeShare) return;
+    try {
+      await navigator.share({ text: displayText });
+      trackUmamiEvent('WhatsApp-Digest kopiert', {
+        brand: ACTIVE_BRAND.id,
+        mode,
+        count: selection.shownCount,
+        method: 'share',
+      });
+    } catch {
+      // User cancelled share sheet
+    }
+  };
+
+  const isEmpty = selection.shownCount === 0;
+
+  return (
+    <div
+      id="whatsapp-digest-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="whatsapp-digest-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm"
+    >
+      <div class="w-full max-w-lg rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+        {/* Header */}
+        <div class="px-5 py-4 border-b border-wcsNavy-200 dark:border-slate-700 flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <h3
+              id="whatsapp-digest-modal-title"
+              class="text-base sm:text-lg font-extrabold text-wcsNavy-900 dark:text-white flex items-center gap-2"
+            >
+              <span>{isEn ? 'Message for WhatsApp' : 'Nachricht für WhatsApp'}</span>
+            </h3>
+            <p class="text-xs text-wcsNavy-500 dark:text-slate-400 mt-0.5">
+              {isEn
+                ? 'Review preview, add a note if you like, and share in one click.'
+                : 'Vorschau prüfen, optional anpassen und mit einem Klick teilen.'}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={isEn ? 'Close WhatsApp digest' : 'WhatsApp-Nachricht schließen'}
+            class="p-2 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-500 hover:text-wcsNavy-900 dark:hover:text-white cursor-pointer shrink-0"
+          >
+            ✕
+          </button>
+        </div>
+
+        {/* Body */}
+        <div class="p-5 space-y-4 overflow-y-auto">
+          {/* Period toggle + count */}
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="inline-flex p-1 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-xs">
+              <button
+                type="button"
+                id="digest-mode-next7days"
+                onClick={() => setMode('next7days')}
+                class={`px-3 py-1.5 rounded-lg font-bold transition-colors cursor-pointer ${
+                  mode === 'next7days'
+                    ? 'bg-emerald-600 text-white shadow-xs'
+                    : 'text-wcsNavy-700 dark:text-slate-300 hover:text-wcsNavy-950 dark:hover:text-white'
+                }`}
+              >
+                {isEn ? 'Next 7 days' : 'Nächste 7 Tage'}
+              </button>
+              <button
+                type="button"
+                id="digest-mode-weekend"
+                onClick={() => setMode('weekend')}
+                class={`px-3 py-1.5 rounded-lg font-bold transition-colors cursor-pointer ${
+                  mode === 'weekend'
+                    ? 'bg-emerald-600 text-white shadow-xs'
+                    : 'text-wcsNavy-700 dark:text-slate-300 hover:text-wcsNavy-950 dark:hover:text-white'
+                }`}
+              >
+                {isEn ? 'This weekend' : 'Dieses Wochenende'}
+              </button>
+            </div>
+            <span
+              id="digest-event-count"
+              class="text-xs font-semibold tabular-nums text-wcsNavy-600 dark:text-slate-300"
+            >
+              {selection.totalCount}{' '}
+              {isEn
+                ? selection.totalCount === 1
+                  ? 'event'
+                  : 'events'
+                : selection.totalCount === 1
+                  ? 'Termin'
+                  : 'Termine'}
+            </span>
+          </div>
+
+          {/* Options */}
+          <div class="flex flex-wrap gap-x-5 gap-y-2 text-xs text-wcsNavy-800 dark:text-slate-200">
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                id="digest-opt-parties"
+                checked={partiesOnly}
+                onChange={(e) => setPartiesOnly((e.target as HTMLInputElement).checked)}
+                class="accent-emerald-600 rounded"
+              />
+              <span>{isEn ? 'Socials & parties only' : 'Nur Socials & Partys'}</span>
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                id="digest-opt-links"
+                checked={includeEventLinks}
+                onChange={(e) => setIncludeEventLinks((e.target as HTMLInputElement).checked)}
+                class="accent-emerald-600 rounded"
+              />
+              <span>{isEn ? 'Individual links per event' : 'Einzel-Links je Event'}</span>
+            </label>
+          </div>
+
+          {isEmpty ? (
+            <div class="rounded-2xl bg-wcsNavy-100/70 dark:bg-wcsNavy-900/70 border border-dashed border-wcsNavy-300 dark:border-slate-600 p-6 text-center space-y-3">
+              <p class="text-sm font-bold text-wcsNavy-900 dark:text-white">
+                {isEn
+                  ? 'No events in the selected filter & range.'
+                  : 'Keine Termine im gewählten Filter & Zeitraum.'}
+              </p>
+              <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
+                {isEn
+                  ? 'Try expanding the timeframe or including workshops.'
+                  : 'Erweitere den Zeitraum oder hebe den Party-Filter auf:'}
+              </p>
+              <div class="flex flex-wrap justify-center gap-2">
+                {mode !== 'next7days' && (
+                  <button
+                    type="button"
+                    onClick={() => setMode('next7days')}
+                    class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 cursor-pointer"
+                  >
+                    {isEn ? 'Expand to next 7 days' : 'Auf nächste 7 Tage erweitern'}
+                  </button>
+                )}
+                {partiesOnly && (
+                  <button
+                    type="button"
+                    onClick={() => setPartiesOnly(false)}
+                    class="px-3 py-1.5 rounded-xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-600 text-xs font-bold text-wcsNavy-800 dark:text-slate-200 cursor-pointer"
+                  >
+                    {isEn ? 'Include workshops & classes' : 'Filter „Nur Partys“ aufheben'}
+                  </button>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2 text-xs text-wcsNavy-600 dark:text-slate-400">
+                <label for="digest-preview-textarea">
+                  {isEn ? 'Editable preview' : 'Editierbare Vorschau'}
+                </label>
+                {customText !== null && (
+                  <button
+                    type="button"
+                    onClick={() => setCustomText(null)}
+                    class="underline hover:text-wcsNavy-900 dark:hover:text-white cursor-pointer"
+                  >
+                    {isEn ? 'Reset' : 'Zurücksetzen'}
+                  </button>
+                )}
+              </div>
+              <textarea
+                id="digest-preview-textarea"
+                rows={11}
+                value={displayText}
+                onInput={(e) => setCustomText((e.target as HTMLTextAreaElement).value)}
+                class="w-full rounded-2xl bg-wcsNavy-100/70 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 p-3 text-xs font-mono leading-relaxed text-wcsNavy-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 resize-y"
+              />
+              <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
+                {includeEventLinks
+                  ? isEn
+                    ? 'Heads up: WhatsApp previews the first event link instead of the overview page.'
+                    : 'Hinweis: WhatsApp zeigt eine Vorschau für den ersten Event-Link statt der Übersicht.'
+                  : isEn
+                    ? 'Only 1 link at the end so WhatsApp renders a clean preview card.'
+                    : 'Nur 1 Link am Ende → saubere OG-Vorschau in WhatsApp.'}
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* Footer Actions */}
+        <div class="px-5 py-3.5 border-t border-wcsNavy-200 dark:border-slate-700 flex flex-wrap items-center justify-end gap-2 bg-wcsNavy-50 dark:bg-wcsNavy-800">
+          {canNativeShare && (
+            <button
+              type="button"
+              id="digest-share-btn"
+              disabled={isEmpty}
+              onClick={handleShare}
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-900 dark:text-slate-100 hover:border-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            >
+              <span>{isEn ? 'Share directly' : 'Direkt teilen'}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            id="digest-copy-btn"
+            disabled={isEmpty}
+            onClick={handleCopy}
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed shadow-xs transition-colors cursor-pointer"
+          >
+            <span>
+              {copied
+                ? isEn
+                  ? '✓ Copied'
+                  : '✓ Kopiert'
+                : isEn
+                  ? 'Copy text'
+                  : 'Text kopieren'}
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

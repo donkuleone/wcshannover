@@ -1,0 +1,215 @@
+import { describe, expect, it } from 'vitest';
+import { HANNOVER_BRAND_CONFIG, SUGARPUSH_BRAND_CONFIG } from '../brands/index.ts';
+import type { WcsEvent } from './types.ts';
+import {
+  buildDigestFooterUrl,
+  formatWhatsAppDigest,
+  resolveDigestWindow,
+  selectDigestEvents,
+} from './weekendDigest.ts';
+
+function makeEvent(overrides: Partial<WcsEvent>): WcsEvent {
+  return {
+    id: overrides.id || 'evt-1',
+    status: 'aktiv',
+    datum: '2026-12-25',
+    endDatum: '',
+    uhrzeit: '20:00 – 23:00 Uhr',
+    titel: 'WCS Social Night',
+    kategorie: 'party',
+    region: 'hannover',
+    regionLabel: 'Hannover',
+    distanceKm: 0,
+    countryCode: 'DE',
+    ort: 'SPOKUSA, Hannover',
+    veranstalter: 'SPOKUSA',
+    preis: '10 €',
+    quelle: 'https://example.com/social',
+    beschreibung: '',
+    hinzugefuegt_am: '2026-12-01',
+    wsdc: false,
+    pro: false,
+    website: 'https://example.com/social',
+    anmeldung: '',
+    wiederholung: '',
+    lat: 52.37,
+    lng: 9.73,
+    ...overrides,
+  };
+}
+
+describe('resolveDigestWindow', () => {
+  it('computes upcoming Fri–Sun when called Mon–Thu', () => {
+    const monday = new Date(2026, 11, 21, 10, 0); // Mon Dec 21, 2026
+    expect(resolveDigestWindow(monday, 'weekend')).toEqual({
+      mode: 'weekend',
+      startIso: '2026-12-25',
+      endIso: '2026-12-27',
+    });
+
+    const thursday = new Date(2026, 11, 24, 18, 0); // Thu Dec 24, 2026
+    expect(resolveDigestWindow(thursday, 'weekend')).toEqual({
+      mode: 'weekend',
+      startIso: '2026-12-25',
+      endIso: '2026-12-27',
+    });
+  });
+
+  it('starts from today when called Fri–Sun so past days are skipped', () => {
+    const friday = new Date(2026, 11, 25, 9, 0);
+    expect(resolveDigestWindow(friday, 'weekend')).toEqual({
+      mode: 'weekend',
+      startIso: '2026-12-25',
+      endIso: '2026-12-27',
+    });
+
+    const saturday = new Date(2026, 11, 26, 12, 0);
+    expect(resolveDigestWindow(saturday, 'weekend')).toEqual({
+      mode: 'weekend',
+      startIso: '2026-12-26',
+      endIso: '2026-12-27',
+    });
+
+    const sunday = new Date(2026, 11, 27, 15, 0);
+    expect(resolveDigestWindow(sunday, 'weekend')).toEqual({
+      mode: 'weekend',
+      startIso: '2026-12-27',
+      endIso: '2026-12-27',
+    });
+  });
+
+  it('computes inclusive 7-day range starting today', () => {
+    const monday = new Date(2026, 11, 21, 12, 0);
+    expect(resolveDigestWindow(monday, 'next7days')).toEqual({
+      mode: 'next7days',
+      startIso: '2026-12-21',
+      endIso: '2026-12-28',
+    });
+  });
+});
+
+describe('selectDigestEvents', () => {
+  it('deduplicates multi-day events and adds span label', () => {
+    const window = resolveDigestWindow(new Date(2026, 11, 21), 'weekend');
+    const festival = makeEvent({
+      id: 'fest-1',
+      titel: 'Winter WCS Festival',
+      datum: '2026-12-25',
+      endDatum: '2026-12-27',
+      kategorie: 'festival',
+      wsdc: true,
+    });
+
+    const result = selectDigestEvents([festival], window, { locale: 'de' });
+    expect(result.totalCount).toBe(1);
+    expect(result.groups).toHaveLength(1);
+    expect(result.groups[0].isoDate).toBe('2026-12-25');
+    expect(result.groups[0].entries[0].spanLabel).toBe('Fr–So');
+    expect(result.groups[0].entries[0].tag).toBe('WSDC');
+  });
+
+  it('resolves recurring events and filters partiesOnly', () => {
+    const window = resolveDigestWindow(new Date(2026, 11, 21), 'next7days');
+    const recurringSocial = makeEvent({
+      id: 'rec-1',
+      titel: 'Dienstags-Social',
+      datum: '2026-11-03',
+      wiederholung: 'Dienstags',
+      kategorie: 'party',
+    });
+    const workshop = makeEvent({
+      id: 'ws-1',
+      titel: 'Pro Workshop',
+      datum: '2026-12-26',
+      kategorie: 'workshop',
+      pro: true,
+    });
+
+    const all = selectDigestEvents([recurringSocial, workshop], window, { locale: 'de' });
+    expect(all.totalCount).toBe(2);
+    expect(all.groups[0].isoDate).toBe('2026-12-22');
+
+    const partiesOnly = selectDigestEvents([recurringSocial, workshop], window, {
+      partiesOnly: true,
+      locale: 'de',
+    });
+    expect(partiesOnly.totalCount).toBe(1);
+    expect(partiesOnly.groups[0].entries[0].event.id).toBe('rec-1');
+  });
+
+  it('caps output at maxItems and reports omittedCount', () => {
+    const window = resolveDigestWindow(new Date(2026, 11, 21), 'next7days');
+    const events = Array.from({ length: 15 }, (_, idx) =>
+      makeEvent({
+        id: `e-${idx}`,
+        titel: `Event ${idx}`,
+        datum: '2026-12-22',
+      }),
+    );
+
+    const result = selectDigestEvents(events, window, { maxItems: 12 });
+    expect(result.totalCount).toBe(15);
+    expect(result.shownCount).toBe(12);
+    expect(result.omittedCount).toBe(3);
+  });
+});
+
+describe('formatWhatsAppDigest & buildDigestFooterUrl', () => {
+  it('keeps only one footer link by default and formats DE/EN properly', () => {
+    const window = resolveDigestWindow(new Date(2026, 11, 21), 'weekend');
+    const ev = makeEvent({
+      id: 'social-1',
+      titel: 'Christmas Social',
+      datum: '2026-12-25',
+      uhrzeit: '20:00 – 23:30 Uhr',
+      ticketStatus: 'Abendkasse',
+    });
+
+    const deSelection = selectDigestEvents([ev], window, {
+      locale: 'de',
+      brand: HANNOVER_BRAND_CONFIG,
+    });
+    const deUrl = buildDigestFooterUrl(HANNOVER_BRAND_CONFIG, 'de', { city: 'hannover' });
+    expect(deUrl).toBe('https://www.wcs-hannover.de/events/hannover/');
+
+    const deText = formatWhatsAppDigest(deSelection, {
+      locale: 'de',
+      brand: HANNOVER_BRAND_CONFIG,
+      footerUrl: deUrl,
+      includeEventLinks: false,
+    });
+    expect(deText).toContain('*WCS Wochenende – Hannover & Region*');
+    expect(deText).toContain('• 20:00 · *Christmas Social* – Hannover (SPOKUSA) · Abendkasse');
+    expect(deText.match(/https?:\/\//g)).toHaveLength(1);
+
+    const enSelection = selectDigestEvents([ev], window, {
+      locale: 'en',
+      brand: SUGARPUSH_BRAND_CONFIG,
+    });
+    const enUrl = buildDigestFooterUrl(SUGARPUSH_BRAND_CONFIG, 'en', { city: 'berlin' });
+    expect(enUrl).toBe('https://sugarpush.dance/events/berlin/');
+
+    const enText = formatWhatsAppDigest(enSelection, {
+      locale: 'en',
+      brand: SUGARPUSH_BRAND_CONFIG,
+      footerUrl: enUrl,
+      areaLabel: 'Berlin & Area',
+      includeEventLinks: true,
+    });
+    expect(enText).toContain('*WCS Weekend – Berlin & Area*');
+    expect(enText).toContain('Door tickets');
+    expect(enText.match(/https?:\/\//g)?.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('returns empty string when no events match', () => {
+    const window = resolveDigestWindow(new Date(2026, 11, 21), 'weekend');
+    const empty = selectDigestEvents([], window);
+    expect(
+      formatWhatsAppDigest(empty, {
+        locale: 'de',
+        brand: HANNOVER_BRAND_CONFIG,
+        footerUrl: 'https://www.wcs-hannover.de/',
+      }),
+    ).toBe('');
+  });
+});

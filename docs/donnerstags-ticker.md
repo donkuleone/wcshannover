@@ -1,8 +1,12 @@
 # Umsetzungskonzept: „Donnerstags-Ticker“ (1-Klick-WhatsApp-Digest)
 
-*Stand: 21.12.2026 • Übernommen aus den Konzeptdokumenten (`UX-Verankerung`, `Top 2 Features`, `Umsetzungskonzept: Donnerstags-Ticker`)*
+*Stand: 21.12.2026 • MVP Variante A umgesetzt (`src/lib/weekendDigest.ts`, `src/components/WeekendDigestModal.tsx`, Integration in `src/App.tsx` & `src/pages/PlannerPage.tsx` für beide Brands) • Übernommen aus den Konzeptdokumenten (`UX-Verankerung`, `Top 2 Features`, `Umsetzungskonzept: Donnerstags-Ticker`)*
 
 Ziel ist ein leichtgewichtiges, 100 % clientseitiges Feature, mit dem Tänzer:innen und Community Heroes die aktuellen Wochenend-Termine ihrer Region in **einem Klick** sauber formatiert für WhatsApp (oder Telegram/Signal) kopieren und teilen können.
+
+### Praxis-Motivation / konkreter Eigenbedarf *(notiert am 21.12.2026)*
+* **Direkter Nutzen für Community Heroes & Trainer:innen (inkl. Projektinitiator):** Der Initiator von `wcs-hannover.de` baut als Trainer und Community Hero die lokale West-Coast-Swing-Community in Hannover seit drei Jahren maßgeblich mit auf (über 300 Unterrichtsstunden, mehrere hundert Teilnehmende über die verschiedenen Angebote hinweg) und informiert die eigene WhatsApp-Gruppe regelmäßig über kommende Veranstaltungen.
+* **Echtes Dogfooding:** Das Feature entsteht also nicht nur als theoretischer Growth-Loop, sondern löst einen konkreten, wiederkehrenden Pflege- und Kommunikationsbedarf direkt in der eigenen Praxis – und skaliert genauso für andere Community Heroes, Trainer:innen und Stadt-Hubs auf `sugarpush.dance`.
 
 ---
 

@@ -6,6 +6,7 @@ import type { WcsEvent } from '../lib/types.ts';
 import {
   buildDigestFooterUrl,
   formatWhatsAppDigest,
+  getDigestMaxItems,
   resolveDigestWindow,
   selectDigestEvents,
   type DigestMode,
@@ -19,7 +20,21 @@ interface WeekendDigestModalProps {
   city?: string;
   /** Optional human-readable area label for the digest header. */
   areaLabel?: string;
+  /** Calm 1-line summary of the active page filter (e.g. "Ohne Kurse"). */
+  filterSummary?: string;
 }
+
+const MODE_OPTIONS: ReadonlyArray<{
+  key: DigestMode;
+  labelDe: string;
+  labelEn: string;
+  id: string;
+}> = [
+  { key: 'weekend', labelDe: 'WE', labelEn: 'WE', id: 'digest-mode-weekend' },
+  { key: 'next7days', labelDe: '7 T.', labelEn: '7d', id: 'digest-mode-next7days' },
+  { key: 'next14days', labelDe: '14 T.', labelEn: '14d', id: 'digest-mode-next14days' },
+  { key: 'next30days', labelDe: '30 T.', labelEn: '30d', id: 'digest-mode-next30days' },
+];
 
 export function WeekendDigestModal({
   open,
@@ -27,11 +42,11 @@ export function WeekendDigestModal({
   events,
   city,
   areaLabel,
+  filterSummary,
 }: WeekendDigestModalProps) {
   const locale = getCurrentLocale();
   const isEn = locale === 'en';
   const [mode, setMode] = useState<DigestMode>('next7days');
-  const [partiesOnly, setPartiesOnly] = useState(false);
   const [includeEventLinks, setIncludeEventLinks] = useState(false);
   const [customText, setCustomText] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -50,17 +65,17 @@ export function WeekendDigestModal({
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [open, onClose]);
 
+  const maxItems = getDigestMaxItems(mode);
   const digestWindow = useMemo(() => resolveDigestWindow(new Date(), mode), [mode, open]);
 
   const selection = useMemo(
     () =>
       selectDigestEvents(events, digestWindow, {
-        maxItems: 12,
-        partiesOnly,
+        maxItems,
         locale,
         brand: ACTIVE_BRAND,
       }),
-    [events, digestWindow, partiesOnly, locale],
+    [events, digestWindow, maxItems, locale],
   );
 
   const footerUrl = useMemo(
@@ -90,7 +105,7 @@ export function WeekendDigestModal({
   useEffect(() => {
     setCustomText(null);
     setCopied(false);
-  }, [mode, partiesOnly, includeEventLinks, open]);
+  }, [mode, includeEventLinks, open]);
 
   if (!open) return null;
 
@@ -127,6 +142,14 @@ export function WeekendDigestModal({
   };
 
   const isEmpty = selection.shownCount === 0;
+  const nextExpandMode: DigestMode | null =
+    mode === 'weekend'
+      ? 'next7days'
+      : mode === 'next7days'
+        ? 'next14days'
+        : mode === 'next14days'
+          ? 'next30days'
+          : null;
 
   return (
     <div
@@ -150,9 +173,13 @@ export function WeekendDigestModal({
               <span>{isEn ? 'Message for WhatsApp' : 'Nachricht für WhatsApp'}</span>
             </h3>
             <p class="text-xs text-wcsNavy-500 dark:text-slate-400 mt-0.5">
-              {isEn
-                ? 'Review preview, add a note if you like, and share in one click.'
-                : 'Vorschau prüfen, optional anpassen und mit einem Klick teilen.'}
+              {filterSummary
+                ? isEn
+                  ? `Based on active page filter (${filterSummary})`
+                  : `Basis: Aktueller Seitenfilter (${filterSummary})`
+                : isEn
+                  ? 'Based on your active page filter.'
+                  : 'Basis: Deine aktuell gefilterte Ergebnisliste.'}
             </p>
           </div>
           <button
@@ -167,61 +194,36 @@ export function WeekendDigestModal({
 
         {/* Body */}
         <div class="p-5 space-y-4 overflow-y-auto">
-          {/* Period toggle + count */}
+          {/* Compact 1-line period pills + dynamic limit count */}
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="inline-flex p-1 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-xs">
-              <button
-                type="button"
-                id="digest-mode-next7days"
-                onClick={() => setMode('next7days')}
-                class={`px-3 py-1.5 rounded-lg font-bold transition-colors cursor-pointer ${
-                  mode === 'next7days'
-                    ? 'bg-emerald-600 text-white shadow-xs'
-                    : 'text-wcsNavy-700 dark:text-slate-300 hover:text-wcsNavy-950 dark:hover:text-white'
-                }`}
-              >
-                {isEn ? 'Next 7 days' : 'Nächste 7 Tage'}
-              </button>
-              <button
-                type="button"
-                id="digest-mode-weekend"
-                onClick={() => setMode('weekend')}
-                class={`px-3 py-1.5 rounded-lg font-bold transition-colors cursor-pointer ${
-                  mode === 'weekend'
-                    ? 'bg-emerald-600 text-white shadow-xs'
-                    : 'text-wcsNavy-700 dark:text-slate-300 hover:text-wcsNavy-950 dark:hover:text-white'
-                }`}
-              >
-                {isEn ? 'This weekend' : 'Dieses Wochenende'}
-              </button>
+            <div class="inline-flex p-1 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-xs gap-0.5">
+              {MODE_OPTIONS.map((opt) => (
+                <button
+                  key={opt.key}
+                  type="button"
+                  id={opt.id}
+                  aria-pressed={mode === opt.key}
+                  onClick={() => setMode(opt.key)}
+                  class={`px-2.5 sm:px-3 py-1.5 rounded-lg font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                    mode === opt.key
+                      ? 'bg-emerald-600 text-white shadow-xs'
+                      : 'text-wcsNavy-700 dark:text-slate-300 hover:text-wcsNavy-950 dark:hover:text-white'
+                  }`}
+                >
+                  {isEn ? opt.labelEn : opt.labelDe}
+                </button>
+              ))}
             </div>
             <span
               id="digest-event-count"
-              class="text-xs font-semibold tabular-nums text-wcsNavy-600 dark:text-slate-300"
+              class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold tabular-nums bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
             >
-              {selection.totalCount}{' '}
-              {isEn
-                ? selection.totalCount === 1
-                  ? 'event'
-                  : 'events'
-                : selection.totalCount === 1
-                  ? 'Termin'
-                  : 'Termine'}
+              {selection.shownCount} / max. {maxItems}
             </span>
           </div>
 
-          {/* Options */}
+          {/* Formatting option (not a duplicate category filter) */}
           <div class="flex flex-wrap gap-x-5 gap-y-2 text-xs text-wcsNavy-800 dark:text-slate-200">
-            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
-              <input
-                type="checkbox"
-                id="digest-opt-parties"
-                checked={partiesOnly}
-                onChange={(e) => setPartiesOnly((e.target as HTMLInputElement).checked)}
-                class="accent-emerald-600 rounded"
-              />
-              <span>{isEn ? 'Socials & parties only' : 'Nur Socials & Partys'}</span>
-            </label>
             <label class="inline-flex items-center gap-2 cursor-pointer select-none">
               <input
                 type="checkbox"
@@ -238,33 +240,41 @@ export function WeekendDigestModal({
             <div class="rounded-2xl bg-wcsNavy-100/70 dark:bg-wcsNavy-900/70 border border-dashed border-wcsNavy-300 dark:border-slate-600 p-6 text-center space-y-3">
               <p class="text-sm font-bold text-wcsNavy-900 dark:text-white">
                 {isEn
-                  ? 'No events in the selected filter & range.'
-                  : 'Keine Termine im gewählten Filter & Zeitraum.'}
+                  ? 'No events in this timeframe for your current filter.'
+                  : 'Keine Termine im gewählten Zeitraum für den aktuellen Filter.'}
               </p>
               <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
                 {isEn
-                  ? 'Try expanding the timeframe or including workshops.'
-                  : 'Erweitere den Zeitraum oder hebe den Party-Filter auf:'}
+                  ? 'Expand the timeframe or close to adjust the page filter.'
+                  : 'Erweitere den Zeitraum oder passe oben den Seitenfilter an.'}
               </p>
               <div class="flex flex-wrap justify-center gap-2">
-                {mode !== 'next7days' && (
+                {nextExpandMode && (
                   <button
                     type="button"
-                    onClick={() => setMode('next7days')}
+                    onClick={() => setMode(nextExpandMode)}
                     class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 cursor-pointer"
                   >
-                    {isEn ? 'Expand to next 7 days' : 'Auf nächste 7 Tage erweitern'}
+                    {nextExpandMode === 'next7days'
+                      ? isEn
+                        ? 'Expand to 7 days'
+                        : 'Auf 7 Tage erweitern'
+                      : nextExpandMode === 'next14days'
+                        ? isEn
+                          ? 'Expand to 14 days'
+                          : 'Auf 14 Tage erweitern'
+                        : isEn
+                          ? 'Expand to 30 days'
+                          : 'Auf 30 Tage erweitern'}
                   </button>
                 )}
-                {partiesOnly && (
-                  <button
-                    type="button"
-                    onClick={() => setPartiesOnly(false)}
-                    class="px-3 py-1.5 rounded-xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-600 text-xs font-bold text-wcsNavy-800 dark:text-slate-200 cursor-pointer"
-                  >
-                    {isEn ? 'Include workshops & classes' : 'Filter „Nur Partys“ aufheben'}
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={onClose}
+                  class="px-3 py-1.5 rounded-xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-600 text-xs font-bold text-wcsNavy-800 dark:text-slate-200 cursor-pointer"
+                >
+                  {isEn ? 'Adjust page filter' : 'Seitenfilter anpassen'}
+                </button>
               </div>
             </div>
           ) : (

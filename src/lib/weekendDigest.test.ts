@@ -3,7 +3,9 @@ import { HANNOVER_BRAND_CONFIG, SUGARPUSH_BRAND_CONFIG } from '../brands/index.t
 import type { WcsEvent } from './types.ts';
 import {
   buildDigestFooterUrl,
+  formatDigestFilterSummary,
   formatWhatsAppDigest,
+  getDigestMaxItems,
   resolveDigestWindow,
   selectDigestEvents,
 } from './weekendDigest.ts';
@@ -78,13 +80,27 @@ describe('resolveDigestWindow', () => {
     });
   });
 
-  it('computes inclusive 7-day range starting today', () => {
+  it('computes inclusive 7-, 14-, and 30-day ranges with dynamic limits', () => {
     const monday = new Date(2026, 11, 21, 12, 0);
     expect(resolveDigestWindow(monday, 'next7days')).toEqual({
       mode: 'next7days',
       startIso: '2026-12-21',
       endIso: '2026-12-28',
     });
+    expect(resolveDigestWindow(monday, 'next14days')).toEqual({
+      mode: 'next14days',
+      startIso: '2026-12-21',
+      endIso: '2027-01-04',
+    });
+    expect(resolveDigestWindow(monday, 'next30days')).toEqual({
+      mode: 'next30days',
+      startIso: '2026-12-21',
+      endIso: '2027-01-20',
+    });
+    expect(getDigestMaxItems('weekend')).toBe(12);
+    expect(getDigestMaxItems('next7days')).toBe(12);
+    expect(getDigestMaxItems('next14days')).toBe(18);
+    expect(getDigestMaxItems('next30days')).toBe(25);
   });
 });
 
@@ -211,5 +227,32 @@ describe('formatWhatsAppDigest & buildDigestFooterUrl', () => {
         footerUrl: 'https://www.wcs-hannover.de/',
       }),
     ).toBe('');
+  });
+
+  it('formats 14d/30d headings and filter context summaries', () => {
+    const ev = makeEvent({ datum: '2026-12-25' });
+    const w14 = resolveDigestWindow(new Date(2026, 11, 21), 'next14days');
+    const t14 = formatWhatsAppDigest(selectDigestEvents([ev], w14, { locale: 'de' }), {
+      locale: 'de',
+      brand: HANNOVER_BRAND_CONFIG,
+      footerUrl: 'https://www.wcs-hannover.de/',
+    });
+    expect(t14).toContain('*WCS in den nächsten 14 Tagen');
+
+    const w30 = resolveDigestWindow(new Date(2026, 11, 21), 'next30days');
+    const t30 = formatWhatsAppDigest(selectDigestEvents([ev], w30, { locale: 'en' }), {
+      locale: 'en',
+      brand: SUGARPUSH_BRAND_CONFIG,
+      footerUrl: 'https://sugarpush.dance/',
+    });
+    expect(t30).toContain('*WCS Next 30 Days');
+
+    expect(formatDigestFilterSummary(['party', 'workshop', 'sonstiges'], 'de')).toBe('Ohne Kurse');
+    expect(formatDigestFilterSummary([], 'en', { areaLabel: 'Europe' })).toBe(
+      'All categories · Europe',
+    );
+    expect(formatDigestFilterSummary(['party'], 'de', { areaLabel: 'Hannover' })).toBe(
+      'Partys · Hannover',
+    );
   });
 });

@@ -240,7 +240,7 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
 | **3. Einbettbares Community-Widget (`/embed/`)** | Verbreitung (B2B2C) & Community Heroes | Gering (abgespeckte Listen-View) | Ja, 100 % | Offen (neu) |
 | **4. Pro- & Trainer-Radar (`/pros/`)** | Alleinstellungsmerkmal, SEO & Shares | Mittel (Normalisierung `trainer`-Feld) | Ja, 100 % | ✅ Live auf `sugarpush.dance/pros/` (Stand 21.12.2026: MVP + 160 statische DE/EN-Profilseiten + 23 kuratierte Profile + `wsdcDivision` + 35 WSDC-Lineups in D1 + AdminStats-Abdeckung) |
 | **5. „WCS-Saisonkarte“ (9:16 Instagram Story)** | Instagram-Viralität (Wrapped/Flighty-Look) | Mittel (clientseitiges HTML5 Canvas) | Ja, 100 % | Offen (neu) |
-| **6. „Donnerstags-Ticker“ (WhatsApp-Digest)** | Wöchentlicher Gruppen-Traffic (🔥 *Killer-Feature*) | Sehr gering (Text-/Share-Helfer) | Ja, 100 % | ✅ MVP umgesetzt (Variante A, 21.12.2026: beide Brands, `WeekendDigestModal`) — Konzept in [docs/donnerstags-ticker.md](./donnerstags-ticker.md) |
+| **6. „Donnerstags-Ticker“ (WhatsApp-Digest)** | Wöchentlicher Gruppen-Traffic (🔥 *Killer-Feature*) | Sehr gering (Text-/Share-Helfer) | Ja, 100 % | ✅ v2 umgesetzt (21.12.2026: beide Brands, `WE/7/14/30 T.`, Button am Listenkopf, ohne doppelten Kategoriefilter) — Konzept in [docs/donnerstags-ticker.md](./donnerstags-ticker.md) |
 
 ### Kurzbeschreibung der neuen Bausteine
 
@@ -279,10 +279,9 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
   * Export als PNG + natives `navigator.share()` auf Mobile — null Serverlast, null Login.
 * **6. „Donnerstags-Ticker“ (1-Klick-WhatsApp-Digest, 🔥 Killer-Feature):**
   * **Konkreter Eigenbedarf / Dogfooding *(21.12.2026)*:** Direkter Praxisnutzen für beide Brands (`wcs-hannover.de` & `sugarpush.dance`) – u. a. für den Projektinitiator selbst (Trainer & Community Hero in Hannover, 3 Jahre Community-Aufbau, 300+ Unterrichtsstunden, mehrere hundert Teilnehmende über verschiedene Angebote), um die eigene WhatsApp-Gruppe schnell und sauber über die nächsten Events (z. B. nächste 7 Tage) zu informieren.
-  * **Praxis-Feedback nach Live-Test *(21.12.2026)*:**
-    * *Positiv bestätigt:* Als **Killer-Feature** eingestuft. Die Option **„Einzel-Links je Event“** (zusätzlich zum Standard mit 1 Footer-Link) ist ausdrücklich wertvoll, weil je nach Empfänger:in mal kompakte Übersicht und mal direkt klickbare Termine gewünscht sind.
-    * *Offene UX-Verbesserung (Mobil):* Den Button **`WhatsApp-Text` näher an die Ergebnisliste** rücken (z. B. direkt über der Trefferzahl / als kompakte Aktionszeile am Listenkopf). Grund: Auf dem Smartphone muss man aktuell nach dem Schließen des Modals zu weit zurückscrollen, um den Filter anzupassen (übergreifendes Thema: schlankere Mobile-Filterführung).
-    * *Idee zur Prüfung:* Zusätzliche Zeiträume **„Nächste 14 Tage“** und **„Nächste 30 Tage“** im Modal (inkl. Begrenzung/Kürzungslogik, damit WhatsApp-Nachrichten lesbar bleiben).
+  * **Praxis-Feedback & v2-Umsetzung *(21.12.2026)*:**
+    * *Positiv bestätigt:* Als **Killer-Feature** eingestuft. Die Option **„Einzel-Links je Event“** (zusätzlich zum Standard mit 1 Footer-Link) bleibt erhalten, weil je nach Empfänger:in mal kompakte Übersicht und mal direkt klickbare Termine gewünscht sind.
+    * *Umgesetzt (v2):* Button **`WhatsApp-Text` an den Kopf der Ergebnisliste** neben die Trefferzahl gezogen (kürzerer Scrollweg auf dem Smartphone); doppelten Schalter `Nur Socials & Partys` entfernt (Single Source of Truth = aktiver Seitenfilter, ruhige Kontext-Zeile im Modal-Header); kompakte 1-Zeilen-Pills **`WE | 7 T. | 14 T. | 30 T.`** (`12 / 12 / 18 / 25` Events Limit).
   * Detailliertes UX- & Technik-Konzept (inkl. Link-Preview-Hygiene, DE/EN-Vorlagen, `src/lib/weekendDigest.ts`, `WeekendDigestModal.tsx`, 5-Schritte-Plan für ~3–4 h): **[docs/donnerstags-ticker.md](./donnerstags-ticker.md)**.
 
 ### Priorisierte Reihenfolge & offene UI-Entscheidung (Top 2 Features)

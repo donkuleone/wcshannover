@@ -5,7 +5,18 @@ import { getCityLandingPath } from './landingPages.ts';
 import { getEventDetailUrl } from './seo.ts';
 import type { WcsEvent } from './types.ts';
 
-export type DigestMode = 'next7days' | 'weekend';
+export type DigestMode = 'weekend' | 'next7days' | 'next14days' | 'next30days';
+
+export const DIGEST_MAX_ITEMS: Record<DigestMode, number> = {
+  weekend: 12,
+  next7days: 12,
+  next14days: 18,
+  next30days: 25,
+};
+
+export function getDigestMaxItems(mode: DigestMode): number {
+  return DIGEST_MAX_ITEMS[mode] ?? DEFAULT_MAX_ITEMS;
+}
 
 export interface DigestWindow {
   mode: DigestMode;
@@ -115,18 +126,19 @@ function addDaysLocal(date: Date, days: number): Date {
 
 /**
  * Resolves the local date window for the WhatsApp digest.
- * - `next7days`: today through today + 7 days (inclusive)
  * - `weekend`: Mon–Thu -> upcoming Fri–Sun; Fri–Sun -> today–Sun
+ * - `next7days` / `next14days` / `next30days`: today through today + N days (inclusive)
  */
 export function resolveDigestWindow(now: Date, mode: DigestMode): DigestWindow {
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const startIso = toLocalIsoDate(today);
 
-  if (mode === 'next7days') {
+  if (mode === 'next7days' || mode === 'next14days' || mode === 'next30days') {
+    const days = mode === 'next7days' ? 7 : mode === 'next14days' ? 14 : 30;
     return {
       mode,
       startIso,
-      endIso: toLocalIsoDate(addDaysLocal(today, 7)),
+      endIso: toLocalIsoDate(addDaysLocal(today, days)),
     };
   }
 
@@ -155,7 +167,7 @@ function enumerateIsoDates(startIso: string, endIso: string): string[] {
   const dates: string[] = [];
   let cursor = parseIsoDateLocal(startIso);
   const end = parseIsoDateLocal(endIso);
-  for (let i = 0; i < 31 && cursor <= end; i += 1) {
+  for (let i = 0; i < 45 && cursor <= end; i += 1) {
     dates.push(toLocalIsoDate(cursor));
     cursor = addDaysLocal(cursor, 1);
   }
@@ -386,9 +398,17 @@ export function formatWhatsAppDigest(selection: DigestSelection, meta: FormatDig
       ? locale === 'en'
         ? `🕺 *WCS Weekend – ${area}* (${rangeLabel})`
         : `🕺 *WCS Wochenende – ${area}* (${rangeLabel})`
-      : locale === 'en'
-        ? `🕺 *WCS Next 7 Days – ${area}* (${rangeLabel})`
-        : `🕺 *WCS in den nächsten 7 Tagen – ${area}* (${rangeLabel})`;
+      : selection.window.mode === 'next14days'
+        ? locale === 'en'
+          ? `🕺 *WCS Next 14 Days – ${area}* (${rangeLabel})`
+          : `🕺 *WCS in den nächsten 14 Tagen – ${area}* (${rangeLabel})`
+        : selection.window.mode === 'next30days'
+          ? locale === 'en'
+            ? `🕺 *WCS Next 30 Days – ${area}* (${rangeLabel})`
+            : `🕺 *WCS in den nächsten 30 Tagen – ${area}* (${rangeLabel})`
+          : locale === 'en'
+            ? `🕺 *WCS Next 7 Days – ${area}* (${rangeLabel})`
+            : `🕺 *WCS in den nächsten 7 Tagen – ${area}* (${rangeLabel})`;
 
   const lines: string[] = [title, ''];
 
@@ -424,4 +444,49 @@ export function formatWhatsAppDigest(selection: DigestSelection, meta: FormatDig
   lines.push(footerUrl);
 
   return lines.join('\n');
+}
+
+const CATEGORY_LABEL_DE: Record<string, string> = {
+  party: 'Partys',
+  kurs: 'Kurse',
+  workshop: 'Workshops',
+  sonstiges: 'Sonstiges',
+};
+
+const CATEGORY_LABEL_EN: Record<string, string> = {
+  party: 'Parties',
+  kurs: 'Classes',
+  workshop: 'Workshops',
+  sonstiges: 'Other',
+};
+
+/**
+ * Builds a calm 1-line description of the active page filter for the digest modal header.
+ */
+export function formatDigestFilterSummary(
+  categories: readonly string[],
+  locale: Locale,
+  options: { areaLabel?: string } = {},
+): string {
+  const parts: string[] = [];
+  const isNoKurs =
+    categories.length === 3 &&
+    categories.includes('party') &&
+    categories.includes('workshop') &&
+    categories.includes('sonstiges');
+
+  if (categories.length === 0) {
+    parts.push(locale === 'en' ? 'All categories' : 'Alle Kategorien');
+  } else if (isNoKurs) {
+    parts.push(locale === 'en' ? 'No classes' : 'Ohne Kurse');
+  } else {
+    const labels = locale === 'en' ? CATEGORY_LABEL_EN : CATEGORY_LABEL_DE;
+    parts.push(categories.map((c) => labels[c] || c).join(', '));
+  }
+
+  const area = (options.areaLabel || '').trim();
+  if (area) {
+    parts.push(area);
+  }
+  return parts.join(' · ');
 }

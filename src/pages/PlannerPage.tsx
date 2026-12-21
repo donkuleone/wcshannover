@@ -35,6 +35,7 @@ import {
 } from '../lib/plannerFilter.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
 import type { EventsPayload, WcsEvent } from '../lib/types.ts';
+import { formatDigestFilterSummary } from '../lib/weekendDigest.ts';
 
 export type PlannerViewMode = 'list' | 'calendar' | 'timeline' | 'map';
 
@@ -340,32 +341,6 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
                 </svg>
                 <span>{t('common.subscribeCalendar', locale)}</span>
               </button>
-
-              <button
-                type="button"
-                id="open-whatsapp-digest-planner-btn"
-                onClick={() => {
-                  trackUmamiEvent('WhatsApp-Digest öffnen', { position: 'Planer-Hero' });
-                  setDigestModalOpen(true);
-                }}
-                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600/10 dark:bg-emerald-500/15 border border-emerald-500/40 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 shadow-xs transition-colors cursor-pointer"
-              >
-                <svg
-                  class="w-3.5 h-3.5 shrink-0"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M8.625 9.75a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375m-13.5 3.01c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.184-4.183a1.14 1.14 0 0 1 .778-.332 48.294 48.294 0 0 0 5.83-.498c1.585-.233 2.708-1.626 2.708-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018Z"
-                  />
-                </svg>
-                <span>{t('common.whatsappDigest', locale)}</span>
-              </button>
             </div>
           </div>
         </section>
@@ -471,12 +446,39 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
                   )}
                 </span>
 
-                {payload && (
-                  <span class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
-                    {locale === 'en' ? 'Updated:' : 'Stand:'}{' '}
-                    {new Date(payload.generatedAt).toLocaleString(getBcp47Locale(locale))}
-                  </span>
-                )}
+                <div class="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    id="open-whatsapp-digest-planner-btn"
+                    onClick={() => {
+                      trackUmamiEvent('WhatsApp-Digest öffnen', { position: 'Planer-Ergebnisliste' });
+                      setDigestModalOpen(true);
+                    }}
+                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-600/10 dark:bg-emerald-500/15 border border-emerald-500/40 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 transition-colors cursor-pointer"
+                  >
+                    <svg
+                      class="w-3.5 h-3.5 shrink-0"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M8.625 9.75a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375m-13.5 3.01c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.184-4.183a1.14 1.14 0 0 1 .778-.332 48.294 48.294 0 0 0 5.83-.498c1.585-.233 2.708-1.626 2.708-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018Z"
+                      />
+                    </svg>
+                    <span>{t('common.whatsappDigest', locale)}</span>
+                  </button>
+                  {payload && (
+                    <span class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
+                      {locale === 'en' ? 'Updated:' : 'Stand:'}{' '}
+                      {new Date(payload.generatedAt).toLocaleString(getBcp47Locale(locale))}
+                    </span>
+                  )}
+                </div>
               </div>
 
               {loading ? (
@@ -663,6 +665,7 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
         onClose={() => setDigestModalOpen(false)}
         events={filteredEvents}
         city={filterState.city}
+        filterSummary={formatDigestFilterSummary(filterState.categories, locale)}
       />
       <SubmitEventModal open={submitModalOpen} onClose={() => setSubmitModalOpen(false)} />
       <BpmModal open={bpmModalOpen} onClose={() => setBpmModalOpen(false)} />

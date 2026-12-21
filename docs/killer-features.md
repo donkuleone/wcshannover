@@ -53,6 +53,25 @@ Lebende Sammlung der stärksten Verkaufs-, Nutzen- und Kommunikationsargumente f
    * *Werbetext-Entwurf:* „Du organisierst, wir feiern dich. Community Heroes halten die Szene am Laufen – dafür sagen wir Danke.“ Details: `docs/community-heroes.md`.
 
 ---
+
+## Geplante Wachstums- & Viral-Features *(aufgenommen am 21.12.2026)*
+
+Details, Priorisierung & UX-Varianten: **[docs/backlog.md](./backlog.md)** und **[docs/donnerstags-ticker.md](./donnerstags-ticker.md)**.
+
+10. **„Mein WCS-Jahr“ – Merkliste mit 1-Klick-Share-Link (Zero-Login)**
+    * Events lokal merken (`localStorage`), im Planer inkl. Überschneidungs-Check filtern, per `?saved=`-Link teilen und als gesammelte `.ics`-Datei exportieren.
+11. **„WCS-Saisonkarte“ – 1-Klick-Instagram-Story (9:16, Wrapped-/Flighty-Stil)**
+    * Rein clientseitige PNG-Grafik per HTML5 Canvas mit Europakarte, Flugbögen, Kennzahlen und `sugarpush.dance`-Branding.
+12. **„Donnerstags-Ticker“ – 1-Klick-WhatsApp-Digest für lokale Gruppen**
+    * Vorschau-Modal mit editierbarem Messenger-Text (nur ein Übersichts-Link für saubere Link-Vorschau), copy & `navigator.share()`.
+13. **Dynamische Live-Kalender-Abos nach eigenem Filter (`webcal://`)**
+    * Filterbare iCal-Feeds on-the-fly über `functions/api/feed.ics.ts` für Apple/Google/Outlook-Kalender.
+14. **Einbettbares Live-Kalender-Widget (`/embed/`)**
+    * 2-Zeilen-`<iframe>` für lokale Vereine & Tanzschulen (Light/Dark, DE/EN) als B2B2C-Wachstumshebel für Community Heroes.
+15. **Pro- & Trainer-Radar (`/pros/`)**
+    * Durchsuchbare Übersichten kommender Workshops & Festivals pro Gast-Pro auf Basis des bestehenden D1-Feldes `trainer`.
+
+---
 ## Grundprinzip
 
 * **100 % kostenlos, werbefrei, datensparsam (kein Cookie-Banner, kein Tracking-Müll) und von der Community für die Community.**

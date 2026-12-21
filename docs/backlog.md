@@ -226,3 +226,59 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
   * **Bevorzugter Ansatz (Option 2 statt inkrementellem SSG-Build):** Statt inkrementelles HTML-Bauen in GitHub Actions nachzurüsten (fehleranfällig wegen Übersichtslisten, Sitemap, Split-Indexing und Aufräumen gelöschter Seiten), perspektivisch **Event-Detailseiten per Cloudflare Pages Functions direkt aus D1 rendern** und über den Edge-Cache ausliefern (kurze TTL oder gezielte Invalidierung pro Slug).
   * **Ergänzender Zwischenschritt (optional):** Bis dahin bleibt der aktuelle Komplett-Build aktiv; falls nötig, könnten später zuerst kleinere Beschleunigungen (z. B. kürzeres Debounce-Fenster oder selektive Brand-Deploys bei rein überregionalen Änderungen) geprüft werden.
   * **Voraussetzung / Leitplanken:** Split-Indexing-Zuständigkeit (`wcs-hannover.de` ↔ `sugarpush.dance`), Canonicals, `hreflang` und JSON-LD müssen beim Edge-Rendering unverändert identisch bleiben; erst umsetzen, wenn Nutzerzahl/Build-Zeit den Mehraufwand für Runtime-Logik rechtfertigen. **Portabilität / geringer Lock-in (Ergänzung 20.12.2026):** Öffentliche Seiten bleiben nach Möglichkeit statisch als portable Basis; sofortiges Feedback für Admins/Community Heroes zuerst über eine kleine Live-Vorschau aus der REST-API (`/api/events/...`) bzw. klare Statusmeldungen abdecken. Falls später doch SSR/Edge-Rendering nötig wird, das HTML-Rendering hoster-unabhängig als reines TypeScript-Modul (`src/lib/`) kapseln, sodass Cloudflare Functions (oder ein beliebiger Node-/Hono-Server) nur eine dünne, austauschbare Hülle bleibt.
+
+## Wachstum, Viralität & Self-Service-Planung *(Konzepte aufgenommen am 21.12.2026)*
+
+Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sugar Push“*, *„Die Top 2 Features für Bekanntheit & User-Mehrwert“*, *„UX-Verankerung: WhatsApp-Digest & Mein WCS-Jahr“* und *„Umsetzungskonzept: Donnerstags-Ticker“*.
+
+### Übersicht der sechs Wachstums- & Viral-Features
+
+| Feature | Haupt-Effekt | Technischer Aufwand | Zero-Login | Status / Bezug |
+| :--- | :--- | :--- | :--- | :--- |
+| **1. „Mein WCS-Jahr“ + Share-Link** | Viralität unter Freund:innen | Gering–Mittel (rein Frontend) | Ja, 100 % | 🔄 In Arbeit (`feat/personal-watchlist`) |
+| **2. Dynamische Filter-.ics-Abos (`webcal://`)** | Langfristige Bindung (Retention) | Gering (1 Cloudflare Function) | Ja, 100 % | Offen (neu) |
+| **3. Einbettbares Community-Widget (`/embed/`)** | Verbreitung (B2B2C) & Community Heroes | Gering (abgespeckte Listen-View) | Ja, 100 % | Offen (neu) |
+| **4. Pro- & Trainer-Radar (`/pros/`)** | Alleinstellungsmerkmal, SEO & Shares | Mittel (Normalisierung `trainer`-Feld) | Ja, 100 % | 🟡 Teilweise (Spalte `trainer` live) |
+| **5. „WCS-Saisonkarte“ (9:16 Instagram Story)** | Instagram-Viralität (Wrapped/Flighty-Look) | Mittel (clientseitiges HTML5 Canvas) | Ja, 100 % | Offen (neu) |
+| **6. „Donnerstags-Ticker“ (WhatsApp-Digest)** | Wöchentlicher Gruppen-Traffic | Sehr gering (Text-/Share-Helfer) | Ja, 100 % | Offen — Konzept in [docs/donnerstags-ticker.md](./donnerstags-ticker.md) |
+
+### Kurzbeschreibung der neuen Bausteine
+
+* **1. „Mein WCS-Jahr“ (Merkliste mit 1-Klick-Share-Link, Zero-Login):**
+  * 1-Klick-Merken (`☆ Merken` → `★ Im Plan`) an jeder Event-Karte, gespeichert lokal in `localStorage`.
+  * Ansicht „Mein Plan“ als Filter-Zustand des bestehenden Planers (`/planer/?saved=mine`) inkl. Überschneidungs-Check, Karte und Monatskalender.
+  * 3er-Aktionsleiste im Fokus-Modus: **(1) Instagram-Story (9:16)**, **(2) Plan-Link teilen** (`?saved=id1,id2,...`), **(3) Als `.ics` laden**.
+  * Geteilter Plan-Link öffnet ein schmales Banner: *„Geteilter WCS-Plan (n Events) – [In meinen Plan übernehmen] · [Alle Events anzeigen]“*.
+* **2. Dynamische Live-Kalender-Abos nach eigenem Filter (`webcal://`):**
+  * Button neben der Filterleiste: *„Diesen Filter als Live-Kalender abonnieren“*.
+  * Generiert gefilterte URLs wie `webcal://sugarpush.dance/api/feed.ics?city=muenchen&radius=120&category=party` oder `?wsdc=eu&pro=1`.
+  * Schlanke Cloudflare Pages Function `functions/api/feed.ics.ts` auf Basis der bestehenden Filterlogik in `src/lib/d1.ts`, Antwort als gecachter `text/calendar`-Stream (`Cache-Control`).
+* **3. Einbettbares Live-Kalender-Widget (`/embed/`):**
+  * Kleine Konfigurator-Seite (`/embed/`): Stadt + Umkreis (oder Veranstalter-Name), Light/Dark, DE/EN → 2-Zeilen-`<iframe>`-Snippet.
+  * Responsive, werbefreie Event-Liste mit dezentem Footer-Link (*„Live-Daten von Sugar Push · Event melden“*).
+  * Flywheel-Effekt: Vereine/Tanzschulen sparen sich eigene Kalender-Technik und pflegen ihre Termine via Magic-Edit-Link / Community Hero direkt bei uns.
+* **4. Pro- & Trainer-Radar (`/pros/`):**
+  * Auf Basis des bestehenden D1-Feldes `trainer` (Normalisierung der Namen): Such-/Filterfunktion nach Trainer:in sowie automatische Pro-Übersichten (Liste + Karte + Überschneidungs-Check).
+  * Optional kombinierbar mit Feature 2 (Kalender-Abo für bestimmte Pros oder *„Alle Pro-Workshops in meinem 250-km-Umkreis“*).
+  * Starker SEO- & Share-Hebel (*„[Pro Name] West Coast Swing Europe 2027“*).
+* **5. „WCS-Saisonkarte“ (1-Klick-Instagram-Story, 9:16):**
+  * Erzeugt 100 % clientseitig per HTML5 Canvas eine 9:16-PNG-Grafik im Dark-Teal-Stil von `sugarpush.dance` (Wrapped-/Flighty-Look): minimalistische Europakarte mit Flugbögen/Pins, Kennzahlen (z. B. *„6 WSDC-Festivals · 4 Länder · ~4.200 km Luftlinie“*), Event-Liste mit Monaten, Footer `sugarpush.dance`.
+  * Export als PNG + natives `navigator.share()` auf Mobile — null Serverlast, null Login.
+* **6. „Donnerstags-Ticker“ (1-Klick-WhatsApp-Digest):**
+  * Detailliertes UX- & Technik-Konzept (inkl. Link-Preview-Hygiene, DE/EN-Vorlagen, `src/lib/weekendDigest.ts`, `WeekendDigestModal.tsx`, 5-Schritte-Plan für ~3–4 h): **[docs/donnerstags-ticker.md](./donnerstags-ticker.md)**.
+
+### Priorisierte Reihenfolge & offene UI-Entscheidung (Top 2 Features)
+
+* **Empfohlene Umsetzungs-Reihenfolge:**
+  1. **Donnerstags-Ticker (WhatsApp-Digest)** zuerst (~3–4 h, sofort in der Hannover-WhatsApp-Gruppe testbar, wöchentlicher Traffic-Loop).
+  2. **„Mein WCS-Jahr 2027“ + 9:16-Instagram-Saisonkarte** direkt danach (~1–2 Tage inkl. Canvas-Export; ideales Timing zum Jahresstart 2027).
+* **Offene Design-Abwägung für die UI-Verankerung auf `/` (Startseite):**
+  * *Variante A – Eye-Catching („Show, don’t just tell“):* Hero-Split-Card auf `sugarpush.dance/` (+ `/planer/` & `/wsdc/`) mit leicht angewinkelter Mini-Vorschau der 9:16-Saisonkarte und CTA *„Saisonkarte erstellen →“*; auf `/` und Stadt-Landingpages eine prominente „Dieses Wochenende“-Box mit grünem WhatsApp-Button; beschriftetes `☆ Merken`-Button-Label und leuchtende Floating-Leiste ab 1 gemerktem Event.
+  * *Variante B – Progressive Disclosure (0 neue Menüpunkte, maximale Ruhe):* Header und Startseite bleiben für Erstbesucher unverändert; „Mein Plan“ ist ein dynamischer Chip `★ Mein Plan (n)` nur wenn `n > 0`; `WeekendDigestModal` und `SeasonCardModal` öffnen sich als On-Demand-Modals (analog zu `BpmModal.tsx`) aus der Filter-/Aktionsleiste.
+
+## Betrieb & Skalierung *(aus Aktionsplan 21.12.2026)*
+
+* **Admin-Zugriff für Co-Admins (optional, ~2 Min., kein Code):** Falls weitere Personen Zugriff auf `/admin/` erhalten sollen, in Cloudflare Zero Trust → *Access* → *Applications* die E-Mail-Adressen in der Allow-Policy ergänzen (Login per One-Time PIN).
+* **Englische Übersetzungen (`event_translations`) im Blick behalten:** Regelmäßig prüfen, wie viele aktive Events in D1 noch keinen EN-Eintrag besitzen, und den Batch-Übersetzungslauf (`scripts/translate-d1.mjs` in `sync-events.yml`) konsequent mitlaufen lassen.
+* **Monitoring & Caching für `sugarpush.dance`:** In den wöchentlichen Stats-Reports (`weekly-stats-report.yml`) und `sync_runs` beobachten, ob Fehlerquoten oder Antwortzeiten bei `GET /api/events` steigen; bei Bedarf gezieltes Edge-Caching vorschalten.
+* **`docs/todo.md` als Single Source of Truth:** Sobald einer dieser Punkte konkret zur manuellen Abarbeitung ansteht, dort unter `## Offen` eintragen.

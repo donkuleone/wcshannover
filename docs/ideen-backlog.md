@@ -139,6 +139,9 @@ Die folgende Übersicht ordnet alle Ideen nach Zielgruppe, technischem Aufwand, 
 | Datenstatistik- & Seeding-Report (/stats/ \+ Wochen-Mail) | Betreiber / Seeding | Gering | Keiner | Hoch | ✅ Umgesetzt (main · [https\://www\.wcs-hannover.de/stats/](https://www.wcs-hannover.de/stats/) \+ weekly-stats-report.yml) |
 | Umzug von wcs-hannover.de auf Cloudflare Pages (einheitliche Deployment-Pipeline & PR-Previews statt GitHub Pages \+ Cloudflare Pages; inkl. Entscheidung zu functions/ & D1-Binding, DNS-Umstellung, Entfernung public/CNAME) | Betreiber / Infrastruktur | Gering | Keiner | Mittel | Offen (sinnvoll im Zuge der D1-Migration oder bei Bedarf an PR-Previews) |
 | Staging-Modus für Branch-Tests (VITE\_SUBMIT\_ENDPOINT / Mock-Modus \+ optional separate D1-Staging-Datenbank für Cloudflare-Pages-Previews) | Betreiber / Entwicklung | Gering–Mittel | Keiner | Hoch | Offen (Idee) |
+| Dynamische Filter-.ics-Abos (`webcal://`, `functions/api/feed.ics.ts`) | Alle (Bindung) | Gering | Keiner | Sehr hoch | Offen (Details: `docs/backlog.md`) |
+| „WCS-Saisonkarte“ (9:16 Instagram Story, HTML5 Canvas) | Überregional (Sugar Push) | Mittel | Keiner | Sehr hoch (Viralität) | Offen (Details: `docs/backlog.md`) |
+| „Donnerstags-Ticker“ (1-Klick-WhatsApp-Digest) | Regional + Stadt-Landingpages | Sehr gering | Keiner | Sehr hoch (wöchentlicher Traffic) | Offen (Konzept: `docs/donnerstags-ticker.md`) |
 
 **Farblegende: Grün** \= geringer Aufwand / hoher Nutzen   •   **Gelb** \= mittlerer Aufwand / mittlerer Nutzen   •   **Grau** \= noch nicht gestartet
 

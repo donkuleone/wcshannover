@@ -8,6 +8,24 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
   * Beispiel: *Hamburg Christmas Swing* — Inhalte aus der Besonderheit wiederholen sich teilweise in der Beschreibung.
   * Ziel: Bei Gelegenheit redaktionell schärfen (entweder klare Arbeitsteilung: `beschreibung` = Überblick/Infos, `highlight` = echtes Einzel-Highlight — oder Doppelung in Prompts/`prompts/sheet_rules.md` klarer abgrenzen).
 
+* **Aktualisierungs- & Schutzkonzept für kuratierte Texte (Pros/Trainer & Events) *(aufgenommen am 21.12.2026, offen)*:**
+  * **Frage / Ziel:** Wie gehen wir langfristig damit um, dass sich kuratierte Texte (v. a. Pro- & Trainer-Profile, aber auch Event-Texte) über die Zeit ändern? Bei Pros ist ein Turnus von ca. **alle 6 Monate** sinnvoll; gleichzeitig darf eine Neugenerierung **keine manuell beantragten/geprüften Änderungen überschreiben**. Bei **Events** ist fraglich, ob eine zeitgesteuerte Neugenerierung wegen der Kurzlebigkeit überhaupt lohnt.
+  * **Ist-Zustand (21.12.2026):**
+    * **Pro-Profile (`public/data/pro-profiles.json`, `ProCuratedProfile` in `src/lib/pros.ts`):** Zweisprachige kuratierte Profile (derzeit 23 Einträge mit `homeBase`, `wsdcDivision`, `taglineDe/En`, `bioDe/En`, `teachingFocus`, `communityVoices`, `sources`, `updatedAt`). Der Prompt `prompts/update_pro_profiles.txt` sieht den **180-Tage-Rhythmus** bereits vor (Priorität 1: fehlende Profile mit den meisten Terminen, Priorität 2: `updatedAt` älter als 180 Tage). Korrektur- & Löschanträge laufen über D1 (`pro_edit_requests`, Migration `009_pro_edit_requests.sql`).
+    * **Events (D1 `events` + `event_translations`):** Kuratierte Event-Texte (`beschreibung`, `highlight`) werden in D1 gepflegt. Für die EN-Übersetzungen (`db/migrations/001_event_translations.sql`, `scripts/translate-d1.mjs`) existiert bereits ein sauberes Schutz-Pattern: **`source_hash` (SHA-256)** erkennt echte Quell-Änderungen und **`is_manual = 1`** schützt manuelle Admin-Korrekturen vor automatischem Überschreiben.
+  * **Gap & Risiken:**
+    1. **Kein Edit-Schutz / Lock-Flag bei Pro-Profilen:** `ProCuratedProfile` kennt nur `updatedAt` – kein `isManual`, `lockedFields` oder `verifiedByPro` (analog zu `is_manual` in `event_translations`). Läuft der Prompt nach 180 Tagen erneut über ein Profil, könnten bereits korrigierte Angaben überschrieben werden.
+    2. **Keine Rückkopplung zu `pro_edit_requests` (inkl. Löschwünschen):** `prompts/update_pro_profiles.txt` arbeitet nur auf `public/data/pro-profiles.json` + `events.json` und weiß nicht, ob für einen Slug eine erledigte Korrektur (`status = 'done'`) oder ein Löschantrag (`category = 'remove'`) vorliegt. Ohne Opt-out-/Tombstone-Sperre könnte ein entferntes Profil beim nächsten Lauf versehentlich neu angelegt werden.
+    3. **Pauschale Neugenerierung statt Feld-Differenzierung:** Bei Pros ändern sich Faktenfelder (`wsdcDivision`, `homeBase`, `sources`) schneller als die allgemeine Bio (`bioDe/En`). Ein komplettes Neugenerieren erhöht unnötig das Risiko von Text-Drift und Rückschritten.
+    4. **Fehlende explizite Sperr-Regel für Events:** Eine zeitgesteuerte Neugenerierung bereits erstellter Event-Texte fehlt – ist für Einmal-Termine aber auch nicht erstrebenswert (siehe Einschätzung). Für Veranstalter-Änderungen via Magic-Edit-Link fehlt weiterhin die explizite QA-Schutzmarkierung (vgl. Punkt 4 beim Magic-Edit-Link).
+  * **Einschätzung & Empfehlung:**
+    * **Pros / Teachers – ja, ca. alle 6 Monate, aber als *Delta-Prüfung* statt Blind-Regenerierung:**
+      * Vor jedem Update prüfen: gibt es neue/geänderte `wsdcDivision`, `homeBase` oder aktuelle Quellen? `bioDe/En` nur anpassen, wenn sich substanziell etwas geändert hat (nicht aus Prinzip neu formulieren).
+      * **Pflicht-Gap schließen:** Minimal-Schema in `pro-profiles.json` ergänzen um `lockedFields?: string[]` (oder `isManual?: boolean` / `verifiedAt?: string` bei Pro-Feedback) sowie eine kleine Sperrliste/`removedSlugs` für `category = 'remove'`-Fälle; `prompts/update_pro_profiles.txt` weist gesperrte Felder/Slugs explizit aus.
+    * **Events – *nicht* zeitgesteuert neu generieren:**
+      * Bei Einmal-/Mehrtages-Events (kurzlebig) bringt eine erneute Generierung bereits fertiger kuratierter Texte kaum Mehrwert, kostet aber Aufwand/Tokens und riskiert Qualitätsverluste.
+      * **Ausnahme (event-driven, nicht zeitgesteuert):** (a) Wiederkehrende Angebote (`wiederholung`), die dauerhaft live bleiben (dort ggf. jährlicher Check), oder (b) wenn sich die Quell-Daten/Beschreibung real ändern – exakt das Pattern, das `source_hash` + `is_manual` bei `event_translations` bereits vormacht.
+
 ## Onboarding, Video & Reichweite
 
 * **Teaser-Video („Kurz-Tour“) nativ per HTML5 auf `wcs-hannover.de` einbinden — *Umgesetzt (19.12.2026)*:**

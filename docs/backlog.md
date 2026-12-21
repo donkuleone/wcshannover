@@ -151,7 +151,7 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
     3. **Rechtlicher Hinweis:** Kurzer Standard-Disclaimer (*unverbindliches Community-Schwarzes-Brett, Absprache & Kostenbeteiligung privat*).
     4. **Umkreis-Matching (Ausbaustufe):** Reicht im MVP die Anzeige pro Event (sortiert/gefiltert nach Startort) oder braucht es eine einfache Geo-Entfernung zwischen Startorten?
 
-* **Ticket-Abgabe / Ticket-Übernahme („Ticket Transfer“) für Events *(aufgenommen 21.12.2026)*:**
+* **Ticket-Abgabe / Ticket-Übernahme („Ticket Transfer“) für Events *(aufgenommen 21.12.2026 · als Killer-Feature #16 markiert in `docs/killer-features.md`)*:**
   * **Auslöser / Praxisbeispiel (Screenshot aus WhatsApp-Community, 21.12.2026):** *„Leader-Teil für Couple-Ticket SwingVester vakant. Bei Interesse PN an mich.“*
   * **Problem & Ziel:** Tänzer:innen möchten kurzfristig bereits gekaufte Tickets abgeben (z. B. Krankheit, Terminüberschneidung) — oder einen **einzelnen Part aus einem Couple-Ticket** (Leader-/Follower-Teil) neu besetzen. Umgekehrt suchen Interessierte genau für ausverkaufte Events oder Wartelisten noch ein Ticket. In WhatsApp gehen solche Meldungen nach wenigen Stunden im Chat-Verlauf unter; direkt an der Event-Detailseite wären sie dauerhaft auffindbar, bis sie vergeben sind.
   * **Einordnung & Stärken (Kommentar):**

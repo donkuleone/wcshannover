@@ -70,6 +70,10 @@ Details, Priorisierung & UX-Varianten: **[docs/backlog.md](./backlog.md)** und *
     * 2-Zeilen-`<iframe>` für lokale Vereine & Tanzschulen (Light/Dark, DE/EN) als B2B2C-Wachstumshebel für Community Heroes.
 15. **Pro- & Trainer-Radar (`/pros/`)**
     * Durchsuchbare Übersichten kommender Workshops & Festivals pro Gast-Pro auf Basis des bestehenden D1-Feldes `trainer`.
+16. **Ticket-Weitergabe & freie Couple-Ticket-Parts („Ticket Transfer“) – direkt am Event *(in Planung)***
+    * Wiederkehrender Alltagsschmerz bei ausverkauften Events, Wartelisten und Couple-Tickets (z. B. *„Leader-Teil für Couple-Ticket vakant“*): statt in WhatsApp-Chats unterzugehen, stehen offene Ticket-Angebote/-Gesuche dauerhaft direkt an der Event-Detailseite — ohne Login, per Double-Opt-In, E-Mail-Relay und Ein-Klick-*„Vergeben / erledigt“*-Magic-Link.
+    * Bewusst als faires Community-Brett zum Originalpreis (ohne Checkout, ohne Gebühr, mit Anti-Scam-Hinweisen & Melden-Link); teilt sich die modulare D1+Resend-Basis mit **`Pair Up`** und **`Fahrgemeinschaften`** (`board_type: pairup | ride | ticket`).
+    * *Werbetext-Entwurf:* „Ausverkauft oder spontan verhindert? Tickets & freie Couple-Parts direkt am Event fair weitergeben — ohne Login und ohne im Chat unterzugehen.“
 
 ---
 ## Hinweise für künftige Teaser- & Feature-Videos

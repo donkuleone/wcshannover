@@ -860,8 +860,8 @@ export function App() {
                   ? 'Jump straight to Event Planner, Local Clubs & BPM Counter'
                   : 'Direkt zu Event-Planer, Anbieter-Vergleich & BPM-Zähler'
                 : locale === 'en'
-                  ? 'Jump straight to Event Planner & BPM Counter'
-                  : 'Direkt zu Event-Planer & BPM Counter'}
+                  ? 'Jump straight to Event Planner, Pro Radar & BPM Counter'
+                  : 'Direkt zu Event-Planer, Pro-Radar & BPM Counter'}
             </h2>
           </div>
 
@@ -901,7 +901,7 @@ export function App() {
               </div>
             </a>
 
-            {ACTIVE_BRAND.features.organizersDirectory && (
+            {ACTIVE_BRAND.features.organizersDirectory ? (
               <a
                 href="/veranstalter/"
                 data-umami-event="Feature-Showcase"
@@ -930,6 +930,40 @@ export function App() {
                   </p>
                   <p class="text-[11px] sm:text-xs text-wcsNavy-500 dark:text-slate-400 leading-snug mt-0.5">
                     {t('bpm.card.orgsDesc', locale)}
+                  </p>
+                </div>
+              </a>
+            ) : (
+              <a
+                href={getLocalizedRoute('pros', locale)}
+                data-umami-event="Feature-Showcase"
+                data-umami-event-feature="pros"
+                class="group flex items-start gap-3 rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-500/60 p-3.5 sm:p-4 shadow-xs transition-all"
+              >
+                <span class="shrink-0 mt-0.5 inline-flex items-center justify-center w-9 h-9 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsPink-500">
+                  <svg
+                    class="w-4.5 h-4.5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"
+                    />
+                  </svg>
+                </span>
+                <div class="min-w-0">
+                  <p class="text-xs sm:text-sm font-extrabold text-wcsNavy-900 dark:text-white group-hover:text-wcsPink-500 transition-colors">
+                    {locale === 'en' ? 'Pro & Teacher Radar' : 'Pro- & Trainer-Radar'}
+                  </p>
+                  <p class="text-[11px] sm:text-xs text-wcsNavy-500 dark:text-slate-400 leading-snug mt-0.5">
+                    {locale === 'en'
+                      ? 'Curated profiles & upcoming workshops by pro'
+                      : 'Kuratierte Profile & Termine nach Gast-Pro'}
                   </p>
                 </div>
               </a>

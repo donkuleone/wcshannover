@@ -101,7 +101,7 @@ function buildStaticRegionalHtmlSnapshot(
         <li><a href="/en/calendar/">Monthly Calendar &amp; Schedule</a> – All dates in a monthly grid with daily details and export for Apple &amp; Google Calendar.</li>
         <li><a href="/en/map/">Interactive Event Map &amp; Radius Search</a> – Socials, classes, workshops and WSDC festivals by distance from Hannover with directions.</li>
         <li><a href="/en/wsdc/">WSDC &amp; Pro Event Annual Overview</a> – All WSDC festivals in Germany, DACH &amp; Europe plus pro workshops grouped by month with overlap check.</li>
-        ${ACTIVE_BRAND.features.organizersDirectory ? '<li><a href="/veranstalter/">Clubs, Dance Schools &amp; Conditions (DE)</a> – Regional WCS organizers around Hannover including membership conditions and official sources.</li>' : ''}
+        ${ACTIVE_BRAND.features.organizersDirectory ? '<li><a href="/veranstalter/">Clubs, Dance Schools &amp; Conditions (DE)</a> – Regional WCS organizers around Hannover including membership conditions and official sources.</li>' : '<li><a href="/pros/">Pro &amp; Teacher Radar</a> – Curated profiles and upcoming workshops, intensives and festivals by guest pro.</li>'}
         <li><a href="/en/bpm/">West Coast Swing BPM Counter</a> – Tap tempo by touch or spacebar including WCS tempo zones.</li>
         <li><a href="/en/network/">Scene, Partners &amp; Useful Links</a> – Curated recommendations around West Coast Swing and the Hannover swing scene.</li>
       </ul>
@@ -130,7 +130,7 @@ ${itemsHtml}
         <li><a href="/kalender/">Monatskalender &amp; Terminplanung</a> – Alle Termine im Monatsraster mit Tagesdetails und Export für Apple &amp; Google Kalender.</li>
         <li><a href="/karte/">Interaktive Event-Karte &amp; Umkreisplanung</a> – Partys, Kurse, Workshops und WSDC-Festivals nach Entfernung ab Hannover mit Routenplanung.</li>
         <li><a href="/wsdc/">WSDC- &amp; Pro-Event-Jahresübersicht</a> – Alle WSDC-Festivals in Deutschland, DACH &amp; Europa sowie Pro-Workshops kompakt nach Monaten mit Überschneidungs-Check.</li>
-        ${ACTIVE_BRAND.features.organizersDirectory ? '<li><a href="/veranstalter/">Vereine, Tanzschulen &amp; Konditionen im Vergleich</a> – Alle regionalen WCS-Anbieter rund um Hannover inklusive Mitgliedschafts-Konditionen und offiziellen Quellen.</li>' : ''}
+        ${ACTIVE_BRAND.features.organizersDirectory ? '<li><a href="/veranstalter/">Vereine, Tanzschulen &amp; Konditionen im Vergleich</a> – Alle regionalen WCS-Anbieter rund um Hannover inklusive Mitgliedschafts-Konditionen und offiziellen Quellen.</li>' : '<li><a href="/de/pros/">Pro- &amp; Trainer-Radar</a> – Kuratierte Profile und kommende Workshops, Intensives und Festivals nach Gast-Pro.</li>'}
         <li><a href="/bpm/">West Coast Swing BPM-Zähler</a> – Tap-Tempo per Touch oder Leertaste inklusive WCS-Tempo-Zonen.</li>
         <li><a href="/netzwerk/">Szene, Partner &amp; weiterführende Links</a> – Kuratierte Empfehlungen rund um West Coast Swing und die Swing-Szene in Hannover.</li>
       </ul>

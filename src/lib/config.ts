@@ -103,6 +103,17 @@ export const PLANNER_NAV_ITEMS = [
     href: '/wsdc/',
     dividerBefore: true,
   },
+  ...(ACTIVE_BRAND.id === 'sugarpush'
+    ? [
+        {
+          key: 'pros',
+          label: 'Pro- & Trainer-Radar',
+          subtitle: 'Workshops & Profile nach Gast-Pro',
+          href: '/pros/',
+          dividerBefore: false,
+        } as const,
+      ]
+    : []),
 ] as const;
 
 const ALL_TOOL_FOOTER_LINKS = [
@@ -111,6 +122,9 @@ const ALL_TOOL_FOOTER_LINKS = [
   { key: 'kalender', label: 'Monatskalender', href: '/kalender/' },
   { key: 'karte', label: 'Event-Karte', href: '/karte/' },
   { key: 'wsdc', label: 'WSDC-Übersicht', href: '/wsdc/' },
+  ...(ACTIVE_BRAND.id === 'sugarpush'
+    ? [{ key: 'pros', label: 'Pro- & Trainer-Radar', href: '/pros/' } as const]
+    : []),
   ...(ACTIVE_BRAND.features.organizersDirectory
     ? [{ key: 'veranstalter', label: 'Anbieter & Konditionen', href: '/veranstalter/' }]
     : []),

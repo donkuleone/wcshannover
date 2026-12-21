@@ -15,9 +15,9 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
     await expect(page.locator('html')).toHaveAttribute('data-brand', 'sugarpush');
     await expect(page).toHaveTitle(/Sugar Push/);
     await expect(page.locator('[data-brand-logo="sugarpush"]').first()).toBeVisible();
-    await expect(page.locator('h1')).toContainText('WCS Europe & Beyond');
+    await expect(page.locator('h1')).toContainText('International WCS');
     await expect(page.locator('header')).toContainText(
-      'West Coast Swing Events & Socials across Europe & beyond.',
+      'International West Coast Swing Events & Socials.',
     );
 
     // Verify Nordic Teal CSS custom property override is active
@@ -78,7 +78,7 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
     await expect(page.locator('html')).toHaveAttribute('data-brand', 'sugarpush');
     await expect(page.locator('h1')).toContainText('Sugar Push');
     await expect(page.locator('header')).toContainText(
-      'West Coast Swing Events & Socials in Europa & weltweit.',
+      'West Coast Swing Events & Socials international.',
     );
 
     const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');

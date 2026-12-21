@@ -319,13 +319,13 @@ export function HeroSection({
                     <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight text-wcsNavy-900 dark:text-white">
                       Sugar Push{' '}
                       <span class="text-wcsPink-600 dark:text-wcsPink-400">
-                        {locale === 'en' ? 'WCS Europe & Beyond' : 'WCS Europa & weltweit'}
+                        {locale === 'en' ? 'International WCS' : 'WCS international'}
                       </span>
                     </h1>
                     <p class="text-sm sm:text-base text-wcsNavy-700 dark:text-slate-300 max-w-xl xl:max-w-3xl leading-relaxed">
                       {locale === 'en'
-                        ? 'Curated West Coast Swing calendar across Europe & beyond: WSDC festivals worldwide, Pro workshops, local socials, annual timeline, and interactive event map.'
-                        : 'Kuratierter West Coast Swing Kalender für Europa & weltweit: WSDC-Festivals weltweit, Pro-Workshops, lokale Socials, Jahres-Timeline und interaktive Event-Karte.'}
+                        ? 'Curated international West Coast Swing calendar: WSDC festivals, Pro workshops, local socials, annual timeline and interactive event map.'
+                        : 'Kuratierter internationaler West Coast Swing Kalender: WSDC-Festivals, Pro-Workshops, lokale Socials, Jahres-Timeline und interaktive Event-Karte.'}
                     </p>
                   </>
                 ) : (

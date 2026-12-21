@@ -24,9 +24,9 @@ const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" 
 const CARDS = [
   {
     file: 'home.png',
-    kicker: 'WCS EUROPE & BEYOND',
-    title: 'West Coast Swing Events, Socials & WSDC Calendar',
-    subtitle: 'Curated WSDC festivals worldwide, Pro workshops, and local socials across Europe – with annual timeline, interactive map, and BPM counter.',
+    kicker: 'INTERNATIONAL WCS CALENDAR',
+    title: 'International West Coast Swing Events & Socials',
+    subtitle: 'Curated international West Coast Swing calendar: WSDC festivals, Pro workshops, local socials, annual timeline, interactive map & Pro Radar.',
     pills: ['Annual Timeline', 'Event Map', 'WSDC Worldwide', 'BPM Counter'],
     url: 'sugarpush.dance',
     visual: `

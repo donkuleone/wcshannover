@@ -20,6 +20,7 @@ export interface ProCommunityVoice {
 }
 
 export interface ProCuratedProfile {
+  name?: string;
   homeBase?: string;
   wsdcDivision?: 'Champion' | 'All-Star' | 'Advanced';
   taglineDe?: string;
@@ -323,6 +324,56 @@ export function findProBySlug(
 ): ProSummary | undefined {
   const normalized = buildProSlug(slug);
   return pros.find((p) => p.slug === normalized);
+}
+
+/**
+ * Erzeugt einen lesbaren Anzeigenamen aus einem Slug, falls ein kuratiertes Profil
+ * aktuell keine kommenden Events mehr hat (z. B. "lea-hoerner" -> "Lea Hoerner").
+ */
+export function buildProSlugFallbackName(slug: string): string {
+  return String(slug || '')
+    .split('-')
+    .filter(Boolean)
+    .map((part) => (part === 'and' ? '&' : part[0].toUpperCase() + part.slice(1)))
+    .join(' ');
+}
+
+/**
+ * Ergänzt Pros aus `pro-profiles.json`, die aktuell 0 kommende Events haben,
+ * damit ihre kuratierten Profilseiten, Links & SEO-Rankings dauerhaft erhalten bleiben.
+ */
+export function mergeCuratedPros(
+  pros: readonly ProSummary[],
+  curatedProfiles: Record<string, ProCuratedProfile>,
+): ProSummary[] {
+  const bySlug = new Set(pros.map((p) => p.slug));
+  const merged = [...pros];
+
+  for (const [slug, profile] of Object.entries(curatedProfiles || {})) {
+    if (!slug || bySlug.has(slug)) continue;
+    const name = profile?.name?.trim() || buildProSlugFallbackName(slug);
+    merged.push({
+      slug,
+      name,
+      initials: getProInitials(name),
+      searchText: normalizeProSearchText(
+        [name, profile?.homeBase || '', profile?.taglineDe || '', profile?.taglineEn || ''].join(' '),
+      ),
+      eventCount: 0,
+      wsdcCount: 0,
+      proEventCount: 0,
+      workshopCount: 0,
+      countries: [],
+      hasDach: Boolean(
+        profile?.homeBase && /(deutschland|germany|österreich|austria|schweiz|switzerland)/i.test(profile.homeBase),
+      ),
+      upcomingEvents: [],
+      nextEvent: null,
+      coTeachers: [],
+    });
+  }
+
+  return merged;
 }
 
 /**

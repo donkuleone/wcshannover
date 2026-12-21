@@ -17,6 +17,7 @@ import { aggregateRegionalOrganizers } from './src/lib/organizers.ts';
 import {
   aggregatePros,
   getProRadarLocalPath,
+  mergeCuratedPros,
   type ProProfilesPayload,
 } from './src/lib/pros.ts';
 import {
@@ -961,7 +962,19 @@ function generateEventDetailPages(): Plugin {
         const todayIso = payload.todayIso || new Date().toISOString().slice(0, 10);
         const proSitemapEntries: SitemapExtraEntry[] = [];
         if (ACTIVE_BRAND.id === 'sugarpush') {
-          const pros = aggregatePros(payload.events, { todayIso });
+          let curatedProfiles: ProProfilesPayload['profiles'] = {};
+          const profilesPath = path.resolve(process.cwd(), 'public/data/pro-profiles.json');
+          if (fs.existsSync(profilesPath)) {
+            try {
+              const parsed = JSON.parse(fs.readFileSync(profilesPath, 'utf8')) as ProProfilesPayload;
+              if (parsed && typeof parsed.profiles === 'object') {
+                curatedProfiles = parsed.profiles;
+              }
+            } catch {
+              // Optional curated profiles JSON
+            }
+          }
+          const pros = mergeCuratedPros(aggregatePros(payload.events, { todayIso }), curatedProfiles);
           for (const pro of pros) {
             const deHref = `${baseOrigin}${getProRadarLocalPath(pro.slug, 'de')}`;
             const enHref = `${baseOrigin}${getProRadarLocalPath(pro.slug, 'en')}`;
@@ -1285,7 +1298,7 @@ function generateProProfilePages(): Plugin {
       }
 
       const todayIso = payload.todayIso || new Date().toISOString().slice(0, 10);
-      const pros = aggregatePros(payload.events, { todayIso });
+      const pros = mergeCuratedPros(aggregatePros(payload.events, { todayIso }), curatedProfiles);
       const deTemplate = fs.readFileSync(deTemplatePath, 'utf8');
       const enTemplate = fs.readFileSync(enTemplatePath, 'utf8');
       const baseOrigin = ACTIVE_BRAND.canonicalUrl.replace(/\/+$/, '');

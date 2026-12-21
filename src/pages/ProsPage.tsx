@@ -12,6 +12,7 @@ import {
   findProBySlug,
   getProEventExternalUrl,
   getProRadarLocalPath,
+  mergeCuratedPros,
   normalizeProSearchText,
   type ProCuratedProfile,
   type ProProfilesPayload,
@@ -125,7 +126,10 @@ export function ProsPage() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  const allPros = useMemo(() => aggregatePros(events), [events]);
+  const allPros = useMemo(
+    () => mergeCuratedPros(aggregatePros(events), curatedProfiles),
+    [events, curatedProfiles],
+  );
 
   const activePro = useMemo(
     () => (activeSlug ? findProBySlug(allPros, activeSlug) || null : null),
@@ -574,6 +578,13 @@ export function ProsPage() {
                     ? `Upcoming events (${activePro.upcomingEvents.length})`
                     : `Kommende Termine (${activePro.upcomingEvents.length})`}
                 </h2>
+                {activePro.upcomingEvents.length === 0 ? (
+                  <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/70 border border-wcsNavy-200 dark:border-slate-700/80 p-5 text-sm text-wcsNavy-600 dark:text-slate-300">
+                    {isEn
+                      ? `No upcoming events are currently listed. As soon as a new event featuring ${activePro.name} is published, it will appear here automatically.`
+                      : `Aktuell sind keine kommenden Termine eingetragen. Sobald ein neues Event mit ${activePro.name} veröffentlicht wird, erscheint es hier automatisch.`}
+                  </div>
+                ) : (
                 <div class="space-y-3">
                   {activePro.upcomingEvents.map((ev) => {
                     const detailPath = getEventDetailPath(ev);
@@ -644,6 +655,7 @@ export function ProsPage() {
                     );
                   })}
                 </div>
+                )}
               </div>
 
               <aside class="lg:col-span-4 space-y-4">
@@ -717,9 +729,13 @@ export function ProsPage() {
                           </p>
                         )}
                       <p class="text-xs font-semibold text-wcsNavy-600 dark:text-slate-300">
-                        {isEn
-                          ? `${pro.eventCount} upcoming ${pro.eventCount === 1 ? 'event' : 'events'}`
-                          : `${pro.eventCount} kommende ${pro.eventCount === 1 ? 'Veranstaltung' : 'Termine'}`}
+                        {pro.eventCount === 0
+                          ? isEn
+                            ? 'No upcoming dates'
+                            : 'Aktuell keine Termine'
+                          : isEn
+                            ? `${pro.eventCount} upcoming ${pro.eventCount === 1 ? 'event' : 'events'}`
+                            : `${pro.eventCount} kommende ${pro.eventCount === 1 ? 'Veranstaltung' : 'Termine'}`}
                       </p>
                       {pro.nextEvent && (
                         <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400 truncate">

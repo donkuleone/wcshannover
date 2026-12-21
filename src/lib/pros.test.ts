@@ -5,6 +5,7 @@ import {
   findProBySlug,
   getProInitials,
   getProRadarUrl,
+  mergeCuratedPros,
   parseProEntries,
 } from './pros.ts';
 import type { WcsEvent } from './types.ts';
@@ -126,5 +127,20 @@ describe('src/lib/pros', () => {
     expect(hannoverSitemap).not.toContain('/pros/');
     expect(sugarpushSitemap).toContain('https://sugarpush.dance/pros/');
     expect(sugarpushSitemap).toContain('https://sugarpush.dance/de/pros/');
+  });
+
+  it('keeps curated pros without upcoming events visible via mergeCuratedPros', () => {
+    const merged = mergeCuratedPros([], {
+      'lea-hoerner': {
+        name: 'Lea Hörner',
+        homeBase: 'Deutschland',
+        taglineDe: 'WCS-Trainerin',
+      },
+    });
+    expect(merged).toHaveLength(1);
+    expect(merged[0].slug).toBe('lea-hoerner');
+    expect(merged[0].name).toBe('Lea Hörner');
+    expect(merged[0].eventCount).toBe(0);
+    expect(merged[0].hasDach).toBe(true);
   });
 });

@@ -18,6 +18,7 @@ Suche gezielt nach der **öffentlichen Tanz-/Unterrichtspersona** (keine private
 
 ## Verbindliche Qualitäts- & Fairness-Regeln
 - **Keine erfundenen Zitate oder Fakten:** Jede Aussage muss durch eine reale URL in `sources` (bzw. `sourceUrl` bei `communityVoices`) belegt sein.
+- **WSDC-Division verbindlich prüfen (`wsdcDivision`):** Prüfe für jeden Pro die aktuelle Division über die offizielle WSDC-Registry (oder verlässliche Event-/Trainer-Bios) und trage bei `Champion`, `All-Star` oder `Advanced` die **höchste verifizierte Hauptrollen-Division** als `"wsdcDivision"` ein. Wenn nicht eindeutig belegt oder kein Turnierprofil vorhanden ist, Feld weglassen (niemals raten).
 - **Paraphrasieren statt kopieren:** Keine langen Texte wörtlich übernehmen; Community-Stimmen sachlich und neutral zusammenfassen (z. B. *„Teilnehmende heben auf Reddit besonders den klaren Fokus auf Connection und ruhiges Feedback hervor“*).
 - **Nur konstruktive, wertschätzende Einordnung:** Keine Gerüchte, kein Gossip, keine negativen Bewertungen einzelner Personen, keine privaten Details (Wohnadresse, Familie, Alter etc.).
 - **Knapp & lesbar:**

@@ -35,6 +35,9 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
   * Ablauf: `-v2.mp4` erzeugen → in R2 hochladen (`hannover/videos/`) → `src/brands/hannover/config.ts` auf `v2` umstellen → `docs/cloudflare-r2.md` (ffmpeg-Befehl, Dateinamen) nachziehen; Playback auf iPhone/iPad/Android gegenprüfen. Hinweis: Das iPhone-Problem vom 20.12.2026 war ein hängender Medienprozess (nach Neustart behoben), **kein** Dateifehler – reine Optimierung.
 * **Eigenen Kurzclip für Veranstalter & kleine Communities prüfen (~45–60 s):**
   * Fokus auf Killer-Feature #1 aus `docs/killer-features.md`: kostenlose Reichweite + eigene, teilbare Event-Detailseite auch ohne eigene Website (inkl. Flyer-Drag-&-Drop & Konfliktplanung).
+* **Videos für den Sugar Push YouTube-Kanal erstellen (`https://www.youtube.com/@sugarpushdance`) — *Offen (21.12.2026)*:**
+  * Kanal **`Sugar Push – West Coast Swing`** (`@sugarpushdance`) ist bereits angelegt und komplett eingerichtet; Assets, EN-Texte, Keywords & Upload-Vorlage liegen unter `docs/assets/youtube-sugarpush/`, Strategie in `docs/video-skripte.md`.
+  * Ziel: **3–5 kurze, saubere EN-Videos** erstellen und hochladen (Plattform-Teaser, Karte/Planer, WSDC/Pro-Übersicht, BPM-Counter, ggf. Community Heroes) — danach `https://www.youtube.com/@sugarpushdance` in `sameAs` (`JSON-LD`) ergänzen.
 
 ## Event-Meldung & Veranstalter-Self-Service
 

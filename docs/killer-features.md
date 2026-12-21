@@ -74,6 +74,7 @@ Details, Priorisierung & UX-Varianten: **[docs/backlog.md](./backlog.md)** und *
 ---
 ## Hinweise für künftige Teaser- & Feature-Videos
 
+* **Skript-Sammlung:** Alle Video-Skripte, Besprechungen und Brand-Vorgaben liegen fortlaufend gepflegt in [docs/video-skripte.md](./video-skripte.md).
 * **Vorschaubild / Thumbnail Pflichtcheck:** Bei jeder künftigen Videogenerierung immer explizit prüfen, dass ein gutes, aussagekräftiges Vorschaubild (Poster/Thumbnail, z. B. `1280×720` als `.webp` für Web/R2 bzw. passendes Cover für Social Media) erzeugt und visuell kontrolliert wird — kein schwarzer, unscharfer oder zufälliger erster Frame.
 
 ---

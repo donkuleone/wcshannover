@@ -1,0 +1,80 @@
+# Video-Skripte & Konzept-Besprechungen – WCS Hannover & Sugar Push
+
+Lebendes Dokument für **alle Video-Skripte, Besprechungen, Motivationen, Sprechertexte, Untertitel und Vorschaubild-Konzepte** der beiden Brands (`https://www.wcs-hannover.de/` und künftig `https://sugarpush.dance/`).
+
+> **Zweck:** Alles im Kontext behalten, damit bestehende Features später ohne Aufwand erneut verfilmt oder auf `sugarpush.dance` (EN/DE) adaptiert werden können.
+
+---
+
+## Verbindliche Produktionsregeln
+
+* **Erst Skript abstimmen, dann generieren:** Videos werden erst erzeugt, wenn das Skript explizit freigegeben wurde.
+* **Vorschaubild-/Thumbnail-Pflichtcheck:** Bei jeder Videogenerierung explizit prüfen, dass ein gutes, aussagekräftiges Vorschaubild/Poster (`1280×720` WebP für R2-`<video poster=...>` bzw. passendes Cover für Social Media) erzeugt und visuell kontrolliert wird — kein schwarzer, unscharfer oder zufälliger erster Frame (siehe auch [docs/cloudflare-r2.md](./cloudflare-r2.md)).
+* **Sprecherstimme (TTS-Standard, 21.12.2026):** Bevorzugt **Gemini TTS** (`gemini-2.5-flash-preview-tts` / `gemini-2.5-pro-preview-tts`) über den vorhandenen `GEMINI_API_KEY` (Stil-Prompt z. B. *„locker, freundlich, natürliches Tempo, leichtes Schmunzeln bei pointierten Stellen“*). Kurze Sätze, ausgeschriebene Zahlen und bewusste Sprechpausen (`–`) verwenden. Fallback ohne API-Key: `edge-tts` (nur für schnelle Tests).
+* **Brand-Trennung (Stand 21.12.2026):** Aktuelle Feature-Videos laufen **rein für `wcs-hannover.de`** (DE gesprochen + englische Untertitel `.en.vtt`). **`sugarpush.dance` bleibt vorerst komplett draußen** (kein Ton, kein Logo, keine URL, keine Untertitel-Erwähnung), bis `sugarpush.dance` SEO-/indexmäßig weit genug für aktive Bewerbung ist.
+* **Doku-Sync:** Jede Skript-Überarbeitung, neue Idee oder Wiederverfilmung direkt in dieser Datei fortschreiben.
+
+---
+
+## Übersicht aller Videos
+
+| # | Thema / Feature | Brand | Sprache / UT | Status | Assets |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | Plattform-Teaser („Kurz-Tour“) | `wcs-hannover.de` | DE + EN-UT | Live (R2) | `videos/r2-upload/wcs-hannover-teaser-v1.{mp4,webp,en.vtt}` |
+| 2 | Flyer-Upload & Mehrsprachigkeit | `wcs-hannover.de` | DE | Erstellt | `videos/wcs-hannover-flyer-und-mehrsprachigkeit.mp4` |
+| 3 | **WhatsApp-Text teilen & Favoriten-Bonus** | `wcs-hannover.de` | DE (Gemini TTS + Musik) + EN-UT | **Final v4 erstellt & visuell geprüft (21.12.2026)** | `videos/wcs-hannover-whatsapp-und-favoriten.{mp4,webp,en.vtt}` + `-thumbnail.png` |
+
+---
+
+## Skript #3: WhatsApp-Text teilen (Hand in Hand mit Favoriten)
+
+* **Status:** **Final v4 erstellt & visuell geprüft *(21.12.2026)*** — Frame-0 Intro-Screen + passendes Outro (Logo jeweils **quadratisch mit runden Ecken**), Gemini TTS (`gemini-2.5-flash-preview-tts`, Stimme `Charon`) + warmes Ambient-Piano/Pad-Musikbett (präsenter im Intro & Outro, sanft abgesenkt unter Sprache), `1280×720`, 30 fps, `H.264/AAC`, `+faststart`, **86,31 s**, **4,29 MB**
+* **Dateien:**
+  * Video: `videos/wcs-hannover-whatsapp-und-favoriten.mp4` (`4,29 MB`)
+  * Vorschaubild (WebP-Poster): `videos/wcs-hannover-whatsapp-und-favoriten.webp` (`33,3 KB`, `1280×720`)
+  * Vorschaubild (PNG): `videos/wcs-hannover-whatsapp-und-favoriten-thumbnail.png` (`174,2 KB`, `1280×720`)
+  * Englische Untertitel: `videos/wcs-hannover-whatsapp-und-favoriten.en.vtt` (`1,3 KB`)
+* **Brand:** Rein `wcs-hannover.de` (**ohne** `sugarpush.dance`)
+* **Vorschaubild-Pflichtcheck:** **Bestanden (v4, 21.12.2026)** — entspricht dem **Intro-Screen (Sekunde 0)** (*„Neu auf wcs-hannover.de · WhatsApp-Text in 10 Sekunden teilen“* mit **quadratischem Logo mit runden Ecken**), ruhig, kontraststark und sofort verständlich.
+* **Feedback-Runden (21.12.2026) — umgesetzt in v4:**
+  * **Stimme:** **Gemini TTS (`Charon`)** gefällt sehr gut (*„riesen Unterschied“*) — bleibt der Standard. Optionale Idee für später: Testversion mit eigener eingesprochener Stimme.
+  * **Filter-Setup (`#veranstaltungen`):** **`Keine Kurse`** + **`Bielefeld`** + **`50 km`** + **`Pro-Events: Region`** + **`WSDC: Region`** → exakt **`21 Termine gefunden`** live im Bild & synchronisiert im Sprechertext (`02_bielefeld`).
+  * **Musik-Untermalung:** Eigenes, lizenzfreies Stereo-Ambient-Stück (sanftes Felt-Piano + warme `Fmaj9 → Cmaj9 → Am9 → G6sus4`-Pads) – emotional/warm, im Intro & Outro präsenter, unter der Stimme dezent abgesenkt (`0.075`).
+  * **Intro & Logo-Form:** **Frame-0 Intro-Screen** (*„Neu auf wcs-hannover.de · WhatsApp-Text in 10 Sekunden teilen“*, sanfter Fade-out bei `2,65–3,2 s`); Logo überall (Intro, Outro, Thumbnail) **quadratisch mit runden Ecken** statt rund.
+* **Mini-Produkt-Idee (aufgefallen beim Dreh):** Im `Nachricht für WhatsApp`-Textkopf steht beim Standortwechsel auf `Bielefeld` aktuell noch `Hannover & Region` — könnte man künftig dynamisch auf die gewählte Home-City (`Bielefeld & Region`) ziehen.
+* **Sprache:** Deutsch gesprochen (**Gemini TTS**) + englische Untertitel (`.en.vtt`)
+* **Schwerpunkt:** Hauptfokus auf **`WhatsApp-Text` teilen** (Donnerstags-Ticker, siehe [docs/donnerstags-ticker.md](./donnerstags-ticker.md)); **Favoritenliste** bewusst mit geringerer Priorität als kurzer Bonus am Ende.
+* **Wiederverwendung / Sugar Push (später):** Aufbau & Motivationen lassen sich 1:1 auf `sugarpush.dance` (EN) übertragen, sobald dort beworben wird.
+
+### Besprochene Motivationen & Anwendungsfälle
+1. **Community-Gruppen informieren:** Aktiv eine lokale WhatsApp-Gruppe über die nächstanstehenden Termine auf dem Laufenden halten.
+2. **Standort- & Umkreis-Filter als Basis („nicht nur für Hannover!“):** Auch wenn die Seite `wcs-hannover.de` heißt, funktioniert sie genauso für umliegende Communities – je nach Datenbestand z. B. **Bielefeld** (18 Events), **Bremen** (16), **Münster** (15) oder **Braunschweig** (14). Einfach eigenen Standort oder Stadt wählen, Umkreis setzen (z. B. 100 km) und passende Kategorien kombinieren (Regional, **`Pro`-Events**, **`WSDC`-Events**, `Ohne Kurse`).
+3. **Trainer:innen & Kurse:** Kursteilnehmende (und besonders Einsteiger:innen nach dem Kurs) gezielt über kommende Socials, Partys und Workshops informieren.
+4. **Freundeskreis & Auswärts-Trips:** Freunden in der eigenen Stadt/Region oder für ein Auswärts-Wochenende schnell eine Auswahl schicken (z. B. auch nur `Pro`-Events).
+5. **Zeit sparen fürs Ehrenamt (Community Heroes):** Jede Woche in ~10 Sekunden ein sauberes Update statt mühsamem Zusammensuchen aus WhatsApp, Facebook und Websites.
+6. **Über WhatsApp hinaus (E-Mail, Newsletter, Signal, Telegram):**
+   * **WhatsApp:** Option *„Einzel-Links je Event“* standardmäßig **aus** → nur **1 Übersichts-Link am Ende**, damit WhatsApp eine saubere Vorschau-Karte erzeugt (da WhatsApp immer den ersten Link als Vorschau zieht).
+   * **E-Mail / Kurs-Info / andere Medien:** Option *„Einzel-Links je Event“* einfach **einschalten** → jedes Event ist direkt anklickbar und führt ohne Umweg auf die einzelne Veranstaltungsseite.
+7. **Favoritenliste (niedrigere Priorität / Bonus):** Einem Freund die persönliche Auswahl schicken oder in einer WhatsApp-Nachricht teilen (inkl. `?saved=...`-Share-Link).
+
+### Szenen- & Sprechertext-Entwurf (ca. 76–82 Sek.)
+
+| Zeit | Szene / Bildschirm (`wcs-hannover.de`) | Sprechertext (DE) | Untertitel (EN) |
+| :--- | :--- | :--- | :--- |
+| **0–8 s** | Schneller Einstieg auf `wcs-hannover.de` (Event-Liste) | „Jede Woche Termine für deine WhatsApp-Gruppe, deinen Kurs oder deine Freunde zusammensuchen? Das geht jetzt in zehn Sekunden.“ | „Gathering events for your WhatsApp group, class, or friends every week? Now it takes ten seconds.“ |
+| **8–28 s** | Filter-Leiste: **Standort/Stadt** wählen (**Bielefeld**, Umkreis **100 km**) + Regional, `Pro` & `WSDC` (oder `Ohne Kurse`); kurzes Schmunzeln auf die 18 Bielefeld-Events | „Die Seite heißt zwar *WCS Hannover* – aber du musst nicht in Hannover sitzen. Wähl einfach deinen eigenen Standort: zum Beispiel Bielefeld. Und wer sagt, Bielefeld gibt’s gar nicht? Schau her – achtzehn Events plus 100 Kilometer Umkreis! Einfach regionale Termine, Pro-Events und WSDC-Festivals kombinieren.“ | „The site may be called *WCS Hannover*—but you don’t have to be in Hannover. Just pick your own hub—like Bielefeld. And who says Bielefeld doesn’t exist? Look—18 events plus a 100 km radius! Just combine regional events, Pro events, and WSDC festivals.“ |
+| **24–40 s** | Klick auf **`WhatsApp-Text`** → Modal öffnet sich → Zeitraum-Pills **`WE \| 7 T. \| 14 T. \| 30 T.`** anklicken | „Ein Klick auf *WhatsApp-Text* – und dein kompletter Termin-Überblick ist fertig formatiert. Mit einem Tap wechselst du zwischen Wochenende, sieben, vierzehn oder dreißig Tagen.“ | „One click on *WhatsApp text*—and your complete event overview is ready to go. Switch between weekend, 7, 14, or 30 days in a single tap.“ |
+| **40–55 s** | Schalter **`Einzel-Links je Event`** erst **aus** (1 Link unten), dann kurz **ein** (Links an jedem Termin); danach kurzen Satz in die Vorschau tippen | „Für WhatsApp bleibt die Vorschau sauber, weil standardmäßig nur ein Übersichts-Link am Ende steht. Du verschickst das Ganze per E-Mail oder an deinen Kurs? Einfach *Einzel-Links je Event* einschalten – dann springt man direkt zur Veranstaltung. Und vorher kannst du noch deinen eigenen Satz dazuschreiben.“ | „For WhatsApp, the link preview stays clean with just one overview link at the end. Sending it by email or to your class? Just toggle *Individual links* so everyone can jump straight to each event. And you can add your own personal note before sending.“ |
+| **55–66 s** | Ruhige Text-Einblendungen / Szenen: *Community-Gruppen · Trainer:innen & Kurse · Auswärts-Trips & Freunde* | „Ideal für Community-Gruppen, Trainerinnen und Trainer, Einsteiger nach dem Kurs – oder wenn du einfach Freunden ein gemeinsames Tanz-Wochenende schicken willst.“ | „Ideal for community groups, teachers, newcomers after class—or simply sending friends a dance weekend plan.“ |
+| **66–76 s** | Kurzer Bonus-Clip: 2–3 Sterne an Events setzen → im Modal **`★ Favoriten`** wählen → Teilen | „Und kleiner Bonus: Mit den Favoriten markierst du deine persönlichen Highlights – und schickst sie genauso bequem per WhatsApp inklusive eigenem Share-Link.“ | „And a quick bonus: star your personal favorites and share them just as easily via WhatsApp with your own share link.“ |
+| **76–82 s** | Outro mit `wcs-hannover.de`-Logo & URL | „Kostenlos, ohne Login, von der Community für die Community. Jetzt ausprobieren auf wcs-hannover.de.“ | „Free, no login, by the community for the community. Try it now at wcs-hannover.de.“ |
+
+### Geplantes Vorschaubild / Thumbnail
+* `1280×720` WebP-Poster (rein `wcs-hannover.de`, ohne `sugarpush.dance`): geöffnetes **WhatsApp-Text-Modal** mit klar lesbarer Terminliste, kompaktem Akzent *„In 10 Sek. teilen“* und `wcs-hannover.de`-Logo.
+
+### Offene Fragen vor Produktionsstart
+* [x] Filterbeispiel geklärt: bewusst **nicht** auf Hannover verengen – sondern z. B. **Bielefeld, Bremen oder Braunschweig (+ 100 km)** zeigen (*„heißt zwar WCS Hannover, funktioniert aber für deine eigene Region“*).
+* [x] Finales Wunschbeispiel für den Screencast: **Bielefeld + 100 km** (mit kurzem, sympathischem „Bielefeld gibt’s gar nicht?“-Gag – die Verschwörung selbst stammt übrigens aus dem Usenet von 1994, muss im Video aber gar nicht erklärt werden).
+* [ ] Hinweis beim Dreh: Die **tatsächliche** angezeigte Trefferzahl für Bielefeld live ablesen und ggf. exakt im Sprechertext übernehmen.
+* [ ] Länge (ca. 78–86 Sek.) und Tonfall final abnicken.
+* [ ] Explizites Go zur Video-, Untertitel- und Vorschaubild-Erstellung.

@@ -76,6 +76,15 @@ export function ProsPage() {
   const [filterTab, setFilterTab] = useState<ProFilterTab>('all');
   const [sortMode, setSortMode] = useState<ProSortMode>('count');
   const [copiedLink, setCopiedLink] = useState(false);
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [editCategory, setEditCategory] = useState<'division' | 'bio' | 'homeBase' | 'source' | 'other'>('division');
+  const [editMessage, setEditMessage] = useState('');
+  const [editSourceUrl, setEditSourceUrl] = useState('');
+  const [editEmail, setEditEmail] = useState('');
+  const [editHp, setEditHp] = useState('');
+  const [editSubmitting, setEditSubmitting] = useState(false);
+  const [editSuccess, setEditSuccess] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
 
   useEffect(() => {
     applyTheme(theme, true);
@@ -174,6 +183,56 @@ export function ProsPage() {
       window.setTimeout(() => setCopiedLink(false), 2200);
     } catch {
       // Fallback: ignore if clipboard API unavailable
+    }
+  };
+
+  const openEditModal = () => {
+    setEditModalOpen(true);
+    setEditSuccess(false);
+    setEditError(null);
+  };
+
+  const handleSubmitEditRequest = async (e: Event) => {
+    e.preventDefault();
+    if (!activePro) return;
+    setEditError(null);
+    setEditSubmitting(true);
+    try {
+      const res = await fetch('/api/pro-edit-request', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          proSlug: activePro.slug,
+          proName: activePro.name,
+          category: editCategory,
+          message: editMessage.trim(),
+          sourceUrl: editSourceUrl.trim(),
+          email: editEmail.trim(),
+          hp: editHp,
+          locale,
+        }),
+      });
+      const data = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !data.ok) {
+        setEditError(
+          data.error ||
+            (isEn ? 'Could not send request.' : 'Hinweis konnte nicht gesendet werden.'),
+        );
+      } else {
+        setEditSuccess(true);
+        setEditMessage('');
+        setEditSourceUrl('');
+        setEditEmail('');
+        trackUmamiEvent('Pro-Korrekturvorschlag gesendet', { pro: activePro.name });
+      }
+    } catch {
+      setEditError(
+        isEn
+          ? 'Network error — please try again.'
+          : 'Netzwerkfehler — bitte erneut versuchen.',
+      );
+    } finally {
+      setEditSubmitting(false);
     }
   };
 
@@ -359,19 +418,26 @@ export function ProsPage() {
                   >
                     YouTube <span aria-hidden="true">↗</span>
                   </a>
-                  <button
-                    type="button"
-                    onClick={() => handleCopyShareLink(activePro)}
-                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-wcsNavy-50 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500/60 text-xs sm:text-sm font-bold text-wcsNavy-800 dark:text-slate-100 transition-colors"
-                  >
-                    {copiedLink
-                      ? isEn
-                        ? 'Copied ✓'
-                        : 'Kopiert ✓'
-                      : isEn
-                        ? 'Share link'
-                        : 'Link teilen'}
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyShareLink(activePro)}
+                      class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-wcsNavy-50 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500/60 text-xs sm:text-sm font-bold text-wcsNavy-800 dark:text-slate-100 transition-colors"
+                    >
+                      {copiedLink
+                        ? isEn
+                          ? 'Copied ✓'
+                          : 'Kopiert ✓'
+                        : isEn
+                          ? 'Share link'
+                          : 'Link teilen'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={openEditModal}
+                      class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-wcsNavy-50 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500/60 text-xs sm:text-sm font-semibold text-wcsNavy-700 dark:text-slate-200 transition-colors cursor-pointer"
+                    >
+                      {isEn ? 'Suggest an edit' : 'Korrektur vorschlagen'}
+                    </button>
                 </div>
               </div>
             ) : null}
@@ -708,6 +774,172 @@ export function ProsPage() {
         open={submitModalOpen}
         onClose={() => setSubmitModalOpen(false)}
       />
+
+      {editModalOpen && activePro && (
+        <div
+          class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="pro-edit-modal-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setEditModalOpen(false);
+          }}
+        >
+          <div class="w-full max-w-md rounded-2xl bg-white dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 shadow-2xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h2
+                  id="pro-edit-modal-title"
+                  class="text-base sm:text-lg font-extrabold text-wcsNavy-900 dark:text-white"
+                >
+                  {isEn ? 'Suggest an edit' : 'Korrektur vorschlagen'}
+                </h2>
+                <p class="text-xs text-wcsNavy-600 dark:text-slate-300 mt-0.5">
+                  {activePro.name}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditModalOpen(false)}
+                aria-label={isEn ? 'Close' : 'Schließen'}
+                class="text-wcsNavy-500 dark:text-slate-400 hover:text-wcsPink-500 text-lg leading-none px-1 cursor-pointer"
+              >
+                ×
+              </button>
+            </div>
+
+            {editSuccess ? (
+              <div class="space-y-4">
+                <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-3.5 text-sm text-emerald-800 dark:text-emerald-200">
+                  {isEn
+                    ? 'Thank you! Your suggestion has been sent privately for review.'
+                    : 'Vielen Dank! Dein Hinweis wurde vertraulich zur Prüfung versendet.'}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setEditModalOpen(false)}
+                  class="w-full py-2.5 rounded-xl bg-wcsPink-500 hover:bg-wcsPink-600 text-white text-sm font-bold transition-colors cursor-pointer"
+                >
+                  {isEn ? 'Done' : 'Fertig'}
+                </button>
+              </div>
+            ) : (
+              <form class="space-y-3" onSubmit={handleSubmitEditRequest}>
+                <input
+                  type="text"
+                  name="website_hp"
+                  value={editHp}
+                  onInput={(e) => setEditHp((e.target as HTMLInputElement).value)}
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  class="hidden"
+                />
+                <label class="block space-y-1 text-xs font-bold text-wcsNavy-700 dark:text-slate-200">
+                  <span>{isEn ? 'What should be updated?' : 'Was soll angepasst werden?'}</span>
+                  <select
+                    value={editCategory}
+                    onChange={(e) =>
+                      setEditCategory(
+                        (e.target as HTMLSelectElement).value as
+                          | 'division'
+                          | 'bio'
+                          | 'homeBase'
+                          | 'source'
+                          | 'other',
+                      )
+                    }
+                    class="w-full px-3 py-2 rounded-xl bg-wcsNavy-50 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-sm text-wcsNavy-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-wcsPink-500/60"
+                  >
+                    <option value="division">
+                      {isEn ? 'WSDC Division' : 'WSDC-Division'}
+                    </option>
+                    <option value="bio">
+                      {isEn ? 'Bio / tagline / focus' : 'Bio / Tagline / Fokus'}
+                    </option>
+                    <option value="homeBase">
+                      {isEn ? 'Home base / studio' : 'Heimatbasis / Tanzschule'}
+                    </option>
+                    <option value="source">
+                      {isEn ? 'Source / link' : 'Quelle / Link'}
+                    </option>
+                    <option value="other">{isEn ? 'Other' : 'Sonstiges'}</option>
+                  </select>
+                </label>
+
+                <label class="block space-y-1 text-xs font-bold text-wcsNavy-700 dark:text-slate-200">
+                  <span>{isEn ? 'Your correction or note *' : 'Dein Hinweis / Korrektur *'}</span>
+                  <textarea
+                    required
+                    minLength={8}
+                    maxLength={1500}
+                    rows={4}
+                    value={editMessage}
+                    onInput={(e) => setEditMessage((e.target as HTMLTextAreaElement).value)}
+                    placeholder={
+                      isEn
+                        ? 'e.g. Correct division is Advanced, or updated studio bio...'
+                        : 'z. B. Richtige Division ist Advanced, oder aktualisierte Tanzschule…'
+                    }
+                    class="w-full px-3 py-2 rounded-xl bg-wcsNavy-50 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-sm text-wcsNavy-900 dark:text-white placeholder:text-wcsNavy-400 focus:outline-none focus:ring-2 focus:ring-wcsPink-500/60"
+                  />
+                </label>
+
+                <label class="block space-y-1 text-xs font-bold text-wcsNavy-700 dark:text-slate-200">
+                  <span>{isEn ? 'Source URL (optional)' : 'Quellen-URL (optional)'}</span>
+                  <input
+                    type="url"
+                    value={editSourceUrl}
+                    onInput={(e) => setEditSourceUrl((e.target as HTMLInputElement).value)}
+                    placeholder="https://..."
+                    class="w-full px-3 py-2 rounded-xl bg-wcsNavy-50 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-sm text-wcsNavy-900 dark:text-white placeholder:text-wcsNavy-400 focus:outline-none focus:ring-2 focus:ring-wcsPink-500/60"
+                  />
+                </label>
+
+                <label class="block space-y-1 text-xs font-bold text-wcsNavy-700 dark:text-slate-200">
+                  <span>
+                    {isEn ? 'Your email for replies (optional)' : 'Deine E-Mail für Rückfragen (optional)'}
+                  </span>
+                  <input
+                    type="email"
+                    value={editEmail}
+                    onInput={(e) => setEditEmail((e.target as HTMLInputElement).value)}
+                    placeholder="name@example.com"
+                    class="w-full px-3 py-2 rounded-xl bg-wcsNavy-50 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-sm text-wcsNavy-900 dark:text-white placeholder:text-wcsNavy-400 focus:outline-none focus:ring-2 focus:ring-wcsPink-500/60"
+                  />
+                </label>
+
+                {editError && (
+                  <p class="text-xs font-semibold text-red-600 dark:text-red-400">{editError}</p>
+                )}
+
+                <div class="flex items-center justify-end gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setEditModalOpen(false)}
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-wcsNavy-600 dark:text-slate-300 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-700 cursor-pointer"
+                  >
+                    {isEn ? 'Cancel' : 'Abbrechen'}
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={editSubmitting}
+                    class="px-4 py-2 rounded-xl bg-wcsPink-500 hover:bg-wcsPink-600 disabled:opacity-60 text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer"
+                  >
+                    {editSubmitting
+                      ? isEn
+                        ? 'Sending…'
+                        : 'Sende…'
+                      : isEn
+                        ? 'Send suggestion'
+                        : 'Hinweis senden'}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

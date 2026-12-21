@@ -262,6 +262,13 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
   * Optional kombinierbar mit Feature 2 (Kalender-Abo für bestimmte Pros oder *„Alle Pro-Workshops in meinem 250-km-Umkreis“*).
   * **Neu (Idee 21.12.2026):** **„Top 10 nach kommenden Terminen“** (für Deutschland bzw. umschaltbar je Land/Europa) als kompakter Einstiegsblock auf `/pros/` — ohne Wertung/Ranking der Qualität, rein faktenbasiert nach Anzahl kommender eingetragener Termine.
   * **Umgesetzt (21.12.2026):** **Competition-Status (WSDC Division)** als optionales Feld `wsdcDivision` (`Champion` | `All-Star` | `Advanced`) in `public/data/pro-profiles.json` — ruhig in der Profil-Meta-Zeile unter dem Namen; auf Übersichtskarten nur `Champion` hervorgehoben.
+  * **Teilweise umgesetzt (21.12.2026): Korrektur- & Änderungsanträge für Pro-Profile („Suggest an edit“)**
+    * *Anlass:* Fehler wie falsche `wsdcDivision` (z. B. *Advanced* vs. *All-Star*), veraltete Tanzschule oder fehlende Quellen fallen Pros und Community-Mitgliedern schnell auf — und Pros sollten ihre eigenen öffentlichen Profiltexte unkompliziert korrigieren oder beantragen können.
+    * *Bewertung:* **Sehr sinnvoll** — hoher Vertrauens-, Qualitäts- und Fairness-Gewinn (wichtig bei Personenprofilen!) bei überschaubarem Aufwand. **Bewusst kein öffentliches Kommentar-Board**, um Moderationsaufwand, Spam und unsachliche Diskussionen zu vermeiden.
+    * *Stand & Ausbau:*
+      1. **Umgesetzt (21.12.2026, Option A – spam-frei ohne E-Mail im HTML):** Button `Korrektur vorschlagen` / `Suggest an edit` auf `/pros/<slug>/` → kompaktes Modal mit Honeypot → `POST /api/pro-edit-request` → strukturierte Info-Mail per Resend an `NOTIFY_EMAIL_TO`.
+      2. **Optional später (D1-Queue im Admin-UI):** Falls viele Anträge kommen, Speicherung in D1 (`pro_edit_requests`) und Anzeige im Admin-Tab `?tab=edits`.
+      3. **Optional Stufe 2 („Claim your profile“):** Analog zum bestehenden **Magic-Edit-Link** (`event_edit_tokens`) verifizierten Pros auf Anfrage einen eigenen Bearbeitungs-Link geben, damit sie Bio, Fokus, Heimatbasis & Quellen selbst pflegen können.
   * Starker SEO- & Share-Hebel (*„[Pro Name] West Coast Swing Europe 2027“*).
 * **4b. Regionale Trainer:innen & Community Heroes auf `wcs-hannover.de` *(aufgenommen am 21.12.2026, offen)*:**
   * **Klare Trennung zu `sugarpush.dance/pros/` (Split-Indexing):** Internationale Touring-Pros, All-Stars & WSDC-Headliner liegen kanonisch bei `sugarpush.dance/pros/`; `wcs-hannover.de` fokussiert sich auf **lokale Trainer:innen & Community Heroes** aus Hannover & Region (`≤ 175 km`).

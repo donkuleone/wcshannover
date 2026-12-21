@@ -623,8 +623,8 @@ export function App() {
             </div>
           </div>
 
-          {/* Kompakte Teilen-/Export-Leiste direkt zwischen Hinweisbox und Filter (mobil 1-zeilig scrollbar) */}
-          <div class="flex items-center gap-2 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible sm:pb-0">
+          {/* Kompakte Teilen-/Export-Leiste direkt zwischen Hinweisbox und Filter */}
+          <div class="flex flex-wrap items-center gap-2">
             <button
               type="button"
               id="open-calendar-subscribe-btn"

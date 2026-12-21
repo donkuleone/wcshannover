@@ -11,7 +11,7 @@ Ziel ist ein leichtgewichtiges, 100 % clientseitiges Feature, mit dem Tänzer:in
 ### Feedback & v2-Umsetzung *(21.12.2026, 🔥 Killer-Feature)*
 * **Einzel-Links-Option behalten:** Der Schalter *„Einzel-Links je Event“* (Standard: aus, nur 1 Link am Ende) hat sich direkt bewährt – je nach Empfänger:in/Zielgruppe ist es sinnvoll, Termine direkt anklickbar zu verschicken.
 * **Umgesetzt (v2):**
-  * Teilen-/Export-Aktionen (`WhatsApp-Text`, `Kalender abonnieren`, `Filter-Link kopieren`) kompakt **direkt zwischen Hinweisbox und Filter** gebündelt (mobil einzeilig scrollbar); neben der Überschrift bleibt nur der Verzeichnis-Link (*Anbieter & Konditionen* bzw. *Pro- & Trainer-Radar*).
+  * Teilen-/Export-Aktionen (`Kalender abonnieren`, `WhatsApp-Text`, `Filter-Link kopieren`) kompakt **direkt zwischen Hinweisbox und Filter** gebündelt (mobil normal umbrechend); neben der Überschrift bleibt nur der Verzeichnis-Link (*Anbieter & Konditionen* bzw. *Pro- & Trainer-Radar*).
   * Doppelten Kategoriefilter (`Nur Socials & Partys`) entfernt → **Single Source of Truth** ist der aktive Seitenfilter; stattdessen zeigt der Modal-Header eine ruhige 1-Zeilen-Kontextanzeige (*„Basis: Aktueller Seitenfilter (Ohne Kurse)“*).
   * Kompakte 1-Zeilen-Pills **`WE | 7 T. | 14 T. | 30 T.`** (EN: **`WE | 7d | 14d | 30d`**) mit dynamischem Event-Limit (`12 / 12 / 18 / 25`).
 * **Umgesetzt (v2.1 – Favoriten-Integration, 21.12.2026):**

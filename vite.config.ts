@@ -15,6 +15,11 @@ import { isRegionalEvent } from './src/lib/filter.ts';
 import { getLocalizedRoute, type Locale } from './src/lib/i18n.ts';
 import { aggregateRegionalOrganizers } from './src/lib/organizers.ts';
 import {
+  aggregatePros,
+  getProRadarLocalPath,
+  type ProProfilesPayload,
+} from './src/lib/pros.ts';
+import {
   findCityLandingForEvent,
   findWsdcCountryLandingForEvent,
   getCityLandingPath,
@@ -954,7 +959,29 @@ function generateEventDetailPages(): Plugin {
         }
 
         const todayIso = payload.todayIso || new Date().toISOString().slice(0, 10);
-        const sitemapXml = buildSitemapXml(payload.events, todayIso, ACTIVE_BRAND, landingSitemapEntries);
+        const proSitemapEntries: SitemapExtraEntry[] = [];
+        if (ACTIVE_BRAND.id === 'sugarpush') {
+          const pros = aggregatePros(payload.events, { todayIso });
+          for (const pro of pros) {
+            const deHref = `${baseOrigin}${getProRadarLocalPath(pro.slug, 'de')}`;
+            const enHref = `${baseOrigin}${getProRadarLocalPath(pro.slug, 'en')}`;
+            const alternates = [
+              { hreflang: 'de', href: deHref },
+              { hreflang: 'en', href: enHref },
+              { hreflang: 'x-default', href: enHref },
+            ];
+            proSitemapEntries.push(
+              { loc: enHref, changefreq: 'weekly', priority: '0.7', alternates },
+              { loc: deHref, changefreq: 'weekly', priority: '0.7', alternates },
+            );
+          }
+        }
+        const sitemapXml = buildSitemapXml(
+          payload.events,
+          todayIso,
+          ACTIVE_BRAND,
+          [...landingSitemapEntries, ...proSitemapEntries],
+        );
         fs.writeFileSync(path.join(outDir, 'sitemap.xml'), sitemapXml, 'utf8');
         const enCoveragePct =
           detailEvents.length > 0
@@ -1223,6 +1250,148 @@ function generateSubmitModePages(): Plugin {
   };
 }
 
+/**
+ * Erzeugt ausschließlich für Sugar Push (Split-Indexing) statische, suchmaschinenfreundliche
+ * Pro-Profilseiten unter `/pros/<slug>/index.html` (EN) und `/de/pros/<slug>/index.html` (DE).
+ */
+function generateProProfilePages(): Plugin {
+  return {
+    name: 'wcs-generate-pro-profile-pages',
+    apply: 'build',
+    closeBundle() {
+      if (ACTIVE_BRAND.id !== 'sugarpush') return;
+
+      const eventsPath = path.resolve(process.cwd(), 'public/data/events.json');
+      if (!fs.existsSync(eventsPath)) return;
+
+      const deTemplatePath = path.join(OUT_DIR, 'de', 'pros', 'index.html');
+      const enTemplatePath = path.join(OUT_DIR, 'pros', 'index.html');
+      if (!fs.existsSync(deTemplatePath) || !fs.existsSync(enTemplatePath)) return;
+
+      const payload = JSON.parse(fs.readFileSync(eventsPath, 'utf8')) as EventsPayload;
+      if (!Array.isArray(payload.events) || payload.events.length === 0) return;
+
+      let curatedProfiles: ProProfilesPayload['profiles'] = {};
+      const profilesPath = path.resolve(process.cwd(), 'public/data/pro-profiles.json');
+      if (fs.existsSync(profilesPath)) {
+        try {
+          const parsed = JSON.parse(fs.readFileSync(profilesPath, 'utf8')) as ProProfilesPayload;
+          if (parsed && typeof parsed.profiles === 'object') {
+            curatedProfiles = parsed.profiles;
+          }
+        } catch {
+          // Optional curated profiles JSON
+        }
+      }
+
+      const todayIso = payload.todayIso || new Date().toISOString().slice(0, 10);
+      const pros = aggregatePros(payload.events, { todayIso });
+      const deTemplate = fs.readFileSync(deTemplatePath, 'utf8');
+      const enTemplate = fs.readFileSync(enTemplatePath, 'utf8');
+      const baseOrigin = ACTIVE_BRAND.canonicalUrl.replace(/\/+$/, '');
+
+      const renderProPage = (
+        template: string,
+        proName: string,
+        title: string,
+        description: string,
+        canonicalUrl: string,
+        deUrl: string,
+        enUrl: string,
+        backLabel: string,
+        backHref: string,
+      ): string => {
+        const titleEsc = escapeHtml(title);
+        const descEsc = escapeHtml(description);
+        const nameEsc = escapeHtml(proName);
+        return template
+          .replace(/<title>[\s\S]*?<\/title>/i, `<title>${titleEsc}</title>`)
+          .replace(
+            /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
+            `<meta name="description" content="${descEsc}" />`,
+          )
+          .replace(
+            /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i,
+            `<link rel="canonical" href="${canonicalUrl}" />`,
+          )
+          .replace(
+            /<link\s+rel="alternate"\s+hreflang="de"\s+href="[^"]*"\s*\/?>/i,
+            `<link rel="alternate" hreflang="de" href="${deUrl}" />`,
+          )
+          .replace(
+            /<link\s+rel="alternate"\s+hreflang="en"\s+href="[^"]*"\s*\/?>/i,
+            `<link rel="alternate" hreflang="en" href="${enUrl}" />`,
+          )
+          .replace(
+            /<link\s+rel="alternate"\s+hreflang="x-default"\s+href="[^"]*"\s*\/?>/i,
+            `<link rel="alternate" hreflang="x-default" href="${enUrl}" />`,
+          )
+          .replace(
+            /<div id="app">[\s\S]*?<\/div>/i,
+            `<div id="app"><main><h1>${nameEsc}</h1><p>${descEsc}</p><p><a href="${backHref}">${escapeHtml(backLabel)}</a></p></main></div>`,
+          );
+      };
+
+      for (const pro of pros) {
+        const curated = curatedProfiles[pro.slug];
+        const enRel = getProRadarLocalPath(pro.slug, 'en');
+        const deRel = getProRadarLocalPath(pro.slug, 'de');
+        const enUrl = `${baseOrigin}${enRel}`;
+        const deUrl = `${baseOrigin}${deRel}`;
+
+        const enDesc =
+          curated?.taglineEn ||
+          curated?.bioEn?.slice(0, 155) ||
+          `Upcoming West Coast Swing workshops, intensives & festivals with ${pro.name} (${pro.eventCount} events).`;
+        const deDesc =
+          curated?.taglineDe ||
+          curated?.bioDe?.slice(0, 155) ||
+          `Kommende West-Coast-Swing-Workshops, Intensives & Festivals mit ${pro.name} (${pro.eventCount} Termine).`;
+
+        const enDir = path.join(OUT_DIR, enRel.replace(/^\/+/, ''));
+        fs.mkdirSync(enDir, { recursive: true });
+        fs.writeFileSync(
+          path.join(enDir, 'index.html'),
+          renderProPage(
+            enTemplate,
+            pro.name,
+            `${pro.name} – West Coast Swing Workshops & Festivals | Sugar Push`,
+            enDesc,
+            enUrl,
+            deUrl,
+            enUrl,
+            '← Back to all pros',
+            '/pros/',
+          ),
+          'utf8',
+        );
+
+        const deDir = path.join(OUT_DIR, deRel.replace(/^\/+/, ''));
+        fs.mkdirSync(deDir, { recursive: true });
+        fs.writeFileSync(
+          path.join(deDir, 'index.html'),
+          renderProPage(
+            deTemplate,
+            pro.name,
+            `${pro.name} – West Coast Swing Workshops & Festivals | Sugar Push`,
+            deDesc,
+            deUrl,
+            deUrl,
+            enUrl,
+            '← Zurück zu allen Pros',
+            '/de/pros/',
+          ),
+          'utf8',
+        );
+      }
+
+      console.log(
+        `✓ [${ACTIVE_BRAND.id}] Statische Pro-Profilseiten generiert (${pros.length} Pros × DE/EN = ${pros.length * 2} Seiten)`,
+      );
+    },
+  };
+}
+
 export default defineConfig({
   base: '/',
   plugins: [
@@ -1233,6 +1402,7 @@ export default defineConfig({
     generateEventDetailPages(),
     generateCalendarFeeds(),
     copyBrandAssets(),
+    generateProProfilePages(),
     generateSubmitModePages(),
   ],
   build: {

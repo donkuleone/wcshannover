@@ -428,17 +428,30 @@ export function App() {
                 <span>{t('common.subscribeCalendar', locale)}</span>
               </button>
 
-              <a
-                href="/veranstalter/"
-                id="open-organizers-link"
-                data-umami-event="Anbieter-Vergleich"
-                data-umami-event-position="Aktionsleiste"
-                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
-              >
-                <span>
-                  {locale === 'en' ? 'Clubs & Schools (DE) →' : 'Anbieter & Konditionen →'}
-                </span>
-              </a>
+              {ACTIVE_BRAND.features.organizersDirectory ? (
+                <a
+                  href="/veranstalter/"
+                  id="open-organizers-link"
+                  data-umami-event="Anbieter-Vergleich"
+                  data-umami-event-position="Aktionsleiste"
+                  class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
+                >
+                  <span>
+                    {locale === 'en' ? 'Clubs & Schools (DE) →' : 'Anbieter & Konditionen →'}
+                  </span>
+                </a>
+              ) : (
+                <a
+                  href={getLocalizedRoute('pros', locale)}
+                  id="open-pro-radar-link"
+                  data-umami-event="Pro-Radar (Aktionsleiste)"
+                  class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
+                >
+                  <span>
+                    {locale === 'en' ? 'Pro & Teacher Radar →' : 'Pro- & Trainer-Radar →'}
+                  </span>
+                </a>
+              )}
 
               <button
                 type="button"

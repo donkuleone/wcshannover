@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="de" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pro- &amp; Trainer-Radar – West Coast Swing Workshops &amp; Festivals | Sugar Push</title>
+    <meta name="description" content="Finde kommende West-Coast-Swing-Workshops, Intensives und WSDC-Festivals nach Gast-Pro und Trainer:in." />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://sugarpush.dance/de/pros/" />
+    <link rel="alternate" hreflang="de" href="https://sugarpush.dance/de/pros/" />
+    <link rel="alternate" hreflang="en" href="https://sugarpush.dance/pros/" />
+    <link rel="alternate" hreflang="x-default" href="https://sugarpush.dance/pros/" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('wcs-theme');
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (saved === 'dark' || (!saved && prefersDark)) {
+                    document.documentElement.classList.add('dark');
+                }
+            } catch (err) {}
+        })();
+    </script>
+</head>
+<body class="bg-wcsNavy-100 text-wcsNavy-800 dark:bg-wcsNavy-900 dark:text-slate-100 antialiased selection:bg-wcsPink-500 selection:text-white transition-colors duration-200">
+    <div id="app">
+        <main><h1>Pro- &amp; Trainer-Radar</h1><p>Finde kommende West-Coast-Swing-Workshops, Intensives und WSDC-Festivals nach Gast-Pro.</p><p><a href="/">Zur Startseite</a></p></main>
+    </div>
+    <script type="module" src="/src/pros-main.tsx"></script>
+</body>
+</html>

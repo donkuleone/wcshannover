@@ -1,0 +1,62 @@
+WCS Hannover – Pro-Radar Profile & Anreicherung (wöchentlich): Dies ist ein geplanter Auftrag zur kuratierten Pflege öffentlicher Trainer- und Pro-Profile für das Pro- & Trainer-Radar auf https://sugarpush.dance/pros/.
+
+## Ziel
+Pflege die Datei `public/data/pro-profiles.json` mit kompakten, faktisch belegten, zweisprachigen (DE/EN) Profiltexten zu aktiven West-Coast-Swing-Pros und -Paaren, die in `public/data/events.json` im Feld `trainer` vorkommen.
+
+## Priorisierung je Lauf
+1. Ermittle die aktiven Pros über `aggregatePros()` aus `public/data/events.json`.
+2. Bearbeite **pro Lauf maximal 5–8 Pros**:
+   - Zuerst Pros mit den meisten kommenden Terminen, denen noch ein Eintrag in `public/data/pro-profiles.json` fehlt.
+   - Danach Einträge, deren `updatedAt` älter als 180 Tage ist.
+
+## Recherche-Quellen (nur öffentlich & seriös)
+Suche gezielt nach der **öffentlichen Tanz-/Unterrichtspersona** (keine privaten Daten):
+- Offizielle Trainer-/Paar-Website, Linktree oder Studio-Bio
+- Offizielle Event-Lineup-Beschreibungen (WSDC-Festivals, Workshop-Wochenenden)
+- Öffentliche Instagram-Bios / YouTube-Interviews / Podcast-Beschreibungen
+- Öffentliche Reddit-Threads (`r/WestCoastSwing`) oder Facebook-/Blog-Workshop-Rückblicke (nur sachliche, konstruktive Eindrücke zu Unterrichtsstil, Fokus & Atmosphäre)
+
+## Verbindliche Qualitäts- & Fairness-Regeln
+- **Keine erfundenen Zitate oder Fakten:** Jede Aussage muss durch eine reale URL in `sources` (bzw. `sourceUrl` bei `communityVoices`) belegt sein.
+- **Paraphrasieren statt kopieren:** Keine langen Texte wörtlich übernehmen; Community-Stimmen sachlich und neutral zusammenfassen (z. B. *„Teilnehmende heben auf Reddit besonders den klaren Fokus auf Connection und ruhiges Feedback hervor“*).
+- **Nur konstruktive, wertschätzende Einordnung:** Keine Gerüchte, kein Gossip, keine negativen Bewertungen einzelner Personen, keine privaten Details (Wohnadresse, Familie, Alter etc.).
+- **Knapp & lesbar:**
+  - `taglineDe` / `taglineEn`: max. 1 Zeile (ca. 60–90 Zeichen)
+  - `bioDe` / `bioEn`: 2–4 prägnante Sätze
+  - `teachingFocus`: 2–5 kurze Schlagworte (z. B. `Connection`, `Musicality`, `Leading & Following`, `Partnering`, `Styling`)
+  - `communityVoices`: 0–3 kurze Einträge mit realer `sourceLabel` und `sourceUrl` (weglassen, wenn keine seriöse Quelle gefunden wurde!)
+- **Sprachen:** Immer **DE und EN** vollständig pflegen.
+
+## Datenformat in `public/data/pro-profiles.json`
+Schlüssel unter `profiles` ist der exakte Slug aus `buildProSlug(name)` in `src/lib/pros.ts`:
+
+```json
+{
+  "updatedAt": "2026-12-21",
+  "profiles": {
+    "beispiel-pro": {
+      "homeBase": "Deutschland",
+      "taglineDe": "Kurzcharakteristik auf Deutsch",
+      "taglineEn": "Short one-line summary in English",
+      "bioDe": "2–4 sachliche Sätze über Hintergrund, Stil und typische Workshop-Schwerpunkte.",
+      "bioEn": "2–4 factual sentences about background, style, and typical workshop focus.",
+      "teachingFocus": ["Connection", "Musicality", "Feedback"],
+      "communityVoices": [
+        {
+          "summaryDe": "Paraphrasierter Eindruck aus einem öffentlichen Workshop-Rückblick.",
+          "summaryEn": "Paraphrased takeaway from a public workshop review.",
+          "sourceLabel": "Reddit r/WestCoastSwing",
+          "sourceUrl": "https://..."
+        }
+      ],
+      "sources": ["https://..."],
+      "updatedAt": "2026-12-21"
+    }
+  }
+}
+```
+
+## Abschlussprüfung
+1. Prüfe JSON-Validität und führe `npx vitest run src/lib/pros.test.ts` aus.
+2. Aktualisiere das globale `updatedAt` in `public/data/pro-profiles.json`.
+3. Fasse kurz zusammen: welche Slugs neu ergänzt/aktualisiert wurden, welche Quellen genutzt wurden und für welche Pros bewusst keine `communityVoices` eingetragen wurden.

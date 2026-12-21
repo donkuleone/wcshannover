@@ -15,6 +15,7 @@ export type RouteKey =
   | 'kalender'
   | 'karte'
   | 'wsdc'
+  | 'pros'
   | 'bpm'
   | 'melden'
   | 'veranstalter'
@@ -45,6 +46,7 @@ const ROUTE_MAPPINGS_HANNOVER: readonly RouteMapping[] = [
   { key: 'kalender', de: '/kalender/', en: '/en/calendar/', changefreq: 'daily', priority: '0.9' },
   { key: 'karte', de: '/karte/', en: '/en/map/', changefreq: 'daily', priority: '0.9' },
   { key: 'wsdc', de: '/wsdc/', en: '/en/wsdc/', changefreq: 'daily', priority: '0.9' },
+  { key: 'pros', de: '/pros/', en: '/en/pros/', changefreq: 'weekly', priority: '0.8' },
   { key: 'bpm', de: '/bpm/', en: '/en/bpm/', changefreq: 'monthly', priority: '0.8' },
   { key: 'melden', de: '/melden/', en: '/en/submit/', changefreq: 'monthly', priority: '0.7' },
   { key: 'veranstalter', de: '/veranstalter/', en: null, changefreq: 'weekly', priority: '0.85' },
@@ -59,6 +61,7 @@ const ROUTE_MAPPINGS_SUGARPUSH: readonly RouteMapping[] = [
   { key: 'kalender', de: '/de/kalender/', en: '/calendar/', changefreq: 'daily', priority: '0.9' },
   { key: 'karte', de: '/de/karte/', en: '/map/', changefreq: 'daily', priority: '0.9' },
   { key: 'wsdc', de: '/de/wsdc/', en: '/wsdc/', changefreq: 'daily', priority: '0.9' },
+  { key: 'pros', de: '/de/pros/', en: '/pros/', changefreq: 'weekly', priority: '0.85' },
   { key: 'bpm', de: '/de/bpm/', en: '/bpm/', changefreq: 'monthly', priority: '0.8' },
   { key: 'melden', de: '/de/melden/', en: '/submit/', changefreq: 'monthly', priority: '0.7' },
   { key: 'veranstalter', de: '/veranstalter/', en: null, changefreq: 'weekly', priority: '0.85' },

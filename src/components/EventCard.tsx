@@ -29,8 +29,8 @@ import {
 } from '../lib/i18n.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
 import { buildEventPermalink, shareEvent } from '../lib/share.ts';
+import { buildProSlug, getProRadarUrl } from '../lib/pros';
 import {
-  buildTrainerYoutubeSearchUrl,
   classifyTicketStatus,
   parseLocationDetails,
   parseTrainerList,
@@ -208,19 +208,28 @@ function CompactDescription({
                   ? t('card.pros', locale)
                   : t('card.trainers', locale)}
               </span>
-              {trainers.map((name) => (
-                <a
-                  key={name}
-                  href={buildTrainerYoutubeSearchUrl(name)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title={t('card.trainerYoutubeTitle', locale, { name })}
-                  onClick={() => trackUmamiEvent('Trainer-Video (YouTube)', { trainer: name })}
-                  class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 font-semibold text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
-                >
-                  {name} <span aria-hidden="true">↗</span>
-                </a>
-              ))}
+              {trainers.map((name) => {
+                const proSlug = buildProSlug(name);
+                const proUrl = getProRadarUrl(proSlug, locale);
+                const isExternal = proUrl.startsWith('http');
+                return (
+                  <a
+                    key={name}
+                    href={proUrl}
+                    target={isExternal ? '_blank' : undefined}
+                    rel={isExternal ? 'noopener noreferrer' : undefined}
+                    title={
+                      locale === 'en'
+                        ? `All upcoming events with ${name} in Pro Radar`
+                        : `Alle kommenden Termine mit ${name} im Pro-Radar`
+                    }
+                    onClick={() => trackUmamiEvent('Pro-Radar (EventCard)', { trainer: name })}
+                    class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 font-semibold text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
+                  >
+                    {name} <span aria-hidden="true">{isExternal ? '↗' : '→'}</span>
+                  </a>
+                );
+              })}
             </div>
           )}
           {translatedAnmeldungModus && (

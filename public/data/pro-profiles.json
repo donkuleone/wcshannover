@@ -1,0 +1,78 @@
+{
+  "updatedAt": "2026-12-21",
+  "profiles": {
+    "lea-hoerner": {
+      "homeBase": "Deutschland",
+      "taglineDe": "WCS-Trainerin & Advanced-/All-Star-Tänzerin mit Fokus auf Workshop-Weekends im deutschsprachigen Raum",
+      "taglineEn": "WCS instructor & Advanced/All-Star competitor teaching workshop weekends across Germany & Europe",
+      "bioDe": "Lea Hörner ist eine aktive deutsche West-Coast-Swing-Tänzerin, Trainerin (WCS Academy / PDIA Intermediate Instructor) und Turniertänzerin auf Advanced-/All-Star-Niveau. Sie ist regelmäßig als Gast-Trainerin bei Workshop-Wochenenden und Festivals in Deutschland – unter anderem in Hamburg, Hannover, München und Nürnberg – im Einsatz und unterrichtet häufig gemeinsam mit Partnern wie Joscha Brick oder Florian Simon.",
+      "bioEn": "Lea Hörner is a German West Coast Swing dancer, instructor (WCS Academy / PDIA Intermediate Instructor), and competitor active at the Advanced/All-Star level. She regularly teaches at workshop weekends and festivals across Germany—including Hamburg, Hannover, Munich, and Nuremberg—often partnering with instructors such as Joscha Brick and Florian Simon.",
+      "teachingFocus": [
+        "Workshop Weekends",
+        "Social Dancing",
+        "Partnering",
+        "Competition Experience"
+      ],
+      "communityVoices": [],
+      "sources": [
+        "https://www.wcsacademy.de/",
+        "https://www.tanzschule-stender.de/"
+      ],
+      "updatedAt": "2026-12-21"
+    },
+    "marc-heldt": {
+      "homeBase": "Düsseldorf, Deutschland",
+      "taglineDe": "ADTV-Tanzlehrer, Global-PDIA-Master-Instructor & All-Star-Tänzer (Tanzschule Dresen)",
+      "taglineEn": "ADTV teacher, Global PDIA Master Instructor & All-Star competitor (Tanzschule Dresen)",
+      "bioDe": "Marc Heldt zählt zu den prägendsten West-Coast-Swing-Lehrern in Deutschland und Europa. Er kommt ursprünglich aus dem Standard- und Latein-Turniersport (Bundeskader), leitet die Tanzschule Dresen in Düsseldorf und entdeckte 2010 seine Leidenschaft für West Coast Swing. Als zertifizierter GSDTA-Specialist-Teacher (Skippy Blair) sowie Global-PDIA-Master-Instructor bildet er selbst WCS-Trainer:innen aus und unterrichtet als international gefragter Coach, Wertungsrichter und Event-Direktor.",
+      "bioEn": "Marc Heldt is one of the most influential West Coast Swing instructors in Germany and Europe. Rooted in competitive Ballroom and Latin (German federal youth squad), he co-runs Tanzschule Dresen in Düsseldorf and discovered WCS in 2010. Certified as both a GSDTA Specialist Teacher (Skippy Blair) and Global PDIA Master Instructor, he trains new WCS teachers while competing at the All-Star level and teaching internationally.",
+      "teachingFocus": [
+        "Structure & Technique",
+        "Teacher Training",
+        "GSDTA / PDIA",
+        "Social & Judging"
+      ],
+      "communityVoices": [
+        {
+          "summaryDe": "Veranstalter und offizielle Profilbeschreibungen heben besonders seinen strukturierten, informativen und zugleich spontanen, humorvollen Unterrichtsstil hervor.",
+          "summaryEn": "Event organizers and official bio summaries highlight his structured, informative, yet spontaneous and entertaining teaching style.",
+          "sourceLabel": "marcheldt.com",
+          "sourceUrl": "https://www.marcheldt.com/"
+        }
+      ],
+      "sources": [
+        "https://www.marcheldt.com/",
+        "https://www.wcsacademy.de/",
+        "https://www.workshopfestival.de/"
+      ],
+      "updatedAt": "2026-12-21"
+    },
+    "florian-simon": {
+      "homeBase": "Düsseldorf, Deutschland",
+      "taglineDe": "All-Star-Tänzer, ADTV-Tanzlehrer & WCS-Academy-Master-Instructor mit musikalischem Hintergrund",
+      "taglineEn": "All-Star competitor, ADTV teacher & WCS Academy Master Instructor with a musical background",
+      "bioDe": "Florian Simon verbindet zwölf Jahre klassische Musikausbildung am Cello mit professioneller Tanzpädagogik (ADTV-Tanzlehrer IHK, Abschluss 2018). Seit 2017 liegt sein Schwerpunkt auf West Coast Swing: Er ist All-Star-Turniertänzer, zertifizierter Master Instructor (WCS Academy / Global PDIA) und unterrichtet fest an der Tanzschule Dresen in Düsseldorf sowie deutschland- und europaweit auf Workshops und Festivals.",
+      "bioEn": "Florian Simon blends twelve years of classical cello training with formal dance pedagogy (ADTV-certified teacher, 2018). Focused on West Coast Swing since 2017, he competes at the All-Star level, holds Master Instructor certification through WCS Academy / Global PDIA, and teaches regularly at Tanzschule Dresen in Düsseldorf as well as at workshops and festivals across Germany and Europe.",
+      "teachingFocus": [
+        "Musicality",
+        "Technical Precision",
+        "Connection",
+        "Social Dancing"
+      ],
+      "communityVoices": [
+        {
+          "summaryDe": "Festival-Vorstellungen betonen bei ihm die Verbindung aus technischer Präzision, Musikalität, klarer Connection und spürbarem Spaß am Social Dancing.",
+          "summaryEn": "Festival profiles emphasize his blend of technical precision, musicality, clear connection, and joy in social dancing.",
+          "sourceLabel": "workshopfestival.de",
+          "sourceUrl": "https://www.workshopfestival.de/"
+        }
+      ],
+      "sources": [
+        "https://www.floriansimon.de/",
+        "https://www.wcsacademy.de/",
+        "https://www.workshopfestival.de/"
+      ],
+      "updatedAt": "2026-12-21"
+    }
+  }
+}

@@ -238,7 +238,7 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
 | **1. „Mein WCS-Jahr“ + Share-Link** | Viralität unter Freund:innen | Gering–Mittel (rein Frontend) | Ja, 100 % | 🔄 In Arbeit (`feat/personal-watchlist`) |
 | **2. Dynamische Filter-.ics-Abos (`webcal://`)** | Langfristige Bindung (Retention) | Gering (1 Cloudflare Function) | Ja, 100 % | Offen (neu) |
 | **3. Einbettbares Community-Widget (`/embed/`)** | Verbreitung (B2B2C) & Community Heroes | Gering (abgespeckte Listen-View) | Ja, 100 % | Offen (neu) |
-| **4. Pro- & Trainer-Radar (`/pros/`)** | Alleinstellungsmerkmal, SEO & Shares | Mittel (Normalisierung `trainer`-Feld) | Ja, 100 % | 🟡 Teilweise (Spalte `trainer` live) |
+| **4. Pro- & Trainer-Radar (`/pros/`)** | Alleinstellungsmerkmal, SEO & Shares | Mittel (Normalisierung `trainer`-Feld) | Ja, 100 % | 🔄 Teilweise umgesetzt (MVP: `src/lib/pros.ts`, `ProsPage.tsx`, `/pros/` + `/en/pros/`, `EventCard`-Links, kuratierte Profile `public/data/pro-profiles.json` + Prompt `prompts/update_pro_profiles.txt`) |
 | **5. „WCS-Saisonkarte“ (9:16 Instagram Story)** | Instagram-Viralität (Wrapped/Flighty-Look) | Mittel (clientseitiges HTML5 Canvas) | Ja, 100 % | Offen (neu) |
 | **6. „Donnerstags-Ticker“ (WhatsApp-Digest)** | Wöchentlicher Gruppen-Traffic | Sehr gering (Text-/Share-Helfer) | Ja, 100 % | Offen — Konzept in [docs/donnerstags-ticker.md](./donnerstags-ticker.md) |
 

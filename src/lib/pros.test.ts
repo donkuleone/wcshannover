@@ -1,0 +1,130 @@
+import { describe, expect, it } from 'vitest';
+import {
+  aggregatePros,
+  buildProSlug,
+  findProBySlug,
+  getProInitials,
+  getProRadarUrl,
+  parseProEntries,
+} from './pros.ts';
+import type { WcsEvent } from './types.ts';
+import { BRAND_CONFIGS } from '../brands/index.ts';
+import { buildSitemapXml } from './seo.ts';
+
+function makeEvent(overrides: Partial<WcsEvent>): WcsEvent {
+  return {
+    id: overrides.id || 'ev-1',
+    status: 'aktiv',
+    datum: '2027-02-10',
+    endDatum: '',
+    uhrzeit: '19:00',
+    titel: 'Test Workshop',
+    kategorie: 'workshop',
+    region: 'hannover',
+    regionLabel: 'Hannover',
+    ort: 'Hannover',
+    veranstalter: 'Test Orga',
+    preis: '',
+    quelle: '',
+    beschreibung: '',
+    hinzugefuegt_am: '2026-12-01',
+    wsdc: false,
+    website: '',
+    anmeldung: '',
+    countryCode: 'DE',
+    distanceKm: null,
+    ...overrides,
+  } as WcsEvent;
+}
+
+describe('src/lib/pros', () => {
+  it('generates stable slugs with umlauts, accents, and ampersands', () => {
+    expect(buildProSlug('Lea Hörner')).toBe('lea-hoerner');
+    expect(buildProSlug('Jérôme Speck')).toBe('jerome-speck');
+    expect(buildProSlug('Inga Kurciša')).toBe('inga-kurcisa');
+    expect(buildProSlug('Sean & Alyssa McKeever')).toBe('sean-and-alyssa-mckeever');
+    expect(buildProSlug('Maxence Martin (Champion)')).toBe('maxence-martin');
+  });
+
+  it('builds clean initials for single pros and couples', () => {
+    expect(getProInitials('Lea Hörner')).toBe('LH');
+    expect(getProInitials('Maxence Martin & Virginie Grondin')).toBe('MV');
+    expect(getProInitials('Sean & Alyssa McKeever')).toBe('SA');
+    expect(getProInitials('Hélène & Matt')).toBe('HM');
+  });
+
+  it('keeps couples intact and normalizes alias variants', () => {
+    const parsed = parseProEntries(
+      'Lea Hoerner, Sean & Alyssa McKeever, Hélène & Matt, Jerome Speck, Lea Hörner',
+    );
+    expect(parsed).toEqual([
+      'Lea Hörner',
+      'Sean & Alyssa McKeever',
+      'Hélène & Matt',
+      'Jérôme Speck',
+    ]);
+  });
+
+  it('aggregates upcoming visible events and computes co-teachers', () => {
+    const events: WcsEvent[] = [
+      makeEvent({
+        id: 'e1',
+        datum: '2027-01-16',
+        titel: 'Dance Dates 1',
+        trainer: 'Lea Hörner, Joscha Brick',
+        countryCode: 'DE',
+      }),
+      makeEvent({
+        id: 'e2',
+        datum: '2027-02-06',
+        titel: 'Dance Dates 2',
+        trainer: 'Lea Hörner, Florian Simon',
+        wsdc: true,
+        kategorie: 'festival',
+        countryCode: 'CH',
+        region: 'schweiz',
+        regionLabel: 'Zürich',
+        ort: 'Zürich',
+      }),
+      makeEvent({
+        id: 'e3',
+        datum: '2020-01-01',
+        titel: 'Past Event',
+        trainer: 'Lea Hörner',
+      }),
+    ];
+
+    const pros = aggregatePros(events, { todayIso: '2026-12-21' });
+    const lea = findProBySlug(pros, 'lea-hoerner');
+
+    expect(lea).toBeDefined();
+    expect(lea?.eventCount).toBe(2);
+    expect(lea?.wsdcCount).toBe(1);
+    expect(lea?.hasDach).toBe(true);
+    expect(lea?.countries).toEqual(['CH', 'DE']);
+    expect(lea?.nextEvent?.id).toBe('e1');
+    expect(lea?.coTeachers.map((c) => c.slug)).toEqual(['florian-simon', 'joscha-brick']);
+  });
+
+  it('respects brand split-indexing for Pro-Radar URLs', () => {
+    expect(getProRadarUrl('lea-hoerner', 'en', BRAND_CONFIGS.sugarpush)).toBe('/pros/lea-hoerner/');
+    expect(getProRadarUrl('lea-hoerner', 'de', BRAND_CONFIGS.sugarpush)).toBe(
+      '/de/pros/lea-hoerner/',
+    );
+    expect(getProRadarUrl('lea-hoerner', 'de', BRAND_CONFIGS.hannover)).toBe(
+      'https://sugarpush.dance/de/pros/lea-hoerner/',
+    );
+    expect(getProRadarUrl('lea-hoerner', 'en', BRAND_CONFIGS.hannover)).toBe(
+      'https://sugarpush.dance/pros/lea-hoerner/',
+    );
+  });
+
+  it('includes /pros/ in sitemap only for sugarpush (split-indexing)', () => {
+    const hannoverSitemap = buildSitemapXml([], '2026-12-21', BRAND_CONFIGS.hannover);
+    const sugarpushSitemap = buildSitemapXml([], '2026-12-21', BRAND_CONFIGS.sugarpush);
+
+    expect(hannoverSitemap).not.toContain('/pros/');
+    expect(sugarpushSitemap).toContain('https://sugarpush.dance/pros/');
+    expect(sugarpushSitemap).toContain('https://sugarpush.dance/de/pros/');
+  });
+});

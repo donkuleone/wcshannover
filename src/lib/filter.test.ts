@@ -142,6 +142,23 @@ describe('filterEvents, WSDC & Pro-Event rules', () => {
     expect(isRegionalEvent(SAMPLE_EVENTS[3])).toBe(false);
     // WSDC hat Vorrang vor pro
     expect(isProEvent({ wsdc: true, pro: true })).toBe(false);
+    // Events ohne Koordinaten (distanceKm = null) fallen auf regionLabel-km bzw. countryCode zurück
+    expect(
+      isRegionalEvent({
+        wsdc: false,
+        distanceKm: null,
+        regionLabel: 'Middelrode (NL) · ~305 km',
+        countryCode: 'NL',
+      }),
+    ).toBe(false);
+    expect(
+      isRegionalEvent({
+        wsdc: false,
+        distanceKm: null,
+        regionLabel: 'Joure (NL)',
+        countryCode: 'NL',
+      }),
+    ).toBe(false);
     expect(getProWorkshopCount(SAMPLE_EVENTS)).toBe(3);
   });
 

@@ -40,9 +40,20 @@ export function isOverregionalProEvent(
  * Regionale Pro-Events (<= 175 km) sind ebenfalls regional und erscheinen u. a. in den Hero-Highlights.
  * Events ohne bekannte Entfernung (distanceKm === null) bleiben sicherheitshalber regional.
  */
-export function isRegionalEvent(ev: Pick<WcsEvent, 'wsdc' | 'distanceKm'>): boolean {
+export function isRegionalEvent(
+  ev: Pick<WcsEvent, 'wsdc' | 'distanceKm'> & Partial<Pick<WcsEvent, 'regionLabel' | 'countryCode'>>,
+): boolean {
   if (ev.wsdc) return false;
-  return ev.distanceKm === null || ev.distanceKm === undefined || ev.distanceKm <= REGIONAL_RADIUS_KM;
+  if (ev.distanceKm !== null && ev.distanceKm !== undefined) {
+    return ev.distanceKm <= REGIONAL_RADIUS_KM;
+  }
+  const labelMatch = ev.regionLabel ? String(ev.regionLabel).match(/~?\s*(\d{1,5})\s*km\b/i) : null;
+  if (labelMatch) {
+    return Number(labelMatch[1]) <= REGIONAL_RADIUS_KM;
+  }
+  const cc = String(ev.countryCode || '').trim().toUpperCase();
+  if (cc && cc !== 'DE') return false;
+  return true;
 }
 
 export interface FilterState {

@@ -84,8 +84,8 @@ export function TeaserVideoModal({
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-wcsPink-500/12 text-wcsPink-600 dark:text-wcsPink-400">
                 {isEn
-                  ? `Quick Tour · ${video.durationStamp} min`
-                  : `Kurz-Tour · ${video.durationStamp} Min`}
+                  ? `${video.badgeEn ?? 'Quick Tour'} · ${video.durationStamp} min`
+                  : `${video.badgeDe ?? 'Kurz-Tour'} · ${video.durationStamp} Min`}
               </span>
               <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-wcsNavy-100 dark:bg-wcsNavy-800 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200/80 dark:border-slate-700">
                 {isEn ? '100% cookie-free · HTML5' : '100 % cookie-frei · HTML5'}
@@ -101,8 +101,8 @@ export function TeaserVideoModal({
               class="text-base sm:text-xl font-extrabold text-wcsNavy-900 dark:text-white leading-snug"
             >
               {isEn
-                ? 'How West Coast Swing Hannover works'
-                : 'So funktioniert West Coast Swing Hannover'}
+                ? (video.titleEn ?? 'How West Coast Swing Hannover works')
+                : (video.titleDe ?? 'So funktioniert West Coast Swing Hannover')}
             </h3>
           </div>
 
@@ -131,7 +131,10 @@ export function TeaserVideoModal({
               onPlay={() => {
                 if (!playTrackedRef.current) {
                   playTrackedRef.current = true;
-                  trackUmamiEvent('Teaser-Video abgespielt', { sprache: locale });
+                  trackUmamiEvent('Teaser-Video abgespielt', {
+                    sprache: locale,
+                    ...(video.trackLabel ? { video: video.trackLabel } : {}),
+                  });
                 }
               }}
               class="w-full aspect-video block bg-slate-950"
@@ -153,8 +156,10 @@ export function TeaserVideoModal({
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-0.5">
             <p class="text-xs sm:text-sm text-wcsNavy-600 dark:text-slate-300 leading-relaxed">
               {isEn
-                ? 'Local scene, Europe & worldwide, overlap planner, flyer upload & DE/EN in under 2 minutes.'
-                : 'Lokale Szene, Europa & weltweit, Konfliktplanung, Flyer-Upload & DE/EN in unter 2 Minuten.'}
+                ? (video.descriptionEn ??
+                  'Local scene, Europe & worldwide, overlap planner, flyer upload & DE/EN in under 2 minutes.')
+                : (video.descriptionDe ??
+                  'Lokale Szene, Europa & weltweit, Konfliktplanung, Flyer-Upload & DE/EN in unter 2 Minuten.')}
             </p>
             <div class="flex flex-wrap items-center gap-2 shrink-0">
               <button
@@ -184,13 +189,21 @@ export function TeaserVideoModal({
 interface TeaserVideoBannerProps {
   video: TeaserVideoConfig | undefined;
   onOpenModal: () => void;
+  secondaryVideo?: TeaserVideoConfig;
+  onOpenSecondaryModal?: () => void;
 }
 
 /**
  * Zweit-Anker direkt über #geschichte („Was ist West Coast Swing?“):
- * Kompakte 16:9-Vorschaukarte mit Poster-Thumbnail & Play-Overlay – öffnet das HTML5-Video-Modal.
+ * Mit secondaryVideo als ruhiges 2er-Grid („Kurz erklärt – in unter 2 Minuten“),
+ * Play-Button bewusst unten links, damit Thumbnail-Texte komplett lesbar bleiben.
  */
-export function TeaserVideoBanner({ video, onOpenModal }: TeaserVideoBannerProps) {
+export function TeaserVideoBanner({
+  video,
+  onOpenModal,
+  secondaryVideo,
+  onOpenSecondaryModal,
+}: TeaserVideoBannerProps) {
   const locale = getCurrentLocale();
   const isEn = locale === 'en';
   if (!video) return null;
@@ -199,6 +212,167 @@ export function TeaserVideoBanner({ video, onOpenModal }: TeaserVideoBannerProps
     trackUmamiEvent('Teaser-Video öffnen', { position: 'Geschichte' });
     onOpenModal();
   };
+
+  if (secondaryVideo && onOpenSecondaryModal) {
+    const handleOpenSecondary = () => {
+      trackUmamiEvent('Teaser-Video öffnen', { position: 'Geschichte-WhatsApp' });
+      onOpenSecondaryModal();
+    };
+
+    return (
+      <section
+        id="kurz-tour"
+        aria-labelledby="kurz-tour-heading"
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-2"
+      >
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-4">
+          <div>
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-wcsPink-600 dark:text-wcsPink-400">
+              {isEn ? 'Video tours & tips' : 'Video-Touren & Tipps'}
+            </p>
+            <h2
+              id="kurz-tour-heading"
+              class="text-lg sm:text-2xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white leading-snug"
+            >
+              {isEn ? 'Explained in under 2 minutes' : 'Kurz erklärt – in unter 2 Minuten'}
+            </h2>
+          </div>
+          <span class="self-start sm:self-auto inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-wcsNavy-100/90 dark:bg-wcsNavy-900 text-wcsNavy-600 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700">
+            {isEn ? '100% cookie-free · EN subtitles' : '100 % cookie-frei · DE / EN-UT'}
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+          {/* Karte 1: Plattform-Kurz-Tour */}
+          <article class="rounded-3xl bg-white dark:bg-wcsNavy-800/95 border border-wcsPink-500/25 dark:border-wcsPink-500/30 shadow-sm overflow-hidden flex flex-col">
+            <button
+              type="button"
+              id="open-teaser-video-banner-thumb"
+              onClick={handleOpen}
+              aria-label={
+                isEn
+                  ? `Play Quick Tour video (${video.durationStamp} min)`
+                  : `Kurz-Tour-Video abspielen (${video.durationStamp} Min)`
+              }
+              class="group relative w-full aspect-video bg-slate-950 overflow-hidden cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-wcsPink-500"
+            >
+              <img
+                src={video.poster}
+                alt={
+                  isEn
+                    ? 'Video preview: West Coast Swing Hannover Quick Tour'
+                    : 'Video-Vorschau: West Coast Swing Hannover Kurz-Tour'
+                }
+                loading="lazy"
+                decoding="async"
+                class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+              />
+              <span
+                aria-hidden="true"
+                class="absolute left-3 bottom-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-wcsPink-500/95 group-hover:bg-wcsPink-600 text-white text-xs font-extrabold shadow-lg border border-white/80 transition-colors"
+              >
+                <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M8 5.14v14l11-7-11-7Z" />
+                </svg>
+                <span>{isEn ? 'Play' : 'Abspielen'}</span>
+              </span>
+              <span class="absolute right-3 bottom-3 px-2 py-0.5 rounded-lg bg-slate-950/85 text-white text-[11px] font-extrabold tabular-nums">
+                {video.durationStamp}
+              </span>
+            </button>
+            <div class="p-4 sm:p-5 space-y-1.5 flex-1">
+              <p class="text-[11px] font-extrabold uppercase tracking-wider text-wcsPink-600 dark:text-wcsPink-400">
+                {isEn ? 'Platform Overview' : 'Plattform-Überblick'}
+              </p>
+              <h3 class="text-base sm:text-lg font-extrabold text-wcsNavy-900 dark:text-white leading-snug">
+                <button
+                  type="button"
+                  id="open-teaser-video-banner-btn"
+                  onClick={handleOpen}
+                  class="text-left hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors cursor-pointer"
+                >
+                  {isEn
+                    ? 'West Coast Swing Hannover Quick Tour'
+                    : 'WCS Hannover & Region Kurz-Tour'}
+                </button>
+              </h3>
+              <p class="text-xs sm:text-sm text-wcsNavy-600 dark:text-slate-300 leading-relaxed">
+                {isEn
+                  ? 'Local socials & classes, Pro Events, WSDC festivals, conflict planner & flyer upload.'
+                  : 'Event-Liste, Karte, Kalender-Abo, Pro- & WSDC-Festivals sowie Flyer-Upload.'}
+              </p>
+            </div>
+          </article>
+
+          {/* Karte 2: WhatsApp-Text in 10 Sekunden */}
+          <article class="rounded-3xl bg-white dark:bg-wcsNavy-800/95 border border-emerald-500/40 dark:border-emerald-500/45 shadow-sm overflow-hidden flex flex-col">
+            <button
+              type="button"
+              id="open-whatsapp-video-banner-thumb"
+              onClick={handleOpenSecondary}
+              aria-label={
+                isEn
+                  ? `Play WhatsApp digest video (${secondaryVideo.durationStamp} min)`
+                  : `WhatsApp-Erklärvideo abspielen (${secondaryVideo.durationStamp} Min)`
+              }
+              class="group relative w-full aspect-video bg-slate-950 overflow-hidden cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+            >
+              <img
+                src={secondaryVideo.poster}
+                alt={
+                  isEn
+                    ? 'Video preview: Share WhatsApp event digests in 10 seconds'
+                    : 'Video-Vorschau: WhatsApp-Text in 10 Sekunden teilen'
+                }
+                loading="lazy"
+                decoding="async"
+                class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+              />
+              <span class="absolute right-3 top-3 px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold uppercase tracking-wider shadow-sm">
+                {isEn ? 'New' : 'Neu'}
+              </span>
+              <span
+                aria-hidden="true"
+                class="absolute left-3 bottom-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-600/95 group-hover:bg-emerald-700 text-white text-xs font-extrabold shadow-lg border border-white/80 transition-colors"
+              >
+                <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M8 5.14v14l11-7-11-7Z" />
+                </svg>
+                <span>{isEn ? 'Play' : 'Abspielen'}</span>
+              </span>
+              <span class="absolute right-3 bottom-3 px-2 py-0.5 rounded-lg bg-slate-950/85 text-white text-[11px] font-extrabold tabular-nums">
+                {secondaryVideo.durationStamp}
+              </span>
+            </button>
+            <div class="p-4 sm:p-5 space-y-1.5 flex-1">
+              <p class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                {isEn
+                  ? (secondaryVideo.badgeEn ?? 'Sharing & Community')
+                  : (secondaryVideo.badgeDe ?? 'Teilen & Community')}
+              </p>
+              <h3 class="text-base sm:text-lg font-extrabold text-wcsNavy-900 dark:text-white leading-snug">
+                <button
+                  type="button"
+                  id="open-whatsapp-video-banner-btn"
+                  onClick={handleOpenSecondary}
+                  class="text-left hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer"
+                >
+                  {isEn
+                    ? (secondaryVideo.titleEn ?? 'Share WhatsApp event digests in 10 seconds')
+                    : (secondaryVideo.titleDe ?? 'WhatsApp-Text in 10 Sekunden teilen')}
+                </button>
+              </h3>
+              <p class="text-xs sm:text-sm text-wcsNavy-600 dark:text-slate-300 leading-relaxed">
+                {isEn
+                  ? 'Location & radius (e.g. Bielefeld), individual links for email & favorites bonus.'
+                  : 'Standort & Umkreis (z. B. Bielefeld), Einzel-Links für E-Mail & Favoriten-Bonus.'}
+              </p>
+            </div>
+          </article>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section

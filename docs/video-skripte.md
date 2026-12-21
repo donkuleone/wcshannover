@@ -36,6 +36,7 @@ Lebendes Dokument für **alle Video-Skripte, Besprechungen, Motivationen, Sprech
   * Englische Untertitel: `videos/wcs-hannover-whatsapp-und-favoriten.en.vtt` (`1,3 KB`)
 * **Brand:** Rein `wcs-hannover.de` (**ohne** `sugarpush.dance`)
 * **Vorschaubild-Pflichtcheck:** **Bestanden (v4, 21.12.2026)** — entspricht dem **Intro-Screen (Sekunde 0)** (*„Neu auf wcs-hannover.de · WhatsApp-Text in 10 Sekunden teilen“* mit **quadratischem Logo mit runden Ecken**), ruhig, kontraststark und sofort verständlich.
+* **Live-Einbindung (21.12.2026, rein `wcs-hannover.de`):** R2-Assets unter `https://media.sugarpush.dance/hannover/videos/wcs-hannover-whatsapp-und-favoriten.{mp4,webp,en.vtt}` (HTTP 200 verifiziert) — eingebaut im **`Nachricht für WhatsApp`**-Modal (`▶ Kurz-Erklärung (1:26)`) und als zweite Karte im **2er-Grid `#kurz-tour`** über `#geschichte`. `sugarpush.dance` bleibt unberührt.
 * **Feedback-Runden (21.12.2026) — umgesetzt in v4:**
   * **Stimme:** **Gemini TTS (`Charon`)** gefällt sehr gut (*„riesen Unterschied“*) — bleibt der Standard. Optionale Idee für später: Testversion mit eigener eingesprochener Stimme.
   * **Filter-Setup (`#veranstaltungen`):** **`Keine Kurse`** + **`Bielefeld`** + **`50 km`** + **`Pro-Events: Region`** + **`WSDC: Region`** → exakt **`21 Termine gefunden`** live im Bild & synchronisiert im Sprechertext (`02_bielefeld`).

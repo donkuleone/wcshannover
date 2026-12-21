@@ -54,5 +54,24 @@ export const HANNOVER_BRAND_CONFIG: BrandConfig = {
     durationLabelDe: '2 Min',
     durationLabelEn: '2 min',
     durationStamp: '1:52',
+    trackLabel: 'kurz-tour',
+  },
+  whatsappVideo: {
+    src: 'https://media.sugarpush.dance/hannover/videos/wcs-hannover-whatsapp-und-favoriten.mp4',
+    poster: 'https://media.sugarpush.dance/hannover/videos/wcs-hannover-whatsapp-und-favoriten.webp',
+    subtitlesEn:
+      'https://media.sugarpush.dance/hannover/videos/wcs-hannover-whatsapp-und-favoriten.en.vtt',
+    durationLabelDe: '1:26',
+    durationLabelEn: '1:26',
+    durationStamp: '1:26',
+    badgeDe: 'Teilen & Community',
+    badgeEn: 'Sharing & Community',
+    titleDe: 'WhatsApp-Text in 10 Sekunden teilen',
+    titleEn: 'Share WhatsApp event digests in 10 seconds',
+    descriptionDe:
+      'Standort & Umkreis (z. B. Bielefeld), Einzel-Links für E-Mail & Kurs-Infos sowie Favoriten-Bonus in 1:26 Min.',
+    descriptionEn:
+      'Location & radius filtering, individual event links for email/class notes, and favorites sharing in 1:26 min.',
+    trackLabel: 'whatsapp-tour',
   },
 };

@@ -31,6 +31,13 @@ export interface TeaserVideoConfig {
   durationLabelDe: string;
   durationLabelEn: string;
   durationStamp: string;
+  badgeDe?: string;
+  badgeEn?: string;
+  titleDe?: string;
+  titleEn?: string;
+  descriptionDe?: string;
+  descriptionEn?: string;
+  trackLabel?: string;
 }
 
 export interface BrandConfig {
@@ -55,4 +62,5 @@ export interface BrandConfig {
   features: BrandFeatures;
   seo: BrandSeoConfig;
   teaserVideo?: TeaserVideoConfig;
+  whatsappVideo?: TeaserVideoConfig;
 }

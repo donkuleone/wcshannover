@@ -107,6 +107,7 @@ export function App() {
   const [digestModalOpen, setDigestModalOpen] = useState(false);
   const [digestDefaultSource, setDigestDefaultSource] = useState<'filter' | 'watchlist'>('filter');
   const [teaserVideoModalOpen, setTeaserVideoModalOpen] = useState(false);
+  const [activeModalVideoKey, setActiveModalVideoKey] = useState<'teaser' | 'whatsapp'>('teaser');
 
   useEffect(() => {
     applyTheme(theme, true);
@@ -469,7 +470,12 @@ export function App() {
           onOpenBpmModal={() => setBpmModalOpen(true)}
           onOpenSubscribeModal={() => setSubscribeModalOpen(true)}
           onOpenTeaserVideoModal={
-            ACTIVE_BRAND.teaserVideo ? () => setTeaserVideoModalOpen(true) : undefined
+            ACTIVE_BRAND.teaserVideo
+              ? () => {
+                  setActiveModalVideoKey('teaser');
+                  setTeaserVideoModalOpen(true);
+                }
+              : undefined
           }
           onShowLocalEvents={(cityLabel, radiusKm) => {
             const targetKey = normalizeKey(cityLabel || '');
@@ -1013,7 +1019,19 @@ export function App() {
         {ACTIVE_BRAND.teaserVideo && (
           <TeaserVideoBanner
             video={ACTIVE_BRAND.teaserVideo}
-            onOpenModal={() => setTeaserVideoModalOpen(true)}
+            onOpenModal={() => {
+              setActiveModalVideoKey('teaser');
+              setTeaserVideoModalOpen(true);
+            }}
+            secondaryVideo={ACTIVE_BRAND.whatsappVideo}
+            onOpenSecondaryModal={
+              ACTIVE_BRAND.whatsappVideo
+                ? () => {
+                    setActiveModalVideoKey('whatsapp');
+                    setTeaserVideoModalOpen(true);
+                  }
+                : undefined
+            }
           />
         )}
 
@@ -1210,16 +1228,29 @@ export function App() {
         defaultSource={digestDefaultSource}
         city={filterState.city}
         filterSummary={formatDigestFilterSummary(filterState.categories, locale)}
+        onOpenVideoGuide={
+          ACTIVE_BRAND.whatsappVideo
+            ? () => {
+                setActiveModalVideoKey('whatsapp');
+                setTeaserVideoModalOpen(true);
+              }
+            : undefined
+        }
+        videoGuideDuration={ACTIVE_BRAND.whatsappVideo?.durationStamp}
       />
       <SubmitEventModal open={submitModalOpen} onClose={() => setSubmitModalOpen(false)} />
       {ACTIVE_BRAND.features.whatsappJoin && (
         <WhatsAppModal open={whatsAppModalOpen} onClose={() => setWhatsAppModalOpen(false)} />
       )}
       <BpmModal open={bpmModalOpen} onClose={() => setBpmModalOpen(false)} />
-      {ACTIVE_BRAND.teaserVideo && (
+      {(ACTIVE_BRAND.teaserVideo || ACTIVE_BRAND.whatsappVideo) && (
         <TeaserVideoModal
           open={teaserVideoModalOpen}
-          video={ACTIVE_BRAND.teaserVideo}
+          video={
+            activeModalVideoKey === 'whatsapp' && ACTIVE_BRAND.whatsappVideo
+              ? ACTIVE_BRAND.whatsappVideo
+              : ACTIVE_BRAND.teaserVideo
+          }
           onClose={() => setTeaserVideoModalOpen(false)}
           onOpenSubmitModal={() => setSubmitModalOpen(true)}
         />

@@ -28,6 +28,10 @@ interface WeekendDigestModalProps {
   areaLabel?: string;
   /** Calm 1-line summary of the active page filter (e.g. "Ohne Kurse"). */
   filterSummary?: string;
+  /** Optional Hannover-only explainer video callback rendered as a calm pill in the header. */
+  onOpenVideoGuide?: () => void;
+  /** Optional duration stamp for the explainer video pill (e.g. "1:26"). */
+  videoGuideDuration?: string;
 }
 
 const MODE_OPTIONS: ReadonlyArray<{
@@ -53,6 +57,8 @@ export function WeekendDigestModal({
   city,
   areaLabel,
   filterSummary,
+  onOpenVideoGuide,
+  videoGuideDuration = '1:26',
 }: WeekendDigestModalProps) {
   const locale = getCurrentLocale();
   const isEn = locale === 'en';
@@ -221,19 +227,42 @@ export function WeekendDigestModal({
             >
               <span>{isEn ? 'Message for WhatsApp' : 'Nachricht für WhatsApp'}</span>
             </h3>
-            <p class="text-xs text-wcsNavy-500 dark:text-slate-400 mt-0.5">
-              {isWatchlistSource
-                ? isEn
-                  ? `Based on your saved favorites (${watchlistEvents.length})`
-                  : `Basis: Meine Favoriten (${watchlistEvents.length})`
-                : filterSummary
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-0.5">
+              <p class="text-xs text-wcsNavy-500 dark:text-slate-400">
+                {isWatchlistSource
                   ? isEn
-                    ? `Based on active page filter (${filterSummary})`
-                    : `Basis: Aktueller Seitenfilter (${filterSummary})`
-                  : isEn
-                    ? 'Based on your active page filter.'
-                    : 'Basis: Deine aktuell gefilterte Ergebnisliste.'}
-            </p>
+                    ? `Based on your saved favorites (${watchlistEvents.length})`
+                    : `Basis: Meine Favoriten (${watchlistEvents.length})`
+                  : filterSummary
+                    ? isEn
+                      ? `Based on active page filter (${filterSummary})`
+                      : `Basis: Aktueller Seitenfilter (${filterSummary})`
+                    : isEn
+                      ? 'Based on your active page filter.'
+                      : 'Basis: Deine aktuell gefilterte Ergebnisliste.'}
+              </p>
+              {onOpenVideoGuide && (
+                <button
+                  type="button"
+                  id="digest-open-video-guide"
+                  onClick={() => {
+                    trackUmamiEvent('Teaser-Video öffnen', { position: 'WhatsApp-Modal' });
+                    onClose();
+                    onOpenVideoGuide();
+                  }}
+                  class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35 hover:bg-emerald-600 hover:text-white transition-colors cursor-pointer"
+                >
+                  <svg class="w-2.5 h-2.5 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M8 5.14v14l11-7-11-7Z" />
+                  </svg>
+                  <span>
+                    {isEn
+                      ? `Quick guide (${videoGuideDuration})`
+                      : `Kurz-Erklärung (${videoGuideDuration})`}
+                  </span>
+                </button>
+              )}
+            </div>
           </div>
           <button
             type="button"

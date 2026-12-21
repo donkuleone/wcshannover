@@ -2347,15 +2347,15 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await expect(videoEl).toBeVisible();
     await expect(videoEl).toHaveAttribute(
       'poster',
-      'https://media.sugarpush.dance/hannover/videos/wcs-hannover-teaser-v1.webp',
+      'https://media.sugarpush.dance/hannover/videos/wcs-hannover-teaser-v2.webp',
     );
     await expect(videoEl.locator('source')).toHaveAttribute(
       'src',
-      'https://media.sugarpush.dance/hannover/videos/wcs-hannover-teaser-v1.mp4',
+      'https://media.sugarpush.dance/hannover/videos/wcs-hannover-teaser-v2.mp4',
     );
     await expect(videoEl.locator('track[srclang="en"]')).toHaveAttribute(
       'src',
-      'https://media.sugarpush.dance/hannover/videos/wcs-hannover-teaser-v1.en.vtt',
+      'https://media.sugarpush.dance/hannover/videos/wcs-hannover-teaser-v2.en.vtt',
     );
 
     // Schließen per Escape

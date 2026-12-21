@@ -3,6 +3,8 @@ import type { WcsEvent } from './types.ts';
 import {
   WATCHLIST_STORAGE_KEY,
   buildWatchlistShareUrl,
+  buildWatchlistShortShareUrl,
+  isValidWatchlistShareCode,
   mergeWatchlistIds,
   normalizeWatchlistIds,
   readSavedParamFromSearch,
@@ -102,13 +104,41 @@ describe('watchlist helpers', () => {
     expect(mergeRes).toEqual({ nextIds: ['ev-1', 'ev-2', 'ev-3', 'ev-4'], addedCount: 2 });
   });
 
-  it('parses ?saved=mine and ?saved=id1,id2 query parameters', () => {
+  it('parses ?saved=mine, legacy ?saved=id1,id2 and short ?s=<code> parameters', () => {
     expect(readSavedParamFromSearch('')).toEqual({ mode: 'off', sharedIds: [] });
     expect(readSavedParamFromSearch('?saved=mine')).toEqual({ mode: 'mine', sharedIds: [] });
     expect(readSavedParamFromSearch('?saved=ev-1,ev-2,ev-1')).toEqual({
       mode: 'shared',
       sharedIds: ['ev-1', 'ev-2'],
     });
+    expect(readSavedParamFromSearch('?s=a2b3c4d5')).toEqual({
+      mode: 'shared',
+      sharedIds: [],
+      sharedCode: 'a2b3c4d5',
+    });
+    expect(readSavedParamFromSearch('?s=bad!code')).toEqual({ mode: 'off', sharedIds: [] });
+  });
+
+  it('validates share codes and builds short shareable URLs', () => {
+    expect(isValidWatchlistShareCode('a2b3c4d5')).toBe(true);
+    expect(isValidWatchlistShareCode('abc')).toBe(false);
+    expect(isValidWatchlistShareCode('invalid/code')).toBe(false);
+
+    expect(
+      buildWatchlistShortShareUrl('a2b3c4d5', {
+        origin: 'https://www.wcs-hannover.de',
+        pathname: '/planer/',
+        view: 'timeline',
+      }),
+    ).toBe('https://www.wcs-hannover.de/planer/?s=a2b3c4d5');
+
+    expect(
+      buildWatchlistShortShareUrl('a2b3c4d5', {
+        origin: 'https://sugarpush.dance',
+        pathname: '/planer/',
+        view: 'calendar',
+      }),
+    ).toBe('https://sugarpush.dance/planer/?view=calendar&s=a2b3c4d5');
   });
 
   it('builds clean shareable URLs for /planer/', () => {

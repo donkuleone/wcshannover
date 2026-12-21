@@ -3,13 +3,20 @@ import { trackUmamiEvent } from '../lib/analytics.ts';
 import { downloadMultiEventIcs, isSchedulableForCalendarFeed } from '../lib/calendarFeeds.ts';
 import { getCurrentLocale } from '../lib/i18n.ts';
 import type { WcsEvent } from '../lib/types.ts';
-import { buildWatchlistShareUrl, type WatchlistViewMode } from '../lib/watchlist.ts';
+import {
+  buildWatchlistShareUrl,
+  buildWatchlistShortShareUrl,
+  createSharedWatchlistCode,
+  type WatchlistViewMode,
+} from '../lib/watchlist.ts';
 
 interface WatchlistToolbarProps {
   mode: WatchlistViewMode;
   events: readonly WcsEvent[];
   missingCount: number;
   ownSavedIdSet: ReadonlySet<string>;
+  sharedLoading?: boolean;
+  sharedError?: string | null;
   sharePathname?: string;
   shareView?: 'list' | 'timeline' | 'calendar' | 'map';
   plannerHref?: string;
@@ -53,6 +60,8 @@ export function WatchlistToolbar({
   events,
   missingCount,
   ownSavedIdSet,
+  sharedLoading = false,
+  sharedError = null,
   sharePathname = '/planer/',
   shareView = 'timeline',
   plannerHref,
@@ -64,6 +73,7 @@ export function WatchlistToolbar({
 }: WatchlistToolbarProps) {
   const isEn = getCurrentLocale() === 'en';
   const [shareCopied, setShareCopied] = useState(false);
+  const [isSharing, setIsSharing] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
   const [importedCount, setImportedCount] = useState<number | null>(null);
   const [icsFeedback, setIcsFeedback] = useState<string | null>(null);
@@ -90,11 +100,27 @@ export function WatchlistToolbar({
 
   const handleShareList = async () => {
     const ids = events.map((ev) => ev.id);
-    if (ids.length === 0) return;
-    const shareUrl = buildWatchlistShareUrl(ids, {
-      pathname: sharePathname,
-      view: shareView,
-    });
+    if (ids.length === 0 || isSharing) return;
+    setIsSharing(true);
+    let shareUrl: string;
+    let isShortLink = false;
+    try {
+      const code = await createSharedWatchlistCode(ids);
+      if (code) {
+        shareUrl = buildWatchlistShortShareUrl(code, {
+          pathname: sharePathname,
+          view: shareView,
+        });
+        isShortLink = true;
+      } else {
+        shareUrl = buildWatchlistShareUrl(ids, {
+          pathname: sharePathname,
+          view: shareView,
+        });
+      }
+    } finally {
+      setIsSharing(false);
+    }
     const isCoarse =
       typeof window !== 'undefined' &&
       typeof window.matchMedia === 'function' &&
@@ -108,7 +134,11 @@ export function WatchlistToolbar({
           text: `Meine West Coast Swing Merkliste (${ids.length} ${ids.length === 1 ? 'Termin' : 'Termine'})`,
           url: shareUrl,
         });
-        trackUmamiEvent('Merkliste: Teilen', { methode: 'share', anzahl: ids.length });
+        trackUmamiEvent('Merkliste: Teilen', {
+          methode: 'share',
+          anzahl: ids.length,
+          kurzlink: isShortLink ? 'ja' : 'nein',
+        });
         return;
       } catch (err) {
         if (err instanceof Error && err.name === 'AbortError') return;
@@ -118,7 +148,11 @@ export function WatchlistToolbar({
     const copied = await copyTextToClipboard(shareUrl);
     if (copied) {
       setShareCopied(true);
-      trackUmamiEvent('Merkliste: Teilen', { methode: 'clipboard', anzahl: ids.length });
+      trackUmamiEvent('Merkliste: Teilen', {
+        methode: 'clipboard',
+        anzahl: ids.length,
+        kurzlink: isShortLink ? 'ja' : 'nein',
+      });
       if (timerRef.current !== null) window.clearTimeout(timerRef.current);
       timerRef.current = window.setTimeout(() => {
         setShareCopied(false);
@@ -203,9 +237,15 @@ export function WatchlistToolbar({
         </div>
         <p class="text-[11px] sm:text-xs text-wcsNavy-700 dark:text-slate-300">
           {mode === 'shared'
-            ? importedCount !== null
-              ? `${importedCount === 0 ? 'Alle Termine waren bereits in deiner Merkliste.' : `${importedCount} neue ${importedCount === 1 ? 'Termin' : 'Termine'} in deine Merkliste übernommen.`}`
-              : 'Du siehst eine geteilte Auswahl – deine eigene lokale Merkliste bleibt unverändert.'
+            ? sharedLoading
+              ? isEn
+                ? 'Loading shared watchlist…'
+                : 'Geteilte Merkliste wird geladen…'
+              : sharedError
+                ? sharedError
+                : importedCount !== null
+                  ? `${importedCount === 0 ? 'Alle Termine waren bereits in deiner Merkliste.' : `${importedCount} neue ${importedCount === 1 ? 'Termin' : 'Termine'} in deine Merkliste übernommen.`}`
+                  : 'Du siehst eine geteilte Auswahl – deine eigene lokale Merkliste bleibt unverändert.'
             : events.length === 0
               ? 'Noch keine Termine gemerkt. Klicke auf „★ Merken“ bei beliebigen Events, um dein WCS-Jahr zusammenzustellen.'
               : 'Zeigt alle gemerkten Termine über alle Regionen hinweg – inkl. Überschneidungs-Check in der Timeline.'}
@@ -272,14 +312,27 @@ export function WatchlistToolbar({
               <button
                 type="button"
                 id="watchlist-share-btn"
+                disabled={isSharing}
                 onClick={handleShareList}
-                class={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                class={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-wait ${
                   shareCopied
                     ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-800 dark:text-emerald-200'
                     : 'bg-wcsPink-500 hover:bg-wcsPink-600 border-wcsPink-500 text-white shadow-xs'
                 }`}
               >
-                <span>{shareCopied ? '✓ Link kopiert' : 'Merkliste teilen'}</span>
+                <span>
+                  {isSharing
+                    ? isEn
+                      ? 'Creating link…'
+                      : 'Link wird erstellt…'
+                    : shareCopied
+                      ? isEn
+                        ? '✓ Link copied'
+                        : '✓ Link kopiert'
+                      : isEn
+                        ? 'Share watchlist'
+                        : 'Merkliste teilen'}
+                </span>
               </button>
             </>
           )

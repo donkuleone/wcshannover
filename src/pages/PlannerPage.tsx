@@ -38,6 +38,7 @@ import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
 import type { EventsPayload, WcsEvent } from '../lib/types.ts';
 import { useWatchlist } from '../lib/useWatchlist.ts';
 import {
+  fetchSharedWatchlistIds,
   readSavedParamFromSearch,
   resolveWatchlistEvents,
   type WatchlistViewMode,
@@ -108,6 +109,13 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
   );
   const [watchlistMode, setWatchlistMode] = useState<WatchlistViewMode>(initialSaved.mode);
   const [sharedWatchlistIds, setSharedWatchlistIds] = useState<string[]>(initialSaved.sharedIds);
+  const [sharedWatchlistCode, setSharedWatchlistCode] = useState<string | null>(
+    initialSaved.sharedCode ?? null,
+  );
+  const [sharedWatchlistLoading, setSharedWatchlistLoading] = useState<boolean>(
+    Boolean(initialSaved.sharedCode),
+  );
+  const [sharedWatchlistError, setSharedWatchlistError] = useState<string | null>(null);
 
   const [viewMode, setViewMode] = useState<PlannerViewMode>(() =>
     readInitialPlannerView(initialView),
@@ -139,7 +147,9 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
     if (viewMode !== initialView) {
       params.set('view', viewMode);
     }
-    if (watchlistMode === 'shared' && sharedWatchlistIds.length > 0) {
+    if (watchlistMode === 'shared' && sharedWatchlistCode) {
+      params.set('s', sharedWatchlistCode);
+    } else if (watchlistMode === 'shared' && sharedWatchlistIds.length > 0) {
       params.set('saved', sharedWatchlistIds.join(','));
     } else if (watchlistMode === 'mine') {
       params.set('saved', 'mine');
@@ -150,7 +160,54 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
     if (nextUrl !== currentUrl) {
       window.history.replaceState(null, '', nextUrl);
     }
-  }, [viewMode, initialView, filterState, defaultPlannerState, watchlistMode, sharedWatchlistIds]);
+  }, [
+    viewMode,
+    initialView,
+    filterState,
+    defaultPlannerState,
+    watchlistMode,
+    sharedWatchlistIds,
+    sharedWatchlistCode,
+  ]);
+
+  useEffect(() => {
+    if (!sharedWatchlistCode) {
+      setSharedWatchlistLoading(false);
+      setSharedWatchlistError(null);
+      return;
+    }
+    let active = true;
+    setSharedWatchlistLoading(true);
+    setSharedWatchlistError(null);
+    fetchSharedWatchlistIds(sharedWatchlistCode)
+      .then((ids) => {
+        if (!active) return;
+        if (ids === null) {
+          setSharedWatchlistIds([]);
+          setSharedWatchlistError(
+            locale === 'en'
+              ? 'This shared watchlist could not be found.'
+              : 'Diese geteilte Merkliste wurde nicht gefunden.',
+          );
+        } else {
+          setSharedWatchlistIds(ids);
+        }
+        setSharedWatchlistLoading(false);
+      })
+      .catch(() => {
+        if (!active) return;
+        setSharedWatchlistIds([]);
+        setSharedWatchlistError(
+          locale === 'en'
+            ? 'Could not load the shared watchlist right now.'
+            : 'Die geteilte Merkliste konnte gerade nicht geladen werden.',
+        );
+        setSharedWatchlistLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [sharedWatchlistCode, locale]);
 
   useEffect(() => {
     let active = true;
@@ -277,6 +334,8 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
     setFilterState({ ...defaultPlannerState });
     setWatchlistMode('off');
     setSharedWatchlistIds([]);
+    setSharedWatchlistCode(null);
+    setSharedWatchlistError(null);
   }, [defaultPlannerState]);
 
   const handleToggleWatchlistMode = useCallback(() => {
@@ -284,6 +343,8 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
       const next: WatchlistViewMode = prev === 'off' ? 'mine' : 'off';
       if (next === 'off') {
         setSharedWatchlistIds([]);
+        setSharedWatchlistCode(null);
+        setSharedWatchlistError(null);
       }
       trackUmamiEvent('Merkliste: Ansicht', {
         modus: next,
@@ -313,11 +374,15 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
 
   const handleSwitchToMine = useCallback(() => {
     setSharedWatchlistIds([]);
+    setSharedWatchlistCode(null);
+    setSharedWatchlistError(null);
     setWatchlistMode('mine');
   }, []);
 
   const handleExitWatchlist = useCallback(() => {
     setSharedWatchlistIds([]);
+    setSharedWatchlistCode(null);
+    setSharedWatchlistError(null);
     setWatchlistMode('off');
   }, []);
 
@@ -526,6 +591,8 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
             events={activeWatchlist.events}
             missingCount={activeWatchlist.missingCount}
             ownSavedIdSet={watchlist.savedIdSet}
+            sharedLoading={sharedWatchlistLoading}
+            sharedError={sharedWatchlistError}
             sharePathname="/planer/"
             shareView={viewMode}
             onImportShared={handleImportShared}

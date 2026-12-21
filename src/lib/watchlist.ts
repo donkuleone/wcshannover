@@ -9,10 +9,19 @@ export type WatchlistViewMode = 'off' | 'mine' | 'shared';
 export interface ParsedSavedParam {
   mode: WatchlistViewMode;
   sharedIds: string[];
+  sharedCode?: string;
 }
 
 const MAX_EVENT_ID_LENGTH = 100;
 const MAX_WATCHLIST_ITEMS = 120;
+const WATCHLIST_SHARE_CODE_RE = /^[a-zA-Z0-9_-]{4,16}$/;
+
+/**
+ * Prüft, ob ein Kurzcode für geteilte Merklisten (`/planer/?s=<code>`) gültig formatiert ist.
+ */
+export function isValidWatchlistShareCode(raw: unknown): raw is string {
+  return typeof raw === 'string' && WATCHLIST_SHARE_CODE_RE.test(raw.trim());
+}
 
 function getSafeStorage(storage?: Storage | null): Storage | null {
   if (storage !== undefined) return storage;
@@ -128,13 +137,18 @@ export function mergeWatchlistIds(
 }
 
 /**
- * Parst den URL-Parameter `?saved=...`:
- * - nicht vorhanden / leer -> `mode: 'off'`
+ * Parst die URL-Parameter `?s=<code>` und `?saved=...`:
+ * - `?s=<code>` -> `mode: 'shared'` mit `sharedCode` (Kurzlink aus D1)
  * - `?saved=mine` -> `mode: 'mine'` (öffnet eigene lokale Merkliste)
- * - `?saved=id1,id2,...` -> `mode: 'shared'` mit den enthaltenen Event-IDs
+ * - `?saved=id1,id2,...` -> `mode: 'shared'` mit den enthaltenen Event-IDs (Legacy-Fallback)
+ * - sonst -> `mode: 'off'`
  */
 export function readSavedParamFromSearch(search: string): ParsedSavedParam {
   const params = new URLSearchParams(search || '');
+  const shortCode = (params.get('s') || '').trim();
+  if (isValidWatchlistShareCode(shortCode)) {
+    return { mode: 'shared', sharedIds: [], sharedCode: shortCode };
+  }
   const raw = (params.get('saved') || '').trim();
   if (!raw) {
     return { mode: 'off', sharedIds: [] };
@@ -147,6 +161,74 @@ export function readSavedParamFromSearch(search: string): ParsedSavedParam {
     return { mode: 'off', sharedIds: [] };
   }
   return { mode: 'shared', sharedIds };
+}
+
+/**
+ * Erzeugt eine kurze teilbare URL für eine in D1 gespeicherte Merkliste (`/planer/?s=<code>`).
+ */
+export function buildWatchlistShortShareUrl(
+  code: string,
+  options?: {
+    origin?: string;
+    pathname?: string;
+    view?: 'list' | 'timeline' | 'calendar' | 'map';
+  },
+): string {
+  const origin = (
+    options?.origin ||
+    (typeof window !== 'undefined' && window.location?.origin
+      ? window.location.origin
+      : SITE_CONFIG.canonicalUrl)
+  ).replace(/\/$/, '');
+  const pathname = options?.pathname || '/planer/';
+  const params = new URLSearchParams();
+  if (options?.view && !(pathname === '/planer/' && options.view === 'timeline')) {
+    params.set('view', options.view);
+  }
+  params.set('s', code.trim());
+  const qs = params.toString();
+  return `${origin}${pathname}${qs ? `?${qs}` : ''}`;
+}
+
+/**
+ * Legt eine geteilte Merkliste in D1 an (bzw. dedupliziert bestehende Kombinationen)
+ * und gibt den Kurzcode zurück. Bei Netzwerk-/API-Fehlern wird `null` geliefert,
+ * sodass das UI nahtlos auf den langen Fallback-Link zurückfallen kann.
+ */
+export async function createSharedWatchlistCode(ids: readonly string[]): Promise<string | null> {
+  const normalized = normalizeWatchlistIds([...ids]);
+  if (normalized.length === 0) return null;
+  try {
+    const res = await fetch('/api/watchlist', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ids: normalized }),
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { ok?: boolean; code?: string };
+    if (data?.ok && isValidWatchlistShareCode(data.code)) {
+      return data.code.trim();
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Lädt die Event-IDs einer geteilten Kurzlink-Merkliste aus D1.
+ */
+export async function fetchSharedWatchlistIds(code: string): Promise<string[] | null> {
+  if (!isValidWatchlistShareCode(code)) return null;
+  try {
+    const res = await fetch(`/api/watchlist?code=${encodeURIComponent(code.trim())}`);
+    if (!res.ok) return null;
+    const data = (await res.json()) as { ok?: boolean; ids?: unknown };
+    if (!data?.ok) return null;
+    return normalizeWatchlistIds(data.ids);
+  } catch {
+    return null;
+  }
 }
 
 /**

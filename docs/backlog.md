@@ -265,7 +265,8 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
 * **1. „Mein WCS-Jahr“ (Merkliste mit 1-Klick-Share-Link, Zero-Login):**
   * 1-Klick-Merken (`☆ Merken` → `★ Im Plan`) an jeder Event-Karte, gespeichert lokal in `localStorage`.
   * Ansicht „Mein Plan“ als Filter-Zustand des bestehenden Planers (`/planer/?saved=mine`) inkl. Überschneidungs-Check, Karte und Monatskalender.
-  * 3er-Aktionsleiste im Fokus-Modus: **(1) Instagram-Story (9:16)**, **(2) Plan-Link teilen** (`?saved=id1,id2,...`), **(3) Als `.ics` laden**.
+  * 3er-Aktionsleiste im Fokus-Modus: **(1) Instagram-Story (9:16)**, **(2) Plan-Link teilen** (Kurzlink `?s=<code>` via D1 `shared_watchlists`, Fallback `?saved=id1,id2,...`), **(3) Als `.ics` laden**.
+  * **Kurzlink-Sharing umgesetzt (21.12.2026):** `db/migrations/010_shared_watchlists.sql`, `GET/POST /api/watchlist` (Deduplizierung per `content_hash`, speichert `last_accessed_at`). Legacy-Links mit `?saved=...` bleiben kompatibel und dienen als Fallback.
   * Geteilter Plan-Link öffnet ein schmales Banner: *„Geteilter WCS-Plan (n Events) – [In meinen Plan übernehmen] · [Alle Events anzeigen]“*.
 * **2. Dynamische Live-Kalender-Abos nach eigenem Filter (`webcal://`):**
   * Button neben der Filterleiste: *„Diesen Filter als Live-Kalender abonnieren“*.
@@ -318,5 +319,8 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
 * **GitHub Pages komplett abschalten *(21.12.2026, offen)*:** Automatischer Deploy aus `.github/workflows/deploy.yml` bereits entfernt (`cb586cc`). GitHub Pages in den Repo-Settings nach 1–2 Wochen stabilem Cloudflare-Pages-Betrieb final deaktivieren.
 * **Australische WCS-Events ergänzen *(21.12.2026, offen)*:** Im Rahmen der internationalen Positionierung von `sugarpush.dance` gezielt australische WSDC-Festivals und ggf. zentrale Socials/Pro-Events recherchieren und über die Admin-API in D1 aufnehmen (inkl. Ausbau von `prompts/update_wsdc_global.txt`).
 * **Englische Übersetzungen (`event_translations`) im Blick behalten:** Regelmäßig prüfen, wie viele aktive Events in D1 noch keinen EN-Eintrag besitzen, und den Batch-Übersetzungslauf (`scripts/translate-d1.mjs` in `sync-events.yml`) konsequent mitlaufen lassen.
+* **Aufräumen geteilter persönlicher Merklisten in D1 (`shared_watchlists`) *(aufgenommen am 21.12.2026, bewusst zurückgestellt)*:**
+  * Seit Migration `010_shared_watchlists.sql` speichert `POST /api/watchlist` geteilte Merklisten dauerhaft in D1 (dedupliziert per `content_hash`, Kurzlink `/planer/?s=<code>`).
+  * Zunächst bewusst **ohne** automatisches Cleanup, um die reale Nutzung zu beobachten. Später ggf. ungenutzte/abgelaufene Listen wegräumen (z. B. über `last_accessed_at`-TTL oder sobald alle enthaltenen Events vergangen/archiviert sind).
 * **Monitoring & Caching für `sugarpush.dance`:** In den wöchentlichen Stats-Reports (`weekly-stats-report.yml`) und `sync_runs` beobachten, ob Fehlerquoten oder Antwortzeiten bei `GET /api/events` steigen; bei Bedarf gezieltes Edge-Caching vorschalten.
 * **`docs/todo.md` als Single Source of Truth:** Sobald einer dieser Punkte konkret zur manuellen Abarbeitung ansteht, dort unter `## Offen` eintragen.

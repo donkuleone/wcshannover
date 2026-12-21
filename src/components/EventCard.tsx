@@ -98,6 +98,7 @@ function CompactDescription({
   const paragraphRef = useRef<HTMLParagraphElement>(null);
   const membershipSources = parseMembershipSources(mitgliedschaftQuelle, locale);
   const trainers = parseTrainerList(trainer);
+  void trainers;
   const locationTags = parseLocationDetails(locationDetails).map((tag) =>
     translateLocationDetailTag(tag, locale),
   );
@@ -107,7 +108,6 @@ function CompactDescription({
   const hasEnrichmentInfo =
     Boolean(hero) ||
     Boolean(highlightText) ||
-    trainers.length > 0 ||
     Boolean(translatedAnmeldungModus) ||
     locationTags.length > 0 ||
     Boolean(videoLink) ||
@@ -199,37 +199,6 @@ function CompactDescription({
                 {t('card.highlight', locale)}{' '}
               </span>
               <span>{highlightText}</span>
-            </div>
-          )}
-          {trainers.length > 0 && (
-            <div class="flex flex-wrap items-center gap-1" data-event-trainers="true">
-              <span class="font-bold text-wcsNavy-900 dark:text-white mr-0.5">
-                {wsdcFlag === 'ja' || proFlag === 'ja'
-                  ? t('card.pros', locale)
-                  : t('card.trainers', locale)}
-              </span>
-              {trainers.map((name) => {
-                const proSlug = buildProSlug(name);
-                const proUrl = getProRadarUrl(proSlug, locale);
-                const isExternal = proUrl.startsWith('http');
-                return (
-                  <a
-                    key={name}
-                    href={proUrl}
-                    target={isExternal ? '_blank' : undefined}
-                    rel={isExternal ? 'noopener noreferrer' : undefined}
-                    title={
-                      locale === 'en'
-                        ? `All upcoming events with ${name} in Pro Radar`
-                        : `Alle kommenden Termine mit ${name} im Pro-Radar`
-                    }
-                    onClick={() => trackUmamiEvent('Pro-Radar (EventCard)', { trainer: name })}
-                    class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 font-semibold text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
-                  >
-                    {name} <span aria-hidden="true">{isExternal ? '↗' : '→'}</span>
-                  </a>
-                );
-              })}
             </div>
           )}
           {translatedAnmeldungModus && (
@@ -732,12 +701,49 @@ export function EventCard({
           </p>
         )}
 
+        {(() => {
+          const cardTrainers = parseTrainerList(event.trainer);
+          if (cardTrainers.length === 0) return null;
+          return (
+            <div
+              class="flex flex-wrap items-center gap-1 pt-0.5 text-[11px] sm:text-xs"
+              data-event-trainers="true"
+            >
+              <span class="font-bold text-wcsNavy-900 dark:text-white mr-0.5">
+                {wsdcFlag === 'ja' || proFlag === 'ja'
+                  ? t('card.pros', locale)
+                  : t('card.trainers', locale)}
+              </span>
+              {cardTrainers.map((name) => {
+                const proUrl = getProRadarUrl(buildProSlug(name), locale);
+                const isExternal = proUrl.startsWith('http');
+                return (
+                  <a
+                    key={name}
+                    href={proUrl}
+                    target={isExternal ? '_blank' : undefined}
+                    rel={isExternal ? 'noopener noreferrer' : undefined}
+                    title={
+                      locale === 'en'
+                        ? `All upcoming events with ${name} in Pro Radar`
+                        : `Alle kommenden Termine mit ${name} im Pro-Radar`
+                    }
+                    onClick={() => trackUmamiEvent('Pro-Radar (EventCard)', { trainer: name })}
+                    class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 font-semibold text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
+                  >
+                    {name} <span aria-hidden="true">{isExternal ? '↗' : '→'}</span>
+                  </a>
+                );
+              })}
+            </div>
+          );
+        })()}
+
         {(event.beschreibung ||
           parentEvent ||
           childEvents.length > 0 ||
           event.mitgliedschaft ||
           event.mitgliedschaftQuelle ||
-          event.trainer ||
           event.anmeldungModus ||
           event.locationDetails ||
           event.videoUrl ||

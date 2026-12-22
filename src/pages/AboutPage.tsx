@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { Footer } from '../components/Footer';
 import { Header } from '../components/Header';
 import { BpmModal } from '../components/BpmModal';
+import { ContactModal } from '../components/ContactModal.tsx';
 import { SubmitEventModal } from '../components/SubmitEventModal';
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
 import { getCurrentLocale, getLocalizedRoute } from '../lib/i18n.ts';
@@ -147,6 +148,8 @@ export function AboutPage() {
   const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
   const [submitModalOpen, setSubmitModalOpen] = useState(false);
   const [bpmModalOpen, setBpmModalOpen] = useState(false);
+  const [contactModalOpen, setContactModalOpen] = useState(false);
+  const [contactSubject, setContactSubject] = useState('');
 
   useEffect(() => {
     applyTheme(theme, true);
@@ -154,11 +157,16 @@ export function AboutPage() {
 
   const toggleTheme = () => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
 
+  const openContactModal = (subject: string, position: 'Hero' | 'Footer') => {
+    setContactSubject(subject);
+    setContactModalOpen(true);
+    trackUmamiEvent('About: Kontaktformular öffnen', { locale, position });
+  };
+
   const dancersItems = isDe ? DANCERS_ITEMS_DE : DANCERS_ITEMS_EN;
   const organizerItems = isDe ? ORGANIZER_ITEMS_DE : ORGANIZER_ITEMS_EN;
   const principles = isDe ? PRINCIPLES_DE : PRINCIPLES_EN;
   const submitHref = getLocalizedRoute('melden', locale);
-  const contactHref = `${getLocalizedRoute('home', locale)}#contact-form`;
 
   return (
     <div class="min-h-screen flex flex-col bg-wcsNavy-100 text-wcsNavy-800 dark:bg-wcsNavy-900 dark:text-slate-100">
@@ -211,10 +219,15 @@ export function AboutPage() {
           </p>
 
           <div class="pt-2 flex flex-wrap justify-center gap-3">
-            <a
-              href={contactHref}
-              onClick={() => trackUmamiEvent('About: Kontaktformular', { locale, position: 'Hero' })}
-              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-wcsPink-600 hover:bg-wcsPink-700 dark:bg-wcsPink-500 dark:hover:bg-wcsPink-400 text-white dark:text-wcsNavy-950 shadow-sm transition-colors"
+            <button
+              type="button"
+              onClick={() =>
+                openContactModal(
+                  isDe ? 'Event-Anfrage / Zusammenarbeit' : 'Event inquiry / Collaboration',
+                  'Hero',
+                )
+              }
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-wcsPink-600 hover:bg-wcsPink-700 dark:bg-wcsPink-500 dark:hover:bg-wcsPink-400 text-white dark:text-wcsNavy-950 shadow-sm transition-colors cursor-pointer"
             >
               <svg
                 class="w-4 h-4 shrink-0"
@@ -228,7 +241,7 @@ export function AboutPage() {
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 7l9 6 9-6" />
               </svg>
               {isDe ? 'Event-Team? Direkt schreiben' : 'Event organizer? Get in touch'}
-            </a>
+            </button>
             <a
               href={submitHref}
               onClick={() => trackUmamiEvent('About: Änderung melden', { locale })}
@@ -423,23 +436,37 @@ export function AboutPage() {
         </section>
 
         {/* Ruhiger Kontakt-Abschluss */}
-        <section class="text-center space-y-2 pb-2">
+        <section class="text-center space-y-3 pb-2">
           <p class="text-sm font-semibold text-wcsNavy-800 dark:text-slate-200">
             {isDe ? 'Fragen, Event-Hinweis oder einfach Feedback?' : 'Questions, event tip, or feedback?'}
           </p>
-          <p class="text-sm text-wcsNavy-500 dark:text-slate-400">
-            {isDe ? 'Nutze einfach das ' : 'Just use our '}
-            <a
-              href={contactHref}
-              onClick={() => trackUmamiEvent('About: Kontaktformular', { locale, position: 'Footer' })}
-              class="font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
+          <div class="flex flex-wrap justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => openContactModal('', 'Footer')}
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-wcsPink-600 hover:bg-wcsPink-700 dark:bg-wcsPink-500 dark:hover:bg-wcsPink-400 text-white dark:text-wcsNavy-950 shadow-sm transition-colors cursor-pointer"
             >
-              {isDe ? 'Kontaktformular' : 'contact form'}
+              <svg
+                class="w-4 h-4 shrink-0"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 7l9 6 9-6" />
+              </svg>
+              {isDe ? 'Kontaktformular öffnen' : 'Open contact form'}
+            </button>
+            <a
+              href={submitHref}
+              onClick={() => trackUmamiEvent('About: Änderung melden', { locale, position: 'Footer' })}
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-700 text-wcsNavy-800 dark:text-slate-100 border border-wcsNavy-200 dark:border-slate-700 transition-colors"
+            >
+              {isDe ? 'Änderung / Event melden' : 'Report update or event'}
             </a>
-            {isDe
-              ? ' oder „Änderung melden“ direkt auf der jeweiligen Event-Seite.'
-              : ' or “Report change” on any event page.'}
-          </p>
+          </div>
         </section>
       </main>
 
@@ -452,6 +479,12 @@ export function AboutPage() {
       <BpmModal
         open={bpmModalOpen}
         onClose={() => setBpmModalOpen(false)}
+      />
+      <ContactModal
+        open={contactModalOpen}
+        onClose={() => setContactModalOpen(false)}
+        initialSubject={contactSubject}
+        trackingContext="About-Modal"
       />
     </div>
   );

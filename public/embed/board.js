@@ -139,6 +139,12 @@
     return DEFAULT_API_BASE + '/';
   }
 
+  function replyUrl(rawEventUrl, postId) {
+    var base = safeUrl(rawEventUrl).split('#')[0];
+    if (!postId) return safeUrl(rawEventUrl);
+    return base + '#board-reply=' + encodeURIComponent(String(postId));
+  }
+
   function readConfig(el) {
     function attr(name) {
       return el.getAttribute(name) || el.getAttribute('data-' + name) || '';
@@ -297,7 +303,7 @@
                 (p.note ? '<p class="sp-note">' + esc(p.note) + '</p>' : '') +
                 '</div>' +
                 '<a class="sp-btn" href="' +
-                eventUrl +
+                esc(replyUrl(cfg.eventUrl, p.id)) +
                 '" target="_blank" rel="noopener noreferrer">' +
                 (isEn ? 'Message ↗' : 'Nachricht ↗') +
                 '</a>' +

@@ -106,6 +106,10 @@ export const BOARD_INLINE_CSS = `
   justify-content: space-between;
   gap: 0.75rem;
 }
+.board-entry-highlight {
+  border-color: var(--accent, #0d9488);
+  box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.22);
+}
 .board-entry-body { flex: 1 1 220px; min-width: 0; }
 .board-badge {
   display: inline-flex;
@@ -498,6 +502,8 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
     var activeFilter = 'all';
     var activeType = 'ticket';
     var showAllPosts = false;
+    var pendingReplyPostId = '';
+    var highlightedPostId = '';
     var PREVIEW_LIMIT = 3;
     var posts = [];
 
@@ -631,7 +637,8 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         if (p.price) metaParts.push((isEn ? 'Price: ' : 'Preis: ') + escHtml(p.price));
         if (p.level) metaParts.push('Level: ' + escHtml(p.level));
         var badgeCls = p.ticketKind === 'couple_part' ? 'board-badge board-badge-couple' : 'board-badge';
-        return '<div class="board-entry">' +
+        var entryCls = p.id === highlightedPostId ? 'board-entry board-entry-highlight' : 'board-entry';
+        return '<div class="' + entryCls + '" data-board-post-id="' + escHtml(p.id) + '">' +
           '<div class="board-entry-body">' +
           '<span class="' + badgeCls + '">' + escHtml(badgeLabel(p)) + '</span>' +
           '<div class="board-entry-meta">' + metaParts.join(' · ') + '</div>' +
@@ -704,6 +711,56 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
       topBadge.hidden = false;
     }
 
+    function applyPendingReply() {
+      if (!pendingReplyPostId) return;
+      var targetId = pendingReplyPostId;
+      pendingReplyPostId = '';
+      var target = null;
+      for (var i = 0; i < posts.length; i++) {
+        if (posts[i] && posts[i].id === targetId) {
+          target = posts[i];
+          break;
+        }
+      }
+      if (!target) {
+        root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setBanner(
+          isEn
+            ? 'This post is no longer active.'
+            : 'Dieser Eintrag ist nicht mehr aktiv.',
+          false
+        );
+        return;
+      }
+      highlightedPostId = target.id;
+      var visibleIdx = -1;
+      var currentFiltered = posts.filter(function (p) { return activeFilter === 'all' || p.boardType === activeFilter; });
+      for (var j = 0; j < currentFiltered.length; j++) {
+        if (currentFiltered[j] && currentFiltered[j].id === target.id) {
+          visibleIdx = j;
+          break;
+        }
+      }
+      if (visibleIdx === -1) {
+        activeFilter = 'all';
+        visibleIdx = posts.indexOf(target);
+      }
+      if (visibleIdx >= PREVIEW_LIMIT) {
+        showAllPosts = true;
+      }
+      renderBoard();
+      var entryEl = null;
+      bodyEl.querySelectorAll('[data-board-post-id]').forEach(function (el) {
+        if (el.getAttribute('data-board-post-id') === target.id) entryEl = el;
+      });
+      if (entryEl) {
+        entryEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      openMsg(target);
+    }
+
     function loadPosts() {
       fetch('/api/board?eventId=' + encodeURIComponent(eventId), { headers: { Accept: 'application/json' } })
         .then(function (r) { return r.ok ? r.json() : null; })
@@ -711,6 +768,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
           posts = (data && data.ok && Array.isArray(data.posts)) ? data.posts : [];
           updateTopBadge();
           renderBoard();
+          applyPendingReply();
         })
         .catch(function () {});
     }
@@ -724,6 +782,17 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
 
     function handleHashActions() {
       var hash = window.location.hash || '';
+      var replyMatch = hash.match(/board-reply=([^&]+)/);
+      if (replyMatch) {
+        try {
+          pendingReplyPostId = decodeURIComponent(replyMatch[1]);
+        } catch (e) {
+          pendingReplyPostId = replyMatch[1];
+        }
+        if (history.replaceState) history.replaceState(null, '', window.location.pathname + '#board');
+        return;
+      }
+
       var confirmMatch = hash.match(/board-confirm=([^&]+)/);
       if (confirmMatch) {
         var tok = decodeURIComponent(confirmMatch[1]);

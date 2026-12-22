@@ -5,7 +5,7 @@ import { BpmModal } from '../components/BpmModal';
 import { ContactModal } from '../components/ContactModal.tsx';
 import { SubmitEventModal } from '../components/SubmitEventModal';
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
-import { getCurrentLocale } from '../lib/i18n.ts';
+import { getCurrentLocale, getLocalizedRoute } from '../lib/i18n.ts';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 
 interface Item {
@@ -68,6 +68,10 @@ const ORGANIZER_ITEMS_DE: readonly Item[] = [
     title: 'Schnell aktuell gehalten',
     text: 'Änderungen lassen sich direkt auf der Event-Seite melden oder per kurzem Kontakt abstimmen.',
   },
+  {
+    title: 'Einfach auf eurer Website einbinden',
+    text: 'Verlinkt direkt auf eure Pinnwand (#board) oder bettet sie per Web Component bzw. DIV + JS-Loader auf eurer eigenen Seite ein.',
+  },
 ];
 
 const ORGANIZER_ITEMS_EN: readonly Item[] = [
@@ -86,6 +90,10 @@ const ORGANIZER_ITEMS_EN: readonly Item[] = [
   {
     title: 'Easy to keep accurate',
     text: 'Updates can be reported right on the event page or coordinated quickly via email.',
+  },
+  {
+    title: 'Easy to integrate on your website',
+    text: 'Link straight to your board (#board) or embed it inline with our Web Component or DIV + JS loader.',
   },
 ];
 
@@ -353,6 +361,16 @@ export function AboutPage() {
                   </li>
                 ))}
               </ul>
+              <div class="pt-2 border-t border-wcsNavy-200/70 dark:border-slate-700/70">
+                <a
+                  href={getLocalizedRoute('forOrganizers', locale)}
+                  class="inline-flex items-center gap-1.5 text-sm font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
+                >
+                  {isDe
+                    ? 'Integrations-Guide: Deep-Link & Embed-Code →'
+                    : 'Integration guide: deep link & embed code →'}
+                </a>
+              </div>
             </div>
           </div>
         </section>

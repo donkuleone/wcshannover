@@ -496,6 +496,12 @@ function applyBrandHtmlTransform(): Plugin {
         { deOld: '/melden/', enOld: '/en/submit/', deNew: '/de/melden/', enNew: '/submit/' },
         { deOld: '/netzwerk/', enOld: '/en/network/', deNew: '/de/netzwerk/', enNew: '/network/' },
         { deOld: '/about/', enOld: '/en/about/', deNew: '/de/about/', enNew: '/about/' },
+        {
+          deOld: '/for-organizers/',
+          enOld: '/en/for-organizers/',
+          deNew: '/de/for-organizers/',
+          enNew: '/for-organizers/',
+        },
       ];
       for (const mapping of sugarPushRouteMap) {
         const deOldUrl = `https://sugarpush.dance${mapping.deOld}`;
@@ -709,6 +715,12 @@ function relocateSugarPushLocaleRoutes(outDir: string): void {
       enFrom: 'en/about/index.html',
       enTo: 'about/index.html',
     },
+    {
+      deFrom: 'for-organizers/index.html',
+      deTo: 'de/for-organizers/index.html',
+      enFrom: 'en/for-organizers/index.html',
+      enTo: 'for-organizers/index.html',
+    },
   ];
 
   // Zuerst alle DE-Dateien nach /de/ kopieren (damit index.html / wsdc/index.html / bpm/index.html / events/index.html nicht überschrieben werden)
@@ -786,6 +798,13 @@ function copyBrandAssets(): Plugin {
         const veranstalterDir = path.join(OUT_DIR, 'veranstalter');
         if (fs.existsSync(veranstalterDir)) {
           fs.rmSync(veranstalterDir, { recursive: true, force: true });
+        }
+      } else {
+        for (const spOnlyDir of ['for-organizers', path.join('en', 'for-organizers')]) {
+          const p = path.join(OUT_DIR, spOnlyDir);
+          if (fs.existsSync(p)) {
+            fs.rmSync(p, { recursive: true, force: true });
+          }
         }
       }
     },
@@ -1474,6 +1493,7 @@ export default defineConfig({
         veranstalter: path.resolve(process.cwd(), 'veranstalter/index.html'),
         netzwerk: path.resolve(process.cwd(), 'netzwerk/index.html'),
         about: path.resolve(process.cwd(), 'about/index.html'),
+        forOrganizers: path.resolve(process.cwd(), 'for-organizers/index.html'),
         admin: path.resolve(process.cwd(), 'admin/index.html'),
         enMain: path.resolve(process.cwd(), 'en/index.html'),
         enPlaner: path.resolve(process.cwd(), 'en/planner/index.html'),
@@ -1486,6 +1506,7 @@ export default defineConfig({
         enPros: path.resolve(process.cwd(), 'en/pros/index.html'),
         enNetzwerk: path.resolve(process.cwd(), 'en/network/index.html'),
         enAbout: path.resolve(process.cwd(), 'en/about/index.html'),
+        enForOrganizers: path.resolve(process.cwd(), 'en/for-organizers/index.html'),
       },
     },
   },

@@ -21,6 +21,7 @@ export type RouteKey =
   | 'veranstalter'
   | 'netzwerk'
   | 'about'
+  | 'forOrganizers'
   | 'stats';
 
 export interface RouteMapping {
@@ -69,6 +70,7 @@ const ROUTE_MAPPINGS_SUGARPUSH: readonly RouteMapping[] = [
   { key: 'veranstalter', de: '/veranstalter/', en: null, changefreq: 'weekly', priority: '0.85' },
   { key: 'netzwerk', de: '/de/netzwerk/', en: '/network/', changefreq: 'monthly', priority: '0.7' },
   { key: 'about', de: '/de/about/', en: '/about/', changefreq: 'monthly', priority: '0.7' },
+  { key: 'forOrganizers', de: '/de/for-organizers/', en: '/for-organizers/', changefreq: 'monthly', priority: '0.7' },
   { key: 'stats', de: '/stats/', en: null, changefreq: 'weekly', priority: '0.5' },
 ] as const;
 

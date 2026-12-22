@@ -130,15 +130,23 @@ export function Footer({ isSubpage = false }: FooterProps) {
             )}
           </div>
         ) : (
-          <div class="pt-3 border-t border-wcsNavy-200/50 dark:border-slate-800/60 text-center sm:text-left text-[11px] text-wcsNavy-500 dark:text-slate-400">
-            Built in Hannover · {locale === 'en' ? 'Local scene:' : 'Regionalszene:'}{' '}
+          <div class="pt-3 border-t border-wcsNavy-200/50 dark:border-slate-800/60 flex flex-wrap items-center justify-center sm:justify-between gap-2 text-[11px] text-wcsNavy-500 dark:text-slate-400">
+            <div>
+              Built in Hannover · {locale === 'en' ? 'Local scene:' : 'Regionalszene:'}{' '}
+              <a
+                href="https://www.wcs-hannover.de/"
+                target="_blank"
+                rel="noopener"
+                class="font-semibold text-wcsNavy-700 dark:text-slate-200 hover:text-wcsPink-500 transition-colors underline decoration-wcsNavy-300 dark:decoration-slate-600 underline-offset-2"
+              >
+                wcs-hannover.de ↗
+              </a>
+            </div>
             <a
-              href="https://www.wcs-hannover.de/"
-              target="_blank"
-              rel="noopener"
+              href={getLocalizedRoute('forOrganizers', locale)}
               class="font-semibold text-wcsNavy-700 dark:text-slate-200 hover:text-wcsPink-500 transition-colors underline decoration-wcsNavy-300 dark:decoration-slate-600 underline-offset-2"
             >
-              wcs-hannover.de ↗
+              {locale === 'en' ? 'For organizers (Embed & Deep Link)' : 'Für Veranstalter (Embed & Deep-Link)'}
             </a>
           </div>
         )}

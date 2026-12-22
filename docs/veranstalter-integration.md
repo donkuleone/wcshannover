@@ -75,6 +75,10 @@ Neben dem klassischen `<iframe>` gibt es deutlich elegantere, moderne Embed-Wege
   ```
   * Beide Varianten nutzen **Shadow DOM** (CSS-isoliert, keine Konflikte mit WordPress/Webflow), unterstützen `lang` (`de|en`), `theme` (`auto|light|dark`), `limit` und `show-disclaimer`.
 * **C. `<iframe>` *(optionaler Fallback für restriktive Baukästen)*:** Für Systeme (z. B. manche Wix-/Jimdo-Tarife), die fremdes JavaScript blockieren, aber `<iframe>` erlauben.
+* **Öffentliche Integrations-Doku (DE/EN, nur `sugarpush.dance`, inkl. Snippet-Generator & Copy-Buttons):**
+  * EN: `https://sugarpush.dance/for-organizers/`
+  * DE: `https://sugarpush.dance/de/for-organizers/`
+  * Verlinkt im Sugar-Push-Footer und im Veranstalter-Abschnitt von `https://sugarpush.dance/about/`.
 * **Unverlinkte Mock-Testseiten (`noindex, nofollow`, D-TOWNSWING 2027):**
   * Web Component: `https://sugarpush.dance/embed/demo-dtownswing-webcomponent.html`
   * DIV + JS-Loader: `https://sugarpush.dance/embed/demo-dtownswing-loader.html`

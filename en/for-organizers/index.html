@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>For Organizers – Link or Embed the Waitlist &amp; Tickets Board | sugarpush.dance</title>
+    <meta name="description" content="Integrate the free sugarpush.dance Waitlist &amp; Tickets Board on your event website – via deep link, Web Component, or DIV + JS loader. 100% control stays with you." />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://sugarpush.dance/for-organizers/" />
+    <link rel="alternate" hreflang="en" href="https://sugarpush.dance/for-organizers/" />
+    <link rel="alternate" hreflang="de" href="https://sugarpush.dance/de/for-organizers/" />
+    <link rel="alternate" hreflang="x-default" href="https://sugarpush.dance/for-organizers/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:site_name" content="Sugar Push" />
+    <meta property="og:title" content="For Organizers – Link or Embed the Board | sugarpush.dance" />
+    <meta property="og:description" content="Three simple options for your event website: deep link (#board), Web Component, or DIV + JS loader. Free, no fees, no account required." />
+    <meta property="og:url" content="https://sugarpush.dance/for-organizers/" />
+    <meta property="og:image" content="https://sugarpush.dance/og/about.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:alt" content="For Organizers – sugarpush.dance" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="For Organizers – Link or Embed the Board | sugarpush.dance" />
+    <meta name="twitter:description" content="Three simple options for your event website: deep link (#board), Web Component, or DIV + JS loader. Free, no fees, no account required." />
+    <meta name="twitter:image" content="https://sugarpush.dance/og/about.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('wcs-theme');
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (saved === 'dark' || (!saved && prefersDark)) {
+                    document.documentElement.classList.add('dark');
+                }
+            } catch (err) {}
+        })();
+    </script>
+</head>
+<body class="bg-wcsNavy-100 text-wcsNavy-800 dark:bg-wcsNavy-900 dark:text-slate-100 antialiased selection:bg-wcsPink-500 selection:text-white transition-colors duration-200">
+    <div id="app">
+        <main><h1>For Organizers – Integrate the Waitlist &amp; Tickets Board</h1><p>Link directly to #board or embed the read-only board on your event website using a Web Component or DIV + JS loader. Free, no fees, no account required.</p><p><a href="/">Home</a></p></main>
+    </div>
+    <script type="module" src="/src/for-organizers-main.tsx"></script>
+</body>
+</html>

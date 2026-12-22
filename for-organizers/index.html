@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="de" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Für Veranstalter:innen – Wartelisten- &amp; Ticket-Pinnwand einbinden | sugarpush.dance</title>
+    <meta name="description" content="Binde die kostenlose Wartelisten- &amp; Ticket-Pinnwand von sugarpush.dance auf deiner Event-Website ein – per Deep-Link, Web Component oder DIV + JS-Loader. 100 % Hoheit bleibt bei euch." />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://sugarpush.dance/de/for-organizers/" />
+    <link rel="alternate" hreflang="de" href="https://sugarpush.dance/de/for-organizers/" />
+    <link rel="alternate" hreflang="en" href="https://sugarpush.dance/for-organizers/" />
+    <link rel="alternate" hreflang="x-default" href="https://sugarpush.dance/for-organizers/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:site_name" content="Sugar Push" />
+    <meta property="og:title" content="Für Veranstalter:innen – Pinnwand verlinken oder einbetten | sugarpush.dance" />
+    <meta property="og:description" content="Drei einfache Wege für eure Event-Website: Deep-Link (#board), Web Component oder DIV + JS-Loader. Kostenlos, ohne Gebühren, ohne Account-Zwang." />
+    <meta property="og:url" content="https://sugarpush.dance/de/for-organizers/" />
+    <meta property="og:image" content="https://sugarpush.dance/og/about.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:alt" content="Für Veranstalter:innen – sugarpush.dance" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Für Veranstalter:innen – Pinnwand verlinken oder einbetten | sugarpush.dance" />
+    <meta name="twitter:description" content="Drei einfache Wege für eure Event-Website: Deep-Link (#board), Web Component oder DIV + JS-Loader. Kostenlos, ohne Gebühren, ohne Account-Zwang." />
+    <meta name="twitter:image" content="https://sugarpush.dance/og/about.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('wcs-theme');
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (saved === 'dark' || (!saved && prefersDark)) {
+                    document.documentElement.classList.add('dark');
+                }
+            } catch (err) {}
+        })();
+    </script>
+</head>
+<body class="bg-wcsNavy-100 text-wcsNavy-800 dark:bg-wcsNavy-900 dark:text-slate-100 antialiased selection:bg-wcsPink-500 selection:text-white transition-colors duration-200">
+    <div id="app">
+        <main><h1>Für Veranstalter:innen – Wartelisten- &amp; Ticket-Pinnwand integrieren</h1><p>Verlinke direkt auf #board oder bette die Read-Only-Pinnwand per Web Component oder DIV + JS-Loader auf deiner Event-Website ein. Kostenlos, ohne Gebühren, ohne Account-Zwang.</p><p><a href="/de/">Zur Startseite</a></p></main>
+    </div>
+    <script type="module" src="/src/for-organizers-main.tsx"></script>
+</body>
+</html>

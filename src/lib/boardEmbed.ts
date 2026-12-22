@@ -34,6 +34,7 @@ export const BOARD_INLINE_CSS = `
 .badge-board:hover { opacity: 0.85; }
 .badge-board[hidden] { display: none; }
 .board-section {
+  scroll-margin-top: 5rem;
   margin: 0 0 1.25rem;
   padding: 1rem 1.1rem;
   border-radius: 1rem;
@@ -721,6 +722,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
       var confirmMatch = hash.match(/board-confirm=([^&]+)/);
       if (confirmMatch) {
         var tok = decodeURIComponent(confirmMatch[1]);
+        root.scrollIntoView({ behavior: 'smooth', block: 'start' });
         setBanner(isEn ? 'Confirming your post…' : 'Eintrag wird bestätigt…', false);
         fetch('/api/board-action', {
           method: 'POST',
@@ -742,6 +744,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
       var manageMatch = hash.match(/board-manage=([^&]+)/);
       if (manageMatch) {
         var mtok = decodeURIComponent(manageMatch[1]);
+        root.scrollIntoView({ behavior: 'smooth', block: 'start' });
         setBanner(
           '<strong>' + (isEn ? 'Manage your board post' : 'Deinen Pinnwand-Eintrag verwalten') + '</strong>' +
           '<div class="board-manage-actions">' +

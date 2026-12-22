@@ -47,6 +47,7 @@ Der einfachste und stärkste Weg. Veranstalter verlinken direkt auf den Anker `#
 Die öffentliche API `GET https://sugarpush.dance/api/board?eventId=<id>` liefert bereits die aktiven Einträge als JSON. Daraus lässt sich mit ~15 Zeilen HTML/JS ein dezenter Button/Chip für die Veranstalter-Website bauen:
 * Zeigt z. B. *„2 Tickets · 1 Partner auf sugarpush.dance ↗“* und versteckt sich automatisch bei 0 Einträgen (kein leeres Regal).
 * **Umsetzungszeitpunkt:** Sobald der erste Veranstalter konkret nach einer Einbindung fragt.
+* **Idee „Solo-Leader-Nudge“ (`mode="nudge"`, 22.12.2026):** Dieselbe Logik wie auf unserer eigenen Event-Detailseite (1-zeiliger Hinweis *„X Follower suchen gerade einen Leader zum gemeinsamen Anmelden“*, versteckt sich automatisch bei `0` offenen Gesuchen) als schlanke Variante direkt neben dem Anmelde-Button des Veranstalters — holt Solo-Leader ab, die gar nicht über `sugarpush.dance` auf das Event stoßen.
 
 ### Option 4 – Einbettbares Board-Widget: Web Component, JS-Snippet oder `<iframe>` *(Read-Only-MVP umgesetzt)*
 Neben dem klassischen `<iframe>` gibt es deutlich elegantere, moderne Embed-Wege – alle nutzen dieselbe öffentliche Read-Only-API (`GET /api/board?eventId=<id>`, seit 22.12.2026 mit `Access-Control-Allow-Origin: *` **nur für `GET`**; `POST` bleibt strikt auf unsere eigenen Origins beschränkt). Interaktive Aktionen (*„Eintrag erstellen“*, *„Nachricht“*, *„Alle Einträge“*) führen direkt auf die Event-Seite auf `sugarpush.dance`.

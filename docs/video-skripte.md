@@ -39,6 +39,9 @@ Lebendes Dokument für **alle Video-Skripte, Besprechungen, Motivationen, Sprech
 | 1 | Plattform-Teaser („Kurz-Tour“) | `wcs-hannover.de` | DE (Gemini TTS + Musik) + EN-UT | **v2 live (R2, `-56 %` Größe, 21.12.2026)** | `videos/r2-upload/wcs-hannover-teaser-v2.{mp4,webp,en.vtt}` (`5,11 MB` statt `11,64 MB`) |
 | 2 | Flyer-Upload & Mehrsprachigkeit | `wcs-hannover.de` | DE | Erstellt | `videos/wcs-hannover-flyer-und-mehrsprachigkeit.mp4` |
 | 3 | **WhatsApp-Text teilen & Favoriten-Bonus** | `wcs-hannover.de` | DE (Gemini TTS + Musik) + EN-UT | **Final v4 erstellt & visuell geprüft (21.12.2026)** | `videos/wcs-hannover-whatsapp-und-favoriten.{mp4,webp,en.vtt}` + `-thumbnail.png` |
+| 4 | **Smart-Upload Reel / Short (30–45 s)** | `sugarpush.dance` | DE (später EN) | **Skript-Entwurf (22.12.2026, Gate: Phase 1)** | Siehe [`docs/sugarpush-kommunikation.md`](./sugarpush-kommunikation.md) §3b |
+| 5 | **Haltungs-Teaser „Learn global, Share local“ (45–50 s)** | `wcs-hannover.de` | DE | **Skript-Entwurf (22.12.2026)** | Siehe unten & [`docs/sugarpush-kommunikation.md`](./sugarpush-kommunikation.md) §3c |
+| 6 | **Haltungs-Teaser „You are West Coast Swing.“ (45–55 s)** | `sugarpush.dance` | EN (primär) + DE | **Skript-Entwurf (22.12.2026)** | Siehe unten & [`docs/sugarpush-kommunikation.md`](./sugarpush-kommunikation.md) §3c |
 
 ---
 
@@ -95,3 +98,43 @@ Lebendes Dokument für **alle Video-Skripte, Besprechungen, Motivationen, Sprech
 * [ ] Hinweis beim Dreh: Die **tatsächliche** angezeigte Trefferzahl für Bielefeld live ablesen und ggf. exakt im Sprechertext übernehmen.
 * [ ] Länge (ca. 78–86 Sek.) und Tonfall final abnicken.
 * [ ] Explizites Go zur Video-, Untertitel- und Vorschaubild-Erstellung.
+
+---
+
+## Skript-Entwürfe #4–#6 (eingearbeitet am 22.12.2026)
+
+Übernommen aus dem Google Doc [`sugarpush.dance – Kommunikations- & Textvorlagen`](https://docs.google.com/document/d/1gAMAIv1Lxg3xja92y1N9CkfeZBiivtobCRqqKYGW32c/edit?usp=drivesdk); vollständiger Kontext (Claim, Gates, Tonalität, Textvorlagen) in [`docs/sugarpush-kommunikation.md`](./sugarpush-kommunikation.md).
+
+### Skript #4: Screenrecording-Reel / YouTube-Short („Smart-Upload“, 30–45 s)
+
+* **Brand:** `sugarpush.dance` · **Gate:** Ticketbörse + Smart-Upload live (Stufe 2/3)
+* **Einsatz:** Einmaliges Demo-Video (Handy-Screenrecording + ruhiges Voiceover oder Text-Overlays).
+* **0–5 Sek. (Hook):** „Du kannst kurzfristig nicht zum WCS-Event und willst dein Ticket weitergeben – hast aber keine Lust, alles in fünf Gruppen abzutippen?“
+* **5–20 Sek. (Screenrecording):** Auf `sugarpush.dance` „Ticket abgeben“ tippen → Demo-Screenshot einer Bestätigungs-Mail wählen → automatisches Vorbefüllen zeigen (Event, Pass-Typ, Rolle, Originalpreis).
+* **20–30 Sek. (Vertrauen & Datenschutz):** „Wichtig: Der Screenshot wird nur kurz ausgelesen und sofort wieder gelöscht – dein QR-Code und deine Daten werden nie gespeichert. Und weitergegeben wird maximal zum Originalpreis.“
+* **30–40 Sek. (CTA):** „Sobald jemand den Ticket-Alarm für genau das Event anhat, bekommt die Person direkt Bescheid. Kostenlos, von Tänzern für Tänzer – Link in der Bio / Beschreibung: sugarpush.dance.“
+
+### Skript #5: Haltungs- & Leitbild-Teaser `wcs-hannover.de` (DE, 42–50 s)
+
+* **Brand:** Rein `wcs-hannover.de` · **Kernbotschaft:** „Learn global, Share local“
+* **Einsatz:** Start-/Info-Bereich auf `wcs-hannover.de`, lokale Hannover-WhatsApp-Gruppen, Kurse/Socials.
+* **Produktionshinweis:** Authentische Social-Dance-Kurzclips (Einverständnis bzw. neutrale Ausschnitte beachten), entspannter WCS-Track (< 100 BPM), ruhiges Voiceover/Text-Overlays, ca. 5 Sek. ruhige Website-Einblendung am Ende.
+* **0–10 Sek.:** *Bild:* Workshop-/Event-Atmosphäre oder lebendiger Social Dance. *Text:* „Große Events, internationale Workshops, neue Impulse von Pros aus der ganzen Welt – genau diese Vielfalt macht West Coast Swing so faszinierend.“
+* **10–25 Sek.:** *Bild:* Echter, warmer lokaler Social-Dance-Moment (unterschiedliche Level, entspanntes Miteinander). *Text:* „Aber am Ende ist West Coast Swing vor allem eins: ein Social Dance. Und die schönsten Abende passieren nicht nur auf großen Bühnen – sondern direkt vor unserer eigenen Haustür.“
+* **25–42 Sek.:** *Bild:* Kurse, gemeinsames Üben, Gespräche am Rand der Tanzfläche. *Text:* „Deshalb leben wir in Hannover nach einem einfachen Prinzip: Learn global, Share local. Fahr raus, lass dich weltweit inspirieren – und bring die Energie, die Musik und das Wissen wieder mit nach Hause, damit unsere Tanzfläche hier gemeinsam wächst.“
+* **42–50 Sek.:** *Bild:* `wcs-hannover.de` + Motto „Learn global, Share local“. *Text:* „Kurse, Partys und alles rund um unsere Szene findest du auf wcs-hannover.de. Learn global, Share local – wir sehen uns auf der Tanzfläche.“
+
+### Skript #6: Haltungs- & Leitbild-Teaser `sugarpush.dance` (EN & DE, 42–52 s)
+
+* **Brand:** Rein `sugarpush.dance` · **Kernbotschaft:** „You are West Coast Swing. Every floor matters – from your hometown to global events.“
+* **Einsatz:** „Über uns“-Seite auf `sugarpush.dance`, YouTube (`@sugarpushdance`), Begleitung bei Veranstalter-/Multiplikatoren-Ansprachen (Stufe 2).
+* **EN (primär international):**
+  * **0–10 Sek.:** „When people look at West Coast Swing online, they mostly see finals, rankings, and big stages. They’re amazing – and they inspire all of us.“
+  * **10–25 Sek.:** „Yet the heartbeat of this dance is everyone else: the social dancers, local organizers, and people who keep their hometown floor alive week after week.“
+  * **25–42 Sek.:** „That’s why we built sugarpush.dance – an independent, ad-free, non-commercial hub by dancers, for dancers. Discover events worldwide, keep info up to date together, pass on tickets fairly, or help someone off a waitlist.“
+  * **42–52 Sek.:** „You are West Coast Swing. Every floor matters – from your hometown to global events. sugarpush.dance.“
+* **DE (DACH-Variante):**
+  * **0–10 Sek.:** „Wenn man online nach West Coast Swing sucht, sieht man vor allem Finals, Rankings und große Bühnen. Die gehören dazu und inspirieren uns alle.“
+  * **10–25 Sek.:** „Getragen wird dieser Tanz aber von allen anderen: von Social Dancern, lokalen Organisatoren und allen, die Woche für Woche die Tanzfläche vor ihrer eigenen Haustür lebendig halten.“
+  * **25–42 Sek.:** „Genau dafür gibt es sugarpush.dance – unabhängig, werbefrei, ohne Account-Zwang und nicht kommerziell. Entdecke Events weltweit, halte Infos gemeinsam aktuell, gib Tickets fair weiter oder nimm bei einer Warteliste einfach jemanden mit.“
+  * **42–52 Sek.:** „You are West Coast Swing. Jede Tanzfläche zählt – vom Social vor deiner Haustür bis zu weltweiten Events. sugarpush.dance.“

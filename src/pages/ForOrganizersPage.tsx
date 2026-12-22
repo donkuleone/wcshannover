@@ -3,6 +3,11 @@ import { BpmModal } from '../components/BpmModal';
 import { ContactModal } from '../components/ContactModal.tsx';
 import { Footer } from '../components/Footer';
 import { Header } from '../components/Header';
+import {
+  OrganizerMockupLightbox,
+  OrganizerSiteMockupPreviewCard,
+  type OrganizerMockupId,
+} from '../components/OrganizerSiteMockups';
 import { SubmitEventModal } from '../components/SubmitEventModal';
 import { getCurrentLocale } from '../lib/i18n.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
@@ -44,6 +49,7 @@ export function ForOrganizersPage() {
   const [submitModalOpen, setSubmitModalOpen] = useState(false);
   const [bpmModalOpen, setBpmModalOpen] = useState(false);
   const [contactModalOpen, setContactModalOpen] = useState(false);
+  const [activeMockup, setActiveMockup] = useState<OrganizerMockupId | null>(null);
 
   const [eventId, setEventId] = useState(DEFAULT_EVENT_ID);
   const [eventUrl, setEventUrl] = useState(isDe ? DEFAULT_EVENT_URL_DE : DEFAULT_EVENT_URL_EN);
@@ -124,156 +130,22 @@ export function ForOrganizersPage() {
             </h2>
             <p class="text-xs sm:text-sm text-wcsNavy-500 dark:text-slate-400">
               {isDe
-                ? 'Zwei fiktive Beispiel-Mockups – links als dunkles Inline-Embed, rechts als schlichter Deep-Link.'
-                : 'Two fictional example mockups – inline dark embed on the left, clean deep-link callout on the right.'}
+                ? 'Zwei fiktive Beispiel-Websites in der Gesamtansicht – links als schlichter Deep-Link, rechts als helles Inline-Embed. Klickt auf ein Bild zum Vergrößern.'
+                : 'Two fictional full event websites – clean deep-link callout on the left, inline light embed on the right. Click either preview to enlarge.'}
             </p>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            {/* Mockup 1: fictional dark-themed festival (inline embed) */}
-            <div class="rounded-2xl overflow-hidden border border-slate-700 bg-black text-white shadow-sm flex flex-col">
-              <div class="flex items-center justify-between gap-2 px-3.5 py-2 bg-slate-900 border-b border-slate-800 text-[11px] text-slate-400">
-                <div class="flex items-center gap-1.5">
-                  <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80" />
-                  <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
-                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
-                </div>
-                <span class="font-mono truncate">midnightswing.example/tickets/</span>
-                <span class="px-2 py-0.5 rounded-full bg-teal-500/15 text-teal-300 font-semibold whitespace-nowrap">
-                  {isDe ? 'Inline-Embed' : 'Inline embed'}
-                </span>
-              </div>
-              <div class="p-5 space-y-4 flex-1">
-                <div class="flex items-center justify-between gap-2">
-                  <div>
-                    <div class="text-xs tracking-[0.2em] uppercase text-amber-300/90 font-semibold">
-                      Midnight Swing · Example City
-                    </div>
-                    <div class="text-base font-light text-white mt-0.5">
-                      {isDe ? 'Tickets & Warteliste' : 'Tickets & Waitlist'}
-                    </div>
-                  </div>
-                  <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded border border-amber-300/40 text-amber-200">
-                    theme=&quot;dark&quot;
-                  </span>
-                </div>
-
-                {/* Simulated dark <sugarpush-board> */}
-                <div class="rounded-xl border border-slate-700/80 bg-[#111c2e] p-3.5 space-y-2.5">
-                  <div class="flex items-center justify-between gap-2">
-                    <div>
-                      <div class="text-xs font-extrabold text-slate-100">
-                        {isDe ? 'Warteliste & Tickets' : 'Waitlist & Tickets Board'}
-                      </div>
-                      <div class="text-[11px] text-slate-400">
-                        {isDe ? 'Max. Originalpreis · ohne Login' : 'Face value max · no account'}
-                      </div>
-                    </div>
-                    <span class="px-2.5 py-1 rounded-md bg-teal-400 text-slate-950 text-[11px] font-bold whitespace-nowrap">
-                      + {isDe ? 'Eintrag ↗' : 'New post ↗'}
-                    </span>
-                  </div>
-                  <div class="rounded-lg border border-slate-700/80 bg-slate-900 p-2.5 flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                      <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-500/20 text-violet-300 border border-violet-400/30">
-                        {isDe ? 'Couple-Ticket · Follower' : 'Couple pass · Follower'}
-                      </span>
-                      <div class="text-[11px] font-semibold text-slate-100 mt-1 truncate">
-                        Anna M. · 150 € · Intermediate
-                      </div>
-                      <p class="text-[10px] text-slate-400 mt-0.5 leading-snug">
-                        {isDe
-                          ? 'Tanzpartnerin fällt aus – offizielle Umschreibung über euer Event-Team.'
-                          : 'Partner can’t make it – official transfer handled by your event team.'}
-                      </p>
-                    </div>
-                    <span class="px-2 py-1 rounded border border-slate-700 text-[10px] font-semibold text-slate-200 whitespace-nowrap shrink-0">
-                      {isDe ? 'Nachricht ↗' : 'Message ↗'}
-                    </span>
-                  </div>
-                  <div class="rounded-lg border border-slate-700/80 bg-slate-900 p-2.5 flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                      <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-500/15 text-teal-300 border border-teal-400/30">
-                        {isDe ? 'Suche Leader' : 'Looking for Leader'}
-                      </span>
-                      <div class="text-[11px] font-semibold text-slate-100 mt-1 truncate">
-                        Lea K. · Novice
-                      </div>
-                      <p class="text-[10px] text-slate-400 mt-0.5 leading-snug">
-                        {isDe
-                          ? 'Suche Leader für die gemeinsame Full-Pass-Anmeldung gegen die Warteliste.'
-                          : 'Looking for a leader to register together for a full pass off the waitlist.'}
-                      </p>
-                    </div>
-                    <span class="px-2 py-1 rounded border border-slate-700 text-[10px] font-semibold text-slate-200 whitespace-nowrap shrink-0">
-                      {isDe ? 'Nachricht ↗' : 'Message ↗'}
-                    </span>
-                  </div>
-                </div>
-              </div>
-              <div class="px-5 py-2.5 bg-slate-950 border-t border-slate-800 text-[11px] text-slate-400">
-                {isDe
-                  ? 'Variante 2 oder 3: fügt sich nahtlos in dunkle Event-Seiten ein.'
-                  : 'Option 2 or 3: blends right into dark-themed event sites.'}
-              </div>
-            </div>
-
-            {/* Mockup 2: fictional light-themed event (deep-link callout) */}
-            <div class="rounded-2xl overflow-hidden border border-wcsNavy-200 dark:border-slate-700 bg-white text-slate-900 shadow-sm flex flex-col">
-              <div class="flex items-center justify-between gap-2 px-3.5 py-2 bg-slate-100 border-b border-slate-200 text-[11px] text-slate-500">
-                <div class="flex items-center gap-1.5">
-                  <span class="w-2.5 h-2.5 rounded-full bg-rose-400" />
-                  <span class="w-2.5 h-2.5 rounded-full bg-amber-400" />
-                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-400" />
-                </div>
-                <span class="font-mono truncate">rivercitywcs.example/registration/</span>
-                <span class="px-2 py-0.5 rounded-full bg-orange-100 text-orange-700 font-semibold whitespace-nowrap">
-                  Deep-Link
-                </span>
-              </div>
-              <div class="bg-[#f36f21] px-5 py-3 text-white flex items-center justify-between gap-2">
-                <div class="font-extrabold tracking-wide text-sm uppercase">River City WCS</div>
-                <span class="text-[11px] font-semibold bg-[#0a1a4e] px-2.5 py-0.5 rounded-full">
-                  Example Weekend
-                </span>
-              </div>
-              <div class="p-5 space-y-4 flex-1">
-                <div>
-                  <div class="text-xs font-bold uppercase tracking-wider text-red-700">
-                    Registration
-                  </div>
-                  <p class="text-xs text-slate-600 mt-1 leading-relaxed">
-                    {isDe
-                      ? 'Offizielle Anmeldung & Umschreibung bleiben komplett über unser Formular.'
-                      : 'Official registration & name transfers stay entirely in our form.'}
-                  </p>
-                </div>
-
-                {/* Simulated clean deep-link box */}
-                <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2.5">
-                  <div class="text-sm font-bold text-[#0a1a4e]">
-                    {isDe
-                      ? 'Auf der Warteliste oder Ticket abzugeben?'
-                      : 'On the waitlist or passing on a ticket?'}
-                  </div>
-                  <p class="text-xs text-slate-600 leading-relaxed">
-                    {isDe
-                      ? 'Findet eine:n Anmeldepartner:in oder gebt euren Pass fair zum Originalpreis weiter – kostenlos auf unserer Community-Pinnwand.'
-                      : 'Find a registration partner or pass on your ticket at face value max – free on our community board.'}
-                  </p>
-                  <div class="pt-1">
-                    <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0d9488] text-white text-xs font-bold">
-                      {isDe ? 'Pinnwand öffnen (sugarpush.dance) ↗' : 'Open board (sugarpush.dance) ↗'}
-                    </span>
-                  </div>
-                </div>
-              </div>
-              <div class="px-5 py-2.5 bg-slate-50 border-t border-slate-200 text-[11px] text-slate-500">
-                {isDe
-                  ? 'Variante 1: 0 Code, passt in jede FAQ, Ticket-Seite oder Mail.'
-                  : 'Option 1: zero code, fits any FAQ, ticket page, or waitlist email.'}
-              </div>
-            </div>
+            <OrganizerSiteMockupPreviewCard
+              id="midnight"
+              isDe={isDe}
+              onOpen={setActiveMockup}
+            />
+            <OrganizerSiteMockupPreviewCard
+              id="rivercity"
+              isDe={isDe}
+              onOpen={setActiveMockup}
+            />
           </div>
         </section>
 
@@ -531,6 +403,11 @@ export function ForOrganizersPage() {
         onClose={() => setContactModalOpen(false)}
         initialSubject={isDe ? 'Veranstalter-Integration / Event-ID' : 'Organizer integration / Event ID'}
         trackingContext="ForOrganizers-Modal"
+      />
+      <OrganizerMockupLightbox
+        id={activeMockup}
+        isDe={isDe}
+        onClose={() => setActiveMockup(null)}
       />
     </div>
   );

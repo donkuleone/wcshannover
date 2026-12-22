@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-22T20:03:40.340Z",
-  "count": 698,
+  "generatedAt": "2026-12-22T20:04:37.178Z",
+  "count": 713,
   "translations": {
     "at-social-innsbruck-krassnitzer": {
       "beschreibung": "Weekly West Coast Swing social in Innsbruck for open dancing, practicing, and connecting within the Tyrolean community. Following the Thursday classes at Tanzstudio Krassnitzer, an open WCS mix plays for students and outside guests alike. Directly accessible via IVB bus lines 502 and 504 to the Ferdinand-Weyrer-Straße stop.",
@@ -403,6 +403,10 @@
       "beschreibung": "Regular weekly West Coast Swing dance party by WCS Prague for local dancers and international guests at Tanzstudio Top Dance Prague. Admission is paid directly to the DJ; a Christmas edition takes place on December 22, with regular Tuesday parties continuing in January. Easily accessible by tram to Libeňský most or from Metro Palmovka.",
       "preis": "80 CZK (60 CZK with credit)"
     },
+    "de-social-aachen-dfa-1-freitag": {
+      "beschreibung": "Monthly West Coast Swing and Zouk practice night across two dance floors every first Friday of the month in Aachen (except on public holidays like New Year's Day). Prior to the open social starting at 20:00, an intermediate workshop takes place at 19:00 (prerequisite: five basics); afterwards, the floor belongs to relaxed social dancing. Public transit: Bus lines 2, 5, 12, 15, 22, 23, 25, 35, 45, 55, 65, 73 to the stop Josefskirche (Justizzentrum).",
+      "preis": "See organizer / booking via Eversports"
+    },
     "de-social-aachen-dfa-20261228": {
       "beschreibung": "Open West Coast Swing practice night between the years at Dance Fusion Aachen, ideal for dancing and practicing during the class break. An optional workshop with Jùlia ('Build your own pattern') begins at 19:00, followed by open social dancing from 20:00. Easily accessible by Aachen city buses along Adalbertsteinweg from Bushof or Aachen Hauptbahnhof.",
       "preis": "5 € for guests (free for members)"
@@ -415,8 +419,8 @@
       "preis": "Pay what you can"
     },
     "de-social-bad-homburg-taktgefuehl-1-freitag": {
-      "beschreibung": "Monthly West Coast Swing party at Tanzschule Taktgefühl in Bad Homburg (Rhine-Main) with a preceding all-level workshop from 20:00 to 20:45. Thanks to social rotation, solo dancers and guests from throughout the Frankfurt area are very welcome. Easily accessible via S-Bahn S5 to Bad Homburg station followed by local bus, or a short drive via the A661.",
-      "preis": "See event website"
+      "beschreibung": "Monthly West Coast Swing party at Tanzschule Taktgefühl in Bad Homburg (Rhine-Main area) with a preceding all-level workshop from 20:00 to 20:45. Thanks to regular partner rotation, solo dancers and guests from across the Frankfurt area are very welcome. Easily accessible via S-Bahn S5 to Bad Homburg station followed by a city bus, or a short drive via the A661.",
+      "preis": "19 € external guests / 9 € students (free for Taktgefühl / Frankfurt-Tanzt members)"
     },
     "de-social-berlin-keller-wcs-party": {
       "beschreibung": "Monthly West Coast Swing party by Tanzschule Keller on every 3rd Saturday of the month at Atrium 44 in Berlin-Friedenau. The DJ plays an eclectic mix of blues, R&B, pop, country, hip-hop, soul, and funk; whether solo or with a partner, the welcoming community ensures you'll get right into dancing. Advance registration appreciated. Public transit: U-Bahn station Walther-Schreiber-Platz (U9), S-Bahn station Feuerbachstraße (S1), and bus X76 are in close proximity.",
@@ -457,6 +461,18 @@
     "de-social-bochum-ruhrgebiet-training-20270122": {
       "beschreibung": "Open West Coast Swing practice session by West Coast Swing Ruhrgebiet in the Bochum district of Laer for self-guided practice of patterns, technique, and social dancing. Instructors and experienced dancers are on hand to answer questions; solo, in pairs, or in small groups. Public transit & parking: Located directly at the “Laer Mitte” stop; parking spaces on the main street (not in the backyard)."
     },
+    "de-social-bonn-max7-20270130": {
+      "beschreibung": "Open West Coast Swing Saturday in Bonn's Altstadt with three tiered workshops followed by an open-end social from 9:45 PM. No prior experience or registration required for the beginner workshop (6:30 PM) and the party; for the advanced class, a dedicated practice partner is recommended for less experienced dancers. Public transit: approx. a 4-minute walk from Stadthaus stop (U66 and tram lines 61, 62 from Bonn Hbf).",
+      "preis": "€10 dance party / €18 beginner + party / €25 full pass (flat-rate members €15)"
+    },
+    "de-social-bonn-max7-20270227": {
+      "beschreibung": "Monthly West Coast Swing Saturday party with Patricia and Markus at Max7 Altstadt, open to guests and beginners without prior registration. Starting at 18:30, beginner, intermediate, and all-level workshops kick off the evening before open-end dancing on the slot begins at 21:45. Public transit: approx. 4 minutes' walk from the Stadthaus stop (U66 and tram lines 61, 62 from Bonn Hbf).",
+      "preis": "10 € party / 18 € beginner + party / 25 € full pass (flat-rate members 15 €)"
+    },
+    "de-social-bonn-max7-20270403": {
+      "beschreibung": "Easter Saturday edition of the Bonn West Coast Swing party with Patricia – held for this date at Max7 Zentrum on Oxfordstraße. Starting at 18:30, beginner, intermediate, and all-level workshops run consecutively, followed at 21:45 by the open social dance with no prior registration required. Public transit: just a few steps from U-Bahn/tram stop Stadthaus (U66, 61, 62) and the Friedensplatz stop.",
+      "preis": "10 € party / 18 € beginner + party / 25 € full pass (flat-rate members 15 €)"
+    },
     "de-social-bonn-tanzhaus-20270123": {
       "beschreibung": "Open West Coast Swing party at Tanzhaus Bonn-Beuel following the three-hour SwingIntensive with Fabian Stein (\"How To Use Your Legs\", 17:30–20:30). The party starting at 20:30 can be booked separately and is open to all Westies from Bonn and the Rhineland. Easily accessible by tram/bus towards Bonn-Beuel (stop Konrad-Adenauer-Platz / Beuel Bahnhof).",
       "preis": "€7.50 party only (members free) / €39 full pass"
@@ -468,6 +484,10 @@
     "de-social-duesseldorf-dresen-saturday-20270123": {
       "beschreibung": "Saturday edition of the West Coast Swing social dance in Hall 1 at Tanzschule Dresen in Düsseldorf-Pempelfort featuring four hours of continuous WCS music. Open to guests and members of all experience levels, ideal for relaxed weekend dancing without a fixed partner. Public transit: approx. 4–5 minutes walk from U-Bahn Nordstraße (U78, U79) or tram Sternstraße (701, 705, 706).",
       "preis": "Guests €8 / Members €6"
+    },
+    "de-social-duesseldorf-dresen-saturday-20270313": {
+      "beschreibung": "Monthly Saturday Swing party in Düsseldorf-Pempelfort for all levels featuring four and a half hours of pure West Coast Swing social dancing. This easily accessible event series by Tanzschule Dresen regularly attracts Westies from across the Rhineland and Ruhr areas and welcomes drop-ins without registration. Public transit: approx. 4–5 minutes' walk from U-Bahn Nordstraße (U78, U79) or tram stop Sternstraße (701, 705, 706).",
+      "preis": "Guests 8 € / Members 6 €"
     },
     "de-social-duesseldorf-dresen-social": {
       "beschreibung": "Weekly West Coast Swing party in Hall 1 at Tanzschule Dresen in Düsseldorf-Pempelfort with free admission. A regular gathering spot for the Düsseldorf and Rhine-Ruhr Westie scene for relaxed weekday social dancing and practice, open to both guests and members. Transit: Approx. 4–5 minutes' walk from U-Bahn station Nordstraße (U78, U79) or tram stop Sternstraße (701, 705, 706).",
@@ -529,6 +549,30 @@
       "beschreibung": "March edition of the Cologne Westie Brunch & Social, taking place exceptionally in the late afternoon and early evening at Tor 28. Open to all levels without prior registration, featuring coffee, a potluck buffet, and plenty of social dancing in the Cologne community. Public transit: Approx. 5-minute walk from Cologne Central Station (Breslauer Platz exit; U-Bahn 5, 16, 18 as well as S6, S11, S12, S19).",
       "preis": "€5 contribution (potluck buffet)"
     },
+    "de-social-koeln-csc-brunch-20270403": {
+      "beschreibung": "Cozy Cologne Westie brunch on Saturday afternoon at Tor 28 featuring a potluck buffet, coffee, and relaxed social dancing. This open community gathering welcomes experienced dancers as well as newcomers without prior experience; an optional First Steps taster class takes place beforehand from 10:00 to 12:00. Public transit: approx. 5 minutes' walk from Cologne Central Station (U-Bahn 5, 16, 18 and S6, S11, S12, S19).",
+      "preis": "5 € contribution toward expenses (potluck buffet)"
+    },
+    "de-social-koeln-csc-brunch-20270501": {
+      "beschreibung": "May edition of the Cologne Westie Brunch at Tor 28: four hours of social dancing on the holiday Saturday with coffee and a shared potluck buffet. Perfect as an uncomplicated afternoon social for travelers and community guests; no advance registration required. Public transit: approx. 5 minutes' walk from Cologne Central Station (Breslauer Platz exit; U-Bahn 5, 16, 18 and S6, S11, S12, S19).",
+      "preis": "5 € contribution toward expenses (potluck buffet)"
+    },
+    "de-social-koeln-csc-brunch-20270606": {
+      "beschreibung": "Sunday edition of the Cologne Westie Brunch at Tor 28 with open social dancing, complimentary coffee, and a colorful potluck buffet from 12:00 to 16:00. Beginners and non-dancers are just as welcome as experienced Westies from the region, with no registration required. Public transit: approx. 5 minutes' walk from Cologne Central Station (Breslauer Platz exit; U-Bahn 5, 16, 18 and S6, S11, S12, S19).",
+      "preis": "5 € contribution toward expenses (potluck buffet)"
+    },
+    "de-social-koeln-csc-night-20270417": {
+      "beschreibung": "Monthly Cologne Westie Night at Tor 28 featuring an open-level workshop (19:00–20:30, solid basics recommended) followed by an extended party until 02:00. The social-only portion from 20:30 is open to all without prior registration, bringing together the Cologne and NRW Westie community right in the city center. Public transit: approx. 5 minutes' walk from Cologne Central Station (Breslauer Platz exit; U-Bahn 5, 16, 18, S-Bahn).",
+      "preis": "10 € social (at the door, included with workshop booking)"
+    },
+    "de-social-koeln-csc-saturday-20270515": {
+      "beschreibung": "Extended West Coast Swing Saturday at Cologne's Tor 28 with an afternoon intensive (16:00–18:30), evening workshop (19:00–20:30, basic patterns required), and social dancing until 02:00. All segments can be attended individually; drop-ins at the door are welcome for the party starting at 20:30. Public transit: approx. 5 minutes' walk from Cologne Central Station (U-Bahn 5, 16, 18 and S-Bahn).",
+      "preis": "10 € social (at the door, included with workshop booking)"
+    },
+    "de-social-koeln-csc-saturday-20270619": {
+      "beschreibung": "June edition of Cologne Westie Saturday at Tor 28 featuring an afternoon intensive from 16:00, an open-level workshop at 19:00, followed by a social night until 02:00. If you only want to come for social dancing, you can drop in from 20:30 directly at the door—no fixed partner and no prior registration required. Public transit: approx. a 5-minute walk from Köln Hauptbahnhof (U-Bahn 5, 16, 18 and S-Bahn).",
+      "preis": "10 € Social (at the door, included with workshop booking)"
+    },
     "de-social-koeln-csc-weekly-social": {
       "beschreibung": "Weekly West Coast Swing community night at Tor 28 in Cologne, featuring an open Social Class beforehand followed by social dancing for all levels and roles. No advance registration or fixed dance partner required; BYO drinks. Public transit: approx. 5 minutes' walk from Cologne Hauptbahnhof (Breslauer Platz exit; U-Bahn 5, 16, 18 as well as S6, S11, S12, S19).",
       "preis": "Social only €5 (CSC students free) / Social Class + Social €20"
@@ -546,6 +590,10 @@
     "de-social-leipzig-tanz-die-gans-ab-20261226": {
       "beschreibung": "Open holiday dance night on Boxing Day across two rooms at Tanzschule Traumtänzer Leipzig, featuring a dedicated West Coast Swing floor in Room 2. Perfect for dancing off the holidays without pre-registration; please bring clean change of shoes. Public transit: S-Bahn station Bayerischer Bahnhof (S1–S6) as well as tram lines 2, 9, and 16 (Bayerischer Platz) are a short walk away.",
       "preis": "12 €"
+    },
+    "de-social-mainz-pharao-20270102": {
+      "beschreibung": "Combined dance evening featuring West Coast Swing, Discofox Slow, and Discofox at Pyramide Mainz, no registration required. Starting at 7:00 PM with a WCS beginner workshop with Lars (no prior experience needed) alongside an intermediate Discofox workshop, before the social begins at 8:30 PM. Travel: 400 parking spaces on-site; public transit via Mainzer Mobilität (tram 50/53 or bus 66/69 to Carl-Zeiss-Straße, or bus 67/69/74 to Wilhelm-Maybach-Straße).",
+      "preis": "€20 dance party / €45 incl. workshops (cash only)"
     },
     "de-social-mannheim-tanzloft-eroeffnung-20270109": {
       "beschreibung": "Grand opening dance party at Tanzloft Mannheim's new location in Neckarau from 21:00 with a dedicated West Coast Swing floor alongside the Salsa floor. Free taster workshops run during the day starting at 15:00, including West Coast Swing at 18:00. Excellent public transport connections via Mannheim tram line 1 directly to the Isarweg stop."
@@ -674,8 +722,8 @@
       "preis": "50 DKK social (for members; annual fee 95 DKK)"
     },
     "dk-social-kopenhagen-humanconnection-freitag": {
-      "beschreibung": "Bi-weekly open West Coast Swing Friday event hosted by Copenhagen community Human Connection Forening, running in even calendar weeks starting in 2027: 18:30–19:30 workshop/guided practica, 19:30–22:00 open social with no pre-registration required. Public transit: right next to Svanemøllen Station (S-train lines A, B, Bx, C, and E, approx. 10 min from København H); 3-hour parking on site.",
-      "preis": "80 DKK social (members 50 DKK); 130 DKK incl. workshop"
+      "beschreibung": "Bi-weekly open West Coast Swing Friday event hosted by the Copenhagen community Human Connection Forening on even calendar weeks: 6:30 PM–7:30 PM workshop/guided practica, 7:30 PM–10:00 PM open social, no registration required. Public transit: directly next to Svanemøllen Station (S-train lines A, B, Bx, C, and E, approx. 10 min from København H); 3-hour parking at the venue.",
+      "preis": "80 DKK Social (Members 50 DKK); 130 DKK incl. workshop (Members 100 DKK)"
     },
     "es-social-barcelona-swingmaniacs-20270117": {
       "beschreibung": "January edition of the monthly Sunday West Coast Social at Swing Maniacs in Barcelona's Gràcia neighbourhood: Three hours of relaxed Sunday evening social dancing (18:00–21:00) at one of the city's largest swing schools, located close to the Joanic metro station.",
@@ -2118,8 +2166,8 @@
       "preis": "€12 at the door (€17 incl. class) / €10 per person online couple ticket"
     },
     "fi-social-helsinki-comets-20261231": {
-      "beschreibung": "Open West Coast Swing New Year's Eve party by Helsinki club Comets ry in Studio 2 at Mall of Tripla with a midnight toast and potluck snack table (bring your own drinks and water bottle). Non-members simply ring the door and pay 5 € via MobilePay, members can find the code in MyClub. Public transit: directly at Pasila station (trains, tram, and buses to Mall of Tripla, DOWN UNDER elevators to P4); Triplaparkki parking garage 1 hour free.",
-      "preis": "5 € guests (MobilePay at the door; free for members)"
+      "beschreibung": "Open West Coast Swing New Year's Eve party hosted by Rock'n'Swing Dance Club Comets ry at the DOWN UNDER dance center in Helsinki-Pasila. Celebrating on New Year's Eve until shortly before midnight in a relaxed community atmosphere (bring your own water bottle; contributions to the snack buffet welcome). Guests pay €5 at the door; entrance is on level P4 of Mall of Tripla directly at Pasila railway station.",
+      "preis": "€5 guests (free for members; MobilePay/card)"
     },
     "fi-social-helsinki-comets-20270116": {
       "beschreibung": "Open West Coast Swing party hosted by dance club Comets ry in Studio 2 at Mall of Tripla for all levels from beginners to experienced dancers – music often continues past 22:00 if the floor is buzzing. Non-members should ring the doorbell and pay 5 € via MobilePay; please bring your own water bottle. Public transit: directly at the Pasila transport hub (trains, tram, and buses; take the yellow DOWN-UNDER elevators to P4).",
@@ -2130,7 +2178,7 @@
       "preis": "€5 guests (MobilePay at the door; free for members)"
     },
     "fi-social-jyvaskyla-break-20270102": {
-      "beschreibung": "Open, free West Coast Swing social hosted by Jyväskylä dance club Rock'n'Swing Dance Club Break ry for all levels with no advance registration needed. The entrance is on the Siltakatu side next to the Kuokkala shopping center (2-hour disc parking right by the center); Kuokkala is directly accessible via Linkki city bus from Jyväskylä center.",
+      "beschreibung": "Open, free West Coast Swing social hosted by the Jyväskylä dance club Rock'n'Swing Dance Club Break ry for all levels, no pre-registration required (additional spring 2027 dates: 05.02., 05.03., 09.04., 01.05., and 04.06.). Entrance is on the Siltakatu side next to the Kuokkala shopping center (2-hour parking disc spaces directly at the center); Kuokkala is directly accessible from Jyväskylä city center via Linkki city bus.",
       "preis": "Free admission"
     },
     "fi-social-jyvaskyla-break-20270205": {
@@ -2715,6 +2763,10 @@
       "beschreibung": "Open West Coast Swing Sunday dance hosted by Kom og Dans Bergen at Ulriken bydelssenter opposite Landåshallen. Additional confirmed dates in spring 2027 are February 7, March 7, and April 25, 2027, each from 8:00 to 9:30 PM. Public transit: Skyss bus stops Landåstorget, Hagerups vei, and Langhaugen within short walking distance; parking at Inkluderingssenteret.",
       "preis": "100 NOK (Students 50 NOK)"
     },
+    "no-social-kristiansand-captain-swing-20270115": {
+      "beschreibung": "Open Friday and Saturday party nights of the Captain Swing West Coast Swing weekend (15.–17.01.2027) hosted by Kom og Dans Kristiansand at Vågsbygd kultursenter, featuring over 20 hours of social dancing and pro shows. Separate party tickets without a workshop pass can be booked via Checkin for both nights (Followers on waitlist for the full weekend). Public transit: city buses M1, M2, and 12 from Kristiansand city center towards Vågsbygd.",
+      "preis": "Fri 300 NOK (Students 200 NOK); Sat 400 NOK (Students 250 NOK)"
+    },
     "no-social-kristiansand-komogdans-sonntag": {
       "beschreibung": "Open Sunday social dance night (Swing and West Coast Swing) by Kom og Dans Kristiansand at Vågsbygd kultursenter with no prior registration required (season starts in January). Fruit and occasional cake are served during the break; an open WCS drop-in class for intermediate/advanced dancers usually takes place beforehand from 18:00. Please refrain from wearing perfume. Public transit: city buses M1, M2, and 12 from Kristiansand city center towards Vågsbygd.",
       "preis": "75 NOK (Students/Youth 40 NOK; 10-class punch card 600 / 300 NOK)"
@@ -2724,7 +2776,7 @@
       "preis": "100 NOK (20% discount for students)"
     },
     "no-social-oslo-argo-westie-wednesday": {
-      "beschreibung": "Weekly open West Coast Swing social by ARGO Movement following Wednesday classes at Sagene samfunnshus. All levels and local as well as international guests are welcome without a dance partner; clean indoor dance shoes with smooth soles are mandatory. Transit: Ruter bus lines 20, 34, 37, and 54 to stop Sagene, approx. 2 minutes' walk away.",
+      "beschreibung": "Weekly open West Coast Swing social hosted by ARGO Movement following Wednesday classes at Sagene samfunnshus (Spring kick-off party on 27.01.2027 from 6:00 PM–10:00 PM, regular schedule starting 03.02.2027). All levels and guests welcome without a partner; clean indoor shoes with smooth soles required. Public transit: Ruter bus lines 20, 34, 37, and 54 to the Sagene stop, approx. a 2-minute walk away.",
       "preis": "100 NOK (Students 20% discount)"
     },
     "no-social-oslo-komogdans-20270314": {
@@ -2736,8 +2788,7 @@
       "preis": "100 NOK guests (members 50 NOK; Vipps 138460)"
     },
     "no-social-stavanger-komogdans-20270109": {
-      "beschreibung": "Open Saturday dance night by Kom og Dans Stavanger at Siddis stova featuring two dance rooms—one dedicated floor for Swing and one for West Coast Swing. No pre-registration required, simply drop by and dance for three hours with the local scene and guests. Public transit: approx. 5 minutes by city bus from Stavanger Sentrum/station (stop approx. 200 m away); free parking on-site.",
-      "preis": "At the door"
+      "beschreibung": "Open Saturday dance party by Kom og Dans Stavanger at Siddis stova featuring two separate dance rooms for West Coast Swing and Swing until 11:00 PM. Another Saturday date in spring 2027 will follow on April 3; no registration or partner needed, simply drop in and pay at the door. Public transit: approx. 5 minutes by city bus from Stavanger Sentrum (bus stop approx. 200 m away), free parking on-site."
     },
     "no-social-stavanger-komogdans-20270403": {
       "beschreibung": "Spring Saturday dance by Kom og Dans Stavanger at Siddis stova featuring two separate dance floors for Swing and West Coast Swing. All levels and visiting dancers are welcome with no registration and no partner required. Transit: approx. 5 minutes by city bus from Stavanger Sentrum/train station (approx. 200 m walk from the bus stop); free parking directly on site.",
@@ -2837,6 +2888,10 @@
       "beschreibung": "Twice-weekly open West Coast Swing social at Ivra Järntorget in central Gothenburg following evening classes (during holiday weeks sometimes starting with Egen träning from 19:00). Outside guests book their spot one week in advance online via the Ivra website; wear soft shoes with suede soles or socks. Public transit: Järntorget stop approx. 100 m away.",
       "preis": "100 SEK guests (free for class participants of the same evening)"
     },
+    "se-social-goteborg-ivra-socialdans": {
+      "beschreibung": "Regular West Coast Swing socials by Ivra kurser at Järntorget in Gothenburg (during term time Tue from 8:50 PM, Thu from 8:15 PM; around New Year on 29.12./05.01. and calendar weeks 4–5 starting earlier at 8:00 PM following an open practice hour). Open to dancers not attending classes; online pre-registration required (spots open one week in advance). Public transit: Järntorget stop approx. 100 m away, parking directly outside.",
+      "preis": "100 SEK Social dance (140 SEK incl. self-practice/Egen träning; included with course enrollment)"
+    },
     "se-social-goteborg-west-coast-nights-mittwoch": {
       "beschreibung": "Weekly open West Coast Swing evening by West Coast Nights on Hisingen: Alternating between an all-levels workshop (120/100 SEK) or structured practice (95/75 SEK) at 18:30, followed by free social dancing at 19:30 (knowledge of five basic patterns recommended). Public transit: Spårvagn 5 or 6 from Göteborg C in approx. 15 mins to Sälöfjordsgatan; free on-site parking.",
       "preis": "95–120 SEK guests (members 75–100 SEK; annual membership 100 SEK)"
@@ -2887,6 +2942,11 @@
       "beschreibung": "Saturday edition of the open West Coast Swing evening at Wanna Dance in Stockholm-Johanneshov: 18:00–19:00 progressive workshop (Level 2–3), followed by three hours of social dancing until 22:00 with DJ Robbelirob with no pre-registration required. Homemade luxury fika, coffee, tea, and fruit are included. Public transit: T-bana or Tvärbana to Globen station.",
       "highlight": "Homemade luxury fika included: At Wanna Dance socials, homemade pastries, coffee, tea, and fresh fruit are included in the admission.",
       "preis": "200 SEK (at the door via Swish or cash)"
+    },
+    "se-social-umea-wcs-socialtimme": {
+      "beschreibung": "Weekly West Coast Swing social hour by West Coast Swing Umeå on Tuesdays between regular class blocks in spring 2027 (break on 13.04. and 01.06.2027). A great opportunity for local Westies and visitors to dance together at a central location right by the Vasaplan bus hub in Umeå Folkets Hus. Club membership required to participate (250 SEK per calendar year).",
+      "mitgliedschaft": "Club membership with West Coast Swing Umeå required (250 SEK/calendar year)",
+      "preis": "Included in club membership (250 SEK/calendar year)"
     },
     "se-social-umea-wcsumea-dienstag": {
       "beschreibung": "Weekly West Coast Swing social hour (socialtimme) hosted by West Coast Swing Umeå every Tuesday evening between class blocks at Umeå Folkets Hus on Vasaplan (spring season Jan 26 – Jun 29, 2027). Participation on Tuesdays requires annual club membership (250 SEK); no dance partner needed. Public transit: right at the central Vasaplan bus hub, about a 5-minute walk from Umeå Central Station.",

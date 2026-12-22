@@ -844,7 +844,7 @@ const DE_DICT = {
   'bpm.card.musicEyebrow': 'Musik & Training',
   'bpm.card.musicTitle': 'Community Spotify-Playlist ↗',
   'bpm.card.musicDesc':
-    'Direkt aktuelle West-Coast-Swing-Songs aus Hannover anhören und das Tempo testen.',
+    'Direkt aktuelle West-Coast-Swing-Songs anhören und das Tempo testen.',
   'bpm.card.plannerEyebrow': 'Termin- & Reiseplanung',
   'bpm.card.plannerTitle': 'Event-Planer →',
   'bpm.card.plannerDesc':
@@ -1385,7 +1385,7 @@ const EN_DICT: Record<TranslationKey, string> = {
   'bpm.card.musicEyebrow': 'Music & Practice',
   'bpm.card.musicTitle': 'Community Spotify Playlist ↗',
   'bpm.card.musicDesc':
-    'Listen to current West Coast Swing tracks curated by the Hannover community and test their tempo.',
+    'Listen to current West Coast Swing tracks and test their tempo right away.',
   'bpm.card.plannerEyebrow': 'Event & Travel Planning',
   'bpm.card.plannerTitle': 'Event Planner →',
   'bpm.card.plannerDesc':

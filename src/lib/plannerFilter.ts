@@ -1,3 +1,4 @@
+import { ACTIVE_BRAND } from '../brands/index.ts';
 import {
   REGIONAL_RADIUS_KM,
   eventMatchesWsdcRegion,
@@ -79,7 +80,7 @@ export interface PlannerFilterState {
 
 export const DEFAULT_PLANNER_FILTER: PlannerFilterState = {
   categories: [...NO_KURS_CATEGORIES],
-  homeCity: 'hannover',
+  homeCity: ACTIVE_BRAND.id === 'sugarpush' ? 'berlin' : 'hannover',
   regionalScope: 'local',
   proScope: 'region',
   wsdcScope: 'region',
@@ -213,8 +214,10 @@ export function getPlannerHomeCityOptions(
   }
 
   return Array.from(map.values()).sort((a, b) => {
-    if (a.key === 'hannover') return -1;
-    if (b.key === 'hannover') return 1;
+    if (ACTIVE_BRAND.id !== 'sugarpush') {
+      if (a.key === 'hannover') return -1;
+      if (b.key === 'hannover') return 1;
+    }
     return a.label.localeCompare(b.label, 'de');
   });
 }

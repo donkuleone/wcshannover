@@ -15,17 +15,17 @@ Bestandsaufnahme aller Hannover-spezifischen Strings, Defaults, Exporte und Altl
   - `PRODID` und `UID`-Domain sind jetzt brand-aware (`-//Sugar Push//West Coast Swing Event Calendar//EN` & `@sugarpush.dance` vs. `@wcs-hannover.de`).
 - [x] **Merklisten-Teilen & Multi-Event `.ics`-Export (`src/components/WatchlistToolbar.tsx`)** *(bereinigt 22.12.2026)*
   - Web-Share-Titel/Text und `calendarName` sind jetzt brand- und sprachabhängig (`ACTIVE_BRAND.domain`, DE/EN).
-- [x] **BPM-Seite (`/bpm/`, `/de/bpm/`) (`src/pages/BpmPage.tsx` & `src/lib/i18n.ts`) – *Playlist vorerst OK***
-  - `src/pages/BpmPage.tsx` Z. 125–141: Zeigt trotz `features.spotifyPlaylist: false` die Karte zur Hannover-Spotify-Playlist (`2zIRu8PJjS73QEYPZwy9LO`). **Entscheidung (22.12.2026):** Die Playlist selbst ist erstmal so in Ordnung und muss nicht geändert werden (nur prüfen, ob der Beschreibungstext in `src/lib/i18n.ts` Z. 847 & 1388 ggf. später noch neutralisiert wird).
-  - `src/lib/i18n.ts` Z. 847 & 1388: `bpm.card.musicDesc` lautet *„Direkt aktuelle West-Coast-Swing-Songs aus Hannover anhören …“* / *„… curated by the Hannover community …“*.
+- [x] **BPM-Seite (`/bpm/`, `/de/bpm/`) (`src/pages/BpmPage.tsx` & `src/lib/i18n.ts`)** *(bereinigt 22.12.2026)*
+  - `src/pages/BpmPage.tsx` Z. 125–141: Die Spotify-Playlist (`2zIRu8PJjS73QEYPZwy9LO`) bleibt vorerst unverändert (**Entscheidung 22.12.2026**).
+  - `src/lib/i18n.ts` Z. 847 & 1388: `bpm.card.musicDesc` (DE/EN) wurde neutralisiert (ohne „aus Hannover“ / „Hannover community“).
 - [x] **Event-Meldeformular (`src/components/SubmitEventModal.tsx`)** *(bereinigt 22.12.2026)*
   - Standard-Stadt, Rückwechsel aus „Sonstige Stadt“ und Fallback-Label nutzen jetzt `DEFAULT_SUBMIT_CITY` / `DEFAULT_SUBMIT_CITY_LABEL` (`berlin`/`Berlin` für Sugar Push, `hannover`/`Hannover` für Hannover).
   - Placeholder für Link-Meldungen zeigt auf Sugar Push `e.g. Summer Social in Berlin` / `z. B. Sommer-Party in Berlin`.
 - [x] **Netzwerk-Seite (`/network/`, `/de/netzwerk/`)** *(entfernt 22.12.2026)*
   - Für Sugar Push komplett aus Build (`vite.config.ts`), Footer-Links (`src/lib/config.ts`, `src/lib/eventPageTemplate.ts`, `<noscript>`-Footer) und `sitemap.xml` (`src/lib/seo.ts`) entfernt; `tests/sugarpush-smoke.spec.ts` prüft jetzt auf Abwesenheit.
-- [ ] **Filter- & Planer-Defaults (`src/lib/plannerFilter.ts` & `src/components/EventsFilterBar.tsx`)**
-  - `src/lib/plannerFilter.ts` Z. 82 & 196–217: `homeCity` defaultet auf `'hannover'`; `Hannover` wird im Regional-Filter immer zuerst einsortiert.
-  - `src/components/EventsFilterBar.tsx` Z. 727 & 754: `aria-label="Umkreis ab Hannover"`, `'Nur Hannover (0 km)'`, `` `Bis ${formatRadiusKm(km)} ab Hannover` `` (ggf. prüfen, ob die Komponente noch auf Sugar Push gerendert wird).
+- [x] **Filter- & Planer-Defaults (`src/lib/plannerFilter.ts` & `src/components/EventsFilterBar.tsx`)** *(bereinigt 22.12.2026)*
+  - `DEFAULT_PLANNER_FILTER.homeCity` nutzt auf Sugar Push jetzt `'berlin'` (statt `'hannover'`); `getPlannerHomeCityOptions()` sortiert auf Sugar Push rein alphabetisch.
+  - `EventsFilterBar.tsx`: `aria-label` und Radius-Labels sind für Sugar Push neutralisiert.
 - [x] **CSV-Export (`src/lib/csv.ts`)** *(bereinigt 22.12.2026)*
   - Dateiname lautet jetzt neutral `'wcs-events.csv'`.
 

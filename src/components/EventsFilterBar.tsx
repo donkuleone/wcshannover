@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { ACTIVE_BRAND } from '../brands/index.ts';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import {
   RADIUS_OPTIONS,
@@ -724,7 +725,7 @@ export function EventsFilterBar({
           <div class="sm:col-span-3">
             <select
               id="radius-filter"
-              aria-label="Umkreis ab Hannover"
+              aria-label={ACTIVE_BRAND.id === 'sugarpush' ? 'Umkreis' : 'Umkreis ab Hannover'}
               value={state.maxRadius === null ? '' : String(state.maxRadius)}
               onChange={(e) => {
                 const raw = (e.target as HTMLSelectElement).value;
@@ -751,7 +752,13 @@ export function EventsFilterBar({
               </option>
               {RADIUS_OPTIONS.map((km) => (
                 <option key={km} value={String(km)}>
-                  {km === 0 ? 'Nur Hannover (0 km)' : `Bis ${formatRadiusKm(km)} ab Hannover`} (
+                  {km === 0
+                    ? ACTIVE_BRAND.id === 'sugarpush'
+                      ? 'Nur vor Ort (0 km)'
+                      : 'Nur Hannover (0 km)'
+                    : ACTIVE_BRAND.id === 'sugarpush'
+                      ? `Bis ${formatRadiusKm(km)}`
+                      : `Bis ${formatRadiusKm(km)} ab Hannover`} (
                   {getRadiusCount(events, state, km)})
                 </option>
               ))}

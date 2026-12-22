@@ -18,6 +18,21 @@ function esc(value: string): string {
 }
 
 export const BOARD_INLINE_CSS = `
+.badge-board {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.58rem;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid rgba(13, 148, 136, 0.4);
+  background: rgba(13, 148, 136, 0.12);
+  color: var(--accent, #0d9488);
+  transition: opacity 0.15s ease;
+}
+.badge-board:hover { opacity: 0.85; }
+.badge-board[hidden] { display: none; }
 .board-section {
   margin: 0 0 1.25rem;
   padding: 1rem 1.1rem;
@@ -583,11 +598,29 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
       });
     }
 
+    function updateTopBadge() {
+      var topBadge = document.getElementById('detail-board-badge');
+      if (!topBadge) return;
+      var tCount = 0, pCount = 0;
+      posts.forEach(function (p) { if (p.boardType === 'ticket') tCount++; else pCount++; });
+      var parts = [];
+      if (tCount > 0) parts.push(tCount + ' ' + (tCount === 1 ? 'Ticket' : 'Tickets'));
+      if (pCount > 0) parts.push(pCount + ' ' + (isEn ? 'Pair Up' : 'Partner'));
+      if (!parts.length) {
+        topBadge.hidden = true;
+        topBadge.textContent = '';
+        return;
+      }
+      topBadge.textContent = parts.join(' · ');
+      topBadge.hidden = false;
+    }
+
     function loadPosts() {
       fetch('/api/board?eventId=' + encodeURIComponent(eventId), { headers: { Accept: 'application/json' } })
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (data) {
           posts = (data && data.ok && Array.isArray(data.posts)) ? data.posts : [];
+          updateTopBadge();
           renderBoard();
         })
         .catch(function () {});
@@ -810,6 +843,12 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
           fb.textContent = isEn ? 'Network error. Please try again.' : 'Netzwerkfehler. Bitte erneut versuchen.';
           fb.hidden = false;
         });
+    });
+
+    var topBadgeEl = document.getElementById('detail-board-badge');
+    if (topBadgeEl) topBadgeEl.addEventListener('click', function (e) {
+      e.preventDefault();
+      root.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
 
     handleHashActions();

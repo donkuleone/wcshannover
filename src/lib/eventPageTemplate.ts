@@ -1188,6 +1188,7 @@ export function renderStaticEventDetailHtml(
             if (!ticketBadge) return '';
             return `<span class="badge-ticket badge-ticket-${ticketBadge.tone}" data-event-ticket-status="true">${escapeHtml(ticketBadge.label)}</span>`;
           })()}
+          ${ACTIVE_BRAND.id === 'sugarpush' && !isPreview ? `<a id="detail-board-badge" class="badge-board" href="#board" hidden data-event-board-badge="true"></a>` : ''}
         </div>
         ${ev.regionLabel ? `<span class="region-pill">${escapeHtml(ev.regionLabel)}</span>` : ''}
       </div>

@@ -298,7 +298,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
             `Grund: ${reason || '(kein Grund angegeben)'}`,
             '',
             'Im Admin-Dashboard prüfen oder entfernen:',
-            'https://sugarpush.dance/admin/?tab=board',
+            'https://sugarpush.dance/admin/?tab=board&filter=reported',
           ].join('\n'),
         });
       }

@@ -72,11 +72,20 @@ function getStatusClass(status: AdminBoardPost['status'], reportCount: number): 
   }
 }
 
+function getInitialBoardFilter(): BoardFilter {
+  if (typeof window === 'undefined') return 'all';
+  const param = new URLSearchParams(window.location.search).get('filter')?.toLowerCase();
+  if (param === 'reported' || param === 'active' || param === 'pending' || param === 'closed' || param === 'all') {
+    return param;
+  }
+  return 'all';
+}
+
 export function AdminBoard({ fetchJson, onFeedback }: AdminBoardProps) {
   const [data, setData] = useState<AdminBoardPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [filter, setFilter] = useState<BoardFilter>('all');
+  const [filter, setFilter] = useState<BoardFilter>(() => getInitialBoardFilter());
 
   const load = useCallback(async () => {
     setLoading(true);

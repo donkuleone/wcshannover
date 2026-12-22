@@ -88,6 +88,7 @@ export function AdminBoard({ fetchJson, onFeedback }: AdminBoardProps) {
   const [data, setData] = useState<AdminBoardPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [resettingLimits, setResettingLimits] = useState(false);
   const [filter, setFilter] = useState<BoardFilter>(() => getInitialBoardFilter());
 
   const load = useCallback(async () => {
@@ -133,6 +134,27 @@ export function AdminBoard({ fetchJson, onFeedback }: AdminBoardProps) {
     }
   };
 
+  const handleResetLimits = async () => {
+    if (!window.confirm(ta('Wirklich alle Pinnwand-Rate-Limits in D1 zurücksetzen?'))) {
+      return;
+    }
+    setResettingLimits(true);
+    try {
+      const res = await fetchJson<{ ok: boolean; deleted: number }>('/api/admin/board-rate-limits', {
+        method: 'DELETE',
+      });
+      onFeedback(
+        res.deleted === 1
+          ? ta('1 Pinnwand-Limit-Eintrag zurückgesetzt.')
+          : ta('{deleted} Pinnwand-Limit-Einträge zurückgesetzt.', { deleted: res.deleted }),
+      );
+    } catch (err) {
+      onFeedback(err instanceof Error ? err.message : ta('Zurücksetzen fehlgeschlagen.'), true);
+    } finally {
+      setResettingLimits(false);
+    }
+  };
+
   const filtered = useMemo(() => {
     const posts = data?.posts ?? [];
     if (filter === 'reported') return posts.filter((p) => p.report_count > 0 && p.status === 'active');
@@ -156,13 +178,23 @@ export function AdminBoard({ fetchJson, onFeedback }: AdminBoardProps) {
             {ta('Tickets & Anmeldepartner-Gesuche prüfen, Meldegründe sehen und Einträge per Klick entfernen.')}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => void load()}
-          class="px-3 py-1.5 rounded-lg border border-wcsNavy-200 dark:border-slate-700 bg-wcsNavy-50 dark:bg-wcsNavy-800 text-xs font-bold cursor-pointer hover:opacity-85"
-        >
-          {ta('Aktualisieren')}
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={resettingLimits}
+            onClick={() => void handleResetLimits()}
+            class="px-3 py-1.5 rounded-lg border border-rose-500/35 bg-rose-500/10 text-rose-700 dark:text-rose-300 text-xs font-bold cursor-pointer hover:bg-rose-500/20 disabled:opacity-50"
+          >
+            {ta('Limits zurücksetzen')}
+          </button>
+          <button
+            type="button"
+            onClick={() => void load()}
+            class="px-3 py-1.5 rounded-lg border border-wcsNavy-200 dark:border-slate-700 bg-wcsNavy-50 dark:bg-wcsNavy-800 text-xs font-bold cursor-pointer hover:opacity-85"
+          >
+            {ta('Aktualisieren')}
+          </button>
+        </div>
       </div>
 
       <div class="flex flex-wrap gap-2 text-xs">

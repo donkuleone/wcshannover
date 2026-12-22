@@ -51,15 +51,15 @@ export function getBoardLimitConfig(env: D1Env): BoardLimitConfig {
   };
 }
 
-function getUtcDay(now = new Date()): string {
+export function getUtcDay(now = new Date()): string {
   return now.toISOString().slice(0, 10);
 }
 
-function getUtcHour(now = new Date()): string {
+export function getUtcHour(now = new Date()): string {
   return now.toISOString().slice(0, 13);
 }
 
-async function hashKey(prefix: string, windowKey: string, value: string): Promise<string> {
+export async function hashKey(prefix: string, windowKey: string, value: string): Promise<string> {
   const data = new TextEncoder().encode(`wcs-board-limit:${prefix}:${windowKey}:${value}`);
   const digest = await crypto.subtle.digest('SHA-256', data);
   const bytes = new Uint8Array(digest);

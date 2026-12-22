@@ -42,6 +42,43 @@ interface RateLimitsPayload {
   entries: RateLimitEntry[];
 }
 
+interface BoardRateLimitConfig {
+  createIpDaily: number;
+  createEmailHourly: number;
+  msgPostDaily: number;
+  msgSenderPostDaily: number;
+  msgIpHourly: number;
+  reportIpDaily: number;
+}
+
+interface BoardRateLimitEntry {
+  bucketKey: string;
+  windowKey: string;
+  count: number;
+  updatedAt: string;
+}
+
+interface BoardRateLimitsPayload {
+  ok: boolean;
+  today: string;
+  hour: string;
+  limits: BoardRateLimitConfig;
+  entries: BoardRateLimitEntry[];
+}
+
+function getBoardBucketMeta(
+  bucketKey: string,
+  limits: BoardRateLimitConfig,
+): { label: string; limit: number | null } {
+  if (bucketKey.startsWith('create-ip:')) return { label: ta('Beitrag (IP)'), limit: limits.createIpDaily };
+  if (bucketKey.startsWith('create-email:')) return { label: ta('Beitrag (E-Mail)'), limit: limits.createEmailHourly };
+  if (bucketKey.startsWith('msg-post:')) return { label: ta('Nachricht (Beitrag)'), limit: limits.msgPostDaily };
+  if (bucketKey.startsWith('msg-sp:')) return { label: ta('Nachricht (Sender+Post)'), limit: limits.msgSenderPostDaily };
+  if (bucketKey.startsWith('msg-ip:')) return { label: ta('Nachricht (IP)'), limit: limits.msgIpHourly };
+  if (bucketKey.startsWith('report-ip:')) return { label: ta('Meldung (IP)'), limit: limits.reportIpDaily };
+  return { label: ta('Sonstiges'), limit: null };
+}
+
 const SUBMISSION_MODE_BADGES: Record<string, { label: string; className: string }> = {
   link: {
     label: '🔗 Link-Tipp',
@@ -225,6 +262,10 @@ export function AdminPage() {
   const [eventsQuery, setEventsQuery] = useState('');
   const [rateLimits, setRateLimits] = useState<RateLimitsPayload | null>(null);
   const [rateLimitsLoading, setRateLimitsLoading] = useState(false);
+  const [boardRateLimits, setBoardRateLimits] = useState<BoardRateLimitsPayload | null>(null);
+  const [boardRateLimitsLoading, setBoardRateLimitsLoading] = useState(false);
+  const [boardResetEmail, setBoardResetEmail] = useState('');
+  const [boardResetIncludeIp, setBoardResetIncludeIp] = useState(true);
   const [events, setEvents] = useState<WcsEvent[]>([]);
   const [eventsTotal, setEventsTotal] = useState(0);
   const [eventsLoading, setEventsLoading] = useState(false);
@@ -351,13 +392,58 @@ export function AdminPage() {
     }
   };
 
+  const loadBoardRateLimits = useCallback(async () => {
+    setBoardRateLimitsLoading(true);
+    try {
+      const data = await fetchAdminJson<BoardRateLimitsPayload>('/api/admin/board-rate-limits');
+      setBoardRateLimits(data);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : ta('Fehler beim Laden der Pinnwand-Rate-Limits.'));
+    } finally {
+      setBoardRateLimitsLoading(false);
+    }
+  }, []);
+
+  const resetBoardRateLimits = async (params?: {
+    bucketKey?: string;
+    windowKey?: string;
+    email?: string;
+    includeIp?: boolean;
+  }) => {
+    const qs = new URLSearchParams();
+    if (params?.bucketKey) qs.set('bucketKey', params.bucketKey);
+    if (params?.windowKey) qs.set('windowKey', params.windowKey);
+    if (params?.email) qs.set('email', params.email);
+    if (params?.includeIp) qs.set('includeIp', '1');
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    setBoardRateLimitsLoading(true);
+    setErrorMsg(null);
+    setFeedbackMsg(null);
+    try {
+      const res = await fetchAdminJson<{ ok: boolean; deleted: number; mode?: string }>(
+        `/api/admin/board-rate-limits${suffix}`,
+        { method: 'DELETE' },
+      );
+      setFeedbackMsg(
+        res.deleted === 1
+          ? ta('1 Pinnwand-Limit-Eintrag zurückgesetzt.')
+          : ta('{deleted} Pinnwand-Limit-Einträge zurückgesetzt.', { deleted: res.deleted }),
+      );
+      await loadBoardRateLimits();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : ta('Zurücksetzen fehlgeschlagen.'));
+      setBoardRateLimitsLoading(false);
+    }
+  };
+
   useEffect(() => {
     if (activeTab === 'events' && overview) {
       loadEvents(eventsQuery);
     } else if (activeTab === 'limits' && overview) {
       loadRateLimits();
+      loadBoardRateLimits();
     }
-  }, [activeTab, overview, loadEvents, loadRateLimits]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [activeTab, overview, loadEvents, loadRateLimits, loadBoardRateLimits]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleExtractUrl = async (sub: SubmissionRecord) => {
     const url = getSubmissionUrl(sub);
@@ -1097,7 +1183,7 @@ export function AdminPage() {
                     ? 'bg-wcsPink-500 text-white'
                     : 'bg-wcsNavy-50 dark:bg-wcsNavy-800 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700'
                 }`}
-              >{ta('KI-Rate-Limits')}</button>
+              >{ta('Rate-Limits')}</button>
               <button
                 type="button"
                 onClick={() => setActiveTab('analytics')}
@@ -1276,6 +1362,168 @@ export function AdminPage() {
                         : ta('Aktuell keine gespeicherten Rate-Limit-Einträge vorhanden.')}
                     </div>
                   )}
+                </div>
+
+                {/* Pinnwand-Rate-Limits */}
+                <div class="pt-4 space-y-4">
+                  <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 p-5 space-y-3">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                      <div class="space-y-1 text-xs text-wcsNavy-600 dark:text-slate-300">
+                        <h2 class="text-sm font-bold text-wcsNavy-900 dark:text-white">{ta('Pinnwand-Limits (Tickets & Tanzpartner)')}</h2>
+                        {boardRateLimits ? (
+                          <p>{ta('Heute (UTC):')}{' '}<strong>{boardRateLimits.today}</strong>{' '}{ta('· Aktive Buckets:')}{' '}
+                            <strong>{boardRateLimits.entries.length}</strong>{' '}{ta('· Limit erreicht:')}{' '}
+                            <strong class={boardRateLimits.entries.some((e) => {
+                              const meta = getBoardBucketMeta(e.bucketKey, boardRateLimits.limits);
+                              return meta.limit !== null && e.count >= meta.limit;
+                            }) ? 'text-rose-600 dark:text-rose-400' : ''}>
+                              {boardRateLimits.entries.filter((e) => {
+                                const meta = getBoardBucketMeta(e.bucketKey, boardRateLimits.limits);
+                                return meta.limit !== null && e.count >= meta.limit;
+                              }).length}
+                            </strong>
+                          </p>
+                        ) : (
+                          <p>{ta('Lade aktuelle Pinnwand-Rate-Limits…')}</p>
+                        )}
+                      </div>
+                      <div class="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          disabled={boardRateLimitsLoading}
+                          onClick={() => void loadBoardRateLimits()}
+                          class="px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-400 cursor-pointer disabled:opacity-50"
+                        >{ta('Aktualisieren')}</button>
+                        <button
+                          type="button"
+                          disabled={boardRateLimitsLoading || !boardRateLimits?.entries.length}
+                          onClick={() => {
+                            if (window.confirm(ta('Wirklich alle Pinnwand-Rate-Limits in D1 zurücksetzen?'))) {
+                              void resetBoardRateLimits();
+                            }
+                          }}
+                          class="px-3 py-2 rounded-xl text-xs font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 border border-rose-500/30 cursor-pointer disabled:opacity-50"
+                        >{ta('Alle Board-Limits zurücksetzen')}</button>
+                      </div>
+                    </div>
+
+                    {boardRateLimits && (
+                      <div class="flex flex-wrap gap-2 text-[11px] text-wcsNavy-600 dark:text-slate-300">
+                        <span class="px-2.5 py-1 rounded-lg bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700">
+                          {ta('Beitrag erstellen:')}{' '}
+                          <strong>{boardRateLimits.limits.createIpDaily} / IP / d</strong> ·{' '}
+                          <strong>{boardRateLimits.limits.createEmailHourly} / E-Mail / h</strong>
+                        </span>
+                        <span class="px-2.5 py-1 rounded-lg bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700">
+                          {ta('Nachrichten:')}{' '}
+                          <strong>{boardRateLimits.limits.msgPostDaily} / Post / d</strong> ·{' '}
+                          <strong>{boardRateLimits.limits.msgSenderPostDaily} / Sender+Post / d</strong> ·{' '}
+                          <strong>{boardRateLimits.limits.msgIpHourly} / IP / h</strong>
+                        </span>
+                        <span class="px-2.5 py-1 rounded-lg bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700">
+                          {ta('Meldungen:')}{' '}
+                          <strong>{boardRateLimits.limits.reportIpDaily} / IP / d</strong>
+                        </span>
+                      </div>
+                    )}
+
+                    <form
+                      class="pt-2 border-t border-wcsNavy-200/70 dark:border-slate-700/70 flex flex-wrap items-center gap-3"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        const trimmed = boardResetEmail.trim();
+                        if (!trimmed && !boardResetIncludeIp) {
+                          setErrorMsg(ta('Bitte gib eine E-Mail-Adresse ein oder aktiviere „Auch meine aktuelle IP zurücksetzen“.'));
+                          return;
+                        }
+                        void resetBoardRateLimits({
+                          email: trimmed || undefined,
+                          includeIp: boardResetIncludeIp,
+                        });
+                      }}
+                    >
+                      <input
+                        type="email"
+                        value={boardResetEmail}
+                        onInput={(e) => setBoardResetEmail((e.target as HTMLInputElement).value)}
+                        placeholder={ta('E-Mail für gezielten Reset (optional)')}
+                        class="flex-1 min-w-[220px] px-3 py-2 rounded-xl text-xs bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-900 dark:text-white"
+                      />
+                      <label class="inline-flex items-center gap-2 text-xs text-wcsNavy-700 dark:text-slate-300 cursor-pointer select-none">
+                        <input
+                          type="checkbox"
+                          checked={boardResetIncludeIp}
+                          onChange={(e) => setBoardResetIncludeIp((e.target as HTMLInputElement).checked)}
+                          class="accent-wcsPink-500"
+                        />
+                        {ta('Auch meine aktuelle IP zurücksetzen')}
+                      </label>
+                      <button
+                        type="submit"
+                        disabled={boardRateLimitsLoading || (!boardResetEmail.trim() && !boardResetIncludeIp)}
+                        class="px-3 py-2 rounded-xl text-xs font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white cursor-pointer disabled:opacity-50"
+                      >{ta('Gezielt zurücksetzen')}</button>
+                    </form>
+                  </div>
+
+                  <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 overflow-x-auto">
+                    {boardRateLimits && boardRateLimits.entries.length > 0 ? (
+                      <table class="w-full text-left text-xs">
+                        <thead class="border-b border-wcsNavy-200 dark:border-slate-700 text-[11px] uppercase tracking-wide text-wcsNavy-500 dark:text-slate-400">
+                          <tr>
+                            <th class="px-4 py-3">{ta('Typ')}</th>
+                            <th class="px-4 py-3">{ta('Bucket-Key (gehasht / Post-ID)')}</th>
+                            <th class="px-4 py-3">{ta('Fenster (UTC)')}</th>
+                            <th class="px-4 py-3">{ta('Zähler')}</th>
+                            <th class="px-4 py-3">{ta('Zuletzt aktualisiert')}</th>
+                            <th class="px-4 py-3 text-right">{ta('Aktion')}</th>
+                          </tr>
+                        </thead>
+                        <tbody class="divide-y divide-wcsNavy-200/70 dark:divide-slate-700/70">
+                          {boardRateLimits.entries.map((entry) => {
+                            const meta = getBoardBucketMeta(entry.bucketKey, boardRateLimits.limits);
+                            const isFull = meta.limit !== null && entry.count >= meta.limit;
+                            return (
+                              <tr key={`${entry.bucketKey}|${entry.windowKey}`}>
+                                <td class="px-4 py-2.5 whitespace-nowrap">
+                                  <span class="px-2 py-0.5 rounded-md bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-[11px] font-medium">
+                                    {meta.label}
+                                  </span>
+                                </td>
+                                <td class="px-4 py-2.5 font-mono text-[11px]">{entry.bucketKey}</td>
+                                <td class="px-4 py-2.5 font-mono text-[11px] tabular-nums text-wcsNavy-500 dark:text-slate-400">{entry.windowKey}</td>
+                                <td class={`px-4 py-2.5 font-bold tabular-nums ${isFull ? 'text-rose-600 dark:text-rose-400' : ''}`}>
+                                  {meta.limit !== null ? `${entry.count} / ${meta.limit}` : entry.count}
+                                </td>
+                                <td class="px-4 py-2.5 text-wcsNavy-500 dark:text-slate-400 tabular-nums">
+                                  {entry.updatedAt || '–'}
+                                </td>
+                                <td class="px-4 py-2.5 text-right">
+                                  <button
+                                    type="button"
+                                    disabled={boardRateLimitsLoading}
+                                    onClick={() =>
+                                      void resetBoardRateLimits({
+                                        bucketKey: entry.bucketKey,
+                                        windowKey: entry.windowKey,
+                                      })
+                                    }
+                                    class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 cursor-pointer disabled:opacity-50"
+                                  >{ta('Zurücksetzen')}</button>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    ) : (
+                      <div class="p-8 text-center text-sm text-wcsNavy-600 dark:text-slate-400">
+                        {boardRateLimitsLoading
+                          ? ta('Lade Einträge…')
+                          : ta('Aktuell keine gespeicherten Pinnwand-Rate-Limit-Einträge vorhanden.')}
+                      </div>
+                    )}
+                  </div>
                 </div>
               </section>
             )}

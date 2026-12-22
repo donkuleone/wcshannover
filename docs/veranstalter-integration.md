@@ -20,7 +20,8 @@ Veranstalter geben ihre Warteliste oder Ticket-Umschreibung **nicht** ab. `sugar
 | Ausgangslage | Weg für den Veranstalter | Ergebnis |
 | :--- | :--- | :--- |
 | **A. Event existiert schon** *(Regelfall)* | 1. Persönliche Nachricht mit direktem Event-Link (`#board`).<br>2. Kurz prüfen, ob Datum, Ort & `ticket_status` stimmen.<br>3. Optional: Korrektur über „Änderung melden“ einreichen → nach Freigabe gibt es automatisch den persönlichen **Magic-Edit-Link** (und auf Wunsch den **Community-Hero**-Status). | Sofort nutzbar in < 2 Minuten. |
-| **B. Event fehlt noch** | 1. Veranstalter trägt es über `https://sugarpush.dance/melden/` ein.<br>2. Nach Freigabe kommt der **Magic-Edit-Link** per Mail.<br>3. Ab dann pflegt der Veranstalter Status, Zeiten und Infos selbst – bei `Warteliste` / `Paarweise Anmeldung` wird die Pinnwand auf der Event-Seite automatisch hervorgehoben. | Eigene Event-Seite inkl. Pinnwand & Magic-Edit-Link. |
+| **B. Event fehlt noch (mit Website)** | 1. Veranstalter trägt es über `https://sugarpush.dance/melden/` ein.<br>2. Nach Freigabe kommt der **Magic-Edit-Link** per Mail.<br>3. Ab dann pflegt der Veranstalter Status, Zeiten und Infos selbst – bei `Warteliste` / `Paarweise Anmeldung` wird die Pinnwand auf der Event-Seite automatisch hervorgehoben. | Eigene Event-Seite inkl. Pinnwand & Magic-Edit-Link. |
+| **C. Kleiner Veranstalter ohne eigene Website** *(Neu, 22.12.2026)* | 1. Event über `https://sugarpush.dance/melden/` anlegen (Social, Workshop, kleine Party).<br>2. Die generierte **Event-Seite auf `sugarpush.dance`** dient direkt als schlanke **Mini-Event-Seite** (Ort, Karte, Zeiten, Preise, Beschreibung, Kalender-Export, saubere WhatsApp-/Social-Vorschau **und** Pinnwand `#board`).<br>3. Pflege über den **Magic-Edit-Link** (bzw. als **Community Hero** direkt live) – ein einziger Link zum Teilen in WhatsApp, Instagram oder Facebook. | Fertige, teilbare Event-Seite inkl. Selbstpflege – ganz ohne eigene Website. |
 
 > **Tipp für den Erstkontakt:** Nicht mit Technik erschlagen. Erst einen einzelnen Event-Link senden („Schau mal, euer Event hat schon diese Seite“) + kurzes Teaser-Video (45–60 s).
 
@@ -96,7 +97,7 @@ Ergänzend zu den bestehenden Skripten in [`docs/video-skripte.md`](./video-skri
 * **0–10 s (Problem):** „Follower-Warteliste? Tickets, die über drei WhatsApp-Gruppen und DMs weitergegeben werden?“
 * **10–25 s (Lösung zeigen):** Blick auf eine echte Event-Seite auf `sugarpush.dance` → Pinnwand `#board` (Ticket-Angebot + Anmeldepartner:in in einer Ansicht, kein Login).
 * **25–40 s (Kontrolle & Datenschutz):** „Keine Gebühren, keine Werbung, keine E-Mail-Adressen öffentlich. Bezahlung und Umschreibung bleiben zu 100 % bei euch.“
-* **40–55 s (Call-to-Action):** „Schickt einfach den Link zu eurer Event-Seite in eure Wartelisten-Mail oder FAQ – oder meldet euer Event kostenlos unter `sugarpush.dance/melden/`.“
+* **40–55 s (Call-to-Action):** „Schickt einfach den Link zu eurer Event-Seite in eure Wartelisten-Mail oder FAQ – oder meldet euer Event kostenlos unter `sugarpush.dance/melden/` (*auch ohne eigene Website: die Event-Seite dient direkt als eure teilbare Mini-Landingpage*).“
 
 ---
 

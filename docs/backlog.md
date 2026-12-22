@@ -30,9 +30,8 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
 
 * **Teaser-Video („Kurz-Tour“) nativ per HTML5 auf `wcs-hannover.de` einbinden — *Umgesetzt (19.12.2026)*:**
   * Live über Cloudflare R2 (`https://media.sugarpush.dance/hannover/videos/wcs-hannover-teaser-v1.mp4` + `.webp` + `.en.vtt`), eingebunden als Hero-Pill (`#open-teaser-video-hero`), HTML5-Video-Modal (`#teaser-video-modal`) und Zweit-Anker (`#kurz-tour`) über `#geschichte` (nur `wcs-hannover.de`, Details in `docs/cloudflare-r2.md`).
-* **Teaser-Video („Kurz-Tour“) verkleinern — *Offen (20.12.2026)*:**
-  * Aktuell `wcs-hannover-teaser-v1.mp4` mit ~12 MB (1080p, H.264 *Constrained Baseline* via `libopenh264`, ohne Farbraum-Tags). Ziel: deutlich kleiner bei gleicher Qualität, z. B. als `-v2` neu kodiert in H.264 *Main/High Profile* (`h264_mf`/`h264_nvenc`, da dieses ffmpeg kein `libx264` enthält), `bt709`-Tags, ggf. 720p oder niedrigere Bitrate, `-movflags +faststart` beibehalten.
-  * Ablauf: `-v2.mp4` erzeugen → in R2 hochladen (`hannover/videos/`) → `src/brands/hannover/config.ts` auf `v2` umstellen → `docs/cloudflare-r2.md` (ffmpeg-Befehl, Dateinamen) nachziehen; Playback auf iPhone/iPad/Android gegenprüfen. Hinweis: Das iPhone-Problem vom 20.12.2026 war ein hängender Medienprozess (nach Neustart behoben), **kein** Dateifehler – reine Optimierung.
+* **Teaser-Video („Kurz-Tour“) verkleinern — *Umgesetzt (vermerkt 22.12.2026)*:**
+  * Bereits verkleinert/optimiert. *(Hinweis: `src/brands/hannover/config.ts` und `docs/cloudflare-r2.md` zeigen weiterhin auf `wcs-hannover-teaser-v1.mp4`.)*
 * **Eigenen Kurzclip für Veranstalter & kleine Communities prüfen (~45–60 s):**
   * Fokus auf Killer-Feature #1 aus `docs/killer-features.md`: kostenlose Reichweite + eigene, teilbare Event-Detailseite auch ohne eigene Website (inkl. Flyer-Drag-&-Drop & Konfliktplanung).
 * **Videos für den Sugar Push YouTube-Kanal erstellen (`https://www.youtube.com/@sugarpushdance`) — *Offen (21.12.2026)*:**
@@ -343,7 +342,7 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
 
 * **Admin-Zugriff für Co-Admins (optional, ~2 Min., kein Code):** Falls weitere Personen Zugriff auf `/admin/` erhalten sollen, in Cloudflare Zero Trust → *Access* → *Applications* die E-Mail-Adressen in der Allow-Policy ergänzen (Login per One-Time PIN).
 * **`ADMIN_API_TOKEN` rotieren *(21.12.2026, später nach Stabilisierung)*:** Token an allen 3 Stellen synchron erneuern — (1) Cloudflare Pages (*Settings → Variables and Secrets*), (2) GitHub Actions Secrets (`ADMIN_API_TOKEN`), (3) Antigravity-App/Automations-Umgebung. *(Generierung: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`)*
-* **GitHub Pages komplett abschalten *(21.12.2026, offen)*:** Automatischer Deploy aus `.github/workflows/deploy.yml` bereits entfernt (`cb586cc`). GitHub Pages in den Repo-Settings nach 1–2 Wochen stabilem Cloudflare-Pages-Betrieb final deaktivieren.
+* **GitHub Pages komplett abschalten *(22.12.2026, Repo bereinigt – manueller Klick in Repo-Settings offen)*:** Automatischer Deploy aus `.github/workflows/deploy.yml` bereits entfernt (`cb586cc`), `public/CNAME` entfernt und Step-Name in `.github/workflows/sync-events.yml` auf Cloudflare Pages aktualisiert. Jetzt final in GitHub → *Settings → Pages* die Custom Domain entfernen und Pages deaktivieren (danach den DNS-TXT-Eintrag für GitHub-Domain-Verifizierung bei Cloudflare löschen, falls noch vorhanden).
 * **Australische WCS-Events ergänzen *(21.12.2026, offen)*:** Im Rahmen der internationalen Positionierung von `sugarpush.dance` gezielt australische WSDC-Festivals und ggf. zentrale Socials/Pro-Events recherchieren und über die Admin-API in D1 aufnehmen (inkl. Ausbau von `prompts/update_wsdc_global.txt`).
 * **Englische Übersetzungen (`event_translations`) im Blick behalten:** Regelmäßig prüfen, wie viele aktive Events in D1 noch keinen EN-Eintrag besitzen, und den Batch-Übersetzungslauf (`scripts/translate-d1.mjs` in `sync-events.yml`) konsequent mitlaufen lassen.
 * **Aufräumen geteilter persönlicher Merklisten in D1 (`shared_watchlists`) *(aufgenommen am 21.12.2026, bewusst zurückgestellt)*:**

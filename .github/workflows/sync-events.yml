@@ -98,7 +98,7 @@ jobs:
           git push
           echo "pushed=true" >> "$GITHUB_OUTPUT"
 
-      - name: Trigger GitHub Pages deploy on data changes
+      - name: Trigger Cloudflare Pages deploy on data changes
         if: steps.commit.outputs.pushed == 'true'
         run: gh workflow run deploy.yml --ref main
         env:

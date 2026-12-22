@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-22T19:59:18.189Z",
-  "count": 616,
+  "generatedAt": "2026-12-22T20:01:44.671Z",
+  "count": 656,
   "translations": {
     "at-social-innsbruck-krassnitzer": {
       "beschreibung": "Weekly West Coast Swing social in Innsbruck for open dancing, practicing, and connecting within the Tyrolean community. Following the Thursday classes at Tanzstudio Krassnitzer, an open WCS mix plays for students and outside guests alike. Directly accessible via IVB bus lines 502 and 504 to the Ferdinand-Weyrer-Straße stop.",
@@ -614,6 +614,22 @@
       "beschreibung": "Biweekly open West Coast Swing Friday event by the Copenhagen community Human Connection Forening on odd calendar weeks: 18:30–19:30 workshop/guided practica, 19:30–22:00 open social without pre-registration. Public transit: right next to Svanemøllen Station (S-tog lines A, B, Bx, C, and E, approx. 10 min. from København H); 3-hour parking on site.",
       "preis": "80 DKK social (members 50 DKK); 130 DKK incl. workshop"
     },
+    "es-social-barcelona-swingmaniacs-20270117": {
+      "beschreibung": "January edition of the monthly Sunday West Coast Social at Swing Maniacs in Barcelona's Gràcia neighbourhood: Three hours of relaxed Sunday evening social dancing (18:00–21:00) at one of the city's largest swing schools, located close to the Joanic metro station.",
+      "preis": "From €5"
+    },
+    "es-social-barcelona-swingmaniacs-20270221": {
+      "beschreibung": "February edition of the Sunday West Coast Social at the Swing Maniacs studios in Barcelona-Gràcia: From 18:00 to 21:00, local Westies and international guests meet for Sunday social dancing near Metro Joanic (admission from €5).",
+      "preis": "From €5"
+    },
+    "es-social-barcelona-swingmaniacs-20270321": {
+      "beschreibung": "March edition of the monthly Sunday West Coast Social at Swing Maniacs in Barcelona (Gràcia): Three hours of varied West Coast Swing social dancing on Sunday evening for all levels with no partner required, easily accessible via the Joanic metro station.",
+      "preis": "From €5"
+    },
+    "es-social-barcelona-swingmaniacs-20270418": {
+      "beschreibung": "Spring edition of the Sunday West Coast Social at Swing Maniacs in Barcelona-Gràcia: On Sunday evening from 18:00 to 21:00, the dance school near the Joanic metro station invites the local community and WCS travelers to an open social dance (admission from €5).",
+      "preis": "From €5"
+    },
     "es-social-madrid-rldance-social-20270130": {
       "beschreibung": "Saturday evening social preceded by two workshops with Margarita and Álvaro at RLDance in Madrid's central Tirso de Molina district: A beginner workshop starts at 19:00, followed by an open-level workshop at 20:00, and two hours of open West Coast Swing social dancing from 21:00 to 23:00 in a warm studio atmosphere.",
       "preis": "€10–30"
@@ -636,6 +652,10 @@
     },
     "es-social-madrid-saraos-20270522": {
       "beschreibung": "May edition of the monthly Madrid WCS social series Los Saraos at Círculo de Baile: Afternoon workshops (from 4:00 PM) lead into an open West Coast Swing social from 7:45 PM until 11:00 PM. A regular hotspot for Westies in Madrid and visitors; social admission (€10) already includes one drink.",
+      "preis": "€10 social only / €30–€50 with workshops"
+    },
+    "es-social-madrid-saraos-20270619": {
+      "beschreibung": "June edition of the monthly Madrid WCS series Los Saraos at Círculo de Baile: Following afternoon themed and multi-level workshops with Sara Mouchon and Fran Vidal (16:00–19:45), the social floor opens from 19:45 to 23:00 for three hours of dancing. The €10 social admission includes one drink.",
       "preis": "€10 social only / €30–€50 with workshops"
     },
     "es-social-madrid-socialito-reyes-20270103": {
@@ -1433,6 +1453,11 @@
       "highlight": "Campfire Ball Dinner & Curling After-Party: In addition to free beginner classes and a Pro Showcase at the Campfire Ball, a dedicated curling after-party awaits.",
       "preis": "See organizer website"
     },
+    "ev-wsdc-global-calgary-town-open-aug27": {
+      "beschreibung": "Canadian WSDC Registry Event in Calgary, Alberta, featuring West Coast Swing and Country Dance in two separate ballrooms, workshops, competitions, and social dancing.\n\nThe venue and event hotel is the Deerfoot Inn & Casino in southeast Calgary, with connections to Calgary Airport (YYC); directly across the street, the Service Plus Inns & Suites offers a nearby lodging alternative.",
+      "highlight": "Two-Ballroom Concept & Westie Day Trip: Combines dedicated West Coast Swing and Country ballrooms benefiting the Soldier On charity, complemented by pub nights and an optional day trip to the Rocky Mountains.",
+      "preis": "See organizer website"
+    },
     "ev-wsdc-global-canadian-swing-championships-may27": {
       "beschreibung": "Canada's most historic WSDC Registry Event (\"CSC\") in the province of Québec, featuring an international pro lineup, leveled workshops, top-tier WSDC competitions, and four big party nights.\n\nThe venue and event hotel is the Delta Hotels by Marriott Sherbrooke Conference Centre. Travel is via Montréal (YUL) or Québec City (YQB) airports, followed by shuttle or rental car.",
       "highlight": "Canada's largest swing dance event: Celebrating its 23rd edition in 2027 in Montréal with an international lineup of competitors from North America and Europe.",
@@ -1530,6 +1555,11 @@
     "ev-wsdc-global-liberty-swing-dance-champion-jun27": {
       "beschreibung": "The largest annual WSDC Registry Event in the New York Tri-State area at the Hyatt Regency New Brunswick (New Jersey), featuring an international crowd, workshops, and WSDC competitions – book your hotel room block early.",
       "highlight": "Ballroom livestream on hotel TVs & complimentary cake breaks: Streams the action directly from the ballroom to guest rooms and provides dancers with free snack and cake breaks.",
+      "preis": "See organizer website"
+    },
+    "ev-wsdc-global-liberty-swing-dance-champion-jun28": {
+      "beschreibung": "The Liberty Swing Dance Championships are the largest annual WSDC Registry Event in the New York Tri-State area, offering a long weekend of workshops, WSDC competitions, shows, and social dancing in New Brunswick, New Jersey.\n\nThe venue is the Hyatt Regency New Brunswick, convenient to Newark Liberty International Airport (EWR) with direct NJ Transit rail service to New York Penn Station—additional partner hotels are located just minutes away.",
+      "highlight": "Free livestream, pizza and dessert nights, and the Sunday \"Johnvitational\"; the event also offers a discounted International Combo Pass in partnership with Wild Wild Westie.",
       "preis": "See organizer website"
     },
     "ev-wsdc-global-liberty-swing-dance-champion-jun29": {
@@ -1651,6 +1681,11 @@
     },
     "ev-wsdc-global-summer-hummer-aug27": {
       "beschreibung": "Summer Hummer is an official WSDC Registry Event in August in the Greater Boston area (Massachusetts) featuring workshops, WSDC competitions, and late-night social dancing.\n\nThe event takes place at the Crowne Plaza Woburn north of Boston, approximately 20–25 minutes from Boston Logan International Airport (BOS). The hotel room block is linked directly on the event website; additional hotels are located nearby along the I-95 corridor.",
+      "preis": "See organizer website"
+    },
+    "ev-wsdc-global-swing-city-chicago-oct27": {
+      "beschreibung": "Long-running Midwest WSDC Registry Event in the greater Chicago area featuring a four-day schedule of workshops, intensives, official Jack & Jill competitions, as well as Rising Star and Strictly divisions.\n\nThe venue is the Hyatt Regency Schaumburg, about 15 minutes from Chicago O'Hare Airport (ORD). Located on the same property, the Hyatt Place Schaumburg serves as a nearby hotel option, with Woodfield Mall and numerous restaurants right across the street.",
+      "highlight": "Midwest Halloween Tradition: Known for its large Halloween parade, costume contest, and Pro Halloween show; top placements from the All-Star Strictly qualify to perform in the Pro show.",
       "preis": "See organizer website"
     },
     "ev-wsdc-global-swing-crush-feb27": {
@@ -2133,8 +2168,52 @@
     "fr-social-toulouse-encas-20270102": {
       "beschreibung": "Monthly 100% West Coast Swing format by Encas-Danses Studio (organizer of West Duck Swing) at L'Annexe in the Purpan district featuring an intensive, workshop, and subsequent WCS party. Advance online registration required; accessible via bus lines 63, 46, and L2 (Flambère) plus 250 parking spaces."
     },
-    "gb-social-london-enfield-westieparty-20270130": {
-      "beschreibung": "Three-hour Saturday WCS party by EastonSwing in North London (Enfield): Pure social dancing without classes to a mix of modern chart hits, R&B, blues, and WCS classics—the first hour intentionally starts with easily danceable, clear rhythms for a relaxed start for all levels. Registration and booking directly via Passport.dance.",
+    "gb-social-basingstoke-sams-20261223": {
+      "beschreibung": "Christmas freestyle by Sam's West Coast Swing at the Festival Place shopping centre in Basingstoke: Two and a half hours of relaxed social dancing without classes in a warm community atmosphere. No partner or advance booking required – suggested voluntary contribution of £5 at the door.",
+      "preis": "£5 (suggested donation)"
+    },
+    "gb-social-basingstoke-sams-20270127": {
+      "beschreibung": "Monthly party and freestyle night on the last Wednesday of the month at Sam's West Coast Swing in Basingstoke (Creative Emporium, Festival Place): Open social dancing without classes, welcoming all levels and solo dancers for a suggested donation of £5 at the door.",
+      "preis": "£5 (suggested donation)"
+    },
+    "gb-social-belfast-wcsni-beyondbasics-20270109": {
+      "beschreibung": "New Year workshop and evening social by West Coast Swing NI at Vault East in East Belfast: Doors open at 19:30, followed by a workshop at 20:00 for dancers with basic knowledge, before open social dancing runs from 21:00 until midnight. Bring your own drinks (BYO).",
+      "preis": "£10 (+ £0.25 fee)"
+    },
+    "gb-social-bordon-enerjive-flux-20270109": {
+      "beschreibung": "January edition of the Hampshire freestyle series Flux by EnerJive at the Forest Community Centre in Bordon: Combining West Coast Swing and Smooth Jive, the evening kicks off with a guest instructor class by Catriona Wiles (WCSUK), followed by social dancing until 23:55. Free illuminated parking directly outside the hall.",
+      "preis": "£12"
+    },
+    "gb-social-bordon-enerjive-flux-20270508": {
+      "beschreibung": "May edition of EnerJive Flux at the Forest Community Centre in Bordon (Hampshire): A relaxed Saturday evening focused on West Coast Swing and Smooth Jive, including an opening guest class and nearly four hours of freestyle dancing until shortly before midnight; free on-site parking at the venue.",
+      "preis": "£12"
+    },
+    "gb-social-london-chalkfarm-supersunday-20270110": {
+      "beschreibung": "January edition of the monthly Super Sunday by EastonSwing in Chalk Farm (North West London): Relaxed Sunday social dancing with a focus on smooth R&B, blues, and acoustic tracks runs from 16:00 to 19:00 in the dance studio at Haverstock School.",
+      "preis": "See booking page"
+    },
+    "gb-social-london-chalkfarm-supersunday-20270214": {
+      "beschreibung": "Valentine's Day edition of EastonSwing's Super Sunday in Chalk Farm (London NW3): Three hours of a more relaxed Sunday social in the dance studio at Haverstock School featuring melodic blues, R&B, and acoustic favorites for a chilled end to the weekend.",
+      "preis": "See booking page"
+    },
+    "gb-social-london-chalkfarm-supersunday-20270307": {
+      "beschreibung": "March edition of EastonSwing's monthly WCS Sunday social Super Sunday in London Chalk Farm: From 16:00 to 19:00, Haverstock School invites you to three hours of social dancing at a relaxed tempo with an eclectic music selection.",
+      "preis": "See booking page"
+    },
+    "gb-social-london-chalkfarm-supersunday-20270418": {
+      "beschreibung": "April edition of EastonSwing's Super Sunday in Chalk Farm (London NW3): Three hours of Sunday West Coast Swing social dancing in the studio at Haverstock School (16:00–19:00) with smooth R&B, melodic blues, and acoustic vibes, no partner required.",
+      "preis": "See booking page"
+    },
+    "gb-social-london-chalkfarm-supersunday-20270516": {
+      "beschreibung": "May edition of EastonSwing's relaxed Sunday social, Super Sunday, in Chalk Farm: Dancing to groovy R&B, blues, and modern acoustic tracks from 16:00 to 19:00 at Haverstock School in North West London; booking via Passport.dance.",
+      "preis": "See booking page"
+    },
+    "gb-social-london-chalkfarm-supersunday-20270620": {
+      "beschreibung": "June edition of EastonSwing's monthly Super Sunday in London-Chalk Farm: Three hours of Sunday WCS social dancing (16:00–19:00) at Haverstock School – ideal for winding down the weekend with smooth R&B and blues.",
+      "preis": "See booking page"
+    },
+    "gb-social-london-chalkfarm-westieparty-20270213": {
+      "beschreibung": "Saturday Westie Party by EastonSwing in the Performance Hall at Haverstock School in London Chalk Farm: Three and a half hours of West Coast Swing social dancing with DJ Lee Easton (20:00–23:30) following the Connection Sessions weekend, open to all levels.",
       "preis": "See booking page"
     },
     "gb-social-london-enfield-westieparty-20270320": {
@@ -2147,6 +2226,90 @@
     },
     "gb-social-london-enfield-westieparty-20270508": {
       "beschreibung": "May edition of the EastonSwing Westie Party at Christ Church Hall in Enfield (North London): Three hours of non-stop West Coast Swing social dancing for beginners and experienced dancers, starting with relaxed tempos in the first hour and featuring a wide range of music from the UK WCS scene. Direct booking available via Passport.dance.",
+      "preis": "See booking page"
+    },
+    "gb-social-london-swingting-20270115": {
+      "beschreibung": "January kickoff of SwingTing, EastonSwing's popular Friday WCS party in Holborn (Central London): From 19:45 to 22:45, Catherine and Lee Easton bring modern and classic music for three hours of lively social dancing at Dragon Hall in Covent Garden.",
+      "preis": "See booking page"
+    },
+    "gb-social-london-swingting-20270129": {
+      "beschreibung": "Second January date for EastonSwing's Friday party SwingTing at Dragon Hall near Covent Garden: Three hours of non-stop West Coast Swing in the heart of London with DJ team Catherine and Lee Easton, open to local dancers and visitors with no partner required.",
+      "preis": "See booking page"
+    },
+    "gb-social-london-swingting-20270212": {
+      "beschreibung": "February edition of EastonSwing's central Friday party SwingTing in Holborn (London WC2B): From 19:45 to 22:45, Westies gather at Dragon Hall for three hours of social dancing with a feel-good mix of chart hits, R&B, blues, and swing.",
+      "preis": "See booking page"
+    },
+    "gb-social-london-swingting-20270219": {
+      "beschreibung": "Second February date for EastonSwing's Holborn Friday series SwingTing: Three hours of non-stop West Coast Swing social dancing at Dragon Hall in Covent Garden – ideal as a relaxed start to the dance weekend with central London Tube connections.",
+      "preis": "See booking page"
+    },
+    "gb-social-london-swingting-20270305": {
+      "beschreibung": "First March date for SwingTing, EastonSwing's Friday WCS party in London Holborn: Dragon Hall (Covent Garden) hosts three hours of varied social dancing from 19:45 to 22:45, featuring DJ sets by Catherine and Lee Easton.",
+      "preis": "See booking page"
+    },
+    "gb-social-london-swingting-20270319": {
+      "beschreibung": "Second March edition of the central London WCS party SwingTing at Dragon Hall in Holborn: EastonSwing invites you to three hours of open social dancing on Friday evening with no classes – perfect for spontaneous Westie travelers in the British capital.",
+      "preis": "See booking page"
+    },
+    "gb-social-london-swingting-20270402": {
+      "beschreibung": "Good Friday edition of EastonSwing's Friday social SwingTing in Holborn (Central London): Three hours of West Coast Swing party at Dragon Hall in Covent Garden with the well-attuned team Catherine and Lee Easton and free partner rotation on the dance floor.",
+      "preis": "See booking page"
+    },
+    "gb-social-london-swingting-20270416": {
+      "beschreibung": "Second April date of EastonSwing's popular Friday series SwingTing in London-Holborn: From 19:45 to 22:45, Dragon Hall near Covent Garden offers three hours of social dancing to current pop, funk, blues, and R&B tracks.",
+      "preis": "See booking page"
+    },
+    "gb-social-london-swingting-20270430": {
+      "beschreibung": "Month-end edition of SwingTing in Holborn: EastonSwing's Friday social at Dragon Hall (Covent Garden) brings together London Westies and international guests for three hours of non-stop dancing in a central location; booking via Passport.dance.",
+      "preis": "See booking page"
+    },
+    "gb-social-london-swingting-20270514": {
+      "beschreibung": "May opener of EastonSwing's central London Friday party, SwingTing, at Dragon Hall in Holborn: Three hours of continuous social dancing (19:45–22:45) featuring music ranging from smooth R&B to modern grooves.",
+      "preis": "See booking page"
+    },
+    "gb-social-london-swingting-20270528": {
+      "beschreibung": "Second May date for EastonSwing's SwingTing in London-Holborn: Dancers of all levels gather at Dragon Hall in Covent Garden on Friday evening for a three-hour West Coast Swing social with no partner required; registration directly via Passport.dance.",
+      "preis": "See booking page"
+    },
+    "gb-social-london-swingting-20270611": {
+      "beschreibung": "June edition of EastonSwing's Friday WCS party SwingTing in Holborn (Central London): Three hours of social dancing at Dragon Hall near Covent Garden with Catherine and Lee Easton, open to all levels and visitors to London.",
+      "preis": "See booking page"
+    },
+    "gb-social-miltonkeynes-evolve-20270116": {
+      "beschreibung": "Workshop and party Saturday by Evolve Swing (Kevin & Aggie Town) at the Chrysalis Theatre in Milton Keynes: Following the afternoon workshops for Level 2 and 3 (14:30–17:30), the big evening social dance runs from 20:00 to 23:30, with social-only tickets (£12.50) also available.",
+      "preis": "£12.50 social only / £30 workshop"
+    },
+    "gb-social-miltonkeynes-evolve-20270213": {
+      "beschreibung": "February edition of Evolve Swing's pure WCS social series at Chrysalis Theatre in Milton Keynes: Three and a half hours of open West Coast Swing social dancing (20:00–23:30) with established scene DJs and the latest music for dancers from the Midlands and London.",
+      "preis": "£12.50"
+    },
+    "gb-social-miltonkeynes-evolve-20270417": {
+      "beschreibung": "Spring social dance by Evolve Swing at Chrysalis Theatre in Milton Keynes: Three hours of West Coast Swing party (20:30–23:30) with no workshops, featuring current chart, R&B, and blues tracks played by experienced community DJs; online pre-registration available.",
+      "preis": "£12.50"
+    },
+    "gb-social-nottingham-collaboration-fr": {
+      "beschreibung": "Popular monthly multi-genre freestyle by Pulse-Dance and Sara White in Cotgrave near Nottingham: Every second Friday of the month, West Coast Swing, Blues, and Alternative Tango dancers meet until 00:30 at a venue with ample parking. Tea, coffee, water, and cake are included; a bar is available.",
+      "preis": "£14 (at the door)"
+    },
+    "gb-social-oxford-westieparty-20270130": {
+      "beschreibung": "January edition of EastonSwing's monthly Oxford Westie Party in Headington: Three hours of pure West Coast Swing social dancing (20:00–23:00) at Collinwood Road URC Church – the first hour kicks off with easily danceable, clear rhythms for all levels.",
+      "preis": "See booking page"
+    },
+    "gb-social-oxford-westieparty-20270306": {
+      "beschreibung": "March date for EastonSwing's Saturday Westie Party in Oxford-Headington: Join at Collinwood Road URC Church from 20:00 to 23:00 for three hours of non-stop West Coast Swing, blending classics and current chart hits—no partner required.",
+      "preis": "See booking page"
+    },
+    "gb-social-oxford-westieparty-20270403": {
+      "beschreibung": "April edition of the EastonSwing Westie Party in Oxford: Three hours of relaxed social dancing on Saturday evening (20:00–23:00) at Collinwood Road URC Church in Headington, open to local dancers and regional guests; booking via Passport.dance.",
+      "preis": "See booking page"
+    },
+    "gb-social-oxford-westieparty-20270501": {
+      "beschreibung": "May edition of EastonSwing's monthly Oxford Westie Party in Headington: From 20:00 to 23:00, Collinwood Road URC Church turns into a pure WCS dance floor with a varied DJ mix and a beginner-friendly first hour.",
+      "preis": "See booking page"
+    },
+    "gb-social-oxford-westieparty-20270605": {
+      "beschreibung": "June edition of EastonSwing's Saturday WCS party in Oxford (Headington): Three hours of non-stop West Coast Swing social dancing at Collinwood Road URC Church without classes and with no partner required; registration directly via Passport.dance.",
       "preis": "See booking page"
     },
     "hu-social-budapest-blues-night-20270206": {

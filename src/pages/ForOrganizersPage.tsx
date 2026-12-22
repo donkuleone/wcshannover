@@ -124,13 +124,13 @@ export function ForOrganizersPage() {
             </h2>
             <p class="text-xs sm:text-sm text-wcsNavy-500 dark:text-slate-400">
               {isDe
-                ? 'Zwei illustrative Beispiel-Mockups (keine offizielle Kooperation) – links als dunkles Inline-Embed, rechts als schlichter Deep-Link.'
-                : 'Two illustrative mockups (not official endorsements) – inline dark embed on the left, clean deep-link callout on the right.'}
+                ? 'Zwei fiktive Beispiel-Mockups – links als dunkles Inline-Embed, rechts als schlichter Deep-Link.'
+                : 'Two fictional example mockups – inline dark embed on the left, clean deep-link callout on the right.'}
             </p>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            {/* Mockup 1: SwingVester style (dark inline embed) */}
+            {/* Mockup 1: fictional dark-themed festival (inline embed) */}
             <div class="rounded-2xl overflow-hidden border border-slate-700 bg-black text-white shadow-sm flex flex-col">
               <div class="flex items-center justify-between gap-2 px-3.5 py-2 bg-slate-900 border-b border-slate-800 text-[11px] text-slate-400">
                 <div class="flex items-center gap-1.5">
@@ -138,7 +138,7 @@ export function ForOrganizersPage() {
                   <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
                   <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
                 </div>
-                <span class="font-mono truncate">swingvester.com/tickets/</span>
+                <span class="font-mono truncate">midnightswing.example/tickets/</span>
                 <span class="px-2 py-0.5 rounded-full bg-teal-500/15 text-teal-300 font-semibold whitespace-nowrap">
                   {isDe ? 'Inline-Embed' : 'Inline embed'}
                 </span>
@@ -147,7 +147,7 @@ export function ForOrganizersPage() {
                 <div class="flex items-center justify-between gap-2">
                   <div>
                     <div class="text-xs tracking-[0.2em] uppercase text-amber-300/90 font-semibold">
-                      SwingVester · Wels
+                      Midnight Swing · Example City
                     </div>
                     <div class="text-base font-light text-white mt-0.5">
                       {isDe ? 'Tickets & Warteliste' : 'Tickets & Waitlist'}
@@ -208,7 +208,7 @@ export function ForOrganizersPage() {
               </div>
             </div>
 
-            {/* Mockup 2: Dutch Open WCS style (light deep-link callout) */}
+            {/* Mockup 2: fictional light-themed event (deep-link callout) */}
             <div class="rounded-2xl overflow-hidden border border-wcsNavy-200 dark:border-slate-700 bg-white text-slate-900 shadow-sm flex flex-col">
               <div class="flex items-center justify-between gap-2 px-3.5 py-2 bg-slate-100 border-b border-slate-200 text-[11px] text-slate-500">
                 <div class="flex items-center gap-1.5">
@@ -216,15 +216,15 @@ export function ForOrganizersPage() {
                   <span class="w-2.5 h-2.5 rounded-full bg-amber-400" />
                   <span class="w-2.5 h-2.5 rounded-full bg-emerald-400" />
                 </div>
-                <span class="font-mono truncate">dutchopenwcs.com/registration/</span>
+                <span class="font-mono truncate">rivercitywcs.example/registration/</span>
                 <span class="px-2 py-0.5 rounded-full bg-orange-100 text-orange-700 font-semibold whitespace-nowrap">
                   Deep-Link
                 </span>
               </div>
               <div class="bg-[#f36f21] px-5 py-3 text-white flex items-center justify-between gap-2">
-                <div class="font-extrabold tracking-wide text-sm uppercase">Dutch Open WCS</div>
+                <div class="font-extrabold tracking-wide text-sm uppercase">River City WCS</div>
                 <span class="text-[11px] font-semibold bg-[#0a1a4e] px-2.5 py-0.5 rounded-full">
-                  Venray · NL
+                  Example Weekend
                 </span>
               </div>
               <div class="p-5 space-y-4 flex-1">

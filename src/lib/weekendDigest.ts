@@ -422,21 +422,13 @@ export function formatWhatsAppDigest(selection: DigestSelection, meta: FormatDig
 
   const {
     locale,
-    brand = ACTIVE_BRAND,
     footerUrl,
     includeEventLinks = false,
     isWatchlist = false,
     introLine,
   } = meta;
-  const defaultArea =
-    brand.id === 'sugarpush'
-      ? locale === 'en'
-        ? 'Europe & beyond'
-        : 'Europa & mehr'
-      : locale === 'en'
-        ? 'Hannover & Region'
-        : 'Hannover & Region';
-  const area = (meta.areaLabel || '').trim() || defaultArea;
+  const area = (meta.areaLabel || '').trim();
+  const areaSuffix = area ? ` – ${area}` : '';
   const rangeLabel = formatWindowRangeLabel(selection.window, locale);
 
   const count = selection.totalCount;
@@ -446,23 +438,23 @@ export function formatWhatsAppDigest(selection: DigestSelection, meta: FormatDig
       : `⭐ *Mein WCS-Plan* (${count} Termin${count === 1 ? '' : 'e'})`
     : selection.window.mode === 'weekend'
       ? locale === 'en'
-        ? `🕺 *WCS Weekend – ${area}* (${rangeLabel})`
-        : `🕺 *WCS Wochenende – ${area}* (${rangeLabel})`
+        ? `🕺 *WCS Weekend${areaSuffix}* (${rangeLabel})`
+        : `🕺 *WCS Wochenende${areaSuffix}* (${rangeLabel})`
       : selection.window.mode === 'next14days'
         ? locale === 'en'
-          ? `🕺 *WCS Next 14 Days – ${area}* (${rangeLabel})`
-          : `🕺 *WCS in den nächsten 14 Tagen – ${area}* (${rangeLabel})`
+          ? `🕺 *WCS Next 14 Days${areaSuffix}* (${rangeLabel})`
+          : `🕺 *WCS in den nächsten 14 Tagen${areaSuffix}* (${rangeLabel})`
         : selection.window.mode === 'next30days'
           ? locale === 'en'
-            ? `🕺 *WCS Next 30 Days – ${area}* (${rangeLabel})`
-            : `🕺 *WCS in den nächsten 30 Tagen – ${area}* (${rangeLabel})`
+            ? `🕺 *WCS Next 30 Days${areaSuffix}* (${rangeLabel})`
+            : `🕺 *WCS in den nächsten 30 Tagen${areaSuffix}* (${rangeLabel})`
           : selection.window.mode === 'all'
             ? locale === 'en'
-              ? `🕺 *Upcoming WCS Events – ${area}*`
-              : `🕺 *Kommende WCS-Termine – ${area}*`
+              ? `🕺 *Upcoming WCS Events${areaSuffix}*`
+              : `🕺 *Kommende WCS-Termine${areaSuffix}*`
             : locale === 'en'
-              ? `🕺 *WCS Next 7 Days – ${area}* (${rangeLabel})`
-              : `🕺 *WCS in den nächsten 7 Tagen – ${area}* (${rangeLabel})`;
+              ? `🕺 *WCS Next 7 Days${areaSuffix}* (${rangeLabel})`
+              : `🕺 *WCS in den nächsten 7 Tagen${areaSuffix}* (${rangeLabel})`;
 
   const lines: string[] = [];
   const trimmedIntro = (introLine || '').trim();

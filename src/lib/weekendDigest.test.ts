@@ -194,7 +194,8 @@ describe('formatWhatsAppDigest & buildDigestFooterUrl', () => {
       footerUrl: deUrl,
       includeEventLinks: false,
     });
-    expect(deText).toContain('*WCS Wochenende – Hannover & Region*');
+    expect(deText).toContain('*WCS Wochenende* (');
+    expect(deText).not.toContain('Hannover & Region');
     expect(deText).toContain('• 20:00 · *Christmas Social* – Hannover (SPOKUSA) · Abendkasse');
     expect(deText.match(/https?:\/\//g)).toHaveLength(1);
 
@@ -231,13 +232,22 @@ describe('formatWhatsAppDigest & buildDigestFooterUrl', () => {
 
   it('formats 14d/30d headings and filter context summaries', () => {
     const ev = makeEvent({ datum: '2026-12-25' });
+    const w7 = resolveDigestWindow(new Date(2026, 11, 21), 'next7days');
+    const t7 = formatWhatsAppDigest(selectDigestEvents([ev], w7, { locale: 'de' }), {
+      locale: 'de',
+      brand: SUGARPUSH_BRAND_CONFIG,
+      footerUrl: 'https://sugarpush.dance/de/',
+    });
+    expect(t7).toContain('*WCS in den nächsten 7 Tagen* (');
+    expect(t7).not.toContain('Europa & mehr');
+
     const w14 = resolveDigestWindow(new Date(2026, 11, 21), 'next14days');
     const t14 = formatWhatsAppDigest(selectDigestEvents([ev], w14, { locale: 'de' }), {
       locale: 'de',
       brand: HANNOVER_BRAND_CONFIG,
       footerUrl: 'https://www.wcs-hannover.de/',
     });
-    expect(t14).toContain('*WCS in den nächsten 14 Tagen');
+    expect(t14).toContain('*WCS in den nächsten 14 Tagen* (');
 
     const w30 = resolveDigestWindow(new Date(2026, 11, 21), 'next30days');
     const t30 = formatWhatsAppDigest(selectDigestEvents([ev], w30, { locale: 'en' }), {
@@ -245,7 +255,8 @@ describe('formatWhatsAppDigest & buildDigestFooterUrl', () => {
       brand: SUGARPUSH_BRAND_CONFIG,
       footerUrl: 'https://sugarpush.dance/',
     });
-    expect(t30).toContain('*WCS Next 30 Days');
+    expect(t30).toContain('*WCS Next 30 Days* (');
+    expect(t30).not.toContain('Europe & beyond');
 
     expect(formatDigestFilterSummary(['party', 'workshop', 'sonstiges'], 'de')).toBe('Ohne Kurse');
     expect(formatDigestFilterSummary([], 'en', { areaLabel: 'Europe' })).toBe(

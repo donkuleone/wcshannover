@@ -145,6 +145,7 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
 * **Embed-Anleitung & Beispielseiten überarbeiten *(aufgenommen am 22.12.2026, offen)*:**
   * **Anleitung reviewen:** [`docs/veranstalter-integration.md`](./veranstalter-integration.md) (und ggf. öffentliche Integrations-/Embed-Hinweise) auf Aktualität, Klarheit und Vollständigkeit gegen den aktuellen Stand von `public/embed/board.js` prüfen.
   * **Beispielseiten anpassen:** Demo-Seiten unter `public/embed/demo-dtownswing-loader.html` und `public/embed/demo-dtownswing-webcomponent.html` nachziehen und auf stimmige Darstellung/Funktion prüfen.
+  * **Optional mitprüfen / ggf. umsetzen – Solo-Leader-Nudge (`mode="nudge"`):** Im Zuge der Überarbeitung bewerten (und bei Bedarf direkt mit umsetzen), ob eine kompakte 1-Zeilen-Variante für Veranstalter-Websites neben dem Anmelde-Button (*„X Follower suchen gerade einen Leader zum gemeinsamen Anmelden“*, bei `0` offenen Gesuchen ausgeblendet) sinnvoll ergänzt werden sollte (siehe [`docs/veranstalter-integration.md`](./veranstalter-integration.md) §3 Option 3).
 
 ## Community & Matching
 

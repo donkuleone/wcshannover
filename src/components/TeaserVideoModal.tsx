@@ -102,8 +102,14 @@ export function TeaserVideoModal({
               class="text-base sm:text-xl font-extrabold text-wcsNavy-900 dark:text-white leading-snug"
             >
               {isEn
-                ? (video.titleEn ?? `How ${ACTIVE_BRAND.title} works`)
-                : (video.titleDe ?? `So funktioniert ${ACTIVE_BRAND.title}`)}
+                ? (video.titleEn ??
+                  (ACTIVE_BRAND.id === 'sugarpush'
+                    ? `How ${ACTIVE_BRAND.title} works`
+                    : 'How West Coast Swing Hannover works'))
+                : (video.titleDe ??
+                  (ACTIVE_BRAND.id === 'sugarpush'
+                    ? `So funktioniert ${ACTIVE_BRAND.title}`
+                    : 'So funktioniert West Coast Swing Hannover'))}
             </h3>
           </div>
 

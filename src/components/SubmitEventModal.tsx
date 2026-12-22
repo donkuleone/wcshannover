@@ -43,6 +43,9 @@ interface SubmitEventModalProps {
 
 type SubmitMode = SubmitModalMode;
 
+const DEFAULT_SUBMIT_CITY = ACTIVE_BRAND.id === 'sugarpush' ? 'berlin' : 'hannover';
+const DEFAULT_SUBMIT_CITY_LABEL = ACTIVE_BRAND.id === 'sugarpush' ? 'Berlin' : 'Hannover';
+
 const SUBMIT_CITY_QUICK_PICKS: readonly string[] =
   ACTIVE_BRAND.id === 'sugarpush'
     ? ['berlin', 'hamburg', 'muenchen', 'wien', 'zuerich', 'paris', 'london']
@@ -110,7 +113,7 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
   const [ongoing, setOngoing] = useState(true);
   const [date, setDate] = useState('');
   const [endDate, setEndDate] = useState('');
-  const [city, setCity] = useState('hannover');
+  const [city, setCity] = useState(DEFAULT_SUBMIT_CITY);
   const [customCity, setCustomCity] = useState('');
   const [location, setLocation] = useState('');
   const [price, setPrice] = useState('');
@@ -578,7 +581,7 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
       ? (normalizeKey(cleanCustomCity) || 'sonstige').slice(0, FORM_LIMITS.eventCity)
       : city;
     const presetLabel =
-      cityOptions.find((c) => c.key === city)?.label || CITY_DISPLAY_NAMES[city] || 'Hannover';
+      cityOptions.find((c) => c.key === city)?.label || CITY_DISPLAY_NAMES[city] || DEFAULT_SUBMIT_CITY_LABEL;
     const regionLabel = isCustomCity ? cleanCustomCity : presetLabel;
 
     if (mode !== 'link' && isCustomCity && !cleanCustomCity) return;
@@ -714,7 +717,7 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
             </label>
             <button
               type="button"
-              onClick={() => setCity(isCustomCity ? 'hannover' : 'sonstige')}
+              onClick={() => setCity(isCustomCity ? DEFAULT_SUBMIT_CITY : 'sonstige')}
               class="text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
             >
               {t(isCustomCity ? 'submit.evCityBackToList' : 'submit.evCityAddNew', locale)}
@@ -928,7 +931,7 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
 
   const canPreview = supportsSubmitPreview(mode);
   const presetCityLabel =
-    cityOptions.find((c) => c.key === city)?.label || CITY_DISPLAY_NAMES[city] || 'Hannover';
+    cityOptions.find((c) => c.key === city)?.label || CITY_DISPLAY_NAMES[city] || DEFAULT_SUBMIT_CITY_LABEL;
   const previewEvent = useMemo(() => {
     if (!canPreview) return null;
     return buildPreviewEventFromFormState({
@@ -2052,7 +2055,13 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
                 type="text"
                 id="ev-title"
                 maxLength={FORM_LIMITS.eventTitle}
-                placeholder={t('submit.evTitleLinkPlaceholder', locale)}
+                placeholder={
+                  ACTIVE_BRAND.id === 'sugarpush'
+                    ? locale === 'en'
+                      ? 'e.g. Summer Social in Berlin'
+                      : 'z. B. Sommer-Party in Berlin'
+                    : t('submit.evTitleLinkPlaceholder', locale)
+                }
                 value={title}
                 onInput={(e) => setTitle((e.target as HTMLInputElement).value)}
                 class={INPUT_CLASS}

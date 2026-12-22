@@ -678,7 +678,10 @@ export function renderStaticEventDetailHtml(
         route: 'Directions (Maps)',
         travelNote: 'Neutral, cookie-free links – prefilled with date &amp; destination.',
         communityTitle: 'Connect with the community',
-        communityBody: 'Joining from the Hannover area? Chat with local dancers to meet up, ask questions or share a ride.',
+        communityBody:
+          ACTIVE_BRAND.id === 'sugarpush'
+            ? 'Going to this event? Connect with other West Coast Swing dancers to meet up, ask questions or share a ride.'
+            : 'Joining from the Hannover area? Chat with local dancers to meet up, ask questions or share a ride.',
         communityWa: 'WhatsApp group',
         communityFb: 'Facebook',
         night: 'night',
@@ -751,7 +754,10 @@ export function renderStaticEventDetailHtml(
         route: 'Route (Maps)',
         travelNote: 'Neutrale, cookie-freie Direktlinks – automatisch vorbefüllt mit Datum &amp; Zielort.',
         communityTitle: 'Mit der Community austauschen',
-        communityBody: 'Aus der Region Hannover dabei? In unserer Gruppe kannst du dich verabreden, Fragen stellen oder Fahrgemeinschaften finden.',
+        communityBody:
+          ACTIVE_BRAND.id === 'sugarpush'
+            ? 'Du fährst zu diesem Event? Tausch dich mit anderen West-Coast-Swing-Tänzer:innen aus, verabrede dich oder finde Fahrgemeinschaften.'
+            : 'Aus der Region Hannover dabei? In unserer Gruppe kannst du dich verabreden, Fragen stellen oder Fahrgemeinschaften finden.',
         communityWa: 'WhatsApp-Gruppe',
         communityFb: 'Facebook',
         night: 'Nacht',
@@ -884,7 +890,7 @@ export function renderStaticEventDetailHtml(
             : `${ev.titel} (${dateDisplay}) in ${ev.ort || cityName} – West Coast Swing Pro-Event mit Karte, Route & Kalender-Export.`
           : ev.beschreibung
             ? `${isDated ? dateDisplay : 'Regelmäßig'}${ev.uhrzeit ? `, ${ev.uhrzeit}` : ''} in ${cityName}: ${ev.beschreibung}`
-            : `${ev.titel} (${isDated ? dateDisplay : 'laufendes Angebot'}${ev.uhrzeit ? `, ${ev.uhrzeit}` : ''}) in ${ev.ort || cityName}. West Coast Swing Termine, Kurse, Karte & Kalender für Hannover & Region.`,
+            : `${ev.titel} (${isDated ? dateDisplay : 'laufendes Angebot'}${ev.uhrzeit ? `, ${ev.uhrzeit}` : ''}) in ${ev.ort || cityName}. West Coast Swing Termine, Kurse, Karte & Kalender${ACTIVE_BRAND.id === 'sugarpush' ? '.' : ' für Hannover & Region.'}`,
   );
 
   const detailLd = buildSingleEventDetailJsonLd(ev, { locale });
@@ -1544,7 +1550,11 @@ export function renderStaticEventDetailHtml(
               : ''
           }
           <a href="${escapeHtml(getLocalizedRoute('bpm', locale))}" data-umami-event="Tool-Link (Footer)" data-umami-event-tool="bpm">${escapeHtml(t('footer.tool.bpm', locale))}</a>
-          <a href="${escapeHtml(getLocalizedRoute('netzwerk', locale))}" data-umami-event="Tool-Link (Footer)" data-umami-event-tool="netzwerk">${escapeHtml(t('footer.tool.netzwerk', locale))}</a>
+          ${
+            ACTIVE_BRAND.id !== 'sugarpush'
+              ? `<a href="${escapeHtml(getLocalizedRoute('netzwerk', locale))}" data-umami-event="Tool-Link (Footer)" data-umami-event-tool="netzwerk">${escapeHtml(t('footer.tool.netzwerk', locale))}</a>`
+              : ''
+          }
         </div>
       </div>
     </div>

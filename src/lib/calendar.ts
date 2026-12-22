@@ -1,3 +1,4 @@
+import { ACTIVE_BRAND } from '../brands/index.ts';
 import { getEventLinks, pad2 } from './events.ts';
 import { formatCityDisplayName } from './geo.ts';
 import type { WcsEvent } from './types.ts';
@@ -154,13 +155,19 @@ export function buildEventIcsContent(ev: WcsEvent, now = new Date()): string {
     `${now.getUTCFullYear()}${pad2(now.getUTCMonth() + 1)}${pad2(now.getUTCDate())}` +
     `T${pad2(now.getUTCHours())}${pad2(now.getUTCMinutes())}${pad2(now.getUTCSeconds())}Z`;
 
+  const isSugarPush = ACTIVE_BRAND.id === 'sugarpush';
+  const prodId = isSugarPush
+    ? '-//Sugar Push//West Coast Swing Event Calendar//EN'
+    : '-//WCS Hannover & Region//Veranstaltungskalender//DE';
+  const uidDomain = isSugarPush ? 'sugarpush.dance' : 'wcs-hannover.de';
+
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//WCS Hannover & Region//Veranstaltungskalender//DE',
+    `PRODID:${prodId}`,
     'CALSCALE:GREGORIAN',
     'BEGIN:VEVENT',
-    `UID:${escapeIcsText(ev.id || `wcs-${Date.now()}`)}@wcs-hannover.de`,
+    `UID:${escapeIcsText(ev.id || `wcs-${Date.now()}`)}@${uidDomain}`,
     `DTSTAMP:${stamp}`,
     `DTSTART;TZID=Europe/Berlin:${p.dtStart}`,
     `DTEND;TZID=Europe/Berlin:${p.dtEnd}`,

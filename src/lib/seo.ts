@@ -648,6 +648,7 @@ export function buildSitemapXml(
     if (route.key === 'stats') continue;
     if (route.key === 'pros' && brand.id !== 'sugarpush') continue;
     if (route.key === 'about' && brand.id !== 'sugarpush') continue;
+    if (route.key === 'netzwerk' && brand.id === 'sugarpush') continue;
     if (route.key === 'veranstalter' && !brand.features.organizersDirectory) continue;
     const deHref = `${base}${route.de}`;
     if (route.en) {

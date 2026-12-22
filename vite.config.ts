@@ -256,7 +256,7 @@ function buildStaticWsdcTimelineHtmlSnapshot(
       <p>All upcoming WSDC Registry events in Germany, Austria and Switzerland plus curated West Coast Swing pro workshops grouped by month.</p>
     </header>
 ${sectionsHtml}${countryRowHtml}
-    <footer><p><a href="/en/">Home</a> · <a href="/en/planner/">Event Planner</a> · <a href="/en/events/">All Events</a> · <a href="/en/calendar/">Monthly Calendar</a> · <a href="/en/map/">Event Map</a>${ACTIVE_BRAND.features.organizersDirectory ? ' · <a href="/veranstalter/">Organizers &amp; Conditions (DE)</a>' : ''} · <a href="/en/bpm/">BPM Counter</a> · <a href="/netzwerk/">Scene &amp; Network (DE)</a></p></footer>
+    <footer><p><a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/' : '/en/'}">Home</a> · <a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/planner/' : '/en/planner/'}">Event Planner</a> · <a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/events/' : '/en/events/'}">All Events</a> · <a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/calendar/' : '/en/calendar/'}">Monthly Calendar</a> · <a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/map/' : '/en/map/'}">Event Map</a>${ACTIVE_BRAND.features.organizersDirectory ? ' · <a href="/veranstalter/">Organizers &amp; Conditions (DE)</a>' : ''} · <a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/bpm/' : '/en/bpm/'}">BPM Counter</a>${ACTIVE_BRAND.id !== 'sugarpush' ? ' · <a href="/netzwerk/">Scene &amp; Network (DE)</a>' : ''}</p></footer>
   </main>`;
   }
 
@@ -266,7 +266,7 @@ ${sectionsHtml}${countryRowHtml}
       <p>Alle kommenden WSDC-Registry-Events in Deutschland, Österreich und der Schweiz sowie kuratierte West-Coast-Swing-Pro-Workshops kompakt nach Monaten sortiert.</p>
     </header>
 ${sectionsHtml}${countryRowHtml}
-    <footer><p><a href="/">Zur Startseite</a> · <a href="/planer/">Event-Planer</a> · <a href="/events/">Alle Events</a> · <a href="/kalender/">Monatskalender</a> · <a href="/karte/">Event-Karte</a>${ACTIVE_BRAND.features.organizersDirectory ? ' · <a href="/veranstalter/">Anbieter &amp; Konditionen</a>' : ''} · <a href="/bpm/">BPM-Zähler</a> · <a href="/netzwerk/">Szene &amp; Netzwerk</a></p></footer>
+    <footer><p><a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/de/' : '/'}">Zur Startseite</a> · <a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/de/planer/' : '/planer/'}">Event-Planer</a> · <a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/de/events/' : '/events/'}">Alle Events</a> · <a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/de/kalender/' : '/kalender/'}">Monatskalender</a> · <a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/de/karte/' : '/karte/'}">Event-Karte</a>${ACTIVE_BRAND.features.organizersDirectory ? ' · <a href="/veranstalter/">Anbieter &amp; Konditionen</a>' : ''} · <a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/de/bpm/' : '/bpm/'}">BPM-Zähler</a>${ACTIVE_BRAND.id !== 'sugarpush' ? ' · <a href="/netzwerk/">Szene &amp; Netzwerk</a>' : ''}</p></footer>
   </main>`;
 }
 
@@ -825,12 +825,6 @@ function relocateSugarPushLocaleRoutes(outDir: string): void {
       enTo: 'submit/index.html',
     },
     {
-      deFrom: 'netzwerk/index.html',
-      deTo: 'de/netzwerk/index.html',
-      enFrom: 'en/network/index.html',
-      enTo: 'network/index.html',
-    },
-    {
       deFrom: 'about/index.html',
       deTo: 'de/about/index.html',
       enFrom: 'en/about/index.html',
@@ -865,7 +859,7 @@ function relocateSugarPushLocaleRoutes(outDir: string): void {
   }
 
   // Alte/doppelte Verzeichnisse aufräumen (events/ bleibt für events/index.html + events/<slug>/)
-  for (const obsoleteDir of ['en', 'planer', 'kalender', 'karte', 'netzwerk']) {
+  for (const obsoleteDir of ['en', 'planer', 'kalender', 'karte', 'netzwerk', 'network', path.join('de', 'netzwerk')]) {
     const p = path.join(outDir, obsoleteDir);
     if (fs.existsSync(p)) {
       fs.rmSync(p, { recursive: true, force: true });

@@ -133,7 +133,9 @@ const ALL_TOOL_FOOTER_LINKS = [
     ? [{ key: 'veranstalter', label: 'Anbieter & Konditionen', href: '/veranstalter/' }]
     : []),
   { key: 'bpm', label: 'BPM-Zähler', href: '/bpm/' },
-  { key: 'netzwerk', label: 'Szene & Netzwerk', href: '/netzwerk/' },
+  ...(ACTIVE_BRAND.id !== 'sugarpush'
+    ? [{ key: 'netzwerk', label: 'Szene & Netzwerk', href: '/netzwerk/' } as const]
+    : []),
 ] as const;
 
 export const TOOL_FOOTER_LINKS = ALL_TOOL_FOOTER_LINKS;

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { ACTIVE_BRAND } from '../brands/index.ts';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { downloadMultiEventIcs, isSchedulableForCalendarFeed } from '../lib/calendarFeeds.ts';
 import { getCurrentLocale } from '../lib/i18n.ts';
@@ -128,10 +129,17 @@ export function WatchlistToolbar({
         window.matchMedia('(hover: none)').matches);
 
     if (isCoarse && typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      const locale = getCurrentLocale();
       try {
         await navigator.share({
-          title: 'Mein WCS-Jahr – Merkliste (wcs-hannover.de)',
-          text: `Meine West Coast Swing Merkliste (${ids.length} ${ids.length === 1 ? 'Termin' : 'Termine'})`,
+          title:
+            locale === 'en'
+              ? `My WCS Year – Watchlist (${ACTIVE_BRAND.domain})`
+              : `Mein WCS-Jahr – Merkliste (${ACTIVE_BRAND.domain})`,
+          text:
+            locale === 'en'
+              ? `My West Coast Swing watchlist (${ids.length} ${ids.length === 1 ? 'event' : 'events'})`
+              : `Meine West Coast Swing Merkliste (${ids.length} ${ids.length === 1 ? 'Termin' : 'Termine'})`,
           url: shareUrl,
         });
         trackUmamiEvent('Merkliste: Teilen', {
@@ -164,11 +172,16 @@ export function WatchlistToolbar({
   const handleExportIcs = () => {
     if (schedulableCount === 0) return;
     const filename = mode === 'shared' ? 'wcs-merkliste.ics' : 'mein-wcs-jahr.ics';
+    const locale = getCurrentLocale();
     const result = downloadMultiEventIcs(events, filename, {
       calendarName:
         mode === 'shared'
-          ? 'Geteilte WCS-Merkliste (wcs-hannover.de)'
-          : 'Mein WCS-Jahr (wcs-hannover.de)',
+          ? locale === 'en'
+            ? `Shared WCS Watchlist (${ACTIVE_BRAND.domain})`
+            : `Geteilte WCS-Merkliste (${ACTIVE_BRAND.domain})`
+          : locale === 'en'
+            ? `My WCS Year (${ACTIVE_BRAND.domain})`
+            : `Mein WCS-Jahr (${ACTIVE_BRAND.domain})`,
     });
     trackUmamiEvent('Merkliste: ICS-Export', {
       modus: mode,

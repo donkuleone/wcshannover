@@ -64,7 +64,7 @@ export function downloadEventsCsv(events: readonly WcsEvent[]): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'wcs-hannover-veranstaltungen.csv';
+  a.download = 'wcs-events.csv';
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);

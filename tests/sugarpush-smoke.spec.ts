@@ -128,19 +128,24 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
     await context.close();
   });
 
-  test('loads planner, WSDC, BPM, and network subpages without errors or /veranstalter/ 404 links', async ({
+  test('loads planner, WSDC, and BPM subpages without errors, /veranstalter/ or /network/ links', async ({
     page,
   }) => {
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(err.message));
 
-    for (const route of ['/planner/', '/de/planer/', '/wsdc/', '/de/wsdc/', '/bpm/', '/network/', '/de/netzwerk/']) {
+    for (const route of ['/planner/', '/de/planer/', '/wsdc/', '/de/wsdc/', '/bpm/']) {
       await page.goto(route, { waitUntil: 'networkidle' });
       await expect(page.locator('html')).toHaveAttribute('data-brand', 'sugarpush');
       await expect(page.locator('[data-brand-logo="sugarpush"]').first()).toBeVisible();
       await expect(page.locator('a[href^="/veranstalter/"]')).toHaveCount(0);
+      await expect(page.locator('a[href="/network/"], a[href="/de/netzwerk/"]')).toHaveCount(0);
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index, follow');
     }
+
+    const distDir = path.resolve(process.cwd(), 'dist-sugarpush');
+    expect(fs.existsSync(path.join(distDir, 'network', 'index.html'))).toBe(false);
+    expect(fs.existsSync(path.join(distDir, 'de', 'netzwerk', 'index.html'))).toBe(false);
 
     // Internal stats page is now inside the protected Admin dashboard (/admin/?tab=stats)
     await page.goto('/admin/', { waitUntil: 'networkidle' });

@@ -1,5 +1,6 @@
 import L from 'leaflet';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { ACTIVE_BRAND } from '../brands/index.ts';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { buildGoogleMapsDirectionsUrl, buildGoogleMapsPlaceUrl } from '../lib/calendar.ts';
 import { CATEGORY_COLORS } from '../lib/config.ts';
@@ -129,7 +130,7 @@ function buildPopupHtml(group: PinGroup, locale: Locale = getCurrentLocale()): s
   const allEvents = [...group.matchedEvents, ...group.mutedEvents];
   const isMulti = allEvents.length > 1;
   const distLine =
-    group.distanceKm >= 10
+    ACTIVE_BRAND.id !== 'sugarpush' && group.distanceKm >= 10
       ? ` · ${escapeHtml(t('map.popupFromHannover', locale, { km: formatRadiusKm(group.distanceKm) }))}`
       : '';
 
@@ -249,10 +250,11 @@ export function EventMap({
     const container = mapElRef.current;
     if (!container || mapInstanceRef.current) return;
 
+    const isSugarPush = ACTIVE_BRAND.id === 'sugarpush';
     const map = L.map(container, {
-      center: [HANNOVER_COORDS[0], HANNOVER_COORDS[1]],
-      zoom: 11,
-      minZoom: 4,
+      center: isSugarPush ? [50.5, 10.5] : [HANNOVER_COORDS[0], HANNOVER_COORDS[1]],
+      zoom: isSugarPush ? 4 : 11,
+      minZoom: isSugarPush ? 2 : 4,
       scrollWheelZoom: false,
     });
 
@@ -519,13 +521,23 @@ export function EventMap({
     return () => window.cancelAnimationFrame(rafId);
   }, [focusRequest]);
 
-  const handleQuickZoom = (scope: 'Hannover' | 'Region' | 'WSDC' | 'Pro') => {
+  const handleQuickZoom = (scope: 'Hannover' | 'Region' | 'Europe' | 'World' | 'WSDC' | 'Pro') => {
     const map = mapInstanceRef.current;
     if (!map) return;
     trackUmamiEvent('Karte: Ansicht', { aktion: scope });
 
     if (scope === 'Hannover') {
       map.setView([HANNOVER_COORDS[0], HANNOVER_COORDS[1]], 12, { animate: true });
+      return;
+    }
+
+    if (scope === 'Europe') {
+      map.setView([50.5, 10.5], 4, { animate: true });
+      return;
+    }
+
+    if (scope === 'World') {
+      map.setView([25, 0], 2, { animate: true });
       return;
     }
 
@@ -613,20 +625,41 @@ export function EventMap({
                 id="map-fullscreen-controls"
                 class="flex flex-wrap items-center gap-1.5 text-xs font-bold"
               >
-                <button
-                  type="button"
-                  onClick={() => handleQuickZoom('Hannover')}
-                  class="min-h-[36px] px-3 py-1.5 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
-                >
-                  Hannover
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleQuickZoom('Region')}
-                  class="min-h-[36px] px-3 py-1.5 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
-                >
-                  Region
-                </button>
+                {ACTIVE_BRAND.id === 'sugarpush' ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => handleQuickZoom('Europe')}
+                      class="min-h-[36px] px-3 py-1.5 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
+                    >
+                      {locale === 'en' ? 'Europe' : 'Europa'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleQuickZoom('World')}
+                      class="min-h-[36px] px-3 py-1.5 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
+                    >
+                      {locale === 'en' ? 'World' : 'Welt'}
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => handleQuickZoom('Hannover')}
+                      class="min-h-[36px] px-3 py-1.5 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
+                    >
+                      Hannover
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleQuickZoom('Region')}
+                      class="min-h-[36px] px-3 py-1.5 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
+                    >
+                      Region
+                    </button>
+                  </>
+                )}
                 {filterState.wsdcMode !== 'off' && (
                   <button
                     type="button"
@@ -694,20 +727,41 @@ export function EventMap({
 
               {/* Zeile 2: Schnell-Zoom-Buttons */}
               <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
-                <button
-                  type="button"
-                  onClick={() => handleQuickZoom('Hannover')}
-                  class="px-2.5 py-1 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
-                >
-                  Hannover
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleQuickZoom('Region')}
-                  class="px-2.5 py-1 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
-                >
-                  Region
-                </button>
+                {ACTIVE_BRAND.id === 'sugarpush' ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => handleQuickZoom('Europe')}
+                      class="px-2.5 py-1 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
+                    >
+                      {locale === 'en' ? 'Europe' : 'Europa'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleQuickZoom('World')}
+                      class="px-2.5 py-1 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
+                    >
+                      {locale === 'en' ? 'World' : 'Welt'}
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => handleQuickZoom('Hannover')}
+                      class="px-2.5 py-1 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
+                    >
+                      Hannover
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleQuickZoom('Region')}
+                      class="px-2.5 py-1 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
+                    >
+                      Region
+                    </button>
+                  </>
+                )}
                 {filterState.wsdcMode !== 'off' && (
                   <button
                     type="button"

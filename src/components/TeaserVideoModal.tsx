@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'preact/hooks';
+import { ACTIVE_BRAND } from '../brands/index.ts';
 import type { TeaserVideoConfig } from '../brands/types.ts';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { getCurrentLocale } from '../lib/i18n.ts';
@@ -101,8 +102,8 @@ export function TeaserVideoModal({
               class="text-base sm:text-xl font-extrabold text-wcsNavy-900 dark:text-white leading-snug"
             >
               {isEn
-                ? (video.titleEn ?? 'How West Coast Swing Hannover works')
-                : (video.titleDe ?? 'So funktioniert West Coast Swing Hannover')}
+                ? (video.titleEn ?? `How ${ACTIVE_BRAND.title} works`)
+                : (video.titleDe ?? `So funktioniert ${ACTIVE_BRAND.title}`)}
             </h3>
           </div>
 
@@ -260,8 +261,8 @@ export function TeaserVideoBanner({
                 src={video.poster}
                 alt={
                   isEn
-                    ? 'Video preview: West Coast Swing Hannover Quick Tour'
-                    : 'Video-Vorschau: West Coast Swing Hannover Kurz-Tour'
+                    ? `Video preview: ${ACTIVE_BRAND.title} Quick Tour`
+                    : `Video-Vorschau: ${ACTIVE_BRAND.title} Kurz-Tour`
                 }
                 loading="lazy"
                 decoding="async"
@@ -292,8 +293,10 @@ export function TeaserVideoBanner({
                   class="text-left hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors cursor-pointer"
                 >
                   {isEn
-                    ? 'West Coast Swing Hannover Quick Tour'
-                    : 'WCS Hannover & Region Kurz-Tour'}
+                    ? `${ACTIVE_BRAND.title} Quick Tour`
+                    : ACTIVE_BRAND.id === 'sugarpush'
+                      ? `${ACTIVE_BRAND.title} Kurz-Tour`
+                      : 'WCS Hannover & Region Kurz-Tour'}
                 </button>
               </h3>
               <p class="text-xs sm:text-sm text-wcsNavy-600 dark:text-slate-300 leading-relaxed">
@@ -397,8 +400,8 @@ export function TeaserVideoBanner({
             src={video.poster}
             alt={
               isEn
-                ? 'Video preview: West Coast Swing Hannover Quick Tour'
-                : 'Video-Vorschau: West Coast Swing Hannover Kurz-Tour'
+                ? `Video preview: ${ACTIVE_BRAND.title} Quick Tour`
+                : `Video-Vorschau: ${ACTIVE_BRAND.title} Kurz-Tour`
             }
             loading="lazy"
             decoding="async"
@@ -435,8 +438,8 @@ export function TeaserVideoBanner({
             class="text-lg sm:text-2xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white leading-snug"
           >
             {isEn
-              ? 'West Coast Swing Hannover in under 2 minutes'
-              : 'West Coast Swing Hannover in unter 2 Minuten'}
+              ? `${ACTIVE_BRAND.title} in under 2 minutes`
+              : `${ACTIVE_BRAND.title} in unter 2 Minuten`}
           </h2>
 
           <p class="text-xs sm:text-sm text-wcsNavy-700 dark:text-slate-300 leading-relaxed">

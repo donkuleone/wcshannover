@@ -24,9 +24,10 @@ interface HeaderProps {
   onLocaleChange?: (locale: Locale) => void;
 }
 
-const NAV_LABEL_KEYS: Record<string, 'nav.events' | 'nav.history' | 'nav.imprint' | 'nav.shop'> = {
+const NAV_LABEL_KEYS: Record<string, 'nav.events' | 'nav.history' | 'nav.about' | 'nav.imprint' | 'nav.shop'> = {
   '#veranstaltungen': 'nav.events',
   '#geschichte': 'nav.history',
+  '/about/': 'nav.about',
   '#impressum': 'nav.imprint',
 };
 
@@ -47,6 +48,7 @@ export function Header({
   const homeHref = getLocalizedRoute('home', locale);
   const resolveHref = (href: string, external: boolean) => {
     if (external) return href;
+    if (href === '/about/') return getLocalizedRoute('about', locale);
     if (isSubpage && href.startsWith('#')) {
       return `${homeHref}${href}`;
     }

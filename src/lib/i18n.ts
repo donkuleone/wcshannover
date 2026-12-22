@@ -20,6 +20,7 @@ export type RouteKey =
   | 'melden'
   | 'veranstalter'
   | 'netzwerk'
+  | 'about'
   | 'stats';
 
 export interface RouteMapping {
@@ -51,6 +52,7 @@ const ROUTE_MAPPINGS_HANNOVER: readonly RouteMapping[] = [
   { key: 'melden', de: '/melden/', en: '/en/submit/', changefreq: 'monthly', priority: '0.7' },
   { key: 'veranstalter', de: '/veranstalter/', en: null, changefreq: 'weekly', priority: '0.85' },
   { key: 'netzwerk', de: '/netzwerk/', en: '/en/network/', changefreq: 'monthly', priority: '0.7' },
+  { key: 'about', de: '/about/', en: '/en/about/', changefreq: 'monthly', priority: '0.6' },
   { key: 'stats', de: '/stats/', en: null, changefreq: 'weekly', priority: '0.5' },
 ] as const;
 
@@ -66,6 +68,7 @@ const ROUTE_MAPPINGS_SUGARPUSH: readonly RouteMapping[] = [
   { key: 'melden', de: '/de/melden/', en: '/submit/', changefreq: 'monthly', priority: '0.7' },
   { key: 'veranstalter', de: '/veranstalter/', en: null, changefreq: 'weekly', priority: '0.85' },
   { key: 'netzwerk', de: '/de/netzwerk/', en: '/network/', changefreq: 'monthly', priority: '0.7' },
+  { key: 'about', de: '/de/about/', en: '/about/', changefreq: 'monthly', priority: '0.7' },
   { key: 'stats', de: '/stats/', en: null, changefreq: 'weekly', priority: '0.5' },
 ] as const;
 
@@ -582,6 +585,7 @@ const DE_DICT = {
   'nav.planner.pros.sub': 'Workshops & Profile nach Gast-Pro',
   'nav.events': 'Veranstaltungen',
   'nav.history': 'Geschichte',
+  'nav.about': 'Über uns',
   'nav.imprint': 'Impressum & Kontakt',
   'nav.shop': 'Shop',
   'nav.submitEvent': 'Veranstaltung melden',
@@ -1122,6 +1126,7 @@ const EN_DICT: Record<TranslationKey, string> = {
   'nav.planner.pros.sub': 'Workshops & profiles by guest pro',
   'nav.events': 'Events',
   'nav.history': 'History',
+  'nav.about': 'About',
   'nav.imprint': 'Contact & Imprint',
   'nav.shop': 'Shop',
   'nav.submitEvent': 'Submit event',

@@ -495,6 +495,7 @@ function applyBrandHtmlTransform(): Plugin {
         { deOld: '/bpm/', enOld: '/en/bpm/', deNew: '/de/bpm/', enNew: '/bpm/' },
         { deOld: '/melden/', enOld: '/en/submit/', deNew: '/de/melden/', enNew: '/submit/' },
         { deOld: '/netzwerk/', enOld: '/en/network/', deNew: '/de/netzwerk/', enNew: '/network/' },
+        { deOld: '/about/', enOld: '/en/about/', deNew: '/de/about/', enNew: '/about/' },
       ];
       for (const mapping of sugarPushRouteMap) {
         const deOldUrl = `https://sugarpush.dance${mapping.deOld}`;
@@ -701,6 +702,12 @@ function relocateSugarPushLocaleRoutes(outDir: string): void {
       deTo: 'de/netzwerk/index.html',
       enFrom: 'en/network/index.html',
       enTo: 'network/index.html',
+    },
+    {
+      deFrom: 'about/index.html',
+      deTo: 'de/about/index.html',
+      enFrom: 'en/about/index.html',
+      enTo: 'about/index.html',
     },
   ];
 
@@ -1466,6 +1473,7 @@ export default defineConfig({
         pros: path.resolve(process.cwd(), 'pros/index.html'),
         veranstalter: path.resolve(process.cwd(), 'veranstalter/index.html'),
         netzwerk: path.resolve(process.cwd(), 'netzwerk/index.html'),
+        about: path.resolve(process.cwd(), 'about/index.html'),
         admin: path.resolve(process.cwd(), 'admin/index.html'),
         enMain: path.resolve(process.cwd(), 'en/index.html'),
         enPlaner: path.resolve(process.cwd(), 'en/planner/index.html'),
@@ -1477,6 +1485,7 @@ export default defineConfig({
         enWsdc: path.resolve(process.cwd(), 'en/wsdc/index.html'),
         enPros: path.resolve(process.cwd(), 'en/pros/index.html'),
         enNetzwerk: path.resolve(process.cwd(), 'en/network/index.html'),
+        enAbout: path.resolve(process.cwd(), 'en/about/index.html'),
       },
     },
   },

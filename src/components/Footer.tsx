@@ -6,9 +6,10 @@ interface FooterProps {
   isSubpage?: boolean;
 }
 
-const NAV_LABEL_KEYS: Record<string, 'nav.events' | 'nav.history' | 'nav.imprint' | 'nav.shop'> = {
+const NAV_LABEL_KEYS: Record<string, 'nav.events' | 'nav.history' | 'nav.about' | 'nav.imprint' | 'nav.shop'> = {
   '#veranstaltungen': 'nav.events',
   '#geschichte': 'nav.history',
+  '/about/': 'nav.about',
   '#impressum': 'nav.imprint',
 };
 
@@ -16,8 +17,11 @@ export function Footer({ isSubpage = false }: FooterProps) {
   const locale = getCurrentLocale();
   const year = new Date().getFullYear();
   const homeHref = getLocalizedRoute('home', locale);
-  const resolveHref = (href: string, external: boolean) =>
-    !external && isSubpage && href.startsWith('#') ? `${homeHref}${href}` : href;
+  const resolveHref = (href: string, external: boolean) => {
+    if (external) return href;
+    if (href === '/about/') return getLocalizedRoute('about', locale);
+    return isSubpage && href.startsWith('#') ? `${homeHref}${href}` : href;
+  };
 
   return (
     <footer class="border-t border-wcsNavy-200 dark:border-slate-800 bg-wcsNavy-50 dark:bg-wcsNavy-900">

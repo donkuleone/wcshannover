@@ -185,6 +185,21 @@ const CARDS = [
         <div class="mini-row"><span class="dot teal"></span><span>Workshop / Festival</span><span class="tag">Details</span></div>
       </div>`,
   },
+  {
+    file: 'about.png',
+    kicker: 'ABOUT SUGARPUSH.DANCE',
+    title: 'You are West Coast Swing',
+    subtitle: 'Every floor matters – from your hometown to global events. Independent community project for dancers and organizers.',
+    pills: ['No ads', 'No fees', 'No account', 'Privacy first'],
+    url: 'sugarpush.dance/about/',
+    visual: `
+      <div class="visual-card">
+        <div class="mini-row"><span class="dot teal"></span><span>For Dancers &amp; Social Floor</span><span class="tag teal-tag">Open</span></div>
+        <div class="mini-row"><span class="dot amber"></span><span>For Event Organizers</span><span class="tag amber-tag">100% Control</span></div>
+        <div class="mini-row"><span class="dot violet"></span><span>Waitlists &amp; Fair Tickets</span><span class="tag violet-tag">No Fees</span></div>
+        <div class="mini-row"><span class="dot blue"></span><span>Transparent &amp; Ad-Free</span><span class="tag">Community</span></div>
+      </div>`,
+  },
 ];
 
 function renderCardHtml(card) {

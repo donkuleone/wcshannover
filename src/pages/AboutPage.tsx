@@ -158,6 +158,7 @@ export function AboutPage() {
   const organizerItems = isDe ? ORGANIZER_ITEMS_DE : ORGANIZER_ITEMS_EN;
   const principles = isDe ? PRINCIPLES_DE : PRINCIPLES_EN;
   const submitHref = getLocalizedRoute('melden', locale);
+  const contactHref = `${getLocalizedRoute('home', locale)}#contact-form`;
 
   return (
     <div class="min-h-screen flex flex-col bg-wcsNavy-100 text-wcsNavy-800 dark:bg-wcsNavy-900 dark:text-slate-100">
@@ -211,8 +212,8 @@ export function AboutPage() {
 
           <div class="pt-2 flex flex-wrap justify-center gap-3">
             <a
-              href="mailto:contact@sugarpush.dance"
-              onClick={() => trackUmamiEvent('About: Kontakt-E-Mail', { locale })}
+              href={contactHref}
+              onClick={() => trackUmamiEvent('About: Kontaktformular', { locale, position: 'Hero' })}
               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-wcsPink-600 hover:bg-wcsPink-700 dark:bg-wcsPink-500 dark:hover:bg-wcsPink-400 text-white dark:text-wcsNavy-950 shadow-sm transition-colors"
             >
               <svg
@@ -427,16 +428,17 @@ export function AboutPage() {
             {isDe ? 'Fragen, Event-Hinweis oder einfach Feedback?' : 'Questions, event tip, or feedback?'}
           </p>
           <p class="text-sm text-wcsNavy-500 dark:text-slate-400">
-            {isDe ? 'Schreib direkt an ' : 'Reach out directly at '}
+            {isDe ? 'Nutze einfach das ' : 'Just use our '}
             <a
-              href="mailto:contact@sugarpush.dance"
+              href={contactHref}
+              onClick={() => trackUmamiEvent('About: Kontaktformular', { locale, position: 'Footer' })}
               class="font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
             >
-              contact@sugarpush.dance
+              {isDe ? 'Kontaktformular' : 'contact form'}
             </a>
             {isDe
-              ? ' oder nutze „Änderung melden“ direkt auf der jeweiligen Event-Seite.'
-              : ' or use “Report change” on any event page.'}
+              ? ' oder „Änderung melden“ direkt auf der jeweiligen Event-Seite.'
+              : ' or “Report change” on any event page.'}
           </p>
         </section>
       </main>

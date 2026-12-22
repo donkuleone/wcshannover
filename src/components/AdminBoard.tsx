@@ -106,19 +106,26 @@ export function AdminBoard({ fetchJson, onFeedback }: AdminBoardProps) {
     void load();
   }, [load]);
 
-  const handleAction = async (id: string, action: 'remove' | 'done' | 'pause' | 'restore' | 'delete') => {
+  const handleAction = async (
+    id: string,
+    action: 'remove' | 'done' | 'pause' | 'restore' | 'delete' | 'resend_link',
+  ) => {
     if (action === 'delete' && !window.confirm(ta('Eintrag wirklich endgültig aus D1 löschen?'))) {
       return;
     }
     setBusyId(id);
     try {
-      await fetchJson<{ ok: boolean }>('/api/admin/board', {
+      const res = await fetchJson<{ ok: boolean; email?: string }>('/api/admin/board', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id, action }),
       });
-      onFeedback(ta('Pinnwand-Eintrag aktualisiert.'));
-      await load();
+      if (action === 'resend_link') {
+        onFeedback(ta('Verwaltungs-Link wurde erneut an {email} gesendet.', { email: res.email || '—' }));
+      } else {
+        onFeedback(ta('Pinnwand-Eintrag aktualisiert.'));
+        await load();
+      }
     } catch (err) {
       onFeedback(err instanceof Error ? err.message : ta('Moderation fehlgeschlagen.'), true);
     } finally {
@@ -301,6 +308,16 @@ export function AdminBoard({ fetchJson, onFeedback }: AdminBoardProps) {
                       class="px-3 py-1 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-bold cursor-pointer disabled:opacity-50"
                     >
                       {ta('Wieder freigeben')}
+                    </button>
+                  )}
+                  {(post.status === 'active' || post.status === 'paused') && (
+                    <button
+                      type="button"
+                      disabled={isBusy}
+                      onClick={() => void handleAction(post.id, 'resend_link')}
+                      class="px-3 py-1 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-bold cursor-pointer disabled:opacity-50"
+                    >
+                      {ta('Link erneut senden')}
                     </button>
                   )}
                   <button

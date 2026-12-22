@@ -2,6 +2,7 @@
  * E-Mail-Benachrichtigungen für neue Cloudflare-D1-Eingänge via Resend (Free Tier: 3.000/Mo, 0 €).
  * Aktiviert sich automatisch, sobald `RESEND_API_KEY` und `NOTIFY_EMAIL_TO` im Pages-Projekt gesetzt sind.
  */
+import type { EditQuickActionLinks } from './editTokens.ts';
 import type {
   NormalizedContactMessage,
   NormalizedEventSubmission,
@@ -126,6 +127,7 @@ export function buildSubmissionDecisionEmail(params: {
   titel: string;
   eventUrl?: string | null;
   editUrl?: string | null;
+  editActionLinks?: EditQuickActionLinks | null;
   reviewNote?: string;
   sourceBrand?: unknown;
   locale?: unknown;
@@ -134,7 +136,8 @@ export function buildSubmissionDecisionEmail(params: {
   const locale = resolveMailLocale(params.locale, params.sourceBrand);
   const note = String(params.reviewNote || '').trim();
   const titel = String(params.titel || (locale === 'en' ? 'your event' : 'deine Veranstaltung')).trim();
-  const editUrl = String(params.editUrl || '').trim();
+  const editUrl = String(params.editUrl || params.editActionLinks?.editUrl || '').trim();
+  const actionLinks = params.editActionLinks || null;
 
   if (locale === 'en') {
     if (params.decision === 'approved') {
@@ -151,6 +154,14 @@ export function buildSubmissionDecisionEmail(params: {
               '',
               'Update your event yourself later (no account needed):',
               editUrl,
+              ...(actionLinks
+                ? [
+                    'Quick links (open pre-filled for confirmation):',
+                    `• Sold out: ${actionLinks.soldOutUrl}`,
+                    `• Waitlist: ${actionLinks.waitlistUrl}`,
+                    `• Cancelled: ${actionLinks.cancelledUrl}`,
+                  ]
+                : []),
               'Tip for organizing teams: forward this email to your team or store the link together, so you can keep the event up to date as a group. Ticket status and time changes go live right away; links, title and category are reviewed first.',
             ]
           : []),
@@ -195,6 +206,14 @@ export function buildSubmissionDecisionEmail(params: {
             '',
             'Event später selbst aktualisieren (ohne Account):',
             editUrl,
+            ...(actionLinks
+              ? [
+                  'Schnell-Links (öffnen vorausgefüllt zur Bestätigung):',
+                  `• Ausverkauft: ${actionLinks.soldOutUrl}`,
+                  `• Warteliste: ${actionLinks.waitlistUrl}`,
+                  `• Absagen: ${actionLinks.cancelledUrl}`,
+                ]
+              : []),
             'Tipp für Orga-Teams: Du kannst diese E-Mail einfach an dein Team weiterleiten oder den Link gemeinsam ablegen, um das Event systematisch aktuell zu halten. Ticket-Status und Uhrzeit gehen sofort live; Links, Titel und Kategorie werden vorab kurz geprüft.',
           ]
         : []),
@@ -278,6 +297,7 @@ export function buildSubmissionVerifyEmail(params: {
 export function buildHeroDecisionEmail(params: {
   decision: 'approved' | 'rejected';
   name: string;
+  editUrl?: string | null;
   sourceBrand?: unknown;
   locale?: unknown;
   note?: string;
@@ -286,6 +306,7 @@ export function buildHeroDecisionEmail(params: {
   const locale = resolveMailLocale(params.locale, params.sourceBrand);
   const name = String(params.name || '').trim();
   const note = String(params.note || '').trim();
+  const editUrl = String(params.editUrl || '').trim();
 
   if (locale === 'en') {
     if (params.decision === 'approved') {
@@ -300,6 +321,7 @@ export function buildHeroDecisionEmail(params: {
           'What changes for you:',
           '• Changes to your events now go live immediately – no review step in between (we only take a quick look if a link looks suspicious).',
           '• Use the same edit link as before to keep your events up to date. Share it with your team if you organize together.',
+          ...(editUrl ? ['', `Your edit link: ${editUrl}`] : []),
           '• New events: after submitting you get a short confirmation email – one click and your event goes live immediately (similar events or suspicious links are still checked by us).',
           ...(note ? ['', `A personal note: ${note}`] : []),
           '',
@@ -340,6 +362,7 @@ export function buildHeroDecisionEmail(params: {
         'Das ändert sich für dich:',
         '• Änderungen an deinen Events gehen ab sofort direkt live – ohne Prüfschritt (nur wenn ein Link verdächtig aussieht, schauen wir kurz drauf).',
         '• Nutze weiter deinen bekannten Bearbeitungs-Link, um deine Events aktuell zu halten. Teile ihn gern mit deinem Orga-Team.',
+        ...(editUrl ? ['', `Dein Bearbeitungs-Link: ${editUrl}`] : []),
         '• Neue Events: Nach dem Absenden bekommst du eine kurze Bestätigungs-Mail – ein Klick, und dein Event geht sofort live (bei ähnlichen Events oder auffälligen Links schauen wir vorher kurz drauf).',
         ...(note ? ['', `Eine persönliche Notiz: ${note}`] : []),
         '',

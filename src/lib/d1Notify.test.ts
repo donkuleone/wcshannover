@@ -92,13 +92,19 @@ describe('Cloudflare D1 email notifications', () => {
       decision: 'approved',
       titel: 'Berlin Social',
       eventUrl: 'https://sugarpush.dance/events/berlin-social/',
-      editUrl: 'https://sugarpush.dance/melden/#edit=abc',
+      editActionLinks: {
+        editUrl: 'https://sugarpush.dance/melden/#edit=abc',
+        soldOutUrl: 'https://sugarpush.dance/melden/#edit=abc&action=sold_out',
+        waitlistUrl: 'https://sugarpush.dance/melden/#edit=abc&action=waitlist',
+        cancelledUrl: 'https://sugarpush.dance/melden/#edit=abc&action=cancelled',
+      },
       sourceBrand: 'sugarpush',
     });
     expect(approvedEn.subject).toBe('Approved: Berlin Social (Sugar Push)');
     expect(approvedEn.text).toContain('has been reviewed and published on Sugar Push');
     expect(approvedEn.text).toContain('Update your event yourself later (no account needed):');
     expect(approvedEn.text).toContain('https://sugarpush.dance/melden/#edit=abc');
+    expect(approvedEn.text).toContain('https://sugarpush.dance/melden/#edit=abc&action=sold_out');
     expect(approvedEn.text).not.toMatch(/Hallo|Freigegeben|Viele Grüße/);
 
     const rejectedEn = buildSubmissionDecisionEmail({
@@ -123,10 +129,16 @@ describe('Cloudflare D1 email notifications', () => {
   });
 
   it('builds Community Hero decision emails (DE/EN, brand + locale aware)', () => {
-    const approvedDe = buildHeroDecisionEmail({ decision: 'approved', name: 'Lisa', sourceBrand: 'hannover' });
+    const approvedDe = buildHeroDecisionEmail({
+      decision: 'approved',
+      name: 'Lisa',
+      editUrl: 'https://www.wcs-hannover.de/melden/#edit=hero123',
+      sourceBrand: 'hannover',
+    });
     expect(approvedDe.subject).toBe('🦸 Willkommen, Community Hero! (WCS Hannover)');
     expect(approvedDe.text).toContain('Hallo Lisa,');
     expect(approvedDe.text).toContain('gehen ab sofort direkt live');
+    expect(approvedDe.text).toContain('https://www.wcs-hannover.de/melden/#edit=hero123');
 
     const approvedEn = buildHeroDecisionEmail({ decision: 'approved', name: 'Sam', sourceBrand: 'sugarpush', note: 'Thanks for the flyers!' });
     expect(approvedEn.subject).toBe('🦸 Welcome, Community Hero! (Sugar Push)');

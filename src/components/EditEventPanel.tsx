@@ -34,9 +34,10 @@ interface SubmitResult {
 interface EditEventPanelProps {
   token: string;
   locale: Locale;
+  initialAction?: EditQuickAction;
 }
 
-export function EditEventPanel({ token, locale }: EditEventPanelProps) {
+export function EditEventPanel({ token, locale, initialAction = 'none' }: EditEventPanelProps) {
   const isEn = locale === 'en';
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -57,6 +58,7 @@ export function EditEventPanel({ token, locale }: EditEventPanelProps) {
   const [result, setResult] = useState<SubmitResult | null>(null);
 
   const dateSectionRef = useRef<HTMLDivElement>(null);
+  const initialActionAppliedRef = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -91,7 +93,24 @@ export function EditEventPanel({ token, locale }: EditEventPanelProps) {
         }
         if (!cancelled) {
           setOriginal(data.event);
-          setForm({ ...data.event });
+          let nextForm: EditableEventSnapshot = { ...data.event };
+          if (!initialActionAppliedRef.current && initialAction !== 'none') {
+            initialActionAppliedRef.current = true;
+            setQuickAction(initialAction);
+            if (initialAction === 'sold_out') {
+              nextForm = { ...nextForm, ticket_status: 'Ausverkauft' };
+            } else if (initialAction === 'waitlist') {
+              nextForm = {
+                ...nextForm,
+                ticket_status: nextForm.ticket_status.toLowerCase().includes('warteliste')
+                  ? nextForm.ticket_status
+                  : 'Warteliste',
+              };
+            } else if (initialAction === 'cancelled') {
+              nextForm = { ...nextForm, ticket_status: 'Abgesagt' };
+            }
+          }
+          setForm(nextForm);
           setExpiresAt(String(data.meta?.expiresAt || ''));
           setTrusted(Boolean(data.meta?.trusted));
           setIsHero(Boolean(data.meta?.isHero));

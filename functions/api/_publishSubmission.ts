@@ -15,16 +15,9 @@ import {
   sendResendEmail,
 } from '../../src/lib/d1Notify.ts';
 import { isValidEmailAddress } from '../../src/lib/d1Submit.ts';
-import {
-  ENSURE_EDIT_TOKENS_INDEX_SQL,
-  ENSURE_EDIT_TOKENS_TABLE_SQL,
-  buildEditEventUrl,
-  computeEditTokenExpiry,
-  generateEditToken,
-  hashEditToken,
-  normalizeQuickAction,
-} from '../../src/lib/editTokens.ts';
+import { normalizeQuickAction } from '../../src/lib/editTokens.ts';
 import { buildEventSlug } from '../../src/lib/seo.ts';
+import { issueEventEditToken, resolveActiveEventEditLinks } from './_editTokens.ts';
 import { markHeroIfAuthorIsHero } from './_heroFlag.ts';
 import { buildChangeRecord, loadExistingEvent, runWithChangeLog } from './_runLog.ts';
 import type { D1Database, D1Env } from './_types.ts';
@@ -151,28 +144,37 @@ export async function approveSubmissionRecord(
   });
   const eventUrl = `${brandMeta.baseUrl}/events/${slug}/`;
 
-  // Magic-Edit-Link erzeugen (nur bei Erst-Freigabe mit gültiger Rückmelde-E-Mail)
+  // Magic-Edit-Link deterministisch ableiten: bei Erst-Freigabe neu ausstellen,
+  // bei freigegebenen Änderungen bestehenden aktiven Link wiederverwenden.
   let editUrl = '';
+  let editActionLinks = null;
   let editTokenCreated = false;
-  if (!isEditSubmission && canNotifySubmitter) {
-    await db.prepare(ENSURE_EDIT_TOKENS_TABLE_SQL).run();
-    await db.prepare(ENSURE_EDIT_TOKENS_INDEX_SQL).run();
-    const rawToken = generateEditToken();
-    const tokenHash = await hashEditToken(rawToken);
-    const expiresAt = computeEditTokenExpiry({
-      datum: normalized.row.datum,
-      endDatum: normalized.row.end_datum,
-      wiederholung: normalized.row.wiederholung,
-    });
-    await db
-      .prepare(
-        `INSERT INTO event_edit_tokens (token_hash, submission_id, published_event_id, source_brand, expires_at, created_at)
-         VALUES (?, ?, ?, ?, ?, ?);`,
-      )
-      .bind(tokenHash, id, normalized.row.id, brandMeta.brand, expiresAt, nowIso)
-      .run();
-    editUrl = buildEditEventUrl(brandMeta.baseUrl, rawToken);
-    editTokenCreated = true;
+  if (canNotifySubmitter) {
+    if (!isEditSubmission) {
+      const issued = await issueEventEditToken(db, env, {
+        eventId: normalized.row.id,
+        submissionId: id,
+        sourceBrand: brandMeta.brand,
+        datum: normalized.row.datum,
+        endDatum: normalized.row.end_datum,
+        wiederholung: normalized.row.wiederholung,
+        nowIso,
+      });
+      if (issued) {
+        editUrl = issued.links.editUrl;
+        editActionLinks = issued.links;
+        editTokenCreated = true;
+      }
+    } else {
+      const active = await resolveActiveEventEditLinks(db, env, {
+        eventId: normalized.row.id,
+        sourceBrand: brandMeta.brand,
+      });
+      if (active) {
+        editUrl = active.links.editUrl;
+        editActionLinks = active.links;
+      }
+    }
   }
 
   let submitterNotified = false;
@@ -182,6 +184,7 @@ export async function approveSubmissionRecord(
       titel: normalized.row.titel,
       eventUrl,
       editUrl: editUrl || undefined,
+      editActionLinks,
       reviewNote,
       sourceBrand,
       locale: submission.payload?.locale,

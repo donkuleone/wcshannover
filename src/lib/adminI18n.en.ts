@@ -151,7 +151,10 @@ export const ADMIN_EN: Record<string, string> = {
   'Event-ID:': 'Event ID:',
   ' · von {editorName}': ' · by {editorName}',
   'Link sperren': 'Revoke link',
+  'Link erneut senden': 'Resend link',
   'Link neu erzeugen': 'Regenerate link',
+  'Bearbeitungs-Link wurde erneut an {email} gesendet.': 'Edit link was resent to {email}.',
+  'Verwaltungs-Link wurde erneut an {email} gesendet.': 'Manage link was resent to {email}.',
   'Notiz:': 'Note:',
   'ohne Datum': 'no date',
   'ohne Ort': 'no location',
@@ -674,8 +677,22 @@ export const ADMIN_SERVER_EN: Record<string, string> = {
   'Live-Änderung nicht gefunden.': 'Live change not found.',
   'Diese Änderung wurde bereits zurückgenommen.': 'This change has already been reverted.',
   'Fehler bei Revert/Bestätigung.': 'Error during revert/confirmation.',
-  'Felder "eventId" und "action" ("list" | "revoke" | "rotate") erforderlich.':
-    'Fields "eventId" and "action" ("list" | "revoke" | "rotate") are required.',
+  'Felder "eventId" und "action" ("list" | "link" | "resend" | "revoke" | "rotate") erforderlich.':
+    'Fields "eventId" and "action" ("list" | "link" | "resend" | "revoke" | "rotate") are required.',
+  'RESEND_API_KEY ist nicht konfiguriert.':
+    'RESEND_API_KEY is not configured.',
+  'Keine gültige Rückmelde-E-Mail für dieses Event hinterlegt.':
+    'No valid contact email is stored for this event.',
+  'E-Mail konnte aktuell nicht versendet werden.':
+    'Email could not be sent right now.',
+  'Pinnwand-Eintrag nicht gefunden.':
+    'Board post not found.',
+  'Dieser Eintrag hat noch keinen Verwaltungs-Link (unbestätigt).':
+    'This post does not have a manage link yet (unconfirmed).',
+  'Verwaltungs-Link konnte nicht erneut abgeleitet werden.':
+    'Manage link could not be re-derived.',
+  'APP_SECRET ist nicht konfiguriert – kein ableitbarer Link erzeugbar.':
+    'APP_SECRET is not configured – cannot derive a link.',
   'Fehler bei Token-Verwaltung.': 'Error managing tokens.',
   'Unexpected D1 error': 'Unexpected D1 error',
   'Fehler beim Speichern in D1.': 'Error saving to D1.',
@@ -744,6 +761,7 @@ export const ADMIN_SERVER_EN: Record<string, string> = {
 export const ADMIN_SERVER_PATTERNS: Array<[RegExp, string]> = [
   [/^Event "(.+)" nicht mehr vorhanden\.$/, 'Event "$1" no longer exists.'],
   [/^Event "(.+)" nicht gefunden\.$/, 'Event "$1" not found.'],
+  [/^Kein aktiver ableitbarer Bearbeitungs-Link für "(.+)" gefunden\.$/, 'No active derivable edit link found for "$1".'],
   [/^Lauf "(.+)" nicht gefunden\.$/, 'Run "$1" not found.'],
   [/^Meldung "(.+)" nicht gefunden\.$/, 'Submission "$1" not found.'],
   [/^Anfrage "(.+)" nicht gefunden\.$/, 'Request "$1" not found.'],

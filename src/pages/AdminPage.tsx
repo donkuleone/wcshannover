@@ -570,7 +570,7 @@ export function AdminPage() {
 
   const handleEditTokenAction = async (
     eventId: string,
-    action: 'revoke' | 'rotate',
+    action: 'revoke' | 'rotate' | 'resend',
     sourceBrand?: string,
   ) => {
     setSaving(true);
@@ -581,6 +581,8 @@ export function AdminPage() {
         ok: true;
         revoked?: boolean;
         rotated?: boolean;
+        resent?: boolean;
+        email?: string;
         editUrl?: string;
         expiresAt?: string;
       }>('/api/admin/edit-tokens', {
@@ -594,6 +596,8 @@ export function AdminPage() {
         } catch {
           setFeedbackMsg(ta('Neuer Bearbeitungs-Link erzeugt: {editUrl}', { editUrl: res.editUrl }));
         }
+      } else if (action === 'resend') {
+        setFeedbackMsg(ta('Bearbeitungs-Link wurde erneut an {email} gesendet.', { email: res.email || '—' }));
       } else {
         setFeedbackMsg(ta('Bearbeitungs-Link(s) für {eventId} wurden gesperrt.', { eventId }));
       }
@@ -1406,6 +1410,18 @@ export function AdminPage() {
                                         }
                                         class="px-2 py-0.5 rounded-lg border border-rose-300 dark:border-rose-800 text-[11px] font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/50 disabled:opacity-50"
                                       >{ta('Link sperren')}</button>
+                                      <button
+                                        type="button"
+                                        disabled={saving}
+                                        onClick={() =>
+                                          handleEditTokenAction(
+                                            editEventId,
+                                            'resend',
+                                            String(sub.payload?.sourceBrand || 'hannover'),
+                                          )
+                                        }
+                                        class="px-2 py-0.5 rounded-lg border border-emerald-300 dark:border-emerald-700 text-[11px] font-semibold text-emerald-700 dark:text-emerald-200 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 disabled:opacity-50"
+                                      >{ta('Link erneut senden')}</button>
                                       <button
                                         type="button"
                                         disabled={saving}

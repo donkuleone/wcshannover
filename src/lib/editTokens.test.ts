@@ -1,20 +1,25 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildEditEventUrl,
+  buildEditQuickActionLinks,
   buildEventEditDiff,
   computeEditTokenExpiry,
+  deriveEventEditToken,
   extractEditableEventFields,
-  generateEditToken,
   hashEditToken,
   isPlausibleEditToken,
   normalizeQuickAction,
 } from './editTokens.ts';
 
 describe('editTokens', () => {
-  it('generates URL-safe tokens and deterministic SHA-256 hashes', async () => {
-    const t1 = generateEditToken();
-    const t2 = generateEditToken();
+  it('derives deterministic HMAC tokens per eventId + version and SHA-256 hashes', async () => {
+    const t1 = await deriveEventEditToken('ev-1', 1, 'test-secret');
+    const t1Again = await deriveEventEditToken('ev-1', 1, 'test-secret');
+    const t2 = await deriveEventEditToken('ev-1', 2, 'test-secret');
+    const tOther = await deriveEventEditToken('ev-2', 1, 'test-secret');
+    expect(t1).toBe(t1Again);
     expect(t1).not.toBe(t2);
+    expect(t1).not.toBe(tOther);
     expect(isPlausibleEditToken(t1)).toBe(true);
     expect(isPlausibleEditToken('short')).toBe(false);
 
@@ -24,9 +29,16 @@ describe('editTokens', () => {
     expect(h1).toBe(h1Again);
   });
 
-  it('builds hash-fragment edit URLs to avoid Referer/log leaks', () => {
+  it('builds hash-fragment edit URLs and quick-action links to avoid Referer/log leaks', () => {
     const url = buildEditEventUrl('https://www.wcs-hannover.de/', 'abc_DEF-123');
     expect(url).toBe('https://www.wcs-hannover.de/melden/#edit=abc_DEF-123');
+    const links = buildEditQuickActionLinks('https://sugarpush.dance/', 'abc_DEF-123');
+    expect(links).toEqual({
+      editUrl: 'https://sugarpush.dance/melden/#edit=abc_DEF-123',
+      soldOutUrl: 'https://sugarpush.dance/melden/#edit=abc_DEF-123&action=sold_out',
+      waitlistUrl: 'https://sugarpush.dance/melden/#edit=abc_DEF-123&action=waitlist',
+      cancelledUrl: 'https://sugarpush.dance/melden/#edit=abc_DEF-123&action=cancelled',
+    });
   });
 
   it('computes sensible expiry windows for recurring, dated, and undated events', () => {

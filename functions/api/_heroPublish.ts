@@ -12,7 +12,17 @@ import {
   HERO_PUBLISH_REVIEWER,
 } from '../../src/lib/heroPublish.ts';
 import { buildSubmissionVerifyEmail, resolveBrandMailMeta, resolveMailLocale, sendResendEmail } from '../../src/lib/d1Notify.ts';
-import { hashEditToken, generateEditToken } from '../../src/lib/editTokens.ts';
+import { hashEditToken } from '../../src/lib/editTokens.ts';
+
+function generateOneTimeVerifyToken(): string {
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 1) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
 import { normalizeEmailForTrust } from '../../src/lib/editTrust.ts';
 import { loadTrustDecision, parsePositiveInt } from './_editApply.ts';
 import type { D1Database, D1Env } from './_types.ts';
@@ -29,7 +39,7 @@ export async function createVerificationToken(
   now = new Date(),
 ): Promise<string> {
   await ensureEmailVerificationsTable(db);
-  const raw = generateEditToken();
+  const raw = generateOneTimeVerifyToken();
   const hash = await hashEditToken(raw);
   const expires = new Date(now.getTime() + VERIFY_TOKEN_TTL_HOURS * 3_600_000).toISOString();
   await db

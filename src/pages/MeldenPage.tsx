@@ -4,35 +4,37 @@ import { VerifySubmissionPanel } from '../components/VerifySubmissionPanel.tsx';
 import { Footer } from '../components/Footer.tsx';
 import { Header } from '../components/Header.tsx';
 import { SubmitEventModal } from '../components/SubmitEventModal.tsx';
+import { normalizeQuickAction, type EditQuickAction } from '../lib/editTokens.ts';
 import { getCurrentLocale, getLocalizedRoute, t } from '../lib/i18n.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
 
-function readTokenFromHash(kind: 'edit' | 'verify'): string {
+function readParamFromHash(key: 'edit' | 'verify' | 'action'): string {
   if (typeof window === 'undefined') return '';
   const hash = window.location.hash || '';
-  const match = hash.match(new RegExp(`^#${kind}=([^&]+)`));
-  if (!match) return '';
-  try {
-    return decodeURIComponent(match[1]).trim();
-  } catch {
-    return match[1].trim();
-  }
+  if (!hash.startsWith('#')) return '';
+  const params = new URLSearchParams(hash.slice(1));
+  return String(params.get(key) || '').trim();
 }
 
 export function MeldenPage() {
   const locale = getCurrentLocale();
   const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
-  const [editToken, setEditToken] = useState<string>(() => readTokenFromHash('edit'));
-  const [verifyToken, setVerifyToken] = useState<string>(() => readTokenFromHash('verify'));
+  const [editToken, setEditToken] = useState<string>(() => readParamFromHash('edit'));
+  const [editAction, setEditAction] = useState<EditQuickAction>(() =>
+    normalizeQuickAction(readParamFromHash('action')),
+  );
+  const [verifyToken, setVerifyToken] = useState<string>(() => readParamFromHash('verify'));
 
   useEffect(() => {
     applyTheme(theme, true);
   }, [theme]);
 
   useEffect(() => {
-    const token = readTokenFromHash('edit');
-    const verify = readTokenFromHash('verify');
+    const token = readParamFromHash('edit');
+    const action = normalizeQuickAction(readParamFromHash('action'));
+    const verify = readParamFromHash('verify');
     if (token) setEditToken(token);
+    if (action !== 'none') setEditAction(action);
     if (verify) setVerifyToken(verify);
     if (token || verify) {
       window.history.replaceState(null, '', window.location.pathname + window.location.search);
@@ -79,7 +81,7 @@ export function MeldenPage() {
           {verifyToken ? (
             <VerifySubmissionPanel token={verifyToken} locale={locale} />
           ) : editToken ? (
-            <EditEventPanel token={editToken} locale={locale} />
+            <EditEventPanel token={editToken} locale={locale} initialAction={editAction} />
           ) : (
             <SubmitEventModal open inline />
           )}

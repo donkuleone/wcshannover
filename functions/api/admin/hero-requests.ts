@@ -10,6 +10,7 @@ import { parseSubmissionRow } from '../../../src/lib/d1Admin.ts';
 import { buildHeroDecisionEmail, sendResendEmail } from '../../../src/lib/d1Notify.ts';
 import { normalizeEmailForTrust } from '../../../src/lib/editTrust.ts';
 import { ensureTrustedSendersTable } from '../_editApply.ts';
+import { resolveActiveEventEditLinks } from '../_editTokens.ts';
 import { ensureHeroRequestsTable } from '../_heroRequests.ts';
 import { syncHeroFlagForEmail } from '../_heroFlag.ts';
 import {
@@ -190,9 +191,18 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
     let notified = false;
     const resendApiKey = String(context.env.RESEND_API_KEY || '').trim();
     if (resendApiKey && row.email) {
+      let editUrl: string | undefined;
+      if (action === 'approve' && row.source_event_id) {
+        const active = await resolveActiveEventEditLinks(db, context.env, {
+          eventId: row.source_event_id,
+          sourceBrand: row.source_brand,
+        });
+        editUrl = active?.links.editUrl;
+      }
       const mail = buildHeroDecisionEmail({
         decision: action === 'approve' ? 'approved' : 'rejected',
         name: row.name,
+        editUrl,
         sourceBrand: row.source_brand,
         locale: row.locale,
         note,

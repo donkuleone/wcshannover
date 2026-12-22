@@ -10,6 +10,7 @@ export const ENSURE_EDIT_TOKENS_TABLE_SQL = `CREATE TABLE IF NOT EXISTS event_ed
   submission_id TEXT NOT NULL DEFAULT '',
   published_event_id TEXT NOT NULL,
   source_brand TEXT NOT NULL DEFAULT 'hannover',
+  token_version INTEGER NOT NULL DEFAULT 1,
   expires_at TEXT NOT NULL,
   revoked_at TEXT,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
@@ -134,11 +135,32 @@ export interface EventDiffEntry {
 }
 
 /**
- * Erzeugt einen kryptografisch sicheren Zufalls-Token (32 Bytes, Base64URL).
+ * Leitet deterministisch einen Magic-Edit-Token per HMAC-SHA-256 ab (Base64URL, 43 Zeichen).
+ * Durch `version` erzeugt `rotate` trotz deterministischer Ableitung immer einen neuen Token,
+ * während derselbe aktive Link für Folge-Mails und Admin-Abrufe jederzeit neu erzeugt werden kann.
+ * In D1 wird weiterhin ausschließlich der SHA-256-Hash (`hashEditToken`) gespeichert.
  */
-export function generateEditToken(): string {
-  const bytes = new Uint8Array(32);
-  crypto.getRandomValues(bytes);
+export async function deriveEventEditToken(
+  eventId: string,
+  version: number,
+  secret: string,
+): Promise<string> {
+  const cleanEventId = String(eventId || '').trim();
+  const cleanVersion = Math.max(1, Math.floor(Number(version) || 1));
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    'raw',
+    enc.encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign'],
+  );
+  const sig = await crypto.subtle.sign(
+    'HMAC',
+    key,
+    enc.encode(`event-edit:${cleanEventId}:v${cleanVersion}`),
+  );
+  const bytes = new Uint8Array(sig);
   let binary = '';
   for (let i = 0; i < bytes.length; i += 1) {
     binary += String.fromCharCode(bytes[i]);
@@ -203,13 +225,45 @@ export function computeEditTokenExpiry(params: {
   return now.toISOString();
 }
 
+export interface EditQuickActionLinks {
+  editUrl: string;
+  soldOutUrl: string;
+  waitlistUrl: string;
+  cancelledUrl: string;
+}
+
 /**
  * Baut den teilbaren Bearbeitungs-Link mit Hash-Fragment (#edit=...),
  * damit der Token nicht in Server-Logs oder Referer-Headern landet.
+ * Optional mit vorausgewählter Schnell-Aktion (&action=sold_out|waitlist|cancelled|…).
  */
-export function buildEditEventUrl(baseUrl: string, rawToken: string): string {
+export function buildEditEventUrl(
+  baseUrl: string,
+  rawToken: string,
+  action?: EditQuickAction,
+): string {
   const cleanBase = String(baseUrl || '').replace(/\/+$/g, '');
-  return `${cleanBase}/melden/#edit=${encodeURIComponent(rawToken)}`;
+  const base = `${cleanBase}/melden/#edit=${encodeURIComponent(rawToken)}`;
+  if (action && action !== 'none') {
+    return `${base}&action=${encodeURIComponent(action)}`;
+  }
+  return base;
+}
+
+/**
+ * Erzeugt den Bearbeitungs-Link samt vorausgefüllten Schnell-Aktionen für E-Mails.
+ * Alle Links öffnen das Formular zur Bestätigung (kein mutierender GET gegen Mail-Scanner).
+ */
+export function buildEditQuickActionLinks(
+  baseUrl: string,
+  rawToken: string,
+): EditQuickActionLinks {
+  return {
+    editUrl: buildEditEventUrl(baseUrl, rawToken),
+    soldOutUrl: buildEditEventUrl(baseUrl, rawToken, 'sold_out'),
+    waitlistUrl: buildEditEventUrl(baseUrl, rawToken, 'waitlist'),
+    cancelledUrl: buildEditEventUrl(baseUrl, rawToken, 'cancelled'),
+  };
 }
 
 /**

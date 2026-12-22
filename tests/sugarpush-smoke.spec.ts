@@ -69,6 +69,20 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
     await expect(page.locator('#impressum')).toContainText('Umami Analytics');
     await expect(page.locator('#impressum')).not.toContainText('WhatsApp join');
 
+    // Verify Subscribe to Calendar modal shows Sugar Push international feeds (WSDC Europe recommended first)
+    await page.locator('#open-calendar-subscribe-hero').click();
+    const subscribeModal = page.locator('#calendar-subscribe-modal');
+    await expect(subscribeModal).toBeVisible();
+    await expect(subscribeModal.locator('[data-feed-id]')).toHaveCount(6);
+    await expect(subscribeModal.locator('[data-feed-id]').first()).toHaveAttribute(
+      'data-feed-id',
+      'wsdc-europa',
+    );
+    await expect(subscribeModal.locator('[data-feed-id="wsdc-europa"]')).toContainText('Recommended');
+    await expect(subscribeModal).not.toContainText('Region Hannover');
+    await page.keyboard.press('Escape');
+    await expect(subscribeModal).toHaveCount(0);
+
     expect(errors).toEqual([]);
   });
 
@@ -213,5 +227,24 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
     expect(redirects).toContain('/en/ / 301');
     expect(redirects).toContain('/en/* /:splat 301');
     expect(redirects).toContain('/stats/ /admin/?tab=stats 301');
+
+    // Verify Sugar Push calendar feeds use international feeds (no Hannover region feeds or branding leak)
+    const feedsDir = path.join(distDir, 'feeds');
+    const expectedFeeds = [
+      'wsdc-europa.ics',
+      'wsdc-world.ics',
+      'wsdc-dach.ics',
+      'wsdc-de.ics',
+      'pro-events-eu.ics',
+      'socials-eu.ics',
+    ];
+    expect(fs.existsSync(path.join(feedsDir, 'region-termine.ics'))).toBe(false);
+    expect(fs.existsSync(path.join(feedsDir, 'region-partys.ics'))).toBe(false);
+    for (const file of expectedFeeds) {
+      const ics = fs.readFileSync(path.join(feedsDir, file), 'utf8');
+      expect(ics).toContain('PRODID:-//Sugar Push//West Coast Swing Event Calendar//EN');
+      expect(ics).not.toContain('Details auf wcs-hannover.de');
+      expect(ics).not.toContain('WCS Hannover – Termine (Region)');
+    }
   });
 });

@@ -4,9 +4,10 @@ import {
   escapeIcsText,
   parseTimeRange,
 } from './calendar.ts';
-import { SITE_CONFIG } from './config.ts';
+import { ACTIVE_BRAND, SITE_CONFIG } from './config.ts';
 import { getEventLinks, pad2 } from './events.ts';
 import { isProEvent, isRegionalEvent, eventMatchesWsdcRegion } from './filter.ts';
+import type { Locale } from './i18n.ts';
 import { getEventDetailUrl } from './seo.ts';
 import type { WcsEvent } from './types.ts';
 
@@ -16,22 +17,40 @@ export type CalendarFeedId =
   | 'pro-events-de'
   | 'wsdc-de'
   | 'wsdc-dach'
-  | 'wsdc-europa';
+  | 'wsdc-europa'
+  | 'wsdc-world'
+  | 'pro-events-eu'
+  | 'socials-eu';
 
-export type CalendarFeedGroup = 'region' | 'overregional';
+export type CalendarFeedGroup = 'region' | 'overregional' | 'wsdc' | 'community';
 
 export interface CalendarFeedDefinition {
   id: CalendarFeedId;
   filename: `${CalendarFeedId}.ics`;
   group: CalendarFeedGroup;
   title: string;
+  titleEn?: string;
   calendarName: string;
   description: string;
+  descriptionEn?: string;
   recommended?: boolean;
   matches: (ev: WcsEvent) => boolean;
 }
 
+export function getCalendarFeedTitle(feed: CalendarFeedDefinition, locale: Locale): string {
+  return locale === 'en' && feed.titleEn ? feed.titleEn : feed.title;
+}
+
+export function getCalendarFeedDescription(feed: CalendarFeedDefinition, locale: Locale): string {
+  return locale === 'en' && feed.descriptionEn ? feed.descriptionEn : feed.description;
+}
+
 const CANONICAL_BASE = SITE_CONFIG.canonicalUrl.replace(/\/$/, '');
+const IS_SUGARPUSH = ACTIVE_BRAND.id === 'sugarpush';
+const FEED_DOMAIN = IS_SUGARPUSH ? 'sugarpush.dance' : 'wcs-hannover.de';
+const FEED_PRODID = IS_SUGARPUSH
+  ? '-//Sugar Push//West Coast Swing Event Calendar//EN'
+  : '-//WCS Hannover & Region//Veranstaltungskalender//DE';
 
 const EUROPE_BERLIN_VTIMEZONE: readonly string[] = [
   'BEGIN:VTIMEZONE',
@@ -67,7 +86,7 @@ export function isSchedulableForCalendarFeed(ev: WcsEvent): boolean {
 /**
  * Kuratiertes Set abonnierbarer .ics-Kalender-Feeds für wcs-hannover.de.
  */
-export const CALENDAR_FEEDS: readonly CalendarFeedDefinition[] = [
+export const HANNOVER_CALENDAR_FEEDS: readonly CalendarFeedDefinition[] = [
   {
     id: 'region-termine',
     filename: 'region-termine.ics',
@@ -128,6 +147,84 @@ export const CALENDAR_FEEDS: readonly CalendarFeedDefinition[] = [
     matches: (ev) => Boolean(ev.wsdc) && eventMatchesWsdcRegion(ev, 'eu'),
   },
 ];
+
+/**
+ * Kuratiertes Set abonnierbarer .ics-Kalender-Feeds für sugarpush.dance (Europe & beyond).
+ */
+export const SUGARPUSH_CALENDAR_FEEDS: readonly CalendarFeedDefinition[] = [
+  {
+    id: 'wsdc-europa',
+    filename: 'wsdc-europa.ics',
+    group: 'wsdc',
+    title: 'WSDC-Festivals (Europa)',
+    titleEn: 'WSDC Festivals (Europe)',
+    calendarName: 'Sugar Push – WSDC Festivals (Europe)',
+    description: 'Alle offiziellen WSDC-Events in Europa auf einen Blick.',
+    descriptionEn: 'All official WSDC registry events across Europe at a glance.',
+    recommended: true,
+    matches: (ev) => Boolean(ev.wsdc) && eventMatchesWsdcRegion(ev, 'eu'),
+  },
+  {
+    id: 'wsdc-world',
+    filename: 'wsdc-world.ics',
+    group: 'wsdc',
+    title: 'WSDC-Festivals (Weltweit)',
+    titleEn: 'WSDC Festivals (Worldwide)',
+    calendarName: 'Sugar Push – WSDC Festivals (Worldwide)',
+    description: 'Alle offiziellen WSDC-Events weltweit (Europa, Amerika, Asien-Pazifik & mehr).',
+    descriptionEn: 'All official WSDC registry events worldwide (Europe, Americas, Asia-Pacific & more).',
+    matches: (ev) => Boolean(ev.wsdc),
+  },
+  {
+    id: 'wsdc-dach',
+    filename: 'wsdc-dach.ics',
+    group: 'wsdc',
+    title: 'WSDC-Festivals (DACH)',
+    titleEn: 'WSDC Festivals (DACH)',
+    calendarName: 'Sugar Push – WSDC Festivals (DACH)',
+    description: 'Offizielle WSDC-Events in Deutschland, Österreich und der Schweiz.',
+    descriptionEn: 'Official WSDC events in Germany, Austria, and Switzerland.',
+    matches: (ev) => Boolean(ev.wsdc) && eventMatchesWsdcRegion(ev, 'dach'),
+  },
+  {
+    id: 'wsdc-de',
+    filename: 'wsdc-de.ics',
+    group: 'wsdc',
+    title: 'WSDC-Festivals (Deutschland)',
+    titleEn: 'WSDC Festivals (Germany)',
+    calendarName: 'Sugar Push – WSDC Festivals (Germany)',
+    description: 'Offizielle WSDC-Events in Deutschland.',
+    descriptionEn: 'Official WSDC events in Germany.',
+    matches: (ev) => Boolean(ev.wsdc) && eventMatchesWsdcRegion(ev, 'de'),
+  },
+  {
+    id: 'pro-events-eu',
+    filename: 'pro-events-eu.ics',
+    group: 'community',
+    title: 'Pro-Events & Intensives (Europa)',
+    titleEn: 'Pro Events & Intensives (Europe)',
+    calendarName: 'Sugar Push – Pro Events (Europe)',
+    description: 'Verifizierte Pro-Events & Intensives mit Gast-Pros in ganz Europa.',
+    descriptionEn: 'Verified Pro workshops and intensives with guest pros across Europe.',
+    matches: (ev) => isProEvent(ev) && eventMatchesWsdcRegion(ev, 'eu'),
+  },
+  {
+    id: 'socials-eu',
+    filename: 'socials-eu.ics',
+    group: 'community',
+    title: 'Socials & Partys (Europa)',
+    titleEn: 'Socials & Parties (Europe)',
+    calendarName: 'Sugar Push – Socials & Parties (Europe)',
+    description: 'Offene WCS-Socials, Partys und Events mit offener Party in Europa (ohne Kurse).',
+    descriptionEn: 'Open WCS socials, parties, and events with open party access across Europe (no classes).',
+    matches: (ev) =>
+      eventMatchesWsdcRegion(ev, 'eu') && (ev.kategorie === 'party' || ev.inklParty === 'offen'),
+  },
+];
+
+export const CALENDAR_FEEDS: readonly CalendarFeedDefinition[] = IS_SUGARPUSH
+  ? SUGARPUSH_CALENDAR_FEEDS
+  : HANNOVER_CALENDAR_FEEDS;
 
 export function getCalendarFeedById(id: string): CalendarFeedDefinition | undefined {
   return CALENDAR_FEEDS.find((feed) => feed.id === id);
@@ -245,11 +342,17 @@ function buildVEventLines(ev: WcsEvent, stamp: string, now: Date): string[] {
 
   const descParts: string[] = [];
   if (payload.description) descParts.push(payload.description);
-  if (detailUrl) descParts.push(`Details auf wcs-hannover.de: ${detailUrl}`);
+  if (detailUrl) {
+    descParts.push(
+      IS_SUGARPUSH
+        ? `Details on sugarpush.dance: ${detailUrl}`
+        : `Details auf wcs-hannover.de: ${detailUrl}`,
+    );
+  }
 
   const lines: string[] = [
     'BEGIN:VEVENT',
-    `UID:${sanitizeUidPart(ev.id)}@wcs-hannover.de`,
+    `UID:${sanitizeUidPart(ev.id)}@${FEED_DOMAIN}`,
     `DTSTAMP:${stamp}`,
     `DTSTART;TZID=Europe/Berlin:${payload.dtStart}`,
     `DTEND;TZID=Europe/Berlin:${dtEnd}`,
@@ -285,7 +388,7 @@ export function buildCalendarFeedIcs(
   const lines: string[] = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//WCS Hannover & Region//Veranstaltungskalender//DE',
+    `PRODID:${FEED_PRODID}`,
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     `NAME:${escapeIcsText(feed.calendarName)}`,
@@ -319,9 +422,14 @@ export function buildMultiEventIcsContent(
 ): { content: string; exportedCount: number; skippedCount: number } {
   const now = options?.now ?? new Date();
   const stamp = formatUtcStamp(now);
-  const calendarName = options?.calendarName || 'Mein WCS-Jahr (wcs-hannover.de)';
+  const calendarName =
+    options?.calendarName ||
+    (IS_SUGARPUSH ? 'My WCS Year (sugarpush.dance)' : 'Mein WCS-Jahr (wcs-hannover.de)');
   const description =
-    options?.description || 'Persönliche Merkliste von West Coast Swing Hannover & Region.';
+    options?.description ||
+    (IS_SUGARPUSH
+      ? 'Personal West Coast Swing watchlist from Sugar Push.'
+      : 'Persönliche Merkliste von West Coast Swing Hannover & Region.');
 
   const schedulable = events.filter((ev) => isSchedulableForCalendarFeed(ev));
   const skippedCount = Math.max(0, events.length - schedulable.length);
@@ -329,7 +437,7 @@ export function buildMultiEventIcsContent(
   const lines: string[] = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//WCS Hannover & Region//Veranstaltungskalender//DE',
+    `PRODID:${FEED_PRODID}`,
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     `NAME:${escapeIcsText(calendarName)}`,

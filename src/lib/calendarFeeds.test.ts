@@ -1,13 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
   CALENDAR_FEEDS,
+  SUGARPUSH_CALENDAR_FEEDS,
   buildAllCalendarFeeds,
   buildCalendarFeedIcs,
   foldIcsLine,
   getCalendarFeedById,
+  getCalendarFeedDescription,
   getCalendarFeedEvents,
   getCalendarFeedGoogleUrl,
   getCalendarFeedHttpsUrl,
+  getCalendarFeedTitle,
   getCalendarFeedWebcalUrl,
 } from './calendarFeeds.ts';
 import type { WcsEvent } from './types.ts';
@@ -213,5 +216,34 @@ describe('calendarFeeds', () => {
     expect(result.content).toContain('X-WR-CALNAME:Mein WCS-Jahr (wcs-hannover.de)\r\n');
     expect(result.content).toContain('UID:wsdc-de@wcs-hannover.de\r\n');
     expect(result.content).not.toContain('UID:undated@wcs-hannover.de\r\n');
+  });
+
+  it('defines Sugar Push international feeds with WSDC Europe recommended and no Hannover region feeds', () => {
+    expect(SUGARPUSH_CALENDAR_FEEDS).toHaveLength(6);
+    expect(SUGARPUSH_CALENDAR_FEEDS.map((f) => f.id)).toEqual([
+      'wsdc-europa',
+      'wsdc-world',
+      'wsdc-dach',
+      'wsdc-de',
+      'pro-events-eu',
+      'socials-eu',
+    ]);
+    const first = SUGARPUSH_CALENDAR_FEEDS[0];
+    expect(first.id).toBe('wsdc-europa');
+    expect(first.recommended).toBe(true);
+    expect(getCalendarFeedTitle(first, 'en')).toBe('WSDC Festivals (Europe)');
+    expect(getCalendarFeedDescription(first, 'en')).toContain('Europe');
+    expect(SUGARPUSH_CALENDAR_FEEDS.some((f) => f.id.startsWith('region-'))).toBe(false);
+
+    const idsFor = (feedId: string) =>
+      getCalendarFeedEvents(
+        SAMPLE_EVENTS,
+        SUGARPUSH_CALENDAR_FEEDS.find((f) => f.id === feedId)!,
+      ).map((e) => e.id);
+
+    expect(idsFor('wsdc-europa')).toEqual(['wsdc-de', 'wsdc-at', 'wsdc-fr']);
+    expect(idsFor('wsdc-world')).toEqual(['wsdc-de', 'wsdc-at', 'wsdc-fr']);
+    expect(idsFor('pro-events-eu')).toEqual(['reg-pro', 'de-pro']);
+    expect(idsFor('socials-eu')).toEqual(['reg-party', 'reg-ws-open-party']);
   });
 });

@@ -2,13 +2,17 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import {
   CALENDAR_FEEDS,
+  getCalendarFeedDescription,
   getCalendarFeedEvents,
   getCalendarFeedGoogleUrl,
   getCalendarFeedHttpsUrl,
+  getCalendarFeedTitle,
   getCalendarFeedWebcalUrl,
   type CalendarFeedDefinition,
+  type CalendarFeedGroup,
   type CalendarFeedId,
 } from '../lib/calendarFeeds.ts';
+import { ACTIVE_BRAND } from '../lib/config.ts';
 import { getCurrentLocale } from '../lib/i18n.ts';
 import type { WcsEvent } from '../lib/types.ts';
 
@@ -72,8 +76,35 @@ export function CalendarSubscribeModal({
 
   if (!open) return null;
 
-  const regionFeeds = CALENDAR_FEEDS.filter((f) => f.group === 'region');
-  const overregionalFeeds = CALENDAR_FEEDS.filter((f) => f.group === 'overregional');
+  const feedGroups: Array<{ key: CalendarFeedGroup; heading: string; feeds: CalendarFeedDefinition[] }> =
+    ACTIVE_BRAND.id === 'sugarpush'
+      ? [
+          {
+            key: 'wsdc',
+            heading: locale === 'en' ? 'WSDC Festivals' : 'WSDC-Festivals',
+            feeds: CALENDAR_FEEDS.filter((f) => f.group === 'wsdc'),
+          },
+          {
+            key: 'community',
+            heading: locale === 'en' ? 'Pro Events & Socials' : 'Pro-Events & Socials',
+            feeds: CALENDAR_FEEDS.filter((f) => f.group === 'community'),
+          },
+        ]
+      : [
+          {
+            key: 'region',
+            heading:
+              locale === 'en'
+                ? 'Hannover Region & Surroundings (≤ 175 km)'
+                : 'Region Hannover & Umgebung (≤ 175 km)',
+            feeds: CALENDAR_FEEDS.filter((f) => f.group === 'region'),
+          },
+          {
+            key: 'overregional',
+            heading: locale === 'en' ? 'Overregional & Festivals' : 'Überregional & Festivals',
+            feeds: CALENDAR_FEEDS.filter((f) => f.group === 'overregional'),
+          },
+        ];
 
   const handleCopyUrl = async (feed: CalendarFeedDefinition) => {
     const url = getCalendarFeedHttpsUrl(feed);
@@ -107,7 +138,7 @@ export function CalendarSubscribeModal({
           <div class="min-w-0 flex-1 space-y-1">
             <div class="flex flex-wrap items-center gap-1.5">
               <h4 class="text-sm font-extrabold text-wcsNavy-900 dark:text-white leading-snug">
-                {feed.title}
+                {getCalendarFeedTitle(feed, locale)}
               </h4>
               {feed.recommended && (
                 <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-wcsPink-500/15 text-wcsPink-700 dark:text-wcsPink-300 border border-wcsPink-500/30">
@@ -116,7 +147,7 @@ export function CalendarSubscribeModal({
               )}
             </div>
             <p class="text-xs text-wcsNavy-600 dark:text-slate-400 leading-relaxed">
-              {feed.description}
+              {getCalendarFeedDescription(feed, locale)}
             </p>
           </div>
           <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300">
@@ -210,21 +241,14 @@ export function CalendarSubscribeModal({
         </div>
 
         <div class="space-y-4">
-          <div class="space-y-2.5">
-            <h4 class="text-xs font-bold uppercase tracking-wider text-wcsNavy-500 dark:text-slate-400">
-              {locale === 'en'
-                ? 'Hannover Region & Surroundings (≤ 175 km)'
-                : 'Region Hannover & Umgebung (≤ 175 km)'}
-            </h4>
-            <div class="space-y-2.5">{regionFeeds.map(renderFeedCard)}</div>
-          </div>
-
-          <div class="space-y-2.5">
-            <h4 class="text-xs font-bold uppercase tracking-wider text-wcsNavy-500 dark:text-slate-400">
-              {locale === 'en' ? 'Overregional & Festivals' : 'Überregional & Festivals'}
-            </h4>
-            <div class="space-y-2.5">{overregionalFeeds.map(renderFeedCard)}</div>
-          </div>
+          {feedGroups.map((group) => (
+            <div key={group.key} class="space-y-2.5">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-wcsNavy-500 dark:text-slate-400">
+                {group.heading}
+              </h4>
+              <div class="space-y-2.5">{group.feeds.map(renderFeedCard)}</div>
+            </div>
+          ))}
         </div>
 
         <details class="rounded-2xl bg-wcsNavy-100/70 dark:bg-wcsNavy-900/60 border border-wcsNavy-200 dark:border-slate-700/80 px-4 py-3 text-xs text-wcsNavy-700 dark:text-slate-300">

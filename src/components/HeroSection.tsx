@@ -327,8 +327,8 @@ export function HeroSection({
                     </p>
                     <p class="text-sm text-wcsNavy-700 dark:text-slate-300 max-w-xl xl:max-w-3xl leading-relaxed">
                       {locale === 'en'
-                        ? 'Curated international West Coast Swing calendar: WSDC festivals, Pro workshops, local socials, annual timeline and interactive event map. '
-                        : 'Kuratierter internationaler West Coast Swing Kalender: WSDC-Festivals, Pro-Workshops, lokale Socials, Jahres-Timeline und interaktive Event-Karte. '}
+                        ? 'Curated West Coast Swing calendar for socials, Pro workshops & WSDC festivals – with map, watchlist, calendar sync and a fair noticeboard for tickets & registration partners. '
+                        : 'Kuratierter West Coast Swing Kalender für Socials, Pro-Workshops & WSDC-Festivals – mit Karte, Merkliste, Kalender-Abo und fairer Pinnwand für Tickets & Anmeldepartner. '}
                       <a
                         href={getLocalizedRoute('about', locale)}
                         data-umami-event="About (Hero)"

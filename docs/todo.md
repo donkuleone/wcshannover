@@ -4,7 +4,10 @@ Offene manuelle Aufgaben rund um wcs-hannover.de und sugarpush.dance.
 
 ## Offen
 
-- (aktuell nichts)
+- ☐ **Prompt-Architektur & Umbenennung `prompts/sheet_rules.md` aufräumen** (notiert am 22.12.2026)  
+  - `prompts/sheet_rules.md` in einen zutreffenderen Namen (z. B. `prompts/event_rules.md`) umbenennen und Referenzen aktualisieren.  
+  - Architektur so vereinfachen, dass die Automations in der Antigravity-UI nicht mehr mehrere Dateien (`sheet_rules.md` + `update_*.txt`) direkt aufrufen müssen, sondern jede Automation nur noch **eine** Datei/Einstiegspunkt lädt (damit künftige Umbenennungen oder Aufteilungen der internen Regeldateien keine Anpassung in der Automations-UI erfordern).  
+  - In diesem Zug auch veraltete „Google Sheet“-Formulierungen in den Automation-Prompts (`docs/automations.md` & UI) bereinigen.
 
 ## Erledigt
 

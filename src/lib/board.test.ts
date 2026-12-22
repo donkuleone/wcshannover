@@ -167,6 +167,10 @@ describe('board helpers', () => {
     });
     expect(manageMail.text).toContain(manageLinks.doneUrl);
     expect(manageMail.text).toContain(manageLinks.pauseUrl);
+    expect(manageMail.text).toContain(manageLinks.manageUrl);
+    expect(manageMail.text.indexOf(manageLinks.manageUrl)).toBeLessThan(
+      manageMail.text.indexOf(manageLinks.doneUrl),
+    );
     expect(manageMail.text).toContain(manageLinks.removeUrl);
 
     const msgMailWithLinks = buildBoardMessageEmail({
@@ -180,6 +184,10 @@ describe('board helpers', () => {
       isTicket: true,
       manageLinks,
     });
+    expect(msgMailWithLinks.text).toContain(manageLinks.manageUrl);
+    expect(msgMailWithLinks.text.indexOf(manageLinks.manageUrl)).toBeLessThan(
+      msgMailWithLinks.text.indexOf(manageLinks.doneUrl),
+    );
     expect(msgMailWithLinks.text).toContain(manageLinks.doneUrl);
     expect(msgMailWithLinks.text).toContain(manageLinks.pauseUrl);
     expect(msgMailWithLinks.text).toContain(manageLinks.removeUrl);

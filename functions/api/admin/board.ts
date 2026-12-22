@@ -254,13 +254,14 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         },
         locale,
       );
-      const links = buildBoardManageLinks('https://sugarpush.dance', eventSlugPath, derivedToken);
+      const manageLinks = buildBoardManageLinks('https://sugarpush.dance', eventSlugPath, derivedToken);
       const mail = buildBoardManageEmail({
         locale,
         displayName: row.display_name,
         eventTitle: String(row.event_title || row.event_id),
         badgeLabel,
-        links,
+        manageUrl: manageLinks.manageUrl,
+        manageLinks,
       });
       const sent = await sendResendEmail({
         apiKey: resendApiKey,

@@ -414,6 +414,7 @@ export function buildBoardActionUrl(
 }
 
 export interface BoardManageLinks {
+  manageUrl: string;
   doneUrl: string;
   pauseUrl: string;
   removeUrl: string;
@@ -425,6 +426,7 @@ export function buildBoardManageLinks(
   manageToken: string,
 ): BoardManageLinks {
   return {
+    manageUrl: buildBoardActionUrl(baseUrl, eventSlugPath, 'manage', manageToken),
     doneUrl: buildBoardActionUrl(baseUrl, eventSlugPath, 'manage', manageToken, 'done'),
     pauseUrl: buildBoardActionUrl(baseUrl, eventSlugPath, 'manage', manageToken, 'pause'),
     removeUrl: buildBoardActionUrl(baseUrl, eventSlugPath, 'manage', manageToken, 'remove'),
@@ -497,6 +499,7 @@ export function buildBoardManageEmail(params: {
         ...(manageLinks
           ? [
               'Speichere dir diese persönlichen Links, um deinen Eintrag jederzeit zu steuern:',
+              `• Eintrag öffnen / verwalten: ${manageLinks.manageUrl || manageUrl}`,
               `• Als vergeben / erledigt markieren: ${manageLinks.doneUrl}`,
               `• Pausieren (später wieder aktivierbar): ${manageLinks.pauseUrl}`,
               `• Entfernen: ${manageLinks.removeUrl}`,
@@ -522,6 +525,7 @@ export function buildBoardManageEmail(params: {
       ...(manageLinks
         ? [
             'Keep these personal links to manage your post anytime:',
+            `• Open / manage post: ${manageLinks.manageUrl || manageUrl}`,
             `• Mark as taken / done: ${manageLinks.doneUrl}`,
             `• Pause (can be resumed later): ${manageLinks.pauseUrl}`,
             `• Remove post: ${manageLinks.removeUrl}`,
@@ -575,6 +579,7 @@ export function buildBoardMessageEmail(params: {
         ...(manageLinks
           ? [
               'Deinen Eintrag direkt verwalten:',
+              `• Eintrag öffnen / verwalten: ${manageLinks.manageUrl}`,
               `• Als vergeben / erledigt markieren: ${manageLinks.doneUrl}`,
               `• Pausieren (erstmal keine weiteren Anfragen): ${manageLinks.pauseUrl}`,
               `• Entfernen: ${manageLinks.removeUrl}`,
@@ -607,6 +612,7 @@ export function buildBoardMessageEmail(params: {
       ...(manageLinks
         ? [
             'Manage your post directly:',
+            `• Open / manage post: ${manageLinks.manageUrl}`,
             `• Mark as taken / done: ${manageLinks.doneUrl}`,
             `• Pause (no more inquiries for now): ${manageLinks.pauseUrl}`,
             `• Remove post: ${manageLinks.removeUrl}`,

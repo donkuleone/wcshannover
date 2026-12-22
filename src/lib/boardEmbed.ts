@@ -227,6 +227,10 @@ export const BOARD_INLINE_CSS = `
   font-size: 0.84rem;
   font-family: inherit;
 }
+.board-field input:disabled, .board-field select:disabled, .board-field textarea:disabled, .board-type-btn:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
 .board-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
 @media (max-width: 480px) { .board-grid-2 { grid-template-columns: 1fr; } }
 .board-type-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.85rem; }
@@ -499,17 +503,57 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
       return p.direction === 'offer' ? (isEn ? 'Offering as ' : 'Biete mich als ') + role + (isEn ? '' : ' an') : (isEn ? 'Looking for ' : 'Suche ') + role;
     }
 
+    function setFormDone(form, submitBtn, fb, message, onClose) {
+      form.querySelectorAll('input, select, textarea, button[data-btype]').forEach(function (el) {
+        if (el !== submitBtn) el.disabled = true;
+      });
+      fb.className = 'board-status-banner';
+      fb.textContent = message;
+      fb.hidden = false;
+      submitBtn.disabled = false;
+      submitBtn.setAttribute('data-done', '1');
+      submitBtn.type = 'button';
+      submitBtn.textContent = isEn ? 'Close' : 'Schließen';
+      submitBtn.onclick = function () { onClose(); };
+    }
+
+    function resetForm(form, submitBtn, defaultLabel, fb) {
+      form.reset();
+      form.querySelectorAll('input, select, textarea, button[data-btype]').forEach(function (el) {
+        el.disabled = false;
+      });
+      if (fb) fb.hidden = true;
+      submitBtn.disabled = false;
+      submitBtn.removeAttribute('data-done');
+      submitBtn.type = 'submit';
+      submitBtn.textContent = defaultLabel;
+      submitBtn.onclick = null;
+    }
+
     function openComposer() {
-      if (compModal) compModal.hidden = false;
+      if (compModal) {
+        var btn = document.getElementById('bf-submit');
+        var fb = document.getElementById('bf-feedback');
+        if (compForm && btn && btn.getAttribute('data-done') === '1') {
+          resetForm(compForm, btn, isEn ? 'Send confirmation link' : 'Bestätigungslink senden', fb);
+        } else if (fb) {
+          fb.hidden = true;
+        }
+        compModal.hidden = false;
+      }
     }
     function closeComposer() {
       if (compModal) compModal.hidden = true;
     }
     function openMsg(post) {
       if (!msgModal) return;
+      var btn = document.getElementById('bm-submit');
+      var fb = document.getElementById('bm-feedback');
+      if (msgForm && btn) {
+        resetForm(msgForm, btn, isEn ? 'Send inquiry' : 'Anfrage senden', fb);
+      }
       document.getElementById('bm-post-id').value = post.id;
       document.getElementById('bm-target-label').textContent = badgeLabel(post) + ' · ' + post.displayName;
-      document.getElementById('bm-feedback').hidden = true;
       msgModal.hidden = false;
     }
     function closeMsg() {
@@ -518,8 +562,12 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
     function openReport(postId, triggerBtn) {
       if (!repModal) return;
       lastReportBtn = triggerBtn || null;
+      var btn = document.getElementById('br-submit');
+      var fb = document.getElementById('br-feedback');
+      if (repForm && btn) {
+        resetForm(repForm, btn, isEn ? 'Send report' : 'Meldung senden', fb);
+      }
       document.getElementById('br-post-id').value = postId;
-      document.getElementById('br-feedback').hidden = true;
       repModal.hidden = false;
     }
     function closeReport() {
@@ -751,10 +799,13 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
               lastReportBtn.textContent = isEn ? 'Reported' : 'Gemeldet';
               lastReportBtn.disabled = true;
             }
-            repForm.reset();
-            fb.hidden = true;
-            closeReport();
-            setBanner(isEn ? 'Thanks! We received your report.' : 'Danke! Deine Meldung wurde übermittelt.', false);
+            setFormDone(
+              repForm,
+              submitBtn,
+              fb,
+              isEn ? 'Thanks! We received your report.' : 'Danke! Deine Meldung wurde übermittelt.',
+              closeReport
+            );
           } else {
             fb.className = 'board-status-banner board-status-error';
             fb.textContent = (res.d && res.d.error) || 'Could not send report.';
@@ -811,14 +862,14 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         .then(function (res) {
           submitBtn.disabled = false;
           if (res.ok && res.d && res.d.ok) {
-            compForm.reset();
-            fb.hidden = true;
-            closeComposer();
-            setBanner(
+            setFormDone(
+              compForm,
+              submitBtn,
+              fb,
               isEn
                 ? 'Check your inbox. Click the confirmation link to publish your post.'
                 : 'Schau in dein Postfach. Klicke den Bestätigungslink, um den Eintrag zu veröffentlichen.',
-              false
+              closeComposer
             );
           } else {
             fb.className = 'board-status-banner board-status-error';
@@ -856,10 +907,13 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         .then(function (res) {
           submitBtn.disabled = false;
           if (res.ok && res.d && res.d.ok) {
-            msgForm.reset();
-            fb.hidden = true;
-            closeMsg();
-            setBanner(isEn ? 'Message sent.' : 'Nachricht gesendet.', false);
+            setFormDone(
+              msgForm,
+              submitBtn,
+              fb,
+              isEn ? 'Message sent.' : 'Nachricht gesendet.',
+              closeMsg
+            );
           } else {
             fb.className = 'board-status-banner board-status-error';
             fb.textContent = (res.d && res.d.error) || 'Could not send message.';

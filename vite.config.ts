@@ -66,8 +66,13 @@ function buildStaticRegionalHtmlSnapshot(
   events: readonly WcsEvent[],
   locale: Locale = 'de',
 ): string {
-  const regional = events.filter((ev) => isRegionalEvent(ev)).slice(0, 30);
-  const itemsHtml = regional
+  const isSugarPush = ACTIVE_BRAND.id === 'sugarpush';
+  const snapshotEvents = isSugarPush
+    ? events
+        .filter((ev) => Boolean(ev.wsdc || ev.pro))
+        .slice(0, 30)
+    : events.filter((ev) => isRegionalEvent(ev)).slice(0, 30);
+  const itemsHtml = snapshotEvents
     .map((ev) => {
       const dateText = formatEventDateDisplay(ev, locale);
       const meta = [dateText, ev.uhrzeit, ev.ort || ev.regionLabel, ev.veranstalter]
@@ -87,6 +92,64 @@ function buildStaticRegionalHtmlSnapshot(
       return `      <article><h3>${titleHtml}</h3><p>${meta}${linkHtml}</p></article>`;
     })
     .join('\n');
+
+  if (isSugarPush) {
+    if (locale === 'en') {
+      return `<main class="max-w-5xl mx-auto px-4 py-10 space-y-6">
+    <header>
+      <h1>${escapeHtml(ACTIVE_BRAND.title)} – International West Coast Swing Calendar</h1>
+      <p>${escapeHtml(ACTIVE_BRAND.claimEn)} Curated WSDC festivals, Pro workshops, and local socials across Europe and beyond.</p>
+    </header>
+    <section id="funktionen">
+      <h2>Planning &amp; Tools for West Coast Swing</h2>
+      <ul>
+        <li><a href="/planner/">West Coast Swing Event Planner</a> – Annual timeline with overlap check, list, monthly calendar and interactive map in one tool.</li>
+        <li><a href="/events/">All West Coast Swing Events &amp; Dates</a> – Filterable list of socials, classes, workshops, pro events and WSDC festivals.</li>
+        <li><a href="/calendar/">Monthly Calendar &amp; Schedule</a> – All dates in a monthly grid with daily details and export for Apple &amp; Google Calendar.</li>
+        <li><a href="/map/">Interactive Event Map &amp; Search</a> – Socials, workshops, pro events and WSDC festivals on the map with directions.</li>
+        <li><a href="/wsdc/">WSDC &amp; Pro Event Annual Overview</a> – WSDC festivals and pro workshops grouped by month with overlap check.</li>
+        <li><a href="/pros/">Pro &amp; Teacher Radar</a> – Curated profiles and upcoming workshops, intensives and festivals by guest pro.</li>
+        <li><a href="/bpm/">West Coast Swing BPM Counter</a> – Tap tempo by touch or spacebar including WCS tempo zones.</li>
+      </ul>
+    </section>
+    <section id="veranstaltungen">
+      <h2>Upcoming WSDC Festivals &amp; Pro Events</h2>
+${itemsHtml}
+    </section>
+    <section id="impressum">
+      <h2>Legal Notice &amp; Contact</h2>
+      <p>Responsible according to § 5 DDG and § 18 Abs. 2 MStV: Rolf Kulemann, Passweg 3, 30659 Hannover, Germany.</p>
+    </section>
+  </main>`;
+    }
+
+    return `<main class="max-w-5xl mx-auto px-4 py-10 space-y-6">
+    <header>
+      <h1>${escapeHtml(ACTIVE_BRAND.title)} – Internationaler West Coast Swing Kalender</h1>
+      <p>${escapeHtml(ACTIVE_BRAND.claimDe)} Kuratierte WSDC-Festivals, Pro-Workshops und lokale Socials in Europa und weltweit.</p>
+    </header>
+    <section id="funktionen">
+      <h2>Planung &amp; Werkzeuge für West Coast Swing</h2>
+      <ul>
+        <li><a href="/de/planer/">West Coast Swing Event-Planer</a> – Jahres-Timeline mit Überschneidungs-Check, Liste, Monatskalender und Event-Karte in einem Werkzeug.</li>
+        <li><a href="/de/events/">Alle West Coast Swing Events &amp; Termine</a> – Filterbare Liste aller Socials, Kurse, Workshops, Pro-Events und WSDC-Festivals.</li>
+        <li><a href="/de/kalender/">Monatskalender &amp; Terminplanung</a> – Alle Termine im Monatsraster mit Tagesdetails und Export für Apple &amp; Google Kalender.</li>
+        <li><a href="/de/karte/">Interaktive Event-Karte</a> – Socials, Workshops, Pro-Events und WSDC-Festivals auf der Karte mit Routenplanung.</li>
+        <li><a href="/de/wsdc/">WSDC- &amp; Pro-Event-Jahresübersicht</a> – WSDC-Festivals und Pro-Workshops kompakt nach Monaten mit Überschneidungs-Check.</li>
+        <li><a href="/de/pros/">Pro- &amp; Trainer-Radar</a> – Kuratierte Profile und kommende Workshops, Intensives und Festivals nach Gast-Pro.</li>
+        <li><a href="/de/bpm/">West Coast Swing BPM-Zähler</a> – Tap-Tempo per Touch oder Leertaste inklusive WCS-Tempo-Zonen.</li>
+      </ul>
+    </section>
+    <section id="veranstaltungen">
+      <h2>Kommende WSDC-Festivals &amp; Pro-Events</h2>
+${itemsHtml}
+    </section>
+    <section id="impressum">
+      <h2>Impressum &amp; Kontakt</h2>
+      <p>Angaben &amp; redaktionell Verantwortlicher gemäß § 5 DDG und § 18 Abs. 2 MStV: Rolf Kulemann, Passweg 3, 30659 Hannover.</p>
+    </section>
+  </main>`;
+  }
 
   if (locale === 'en') {
     return `<main class="max-w-5xl mx-auto px-4 py-10 space-y-6">
@@ -621,6 +684,14 @@ function applyBrandHtmlTransform(): Plugin {
       } else {
         const eventsIndex = path.resolve(process.cwd(), 'events/index.html');
         const enEventsIndex = path.resolve(process.cwd(), 'en/events/index.html');
+        const karteIndex = path.resolve(process.cwd(), 'karte/index.html');
+        const kalenderIndex = path.resolve(process.cwd(), 'kalender/index.html');
+        const planerIndex = path.resolve(process.cwd(), 'planer/index.html');
+        const netzwerkIndex = path.resolve(process.cwd(), 'netzwerk/index.html');
+        const enMapIndex = path.resolve(process.cwd(), 'en/map/index.html');
+        const enCalendarIndex = path.resolve(process.cwd(), 'en/calendar/index.html');
+        const enPlannerIndex = path.resolve(process.cwd(), 'en/planner/index.html');
+        const enNetworkIndex = path.resolve(process.cwd(), 'en/network/index.html');
         next = next
           .replace(/West Coast Swing Hannover &amp; Region/g, ACTIVE_BRAND.title)
           .replace(/West Coast Swing Hannover & Region/g, ACTIVE_BRAND.title)
@@ -638,6 +709,56 @@ function applyBrandHtmlTransform(): Plugin {
             );
         } else if (resolvedFile === enEventsIndex) {
           next = next.replace(/in Hannover, Germany, and across Europe/g, 'across Europe and beyond');
+        } else if (resolvedFile === karteIndex) {
+          next = next
+            .replace(/in Hannover & Umgebung/g, 'in Europa & weltweit')
+            .replace(/in Hannover, Niedersachsen und Europa/g, 'in Europa und weltweit')
+            .replace(/Umkreissuche Hannover &amp; Region/g, 'Event-Suche in Europa &amp; weltweit')
+            .replace(/nach Entfernung ab Hannover/g, 'nach Stadt, Land und Entfernung')
+            .replace(/<a href="\/">Zur Startseite<\/a>/g, '<a href="/de/">Zur Startseite</a>')
+            .replace(/<a href="\/kalender\/">/g, '<a href="/de/kalender/">')
+            .replace(/<a href="\/bpm\/">/g, '<a href="/de/bpm/">');
+        } else if (resolvedFile === kalenderIndex) {
+          next = next
+            .replace(/für Hannover & Region:/g, 'für Europa & weltweit:')
+            .replace(
+              /Terminplanung Hannover &amp; Region/g,
+              'Terminplanung in Europa &amp; weltweit',
+            );
+        } else if (resolvedFile === planerIndex) {
+          next = next
+            .replace(/für Hannover, Deutschland &amp; Europa:/g, 'für Europa &amp; weltweit:')
+            .replace(/für Hannover, Deutschland & Europa:/g, 'für Europa & weltweit:')
+            .replace(/Hannover, Deutschland &amp; Europa/g, 'Europa &amp; weltweit');
+        } else if (
+          resolvedFile === enMapIndex ||
+          resolvedFile === enCalendarIndex ||
+          resolvedFile === enPlannerIndex
+        ) {
+          next = next.replace(
+            /for Hannover, Germany &amp; Europe:/g,
+            'for Europe &amp; beyond:',
+          );
+        } else if (resolvedFile === netzwerkIndex) {
+          next = next
+            .replace(
+              /West Coast Swing, die Swing-Tanzszene in Hannover und deutschsprachige Wissens- und Community-Portale\./g,
+              'West Coast Swing, internationale Community-Portale und hilfreiche Ressourcen für Tänzerinnen und Tänzer.',
+            )
+            .replace(
+              /rund um West Coast Swing in Hannover &amp; Region/g,
+              'rund um West Coast Swing international',
+            );
+        } else if (resolvedFile === enNetworkIndex) {
+          next = next
+            .replace(
+              /West Coast Swing, the Hannover swing dance scene, and helpful German-speaking knowledge and community portals\./g,
+              'West Coast Swing, international community portals, and helpful resources for dancers.',
+            )
+            .replace(
+              /around West Coast Swing in Hannover &amp; Region/g,
+              'around West Coast Swing internationally',
+            );
         }
       }
 

@@ -19,8 +19,8 @@ Bestandsaufnahme aller Hannover-spezifischen Strings, Defaults, Exporte und Altl
 - [ ] **Merklisten-Teilen & Multi-Event `.ics`-Export (`src/components/WatchlistToolbar.tsx`)**
   - Zeile 133: Web-Share-Titel `'Mein WCS-Jahr – Merkliste (wcs-hannover.de)'`.
   - Zeilen 170–171: `calendarName` ist fest `'Geteilte WCS-Merkliste (wcs-hannover.de)'` bzw. `'Mein WCS-Jahr (wcs-hannover.de)'`.
-- [ ] **BPM-Seite (`/bpm/`, `/de/bpm/`) (`src/pages/BpmPage.tsx` & `src/lib/i18n.ts`)**
-  - `src/pages/BpmPage.tsx` Z. 125–141: Zeigt trotz `features.spotifyPlaylist: false` die Karte zur Hannover-Spotify-Playlist (`2zIRu8PJjS73QEYPZwy9LO`).
+- [x] **BPM-Seite (`/bpm/`, `/de/bpm/`) (`src/pages/BpmPage.tsx` & `src/lib/i18n.ts`) – *Playlist vorerst OK***
+  - `src/pages/BpmPage.tsx` Z. 125–141: Zeigt trotz `features.spotifyPlaylist: false` die Karte zur Hannover-Spotify-Playlist (`2zIRu8PJjS73QEYPZwy9LO`). **Entscheidung (22.12.2026):** Die Playlist selbst ist erstmal so in Ordnung und muss nicht geändert werden (nur prüfen, ob der Beschreibungstext in `src/lib/i18n.ts` Z. 847 & 1388 ggf. später noch neutralisiert wird).
   - `src/lib/i18n.ts` Z. 847 & 1388: `bpm.card.musicDesc` lautet *„Direkt aktuelle West-Coast-Swing-Songs aus Hannover anhören …“* / *„… curated by the Hannover community …“*.
 - [ ] **Event-Meldeformular (`src/components/SubmitEventModal.tsx`)**
   - Zeilen 113, 581, 717 & 931: Standard-Stadt im State ist `'hannover'` (auch beim Toggle von „Sonstige Stadt“ und als Fallback-Label `'Hannover'`).
@@ -37,23 +37,17 @@ Bestandsaufnahme aller Hannover-spezifischen Strings, Defaults, Exporte und Altl
 
 ---
 
-## 2. HTML-, SEO-, Meta- & `<noscript>`-Leaks in `dist-sugarpush/`
+## 2. HTML-, SEO-, Meta- & `<noscript>`-Leaks in `dist-sugarpush/` *(bereinigt 22.12.2026 in `vite.config.ts`)*
 
-Die Brand-Ersetzung in `vite.config.ts` (Z. 621–642) greift auf Unterseiten und in `<noscript>`-Blöcken zu schmal:
+Die Brand-Ersetzung in `vite.config.ts` (Z. 621–642) sowie `buildStaticRegionalHtmlSnapshot` wurden für Sugar Push vervollständigt:
 
-- [ ] **Startseiten** (`dist-sugarpush/index.html` & `dist-sugarpush/de/index.html`, Quelle: `vite.config.ts` Z. 94–145)
-  - `<noscript>` enthält noch `<h1>West Coast Swing Hannover & Region</h1>`, *„Hannover, Garbsen, Gehrden, Hildesheim, Braunschweig, Bremen“*, *„distance from Hannover“* / *„the Hannover swing scene“* sowie 6 regionale Hannover-Events.
-- [ ] **`dist-sugarpush/de/karte/index.html`**
-  - `<title>`: `… in Hannover & Umgebung | Sugar Push`
-  - `<meta name="description">`, `og:description`, `og:image:alt`, `twitter:description`, JSON-LD und `<noscript>` sprechen von *„Hannover, Niedersachsen und Europa“* / *„Hannover & Region“* / *„ab Hannover“*.
-- [ ] **`dist-sugarpush/de/kalender/index.html`**
-  - `<meta name="description">`, `og:description`, `og:image:alt`, `twitter:description` und JSON-LD: *„für Hannover & Region“*.
-- [ ] **`dist-sugarpush/de/planer/index.html`**
-  - `<meta name="description">`, `og:description`, `og:image:alt`, `twitter:description` und JSON-LD: *„für Hannover, Deutschland & Europa“*.
-- [ ] **`dist-sugarpush/calendar/index.html`, `dist-sugarpush/map/index.html`, `dist-sugarpush/planner/index.html`**
-  - `<meta name="description">` enthält jeweils *„for Hannover, Germany & Europe“*.
-- [ ] **`dist-sugarpush/network/index.html` & `dist-sugarpush/de/netzwerk/index.html`**
-  - Meta-Beschreibungen, `og:image:alt`, JSON-LD und Body-Text sprechen von *„the Hannover swing dance scene“* / *„Swing-Tanzszene in Hannover“*.
+- [x] **Startseiten** (`dist-sugarpush/index.html` & `dist-sugarpush/de/index.html`, Quelle: `vite.config.ts`)
+  - `<noscript>` liefert für Sugar Push jetzt internationale Überschriften/Claims, lokalisierte Sugar-Push-Links (`/planner/`, `/de/planer/`, etc. ohne `/network/`) und WSDC-/Pro-Events statt Hannover-Lokalkursen. Verbleibend nur bewusste Referenzen (`sameAs`, Impressumsadresse, reales Pro-Event in Hannover).
+- [x] **`dist-sugarpush/de/karte/index.html`** – **0 Treffer** (Title, Meta/OG/Twitter-Descriptions, `og:image:alt`, JSON-LD und `<noscript>` bereinigt; Links auf `/de/` korrigiert).
+- [x] **`dist-sugarpush/de/kalender/index.html`** – **0 Treffer** (Meta/OG/Twitter-Descriptions, `og:image:alt` und JSON-LD bereinigt).
+- [x] **`dist-sugarpush/de/planer/index.html`** – **0 Treffer** (Meta/OG/Twitter-Descriptions, `og:image:alt` und JSON-LD bereinigt).
+- [x] **`dist-sugarpush/calendar/index.html`, `dist-sugarpush/map/index.html`, `dist-sugarpush/planner/index.html`** – **0 Treffer** (`<meta name="description">` auf `for Europe & beyond:` umgestellt).
+- [x] **`dist-sugarpush/network/index.html` & `dist-sugarpush/de/netzwerk/index.html`** – Meta/OG/Twitter-Descriptions, `og:image:alt`, JSON-LD und Einleitungstext bereinigt. *(Der `<noscript>`-Eintrag „Swing Hannover“ hängt an der offenen Entscheidung zu `src/lib/network.ts` in Abschnitt 1.)*
 - [ ] **`dist-sugarpush/admin/index.html` (`src/pages/AdminPage.tsx` Z. 193)**
   - `<title>`: `Admin & Freigabe (Intern) | Sugar Push / WCS Hannover` (intern, ggf. bewusst so).
 
@@ -64,8 +58,8 @@ Die Brand-Ersetzung in `vite.config.ts` (Z. 621–642) greift auf Unterseiten un
 - [ ] **Event-Detail-Template (`src/lib/eventPageTemplate.ts`)**
   - Zeilen 681 & 754: `communityBody` (DE/EN) fragt *„Joining from the Hannover area?“* / *„Aus der Region Hannover dabei?“*.
   - Zeile 887: Fallback-Meta-Description (DE) für Non-WSDC/Non-Pro-Events endet auf *„… für Hannover & Region.“*.
-- [ ] **Brand-Config Sugar Push (`src/brands/sugarpush/config.ts`)**
-  - Zeilen 17–19: `spotifyPlaylistId` und `spotifyPlaylistUrl` enthalten noch die Hannover-Playlist (`2zIRu8PJjS73QEYPZwy9LO`), obwohl `features.spotifyPlaylist: false` ist.
+- [x] **Brand-Config Sugar Push (`src/brands/sugarpush/config.ts`) – *vorerst OK***
+  - Zeilen 17–19: `spotifyPlaylistId` und `spotifyPlaylistUrl` enthalten noch die Hannover-Playlist (`2zIRu8PJjS73QEYPZwy9LO`), obwohl `features.spotifyPlaylist: false` ist. **Entscheidung (22.12.2026):** Die Playlist ist erstmal so in Ordnung und muss nicht geändert werden.
 - [ ] **TeaserVideoModal Fallbacks (`src/components/TeaserVideoModal.tsx`)**
   - Zeilen 104–105, 263–264, 295–296, 400–401 & 438–439: Fallback-Titel und `aria-label`s lauten auf *„West Coast Swing Hannover …“*.
 - [ ] **Daten-/Formular-Defaults**
@@ -81,6 +75,7 @@ Die Brand-Ersetzung in `vite.config.ts` (Z. 621–642) greift auf Unterseiten un
 ## 4. Bewusst / kein Bug (nicht entfernen)
 
 * **Impressum:** `30659 Hannover` (Anschrift des Betreibers).
+* **Spotify-Playlist (`2zIRu8PJjS73QEYPZwy9LO`):** **Entscheidung (22.12.2026):** Die Playlist bleibt vorerst so, wie sie ist, und muss nicht geändert werden.
 * **Footer-Cross-Link:** `Built in Hannover · Local scene: wcs-hannover.de ↗` (`src/components/Footer.tsx` Z. 135–142) sowie `sameAs: ['https://www.wcs-hannover.de/']` im JSON-LD (`vite.config.ts` Z. 610).
 * **Echte Event-Daten:** Erwähnungen von Hannover in den WSDC-/Event-Listen (z. B. `dist-sugarpush/wsdc/index.html`) stammen aus dem Datensatz.
 * **Admin-Report-Mails / Sync / Stats:** `src/lib/reportMail.ts`, `src/lib/diff.ts`, `src/lib/stats.ts` und `src/pages/AdminPage.tsx` sind intern und referenzieren teils `WCS Hannover` / `donkuleone/wcshannover`.

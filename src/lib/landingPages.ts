@@ -326,16 +326,16 @@ export function renderLandingPageHtml(
       ? `WSDC Events in ${displayName} – West Coast Swing Festivals | ${brand.title}`
       : `WSDC-Events in ${displayName} – West Coast Swing Festivals | ${brand.title}`
     : isEn
-      ? `West Coast Swing Events in ${displayName} – Socials, Classes & Workshops | ${brand.title}`
-      : `West Coast Swing in ${displayName} – Partys, Kurse & Workshops | ${brand.title}`;
+      ? `WCS Events ${displayName} – West Coast Swing Socials, Classes & Workshops | ${brand.title}`
+      : `WCS Events ${displayName} – West Coast Swing Partys, Kurse & Workshops | ${brand.title}`;
 
   const h1 = isCountry
     ? isEn
       ? `WSDC Events in ${displayName}`
       : `WSDC-Events in ${displayName}`
     : isEn
-      ? `West Coast Swing Events in ${displayName}`
-      : `West Coast Swing in ${displayName}`;
+      ? `WCS Events in ${displayName}`
+      : `WCS Events ${displayName}`;
 
   const intro = isCountry
     ? isEn
@@ -343,7 +343,7 @@ export function renderLandingPageHtml(
       : `${count} kommende WSDC-Registry-Festivals in ${displayName} kompakt mit Terminen, Städten und Direktlinks.`
     : isEn
       ? `${count} active West Coast Swing events in ${displayName} – socials, classes, workshops, and festivals with dates, venues, and direct links.`
-      : `${count} aktuelle West-Coast-Swing-Angebote in ${displayName} – Partys, Kurse, Workshops und Festivals kompakt mit Terminen und Direktlinks.`;
+      : `${count} aktuelle West-Coast-Swing-Events in ${displayName} – Partys, Kurse, Workshops und Festivals kompakt mit Terminen und Direktlinks.`;
 
   const homeHref = getLocalizedRoute('home', locale, brand.id);
   const hubRoute = isCountry ? 'wsdc' : 'events';

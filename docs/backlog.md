@@ -465,4 +465,13 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
     5. Einmalig `scripts/seed-preview-d1.mjs` und Migrationen gegen `sugarpush-events-preview` laufen lassen.
   * *Querverweis:* Erweitert den früheren Entwurf „Staging-Modus für Branch-Tests“ in [`docs/ideen-backlog.md`](./ideen-backlog.md).
 * **Monitoring & Caching für `sugarpush.dance`:** In den wöchentlichen Stats-Reports (`weekly-stats-report.yml`) und `sync_runs` beobachten, ob Fehlerquoten oder Antwortzeiten bei `GET /api/events` steigen; bei Bedarf gezieltes Edge-Caching vorschalten.
+* **SEO-Quickcheck & Stadtseiten-Optimierung für `sugarpush.dance` *(aufgenommen am 22.12.2026, bewusst zurückgestellt bis Indizierung anzieht)*:**
+  * **Ausgangslage:** Bei Suche nach z. B. *„WCS Events Köln“* ranken weder `sugarpush.dance` noch `wcs-hannover.de` sichtbar, obwohl 8 aktive Köln-Events und eigene Landingpages (`https://sugarpush.dance/de/events/koeln/` & `/events/koeln/`) in der Sitemap existieren. In Google Search Console sind aktuell erst ~3 Seiten von `sugarpush.dance` indexiert.
+  * **Trigger:** Aufgreifen, sobald die Anzahl indexierter Seiten von `sugarpush.dance` deutlich anzieht (Richtung Phase 4).
+  * **Prüf- & Optimierungspunkte:**
+    1. **GSC-URL-Prüfung** exemplarischer Stadtseiten (z. B. `/de/events/koeln/`) und Indexierungsstatus/Abdeckung auswerten.
+    2. ~~**`<title>` / `<h1>` in `src/lib/landingPages.ts` schärfen**~~ *(Erledigt 22.12.2026)*: DE auf `WCS Events <Stadt> – West Coast Swing Partys, Kurse & Workshops | <Brand>` (+ `<h1>WCS Events <Stadt></h1>`), EN auf `WCS Events <Stadt> – West Coast Swing Socials, Classes & Workshops | <Brand>` umgestellt.
+    3. **Content & interne Verlinkung stärken:** Kurzer lokaler Kontext, Verweis auf Nachbarregionen (z. B. Bonn/Düsseldorf bei Köln) sowie stärkere interne Verlinkung auf die Stadt-Landingpages.
+    4. **Split-Indexing-Prüfung (Phase 4):** Klären, ob überregionale Non-WSDC-Einzel-Events (`> 175 km`, z. B. Köln) in `isIndexableEventPage()` (`src/lib/seo.ts`) künftig aus der `wcs-hannover.de`-Sitemap zugunsten von `sugarpush.dance` herausgenommen werden sollen.
+    5. **Backlinks / lokale Vernetzung:** Outreach an lokale Szenen (z. B. *Cologne Swing Connection*, bereits in [`docs/seo-offensive-v3.md`](./seo-offensive-v3.md) §6.2 notiert).
 * **`docs/todo.md` als Single Source of Truth:** Sobald einer dieser Punkte konkret zur manuellen Abarbeitung ansteht, dort unter `## Offen` eintragen.

@@ -124,10 +124,21 @@ describe('static city & WSDC country landing pages (Split-Indexing)', () => {
       }),
     );
     const [hhPage] = selectCityLandingPages(cityEvents, HANNOVER_BRAND_CONFIG);
+    const escapedHannoverTitle = HANNOVER_BRAND_CONFIG.title.replace(/&/g, '&amp;');
     const hhHtml = renderLandingPageHtml(hhPage, 'de', HANNOVER_BRAND_CONFIG, [hhPage]);
+    expect(hhHtml).toContain(
+      `<title>WCS Events Hamburg – West Coast Swing Partys, Kurse &amp; Workshops | ${escapedHannoverTitle}</title>`,
+    );
+    expect(hhHtml).toContain('<h1>WCS Events Hamburg</h1>');
     expect(hhHtml).toContain('href="/events/?cats=all&amp;reg=all&amp;pro=de&amp;wsdc=all&amp;city=hamburg" rel="nofollow"');
     expect(hhHtml).toContain('href="/planer/?cats=all&amp;reg=all&amp;pro=de&amp;wsdc=all&amp;city=hamburg" rel="nofollow"');
     expect(hhHtml).toContain('href="/kalender/?cats=all&amp;reg=all&amp;pro=de&amp;wsdc=all&amp;city=hamburg" rel="nofollow"');
     expect(hhHtml).toContain('href="/karte/?cats=all&amp;reg=all&amp;pro=de&amp;wsdc=all&amp;city=hamburg" rel="nofollow"');
+
+    const hhHtmlEn = renderLandingPageHtml(hhPage, 'en', HANNOVER_BRAND_CONFIG, [hhPage]);
+    expect(hhHtmlEn).toContain(
+      `<title>WCS Events Hamburg – West Coast Swing Socials, Classes &amp; Workshops | ${escapedHannoverTitle}</title>`,
+    );
+    expect(hhHtmlEn).toContain('<h1>WCS Events in Hamburg</h1>');
   });
 });

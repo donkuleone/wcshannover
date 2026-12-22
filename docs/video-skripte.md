@@ -44,7 +44,7 @@ Lebendes Dokument für **alle Video-Skripte, Besprechungen, Motivationen, Sprech
 | 4 | **Smart-Upload Reel / Short (30–45 s)** | `sugarpush.dance` | DE (später EN) | **Skript-Entwurf (22.12.2026, Gate: Phase 1)** | Siehe [`docs/sugarpush-kommunikation.md`](./sugarpush-kommunikation.md) §3b |
 | 5 | **Haltungs-Teaser „Learn global, Share local“ (45–50 s)** | `wcs-hannover.de` | DE | **Skript-Entwurf (22.12.2026)** | Siehe unten & [`docs/sugarpush-kommunikation.md`](./sugarpush-kommunikation.md) §3c |
 | 6 | **Haltungs-Teaser „You are West Coast Swing.“ (45–55 s)** | `sugarpush.dance` | EN (primär) + DE | **Skript-Entwurf (22.12.2026)** | Siehe unten & [`docs/sugarpush-kommunikation.md`](./sugarpush-kommunikation.md) §3c |
-| 7 | **Veranstalter-Teaser: Pinnwand, Embed & Mini-Event-Seite (60–70 s)** | `sugarpush.dance` | DE + EN Tonspur & `.de.vtt`/`.en.vtt` | **Skript-Entwurf (22.12.2026)** | Siehe unten & [`docs/veranstalter-integration.md`](./veranstalter-integration.md) |
+| 7 | **Veranstalter-Teaser: Pinnwand, Embed & Mini-Event-Seite (85/90 s)** | `sugarpush.dance` | DE + EN (`gemini-2.5-pro-preview-tts`, `Charon`) + `.de.vtt`/`.en.vtt` | **Final v1 erstellt & visuell geprüft (22.12.2026)** | `videos/sugarpush-for-organizers-{de,en}.mp4` (`2,66` / `2,77 MB`), `-poster-{de,en}.webp`, `-thumbnail-{de,en}.png`, `.{de,en}.vtt` |
 
 ---
 
@@ -146,7 +146,8 @@ Lebendes Dokument für **alle Video-Skripte, Besprechungen, Motivationen, Sprech
 
 ## Skript #7: Veranstalter-Teaser – Pinnwand, Embed & Mini-Event-Seite (ca. 60–70 s)
 
-* **Status:** **Skript-Entwurf (22.12.2026)** — wartet auf Freigabe vor der Produktion
+* **Status:** **Final v1 erstellt & visuell geprüft (22.12.2026)** — Frame-0 Intro = festes Preview-Bild (DE & EN), **`gemini-2.5-pro-preview-tts`** (Stimme `Charon`) + wiederverwendbares Ambient-Musikbett (`videos/shared/sugarpush-ambient-bed.wav`, im Intro & Outro präsenter, unter Sprache sanft abgesenkt), `1280×720`, 30 fps, `H.264/AAC`, `+faststart`, **DE: 85,46 s / 2,66 MB**, **EN: 90,26 s / 2,77 MB**
+* **Vorschaubild-Pflichtcheck:** **Bestanden (22.12.2026)** — `sugarpush-for-organizers-thumbnail-{de,en}.png`, `02_events.png` (D-TOWNSWING 2027 + Dutch Open WCS) und `03_mockups.png` (neutrale Mockups, Sprachwechsel-Banner vor Aufnahme entfernt) visuell geprüft.
 * **Brand:** `sugarpush.dance` · **Zielgruppe:** Event-Veranstalter:innen (von großen WSDC-Festivals bis zu kleinen lokalen Socials ohne eigene Website)
 * **Ton & Untertitel:** Deutsche **und** englische Tonspur + `.de.vtt` und `.en.vtt`
 * **Einsatz:** Direkte Veranstalter-Ansprache (WhatsApp/E-Mail/DM), Einbettung auf `https://sugarpush.dance/for-organizers/` (bzw. `/de/for-organizers/`) & YouTube (`@sugarpushdance`)

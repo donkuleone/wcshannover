@@ -103,7 +103,13 @@ describe('board helpers', () => {
         { boardType: 'ticket', direction: 'offer', ticketKind: 'couple_part', role: 'leader' },
         'en',
       ),
-    ).toBe('Couple pass · Leader');
+    ).toBe('Couple pass offer · Leader');
+    expect(
+      getBoardPostBadgeLabel(
+        { boardType: 'ticket', direction: 'seek', ticketKind: 'couple_part', role: 'leader' },
+        'de',
+      ),
+    ).toBe('Couple-Ticket Gesuch · Leader');
     expect(
       getBoardPostBadgeLabel(
         { boardType: 'pairup', direction: 'seek', ticketKind: '', role: 'leader' },

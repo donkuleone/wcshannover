@@ -488,7 +488,11 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
     function badgeLabel(p) {
       var role = p.role === 'leader' ? 'Leader' : p.role === 'follower' ? 'Follower' : (isEn ? 'Any role' : 'Egal');
       if (p.boardType === 'ticket') {
-        if (p.ticketKind === 'couple_part') return (isEn ? 'Couple pass · ' : 'Couple-Ticket · ') + role;
+        if (p.ticketKind === 'couple_part') {
+          return p.direction === 'offer'
+            ? (isEn ? 'Couple pass offer · ' : 'Couple-Ticket Angebot · ') + role
+            : (isEn ? 'Couple pass request · ' : 'Couple-Ticket Gesuch · ') + role;
+        }
         return p.direction === 'offer' ? (isEn ? 'Ticket offer · ' : 'Ticket-Angebot · ') + role : (isEn ? 'Ticket request · ' : 'Ticket-Gesuch · ') + role;
       }
       return p.direction === 'offer' ? (isEn ? 'Offering as ' : 'Biete mich als ') + role + (isEn ? '' : ' an') : (isEn ? 'Looking for ' : 'Suche ') + role;

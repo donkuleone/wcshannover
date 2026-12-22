@@ -338,9 +338,14 @@ export function getBoardPostBadgeLabel(
 
   if (post.boardType === 'ticket') {
     if (post.ticketKind === 'couple_part') {
+      if (post.direction === 'offer') {
+        return locale === 'en'
+          ? `Couple pass offer · ${roleLabel}`
+          : `Couple-Ticket Angebot · ${roleLabel}`;
+      }
       return locale === 'en'
-        ? `Couple pass · ${roleLabel}`
-        : `Couple-Ticket · ${roleLabel}`;
+        ? `Couple pass request · ${roleLabel}`
+        : `Couple-Ticket Gesuch · ${roleLabel}`;
     }
     if (post.direction === 'offer') {
       return locale === 'en'

@@ -299,6 +299,7 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
   * 3er-Aktionsleiste im Fokus-Modus: **(1) Instagram-Story (9:16)**, **(2) Plan-Link teilen** (Kurzlink `?s=<code>` via D1 `shared_watchlists`, Fallback `?saved=id1,id2,...`), **(3) Als `.ics` laden**.
   * **Kurzlink-Sharing umgesetzt (21.12.2026):** `db/migrations/010_shared_watchlists.sql`, `GET/POST /api/watchlist` (Deduplizierung per `content_hash`, speichert `last_accessed_at`). Legacy-Links mit `?saved=...` bleiben kompatibel und dienen als Fallback.
   * Geteilter Plan-Link öffnet ein schmales Banner: *„Geteilter WCS-Plan (n Events) – [In meinen Plan übernehmen] · [Alle Events anzeigen]“*.
+  * **Offenes UX-Feedback (Rolf, 22.12.2026 – Diskussion offen):** Auf Event-Detailseiten erscheint beim Klick auf **`Save` / `Merken`** (wenn die Watchlist vorher leer war) plötzlich zusätzlich der **Watchlist-Link** — und ist zudem anders formatiert als die umliegenden Elemente. Das wirkt unruhig und bringt visuelles Rauschen rein. Gemeinsam noch mal anschauen und ruhiger/konsistenter gestalten (z. B. feste/ruhigere Platzierung, einheitliches Styling oder ohne sprunghaft eingeblendeten Zusatzlink).
 * **2. Dynamische Live-Kalender-Abos nach eigenem Filter (`webcal://`):**
   * Button neben der Filterleiste: *„Diesen Filter als Live-Kalender abonnieren“*.
   * Generiert gefilterte URLs wie `webcal://sugarpush.dance/api/feed.ics?city=muenchen&radius=120&category=party` oder `?wsdc=eu&pro=1`.

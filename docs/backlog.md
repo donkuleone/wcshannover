@@ -2,6 +2,8 @@
 
 Offene Punkte zum späteren Anschauen und Priorisieren.
 
+> **Focus-Leitplanke & Explizite Nicht-Ziele (22.12.2026):** Strategische Abgrenzung zu *Dance App* siehe [`docs/sugarpush-vision.md` §8.6](./sugarpush-vision.md). Einträge mit **`⛔ Explicit Non-Goal`** bleiben als Denk-Historie erhalten, werden aber **bewusst nicht umgesetzt**, um `sugarpush.dance` schlank und fokussiert zu halten.
+
 ## Content & Datenqualität
 
 * **Dopplung zwischen `highlight` („Besonderheit“) und `beschreibung` prüfen:**
@@ -115,8 +117,8 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
   * **Abgewogene Optionen:**
     1. **Option 1 – Vorbefülltes `mailto:` / WhatsApp-Quick-Reply *(Minimal-Variante, sofort machbar)*:** Wenn keine eigene `anmeldung`-URL vorhanden ist, hinterlegt der Veranstalter eine Kontakt-E-Mail (oder WhatsApp-Link). Der Button „Jetzt anmelden“ öffnet eine vorausgefüllte Nachricht inkl. Event-Titel, Datum und Rolle (`Leader / Follower / Switch`). *Vorteil:* 0 neue D1-Tabellen, 0 personenbezogene Daten auf unseren Servern, kein DSGVO-AVV-Bedarf, kein Spam-Risiko am Backend. *Nachteil:* Keine Live-Kapazität, kein automatisches Rollen-Balancing, setzt lokalen Mail-Client/App voraus.
     2. **Option 2 – Direkt-Anmeldeformular als Mail-Relay *(Zero-Storage-Weiterleitung)*:** Kleines Formular direkt auf der Event-Seite (Name, E-Mail, Rolle, Notiz, DSGVO-Haken). Die Cloudflare Function leitet die Anmeldung per Resend mit `Reply-To` direkt an den Veranstalter weiter und schickt eine Bestätigungskopie – **ohne dauerhafte Speicherung der Teilnehmerliste in D1**. *Vorteil:* Echte On-Page-Anmeldung auf jedem Gerät, minimaler DSGVO-Aufwand. *Nachteil:* Veranstalter verwaltet Liste/Zähler weiter im Postfach; Rate-Limit/Honeypot (ggf. Double-Opt-In) gegen Spam nötig.
-    3. **Option 3 – Leichtgewichtiges Community-RSVP / Anmeldeliste in D1 *(Sweet Spot für Socials & kleine Workshops)*:** Opt-in pro Event (`rsvp_enabled`, `rsvp_capacity`, `rsvp_mode: open | role_balanced`, `rsvp_deadline`). Anmeldungen laufen mit **Double-Opt-In per E-Mail** (analog Pinnwand) + **1-Klick-Storno-Magic-Link** in der Bestätigungsmail. Veranstalter sehen über ihren bestehenden **Magic-Edit-Link** (`/melden/#edit=<token>`) Live-Zähler (`Leader / Follower / Switch`), Warteliste und einen **CSV-Export** für den Check-in. Zahlung bleibt explizit **außerhalb** (z. B. Hinweistext *„Zahlung vor Ort / per PayPal an …“*). *Vorteil:* Löst Rollen-Balancing & Teilnehmerzählung direkt, Zero-Login für beide Seiten, nutzt bestehende D1/Resend/Magic-Link-Architektur. *Nachteil:* Speicherung von Teilnehmerdaten (Name/E-Mail) → Datenschutzerklärung ergänzen, klare Zweckbindung, **Auto-Löschfrist** (z. B. 14–30 Tage nach `end_datum`).
-    4. **Option 4 – Vollständiges Ticketing & Zahlungsabwicklung *(bewusst ausschließen / nicht selbst bauen)*:** Checkout, Rechnungen, MwSt., Rückerstattungen und Treuhand widersprechen dem Grundprinzip (*kostenlos, werbefrei, geringes Haftungs-/Support-Risiko*). Statt Eigenbau bei Bedarf auf externe Tools verlinken (z. B. Pretix, Luma, Tito, Stripe Payment Links, PayPal.Me).
+    3. **Option 3 – Leichtgewichtiges Community-RSVP / Anmeldeliste in D1 *(⛔ Explicit Non-Goal / Zurückgestellt, 22.12.2026 — Veranstalter-Software-Falle)*:** Opt-in pro Event (`rsvp_enabled`, `rsvp_capacity`, `rsvp_mode: open | role_balanced`, `rsvp_deadline`). Anmeldungen laufen mit **Double-Opt-In per E-Mail** (analog Pinnwand) + **1-Klick-Storno-Magic-Link** in der Bestätigungsmail. Veranstalter sehen über ihren bestehenden **Magic-Edit-Link** (`/melden/#edit=<token>`) Live-Zähler (`Leader / Follower / Switch`), Warteliste und einen **CSV-Export** für den Check-in. Zahlung bleibt explizit **außerhalb** (z. B. Hinweistext *„Zahlung vor Ort / per PayPal an …“*). *Vorteil:* Löst Rollen-Balancing & Teilnehmerzählung direkt, Zero-Login für beide Seiten, nutzt bestehende D1/Resend/Magic-Link-Architektur. *Nachteil:* Speicherung von Teilnehmerdaten (Name/E-Mail) → Datenschutzerklärung ergänzen, klare Zweckbindung, **Auto-Löschfrist** (z. B. 14–30 Tage nach `end_datum`).
+    4. **Option 4 – Vollständiges Ticketing & Zahlungsabwicklung *(⛔ Explicit Non-Goal — bewusst ausschließen / nicht selbst bauen)*:** Checkout, Rechnungen, MwSt., Rückerstattungen und Treuhand widersprechen dem Grundprinzip (*kostenlos, werbefrei, geringes Haftungs-/Support-Risiko*). Statt Eigenbau bei Bedarf auf externe Tools verlinken (z. B. Pretix, Luma, Tito, Stripe Payment Links, PayPal.Me).
   * **Einschätzung & möglicher Stufenplan:**
     * *Stufe 1 (Quick Win):* Option 1 als Fallback für Events ohne eigene Anmelde-URL + kurzer Hinweis auf kostenlose externe Zahlungs-/Ticket-Links.
     * *Stufe 2 (Pilot mit 1–2 kleinen Communities):* Entscheidung zwischen Option 2 (Mail-Relay) und schlankem Option 3 (D1-RSVP mit Double-Opt-In, Leader/Follower-Ratio, CSV-Export, Auto-Löschung, **ohne Bezahlung**).
@@ -130,7 +132,7 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
 > * **Brand-Zuschnitt (`sugarpush.dance`-only):** Volle Pinnwand-UI (lesen, erstellen, Kontakt-Relay, optionale globale Übersicht `/board/`) erscheint **ausschließlich auf `sugarpush.dance`**.
 > * **Stille Brücke auf `wcs-hannover.de` (kein Medienbruch, ~0 % Funktionsrauschen):** Da beide Brands dieselbe D1-Datenbank nutzen, bleibt `wcs-hannover.de` bei 0 Einträgen komplett unverändert (kein Formular, keine leeren Boxen, keine neuen Nav-Punkte). Nur wenn für ein Event tatsächlich `> 0` offene Einträge existieren, erscheint ein einziger dezenter Zähl-Chip als externer Link (z. B. `📌 1 Ticket · 2 Partner auf sugarpush.dance ↗`) auf Card und Detailseite.
 > * **SEO / Split-Indexing:** Einzelne Pinnwand-Einträge sind kurzlebig und werden **dynamisch per API nachgeladen** (keine indexierten URLs pro Eintrag). Cross-Domain-Canonicals regionaler Hannover-Events (`sugarpush.dance` → `www.wcs-hannover.de`) bleiben unangetastet.
-> * **Zurückgestellt (Vormerkung im Datenmodell):** **Mitfahrgelegenheiten (`ride`)** und **Roomie-Suche (`roomie`)** passen später sauber in dieselbe Pinnwand-Struktur, bleiben aber **bewusst zurückgestellt**.
+> * **⛔ Explicit Non-Goal (22.12.2026):** **Mitfahrgelegenheiten (`ride`)** und **Roomie-Suche (`roomie`)** werden **bewusst nicht umgesetzt** (Abgrenzung zu Dance App, Fokus-Leitplanke [`docs/sugarpush-vision.md` §8.6](./sugarpush-vision.md)).
 > * **UI-Konzept & interaktive Screen-Mocks:** erstellt am 22.12.2026 (siehe Gesprächs-Artifact `pinnwand-ui-mocks.html`).
 > * **Status:** **Umgesetzt (MVP, 22.12.2026 auf `main`)** — Migration `db/migrations/011_board_posts.sql` (+ `012_board_report_reason.sql`, `013_board_stats_monthly.sql`), Core-Modul `src/lib/board.ts` (+ `board.test.ts`, `boardClient.ts`, `boardEmbed.ts`), Endpoints `functions/api/board.ts`, `functions/api/board-action.ts` (inkl. Meldegrund, Mail-Deckel 1./5. Meldung & Honeypot) & `functions/api/admin/board.ts`, Admin-Tab `AdminBoard.tsx` (`?tab=board` mit klickbarem Event-Titel-Link), 4h-Cleanup in `scripts/cleanup-board-d1.mjs` (`sync-events.yml`, sofort nach Event-Ende bzw. +7 Tage bei Meldungen, anonyme Monatsstatistik), Zähl-Chip in `EventCard.tsx` & oben auf der Detailseite (max. 3 Einträge Vorschau + „Show all“), stille 1-Zeilen-Brücke auf `wcs-hannover.de`.
 > * **Optionale Phase 2 — Globale `/board/`-Übersicht (`sugarpush.dance`-only):** Erst sinnvoll ab ~10+ gleichzeitig offenen Einträgen über mehrere Events (Cold-Start vermeiden). Nutzen quer über alle Events: (1) Spontan-Stöbern nach freien Tickets/Pässen, (2) hilfsbereite Leader/Follower ohne festes Ziel-Event, (3) kritische Masse sichtbar machen.
@@ -169,7 +171,7 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
     3. **Kontakt-Weitergabe:** E-Mail sofort per `Reply-To` teilen oder erst nach expliziter Rückantwort (Double-Blind-Relay)?
     4. **Abgrenzung zu Event-Kommentaren / WhatsApp:** Klare Fokus-Regel, dass es ausschließlich um die gemeinsame Anmeldung für das konkrete Event geht (kein allgemeines Profil-/Dating-Board).
 
-* **Fahrgemeinschaftssuche / Mitfahrgelegenheiten für Events *(mittlere Priorität, nach „Pair Up“ – abgestimmt 19.12.2026)*:**
+* **Fahrgemeinschaftssuche / Mitfahrgelegenheiten für Events *(⛔ Explicit Non-Goal auf `sugarpush.dance` – 22.12.2026, Abgrenzung zu Dance App)*:**
   * **Problem & Ziel:** Tänzer:innen fahren regelmäßig zu regionalen Socials, Workshops oder überregionalen WSDC-/Pro-Events – oft allein im Auto, obwohl andere aus derselben Stadt/Ecke ebenfalls dorthin wollen. Gesucht wird ein einfaches Matching für *„Biete Fahrt“* und *„Suche Fahrt“* direkt am jeweiligen Event.
   * **Einordnung gegenüber allgemeinen Apps (z. B. BlaBlaCar) & WhatsApp-Gruppen:**
     * **Pro spezialisierte Event-Plattform:**
@@ -219,7 +221,7 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
     3. **Vertrauens-/Schutz-Niveau:** Reicht Double-Opt-In + Disclaimer + Melden-Link, oder sollten Ticket-Angebote (im Gegensatz zu `Pair Up`) vor Veröffentlichung optional durch Admins/Community Heroes kurz freigegeben werden?
   * **Festgelegter Zuschnitt (Rolf, 21.12.2026):** Reines **Zusammenbringen von Anbieter:in und Interessent:in** (Angebot einstellen, suchen, Interesse melden). **Alles danach läuft bewusst außerhalb der Plattform** — inklusive Bezahlung sowie des meist nötigen E-Mail-Ping-Pongs mit dem Veranstalter (Ticket-ID / Namen umhängen). Kein Checkout, kein Treuhand-Service, keine Transfer-Abwicklung, keine Haftung.
 
-* **Judges-Vermittlung für Veranstalter *(niedrige Priorität / Parkplatz-Idee)*:**
+* **Judges-Vermittlung für Veranstalter *(⛔ Explicit Non-Goal – 22.12.2026, Fokus-Leitplanke)*:**
   * **Grobe Idee:** Einfache Vermittlung/Übersicht, wenn Veranstalter für Competitions/Jack & Jills noch **Judges** suchen – bzw. erfahrene Tänzer:innen/Judges sich für bestimmte Termine oder Regionen anbieten können.
   * **Einordnung:** Läuft in der WCS-Szene in der Regel bereits über bestehende Kanäle/Plattformen; daher bewusst mit **niedriger Priorität** nur grob festgehalten. Erst wieder aufgreifen, falls tatsächlich eine Lücke sichtbar wird (und dann vorher prüfen, welche Lösungen es schon gibt).
 
@@ -289,7 +291,7 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
 
 ## Finanzierung & Support
 
-* **Spenden-/Support-Möglichkeit („Unterstütze das Projekt“ / Patreon) – Idee (19.12.2026, noch nicht umgesetzt):**
+* **Spenden-/Support-Möglichkeit („Unterstütze das Projekt“ / Patreon) – *⛔ Explicit Non-Goal solange Free-Tier reicht (22.12.2026)*:**
   * **Motivation:** Betriebs- und Entwicklungskosten (v. a. KI-/Google-Subscription für Recherche-Automations, Übersetzungen, Entwicklung) sollen optional von der Community mitgetragen werden können. Rein freiwillig, kein Paywall-Charakter.
   * **Mögliche Wege (Vergleich):**
     * **Einmal-Spende per Link** (PayPal.me, Ko-fi, Buy Me a Coffee, Stripe Payment Link): schnellster MVP, kein Account-System nötig.
@@ -328,7 +330,7 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
 | **2. Dynamische Filter-.ics-Abos (`webcal://`)** | Langfristige Bindung (Retention) | Gering (1 Cloudflare Function) | Ja, 100 % | Offen (neu) |
 | **3. Einbettbares Community-Widget (`/embed/`)** | Verbreitung (B2B2C) & Community Heroes | Gering (abgespeckte Listen-View) | Ja, 100 % | Offen (neu) |
 | **4. Pro- & Trainer-Radar (`/pros/`)** | Alleinstellungsmerkmal, SEO & Shares | Mittel (Normalisierung `trainer`-Feld) | Ja, 100 % | ✅ Live auf `sugarpush.dance/pros/` (Stand 21.12.2026: MVP + 160 statische DE/EN-Profilseiten + 23 kuratierte Profile + `wsdcDivision` + 35 WSDC-Lineups in D1 + AdminStats-Abdeckung) |
-| **5. „WCS-Saisonkarte“ (9:16 Instagram Story)** | Instagram-Viralität (Wrapped/Flighty-Look) | Mittel (clientseitiges HTML5 Canvas) | Ja, 100 % | Offen (neu) |
+| **5. „WCS-Saisonkarte“ (9:16 Instagram Story)** | Instagram-Viralität (Wrapped/Flighty-Look) | Mittel (clientseitiges HTML5 Canvas) | Ja, 100 % | ⛔ Explicit Non-Goal (22.12.2026 · Fokus auf Event-/Pro-Radar) |
 | **6. „Donnerstags-Ticker“ (WhatsApp-Digest)** | Wöchentlicher Gruppen-Traffic (🔥 *Killer-Feature*) | Sehr gering (Text-/Share-Helfer) | Ja, 100 % | ✅ v2 umgesetzt (21.12.2026: beide Brands, `WE/7/14/30 T.`, Button am Listenkopf, ohne doppelten Kategoriefilter) — Konzept in [docs/donnerstags-ticker.md](./donnerstags-ticker.md) |
 
 ### Kurzbeschreibung der neuen Bausteine
@@ -340,7 +342,7 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
   * **Kurzlink-Sharing umgesetzt (21.12.2026):** `db/migrations/010_shared_watchlists.sql`, `GET/POST /api/watchlist` (Deduplizierung per `content_hash`, speichert `last_accessed_at`). Legacy-Links mit `?saved=...` bleiben kompatibel und dienen als Fallback.
   * Geteilter Plan-Link öffnet ein schmales Banner: *„Geteilter WCS-Plan (n Events) – [In meinen Plan übernehmen] · [Alle Events anzeigen]“*.
   * **Offenes UX-Feedback (Rolf, 22.12.2026 – Diskussion offen):** Auf Event-Detailseiten erscheint beim Klick auf **`Save` / `Merken`** (wenn die Watchlist vorher leer war) plötzlich zusätzlich der **Watchlist-Link** — und ist zudem anders formatiert als die umliegenden Elemente. Das wirkt unruhig und bringt visuelles Rauschen rein. Gemeinsam noch mal anschauen und ruhiger/konsistenter gestalten (z. B. feste/ruhigere Platzierung, einheitliches Styling oder ohne sprunghaft eingeblendeten Zusatzlink).
-* **1b. Watcher-Zähler / „Watched“-Badge pro Event *(Idee / Diskussion, 22.12.2026, offen)*:**
+* **1b. Watcher-Zähler / „Watched“-Badge pro Event *(⛔ Explicit Non-Goal für MVP – 22.12.2026, UI-Rauschen / ohne Login ungenau)*:**
   * **Idee (Rolf):** Bei Events optional ein dezentes Badge (z. B. `watched` / `gemerkt`) anzeigen — oder zumindest irgendwo darstellen, wie viele Watcher ein Event aktuell auf ihrer Merkliste haben.
   * **Einschätzung & Gedanken (Diskussionsstand 22.12.2026):**
     * **Mehrwert (Social Proof & Wertschätzung):** Ein Zähler liefert hilfreiches Interesse-Signal für Tänzer:innen (besonders bei kleineren oder weniger bekannten Socials/Workshops) und wertschätzendes Feedback für **Veranstalter:innen & Community Heroes**.

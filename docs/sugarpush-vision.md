@@ -186,6 +186,37 @@ Alle diskutierten Kandidaten wurden per offiziellem RDAP-Registerabruf (Identity
 | wcsplanner / westietrail / westiecal / slotsync / theslot / westiefloor | ALLE FREI | nicht geprüft | Weitere Planungs- & WCS-Insider-Domains auf .dance verfügbar |
 | westiescout / westieroute / westiego / nextsocial / floorplan | ALLE FREI | nicht geprüft | Weitere Reise-/Social-Namen frei (Achtung: socialradar.dance ist belegt) |
 
+### 8.6 Abgrenzung zu Dance App & Explizite Nicht-Ziele (Focus-Leitplanke, 22.12.2026)
+
+Große tanzunabhängige Plattformen (z. B. **Dance App**) bieten einen extrem breiten Funktionsumfang über viele Tanzstile hinweg – inkl. Restaurants, Livestreams, Strictly-Partnervermittlung, Roomies und Privatstunden-Buchung. **Bewusste Entscheidung:** Sugar Push baut **nicht** die nächste All-in-One-Tanz-App nach, sondern besetzt das gegenteilige Extrem – **rasiermesserscharfer Fokus auf West Coast Swing, maximales Tempo, null Ballast, offenes Web.**
+
+| Dimension | Dance App (Multi-Dance Super-App) | Sugar Push (`sugarpush.dance`) |
+| :---- | :---- | :---- |
+| Fokus | Alle Tanzstile, breites Ökosystem | **100 % West Coast Swing** (Fach-Tiefe statt Breite) |
+| Einstieg | App-/Account-logik, viele Bereiche | **Web-first, 0 Account-Zwang, 0 App-Download**, SEO- & Share-fähig |
+| Geschäfts-/Haltungsmodell | Breite Plattform-Features & Services | **Werbefrei, gebührenfrei, kein Lock-in**, Community-kuratiert |
+| Echte Alleinstellungsmerkmale | Feature-Breite (Gastro, Streams, Buchung) | **Duplikatfreies WCS-Datenmodell** (WSDC + Non-WSDC Pro + EU-Socials), **Pro- & Trainer-Radar (`/pros/`)** mit `wsdcDivision` & Co-Teacher-Lineup, **DE/EN**, **Community Heroes & Magic-Edit-Links** |
+
+**Explizite Nicht-Ziele (werden bewusst *nicht* gebaut – egal wie attraktiv sie auf dem Papier wirken):**
+* **Restaurants & lokale Gastro-Tipps**
+* **Livestreams & Streaming-Integrationen**
+* **Privatstunden-Buchungssysteme** (oder Kurs-/Buchungs-Checkout)
+* **Room-Sharing / Roomie-Suche & Fahrgemeinschaften** *(auf `sugarpush.dance` bewusst gestrichen; lokal besser in WhatsApp-Gruppen aufgehoben)*
+* **Allgemeine Strictly-/Dauer-Tanzpartner-Vermittlung** *(nur enges `pairup` für die gemeinsame Event-Anmeldung gegen die Warteliste bleibt als schlankes Schwarzes Brett erlaubt)*
+* **In-App-Chat / Messenger, Benutzerkonten für Tänzer:innen, Zahlungsabwicklung / Ticketing / Treuhand**
+* **Multi-Dance-Erweiterung** (wie schon in §8.2 festgehalten)
+* **Gamification über das dezente, anonyme Hero-Badge hinaus** (keine Rankings, keine Punkte-Systeme)
+* **Veranstalter-Software-Ballast** (RSVP-Systeme mit Teilnehmerlisten in D1, freie Logo-/CSS-Uploads, komplexe Flyer-Design-Suiten)
+
+**Bestands-Audit (Was haben wir schon – und was prüfen/verschlanken wir?):**
+* **Sauber abgeschaltet auf `sugarpush.dance` (`src/brands/sugarpush/config.ts`):** `hannoverHistory`, `organizersDirectory`, `whatsappJoin`, `facebookGroup`, `spreadshop`, `spotifyPlaylist` – bleibt so.
+* **Bewusst behalten (Kern-USPs):** Event-Radar & Jahresplaner (`/planer/`), Karte, WSDC-Übersicht (`/wsdc/`), **Pro- & Trainer-Radar (`/pros/`)**, Community Heroes / Magic-Edit-Links, `.ics`-Kalender-Feeds, `Report change`.
+* **Beobachten / Schlank halten (nicht weiter aufblasen):**
+  * **Pinnwand (`board_posts`, aktuell MVP `pairup` + `ticket`):** Strikt als ruhiges Schwarzes Brett ohne Login/Zahlung belassen; **nicht** um `ride`/`roomie` erweitern. Wenn nach Praxistest kaum Nachfrage entsteht, nur kontextuell bei aktiver Warteliste einblenden (oder auf `pairup` reduzieren).
+  * **BPM-Counter (`/bpm/`):** Nützliches WCS-Side-Tool, aber kein Differenzierer gegenüber Dance App – wartungsarm belassen, keine neuen Ausbau-Runden.
+  * **Merkliste („Mein WCS-Jahr“) & Donnerstags-Ticker:** Auf `wcs-hannover.de` sehr stark; auf `sugarpush.dance` auf visuelles Rauschen achten (z. B. kein unruhig aufploppender Watchlist-Link auf Event-Detailseiten).
+  * **Entfernen? (Empfehlung):** Aktuell muss kein großes Live-Feature überstürzt gelöscht werden, da `sugarpush.dance` bereits sehr schlank gebaut ist. Der größte Hebel ist ein **sofortiger Feature-Stopp für Nicht-Ziele** (siehe `docs/sugarpush-roadmap.md`, `docs/ideen-backlog.md`, `docs/backlog.md`).
+
 ## 9\. Entscheidungsprotokoll & Offene Fragen
 
 **Living Document:** Alle Ergebnisse, Festlegungen und offenen Fragen aus laufenden Diskussionen zu wcs-hub.dance werden hier fortlaufend und strukturiert mitprotokolliert.
@@ -207,5 +238,6 @@ Die folgende Tabelle hält den aktuellen Stand der Grundsatzentscheidungen und n
 | 21.12.2026 | Differenzierung & Killer-Feature: Pro- & Trainer-Radar (`/pros/`) | **Grundsatz:** `sugarpush.dance` soll sich bewusst als eigenständiges, internationales Produkt von `wcs-hannover.de` abgrenzen (Hannover = lokale Community & künftig *regionale Heroes* mit Opt-in; Sugar Push = international, WSDC, Pro-Fokus). Das **Pro- & Trainer-Radar** (`https://sugarpush.dance/pros/` & `/de/pros/`) ist das erste starke Killer-Feature genau für diese Differenzierung: kanonisch exklusiv bei Sugar Push (Split-Indexing), 162 Pros × DE/EN (GSC auf ~1.100 erkannte URLs gewachsen), 43 kuratierte Profile (`public/data/pro-profiles.json`), verifizierte `wsdcDivision`, Co-Teacher-Lineup, eigenes OG-Image (`pros.png`) und spam-freies „Korrektur vorschlagen“-Modal (`POST /api/pro-edit-request`). Claim parallel auf „international“ geschärft (`West Coast Swing Events & Socials international.` / `International West Coast Swing Events & Socials.`). | Umgesetzt & Festgelegt |
 | 22.12.2026 | Kommunikation, Haltungs-Claim & Textvorlagen | Vollständige Kommunikations- & Textvorlagen (0 € Budget / Freizeit-Setup, Stufen 1–3 inkl. Pre-Flight-Check, Gates & Video-Entwürfen) aus dem Google Doc in [`docs/sugarpush-kommunikation.md`](./sugarpush-kommunikation.md) eingearbeitet; Video-Skripte in [`docs/video-skripte.md`](./video-skripte.md) übernommen. **Haltungs-Claim** (unter der funktionalen Überschrift, sprachübergreifend unverändert): „You are West Coast Swing.“ + favorisierte Sub-Zeile EN *„Every floor matters – from your hometown to global events.“* / DE *„Jede Tanzfläche zählt – vom Social vor deiner Haustür bis zu weltweiten Events.“*. Leitbild-Kernpfeiler: werbefrei, ohne Lock-in/Account-Zwang, nicht-kommerziell mit transparentem Finanzierungskonzept, inklusiv für die ganze Szene. | Dokumentiert & Übernommen |
 | 22.12.2026 | MVP-Roadmap, Detail-Backlog & Konzepte | Vollständige `To-Do-Liste` (Phasen 0–3, Ticketbörse & Smart-Upload, Wartelisten-Pinnwand, Ticket-Alarm/DSGVO, UX-Optionen A/B/C, „Über uns“-Entwürfe, Open-Book-Kostenbarometer, Brand-SEO/Split-Indexing, Go-to-Market-Gates, automatischer Event-Flyer-Generator) aus dem Google Doc in [`docs/sugarpush-roadmap.md`](./sugarpush-roadmap.md) übernommen und mit [`docs/sugarpush-kommunikation.md`](./sugarpush-kommunikation.md) verknüpft. | Dokumentiert & Übernommen |
+| 22.12.2026 | Abgrenzung zu Dance App & Explizite Nicht-Ziele | Bewusster Fokus gegen Feature-Bloat (Restaurants, Livestreams, Roomies, Fahrgemeinschaften, Privatstunden-Buchung, Ticketing/Chat, Multi-Dance, Gamification). Analyse & Bestands-Audit in §8.6 festgehalten; betroffene Einträge in `docs/sugarpush-roadmap.md`, `docs/ideen-backlog.md` und `docs/backlog.md` als **Explicit Non-Goal** markiert. | Festgelegt |
 
 *Sugar Push (sugarpush.dance) – Visions- & Architektur-Dokument  •  Erstellt im Projekt WCS Hannover*  

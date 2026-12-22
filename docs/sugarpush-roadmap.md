@@ -14,6 +14,18 @@
 
 **Leitprinzip:** Erst Datenhygiene & Leitbild glattziehen, dann mit einem gemeinsamen, schlanken Datenmodell den größten Community-Hebel (Ticketbörse + Wartelisten-Matching + Ticket-Alarm) live bringen – ohne Over-Engineering bei Gamification, Chat oder Finanzierung.
 
+### Explizite Non-Goals (Focus-Leitplanke vs. Dance App, festgelegt 22.12.2026)
+
+> Vollständige strategische Einordnung & Bestands-Audit: [`docs/sugarpush-vision.md` §8.6](./sugarpush-vision.md).
+> **Grundsatz:** `sugarpush.dance` konkurriert **nicht** über Feature-Masse mit Multi-Dance-Apps wie *Dance App*, sondern über **WCS-Fach-Tiefe, Tempo, Null-Account-UX und Werbefreiheit**.
+
+**Bewusst ausgeschlossen (Explicit Non-Goals):**
+* **Restaurants / Gastro-Tipps**, **Livestreams**, **Privatstunden-Buchungssysteme**
+* **Room-Sharing / Roomies** und **Fahrgemeinschaften** *(auf `sugarpush.dance` gestrichen; lokal in WhatsApp-Gruppen besser aufgehoben)*
+* **Allgemeine Strictly- / Dauer-Tanzpartner-Vermittlung** *(erlaubt bleibt nur das schlanke `pairup`-Board für gemeinsame Event-Anmeldungen gegen die Warteliste)*
+* **In-App-Chat / Messenger**, **Tänzer-Accounts / Login-Zwang**, **Zahlungsabwicklung / Ticketing / Treuhand**
+* **Multi-Dance-Ausbau**, **Gamification** (über das anonyme Hero-Badge hinaus), **aufwändige Flyer-Design-Suiten** (erstmal kein eigener Generator, siehe Phase 2)
+
 ### Phase 0 – Quick Wins, Hygiene & Fundament (Sofort / vor neuen Features)
 
 * *Bugfixes & Vertrauen:* ~~Detailseiten-Generierung/-Verlinkung in der WCS-Datenbank prüfen und reparieren (Beispiel: „New Year's Swing Fling“ London)~~ *(Erledigt 22.12.2026: alle 4 Detailseiten auf `wcs-hannover.de` & `sugarpush.dance` in DE/EN live mit HTTP 200 und korrekten Canonicals/Robots/Hreflang-Tags bestätigt; Nebenfund `ProsPage.tsx` fehlendes `locale`-Argument bei `getEventDetailPath` behoben)* sowie das Tab-Verhalten bei Poster-Links (`wcs-hannover.de` → Sugarpush Portal) bereinigen.
@@ -35,10 +47,10 @@
 
 ### Phase 2 – Community-Ausbau & Event-Hub (Option C – sobald aktive Nutzung da ist)
 
-* *Pinnwand-Erweiterung (Option C):* Freischalten von **Fahrgemeinschaften** und **Room-Sharing** im bereits vorbereiteten Datenmodell (Tab-Ansicht auf der Event-Detailseite).
-* *Sichtbarkeit & 3-Stufen-Rechte (Opt-in):* Trusted Contributors / verifizierte Veranstalter (mit Audit-Log & Rollback), dezente Credits („Status aktualisiert von [Vorname · Stadt]“) und vertrauensbasierte Badges („Daten-Scout“, „Wartelisten-Retter“, „Ticket-Fairplay“) – strikt freiwillig/Opt-in.
+* *⛔ Explicit Non-Goal (22.12.2026):* **Fahrgemeinschaften** und **Room-Sharing** werden **nicht** auf `sugarpush.dance` freigeschaltet (Fokus-Leitplanke vs. Dance App, siehe [`docs/sugarpush-vision.md` §8.6](./sugarpush-vision.md)).
+* *Sichtbarkeit & 3-Stufen-Rechte (Opt-in):* Trusted Contributors / verifizierte Veranstalter (mit Audit-Log & Rollback), dezente Credits („Status aktualisiert von [Vorname · Stadt]“). *⛔ Explicit Non-Goal:* Weiterführende **Gamification / Punkte / Rankings / Sammel-Badges** über das anonyme Hero-Badge hinaus.
 * *Sync-Stabilität:* Ursache hängengebliebener Syncs nachhaltig beheben (manueller Superuser-Sync nur mit Cooldown/Locking).
-* *Automatischer Event-Flyer-Generator (Veranstalter- & Viralitäts-Hebel):* Option „Bitte Flyer generieren“ beim Anlegen/Freigeben von Events (auch durch Community Heroes) – deterministische Template-Engine (HTML/SVG → PNG/Canvas ohne laufende KI-Bildkosten) für WhatsApp-, Instagram-Story- (9:16), Feed- (1:1) und Open-Graph-Vorschauformate (1200×630) inkl. QR-Code zur Event-Detailseite; nahtlose Verknüpfung mit hochgeladenen Original-Flyern.
+* *⛔ Explicit Non-Goal / Parkplatz (22.12.2026):* **Automatischer Event-Flyer-Generator** (Veranstalter- & Viralitäts-Hebel) – kein Kern-Differenzierer, lenkt vom Event-/Pro-Radar ab. Erst wieder aufgreifen, falls Veranstalter aktiv danach fragen.
 
 ### Phase 3 – Skalierung & nachhaltige Finanzierung (Erst ab realem Kosten-Schwellenwert)
 

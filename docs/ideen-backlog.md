@@ -117,6 +117,8 @@ Pragmatischer Stufenplan für Datenhaltung & Skalierung (Google Sheet → Shardi
 
 Die folgende Übersicht ordnet alle Ideen nach Zielgruppe, technischem Aufwand, Pflegeaufwand im Google Sheet und geschätztem Mehrwert ein, um die Auswahl für den ersten Feature-Branch zu erleichtern.
 
+> **Focus-Leitplanke & Explizite Nicht-Ziele (22.12.2026):** Abgrenzung zu Multi-Dance-Apps wie *Dance App* siehe [`docs/sugarpush-vision.md` §8.6](./sugarpush-vision.md). Einträge mit `⛔ Explicit Non-Goal` bleiben zur Dokumentation stehen, werden aber **bewusst nicht umgesetzt**.
+
 | Idee | Zielgruppe | Aufwand Code | Pflege Sheet | Mehrwert | Status |
 | :---- | :---- | :---- | :---- | :---- | :---- |
 | Hotel- & Bahn-Deep-Links (automatisch) | Überregional & Regional | Gering | Keiner | Hoch | ✅ Umgesetzt (main) |
@@ -133,14 +135,15 @@ Die folgende Übersicht ordnet alle Ideen nach Zielgruppe, technischem Aufwand, 
 | Aftermovie-/Pro-Show-Link & Location-Fakten | Alle | Gering | Gering | Mittel | ✅ Umgesetzt (main · Sp. AE–AH) |
 | Stabile Serien-Detailseiten (Kursstarts / Reihen) | Regional \+ SEO (GSC) | Mittel | Keiner | Hoch | Offen (GSC-Check 14.01.2027) |
 | Schnellmeldung per URL („Nur Link einreichen“) | Veranstalter \+ Community | Gering | Gering | Hoch | Offen |
-| Alle Kurse & Angebote deutschlandweit (Zwischenschritt: erst DE-Socials) | Deutschlandweit | Mittel–Hoch | Hoch | Hoch | 🟡 Teilweise (Europa-weite Socials für WCS-Traveler & Westie-Nomaden: 8 Europa-Cluster-Prompts direkt auf Events \+ Erstbefüllung DE-Berlin, AT, CH & NL live; DACH- & NL-Städte im Planer als Standort wählbar) |
-| Alle Events weltweit (WSDC / international) | International | Gering–Mittel | Mittel–Hoch | Mittel–Hoch | ✅ Umgesetzt (main · WSDC-Filter „Alle“ \+ update\_wsdc\_global.txt \+ 86 Events weltweit) |
-| Community-Landingpage, Link-Generator & Embed-Modus | Andere Communities | Gering–Mittel | Keiner | Hoch | 💡 Idee |
+| Alle Kurse & Angebote deutschlandweit (Zwischenschritt: erst DE-Socials) | Deutschlandweit | Mittel–Hoch | Hoch | Hoch | ⛔ Explicit Non-Goal für Dauerkurse (nur Socials/Events weiter pflegen; Europa-Cluster live) |
+| Alle Events weltweit (WSDC / international) | International | Gering–Mittel | Mittel–Hoch | Mittel–Hoch | ✅ Umgesetzt (main · WSDC-Filter „Alle“ + update_wsdc_global.txt + 86 Events weltweit; *lokale Socials weltweit = Non-Goal*) |
+| Community-Landingpage, Link-Generator & Embed-Modus | Andere Communities | Gering–Mittel | Keiner | Hoch | 💡 Idee (Embed-Light ok; *freie Logo-/CSS-Uploads = ⛔ Explicit Non-Goal*) |
+| Live-Flyer-Erkennung auf `/melden/` (öffentlich mit Tageslimit) | Melder:innen | Gering–Mittel | Keiner | Gering–Mittel | ⛔ Explicit Non-Goal (Admin-Scan reicht; kein öffentliches OCR-System) |
 | Datenstatistik- & Seeding-Report (/stats/ \+ Wochen-Mail) | Betreiber / Seeding | Gering | Keiner | Hoch | ✅ Umgesetzt (main · [https\://www\.wcs-hannover.de/stats/](https://www.wcs-hannover.de/stats/) \+ weekly-stats-report.yml) |
 | Umzug von wcs-hannover.de auf Cloudflare Pages (einheitliche Deployment-Pipeline & PR-Previews statt GitHub Pages \+ Cloudflare Pages; inkl. Entscheidung zu functions/ & D1-Binding, DNS-Umstellung, Entfernung public/CNAME) | Betreiber / Infrastruktur | Gering | Keiner | Mittel | Offen (sinnvoll im Zuge der D1-Migration oder bei Bedarf an PR-Previews) |
 | Staging-Modus für Branch-Tests (VITE\_SUBMIT\_ENDPOINT / Mock-Modus \+ optional separate D1-Staging-Datenbank für Cloudflare-Pages-Previews) | Betreiber / Entwicklung | Gering–Mittel | Keiner | Hoch | Offen (Konkretisiert in `docs/backlog.md`: gemeinsame D1 `sugarpush-events-preview`, Verhalten wie Produktion) |
 | Dynamische Filter-.ics-Abos (`webcal://`, `functions/api/feed.ics.ts`) | Alle (Bindung) | Gering | Keiner | Sehr hoch | Offen (Details: `docs/backlog.md`) |
-| „WCS-Saisonkarte“ (9:16 Instagram Story, HTML5 Canvas) | Überregional (Sugar Push) | Mittel | Keiner | Sehr hoch (Viralität) | Offen (Details: `docs/backlog.md`) |
+| „WCS-Saisonkarte“ (9:16 Instagram Story, HTML5 Canvas) | Überregional (Sugar Push) | Mittel | Keiner | Sehr hoch (Viralität) | ⛔ Explicit Non-Goal (kein Kernnutzen; Parkplatz, Details: `docs/backlog.md`) |
 | „Donnerstags-Ticker“ (1-Klick-WhatsApp-Digest) | Regional + Stadt-Landingpages | Sehr gering | Keiner | Sehr hoch (wöchentlicher Traffic) | Offen (Konzept: `docs/donnerstags-ticker.md`) |
 
 **Farblegende: Grün** \= geringer Aufwand / hoher Nutzen   •   **Gelb** \= mittlerer Aufwand / mittlerer Nutzen   •   **Grau** \= noch nicht gestartet

@@ -153,6 +153,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
           to: submitterEmail,
           subject: mail.subject,
           text: mail.text,
+          html: mail.html,
           replyTo: notifyReplyTo,
         });
       }

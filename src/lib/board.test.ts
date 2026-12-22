@@ -191,6 +191,27 @@ describe('board helpers', () => {
     expect(msgMailWithLinks.text).toContain(manageLinks.doneUrl);
     expect(msgMailWithLinks.text).toContain(manageLinks.pauseUrl);
     expect(msgMailWithLinks.text).toContain(manageLinks.removeUrl);
+    expect(confirmMail.html).toContain('Confirm &amp; publish post');
+    expect(manageMail.html).toContain('Manage post');
+    expect(manageMail.html).toContain('Mark as taken / done');
+    expect(msgMailWithLinks.html).toContain('Manage post');
+    expect(msgMailWithLinks.html).toContain('href="https://sugarpush.dance/events/test/#board-manage=mtok123&amp;do=done"');
+  });
+
+  it('escapes user content in HTML board message emails', () => {
+    const mail = buildBoardMessageEmail({
+      locale: 'de',
+      posterName: '<b>Max</b>',
+      eventTitle: 'Test Fest',
+      badgeLabel: 'Ticket',
+      senderName: 'Lena',
+      senderEmail: 'lena@example.org',
+      message: '<img src=x onerror=alert(1)>\nHallo!',
+      isTicket: true,
+    });
+    expect(mail.html).not.toContain('<img ');
+    expect(mail.html).not.toContain('<b>Max</b>');
+    expect(mail.html).toContain('&lt;img src=x onerror=alert(1)&gt;<br>Hallo!');
   });
 
   it('derives deterministic HMAC manage tokens', async () => {

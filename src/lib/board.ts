@@ -8,6 +8,13 @@
  * - Heimat: `sugarpush.dance`; auf `wcs-hannover.de` nur stiller Zähl-Chip bei > 0 Einträgen.
  */
 
+import {
+  renderMailButtonGroup,
+  renderMailLayout,
+  renderMailNoteBox,
+  renderMailParagraph,
+} from './mailHtml.ts';
+
 export type BoardType = 'ticket' | 'pairup';
 export type BoardDirection = 'offer' | 'seek';
 export type BoardTicketKind = '' | 'single' | 'couple_part' | 'party';
@@ -439,7 +446,7 @@ export function buildBoardConfirmEmail(params: {
   eventTitle: string;
   badgeLabel: string;
   confirmUrl: string;
-}): { subject: string; text: string } {
+}): { subject: string; text: string; html: string } {
   const { locale, displayName, eventTitle, badgeLabel, confirmUrl } = params;
   if (locale === 'de') {
     return {
@@ -458,6 +465,26 @@ export function buildBoardConfirmEmail(params: {
         '',
         '– sugarpush.dance',
       ].join('\n'),
+      html: renderMailLayout({
+        brandName: 'Sugar Push',
+        accentColor: '#4f46e5',
+        lang: 'de',
+        bodyHtml: [
+          renderMailParagraph(`Hi ${displayName},`),
+          renderMailParagraph(
+            `du hast einen neuen Eintrag auf der Sugar-Push-Pinnwand für „${eventTitle}“ erstellt:`,
+          ),
+          renderMailNoteBox('', badgeLabel),
+          renderMailButtonGroup(
+            '',
+            [{ label: 'Eintrag bestätigen & veröffentlichen', url: confirmUrl, variant: 'primary' }],
+            '#4f46e5',
+          ),
+          renderMailParagraph('Deine E-Mail-Adresse bleibt dabei vollständig privat.', true),
+          renderMailParagraph('Falls du das nicht warst, ignoriere diese Mail einfach.', true),
+        ].join(''),
+        footerText: 'Sugar Push · sugarpush.dance',
+      }),
     };
   }
   return {
@@ -476,6 +503,26 @@ export function buildBoardConfirmEmail(params: {
       '',
       '– sugarpush.dance',
     ].join('\n'),
+    html: renderMailLayout({
+      brandName: 'Sugar Push',
+      accentColor: '#4f46e5',
+      lang: 'en',
+      bodyHtml: [
+        renderMailParagraph(`Hi ${displayName},`),
+        renderMailParagraph(
+          `you submitted a new post to the Sugar Push board for "${eventTitle}":`,
+        ),
+        renderMailNoteBox('', badgeLabel),
+        renderMailButtonGroup(
+          '',
+          [{ label: 'Confirm & publish post', url: confirmUrl, variant: 'primary' }],
+          '#4f46e5',
+        ),
+        renderMailParagraph('Your email address stays completely private.', true),
+        renderMailParagraph('If this was not you, simply ignore this email.', true),
+      ].join(''),
+      footerText: 'Sugar Push · sugarpush.dance',
+    }),
   };
 }
 
@@ -486,9 +533,17 @@ export function buildBoardManageEmail(params: {
   badgeLabel: string;
   manageUrl: string;
   manageLinks?: BoardManageLinks;
-}): { subject: string; text: string } {
+}): { subject: string; text: string; html: string } {
   const { locale, displayName, eventTitle, badgeLabel, manageUrl, manageLinks } = params;
   if (locale === 'de') {
+    const actions = manageLinks
+      ? [
+          { label: 'Eintrag verwalten', url: manageLinks.manageUrl || manageUrl, variant: 'primary' as const },
+          { label: 'Als vergeben markieren', url: manageLinks.doneUrl, variant: 'secondary' as const },
+          { label: 'Pausieren', url: manageLinks.pauseUrl, variant: 'secondary' as const },
+          { label: 'Entfernen', url: manageLinks.removeUrl, variant: 'danger' as const },
+        ]
+      : [{ label: 'Eintrag verwalten', url: manageUrl, variant: 'primary' as const }];
     return {
       subject: `Dein Pinnwand-Eintrag ist live – ${eventTitle}`,
       text: [
@@ -513,8 +568,37 @@ export function buildBoardManageEmail(params: {
         '',
         '– sugarpush.dance',
       ].join('\n'),
+      html: renderMailLayout({
+        brandName: 'Sugar Push',
+        accentColor: '#4f46e5',
+        lang: 'de',
+        bodyHtml: [
+          renderMailParagraph(`Hi ${displayName},`),
+          renderMailParagraph(
+            `dein Eintrag (${badgeLabel}) für „${eventTitle}“ ist jetzt auf sugarpush.dance sichtbar.`,
+          ),
+          renderMailButtonGroup(
+            'Speichere dir diese Mail, um deinen Eintrag jederzeit zu steuern:',
+            actions,
+            '#4f46e5',
+          ),
+          renderMailParagraph(
+            'Wichtig bei Ticketweitergabe: Zahlung und Namensänderung laufen privat direkt mit der anderen Person bzw. dem Veranstalter.',
+            true,
+          ),
+        ].join(''),
+        footerText: 'Sugar Push · sugarpush.dance',
+      }),
     };
   }
+  const actionsEn = manageLinks
+    ? [
+        { label: 'Manage post', url: manageLinks.manageUrl || manageUrl, variant: 'primary' as const },
+        { label: 'Mark as taken / done', url: manageLinks.doneUrl, variant: 'secondary' as const },
+        { label: 'Pause', url: manageLinks.pauseUrl, variant: 'secondary' as const },
+        { label: 'Remove', url: manageLinks.removeUrl, variant: 'danger' as const },
+      ]
+    : [{ label: 'Manage post', url: manageUrl, variant: 'primary' as const }];
   return {
     subject: `Your board post is live – ${eventTitle}`,
     text: [
@@ -539,6 +623,27 @@ export function buildBoardManageEmail(params: {
       '',
       '– sugarpush.dance',
     ].join('\n'),
+    html: renderMailLayout({
+      brandName: 'Sugar Push',
+      accentColor: '#4f46e5',
+      lang: 'en',
+      bodyHtml: [
+        renderMailParagraph(`Hi ${displayName},`),
+        renderMailParagraph(
+          `your post (${badgeLabel}) for "${eventTitle}" is now live on sugarpush.dance.`,
+        ),
+        renderMailButtonGroup(
+          'Keep this email to manage your post anytime:',
+          actionsEn,
+          '#4f46e5',
+        ),
+        renderMailParagraph(
+          'Ticket reminder: payment and name transfer always happen privately outside the platform.',
+          true,
+        ),
+      ].join(''),
+      footerText: 'Sugar Push · sugarpush.dance',
+    }),
   };
 }
 
@@ -552,7 +657,7 @@ export function buildBoardMessageEmail(params: {
   message: string;
   isTicket: boolean;
   manageLinks?: BoardManageLinks;
-}): { subject: string; text: string } {
+}): { subject: string; text: string; html: string } {
   const {
     locale,
     posterName,
@@ -596,6 +701,47 @@ export function buildBoardMessageEmail(params: {
         '',
         '– sugarpush.dance',
       ].join('\n'),
+      html: renderMailLayout({
+        brandName: 'Sugar Push',
+        accentColor: '#4f46e5',
+        lang: 'de',
+        bodyHtml: [
+          renderMailParagraph(`Hi ${posterName},`),
+          renderMailParagraph(
+            `${senderName} hat auf deinen Eintrag (${badgeLabel}) für „${eventTitle}“ geantwortet:`,
+          ),
+          renderMailNoteBox(`${senderName} (${senderEmail})`, message),
+          renderMailParagraph(`Du kannst direkt auf diese Mail antworten (${senderEmail}).`),
+          ...(manageLinks
+            ? [
+                renderMailButtonGroup(
+                  'Deinen Eintrag direkt verwalten:',
+                  [
+                    { label: 'Eintrag verwalten', url: manageLinks.manageUrl, variant: 'primary' },
+                    { label: 'Als vergeben markieren', url: manageLinks.doneUrl, variant: 'secondary' },
+                    { label: 'Pausieren', url: manageLinks.pauseUrl, variant: 'secondary' },
+                    { label: 'Entfernen', url: manageLinks.removeUrl, variant: 'danger' },
+                  ],
+                  '#4f46e5',
+                ),
+              ]
+            : [
+                renderMailParagraph(
+                  'Schon vergeben oder genug Anfragen? Suche in deinem Postfach nach „Dein Pinnwand-Eintrag ist live“, um den Eintrag zu schließen.',
+                  true,
+                ),
+              ]),
+          ...(isTicket
+            ? [
+                renderMailParagraph(
+                  'Hinweis: Prüfe Zahlungsweg & Namensänderung immer direkt beim Veranstalter. Max. Originalpreis. Keine Haftung / kein Treuhandservice über sugarpush.dance.',
+                  true,
+                ),
+              ]
+            : []),
+        ].join(''),
+        footerText: 'Sugar Push · sugarpush.dance',
+      }),
     };
   }
   return {
@@ -629,5 +775,46 @@ export function buildBoardMessageEmail(params: {
       '',
       '– sugarpush.dance',
     ].join('\n'),
+    html: renderMailLayout({
+      brandName: 'Sugar Push',
+      accentColor: '#4f46e5',
+      lang: 'en',
+      bodyHtml: [
+        renderMailParagraph(`Hi ${posterName},`),
+        renderMailParagraph(
+          `${senderName} replied to your post (${badgeLabel}) for "${eventTitle}":`,
+        ),
+        renderMailNoteBox(`${senderName} (${senderEmail})`, message),
+        renderMailParagraph(`Simply reply to this email to answer directly (${senderEmail}).`),
+        ...(manageLinks
+          ? [
+              renderMailButtonGroup(
+                'Manage your post directly:',
+                [
+                  { label: 'Manage post', url: manageLinks.manageUrl, variant: 'primary' },
+                  { label: 'Mark as taken / done', url: manageLinks.doneUrl, variant: 'secondary' },
+                  { label: 'Pause', url: manageLinks.pauseUrl, variant: 'secondary' },
+                  { label: 'Remove', url: manageLinks.removeUrl, variant: 'danger' },
+                ],
+                '#4f46e5',
+              ),
+            ]
+          : [
+              renderMailParagraph(
+                'Already taken or enough inquiries? Search your inbox for "Your board post is live" to close your post.',
+                true,
+              ),
+            ]),
+        ...(isTicket
+          ? [
+              renderMailParagraph(
+                'Safety reminder: verify payment and name transfer directly with the organizer. Max. face value. sugarpush.dance handles no payments and assumes no liability.',
+                true,
+              ),
+            ]
+          : []),
+      ].join(''),
+      footerText: 'Sugar Push · sugarpush.dance',
+    }),
   };
 }

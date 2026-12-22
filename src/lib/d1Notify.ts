@@ -3,6 +3,13 @@
  * Aktiviert sich automatisch, sobald `RESEND_API_KEY` und `NOTIFY_EMAIL_TO` im Pages-Projekt gesetzt sind.
  */
 import type { EditQuickActionLinks } from './editTokens.ts';
+import {
+  renderMailBulletList,
+  renderMailButtonGroup,
+  renderMailLayout,
+  renderMailNoteBox,
+  renderMailParagraph,
+} from './mailHtml.ts';
 import type {
   NormalizedContactMessage,
   NormalizedEventSubmission,
@@ -55,6 +62,11 @@ export interface SubmitterDecisionEmail {
   from: string;
   subject: string;
   text: string;
+  html?: string;
+}
+
+function getBrandAccentColor(brand: 'hannover' | 'sugarpush'): string {
+  return brand === 'sugarpush' ? '#4f46e5' : '#0f766e';
 }
 
 const MODE_LABELS: Record<string, string> = {
@@ -174,7 +186,58 @@ export function buildSubmissionDecisionEmail(params: {
         'Best regards,',
         `Your ${brandMeta.brandName} team`,
       ];
-      return { from: brandMeta.from, subject, text: lines.join('\n') };
+      const accent = getBrandAccentColor(brandMeta.brand);
+      const html = renderMailLayout({
+        brandName: brandMeta.brandName,
+        accentColor: accent,
+        lang: 'en',
+        bodyHtml: [
+          renderMailParagraph('Hello,'),
+          renderMailParagraph(
+            `thank you for your submission! Your event “${titel}” has been reviewed and published on ${brandMeta.brandName}.`,
+          ),
+          renderMailButtonGroup(
+            '',
+            [
+              { label: 'View event', url: targetUrl, variant: 'primary' },
+              ...(editUrl
+                ? [{ label: 'Update event', url: editUrl, variant: 'secondary' as const }]
+                : []),
+            ],
+            accent,
+          ),
+          ...(editUrl && actionLinks
+            ? [
+                renderMailButtonGroup(
+                  'Quick actions (open pre-filled for confirmation):',
+                  [
+                    { label: 'Sold out', url: actionLinks.soldOutUrl, variant: 'secondary' },
+                    { label: 'Waitlist', url: actionLinks.waitlistUrl, variant: 'secondary' },
+                    { label: 'Cancel event', url: actionLinks.cancelledUrl, variant: 'danger' },
+                  ],
+                  accent,
+                ),
+              ]
+            : []),
+          ...(editUrl
+            ? [
+                renderMailParagraph(
+                  'Tip for organizing teams: forward this email to your team to keep the event up to date together. Ticket status and time changes go live right away; links, title and category are reviewed first.',
+                  true,
+                ),
+              ]
+            : []),
+          renderMailParagraph(
+            'Note: if the link is not reachable right after this email arrives, please try again in a few minutes (the static detail page is updated automatically).',
+            true,
+          ),
+          ...(note ? [renderMailNoteBox('Note from the editors', note)] : []),
+          renderMailParagraph('If you have questions or want changes, just reply to this email.'),
+          renderMailParagraph(`Best regards – Your ${brandMeta.brandName} team`),
+        ].join(''),
+        footerText: `${brandMeta.brandName} · ${brandMeta.baseUrl.replace(/^https?:\/\/(www\.)?/, '')}`,
+      });
+      return { from: brandMeta.from, subject, text: lines.join('\n'), html };
     }
 
     const subject = `Feedback on your submission: ${titel} (${brandMeta.brandName})`;
@@ -226,7 +289,58 @@ export function buildSubmissionDecisionEmail(params: {
       'Viele Grüße',
       `Dein ${brandMeta.brandName}-Team`,
     ];
-    return { from: brandMeta.from, subject, text: lines.join('\n') };
+    const accent = getBrandAccentColor(brandMeta.brand);
+    const html = renderMailLayout({
+      brandName: brandMeta.brandName,
+      accentColor: accent,
+      lang: 'de',
+      bodyHtml: [
+        renderMailParagraph('Hallo,'),
+        renderMailParagraph(
+          `vielen Dank für deine Meldung! Deine Veranstaltung „${titel}“ wurde geprüft und auf ${brandMeta.brandName} freigegeben.`,
+        ),
+        renderMailButtonGroup(
+          '',
+          [
+            { label: 'Veranstaltung ansehen', url: targetUrl, variant: 'primary' },
+            ...(editUrl
+              ? [{ label: 'Event bearbeiten', url: editUrl, variant: 'secondary' as const }]
+              : []),
+          ],
+          accent,
+        ),
+        ...(editUrl && actionLinks
+          ? [
+              renderMailButtonGroup(
+                'Schnell-Aktionen (öffnen vorausgefüllt zur Bestätigung):',
+                [
+                  { label: 'Ausverkauft', url: actionLinks.soldOutUrl, variant: 'secondary' },
+                  { label: 'Warteliste', url: actionLinks.waitlistUrl, variant: 'secondary' },
+                  { label: 'Absagen', url: actionLinks.cancelledUrl, variant: 'danger' },
+                ],
+                accent,
+              ),
+            ]
+          : []),
+        ...(editUrl
+          ? [
+              renderMailParagraph(
+                'Tipp für Orga-Teams: Leite diese E-Mail einfach an dein Team weiter, um das Event gemeinsam aktuell zu halten. Ticket-Status und Uhrzeit gehen sofort live; Links, Titel und Kategorie werden vorab kurz geprüft.',
+                true,
+              ),
+            ]
+          : []),
+        renderMailParagraph(
+          'Hinweis: Falls der Link direkt nach dem Eintreffen dieser E-Mail noch nicht erreichbar ist, versuche es bitte in wenigen Minuten noch einmal (die statische Detailseite wird automatisch aktualisiert).',
+          true,
+        ),
+        ...(note ? [renderMailNoteBox('Hinweis der Redaktion', note)] : []),
+        renderMailParagraph('Bei Fragen oder Änderungswünschen kannst du einfach auf diese E-Mail antworten.'),
+        renderMailParagraph(`Viele Grüße – Dein ${brandMeta.brandName}-Team`),
+      ].join(''),
+      footerText: `${brandMeta.brandName} · ${brandMeta.baseUrl.replace(/^https?:\/\/(www\.)?/, '')}`,
+    });
+    return { from: brandMeta.from, subject, text: lines.join('\n'), html };
   }
 
   const subject = `Rückmeldung zu deiner Meldung: ${titel} (${brandMeta.brandName})`;
@@ -273,6 +387,27 @@ export function buildSubmissionVerifyEmail(params: {
         'With gratitude,',
         `Your ${brandMeta.brandName} team`,
       ].join('\n'),
+      html: renderMailLayout({
+        brandName: brandMeta.brandName,
+        accentColor: getBrandAccentColor(brandMeta.brand),
+        lang: 'en',
+        bodyHtml: [
+          renderMailParagraph('Hi,'),
+          renderMailParagraph(
+            `thanks for submitting “${titel}” – as a Community Hero your event can go live right away.`,
+          ),
+          renderMailButtonGroup(
+            '',
+            [{ label: 'Confirm and publish', url: params.verifyUrl, variant: 'primary' }],
+            getBrandAccentColor(brandMeta.brand),
+          ),
+          renderMailParagraph(
+            'After your confirmation the event is published immediately (the link is valid for 48 hours). If you did not submit this event, simply ignore this email – nothing will be published.',
+            true,
+          ),
+        ].join(''),
+        footerText: `${brandMeta.brandName} · ${brandMeta.baseUrl.replace(/^https?:\/\/(www\.)?/, '')}`,
+      }),
     };
   }
   return {
@@ -291,6 +426,27 @@ export function buildSubmissionVerifyEmail(params: {
       'Mit Dank,',
       `Dein ${brandMeta.brandName}-Team`,
     ].join('\n'),
+    html: renderMailLayout({
+      brandName: brandMeta.brandName,
+      accentColor: getBrandAccentColor(brandMeta.brand),
+      lang: 'de',
+      bodyHtml: [
+        renderMailParagraph('Hallo,'),
+        renderMailParagraph(
+          `danke für deine Meldung „${titel}“ – als Community Hero kann dein Event sofort live gehen.`,
+        ),
+        renderMailButtonGroup(
+          '',
+          [{ label: 'Veröffentlichung bestätigen', url: params.verifyUrl, variant: 'primary' }],
+          getBrandAccentColor(brandMeta.brand),
+        ),
+        renderMailParagraph(
+          'Nach deiner Bestätigung wird das Event direkt veröffentlicht (der Link ist 48 Stunden gültig). Falls du dieses Event nicht gemeldet hast, ignoriere diese E-Mail einfach – es wird dann nichts veröffentlicht.',
+          true,
+        ),
+      ].join(''),
+      footerText: `${brandMeta.brandName} · ${brandMeta.baseUrl.replace(/^https?:\/\/(www\.)?/, '')}`,
+    }),
   };
 }
 /** Mail an Antragsteller:innen des Community-Hero-Status (Freigabe/Ablehnung), DE/EN je Sprache der Anfrage. */
@@ -330,6 +486,36 @@ export function buildHeroDecisionEmail(params: {
           'With gratitude,',
           `Your ${brandMeta.brandName} team`,
         ].join('\n'),
+        html: renderMailLayout({
+          brandName: brandMeta.brandName,
+          accentColor: getBrandAccentColor(brandMeta.brand),
+          lang: 'en',
+          bodyHtml: [
+            renderMailParagraph(name ? `Hi ${name},` : 'Hi,'),
+            renderMailParagraph(
+              `thank you – for your time, your energy and everything you do for the dance community. We are happy to welcome you as a Community Hero on ${brandMeta.brandName}! 🦸`,
+            ),
+            renderMailBulletList([
+              'Changes to your events now go live immediately – no review step in between (we only take a quick look if a link looks suspicious).',
+              'Use the same edit link as before to keep your events up to date. Share it with your team if you organize together.',
+              'New events: after submitting you get a short confirmation email – one click and your event goes live immediately.',
+            ]),
+            ...(editUrl
+              ? [
+                  renderMailButtonGroup(
+                    '',
+                    [{ label: 'Open your edit link', url: editUrl, variant: 'primary' }],
+                    getBrandAccentColor(brandMeta.brand),
+                  ),
+                ]
+              : []),
+            ...(note ? [renderMailNoteBox('A personal note', note)] : []),
+            renderMailParagraph(
+              'Communities live from people like you. If you have ideas, questions or want to tell us what you need, just reply to this email.',
+            ),
+          ].join(''),
+          footerText: `${brandMeta.brandName} · ${brandMeta.baseUrl.replace(/^https?:\/\/(www\.)?/, '')}`,
+        }),
       };
     }
     return {
@@ -371,6 +557,36 @@ export function buildHeroDecisionEmail(params: {
         'Mit Dank,',
         `Dein ${brandMeta.brandName}-Team`,
       ].join('\n'),
+      html: renderMailLayout({
+        brandName: brandMeta.brandName,
+        accentColor: getBrandAccentColor(brandMeta.brand),
+        lang: 'de',
+        bodyHtml: [
+          renderMailParagraph(name ? `Hallo ${name},` : 'Hallo,'),
+          renderMailParagraph(
+            `danke – für deine Zeit, deine Energie und alles, was du für die Tanz-Community tust. Wir freuen uns, dich als Community Hero auf ${brandMeta.brandName} willkommen zu heißen! 🦸`,
+          ),
+          renderMailBulletList([
+            'Änderungen an deinen Events gehen ab sofort direkt live – ohne Prüfschritt (nur wenn ein Link verdächtig aussieht, schauen wir kurz drauf).',
+            'Nutze weiter deinen bekannten Bearbeitungs-Link, um deine Events aktuell zu halten. Teile ihn gern mit deinem Orga-Team.',
+            'Neue Events: Nach dem Absenden bekommst du eine kurze Bestätigungs-Mail – ein Klick, und dein Event geht sofort live.',
+          ]),
+          ...(editUrl
+            ? [
+                renderMailButtonGroup(
+                  '',
+                  [{ label: 'Bearbeitungs-Link öffnen', url: editUrl, variant: 'primary' }],
+                  getBrandAccentColor(brandMeta.brand),
+                ),
+              ]
+            : []),
+          ...(note ? [renderMailNoteBox('Eine persönliche Notiz', note)] : []),
+          renderMailParagraph(
+            'Eine Community lebt von Menschen wie dir. Wenn du Ideen oder Fragen hast oder uns sagen möchtest, was du brauchst, antworte einfach auf diese E-Mail.',
+          ),
+        ].join(''),
+        footerText: `${brandMeta.brandName} · ${brandMeta.baseUrl.replace(/^https?:\/\/(www\.)?/, '')}`,
+      }),
     };
   }
   return {
@@ -443,6 +659,7 @@ export async function sendResendEmail(
     to: string;
     subject: string;
     text: string;
+    html?: string;
     replyTo?: string;
   },
   fetchImpl: typeof fetch = fetch,
@@ -454,6 +671,10 @@ export async function sendResendEmail(
       subject: options.subject,
       text: options.text,
     };
+    const html = String(options.html || '').trim();
+    if (html) {
+      body.html = html;
+    }
     const replyTo = String(options.replyTo || '').trim();
     if (replyTo) {
       body.reply_to = replyTo;

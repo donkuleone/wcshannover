@@ -163,6 +163,31 @@ describe('Cloudflare D1 email notifications', () => {
     expect(en.subject).toBe('Please confirm to publish: Friday Social (Sugar Push)');
     expect(en.text).toContain('valid for 48 hours');
     expect(en.text).not.toMatch(/Hallo|Bitte/);
+    expect(de.html).toContain('href="https://www.wcs-hannover.de/melden/#verify=abc"');
+    expect(en.html).toContain('Confirm and publish');
+  });
+
+  it('escapes untrusted text in HTML decision emails and keeps action buttons clean', () => {
+    const mail = buildSubmissionDecisionEmail({
+      decision: 'approved',
+      titel: '<script>alert(1)</script> Swing',
+      eventUrl: 'https://sugarpush.dance/events/swing/',
+      editActionLinks: {
+        editUrl: 'https://sugarpush.dance/melden/#edit=tok123',
+        soldOutUrl: 'https://sugarpush.dance/melden/#edit=tok123&action=sold_out',
+        waitlistUrl: 'https://sugarpush.dance/melden/#edit=tok123&action=waitlist',
+        cancelledUrl: 'https://sugarpush.dance/melden/#edit=tok123&action=cancelled',
+      },
+      sourceBrand: 'sugarpush',
+      locale: 'en',
+    });
+    expect(mail.html).toBeDefined();
+    expect(mail.html).not.toContain('<script>');
+    expect(mail.html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
+    expect(mail.html).toContain('Sold out');
+    expect(mail.html).toContain('Waitlist');
+    expect(mail.html).toContain('Cancel event');
+    expect(mail.html).toContain('href="https://sugarpush.dance/melden/#edit=tok123&amp;action=sold_out"');
   });
 
   it('builds WhatsApp request email with direct review link', () => {
@@ -189,6 +214,7 @@ describe('Cloudflare D1 email notifications', () => {
           to: 'user@example.com',
           subject: 'Test',
           text: 'Body',
+          html: '<p>Body</p>',
           replyTo: 'reply@example.com',
         },
         okFetch,
@@ -196,6 +222,7 @@ describe('Cloudflare D1 email notifications', () => {
     ).toBe(true);
     const callBody = JSON.parse(String((okFetch as unknown as ReturnType<typeof vi.fn>).mock.calls[0][1].body));
     expect(callBody.reply_to).toBe('reply@example.com');
+    expect(callBody.html).toBe('<p>Body</p>');
 
     const failFetch = vi.fn(async () => new Response('error', { status: 500 })) as unknown as typeof fetch;
     expect(

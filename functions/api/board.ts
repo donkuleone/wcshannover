@@ -277,6 +277,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         to: data.email,
         subject: mail.subject,
         text: mail.text,
+        html: mail.html,
       });
     }
 

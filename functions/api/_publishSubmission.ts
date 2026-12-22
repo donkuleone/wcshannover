@@ -195,6 +195,7 @@ export async function approveSubmissionRecord(
       to: submitterEmail,
       subject: mail.subject,
       text: mail.text,
+      html: mail.html,
       replyTo: notifyReplyTo,
     });
   }

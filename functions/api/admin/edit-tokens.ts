@@ -180,6 +180,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         to: email,
         subject: mail.subject,
         text: mail.text,
+        html: mail.html,
         replyTo: String(context.env.NOTIFY_EMAIL_REPLY_TO || '').trim(),
       });
       if (!sent) {

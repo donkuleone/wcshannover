@@ -87,6 +87,7 @@ export async function prepareHeroConfirmation(
     to: email,
     subject: mail.subject,
     text: mail.text,
+    html: mail.html,
     replyTo: String(env.NOTIFY_EMAIL_REPLY_TO || '').trim(),
   });
 }

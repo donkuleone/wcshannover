@@ -225,12 +225,7 @@ export function AboutPage() {
           <div class="pt-2 flex flex-wrap justify-center gap-3">
             <button
               type="button"
-              onClick={() =>
-                openContactModal(
-                  isDe ? 'Event-Anfrage / Zusammenarbeit' : 'Event inquiry / Collaboration',
-                  'Hero',
-                )
-              }
+              onClick={() => openContactModal('', 'Hero')}
               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-wcsPink-600 hover:bg-wcsPink-700 dark:bg-wcsPink-500 dark:hover:bg-wcsPink-400 text-white dark:text-wcsNavy-950 shadow-sm transition-colors cursor-pointer"
             >
               <svg
@@ -244,7 +239,7 @@ export function AboutPage() {
                 <rect x="3" y="5" width="18" height="14" rx="2" />
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 7l9 6 9-6" />
               </svg>
-              {isDe ? 'Event-Team? Direkt schreiben' : 'Event organizer? Get in touch'}
+              {isDe ? 'Kontakt aufnehmen' : 'Get in touch'}
             </button>
             <button
               type="button"
@@ -461,7 +456,7 @@ export function AboutPage() {
                 <rect x="3" y="5" width="18" height="14" rx="2" />
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 7l9 6 9-6" />
               </svg>
-              {isDe ? 'Kontaktformular öffnen' : 'Open contact form'}
+              {isDe ? 'Kontakt aufnehmen' : 'Get in touch'}
             </button>
             <button
               type="button"

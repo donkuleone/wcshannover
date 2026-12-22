@@ -1,4 +1,8 @@
 import {
+  buildInlineReadEngagementScript,
+  buildUmamiScriptTag,
+} from './analytics.ts';
+import {
   BOARD_INLINE_CSS,
   getBoardInlineScript,
   renderBoardSectionHtml,
@@ -1033,7 +1037,10 @@ export function renderStaticEventDetailHtml(
 
   const umamiTag =
     !isPreview && SITE_CONFIG.umamiWebsiteId
-      ? `<script defer src="https://cloud.umami.is/script.js" data-website-id="${escapeHtml(SITE_CONFIG.umamiWebsiteId)}" data-domains="${escapeHtml(ACTIVE_BRAND.umamiDomains)}"></script>`
+      ? buildUmamiScriptTag({
+          websiteId: SITE_CONFIG.umamiWebsiteId,
+          domains: ACTIVE_BRAND.umamiDomains,
+        })
       : '';
   const brandLogoHtml =
     ACTIVE_BRAND.id === 'sugarpush'
@@ -1862,6 +1869,7 @@ export function renderStaticEventDetailHtml(
     })();
   </script>
   ${isPreview ? '' : `<script>${getBoardInlineScript(ACTIVE_BRAND.id, locale)}</script>`}
+  ${!isPreview && SITE_CONFIG.umamiWebsiteId ? buildInlineReadEngagementScript('Detailseite') : ''}
 </body>
 </html>
 `;

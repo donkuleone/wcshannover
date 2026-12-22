@@ -1,3 +1,5 @@
+import { useEffect } from 'preact/hooks';
+import { initReadEngagementTracking } from '../lib/analytics';
 import { ACTIVE_BRAND, getLocalizedClaim, NAV_ITEMS, SITE_CONFIG, TOOL_FOOTER_LINKS } from '../lib/config';
 import { getCurrentLocale, getLocalizedRoute, t, type RouteKey } from '../lib/i18n';
 import { WcsLogo } from './WcsLogo';
@@ -14,6 +16,8 @@ const NAV_LABEL_KEYS: Record<string, 'nav.events' | 'nav.history' | 'nav.about' 
 };
 
 export function Footer({ isSubpage = false }: FooterProps) {
+  useEffect(() => initReadEngagementTracking(), []);
+
   const locale = getCurrentLocale();
   const year = new Date().getFullYear();
   const homeHref = getLocalizedRoute('home', locale);

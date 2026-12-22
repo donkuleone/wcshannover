@@ -3,6 +3,7 @@ import path from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import preact from '@preact/preset-vite';
 import tailwindcss from '@tailwindcss/vite';
+import { buildUmamiScriptTag } from './src/lib/analytics.ts';
 import {
   CALENDAR_FEEDS,
   buildAllCalendarFeeds,
@@ -602,7 +603,10 @@ function applyBrandHtmlTransform(): Plugin {
       } else {
         next = next.replace(
           /<script defer src="https:\/\/cloud\.umami\.is\/script\.js"[^>]*><\/script>/i,
-          `<script defer src="https://cloud.umami.is/script.js" data-website-id="${escapeHtml(ACTIVE_BRAND.umamiWebsiteId)}" data-domains="${escapeHtml(ACTIVE_BRAND.umamiDomains)}"></script>`,
+          buildUmamiScriptTag({
+            websiteId: ACTIVE_BRAND.umamiWebsiteId,
+            domains: ACTIVE_BRAND.umamiDomains,
+          }),
         );
       }
 

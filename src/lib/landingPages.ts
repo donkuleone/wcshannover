@@ -9,6 +9,10 @@
  *              Keine regionalen Hannover-Städte.
  */
 
+import {
+  buildInlineReadEngagementScript,
+  buildUmamiScriptTag,
+} from './analytics.ts';
 import { ACTIVE_BRAND, CATEGORY_COLORS, LOGO_URL_CANDIDATES, type BrandConfig } from './config.ts';
 import { formatEventDateDisplay } from './events.ts';
 import { isProEvent, isRegionalEvent } from './filter.ts';
@@ -480,7 +484,10 @@ export function renderLandingPageHtml(
   );
 
   const umamiTag = brand.umamiWebsiteId
-    ? `<script defer src="https://cloud.umami.is/script.js" data-website-id="${escapeHtml(brand.umamiWebsiteId)}" data-domains="${escapeHtml(brand.umamiDomains)}"></script>`
+    ? buildUmamiScriptTag({
+        websiteId: brand.umamiWebsiteId,
+        domains: brand.umamiDomains,
+      })
     : '';
 
   return `<!DOCTYPE html>
@@ -559,6 +566,7 @@ ${eventsHtml}
       <span><a href="${escapeHtml(homeHref)}">${isEn ? 'Home' : 'Startseite'}</a> · <a href="${escapeHtml(getLocalizedRoute('events', locale, brand.id))}">Events</a> · <a href="${escapeHtml(getLocalizedRoute('wsdc', locale, brand.id))}">WSDC</a></span>
     </div>
   </footer>
+  ${brand.umamiWebsiteId ? buildInlineReadEngagementScript('Landingpage') : ''}
 </body>
 </html>
 `;

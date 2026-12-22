@@ -64,6 +64,8 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
       'data-domains',
       'sugarpush.dance,www.sugarpush.dance',
     );
+    await expect(umamiScript).toHaveAttribute('data-exclude-hash', 'true');
+    await expect(umamiScript).toHaveAttribute('data-performance', 'true');
 
     // Verify Sugar Push imprint/privacy mentions Umami Analytics (not WhatsApp join)
     await expect(page.locator('#impressum')).toContainText('Umami Analytics');

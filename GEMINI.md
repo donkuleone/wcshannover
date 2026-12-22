@@ -32,7 +32,7 @@ Der aktuelle Quellcode auf Branch `main` (v2: Vite + Preact + TypeScript, siehe 
 * **Facebook-Gruppe:** `https://www.facebook.com/groups/wcshannover`
 * **Spreadshop:** `https://wcshannover.myspreadshop.de`
 * **Spotify-Playlist:** ID `2zIRu8PJjS73QEYPZwy9LO` · URL: `https://open.spotify.com/playlist/2zIRu8PJjS73QEYPZwy9LO?si=8BQKosc-TpiXTQK4BP0AYg&utm_source=copy-link&pi=QsrQ3DWKQS61e`
-* **Umami Analytics (cookie-frei):** Skript `https://cloud.umami.is/script.js` · Website-ID (`wcs-hannover.de`): `966cde02-2075-4589-9dbb-56fde42b4f52` · Website-ID (`sugarpush.dance`): `f29703f1-a41b-40f1-88f1-f707d50a1d36`
+* **Umami Analytics (cookie-frei):** Skript `https://cloud.umami.is/script.js` (zentral erzeugt via `buildUmamiScriptTag()` in `src/lib/analytics.ts`, mit `data-exclude-hash="true"` zum Schutz von `#edit=`/`#verify=`-Tokens auf `/melden/`, `data-performance="true"` für Core Web Vitals und kurzem Event-Queue-Buffer für frühe Events vor Skript-Load) · Website-ID (`wcs-hannover.de`): `966cde02-2075-4589-9dbb-56fde42b4f52` · Website-ID (`sugarpush.dance`): `f29703f1-a41b-40f1-88f1-f707d50a1d36`
 
 ---
 
@@ -113,6 +113,7 @@ Der aktuelle Quellcode auf Branch `main` (v2: Vite + Preact + TypeScript, siehe 
 * **Export & Formulare:** `Kalender-Export (.ics)` (`{ titel, bereich: 'Liste' | 'Highlight' | 'Karte' | 'Kalender' | 'Timeline' | 'Detailseite', wsdc: 'ja' | 'nein', pro: 'ja' | 'nein' }`), `Kalender-Export (Google)` (`{ titel, bereich: 'Liste' | 'Highlight' | 'Karte' | 'Kalender' | 'Timeline' | 'Detailseite', wsdc: 'ja' | 'nein', pro: 'ja' | 'nein' }`), `Veranstaltung melden öffnen` (`{ position: 'Header' | 'Mobil-Menü' | 'Hinweisbox' | 'Teaser-Video-Modal' }`), `Veranstaltung melden`, `Kontaktformular senden` *(der frühere öffentliche `CSV-Export`-Button wurde am 20.12.2026 in das Admin-UI verlagert)*
 * **Event-Links & Cards:** `Event-Link` (`{ typ: 'anmeldung' | 'website' | 'quelle', bereich: 'Liste' | 'Highlight' | 'Karte' | 'Kalender' | 'Timeline' | 'Detailseite', wsdc: 'ja' | 'nein', pro: 'ja' | 'nein' }`), `Event-Beschreibung` (`{ aktion: 'aufklappen', wsdc: 'ja' | 'nein', pro: 'ja' | 'nein' }`), `Event teilen` (`{ bereich: 'Liste' | 'Detailseite', methode: 'share' | 'clipboard', wsdc: 'ja' | 'nein', pro: 'ja' | 'nein' }`)
 * **Sprache (DE/EN):** `Sprache wechseln` (`{ ziel: 'de' | 'en', position: 'Header' | 'Mobil-Menü' }`)
+* **Lese-Engagement (max. 1× pro Seitenaufruf, nicht auf `/admin/`):** `Lese-Engagement` (`{ bereich: 'Startseite' | 'Event-Liste' | 'Kalender' | 'Karte' | 'Planer' | 'WSDC' | 'Pros' | 'Veranstalter' | 'Für Veranstalter' | 'Netzwerk' | 'BPM' | 'Melden' | 'Über' | 'Detailseite' | 'Landingpage' | 'Sonstiges', trigger: 'zeit_15s' | 'scroll_50' }`) – verhindert pauschale 100-%-Bounces/0-s-Verweildauer bei reinen Leser:innen ohne Heartbeat-Spam
 
 ---
 

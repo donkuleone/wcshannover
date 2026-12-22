@@ -171,7 +171,7 @@ export const BOARD_INLINE_CSS = `
 }
 .board-bridge[hidden] { display: none; }
 .board-status-banner {
-  margin-top: 0.75rem;
+  margin: 0 0 1rem;
   padding: 0.65rem 0.85rem;
   border-radius: 0.65rem;
   border: 1px solid rgba(13, 148, 136, 0.4);
@@ -179,6 +179,7 @@ export const BOARD_INLINE_CSS = `
   font-size: 0.82rem;
   color: var(--text);
 }
+.board-status-banner[hidden] { display: none; }
 .board-status-error {
   border-color: rgba(239, 68, 68, 0.45);
   background: rgba(239, 68, 68, 0.1);
@@ -671,7 +672,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
           .then(function (res) {
             if (res.ok && res.d && res.d.ok) {
-              setBanner(isEn ? '✅ Your post is now live! We sent you a personal link to close it anytime.' : '✅ Dein Eintrag ist jetzt live! Wir haben dir deinen persönlichen Link zum Schließen gemailt.', false);
+              setBanner(isEn ? 'Your post is now live! We sent you a personal link to close it anytime.' : 'Dein Eintrag ist jetzt live! Wir haben dir deinen persönlichen Link zum Schließen gemailt.', false);
               if (history.replaceState) history.replaceState(null, '', window.location.pathname + '#board');
               loadPosts();
             } else {
@@ -703,7 +704,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
             }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
               .then(function (res) {
                 if (res.ok && res.d && res.d.ok) {
-                  setBanner(isEn ? '✅ Updated! Your post is no longer shown publicly.' : '✅ Aktualisiert! Dein Eintrag wird nicht mehr öffentlich angezeigt.', false);
+                  setBanner(isEn ? 'Updated! Your post is no longer shown publicly.' : 'Aktualisiert! Dein Eintrag wird nicht mehr öffentlich angezeigt.', false);
                   if (history.replaceState) history.replaceState(null, '', window.location.pathname + '#board');
                   loadPosts();
                 } else {
@@ -746,15 +747,14 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         .then(function (res) {
           submitBtn.disabled = false;
           if (res.ok && res.d && res.d.ok) {
-            fb.className = 'board-status-banner';
-            fb.textContent = isEn ? 'Thanks! We received your report.' : 'Danke! Deine Meldung wurde übermittelt.';
-            fb.hidden = false;
             if (lastReportBtn) {
               lastReportBtn.textContent = isEn ? 'Reported' : 'Gemeldet';
               lastReportBtn.disabled = true;
             }
             repForm.reset();
-            setTimeout(closeReport, 900);
+            fb.hidden = true;
+            closeReport();
+            setBanner(isEn ? 'Thanks! We received your report.' : 'Danke! Deine Meldung wurde übermittelt.', false);
           } else {
             fb.className = 'board-status-banner board-status-error';
             fb.textContent = (res.d && res.d.error) || 'Could not send report.';
@@ -811,12 +811,15 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         .then(function (res) {
           submitBtn.disabled = false;
           if (res.ok && res.d && res.d.ok) {
-            fb.className = 'board-status-banner';
-            fb.textContent = isEn
-              ? '✅ Check your inbox! Click the confirmation link to publish your post.'
-              : '✅ Schau in dein Postfach! Klicke den Bestätigungslink, um den Eintrag zu veröffentlichen.';
-            fb.hidden = false;
             compForm.reset();
+            fb.hidden = true;
+            closeComposer();
+            setBanner(
+              isEn
+                ? 'Check your inbox. Click the confirmation link to publish your post.'
+                : 'Schau in dein Postfach. Klicke den Bestätigungslink, um den Eintrag zu veröffentlichen.',
+              false
+            );
           } else {
             fb.className = 'board-status-banner board-status-error';
             fb.textContent = (res.d && res.d.error) || 'Could not submit post.';
@@ -853,10 +856,10 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         .then(function (res) {
           submitBtn.disabled = false;
           if (res.ok && res.d && res.d.ok) {
-            fb.className = 'board-status-banner';
-            fb.textContent = isEn ? '✅ Message sent!' : '✅ Nachricht gesendet!';
-            fb.hidden = false;
             msgForm.reset();
+            fb.hidden = true;
+            closeMsg();
+            setBanner(isEn ? 'Message sent.' : 'Nachricht gesendet.', false);
           } else {
             fb.className = 'board-status-banner board-status-error';
             fb.textContent = (res.d && res.d.error) || 'Could not send message.';

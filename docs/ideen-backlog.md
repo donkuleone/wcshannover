@@ -122,7 +122,7 @@ Die folgende Übersicht ordnet alle Ideen nach Zielgruppe, technischem Aufwand, 
 | Hotel- & Bahn-Deep-Links (automatisch) | Überregional & Regional | Gering | Keiner | Hoch | ✅ Umgesetzt (main) |
 | Abonnierbare .ics-Kalender-Feeds | Alle (Bindung) | Gering | Keiner | Sehr hoch | ✅ Umgesetzt (main · 6 Feeds) |
 | Änderung-melden-Link (vorausgefüllt) | Alle \+ Veranstalter | Gering | Keiner | Mittel | ✅ Umgesetzt (main · 22.12.2026) |
-| Community-Brücke (Fahrgemeinschaften) | Hannover & Region | Sehr gering | Keiner | Mittel | Offen |
+| Community-Brücke (Fahrgemeinschaften) | Hannover & Region | Sehr gering | Keiner | Mittel | ✅ Umgesetzt (main · 22.12.2026 · einheitlich auf allen Detailseiten von wcs-hannover.de) |
 | Schnellfilter Heute / Wochenende | Regional \+ Gäste | Gering | Keiner | Hoch | Offen |
 | Persönliche & teilbare Merkliste | Überregional & Regional | Mittel | Keiner | Sehr hoch | 🔄 In Arbeit (Branch feat/personal-watchlist) |
 | Eigener Standort für Umkreisfilter | Überregional | Mittel | Keiner | Sehr hoch | ✅ Umgesetzt (main · Durchsuchbare Standort-Combobox für DACH & NL \+ lokaler 📍-Button) |

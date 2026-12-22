@@ -572,6 +572,24 @@ html.dark .badge-hero { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
 .travel-box-note {
   margin: 0.6rem 0 0; font-size: 0.73rem; color: var(--muted);
 }
+.community-box {
+  margin: 0 0 1.35rem; padding: 1rem 1.1rem; border-radius: 1rem;
+  background: rgba(232, 62, 140, 0.06); border: 1px solid rgba(232, 62, 140, 0.28);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.85rem;
+}
+.community-box-text { flex: 1 1 240px; min-width: 0; }
+.community-box-title {
+  margin: 0 0 0.25rem; font-size: 0.92rem; font-weight: 800; color: var(--text-strong);
+  display: flex; align-items: center; gap: 0.4rem;
+}
+.community-box-desc {
+  margin: 0; font-size: 0.82rem; line-height: 1.5; color: var(--muted);
+}
+.community-box-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; flex-shrink: 0; }
+.btn-whatsapp {
+  background: #16a34a; border-color: #16a34a; color: #ffffff; font-weight: 700;
+}
+.btn-whatsapp:hover { background: #15803d; border-color: #15803d; color: #ffffff; }
 .membership-box-note {
   margin: 0.45rem 0 0; font-size: 0.74rem; color: var(--muted);
 }
@@ -655,6 +673,10 @@ export function renderStaticEventDetailHtml(
         bahn: 'Train (bahn.de)',
         route: 'Directions (Maps)',
         travelNote: 'Neutral, cookie-free links – prefilled with date &amp; destination.',
+        communityTitle: 'Connect with the community',
+        communityBody: 'Joining from the Hannover area? Chat with local dancers to meet up, ask questions or share a ride.',
+        communityWa: 'WhatsApp group',
+        communityFb: 'Facebook',
         night: 'night',
         nights: 'nights',
         openParty: 'Open social',
@@ -724,6 +746,10 @@ export function renderStaticEventDetailHtml(
         bahn: 'Bahn-Anreise (bahn.de)',
         route: 'Route (Maps)',
         travelNote: 'Neutrale, cookie-freie Direktlinks – automatisch vorbefüllt mit Datum &amp; Zielort.',
+        communityTitle: 'Mit der Community austauschen',
+        communityBody: 'Aus der Region Hannover dabei? In unserer Gruppe kannst du dich verabreden, Fragen stellen oder Fahrgemeinschaften finden.',
+        communityWa: 'WhatsApp-Gruppe',
+        communityFb: 'Facebook',
         night: 'Nacht',
         nights: 'Nächte',
         openParty: getInklPartyLabel('offen') || 'Offene Party',
@@ -1402,6 +1428,30 @@ export function renderStaticEventDetailHtml(
         }
       </section>`;
       })()}
+
+      ${
+        ACTIVE_BRAND.id !== 'sugarpush' &&
+        (ACTIVE_BRAND.features.whatsappJoin || ACTIVE_BRAND.features.facebookGroup)
+          ? `<aside class="community-box" aria-labelledby="community-bridge-heading" data-community-bridge="true">
+        <div class="community-box-text">
+          <h2 id="community-bridge-heading" class="community-box-title"><span aria-hidden="true">🤝</span><span>${L.communityTitle}</span></h2>
+          <p class="community-box-desc">${L.communityBody}</p>
+        </div>
+        <div class="community-box-actions">
+          ${
+            ACTIVE_BRAND.features.whatsappJoin
+              ? `<a class="btn btn-whatsapp" href="${escapeHtml(`${getLocalizedRoute('home', locale)}?whatsapp=1`)}" data-umami-event="Community-Brücke (WhatsApp)" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}"><span aria-hidden="true">💬</span><span>${L.communityWa}</span></a>`
+              : ''
+          }
+          ${
+            ACTIVE_BRAND.features.facebookGroup && ACTIVE_BRAND.facebookGroupUrl
+              ? `<a class="btn" href="${escapeHtml(ACTIVE_BRAND.facebookGroupUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Community-Brücke (Facebook)" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">${L.communityFb} ↗</a>`
+              : ''
+          }
+        </div>
+      </aside>`
+          : ''
+      }
 
       ${(() => {
         const membershipSources = parseMembershipSources(ev.mitgliedschaftQuelle, locale);

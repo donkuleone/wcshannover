@@ -114,6 +114,18 @@ export function App() {
   }, [theme]);
 
   useEffect(() => {
+    if (typeof window === 'undefined' || !ACTIVE_BRAND.features.whatsappJoin) return;
+    const url = new URL(window.location.href);
+    const openFromQuery = url.searchParams.get('whatsapp') === '1';
+    const openFromHash = url.hash.toLowerCase() === '#whatsapp';
+    if (!openFromQuery && !openFromHash) return;
+    setWhatsAppModalOpen(true);
+    if (openFromQuery) url.searchParams.delete('whatsapp');
+    if (openFromHash) url.hash = '';
+    window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+  }, []);
+
+  useEffect(() => {
     if (typeof window === 'undefined') return;
     const mq = window.matchMedia('(min-width: 1024px) and (max-height: 860px)');
     const onChange = (e: MediaQueryListEvent) => setCompactSidebar(e.matches);

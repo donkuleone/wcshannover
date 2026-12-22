@@ -40,6 +40,11 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
 
 ## Event-Meldung & Veranstalter-Self-Service
 
+* **„Report Change“-Link auf Event-Detailseiten: UX / Vorbefüllung nachbessern *(aufgenommen am 22.12.2026, Diskussion offen)*:**
+  * **Ist-Zustand (seit Commit `5a37121`):** Der „Report change“-/Änderungs-Link auf Event-Detailseiten (`src/lib/eventPageTemplate.ts` → `src/components/SubmitEventModal.tsx`) befüllt im Formular bisher nur das **Event-Link-Feld**; die eigentlichen Event-Daten erscheinen erst nach einem manuellen Klick auf **„Read Link“**.
+  * **Erwartung / Feedback (Rolf, 22.12.2026):** Erwartet war, dass der Link das Meldeformular **direkt mit den Event-Daten vorbefüllt**, ohne zusätzlichen Zwischenklick auf „Read Link“.
+  * **Offen (noch gemeinsam klären):** Soll das Formular beim Öffnen über den Detailseiten-Link die vorhandenen Event-Daten direkt vorbefüllen (z. B. aus den eigenen Event-Daten statt erst per URL-Extraction), oder automatisch „Read Link“ auslösen — und welches Verhalten ist dabei sauberer/fehlerfreier (z. B. bezüglich bereits kuratierter Felder, DE/EN, Ladestatus)?
+
 * **Magic-Edit-Link zum Nachbearbeiten eigener Event-Meldungen (ohne Login):**
   * **Ziel:** Melder:innen, die ihre E-Mail-Adresse (`submitterEmail`) angeben, erhalten per E-Mail einen persönlichen Link, über den sie **genau dieses eine Event** jederzeit selbst nachbearbeiten können (z. B. geänderte Uhrzeit, Preis, Ticket-Status, Zusatzinfos oder kurzfristige Absage) – ohne Account, Passwort oder Mail-Ping-Pong.
   * **Team- & Orga-Sharing (Kernnutzen / Pitch-Winkel):** Der Link in der Bestätigungsmail lässt sich bewusst **einfach im Social-/Orga-Team teilen und ablegen** (z. B. als Bookmark, im Vereins-Chat oder in den Gruppen-Notizen). So können mehrere Personen dasselbe Event gemeinsam und systematisch pflegen – ganz ohne geteilte Passwörter oder Benutzerverwaltung. *Wichtiges Sicherheitsprinzip:* Weil der Link als teilbarer Bearer-Token funktioniert, federt der Prüf-Workflow (Admin-Diff statt blindem Direkt-Überschreiben) Fehlbedienungen oder geleakte Links ab; im Admin-UI bleibt der Token jederzeit widerruf- bzw. rotierbar.

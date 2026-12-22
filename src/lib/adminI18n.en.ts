@@ -81,6 +81,7 @@ export const ADMIN_EN: Record<string, string> = {
   'Sync konnte nicht angestoßen werden.': 'Could not trigger live sync.',
   'Löschen fehlgeschlagen – bitte erneut versuchen: {message}': 'Deleting failed – please try again: {message}',
   'Löschen fehlgeschlagen – bitte erneut versuchen.': 'Deleting failed – please try again.',
+  'Admin & Freigabe (Intern) | Sugar Push': 'Admin & Approval (Internal) | Sugar Push',
   'Admin & Freigabe (Intern) | Sugar Push / WCS Hannover': 'Admin & Approval (Internal) | Sugar Push / WCS Hannover',
 
   // --- Kopfbereich & Navigation ---

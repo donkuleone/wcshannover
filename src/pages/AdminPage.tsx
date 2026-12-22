@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
+import { ACTIVE_BRAND } from '../brands/index.ts';
 import { AdminAnalytics } from '../components/AdminAnalytics.tsx';
 import { AdminEditActivity } from '../components/AdminEditActivity.tsx';
 import { AdminProRequests } from '../components/AdminProRequests.tsx';
@@ -190,7 +191,10 @@ export function AdminPage() {
     setAdminLocale(next);
   };
   useEffect(() => {
-    document.title = ta('Admin & Freigabe (Intern) | Sugar Push / WCS Hannover');
+    document.title =
+      ACTIVE_BRAND.id === 'sugarpush'
+        ? ta('Admin & Freigabe (Intern) | Sugar Push')
+        : ta('Admin & Freigabe (Intern) | Sugar Push / WCS Hannover');
   }, [adminLocale]);
   const [activeTab, setActiveTab] = useState<AdminTab>(() => getInitialAdminTab());
 

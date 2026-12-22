@@ -1,3 +1,4 @@
+import { ACTIVE_BRAND } from '../brands/index.ts';
 import { isValidHttpUrl } from './events.ts';
 import { normalizeKey } from './geo.ts';
 import type { EventCategory, WcsEvent } from './types.ts';
@@ -273,10 +274,14 @@ export function buildPreviewEventFromFormState(input: SubmitPreviewFormInput): W
     mode === 'detailed' ? sanitizeSingleLine(input.url, FORM_LIMITS.eventUrl) : '';
 
   const isCustomCity = input.city === 'sonstige';
+  const fallbackCity = ACTIVE_BRAND.id === 'sugarpush' ? 'sonstige' : 'hannover';
+  const fallbackCityLabel = ACTIVE_BRAND.id === 'sugarpush' ? '' : 'Hannover';
   const region = isCustomCity
     ? (normalizeKey(cleanCustomCity) || 'sonstige').slice(0, FORM_LIMITS.eventCity)
-    : input.city || 'hannover';
-  const regionLabel = isCustomCity ? cleanCustomCity || 'Hannover' : input.regionLabel || 'Hannover';
+    : input.city || fallbackCity;
+  const regionLabel = isCustomCity
+    ? cleanCustomCity || fallbackCityLabel
+    : input.regionLabel || fallbackCityLabel;
 
   const rawCategory =
     mode === 'social' ? 'party' : mode === 'kurs' ? 'kurs' : input.level;

@@ -1,3 +1,4 @@
+import { ACTIVE_BRAND } from '../brands/index.ts';
 import {
   detectEventCountryCode,
   extractDistanceKm,
@@ -435,7 +436,9 @@ export function parseRowsToEvents(
     const kategorie = normalizeCategory(row[colMap.kategorie]);
     const rawRegion = String(row[colMap.region] ?? '').trim();
     const rawRegionLabel = String(row[colMap.regionLabel] ?? '').trim();
-    const regionKey = normalizeKey(rawRegion || rawRegionLabel.split('·')[0]) || 'hannover';
+    const regionKey =
+      normalizeKey(rawRegion || rawRegionLabel.split('·')[0]) ||
+      (ACTIVE_BRAND.id === 'sugarpush' ? 'sonstige' : 'hannover');
 
     const rawLat = colMap.lat >= 0 ? parseOptionalCoord(row[colMap.lat], -90, 90) : null;
     const rawLng = colMap.lng >= 0 ? parseOptionalCoord(row[colMap.lng], -180, 180) : null;

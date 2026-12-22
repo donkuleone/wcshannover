@@ -900,7 +900,7 @@ const DE_DICT = {
   'song.play': 'Abspielen',
   'song.badge': '🎲 Zufälliger Community-Song · Hörprobe',
   'song.next': 'Nächster',
-  'song.spotifyTitle': 'Diesen Song in der WCS-Hannover-Playlist auf Spotify öffnen',
+  'song.spotifyTitle': 'Diesen Song in der Community-Playlist auf Spotify öffnen',
   'song.closeAria': 'Community-Song-Player schließen',
 
   // ImpressumSection (Impressum, Datenschutz & Kontakt)
@@ -1441,7 +1441,7 @@ const EN_DICT: Record<TranslationKey, string> = {
   'song.play': 'Play',
   'song.badge': '🎲 Random community song · Preview',
   'song.next': 'Next',
-  'song.spotifyTitle': 'Open this track in the WCS Hannover Spotify playlist',
+  'song.spotifyTitle': 'Open this track in the community Spotify playlist',
   'song.closeAria': 'Close community song player',
 
   // ImpressumSection (Imprint, Privacy & Contact)
@@ -1471,7 +1471,7 @@ const EN_DICT: Record<TranslationKey, string> = {
   'imprint.privacyMapsBody':
     'Map tiles are loaded via OpenStreetMap to display the interactive event map. Clicking “Google Maps” or “Directions” leaves this website and opens the external Google Maps service directly.',
   'imprint.legalNoticeEn':
-    'Note: This English summary is provided for convenience; the German version on wcs-hannover.de is legally binding.',
+    'Note: This English summary is provided for convenience; the German version is legally binding.',
   'imprint.contactTitle': 'Send a direct message',
   'imprint.contactSub':
     'Questions, corrections to an event listing, or suggestions for the site? Feel free to write to us directly.',

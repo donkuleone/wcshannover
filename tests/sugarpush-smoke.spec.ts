@@ -174,6 +174,30 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
     expect(sitemap).not.toContain('wcs-hannover.de');
     expect(sitemap).not.toContain('/veranstalter/');
     expect(sitemap).not.toContain('/stats/');
+    expect(sitemap).not.toContain('/network/');
+    expect(sitemap).not.toContain('/de/netzwerk/');
+
+    // Ensure key subpages carry zero Hannover/Niedersachsen meta or noscript leaks
+    for (const relPath of [
+      'de/karte/index.html',
+      'de/kalender/index.html',
+      'de/planer/index.html',
+      'calendar/index.html',
+      'map/index.html',
+      'planner/index.html',
+    ]) {
+      const subHtml = fs.readFileSync(path.join(distDir, relPath), 'utf8');
+      expect(subHtml, `Unexpected Hannover leak in ${relPath}`).not.toMatch(
+        /hannover|niedersachsen/i,
+      );
+    }
+
+    // Ensure homepage noscript snapshots do not leak Hannover local copy
+    for (const homeRel of ['index.html', 'de/index.html']) {
+      const homeHtml = fs.readFileSync(path.join(distDir, homeRel), 'utf8');
+      expect(homeHtml).not.toContain('West Coast Swing Hannover &amp; Region');
+      expect(homeHtml).not.toContain('Garbsen');
+    }
 
     const eventsDir = path.join(distDir, 'events');
     const slugs = fs

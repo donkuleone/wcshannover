@@ -42,8 +42,8 @@ Die Brand-Ersetzung in `vite.config.ts` (Z. 621–642) sowie `buildStaticRegiona
 - [x] **`dist-sugarpush/de/planer/index.html`** – **0 Treffer** (Meta/OG/Twitter-Descriptions, `og:image:alt` und JSON-LD bereinigt).
 - [x] **`dist-sugarpush/calendar/index.html`, `dist-sugarpush/map/index.html`, `dist-sugarpush/planner/index.html`** – **0 Treffer** (`<meta name="description">` auf `for Europe & beyond:` umgestellt).
 - [x] **`dist-sugarpush/network/index.html` & `dist-sugarpush/de/netzwerk/index.html`** – Für Sugar Push inzwischen vollständig entfernt (siehe Abschnitt 1).
-- [ ] **`dist-sugarpush/admin/index.html` (`src/pages/AdminPage.tsx` Z. 193)**
-  - `<title>`: `Admin & Freigabe (Intern) | Sugar Push / WCS Hannover` (intern, ggf. bewusst so).
+- [x] **`dist-sugarpush/admin/index.html` (`src/pages/AdminPage.tsx` Z. 193)** *(bereinigt 22.12.2026)*
+  - `document.title` ist auf Sugar Push jetzt `'Admin & Freigabe (Intern) | Sugar Push'` (Hannover behält `'Admin & Freigabe (Intern) | Sugar Push / WCS Hannover'`).
 
 ---
 
@@ -55,13 +55,11 @@ Die Brand-Ersetzung in `vite.config.ts` (Z. 621–642) sowie `buildStaticRegiona
   - Zeilen 17–19: `spotifyPlaylistId` und `spotifyPlaylistUrl` enthalten noch die Hannover-Playlist (`2zIRu8PJjS73QEYPZwy9LO`), obwohl `features.spotifyPlaylist: false` ist. **Entscheidung (22.12.2026):** Die Playlist ist erstmal so in Ordnung und muss nicht geändert werden.
 - [x] **TeaserVideoModal Fallbacks (`src/components/TeaserVideoModal.tsx`)** *(bereinigt 22.12.2026)*
   - Fallback-Titel, `alt`-Texte und Überschriften nutzen jetzt `ACTIVE_BRAND.title` statt festem *„West Coast Swing Hannover …“*.
-- [ ] **Daten-/Formular-Defaults**
-  - `src/lib/forms.ts` Z. 278–279 & `src/lib/events.ts` Z. 438: `'hannover'` / `'Hannover'` als Fallback für `region` / `regionLabel`.
-- [ ] **`src/lib/i18n.ts` (aktuell ggf. ungenutzt oder nur Hannover)**
-  - `home.heroBadge` (Z. 858, 1399), `home.heroTitle` (Z. 859, 1400), `home.heroLead` (Z. 861, 1402)
-  - `song.spotifyTitle` (Z. 903, 1444)
-  - `bpm.card.orgsEyebrow` (Z. 1393: `Local Scene (Hannover)`), `bpm.card.orgsDesc` (Z. 855, 1396)
-  - EN-Rechtshinweis (Z. 1474): *„… the German version on wcs-hannover.de is legally binding.“*
+- [x] **Daten-/Formular-Defaults** *(bereinigt 22.12.2026)*
+  - `src/lib/forms.ts` & `src/lib/events.ts`: Fallbacks nutzen auf Sugar Push jetzt `'sonstige'` / `''` statt `'hannover'` / `'Hannover'`.
+- [x] **`src/lib/i18n.ts`** *(bereinigt 22.12.2026)*
+  - `song.spotifyTitle` (DE/EN) und `imprint.legalNoticeEn` neutralisiert (ohne `WCS Hannover` / `wcs-hannover.de`).
+  - Die übrigen ungenutzten Keys (`home.heroBadge`, `home.heroTitle`, `home.heroLead`, `bpm.card.orgsEyebrow`, `bpm.card.orgsDesc`) werden auf Sugar Push nicht gerendert und bleiben für `wcs-hannover.de` erhalten.
 
 ---
 
@@ -75,7 +73,7 @@ Die Brand-Ersetzung in `vite.config.ts` (Z. 621–642) sowie `buildStaticRegiona
 
 ---
 
-## 5. Empfohlener Abschluss-Check nach der Bereinigung
+## 5. Abschluss-Check *(umgesetzt 22.12.2026)*
 
-- `tests/sugarpush-smoke.spec.ts` um entsprechende Negativ-Prüfungen auf `dist-sugarpush/` (u. a. Meta-Descriptions, `<noscript>`, `.ics`-Export, Event-Karte) erweitern.
-- `npm run test:all` inkl. `npm run build:sugarpush` ausführen.
+- [x] `tests/sugarpush-smoke.spec.ts` um Negativ-Prüfungen auf `dist-sugarpush/` (Sitemap ohne `/network/`, Meta/`<noscript>` ohne Hannover-Leaks auf Unterseiten & Startseiten) erweitert.
+- [x] Vitest + beide Builds (`dist-sugarpush` & `dist`) ausgeführt.

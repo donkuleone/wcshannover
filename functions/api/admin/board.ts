@@ -269,6 +269,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         to: row.email,
         subject: mail.subject,
         text: mail.text,
+        html: mail.html,
       });
       if (!sent) {
         return jsonResponse(

@@ -1,0 +1,299 @@
+/**
+ * POST /api/board-action
+ * - { action: 'confirm', token, eventTitle?, eventSlugPath? } → Aktiviert Eintrag & mailt Magic-Link
+ * - { action: 'done', token }                                → Markiert Eintrag als vergeben / erledigt
+ * - { action: 'remove', token }                              → Entfernt Eintrag
+ * - { action: 'message', postId, senderName, senderEmail, message, eventTitle?, locale? } → E-Mail-Relay
+ * - { action: 'report', postId, reason?, eventTitle?, locale? } → Melden (Admin-Info-Mail)
+ */
+import {
+  ENSURE_BOARD_POSTS_INDEXES_SQL,
+  ENSURE_BOARD_POSTS_TABLE_SQL,
+  buildBoardActionUrl,
+  buildBoardManageEmail,
+  buildBoardMessageEmail,
+  generateBoardToken,
+  getBoardPostBadgeLabel,
+  hashBoardToken,
+  isValidBoardToken,
+  normalizeBoardLocale,
+  validateBoardMessage,
+} from '../../src/lib/board.ts';
+import { getCorsHeaders } from '../../src/lib/d1.ts';
+import { DEFAULT_NOTIFY_FROM, sendResendEmail } from '../../src/lib/d1Notify.ts';
+import {
+  jsonResponse,
+  missingDbResponse,
+  type D1Database,
+  type PagesFunctionContext,
+} from './_types.ts';
+
+const MAX_BODY_BYTES = 12_000;
+const SUGAR_PUSH_BASE_URL = 'https://sugarpush.dance';
+
+const CORS = (origin: string | null) => ({
+  ...getCorsHeaders(origin),
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+});
+
+async function ensureBoardTable(db: D1Database): Promise<void> {
+  await db.prepare(ENSURE_BOARD_POSTS_TABLE_SQL).run();
+  for (const sql of ENSURE_BOARD_POSTS_INDEXES_SQL) {
+    await db.prepare(sql).run();
+  }
+}
+
+export function onRequestOptions(context: PagesFunctionContext): Response {
+  return new Response(null, { status: 204, headers: CORS(context.request.headers.get('Origin')) });
+}
+
+interface PostRow {
+  id: string;
+  event_id: string;
+  board_type: 'ticket' | 'pairup';
+  direction: 'offer' | 'seek';
+  ticket_kind: '' | 'single' | 'couple_part' | 'party';
+  role: '' | 'leader' | 'follower' | 'any';
+  display_name: string;
+  email: string;
+  locale: 'de' | 'en';
+  status: string;
+  report_count: number;
+}
+
+export async function onRequestPost(context: PagesFunctionContext): Promise<Response> {
+  const corsHeaders = CORS(context.request.headers.get('Origin'));
+  const db = context.env.DB;
+  if (!db) return missingDbResponse(corsHeaders);
+
+  const rawText = await context.request.text();
+  if (new TextEncoder().encode(rawText).length > MAX_BODY_BYTES) {
+    return jsonResponse({ ok: false, error: 'Request too large.' }, 413, corsHeaders, 'no-store');
+  }
+
+  let body: Record<string, unknown>;
+  try {
+    body = JSON.parse(rawText) as Record<string, unknown>;
+  } catch {
+    return jsonResponse({ ok: false, error: 'Invalid JSON.' }, 400, corsHeaders, 'no-store');
+  }
+
+  const action = String(body.action || '').trim().toLowerCase();
+  const resendKey = (context.env.RESEND_API_KEY || '').trim();
+  const fromEmail = (context.env.NOTIFY_EMAIL_FROM || DEFAULT_NOTIFY_FROM).trim();
+  const adminEmail = (context.env.NOTIFY_EMAIL_TO || '').trim();
+
+  try {
+    await ensureBoardTable(db);
+
+    if (action === 'confirm') {
+      const token = String(body.token || '').trim();
+      if (!isValidBoardToken(token)) {
+        return jsonResponse({ ok: false, error: 'Invalid confirmation token.' }, 400, corsHeaders, 'no-store');
+      }
+      const tokenHash = await hashBoardToken(token);
+      const row = await db
+        .prepare(
+          `SELECT id, event_id, board_type, direction, ticket_kind, role, display_name, email, locale, status, report_count
+           FROM board_posts WHERE confirm_token_hash = ? LIMIT 1;`,
+        )
+        .bind(tokenHash)
+        .first<PostRow>();
+
+      if (!row) {
+        return jsonResponse({ ok: false, error: 'Confirmation link not found or expired.' }, 404, corsHeaders, 'no-store');
+      }
+      if (row.status === 'active') {
+        return jsonResponse({ ok: true, alreadyConfirmed: true, id: row.id }, 200, corsHeaders, 'no-store');
+      }
+      if (row.status !== 'pending') {
+        return jsonResponse({ ok: false, error: 'This post is no longer pending.' }, 409, corsHeaders, 'no-store');
+      }
+
+      const manageToken = generateBoardToken();
+      const manageTokenHash = await hashBoardToken(manageToken);
+
+      await db
+        .prepare(
+          `UPDATE board_posts
+           SET status = 'active',
+               confirm_token_hash = NULL,
+               manage_token_hash = ?,
+               confirmed_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now'),
+               updated_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now')
+           WHERE id = ?;`,
+        )
+        .bind(manageTokenHash, row.id)
+        .run();
+
+      const eventTitle = String(body.eventTitle || row.event_id).trim().slice(0, 140);
+      const eventSlugPath = String(body.eventSlugPath || '/').trim().slice(0, 240);
+      const locale = normalizeBoardLocale(row.locale);
+      const badgeLabel = getBoardPostBadgeLabel(
+        {
+          boardType: row.board_type,
+          direction: row.direction,
+          ticketKind: row.ticket_kind,
+          role: row.role,
+        },
+        locale,
+      );
+
+      if (resendKey) {
+        const manageUrl = buildBoardActionUrl(SUGAR_PUSH_BASE_URL, eventSlugPath, 'manage', manageToken);
+        const mail = buildBoardManageEmail({
+          locale,
+          displayName: row.display_name,
+          eventTitle,
+          badgeLabel,
+          manageUrl,
+        });
+        await sendResendEmail({
+          apiKey: resendKey,
+          from: fromEmail,
+          to: row.email,
+          subject: mail.subject,
+          text: mail.text,
+        });
+      }
+
+      return jsonResponse({ ok: true, id: row.id, status: 'active' }, 200, corsHeaders, 'no-store');
+    }
+
+    if (action === 'done' || action === 'remove') {
+      const token = String(body.token || '').trim();
+      if (!isValidBoardToken(token)) {
+        return jsonResponse({ ok: false, error: 'Invalid management token.' }, 400, corsHeaders, 'no-store');
+      }
+      const tokenHash = await hashBoardToken(token);
+      const nextStatus = action === 'done' ? 'done' : 'removed';
+
+      const res = await db
+        .prepare(
+          `UPDATE board_posts
+           SET status = ?,
+               closed_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now'),
+               updated_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now')
+           WHERE manage_token_hash = ? AND status IN ('active', 'pending');`,
+        )
+        .bind(nextStatus, tokenHash)
+        .run();
+
+      if (!res.meta?.changes) {
+        return jsonResponse({ ok: false, error: 'Post not found or already closed.' }, 404, corsHeaders, 'no-store');
+      }
+      return jsonResponse({ ok: true, status: nextStatus }, 200, corsHeaders, 'no-store');
+    }
+
+    if (action === 'message') {
+      if (String(body.hp ?? '').trim().length > 0) {
+        return jsonResponse({ ok: true, sent: true }, 200, corsHeaders, 'no-store');
+      }
+      const parsed = validateBoardMessage(body);
+      if (!parsed.ok) {
+        return jsonResponse({ ok: false, error: parsed.error }, 400, corsHeaders, 'no-store');
+      }
+      const msg = parsed.data;
+      const row = await db
+        .prepare(
+          `SELECT id, event_id, board_type, direction, ticket_kind, role, display_name, email, locale, status, report_count
+           FROM board_posts WHERE id = ? AND status = 'active' LIMIT 1;`,
+        )
+        .bind(msg.postId)
+        .first<PostRow>();
+
+      if (!row) {
+        return jsonResponse({ ok: false, error: 'Post not found or no longer active.' }, 404, corsHeaders, 'no-store');
+      }
+      if (!resendKey) {
+        return jsonResponse({ ok: false, error: 'Email relay is not configured.' }, 503, corsHeaders, 'no-store');
+      }
+
+      const eventTitle = String(body.eventTitle || row.event_id).trim().slice(0, 140);
+      const posterLocale = normalizeBoardLocale(row.locale);
+      const badgeLabel = getBoardPostBadgeLabel(
+        {
+          boardType: row.board_type,
+          direction: row.direction,
+          ticketKind: row.ticket_kind,
+          role: row.role,
+        },
+        posterLocale,
+      );
+
+      const mail = buildBoardMessageEmail({
+        locale: posterLocale,
+        posterName: row.display_name,
+        eventTitle,
+        badgeLabel,
+        senderName: msg.senderName,
+        senderEmail: msg.senderEmail,
+        message: msg.message,
+        isTicket: row.board_type === 'ticket',
+      });
+
+      const sent = await sendResendEmail({
+        apiKey: resendKey,
+        from: fromEmail,
+        to: row.email,
+        subject: mail.subject,
+        text: mail.text,
+        replyTo: msg.senderEmail,
+      });
+
+      if (!sent) {
+        return jsonResponse({ ok: false, error: 'Message could not be sent right now.' }, 502, corsHeaders, 'no-store');
+      }
+
+      return jsonResponse({ ok: true, sent: true }, 200, corsHeaders, 'no-store');
+    }
+
+    if (action === 'report') {
+      const postId = String(body.postId || '').trim();
+      const reason = String(body.reason || '').trim().slice(0, 300);
+      if (!/^bp_[0-9a-f]{16}$/.test(postId)) {
+        return jsonResponse({ ok: false, error: 'Invalid post ID.' }, 400, corsHeaders, 'no-store');
+      }
+      await db
+        .prepare(
+          `UPDATE board_posts
+           SET report_count = report_count + 1,
+               updated_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now')
+           WHERE id = ?;`,
+        )
+        .bind(postId)
+        .run();
+
+      if (resendKey && adminEmail) {
+        const eventTitle = String(body.eventTitle || '').trim().slice(0, 140);
+        await sendResendEmail({
+          apiKey: resendKey,
+          from: fromEmail,
+          to: adminEmail,
+          subject: `[Sugar Push Pinnwand] Meldung zu Eintrag ${postId}`,
+          text: [
+            `Ein Pinnwand-Eintrag wurde gemeldet:`,
+            `Eintrag-ID: ${postId}`,
+            ...(eventTitle ? [`Event: ${eventTitle}`] : []),
+            ...(reason ? [`Grund: ${reason}`] : []),
+          ].join('\n'),
+        });
+      }
+
+      return jsonResponse({ ok: true, reported: true }, 200, corsHeaders, 'no-store');
+    }
+
+    return jsonResponse({ ok: false, error: 'Unknown board action.' }, 400, corsHeaders, 'no-store');
+  } catch (err) {
+    return jsonResponse(
+      {
+        ok: false,
+        error: err instanceof Error ? err.message : 'Board action failed.',
+      },
+      500,
+      corsHeaders,
+      'no-store',
+    );
+  }
+}

@@ -1,4 +1,9 @@
 import {
+  BOARD_INLINE_CSS,
+  getBoardInlineScript,
+  renderBoardSectionHtml,
+} from './boardEmbed.ts';
+import {
   buildGoogleCalendarUrl,
   buildGoogleMapsDirectionsUrl,
   buildGoogleMapsPlaceUrl,
@@ -1155,7 +1160,7 @@ export function renderStaticEventDetailHtml(
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-  <style>${SHARED_INLINE_CSS}${previewCss}</style>
+  <style>${SHARED_INLINE_CSS}${BOARD_INLINE_CSS}${previewCss}</style>
 </head>
 <body>
   ${headerHtml}
@@ -1374,6 +1379,26 @@ export function renderStaticEventDetailHtml(
         ${locationHtml}
         ${quickLinksHtml}
       </section>`;
+      })()}
+
+      ${(() => {
+        if (isPreview) return '';
+        const ticketBadge = classifyTicketStatus(ev.ticketStatus, undefined, locale);
+        const isUrgentStatus = Boolean(
+          ticketBadge && (ticketBadge.tone === 'warning' || ticketBadge.tone === 'danger'),
+        );
+        const selfPath = getEventDetailPath(ev, locale) || '/';
+        const bridgeUrl = `https://sugarpush.dance${getEventDetailPath(ev, 'de') || '/'}#board`;
+        return renderBoardSectionHtml({
+          brandId: ACTIVE_BRAND.id,
+          eventId: ev.id,
+          eventTitle: ev.titel,
+          eventSlugPath: selfPath,
+          eventEndDate: ev.endDatum || ev.datum || '',
+          isUrgentStatus,
+          locale,
+          sugarPushBridgeUrl: bridgeUrl,
+        });
       })()}
 
       ${(() => {
@@ -1820,6 +1845,7 @@ export function renderStaticEventDetailHtml(
       });
     })();
   </script>
+  ${isPreview ? '' : `<script>${getBoardInlineScript(ACTIVE_BRAND.id, locale)}</script>`}
 </body>
 </html>
 `;

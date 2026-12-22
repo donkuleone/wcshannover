@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { buildGoogleMapsDirectionsUrl, buildGoogleMapsPlaceUrl } from '../lib/calendar.ts';
 import { ACTIVE_BRAND, CATEGORY_COLORS } from '../lib/config.ts';
+import { formatBoardCountChipText, type BoardEventCounts } from '../lib/board.ts';
+import { fetchBoardCountsOnce, getCachedBoardCounts } from '../lib/boardClient.ts';
 import {
   formatEventDateDisplay,
   formatInlinePrice,
@@ -517,7 +519,25 @@ export function EventCard({
   const recurrenceDisplay = translateRecurrence(canonicalEvent.wiederholung, locale);
 
   const [shareCopied, setShareCopied] = useState(false);
+  const [boardCounts, setBoardCounts] = useState<BoardEventCounts | null>(() => {
+    const cached = getCachedBoardCounts();
+    return cached ? (cached[canonicalEvent.id] ?? null) : null;
+  });
   const shareTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchBoardCountsOnce().then((map) => {
+      if (cancelled) return;
+      const entry = map[canonicalEvent.id] ?? null;
+      if (entry && (entry.tickets > 0 || entry.pairup > 0)) {
+        setBoardCounts(entry);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [canonicalEvent.id]);
 
   useEffect(() => {
     return () => {
@@ -636,6 +656,27 @@ export function EventCard({
               >
                 {ticketBadge.label}
               </span>
+            );
+          })()}
+          {boardCounts && (boardCounts.tickets > 0 || boardCounts.pairup > 0) && (() => {
+            const isHannover = ACTIVE_BRAND.id !== 'sugarpush';
+            const chipText = formatBoardCountChipText(boardCounts, locale, isHannover);
+            if (!chipText) return null;
+            const href = isHannover
+              ? `https://sugarpush.dance${detailPath ? `/de${detailPath}` : '/'}#board`
+              : `${detailPath || '/'}#board`;
+            return (
+              <a
+                href={href}
+                target={isHannover ? '_blank' : undefined}
+                rel={isHannover ? 'noopener noreferrer' : undefined}
+                data-event-board-chip="true"
+                onClick={(e) => e.stopPropagation()}
+                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap border bg-teal-500/12 text-teal-800 dark:bg-teal-400/15 dark:text-teal-300 border-teal-500/35 hover:opacity-85 transition-opacity"
+              >
+                <span aria-hidden="true">📌</span>
+                <span>{chipText}{isHannover ? ' ↗' : ''}</span>
+              </a>
             );
           })()}
           <span class="text-xs sm:text-[13px] font-semibold text-wcsPink-600 dark:text-wcsPink-400">

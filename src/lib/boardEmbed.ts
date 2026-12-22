@@ -1,0 +1,737 @@
+/**
+ * Schlankes HTML/CSS/JS-Embed für die Pinnwand auf statischen Event-Detailseiten.
+ *
+ * - Auf `sugarpush.dance`: einheitliche Pinnwand „Waitlist & Tickets“ (`ticket | pairup`)
+ *   mit Progressive Disclosure, Unified Composer Modal, E-Mail-Relay & Magic-Link-Handling.
+ * - Auf `wcs-hannover.de`: KEINE eigene Pinnwand-UI — nur eine unsichtbare 1-Zeilen-Brücke,
+ *   die ausschließlich bei > 0 aktiven Einträgen sichtbar wird.
+ */
+import type { Locale } from './i18n.ts';
+
+function esc(value: string): string {
+  return String(value || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+export const BOARD_INLINE_CSS = `
+.board-section {
+  margin-top: 1.25rem;
+  padding: 1rem 1.1rem;
+  border-radius: 0.9rem;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle, rgba(148, 163, 184, 0.08));
+}
+.board-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.board-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--text);
+}
+.board-sub {
+  margin: 0.2rem 0 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.board-inline-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+.board-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.85rem;
+}
+.board-pill {
+  padding: 0.25rem 0.65rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.board-pill[aria-pressed="true"] {
+  border-color: var(--accent, #0d9488);
+  color: var(--accent, #0d9488);
+  background: rgba(13, 148, 136, 0.12);
+}
+.board-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-top: 0.85rem;
+}
+.board-entry {
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  padding: 0.75rem 0.85rem;
+  background: var(--card-bg, var(--bg));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.board-entry-body { flex: 1 1 220px; min-width: 0; }
+.board-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.55rem;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border: 1px solid rgba(13, 148, 136, 0.35);
+  background: rgba(13, 148, 136, 0.12);
+  color: var(--accent, #0d9488);
+}
+.board-badge-couple {
+  border-color: rgba(124, 58, 237, 0.35);
+  background: rgba(124, 58, 237, 0.12);
+  color: #7c3aed;
+}
+.dark .board-badge-couple { color: #c4b5fd; }
+.board-entry-meta {
+  margin-top: 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.board-entry-note {
+  margin: 0.2rem 0 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.board-entry-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.board-btn-link {
+  background: none;
+  border: none;
+  padding: 0.2rem 0.35rem;
+  font-size: 0.74rem;
+  color: var(--muted);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.board-disclaimer {
+  margin: 0.85rem 0 0;
+  font-size: 0.74rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.board-bridge {
+  margin-top: 1.1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.8rem;
+  border: 1px solid rgba(13, 148, 136, 0.35);
+  background: rgba(13, 148, 136, 0.08);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  font-size: 0.82rem;
+}
+.board-bridge[hidden] { display: none; }
+.board-status-banner {
+  margin-top: 0.75rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.65rem;
+  border: 1px solid rgba(13, 148, 136, 0.4);
+  background: rgba(13, 148, 136, 0.1);
+  font-size: 0.82rem;
+  color: var(--text);
+}
+.board-status-error {
+  border-color: rgba(239, 68, 68, 0.45);
+  background: rgba(239, 68, 68, 0.1);
+}
+.board-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(9, 13, 23, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+.board-modal-backdrop[hidden] { display: none; }
+.board-modal {
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 1rem;
+  border: 1px solid var(--border);
+  background: var(--card-bg, var(--bg));
+  padding: 1.15rem 1.25rem;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+.board-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+.board-modal-head h3 { margin: 0; font-size: 1rem; font-weight: 800; }
+.board-field { display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 0.7rem; }
+.board-field label { font-size: 0.76rem; font-weight: 700; color: var(--text); }
+.board-field input, .board-field select, .board-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.48rem 0.65rem;
+  border-radius: 0.55rem;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.84rem;
+  font-family: inherit;
+}
+.board-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+@media (max-width: 480px) { .board-grid-2 { grid-template-columns: 1fr; } }
+.board-type-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.85rem; }
+.board-type-btn {
+  text-align: left;
+  padding: 0.55rem 0.65rem;
+  border-radius: 0.65rem;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+.board-type-btn strong { display: block; font-size: 0.84rem; margin-bottom: 0.1rem; }
+.board-type-btn[aria-pressed="true"] {
+  border-color: var(--accent, #0d9488);
+  background: rgba(13, 148, 136, 0.12);
+}
+.board-hp { position: absolute; left: -9999px; opacity: 0; height: 0; width: 0; }
+.board-manage-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+`;
+
+export function renderBoardSectionHtml(params: {
+  brandId: string;
+  eventId: string;
+  eventTitle: string;
+  eventSlugPath: string;
+  eventEndDate: string;
+  isUrgentStatus: boolean;
+  locale: Locale;
+  sugarPushBridgeUrl: string;
+}): string {
+  if (params.brandId !== 'sugarpush') {
+    return `<div id="hannover-board-bridge" class="board-bridge" hidden data-board-event-id="${esc(params.eventId)}" data-board-bridge-url="${esc(params.sugarPushBridgeUrl)}"></div>`;
+  }
+
+  const isEn = params.locale === 'en';
+  return `<section id="board" class="board-section" data-event-board="true"
+  data-board-event-id="${esc(params.eventId)}"
+  data-board-event-title="${esc(params.eventTitle)}"
+  data-board-event-path="${esc(params.eventSlugPath)}"
+  data-board-event-end="${esc(params.eventEndDate)}"
+  data-board-urgent="${params.isUrgentStatus ? '1' : '0'}"
+  data-board-locale="${params.locale}">
+  <div id="board-hash-banner" hidden></div>
+  <div id="board-body">
+    <div class="board-inline-bar">
+      <span>📌 <strong>${isEn ? 'Waitlist &amp; Tickets Board:' : 'Warteliste &amp; Tickets:'}</strong> ${
+        isEn
+          ? 'Need a ticket transfer or registration partner?'
+          : 'Ticket abzugeben oder Anmeldepartner:in gesucht?'
+      }</span>
+      <button type="button" class="btn" id="board-open-composer-btn">${isEn ? 'Open board' : 'Pinnwand öffnen'}</button>
+    </div>
+  </div>
+</section>
+<div id="board-composer-modal" class="board-modal-backdrop" hidden>
+  <div class="board-modal" role="dialog" aria-modal="true" aria-labelledby="board-composer-title">
+    <div class="board-modal-head">
+      <h3 id="board-composer-title">${isEn ? 'Post to Waitlist &amp; Tickets Board' : 'Eintrag auf Pinnwand erstellen'}</h3>
+      <button type="button" class="btn" id="board-composer-close" aria-label="Close">×</button>
+    </div>
+    <form id="board-composer-form">
+      <input type="text" name="hp" class="board-hp" tabindex="-1" autocomplete="off" />
+      <div class="board-type-toggle">
+        <button type="button" class="board-type-btn" data-btype="ticket" aria-pressed="true">
+          <strong>🎟️ ${isEn ? 'Ticket' : 'Ticket'}</strong>
+          <span>${isEn ? 'Offer, request or couple spot' : 'Abgeben, suchen, Couple-Teil'}</span>
+        </button>
+        <button type="button" class="board-type-btn" data-btype="pairup" aria-pressed="false">
+          <strong>🤝 ${isEn ? 'Pair Up' : 'Anmeldepartner:in'}</strong>
+          <span>${isEn ? 'Register together / waitlist' : 'Zusammen anmelden'}</span>
+        </button>
+      </div>
+      <div class="board-grid-2">
+        <div class="board-field">
+          <label for="bf-direction">${isEn ? 'Direction' : 'Richtung'}</label>
+          <select id="bf-direction" name="direction">
+            <option value="offer">${isEn ? 'Offering' : 'Biete an'}</option>
+            <option value="seek">${isEn ? 'Looking for' : 'Suche'}</option>
+          </select>
+        </div>
+        <div class="board-field" id="bf-ticket-kind-wrap">
+          <label for="bf-ticket-kind">${isEn ? 'Ticket type' : 'Ticket-Art'}</label>
+          <select id="bf-ticket-kind" name="ticketKind">
+            <option value="couple_part">${isEn ? 'Couple pass (1 spot free)' : 'Couple-Ticket (1 Teil frei)'}</option>
+            <option value="single">${isEn ? 'Single / Full Pass' : 'Einzelticket / Full Pass'}</option>
+            <option value="party">${isEn ? 'Party Pass' : 'Party Pass'}</option>
+          </select>
+        </div>
+      </div>
+      <div class="board-grid-2">
+        <div class="board-field">
+          <label for="bf-role">${isEn ? 'Role' : 'Rolle'}</label>
+          <select id="bf-role" name="role">
+            <option value="leader">Leader</option>
+            <option value="follower">Follower</option>
+            <option value="any">${isEn ? 'Any / Switch' : 'Egal / Switch'}</option>
+          </select>
+        </div>
+        <div class="board-field" id="bf-price-wrap">
+          <label for="bf-price">${isEn ? 'Price (max. face value)' : 'Preis (max. Originalpreis)'}</label>
+          <input id="bf-price" name="price" type="text" maxlength="36" placeholder="${isEn ? 'e.g. 145 €' : 'z. B. 145 €'}" />
+        </div>
+        <div class="board-field" id="bf-level-wrap" hidden>
+          <label for="bf-level">${isEn ? 'WSDC level (optional)' : 'WSDC-Level (optional)'}</label>
+          <input id="bf-level" name="level" type="text" maxlength="48" placeholder="Novice / Int." />
+        </div>
+      </div>
+      <div class="board-field">
+        <label for="bf-note">${isEn ? 'Short note (optional)' : 'Kurzinfo (optional)'}</label>
+        <textarea id="bf-note" name="note" rows="2" maxlength="360" placeholder="${isEn ? 'Transfer deadline, pass type...' : 'Umschreibefrist, Pass-Art...'}"></textarea>
+      </div>
+      <div class="board-grid-2">
+        <div class="board-field">
+          <label for="bf-name">${isEn ? 'First name / alias *' : 'Vorname / Name *'}</label>
+          <input id="bf-name" name="displayName" type="text" required minlength="2" maxlength="48" />
+        </div>
+        <div class="board-field">
+          <label for="bf-email">${isEn ? 'Email (stays private) *' : 'E-Mail (bleibt privat) *'}</label>
+          <input id="bf-email" name="email" type="email" required maxlength="160" />
+        </div>
+      </div>
+      <p class="board-disclaimer" id="bf-disclaimer">${
+        isEn
+          ? 'Community board only: pay directly &amp; verify name transfer with the organizer. Max. face value. No payment handling or liability.'
+          : 'Nur schwarzes Brett: Zahlung &amp; Namensänderung direkt mit dem Veranstalter klären. Max. Originalpreis. Keine Haftung.'
+      }</p>
+      <div id="bf-feedback" hidden></div>
+      <div style="display:flex;justify-content:flex-end;gap:0.5rem;margin-top:0.85rem">
+        <button type="submit" class="btn btn-primary" id="bf-submit">${isEn ? 'Send confirmation link' : 'Bestätigungslink senden'}</button>
+      </div>
+    </form>
+  </div>
+</div>
+<div id="board-msg-modal" class="board-modal-backdrop" hidden>
+  <div class="board-modal" role="dialog" aria-modal="true" aria-labelledby="board-msg-title">
+    <div class="board-modal-head">
+      <h3 id="board-msg-title">${isEn ? 'Send message' : 'Nachricht senden'}</h3>
+      <button type="button" class="btn" id="board-msg-close" aria-label="Close">×</button>
+    </div>
+    <form id="board-msg-form">
+      <input type="text" name="hp" class="board-hp" tabindex="-1" autocomplete="off" />
+      <input type="hidden" name="postId" id="bm-post-id" />
+      <p class="board-sub" id="bm-target-label" style="margin-bottom:0.75rem"></p>
+      <div class="board-grid-2">
+        <div class="board-field">
+          <label for="bm-name">${isEn ? 'Your name *' : 'Dein Name *'}</label>
+          <input id="bm-name" name="senderName" type="text" required minlength="2" maxlength="48" />
+        </div>
+        <div class="board-field">
+          <label for="bm-email">${isEn ? 'Your email *' : 'Deine E-Mail *'}</label>
+          <input id="bm-email" name="senderEmail" type="email" required maxlength="160" />
+        </div>
+      </div>
+      <div class="board-field">
+        <label for="bm-message">${isEn ? 'Message *' : 'Nachricht *'}</label>
+        <textarea id="bm-message" name="message" rows="3" required minlength="8" maxlength="900"></textarea>
+      </div>
+      <p class="board-disclaimer">${
+        isEn
+          ? 'Your email is sent as Reply-To only so the other person can answer directly.'
+          : 'Deine E-Mail wird nur als Reply-To übermittelt, damit die Person direkt antworten kann.'
+      }</p>
+      <div id="bm-feedback" hidden></div>
+      <div style="display:flex;justify-content:flex-end;gap:0.5rem;margin-top:0.85rem">
+        <button type="submit" class="btn btn-primary" id="bm-submit">${isEn ? 'Send inquiry' : 'Anfrage senden'}</button>
+      </div>
+    </form>
+  </div>
+</div>`;
+}
+
+export function getBoardInlineScript(brandId: string, locale: Locale): string {
+  const isEn = locale === 'en';
+  if (brandId !== 'sugarpush') {
+    return `(function () {
+      var bridge = document.getElementById('hannover-board-bridge');
+      if (!bridge) return;
+      var eventId = bridge.getAttribute('data-board-event-id') || '';
+      var url = bridge.getAttribute('data-board-bridge-url') || '';
+      if (!eventId || !url) return;
+      fetch('/api/board?eventId=' + encodeURIComponent(eventId), { headers: { Accept: 'application/json' } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (!data || !data.ok || !Array.isArray(data.posts) || data.posts.length === 0) return;
+          var tickets = 0, pairup = 0;
+          data.posts.forEach(function (p) { if (p.boardType === 'ticket') tickets++; else if (p.boardType === 'pairup') pairup++; });
+          var parts = [];
+          if (tickets > 0) parts.push(tickets + ' ' + (tickets === 1 ? 'Ticket' : 'Tickets'));
+          if (pairup > 0) parts.push(pairup + ' Partner');
+          if (!parts.length) return;
+          bridge.innerHTML = '<span>📌 <strong>' + parts.join(' · ') + '</strong> für dieses Event auf <strong>sugarpush.dance</strong></span>' +
+            '<a class="btn" href="' + url.replace(/"/g, '&quot;') + '" target="_blank" rel="noopener">Pinnwand öffnen ↗</a>';
+          bridge.hidden = false;
+        })
+        .catch(function () {});
+    })();`;
+  }
+
+  return `(function () {
+    var root = document.getElementById('board');
+    if (!root) return;
+    var isEn = ${isEn ? 'true' : 'false'};
+    var eventId = root.getAttribute('data-board-event-id') || '';
+    var eventTitle = root.getAttribute('data-board-event-title') || '';
+    var eventPath = root.getAttribute('data-board-event-path') || '/';
+    var eventEnd = root.getAttribute('data-board-event-end') || '';
+    var isUrgent = root.getAttribute('data-board-urgent') === '1';
+    var locale = root.getAttribute('data-board-locale') || 'en';
+    var bodyEl = document.getElementById('board-body');
+    var hashBanner = document.getElementById('board-hash-banner');
+    var compModal = document.getElementById('board-composer-modal');
+    var compForm = document.getElementById('board-composer-form');
+    var msgModal = document.getElementById('board-msg-modal');
+    var msgForm = document.getElementById('board-msg-form');
+    var activeFilter = 'all';
+    var activeType = 'ticket';
+    var posts = [];
+
+    function escHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function badgeLabel(p) {
+      var role = p.role === 'leader' ? 'Leader' : p.role === 'follower' ? 'Follower' : (isEn ? 'Any role' : 'Egal');
+      if (p.boardType === 'ticket') {
+        if (p.ticketKind === 'couple_part') return (isEn ? 'Couple pass · ' : 'Couple-Ticket · ') + role;
+        return p.direction === 'offer' ? (isEn ? 'Ticket offer · ' : 'Ticket-Angebot · ') + role : (isEn ? 'Ticket request · ' : 'Ticket-Gesuch · ') + role;
+      }
+      return p.direction === 'offer' ? (isEn ? 'Offering as ' : 'Biete mich als ') + role + (isEn ? '' : ' an') : (isEn ? 'Looking for ' : 'Suche ') + role;
+    }
+
+    function openComposer() {
+      if (compModal) compModal.hidden = false;
+    }
+    function closeComposer() {
+      if (compModal) compModal.hidden = true;
+    }
+    function openMsg(post) {
+      if (!msgModal) return;
+      document.getElementById('bm-post-id').value = post.id;
+      document.getElementById('bm-target-label').textContent = badgeLabel(post) + ' · ' + post.displayName;
+      document.getElementById('bm-feedback').hidden = true;
+      msgModal.hidden = false;
+    }
+    function closeMsg() {
+      if (msgModal) msgModal.hidden = true;
+    }
+
+    function renderBoard() {
+      if (!bodyEl) return;
+      if (posts.length === 0) {
+        if (isUrgent) {
+          bodyEl.innerHTML =
+            '<div class="board-head"><div><h2 class="board-title">📌 ' + (isEn ? 'On the waitlist?' : 'Auf der Warteliste?') + '</h2>' +
+            '<p class="board-sub">' + (isEn ? 'No posts yet. Offer or request a ticket, or find someone to register with.' : 'Noch keine Einträge. Biete/suche ein Ticket oder finde jemanden zur gemeinsamen Anmeldung.') + '</p></div>' +
+            '<button type="button" class="btn btn-primary" id="board-open-composer-btn">+ ' + (isEn ? 'New post' : 'Eintrag erstellen') + '</button></div>';
+        } else {
+          bodyEl.innerHTML =
+            '<div class="board-inline-bar"><span>📌 <strong>' + (isEn ? 'Waitlist &amp; Tickets Board:' : 'Warteliste &amp; Tickets:') + '</strong> ' +
+            (isEn ? 'Need a ticket transfer or registration partner?' : 'Ticket abzugeben oder Anmeldepartner:in gesucht?') + '</span>' +
+            '<button type="button" class="btn" id="board-open-composer-btn">' + (isEn ? 'Open board' : 'Pinnwand öffnen') + '</button></div>';
+        }
+        var openBtn = document.getElementById('board-open-composer-btn');
+        if (openBtn) openBtn.addEventListener('click', openComposer);
+        return;
+      }
+
+      var tCount = 0, pCount = 0;
+      posts.forEach(function (p) { if (p.boardType === 'ticket') tCount++; else pCount++; });
+      var filtered = posts.filter(function (p) { return activeFilter === 'all' || p.boardType === activeFilter; });
+
+      var html = '<div class="board-head"><div><h2 class="board-title">📌 ' + (isEn ? 'Waitlist &amp; Tickets Board' : 'Warteliste &amp; Tickets') + '</h2>' +
+        '<p class="board-sub">' + (isEn ? 'Find a registration partner or take over an existing ticket.' : 'Finde jemanden zum gemeinsamen Anmelden oder übernimm ein Ticket.') + '</p></div>' +
+        '<button type="button" class="btn btn-primary" id="board-open-composer-btn">+ ' + (isEn ? 'New post' : 'Eintrag erstellen') + '</button></div>';
+
+      if (tCount > 0 && pCount > 0) {
+        html += '<div class="board-filters">' +
+          '<button type="button" class="board-pill" data-bfilter="all" aria-pressed="' + (activeFilter === 'all') + '">' + (isEn ? 'All' : 'Alle') + ' (' + posts.length + ')</button>' +
+          '<button type="button" class="board-pill" data-bfilter="ticket" aria-pressed="' + (activeFilter === 'ticket') + '">🎟️ Tickets (' + tCount + ')</button>' +
+          '<button type="button" class="board-pill" data-bfilter="pairup" aria-pressed="' + (activeFilter === 'pairup') + '">🤝 ' + (isEn ? 'Pair Up' : 'Partner') + ' (' + pCount + ')</button>' +
+          '</div>';
+      }
+
+      html += '<div class="board-list">' + filtered.map(function (p, i) {
+        var metaParts = [escHtml(p.displayName)];
+        if (p.price) metaParts.push(escHtml(p.price));
+        if (p.level) metaParts.push(escHtml(p.level));
+        var badgeCls = p.ticketKind === 'couple_part' ? 'board-badge board-badge-couple' : 'board-badge';
+        return '<div class="board-entry">' +
+          '<div class="board-entry-body">' +
+          '<span class="' + badgeCls + '">' + escHtml(badgeLabel(p)) + '</span>' +
+          '<div class="board-entry-meta">' + metaParts.join(' · ') + '</div>' +
+          (p.note ? '<p class="board-entry-note">' + escHtml(p.note) + '</p>' : '') +
+          '</div>' +
+          '<div class="board-entry-actions">' +
+          '<button type="button" class="btn" data-bmsg-idx="' + i + '">' + (isEn ? 'Message' : 'Nachricht') + '</button>' +
+          '<button type="button" class="board-btn-link" data-breport-id="' + escHtml(p.id) + '">' + (isEn ? 'Report' : 'Melden') + '</button>' +
+          '</div></div>';
+      }).join('') + '</div>';
+
+      html += '<p class="board-disclaimer">ℹ️ ' + (isEn
+        ? 'Community board only: pay directly &amp; verify name transfer with the organizer. Max. face value. No payment handling or liability.'
+        : 'Nur schwarzes Brett: Zahlung &amp; Namensänderung direkt mit dem Veranstalter klären. Max. Originalpreis. Keine Haftung.') + '</p>';
+
+      bodyEl.innerHTML = html;
+      var openBtn2 = document.getElementById('board-open-composer-btn');
+      if (openBtn2) openBtn2.addEventListener('click', openComposer);
+      bodyEl.querySelectorAll('[data-bfilter]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeFilter = btn.getAttribute('data-bfilter') || 'all';
+          renderBoard();
+        });
+      });
+      bodyEl.querySelectorAll('[data-bmsg-idx]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var idx = Number(btn.getAttribute('data-bmsg-idx'));
+          if (filtered[idx]) openMsg(filtered[idx]);
+        });
+      });
+      bodyEl.querySelectorAll('[data-breport-id]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var pid = btn.getAttribute('data-breport-id') || '';
+          if (!pid) return;
+          btn.textContent = isEn ? 'Reported' : 'Gemeldet';
+          btn.disabled = true;
+          fetch('/api/board-action', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'report', postId: pid, eventTitle: eventTitle, locale: locale })
+          }).catch(function () {});
+        });
+      });
+    }
+
+    function loadPosts() {
+      fetch('/api/board?eventId=' + encodeURIComponent(eventId), { headers: { Accept: 'application/json' } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          posts = (data && data.ok && Array.isArray(data.posts)) ? data.posts : [];
+          renderBoard();
+        })
+        .catch(function () {});
+    }
+
+    function setBanner(html, isErr) {
+      if (!hashBanner) return;
+      hashBanner.className = 'board-status-banner' + (isErr ? ' board-status-error' : '');
+      hashBanner.innerHTML = html;
+      hashBanner.hidden = false;
+    }
+
+    function handleHashActions() {
+      var hash = window.location.hash || '';
+      var confirmMatch = hash.match(/board-confirm=([^&]+)/);
+      if (confirmMatch) {
+        var tok = decodeURIComponent(confirmMatch[1]);
+        setBanner(isEn ? 'Confirming your post…' : 'Eintrag wird bestätigt…', false);
+        fetch('/api/board-action', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'confirm', token: tok, eventTitle: eventTitle, eventSlugPath: eventPath })
+        }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+          .then(function (res) {
+            if (res.ok && res.d && res.d.ok) {
+              setBanner(isEn ? '✅ Your post is now live! We sent you a personal link to close it anytime.' : '✅ Dein Eintrag ist jetzt live! Wir haben dir deinen persönlichen Link zum Schließen gemailt.', false);
+              if (history.replaceState) history.replaceState(null, '', window.location.pathname + '#board');
+              loadPosts();
+            } else {
+              setBanner(escHtml((res.d && res.d.error) || 'Could not confirm post.'), true);
+            }
+          }).catch(function () { setBanner(isEn ? 'Network error while confirming.' : 'Netzwerkfehler beim Bestätigen.', true); });
+        return;
+      }
+
+      var manageMatch = hash.match(/board-manage=([^&]+)/);
+      if (manageMatch) {
+        var mtok = decodeURIComponent(manageMatch[1]);
+        setBanner(
+          '<strong>' + (isEn ? 'Manage your board post' : 'Deinen Pinnwand-Eintrag verwalten') + '</strong>' +
+          '<div class="board-manage-actions">' +
+          '<button type="button" class="btn btn-primary" id="bm-mark-done">' + (isEn ? 'Mark as taken / done' : 'Als vergeben / erledigt markieren') + '</button>' +
+          '<button type="button" class="btn" id="bm-mark-remove">' + (isEn ? 'Remove post' : 'Eintrag entfernen') + '</button>' +
+          '</div>',
+          false
+        );
+        ['done', 'remove'].forEach(function (act) {
+          var b = document.getElementById(act === 'done' ? 'bm-mark-done' : 'bm-mark-remove');
+          if (!b) return;
+          b.addEventListener('click', function () {
+            fetch('/api/board-action', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: act, token: mtok })
+            }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+              .then(function (res) {
+                if (res.ok && res.d && res.d.ok) {
+                  setBanner(isEn ? '✅ Updated! Your post is no longer shown publicly.' : '✅ Aktualisiert! Dein Eintrag wird nicht mehr öffentlich angezeigt.', false);
+                  if (history.replaceState) history.replaceState(null, '', window.location.pathname + '#board');
+                  loadPosts();
+                } else {
+                  setBanner(escHtml((res.d && res.d.error) || 'Update failed.'), true);
+                }
+              }).catch(function () {});
+          });
+        });
+      }
+    }
+
+    var initOpenBtn = document.getElementById('board-open-composer-btn');
+    if (initOpenBtn) initOpenBtn.addEventListener('click', openComposer);
+    var compClose = document.getElementById('board-composer-close');
+    if (compClose) compClose.addEventListener('click', closeComposer);
+    var msgClose = document.getElementById('board-msg-close');
+    if (msgClose) msgClose.addEventListener('click', closeMsg);
+
+    if (compModal) compModal.querySelectorAll('[data-btype]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        activeType = btn.getAttribute('data-btype') || 'ticket';
+        compModal.querySelectorAll('[data-btype]').forEach(function (b) {
+          b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+        });
+        var isTicket = activeType === 'ticket';
+        document.getElementById('bf-ticket-kind-wrap').hidden = !isTicket;
+        document.getElementById('bf-price-wrap').hidden = !isTicket;
+        document.getElementById('bf-level-wrap').hidden = isTicket;
+      });
+    });
+
+    if (compForm) compForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var fb = document.getElementById('bf-feedback');
+      var submitBtn = document.getElementById('bf-submit');
+      submitBtn.disabled = true;
+      var payload = {
+        hp: compForm.hp.value,
+        eventId: eventId,
+        eventTitle: eventTitle,
+        eventSlugPath: eventPath,
+        eventEndDate: eventEnd,
+        boardType: activeType,
+        direction: compForm.direction.value,
+        ticketKind: activeType === 'ticket' ? compForm.ticketKind.value : '',
+        role: compForm.role.value,
+        price: activeType === 'ticket' ? compForm.price.value : '',
+        level: activeType === 'pairup' ? compForm.level.value : '',
+        note: compForm.note.value,
+        displayName: compForm.displayName.value,
+        email: compForm.email.value,
+        locale: locale
+      };
+      fetch('/api/board', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+        .then(function (res) {
+          submitBtn.disabled = false;
+          if (res.ok && res.d && res.d.ok) {
+            fb.className = 'board-status-banner';
+            fb.textContent = isEn
+              ? '✅ Check your inbox! Click the confirmation link to publish your post.'
+              : '✅ Schau in dein Postfach! Klicke den Bestätigungslink, um den Eintrag zu veröffentlichen.';
+            fb.hidden = false;
+            compForm.reset();
+          } else {
+            fb.className = 'board-status-banner board-status-error';
+            fb.textContent = (res.d && res.d.error) || 'Could not submit post.';
+            fb.hidden = false;
+          }
+        })
+        .catch(function () {
+          submitBtn.disabled = false;
+          fb.className = 'board-status-banner board-status-error';
+          fb.textContent = isEn ? 'Network error. Please try again.' : 'Netzwerkfehler. Bitte erneut versuchen.';
+          fb.hidden = false;
+        });
+    });
+
+    if (msgForm) msgForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var fb = document.getElementById('bm-feedback');
+      var submitBtn = document.getElementById('bm-submit');
+      submitBtn.disabled = true;
+      fetch('/api/board-action', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'message',
+          hp: msgForm.hp.value,
+          postId: msgForm.postId.value,
+          senderName: msgForm.senderName.value,
+          senderEmail: msgForm.senderEmail.value,
+          message: msgForm.message.value,
+          eventTitle: eventTitle,
+          locale: locale
+        })
+      }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+        .then(function (res) {
+          submitBtn.disabled = false;
+          if (res.ok && res.d && res.d.ok) {
+            fb.className = 'board-status-banner';
+            fb.textContent = isEn ? '✅ Message sent!' : '✅ Nachricht gesendet!';
+            fb.hidden = false;
+            msgForm.reset();
+          } else {
+            fb.className = 'board-status-banner board-status-error';
+            fb.textContent = (res.d && res.d.error) || 'Could not send message.';
+            fb.hidden = false;
+          }
+        })
+        .catch(function () {
+          submitBtn.disabled = false;
+          fb.className = 'board-status-banner board-status-error';
+          fb.textContent = isEn ? 'Network error. Please try again.' : 'Netzwerkfehler. Bitte erneut versuchen.';
+          fb.hidden = false;
+        });
+    });
+
+    handleHashActions();
+    loadPosts();
+  })();`;
+}

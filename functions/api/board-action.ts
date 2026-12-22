@@ -89,7 +89,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
   const resendKey = (context.env.RESEND_API_KEY || '').trim();
   const fromEmail = (context.env.NOTIFY_EMAIL_FROM || DEFAULT_NOTIFY_FROM).trim();
   const adminEmail = (context.env.NOTIFY_EMAIL_TO || '').trim();
-  const boardLinkSecret = (context.env.BOARD_LINK_SECRET || '').trim();
+  const boardLinkSecret = (context.env.APP_SECRET || context.env.BOARD_LINK_SECRET || '').trim();
 
   try {
     await ensureBoardTable(db);

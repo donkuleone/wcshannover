@@ -42,7 +42,9 @@ export interface D1Env {
   PRO_EDIT_GLOBAL_DAILY_LIMIT?: string;
   PRO_REMOVAL_EMAIL_DAILY_LIMIT?: string;
   PRO_REMOVAL_TOKEN_TTL_HOURS?: string;
-  /** Optionales Secret für deterministische HMAC-Verwaltungslinks in Pinnwand-Nachrichten-Mails. */
+  /** Allgemeines App-Secret für HMAC-Signaturen/deterministische Links (z. B. Pinnwand, künftig Abmelde-/Hero-Links). */
+  APP_SECRET?: string;
+  /** Legacy-Fallback für `APP_SECRET`. */
   BOARD_LINK_SECRET?: string;
   /** Optionale Rate-Limit-Overrides für die Pinnwand (/api/board, /api/board-action). */
   BOARD_CREATE_IP_DAILY_LIMIT?: string;

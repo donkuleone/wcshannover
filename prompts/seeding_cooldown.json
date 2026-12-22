@@ -4,5 +4,18 @@
     "no_scene_found": 90,
     "cluster_updated": 45
   },
-  "history": []
+  "history": [
+    {
+      "date": "2026-12-22",
+      "countryCode": "IE",
+      "countryName": "Irland",
+      "actionIds": [
+        "IE-SEED",
+        "IE-ORGS"
+      ],
+      "outcome": "seeded",
+      "addedEvents": 1,
+      "note": "Trinity Swing 2027 in Dundalk verifiziert & mit Party Pass (£109, inklParty=offen), Ticketpreisen, Hotel-Details und Registrierungslink angereichert. Lokale Dublin-Szene geprüft (DROP Studio Sackville Pl, WCS Irish Crew)."
+    }
+  ]
 }

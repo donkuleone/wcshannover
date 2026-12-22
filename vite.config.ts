@@ -476,11 +476,12 @@ function applyBrandHtmlTransform(): Plugin {
         /<meta property="og:site_name" content="[^"]*"\s*\/>/i,
         `<meta property="og:site_name" content="${escapeHtml(ACTIVE_BRAND.title)}" />`,
       );
+      next = next.replace(/<link rel="icon"[^>]*>\s*/gi, '');
+      next = next.replace(/<link rel="apple-touch-icon"[^>]*>\s*/gi, '');
       next = next.replace(
-        /<link rel="icon" type="image\/svg\+xml" href="[^"]*"\s*\/>/i,
-        `<link rel="icon" type="image/svg+xml" href="${escapeHtml(ACTIVE_BRAND.seo.faviconSvgDataUri)}" />`,
+        /<\/head>/i,
+        `    <link rel="icon" type="image/svg+xml" href="${escapeHtml(ACTIVE_BRAND.seo.faviconSvgDataUri)}" />\n</head>`,
       );
-      next = next.replace(/<link rel="apple-touch-icon"[^>]*>\s*/i, '');
 
       // Sugar Push Root-Tausch: EN auf /, DE auf /de/, x-default auf EN-Root
       const sugarPushRouteMap: Array<{ deOld: string; enOld: string; deNew: string; enNew: string }> = [
@@ -765,6 +766,9 @@ function copyBrandAssets(): Plugin {
           'google0206b896824065dd.html',
           '5b2b3a9b0ef1213d5ae195af2c9dbd3d.txt',
           'logo-hannover.jpg',
+          'favicon-32x32.png',
+          'favicon-64x64.png',
+          'apple-touch-icon.png',
         ];
         for (const f of hannoverOnlyFiles) {
           const p = path.join(OUT_DIR, f);

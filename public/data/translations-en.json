@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-22T19:48:18.949Z",
-  "count": 534,
+  "generatedAt": "2026-12-22T19:54:12.441Z",
+  "count": 537,
   "translations": {
     "at-social-linz-dancingworld-20270130": {
       "beschreibung": "Open West Coast Swing social evening at Tanzschule Dancing World in Linz-Urfahr for all levels. Enjoy social dancing and practice to current WCS music on the spacious dance floor with a well-maintained bar area and seating – drop-ins are warmly welcome. The venue in Linz-Urfahr is easily reachable by public transit via tram/bus towards Dornach as well as by car.",
@@ -2102,6 +2102,10 @@
       "beschreibung": "Valentine's dance party by Dansstudio Sicora in Joure, Friesland, featuring a dedicated room for West Coast Swing, Solo Dance/Modern Line, and Latin, while Salsa, Bachata, and Kizomba run in the second room. Following a short introductory workshop by SalseroMboka, the party starts around 21:00 and goes until 01:00. Party- en Zalencentrum ’t Haske is easily accessible between the A6 and A7, with free parking right at the door.",
       "preis": "€10 until 12 Feb 2027, €12.50 thereafter"
     },
+    "nl-social-joure-sicora-20270410": {
+      "beschreibung": "Spring edition of the two-room dance party Dance 2 Delight by Dansstudio Sicora and Salsero Mboka in Joure, Friesland. Room 1 is dedicated to West Coast Swing as well as solo dance and modern line dance, Room 2 to Salsa, Bachata, and Kizomba. Partycentrum 't Haske is located right between the A6 and A7, with free parking right outside.",
+      "preis": "See organizer website"
+    },
     "nl-social-leeuwarden-sicora-20261227": {
       "beschreibung": "Relaxed Sunday afternoon matinee by Dansstudio Sicora in Leeuwarden focused on West Coast Swing, solo dance, and modern line. Three hours of casual social dancing between the holidays at the K&B Business Center, open to guests and members alike with no partner required.",
       "preis": "5 € (3.50 € for members)"
@@ -2129,6 +2133,14 @@
     "nl-social-utrecht-dwa-20270320": {
       "beschreibung": "Open West Coast Swing social hosted by the Dutch Westie Academy at the De Musketon cultural and community center in Utrecht-Lunetten. Three hours of social dancing in a central Dutch location for local dancers and traveling Westies from across the Randstad. Open to all dance levels; no fixed dance partner required.",
       "preis": "See organizer website"
+    },
+    "nl-social-valkenburg-shivashakti-20270124": {
+      "beschreibung": "Open West Coast Swing social dance party in Valkenburg, South Limburg, concluding the beginner weekend with Claire and Leysan from Eindhoven. Three hours of social dancing for dancers with WCS experience at Kloosterkerk, including water, tea, and snacks (alcohol-free). A six-minute walk from Valkenburg train station; parking available across the street.",
+      "preis": "€15.80"
+    },
+    "nl-social-valkenburg-shivashakti-20270523": {
+      "beschreibung": "May edition of the open West Coast Swing social dance party by Shiva-Shakti Dance at Kloosterkerk Valkenburg near Maastricht. Starting at 19:00, the team featuring Claire and Leysan from Eindhoven invites experienced Westies to three hours of social dancing, including water, tea, and snacks. A six-minute walk from Valkenburg train station; parking available across the street.",
+      "preis": "€15.80"
     },
     "nl-social-veghel-vandeburgt-20270108": {
       "beschreibung": "Open Friday evening WCS social at Dans & Zalencentrum Van de Burgt in Veghel (North Brabant) between Eindhoven and 's-Hertogenbosch. Three hours of relaxed social dancing to kick off the weekend for all levels with no advance registration; tickets are available directly at the door on site.",

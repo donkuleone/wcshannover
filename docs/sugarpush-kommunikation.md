@@ -27,6 +27,23 @@
 
 ---
 
+## Strategischer Rollout-Plan: Systematisch erste Nutzer:innen gewinnen *(konsolidiert am 22.12.2026)*
+
+> **Wichtiger Grundsatz (SEO vs. Distribution):** **Breite Werbung** erst starten, wenn Produkt & Google-Indexierung sitzen. **Mit dem ersten Piloten, einzelnen 1:1-Gesprächen und ersten Backlinks aber *nicht* auf Google warten** – eine junge Domain (`sugarpush.dance`, aktuell ~3 indexierte Seiten) gewinnt gerade durch echte Besuche, geteilte Links und lokale Verlinkungen schneller Vertrauen in der Suche (Henne-Ei-Problem).
+
+* **Zwei klare Einstiegstore (getrennt kommunizieren):**
+  * **Für Tänzer:innen:** **Kalender, Karte & Filter** *(sofortiger Nutzen ab Tag 1, auch ohne Pinnwand-Einträge)*.
+  * **Für Veranstalter:** **Pinnwand gegen Wartelisten- & Ticket-DMs** *(konkrete Entlastung, null Lock-in)*.
+
+| Stufe | Fokus & Timing | Konkrete Maßnahmen | Messpunkt / Erfolg |
+| :--- | :--- | :--- | :--- |
+| **1. Pilot statt Breite** | *Kann sofort starten* | **1 vertrauten Veranstalter** / 1 Event (ideal mit Follower-Warteliste oder paarweiser Anmeldung) um einen 2-wöchigen Test bitten (Deep-Link `#board` in Wartelisten-Mail / FAQ). Vorab kurzer Check: versteht man `#board` in 3 Sekunden? | Echte Einträge, ehrliches Feedback, erster echter Backlink. |
+| **2. Verlinkbare Kurz-Erklärer** | *Parallel / danach (kein Algorithmus-Druck)* | **Mehrere kurze Einzelvideos (45–90 s, 1 Thema = 1 Problem = 1 Link)** statt eines langen Gesamt-Videos. **YouTube (`@sugarpushdance`)** zum Rausschicken (DM, Mail, FB/WA) + **Cloudflare R2** zum Einbetten auf der Website. **Veranstalter-Video #7 (DE/EN) ist bereits fertig** ([`docs/video-skripte.md`](./video-skripte.md)); sinnvoll ergänzen: (a) *Events finden & planen* (~60 s) und (b) *Warteliste & Tickets* (~45–60 s). | Spart Erklärtext in jeder DM & Mail; organischer YouTube-Beifang als Bonus. |
+| **3. Dosierte Distribution & Backlinks** | *Nach Pilot-Feedback* | **Kein Spam in FB-/WA-Gruppen**, sondern kontextbezogene Antworten (Vorlagen §2d) mit direktem `#board`-Link. Parallel kleiner **Backlink-Outreach** an lokale WCS-Communities ([`docs/seo-offensive-v3.md`](./seo-offensive-v3.md) §6.2). Optional später: regelmäßiger Wochen-Impuls (*Donnerstags-Ticker*). | Wiederkehrender Referral-Traffic & beschleunigte Google-Indexierung. |
+| **4. Breite Werbung & SEO-Feinschliff** | *Sobald Indizierung & Pilot sitzen* | GSC auswerten & offenen **SEO-Quickcheck** aus [`docs/backlog.md`](./backlog.md) abarbeiten (Stadtseiten, interne Verlinkung, Split-Indexing-Prüfung). Erst danach breiteres Outreach an größere/internationale Events – mit dem Pilot als Referenz. | Wachsende organische Klicks & aktive Nutzung ohne Dauer-Werbung. |
+
+---
+
 ## Stufe 1 – Stiller Soft-Launch („Friends & Hannover“)
 
 **Gate:** Phase 0 erledigt (Detailseiten-Bugs wie London behoben, Tab-Verhalten sauber, „Über uns“ live, stabile Event-Daten für Norddeutschland/DE, saubere OG-Vorschauen).
@@ -47,7 +64,7 @@
 
 ## Stufe 2 – Multiplikatoren & Problemlöser-Launch („Nützlichkeits-Welle“)
 
-**Gate:** Kern-MVP aus Phase 1 live (Ticketbörse + Smart-Upload + Wartelisten-Pinnwand + Ticket-Alarm), erste 3–5 echte Einträge vorhanden (kein leeres Regal!), stabile Google-Indexierung von `sugarpush.dance` sowie sichtbar auf der Webseite verankertes Leitbild (Werbefreiheit, Lock-in-Freiheit, nicht-kommerzieller Charakter & transparentes Finanzierungskonzept) als Vertrauensbasis für Multiplikatoren.
+**Gate:** *Für 1 ersten Pilot-Veranstalter:* Pinnwand-MVP live + kurzer 3-Sekunden-Verständlichkeitscheck auf `#board` (**kein** Warten auf Google-Indexierung nötig). *Für die breite Multiplikatoren-Welle (10–20+ Veranstalter):* Pilot-Feedback eingearbeitet, erste echte Einträge vorhanden (kein leeres Regal!), anziehende Google-Indexierung von `sugarpush.dance` sowie sichtbar auf der Webseite verankertes Leitbild (Werbefreiheit, Lock-in-Freiheit, nicht-kommerzieller Charakter & transparentes Finanzierungskonzept).
 
 ### 2a. Persönliche Nachricht an Event-Veranstalter & Trainer (Deutsch – DACH)
 

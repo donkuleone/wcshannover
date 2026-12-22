@@ -57,7 +57,7 @@ const ORGANIZER_ITEMS_DE: readonly Item[] = [
   },
   {
     title: 'Weniger Aufwand bei Wartelisten',
-    text: 'Teilt einfach den Direktlink zu eurem Event – Teilnehmende koordinieren sich sachlich selbst.',
+    text: 'Events werden meist automatisch von eurer Website erkannt – ihr könnt sie aber auch selbst anlegen oder Daten jederzeit anpassen. Danach einfach den Direktlink teilen, und Teilnehmende koordinieren sich sachlich selbst.',
   },
   {
     title: 'Kostenlos & ohne Haken',
@@ -76,7 +76,7 @@ const ORGANIZER_ITEMS_EN: readonly Item[] = [
   },
   {
     title: 'Less waitlist overhead',
-    text: 'Just share your direct event link – attendees coordinate pairing and transfers neutrally themselves.',
+    text: 'Events are usually picked up automatically from your website – and you can always add them yourself or edit the details anytime. Then just share the direct link so attendees can coordinate neutrally.',
   },
   {
     title: 'Free & with no catch',

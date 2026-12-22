@@ -7,6 +7,8 @@ import {
   ENSURE_BOARD_POSTS_TABLE_SQL,
 } from '../../../src/lib/board.ts';
 import { getCorsHeaders } from '../../../src/lib/d1.ts';
+import { buildEventSlug } from '../../../src/lib/seo.ts';
+import type { EventCategory } from '../../../src/lib/types.ts';
 import {
   jsonResponse,
   missingDbResponse,
@@ -52,6 +54,12 @@ interface AdminBoardRow {
   last_reported_at: string | null;
   created_at: string;
   updated_at: string;
+  event_title?: string | null;
+  event_datum?: string | null;
+  event_region?: string | null;
+  event_region_label?: string | null;
+  event_kategorie?: string | null;
+  event_url?: string | null;
 }
 
 export async function onRequestGet(context: PagesFunctionContext): Promise<Response> {
@@ -66,18 +74,43 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
     await ensureBoardTable(db);
     const res = await db
       .prepare(
-        `SELECT id, event_id, board_type, direction, ticket_kind, role, level, price, note,
-                display_name, email, locale, status, event_end_date,
-                report_count, last_report_reason, last_reported_at, created_at, updated_at
-         FROM board_posts
-         ORDER BY CASE WHEN report_count > 0 AND status = 'active' THEN 0 ELSE 1 END,
-                  report_count DESC,
-                  updated_at DESC
+        `SELECT b.id, b.event_id, b.board_type, b.direction, b.ticket_kind, b.role, b.level, b.price, b.note,
+                b.display_name, b.email, b.locale, b.status, b.event_end_date,
+                b.report_count, b.last_report_reason, b.last_reported_at, b.created_at, b.updated_at,
+                e.titel AS event_title,
+                e.datum AS event_datum,
+                e.region AS event_region,
+                e.region_label AS event_region_label,
+                e.kategorie AS event_kategorie
+         FROM board_posts b
+         LEFT JOIN events e ON e.id = b.event_id
+         ORDER BY CASE WHEN b.report_count > 0 AND b.status = 'active' THEN 0 ELSE 1 END,
+                  b.report_count DESC,
+                  b.updated_at DESC
          LIMIT 200;`,
       )
       .all<AdminBoardRow>();
 
-    const posts = res.results ?? [];
+    const posts = (res.results ?? []).map((p) => {
+      let eventUrl: string | null = null;
+      if (p.event_title) {
+        const slug = buildEventSlug({
+          id: p.event_id,
+          datum: String(p.event_datum || ''),
+          titel: String(p.event_title),
+          region: String(p.event_region || ''),
+          regionLabel: String(p.event_region_label || ''),
+          kategorie: (p.event_kategorie as EventCategory) || 'party',
+        });
+        if (slug) {
+          eventUrl = `https://sugarpush.dance/events/${slug}/#board`;
+        }
+      }
+      return {
+        ...p,
+        event_url: eventUrl,
+      };
+    });
     const counts = {
       total: posts.length,
       active: posts.filter((p) => p.status === 'active').length,

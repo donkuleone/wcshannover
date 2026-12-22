@@ -22,6 +22,8 @@ interface AdminBoardPost {
   last_reported_at: string | null;
   created_at: string;
   updated_at: string;
+  event_title?: string | null;
+  event_url?: string | null;
 }
 
 interface AdminBoardPayload {
@@ -228,7 +230,20 @@ export function AdminBoard({ fetchJson, onFeedback }: AdminBoardProps) {
                     <strong>{post.display_name}</strong> ({post.email})
                     {post.price ? ` · ${post.price}` : ''}
                     {post.level ? ` · ${post.level}` : ''}
-                    {` · Event: ${post.event_id}`}
+                    {' · '}
+                    {post.event_url ? (
+                      <a
+                        href={post.event_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title={post.event_id}
+                        class="font-semibold text-teal-700 dark:text-teal-300 hover:underline"
+                      >
+                        {post.event_title || post.event_id} ↗
+                      </a>
+                    ) : (
+                      <span title={post.event_id}>{post.event_title || `Event: ${post.event_id}`}</span>
+                    )}
                   </div>
                   {post.note && <p class="text-wcsNavy-600 dark:text-slate-300">{post.note}</p>}
                 </div>

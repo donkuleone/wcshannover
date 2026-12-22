@@ -441,12 +441,12 @@ export function AboutPage() {
             </div>
             <div class="rounded-xl bg-wcsNavy-50/90 dark:bg-wcsNavy-800/80 border border-wcsPink-200/80 dark:border-wcsPink-800/60 p-3.5 space-y-1">
               <div class="text-xs font-bold uppercase tracking-wider text-wcsPink-700 dark:text-wcsPink-300">
-                {isDe ? 'EU-weit etabliert · ~25–35 €/Mo.' : 'Full EU scale · ~€25–35/mo'}
+                {isDe ? 'EU- bis weltweit · ~25–90 €/Mo.' : 'EU to worldwide · ~€25–90/mo'}
               </div>
               <p class="text-xs text-wcsNavy-600 dark:text-slate-300 leading-relaxed">
                 {isDe
-                  ? 'Selbst wenn die gesamte aktive Szene regelmäßig Termine, Alarme und Tickets nutzt.'
-                  : 'Even if the active European scene regularly uses events, alerts, and transfers.'}
+                  ? 'Selbst wenn die aktive internationale Szene regelmäßig Events, Alarme und Tickets nutzt – vor allem getrieben vom E-Mail-Volumen.'
+                  : 'Even if the active international scene regularly uses events, alerts, and transfers – mainly driven by email volume.'}
               </p>
             </div>
           </div>

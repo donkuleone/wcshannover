@@ -5,7 +5,7 @@ import { BpmModal } from '../components/BpmModal';
 import { ContactModal } from '../components/ContactModal.tsx';
 import { SubmitEventModal } from '../components/SubmitEventModal';
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
-import { getCurrentLocale, getLocalizedRoute } from '../lib/i18n.ts';
+import { getCurrentLocale } from '../lib/i18n.ts';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 
 interface Item {
@@ -166,7 +166,11 @@ export function AboutPage() {
   const dancersItems = isDe ? DANCERS_ITEMS_DE : DANCERS_ITEMS_EN;
   const organizerItems = isDe ? ORGANIZER_ITEMS_DE : ORGANIZER_ITEMS_EN;
   const principles = isDe ? PRINCIPLES_DE : PRINCIPLES_EN;
-  const submitHref = getLocalizedRoute('melden', locale);
+
+  const openSubmitModal = (position: 'Hero' | 'Footer') => {
+    setSubmitModalOpen(true);
+    trackUmamiEvent('About: Änderung melden öffnen', { locale, position });
+  };
 
   return (
     <div class="min-h-screen flex flex-col bg-wcsNavy-100 text-wcsNavy-800 dark:bg-wcsNavy-900 dark:text-slate-100">
@@ -242,13 +246,13 @@ export function AboutPage() {
               </svg>
               {isDe ? 'Event-Team? Direkt schreiben' : 'Event organizer? Get in touch'}
             </button>
-            <a
-              href={submitHref}
-              onClick={() => trackUmamiEvent('About: Änderung melden', { locale })}
-              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-700 text-wcsNavy-800 dark:text-slate-100 border border-wcsNavy-200 dark:border-slate-700 transition-colors"
+            <button
+              type="button"
+              onClick={() => openSubmitModal('Hero')}
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-700 text-wcsNavy-800 dark:text-slate-100 border border-wcsNavy-200 dark:border-slate-700 transition-colors cursor-pointer"
             >
               {isDe ? 'Änderung / Event melden' : 'Report update or event'}
-            </a>
+            </button>
           </div>
         </section>
 
@@ -459,13 +463,13 @@ export function AboutPage() {
               </svg>
               {isDe ? 'Kontaktformular öffnen' : 'Open contact form'}
             </button>
-            <a
-              href={submitHref}
-              onClick={() => trackUmamiEvent('About: Änderung melden', { locale, position: 'Footer' })}
-              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-700 text-wcsNavy-800 dark:text-slate-100 border border-wcsNavy-200 dark:border-slate-700 transition-colors"
+            <button
+              type="button"
+              onClick={() => openSubmitModal('Footer')}
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-700 text-wcsNavy-800 dark:text-slate-100 border border-wcsNavy-200 dark:border-slate-700 transition-colors cursor-pointer"
             >
               {isDe ? 'Änderung / Event melden' : 'Report update or event'}
-            </a>
+            </button>
           </div>
         </section>
       </main>

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-22T20:03:41.521Z",
+  "updatedAt": "2026-12-22T20:15:02.242Z",
   "snapshots": [
     {
       "date": "2026-12-14",
@@ -1159,8 +1159,8 @@
       "totals": {
         "total": 713,
         "socials": 401,
-        "openWorkshopParties": 11,
-        "socialsTotal": 412,
+        "openWorkshopParties": 12,
+        "socialsTotal": 413,
         "kurse": 102,
         "workshops": 26,
         "festivals": 17,
@@ -1179,9 +1179,9 @@
       "coverage": {
         "countries": 32,
         "cities": 237,
-        "euWithSocials": 22,
-        "euNoSocials": 1,
-        "euLowSocials": 3,
+        "euWithSocials": 23,
+        "euNoSocials": 0,
+        "euLowSocials": 4,
         "euMissing": 6
       },
       "quality": {
@@ -1254,7 +1254,7 @@
         ],
         "IE": [
           1,
-          0
+          1
         ],
         "IS": [
           1,

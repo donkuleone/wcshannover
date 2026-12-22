@@ -16,7 +16,15 @@ interface Item {
 const DANCERS_ITEMS_DE: readonly Item[] = [
   {
     title: 'Alle Termine an einem Ort',
-    text: 'Lokale Socials, Workshops & WSDC-Events übersichtlich entdecken und planen – ohne Konto.',
+    text: 'Lokale Socials, Workshops & WSDC-Events übersichtlich entdecken und filtern – ohne Konto.',
+  },
+  {
+    title: 'Merklisten & Kalender',
+    text: 'Favoriten ohne Konto speichern und per Link teilen, Monatsraster nutzen oder Termine per ICS-Export und Live-Abo direkt in deinen Kalender übernehmen.',
+  },
+  {
+    title: 'Jahresplanung & Konfliktcheck',
+    text: 'Die Jahres-Timeline zeigt dir deine Event-Saison am Stück und markiert Wochenend-Überschneidungen sofort, bevor du buchst.',
   },
   {
     title: 'Wartelisten gemeinsam lösen',
@@ -35,7 +43,15 @@ const DANCERS_ITEMS_DE: readonly Item[] = [
 const DANCERS_ITEMS_EN: readonly Item[] = [
   {
     title: 'Every event in one place',
-    text: 'Discover and plan local socials, workshops & WSDC events cleanly – with no account required.',
+    text: 'Discover and filter local socials, workshops & WSDC events cleanly – with no account required.',
+  },
+  {
+    title: 'Watchlists & calendar sync',
+    text: 'Save and share favorites via link with no account, browse the month grid, or add dates via ICS export and live calendar subscription.',
+  },
+  {
+    title: 'Year planning & conflict check',
+    text: 'The year timeline lays out your whole event season and highlights weekend overlaps immediately before you book.',
   },
   {
     title: 'Solve waitlists together',
@@ -317,6 +333,16 @@ export function AboutPage() {
                   </li>
                 ))}
               </ul>
+              <div class="pt-2 border-t border-wcsNavy-200/70 dark:border-slate-700/70">
+                <a
+                  href={getLocalizedRoute('planer', locale)}
+                  class="inline-flex items-center gap-1.5 text-sm font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
+                >
+                  {isDe
+                    ? 'Event-Planer, Merkliste & Jahres-Timeline →'
+                    : 'Event Planner, watchlist & year timeline →'}
+                </a>
+              </div>
             </div>
 
             {/* Für Veranstalter:innen */}

@@ -290,7 +290,7 @@ export function AboutPage() {
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
             {/* Für Tänzer:innen */}
-            <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700/80 p-6 space-y-5 shadow-sm">
+            <div class="flex flex-col gap-5 rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700/80 p-6 shadow-sm">
               <div class="flex items-center gap-3 pb-4 border-b border-wcsNavy-200/80 dark:border-slate-700/80">
                 <div class="w-10 h-10 rounded-xl bg-wcsPink-50 dark:bg-wcsPink-900/40 border border-wcsPink-200 dark:border-wcsPink-800 text-wcsPink-600 dark:text-wcsPink-400 flex items-center justify-center shrink-0">
                   <svg
@@ -333,7 +333,7 @@ export function AboutPage() {
                   </li>
                 ))}
               </ul>
-              <div class="pt-2 border-t border-wcsNavy-200/70 dark:border-slate-700/70">
+              <div class="mt-auto pt-2 border-t border-wcsNavy-200/70 dark:border-slate-700/70">
                 <a
                   href={getLocalizedRoute('planer', locale)}
                   class="inline-flex items-center gap-1.5 text-sm font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
@@ -346,7 +346,7 @@ export function AboutPage() {
             </div>
 
             {/* Für Veranstalter:innen */}
-            <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700/80 p-6 space-y-5 shadow-sm">
+            <div class="flex flex-col gap-5 rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700/80 p-6 shadow-sm">
               <div class="flex items-center gap-3 pb-4 border-b border-wcsNavy-200/80 dark:border-slate-700/80">
                 <div class="w-10 h-10 rounded-xl bg-wcsPink-50 dark:bg-wcsPink-900/40 border border-wcsPink-200 dark:border-wcsPink-800 text-wcsPink-600 dark:text-wcsPink-400 flex items-center justify-center shrink-0">
                   <svg
@@ -387,7 +387,7 @@ export function AboutPage() {
                   </li>
                 ))}
               </ul>
-              <div class="pt-2 border-t border-wcsNavy-200/70 dark:border-slate-700/70">
+              <div class="mt-auto pt-2 border-t border-wcsNavy-200/70 dark:border-slate-700/70">
                 <a
                   href={getLocalizedRoute('forOrganizers', locale)}
                   class="inline-flex items-center gap-1.5 text-sm font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"

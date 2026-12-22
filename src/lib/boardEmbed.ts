@@ -137,18 +137,27 @@ export const BOARD_INLINE_CSS = `
 }
 .board-entry-actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 0.4rem;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  flex-shrink: 0;
 }
 .board-btn-link {
   background: none;
   border: none;
-  padding: 0.2rem 0.35rem;
+  padding: 0.2rem 0;
+  min-width: 4.6rem;
+  text-align: right;
   font-size: 0.74rem;
   color: var(--muted);
   text-decoration: underline;
   cursor: pointer;
+}
+.board-btn-link:disabled {
+  text-decoration: none;
+  opacity: 0.65;
+  cursor: default;
 }
 .board-disclaimer {
   margin: 0.85rem 0 0;

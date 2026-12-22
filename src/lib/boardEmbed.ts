@@ -404,6 +404,7 @@ export function renderBoardSectionHtml(params: {
       <button type="button" class="btn" id="board-report-close" aria-label="Close">×</button>
     </div>
     <form id="board-report-form">
+      <input type="text" name="hp" class="board-hp" tabindex="-1" autocomplete="off" />
       <input type="hidden" name="postId" id="br-post-id" />
       <div class="board-field">
         <label for="br-category">${isEn ? 'Reason' : 'Grund'}</label>
@@ -731,6 +732,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           action: 'report',
+          hp: repForm.hp.value,
           postId: repForm.postId.value,
           reason: reason,
           eventTitle: eventTitle,

@@ -250,32 +250,49 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
     }
 
     if (action === 'report') {
+      if (String(body.hp ?? '').trim().length > 0) {
+        return jsonResponse({ ok: true, reported: true }, 200, corsHeaders, 'no-store');
+      }
       const postId = String(body.postId || '').trim();
       const reason = String(body.reason || '').trim().slice(0, 300);
       if (!/^bp_[0-9a-f]{16}$/.test(postId)) {
         return jsonResponse({ ok: false, error: 'Invalid post ID.' }, 400, corsHeaders, 'no-store');
       }
+
+      const existing = await db
+        .prepare("SELECT report_count FROM board_posts WHERE id = ? AND status = 'active' LIMIT 1;")
+        .bind(postId)
+        .first<{ report_count: number }>();
+      if (!existing) {
+        return jsonResponse({ ok: false, error: 'Post not found or no longer active.' }, 404, corsHeaders, 'no-store');
+      }
+
+      const newCount = Number(existing.report_count || 0) + 1;
       await db
         .prepare(
           `UPDATE board_posts
-           SET report_count = report_count + 1,
+           SET report_count = ?,
                last_report_reason = ?,
                last_reported_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now'),
                updated_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now')
            WHERE id = ?;`,
         )
-        .bind(reason, postId)
+        .bind(newCount, reason, postId)
         .run();
 
-      if (resendKey && adminEmail) {
+      // Mail-Deckel gegen Postfach-Spam: nur bei der 1. und 5. Meldung mailen
+      if (resendKey && adminEmail && (newCount === 1 || newCount === 5)) {
         const eventTitle = String(body.eventTitle || '').trim().slice(0, 140);
         await sendResendEmail({
           apiKey: resendKey,
           from: fromEmail,
           to: adminEmail,
-          subject: `[Sugar Push Pinnwand] Meldung zu Eintrag ${postId}`,
+          subject:
+            newCount === 1
+              ? `[Sugar Push Pinnwand] Meldung zu Eintrag ${postId}`
+              : `[Sugar Push Pinnwand] ${newCount}× gemeldet: Eintrag ${postId}`,
           text: [
-            `Ein Pinnwand-Eintrag wurde gemeldet:`,
+            `Ein Pinnwand-Eintrag wurde gemeldet (Meldung #${newCount}):`,
             `Eintrag-ID: ${postId}`,
             ...(eventTitle ? [`Event: ${eventTitle}`] : []),
             `Grund: ${reason || '(kein Grund angegeben)'}`,

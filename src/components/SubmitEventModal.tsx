@@ -1171,6 +1171,48 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
           </div>
         )}
 
+        {(mode === 'choose' || mode === 'change') && (
+          <div
+            role="tablist"
+            aria-label={locale === 'en' ? 'Choose action' : 'Aktion wählen'}
+            class="grid grid-cols-2 p-1 mb-3 rounded-2xl bg-wcsNavy-100/80 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'choose'}
+              data-submit-tab="new"
+              onClick={() => selectMode('choose')}
+              class={`py-2 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-colors cursor-pointer ${
+                mode === 'choose'
+                  ? 'bg-wcsPink-600 text-white shadow-sm'
+                  : 'text-wcsNavy-600 dark:text-slate-300 hover:text-wcsNavy-900 dark:hover:text-white'
+              }`}
+            >
+              {locale === 'en' ? '＋ Submit new' : '＋ Neu melden'}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'change'}
+              data-submit-mode="change"
+              data-submit-tab="change"
+              onClick={() => {
+                setChangeEventId('');
+                setChangeEventUrl('');
+                selectMode('change');
+              }}
+              class={`py-2 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-colors cursor-pointer ${
+                mode === 'change'
+                  ? 'bg-wcsPink-600 text-white shadow-sm'
+                  : 'text-wcsNavy-600 dark:text-slate-300 hover:text-wcsNavy-900 dark:hover:text-white'
+              }`}
+            >
+              {locale === 'en' ? '✏️ Report change' : '✏️ Ändern'}
+            </button>
+          </div>
+        )}
+
         {mode === 'choose' && (
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <button
@@ -1215,37 +1257,6 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
                 </p>
               </button>
             ))}
-            <button
-              type="button"
-              data-submit-mode="change"
-              onClick={() => {
-                setChangeEventId('');
-                setChangeEventUrl('');
-                selectMode('change');
-              }}
-              class="sm:col-span-2 text-left p-4 rounded-2xl border border-sky-300/80 dark:border-sky-700/60 bg-sky-50/70 dark:bg-sky-950/30 hover:border-sky-500 dark:hover:border-sky-400 transition-colors cursor-pointer flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
-            >
-              <div class="flex flex-col gap-1">
-                <span class="text-base font-extrabold text-wcsNavy-900 dark:text-white">
-                  {locale === 'en'
-                    ? '✏️ Update an existing event'
-                    : '✏️ Vorhandene Veranstaltung ändern'}
-                </span>
-                <span class="text-[11px] font-semibold text-sky-700 dark:text-sky-300">
-                  {locale === 'en'
-                    ? 'Correction · Cancellation · New time or price'
-                    : 'Korrektur · Absage · Neue Uhrzeit oder Preis'}
-                </span>
-                <p class="text-xs text-wcsNavy-600 dark:text-slate-300 leading-snug">
-                  {locale === 'en'
-                    ? 'Find an existing event and edit only the fields that changed – prefilled with current details.'
-                    : 'Suche ein bestehendes Event und ändere direkt die betroffenen Felder – fertig vorausgefüllt.'}
-                </p>
-              </div>
-              <span aria-hidden="true" class="hidden sm:inline-block text-lg font-bold text-sky-700 dark:text-sky-300 pl-2">
-                →
-              </span>
-            </button>
           </div>
         )}
 

@@ -579,7 +579,8 @@ function applyBrandHtmlTransform(): Plugin {
                 '@type': 'WebSite',
                 '@id': `${sugarPushHomeUrl}#website`,
                 url: sugarPushHomeUrl,
-                name: ACTIVE_BRAND.title,
+                name: 'sugarpush.dance',
+                alternateName: ['SugarPush', 'Sugar Push'],
                 inLanguage: isEn ? 'en-GB' : 'de-DE',
                 potentialAction: {
                   '@type': 'SearchAction',
@@ -593,9 +594,10 @@ function applyBrandHtmlTransform(): Plugin {
               {
                 '@type': 'Organization',
                 '@id': 'https://sugarpush.dance/#organization',
-                name: ACTIVE_BRAND.title,
+                name: 'sugarpush.dance',
+                alternateName: ['SugarPush', 'Sugar Push'],
                 url: 'https://sugarpush.dance/',
-                logo: ACTIVE_BRAND.seo.defaultOgImage,
+                logo: 'https://sugarpush.dance/logo-512.png',
                 image: ACTIVE_BRAND.seo.defaultOgImage,
                 description: desc,
                 sameAs: ['https://www.wcs-hannover.de/'],

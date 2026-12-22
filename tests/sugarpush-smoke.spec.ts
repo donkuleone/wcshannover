@@ -13,7 +13,7 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
 
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('html')).toHaveAttribute('data-brand', 'sugarpush');
-    await expect(page).toHaveTitle(/Sugar Push/);
+    await expect(page).toHaveTitle(/sugarpush\.dance/);
     await expect(page.locator('[data-brand-logo="sugarpush"]').first()).toBeVisible();
     await expect(page.locator('h1')).toContainText('International WCS');
     await expect(page.locator('header')).toContainText(

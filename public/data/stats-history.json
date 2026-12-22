@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-22T20:01:45.415Z",
+  "updatedAt": "2026-12-22T20:03:41.521Z",
   "snapshots": [
     {
       "date": "2026-12-14",
@@ -1157,36 +1157,36 @@
     {
       "date": "2026-12-22",
       "totals": {
-        "total": 656,
-        "socials": 344,
+        "total": 713,
+        "socials": 401,
         "openWorkshopParties": 11,
-        "socialsTotal": 355,
+        "socialsTotal": 412,
         "kurse": 102,
         "workshops": 26,
         "festivals": 17,
         "sonstiges": 2,
         "proEvents": 35,
         "wsdcEvents": 165,
-        "recurring": 165
+        "recurring": 173
       },
       "scopes": {
         "regionalHannover": 157,
-        "overregionalDe": 70,
-        "dach": 331,
-        "europe": 567,
+        "overregionalDe": 69,
+        "dach": 359,
+        "europe": 624,
         "globalNonEurope": 89
       },
       "coverage": {
-        "countries": 31,
-        "cities": 227,
-        "euWithSocials": 21,
+        "countries": 32,
+        "cities": 237,
+        "euWithSocials": 22,
         "euNoSocials": 1,
-        "euLowSocials": 2,
+        "euLowSocials": 3,
         "euMissing": 6
       },
       "quality": {
-        "missingCoords": 128,
-        "cityFallbackCoords": 85,
+        "missingCoords": 186,
+        "cityFallbackCoords": 84,
         "missingDescription": 0,
         "missingLinks": 0,
         "manualStatus": 2
@@ -1225,8 +1225,8 @@
           4
         ],
         "DE": [
-          247,
-          95
+          275,
+          123
         ],
         "DK": [
           3,
@@ -1237,8 +1237,8 @@
           13
         ],
         "FI": [
-          6,
-          3
+          15,
+          12
         ],
         "FR": [
           41,
@@ -1255,6 +1255,10 @@
         "IE": [
           1,
           0
+        ],
+        "IS": [
+          1,
+          1
         ],
         "IT": [
           6,
@@ -1277,8 +1281,8 @@
           23
         ],
         "NO": [
-          12,
-          8
+          16,
+          12
         ],
         "NZ": [
           1,
@@ -1301,8 +1305,8 @@
           0
         ],
         "SE": [
-          12,
-          5
+          27,
+          20
         ],
         "SG": [
           2,

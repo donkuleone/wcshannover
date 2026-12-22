@@ -150,7 +150,7 @@ export function ForOrganizersPage() {
                       SwingVester · Wels
                     </div>
                     <div class="text-base font-light text-white mt-0.5">
-                      {isDe ? 'Tickets &amp; Warteliste' : 'Tickets &amp; Waitlist'}
+                      {isDe ? 'Tickets & Warteliste' : 'Tickets & Waitlist'}
                     </div>
                   </div>
                   <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded border border-amber-300/40 text-amber-200">

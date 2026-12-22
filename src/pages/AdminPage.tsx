@@ -3,6 +3,7 @@ import { AdminAnalytics } from '../components/AdminAnalytics.tsx';
 import { AdminEditActivity } from '../components/AdminEditActivity.tsx';
 import { AdminProRequests } from '../components/AdminProRequests.tsx';
 import { AdminStats } from '../components/AdminStats.tsx';
+import { DiffValue } from '../components/DiffValue.tsx';
 import { UrlRiskBanner } from '../components/UrlRiskBanner.tsx';
 import type { FieldsRisk } from '../lib/urlRisk.ts';
 import { Footer } from '../components/Footer.tsx';
@@ -199,6 +200,9 @@ export function AdminPage() {
 
   const [submissions, setSubmissions] = useState<SubmissionRecord[]>([]);
   const [reviewNotes, setReviewNotes] = useState<Record<string, string>>({});
+  const [deselectedDiffFields, setDeselectedDiffFields] = useState<
+    Record<string, Record<string, boolean>>
+  >({});
   const [extractingId, setExtractingId] = useState<string | null>(null);
   const [extractingFlyerForm, setExtractingFlyerForm] = useState(false);
   const [storedFlyers, setStoredFlyers] = useState<
@@ -610,6 +614,23 @@ export function AdminPage() {
       }
     }
     const draft = submissionDrafts[id];
+    const targetSub = submissions.find((s) => s.id === id);
+    const deselected = deselectedDiffFields[id] || {};
+    const targetDiff = Array.isArray(targetSub?.payload?.diff)
+      ? (targetSub.payload.diff as EventDiffEntry[])
+      : [];
+    const diffRevertOverrides: Record<string, string> = {};
+    if (action === 'approve' && targetSub?.payload?.isEdit === true) {
+      for (const d of targetDiff) {
+        if (deselected[d.field]) {
+          diffRevertOverrides[d.field] = d.before;
+        }
+      }
+    }
+    const mergedOverrides =
+      action === 'approve' && (draft || Object.keys(diffRevertOverrides).length > 0)
+        ? { ...(draft || {}), ...diffRevertOverrides }
+        : undefined;
     setSaving(true);
     setErrorMsg(null);
     setFeedbackMsg(null);
@@ -628,7 +649,7 @@ export function AdminPage() {
             id,
             action,
             reviewNote: reviewNotes[id] || '',
-            ...(action === 'approve' && draft ? { eventOverrides: draft } : {}),
+            ...(mergedOverrides ? { eventOverrides: mergedOverrides } : {}),
           }),
         },
       );
@@ -1301,7 +1322,11 @@ export function AdminPage() {
                             <div class="flex flex-wrap items-center gap-2">
                               <h3 class="text-base font-bold text-wcsNavy-900 dark:text-white">{sub.titel}</h3>
                               {isEdit && (
-                                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">{ta('Änderung')}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">
+                                  {sub.payload?.isAnonymousChangeReport
+                                    ? ta('Änderungsvorschlag')
+                                    : ta('Änderung')}
+                                </span>
                               )}
                               {isEdit && editQuickAction !== 'none' && (
                                 <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300">
@@ -1371,16 +1396,75 @@ export function AdminPage() {
                                   <p class="text-wcsNavy-700 dark:text-slate-300">{ta('Notiz:')}{' '}{editorNote}</p>
                                 )}
                                 {editDiff.length > 0 && (
-                                  <div class="space-y-0.5 pt-1 border-t border-indigo-200/70 dark:border-indigo-900/50">
-                                    {editDiff.map((d) => (
-                                      <div key={d.field} class="text-wcsNavy-700 dark:text-slate-300">
-                                        <span class="font-semibold">{ta(d.label)}:</span>{' '}
-                                        <span class="line-through opacity-70">{d.before || '—'}</span> →{' '}
-                                        <span class="font-semibold text-emerald-700 dark:text-emerald-300">
-                                          {d.after || '—'}
-                                        </span>
+                                  <div class="space-y-1.5 pt-2 border-t border-indigo-200/70 dark:border-indigo-900/50">
+                                    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-indigo-900 dark:text-indigo-200">
+                                      <span class="font-bold">
+                                        {ta('Geänderte Felder ({p0})', { p0: editDiff.length })}
+                                      </span>
+                                      <div class="flex items-center gap-2">
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            setDeselectedDiffFields((prev) => ({
+                                              ...prev,
+                                              [sub.id]: {},
+                                            }))
+                                          }
+                                          class="underline hover:text-indigo-600 dark:hover:text-indigo-100 cursor-pointer"
+                                        >
+                                          {ta('Alle')}
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            setDeselectedDiffFields((prev) => ({
+                                              ...prev,
+                                              [sub.id]: Object.fromEntries(
+                                                editDiff.map((d) => [d.field, true]),
+                                              ),
+                                            }))
+                                          }
+                                          class="underline hover:text-indigo-600 dark:hover:text-indigo-100 cursor-pointer"
+                                        >
+                                          {ta('Keine')}
+                                        </button>
                                       </div>
-                                    ))}
+                                    </div>
+                                    {editDiff.map((d) => {
+                                      const checked = !(deselectedDiffFields[sub.id]?.[d.field]);
+                                      return (
+                                        <label
+                                          key={d.field}
+                                          class={`flex items-start gap-2 rounded-lg p-1.5 border transition-colors cursor-pointer ${
+                                            checked
+                                              ? 'border-emerald-300/70 dark:border-emerald-800/70 bg-white/70 dark:bg-wcsNavy-900/60'
+                                              : 'border-slate-300/60 dark:border-slate-700/60 bg-slate-100/60 dark:bg-slate-900/30 opacity-65'
+                                          }`}
+                                        >
+                                          <input
+                                            type="checkbox"
+                                            checked={checked}
+                                            onChange={() =>
+                                              setDeselectedDiffFields((prev) => {
+                                                const current = prev[sub.id] || {};
+                                                return {
+                                                  ...prev,
+                                                  [sub.id]: {
+                                                    ...current,
+                                                    [d.field]: checked,
+                                                  },
+                                                };
+                                              })
+                                            }
+                                            class="mt-0.5 rounded border-slate-400 text-emerald-600 focus:ring-emerald-500"
+                                          />
+                                          <span class="min-w-0 flex-1 text-wcsNavy-700 dark:text-slate-300">
+                                            <span class="font-semibold">{ta(d.label)}:</span>{' '}
+                                            <DiffValue before={d.before} after={d.after} />
+                                          </span>
+                                        </label>
+                                      );
+                                    })}
                                   </div>
                                 )}
                               </div>

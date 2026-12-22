@@ -609,6 +609,9 @@ export const ADMIN_EN: Record<string, string> = {
   'Als erledigt markieren': 'Mark as done',
   'Wieder öffnen': 'Reopen',
   'Eintrag löschen': 'Delete entry',
+  'Keine': 'None',
+  'Änderungsvorschlag': 'Change suggestion',
+  'Geänderte Felder ({p0})': 'Changed fields ({p0})',
 };
 
 /** Zusätzliche (dynamische) Anzeigetexte: Feldbezeichnungen aus `editTokens.ts` und Status-Wörter. */

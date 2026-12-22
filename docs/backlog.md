@@ -44,10 +44,12 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
 
 ## Event-Meldung & Veranstalter-Self-Service
 
-* **„Report Change“-Link auf Event-Detailseiten: UX / Vorbefüllung nachbessern *(aufgenommen am 22.12.2026, Diskussion offen)*:**
-  * **Ist-Zustand (seit Commit `5a37121`):** Der „Report change“-/Änderungs-Link auf Event-Detailseiten (`src/lib/eventPageTemplate.ts` → `src/components/SubmitEventModal.tsx`) befüllt im Formular bisher nur das **Event-Link-Feld**; die eigentlichen Event-Daten erscheinen erst nach einem manuellen Klick auf **„Read Link“**.
-  * **Erwartung / Feedback (Rolf, 22.12.2026):** Erwartet war, dass der Link das Meldeformular **direkt mit den Event-Daten vorbefüllt**, ohne zusätzlichen Zwischenklick auf „Read Link“.
-  * **Offen (noch gemeinsam klären):** Soll das Formular beim Öffnen über den Detailseiten-Link die vorhandenen Event-Daten direkt vorbefüllen (z. B. aus den eigenen Event-Daten statt erst per URL-Extraction), oder automatisch „Read Link“ auslösen — und welches Verhalten ist dabei sauberer/fehlerfreier (z. B. bezüglich bereits kuratierter Felder, DE/EN, Ladestatus)?
+* **„Report Change“-Link auf Event-Detailseiten & einheitlicher Änderungs-Flow *(In Arbeit auf Branch `feat/event-change-report-diff`, 22.12.2026)*:**
+  * **Umgesetzt im Branch:**
+    * Einheitlicher Einstieg im „Event melden“-Chooser (`mode === 'change'`, `src/components/ChangeReportPanel.tsx`) mit Live-Suche über `events.json` (Titel, Stadt, Veranstalter, Datum).
+    * Event-Detailseiten-Link (`src/lib/eventPageTemplate.ts`) übergibt `?mode=change&eventId=<id>` und öffnet das Formular **direkt mit den echten Event-Daten vorbefüllt** (kein Umweg mehr über „Read Link“).
+    * Öffentlicher Endpunkt `POST /api/submit` mit `action: 'event_change'` berechnet das Delta (`diff`) serverseitig gegen D1, prüft `urlRisk` und legt immer eine `pending`-Meldung in `submissions` an (keine D1-Migration nötig).
+    * Admin-Review (`AdminPage.tsx` + `AdminEditActivity.tsx`) nutzt einen Inline-**Wort-Diff** (`src/lib/wordDiff.ts`, `src/components/DiffValue.tsx`) für Langtexte und bietet pro geändertem Feld Checkboxen (`Alle` / `Keine`) zur gezielten Übernahme.
 
 * **Magic-Edit-Link zum Nachbearbeiten eigener Event-Meldungen (ohne Login):**
   * **Ziel:** Melder:innen, die ihre E-Mail-Adresse (`submitterEmail`) angeben, erhalten per E-Mail einen persönlichen Link, über den sie **genau dieses eine Event** jederzeit selbst nachbearbeiten können (z. B. geänderte Uhrzeit, Preis, Ticket-Status, Zusatzinfos oder kurzfristige Absage) – ohne Account, Passwort oder Mail-Ping-Pong.

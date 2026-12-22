@@ -31,6 +31,7 @@ import { getCurrentLocale, getLocalizedRoute, t, type TranslationKey } from '../
 import { localizeError } from '../lib/publicErrors.ts';
 import { SearchableCityCombobox, type ComboboxOption } from './SearchableCityCombobox.tsx';
 import { FlyerDropzone } from './FlyerDropzone.tsx';
+import { ChangeReportPanel } from './ChangeReportPanel.tsx';
 import { SubmitEventPreview, type PreviewKind } from './SubmitEventPreview.tsx';
 import type { CompressedFlyerResult } from '../lib/flyerUpload.ts';
 
@@ -120,6 +121,8 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
   const [registration, setRegistration] = useState('');
   const [url, setUrl] = useState('');
   const [isChangeReport, setIsChangeReport] = useState(false);
+  const [changeEventId, setChangeEventId] = useState('');
+  const [changeEventUrl, setChangeEventUrl] = useState('');
   const [description, setDescription] = useState('');
   const [submitterEmail, setSubmitterEmail] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -185,13 +188,23 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
       const prefillUrl = searchParams.get('url')?.trim() || '';
       const prefillTitle = searchParams.get('title')?.trim() || '';
       const prefillIntent = searchParams.get('intent')?.trim().toLowerCase() || '';
+      const prefillEventId = searchParams.get('eventId')?.trim() || '';
       if (prefillUrl && /^https?:\/\//i.test(prefillUrl)) {
         setUrl(sanitizeSingleLine(prefillUrl, FORM_LIMITS.eventUrl));
+        setChangeEventUrl(sanitizeSingleLine(prefillUrl, FORM_LIMITS.eventUrl));
       }
       if (prefillTitle) {
         setTitle(sanitizeSingleLine(prefillTitle, FORM_LIMITS.eventTitle));
       }
-      setIsChangeReport(prefillIntent === 'change');
+      if (prefillEventId) {
+        setChangeEventId(prefillEventId);
+      }
+      if (prefillIntent === 'change' || prefillEventId) {
+        setIsChangeReport(true);
+        setMode('change');
+      } else {
+        setIsChangeReport(false);
+      }
     }
     if (initialMode === 'social') {
       setLevel('party');
@@ -1015,14 +1028,22 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
               </button>
             )}
             <h3 id="submit-modal-title" class="text-lg font-extrabold text-wcsNavy-900 dark:text-white">
-              {activeModeTitleKey
-                ? t(activeModeTitleKey, locale)
-                : t('submit.title', locale)}
+              {mode === 'change'
+                ? locale === 'en'
+                  ? 'Update existing event'
+                  : 'Vorhandene Veranstaltung ändern'
+                : activeModeTitleKey
+                  ? t(activeModeTitleKey, locale)
+                  : t('submit.title', locale)}
             </h3>
             <p class="text-xs text-wcsNavy-500 dark:text-slate-400">
               {mode === 'choose'
                 ? t('submit.chooseSubtitle', locale)
-                : t('submit.subtitle', locale)}
+                : mode === 'change'
+                  ? locale === 'en'
+                    ? 'Search for an event and propose corrections. We review every change before publishing.'
+                    : 'Suche die Veranstaltung und schlage Änderungen vor. Wir prüfen jede Meldung vor der Übernahme.'
+                  : t('submit.subtitle', locale)}
             </p>
           </div>
           <div class="flex items-center gap-2 shrink-0">
@@ -1194,7 +1215,46 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
                 </p>
               </button>
             ))}
+            <button
+              type="button"
+              data-submit-mode="change"
+              onClick={() => {
+                setChangeEventId('');
+                setChangeEventUrl('');
+                selectMode('change');
+              }}
+              class="sm:col-span-2 text-left p-4 rounded-2xl border border-sky-300/80 dark:border-sky-700/60 bg-sky-50/70 dark:bg-sky-950/30 hover:border-sky-500 dark:hover:border-sky-400 transition-colors cursor-pointer flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
+            >
+              <div class="flex flex-col gap-1">
+                <span class="text-base font-extrabold text-wcsNavy-900 dark:text-white">
+                  {locale === 'en'
+                    ? '✏️ Update an existing event'
+                    : '✏️ Vorhandene Veranstaltung ändern'}
+                </span>
+                <span class="text-[11px] font-semibold text-sky-700 dark:text-sky-300">
+                  {locale === 'en'
+                    ? 'Correction · Cancellation · New time or price'
+                    : 'Korrektur · Absage · Neue Uhrzeit oder Preis'}
+                </span>
+                <p class="text-xs text-wcsNavy-600 dark:text-slate-300 leading-snug">
+                  {locale === 'en'
+                    ? 'Find an existing event and edit only the fields that changed – prefilled with current details.'
+                    : 'Suche ein bestehendes Event und ändere direkt die betroffenen Felder – fertig vorausgefüllt.'}
+                </p>
+              </div>
+              <span aria-hidden="true" class="hidden sm:inline-block text-lg font-bold text-sky-700 dark:text-sky-300 pl-2">
+                →
+              </span>
+            </button>
           </div>
+        )}
+
+        {mode === 'change' && (
+          <ChangeReportPanel
+            locale={locale}
+            initialEventId={changeEventId}
+            initialUrl={changeEventUrl}
+          />
         )}
 
         <div class={isPreviewOpen ? 'hidden' : ''}>

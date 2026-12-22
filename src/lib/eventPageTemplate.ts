@@ -34,6 +34,7 @@ import {
   isDachCountryCode,
   resolveEventCountryCode,
 } from './geo.ts';
+import { buildSubmitModePath } from './forms.ts';
 import { getLocalizedRoute, t } from './i18n.ts';
 import { getOrganizerAnchorHref } from './organizers.ts';
 import {
@@ -640,6 +641,8 @@ export function renderStaticEventDetailHtml(
         googleCal: 'Google Calendar ↗',
         googleCalSub: 'Open in browser or app',
         source: 'Source',
+        reportChange: 'Report change',
+        reportChangeAria: 'Report a change or correction for this event',
         trainers: 'Instructors',
         guestPros: 'Guest pros &amp; instructor lineup',
         highlightLabel: '✨ Highlight',
@@ -707,6 +710,8 @@ export function renderStaticEventDetailHtml(
         googleCal: 'Google Kalender ↗',
         googleCalSub: 'Im Browser oder der App öffnen',
         source: 'Quelle',
+        reportChange: 'Änderung melden',
+        reportChangeAria: 'Änderung oder Korrektur für diese Veranstaltung melden',
         trainers: 'Trainer:innen',
         guestPros: 'Gast-Pros &amp; Trainer-Lineup',
         highlightLabel: '✨ Besonderheit',
@@ -1253,7 +1258,7 @@ export function renderStaticEventDetailHtml(
 
       <div class="actions">
         <button type="button" id="detail-watchlist-btn" class="btn" data-watchlist-id="${escapeHtml(ev.id)}" aria-pressed="false" aria-label="${locale === 'en' ? 'Save event to watchlist' : 'Veranstaltung zur Merkliste hinzufügen'}"><span class="watchlist-star" aria-hidden="true">☆</span><span class="watchlist-label">${locale === 'en' ? 'Save' : 'Merken'}</span></button>
-        <a id="detail-watchlist-link" class="watchlist-link" href="${locale === 'en' ? '/planer/?saved=mine' : '/planer/?saved=mine'}" hidden>${locale === 'en' ? 'View watchlist →' : 'Merkliste ansehen →'}</a>
+        <a id="detail-watchlist-link" class="watchlist-link" href="${escapeHtml(`${getLocalizedRoute('planer', locale)}?saved=mine`)}" hidden>${locale === 'en' ? 'View watchlist →' : 'Merkliste ansehen →'}</a>
         <button type="button" id="share-event-btn" class="btn" data-share-title="${escapeHtml(sharePayload.title)}" data-share-text="${escapeHtml(sharePayload.text)}" data-share-url="${escapeHtml(sharePayload.url)}" aria-label="${L.shareAria}"><svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="14.5" cy="4.5" r="2.2"/><circle cx="5.5" cy="10" r="2.2"/><circle cx="14.5" cy="15.5" r="2.2"/><path stroke-linecap="round" d="M7.4 8.9l5.2-3.2M7.4 11.1l5.2 3.2"/></svg><span>${L.share}</span></button>
         ${
           isDated
@@ -1290,6 +1295,7 @@ export function renderStaticEventDetailHtml(
             ? `<a class="btn btn-subtle" href="${escapeHtml(links.quelle)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="quelle" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">${L.source} ↗</a>`
             : ''
         }
+        <a class="btn btn-subtle" href="${escapeHtml(`${buildSubmitModePath(getLocalizedRoute('melden', locale), 'link', locale)}?${new URLSearchParams({ intent: 'change', url: canonicalUrl, title: isEn ? `Change: ${ev.titel}` : `Änderung: ${ev.titel}` }).toString()}`)}" aria-label="${L.reportChangeAria}" data-report-change-link="true" data-umami-event="Änderung melden" data-umami-event-titel="${escapeHtml(ev.titel)}" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">${L.reportChange}</a>
       </div>
 
       ${ev.beschreibung ? `<p class="desc">${escapeHtml(ev.beschreibung)}</p>${isEn && !hasEnTranslation ? `<p class="desc-german-hint" data-german-desc-hint="true">${L.germanDescHint}</p>` : ''}` : ''}
@@ -1618,17 +1624,19 @@ export function renderStaticEventDetailHtml(
           watchBtn.setAttribute('aria-pressed', saved ? 'true' : 'false');
           watchBtn.setAttribute(
             'aria-label',
-            saved ? 'Veranstaltung von der Merkliste entfernen' : 'Veranstaltung zur Merkliste hinzufügen'
+            saved
+              ? '${isEn ? 'Remove event from watchlist' : 'Veranstaltung von der Merkliste entfernen'}'
+              : '${isEn ? 'Save event to watchlist' : 'Veranstaltung zur Merkliste hinzufügen'}'
           );
           watchBtn.classList.toggle('btn-saved', saved);
           var starEl = watchBtn.querySelector('.watchlist-star');
           var labelEl = watchBtn.querySelector('.watchlist-label');
           if (starEl) starEl.textContent = saved ? '★' : '☆';
-          if (labelEl) labelEl.textContent = saved ? 'Gemerkt' : 'Merken';
+          if (labelEl) labelEl.textContent = saved ? '${isEn ? 'Saved' : 'Gemerkt'}' : '${isEn ? 'Save' : 'Merken'}';
           if (watchLink) {
             watchLink.hidden = ids.length === 0;
             if (ids.length > 0) {
-              watchLink.textContent = 'Merkliste (' + ids.length + ') →';
+              watchLink.textContent = '${isEn ? 'Watchlist' : 'Merkliste'} (' + ids.length + ') →';
             }
           }
         }

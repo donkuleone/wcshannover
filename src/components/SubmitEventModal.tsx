@@ -119,6 +119,7 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
   const [website, setWebsite] = useState('');
   const [registration, setRegistration] = useState('');
   const [url, setUrl] = useState('');
+  const [isChangeReport, setIsChangeReport] = useState(false);
   const [description, setDescription] = useState('');
   const [submitterEmail, setSubmitterEmail] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -179,6 +180,19 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
         ? parseSubmitDeepLink(window.location.search, window.location.hash, window.location.pathname).mode
         : 'choose';
     setMode(initialMode);
+    if (typeof window !== 'undefined') {
+      const searchParams = new URLSearchParams(window.location.search);
+      const prefillUrl = searchParams.get('url')?.trim() || '';
+      const prefillTitle = searchParams.get('title')?.trim() || '';
+      const prefillIntent = searchParams.get('intent')?.trim().toLowerCase() || '';
+      if (prefillUrl && /^https?:\/\//i.test(prefillUrl)) {
+        setUrl(sanitizeSingleLine(prefillUrl, FORM_LIMITS.eventUrl));
+      }
+      if (prefillTitle) {
+        setTitle(sanitizeSingleLine(prefillTitle, FORM_LIMITS.eventTitle));
+      }
+      setIsChangeReport(prefillIntent === 'change');
+    }
     if (initialMode === 'social') {
       setLevel('party');
     } else if (initialMode === 'kurs') {
@@ -1882,6 +1896,16 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
 
         {mode === 'link' && (
           <form id="submit-event-form" onSubmit={handleSubmit} class="space-y-3">
+            {isChangeReport && (
+              <div
+                data-change-report-hint="true"
+                class="px-3 py-2.5 rounded-xl text-xs leading-relaxed bg-sky-500/10 text-sky-900 dark:text-sky-100 border border-sky-400/35"
+              >
+                {locale === 'en'
+                  ? 'Report a change: Title and event link are prefilled. Briefly note what changed below (e.g. cancellation, time, price, waitlist).'
+                  : 'Änderung melden: Titel und Event-Link sind bereits vorausgefüllt. Schreib unten kurz rein, was sich geändert hat (z. B. Absage, Uhrzeit, Preis, Warteliste).'}
+              </div>
+            )}
             <div>
               <label for="ev-url" class="block text-xs font-semibold mb-1">
                 {flyer

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-22T20:15:00.910Z",
+  "generatedAt": "2026-12-22T20:19:15.700Z",
   "count": 713,
   "translations": {
     "at-social-innsbruck-krassnitzer": {
@@ -1065,6 +1065,11 @@
     "ev-depro-ulm-tendance-apr27": {
       "beschreibung": "Long-running WCS weekend in Ulm (19th edition) featuring World Champions Benji Schwimmer and Maxence Martin & Virginie Grondin. Joined by John Lindo, Jessica McCurdy, Philipp & Ekaterina Wolff, Marc Heldt, Mejrem Halidovic & Lars Weingarten, Thomas & Vanessa Bachmann, and the local Ulm team, the event offers workshops from Beginner to Level 4 and two parties.\n\nDancing takes place at the centrally located ADTV Tanzschule TenDance near Münsterplatz and the main train station. Recommended hotels such as RIKU Hotel, Motel One, B&B Hotel, and Ibis City are within walking distance in the city center; solo registrations as Leader or Follower are warmly welcome.",
       "preis": "See organizer website"
+    },
+    "ev-garbsen-kressler-l1-aug27": {
+      "beschreibung": "New beginner course (Level 1, 12 × 75 min., no prior experience required) at TanzCentrum Kressler Garbsen on Friday evenings. Public transit: Located directly at Nord-West-Zentrum Garbsen via the “Garbsen-Mitte” stop (bus line 420); around 800 free parking spaces are also available.",
+      "mitgliedschaft": "Partner dance subscription (“Dance On Demand”): €59/month (12 months), €69/month (3 months), or €79/month (1 month) per person – incl. all partner dance classes at all locations & free admission to dance parties. Cancellable with 1 month notice in writing after the minimum contract term.",
+      "preis": "From €59 / month (membership)"
     },
     "ev-garbsen-kressler-l1-feb27": {
       "beschreibung": "New beginner course (Level 1, 12 × 75 min, no prior experience required) at TanzCentrum Kressler Garbsen. Public transit: Directly accessible at Nord-West-Zentrum Garbsen via the \"Garbsen-Mitte\" stop (bus line 420); around 800 free parking spaces are also available.",
@@ -2502,11 +2507,6 @@
     "it-social-turin-turincats-mittwoch": {
       "beschreibung": "Weekly free 100% West Coast Swing social by Turin Cats APS at Spazio Fare (2nd floor) of Mercato Centrale Torino, running parallel to the Lindy Hop floor on the 1st floor. Accessible without registration or membership; please note entry is between 21:30 and 22:30. Public transit: Lines 3, 4, 11, 16, 18, and 27 to Porta Palazzo (Line 4 directly from Porta Nuova train station).",
       "preis": "Free admission"
-    },
-    "kurs-ahrensburg-edvardsson-club1": {
-      "beschreibung": "Ongoing West Coast Swing club class (Club 1) at Edvardsson DIE Tanzschule in Ahrensburg for graduates of the beginner course. In a relaxed club atmosphere, technique, musicality, and new combinations are continuously developed – centrally located at Am alten Markt 14 in downtown Ahrensburg. Public transit: Bus stop Ahrensburg, Am Alten Markt (including buses 476, 569, 8110; bus 569 connects to Bf. Ahrensburg and U Ahrensburg West / U1).",
-      "mitgliedschaft": "WCS ongoing from €30/month (Beginner, min. 3 months) or MemberCard Special €52/month per person (introductory courses 6 weeks for €89 without automatic renewal). Cancellation in writing (to PCA) with 1 month's notice before the end of the initial term, or monthly thereafter.",
-      "preis": "€52 / month (MemberCard Special, min. 3 months)"
     },
     "kurs-bi-hsp-wcs": {
       "beschreibung": "Weekly university sports course West Coast Swing (Level A1/A2) at Bielefeld University for beginners and advanced beginners. Public transit: Directly accessible from Bielefeld Hbf via Stadtbahn line 4 (direction Universität/Lohmannshof, approx. 7 min) to the \"Universität\" stop; free parking garages right across the street.",

@@ -9,7 +9,9 @@ Lebendes Dokument für **alle Video-Skripte, Besprechungen, Motivationen, Sprech
 ## Verbindliche Produktionsregeln
 
 * **Erst Skript abstimmen, dann generieren:** Videos werden erst erzeugt, wenn das Skript explizit freigegeben wurde.
-* **Vorschaubild-/Thumbnail-Pflichtcheck:** Bei jeder Videogenerierung explizit prüfen, dass ein gutes, aussagekräftiges Vorschaubild/Poster (`1280×720` WebP für R2-`<video poster=...>` bzw. passendes Cover für Social Media) erzeugt und visuell kontrolliert wird — kein schwarzer, unscharfer oder zufälliger erster Frame (siehe auch [docs/cloudflare-r2.md](./cloudflare-r2.md)).
+* **Vorschaubild- & Intro-Standard mit Wiedererkennungswert (verbindlich, 22.12.2026):** Jedes Brand-Video besitzt ein hochwertiges **Preview-Bild / Thumbnail** (`1280×720` WebP/PNG) in einem **wiedererkennbaren, festen Marken-Layout** (Logo quadratisch mit runden Ecken, feste Markenfarben & Typografie, optional dezentes thematisches Element). **Dieses feststehende Preview-Bild dient immer zugleich als kurzes Intro (Frame 0, ca. 3–4 s)** — mit kurzer Begrüßung und Einordnung, worum es geht — bevor der eigentliche Hauptteil startet. Kein schwarzer, unscharfer oder zufälliger erster Frame (siehe auch [docs/cloudflare-r2.md](./cloudflare-r2.md)).
+* **Zweisprachige Tonspur & Untertitel (Standard, 22.12.2026):** Grundsätzlich **deutsche und englische Tonspur** (jeweils eigene Version bzw. Audio-Track) **sowie deutsche und englische Untertitel** (`.de.vtt` + `.en.vtt`) für alle neu produzierten Videos beider Brands planen.
+* **Einheitliche Musik-Untermalung / Sound-Signatur (verbindlich, 22.12.2026):** Nach Möglichkeit **ein festes, lizenzfreies Musikbett** über alle Videos hinweg wiederverwenden (hoher Wiedererkennungswert, kein jedes Mal neues Komponieren; z. B. das warme Ambient-Piano/Pad-Bett aus Video #3 – im Intro & Outro präsenter, unter der Stimme dezent abgesenkt).
 * **Sprecherstimme (TTS-Standard, 21.12.2026):** Bevorzugt **Gemini TTS** (`gemini-2.5-flash-preview-tts` / `gemini-2.5-pro-preview-tts`) über den vorhandenen `GEMINI_API_KEY` (Stil-Prompt z. B. *„locker, freundlich, natürliches Tempo, leichtes Schmunzeln bei pointierten Stellen“*). Kurze Sätze, ausgeschriebene Zahlen und bewusste Sprechpausen (`–`) verwenden. Fallback ohne API-Key: `edge-tts` (nur für schnelle Tests).
 * **Brand-Trennung (Stand 21.12.2026):** Aktuelle Feature-Videos laufen **rein für `wcs-hannover.de`** (DE gesprochen + englische Untertitel `.en.vtt`). **`sugarpush.dance` bleibt vorerst komplett draußen** (kein Ton, kein Logo, keine URL, keine Untertitel-Erwähnung), bis `sugarpush.dance` SEO-/indexmäßig weit genug für aktive Bewerbung ist.
 * **Doku-Sync:** Jede Skript-Überarbeitung, neue Idee oder Wiederverfilmung direkt in dieser Datei fortschreiben.
@@ -42,6 +44,7 @@ Lebendes Dokument für **alle Video-Skripte, Besprechungen, Motivationen, Sprech
 | 4 | **Smart-Upload Reel / Short (30–45 s)** | `sugarpush.dance` | DE (später EN) | **Skript-Entwurf (22.12.2026, Gate: Phase 1)** | Siehe [`docs/sugarpush-kommunikation.md`](./sugarpush-kommunikation.md) §3b |
 | 5 | **Haltungs-Teaser „Learn global, Share local“ (45–50 s)** | `wcs-hannover.de` | DE | **Skript-Entwurf (22.12.2026)** | Siehe unten & [`docs/sugarpush-kommunikation.md`](./sugarpush-kommunikation.md) §3c |
 | 6 | **Haltungs-Teaser „You are West Coast Swing.“ (45–55 s)** | `sugarpush.dance` | EN (primär) + DE | **Skript-Entwurf (22.12.2026)** | Siehe unten & [`docs/sugarpush-kommunikation.md`](./sugarpush-kommunikation.md) §3c |
+| 7 | **Veranstalter-Teaser: Pinnwand, Embed & Mini-Event-Seite (60–70 s)** | `sugarpush.dance` | DE + EN Tonspur & `.de.vtt`/`.en.vtt` | **Skript-Entwurf (22.12.2026)** | Siehe unten & [`docs/veranstalter-integration.md`](./veranstalter-integration.md) |
 
 ---
 
@@ -138,3 +141,35 @@ Lebendes Dokument für **alle Video-Skripte, Besprechungen, Motivationen, Sprech
   * **10–25 Sek.:** „Getragen wird dieser Tanz aber von allen anderen: von Social Dancern, lokalen Organisatoren und allen, die Woche für Woche die Tanzfläche vor ihrer eigenen Haustür lebendig halten.“
   * **25–42 Sek.:** „Genau dafür gibt es sugarpush.dance – unabhängig, werbefrei, ohne Account-Zwang und nicht kommerziell. Entdecke Events weltweit, halte Infos gemeinsam aktuell, gib Tickets fair weiter oder nimm bei einer Warteliste einfach jemanden mit.“
   * **42–52 Sek.:** „You are West Coast Swing. Jede Tanzfläche zählt – vom Social vor deiner Haustür bis zu weltweiten Events. sugarpush.dance.“
+
+---
+
+## Skript #7: Veranstalter-Teaser – Pinnwand, Embed & Mini-Event-Seite (ca. 60–70 s)
+
+* **Status:** **Skript-Entwurf (22.12.2026)** — wartet auf Freigabe vor der Produktion
+* **Brand:** `sugarpush.dance` · **Zielgruppe:** Event-Veranstalter:innen (von großen WSDC-Festivals bis zu kleinen lokalen Socials ohne eigene Website)
+* **Ton & Untertitel:** Deutsche **und** englische Tonspur + `.de.vtt` und `.en.vtt`
+* **Einsatz:** Direkte Veranstalter-Ansprache (WhatsApp/E-Mail/DM), Einbettung auf `https://sugarpush.dance/for-organizers/` (bzw. `/de/for-organizers/`) & YouTube (`@sugarpushdance`)
+
+### Preview-Bild & festes Intro (ca. 0–4 s)
+* **Layout (festes Sugar-Push-Raster mit Wiedererkennungswert):** Dunkler Nordic-Slate-Hintergrund (`#0F1A20`), quadratisches `sugarpush.dance`-Logo mit runden Ecken links oben, klarer Teal-Akzentbalken (`#14B8A6`).
+* **Themen-Element (rechts):** Dezente Mini-Vorschau der `#board`-Pinnwand (*1 Ticket · 1 Pair Up*).
+* **Titel:** `For Organizers` / `Für Veranstalter:innen`
+* **Untertitel:** `Waitlist & Tickets Board – free & zero lock-in` / `Warteliste & Tickets – kostenlos, ohne Lock-in`
+
+### Szenen-, Sprechertext- & Untertitel-Entwurf
+
+| Zeit | Bild / Szene | Ton & Untertitel (DE) | Ton & Untertitel (EN) |
+| :--- | :--- | :--- | :--- |
+| **0–4 s** | **Festes Preview-Bild als Intro** (Logo, Titel, dezentes Board-Icon, ruhiges Musik-Intro) | „Hallo und willkommen bei Sugar Push – in einer Minute zeige ich dir, wie unser Wartelisten- und Ticket-Board dein Event entlastet.“ | „Welcome to Sugar Push – in one minute, here is how our Waitlist & Tickets Board takes pressure off your event.“ |
+| **4–14 s** | Kurze, ruhige Text-Karten: *Follower-Warteliste · Ticket-DMs · 5 WhatsApp-Gruppen* | „Sobald dein Event voll ist oder Follower auf der Warteliste stehen, geht der Stress los: Tickets wandern durch fünf Gruppen und unzählige Nachrichten – und dein Team beantwortet alles doppelt.“ | „The moment your event sells out or a follower waitlist builds up, chaos starts: tickets scatter across five groups and endless DMs – and your team answers the same questions twice.“ |
+| **14–28 s** | Echte Event-Seiten auf `sugarpush.dance` (**D-TOWNSWING 2027** und **Dutch Open WCS**) mit Scroll zur **`#board`-Pinnwand** (Ticket-Angebot + Anmeldepartner:in in einer ruhigen Liste) | „Auf sugarpush.dance gibt es für dein Event eine sachliche Pinnwand – ohne Login und ohne Gebühren. Teilnehmende geben Tickets fair zum Originalpreis weiter oder finden direkt jemanden für die gemeinsame Paar-Anmeldung.“ | „On sugarpush.dance, your event gets a calm community board – no login, no fees. Attendees pass on tickets at face value max or find a partner to register together.“ |
+| **28–42 s** | Split-Screen der **beiden Website-Mockups** von `/for-organizers/`: links *SwingVester* (dunkles Inline-Embed, `theme="dark"`), rechts *Dutch Open WCS* (heller Deep-Link `#board`) | „Das Beste: Du hast die Wahl. Verlinke einfach per Deep-Link in deiner Wartelisten-Mail oder FAQ – wie rechts als Beispiel. Oder bette das Live-Board per Web Component direkt im Design deiner Website ein – wie links im Dark Mode.“ | „Best part: you choose. Just drop a deep link in your waitlist email or FAQ – like the example on the right. Or embed the live board inline with our Web Component to match your site – like the dark example on the left.“ |
+| **42–53 s** | Kurzer Blick auf eine Event-Detailseite + Magic-Edit-Link / `submit`-Hinweis (*„Ohne eigene Website?“*) | „Und wenn du ein kleines Social oder Workshop ohne eigene Website machst: Nutze die Event-Seite einfach direkt als deine fertige Mini-Landingpage – mit Karte, Zeiten, Kalender-Export und Pinnwand, pflegbar über deinen persönlichen Edit-Link.“ | „And if you run a small social or workshop without a website: just use your event page as a ready-made mini landing page – with map, schedule, calendar export, and board, updated anytime via your personal edit link.“ |
+| **53–62 s** | Ruhige Vertrauens-Kachel: *100 % Kontrolle · Keine Gebühren · Keine Werbung · Kein Konto* | „Bezahlung, Role-Balance und Umschreibung bleiben zu hundert Prozent bei dir. Keine Provisionen, keine Werbung, keine versteckten E-Mail-Adressen.“ | „Payment, role balance, and name transfers stay one hundred percent with you. No commissions, no ads, and no public email addresses.“ |
+| **62–68 s** | **Festes Outro** (quadratisches `sugarpush.dance`-Logo, URL `sugarpush.dance/for-organizers/`) | „Alle Optionen und fertigen Code zum Kopieren findest du auf sugarpush.dance/for-organizers – wir sehen uns auf der Tanzfläche!“ | „Find all options and copy-paste snippets at sugarpush.dance/for-organizers – see you on the dance floor!“ |
+
+### Offene Punkte vor Produktionsstart
+* [ ] Hinweis im Bild bei den Mockups beibehalten: *„Beispiel-Mockup / Illustrative mockup“* (keine offizielle Kooperation suggerieren).
+* [ ] Länge (~65–68 s) und Tonfall freigeben.
+* [ ] Explizites Go für Produktion (Gemini TTS DE + EN, `.de.vtt` + `.en.vtt`, `1280×720` Preview-Poster/Intro).

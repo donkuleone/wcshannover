@@ -565,8 +565,8 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
 
       html += '<div class="board-list">' + visible.map(function (p, i) {
         var metaParts = [escHtml(p.displayName)];
-        if (p.price) metaParts.push(escHtml(p.price));
-        if (p.level) metaParts.push(escHtml(p.level));
+        if (p.price) metaParts.push((isEn ? 'Price: ' : 'Preis: ') + escHtml(p.price));
+        if (p.level) metaParts.push('Level: ' + escHtml(p.level));
         var badgeCls = p.ticketKind === 'couple_part' ? 'board-badge board-badge-couple' : 'board-badge';
         return '<div class="board-entry">' +
           '<div class="board-entry-body">' +

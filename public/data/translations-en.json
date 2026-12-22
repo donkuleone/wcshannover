@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-22T02:13:01.152Z",
-  "count": 521,
+  "generatedAt": "2026-12-22T19:18:27.391Z",
+  "count": 524,
   "translations": {
     "at-social-linz-dancingworld-20270130": {
       "beschreibung": "Open West Coast Swing social evening at Tanzschule Dancing World in Linz-Urfahr for all levels. Enjoy social dancing and practice to current WCS music on the spacious dance floor with a well-maintained bar area and seating – drop-ins are warmly welcome. The venue in Linz-Urfahr is easily reachable by public transit via tram/bus towards Dornach as well as by car.",
@@ -689,6 +689,10 @@
     },
     "ev-depro-spiesen-friendship-oct27": {
       "beschreibung": "A social-dance-focused WCS festival in Saarland featuring Hall of Fame Champion Mario Robau Jr., Mejrem Halidovic, as well as Leo Nguyen & Aline Koch (all WSDC Advanced+). Together with Jérôme & Hannah and Melanie Stocker, the three-day event focuses on practical workshops, human connection, and long social dancing in a relaxed atmosphere.\n\nThe weekend takes place at vevio Hotel & Events near Spiesen-Elversberg—accommodations are available directly at the event hotel (including partner hotel room blocks) or alternatively at the nearby Holiday Inn Express Neunkirchen; free parking is available on-site, train travel is to Neunkirchen (Saar) Hbf, and bus travel to CFK, Spiesen.",
+      "preis": "See organizer website"
+    },
+    "ev-depro-trier-tanztage-apr27": {
+      "beschreibung": "West Coast Swing special as part of the Tanz Tage Trier, featuring three coordinated workshops followed by an evening party (a salsa track runs in parallel on the same day). Guest instructors are WSDC All-Star Leo Nguyen and WSDC Advanced dancer Aline Koch, known for structured technique, musicality, and a relaxed, engaging teaching style.\n\nDancing takes place at Tanzloft Trier at Tanzschule Zentz (Castelforte-Straße 2 in Trier-Nord); all days and evening parties can be booked individually. The studio is well connected via bus line 9 (stop Zurmaiener Straße Nord / Castelforte). For out-of-town guests, Hotel am Ufer, Holiday Inn Express Trier, and Vienna House Easy are located nearby.",
       "preis": "See organizer website"
     },
     "ev-depro-ulm-tendance-apr27": {
@@ -1605,8 +1609,8 @@
       "preis": "See organizer website"
     },
     "ev-wsdc-nysf-london-dec26": {
-      "beschreibung": "Celebrating its tenth anniversary, the London WSDC festival invites dancers to four party nights and workshops over New Year's Eve. The schedule includes leveled workshops including WSDC division classes, an opening intensive with Jakub Jakoubek and Emeline Rochefeuille, official Jack & Jill competitions from Newcomer to Champions as well as Masters, Hi-Lo Strictly, and a themed New Year's Eve party.\n\nThe event takes place at the all-in-one Radisson RED London Heathrow hotel on Bath Road in West Drayton. Thanks to its direct proximity to London Heathrow Airport, travel from Hannover and the entire northern German region is especially convenient.",
-      "preis": "See organizer website"
+      "beschreibung": "For its tenth anniversary, the London WSDC festival invites dancers over New Year's Eve for four party nights and workshops. The program features leveled classes including WSDC division tracks, an opening intensive with Jakub Jakoubek and Emeline Rochefeuille, official Jack & Jill competitions from Newcomer to Champions as well as Masters, Hi-Lo Strictly, and a themed New Year's Eve party.\n\nThe event takes place at the all-in-one hotel Radisson RED London Heathrow on Bath Road in West Drayton. Thanks to its direct proximity to London Heathrow Airport, travel from Hannover and throughout northern Germany is particularly convenient.",
+      "preis": "£185 Full Pass (Late Bird until Dec 29, 2026) · £165 Party Pass"
     },
     "ev-wsdc-paris-swing-classic-feb27": {
       "beschreibung": "International WSDC and NASDE festival in Paris featuring nine pro couples, four parties, and five thematic workshop tracks. Teaching the Performer, Creator, Partner, Technician, and Builder tracks are stars including Thibault & Nicole Ramirez, Jakub Jakoubek & Émeline Rochefeuille, Sean & Alyssa McKeever, KP Rutland & Bryn Anderson, Joshua Schubert & Maïna Vila Cobarsi, and Igor Pitangui & Fernanda Dubiel.\n\nDancing takes place across more than 2,000 m² entirely as an all-in-one hotel event at the 4-star Hotel Le Méridien Paris Arc de Triomphe, about ten minutes from the Champs-Élysées. Thanks to the all-in-one format, rooms, ballrooms, and four late party nights are all under one roof.",
@@ -1624,6 +1628,11 @@
     },
     "ev-wsdc-rolling-swing-lyon-aug27": {
       "beschreibung": "Late-summer French WSDC Registry event in the Lyon metropolitan area (hosted by Swing Lyon / Frenchy Westy) featuring an international pro lineup, leveled workshops, four long social nights, and WSDC competitions.\n\nThe venue and event hotel is Novotel Lyon Bron Eurexpo (260 Avenue Jean Monnet in Bron, east of Lyon), keeping workshops, competitions, parties, and hotel rooms conveniently under one roof. Nearby overflow hotels (including Ibis, Campanile) are available around Bron/Eurexpo; Lyon-Saint-Exupéry Airport and the city center are easily accessible by car or tram/Rhônexpress.",
+      "preis": "See organizer website"
+    },
+    "ev-wsdc-saunaswing-ikaalinen-jul27": {
+      "beschreibung": "A summer WSDC Registry Event in Ikaalinen, Finland, featuring leveled workshops, level auditions, long party nights, and official Jack & Jill competitions up to All-Star. Organized by Rake Salo (Ekarolas), this multi-day festival combines a Scandinavian community atmosphere with a relaxed spa resort vibe.\n\nEverything takes place under one roof at the all-in-one Ikaalinen Spa & Resort (Huvilatie 2), featuring the Water Tropic thermal baths, a fitness area, free parking, and EV charging stations; room packages vary depending on the building. Travel from Germany is straightforward via flights to Tampere or Helsinki, followed by a bus from Tampere bus station (direct line to the resort) or the announced event shuttle.",
+      "highlight": "Finnish smoke sauna tradition by the lake: On Sunday evening, wrap up the WSDC festival with a booked savusauna session right on the resort's lakeshore.",
       "preis": "See organizer website"
     },
     "ev-wsdc-sea-sun-swing-jul27": {
@@ -1694,9 +1703,9 @@
       "preis": "190–250 CHF Full Pass (sold out / waiting list) · 10–25 CHF evening passes"
     },
     "ev-wsdc-swingvester-wels-dec26": {
-      "beschreibung": "Established New Year's Eve WSDC Registry Event in Upper Austria featuring five long party nights, six workshop levels, as well as Jack & Jill, Strictly, and Pro-Am competitions. Dancers appreciate the international lineup, German-language entry levels, and the lively New Year's Eve party.\n\nDancing takes place centrally at Tanzschule Hippmann (Pollheimerstraße 7) on 2,000 m² of hardwood dance floor across seven floors and three bars. The recommended 4-star partner hotel DOMERO / Amedia Plaza Kremsmünsterhof is just a two-minute walk away directly on the historic Wels Stadtplatz; additional old town hotels and the Wels train station are also comfortably within walking distance.",
-      "highlight": "New Year's Eve countdown on 2,000 m² of dance floor: New Year festival across seven floors and three bars at Tanzschule Hippmann – including German-language entry levels and five long party nights.",
-      "preis": "See organizer website"
+      "beschreibung": "An established WSDC Registry Event over New Year's Eve in Upper Austria featuring five long party nights, six workshop levels, as well as Jack & Jill, Strictly, and Pro-Am competitions. Dancers appreciate the international lineup, German-language beginner levels, and the lively New Year's Eve party.\n\nDancing takes place centrally at Tanzschule Hippmann (Pollheimerstraße 7) on 2,000 m² of hardwood dance floor across seven floors and three bars. Just a two-minute walk away, right on Wels' historic Stadtplatz, is the recommended 4-star partner hotel DOMERO / Amedia Plaza Kremsmünsterhof; other old-town hotels and Wels central station are also easily within walking distance.",
+      "highlight": "New Year's Eve countdown on 2,000 m² of dance floor: New Year's festival across seven dance floors and three bars at Tanzschule Hippmann – including German-language beginner levels and five long party nights.",
+      "preis": "€160 Workshop Pass · €150 German Track Pass · €120 Party Pass · €90 Intensive"
     },
     "ev-wsdc-trinity-swing-feb27": {
       "beschreibung": "Ireland's premier WSDC Registry festival in Dundalk (north of Dublin) featuring Champion instructors, a dedicated beginner track for WCS newcomers, WSDC competitions, a capped capacity for plenty of dance space, and the iconic joint pub night on Sunday.\n\nThe venue and event hotel is the 4-star Carrickdale Hotel & Spa (Ravensdale, Dundalk) offering spacious rooms (including family rooms for room sharing) and free cancellation up to 48 hours before arrival. Alternatively, nearby B&Bs and hotels in Dundalk and Newry are available; easily accessible via Dublin or Belfast airports.",
@@ -1759,6 +1768,11 @@
       "beschreibung": "Wintry WSDC Registry Event in Eastern Finland featuring workshops, intensives, competitions, and social dancing from Thursday to Sunday. This cozy festival draws dancers from across Europe every February for four days of personal community vibes and long party nights.\n\nEverything takes place as an all-in-one event at the Sport & Spa Hotel Vesileppis in Leppävirta on a 450 m² main dance floor under one roof. Between dance blocks, the on-site spa, winter activities around the Moomin Cave, and the chance to see the Northern Lights invite you to a unique getaway.",
       "highlight": "Spa resort, sauna & Northern Lights chance: All-in-one festival at Sport & Spa Hotel Vesileppis in Eastern Finland – including spa and gym access as well as winter activities around the Moomin Cave.",
       "preis": "150 € International Pass · 130 € Party Pass (190 € Late Pass)"
+    },
+    "ev-wsdc-winter-white-oslo-dec27": {
+      "beschreibung": "Long-running Norwegian WSDC Registry Event (an official WSDC event since 2014, organized by Ardena Gojani / ARGO Movement) in December near Oslo. Over five days, the festival offers leveled and all-level workshops, vibrant social dance nights, and official WSDC competitions in a warm, welcoming international community.\n\nAll workshops, parties, and competitions take place under one roof as an all-in-one event at Hotel Scandic Oslo Airport (Ravinevegen 15, Gardermoen), around 40 km north of downtown Oslo. Thanks to its location right at Oslo Airport Gardermoen (OSL), travel from Germany via direct flight is quick and straightforward; alternative hotels are also located around the airport.",
+      "highlight": "Complements classic workshops and WSDC competitions with a dedicated wellness track featuring yoga and mindfulness, alongside a warm, family-like hosting culture.",
+      "preis": "See organizer website"
     },
     "fi-social-helsinki-avec-social-fridays": {
       "beschreibung": "Regular Friday social night by Avec Dance Club in the Vallila district during the class season starting January 2027, featuring a rotating pre-party class at 6:00 PM followed by social dancing across two floors until 10:30 PM. Single tickets are easily available at the door, discounted couple tickets online via Mindbody until 5:45 PM; dance shoes or socks required.",

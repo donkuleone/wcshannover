@@ -4,6 +4,27 @@
  * Identische Texte (Eigennamen, technische Begriffe) stehen bewusst mit gleichem Wert hier, damit nichts „vergessen“ wirkt.
  */
 export const ADMIN_EN: Record<string, string> = {
+  // --- Embed-Nutzung (AdminEmbedStats) ---
+  'Embed-Nutzung (anonym)': 'Embed usage (anonymous)',
+  'Tageszähler pro Domain und Event – ohne Cookies, IPs oder Pfade.':
+    'Daily counters per domain and event – no cookies, IPs, or paths.',
+  'Eigene Domains & Tests anzeigen': 'Show own domains & tests',
+  'Aufrufe (7 Tage)': 'Views (7 days)',
+  'Aufrufe (30 Tage)': 'Views (30 days)',
+  'Fremde Domains': 'External domains',
+  'Klicks (30 Tage)': 'Clicks (30 days)',
+  'Lade Embed-Statistiken…': 'Loading embed statistics…',
+  'Fehler beim Laden der Embed-Statistiken.': 'Error loading embed statistics.',
+  'Noch keine externen Embed-Aufrufe erfasst.': 'No external embed views recorded yet.',
+  'Interne/Test-Aufrufe (30 Tage): {count}': 'Internal/test views (30 days): {count}',
+  'Event': 'Event',
+  'Views (7 T.)': 'Views (7d)',
+  'Views (30 T.)': 'Views (30d)',
+  'Klicks (30 T.)': 'Clicks (30d)',
+  'Modus': 'Mode',
+  'Zuletzt gesehen': 'Last seen',
+  'intern': 'internal',
+
   // --- Fehler- & Statusmeldungen (AdminPage) ---
   'Zeitüberschreitung nach {p0} s – bitte erneut versuchen.': 'Timed out after {p0} s – please try again.',
   'Fehler beim Laden des Admin-Bereichs.': 'Error loading the admin area.',
@@ -690,6 +711,7 @@ export const ADMIN_EN_EXTRA: Record<string, string> = {
 
 /** Meldungen der Admin-API (Server) → Englisch. Fehlende Texte erscheinen unübersetzt (Test schlägt dann fehl). */
 export const ADMIN_SERVER_EN: Record<string, string> = {
+  'Fehler beim Laden der Embed-Statistiken.': 'Error loading embed statistics.',
   'Feld "kategorie" ist erforderlich.': 'Field "kategorie" is required.',
   'Feld "ort" ist erforderlich (mindestens Stadt).': 'Field "ort" is required (at least the city).',
   'Feld "datum" ist erforderlich (oder eine Wiederholung angeben).':

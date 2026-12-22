@@ -4,6 +4,7 @@ import adminEditActivitySrc from '../components/AdminEditActivity.tsx?raw';
 import adminAnalyticsSrc from '../components/AdminAnalytics.tsx?raw';
 import adminProRequestsSrc from '../components/AdminProRequests.tsx?raw';
 import adminBoardSrc from '../components/AdminBoard.tsx?raw';
+import adminEmbedStatsSrc from '../components/AdminEmbedStats.tsx?raw';
 import adminStatsSrc from '../components/AdminStats.tsx?raw';
 import statsTimelineChartSrc from '../components/StatsTimelineChart.tsx?raw';
 import urlRiskBannerSrc from '../components/UrlRiskBanner.tsx?raw';
@@ -25,6 +26,7 @@ const ADMIN_SOURCES: Record<string, string> = {
   'AdminEditActivity.tsx': adminEditActivitySrc,
   'AdminProRequests.tsx': adminProRequestsSrc,
   'AdminBoard.tsx': adminBoardSrc,
+  'AdminEmbedStats.tsx': adminEmbedStatsSrc,
   'AdminStats.tsx': adminStatsSrc,
   'StatsTimelineChart.tsx': statsTimelineChartSrc,
   'UrlRiskBanner.tsx': urlRiskBannerSrc,

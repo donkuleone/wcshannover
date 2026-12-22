@@ -139,9 +139,59 @@
     return DEFAULT_API_BASE + '/';
   }
 
+  function withUtm(raw) {
+    var safe = safeUrl(raw);
+    try {
+      var parsed = new URL(safe, DEFAULT_API_BASE);
+      if (!parsed.searchParams.has('utm_source')) {
+        parsed.searchParams.set('utm_source', 'embed');
+      }
+      if (!parsed.searchParams.has('utm_medium')) {
+        parsed.searchParams.set('utm_medium', 'board');
+      }
+      return parsed.toString();
+    } catch (e) {
+      return safe;
+    }
+  }
+
+  function detectMode(el) {
+    if (el && el.tagName && String(el.tagName).toUpperCase() === 'SUGARPUSH-BOARD') {
+      return 'webcomponent';
+    }
+    return 'loader';
+  }
+
+  function sendEmbedPing(cfg, mode, kind) {
+    if (!cfg || !cfg.eventId || !cfg.apiBase) return;
+    try {
+      var url = cfg.apiBase + '/api/embed-ping';
+      var payload = JSON.stringify({
+        kind: kind === 'click' ? 'click' : 'view',
+        eventId: cfg.eventId,
+        mode: mode || 'unknown',
+      });
+      if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+        var blob = new Blob([payload], { type: 'text/plain;charset=UTF-8' });
+        if (navigator.sendBeacon(url, blob)) return;
+      }
+      if (typeof fetch === 'function') {
+        fetch(url, {
+          method: 'POST',
+          mode: 'cors',
+          keepalive: true,
+          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+          body: payload,
+        }).catch(function () {});
+      }
+    } catch (e) {
+      // Tracking darf das Widget niemals stören
+    }
+  }
+
   function replyUrl(rawEventUrl, postId) {
-    var base = safeUrl(rawEventUrl).split('#')[0];
-    if (!postId) return safeUrl(rawEventUrl);
+    var base = withUtm(rawEventUrl).split('#')[0];
+    if (!postId) return withUtm(rawEventUrl);
     return base + '#board-reply=' + encodeURIComponent(String(postId));
   }
 
@@ -155,7 +205,7 @@
     var rawDisclaimer = attr('show-disclaimer').toLowerCase();
     return {
       eventId: attr('event-id').trim(),
-      eventUrl: safeUrl(attr('event-url') || DEFAULT_API_BASE + '/'),
+      eventUrl: withUtm(attr('event-url') || DEFAULT_API_BASE + '/'),
       lang: rawLang === 'de' ? 'de' : 'en',
       theme: rawTheme === 'dark' || rawTheme === 'light' ? rawTheme : 'auto',
       limit: Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(20, Math.floor(rawLimit)) : DEFAULT_LIMIT,
@@ -372,7 +422,16 @@
           render();
         });
       });
+
+      shadow.querySelectorAll('a[href]').forEach(function (link) {
+        link.addEventListener('click', function () {
+          sendEmbedPing(cfg, mode, 'click');
+        });
+      });
     }
+
+    var mode = detectMode(host);
+    var pingedEventId = '';
 
     function load() {
       var cfg = readConfig(host);
@@ -380,6 +439,10 @@
         state.loading = false;
         render();
         return;
+      }
+      if (pingedEventId !== cfg.eventId) {
+        pingedEventId = cfg.eventId;
+        sendEmbedPing(cfg, mode, 'view');
       }
       state.loading = true;
       state.error = false;

@@ -187,6 +187,11 @@ export function ForOrganizersPage() {
                 ? 'Die Live-Einbindung ist bewusst read-only (sicher & ohne Spam-Risiko). Klicks auf „Eintrag erstellen“ oder „Nachricht“ führen direkt zur Pinnwand auf sugarpush.dance.'
                 : 'The inline embed is read-only by design (safe & spam-proof). Clicking “New post” or “Message” opens your event board directly on sugarpush.dance.'}
             </p>
+            <p class="text-[11px] sm:text-xs text-wcsNavy-400 dark:text-slate-400/90 mt-1">
+              {isDe
+                ? 'Datenschutz: Das Embed zählt ausschließlich anonyme Tagesaufrufe und Klicks pro Domain – ohne Cookies, IP-Adressen oder Seitenpfade. Links tragen UTM-Parameter (utm_source=embed).'
+                : 'Privacy: the embed only records anonymous daily load and click counts per domain – no cookies, IP addresses, or page paths. Outgoing links carry UTM tags (utm_source=embed).'}
+            </p>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
             <label class="flex flex-col gap-1 font-semibold text-wcsNavy-700 dark:text-slate-300 sm:col-span-2">

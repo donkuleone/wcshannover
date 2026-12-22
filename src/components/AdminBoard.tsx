@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
 import { ta } from '../lib/adminI18n.ts';
 import { getBoardPostBadgeLabel } from '../lib/board.ts';
+import { AdminEmbedStats } from './AdminEmbedStats.tsx';
 
 interface AdminBoardPost {
   id: string;
@@ -402,6 +403,8 @@ export function AdminBoard({ fetchJson, onFeedback }: AdminBoardProps) {
           })}
         </div>
       )}
+
+      <AdminEmbedStats fetchJson={fetchJson} onFeedback={onFeedback} />
     </div>
   );
 }

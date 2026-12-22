@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-21T05:53:02.889Z",
-  "count": 523,
+  "generatedAt": "2026-12-22T02:13:01.152Z",
+  "count": 521,
   "translations": {
     "at-social-linz-dancingworld-20270130": {
       "beschreibung": "Open West Coast Swing social evening at Tanzschule Dancing World in Linz-Urfahr for all levels. Enjoy social dancing and practice to current WCS music on the spacious dance floor with a well-maintained bar area and seating – drop-ins are warmly welcome. The venue in Linz-Urfahr is easily reachable by public transit via tram/bus towards Dornach as well as by car.",
@@ -204,10 +204,6 @@
     "cz-social-brno-wob-stolarna-mittwoch": {
       "beschreibung": "Weekly 100% West Coast Swing social dance by the Brno community Westies of Brno (WoB) every Wednesday evening at Taneční studio Stolárna (Sál č. 1) right after WCS classes. Open to all levels and curious guests in a relaxed atmosphere for a recommended contribution of 50 CZK; quick advance registration in the Stolárna system is recommended.",
       "preis": "50 CZK (recommended)"
-    },
-    "cz-social-prag-simplythewest-20261221": {
-      "beschreibung": "Christmas year-end WCS party at the Simply the West studio in Prague's Malá Strana (Lesser Town), extended until 10:00 PM directly following the surprise workshop at 6:30 PM. Cookies and Christmas sweaters are warmly encouraged. Public transit: Tram 9 and 15 directly to the Švandovo divadlo stop at náměstí Kinských.",
-      "preis": "100 CZK"
     },
     "cz-social-prag-wcs-prague-di": {
       "beschreibung": "Regular weekly West Coast Swing dance party by WCS Prague for local dancers and international guests at Tanzstudio Top Dance Prague. Admission is paid directly to the DJ; a Christmas edition takes place on December 22, with regular Tuesday parties continuing in January. Easily accessible by tram to Libeňský most or from Metro Palmovka.",
@@ -2005,9 +2001,6 @@
     },
     "lu-social-luxemburg-wcslux-outdoor-20270715": {
       "beschreibung": "Open summer open-air social by West Coast Swing Luxembourg a.s.b.l. (WCSLux) outdoors in the heart of Luxembourg City. Dancers of all levels and international guests without a fixed dance partner are welcome; exact time and meeting point can be found on the club calendar. Public transit: All buses, trams, and trains across Luxembourg are free of charge nationwide."
-    },
-    "lu-social-luxemburg-wcslux-practice-20261221": {
-      "beschreibung": "Guided WCS practice and social evening hosted by West Coast Swing Luxembourg a.s.b.l. (WCSLux) in English and French. Following this session at Altrimenti, further Thursday dates will take place in 2027 on 21.01., 11.03., 29.04., and 03.06.2027 at Youth Hostel Luxembourg City. Public transit: buses and trams are free of charge throughout Luxembourg; Parking Monterey is located approx. 100 m away."
     },
     "nl-social-amsterdam-ams2dance-20261227": {
       "beschreibung": "Festive afternoon social dancing party by Ams2dance in Amsterdam between Christmas and New Year. Four hours of relaxed West Coast Swing dancing for all levels with no partner required, open via drop-in also to guests outside of regular classes. The dance school Baila Bel Air is located on Anthony Fokkerweg in the south of Amsterdam and is easily accessible.",

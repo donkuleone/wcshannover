@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-21T11:02:34.926Z",
+  "updatedAt": "2026-12-22T02:13:02.338Z",
   "snapshots": [
     {
       "date": "2026-12-14",
@@ -1103,6 +1103,170 @@
         "LU": [
           2,
           2
+        ],
+        "MY": [
+          1,
+          0
+        ],
+        "NL": [
+          22,
+          20
+        ],
+        "NO": [
+          11,
+          8
+        ],
+        "NZ": [
+          1,
+          0
+        ],
+        "PL": [
+          14,
+          10
+        ],
+        "PT": [
+          5,
+          4
+        ],
+        "RO": [
+          2,
+          2
+        ],
+        "RU": [
+          3,
+          0
+        ],
+        "SE": [
+          12,
+          5
+        ],
+        "SG": [
+          2,
+          0
+        ],
+        "SI": [
+          5,
+          4
+        ],
+        "US": [
+          66,
+          0
+        ]
+      }
+    },
+    {
+      "date": "2026-12-22",
+      "totals": {
+        "total": 521,
+        "socials": 219,
+        "openWorkshopParties": 8,
+        "socialsTotal": 227,
+        "kurse": 102,
+        "workshops": 21,
+        "festivals": 17,
+        "sonstiges": 2,
+        "proEvents": 30,
+        "wsdcEvents": 160,
+        "recurring": 155
+      },
+      "scopes": {
+        "regionalHannover": 154,
+        "overregionalDe": 66,
+        "dach": 280,
+        "europe": 435,
+        "globalNonEurope": 86
+      },
+      "coverage": {
+        "countries": 31,
+        "cities": 210,
+        "euWithSocials": 21,
+        "euNoSocials": 1,
+        "euLowSocials": 3,
+        "euMissing": 6
+      },
+      "quality": {
+        "missingCoords": 0,
+        "cityFallbackCoords": 83,
+        "missingDescription": 0,
+        "missingLinks": 0,
+        "manualStatus": 2
+      },
+      "byCountry": {
+        "AT": [
+          9,
+          6
+        ],
+        "AU": [
+          4,
+          0
+        ],
+        "BE": [
+          9,
+          7
+        ],
+        "BG": [
+          3,
+          2
+        ],
+        "BR": [
+          1,
+          0
+        ],
+        "CA": [
+          7,
+          0
+        ],
+        "CH": [
+          35,
+          34
+        ],
+        "CZ": [
+          6,
+          4
+        ],
+        "DE": [
+          236,
+          86
+        ],
+        "DK": [
+          3,
+          3
+        ],
+        "ES": [
+          10,
+          8
+        ],
+        "FI": [
+          5,
+          3
+        ],
+        "FR": [
+          18,
+          6
+        ],
+        "GB": [
+          11,
+          4
+        ],
+        "HU": [
+          11,
+          7
+        ],
+        "IE": [
+          1,
+          0
+        ],
+        "IT": [
+          6,
+          3
+        ],
+        "KR": [
+          1,
+          0
+        ],
+        "LU": [
+          1,
+          1
         ],
         "MY": [
           1,

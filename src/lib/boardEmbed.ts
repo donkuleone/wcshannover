@@ -381,6 +381,35 @@ export function renderBoardSectionHtml(params: {
       </div>
     </form>
   </div>
+</div>
+<div id="board-report-modal" class="board-modal-backdrop" hidden>
+  <div class="board-modal" role="dialog" aria-modal="true" aria-labelledby="board-report-title">
+    <div class="board-modal-head">
+      <h3 id="board-report-title">${isEn ? 'Report post' : 'Eintrag melden'}</h3>
+      <button type="button" class="btn" id="board-report-close" aria-label="Close">×</button>
+    </div>
+    <form id="board-report-form">
+      <input type="hidden" name="postId" id="br-post-id" />
+      <div class="board-field">
+        <label for="br-category">${isEn ? 'Reason' : 'Grund'}</label>
+        <select id="br-category" name="category">
+          <option value="Suspicious / possible scam">${isEn ? 'Suspicious / possible scam' : 'Verdächtig / möglicher Betrug'}</option>
+          <option value="Overpriced / above face value">${isEn ? 'Overpriced / above face value' : 'Überteuert / über Originalpreis'}</option>
+          <option value="Already taken / outdated">${isEn ? 'Already taken / outdated' : 'Bereits vergeben / veraltet'}</option>
+          <option value="Spam / off-topic">${isEn ? 'Spam / off-topic' : 'Spam / unpassender Inhalt'}</option>
+          <option value="Other">${isEn ? 'Other' : 'Sonstiges'}</option>
+        </select>
+      </div>
+      <div class="board-field">
+        <label for="br-note">${isEn ? 'Short details (optional)' : 'Kurze Info (optional)'}</label>
+        <textarea id="br-note" name="note" rows="2" maxlength="220" placeholder="${isEn ? 'Why should we review this post?' : 'Warum sollen wir den Eintrag prüfen?'}"></textarea>
+      </div>
+      <div id="br-feedback" hidden></div>
+      <div style="display:flex;justify-content:flex-end;gap:0.5rem;margin-top:0.85rem">
+        <button type="submit" class="btn btn-primary" id="br-submit">${isEn ? 'Send report' : 'Meldung senden'}</button>
+      </div>
+    </form>
+  </div>
 </div>`;
 }
 
@@ -427,6 +456,9 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
     var compForm = document.getElementById('board-composer-form');
     var msgModal = document.getElementById('board-msg-modal');
     var msgForm = document.getElementById('board-msg-form');
+    var repModal = document.getElementById('board-report-modal');
+    var repForm = document.getElementById('board-report-form');
+    var lastReportBtn = null;
     var activeFilter = 'all';
     var activeType = 'ticket';
     var posts = [];
@@ -459,6 +491,16 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
     }
     function closeMsg() {
       if (msgModal) msgModal.hidden = true;
+    }
+    function openReport(postId, triggerBtn) {
+      if (!repModal) return;
+      lastReportBtn = triggerBtn || null;
+      document.getElementById('br-post-id').value = postId;
+      document.getElementById('br-feedback').hidden = true;
+      repModal.hidden = false;
+    }
+    function closeReport() {
+      if (repModal) repModal.hidden = true;
     }
 
     function renderBoard() {
@@ -536,13 +578,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         btn.addEventListener('click', function () {
           var pid = btn.getAttribute('data-breport-id') || '';
           if (!pid) return;
-          btn.textContent = isEn ? 'Reported' : 'Gemeldet';
-          btn.disabled = true;
-          fetch('/api/board-action', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'report', postId: pid, eventTitle: eventTitle, locale: locale })
-          }).catch(function () {});
+          openReport(pid, btn);
         });
       });
     }
@@ -627,6 +663,51 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
     if (compClose) compClose.addEventListener('click', closeComposer);
     var msgClose = document.getElementById('board-msg-close');
     if (msgClose) msgClose.addEventListener('click', closeMsg);
+    var repClose = document.getElementById('board-report-close');
+    if (repClose) repClose.addEventListener('click', closeReport);
+    if (repForm) repForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var fb = document.getElementById('br-feedback');
+      var submitBtn = document.getElementById('br-submit');
+      submitBtn.disabled = true;
+      var cat = repForm.category.value || '';
+      var note = (repForm.note.value || '').trim();
+      var reason = note ? (cat + ': ' + note) : cat;
+      fetch('/api/board-action', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'report',
+          postId: repForm.postId.value,
+          reason: reason,
+          eventTitle: eventTitle,
+          locale: locale
+        })
+      }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+        .then(function (res) {
+          submitBtn.disabled = false;
+          if (res.ok && res.d && res.d.ok) {
+            fb.className = 'board-status-banner';
+            fb.textContent = isEn ? 'Thanks! We received your report.' : 'Danke! Deine Meldung wurde übermittelt.';
+            fb.hidden = false;
+            if (lastReportBtn) {
+              lastReportBtn.textContent = isEn ? 'Reported' : 'Gemeldet';
+              lastReportBtn.disabled = true;
+            }
+            repForm.reset();
+            setTimeout(closeReport, 900);
+          } else {
+            fb.className = 'board-status-banner board-status-error';
+            fb.textContent = (res.d && res.d.error) || 'Could not send report.';
+            fb.hidden = false;
+          }
+        }).catch(function () {
+          submitBtn.disabled = false;
+          fb.className = 'board-status-banner board-status-error';
+          fb.textContent = isEn ? 'Network error. Please try again.' : 'Netzwerkfehler. Bitte erneut versuchen.';
+          fb.hidden = false;
+        });
+    });
 
     if (compModal) compModal.querySelectorAll('[data-btype]').forEach(function (btn) {
       btn.addEventListener('click', function () {

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import adminEditActivitySrc from '../components/AdminEditActivity.tsx?raw';
 import adminAnalyticsSrc from '../components/AdminAnalytics.tsx?raw';
 import adminProRequestsSrc from '../components/AdminProRequests.tsx?raw';
+import adminBoardSrc from '../components/AdminBoard.tsx?raw';
 import adminStatsSrc from '../components/AdminStats.tsx?raw';
 import statsTimelineChartSrc from '../components/StatsTimelineChart.tsx?raw';
 import urlRiskBannerSrc from '../components/UrlRiskBanner.tsx?raw';
@@ -23,6 +24,7 @@ const ADMIN_SOURCES: Record<string, string> = {
   'AdminAnalytics.tsx': adminAnalyticsSrc,
   'AdminEditActivity.tsx': adminEditActivitySrc,
   'AdminProRequests.tsx': adminProRequestsSrc,
+  'AdminBoard.tsx': adminBoardSrc,
   'AdminStats.tsx': adminStatsSrc,
   'StatsTimelineChart.tsx': statsTimelineChartSrc,
   'UrlRiskBanner.tsx': urlRiskBannerSrc,

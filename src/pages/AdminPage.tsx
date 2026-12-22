@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { AdminAnalytics } from '../components/AdminAnalytics.tsx';
 import { AdminEditActivity } from '../components/AdminEditActivity.tsx';
 import { AdminProRequests } from '../components/AdminProRequests.tsx';
+import { AdminBoard } from '../components/AdminBoard.tsx';
 import { AdminStats } from '../components/AdminStats.tsx';
 import { DiffValue } from '../components/DiffValue.tsx';
 import { UrlRiskBanner } from '../components/UrlRiskBanner.tsx';
@@ -23,7 +24,7 @@ import {
 import { applyAdminLocale, resolveInitialAdminLocale, ta, translateRiskReason, translateServerMessage } from '../lib/adminI18n.ts';
 import type { Locale } from '../lib/i18n.ts';
 
-type AdminTab = 'submissions' | 'whatsapp' | 'events' | 'limits' | 'analytics' | 'stats' | 'edits' | 'pros';
+type AdminTab = 'submissions' | 'whatsapp' | 'events' | 'limits' | 'analytics' | 'stats' | 'edits' | 'pros' | 'board';
 
 interface RateLimitEntry {
   bucketKey: string;
@@ -168,7 +169,8 @@ function getInitialAdminTab(): AdminTab {
     param === 'analytics' ||
     param === 'stats' ||
     param === 'edits' ||
-    param === 'pros'
+    param === 'pros' ||
+    param === 'board'
   ) {
     return param;
   }
@@ -1124,12 +1126,35 @@ export function AdminPage() {
                     : 'bg-wcsNavy-50 dark:bg-wcsNavy-800 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700'
                 }`}
               >{ta('Pro-Radar Anfragen')}</button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('board')}
+                class={`px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
+                  activeTab === 'board'
+                    ? 'bg-wcsPink-500 text-white'
+                    : 'bg-wcsNavy-50 dark:bg-wcsNavy-800 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700'
+                }`}
+              >{ta('Pinnwand')}</button>
             </div>
 
             {activeTab === 'analytics' && <AdminAnalytics fetchJson={fetchAdminJson} />}
             {activeTab === 'stats' && <AdminStats />}
             {activeTab === 'pros' && (
               <AdminProRequests
+                fetchJson={fetchAdminJson}
+                onFeedback={(msg, isError) => {
+                  if (isError) {
+                    setErrorMsg(msg);
+                    setFeedbackMsg(null);
+                  } else {
+                    setFeedbackMsg(msg);
+                    setErrorMsg(null);
+                  }
+                }}
+              />
+            )}
+            {activeTab === 'board' && (
+              <AdminBoard
                 fetchJson={fetchAdminJson}
                 onFeedback={(msg, isError) => {
                   if (isError) {

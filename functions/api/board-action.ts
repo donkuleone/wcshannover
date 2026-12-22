@@ -259,10 +259,12 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         .prepare(
           `UPDATE board_posts
            SET report_count = report_count + 1,
+               last_report_reason = ?,
+               last_reported_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now'),
                updated_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now')
            WHERE id = ?;`,
         )
-        .bind(postId)
+        .bind(reason, postId)
         .run();
 
       if (resendKey && adminEmail) {
@@ -276,7 +278,10 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
             `Ein Pinnwand-Eintrag wurde gemeldet:`,
             `Eintrag-ID: ${postId}`,
             ...(eventTitle ? [`Event: ${eventTitle}`] : []),
-            ...(reason ? [`Grund: ${reason}`] : []),
+            `Grund: ${reason || '(kein Grund angegeben)'}`,
+            '',
+            'Im Admin-Dashboard prüfen oder entfernen:',
+            'https://sugarpush.dance/admin/?tab=board',
           ].join('\n'),
         });
       }

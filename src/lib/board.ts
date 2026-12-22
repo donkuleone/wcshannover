@@ -79,6 +79,8 @@ export const ENSURE_BOARD_POSTS_TABLE_SQL = `CREATE TABLE IF NOT EXISTS board_po
   manage_token_hash TEXT,
   event_end_date TEXT NOT NULL DEFAULT '',
   report_count INTEGER NOT NULL DEFAULT 0,
+  last_report_reason TEXT NOT NULL DEFAULT '',
+  last_reported_at TEXT,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
   confirmed_at TEXT,

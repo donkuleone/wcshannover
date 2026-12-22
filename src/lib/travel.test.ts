@@ -11,6 +11,7 @@ import {
   parseTrainerList,
   parseVideoLink,
   resolveHotelStayDates,
+  shouldShowBahnDeLink,
   shouldShowHotelSearch,
 } from './travel.ts';
 import type { WcsEvent } from './types.ts';
@@ -151,6 +152,33 @@ describe('travel & enrichment helpers', () => {
     expect(buildBahnDeUrl(ev)).toContain('zoei=8103000');
     expect(buildBookingComUrl(ev)).toContain('ss=Wien');
     expect(buildBookingComUrl(ev)).not.toContain('order=distance_from_search');
+  });
+
+  it('omits Hannover origin when preselectOriginHannover is false and limits bahn.de to DACH on sugarpush', () => {
+    const evHamburg = makeEvent({ region: 'hamburg', countryCode: 'DE' });
+    const bahnSugarPush = buildBahnDeUrl(evHamburg, 'en', { preselectOriginHannover: false });
+    expect(bahnSugarPush).toContain('https://int.bahn.de/en/buchung/fahrplan/suche#');
+    expect(bahnSugarPush).toContain('sts=false');
+    expect(bahnSugarPush).not.toContain('so=');
+    expect(bahnSugarPush).not.toContain('soei=');
+    expect(bahnSugarPush).toContain('zo=Hamburg%20Hbf');
+    expect(bahnSugarPush).toContain('zoei=8002549');
+
+    const evParis = makeEvent({ region: 'paris', regionLabel: 'Paris (FR)', countryCode: 'FR' });
+    expect(shouldShowBahnDeLink(evHamburg, 'hannover')).toBe(true);
+    expect(shouldShowBahnDeLink(evParis, 'hannover')).toBe(true);
+    expect(shouldShowBahnDeLink(evHamburg, 'sugarpush')).toBe(true);
+    expect(shouldShowBahnDeLink(makeEvent({ region: 'wien', countryCode: 'AT' }), 'sugarpush')).toBe(true);
+    expect(shouldShowBahnDeLink(evParis, 'sugarpush')).toBe(false);
+  });
+
+  it('passes active locale to Google Hotels, Booking.com, and bahn.de links on EN detail pages', () => {
+    const ev = makeEvent({ coordSource: 'nominatim' });
+    const html = renderStaticEventDetailHtml(ev, [ev], { locale: 'en' });
+    expect(html).toContain('https://www.google.com/travel/hotels?q=Hotels+near+');
+    expect(html).toContain('hl=en');
+    expect(html).toContain('https://www.booking.com/searchresults.en-gb.html?');
+    expect(html).toContain('https://int.bahn.de/en/buchung/fahrplan/suche#');
   });
 
   it('parses trainers, location details, video links, and ticket statuses', () => {

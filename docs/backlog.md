@@ -26,6 +26,10 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
       * Bei Einmal-/Mehrtages-Events (kurzlebig) bringt eine erneute Generierung bereits fertiger kuratierter Texte kaum Mehrwert, kostet aber Aufwand/Tokens und riskiert Qualitätsverluste.
       * **Ausnahme (event-driven, nicht zeitgesteuert):** (a) Wiederkehrende Angebote (`wiederholung`), die dauerhaft live bleiben (dort ggf. jährlicher Check), oder (b) wenn sich die Quell-Daten/Beschreibung real ändern – exakt das Pattern, das `source_hash` + `is_manual` bei `event_translations` bereits vormacht.
 
+* **Internationale Reise-/Anreise-Links für `sugarpush.dance` prüfen (Trainline / Rome2Rio) *(aufgenommen am 22.12.2026, offen)*:**
+  * **Hintergrund:** Auf `sugarpush.dance` wird `bahn.de` nur noch für DE-/DACH-Events angezeigt (und ohne vorbelegten Startbahnhof `Hannover Hbf`). Google Hotels und Booking.com funktionieren bereits weltweit (inkl. übergebener Sprache `locale`).
+  * **Idee:** Für internationale Events außerhalb DACH optional **Trainline** (Europa) oder **Rome2Rio** (weltweit) als neutralen, cookie-/affiliate-freien Reise-Deep-Link auf Event-Detailseiten prüfen (Sprachparameter DE/EN beachten).
+
 ## Onboarding, Video & Reichweite
 
 * **Teaser-Video („Kurz-Tour“) nativ per HTML5 auf `wcs-hannover.de` einbinden — *Umgesetzt (19.12.2026)*:**

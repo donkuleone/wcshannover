@@ -1,5 +1,5 @@
 import { getTodayIso, isValidHttpUrl, pad2 } from './events.ts';
-import { formatCityDisplayName } from './geo.ts';
+import { formatCityDisplayName, isDachCountryCode, resolveEventCountryCode } from './geo.ts';
 import { MONTH_SHORT, type Locale } from './i18n.ts';
 import type { WcsEvent } from './types.ts';
 
@@ -231,16 +231,38 @@ function encodeHashPairs(pairs: Array<[string, string]>): string {
     .join('&');
 }
 
+export interface BahnDeOptions {
+  /** Startbahnhof Hannover Hbf vorbelegen (Standard: true für wcs-hannover.de, false für sugarpush.dance). */
+  preselectOriginHannover?: boolean;
+}
+
+/**
+ * Entscheidet, ob der bahn.de-Anreiselink für ein Event angezeigt werden soll.
+ * Auf wcs-hannover.de immer sichtbar; auf sugarpush.dance nur für DE-/DACH-Events.
+ */
+export function shouldShowBahnDeLink(
+  ev: Pick<WcsEvent, 'region' | 'regionLabel' | 'countryCode'>,
+  brandId: 'hannover' | 'sugarpush' = 'hannover',
+): boolean {
+  if (brandId === 'sugarpush') {
+    return isDachCountryCode(resolveEventCountryCode(ev));
+  }
+  return true;
+}
+
 /**
  * Erzeugt einen vorbefüllten bahn.de-Verbindungs-Deep-Link mit korrekten
  * DB-Parametern (`so`, `zo`, `soid`, `zoid`, `soei`, `zoei`, `hd`).
  * Bei bekannten DE-/DACH-Zielbahnhöfen außerhalb Hannovers startet die Suche
- * ab `Hannover Hbf` direkt mit Ergebnissen; sonst öffnet das vorbefüllte Formular.
+ * ab `Hannover Hbf` direkt mit Ergebnissen (falls `preselectOriginHannover` nicht `false`);
+ * sonst öffnet das vorbefüllte Formular nur mit dem Zielbahnhof.
  */
 export function buildBahnDeUrl(
   ev: Pick<WcsEvent, 'datum' | 'region' | 'regionLabel'>,
   locale: Locale = 'de',
+  options: BahnDeOptions = {},
 ): string {
+  const preselectOrigin = options.preselectOriginHannover ?? true;
   const city = getCleanCityName(ev);
   const regionKey = String(ev.region || '').trim().toLowerCase();
   const isHannover = regionKey === 'hannover' || city.toLowerCase() === 'hannover';
@@ -248,7 +270,7 @@ export function buildBahnDeUrl(
 
   const pairs: Array<[string, string]> = [];
 
-  if (!isHannover && targetStation) {
+  if (preselectOrigin && !isHannover && targetStation) {
     pairs.push(
       ['sts', 'true'],
       ['so', HANNOVER_HBF.name],
@@ -268,13 +290,26 @@ export function buildBahnDeUrl(
       ['zot', 'ST'],
       ['zoei', HANNOVER_HBF.ibnr],
     );
-  } else {
+  } else if (!preselectOrigin && targetStation) {
+    pairs.push(
+      ['sts', 'false'],
+      ['zo', targetStation.name],
+      ['zoid', buildDbStationId(targetStation)],
+      ['zot', 'ST'],
+      ['zoei', targetStation.ibnr],
+    );
+  } else if (preselectOrigin) {
     pairs.push(
       ['sts', 'false'],
       ['so', HANNOVER_HBF.name],
       ['soid', buildDbStationId(HANNOVER_HBF)],
       ['sot', 'ST'],
       ['soei', HANNOVER_HBF.ibnr],
+      ['zo', city],
+    );
+  } else {
+    pairs.push(
+      ['sts', 'false'],
       ['zo', city],
     );
   }

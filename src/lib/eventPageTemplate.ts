@@ -58,6 +58,7 @@ import {
   parseTrainerList,
   parseVideoLink,
   resolveHotelStayDates,
+  shouldShowBahnDeLink,
   shouldShowHotelSearch,
 } from './travel.ts';
 import type { WcsEvent } from './types.ts';
@@ -1352,14 +1353,19 @@ export function renderStaticEventDetailHtml(
 
       ${(() => {
         const showHotels = shouldShowHotelSearch(ev);
+        const showBahn = shouldShowBahnDeLink(ev, ACTIVE_BRAND.id);
         const stay = resolveHotelStayDates(ev);
         const staySub =
           showHotels && stay
             ? `${formatEventDateDisplay({ datum: stay.checkIn, endDatum: stay.checkOut }, locale)} (${stay.nights} ${stay.nights === 1 ? L.night : L.nights})`
             : '';
-        const bahnUrl = buildBahnDeUrl(ev);
-        const googleHotelsUrl = showHotels ? buildGoogleHotelsUrl(ev) : '';
-        const bookingUrl = showHotels ? buildBookingComUrl(ev) : '';
+        const bahnUrl = showBahn
+          ? buildBahnDeUrl(ev, locale, {
+              preselectOriginHannover: ACTIVE_BRAND.id !== 'sugarpush',
+            })
+          : '';
+        const googleHotelsUrl = showHotels ? buildGoogleHotelsUrl(ev, locale) : '';
+        const bookingUrl = showHotels ? buildBookingComUrl(ev, locale) : '';
         return `<section class="travel-box" aria-labelledby="travel-heading" data-event-travel="true">
         <div class="travel-box-head">
           <h2 id="travel-heading" class="travel-box-title">${showHotels ? L.travelAndStay : L.travel}</h2>
@@ -1381,7 +1387,11 @@ export function renderStaticEventDetailHtml(
               ? `<a class="btn" data-hotel-link="booking" href="${escapeHtml(bookingUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Hotel-Link" data-umami-event-typ="booking" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">Booking.com ↗</a>`
               : ''
           }
-          <a class="btn" data-travel-link="bahn" href="${escapeHtml(bahnUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Bahn-Anreise" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">${L.bahn} ↗</a>
+          ${
+            bahnUrl
+              ? `<a class="btn" data-travel-link="bahn" href="${escapeHtml(bahnUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Bahn-Anreise" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">${L.bahn} ↗</a>`
+              : ''
+          }
           <a class="btn" data-travel-link="maps" href="${escapeHtml(mapsPlaceUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Google Maps (Detailseite)" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">Google Maps ↗</a>
           <a class="btn" data-travel-link="route" href="${escapeHtml(mapsDirUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Google Maps (Route)" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">${L.route} ↗</a>
         </div>

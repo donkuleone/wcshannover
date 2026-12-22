@@ -293,7 +293,7 @@ export function renderBoardSectionHtml(params: {
           ? 'Need a ticket transfer or registration partner?'
           : 'Ticket abzugeben oder Anmeldepartner:in gesucht?'
       }</span>
-      <button type="button" class="btn" id="board-open-composer-btn">${isEn ? 'Open board' : 'Pinnwand öffnen'}</button>
+      <button type="button" class="btn" id="board-open-composer-btn">+ ${isEn ? 'New post' : 'Eintrag erstellen'}</button>
     </div>
   </div>
 </section>
@@ -600,8 +600,8 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         } else {
           bodyEl.innerHTML =
             '<div class="board-inline-bar"><span><strong>' + (isEn ? 'Waitlist &amp; Tickets Board:' : 'Warteliste &amp; Tickets:') + '</strong> ' +
-            (isEn ? 'Need a ticket transfer or registration partner?' : 'Ticket abzugeben oder Anmeldepartner:in gesucht?') + '</span>' +
-            '<button type="button" class="btn" id="board-open-composer-btn">' + (isEn ? 'Open board' : 'Pinnwand öffnen') + '</button></div>';
+            (isEn ? 'No posts yet — need a ticket transfer or registration partner?' : 'Noch keine Einträge — Ticket abzugeben oder Anmeldepartner:in gesucht?') + '</span>' +
+            '<button type="button" class="btn" id="board-open-composer-btn">+ ' + (isEn ? 'New post' : 'Eintrag erstellen') + '</button></div>';
         }
         var openBtn = document.getElementById('board-open-composer-btn');
         if (openBtn) openBtn.addEventListener('click', openComposer);

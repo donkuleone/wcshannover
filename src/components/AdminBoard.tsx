@@ -75,6 +75,17 @@ function getStatusClass(status: AdminBoardPost['status'], reportCount: number): 
   }
 }
 
+function computeBoardCounts(posts: AdminBoardPost[]): AdminBoardPayload['counts'] {
+  return {
+    total: posts.length,
+    active: posts.filter((p) => p.status === 'active').length,
+    paused: posts.filter((p) => p.status === 'paused').length,
+    reported: posts.filter((p) => p.report_count > 0 && p.status === 'active').length,
+    pending: posts.filter((p) => p.status === 'pending').length,
+    removed: posts.filter((p) => p.status === 'removed' || p.status === 'done').length,
+  };
+}
+
 function getInitialBoardFilter(): BoardFilter {
   if (typeof window === 'undefined') return 'all';
   const param = new URLSearchParams(window.location.search).get('filter')?.toLowerCase();
@@ -116,7 +127,7 @@ export function AdminBoard({ fetchJson, onFeedback }: AdminBoardProps) {
     }
     setBusyId(id);
     try {
-      const res = await fetchJson<{ ok: boolean; email?: string }>('/api/admin/board', {
+      const res = await fetchJson<{ ok: boolean; email?: string; status?: AdminBoardPost['status'] }>('/api/admin/board', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id, action }),
@@ -124,8 +135,33 @@ export function AdminBoard({ fetchJson, onFeedback }: AdminBoardProps) {
       if (action === 'resend_link') {
         onFeedback(ta('Verwaltungs-Link wurde erneut an {email} gesendet.', { email: res.email || '—' }));
       } else {
+        setData((prev) => {
+          if (!prev) return prev;
+          if (action === 'delete') {
+            const posts = prev.posts.filter((p) => p.id !== id);
+            return { ...prev, posts, counts: computeBoardCounts(posts) };
+          }
+          const statusMap: Record<'remove' | 'done' | 'pause' | 'restore', AdminBoardPost['status']> = {
+            remove: 'removed',
+            done: 'done',
+            pause: 'paused',
+            restore: 'active',
+          };
+          const nextStatus = res.status ?? statusMap[action];
+          const nowIso = new Date().toISOString();
+          const posts = prev.posts.map((p) =>
+            p.id === id
+              ? {
+                  ...p,
+                  status: nextStatus,
+                  report_count: nextStatus === 'active' ? 0 : p.report_count,
+                  updated_at: nowIso,
+                }
+              : p,
+          );
+          return { ...prev, posts, counts: computeBoardCounts(posts) };
+        });
         onFeedback(ta('Pinnwand-Eintrag aktualisiert.'));
-        await load();
       }
     } catch (err) {
       onFeedback(err instanceof Error ? err.message : ta('Moderation fehlgeschlagen.'), true);

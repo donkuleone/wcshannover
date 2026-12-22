@@ -97,7 +97,8 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
          LEFT JOIN events e ON e.id = b.event_id
          ORDER BY CASE WHEN b.report_count > 0 AND b.status = 'active' THEN 0 ELSE 1 END,
                   b.report_count DESC,
-                  b.updated_at DESC
+                  b.created_at DESC,
+                  b.id DESC
          LIMIT 200;`,
       )
       .all<AdminBoardRow>();

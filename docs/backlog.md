@@ -129,6 +129,23 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
     * *Bewusst nicht bauen:* Option 4 (Payment/Ticketing).
   * **Offene Punkte vor Umsetzung:** Rechts-/DSGVO-Check bei Option 3 (Rolle Auftragsverarbeiter vs. Vermittler, AVV), Spam-Schutz, Frage ob Brand-übergreifend (`wcs-hannover.de` + `sugarpush.dance`) oder Pilot zuerst nur auf einer Marke, und konkretes Feedback von 1–2 Veranstaltern ohne eigene Website.
 
+* **Knopf „Flyer generieren“ für Veranstalter ohne eigene Webinfrastruktur *(Idee / Parkplatz, 22.12.2026)*:**
+  * **Ausgangslage:** Veranstalter ohne eigene Website nutzen uns bereits als Event-Heimat und bekommen eine fertige, teilbare Event-Detailseite. Ein zusätzlicher Knopf **„Flyer generieren“** (direkt nach dem Einstellen, im Magic-Edit-Bereich oder auf der Event-Detailseite) liefert ihnen aus den vorhandenen Event-Daten (Titel, Datum, Uhrzeit, Ort, Preis, Trainer/DJs, Highlight) sofort eine fertige Share-Grafik für WhatsApp/Instagram.
+  * **Einschätzung (22.12.2026):**
+    * *Echter Nutzen für kleine Communities:* Gerade für ehrenamtliche Social-Orgas spart das Zeit in Canva & Co. und bringt über den aufgedruckten Link/QR-Code auf die Event-Detailseite organischen Rückverkehr auf unsere Plattform.
+    * *Technisch sehr sauber lösbar — wenn ohne KI-Bildgenerierung:* Ein **deterministisches Template per HTML5 Canvas / SVG im Browser** (sofortiger PNG-Download, 0 € Betriebskosten, 0 Serverlast, 0 Speicher in D1/R2, garantiert lesbare Typografie ohne KI-Tippfehler). Die Daten (`titel`, `datum`, `ort`, `trainer`, …) und das Brand-Styling sind bereits komplett vorhanden.
+    * *Fokus-Vorbehalt (Bewusstsein für Non-Goal-Leitplanke):* Das Thema ist in [`docs/sugarpush-roadmap.md` §16](./sugarpush-roadmap.md) bereits skizziert, dort aber bewusst als **`⛔ Explicit Non-Goal / Parkplatz`** markiert (kein Kern-Differenzierer gegenüber dem Event-/Pro-Radar). Ein **kleiner** Canvas-Knopf für genau diese Zielgruppe ist deutlich günstiger als ein ausgewachsener Design-Editor — trotzdem erst umsetzen, **wenn Veranstalter tatsächlich danach fragen** oder wir gezielt ein kleines Onboarding-Paket schnüren.
+    * *Grenze (was bewusst **nicht** bauen):* Kein Canva-Ersatz (keine freien Schriftarten, Drag-&-Drop-Layout, Custom-Uploads oder KI-Hintergründe), um Wartungs- und Support-Aufwand klein zu halten.
+  * **Schlanker MVP-Zuschnitt (falls später aufgegriffen):**
+    1. 1–2 feste, saubere Templates (z. B. **4:5** für WhatsApp/Instagram-Feed + optional **9:16** für Story) im Stil des jeweiligen Brands.
+    2. Automatisch befüllt mit Titel, Datum/Uhrzeit, Ort, Preis, optional `trainer`/`highlight` + **QR-Code / Kurz-URL** auf die Event-Detailseite.
+    3. 100 % clientseitig als PNG-Download (kein Backend, keine Speicherung).
+  * **Referenz:** [`docs/sugarpush-roadmap.md` §16](./sugarpush-roadmap.md) (*Automatischer Event-Flyer-Generator für Veranstalter*).
+
+* **Embed-Anleitung & Beispielseiten überarbeiten *(aufgenommen am 22.12.2026, offen)*:**
+  * **Anleitung reviewen:** [`docs/veranstalter-integration.md`](./veranstalter-integration.md) (und ggf. öffentliche Integrations-/Embed-Hinweise) auf Aktualität, Klarheit und Vollständigkeit gegen den aktuellen Stand von `public/embed/board.js` prüfen.
+  * **Beispielseiten anpassen:** Demo-Seiten unter `public/embed/demo-dtownswing-loader.html` und `public/embed/demo-dtownswing-webcomponent.html` nachziehen und auf stimmige Darstellung/Funktion prüfen.
+
 ## Community & Matching
 
 > **Übergreifende Architektur-Entscheidung (Rolf, 22.12.2026) — Einheitliche Pinnwand (`sugarpush.dance`-only):**

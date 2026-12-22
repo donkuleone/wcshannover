@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Mock-Test: D-TOWNSWING 2027 – DIV + JS-Loader Embed</title>
+    <style>
+      :root { color-scheme: light dark; }
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: #f5f5f4;
+        color: #1c1917;
+        line-height: 1.55;
+      }
+      .demo-bar {
+        background: #1e293b;
+        color: #f8fafc;
+        padding: 10px 20px;
+        font-size: 13px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .demo-bar a { color: #5eead4; font-weight: 700; text-decoration: none; }
+      .demo-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+      .demo-btn {
+        background: #334155; color: #f8fafc; border: 1px solid #475569;
+        border-radius: 6px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+      }
+      .demo-btn[aria-pressed="true"] { background: #0d9488; border-color: #0d9488; }
+      .hero {
+        background: linear-gradient(135deg, #111827 0%, #312e81 60%, #7c3aed 100%);
+        color: #fff;
+        padding: 56px 20px;
+        text-align: center;
+      }
+      .hero h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.2rem); letter-spacing: 0.04em; }
+      .hero p { margin: 10px auto 0; max-width: 600px; color: #e2e8f0; }
+      .wrap { max-width: 820px; margin: 0 auto; padding: 32px 20px 64px; }
+      .card {
+        background: #fff;
+        border: 1px solid #e7e5e4;
+        border-radius: 16px;
+        padding: 24px;
+        margin-bottom: 24px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      }
+      .card h2 { margin-top: 0; font-size: 1.25rem; }
+      .pill {
+        display: inline-block;
+        background: #fef3c7;
+        color: #92400e;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 3px 10px;
+        border-radius: 9999px;
+      }
+      pre {
+        background: #0f172a;
+        color: #e2e8f0;
+        padding: 14px;
+        border-radius: 10px;
+        overflow-x: auto;
+        font-size: 12px;
+        line-height: 1.5;
+      }
+      footer { text-align: center; font-size: 12px; color: #78716c; padding: 24px; }
+    </style>
+  </head>
+  <body>
+    <div class="demo-bar">
+      <span><strong>Testseite (nicht verlinkt):</strong> Mock von <em>d-townswing.com</em> · Variante <strong>DIV + JS-Loader</strong></span>
+      <div class="demo-actions">
+        <button type="button" class="demo-btn" id="toggle-mock" aria-pressed="false">Beispieldaten simulieren</button>
+        <button type="button" class="demo-btn" id="toggle-lang">Sprache: DE</button>
+        <button type="button" class="demo-btn" id="toggle-theme">Theme: auto</button>
+        <a href="./demo-dtownswing-webcomponent.html">Zur Web-Component-Demo →</a>
+      </div>
+    </div>
+
+    <header class="hero">
+      <h1>D-TOWNSWING 2027</h1>
+      <p>10.–13. Juni 2027 · Boston Club Düsseldorf · WSDC Registry Event (Mock-Vorschau)</p>
+    </header>
+
+    <main class="wrap">
+      <section class="card">
+        <span class="pill">Status: Follower auf Warteliste (Mock)</span>
+        <h2>Tickets &amp; Warteliste</h2>
+        <p>
+          Du stehst auf der Follower-Warteliste oder möchtest deinen Pass fair zum Originalpreis weitergeben?
+          Die offizielle Zahlung und Namensänderung bleiben komplett bei uns – die Koordination läuft direkt über unsere eingebettete Community-Pinnwand:
+        </p>
+
+        <div
+          id="demo-board"
+          data-sugarpush-board
+          data-event-id="ev-wsdc-dtownswing-jun27"
+          data-event-url="https://sugarpush.dance/de/events/2027-06-10-d-townswing-2027-wsdc-registry-event-duesseldorf-xc8wmp/#board"
+          data-lang="de"
+          data-theme="auto"
+          data-limit="3"
+        ></div>
+      </section>
+
+      <section class="card">
+        <h2>Eingebetteter Code (Variante 2: klassisches DIV + JS-Loader)</h2>
+        <pre><code>&lt;div
+  data-sugarpush-board
+  data-event-id="ev-wsdc-dtownswing-jun27"
+  data-event-url="https://sugarpush.dance/de/events/2027-06-10-d-townswing-2027-wsdc-registry-event-duesseldorf-xc8wmp/#board"
+  data-lang="de"
+  data-theme="auto"
+  data-limit="3"
+&gt;&lt;/div&gt;
+&lt;script src="https://sugarpush.dance/embed/board.js" async&gt;&lt;/script&gt;</code></pre>
+      </section>
+    </main>
+
+    <footer>Nur interne Mock-Vorschau (noindex, nicht im Menü oder der Sitemap verlinkt).</footer>
+
+    <script>
+      (function () {
+        var realFetch = window.fetch.bind(window);
+        var useMock = false;
+        var mockPosts = [
+          {
+            id: 'mock-1',
+            eventId: 'ev-wsdc-dtownswing-jun27',
+            boardType: 'ticket',
+            direction: 'offer',
+            ticketKind: 'couple_part',
+            role: 'follower',
+            level: 'Intermediate',
+            price: '165 €',
+            note: 'Leader-Partnerin fällt leider aus – Umschreibung offiziell über d-townswing.com.',
+            displayName: 'Anna M.',
+            createdAt: '2026-12-22T10:00:00Z'
+          },
+          {
+            id: 'mock-2',
+            eventId: 'ev-wsdc-dtownswing-jun27',
+            boardType: 'pairup',
+            direction: 'seek',
+            ticketKind: '',
+            role: 'leader',
+            level: 'Novice',
+            price: '',
+            note: 'Suche einen Leader zur gemeinsamen Full-Pass-Anmeldung gegen die Warteliste.',
+            displayName: 'Lea K.',
+            createdAt: '2026-12-22T09:15:00Z'
+          },
+          {
+            id: 'mock-3',
+            eventId: 'ev-wsdc-dtownswing-jun27',
+            boardType: 'ticket',
+            direction: 'offer',
+            ticketKind: 'party',
+            role: 'any',
+            level: '',
+            price: '70 €',
+            note: 'Party Pass wegen Terminüberschneidung zum Originalpreis abzugeben.',
+            displayName: 'Tom S.',
+            createdAt: '2026-12-21T18:30:00Z'
+          },
+          {
+            id: 'mock-4',
+            eventId: 'ev-wsdc-dtownswing-jun27',
+            boardType: 'pairup',
+            direction: 'offer',
+            ticketKind: '',
+            role: 'leader',
+            level: 'Intermediate / All-Star',
+            price: '',
+            note: 'Melde mich ohnehin solo an – nehme gern noch eine Follower mit rein!',
+            displayName: 'Jonas R.',
+            createdAt: '2026-12-21T14:00:00Z'
+          }
+        ];
+
+        window.fetch = function (input, init) {
+          var url = typeof input === 'string' ? input : (input && input.url) || '';
+          if (useMock && url.indexOf('/api/board?eventId=') !== -1) {
+            return Promise.resolve(
+              new Response(JSON.stringify({ ok: true, eventId: 'ev-wsdc-dtownswing-jun27', posts: mockPosts }), {
+                status: 200,
+                headers: { 'Content-Type': 'application/json' }
+              })
+            );
+          }
+          return realFetch(input, init);
+        };
+
+        var board = document.getElementById('demo-board');
+        var mockBtn = document.getElementById('toggle-mock');
+        var langBtn = document.getElementById('toggle-lang');
+        var themeBtn = document.getElementById('toggle-theme');
+        var themes = ['auto', 'light', 'dark'];
+        var tIdx = 0;
+
+        mockBtn.addEventListener('click', function () {
+          useMock = !useMock;
+          mockBtn.setAttribute('aria-pressed', String(useMock));
+          mockBtn.textContent = useMock ? 'Live-API laden' : 'Beispieldaten simulieren';
+          if (board.__spBoardReload) board.__spBoardReload();
+        });
+        langBtn.addEventListener('click', function () {
+          var next = board.getAttribute('data-lang') === 'de' ? 'en' : 'de';
+          board.setAttribute('data-lang', next);
+          langBtn.textContent = 'Sprache: ' + next.toUpperCase();
+          if (board.__spBoardReload) board.__spBoardReload();
+        });
+        themeBtn.addEventListener('click', function () {
+          tIdx = (tIdx + 1) % themes.length;
+          board.setAttribute('data-theme', themes[tIdx]);
+          themeBtn.textContent = 'Theme: ' + themes[tIdx];
+          if (board.__spBoardReload) board.__spBoardReload();
+        });
+      })();
+    </script>
+    <script src="./board.js" async></script>
+  </body>
+</html>

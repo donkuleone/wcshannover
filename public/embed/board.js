@@ -1,0 +1,436 @@
+/**
+ * sugarpush.dance – Embeddable Read-Only Board Widget
+ * Supports two integration modes with Shadow DOM isolation:
+ *
+ * 1) Web Component (recommended):
+ *    <script src="https://sugarpush.dance/embed/board.js" async></script>
+ *    <sugarpush-board
+ *      event-id="ev-wsdc-dtownswing-jun27"
+ *      event-url="https://sugarpush.dance/de/events/2027-06-10-d-townswing-2027-wsdc-registry-event-duesseldorf-xc8wmp/#board"
+ *      lang="de"
+ *      theme="auto"
+ *      limit="3"
+ *    ></sugarpush-board>
+ *
+ * 2) Classic <div> + JS-Loader:
+ *    <div
+ *      data-sugarpush-board
+ *      data-event-id="ev-wsdc-dtownswing-jun27"
+ *      data-event-url="https://sugarpush.dance/de/events/2027-06-10-d-townswing-2027-wsdc-registry-event-duesseldorf-xc8wmp/#board"
+ *      data-lang="de"
+ *      data-theme="auto"
+ *      data-limit="3"
+ *    ></div>
+ *    <script src="https://sugarpush.dance/embed/board.js" async></script>
+ *
+ * Read-only by design: all write actions (create post, send message, report)
+ * open the event's board page directly on sugarpush.dance.
+ */
+(function () {
+  'use strict';
+
+  var DEFAULT_API_BASE = 'https://sugarpush.dance';
+  var DEFAULT_LIMIT = 3;
+
+  var STYLES = [
+    ':host { display: block; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color-scheme: light dark; }',
+    '.sp-card {',
+    '  --sp-bg: #ffffff;',
+    '  --sp-soft: #f8fafc;',
+    '  --sp-border: #e2e8f0;',
+    '  --sp-text: #0f172a;',
+    '  --sp-muted: #475569;',
+    '  --sp-accent: #0d9488;',
+    '  --sp-accent-bg: rgba(13, 148, 136, 0.12);',
+    '  --sp-accent-border: rgba(13, 148, 136, 0.35);',
+    '  --sp-couple: #6d28d9;',
+    '  --sp-couple-bg: rgba(124, 58, 237, 0.12);',
+    '  --sp-couple-border: rgba(124, 58, 237, 0.35);',
+    '  background: var(--sp-soft);',
+    '  border: 1px solid var(--sp-border);',
+    '  border-radius: 16px;',
+    '  padding: 18px;',
+    '  color: var(--sp-text);',
+    '  box-sizing: border-box;',
+    '  line-height: 1.45;',
+    '}',
+    '.sp-card[data-theme="dark"] {',
+    '  --sp-bg: #0f172a;',
+    '  --sp-soft: #111c2e;',
+    '  --sp-border: #26354d;',
+    '  --sp-text: #f1f5f9;',
+    '  --sp-muted: #94a3b8;',
+    '  --sp-accent: #2dd4bf;',
+    '  --sp-accent-bg: rgba(45, 212, 191, 0.12);',
+    '  --sp-accent-border: rgba(45, 212, 191, 0.35);',
+    '  --sp-couple: #c4b5fd;',
+    '  --sp-couple-bg: rgba(167, 139, 250, 0.16);',
+    '  --sp-couple-border: rgba(167, 139, 250, 0.38);',
+    '}',
+    '@media (prefers-color-scheme: dark) {',
+    '  .sp-card[data-theme="auto"] {',
+    '    --sp-bg: #0f172a;',
+    '    --sp-soft: #111c2e;',
+    '    --sp-border: #26354d;',
+    '    --sp-text: #f1f5f9;',
+    '    --sp-muted: #94a3b8;',
+    '    --sp-accent: #2dd4bf;',
+    '    --sp-accent-bg: rgba(45, 212, 191, 0.12);',
+    '    --sp-accent-border: rgba(45, 212, 191, 0.35);',
+    '    --sp-couple: #c4b5fd;',
+    '    --sp-couple-bg: rgba(167, 139, 250, 0.16);',
+    '    --sp-couple-border: rgba(167, 139, 250, 0.38);',
+    '  }',
+    '}',
+    '.sp-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }',
+    '.sp-title { margin: 0; font-size: 16px; font-weight: 800; color: var(--sp-text); }',
+    '.sp-sub { margin: 3px 0 0; font-size: 13px; color: var(--sp-muted); }',
+    '.sp-btn {',
+    '  display: inline-flex; align-items: center; justify-content: center; gap: 4px;',
+    '  padding: 7px 13px; border-radius: 9px; font-size: 13px; font-weight: 700;',
+    '  text-decoration: none; cursor: pointer; border: 1px solid var(--sp-border);',
+    '  background: var(--sp-bg); color: var(--sp-text); white-space: nowrap;',
+    '  transition: opacity 0.15s ease;',
+    '}',
+    '.sp-btn:hover { opacity: 0.85; }',
+    '.sp-btn-primary { background: var(--sp-accent); border-color: var(--sp-accent); color: #042f2e; }',
+    '.sp-card[data-theme="light"] .sp-btn-primary { color: #ffffff; }',
+    '@media (prefers-color-scheme: light) { .sp-card[data-theme="auto"] .sp-btn-primary { color: #ffffff; } }',
+    '.sp-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }',
+    '.sp-pill {',
+    '  padding: 4px 10px; border-radius: 9999px; border: 1px solid var(--sp-border);',
+    '  background: transparent; color: var(--sp-muted); font-size: 12px; font-weight: 700; cursor: pointer;',
+    '}',
+    '.sp-pill[aria-pressed="true"] { border-color: var(--sp-accent-border); background: var(--sp-accent-bg); color: var(--sp-accent); }',
+    '.sp-list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }',
+    '.sp-entry {',
+    '  display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;',
+    '  gap: 10px; padding: 12px 14px; border-radius: 12px;',
+    '  border: 1px solid var(--sp-border); background: var(--sp-bg);',
+    '}',
+    '.sp-entry-body { flex: 1 1 220px; min-width: 0; }',
+    '.sp-badge {',
+    '  display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 9999px;',
+    '  font-size: 11px; font-weight: 700; border: 1px solid var(--sp-accent-border);',
+    '  background: var(--sp-accent-bg); color: var(--sp-accent);',
+    '}',
+    '.sp-badge-couple { border-color: var(--sp-couple-border); background: var(--sp-couple-bg); color: var(--sp-couple); }',
+    '.sp-meta { margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--sp-text); }',
+    '.sp-note { margin: 3px 0 0; font-size: 13px; color: var(--sp-muted); }',
+    '.sp-empty { margin-top: 12px; padding: 14px; border-radius: 12px; border: 1px dashed var(--sp-border); font-size: 13px; color: var(--sp-muted); background: var(--sp-bg); }',
+    '.sp-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; font-size: 12px; color: var(--sp-muted); }',
+    '.sp-brand { color: var(--sp-muted); text-decoration: none; font-weight: 700; }',
+    '.sp-brand:hover { color: var(--sp-accent); }',
+    '.sp-more { margin-top: 10px; }',
+  ].join('\n');
+
+  function esc(value) {
+    return String(value || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function safeUrl(raw) {
+    var s = String(raw || '').trim();
+    if (/^https?:\/\//i.test(s) || s.startsWith('/')) return s;
+    return DEFAULT_API_BASE + '/';
+  }
+
+  function readConfig(el) {
+    function attr(name) {
+      return el.getAttribute(name) || el.getAttribute('data-' + name) || '';
+    }
+    var rawLang = attr('lang').toLowerCase();
+    var rawTheme = attr('theme').toLowerCase();
+    var rawLimit = Number(attr('limit'));
+    var rawDisclaimer = attr('show-disclaimer').toLowerCase();
+    return {
+      eventId: attr('event-id').trim(),
+      eventUrl: safeUrl(attr('event-url') || DEFAULT_API_BASE + '/'),
+      lang: rawLang === 'de' ? 'de' : 'en',
+      theme: rawTheme === 'dark' || rawTheme === 'light' ? rawTheme : 'auto',
+      limit: Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(20, Math.floor(rawLimit)) : DEFAULT_LIMIT,
+      showDisclaimer: rawDisclaimer !== 'false' && rawDisclaimer !== '0',
+      apiBase: (attr('api-base').trim() || DEFAULT_API_BASE).replace(/\/+$/, ''),
+    };
+  }
+
+  function badgeLabel(p, isEn) {
+    var role = p.role === 'leader' ? 'Leader' : p.role === 'follower' ? 'Follower' : isEn ? 'Any role' : 'Egal';
+    if (p.boardType === 'ticket') {
+      if (p.ticketKind === 'couple_part') {
+        return (
+          (p.direction === 'offer'
+            ? isEn
+              ? 'Couple pass offer · '
+              : 'Couple-Ticket Angebot · '
+            : isEn
+              ? 'Couple pass request · '
+              : 'Couple-Ticket Gesuch · ') + role
+        );
+      }
+      return (
+        (p.direction === 'offer'
+          ? isEn
+            ? 'Ticket offer · '
+            : 'Ticket-Angebot · '
+          : isEn
+            ? 'Ticket request · '
+            : 'Ticket-Gesuch · ') + role
+      );
+    }
+    return (
+      (p.direction === 'offer'
+        ? isEn
+          ? 'Offering as '
+          : 'Biete mich als '
+        : isEn
+          ? 'Looking for '
+          : 'Suche ') +
+      role +
+      (p.direction === 'offer' && !isEn ? ' an' : '')
+    );
+  }
+
+  function mountWidget(host) {
+    if (!host || host.__spBoardMounted) return;
+    host.__spBoardMounted = true;
+
+    var shadow = host.shadowRoot || host.attachShadow({ mode: 'open' });
+    var state = { filter: 'all', posts: [], loading: true, error: false };
+
+    function render() {
+      var cfg = readConfig(host);
+      var isEn = cfg.lang === 'en';
+      var eventUrl = esc(cfg.eventUrl);
+
+      var tCount = 0;
+      var pCount = 0;
+      state.posts.forEach(function (p) {
+        if (p.boardType === 'ticket') tCount += 1;
+        else pCount += 1;
+      });
+
+      var filtered = state.posts.filter(function (p) {
+        return state.filter === 'all' || p.boardType === state.filter;
+      });
+      var visible = filtered.slice(0, cfg.limit);
+      var remaining = Math.max(0, filtered.length - visible.length);
+
+      var bodyHtml = '';
+      if (!cfg.eventId) {
+        bodyHtml =
+          '<div class="sp-empty">' +
+          (isEn ? 'Missing event-id attribute.' : 'Attribut event-id fehlt.') +
+          '</div>';
+      } else if (state.loading) {
+        bodyHtml =
+          '<div class="sp-empty">' +
+          (isEn ? 'Loading live board…' : 'Lade aktuelle Pinnwand…') +
+          '</div>';
+      } else if (state.error) {
+        bodyHtml =
+          '<div class="sp-empty">' +
+          (isEn
+            ? 'Could not load entries right now. '
+            : 'Einträge konnten gerade nicht geladen werden. ') +
+          '<a class="sp-brand" href="' +
+          eventUrl +
+          '" target="_blank" rel="noopener noreferrer">' +
+          (isEn ? 'Open on sugarpush.dance ↗' : 'Auf sugarpush.dance öffnen ↗') +
+          '</a></div>';
+      } else if (state.posts.length === 0) {
+        bodyHtml =
+          '<div class="sp-empty">' +
+          (isEn
+            ? 'No active ticket or pair-up posts yet. Need a spot or want to pass on a ticket?'
+            : 'Aktuell noch keine offenen Einträge. Ticket abzugeben oder Anmeldepartner:in gesucht?') +
+          '</div>';
+      } else {
+        if (tCount > 0 && pCount > 0) {
+          bodyHtml +=
+            '<div class="sp-filters">' +
+            '<button type="button" class="sp-pill" data-f="all" aria-pressed="' +
+            (state.filter === 'all') +
+            '">' +
+            (isEn ? 'All' : 'Alle') +
+            ' (' +
+            state.posts.length +
+            ')</button>' +
+            '<button type="button" class="sp-pill" data-f="ticket" aria-pressed="' +
+            (state.filter === 'ticket') +
+            '">Tickets (' +
+            tCount +
+            ')</button>' +
+            '<button type="button" class="sp-pill" data-f="pairup" aria-pressed="' +
+            (state.filter === 'pairup') +
+            '">' +
+            (isEn ? 'Pair Up' : 'Partner') +
+            ' (' +
+            pCount +
+            ')</button>' +
+            '</div>';
+        }
+
+        bodyHtml +=
+          '<div class="sp-list">' +
+          visible
+            .map(function (p) {
+              var meta = [esc(p.displayName)];
+              if (p.price) meta.push((isEn ? 'Price: ' : 'Preis: ') + esc(p.price));
+              if (p.level) meta.push('Level: ' + esc(p.level));
+              var cls = p.ticketKind === 'couple_part' ? 'sp-badge sp-badge-couple' : 'sp-badge';
+              return (
+                '<div class="sp-entry">' +
+                '<div class="sp-entry-body">' +
+                '<span class="' +
+                cls +
+                '">' +
+                esc(badgeLabel(p, isEn)) +
+                '</span>' +
+                '<div class="sp-meta">' +
+                meta.join(' · ') +
+                '</div>' +
+                (p.note ? '<p class="sp-note">' + esc(p.note) + '</p>' : '') +
+                '</div>' +
+                '<a class="sp-btn" href="' +
+                eventUrl +
+                '" target="_blank" rel="noopener noreferrer">' +
+                (isEn ? 'Message ↗' : 'Nachricht ↗') +
+                '</a>' +
+                '</div>'
+              );
+            })
+            .join('') +
+          '</div>';
+
+        if (remaining > 0) {
+          bodyHtml +=
+            '<div class="sp-more"><a class="sp-btn" href="' +
+            eventUrl +
+            '" target="_blank" rel="noopener noreferrer">' +
+            (isEn
+              ? 'View all ' + filtered.length + ' posts on sugarpush.dance ↗'
+              : 'Alle ' + filtered.length + ' Einträge auf sugarpush.dance ↗') +
+            '</a></div>';
+        }
+      }
+
+      var disclaimerHtml = cfg.showDisclaimer
+        ? '<span>' +
+          (isEn
+            ? 'Community board: payment &amp; name transfer stay 100% with the organizer.'
+            : 'Schwarzes Brett: Zahlung &amp; Umschreibung bleiben zu 100 % beim Veranstalter.') +
+          '</span>'
+        : '<span></span>';
+
+      shadow.innerHTML =
+        '<style>' +
+        STYLES +
+        '</style>' +
+        '<div class="sp-card" data-theme="' +
+        esc(cfg.theme) +
+        '">' +
+        '<div class="sp-head">' +
+        '<div>' +
+        '<h3 class="sp-title">' +
+        (isEn ? 'Waitlist &amp; Tickets Board' : 'Warteliste &amp; Tickets') +
+        '</h3>' +
+        '<p class="sp-sub">' +
+        (isEn
+          ? 'Find a registration partner or pass on a ticket at face value max.'
+          : 'Anmeldepartner:in finden oder Ticket fair zum Originalpreis weitergeben.') +
+        '</p>' +
+        '</div>' +
+        '<a class="sp-btn sp-btn-primary" href="' +
+        eventUrl +
+        '" target="_blank" rel="noopener noreferrer">+ ' +
+        (isEn ? 'New post ↗' : 'Eintrag erstellen ↗') +
+        '</a>' +
+        '</div>' +
+        bodyHtml +
+        '<div class="sp-foot">' +
+        disclaimerHtml +
+        '<a class="sp-brand" href="' +
+        eventUrl +
+        '" target="_blank" rel="noopener noreferrer">Powered by sugarpush.dance</a>' +
+        '</div>' +
+        '</div>';
+
+      shadow.querySelectorAll('[data-f]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.filter = btn.getAttribute('data-f') || 'all';
+          render();
+        });
+      });
+    }
+
+    function load() {
+      var cfg = readConfig(host);
+      if (!cfg.eventId) {
+        state.loading = false;
+        render();
+        return;
+      }
+      state.loading = true;
+      state.error = false;
+      render();
+      var url = cfg.apiBase + '/api/board?eventId=' + encodeURIComponent(cfg.eventId);
+      fetch(url, { headers: { Accept: 'application/json' } })
+        .then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        })
+        .then(function (data) {
+          state.posts = data && data.ok && Array.isArray(data.posts) ? data.posts : [];
+          state.loading = false;
+          render();
+        })
+        .catch(function () {
+          state.loading = false;
+          state.error = true;
+          render();
+        });
+    }
+
+    host.__spBoardReload = load;
+    load();
+  }
+
+  function mountAll() {
+    document.querySelectorAll('sugarpush-board, [data-sugarpush-board]').forEach(mountWidget);
+  }
+
+  if (typeof window !== 'undefined' && window.customElements && !window.customElements.get('sugarpush-board')) {
+    class SugarPushBoardElement extends HTMLElement {
+      connectedCallback() {
+        mountWidget(this);
+      }
+      static get observedAttributes() {
+        return ['event-id', 'event-url', 'lang', 'theme', 'limit', 'show-disclaimer', 'api-base'];
+      }
+      attributeChangedCallback() {
+        if (this.__spBoardReload) this.__spBoardReload();
+      }
+    }
+    window.customElements.define('sugarpush-board', SugarPushBoardElement);
+  }
+
+  if (typeof window !== 'undefined') {
+    window.SugarPushBoard = {
+      mount: mountWidget,
+      mountAll: mountAll,
+    };
+  }
+
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', mountAll);
+    } else {
+      mountAll();
+    }
+  }
+})();

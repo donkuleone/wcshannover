@@ -1,0 +1,107 @@
+# Veranstalter-Integration & Onboarding – Pinnwand (`sugarpush.dance`)
+
+**Stand:** 22.12.2026   •   *Living Document*
+**Bezug:** [Kommunikations- & Textvorlagen](./sugarpush-kommunikation.md) · [Backlog (Pinnwand-MVP)](./backlog.md#community--matching) · [Video-Skripte](./video-skripte.md)
+
+---
+
+## 1. Kernprinzip: Null Lock-in, 100 % Hoheit beim Veranstalter
+
+Veranstalter geben ihre Warteliste oder Ticket-Umschreibung **nicht** ab. `sugarpush.dance` ist das ruhige, werbefreie schwarze Brett *neben* ihrem offiziellen Anmeldesystem:
+
+* **Bezahlung & Namensänderung bleiben komplett beim Veranstalter.**
+* **Kein Account-Zwang, keine Gebühren, kein Scraping.**
+* **Entlastung statt Zusatzarbeit:** weniger verstreute „Suche Leader“-/`Ticket abzugeben`-Posts in WhatsApp/Facebook-Gruppen und weniger Einzel-Mails ans Orga-Team.
+
+---
+
+## 2. Der Onboarding-Workflow (2 Einstiege)
+
+| Ausgangslage | Weg für den Veranstalter | Ergebnis |
+| :--- | :--- | :--- |
+| **A. Event existiert schon** *(Regelfall)* | 1. Persönliche Nachricht mit direktem Event-Link (`#board`).<br>2. Kurz prüfen, ob Datum, Ort & `ticket_status` stimmen.<br>3. Optional: Korrektur über „Änderung melden“ einreichen → nach Freigabe gibt es automatisch den persönlichen **Magic-Edit-Link** (und auf Wunsch den **Community-Hero**-Status). | Sofort nutzbar in < 2 Minuten. |
+| **B. Event fehlt noch** | 1. Veranstalter trägt es über `https://sugarpush.dance/melden/` ein.<br>2. Nach Freigabe kommt der **Magic-Edit-Link** per Mail.<br>3. Ab dann pflegt der Veranstalter Status, Zeiten und Infos selbst – bei `Warteliste` / `Paarweise Anmeldung` wird die Pinnwand auf der Event-Seite automatisch hervorgehoben. | Eigene Event-Seite inkl. Pinnwand & Magic-Edit-Link. |
+
+> **Tipp für den Erstkontakt:** Nicht mit Technik erschlagen. Erst einen einzelnen Event-Link senden („Schau mal, euer Event hat schon diese Seite“) + kurzes Teaser-Video (45–60 s).
+
+---
+
+## 3. Integrations-Optionen für Veranstalter (abgestuft nach Aufwand)
+
+### Option 1 – Deep-Link zur Pinnwand *(sofort verfügbar, 0 € / 0 Code)*
+Der einfachste und stärkste Weg. Veranstalter verlinken direkt auf den Anker `#board` ihrer Event-Seite:
+* EN: `https://sugarpush.dance/events/<slug>/#board`
+* DE: `https://sugarpush.dance/de/events/<slug>/#board`
+
+**Wo sinnvoll einsetzen?**
+* Auf der **Event-Website** (Button/Text neben *„Ausverkauft / Warteliste“* oder in den *FAQ → Ticketweitergabe*).
+* Als **Textbaustein in der Wartelisten- & Bestätigungsmail** (*„Partner:in zum Anmelden gesucht oder Ticket weiterzugeben? Nutzt gern unsere Community-Pinnwand – Umschreibung bleibt bei uns.“*).
+* In **Facebook-/WhatsApp-Gruppen & Instagram-Bio/Story** (angepinnter Hinweis statt chaotischer Kommentarspalten).
+
+### Option 2 – „Ticket-Status selbst pflegen“ *(sofort verfügbar)*
+Über den **Magic-Edit-Link** (`/melden/#edit=<token>`) setzt der Veranstalter `ticket_status` (z. B. *Warteliste Follower*, *Ausverkauft*) in 10 Sekunden selbst live.
+* **Vorteil:** Auf der Event-Seite springt die Pinnwand automatisch in den aktiven Zustand (*„Auf der Warteliste?“*) und die Daten stimmen auch für alle Besucher:innen von `sugarpush.dance` und `wcs-hannover.de`.
+
+### Option 3 – Live-Badge auf der eigenen Website *(Ausbaustufe bei Nachfrage)*
+Die öffentliche API `GET https://sugarpush.dance/api/board?eventId=<id>` liefert bereits die aktiven Einträge als JSON. Daraus lässt sich mit ~15 Zeilen HTML/JS ein dezenter Button/Chip für die Veranstalter-Website bauen:
+* Zeigt z. B. *„2 Tickets · 1 Partner auf sugarpush.dance ↗“* und versteckt sich automatisch bei 0 Einträgen (kein leeres Regal).
+* **Umsetzungszeitpunkt:** Sobald der erste Veranstalter konkret nach einer Einbindung fragt.
+
+### Option 4 – Einbettbares Board-Widget: Web Component, JS-Snippet oder `<iframe>` *(Read-Only-MVP umgesetzt)*
+Neben dem klassischen `<iframe>` gibt es deutlich elegantere, moderne Embed-Wege – alle nutzen dieselbe öffentliche Read-Only-API (`GET /api/board?eventId=<id>`, seit 22.12.2026 mit `Access-Control-Allow-Origin: *` **nur für `GET`**; `POST` bleibt strikt auf unsere eigenen Origins beschränkt). Interaktive Aktionen (*„Eintrag erstellen“*, *„Nachricht“*, *„Alle Einträge“*) führen direkt auf die Event-Seite auf `sugarpush.dance`.
+
+* **A. Web Component mit Shadow DOM *(Standard, umgesetzt in `/embed/board.js`)*:**
+  ```html
+  <script src="https://sugarpush.dance/embed/board.js" async></script>
+  <sugarpush-board
+    event-id="ev-wsdc-dtownswing-jun27"
+    event-url="https://sugarpush.dance/de/events/2027-06-10-d-townswing-2027-wsdc-registry-event-duesseldorf-xc8wmp/#board"
+    lang="de"
+    theme="auto"
+    limit="3"
+  ></sugarpush-board>
+  ```
+* **B. Klassisches `<div>` + JS-Loader *(ebenfalls in `/embed/board.js` umgesetzt)*:**
+  ```html
+  <div
+    data-sugarpush-board
+    data-event-id="ev-wsdc-dtownswing-jun27"
+    data-event-url="https://sugarpush.dance/de/events/2027-06-10-d-townswing-2027-wsdc-registry-event-duesseldorf-xc8wmp/#board"
+    data-lang="de"
+    data-theme="auto"
+    data-limit="3"
+  ></div>
+  <script src="https://sugarpush.dance/embed/board.js" async></script>
+  ```
+  * Beide Varianten nutzen **Shadow DOM** (CSS-isoliert, keine Konflikte mit WordPress/Webflow), unterstützen `lang` (`de|en`), `theme` (`auto|light|dark`), `limit` und `show-disclaimer`.
+* **C. `<iframe>` *(optionaler Fallback für restriktive Baukästen)*:** Für Systeme (z. B. manche Wix-/Jimdo-Tarife), die fremdes JavaScript blockieren, aber `<iframe>` erlauben.
+* **Unverlinkte Mock-Testseiten (`noindex, nofollow`, D-TOWNSWING 2027):**
+  * Web Component: `https://sugarpush.dance/embed/demo-dtownswing-webcomponent.html`
+  * DIV + JS-Loader: `https://sugarpush.dance/embed/demo-dtownswing-loader.html`
+  *(Beide enthalten oben einen Umschalter für „Beispieldaten simulieren“, Sprache und Theme.)*
+
+### Option 5 – Kurzer Veranstalter-Hinweis auf dem Board *(kleine Idee, später)*
+Ein optionales Hinweisfeld pro Event direkt über der Pinnwand (z. B. *„Umschreibung bis 3 Tage vor Event per Mail an tickets@…“*). Erhöht das Vertrauen für Tänzer:innen und spart dem Orga-Team Rückfragen.
+
+---
+
+## 4. Kurzes Teaser-Video für Veranstalter (45–60 s)
+
+Ergänzend zu den bestehenden Skripten in [`docs/video-skripte.md`](./video-skripte.md) lohnt sich **ein** kurzes, ruhiges Erklärvideo direkt für Organisatoren:
+
+* **0–10 s (Problem):** „Follower-Warteliste? Tickets, die über drei WhatsApp-Gruppen und DMs weitergegeben werden?“
+* **10–25 s (Lösung zeigen):** Blick auf eine echte Event-Seite auf `sugarpush.dance` → Pinnwand `#board` (Ticket-Angebot + Anmeldepartner:in in einer Ansicht, kein Login).
+* **25–40 s (Kontrolle & Datenschutz):** „Keine Gebühren, keine Werbung, keine E-Mail-Adressen öffentlich. Bezahlung und Umschreibung bleiben zu 100 % bei euch.“
+* **40–55 s (Call-to-Action):** „Schickt einfach den Link zu eurer Event-Seite in eure Wartelisten-Mail oder FAQ – oder meldet euer Event kostenlos unter `sugarpush.dance/melden/`.“
+
+---
+
+## 5. Konkreter Aktionsplan für die Ansprache
+
+1. **Pinnwand selbst fertig testen** (erstellen, bestätigen, Nachricht-Relay, schließen, melden).
+2. **2–3 vertraute Veranstalter** mit je einem konkreten Event-Link (`#board`) direkt anschreiben (Vorlagen in [`docs/sugarpush-kommunikation.md`](./sugarpush-kommunikation.md) §2a/2b).
+3. **Kurze Rückfragen stellen** (kein Pitch, echtes Feedback):
+   * *Würdet ihr so einen Link in eure Wartelisten-Mail oder FAQ packen?*
+   * *Fehlt euch eine Info (z. B. eigene Umschreibefrist)?*
+   * *Wünscht ihr euch eher einen einfachen Link oder ein Live-Badge/Embed?*
+4. **Erst nach diesem Feedback** entscheiden, ob Option 3 (Live-Badge), Option 4 (`<iframe>`) oder Option 5 (Transfer-Hinweis) gebaut wird.

@@ -51,7 +51,7 @@
 
 ### 2a. Persönliche Nachricht an Event-Veranstalter & Trainer (Deutsch – DACH)
 
-*Einsatz: Direktnachricht (Instagram, Facebook, WhatsApp oder E-Mail) an 10–20 Organisatoren – Fokus auf deren direkten Nutzen bei Wartelisten & Ticket-Transfers.*
+*Einsatz: Direktnachricht (Instagram, Facebook, WhatsApp oder E-Mail) an 10–20 Organisatoren – Fokus auf deren direkten Nutzen bei Wartelisten & Ticket-Transfers. Konzept zu Onboarding, Workflow & Integrations-Optionen (Deep-Link, Magic-Edit-Link, Live-Badge, iFrame): [`docs/veranstalter-integration.md`](./veranstalter-integration.md).*
 
 > Hallo [Vorname / Team von Eventname],
 >

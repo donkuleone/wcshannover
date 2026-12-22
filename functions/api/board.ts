@@ -29,6 +29,13 @@ import {
 const MAX_BODY_BYTES = 12_000;
 const SUGAR_PUSH_BASE_URL = 'https://sugarpush.dance';
 
+const PUBLIC_READ_CORS: Record<string, string> = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Max-Age': '86400',
+};
+
 const CORS = (origin: string | null) => ({
   ...getCorsHeaders(origin),
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
@@ -47,11 +54,15 @@ function getTodayIso(): string {
 }
 
 export function onRequestOptions(context: PagesFunctionContext): Response {
+  const reqMethod = (context.request.headers.get('Access-Control-Request-Method') || '').toUpperCase();
+  if (reqMethod === 'GET') {
+    return new Response(null, { status: 204, headers: PUBLIC_READ_CORS });
+  }
   return new Response(null, { status: 204, headers: CORS(context.request.headers.get('Origin')) });
 }
 
 export async function onRequestGet(context: PagesFunctionContext): Promise<Response> {
-  const corsHeaders = CORS(context.request.headers.get('Origin'));
+  const corsHeaders = PUBLIC_READ_CORS;
   const db = context.env.DB;
   if (!db) return missingDbResponse(corsHeaders);
 
@@ -146,7 +157,7 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
       { ok: true, eventId, posts },
       200,
       corsHeaders,
-      'no-store',
+      'public, max-age=30, stale-while-revalidate=60',
     );
   } catch (err) {
     return jsonResponse(

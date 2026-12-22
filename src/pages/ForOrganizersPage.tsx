@@ -179,10 +179,15 @@ export function ForOrganizersPage() {
                         {isDe ? 'Couple-Ticket · Follower' : 'Couple pass · Follower'}
                       </span>
                       <div class="text-[11px] font-semibold text-slate-100 mt-1 truncate">
-                        Anna M. · 150 €
+                        Anna M. · 150 € · Intermediate
                       </div>
+                      <p class="text-[10px] text-slate-400 mt-0.5 leading-snug">
+                        {isDe
+                          ? 'Tanzpartnerin fällt aus – offizielle Umschreibung über euer Event-Team.'
+                          : 'Partner can’t make it – official transfer handled by your event team.'}
+                      </p>
                     </div>
-                    <span class="px-2 py-1 rounded border border-slate-700 text-[10px] font-semibold text-slate-200 whitespace-nowrap">
+                    <span class="px-2 py-1 rounded border border-slate-700 text-[10px] font-semibold text-slate-200 whitespace-nowrap shrink-0">
                       {isDe ? 'Nachricht ↗' : 'Message ↗'}
                     </span>
                   </div>
@@ -194,8 +199,13 @@ export function ForOrganizersPage() {
                       <div class="text-[11px] font-semibold text-slate-100 mt-1 truncate">
                         Lea K. · Novice
                       </div>
+                      <p class="text-[10px] text-slate-400 mt-0.5 leading-snug">
+                        {isDe
+                          ? 'Suche Leader für die gemeinsame Full-Pass-Anmeldung gegen die Warteliste.'
+                          : 'Looking for a leader to register together for a full pass off the waitlist.'}
+                      </p>
                     </div>
-                    <span class="px-2 py-1 rounded border border-slate-700 text-[10px] font-semibold text-slate-200 whitespace-nowrap">
+                    <span class="px-2 py-1 rounded border border-slate-700 text-[10px] font-semibold text-slate-200 whitespace-nowrap shrink-0">
                       {isDe ? 'Nachricht ↗' : 'Message ↗'}
                     </span>
                   </div>

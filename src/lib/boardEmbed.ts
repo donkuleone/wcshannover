@@ -466,6 +466,11 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
           bridge.innerHTML = '<span><strong>' + parts.join(' · ') + '</strong> für dieses Event auf <strong>sugarpush.dance</strong></span>' +
             '<a class="btn" href="' + url.replace(/"/g, '&quot;') + '" target="_blank" rel="noopener">Pinnwand öffnen ↗</a>';
           bridge.hidden = false;
+          var topBadge = document.getElementById('detail-board-badge');
+          if (topBadge) {
+            topBadge.textContent = parts.join(' · ') + ' auf sugarpush.dance ↗';
+            topBadge.hidden = false;
+          }
         })
         .catch(function () {});
     })();`;

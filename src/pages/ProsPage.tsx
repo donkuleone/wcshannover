@@ -694,7 +694,7 @@ export function ProsPage() {
                 ) : (
                 <div class="space-y-3">
                   {activePro.upcomingEvents.map((ev) => {
-                    const detailPath = getEventDetailPath(ev);
+                    const detailPath = getEventDetailPath(ev, locale);
                     const links = getEventLinks(ev);
                     const href = detailPath || getProEventExternalUrl(ev) || links.infoUrl;
                     const isExternal = !detailPath && Boolean(href);

@@ -16,7 +16,7 @@
 
 ### Phase 0 – Quick Wins, Hygiene & Fundament (Sofort / vor neuen Features)
 
-* *Bugfixes & Vertrauen:* Detailseiten-Generierung/-Verlinkung in der WCS-Datenbank prüfen und reparieren (Beispiel: „New Year's Swing Fling“ London) sowie das Tab-Verhalten bei Poster-Links (`wcs-hannover.de` → Sugarpush Portal) bereinigen.
+* *Bugfixes & Vertrauen:* ~~Detailseiten-Generierung/-Verlinkung in der WCS-Datenbank prüfen und reparieren (Beispiel: „New Year's Swing Fling“ London)~~ *(Erledigt 22.12.2026: alle 4 Detailseiten auf `wcs-hannover.de` & `sugarpush.dance` in DE/EN live mit HTTP 200 und korrekten Canonicals/Robots/Hreflang-Tags bestätigt; Nebenfund `ProsPage.tsx` fehlendes `locale`-Argument bei `getEventDetailPath` behoben)* sowie das Tab-Verhalten bei Poster-Links (`wcs-hannover.de` → Sugarpush Portal) bereinigen.
 * *Logo- & Vorschaubild-Bereinigung (`wcs-hannover.de`):* Veraltete Logo-Dateien im Projekt aufspüren und ersetzen – konkret wird beim Teilen der Hauptseite (`index.html` von `wcs-hannover.de`) noch ein falsches Logo angezeigt (insbesondere `og:image` / `twitter:image`, Favicons und weitere HTML-Dateien prüfen).
 * *Leitbild & „Über uns“ live schalten (zwingend vor größerem Marketing):* Kompakten „Über uns“-Text inkl. „Learn global, Share local“-Brücke (DE/EN) sowie klare Leitbild-Pfeiler (Werbefreiheit, Lock-in-Freiheit, nicht-kommerzieller Charakter mit transparentem Finanzierungskonzept) sichtbar auf der Webseite festzurren – schafft Vertrauen und macht die Plattform für Multiplikatoren/Unterstützer attraktiv und förderfähig. Funktionale SEO-Hauptüberschrift (weltweite Events, Timeline, Terminkonflikte) beibehalten und um den favorisierten Community-Claim („You are West Coast Swing. Every floor matters – from your hometown to global events.“) ergänzen; auf `wcs-hannover.de` zudem das Motto „Learn global, Share local“ in 3–4 ehrlichen Sätzen ausschreiben.
 * *Brand-SEO-Grundlage legen:* Konsequente Zusammenschreibung („sugarpush.dance“ / „SugarPush“ ohne Leerzeichen) in Logo, `<title>`-Tags und Links etablieren, Kontext im Startseiten-Title verankern und `WebSite`-/`Organization`-JSON-LD im `<head>` ergänzen.
@@ -50,9 +50,9 @@
 
 ## Detail-Backlog & Konzepte
 
-### 1. Datenkontrolle WCS-Datenbank
+### 1. Datenkontrolle WCS-Datenbank *(Erledigt – 22.12.2026)*
 
-Detailseiten-Verlinkung und -Generierung prüfen (Beispiel: „New Year's Swing Fling“ in London besitzt aktuell keine Detailseite).
+Detailseiten-Verlinkung und -Generierung geprüft (Beispiel: „New Years Swing Fling (WSDC Registry Event)“, `ev-wsdc-nysf-london-dec26`, London): Alle 4 statischen Detailseiten (`wcs-hannover.de` DE/EN mit `noindex, follow`, `sugarpush.dance` EN/DE mit `index, follow`, `hreflang` & Sitemap-Eintrag) existieren im Build und liefern live HTTP 200. Im Zuge der Prüfung wurde in `src/pages/ProsPage.tsx` ein fehlendes `locale`-Argument bei `getEventDetailPath(ev, locale)` ergänzt, sodass auf dem englischen `sugarpush.dance/pros/` korrekt auf `/events/.../` verlinkt wird.
 
 ### 2. Tab-Verhalten bei Poster-Links (`wcs-hannover.de` / Sugarpush Portal)
 

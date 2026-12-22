@@ -32,6 +32,10 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
   * **Hintergrund:** Auf `sugarpush.dance` wird `bahn.de` nur noch für DE-/DACH-Events angezeigt (und ohne vorbelegten Startbahnhof `Hannover Hbf`). Google Hotels und Booking.com funktionieren bereits weltweit (inkl. übergebener Sprache `locale`).
   * **Idee:** Für internationale Events außerhalb DACH optional **Trainline** (Europa) oder **Rome2Rio** (weltweit) als neutralen, cookie-/affiliate-freien Reise-Deep-Link auf Event-Detailseiten prüfen (Sprachparameter DE/EN beachten).
 
+* **Kalender-Abo-Feeds auf `sugarpush.dance` weniger europalastig gestalten *(aufgenommen am 22.12.2026, offen)*:**
+  * **Ist-Zustand (`148d492`):** Die Hannover-spezifischen Feeds sind auf `sugarpush.dance` entfernt; aktuell werden `wsdc-europa` (*Recommended*), `wsdc-world`, `wsdc-dach`, `wsdc-de`, `pro-events-eu` und `socials-eu` ausgeliefert.
+  * **Nächster Schritt:** Gemeinsam noch einmal prüfen, wie die Feed-Auswahl weniger Europa-/DACH-lastig und globaler/passender für `sugarpush.dance` zugeschnitten werden kann (z. B. Gewichtung/Reihenfolge von `wsdc-world` vs. `wsdc-europa`, ggf. Kontinente/Regionen wie Nordamerika/Asien-Pazifik oder globale Pro-/Social-Feeds).
+
 ## Onboarding, Video & Reichweite
 
 * **Teaser-Video („Kurz-Tour“) nativ per HTML5 auf `wcs-hannover.de` einbinden — *Umgesetzt (19.12.2026)*:**

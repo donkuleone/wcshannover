@@ -15,7 +15,7 @@ interface AdminBoardPost {
   display_name: string;
   email: string;
   locale: 'de' | 'en';
-  status: 'pending' | 'active' | 'done' | 'reported' | 'removed';
+  status: 'pending' | 'active' | 'paused' | 'done' | 'reported' | 'removed';
   event_end_date: string;
   report_count: number;
   last_report_reason: string;
@@ -31,6 +31,7 @@ interface AdminBoardPayload {
   counts: {
     total: number;
     active: number;
+    paused: number;
     reported: number;
     pending: number;
     removed: number;
@@ -43,7 +44,7 @@ interface AdminBoardProps {
   onFeedback: (msg: string, isError?: boolean) => void;
 }
 
-type BoardFilter = 'all' | 'reported' | 'active' | 'pending' | 'closed';
+type BoardFilter = 'all' | 'reported' | 'active' | 'paused' | 'pending' | 'closed';
 
 function formatDateTime(iso: string | null | undefined): string {
   if (!iso) return '—';
@@ -65,6 +66,8 @@ function getStatusClass(status: AdminBoardPost['status'], reportCount: number): 
   switch (status) {
     case 'active':
       return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30';
+    case 'paused':
+      return 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30';
     case 'pending':
       return 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/30';
     default:
@@ -75,7 +78,7 @@ function getStatusClass(status: AdminBoardPost['status'], reportCount: number): 
 function getInitialBoardFilter(): BoardFilter {
   if (typeof window === 'undefined') return 'all';
   const param = new URLSearchParams(window.location.search).get('filter')?.toLowerCase();
-  if (param === 'reported' || param === 'active' || param === 'pending' || param === 'closed' || param === 'all') {
+  if (param === 'reported' || param === 'active' || param === 'paused' || param === 'pending' || param === 'closed' || param === 'all') {
     return param;
   }
   return 'all';
@@ -103,7 +106,7 @@ export function AdminBoard({ fetchJson, onFeedback }: AdminBoardProps) {
     void load();
   }, [load]);
 
-  const handleAction = async (id: string, action: 'remove' | 'done' | 'restore' | 'delete') => {
+  const handleAction = async (id: string, action: 'remove' | 'done' | 'pause' | 'restore' | 'delete') => {
     if (action === 'delete' && !window.confirm(ta('Eintrag wirklich endgültig aus D1 löschen?'))) {
       return;
     }
@@ -127,12 +130,13 @@ export function AdminBoard({ fetchJson, onFeedback }: AdminBoardProps) {
     const posts = data?.posts ?? [];
     if (filter === 'reported') return posts.filter((p) => p.report_count > 0 && p.status === 'active');
     if (filter === 'active') return posts.filter((p) => p.status === 'active');
+    if (filter === 'paused') return posts.filter((p) => p.status === 'paused');
     if (filter === 'pending') return posts.filter((p) => p.status === 'pending');
     if (filter === 'closed') return posts.filter((p) => p.status === 'removed' || p.status === 'done');
     return posts;
   }, [data, filter]);
 
-  const counts = data?.counts ?? { total: 0, active: 0, reported: 0, pending: 0, removed: 0 };
+  const counts = data?.counts ?? { total: 0, active: 0, paused: 0, reported: 0, pending: 0, removed: 0 };
 
   return (
     <div class="space-y-4">
@@ -160,6 +164,7 @@ export function AdminBoard({ fetchJson, onFeedback }: AdminBoardProps) {
             ['all', ta('Alle'), counts.total],
             ['reported', ta('Gemeldet'), counts.reported],
             ['active', ta('Aktiv'), counts.active],
+            ['paused', ta('Pausiert'), counts.paused],
             ['pending', ta('Unbestätigt'), counts.pending],
             ['closed', ta('Entfernt / Erledigt'), counts.removed],
           ] as Array<[BoardFilter, string, number]>
@@ -266,6 +271,16 @@ export function AdminBoard({ fetchJson, onFeedback }: AdminBoardProps) {
                       class="px-3 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
                     >
                       {ta('Entfernen')}
+                    </button>
+                  )}
+                  {post.status === 'active' && (
+                    <button
+                      type="button"
+                      disabled={isBusy}
+                      onClick={() => void handleAction(post.id, 'pause')}
+                      class="px-3 py-1 rounded-lg border border-sky-500/40 bg-sky-500/10 text-sky-700 dark:text-sky-300 text-xs font-bold cursor-pointer disabled:opacity-50"
+                    >
+                      {ta('Pausieren')}
                     </button>
                   )}
                   {post.status === 'active' && (

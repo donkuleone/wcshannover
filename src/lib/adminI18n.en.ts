@@ -571,6 +571,8 @@ export const ADMIN_EN: Record<string, string> = {
   'Pro-Radar Anfragen': 'Pro Radar requests',
   'Pinnwand': 'Board',
   'Pinnwand-Moderation': 'Board moderation',
+  'Pausiert': 'Paused',
+  'Pausieren': 'Pause',
   'Tickets & Anmeldepartner-Gesuche prüfen, Meldegründe sehen und Einträge per Klick entfernen.':
     'Review tickets & pair-up posts, inspect report reasons and remove entries in one click.',
   'Unbestätigt': 'Pending',

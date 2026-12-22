@@ -1,9 +1,11 @@
 /**
  * POST /api/board-action
- * - { action: 'confirm', token, eventTitle?, eventSlugPath? } → Aktiviert Eintrag & mailt Magic-Link
+ * - { action: 'confirm', token, eventTitle?, eventSlugPath? } → Aktiviert Eintrag & mailt Verwaltungslinks
  * - { action: 'done', token }                                → Markiert Eintrag als vergeben / erledigt
+ * - { action: 'pause', token }                               → Pausiert Eintrag (keine Anfragen, reaktivierbar)
+ * - { action: 'resume', token }                              → Reaktiviert pausierten Eintrag
  * - { action: 'remove', token }                              → Entfernt Eintrag
- * - { action: 'message', postId, senderName, senderEmail, message, eventTitle?, locale? } → E-Mail-Relay
+ * - { action: 'message', postId, senderName, senderEmail, message, eventTitle?, eventSlugPath?, locale? } → E-Mail-Relay
  * - { action: 'report', postId, reason?, eventTitle?, locale? } → Melden (Admin-Info-Mail)
  */
 import {
@@ -11,7 +13,9 @@ import {
   ENSURE_BOARD_POSTS_TABLE_SQL,
   buildBoardActionUrl,
   buildBoardManageEmail,
+  buildBoardManageLinks,
   buildBoardMessageEmail,
+  deriveBoardManageToken,
   generateBoardToken,
   getBoardPostBadgeLabel,
   hashBoardToken,
@@ -21,6 +25,7 @@ import {
 } from '../../src/lib/board.ts';
 import { getCorsHeaders } from '../../src/lib/d1.ts';
 import { DEFAULT_NOTIFY_FROM, sendResendEmail } from '../../src/lib/d1Notify.ts';
+import { consumeBoardMessageQuota, consumeBoardReportQuota } from './_boardRateLimit.ts';
 import {
   jsonResponse,
   missingDbResponse,
@@ -60,6 +65,7 @@ interface PostRow {
   locale: 'de' | 'en';
   status: string;
   report_count: number;
+  manage_token_hash?: string | null;
 }
 
 export async function onRequestPost(context: PagesFunctionContext): Promise<Response> {
@@ -83,6 +89,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
   const resendKey = (context.env.RESEND_API_KEY || '').trim();
   const fromEmail = (context.env.NOTIFY_EMAIL_FROM || DEFAULT_NOTIFY_FROM).trim();
   const adminEmail = (context.env.NOTIFY_EMAIL_TO || '').trim();
+  const boardLinkSecret = (context.env.BOARD_LINK_SECRET || '').trim();
 
   try {
     await ensureBoardTable(db);
@@ -111,7 +118,9 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         return jsonResponse({ ok: false, error: 'This post is no longer pending.' }, 409, corsHeaders, 'no-store');
       }
 
-      const manageToken = generateBoardToken();
+      const manageToken = boardLinkSecret
+        ? await deriveBoardManageToken(row.id, boardLinkSecret)
+        : generateBoardToken();
       const manageTokenHash = await hashBoardToken(manageToken);
 
       await db
@@ -142,12 +151,14 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
 
       if (resendKey) {
         const manageUrl = buildBoardActionUrl(SUGAR_PUSH_BASE_URL, eventSlugPath, 'manage', manageToken);
+        const manageLinks = buildBoardManageLinks(SUGAR_PUSH_BASE_URL, eventSlugPath, manageToken);
         const mail = buildBoardManageEmail({
           locale,
           displayName: row.display_name,
           eventTitle,
           badgeLabel,
           manageUrl,
+          manageLinks,
         });
         await sendResendEmail({
           apiKey: resendKey,
@@ -161,27 +172,53 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
       return jsonResponse({ ok: true, id: row.id, status: 'active' }, 200, corsHeaders, 'no-store');
     }
 
-    if (action === 'done' || action === 'remove') {
+    if (action === 'done' || action === 'remove' || action === 'pause' || action === 'resume') {
       const token = String(body.token || '').trim();
       if (!isValidBoardToken(token)) {
         return jsonResponse({ ok: false, error: 'Invalid management token.' }, 400, corsHeaders, 'no-store');
       }
       const tokenHash = await hashBoardToken(token);
-      const nextStatus = action === 'done' ? 'done' : 'removed';
 
-      const res = await db
-        .prepare(
-          `UPDATE board_posts
-           SET status = ?,
-               closed_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now'),
-               updated_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now')
-           WHERE manage_token_hash = ? AND status IN ('active', 'pending');`,
-        )
-        .bind(nextStatus, tokenHash)
-        .run();
+      let res: { meta?: { changes?: number } };
+      let nextStatus: string;
+      if (action === 'pause') {
+        nextStatus = 'paused';
+        res = await db
+          .prepare(
+            `UPDATE board_posts
+             SET status = 'paused',
+                 updated_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now')
+             WHERE manage_token_hash = ? AND status = 'active';`,
+          )
+          .bind(tokenHash)
+          .run();
+      } else if (action === 'resume') {
+        nextStatus = 'active';
+        res = await db
+          .prepare(
+            `UPDATE board_posts
+             SET status = 'active',
+                 updated_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now')
+             WHERE manage_token_hash = ? AND status = 'paused';`,
+          )
+          .bind(tokenHash)
+          .run();
+      } else {
+        nextStatus = action === 'done' ? 'done' : 'removed';
+        res = await db
+          .prepare(
+            `UPDATE board_posts
+             SET status = ?,
+                 closed_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now'),
+                 updated_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now')
+             WHERE manage_token_hash = ? AND status IN ('active', 'paused', 'pending');`,
+          )
+          .bind(nextStatus, tokenHash)
+          .run();
+      }
 
       if (!res.meta?.changes) {
-        return jsonResponse({ ok: false, error: 'Post not found or already closed.' }, 404, corsHeaders, 'no-store');
+        return jsonResponse({ ok: false, error: 'Post not found or action not available.' }, 404, corsHeaders, 'no-store');
       }
       return jsonResponse({ ok: true, status: nextStatus }, 200, corsHeaders, 'no-store');
     }
@@ -197,7 +234,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
       const msg = parsed.data;
       const row = await db
         .prepare(
-          `SELECT id, event_id, board_type, direction, ticket_kind, role, display_name, email, locale, status, report_count
+          `SELECT id, event_id, board_type, direction, ticket_kind, role, display_name, email, locale, status, report_count, manage_token_hash
            FROM board_posts WHERE id = ? AND status = 'active' LIMIT 1;`,
         )
         .bind(msg.postId)
@@ -210,7 +247,21 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         return jsonResponse({ ok: false, error: 'Email relay is not configured.' }, 503, corsHeaders, 'no-store');
       }
 
+      const quota = await consumeBoardMessageQuota(
+        db,
+        context.request,
+        context.env,
+        row.id,
+        msg.senderEmail,
+        msg.locale,
+      );
+      if (!quota.ok) {
+        return jsonResponse({ ok: false, error: quota.error }, 429, corsHeaders, 'no-store');
+      }
+
       const eventTitle = String(body.eventTitle || row.event_id).trim().slice(0, 140);
+      const rawSlugPath = String(body.eventSlugPath || '/').trim().slice(0, 240);
+      const eventSlugPath = rawSlugPath.startsWith('/') ? rawSlugPath : '/';
       const posterLocale = normalizeBoardLocale(row.locale);
       const badgeLabel = getBoardPostBadgeLabel(
         {
@@ -222,6 +273,15 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         posterLocale,
       );
 
+      let manageLinks: ReturnType<typeof buildBoardManageLinks> | undefined;
+      if (boardLinkSecret && row.manage_token_hash) {
+        const derivedToken = await deriveBoardManageToken(row.id, boardLinkSecret);
+        const derivedHash = await hashBoardToken(derivedToken);
+        if (derivedHash === row.manage_token_hash) {
+          manageLinks = buildBoardManageLinks(SUGAR_PUSH_BASE_URL, eventSlugPath, derivedToken);
+        }
+      }
+
       const mail = buildBoardMessageEmail({
         locale: posterLocale,
         posterName: row.display_name,
@@ -231,6 +291,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         senderEmail: msg.senderEmail,
         message: msg.message,
         isTicket: row.board_type === 'ticket',
+        manageLinks,
       });
 
       const sent = await sendResendEmail({
@@ -255,8 +316,14 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
       }
       const postId = String(body.postId || '').trim();
       const reason = String(body.reason || '').trim().slice(0, 300);
+      const locale = normalizeBoardLocale(body.locale);
       if (!/^bp_[0-9a-f]{16}$/.test(postId)) {
         return jsonResponse({ ok: false, error: 'Invalid post ID.' }, 400, corsHeaders, 'no-store');
+      }
+
+      const quota = await consumeBoardReportQuota(db, context.request, context.env, locale);
+      if (!quota.ok) {
+        return jsonResponse({ ok: false, error: quota.error }, 429, corsHeaders, 'no-store');
       }
 
       const existing = await db

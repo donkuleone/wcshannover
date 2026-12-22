@@ -19,6 +19,7 @@ import {
 } from '../../src/lib/board.ts';
 import { getCorsHeaders } from '../../src/lib/d1.ts';
 import { DEFAULT_NOTIFY_FROM, sendResendEmail } from '../../src/lib/d1Notify.ts';
+import { consumeBoardCreateQuota } from './_boardRateLimit.ts';
 import {
   jsonResponse,
   missingDbResponse,
@@ -202,6 +203,17 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
   const data = parsed.data;
   try {
     await ensureBoardTable(db);
+
+    const quota = await consumeBoardCreateQuota(
+      db,
+      context.request,
+      context.env,
+      data.emailNormalized,
+      data.locale,
+    );
+    if (!quota.ok) {
+      return jsonResponse({ ok: false, error: quota.error }, 429, corsHeaders, 'no-store');
+    }
 
     const postId = generateBoardPostId();
     const confirmToken = generateBoardToken();

@@ -12,7 +12,8 @@ export type BoardType = 'ticket' | 'pairup';
 export type BoardDirection = 'offer' | 'seek';
 export type BoardTicketKind = '' | 'single' | 'couple_part' | 'party';
 export type BoardRole = '' | 'leader' | 'follower' | 'any';
-export type BoardStatus = 'pending' | 'active' | 'done' | 'reported' | 'removed';
+export type BoardStatus = 'pending' | 'active' | 'paused' | 'done' | 'reported' | 'removed';
+export type BoardManageAction = 'done' | 'pause' | 'resume' | 'remove';
 export type BoardLocale = 'de' | 'en';
 
 export interface BoardPostPublic {
@@ -74,7 +75,7 @@ export const ENSURE_BOARD_POSTS_TABLE_SQL = `CREATE TABLE IF NOT EXISTS board_po
   email TEXT NOT NULL,
   email_normalized TEXT NOT NULL,
   locale TEXT NOT NULL DEFAULT 'en',
-  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'active', 'done', 'reported', 'removed')),
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'active', 'paused', 'done', 'reported', 'removed')),
   confirm_token_hash TEXT,
   manage_token_hash TEXT,
   event_end_date TEXT NOT NULL DEFAULT '',
@@ -93,6 +94,14 @@ export const ENSURE_BOARD_POSTS_INDEXES_SQL = [
   'CREATE INDEX IF NOT EXISTS idx_board_posts_confirm_token ON board_posts (confirm_token_hash);',
   'CREATE INDEX IF NOT EXISTS idx_board_posts_manage_token ON board_posts (manage_token_hash);',
 ] as const;
+
+export const ENSURE_BOARD_RATE_LIMITS_TABLE_SQL = `CREATE TABLE IF NOT EXISTS board_rate_limits (
+  bucket_key TEXT NOT NULL,
+  window_key TEXT NOT NULL,
+  count INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+  PRIMARY KEY (bucket_key, window_key)
+);`;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -137,6 +146,29 @@ export async function hashBoardToken(rawToken: string): Promise<string> {
   return [...new Uint8Array(digest)]
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('');
+}
+
+/**
+ * Leitet deterministisch einen Verwaltungs-Token via HMAC-SHA-256 ab,
+ * damit sowohl die Verwaltungs-Mail als auch spätere Relay-Mails dieselben
+ * sicheren Action-Links enthalten können, ohne Klartext-Tokens in D1 zu speichern.
+ */
+export async function deriveBoardManageToken(postId: string, secret: string): Promise<string> {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    'raw',
+    enc.encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign'],
+  );
+  const sig = await crypto.subtle.sign('HMAC', key, enc.encode(`board-manage:${postId}`));
+  const bytes = new Uint8Array(sig);
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 1) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
 }
 
 function cleanText(value: unknown, maxLen: number): string {
@@ -372,11 +404,31 @@ export function buildBoardActionUrl(
   eventSlugPath: string,
   kind: 'confirm' | 'manage',
   rawToken: string,
+  action?: BoardManageAction,
 ): string {
   const cleanBase = String(baseUrl || 'https://sugarpush.dance').replace(/\/+$/g, '');
   const cleanPath = eventSlugPath && eventSlugPath.startsWith('/') ? eventSlugPath : '/';
   const hashKey = kind === 'confirm' ? 'board-confirm' : 'board-manage';
-  return `${cleanBase}${cleanPath}#${hashKey}=${encodeURIComponent(rawToken)}`;
+  const suffix = kind === 'manage' && action ? `&do=${encodeURIComponent(action)}` : '';
+  return `${cleanBase}${cleanPath}#${hashKey}=${encodeURIComponent(rawToken)}${suffix}`;
+}
+
+export interface BoardManageLinks {
+  doneUrl: string;
+  pauseUrl: string;
+  removeUrl: string;
+}
+
+export function buildBoardManageLinks(
+  baseUrl: string,
+  eventSlugPath: string,
+  manageToken: string,
+): BoardManageLinks {
+  return {
+    doneUrl: buildBoardActionUrl(baseUrl, eventSlugPath, 'manage', manageToken, 'done'),
+    pauseUrl: buildBoardActionUrl(baseUrl, eventSlugPath, 'manage', manageToken, 'pause'),
+    removeUrl: buildBoardActionUrl(baseUrl, eventSlugPath, 'manage', manageToken, 'remove'),
+  };
 }
 
 export function buildBoardConfirmEmail(params: {
@@ -431,8 +483,9 @@ export function buildBoardManageEmail(params: {
   eventTitle: string;
   badgeLabel: string;
   manageUrl: string;
+  manageLinks?: BoardManageLinks;
 }): { subject: string; text: string } {
-  const { locale, displayName, eventTitle, badgeLabel, manageUrl } = params;
+  const { locale, displayName, eventTitle, badgeLabel, manageUrl, manageLinks } = params;
   if (locale === 'de') {
     return {
       subject: `Dein Pinnwand-Eintrag ist live – ${eventTitle}`,
@@ -441,8 +494,17 @@ export function buildBoardManageEmail(params: {
         '',
         `dein Eintrag (${badgeLabel}) für „${eventTitle}“ ist jetzt auf sugarpush.dance sichtbar.`,
         '',
-        'Speichere dir diesen persönlichen Link, um den Eintrag jederzeit als „Vergeben / erledigt“ zu markieren oder zu entfernen:',
-        manageUrl,
+        ...(manageLinks
+          ? [
+              'Speichere dir diese persönlichen Links, um deinen Eintrag jederzeit zu steuern:',
+              `• Als vergeben / erledigt markieren: ${manageLinks.doneUrl}`,
+              `• Pausieren (später wieder aktivierbar): ${manageLinks.pauseUrl}`,
+              `• Entfernen: ${manageLinks.removeUrl}`,
+            ]
+          : [
+              'Speichere dir diesen persönlichen Link, um den Eintrag jederzeit als „Vergeben / erledigt“ zu markieren oder zu entfernen:',
+              manageUrl,
+            ]),
         '',
         'Wichtig bei Ticketweitergabe: Zahlung und Namensänderung laufen privat direkt mit der anderen Person bzw. dem Veranstalter.',
         '',
@@ -457,8 +519,17 @@ export function buildBoardManageEmail(params: {
       '',
       `your post (${badgeLabel}) for "${eventTitle}" is now live on sugarpush.dance.`,
       '',
-      'Keep this personal link to mark your post as "Taken / Done" or remove it anytime:',
-      manageUrl,
+      ...(manageLinks
+        ? [
+            'Keep these personal links to manage your post anytime:',
+            `• Mark as taken / done: ${manageLinks.doneUrl}`,
+            `• Pause (can be resumed later): ${manageLinks.pauseUrl}`,
+            `• Remove post: ${manageLinks.removeUrl}`,
+          ]
+        : [
+            'Keep this personal link to mark your post as "Taken / Done" or remove it anytime:',
+            manageUrl,
+          ]),
       '',
       'Ticket reminder: payment and name transfer always happen privately outside the platform.',
       '',
@@ -476,9 +547,19 @@ export function buildBoardMessageEmail(params: {
   senderEmail: string;
   message: string;
   isTicket: boolean;
+  manageLinks?: BoardManageLinks;
 }): { subject: string; text: string } {
-  const { locale, posterName, eventTitle, badgeLabel, senderName, senderEmail, message, isTicket } =
-    params;
+  const {
+    locale,
+    posterName,
+    eventTitle,
+    badgeLabel,
+    senderName,
+    senderEmail,
+    message,
+    isTicket,
+    manageLinks,
+  } = params;
   if (locale === 'de') {
     return {
       subject: `Neue Nachricht zu deinem Pinnwand-Eintrag – ${eventTitle}`,
@@ -490,6 +571,17 @@ export function buildBoardMessageEmail(params: {
         message,
         '',
         `Du kannst direkt auf diese Mail antworten (${senderEmail}).`,
+        '',
+        ...(manageLinks
+          ? [
+              'Deinen Eintrag direkt verwalten:',
+              `• Als vergeben / erledigt markieren: ${manageLinks.doneUrl}`,
+              `• Pausieren (erstmal keine weiteren Anfragen): ${manageLinks.pauseUrl}`,
+              `• Entfernen: ${manageLinks.removeUrl}`,
+            ]
+          : [
+              'Schon vergeben oder genug Anfragen? Suche in deinem Postfach nach „Dein Pinnwand-Eintrag ist live“, um den Eintrag zu schließen.',
+            ]),
         ...(isTicket
           ? [
               '',
@@ -511,6 +603,17 @@ export function buildBoardMessageEmail(params: {
       message,
       '',
       `Simply reply to this email to answer directly (${senderEmail}).`,
+      '',
+      ...(manageLinks
+        ? [
+            'Manage your post directly:',
+            `• Mark as taken / done: ${manageLinks.doneUrl}`,
+            `• Pause (no more inquiries for now): ${manageLinks.pauseUrl}`,
+            `• Remove post: ${manageLinks.removeUrl}`,
+          ]
+        : [
+            'Already taken or enough inquiries? Search your inbox for "Your board post is live" to close your post.',
+          ]),
       ...(isTicket
         ? [
             '',

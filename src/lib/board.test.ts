@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   buildBoardActionUrl,
   buildBoardConfirmEmail,
+  buildBoardManageEmail,
+  buildBoardManageLinks,
   buildBoardMessageEmail,
+  deriveBoardManageToken,
   formatBoardCountChipText,
   generateBoardPostId,
   generateBoardToken,
@@ -147,5 +150,47 @@ describe('board helpers', () => {
       isTicket: true,
     });
     expect(msgMail.text).toContain('Originalpreis');
+    expect(msgMail.text).toContain('Dein Pinnwand-Eintrag ist live');
+
+    const manageLinks = buildBoardManageLinks('https://sugarpush.dance', '/events/test/', 'mtok123');
+    expect(manageLinks.doneUrl).toBe('https://sugarpush.dance/events/test/#board-manage=mtok123&do=done');
+    expect(manageLinks.pauseUrl).toBe('https://sugarpush.dance/events/test/#board-manage=mtok123&do=pause');
+    expect(manageLinks.removeUrl).toBe('https://sugarpush.dance/events/test/#board-manage=mtok123&do=remove');
+
+    const manageMail = buildBoardManageEmail({
+      locale: 'en',
+      displayName: 'Max',
+      eventTitle: 'Test Fest',
+      badgeLabel: 'Couple pass · Leader',
+      manageUrl: 'https://sugarpush.dance/events/test/#board-manage=mtok123',
+      manageLinks,
+    });
+    expect(manageMail.text).toContain(manageLinks.doneUrl);
+    expect(manageMail.text).toContain(manageLinks.pauseUrl);
+    expect(manageMail.text).toContain(manageLinks.removeUrl);
+
+    const msgMailWithLinks = buildBoardMessageEmail({
+      locale: 'en',
+      posterName: 'Max',
+      eventTitle: 'Test Fest',
+      badgeLabel: 'Couple pass · Leader',
+      senderName: 'Lena',
+      senderEmail: 'lena@example.org',
+      message: 'Is the spot still available?',
+      isTicket: true,
+      manageLinks,
+    });
+    expect(msgMailWithLinks.text).toContain(manageLinks.doneUrl);
+    expect(msgMailWithLinks.text).toContain(manageLinks.pauseUrl);
+    expect(msgMailWithLinks.text).toContain(manageLinks.removeUrl);
+  });
+
+  it('derives deterministic HMAC manage tokens', async () => {
+    const t1 = await deriveBoardManageToken('bp_0123456789abcdef', 'test-secret');
+    const t2 = await deriveBoardManageToken('bp_0123456789abcdef', 'test-secret');
+    const t3 = await deriveBoardManageToken('bp_fedcba9876543210', 'test-secret');
+    expect(isValidBoardToken(t1)).toBe(true);
+    expect(t1).toBe(t2);
+    expect(t1).not.toBe(t3);
   });
 });

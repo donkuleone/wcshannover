@@ -749,33 +749,68 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
       var manageMatch = hash.match(/board-manage=([^&]+)/);
       if (manageMatch) {
         var mtok = decodeURIComponent(manageMatch[1]);
+        var doMatch = hash.match(/[?&]do=(done|pause|resume|remove)\b/);
+        var preselect = doMatch ? doMatch[1] : '';
         root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        var btnCls = function (act, isPrimary) {
+          if (preselect === act) return 'btn btn-primary';
+          if (!preselect && isPrimary) return 'btn btn-primary';
+          return 'btn';
+        };
+        var hintHtml = '';
+        if (preselect === 'done') {
+          hintHtml = '<p class="board-muted">' + (isEn ? 'Confirm below to mark this post as taken / done.' : 'Bestätige unten, um diesen Eintrag als vergeben / erledigt zu markieren.') + '</p>';
+        } else if (preselect === 'pause') {
+          hintHtml = '<p class="board-muted">' + (isEn ? 'Confirm below to pause this post (no new inquiries until you resume).' : 'Bestätige unten, um diesen Eintrag zu pausieren (keine neuen Anfragen, später wieder aktivierbar).') + '</p>';
+        } else if (preselect === 'resume') {
+          hintHtml = '<p class="board-muted">' + (isEn ? 'Confirm below to resume this post publicly.' : 'Bestätige unten, um diesen Eintrag wieder öffentlich anzuzeigen.') + '</p>';
+        } else if (preselect === 'remove') {
+          hintHtml = '<p class="board-muted">' + (isEn ? 'Confirm below to remove this post.' : 'Bestätige unten, um diesen Eintrag zu entfernen.') + '</p>';
+        }
         setBanner(
           '<strong>' + (isEn ? 'Manage your board post' : 'Deinen Pinnwand-Eintrag verwalten') + '</strong>' +
+          hintHtml +
           '<div class="board-manage-actions">' +
-          '<button type="button" class="btn btn-primary" id="bm-mark-done">' + (isEn ? 'Mark as taken / done' : 'Als vergeben / erledigt markieren') + '</button>' +
-          '<button type="button" class="btn" id="bm-mark-remove">' + (isEn ? 'Remove post' : 'Eintrag entfernen') + '</button>' +
+          '<button type="button" class="' + btnCls('done', true) + '" id="bm-mark-done">' + (isEn ? 'Mark as taken / done' : 'Als vergeben / erledigt markieren') + '</button>' +
+          '<button type="button" class="' + btnCls('pause', false) + '" id="bm-mark-pause">' + (isEn ? 'Pause' : 'Pausieren') + '</button>' +
+          '<button type="button" class="' + btnCls('resume', false) + '" id="bm-mark-resume">' + (isEn ? 'Resume' : 'Wieder aktivieren') + '</button>' +
+          '<button type="button" class="' + btnCls('remove', false) + '" id="bm-mark-remove">' + (isEn ? 'Remove post' : 'Eintrag entfernen') + '</button>' +
           '</div>',
           false
         );
-        ['done', 'remove'].forEach(function (act) {
-          var b = document.getElementById(act === 'done' ? 'bm-mark-done' : 'bm-mark-remove');
+        var actButtons = [
+          ['done', 'bm-mark-done'],
+          ['pause', 'bm-mark-pause'],
+          ['resume', 'bm-mark-resume'],
+          ['remove', 'bm-mark-remove']
+        ];
+        actButtons.forEach(function (pair) {
+          var act = pair[0];
+          var b = document.getElementById(pair[1]);
           if (!b) return;
           b.addEventListener('click', function () {
+            b.disabled = true;
             fetch('/api/board-action', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ action: act, token: mtok })
             }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
               .then(function (res) {
+                b.disabled = false;
                 if (res.ok && res.d && res.d.ok) {
-                  setBanner(isEn ? 'Updated! Your post is no longer shown publicly.' : 'Aktualisiert! Dein Eintrag wird nicht mehr öffentlich angezeigt.', false);
+                  var msg = isEn ? 'Updated! Your post is no longer shown publicly.' : 'Aktualisiert! Dein Eintrag wird nicht mehr öffentlich angezeigt.';
+                  if (act === 'pause') {
+                    msg = isEn ? 'Paused! Your post is hidden until you resume it.' : 'Pausiert! Dein Eintrag ist ausgeblendet, bis du ihn wieder aktivierst.';
+                  } else if (act === 'resume') {
+                    msg = isEn ? 'Resumed! Your post is live again.' : 'Wieder aktiviert! Dein Eintrag ist wieder öffentlich sichtbar.';
+                  }
+                  setBanner(msg, false);
                   if (history.replaceState) history.replaceState(null, '', window.location.pathname + '#board');
                   loadPosts();
                 } else {
                   setBanner(escHtml((res.d && res.d.error) || 'Update failed.'), true);
                 }
-              }).catch(function () {});
+              }).catch(function () { b.disabled = false; });
           });
         });
       }
@@ -806,6 +841,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
           postId: repForm.postId.value,
           reason: reason,
           eventTitle: eventTitle,
+          eventSlugPath: eventPath,
           locale: locale
         })
       }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
@@ -918,9 +954,10 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
           senderEmail: msgForm.senderEmail.value,
           message: msgForm.message.value,
           eventTitle: eventTitle,
+          eventSlugPath: eventPath,
           locale: locale
         })
-      }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, status: r.status, d: d }; }); })
         .then(function (res) {
           submitBtn.disabled = false;
           if (res.ok && res.d && res.d.ok) {
@@ -932,7 +969,8 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
               closeMsg
             );
           } else {
-            fb.className = 'board-status-banner board-status-error';
+            var isLimit = res.status === 429;
+            fb.className = isLimit ? 'board-status-banner' : 'board-status-banner board-status-error';
             fb.textContent = (res.d && res.d.error) || 'Could not send message.';
             fb.hidden = false;
           }

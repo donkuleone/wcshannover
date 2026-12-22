@@ -114,6 +114,7 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
     const counts = {
       total: posts.length,
       active: posts.filter((p) => p.status === 'active').length,
+      paused: posts.filter((p) => p.status === 'paused').length,
       reported: posts.filter((p) => p.report_count > 0 && p.status === 'active').length,
       pending: posts.filter((p) => p.status === 'pending').length,
       removed: posts.filter((p) => p.status === 'removed' || p.status === 'done').length,
@@ -165,6 +166,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
     const statusMap: Record<string, string> = {
       remove: 'removed',
       done: 'done',
+      pause: 'paused',
       restore: 'active',
     };
     const nextStatus = statusMap[action];

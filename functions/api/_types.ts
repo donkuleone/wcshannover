@@ -42,6 +42,15 @@ export interface D1Env {
   PRO_EDIT_GLOBAL_DAILY_LIMIT?: string;
   PRO_REMOVAL_EMAIL_DAILY_LIMIT?: string;
   PRO_REMOVAL_TOKEN_TTL_HOURS?: string;
+  /** Optionales Secret für deterministische HMAC-Verwaltungslinks in Pinnwand-Nachrichten-Mails. */
+  BOARD_LINK_SECRET?: string;
+  /** Optionale Rate-Limit-Overrides für die Pinnwand (/api/board, /api/board-action). */
+  BOARD_CREATE_IP_DAILY_LIMIT?: string;
+  BOARD_CREATE_EMAIL_HOURLY_LIMIT?: string;
+  BOARD_MSG_POST_DAILY_LIMIT?: string;
+  BOARD_MSG_SENDER_POST_DAILY_LIMIT?: string;
+  BOARD_MSG_IP_HOURLY_LIMIT?: string;
+  BOARD_REPORT_IP_DAILY_LIMIT?: string;
   /** Mindestanzahl freigegebener Erst-Meldungen für automatisches Vertrauen (Standard 5). */
   EDIT_TRUST_MIN_APPROVED?: string;
   /** Max. direkt live übernommene Änderungen je Event und 24 h (Standard 5). */

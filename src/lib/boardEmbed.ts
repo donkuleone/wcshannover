@@ -328,7 +328,7 @@ export function renderBoardSectionHtml(params: {
           </select>
         </div>
         <div class="board-field" id="bf-price-wrap">
-          <label for="bf-price">${isEn ? 'Price (max. face value)' : 'Preis (max. Originalpreis)'}</label>
+          <label for="bf-price">${isEn ? 'Price (optional, max. face value)' : 'Preis (optional, max. Originalpreis)'}</label>
           <input id="bf-price" name="price" type="text" maxlength="36" placeholder="${isEn ? 'e.g. 145 €' : 'z. B. 145 €'}" />
         </div>
         <div class="board-field" id="bf-level-wrap" hidden>

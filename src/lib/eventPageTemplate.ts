@@ -41,6 +41,7 @@ import {
 } from './geo.ts';
 import { getLocalizedRoute, t } from './i18n.ts';
 import { getOrganizerAnchorHref } from './organizers.ts';
+import { buildProSlug, getProRadarUrl } from './pros.ts';
 import {
   buildEventSlug,
   buildSingleEventDetailJsonLd,
@@ -56,7 +57,6 @@ import {
   buildBahnDeUrl,
   buildBookingComUrl,
   buildGoogleHotelsUrl,
-  buildTrainerYoutubeSearchUrl,
   classifyTicketStatus,
   parseLocationDetails,
   parseTrainerList,
@@ -1352,10 +1352,15 @@ export function renderStaticEventDetailHtml(
           <span class="facts-label">${isWsdc || isProWorkshop ? L.guestPros : L.trainers}</span>
           <div class="chip-list">
             ${trainers
-              .map(
-                (name) =>
-                  `<a class="trainer-chip" href="${escapeHtml(buildTrainerYoutubeSearchUrl(name))}" target="_blank" rel="noopener noreferrer" title="${isEn ? `Search YouTube for ${escapeHtml(name)} (West Coast Swing)` : `Videos von ${escapeHtml(name)} (West Coast Swing) auf YouTube suchen`}" data-umami-event="Trainer-Video (YouTube)" data-umami-event-trainer="${escapeHtml(name)}">${escapeHtml(name)} <span aria-hidden="true">↗</span></a>`,
-              )
+              .map((name) => {
+                const proUrl = getProRadarUrl(buildProSlug(name), locale);
+                const isExternal = proUrl.startsWith('http');
+                const extAttrs = isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
+                const titleText = isEn
+                  ? `All upcoming events with ${name} in Pro Radar`
+                  : `Alle kommenden Termine mit ${name} im Pro-Radar`;
+                return `<a class="trainer-chip" href="${escapeHtml(proUrl)}"${extAttrs} title="${escapeHtml(titleText)}" data-umami-event="Pro-Radar (Detailseite)" data-umami-event-trainer="${escapeHtml(name)}">${escapeHtml(name)} <span aria-hidden="true">${isExternal ? '↗' : '→'}</span></a>`;
+              })
               .join('')}
           </div>
         </div>`

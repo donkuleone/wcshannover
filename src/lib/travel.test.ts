@@ -291,10 +291,11 @@ describe('travel & enrichment helpers', () => {
     expect(html).toContain('data-event-highlight="true"');
     expect(html).toContain('Briefumschlag-Ritual');
     expect(html).toContain('data-event-trainers="true"');
-    expect(html).toContain(
-      'https://www.youtube.com/results?search_query=Maxence%20Martin%20West%20Coast%20Swing',
-    );
+    expect(html).toContain('href="https://sugarpush.dance/de/pros/maxence-martin/"');
+    expect(html).toContain('target="_blank" rel="noopener noreferrer"');
+    expect(html).toContain('data-umami-event="Pro-Radar (Detailseite)"');
     expect(html).toContain('Maxence Martin');
+    expect(html).not.toContain('youtube.com/results?search_query=Maxence');
     expect(html).toContain('data-event-location-details="true"');
     expect(html).toContain('Klimaanlage');
     expect(html).toContain('data-event-video-link="true"');

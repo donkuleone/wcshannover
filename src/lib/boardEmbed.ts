@@ -476,6 +476,8 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
     var lastReportBtn = null;
     var activeFilter = 'all';
     var activeType = 'ticket';
+    var showAllPosts = false;
+    var PREVIEW_LIMIT = 3;
     var posts = [];
 
     function escHtml(s) {
@@ -540,6 +542,8 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
       var tCount = 0, pCount = 0;
       posts.forEach(function (p) { if (p.boardType === 'ticket') tCount++; else pCount++; });
       var filtered = posts.filter(function (p) { return activeFilter === 'all' || p.boardType === activeFilter; });
+      var visible = showAllPosts ? filtered : filtered.slice(0, PREVIEW_LIMIT);
+      var hiddenCount = filtered.length - visible.length;
 
       var html = '<div class="board-head"><div><h2 class="board-title">' + (isEn ? 'Waitlist &amp; Tickets Board' : 'Warteliste &amp; Tickets') + '</h2>' +
         '<p class="board-sub">' + (isEn ? 'Find a registration partner or take over an existing ticket.' : 'Finde jemanden zum gemeinsamen Anmelden oder übernimm ein Ticket.') + '</p></div>' +
@@ -553,7 +557,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
           '</div>';
       }
 
-      html += '<div class="board-list">' + filtered.map(function (p, i) {
+      html += '<div class="board-list">' + visible.map(function (p, i) {
         var metaParts = [escHtml(p.displayName)];
         if (p.price) metaParts.push(escHtml(p.price));
         if (p.level) metaParts.push(escHtml(p.level));
@@ -570,6 +574,16 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
           '</div></div>';
       }).join('') + '</div>';
 
+      if (hiddenCount > 0) {
+        html += '<div style="margin-top:0.65rem"><button type="button" class="btn" id="board-toggle-all-btn">' +
+          (isEn ? ('Show all ' + filtered.length + ' posts') : ('Alle ' + filtered.length + ' Einträge anzeigen')) +
+          '</button></div>';
+      } else if (showAllPosts && filtered.length > PREVIEW_LIMIT) {
+        html += '<div style="margin-top:0.65rem"><button type="button" class="btn" id="board-toggle-all-btn">' +
+          (isEn ? 'Show fewer' : 'Weniger anzeigen') +
+          '</button></div>';
+      }
+
       html += '<p class="board-disclaimer">' + (isEn
         ? 'Community board only: pay directly &amp; verify name transfer with the organizer. Max. face value. No payment handling or liability.'
         : 'Nur schwarzes Brett: Zahlung &amp; Namensänderung direkt mit dem Veranstalter klären. Max. Originalpreis. Keine Haftung.') + '</p>';
@@ -577,9 +591,15 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
       bodyEl.innerHTML = html;
       var openBtn2 = document.getElementById('board-open-composer-btn');
       if (openBtn2) openBtn2.addEventListener('click', openComposer);
+      var toggleAllBtn = document.getElementById('board-toggle-all-btn');
+      if (toggleAllBtn) toggleAllBtn.addEventListener('click', function () {
+        showAllPosts = !showAllPosts;
+        renderBoard();
+      });
       bodyEl.querySelectorAll('[data-bfilter]').forEach(function (btn) {
         btn.addEventListener('click', function () {
           activeFilter = btn.getAttribute('data-bfilter') || 'all';
+          showAllPosts = false;
           renderBoard();
         });
       });

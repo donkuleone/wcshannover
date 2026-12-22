@@ -227,6 +227,19 @@ Im Projekt existieren noch Dateien, die ein veraltetes/falsches Logo zeigen. Kon
   * *Phase 3 – Steuerlich sauberer Eigenbetrieb (falls Direkt-Support gewünscht):* Vor Aktivierung kurzer Check mit Steuerberater (Einnahmen-Überschuss-Rechnung / ggf. Kleinunternehmerregelung nach § 19 UStG; Einnahmen und Server-/API-Kosten sauber gegenrechnen, sodass faktisch nur Kostendeckung entsteht).
   * *Phase 4 – Gemeinnützige Trägerschaft (bei starker Skalierung):* Anbindung an einen bestehenden gemeinnützigen Verein (sofern satzungsgemäß passend) oder Gründung eines eigenen gemeinnützigen Fördervereins für echte Spendenfähigkeit und klare Haftungstrennung (höherer Verwaltungsaufwand, erst bei echter Größe sinnvoll).
   * *Ergänzende Option – Infrastruktur-Patenschaften:* Lokale Vereine, Tanzschulen oder Event-Veranstalter übernehmen direkt klar benannte Kostenblöcke (z. B. „Hosting-Pate Q3“) mit dezenter Nennung auf der Transparenz-Seite (vorab steuerlich sauber als Sponsoring/Kostenerstattung abgrenzen).
+* **Kapazitäts- & Kostenprognose (Free-Tier-Realität, Stand 22.12.2026):**
+  * **Free-Tier-Grenzen:**
+    * *Cloudflare Pages (statisch):* unbegrenzte Requests & Bandbreite (`events.json`, HTML, CSS, JS) → praktisch nie ein Engpass.
+    * *Cloudflare Pages Functions / Workers:* `100.000` Requests/Tag (~3 Mio./Monat); danach Workers Paid **\$5/Monat**.
+    * *Cloudflare D1:* `5 Mio.` gelesene (gescannte) Zeilen/Tag · `100.000` Writes/Tag · `5 GB` Speicher (max. 500 MB/DB); danach Workers Paid **\$5/Monat** (25 Mrd. Reads/Mo. inkl.).
+    * *Cloudflare R2:* `10 GB` Speicher · `1 Mio.` Class-A-Writes · `10 Mio.` Class-B-Reads/Monat · Egress kostenlos; danach \$0,015/GB.
+    * *GitHub (Public Repo / Actions):* für statische Builds & 4h-Syncs kostenlos.
+    * *Resend (E-Mail – **erster Engpass!**):* **`100 Mails/Tag`** (hartes Cap) · **`3.000/Monat`**; danach Resend Pro **\$20/Monat** (50.000 Mails/Mo.) oder günstigerer EU-SMTP (DSGVO-Vorteil).
+    * *Domain (`sugarpush.dance`):* ca. **\$24/Jahr (~2 €/Monat)**.
+  * **3 Szenarien (Annahmen: 1–2 Mails pro Event-Änderung, 1 DOI-Mail je Ticket-Alarm, 10–30 Mails je Ticket-Treffer-Welle):**
+    1. *Start & Soft-Launch (~300–1.500 aktive Nutzer/Mo., 10–40 Mails/Tag):* **~2 €/Monat** (nur Domain).
+    2. *Aktive EU-Community (~3.000–6.000 aktive Nutzer/Mo., Peak 100–250 Mails/Tag):* **~5–25 €/Monat** (Resend-Cap fällt zuerst; D1/R2 weiter im Free Tier).
+    3. *Etablierte EU-Plattform (~15.000–30.000 aktive Nutzer/Mo., 300–1.500 Mails/Tag):* **~25–35 €/Monat** (Workers Paid \$5 + Resend \$20 + optional KI/OCR ~2–5 €).
 * **Offener nächster Schritt bei Umsetzung:** Schwellenwert definieren (z. B. ab ca. 20–30 €/Monat realer Fixkosten), ab dem das Open-Book-Barometer aktiviert wird, und vor Livegang eines Zahlungswegs die gewählte Struktur (Open Collective EU vs. steuerlich geprüfter Direktweg) final festlegen (Hinweis: ersetzt keine formale Steuer- oder Rechtsberatung).
 
 ### 14. SEO & Split Indexing (`wcs-hannover.de` ↔ `sugarpush.dance` – Cross-Domain Canonical & Umschalt-Plan)

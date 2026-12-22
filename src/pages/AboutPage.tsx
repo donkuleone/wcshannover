@@ -386,6 +386,39 @@ export function AboutPage() {
               ? 'sugarpush.dance entsteht in der Freizeit und läuft aktuell bewusst schlank auf kostenloser bzw. minimaler Infrastruktur – deshalb gibt es auch keinen Zahlungs-Button. Sollten durch Wachstum spürbare Fixkosten entstehen (Server, Datenbank, Mail-Versand für Ticket-Alarme), setzen wir nicht auf Paywalls oder Werbung, sondern auf transparente Kostendeckung aus der Community – offen aufgeschlüsselt und ohne Dauer-Aufrufe, sobald eine Periode gedeckt ist.'
               : 'sugarpush.dance is built in spare time and intentionally runs lean on free or minimal infrastructure – which is why there is no payment button today. If real running costs grow (servers, database, email delivery for ticket alerts), we’ll rely on transparent community cost-sharing rather than paywalls or ads – openly itemized and paused once a period is covered.'}
           </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+            <div class="rounded-xl bg-wcsNavy-50/90 dark:bg-wcsNavy-800/80 border border-wcsPink-200/80 dark:border-wcsPink-800/60 p-3.5 space-y-1">
+              <div class="text-xs font-bold uppercase tracking-wider text-wcsPink-700 dark:text-wcsPink-300">
+                {isDe ? 'Heute · ~2 €/Mo.' : 'Today · ~€2/mo'}
+              </div>
+              <p class="text-xs text-wcsNavy-600 dark:text-slate-300 leading-relaxed">
+                {isDe
+                  ? 'Nur die Domain. Hosting, Datenbank und Dateien laufen im kostenlosen Rahmen.'
+                  : 'Just the domain. Hosting, database, and assets stay within free tiers.'}
+              </p>
+            </div>
+            <div class="rounded-xl bg-wcsNavy-50/90 dark:bg-wcsNavy-800/80 border border-wcsPink-200/80 dark:border-wcsPink-800/60 p-3.5 space-y-1">
+              <div class="text-xs font-bold uppercase tracking-wider text-wcsPink-700 dark:text-wcsPink-300">
+                {isDe ? 'Aktive Nutzung · ~5–25 €/Mo.' : 'Active growth · ~€5–25/mo'}
+              </div>
+              <p class="text-xs text-wcsNavy-600 dark:text-slate-300 leading-relaxed">
+                {isDe
+                  ? 'Erst sobald Ticket-Alarme und Mail-Versand das Tageslimit (100 Mails/Tag) erreichen.'
+                  : 'Only once ticket alerts and emails hit the daily cap (100 emails/day).'}
+              </p>
+            </div>
+            <div class="rounded-xl bg-wcsNavy-50/90 dark:bg-wcsNavy-800/80 border border-wcsPink-200/80 dark:border-wcsPink-800/60 p-3.5 space-y-1">
+              <div class="text-xs font-bold uppercase tracking-wider text-wcsPink-700 dark:text-wcsPink-300">
+                {isDe ? 'EU-weit etabliert · ~25–35 €/Mo.' : 'Full EU scale · ~€25–35/mo'}
+              </div>
+              <p class="text-xs text-wcsNavy-600 dark:text-slate-300 leading-relaxed">
+                {isDe
+                  ? 'Selbst wenn die gesamte aktive Szene regelmäßig Termine, Alarme und Tickets nutzt.'
+                  : 'Even if the active European scene regularly uses events, alerts, and transfers.'}
+              </p>
+            </div>
+          </div>
         </section>
 
         {/* Ruhiger Kontakt-Abschluss */}

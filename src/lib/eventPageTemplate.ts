@@ -556,7 +556,7 @@ html.dark .badge-hero { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
 .card-wsdc .fact-highlight { border-left-color: var(--wsdc); }
 .card-pro .fact-highlight { border-left-color: var(--pro); }
 .travel-box {
-  margin: 0 0 1.35rem; padding: 1rem 1.1rem; border-radius: 1rem;
+  margin: 0 0 1.25rem; padding: 1rem 1.1rem; border-radius: 1rem;
   background: var(--card-soft); border: 1px solid var(--border);
 }
 .travel-box-head {
@@ -577,7 +577,7 @@ html.dark .badge-hero { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
   margin: 0.6rem 0 0; font-size: 0.73rem; color: var(--muted);
 }
 .community-box {
-  margin: 0 0 1.35rem; padding: 1rem 1.1rem; border-radius: 1rem;
+  margin: 0 0 1.25rem; padding: 1rem 1.1rem; border-radius: 1rem;
   background: rgba(232, 62, 140, 0.06); border: 1px solid rgba(232, 62, 140, 0.28);
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.85rem;
 }

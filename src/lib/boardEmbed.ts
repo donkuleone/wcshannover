@@ -19,11 +19,11 @@ function esc(value: string): string {
 
 export const BOARD_INLINE_CSS = `
 .board-section {
-  margin-top: 1.25rem;
+  margin: 0 0 1.25rem;
   padding: 1rem 1.1rem;
-  border-radius: 0.9rem;
+  border-radius: 1rem;
   border: 1px solid var(--border);
-  background: var(--surface-subtle, rgba(148, 163, 184, 0.08));
+  background: var(--card-soft);
 }
 .board-head {
   display: flex;
@@ -142,9 +142,9 @@ export const BOARD_INLINE_CSS = `
   line-height: 1.4;
 }
 .board-bridge {
-  margin-top: 1.1rem;
+  margin: 0 0 1.25rem;
   padding: 0.75rem 1rem;
-  border-radius: 0.8rem;
+  border-radius: 1rem;
   border: 1px solid rgba(13, 148, 136, 0.35);
   background: rgba(13, 148, 136, 0.08);
   display: flex;

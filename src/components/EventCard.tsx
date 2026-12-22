@@ -672,9 +672,8 @@ export function EventCard({
                 rel={isHannover ? 'noopener noreferrer' : undefined}
                 data-event-board-chip="true"
                 onClick={(e) => e.stopPropagation()}
-                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap border bg-teal-500/12 text-teal-800 dark:bg-teal-400/15 dark:text-teal-300 border-teal-500/35 hover:opacity-85 transition-opacity"
+                class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap border bg-teal-500/12 text-teal-800 dark:bg-teal-400/15 dark:text-teal-300 border-teal-500/35 hover:opacity-85 transition-opacity"
               >
-                <span aria-hidden="true">📌</span>
                 <span>{chipText}{isHannover ? ' ↗' : ''}</span>
               </a>
             );

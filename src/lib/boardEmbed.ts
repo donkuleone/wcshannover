@@ -258,7 +258,7 @@ export function renderBoardSectionHtml(params: {
   <div id="board-hash-banner" hidden></div>
   <div id="board-body">
     <div class="board-inline-bar">
-      <span>📌 <strong>${isEn ? 'Waitlist &amp; Tickets Board:' : 'Warteliste &amp; Tickets:'}</strong> ${
+      <span><strong>${isEn ? 'Waitlist &amp; Tickets Board:' : 'Warteliste &amp; Tickets:'}</strong> ${
         isEn
           ? 'Need a ticket transfer or registration partner?'
           : 'Ticket abzugeben oder Anmeldepartner:in gesucht?'
@@ -277,11 +277,11 @@ export function renderBoardSectionHtml(params: {
       <input type="text" name="hp" class="board-hp" tabindex="-1" autocomplete="off" />
       <div class="board-type-toggle">
         <button type="button" class="board-type-btn" data-btype="ticket" aria-pressed="true">
-          <strong>🎟️ ${isEn ? 'Ticket' : 'Ticket'}</strong>
+          <strong>${isEn ? 'Ticket' : 'Ticket'}</strong>
           <span>${isEn ? 'Offer, request or couple spot' : 'Abgeben, suchen, Couple-Teil'}</span>
         </button>
         <button type="button" class="board-type-btn" data-btype="pairup" aria-pressed="false">
-          <strong>🤝 ${isEn ? 'Pair Up' : 'Anmeldepartner:in'}</strong>
+          <strong>${isEn ? 'Pair Up' : 'Anmeldepartner:in'}</strong>
           <span>${isEn ? 'Register together / waitlist' : 'Zusammen anmelden'}</span>
         </button>
       </div>
@@ -403,7 +403,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
           if (tickets > 0) parts.push(tickets + ' ' + (tickets === 1 ? 'Ticket' : 'Tickets'));
           if (pairup > 0) parts.push(pairup + ' Partner');
           if (!parts.length) return;
-          bridge.innerHTML = '<span>📌 <strong>' + parts.join(' · ') + '</strong> für dieses Event auf <strong>sugarpush.dance</strong></span>' +
+          bridge.innerHTML = '<span><strong>' + parts.join(' · ') + '</strong> für dieses Event auf <strong>sugarpush.dance</strong></span>' +
             '<a class="btn" href="' + url.replace(/"/g, '&quot;') + '" target="_blank" rel="noopener">Pinnwand öffnen ↗</a>';
           bridge.hidden = false;
         })
@@ -466,12 +466,12 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
       if (posts.length === 0) {
         if (isUrgent) {
           bodyEl.innerHTML =
-            '<div class="board-head"><div><h2 class="board-title">📌 ' + (isEn ? 'On the waitlist?' : 'Auf der Warteliste?') + '</h2>' +
+            '<div class="board-head"><div><h2 class="board-title">' + (isEn ? 'On the waitlist?' : 'Auf der Warteliste?') + '</h2>' +
             '<p class="board-sub">' + (isEn ? 'No posts yet. Offer or request a ticket, or find someone to register with.' : 'Noch keine Einträge. Biete/suche ein Ticket oder finde jemanden zur gemeinsamen Anmeldung.') + '</p></div>' +
             '<button type="button" class="btn btn-primary" id="board-open-composer-btn">+ ' + (isEn ? 'New post' : 'Eintrag erstellen') + '</button></div>';
         } else {
           bodyEl.innerHTML =
-            '<div class="board-inline-bar"><span>📌 <strong>' + (isEn ? 'Waitlist &amp; Tickets Board:' : 'Warteliste &amp; Tickets:') + '</strong> ' +
+            '<div class="board-inline-bar"><span><strong>' + (isEn ? 'Waitlist &amp; Tickets Board:' : 'Warteliste &amp; Tickets:') + '</strong> ' +
             (isEn ? 'Need a ticket transfer or registration partner?' : 'Ticket abzugeben oder Anmeldepartner:in gesucht?') + '</span>' +
             '<button type="button" class="btn" id="board-open-composer-btn">' + (isEn ? 'Open board' : 'Pinnwand öffnen') + '</button></div>';
         }
@@ -484,15 +484,15 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
       posts.forEach(function (p) { if (p.boardType === 'ticket') tCount++; else pCount++; });
       var filtered = posts.filter(function (p) { return activeFilter === 'all' || p.boardType === activeFilter; });
 
-      var html = '<div class="board-head"><div><h2 class="board-title">📌 ' + (isEn ? 'Waitlist &amp; Tickets Board' : 'Warteliste &amp; Tickets') + '</h2>' +
+      var html = '<div class="board-head"><div><h2 class="board-title">' + (isEn ? 'Waitlist &amp; Tickets Board' : 'Warteliste &amp; Tickets') + '</h2>' +
         '<p class="board-sub">' + (isEn ? 'Find a registration partner or take over an existing ticket.' : 'Finde jemanden zum gemeinsamen Anmelden oder übernimm ein Ticket.') + '</p></div>' +
         '<button type="button" class="btn btn-primary" id="board-open-composer-btn">+ ' + (isEn ? 'New post' : 'Eintrag erstellen') + '</button></div>';
 
       if (tCount > 0 && pCount > 0) {
         html += '<div class="board-filters">' +
           '<button type="button" class="board-pill" data-bfilter="all" aria-pressed="' + (activeFilter === 'all') + '">' + (isEn ? 'All' : 'Alle') + ' (' + posts.length + ')</button>' +
-          '<button type="button" class="board-pill" data-bfilter="ticket" aria-pressed="' + (activeFilter === 'ticket') + '">🎟️ Tickets (' + tCount + ')</button>' +
-          '<button type="button" class="board-pill" data-bfilter="pairup" aria-pressed="' + (activeFilter === 'pairup') + '">🤝 ' + (isEn ? 'Pair Up' : 'Partner') + ' (' + pCount + ')</button>' +
+          '<button type="button" class="board-pill" data-bfilter="ticket" aria-pressed="' + (activeFilter === 'ticket') + '">Tickets (' + tCount + ')</button>' +
+          '<button type="button" class="board-pill" data-bfilter="pairup" aria-pressed="' + (activeFilter === 'pairup') + '">' + (isEn ? 'Pair Up' : 'Partner') + ' (' + pCount + ')</button>' +
           '</div>';
       }
 
@@ -513,7 +513,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
           '</div></div>';
       }).join('') + '</div>';
 
-      html += '<p class="board-disclaimer">ℹ️ ' + (isEn
+      html += '<p class="board-disclaimer">' + (isEn
         ? 'Community board only: pay directly &amp; verify name transfer with the organizer. Max. face value. No payment handling or liability.'
         : 'Nur schwarzes Brett: Zahlung &amp; Namensänderung direkt mit dem Veranstalter klären. Max. Originalpreis. Keine Haftung.') + '</p>';
 

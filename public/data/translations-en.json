@@ -1,9 +1,13 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-22T19:57:56.344Z",
-  "count": 576,
+  "generatedAt": "2026-12-22T19:59:18.189Z",
+  "count": 616,
   "translations": {
+    "at-social-innsbruck-krassnitzer": {
+      "beschreibung": "Weekly West Coast Swing social in Innsbruck for open dancing, practicing, and connecting within the Tyrolean community. Following the Thursday classes at Tanzstudio Krassnitzer, an open WCS mix plays for students and outside guests alike. Directly accessible via IVB bus lines 502 and 504 to the Ferdinand-Weyrer-Straße stop.",
+      "preis": "5 € (Free for course participants)"
+    },
     "at-social-linz-dancingworld-20270130": {
       "beschreibung": "Open West Coast Swing social evening at Tanzschule Dancing World in Linz-Urfahr for all levels. Enjoy social dancing and practice to current WCS music on the spacious dance floor with a well-maintained bar area and seating – drop-ins are warmly welcome. The venue in Linz-Urfahr is easily reachable by public transit via tram/bus towards Dornach as well as by car.",
       "preis": "5€"
@@ -17,9 +21,13 @@
       "preis": "12 € advance / 15 € at the door"
     },
     "at-social-wien-nacht-des-tanzes-20270109": {
-      "beschreibung": "Festive ball night in the heart of Vienna featuring a dedicated West Coast Swing floor in the Schönberg Saal of the Wiener Konzerthaus, hosted by the Viennese WCS studio Der Tanzbogen. A special opportunity to dance West Coast Swing in an elegant Viennese ball setting. Centrally located and directly accessible via U-Bahn (U4 Stadtpark) and tram lines along the Ring.",
+      "beschreibung": "Festive ball night in the heart of Vienna featuring a dedicated West Coast Swing floor in the Schönberg Saal of the Wiener Konzerthaus, hosted by the Viennese WCS studio Der Tanzbogen. A unique opportunity to dance West Coast Swing within an elegant Viennese ball setting. Centrally located and directly accessible via U-Bahn (U4 Stadtpark) and Ring tram lines.",
       "highlight": "Premiere: For the first time, the Wiener Nacht des Tanzes at the Wiener Konzerthaus features a dedicated West Coast Swing floor in the Schönberg Saal.",
-      "preis": "See organizer website"
+      "preis": "from 50 € (Students < 27) / 70–110 €"
+    },
+    "at-social-wien-tanzbogen-beginner": {
+      "beschreibung": "Beginner-friendly West Coast Swing social twice a week in the heart of Vienna, featuring music tailored for Levels 1–3 and those practicing a secondary role. An instructor team is on hand for questions, and switching partners is warmly encouraged. Conveniently accessible via U-Bahn lines U3 Volkstheater, U2 Rathaus, and tram line 2.",
+      "preis": "5 € (Free for course participants)"
     },
     "at-social-wien-tanzbogen-do": {
       "beschreibung": "Weekly open West Coast Swing social at TANZBOGEN in Die Fabrik in Vienna's 5th district, featuring a relaxed community vibe, versatile music, and frequent partner rotation on a large dance floor. Ideal for open practice and socializing after class or for visitors to Vienna. Good public transit connections via Margaretengürtel and Matzleinsdorfer Platz stations in Wien-Margareten.",
@@ -93,6 +101,10 @@
     "bg-social-sofia-wcs-sofia-social": {
       "beschreibung": "Bi-weekly open West Coast Swing social hosted by the WCS Sofia community late into the night at the central Abayomi Dance Studio. The open Friday Practice runs directly beforehand starting at 9:00 PM for warm-up. The studio is located right on Aleksandar Stamboliyski Blvd in central Sofia with excellent metro and tram connections."
     },
+    "ch-social-baar-dancepoint": {
+      "beschreibung": "Monthly West Coast Swing party in the Zug region for dancers of all experience levels with no prior registration needed. Held at the Dancepoint dance studio, the early Sunday evening offers plenty of space for relaxed social dancing and connecting with the Central Swiss scene. Reachable from Baar train station in about a nine-minute walk or by bus to Oberdorf Baar.",
+      "preis": "CHF 5"
+    },
     "ch-social-baar-dancepoint-party": {
       "beschreibung": "Monthly West Coast Swing dance evening at Tanzschule Dancepoint in the Canton of Zug, open to all levels with no advance registration needed. Often preceded by an optional workshop before open social dancing begins at 19:00 in a relaxed atmosphere. Convenient transit connections via Baar train station or bus lines from Zug, plus courtyard parking.",
       "preis": "CHF 5"
@@ -100,6 +112,18 @@
     "ch-social-basel-westiebeat-20270130": {
       "beschreibung": "Large West Coast Swing party by Westie Beat Basel at the stylish Tanzstudio Corrientes in Basel's Gundeli neighborhood – open to all Westies from the Basel region, Northwestern Switzerland, as well as nearby South Baden and Alsace. Dance into the night on a spacious parquet floor to current WCS music. Only a few minutes from Basel SBB train station.",
       "preis": "CHF 15.– / CHF 10.– students"
+    },
+    "ch-social-bern-mixmax-20270109": {
+      "beschreibung": "Cross-style swing party in central Bern, rotating music every three songs between West Coast Swing, Lindy Hop, and Blues. The evening kicks off at 20:00 with a West Coast Swing crash course for beginners taught by Pamela from Pamix. Located just a few minutes' walk from Bern train station.",
+      "preis": "CHF 10 / 15 / 20 (WCS crash course CHF 10)"
+    },
+    "ch-social-bern-nomad-20270123": {
+      "beschreibung": "A roaming West Coast Swing experience party in the Bern area, where each edition takes over a new venue kept secret until one month prior. Sometimes urban, sometimes barn-rustic, this pop-up format brings together the Swiss Westie scene for a unique night. The exact address and public transit connections will be published in advance on westienomads.ch.",
+      "preis": "CHF 30"
+    },
+    "ch-social-bern-nomad-20270604": {
+      "beschreibung": "Summer edition of the Bern pop-up party series Westie Nomad Night with a rotating secret venue in and around Bern. As always, the surprise location is announced about a month before the event, promising an unconventional night of dancing full of community energy. Updated directions and public transit details will follow directly via westienomads.ch.",
+      "preis": "CHF 30"
     },
     "ch-social-bern-westie-lounge": {
       "beschreibung": "The monthly West Coast Swing party in Bern is co-organized by Tanzlounge and Pamix and is open to all levels. In a central downtown location, local Bern Westies and visiting guests gather for relaxed social dancing with partner rotation. Tanzlounge on Neuengasse is just a few minutes' walk from Bern central station.",
@@ -110,16 +134,24 @@
       "preis": "CHF 20"
     },
     "ch-social-binningen-tanzbar": {
-      "beschreibung": "Monthly open West Coast Swing dance night at tanzbar Binningen south of Basel with a relaxed community vibe and free social dancing from 20:00. Preceded by a beginner crash course at 19:00, allowing newcomers to join right in – no fixed partner needed. Directly accessible via Tram 2 (terminus Binningen Kronenplatz) as well as buses 34 and 60.",
-      "preis": "CHF 15.– / CHF 9.– students"
+      "beschreibung": "Monthly West Coast Swing dance night near Basel in a warm dance-school atmosphere for all levels. Before the open social, a beginner crash course starting at 19:00 provides an easy start with no partner required. Easily accessible from Basel via tram line 2 (or replacement bus service) as well as bus lines 34 and 60 to Binningen Kronenplatz.",
+      "preis": "CHF 15 (Students CHF 9)"
+    },
+    "ch-social-genf-beyou-20270122": {
+      "beschreibung": "All-night West Coast Swing party at BeYou Dance Studio in Geneva on the occasion of a guest visit by French scene stars Maxence Martin and Virginie Grondin. Admission includes one soft drink; dancing continues late into the night at Centre Sportif Sous-Moulin. Accessible via Geneva TPG bus lines 5, 25, 31, and C to the Sous-Moulin stop, with on-site P+R parking.",
+      "preis": "CHF 15 (incl. soft drink)"
+    },
+    "ch-social-genf-beyou-20270123": {
+      "beschreibung": "Festive anniversary soirée by Geneva's BeYou Dance Studio on Saturday evening, featuring star guests Maxence Martin and Virginie Grondin. The Western Swiss and neighboring French WCS community gathers until 03:00 for intensive social dancing, soft drink included. Directly accessible via TPG bus lines 5, 25, 31, and C (stop Sous-Moulin).",
+      "preis": "CHF 20 (incl. soft drink)"
     },
     "ch-social-kreuzlingen-practice-20270123": {
       "beschreibung": "Open West Coast Swing dance and practice night at Tanzschule Robinson in Kreuzlingen, right on the border with Konstanz. An ideal meeting point for the cross-border Lake Constance community from Eastern Switzerland and Southern Germany for relaxed social dancing. Easily accessible on foot from Kreuzlingen station and close to Konstanz station.",
-      "preis": "See organizer website"
+      "preis": "CHF 15 (with taster lesson CHF 10)"
     },
     "ch-social-kreuzlingen-practice-20270220": {
-      "beschreibung": "February edition of the open West Coast Swing dance and practice night at Tanzschule Robinson in Kreuzlingen, right on the border with Konstanz. Three hours of social dancing and relaxed practice for the cross-border Lake Constance dance community from Eastern Switzerland and Southern Germany – no partner required. Easily accessible on foot from Kreuzlingen station and close to Konstanz station.",
-      "preis": "See organizer website"
+      "beschreibung": "February edition of the open West Coast Swing dance and practice night at Tanzschule Robinson in Kreuzlingen, right on the border with Konstanz. Three hours of open social dancing and relaxed practice for the cross-border Lake Constance scene from Eastern Switzerland and Southern Germany – no partner required. Easily accessible on foot from Kreuzlingen station and close to Konstanz station.",
+      "preis": "CHF 15 (with taster lesson CHF 10)"
     },
     "ch-social-lausanne-kdanse-20270227": {
       "beschreibung": "Big West Coast Swing soirée at K'Danse in Lausanne featuring DJ Cédric and Onya in the main hall, accompanied by optional afternoon and early-evening workshops. Ideal for Westies from Romandy and international visitors looking for a lively social night in Lausanne. The venue on Avenue des Boveresses is easily accessible by Metro M2 and city bus from Lausanne.",
@@ -141,24 +173,152 @@
       "preis": "CHF 10"
     },
     "ch-social-rapperswil-xmas-20261223": {
-      "beschreibung": "Festive Christmas edition of the regional West Coast Swing party at Dancelounge in Rapperswil-Jona on Lake Zurich. Just before the holidays, this open social party brings together dancers from the greater Zurich area and eastern Switzerland – no fixed dance partner required. Easily accessible by S-Bahn from Zurich HB via Rapperswil or Jona station.",
+      "beschreibung": "Festive Christmas edition of the regional West Coast Swing party at Dancelounge in Rapperswil-Jona on Lake Zurich. Just before the holidays, this open social dance brings together dancers from the greater Zurich area and Eastern Switzerland—no fixed dance partner required. Easily accessible by S-Bahn from Zurich HB via Rapperswil or Jona station.",
+      "preis": "CHF 20 (incl. mineral water & snacks)"
+    },
+    "ch-social-renens-dansepassion-20270130": {
+      "beschreibung": "100% West Coast Swing party night at Académie Danse Passion near Lausanne for all dance levels. The CHF 10 admission includes the first drink; dancing starts at 21:00 in a welcoming Western Swiss atmosphere. Directly accessible from Lausanne-Flon via bus line 18 to the Baumettes stop.",
+      "preis": "CHF 10 (1st drink included)"
+    },
+    "ch-social-renens-dansepassion-20270227": {
+      "beschreibung": "February edition of the monthly 100% West Coast Swing soirée at Danse Passion in Renens on Lake Geneva. Open to all levels from Romandy and beyond, including the first drink with the CHF 10 admission fee. Easily accessible via tl bus line 18 (direction Timonet) to the Baumettes stop.",
+      "preis": "CHF 10 (1st drink included)"
+    },
+    "ch-social-renens-dansepassion-20270529": {
+      "beschreibung": "Early-summer 100% West Coast Swing party at the Danse Passion dance school in Renens near Lausanne starting at 21:00. An easygoing social evening for the Vaud community and guests, with the first drink included in the CHF 10 admission. Accessible via bus line 18 (Flon–Timonet) directly to the Baumettes stop.",
+      "preis": "CHF 10 (1st drink included)"
+    },
+    "ch-social-rheinfelden-aurea-20270122": {
+      "beschreibung": "Monthly West Coast Swing party at the cultural and event venue AUREA in Rheinfelden across two floors with the same sound, this time featuring DJ Toni Messer from Freiburg. Doors open at 20:15 for all levels in a spacious lounge and dance setting near Basel. Accessible from Rheinfelden station via bus 84/85 toward Augarten; Salmenpark parking garage directly opposite.",
+      "preis": "CHF 15 advance / CHF 18 at the door"
+    },
+    "ch-social-rheinfelden-aurea-20270226": {
+      "beschreibung": "West Coast Swing party across two dance floors at AUREA in Rheinfelden, with music by DJ Nic Handschuh. Plenty of space for relaxed social dancing for all levels near the German border, accompanied by a cocktail and drinks bar (no outside drinks allowed). Accessible from Rheinfelden station via bus 84/85 towards Augarten; Salmenpark parking garage located directly opposite.",
+      "preis": "CHF 15 in advance / CHF 18 at the door"
+    },
+    "ch-social-rheinfelden-aurea-20270326": {
+      "beschreibung": "Spring edition of the popular West Coast Swing party across two spacious floors at AUREA Rheinfelden with DJ Toni Messer at the decks. Dancers of all levels gather at this modern event venue with bar service near the German-Swiss border (doors open at 20:15). Accessible by bus 84/85 from Rheinfelden station; parking available in the Salmenpark parking garage.",
+      "preis": "CHF 15 in advance / CHF 18 at the door"
+    },
+    "ch-social-schaffhausen-tonwerk-20270115": {
+      "beschreibung": "Open West Coast Swing dance night at Tonwerk Schaffhausen with music by DJ Peter, also ideal for guests from Southern Germany and Eastern Switzerland. From 19:30 to 20:30, a workshop for beginners and returning dancers with no prior experience sets the mood for the party. Reachable from Schaffhausen train station by bus line 1 to the Kreuz stop; Rhypark parking garage is right next door.",
+      "preis": "CHF 12 / 13.50 € (with workshop CHF 25 / 28 €)"
+    },
+    "ch-social-winterthur-hegi-20270122": {
+      "beschreibung": "Popular West Coast Swing party in Winterthur-Hegi held in the timber hall of the Giesserei right by Eulachpark. Free water is provided; additional drinks are available at Restaurant Ida next door or you may bring your own. Conveniently accessible from Winterthur Hegi S-Bahn station in about a five-minute walk.",
+      "preis": "See organizer website"
+    },
+    "ch-social-winterthur-hegi-20270212": {
+      "beschreibung": "Relaxed Westie dance night in the large hall of the Giesserei in Winterthur-Hegi with plenty of space for creative social dancing. Free tap water is available on site; drinks can be purchased at the neighboring Restaurant Ida or brought along. Only about a five-minute walk from the Winterthur Hegi station.",
+      "preis": "See organizer website"
+    },
+    "ch-social-winterthur-hegi-20270319": {
+      "beschreibung": "Springtime Hegi Swing party hosted by West Coast Swing Winterthur in the welcoming hall of Mehrgenerationenhaus Giesserei. Free tap water as well as refreshments from the adjacent Lokal Ida are available; outside drinks are welcome. Conveniently connected via the Winterthur Hegi S-Bahn station (5-minute walk).",
+      "preis": "See organizer website"
+    },
+    "ch-social-winterthur-hegi-20270507": {
+      "beschreibung": "May Day edition of Hegi Swing in the spacious hall of the Giesserei in Winterthur-Hegi until just before midnight. Along with free water, purchases can be made at the neighboring venue Ida, or you can bring your own drinks. Quickly reachable from Winterthur HB by S-Bahn to Winterthur Hegi.",
+      "preis": "See organizer website"
+    },
+    "ch-social-winterthur-hegi-20270529": {
+      "beschreibung": "Saturday edition of the popular West Coast Swing party in the hall of Giesserei in Winterthur-Hegi for all levels. Free water available on site; drinks can be purchased at the adjacent Restaurant Ida or brought along. About a five-minute walk through Eulachpark from Winterthur Hegi station.",
+      "preis": "See organizer website"
+    },
+    "ch-social-winterthur-hegi-20270612": {
+      "beschreibung": "June edition of Hegi Swing in the bright hall of Giesserei in Winterthur-Hegi for the Eastern Switzerland and Zurich WCS community. Water is provided free of charge, with additional drinks available at neighboring Ida or by bringing your own. Directly accessible by S-Bahn to Winterthur Hegi, followed by a short walk.",
       "preis": "See organizer website"
     },
     "ch-social-winterthur-practice-20270201": {
       "beschreibung": "Open West Coast Swing practice party on Monday evening at Archbar in the heart of Winterthur. Perfect for trying out new patterns in a relaxed setting and connecting with dancers from the region – no fixed dance partner required. Conveniently reachable on foot from Winterthur train station.",
       "preis": "See organizer website"
     },
+    "ch-social-winterthur-practice-20270215": {
+      "beschreibung": "Open practice night in party format at Winterthur's Arch Bar, featuring a short topic workshop beforehand from 19:30 to 20:00. An instructor is available during the practice party for technical questions and feedback; please bring your own drinks. Located directly next to Winterthur main station.",
+      "preis": "See organizer website"
+    },
+    "ch-social-winterthur-practice-20270301": {
+      "beschreibung": "Practice party by West Coast Swing Winterthur for focused work on patterns, technique, and styling without performance pressure. A 30-minute impulse workshop starting at 19:30 provides practice ideas, followed by open social dancing with on-site teacher support. Within direct walking distance of Winterthur station.",
+      "preis": "See organizer website"
+    },
+    "ch-social-winterthur-practice-20270315": {
+      "beschreibung": "Structured Monday practice evening on the 1st floor of Arch Bar in Winterthur, featuring a 30-minute warm-up workshop followed by a practice party. Ideally bring your own water bottle and snacks; no registration needed. Optimally connected via all S-Bahn lines at Winterthur main station.",
+      "preis": "See organizer website"
+    },
+    "ch-social-winterthur-practice-20270329": {
+      "beschreibung": "A relaxed bridge between classes and a full social party at Arch Bar in Winterthur: fresh input starts at 19:30, followed by open practice at 20:00 with the opportunity for feedback from a teacher team. Located right next to Winterthur train station.",
+      "preis": "See organizer website"
+    },
+    "ch-social-winterthur-practice-20270412": {
+      "beschreibung": "Open practice evening in a party format at Arch Bar in Winterthur, starting with a short themed workshop from 19:30 to 20:00. During the practice party, a teacher is available for technique questions and feedback; please bring your own drinks. Located directly next to Winterthur main station.",
+      "preis": "See organizer website"
+    },
+    "ch-social-winterthur-practice-20270426": {
+      "beschreibung": "Practice party by West Coast Swing Winterthur to refine patterns, technique, and styling in a pressure-free environment. A 30-minute impulse workshop starting at 19:30 provides practice ideas, followed by open dancing with on-site teacher support. Within easy walking distance of Winterthur train station.",
+      "preis": "See organizer website"
+    },
+    "ch-social-winterthur-practice-20270510": {
+      "beschreibung": "Structured Monday practice evening on the 1st floor of Arch Bar in Winterthur featuring a 30-minute warm-up workshop followed by a practice party. Bringing your own water bottle and snacks is recommended; no registration required. Perfectly accessible via all S-Bahn lines at Winterthur main station.",
+      "preis": "See organizer website"
+    },
+    "ch-social-winterthur-practice-20270524": {
+      "beschreibung": "A relaxed bridge between classes and a full party at Arch Bar in Winterthur: Fresh input starts at 19:30, followed by open practice with feedback opportunities from a teacher team starting at 20:00. Located right next to Winterthur station.",
+      "preis": "See organizer website"
+    },
     "ch-social-winterthur-saborlatino-20270109": {
       "beschreibung": "Saturday night WCS party at the Sabor Latino dance venue in Winterthur with four hours of social dancing for dancers from Winterthur, Zurich, and Eastern Switzerland. Open to all levels; no partner required. Great transit connections from Winterthur main station (S-Bahn from Zürich HB in about 25 minutes) and nearby parking options in the Sulzer/Werk district.",
       "preis": "See organizer website"
     },
-    "ch-social-winterthur-westiebash-20270125": {
-      "beschreibung": "Monday social \"Westie Bash\" at the centrally located Archbar in Winterthur – a popular weekday meetup for the West Coast Swing scene around Winterthur and Zurich. Three hours of social dancing in a casual bar atmosphere with no partner required. Just a few minutes' walk from Winterthur Hauptbahnhof.",
+    "ch-social-winterthur-saborlatino-20270313": {
+      "beschreibung": "Saturday night West Coast Swing dance party at Sabor Latino in Winterthur with a diverse social sound. A salsa party runs simultaneously in the adjacent room, allowing guests to switch between both floors at will. Around a 5 to 7-minute walk from Winterthur Grüze station; parking available at the club.",
       "preis": "See organizer website"
     },
-    "ch-social-winterthur-westiebash-20270208": {
-      "beschreibung": "February edition of the popular Monday social Westie Bash at the centrally located Archbar in Winterthur. Three hours of relaxed social dancing to versatile WCS music for dancers of all levels and guests from the Zurich area – no fixed dance partner required. Just a few minutes' walk from Winterthur train station.",
+    "ch-social-winterthur-saborlatino-20270402": {
+      "beschreibung": "Friday party hosted by West Coast Swing Winterthur at Sabor Latino for Westies from Winterthur, Zurich, and Eastern Switzerland. Anyone in the mood for Latin rhythms can easily switch over to the concurrent salsa party next door. Conveniently reachable within a few minutes' walk from Winterthur Grüze S-Bahn station.",
       "preis": "See organizer website"
+    },
+    "ch-social-winterthur-saborlatino-20270423": {
+      "beschreibung": "April edition of the WCS party at club Sabor Latino in Winterthur until 01:00. The pairing with the concurrent salsa party in the adjoining room allows for seamless floor-hopping. Access via S-Bahn to Winterthur Grüze (approx. 5–7 minutes on foot) or by car with on-site parking available.",
+      "preis": "See organizer website"
+    },
+    "ch-social-winterthur-westiebash-20270125": {
+      "beschreibung": "Monday social \"Westie Bash\" at the centrally located Archbar in Winterthur – a popular weekday meetup for the West Coast Swing scene around Winterthur and Zurich. Three hours of social dancing in a casual bar atmosphere with no partner required. Just a few minutes' walk from Winterthur main station.",
+      "preis": "CHF 15 (incl. drinks & snacks)"
+    },
+    "ch-social-winterthur-westiebash-20270208": {
+      "beschreibung": "February edition of the popular Monday social Westie Bash at the centrally located Archbar in Winterthur. Three hours of relaxed social dancing to versatile WCS music for dancers of all levels and guests from the Zurich area – no fixed dance partner required. Just a few minutes' walk from Winterthur station.",
+      "preis": "CHF 15 (incl. drinks & snacks)"
+    },
+    "ch-social-winterthur-westiebash-20270222": {
+      "beschreibung": "A small but fine Monday party hosted by West Coast Swing Winterthur on the 1st floor of Arch Bar for a swinging start to the week. Drinks and snacks are already included in the CHF 15 admission. Perfectly accessible by S-Bahn and long-distance trains thanks to its direct location right by Winterthur main station.",
+      "preis": "CHF 15 (incl. drinks & snacks)"
+    },
+    "ch-social-winterthur-westiebash-20270308": {
+      "beschreibung": "Cozy West Coast Swing social on Monday evening in the dance room of Arch Bar in the heart of Winterthur. Snacks and drinks are included in the CHF 15 admission fee, with dancing open to all levels until 23:30. Perfectly connected right next to Winterthur station.",
+      "preis": "CHF 15 (incl. drinks & snacks)"
+    },
+    "ch-social-winterthur-westiebash-20270322": {
+      "beschreibung": "Regular Westie Bash at Arch Bar in Winterthur for a relaxed start to the week on the dance floor, no pre-registration required. Drinks and small snacks are provided throughout the evening for CHF 15. Located just steps away from Winterthur main station.",
+      "preis": "CHF 15 (incl. drinks & snacks)"
+    },
+    "ch-social-winterthur-westiebash-20270405": {
+      "beschreibung": "Easter or spring Monday on the dance floor: The Westie Bash at Arch Bar offers three hours of relaxed social dancing in a friendly, informal atmosphere. Drinks and snacks are included in the admission. Reachable in just a few minutes from Zurich and Eastern Switzerland to Winterthur main station.",
+      "preis": "CHF 15 (incl. drinks & snacks)"
+    },
+    "ch-social-winterthur-westiebash-20270419": {
+      "beschreibung": "A small but lovely Monday party hosted by West Coast Swing Winterthur on the 1st floor of Arch Bar for an energetic start to the week. Drinks and snacks are already included in the CHF 15 admission. Located right by Winterthur main station, making it easily accessible via S-Bahn and long-distance trains.",
+      "preis": "CHF 15 (incl. drinks & snacks)"
+    },
+    "ch-social-winterthur-westiebash-20270503": {
+      "beschreibung": "Cozy Monday evening West Coast Swing social in the dance room of Arch Bar in the heart of Winterthur. Snacks and drinks are included in the CHF 15 admission fee, with dancing open to all levels until 23:30. Ideally connected right next to Winterthur train station.",
+      "preis": "CHF 15 (incl. drinks & snacks)"
+    },
+    "ch-social-winterthur-westiebash-20270517": {
+      "beschreibung": "Regular Westie Bash at Arch Bar in Winterthur for a relaxed start to the week on the dance floor with no prior registration required. Drinks and light snacks are available throughout the evening for CHF 15. Located just a few steps from Winterthur main station.",
+      "preis": "CHF 15 (incl. drinks & snacks)"
+    },
+    "ch-social-winterthur-westiebash-20270531": {
+      "beschreibung": "Easter or spring Monday on the dance floor: The Westie Bash at Arch Bar offers three hours of relaxed social dancing in an intimate atmosphere. Drinks and snacks are included in the admission. Reachable in just a few minutes from Zurich and Eastern Switzerland to Winterthur HB.",
+      "preis": "CHF 15 (incl. drinks & snacks)"
     },
     "ch-social-zuerich-rhythmia-20270416": {
       "beschreibung": "Open West Coast Swing party hosted by West Coast Swing Zürich at Rhythmia Tanzschule in Zurich-Altstetten kicking off the April workshop weekend with Joshua and Rachel. Four hours of social dancing for local Westies and international workshop guests with no partner required. Easily accessible via Tram 2 to the Letzigrund stop or Bus 31 (Herdernstrasse).",

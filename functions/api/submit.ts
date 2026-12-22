@@ -15,10 +15,20 @@ import {
   sendResendEmail,
 } from '../../src/lib/d1Notify.ts';
 import {
+  generateSubmissionId,
+  isValidEmailAddress,
+  normalizeSubmissionLocale,
   validateContactMessagePayload,
   validateEventSubmissionPayload,
   validateWhatsappRequestPayload,
 } from '../../src/lib/d1Submit.ts';
+import {
+  EDITABLE_EVENT_FIELDS,
+  buildEventEditDiff,
+  extractEditableEventFields,
+  normalizeQuickAction,
+  type EditableEventField,
+} from '../../src/lib/editTokens.ts';
 import { analyzePayloadUrls, formatRiskSummary } from '../../src/lib/urlRisk.ts';
 import { prepareHeroConfirmation } from './_heroPublish.ts';
 import {
@@ -150,6 +160,180 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
       return jsonResponse(
         { ok: true, target: 'contact_message', notified: true },
         200,
+        corsHeaders,
+        'no-store',
+      );
+    }
+
+    if (action === 'event_change') {
+      const eventId = String(body.eventId ?? '').trim();
+      if (!eventId) {
+        return jsonResponse(
+          { ok: false, error: 'Bitte gib die ID der Veranstaltung an.' },
+          400,
+          corsHeaders,
+        );
+      }
+
+      const existingRow = await db
+        .prepare('SELECT * FROM events WHERE id = ? LIMIT 1;')
+        .bind(eventId)
+        .first<Record<string, unknown>>();
+      if (!existingRow) {
+        return jsonResponse(
+          { ok: false, error: 'Die ausgewählte Veranstaltung wurde nicht gefunden.' },
+          404,
+          corsHeaders,
+        );
+      }
+
+      const beforeSnapshot = extractEditableEventFields(existingRow);
+      const quickAction = normalizeQuickAction(body.quickAction);
+      const editorNote = String(body.editorNote ?? '').trim().slice(0, 600);
+      const editorName = String(body.editorName ?? '').trim().slice(0, 80);
+      const submitterEmail = String(body.submitterEmail ?? '').trim().toLowerCase().slice(0, 160);
+      if (submitterEmail && !isValidEmailAddress(submitterEmail)) {
+        return jsonResponse(
+          { ok: false, error: 'Bitte gib eine gültige E-Mail-Adresse an oder lasse das Feld leer.' },
+          400,
+          corsHeaders,
+        );
+      }
+
+      const rawFields =
+        body.fields && typeof body.fields === 'object'
+          ? (body.fields as Record<string, unknown>)
+          : {};
+      const afterSnapshot: Record<EditableEventField, string> = {
+        ...beforeSnapshot,
+      };
+      for (const field of EDITABLE_EVENT_FIELDS) {
+        if (Object.prototype.hasOwnProperty.call(rawFields, field)) {
+          const rawVal = rawFields[field];
+          const maxLen = field === 'beschreibung' ? 2000 : 500;
+          afterSnapshot[field] = String(rawVal ?? '').trim().slice(0, maxLen);
+        }
+      }
+
+      // Quick-Actions konsistent auf ticket_status abbilden
+      if (quickAction === 'sold_out' && !afterSnapshot.ticket_status) {
+        afterSnapshot.ticket_status = 'Ausverkauft';
+      } else if (quickAction === 'waitlist' && !afterSnapshot.ticket_status) {
+        afterSnapshot.ticket_status = 'Warteliste';
+      } else if (quickAction === 'cancelled') {
+        afterSnapshot.ticket_status = 'Abgesagt';
+      } else if (quickAction === 'postponed' && !afterSnapshot.ticket_status) {
+        afterSnapshot.ticket_status = 'Verschoben';
+      }
+
+      if (afterSnapshot.datum && !/^\d{4}-\d{2}-\d{2}$/.test(afterSnapshot.datum)) {
+        return jsonResponse(
+          { ok: false, error: 'Ungültiges Datumsformat (erwartet YYYY-MM-DD).' },
+          400,
+          corsHeaders,
+        );
+      }
+      if (afterSnapshot.endDatum && !/^\d{4}-\d{2}-\d{2}$/.test(afterSnapshot.endDatum)) {
+        return jsonResponse(
+          { ok: false, error: 'Ungültiges Datumsformat (erwartet YYYY-MM-DD).' },
+          400,
+          corsHeaders,
+        );
+      }
+      if (afterSnapshot.datum && afterSnapshot.endDatum && afterSnapshot.endDatum < afterSnapshot.datum) {
+        return jsonResponse(
+          { ok: false, error: 'Das Enddatum darf nicht vor dem Startdatum liegen.' },
+          400,
+          corsHeaders,
+        );
+      }
+
+      const diff = buildEventEditDiff(beforeSnapshot, afterSnapshot);
+      if (diff.length === 0 && quickAction === 'none' && !editorNote) {
+        return jsonResponse(
+          { ok: false, error: 'Bitte ändere mindestens ein Feld oder gib einen Hinweis an, was sich geändert hat.' },
+          400,
+          corsHeaders,
+        );
+      }
+
+      const origin = String(context.request.headers.get('Origin') || '').toLowerCase();
+      const rawBrand = String(body.sourceBrand ?? '').trim().toLowerCase();
+      const sourceBrand =
+        rawBrand === 'sugarpush' || (!rawBrand && origin.includes('sugarpush'))
+          ? 'sugarpush'
+          : 'hannover';
+      const locale = normalizeSubmissionLocale(body.locale, sourceBrand);
+
+      const urlRisk = analyzePayloadUrls({
+        website: afterSnapshot.website,
+        anmeldung: afterSnapshot.anmeldung,
+        hotel_url: afterSnapshot.hotel_url,
+        video_url: afterSnapshot.video_url,
+        beschreibung: afterSnapshot.beschreibung,
+      });
+
+      const submissionId = generateSubmissionId('CHG');
+      const payload: Record<string, unknown> = {
+        ...afterSnapshot,
+        isEdit: true,
+        isAnonymousChangeReport: true,
+        publishedEventId: eventId,
+        quickAction,
+        editorNote,
+        editorName,
+        submitterEmail,
+        sourceBrand,
+        locale,
+        beforeSnapshot,
+        diff,
+        ...(urlRisk.level !== 'none' ? { urlRisk } : {}),
+      };
+
+      await db
+        .prepare(
+          "INSERT INTO submissions (id, status, titel, datum, end_datum, ort, veranstalter, payload_json) VALUES (?, 'pending', ?, ?, ?, ?, ?, ?);",
+        )
+        .bind(
+          submissionId,
+          afterSnapshot.titel || beforeSnapshot.titel,
+          afterSnapshot.datum,
+          afterSnapshot.endDatum,
+          afterSnapshot.ort,
+          afterSnapshot.veranstalter,
+          JSON.stringify(payload),
+        )
+        .run();
+
+      let notified = false;
+      if (resendApiKey && notifyTo) {
+        const riskLines = formatRiskSummary(urlRisk);
+        const diffSummary = diff.map((d) => `- ${d.label}: ${d.before || '—'} → ${d.after || '—'}`);
+        const mailLines = [
+          `Neuer Änderungsvorschlag über das Meldeformular (${sourceBrand === 'sugarpush' ? 'sugarpush.dance' : 'wcs-hannover.de'})`,
+          `Event: ${beforeSnapshot.titel} (${eventId})`,
+          quickAction !== 'none' ? `Schnellaktion: ${quickAction}` : '',
+          editorName ? `Von: ${editorName}` : '',
+          submitterEmail ? `E-Mail: ${submitterEmail}` : '',
+          editorNote ? `Notiz: ${editorNote}` : '',
+          '',
+          diffSummary.length > 0 ? `Geänderte Felder (${diffSummary.length}):\n${diffSummary.join('\n')}` : 'Keine Feldänderungen (nur Hinweis/Schnellaktion).',
+          '',
+          'Prüfen & freigeben: https://sugarpush.dance/admin/?tab=submissions',
+          ...riskLines,
+        ].filter(Boolean);
+        notified = await sendResendEmail({
+          apiKey: resendApiKey,
+          from: notifyFrom,
+          to: notifyTo,
+          subject: `${urlRisk.level === 'suspicious' ? '⚠ Link-Verdacht – ' : ''}[Änderung] ${beforeSnapshot.titel}`,
+          text: mailLines.join('\n'),
+        });
+      }
+
+      return jsonResponse(
+        { ok: true, id: submissionId, target: 'submissions', diffCount: diff.length, notified },
+        201,
         corsHeaders,
         'no-store',
       );

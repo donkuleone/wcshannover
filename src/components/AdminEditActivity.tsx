@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'preact/hooks';
 import type { EventDiffEntry } from '../lib/editTokens.ts';
 import type { FieldsRisk } from '../lib/urlRisk.ts';
 import { UrlRiskBanner } from './UrlRiskBanner.tsx';
+import { DiffValue } from './DiffValue.tsx';
 import { ta } from '../lib/adminI18n.ts';
 
 type FetchJson = <T>(url: string, init?: RequestInit, timeoutMs?: number) => Promise<T>;
@@ -369,8 +370,7 @@ export function AdminEditActivity({
                   {(p.diff || []).map((d) => (
                     <div key={d.field} class="text-wcsNavy-700 dark:text-slate-300">
                       <span class="font-semibold">{ta(d.label)}:</span>{' '}
-                      <span class="line-through opacity-70">{d.before || '—'}</span> →{' '}
-                      <span class="font-semibold text-emerald-700 dark:text-emerald-300">{d.after || '—'}</span>
+                      <DiffValue before={d.before} after={d.after} />
                       {d.risk && <UrlRiskBanner risk={d.risk} />}
                     </div>
                   ))}

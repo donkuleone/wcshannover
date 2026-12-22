@@ -44,10 +44,12 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
 
 ## Event-Meldung & Veranstalter-Self-Service
 
-* **„Report Change“-Link auf Event-Detailseiten: UX / Vorbefüllung nachbessern *(aufgenommen am 22.12.2026, Diskussion offen)*:**
-  * **Ist-Zustand (seit Commit `5a37121`):** Der „Report change“-/Änderungs-Link auf Event-Detailseiten (`src/lib/eventPageTemplate.ts` → `src/components/SubmitEventModal.tsx`) befüllt im Formular bisher nur das **Event-Link-Feld**; die eigentlichen Event-Daten erscheinen erst nach einem manuellen Klick auf **„Read Link“**.
-  * **Erwartung / Feedback (Rolf, 22.12.2026):** Erwartet war, dass der Link das Meldeformular **direkt mit den Event-Daten vorbefüllt**, ohne zusätzlichen Zwischenklick auf „Read Link“.
-  * **Offen (noch gemeinsam klären):** Soll das Formular beim Öffnen über den Detailseiten-Link die vorhandenen Event-Daten direkt vorbefüllen (z. B. aus den eigenen Event-Daten statt erst per URL-Extraction), oder automatisch „Read Link“ auslösen — und welches Verhalten ist dabei sauberer/fehlerfreier (z. B. bezüglich bereits kuratierter Felder, DE/EN, Ladestatus)?
+* **„Report Change“-Link auf Event-Detailseiten & einheitlicher Änderungs-Flow *(In Arbeit auf Branch `feat/event-change-report-diff`, 22.12.2026)*:**
+  * **Umgesetzt im Branch:**
+    * Einheitlicher Einstieg im „Event melden“-Chooser (`mode === 'change'`, `src/components/ChangeReportPanel.tsx`) mit Live-Suche über `events.json` (Titel, Stadt, Veranstalter, Datum).
+    * Event-Detailseiten-Link (`src/lib/eventPageTemplate.ts`) übergibt `?mode=change&eventId=<id>` und öffnet das Formular **direkt mit den echten Event-Daten vorbefüllt** (kein Umweg mehr über „Read Link“).
+    * Öffentlicher Endpunkt `POST /api/submit` mit `action: 'event_change'` berechnet das Delta (`diff`) serverseitig gegen D1, prüft `urlRisk` und legt immer eine `pending`-Meldung in `submissions` an (keine D1-Migration nötig).
+    * Admin-Review (`AdminPage.tsx` + `AdminEditActivity.tsx`) nutzt einen Inline-**Wort-Diff** (`src/lib/wordDiff.ts`, `src/components/DiffValue.tsx`) für Langtexte und bietet pro geändertem Feld Checkboxen (`Alle` / `Keine`) zur gezielten Übernahme.
 
 * **Magic-Edit-Link zum Nachbearbeiten eigener Event-Meldungen (ohne Login):**
   * **Ziel:** Melder:innen, die ihre E-Mail-Adresse (`submitterEmail`) angeben, erhalten per E-Mail einen persönlichen Link, über den sie **genau dieses eine Event** jederzeit selbst nachbearbeiten können (z. B. geänderte Uhrzeit, Preis, Ticket-Status, Zusatzinfos oder kurzfristige Absage) – ohne Account, Passwort oder Mail-Ping-Pong.
@@ -110,6 +112,14 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
 
 ## Community & Matching
 
+> **Übergreifende Architektur-Entscheidung (Rolf, 22.12.2026) — Einheitliche Pinnwand (`sugarpush.dance`-only):**
+> * **Ein Modul statt getrennter Features:** **Ticketweitergabe (`ticket`)** und **Anmeldepartner-Suche (`pairup`)** werden als **eine** ruhige, kontextabhängige Pinnwand (*„Waitlist & Tickets“ / „Warteliste & Tickets“*) gebündelt (`board_type: 'pairup' | 'ticket'`). Ein vakanter Leader-/Follower-Teil aus einem Couple-Ticket (`ticket_kind = couple_part`) überbrückt beide Welten direkt.
+> * **Brand-Zuschnitt (`sugarpush.dance`-only):** Volle Pinnwand-UI (lesen, erstellen, Kontakt-Relay, optionale globale Übersicht `/board/`) erscheint **ausschließlich auf `sugarpush.dance`**.
+> * **Stille Brücke auf `wcs-hannover.de` (kein Medienbruch, ~0 % Funktionsrauschen):** Da beide Brands dieselbe D1-Datenbank nutzen, bleibt `wcs-hannover.de` bei 0 Einträgen komplett unverändert (kein Formular, keine leeren Boxen, keine neuen Nav-Punkte). Nur wenn für ein Event tatsächlich `> 0` offene Einträge existieren, erscheint ein einziger dezenter Zähl-Chip als externer Link (z. B. `📌 1 Ticket · 2 Partner auf sugarpush.dance ↗`) auf Card und Detailseite.
+> * **SEO / Split-Indexing:** Einzelne Pinnwand-Einträge sind kurzlebig und werden **dynamisch per API nachgeladen** (keine indexierten URLs pro Eintrag). Cross-Domain-Canonicals regionaler Hannover-Events (`sugarpush.dance` → `www.wcs-hannover.de`) bleiben unangetastet.
+> * **Zurückgestellt (Vormerkung im Datenmodell):** **Mitfahrgelegenheiten (`ride`)** und **Roomie-Suche (`roomie`)** passen später sauber in dieselbe Pinnwand-Struktur, bleiben aber **bewusst zurückgestellt**.
+> * **UI-Konzept & interaktive Screen-Mocks:** erstellt am 22.12.2026 (siehe Gesprächs-Artifact `pinnwand-ui-mocks.html`).
+
 * **Anmeldepartner-Suche / „Pair Up“ für Events (ohne Login im MVP):**
   * **Problem & Ziel:** Bei vielen WCS-Workshops, Pro-Events und WSDC-Festivals sind Follower-Plätze früh auf der Warteliste oder nur noch über **paarweise Anmeldung** verfügbar. Oft suchen Follower eine:n Leader:in zur gemeinsamen Anmeldung – seltener auch umgekehrt. Umgekehrt gibt es erfahrene Leader:innen (oder Follower), die wissen, dass Plätze knapp sind, und sich **aktiv als Anmeldepartner:in anbieten**.
   * **Namensvorschläge (DE / EN):**
@@ -127,8 +137,8 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
   * **Anbindung an bestehende Felder:**
     * Besonders stark direkt bei Events mit `ticket_status` = `Warteliste Follower`, `Warteliste Leader` oder `anmeldung_modus` = `Paarweise Anmeldung` einblendbar.
     * **Status:** Priorisierung bestätigt (19.12.2026) – **vor** der Fahrgemeinschaftssuche umsetzen; D1-Struktur/UI idealerweise direkt modular anlegen (`board_type: pairup | ride`), damit Mitfahrgelegenheiten später mit geringem Zusatzaufwand zugeschaltet werden können.
-  * **Offene Entscheidungen (später klären):**
-    1. **Scope:** Erst auf `wcs-hannover.de` (z. B. regionale Workshops/Pro-Events) oder direkt auf beiden Brands (inkl. WSDC-Festivals auf `sugarpush.dance`)?
+    * **Offene Entscheidungen (später klären):**
+    1. ~~**Scope:** Erst auf `wcs-hannover.de` oder direkt auf beiden Brands?~~ **Entschieden (22.12.2026): `sugarpush.dance`-only** mit stillem Zähl-Chip-Link auf `wcs-hannover.de`, falls `> 0` Einträge existieren.
     2. **Verifizierung / Level-Angabe:** Freitext, Dropdown für WSDC-Division oder optionaler Link zu `points.worldsdc.com`?
     3. **Kontakt-Weitergabe:** E-Mail sofort per `Reply-To` teilen oder erst nach expliziter Rückantwort (Double-Blind-Relay)?
     4. **Abgrenzung zu Event-Kommentaren / WhatsApp:** Klare Fokus-Regel, dass es ausschließlich um die gemeinsame Anmeldung für das konkrete Event geht (kein allgemeines Profil-/Dating-Board).
@@ -178,8 +188,8 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
     4. Anonymer Erstkontakt per Resend-E-Mail-Relay (keine offenen Mail-Adressen/Telefonnummern).
     5. Automatischer Ablauf nach Event-`enddatum`, Rate-Limit pro IP/E-Mail + *„Melden“*-Link (bei Meldung sofortige Admin-Prüfung/Deaktivierung).
   * **Offene Entscheidungen (später klären):**
-    1. **Scope / Brand-Zuordnung:** Tendenz (Rolf, 21.12.2026) eher **exklusiver für `sugarpush.dance`** (internationale WSDC-/Festival-Events); Integration auf `wcs-hannover.de` bleibt als Option für die spätere Diskussion offen.
-    2. **Reihenfolge:** Zusammen mit `Pair Up` als gemeinsames `board_type`-MVP (`pairup` + `ticket`) starten oder `ticket` erst nach Praxistest von `Pair Up` aktivieren?
+    1. ~~**Scope / Brand-Zuordnung:** Tendenz (Rolf, 21.12.2026) eher **exklusiver für `sugarpush.dance`**.~~ **Entschieden (22.12.2026): `sugarpush.dance`-only** als einheitliche Pinnwand gemeinsam mit `Pair Up` (`board_type: pairup | ticket`); auf `wcs-hannover.de` nur stiller Zähl-Chip-Link bei `> 0` Einträgen.
+    2. **Reihenfolge:** Zusammen mit `Pair Up` als gemeinsames `board_type`-MVP (`pairup` + `ticket`) starten (Tendenz: ja, als *eine* Pinnwand) oder `ticket` erst nach Praxistest von `Pair Up` aktivieren?
     3. **Vertrauens-/Schutz-Niveau:** Reicht Double-Opt-In + Disclaimer + Melden-Link, oder sollten Ticket-Angebote (im Gegensatz zu `Pair Up`) vor Veröffentlichung optional durch Admins/Community Heroes kurz freigegeben werden?
   * **Festgelegter Zuschnitt (Rolf, 21.12.2026):** Reines **Zusammenbringen von Anbieter:in und Interessent:in** (Angebot einstellen, suchen, Interesse melden). **Alles danach läuft bewusst außerhalb der Plattform** — inklusive Bezahlung sowie des meist nötigen E-Mail-Ping-Pongs mit dem Veranstalter (Ticket-ID / Namen umhängen). Kein Checkout, kein Treuhand-Service, keine Transfer-Abwicklung, keine Haftung.
 
@@ -358,5 +368,28 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
 * **Aufräumen geteilter persönlicher Merklisten in D1 (`shared_watchlists`) *(aufgenommen am 21.12.2026, bewusst zurückgestellt)*:**
   * Seit Migration `010_shared_watchlists.sql` speichert `POST /api/watchlist` geteilte Merklisten dauerhaft in D1 (dedupliziert per `content_hash`, Kurzlink `/planer/?s=<code>`).
   * Zunächst bewusst **ohne** automatisches Cleanup, um die reale Nutzung zu beobachten. Später ggf. ungenutzte/abgelaufene Listen wegräumen (z. B. über `last_accessed_at`-TTL oder sobald alle enthaltenen Events vergangen/archiviert sind).
+* **Vollständiges Branch-Preview-System mit entkoppelter Datenbank (`sugarpush-events-preview`) *(aufgenommen am 22.12.2026, offen)*:**
+  * **Ziel:** Jeder Pull Request (`wcs-hannover` & `sugarpush` auf Cloudflare Pages) soll vollständig gegen eine **eigene, entkoppelte Staging-D1-Datenbank** laufen, sodass Schreibtests (Event-Meldungen, Änderungen, Admin-CRUD, Magic-Edit-Links, Hero-Flows, neue D1-Migrationen) die Produktiv-D1 (`sugarpush-events`) niemals berühren.
+  * **Entscheidungen (22.12.2026):**
+    * **Datenbankmodell:** Eine gemeinsame Staging-D1 (**`sugarpush-events-preview`**, Cloudflare Free Tier, 0 €) für alle PR-Previews – kein DB-Pro-PR-Wildwuchs.
+    * **Laufzeitverhalten:** Wie Produktion (alle Funktionen inkl. E-Mail-Versand bleiben aktiv), nur mit eigener D1-Datenbank.
+  * **Ist-Zustand / Lücken:**
+    * `.github/workflows/deploy.yml` deployt bereits PR-Previews für beide Projekte (`--branch=${{ github.head_ref }}`).
+    * `src/lib/forms.ts` zeigt noch fest auf `https://sugarpush.dance/api/{submit,resolve-maps-link,extract-flyer,extract-url}` – dadurch landen Formulare auf Preview-URLs (`*.pages.dev`) weiterhin in **Produktion** (anders als `EditEventPanel.tsx` und `VerifySubmissionPanel.tsx`, die auf `*.pages.dev` bereits relative `/api/...`-Pfade nutzen).
+    * `.github/workflows/db-migrate.yml` migriert bisher nur die Produktiv-D1 bei Push auf `main`.
+    * Es existiert noch kein Seed-/Reset-Skript für die Preview-Datenbank.
+  * **Umsetzungsumfang (Code & Workflows):**
+    1. **Relative API-Pfade auf `*.pages.dev`:** `resolveApiUrl()` in `src/lib/forms.ts` (und ggf. zentraler Helper `src/lib/apiBase.ts`) wie in `EditEventPanel.tsx`/`VerifySubmissionPanel.tsx` ergänzen (`*.pages.dev` → `/api/...`), optional über `VITE_API_BASE` überschreibbar.
+    2. **Preview-DB-Migrationen in CI:** `.github/workflows/db-migrate.yml` um Job/Step erweitern, der neue `db/migrations/*.sql` bei Pull Requests gegen `secrets.CLOUDFLARE_D1_PREVIEW_DATABASE_ID` ausführt (dry-run/apply) – bevor gemergt wird.
+    3. **Seed-/Refresh-Skript (`scripts/seed-preview-d1.mjs`):** Initialisiert/aktualisiert `sugarpush-events-preview` mit `db/schema.sql` + öffentlichen Events aus `public/data/events.json` (ohne personenbezogene Daten/Tokens/Submissions). Optional per `workflow_dispatch` ausführbar.
+    4. **Prüfbarkeit / Health:** `/api/health` um optionales `environment`-Label (z. B. `preview` / `production`) ergänzen, damit im Zweifel sofort sichtbar ist, welche D1 gebunden ist.
+    5. **PR-Preview-Kommentar (optional):** In `.github/workflows/deploy.yml` die bereinigten Cloudflare-Pages-Alias-URLs für beide Brands direkt am Pull Request kommentieren (Branch-Namen mit `/` werden von Cloudflare sanitiert).
+  * **Einmalige Einrichtung (Cloudflare Dashboard & GitHub Secrets):**
+    1. Neue D1-Datenbank `sugarpush-events-preview` in Cloudflare anlegen (Free Tier).
+    2. In **beiden** Pages-Projekten (`wcs-hannover` und `sugarpush`) unter *Settings → Bindings → Preview* die Datenbank `sugarpush-events-preview` als Binding `DB` hinterlegen (*Production* bleibt unverändert auf `sugarpush-events`).
+    3. In *Settings → Variables and Secrets → Preview* alle benötigten Secrets/Variablen spiegeln (inkl. `CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD`, `RESEND_API_KEY`, `NOTIFY_EMAIL_*`, `GEMINI_API_KEY`; optional eigenes `ADMIN_API_TOKEN`).
+    4. In GitHub → *Settings → Secrets and variables → Actions* das Secret `CLOUDFLARE_D1_PREVIEW_DATABASE_ID` ergänzen.
+    5. Einmalig `scripts/seed-preview-d1.mjs` und Migrationen gegen `sugarpush-events-preview` laufen lassen.
+  * *Querverweis:* Erweitert den früheren Entwurf „Staging-Modus für Branch-Tests“ in [`docs/ideen-backlog.md`](./ideen-backlog.md).
 * **Monitoring & Caching für `sugarpush.dance`:** In den wöchentlichen Stats-Reports (`weekly-stats-report.yml`) und `sync_runs` beobachten, ob Fehlerquoten oder Antwortzeiten bei `GET /api/events` steigen; bei Bedarf gezieltes Edge-Caching vorschalten.
 * **`docs/todo.md` als Single Source of Truth:** Sobald einer dieser Punkte konkret zur manuellen Abarbeitung ansteht, dort unter `## Offen` eintragen.

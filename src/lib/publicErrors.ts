@@ -17,6 +17,10 @@ export const PUBLIC_ERRORS_EN: Record<string, string> = {
     'Your message could not be sent right now. Please try again later.',
   'Fehler beim Speichern in D1.': 'Error saving the data. Please try again later.',
   'Die Anfrage konnte nicht verarbeitet werden.': 'The request could not be processed.',
+  'Bitte gib die ID der Veranstaltung an.': 'Please provide the event ID.',
+  'Die ausgewählte Veranstaltung wurde nicht gefunden.': 'The selected event could not be found.',
+  'Bitte ändere mindestens ein Feld oder gib einen Hinweis an, was sich geändert hat.':
+    'Please change at least one field or add a note explaining what changed.',
 
   // /api/edit-event
   'Dieser Bearbeitungs-Link ist ungültig.': 'This edit link is invalid.',

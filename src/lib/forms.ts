@@ -86,7 +86,14 @@ export async function postToWebApp(payload: Record<string, unknown>): Promise<We
   return data;
 }
 
-export type SubmitModalMode = 'choose' | 'social' | 'kurs' | 'workshop' | 'detailed' | 'link';
+export type SubmitModalMode =
+  | 'choose'
+  | 'social'
+  | 'kurs'
+  | 'workshop'
+  | 'detailed'
+  | 'link'
+  | 'change';
 
 const SUBMIT_MODE_ALIASES: Record<string, Exclude<SubmitModalMode, 'choose'>> = {
   link: 'link',
@@ -103,6 +110,10 @@ const SUBMIT_MODE_ALIASES: Record<string, Exclude<SubmitModalMode, 'choose'>> = 
   details: 'detailed',
   ausfuehrlich: 'detailed',
   sonstiges: 'detailed',
+  change: 'change',
+  aenderung: 'change',
+  update: 'change',
+  edit: 'change',
 };
 
 export type ConcreteSubmitMode = Exclude<SubmitModalMode, 'choose'>;
@@ -114,6 +125,7 @@ const SUBMIT_MODE_SLUGS: Record<'de' | 'en', Record<ConcreteSubmitMode, string>>
     kurs: 'kurs',
     workshop: 'workshop',
     detailed: 'detail',
+    change: 'aenderung',
   },
   en: {
     link: 'link',
@@ -121,6 +133,7 @@ const SUBMIT_MODE_SLUGS: Record<'de' | 'en', Record<ConcreteSubmitMode, string>>
     kurs: 'class',
     workshop: 'workshop',
     detailed: 'details',
+    change: 'change',
   },
 };
 

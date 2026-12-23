@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-23T00:34:01.908Z",
-  "count": 710,
+  "generatedAt": "2026-12-23T01:07:10.724Z",
+  "count": 712,
   "translations": {
     "at-social-innsbruck-krassnitzer": {
       "beschreibung": "Weekly West Coast Swing social in Innsbruck for open dancing, practicing, and connecting within the Tyrolean community. Following the Thursday classes at Tanzstudio Krassnitzer, an open WCS mix plays for students and outside guests alike. Directly accessible via IVB bus lines 502 and 504 to the Ferdinand-Weyrer-Straße stop.",
@@ -873,6 +873,11 @@
       "beschreibung": "Intermediate course and workshop for advanced dancers (WCS ++) at Tanzschule Renz in Bremen. Public transit: 5–10 minutes on foot from Bremen Hauptbahnhof, or via Tram Line 10 to “Falkenstraße” (140 m) or Line 1 and Bus 26/27/63 to “Am Wall”.",
       "preis": "See organizer website"
     },
+    "ev-bremen-tanzarena-city-l1-jan27": {
+      "beschreibung": "New West Coast Swing beginner course (Level 1) with Dennis Lening at Tanzarena City (3rd floor, Saal 1) in the heart of Bremen. Registration is possible solo or as a couple; partners rotate regularly during class, allowing all participants to quickly connect and gain confidence in social dancing. A free trial lesson can be booked directly online. Public transit: Radio Bremen/VHS stop (approx. 4 min. walk) and Am Wall (approx. 5 min.), with Am Brill and its numerous lines within walking distance.",
+      "mitgliedschaft": "West Coast Swing subscription: 45 €/month per person (alternatively Tanzarena Flat for all couple & solo classes across all locations: 85 €/month; free trial class). Cancellation notice according to T&Cs: 4 weeks to the end of each month (in writing/email/online form).",
+      "preis": "45 € / month"
+    },
     "ev-bremen-tanzarena-l1-jan27": {
       "beschreibung": "New West Coast Swing beginner course (Level 1) with Dennis Lening at Tanzarena Hastedt (Hall 2). Registration is possible solo or as a couple; partners rotate regularly during class so everyone quickly gains confidence for social dancing. A trial class can be booked directly via the dance school's online form. Public transit: stops Steubenstraße (buses 22, 730, 740) and Ludwig-Quidde-Straße (trams 2, 3, 10), each approx. 6 minutes walk.",
       "mitgliedschaft": "West Coast Swing subscription: €45/month per person (alternatively Tanzarena Flat for all partner & solo classes across all locations: €85/month; free trial class). Notice period per T&Cs: 4 weeks to the end of any month (in writing/email/online form).",
@@ -1384,6 +1389,10 @@
       "beschreibung": "Introductory session for the West Coast Swing classes (Level 1–3) at Tanzschule Hull in downtown Osnabrück (Hasestraße 6–7). New enrollments and free trial classes in the ongoing courses are possible on the 1st of each month – centrally located and well connected to the downtown bus network.",
       "mitgliedschaft": "Ongoing WCS level system (Level 1–3); trial classes, new enrollments, and level changes on the 1st of each month. Cancellation in text form to the end of the quarter with 6 weeks' notice (every 3 months).",
       "preis": "See organizer website"
+    },
+    "ev-paderborn-stuewe-party-jan27": {
+      "beschreibung": "West Coast Swing practice party and social on Friday evening at ADTV Tanzschule Stüwe-Weissenberg in Paderborn. The social dance offers all dancers from Paderborn and the region the opportunity to put what they've learned onto the dance floor in a relaxed atmosphere and connect with the community. Pre-registration is not required; tickets are available directly at the door. Public transit: Neuhäuser Tor bus stop (including Bus 6 and 480 towards Hauptbahnhof) is located directly nearby.",
+      "preis": "8 € per person (at the door)"
     },
     "ev-paderborn-westie-l2-jan27": {
       "beschreibung": "Ongoing West Coast Swing Level 2 class at ADTV Tanzschule Stüwe-Weissenberg in Paderborn focusing on semi-basics, clean leading, and new pattern concepts. The ADTV dance school is centrally located at Neuhäuser Straße 28–30 near Westerntor, with course bookings conveniently handled via the online customer portal. Public transit: Bus stop Neuhäuser Tor (including buses 6 and 480 towards Hbf).",

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-23T05:19:58.967Z",
+  "updatedAt": "2026-12-23T12:42:49.889Z",
   "snapshots": [
     {
       "date": "2026-12-14",
@@ -1338,8 +1338,8 @@
         "recurring": 176
       },
       "scopes": {
-        "regionalHannover": 158,
-        "overregionalDe": 68,
+        "regionalHannover": 155,
+        "overregionalDe": 109,
         "dach": 388,
         "europe": 651,
         "globalNonEurope": 89
@@ -1353,8 +1353,8 @@
         "euMissing": 6
       },
       "quality": {
-        "missingCoords": 215,
-        "cityFallbackCoords": 84,
+        "missingCoords": 72,
+        "cityFallbackCoords": 158,
         "missingDescription": 0,
         "missingLinks": 0,
         "manualStatus": 2

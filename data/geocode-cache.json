@@ -101,11 +101,23 @@
     "query": "Siemensstraße 21, 61352 Bad Homburg vor der Höhe",
     "updatedAt": "2026-12-15"
   },
+  "basingstoke|creative emporium, festival place, basingstoke, rg21 7be": {
+    "lat": 51.265284,
+    "lng": -1.0861,
+    "query": "Festival Place, Basingstoke, RG21 7BE (GB)",
+    "updatedAt": "2026-12-23"
+  },
   "batonrouge|crowne plaza executive center, baton rouge, la (usa)": {
     "lat": 30.421293,
     "lng": -91.135956,
     "query": "Crowne Plaza Executive Center, Baton Rouge, LA, Baton Rouge (US)",
     "updatedAt": "2026-12-17"
+  },
+  "belfast|vault east, 197 newtownards road, belfast, bt4 1ad": {
+    "lat": 54.599181,
+    "lng": -5.900747,
+    "query": "197 Newtownards Road, Belfast, BT4 1AD (GB)",
+    "updatedAt": "2026-12-23"
   },
   "bellevue|hyatt regency bellevue, bellevue, wa (usa)": {
     "lat": 47.618258,
@@ -214,6 +226,12 @@
     "lng": 7.119686,
     "query": "53113 Bonn",
     "updatedAt": "2026-12-15"
+  },
+  "bordon|forest community centre, pinehill road, bordon, hampshire, gu35 0bs": {
+    "lat": 51.107994,
+    "lng": -0.857328,
+    "query": "Forest Community Centre, Pinehill Road, Bordon, Hampshire, GU35 0BS (GB)",
+    "updatedAt": "2026-12-23"
   },
   "braunschweig|adtv tanzschule hoffmann, braunschweig": {
     "lat": 52.26119,
@@ -335,16 +353,16 @@
     "query": "Nándorfejérvári út 40/A, 1116 Budapest",
     "updatedAt": "2026-12-18"
   },
-  "budapest|hotel bara, hegyalja út 34-36, 1118 budapest": {
-    "lat": 47.487857,
-    "lng": 19.029776,
-    "query": "Hegyalja út 34, 1118 Budapest",
-    "updatedAt": "2026-12-18"
-  },
   "budapest|hölgyválasz stúdió, paulay ede u. 41, 1061 budapest": {
     "lat": 47.501931,
     "lng": 19.060038,
     "query": "Paulay Ede u. 41, 1061 Budapest",
+    "updatedAt": "2026-12-18"
+  },
+  "budapest|hotel bara, hegyalja út 34-36, 1118 budapest": {
+    "lat": 47.487857,
+    "lng": 19.029776,
+    "query": "Hegyalja út 34, 1118 Budapest",
     "updatedAt": "2026-12-18"
   },
   "budapest|mta irodaház (goldance), etele út 59-61, 1119 budapest": {
@@ -461,6 +479,12 @@
     "query": "DoubleTree by Hilton Hotel Denver, Denver, CO, Denver (US)",
     "updatedAt": "2026-12-17"
   },
+  "denzlingen|tanzstudio let's move (b3-center), markgrafenstraße 125/3, 79211 denzlingen": {
+    "lat": 48.068646,
+    "lng": 7.867769,
+    "query": "Markgrafenstraße 125/3, 79211 Denzlingen (DE)",
+    "updatedAt": "2026-12-23"
+  },
   "dfwairport|hyatt regency dfw, dfw airport, texas (usa)": {
     "lat": 32.897528,
     "lng": -97.038718,
@@ -526,6 +550,12 @@
     "lng": 5.457086,
     "query": "Torenallee 30, 5617 BD Eindhoven, Eindhoven (NL)",
     "updatedAt": "2026-12-18"
+  },
+  "erding|tanz atelier erding (saal 2), rennweg 59, 85435 erding": {
+    "lat": 48.311109,
+    "lng": 11.887262,
+    "query": "Rennweg 59, 85435 Erding (DE)",
+    "updatedAt": "2026-12-23"
   },
   "etobicoke|sheraton toronto airport hotel & conference centre, etobicoke, ontario (kanada)": {
     "lat": null,
@@ -598,6 +628,24 @@
     "lng": 9.928265,
     "query": "Bürgerstraße 15, 37073 Göttingen",
     "updatedAt": "2026-12-14"
+  },
+  "gossau|bbc butterbarcafe, 9200 gossau sg": {
+    "lat": 47.415266,
+    "lng": 9.253676,
+    "query": "9200 Gossau SG (CH)",
+    "updatedAt": "2026-12-23"
+  },
+  "goteborg|ivra järntorget, norra allégatan 5, 413 30 göteborg": {
+    "lat": 57.700089,
+    "lng": 11.956752,
+    "query": "Norra Allégatan 5, 413 30 Göteborg (SE)",
+    "updatedAt": "2026-12-23"
+  },
+  "goteborg|ivra järntorget, norra allégatan 5, göteborg": {
+    "lat": 57.700129,
+    "lng": 11.956284,
+    "query": "Norra Allégatan 5, Göteborg (SE)",
+    "updatedAt": "2026-12-23"
   },
   "goteborg|scandic göteborg central, vikingsgatan 7, 411 04 göteborg (schweden)": {
     "lat": 57.713355,
@@ -803,6 +851,12 @@
     "query": "Polttolinja 1, 40520 Jyväskylä",
     "updatedAt": "2026-12-18"
   },
+  "karlskoga|bygdens danshöla, linnebäck 416, 691 93 karlskoga": {
+    "lat": 59.325177,
+    "lng": 14.391736,
+    "query": "Linnebäck 416, 691 93 Karlskoga (SE)",
+    "updatedAt": "2026-12-23"
+  },
   "karlsruhe|tanzloft karlsruhe, durmersheimer straße 159, 76189 karlsruhe": {
     "lat": 48.994479,
     "lng": 8.344339,
@@ -863,17 +917,17 @@
     "query": "Venloer Str. 1031, 50829 Köln",
     "updatedAt": "2026-12-16"
   },
-  "kopenhagen|svanemøllehallen (dansesalen), østerbrogade 240, 2100 københavn ø": {
-    "lat": 55.714227,
-    "lng": 12.578719,
-    "query": "Østerbrogade 240, 2100 København Ø, Kopenhagen (DK)",
-    "updatedAt": "2026-12-18"
-  },
   "kopenhagen|øster farimagsgade skole (den gule sal), øster farimagsgade 40, 2100 københavn ø": {
     "lat": 55.692564,
     "lng": 12.577568,
     "query": "Øster Farimagsgade 40, 2100 København Ø, Kopenhagen (DK)",
     "updatedAt": "2026-12-19"
+  },
+  "kopenhagen|svanemøllehallen (dansesalen), østerbrogade 240, 2100 københavn ø": {
+    "lat": 55.714227,
+    "lng": 12.578719,
+    "query": "Østerbrogade 240, 2100 København Ø, Kopenhagen (DK)",
+    "updatedAt": "2026-12-18"
   },
   "krakow|skalski dance school (sala duża), ul. tatarska 5, 30-103 kraków": {
     "lat": null,
@@ -1085,6 +1139,18 @@
     "query": "Via Bisceglie 74, 20152 Milano",
     "updatedAt": "2026-12-18"
   },
+  "mainz|pyramide mainz, nikolaus-kopernikus-straße 17, 55129 mainz": {
+    "lat": 49.965846,
+    "lng": 8.255836,
+    "query": "Nikolaus-Kopernikus-Straße 17, 55129 Mainz (DE)",
+    "updatedAt": "2026-12-23"
+  },
+  "malmo|united dance studios (entré köpcenter, 4. og), fredsgatan 12, 212 12 malmö": {
+    "lat": 55.607526,
+    "lng": 13.024326,
+    "query": "Fredsgatan 12, 212 12 Malmö (SE)",
+    "updatedAt": "2026-12-23"
+  },
   "malvern|malvern town hall, malvern, victoria (australien)": {
     "lat": -37.856287,
     "lng": 145.029805,
@@ -1229,6 +1295,12 @@
     "query": "De Kolk 16, 6541 AV Nijmegen, Nijmegen (NL)",
     "updatedAt": "2026-12-18"
   },
+  "nottingham|cotgrave welfare social club, woodview, cotgrave, nottingham, ng12 3pj": {
+    "lat": 52.953419,
+    "lng": -1.149646,
+    "query": "Nottingham, NG12 3PJ (GB)",
+    "updatedAt": "2026-12-23"
+  },
   "nuernberg|myeventworld, klingenhofstraße 40, 90411 nürnberg": {
     "lat": 49.475765,
     "lng": 11.110343,
@@ -1301,6 +1373,12 @@
     "query": "Hasestraße 6, 49074 Osnabrück",
     "updatedAt": "2026-12-14"
   },
+  "osoyro|beststovo (kløvertun), byvegen 30, 5200 osøyro": {
+    "lat": 60.187463,
+    "lng": 5.466421,
+    "query": "Byvegen 30, 5200 Osøyro (NO)",
+    "updatedAt": "2026-12-23"
+  },
   "ottawa|ottawa marriott hotel, ottawa, ontario (kanada)": {
     "lat": 45.419774,
     "lng": -75.70343,
@@ -1343,16 +1421,16 @@
     "query": "New Peterhof hotel, Peterhof, St. Petersburg, Peterhof (RU)",
     "updatedAt": "2026-12-17"
   },
-  "phoenixaz|hilton phoenix tapatio cliffs, phoenix, az, arizona (usa)": {
-    "lat": null,
-    "lng": null,
-    "query": "Hilton Phoenix Tapatio Cliffs, Phoenix, AZ, Arizona, Phoenix, AZ (US)",
-    "updatedAt": "2026-12-17"
-  },
   "phoenix|az grand resort and spa, phoenix, az (usa)": {
     "lat": null,
     "lng": null,
     "query": "AZ Grand Resort and Spa, Phoenix, AZ, Phoenix (US)",
+    "updatedAt": "2026-12-17"
+  },
+  "phoenixaz|hilton phoenix tapatio cliffs, phoenix, az, arizona (usa)": {
+    "lat": null,
+    "lng": null,
+    "query": "Hilton Phoenix Tapatio Cliffs, Phoenix, AZ, Arizona, Phoenix, AZ (US)",
     "updatedAt": "2026-12-17"
   },
   "pittsburgh|doubletree by hilton hotel pittsburgh - green tree, pittsburgh, pennsylvania (usa)": {
@@ -1372,6 +1450,12 @@
     "lng": 16.958507,
     "query": "os. Oświecenia 59, Poznań, Posen / Poznań (PL)",
     "updatedAt": "2026-12-18"
+  },
+  "potsdam|freiland potsdam (hauszwei), friedrich-engels-straße 22, 14473 potsdam": {
+    "lat": 52.38953,
+    "lng": 13.07783,
+    "query": "Friedrich-Engels-Straße 22, 14473 Potsdam (DE)",
+    "updatedAt": "2026-12-23"
   },
   "prag|simply the west (friendly dance studio), náměstí kinských 601/3, 150 00 praha 5": {
     "lat": 50.079494,
@@ -1409,6 +1493,12 @@
     "query": "Hyatt Regency Reston, Reston, VA, Reston (US)",
     "updatedAt": "2026-12-17"
   },
+  "reykjavik|tunglið veislusalur (4. og), lækjargata 2, 101 reykjavík": {
+    "lat": 64.147107,
+    "lng": -21.936998,
+    "query": "Lækjargata 2, 101 Reykjavík (IS)",
+    "updatedAt": "2026-12-23"
+  },
   "romulus|sheraton detroit metro airport hotel, romulus, michigan (usa)": {
     "lat": 42.246445,
     "lng": -83.349012,
@@ -1421,11 +1511,23 @@
     "query": "Crowne Plaza Chicago Ohare Hotel & Conf Ctr, Rosemont, Illinois, Rosemont (US)",
     "updatedAt": "2026-12-17"
   },
+  "rosenheim|hermann's tanzpalast, kufsteiner straße 55, 83022 rosenheim": {
+    "lat": 47.849126,
+    "lng": 12.128546,
+    "query": "Kufsteiner Straße 55, 83022 Rosenheim (DE)",
+    "updatedAt": "2026-12-23"
+  },
   "roundrock|embassy suites by hilton round rock, round rock, texas (usa)": {
     "lat": 30.569991,
     "lng": -97.68736,
     "query": "Embassy Suites by Hilton Round Rock, Round Rock, Texas, Round Rock (US)",
     "updatedAt": "2026-12-17"
+  },
+  "rueti|tanzcenter rüti zh, werkstrasse 2d, 8630 rüti": {
+    "lat": 47.258666,
+    "lng": 8.850644,
+    "query": "Werkstrasse 2d, 8630 Rüti (CH)",
+    "updatedAt": "2026-12-23"
   },
   "sacramento|doubletree by hilton, sacramento, ca (usa)": {
     "lat": 38.600881,
@@ -1456,6 +1558,12 @@
     "lng": -8.835337,
     "query": "Sanxenxo",
     "updatedAt": "2026-12-14"
+  },
+  "schaffhausen|tanzzentrum im tonwerk, rheinweg 6, 8200 schaffhausen": {
+    "lat": 47.691826,
+    "lng": 8.622878,
+    "query": "Rheinweg 6, 8200 Schaffhausen (CH)",
+    "updatedAt": "2026-12-23"
   },
   "schaumburg|hyatt regency schaumburg, schaumburg, il (usa)": {
     "lat": 42.052152,
@@ -1642,6 +1750,12 @@
     "lng": 9.995153,
     "query": "Neue Straße 103, 89073 Ulm",
     "updatedAt": "2026-12-16"
+  },
+  "ulm|tanzstudio hip-twist (saal 1), magirus-deutz-straße 10, 89077 ulm": {
+    "lat": 48.398983,
+    "lng": 9.958304,
+    "query": "Magirus-Deutz-Straße 10, 89077 Ulm (DE)",
+    "updatedAt": "2026-12-23"
   },
   "uppsala|udc arken, skomakargatan 2, sala backe, uppsala": {
     "lat": 59.870679,

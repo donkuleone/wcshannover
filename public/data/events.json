@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-23T05:19:57.882Z",
+  "generatedAt": "2026-12-23T12:42:49.219Z",
   "todayIso": "2026-12-23",
   "count": 740,
   "regionalCount": 575,
@@ -44,7 +44,7 @@
       "kategorie": "party",
       "region": "basingstoke",
       "regionLabel": "Basingstoke (GB) · ~750 km",
-      "distanceKm": null,
+      "distanceKm": 753,
       "countryCode": "GB",
       "ort": "Creative Emporium, Festival Place, Basingstoke, RG21 7BE",
       "veranstalter": "Sam's West Coast Swing",
@@ -59,9 +59,9 @@
       "website": "https://samswestcoastswing.com/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 51.265284,
+      "lng": -1.0861,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -189,7 +189,7 @@
       "kategorie": "party",
       "region": "leipzig",
       "regionLabel": "Leipzig · ~215 km",
-      "distanceKm": null,
+      "distanceKm": 215,
       "countryCode": "DE",
       "ort": "Tanzschule Traumtänzer, Windmühlenstraße 22–24 (Zugang Riemannstraße 12–14), 04107 Leipzig",
       "veranstalter": "West Coast Swing Leipzig / Tanzschule Traumtänzer Leipzig",
@@ -205,9 +205,9 @@
       "website": "https://wcs-leipzig.de/#parties",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 51.3397,
+      "lng": 12.3731,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -219,7 +219,7 @@
       "kategorie": "party",
       "region": "lyon",
       "regionLabel": "Lyon (FR) · ~815 km",
-      "distanceKm": null,
+      "distanceKm": 817,
       "countryCode": "FR",
       "ort": "TINY DANSE, 25 rue André Citroën, 69740 Genas",
       "veranstalter": "Tiny Danse",
@@ -235,9 +235,9 @@
       "website": "https://swinglyon.fr/en/soirees/tiny-wcs-tiny-westy-special-fin-annee-2026-12-26/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 45.764,
+      "lng": 4.8357,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -448,7 +448,7 @@
       "kategorie": "party",
       "region": "karlskoga",
       "regionLabel": "Karlskoga (SE) · ~828 km",
-      "distanceKm": null,
+      "distanceKm": 825,
       "countryCode": "SE",
       "ort": "Bygdens Danshöla, Linnebäck 416, 691 93 Karlskoga",
       "veranstalter": "Bygdens Danshöla",
@@ -464,9 +464,9 @@
       "website": "https://www.bygdensdanshola.se/socialdanser-event",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 59.325177,
+      "lng": 14.391736,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -478,7 +478,7 @@
       "kategorie": "party",
       "region": "kreuzlingen",
       "regionLabel": "Kreuzlingen (CH) · ~525 km",
-      "distanceKm": null,
+      "distanceKm": 527,
       "countryCode": "CH",
       "ort": "Tanzschule Robinson, Bachstrasse 10, 8280 Kreuzlingen",
       "veranstalter": "Tanzschule Robinson / WCS Bodensee",
@@ -493,9 +493,9 @@
       "website": "https://www.tanzschulerobinson.ch/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.645946,
+      "lng": 9.16986,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -536,7 +536,7 @@
       "kategorie": "party",
       "region": "denzlingen",
       "regionLabel": "Denzlingen · ~495 km",
-      "distanceKm": null,
+      "distanceKm": 497,
       "countryCode": "DE",
       "ort": "Tanzstudio Let's Move (B3-Center), Markgrafenstraße 125/3, 79211 Denzlingen",
       "veranstalter": "Tanzstudio Let's Move",
@@ -552,9 +552,9 @@
       "website": "https://www.tanzstudio-letsmove.de/veranstaltungen.html",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 48.068646,
+      "lng": 7.867769,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -595,7 +595,7 @@
       "kategorie": "party",
       "region": "goteborg",
       "regionLabel": "Göteborg (SE) · ~610 km",
-      "distanceKm": null,
+      "distanceKm": 609,
       "countryCode": "SE",
       "ort": "Ivra Järntorget, Norra Allégatan 5, 413 30 Göteborg",
       "veranstalter": "Ivra kurser",
@@ -610,9 +610,9 @@
       "website": "https://www.ivrakurser.se/kurser/west-coast-swing/socialdans",
       "anmeldung": "https://www.ivrakurser.se/boka/8385",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 57.700089,
+      "lng": 11.956752,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -624,7 +624,7 @@
       "kategorie": "party",
       "region": "goteborg",
       "regionLabel": "Göteborg (SE) · ~610 km",
-      "distanceKm": null,
+      "distanceKm": 609,
       "countryCode": "SE",
       "ort": "Ivra Järntorget, Norra Allégatan 5, Göteborg",
       "veranstalter": "Ivra kurser",
@@ -639,9 +639,9 @@
       "website": "https://www.ivrakurser.se/kurser/west-coast-swing/socialdans",
       "anmeldung": "https://www.ivrakurser.se/boka?kurs=west-coast-swing",
       "wiederholung": "Dienstags & Donnerstags",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 57.700129,
+      "lng": 11.956284,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -853,7 +853,7 @@
       "kategorie": "party",
       "region": "denzlingen",
       "regionLabel": "Denzlingen · ~495 km",
-      "distanceKm": null,
+      "distanceKm": 497,
       "countryCode": "DE",
       "ort": "Tanzstudio Let's Move (B3-Center), Markgrafenstraße 125/3, 79211 Denzlingen",
       "veranstalter": "Tanzstudio Let's Move",
@@ -869,9 +869,9 @@
       "website": "https://www.tanzstudio-letsmove.de/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 48.068646,
+      "lng": 7.867769,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -939,7 +939,7 @@
       "kategorie": "party",
       "region": "bordeaux",
       "regionLabel": "Bordeaux (FR) · ~1.130 km",
-      "distanceKm": null,
+      "distanceKm": 1128,
       "countryCode": "FR",
       "ort": "Maison des Habitants de Mérignac Arlac, 6 place de la Chapelle Sainte-Bernadette, 33700 Mérignac",
       "veranstalter": "Modern Swing Vibes",
@@ -954,9 +954,9 @@
       "website": "https://www.helloasso.com/associations/modern-swing-vibes",
       "anmeldung": "https://www.helloasso.com/associations/modern-swing-vibes",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 44.8378,
+      "lng": -0.5792,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -997,7 +997,7 @@
       "kategorie": "party",
       "region": "helsinki",
       "regionLabel": "Helsinki (FI) · ~1.270 km",
-      "distanceKm": null,
+      "distanceKm": 1272,
       "countryCode": "FI",
       "ort": "Rock'n'Swing Dance Club Comets, Mall of Tripla (DOWN UNDER, P4), Fredikanterassi 1, 00520 Helsinki",
       "veranstalter": "Rock'n'Swing Dance Club Comets ry",
@@ -1013,9 +1013,9 @@
       "website": "https://comets.fi/en/events/",
       "anmeldung": "https://comets.myclub.fi/flow/events/11864297",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 60.1699,
+      "lng": 24.9384,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -1113,7 +1113,7 @@
       "kategorie": "party",
       "region": "toulouse",
       "regionLabel": "Toulouse (FR) · ~1.150 km",
-      "distanceKm": null,
+      "distanceKm": 1152,
       "countryCode": "FR",
       "ort": "Encas-Danses Studio (L'Annexe), 1 impasse de Lisieux, 31300 Toulouse",
       "veranstalter": "Encas-Danses Studio",
@@ -1128,9 +1128,9 @@
       "website": "https://www.encas-danses.com/west-coast-swing",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 43.6047,
+      "lng": 1.4442,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -1142,7 +1142,7 @@
       "kategorie": "party",
       "region": "mainz",
       "regionLabel": "Mainz · ~285 km",
-      "distanceKm": null,
+      "distanceKm": 287,
       "countryCode": "DE",
       "ort": "Pyramide Mainz, Nikolaus-Kopernikus-Straße 17, 55129 Mainz",
       "veranstalter": "Pharao Dance School",
@@ -1158,9 +1158,9 @@
       "website": "https://pharaodanceschool.de/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 49.965846,
+      "lng": 8.255836,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -1401,7 +1401,7 @@
       "kategorie": "party",
       "region": "wien",
       "regionLabel": "Wien (AT) · ~660 km",
-      "distanceKm": null,
+      "distanceKm": 661,
       "countryCode": "AT",
       "ort": "TANZBOGEN im Ersten, Auerspergstraße 4, 1010 Wien",
       "veranstalter": "Der Tanzbogen",
@@ -1417,9 +1417,9 @@
       "website": "https://www.dertanzbogen.at/socials",
       "anmeldung": "",
       "wiederholung": "Montags & Donnerstags",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 48.2082,
+      "lng": 16.3738,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -1547,7 +1547,7 @@
       "kategorie": "party",
       "region": "potsdam",
       "regionLabel": "Potsdam · ~225 km",
-      "distanceKm": null,
+      "distanceKm": 227,
       "countryCode": "DE",
       "ort": "freiLand Potsdam (hausZwei), Friedrich-Engels-Straße 22, 14473 Potsdam",
       "veranstalter": "freiLand Potsdam",
@@ -1562,9 +1562,9 @@
       "website": "https://www.freiland-potsdam.de/de/events",
       "anmeldung": "",
       "wiederholung": "Jeden 1. Mittwoch im Monat",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 52.38953,
+      "lng": 13.07783,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -1576,7 +1576,7 @@
       "kategorie": "party",
       "region": "stuttgart",
       "regionLabel": "Stuttgart · ~400 km",
-      "distanceKm": null,
+      "distanceKm": 402,
       "countryCode": "DE",
       "ort": "Tanzloft Stuttgart, Leuschnerstraße 36, 70176 Stuttgart",
       "veranstalter": "Tanzloft Stuttgart",
@@ -1591,9 +1591,9 @@
       "website": "https://tanzloft-stuttgart.de/west-coast-swing/",
       "anmeldung": "",
       "wiederholung": "Mittwochs",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 48.776601,
+      "lng": 9.165227,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -1605,7 +1605,7 @@
       "kategorie": "party",
       "region": "nantes",
       "regionLabel": "Nantes (FR) · ~995 km",
-      "distanceKm": null,
+      "distanceKm": 991,
       "countryCode": "FR",
       "ort": "Le Bal Pop', 91 route de Vannes, 44800 Saint-Herblain",
       "veranstalter": "L.A. WEST",
@@ -1619,9 +1619,9 @@
       "website": "https://www.lebalpop.fr/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.2184,
+      "lng": -1.5536,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -1690,7 +1690,7 @@
       "kategorie": "party",
       "region": "innsbruck",
       "regionLabel": "Innsbruck (AT) · ~580 km",
-      "distanceKm": null,
+      "distanceKm": 580,
       "countryCode": "AT",
       "ort": "Haus Vier und Einzig (Studio 3), Hallerstraße 41, 6020 Innsbruck",
       "veranstalter": "Tanzcafé & Tanzstudio Krassnitzer",
@@ -1706,9 +1706,9 @@
       "website": "https://www.tanzstudio-krassnitzer.at/auswaertskurse-discofox-west-coast-swing/",
       "anmeldung": "",
       "wiederholung": "Donnerstags",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.2692,
+      "lng": 11.4041,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -1836,7 +1836,7 @@
       "kategorie": "party",
       "region": "nottingham",
       "regionLabel": "Nottingham (GB) · ~730 km",
-      "distanceKm": null,
+      "distanceKm": 736,
       "countryCode": "GB",
       "ort": "Cotgrave Welfare Social Club, Woodview, Cotgrave, Nottingham, NG12 3PJ",
       "veranstalter": "Pulse-Dance & Sara White",
@@ -1852,9 +1852,9 @@
       "website": "http://pulse-dance.co.uk/cotgrave-collaboration/",
       "anmeldung": "",
       "wiederholung": "Jeden 2. Freitag im Monat",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 52.953419,
+      "lng": -1.149646,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -1866,7 +1866,7 @@
       "kategorie": "party",
       "region": "bordeaux",
       "regionLabel": "Bordeaux (FR) · ~1.130 km",
-      "distanceKm": null,
+      "distanceKm": 1128,
       "countryCode": "FR",
       "ort": "Maison des Habitants de Mérignac Arlac, 6 place de la Chapelle Sainte-Bernadette, 33700 Mérignac",
       "veranstalter": "Modern Swing Vibes",
@@ -1881,9 +1881,9 @@
       "website": "https://www.helloasso.com/associations/modern-swing-vibes",
       "anmeldung": "https://www.helloasso.com/associations/modern-swing-vibes",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 44.8378,
+      "lng": -0.5792,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -1924,7 +1924,7 @@
       "kategorie": "party",
       "region": "nuernberg",
       "regionLabel": "Nürnberg · ~340 km",
-      "distanceKm": null,
+      "distanceKm": 338,
       "countryCode": "DE",
       "ort": "Willstätter-Gymnasium (Turnhalle, Eingang gegenüber Egidienplatz 37), 90403 Nürnberg",
       "veranstalter": "Super Secret Moves e.V.",
@@ -1939,9 +1939,9 @@
       "website": "https://www.super-secret-moves.com/kurse/stundenplan",
       "anmeldung": "",
       "wiederholung": "Jeden 1. & 3. Freitag im Monat",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 49.4521,
+      "lng": 11.0767,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -2094,7 +2094,7 @@
       "kategorie": "party",
       "region": "kreuzlingen",
       "regionLabel": "Kreuzlingen (CH) · ~525 km",
-      "distanceKm": null,
+      "distanceKm": 527,
       "countryCode": "CH",
       "ort": "Tanzschule Robinson, Bachstrasse 10, 8280 Kreuzlingen",
       "veranstalter": "Tanzschule Robinson / WCS Bodensee",
@@ -2109,9 +2109,9 @@
       "website": "https://www.tanzschulerobinson.ch/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.645946,
+      "lng": 9.16986,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -2153,7 +2153,7 @@
       "kategorie": "party",
       "region": "belfast",
       "regionLabel": "Belfast (GB) · ~1060 km",
-      "distanceKm": null,
+      "distanceKm": 1061,
       "countryCode": "GB",
       "ort": "Vault East, 197 Newtownards Road, Belfast, BT4 1AD",
       "veranstalter": "West Coast Swing NI",
@@ -2167,9 +2167,9 @@
       "website": "https://www.wcsni.com/workshops-parties",
       "anmeldung": "https://www.wcsni.com/event-details-registration/beyond-basics-workshop-and-social",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 54.599181,
+      "lng": -5.900747,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -2181,7 +2181,7 @@
       "kategorie": "party",
       "region": "bordon",
       "regionLabel": "Bordon (GB) · ~740 km",
-      "distanceKm": null,
+      "distanceKm": 742,
       "countryCode": "GB",
       "ort": "Forest Community Centre, Pinehill Road, Bordon, Hampshire, GU35 0BS",
       "veranstalter": "EnerJive",
@@ -2196,9 +2196,9 @@
       "website": "https://www.enerjive.co.uk/events.php#flux",
       "anmeldung": "https://www.enerjive.co.uk/events.php?date=35#flux",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 51.107994,
+      "lng": -0.857328,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -2238,7 +2238,7 @@
       "kategorie": "party",
       "region": "stavanger",
       "regionLabel": "Stavanger (NO) · ~775 km",
-      "distanceKm": null,
+      "distanceKm": 774,
       "countryCode": "NO",
       "ort": "Siddis stova, Rektor Oldens gate 17, 4020 Stavanger",
       "veranstalter": "Kom og Dans Stavanger",
@@ -2254,9 +2254,9 @@
       "website": "https://www.komogdans.no/rogaland/west-coast-swing-stavanger/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 58.955454,
+      "lng": 5.694131,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -2268,7 +2268,7 @@
       "kategorie": "party",
       "region": "bern",
       "regionLabel": "Bern (CH) · ~625 km",
-      "distanceKm": null,
+      "distanceKm": 625,
       "countryCode": "CH",
       "ort": "The Rhythm Rebels, Aarbergergasse 40, 3011 Bern",
       "veranstalter": "Swingmachine Bern & Pamix",
@@ -2284,9 +2284,9 @@
       "website": "https://www.swingmachinebern.ch/eventlist/index",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 46.948,
+      "lng": 7.4474,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -2298,7 +2298,7 @@
       "kategorie": "party",
       "region": "mannheim",
       "regionLabel": "Mannheim · ~335 km",
-      "distanceKm": null,
+      "distanceKm": 333,
       "countryCode": "DE",
       "ort": "Tanzloft Mannheim, Salzachstraße 15, 68199 Mannheim",
       "veranstalter": "Tanzloft Mannheim",
@@ -2313,9 +2313,9 @@
       "website": "https://mannheim.tanz-loft.de/events/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 49.4875,
+      "lng": 8.466,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -2384,7 +2384,7 @@
       "kategorie": "party",
       "region": "muenchen",
       "regionLabel": "München · ~490 km",
-      "distanceKm": null,
+      "distanceKm": 490,
       "countryCode": "DE",
       "ort": "Kizztalk Dance Academy (Pineapple Tower, 5. OG), Arnulfstraße 195, 80634 München",
       "veranstalter": "Kizztalk Dance Academy",
@@ -2399,9 +2399,9 @@
       "website": "https://www.kizztalk.de/event-details/pineapple-dance-united-3-0",
       "anmeldung": "https://www.kizztalk.de/event-details/pineapple-dance-united-3-0",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 48.1351,
+      "lng": 11.582,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -2413,7 +2413,7 @@
       "kategorie": "party",
       "region": "augsburg",
       "regionLabel": "Augsburg · ~455 km",
-      "distanceKm": null,
+      "distanceKm": 453,
       "countryCode": "DE",
       "ort": "Hep Cat Club (1. OG), Viktoriastraße 3b, 86150 Augsburg",
       "veranstalter": "Hep Cat Club",
@@ -2429,9 +2429,9 @@
       "website": "https://hepcatclub.com/events/tag-der-offenen-tuer/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 48.3705,
+      "lng": 10.8978,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -2527,7 +2527,7 @@
       "kategorie": "party",
       "region": "ulm",
       "regionLabel": "Ulm · ~440 km",
-      "distanceKm": null,
+      "distanceKm": 443,
       "countryCode": "DE",
       "ort": "Tanzstudio Hip-Twist (Saal 1), Magirus-Deutz-Straße 10, 89077 Ulm",
       "veranstalter": "Tanzstudio Hip-Twist GmbH",
@@ -2543,9 +2543,9 @@
       "website": "https://www.hip-twist.de/termine/kalender/",
       "anmeldung": "",
       "wiederholung": "Samstags",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 48.398983,
+      "lng": 9.958304,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -2617,7 +2617,7 @@
       "kategorie": "party",
       "region": "london",
       "regionLabel": "London (GB) · ~680 km",
-      "distanceKm": null,
+      "distanceKm": 682,
       "countryCode": "GB",
       "ort": "Haverstock School, 24 Haverstock Hill, Chalk Farm, London, NW3 2BQ",
       "veranstalter": "EastonSwing",
@@ -2631,9 +2631,9 @@
       "website": "https://eastonswing.com/west-coast-swing-events/west-coast-swing-parties/",
       "anmeldung": "https://passport.dance/book/passportdancees/cf/special/supersunday/20270110",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 51.5072,
+      "lng": -0.1276,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -2645,7 +2645,7 @@
       "kategorie": "party",
       "region": "osoyro",
       "regionLabel": "Osøyro (NO) · ~907 km",
-      "distanceKm": null,
+      "distanceKm": 907,
       "countryCode": "NO",
       "ort": "Beststovo (Kløvertun), Byvegen 30, 5200 Osøyro",
       "veranstalter": "Os Swingklubb",
@@ -2661,9 +2661,9 @@
       "website": "https://www.osswingklubb.com/wp/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 60.187463,
+      "lng": 5.466421,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -2907,7 +2907,7 @@
       "kategorie": "party",
       "region": "gossau",
       "regionLabel": "Gossau SG (CH) · ~555 km",
-      "distanceKm": null,
+      "distanceKm": 553,
       "countryCode": "CH",
       "ort": "BBC butterbarcafe, 9200 Gossau SG",
       "veranstalter": "Cornelia Plüss",
@@ -2923,9 +2923,9 @@
       "website": "",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.415266,
+      "lng": 9.253676,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -3167,7 +3167,7 @@
       "kategorie": "party",
       "region": "nantes",
       "regionLabel": "Nantes (FR) · ~995 km",
-      "distanceKm": null,
+      "distanceKm": 991,
       "countryCode": "FR",
       "ort": "La Fraterne, 2 rue des Grandes Bosses, 44220 Couëron",
       "veranstalter": "Nantes West & La Fraterne",
@@ -3183,9 +3183,9 @@
       "website": "",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.2184,
+      "lng": -1.5536,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -3341,7 +3341,7 @@
       "kategorie": "party",
       "region": "augsburg",
       "regionLabel": "Augsburg · ~455 km",
-      "distanceKm": null,
+      "distanceKm": 453,
       "countryCode": "DE",
       "ort": "Hep Cat Club (1. OG), Viktoriastraße 3b, 86150 Augsburg",
       "veranstalter": "Hep Cat Club",
@@ -3356,9 +3356,9 @@
       "website": "https://hepcatclub.com/",
       "anmeldung": "",
       "wiederholung": "Donnerstags",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 48.3705,
+      "lng": 10.8978,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -3460,7 +3460,7 @@
       "kategorie": "party",
       "region": "rosenheim",
       "regionLabel": "Rosenheim · ~530 km",
-      "distanceKm": null,
+      "distanceKm": 531,
       "countryCode": "DE",
       "ort": "Hermann's Tanzpalast, Kufsteiner Straße 55, 83022 Rosenheim",
       "veranstalter": "Hermann's Tanzpalast",
@@ -3475,9 +3475,9 @@
       "website": "https://www.tanzpalast.de/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.849126,
+      "lng": 12.128546,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -3550,7 +3550,7 @@
       "kategorie": "party",
       "region": "kristiansand",
       "regionLabel": "Kristiansand (NO) · ~650 km",
-      "distanceKm": null,
+      "distanceKm": 649,
       "countryCode": "NO",
       "ort": "Vågsbygd kultursenter, Kirsten Flagstads vei 30, 4621 Kristiansand",
       "veranstalter": "Kom og Dans Kristiansand",
@@ -3565,9 +3565,9 @@
       "website": "https://www.komogdans.no/agder/avdelinger/kristiansand/",
       "anmeldung": "https://event.checkin.no/222621/captain-swing-2027",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 58.125413,
+      "lng": 7.954052,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -3579,7 +3579,7 @@
       "kategorie": "party",
       "region": "graz",
       "regionLabel": "Graz (AT) · ~720 km",
-      "distanceKm": null,
+      "distanceKm": 718,
       "countryCode": "AT",
       "ort": "Tanzschule Conny & Dado, Körösistraße 81, 8010 Graz",
       "veranstalter": "Tanzschule Conny & Dado",
@@ -3595,9 +3595,9 @@
       "website": "https://www.connydado.at/specials-events/events-festivals/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.0707,
+      "lng": 15.4395,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -3724,7 +3724,7 @@
       "kategorie": "party",
       "region": "london",
       "regionLabel": "London (GB) · ~680 km",
-      "distanceKm": null,
+      "distanceKm": 682,
       "countryCode": "GB",
       "ort": "Dragon Hall, 17 Stukeley Street, Holborn, London, WC2B 5LT",
       "veranstalter": "EastonSwing",
@@ -3738,9 +3738,9 @@
       "website": "https://eastonswing.com/west-coast-swing-events/west-coast-swing-parties/",
       "anmeldung": "https://passport.dance/book/passportdancees/hb/special/swingting/20270115",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 51.5072,
+      "lng": -0.1276,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -3811,7 +3811,7 @@
       "kategorie": "party",
       "region": "schaffhausen",
       "regionLabel": "Schaffhausen (CH) · ~525 km",
-      "distanceKm": null,
+      "distanceKm": 527,
       "countryCode": "CH",
       "ort": "Tanzzentrum im Tonwerk, Rheinweg 6, 8200 Schaffhausen",
       "veranstalter": "Tanzzentrum im Tonwerk",
@@ -3827,9 +3827,9 @@
       "website": "https://tanzzentrum-sh.ch/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.691826,
+      "lng": 8.622878,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -3897,7 +3897,7 @@
       "kategorie": "party",
       "region": "rueti",
       "regionLabel": "Rüti (CH) · ~570 km",
-      "distanceKm": null,
+      "distanceKm": 573,
       "countryCode": "CH",
       "ort": "Tanzcenter Rüti ZH, Werkstrasse 2d, 8630 Rüti",
       "veranstalter": "Tanzcenter Rüti ZH / Dancelounge",
@@ -3913,9 +3913,9 @@
       "website": "https://www.tanzcenter.ch/",
       "anmeldung": "",
       "wiederholung": "Jeden 3. Samstag im Monat",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.258666,
+      "lng": 8.850644,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -3927,7 +3927,7 @@
       "kategorie": "party",
       "region": "erding",
       "regionLabel": "Erding · ~480 km",
-      "distanceKm": null,
+      "distanceKm": 477,
       "countryCode": "DE",
       "ort": "Tanz Atelier Erding (Saal 2), Rennweg 59, 85435 Erding",
       "veranstalter": "Tanz Atelier Erding",
@@ -3942,9 +3942,9 @@
       "website": "https://tanzatelier-erding.de/veranstaltungen/eroeffnungsfeier",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 48.311109,
+      "lng": 11.887262,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -3956,7 +3956,7 @@
       "kategorie": "party",
       "region": "erding",
       "regionLabel": "Erding · ~480 km",
-      "distanceKm": null,
+      "distanceKm": 477,
       "countryCode": "DE",
       "ort": "Tanz Atelier Erding (Saal 2), Rennweg 59, 85435 Erding",
       "veranstalter": "Tanz Atelier Erding GmbH",
@@ -3972,9 +3972,9 @@
       "website": "https://tanzatelier-erding.de/veranstaltungen/eroeffnungsfeier/",
       "anmeldung": "https://tanzatelier-erding.de/veranstaltungen/eroeffnungsfeier/",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 48.311109,
+      "lng": 11.887262,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -4185,7 +4185,7 @@
       "kategorie": "party",
       "region": "paris",
       "regionLabel": "Paris (FR) · ~650 km",
-      "distanceKm": null,
+      "distanceKm": 651,
       "countryCode": "FR",
       "ort": "La MAS, 10 rue des Terres au Curé, 75013 Paris",
       "veranstalter": "Connexion Swing",
@@ -4199,9 +4199,9 @@
       "website": "https://www.connexionswing.com/soirees/dates",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 48.8566,
+      "lng": 2.3522,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -4213,7 +4213,7 @@
       "kategorie": "party",
       "region": "basel",
       "regionLabel": "Binningen (CH) · ~560 km",
-      "distanceKm": null,
+      "distanceKm": 557,
       "countryCode": "CH",
       "ort": "tanzbar Binningen, Hauptstrasse 129, 4102 Binningen",
       "veranstalter": "tanzbar Binningen",
@@ -4229,9 +4229,9 @@
       "website": "https://tanzbarbinningen.ch/tanzevents",
       "anmeldung": "",
       "wiederholung": "Jeden 3. Samstag im Monat",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.5596,
+      "lng": 7.5886,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -4330,7 +4330,7 @@
       "kategorie": "party",
       "region": "stuttgart",
       "regionLabel": "Stuttgart · ~400 km",
-      "distanceKm": null,
+      "distanceKm": 402,
       "countryCode": "DE",
       "ort": "Tanzloft Stuttgart, Leuschnerstraße 36, 70176 Stuttgart",
       "veranstalter": "Tanzloft Stuttgart (mit Wiltrud & Jason)",
@@ -4347,9 +4347,9 @@
       "website": "https://tanzloft-stuttgart.de/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 48.776601,
+      "lng": 9.165227,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -4390,7 +4390,7 @@
       "kategorie": "party",
       "region": "helsinki",
       "regionLabel": "Helsinki (FI) · ~1.270 km",
-      "distanceKm": null,
+      "distanceKm": 1272,
       "countryCode": "FI",
       "ort": "Comets Studio 2 (Mall of Tripla, P4 DOWN UNDER), Fredikanterassi 1, 00520 Helsinki",
       "veranstalter": "Rock'n'Swing Dance Club Comets ry",
@@ -4406,9 +4406,9 @@
       "website": "https://comets.fi/en/events/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 60.1699,
+      "lng": 24.9384,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -4507,7 +4507,7 @@
       "kategorie": "party",
       "region": "karlsruhe",
       "regionLabel": "Karlsruhe · ~385 km",
-      "distanceKm": null,
+      "distanceKm": 388,
       "countryCode": "DE",
       "ort": "Tanzloft Karlsruhe, Durmersheimer Straße 159, 76189 Karlsruhe",
       "veranstalter": "Tanzloft Karlsruhe",
@@ -4522,9 +4522,9 @@
       "website": "https://karlsruhe.tanz-loft.de/events/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 48.994479,
+      "lng": 8.344339,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -4564,7 +4564,7 @@
       "kategorie": "party",
       "region": "muenchen",
       "regionLabel": "München · ~490 km",
-      "distanceKm": null,
+      "distanceKm": 490,
       "countryCode": "DE",
       "ort": "Hep Cat Club München (1. OG Hinterhof), Tumblingerstraße 34a, 80337 München",
       "veranstalter": "Hep Cat Club",
@@ -4578,9 +4578,9 @@
       "website": "https://hepcatclub.com/taster-muenchen/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 48.1351,
+      "lng": 11.582,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -4677,7 +4677,7 @@
       "kategorie": "party",
       "region": "helsinki",
       "regionLabel": "Helsinki (FI) · ~1.270 km",
-      "distanceKm": null,
+      "distanceKm": 1275,
       "countryCode": "FI",
       "ort": "Avec Dance Club, Sturenkatu 27, 00510 Helsinki",
       "veranstalter": "Avec Dance Club",
@@ -4693,9 +4693,9 @@
       "website": "https://avecdanceclub.com/parties/",
       "anmeldung": "https://clients.mindbodyonline.com/classic/ws?studioid=448973&stype=-109&sTG=41&sVT=84&sLevel=5&sTrn=100000004&sView=day&sLoc=0&date=2027-01-17",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 60.193799,
+      "lng": 24.95598,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -5055,7 +5055,7 @@
       "kategorie": "party",
       "region": "graz",
       "regionLabel": "Graz (AT) · ~720 km",
-      "distanceKm": null,
+      "distanceKm": 718,
       "countryCode": "AT",
       "ort": "Tanzschule Conny & Dado, Körösistraße 81, 8010 Graz",
       "veranstalter": "Tanzschule Conny & Dado",
@@ -5071,9 +5071,9 @@
       "website": "https://www.connydado.at/specials-events/events-festivals/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.0707,
+      "lng": 15.4395,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -5143,7 +5143,7 @@
       "kategorie": "party",
       "region": "genf",
       "regionLabel": "Thônex / Genf (CH) · ~735 km",
-      "distanceKm": null,
+      "distanceKm": 734,
       "countryCode": "CH",
       "ort": "BeYou Dance Studio (Centre Sportif Sous-Moulin), Route de Sous-Moulin 39, 1226 Thônex",
       "veranstalter": "BeYou Dance Studio Genève",
@@ -5159,9 +5159,9 @@
       "website": "https://beyoudancestudio.ch/soirees/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 46.2044,
+      "lng": 6.1432,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -5202,7 +5202,7 @@
       "kategorie": "party",
       "region": "stockholm",
       "regionLabel": "Stockholm (SE) · ~930 km",
-      "distanceKm": null,
+      "distanceKm": 928,
       "countryCode": "SE",
       "ort": "Epic Studios, Rökerigatan 21, 121 62 Johanneshov, Stockholm",
       "veranstalter": "Wanna Dance",
@@ -5219,9 +5219,9 @@
       "website": "https://wanna.dance/socialdans/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 59.291222,
+      "lng": 18.082021,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -5262,7 +5262,7 @@
       "kategorie": "party",
       "region": "basel",
       "regionLabel": "Rheinfelden (CH) · ~555 km",
-      "distanceKm": null,
+      "distanceKm": 557,
       "countryCode": "CH",
       "ort": "AUREA - Kultur- und Eventlocation, Baslerstrasse 15, 4310 Rheinfelden",
       "veranstalter": "AUREA Events",
@@ -5278,9 +5278,9 @@
       "website": "https://www.aurea-events.ch/",
       "anmeldung": "https://eventfrog.ch/de/p/partys/ball-gala/west-coast-swing-party-im-aurea-mit-dj-toni-messer-rheinfelden-7531732237399679904.html",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.5596,
+      "lng": 7.5886,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -5348,7 +5348,7 @@
       "kategorie": "party",
       "region": "lyon",
       "regionLabel": "Lyon (FR) · ~815 km",
-      "distanceKm": null,
+      "distanceKm": 817,
       "countryCode": "FR",
       "ort": "Evi'dance, 5 allée Barthélémy Thimonnier, 69970 Chaponnay",
       "veranstalter": "Evi'dance",
@@ -5363,9 +5363,9 @@
       "website": "https://swinglyon.fr/en/ecoles/evidance/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 45.764,
+      "lng": 4.8357,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -5404,7 +5404,7 @@
       "kategorie": "party",
       "region": "duesseldorf",
       "regionLabel": "Düsseldorf · ~240 km",
-      "distanceKm": null,
+      "distanceKm": 239,
       "countryCode": "DE",
       "ort": "Tanzschule Dresen (Saal 1), Duisburger Straße 93–95, 40479 Düsseldorf",
       "veranstalter": "Tanzschule Dresen",
@@ -5419,9 +5419,9 @@
       "website": "https://tanzschuledresen.de/partykalender",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 51.233197,
+      "lng": 6.784582,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -5433,7 +5433,7 @@
       "kategorie": "party",
       "region": "genf",
       "regionLabel": "Thônex / Genf (CH) · ~735 km",
-      "distanceKm": null,
+      "distanceKm": 734,
       "countryCode": "CH",
       "ort": "BeYou Dance Studio (Centre Sportif Sous-Moulin), Route de Sous-Moulin 39, 1226 Thônex",
       "veranstalter": "BeYou Dance Studio Genève",
@@ -5449,9 +5449,9 @@
       "website": "https://beyoudancestudio.ch/soirees/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 46.2044,
+      "lng": 6.1432,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -5576,7 +5576,7 @@
       "kategorie": "party",
       "region": "stuttgart",
       "regionLabel": "Stuttgart · ~400 km",
-      "distanceKm": null,
+      "distanceKm": 402,
       "countryCode": "DE",
       "ort": "Tanzloft Stuttgart, Leuschnerstraße 36, 70176 Stuttgart",
       "veranstalter": "Tanzloft Stuttgart (mit Wiltrud & Jason)",
@@ -5593,9 +5593,9 @@
       "website": "https://tanzloft-stuttgart.de/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 48.776601,
+      "lng": 9.165227,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -5635,7 +5635,7 @@
       "kategorie": "party",
       "region": "bern",
       "regionLabel": "Bern (CH) · ~625 km",
-      "distanceKm": null,
+      "distanceKm": 625,
       "countryCode": "CH",
       "ort": "Region Bern (Location 1 Monat vorab auf westienomads.ch)",
       "veranstalter": "Westie Nomad Night",
@@ -5649,9 +5649,9 @@
       "website": "https://westienomads.ch/",
       "anmeldung": "https://westienomads.ch/",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 46.948,
+      "lng": 7.4474,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -5779,7 +5779,7 @@
       "kategorie": "party",
       "region": "umea",
       "regionLabel": "Umeå (SE) · ~1.410 km",
-      "distanceKm": null,
+      "distanceKm": 1411,
       "countryCode": "SE",
       "ort": "Umeå Folkets Hus, Vasaplan, Skolgatan 59, 903 29 Umeå",
       "veranstalter": "West Coast Swing Umeå",
@@ -5796,9 +5796,9 @@
       "website": "https://www.wcsumea.se/",
       "anmeldung": "https://www.wcsumea.se/kurser/",
       "wiederholung": "Dienstags",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 63.8258,
+      "lng": 20.263,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -5810,7 +5810,7 @@
       "kategorie": "party",
       "region": "umea",
       "regionLabel": "Umeå (SE) · ~1.411 km",
-      "distanceKm": null,
+      "distanceKm": 1411,
       "countryCode": "SE",
       "ort": "Umeå Folkets Hus (Vasaplan), Skolgatan 59, 903 29 Umeå",
       "veranstalter": "West Coast Swing Umeå",
@@ -5826,9 +5826,9 @@
       "website": "https://www.wcsumea.se/",
       "anmeldung": "https://www.wcsumea.se/kurser/",
       "wiederholung": "Dienstags",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 63.8258,
+      "lng": 20.263,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -5869,7 +5869,7 @@
       "kategorie": "party",
       "region": "basingstoke",
       "regionLabel": "Basingstoke (GB) · ~750 km",
-      "distanceKm": null,
+      "distanceKm": 753,
       "countryCode": "GB",
       "ort": "Creative Emporium, Festival Place, Basingstoke, RG21 7BE",
       "veranstalter": "Sam's West Coast Swing",
@@ -5884,9 +5884,9 @@
       "website": "https://samswestcoastswing.com/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 51.265284,
+      "lng": -1.0861,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -5898,7 +5898,7 @@
       "kategorie": "party",
       "region": "graz",
       "regionLabel": "Graz (AT) · ~720 km",
-      "distanceKm": null,
+      "distanceKm": 718,
       "countryCode": "AT",
       "ort": "Tanzschule Conny & Dado, Körösistraße 81, 8010 Graz",
       "veranstalter": "Tanzschule Conny & Dado",
@@ -5914,9 +5914,9 @@
       "website": "https://www.connydado.at/specials-events/events-festivals/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.0707,
+      "lng": 15.4395,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -5988,7 +5988,7 @@
       "kategorie": "party",
       "region": "london",
       "regionLabel": "London (GB) · ~680 km",
-      "distanceKm": null,
+      "distanceKm": 682,
       "countryCode": "GB",
       "ort": "Dragon Hall, 17 Stukeley Street, Holborn, London, WC2B 5LT",
       "veranstalter": "EastonSwing",
@@ -6002,9 +6002,9 @@
       "website": "https://eastonswing.com/west-coast-swing-events/west-coast-swing-parties/",
       "anmeldung": "https://passport.dance/book/passportdancees/hb/special/swingting/20270129",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 51.5072,
+      "lng": -0.1276,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -6100,7 +6100,7 @@
       "kategorie": "party",
       "region": "lyon",
       "regionLabel": "Lyon (FR) · ~815 km",
-      "distanceKm": null,
+      "distanceKm": 817,
       "countryCode": "FR",
       "ort": "Evi'dance, 5 allée Barthélémy Thimonnier, 69970 Chaponnay",
       "veranstalter": "Evi'dance",
@@ -6115,9 +6115,9 @@
       "website": "https://swinglyon.fr/en/ecoles/evidance/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 45.764,
+      "lng": 4.8357,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -6330,7 +6330,7 @@
       "kategorie": "party",
       "region": "stockholm",
       "regionLabel": "Stockholm (SE) · ~930 km",
-      "distanceKm": null,
+      "distanceKm": 928,
       "countryCode": "SE",
       "ort": "Epic Studios, Rökerigatan 21, 121 62 Johanneshov, Stockholm",
       "veranstalter": "Wanna Dance",
@@ -6347,9 +6347,9 @@
       "website": "https://wanna.dance/socialdans/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 59.291222,
+      "lng": 18.082021,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -6422,7 +6422,7 @@
       "kategorie": "party",
       "region": "bonn",
       "regionLabel": "Bonn · ~260 km",
-      "distanceKm": null,
+      "distanceKm": 258,
       "countryCode": "DE",
       "ort": "Tanzschule Max7 Altstadt, Maxstraße 7, 53111 Bonn",
       "veranstalter": "Tanzschule Max7 / Patricia & Markus",
@@ -6438,9 +6438,9 @@
       "website": "https://www.max7.de/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 50.7374,
+      "lng": 7.0982,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -6623,7 +6623,7 @@
       "kategorie": "party",
       "region": "karlsruhe",
       "regionLabel": "Karlsruhe · ~385 km",
-      "distanceKm": null,
+      "distanceKm": 388,
       "countryCode": "DE",
       "ort": "Tanzloft Karlsruhe, Durmersheimer Straße 159, 76189 Karlsruhe",
       "veranstalter": "Tanzloft Karlsruhe",
@@ -6638,9 +6638,9 @@
       "website": "https://karlsruhe.tanz-loft.de/events/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 48.994479,
+      "lng": 8.344339,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -6999,7 +6999,7 @@
       "kategorie": "party",
       "region": "graz",
       "regionLabel": "Graz (AT) · ~720 km",
-      "distanceKm": null,
+      "distanceKm": 718,
       "countryCode": "AT",
       "ort": "Tanzschule Conny & Dado, Körösistraße 81, 8010 Graz",
       "veranstalter": "Tanzschule Conny & Dado",
@@ -7015,9 +7015,9 @@
       "website": "https://www.connydado.at/specials-events/events-festivals/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.0707,
+      "lng": 15.4395,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -7029,7 +7029,7 @@
       "kategorie": "party",
       "region": "lyon",
       "regionLabel": "Lyon (FR) · ~815 km",
-      "distanceKm": null,
+      "distanceKm": 817,
       "countryCode": "FR",
       "ort": "Origin Swing, 4 rue des Alouettes, 69800 Saint-Priest",
       "veranstalter": "Origin Swing",
@@ -7044,9 +7044,9 @@
       "website": "https://swinglyon.fr/soirees/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 45.764,
+      "lng": 4.8357,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -7121,7 +7121,7 @@
       "kategorie": "party",
       "region": "aachen",
       "regionLabel": "Aachen · ~310 km",
-      "distanceKm": null,
+      "distanceKm": 307,
       "countryCode": "DE",
       "ort": "Dance Fusion Aachen, Adalbertsteinweg 208, 52066 Aachen",
       "veranstalter": "Dance Fusion Aachen",
@@ -7136,9 +7136,9 @@
       "website": "https://dancefusionaachen.de/events/",
       "anmeldung": "https://dancefusionaachen.de/kursplan/#buchung",
       "wiederholung": "Jeden 1. Freitag im Monat",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 50.772776,
+      "lng": 6.111078,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -7179,7 +7179,7 @@
       "kategorie": "party",
       "region": "jyvaskyla",
       "regionLabel": "Jyväskylä (FI) · ~1.450 km",
-      "distanceKm": null,
+      "distanceKm": 1451,
       "countryCode": "FI",
       "ort": "Rock'n'Swing Dance Club Break ry, Polttolinja 1, 40520 Jyväskylä",
       "veranstalter": "Rock'n'Swing Dance Club Break ry",
@@ -7194,9 +7194,9 @@
       "website": "https://www.break.fi/tapahtumat/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 62.228668,
+      "lng": 25.771314,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -7352,7 +7352,7 @@
       "kategorie": "party",
       "region": "muenchen",
       "regionLabel": "München · ~490 km",
-      "distanceKm": null,
+      "distanceKm": 490,
       "countryCode": "DE",
       "ort": "Kizztalk Dance Academy (Pineapple Tower, 5. OG), Arnulfstraße 195, 80634 München",
       "veranstalter": "Kizztalk Dance Academy",
@@ -7367,9 +7367,9 @@
       "website": "https://www.kizztalk.de/event-details/pineapple-dance-united-4-0",
       "anmeldung": "https://www.kizztalk.de/event-details/pineapple-dance-united-4-0",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 48.1351,
+      "lng": 11.582,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -7410,7 +7410,7 @@
       "kategorie": "party",
       "region": "helsinki",
       "regionLabel": "Helsinki (FI) · ~1.270 km",
-      "distanceKm": null,
+      "distanceKm": 1272,
       "countryCode": "FI",
       "ort": "Comets Studio 2 (Mall of Tripla, P4 DOWN UNDER), Fredikanterassi 1, 00520 Helsinki",
       "veranstalter": "Rock'n'Swing Dance Club Comets ry",
@@ -7426,9 +7426,9 @@
       "website": "https://comets.fi/en/events/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 60.1699,
+      "lng": 24.9384,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -7496,7 +7496,7 @@
       "kategorie": "party",
       "region": "mechelen",
       "regionLabel": "Mechelen (BE) · ~390 km",
-      "distanceKm": null,
+      "distanceKm": 393,
       "countryCode": "BE",
       "ort": "LDC Den Abeel, Jozef Verbertstraat 61, 2800 Mechelen",
       "veranstalter": "12swing vzw",
@@ -7511,9 +7511,9 @@
       "website": "https://www.12swing.be/kalender",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 51.000948,
+      "lng": 4.484556,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -7640,7 +7640,7 @@
       "kategorie": "party",
       "region": "nantes",
       "regionLabel": "Nantes (FR) · ~995 km",
-      "distanceKm": null,
+      "distanceKm": 991,
       "countryCode": "FR",
       "ort": "Le Bal Pop', 91 route de Vannes, 44800 Saint-Herblain",
       "veranstalter": "L.A. WEST",
@@ -7654,9 +7654,9 @@
       "website": "https://www.lebalpop.fr/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.2184,
+      "lng": -1.5536,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -7727,7 +7727,7 @@
       "kategorie": "party",
       "region": "london",
       "regionLabel": "London (GB) · ~680 km",
-      "distanceKm": null,
+      "distanceKm": 682,
       "countryCode": "GB",
       "ort": "Dragon Hall, 17 Stukeley Street, Holborn, London, WC2B 5LT",
       "veranstalter": "EastonSwing",
@@ -7741,9 +7741,9 @@
       "website": "https://eastonswing.com/west-coast-swing-events/west-coast-swing-parties/",
       "anmeldung": "https://passport.dance/book/passportdancees/hb/special/swingting/20270212",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 51.5072,
+      "lng": -0.1276,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -7755,7 +7755,7 @@
       "kategorie": "party",
       "region": "london",
       "regionLabel": "London (GB) · ~680 km",
-      "distanceKm": null,
+      "distanceKm": 682,
       "countryCode": "GB",
       "ort": "Haverstock School, 24 Haverstock Hill, Chalk Farm, London, NW3 2BQ",
       "veranstalter": "EastonSwing",
@@ -7769,9 +7769,9 @@
       "website": "https://eastonswing.com/west-coast-swing-events/west-coast-swing-parties/",
       "anmeldung": "https://passport.dance/book/passportdancees/cf/special/westieparty/20270213",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 51.5072,
+      "lng": -0.1276,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -7783,7 +7783,7 @@
       "kategorie": "party",
       "region": "joure",
       "regionLabel": "Joure (NL) · ~273 km",
-      "distanceKm": null,
+      "distanceKm": 273,
       "countryCode": "NL",
       "ort": "Party- en Zalencentrum 't Haske, Vegelinsweg 20, 8501 BA Joure",
       "veranstalter": "Dansstudio Sicora",
@@ -7800,7 +7800,7 @@
       "wiederholung": "",
       "lat": 52.97479,
       "lng": 5.79714,
-      "coordSource": ""
+      "coordSource": "existing"
     },
     {
       "status": "aktiv",
@@ -8006,7 +8006,7 @@
       "kategorie": "party",
       "region": "london",
       "regionLabel": "London (GB) · ~680 km",
-      "distanceKm": null,
+      "distanceKm": 682,
       "countryCode": "GB",
       "ort": "Haverstock School, 24 Haverstock Hill, Chalk Farm, London, NW3 2BQ",
       "veranstalter": "EastonSwing",
@@ -8020,9 +8020,9 @@
       "website": "https://eastonswing.com/west-coast-swing-events/west-coast-swing-parties/",
       "anmeldung": "https://passport.dance/book/passportdancees/cf/special/supersunday/20270214",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 51.5072,
+      "lng": -0.1276,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -8146,7 +8146,7 @@
       "kategorie": "party",
       "region": "liege",
       "regionLabel": "Lüttich / Liège (BE) · ~345 km",
-      "distanceKm": null,
+      "distanceKm": 343,
       "countryCode": "BE",
       "ort": "Dance4You, Avenue Georges Truffaut 48, 4020 Liège",
       "veranstalter": "Swingside (Yves Reynaert & Céline Gryglewicz)",
@@ -8160,9 +8160,9 @@
       "website": "https://www.swingside.be/cours-stages-pratiques/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 50.650312,
+      "lng": 5.616197,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -8230,7 +8230,7 @@
       "kategorie": "party",
       "region": "nantes",
       "regionLabel": "Nantes (FR) · ~995 km",
-      "distanceKm": null,
+      "distanceKm": 991,
       "countryCode": "FR",
       "ort": "La Fraterne, 2 rue des Grandes Bosses, 44220 Couëron",
       "veranstalter": "Nantes West & La Fraterne",
@@ -8246,9 +8246,9 @@
       "website": "",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.2184,
+      "lng": -1.5536,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -8433,7 +8433,7 @@
       "kategorie": "party",
       "region": "london",
       "regionLabel": "London (GB) · ~680 km",
-      "distanceKm": null,
+      "distanceKm": 682,
       "countryCode": "GB",
       "ort": "Dragon Hall, 17 Stukeley Street, Holborn, London, WC2B 5LT",
       "veranstalter": "EastonSwing",
@@ -8447,9 +8447,9 @@
       "website": "https://eastonswing.com/west-coast-swing-events/west-coast-swing-parties/",
       "anmeldung": "https://passport.dance/book/passportdancees/hb/special/swingting/20270219",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 51.5072,
+      "lng": -0.1276,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -8519,7 +8519,7 @@
       "kategorie": "party",
       "region": "karlsruhe",
       "regionLabel": "Karlsruhe · ~385 km",
-      "distanceKm": null,
+      "distanceKm": 388,
       "countryCode": "DE",
       "ort": "Tanzloft Karlsruhe, Durmersheimer Straße 159, 76189 Karlsruhe",
       "veranstalter": "Tanzloft Karlsruhe",
@@ -8537,9 +8537,9 @@
       "website": "https://karlsruhe.tanz-loft.de/events/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 48.994479,
+      "lng": 8.344339,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -9012,7 +9012,7 @@
       "kategorie": "party",
       "region": "karlsruhe",
       "regionLabel": "Karlsruhe · ~385 km",
-      "distanceKm": null,
+      "distanceKm": 388,
       "countryCode": "DE",
       "ort": "Tanzloft Karlsruhe, Durmersheimer Straße 159, 76189 Karlsruhe",
       "veranstalter": "Tanzloft Karlsruhe",
@@ -9027,9 +9027,9 @@
       "website": "https://karlsruhe.tanz-loft.de/events/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 48.994479,
+      "lng": 8.344339,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -9158,7 +9158,7 @@
       "kategorie": "party",
       "region": "basel",
       "regionLabel": "Rheinfelden (CH) · ~555 km",
-      "distanceKm": null,
+      "distanceKm": 557,
       "countryCode": "CH",
       "ort": "AUREA - Kultur- und Eventlocation, Baslerstrasse 15, 4310 Rheinfelden",
       "veranstalter": "AUREA Events",
@@ -9174,9 +9174,9 @@
       "website": "https://www.aurea-events.ch/",
       "anmeldung": "https://eventfrog.ch/de/p/partys/ball-gala/west-coast-swing-party-im-aurea-mit-dj-nic-rheinfelden-7537088161526113842.html",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.5596,
+      "lng": 7.5886,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -9217,7 +9217,7 @@
       "kategorie": "party",
       "region": "freiburg",
       "regionLabel": "Freiburg · ~505 km",
-      "distanceKm": null,
+      "distanceKm": 505,
       "countryCode": "DE",
       "ort": "Ballhaus Freiburg, Leo-Wohleb-Straße 1, 79098 Freiburg im Breisgau",
       "veranstalter": "Gutmann Events GmbH & Co. KG",
@@ -9232,9 +9232,9 @@
       "website": "https://www.tanzschule-gutmann.de/events/kings-queens-202/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.999,
+      "lng": 7.8421,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -9389,7 +9389,7 @@
       "kategorie": "party",
       "region": "bonn",
       "regionLabel": "Bonn · ~260 km",
-      "distanceKm": null,
+      "distanceKm": 258,
       "countryCode": "DE",
       "ort": "Tanzschule Max7 Altstadt, Maxstraße 7, 53111 Bonn",
       "veranstalter": "Tanzschule Max7 / Patricia & Markus",
@@ -9405,9 +9405,9 @@
       "website": "https://www.max7.de/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 50.7374,
+      "lng": 7.0982,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -9678,7 +9678,7 @@
       "kategorie": "party",
       "region": "london",
       "regionLabel": "London (GB) · ~680 km",
-      "distanceKm": null,
+      "distanceKm": 682,
       "countryCode": "GB",
       "ort": "Dragon Hall, 17 Stukeley Street, Holborn, London, WC2B 5LT",
       "veranstalter": "EastonSwing",
@@ -9692,9 +9692,9 @@
       "website": "https://eastonswing.com/west-coast-swing-events/west-coast-swing-parties/",
       "anmeldung": "https://passport.dance/book/passportdancees/hb/special/swingting/20270305",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 51.5072,
+      "lng": -0.1276,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -9735,7 +9735,7 @@
       "kategorie": "party",
       "region": "jyvaskyla",
       "regionLabel": "Jyväskylä (FI) · ~1.450 km",
-      "distanceKm": null,
+      "distanceKm": 1451,
       "countryCode": "FI",
       "ort": "Rock'n'Swing Dance Club Break ry, Polttolinja 1, 40520 Jyväskylä",
       "veranstalter": "Rock'n'Swing Dance Club Break ry",
@@ -9750,9 +9750,9 @@
       "website": "https://www.break.fi/tapahtumat/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 62.228668,
+      "lng": 25.771314,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -9764,7 +9764,7 @@
       "kategorie": "party",
       "region": "kreuzlingen",
       "regionLabel": "Kreuzlingen (CH) · ~525 km",
-      "distanceKm": null,
+      "distanceKm": 527,
       "countryCode": "CH",
       "ort": "Tanzschule Robinson, Bachstrasse 10, 8280 Kreuzlingen",
       "veranstalter": "Tanzschule Robinson / WCS Bodensee",
@@ -9779,9 +9779,9 @@
       "website": "https://www.tanzschulerobinson.ch/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.645946,
+      "lng": 9.16986,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -9852,7 +9852,7 @@
       "kategorie": "party",
       "region": "lyon",
       "regionLabel": "Lyon (FR) · ~815 km",
-      "distanceKm": null,
+      "distanceKm": 817,
       "countryCode": "FR",
       "ort": "Evi'dance, 5 allée Barthélémy Thimonnier, 69970 Chaponnay",
       "veranstalter": "Evi'dance",
@@ -9867,9 +9867,9 @@
       "website": "https://swinglyon.fr/en/ecoles/evidance/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 45.764,
+      "lng": 4.8357,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -9909,7 +9909,7 @@
       "kategorie": "party",
       "region": "muenchen",
       "regionLabel": "München · ~490 km",
-      "distanceKm": null,
+      "distanceKm": 490,
       "countryCode": "DE",
       "ort": "Kizztalk Dance Academy (Pineapple Tower, 5. OG), Arnulfstraße 195, 80634 München",
       "veranstalter": "Kizztalk Dance Academy",
@@ -9925,9 +9925,9 @@
       "website": "https://www.kizztalk.de/event-details/pineapple-dance-united-5-0",
       "anmeldung": "https://www.kizztalk.de/event-details/pineapple-dance-united-5-0",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 48.1351,
+      "lng": 11.582,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -9939,7 +9939,7 @@
       "kategorie": "party",
       "region": "liege",
       "regionLabel": "Lüttich / Liège (BE) · ~345 km",
-      "distanceKm": null,
+      "distanceKm": 343,
       "countryCode": "BE",
       "ort": "Dance4You, Avenue Georges Truffaut 48, 4020 Liège",
       "veranstalter": "Swingside (Yves Reynaert & Céline Gryglewicz)",
@@ -9953,9 +9953,9 @@
       "website": "https://www.swingside.be/cours-stages-pratiques/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 50.650312,
+      "lng": 5.616197,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -10050,7 +10050,7 @@
       "kategorie": "party",
       "region": "london",
       "regionLabel": "London (GB) · ~680 km",
-      "distanceKm": null,
+      "distanceKm": 682,
       "countryCode": "GB",
       "ort": "Haverstock School, 24 Haverstock Hill, Chalk Farm, London, NW3 2BQ",
       "veranstalter": "EastonSwing",
@@ -10064,9 +10064,9 @@
       "website": "https://eastonswing.com/west-coast-swing-events/west-coast-swing-parties/",
       "anmeldung": "https://passport.dance/book/passportdancees/cf/special/supersunday/20270307",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 51.5072,
+      "lng": -0.1276,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -10251,7 +10251,7 @@
       "kategorie": "party",
       "region": "nantes",
       "regionLabel": "Nantes (FR) · ~995 km",
-      "distanceKm": null,
+      "distanceKm": 991,
       "countryCode": "FR",
       "ort": "Le Bal Pop', 91 route de Vannes, 44800 Saint-Herblain",
       "veranstalter": "L.A. WEST",
@@ -10265,9 +10265,9 @@
       "website": "https://www.lebalpop.fr/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.2184,
+      "lng": -1.5536,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -10479,7 +10479,7 @@
       "kategorie": "party",
       "region": "lyon",
       "regionLabel": "Lyon (FR) · ~815 km",
-      "distanceKm": null,
+      "distanceKm": 817,
       "countryCode": "FR",
       "ort": "Origin Swing, 4 rue des Alouettes, 69800 Saint-Priest",
       "veranstalter": "Origin Swing",
@@ -10494,9 +10494,9 @@
       "website": "https://swinglyon.fr/soirees/origin-swing-2027-03-13/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 45.764,
+      "lng": 4.8357,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -10508,7 +10508,7 @@
       "kategorie": "party",
       "region": "duesseldorf",
       "regionLabel": "Düsseldorf · ~240 km",
-      "distanceKm": null,
+      "distanceKm": 239,
       "countryCode": "DE",
       "ort": "Tanzschule Dresen, Duisburger Straße 93–95, 40479 Düsseldorf",
       "veranstalter": "Tanzschule Dresen",
@@ -10523,9 +10523,9 @@
       "website": "https://tanzschuledresen.de/partykalender",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 51.233197,
+      "lng": 6.784582,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -10917,7 +10917,7 @@
       "kategorie": "party",
       "region": "london",
       "regionLabel": "London (GB) · ~680 km",
-      "distanceKm": null,
+      "distanceKm": 682,
       "countryCode": "GB",
       "ort": "Dragon Hall, 17 Stukeley Street, Holborn, London, WC2B 5LT",
       "veranstalter": "EastonSwing",
@@ -10931,9 +10931,9 @@
       "website": "https://eastonswing.com/west-coast-swing-events/west-coast-swing-parties/",
       "anmeldung": "https://passport.dance/book/passportdancees/hb/special/swingting/20270319",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 51.5072,
+      "lng": -0.1276,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -11205,7 +11205,7 @@
       "kategorie": "party",
       "region": "mechelen",
       "regionLabel": "Mechelen (BE) · ~390 km",
-      "distanceKm": null,
+      "distanceKm": 393,
       "countryCode": "BE",
       "ort": "LDC Den Abeel, Jozef Verbertstraat 61, 2800 Mechelen",
       "veranstalter": "12swing vzw",
@@ -11220,9 +11220,9 @@
       "website": "https://www.12swing.be/kalender/wcs-oefenmatinee-mechelen-270321",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 51.000948,
+      "lng": 4.484556,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -11292,7 +11292,7 @@
       "kategorie": "party",
       "region": "nantes",
       "regionLabel": "Nantes (FR) · ~995 km",
-      "distanceKm": null,
+      "distanceKm": 991,
       "countryCode": "FR",
       "ort": "La Fraterne, 2 rue des Grandes Bosses, 44220 Couëron",
       "veranstalter": "Nantes West & La Fraterne",
@@ -11308,9 +11308,9 @@
       "website": "",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.2184,
+      "lng": -1.5536,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -11406,7 +11406,7 @@
       "kategorie": "party",
       "region": "basel",
       "regionLabel": "Rheinfelden (CH) · ~555 km",
-      "distanceKm": null,
+      "distanceKm": 557,
       "countryCode": "CH",
       "ort": "AUREA - Kultur- und Eventlocation, Baslerstrasse 15, 4310 Rheinfelden",
       "veranstalter": "AUREA Events",
@@ -11422,9 +11422,9 @@
       "website": "https://www.aurea-events.ch/",
       "anmeldung": "https://eventfrog.ch/de/p/partys/ball-gala/west-coast-swing-party-im-aurea-mit-dj-toni-messer-rheinfelden-7537090047843033615.html",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.5596,
+      "lng": 7.5886,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -11608,7 +11608,7 @@
       "kategorie": "party",
       "region": "london",
       "regionLabel": "London (GB) · ~680 km",
-      "distanceKm": null,
+      "distanceKm": 682,
       "countryCode": "GB",
       "ort": "Dragon Hall, 17 Stukeley Street, Holborn, London, WC2B 5LT",
       "veranstalter": "EastonSwing",
@@ -11622,9 +11622,9 @@
       "website": "https://eastonswing.com/west-coast-swing-events/west-coast-swing-parties/",
       "anmeldung": "https://passport.dance/book/passportdancees/hb/special/swingting/20270402",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 51.5072,
+      "lng": -0.1276,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -11696,7 +11696,7 @@
       "kategorie": "party",
       "region": "koeln",
       "regionLabel": "Köln · ~250 km",
-      "distanceKm": null,
+      "distanceKm": 249,
       "countryCode": "DE",
       "ort": "Tor 28, Machabäerstraße 28, 50668 Köln",
       "veranstalter": "Cologne Swing Connection",
@@ -11712,9 +11712,9 @@
       "website": "https://cologneswingconnection.de/socials-and-events/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 50.946253,
+      "lng": 6.958146,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -11726,7 +11726,7 @@
       "kategorie": "party",
       "region": "lyon",
       "regionLabel": "Lyon (FR) · ~815 km",
-      "distanceKm": null,
+      "distanceKm": 817,
       "countryCode": "FR",
       "ort": "Evi'dance, 5 allée Barthélémy Thimonnier, 69970 Chaponnay",
       "veranstalter": "Evi'dance",
@@ -11741,9 +11741,9 @@
       "website": "https://swinglyon.fr/en/ecoles/evidance/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 45.764,
+      "lng": 4.8357,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -11755,7 +11755,7 @@
       "kategorie": "party",
       "region": "stavanger",
       "regionLabel": "Stavanger (NO) · ~775 km",
-      "distanceKm": null,
+      "distanceKm": 774,
       "countryCode": "NO",
       "ort": "Siddis stova, Rektor Oldens gate 17, 4020 Stavanger",
       "veranstalter": "Kom og Dans Stavanger",
@@ -11771,9 +11771,9 @@
       "website": "https://www.komogdans.no/rogaland/west-coast-swing-stavanger/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 58.955454,
+      "lng": 5.694131,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -11813,7 +11813,7 @@
       "kategorie": "workshop",
       "region": "trier",
       "regionLabel": "Trier · ~365 km",
-      "distanceKm": null,
+      "distanceKm": 360,
       "countryCode": "DE",
       "ort": "Tanzloft Trier (Tanzschule Zentz), Castelforte-Straße 2, 54292 Trier",
       "veranstalter": "Tanzschule Zentz / Tanzloft Trier",
@@ -11829,8 +11829,8 @@
       "website": "https://www.tanzloft-trier.de/events/partys/tanz-tage-trier",
       "anmeldung": "https://danceapp.net/events/180/register",
       "wiederholung": "",
-      "lat": 49.7717356,
-      "lng": 6.6587793,
+      "lat": 49.771736,
+      "lng": 6.658779,
       "coordSource": "sheet"
     },
     {
@@ -11843,7 +11843,7 @@
       "kategorie": "party",
       "region": "bonn",
       "regionLabel": "Bonn · ~260 km",
-      "distanceKm": null,
+      "distanceKm": 258,
       "countryCode": "DE",
       "ort": "Tanzschule Max7 Zentrum, Oxfordstraße 6, 53111 Bonn",
       "veranstalter": "Tanzschule Max7 / Patricia",
@@ -11859,9 +11859,9 @@
       "website": "https://www.max7.de/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 50.7374,
+      "lng": 7.0982,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -12017,7 +12017,7 @@
       "kategorie": "party",
       "region": "jyvaskyla",
       "regionLabel": "Jyväskylä (FI) · ~1.450 km",
-      "distanceKm": null,
+      "distanceKm": 1451,
       "countryCode": "FI",
       "ort": "Rock'n'Swing Dance Club Break ry, Polttolinja 1, 40520 Jyväskylä",
       "veranstalter": "Rock'n'Swing Dance Club Break ry",
@@ -12032,9 +12032,9 @@
       "website": "https://www.break.fi/tapahtumat/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 62.228668,
+      "lng": 25.771314,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -12301,7 +12301,7 @@
       "kategorie": "party",
       "region": "london",
       "regionLabel": "London (GB) · ~680 km",
-      "distanceKm": null,
+      "distanceKm": 682,
       "countryCode": "GB",
       "ort": "Dragon Hall, 17 Stukeley Street, Holborn, London, WC2B 5LT",
       "veranstalter": "EastonSwing",
@@ -12315,9 +12315,9 @@
       "website": "https://eastonswing.com/west-coast-swing-events/west-coast-swing-parties/",
       "anmeldung": "https://passport.dance/book/passportdancees/hb/special/swingting/20270416",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 51.5072,
+      "lng": -0.1276,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -12418,7 +12418,7 @@
       "kategorie": "party",
       "region": "koeln",
       "regionLabel": "Köln · ~250 km",
-      "distanceKm": null,
+      "distanceKm": 249,
       "countryCode": "DE",
       "ort": "Tor 28, Machabäerstraße 28, 50668 Köln",
       "veranstalter": "Cologne Swing Connection",
@@ -12433,9 +12433,9 @@
       "website": "https://cologneswingconnection.de/socials-and-events/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 50.946253,
+      "lng": 6.958146,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -12643,7 +12643,7 @@
       "kategorie": "party",
       "region": "london",
       "regionLabel": "London (GB) · ~680 km",
-      "distanceKm": null,
+      "distanceKm": 682,
       "countryCode": "GB",
       "ort": "Haverstock School, 24 Haverstock Hill, Chalk Farm, London, NW3 2BQ",
       "veranstalter": "EastonSwing",
@@ -12657,9 +12657,9 @@
       "website": "https://eastonswing.com/west-coast-swing-events/west-coast-swing-parties/",
       "anmeldung": "https://passport.dance/book/passportdancees/cf/special/supersunday/20270418",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 51.5072,
+      "lng": -0.1276,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -12787,7 +12787,7 @@
       "kategorie": "party",
       "region": "liege",
       "regionLabel": "Lüttich / Liège (BE) · ~345 km",
-      "distanceKm": null,
+      "distanceKm": 343,
       "countryCode": "BE",
       "ort": "Dance4You, Avenue Georges Truffaut 48, 4020 Liège",
       "veranstalter": "Swingside (Yves Reynaert & Céline Gryglewicz)",
@@ -12801,9 +12801,9 @@
       "website": "https://www.swingside.be/cours-stages-pratiques/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 50.650312,
+      "lng": 5.616197,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -13071,7 +13071,7 @@
       "kategorie": "party",
       "region": "leuven",
       "regionLabel": "Leuven (BE) · ~385 km",
-      "distanceKm": null,
+      "distanceKm": 386,
       "countryCode": "BE",
       "ort": "Gemeenteraadszaal Heverlee, Waversebaan 66, 3001 Leuven",
       "veranstalter": "12swing vzw",
@@ -13085,9 +13085,9 @@
       "website": "https://www.12swing.be/kalender",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 50.864698,
+      "lng": 4.69329,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -13442,7 +13442,7 @@
       "kategorie": "party",
       "region": "london",
       "regionLabel": "London (GB) · ~680 km",
-      "distanceKm": null,
+      "distanceKm": 682,
       "countryCode": "GB",
       "ort": "Dragon Hall, 17 Stukeley Street, Holborn, London, WC2B 5LT",
       "veranstalter": "EastonSwing",
@@ -13456,9 +13456,9 @@
       "website": "https://eastonswing.com/west-coast-swing-events/west-coast-swing-parties/",
       "anmeldung": "https://passport.dance/book/passportdancees/hb/special/swingting/20270430",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 51.5072,
+      "lng": -0.1276,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -13470,7 +13470,7 @@
       "kategorie": "party",
       "region": "koeln",
       "regionLabel": "Köln · ~250 km",
-      "distanceKm": null,
+      "distanceKm": 249,
       "countryCode": "DE",
       "ort": "Tor 28, Machabäerstraße 28, 50668 Köln",
       "veranstalter": "Cologne Swing Connection",
@@ -13486,9 +13486,9 @@
       "website": "https://cologneswingconnection.de/socials-and-events/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 50.946253,
+      "lng": 6.958146,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -13528,7 +13528,7 @@
       "kategorie": "party",
       "region": "jyvaskyla",
       "regionLabel": "Jyväskylä (FI) · ~1.450 km",
-      "distanceKm": null,
+      "distanceKm": 1451,
       "countryCode": "FI",
       "ort": "Rock'n'Swing Dance Club Break ry, Polttolinja 1, 40520 Jyväskylä",
       "veranstalter": "Rock'n'Swing Dance Club Break ry",
@@ -13543,9 +13543,9 @@
       "website": "https://www.break.fi/tapahtumat/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 62.228668,
+      "lng": 25.771314,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -13731,7 +13731,7 @@
       "kategorie": "party",
       "region": "bordon",
       "regionLabel": "Bordon (GB) · ~740 km",
-      "distanceKm": null,
+      "distanceKm": 742,
       "countryCode": "GB",
       "ort": "Forest Community Centre, Pinehill Road, Bordon, Hampshire, GU35 0BS",
       "veranstalter": "EnerJive",
@@ -13746,9 +13746,9 @@
       "website": "https://www.enerjive.co.uk/events.php#flux",
       "anmeldung": "https://www.enerjive.co.uk/events.php#flux",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 51.107994,
+      "lng": -0.857328,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -13760,7 +13760,7 @@
       "kategorie": "party",
       "region": "regensburg",
       "regionLabel": "Regensburg · ~410 km",
-      "distanceKm": null,
+      "distanceKm": 409,
       "countryCode": "DE",
       "ort": "Tanzschule DANCEIMPERIAL (Saal 4), Dr.-Gessler-Straße 41, 93051 Regensburg",
       "veranstalter": "Tanzschule DANCEIMPERIAL Regensburg",
@@ -13775,9 +13775,9 @@
       "website": "https://www.danceimperial.de/veranstaltungstermine/west-coast-swing-party",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 49.006497,
+      "lng": 12.062607,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -13964,7 +13964,7 @@
       "kategorie": "party",
       "region": "london",
       "regionLabel": "London (GB) · ~680 km",
-      "distanceKm": null,
+      "distanceKm": 682,
       "countryCode": "GB",
       "ort": "Dragon Hall, 17 Stukeley Street, Holborn, London, WC2B 5LT",
       "veranstalter": "EastonSwing",
@@ -13978,9 +13978,9 @@
       "website": "https://eastonswing.com/west-coast-swing-events/west-coast-swing-parties/",
       "anmeldung": "https://passport.dance/book/passportdancees/hb/special/swingting/20270514",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 51.5072,
+      "lng": -0.1276,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -14020,7 +14020,7 @@
       "kategorie": "party",
       "region": "koeln",
       "regionLabel": "Köln · ~250 km",
-      "distanceKm": null,
+      "distanceKm": 249,
       "countryCode": "DE",
       "ort": "Tor 28, Machabäerstraße 28, 50668 Köln",
       "veranstalter": "Cologne Swing Connection",
@@ -14035,9 +14035,9 @@
       "website": "https://cologneswingconnection.de/socials-and-events/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 50.946253,
+      "lng": 6.958146,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -14079,7 +14079,7 @@
       "kategorie": "party",
       "region": "london",
       "regionLabel": "London (GB) · ~680 km",
-      "distanceKm": null,
+      "distanceKm": 682,
       "countryCode": "GB",
       "ort": "Haverstock School, 24 Haverstock Hill, Chalk Farm, London, NW3 2BQ",
       "veranstalter": "EastonSwing",
@@ -14093,9 +14093,9 @@
       "website": "https://eastonswing.com/west-coast-swing-events/west-coast-swing-parties/",
       "anmeldung": "https://passport.dance/book/passportdancees/cf/special/supersunday/20270516",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 51.5072,
+      "lng": -0.1276,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -14429,7 +14429,7 @@
       "kategorie": "party",
       "region": "lyon",
       "regionLabel": "Lyon (FR) · ~815 km",
-      "distanceKm": null,
+      "distanceKm": 817,
       "countryCode": "FR",
       "ort": "Origin Swing, 4 rue des Alouettes, 69800 Saint-Priest",
       "veranstalter": "Origin Swing",
@@ -14444,9 +14444,9 @@
       "website": "https://swinglyon.fr/soirees/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 45.764,
+      "lng": 4.8357,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -14745,7 +14745,7 @@
       "kategorie": "party",
       "region": "london",
       "regionLabel": "London (GB) · ~680 km",
-      "distanceKm": null,
+      "distanceKm": 682,
       "countryCode": "GB",
       "ort": "Dragon Hall, 17 Stukeley Street, Holborn, London, WC2B 5LT",
       "veranstalter": "EastonSwing",
@@ -14759,9 +14759,9 @@
       "website": "https://eastonswing.com/west-coast-swing-events/west-coast-swing-parties/",
       "anmeldung": "https://passport.dance/book/passportdancees/hb/special/swingting/20270528",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 51.5072,
+      "lng": -0.1276,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -14889,7 +14889,7 @@
       "kategorie": "party",
       "region": "mechelen",
       "regionLabel": "Mechelen (BE) · ~390 km",
-      "distanceKm": null,
+      "distanceKm": 393,
       "countryCode": "BE",
       "ort": "LDC Den Abeel, Jozef Verbertstraat 61, 2800 Mechelen",
       "veranstalter": "12swing vzw",
@@ -14904,9 +14904,9 @@
       "website": "https://www.12swing.be/kalender",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 51.000948,
+      "lng": 4.484556,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -14948,7 +14948,7 @@
       "kategorie": "party",
       "region": "liege",
       "regionLabel": "Lüttich / Liège (BE) · ~345 km",
-      "distanceKm": null,
+      "distanceKm": 343,
       "countryCode": "BE",
       "ort": "Dance4You, Avenue Georges Truffaut 48, 4020 Liège",
       "veranstalter": "Swingside (Yves Reynaert & Céline Gryglewicz)",
@@ -14962,9 +14962,9 @@
       "website": "https://www.swingside.be/cours-stages-pratiques/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 50.650312,
+      "lng": 5.616197,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -15119,7 +15119,7 @@
       "kategorie": "party",
       "region": "jyvaskyla",
       "regionLabel": "Jyväskylä (FI) · ~1.450 km",
-      "distanceKm": null,
+      "distanceKm": 1451,
       "countryCode": "FI",
       "ort": "Rock'n'Swing Dance Club Break ry, Polttolinja 1, 40520 Jyväskylä",
       "veranstalter": "Rock'n'Swing Dance Club Break ry",
@@ -15134,9 +15134,9 @@
       "website": "https://www.break.fi/tapahtumat/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 62.228668,
+      "lng": 25.771314,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -15148,7 +15148,7 @@
       "kategorie": "party",
       "region": "bern",
       "regionLabel": "Bern (CH) · ~625 km",
-      "distanceKm": null,
+      "distanceKm": 625,
       "countryCode": "CH",
       "ort": "Region Bern (Location 1 Monat vorab auf westienomads.ch)",
       "veranstalter": "Westie Nomad Night",
@@ -15162,9 +15162,9 @@
       "website": "https://westienomads.ch/",
       "anmeldung": "https://westienomads.ch/",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 46.948,
+      "lng": 7.4474,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -15259,7 +15259,7 @@
       "kategorie": "party",
       "region": "koeln",
       "regionLabel": "Köln · ~250 km",
-      "distanceKm": null,
+      "distanceKm": 249,
       "countryCode": "DE",
       "ort": "Tor 28, Machabäerstraße 28, 50668 Köln",
       "veranstalter": "Cologne Swing Connection",
@@ -15275,9 +15275,9 @@
       "website": "https://cologneswingconnection.de/socials-and-events/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 50.946253,
+      "lng": 6.958146,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -15462,7 +15462,7 @@
       "kategorie": "party",
       "region": "london",
       "regionLabel": "London (GB) · ~680 km",
-      "distanceKm": null,
+      "distanceKm": 682,
       "countryCode": "GB",
       "ort": "Dragon Hall, 17 Stukeley Street, Holborn, London, WC2B 5LT",
       "veranstalter": "EastonSwing",
@@ -15476,9 +15476,9 @@
       "website": "https://eastonswing.com/west-coast-swing-events/west-coast-swing-parties/",
       "anmeldung": "https://passport.dance/book/passportdancees/hb/special/swingting/20270611",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 51.5072,
+      "lng": -0.1276,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -15548,7 +15548,7 @@
       "kategorie": "party",
       "region": "liege",
       "regionLabel": "Lüttich / Liège (BE) · ~345 km",
-      "distanceKm": null,
+      "distanceKm": 343,
       "countryCode": "BE",
       "ort": "Dance4You, Avenue Georges Truffaut 48, 4020 Liège",
       "veranstalter": "Swingside (Yves Reynaert & Céline Gryglewicz)",
@@ -15562,9 +15562,9 @@
       "website": "https://www.swingside.be/cours-stages-pratiques/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 50.650312,
+      "lng": 5.616197,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -15576,7 +15576,7 @@
       "kategorie": "party",
       "region": "regensburg",
       "regionLabel": "Regensburg · ~410 km",
-      "distanceKm": null,
+      "distanceKm": 409,
       "countryCode": "DE",
       "ort": "Tanzschule DANCEIMPERIAL (Saal 4), Dr.-Gessler-Straße 41, 93051 Regensburg",
       "veranstalter": "Tanzschule DANCEIMPERIAL Regensburg",
@@ -15591,9 +15591,9 @@
       "website": "https://www.danceimperial.de/veranstaltungstermine/west-coast-swing-party",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 49.006497,
+      "lng": 12.062607,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -15692,7 +15692,7 @@
       "kategorie": "party",
       "region": "koeln",
       "regionLabel": "Köln · ~250 km",
-      "distanceKm": null,
+      "distanceKm": 249,
       "countryCode": "DE",
       "ort": "Tor 28, Machabäerstraße 28, 50668 Köln",
       "veranstalter": "Cologne Swing Connection",
@@ -15707,9 +15707,9 @@
       "website": "https://cologneswingconnection.de/socials-and-events/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 50.946253,
+      "lng": 6.958146,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -15777,7 +15777,7 @@
       "kategorie": "party",
       "region": "madrid",
       "regionLabel": "Madrid (ES) · ~1680 km",
-      "distanceKm": null,
+      "distanceKm": 1675,
       "countryCode": "ES",
       "ort": "Círculo de Baile, Plaza del Conde del Valle de Súchil 3, Madrid",
       "veranstalter": "Círculo de Baile",
@@ -15791,9 +15791,9 @@
       "website": "https://wcswingmadrid.com/events/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 40.432135,
+      "lng": -3.707264,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -15805,7 +15805,7 @@
       "kategorie": "party",
       "region": "leuven",
       "regionLabel": "Leuven (BE) · ~385 km",
-      "distanceKm": null,
+      "distanceKm": 386,
       "countryCode": "BE",
       "ort": "Gemeenteraadszaal Heverlee, Waversebaan 66, 3001 Leuven",
       "veranstalter": "12swing vzw",
@@ -15819,9 +15819,9 @@
       "website": "https://www.12swing.be/kalender",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 50.864698,
+      "lng": 4.69329,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -15833,7 +15833,7 @@
       "kategorie": "party",
       "region": "london",
       "regionLabel": "London (GB) · ~680 km",
-      "distanceKm": null,
+      "distanceKm": 682,
       "countryCode": "GB",
       "ort": "Haverstock School, 24 Haverstock Hill, Chalk Farm, London, NW3 2BQ",
       "veranstalter": "EastonSwing",
@@ -15847,9 +15847,9 @@
       "website": "https://eastonswing.com/west-coast-swing-events/west-coast-swing-parties/",
       "anmeldung": "https://passport.dance/book/passportdancees/cf/special/supersunday/20270620",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 51.5072,
+      "lng": -0.1276,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -16062,7 +16062,7 @@
       "kategorie": "party",
       "region": "regensburg",
       "regionLabel": "Regensburg · ~410 km",
-      "distanceKm": null,
+      "distanceKm": 409,
       "countryCode": "DE",
       "ort": "Tanzschule DANCEIMPERIAL (Saal 4), Dr.-Gessler-Straße 41, 93051 Regensburg",
       "veranstalter": "Tanzschule DANCEIMPERIAL Regensburg",
@@ -16077,9 +16077,9 @@
       "website": "https://www.danceimperial.de/veranstaltungstermine/west-coast-swing-party",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 49.006497,
+      "lng": 12.062607,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -16205,7 +16205,7 @@
       "kategorie": "festival",
       "region": "ikaalinen",
       "regionLabel": "Ikaalinen (FI) · ~1.315 km",
-      "distanceKm": null,
+      "distanceKm": 1313,
       "countryCode": "FI",
       "ort": "Ikaalinen Spa & Resort, Huvilatie 2, 39500 Ikaalinen (Finnland)",
       "veranstalter": "SaunaSwing (Ekarolas / Rake Salo)",
@@ -16642,7 +16642,7 @@
       "kategorie": "festival",
       "region": "stpetersburg",
       "regionLabel": "St.Petersburg (RU)",
-      "distanceKm": null,
+      "distanceKm": 1517,
       "countryCode": "RU",
       "ort": "Azimut City Hotel, St.Petersburg, St. Petersburg (Russland)",
       "veranstalter": "St. Petersburg WCS Nights",
@@ -16658,7 +16658,7 @@
       "wiederholung": "",
       "lat": 59.93873,
       "lng": 30.31623,
-      "coordSource": ""
+      "coordSource": "existing"
     },
     {
       "status": "aktiv",
@@ -17289,7 +17289,7 @@
       "kategorie": "kurs",
       "region": "garbsen",
       "regionLabel": "Garbsen · ~15 km",
-      "distanceKm": null,
+      "distanceKm": 11,
       "countryCode": "DE",
       "ort": "TanzCentrum Kressler, Havelser Straße 3, 30823 Garbsen",
       "veranstalter": "TanzCentrum Kressler",
@@ -17306,9 +17306,9 @@
       "website": "https://kressler.de/tanzen/paare/west-coast-swing/",
       "anmeldung": "",
       "wiederholung": "Freitags",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 52.425898,
+      "lng": 9.597143,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -18699,7 +18699,7 @@
       "kategorie": "festival",
       "region": "oslo",
       "regionLabel": "Oslo / Gardermoen (NO) · ~875 km",
-      "distanceKm": null,
+      "distanceKm": 841,
       "countryCode": "NO",
       "ort": "Scandic Oslo Airport, Ravinevegen 15, 2060 Gardermoen / Oslo (Norwegen)",
       "veranstalter": "Winter White WCS (ARGO Movement / Ardena Gojani)",
@@ -18715,9 +18715,9 @@
       "website": "https://www.winterwhite.no/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 59.9139,
+      "lng": 10.7522,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -19126,7 +19126,7 @@
       "kategorie": "party",
       "region": "lyon",
       "regionLabel": "Lyon (FR) · ~815 km",
-      "distanceKm": null,
+      "distanceKm": 817,
       "countryCode": "FR",
       "ort": "Lyon West Coast Swing, 14 rue Mère Élisabeth Rivet, 69005 Lyon",
       "veranstalter": "Lyon West Coast Swing",
@@ -19140,9 +19140,9 @@
       "website": "https://swinglyon.fr/en/ecoles/lyon-west-coast-swing/",
       "anmeldung": "",
       "wiederholung": "Freitags",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 45.764,
+      "lng": 4.8357,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -19241,7 +19241,7 @@
       "kategorie": "party",
       "region": "goteborg",
       "regionLabel": "Göteborg (SE) · ~610 km",
-      "distanceKm": null,
+      "distanceKm": 609,
       "countryCode": "SE",
       "ort": "Ivra Järntorget, Norra Allégatan 5, 413 30 Göteborg",
       "veranstalter": "Ivra kurser",
@@ -19256,9 +19256,9 @@
       "website": "https://www.ivrakurser.se/kurser/west-coast-swing/socialdans",
       "anmeldung": "https://www.ivrakurser.se/boka?kurs=west-coast-swing&typ=social",
       "wiederholung": "Dienstags & Donnerstags",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 57.700089,
+      "lng": 11.956752,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -19586,7 +19586,7 @@
       "kategorie": "party",
       "region": "middelrode",
       "regionLabel": "Middelrode (NL) · ~305 km",
-      "distanceKm": null,
+      "distanceKm": 306,
       "countryCode": "NL",
       "ort": "Dorpshuis De Moerkoal, Driezeeg 20, 5258 LE Middelrode",
       "veranstalter": "",
@@ -19602,7 +19602,7 @@
       "wiederholung": "Dienstags",
       "lat": 51.66307,
       "lng": 5.41819,
-      "coordSource": ""
+      "coordSource": "existing"
     },
     {
       "status": "aktiv",
@@ -19614,7 +19614,7 @@
       "kategorie": "party",
       "region": "paris",
       "regionLabel": "Paris (FR) · ~650 km",
-      "distanceKm": null,
+      "distanceKm": 651,
       "countryCode": "FR",
       "ort": "Sensation Dance School, 105 rue de Tolbiac, 75013 Paris",
       "veranstalter": "Sensation Dance School",
@@ -19630,9 +19630,9 @@
       "website": "https://www.sensation-dance-school.fr/",
       "anmeldung": "",
       "wiederholung": "Jeden 3. & 4. Freitag im Monat",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 48.8566,
+      "lng": 2.3522,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -19644,7 +19644,7 @@
       "kategorie": "party",
       "region": "lyon",
       "regionLabel": "Lyon (FR) · ~815 km",
-      "distanceKm": null,
+      "distanceKm": 817,
       "countryCode": "FR",
       "ort": "Studio Perga Danse, 24 rue Léon Blum, 69100 Villeurbanne",
       "veranstalter": "Studio Perga Danse",
@@ -19659,9 +19659,9 @@
       "website": "https://pergadanse.fr/tous-les-mercredis-soirees-west-coast-swing/",
       "anmeldung": "",
       "wiederholung": "Mittwochs",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 45.764,
+      "lng": 4.8357,
+      "coordSource": "city-fallback"
     },
     {
       "status": "aktiv",
@@ -19785,7 +19785,7 @@
       "kategorie": "party",
       "region": "malmo",
       "regionLabel": "Malmö (SE) · ~418 km",
-      "distanceKm": null,
+      "distanceKm": 419,
       "countryCode": "SE",
       "ort": "United Dance Studios (Entré köpcenter, 4. OG), Fredsgatan 12, 212 12 Malmö",
       "veranstalter": "United Dance Studios",
@@ -19801,9 +19801,9 @@
       "website": "https://www.uniteddancestudios.se/salsa-bachata-social",
       "anmeldung": "",
       "wiederholung": "Donnerstags",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 55.607526,
+      "lng": 13.024326,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -20236,7 +20236,7 @@
       "kategorie": "party",
       "region": "reykjavik",
       "regionLabel": "Reykjavík (IS) · ~2.231 km",
-      "distanceKm": null,
+      "distanceKm": 2231,
       "countryCode": "IS",
       "ort": "Tunglið Veislusalur (4. OG), Lækjargata 2, 101 Reykjavík",
       "veranstalter": "Háskóladansinn",
@@ -20251,9 +20251,9 @@
       "website": "https://haskoladansinn.is/vidburdir/",
       "anmeldung": "https://haskoladansinn.is/registration/",
       "wiederholung": "Montags",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 64.147107,
+      "lng": -21.936998,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",

@@ -298,8 +298,8 @@ function DetailCard({
       const computed = window.getComputedStyle(el);
       const parsedLh = Number.parseFloat(computed.lineHeight);
       const lineHeight = Number.isFinite(parsedLh) && parsedLh > 0 ? parsedLh : 20;
-      // 24 px Puffer für optionalen „Mehr anzeigen“-Button inkl. Abstand
-      const availableForDesc = containerHeight - 24;
+      // 30 px Puffer für optionalen „Mehr anzeigen“-Button inkl. Abstand (gap + pt + WebKit-Rundung)
+      const availableForDesc = containerHeight - 30;
       const nextLines = Math.max(minLines, Math.floor(availableForDesc / lineHeight));
       setMaxLines((prev) => (prev === nextLines ? prev : nextLines));
     };
@@ -339,8 +339,31 @@ function DetailCard({
     let cancelled = false;
     const measure = () => {
       if (cancelled) return;
+      const clampedHeight = el.clientHeight;
+      if (clampedHeight <= 0) {
+        setIsDescTruncated(false);
+        return;
+      }
       // +1 px Toleranz verhindert Fehlalarme durch Subpixel-Rundung bei Browser-Zoom / High-DPI
-      setIsDescTruncated(el.clientHeight > 0 && el.scrollHeight > el.clientHeight + 1);
+      if (el.scrollHeight > clampedHeight + 1) {
+        setIsDescTruncated(true);
+        return;
+      }
+      // WebKit/iPadOS-Safari liefert unter `-webkit-line-clamp` teils `scrollHeight === clientHeight`.
+      // Daher synchron ohne Clamp gegenmessen (vor dem nächsten Paint wiederhergestellt).
+      const prevDisplay = el.style.display;
+      const prevOrient = el.style.webkitBoxOrient;
+      const prevClamp = el.style.webkitLineClamp;
+      try {
+        el.style.display = 'block';
+        el.style.webkitBoxOrient = 'initial';
+        el.style.webkitLineClamp = 'unset';
+        setIsDescTruncated(el.scrollHeight > clampedHeight + 1);
+      } finally {
+        el.style.display = prevDisplay;
+        el.style.webkitBoxOrient = prevOrient;
+        el.style.webkitLineClamp = prevClamp;
+      }
     };
 
     measure();

@@ -20,6 +20,9 @@ function esc(value: string): string {
     .replace(/'/g, '&#39;');
 }
 
+/** WSDC-Skill-Level in aufsteigender Reihenfolge (Schreibweise wie in den offiziellen WSDC Registry Event Rules: „All Star“ ohne Bindestrich). */
+export const WSDC_LEVELS = ['Newcomer', 'Novice', 'Intermediate', 'Advanced', 'All Star', 'Champion'] as const;
+
 export const BOARD_INLINE_CSS = `
 ${PIN_ICON_CSS}.badge-board {
   display: inline-flex;
@@ -533,7 +536,8 @@ export function renderBoardSectionHtml(params: {
         </div>
         <div class="board-field" id="bf-level-wrap" hidden>
           <label for="bf-level">${isEn ? 'WSDC level (optional)' : 'WSDC-Level (optional)'}</label>
-          <input id="bf-level" name="level" type="text" maxlength="48" placeholder="Novice / Int." />
+          <input id="bf-level" name="level" type="text" maxlength="48" list="bf-level-options" autocomplete="off" placeholder="${isEn ? 'Select or type…' : 'Auswählen oder eintippen…'}" />
+          <datalist id="bf-level-options">${WSDC_LEVELS.map((l) => `<option value="${l}"></option>`).join('')}</datalist>
         </div>
       </div>
       <div class="board-field">

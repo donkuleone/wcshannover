@@ -78,3 +78,10 @@ describe('boardEmbed', () => {
     expect(BOARD_INLINE_CSS).toContain('.board-field[hidden] { display: none; }');
   });
 });
+
+describe('WSDC-Level-Combobox', () => {
+  it('bietet die Level in fester Reihenfolge an', async () => {
+    const { WSDC_LEVELS } = await import('./boardEmbed.ts');
+    expect([...WSDC_LEVELS]).toEqual(['Newcomer', 'Novice', 'Intermediate', 'Advanced', 'All Star', 'Champion']);
+  });
+});

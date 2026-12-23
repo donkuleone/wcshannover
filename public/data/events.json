@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-23T12:42:49.219Z",
+  "generatedAt": "2026-12-23T19:08:25.356Z",
   "todayIso": "2026-12-23",
   "count": 740,
   "regionalCount": 575,
@@ -3986,7 +3986,7 @@
       "kategorie": "party",
       "region": "milton-keynes",
       "regionLabel": "Milton Keynes (GB) · ~715 km",
-      "distanceKm": null,
+      "distanceKm": 713,
       "countryCode": "GB",
       "ort": "Chrysalis Theatre, Japonica Lane, Milton Keynes, MK15 9JY",
       "veranstalter": "Evolve Swing",
@@ -4000,9 +4000,9 @@
       "website": "https://www.evolveswing.com/workshops-socials",
       "anmeldung": "https://www.evolveswing.com/events/milton-keynes-16th-jan-workshop-evening-social-dance",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 52.057683,
+      "lng": -0.730056,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -4154,7 +4154,7 @@
       "kategorie": "party",
       "region": "linkoping",
       "regionLabel": "Linköping (SE) · ~767 km",
-      "distanceKm": null,
+      "distanceKm": 767,
       "countryCode": "SE",
       "ort": "Dansarna, Sankt Larsgatan 3 (Eingang Järnvägsgatan), 582 24 Linköping",
       "veranstalter": "Dansarna.se",
@@ -4171,9 +4171,9 @@
       "website": "https://dans.se/dansarna/shop/?layout=dansarna_se&lang=sv",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 58.409814,
+      "lng": 15.624525,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -4272,7 +4272,7 @@
       "kategorie": "party",
       "region": "tuebingen",
       "regionLabel": "Tübingen · ~430 km",
-      "distanceKm": null,
+      "distanceKm": 432,
       "countryCode": "DE",
       "ort": "ADTV Tanzschule Olaf S., Europaplatz 5, 72072 Tübingen",
       "veranstalter": "ADTV Tanzschule Olaf S.",
@@ -4287,9 +4287,9 @@
       "website": "https://www.tuetanzt.de/tanzpartys",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 48.516259,
+      "lng": 9.058233,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -4536,7 +4536,7 @@
       "kategorie": "party",
       "region": "barcelona",
       "regionLabel": "Barcelona (ES) · ~1350 km",
-      "distanceKm": null,
+      "distanceKm": 1347,
       "countryCode": "ES",
       "ort": "Swing Maniacs, C/ Roger de Flor 293, Gràcia, Barcelona",
       "veranstalter": "Swing Maniacs",
@@ -4550,9 +4550,9 @@
       "website": "https://www.swingmaniacs.com/ca/mogudes",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 41.404549,
+      "lng": 2.164817,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -4937,7 +4937,7 @@
       "kategorie": "party",
       "region": "luxemburg",
       "regionLabel": "Luxemburg (LU) · ~395 km",
-      "distanceKm": null,
+      "distanceKm": 408,
       "countryCode": "LU",
       "ort": "Youth Hostel Luxembourg City, 2 Rue du Fort Olisy, L-2261 Luxembourg",
       "veranstalter": "West Coast Swing Luxembourg a.s.b.l. (WCSLux)",
@@ -4952,9 +4952,9 @@
       "website": "https://www.wcslux.com/calendar",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 48.794615,
+      "lng": 8.486307,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -4966,7 +4966,7 @@
       "kategorie": "party",
       "region": "linz",
       "regionLabel": "Linz (AT) · ~555 km",
-      "distanceKm": null,
+      "distanceKm": 558,
       "countryCode": "AT",
       "ort": "last by Schachermayer, Lastenstraße 42, 4020 Linz",
       "veranstalter": "West Coast Swing Linz (WestWind) / last by Schachermayer",
@@ -4981,9 +4981,9 @@
       "website": "https://westwind.dance/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 48.289794,
+      "lng": 14.305461,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -5113,7 +5113,7 @@
       "kategorie": "party",
       "region": "winterthur",
       "regionLabel": "Winterthur (CH) · ~545 km",
-      "distanceKm": null,
+      "distanceKm": 546,
       "countryCode": "CH",
       "ort": "Giesserei, Ida-Sträuli-Strasse 65, 8404 Winterthur",
       "veranstalter": "West Coast Swing Winterthur",
@@ -5129,9 +5129,9 @@
       "website": "https://www.westcoastswing-winterthur.ch/partys",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.504009,
+      "lng": 8.766331,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -5720,7 +5720,7 @@
       "kategorie": "party",
       "region": "valkenburg",
       "regionLabel": "Valkenburg (NL) · ~315 km",
-      "distanceKm": null,
+      "distanceKm": 317,
       "countryCode": "NL",
       "ort": "Kloosterkerk Valkenburg, Oosterweg 1, Valkenburg",
       "veranstalter": "Shiva-Shakti Dance",
@@ -5735,9 +5735,9 @@
       "website": "https://hipsy.nl/event/246237-west-coast-swing-weekend-course-beginners-social-dance",
       "anmeldung": "https://hipsy.nl/event/246237-west-coast-swing-weekend-course-beginners-social-dance",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 50.865722,
+      "lng": 5.835948,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -5928,7 +5928,7 @@
       "kategorie": "party",
       "region": "esslingen",
       "regionLabel": "Esslingen am Neckar · ~405 km",
-      "distanceKm": null,
+      "distanceKm": 406,
       "countryCode": "DE",
       "ort": "TANZ ES, Blumenstraße 15, 73728 Esslingen am Neckar",
       "veranstalter": "TANZ ES Esslingen",
@@ -5944,9 +5944,9 @@
       "website": "https://www.tanzes.com/friday-dance-nights",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 48.736422,
+      "lng": 9.315286,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -5958,7 +5958,7 @@
       "kategorie": "party",
       "region": "linkoping",
       "regionLabel": "Linköping (SE) · ~767 km",
-      "distanceKm": null,
+      "distanceKm": 767,
       "countryCode": "SE",
       "ort": "Dansarna, Sankt Larsgatan 3 (Eingang Järnvägsgatan), 582 24 Linköping",
       "veranstalter": "Dansarna.se",
@@ -5974,9 +5974,9 @@
       "website": "https://dans.se/dansarna/shop/?layout=dansarna_se&lang=sv",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 58.409814,
+      "lng": 15.624525,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -6129,7 +6129,7 @@
       "kategorie": "party",
       "region": "oxford",
       "regionLabel": "Oxford (GB) · ~750 km",
-      "distanceKm": null,
+      "distanceKm": 757,
       "countryCode": "GB",
       "ort": "Collinwood Road URC Church, Collinwood Rd, Headington, Oxford, OX3 8HW",
       "veranstalter": "EastonSwing",
@@ -6143,9 +6143,9 @@
       "website": "https://eastonswing.com/west-coast-swing-events/west-coast-swing-parties/",
       "anmeldung": "https://passport.dance/book/passportdancees/oxf/special/westieparty/20270130",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 51.751408,
+      "lng": -1.298488,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -6212,7 +6212,7 @@
       "kategorie": "party",
       "region": "strasbourg",
       "regionLabel": "Straßburg (FR) · ~450 km",
-      "distanceKm": null,
+      "distanceKm": 456,
       "countryCode": "FR",
       "ort": "Centre Sportif et Culturel, 17 rue du Général de Gaulle, 67640 Fegersheim",
       "veranstalter": "En Bal, et Vous ?",
@@ -6228,9 +6228,9 @@
       "website": "https://www.enbaletvous.fr/evenements-a-venir/soirees",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 48.491043,
+      "lng": 7.682893,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -6242,7 +6242,7 @@
       "kategorie": "party",
       "region": "lausanne",
       "regionLabel": "Renens (CH) · ~690 km",
-      "distanceKm": null,
+      "distanceKm": 687,
       "countryCode": "CH",
       "ort": "Académie Danse Passion, Avenue des Baumettes 11, 1020 Renens",
       "veranstalter": "Académie Danse Passion Renens",
@@ -6258,9 +6258,9 @@
       "website": "https://www.dansepassion.ch/pages/stagesSoirees.asp?showall=1",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 46.544859,
+      "lng": 6.587417,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -6740,7 +6740,7 @@
       "kategorie": "party",
       "region": "leuven",
       "regionLabel": "Leuven (BE) · ~385 km",
-      "distanceKm": null,
+      "distanceKm": 386,
       "countryCode": "BE",
       "ort": "Muvo-lokaal, Heilig-Hartinstituut Heverlee, 3001 Leuven",
       "veranstalter": "12swing vzw",
@@ -6754,9 +6754,9 @@
       "website": "https://www.12swing.be/kalender",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 50.857327,
+      "lng": 4.699575,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -7208,7 +7208,7 @@
       "kategorie": "party",
       "region": "speyer",
       "regionLabel": "Speyer · ~350 km",
-      "distanceKm": null,
+      "distanceKm": 350,
       "countryCode": "DE",
       "ort": "Tanzschule Dance Dreams – Die Tanzeria, Daimlerstraße 8, 67346 Speyer",
       "veranstalter": "Dance Dreams – Die Tanzeria",
@@ -7223,9 +7223,9 @@
       "website": "https://www.tanzschule-speyer.de/veranstaltungen/",
       "anmeldung": "",
       "wiederholung": "Jeden 1. Freitag im Monat",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 49.340124,
+      "lng": 8.424382,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -7697,7 +7697,7 @@
       "kategorie": "party",
       "region": "winterthur",
       "regionLabel": "Winterthur (CH) · ~545 km",
-      "distanceKm": null,
+      "distanceKm": 546,
       "countryCode": "CH",
       "ort": "Giesserei, Ida-Sträuli-Strasse 65, 8404 Winterthur",
       "veranstalter": "West Coast Swing Winterthur",
@@ -7713,9 +7713,9 @@
       "website": "https://www.westcoastswing-winterthur.ch/partys",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.504009,
+      "lng": 8.766331,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -7812,7 +7812,7 @@
       "kategorie": "party",
       "region": "milton-keynes",
       "regionLabel": "Milton Keynes (GB) · ~715 km",
-      "distanceKm": null,
+      "distanceKm": 713,
       "countryCode": "GB",
       "ort": "Chrysalis Theatre, Japonica Lane, Milton Keynes, MK15 9JY",
       "veranstalter": "Evolve Swing",
@@ -7826,9 +7826,9 @@
       "website": "https://www.evolveswing.com/workshops-socials",
       "anmeldung": "https://www.evolveswing.com/events/milton-keynes-13th-february-west-coast-swing-social-dance",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 52.057683,
+      "lng": -0.730056,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -8061,7 +8061,7 @@
       "kategorie": "party",
       "region": "winterthur",
       "regionLabel": "Winterthur (CH) · ~545 km",
-      "distanceKm": null,
+      "distanceKm": 547,
       "countryCode": "CH",
       "ort": "Archbar (Tanzraum 1. OG), Archstrasse 2, 8400 Winterthur",
       "veranstalter": "West Coast Swing Winterthur",
@@ -8076,9 +8076,9 @@
       "website": "https://www.westcoastswing-winterthur.ch/partys",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.498533,
+      "lng": 8.72352,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -8666,7 +8666,7 @@
       "kategorie": "party",
       "region": "barcelona",
       "regionLabel": "Barcelona (ES) · ~1350 km",
-      "distanceKm": null,
+      "distanceKm": 1347,
       "countryCode": "ES",
       "ort": "Swing Maniacs, C/ Roger de Flor 293, Gràcia, Barcelona",
       "veranstalter": "Swing Maniacs",
@@ -8680,9 +8680,9 @@
       "website": "https://www.swingmaniacs.com/ca/mogudes",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 41.404549,
+      "lng": 2.164817,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -8721,7 +8721,7 @@
       "kategorie": "party",
       "region": "winterthur",
       "regionLabel": "Winterthur (CH) · ~545 km",
-      "distanceKm": null,
+      "distanceKm": 547,
       "countryCode": "CH",
       "ort": "Archbar (Tanzraum 1. OG), Archstrasse 2, 8400 Winterthur",
       "veranstalter": "West Coast Swing Winterthur",
@@ -8737,9 +8737,9 @@
       "website": "https://www.westcoastswing-winterthur.ch/partys",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.498533,
+      "lng": 8.72352,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -8982,7 +8982,7 @@
       "kategorie": "party",
       "region": "esslingen",
       "regionLabel": "Esslingen am Neckar · ~405 km",
-      "distanceKm": null,
+      "distanceKm": 406,
       "countryCode": "DE",
       "ort": "TANZ ES, Blumenstraße 15, 73728 Esslingen am Neckar",
       "veranstalter": "TANZ ES Esslingen",
@@ -8998,9 +8998,9 @@
       "website": "https://www.tanzes.com/friday-dance-nights",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 48.736422,
+      "lng": 9.315286,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -9070,7 +9070,7 @@
       "kategorie": "party",
       "region": "linkoping",
       "regionLabel": "Linköping (SE) · ~767 km",
-      "distanceKm": null,
+      "distanceKm": 767,
       "countryCode": "SE",
       "ort": "Dansarna, Sankt Larsgatan 3 (Eingang Järnvägsgatan), 582 24 Linköping",
       "veranstalter": "Dansarna.se",
@@ -9086,9 +9086,9 @@
       "website": "https://dans.se/dansarna/shop/?layout=dansarna_se&lang=sv",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 58.409814,
+      "lng": 15.624525,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -9246,7 +9246,7 @@
       "kategorie": "party",
       "region": "lausanne",
       "regionLabel": "Renens (CH) · ~690 km",
-      "distanceKm": null,
+      "distanceKm": 687,
       "countryCode": "CH",
       "ort": "Académie Danse Passion, Avenue des Baumettes 11, 1020 Renens",
       "veranstalter": "Académie Danse Passion Renens",
@@ -9262,9 +9262,9 @@
       "website": "https://www.dansepassion.ch/pages/stagesSoirees.asp?showall=1",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 46.544859,
+      "lng": 6.587417,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -9361,7 +9361,7 @@
       "kategorie": "party",
       "region": "worms",
       "regionLabel": "Worms · ~320 km",
-      "distanceKm": null,
+      "distanceKm": 319,
       "countryCode": "DE",
       "ort": "ADTV Tanzschule Schmitt-Seehaus, Steinstraße 4, 67547 Worms",
       "veranstalter": "ADTV Tanzschule Schmitt-Seehaus",
@@ -9375,9 +9375,9 @@
       "website": "https://www.tanzschule-schmitt-seehaus.de/events",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 49.63524,
+      "lng": 8.360045,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -9448,7 +9448,7 @@
       "kategorie": "party",
       "region": "tuebingen",
       "regionLabel": "Tübingen · ~430 km",
-      "distanceKm": null,
+      "distanceKm": 432,
       "countryCode": "DE",
       "ort": "ADTV Tanzschule Olaf S., Europaplatz 5, 72072 Tübingen",
       "veranstalter": "ADTV Tanzschule Olaf S.",
@@ -9463,9 +9463,9 @@
       "website": "https://www.tuetanzt.de/tanzpartys",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 48.516259,
+      "lng": 9.058233,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -9477,7 +9477,7 @@
       "kategorie": "party",
       "region": "waiblingen",
       "regionLabel": "Waiblingen · ~395 km",
-      "distanceKm": null,
+      "distanceKm": 395,
       "countryCode": "DE",
       "ort": "ADTV-Tanzschule fun & dance, Max-Eyth-Straße 12, 71332 Waiblingen",
       "veranstalter": "ADTV-Tanzschule fun & dance (mit Wiltrud & Jason)",
@@ -9493,9 +9493,9 @@
       "website": "https://wcsstuttgart.dance/calendar/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 48.830139,
+      "lng": 9.301399,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -9563,7 +9563,7 @@
       "kategorie": "party",
       "region": "winterthur",
       "regionLabel": "Winterthur (CH) · ~545 km",
-      "distanceKm": null,
+      "distanceKm": 547,
       "countryCode": "CH",
       "ort": "Archbar (Tanzraum 1. OG), Archstrasse 2, 8400 Winterthur",
       "veranstalter": "West Coast Swing Winterthur",
@@ -9578,9 +9578,9 @@
       "website": "https://www.westcoastswing-winterthur.ch/partys",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.498533,
+      "lng": 8.72352,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -9881,7 +9881,7 @@
       "kategorie": "party",
       "region": "oxford",
       "regionLabel": "Oxford (GB) · ~750 km",
-      "distanceKm": null,
+      "distanceKm": 757,
       "countryCode": "GB",
       "ort": "Collinwood Road URC Church, Collinwood Rd, Headington, Oxford, OX3 8HW",
       "veranstalter": "EastonSwing",
@@ -9895,9 +9895,9 @@
       "website": "https://eastonswing.com/west-coast-swing-events/west-coast-swing-parties/",
       "anmeldung": "https://passport.dance/book/passportdancees/oxf/special/westieparty/20270306",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 51.751408,
+      "lng": -1.298488,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -9967,7 +9967,7 @@
       "kategorie": "party",
       "region": "speyer",
       "regionLabel": "Speyer · ~350 km",
-      "distanceKm": null,
+      "distanceKm": 350,
       "countryCode": "DE",
       "ort": "Tanzschule Dance Dreams – Die Tanzeria, Daimlerstraße 8, 67346 Speyer",
       "veranstalter": "Dance Dates / Die Tanzeria",
@@ -9982,9 +9982,9 @@
       "website": "https://www.tanzschule-speyer.de/events/wcs-tanzparty-in-speyer/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 49.340124,
+      "lng": 8.424382,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -10135,7 +10135,7 @@
       "kategorie": "party",
       "region": "winterthur",
       "regionLabel": "Winterthur (CH) · ~545 km",
-      "distanceKm": null,
+      "distanceKm": 547,
       "countryCode": "CH",
       "ort": "Archbar (Tanzraum 1. OG), Archstrasse 2, 8400 Winterthur",
       "veranstalter": "West Coast Swing Winterthur",
@@ -10151,9 +10151,9 @@
       "website": "https://www.westcoastswing-winterthur.ch/partys",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.498533,
+      "lng": 8.72352,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -10279,7 +10279,7 @@
       "kategorie": "party",
       "region": "luxemburg",
       "regionLabel": "Luxemburg (LU) · ~395 km",
-      "distanceKm": null,
+      "distanceKm": 408,
       "countryCode": "LU",
       "ort": "Youth Hostel Luxembourg City, 2 Rue du Fort Olisy, L-2261 Luxembourg",
       "veranstalter": "West Coast Swing Luxembourg a.s.b.l. (WCSLux)",
@@ -10294,9 +10294,9 @@
       "website": "https://www.wcslux.com/calendar",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 48.794615,
+      "lng": 8.486307,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -10537,7 +10537,7 @@
       "kategorie": "party",
       "region": "winterthur",
       "regionLabel": "Winterthur (CH) · ~545 km",
-      "distanceKm": null,
+      "distanceKm": 547,
       "countryCode": "CH",
       "ort": "Sabor Latino, Werkstrasse 16, 8400 Winterthur",
       "veranstalter": "West Coast Swing Winterthur",
@@ -10553,9 +10553,9 @@
       "website": "https://www.westcoastswing-winterthur.ch/partys",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.499253,
+      "lng": 8.745764,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -10685,7 +10685,7 @@
       "kategorie": "party",
       "region": "winterthur",
       "regionLabel": "Winterthur (CH) · ~545 km",
-      "distanceKm": null,
+      "distanceKm": 547,
       "countryCode": "CH",
       "ort": "Archbar (Tanzraum 1. OG), Archstrasse 2, 8400 Winterthur",
       "veranstalter": "West Coast Swing Winterthur",
@@ -10700,9 +10700,9 @@
       "website": "https://www.westcoastswing-winterthur.ch/partys",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.498533,
+      "lng": 8.72352,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -10857,7 +10857,7 @@
       "kategorie": "party",
       "region": "esslingen",
       "regionLabel": "Esslingen am Neckar · ~405 km",
-      "distanceKm": null,
+      "distanceKm": 406,
       "countryCode": "DE",
       "ort": "TANZ ES, Blumenstraße 15, 73728 Esslingen am Neckar",
       "veranstalter": "TANZ ES Esslingen",
@@ -10873,9 +10873,9 @@
       "website": "https://www.tanzes.com/friday-dance-nights",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 48.736422,
+      "lng": 9.315286,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -10887,7 +10887,7 @@
       "kategorie": "party",
       "region": "winterthur",
       "regionLabel": "Winterthur (CH) · ~545 km",
-      "distanceKm": null,
+      "distanceKm": 546,
       "countryCode": "CH",
       "ort": "Giesserei, Ida-Sträuli-Strasse 65, 8404 Winterthur",
       "veranstalter": "West Coast Swing Winterthur",
@@ -10903,9 +10903,9 @@
       "website": "https://www.westcoastswing-winterthur.ch/partys",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.504009,
+      "lng": 8.766331,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -11056,7 +11056,7 @@
       "kategorie": "party",
       "region": "linkoping",
       "regionLabel": "Linköping (SE) · ~767 km",
-      "distanceKm": null,
+      "distanceKm": 767,
       "countryCode": "SE",
       "ort": "Dansarna, Sankt Larsgatan 3 (Eingang Järnvägsgatan), 582 24 Linköping",
       "veranstalter": "Dansarna.se",
@@ -11072,9 +11072,9 @@
       "website": "https://dans.se/dansarna/shop/?layout=dansarna_se&lang=sv",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 58.409814,
+      "lng": 15.624525,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -11086,7 +11086,7 @@
       "kategorie": "party",
       "region": "waiblingen",
       "regionLabel": "Waiblingen · ~395 km",
-      "distanceKm": null,
+      "distanceKm": 395,
       "countryCode": "DE",
       "ort": "ADTV-Tanzschule fun & dance, Max-Eyth-Straße 12, 71332 Waiblingen",
       "veranstalter": "ADTV-Tanzschule fun & dance (mit Wiltrud & Jason)",
@@ -11102,9 +11102,9 @@
       "website": "https://wcsstuttgart.dance/calendar/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 48.830139,
+      "lng": 9.301399,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -11177,7 +11177,7 @@
       "kategorie": "party",
       "region": "barcelona",
       "regionLabel": "Barcelona (ES) · ~1350 km",
-      "distanceKm": null,
+      "distanceKm": 1347,
       "countryCode": "ES",
       "ort": "Swing Maniacs, C/ Roger de Flor 293, Gràcia, Barcelona",
       "veranstalter": "Swing Maniacs",
@@ -11191,9 +11191,9 @@
       "website": "https://www.swingmaniacs.com/ca/mogudes",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 41.404549,
+      "lng": 2.164817,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -11234,7 +11234,7 @@
       "kategorie": "party",
       "region": "winterthur",
       "regionLabel": "Winterthur (CH) · ~545 km",
-      "distanceKm": null,
+      "distanceKm": 547,
       "countryCode": "CH",
       "ort": "Archbar (Tanzraum 1. OG), Archstrasse 2, 8400 Winterthur",
       "veranstalter": "West Coast Swing Winterthur",
@@ -11250,9 +11250,9 @@
       "website": "https://www.westcoastswing-winterthur.ch/partys",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.498533,
+      "lng": 8.72352,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -11495,7 +11495,7 @@
       "kategorie": "party",
       "region": "winterthur",
       "regionLabel": "Winterthur (CH) · ~545 km",
-      "distanceKm": null,
+      "distanceKm": 547,
       "countryCode": "CH",
       "ort": "Archbar (Tanzraum 1. OG), Archstrasse 2, 8400 Winterthur",
       "veranstalter": "West Coast Swing Winterthur",
@@ -11510,9 +11510,9 @@
       "website": "https://www.westcoastswing-winterthur.ch/partys",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.498533,
+      "lng": 8.72352,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -11636,7 +11636,7 @@
       "kategorie": "party",
       "region": "winterthur",
       "regionLabel": "Winterthur (CH) · ~545 km",
-      "distanceKm": null,
+      "distanceKm": 547,
       "countryCode": "CH",
       "ort": "Sabor Latino, Werkstrasse 16, 8400 Winterthur",
       "veranstalter": "West Coast Swing Winterthur",
@@ -11652,9 +11652,9 @@
       "website": "https://www.westcoastswing-winterthur.ch/partys",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.499253,
+      "lng": 8.745764,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -11785,7 +11785,7 @@
       "kategorie": "party",
       "region": "oxford",
       "regionLabel": "Oxford (GB) · ~750 km",
-      "distanceKm": null,
+      "distanceKm": 757,
       "countryCode": "GB",
       "ort": "Collinwood Road URC Church, Collinwood Rd, Headington, Oxford, OX3 8HW",
       "veranstalter": "EastonSwing",
@@ -11799,9 +11799,9 @@
       "website": "https://eastonswing.com/west-coast-swing-events/west-coast-swing-parties/",
       "anmeldung": "https://passport.dance/book/passportdancees/oxf/special/westieparty/20270403",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 51.751408,
+      "lng": -1.298488,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -11900,7 +11900,7 @@
       "kategorie": "party",
       "region": "winterthur",
       "regionLabel": "Winterthur (CH) · ~545 km",
-      "distanceKm": null,
+      "distanceKm": 547,
       "countryCode": "CH",
       "ort": "Archbar (Tanzraum 1. OG), Archstrasse 2, 8400 Winterthur",
       "veranstalter": "West Coast Swing Winterthur",
@@ -11916,9 +11916,9 @@
       "website": "https://www.westcoastswing-winterthur.ch/partys",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.498533,
+      "lng": 8.72352,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -12046,7 +12046,7 @@
       "kategorie": "party",
       "region": "joure",
       "regionLabel": "Joure (NL) · ~273 km",
-      "distanceKm": null,
+      "distanceKm": 273,
       "countryCode": "NL",
       "ort": "Party- en Zalencentrum 't Haske, Vegelinsweg 20, 8501 BA Joure",
       "veranstalter": "Dansstudio Sicora",
@@ -12061,9 +12061,9 @@
       "website": "https://www.sicora.nl/evenementen/dance2delight/dance-2-delight-eng/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 52.974786,
+      "lng": 5.797141,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -12186,7 +12186,7 @@
       "kategorie": "party",
       "region": "winterthur",
       "regionLabel": "Winterthur (CH) · ~545 km",
-      "distanceKm": null,
+      "distanceKm": 547,
       "countryCode": "CH",
       "ort": "Archbar (Tanzraum 1. OG), Archstrasse 2, 8400 Winterthur",
       "veranstalter": "West Coast Swing Winterthur",
@@ -12201,9 +12201,9 @@
       "website": "https://www.westcoastswing-winterthur.ch/partys",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.498533,
+      "lng": 8.72352,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -12503,7 +12503,7 @@
       "kategorie": "party",
       "region": "milton-keynes",
       "regionLabel": "Milton Keynes (GB) · ~715 km",
-      "distanceKm": null,
+      "distanceKm": 713,
       "countryCode": "GB",
       "ort": "Chrysalis Theatre, Japonica Lane, Milton Keynes, MK15 9JY",
       "veranstalter": "Evolve Swing",
@@ -12517,9 +12517,9 @@
       "website": "https://www.evolveswing.com/workshops-socials",
       "anmeldung": "https://www.evolveswing.com/events/milton-keynes-17th-april-west-coast-swing-social-dance",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 52.057683,
+      "lng": -0.730056,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -12701,7 +12701,7 @@
       "kategorie": "party",
       "region": "barcelona",
       "regionLabel": "Barcelona (ES) · ~1350 km",
-      "distanceKm": null,
+      "distanceKm": 1347,
       "countryCode": "ES",
       "ort": "Swing Maniacs, C/ Roger de Flor 293, Gràcia, Barcelona",
       "veranstalter": "Swing Maniacs",
@@ -12715,9 +12715,9 @@
       "website": "https://www.swingmaniacs.com/ca/mogudes",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 41.404549,
+      "lng": 2.164817,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -12729,7 +12729,7 @@
       "kategorie": "party",
       "region": "winterthur",
       "regionLabel": "Winterthur (CH) · ~545 km",
-      "distanceKm": null,
+      "distanceKm": 547,
       "countryCode": "CH",
       "ort": "Archbar (Tanzraum 1. OG), Archstrasse 2, 8400 Winterthur",
       "veranstalter": "West Coast Swing Winterthur",
@@ -12745,9 +12745,9 @@
       "website": "https://www.westcoastswing-winterthur.ch/partys",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.498533,
+      "lng": 8.72352,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -13011,7 +13011,7 @@
       "kategorie": "party",
       "region": "winterthur",
       "regionLabel": "Winterthur (CH) · ~545 km",
-      "distanceKm": null,
+      "distanceKm": 547,
       "countryCode": "CH",
       "ort": "Sabor Latino, Werkstrasse 16, 8400 Winterthur",
       "veranstalter": "West Coast Swing Winterthur",
@@ -13027,9 +13027,9 @@
       "website": "https://www.westcoastswing-winterthur.ch/partys",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.499253,
+      "lng": 8.745764,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -13041,7 +13041,7 @@
       "kategorie": "party",
       "region": "linkoping",
       "regionLabel": "Linköping (SE) · ~767 km",
-      "distanceKm": null,
+      "distanceKm": 767,
       "countryCode": "SE",
       "ort": "Dansarna, Sankt Larsgatan 3 (Eingang Järnvägsgatan), 582 24 Linköping",
       "veranstalter": "Dansarna.se",
@@ -13057,9 +13057,9 @@
       "website": "https://dans.se/dansarna/shop/?layout=dansarna_se&lang=sv",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 58.409814,
+      "lng": 15.624525,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -13127,7 +13127,7 @@
       "kategorie": "party",
       "region": "tuebingen",
       "regionLabel": "Tübingen · ~430 km",
-      "distanceKm": null,
+      "distanceKm": 432,
       "countryCode": "DE",
       "ort": "ADTV Tanzschule Olaf S., Europaplatz 5, 72072 Tübingen",
       "veranstalter": "ADTV Tanzschule Olaf S.",
@@ -13142,9 +13142,9 @@
       "website": "https://www.tuetanzt.de/tanzpartys",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 48.516259,
+      "lng": 9.058233,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -13184,7 +13184,7 @@
       "kategorie": "party",
       "region": "winterthur",
       "regionLabel": "Winterthur (CH) · ~545 km",
-      "distanceKm": null,
+      "distanceKm": 547,
       "countryCode": "CH",
       "ort": "Archbar (Tanzraum 1. OG), Archstrasse 2, 8400 Winterthur",
       "veranstalter": "West Coast Swing Winterthur",
@@ -13199,9 +13199,9 @@
       "website": "https://www.westcoastswing-winterthur.ch/partys",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.498533,
+      "lng": 8.72352,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -13383,7 +13383,7 @@
       "kategorie": "party",
       "region": "luxemburg",
       "regionLabel": "Luxemburg (LU) · ~395 km",
-      "distanceKm": null,
+      "distanceKm": 408,
       "countryCode": "LU",
       "ort": "Youth Hostel Luxembourg City, 2 Rue du Fort Olisy, L-2261 Luxembourg",
       "veranstalter": "West Coast Swing Luxembourg a.s.b.l. (WCSLux)",
@@ -13398,9 +13398,9 @@
       "website": "https://www.wcslux.com/calendar",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 48.794615,
+      "lng": 8.486307,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -13412,7 +13412,7 @@
       "kategorie": "party",
       "region": "esslingen",
       "regionLabel": "Esslingen am Neckar · ~405 km",
-      "distanceKm": null,
+      "distanceKm": 406,
       "countryCode": "DE",
       "ort": "TANZ ES, Blumenstraße 15, 73728 Esslingen am Neckar",
       "veranstalter": "TANZ ES Esslingen",
@@ -13428,9 +13428,9 @@
       "website": "https://www.tanzes.com/friday-dance-nights",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 48.736422,
+      "lng": 9.315286,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -13500,7 +13500,7 @@
       "kategorie": "party",
       "region": "oxford",
       "regionLabel": "Oxford (GB) · ~750 km",
-      "distanceKm": null,
+      "distanceKm": 757,
       "countryCode": "GB",
       "ort": "Collinwood Road URC Church, Collinwood Rd, Headington, Oxford, OX3 8HW",
       "veranstalter": "EastonSwing",
@@ -13514,9 +13514,9 @@
       "website": "https://eastonswing.com/west-coast-swing-events/west-coast-swing-parties/",
       "anmeldung": "https://passport.dance/book/passportdancees/oxf/special/westieparty/20270501",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 51.751408,
+      "lng": -1.298488,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -13584,7 +13584,7 @@
       "kategorie": "party",
       "region": "winterthur",
       "regionLabel": "Winterthur (CH) · ~545 km",
-      "distanceKm": null,
+      "distanceKm": 547,
       "countryCode": "CH",
       "ort": "Archbar (Tanzraum 1. OG), Archstrasse 2, 8400 Winterthur",
       "veranstalter": "West Coast Swing Winterthur",
@@ -13600,9 +13600,9 @@
       "website": "https://www.westcoastswing-winterthur.ch/partys",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.498533,
+      "lng": 8.72352,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -13644,7 +13644,7 @@
       "kategorie": "party",
       "region": "winterthur",
       "regionLabel": "Winterthur (CH) · ~545 km",
-      "distanceKm": null,
+      "distanceKm": 546,
       "countryCode": "CH",
       "ort": "Giesserei, Ida-Sträuli-Strasse 65, 8404 Winterthur",
       "veranstalter": "West Coast Swing Winterthur",
@@ -13660,9 +13660,9 @@
       "website": "https://www.westcoastswing-winterthur.ch/partys",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.504009,
+      "lng": 8.766331,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -13789,7 +13789,7 @@
       "kategorie": "party",
       "region": "winterthur",
       "regionLabel": "Winterthur (CH) · ~545 km",
-      "distanceKm": null,
+      "distanceKm": 547,
       "countryCode": "CH",
       "ort": "Archbar (Tanzraum 1. OG), Archstrasse 2, 8400 Winterthur",
       "veranstalter": "West Coast Swing Winterthur",
@@ -13804,9 +13804,9 @@
       "website": "https://www.westcoastswing-winterthur.ch/partys",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.498533,
+      "lng": 8.72352,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -14049,7 +14049,7 @@
       "kategorie": "party",
       "region": "linkoping",
       "regionLabel": "Linköping (SE) · ~767 km",
-      "distanceKm": null,
+      "distanceKm": 767,
       "countryCode": "SE",
       "ort": "Dansarna, Sankt Larsgatan 3 (Eingang Järnvägsgatan), 582 24 Linköping",
       "veranstalter": "Dansarna.se",
@@ -14065,9 +14065,9 @@
       "website": "https://dans.se/dansarna/shop/?layout=dansarna_se&lang=sv",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 58.409814,
+      "lng": 15.624525,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -14107,7 +14107,7 @@
       "kategorie": "party",
       "region": "winterthur",
       "regionLabel": "Winterthur (CH) · ~545 km",
-      "distanceKm": null,
+      "distanceKm": 547,
       "countryCode": "CH",
       "ort": "Archbar (Tanzraum 1. OG), Archstrasse 2, 8400 Winterthur",
       "veranstalter": "West Coast Swing Winterthur",
@@ -14123,9 +14123,9 @@
       "website": "https://www.westcoastswing-winterthur.ch/partys",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.498533,
+      "lng": 8.72352,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -14545,7 +14545,7 @@
       "kategorie": "party",
       "region": "valkenburg",
       "regionLabel": "Valkenburg (NL) · ~315 km",
-      "distanceKm": null,
+      "distanceKm": 317,
       "countryCode": "NL",
       "ort": "Kloosterkerk Valkenburg, Oosterweg 1, Valkenburg",
       "veranstalter": "Shiva-Shakti Dance",
@@ -14560,9 +14560,9 @@
       "website": "https://hipsy.nl/event/276621-west-coast-swing-weekend-course-beginners-social-dance",
       "anmeldung": "https://hipsy.nl/event/276621-west-coast-swing-weekend-course-beginners-social-dance",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 50.865722,
+      "lng": 5.835948,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -14601,7 +14601,7 @@
       "kategorie": "party",
       "region": "winterthur",
       "regionLabel": "Winterthur (CH) · ~545 km",
-      "distanceKm": null,
+      "distanceKm": 547,
       "countryCode": "CH",
       "ort": "Archbar (Tanzraum 1. OG), Archstrasse 2, 8400 Winterthur",
       "veranstalter": "West Coast Swing Winterthur",
@@ -14616,9 +14616,9 @@
       "website": "https://www.westcoastswing-winterthur.ch/partys",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.498533,
+      "lng": 8.72352,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -14687,7 +14687,7 @@
       "kategorie": "party",
       "region": "esslingen",
       "regionLabel": "Esslingen am Neckar · ~405 km",
-      "distanceKm": null,
+      "distanceKm": 406,
       "countryCode": "DE",
       "ort": "TANZ ES, Blumenstraße 15, 73728 Esslingen am Neckar",
       "veranstalter": "TANZ ES Esslingen",
@@ -14703,9 +14703,9 @@
       "website": "https://www.tanzes.com/friday-dance-nights",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 48.736422,
+      "lng": 9.315286,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -14800,7 +14800,7 @@
       "kategorie": "party",
       "region": "winterthur",
       "regionLabel": "Winterthur (CH) · ~545 km",
-      "distanceKm": null,
+      "distanceKm": 546,
       "countryCode": "CH",
       "ort": "Giesserei, Ida-Sträuli-Strasse 65, 8404 Winterthur",
       "veranstalter": "West Coast Swing Winterthur",
@@ -14816,9 +14816,9 @@
       "website": "https://www.westcoastswing-winterthur.ch/partys",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.504009,
+      "lng": 8.766331,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -14830,7 +14830,7 @@
       "kategorie": "party",
       "region": "lausanne",
       "regionLabel": "Renens (CH) · ~690 km",
-      "distanceKm": null,
+      "distanceKm": 687,
       "countryCode": "CH",
       "ort": "Académie Danse Passion, Avenue des Baumettes 11, 1020 Renens",
       "veranstalter": "Académie Danse Passion Renens",
@@ -14846,9 +14846,9 @@
       "website": "https://www.dansepassion.ch/pages/stagesSoirees.asp?showall=1",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 46.544859,
+      "lng": 6.587417,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -14860,7 +14860,7 @@
       "kategorie": "party",
       "region": "tuebingen",
       "regionLabel": "Tübingen · ~430 km",
-      "distanceKm": null,
+      "distanceKm": 432,
       "countryCode": "DE",
       "ort": "ADTV Tanzschule Olaf S., Europaplatz 5, 72072 Tübingen",
       "veranstalter": "ADTV Tanzschule Olaf S.",
@@ -14875,9 +14875,9 @@
       "website": "https://www.tuetanzt.de/tanzpartys",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 48.516259,
+      "lng": 9.058233,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -14918,7 +14918,7 @@
       "kategorie": "party",
       "region": "winterthur",
       "regionLabel": "Winterthur (CH) · ~545 km",
-      "distanceKm": null,
+      "distanceKm": 547,
       "countryCode": "CH",
       "ort": "Archbar (Tanzraum 1. OG), Archstrasse 2, 8400 Winterthur",
       "veranstalter": "West Coast Swing Winterthur",
@@ -14934,9 +14934,9 @@
       "website": "https://www.westcoastswing-winterthur.ch/partys",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.498533,
+      "lng": 8.72352,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -15090,7 +15090,7 @@
       "kategorie": "party",
       "region": "luxemburg",
       "regionLabel": "Luxemburg (LU) · ~395 km",
-      "distanceKm": null,
+      "distanceKm": 408,
       "countryCode": "LU",
       "ort": "Youth Hostel Luxembourg City, 2 Rue du Fort Olisy, L-2261 Luxembourg",
       "veranstalter": "West Coast Swing Luxembourg a.s.b.l. (WCSLux)",
@@ -15105,9 +15105,9 @@
       "website": "https://www.wcslux.com/calendar",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 48.794615,
+      "lng": 8.486307,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -15204,7 +15204,7 @@
       "kategorie": "party",
       "region": "oxford",
       "regionLabel": "Oxford (GB) · ~750 km",
-      "distanceKm": null,
+      "distanceKm": 757,
       "countryCode": "GB",
       "ort": "Collinwood Road URC Church, Collinwood Rd, Headington, Oxford, OX3 8HW",
       "veranstalter": "EastonSwing",
@@ -15218,9 +15218,9 @@
       "website": "https://eastonswing.com/west-coast-swing-events/west-coast-swing-parties/",
       "anmeldung": "https://passport.dance/book/passportdancees/oxf/special/westieparty/20270605",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 51.751408,
+      "lng": -1.298488,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -15518,7 +15518,7 @@
       "kategorie": "party",
       "region": "winterthur",
       "regionLabel": "Winterthur (CH) · ~545 km",
-      "distanceKm": null,
+      "distanceKm": 546,
       "countryCode": "CH",
       "ort": "Giesserei, Ida-Sträuli-Strasse 65, 8404 Winterthur",
       "veranstalter": "West Coast Swing Winterthur",
@@ -15534,9 +15534,9 @@
       "website": "https://www.westcoastswing-winterthur.ch/partys",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.504009,
+      "lng": 8.766331,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -15948,7 +15948,7 @@
       "kategorie": "party",
       "region": "esslingen",
       "regionLabel": "Esslingen am Neckar · ~405 km",
-      "distanceKm": null,
+      "distanceKm": 406,
       "countryCode": "DE",
       "ort": "TANZ ES, Blumenstraße 15, 73728 Esslingen am Neckar",
       "veranstalter": "TANZ ES Esslingen",
@@ -15964,9 +15964,9 @@
       "website": "https://www.tanzes.com/friday-dance-nights",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 48.736422,
+      "lng": 9.315286,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",

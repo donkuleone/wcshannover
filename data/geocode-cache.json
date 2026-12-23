@@ -101,6 +101,12 @@
     "query": "Siemensstraße 21, 61352 Bad Homburg vor der Höhe",
     "updatedAt": "2026-12-15"
   },
+  "barcelona|swing maniacs, c/ roger de flor 293, gràcia, barcelona": {
+    "lat": 41.404549,
+    "lng": 2.164817,
+    "query": "Swing Maniacs, C/ Roger de Flor 293, Gràcia, Barcelona (ES)",
+    "updatedAt": "2026-12-23"
+  },
   "basingstoke|creative emporium, festival place, basingstoke, rg21 7be": {
     "lat": 51.265284,
     "lng": -1.0861,
@@ -557,6 +563,12 @@
     "query": "Rennweg 59, 85435 Erding (DE)",
     "updatedAt": "2026-12-23"
   },
+  "esslingen|tanz es, blumenstraße 15, 73728 esslingen am neckar": {
+    "lat": 48.736422,
+    "lng": 9.315286,
+    "query": "Blumenstraße 15, 73728 Esslingen am Neckar (DE)",
+    "updatedAt": "2026-12-23"
+  },
   "etobicoke|sheraton toronto airport hotel & conference centre, etobicoke, ontario (kanada)": {
     "lat": null,
     "lng": null,
@@ -845,6 +857,12 @@
     "query": "Hilton Irvine/Orange County Airport, Irvine, CA, Irvine (US)",
     "updatedAt": "2026-12-17"
   },
+  "joure|party- en zalencentrum 't haske, vegelinsweg 20, 8501 ba joure": {
+    "lat": 52.974786,
+    "lng": 5.797141,
+    "query": "Vegelinsweg 20, 8501 BA Joure (NL)",
+    "updatedAt": "2026-12-23"
+  },
   "jyvaskyla|rock'n'swing dance club break ry, polttolinja 1, 40520 jyväskylä": {
     "lat": 62.228668,
     "lng": 25.771314,
@@ -983,6 +1001,12 @@
     "query": "Holiday Inn Express & Suites: Latham, Latham, NY, Latham (US)",
     "updatedAt": "2026-12-17"
   },
+  "lausanne|académie danse passion, avenue des baumettes 11, 1020 renens": {
+    "lat": 46.544859,
+    "lng": 6.587417,
+    "query": "Avenue des Baumettes 11, 1020 Renens (CH)",
+    "updatedAt": "2026-12-23"
+  },
   "lausanne|k'danse lausanne, avenue des boveresses 44, 1010 lausanne": {
     "lat": 46.535412,
     "lng": 6.665655,
@@ -1013,6 +1037,12 @@
     "query": "Waversebaan 66, 3001 Leuven, Leuven (BE)",
     "updatedAt": "2026-12-18"
   },
+  "leuven|muvo-lokaal, heilig-hartinstituut heverlee, 3001 leuven": {
+    "lat": 50.857327,
+    "lng": 4.699575,
+    "query": "Heilig-Hartinstituut Heverlee, 3001 Leuven (BE)",
+    "updatedAt": "2026-12-23"
+  },
   "liege|dance4you, avenue georges truffaut 48, 4020 liège": {
     "lat": 50.650312,
     "lng": 5.616197,
@@ -1024,6 +1054,18 @@
     "lng": 5.596687,
     "query": "Boulevard Ernest Solvay 489, 4000 Liège",
     "updatedAt": "2026-12-18"
+  },
+  "linkoping|dansarna, sankt larsgatan 3 (eingang järnvägsgatan), 582 24 linköping": {
+    "lat": 58.409814,
+    "lng": 15.624525,
+    "query": "Linköping (SE)",
+    "updatedAt": "2026-12-23"
+  },
+  "linz|last by schachermayer, lastenstraße 42, 4020 linz": {
+    "lat": 48.289794,
+    "lng": 14.305461,
+    "query": "Lastenstraße 42, 4020 Linz (AT)",
+    "updatedAt": "2026-12-23"
   },
   "linz|tanzschule dancing world, galvanistraße 4, 4040 linz": {
     "lat": 48.332507,
@@ -1103,6 +1145,12 @@
     "query": "5 Avenue Marie-Thérèse, L-2132 Luxembourg, Luxemburg (LU)",
     "updatedAt": "2026-12-18"
   },
+  "luxemburg|youth hostel luxembourg city, 2 rue du fort olisy, l-2261 luxembourg": {
+    "lat": 48.794615,
+    "lng": 8.486307,
+    "query": "Luxemburg (LU)",
+    "updatedAt": "2026-12-23"
+  },
   "luzern|sousol, baselstrasse 13, 6003 luzern": {
     "lat": 47.051737,
     "lng": 8.298509,
@@ -1174,6 +1222,12 @@
     "lng": 4.484556,
     "query": "Jozef Verbertstraat 61, 2800 Mechelen, Mechelen (BE)",
     "updatedAt": "2026-12-18"
+  },
+  "miltonkeynes|chrysalis theatre, japonica lane, milton keynes, mk15 9jy": {
+    "lat": 52.057683,
+    "lng": -0.730056,
+    "query": "Chrysalis Theatre, Japonica Lane, Milton Keynes, MK15 9JY (GB)",
+    "updatedAt": "2026-12-23"
   },
   "monterey|monterey hyatt regency, monterey, ca (usa)": {
     "lat": 36.591749,
@@ -1397,6 +1451,12 @@
     "query": "Double Tree by Hilton, Overland Park, Kansas, Overland Park (US)",
     "updatedAt": "2026-12-17"
   },
+  "oxford|collinwood road urc church, collinwood rd, headington, oxford, ox3 8hw": {
+    "lat": 51.751408,
+    "lng": -1.298488,
+    "query": "Oxford, OX3 8HW (GB)",
+    "updatedAt": "2026-12-23"
+  },
   "paderborn|tanzschule stüwe-weissenberg, neuhäuser straße 28–30, 33102 paderborn": {
     "lat": 51.72212,
     "lng": 8.745551,
@@ -1619,6 +1679,12 @@
     "query": "Casa de Portugal, São Paulo, São Paulo (BR)",
     "updatedAt": "2026-12-17"
   },
+  "speyer|tanzschule dance dreams – die tanzeria, daimlerstraße 8, 67346 speyer": {
+    "lat": 49.340124,
+    "lng": 8.424382,
+    "query": "Daimlerstraße 8, 67346 Speyer (DE)",
+    "updatedAt": "2026-12-23"
+  },
   "spiesenelversberg|vevio hotel & events, zum nassenwald 1, 66583 spiesen-elversberg": {
     "lat": 49.310003,
     "lng": 7.169376,
@@ -1673,6 +1739,12 @@
     "query": "Azimut City Hotel, St.Petersburg, St. Petersburg, St.Petersburg (RU)",
     "updatedAt": "2026-12-17"
   },
+  "strasbourg|centre sportif et culturel, 17 rue du général de gaulle, 67640 fegersheim": {
+    "lat": 48.491043,
+    "lng": 7.682893,
+    "query": "17 rue du Général de Gaulle, 67640 Fegersheim (FR)",
+    "updatedAt": "2026-12-23"
+  },
   "stuttgart|tanzloft stuttgart, leuschnerstraße 36, 70176 stuttgart": {
     "lat": 48.776601,
     "lng": 9.165227,
@@ -1714,6 +1786,12 @@
     "lng": 10.380584,
     "query": "Østre Rosten 4C, Trondheim",
     "updatedAt": "2026-12-18"
+  },
+  "tuebingen|adtv tanzschule olaf s., europaplatz 5, 72072 tübingen": {
+    "lat": 48.516259,
+    "lng": 9.058233,
+    "query": "Europaplatz 5, 72072 Tübingen (DE)",
+    "updatedAt": "2026-12-23"
   },
   "tulsa|doubletree warren place tulsa, tulsa, ok (usa)": {
     "lat": null,
@@ -1775,11 +1853,23 @@
     "query": "Hondsrug 19, 3524 BP Utrecht, Utrecht (NL)",
     "updatedAt": "2026-12-18"
   },
+  "valkenburg|kloosterkerk valkenburg, oosterweg 1, valkenburg": {
+    "lat": 50.865722,
+    "lng": 5.835948,
+    "query": "Oosterweg 1, Valkenburg (NL)",
+    "updatedAt": "2026-12-23"
+  },
   "veghel|dans & zalencentrum van de burgt, prins willem alexander sportpark 5, 5461 xl veghel": {
     "lat": 51.626184,
     "lng": 5.5405,
     "query": "Prins Willem Alexander Sportpark 5, 5461 XL Veghel, Veghel (NL)",
     "updatedAt": "2026-12-18"
+  },
+  "waiblingen|adtv-tanzschule fun & dance, max-eyth-straße 12, 71332 waiblingen": {
+    "lat": 48.830139,
+    "lng": 9.301399,
+    "query": "Max-Eyth-Straße 12, 71332 Waiblingen (DE)",
+    "updatedAt": "2026-12-23"
   },
   "warsaw|the westin warsaw hotel (warschau, polen)": {
     "lat": 52.235276,
@@ -1817,11 +1907,29 @@
     "query": "Notaris Stephanus Roesstraat 28, 6645 AJ Winssen, Winssen (NL)",
     "updatedAt": "2026-12-18"
   },
+  "winterthur|archbar (tanzraum 1. og), archstrasse 2, 8400 winterthur": {
+    "lat": 47.498533,
+    "lng": 8.72352,
+    "query": "Archstrasse 2, 8400 Winterthur (CH)",
+    "updatedAt": "2026-12-23"
+  },
   "winterthur|archbar, archstrasse 2, 8400 winterthur": {
     "lat": 47.498533,
     "lng": 8.72352,
     "query": "Archstrasse 2, 8400 Winterthur, Winterthur (CH)",
     "updatedAt": "2026-12-18"
+  },
+  "winterthur|giesserei, ida-sträuli-strasse 65, 8404 winterthur": {
+    "lat": 47.504009,
+    "lng": 8.766331,
+    "query": "Ida-Sträuli-Strasse 65, 8404 Winterthur (CH)",
+    "updatedAt": "2026-12-23"
+  },
+  "winterthur|sabor latino, werkstrasse 16, 8400 winterthur": {
+    "lat": 47.499253,
+    "lng": 8.745764,
+    "query": "Werkstrasse 16, 8400 Winterthur (CH)",
+    "updatedAt": "2026-12-23"
   },
   "woburn|crowne plaza woburn, woburn, ma (usa)": {
     "lat": 42.497351,
@@ -1840,6 +1948,12 @@
     "lng": null,
     "query": "ADTV Tanzschule Wehke, Wolfsburg",
     "updatedAt": "2026-12-14"
+  },
+  "worms|adtv tanzschule schmitt-seehaus, steinstraße 4, 67547 worms": {
+    "lat": 49.63524,
+    "lng": 8.360045,
+    "query": "Steinstraße 4, 67547 Worms (DE)",
+    "updatedAt": "2026-12-23"
   },
   "wuerzburg|kleks-haus, matterstockstr. 32, 97080 würzburg": {
     "lat": 49.802369,

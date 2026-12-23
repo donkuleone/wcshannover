@@ -1,9 +1,25 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-23T03:12:47.207Z",
-  "count": 731,
+  "generatedAt": "2026-12-23T05:19:57.882Z",
+  "count": 740,
   "translations": {
+    "at-social-graz-connydado-20270115": {
+      "beschreibung": "Open Friday dance night at Tanzschule Conny & Dado in Graz featuring West Coast Swing alongside Ballroom and Salsa. Instructors are available across multiple rooms to answer questions, welcoming beginners and experienced social dancers alike. The dance school on Körösistraße is located north of the city center and reachable via public transit.",
+      "preis": "7 €"
+    },
+    "at-social-graz-connydado-20270122": {
+      "beschreibung": "Friday Dance Night at Graz dance school Conny & Dado featuring West Coast Swing, Lindy Hop, Ballroom, and Salsa/Bachata across different rooms. A casual social dancing opportunity for open practice, complete with a bar and the dance school team on hand. The studio on Körösistraße is easily accessible by public transit from the city center.",
+      "preis": "7 €"
+    },
+    "at-social-graz-connydado-20270129": {
+      "beschreibung": "Social dance evening at the end of January at Conny & Dado in Graz, featuring West Coast Swing and Lindy Hop alongside Ballroom and Salsa/Bachata. Beginner-friendly music and team contacts in the room ensure a smooth entry for newcomers. The venue on Körösistraße is easily reachable via Graz public transit.",
+      "preis": "7 €"
+    },
+    "at-social-graz-connydado-20270205": {
+      "beschreibung": "February edition of the weekly Dance Night at Conny & Dado in Graz featuring West Coast Swing, Ballroom, and Salsa/Bachata. The open evening offers plenty of space for practice and connecting with the local scene in a relaxed bar atmosphere. Conveniently accessible on Körösistraße north of the Graz city center via local public transit.",
+      "preis": "7 €"
+    },
     "at-social-innsbruck-krassnitzer": {
       "beschreibung": "Weekly West Coast Swing social in Innsbruck for open dancing, practicing, and connecting within the Tyrolean community. Following the Thursday classes at Tanzstudio Krassnitzer, an open WCS mix plays for students and outside guests alike. Directly accessible via IVB bus lines 502 and 504 to the Ferdinand-Weyrer-Straße stop.",
       "preis": "5 € (Free for course participants)"
@@ -11,6 +27,10 @@
     "at-social-linz-dancingworld-20270130": {
       "beschreibung": "Open West Coast Swing social evening at Tanzschule Dancing World in Linz-Urfahr for all levels. Enjoy social dancing and practice to current WCS music on the spacious dance floor with a well-maintained bar area and seating – drop-ins are warmly welcome. The venue in Linz-Urfahr is easily reachable by public transit via tram/bus towards Dornach as well as by car.",
       "preis": "5€"
+    },
+    "at-social-linz-westwind-20270121": {
+      "beschreibung": "Open West Coast Swing party hosted by West Coast Swing Linz at Kulturspace last by Schachermayer for dancers of all levels. A free taster class with no prior experience needed starts at 19:45, followed by open social dancing from 20:30 until midnight. The venue on Lastenstraße is close to Linz main station.",
+      "preis": "Free admission"
     },
     "at-social-salzburg-dancebase-20270116": {
       "beschreibung": "Open West Coast Swing dance night in January at Salzburg's Dance Base for beginners and experienced social dancers alike. The WCS Salzburg team is on hand to answer questions and provides a welcoming atmosphere with a versatile WCS music mix. Easy to reach from Salzburg Hauptbahnhof towards Itzling or by car with parking available on Ziegeleistraße.",
@@ -101,10 +121,6 @@
     "bg-social-sofia-wcs-sofia-social": {
       "beschreibung": "Bi-weekly open West Coast Swing social hosted by the WCS Sofia community late into the night at the central Abayomi Dance Studio. The open Friday Practice runs directly beforehand starting at 9:00 PM for warm-up. The studio is located right on Aleksandar Stamboliyski Blvd in central Sofia with excellent metro and tram connections."
     },
-    "ch-social-baar-dancepoint": {
-      "beschreibung": "Monthly West Coast Swing party in the Zug region for dancers of all experience levels with no prior registration needed. Held at the Dancepoint dance studio, the early Sunday evening offers plenty of space for relaxed social dancing and connecting with the Central Swiss scene. Reachable from Baar train station in about a nine-minute walk or by bus to Oberdorf Baar.",
-      "preis": "CHF 5"
-    },
     "ch-social-baar-dancepoint-party": {
       "beschreibung": "Monthly West Coast Swing dance evening at Tanzschule Dancepoint in the Canton of Zug, open to all levels with no advance registration needed. Often preceded by an optional workshop before open social dancing begins at 19:00 in a relaxed atmosphere. Convenient transit connections via Baar train station or bus lines from Zug, plus courtyard parking.",
       "preis": "CHF 5"
@@ -145,6 +161,10 @@
       "beschreibung": "Festive anniversary soirée by Geneva's BeYou Dance Studio on Saturday evening, featuring star guests Maxence Martin and Virginie Grondin. The Western Swiss and neighboring French WCS community gathers until 03:00 for intensive social dancing, soft drink included. Directly accessible via TPG bus lines 5, 25, 31, and C (stop Sous-Moulin).",
       "preis": "CHF 20 (incl. soft drink)"
     },
+    "ch-social-gossau-bbc-20270112": {
+      "beschreibung": "Open West Coast Swing and Discofox/Jive party at BBC butterbarcafe in Gossau near St. Gallen, preceded by a West Coast Swing intro class at 18:20. Good sound and lighting setup as well as food and drinks available on site for a relaxed weekday dance evening. Only about a minute's walk from Gossau SG station.",
+      "preis": "CHF 9"
+    },
     "ch-social-kreuzlingen-practice-20270123": {
       "beschreibung": "Open West Coast Swing dance and practice night at Tanzschule Robinson in Kreuzlingen, right on the border with Konstanz. An ideal meeting point for the cross-border Lake Constance community from Eastern Switzerland and Southern Germany for relaxed social dancing. Easily accessible on foot from Kreuzlingen station and close to Konstanz station.",
       "preis": "CHF 15 (with taster lesson CHF 10)"
@@ -153,12 +173,25 @@
       "beschreibung": "February edition of the open West Coast Swing dance and practice night at Tanzschule Robinson in Kreuzlingen, right on the border with Konstanz. Three hours of open social dancing and relaxed practice for the cross-border Lake Constance scene from Eastern Switzerland and Southern Germany – no partner required. Easily accessible on foot from Kreuzlingen station and close to Konstanz station.",
       "preis": "CHF 15 (with taster lesson CHF 10)"
     },
+    "ch-social-kreuzlingen-westiefriitig-20270108": {
+      "beschreibung": "Open West Coast Swing Friday dance evening at Tanzschule Robinson in Kreuzlingen to kick off the new dance year. Dancers from around Lake Constance gather in a relaxed atmosphere for social dancing with no fixed partner required. Just a few minutes' walk from Kreuzlingen station and the border with Constance.",
+      "preis": "CHF 10"
+    },
+    "ch-social-kreuzlingen-westiefriitig-20270305": {
+      "beschreibung": "March edition of the open Westie Friitig at Tanzschule Robinson in Kreuzlingen, right on Lake Constance. Two hours of relaxed social dancing and open practice for all levels, ideal for refining patterns and meeting new dance partners. Easily accessible on foot from Kreuzlingen train station as well as via public transit from Konstanz.",
+      "preis": "CHF 10"
+    },
+    "ch-social-kreuzlingen-westiesunntig-20261227": {
+      "beschreibung": "Two-hour West Coast Swing practice and social evening between the holidays at Tanzschule Robinson in Kreuzlingen, right on the border with Constance. Dancers of all levels from Eastern Switzerland and the German Lake Constance area are welcome to social dance and chat. Within walking distance of Kreuzlingen station and close to Constance.",
+      "preis": "CHF 10"
+    },
     "ch-social-lausanne-kdanse-20270227": {
       "beschreibung": "Big West Coast Swing soirée at K'Danse in Lausanne featuring DJ Cédric and Onya in the main hall, accompanied by optional afternoon and early-evening workshops. Ideal for Westies from Romandy and international visitors looking for a lively social night in Lausanne. The venue on Avenue des Boveresses is easily accessible by Metro M2 and city bus from Lausanne.",
       "preis": "CHF 10"
     },
     "ch-social-luzern-open-training-20270226": {
-      "beschreibung": "Open West Coast Swing practice session by Triplestep at Sousol in Lucerne for anyone wanting to drill patterns, dance freely, and connect with other Westies. This relaxed format welcomes beginners and experienced social dancers alike from the Lucerne/Zug area. Easily accessible from Lucerne main station on foot or by city bus toward Baselstrasse."
+      "beschreibung": "Open West Coast Swing practice session by Triplestep at Sousol in Lucerne for anyone looking to refine patterns, dance freely, and connect with other Westies. The relaxed format caters to beginners and experienced social dancers from the Lucerne/Zug area alike. Easily accessible from Lucerne main station on foot or via city bus towards Baselstrasse.",
+      "preis": "CHF 5 (free for course participants)"
     },
     "ch-social-luzern-sousol-20270115": {
       "beschreibung": "Mixed swing dance night at Lucerne's Sousol with DJ Lukas, alternating between two typical West Coast Swing and two Lindy Hop tracks. Dancers of all levels can improvise freely and connect with the Central Switzerland swing community. Centrally located on Baselstrasse, about a ten-minute walk or a short bus ride from Lucerne station.",
@@ -199,6 +232,10 @@
     "ch-social-rheinfelden-aurea-20270326": {
       "beschreibung": "Spring edition of the popular West Coast Swing party across two spacious floors at AUREA Rheinfelden with DJ Toni Messer at the decks. Dancers of all levels gather at this modern event venue with bar service near the German-Swiss border (doors open at 20:15). Accessible by bus 84/85 from Rheinfelden station; parking available in the Salmenpark parking garage.",
       "preis": "CHF 15 in advance / CHF 18 at the door"
+    },
+    "ch-social-rueti-dancenight": {
+      "beschreibung": "Monthly partner dance evening across three floors at Tanzcenter Rüti ZH in the Zurich Oberland, with Floor 2 dedicated to West Coast Swing from 19:00 to 21:00 (followed by Salsa and Bachata until midnight). Open to all levels without registration, ideal for open practice. About a five-minute walk from Rüti ZH station, with parking nearby.",
+      "preis": "CHF 15"
     },
     "ch-social-schaffhausen-tonwerk-20270115": {
       "beschreibung": "Open West Coast Swing dance night at Tonwerk Schaffhausen with music by DJ Peter, also ideal for guests from Southern Germany and Eastern Switzerland. From 19:30 to 20:30, a workshop for beginners and returning dancers with no prior experience sets the mood for the party. Reachable from Schaffhausen train station by bus line 1 to the Kreuz stop; Rhypark parking garage is right next door.",

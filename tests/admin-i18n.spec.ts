@@ -52,8 +52,8 @@ test.describe('Admin-UI: DE/EN', () => {
   });
 
   test('English via ?lang=en translates tabs and sets <html lang>', async ({ page }) => {
-    await page.goto('/admin/?lang=en');
-    await expect(page.getByRole('button', { name: /Approval queue/ })).toBeVisible();
+    await page.goto('/admin/?lang=en&tab=submissions');
+    await expect(page.getByRole('button', { name: /^Submissions/ })).toBeVisible();
     await expect(page.getByText('Freigabe-Warteschlange')).toHaveCount(0);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page).toHaveTitle(/Admin & Approval/);
@@ -61,26 +61,26 @@ test.describe('Admin-UI: DE/EN', () => {
   });
 
   test('German via ?lang=de keeps the original texts', async ({ page }) => {
-    await page.goto('/admin/?lang=de');
-    await expect(page.getByRole('button', { name: /Freigabe-Warteschlange/ })).toBeVisible();
+    await page.goto('/admin/?lang=de&tab=submissions');
+    await expect(page.getByRole('button', { name: /^Meldungen/ })).toBeVisible();
     await expect(page.getByText('Aktuell keine offenen Event-Meldungen.')).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang', 'de');
   });
 
   test('header switcher changes the language without leaving /admin/ and persists it', async ({ page }) => {
     await page.goto('/admin/?lang=de');
-    await expect(page.getByRole('button', { name: /Freigabe-Warteschlange/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Meldungen/ })).toBeVisible();
 
     await page.locator('#lang-switcher a[hreflang="en"]').click();
-    await expect(page.getByRole('button', { name: /Approval queue/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Submissions/ })).toBeVisible();
     await expect(page).toHaveURL(/\/admin\//);
     expect(await page.evaluate(() => window.localStorage.getItem('wcs-admin-locale'))).toBe('en');
 
     await page.goto('/admin/'); // ohne ?lang → gespeicherte Sprache
-    await expect(page.getByRole('button', { name: /Approval queue/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Submissions/ })).toBeVisible();
 
     await page.locator('#lang-switcher a[hreflang="de"]').click();
-    await expect(page.getByRole('button', { name: /Freigabe-Warteschlange/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Meldungen/ })).toBeVisible();
   });
 
   test('"Live changes & trust" tab is fully English incl. author trust controls', async ({ page }) => {

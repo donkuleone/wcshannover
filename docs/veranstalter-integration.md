@@ -82,8 +82,7 @@ Neben dem klassischen `<iframe>` gibt es deutlich elegantere, moderne Embed-Wege
   * DE: `https://sugarpush.dance/de/for-organizers/`
   * Verlinkt im Sugar-Push-Footer und im Veranstalter-Abschnitt von `https://sugarpush.dance/about/`.
 * **Unverlinkte Mock-Testseiten (`noindex, nofollow`, D-TOWNSWING 2027):**
-  * Web Component: `https://sugarpush.dance/embed/demo-dtownswing-webcomponent.html`
-  * DIV + JS-Loader: `https://sugarpush.dance/embed/demo-dtownswing-loader.html`
+  * Seit 23.12.2026 ersetzt durch den **Embed-Baukasten** auf `https://sugarpush.dance/veranstalter/` (Live-Vorschau mit fiktiven Events *Midnight Swing* & *River City WCS*; die früheren Demo-Seiten `demo-dtownswing-*.html` entfielen).
   *(Beide enthalten oben einen Umschalter für „Beispieldaten simulieren“, Sprache und Theme.)*
 
 ### Option 5 – Kurzer Veranstalter-Hinweis auf dem Board *(kleine Idee, später)*
@@ -111,3 +110,7 @@ Ergänzend zu den bestehenden Skripten in [`docs/video-skripte.md`](./video-skri
    * *Fehlt euch eine Info (z. B. eigene Umschreibefrist)?*
    * *Wünscht ihr euch eher einen einfachen Link oder ein Live-Badge/Embed?*
 4. **Erst nach diesem Feedback** entscheiden, ob Option 3 (Live-Badge), Option 4 (`<iframe>`) oder Option 5 (Transfer-Hinweis) gebaut wird.
+
+
+## Embed-Baukasten auf `/veranstalter/` (23.12.2026)
+Die Veranstalter-Seite ist ein Baukasten: **Format** (Link · Nudge · Pinnwand-Liste) → Einstellungen → Code (Web Component oder JS-Loader) mit **Live-Vorschau** (iframe `srcdoc`, Hell/Dunkel, Desktop/Mobil, Pop-up). Logik in `src/lib/organizerEmbed.ts`, UI in `src/components/EmbedBuilder.tsx`. Beispiele sind ausschließlich fiktiv (*Midnight Swing*, *River City WCS*, IDs `ev-midnight-swing`/`ev-river-city-wcs`). Das Attribut `preview` (`data-preview`) in `board.js` unterdrückt Tracking-Pings und Klicks und nutzt `window.__SPB_PREVIEW_POSTS` statt der API; mit „Mit meiner Event-ID testen“ lädt die Vorschau echte Daten (ebenfalls ohne Ping).

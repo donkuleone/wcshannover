@@ -1,0 +1,536 @@
+import { useEffect, useMemo, useState } from 'preact/hooks';
+import {
+  EXAMPLE_EVENTS,
+  buildLinkText,
+  buildPreviewDocument,
+  buildSnippet,
+  exampleEventUrl,
+  type EmbedConfig,
+  type EmbedFormat,
+  type EmbedLang,
+  type EmbedTheme,
+  type EmbedVariant,
+  type ExampleEventId,
+  type NudgeShow,
+  type PreviewDataMode,
+} from '../lib/organizerEmbed.ts';
+
+function CopyButton({ text, label, copiedLabel }: { text: string; label: string; copiedLabel: string }) {
+  const [copied, setCopied] = useState(false);
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Fallback ignorieren
+    }
+  };
+  return (
+    <button
+      type="button"
+      onClick={handleCopy}
+      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-wcsNavy-200 dark:border-slate-700 bg-wcsNavy-50 dark:bg-wcsNavy-800 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-700 text-wcsNavy-800 dark:text-slate-100 transition-colors cursor-pointer shrink-0"
+    >
+      {copied ? copiedLabel : label}
+    </button>
+  );
+}
+
+function Segmented<T extends string>({
+  value,
+  options,
+  onChange,
+  label,
+}: {
+  value: T;
+  options: Array<{ value: T; label: string }>;
+  onChange: (v: T) => void;
+  label: string;
+}) {
+  return (
+    <div role="group" aria-label={label} class="inline-flex rounded-lg border border-wcsNavy-200 dark:border-slate-700 overflow-hidden text-xs font-semibold">
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          aria-pressed={value === o.value}
+          onClick={() => onChange(o.value)}
+          class={`px-3 py-1.5 cursor-pointer transition-colors ${
+            value === o.value
+              ? 'bg-wcsNavy-900 text-white dark:bg-wcsPink-500 dark:text-wcsNavy-950'
+              : 'bg-white dark:bg-wcsNavy-900 text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-50 dark:hover:bg-wcsNavy-800'
+          }`}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const FIELD_CLASS =
+  'rounded-lg border border-wcsNavy-200 dark:border-slate-700 bg-white dark:bg-wcsNavy-900 px-3 py-2 text-xs text-wcsNavy-900 dark:text-slate-100';
+
+function PreviewFrame({
+  doc,
+  width,
+  height,
+  title,
+}: {
+  doc: string;
+  width: number | null;
+  height: number;
+  title: string;
+}) {
+  return (
+    <div class="rounded-xl border border-wcsNavy-200 dark:border-slate-700 bg-slate-200/60 dark:bg-slate-950/60 p-2 overflow-auto">
+      <iframe
+        title={title}
+        srcDoc={doc}
+        sandbox="allow-scripts"
+        loading="lazy"
+        class="block mx-auto rounded-lg bg-white border-0"
+        style={{ width: width ? `${width}px` : '100%', maxWidth: '100%', height: `${height}px` }}
+        data-embed-preview-frame
+      />
+    </div>
+  );
+}
+
+export function EmbedBuilder({ isDe }: { isDe: boolean }) {
+  const lang: EmbedLang = isDe ? 'de' : 'en';
+  const [exampleId, setExampleId] = useState<ExampleEventId>('midnight');
+  const example = EXAMPLE_EVENTS[exampleId];
+
+  const [format, setFormat] = useState<EmbedFormat>('nudge');
+  const [variant, setVariant] = useState<EmbedVariant>('webcomponent');
+  const [embedLang, setEmbedLang] = useState<EmbedLang>(lang);
+  const [theme, setTheme] = useState<EmbedTheme>('auto');
+  const [eventId, setEventId] = useState(example.eventId);
+  const [eventUrl, setEventUrl] = useState(exampleEventUrl(example, lang));
+  const [limit, setLimit] = useState('3');
+  const [showDisclaimer, setShowDisclaimer] = useState(true);
+  const [nudgeShow, setNudgeShow] = useState<NudgeShow>('all');
+  const [nudgeMin, setNudgeMin] = useState('1');
+
+  const [previewDark, setPreviewDark] = useState(example.theme === 'dark');
+  const [mobile, setMobile] = useState(false);
+  const [dataMode, setDataMode] = useState<PreviewDataMode>('sample');
+  const [popupOpen, setPopupOpen] = useState(false);
+
+  const pickExample = (id: ExampleEventId) => {
+    const ex = EXAMPLE_EVENTS[id];
+    setExampleId(id);
+    setEventId(ex.eventId);
+    setEventUrl(exampleEventUrl(ex, embedLang));
+    setPreviewDark(ex.theme === 'dark');
+    setDataMode('sample');
+  };
+
+  const changeLang = (next: EmbedLang) => {
+    setEmbedLang(next);
+    // Beispiel-URL mit der Sprache mitführen, solange sie noch unverändert ist
+    if (eventUrl === exampleEventUrl(example, embedLang)) setEventUrl(exampleEventUrl(example, next));
+  };
+
+  const cfg: EmbedConfig = {
+    format,
+    variant,
+    eventId,
+    eventUrl,
+    lang: embedLang,
+    theme,
+    limit,
+    showDisclaimer,
+    nudgeShow,
+    nudgeMin,
+  };
+
+  const snippet = buildSnippet(cfg);
+
+  const previewDoc = useMemo(() => {
+    const origin = typeof window !== 'undefined' ? window.location.origin : '';
+    // Bei `auto` folgt die Vorschau dem gewählten Hell/Dunkel der Beispiel-Seite
+    const previewCfg: EmbedConfig = { ...cfg, theme: theme === 'auto' ? (previewDark ? 'dark' : 'light') : theme };
+    return buildPreviewDocument(previewCfg, example, {
+      dark: previewDark,
+      data: dataMode,
+      scriptSrc: `${origin}/embed/board.js`,
+    });
+  }, [format, variant, eventId, eventUrl, embedLang, theme, limit, showDisclaimer, nudgeShow, nudgeMin, previewDark, dataMode, exampleId]);
+
+  useEffect(() => {
+    if (!popupOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPopupOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [popupOpen]);
+
+  const frameHeight = format === 'board' ? 520 : format === 'nudge' ? 300 : 260;
+  const frameWidth = mobile ? 375 : null;
+
+  const formats: Array<{ value: EmbedFormat; label: string; hint: string }> = [
+    { value: 'link', label: isDe ? 'Link' : 'Link', hint: isDe ? 'Kein Code nötig' : 'No code needed' },
+    { value: 'nudge', label: 'Nudge', hint: isDe ? '1-Zeilen-Hinweis' : 'One-line hint' },
+    { value: 'board', label: isDe ? 'Pinnwand-Liste' : 'Board list', hint: isDe ? 'Live-Liste inline' : 'Inline live list' },
+  ];
+
+  const formatTitle: Record<EmbedFormat, string> = {
+    link: isDe ? 'Direktlink zur Pinnwand (#board)' : 'Direct link to the board (#board)',
+    nudge: isDe ? 'Nudge: Hinweis neben dem Anmelde-Button' : 'Nudge: hint next to your register button',
+    board: isDe ? 'Pinnwand-Liste auf eurer Seite' : 'Board list on your page',
+  };
+  const formatDesc: Record<EmbedFormat, string> = {
+    link: isDe
+      ? 'Verlinkt direkt auf #board eurer Event-Seite – in der Wartelisten-Mail, den Ticket-FAQ, der Instagram-Bio oder in Community-Gruppen.'
+      : 'Link straight to #board on your event page – in waitlist emails, ticket FAQs, your Instagram bio, or community groups.',
+    nudge: isDe
+      ? 'Eine Zeile wie „2 Tickets zur Weitergabe · 3 Follower suchen einen Leader“. Gibt es nichts zu zeigen, verschwindet sie komplett.'
+      : 'One line like “2 tickets available · 3 Followers looking for a Leader”. If there is nothing to show, it disappears entirely.',
+    board: isDe
+      ? 'Die aktuelle Pinnwand als Liste, mit Filter und Links zu „Eintrag erstellen“ und „Nachricht“. Schreibaktionen laufen auf sugarpush.dance.'
+      : 'The current board as a list with filters and links to “New post” and “Message”. Write actions happen on sugarpush.dance.',
+  };
+
+  return (
+    <section class="space-y-5" data-embed-builder>
+      <div class="text-center space-y-1">
+        <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-wcsNavy-900 dark:text-white">
+          {isDe ? 'Einbindung zusammenstellen' : 'Build your integration'}
+        </h2>
+        <p class="text-xs sm:text-sm text-wcsNavy-500 dark:text-slate-400">
+          {isDe
+            ? '1 Format wählen · 2 Einstellungen anpassen und live ansehen · 3 Code kopieren. Alle Beispiele sind fiktiv.'
+            : '1 Choose a format · 2 Adjust settings and watch the live preview · 3 Copy the code. All examples are fictional.'}
+        </p>
+      </div>
+
+      {/* Schritt 1: Format + Beispiel-Event */}
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div role="tablist" aria-label={isDe ? 'Format' : 'Format'} class="flex flex-wrap gap-2">
+          {formats.map((f) => (
+            <button
+              key={f.value}
+              type="button"
+              role="tab"
+              aria-selected={format === f.value}
+              data-embed-format={f.value}
+              onClick={() => setFormat(f.value)}
+              class={`px-4 py-2 rounded-xl text-sm font-semibold border transition-colors cursor-pointer text-left ${
+                format === f.value
+                  ? 'bg-wcsNavy-900 text-white border-wcsNavy-900 dark:bg-wcsPink-500 dark:text-wcsNavy-950 dark:border-wcsPink-500'
+                  : 'bg-wcsNavy-50 dark:bg-wcsNavy-800 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-700'
+              }`}
+            >
+              <span class="block">{f.label}</span>
+              <span class="block text-[11px] font-normal opacity-80">{f.hint}</span>
+            </button>
+          ))}
+        </div>
+        <div class="flex items-center gap-2 text-xs text-wcsNavy-600 dark:text-slate-300">
+          <span class="font-semibold">{isDe ? 'Beispiel-Event:' : 'Example event:'}</span>
+          <Segmented<ExampleEventId>
+            label={isDe ? 'Beispiel-Event' : 'Example event'}
+            value={exampleId}
+            onChange={pickExample}
+            options={[
+              { value: 'midnight', label: 'Midnight Swing' },
+              { value: 'rivercity', label: 'River City WCS' },
+            ]}
+          />
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700/80 shadow-sm overflow-hidden">
+        <div class="px-5 pt-5">
+          <h3 class="text-lg font-bold text-wcsNavy-900 dark:text-white">{formatTitle[format]}</h3>
+          <p class="text-sm text-wcsNavy-600 dark:text-slate-300 mt-1 leading-relaxed">{formatDesc[format]}</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 p-5">
+          {/* Links: Einstellungen + Code */}
+          <div class="space-y-4 min-w-0">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <label class="flex flex-col gap-1 font-semibold text-wcsNavy-700 dark:text-slate-300">
+                <span>{isDe ? 'Event-ID (Platzhalter ersetzen)' : 'Event ID (replace placeholder)'}</span>
+                <input
+                  type="text"
+                  value={eventId}
+                  onInput={(e) => setEventId((e.target as HTMLInputElement).value)}
+                  class={`${FIELD_CLASS} font-mono`}
+                  data-embed-field="event-id"
+                />
+              </label>
+              <label class="flex flex-col gap-1 font-semibold text-wcsNavy-700 dark:text-slate-300">
+                <span>{isDe ? 'Sprache' : 'Language'}</span>
+                <Segmented<EmbedLang>
+                  label={isDe ? 'Sprache' : 'Language'}
+                  value={embedLang}
+                  onChange={changeLang}
+                  options={[
+                    { value: 'de', label: 'DE' },
+                    { value: 'en', label: 'EN' },
+                  ]}
+                />
+              </label>
+              <label class="flex flex-col gap-1 font-semibold text-wcsNavy-700 dark:text-slate-300 sm:col-span-2">
+                <span>{isDe ? 'Event-URL auf sugarpush.dance (mit #board)' : 'Event URL on sugarpush.dance (with #board)'}</span>
+                <input
+                  type="url"
+                  value={eventUrl}
+                  onInput={(e) => setEventUrl((e.target as HTMLInputElement).value)}
+                  class={`${FIELD_CLASS} font-mono`}
+                  data-embed-field="event-url"
+                />
+              </label>
+
+              {format !== 'link' && (
+                <label class="flex flex-col gap-1 font-semibold text-wcsNavy-700 dark:text-slate-300">
+                  <span>Theme</span>
+                  <Segmented<EmbedTheme>
+                    label="Theme"
+                    value={theme}
+                    onChange={setTheme}
+                    options={[
+                      { value: 'auto', label: 'auto' },
+                      { value: 'light', label: 'light' },
+                      { value: 'dark', label: 'dark' },
+                    ]}
+                  />
+                </label>
+              )}
+
+              {format === 'nudge' && (
+                <>
+                  <label class="flex flex-col gap-1 font-semibold text-wcsNavy-700 dark:text-slate-300">
+                    <span>{isDe ? 'Anzeigen (show)' : 'Show (show)'}</span>
+                    <Segmented<NudgeShow>
+                      label="show"
+                      value={nudgeShow}
+                      onChange={setNudgeShow}
+                      options={[
+                        { value: 'all', label: isDe ? 'alles' : 'all' },
+                        { value: 'tickets', label: 'Tickets' },
+                        { value: 'partners', label: isDe ? 'Partner' : 'Partners' },
+                      ]}
+                    />
+                  </label>
+                  <label class="flex flex-col gap-1 font-semibold text-wcsNavy-700 dark:text-slate-300">
+                    <span>{isDe ? 'Erst ab Anzahl (min)' : 'Only from count (min)'}</span>
+                    <input
+                      type="number"
+                      min="1"
+                      max="99"
+                      value={nudgeMin}
+                      onInput={(e) => setNudgeMin((e.target as HTMLInputElement).value)}
+                      class={FIELD_CLASS}
+                    />
+                  </label>
+                </>
+              )}
+
+              {format === 'board' && (
+                <>
+                  <label class="flex flex-col gap-1 font-semibold text-wcsNavy-700 dark:text-slate-300">
+                    <span>{isDe ? 'Max. Einträge (limit)' : 'Max entries (limit)'}</span>
+                    <input
+                      type="number"
+                      min="1"
+                      max="20"
+                      value={limit}
+                      onInput={(e) => setLimit((e.target as HTMLInputElement).value)}
+                      class={FIELD_CLASS}
+                    />
+                  </label>
+                  <label class="flex items-center gap-2 font-semibold text-wcsNavy-700 dark:text-slate-300 sm:pt-5">
+                    <input
+                      type="checkbox"
+                      checked={showDisclaimer}
+                      onChange={(e) => setShowDisclaimer((e.target as HTMLInputElement).checked)}
+                      class="rounded border-slate-300"
+                    />
+                    <span>{isDe ? 'Hinweistext anzeigen' : 'Show disclaimer'}</span>
+                  </label>
+                </>
+              )}
+            </div>
+
+            {format !== 'link' && (
+              <div class="flex flex-wrap items-center gap-2 text-xs text-wcsNavy-700 dark:text-slate-300">
+                <span class="font-semibold">{isDe ? 'Einbindung:' : 'Integration:'}</span>
+                <Segmented<EmbedVariant>
+                  label={isDe ? 'Einbindung' : 'Integration'}
+                  value={variant}
+                  onChange={setVariant}
+                  options={[
+                    { value: 'webcomponent', label: 'Web Component' },
+                    { value: 'loader', label: isDe ? 'JS-Loader (DIV)' : 'JS loader (DIV)' },
+                  ]}
+                />
+              </div>
+            )}
+            {format !== 'link' && (
+              <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
+                {variant === 'webcomponent'
+                  ? isDe
+                    ? 'Empfohlen: eigenes Tag mit Shadow DOM, keine CSS-Konflikte.'
+                    : 'Recommended: custom tag with Shadow DOM, no CSS clashes.'
+                  : isDe
+                    ? 'Fallback, falls euer CMS unbekannte HTML-Tags entfernt – gleiche Optik.'
+                    : 'Fallback if your CMS strips unknown HTML tags – same look.'}
+              </p>
+            )}
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-wcsNavy-700 dark:text-slate-300">
+                  {format === 'link' ? (isDe ? 'HTML-Link' : 'HTML link') : isDe ? 'Code' : 'Code'}
+                </span>
+                <CopyButton
+                  text={snippet}
+                  label={isDe ? 'Code kopieren' : 'Copy code'}
+                  copiedLabel={isDe ? 'Kopiert!' : 'Copied!'}
+                />
+              </div>
+              <pre
+                class="rounded-xl bg-wcsNavy-950 text-slate-100 p-4 text-xs leading-relaxed overflow-x-auto"
+                data-embed-snippet
+              >
+                <code>{snippet}</code>
+              </pre>
+              {format === 'link' && (
+                <div class="space-y-2 pt-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-semibold text-wcsNavy-700 dark:text-slate-300">
+                      {isDe ? 'Textbaustein (Mail, Social Media)' : 'Text snippet (email, social media)'}
+                    </span>
+                    <CopyButton
+                      text={buildLinkText(cfg)}
+                      label={isDe ? 'Text kopieren' : 'Copy text'}
+                      copiedLabel={isDe ? 'Kopiert!' : 'Copied!'}
+                    />
+                  </div>
+                  <pre class="rounded-xl bg-wcsNavy-950 text-slate-100 p-4 text-xs leading-relaxed overflow-x-auto whitespace-pre-wrap">
+                    {buildLinkText(cfg)}
+                  </pre>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Rechts: Live-Vorschau */}
+          <div class="space-y-3 min-w-0" data-embed-preview>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="text-sm font-bold text-wcsNavy-900 dark:text-white">{isDe ? 'Live-Vorschau' : 'Live preview'}</h4>
+              <div class="flex flex-wrap items-center gap-2">
+                <Segmented<'light' | 'dark'>
+                  label={isDe ? 'Hell/Dunkel' : 'Light/Dark'}
+                  value={previewDark ? 'dark' : 'light'}
+                  onChange={(v) => setPreviewDark(v === 'dark')}
+                  options={[
+                    { value: 'light', label: isDe ? 'Hell' : 'Light' },
+                    { value: 'dark', label: isDe ? 'Dunkel' : 'Dark' },
+                  ]}
+                />
+                <Segmented<'desktop' | 'mobile'>
+                  label={isDe ? 'Breite' : 'Width'}
+                  value={mobile ? 'mobile' : 'desktop'}
+                  onChange={(v) => setMobile(v === 'mobile')}
+                  options={[
+                    { value: 'desktop', label: 'Desktop' },
+                    { value: 'mobile', label: isDe ? 'Mobil' : 'Mobile' },
+                  ]}
+                />
+                <button
+                  type="button"
+                  onClick={() => setPopupOpen(true)}
+                  data-embed-popup-open
+                  class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-wcsNavy-200 dark:border-slate-700 bg-white dark:bg-wcsNavy-900 hover:bg-wcsNavy-50 dark:hover:bg-wcsNavy-700 text-wcsNavy-800 dark:text-slate-100 cursor-pointer"
+                >
+                  {isDe ? 'Im Pop-up öffnen ↗' : 'Open in pop-up ↗'}
+                </button>
+              </div>
+            </div>
+            <PreviewFrame
+              doc={previewDoc}
+              width={frameWidth}
+              height={frameHeight}
+              title={isDe ? 'Live-Vorschau der Einbindung' : 'Live preview of the integration'}
+            />
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-wcsNavy-500 dark:text-slate-400">
+              <span>
+                {dataMode === 'sample'
+                  ? isDe
+                    ? 'Fiktive Beispieldaten. Klicks sind in der Vorschau deaktiviert.'
+                    : 'Fictional sample data. Clicks are disabled in the preview.'
+                  : isDe
+                    ? 'Echte Daten der eingetragenen Event-ID.'
+                    : 'Real data for the entered event ID.'}
+              </span>
+              {format !== 'link' && (
+                <button
+                  type="button"
+                  onClick={() => setDataMode(dataMode === 'sample' ? 'live' : 'sample')}
+                  class="font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
+                  data-embed-data-toggle
+                >
+                  {dataMode === 'sample'
+                    ? isDe
+                      ? 'Mit meiner Event-ID testen'
+                      : 'Test with my event ID'
+                    : isDe
+                      ? 'Zurück zu Beispieldaten'
+                      : 'Back to sample data'}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {popupOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={isDe ? 'Große Vorschau' : 'Large preview'}
+          data-embed-popup
+          class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setPopupOpen(false);
+          }}
+        >
+          <div class="w-full max-w-[980px] max-h-[92vh] flex flex-col rounded-2xl overflow-hidden shadow-2xl border border-slate-700 bg-slate-900">
+            <div class="flex items-center justify-between gap-3 px-4 py-2.5 text-xs text-slate-300 border-b border-slate-800">
+              <span class="font-semibold truncate">
+                {example.name} · {example.place[embedLang]} · {isDe ? 'fiktives Beispiel' : 'fictional example'}
+              </span>
+              <button
+                type="button"
+                onClick={() => setPopupOpen(false)}
+                class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold cursor-pointer"
+              >
+                {isDe ? 'Schließen' : 'Close'} ×
+              </button>
+            </div>
+            <div class="flex-1 overflow-auto p-3 bg-slate-950">
+              <PreviewFrame
+                doc={previewDoc}
+                width={mobile ? 375 : null}
+                height={format === 'board' ? 640 : 380}
+                title={isDe ? 'Große Live-Vorschau' : 'Large live preview'}
+              />
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

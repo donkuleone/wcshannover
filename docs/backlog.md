@@ -495,3 +495,5 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
     4. **Split-Indexing-Prüfung (Phase 4):** Klären, ob überregionale Non-WSDC-Einzel-Events (`> 175 km`, z. B. Köln) in `isIndexableEventPage()` (`src/lib/seo.ts`) künftig aus der `wcs-hannover.de`-Sitemap zugunsten von `sugarpush.dance` herausgenommen werden sollen.
     5. **Backlinks / lokale Vernetzung:** Outreach an lokale Szenen (z. B. *Cologne Swing Connection*, bereits in [`docs/seo-offensive-v3.md`](./seo-offensive-v3.md) §6.2 notiert).
 * **`docs/todo.md` als Single Source of Truth:** Sobald einer dieser Punkte konkret zur manuellen Abarbeitung ansteht, dort unter `## Offen` eintragen.
+
+* **Umgesetzt (23.12.2026) – Veranstalter-Seite als Embed-Baukasten** (`/veranstalter/` auf sugarpush.dance): Format-Reiter Link/Nudge/Pinnwand-Liste, Snippet-Generatoren (Web Component & JS-Loader), Live-Vorschau mit fiktiven Events *Midnight Swing* & *River City WCS* inkl. Pop-up; Demo-Seiten `demo-dtownswing-*.html` entfernt. Siehe `docs/veranstalter-integration.md`.

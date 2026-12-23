@@ -7,7 +7,7 @@ const isSugarPush = process.env.PLAYWRIGHT_BRAND === 'sugarpush';
 
 export default defineConfig({
   testDir: './tests',
-  testIgnore: isSugarPush ? ['**/regression.spec.ts', '**/hero-*.spec.ts'] : ['**/sugarpush-smoke.spec.ts'],
+  testIgnore: isSugarPush ? ['**/regression.spec.ts', '**/hero-*.spec.ts'] : ['**/sugarpush-smoke.spec.ts', '**/organizer-builder.spec.ts'],
   timeout: 30_000,
   retries: process.env.CI ? 1 : 0,
   reporter: [['list']],

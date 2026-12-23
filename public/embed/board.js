@@ -163,7 +163,7 @@
   }
 
   function sendEmbedPing(cfg, mode, kind) {
-    if (!cfg || !cfg.eventId || !cfg.apiBase) return;
+    if (!cfg || !cfg.eventId || !cfg.apiBase || cfg.preview) return;
     try {
       var url = cfg.apiBase + '/api/embed-ping';
       var payload = JSON.stringify({
@@ -205,7 +205,9 @@
     var rawDisclaimer = attr('show-disclaimer').toLowerCase();
     var rawShow = attr('show').toLowerCase();
     var rawMin = Number(attr('min'));
+    var hasPreview = el.hasAttribute('preview') || el.hasAttribute('data-preview');
     return {
+      preview: hasPreview,
       display: attr('mode').toLowerCase() === 'nudge' ? 'nudge' : 'board',
       show: rawShow === 'tickets' || rawShow === 'partners' ? rawShow : 'all',
       min: Number.isFinite(rawMin) && rawMin > 0 ? Math.min(99, Math.floor(rawMin)) : 1,
@@ -361,7 +363,8 @@
         '<span class="sp-nudge-brand">sugarpush.dance ↗</span>' +
         '</a></div>';
       shadow.querySelectorAll('a[href]').forEach(function (link) {
-        link.addEventListener('click', function () {
+        link.addEventListener('click', function (ev) {
+          if (cfg.preview) ev.preventDefault();
           sendEmbedPing(cfg, pingMode(cfg, mode), 'click');
         });
       });
@@ -538,7 +541,8 @@
       });
 
       shadow.querySelectorAll('a[href]').forEach(function (link) {
-        link.addEventListener('click', function () {
+        link.addEventListener('click', function (ev) {
+          if (cfg.preview) ev.preventDefault();
           sendEmbedPing(cfg, pingMode(cfg, mode), 'click');
         });
       });
@@ -561,6 +565,13 @@
       state.loading = true;
       state.error = false;
       render();
+      if (cfg.preview && Array.isArray(window.__SPB_PREVIEW_POSTS)) {
+        // Vorschau auf sugarpush.dance/veranstalter/: fiktive Beispieldaten, kein Netzwerkzugriff
+        state.posts = window.__SPB_PREVIEW_POSTS;
+        state.loading = false;
+        render();
+        return;
+      }
       var url = cfg.apiBase + '/api/board?eventId=' + encodeURIComponent(cfg.eventId);
       fetch(url, { headers: { Accept: 'application/json' } })
         .then(function (r) {
@@ -593,7 +604,7 @@
         mountWidget(this);
       }
       static get observedAttributes() {
-        return ['event-id', 'event-url', 'lang', 'theme', 'limit', 'show-disclaimer', 'api-base', 'mode', 'show', 'min'];
+        return ['event-id', 'event-url', 'lang', 'theme', 'limit', 'show-disclaimer', 'api-base', 'mode', 'show', 'min', 'preview'];
       }
       attributeChangedCallback() {
         if (this.__spBoardReload) this.__spBoardReload();

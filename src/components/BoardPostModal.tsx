@@ -1,11 +1,19 @@
 import { useEffect, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics';
-import type { BoardDirection, BoardRole, BoardTicketKind, BoardType } from '../lib/board.ts';
+import {
+  BOARD_ROLE_OPTIONS,
+  BOARD_TICKET_KIND_OPTIONS,
+  type BoardDirection,
+  type BoardRole,
+  type BoardTicketKind,
+  type BoardType,
+} from '../lib/board.ts';
 import { BOARD_LANDING_EVENTS, type BoardLandingPreset } from '../lib/boardLanding.ts';
 import type { Locale } from '../lib/i18n.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
 import type { WcsEvent } from '../lib/types.ts';
 import { BoardEventCombobox } from './BoardEventCombobox';
+import { BoardLevelCombobox } from './BoardLevelCombobox';
 
 interface BoardPostModalProps {
   open: boolean;
@@ -36,8 +44,8 @@ export function BoardPostModal({
   const [eventId, setEventId] = useState(initialEventId);
   const [boardType, setBoardType] = useState<BoardType>(initialBoardType);
   const [direction, setDirection] = useState<BoardDirection>(initialBoardType === 'pairup' ? 'seek' : 'offer');
-  const [ticketKind, setTicketKind] = useState<BoardTicketKind>('single');
-  const [role, setRole] = useState<BoardRole>('any');
+  const [ticketKind, setTicketKind] = useState<BoardTicketKind>('couple_part');
+  const [role, setRole] = useState<BoardRole>('leader');
   const [level, setLevel] = useState('');
   const [price, setPrice] = useState('');
   const [note, setNote] = useState('');
@@ -61,7 +69,7 @@ export function BoardPostModal({
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape' && !e.defaultPrevented) onClose();
     };
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -122,7 +130,7 @@ export function BoardPostModal({
           direction,
           ticketKind: boardType === 'ticket' ? ticketKind : '',
           role,
-          level: level.trim(),
+          level: boardType === 'pairup' ? level.trim() : '',
           price: boardType === 'ticket' ? price.trim() : '',
           note: note.trim(),
           displayName: cleanName,
@@ -312,13 +320,23 @@ export function BoardPostModal({
                     onChange={(e) => setTicketKind((e.currentTarget as HTMLSelectElement).value as BoardTicketKind)}
                     class={INPUT_CLASS}
                   >
-                    <option value="single">{isDe ? 'Einzelpass / Fullpass' : 'Single / Full pass'}</option>
-                    <option value="couple_part">{isDe ? 'Teil eines Paar-Tickets' : 'Half of a couple ticket'}</option>
-                    <option value="party">{isDe ? 'Partypass' : 'Party pass'}</option>
+                    {BOARD_TICKET_KIND_OPTIONS.map((k) => (
+                      <option key={k} value={k}>
+                        {k === 'couple_part'
+                          ? isDe
+                            ? 'Couple-Ticket (1 Teil frei)'
+                            : 'Couple pass (1 spot free)'
+                          : k === 'single'
+                            ? isDe
+                              ? 'Einzelticket / Full Pass'
+                              : 'Single / Full Pass'
+                            : 'Party Pass'}
+                      </option>
+                    ))}
                   </select>
                 </div>
               )}
-              <div class={boardType === 'ticket' ? '' : 'sm:col-span-2'}>
+              <div>
                 <label for="board-modal-role" class={LABEL_CLASS}>
                   {isDe ? 'Rolle' : 'Role'}
                 </label>
@@ -328,32 +346,30 @@ export function BoardPostModal({
                   onChange={(e) => setRole((e.currentTarget as HTMLSelectElement).value as BoardRole)}
                   class={INPUT_CLASS}
                 >
-                  <option value="any">{isDe ? 'Egal / beide' : 'Any / both'}</option>
-                  <option value="leader">Leader</option>
-                  <option value="follower">Follower</option>
+                  {BOARD_ROLE_OPTIONS.map((r) => (
+                    <option key={r} value={r}>
+                      {r === 'leader' ? 'Leader' : r === 'follower' ? 'Follower' : isDe ? 'Egal / Switch' : 'Any / Switch'}
+                    </option>
+                  ))}
                 </select>
               </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div>
-                <label for="board-modal-level" class={LABEL_CLASS}>
-                  {isDe ? 'Level (optional)' : 'Level (optional)'}
-                </label>
-                <input
-                  id="board-modal-level"
-                  type="text"
-                  maxLength={48}
-                  value={level}
-                  onInput={(e) => setLevel((e.currentTarget as HTMLInputElement).value)}
-                  placeholder={isDe ? 'z. B. Novice / Open' : 'e.g. Novice / Open'}
-                  class={INPUT_CLASS}
-                />
-              </div>
-              {boardType === 'ticket' && (
+              {boardType === 'pairup' ? (
                 <div>
+                  <label for="board-modal-level" class={LABEL_CLASS}>
+                    {isDe ? 'WSDC-Level (optional)' : 'WSDC level (optional)'}
+                  </label>
+                  <BoardLevelCombobox
+                    id="board-modal-level"
+                    value={level}
+                    onChange={setLevel}
+                    locale={locale}
+                    inputClassName={INPUT_CLASS}
+                  />
+                </div>
+              ) : (
+                <div class="sm:col-span-2">
                   <label for="board-modal-price" class={LABEL_CLASS}>
-                    {isDe ? 'Preis (optional, Originalpreis)' : 'Price (optional, face value)'}
+                    {isDe ? 'Preis (optional, max. Originalpreis)' : 'Price (optional, max. face value)'}
                   </label>
                   <input
                     id="board-modal-price"
@@ -361,7 +377,7 @@ export function BoardPostModal({
                     maxLength={36}
                     value={price}
                     onInput={(e) => setPrice((e.currentTarget as HTMLInputElement).value)}
-                    placeholder={isDe ? 'z. B. 120 €' : 'e.g. €120'}
+                    placeholder={isDe ? 'z. B. 145 €' : 'e.g. 145 €'}
                     class={INPUT_CLASS}
                   />
                 </div>

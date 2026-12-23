@@ -257,4 +257,69 @@ test.describe('Pinnwand-Landingpages (/swap-board/, /ticket-swap/, /partner-sear
     await page.locator('[data-cta="create-post-picked"]').click();
     await expect(page.locator('[data-board-post-modal] [data-board-picker-selected]')).toContainText('Midnight Swing');
   });
+
+  test('Partner-Suche im Modal nutzt die WSDC-Level-Combobox (auf Ticket ausgeblendet)', async ({ page }) => {
+    await mockBoard(page, []);
+    let capturedBody: Record<string, unknown> | null = null;
+    await page.route('**/api/board', async (route) => {
+      if (route.request().method() === 'POST') {
+        capturedBody = JSON.parse(route.request().postData() || '{}') as Record<string, unknown>;
+        await route.fulfill({ status: 201, json: { ok: true, id: 'bp_testpairup1234', pending: true, emailSent: true } });
+        return;
+      }
+      await route.continue();
+    });
+
+    await page.goto('/swap-board/', { waitUntil: 'domcontentloaded' });
+    await page.locator('[data-cta="find-partner"]').click();
+    const modal = page.locator('[data-board-post-modal]');
+    await expect(modal).toBeVisible();
+
+    const levelInput = page.locator('#board-modal-level');
+    await expect(levelInput).toBeVisible();
+    await expect(levelInput).toHaveAttribute('role', 'combobox');
+    await expect(page.locator('#board-modal-price')).toHaveCount(0);
+    await expect(page.locator('#board-modal-ticket-kind')).toHaveCount(0);
+
+    await levelInput.focus();
+    const listbox = page.locator('[data-board-level-listbox]');
+    await expect(listbox).toBeVisible();
+    for (const lvl of ['Newcomer', 'Novice', 'Intermediate', 'Advanced', 'All Star', 'Champion']) {
+      await expect(listbox.locator(`[data-value="${lvl}"]`)).toBeVisible();
+    }
+
+    // Escape schließt zuerst nur die Combobox, nicht das ganze Modal
+    await levelInput.press('Escape');
+    await expect(listbox).toHaveCount(0);
+    await expect(modal).toBeVisible();
+
+    // Ticket-Tab blendet WSDC-Level aus und zeigt Ticket-Art & Preis
+    await modal.locator('[data-modal-type="ticket"]').click();
+    await expect(levelInput).toHaveCount(0);
+    await expect(page.locator('#board-modal-ticket-kind')).toBeVisible();
+    await expect(page.locator('#board-modal-price')).toBeVisible();
+
+    // Zurück auf Partner:in, Level auswählen und absenden
+    await modal.locator('[data-modal-type="pairup"]').click();
+    await levelInput.fill('all');
+    await listbox.locator('[data-value="All Star"]').dispatchEvent('mousedown');
+    await expect(levelInput).toHaveValue('All Star');
+
+    const modalSearch = page.locator('#board-modal-event-search');
+    await modalSearch.click();
+    await modal.locator('[data-board-picker-option="ev-midnight"]').dispatchEvent('mousedown');
+    await page.locator('#board-modal-name').fill('Sam');
+    await page.locator('#board-modal-email').fill('sam@example.com');
+    await page.locator('[data-board-modal-submit]').click();
+
+    await expect(page.locator('[data-board-modal-success]')).toBeVisible();
+    expect(capturedBody).toMatchObject({
+      eventId: 'ev-midnight',
+      boardType: 'pairup',
+      direction: 'seek',
+      level: 'All Star',
+      price: '',
+      ticketKind: '',
+    });
+  });
 });

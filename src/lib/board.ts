@@ -23,6 +23,19 @@ export type BoardStatus = 'pending' | 'active' | 'paused' | 'done' | 'reported' 
 export type BoardManageAction = 'done' | 'pause' | 'resume' | 'remove';
 export type BoardLocale = 'de' | 'en';
 
+/**
+ * Gemeinsame Auswahl-Optionen für alle Pinnwand-Composer-Modale
+ * (Event-Detailseite in `boardEmbed.ts` + Pinnwand-Landingpage in `BoardPostModal.tsx`).
+ * Single Source of Truth – Änderungen immer in beiden Modalen mitprüfen!
+ */
+/** WSDC-Skill-Level in aufsteigender Reihenfolge (Schreibweise wie in den offiziellen WSDC Registry Event Rules: „All Star“ ohne Bindestrich). */
+export const WSDC_LEVELS = ['Newcomer', 'Novice', 'Intermediate', 'Advanced', 'All Star', 'Champion'] as const;
+export const BOARD_TICKET_KIND_OPTIONS = ['couple_part', 'single', 'party'] as const satisfies readonly Exclude<
+  BoardTicketKind,
+  ''
+>[];
+export const BOARD_ROLE_OPTIONS = ['leader', 'follower', 'any'] as const satisfies readonly Exclude<BoardRole, ''>[];
+
 export interface BoardPostPublic {
   id: string;
   eventId: string;

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import boardPostModalSrc from '../components/BoardPostModal.tsx?raw';
 import { BOARD_INLINE_CSS, getBoardInlineScript, renderBoardSectionHtml } from './boardEmbed.ts';
 
 describe('boardEmbed', () => {
@@ -109,5 +110,31 @@ describe('WSDC-Level-Combobox', () => {
     expect(BOARD_INLINE_CSS).toContain('.board-combo-list');
     expect(getBoardInlineScript('sugarpush', 'de')).toContain('openLevelMenu');
     expect(getBoardInlineScript('sugarpush', 'de')).toContain('closeLevelMenu');
+  });
+
+  it('hält Event-Detail-Modal und Landingpage-Modal (BoardPostModal) synchron', async () => {
+    const { BOARD_ROLE_OPTIONS, BOARD_TICKET_KIND_OPTIONS, WSDC_LEVELS: SHARED_LEVELS } = await import('./board.ts');
+    const { WSDC_LEVELS: EMBED_LEVELS } = await import('./boardEmbed.ts');
+
+    expect(EMBED_LEVELS).toBe(SHARED_LEVELS);
+    const html = renderBoardSectionHtml({
+      brandId: 'sugarpush',
+      eventId: 'evt-5',
+      eventTitle: 'Midnight Swing',
+      eventSlugPath: '/events/midnight-swing/',
+      eventEndDate: '2027-02-14',
+      isUrgentStatus: false,
+      locale: 'de',
+      sugarPushBridgeUrl: 'https://sugarpush.dance/events/midnight-swing/#board',
+    });
+    for (const k of BOARD_TICKET_KIND_OPTIONS) expect(html).toContain(`<option value="${k}">`);
+    for (const r of BOARD_ROLE_OPTIONS) expect(html).toContain(`<option value="${r}">`);
+
+    expect(boardPostModalSrc).toContain('BoardLevelCombobox');
+    expect(boardPostModalSrc).toContain('BOARD_TICKET_KIND_OPTIONS');
+    expect(boardPostModalSrc).toContain('BOARD_ROLE_OPTIONS');
+    expect(boardPostModalSrc).toContain("boardType === 'pairup' ?");
+    expect(boardPostModalSrc).toContain("level: boardType === 'pairup' ? level.trim() : ''");
+    expect(boardPostModalSrc).not.toContain("placeholder={isDe ? 'z. B. Novice / Open'");
   });
 });

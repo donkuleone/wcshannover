@@ -8,8 +8,11 @@
  * - Auf `wcs-hannover.de`: KEINE eigene Pinnwand-UI — kompakte, immer sichtbare Brücke
  *   + Ghost-Pill oben mit Link zur Pinnwand auf `sugarpush.dance` (Option 1 + 2).
  */
+import { BOARD_ROLE_OPTIONS, BOARD_TICKET_KIND_OPTIONS, WSDC_LEVELS } from './board.ts';
 import { PIN_ICON_CSS, PIN_ICON_SVG } from './brandIcons.ts';
 import type { Locale } from './i18n.ts';
+
+export { WSDC_LEVELS };
 
 function esc(value: string): string {
   return String(value || '')
@@ -19,9 +22,6 @@ function esc(value: string): string {
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 }
-
-/** WSDC-Skill-Level in aufsteigender Reihenfolge (Schreibweise wie in den offiziellen WSDC Registry Event Rules: „All Star“ ohne Bindestrich). */
-export const WSDC_LEVELS = ['Newcomer', 'Novice', 'Intermediate', 'Advanced', 'All Star', 'Champion'] as const;
 
 export const BOARD_INLINE_CSS = `
 ${PIN_ICON_CSS}.badge-board {
@@ -565,9 +565,19 @@ export function renderBoardSectionHtml(params: {
         <div class="board-field" id="bf-ticket-kind-wrap">
           <label for="bf-ticket-kind">${isEn ? 'Ticket type' : 'Ticket-Art'}</label>
           <select id="bf-ticket-kind" name="ticketKind">
-            <option value="couple_part">${isEn ? 'Couple pass (1 spot free)' : 'Couple-Ticket (1 Teil frei)'}</option>
-            <option value="single">${isEn ? 'Single / Full Pass' : 'Einzelticket / Full Pass'}</option>
-            <option value="party">${isEn ? 'Party Pass' : 'Party Pass'}</option>
+            ${BOARD_TICKET_KIND_OPTIONS.map((k) => {
+              const label =
+                k === 'couple_part'
+                  ? isEn
+                    ? 'Couple pass (1 spot free)'
+                    : 'Couple-Ticket (1 Teil frei)'
+                  : k === 'single'
+                    ? isEn
+                      ? 'Single / Full Pass'
+                      : 'Einzelticket / Full Pass'
+                    : 'Party Pass';
+              return `<option value="${k}">${label}</option>`;
+            }).join('')}
           </select>
         </div>
       </div>
@@ -575,9 +585,11 @@ export function renderBoardSectionHtml(params: {
         <div class="board-field">
           <label for="bf-role">${isEn ? 'Role' : 'Rolle'}</label>
           <select id="bf-role" name="role">
-            <option value="leader">Leader</option>
-            <option value="follower">Follower</option>
-            <option value="any">${isEn ? 'Any / Switch' : 'Egal / Switch'}</option>
+            ${BOARD_ROLE_OPTIONS.map((r) => {
+              const label =
+                r === 'leader' ? 'Leader' : r === 'follower' ? 'Follower' : isEn ? 'Any / Switch' : 'Egal / Switch';
+              return `<option value="${r}">${label}</option>`;
+            }).join('')}
           </select>
         </div>
         <div class="board-field" id="bf-price-wrap">

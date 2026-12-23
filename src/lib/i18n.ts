@@ -621,6 +621,7 @@ const DE_DICT = {
   'footer.tool.pros': 'Pro- & Trainer-Radar',
   'footer.tool.veranstalter': 'Anbieter & Konditionen',
   'footer.tool.bpm': 'BPM-Zähler',
+  'footer.tool.swapBoard': 'Ticket-Pinnwand',
   'footer.tool.netzwerk': 'Szene & Netzwerk',
   'footer.deOnlyHint': '(DE)',
 
@@ -1162,6 +1163,7 @@ const EN_DICT: Record<TranslationKey, string> = {
   'footer.tool.pros': 'Pro & Teacher Radar',
   'footer.tool.veranstalter': 'Clubs & Schools (DE)',
   'footer.tool.bpm': 'BPM Counter',
+  'footer.tool.swapBoard': 'Swap Board',
   'footer.tool.netzwerk': 'Scene & Network',
   'footer.deOnlyHint': '(DE)',
 

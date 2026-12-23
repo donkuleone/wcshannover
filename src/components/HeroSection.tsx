@@ -335,6 +335,13 @@ export function HeroSection({
                         class="inline-flex items-center gap-1 underline underline-offset-4 decoration-dotted font-semibold text-wcsNavy-500 dark:text-slate-400 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors whitespace-nowrap"
                       >
                         {locale === 'en' ? 'About the project →' : 'Über das Projekt →'}
+                      </a>{' '}
+                      <a
+                        href={getLocalizedRoute('swapBoard', locale)}
+                        data-umami-event="Swap Board (Hero)"
+                        class="inline-flex items-center gap-1 underline underline-offset-4 decoration-dotted font-semibold text-wcsNavy-500 dark:text-slate-400 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors whitespace-nowrap"
+                      >
+                        {locale === 'en' ? 'Ticket Swap & Partner Search →' : 'Ticket-Tausch & Partnersuche →'}
                       </a>
                     </p>
                   </>

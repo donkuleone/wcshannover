@@ -44,6 +44,12 @@ async function mockBoard(page: Page, posts: unknown[], settings?: { inviteBelow:
 
 test.describe('Pinnwand-Landingpages (/swap-board/, /ticket-swap/, /partner-search/)', () => {
 
+  test('Interne Verlinkung: Startseite (Hero + Footer) verweist auf /swap-board/', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('main a[href="/swap-board/"]').first()).toBeAttached();
+    await expect(page.locator('#footer-tools-links a[href="/swap-board/"]')).toHaveCount(1);
+  });
+
   test('Vorschau ?preview=empty zeigt Leerzustand trotz Einträgen, nur mit Hinweisbanner', async ({ page }) => {
     await mockBoard(page, [post('a', 'ticket')]);
     await page.goto('/swap-board/?preview=empty', { waitUntil: 'domcontentloaded' });

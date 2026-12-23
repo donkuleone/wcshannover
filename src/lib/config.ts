@@ -132,6 +132,9 @@ const ALL_TOOL_FOOTER_LINKS = [
   ...(ACTIVE_BRAND.features.organizersDirectory
     ? [{ key: 'veranstalter', label: 'Anbieter & Konditionen', href: '/veranstalter/' }]
     : []),
+  ...(ACTIVE_BRAND.id === 'sugarpush'
+    ? [{ key: 'swapBoard', label: 'Swap Board', href: '/swap-board/' } as const]
+    : []),
   { key: 'bpm', label: 'BPM-Zähler', href: '/bpm/' },
   ...(ACTIVE_BRAND.id !== 'sugarpush'
     ? [{ key: 'netzwerk', label: 'Szene & Netzwerk', href: '/netzwerk/' } as const]

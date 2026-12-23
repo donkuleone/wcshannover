@@ -621,7 +621,7 @@ const DE_DICT = {
   'footer.tool.pros': 'Pro- & Trainer-Radar',
   'footer.tool.veranstalter': 'Anbieter & Konditionen',
   'footer.tool.bpm': 'BPM-Zähler',
-  'footer.tool.swapBoard': 'Tauschpinnwand',
+  'footer.tool.swapBoard': 'Pinnwand',
   'footer.tool.netzwerk': 'Szene & Netzwerk',
   'footer.deOnlyHint': '(DE)',
 

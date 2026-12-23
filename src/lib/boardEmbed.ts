@@ -379,6 +379,7 @@ html.dark .board-bridge-urgent {
 }
 .board-modal-head h3 { margin: 0; font-size: 1rem; font-weight: 800; }
 .board-field { display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 0.7rem; }
+.board-field[hidden] { display: none; }
 .board-field label { font-size: 0.76rem; font-weight: 700; color: var(--text); }
 .board-field input, .board-field select, .board-field textarea {
   width: 100%;

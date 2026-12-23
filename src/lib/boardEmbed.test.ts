@@ -73,4 +73,8 @@ describe('boardEmbed', () => {
     const hnScript = getBoardInlineScript('hannover', 'de');
     expect(hnScript).toContain("topBadge.classList.remove('badge-board-ghost')");
   });
+
+  it('hides inactive composer fields via .board-field[hidden] rule', () => {
+    expect(BOARD_INLINE_CSS).toContain('.board-field[hidden] { display: none; }');
+  });
 });

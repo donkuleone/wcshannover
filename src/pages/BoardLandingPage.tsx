@@ -223,9 +223,7 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
       return /^\d{4}-\d{2}-\d{2}$/.test(ev.datum) && (!todayIso || end >= todayIso);
     });
     const withPage = upcoming.filter((ev) => getEventDetailPath(ev, locale) !== null);
-    return withPage
-      .sort((a, b) => a.datum.localeCompare(b.datum))
-      .slice(0, 400);
+    return withPage.sort((a, b) => a.datum.localeCompare(b.datum));
   }, [events, todayIso, locale]);
 
   const postCountsByEvent = useMemo(() => {

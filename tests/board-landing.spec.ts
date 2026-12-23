@@ -168,4 +168,43 @@ test.describe('Pinnwand-Landingpages (/swap-board/, /ticket-swap/, /partner-sear
     await input.fill('zzzz-nonexistent');
     await expect(page.locator('[data-board-picker-empty]')).toBeVisible();
   });
+
+  test('Event-Combobox findet auch Events jenseits der ersten 400 Termine', async ({ page }) => {
+    const fillerEvents = Array.from({ length: 410 }, (_, i) => ({
+      ...EVENT,
+      id: `ev-filler-${i}`,
+      datum: `2099-02-${String((i % 28) + 1).padStart(2, '0')}`,
+      endDatum: `2099-02-${String((i % 28) + 1).padStart(2, '0')}`,
+      titel: `Earlier Event ${i}`,
+    }));
+    const lateEvent = {
+      ...EVENT,
+      id: 'ev-wsdc-dtownswing-jun27',
+      datum: '2099-06-10',
+      endDatum: '2099-06-13',
+      titel: 'D-TOWNSWING 2027 (WSDC Registry Event)',
+      region: 'duesseldorf',
+      regionLabel: 'Düsseldorf',
+    };
+    await page.route('**/data/events.json', (route) =>
+      route.fulfill({
+        json: {
+          schemaVersion: 1,
+          generatedAt: '',
+          todayIso: '2099-01-01',
+          count: fillerEvents.length + 1,
+          regionalCount: 0,
+          wsdcCount: 1,
+          events: [...fillerEvents, lateEvent],
+        },
+      }),
+    );
+    await page.route('**/api/board?all=1', (route) => route.fulfill({ json: { ok: true, posts: [] } }));
+    await page.goto('/swap-board/', { waitUntil: 'domcontentloaded' });
+
+    const input = page.locator('#board-event-search');
+    await input.click();
+    await input.fill('d-town');
+    await expect(page.locator('[data-board-picker-option="ev-wsdc-dtownswing-jun27"]')).toBeVisible();
+  });
 });

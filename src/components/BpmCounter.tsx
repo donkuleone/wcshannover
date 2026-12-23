@@ -336,7 +336,7 @@ export function BpmCounter({
           {showStandaloneLink && (
             <a
               href={getLocalizedRoute('bpm', locale)}
-              data-umami-event="BPM-Zähler: Standalone öffnen"
+              onClick={() => trackUmamiEvent('BPM-Zähler: Standalone öffnen')}
               class="shrink-0 px-3 py-2 rounded-xl text-xs font-semibold text-wcsNavy-700 dark:text-slate-300 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
             >
               {locale === 'en' ? 'Open full page ↗' : 'Als eigene Seite ↗'}

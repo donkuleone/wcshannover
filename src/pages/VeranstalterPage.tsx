@@ -136,16 +136,14 @@ export function VeranstalterPage() {
             <div class="flex flex-wrap items-center gap-2 shrink-0">
               <a
                 href="/planer/"
-                data-umami-event="Feature-Showcase"
-                data-umami-event-feature="planer"
+                onClick={() => trackUmamiEvent('Feature-Showcase', { feature: 'planer' })}
                 class="px-3.5 py-2 rounded-xl text-xs font-bold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 transition-colors"
               >
                 Event-Planer
               </a>
               <a
                 href="/bpm/"
-                data-umami-event="Feature-Showcase"
-                data-umami-event-feature="bpm"
+                onClick={() => trackUmamiEvent('Feature-Showcase', { feature: 'bpm' })}
                 class="px-3.5 py-2 rounded-xl text-xs font-bold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 transition-colors"
               >
                 BPM-Zähler

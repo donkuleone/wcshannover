@@ -193,9 +193,10 @@ export function Header({
                       <a
                         href={routeHref}
                         role="menuitem"
-                        data-umami-event="Navigation: Event-Planer"
-                        data-umami-event-ziel={item.key}
-                        onClick={() => setPlannerMenuOpen(false)}
+                        onClick={() => {
+                          trackUmamiEvent('Navigation: Event-Planer', { ziel: item.key });
+                          setPlannerMenuOpen(false);
+                        }}
                         class="block px-3 py-2 rounded-xl hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-900/80 transition-colors group"
                       >
                         <span class="block text-xs font-extrabold text-wcsNavy-900 dark:text-white group-hover:text-wcsPink-500 transition-colors">
@@ -490,9 +491,10 @@ export function Header({
                   <a
                     key={item.key}
                     href={routeHref}
-                    data-umami-event="Navigation: Event-Planer"
-                    data-umami-event-ziel={item.key}
-                    onClick={() => setMobileMenuOpen(false)}
+                    onClick={() => {
+                      trackUmamiEvent('Navigation: Event-Planer', { ziel: item.key });
+                      setMobileMenuOpen(false);
+                    }}
                     class="block px-2.5 py-2 rounded-xl text-xs font-bold text-wcsNavy-800 dark:text-slate-200 hover:bg-wcsNavy-50 dark:hover:bg-wcsNavy-900 hover:text-wcsPink-500 transition-colors"
                   >
                     {label}

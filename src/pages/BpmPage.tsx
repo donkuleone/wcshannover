@@ -3,6 +3,7 @@ import { BpmCounter, getWcsTempoZones } from '../components/BpmCounter.tsx';
 import { Footer } from '../components/Footer.tsx';
 import { Header } from '../components/Header.tsx';
 import { SubmitEventModal } from '../components/SubmitEventModal.tsx';
+import { trackUmamiEvent } from '../lib/analytics.ts';
 import { ACTIVE_BRAND, SITE_CONFIG } from '../lib/config.ts';
 import { getCurrentLocale, getLocalizedRoute, t } from '../lib/i18n.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
@@ -142,8 +143,7 @@ export function BpmPage() {
 
             <a
               href={getLocalizedRoute('planer', locale)}
-              data-umami-event="Feature-Showcase"
-              data-umami-event-feature="planer"
+              onClick={() => trackUmamiEvent('Feature-Showcase', { feature: 'planer' })}
               class="group rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-500/60 p-4 transition-colors space-y-1"
             >
               <span class="text-xs font-bold text-wcsPink-600 dark:text-wcsPink-400">
@@ -160,8 +160,7 @@ export function BpmPage() {
             {ACTIVE_BRAND.features.organizersDirectory && (
               <a
                 href="/veranstalter/"
-                data-umami-event="Feature-Showcase"
-                data-umami-event-feature="veranstalter"
+                onClick={() => trackUmamiEvent('Feature-Showcase', { feature: 'veranstalter' })}
                 class="group rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-500/60 p-4 transition-colors space-y-1"
               >
                 <span class="text-xs font-bold text-wcsPink-600 dark:text-wcsPink-400">

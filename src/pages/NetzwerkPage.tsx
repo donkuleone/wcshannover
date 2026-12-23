@@ -163,8 +163,7 @@ export function NetzwerkPage() {
               {ACTIVE_BRAND.features.organizersDirectory && (
                 <a
                   href="/veranstalter/"
-                  data-umami-event="Feature-Showcase"
-                  data-umami-event-feature="veranstalter"
+                  onClick={() => trackUmamiEvent('Feature-Showcase', { feature: 'veranstalter' })}
                   class="inline-flex items-center px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-wcsNavy-300 dark:border-slate-600 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
                 >
                   {t('network.ctaOrganizers', locale)}

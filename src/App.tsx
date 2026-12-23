@@ -524,8 +524,9 @@ export function App() {
                 <a
                   href="/veranstalter/"
                   id="open-organizers-link"
-                  data-umami-event="Anbieter-Vergleich"
-                  data-umami-event-position="Aktionsleiste"
+                  onClick={() =>
+                    trackUmamiEvent('Anbieter-Vergleich', { position: 'Aktionsleiste' })
+                  }
                   class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
                 >
                   <span>
@@ -536,7 +537,7 @@ export function App() {
                 <a
                   href={getLocalizedRoute('pros', locale)}
                   id="open-pro-radar-link"
-                  data-umami-event="Pro-Radar (Aktionsleiste)"
+                  onClick={() => trackUmamiEvent('Pro-Radar (Aktionsleiste)')}
                   class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
                 >
                   <span>
@@ -907,8 +908,7 @@ export function App() {
                       <a
                         id="timeline-fullpage-link"
                         href={`${getLocalizedRoute('planer', locale)}${buildPlannerFilterSearch(filterState)}`}
-                        data-umami-event="Kontext-Link: Planer"
-                        data-umami-event-ziel="planer"
+                        onClick={() => trackUmamiEvent('Kontext-Link: Planer', { ziel: 'planer' })}
                         class="text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
                       >
                         {t('nav.planner', locale)} ↗
@@ -917,8 +917,7 @@ export function App() {
                       <a
                         id="events-fullpage-link"
                         href={`${getLocalizedRoute('events', locale)}${buildPlannerFilterSearch(filterState)}`}
-                        data-umami-event="Kontext-Link: Planer"
-                        data-umami-event-ziel="events"
+                        onClick={() => trackUmamiEvent('Kontext-Link: Planer', { ziel: 'events' })}
                         class="text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
                       >
                         {t('footer.tool.events', locale)} ↗
@@ -1081,8 +1080,7 @@ export function App() {
           >
             <a
               href={getLocalizedRoute('planer', locale)}
-              data-umami-event="Feature-Showcase"
-              data-umami-event-feature="planer"
+              onClick={() => trackUmamiEvent('Feature-Showcase', { feature: 'planer' })}
               class="group flex items-start gap-3 rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-500/60 p-3.5 sm:p-4 shadow-xs transition-all"
             >
               <span class="shrink-0 mt-0.5 inline-flex items-center justify-center w-9 h-9 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsPink-500">
@@ -1114,8 +1112,7 @@ export function App() {
             {ACTIVE_BRAND.features.organizersDirectory ? (
               <a
                 href="/veranstalter/"
-                data-umami-event="Feature-Showcase"
-                data-umami-event-feature="veranstalter"
+                onClick={() => trackUmamiEvent('Feature-Showcase', { feature: 'veranstalter' })}
                 class="group flex items-start gap-3 rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-500/60 p-3.5 sm:p-4 shadow-xs transition-all"
               >
                 <span class="shrink-0 mt-0.5 inline-flex items-center justify-center w-9 h-9 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsPink-500">
@@ -1146,8 +1143,7 @@ export function App() {
             ) : (
               <a
                 href={getLocalizedRoute('pros', locale)}
-                data-umami-event="Feature-Showcase"
-                data-umami-event-feature="pros"
+                onClick={() => trackUmamiEvent('Feature-Showcase', { feature: 'pros' })}
                 class="group flex items-start gap-3 rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-500/60 p-3.5 sm:p-4 shadow-xs transition-all"
               >
                 <span class="shrink-0 mt-0.5 inline-flex items-center justify-center w-9 h-9 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsPink-500">
@@ -1181,8 +1177,7 @@ export function App() {
 
             <a
               href={getLocalizedRoute('bpm', locale)}
-              data-umami-event="Feature-Showcase"
-              data-umami-event-feature="bpm"
+              onClick={() => trackUmamiEvent('Feature-Showcase', { feature: 'bpm' })}
               class="group flex items-start gap-3 rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-500/60 p-3.5 sm:p-4 shadow-xs transition-all"
             >
               <span class="shrink-0 mt-0.5 inline-flex items-center justify-center w-9 h-9 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsPink-500">

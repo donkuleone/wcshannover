@@ -1,5 +1,5 @@
 import { useEffect } from 'preact/hooks';
-import { initReadEngagementTracking } from '../lib/analytics';
+import { initReadEngagementTracking, trackUmamiEvent } from '../lib/analytics';
 import { ACTIVE_BRAND, getLocalizedClaim, NAV_ITEMS, SITE_CONFIG, TOOL_FOOTER_LINKS } from '../lib/config';
 import { getCurrentLocale, getLocalizedRoute, t, type RouteKey } from '../lib/i18n';
 import { WcsLogo } from './WcsLogo';
@@ -91,8 +91,7 @@ export function Footer({ isSubpage = false }: FooterProps) {
               <a
                 key={tool.key}
                 href={getLocalizedRoute(tool.key as RouteKey, locale)}
-                data-umami-event="Tool-Link (Footer)"
-                data-umami-event-tool={tool.key}
+                onClick={() => trackUmamiEvent('Tool-Link (Footer)', { tool: tool.key })}
                 class="hover:text-wcsPink-500 transition-colors"
               >
                 {t(`footer.tool.${tool.key}` as Parameters<typeof t>[0], locale)}

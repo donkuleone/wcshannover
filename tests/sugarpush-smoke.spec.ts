@@ -35,7 +35,7 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
     await expect(page.locator('a[data-umami-event="Facebook-Gruppe"]')).toHaveCount(0);
     await expect(page.locator('a[data-umami-event="Shop (Hero)"]')).toHaveCount(0);
     await expect(
-      page.locator('#feature-showcase a[data-umami-event-feature="bpm"] p').first(),
+      page.locator('#feature-showcase a[href="/bpm/"] p').first(),
     ).toHaveText('BPM Counter');
 
     // Verify canonical, hreflang x-default -> EN root, Phase 3 index, follow, and Sugar Push Umami script

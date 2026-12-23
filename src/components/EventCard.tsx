@@ -133,9 +133,16 @@ function CompactDescription({
 
     measure();
 
+    let rafId: number | null = null;
     let observer: ResizeObserver | null = null;
     if (typeof ResizeObserver !== 'undefined') {
-      observer = new ResizeObserver(measure);
+      observer = new ResizeObserver(() => {
+        if (rafId !== null) return;
+        rafId = window.requestAnimationFrame(() => {
+          rafId = null;
+          measure();
+        });
+      });
       observer.observe(el);
     }
 
@@ -145,6 +152,7 @@ function CompactDescription({
 
     return () => {
       cancelled = true;
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
       observer?.disconnect();
     };
   }, [text, expanded]);
@@ -572,8 +580,12 @@ export function EventCard({
   return (
     <article
       id={domId ?? `event-${canonicalEvent.id}`}
-      onMouseEnter={() => onHoverEvent?.(canonicalEvent.id)}
-      onMouseLeave={() => onHoverEvent?.(null)}
+      onPointerEnter={(e) => {
+        if (e.pointerType === 'mouse') onHoverEvent?.(canonicalEvent.id);
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType === 'mouse') onHoverEvent?.(null);
+      }}
       class={`rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border p-3.5 sm:p-4 space-y-2 shadow-sm transition-all ${
         isHighlighted
           ? 'border-wcsPink-500 ring-2 ring-wcsPink-500/30'

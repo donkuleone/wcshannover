@@ -631,8 +631,12 @@ export function YearTimeline({
                         key={instanceKey}
                         data-timeline-event-id={ev.id}
                         data-timeline-conflict={conflict ? 'true' : 'false'}
-                        onMouseEnter={() => onHoverEvent?.(sourceEvent.id)}
-                        onMouseLeave={() => onHoverEvent?.(null)}
+                        onPointerEnter={(e) => {
+                          if (e.pointerType === 'mouse') onHoverEvent?.(sourceEvent.id);
+                        }}
+                        onPointerLeave={(e) => {
+                          if (e.pointerType === 'mouse') onHoverEvent?.(null);
+                        }}
                         class="relative overflow-hidden rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/95 border border-wcsNavy-200 dark:border-slate-700/80 pl-4 pr-3.5 sm:pl-[19px] sm:pr-4 py-3 shadow-xs hover:border-wcsPink-500/40 transition-colors"
                       >
                         <span

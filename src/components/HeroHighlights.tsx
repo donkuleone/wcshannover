@@ -306,9 +306,16 @@ function DetailCard({
 
     computeMaxLines();
 
+    let rafId: number | null = null;
     let observer: ResizeObserver | null = null;
     if (typeof ResizeObserver !== 'undefined') {
-      observer = new ResizeObserver(computeMaxLines);
+      observer = new ResizeObserver(() => {
+        if (rafId !== null) return;
+        rafId = window.requestAnimationFrame(() => {
+          rafId = null;
+          computeMaxLines();
+        });
+      });
       observer.observe(container);
     }
 
@@ -319,6 +326,7 @@ function DetailCard({
 
     return () => {
       cancelled = true;
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
       observer?.disconnect();
       window.removeEventListener('resize', computeMaxLines);
     };
@@ -337,9 +345,16 @@ function DetailCard({
 
     measure();
 
+    let rafId: number | null = null;
     let observer: ResizeObserver | null = null;
     if (typeof ResizeObserver !== 'undefined') {
-      observer = new ResizeObserver(measure);
+      observer = new ResizeObserver(() => {
+        if (rafId !== null) return;
+        rafId = window.requestAnimationFrame(() => {
+          rafId = null;
+          measure();
+        });
+      });
       observer.observe(el);
     }
 
@@ -349,6 +364,7 @@ function DetailCard({
 
     return () => {
       cancelled = true;
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
       observer?.disconnect();
     };
   }, [ev.beschreibung, descExpanded, effectiveMaxLines]);

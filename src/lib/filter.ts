@@ -47,9 +47,14 @@ export function isRegionalEvent(
   if (ev.distanceKm !== null && ev.distanceKm !== undefined) {
     return ev.distanceKm <= REGIONAL_RADIUS_KM;
   }
-  const labelMatch = ev.regionLabel ? String(ev.regionLabel).match(/~?\s*(\d{1,5})\s*km\b/i) : null;
+  const labelMatch = ev.regionLabel
+    ? String(ev.regionLabel).match(/~?\s*(\d+(?:[.,]\d+)?)\s*km\b/i)
+    : null;
   if (labelMatch) {
-    return Number(labelMatch[1]) <= REGIONAL_RADIUS_KM;
+    const parsedKm = parseFloat(labelMatch[1].replace(/\./g, '').replace(',', '.'));
+    if (!Number.isNaN(parsedKm)) {
+      return Math.round(parsedKm) <= REGIONAL_RADIUS_KM;
+    }
   }
   const cc = String(ev.countryCode || '').trim().toUpperCase();
   if (cc && cc !== 'DE') return false;

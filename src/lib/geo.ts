@@ -84,6 +84,7 @@ export const CITY_DISPLAY_NAMES: Record<string, string> = {
   annecy: 'Annecy',
   montpellier: 'Montpellier',
   toulouse: 'Toulouse',
+  bordeaux: 'Bordeaux',
   london: 'London',
   edinburgh: 'Edinburgh',
   newcastle: 'Newcastle',
@@ -192,6 +193,7 @@ export const CITY_COORDS: Record<string, readonly [number, number]> = {
   annecy: [45.8992, 6.1294],
   montpellier: [43.6108, 3.8767],
   toulouse: [43.6047, 1.4442],
+  bordeaux: [44.8378, -0.5792],
   london: [51.5072, -0.1276],
   edinburgh: [55.9533, -3.1883],
   newcastle: [54.9783, -1.6178],
@@ -302,7 +304,7 @@ const AT_CITIES = new Set(['wien', 'vienna', 'graz', 'salzburg', 'innsbruck', 'w
 const CH_CITIES = new Set(['zuerich', 'zurich', 'basel', 'bern', 'genf', 'geneva', 'lausanne', 'luzern', 'winterthur']);
 const NON_DACH_CITIES = new Set([
   'amsterdam', 'venray', 'liege', 'brussels', 'bruessel', 'paris', 'lyon', 'nimes', 'nantes', 'toulon',
-  'annecy', 'montpellier', 'toulouse', 'london', 'edinburgh', 'newcastle', 'manchester', 'dundalk',
+  'annecy', 'montpellier', 'toulouse', 'bordeaux', 'london', 'edinburgh', 'newcastle', 'manchester', 'dundalk',
   'krakow', 'warsaw', 'gdansk', 'prague', 'brno', 'budapest', 'stockholm', 'gothenburg', 'goeteborg',
   'umea', 'ostersund', 'oslo', 'trondheim', 'hamar', 'helsinki', 'leppavirta', 'madrid',
   'sanxenxo', 'lisbon', 'rome', 'milano', 'ljubljana', 'sofia',

@@ -159,6 +159,31 @@ describe('filterEvents, WSDC & Pro-Event rules', () => {
         countryCode: 'NL',
       }),
     ).toBe(false);
+    // Tausendertrennzeichen im regionLabel (z. B. ~1.130 km) dürfen nicht als 130 km fehlinterpretiert werden
+    expect(
+      isRegionalEvent({
+        wsdc: false,
+        distanceKm: null,
+        regionLabel: 'Bordeaux (FR) · ~1.130 km',
+        countryCode: 'FR',
+      }),
+    ).toBe(false);
+    expect(
+      isRegionalEvent({
+        wsdc: false,
+        distanceKm: null,
+        regionLabel: 'Toulouse (FR) · ~1.150 km',
+        countryCode: 'FR',
+      }),
+    ).toBe(false);
+    expect(
+      isRegionalEvent({
+        wsdc: false,
+        distanceKm: null,
+        regionLabel: 'Garbsen · ~15 km',
+        countryCode: 'DE',
+      }),
+    ).toBe(true);
     expect(getProWorkshopCount(SAMPLE_EVENTS)).toBe(3);
   });
 

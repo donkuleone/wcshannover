@@ -304,8 +304,22 @@ export function HeroSection({
       data-hero-section="true"
       class="relative overflow-hidden min-h-[calc(100svh-4rem-1px)] sm:min-h-[calc(100svh-5rem-1px)] flex flex-col justify-center bg-gradient-to-br from-wcsNavy-150 via-wcsNavy-100 to-wcsNavy-150 text-wcsNavy-900 border-b border-wcsNavy-200 dark:from-wcsNavy-900 dark:via-wcsNavy-800 dark:to-wcsNavy-950 dark:text-white dark:border-slate-800 transition-colors"
     >
-      <div class="pointer-events-none absolute -top-24 -left-24 w-80 h-80 rounded-full bg-wcsPink-500/25 dark:bg-wcsPink-500/20 blur-3xl" />
-      <div class="pointer-events-none absolute -bottom-24 right-0 w-96 h-96 rounded-full bg-wcsNavy-300/35 dark:bg-wcsNavy-500/25 blur-3xl" />
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full"
+        style={{
+          background:
+            'radial-gradient(circle, color-mix(in srgb, var(--color-wcsPink-500) 24%, transparent) 0%, transparent 70%)',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute -bottom-24 right-0 w-[28rem] h-[28rem] rounded-full"
+        style={{
+          background:
+            'radial-gradient(circle, color-mix(in srgb, var(--color-wcsNavy-500) 24%, transparent) 0%, transparent 70%)',
+        }}
+      />
 
       <div class="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 lg:py-6">
         <div class="grid grid-cols-1 lg:grid-cols-12 xl:grid-cols-1 gap-8 lg:gap-10 xl:gap-6 items-center">

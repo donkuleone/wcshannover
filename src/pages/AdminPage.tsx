@@ -241,6 +241,7 @@ export function AdminPage() {
         : ta('Admin & Freigabe (Intern) | Sugar Push / WCS Hannover');
   }, [adminLocale]);
   const [activeTab, setActiveTab] = useState<AdminTab>(() => getInitialAdminTab());
+  const [refreshNonce, setRefreshNonce] = useState(0);
   // `?tab=` aktuell halten (Deep-Links, Reload, Teilen); Seite springt beim Wechsel nach oben.
   useEffect(() => {
     const url = new URL(window.location.href);
@@ -271,7 +272,7 @@ export function AdminPage() {
     return () => {
       active = false;
     };
-  }, [overview, activeTab === 'home']); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [overview, refreshNonce, activeTab === 'home']); // eslint-disable-line react-hooks/exhaustive-deps
   const [authRequired, setAuthRequired] = useState(false);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -377,6 +378,7 @@ export function AdminPage() {
     loadOverviewAndQueue();
   }, [loadOverviewAndQueue]);
 
+
   useEffect(() => {
     const missing = submissions.filter(
       (s) => s.hasFlyer && !requestedFlyerIdsRef.current.has(s.id),
@@ -448,6 +450,25 @@ export function AdminPage() {
       setBoardRateLimitsLoading(false);
     }
   }, []);
+
+  /** Globales „Aktualisieren“: lädt alle Bereiche neu (Tab-Komponenten per key-Wechsel, Listen/Limits direkt). */
+  const [lastRefreshedAt, setLastRefreshedAt] = useState<Date | null>(null);
+  const [refreshingAll, setRefreshingAll] = useState(false);
+  const refreshAll = useCallback(async () => {
+    setRefreshingAll(true);
+    try {
+      await Promise.all([
+        loadOverviewAndQueue(),
+        loadEvents(eventsQuery),
+        loadRateLimits(),
+        loadBoardRateLimits(),
+      ]);
+      setRefreshNonce((n) => n + 1);
+      setLastRefreshedAt(new Date());
+    } finally {
+      setRefreshingAll(false);
+    }
+  }, [loadOverviewAndQueue, loadEvents, loadRateLimits, loadBoardRateLimits, eventsQuery]);
 
   const resetBoardRateLimits = async (params?: {
     bucketKey?: string;
@@ -1147,9 +1168,19 @@ export function AdminPage() {
               </button>
               <button
                 type="button"
-                onClick={loadOverviewAndQueue}
-                class="px-3.5 py-2 rounded-xl text-xs font-bold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500 transition-colors"
-              >{ta('Aktualisieren')}</button>
+                data-admin-refresh-all
+                onClick={() => void refreshAll()}
+                disabled={refreshingAll}
+                title={ta('Lädt alle Bereiche (Meldungen, Anfragen, Live-Änderungen, Analyse, Statistik, Limits) neu')}
+                class="px-3.5 py-2 rounded-xl text-xs font-bold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500 disabled:opacity-60 transition-colors"
+              >{refreshingAll ? ta('Aktualisiere…') : ta('Aktualisieren')}</button>
+              {lastRefreshedAt && (
+                <span data-admin-last-refreshed class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
+                  {ta('Zuletzt aktualisiert: {time}', {
+                    time: lastRefreshedAt.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }),
+                  })}
+                </span>
+              )}
             </div>
           )}
         </div>
@@ -1203,14 +1234,15 @@ export function AdminPage() {
             />
             <div class="flex-1 min-w-0 space-y-6">
             {activeTab === 'home' && (
-              <AdminHome fetchJson={fetchAdminJson} overview={overview} attention={attention} submissions={submissions} onNavigate={setActiveTab} />
+              <AdminHome key={refreshNonce} fetchJson={fetchAdminJson} overview={overview} attention={attention} submissions={submissions} onNavigate={setActiveTab} />
             )}
-            {activeTab === 'analytics' && <AdminAnalytics fetchJson={fetchAdminJson} />}
-            {activeTab === 'stats' && <AdminStats />}
-            {activeTab === 'pros' && <AdminProProfiles fetchJson={fetchAdminJson} onFeedback={onProsFeedback} />}
-            {activeTab === 'proRequests' && <AdminProRequests fetchJson={fetchAdminJson} onFeedback={onProsFeedback} onNavigate={setActiveTab} />}
+            {activeTab === 'analytics' && <AdminAnalytics key={refreshNonce} fetchJson={fetchAdminJson} />}
+            {activeTab === 'stats' && <AdminStats key={refreshNonce} />}
+            {activeTab === 'pros' && <AdminProProfiles key={refreshNonce} fetchJson={fetchAdminJson} onFeedback={onProsFeedback} />}
+            {activeTab === 'proRequests' && <AdminProRequests key={refreshNonce} fetchJson={fetchAdminJson} onFeedback={onProsFeedback} onNavigate={setActiveTab} />}
             {activeTab === 'board' && (
               <AdminBoard
+                key={refreshNonce}
                 fetchJson={fetchAdminJson}
                 onFeedback={(msg, isError) => {
                   if (isError) {
@@ -1225,6 +1257,7 @@ export function AdminPage() {
             )}
             {activeTab === 'edits' && (
               <AdminEditActivity
+                key={refreshNonce}
                 fetchJson={fetchAdminJson}
                 onFeedback={(msg, isError) => {
                   if (isError) {
@@ -1490,7 +1523,7 @@ export function AdminPage() {
               </section>
             )}
 
-            {activeTab === 'limits' && <AdminProRateLimits fetchJson={fetchAdminJson} onFeedback={onProsFeedback} />}
+            {activeTab === 'limits' && <AdminProRateLimits key={refreshNonce} fetchJson={fetchAdminJson} onFeedback={onProsFeedback} />}
             {activeTab === 'whatsapp' && (
               <section class="space-y-3">
                 {whatsappRequests.length === 0 ? (

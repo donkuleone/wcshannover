@@ -35,6 +35,25 @@ export function AdminProRateLimits({ fetchJson, onFeedback }: AdminProRateLimits
     }
   }, [fetchJson, onFeedback]);
 
+  const [resetting, setResetting] = useState(false);
+  const resetLimits = useCallback(async () => {
+    if (!window.confirm(ta('Wirklich alle Pro-Radar-Rate-Limits (Zähler von heute und früher) zurücksetzen?'))) return;
+    setResetting(true);
+    try {
+      const res = await fetchJson<{ ok: boolean; deleted: number }>('/api/admin/pro-rate-limits', { method: 'DELETE' });
+      onFeedback(
+        res.deleted === 1
+          ? ta('1 Rate-Limit-Eintrag zurückgesetzt.')
+          : ta('{deleted} Rate-Limit-Einträge zurückgesetzt.', { deleted: res.deleted }),
+      );
+      await load();
+    } catch (err) {
+      onFeedback(err instanceof Error ? err.message : ta('Zurücksetzen fehlgeschlagen.'), true);
+    } finally {
+      setResetting(false);
+    }
+  }, [fetchJson, onFeedback, load]);
+
   useEffect(() => {
     void load();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -51,6 +70,15 @@ export function AdminProRateLimits({ fetchJson, onFeedback }: AdminProRateLimits
               {ta('Löschanträge erfordern Double-Opt-In per E-Mail; Zähler speichern nur SHA-256-Hashes mit Tages-Salt.')}
             </p>
           </div>
+          <button
+            type="button"
+            data-pro-limits-reset
+            onClick={() => void resetLimits()}
+            disabled={loading || resetting}
+            class="px-3 py-1.5 rounded-xl bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-xs font-semibold text-wcsNavy-700 dark:text-slate-200 hover:border-wcsPink-500/60 cursor-pointer disabled:opacity-50"
+          >
+            {ta('Alle Limits zurücksetzen')}
+          </button>
           <button
             type="button"
             onClick={() => void load()}

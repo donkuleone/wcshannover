@@ -5,12 +5,13 @@ import {
 } from '../lib/boardLandingSettings';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { BoardEventCombobox } from '../components/BoardEventCombobox';
+import { BoardPostModal } from '../components/BoardPostModal';
 import { BpmModal } from '../components/BpmModal';
 import { Footer } from '../components/Footer';
 import { Header } from '../components/Header';
 import { SubmitEventModal } from '../components/SubmitEventModal';
 import { trackUmamiEvent } from '../lib/analytics';
-import { getBoardPostBadgeLabel, type BoardPostPublic } from '../lib/board.ts';
+import { getBoardPostBadgeLabel, type BoardPostPublic, type BoardType } from '../lib/board.ts';
 import {
   BOARD_LANDING_EVENTS,
   BOARD_LANDING_PRESETS,
@@ -162,6 +163,9 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
     parseBoardLandingFilters(typeof window === 'undefined' ? '' : window.location.search),
   );
   const [pickedEventId, setPickedEventId] = useState('');
+  const [composerOpen, setComposerOpen] = useState(false);
+  const [composerType, setComposerType] = useState<BoardType>(preset === 'partner' ? 'pairup' : 'ticket');
+  const [composerEventId, setComposerEventId] = useState('');
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -256,12 +260,11 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
     }
   };
 
-  const scrollToPicker = (kind: 'ticket' | 'partner') => {
-    trackUmamiEvent(BOARD_LANDING_EVENTS.cta, { preset, aktion: kind });
-    document.getElementById('find-event')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    window.setTimeout(() => {
-      document.getElementById('board-event-search')?.focus({ preventScroll: true });
-    }, 350);
+  const openComposer = (kind: 'ticket' | 'partner', preselectedEventId = '') => {
+    trackUmamiEvent(BOARD_LANDING_EVENTS.cta, { preset, aktion: 'modal_open', typ: kind });
+    setComposerType(kind === 'partner' ? 'pairup' : 'ticket');
+    setComposerEventId(preselectedEventId);
+    setComposerOpen(true);
   };
 
   const btnPrimary =
@@ -329,7 +332,7 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
           <p class="text-sm sm:text-base text-wcsNavy-600 dark:text-slate-300 leading-relaxed">{copy.intro}</p>
           <div class="flex flex-wrap justify-center gap-3 pt-1">
             {showTicketCta && (
-              <button type="button" class={btnPrimary} data-cta="offer-ticket" onClick={() => scrollToPicker('ticket')}>
+              <button type="button" class={btnPrimary} data-cta="offer-ticket" onClick={() => openComposer('ticket')}>
                 {CTA_OFFER_TICKET[locale]}
               </button>
             )}
@@ -338,7 +341,7 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
                 type="button"
                 class={showTicketCta ? btnSecondary : btnPrimary}
                 data-cta="find-partner"
-                onClick={() => scrollToPicker('partner')}
+                onClick={() => openComposer('partner')}
               >
                 {CTA_FIND_PARTNER[locale]}
               </button>
@@ -544,7 +547,8 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
                   <button
                     type="button"
                     class={btnPrimary}
-                    onClick={() => scrollToPicker(preset === 'partner' ? 'partner' : 'ticket')}
+                    data-cta="empty-create-post"
+                    onClick={() => openComposer(preset === 'partner' ? 'partner' : 'ticket')}
                   >
                     {isDe ? 'Als erste Person eintragen' : 'Be the first to post'}
                   </button>
@@ -556,12 +560,12 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
 
         <section id="find-event" class={`${card} space-y-3 scroll-mt-24`} data-board-picker>
           <h2 class="text-lg font-bold text-wcsNavy-900 dark:text-white">
-            {isDe ? 'Eintrag erstellen: Für welches Event?' : 'Create a post: for which event?'}
+            {isDe ? 'Event-Pinnwand öffnen oder direkt eintragen' : 'Open an event board or post right away'}
           </h2>
           <p class="text-sm text-wcsNavy-600 dark:text-slate-300">
             {isDe
-              ? 'Jeder Eintrag hängt an einem Event. Wähle es aus – du landest direkt bei der Pinnwand dieses Events.'
-              : 'Every post belongs to an event. Pick it – you’ll land right on that event’s board.'}
+              ? 'Suche dein Event aus – dann kannst du sofort hier einen Eintrag erstellen oder zur Pinnwand dieses Events wechseln.'
+              : 'Search for your event – then create a post right here or jump to that event’s board.'}
           </p>
           <div class="flex flex-col sm:flex-row gap-3">
             <BoardEventCombobox
@@ -572,6 +576,14 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
               locale={locale}
               inputId="board-event-search"
             />
+            <button
+              type="button"
+              data-cta="create-post-picked"
+              onClick={() => openComposer(preset === 'partner' ? 'partner' : 'ticket', pickedEventId)}
+              class={btnPrimary}
+            >
+              {isDe ? 'Eintrag erstellen' : 'Create post'}
+            </button>
             <a
               href={pickedHref ? `${pickedHref}#board` : undefined}
               aria-disabled={!pickedHref}
@@ -583,9 +595,9 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
                 }
                 trackUmamiEvent(BOARD_LANDING_EVENTS.cta, { preset, aktion: 'zum_event' });
               }}
-              class={`${btnPrimary} ${pickedHref ? '' : 'opacity-50 pointer-events-none'}`}
+              class={`${btnSecondary} ${pickedHref ? '' : 'opacity-50 pointer-events-none'}`}
             >
-              {isDe ? 'Zur Pinnwand des Events' : 'Go to the event’s board'}
+              {isDe ? 'Zur Pinnwand' : 'View board'}
             </a>
           </div>
         </section>
@@ -650,6 +662,16 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
 
       <Footer isSubpage />
 
+      <BoardPostModal
+        open={composerOpen}
+        onClose={() => setComposerOpen(false)}
+        events={pickableEvents}
+        postCounts={postCountsByEvent}
+        locale={locale}
+        preset={preset}
+        initialEventId={composerEventId}
+        initialBoardType={composerType}
+      />
       <SubmitEventModal open={submitModalOpen} onClose={() => setSubmitModalOpen(false)} />
       <BpmModal open={bpmModalOpen} onClose={() => setBpmModalOpen(false)} />
     </div>

@@ -1,0 +1,473 @@
+import { useEffect, useState } from 'preact/hooks';
+import { trackUmamiEvent } from '../lib/analytics';
+import type { BoardDirection, BoardRole, BoardTicketKind, BoardType } from '../lib/board.ts';
+import { BOARD_LANDING_EVENTS, type BoardLandingPreset } from '../lib/boardLanding.ts';
+import type { Locale } from '../lib/i18n.ts';
+import { getEventDetailPath } from '../lib/seo.ts';
+import type { WcsEvent } from '../lib/types.ts';
+import { BoardEventCombobox } from './BoardEventCombobox';
+
+interface BoardPostModalProps {
+  open: boolean;
+  onClose: () => void;
+  events: WcsEvent[];
+  postCounts: Map<string, number>;
+  locale: Locale;
+  preset: BoardLandingPreset;
+  initialEventId?: string;
+  initialBoardType?: BoardType;
+}
+
+const INPUT_CLASS =
+  'w-full rounded-xl border border-wcsNavy-200 dark:border-slate-700 bg-white dark:bg-wcsNavy-900 px-3 py-2 text-sm text-wcsNavy-900 dark:text-slate-100 placeholder:text-wcsNavy-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-wcsPink-500/40 focus:border-wcsPink-500';
+const LABEL_CLASS = 'block text-xs font-semibold text-wcsNavy-700 dark:text-slate-200 mb-1';
+
+export function BoardPostModal({
+  open,
+  onClose,
+  events,
+  postCounts,
+  locale,
+  preset,
+  initialEventId = '',
+  initialBoardType = 'ticket',
+}: BoardPostModalProps) {
+  const isDe = locale === 'de';
+  const [eventId, setEventId] = useState(initialEventId);
+  const [boardType, setBoardType] = useState<BoardType>(initialBoardType);
+  const [direction, setDirection] = useState<BoardDirection>(initialBoardType === 'pairup' ? 'seek' : 'offer');
+  const [ticketKind, setTicketKind] = useState<BoardTicketKind>('single');
+  const [role, setRole] = useState<BoardRole>('any');
+  const [level, setLevel] = useState('');
+  const [price, setPrice] = useState('');
+  const [note, setNote] = useState('');
+  const [displayName, setDisplayName] = useState('');
+  const [email, setEmail] = useState('');
+  const [hp, setHp] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const [doneEvent, setDoneEvent] = useState<{ title: string; href: string | null } | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    setEventId(initialEventId);
+    setBoardType(initialBoardType);
+    setDirection(initialBoardType === 'pairup' ? 'seek' : 'offer');
+    setError('');
+    setDoneEvent(null);
+    setHp('');
+  }, [open, initialEventId, initialBoardType]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  const selectedEvent = eventId ? events.find((ev) => ev.id === eventId) : undefined;
+  const selectedHref = selectedEvent ? getEventDetailPath(selectedEvent, locale) : null;
+
+  const resetForAnother = () => {
+    setLevel('');
+    setPrice('');
+    setNote('');
+    setError('');
+    setDoneEvent(null);
+  };
+
+  const handleSubmit = async (e: Event) => {
+    e.preventDefault();
+    setError('');
+
+    if (!selectedEvent) {
+      setError(isDe ? 'Bitte wähle zuerst ein Event aus.' : 'Please select an event first.');
+      return;
+    }
+    const cleanName = displayName.trim();
+    if (cleanName.length < 2) {
+      setError(
+        isDe
+          ? 'Bitte gib deinen Vornamen oder Anzeigenamen an (mind. 2 Zeichen).'
+          : 'Please enter your first name or alias (at least 2 characters).',
+      );
+      return;
+    }
+    const cleanEmail = email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanEmail)) {
+      setError(isDe ? 'Bitte gib eine gültige E-Mail-Adresse an.' : 'Please enter a valid email address.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/board', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          eventId: selectedEvent.id,
+          eventTitle: selectedEvent.titel,
+          eventSlugPath: selectedHref || '',
+          eventEndDate: selectedEvent.endDatum || selectedEvent.datum || '',
+          boardType,
+          direction,
+          ticketKind: boardType === 'ticket' ? ticketKind : '',
+          role,
+          level: level.trim(),
+          price: boardType === 'ticket' ? price.trim() : '',
+          note: note.trim(),
+          displayName: cleanName,
+          email: cleanEmail,
+          locale,
+          hp,
+        }),
+      });
+      const data = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+      if (!res.ok || !data?.ok) {
+        setError(
+          data?.error ||
+            (isDe
+              ? 'Der Eintrag konnte nicht gespeichert werden. Bitte versuche es erneut.'
+              : 'Could not save your post. Please try again.'),
+        );
+        return;
+      }
+      trackUmamiEvent(BOARD_LANDING_EVENTS.cta, {
+        preset,
+        aktion: 'modal_submit',
+        typ: boardType,
+      });
+      setDoneEvent({ title: selectedEvent.titel, href: selectedHref });
+    } catch {
+      setError(
+        isDe
+          ? 'Netzwerkfehler. Bitte prüfe deine Verbindung und versuche es erneut.'
+          : 'Network error. Please check your connection and try again.',
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div
+      class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-wcsNavy-950/65 backdrop-blur-xs"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="board-post-modal-title"
+      data-board-post-modal
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div class="relative w-full sm:max-w-lg max-h-[92svh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 shadow-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h2 id="board-post-modal-title" class="text-lg font-bold text-wcsNavy-900 dark:text-white leading-snug">
+              {isDe ? 'Neuen Pinnwand-Eintrag erstellen' : 'Create a new board post'}
+            </h2>
+            <p class="text-xs text-wcsNavy-500 dark:text-slate-400 mt-0.5">
+              {isDe
+                ? 'Ohne Account · deine E-Mail bleibt privat'
+                : 'No account needed · your email stays private'}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={isDe ? 'Dialog schließen' : 'Close dialog'}
+            data-board-modal-close
+            class="shrink-0 w-8 h-8 inline-flex items-center justify-center rounded-lg text-wcsNavy-500 hover:text-wcsNavy-900 hover:bg-wcsNavy-150 dark:text-slate-400 dark:hover:text-white dark:hover:bg-wcsNavy-700 transition-colors cursor-pointer"
+          >
+            <span aria-hidden="true" class="text-xl leading-none">
+              ×
+            </span>
+          </button>
+        </div>
+
+        {doneEvent ? (
+          <div class="space-y-4 py-2" data-board-modal-success>
+            <div class="rounded-xl border border-emerald-400/40 bg-emerald-500/10 p-4 space-y-1.5 text-emerald-950 dark:text-emerald-100">
+              <p class="text-sm font-bold">
+                {isDe ? 'Fast geschafft – bestätige kurz per E-Mail' : 'Almost done – confirm via email'}
+              </p>
+              <p class="text-xs leading-relaxed">
+                {isDe
+                  ? `Wir haben dir einen Bestätigungslink für deinen Eintrag bei „${doneEvent.title}“ geschickt. Sobald du darauf klickst, geht der Eintrag live.`
+                  : `We sent a confirmation link for your post on “${doneEvent.title}”. Once you click it, your post goes live.`}
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2.5">
+              {doneEvent.href && (
+                <a
+                  href={`${doneEvent.href}#board`}
+                  class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-semibold bg-wcsPink-600 hover:bg-wcsPink-700 dark:bg-wcsPink-500 dark:hover:bg-wcsPink-400 text-white dark:text-wcsNavy-950 transition-colors"
+                >
+                  {isDe ? 'Zur Event-Pinnwand' : 'View event board'}
+                </a>
+              )}
+              <button
+                type="button"
+                onClick={resetForAnother}
+                class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-semibold bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 transition-colors cursor-pointer"
+              >
+                {isDe ? 'Weiteren Eintrag erstellen' : 'Create another post'}
+              </button>
+              <button
+                type="button"
+                onClick={onClose}
+                class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-semibold text-wcsNavy-600 dark:text-slate-300 hover:text-wcsNavy-900 dark:hover:text-white transition-colors cursor-pointer"
+              >
+                {isDe ? 'Schließen' : 'Close'}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} class="space-y-3.5" noValidate>
+            <div>
+              <label for="board-modal-event-search" class={LABEL_CLASS}>
+                {isDe ? 'Event *' : 'Event *'}
+              </label>
+              <BoardEventCombobox
+                events={events}
+                selectedEvent={selectedEvent}
+                onSelect={setEventId}
+                postCounts={postCounts}
+                locale={locale}
+                inputId="board-modal-event-search"
+              />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <span class={LABEL_CLASS}>{isDe ? 'Kategorie' : 'Category'}</span>
+                <div class="grid grid-cols-2 rounded-xl border border-wcsNavy-200 dark:border-slate-700 bg-white dark:bg-wcsNavy-900 p-0.5 gap-0.5">
+                  {(
+                    [
+                      ['ticket', isDe ? 'Ticket' : 'Ticket'],
+                      ['pairup', isDe ? 'Partner:in' : 'Partner'],
+                    ] as Array<[BoardType, string]>
+                  ).map(([val, label]) => (
+                    <button
+                      key={val}
+                      type="button"
+                      data-modal-type={val}
+                      onClick={() => setBoardType(val)}
+                      class={`py-1.5 px-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                        boardType === val
+                          ? 'bg-wcsPink-600 dark:bg-wcsPink-500 text-white dark:text-wcsNavy-950'
+                          : 'text-wcsNavy-600 dark:text-slate-300 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-800'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <span class={LABEL_CLASS}>{isDe ? 'Angebot / Gesuch' : 'Offer / Request'}</span>
+                <div class="grid grid-cols-2 rounded-xl border border-wcsNavy-200 dark:border-slate-700 bg-white dark:bg-wcsNavy-900 p-0.5 gap-0.5">
+                  {(
+                    [
+                      ['offer', isDe ? 'Biete an' : 'Offer'],
+                      ['seek', isDe ? 'Suche' : 'Request'],
+                    ] as Array<[BoardDirection, string]>
+                  ).map(([val, label]) => (
+                    <button
+                      key={val}
+                      type="button"
+                      data-modal-direction={val}
+                      onClick={() => setDirection(val)}
+                      class={`py-1.5 px-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                        direction === val
+                          ? 'bg-wcsPink-600 dark:bg-wcsPink-500 text-white dark:text-wcsNavy-950'
+                          : 'text-wcsNavy-600 dark:text-slate-300 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-800'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {boardType === 'ticket' && (
+                <div>
+                  <label for="board-modal-ticket-kind" class={LABEL_CLASS}>
+                    {isDe ? 'Ticket-Art' : 'Ticket type'}
+                  </label>
+                  <select
+                    id="board-modal-ticket-kind"
+                    value={ticketKind}
+                    onChange={(e) => setTicketKind((e.currentTarget as HTMLSelectElement).value as BoardTicketKind)}
+                    class={INPUT_CLASS}
+                  >
+                    <option value="single">{isDe ? 'Einzelpass / Fullpass' : 'Single / Full pass'}</option>
+                    <option value="couple_part">{isDe ? 'Teil eines Paar-Tickets' : 'Half of a couple ticket'}</option>
+                    <option value="party">{isDe ? 'Partypass' : 'Party pass'}</option>
+                  </select>
+                </div>
+              )}
+              <div class={boardType === 'ticket' ? '' : 'sm:col-span-2'}>
+                <label for="board-modal-role" class={LABEL_CLASS}>
+                  {isDe ? 'Rolle' : 'Role'}
+                </label>
+                <select
+                  id="board-modal-role"
+                  value={role}
+                  onChange={(e) => setRole((e.currentTarget as HTMLSelectElement).value as BoardRole)}
+                  class={INPUT_CLASS}
+                >
+                  <option value="any">{isDe ? 'Egal / beide' : 'Any / both'}</option>
+                  <option value="leader">Leader</option>
+                  <option value="follower">Follower</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="board-modal-level" class={LABEL_CLASS}>
+                  {isDe ? 'Level (optional)' : 'Level (optional)'}
+                </label>
+                <input
+                  id="board-modal-level"
+                  type="text"
+                  maxLength={48}
+                  value={level}
+                  onInput={(e) => setLevel((e.currentTarget as HTMLInputElement).value)}
+                  placeholder={isDe ? 'z. B. Novice / Open' : 'e.g. Novice / Open'}
+                  class={INPUT_CLASS}
+                />
+              </div>
+              {boardType === 'ticket' && (
+                <div>
+                  <label for="board-modal-price" class={LABEL_CLASS}>
+                    {isDe ? 'Preis (optional, Originalpreis)' : 'Price (optional, face value)'}
+                  </label>
+                  <input
+                    id="board-modal-price"
+                    type="text"
+                    maxLength={36}
+                    value={price}
+                    onInput={(e) => setPrice((e.currentTarget as HTMLInputElement).value)}
+                    placeholder={isDe ? 'z. B. 120 €' : 'e.g. €120'}
+                    class={INPUT_CLASS}
+                  />
+                </div>
+              )}
+            </div>
+
+            <div>
+              <label for="board-modal-note" class={LABEL_CLASS}>
+                {isDe ? 'Kurze Notiz (optional)' : 'Short note (optional)'}
+              </label>
+              <textarea
+                id="board-modal-note"
+                rows={2}
+                maxLength={360}
+                value={note}
+                onInput={(e) => setNote((e.currentTarget as HTMLTextAreaElement).value)}
+                placeholder={
+                  isDe
+                    ? 'z. B. Fullpass inkl. Party, Umschreibung über den Veranstalter.'
+                    : 'e.g. Full pass incl. parties, name transfer via the organizer.'
+                }
+                class={INPUT_CLASS}
+              />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="board-modal-name" class={LABEL_CLASS}>
+                  {isDe ? 'Vorname / Anzeigename *' : 'First name / alias *'}
+                </label>
+                <input
+                  id="board-modal-name"
+                  type="text"
+                  required
+                  maxLength={48}
+                  value={displayName}
+                  onInput={(e) => setDisplayName((e.currentTarget as HTMLInputElement).value)}
+                  placeholder={isDe ? 'z. B. Alex' : 'e.g. Alex'}
+                  class={INPUT_CLASS}
+                />
+              </div>
+              <div>
+                <label for="board-modal-email" class={LABEL_CLASS}>
+                  {isDe ? 'E-Mail (bleibt privat) *' : 'Email (stays private) *'}
+                </label>
+                <input
+                  id="board-modal-email"
+                  type="email"
+                  required
+                  maxLength={160}
+                  value={email}
+                  onInput={(e) => setEmail((e.currentTarget as HTMLInputElement).value)}
+                  placeholder="name@example.com"
+                  class={INPUT_CLASS}
+                />
+              </div>
+            </div>
+
+            {/* Honeypot gegen Spam-Bots */}
+            <input
+              type="text"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              value={hp}
+              onInput={(e) => setHp((e.currentTarget as HTMLInputElement).value)}
+              class="hidden"
+            />
+
+            {error && (
+              <p
+                role="alert"
+                data-board-modal-error
+                class="rounded-xl border border-rose-400/40 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-800 dark:text-rose-200"
+              >
+                {error}
+              </p>
+            )}
+
+            <div class="flex flex-wrap items-center justify-end gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={onClose}
+                class="px-4 py-2.5 rounded-xl text-sm font-semibold text-wcsNavy-600 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-700 transition-colors cursor-pointer"
+              >
+                {isDe ? 'Abbrechen' : 'Cancel'}
+              </button>
+              <button
+                type="submit"
+                disabled={submitting}
+                data-board-modal-submit
+                class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-wcsPink-600 hover:bg-wcsPink-700 dark:bg-wcsPink-500 dark:hover:bg-wcsPink-400 text-white dark:text-wcsNavy-950 shadow-sm transition-colors cursor-pointer disabled:opacity-60"
+              >
+                {submitting
+                  ? isDe
+                    ? 'Wird gesendet …'
+                    : 'Sending …'
+                  : isDe
+                    ? 'Eintrag absenden'
+                    : 'Post entry'}
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}

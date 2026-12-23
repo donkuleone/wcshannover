@@ -207,4 +207,54 @@ test.describe('Pinnwand-Landingpages (/swap-board/, /ticket-swap/, /partner-sear
     await input.fill('d-town');
     await expect(page.locator('[data-board-picker-option="ev-wsdc-dtownswing-jun27"]')).toBeVisible();
   });
+
+  test('Eintrags-Modal öffnet direkt vom Hero, sendet an POST /api/board und zeigt Bestätigung', async ({ page }) => {
+    await mockBoard(page, []);
+    let capturedBody: Record<string, unknown> | null = null;
+    await page.route('**/api/board', async (route) => {
+      if (route.request().method() === 'POST') {
+        capturedBody = JSON.parse(route.request().postData() || '{}') as Record<string, unknown>;
+        await route.fulfill({ status: 201, json: { ok: true, id: 'bp_test123456789012', pending: true, emailSent: true } });
+        return;
+      }
+      await route.continue();
+    });
+
+    await page.goto('/swap-board/', { waitUntil: 'domcontentloaded' });
+    await page.locator('[data-cta="offer-ticket"]').click();
+    await expect(page.locator('[data-board-post-modal]')).toBeVisible();
+
+    const modalSearch = page.locator('#board-modal-event-search');
+    await modalSearch.click();
+    await modalSearch.fill('midnight');
+    await page.locator('[data-board-post-modal] [data-board-picker-option="ev-midnight"]').dispatchEvent('mousedown');
+    await expect(page.locator('[data-board-post-modal] [data-board-picker-selected]')).toContainText('Midnight Swing');
+
+    await page.locator('#board-modal-price').fill('120 €');
+    await page.locator('#board-modal-note').fill('Full pass at face value');
+    await page.locator('#board-modal-name').fill('Alex');
+    await page.locator('#board-modal-email').fill('alex@example.com');
+    await page.locator('[data-board-modal-submit]').click();
+
+    await expect(page.locator('[data-board-modal-success]')).toBeVisible();
+    expect(capturedBody).toMatchObject({
+      eventId: 'ev-midnight',
+      boardType: 'ticket',
+      direction: 'offer',
+      displayName: 'Alex',
+      email: 'alex@example.com',
+      price: '120 €',
+      locale: 'en',
+    });
+
+    await page.locator('[data-board-modal-close]').click();
+    await expect(page.locator('[data-board-post-modal]')).toHaveCount(0);
+
+    // Event unten wählen und über „Create post“ direkt vorausgewählt öffnen
+    const picker = page.locator('#board-event-search');
+    await picker.click();
+    await page.locator('[data-board-picker] [data-board-picker-option="ev-midnight"]').dispatchEvent('mousedown');
+    await page.locator('[data-cta="create-post-picked"]').click();
+    await expect(page.locator('[data-board-post-modal] [data-board-picker-selected]')).toContainText('Midnight Swing');
+  });
 });

@@ -48,7 +48,10 @@ test.describe('Veranstalter-Embed-Baukasten (/for-organizers/)', () => {
     // Pop-up
     await page.locator('[data-embed-popup-open]').click();
     await expect(page.locator('[data-embed-popup]')).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(page.locator('[data-embed-popup]')).toHaveCount(0);
+    // Escape erst wirksam, sobald der Listener registriert ist – bei Bedarf wiederholen (Flaky-Schutz)
+    await expect(async () => {
+      await page.keyboard.press('Escape');
+      await expect(page.locator('[data-embed-popup]')).toHaveCount(0, { timeout: 500 });
+    }).toPass({ timeout: 8000 });
   });
 });

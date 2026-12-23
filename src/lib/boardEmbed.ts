@@ -8,6 +8,7 @@
  * - Auf `wcs-hannover.de`: KEINE eigene Pinnwand-UI — kompakte, immer sichtbare Brücke
  *   + Ghost-Pill oben mit Link zur Pinnwand auf `sugarpush.dance` (Option 1 + 2).
  */
+import { PIN_ICON_CSS, PIN_ICON_SVG } from './brandIcons.ts';
 import type { Locale } from './i18n.ts';
 
 function esc(value: string): string {
@@ -20,7 +21,7 @@ function esc(value: string): string {
 }
 
 export const BOARD_INLINE_CSS = `
-.badge-board {
+${PIN_ICON_CSS}.badge-board {
   display: inline-flex;
   align-items: center;
   gap: 0.28rem;
@@ -461,7 +462,7 @@ export function renderBoardSectionHtml(params: {
   <div id="board-body">
     <div class="board-head">
       <div>
-        <h2 class="board-title">📌 ${isEn ? 'Waitlist &amp; Tickets' : 'Warteliste &amp; Tickets'}</h2>
+        <h2 class="board-title">${PIN_ICON_SVG}${isEn ? 'Waitlist &amp; Tickets' : 'Warteliste &amp; Tickets'}</h2>
         <p class="board-sub">${
           isEn
             ? 'Need a ticket transfer or registration partner?'
@@ -476,7 +477,7 @@ export function renderBoardSectionHtml(params: {
 </section>
 <div id="board-sticky-nudge" class="board-sticky-nudge is-hidden${params.isUrgentStatus ? ' is-urgent' : ''}" hidden role="complementary" aria-label="${esc(nudgeLabel)}">
   <button type="button" class="board-sticky-nudge-link" id="board-sticky-nudge-link" data-umami-event="Pinnwand-Sprung" data-umami-event-quelle="sticky-pill">
-    <span class="board-pin-icon" aria-hidden="true">📌</span>
+    <span class="board-pin-icon" aria-hidden="true">${PIN_ICON_SVG}</span>
     <span class="board-sticky-nudge-text" id="board-sticky-nudge-text">${nudgeText}</span>
   </button>
   <button type="button" class="board-sticky-nudge-cta" id="board-sticky-nudge-cta" data-umami-event="Pinnwand-Sprung" data-umami-event-quelle="sticky-pill">${nudgeCta}</button>
@@ -787,7 +788,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
             '<button type="button" class="btn btn-primary" id="board-open-composer-btn">+ ' + (isEn ? 'New post' : 'Eintrag erstellen') + '</button></div>';
         } else {
           bodyEl.innerHTML =
-            '<div class="board-head"><div><h2 class="board-title">📌 ' + (isEn ? 'Waitlist &amp; Tickets' : 'Warteliste &amp; Tickets') + '</h2>' +
+            '<div class="board-head"><div><h2 class="board-title">${PIN_ICON_SVG}' + (isEn ? 'Waitlist &amp; Tickets' : 'Warteliste &amp; Tickets') + '</h2>' +
             '<p class="board-sub">' + (isEn ? 'No posts yet — need a ticket transfer or registration partner?' : 'Noch keine Einträge — Ticket abzugeben oder Anmeldepartner:in gesucht?') + '</p></div>' +
             '<button type="button" class="btn btn-primary" id="board-open-composer-btn">+ ' + (isEn ? 'New post' : 'Eintrag erstellen') + '</button></div>';
         }
@@ -890,7 +891,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
           var ghostText = isUrgent
             ? (isEn ? 'Need a ticket? ↓' : 'Ticket gesucht? ↓')
             : (isEn ? 'Board ↓' : 'Pinnwand ↓');
-          topBadge.textContent = '📌 ' + ghostText;
+          topBadge.innerHTML = '${PIN_ICON_SVG}' + ghostText;
           topBadge.hidden = false;
         }
         return;

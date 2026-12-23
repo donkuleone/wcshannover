@@ -1,3 +1,4 @@
+import { PIN_ICON_PATH } from '../lib/brandIcons.ts';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { ACTIVE_BRAND, getLocalizedClaim, SITE_CONFIG } from '../lib/config.ts';
@@ -413,7 +414,9 @@ export function HeroSection({
                   title={locale === 'en' ? 'Ticket Swap & Partner Search' : 'Ticket-Tausch & Partnersuche'}
                   class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsPink-500/50 text-wcsNavy-900 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
                 >
-                  <span aria-hidden="true">📌</span>
+                  <svg class="w-4 h-4 text-wcsPink-500 shrink-0" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path fill="currentColor" transform="rotate(35 12 12)" d={PIN_ICON_PATH} />
+                  </svg>
                   <span>{locale === 'en' ? 'Tickets & Partners' : 'Tickets & Partner'}</span>
                 </a>
               )}

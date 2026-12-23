@@ -1,0 +1,24 @@
+/**
+ * Marken-Icons als Inline-SVG (`currentColor`).
+ * Regel: Icons verwenden immer die Markenfarben der aktiven Brand (Hannover-Pink bzw. Sugar-Push-Teal)
+ * statt farbiger System-Emojis. Die Farbe kommt über CSS (`--pink` auf Event-Seiten, `text-wcsPink-*` in Preact).
+ */
+
+/** Pinnnadel-Icon (Pinnwand/Board), ersetzt das 📌-Emoji. Farbe via CSS-Klasse `pin-icon` bzw. `currentColor`. */
+export const PIN_ICON_PATH =
+  'M8 2h8l-1.2 2v5.2c1.8 1 3.2 2.4 3.2 4.3 0 .5-.4.9-.9.9H12.9V21a.9.9 0 0 1-1.8 0v-5.6H6.9a.9.9 0 0 1-.9-.9c0-1.9 1.4-3.3 3.2-4.3V4L8 2z';
+
+export const PIN_ICON_SVG = `<svg class="pin-icon" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path fill="currentColor" transform="rotate(35 12 12)" d="${PIN_ICON_PATH}"/></svg>`;
+
+/** CSS für `.pin-icon`: Markenfarbe, außer im Dringlichkeits-Zustand (Amber) – dort `currentColor`. */
+export const PIN_ICON_CSS = `
+.pin-icon {
+  width: 1.05em;
+  height: 1.05em;
+  flex: none;
+  vertical-align: -0.17em;
+  margin-right: 0.3em;
+  color: var(--pink, var(--accent, #0d9488));
+}
+.badge-board-urgent .pin-icon { color: inherit; }
+`;

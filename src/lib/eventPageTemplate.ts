@@ -1,3 +1,4 @@
+import { PIN_ICON_SVG } from './brandIcons.ts';
 import {
   buildInlineReadEngagementScript,
   buildUmamiScriptTag,
@@ -1218,15 +1219,15 @@ export function renderStaticEventDetailHtml(
                   const pillText = isSugarPush
                     ? isUrgentStatus
                       ? locale === 'en'
-                        ? '📌 Need a ticket? ↓'
-                        : '📌 Ticket gesucht? ↓'
+                        ? 'Need a ticket? ↓'
+                        : 'Ticket gesucht? ↓'
                       : locale === 'en'
-                        ? '📌 Board ↓'
-                        : '📌 Pinnwand ↓'
+                        ? 'Board ↓'
+                        : 'Pinnwand ↓'
                     : isUrgentStatus
                       ? 'Ticket gesucht? ↗'
                       : 'Tickets & Partner ↗';
-                  return `<a id="detail-board-badge" class="${pillClasses}" href="${escapeHtml(pillHref)}"${isSugarPush ? '' : ' target="_blank" rel="noopener"'} data-event-board-badge="true" data-umami-event="Pinnwand-Sprung" data-umami-event-quelle="ghost-pill">${pillText}</a>`;
+                  return `<a id="detail-board-badge" class="${pillClasses}" href="${escapeHtml(pillHref)}"${isSugarPush ? '' : ' target="_blank" rel="noopener"'} data-event-board-badge="true" data-umami-event="Pinnwand-Sprung" data-umami-event-quelle="ghost-pill">${isSugarPush ? PIN_ICON_SVG : ''}${pillText}</a>`;
                 })()
               : ''
           }

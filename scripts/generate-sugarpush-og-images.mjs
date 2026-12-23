@@ -200,6 +200,51 @@ const CARDS = [
         <div class="mini-row"><span class="dot blue"></span><span>Transparent &amp; Ad-Free</span><span class="tag">Community</span></div>
       </div>`,
   },
+  {
+    file: 'swap-board.png',
+    kicker: 'COMMUNITY SWAP BOARD',
+    title: 'Ticket Swap &amp; Registration Partners',
+    subtitle: 'Sold out or on the waitlist? Dancers pass on passes at face value and find registration partners – free, no fees, community-run.',
+    pills: ['Face value only', 'No fees', 'No account', 'DE / EN'],
+    url: 'sugarpush.dance/swap-board/',
+    visual: `
+      <div class="visual-card">
+        <div class="mini-row"><span class="dot teal"></span><span>Follower pass · Midnight Swing</span><span class="tag teal-tag">Offer</span></div>
+        <div class="mini-row"><span class="dot amber"></span><span>Looking for a Leader · waitlist</span><span class="tag amber-tag">Partner</span></div>
+        <div class="mini-row"><span class="dot violet"></span><span>Couple pass · River City WCS</span><span class="tag violet-tag">Request</span></div>
+        <div class="mini-row"><span class="dot blue"></span><span>Name transfer at the organizer</span><span class="tag ">Safe</span></div>
+      </div>`,
+  },
+  {
+    file: 'ticket-swap.png',
+    kicker: 'WCS TICKET SWAP',
+    title: 'Pass On or Find a West Coast Swing Ticket',
+    subtitle: 'Offer a spare pass or request one – at face value, free of charge. The organizer handles the official name transfer.',
+    pills: ['Face value only', 'No payments', 'Free', 'DE / EN'],
+    url: 'sugarpush.dance/ticket-swap/',
+    visual: `
+      <div class="visual-card">
+        <div class="mini-row"><span class="dot teal"></span><span>Full pass · Follower</span><span class="tag teal-tag">Offer</span></div>
+        <div class="mini-row"><span class="dot violet"></span><span>Full pass · Leader</span><span class="tag violet-tag">Request</span></div>
+        <div class="mini-row"><span class="dot amber"></span><span>Couple pass · half</span><span class="tag amber-tag">Offer</span></div>
+        <div class="mini-row"><span class="dot blue"></span><span>Transfer via organizer</span><span class="tag ">Safe</span></div>
+      </div>`,
+  },
+  {
+    file: 'partner-search.png',
+    kicker: 'REGISTRATION PARTNER SEARCH',
+    title: 'Find a Partner and Skip the Waitlist',
+    subtitle: 'Separate Leader and Follower waitlists? Find a dancer in the missing role and register together – no dance-partner obligation.',
+    pills: ['Leader / Follower', 'Skip waitlists', 'No obligation', 'DE / EN'],
+    url: 'sugarpush.dance/partner-search/',
+    visual: `
+      <div class="visual-card">
+        <div class="mini-row"><span class="dot teal"></span><span>Follower looking for a Leader</span><span class="tag teal-tag">Follower</span></div>
+        <div class="mini-row"><span class="dot amber"></span><span>Leader looking for a Follower</span><span class="tag amber-tag">Leader</span></div>
+        <div class="mini-row"><span class="dot violet"></span><span>Any role · register together</span><span class="tag violet-tag">Any</span></div>
+        <div class="mini-row"><span class="dot blue"></span><span>Contact by e-mail</span><span class="tag ">Private</span></div>
+      </div>`,
+  },
 ];
 
 function renderCardHtml(card) {
@@ -364,7 +409,9 @@ async function main() {
       viewport: { width: 1200, height: 630 },
       deviceScaleFactor: 1,
     });
+    const only = process.argv.slice(2).filter((a) => a.endsWith('.png'));
     for (const card of CARDS) {
+      if (only.length > 0 && !only.includes(card.file)) continue;
       await page.setContent(renderCardHtml(card), { waitUntil: 'load' });
       const outPath = path.join(OUT_DIR, card.file);
       await page.screenshot({ path: outPath, type: 'png' });

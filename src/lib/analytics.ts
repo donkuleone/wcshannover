@@ -262,6 +262,13 @@ export function derivePageEngagementArea(pathname: string): string {
   if (clean.startsWith('/pros')) return 'Pros';
   if (clean.startsWith('/veranstalter')) return 'Veranstalter';
   if (clean.startsWith('/for-organizers')) return 'Für Veranstalter';
+  if (
+    clean.startsWith('/swap-board') ||
+    clean.startsWith('/ticket-swap') ||
+    clean.startsWith('/partner-search')
+  ) {
+    return 'Pinnwand-Landing';
+  }
   if (clean.startsWith('/netzwerk') || clean.startsWith('/network')) return 'Netzwerk';
   if (clean.startsWith('/bpm')) return 'BPM';
   if (clean.startsWith('/melden') || clean.startsWith('/submit')) return 'Melden';

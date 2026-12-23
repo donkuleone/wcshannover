@@ -155,6 +155,20 @@
     }
   }
 
+  // Rücklink („Powered by“) auf die passende Themenseite: Tickets → ticket-swap, Partner → partner-search, sonst Hub.
+  function topicUrl(cfg) {
+    var slug = cfg.show === 'tickets' ? 'ticket-swap' : cfg.show === 'partners' ? 'partner-search' : 'swap-board';
+    var path = (cfg.lang === 'de' ? '/de/' : '/') + slug + '/';
+    var url = withUtm(DEFAULT_API_BASE + path);
+    try {
+      var parsed = new URL(url);
+      parsed.searchParams.set('utm_content', 'powered-by');
+      return parsed.toString();
+    } catch (e) {
+      return url;
+    }
+  }
+
   function detectMode(el) {
     if (el && el.tagName && String(el.tagName).toUpperCase() === 'SUGARPUSH-BOARD') {
       return 'webcomponent';
@@ -528,7 +542,7 @@
         '<div class="sp-foot">' +
         disclaimerHtml +
         '<a class="sp-brand" href="' +
-        eventUrl +
+        esc(topicUrl(cfg)) +
         '" target="_blank" rel="noopener noreferrer">Powered by sugarpush.dance</a>' +
         '</div>' +
         '</div>';

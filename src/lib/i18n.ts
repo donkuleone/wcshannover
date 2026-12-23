@@ -22,6 +22,9 @@ export type RouteKey =
   | 'netzwerk'
   | 'about'
   | 'forOrganizers'
+  | 'swapBoard'
+  | 'ticketSwap'
+  | 'partnerSearch'
   | 'stats';
 
 export interface RouteMapping {
@@ -71,6 +74,9 @@ const ROUTE_MAPPINGS_SUGARPUSH: readonly RouteMapping[] = [
   { key: 'netzwerk', de: '/de/netzwerk/', en: '/network/', changefreq: 'monthly', priority: '0.7' },
   { key: 'about', de: '/de/about/', en: '/about/', changefreq: 'monthly', priority: '0.7' },
   { key: 'forOrganizers', de: '/de/for-organizers/', en: '/for-organizers/', changefreq: 'monthly', priority: '0.7' },
+  { key: 'swapBoard', de: '/de/swap-board/', en: '/swap-board/', changefreq: 'weekly', priority: '0.8' },
+  { key: 'ticketSwap', de: '/de/ticket-swap/', en: '/ticket-swap/', changefreq: 'weekly', priority: '0.8' },
+  { key: 'partnerSearch', de: '/de/partner-search/', en: '/partner-search/', changefreq: 'weekly', priority: '0.8' },
   { key: 'stats', de: '/stats/', en: null, changefreq: 'weekly', priority: '0.5' },
 ] as const;
 

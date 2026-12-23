@@ -1,0 +1,623 @@
+import { useEffect, useMemo, useState } from 'preact/hooks';
+import { BpmModal } from '../components/BpmModal';
+import { Footer } from '../components/Footer';
+import { Header } from '../components/Header';
+import { SubmitEventModal } from '../components/SubmitEventModal';
+import { trackUmamiEvent } from '../lib/analytics';
+import { getBoardPostBadgeLabel, type BoardPostPublic } from '../lib/board.ts';
+import {
+  BOARD_LANDING_EVENTS,
+  BOARD_LANDING_PRESETS,
+  buildBoardLandingShareUrl,
+  countBoardLandingPosts,
+  filterBoardLandingPosts,
+  formatBoardLandingCounter,
+  getBoardLandingPath,
+  getBoardLandingState,
+  parseBoardLandingFilters,
+  type BoardLandingPost,
+  type BoardLandingPreset,
+  type BoardLandingRole,
+} from '../lib/boardLanding.ts';
+import { getCurrentLocale, getLocalizedRoute, type Locale } from '../lib/i18n.ts';
+import { getEventDetailPath } from '../lib/seo.ts';
+import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
+import type { EventsPayload, WcsEvent } from '../lib/types.ts';
+
+interface BoardLandingPageProps {
+  preset: BoardLandingPreset;
+}
+
+interface PresetCopy {
+  badge: string;
+  h1: string;
+  intro: string;
+  emptyTitle: string;
+  emptyText: string;
+  faqQ: string;
+  faqA: string;
+}
+
+const COPY: Record<BoardLandingPreset, Record<Locale, PresetCopy>> = {
+  all: {
+    en: {
+      badge: 'Community swap board · free',
+      h1: 'Ticket swap & registration partners for West Coast Swing',
+      intro:
+        'Sold out? On the waitlist? Or a pass you can’t use? Dancers pass on tickets at face value and find registration partners here – free, without fees, organized by the community.',
+      emptyTitle: 'It’s quiet here right now – be the first',
+      emptyText:
+        'Every ticket that finds a new dancer and every pair that gets off the waitlist starts with one post. It takes about 30 seconds.',
+      faqQ: 'What is the swap board?',
+      faqA: 'A community notice board attached to every event: dancers offer or request tickets at face value and look for a registration partner when a waitlist is split by role. Payment and name transfer always stay with the organizer.',
+    },
+    de: {
+      badge: 'Community-Pinnwand · kostenlos',
+      h1: 'Ticket-Weitergabe & Anmeldepartner:innen für West Coast Swing',
+      intro:
+        'Ausverkauft? Auf der Warteliste? Oder ein Pass, den du nicht nutzen kannst? Hier geben Tänzer:innen Tickets zum Originalpreis weiter und finden Anmeldepartner:innen – kostenlos, ohne Gebühren, von der Community.',
+      emptyTitle: 'Noch ist es ruhig hier – sei die erste Person',
+      emptyText:
+        'Jedes Ticket, das eine neue Tänzer:in findet, und jedes Paar, das von der Warteliste kommt, beginnt mit einem Eintrag. Das dauert etwa 30 Sekunden.',
+      faqQ: 'Was ist die Pinnwand?',
+      faqA: 'Eine Community-Pinnwand an jedem Event: Tänzer:innen bieten Tickets zum Originalpreis an oder suchen welche und finden Anmeldepartner:innen, wenn eine Warteliste nach Rollen getrennt läuft. Zahlung und Umschreibung bleiben immer beim Veranstalter.',
+    },
+  },
+  tickets: {
+    en: {
+      badge: 'Ticket swap · face value only',
+      h1: 'Ticket swap for West Coast Swing events',
+      intro:
+        'A pass left over, or still looking for one? Offer your ticket or request one here – at face value, free of charge. The organizer handles the official name transfer.',
+      emptyTitle: 'No tickets listed yet – be the first',
+      emptyText:
+        'Can’t make it? Don’t let your pass go to waste. Post it once and interested dancers contact you by e-mail.',
+      faqQ: 'How does a ticket swap work?',
+      faqA: 'Post your offer or request on the event’s board, agree on the details with the other person by e-mail, and ask the organizer to transfer the name. We never handle payments – prices stay at face value.',
+    },
+    de: {
+      badge: 'Ticket-Weitergabe · nur zum Originalpreis',
+      h1: 'Ticket-Weitergabe für West-Coast-Swing-Events',
+      intro:
+        'Ein Pass übrig oder noch auf der Suche? Biete dein Ticket an oder frag nach einem – zum Originalpreis und kostenlos. Die offizielle Umschreibung macht der Veranstalter.',
+      emptyTitle: 'Noch keine Tickets eingetragen – sei die erste Person',
+      emptyText:
+        'Du kannst nicht kommen? Lass deinen Pass nicht verfallen. Einmal eintragen, interessierte Tänzer:innen melden sich per E-Mail bei dir.',
+      faqQ: 'Wie funktioniert die Ticket-Weitergabe?',
+      faqA: 'Du trägst Angebot oder Gesuch auf der Pinnwand des Events ein, klärst die Details per E-Mail mit der anderen Person und bittest den Veranstalter um die Umschreibung. Wir wickeln keine Zahlungen ab – der Preis bleibt der Originalpreis.',
+    },
+  },
+  partner: {
+    en: {
+      badge: 'Registration partner search',
+      h1: 'Find a registration partner and skip the waitlist',
+      intro:
+        'Many West Coast Swing events run separate Leader and Follower waitlists. Find a dancer in the missing role here and register together – no dance-partner obligation.',
+      emptyTitle: 'Nobody is searching yet – be the first',
+      emptyText:
+        'On the waitlist as a Follower or Leader? One post tells everyone else that you’re ready to register together.',
+      faqQ: 'How does the partner search help against waitlists?',
+      faqA: 'Where registration is in pairs, a Follower waits for a Leader (or vice versa). Post your role, pass type and period; once someone matches, you register together on the organizer’s website. You are not obliged to dance together.',
+    },
+    de: {
+      badge: 'Anmeldepartner:in gesucht',
+      h1: 'Anmeldepartner:in finden und an der Warteliste vorbeikommen',
+      intro:
+        'Viele West-Coast-Swing-Events führen getrennte Leader- und Follower-Wartelisten. Finde hier eine Person in der fehlenden Rolle und meldet euch gemeinsam an – ohne Tanzpartner-Zwang.',
+      emptyTitle: 'Noch sucht niemand – sei die erste Person',
+      emptyText:
+        'Als Follower oder Leader auf der Warteliste? Ein Eintrag zeigt allen anderen, dass du bereit bist, dich gemeinsam anzumelden.',
+      faqQ: 'Wie hilft die Partnersuche gegen Wartelisten?',
+      faqA: 'Wo paarweise angemeldet wird, wartet eine Follower:in auf eine Leader:in (oder umgekehrt). Trag Rolle, Pass-Typ und Zeitraum ein; sobald jemand passt, meldet ihr euch gemeinsam auf der Seite des Veranstalters an. Du bist nicht verpflichtet, miteinander zu tanzen.',
+    },
+  },
+};
+
+const CTA_OFFER_TICKET = { en: 'Offer a ticket', de: 'Ticket anbieten' };
+const CTA_FIND_PARTNER = { en: 'Find a registration partner', de: 'Anmeldepartner:in suchen' };
+
+const SWITCH_LABELS: Record<BoardLandingPreset, Record<Locale, string>> = {
+  all: { en: 'All', de: 'Alle' },
+  tickets: { en: 'Tickets', de: 'Tickets' },
+  partner: { en: 'Partner search', de: 'Partnersuche' },
+};
+
+function formatDate(iso: string, locale: Locale): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '';
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(locale === 'de' ? 'de-DE' : 'en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
+export function BoardLandingPage({ preset }: BoardLandingPageProps) {
+  const locale = getCurrentLocale();
+  const isDe = locale === 'de';
+  const copy = COPY[preset][locale];
+  const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
+  const [submitModalOpen, setSubmitModalOpen] = useState(false);
+  const [bpmModalOpen, setBpmModalOpen] = useState(false);
+  const [events, setEvents] = useState<WcsEvent[]>([]);
+  const [todayIso, setTodayIso] = useState('');
+  const [posts, setPosts] = useState<BoardLandingPost[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [filters, setFilters] = useState(() =>
+    parseBoardLandingFilters(typeof window === 'undefined' ? '' : window.location.search),
+  );
+  const [pickedEventId, setPickedEventId] = useState('');
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    applyTheme(theme, true);
+  }, [theme]);
+
+  useEffect(() => {
+    trackUmamiEvent(BOARD_LANDING_EVENTS.view, { preset, sprache: locale });
+  }, [preset, locale]);
+
+  useEffect(() => {
+    let active = true;
+    const eventsReq = fetch('/data/events.json')
+      .then((res) => (res.ok ? (res.json() as Promise<EventsPayload>) : null))
+      .catch(() => null);
+    const postsReq = fetch('/api/board?all=1', { headers: { Accept: 'application/json' } })
+      .then((res) => (res.ok ? (res.json() as Promise<{ ok?: boolean; posts?: BoardLandingPost[] }>) : null))
+      .catch(() => null);
+    Promise.all([eventsReq, postsReq]).then(([eventsPayload, postsPayload]) => {
+      if (!active) return;
+      if (eventsPayload && Array.isArray(eventsPayload.events)) {
+        setEvents(eventsPayload.events);
+        setTodayIso(eventsPayload.todayIso || '');
+      }
+      if (postsPayload && postsPayload.ok && Array.isArray(postsPayload.posts)) {
+        setPosts(postsPayload.posts);
+      } else {
+        setLoadError(true);
+      }
+      setLoading(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const eventById = useMemo(() => {
+    const map = new Map<string, WcsEvent>();
+    for (const ev of events) map.set(ev.id, ev);
+    return map;
+  }, [events]);
+
+  const visiblePosts = useMemo(
+    () => filterBoardLandingPosts(posts, preset, filters),
+    [posts, preset, filters],
+  );
+  const presetPosts = useMemo(() => filterBoardLandingPosts(posts, preset), [posts, preset]);
+  const counterText = formatBoardLandingCounter(countBoardLandingPosts(presetPosts), locale);
+  const listState = getBoardLandingState(visiblePosts.length);
+  const hasPostsInPreset = presetPosts.length > 0;
+
+  const pickableEvents = useMemo(() => {
+    const upcoming = events.filter((ev) => {
+      const end = ev.endDatum || ev.datum;
+      return /^\d{4}-\d{2}-\d{2}$/.test(ev.datum) && (!todayIso || end >= todayIso);
+    });
+    const withPage = upcoming.filter((ev) => getEventDetailPath(ev, locale) !== null);
+    return withPage
+      .sort((a, b) => a.datum.localeCompare(b.datum))
+      .slice(0, 400);
+  }, [events, todayIso, locale]);
+
+  const pickedEvent = pickedEventId ? eventById.get(pickedEventId) : undefined;
+  const pickedHref = pickedEvent ? getEventDetailPath(pickedEvent, locale) : null;
+  const filteredEvent = filters.event ? eventById.get(filters.event) : undefined;
+
+  const shareUrl = buildBoardLandingShareUrl(preset, locale, filters);
+
+  const setRole = (role: BoardLandingRole | '') => {
+    setFilters((prev) => ({ ...prev, role }));
+    trackUmamiEvent(BOARD_LANDING_EVENTS.filter, { preset, rolle: role || 'alle' });
+  };
+
+  const copyShare = async () => {
+    trackUmamiEvent(BOARD_LANDING_EVENTS.help, { preset, tipp: 'link_kopiert' });
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.prompt(isDe ? 'Link kopieren:' : 'Copy link:', shareUrl);
+    }
+  };
+
+  const scrollToPicker = (kind: 'ticket' | 'partner') => {
+    trackUmamiEvent(BOARD_LANDING_EVENTS.cta, { preset, aktion: kind });
+    document.getElementById('find-event')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const btnPrimary =
+    'inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold bg-wcsPink-600 hover:bg-wcsPink-700 dark:bg-wcsPink-500 dark:hover:bg-wcsPink-400 text-white dark:text-wcsNavy-950 shadow-sm transition-colors cursor-pointer';
+  const btnSecondary =
+    'inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-700 text-wcsNavy-800 dark:text-slate-100 border border-wcsNavy-200 dark:border-slate-700 transition-colors cursor-pointer';
+  const card =
+    'rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700/80 p-5';
+
+  const showTicketCta = preset !== 'partner';
+  const showPartnerCta = preset !== 'tickets';
+
+  const steps = isDe
+    ? [
+        ['1', 'Event wählen & eintragen', 'Wähle dein Event und trag Angebot oder Gesuch ein – ohne Account, etwa 30 Sekunden.'],
+        ['2', 'Passende Person meldet sich', 'Interessierte schreiben dir per E-Mail. Deine Adresse bleibt privat, bis du antwortest.'],
+        ['3', 'Umschreibung beim Veranstalter', 'Zahlung und Namensänderung laufen direkt zwischen euch bzw. über den Veranstalter.'],
+      ]
+    : [
+        ['1', 'Pick the event & post', 'Choose your event and post an offer or request – no account, about 30 seconds.'],
+        ['2', 'A match gets in touch', 'Interested dancers write you by e-mail. Your address stays private until you reply.'],
+        ['3', 'Transfer at the organizer', 'Payment and the name change happen directly between you or via the organizer.'],
+      ];
+
+  const tips = isDe
+    ? [
+        ['Link in deiner Gruppe teilen', 'Schick diese Seite in deine WCS-WhatsApp- oder Signal-Gruppe.', 'share'],
+        ['Beim nächsten Social erzählen', 'Ein Satz auf der Tanzfläche reicht: „Ticket übrig? Es gibt eine Pinnwand.“', 'social'],
+        ['Orga-Team ansprechen', 'Veranstalter:innen können die Pinnwand kostenlos auf ihrer Website einbinden.', 'orga'],
+      ]
+    : [
+        ['Share the link in your group', 'Send this page to your WCS WhatsApp or Signal group.', 'share'],
+        ['Mention it at the next social', 'One sentence on the dance floor is enough: “Got a spare ticket? There’s a board.”', 'social'],
+        ['Talk to your organizers', 'Organizers can add the board to their website for free.', 'orga'],
+      ];
+
+  const faqs: Array<[string, string]> = [
+    [copy.faqQ, copy.faqA],
+    isDe
+      ? ['Kostet das etwas?', 'Nein. Die Pinnwand ist kostenlos, werbefrei und ohne Vermittlungsgebühr. Es gibt keine Zahlungsabwicklung auf unserer Seite.']
+      : ['Does it cost anything?', 'No. The board is free, ad-free and has no brokerage fee. We never process payments.'],
+    isDe
+      ? ['Wer schreibt das Ticket um?', 'Immer der Veranstalter. Sprecht die Umschreibung frühzeitig mit ihm ab; manche Events erlauben sie nur bis zu einer bestimmten Frist.']
+      : ['Who transfers the ticket?', 'Always the organizer. Ask about the name change early – some events only allow it until a certain deadline.'],
+  ];
+
+  return (
+    <div class="min-h-screen flex flex-col bg-wcsNavy-100 text-wcsNavy-800 dark:bg-wcsNavy-900 dark:text-slate-100">
+      <Header
+        theme={theme}
+        onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+        isSubpage
+        onOpenSubmitModal={() => setSubmitModalOpen(true)}
+        onOpenBpmModal={() => setBpmModalOpen(true)}
+      />
+
+      <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-10" data-board-landing={preset}>
+        <section class="text-center space-y-4 max-w-3xl mx-auto">
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-wcsPink-100 text-wcsPink-700 dark:bg-wcsPink-900/50 dark:text-wcsPink-300 border border-wcsPink-200 dark:border-wcsPink-800">
+            {copy.badge}
+          </span>
+          <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white leading-tight">
+            {copy.h1}
+          </h1>
+          <p class="text-sm sm:text-base text-wcsNavy-600 dark:text-slate-300 leading-relaxed">{copy.intro}</p>
+          <div class="flex flex-wrap justify-center gap-3 pt-1">
+            {showTicketCta && (
+              <button type="button" class={btnPrimary} data-cta="offer-ticket" onClick={() => scrollToPicker('ticket')}>
+                {CTA_OFFER_TICKET[locale]}
+              </button>
+            )}
+            {showPartnerCta && (
+              <button
+                type="button"
+                class={showTicketCta ? btnSecondary : btnPrimary}
+                data-cta="find-partner"
+                onClick={() => scrollToPicker('partner')}
+              >
+                {CTA_FIND_PARTNER[locale]}
+              </button>
+            )}
+          </div>
+          <p class="text-xs text-wcsNavy-500 dark:text-slate-400">
+            {isDe
+              ? 'Kostenlos · ohne Gebühren · keine Zahlungsabwicklung – Umschreibung bleibt beim Veranstalter'
+              : 'Free · no fees · no payment handling – name transfer stays with the organizer'}
+          </p>
+        </section>
+
+        <nav aria-label={isDe ? 'Pinnwand-Bereiche' : 'Board sections'} class="flex justify-center">
+          <div class="inline-flex rounded-xl border border-wcsNavy-200 dark:border-slate-700 bg-wcsNavy-50 dark:bg-wcsNavy-800 p-1 gap-1" data-board-switcher>
+            {BOARD_LANDING_PRESETS.map((p) => (
+              <a
+                key={p}
+                href={getBoardLandingPath(p, locale)}
+                aria-current={p === preset ? 'page' : undefined}
+                data-switch={p}
+                onClick={() => trackUmamiEvent(BOARD_LANDING_EVENTS.filter, { preset, ziel: p })}
+                class={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
+                  p === preset
+                    ? 'bg-wcsPink-600 dark:bg-wcsPink-500 text-white dark:text-wcsNavy-950'
+                    : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-700'
+                }`}
+              >
+                {SWITCH_LABELS[p][locale]}
+              </a>
+            ))}
+          </div>
+        </nav>
+
+        <section class="space-y-4" aria-live="polite" data-board-posts>
+          {loading && (
+            <div class={`${card} text-sm text-wcsNavy-500 dark:text-slate-400`}>
+              {isDe ? 'Lade aktuelle Einträge…' : 'Loading current posts…'}
+            </div>
+          )}
+
+          {!loading && loadError && (
+            <div class={`${card} text-sm text-wcsNavy-600 dark:text-slate-300`}>
+              {isDe
+                ? 'Die Einträge konnten gerade nicht geladen werden. Du kannst trotzdem über deine Event-Seite mitmachen.'
+                : 'Posts couldn’t be loaded right now. You can still take part via your event page.'}
+            </div>
+          )}
+
+          {!loading && !loadError && (
+            <>
+              {counterText && (
+                <p class="text-center text-sm font-semibold text-wcsPink-700 dark:text-wcsPink-300" data-board-counter>
+                  {counterText}
+                </p>
+              )}
+
+              {hasPostsInPreset && (
+                <div class="flex flex-wrap items-center gap-2" data-board-filters>
+                  <span class="text-xs font-semibold text-wcsNavy-500 dark:text-slate-400">
+                    {isDe ? 'Rolle:' : 'Role:'}
+                  </span>
+                  {(
+                    [
+                      ['', isDe ? 'Alle' : 'All'],
+                      ['leader', 'Leader'],
+                      ['follower', 'Follower'],
+                    ] as Array<[BoardLandingRole | '', string]>
+                  ).map(([value, label]) => (
+                    <button
+                      key={value || 'all'}
+                      type="button"
+                      onClick={() => setRole(value)}
+                      aria-pressed={filters.role === value}
+                      class={`px-3 py-1 rounded-full text-xs font-semibold border cursor-pointer ${
+                        filters.role === value
+                          ? 'bg-wcsPink-600 dark:bg-wcsPink-500 text-white dark:text-wcsNavy-950 border-transparent'
+                          : 'bg-wcsNavy-50 dark:bg-wcsNavy-800 border-wcsNavy-200 dark:border-slate-700'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                  {filters.event && (
+                    <button
+                      type="button"
+                      onClick={() => setFilters((prev) => ({ ...prev, event: '' }))}
+                      class="px-3 py-1 rounded-full text-xs font-semibold border border-wcsNavy-200 dark:border-slate-700 bg-wcsNavy-50 dark:bg-wcsNavy-800 cursor-pointer"
+                    >
+                      {isDe ? 'Event: ' : 'Event: '}
+                      {filteredEvent?.titel || filters.event} ✕
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={copyShare}
+                    class="ml-auto px-3 py-1 rounded-full text-xs font-semibold border border-wcsNavy-200 dark:border-slate-700 bg-wcsNavy-50 dark:bg-wcsNavy-800 cursor-pointer"
+                  >
+                    {copied ? (isDe ? 'Kopiert ✓' : 'Copied ✓') : isDe ? 'Link teilen' : 'Share link'}
+                  </button>
+                </div>
+              )}
+
+              {listState === 'list' ? (
+                <ul class="grid gap-3 sm:grid-cols-2" data-board-list>
+                  {visiblePosts.map((post) => {
+                    const ev = eventById.get(post.eventId);
+                    const detailPath = ev ? getEventDetailPath(ev, locale) : null;
+                    const href = detailPath ? `${detailPath}#board-reply=${encodeURIComponent(post.id)}` : null;
+                    const meta = [
+                      post.level,
+                      post.price,
+                      post.displayName,
+                    ].filter((v) => v && String(v).trim());
+                    return (
+                      <li key={post.id} class={card} data-board-entry>
+                        <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-wcsPink-100 text-wcsPink-700 dark:bg-wcsPink-900/50 dark:text-wcsPink-300">
+                          {getBoardPostBadgeLabel(post as BoardPostPublic, locale)}
+                        </span>
+                        {ev && (
+                          <p class="mt-2 text-sm font-bold text-wcsNavy-900 dark:text-white">
+                            {ev.titel}
+                            <span class="block text-xs font-normal text-wcsNavy-500 dark:text-slate-400">
+                              {formatDate(ev.datum, locale)}
+                              {ev.regionLabel ? ` · ${ev.regionLabel}` : ''}
+                            </span>
+                          </p>
+                        )}
+                        {meta.length > 0 && (
+                          <p class="mt-1 text-xs text-wcsNavy-600 dark:text-slate-300">{meta.join(' · ')}</p>
+                        )}
+                        {post.note && (
+                          <p class="mt-2 text-sm text-wcsNavy-700 dark:text-slate-300">{post.note}</p>
+                        )}
+                        {href && (
+                          <a
+                            href={href}
+                            onClick={() => trackUmamiEvent(BOARD_LANDING_EVENTS.entry, { preset })}
+                            class="mt-3 inline-flex text-sm font-semibold text-wcsPink-700 dark:text-wcsPink-300 hover:underline"
+                          >
+                            {isDe ? 'Nachricht schreiben →' : 'Send a message →'}
+                          </a>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <div
+                  class="rounded-2xl border border-dashed border-wcsPink-300 dark:border-wcsPink-800 bg-wcsPink-50/60 dark:bg-wcsPink-900/20 p-6 sm:p-8 text-center space-y-4"
+                  data-board-empty
+                >
+                  <div aria-hidden="true" class="text-4xl">💃🕺</div>
+                  <h2 class="text-xl font-bold text-wcsNavy-900 dark:text-white">
+                    {hasPostsInPreset
+                      ? isDe
+                        ? 'Keine Treffer für diesen Filter'
+                        : 'No matches for this filter'
+                      : copy.emptyTitle}
+                  </h2>
+                  <p class="text-sm text-wcsNavy-600 dark:text-slate-300 max-w-xl mx-auto">
+                    {hasPostsInPreset
+                      ? isDe
+                        ? 'Probiere eine andere Rolle oder setze den Filter zurück.'
+                        : 'Try another role or reset the filter.'
+                      : copy.emptyText}
+                  </p>
+                  {!hasPostsInPreset && (
+                    <div
+                      class="max-w-md mx-auto text-left rounded-xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-dashed border-wcsNavy-300 dark:border-slate-600 p-4 opacity-80"
+                      data-board-example
+                    >
+                      <span class="inline-block text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded bg-wcsNavy-200 dark:bg-wcsNavy-700">
+                        {isDe ? 'Beispiel · fiktiv' : 'Example · fictional'}
+                      </span>
+                      <p class="mt-2 text-sm font-bold">
+                        {preset === 'partner'
+                          ? isDe
+                            ? 'Suche Leader zum gemeinsamen Anmelden'
+                            : 'Looking for a Leader to register together'
+                          : isDe
+                            ? 'Ticket-Angebot · Follower'
+                            : 'Ticket offer · Follower'}
+                      </p>
+                      <p class="text-xs text-wcsNavy-500 dark:text-slate-400">
+                        Midnight Swing · {isDe ? 'Fullpass zum Originalpreis' : 'Full pass at face value'}
+                      </p>
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    class={btnPrimary}
+                    onClick={() => scrollToPicker(preset === 'partner' ? 'partner' : 'ticket')}
+                  >
+                    {isDe ? 'Als erste Person eintragen' : 'Be the first to post'}
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+        </section>
+
+        <section id="find-event" class={`${card} space-y-3 scroll-mt-24`} data-board-picker>
+          <h2 class="text-lg font-bold text-wcsNavy-900 dark:text-white">
+            {isDe ? 'Eintrag erstellen: Für welches Event?' : 'Create a post: for which event?'}
+          </h2>
+          <p class="text-sm text-wcsNavy-600 dark:text-slate-300">
+            {isDe
+              ? 'Jeder Eintrag hängt an einem Event. Wähle es aus – du landest direkt bei der Pinnwand dieses Events.'
+              : 'Every post belongs to an event. Pick it – you’ll land right on that event’s board.'}
+          </p>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <select
+              aria-label={isDe ? 'Event auswählen' : 'Select event'}
+              class="flex-1 min-w-0 rounded-xl border border-wcsNavy-200 dark:border-slate-700 bg-white dark:bg-wcsNavy-900 px-3 py-2.5 text-sm"
+              value={pickedEventId}
+              onChange={(e) => setPickedEventId((e.currentTarget as HTMLSelectElement).value)}
+            >
+              <option value="">{isDe ? 'Event wählen …' : 'Choose event …'}</option>
+              {pickableEvents.map((ev) => (
+                <option key={ev.id} value={ev.id}>
+                  {formatDate(ev.datum, locale)} · {ev.titel}
+                  {ev.regionLabel ? ` (${ev.regionLabel})` : ''}
+                </option>
+              ))}
+            </select>
+            <a
+              href={pickedHref ? `${pickedHref}#board` : undefined}
+              aria-disabled={!pickedHref}
+              data-cta="go-to-event-board"
+              onClick={(e) => {
+                if (!pickedHref) {
+                  e.preventDefault();
+                  return;
+                }
+                trackUmamiEvent(BOARD_LANDING_EVENTS.cta, { preset, aktion: 'zum_event' });
+              }}
+              class={`${btnPrimary} ${pickedHref ? '' : 'opacity-50 pointer-events-none'}`}
+            >
+              {isDe ? 'Zur Pinnwand des Events' : 'Go to the event’s board'}
+            </a>
+          </div>
+        </section>
+
+        <section class="space-y-4">
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-wcsNavy-900 dark:text-white text-center">
+            {isDe ? 'So funktioniert’s' : 'How it works'}
+          </h2>
+          <div class="grid gap-4 sm:grid-cols-3">
+            {steps.map(([n, title, text]) => (
+              <div key={n} class={card}>
+                <span class="inline-flex w-8 h-8 items-center justify-center rounded-full bg-wcsPink-600 dark:bg-wcsPink-500 text-white dark:text-wcsNavy-950 text-sm font-bold">
+                  {n}
+                </span>
+                <h3 class="mt-3 text-sm font-bold text-wcsNavy-900 dark:text-white">{title}</h3>
+                <p class="mt-1 text-sm text-wcsNavy-600 dark:text-slate-300">{text}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section class="space-y-4" data-board-help>
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-wcsNavy-900 dark:text-white text-center">
+            {isDe ? 'Hilf mit, die Pinnwand zu beleben' : 'Help bring the board to life'}
+          </h2>
+          <div class="grid gap-4 sm:grid-cols-3">
+            {tips.map(([title, text, kind]) => (
+              <div key={kind} class={`${card} flex flex-col`}>
+                <h3 class="text-sm font-bold text-wcsNavy-900 dark:text-white">{title}</h3>
+                <p class="mt-1 text-sm text-wcsNavy-600 dark:text-slate-300 flex-1">{text}</p>
+                {kind === 'share' && (
+                  <button type="button" onClick={copyShare} class={`${btnSecondary} mt-3 !py-2`}>
+                    {copied ? (isDe ? 'Kopiert ✓' : 'Copied ✓') : isDe ? 'Link kopieren' : 'Copy link'}
+                  </button>
+                )}
+                {kind === 'orga' && (
+                  <a
+                    href={getLocalizedRoute('forOrganizers', locale)}
+                    onClick={() => trackUmamiEvent(BOARD_LANDING_EVENTS.help, { preset, tipp: 'orga' })}
+                    class={`${btnSecondary} mt-3 !py-2`}
+                  >
+                    {isDe ? 'Einbinden für Orgas' : 'For organizers'}
+                  </a>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section class="space-y-3 max-w-3xl mx-auto w-full" data-board-faq>
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-wcsNavy-900 dark:text-white text-center">
+            FAQ
+          </h2>
+          {faqs.map(([q, a]) => (
+            <details key={q} class={`${card} group`}>
+              <summary class="cursor-pointer text-sm font-semibold text-wcsNavy-900 dark:text-white">{q}</summary>
+              <p class="mt-2 text-sm text-wcsNavy-600 dark:text-slate-300">{a}</p>
+            </details>
+          ))}
+        </section>
+      </main>
+
+      <Footer isSubpage />
+
+      <SubmitEventModal open={submitModalOpen} onClose={() => setSubmitModalOpen(false)} />
+      <BpmModal open={bpmModalOpen} onClose={() => setBpmModalOpen(false)} />
+    </div>
+  );
+}

@@ -1,0 +1,91 @@
+import { expect, test, type Page } from '@playwright/test';
+
+// Läuft nur im Sugar-Push-Brand (`npm run test:e2e:sugarpush`).
+const EVENT = {
+  id: 'ev-midnight',
+  status: 'aktiv',
+  datum: '2099-06-10',
+  endDatum: '2099-06-12',
+  uhrzeit: '',
+  titel: 'Midnight Swing',
+  kategorie: 'festival',
+  region: 'berlin',
+  regionLabel: 'Berlin',
+  countryCode: 'DE',
+  wsdc: true,
+  pro: false,
+};
+
+function post(id: string, boardType: 'ticket' | 'pairup', role = 'follower') {
+  return {
+    id,
+    eventId: 'ev-midnight',
+    boardType,
+    direction: 'offer',
+    ticketKind: boardType === 'ticket' ? 'single' : '',
+    role,
+    level: '',
+    price: '',
+    note: `Notiz ${id}`,
+    displayName: '',
+    createdAt: '2099-01-01T00:00:00Z',
+    eventEndDate: '2099-06-12',
+  };
+}
+
+async function mockBoard(page: Page, posts: unknown[]) {
+  await page.route('**/data/events.json', (route) =>
+    route.fulfill({
+      json: { schemaVersion: 1, generatedAt: '', todayIso: '2099-01-01', count: 1, regionalCount: 0, wsdcCount: 1, events: [EVENT] },
+    }),
+  );
+  await page.route('**/api/board?all=1', (route) => route.fulfill({ json: { ok: true, posts } }));
+}
+
+test.describe('Pinnwand-Landingpages (/swap-board/, /ticket-swap/, /partner-search/)', () => {
+  test('0 Einträge: einladender Leerzustand mit fiktivem Beispiel, ohne Zähler', async ({ page }) => {
+    await mockBoard(page, []);
+    await page.goto('/swap-board/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('h1')).toContainText('Ticket swap');
+    await expect(page.locator('[data-board-empty]')).toBeVisible();
+    await expect(page.locator('[data-board-example]')).toContainText(/fictional/i);
+    await expect(page.locator('[data-board-counter]')).toHaveCount(0);
+    await expect(page.locator('[data-board-list]')).toHaveCount(0);
+  });
+
+  test('1–2 Einträge: Liste statt Leerzustand, noch kein Zähler', async ({ page }) => {
+    await mockBoard(page, [post('a', 'ticket'), post('b', 'pairup')]);
+    await page.goto('/swap-board/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('[data-board-entry]')).toHaveCount(2);
+    await expect(page.locator('[data-board-empty]')).toHaveCount(0);
+    await expect(page.locator('[data-board-counter]')).toHaveCount(0);
+  });
+
+  test('ab 3 Einträgen erscheint der Zähler; Presets filtern', async ({ page }) => {
+    await mockBoard(page, [post('a', 'ticket'), post('b', 'ticket'), post('c', 'pairup', 'leader')]);
+    await page.goto('/ticket-swap/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('[data-board-entry]')).toHaveCount(2);
+    await expect(page.locator('[data-board-counter]')).toHaveCount(0); // nur 2 Tickets im Preset
+    await page.goto('/swap-board/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('[data-board-counter]')).toContainText('2 tickets available');
+    await page.goto('/partner-search/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('[data-board-entry]')).toHaveCount(1);
+  });
+
+  test('Umschalter verlinkt alle drei Seiten, DE-Seite liegt unter /de/', async ({ page }) => {
+    await mockBoard(page, []);
+    await page.goto('/de/ticket-swap/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+    const hrefs = await page.locator('[data-board-switcher] a').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
+    expect(hrefs).toEqual(['/de/swap-board/', '/de/ticket-swap/', '/de/partner-search/']);
+    await expect(page.locator('[data-switch="tickets"]')).toHaveAttribute('aria-current', 'page');
+  });
+
+  test('Canonical ist parameterlos, auch bei Filter-Link', async ({ page }) => {
+    await mockBoard(page, [post('a', 'ticket')]);
+    await page.goto('/ticket-swap/?role=follower&event=ev-midnight', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://sugarpush.dance/ticket-swap/');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index, follow');
+    await expect(page.locator('[data-board-entry]')).toHaveCount(1);
+  });
+});

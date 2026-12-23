@@ -241,11 +241,35 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
     expect(sitemap).not.toContain('https://sugarpush.dance/en/');
 
     // Verify all 7 OG images in dist-sugarpush/og/ match Sugar Push assets (no Hannover leak)
-    const ogFiles = ['home.png', 'planer.png', 'events.png', 'karte.png', 'kalender.png', 'bpm.png', 'wsdc.png'];
+    const ogFiles = [
+      'home.png',
+      'planer.png',
+      'events.png',
+      'karte.png',
+      'kalender.png',
+      'bpm.png',
+      'wsdc.png',
+      'swap-board.png',
+      'ticket-swap.png',
+      'partner-search.png',
+    ];
     for (const file of ogFiles) {
       const builtOg = fs.readFileSync(path.join(distDir, 'og', file));
       const brandOg = fs.readFileSync(path.resolve(process.cwd(), 'public/brands/sugarpush/og', file));
       expect(builtOg.equals(brandOg)).toBe(true);
+    }
+
+    // Pinnwand-Landingpages: EN-Root + DE unter /de/, self-canonical (parameterlos), index,follow, in der Sitemap
+    for (const slug of ['swap-board', 'ticket-swap', 'partner-search']) {
+      const enHtml = fs.readFileSync(path.join(distDir, slug, 'index.html'), 'utf8');
+      const deHtml = fs.readFileSync(path.join(distDir, 'de', slug, 'index.html'), 'utf8');
+      expect(enHtml).toContain(`<link rel="canonical" href="https://sugarpush.dance/${slug}/"`);
+      expect(deHtml).toContain(`<link rel="canonical" href="https://sugarpush.dance/de/${slug}/"`);
+      expect(enHtml).toContain('content="index, follow"');
+      expect(enHtml).not.toContain('noindex');
+      expect(enHtml).not.toContain('Hannover');
+      expect(sitemap).toContain(`<loc>https://sugarpush.dance/${slug}/</loc>`);
+      expect(sitemap).toContain(`<loc>https://sugarpush.dance/de/${slug}/</loc>`);
     }
 
     // Verify Sugar Push 404.html has no Hannover branding leak

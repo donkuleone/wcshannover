@@ -1,5 +1,6 @@
 /**
  * GET  /api/board?counts=1          → Zähl-Map { [eventId]: { tickets, pairup } } für Chips (beide Brands)
+ * GET  /api/board?all=1             → Öffentliche Liste aller aktiven Einträge über alle Events (Landingpages /swap-board/ etc., max. 200)
  * GET  /api/board?eventId=<id>      → Öffentliche Liste aktiver Pinnwand-Einträge (ohne E-Mail / Token-Hashes)
  * POST /api/board                   → Neuen Eintrag anlegen (Status 'pending') + Double-Opt-In-Mail per Resend
  */
@@ -98,6 +99,56 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
 
       return jsonResponse(
         { ok: true, counts },
+        200,
+        corsHeaders,
+        'public, max-age=60, stale-while-revalidate=120',
+      );
+    }
+
+    if (url.searchParams.get('all') === '1') {
+      const allResult = await db
+        .prepare(
+          `SELECT id, event_id, board_type, direction, ticket_kind, role, level, price, note, display_name, event_end_date, created_at
+           FROM board_posts
+           WHERE status = 'active' AND (event_end_date = '' OR event_end_date >= ?)
+           ORDER BY created_at DESC
+           LIMIT 200;`,
+        )
+        .bind(todayIso)
+        .all<{
+          id: string;
+          event_id: string;
+          board_type: 'ticket' | 'pairup';
+          direction: 'offer' | 'seek';
+          ticket_kind: '' | 'single' | 'couple_part' | 'party';
+          role: '' | 'leader' | 'follower' | 'any';
+          level: string;
+          price: string;
+          note: string;
+          display_name: string;
+          event_end_date: string;
+          created_at: string;
+        }>();
+
+      const allPosts: Array<BoardPostPublic & { eventEndDate: string }> = (allResult.results ?? [])
+        .filter((row) => row.event_id && !isBoardPostExpired(row.event_end_date, todayIso))
+        .map((row) => ({
+          id: row.id,
+          eventId: row.event_id,
+          boardType: row.board_type,
+          direction: row.direction,
+          ticketKind: row.ticket_kind,
+          role: row.role,
+          level: row.level,
+          price: row.price,
+          note: row.note,
+          displayName: row.display_name,
+          createdAt: row.created_at,
+          eventEndDate: row.event_end_date,
+        }));
+
+      return jsonResponse(
+        { ok: true, posts: allPosts },
         200,
         corsHeaders,
         'public, max-age=60, stale-while-revalidate=120',

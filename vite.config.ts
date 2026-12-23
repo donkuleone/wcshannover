@@ -566,6 +566,24 @@ function applyBrandHtmlTransform(): Plugin {
           deNew: '/de/for-organizers/',
           enNew: '/for-organizers/',
         },
+        {
+          deOld: '/swap-board/',
+          enOld: '/en/swap-board/',
+          deNew: '/de/swap-board/',
+          enNew: '/swap-board/',
+        },
+        {
+          deOld: '/ticket-swap/',
+          enOld: '/en/ticket-swap/',
+          deNew: '/de/ticket-swap/',
+          enNew: '/ticket-swap/',
+        },
+        {
+          deOld: '/partner-search/',
+          enOld: '/en/partner-search/',
+          deNew: '/de/partner-search/',
+          enNew: '/partner-search/',
+        },
       ];
       for (const mapping of sugarPushRouteMap) {
         const deOldUrl = `https://sugarpush.dance${mapping.deOld}`;
@@ -840,6 +858,24 @@ function relocateSugarPushLocaleRoutes(outDir: string): void {
       enFrom: 'en/for-organizers/index.html',
       enTo: 'for-organizers/index.html',
     },
+    {
+      deFrom: 'swap-board/index.html',
+      deTo: 'de/swap-board/index.html',
+      enFrom: 'en/swap-board/index.html',
+      enTo: 'swap-board/index.html',
+    },
+    {
+      deFrom: 'ticket-swap/index.html',
+      deTo: 'de/ticket-swap/index.html',
+      enFrom: 'en/ticket-swap/index.html',
+      enTo: 'ticket-swap/index.html',
+    },
+    {
+      deFrom: 'partner-search/index.html',
+      deTo: 'de/partner-search/index.html',
+      enFrom: 'en/partner-search/index.html',
+      enTo: 'partner-search/index.html',
+    },
   ];
 
   // Zuerst alle DE-Dateien nach /de/ kopieren (damit index.html / wsdc/index.html / bpm/index.html / events/index.html nicht überschrieben werden)
@@ -919,7 +955,11 @@ function copyBrandAssets(): Plugin {
           fs.rmSync(veranstalterDir, { recursive: true, force: true });
         }
       } else {
-        for (const spOnlyDir of ['for-organizers', path.join('en', 'for-organizers')]) {
+        for (const spOnlyDir of [
+          'for-organizers',
+          path.join('en', 'for-organizers'),
+          ...['swap-board', 'ticket-swap', 'partner-search'].flatMap((d) => [d, path.join('en', d)]),
+        ]) {
           const p = path.join(OUT_DIR, spOnlyDir);
           if (fs.existsSync(p)) {
             fs.rmSync(p, { recursive: true, force: true });
@@ -1613,6 +1653,9 @@ export default defineConfig({
         netzwerk: path.resolve(process.cwd(), 'netzwerk/index.html'),
         about: path.resolve(process.cwd(), 'about/index.html'),
         forOrganizers: path.resolve(process.cwd(), 'for-organizers/index.html'),
+        swapBoard: path.resolve(process.cwd(), 'swap-board/index.html'),
+        ticketSwap: path.resolve(process.cwd(), 'ticket-swap/index.html'),
+        partnerSearch: path.resolve(process.cwd(), 'partner-search/index.html'),
         admin: path.resolve(process.cwd(), 'admin/index.html'),
         enMain: path.resolve(process.cwd(), 'en/index.html'),
         enPlaner: path.resolve(process.cwd(), 'en/planner/index.html'),
@@ -1626,6 +1669,9 @@ export default defineConfig({
         enNetzwerk: path.resolve(process.cwd(), 'en/network/index.html'),
         enAbout: path.resolve(process.cwd(), 'en/about/index.html'),
         enForOrganizers: path.resolve(process.cwd(), 'en/for-organizers/index.html'),
+        enSwapBoard: path.resolve(process.cwd(), 'en/swap-board/index.html'),
+        enTicketSwap: path.resolve(process.cwd(), 'en/ticket-swap/index.html'),
+        enPartnerSearch: path.resolve(process.cwd(), 'en/partner-search/index.html'),
       },
     },
   },

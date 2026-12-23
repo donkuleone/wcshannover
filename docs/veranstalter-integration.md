@@ -99,6 +99,8 @@ Ergänzend zu den bestehenden Skripten in [`docs/video-skripte.md`](./video-skri
 * **25–40 s (Kontrolle & Datenschutz):** „Keine Gebühren, keine Werbung, keine E-Mail-Adressen öffentlich. Bezahlung und Umschreibung bleiben zu 100 % bei euch.“
 * **40–55 s (Call-to-Action):** „Schickt einfach den Link zu eurer Event-Seite in eure Wartelisten-Mail oder FAQ – oder meldet euer Event kostenlos unter `sugarpush.dance/melden/` (*auch ohne eigene Website: die Event-Seite dient direkt als eure teilbare Mini-Landingpage*).“
 
+* **Rücklinks auf die Pinnwand-Landingpages (umgesetzt 23.12.2026):** Der Link `Powered by sugarpush.dance` im Listen-Modus von `board.js` führt je nach `show` auf `/ticket-swap/` (`tickets`), `/partner-search/` (`partners`) oder `/swap-board/` (sonst), in der Sprache des Embeds (`lang`), mit `utm_source=embed&utm_medium=board&utm_content=powered-by`. So liefert jedes Embed dauerhaft einen thematisch passenden Backlink; Klick-Zählung und Admin-Sichtbarkeit (`AdminEmbedStats`) bleiben unverändert.
+
 ---
 
 ## 5. Konkreter Aktionsplan für die Ansprache

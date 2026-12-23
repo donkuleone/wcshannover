@@ -110,6 +110,28 @@ export function AdminNav({ activeTab, counts, onSelect }: AdminNavProps) {
   const activeArea = areaOfTab(areas, activeTab);
   const areaBadge = (a: NavArea) => a.items.reduce((sum, i) => sum + (i.count && i.tab !== 'events' ? i.count : 0), 0);
 
+  const renderItem = (area: NavArea, item: NavItem) => {
+    const active = activeTab === item.tab;
+    return (
+      <button
+        key={item.tab}
+        type="button"
+        data-admin-tab={item.tab}
+        aria-current={active ? 'page' : undefined}
+        onClick={() => onSelect(item.tab)}
+        class={`w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-left transition-colors ${
+          active
+            ? 'bg-wcsPink-500 text-white'
+            : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-50 dark:hover:bg-wcsNavy-800'
+        }`}
+      >
+        {area.id === 'home' && <span aria-hidden="true">{area.icon}</span>}
+        <span>{item.label}</span>
+        <Badge count={item.count} />
+      </button>
+    );
+  };
+
   return (
     <>
       {/* Desktop-Sidebar */}
@@ -118,36 +140,23 @@ export function AdminNav({ activeTab, counts, onSelect }: AdminNavProps) {
         aria-label={ta('Admin-Navigation')}
         class="hidden lg:block w-60 shrink-0 sticky top-4 self-start space-y-5"
       >
-        {areas.map((area) => (
-          <div key={area.id} class="space-y-1">
-            {area.id !== 'home' && (
-              <p class="px-3 text-[10px] font-extrabold uppercase tracking-wider text-wcsNavy-500 dark:text-slate-400">
-                {area.label}
-              </p>
-            )}
-            {area.items.map((item) => {
-              const active = activeTab === item.tab;
-              return (
-                <button
-                  key={item.tab}
-                  type="button"
-                  data-admin-tab={item.tab}
-                  aria-current={active ? 'page' : undefined}
-                  onClick={() => onSelect(item.tab)}
-                  class={`w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-left transition-colors ${
-                    active
-                      ? 'bg-wcsPink-500 text-white'
-                      : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-50 dark:hover:bg-wcsNavy-800'
-                  }`}
-                >
-                  {area.id === 'home' && <span aria-hidden="true">{area.icon}</span>}
-                  <span>{item.label}</span>
-                  <Badge count={item.count} />
-                </button>
-              );
-            })}
-          </div>
-        ))}
+        {areas.map((area) =>
+          area.id === 'home' ? (
+            <div key={area.id}>{area.items.map((item) => renderItem(area, item))}</div>
+          ) : (
+            <section
+              key={area.id}
+              data-admin-area-group={area.id}
+              class="rounded-2xl border border-wcsNavy-200 dark:border-slate-700 bg-white/60 dark:bg-wcsNavy-900/40 overflow-hidden"
+            >
+              <h3 class="flex items-center gap-2 px-3 py-2 bg-wcsNavy-100 dark:bg-wcsNavy-800 border-b border-wcsNavy-200 dark:border-slate-700 border-l-4 border-l-wcsPink-500 text-xs font-extrabold uppercase tracking-wider text-wcsNavy-900 dark:text-white">
+                <span aria-hidden="true">{area.icon}</span>
+                <span>{area.label}</span>
+              </h3>
+              <div class="p-1.5 space-y-0.5">{area.items.map((item) => renderItem(area, item))}</div>
+            </section>
+          ),
+        )}
       </nav>
 
       {/* Mobil: Unterpunkte des aktiven Bereichs */}
@@ -156,7 +165,12 @@ export function AdminNav({ activeTab, counts, onSelect }: AdminNavProps) {
           data-admin-nav="chips"
           class="lg:hidden -mx-4 px-4 flex gap-2 overflow-x-auto pb-1"
           role="tablist"
+          aria-label={activeArea.label}
         >
+          <span class="shrink-0 self-center flex items-center gap-1.5 pl-2 pr-3 py-1.5 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-800 border-l-4 border-wcsPink-500 text-[11px] font-extrabold uppercase tracking-wider text-wcsNavy-900 dark:text-white">
+            <span aria-hidden="true">{activeArea.icon}</span>
+            {activeArea.label}
+          </span>
           {activeArea.items.map((item) => {
             const active = activeTab === item.tab;
             return (

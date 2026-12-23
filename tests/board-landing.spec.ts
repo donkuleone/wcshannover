@@ -117,4 +117,55 @@ test.describe('Pinnwand-Landingpages (/swap-board/, /ticket-swap/, /partner-sear
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index, follow');
     await expect(page.locator('[data-board-entry]')).toHaveCount(1);
   });
+
+  test('Event-Combobox filtert live, zeigt Eintrags-Zähler und aktiviert Board-Link', async ({ page }) => {
+    const secondEvent = {
+      ...EVENT,
+      id: 'ev-bremen',
+      datum: '2099-07-05',
+      endDatum: '2099-07-05',
+      titel: 'Bremen Social Night',
+      region: 'bremen',
+      regionLabel: 'Bremen',
+    };
+    await page.route('**/data/events.json', (route) =>
+      route.fulfill({
+        json: {
+          schemaVersion: 1,
+          generatedAt: '',
+          todayIso: '2099-01-01',
+          count: 2,
+          regionalCount: 0,
+          wsdcCount: 1,
+          events: [EVENT, secondEvent],
+        },
+      }),
+    );
+    await page.route('**/api/board?all=1', (route) =>
+      route.fulfill({ json: { ok: true, posts: [post('a', 'ticket'), post('b', 'pairup')] } }),
+    );
+    await page.goto('/swap-board/', { waitUntil: 'domcontentloaded' });
+
+    const input = page.locator('#board-event-search');
+    const cta = page.locator('[data-cta="go-to-event-board"]');
+    await expect(cta).toHaveAttribute('aria-disabled', 'true');
+
+    await input.click();
+    await expect(page.locator('[data-board-picker-option="ev-midnight"]')).toContainText('2 posts');
+    await expect(page.locator('[data-board-picker-option="ev-bremen"]')).toBeVisible();
+
+    await input.fill('brem');
+    await expect(page.locator('[data-board-picker-option="ev-midnight"]')).toHaveCount(0);
+    await expect(page.locator('[data-board-picker-option="ev-bremen"]')).toBeVisible();
+
+    await page.locator('[data-board-picker-option="ev-bremen"]').dispatchEvent('mousedown');
+    await expect(page.locator('[data-board-picker-selected]')).toContainText('Bremen Social Night');
+    await expect(cta).not.toHaveAttribute('aria-disabled', 'true');
+    await expect(cta).toHaveAttribute('href', /#board$/);
+
+    await page.locator('[data-board-picker-clear]').click();
+    await expect(input).toBeVisible();
+    await input.fill('zzzz-nonexistent');
+    await expect(page.locator('[data-board-picker-empty]')).toBeVisible();
+  });
 });

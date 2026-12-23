@@ -4,6 +4,7 @@ import {
   type BoardLandingSettings,
 } from '../lib/boardLandingSettings';
 import { useEffect, useMemo, useState } from 'preact/hooks';
+import { BoardEventCombobox } from '../components/BoardEventCombobox';
 import { BpmModal } from '../components/BpmModal';
 import { Footer } from '../components/Footer';
 import { Header } from '../components/Header';
@@ -227,6 +228,14 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
       .slice(0, 400);
   }, [events, todayIso, locale]);
 
+  const postCountsByEvent = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const p of effectivePosts) {
+      map.set(p.eventId, (map.get(p.eventId) ?? 0) + 1);
+    }
+    return map;
+  }, [effectivePosts]);
+
   const pickedEvent = pickedEventId ? eventById.get(pickedEventId) : undefined;
   const pickedHref = pickedEvent ? getEventDetailPath(pickedEvent, locale) : null;
   const filteredEvent = filters.event ? eventById.get(filters.event) : undefined;
@@ -252,6 +261,9 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
   const scrollToPicker = (kind: 'ticket' | 'partner') => {
     trackUmamiEvent(BOARD_LANDING_EVENTS.cta, { preset, aktion: kind });
     document.getElementById('find-event')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    window.setTimeout(() => {
+      document.getElementById('board-event-search')?.focus({ preventScroll: true });
+    }, 350);
   };
 
   const btnPrimary =
@@ -554,20 +566,14 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
               : 'Every post belongs to an event. Pick it – you’ll land right on that event’s board.'}
           </p>
           <div class="flex flex-col sm:flex-row gap-3">
-            <select
-              aria-label={isDe ? 'Event auswählen' : 'Select event'}
-              class="flex-1 min-w-0 rounded-xl border border-wcsNavy-200 dark:border-slate-700 bg-white dark:bg-wcsNavy-900 px-3 py-2.5 text-sm"
-              value={pickedEventId}
-              onChange={(e) => setPickedEventId((e.currentTarget as HTMLSelectElement).value)}
-            >
-              <option value="">{isDe ? 'Event wählen …' : 'Choose event …'}</option>
-              {pickableEvents.map((ev) => (
-                <option key={ev.id} value={ev.id}>
-                  {formatDate(ev.datum, locale)} · {ev.titel}
-                  {ev.regionLabel ? ` (${ev.regionLabel})` : ''}
-                </option>
-              ))}
-            </select>
+            <BoardEventCombobox
+              events={pickableEvents}
+              selectedEvent={pickedEvent}
+              onSelect={setPickedEventId}
+              postCounts={postCountsByEvent}
+              locale={locale}
+              inputId="board-event-search"
+            />
             <a
               href={pickedHref ? `${pickedHref}#board` : undefined}
               aria-disabled={!pickedHref}

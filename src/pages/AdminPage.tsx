@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { ACTIVE_BRAND } from '../brands/index.ts';
 import { AdminAnalytics } from '../components/AdminAnalytics.tsx';
 import { AdminEditActivity } from '../components/AdminEditActivity.tsx';
+import { AdminProProfiles } from '../components/AdminProProfiles.tsx';
 import { AdminProRequests } from '../components/AdminProRequests.tsx';
 import { AdminBoard } from '../components/AdminBoard.tsx';
 import { AdminStats } from '../components/AdminStats.tsx';
@@ -240,6 +241,15 @@ export function AdminPage() {
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [feedbackMsg, setFeedbackMsg] = useState<string | null>(null);
+  const onProsFeedback = useCallback((msg: string, isError?: boolean) => {
+    if (isError) {
+      setErrorMsg(msg);
+      setFeedbackMsg(null);
+    } else {
+      setFeedbackMsg(msg);
+      setErrorMsg(null);
+    }
+  }, []);
 
   const [submissions, setSubmissions] = useState<SubmissionRecord[]>([]);
   const [reviewNotes, setReviewNotes] = useState<Record<string, string>>({});
@@ -1234,18 +1244,10 @@ export function AdminPage() {
             {activeTab === 'analytics' && <AdminAnalytics fetchJson={fetchAdminJson} />}
             {activeTab === 'stats' && <AdminStats />}
             {activeTab === 'pros' && (
-              <AdminProRequests
-                fetchJson={fetchAdminJson}
-                onFeedback={(msg, isError) => {
-                  if (isError) {
-                    setErrorMsg(msg);
-                    setFeedbackMsg(null);
-                  } else {
-                    setFeedbackMsg(msg);
-                    setErrorMsg(null);
-                  }
-                }}
-              />
+              <div class="space-y-6">
+                <AdminProProfiles fetchJson={fetchAdminJson} onFeedback={onProsFeedback} />
+                <AdminProRequests fetchJson={fetchAdminJson} onFeedback={onProsFeedback} />
+              </div>
             )}
             {activeTab === 'board' && (
               <AdminBoard

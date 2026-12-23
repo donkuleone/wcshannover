@@ -1,13 +1,18 @@
 WCS Hannover – Pro-Radar Profile & Anreicherung (wöchentlich): Dies ist ein geplanter Auftrag zur kuratierten Pflege öffentlicher Trainer- und Pro-Profile für das Pro- & Trainer-Radar auf https://sugarpush.dance/pros/.
 
 ## Ziel
-Pflege die Datei `public/data/pro-profiles.json` mit kompakten, faktisch belegten, zweisprachigen (DE/EN) Profiltexten zu aktiven West-Coast-Swing-Pros und -Paaren, die in `public/data/events.json` im Feld `trainer` vorkommen.
+Pflege die kuratierten Profile in **Cloudflare D1** (Tabelle `pro_profiles`, Admin-API `https://sugarpush.dance/api/admin/pro-profiles`; `public/data/pro-profiles.json` ist nur noch das **Export-Artefakt** und wird vom Sync geschrieben – niemals von Hand ändern oder committen) mit kompakten, faktisch belegten, zweisprachigen (DE/EN) Profiltexten zu aktiven West-Coast-Swing-Pros und -Paaren, die in `public/data/events.json` im Feld `trainer` vorkommen.
+
+## Ablauf: Lauf-Protokoll & Auth
+- Lauf starten und beenden gemäß `prompts/sheet_rules.md` §5 mit `source = pro_profiles` (`POST /api/admin/runs`, `X-Run-Id` bei jedem Schreibzugriff, Abschluss mit `POST /api/admin/runs/<runId>`).
+- Alle Aufrufe mit `Authorization: Bearer $ADMIN_API_TOKEN`.
 
 ## Priorisierung je Lauf
-1. Ermittle die aktiven Pros über `aggregatePros()` aus `public/data/events.json`.
-2. Bearbeite **pro Lauf maximal 5–8 Pros**:
+1. Lade den Ist-Stand per `GET /api/admin/pro-profiles?removed=1` (enthält `isManual`, `lockedFields`, `removed`, `updatedAtIso`). Ermittle die aktiven Pros über `aggregatePros()` aus `public/data/events.json`.
+2. **Schutzregeln (serverseitig erzwungen, hier trotzdem beachten):** Slugs mit `removed: true` (Tombstone, z. B. nach Löschantrag) **niemals neu anlegen**; Profile mit `isManual: true` überspringen; bei `lockedFields` diese Felder nicht senden. Der Server lehnt Tombstone-Schreibzugriffe mit HTTP `409` ab und ignoriert gesperrte Felder (Antwort enthält `skippedFields`).
+3. Bearbeite **pro Lauf maximal 5–8 Pros**:
    - Zuerst Pros mit den meisten kommenden Terminen, denen noch ein Eintrag in `public/data/pro-profiles.json` fehlt.
-   - Danach Einträge, deren `updatedAt` älter als 180 Tage ist.
+   - Danach Einträge, deren `updatedAtIso` älter als 180 Tage ist.
 
 ## Recherche-Quellen (nur öffentlich & seriös)
 Suche gezielt nach der **öffentlichen Tanz-/Unterrichtspersona** (keine privaten Daten):
@@ -28,38 +33,34 @@ Suche gezielt nach der **öffentlichen Tanz-/Unterrichtspersona** (keine private
   - `communityVoices`: 0–3 kurze Einträge mit realer `sourceLabel` und `sourceUrl` (weglassen, wenn keine seriöse Quelle gefunden wurde!)
 - **Sprachen:** Immer **DE und EN** vollständig pflegen.
 
-## Datenformat in `public/data/pro-profiles.json`
-Schlüssel unter `profiles` ist der exakte Slug aus `buildProSlug(name)` in `src/lib/pros.ts`:
+## Datenformat (Body für `PUT /api/admin/pro-profiles`, Teil-Updates erlaubt)
+`slug` ist der exakte Slug aus `buildProSlug(name)` in `src/lib/pros.ts`; Felder wie unten (camelCase). `updatedAt` wird vom Server gesetzt. `isManual`/`lockedFields`/`removed` werden bei Bearer-Token-Läufen ignoriert (nur Admin-UI).
 
 ```json
 {
-  "updatedAt": "2026-12-21",
-  "profiles": {
-    "beispiel-pro": {
-      "homeBase": "Deutschland",
-      "wsdcDivision": "All-Star",
-      "taglineDe": "Kurzcharakteristik auf Deutsch",
-      "taglineEn": "Short one-line summary in English",
-      "bioDe": "2–4 sachliche Sätze über Hintergrund, Stil und typische Workshop-Schwerpunkte.",
-      "bioEn": "2–4 factual sentences about background, style, and typical workshop focus.",
-      "teachingFocus": ["Connection", "Musicality", "Feedback"],
-      "communityVoices": [
-        {
-          "summaryDe": "Paraphrasierter Eindruck aus einem öffentlichen Workshop-Rückblick.",
-          "summaryEn": "Paraphrased takeaway from a public workshop review.",
-          "sourceLabel": "Reddit r/WestCoastSwing",
-          "sourceUrl": "https://..."
-        }
-      ],
-      "sources": ["https://..."],
-      "updatedAt": "2026-12-21"
+  "slug": "beispiel-pro",
+  "name": "Beispiel Pro",
+  "homeBase": "Deutschland",
+  "wsdcDivision": "All-Star",
+  "taglineDe": "Kurzcharakteristik auf Deutsch",
+  "taglineEn": "Short one-line summary in English",
+  "bioDe": "2–4 sachliche Sätze über Hintergrund, Stil und typische Workshop-Schwerpunkte.",
+  "bioEn": "2–4 factual sentences about background, style, and typical workshop focus.",
+  "teachingFocus": ["Connection", "Musicality", "Feedback"],
+  "communityVoices": [
+    {
+      "summaryDe": "Paraphrasierter Eindruck aus einem öffentlichen Workshop-Rückblick.",
+      "summaryEn": "Paraphrased takeaway from a public workshop review.",
+      "sourceLabel": "Reddit r/WestCoastSwing",
+      "sourceUrl": "https://..."
     }
-  }
+  ],
+  "sources": ["https://..."]
 }
 ```
 
 ## Abschlussprüfung
-1. Prüfe JSON-Validität und führe `npx vitest run src/lib/pros.test.ts` aus.
-2. Aktualisiere das globale `updatedAt` in `public/data/pro-profiles.json`.
-3. Fasse kurz zusammen: welche Slugs neu ergänzt/aktualisiert wurden, welche Quellen genutzt wurden und für welche Pros bewusst keine `communityVoices` eingetragen wurden.
-4. **Veröffentlichen (Commit & Push auf `main`):** Nur wenn Schritt 1 (JSON-Validität + `pros.test.ts`) erfolgreich war und sich `public/data/pro-profiles.json` geändert hat: `git pull --rebase`, dann nur diese Datei committen (`git add public/data/pro-profiles.json`, Commit-Message `chore(pros): Pro-Profile aktualisiert (<Slugs>)`) und direkt auf `main` pushen. Der Push startet `deploy.yml` automatisch; `gh workflow run sync-events.yml` ist hier **nicht** nötig, da die Profile nicht in D1 liegen. Bei Fehlern oder ohne Änderungen nichts committen.
+1. Prüfe, dass alle Schreibaufrufe mit HTTP `200`/`201` antworteten (bei `409` Tombstone respektieren, nicht umgehen) und die Texte den Qualitätsregeln entsprechen.
+2. Fasse kurz zusammen: welche Slugs neu ergänzt/aktualisiert wurden, welche Slugs wegen `isManual`/`lockedFields`/Tombstone übersprungen wurden, welche Quellen genutzt wurden und für welche Pros bewusst keine `communityVoices` eingetragen wurden.
+3. **Veröffentlichen:** Nur wenn mindestens ein Profil geschrieben wurde: `gh workflow run sync-events.yml --repo donkuleone/wcshannover` (exportiert D1 → `public/data/pro-profiles.json`, committet und deployt beide Seiten; Sync-Mail inklusive). **Kein** eigener Commit/Push von `pro-profiles.json` mehr.
+4. Lauf-Abschluss (`POST /api/admin/runs/<runId>`) – Pflicht, auch bei 0 Änderungen.

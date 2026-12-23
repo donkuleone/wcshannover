@@ -2,6 +2,7 @@ import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 import adminEditActivitySrc from '../components/AdminEditActivity.tsx?raw';
 import adminAnalyticsSrc from '../components/AdminAnalytics.tsx?raw';
+import adminProProfilesSrc from '../components/AdminProProfiles.tsx?raw';
 import adminProRequestsSrc from '../components/AdminProRequests.tsx?raw';
 import adminBoardSrc from '../components/AdminBoard.tsx?raw';
 import adminEmbedStatsSrc from '../components/AdminEmbedStats.tsx?raw';
@@ -24,6 +25,7 @@ const ADMIN_SOURCES: Record<string, string> = {
   'AdminPage.tsx': adminPageSrc,
   'AdminAnalytics.tsx': adminAnalyticsSrc,
   'AdminEditActivity.tsx': adminEditActivitySrc,
+  'AdminProProfiles.tsx': adminProProfilesSrc,
   'AdminProRequests.tsx': adminProRequestsSrc,
   'AdminBoard.tsx': adminBoardSrc,
   'AdminEmbedStats.tsx': adminEmbedStatsSrc,

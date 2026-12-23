@@ -332,7 +332,7 @@ export function HeroSection({
                         : 'Kuratierter West Coast Swing Kalender für Socials, Pro-Workshops & WSDC-Festivals – mit Karte, Merkliste, Kalender-Abo und fairer Pinnwand für Tickets & Anmeldepartner. '}
                       <a
                         href={getLocalizedRoute('about', locale)}
-                        data-umami-event="About (Hero)"
+                        onClick={() => trackUmamiEvent('About (Hero)')}
                         class="inline-flex items-center gap-1 underline underline-offset-4 decoration-dotted font-semibold text-wcsNavy-500 dark:text-slate-400 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors whitespace-nowrap"
                       >
                         {locale === 'en' ? 'About the project →' : 'Über das Projekt →'}
@@ -409,7 +409,7 @@ export function HeroSection({
                 <a
                   href={getLocalizedRoute('swapBoard', locale)}
                   id="open-swap-board-hero"
-                  data-umami-event="Swap Board (Hero)"
+                  onClick={() => trackUmamiEvent('Swap Board (Hero)')}
                   aria-label={locale === 'en' ? 'Ticket Swap & Partner Search' : 'Ticket-Tausch & Partnersuche'}
                   title={locale === 'en' ? 'Ticket Swap & Partner Search' : 'Ticket-Tausch & Partnersuche'}
                   class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsPink-500/50 text-wcsNavy-900 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
@@ -425,7 +425,7 @@ export function HeroSection({
                 <a
                   href={getLocalizedRoute('pros', locale)}
                   id="open-pro-radar-hero"
-                  data-umami-event="Pro-Radar (Hero)"
+                  onClick={() => trackUmamiEvent('Pro-Radar (Hero)')}
                   class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsPink-500/50 text-wcsNavy-900 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
                 >
                   <svg

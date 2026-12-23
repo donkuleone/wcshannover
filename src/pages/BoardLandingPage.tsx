@@ -494,7 +494,7 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
                   class="rounded-2xl border border-dashed border-wcsPink-300 dark:border-wcsPink-800 bg-wcsPink-50/60 dark:bg-wcsPink-900/20 p-6 sm:p-8 text-center space-y-4"
                   data-board-empty
                 >
-                  <div aria-hidden="true" class="text-4xl">💃🕺</div>
+                  <div aria-hidden="true" class="text-4xl">🌙</div>
                   <h2 class="text-xl font-bold text-wcsNavy-900 dark:text-white">
                     {noMatch
                       ? isDe

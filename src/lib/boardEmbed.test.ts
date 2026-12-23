@@ -84,4 +84,30 @@ describe('WSDC-Level-Combobox', () => {
     const { WSDC_LEVELS } = await import('./boardEmbed.ts');
     expect([...WSDC_LEVELS]).toEqual(['Newcomer', 'Novice', 'Intermediate', 'Advanced', 'All Star', 'Champion']);
   });
+
+  it('rendert eine sichtbare Custom-Combobox statt eines nativen datalist', () => {
+    const html = renderBoardSectionHtml({
+      brandId: 'sugarpush',
+      eventId: 'evt-4',
+      eventTitle: 'Midnight Swing',
+      eventSlugPath: '/events/midnight-swing/',
+      eventEndDate: '2027-02-14',
+      isUrgentStatus: false,
+      locale: 'de',
+      sugarPushBridgeUrl: 'https://sugarpush.dance/events/midnight-swing/#board',
+    });
+
+    expect(html).not.toContain('<datalist');
+    expect(html).toContain('role="combobox"');
+    expect(html).toContain('id="bf-level-toggle"');
+    expect(html).toContain('id="bf-level-listbox"');
+    expect(html).toContain('role="listbox"');
+    for (const lvl of ['Newcomer', 'Novice', 'Intermediate', 'Advanced', 'All Star', 'Champion']) {
+      expect(html).toContain(`data-value="${lvl}"`);
+    }
+    expect(BOARD_INLINE_CSS).toContain('.board-combo-toggle');
+    expect(BOARD_INLINE_CSS).toContain('.board-combo-list');
+    expect(getBoardInlineScript('sugarpush', 'de')).toContain('openLevelMenu');
+    expect(getBoardInlineScript('sugarpush', 'de')).toContain('closeLevelMenu');
+  });
 });

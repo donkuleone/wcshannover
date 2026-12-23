@@ -97,11 +97,19 @@ export function Header({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setPlannerMenuOpen(false);
     };
+    const handlePageHide = () => setPlannerMenuOpen(false);
+    const handlePageShow = (e: PageTransitionEvent) => {
+      if (e.persisted) setPlannerMenuOpen(false);
+    };
     document.addEventListener('mousedown', handlePointerDown);
     document.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('pagehide', handlePageHide);
+    window.addEventListener('pageshow', handlePageShow);
     return () => {
       document.removeEventListener('mousedown', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('pagehide', handlePageHide);
+      window.removeEventListener('pageshow', handlePageShow);
     };
   }, [plannerMenuOpen]);
 

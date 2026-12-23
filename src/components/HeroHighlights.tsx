@@ -298,8 +298,7 @@ function DetailCard({
       const computed = window.getComputedStyle(el);
       const parsedLh = Number.parseFloat(computed.lineHeight);
       const lineHeight = Number.isFinite(parsedLh) && parsedLh > 0 ? parsedLh : 20;
-      // 30 px Puffer für optionalen „Mehr anzeigen“-Button inkl. Abstand (gap + pt + WebKit-Rundung)
-      const availableForDesc = containerHeight - 30;
+      const availableForDesc = containerHeight - 4;
       const nextLines = Math.max(minLines, Math.floor(availableForDesc / lineHeight));
       setMaxLines((prev) => (prev === nextLines ? prev : nextLines));
     };
@@ -334,6 +333,7 @@ function DetailCard({
 
   useEffect(() => {
     const el = descRef.current;
+    const container = descContainerRef.current;
     if (!el || descExpanded) return;
 
     let cancelled = false;
@@ -345,7 +345,10 @@ function DetailCard({
         return;
       }
       // +1 px Toleranz verhindert Fehlalarme durch Subpixel-Rundung bei Browser-Zoom / High-DPI
-      if (el.scrollHeight > clampedHeight + 1) {
+      if (
+        el.scrollHeight > clampedHeight + 1 ||
+        (container && container.clientHeight > 0 && container.scrollHeight > container.clientHeight + 1)
+      ) {
         setIsDescTruncated(true);
         return;
       }
@@ -358,7 +361,9 @@ function DetailCard({
         el.style.display = 'block';
         el.style.webkitBoxOrient = 'initial';
         el.style.webkitLineClamp = 'unset';
-        setIsDescTruncated(el.scrollHeight > clampedHeight + 1);
+        const unclampedHeight = el.scrollHeight;
+        const containerLimit = container && container.clientHeight > 0 ? container.clientHeight : clampedHeight;
+        setIsDescTruncated(unclampedHeight > clampedHeight + 1 || unclampedHeight > containerLimit + 1);
       } finally {
         el.style.display = prevDisplay;
         el.style.webkitBoxOrient = prevOrient;
@@ -487,53 +492,55 @@ function DetailCard({
         </p>
       )}
       {big && (ev.beschreibung || hasEnrichmentInfo) && (
-        <div
-          ref={descContainerRef}
-          class={
-            descExpanded
-              ? 'space-y-1.5 shrink-0'
-              : 'flex-1 min-h-0 overflow-hidden flex flex-col gap-1'
-          }
-        >
-          {ev.beschreibung && (
-            <p
-              ref={descRef}
-              data-hero-desc="true"
-              data-hero-max-lines={String(effectiveMaxLines)}
-              class={`text-xs sm:text-sm leading-snug sm:leading-relaxed text-wcsNavy-600 dark:text-slate-300 ${
-                descExpanded ? 'whitespace-pre-line' : ''
-              }`}
-              style={
-                descExpanded
-                  ? undefined
-                  : {
-                      display: '-webkit-box',
-                      WebkitBoxOrient: 'vertical',
-                      WebkitLineClamp: effectiveMaxLines,
-                      overflow: 'hidden',
-                    }
-              }
-            >
-              {ev.beschreibung}
-            </p>
-          )}
-          {descExpanded && hasEnrichmentInfo && (
-            <div
-              data-hero-enrichment="true"
-              class="pt-1.5 border-t border-wcsNavy-200/70 dark:border-slate-700/70 text-[11px] sm:text-xs text-wcsNavy-700 dark:text-slate-300 space-y-1.5"
-            >
-              {highlightText && (
-                <div data-hero-highlight="true">
-                  <span class="font-bold text-wcsNavy-900 dark:text-white">
-                    {t('card.highlight', locale)}{' '}
-                  </span>
-                  <span>{highlightText}</span>
-                </div>
-              )}
-            </div>
-          )}
+        <>
+          <div
+            ref={descContainerRef}
+            class={
+              descExpanded
+                ? 'space-y-1.5 shrink-0'
+                : 'flex-1 min-h-0 overflow-hidden flex flex-col gap-1'
+            }
+          >
+            {ev.beschreibung && (
+              <p
+                ref={descRef}
+                data-hero-desc="true"
+                data-hero-max-lines={String(effectiveMaxLines)}
+                class={`text-xs sm:text-sm leading-snug sm:leading-relaxed text-wcsNavy-600 dark:text-slate-300 ${
+                  descExpanded ? 'whitespace-pre-line' : ''
+                }`}
+                style={
+                  descExpanded
+                    ? undefined
+                    : {
+                        display: '-webkit-box',
+                        WebkitBoxOrient: 'vertical',
+                        WebkitLineClamp: effectiveMaxLines,
+                        overflow: 'hidden',
+                      }
+                }
+              >
+                {ev.beschreibung}
+              </p>
+            )}
+            {descExpanded && hasEnrichmentInfo && (
+              <div
+                data-hero-enrichment="true"
+                class="pt-1.5 border-t border-wcsNavy-200/70 dark:border-slate-700/70 text-[11px] sm:text-xs text-wcsNavy-700 dark:text-slate-300 space-y-1.5"
+              >
+                {highlightText && (
+                  <div data-hero-highlight="true">
+                    <span class="font-bold text-wcsNavy-900 dark:text-white">
+                      {t('card.highlight', locale)}{' '}
+                    </span>
+                    <span>{highlightText}</span>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
           {(isDescTruncated || hasEnrichmentInfo || descExpanded) && (
-            <div class={`shrink-0 ${descExpanded ? '' : 'mt-auto pt-0.5'}`}>
+            <div class="shrink-0">
               <button
                 type="button"
                 data-hero-desc-toggle="true"
@@ -544,7 +551,7 @@ function DetailCard({
               </button>
             </div>
           )}
-        </div>
+        </>
       )}
       <div class="mt-auto shrink-0">
         <ActionRow ev={ev} onOpenCalendarMenu={onOpenCalendarMenu} />

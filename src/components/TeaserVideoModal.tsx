@@ -11,6 +11,14 @@ interface TeaserVideoModalProps {
   onOpenSubmitModal?: () => void;
 }
 
+function isIosDevice(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  return (
+    /iP(hone|od|ad)/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  );
+}
+
 /**
  * Cookie-freies HTML5-Video-Modal für die Kurz-Tour auf wcs-hannover.de
  * (Medien über Cloudflare R2; <video> wird erst beim Öffnen gemountet -> 0 KB beim Seitenaufruf).
@@ -23,6 +31,7 @@ export function TeaserVideoModal({
 }: TeaserVideoModalProps) {
   const locale = getCurrentLocale();
   const isEn = locale === 'en';
+  const isIos = isIosDevice();
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const playTrackedRef = useRef(false);
   const [playbackError, setPlaybackError] = useState<{
@@ -41,10 +50,6 @@ export function TeaserVideoModal({
       return;
     }
     setPlaybackError(null);
-    const el = videoRef.current;
-    if (el) {
-      el.playsInline = true;
-    }
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         videoRef.current?.pause();
@@ -54,16 +59,7 @@ export function TeaserVideoModal({
     window.addEventListener('keydown', handleKeyDown);
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
-      if (el) {
-        el.pause();
-        // Hardware-Decoder auf iOS beim Schließen sauber freigeben (inkl. <source>-Kindern,
-        // damit el.load() keinen erneuten Ladevorgang auslöst)
-        el.removeAttribute('src');
-        while (el.firstChild) {
-          el.removeChild(el.firstChild);
-        }
-        el.load();
-      }
+      videoRef.current?.pause();
     };
   }, [open, video?.src]);
 
@@ -97,7 +93,7 @@ export function TeaserVideoModal({
       onClick={(e) => {
         if (e.target === e.currentTarget) handleClose();
       }}
-      class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/75 backdrop-blur-sm"
+      class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/75 sm:backdrop-blur-sm"
     >
       <div class="w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 shadow-2xl">
         {/* Kopfzeile */}
@@ -154,7 +150,7 @@ export function TeaserVideoModal({
               key={video.src}
               controls
               preload="metadata"
-              playsInline
+              playsInline={!isIos}
               crossOrigin={isEn && video.subtitlesEn ? 'anonymous' : undefined}
               poster={video.poster}
               onPlay={() => {

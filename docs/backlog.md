@@ -70,7 +70,11 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
 * **Teaser-Video („Kurz-Tour“) nativ per HTML5 auf `wcs-hannover.de` einbinden — *Umgesetzt (19.12.2026)*:**
   * Live über Cloudflare R2 (`https://media.sugarpush.dance/hannover/videos/wcs-hannover-teaser-v1.mp4` + `.webp` + `.en.vtt`), eingebunden als Hero-Pill (`#open-teaser-video-hero`), HTML5-Video-Modal (`#teaser-video-modal`) und Zweit-Anker (`#kurz-tour`) über `#geschichte` (nur `wcs-hannover.de`, Details in `docs/cloudflare-r2.md`).
 * **Teaser-Video („Kurz-Tour“) verkleinern — *Umgesetzt (vermerkt 22.12.2026)*:**
-  * Bereits verkleinert/optimiert. *(Hinweis: `src/brands/hannover/config.ts` und `docs/cloudflare-r2.md` zeigen weiterhin auf `wcs-hannover-teaser-v1.mp4`.)*
+  * Bereits verkleinert/optimiert. *(Hinweis: `src/brands/hannover/config.ts` zeigt auf `wcs-hannover-teaser-v2.mp4`, `docs/cloudflare-r2.md` teilweise noch auf `v1`.)*
+* **Einheitlicher Web-/iOS-Encoding-Standard für alle künftigen Teaser-Videos — *Offen (23.12.2026)*:**
+  * Alle künftigen Teaser- und Erklärvideos verbindlich Apple-/web-optimiert kodieren: **H.264 (`avc1`)**, Profil **High oder Main @ Level 3.1** (statt 5.0 für 720p), Pixel-Format **`yuv420p` (8-Bit)**, **Keyframes alle 2 Sekunden** (bei 30 fps z. B. `-g 60 -keyint_min 60 -sc_threshold 0`), **`-movflags +faststart`** (`moov`-Atom am Dateianfang) sowie Audio **AAC Stereo 48 kHz** (128 kbit/s).
+  * Beispiel-Befehl: `-c:v libx264 -profile:v high -level 3.1 -pix_fmt yuv420p -g 60 -keyint_min 60 -sc_threshold 0 -movflags +faststart -c:a aac -b:a 128k -ar 48000`
+  * Hintergrund: `wcs-hannover-teaser-v2.mp4` war bisher mit `High@L5.0` und ~7 s Keyframe-Abstand kodiert; beim nächsten R2-Re-Upload ebenfalls auf diesen Standard umstellen. *(Auf iPhone nutzt `TeaserVideoModal.tsx` seit 23.12.2026 zusätzlich den nativen Direkt-Player als stabilen Workaround; iPad/Desktop/Android bleiben inline.)*
 * **Eigenen Kurzclip für Veranstalter & kleine Communities prüfen (~45–60 s):**
   * Fokus auf Killer-Feature #1 aus `docs/killer-features.md`: kostenlose Reichweite + eigene, teilbare Event-Detailseite auch ohne eigene Website (inkl. Flyer-Drag-&-Drop & Konfliktplanung).
 * **Videos für den Sugar Push YouTube-Kanal erstellen (`https://www.youtube.com/@sugarpushdance`) — *Offen (21.12.2026)*:**

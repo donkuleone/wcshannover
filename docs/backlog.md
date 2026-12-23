@@ -340,6 +340,10 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
   * **Technik-Skizze:** `GET /api/admin/export?type=events|runs|changes|whatsapp|snapshots&format=csv|xlsx&status=...` (geschützt wie alle Admin-Endpunkte, Streaming-Antwort mit `Content-Disposition: attachment`), Formel-Injection-Schutz für Zellen mit führendem `=`, `+`, `-`, `@`; Admin-UI nur Download-Buttons + Filter. Kein zusätzlicher Speicherverbrauch (Export wird live erzeugt, nichts gespeichert).
   * **Aufwand grob:** CSV-MVP ca. 0,5 Tag, Excel +0,5 Tag.
 
+* **Admin-Neustrukturierung im Echtbetrieb nachtesten *(aufgenommen am 23.12.2026, offen)*:** Die neue Admin-Navigation (Bereiche *Moderation / Datenpflege / Analyse / Statistik*, Startseite *Heute zu tun*/„Wartet auf dich“, globaler *Aktualisieren*-Knopf, Pro-Radar-Reset im Tab *Rate-Limits*) wurde bisher nur mit gemockten Daten (Playwright) und leerem Postfach geprüft. **Trigger:** Sobald echte Meldungen vorliegen (Event-Prüfung, WhatsApp, Pro-Anfragen, Live-Änderungen/Hero-Anträge), den Bereich – vor allem *Heute zu tun* – am echten Admin (`https://sugarpush.dance/admin/`) nochmals durchspielen.
+  * **Prüfpunkte:** (1) Zähler/Badges in Sidebar, Bottom-Bar und Inbox stimmen mit den Tabs überein; (2) Inbox-Sortierung nach Wartezeit, Chip *seit N Tagen offen* (amber ab 3 Tagen); (3) Block *Kürzlich live* (letzte 3 Tage, max. 5) und Absagen-Hinweis; (4) Beschriftungen *Neues Event* / *Änderung*; (5) Kacheln (Datenpflege: Events/Pro-Profile/aktive Pinnwand, Analyse, Statistik: Datenqualität) mit echten Zahlen plausibel; (6) *Aktualisieren* lädt alles neu, ohne dass offene Eingaben stören; (7) Pro-Anfragen-Hinweis bei ≥ 80 % Tageslimit; (8) Mobil (Bottom-Bar, Chip-Leiste).
+  * **Danach:** Auffälligkeiten als Fixes eintragen; bei Erfolg diesen Punkt auf *Erledigt* setzen.
+
 ## Finanzierung & Support
 
 * **Spenden-/Support-Möglichkeit („Unterstütze das Projekt“ / Patreon) – *⛔ Explicit Non-Goal solange Free-Tier reicht (22.12.2026)*:**

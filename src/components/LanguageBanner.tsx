@@ -59,7 +59,7 @@ export function LanguageBanner() {
       id="language-banner"
       role="region"
       aria-label={isGerman ? 'Sprachhinweis' : 'Language suggestion'}
-      class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1.5rem)] max-w-xl rounded-2xl bg-wcsNavy-900/95 dark:bg-wcsNavy-800/95 text-white border border-slate-700/80 shadow-xl backdrop-blur-md"
+      class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1.5rem)] max-w-xl rounded-2xl bg-wcsNavy-900/98 dark:bg-wcsNavy-800/98 text-white border border-slate-700/80 shadow-xl"
     >
       <div class="px-4 py-2.5 flex items-center justify-between gap-3 text-xs sm:text-sm">
         <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 min-w-0">

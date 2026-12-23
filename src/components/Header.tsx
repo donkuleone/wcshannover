@@ -107,7 +107,7 @@ export function Header({
 
   return (
     <>
-    <header class="sticky top-0 z-40 bg-wcsNavy-50/95 dark:bg-wcsNavy-900/90 backdrop-blur-md border-b border-wcsNavy-200/90 dark:border-slate-800">
+    <header class="sticky top-0 z-40 bg-wcsNavy-50/98 dark:bg-wcsNavy-900/95 border-b border-wcsNavy-200/90 dark:border-slate-800">
       <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
         {/* Logo & Titel (Mobil-Header-Fix: min-w-0 flex-1 + truncate) */}
         <a

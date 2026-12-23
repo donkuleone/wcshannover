@@ -150,7 +150,6 @@ export function AdminNav({ activeTab, counts, onSelect }: AdminNavProps) {
               class="rounded-2xl border border-wcsNavy-200 dark:border-slate-700 bg-white/60 dark:bg-wcsNavy-900/40 overflow-hidden"
             >
               <h3 class="flex items-center gap-2 px-3 py-2 bg-wcsNavy-100 dark:bg-wcsNavy-800 border-b border-wcsNavy-200 dark:border-slate-700 border-l-4 border-l-wcsPink-500 text-xs font-extrabold uppercase tracking-wider text-wcsNavy-900 dark:text-white">
-                <span aria-hidden="true">{area.icon}</span>
                 <span>{area.label}</span>
               </h3>
               <div class="p-1.5 space-y-0.5">{area.items.map((item) => renderItem(area, item))}</div>
@@ -168,7 +167,6 @@ export function AdminNav({ activeTab, counts, onSelect }: AdminNavProps) {
           aria-label={activeArea.label}
         >
           <span class="shrink-0 self-center flex items-center gap-1.5 pl-2 pr-3 py-1.5 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-800 border-l-4 border-wcsPink-500 text-[11px] font-extrabold uppercase tracking-wider text-wcsNavy-900 dark:text-white">
-            <span aria-hidden="true">{activeArea.icon}</span>
             {activeArea.label}
           </span>
           {activeArea.items.map((item) => {

@@ -1,0 +1,72 @@
+import { describe, expect, it } from 'vitest';
+import { BOARD_INLINE_CSS, getBoardInlineScript, renderBoardSectionHtml } from './boardEmbed.ts';
+
+describe('boardEmbed', () => {
+  it('renders always-on Hannover bridge without hidden attribute', () => {
+    const html = renderBoardSectionHtml({
+      brandId: 'hannover',
+      eventId: 'evt-1',
+      eventTitle: 'Test Event',
+      eventSlugPath: '/events/test-event/',
+      eventEndDate: '2027-02-14',
+      isUrgentStatus: false,
+      locale: 'de',
+      sugarPushBridgeUrl: 'https://sugarpush.dance/events/test-event/?utm_source=wcshannover&utm_medium=bridge#board',
+    });
+
+    expect(html).toContain('id="hannover-board-bridge"');
+    expect(html).not.toContain(' hidden');
+    expect(html).toContain('Pinnwand auf sugarpush.dance');
+    expect(html).toContain('utm_source=wcshannover&amp;utm_medium=bridge#board');
+    expect(html).not.toContain('board-bridge-urgent');
+  });
+
+  it('marks Hannover bridge as urgent for waitlist/sold-out events', () => {
+    const html = renderBoardSectionHtml({
+      brandId: 'hannover',
+      eventId: 'evt-2',
+      eventTitle: 'Sold Out Event',
+      eventSlugPath: '/events/sold-out/',
+      eventEndDate: '2027-02-14',
+      isUrgentStatus: true,
+      locale: 'de',
+      sugarPushBridgeUrl: 'https://sugarpush.dance/events/sold-out/?utm_source=wcshannover&utm_medium=bridge#board',
+    });
+
+    expect(html).toContain('board-bridge-urgent');
+    expect(html).toContain('Ausverkauft?');
+  });
+
+  it('renders Sugar Push sticky nudge initially hidden and with urgent state', () => {
+    const html = renderBoardSectionHtml({
+      brandId: 'sugarpush',
+      eventId: 'evt-3',
+      eventTitle: 'Midnight Swing',
+      eventSlugPath: '/events/midnight-swing/',
+      eventEndDate: '2027-02-14',
+      isUrgentStatus: true,
+      locale: 'en',
+      sugarPushBridgeUrl: 'https://sugarpush.dance/events/midnight-swing/#board',
+    });
+
+    expect(html).toContain('id="board-sticky-nudge"');
+    expect(html).toContain('class="board-sticky-nudge is-hidden is-urgent" hidden');
+    expect(html).toContain('Sold out? Post on the board');
+    expect(html).toContain('Board ↓');
+  });
+
+  it('includes Ghost-Pill, IntersectionObserver, and reduced-motion rules', () => {
+    expect(BOARD_INLINE_CSS).toContain('.badge-board-ghost');
+    expect(BOARD_INLINE_CSS).toContain('.badge-board-urgent');
+    expect(BOARD_INLINE_CSS).toContain('.board-sticky-nudge');
+    expect(BOARD_INLINE_CSS).toContain('prefers-reduced-motion');
+
+    const spScript = getBoardInlineScript('sugarpush', 'de');
+    expect(spScript).toContain('IntersectionObserver');
+    expect(spScript).toContain('badge-board-ghost');
+    expect(spScript).toContain('board-section-highlight');
+
+    const hnScript = getBoardInlineScript('hannover', 'de');
+    expect(hnScript).toContain("topBadge.classList.remove('badge-board-ghost')");
+  });
+});

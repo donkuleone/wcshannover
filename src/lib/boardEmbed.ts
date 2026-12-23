@@ -2,9 +2,11 @@
  * Schlankes HTML/CSS/JS-Embed für die Pinnwand auf statischen Event-Detailseiten.
  *
  * - Auf `sugarpush.dance`: einheitliche Pinnwand „Waitlist & Tickets“ (`ticket | pairup`)
- *   mit Progressive Disclosure, Unified Composer Modal, E-Mail-Relay & Magic-Link-Handling.
- * - Auf `wcs-hannover.de`: KEINE eigene Pinnwand-UI — nur eine unsichtbare 1-Zeilen-Brücke,
- *   die ausschließlich bei > 0 aktiven Einträgen sichtbar wird.
+ *   mit Progressive Disclosure, Unified Composer Modal, E-Mail-Relay, Magic-Link-Handling,
+ *   Ghost-Pill in der Badge-Zeile (Vorschlag A) & Smart Sticky Bottom-Pill (Vorschlag B,
+ *   viewport-abhängig per IntersectionObserver für Mobile/Tablet/Desktop).
+ * - Auf `wcs-hannover.de`: KEINE eigene Pinnwand-UI — kompakte, immer sichtbare Brücke
+ *   + Ghost-Pill oben mit Link zur Pinnwand auf `sugarpush.dance` (Option 1 + 2).
  */
 import type { Locale } from './i18n.ts';
 
@@ -21,6 +23,7 @@ export const BOARD_INLINE_CSS = `
 .badge-board {
   display: inline-flex;
   align-items: center;
+  gap: 0.28rem;
   padding: 0.18rem 0.58rem;
   border-radius: 9999px;
   font-size: 0.72rem;
@@ -29,10 +32,26 @@ export const BOARD_INLINE_CSS = `
   border: 1px solid rgba(13, 148, 136, 0.4);
   background: rgba(13, 148, 136, 0.12);
   color: var(--accent, #0d9488);
-  transition: opacity 0.15s ease;
+  transition: opacity 0.15s ease, border-style 0.15s ease, transform 0.15s ease;
 }
-.badge-board:hover { opacity: 0.85; }
+.badge-board:hover { opacity: 0.88; }
 .badge-board[hidden] { display: none; }
+.badge-board-ghost {
+  border-style: dashed;
+  background: rgba(13, 148, 136, 0.09);
+  border-color: rgba(13, 148, 136, 0.46);
+}
+.badge-board-ghost:hover { border-style: solid; }
+.badge-board-urgent {
+  border-color: rgba(245, 158, 11, 0.5);
+  background: rgba(245, 158, 11, 0.16);
+  color: #b45309;
+}
+html.dark .badge-board-urgent {
+  border-color: rgba(245, 158, 11, 0.5);
+  background: rgba(245, 158, 11, 0.22);
+  color: #fcd34d;
+}
 .board-section {
   scroll-margin-top: 5rem;
   margin: 0 0 1.25rem;
@@ -40,6 +59,123 @@ export const BOARD_INLINE_CSS = `
   border-radius: 1rem;
   border: 1px solid var(--border);
   background: var(--card-soft);
+}
+@keyframes board-section-flash {
+  0% { box-shadow: 0 0 0 0 rgba(13, 148, 136, 0.55); border-color: var(--accent, #0d9488); }
+  50% { box-shadow: 0 0 0 6px rgba(13, 148, 136, 0.2); border-color: var(--accent, #0d9488); }
+  100% { box-shadow: 0 0 0 0 rgba(13, 148, 136, 0); }
+}
+.board-section-highlight {
+  animation: board-section-flash 1.4s ease-out 1;
+}
+@keyframes board-pin-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.16); }
+}
+.board-pin-icon {
+  display: inline-block;
+  line-height: 1;
+  animation: board-pin-pulse 2.8s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .board-pin-icon, .board-section-highlight { animation: none; }
+}
+.board-sticky-nudge {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.55rem 0.5rem 0.85rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(13, 148, 136, 0.45);
+  background: rgba(247, 250, 250, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 12px 28px -10px rgba(15, 23, 42, 0.35);
+  color: var(--text-strong, var(--text));
+  transition: opacity 0.24s ease, transform 0.24s ease;
+}
+html.dark .board-sticky-nudge {
+  background: rgba(19, 33, 41, 0.92);
+  border-color: rgba(20, 184, 166, 0.5);
+  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.6);
+}
+.board-sticky-nudge.is-urgent {
+  border-color: rgba(245, 158, 11, 0.55);
+}
+.board-sticky-nudge.is-hidden {
+  opacity: 0;
+  transform: translateY(18px);
+  pointer-events: none;
+}
+.board-sticky-nudge[hidden] { display: none; }
+.board-sticky-nudge-link {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  flex: 1 1 auto;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.board-sticky-nudge-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.board-sticky-nudge-cta {
+  flex: 0 0 auto;
+  padding: 0.34rem 0.72rem;
+  border-radius: 9999px;
+  border: 0;
+  background: var(--accent, #0d9488);
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.board-sticky-nudge.is-urgent .board-sticky-nudge-cta {
+  background: #d97706;
+}
+.board-sticky-nudge-cta:hover { opacity: 0.92; }
+.board-sticky-nudge-close {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.board-sticky-nudge-close:hover { background: rgba(100, 116, 139, 0.14); color: var(--text-strong, var(--text)); }
+@media (min-width: 640px) {
+  .board-sticky-nudge {
+    left: auto;
+    right: 20px;
+    bottom: 20px;
+    max-width: 420px;
+  }
 }
 .board-head {
   display: flex;
@@ -184,6 +320,14 @@ export const BOARD_INLINE_CSS = `
   font-size: 0.82rem;
 }
 .board-bridge[hidden] { display: none; }
+.board-bridge-urgent {
+  border-color: rgba(245, 158, 11, 0.5);
+  background: rgba(245, 158, 11, 0.12);
+}
+html.dark .board-bridge-urgent {
+  border-color: rgba(245, 158, 11, 0.45);
+  background: rgba(245, 158, 11, 0.16);
+}
 .board-status-banner {
   margin: 0 0 1rem;
   padding: 0.65rem 0.85rem;
@@ -278,10 +422,27 @@ export function renderBoardSectionHtml(params: {
   sugarPushBridgeUrl: string;
 }): string {
   if (params.brandId !== 'sugarpush') {
-    return `<div id="hannover-board-bridge" class="board-bridge" hidden data-board-event-id="${esc(params.eventId)}" data-board-bridge-url="${esc(params.sugarPushBridgeUrl)}"></div>`;
+    const bridgeClasses = params.isUrgentStatus ? 'board-bridge board-bridge-urgent' : 'board-bridge';
+    const bridgeText = params.isUrgentStatus
+      ? '<strong>Warteliste &amp; Tickets:</strong> Ausverkauft? Auf <strong>sugarpush.dance</strong> nach Tickets fragen oder anbieten.'
+      : '<strong>Warteliste &amp; Tickets:</strong> Ticket abzugeben oder Anmeldepartner:in gesucht?';
+    return `<div id="hannover-board-bridge" class="${bridgeClasses}" data-board-event-id="${esc(params.eventId)}" data-board-bridge-url="${esc(params.sugarPushBridgeUrl)}" data-board-urgent="${params.isUrgentStatus ? '1' : '0'}">
+  <span>${bridgeText}</span>
+  <a class="btn" href="${esc(params.sugarPushBridgeUrl)}" target="_blank" rel="noopener" data-umami-event="Pinnwand-Sprung" data-umami-event-quelle="bridge">Pinnwand auf sugarpush.dance ↗</a>
+</div>`;
   }
 
   const isEn = params.locale === 'en';
+  const nudgeText = params.isUrgentStatus
+    ? isEn
+      ? 'Sold out? Post on the board'
+      : 'Ausverkauft? Auf der Pinnwand fragen'
+    : isEn
+      ? 'Ticket or partner needed?'
+      : 'Ticket oder Partner gesucht?';
+  const nudgeCta = isEn ? 'Board ↓' : 'Zum Board ↓';
+  const nudgeLabel = isEn ? 'Jump to Waitlist & Tickets Board' : 'Zur Pinnwand springen';
+  const closeLabel = isEn ? 'Dismiss' : 'Ausblenden';
   return `<section id="board" class="board-section" data-event-board="true"
   data-board-event-id="${esc(params.eventId)}"
   data-board-event-title="${esc(params.eventTitle)}"
@@ -301,6 +462,14 @@ export function renderBoardSectionHtml(params: {
     </div>
   </div>
 </section>
+<div id="board-sticky-nudge" class="board-sticky-nudge is-hidden${params.isUrgentStatus ? ' is-urgent' : ''}" hidden role="complementary" aria-label="${esc(nudgeLabel)}">
+  <button type="button" class="board-sticky-nudge-link" id="board-sticky-nudge-link" data-umami-event="Pinnwand-Sprung" data-umami-event-quelle="sticky-pill">
+    <span class="board-pin-icon" aria-hidden="true">📌</span>
+    <span class="board-sticky-nudge-text" id="board-sticky-nudge-text">${nudgeText}</span>
+  </button>
+  <button type="button" class="board-sticky-nudge-cta" id="board-sticky-nudge-cta" data-umami-event="Pinnwand-Sprung" data-umami-event-quelle="sticky-pill">${nudgeCta}</button>
+  <button type="button" class="board-sticky-nudge-close" id="board-sticky-nudge-close" aria-label="${esc(closeLabel)}">×</button>
+</div>
 <div id="board-composer-modal" class="board-modal-backdrop" hidden>
   <div class="board-modal" role="dialog" aria-modal="true" aria-labelledby="board-composer-title">
     <div class="board-modal-head">
@@ -468,10 +637,11 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
           if (pairup > 0) parts.push(pairup + ' Partner');
           if (!parts.length) return;
           bridge.innerHTML = '<span><strong>' + parts.join(' · ') + '</strong> für dieses Event auf <strong>sugarpush.dance</strong></span>' +
-            '<a class="btn" href="' + url.replace(/"/g, '&quot;') + '" target="_blank" rel="noopener">Pinnwand öffnen ↗</a>';
+            '<a class="btn" href="' + url.replace(/"/g, '&quot;') + '" target="_blank" rel="noopener" data-umami-event="Pinnwand-Sprung" data-umami-event-quelle="bridge">Pinnwand öffnen ↗</a>';
           bridge.hidden = false;
           var topBadge = document.getElementById('detail-board-badge');
           if (topBadge) {
+            topBadge.classList.remove('badge-board-ghost');
             topBadge.textContent = parts.join(' · ') + ' auf sugarpush.dance ↗';
             topBadge.hidden = false;
           }
@@ -696,19 +866,32 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
 
     function updateTopBadge() {
       var topBadge = document.getElementById('detail-board-badge');
-      if (!topBadge) return;
+      var nudgeTextEl = document.getElementById('board-sticky-nudge-text');
       var tCount = 0, pCount = 0;
       posts.forEach(function (p) { if (p.boardType === 'ticket') tCount++; else pCount++; });
       var parts = [];
       if (tCount > 0) parts.push(tCount + ' ' + (tCount === 1 ? 'Ticket' : 'Tickets'));
       if (pCount > 0) parts.push(pCount + ' ' + (isEn ? 'Pair Up' : 'Partner'));
       if (!parts.length) {
-        topBadge.hidden = true;
-        topBadge.textContent = '';
+        if (topBadge) {
+          topBadge.classList.add('badge-board-ghost');
+          var ghostText = isUrgent
+            ? (isEn ? 'Need a ticket? ↓' : 'Ticket gesucht? ↓')
+            : (isEn ? 'Board ↓' : 'Pinnwand ↓');
+          topBadge.textContent = '📌 ' + ghostText;
+          topBadge.hidden = false;
+        }
         return;
       }
-      topBadge.textContent = parts.join(' · ');
-      topBadge.hidden = false;
+      var summary = parts.join(' · ');
+      if (topBadge) {
+        topBadge.classList.remove('badge-board-ghost');
+        topBadge.textContent = summary;
+        topBadge.hidden = false;
+      }
+      if (nudgeTextEl) {
+        nudgeTextEl.textContent = summary + (isEn ? ' on the board' : ' auf der Pinnwand');
+      }
     }
 
     function applyPendingReply() {
@@ -1052,11 +1235,62 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         });
     });
 
+    var stickyNudgeEl = document.getElementById('board-sticky-nudge');
+    var stickyLinkEl = document.getElementById('board-sticky-nudge-link');
+    var stickyCtaEl = document.getElementById('board-sticky-nudge-cta');
+    var stickyCloseEl = document.getElementById('board-sticky-nudge-close');
+    var stickyDismissed = false;
+
+    function hideStickyNudge(permanent) {
+      if (permanent) stickyDismissed = true;
+      if (!stickyNudgeEl) return;
+      stickyNudgeEl.classList.add('is-hidden');
+      setTimeout(function () {
+        if (stickyNudgeEl.classList.contains('is-hidden')) stickyNudgeEl.hidden = true;
+      }, 260);
+    }
+
+    function showStickyNudge() {
+      if (stickyDismissed || !stickyNudgeEl) return;
+      stickyNudgeEl.hidden = false;
+      requestAnimationFrame(function () {
+        if (!stickyDismissed) stickyNudgeEl.classList.remove('is-hidden');
+      });
+    }
+
+    function jumpToBoard() {
+      hideStickyNudge(true);
+      root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      root.classList.remove('board-section-highlight');
+      void root.offsetWidth;
+      root.classList.add('board-section-highlight');
+    }
+
     var topBadgeEl = document.getElementById('detail-board-badge');
     if (topBadgeEl) topBadgeEl.addEventListener('click', function (e) {
       e.preventDefault();
-      root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      jumpToBoard();
     });
+    if (stickyLinkEl) stickyLinkEl.addEventListener('click', jumpToBoard);
+    if (stickyCtaEl) stickyCtaEl.addEventListener('click', jumpToBoard);
+    if (stickyCloseEl) stickyCloseEl.addEventListener('click', function () {
+      hideStickyNudge(true);
+    });
+
+    if (stickyNudgeEl && 'IntersectionObserver' in window) {
+      var boardObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (stickyDismissed) return;
+          if (entry.isIntersecting || entry.boundingClientRect.top <= 0) {
+            hideStickyNudge(true);
+            boardObserver.disconnect();
+          } else {
+            showStickyNudge();
+          }
+        });
+      }, { threshold: 0.08 });
+      boardObserver.observe(root);
+    }
 
     handleHashActions();
     loadPosts();

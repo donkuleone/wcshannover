@@ -1201,7 +1201,33 @@ export function renderStaticEventDetailHtml(
             if (!ticketBadge) return '';
             return `<span class="badge-ticket badge-ticket-${ticketBadge.tone}" data-event-ticket-status="true">${escapeHtml(ticketBadge.label)}</span>`;
           })()}
-          ${!isPreview ? `<a id="detail-board-badge" class="badge-board" href="${ACTIVE_BRAND.id === 'sugarpush' ? '#board' : escapeHtml(`https://sugarpush.dance${getEventDetailPath(ev, 'de') || '/'}#board`)}"${ACTIVE_BRAND.id === 'sugarpush' ? '' : ' target="_blank" rel="noopener"'} hidden data-event-board-badge="true"></a>` : ''}
+          ${
+            !isPreview
+              ? (() => {
+                  const ticketBadge = classifyTicketStatus(ev.ticketStatus, undefined, locale);
+                  const isUrgentStatus = Boolean(
+                    ticketBadge && (ticketBadge.tone === 'warning' || ticketBadge.tone === 'danger'),
+                  );
+                  const isSugarPush = ACTIVE_BRAND.id === 'sugarpush';
+                  const pillClasses = `badge-board badge-board-ghost${isUrgentStatus ? ' badge-board-urgent' : ''}`;
+                  const pillHref = isSugarPush
+                    ? '#board'
+                    : `https://sugarpush.dance${getEventDetailPath(ev, 'de') || '/'}?utm_source=wcshannover&utm_medium=bridge#board`;
+                  const pillText = isSugarPush
+                    ? isUrgentStatus
+                      ? locale === 'en'
+                        ? '📌 Need a ticket? ↓'
+                        : '📌 Ticket gesucht? ↓'
+                      : locale === 'en'
+                        ? '📌 Board ↓'
+                        : '📌 Pinnwand ↓'
+                    : isUrgentStatus
+                      ? 'Ticket gesucht? ↗'
+                      : 'Tickets & Partner ↗';
+                  return `<a id="detail-board-badge" class="${pillClasses}" href="${escapeHtml(pillHref)}"${isSugarPush ? '' : ' target="_blank" rel="noopener"'} data-event-board-badge="true" data-umami-event="Pinnwand-Sprung" data-umami-event-quelle="ghost-pill">${pillText}</a>`;
+                })()
+              : ''
+          }
         </div>
         ${ev.regionLabel ? `<span class="region-pill">${escapeHtml(ev.regionLabel)}</span>` : ''}
       </div>
@@ -1407,7 +1433,7 @@ export function renderStaticEventDetailHtml(
           ticketBadge && (ticketBadge.tone === 'warning' || ticketBadge.tone === 'danger'),
         );
         const selfPath = getEventDetailPath(ev, locale) || '/';
-        const bridgeUrl = `https://sugarpush.dance${getEventDetailPath(ev, 'de') || '/'}#board`;
+        const bridgeUrl = `https://sugarpush.dance${getEventDetailPath(ev, 'de') || '/'}?utm_source=wcshannover&utm_medium=bridge#board`;
         return renderBoardSectionHtml({
           brandId: ACTIVE_BRAND.id,
           eventId: ev.id,

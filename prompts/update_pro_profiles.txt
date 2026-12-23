@@ -62,3 +62,4 @@ Schlüssel unter `profiles` ist der exakte Slug aus `buildProSlug(name)` in `src
 1. Prüfe JSON-Validität und führe `npx vitest run src/lib/pros.test.ts` aus.
 2. Aktualisiere das globale `updatedAt` in `public/data/pro-profiles.json`.
 3. Fasse kurz zusammen: welche Slugs neu ergänzt/aktualisiert wurden, welche Quellen genutzt wurden und für welche Pros bewusst keine `communityVoices` eingetragen wurden.
+4. **Veröffentlichen (Commit & Push auf `main`):** Nur wenn Schritt 1 (JSON-Validität + `pros.test.ts`) erfolgreich war und sich `public/data/pro-profiles.json` geändert hat: `git pull --rebase`, dann nur diese Datei committen (`git add public/data/pro-profiles.json`, Commit-Message `chore(pros): Pro-Profile aktualisiert (<Slugs>)`) und direkt auf `main` pushen. Der Push startet `deploy.yml` automatisch; `gh workflow run sync-events.yml` ist hier **nicht** nötig, da die Profile nicht in D1 liegen. Bei Fehlern oder ohne Änderungen nichts committen.

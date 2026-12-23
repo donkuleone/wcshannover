@@ -47,4 +47,5 @@ Dieser wöchentliche Auftrag (Montag 09:00 Uhr, direkt nach dem 07:00-Uhr-Statis
      }
      ```
    - Committe und pushe die Aktualisierung von `prompts/seeding_cooldown.json` sauber auf `main` (Commit-Message: `chore(seeding): cooldown-log für <CC> (<outcome>)`).
+   - Stoße bei ≥ 1 Änderung in D1 (neu eingetragene Events) `gh workflow run sync-events.yml --repo donkuleone/wcshannover` an, damit die Daten zeitnah live gehen und der E-Mail-Bericht versendet wird (siehe `prompts/sheet_rules.md` §5, Schritt 1). Bei 0 Änderungen nicht anstoßen.
    - Schließe den Lauf (`source = seeding_weekly`, im `summary` das gewählte Land `<CC>` nennen) nach `prompts/sheet_rules.md` §5 ab und gib am Ende eine kompakte Übersicht (gewähltes Land, ausgeführte IDs, neu eingetragene Events, ggf. PR-Link für Cluster-Prompt-Schärfung) aus.

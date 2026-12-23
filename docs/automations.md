@@ -93,7 +93,7 @@ Nr. 13 (Aktiv) — WCS Hannover – Social-Radar EU-Ost (wöchentlich)  \|  Sa, 
 
 ## 4\. Ergänzende Jobs & On-Demand-Vorlagen
 
-* **Nr. 15 (Aktiv) — WCS Hannover – Weekly Top-1 Seeding-Worker (wöchentlich) \| Mo, 09:00 (Europe/Berlin):** Wählt anhand von public/data/events.json und prompts/seeding\_cooldown.json genau 1 priorisiertes europäisches Land pro Woche (Prio 1: 0 Socials → Prio 2: 1–2 Socials → Prio 3: 0 Events) und arbeitet es als Paket ab: Bei Prio 1/2 führt der Worker \<CC\>-SEED \+ \<CC\>-ORGS direkt ins Google Sheet aus, bei Prio 3 \<CC\>-CHECK \+ bei Treffern \<CC\>-SEED; neue Suchziele für \<CC\>-CLUSTER (prompts/update\_socials\_\*.txt) werden ausschließlich per Pull Request vorgeschlagen. Steuerdatei: prompts/update\_seeding\_weekly.txt.
+* **Nr. 15 (Aktiv) — WCS Hannover – Weekly Top-1 Seeding-Worker (wöchentlich) \| Mo, 09:00 (Europe/Berlin):** Wählt anhand von public/data/events.json und prompts/seeding\_cooldown.json genau 1 priorisiertes europäisches Land pro Woche (Prio 1: 0 Socials → Prio 2: 1–2 Socials → Prio 3: 0 Events) und arbeitet es als Paket ab: Bei Prio 1/2 führt der Worker \<CC\>-SEED \+ \<CC\>-ORGS direkt ins Google Sheet aus, bei Prio 3 \<CC\>-CHECK \+ bei Treffern \<CC\>-SEED; neue Suchziele für \<CC\>-CLUSTER (prompts/update\_socials\_\*.txt) werden ausschließlich per Pull Request vorgeschlagen. Bei ≥ 1 neuem Event stößt er am Ende `gh workflow run sync-events.yml` an (Daten zeitnah live, Sync-Mail). Steuerdatei: prompts/update\_seeding\_weekly.txt.
 
 Neben den 14 oben genannten geplanten Antigravity-Automations gibt es drei weitere Komponenten im Gesamtsystem, für die ausdrücklich keine zusätzliche Antigravity-Automation angelegt werden muss:
 

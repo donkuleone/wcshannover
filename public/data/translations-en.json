@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-23T01:07:10.724Z",
-  "count": 712,
+  "generatedAt": "2026-12-23T03:12:47.207Z",
+  "count": 731,
   "translations": {
     "at-social-innsbruck-krassnitzer": {
       "beschreibung": "Weekly West Coast Swing social in Innsbruck for open dancing, practicing, and connecting within the Tyrolean community. Following the Thursday classes at Tanzstudio Krassnitzer, an open WCS mix plays for students and outside guests alike. Directly accessible via IVB bus lines 502 and 504 to the Ferdinand-Weyrer-Straße stop.",
@@ -477,6 +477,14 @@
       "beschreibung": "Open West Coast Swing party at Tanzhaus Bonn-Beuel following the three-hour SwingIntensive with Fabian Stein (\"How To Use Your Legs\", 17:30–20:30). The party starting at 20:30 can be booked separately and is open to all Westies from Bonn and the Rhineland. Easily accessible by tram/bus towards Bonn-Beuel (stop Konrad-Adenauer-Platz / Beuel Bahnhof).",
       "preis": "€7.50 party only (members free) / €39 full pass"
     },
+    "de-social-denzlingen-letsmove-20261228": {
+      "beschreibung": "Open holiday practice evening between Christmas and New Year's at Tanzstudio Let's Move in Denzlingen near Freiburg, featuring a dedicated West Coast Swing floor. An ideal opportunity for dancers from the Breisgau region to solidify what they've learned and practice social dancing in a relaxed atmosphere. Located directly on the B3 in the B3-Center, about a five-minute walk from the Leimenstoll bus stop.",
+      "preis": "€5 minimum consumption (discount for members)"
+    },
+    "de-social-denzlingen-letsmove-20261231": {
+      "beschreibung": "Festive New Year's Eve dance party across two floors at Tanzstudio Let's Move near Freiburg featuring West Coast Swing as well as Ballroom, Latin, and Discofox, including midnight sparkling wine. Registration requested by email to info@tanzstudio-letsmove.de by December 28, 2026; discounts for members and Hansefit check-in. Accessible via the B3 and a five-minute walk from the Leimenstoll bus stop.",
+      "preis": "€17 (incl. midnight sparkling wine; discounts for members & Hansefit)"
+    },
     "de-social-dresden-fischer-wcs-party": {
       "beschreibung": "Monthly West Coast Swing party by Tanzschule Fischer on every 3rd Saturday of the month at Dresdner Felsenkeller, usually featuring a 1-hour pre-party workshop starting at 18:30 followed by an open-end social for the entire Central German scene. Advance registration available via the dance school website; discounted admission applies to workshop participants and students. Public transit: Easily accessible via tram line 3 (stop Nöthnitzer Straße) and bus lines 62, 63, and 85 (Plauen, Rathaus).",
       "preis": "10 € (5 € for workshop participants & students)"
@@ -501,8 +509,36 @@
       "beschreibung": "May edition of the dedicated West Coast Swing party at Tanzschule Paulerberg with varied, non-stop WCS music for smooth social dancing. Both guests and members of all experience levels are welcome, no pre-registration required at the door. Transit & parking: A few minutes' walk from the east exit of Duisburg Hauptbahnhof; free parking at Ludgeriplatz.",
       "preis": "€7.50 per person"
     },
+    "de-social-erding-tanzatelier-20270116": {
+      "beschreibung": "Grand opening celebration of the new Tanz Atelier Erding featuring a dedicated West Coast Swing party from 20:00 to 23:00 in Hall 2 (running alongside the Ballroom party in Hall 1). Free WCS taster classes with Tschen Fung Wang take place during the day and right before the party at 14:15 and 19:15; attending the evening party solo is welcome. Free parking directly in front of the venue, and the Robert-Bosch-Straße bus stop is about 100 m away.",
+      "preis": "See organizer website (taster classes free)"
+    },
     "de-social-erding-tanzatelier-eroeffnung-20270116": {
       "beschreibung": "Evening West Coast Swing party in Room 2 for the grand opening celebration of the new Tanz Atelier Erding (with a ballroom party running concurrently in Room 1). Free 45-minute WCS taster classes with Tschen are offered during the day at 14:15 and 19:15, with no partner required. Free parking directly in front of the building; close to the \"Robert-Bosch-Straße\" bus stop."
+    },
+    "de-social-esslingen-tanzes-20270129": {
+      "beschreibung": "Monthly Friday Dance Night at TANZ ES Esslingen (January edition) across two separate dance floors with a dedicated West Coast Swing floor alongside Bachata and Salsa. In a welcoming atmosphere, beginners and experienced dancers alike can social dance and practice starting at 21:00, often complemented by pre-party workshops according to the website. Centrally located in downtown Esslingen, close to the Esslingen train station.",
+      "preis": "€10"
+    },
+    "de-social-esslingen-tanzes-20270226": {
+      "beschreibung": "Monthly Friday Dance Night at TANZ ES Esslingen (February edition) across two separate dance floors, featuring a dedicated West Coast Swing floor alongside Bachata and Salsa. In an informal setting, beginners and experienced dancers alike can enjoy social dancing and practice starting at 21:00, often complemented by pre-party workshops according to the website. Centrally located in downtown Esslingen, close to Esslingen train station.",
+      "preis": "10 €"
+    },
+    "de-social-esslingen-tanzes-20270319": {
+      "beschreibung": "Monthly Friday Dance Night at TANZ ES Esslingen (March edition) across two separate dance floors, featuring a dedicated West Coast Swing floor alongside Bachata and Salsa. In an informal setting, beginners and experienced dancers alike can enjoy social dancing and practice starting at 21:00, often complemented by pre-party workshops according to the website. Centrally located in downtown Esslingen, close to Esslingen train station.",
+      "preis": "10 €"
+    },
+    "de-social-esslingen-tanzes-20270430": {
+      "beschreibung": "Monthly Friday Dance Night at TANZ ES Esslingen (April edition) across two separate dance floors, featuring a dedicated West Coast Swing floor alongside Bachata and Salsa. In an informal setting, beginners and experienced dancers alike can enjoy social dancing and practice starting at 21:00, often complemented by pre-party workshops according to the website. Centrally located in downtown Esslingen, close to Esslingen train station.",
+      "preis": "10 €"
+    },
+    "de-social-esslingen-tanzes-20270528": {
+      "beschreibung": "Monthly Friday Dance Night at TANZ ES Esslingen (May edition) across two separate dance floors, featuring a dedicated West Coast Swing floor alongside Bachata and Salsa. In an informal setting, beginners and experienced dancers alike can enjoy social dancing and practice starting at 21:00, often complemented by pre-party workshops according to the website. Centrally located in downtown Esslingen, close to Esslingen train station.",
+      "preis": "10 €"
+    },
+    "de-social-esslingen-tanzes-20270625": {
+      "beschreibung": "Monthly Friday Dance Night at TANZ ES Esslingen (June edition) across two separate dance floors, featuring a dedicated West Coast Swing floor alongside Bachata and Salsa. In an informal setting, beginners and experienced dancers alike can enjoy social dancing and practice starting at 21:00, often complemented by pre-party workshops according to the website. Centrally located in downtown Esslingen, close to Esslingen train station.",
+      "preis": "10 €"
     },
     "de-social-frankfurt-monikabauer-20270124": {
       "beschreibung": "Open dance day and evening party at Tanzschule Monika Bauer in Frankfurt, featuring taster workshops and open dancing including West Coast Swing. Starting at 20:00, the afternoon transitions into an open party with a welcome drink – guided partner rotations make joining in easy, even without a fixed dance partner. Located just a short walk from Frankfurt Hauptbahnhof.",
@@ -611,6 +647,18 @@
       "beschreibung": "Free West Coast Swing daytime social during the open house at Hep Cat Club's Munich studio. A free taster class for beginners starts at 11:00 with no partner required, followed immediately by open social dancing from 11:30 (followed by Hip-Hop and Lindy Hop from 13:30). The courtyard studio is located about 500 meters from Goetheplatz U-Bahn station (U3/U6).",
       "preis": "Free admission"
     },
+    "de-social-muenchen-kizztalk-pdu-20270109": {
+      "beschreibung": "Multi-style dance social in Munich at Pineapple Tower featuring a dedicated West Coast Swing floor (Hall 1) until 02:00 alongside UrbanKiz and Kizomba. For beginners and experienced Westies alike, there is a separate €5 party ticket starting at 20:30, as well as 15 daytime workshops across three floors (including WCS with Sebastian from Dance With Us). Accessible via S-Bahn München-Hirschgarten (approx. 7 min walk) or Tram 16/17 to Briefzentrum.",
+      "preis": "€5 party (advance booking plus fee) / €45 full pass"
+    },
+    "de-social-muenchen-kizztalk-pdu-20270206": {
+      "beschreibung": "February edition of Munich's multi-style party Pineapple Dance United on the 5th floor of Pineapple Tower, featuring a dedicated West Coast Swing floor (Hall 3) alongside Bachata and UrbanKiz/Kizomba. Party-only tickets from 20:30 cost €5 plus booking fee; during the day, 18 workshops are offered, including sessions with Sebastian (Dance With Us). Accessible via S-Bahn München-Hirschgarten (S1–S6, S8) or Tram 16/17, Briefzentrum stop.",
+      "preis": "€5 Party (presale plus fee) / €50 Full Pass"
+    },
+    "de-social-muenchen-kizztalk-pdu-20270306": {
+      "beschreibung": "March edition of Munich's Pineapple Dance United at Kizztalk Dance Academy, featuring a dedicated West Coast Swing floor from 20:00 to 02:00 alongside Bachata and UrbanKiz/Kizomba. Party tickets are available for €5 in presale or €8 at the door; 15 beginner and open-level workshops take place in the afternoon. Easily accessible via S-Bahn Hirschgarten or Tram 16/17 to Briefzentrum.",
+      "preis": "€5 presale (€8 at the door) / €45 Full Pass (€50 at the door)"
+    },
     "de-social-muenchen-neubeck-freitag": {
       "beschreibung": "Weekly West Coast Swing Friday party at ADTV Tanzschule Neubeck in Munich's Schlachthofviertel, explicitly open to outside guests of all levels (exceptions apply on public holidays such as Dec 25 and Jan 1). Dancing takes place on well-maintained dance studio parquet with bar service until past midnight. Excellent public transit connections via Goetheplatz or Poccistraße subway stations (U3/U6) as well as bus routes along Lindwurmstraße.",
       "preis": "€9 guests / €7 members / €5 subscription"
@@ -618,6 +666,10 @@
     "de-social-muenchen-tws-donnerstag": {
       "beschreibung": "Regular West Coast Swing social evening in the heart of Munich at TWS in Deutsches Theater, open to dancers from Beginner to Advanced. A versatile mix of blues, funk, pop, and chart music invites everyone to social dance downtown (returning after the Christmas break starting January 14, 2027). Conveniently accessible within a few minutes on foot from Munich Hauptbahnhof or Karlsplatz (Stachus) via S-Bahn, U-Bahn, and Tram.",
       "preis": "€9 guests / €7 members"
+    },
+    "de-social-nuernberg-ssm-tanzparty": {
+      "beschreibung": "Open West Coast Swing party hosted by the Nuremberg club Super Secret Moves e.V. every 1st and 3rd Friday of the month (starting January 8, 2027, in January). Dancers of all levels dance with free admission in the gym of Willstätter-Gymnasium right in the old town. Accessible from the main station via U2/U3 to Rathenauplatz and Bus 36 to Innerer Laufer Platz in six minutes.",
+      "preis": "Free admission"
     },
     "de-social-nuernberg-supersecretmoves": {
       "beschreibung": "Regular open West Coast Swing dance party by Super Secret Moves e.V. twice a month in downtown Nuremberg. In a relaxed, welcoming atmosphere, dancers from Nuremberg, Fürth, and Erlangen meet for social dancing and occasional themed parties. Public transit: take transit to Innerer Laufer Platz, from there a few minutes' walk via Landauergasse and Webersplatz.",
@@ -652,12 +704,16 @@
       "preis": "€8 (Clubcard Premium incl.)"
     },
     "de-social-regensburg-danceimperial-20270612": {
-      "beschreibung": "Open West Coast Swing Saturday party (June edition) in Hall 4 at Tanzschule DANCEIMPERIAL in Regensburg for dancers of all levels. Until midnight, enjoy a diverse WCS music mix of pop, blues, and R&B for social dancing and connecting with the Upper Palatinate scene. The dance studio in southern Regensburg (Kumpfmühl) is easily accessible by city bus from Regensburg Hauptbahnhof as well as by car.",
-      "preis": "8 € (Clubcard Premium incl.)"
+      "beschreibung": "Open West Coast Swing Saturday party (June kickoff) in Hall 4 at Tanzschule DANCEIMPERIAL in Regensburg for dancers of all levels. Until midnight, a diverse WCS music mix of pop, blues, and R&B provides the backdrop for social dancing and connecting with the Upper Palatinate scene. The dance school in southern Regensburg (Kumpfmühl) is easily accessible by city bus from Regensburg Hauptbahnhof as well as by car.",
+      "preis": "€8 (Clubcard Premium included)"
     },
     "de-social-regensburg-danceimperial-20270626": {
-      "beschreibung": "Open West Coast Swing Saturday party (June date II) in Hall 4 of Tanzschule DANCEIMPERIAL in Regensburg for dancers of all levels. A diverse WCS music mix of pop, blues, and R&B runs until midnight for open dancing and connecting with the Upper Palatinate scene. The dance school in southern Regensburg (Kumpfmühl) is easily accessible by city bus from Regensburg main station as well as by car.",
-      "preis": "€8 (Clubcard Premium incl.)"
+      "beschreibung": "Open West Coast Swing Saturday party (second June date) in Saal 4 of Tanzschule DANCEIMPERIAL in Regensburg for all levels. Five hours of social dancing to pop, blues, and R&B until midnight; optional seat reservation is available via the dance school's form. Located in southern Regensburg (Kumpfmühl) and easily accessible by city bus from Regensburg Hauptbahnhof.",
+      "preis": "8 € (Clubcard Premium incl.)"
+    },
+    "de-social-rosenheim-tanzpalast-20270115": {
+      "beschreibung": "Open 3-floor dance party at Hermann's Tanzpalast in Rosenheim on Friday night with a dedicated area for West Coast Swing alongside Boogie and Discofox. Dance in modern, air-conditioned ballrooms in a relaxed atmosphere for dancers from Upper Bavaria and the surrounding region. Just a five-minute walk from Rosenheim train station, with free parking in the directly adjacent parking garage.",
+      "preis": "See organizer website"
     },
     "de-social-speyer-dancedates-20270306": {
       "beschreibung": "Saturday West Coast Swing dance party by Dance Dates at Tanzeria in Speyer under the motto \"The Best of WCS Music\" featuring DJing and hosting by Marc Held. Open to guests from across the Rhine-Neckar and Palatinate regions, no fixed dance partner required. Getting there: Via S-Bahn S3/S4 to Speyer Nord/West or Speyer Hbf, or via the B9; partner hotels in the vicinity are within walking distance or a few minutes' drive.",
@@ -670,6 +726,18 @@
     "de-social-stuttgart-tanzloft-20270109": {
       "beschreibung": "Extended Saturday West Coast Swing party at Tanzloft Stuttgart in collaboration with Wiltrud and Jason, no advance registration required. Preceded by an advanced workshop from 18:00 to 20:00 (35 € incl. party) and an open taster workshop from 20:15 to 21:15; cash payment only at the door. Public transit: S-Bahn Feuersee or U-Bahn Berliner Platz.",
       "preis": "10 € party (15 € incl. taster workshop, cash only)"
+    },
+    "de-social-stuttgart-tanzloft-20270116": {
+      "beschreibung": "Open West Coast Swing Saturday party at Tanzloft Stuttgart in collaboration with Wiltrud and Jason running late into the night. Ahead of the party from 20:15 to 01:00, an open-level workshop takes place from 18:00 to 20:00, with solo dancers warmly welcome. Centrally located in Stuttgart-West and easily accessible via Feuersee S-Bahn or Berliner Platz U-Bahn.",
+      "preis": "See organizer website"
+    },
+    "de-social-stuttgart-tanzloft-20270123": {
+      "beschreibung": "Open West Coast Swing Saturday party at Tanzloft Stuttgart in collaboration with Wiltrud and Jason until 01:00. Before the social dance, an open-level workshop runs from 18:00 to 20:00 for anyone with basic or intermediate experience; attending without a fixed partner is welcome. Well-connected in Stuttgart-West near the Feuersee S-Bahn station and Berliner Platz U-Bahn.",
+      "preis": "See organizer website"
+    },
+    "de-social-stuttgart-tanzloft-practice": {
+      "beschreibung": "Free weekly West Coast Swing practice session every Wednesday at Tanzloft Stuttgart (on January 6, 2027, starting early at 19:00; from January 13, regular hours 20:30 – 22:00). Air-conditioned rooms offer the chance to reinforce basics, try out new patterns, and meet dancers from the Stuttgart community. Centrally located in Stuttgart-West, within walking distance of the Feuersee S-Bahn and Berliner Platz U-Bahn stations.",
+      "preis": "Free admission"
     },
     "de-social-stuttgart-tanzloft-practice-mi": {
       "beschreibung": "Open weekly West Coast Swing practice night at Tanzloft Stuttgart for anyone looking to refine basics, try new moves, and connect with the local community (on select holiday dates such as 23.12. and 06.01., starting early at 19:00). Admission is free and rooms are air-conditioned. Excellent public transit access via the Feuersee S-Bahn station or Berliner Platz U-Bahn station.",
@@ -698,6 +766,14 @@
     "de-social-ulm-hiptwist-samstag": {
       "beschreibung": "Regular West Coast Swing Saturday party at Tanzstudio Hip-Twist in Ulm-Söflingen as part of the 3-room Late Night Dance Party (on selected Saturdays according to the calendar, including 09/16/23 Jan and 06/20/27 Feb). Three air-conditioned rooms with hardwood parquet floors and a large bar welcome the local Ulm scene and guests. Just a few minutes' walk from Blautalcenter (bus & tram), with free parking right outside.",
       "preis": "6 €"
+    },
+    "de-social-waiblingen-funanddance-20270227": {
+      "beschreibung": "Open West Coast Swing party for the Stuttgart WCS community with Wiltrud and Jason at ADTV Tanzschule fun & dance in Waiblingen (February edition). An open-level workshop takes place beforehand from 18:00 to 20:00, followed by a beginner taster workshop from 20:15 to 21:15, and social dancing until 01:00. Located in the commercial area near the B14 in the Stuttgart region.",
+      "preis": "See organizer"
+    },
+    "de-social-waiblingen-funanddance-20270320": {
+      "beschreibung": "Open West Coast Swing party for the Stuttgart WCS community with Wiltrud and Jason at ADTV Tanzschule fun & dance in Waiblingen (March edition). An open-level workshop runs from 18:00 to 20:00, followed by a beginner taster workshop at 20:15, before social dancing kicks off until 01:00. Easily accessible from Stuttgart and the Rems-Murr district near the B14.",
+      "preis": "See organizer"
     },
     "de-social-worms-schmittseehaus-20270227": {
       "beschreibung": "West Coast Swing party at ADTV Tanzschule Schmitt-Seehaus in Worms, organized by WCS instructors Inka and Thilo. Before open social dancing from 20:30, a taster workshop starts at 19:45 for beginners or warming up. Public transit: Centrally located in downtown Worms and reachable from Worms Hauptbahnhof via VRN city bus lines (including 402, 404, 405, 415) to the Steinstraße stop."

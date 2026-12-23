@@ -48,6 +48,23 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
   * **Ist-Zustand (`148d492`):** Die Hannover-spezifischen Feeds sind auf `sugarpush.dance` entfernt; aktuell werden `wsdc-europa` (*Recommended*), `wsdc-world`, `wsdc-dach`, `wsdc-de`, `pro-events-eu` und `socials-eu` ausgeliefert.
   * **Nächster Schritt:** Gemeinsam noch einmal prüfen, wie die Feed-Auswahl weniger Europa-/DACH-lastig und globaler/passender für `sugarpush.dance` zugeschnitten werden kann (z. B. Gewichtung/Reihenfolge von `wsdc-world` vs. `wsdc-europa`, ggf. Kontinente/Regionen wie Nordamerika/Asien-Pazifik oder globale Pro-/Social-Feeds).
 
+* **Abgelaufene Event-Seiten behalten vs. entfernen & D1-Historie nutzen *(aufgenommen am 23.12.2026, offen)*:**
+  * **Ist-Zustand (23.12.2026):** Im 4h-Sync (`sync-events.yml`) setzt `scripts/export-d1.mjs --archive-past` abgelaufene Einmal-Events (bzw. wiederkehrende Angebote mit `end_datum < heute`) in D1 auf `status = 'archiv'`. `isEventVisibleInExport` (`src/lib/d1Mirror.ts`) filtert sie aus `public/data/events.json` heraus. Dadurch verschwinden sie sowohl aus `sitemap.xml` als auch aus dem statischen Build (`events/<slug>/index.html` → nach dem nächsten Build **404**). In D1 bleiben die Datensätze als `archiv` erhalten. Ausnahme: unbefristete wiederkehrende Angebote bleiben aktiv, in der Sitemap und erreichbar.
+  * **Vorteile, Seiten zeitweise zu behalten (z. B. 3–6 Monate Cool-down):**
+    * **Keine toten Links (UX):** Geteilte Links aus WhatsApp, Instagram, Newslettern, Merklisten oder fremden Kalendern landen auf einem klaren *„Beendet“*-Hinweis mit Links zu aktuellen/ähnlichen Events (oder der nächsten Jahresausgabe) statt auf 404.
+    * **SEO-/Backlink-Erhalt:** Externe Verweise verpuffen nicht; bei `noindex, follow` (nicht in `sitemap.xml`) bleibt der Link-Kontext erhalten und die GSC zeigt weniger wöchentliche 404-Meldungen.
+    * **Orientierung:** Besucher:innen können Trainer:innen, Ort und Format vergangener Ausgaben nachschauen.
+  * **Nachteile & Risiken (Bewertung 23.12.2026):**
+    * **Starkes Wachstum statischer Seiten:** Da beide Brands DE + EN statisch bauen, wachsen `dist/`, `dist-sugarpush/` und die Build-Zeit dauerhaft an, wenn kein Zeitfenster/Limit gilt.
+    * **Tote ausgehende Links (Link-Rot):** Veranstalter nehmen Event-Websites und Anmeldeseiten nach Veranstaltungsende häufig offline. Damit hätten wir selbst tote Links auf archivierten Seiten – oder müssten sie regelmäßig nachprüfen.
+    * **Pflege-/Verwechslungsgefahr:** Vergangene Seiten müssten eindeutig als *„Beendet“* markiert sein (inkl. angepasstem JSON-LD und `noindex, follow`, raus aus der Sitemap; ggf. Split-Indexing/Canonical beachten).
+  * **Mehrwert der D1-Historie (unabhängig von statischen HTML-Seiten):**
+    * Weil archivierte Events in D1 ohnehin erhalten bleiben, lassen sich daraus künftig **datengetriebene Features ohne statische Alt-Seiten** bauen – z. B. bei den **Pros**: *„Wie viele Events über die Jahre gemacht?“*, *„Bei welchen Events war Pro X schon Trainer:in?“*, Event-Verlauf/Statistiken oder Verlinkung jährlicher Serien.
+  * **Mögliche Richtungen (später entscheiden):**
+    1. Aktuelles Verhalten belassen (404 nach Ablauf, D1-Historie intern für Auswertungen/Pro-Historie nutzen).
+    2. Übergangsfenster (z. B. 3–6 Monate) mit *„Beendet“*-Banner, `noindex, follow`, ohne Sitemap und ohne/mit deaktivierten externen Anmelde-/Website-Links (um Link-Rot abzufedern).
+    3. Bei jährlichen Serien/WSDC-Festivals auf die Folgeausgabe verlinken bzw. umleiten.
+
 ## Onboarding, Video & Reichweite
 
 * **Teaser-Video („Kurz-Tour“) nativ per HTML5 auf `wcs-hannover.de` einbinden — *Umgesetzt (19.12.2026)*:**

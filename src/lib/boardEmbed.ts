@@ -57,16 +57,22 @@ html.dark .badge-board-urgent {
   margin: 0 0 1.25rem;
   padding: 1rem 1.1rem;
   border-radius: 1rem;
-  border: 1px solid var(--border);
-  background: var(--card-soft);
+  border: 1px solid rgba(13, 148, 136, 0.42);
+  border-left: 3.5px solid var(--accent, #0d9488);
+  background: rgba(13, 148, 136, 0.08);
+}
+html.dark .board-section {
+  border-color: rgba(20, 184, 166, 0.46);
+  border-left-color: var(--accent, #14b8a6);
+  background: rgba(20, 184, 166, 0.12);
 }
 @keyframes board-section-flash {
-  0% { box-shadow: 0 0 0 0 rgba(13, 148, 136, 0.55); border-color: var(--accent, #0d9488); }
-  50% { box-shadow: 0 0 0 6px rgba(13, 148, 136, 0.2); border-color: var(--accent, #0d9488); }
-  100% { box-shadow: 0 0 0 0 rgba(13, 148, 136, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.65); border-color: var(--accent, #0d9488); }
+  50% { box-shadow: 0 0 0 7px rgba(20, 184, 166, 0.22); border-color: var(--accent, #0d9488); }
+  100% { box-shadow: 0 0 0 0 rgba(20, 184, 166, 0); }
 }
 .board-section-highlight {
-  animation: board-section-flash 1.4s ease-out 1;
+  animation: board-section-flash 1.35s ease-out 2;
 }
 @keyframes board-pin-pulse {
   0%, 100% { transform: scale(1); }
@@ -452,13 +458,16 @@ export function renderBoardSectionHtml(params: {
   data-board-locale="${params.locale}">
   <div id="board-hash-banner" hidden></div>
   <div id="board-body">
-    <div class="board-inline-bar">
-      <span><strong>${isEn ? 'Waitlist &amp; Tickets Board:' : 'Warteliste &amp; Tickets:'}</strong> ${
-        isEn
-          ? 'Need a ticket transfer or registration partner?'
-          : 'Ticket abzugeben oder Anmeldepartner:in gesucht?'
-      }</span>
-      <button type="button" class="btn" id="board-open-composer-btn">+ ${isEn ? 'New post' : 'Eintrag erstellen'}</button>
+    <div class="board-head">
+      <div>
+        <h2 class="board-title">📌 ${isEn ? 'Waitlist &amp; Tickets' : 'Warteliste &amp; Tickets'}</h2>
+        <p class="board-sub">${
+          isEn
+            ? 'Need a ticket transfer or registration partner?'
+            : 'Ticket abzugeben oder Anmeldepartner:in gesucht?'
+        }</p>
+      </div>
+      <button type="button" class="btn btn-primary" id="board-open-composer-btn">+ ${isEn ? 'New post' : 'Eintrag erstellen'}</button>
     </div>
   </div>
 </section>
@@ -775,9 +784,9 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
             '<button type="button" class="btn btn-primary" id="board-open-composer-btn">+ ' + (isEn ? 'New post' : 'Eintrag erstellen') + '</button></div>';
         } else {
           bodyEl.innerHTML =
-            '<div class="board-inline-bar"><span><strong>' + (isEn ? 'Waitlist &amp; Tickets Board:' : 'Warteliste &amp; Tickets:') + '</strong> ' +
-            (isEn ? 'No posts yet — need a ticket transfer or registration partner?' : 'Noch keine Einträge — Ticket abzugeben oder Anmeldepartner:in gesucht?') + '</span>' +
-            '<button type="button" class="btn" id="board-open-composer-btn">+ ' + (isEn ? 'New post' : 'Eintrag erstellen') + '</button></div>';
+            '<div class="board-head"><div><h2 class="board-title">📌 ' + (isEn ? 'Waitlist &amp; Tickets' : 'Warteliste &amp; Tickets') + '</h2>' +
+            '<p class="board-sub">' + (isEn ? 'No posts yet — need a ticket transfer or registration partner?' : 'Noch keine Einträge — Ticket abzugeben oder Anmeldepartner:in gesucht?') + '</p></div>' +
+            '<button type="button" class="btn btn-primary" id="board-open-composer-btn">+ ' + (isEn ? 'New post' : 'Eintrag erstellen') + '</button></div>';
         }
         var openBtn = document.getElementById('board-open-composer-btn');
         if (openBtn) openBtn.addEventListener('click', openComposer);
@@ -1290,6 +1299,15 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         });
       }, { threshold: 0.08 });
       boardObserver.observe(root);
+    }
+
+    if (window.location.hash === '#board') {
+      hideStickyNudge(true);
+      setTimeout(function () {
+        root.classList.remove('board-section-highlight');
+        void root.offsetWidth;
+        root.classList.add('board-section-highlight');
+      }, 150);
     }
 
     handleHashActions();

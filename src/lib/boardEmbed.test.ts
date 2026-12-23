@@ -53,18 +53,22 @@ describe('boardEmbed', () => {
     expect(html).toContain('class="board-sticky-nudge is-hidden is-urgent" hidden');
     expect(html).toContain('Sold out? Post on the board');
     expect(html).toContain('Board ↓');
+    expect(html).toContain('btn btn-primary');
   });
 
-  it('includes Ghost-Pill, IntersectionObserver, and reduced-motion rules', () => {
+  it('includes Ghost-Pill, teal board highlight, IntersectionObserver, and reduced-motion rules', () => {
     expect(BOARD_INLINE_CSS).toContain('.badge-board-ghost');
     expect(BOARD_INLINE_CSS).toContain('.badge-board-urgent');
     expect(BOARD_INLINE_CSS).toContain('.board-sticky-nudge');
+    expect(BOARD_INLINE_CSS).toContain('html.dark .board-section');
+    expect(BOARD_INLINE_CSS).toContain('ease-out 2');
     expect(BOARD_INLINE_CSS).toContain('prefers-reduced-motion');
 
     const spScript = getBoardInlineScript('sugarpush', 'de');
     expect(spScript).toContain('IntersectionObserver');
     expect(spScript).toContain('badge-board-ghost');
     expect(spScript).toContain('board-section-highlight');
+    expect(spScript).toContain("window.location.hash === '#board'");
 
     const hnScript = getBoardInlineScript('hannover', 'de');
     expect(hnScript).toContain("topBadge.classList.remove('badge-board-ghost')");

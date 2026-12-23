@@ -23,11 +23,18 @@ const MAX_INBOX_ITEMS = 5;
 export function AdminHome({ fetchJson, overview, attention, submissions, onNavigate }: AdminHomeProps) {
   const [analytics, setAnalytics] = useState<AnalyticsSummary | null>(null);
   const [stats, setStats] = useState<StatsSummary | null>(null);
+  const [dataCounts, setDataCounts] = useState<{ pros?: number; board?: number }>({});
 
   useEffect(() => {
     let active = true;
     fetchJson<Parameters<typeof summarizeAnalytics>[0]>('/api/admin/analytics?days=7')
       .then((res) => active && setAnalytics(summarizeAnalytics(res)))
+      .catch(() => undefined);
+    fetchJson<{ count?: number }>('/api/admin/pro-profiles')
+      .then((res) => active && setDataCounts((c) => ({ ...c, pros: Number(res.count ?? 0) })))
+      .catch(() => undefined);
+    fetchJson<{ counts?: { active?: number } }>('/api/admin/board')
+      .then((res) => active && setDataCounts((c) => ({ ...c, board: Number(res.counts?.active ?? 0) })))
       .catch(() => undefined);
     fetch('/data/events.json')
       .then((res) => (res.ok ? (res.json() as Promise<{ events?: WcsEvent[]; generatedAt?: string; todayIso?: string }>) : null))
@@ -94,7 +101,13 @@ export function AdminHome({ fetchJson, overview, attention, submissions, onNavig
       tab: 'events',
       title: ta('Datenpflege'),
       value: ta('{count} Events', { count: overview.eventCount }),
-      hint: ta('Events, Pro-Profile, Pinnwand'),
+      hint:
+        dataCounts.pros === undefined || dataCounts.board === undefined
+          ? ta('Events, Pro-Profile, Pinnwand')
+          : ta('{pros} Pro-Profile · {board} aktive Pinnwand-Einträge', {
+              pros: dataCounts.pros,
+              board: dataCounts.board,
+            }),
     },
     {
       tab: 'analytics',

@@ -70,6 +70,10 @@ test.describe('Admin-Navigation', () => {
           count: 1,
           items: [{ id: 'e1', titel: 'Live Social Bremen', submittedAt: new Date().toISOString(), payload: {} }],
         };
+      } else if (url.includes('/api/admin/pro-profiles')) {
+        body = { ok: true, count: 42, profiles: [] };
+      } else if (url.includes('/api/admin/board')) {
+        body = { ok: true, counts: { total: 9, active: 5 }, posts: [] };
       } else if (url.includes('/api/admin/whatsapp')) {
         body = { ok: true, count: 0, requests: [] };
       }
@@ -82,6 +86,7 @@ test.describe('Admin-Navigation', () => {
     await expect(page.getByRole('heading', { name: 'Heute zu tun' })).toBeVisible();
     await expect(page.locator('[data-inbox-item=submission]')).toContainText('Test Social Hamburg');
     await expect(page.locator('[data-inbox-item=whatsapp]')).toBeVisible();
+    await expect(page.getByText('42 Pro-Profile · 5 aktive Pinnwand-Einträge')).toBeVisible();
 
     await page.locator('[data-inbox-item=submission] button').click();
     await expect(page).toHaveURL(/tab=submissions/);

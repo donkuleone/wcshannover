@@ -11,12 +11,9 @@ interface TeaserVideoModalProps {
   onOpenSubmitModal?: () => void;
 }
 
-function isIosDevice(): boolean {
+function isIphoneDevice(): boolean {
   if (typeof navigator === 'undefined') return false;
-  return (
-    /iP(hone|od|ad)/.test(navigator.userAgent) ||
-    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-  );
+  return /iP(hone|od)/.test(navigator.userAgent);
 }
 
 /**
@@ -31,7 +28,7 @@ export function TeaserVideoModal({
 }: TeaserVideoModalProps) {
   const locale = getCurrentLocale();
   const isEn = locale === 'en';
-  const isIos = isIosDevice();
+  const isIphone = isIphoneDevice();
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const playTrackedRef = useRef(false);
   const [playbackError, setPlaybackError] = useState<{
@@ -141,10 +138,10 @@ export function TeaserVideoModal({
           </button>
         </div>
 
-        {/* HTML5-Video-Player (auf iOS Direkt-Play-Link statt eingebettetem <video>, da WKWebView nach dem ersten Schließen stumm bleibt) */}
+        {/* HTML5-Video-Player (auf iPhone Direkt-Play-Link statt eingebettetem <video>, da WKWebView nach dem ersten Schließen stumm bleibt; iPad/Desktop/Android bleiben inline) */}
         <div class="p-4 sm:p-6 space-y-4">
           <div class="relative rounded-2xl overflow-hidden bg-slate-950 shadow-lg ring-1 ring-black/10 dark:ring-white/10">
-            {isIos ? (
+            {isIphone ? (
               <a
                 id="teaser-video-player"
                 href={video.src}
@@ -161,8 +158,8 @@ export function TeaserVideoModal({
                 }}
                 aria-label={
                   isEn
-                    ? `Play video in iOS player (${video.durationStamp} min)`
-                    : `Video im iOS-Player abspielen (${video.durationStamp} Min)`
+                    ? `Play video in iPhone player (${video.durationStamp} min)`
+                    : `Video im iPhone-Player abspielen (${video.durationStamp} Min)`
                 }
                 class="group relative block w-full aspect-video bg-slate-950 overflow-hidden"
               >
@@ -185,7 +182,7 @@ export function TeaserVideoModal({
                     </svg>
                   </span>
                   <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/80 text-white text-xs font-bold backdrop-blur-xs">
-                    {isEn ? 'Play in iOS player ↗' : 'Im iOS-Player abspielen ↗'}
+                    {isEn ? 'Play in iPhone player ↗' : 'Im iPhone-Player abspielen ↗'}
                   </span>
                 </span>
                 <span class="absolute right-2.5 bottom-2.5 px-2 py-0.5 rounded-lg bg-slate-950/85 text-white text-[11px] font-extrabold tabular-nums">
@@ -284,7 +281,7 @@ export function TeaserVideoModal({
                   : (video.descriptionDe ??
                     'Lokale Szene, Europa & weltweit, Konfliktplanung, Flyer-Upload & DE/EN in unter 2 Minuten.')}
               </p>
-              {!isIos && (
+              {!isIphone && (
                 <a
                   href={video.src}
                   target="_blank"

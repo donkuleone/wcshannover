@@ -108,3 +108,7 @@ Kuratierte Pro-/Trainer-Profile (Quelle der Wahrheit; `public/data/pro-profiles.
 | `removed` | Tombstone: nicht exportiert, vom Prompt nicht neu anlegbar (HTTP `409`) |
 
 Admin-API: `GET/POST/PUT/DELETE https://sugarpush.dance/api/admin/pro-profiles` (`DELETE ?slug=` = Tombstone, `&hard=1` = endgültig). Änderungen erscheinen im Run-Analytics-Protokoll (`event_changes.event_id = pro:<slug>`, `category = pro_profile`, Quelle `pro_profiles` bzw. `manual_admin`). Seed: `node scripts/import-pro-profiles.mjs --apply` (nur bei leerer Tabelle) oder `--sql-out`.
+
+
+### Migration 018 – `embed_stats_variant_daily` (23.12.2026)
+Embed-Nutzung je Darstellungsform (`board`, `nudge`, `nudge:tickets`, `nudge:partners`) pro `(day, event_id, embed_host, variant)` mit `views`/`clicks`; wird zusätzlich zu `embed_stats_daily` von `POST /api/embed-ping` befüllt (lazy per `CREATE TABLE IF NOT EXISTS`) und im Admin-Board (`AdminEmbedStats`: Summen-Chips + Spalte „Darstellung“) ausgewertet. Weiterhin anonym, keine Cookies/IPs/Pfade.

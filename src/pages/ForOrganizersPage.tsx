@@ -56,6 +56,8 @@ export function ForOrganizersPage() {
   const [embedLang, setEmbedLang] = useState<'de' | 'en'>(isDe ? 'de' : 'en');
   const [embedTheme, setEmbedTheme] = useState<'auto' | 'light' | 'dark'>('auto');
   const [embedLimit, setEmbedLimit] = useState('3');
+  const [nudgeShow, setNudgeShow] = useState<'all' | 'tickets' | 'partners'>('all');
+  const [nudgeMin, setNudgeMin] = useState('1');
 
   useEffect(() => {
     applyTheme(theme, true);
@@ -88,6 +90,22 @@ export function ForOrganizersPage() {
 ></div>
 <script src="https://sugarpush.dance/embed/board.js" async></script>`,
     [cleanEventId, cleanEventUrl, embedLang, embedTheme, cleanLimit],
+  );
+
+  const cleanNudgeMin = /^\d+$/.test(nudgeMin.trim()) && Number(nudgeMin.trim()) > 0 ? nudgeMin.trim() : '1';
+
+  const nudgeSnippet = useMemo(
+    () => `<script src="https://sugarpush.dance/embed/board.js" async></script>
+<sugarpush-board
+  mode="nudge"
+  show="${nudgeShow}"
+  min="${cleanNudgeMin}"
+  event-id="${cleanEventId}"
+  event-url="${cleanEventUrl}"
+  lang="${embedLang}"
+  theme="${embedTheme}"
+></sugarpush-board>`,
+    [nudgeShow, cleanNudgeMin, cleanEventId, cleanEventUrl, embedLang, embedTheme],
   );
 
   const mailTemplate = isDe
@@ -189,8 +207,8 @@ export function ForOrganizersPage() {
             </p>
             <p class="text-[11px] sm:text-xs text-wcsNavy-400 dark:text-slate-400/90 mt-1">
               {isDe
-                ? 'Datenschutz: Das Embed zählt ausschließlich anonyme Tagesaufrufe und Klicks pro Domain – ohne Cookies, IP-Adressen oder Seitenpfade. Links tragen UTM-Parameter (utm_source=embed).'
-                : 'Privacy: the embed only records anonymous daily load and click counts per domain – no cookies, IP addresses, or page paths. Outgoing links carry UTM tags (utm_source=embed).'}
+                ? 'Datenschutz: Das Embed zählt ausschließlich anonyme Tagesaufrufe und Klicks pro Domain und Darstellungsform (Liste oder Nudge) – ohne Cookies, IP-Adressen oder Seitenpfade. Links tragen UTM-Parameter (utm_source=embed).'
+                : 'Privacy: the embed only records anonymous daily load and click counts per domain and format (list or nudge) – no cookies, IP addresses, or page paths. Outgoing links carry UTM tags (utm_source=embed).'}
             </p>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
@@ -286,6 +304,61 @@ export function ForOrganizersPage() {
           </pre>
         </section>
 
+        {/* Option 2b: Nudge */}
+        <section
+          class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700/80 p-6 space-y-4 shadow-sm"
+          data-organizer-nudge
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-wcsPink-600 dark:text-wcsPink-400">
+                {isDe ? 'Option 2b · Kompakter Hinweis' : 'Option 2b · Compact nudge'}
+              </div>
+              <h2 class="text-lg font-bold text-wcsNavy-900 dark:text-white mt-0.5">
+                {isDe ? 'Nudge: 1-Zeilen-Hinweis neben dem Anmelde-Button' : 'Nudge: one-line hint next to your register button'}
+              </h2>
+            </div>
+            <CopyButton
+              text={nudgeSnippet}
+              label={isDe ? 'Code kopieren' : 'Copy code'}
+              copiedLabel={isDe ? 'Kopiert!' : 'Copied!'}
+            />
+          </div>
+          <p class="text-sm text-wcsNavy-600 dark:text-slate-300 leading-relaxed">
+            {isDe
+              ? 'Statt der Liste zeigt der Nudge nur eine Zeile, z. B. „2 Tickets zur Weitergabe (1 Leader, 1 Follower) · 3 Follower suchen einen Leader zum gemeinsamen Anmelden“. Gibt es nichts zu zeigen, verschwindet er komplett – kein leeres Regal. Ideal direkt unter eurem Anmelde-Button, vor allem bei Warteliste oder „Ausverkauft“.'
+              : 'Instead of the list, the nudge shows a single line, e.g. “2 tickets available to take over (1 Leader, 1 Follower) · 3 Followers are looking for a Leader to register together”. If there is nothing to show it disappears entirely – no empty shelf. Ideal right below your register button, especially for waitlist or “sold out”.'}
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <label class="flex flex-col gap-1 font-semibold text-wcsNavy-700 dark:text-slate-300">
+              <span>{isDe ? 'Anzeigen (show)' : 'Show (show)'}</span>
+              <select
+                value={nudgeShow}
+                onChange={(e) => setNudgeShow((e.target as HTMLSelectElement).value as 'all' | 'tickets' | 'partners')}
+                class="rounded-lg border border-wcsNavy-200 dark:border-slate-700 bg-white dark:bg-wcsNavy-900 px-3 py-2 text-xs text-wcsNavy-900 dark:text-slate-100"
+              >
+                <option value="all">{isDe ? 'all – Tickets & Partner' : 'all – tickets & partners'}</option>
+                <option value="tickets">{isDe ? 'tickets – nur Ticketweitergaben' : 'tickets – ticket hand-overs only'}</option>
+                <option value="partners">{isDe ? 'partners – nur Partnergesuche' : 'partners – partner requests only'}</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-1 font-semibold text-wcsNavy-700 dark:text-slate-300">
+              <span>{isDe ? 'Erst ab Anzahl (min)' : 'Only from count (min)'}</span>
+              <input
+                type="number"
+                min="1"
+                max="99"
+                value={nudgeMin}
+                onInput={(e) => setNudgeMin((e.target as HTMLInputElement).value)}
+                class="rounded-lg border border-wcsNavy-200 dark:border-slate-700 bg-white dark:bg-wcsNavy-900 px-3 py-2 text-xs text-wcsNavy-900 dark:text-slate-100"
+              />
+            </label>
+          </div>
+          <pre class="rounded-xl bg-wcsNavy-950 text-slate-100 p-4 text-xs leading-relaxed overflow-x-auto">
+            <code>{nudgeSnippet}</code>
+          </pre>
+        </section>
+
         {/* Option 3: DIV + JS-Loader */}
         <section class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700/80 p-6 space-y-4 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -367,6 +440,21 @@ export function ForOrganizersPage() {
                   <td class="py-2 pr-4 font-mono">show-disclaimer</td>
                   <td class="py-2 pr-4 font-mono">data-show-disclaimer</td>
                   <td class="py-2">{isDe ? 'true oder false (Standard: true).' : 'true or false (default: true).'}</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-4 font-mono">mode</td>
+                  <td class="py-2 pr-4 font-mono">data-mode</td>
+                  <td class="py-2">{isDe ? 'nudge für den kompakten 1-Zeilen-Hinweis (Standard: volle Pinnwand-Karte).' : 'nudge for the compact one-line hint (default: full board card).'}</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-4 font-mono">show</td>
+                  <td class="py-2 pr-4 font-mono">data-show</td>
+                  <td class="py-2">{isDe ? 'Nur mit mode="nudge": all, tickets oder partners (Standard: all).' : 'Only with mode="nudge": all, tickets, or partners (default: all).'}</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-4 font-mono">min</td>
+                  <td class="py-2 pr-4 font-mono">data-min</td>
+                  <td class="py-2">{isDe ? 'Nur mit mode="nudge": Hinweis erst ab dieser Anzahl relevanter Einträge (Standard: 1).' : 'Only with mode="nudge": show the hint only from this many relevant entries (default: 1).'}</td>
                 </tr>
               </tbody>
             </table>

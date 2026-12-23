@@ -203,7 +203,12 @@
     var rawTheme = attr('theme').toLowerCase();
     var rawLimit = Number(attr('limit'));
     var rawDisclaimer = attr('show-disclaimer').toLowerCase();
+    var rawShow = attr('show').toLowerCase();
+    var rawMin = Number(attr('min'));
     return {
+      display: attr('mode').toLowerCase() === 'nudge' ? 'nudge' : 'board',
+      show: rawShow === 'tickets' || rawShow === 'partners' ? rawShow : 'all',
+      min: Number.isFinite(rawMin) && rawMin > 0 ? Math.min(99, Math.floor(rawMin)) : 1,
       eventId: attr('event-id').trim(),
       eventUrl: withUtm(attr('event-url') || DEFAULT_API_BASE + '/'),
       lang: rawLang === 'de' ? 'de' : 'en',
@@ -251,6 +256,69 @@
     );
   }
 
+  function pingMode(cfg, fallback) {
+    if (cfg && cfg.display === 'nudge') {
+      return cfg.show === 'all' ? 'nudge' : 'nudge:' + cfg.show;
+    }
+    return fallback;
+  }
+
+  function nudgeCounts(posts) {
+    var c = { tickets: 0, tLeader: 0, tFollower: 0, pFollower: 0, pLeader: 0, pAny: 0 };
+    posts.forEach(function (p) {
+      if (p.boardType === 'ticket') {
+        if (p.direction !== 'offer') return;
+        c.tickets += 1;
+        if (p.role === 'leader') c.tLeader += 1;
+        else if (p.role === 'follower') c.tFollower += 1;
+        return;
+      }
+      // pairup: seek = gesuchte Rolle, offer = eigene Rolle
+      var self = p.role === 'leader' || p.role === 'follower' ? p.role : '';
+      if (self && p.direction === 'seek') self = self === 'leader' ? 'follower' : 'leader';
+      if (self === 'follower') c.pFollower += 1;
+      else if (self === 'leader') c.pLeader += 1;
+      else c.pAny += 1;
+    });
+    c.partners = c.pFollower + c.pLeader + c.pAny;
+    return c;
+  }
+
+  function nudgeParts(c, show, isEn) {
+    var parts = [];
+    if (show !== 'partners' && c.tickets > 0) {
+      var roles = [];
+      if (c.tLeader > 0) roles.push(c.tLeader + ' Leader');
+      if (c.tFollower > 0) roles.push(c.tFollower + ' Follower');
+      var t = isEn
+        ? c.tickets + (c.tickets === 1 ? ' ticket' : ' tickets') + ' available to take over'
+        : c.tickets + (c.tickets === 1 ? ' Ticket' : ' Tickets') + ' zur Weitergabe';
+      parts.push(t + (roles.length ? ' (' + roles.join(', ') + ')' : ''));
+    }
+    if (show !== 'tickets' && c.partners > 0) {
+      if (c.pFollower > 0 && c.pLeader === 0 && c.pAny === 0) {
+        parts.push(
+          isEn
+            ? c.pFollower + (c.pFollower === 1 ? ' Follower is' : ' Followers are') + ' looking for a Leader to register together'
+            : c.pFollower + ' Follower ' + (c.pFollower === 1 ? 'sucht' : 'suchen') + ' einen Leader zum gemeinsamen Anmelden',
+        );
+      } else if (c.pLeader > 0 && c.pFollower === 0 && c.pAny === 0) {
+        parts.push(
+          isEn
+            ? c.pLeader + (c.pLeader === 1 ? ' Leader is' : ' Leaders are') + ' looking for a Follower to register together'
+            : c.pLeader + ' Leader ' + (c.pLeader === 1 ? 'sucht' : 'suchen') + ' eine:n Follower zum gemeinsamen Anmelden',
+        );
+      } else {
+        parts.push(
+          isEn
+            ? c.partners + (c.partners === 1 ? ' dancer is' : ' dancers are') + ' looking for a registration partner'
+            : c.partners + (c.partners === 1 ? ' Tänzer:in sucht' : ' Tänzer:innen suchen') + ' Anmeldepartner:in',
+        );
+      }
+    }
+    return parts;
+  }
+
   function mountWidget(host) {
     if (!host || host.__spBoardMounted) return;
     host.__spBoardMounted = true;
@@ -258,10 +326,56 @@
     var shadow = host.shadowRoot || host.attachShadow({ mode: 'open' });
     var state = { filter: 'all', posts: [], loading: true, error: false };
 
+    function renderNudge(cfg, isEn, eventUrl) {
+      var parts = [];
+      if (cfg.eventId && !state.loading && !state.error) {
+        var c = nudgeCounts(state.posts);
+        var relevant =
+          cfg.show === 'tickets' ? c.tickets : cfg.show === 'partners' ? c.partners : c.tickets + c.partners;
+        if (relevant >= cfg.min) parts = nudgeParts(c, cfg.show, isEn);
+      }
+      if (parts.length === 0) {
+        shadow.innerHTML = '';
+        host.style.display = 'none';
+        return;
+      }
+      host.style.display = '';
+      shadow.innerHTML =
+        '<style>' +
+        STYLES +
+        '.sp-nudge { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 8px 12px; border-radius: 10px;' +
+        ' border: 1px solid var(--sp-accent-border); background: var(--sp-accent-bg); color: var(--sp-text);' +
+        ' font-size: 13px; font-weight: 600; text-decoration: none; }' +
+        '.sp-nudge:hover { opacity: 0.85; }' +
+        '.sp-nudge-brand { margin-left: auto; font-size: 11px; font-weight: 700; color: var(--sp-muted); }' +
+        '</style>' +
+        '<div class="sp-card sp-card-nudge" data-theme="' +
+        esc(cfg.theme) +
+        '" style="padding:0;border:0;background:transparent">' +
+        '<a class="sp-nudge" href="' +
+        eventUrl +
+        '" target="_blank" rel="noopener noreferrer">' +
+        '<span>' +
+        esc(parts.join(' · ')) +
+        '</span>' +
+        '<span class="sp-nudge-brand">sugarpush.dance ↗</span>' +
+        '</a></div>';
+      shadow.querySelectorAll('a[href]').forEach(function (link) {
+        link.addEventListener('click', function () {
+          sendEmbedPing(cfg, pingMode(cfg, mode), 'click');
+        });
+      });
+    }
+
     function render() {
       var cfg = readConfig(host);
       var isEn = cfg.lang === 'en';
       var eventUrl = esc(cfg.eventUrl);
+
+      if (cfg.display === 'nudge') {
+        renderNudge(cfg, isEn, eventUrl);
+        return;
+      }
 
       var tCount = 0;
       var pCount = 0;
@@ -425,7 +539,7 @@
 
       shadow.querySelectorAll('a[href]').forEach(function (link) {
         link.addEventListener('click', function () {
-          sendEmbedPing(cfg, mode, 'click');
+          sendEmbedPing(cfg, pingMode(cfg, mode), 'click');
         });
       });
     }
@@ -442,7 +556,7 @@
       }
       if (pingedEventId !== cfg.eventId) {
         pingedEventId = cfg.eventId;
-        sendEmbedPing(cfg, mode, 'view');
+        sendEmbedPing(cfg, pingMode(cfg, mode), 'view');
       }
       state.loading = true;
       state.error = false;
@@ -479,7 +593,7 @@
         mountWidget(this);
       }
       static get observedAttributes() {
-        return ['event-id', 'event-url', 'lang', 'theme', 'limit', 'show-disclaimer', 'api-base'];
+        return ['event-id', 'event-url', 'lang', 'theme', 'limit', 'show-disclaimer', 'api-base', 'mode', 'show', 'min'];
       }
       attributeChangedCallback() {
         if (this.__spBoardReload) this.__spBoardReload();

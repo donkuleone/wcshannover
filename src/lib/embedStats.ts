@@ -21,10 +21,51 @@ export const ENSURE_EMBED_STATS_INDEXES_SQL = [
   `CREATE INDEX IF NOT EXISTS idx_embed_stats_daily_event ON embed_stats_daily (event_id, day DESC);`,
 ];
 
+/** Darstellungsformen (Varianten) des Embeds, getrennt gezählt – ein Host kann mehrere gleichzeitig nutzen. */
+export const ENSURE_EMBED_VARIANT_TABLE_SQL = `
+CREATE TABLE IF NOT EXISTS embed_stats_variant_daily (
+  day TEXT NOT NULL,
+  event_id TEXT NOT NULL,
+  embed_host TEXT NOT NULL,
+  variant TEXT NOT NULL,
+  views INTEGER NOT NULL DEFAULT 0,
+  clicks INTEGER NOT NULL DEFAULT 0,
+  last_seen_at TEXT NOT NULL,
+  PRIMARY KEY (day, event_id, embed_host, variant)
+);`;
+
+export type EmbedVariant = 'board' | 'nudge' | 'nudge:tickets' | 'nudge:partners';
+
+/** Leitet aus dem gemeldeten Modus die Darstellungsform ab (`webcomponent`/`loader`/`unknown` → `board`). */
+export function embedVariantFromMode(mode: string): EmbedVariant {
+  return mode === 'nudge' || mode === 'nudge:tickets' || mode === 'nudge:partners' ? mode : 'board';
+}
+
+export interface EmbedVariantDailyRow {
+  day: string;
+  event_id: string;
+  embed_host: string;
+  variant: string;
+  views: number;
+  clicks: number;
+}
+
+export interface EmbedVariantStat {
+  variant: string;
+  views30d: number;
+  clicks30d: number;
+}
+
 export const UNKNOWN_EMBED_HOST = '(unknown)';
 
 export type EmbedPingKind = 'view' | 'click';
-export type EmbedMode = 'webcomponent' | 'loader' | 'unknown';
+export type EmbedMode =
+  | 'webcomponent'
+  | 'loader'
+  | 'nudge'
+  | 'nudge:tickets'
+  | 'nudge:partners'
+  | 'unknown';
 
 export interface ParsedEmbedPing {
   kind: EmbedPingKind;
@@ -56,9 +97,13 @@ export interface EmbedStatsEntry {
   lastMode: string;
   lastSeenAt: string;
   isInternal: boolean;
+  /** Nutzung je Darstellungsform (30 Tage), absteigend nach Views. */
+  variants: EmbedVariantStat[];
 }
 
 export interface EmbedStatsSummary {
+  /** Externe Nutzung je Darstellungsform (30 Tage, ohne eigene Domains). */
+  variantTotals: EmbedVariantStat[];
   views7d: number;
   views30d: number;
   viewsTotal: number;
@@ -127,7 +172,13 @@ export function validateEmbedPing(
 
   const modeRaw = String(rawBody.mode ?? 'unknown').trim().toLowerCase();
   const mode: EmbedMode =
-    modeRaw === 'webcomponent' || modeRaw === 'loader' ? modeRaw : 'unknown';
+    modeRaw === 'webcomponent' ||
+    modeRaw === 'loader' ||
+    modeRaw === 'nudge' ||
+    modeRaw === 'nudge:tickets' ||
+    modeRaw === 'nudge:partners'
+      ? modeRaw
+      : 'unknown';
 
   const embedHost = extractEmbedHostFromHeaders(headers);
   return {
@@ -170,6 +221,7 @@ function getIsoDaysAgo(todayIso: string, days: number): string {
 export function summarizeEmbedStats(
   rows: EmbedStatsDailyRow[],
   todayIso: string = new Date().toISOString().slice(0, 10),
+  variantRows: EmbedVariantDailyRow[] = [],
 ): EmbedStatsSummary {
   const cutoff7d = getIsoDaysAgo(todayIso, 6);
   const cutoff30d = getIsoDaysAgo(todayIso, 29);
@@ -209,6 +261,7 @@ export function summarizeEmbedStats(
         lastMode: row.last_mode || 'unknown',
         lastSeenAt: row.last_seen_at || `${row.day}T00:00:00.000Z`,
         isInternal,
+        variants: [],
       };
       grouped.set(key, entry);
     }
@@ -243,6 +296,36 @@ export function summarizeEmbedStats(
     }
   }
 
+  const totals = new Map<string, EmbedVariantStat>();
+  const cutoffVariant30d = getIsoDaysAgo(todayIso, 29);
+  for (const row of variantRows) {
+    if (row.day < cutoffVariant30d) continue;
+    const host = (row.embed_host || UNKNOWN_EMBED_HOST).toLowerCase();
+    const entry = grouped.get(`${host}\0${row.event_id}`);
+    const views = Number(row.views || 0);
+    const clicks = Number(row.clicks || 0);
+    if (entry) {
+      let v = entry.variants.find((x) => x.variant === row.variant);
+      if (!v) {
+        v = { variant: row.variant, views30d: 0, clicks30d: 0 };
+        entry.variants.push(v);
+      }
+      v.views30d += views;
+      v.clicks30d += clicks;
+    }
+    if (!isOwnOrLocalEmbedHost(host)) {
+      let t = totals.get(row.variant);
+      if (!t) {
+        t = { variant: row.variant, views30d: 0, clicks30d: 0 };
+        totals.set(row.variant, t);
+      }
+      t.views30d += views;
+      t.clicks30d += clicks;
+    }
+  }
+  const byViews = (a: EmbedVariantStat, b: EmbedVariantStat) => b.views30d - a.views30d;
+  for (const e of grouped.values()) e.variants.sort(byViews);
+
   const entries = Array.from(grouped.values()).sort((a, b) => {
     if (a.isInternal !== b.isInternal) return a.isInternal ? 1 : -1;
     if (b.views30d !== a.views30d) return b.views30d - a.views30d;
@@ -251,6 +334,7 @@ export function summarizeEmbedStats(
   });
 
   return {
+    variantTotals: Array.from(totals.values()).sort(byViews),
     views7d,
     views30d,
     viewsTotal,

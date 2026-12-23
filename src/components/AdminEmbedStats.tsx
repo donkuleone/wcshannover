@@ -24,6 +24,19 @@ function formatDateTime(iso: string | null | undefined): string {
   });
 }
 
+function variantLabel(variant: string): string {
+  switch (variant) {
+    case 'nudge':
+      return ta('Nudge (alles)');
+    case 'nudge:tickets':
+      return ta('Nudge (Tickets)');
+    case 'nudge:partners':
+      return ta('Nudge (Partner)');
+    default:
+      return ta('Board (Liste)');
+  }
+}
+
 export function AdminEmbedStats({ fetchJson, onFeedback }: AdminEmbedStatsProps) {
   const [data, setData] = useState<AdminEmbedStatsPayload | null>(null);
   const [loading, setLoading] = useState(true);
@@ -120,6 +133,22 @@ export function AdminEmbedStats({ fetchJson, onFeedback }: AdminEmbedStatsProps)
         </div>
       </div>
 
+      {!loading && (data?.variantTotals?.length ?? 0) > 0 && (
+        <div class="flex flex-wrap items-center gap-2 text-xs" data-admin-embed-variants>
+          <span class="font-semibold text-wcsNavy-500 dark:text-slate-400">
+            {ta('Darstellungsformen (30 Tage, extern):')}
+          </span>
+          {data?.variantTotals.map((v) => (
+            <span
+              key={v.variant}
+              class="px-2 py-1 rounded-lg border border-wcsNavy-200 dark:border-slate-700 bg-wcsNavy-50/70 dark:bg-wcsNavy-800/70 text-wcsNavy-800 dark:text-slate-200"
+            >
+              {variantLabel(v.variant)}: <b>{v.views30d}</b> {ta('Views')} · <b>{v.clicks30d}</b> {ta('Klicks')}
+            </span>
+          ))}
+        </div>
+      )}
+
       {loading ? (
         <div class="text-xs text-wcsNavy-500 dark:text-slate-400 py-2">
           {ta('Lade Embed-Statistiken…')}
@@ -144,6 +173,7 @@ export function AdminEmbedStats({ fetchJson, onFeedback }: AdminEmbedStatsProps)
                 <th class="py-2 pr-3 font-semibold text-right">{ta('Views (7 T.)')}</th>
                 <th class="py-2 pr-3 font-semibold text-right">{ta('Views (30 T.)')}</th>
                 <th class="py-2 pr-3 font-semibold text-right">{ta('Klicks (30 T.)')}</th>
+                <th class="py-2 pr-3 font-semibold">{ta('Darstellung')}</th>
                 <th class="py-2 pr-3 font-semibold">{ta('Modus')}</th>
                 <th class="py-2 font-semibold">{ta('Zuletzt gesehen')}</th>
               </tr>
@@ -171,6 +201,15 @@ export function AdminEmbedStats({ fetchJson, onFeedback }: AdminEmbedStatsProps)
                   <td class="py-2 pr-3 text-right tabular-nums font-semibold">{entry.views30d}</td>
                   <td class="py-2 pr-3 text-right tabular-nums text-teal-700 dark:text-teal-300">
                     {entry.clicks30d}
+                  </td>
+                  <td class="py-2 pr-3 text-[11px] text-wcsNavy-700 dark:text-slate-300">
+                    {entry.variants.length === 0
+                      ? '—'
+                      : entry.variants.map((v) => (
+                          <div key={v.variant} class="whitespace-nowrap">
+                            {variantLabel(v.variant)}: {v.views30d} / {v.clicks30d}
+                          </div>
+                        ))}
                   </td>
                   <td class="py-2 pr-3 font-mono text-[11px] text-wcsNavy-500 dark:text-slate-400">
                     {entry.lastMode}

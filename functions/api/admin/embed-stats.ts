@@ -6,8 +6,10 @@ import { getCorsHeaders } from '../../../src/lib/d1.ts';
 import {
   ENSURE_EMBED_STATS_INDEXES_SQL,
   ENSURE_EMBED_STATS_TABLE_SQL,
+  ENSURE_EMBED_VARIANT_TABLE_SQL,
   summarizeEmbedStats,
   type EmbedStatsDailyRow,
+  type EmbedVariantDailyRow,
 } from '../../../src/lib/embedStats.ts';
 import {
   jsonResponse,
@@ -25,6 +27,7 @@ const ADMIN_CORS = (origin: string | null) => ({
 
 async function ensureEmbedStatsTable(db: D1Database): Promise<void> {
   await db.prepare(ENSURE_EMBED_STATS_TABLE_SQL).run();
+  await db.prepare(ENSURE_EMBED_VARIANT_TABLE_SQL).run();
   for (const sql of ENSURE_EMBED_STATS_INDEXES_SQL) {
     await db.prepare(sql).run();
   }
@@ -55,7 +58,20 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
       )
       .all<EmbedStatsDailyRow>();
 
-    const summary = summarizeEmbedStats(res.results ?? []);
+    const variantRes = await db
+      .prepare(
+        `SELECT day, event_id, embed_host, variant, views, clicks
+         FROM embed_stats_variant_daily
+         ORDER BY day DESC
+         LIMIT 5000;`,
+      )
+      .all<EmbedVariantDailyRow>();
+
+    const summary = summarizeEmbedStats(
+      res.results ?? [],
+      new Date().toISOString().slice(0, 10),
+      variantRes.results ?? [],
+    );
     return jsonResponse({ ok: true, ...summary }, 200, corsHeaders, 'no-store');
   } catch (err) {
     return jsonResponse(

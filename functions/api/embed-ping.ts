@@ -7,6 +7,8 @@
 import {
   ENSURE_EMBED_STATS_INDEXES_SQL,
   ENSURE_EMBED_STATS_TABLE_SQL,
+  ENSURE_EMBED_VARIANT_TABLE_SQL,
+  embedVariantFromMode,
   validateEmbedPing,
 } from '../../src/lib/embedStats.ts';
 import {
@@ -27,6 +29,7 @@ const PUBLIC_PING_CORS: Record<string, string> = {
 
 async function ensureEmbedStatsTable(db: D1Database): Promise<void> {
   await db.prepare(ENSURE_EMBED_STATS_TABLE_SQL).run();
+  await db.prepare(ENSURE_EMBED_VARIANT_TABLE_SQL).run();
   for (const sql of ENSURE_EMBED_STATS_INDEXES_SQL) {
     await db.prepare(sql).run();
   }
@@ -75,6 +78,26 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
            last_seen_at = excluded.last_seen_at;`,
       )
       .bind(day, parsed.data.eventId, parsed.data.embedHost, viewInc, clickInc, parsed.data.mode, nowIso)
+      .run();
+
+    await db
+      .prepare(
+        `INSERT INTO embed_stats_variant_daily (day, event_id, embed_host, variant, views, clicks, last_seen_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(day, event_id, embed_host, variant) DO UPDATE SET
+           views = views + excluded.views,
+           clicks = clicks + excluded.clicks,
+           last_seen_at = excluded.last_seen_at;`,
+      )
+      .bind(
+        day,
+        parsed.data.eventId,
+        parsed.data.embedHost,
+        embedVariantFromMode(parsed.data.mode),
+        viewInc,
+        clickInc,
+        nowIso,
+      )
       .run();
 
     return new Response(null, {

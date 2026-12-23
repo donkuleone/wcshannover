@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-22T20:19:15.700Z",
-  "count": 713,
+  "generatedAt": "2026-12-23T00:34:01.908Z",
+  "count": 710,
   "translations": {
     "at-social-innsbruck-krassnitzer": {
       "beschreibung": "Weekly West Coast Swing social in Innsbruck for open dancing, practicing, and connecting within the Tyrolean community. Following the Thursday classes at Tanzstudio Krassnitzer, an open WCS mix plays for students and outside guests alike. Directly accessible via IVB bus lines 502 and 504 to the Ferdinand-Weyrer-Straße stop.",
@@ -1267,11 +1267,6 @@
       "beschreibung": "8:00 PM–9:00 PM taster class for beginners with no prior experience, followed from 9:00 PM to 12:00 AM by an open West Coast Swing social party in Hamburg-Altona. Public transit: Well connected via MetroBus line 3 from Hauptbahnhof/Rathausmarkt/S Holstenstraße to the \"Bornkampsweg\" stop.",
       "preis": "€10 incl. taster class · €8 members"
     },
-    "ev-hh-stender-xmas-dec26": {
-      "beschreibung": "Four-day pre-Christmas festival in Hamburg-Niendorf featuring over 30 workshops across three levels and four themed parties with a strong All-Star lineup. WSDC All-Stars Fabio Zanardelli & Melina Voglhuber (contemporary and ergonomic movement focus), Lea Hörner (structure & freedom), and coach/judge Stefanie Tschom alongside Ricarda Lammert provide instruction for Level 2, Level 3, and Level 4 (audition required), plus nightly Christmas parties.\n\nThe venue is ADTV-Tanzschule Heiko Stender at Tibarg 40 featuring two dance halls, just a few minutes' walk from the U2 subway stop 'Niendorf Markt'. For accommodation, Das Nest Boardinghouse Hamburg-Niendorf (~5 min walk) and nearby airport hotels like Motel One Hamburg Airport, Leonardo Hotel Hamburg Airport, and Courtyard by Marriott Hamburg Airport offer convenient lodging; the U2 also provides a direct connection to downtown Hamburg. In addition to the Full Pass, 2-day Day Passes (Sat/Sun or Mon/Tue) and a Party Pass are available.",
-      "highlight": "Pre-Christmas four-day festival: Over 30 workshops across three levels and four festive themed parties right before Christmas Eve in Hamburg-Niendorf.",
-      "preis": "€160 Full Pass · €100–110 Day Pass · €50 Party Pass · €15 Single Party at the door (Super-Late-Bird)"
-    },
     "ev-hh-swingcreation-aug27": {
       "beschreibung": "Northern Germany's WSDC Registry Event in Hamburg featuring four party nights, workshops, intensives, as well as Jack & Jill and Strictly competitions. The short trip from Hanover and the maritime flair make this summer festival ideal for an extended dance weekend.\n\nDancing takes place at Warehouse Studios (Kehrwieder 5) right in the historic Speicherstadt at the Port of Hamburg, easily accessible via U-Bahn U3 (“Baumwall”) or U4 (“Überseequartier”). Recommended hotels in the immediate vicinity include AMERON Hamburg Hotel Speicherstadt (~10-minute walk) and PIERDREI Hotel HafenCity; additional city hotels around the Rathaus and Hauptbahnhof are quickly reachable on foot or by U-Bahn.",
       "highlight": "Dancing in Hamburg's Speicherstadt: All workshops, competitions, and parties take place at the historic Warehouse Studios (Kehrwieder 5) right in the UNESCO World Heritage site by the harbor.",
@@ -2279,10 +2274,6 @@
       "beschreibung": "Monthly Thursday WCS gathering by Nantes West in the large air-conditioned hall of La Fraterne in Couëron, west of Nantes: An all-level workshop runs from 20:00 to 21:00 for dancers with basic knowledge, followed by four hours of party until 01:00 (bar & food on site).",
       "preis": "5 € party (+ 5 € workshop)"
     },
-    "fr-social-nantes-the-west-connection-20261222": {
-      "beschreibung": "Christmas West Coast Swing party by L.A. WEST and Atlantic Danse Club in Saint-Herblain near Nantes on 170 m² of parquet. An open initiation with Maud & Yannis runs from 20:00 to 21:00, followed by social dancing until 02:00 including soft drinks and snacks.",
-      "preis": "10 € (incl. soft drinks & snacks)"
-    },
     "fr-social-paris-connexion-swing-20270116": {
       "beschreibung": "Monthly West Coast Swing party hosted by the Parisian association Connexion Swing (active since 2010) at the event venue La MAS in the 13th arrondissement, featuring Anthony & Irina in January. Open to local dancers and guests of all levels with no partner required. Public transit: Métro Line 7 (Porte d'Ivry) or Line 14 (Olympiades)."
     },
@@ -2970,10 +2961,6 @@
     "si-social-ljubljana-buddha-practice": {
       "beschreibung": "Weekly free West Coast Swing open practice on Wednesday evenings at Dancing Buddha Studio in Ljubljana-Stožice, directly following regular WCS classes. Open to local dancers and domestic and international guests; before holidays, the community calendar wcs.si recommends checking the current status.",
       "preis": "Free admission"
-    },
-    "si-social-ljubljana-dansa-party-20261222": {
-      "beschreibung": "Monthly open West Coast Swing dance night at the long-standing Studio Dansa in Ljubljana for all levels. The studio is located at Vilharjeva cesta 3, directly north of Ljubljana Main Station, making it easy to reach on foot for both train travelers and local dancers. Additional monthly dates are continuously updated in the calendar on wcs.si.",
-      "preis": "5€"
     },
     "si-social-ljubljana-vijavaja-party-20261226": {
       "beschreibung": "Monthly West Coast Swing party at Gibalni inštitut Vija Vaja in Ljubljana directly following the themed workshop with Matjaž Brinovec. Running until 01:00, this open dance night welcomes the local scene and guests for relaxed social dancing; admission is included for workshop participants, and all upcoming dates are listed on wcs.si.",

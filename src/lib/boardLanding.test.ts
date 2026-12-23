@@ -107,3 +107,49 @@ describe('Embed-Rücklinks (board.js)', () => {
     expect(boardEmbedSource).toContain('esc(topicUrl(cfg))');
   });
 });
+
+import {
+  buildBoardLandingPreviewUrl,
+  parseBoardLandingPreview,
+  shouldShowBoardInvitation,
+} from './boardLanding.ts';
+import {
+  boardLandingSettingsFromRows,
+  isValidBoardLandingSetting,
+  normalizeBoardLandingSettings,
+} from './boardLandingSettings.ts';
+
+describe('Vorschau & Einstellungen', () => {
+  it('liest den Vorschau-Parameter und baut Vorschau-Links', () => {
+    expect(parseBoardLandingPreview('?preview=empty')).toBe('empty');
+    expect(parseBoardLandingPreview('?preview=INVITE')).toBe('invite');
+    expect(parseBoardLandingPreview('?preview=x')).toBe('');
+    expect(buildBoardLandingPreviewUrl('partner', 'de', 'empty')).toBe(
+      'https://sugarpush.dance/de/partner-search/?preview=empty',
+    );
+  });
+
+  it('zeigt die Einladung unter der Schwelle oder per Vorschau', () => {
+    expect(shouldShowBoardInvitation(0, 1)).toBe(true);
+    expect(shouldShowBoardInvitation(1, 1)).toBe(false);
+    expect(shouldShowBoardInvitation(2, 3)).toBe(true);
+    expect(shouldShowBoardInvitation(5, 3)).toBe(false);
+    expect(shouldShowBoardInvitation(9, 1, 'invite')).toBe(true);
+  });
+
+  it('normalisiert Einstellungen mit Standardwerten', () => {
+    expect(normalizeBoardLandingSettings(null)).toEqual({ inviteBelow: 1, counterMin: 3 });
+    expect(normalizeBoardLandingSettings({ inviteBelow: '4', counterMin: 0 })).toEqual({
+      inviteBelow: 4,
+      counterMin: 3,
+    });
+    expect(isValidBoardLandingSetting(51)).toBe(false);
+    expect(isValidBoardLandingSetting(1.5)).toBe(false);
+    expect(
+      boardLandingSettingsFromRows([
+        { key: 'board_landing_invite_below', value: '5' },
+        { key: 'board_landing_counter_min', value: 'abc' },
+      ]),
+    ).toEqual({ inviteBelow: 5, counterMin: 3 });
+  });
+});

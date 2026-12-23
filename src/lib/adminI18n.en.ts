@@ -4,6 +4,22 @@
  * Identische Texte (Eigennamen, technische Begriffe) stehen bewusst mit gleichem Wert hier, damit nichts „vergessen“ wirkt.
  */
 export const ADMIN_EN: Record<string, string> = {
+  'Landingpages der Pinnwand': 'Board landing pages',
+  'Hier findest du die öffentlichen Themenseiten samt Vorschau-Links. Die Vorschau gilt nur in deinem Browser und ändert nichts für Besucher:innen.':
+    'Public topic pages with preview links. Previews only apply in your browser and change nothing for visitors.',
+  'Seite': 'Page',
+  'Öffnen': 'Open',
+  'Vorschau Leerzustand': 'Preview empty state',
+  'Vorschau Einladung': 'Preview invitation',
+  'Schwellen für alle drei Seiten': 'Thresholds (all three pages)',
+  'Einladungsblock zeigen, solange weniger als … Einträge passen': 'Show invitation block while fewer than … posts match',
+  'Standard 1 = nur wenn die Seite leer ist.': 'Default 1 = only when the page is empty.',
+  'Zähler zeigen ab … Einträgen': 'Show counter from … posts',
+  'Standard 3. Darunter wird kein Zähler angezeigt.': 'Default 3. Below that, no counter is shown.',
+  'Standard zurücksetzen': 'Reset to default',
+  'Einstellungen gespeichert.': 'Settings saved.',
+  'Fehler beim Laden der Landingpage-Einstellungen.': 'Error loading landing page settings.',
+  'Fehler beim Speichern der Landingpage-Einstellungen.': 'Error saving landing page settings.',
   // --- Embed-Nutzung (AdminEmbedStats) ---
   'Embed-Nutzung (anonym)': 'Embed usage (anonymous)',
   'Tageszähler pro Domain und Event – ohne Cookies, IPs oder Pfade.':
@@ -806,6 +822,9 @@ export const ADMIN_EN_EXTRA: Record<string, string> = {
 
 /** Meldungen der Admin-API (Server) → Englisch. Fehlende Texte erscheinen unübersetzt (Test schlägt dann fehl). */
 export const ADMIN_SERVER_EN: Record<string, string> = {
+  'Einstellungen konnten nicht geladen werden.': 'Settings could not be loaded.',
+  'Einstellungen konnten nicht gespeichert werden.': 'Settings could not be saved.',
+  'Die Werte müssen ganze Zahlen von 1 bis 50 sein.': 'Values must be whole numbers from 1 to 50.',
   'Fehler beim Laden der Embed-Statistiken.': 'Error loading embed statistics.',
   'Feld "kategorie" ist erforderlich.': 'Field "kategorie" is required.',
   'Feld "ort" ist erforderlich (mindestens Stadt).': 'Field "ort" is required (at least the city).',

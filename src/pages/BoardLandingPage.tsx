@@ -1,3 +1,8 @@
+import {
+  BOARD_LANDING_SETTINGS_DEFAULTS,
+  normalizeBoardLandingSettings,
+  type BoardLandingSettings,
+} from '../lib/boardLandingSettings';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { BpmModal } from '../components/BpmModal';
 import { Footer } from '../components/Footer';
@@ -12,6 +17,9 @@ import {
   countBoardLandingPosts,
   filterBoardLandingPosts,
   formatBoardLandingCounter,
+  parseBoardLandingPreview,
+  shouldShowBoardInvitation,
+  type BoardLandingPreviewMode,
   getBoardLandingPath,
   getBoardLandingState,
   parseBoardLandingFilters,
@@ -143,6 +151,10 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
   const [events, setEvents] = useState<WcsEvent[]>([]);
   const [todayIso, setTodayIso] = useState('');
   const [posts, setPosts] = useState<BoardLandingPost[]>([]);
+  const [settings, setSettings] = useState<BoardLandingSettings>(BOARD_LANDING_SETTINGS_DEFAULTS);
+  const [preview] = useState<BoardLandingPreviewMode>(() =>
+    typeof window === 'undefined' ? '' : parseBoardLandingPreview(window.location.search),
+  );
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [filters, setFilters] = useState(() =>
@@ -165,7 +177,7 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
       .then((res) => (res.ok ? (res.json() as Promise<EventsPayload>) : null))
       .catch(() => null);
     const postsReq = fetch('/api/board?all=1', { headers: { Accept: 'application/json' } })
-      .then((res) => (res.ok ? (res.json() as Promise<{ ok?: boolean; posts?: BoardLandingPost[] }>) : null))
+      .then((res) => (res.ok ? (res.json() as Promise<{ ok?: boolean; posts?: BoardLandingPost[]; settings?: Partial<BoardLandingSettings> }>) : null))
       .catch(() => null);
     Promise.all([eventsReq, postsReq]).then(([eventsPayload, postsPayload]) => {
       if (!active) return;
@@ -175,6 +187,7 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
       }
       if (postsPayload && postsPayload.ok && Array.isArray(postsPayload.posts)) {
         setPosts(postsPayload.posts);
+        setSettings(normalizeBoardLandingSettings(postsPayload.settings));
       } else {
         setLoadError(true);
       }
@@ -191,14 +204,17 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
     return map;
   }, [events]);
 
+  const effectivePosts = useMemo(() => (preview === 'empty' ? [] : posts), [posts, preview]);
   const visiblePosts = useMemo(
-    () => filterBoardLandingPosts(posts, preset, filters),
-    [posts, preset, filters],
+    () => filterBoardLandingPosts(effectivePosts, preset, filters),
+    [effectivePosts, preset, filters],
   );
-  const presetPosts = useMemo(() => filterBoardLandingPosts(posts, preset), [posts, preset]);
-  const counterText = formatBoardLandingCounter(countBoardLandingPosts(presetPosts), locale);
+  const presetPosts = useMemo(() => filterBoardLandingPosts(effectivePosts, preset), [effectivePosts, preset]);
+  const counterText = formatBoardLandingCounter(countBoardLandingPosts(presetPosts), locale, settings.counterMin);
+  const showInvitation = shouldShowBoardInvitation(presetPosts.length, settings.inviteBelow, preview);
   const listState = getBoardLandingState(visiblePosts.length);
   const hasPostsInPreset = presetPosts.length > 0;
+  const noMatch = listState === 'empty' && hasPostsInPreset;
 
   const pickableEvents = useMemo(() => {
     const upcoming = events.filter((ev) => {
@@ -347,6 +363,18 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
         </nav>
 
         <section class="space-y-4" aria-live="polite" data-board-posts>
+          {preview !== '' && (
+            <div class={`${card} text-xs font-semibold text-wcsNavy-700 dark:text-slate-200`} data-board-preview-banner>
+              {preview === 'empty'
+                ? isDe
+                  ? 'Vorschau (nur bei dir sichtbar): Leerzustand – echte Einträge werden ausgeblendet.'
+                  : 'Preview (only visible to you): empty state – real posts are hidden.'
+                : isDe
+                  ? 'Vorschau (nur bei dir sichtbar): Liste mit Einladungsblock.'
+                  : 'Preview (only visible to you): list with invitation block.'}
+            </div>
+          )}
+
           {loading && (
             <div class={`${card} text-sm text-wcsNavy-500 dark:text-slate-400`}>
               {isDe ? 'Lade aktuelle Einträge…' : 'Loading current posts…'}
@@ -415,7 +443,7 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
                 </div>
               )}
 
-              {listState === 'list' ? (
+              {listState === 'list' && (
                 <ul class="grid gap-3 sm:grid-cols-2" data-board-list>
                   {visiblePosts.map((post) => {
                     const ev = eventById.get(post.eventId);
@@ -459,21 +487,23 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
                     );
                   })}
                 </ul>
-              ) : (
+              )}
+
+              {(listState === 'empty' || showInvitation) && (
                 <div
                   class="rounded-2xl border border-dashed border-wcsPink-300 dark:border-wcsPink-800 bg-wcsPink-50/60 dark:bg-wcsPink-900/20 p-6 sm:p-8 text-center space-y-4"
                   data-board-empty
                 >
                   <div aria-hidden="true" class="text-4xl">💃🕺</div>
                   <h2 class="text-xl font-bold text-wcsNavy-900 dark:text-white">
-                    {hasPostsInPreset
+                    {noMatch
                       ? isDe
                         ? 'Keine Treffer für diesen Filter'
                         : 'No matches for this filter'
                       : copy.emptyTitle}
                   </h2>
                   <p class="text-sm text-wcsNavy-600 dark:text-slate-300 max-w-xl mx-auto">
-                    {hasPostsInPreset
+                    {noMatch
                       ? isDe
                         ? 'Probiere eine andere Rolle oder setze den Filter zurück.'
                         : 'Try another role or reset the filter.'

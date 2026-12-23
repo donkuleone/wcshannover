@@ -19,7 +19,8 @@ export type BoardLandingRole = 'leader' | 'follower';
 
 export const BOARD_LANDING_PRESETS: readonly BoardLandingPreset[] = ['all', 'tickets', 'partner'];
 
-/** Zähler (z. B. „3 Tickets · 2 Partner:innen gesucht“) erst ab dieser Gesamtzahl einblenden. */
+/** Standard-Schwelle; im Admin überschreibbar (`site_settings`, siehe `boardLandingSettings.ts`). */
+/* Zähler (z. B. „3 Tickets · 2 Partner:innen gesucht“) erst ab dieser Gesamtzahl einblenden. */
 export const BOARD_COUNTER_THRESHOLD = 3;
 
 export const BOARD_LANDING_ROUTE_KEYS = {
@@ -164,3 +165,28 @@ export const BOARD_LANDING_EVENTS = {
   entry: 'Pinnwand-Landing: Eintrag geöffnet',
   help: 'Pinnwand-Landing: Mitmach-Tipp',
 } as const;
+
+export type BoardLandingPreviewMode = '' | 'empty' | 'invite';
+
+/** `?preview=empty` (Leerzustand trotz Einträgen) bzw. `?preview=invite` (Liste + Einladungsblock) – nur lokal im Browser. */
+export function parseBoardLandingPreview(search: string): BoardLandingPreviewMode {
+  const v = (new URLSearchParams(search || '').get('preview') || '').toLowerCase();
+  return v === 'empty' || v === 'invite' ? v : '';
+}
+
+export function buildBoardLandingPreviewUrl(
+  preset: BoardLandingPreset,
+  locale: Locale,
+  mode: Exclude<BoardLandingPreviewMode, ''>,
+): string {
+  return `${getBoardLandingCanonicalUrl(preset, locale)}?preview=${mode}`;
+}
+
+/** Langer Einladungsblock: solange weniger als `inviteBelow` passende Einträge existieren (oder per Vorschau). */
+export function shouldShowBoardInvitation(
+  presetPostCount: number,
+  inviteBelow: number,
+  preview: BoardLandingPreviewMode = '',
+): boolean {
+  return preview !== '' || presetPostCount < inviteBelow;
+}

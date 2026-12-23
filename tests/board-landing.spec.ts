@@ -33,16 +33,39 @@ function post(id: string, boardType: 'ticket' | 'pairup', role = 'follower') {
   };
 }
 
-async function mockBoard(page: Page, posts: unknown[]) {
+async function mockBoard(page: Page, posts: unknown[], settings?: { inviteBelow: number; counterMin: number }) {
   await page.route('**/data/events.json', (route) =>
     route.fulfill({
       json: { schemaVersion: 1, generatedAt: '', todayIso: '2099-01-01', count: 1, regionalCount: 0, wsdcCount: 1, events: [EVENT] },
     }),
   );
-  await page.route('**/api/board?all=1', (route) => route.fulfill({ json: { ok: true, posts } }));
+  await page.route('**/api/board?all=1', (route) => route.fulfill({ json: { ok: true, posts, settings } }));
 }
 
 test.describe('Pinnwand-Landingpages (/swap-board/, /ticket-swap/, /partner-search/)', () => {
+
+  test('Vorschau ?preview=empty zeigt Leerzustand trotz Einträgen, nur mit Hinweisbanner', async ({ page }) => {
+    await mockBoard(page, [post('a', 'ticket')]);
+    await page.goto('/swap-board/?preview=empty', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('[data-board-preview-banner]')).toBeVisible();
+    await expect(page.locator('[data-board-empty]')).toBeVisible();
+    await expect(page.locator('[data-board-entry]')).toHaveCount(0);
+  });
+
+  test('Vorschau ?preview=invite zeigt Liste und Einladungsblock', async ({ page }) => {
+    await mockBoard(page, [post('a', 'ticket')]);
+    await page.goto('/swap-board/?preview=invite', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('[data-board-entry]')).toHaveCount(1);
+    await expect(page.locator('[data-board-empty]')).toBeVisible();
+  });
+
+  test('Admin-Schwelle inviteBelow=3 blendet Einladung bei 2 Einträgen ein, counterMin=2 den Zähler', async ({ page }) => {
+    await mockBoard(page, [post('a', 'ticket'), post('b', 'ticket')], { inviteBelow: 3, counterMin: 2 });
+    await page.goto('/swap-board/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('[data-board-entry]')).toHaveCount(2);
+    await expect(page.locator('[data-board-empty]')).toBeVisible();
+    await expect(page.locator('[data-board-counter]')).toBeVisible();
+  });
   test('0 Einträge: einladender Leerzustand mit fiktivem Beispiel, ohne Zähler', async ({ page }) => {
     await mockBoard(page, []);
     await page.goto('/swap-board/', { waitUntil: 'domcontentloaded' });

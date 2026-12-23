@@ -18,6 +18,12 @@ import {
   type BoardEventCounts,
   type BoardPostPublic,
 } from '../../src/lib/board.ts';
+import {
+  BOARD_LANDING_SETTING_KEYS,
+  BOARD_LANDING_SETTINGS_DEFAULTS,
+  ENSURE_SITE_SETTINGS_TABLE_SQL,
+  boardLandingSettingsFromRows,
+} from '../../src/lib/boardLandingSettings.ts';
 import { getCorsHeaders } from '../../src/lib/d1.ts';
 import { DEFAULT_NOTIFY_FROM, sendResendEmail } from '../../src/lib/d1Notify.ts';
 import { consumeBoardCreateQuota } from './_boardRateLimit.ts';
@@ -147,8 +153,20 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
           eventEndDate: row.event_end_date,
         }));
 
+      let settings = BOARD_LANDING_SETTINGS_DEFAULTS;
+      try {
+        await db.prepare(ENSURE_SITE_SETTINGS_TABLE_SQL).run();
+        const rows = await db
+          .prepare('SELECT key, value FROM site_settings WHERE key IN (?, ?);')
+          .bind(BOARD_LANDING_SETTING_KEYS.inviteBelow, BOARD_LANDING_SETTING_KEYS.counterMin)
+          .all<{ key: string; value: string }>();
+        settings = boardLandingSettingsFromRows(rows.results ?? []);
+      } catch {
+        settings = BOARD_LANDING_SETTINGS_DEFAULTS;
+      }
+
       return jsonResponse(
-        { ok: true, posts: allPosts },
+        { ok: true, posts: allPosts, settings },
         200,
         corsHeaders,
         'public, max-age=60, stale-while-revalidate=120',

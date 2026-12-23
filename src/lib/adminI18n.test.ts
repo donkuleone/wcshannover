@@ -6,6 +6,7 @@ import adminProProfilesSrc from '../components/AdminProProfiles.tsx?raw';
 import adminProRateLimitsSrc from '../components/AdminProRateLimits.tsx?raw';
 import adminProRequestsSrc from '../components/AdminProRequests.tsx?raw';
 import adminBoardSrc from '../components/AdminBoard.tsx?raw';
+import adminBoardLandingSrc from '../components/AdminBoardLanding.tsx?raw';
 import adminEmbedStatsSrc from '../components/AdminEmbedStats.tsx?raw';
 import adminStatsSrc from '../components/AdminStats.tsx?raw';
 import statsTimelineChartSrc from '../components/StatsTimelineChart.tsx?raw';
@@ -34,6 +35,7 @@ const ADMIN_SOURCES: Record<string, string> = {
   'AdminProRateLimits.tsx': adminProRateLimitsSrc,
   'AdminProRequests.tsx': adminProRequestsSrc,
   'AdminBoard.tsx': adminBoardSrc,
+  'AdminBoardLanding.tsx': adminBoardLandingSrc,
   'AdminEmbedStats.tsx': adminEmbedStatsSrc,
   'AdminStats.tsx': adminStatsSrc,
   'StatsTimelineChart.tsx': statsTimelineChartSrc,

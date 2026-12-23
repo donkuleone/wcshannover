@@ -110,5 +110,8 @@ Kuratierte Pro-/Trainer-Profile (Quelle der Wahrheit; `public/data/pro-profiles.
 Admin-API: `GET/POST/PUT/DELETE https://sugarpush.dance/api/admin/pro-profiles` (`DELETE ?slug=` = Tombstone, `&hard=1` = endgültig). Änderungen erscheinen im Run-Analytics-Protokoll (`event_changes.event_id = pro:<slug>`, `category = pro_profile`, Quelle `pro_profiles` bzw. `manual_admin`). Seed: `node scripts/import-pro-profiles.mjs --apply` (nur bei leerer Tabelle) oder `--sql-out`.
 
 
+### Migration 019 – `site_settings` (23.12.2026)
+Generische Key/Value-Tabelle (`key` PK, `value`, `updated_at`) für kleine Admin-Einstellungen. Erste Keys: `board_landing_invite_below` (Standard 1) und `board_landing_counter_min` (Standard 3) für die Pinnwand-Landingpages (1–50); Pflege im Admin-Board-Tab über `GET/PUT /api/admin/board-landing-settings`, öffentlich ausgeliefert via `GET /api/board?all=1` (`settings`). Lazy per `CREATE TABLE IF NOT EXISTS`.
+
 ### Migration 018 – `embed_stats_variant_daily` (23.12.2026)
 Embed-Nutzung je Darstellungsform (`board`, `nudge`, `nudge:tickets`, `nudge:partners`) pro `(day, event_id, embed_host, variant)` mit `views`/`clicks`; wird zusätzlich zu `embed_stats_daily` von `POST /api/embed-ping` befüllt (lazy per `CREATE TABLE IF NOT EXISTS`) und im Admin-Board (`AdminEmbedStats`: Summen-Chips + Spalte „Darstellung“) ausgewertet. Weiterhin anonym, keine Cookies/IPs/Pfade.

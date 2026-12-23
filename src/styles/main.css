@@ -59,6 +59,11 @@
   .font-display {
     font-family: var(--font-display);
   }
+
+  a,
+  button {
+    touch-action: manipulation;
+  }
 }
 
 /* ============================================================================

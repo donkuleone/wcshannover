@@ -1178,7 +1178,7 @@ export function AdminPage() {
             />
             <div class="flex-1 min-w-0 space-y-6">
             {activeTab === 'home' && (
-              <AdminHome overview={overview} submissions={submissions} onNavigate={setActiveTab} />
+              <AdminHome fetchJson={fetchAdminJson} overview={overview} submissions={submissions} onNavigate={setActiveTab} />
             )}
             {activeTab === 'analytics' && <AdminAnalytics fetchJson={fetchAdminJson} />}
             {activeTab === 'stats' && <AdminStats />}

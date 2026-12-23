@@ -1,8 +1,15 @@
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import { ta } from '../lib/adminI18n.ts';
+import { summarizeAnalytics, summarizeStats, type AnalyticsSummary, type StatsSummary } from '../lib/adminHomeSummary.ts';
+import { computeDatasetStats } from '../lib/stats.ts';
+import type { WcsEvent } from '../lib/types.ts';
 import type { AdminOverviewPayload, SubmissionRecord } from '../lib/d1Admin.ts';
 import type { AdminTab } from './AdminNav.tsx';
 
+type FetchJson = <T>(url: string, init?: RequestInit, timeoutMs?: number) => Promise<T>;
+
 interface AdminHomeProps {
+  fetchJson: FetchJson;
   overview: AdminOverviewPayload;
   submissions: SubmissionRecord[];
   onNavigate: (tab: AdminTab) => void;
@@ -11,7 +18,56 @@ interface AdminHomeProps {
 const MAX_INBOX_ITEMS = 5;
 
 /** Startseite „Heute zu tun“: offene Moderationsfälle als Inbox + Kurzkarten der vier Bereiche. */
-export function AdminHome({ overview, submissions, onNavigate }: AdminHomeProps) {
+export function AdminHome({ fetchJson, overview, submissions, onNavigate }: AdminHomeProps) {
+  const [analytics, setAnalytics] = useState<AnalyticsSummary | null>(null);
+  const [stats, setStats] = useState<StatsSummary | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchJson<Parameters<typeof summarizeAnalytics>[0]>('/api/admin/analytics?days=7')
+      .then((res) => active && setAnalytics(summarizeAnalytics(res)))
+      .catch(() => undefined);
+    fetch('/data/events.json')
+      .then((res) => (res.ok ? (res.json() as Promise<{ events?: WcsEvent[]; generatedAt?: string; todayIso?: string }>) : null))
+      .then((data) => {
+        if (!active || !data) return;
+        setStats(summarizeStats(computeDatasetStats(data.events ?? [], { generatedAt: data.generatedAt, todayIso: data.todayIso })));
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [fetchJson]);
+
+  const analyticsCard = useMemo(() => {
+    if (!analytics) return { value: ta('Läufe & Automations'), hint: ta('Status, Fehler und Kosten der Prompt-Läufe') };
+    const value =
+      analytics.lastRunStatus === 'none'
+        ? ta('Noch keine Läufe')
+        : analytics.lastRunStatus === 'fehler'
+          ? ta('Letzter Lauf mit Fehler')
+          : analytics.lastRunStatus === 'running'
+            ? ta('Lauf läuft')
+            : ta('Letzter Lauf ok');
+    return {
+      value,
+      hint: ta('{failed} Fehler (7 Tage) · {overdue} überfällig', {
+        failed: analytics.failedRuns,
+        overdue: analytics.overdueCount,
+      }),
+    };
+  }, [analytics]);
+
+  const statsCard = useMemo(() => {
+    if (!stats) return { value: ta('Abdeckung & Seeding'), hint: ta('Datenqualität und nächste Seeding-Maßnahmen') };
+    return {
+      value: ta('{percent} % Abdeckung', { percent: stats.coveragePercent }),
+      hint: stats.topSeedingCountry
+        ? ta('Top-Seeding: {country}', { country: `${stats.topSeedingCountry.flag} ${stats.topSeedingCountry.name}`.trim() })
+        : ta('Kein offenes Seeding-Land'),
+    };
+  }, [stats]);
+
   const pending = submissions.filter((s) => s.status === 'pending');
   const open = overview.pendingSubmissions + overview.openWhatsappRequests;
   const shown = pending.slice(0, MAX_INBOX_ITEMS);
@@ -35,14 +91,14 @@ export function AdminHome({ overview, submissions, onNavigate }: AdminHomeProps)
     {
       tab: 'analytics',
       title: ta('Analyse'),
-      value: ta('Läufe & Automations'),
-      hint: ta('Status, Fehler und Kosten der Prompt-Läufe'),
+      value: analyticsCard.value,
+      hint: analyticsCard.hint,
     },
     {
       tab: 'stats',
       title: ta('Statistik'),
-      value: ta('Abdeckung & Seeding'),
-      hint: ta('Datenqualität und nächste Seeding-Maßnahmen'),
+      value: statsCard.value,
+      hint: statsCard.hint,
     },
   ];
 

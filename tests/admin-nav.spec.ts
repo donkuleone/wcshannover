@@ -41,6 +41,13 @@ test.describe('Admin-Navigation', () => {
             },
           ],
         };
+      } else if (url.includes('/api/admin/analytics')) {
+        body = {
+          ok: true,
+          runs: [{ status: 'fehler', started_at: '2026-12-22T10:00:00Z' }],
+          totals: { failedRuns: 3 },
+          overdue: [{ overdue: true }],
+        };
       } else if (url.includes('/api/admin/whatsapp')) {
         body = { ok: true, count: 0, requests: [] };
       }

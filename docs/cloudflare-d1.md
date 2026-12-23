@@ -90,3 +90,21 @@ Umgesetzt auf Branch `feat/admin-sync-dispatch` (Entscheidung vom 20.12.2026, na
 * **Fehlertoleranz:** Schlägt der Dispatch fehl, wird nur geloggt (`console.warn`); der Admin-Schreibzugriff bleibt erfolgreich, und der nächste 4h-Sync zieht den Stand nach.
 * **Admin-UI:** Nach dem Löschen eines Events erscheint je nach `syncTriggered` der Hinweis, dass die Live-Seite in wenigen Minuten bzw. beim nächsten Sync aktualisiert wird (DE/EN über `ta()` / `ADMIN_EN`). Zusätzlich steht im Admin-Header ein Button **„Live-Sync starten“** (`POST /api/admin/sync`), mit dem der Export-Workflow jederzeit manuell ausgelöst werden kann.
 * **Voraussetzung (Secret, nicht im Repo):** Fine-grained GitHub-Token (Name auf GitHub: `cloudflare-sync-dispatch`) als Cloudflare-Pages-Secret `GITHUB_DISPATCH_TOKEN` (Repository `donkuleone/wcshannover`, `Contents: Read and write`). Optionales Flag: `ENABLE_SYNC_TRIGGER` (`false`/`0` deaktiviert).
+
+
+## Tabelle `pro_profiles` (Migration `017_pro_profiles.sql`, 23.12.2026)
+
+Kuratierte Pro-/Trainer-Profile (Quelle der Wahrheit; `public/data/pro-profiles.json` ist nur noch Export-Artefakt, geschrieben von `scripts/export-d1.mjs` im `sync-events.yml`).
+
+| Spalte | Bedeutung |
+|---|---|
+| `slug` (PK) | `buildProSlug(name)` |
+| `name`, `home_base`, `wsdc_division` (`''`/`Champion`/`All-Star`/`Advanced`) | Stammdaten |
+| `tagline_de/en`, `bio_de/en` | Texte |
+| `teaching_focus`, `community_voices`, `sources` | JSON-Text |
+| `updated_at` | ISO-Zeitstempel (nur bei Inhaltsänderung) |
+| `is_manual` | 1 = automatisierte Läufe (Bearer-Token) überschreiben nichts; wird bei manuellen Admin-Edits standardmäßig gesetzt |
+| `locked_fields` | kommagetrennte, einzeln gesperrte Felder (camelCase) |
+| `removed` | Tombstone: nicht exportiert, vom Prompt nicht neu anlegbar (HTTP `409`) |
+
+Admin-API: `GET/POST/PUT/DELETE https://sugarpush.dance/api/admin/pro-profiles` (`DELETE ?slug=` = Tombstone, `&hard=1` = endgültig). Änderungen erscheinen im Run-Analytics-Protokoll (`event_changes.event_id = pro:<slug>`, `category = pro_profile`, Quelle `pro_profiles` bzw. `manual_admin`). Seed: `node scripts/import-pro-profiles.mjs --apply` (nur bei leerer Tabelle) oder `--sql-out`.

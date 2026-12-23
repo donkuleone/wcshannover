@@ -112,6 +112,7 @@ Informativer, gut lesbarer Text auf Deutsch **ohne Markdown und ohne Aufzählung
      | `update_wsdc_pro.txt` | `wsdc_pro` |
      | `update_wsdc_global.txt` | `wsdc_global` |
      | `update_qa_enrichment.txt` | `qa_enrichment` |
+     | `update_pro_profiles.txt` | `pro_profiles` |
      | `update_seeding_weekly.txt` | `seeding_weekly` |
      | `update_socials_nord_ost.txt` / `_west` / `_sued` / `_at_ch` / `_nl` | `socials_nord_ost` / `socials_west` / `socials_sued` / `socials_at_ch` / `socials_nl` |
      | `update_socials_eu_west_fr_be.txt` / `_eu_west_uk_es` / `_eu_nord` / `_eu_ost` / `_eu_sued` | `socials_eu_west_fr_be` / `socials_eu_west_uk_es` / `socials_eu_nord` / `socials_eu_ost` / `socials_eu_sued` |

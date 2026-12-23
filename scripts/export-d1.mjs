@@ -39,12 +39,14 @@ import {
   buildStatsHistorySnapshot,
   upsertStatsHistorySnapshot,
 } from '../src/lib/statsHistory.ts';
+import { buildProProfilesPayload, proProfilesPayloadEqual } from '../src/lib/proProfiles.ts';
 import { cleanTranslationFields } from '../src/lib/translations.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
 const DEFAULT_OUTPUT_PATH = path.join(ROOT_DIR, 'public', 'data', 'events.json');
 const DEFAULT_HISTORY_PATH = path.join(ROOT_DIR, 'public', 'data', 'stats-history.json');
+const DEFAULT_PRO_PROFILES_PATH = path.join(ROOT_DIR, 'public', 'data', 'pro-profiles.json');
 const DEFAULT_TRANSLATIONS_EN_PATH = path.join(ROOT_DIR, 'public', 'data', 'translations-en.json');
 
 function resolveSyncSource() {
@@ -408,6 +410,41 @@ async function main() {
         console.log('ℹ Tabelle event_translations existiert noch nicht in D1 – EN-Export übersprungen.');
       } else {
         console.warn('⚠ EN-Übersetzungen konnten nicht exportiert werden:', msg);
+      }
+    }
+  }
+
+  // Export der kuratierten Pro-Profile aus pro_profiles (Migration 017) – Format von pro-profiles.json bleibt unverändert
+  if (!args.input) {
+    try {
+      const prRes = await executeD1Query({
+        accountId: String(process.env.CLOUDFLARE_ACCOUNT_ID || '').trim(),
+        databaseId: String(process.env.CLOUDFLARE_D1_DATABASE_ID || '').trim(),
+        apiToken: String(process.env.CLOUDFLARE_API_TOKEN || '').trim(),
+        sql: 'SELECT * FROM pro_profiles ORDER BY slug ASC;',
+      });
+      const prRows = prRes?.[0]?.results || [];
+      if (prRows.length === 0) {
+        console.log('ℹ pro_profiles ist leer – Export der Pro-Profile übersprungen (bestehende Datei bleibt).');
+      } else {
+        const payload = buildProProfilesPayload(prRows);
+        const prevPr = await readJsonIfExists(DEFAULT_PRO_PROFILES_PATH, null);
+        if (proProfilesPayloadEqual(prevPr, payload)) {
+          console.log(`ℹ Keine Änderungen bei Pro-Profilen (${Object.keys(payload.profiles).length} Profile).`);
+        } else {
+          await fs.mkdir(path.dirname(DEFAULT_PRO_PROFILES_PATH), { recursive: true });
+          await fs.writeFile(DEFAULT_PRO_PROFILES_PATH, JSON.stringify(payload, null, 2) + '\n', 'utf8');
+          console.log(
+            `→ Pro-Profile aktualisiert: ${path.relative(ROOT_DIR, DEFAULT_PRO_PROFILES_PATH)} (${Object.keys(payload.profiles).length} Profile)`,
+          );
+        }
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (msg.includes('no such table')) {
+        console.log('ℹ Tabelle pro_profiles existiert noch nicht in D1 – Pro-Profil-Export übersprungen.');
+      } else {
+        console.warn('⚠ Pro-Profile konnten nicht exportiert werden:', msg);
       }
     }
   }

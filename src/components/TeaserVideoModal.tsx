@@ -141,84 +141,136 @@ export function TeaserVideoModal({
           </button>
         </div>
 
-        {/* HTML5-Video-Player */}
+        {/* HTML5-Video-Player (auf iOS Direkt-Play-Link statt eingebettetem <video>, da WKWebView nach dem ersten Schließen stumm bleibt) */}
         <div class="p-4 sm:p-6 space-y-4">
           <div class="relative rounded-2xl overflow-hidden bg-slate-950 shadow-lg ring-1 ring-black/10 dark:ring-white/10">
-            <video
-              ref={videoRef}
-              id="teaser-video-player"
-              key={video.src}
-              controls
-              preload="metadata"
-              playsInline={!isIos}
-              crossOrigin={isEn && video.subtitlesEn ? 'anonymous' : undefined}
-              poster={video.poster}
-              onPlay={() => {
-                setPlaybackError(null);
-                if (!playTrackedRef.current) {
-                  playTrackedRef.current = true;
-                  trackUmamiEvent('Teaser-Video abgespielt', {
-                    sprache: locale,
-                    ...(video.trackLabel ? { video: video.trackLabel } : {}),
-                  });
+            {isIos ? (
+              <a
+                id="teaser-video-player"
+                href={video.src}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => {
+                  if (!playTrackedRef.current) {
+                    playTrackedRef.current = true;
+                    trackUmamiEvent('Teaser-Video abgespielt', {
+                      sprache: locale,
+                      ...(video.trackLabel ? { video: video.trackLabel } : {}),
+                    });
+                  }
+                }}
+                aria-label={
+                  isEn
+                    ? `Play video in iOS player (${video.durationStamp} min)`
+                    : `Video im iOS-Player abspielen (${video.durationStamp} Min)`
                 }
-              }}
-              onError={(e) => {
-                const el = e.currentTarget;
-                const err = el.error;
-                // Code 1 (MEDIA_ERR_ABORTED) tritt z. B. beim Schließen/Wechseln auf -> kein Fehlerbild zeigen
-                if (err?.code === 1) return;
-                setPlaybackError({
-                  code: err?.code,
-                  message: err?.message,
-                  networkState: el.networkState,
-                  readyState: el.readyState,
-                });
-              }}
-              class="w-full aspect-video block bg-slate-950"
-            >
-              <source src={video.src} type="video/mp4" />
-              {video.subtitlesEn && (
-                <track
-                  kind="subtitles"
-                  src={video.subtitlesEn}
-                  srcLang="en"
-                  label="English"
-                  default={isEn}
+                class="group relative block w-full aspect-video bg-slate-950 overflow-hidden"
+              >
+                <img
+                  src={video.poster}
+                  alt={
+                    isEn
+                      ? `Video preview: ${ACTIVE_BRAND.title}`
+                      : `Video-Vorschau: ${ACTIVE_BRAND.title}`
+                  }
+                  class="w-full h-full object-cover"
                 />
-              )}
-            </video>
-            {playbackError && (
-              <div class="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 bg-slate-950/90 text-center text-white">
-                <p class="text-sm font-semibold">
-                  {isEn
-                    ? 'Video could not be played in this modal.'
-                    : 'Das Video konnte in diesem Fenster nicht abgespielt werden.'}
-                </p>
-                <p class="text-[11px] font-mono text-slate-300/90">
-                  {`err=${playbackError.code ?? '?'} · net=${playbackError.networkState ?? '?'} · ready=${playbackError.readyState ?? '?'}${playbackError.message ? ` · ${playbackError.message}` : ''}`}
-                </p>
-                <div class="flex flex-wrap items-center justify-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPlaybackError(null);
-                      videoRef.current?.load();
-                    }}
-                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 text-white transition-colors cursor-pointer"
-                  >
-                    {isEn ? 'Retry' : 'Erneut versuchen'}
-                  </button>
-                  <a
-                    href={video.src}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white transition-colors"
-                  >
-                    {isEn ? 'Open video directly ↗' : 'Video direkt öffnen ↗'}
-                  </a>
-                </div>
-              </div>
+                <span
+                  aria-hidden="true"
+                  class="absolute inset-0 bg-slate-950/25 flex flex-col items-center justify-center gap-3 p-4"
+                >
+                  <span class="w-16 h-16 rounded-full bg-wcsPink-500/95 group-active:scale-95 transition-transform border-[3px] border-white shadow-xl flex items-center justify-center text-white pl-1">
+                    <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M8 5.14v14l11-7-11-7Z" />
+                    </svg>
+                  </span>
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/80 text-white text-xs font-bold backdrop-blur-xs">
+                    {isEn ? 'Play in iOS player ↗' : 'Im iOS-Player abspielen ↗'}
+                  </span>
+                </span>
+                <span class="absolute right-2.5 bottom-2.5 px-2 py-0.5 rounded-lg bg-slate-950/85 text-white text-[11px] font-extrabold tabular-nums">
+                  {video.durationStamp}
+                </span>
+              </a>
+            ) : (
+              <>
+                <video
+                  ref={videoRef}
+                  id="teaser-video-player"
+                  key={video.src}
+                  controls
+                  preload="metadata"
+                  playsInline
+                  crossOrigin={isEn && video.subtitlesEn ? 'anonymous' : undefined}
+                  poster={video.poster}
+                  onPlay={() => {
+                    setPlaybackError(null);
+                    if (!playTrackedRef.current) {
+                      playTrackedRef.current = true;
+                      trackUmamiEvent('Teaser-Video abgespielt', {
+                        sprache: locale,
+                        ...(video.trackLabel ? { video: video.trackLabel } : {}),
+                      });
+                    }
+                  }}
+                  onError={(e) => {
+                    const el = e.currentTarget;
+                    const err = el.error;
+                    // Code 1 (MEDIA_ERR_ABORTED) tritt z. B. beim Schließen/Wechseln auf -> kein Fehlerbild zeigen
+                    if (err?.code === 1) return;
+                    setPlaybackError({
+                      code: err?.code,
+                      message: err?.message,
+                      networkState: el.networkState,
+                      readyState: el.readyState,
+                    });
+                  }}
+                  class="w-full aspect-video block bg-slate-950"
+                >
+                  <source src={video.src} type="video/mp4" />
+                  {video.subtitlesEn && (
+                    <track
+                      kind="subtitles"
+                      src={video.subtitlesEn}
+                      srcLang="en"
+                      label="English"
+                      default={isEn}
+                    />
+                  )}
+                </video>
+                {playbackError && (
+                  <div class="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 bg-slate-950/90 text-center text-white">
+                    <p class="text-sm font-semibold">
+                      {isEn
+                        ? 'Video could not be played in this modal.'
+                        : 'Das Video konnte in diesem Fenster nicht abgespielt werden.'}
+                    </p>
+                    <p class="text-[11px] font-mono text-slate-300/90">
+                      {`err=${playbackError.code ?? '?'} · net=${playbackError.networkState ?? '?'} · ready=${playbackError.readyState ?? '?'}${playbackError.message ? ` · ${playbackError.message}` : ''}`}
+                    </p>
+                    <div class="flex flex-wrap items-center justify-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPlaybackError(null);
+                          videoRef.current?.load();
+                        }}
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 text-white transition-colors cursor-pointer"
+                      >
+                        {isEn ? 'Retry' : 'Erneut versuchen'}
+                      </button>
+                      <a
+                        href={video.src}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white transition-colors"
+                      >
+                        {isEn ? 'Open video directly ↗' : 'Video direkt öffnen ↗'}
+                      </a>
+                    </div>
+                  </div>
+                )}
+              </>
             )}
           </div>
 
@@ -232,14 +284,16 @@ export function TeaserVideoModal({
                   : (video.descriptionDe ??
                     'Lokale Szene, Europa & weltweit, Konfliktplanung, Flyer-Upload & DE/EN in unter 2 Minuten.')}
               </p>
-              <a
-                href={video.src}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 text-[11px] font-semibold text-wcsNavy-500 dark:text-slate-400 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
-              >
-                {isEn ? 'Playback issue? Open video directly ↗' : 'Spielt nicht ab? Video direkt öffnen ↗'}
-              </a>
+              {!isIos && (
+                <a
+                  href={video.src}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1 text-[11px] font-semibold text-wcsNavy-500 dark:text-slate-400 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
+                >
+                  {isEn ? 'Playback issue? Open video directly ↗' : 'Spielt nicht ab? Video direkt öffnen ↗'}
+                </a>
+              )}
             </div>
             <div class="flex flex-wrap items-center gap-2 shrink-0">
               <button

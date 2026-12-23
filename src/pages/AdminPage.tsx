@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { ACTIVE_BRAND } from '../brands/index.ts';
+import { AdminHome } from '../components/AdminHome.tsx';
+import { AdminNav, type AdminTab } from '../components/AdminNav.tsx';
 import { AdminAnalytics } from '../components/AdminAnalytics.tsx';
 import { AdminEditActivity } from '../components/AdminEditActivity.tsx';
 import { AdminProProfiles } from '../components/AdminProProfiles.tsx';
@@ -26,7 +28,6 @@ import {
 import { applyAdminLocale, resolveInitialAdminLocale, ta, translateRiskReason, translateServerMessage } from '../lib/adminI18n.ts';
 import type { Locale } from '../lib/i18n.ts';
 
-type AdminTab = 'submissions' | 'whatsapp' | 'events' | 'limits' | 'analytics' | 'stats' | 'edits' | 'pros' | 'board';
 
 interface RateLimitEntry {
   bucketKey: string;
@@ -198,9 +199,12 @@ async function fetchAdminJson<T>(
 }
 
 function getInitialAdminTab(): AdminTab {
-  if (typeof window === 'undefined') return 'submissions';
-  const param = new URLSearchParams(window.location.search).get('tab')?.toLowerCase();
+  if (typeof window === 'undefined') return 'home';
+  const raw = new URLSearchParams(window.location.search).get('tab') ?? '';
+  const param = raw.toLowerCase() === 'prorequests' ? 'proRequests' : raw.toLowerCase();
   if (
+    param === 'home' ||
+    param === 'proRequests' ||
     param === 'whatsapp' ||
     param === 'events' ||
     param === 'submissions' ||
@@ -211,9 +215,9 @@ function getInitialAdminTab(): AdminTab {
     param === 'pros' ||
     param === 'board'
   ) {
-    return param;
+    return param as AdminTab;
   }
-  return 'submissions';
+  return 'home';
 }
 
 export function AdminPage() {
@@ -235,6 +239,14 @@ export function AdminPage() {
         : ta('Admin & Freigabe (Intern) | Sugar Push / WCS Hannover');
   }, [adminLocale]);
   const [activeTab, setActiveTab] = useState<AdminTab>(() => getInitialAdminTab());
+  // `?tab=` aktuell halten (Deep-Links, Reload, Teilen); Seite springt beim Wechsel nach oben.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('tab') === activeTab) return;
+    url.searchParams.set('tab', activeTab);
+    window.history.replaceState(null, '', url);
+    window.scrollTo({ top: 0 });
+  }, [activeTab]);
 
   const [overview, setOverview] = useState<AdminOverviewPayload | null>(null);
   const [authRequired, setAuthRequired] = useState(false);
@@ -1082,7 +1094,7 @@ export function AdminPage() {
         onLocaleChange={changeAdminLocale}
       />
 
-      <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
+      <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
           <div class="space-y-1.5">
             <div class="flex items-center gap-2 text-xs font-semibold">
@@ -1154,101 +1166,24 @@ export function AdminPage() {
 
         {!loading && overview && (
           <>
-            <div class="flex flex-wrap gap-2 border-b border-wcsNavy-200 dark:border-slate-700 pb-3">
-              <button
-                type="button"
-                onClick={() => setActiveTab('submissions')}
-                class={`px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
-                  activeTab === 'submissions'
-                    ? 'bg-wcsPink-500 text-white'
-                    : 'bg-wcsNavy-50 dark:bg-wcsNavy-800 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700'
-                }`}
-              >{ta('Freigabe-Warteschlange (')}{overview.pendingSubmissions})
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('whatsapp')}
-                class={`px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
-                  activeTab === 'whatsapp'
-                    ? 'bg-wcsPink-500 text-white'
-                    : 'bg-wcsNavy-50 dark:bg-wcsNavy-800 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700'
-                }`}
-              >{ta('WhatsApp-Anfragen (')}{overview.openWhatsappRequests})
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('events')}
-                class={`px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
-                  activeTab === 'events'
-                    ? 'bg-wcsPink-500 text-white'
-                    : 'bg-wcsNavy-50 dark:bg-wcsNavy-800 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700'
-                }`}
-              >{ta('Events verwalten (')}{overview.eventCount})
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('limits')}
-                class={`px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
-                  activeTab === 'limits'
-                    ? 'bg-wcsPink-500 text-white'
-                    : 'bg-wcsNavy-50 dark:bg-wcsNavy-800 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700'
-                }`}
-              >{ta('Rate-Limits')}</button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('analytics')}
-                class={`px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
-                  activeTab === 'analytics'
-                    ? 'bg-wcsPink-500 text-white'
-                    : 'bg-wcsNavy-50 dark:bg-wcsNavy-800 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700'
-                }`}
-              >{ta('Analytics')}</button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('stats')}
-                class={`px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
-                  activeTab === 'stats'
-                    ? 'bg-wcsPink-500 text-white'
-                    : 'bg-wcsNavy-50 dark:bg-wcsNavy-800 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700'
-                }`}
-              >{ta('Statistik & Seeding')}</button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('edits')}
-                class={`px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
-                  activeTab === 'edits'
-                    ? 'bg-wcsPink-500 text-white'
-                    : 'bg-wcsNavy-50 dark:bg-wcsNavy-800 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700'
-                }`}
-              >{ta('Live-Änderungen & Vertrauen')}</button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('pros')}
-                class={`px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
-                  activeTab === 'pros'
-                    ? 'bg-wcsPink-500 text-white'
-                    : 'bg-wcsNavy-50 dark:bg-wcsNavy-800 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700'
-                }`}
-              >{ta('Pro-Radar Anfragen')}</button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('board')}
-                class={`px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
-                  activeTab === 'board'
-                    ? 'bg-wcsPink-500 text-white'
-                    : 'bg-wcsNavy-50 dark:bg-wcsNavy-800 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700'
-                }`}
-              >{ta('Pinnwand')}</button>
-            </div>
-
+            <div class="lg:flex lg:gap-8 lg:items-start space-y-4 lg:space-y-0 pb-24 lg:pb-0">
+            <AdminNav
+              activeTab={activeTab}
+              counts={{
+                submissions: overview.pendingSubmissions,
+                whatsapp: overview.openWhatsappRequests,
+                events: overview.eventCount,
+              }}
+              onSelect={setActiveTab}
+            />
+            <div class="flex-1 min-w-0 space-y-6">
+            {activeTab === 'home' && (
+              <AdminHome overview={overview} submissions={submissions} onNavigate={setActiveTab} />
+            )}
             {activeTab === 'analytics' && <AdminAnalytics fetchJson={fetchAdminJson} />}
             {activeTab === 'stats' && <AdminStats />}
-            {activeTab === 'pros' && (
-              <div class="space-y-6">
-                <AdminProProfiles fetchJson={fetchAdminJson} onFeedback={onProsFeedback} />
-                <AdminProRequests fetchJson={fetchAdminJson} onFeedback={onProsFeedback} />
-              </div>
-            )}
+            {activeTab === 'pros' && <AdminProProfiles fetchJson={fetchAdminJson} onFeedback={onProsFeedback} />}
+            {activeTab === 'proRequests' && <AdminProRequests fetchJson={fetchAdminJson} onFeedback={onProsFeedback} />}
             {activeTab === 'board' && (
               <AdminBoard
                 fetchJson={fetchAdminJson}
@@ -2491,6 +2426,8 @@ export function AdminPage() {
                 </form>
               </section>
             )}
+            </div>
+            </div>
           </>
         )}
       </main>

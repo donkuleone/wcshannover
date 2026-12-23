@@ -9,6 +9,8 @@ import adminEmbedStatsSrc from '../components/AdminEmbedStats.tsx?raw';
 import adminStatsSrc from '../components/AdminStats.tsx?raw';
 import statsTimelineChartSrc from '../components/StatsTimelineChart.tsx?raw';
 import urlRiskBannerSrc from '../components/UrlRiskBanner.tsx?raw';
+import adminNavSrc from '../components/AdminNav.tsx?raw';
+import adminHomeSrc from '../components/AdminHome.tsx?raw';
 import adminPageSrc from '../pages/AdminPage.tsx?raw';
 import { ADMIN_EN, ADMIN_EN_EXTRA, ADMIN_SERVER_EN, ADMIN_SERVER_PATTERNS } from './adminI18n.en.ts';
 import { fillParams, translateAdmin, translateRiskReason, translateServerMessage } from './adminI18n.ts';
@@ -23,6 +25,8 @@ const serverSources = import.meta.glob('../../functions/api/{_types.ts,admin/**/
 
 const ADMIN_SOURCES: Record<string, string> = {
   'AdminPage.tsx': adminPageSrc,
+  'AdminNav.tsx': adminNavSrc,
+  'AdminHome.tsx': adminHomeSrc,
   'AdminAnalytics.tsx': adminAnalyticsSrc,
   'AdminEditActivity.tsx': adminEditActivitySrc,
   'AdminProProfiles.tsx': adminProProfilesSrc,

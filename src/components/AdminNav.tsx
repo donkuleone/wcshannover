@@ -1,0 +1,215 @@
+import { ta } from '../lib/adminI18n.ts';
+
+export type AdminTab =
+  | 'home'
+  | 'submissions'
+  | 'whatsapp'
+  | 'events'
+  | 'limits'
+  | 'analytics'
+  | 'stats'
+  | 'edits'
+  | 'pros'
+  | 'proRequests'
+  | 'board';
+
+export type AdminAreaId = 'home' | 'moderation' | 'data' | 'analysis' | 'stats';
+
+export interface AdminNavCounts {
+  submissions: number;
+  whatsapp: number;
+  events: number;
+}
+
+interface NavItem {
+  tab: AdminTab;
+  label: string;
+  count?: number;
+}
+
+interface NavArea {
+  id: AdminAreaId;
+  label: string;
+  icon: string;
+  items: NavItem[];
+}
+
+/** Gruppierung der Admin-Bereiche (Moderation, Datenpflege, Analyse, Statistik) plus Startseite „Heute zu tun“. */
+export function buildAdminAreas(counts: AdminNavCounts): NavArea[] {
+  return [
+    {
+      id: 'home',
+      label: ta('Heute zu tun'),
+      icon: '🏠',
+      items: [{ tab: 'home', label: ta('Heute zu tun') }],
+    },
+    {
+      id: 'moderation',
+      label: ta('Moderation'),
+      icon: '🛡️',
+      items: [
+        { tab: 'submissions', label: ta('Meldungen'), count: counts.submissions },
+        { tab: 'edits', label: ta('Live-Änderungen & Vertrauen') },
+        { tab: 'whatsapp', label: ta('WhatsApp'), count: counts.whatsapp },
+        { tab: 'proRequests', label: ta('Pro-Radar Anfragen') },
+      ],
+    },
+    {
+      id: 'data',
+      label: ta('Datenpflege'),
+      icon: '🗂️',
+      items: [
+        { tab: 'events', label: ta('Events'), count: counts.events },
+        { tab: 'pros', label: ta('Pro-Profile') },
+        { tab: 'board', label: ta('Pinnwand') },
+        { tab: 'limits', label: ta('Rate-Limits') },
+      ],
+    },
+    {
+      id: 'analysis',
+      label: ta('Analyse'),
+      icon: '🔎',
+      items: [{ tab: 'analytics', label: ta('Analytics') }],
+    },
+    {
+      id: 'stats',
+      label: ta('Statistik'),
+      icon: '📊',
+      items: [{ tab: 'stats', label: ta('Statistik & Seeding') }],
+    },
+  ];
+}
+
+export function areaOfTab(areas: NavArea[], tab: AdminTab): NavArea {
+  return areas.find((a) => a.items.some((i) => i.tab === tab)) ?? areas[0];
+}
+
+function Badge({ count }: { count?: number }) {
+  if (!count) return null;
+  return (
+    <span class="ml-auto px-1.5 min-w-[1.25rem] text-center rounded-full text-[10px] font-extrabold bg-wcsPink-500 text-white">
+      {count}
+    </span>
+  );
+}
+
+interface AdminNavProps {
+  activeTab: AdminTab;
+  counts: AdminNavCounts;
+  onSelect: (tab: AdminTab) => void;
+}
+
+/**
+ * Desktop (≥ lg): Sidebar mit gruppierten Bereichen.
+ * Mobil (< lg): Chip-Leiste der Unterpunkte des aktiven Bereichs + fixe Bottom-Bar mit den Bereichen.
+ */
+export function AdminNav({ activeTab, counts, onSelect }: AdminNavProps) {
+  const areas = buildAdminAreas(counts);
+  const activeArea = areaOfTab(areas, activeTab);
+  const areaBadge = (a: NavArea) => a.items.reduce((sum, i) => sum + (i.count && i.tab !== 'events' ? i.count : 0), 0);
+
+  return (
+    <>
+      {/* Desktop-Sidebar */}
+      <nav
+        data-admin-nav="sidebar"
+        aria-label={ta('Admin-Navigation')}
+        class="hidden lg:block w-60 shrink-0 sticky top-4 self-start space-y-5"
+      >
+        {areas.map((area) => (
+          <div key={area.id} class="space-y-1">
+            {area.id !== 'home' && (
+              <p class="px-3 text-[10px] font-extrabold uppercase tracking-wider text-wcsNavy-500 dark:text-slate-400">
+                {area.label}
+              </p>
+            )}
+            {area.items.map((item) => {
+              const active = activeTab === item.tab;
+              return (
+                <button
+                  key={item.tab}
+                  type="button"
+                  data-admin-tab={item.tab}
+                  aria-current={active ? 'page' : undefined}
+                  onClick={() => onSelect(item.tab)}
+                  class={`w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-left transition-colors ${
+                    active
+                      ? 'bg-wcsPink-500 text-white'
+                      : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-50 dark:hover:bg-wcsNavy-800'
+                  }`}
+                >
+                  {area.id === 'home' && <span aria-hidden="true">{area.icon}</span>}
+                  <span>{item.label}</span>
+                  <Badge count={item.count} />
+                </button>
+              );
+            })}
+          </div>
+        ))}
+      </nav>
+
+      {/* Mobil: Unterpunkte des aktiven Bereichs */}
+      {activeArea.items.length > 1 && (
+        <div
+          data-admin-nav="chips"
+          class="lg:hidden -mx-4 px-4 flex gap-2 overflow-x-auto pb-1"
+          role="tablist"
+        >
+          {activeArea.items.map((item) => {
+            const active = activeTab === item.tab;
+            return (
+              <button
+                key={item.tab}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                data-admin-tab={item.tab}
+                onClick={() => onSelect(item.tab)}
+                class={`shrink-0 flex items-center gap-1.5 px-3.5 py-2.5 rounded-full text-xs font-bold border transition-colors ${
+                  active
+                    ? 'bg-wcsNavy-900 dark:bg-white text-white dark:text-wcsNavy-900 border-transparent'
+                    : 'bg-wcsNavy-50 dark:bg-wcsNavy-800 text-wcsNavy-700 dark:text-slate-300 border-wcsNavy-200 dark:border-slate-700'
+                }`}
+              >
+                {item.label}
+                {item.count ? <span class="text-wcsPink-500 font-extrabold">{item.count}</span> : null}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Mobil: Bottom-Bar */}
+      <nav
+        data-admin-nav="bottom"
+        aria-label={ta('Admin-Navigation')}
+        class="lg:hidden fixed bottom-0 inset-x-0 z-40 grid grid-cols-5 bg-wcsNavy-50/95 dark:bg-wcsNavy-900/95 backdrop-blur border-t border-wcsNavy-200 dark:border-slate-700 pb-[env(safe-area-inset-bottom)]"
+      >
+        {areas.map((area) => {
+          const active = activeArea.id === area.id;
+          const badge = areaBadge(area);
+          return (
+            <button
+              key={area.id}
+              type="button"
+              data-admin-area={area.id}
+              aria-current={active ? 'page' : undefined}
+              onClick={() => onSelect(area.items[0].tab)}
+              class={`relative flex flex-col items-center justify-center gap-0.5 min-h-[56px] text-[10px] font-bold ${
+                active ? 'text-wcsPink-600 dark:text-wcsPink-400' : 'text-wcsNavy-600 dark:text-slate-400'
+              }`}
+            >
+              <span class="text-lg leading-none" aria-hidden="true">{area.icon}</span>
+              <span class="truncate max-w-full px-1">{area.label}</span>
+              {badge > 0 && (
+                <span class="absolute top-1 left-1/2 ml-2 px-1 min-w-[1rem] text-center rounded-full text-[9px] font-extrabold bg-wcsPink-500 text-white">
+                  {badge}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </nav>
+    </>
+  );
+}

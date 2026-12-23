@@ -807,6 +807,11 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await page.keyboard.press('ArrowLeft');
     await expect(page.locator('#monatskalender h2, #monatskalender h3').first()).toHaveText(monthLabelBefore);
     const calDay = page.locator('#monatskalender button[data-calendar-day]:not([disabled])').first();
+    // Ende des Monats können im aktuellen Monat keine Events mehr übrig sein → bis zu 3 Monate vorblättern.
+    for (let i = 0; i < 3 && (await calDay.count()) === 0; i += 1) {
+      await page.keyboard.press('ArrowRight');
+      await page.waitForTimeout(300);
+    }
     await expect(calDay).toBeVisible({ timeout: 10_000 });
     await calDay.click();
     await expect(page.locator('#calendar-day-details')).toBeVisible();

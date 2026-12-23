@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { ta } from '../lib/adminI18n.ts';
 import type { AttentionCounts } from '../lib/adminAttention.ts';
-import { summarizeAnalytics, summarizeStats, type AnalyticsSummary, type StatsSummary } from '../lib/adminHomeSummary.ts';
+import { summarizeAnalytics, summarizeStats, waitingDays, type AnalyticsSummary, type StatsSummary } from '../lib/adminHomeSummary.ts';
 import { computeDatasetStats } from '../lib/stats.ts';
 import type { WcsEvent } from '../lib/types.ts';
 import type { AdminOverviewPayload, SubmissionRecord } from '../lib/d1Admin.ts';
@@ -63,14 +63,18 @@ export function AdminHome({ fetchJson, overview, attention, submissions, onNavig
   const statsCard = useMemo(() => {
     if (!stats) return { value: ta('Abdeckung & Seeding'), hint: ta('Datenqualität und nächste Seeding-Maßnahmen') };
     return {
-      value: ta('{percent} % Abdeckung', { percent: stats.coveragePercent }),
-      hint: stats.topSeedingCountry
-        ? ta('Top-Seeding: {country}', { country: `${stats.topSeedingCountry.flag} ${stats.topSeedingCountry.name}`.trim() })
-        : ta('Kein offenes Seeding-Land'),
+      value: ta('Datenqualität {percent} %', { percent: stats.qualityPercent }),
+      hint: [
+        ta('{with} von {total} EU-Ländern mit Socials', { with: stats.euCountriesWithSocials, total: stats.euCountriesTracked }),
+        stats.topSeedingCountry
+          ? ta('Top-Seeding: {country}', { country: `${stats.topSeedingCountry.flag} ${stats.topSeedingCountry.name}`.trim() })
+          : ta('Kein offenes Seeding-Land'),
+      ].join(' · '),
     };
   }, [stats]);
 
-  const pending = submissions.filter((s) => s.status === 'pending');
+  // Älteste zuerst: wer am längsten wartet, steht oben.
+  const pending = submissions.filter((s) => s.status === 'pending').sort((a, b) => a.submittedAt.localeCompare(b.submittedAt));
   const open = overview.pendingSubmissions + overview.openWhatsappRequests + attention.proRequests + attention.liveChanges;
   const shown = pending.slice(0, MAX_INBOX_ITEMS);
 
@@ -121,7 +125,7 @@ export function AdminHome({ fetchJson, overview, attention, submissions, onNavig
 
       <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 overflow-hidden">
         <div class="px-4 py-3 border-b border-wcsNavy-200 dark:border-slate-700 text-sm font-bold text-wcsNavy-900 dark:text-white">
-          {ta('Prioritäts-Inbox')}
+          {ta('Wartet auf dich')}
         </div>
         <ul class="divide-y divide-wcsNavy-200 dark:divide-slate-700">
           {shown.map((s) => (
@@ -134,6 +138,7 @@ export function AdminHome({ fetchJson, overview, attention, submissions, onNavig
                 <p class="text-xs text-wcsNavy-600 dark:text-slate-400 truncate">
                   {[s.ort, s.datum, s.veranstalter].filter(Boolean).join(' · ')}
                 </p>
+                <WaitingChip iso={s.submittedAt} />
               </div>
               <button
                 type="button"
@@ -196,6 +201,30 @@ export function AdminHome({ fetchJson, overview, attention, submissions, onNavig
         )}
       </div>
 
+      {attention.recentLive.length > 0 && (
+        <div data-admin-recent-live class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 overflow-hidden">
+          <div class="px-4 py-3 border-b border-wcsNavy-200 dark:border-slate-700 text-sm font-bold text-wcsNavy-900 dark:text-white">
+            {ta('Kürzlich live')}
+            <span class="ml-2 text-xs font-normal text-wcsNavy-500 dark:text-slate-400">{ta('Änderungen der letzten Tage zur Nachkontrolle')}</span>
+          </div>
+          <ul class="divide-y divide-wcsNavy-200 dark:divide-slate-700">
+            {attention.recentLive.map((item) => (
+              <li key={item.id} class="px-4 py-3 flex items-center gap-3">
+                <span class="min-w-0 flex-1 text-sm font-semibold text-wcsNavy-900 dark:text-white truncate">{item.titel}</span>
+                <span class="text-xs text-wcsNavy-500 dark:text-slate-400 shrink-0">{formatAge(item.submittedAt)}</span>
+              </li>
+            ))}
+          </ul>
+          <button
+            type="button"
+            onClick={() => onNavigate('edits')}
+            class="w-full px-4 py-3 text-xs font-bold text-wcsPink-600 dark:text-wcsPink-400 border-t border-wcsNavy-200 dark:border-slate-700"
+          >
+            {ta('Live-Änderungen ansehen')}
+          </button>
+        </div>
+      )}
+
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {areaCards.map((card) => (
           <button
@@ -232,5 +261,30 @@ function InboxRow({ kind, label, title, onOpen }: { kind: string; label: string;
         {ta('Prüfen')}
       </button>
     </li>
+  );
+}
+
+function formatAge(iso: string): string {
+  const days = waitingDays(iso);
+  if (days === null) return '';
+  return days === 0 ? ta('heute') : ta('vor {days} Tagen', { days });
+}
+
+const OVERDUE_DAYS = 3;
+
+/** Wartezeit einer Einreichung; ab 3 Tagen als überfällig hervorgehoben. */
+function WaitingChip({ iso }: { iso: string }) {
+  const days = waitingDays(iso);
+  if (days === null) return null;
+  const overdue = days >= OVERDUE_DAYS;
+  return (
+    <span
+      data-waiting-days={days}
+      class={`inline-block mt-0.5 px-2 py-0.5 rounded-md text-[10px] font-bold ${
+        overdue ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300' : 'bg-wcsNavy-200/60 dark:bg-slate-700 text-wcsNavy-600 dark:text-slate-300'
+      }`}
+    >
+      {days === 0 ? ta('heute eingegangen') : ta('seit {days} Tagen offen', { days })}
+    </span>
   );
 }

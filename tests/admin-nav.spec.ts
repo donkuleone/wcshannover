@@ -64,6 +64,12 @@ test.describe('Admin-Navigation', () => {
           },
           requests: [],
         };
+      } else if (url.includes('/api/admin/edit-activity')) {
+        body = {
+          ok: true,
+          count: 1,
+          items: [{ id: 'e1', titel: 'Live Social Bremen', submittedAt: new Date().toISOString(), payload: {} }],
+        };
       } else if (url.includes('/api/admin/whatsapp')) {
         body = { ok: true, count: 0, requests: [] };
       }

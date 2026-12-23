@@ -1,5 +1,5 @@
 import type { OverdueEntry, RunRow } from './runAnalytics.ts';
-import type { DatasetStats } from './stats.ts';
+import { TRACKED_EUROPEAN_COUNTRIES, type DatasetStats } from './stats.ts';
 
 export interface AnalyticsSummary {
   lastRunStatus: 'ok' | 'fehler' | 'running' | 'none';
@@ -26,20 +26,35 @@ export function summarizeAnalytics(input: {
 }
 
 export interface StatsSummary {
-  /** Anteil aktiver Events mit Beschreibung, Koordinaten und Link (0–100). */
-  coveragePercent: number;
+  /** Datenqualität: Anteil gefüllter Pflichtfelder (Beschreibung, Koordinaten, Link) über alle aktiven Events (0–100). */
+  qualityPercent: number;
+  /** Beobachtete europäische Länder mit mindestens einem Social. */
+  euCountriesWithSocials: number;
+  euCountriesTracked: number;
   topSeedingCountry: { name: string; flag: string; socials: number } | null;
 }
 
 /** Kennzahlen der Statistik-Kachel aus `computeDatasetStats()`. */
-export function summarizeStats(stats: Pick<DatasetStats, 'totals' | 'quality' | 'euCountriesWithoutSocials' | 'euCountriesLowSocials'>): StatsSummary {
+export function summarizeStats(
+  stats: Pick<DatasetStats, 'totals' | 'quality' | 'euCountriesWithoutSocials' | 'euCountriesLowSocials' | 'countries'>,
+): StatsSummary {
   const total = stats.totals.total;
   const q = stats.quality;
   const gaps = Math.max(q.missingCoords, 0) + Math.max(q.missingDescription, 0) + Math.max(q.missingLinks, 0);
-  const coveragePercent = total > 0 ? Math.max(0, Math.round((1 - gaps / (total * 3)) * 100)) : 0;
+  const qualityPercent = total > 0 ? Math.max(0, Math.round((1 - gaps / (total * 3)) * 100)) : 0;
   const top = stats.euCountriesWithoutSocials[0] ?? stats.euCountriesLowSocials[0] ?? null;
+  const withSocials = new Set(stats.countries.filter((c) => c.socials > 0).map((c) => c.countryCode));
   return {
-    coveragePercent,
+    qualityPercent,
+    euCountriesWithSocials: TRACKED_EUROPEAN_COUNTRIES.filter((code) => withSocials.has(code)).length,
+    euCountriesTracked: TRACKED_EUROPEAN_COUNTRIES.length,
     topSeedingCountry: top ? { name: top.countryName, flag: top.flag, socials: top.socials } : null,
   };
+}
+
+/** Volle Tage seit `iso` (0 = heute); bei ungültigem Datum `null`. */
+export function waitingDays(iso: string, now: Date = new Date()): number | null {
+  const t = Date.parse(iso);
+  if (Number.isNaN(t)) return null;
+  return Math.max(0, Math.floor((now.getTime() - t) / 86_400_000));
 }

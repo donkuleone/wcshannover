@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { ACTIVE_BRAND } from '../brands/index.ts';
-import { countLiveAttention, countProRequests, type AttentionCounts } from '../lib/adminAttention.ts';
+import { countLiveAttention, countProRequests, recentLiveChanges, type AttentionCounts } from '../lib/adminAttention.ts';
 import { AdminHome } from '../components/AdminHome.tsx';
 import { AdminNav, type AdminTab } from '../components/AdminNav.tsx';
 import { AdminAnalytics } from '../components/AdminAnalytics.tsx';
@@ -251,18 +251,22 @@ export function AdminPage() {
   }, [activeTab]);
 
   const [overview, setOverview] = useState<AdminOverviewPayload | null>(null);
-  const [attention, setAttention] = useState<AttentionCounts>({ proRequests: 0, liveChanges: 0 });
+  const [attention, setAttention] = useState<AttentionCounts>({ proRequests: 0, liveChanges: 0, recentLive: [] });
   // Zusätzliche Zähler (Pro-Anfragen, Live-Änderungen) für „Heute zu tun“ und die Navigations-Badges.
   useEffect(() => {
     if (!overview) return;
     let active = true;
     Promise.all([
       fetchAdminJson<{ counts?: { pending?: number } }>('/api/admin/pro-requests').catch(() => null),
-      fetchAdminJson<Parameters<typeof countLiveAttention>[0]>('/api/admin/edit-activity').catch(() => null),
+      fetchAdminJson<Parameters<typeof countLiveAttention>[0] & Parameters<typeof recentLiveChanges>[0]>('/api/admin/edit-activity').catch(() => null),
       fetchAdminJson<{ requests?: unknown[] }>('/api/admin/hero-requests').catch(() => null),
     ]).then(([pro, activity, heroes]) => {
       if (!active) return;
-      setAttention({ proRequests: countProRequests(pro), liveChanges: countLiveAttention(activity, heroes) });
+      setAttention({
+        proRequests: countProRequests(pro),
+        liveChanges: countLiveAttention(activity, heroes),
+        recentLive: recentLiveChanges(activity),
+      });
     });
     return () => {
       active = false;

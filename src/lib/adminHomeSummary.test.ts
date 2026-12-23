@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { summarizeAnalytics, summarizeStats } from './adminHomeSummary.ts';
+import { summarizeAnalytics, summarizeStats, waitingDays } from './adminHomeSummary.ts';
 
 describe('summarizeAnalytics', () => {
   it('nimmt den neuesten Lauf und zählt überfällige Automations', () => {
@@ -25,8 +25,16 @@ describe('summarizeStats', () => {
       ...base,
       euCountriesWithoutSocials: [{ countryName: 'Polen', flag: '🇵🇱', socials: 0 }],
       euCountriesLowSocials: [],
+      countries: [
+        { countryCode: 'DE', socials: 20 },
+        { countryCode: 'AT', socials: 2 },
+        { countryCode: 'PL', socials: 0 },
+        { countryCode: 'US', socials: 5 },
+      ],
     } as never);
-    expect(s.coveragePercent).toBe(90);
+    expect(s.qualityPercent).toBe(90);
+    expect(s.euCountriesWithSocials).toBe(2);
+    expect(s.euCountriesTracked).toBeGreaterThan(20);
     expect(s.topSeedingCountry).toEqual({ name: 'Polen', flag: '🇵🇱', socials: 0 });
   });
   it('kommt ohne Events und Länder klar', () => {
@@ -35,7 +43,17 @@ describe('summarizeStats', () => {
       quality: { missingCoords: 0, missingDescription: 0, missingLinks: 0 },
       euCountriesWithoutSocials: [],
       euCountriesLowSocials: [],
+      countries: [],
     } as never);
-    expect(s).toEqual({ coveragePercent: 0, topSeedingCountry: null });
+    expect(s).toMatchObject({ qualityPercent: 0, euCountriesWithSocials: 0, topSeedingCountry: null });
+  });
+});
+
+describe('waitingDays', () => {
+  const now = new Date('2026-12-23T12:00:00Z');
+  it('zählt volle Tage', () => {
+    expect(waitingDays('2026-12-23T08:00:00Z', now)).toBe(0);
+    expect(waitingDays('2026-12-20T08:00:00Z', now)).toBe(3);
+    expect(waitingDays('kaputt', now)).toBeNull();
   });
 });

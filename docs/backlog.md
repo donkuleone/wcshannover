@@ -535,3 +535,8 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
 * **`docs/todo.md` als Single Source of Truth:** Sobald einer dieser Punkte konkret zur manuellen Abarbeitung ansteht, dort unter `## Offen` eintragen.
 
 * **Umgesetzt (23.12.2026) – Veranstalter-Seite als Embed-Baukasten** (`/veranstalter/` auf sugarpush.dance): Format-Reiter Link/Nudge/Pinnwand-Liste, Snippet-Generatoren (Web Component & JS-Loader), Live-Vorschau mit fiktiven Events *Midnight Swing* & *River City WCS* inkl. Pop-up; Demo-Seiten `demo-dtownswing-*.html` entfernt. Siehe `docs/veranstalter-integration.md`.
+
+* **Strukturierte Daten (JSON-LD) von `sugarpush.dance` gemeinsam untersuchen *(aufgenommen am 23.12.2026, Termin mit Rolf zur gemeinsamen Durchsicht)*:**
+  * **Thema 1 – `sameAs` im `Organization`-Block** (`vite.config.ts`, ca. Zeile 695): verweist aktuell auf `https://www.wcs-hannover.de/`. Klären: Was bedeutet das (schema.org „gleiche Entität“, kein Link/Redirect/Ranking-Signal)? Soll es bleiben, entfallen oder durch eigene Profile (YouTube, Instagram) ersetzt werden?
+  * **Thema 2 – Sprachmischung im Event-JSON-LD:** Auf der EN-Seite (`inLanguage: en-GB`) stehen bei vielen Events deutsche `description`-Texte (Quelldaten in D1 sind deutsch; EN-Übersetzungen aus `translations-en.json` werden nur im Browser/EN-Modus geladen, nicht beim Build des JSON-LD). Hintergründe gemeinsam erklären und Lösung wählen (z. B. EN-Übersetzung ins JSON-LD beim Build einbinden, sonst `description` weglassen bzw. `inLanguage` korrekt setzen).
+  * **Schutzregel:** Änderungen beachten Split-Indexing (Canonical/hreflang unberührt).

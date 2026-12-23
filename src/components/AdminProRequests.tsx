@@ -27,6 +27,8 @@ interface ProRequestsPayload {
 interface AdminProRequestsProps {
   fetchJson: <T>(url: string, init?: RequestInit) => Promise<T>;
   onFeedback: (msg: string, isError?: boolean) => void;
+  /** Wechselt den Admin-Tab (z. B. zu den Rate-Limits). */
+  onNavigate?: (tab: 'limits') => void;
 }
 
 type FilterStatus = 'all' | ProEditStatus;
@@ -74,7 +76,7 @@ function formatDateTime(iso: string | null | undefined): string {
   });
 }
 
-export function AdminProRequests({ fetchJson, onFeedback }: AdminProRequestsProps) {
+export function AdminProRequests({ fetchJson, onFeedback, onNavigate }: AdminProRequestsProps) {
   const [data, setData] = useState<ProRequestsPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -148,86 +150,25 @@ export function AdminProRequests({ fetchJson, onFeedback }: AdminProRequestsProp
 
   return (
     <section class="space-y-5">
-      {/* Limit- & Schutz-Einstellungen */}
-      <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 p-5 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-sm font-bold text-wcsNavy-900 dark:text-white">
-              {ta('Aktuelle Schutz- & Rate-Limit-Einstellungen (Pro-Radar)')}
-            </h2>
-            <p class="text-xs text-wcsNavy-600 dark:text-slate-300">
-              {ta('Löschanträge erfordern Double-Opt-In per E-Mail; Zähler speichern nur SHA-256-Hashes mit Tages-Salt.')}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => void load()}
-            disabled={loading}
-            class="px-3 py-1.5 rounded-xl bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-xs font-semibold text-wcsNavy-700 dark:text-slate-200 hover:border-wcsPink-500/60 cursor-pointer disabled:opacity-50"
-          >
-            {ta('Aktualisieren')}
-          </button>
+      {/* Hinweis bei fast erreichtem Tageslimit – Details im Tab „Rate-Limits“ */}
+      {data?.limits && data.limits.globalDailyLimit > 0 && data.limits.globalUsedToday / data.limits.globalDailyLimit >= 0.8 && (
+        <div
+          data-pro-limit-hint
+          class="rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-900 dark:text-amber-200 px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-2"
+        >
+          <span>
+            {ta('Tageslimit für Pro-Radar-Anfragen fast erreicht ({used} / {limit}).', {
+              used: data.limits.globalUsedToday,
+              limit: data.limits.globalDailyLimit,
+            })}
+          </span>
+          {onNavigate && (
+            <button type="button" onClick={() => onNavigate('limits')} class="font-bold underline cursor-pointer">
+              {ta('Zu den Rate-Limits')}
+            </button>
+          )}
         </div>
-
-        {data?.limits ? (
-          <>
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 text-xs">
-              <div class="rounded-xl bg-white dark:bg-wcsNavy-900/80 border border-wcsNavy-200/80 dark:border-slate-700/70 p-3">
-                <div class="text-wcsNavy-500 dark:text-slate-400">{ta('IP-Limit / Tag')}</div>
-                <div class="text-lg font-extrabold text-wcsNavy-900 dark:text-white">
-                  {data.limits.ipDailyLimit}
-                </div>
-                <div class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
-                  {ta('{count} aktive IPs heute', { count: data.limits.ipBucketsToday })}
-                </div>
-              </div>
-              <div class="rounded-xl bg-white dark:bg-wcsNavy-900/80 border border-wcsNavy-200/80 dark:border-slate-700/70 p-3">
-                <div class="text-wcsNavy-500 dark:text-slate-400">{ta('E-Mail-Limit / Tag')}</div>
-                <div class="text-lg font-extrabold text-wcsNavy-900 dark:text-white">
-                  {data.limits.emailDailyLimit}
-                </div>
-                <div class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
-                  {ta('{count} Adressen heute', { count: data.limits.emailBucketsToday })}
-                </div>
-              </div>
-              <div class="rounded-xl bg-white dark:bg-wcsNavy-900/80 border border-wcsNavy-200/80 dark:border-slate-700/70 p-3">
-                <div class="text-wcsNavy-500 dark:text-slate-400">{ta('Globales Limit / Tag')}</div>
-                <div class="text-lg font-extrabold text-wcsNavy-900 dark:text-white">
-                  {data.limits.globalUsedToday} / {data.limits.globalDailyLimit}
-                </div>
-                <div class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
-                  {ta('Heute (UTC):')} {data.today}
-                </div>
-              </div>
-              <div class="rounded-xl bg-white dark:bg-wcsNavy-900/80 border border-wcsNavy-200/80 dark:border-slate-700/70 p-3">
-                <div class="text-wcsNavy-500 dark:text-slate-400">{ta('Token-Gültigkeit')}</div>
-                <div class="text-lg font-extrabold text-wcsNavy-900 dark:text-white">
-                  {data.limits.tokenTtlHours} h
-                </div>
-                <div class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
-                  {ta('Double-Opt-In Link')}
-                </div>
-              </div>
-              <div class="rounded-xl bg-white dark:bg-wcsNavy-900/80 border border-wcsNavy-200/80 dark:border-slate-700/70 p-3">
-                <div class="text-wcsNavy-500 dark:text-slate-400">{ta('Deduplizierung')}</div>
-                <div class="text-lg font-extrabold text-wcsNavy-900 dark:text-white">
-                  {ta('Aktiv')}
-                </div>
-                <div class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
-                  {ta('1 offener Antrag / E-Mail + Pro')}
-                </div>
-              </div>
-            </div>
-            <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
-              {ta('Anpassbar über Env-Variablen:')}{' '}
-              <code>PRO_EDIT_IP_DAILY_LIMIT</code>, <code>PRO_REMOVAL_EMAIL_DAILY_LIMIT</code>,{' '}
-              <code>PRO_EDIT_GLOBAL_DAILY_LIMIT</code>, <code>PRO_REMOVAL_TOKEN_TTL_HOURS</code>
-            </p>
-          </>
-        ) : loading ? (
-          <p class="text-xs text-wcsNavy-500 dark:text-slate-400">{ta('Lade Einstellungen…')}</p>
-        ) : null}
-      </div>
+      )}
 
       {/* Filter-Pills */}
       <div class="flex flex-wrap items-center gap-2">

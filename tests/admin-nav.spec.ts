@@ -48,6 +48,22 @@ test.describe('Admin-Navigation', () => {
           totals: { failedRuns: 3 },
           overdue: [{ overdue: true }],
         };
+      } else if (url.includes('/api/admin/pro-requests')) {
+        body = {
+          ok: true,
+          today: '2026-12-23',
+          counts: { awaiting_confirmation: 0, pending: 0, done: 0, rejected: 0, total: 0 },
+          limits: {
+            ipDailyLimit: 3,
+            globalDailyLimit: 10,
+            emailDailyLimit: 2,
+            tokenTtlHours: 24,
+            globalUsedToday: 9,
+            ipBucketsToday: 1,
+            emailBucketsToday: 1,
+          },
+          requests: [],
+        };
       } else if (url.includes('/api/admin/whatsapp')) {
         body = { ok: true, count: 0, requests: [] };
       }
@@ -75,6 +91,17 @@ test.describe('Admin-Navigation', () => {
   test('Alte ?tab=-Links funktionieren weiter', async ({ page }) => {
     await page.goto('/admin/?lang=en&tab=limits');
     await expect(page.getByText('Public flyer & URL analysis (rate limits)')).toBeVisible();
+  });
+
+  test('Pro-Radar-Limits liegen im Tab Rate-Limits, Pro-Anfragen zeigen nur den Hinweis', async ({ page }) => {
+    await page.goto('/admin/?lang=de&tab=limits');
+    await expect(page.getByText('IP-Limit / Tag')).toBeVisible();
+
+    await page.goto('/admin/?lang=de&tab=proRequests');
+    await expect(page.locator('[data-pro-limit-hint]')).toContainText('9 / 10');
+    await expect(page.getByText('IP-Limit / Tag')).toHaveCount(0);
+    await page.locator('[data-pro-limit-hint] button').click();
+    await expect(page).toHaveURL(/tab=limits/);
   });
 
   test('Mobil: Bottom-Bar wechselt die Bereiche', async ({ page, isMobile }) => {

@@ -5,6 +5,7 @@ import { AdminNav, type AdminTab } from '../components/AdminNav.tsx';
 import { AdminAnalytics } from '../components/AdminAnalytics.tsx';
 import { AdminEditActivity } from '../components/AdminEditActivity.tsx';
 import { AdminProProfiles } from '../components/AdminProProfiles.tsx';
+import { AdminProRateLimits } from '../components/AdminProRateLimits.tsx';
 import { AdminProRequests } from '../components/AdminProRequests.tsx';
 import { AdminBoard } from '../components/AdminBoard.tsx';
 import { AdminStats } from '../components/AdminStats.tsx';
@@ -1183,7 +1184,7 @@ export function AdminPage() {
             {activeTab === 'analytics' && <AdminAnalytics fetchJson={fetchAdminJson} />}
             {activeTab === 'stats' && <AdminStats />}
             {activeTab === 'pros' && <AdminProProfiles fetchJson={fetchAdminJson} onFeedback={onProsFeedback} />}
-            {activeTab === 'proRequests' && <AdminProRequests fetchJson={fetchAdminJson} onFeedback={onProsFeedback} />}
+            {activeTab === 'proRequests' && <AdminProRequests fetchJson={fetchAdminJson} onFeedback={onProsFeedback} onNavigate={setActiveTab} />}
             {activeTab === 'board' && (
               <AdminBoard
                 fetchJson={fetchAdminJson}
@@ -1465,6 +1466,7 @@ export function AdminPage() {
               </section>
             )}
 
+            {activeTab === 'limits' && <AdminProRateLimits fetchJson={fetchAdminJson} onFeedback={onProsFeedback} />}
             {activeTab === 'whatsapp' && (
               <section class="space-y-3">
                 {whatsappRequests.length === 0 ? (

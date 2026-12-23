@@ -151,6 +151,8 @@ export const ADMIN_EN: Record<string, string> = {
   '{submissions} Meldungen · {whatsapp} WhatsApp': '{submissions} submissions · {whatsapp} WhatsApp',
   '{count} Events': '{count} events',
   'Events, Pro-Profile, Pinnwand': 'Events, pro profiles, board',
+  'Tageslimit für Pro-Radar-Anfragen fast erreicht ({used} / {limit}).': 'Daily limit for pro radar requests almost reached ({used} / {limit}).',
+  'Zu den Rate-Limits': 'Go to rate limits',
   'Noch keine Läufe': 'No runs yet',
   'Letzter Lauf mit Fehler': 'Last run failed',
   'Lauf läuft': 'Run in progress',

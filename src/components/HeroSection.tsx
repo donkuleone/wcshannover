@@ -512,10 +512,12 @@ export function HeroSection({
                   href={getLocalizedRoute('swapBoard', locale)}
                   id="open-swap-board-hero"
                   data-umami-event="Swap Board (Hero)"
+                  aria-label={locale === 'en' ? 'Ticket Swap & Partner Search' : 'Ticket-Tausch & Partnersuche'}
+                  title={locale === 'en' ? 'Ticket Swap & Partner Search' : 'Ticket-Tausch & Partnersuche'}
                   class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsPink-500/50 text-wcsNavy-900 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
                 >
                   <span aria-hidden="true">📌</span>
-                  <span>{locale === 'en' ? 'Ticket Swap & Partner Search' : 'Ticket-Tausch & Partnersuche'}</span>
+                  <span>{locale === 'en' ? 'Tickets & Partners' : 'Tickets & Partner'}</span>
                 </a>
               )}
 

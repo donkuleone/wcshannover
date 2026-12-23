@@ -13,6 +13,7 @@ import {
   buildGoogleMapsPlaceUrl,
   buildEventIcsContent,
 } from './calendar.ts';
+import { SUGARPUSH_BRAND_CONFIG } from '../brands/index.ts';
 import {
   ACTIVE_BRAND,
   CATEGORY_COLORS,
@@ -817,6 +818,9 @@ export function renderStaticEventDetailHtml(
   const altLocale: 'de' | 'en' = isEn ? 'de' : 'en';
   const altDetailPath = getEventDetailPath(ev, altLocale) || `${altLocale === 'en' ? '/en' : ''}/events/${slug}/`;
   const detailUrl = getEventDetailUrl(ev, locale) || `${SITE_CONFIG.canonicalUrl.replace(/\/$/, '')}${detailPath}`;
+  const sugarPushTargetPath =
+    getEventDetailPath(ev, locale, SUGARPUSH_BRAND_CONFIG) || (locale === 'de' ? '/de/' : '/');
+  const sugarPushBridgeUrl = `${SUGARPUSH_BRAND_CONFIG.canonicalUrl.replace(/\/$/, '')}${sugarPushTargetPath}?utm_source=wcshannover&utm_medium=bridge#board`;
   const deCanonicalUrl = getEventCanonicalUrl(ev, ACTIVE_BRAND, 'de') || `${SITE_CONFIG.canonicalUrl.replace(/\/$/, '')}/events/${slug}/`;
   const enCanonicalUrl = getEventCanonicalUrl(ev, ACTIVE_BRAND, 'en') || `${SITE_CONFIG.canonicalUrl.replace(/\/$/, '')}/en/events/${slug}/`;
   const canonicalUrl = isEn ? enCanonicalUrl : deCanonicalUrl;
@@ -1210,9 +1214,7 @@ export function renderStaticEventDetailHtml(
                   );
                   const isSugarPush = ACTIVE_BRAND.id === 'sugarpush';
                   const pillClasses = `badge-board badge-board-ghost${isUrgentStatus ? ' badge-board-urgent' : ''}`;
-                  const pillHref = isSugarPush
-                    ? '#board'
-                    : `https://sugarpush.dance${getEventDetailPath(ev, 'de') || '/'}?utm_source=wcshannover&utm_medium=bridge#board`;
+                  const pillHref = isSugarPush ? '#board' : sugarPushBridgeUrl;
                   const pillText = isSugarPush
                     ? isUrgentStatus
                       ? locale === 'en'
@@ -1433,7 +1435,6 @@ export function renderStaticEventDetailHtml(
           ticketBadge && (ticketBadge.tone === 'warning' || ticketBadge.tone === 'danger'),
         );
         const selfPath = getEventDetailPath(ev, locale) || '/';
-        const bridgeUrl = `https://sugarpush.dance${getEventDetailPath(ev, 'de') || '/'}?utm_source=wcshannover&utm_medium=bridge#board`;
         return renderBoardSectionHtml({
           brandId: ACTIVE_BRAND.id,
           eventId: ev.id,
@@ -1442,7 +1443,7 @@ export function renderStaticEventDetailHtml(
           eventEndDate: ev.endDatum || ev.datum || '',
           isUrgentStatus,
           locale,
-          sugarPushBridgeUrl: bridgeUrl,
+          sugarPushBridgeUrl,
         });
       })()}
 

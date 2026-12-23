@@ -19,6 +19,8 @@ export interface AdminNavCounts {
   submissions: number;
   whatsapp: number;
   events: number;
+  proRequests: number;
+  liveChanges: number;
 }
 
 interface NavItem {
@@ -48,10 +50,10 @@ export function buildAdminAreas(counts: AdminNavCounts): NavArea[] {
       label: ta('Moderation'),
       icon: '🛡️',
       items: [
-        { tab: 'submissions', label: ta('Meldungen'), count: counts.submissions },
-        { tab: 'edits', label: ta('Live-Änderungen & Vertrauen') },
+        { tab: 'submissions', label: ta('Event-Prüfung'), count: counts.submissions },
+        { tab: 'edits', label: ta('Live-Änderungen'), count: counts.liveChanges },
         { tab: 'whatsapp', label: ta('WhatsApp'), count: counts.whatsapp },
-        { tab: 'proRequests', label: ta('Pro-Radar Anfragen') },
+        { tab: 'proRequests', label: ta('Pro-Anfragen'), count: counts.proRequests },
       ],
     },
     {

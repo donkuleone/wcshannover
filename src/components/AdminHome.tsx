@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { ta } from '../lib/adminI18n.ts';
+import type { AttentionCounts } from '../lib/adminAttention.ts';
 import { summarizeAnalytics, summarizeStats, type AnalyticsSummary, type StatsSummary } from '../lib/adminHomeSummary.ts';
 import { computeDatasetStats } from '../lib/stats.ts';
 import type { WcsEvent } from '../lib/types.ts';
@@ -11,6 +12,7 @@ type FetchJson = <T>(url: string, init?: RequestInit, timeoutMs?: number) => Pro
 interface AdminHomeProps {
   fetchJson: FetchJson;
   overview: AdminOverviewPayload;
+  attention: AttentionCounts;
   submissions: SubmissionRecord[];
   onNavigate: (tab: AdminTab) => void;
 }
@@ -18,7 +20,7 @@ interface AdminHomeProps {
 const MAX_INBOX_ITEMS = 5;
 
 /** Startseite „Heute zu tun“: offene Moderationsfälle als Inbox + Kurzkarten der vier Bereiche. */
-export function AdminHome({ fetchJson, overview, submissions, onNavigate }: AdminHomeProps) {
+export function AdminHome({ fetchJson, overview, attention, submissions, onNavigate }: AdminHomeProps) {
   const [analytics, setAnalytics] = useState<AnalyticsSummary | null>(null);
   const [stats, setStats] = useState<StatsSummary | null>(null);
 
@@ -69,7 +71,7 @@ export function AdminHome({ fetchJson, overview, submissions, onNavigate }: Admi
   }, [stats]);
 
   const pending = submissions.filter((s) => s.status === 'pending');
-  const open = overview.pendingSubmissions + overview.openWhatsappRequests;
+  const open = overview.pendingSubmissions + overview.openWhatsappRequests + attention.proRequests + attention.liveChanges;
   const shown = pending.slice(0, MAX_INBOX_ITEMS);
 
   const areaCards: { tab: AdminTab; title: string; value: string; hint: string }[] = [
@@ -77,9 +79,11 @@ export function AdminHome({ fetchJson, overview, submissions, onNavigate }: Admi
       tab: 'submissions',
       title: ta('Moderation'),
       value: ta('{count} offen', { count: open }),
-      hint: ta('{submissions} Meldungen · {whatsapp} WhatsApp', {
+      hint: ta('{submissions} Event-Prüfung · {whatsapp} WhatsApp · {pro} Pro · {live} Live', {
         submissions: overview.pendingSubmissions,
         whatsapp: overview.openWhatsappRequests,
+        pro: attention.proRequests,
+        live: attention.liveChanges,
       }),
     },
     {
@@ -121,10 +125,10 @@ export function AdminHome({ fetchJson, overview, submissions, onNavigate }: Admi
         </div>
         <ul class="divide-y divide-wcsNavy-200 dark:divide-slate-700">
           {shown.map((s) => (
-            <li key={s.id} data-inbox-item="submission" class="p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+            <li key={s.id} data-inbox-item="submission" data-inbox-kind={s.payload?.isEdit === true ? 'edit' : 'new'} class="p-4 flex flex-col sm:flex-row sm:items-center gap-3">
               <div class="min-w-0 flex-1 space-y-1">
                 <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-wcsPink-500/10 text-wcsPink-600 dark:text-wcsPink-400">
-                  {ta('Meldung')}
+                  {s.payload?.isEdit === true ? ta('Änderung') : ta('Neues Event')}
                 </span>
                 <p class="text-sm font-bold text-wcsNavy-900 dark:text-white truncate">{s.titel}</p>
                 <p class="text-xs text-wcsNavy-600 dark:text-slate-400 truncate">
@@ -159,6 +163,22 @@ export function AdminHome({ fetchJson, overview, submissions, onNavigate }: Admi
               </button>
             </li>
           )}
+          {attention.proRequests > 0 && (
+            <InboxRow
+              kind="pro"
+              label={ta('Pro-Anfragen')}
+              title={ta('{count} offene Pro-Anfragen', { count: attention.proRequests })}
+              onOpen={() => onNavigate('proRequests')}
+            />
+          )}
+          {attention.liveChanges > 0 && (
+            <InboxRow
+              kind="live"
+              label={ta('Live-Änderungen')}
+              title={ta('{count} Live-Änderungen warten auf Bestätigung', { count: attention.liveChanges })}
+              onOpen={() => onNavigate('edits')}
+            />
+          )}
           {open === 0 && (
             <li class="p-6 text-sm text-center text-wcsNavy-600 dark:text-slate-400">
               {ta('Keine offenen Meldungen oder Anfragen.')}
@@ -171,7 +191,7 @@ export function AdminHome({ fetchJson, overview, submissions, onNavigate }: Admi
             onClick={() => onNavigate('submissions')}
             class="w-full px-4 py-3 text-xs font-bold text-wcsPink-600 dark:text-wcsPink-400 border-t border-wcsNavy-200 dark:border-slate-700"
           >
-            {ta('Alle {count} Meldungen anzeigen', { count: pending.length })}
+            {ta('Alle {count} Einträge anzeigen', { count: pending.length })}
           </button>
         )}
       </div>
@@ -192,5 +212,25 @@ export function AdminHome({ fetchJson, overview, submissions, onNavigate }: Admi
         ))}
       </div>
     </section>
+  );
+}
+
+function InboxRow({ kind, label, title, onOpen }: { kind: string; label: string; title: string; onOpen: () => void }) {
+  return (
+    <li data-inbox-item={kind} class="p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+      <div class="min-w-0 flex-1 space-y-1">
+        <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-wcsNavy-200/80 dark:bg-slate-700 text-wcsNavy-700 dark:text-slate-200">
+          {label}
+        </span>
+        <p class="text-sm font-bold text-wcsNavy-900 dark:text-white">{title}</p>
+      </div>
+      <button
+        type="button"
+        onClick={onOpen}
+        class="w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white"
+      >
+        {ta('Prüfen')}
+      </button>
+    </li>
   );
 }

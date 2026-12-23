@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { ACTIVE_BRAND } from '../brands/index.ts';
+import { countLiveAttention, countProRequests, type AttentionCounts } from '../lib/adminAttention.ts';
 import { AdminHome } from '../components/AdminHome.tsx';
 import { AdminNav, type AdminTab } from '../components/AdminNav.tsx';
 import { AdminAnalytics } from '../components/AdminAnalytics.tsx';
@@ -250,6 +251,23 @@ export function AdminPage() {
   }, [activeTab]);
 
   const [overview, setOverview] = useState<AdminOverviewPayload | null>(null);
+  const [attention, setAttention] = useState<AttentionCounts>({ proRequests: 0, liveChanges: 0 });
+  // Zusätzliche Zähler (Pro-Anfragen, Live-Änderungen) für „Heute zu tun“ und die Navigations-Badges.
+  useEffect(() => {
+    if (!overview) return;
+    let active = true;
+    Promise.all([
+      fetchAdminJson<{ counts?: { pending?: number } }>('/api/admin/pro-requests').catch(() => null),
+      fetchAdminJson<Parameters<typeof countLiveAttention>[0]>('/api/admin/edit-activity').catch(() => null),
+      fetchAdminJson<{ requests?: unknown[] }>('/api/admin/hero-requests').catch(() => null),
+    ]).then(([pro, activity, heroes]) => {
+      if (!active) return;
+      setAttention({ proRequests: countProRequests(pro), liveChanges: countLiveAttention(activity, heroes) });
+    });
+    return () => {
+      active = false;
+    };
+  }, [overview, activeTab === 'home']); // eslint-disable-line react-hooks/exhaustive-deps
   const [authRequired, setAuthRequired] = useState(false);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -1174,12 +1192,14 @@ export function AdminPage() {
                 submissions: overview.pendingSubmissions,
                 whatsapp: overview.openWhatsappRequests,
                 events: overview.eventCount,
+                proRequests: attention.proRequests,
+                liveChanges: attention.liveChanges,
               }}
               onSelect={setActiveTab}
             />
             <div class="flex-1 min-w-0 space-y-6">
             {activeTab === 'home' && (
-              <AdminHome fetchJson={fetchAdminJson} overview={overview} submissions={submissions} onNavigate={setActiveTab} />
+              <AdminHome fetchJson={fetchAdminJson} overview={overview} attention={attention} submissions={submissions} onNavigate={setActiveTab} />
             )}
             {activeTab === 'analytics' && <AdminAnalytics fetchJson={fetchAdminJson} />}
             {activeTab === 'stats' && <AdminStats />}

@@ -52,7 +52,7 @@ test.describe('Admin-Navigation', () => {
         body = {
           ok: true,
           today: '2026-12-23',
-          counts: { awaiting_confirmation: 0, pending: 0, done: 0, rejected: 0, total: 0 },
+          counts: { awaiting_confirmation: 0, pending: 2, done: 0, rejected: 0, total: 0 },
           limits: {
             ipDailyLimit: 3,
             globalDailyLimit: 10,

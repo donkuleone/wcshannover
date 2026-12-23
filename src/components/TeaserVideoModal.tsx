@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { ACTIVE_BRAND } from '../brands/index.ts';
 import type { TeaserVideoConfig } from '../brands/types.ts';
 import { trackUmamiEvent } from '../lib/analytics.ts';
@@ -25,13 +25,22 @@ export function TeaserVideoModal({
   const isEn = locale === 'en';
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const playTrackedRef = useRef(false);
+  const [playbackError, setPlaybackError] = useState(false);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) {
       playTrackedRef.current = false;
+      setPlaybackError(false);
       return;
+    }
+    setPlaybackError(false);
+    // iOS WebKit (Safari/Chrome/Firefox) initialisiert dynamisch gemountete <video>-Elemente
+    // zuverlässiger, wenn load() nach dem Mount explizit aufgerufen wird.
+    if (videoRef.current) {
+      videoRef.current.playsInline = true;
+      videoRef.current.load();
     }
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -44,7 +53,7 @@ export function TeaserVideoModal({
       window.removeEventListener('keydown', handleKeyDown);
       videoRef.current?.pause();
     };
-  }, [open]);
+  }, [open, video?.src]);
 
   if (!open || !video) return null;
 
@@ -78,9 +87,9 @@ export function TeaserVideoModal({
       }}
       class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/75 backdrop-blur-sm"
     >
-      <div class="w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 shadow-2xl overflow-hidden">
+      <div class="w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 shadow-2xl">
         {/* Kopfzeile */}
-        <div class="flex items-start justify-between gap-3 px-5 sm:px-6 py-4 border-b border-wcsNavy-200/80 dark:border-slate-700/80 bg-white/90 dark:bg-wcsNavy-900/60">
+        <div class="flex items-start justify-between gap-3 px-5 sm:px-6 py-4 border-b border-wcsNavy-200/80 dark:border-slate-700/80 bg-white/90 dark:bg-wcsNavy-900/60 rounded-t-3xl">
           <div class="space-y-1 min-w-0">
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-wcsPink-500/12 text-wcsPink-600 dark:text-wcsPink-400">
@@ -130,12 +139,15 @@ export function TeaserVideoModal({
             <video
               ref={videoRef}
               id="teaser-video-player"
+              key={video.src}
+              src={video.src}
               controls
-              preload="metadata"
+              preload="auto"
               playsInline
-              crossOrigin={isEn && video.subtitlesEn ? 'anonymous' : undefined}
+              crossOrigin={video.subtitlesEn ? 'anonymous' : undefined}
               poster={video.poster}
               onPlay={() => {
+                setPlaybackError(false);
                 if (!playTrackedRef.current) {
                   playTrackedRef.current = true;
                   trackUmamiEvent('Teaser-Video abgespielt', {
@@ -144,6 +156,7 @@ export function TeaserVideoModal({
                   });
                 }
               }}
+              onError={() => setPlaybackError(true)}
               class="w-full aspect-video block bg-slate-950"
             >
               <source src={video.src} type="video/mp4" />
@@ -157,17 +170,44 @@ export function TeaserVideoModal({
                 />
               )}
             </video>
+            {playbackError && (
+              <div class="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 bg-slate-950/90 text-center text-white">
+                <p class="text-sm font-semibold">
+                  {isEn
+                    ? 'Video could not be played in this modal.'
+                    : 'Das Video konnte in diesem Fenster nicht abgespielt werden.'}
+                </p>
+                <a
+                  href={video.src}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white transition-colors"
+                >
+                  {isEn ? 'Open video directly ↗' : 'Video direkt öffnen ↗'}
+                </a>
+              </div>
+            )}
           </div>
 
           {/* Fußzeile mit Kurzbeschreibung & Direkt-CTAs */}
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-0.5">
-            <p class="text-xs sm:text-sm text-wcsNavy-600 dark:text-slate-300 leading-relaxed">
-              {isEn
-                ? (video.descriptionEn ??
-                  'Local scene, Europe & worldwide, overlap planner, flyer upload & DE/EN in under 2 minutes.')
-                : (video.descriptionDe ??
-                  'Lokale Szene, Europa & weltweit, Konfliktplanung, Flyer-Upload & DE/EN in unter 2 Minuten.')}
-            </p>
+            <div class="space-y-1">
+              <p class="text-xs sm:text-sm text-wcsNavy-600 dark:text-slate-300 leading-relaxed">
+                {isEn
+                  ? (video.descriptionEn ??
+                    'Local scene, Europe & worldwide, overlap planner, flyer upload & DE/EN in under 2 minutes.')
+                  : (video.descriptionDe ??
+                    'Lokale Szene, Europa & weltweit, Konfliktplanung, Flyer-Upload & DE/EN in unter 2 Minuten.')}
+              </p>
+              <a
+                href={video.src}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 text-[11px] font-semibold text-wcsNavy-500 dark:text-slate-400 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
+              >
+                {isEn ? 'Playback issue? Open video directly ↗' : 'Spielt nicht ab? Video direkt öffnen ↗'}
+              </a>
+            </div>
             <div class="flex flex-wrap items-center gap-2 shrink-0">
               <button
                 type="button"

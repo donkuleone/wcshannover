@@ -123,6 +123,7 @@ export function EmbedBuilder({ isDe }: { isDe: boolean }) {
   const [selectedEventId, setSelectedEventId] = useState('');
   const [limit, setLimit] = useState('3');
   const [showDisclaimer, setShowDisclaimer] = useState(true);
+  const [showFilters, setShowFilters] = useState(true);
   const [nudgeShow, setNudgeShow] = useState<NudgeShow>('all');
   const [nudgeMin, setNudgeMin] = useState('1');
 
@@ -193,6 +194,7 @@ export function EmbedBuilder({ isDe }: { isDe: boolean }) {
     theme,
     limit,
     showDisclaimer,
+    showFilters,
     nudgeShow,
     nudgeMin,
   };
@@ -208,7 +210,7 @@ export function EmbedBuilder({ isDe }: { isDe: boolean }) {
       data: dataMode,
       scriptSrc: `${origin}/embed/board.js`,
     });
-  }, [format, variant, eventId, eventUrl, embedLang, theme, limit, showDisclaimer, nudgeShow, nudgeMin, previewDark, dataMode, exampleId]);
+  }, [format, variant, eventId, eventUrl, embedLang, theme, limit, showDisclaimer, showFilters, nudgeShow, nudgeMin, previewDark, dataMode, exampleId]);
 
   useEffect(() => {
     if (!popupOpen) return;
@@ -388,33 +390,34 @@ export function EmbedBuilder({ isDe }: { isDe: boolean }) {
                 </div>
               )}
 
+              {(format === 'nudge' || format === 'board') && (
+                <div class="flex flex-col gap-1 font-semibold text-wcsNavy-700 dark:text-slate-300">
+                  <span>{isDe ? 'Anzeigen (show)' : 'Show (show)'}</span>
+                  <Segmented<NudgeShow>
+                    label="show"
+                    value={nudgeShow}
+                    onChange={setNudgeShow}
+                    options={[
+                      { value: 'all', label: isDe ? 'alles' : 'all' },
+                      { value: 'tickets', label: 'Tickets' },
+                      { value: 'partners', label: isDe ? 'Partner' : 'Partners' },
+                    ]}
+                  />
+                </div>
+              )}
+
               {format === 'nudge' && (
-                <>
-                  <div class="flex flex-col gap-1 font-semibold text-wcsNavy-700 dark:text-slate-300">
-                    <span>{isDe ? 'Anzeigen (show)' : 'Show (show)'}</span>
-                    <Segmented<NudgeShow>
-                      label="show"
-                      value={nudgeShow}
-                      onChange={setNudgeShow}
-                      options={[
-                        { value: 'all', label: isDe ? 'alles' : 'all' },
-                        { value: 'tickets', label: 'Tickets' },
-                        { value: 'partners', label: isDe ? 'Partner' : 'Partners' },
-                      ]}
-                    />
-                  </div>
-                  <label class="flex flex-col gap-1 font-semibold text-wcsNavy-700 dark:text-slate-300">
-                    <span>{isDe ? 'Erst ab Anzahl (min)' : 'Only from count (min)'}</span>
-                    <input
-                      type="number"
-                      min="1"
-                      max="99"
-                      value={nudgeMin}
-                      onInput={(e) => setNudgeMin((e.target as HTMLInputElement).value)}
-                      class={FIELD_CLASS}
-                    />
-                  </label>
-                </>
+                <label class="flex flex-col gap-1 font-semibold text-wcsNavy-700 dark:text-slate-300">
+                  <span>{isDe ? 'Erst ab Anzahl (min)' : 'Only from count (min)'}</span>
+                  <input
+                    type="number"
+                    min="1"
+                    max="99"
+                    value={nudgeMin}
+                    onInput={(e) => setNudgeMin((e.target as HTMLInputElement).value)}
+                    class={FIELD_CLASS}
+                  />
+                </label>
               )}
 
               {format === 'board' && (
@@ -430,7 +433,17 @@ export function EmbedBuilder({ isDe }: { isDe: boolean }) {
                       class={FIELD_CLASS}
                     />
                   </label>
-                  <label class="flex items-center gap-2 font-semibold text-wcsNavy-700 dark:text-slate-300 sm:pt-5">
+                  <label class="flex items-center gap-2 font-semibold text-wcsNavy-700 dark:text-slate-300">
+                    <input
+                      type="checkbox"
+                      checked={showFilters}
+                      onChange={(e) => setShowFilters((e.target as HTMLInputElement).checked)}
+                      class="rounded border-slate-300"
+                      data-embed-field="show-filters"
+                    />
+                    <span>{isDe ? 'Filter-Buttons anzeigen' : 'Show filter buttons'}</span>
+                  </label>
+                  <label class="flex items-center gap-2 font-semibold text-wcsNavy-700 dark:text-slate-300">
                     <input
                       type="checkbox"
                       checked={showDisclaimer}

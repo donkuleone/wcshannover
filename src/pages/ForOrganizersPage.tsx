@@ -131,6 +131,11 @@ export function ForOrganizersPage() {
                   <td class="py-2">{isDe ? 'true oder false (Standard: true).' : 'true or false (default: true).'}</td>
                 </tr>
                 <tr>
+                  <td class="py-2 pr-4 font-mono">show-filters</td>
+                  <td class="py-2 pr-4 font-mono">data-show-filters</td>
+                  <td class="py-2">{isDe ? 'Nur bei Pinnwand-Liste: true zeigt die Filter-Buttons (Alle / Tickets / Partner), false fixiert die Kategorie aus show (Standard: true).' : 'Board list only: true shows the filter buttons (All / Tickets / Pair Up), false locks the list to the category in show (default: true).'}</td>
+                </tr>
+                <tr>
                   <td class="py-2 pr-4 font-mono">mode</td>
                   <td class="py-2 pr-4 font-mono">data-mode</td>
                   <td class="py-2">{isDe ? 'nudge für den kompakten 1-Zeilen-Hinweis (Standard: volle Pinnwand-Karte).' : 'nudge for the compact one-line hint (default: full board card).'}</td>
@@ -138,7 +143,7 @@ export function ForOrganizersPage() {
                 <tr>
                   <td class="py-2 pr-4 font-mono">show</td>
                   <td class="py-2 pr-4 font-mono">data-show</td>
-                  <td class="py-2">{isDe ? 'Nur mit mode="nudge": all, tickets oder partners (Standard: all).' : 'Only with mode="nudge": all, tickets, or partners (default: all).'}</td>
+                  <td class="py-2">{isDe ? 'all, tickets oder partners (Standard: all). Im Nudge wird nur diese Kategorie gezählt; in der Pinnwand-Liste ist sie Vorauswahl (oder fest bei show-filters="false").' : 'all, tickets, or partners (default: all). In nudge mode only this category is counted; in board list mode it sets the initial filter (or locks it with show-filters="false").'}</td>
                 </tr>
                 <tr>
                   <td class="py-2 pr-4 font-mono">min</td>

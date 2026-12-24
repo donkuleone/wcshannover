@@ -144,6 +144,7 @@ export interface EmbedConfig {
   theme: EmbedTheme;
   limit: string;
   showDisclaimer: boolean;
+  showFilters?: boolean;
   nudgeShow: NudgeShow;
   nudgeMin: string;
 }
@@ -170,6 +171,8 @@ export function embedAttributes(cfg: EmbedConfig): Array<[string, string]> {
   attrs.push(['theme', cfg.theme]);
   if (cfg.format === 'board') {
     attrs.push(['limit', cleanInt(cfg.limit, '3', 1, 20)]);
+    if (cfg.nudgeShow !== 'all') attrs.push(['show', cfg.nudgeShow]);
+    if (cfg.showFilters === false) attrs.push(['show-filters', 'false']);
     if (!cfg.showDisclaimer) attrs.push(['show-disclaimer', 'false']);
   }
   return attrs;

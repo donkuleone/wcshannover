@@ -39,7 +39,18 @@ describe('organizerEmbed', () => {
     expect(s.startsWith('<div\n  data-sugarpush-board')).toBe(true);
     expect(s).toContain('data-limit="5"');
     expect(s).toContain('data-show-disclaimer="false"');
+    expect(s).not.toContain('data-show=');
+    expect(s).not.toContain('data-show-filters=');
     expect(s.trim().endsWith('</script>')).toBe(true);
+
+    const filtered = buildSnippet({
+      ...base,
+      format: 'board',
+      nudgeShow: 'tickets',
+      showFilters: false,
+    });
+    expect(filtered).toContain('show="tickets"');
+    expect(filtered).toContain('show-filters="false"');
   });
 
   it('begrenzt min und limit auf gültige Werte', () => {

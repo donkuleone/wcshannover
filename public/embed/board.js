@@ -217,6 +217,7 @@
     var rawTheme = attr('theme').toLowerCase();
     var rawLimit = Number(attr('limit'));
     var rawDisclaimer = attr('show-disclaimer').toLowerCase();
+    var rawShowFilters = attr('show-filters').toLowerCase();
     var rawShow = attr('show').toLowerCase();
     var rawMin = Number(attr('min'));
     var hasPreview = el.hasAttribute('preview') || el.hasAttribute('data-preview');
@@ -224,6 +225,7 @@
       preview: hasPreview,
       display: attr('mode').toLowerCase() === 'nudge' ? 'nudge' : 'board',
       show: rawShow === 'tickets' || rawShow === 'partners' ? rawShow : 'all',
+      showFilters: rawShowFilters !== 'false' && rawShowFilters !== '0',
       min: Number.isFinite(rawMin) && rawMin > 0 ? Math.min(99, Math.floor(rawMin)) : 1,
       eventId: attr('event-id').trim(),
       eventUrl: withUtm(attr('event-url') || DEFAULT_API_BASE + '/'),
@@ -335,12 +337,19 @@
     return parts;
   }
 
+  function initialBoardFilter(show) {
+    if (show === 'tickets') return 'ticket';
+    if (show === 'partners') return 'pairup';
+    return 'all';
+  }
+
   function mountWidget(host) {
     if (!host || host.__spBoardMounted) return;
     host.__spBoardMounted = true;
 
     var shadow = host.shadowRoot || host.attachShadow({ mode: 'open' });
-    var state = { filter: 'all', posts: [], loading: true, error: false };
+    var initialCfg = readConfig(host);
+    var state = { filter: initialBoardFilter(initialCfg.show), posts: [], loading: true, error: false };
 
     function renderNudge(cfg, isEn, eventUrl) {
       var parts = [];
@@ -401,8 +410,9 @@
         else pCount += 1;
       });
 
+      var activeFilter = cfg.showFilters ? state.filter : initialBoardFilter(cfg.show);
       var filtered = state.posts.filter(function (p) {
-        return state.filter === 'all' || p.boardType === state.filter;
+        return activeFilter === 'all' || p.boardType === activeFilter;
       });
       var visible = filtered.slice(0, cfg.limit);
       var remaining = Math.max(0, filtered.length - visible.length);
@@ -437,23 +447,23 @@
             : 'Aktuell noch keine offenen Einträge. Ticket abzugeben oder Anmeldepartner:in gesucht?') +
           '</div>';
       } else {
-        if (tCount > 0 && pCount > 0) {
+        if (cfg.showFilters && tCount > 0 && pCount > 0) {
           bodyHtml +=
             '<div class="sp-filters">' +
             '<button type="button" class="sp-pill" data-f="all" aria-pressed="' +
-            (state.filter === 'all') +
+            (activeFilter === 'all') +
             '">' +
             (isEn ? 'All' : 'Alle') +
             ' (' +
             state.posts.length +
             ')</button>' +
             '<button type="button" class="sp-pill" data-f="ticket" aria-pressed="' +
-            (state.filter === 'ticket') +
+            (activeFilter === 'ticket') +
             '">Tickets (' +
             tCount +
             ')</button>' +
             '<button type="button" class="sp-pill" data-f="pairup" aria-pressed="' +
-            (state.filter === 'pairup') +
+            (activeFilter === 'pairup') +
             '">' +
             (isEn ? 'Pair Up' : 'Partner') +
             ' (' +
@@ -462,9 +472,21 @@
             '</div>';
         }
 
-        bodyHtml +=
-          '<div class="sp-list">' +
-          visible
+        if (filtered.length === 0) {
+          bodyHtml +=
+            '<div class="sp-empty">' +
+            (activeFilter === 'ticket'
+              ? isEn
+                ? 'No active ticket posts yet.'
+                : 'Aktuell noch keine offenen Ticket-Einträge.'
+              : isEn
+                ? 'No active pair-up posts yet.'
+                : 'Aktuell noch keine offenen Partnergesuche.') +
+            '</div>';
+        } else {
+          bodyHtml +=
+            '<div class="sp-list">' +
+            visible
             .map(function (p) {
               var meta = [esc(p.displayName)];
               if (p.price) meta.push((isEn ? 'Price: ' : 'Preis: ') + esc(p.price));
@@ -494,15 +516,16 @@
             .join('') +
           '</div>';
 
-        if (remaining > 0) {
-          bodyHtml +=
-            '<div class="sp-more"><a class="sp-btn" href="' +
-            eventUrl +
-            '" target="_blank" rel="noopener noreferrer">' +
-            (isEn
-              ? 'View all ' + filtered.length + ' posts on sugarpush.dance ↗'
-              : 'Alle ' + filtered.length + ' Einträge auf sugarpush.dance ↗') +
-            '</a></div>';
+          if (remaining > 0) {
+            bodyHtml +=
+              '<div class="sp-more"><a class="sp-btn" href="' +
+              eventUrl +
+              '" target="_blank" rel="noopener noreferrer">' +
+              (isEn
+                ? 'View all ' + filtered.length + ' posts on sugarpush.dance ↗'
+                : 'Alle ' + filtered.length + ' Einträge auf sugarpush.dance ↗') +
+              '</a></div>';
+          }
         }
       }
 
@@ -618,7 +641,7 @@
         mountWidget(this);
       }
       static get observedAttributes() {
-        return ['event-id', 'event-url', 'lang', 'theme', 'limit', 'show-disclaimer', 'api-base', 'mode', 'show', 'min', 'preview'];
+        return ['event-id', 'event-url', 'lang', 'theme', 'limit', 'show-disclaimer', 'show-filters', 'api-base', 'mode', 'show', 'min', 'preview'];
       }
       attributeChangedCallback() {
         if (this.__spBoardReload) this.__spBoardReload();

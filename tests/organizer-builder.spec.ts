@@ -35,6 +35,8 @@ test.describe('Veranstalter-Embed-Baukasten (/for-organizers/)', () => {
     await page.getByRole('button', { name: /JS loader|JS-Loader/ }).click();
     await expect(snippet).toContainText('data-sugarpush-board');
     await expect(snippet).toContainText('data-limit="3"');
+    await expect(snippet).toContainText('data-show="tickets"');
+    await expect(snippet).not.toContainText('data-show-filters=');
     await expect
       .poll(async () =>
         page
@@ -44,6 +46,19 @@ test.describe('Veranstalter-Embed-Baukasten (/for-organizers/)', () => {
           .evaluate((el) => (el.shadowRoot?.textContent ?? '').replace(/\s+/g, ' ')),
       )
       .toContain('Alex');
+
+    // Filter-Buttons ausblenden -> data-show-filters="false" und keine Pills mehr im Shadow DOM
+    await page.locator('[data-embed-field="show-filters"]').uncheck();
+    await expect(snippet).toContainText('data-show-filters="false"');
+    await expect
+      .poll(async () =>
+        page
+          .frameLocator('[data-embed-preview-frame]')
+          .first()
+          .locator('[data-sugarpush-board]')
+          .evaluate((el) => el.shadowRoot?.querySelectorAll('.sp-pill').length ?? -1),
+      )
+      .toBe(0);
 
     // Pop-up
     await page.locator('[data-embed-popup-open]').click();

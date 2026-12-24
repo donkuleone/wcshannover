@@ -106,7 +106,11 @@ describe('WSDC-Level-Dropdown', () => {
     expect(html).not.toContain('id="bf-level-listbox"');
     expect(html).toContain('<select id="bf-level" name="level">');
     for (const lvl of ['Newcomer', 'Novice', 'Intermediate', 'Advanced', 'All Star', 'Champion']) {
-      expect(html).toContain(`<option value="${lvl}">${lvl}</option>`);
+      expect(html).toContain(
+        lvl === 'Newcomer'
+          ? `<option value="${lvl}" selected>${lvl}</option>`
+          : `<option value="${lvl}">${lvl}</option>`,
+      );
     }
     expect(BOARD_INLINE_CSS).not.toContain('.board-combo');
     expect(getBoardInlineScript('sugarpush', 'de')).not.toContain('openLevelMenu');
@@ -130,7 +134,13 @@ describe('WSDC-Level-Dropdown', () => {
     });
     for (const k of BOARD_TICKET_KIND_OPTIONS) expect(html).toContain(`<option value="${k}">`);
     for (const r of BOARD_ROLE_OPTIONS) expect(html).toContain(`<option value="${r}">`);
-    for (const lvl of SHARED_LEVELS) expect(html).toContain(`<option value="${lvl}">${lvl}</option>`);
+    for (const lvl of SHARED_LEVELS) {
+      expect(html).toContain(
+        lvl === 'Newcomer'
+          ? `<option value="${lvl}" selected>${lvl}</option>`
+          : `<option value="${lvl}">${lvl}</option>`,
+      );
+    }
 
     // Segment-Schalter (Kategorie & Angebot / Gesuch) in beiden Modalen identisch
     expect(html).toContain('class="board-seg-group"');

@@ -656,7 +656,7 @@ export function renderBoardSectionHtml(params: {
           <label for="bf-level">${isEn ? 'WSDC level (optional)' : 'WSDC-Level (optional)'}</label>
           <select id="bf-level" name="level">
             <option value="">${isEn ? 'Not specified' : 'Keine Angabe'}</option>
-            ${WSDC_LEVELS.map((l) => `<option value="${l}">${l}</option>`).join('')}
+            ${WSDC_LEVELS.map((l) => `<option value="${l}"${l === 'Newcomer' ? ' selected' : ''}>${l}</option>`).join('')}
           </select>
         </div>
         <div class="board-field board-span-2" id="bf-price-wrap">

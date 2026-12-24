@@ -65,7 +65,7 @@ export function BoardPostModal({
   const [direction, setDirection] = useState<BoardDirection>(initialBoardType === 'pairup' ? 'seek' : 'offer');
   const [ticketKind, setTicketKind] = useState<BoardTicketKind>('couple_part');
   const [role, setRole] = useState<BoardRole>('leader');
-  const [level, setLevel] = useState('');
+  const [level, setLevel] = useState('Newcomer');
   const [price, setPrice] = useState('');
   const [priceAutoFilled, setPriceAutoFilled] = useState(false);
   const [currency, setCurrency] = useState<BoardCurrency>('EUR');
@@ -83,6 +83,7 @@ export function BoardPostModal({
     setEventId(initialEventId);
     setBoardType(initialBoardType);
     setDirection(initialBoardType === 'pairup' ? 'seek' : 'offer');
+    setLevel('Newcomer');
     setPrice('');
     setPriceAutoFilled(false);
     setCurrency('EUR');
@@ -130,7 +131,7 @@ export function BoardPostModal({
   const selectedHref = selectedEvent ? getEventDetailPath(selectedEvent, locale) : null;
 
   const resetForAnother = () => {
-    setLevel('');
+    setLevel('Newcomer');
     const suggested = selectedEvent ? extractDefaultBoardPrice(selectedEvent.preis) : null;
     setPrice(suggested?.amount || '');
     setCurrency(suggested?.currency || 'EUR');

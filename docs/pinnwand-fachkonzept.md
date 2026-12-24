@@ -81,6 +81,63 @@ Erfahrung aus der echten Nutzung: Wenn Kategorie, Richtung, Ticket-Art und Rolle
 ## 4. Bekannte nächste Schritte / Ideen zum Weiterdenken
 
 - Redaktionelles Review der 160 Satzvorlagen nach erstem Live-Feedback.
-- Optionale Filterung auf Pinnwand-Landingpages nach `pairup_purposes` (z. B. *nur Strictly* / *nur Anmeldung*).
+- Zweite Filterebene & WCS-kompatibles Rollen-Matching (siehe Abschnitt 5).
 - Altlasten in D1 optional bereinigen: 3 alte ungenutzte Freitexte in `board_posts.note` auf `''` setzen sowie fehlende Preis-/Währungsangaben zweier alter Ticket-Einträge prüfen.
 - Langfristige Prüfung: AES-GCM-Verschlüsselung der gespeicherten E-Mail-Adressen in D1 (siehe [`docs/backlog.md`](./backlog.md)).
+
+---
+
+## 5. Konzept-Vorschläge: Zweite Filterebene & „Ich tanze …“-Matching
+
+*(Diskutiert am 24.12.2026 – noch nicht umgesetzt)*
+
+### 5.1 Das fachliche Kernproblem (WCS-Denkweise vs. Datenbank-Filter)
+Wer auf der Pinnwand stöbert, denkt nicht in rohen DB-Spalten (`direction = 'seek' AND role = 'leader'`), sondern **aus der eigenen Rolle heraus**:
+
+> **„Ich möchte auf diesem Event _Leader_ tanzen.“**  
+> Dann sind **kompatible Treffer** nicht einfach alle Einträge mit `role = 'leader'`, sondern:
+> - **`pairup` · `seek` · `leader`** (*„Sucht eine:n Leader“*)
+> - **oder `pairup` · `offer` · `follower`** (*„Bietet sich als Follower an“*)
+> - **oder `role = 'any'`** (*Switch / egal*)
+
+Analog für **„Ich tanze _Follower_“**:
+- **`pairup` · `seek` · `follower`** (*„Sucht eine:n Follower“*)
+- **oder `pairup` · `offer` · `leader`** (*„Bietet sich als Leader an“*)
+- **oder `role = 'any'`** (*Switch / egal*)
+
+Gerade auf der **Pinnwand-Landingpage** (`/swap-board/`, `/partner-search/`, DE-Spiegel) ist dieses Stöbern zentral – auf der **Event-Detailseite** wird es erst ab einer größeren Eintragszahl relevant (z. B. `> 5` Einträge).
+
+---
+
+### 5.2 Drei Umsetzungsvorschläge
+
+#### Vorschlag A – Kontext-abhängige zweite Pill-Reihe (Progressive Disclosure) *(Empfohlen für Landingpage)*
+- **1. Ebene (bestehend):** `Alle` | `Tickets` | `Partner:in`
+- **2. Ebene (erscheint nur, wenn `Tickets` oder `Partner:in` aktiv ist):**
+  - Bei **`Partner:in`**:
+    - Zweck-Pills: `Alle` | `Anmeldung` | `Strictly` | `Social & Anschluss`
+    - Kompatibilitäts-Umschalter: `Ich tanze: Egal | Leader | Follower`
+    - Optional: WSDC-Level-Dropdown (`Alle Level`, `Newcomer` … `Champion`)
+  - Bei **`Tickets`**:
+    - Richtung-Pills: `Alle` | `Angebote` | `Gesuche`
+    - Ticket-Art / Rolle: `Leader` | `Follower` | `Couple (beide)` | `Party Pass`
+- **Vorteil:** Sehr aufgeräumt, solange `Alle` gewählt ist; volle Power, sobald man gezielt stöbert. URL-Query-Params (`?type=pairup&purpose=strictly&iDance=leader`) bleiben teilbar.
+
+#### Vorschlag B – „Match-Modus“ als ein prominenter Satz-Filter (Zero-Brain-UX)
+Statt abstrakter Einzel-Filter baut man einen natürlich lesbaren Mini-Filter über der Liste:
+> **„Ich suche:** `[Strictly-Partner ▾]` **und tanze** `[Leader ▾]` **“**
+- **Vorteil:** Extrem einsteigerfreundlich, löst die `seek`/`offer`-Umkehrung komplett unsichtbar im Hintergrund, wirkt wie ein persönlicher Assistent.
+- **Nachteil:** Weniger flexibel, wenn jemand bewusst z. B. *alle Angebote* durchschauen möchte (lässt sich aber gut als Schnell-Toggle ergänzen).
+
+#### Vorschlag C – Schwellenwert-Filter für Event-Detailseiten (schlank & ruhig)
+- Auf der **Event-Detailseite** (`boardEmbed.ts`) bleiben die bestehenden 1.-Ebene-Pills (`Alle | Tickets | Partner`), solange nur wenige Einträge da sind.
+- **Erst ab z. B. `≥ 6` Einträgen im aktiven Tab** blendet sich dezent eine kompakte Filter-Zeile (oder ein `Filtern`-Toggle) mit **`Zweck`** (`Anmeldung`, `Strictly`, `Social`) und **`Ich tanze: Leader / Follower`** ein.
+- **Vorteil:** Kleine Events bleiben ultra-ruhig und übersichtlich; große Festival-Pinnwände mit 20+ Einträgen bleiben trotzdem blitzschnell filterbar.
+
+---
+
+### 5.3 Empfehlung für den Start
+- **Landingpage:** **Vorschlag A** (2. Pill-Reihe mit **„Ich tanze: Leader / Follower“** statt rohem Rollen-Filter!) – sofort intuitiv, teilbar per URL und deckt Ticket- wie Partner-Stöbern ab.
+- **Event-Detailseite:** **Vorschlag C** (dieselbe Logik, aber erst sichtbar ab ca. 6 passenden Einträgen).
+- **Einheitliche Match-Funktion:** Die Kompatibilitätslogik (`matchesBoardFilters(post, filters)`) als *Single Source of Truth* in `src/lib/board.ts` kapseln und mit Unit-Tests absichern.
+

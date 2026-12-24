@@ -1,9 +1,8 @@
 name: Weekly Data Statistics Report
 
 on:
-  schedule:
-    # Jeden Montag um 07:00 UTC (08:00 MEZ / 09:00 MESZ)
-    - cron: '0 7 * * 1'
+  # Montag-Zeitplan abgeschaltet (24.12.2026) – Statistik & Seeding-Report sind
+  # jetzt in der kombinierten Freitags-E-Mail (weekly-runs-digest.yml) enthalten.
   workflow_dispatch:
     inputs:
       dry_run:

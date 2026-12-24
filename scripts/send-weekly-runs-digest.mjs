@@ -1,15 +1,35 @@
 #!/usr/bin/env node
 /**
- * Erstellt die wöchentliche E-Mail-Zusammenfassung aller Automation-Läufe der letzten 7 Tage
- * aus Cloudflare D1 (`GET /api/admin/runs?days=7&limit=500`) und versendet sie über
- * `POST /api/admin/report-email` (Resend, Repository Secret ADMIN_API_TOKEN).
+ * Erstellt die wöchentliche kombinierte E-Mail-Zusammenfassung (Freitagmittag):
+ *   1. Automation-Läufe der letzten 7 Tage aus Cloudflare D1 (`GET /api/admin/runs?days=7&limit=500`)
+ *   2. Datenstatistik & Seeding-Report aus `public/data/events.json` (+ 7-Tage-Delta)
+ *
+ * Versand über `POST /api/admin/report-email` (Resend, Repository Secret ADMIN_API_TOKEN).
  *
  * Aufruf:
  *   node scripts/send-weekly-runs-digest.mjs
  *   node scripts/send-weekly-runs-digest.mjs --dry-run
  */
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { EXPECTED_RUN_INTERVAL_HOURS } from '../src/lib/runAnalytics.ts';
+import {
+  computeDatasetStats,
+  formatStatsOneLineSummary,
+  formatStatsPlainTextReport,
+} from '../src/lib/stats.ts';
+import {
+  buildStatsHistorySnapshot,
+  computeStatsDelta,
+} from '../src/lib/statsHistory.ts';
 import { sendReportEmail } from './report-mail.mjs';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT_DIR = path.resolve(__dirname, '..');
+const DEFAULT_EVENTS_PATH = path.join(ROOT_DIR, 'public', 'data', 'events.json');
+const DEFAULT_HISTORY_PATH = path.join(ROOT_DIR, 'public', 'data', 'stats-history.json');
+const DEFAULT_STATS_URL = 'https://www.wcs-hannover.de/admin/?tab=stats';
 
 const RUNS_ENDPOINT = 'https://sugarpush.dance/api/admin/runs?days=7&limit=500';
 const ADMIN_ANALYTICS_URL = 'https://sugarpush.dance/admin/?tab=analytics';
@@ -45,7 +65,41 @@ function formatTotals(t) {
   return parts.length ? parts.join(', ') : 'keine Datenänderungen';
 }
 
-function buildDigestMail(runs, now = new Date()) {
+async function loadStatsSection() {
+  try {
+    const raw = await fs.readFile(DEFAULT_EVENTS_PATH, 'utf8');
+    const payload = JSON.parse(raw);
+    const events = Array.isArray(payload?.events) ? payload.events : [];
+    const stats = computeDatasetStats(events, {
+      generatedAt: payload?.generatedAt || '',
+      todayIso: payload?.todayIso || new Date().toISOString().slice(0, 10),
+    });
+
+    let delta = null;
+    try {
+      const historyRaw = await fs.readFile(DEFAULT_HISTORY_PATH, 'utf8');
+      const historyPayload = JSON.parse(historyRaw);
+      const snapshots = Array.isArray(historyPayload?.snapshots) ? historyPayload.snapshots : [];
+      delta = computeStatsDelta(snapshots, buildStatsHistorySnapshot(stats), 7);
+    } catch {
+      delta = null;
+    }
+
+    return {
+      stats,
+      summary: formatStatsOneLineSummary(stats, delta),
+      details: formatStatsPlainTextReport(stats, { statsUrl: DEFAULT_STATS_URL, delta }),
+    };
+  } catch (err) {
+    return {
+      stats: null,
+      summary: '',
+      details: `Datenstatistik konnte nicht geladen werden: ${err instanceof Error ? err.message : err}`,
+    };
+  }
+}
+
+function buildDigestMail(runs, statsSection, now = new Date()) {
   const totals = {
     runs: runs.length,
     ok: 0,
@@ -119,14 +173,19 @@ function buildDigestMail(runs, now = new Date()) {
   }
 
   const failedRuns = runs.filter((r) => String(r.status || '').toLowerCase() === 'fehler');
-  const latestActiveTotal = runs.find((r) => r.active_total_after != null)?.active_total_after ?? null;
+  const latestActiveTotal =
+    runs.find((r) => r.active_total_after != null)?.active_total_after ??
+    statsSection?.stats?.totals?.total ??
+    null;
 
   const sortedSources = [...bySource.values()].sort(
-    (a, b) => b.errors - a.errors || (b.created + b.updated + b.enriched) - (a.created + a.updated + a.enriched) || a.source.localeCompare(b.source),
+    (a, b) =>
+      b.errors - a.errors ||
+      b.created + b.updated + b.enriched - (a.created + a.updated + a.enriched) ||
+      a.source.localeCompare(b.source),
   );
 
-  // Prüfe, welche erwarteten Quellen in den letzten 7 Tagen gefehlt haben,
-  // soweit ihr erwartetes Intervall <= 9 Tage beträgt (Rotationen mit 35 Tagen nur melden, wenn > 35d).
+  // Prüfe erwartete Kurz-Intervall-Quellen (≤ 10 Tage), die in den letzten 7 Tagen nicht liefen.
   const overdueShort = Object.entries(EXPECTED_RUN_INTERVAL_HOURS)
     .filter(([, expectedHours]) => expectedHours <= 24 * 10)
     .filter(([src]) => !latestBySource[src])
@@ -140,13 +199,16 @@ function buildDigestMail(runs, now = new Date()) {
   }).format(now);
 
   const statusBadge = totals.errors > 0 ? `⚠ ${totals.errors} Fehler` : '✅ Alles grün';
-  const subject = `[WCS Wochenbericht ${dateLabel}] ${totals.runs} Läufe · +${totals.created} neu · ${statusBadge}`;
+  const totalPart = latestActiveTotal != null ? ` · ${latestActiveTotal} aktiv` : '';
+  const subject = `[WCS Wochenbericht ${dateLabel}] ${totals.runs} Läufe · +${totals.created} neu${totalPart} · ${statusBadge}`;
 
   const lines = [
-    `WCS Hannover & Sugar Push – Wöchentlicher Automation-Digest (${dateLabel})`,
-    `Zeitraum: letzte ${DAYS} Tage`,
+    `WCS Hannover & Sugar Push – Wöchentlicher Gesamtbericht (${dateLabel})`,
+    `Zeitraum Automation-Läufe: letzte ${DAYS} Tage`,
     '',
-    'ÜBERSICHT',
+    '════════════════════════════════════════════════════════════════════════',
+    '1. AUTOMATION-LÄUFE (LETZTE 7 TAGE)',
+    '════════════════════════════════════════════════════════════════════════',
     `• Läufe gesamt: ${totals.runs} (${totals.ok} ok, ${totals.noChanges} ohne Änderungen, ${totals.errors} Fehler)`,
     `• Änderungen gesamt: ${formatTotals(totals)}`,
   ];
@@ -182,7 +244,12 @@ function buildDigestMail(runs, now = new Date()) {
 
   lines.push(
     '',
-    'Hinweis: Einzel-E-Mails nach jedem Sync-Lauf sind seit 24.12.2026 abgeschaltet; Sofort-Mails kommen nur noch bei Sync-Fehlern.',
+    '════════════════════════════════════════════════════════════════════════',
+    '2. DATENSTATISTIK & SEEDING-REPORT',
+    '════════════════════════════════════════════════════════════════════════',
+    statsSection.details,
+    '',
+    'Hinweis: Einzel-E-Mails nach jedem Sync-Lauf sowie der separate Montags-Statistik-Report sind abgeschaltet; Sofort-Mails kommen nur noch bei Sync-Fehlern.',
   );
 
   return { subject, text: lines.join('\n') };
@@ -216,10 +283,10 @@ async function fetchRuns() {
 
 async function main() {
   const { dryRun } = parseArgs(process.argv.slice(2));
-  const runs = await fetchRuns();
+  const [runs, statsSection] = await Promise.all([fetchRuns(), loadStatsSection()]);
   if (runs === null) return;
 
-  const mail = buildDigestMail(runs);
+  const mail = buildDigestMail(runs, statsSection);
   if (dryRun) {
     console.log(`SUBJECT: ${mail.subject}\n`);
     console.log(mail.text);
@@ -228,7 +295,7 @@ async function main() {
 
   const result = await sendReportEmail(mail);
   if (result === 'sent') {
-    console.log(`✓ Wochenbericht gesendet: ${mail.subject}`);
+    console.log(`✓ Kombinierter Wochenbericht gesendet: ${mail.subject}`);
   }
 }
 

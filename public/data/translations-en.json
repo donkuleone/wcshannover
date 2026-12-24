@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-24T03:06:05.863Z",
-  "count": 740,
+  "generatedAt": "2026-12-24T09:21:21.577Z",
+  "count": 744,
   "translations": {
     "at-social-graz-connydado-20270115": {
       "beschreibung": "Open Friday dance night at Tanzschule Conny & Dado in Graz featuring West Coast Swing alongside Ballroom and Salsa. Instructors are available across multiple rooms to answer questions, welcoming beginners and experienced social dancers alike. The dance school on Körösistraße is located north of the city center and reachable via public transit.",
@@ -2612,11 +2612,23 @@
       "beschreibung": "Weekly Monday social dancing for West Coast Swing and Country Swing in Reykjavík, organized by university dance club Háskóladansinn in cooperation with Iceland West Coast Swing (during semester terms). International guests and non-members are welcome drop-in for 1,500 ISK without a dance partner. Public transit: central downtown directly at the Lækjartorg bus hub.",
       "preis": "1,500 ISK drop-in (semester pass 13,000 ISK / incl. with membership)"
     },
+    "it-social-mailand-wcs-milan-20270109": {
+      "beschreibung": "Open West Coast Swing social night by the Milan community at Scuola Yamambò featuring curated music and a relaxed atmosphere. Preceded by an open-level workshop with Tommaso and Juliane (8:00 PM–9:00 PM) as well as a free \"Primi Passi\" beginner taster (9:00 PM–9:30 PM). Direct public transit connection via the Bisceglie metro station on the red line M1.",
+      "preis": "See organizer website (Primi Passi taster is free)"
+    },
+    "it-social-malo-westie-reunion-night-20270515": {
+      "beschreibung": "Open West Coast Swing party hosted by Dance Vibe Studio in Malo (province of Vicenza) as part of the spring bootcamp, explicitly open to attendees with a separate Party Pass without workshop participation. Starting at 9:30 PM, DJ Denis Testolin plays late into the night for the Italian WCS community. The studio is located at Via Evangelista Torricelli 32, not far from the historic center of Vicenza.",
+      "preis": "€10 (Early Bird Solo Party until 31.12.2026)"
+    },
     "it-social-padua-dancevibe-donnerstag": {
       "beschreibung": "Weekly open West Coast Swing social evening every Thursday from 22:00 to 24:00 at Radio City Music Hall in Padua, right after the evening classes by Dance Vibe Studio. Open to all levels, no partner required. Public transit: Sorio 34 bus stop about a 2-minute walk away, with the Cavalletto tram stop also nearby."
     },
     "it-social-turin-aperiwest-20261226": {
       "beschreibung": "Monthly free social afternoon by Turin Cats APS at Mercato Centrale Torino featuring a dedicated 100% WCS floor at the Cocktail Bar. Starts at 16:30 with an open beginner taster class, followed by social dancing until 20:30; additional 2027 dates on 31.01., 28.02., 21.03., 18.04., and 30.05. Public transit: lines 3, 4, 11, 16, 18, and 27 to Porta Palazzo.",
+      "preis": "Free"
+    },
+    "it-social-turin-aperiwest-20270131": {
+      "beschreibung": "Monthly free social afternoon organized by Turin Cats APS at Mercato Centrale Torino, featuring a dedicated 100% WCS floor in the cocktail bar. Starts at 4:30 PM with an open beginner taster (no partner required), followed by social dancing until 8:30 PM. Further dates follow on Feb 28, Mar 21, Apr 18, and May 30. Public transit: lines 3, 4, 11, 16, 18, and 27 to Porta Palazzo.",
       "preis": "Free"
     },
     "it-social-turin-turincats-mittwoch": {
@@ -3089,6 +3101,10 @@
     "si-social-ljubljana-vijavaja-party-20261226": {
       "beschreibung": "Monthly West Coast Swing party at Gibalni inštitut Vija Vaja in Ljubljana directly following the themed workshop with Matjaž Brinovec. Running until 01:00, this open dance night welcomes the local scene and guests for relaxed social dancing; admission is included for workshop participants, and all upcoming dates are listed on wcs.si.",
       "preis": "5 € (free for workshop participants)"
+    },
+    "si-social-ljubljana-vybes-party-20270116": {
+      "beschreibung": "Monthly afternoon WCS party at VYBES Studio in Ljubljana with three hours of social dancing following the themed workshop by Jure and Katarina. The open dance afternoon at Ob železnici 22 is aimed at all levels for a voluntary contribution of €5; all future dates are continuously published in the calendar on wcs.si.",
+      "preis": "€5 (voluntary contribution)"
     },
     "si-social-ljubljana-vybes-practice": {
       "beschreibung": "Weekly open West Coast Swing group practice on Thursday afternoons at VYBES Studio in Ljubljana for all levels. Ideal for refining technique, musicality, and social dancing routine; flexible drop-in or 3-month package available. Current dates are regularly updated in the wcs.si community calendar.",

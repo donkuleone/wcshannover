@@ -110,8 +110,8 @@ Historisch war `wcs-hannover.de` das einzige Portal. In der Spalte `regionLabel`
   * Alle **809 / 809 Zeilen** in Live-D1 (inkl. archiviert/Entwurf) via `PUT /api/admin/events` auf reines `region_label` bereinigt (**0 Fehler**, **0 fehlende `countryCode`**, **0 aktive Events ohne Koordinaten**).
   * Verifikation nach dem Lauf: `dirtyRegionLabel: 0`, `activeWithoutCoords: 0`.
   * Export angestoßen: `sync-events.yml` ([Run 51622216586](https://github.com/donkuleone/wcshannover/actions/runs/51622216586)).
-* **Nebenfund (Datenqualität, separates Mini-Fix):**
-  * Die 4 Einträge `lu-social-luxemburg-wcslux-practice-*` (`Youth Hostel Luxembourg City`) tragen aktuell falsche Nominatim-Koordinaten (`48.794615, 8.486307`, Raum Karlsruhe/Bad Herrenalb statt Luxemburg-Stadt).
+* **Nebenfund (Datenqualität, *behoben 24.12.2026*):**
+  * Alle 6 fehlgeokodierten Luxemburg-Einträge wurden exakt auf ihre Hausadressen korrigiert: 4× `lu-social-luxemburg-wcslux-practice-2027*` (`Youth Hostel Luxembourg City` → `49.613009, 6.137933`, `397 km`), `lu-pro-luxemburg-laszlo-judith-feb27` und das archivierte `lu-social-luxemburg-wcslux-practice-20261221` (`Centre Culturel Altrimenti` → `49.607792, 6.123132`, `398 km`).
 
 ### Phase 3: Legacy-Fallback-Code aufräumen & `distance_km`-Entkopplung
 * **3a – Regex-Fallbacks aus `region_label` entfernen *(umgesetzt 24.12.2026)*:**

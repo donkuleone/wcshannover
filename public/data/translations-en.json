@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-24T11:32:01.556Z",
-  "count": 758,
+  "generatedAt": "2026-12-24T11:32:57.509Z",
+  "count": 761,
   "translations": {
     "at-social-graz-connydado-20270115": {
       "beschreibung": "Open Friday dance night at Tanzschule Conny & Dado in Graz featuring West Coast Swing alongside Ballroom and Salsa. Instructors are available across multiple rooms to answer questions, welcoming beginners and experienced social dancers alike. The dance school on Körösistraße is located north of the city center and reachable via public transit.",
@@ -2478,6 +2478,15 @@
     "fr-social-toulouse-encas-20270102": {
       "beschreibung": "Monthly 100% West Coast Swing format by Encas-Danses Studio (organizer of West Duck Swing) at L'Annexe in the Purpan district featuring an intensive, workshop, and subsequent WCS party. Advance online registration required; accessible via bus lines 63, 46, and L2 (Flambère) plus 250 parking spaces."
     },
+    "gb-pro-newchapel-dianeva-teddy-intensive-jul27": {
+      "beschreibung": "Two-day intensive weekend by Jive Addiction with French All-Star couple Dianéva Poirson & Teddy Sanchez (top 5 Showcase finalists at The Open 2023–2026, 1st place French Open Showcase 2025, 1st place Strictly Open Budafest 2025). This limited-capacity intensive is aimed at dancers with solid fundamentals, focusing heavily on movement quality, musicality, and connection; Saturday evening features an open freestyle at Rawson Hall in Bolney (£10).\n\nWorkshops run on a wooden floor at the tranquil Herons Bonsai venue in Newchapel (Surrey), south of London. Free parking is available, with tea, coffee, and soft drinks included; the venue is easily accessible from London Gatwick Airport (LGW) by rental car or train. Advance booking is required (couples prioritized to maintain balanced roles).",
+      "preis": "£120 per person · Saturday freestyle £10"
+    },
+    "gb-pro-windsor-uk-westie-bootcamp-feb27": {
+      "beschreibung": "Four-day non-WSDC West Coast Swing bootcamp by Jive Addiction featuring over 30 hours of progressive workshops (Newcomer to Advanced) and long social dancing nights—deliberately free of competition pressure. The lineup brings together top international couples from the Champion and All-Star circuits, including Emeline Rochefeuille & Jakub Jakoubek, Maxence Martin & Virginie Grondin, Igor Pitangui & Fernanda Dubiel, Attila Pártos & Caroline Bejstam, and Ekow & Tash Oduro.\n\nThe weekend takes place at the historic 4-star De Vere Beaumont Estate hotel in Old Windsor (3-night stay packages bookable directly through the organizer). Located southwest of London, the venue offers quick access from London Heathrow Airport (LHR), with nearby accommodation alternatives in Windsor and Egham.",
+      "highlight": "Major 4-day bootcamp with over 30 hours of instruction and an international Champion/All-Star lineup—completely competition-free.",
+      "preis": "See organizer website (incl. hotel packages)"
+    },
     "gb-social-basingstoke-sams-20270127": {
       "beschreibung": "Monthly party and freestyle night on the last Wednesday of the month at Sam's West Coast Swing in Basingstoke (Creative Emporium, Festival Place): Open social dancing without classes, welcoming all levels and solo dancers for a suggested donation of £5 at the door.",
       "preis": "£5 (suggested donation)"
@@ -3000,6 +3009,10 @@
     "party-hh-westie-wednesday": {
       "beschreibung": "Monthly practice social on the 1st Wednesday of the month: 18:30–19:30 taster class (no prior experience required), 19:30–22:00 social for all levels. Note: Moving to the auditorium of Ilse-Löwenstein-Schule (Humboldtstraße 89, 22083 Hamburg-Nord) starting Feb 3, 2027. Public transit (current location): U-Bahn U3 (Borgweg / Stadtpark; Stadtpark also U1) as well as bus stop Elbe-Werkstätten Nord (bus 168).",
       "preis": "€5 per person (party and/or taster class)"
+    },
+    "pl-pro-wroclaw-westowy-karnawal-jan27": {
+      "beschreibung": "Annual Polish WCS carnival weekend in Wrocław, organized by Anna & Damian Gruszczyński (West Love Wrocław). Both hosts dance in the WSDC All-Star division and have been shaping the Polish scene since 2015 with workshops, social events, and a clear focus on timing, musicality, and relaxed partner connection. From Friday evening through Sunday evening, intensive class sessions are paired with social dance parties.\n\nThe venue is centrally located at ul. Braniborska 48 west of Wrocław's Old Town, easily accessible by tram from the main train station (Wrocław Główny) and Wrocław Airport. A wide range of affordable hotels and apartments is available around the Old Town and main station.",
+      "preis": "See organizer website"
     },
     "pl-social-breslau-justmove-20261229": {
       "beschreibung": "Open West Coast Swing practice session between the holidays at Just Move in Wrocław with Asia and Olo – ideal for open practice and social dancing without advance registration. MultiSport, FitProfit, and Medicover Sport are also accepted (hourly check-in). Public transit: approx. 1 min walk from the Plac Jana Pawła II stop (Tram 3, 10, 12, 13, 14, 15 and Bus 102, 103, 122, 127).",

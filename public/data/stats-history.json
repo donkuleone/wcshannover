@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-23T19:08:26.346Z",
+  "updatedAt": "2026-12-24T00:29:49.012Z",
   "snapshots": [
     {
       "date": "2026-12-14",
@@ -1419,6 +1419,174 @@
         "HU": [
           11,
           7
+        ],
+        "IE": [
+          1,
+          1
+        ],
+        "IS": [
+          1,
+          1
+        ],
+        "IT": [
+          6,
+          3
+        ],
+        "KR": [
+          1,
+          0
+        ],
+        "LU": [
+          6,
+          6
+        ],
+        "MY": [
+          1,
+          0
+        ],
+        "NL": [
+          25,
+          23
+        ],
+        "NO": [
+          16,
+          12
+        ],
+        "NZ": [
+          1,
+          0
+        ],
+        "PL": [
+          14,
+          10
+        ],
+        "PT": [
+          5,
+          4
+        ],
+        "RO": [
+          2,
+          2
+        ],
+        "RU": [
+          3,
+          0
+        ],
+        "SE": [
+          27,
+          20
+        ],
+        "SG": [
+          2,
+          0
+        ],
+        "SI": [
+          4,
+          3
+        ],
+        "US": [
+          68,
+          0
+        ]
+      }
+    },
+    {
+      "date": "2026-12-24",
+      "totals": {
+        "total": 737,
+        "socials": 425,
+        "openWorkshopParties": 11,
+        "socialsTotal": 436,
+        "kurse": 103,
+        "workshops": 26,
+        "festivals": 16,
+        "sonstiges": 2,
+        "proEvents": 34,
+        "wsdcEvents": 165,
+        "recurring": 176
+      },
+      "scopes": {
+        "regionalHannover": 155,
+        "overregionalDe": 124,
+        "dach": 387,
+        "europe": 648,
+        "globalNonEurope": 89
+      },
+      "coverage": {
+        "countries": 32,
+        "cities": 242,
+        "euWithSocials": 23,
+        "euNoSocials": 0,
+        "euLowSocials": 4,
+        "euMissing": 6
+      },
+      "quality": {
+        "missingCoords": 1,
+        "cityFallbackCoords": 158,
+        "missingDescription": 0,
+        "missingLinks": 0,
+        "manualStatus": 2
+      },
+      "byCountry": {
+        "AT": [
+          16,
+          13
+        ],
+        "AU": [
+          4,
+          0
+        ],
+        "BE": [
+          20,
+          18
+        ],
+        "BG": [
+          3,
+          2
+        ],
+        "BR": [
+          1,
+          0
+        ],
+        "CA": [
+          8,
+          0
+        ],
+        "CH": [
+          76,
+          75
+        ],
+        "CZ": [
+          6,
+          4
+        ],
+        "DE": [
+          295,
+          142
+        ],
+        "DK": [
+          3,
+          3
+        ],
+        "ES": [
+          15,
+          13
+        ],
+        "FI": [
+          15,
+          12
+        ],
+        "FR": [
+          40,
+          28
+        ],
+        "GB": [
+          42,
+          35
+        ],
+        "HU": [
+          10,
+          6
         ],
         "IE": [
           1,

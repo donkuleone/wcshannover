@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-23T05:19:57.882Z",
-  "count": 740,
+  "generatedAt": "2026-12-24T00:29:47.310Z",
+  "count": 737,
   "translations": {
     "at-social-graz-connydado-20270115": {
       "beschreibung": "Open Friday dance night at Tanzschule Conny & Dado in Graz featuring West Coast Swing alongside Ballroom and Salsa. Instructors are available across multiple rooms to answer questions, welcoming beginners and experienced social dancers alike. The dance school on Körösistraße is located north of the city center and reachable via public transit.",
@@ -204,10 +204,6 @@
     "ch-social-luzern-triplestep-neujahr-20270102": {
       "beschreibung": "Traditional swing dance start to the new year with Triplestep at Sousol in Lucerne without registration – solo or as a couple. Before the open social starting at 8:30 PM, there is a West Coast Swing taster class with Lukas & Barbara (6:45 PM–7:30 PM), which is included in the admission. Sousol on Baselstrasse is just a few minutes away by bus or on foot from Lucerne train station.",
       "preis": "CHF 10"
-    },
-    "ch-social-rapperswil-xmas-20261223": {
-      "beschreibung": "Festive Christmas edition of the regional West Coast Swing party at Dancelounge in Rapperswil-Jona on Lake Zurich. Just before the holidays, this open social dance brings together dancers from the greater Zurich area and Eastern Switzerland—no fixed dance partner required. Easily accessible by S-Bahn from Zurich HB via Rapperswil or Jona station.",
-      "preis": "CHF 20 (incl. mineral water & snacks)"
     },
     "ch-social-renens-dansepassion-20270130": {
       "beschreibung": "100% West Coast Swing party night at Académie Danse Passion near Lausanne for all dance levels. The CHF 10 admission includes the first drink; dancing starts at 21:00 in a welcoming Western Swiss atmosphere. Directly accessible from Lausanne-Flon via bus line 18 to the Baumettes stop.",
@@ -2434,10 +2430,6 @@
     "fr-social-toulouse-encas-20270102": {
       "beschreibung": "Monthly 100% West Coast Swing format by Encas-Danses Studio (organizer of West Duck Swing) at L'Annexe in the Purpan district featuring an intensive, workshop, and subsequent WCS party. Advance online registration required; accessible via bus lines 63, 46, and L2 (Flambère) plus 250 parking spaces."
     },
-    "gb-social-basingstoke-sams-20261223": {
-      "beschreibung": "Christmas freestyle by Sam's West Coast Swing at the Festival Place shopping centre in Basingstoke: Two and a half hours of relaxed social dancing without classes in a warm community atmosphere. No partner or advance booking required – suggested voluntary contribution of £5 at the door.",
-      "preis": "£5 (suggested donation)"
-    },
     "gb-social-basingstoke-sams-20270127": {
       "beschreibung": "Monthly party and freestyle night on the last Wednesday of the month at Sam's West Coast Swing in Basingstoke (Creative Emporium, Festival Place): Open social dancing without classes, welcoming all levels and solo dancers for a suggested donation of £5 at the door.",
       "preis": "£5 (suggested donation)"
@@ -2592,10 +2584,6 @@
     },
     "hu-social-budapest-goldance-etele": {
       "beschreibung": "Regular West Coast Swing party night hosted by Budapest dance school Goldance every first and third Friday of the month in the modern dance hall on Etele út. Dancers of all levels and out-of-town guests gather on the spacious parquet floor for versatile WCS music until 2:00 AM. Easily accessible via Tram 1 (Bártfai utca / Etele út) and Metro M4 (Bikás park).",
-      "preis": "See organizer website"
-    },
-    "hu-social-budapest-midibuli-20261223": {
-      "beschreibung": "Pre-Christmas West Coast Swing social party right in the heart of downtown Budapest at the popular Hölgyválasz Stúdió. The relaxed Wednesday evening MIDIbuli format offers three hours of open social dancing for all levels and Vienna/Budapest travelers in a central location. Excellent public transport connections via Metro M1 (Opera station, approx. 4 min walk) and M2/M3 via Deák Ferenc tér.",
       "preis": "See organizer website"
     },
     "hu-social-budapest-new-year-swing-20261231": {

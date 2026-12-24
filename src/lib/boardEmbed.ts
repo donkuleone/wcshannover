@@ -691,7 +691,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
           var topBadge = document.getElementById('detail-board-badge');
           if (topBadge) {
             topBadge.classList.remove('badge-board-ghost');
-            topBadge.textContent = parts.join(' · ') + ' auf sugarpush.dance ↗';
+            topBadge.textContent = parts.join(' · ') + ' ↗';
             topBadge.hidden = false;
           }
         })

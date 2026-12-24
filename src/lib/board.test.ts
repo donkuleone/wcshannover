@@ -97,8 +97,8 @@ describe('board helpers', () => {
   it('formats count chips and badges cleanly for both brands', () => {
     expect(formatBoardCountChipText({ tickets: 0, pairup: 0 }, 'en')).toBe('');
     expect(formatBoardCountChipText({ tickets: 2, pairup: 3 }, 'en')).toBe('2 Tickets · 3 Pair Up');
-    expect(formatBoardCountChipText({ tickets: 1, pairup: 2 }, 'de', true)).toBe(
-      '1 Ticket · 2 Partner auf sugarpush.dance',
+    expect(formatBoardCountChipText({ tickets: 1, pairup: 2 }, 'de')).toBe(
+      '1 Ticket · 2 Partner',
     );
 
     expect(

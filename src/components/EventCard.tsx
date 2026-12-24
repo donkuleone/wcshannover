@@ -718,7 +718,7 @@ export function EventCard({
           })()}
           {boardCounts && (boardCounts.tickets > 0 || boardCounts.pairup > 0) && (() => {
             const isHannover = ACTIVE_BRAND.id !== 'sugarpush';
-            const chipText = formatBoardCountChipText(boardCounts, locale, isHannover);
+            const chipText = formatBoardCountChipText(boardCounts, locale);
             if (!chipText) return null;
             const href = isHannover
               ? `https://sugarpush.dance${detailPath ? `/de${detailPath}` : '/'}#board`

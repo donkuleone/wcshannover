@@ -356,7 +356,6 @@ export function validateBoardMessage(
 export function formatBoardCountChipText(
   counts: BoardEventCounts,
   locale: BoardLocale,
-  forHannoverBridge = false,
 ): string {
   const parts: string[] = [];
   if (counts.tickets > 0) {
@@ -371,8 +370,7 @@ export function formatBoardCountChipText(
     parts.push(`${counts.pairup} ${label}`);
   }
   if (parts.length === 0) return '';
-  const joined = parts.join(' · ');
-  return forHannoverBridge ? `${joined} auf sugarpush.dance` : joined;
+  return parts.join(' · ');
 }
 
 export function getBoardPostBadgeLabel(

@@ -12,6 +12,12 @@ import { isProEvent } from '../lib/filter.ts';
 import { getCurrentLocale, getLocalizedRoute, t, type Locale } from '../lib/i18n.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
+import {
+  computeCountryEventStats,
+  escapeTooltipHtml,
+  formatCountryEventSummary,
+  type CountryCoverageStats,
+} from '../lib/coverageScope.ts';
 import { classifyTicketStatus } from '../lib/travel.ts';
 import type { WcsEvent } from '../lib/types.ts';
 
@@ -207,22 +213,6 @@ function buildPixelClusters(
   return clusters;
 }
 
-function escapeHtml(str: string): string {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-interface CountryCoverageStats {
-  wsdc: number;
-  pro: number;
-  social: number;
-  workshop: number;
-}
-
 function getCoverageStyle(stats: CountryCoverageStats | undefined): L.PathOptions {
   if (!stats) {
     return { stroke: false, fillOpacity: 0, interactive: false };
@@ -272,14 +262,6 @@ function getCoverageStyle(stats: CountryCoverageStats | undefined): L.PathOption
   };
 }
 
-function formatCoverageTooltip(name: string, stats: CountryCoverageStats): string {
-  const parts: string[] = [];
-  if (stats.wsdc > 0) parts.push(`${stats.wsdc} WSDC`);
-  if (stats.pro > 0) parts.push(`${stats.pro} Pro`);
-  if (stats.social > 0) parts.push(`${stats.social} Socials`);
-  if (stats.workshop > 0) parts.push(`${stats.workshop} Workshops`);
-  return `<strong>${escapeHtml(name)}</strong><br/><span>${escapeHtml(parts.join(' · '))}</span>`;
-}
 
 export function WorldMapPage() {
   const locale = getCurrentLocale();
@@ -426,20 +408,10 @@ export function WorldMapPage() {
     return set.size;
   }, [visibleItems]);
 
-  const coverageByCountry = useMemo(() => {
-    const map = new Map<string, CountryCoverageStats>();
-    for (const item of baseGeoItems) {
-      const code = item.ev.countryCode?.toUpperCase();
-      if (!code) continue;
-      let stats = map.get(code);
-      if (!stats) {
-        stats = { wsdc: 0, pro: 0, social: 0, workshop: 0 };
-        map.set(code, stats);
-      }
-      stats[item.type] += 1;
-    }
-    return map;
-  }, [baseGeoItems]);
+  const coverageByCountry = useMemo(
+    () => computeCountryEventStats(baseGeoItems.map((item) => item.ev)),
+    [baseGeoItems],
+  );
 
   // Initialize Leaflet map once
   useEffect(() => {
@@ -527,7 +499,9 @@ export function WorldMapPage() {
         const stats = coverageByCountry.get(iso);
         if (!stats) return;
         const name = (isDe ? props.nameDe : props.nameEn) || iso;
-        featureLayer.bindTooltip(formatCoverageTooltip(name, stats), {
+        featureLayer.bindTooltip(
+          `<strong>${escapeTooltipHtml(name)}</strong><br/><span>${escapeTooltipHtml(formatCountryEventSummary(stats))}</span>`,
+          {
           sticky: true,
           direction: 'top',
           opacity: 0.96,
@@ -577,7 +551,7 @@ export function WorldMapPage() {
           const bg = TYPE_CLUSTER_BG[cluster.dominantType];
           const icon = L.divIcon({
             className: 'wcs-world-cluster-wrapper',
-            html: `<span style="display:flex;align-items:center;justify-content:center;width:${size}px;height:${size}px;border-radius:9999px;background:${bg};color:#ffffff;font-weight:800;font-size:${count >= 30 ? 14 : 12}px;border:3px solid rgba(255,255,255,0.85);box-shadow:0 4px 14px rgba(15,26,32,0.28);cursor:pointer;">${escapeHtml(String(count))}</span>`,
+            html: `<span style="display:flex;align-items:center;justify-content:center;width:${size}px;height:${size}px;border-radius:9999px;background:${bg};color:#ffffff;font-weight:800;font-size:${count >= 30 ? 14 : 12}px;border:3px solid rgba(255,255,255,0.85);box-shadow:0 4px 14px rgba(15,26,32,0.28);cursor:pointer;">${escapeTooltipHtml(String(count))}</span>`,
             iconSize: [size, size],
             iconAnchor: [size / 2, size / 2],
           });

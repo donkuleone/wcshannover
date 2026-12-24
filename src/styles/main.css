@@ -265,7 +265,8 @@ html:not(.dark) #events-map-container .leaflet-control-attribution {
 }
 
 html:not(.dark) #events-map-container .leaflet-tile-pane,
-html:not(.dark) #world-map-container .leaflet-tile-pane {
+html:not(.dark) #world-map-container .leaflet-tile-pane,
+html:not(.dark) #admin-coverage-map-container .leaflet-tile-pane {
   filter: brightness(0.93) contrast(0.96) saturate(0.88);
 }
 
@@ -277,31 +278,36 @@ html:not(.dark) #world-map-container .leaflet-tile-pane {
 }
 
 .dark #events-map-container .leaflet-control-zoom a,
-.dark #world-map-container .leaflet-control-zoom a {
+.dark #world-map-container .leaflet-control-zoom a,
+.dark #admin-coverage-map-container .leaflet-control-zoom a {
   background-color: #161E31;
   color: #e2e8f0;
   border-color: #334155;
 }
 
 .dark #events-map-container .leaflet-control-zoom a:hover,
-.dark #world-map-container .leaflet-control-zoom a:hover {
+.dark #world-map-container .leaflet-control-zoom a:hover,
+.dark #admin-coverage-map-container .leaflet-control-zoom a:hover {
   background-color: #212f50;
   color: #ffffff;
 }
 
 .dark #events-map-container .leaflet-control-attribution,
-.dark #world-map-container .leaflet-control-attribution {
+.dark #world-map-container .leaflet-control-attribution,
+.dark #admin-coverage-map-container .leaflet-control-attribution {
   background: rgba(15, 21, 36, 0.85);
   color: #94a3b8;
 }
 
 .dark #events-map-container .leaflet-control-attribution a,
-.dark #world-map-container .leaflet-control-attribution a {
+.dark #world-map-container .leaflet-control-attribution a,
+.dark #admin-coverage-map-container .leaflet-control-attribution a {
   color: #f472b6;
 }
 
 .dark #events-map-container .leaflet-tile-pane,
-.dark #world-map-container .leaflet-tile-pane {
+.dark #world-map-container .leaflet-tile-pane,
+.dark #admin-coverage-map-container .leaflet-tile-pane {
   filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(90%);
 }
 

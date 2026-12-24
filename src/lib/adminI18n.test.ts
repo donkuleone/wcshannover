@@ -10,6 +10,7 @@ import adminBoardSrc from '../components/AdminBoard.tsx?raw';
 import adminBoardLandingSrc from '../components/AdminBoardLanding.tsx?raw';
 import adminEmbedStatsSrc from '../components/AdminEmbedStats.tsx?raw';
 import adminStatsSrc from '../components/AdminStats.tsx?raw';
+import adminCoverageMapSrc from '../components/AdminCoverageMap.tsx?raw';
 import statsTimelineChartSrc from '../components/StatsTimelineChart.tsx?raw';
 import urlRiskBannerSrc from '../components/UrlRiskBanner.tsx?raw';
 import adminNavSrc from '../components/AdminNav.tsx?raw';
@@ -40,6 +41,7 @@ const ADMIN_SOURCES: Record<string, string> = {
   'AdminBoardLanding.tsx': adminBoardLandingSrc,
   'AdminEmbedStats.tsx': adminEmbedStatsSrc,
   'AdminStats.tsx': adminStatsSrc,
+  'AdminCoverageMap.tsx': adminCoverageMapSrc,
   'StatsTimelineChart.tsx': statsTimelineChartSrc,
   'UrlRiskBanner.tsx': urlRiskBannerSrc,
 };

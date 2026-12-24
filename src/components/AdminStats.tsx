@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { StatsTimelineChart } from './StatsTimelineChart.tsx';
+import { AdminCoverageMap } from './AdminCoverageMap.tsx';
 import { ta } from '../lib/adminI18n.ts';
 import { fetchD1Health, type D1HealthStatus } from '../lib/d1Client.ts';
 import { REGIONAL_RADIUS_KM } from '../lib/filter.ts';
@@ -723,6 +724,9 @@ export function AdminStats() {
 
           {/* 1b. Zeitverlauf */}
           <StatsTimelineChart snapshots={historySnapshots} />
+
+          {/* 1c. Crawler-Abdeckungskarte (Monitoring vs. Funde) */}
+          <AdminCoverageMap events={payload?.events ?? []} />
 
           {/* 2. Kategorie-Verteilung */}
           <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-5 space-y-4">

@@ -811,6 +811,19 @@ export const ADMIN_EN: Record<string, string> = {
   'Manuell gepflegt (Prompt überschreibt nichts)': 'Manually curated (prompt overwrites nothing)',
   'Entfernt (Tombstone, nicht öffentlich)': 'Removed (tombstone, not public)',
   'Speichern': 'Save',
+  'Aktiv überwacht & Events vorhanden': 'Actively monitored & events found',
+  'Aktiv überwacht (aktuell 0 Treffer)': 'Actively monitored (currently 0 results)',
+  'Events vorhanden (ohne aktives Radar)': 'Events found (no active radar)',
+  'Noch nicht überwacht': 'Not yet monitored',
+  '0 Events': '0 events',
+  'Radar:': 'Radar:',
+  'Alle Radare': 'All radars',
+  'Crawler-Abdeckungskarte (Monitoring vs. Funde)': 'Crawler coverage map (monitoring vs. results)',
+  'Zeigt aktiv gecrawlte Länder aus src/lib/coverageScope.ts – inklusive Ländern mit aktuell 0 Treffern.':
+    'Shows actively crawled countries from src/lib/coverageScope.ts – including countries with currently 0 results.',
+  'Überwacht & Events': 'Monitored & events',
+  'Überwacht, 0 Treffer': 'Monitored, 0 results',
+  'Nicht überwacht': 'Not monitored',
 };
 
 /** Zusätzliche (dynamische) Anzeigetexte: Feldbezeichnungen aus `editTokens.ts` und Status-Wörter. */

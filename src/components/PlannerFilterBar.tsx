@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
+import { LOCATION_PIN_INNER_PATH, LOCATION_PIN_OUTER_PATH } from '../lib/brandIcons.ts';
 import { RADIUS_OPTIONS } from '../lib/filter.ts';
 import { calculateHaversineKm } from '../lib/geo.ts';
 import { getCurrentLocale, t, type Locale, type TranslationKey } from '../lib/i18n.ts';
@@ -330,13 +331,24 @@ export function PlannerFilterBar({
                   ? 'Automatically find nearest city (stays local in your browser)'
                   : 'Nächstgelegene Stadt automatisch ermitteln (lokal im Browser)'
               }
-              class={`p-1.5 rounded-lg text-sm leading-none transition-colors cursor-pointer ${
+              class={`inline-flex items-center justify-center p-1.5 rounded-lg leading-none transition-colors cursor-pointer ${
                 locating
                   ? 'animate-pulse opacity-60'
                   : 'hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
               }`}
             >
-              📍
+              <svg
+                class="w-4 h-4 text-wcsPink-600 dark:text-wcsPink-400"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path stroke-linecap="round" stroke-linejoin="round" d={LOCATION_PIN_INNER_PATH} />
+                <path stroke-linecap="round" stroke-linejoin="round" d={LOCATION_PIN_OUTER_PATH} />
+              </svg>
             </button>
             <SearchableCityCombobox
               id="planner-home-city"

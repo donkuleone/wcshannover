@@ -85,6 +85,19 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
 * **Videos für den Sugar Push YouTube-Kanal erstellen (`https://www.youtube.com/@sugarpushdance`) — *Offen (21.12.2026)*:**
   * Kanal **`Sugar Push – West Coast Swing`** (`@sugarpushdance`) ist bereits angelegt und komplett eingerichtet; Assets, EN-Texte, Keywords & Upload-Vorlage liegen unter `docs/assets/youtube-sugarpush/`, Strategie in `docs/video-skripte.md`.
   * Ziel: **3–5 kurze, saubere EN-Videos** erstellen und hochladen (Plattform-Teaser, Karte/Planer, WSDC/Pro-Übersicht, BPM-Counter, ggf. Community Heroes) — danach `https://www.youtube.com/@sugarpushdance` in `sameAs` (`JSON-LD`) ergänzen.
+* **SEO / Google Search Console Check (`sugarpush.dance`) — *Wiedervorlage: 14.01.2027 (aufgenommen 24.12.2026)*:**
+  * **Baseline (24.12.2026, Datenstand Indexierung 21.12. / Leistung 18.–22.12.):**
+    * **Sitemap:** `1.504` erkannte Seiten (ohne Fehler, zuletzt gelesen 23.12.26; Live-Sitemap ~1.650).
+    * **Indexierung:** **641 indexiert** / **566 nicht indexiert** (davon **319** *Alternative Canonical* ≈ 312 gewolltes Split-Indexing `156` regionale Events × DE/EN → `www.wcs-hannover.de`; **173** *Gecrawlt – zurzeit nicht indexiert*, davon 95 Pro-Profile, 58 Events, 13 `/submit/`-Parameter; **50** Weiterleitungen; **12** 404s; **11** `noindex`; **1** anderes 4xx).
+    * **Leistung (erste 4 Tage):** **9 Klicks · 306 Impressionen · Ø-CTR 2,9 % · Ø-Pos ~10** (Mobil 66 % / Pos 8,89; erste Top-10-Rankings u. a. `wsdc events` Pos 6,0, `french open wcs 2027` Pos 5,8, `german open wcs 2027` Pos 6,0, `/pros/joshua-schubert/` Pos 6,4, `/events/muenchen/` Pos 9,4).
+  * **Bereits umgesetzte Fixes (24.12.2026):**
+    * `0e88449`: Einheitliche Filter-Query-Parameter-Reihenfolge & `rel="nofollow"` auf dynamischen Links (`App.tsx`, `EventMap.tsx`, `MonthCalendar.tsx`).
+    * `ef2b949`: `plannerHref` / `sharePathname` in `src/App.tsx` lokalisiert (behebt 404 auf `sugarpush.dance/planer/?saved=mine`), `rel="nofollow"` auf `?saved=mine` & `?mode=change&...` in `eventPageTemplate.ts`, `Disallow: /api/` + `Disallow: /admin/` in beiden `robots.txt`.
+  * **Prüfpunkte für den Check in ~3 Wochen (14.01.2027, zusammen mit dem WCS-Hannover-GSC-Check):**
+    1. Filter **„Alle eingereichten Seiten“** in *Seitenindexierung* sollte freigeschaltet sein → Verhältnis indexiert vs. nicht indexiert neu bewerten.
+    2. Prüfen, ob **`/submit/?mode=change...`**, **`/planer/?saved=mine`**, **`/api/board-action`** und **`/de/karte/?...`** aus den Berichten abgeflossen sind.
+    3. Prüfen, ob die **95 Pro-Profilseiten** (aus `208 Pros × DE/EN = 416 Seiten`) nachgerückt sind – falls viele dauerhaft in *„Gecrawlt – zurzeit nicht indexiert“* bleiben, Bio/Inhalt/interne Verlinkung gezielt stärken.
+    4. **CTR & Snippets:** Bei Top-10-Impressionen mit wenig Klicks (z. B. `wsdc events`, große 2027er WSDC-Events, `/events/muenchen/`) gezielt `title` & `meta description` schärfen.
 
 ## Event-Meldung & Veranstalter-Self-Service
 

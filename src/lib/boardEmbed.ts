@@ -195,10 +195,15 @@ html.dark .board-sticky-nudge {
 .board-sticky-nudge-close:hover { background: rgba(100, 116, 139, 0.14); color: var(--text-strong, var(--text)); }
 @media (min-width: 640px) {
   .board-sticky-nudge {
-    left: auto;
-    right: 20px;
+    left: 50%;
+    right: auto;
     bottom: 20px;
-    max-width: 420px;
+    width: max-content;
+    max-width: min(440px, calc(100vw - 32px));
+    transform: translateX(-50%);
+  }
+  .board-sticky-nudge.is-hidden {
+    transform: translate(-50%, 18px);
   }
 }
 .board-head {

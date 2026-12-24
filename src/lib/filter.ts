@@ -1,5 +1,8 @@
 import { getTodayIso } from './events.ts';
 import {
+  CITY_COORDS,
+  HANNOVER_COORDS,
+  calculateHaversineKm,
   formatCityDisplayName,
   isDachCountryCode,
   isEuropeanCountryCode,
@@ -41,20 +44,16 @@ export function isOverregionalProEvent(
  * Events ohne bekannte Entfernung (distanceKm === null) bleiben sicherheitshalber regional.
  */
 export function isRegionalEvent(
-  ev: Pick<WcsEvent, 'wsdc' | 'distanceKm'> & Partial<Pick<WcsEvent, 'regionLabel' | 'countryCode'>>,
+  ev: Pick<WcsEvent, 'wsdc' | 'distanceKm'> & Partial<Pick<WcsEvent, 'region' | 'regionLabel' | 'countryCode'>>,
 ): boolean {
   if (ev.wsdc) return false;
   if (ev.distanceKm !== null && ev.distanceKm !== undefined) {
     return ev.distanceKm <= REGIONAL_RADIUS_KM;
   }
-  const labelMatch = ev.regionLabel
-    ? String(ev.regionLabel).match(/~?\s*(\d+(?:[.,]\d+)?)\s*km\b/i)
-    : null;
-  if (labelMatch) {
-    const parsedKm = parseFloat(labelMatch[1].replace(/\./g, '').replace(',', '.'));
-    if (!Number.isNaN(parsedKm)) {
-      return Math.round(parsedKm) <= REGIONAL_RADIUS_KM;
-    }
+  const regionKey = normalizeKey(ev.region || '');
+  const cityCoords = regionKey ? CITY_COORDS[regionKey] : undefined;
+  if (cityCoords) {
+    return calculateHaversineKm(HANNOVER_COORDS, cityCoords) <= REGIONAL_RADIUS_KM;
   }
   const cc = String(ev.countryCode || '').trim().toUpperCase();
   if (cc && cc !== 'DE') return false;

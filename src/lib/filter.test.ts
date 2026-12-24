@@ -142,12 +142,21 @@ describe('filterEvents, WSDC & Pro-Event rules', () => {
     expect(isRegionalEvent(SAMPLE_EVENTS[3])).toBe(false);
     // WSDC hat Vorrang vor pro
     expect(isProEvent({ wsdc: true, pro: true })).toBe(false);
-    // Events ohne Koordinaten (distanceKm = null) fallen auf regionLabel-km bzw. countryCode zurück
+    // Events ohne distanceKm fallen auf CITY_COORDS bzw. countryCode zurück (nicht auf regionLabel-km)
     expect(
       isRegionalEvent({
         wsdc: false,
         distanceKm: null,
-        regionLabel: 'Middelrode (NL) · ~305 km',
+        region: 'berlin',
+        regionLabel: 'Berlin',
+        countryCode: 'DE',
+      }),
+    ).toBe(false);
+    expect(
+      isRegionalEvent({
+        wsdc: false,
+        distanceKm: null,
+        regionLabel: 'Joure',
         countryCode: 'NL',
       }),
     ).toBe(false);
@@ -155,16 +164,8 @@ describe('filterEvents, WSDC & Pro-Event rules', () => {
       isRegionalEvent({
         wsdc: false,
         distanceKm: null,
-        regionLabel: 'Joure (NL)',
-        countryCode: 'NL',
-      }),
-    ).toBe(false);
-    // Tausendertrennzeichen im regionLabel (z. B. ~1.130 km) dürfen nicht als 130 km fehlinterpretiert werden
-    expect(
-      isRegionalEvent({
-        wsdc: false,
-        distanceKm: null,
-        regionLabel: 'Bordeaux (FR) · ~1.130 km',
+        region: 'bordeaux',
+        regionLabel: 'Bordeaux',
         countryCode: 'FR',
       }),
     ).toBe(false);
@@ -172,15 +173,8 @@ describe('filterEvents, WSDC & Pro-Event rules', () => {
       isRegionalEvent({
         wsdc: false,
         distanceKm: null,
-        regionLabel: 'Toulouse (FR) · ~1.150 km',
-        countryCode: 'FR',
-      }),
-    ).toBe(false);
-    expect(
-      isRegionalEvent({
-        wsdc: false,
-        distanceKm: null,
-        regionLabel: 'Garbsen · ~15 km',
+        region: 'garbsen',
+        regionLabel: 'Garbsen',
         countryCode: 'DE',
       }),
     ).toBe(true);

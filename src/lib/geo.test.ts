@@ -41,11 +41,15 @@ describe('geo utilities', () => {
     expect(toBerlin).toBeLessThan(270);
   });
 
-  it('extracts distance from label, explicit coords, or CITY_COORDS fallback', () => {
-    expect(extractDistanceKm('hannover', 'Hannover · 0 km')).toBe(0);
-    expect(extractDistanceKm('bielefeld', 'Bielefeld · ~100 km')).toBe(100);
+  it('extracts distance from hannover, explicit coords, or CITY_COORDS fallback (ignoring label km)', () => {
+    expect(extractDistanceKm('hannover', 'Hannover')).toBe(0);
+    // Label-km wird bewusst ignoriert; Berechnung läuft über CITY_COORDS bzw. Koordinaten
+    expect(extractDistanceKm('bielefeld', 'Bielefeld · ~999 km')).toBe(
+      calculateHaversineKm(HANNOVER_COORDS, CITY_COORDS.bielefeld),
+    );
     expect(extractDistanceKm('berlin', 'Berlin')).toBeGreaterThan(200);
     expect(extractDistanceKm('custom', 'Custom', { lat: 52.3759, lng: 9.732 })).toBe(0);
+    expect(extractDistanceKm('unknowncity', 'Unknown · ~123 km')).toBeNull();
   });
 
   it('detects country codes from explicit column, label, venue, and city fallbacks', () => {

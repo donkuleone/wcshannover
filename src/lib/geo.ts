@@ -270,17 +270,11 @@ export function formatCityDisplayName(regionKey: string, regionLabel: string): s
 
 export function extractDistanceKm(
   regionKey: string,
-  regionLabel: string,
+  _regionLabel?: string,
   coords?: GeoCoords | null,
 ): number | null {
   const key = normalizeKey(regionKey);
   if (key === 'hannover') return 0;
-
-  const match = String(regionLabel || '').match(/(\d+(?:[.,]\d+)?)\s*km/i);
-  if (match) {
-    const parsed = parseFloat(match[1].replace(/\./g, '').replace(',', '.'));
-    if (!Number.isNaN(parsed)) return Math.round(parsed);
-  }
 
   if (coords && Number.isFinite(coords.lat) && Number.isFinite(coords.lng)) {
     return calculateHaversineKm(HANNOVER_COORDS, [coords.lat, coords.lng]);

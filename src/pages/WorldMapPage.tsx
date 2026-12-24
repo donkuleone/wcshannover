@@ -111,6 +111,8 @@ function readInitialUrlState(): {
     if (rawTypes) {
       if (rawTypes === 'all') {
         defaults.types = new Set<WorldEventType>(ALL_TYPES);
+      } else if (rawTypes === 'none') {
+        defaults.types = new Set<WorldEventType>();
       } else {
         const parsed = rawTypes
           .split(',')
@@ -366,6 +368,8 @@ export function WorldMapPage() {
       const params = new URLSearchParams();
       if (activeTypes.size === ALL_TYPES.length) {
         params.set('types', 'all');
+      } else if (activeTypes.size === 0) {
+        params.set('types', 'none');
       } else if (!(activeTypes.size === 1 && activeTypes.has('wsdc'))) {
         params.set('types', [...activeTypes].join(','));
       }
@@ -615,8 +619,6 @@ export function WorldMapPage() {
     setActiveTypes((prev) => {
       const next = new Set(prev);
       if (next.has(type)) {
-        // Keep at least one filter active for a clean UX
-        if (next.size === 1) return prev;
         next.delete(type);
       } else {
         next.add(type);

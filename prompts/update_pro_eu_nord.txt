@@ -1,0 +1,31 @@
+# Auftrag: Europa Pro-Events – Cluster EU-Nord (SE, NO, FI, DK, IS)
+
+Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende Pro-Events (`pro = ja`) und bekannte Veranstalter im Cluster `SE, NO, FI, DK, IS` in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren bis alle Seiten geladen sind, oder gezielt mit `?pro=ja&limit=500&offset=0` filtern). Vermeide Duplikate.
+
+## Geografischer Zuständigkeitsbereich (`pro_eu_nord`)
+* **Länder:** Schweden (`SE`), Norwegen (`NO`), Finnland (`FI`), Dänemark (`DK`), Island (`IS`).
+* **Schwerpunkt-Städte / Regionen:** Stockholm, Göteborg, Malmö, Uppsala, Umeå, Oslo, Bergen, Trondheim, Stavanger, Kopenhagen, Aarhus, Odense, Esbjerg, Helsinki, Tampere, Turku, Jyväskylä, Oulu, Reykjavík.
+
+## Fokus & Qualitätsschwelle (Europa – bewusst selektiv!)
+1. **Aufnahme-Kriterium (Non-WSDC Pro-Events, nächste 18–24 Monate):**
+   * Suche gezielt nach **Non-WSDC Weekendern, Festivals, Intensives und größeren Workshop-Specials**, sofern mindestens ein Gast-Trainer / eine Gast-Trainerin nachweislich in der WSDC-Division **`All-Star` oder `Champion`** (oder mindestens zwei Gast-Trainer:innen in **`Advanced+`**) tanzen.
+   * Verifiziere die WSDC-Division konsequent über `https://points.worldsdc.com/` („Find Dancer“) oder eindeutig belegte offizielle Event-/Trainer-Biografien.
+   * **Budget-Cap:** Maximal **10 neue bzw. aktualisierte Events pro Lauf**, damit jeder Lauf fokussiert und sauber verifiziert bleibt.
+2. **Quellen-Prüfung (live vom Server):**
+   * Prüfe bestehende Pro-Events im Cluster auf Termin-/URL-Änderungen oder Absagen (`noinfo`; `status = manuell` niemals anfassen).
+   * Führe 2–4 gezielte Websuchen nach kommenden Non-WSDC WCS-Weekendern/Intensives in `SE, NO, FI, DK, IS` durch (z. B. `West Coast Swing weekender intensive workshop 2027 Stockholm Gothenburg Oslo Bergen Copenhagen Aarhus Helsinki Tampere`). Verifiziere jede Fundstelle live.
+3. **Eintrags-Qualität & Pflichtfelder:**
+   * `kategorie` (`F`): `workshop` bzw. `festival` bei großen mehrtägigen Non-WSDC-Weekendern.
+   * `wsdc` (`P`): **leer** · `pro` (`W`): **`ja`**.
+   * `land` (`S`): ISO-2-Code (`SE`, `NO`, `FI`, `DK`, `IS`) · `regionLabel` (`H`): `Stadt (XX) · ~X.XXX km` (Luftlinie ab Hannover via Haversine).
+   * `id` (`N`): eindeutig & stabil, z. B. `<land>-pro-<stadt>-<kurzname>-<mmmjj>`.
+   * `beschreibung` (`M`): **2-Absatz-Text auf Deutsch (ca. 550–900 Zeichen)** nach `prompts/sheet_rules.md` (Absatz 1: Profil & verifiziertes Trainer-Porträt; Absatz 2: Venue, konkrete Partner-/nahe Hotels ohne Negativ-Floskel „ohne eigenes Eventhotel“, Anreise-/Praxistipps).
+   * Belegte Zusatzspalten `AB–AH` direkt mitbefüllen: `hotel_url` (ohne Tracking-Parameter), `trainer` (Komma-getrennt, Paare mit `&` zusammenlassen), `ticket_status`, `video_url`, `anmeldung_modus`, `location_details`, ggf. `highlight` (nur echte Besonderheit ohne Dopplung zu `M`).
+
+## Bewusst NICHT Teil dieses Laufs
+* Keine **regelmäßigen Wochenkurse**, keine **reinen Lokal-Partys/Socials** (`prompts/update_socials_eu_nord.txt`) und keine **kleinen Abend-/Drop-in-Specials**.
+* Keine **offiziellen WSDC-Events** (`wsdc = ja`) und keine **deutschen Pro-Events** (`prompts/update_wsdc_pro.txt`).
+* Keine anderen Europa-Cluster (`pro_dach_benelux`, `pro_eu_west`, `pro_eu_ost_sued`).
+
+## Abschluss
+Führe alle Änderungen direkt über die D1-Admin-API (`POST`/`PUT https://sugarpush.dance/api/admin/events` mit `Authorization: Bearer $ADMIN_API_TOKEN`) aus, stoße bei ≥ 1 Änderung `gh workflow run sync-events.yml --repo donkuleone/wcshannover` an und führe Lauf-Start und -Abschluss nach `prompts/sheet_rules.md` (§1 Lauf-Protokollierung, §5) mit **`source = pro_eu_nord`** aus (Header `X-Run-Id` bei jedem Schreibzugriff).

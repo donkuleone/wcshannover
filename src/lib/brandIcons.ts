@@ -28,3 +28,7 @@ export const LOCATION_PIN_INNER_PATH = 'M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z';
 export const LOCATION_PIN_OUTER_PATH =
   'M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z';
 
+/** Veranstalter-/Personen-Icon (Users), ersetzt das 👥-Emoji. Farbe via `currentColor` / `text-wcsPink-*`. */
+export const USERS_ICON_PATH =
+  'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z';
+

@@ -1,6 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
-import { LOCATION_PIN_INNER_PATH, LOCATION_PIN_OUTER_PATH } from '../lib/brandIcons.ts';
+import {
+  LOCATION_PIN_INNER_PATH,
+  LOCATION_PIN_OUTER_PATH,
+  USERS_ICON_PATH,
+} from '../lib/brandIcons.ts';
 import { buildGoogleMapsDirectionsUrl, buildGoogleMapsPlaceUrl } from '../lib/calendar.ts';
 import { CATEGORY_COLORS } from '../lib/config.ts';
 import { formatEventDateDisplay, getEventLinks, getRegistrationLinkLabel } from '../lib/events.ts';
@@ -168,6 +172,21 @@ function LocationPinIcon() {
   );
 }
 
+function OrganizerIcon() {
+  return (
+    <svg
+      class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 mt-[0.12em] text-wcsPink-600 dark:text-wcsPink-400"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+    >
+      <path stroke-linecap="round" stroke-linejoin="round" d={USERS_ICON_PATH} />
+    </svg>
+  );
+}
+
 function WhereWho({ ev, stacked = false }: { ev: WcsEvent; stacked?: boolean }) {
   const parts = [ev.ort, ev.veranstalter].filter(Boolean);
   if (stacked) {
@@ -184,7 +203,12 @@ function WhereWho({ ev, stacked = false }: { ev: WcsEvent; stacked?: boolean }) 
         ) : (
           <HighlightGeoActions ev={ev} />
         )}
-        {ev.veranstalter && <p>👥 {ev.veranstalter}</p>}
+        {ev.veranstalter && (
+          <p class="inline-flex items-start gap-1 min-w-0">
+            <OrganizerIcon />
+            <span class="break-words">{ev.veranstalter}</span>
+          </p>
+        )}
       </div>
     );
   }

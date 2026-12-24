@@ -826,7 +826,7 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
                               )}
                               <div class="mt-2.5 flex items-start gap-3">
                                 <span
-                                  class="shrink-0 w-10 h-10 inline-flex items-center justify-center rounded-full"
+                                  class="shrink-0 w-11 h-11 inline-flex items-center justify-center rounded-full [&_svg]:w-full [&_svg]:h-full"
                                   dangerouslySetInnerHTML={{ __html: renderBoardAvatarSvg(post) }}
                                 />
                                 <div class="min-w-0 flex-1">

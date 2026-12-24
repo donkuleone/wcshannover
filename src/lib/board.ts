@@ -14,6 +14,22 @@ import {
   renderMailNoteBox,
   renderMailParagraph,
 } from './mailHtml.ts';
+import {
+  BOARD_AVATAR_MOTIFS,
+  BOARD_AVATAR_MOTIF_COUNT,
+  BOARD_AVATAR_POOLS,
+  BOARD_AVATAR_POOL_SVGS,
+  getBoardAvatarPool,
+} from './boardAvatars.ts';
+
+export {
+  BOARD_AVATAR_MOTIFS,
+  BOARD_AVATAR_MOTIF_COUNT,
+  BOARD_AVATAR_POOLS,
+  BOARD_AVATAR_POOL_SVGS,
+  getBoardAvatarPool,
+};
+export type { BoardAvatarMotif, BoardAvatarPool } from './boardAvatars.ts';
 
 export type BoardType = 'ticket' | 'pairup';
 export type BoardDirection = 'offer' | 'seek';
@@ -1251,33 +1267,25 @@ export function getBoardAvatarBadgeKind(
   return 'registration';
 }
 
-function escapeAvatarText(raw: string): string {
-  return String(raw || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
 const BOARD_AVATAR_PATTERNS: readonly BoardAvatarPattern[] = ['dots', 'waves', 'slot', 'stripes', 'sparks'];
 
 function renderAvatarPatternSvg(pattern: BoardAvatarPattern, accent: string): string {
   switch (pattern) {
     case 'dots':
-      return `<circle cx="9" cy="10" r="2.2" fill="${accent}" opacity="0.28"/><circle cx="31" cy="12" r="1.6" fill="${accent}" opacity="0.24"/><circle cx="11" cy="30" r="1.8" fill="${accent}" opacity="0.24"/><circle cx="29" cy="28" r="2.4" fill="${accent}" opacity="0.22"/>`;
+      return `<circle cx="9" cy="10" r="2.2" fill="${accent}" opacity="0.24"/><circle cx="31" cy="12" r="1.6" fill="${accent}" opacity="0.2"/><circle cx="11" cy="30" r="1.8" fill="${accent}" opacity="0.2"/>`;
     case 'waves':
-      return `<path d="M-2 13Q8 8 18 13T42 13" fill="none" stroke="${accent}" stroke-width="1.6" opacity="0.28"/><path d="M-2 29Q8 24 18 29T42 29" fill="none" stroke="${accent}" stroke-width="1.6" opacity="0.22"/>`;
+      return `<path d="M-2 13Q8 8 18 13T42 13" fill="none" stroke="${accent}" stroke-width="1.5" opacity="0.22"/><path d="M-2 29Q8 24 18 29T42 29" fill="none" stroke="${accent}" stroke-width="1.5" opacity="0.18"/>`;
     case 'slot':
-      return `<line x1="2" y1="30" x2="38" y2="30" stroke="${accent}" stroke-width="1.4" opacity="0.3"/><line x1="8" y1="27.5" x2="8" y2="32.5" stroke="${accent}" stroke-width="1.4" opacity="0.3"/><line x1="32" y1="27.5" x2="32" y2="32.5" stroke="${accent}" stroke-width="1.4" opacity="0.3"/><line x1="2" y1="10" x2="38" y2="10" stroke="${accent}" stroke-width="1.2" opacity="0.18"/>`;
+      return `<line x1="2" y1="30" x2="38" y2="30" stroke="${accent}" stroke-width="1.3" opacity="0.24"/><line x1="2" y1="10" x2="38" y2="10" stroke="${accent}" stroke-width="1.1" opacity="0.16"/>`;
     case 'stripes':
-      return `<path d="M-4 16L16 -4M6 44L44 6M-4 32L32 -4" stroke="${accent}" stroke-width="2" opacity="0.2"/>`;
+      return `<path d="M-4 16L16 -4M6 44L44 6M-4 32L32 -4" stroke="${accent}" stroke-width="1.8" opacity="0.16"/>`;
     case 'sparks':
-      return `<path d="M9 7l1 2.4L12.4 10 10 11 9 13.4 8 11 5.6 10 8 9z" fill="${accent}" opacity="0.34"/><path d="M30 8l.7 1.7 1.7.7-1.7.7-.7 1.7-.7-1.7-1.7-.7 1.7-.7z" fill="${accent}" opacity="0.28"/>`;
+      return `<path d="M9 7l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1z" fill="${accent}" opacity="0.28"/><path d="M30 8l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z" fill="${accent}" opacity="0.22"/>`;
   }
 }
 
 function renderAvatarBadgeSvg(kind: BoardAvatarBadgeKind, bg: string): string {
-  const badgeCircle = `<circle cx="32" cy="32" r="8" fill="#ffffff" stroke="${bg}" stroke-width="1.5"/>`;
+  const badgeCircle = `<circle cx="32" cy="32" r="7.5" fill="#ffffff" stroke="${bg}" stroke-width="1.5"/>`;
   if (kind === 'ticket') {
     return `${badgeCircle}<path d="M27.8 30.2h8.4v1.3a.8.8 0 0 0 0 1.6v1.3h-8.4v-1.3a.8.8 0 0 0 0-1.6z" fill="${bg}"/>`;
   }
@@ -1291,23 +1299,40 @@ function renderAvatarBadgeSvg(kind: BoardAvatarBadgeKind, bg: string): string {
 }
 
 /**
- * Erzeugt einen deterministischen, offline-fähigen Inline-SVG-Avatar (~450 Bytes)
- * mit 2-Buchstaben-Monogramm, dezenter WCS-Musterung und Kontext-Eck-Badge.
+ * Erzeugt einen deterministischen, offline-fähigen Inline-SVG-Avatar mit einem
+ * von 100 kuratierten, thematisch passenden Motiven, dezenter Hintergrund-Musterung
+ * und Kontext-Eck-Badge.
  */
 export function renderBoardAvatarSvg(
-  post: Partial<Pick<BoardPostPublic, 'id' | 'displayName' | 'boardType' | 'pairupPurposes'>>,
+  post: Partial<
+    Pick<
+      BoardPostPublic,
+      'id' | 'displayName' | 'boardType' | 'ticketKind' | 'pairupPurposes' | 'summaryVariant'
+    >
+  >,
 ): string {
   const seed = String(post.id || '').trim() || String(post.displayName || '').trim() || 'board';
   const palette = BOARD_AVATAR_PALETTES[hashBoardSummaryIndex(seed, BOARD_AVATAR_PALETTES.length)];
   const pattern = BOARD_AVATAR_PATTERNS[hashBoardSummaryIndex(`${seed}:pat`, BOARD_AVATAR_PATTERNS.length)];
   const clipId = `ba-${hashBoardSummaryIndex(`${seed}:clip`, 999999)}`;
-  const initials = escapeAvatarText(getBoardAvatarInitials(post.displayName || ''));
+  const poolKey = getBoardAvatarPool({
+    boardType: post.boardType === 'ticket' ? 'ticket' : 'pairup',
+    ticketKind: post.ticketKind,
+    pairupPurposes: post.pairupPurposes,
+  });
+  const pool = BOARD_AVATAR_POOLS[poolKey];
+  const variantSeed =
+    typeof post.summaryVariant === 'number' && Number.isInteger(post.summaryVariant)
+      ? `${seed}:m:${post.summaryVariant}`
+      : `${seed}:m`;
+  const motif = pool[hashBoardSummaryIndex(variantSeed, pool.length)] || pool[0];
+  const motifSvg = motif.svg.replace(/\{\{A\}\}/g, palette.accent);
   const badgeKind = getBoardAvatarBadgeKind({
     boardType: post.boardType === 'ticket' ? 'ticket' : 'pairup',
     pairupPurposes: post.pairupPurposes,
   });
 
-  return `<svg class="board-avatar-svg" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false"><defs><clipPath id="${clipId}"><circle cx="20" cy="20" r="19"/></clipPath></defs><g clip-path="url(#${clipId})"><rect width="40" height="40" fill="${palette.bg}"/>${renderAvatarPatternSvg(pattern, palette.accent)}</g><text x="20" y="21.5" text-anchor="middle" dominant-baseline="central" font-family="Plus Jakarta Sans,Inter,system-ui,sans-serif" font-size="14" font-weight="800" letter-spacing="0.02em" fill="${palette.fg}">${initials}</text>${renderAvatarBadgeSvg(badgeKind, palette.bg)}</svg>`;
+  return `<svg class="board-avatar-svg" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false" data-avatar-motif="${motif.id}"><defs><clipPath id="${clipId}"><circle cx="20" cy="20" r="19"/></clipPath></defs><g clip-path="url(#${clipId})"><rect width="40" height="40" fill="${palette.bg}"/>${renderAvatarPatternSvg(pattern, palette.accent)}<g transform="translate(8.4 7.8) scale(0.95)" fill="none" stroke="${palette.fg}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" color="${palette.fg}">${motifSvg}</g></g>${renderAvatarBadgeSvg(badgeKind, palette.bg)}</svg>`;
 }
 
 export function buildBoardActionUrl(

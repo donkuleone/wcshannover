@@ -61,7 +61,7 @@ Erfahrung aus der echten Nutzung: Wenn Kategorie, Richtung, Ticket-Art und Rolle
     - `pairup`: Level direkt vor der Rolle (`Novice Leader`), Zweck am Satzende (*„… for Strictly.“*, *„… für Anmeldung & Strictly.“*).
     - `ticket`: Rolle direkt im Ticket-Ausdruck (`a Leader ticket`, `1 Leader-Platz eines Couple-Tickets`, `1 Follower Party Pass`).
   - **Read-only-Live-Vorschau + Würfelbutton (`summary_variant`):** Nutzer:innen sollen vor dem Absenden genau sehen, welcher Text veröffentlicht wird – und können bei Bedarf eine andere Formulierung würfeln. `NULL` in D1 fällt deterministisch auf einen FNV-1a-Hash aus `post.id` zurück.
-- **Deterministische Inline-SVG-Avatare:** Rund (`40×40 px`), 2-Buchstaben-Monogramm + 5 dezente WCS-Hintergrundmuster + 6 Farbpaletten + Kontext-Eck-Badge (Ticket, Stern für `Strictly`, Musiknote für `hangout`, Haken für `registration`). 100 % offline, XSS-sicher, ohne DB-Spalte.
+- **Deterministische Inline-SVG-Avatare (100 kuratierte Motive, siehe Abschnitt 6):** Rund (`44×44 px` auf `40×40`-ViewBox), thematisch passendes Duotone-Motiv aus `src/lib/boardAvatars.ts` statt 2-Buchstaben-Monogramm + 5 dezente Hintergrundmuster + 6 Farbpaletten + Kontext-Eck-Badge (Ticket, Stern für `Strictly`, Musiknote für `hangout`, Haken für `registration`). 100 % offline, XSS-sicher, ohne DB-Spalte.
 
 ### 3.3 Datenschutzhinweis ohne Modal-Überladung
 - Statt längerem Fließtext im Erstell-Modal liegt direkt neben `E-Mail (bleibt privat) *` ein dezentes, **klick-/tippbares Info-Icon** in Markenfarbe (`INFO_ICON_SVG`).
@@ -146,3 +146,39 @@ Statt abstrakter Einzel-Filter baut man einen natürlich lesbaren Mini-Filter ü
 ### 5.4 Diskussionsstand (24.12.2026)
 - Alle drei Vorschläge (**A**: Kontext-abhängige 2. Pill-Reihe, **B**: Satz-Filter / Match-Modus, **C**: Schwellenwert-Filter ab ≥ 6 Einträgen) wurden als interaktiver, klickbarer Screen-Mock mit echtem kompatiblem Rollen-Matching (*„Ich tanze Leader / Follower“*), Dark/Light-Toggle und Inline-SVG-Avataren durchgespielt.
 - **Einschätzung (Rolf):** Gute, brauchbare Ansätze dabei – das Gesamtkonzept der Pinnwand ist aktuell schon rund; die finale Entscheidung (welcher Vorschlag bzw. welche Kombination für Landingpage und Event-Detailseite umgesetzt wird) ist bewusst zurückgestellt, bis Bedarf durch steigende Eintragszahlen entsteht.
+
+---
+
+## 6. Pinnwand-Avatare (100 kuratierte Inline-SVG-Motive, 24.12.2026)
+
+### 6.1 Entscheidung & Begründung
+Statt der früheren 2-Buchstaben-Monogramme nutzt die Pinnwand **100 kuratierte, thematisch passende Inline-SVG-Motive** (Option A). Bewusst **keine** Live-Generierung über die Gemini API pro Eintrag:
+- **Kein Freitext:** Öffentliche Einträge bestehen ausschließlich aus strukturierten Feldern + einer der 20 Satzvorlagen (`summary_variant`). Ein Live-LLM-Aufruf pro Eintrag wäre unnötige Latenz und API-Kosten.
+- **Stil-Konsistenz & Lesbarkeit:** Ein einheitliches `24×24`-Icon-Set (feste Strichstärke `1.8`, runde Abschlüsse, Duotone über `palette.accent` + `currentColor`) wirkt wie aus einem Guss und bleibt bei `44×44 px` klar erkennbar.
+- **Sicherheit & Performance:** Keine fremden/ungeprüften LLM-SVGs in `innerHTML` / `dangerouslySetInnerHTML` (0 XSS-Risiko), 0 ms Latenz, 0 API-Kosten, keine D1-Migration. Rohgröße aller 100 Motive: **~19,4 KB** (Gzip/Brotli ca. **3–4 KB**).
+
+### 6.2 Architektur (*Single Source of Truth*)
+- **Motiv-Bibliothek:** `src/lib/boardAvatars.ts` (`BOARD_AVATAR_MOTIFS`, `BOARD_AVATAR_POOLS`, `BOARD_AVATAR_POOL_SVGS`, `getBoardAvatarPool`).
+- **Renderer (synchron über beide Oberflächen):**
+  - Preact-Landingpage (`src/pages/BoardLandingPage.tsx`): `renderBoardAvatarSvg` in `src/lib/board.ts` (`w-11 h-11` / `44×44 px`).
+  - Statische Event-Seiten: `boardAvatarSvg` in `src/lib/boardEmbed.ts` (bettet `BOARD_AVATAR_POOL_SVGS` via `JSON.stringify` ein; `.board-avatar-wrap` / `.board-avatar-svg` auf `2.75rem`).
+- **Deterministische Auswahl:** Pool wird aus `boardType`, `ticketKind` bzw. `pairupPurposes` bestimmt; innerhalb des Pools wird per Hash über `post.id` + `summaryVariant` gewählt. Kombiniert mit **6 Farbpaletten** (`BOARD_AVATAR_PALETTES`), **5 Hintergrundmustern** (`dots`, `waves`, `slot`, `stripes`, `sparks`) und dem **Kontext-Eck-Badge**.
+- **Tests:** `src/lib/board.test.ts` prüft u. a. exakt 100 eindeutige IDs, Pool-Routing, Determinismus, aufgelöste `{{A}}`-Platzhalter und XSS-Freiheit.
+
+### 6.3 Die 7 thematischen Pools (Summe: 100)
+| Pool | Anzahl | Einsatz |
+| :--- | :---: | :--- |
+| `single` | 15 | Einzelticket & Pässe (`single-*`) |
+| `couple_part` | 12 | Halbes Couple-Ticket / „+1“-Suche (`cp-*`) |
+| `couple_both` | 12 | Komplettes Doppelticket (`cb-*`) |
+| `party` | 16 | Party, Social Dancing & Musik (`party-*`) |
+| `strictly` | 15 | Strictly, Competition & Technik (`str-*`) |
+| `hangout` | 15 | Hangout, Community & Anreise (`hang-*`) |
+| `registration` | 15 | Anmeldung, Connect & WCS-Flow (`reg-*`) |
+
+### 6.4 Pflege & späterer Austausch einzelner Motive
+Wenn später Motive durchgegangen oder ersetzt werden sollen:
+1. Gewünschte Motiv-IDs (z. B. `hang-pizza`, `str-bowtie`) oder ganze Pools benennen.
+2. Einträge direkt in `src/lib/boardAvatars.ts` anpassen/ersetzen (einheitliches `24×24`-Raster, `stroke-width="1.8"`, `{{A}}` für `palette.accent`, keine `<script>`/`on*`/`href`-Attribute, IDs eindeutig halten, Gesamtanzahl mit `board.test.ts` abstimmen).
+3. `src/lib/board.ts` und `src/lib/boardEmbed.ts` ziehen Änderungen automatisch ohne weitere Code-Anpassung nach.
+4. Anschließend `npm run test:all` ausführen (und bei Bedarf neue HTML-Vorschau generieren).

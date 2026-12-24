@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   BOARD_ALIAS_ADJECTIVES,
   BOARD_ALIAS_NOUNS,
+  BOARD_AVATAR_MOTIFS,
+  BOARD_AVATAR_MOTIF_COUNT,
+  BOARD_AVATAR_POOLS,
   BOARD_DISPLAY_NAME_MAX_LENGTH,
   BOARD_SUMMARY_TEMPLATES,
   buildBoardActionUrl,
@@ -22,6 +25,7 @@ import {
   generateBoardToken,
   getBoardAvatarBadgeKind,
   getBoardAvatarInitials,
+  getBoardAvatarPool,
   getBoardPostBadgeLabel,
   hashBoardToken,
   isBoardPostExpired,
@@ -694,27 +698,52 @@ describe('board helpers', () => {
     expect(getBoardAvatarBadgeKind({ boardType: 'pairup', pairupPurposes: ['hangout'] })).toBe('hangout');
     expect(getBoardAvatarBadgeKind({ boardType: 'pairup', pairupPurposes: ['registration'] })).toBe('registration');
 
+    expect(BOARD_AVATAR_MOTIF_COUNT).toBe(100);
+    expect(BOARD_AVATAR_MOTIFS.length).toBe(100);
+    const motifIds = new Set(BOARD_AVATAR_MOTIFS.map((m) => m.id));
+    expect(motifIds.size).toBe(100);
+    for (const motif of BOARD_AVATAR_MOTIFS) {
+      expect(motif.svg).not.toMatch(/<script|on\w+\s*=|href\s*=/i);
+    }
+
+    expect(getBoardAvatarPool({ boardType: 'ticket', ticketKind: 'single' })).toBe('single');
+    expect(getBoardAvatarPool({ boardType: 'ticket', ticketKind: 'couple_part' })).toBe('couple_part');
+    expect(getBoardAvatarPool({ boardType: 'ticket', ticketKind: 'couple_both' })).toBe('couple_both');
+    expect(getBoardAvatarPool({ boardType: 'ticket', ticketKind: 'party' })).toBe('party');
+    expect(getBoardAvatarPool({ boardType: 'pairup', pairupPurposes: ['strictly'] })).toBe('strictly');
+    expect(getBoardAvatarPool({ boardType: 'pairup', pairupPurposes: ['hangout'] })).toBe('hangout');
+    expect(getBoardAvatarPool({ boardType: 'pairup', pairupPurposes: ['registration'] })).toBe('registration');
+
     const a1 = renderBoardAvatarSvg({
       id: 'bp_avatar_1',
       displayName: 'Playful Coaster',
       boardType: 'pairup',
       pairupPurposes: ['registration', 'strictly'],
+      summaryVariant: 3,
     });
     const a2 = renderBoardAvatarSvg({
       id: 'bp_avatar_1',
       displayName: 'Playful Coaster',
       boardType: 'pairup',
       pairupPurposes: ['registration', 'strictly'],
+      summaryVariant: 3,
     });
     expect(a1).toBe(a2);
     expect(a1).toContain('<svg class="board-avatar-svg"');
-    expect(a1).toContain('>PC</text>');
+    expect(a1).toContain('data-avatar-motif="str-');
+    expect(a1).not.toContain('{{A}}');
+
+    const strictIds = new Set(BOARD_AVATAR_POOLS.strictly.map((m) => m.id));
+    const motifMatch = a1.match(/data-avatar-motif="([^"]+)"/);
+    expect(motifMatch && strictIds.has(motifMatch[1])).toBe(true);
 
     const unsafe = renderBoardAvatarSvg({
       id: 'bp_xss',
       displayName: '<script>alert(1)</script>',
       boardType: 'ticket',
+      ticketKind: 'party',
     });
     expect(unsafe).not.toContain('<script');
+    expect(unsafe).toContain('data-avatar-motif="party-');
   });
 });

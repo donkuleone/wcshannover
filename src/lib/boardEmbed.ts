@@ -12,6 +12,7 @@ import {
   BOARD_ALIAS_ADJECTIVES,
   BOARD_ALIAS_NOUNS,
   BOARD_AVATAR_PALETTES,
+  BOARD_AVATAR_POOL_SVGS,
   BOARD_CURRENCY_OPTIONS,
   BOARD_DISPLAY_NAME_MAX_LENGTH,
   BOARD_PAIRUP_PURPOSE_LABELS,
@@ -425,15 +426,15 @@ html.dark .board-sticky-nudge {
 }
 .board-avatar-wrap {
   flex: 0 0 auto;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2.75rem;
+  height: 2.75rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
 .board-avatar-svg {
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2.75rem;
+  height: 2.75rem;
   display: block;
 }
 .board-entry-actions {
@@ -1111,33 +1112,43 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
       return rendered.slice(-1) === '.' ? (rendered.slice(0, -1) + ' ' + pp + '.') : (rendered + ' ' + pp);
     }
     var AVATAR_PALETTES = ${JSON.stringify(BOARD_AVATAR_PALETTES)};
+    var AVATAR_POOL_SVGS = ${JSON.stringify(BOARD_AVATAR_POOL_SVGS)};
     var AVATAR_PATTERNS = ['dots', 'waves', 'slot', 'stripes', 'sparks'];
-    function avatarInitials(displayName) {
-      var cleaned = String(displayName || '').trim().replace(/[^A-Za-zÀ-ÖØ-öø-ÿ0-9\s-]/g, ' ').replace(/\s+/g, ' ');
-      if (!cleaned) return 'SW';
-      var parts = cleaned.split(/[\s-]+/).filter(Boolean);
-      if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
-      return (parts[0] || cleaned).slice(0, 2).toUpperCase();
+    function avatarPoolKey(p) {
+      if (p.boardType === 'ticket') {
+        if (p.ticketKind === 'couple_part') return 'couple_part';
+        if (p.ticketKind === 'couple_both') return 'couple_both';
+        if (p.ticketKind === 'party') return 'party';
+        return 'single';
+      }
+      var purposes = normalizePurposes(p.pairupPurposes);
+      if (purposes.indexOf('strictly') >= 0) return 'strictly';
+      if (purposes.indexOf('hangout') >= 0) return 'hangout';
+      return 'registration';
     }
     function boardAvatarSvg(p) {
       var seed = String(p.id || '').trim() || String(p.displayName || '').trim() || 'board';
       var pal = AVATAR_PALETTES[hashSummaryIdx(seed, AVATAR_PALETTES.length)];
       var pat = AVATAR_PATTERNS[hashSummaryIdx(seed + ':pat', AVATAR_PATTERNS.length)];
       var clipId = 'ba-' + hashSummaryIdx(seed + ':clip', 999999);
-      var initials = escHtml(avatarInitials(p.displayName || ''));
       var patSvg = '';
-      if (pat === 'dots') patSvg = '<circle cx="9" cy="10" r="2.2" fill="' + pal.accent + '" opacity="0.28"/><circle cx="31" cy="12" r="1.6" fill="' + pal.accent + '" opacity="0.24"/><circle cx="11" cy="30" r="1.8" fill="' + pal.accent + '" opacity="0.24"/><circle cx="29" cy="28" r="2.4" fill="' + pal.accent + '" opacity="0.22"/>';
-      else if (pat === 'waves') patSvg = '<path d="M-2 13Q8 8 18 13T42 13" fill="none" stroke="' + pal.accent + '" stroke-width="1.6" opacity="0.28"/><path d="M-2 29Q8 24 18 29T42 29" fill="none" stroke="' + pal.accent + '" stroke-width="1.6" opacity="0.22"/>';
-      else if (pat === 'slot') patSvg = '<line x1="2" y1="30" x2="38" y2="30" stroke="' + pal.accent + '" stroke-width="1.4" opacity="0.3"/><line x1="8" y1="27.5" x2="8" y2="32.5" stroke="' + pal.accent + '" stroke-width="1.4" opacity="0.3"/><line x1="32" y1="27.5" x2="32" y2="32.5" stroke="' + pal.accent + '" stroke-width="1.4" opacity="0.3"/><line x1="2" y1="10" x2="38" y2="10" stroke="' + pal.accent + '" stroke-width="1.2" opacity="0.18"/>';
-      else if (pat === 'stripes') patSvg = '<path d="M-4 16L16 -4M6 44L44 6M-4 32L32 -4" stroke="' + pal.accent + '" stroke-width="2" opacity="0.2"/>';
-      else patSvg = '<path d="M9 7l1 2.4L12.4 10 10 11 9 13.4 8 11 5.6 10 8 9z" fill="' + pal.accent + '" opacity="0.34"/><path d="M30 8l.7 1.7 1.7.7-1.7.7-.7 1.7-.7-1.7-1.7-.7 1.7-.7z" fill="' + pal.accent + '" opacity="0.28"/>';
+      if (pat === 'dots') patSvg = '<circle cx="9" cy="10" r="2.2" fill="' + pal.accent + '" opacity="0.24"/><circle cx="31" cy="12" r="1.6" fill="' + pal.accent + '" opacity="0.2"/><circle cx="11" cy="30" r="1.8" fill="' + pal.accent + '" opacity="0.2"/>';
+      else if (pat === 'waves') patSvg = '<path d="M-2 13Q8 8 18 13T42 13" fill="none" stroke="' + pal.accent + '" stroke-width="1.5" opacity="0.22"/><path d="M-2 29Q8 24 18 29T42 29" fill="none" stroke="' + pal.accent + '" stroke-width="1.5" opacity="0.18"/>';
+      else if (pat === 'slot') patSvg = '<line x1="2" y1="30" x2="38" y2="30" stroke="' + pal.accent + '" stroke-width="1.3" opacity="0.24"/><line x1="2" y1="10" x2="38" y2="10" stroke="' + pal.accent + '" stroke-width="1.1" opacity="0.16"/>';
+      else if (pat === 'stripes') patSvg = '<path d="M-4 16L16 -4M6 44L44 6M-4 32L32 -4" stroke="' + pal.accent + '" stroke-width="1.8" opacity="0.16"/>';
+      else patSvg = '<path d="M9 7l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1z" fill="' + pal.accent + '" opacity="0.28"/><path d="M30 8l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z" fill="' + pal.accent + '" opacity="0.22"/>';
+      var poolKey = avatarPoolKey(p);
+      var pool = AVATAR_POOL_SVGS[poolKey] || AVATAR_POOL_SVGS.registration;
+      var variantSeed = (typeof p.summaryVariant === 'number' && Math.floor(p.summaryVariant) === p.summaryVariant) ? (seed + ':m:' + p.summaryVariant) : (seed + ':m');
+      var rawMotif = pool[hashSummaryIdx(variantSeed, pool.length)] || pool[0] || '';
+      var motifSvg = String(rawMotif).replace(/\\{\\{A\\}\\}/g, pal.accent);
       var purposes = p.boardType === 'pairup' ? normalizePurposes(p.pairupPurposes) : [];
       var badgeKind = p.boardType === 'ticket' ? 'ticket' : purposes.indexOf('strictly') >= 0 ? 'strictly' : purposes.indexOf('hangout') >= 0 ? 'hangout' : 'registration';
       var badgeIcon = '<path d="M29 32.3l2 2 4.2-4.4" fill="none" stroke="' + pal.bg + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>';
       if (badgeKind === 'ticket') badgeIcon = '<path d="M27.8 30.2h8.4v1.3a.8.8 0 0 0 0 1.6v1.3h-8.4v-1.3a.8.8 0 0 0 0-1.6z" fill="' + pal.bg + '"/>';
       else if (badgeKind === 'strictly') badgeIcon = '<path d="M32 27.6l1.2 2.5 2.7.4-2 1.9.5 2.7-2.4-1.3-2.4 1.3.5-2.7-2-1.9 2.7-.4z" fill="' + pal.bg + '"/>';
       else if (badgeKind === 'hangout') badgeIcon = '<path d="M33.6 28.2v5.1a1.5 1.5 0 1 1-1.1-1.45v-2.8l-2.4.7v4.1a1.5 1.5 0 1 1-1.1-1.45v-3.5l4.6-1.3z" fill="' + pal.bg + '"/>';
-      return '<svg class="board-avatar-svg" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false"><defs><clipPath id="' + clipId + '"><circle cx="20" cy="20" r="19"/></clipPath></defs><g clip-path="url(#' + clipId + ')"><rect width="40" height="40" fill="' + pal.bg + '"/>' + patSvg + '</g><text x="20" y="21.5" text-anchor="middle" dominant-baseline="central" font-family="Plus Jakarta Sans,Inter,system-ui,sans-serif" font-size="14" font-weight="800" letter-spacing="0.02em" fill="' + pal.fg + '">' + initials + '</text><circle cx="32" cy="32" r="8" fill="#ffffff" stroke="' + pal.bg + '" stroke-width="1.5"/>' + badgeIcon + '</svg>';
+      return '<svg class="board-avatar-svg" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false"><defs><clipPath id="' + clipId + '"><circle cx="20" cy="20" r="19"/></clipPath></defs><g clip-path="url(#' + clipId + ')"><rect width="40" height="40" fill="' + pal.bg + '"/>' + patSvg + '<g transform="translate(8.4 7.8) scale(0.95)" fill="none" stroke="' + pal.fg + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" color="' + pal.fg + '">' + motifSvg + '</g></g><circle cx="32" cy="32" r="7.5" fill="#ffffff" stroke="' + pal.bg + '" stroke-width="1.5"/>' + badgeIcon + '</svg>';
     }
     function syncComposerStep() {
       var ready = !!(activeType && activeDirection);

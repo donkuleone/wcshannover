@@ -11,7 +11,9 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende `party`-Eintr�
    * Prüfe bekannte Veranstalter-URLs (Spalten `L`/`Q`) aus bestehenden oder jüngst abgelaufenen `party`-Zeilen in `NL` (max. 15–20 Quellen pro Lauf) **direkt live vom Server** (`curl -sL` oder Live-Browser, niemals nur Such-Cache).
    * Erfasse neue oder geänderte **offene WCS-Socials, Partys, Tanzabende und offene Practice-Abende** (nächste 6 Monate bei Einzelterminen bzw. laufend mit Spalte `V` `wiederholung` bei festen Reihen wie `Freitags`, `Jeden 1. Samstag im Monat`).
 2. **Gezielte Discovery-Suche (Priorität 2, 2–3 Websuchen):**
-   * Suche nach neu angekündigten West-Coast-Swing-Socials/Partys und noch nicht erfassten Veranstaltern in den Niederlanden (z. B. `West Coast Swing social party Amsterdam Utrecht Rotterdam Den Haag Eindhoven Groningen Nijmegen`) und verifiziere jede Fundstelle live vom Server.
+   * **Landessprachliche Suche (Pflicht):** Suche sowohl auf Niederländisch als auch Englisch nach neu angekündigten WCS-Socials/Partys und noch nicht erfassten Veranstaltern in den Niederlanden:
+     * **NL:** `West Coast Swing (dansavond OR oefenavond OR feest OR social OR party OR practice) Amsterdam Utrecht Rotterdam "Den Haag" Eindhoven Groningen Nijmegen`
+     * Verifiziere jede Fundstelle live vom Server.
 3. **Eintrags-Qualität & Bestands-Check (`Events`):**
    * Immer `kategorie = party`, `wsdc` = leer, `pro` = leer, `land` (`S`) = `NL`, `regionLabel` (`H`) = `Stadt (NL) · ~XXX km` (Luftlinie ab Hannover), `id` (`N`) im Format `nl-social-<stadt>-<kurzname>` (bzw. mit `-<jjjjmmtt>` bei Einzeltermin).
    * **Beschreibung (Spalte M) auf Deutsch, direkt ≥ 180 Zeichen** (Richtwert 180–350 Zeichen inkl. verifiziertem ÖPNV-/Anreisehinweis, Lead-First-Prinzip, niemals dünne Einzeiler).

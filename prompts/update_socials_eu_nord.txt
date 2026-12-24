@@ -11,7 +11,11 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende `party`-Eintr�
    * Prüfe bekannte Veranstalter-URLs (Spalten `L`/`Q`) aus bestehenden oder jüngst abgelaufenen `party`-Zeilen im Cluster `EU-Nord` (max. 15–20 Quellen pro Lauf) **direkt live vom Server** (`curl -sL` oder Live-Browser, niemals nur Such-Cache).
    * Erfasse neue oder geänderte **offene WCS-Socials, Partys, Tanzabende und offene Practice-Abende** (nächste 6 Monate bei Einzelterminen bzw. laufend mit Spalte `V` `wiederholung` bei festen Reihen wie `Freitags`, `Jeden 1. Samstag im Monat`).
 2. **Gezielte Discovery-Suche (Priorität 2, 2–3 Websuchen):**
-   * Suche nach neu angekündigten West-Coast-Swing-Socials/Partys und noch nicht erfassten Veranstaltern in Nordeuropa (z. B. `West Coast Swing social dance Stockholm Gothenburg Oslo Bergen Copenhagen Aarhus Helsinki Tampere Turku`) und verifiziere jede Fundstelle live vom Server.
+   * **Landessprachliche Suche (Pflicht — niemals nur auf Englisch suchen!):** Führe je Lauf **pro Sprachraum** mindestens eine eigene Suche mit landesüblichen Begriffen durch:
+     * **SE:** `West Coast Swing (socialdans OR danskväll OR övning OR party) Stockholm Göteborg Malmö Uppsala`
+     * **NO / DK:** `West Coast Swing (sosialdans OR dansekveld OR dansecafé OR træning OR fest) Oslo Bergen Trondheim København Aarhus`
+     * **FI:** `West Coast Swing (tanssit OR bileet OR treenit OR vapaatanssit OR social) Helsinki Tampere Turku Jyväskylä Oulu`
+     * Verifiziere jede Fundstelle live vom Server.
    * **Gezielte lokale Communities & Watchlist (`FI`, `NO`, `DK`):**
      * **FI:** Avec Dance Club Helsinki (`https://avecdanceclub.com/fi/bileet/`), Comets ry Helsinki (`https://comets.fi/en/events/`), Dance Connection Tampere (`https://danceconnectiontre.org/toiminta/`), Ekarolas Tampere (`https://ekarolas.com/kalenteri/`), Turku Swing Society (`https://www.turkuswingsociety.com/tss/tapahtumat/`), Break ry Jyväskylä (`https://www.break.fi/tapahtumat/`), Tanssikoulu Matleena Oulu (`https://www.paritanssikoulu.fi/tapahtumat`).
      * **NO:** ARGO Movement Oslo (`https://www.argomovement.com/en/oslo/`), Kom og Dans Oslo (`https://www.komogdans.no/oslo/dansekvelder-arrangementer/`), Kom og Dans Bergen (`https://www.komogdans.no/vestland/avdelinger/bergen/wcs/`), Os Swingklubb (`https://www.osswingklubb.com/`), Kom og Dans Stavanger (`https://www.komogdans.no/rogaland/west-coast-swing-stavanger/`), Kom og Dans Agder (`https://www.komogdans.no/agder/`), Trondheim Swingklubb (`https://trondheimswingklubb.no/wcs.htm`).

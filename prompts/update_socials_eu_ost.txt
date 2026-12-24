@@ -11,7 +11,12 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende `party`-Eintr�
    * Prüfe bekannte Veranstalter-URLs (Spalten `L`/`Q`) aus bestehenden oder jüngst abgelaufenen `party`-Zeilen im Cluster `EU-Ost` (max. 15–20 Quellen pro Lauf) **direkt live vom Server** (`curl -sL` oder Live-Browser, niemals nur Such-Cache).
    * Erfasse neue oder geänderte **offene WCS-Socials, Partys, Tanzabende und offene Practice-Abende** (nächste 6 Monate bei Einzelterminen bzw. laufend mit Spalte `V` `wiederholung` bei festen Reihen wie `Freitags`, `Jeden 1. Samstag im Monat`).
 2. **Gezielte Discovery-Suche (Priorität 2, 2–3 Websuchen; bei < 10 bestehenden Einträgen im Cluster bis zu 5 Websuchen):**
-   * Suche nach neu angekündigten West-Coast-Swing-Socials/Partys und noch nicht erfassten Veranstaltern in `EU-Ost` (z. B. `West Coast Swing social party Warsaw Krakow Gdansk Wroclaw Prague Brno Budapest Bratislava Tallinn Riga Vilnius`) und verifiziere jede Fundstelle live vom Server.
+   * **Landessprachliche Suche (Pflicht — niemals nur auf Englisch suchen!):** Führe je Lauf **pro Sprachraum** (rotierend bei Bedarf) gezielte Suchen mit landesüblichen Begriffen durch:
+     * **PL:** `West Coast Swing (praktyka OR praktis OR impreza OR potańcówka OR social) Warszawa Kraków Gdańsk Wrocław Poznań`
+     * **CZ / SK:** `West Coast Swing (tančírna OR praktik OR party OR večer OR social) Praha Brno Bratislava`
+     * **HU:** `West Coast Swing (buli OR gyakorlás OR party OR est OR social) Budapest`
+     * **EE / LV / LT:** Kombination aus englischen und lokalen Begriffen (`pidu`, `ballīte`, `vakarėlis`, `social`, `practice`) für Tallinn, Riga, Vilnius.
+     * Verifiziere jede Fundstelle live vom Server.
    * **Gezielte lokale Communities & Watchlist (`CZ`, `PL`, `SK`, Baltikum):**
      * **CZ:** WCS Prague (`https://www.wcsprague.cz/`), Simply the West Prag (`https://www.simplythewest.cz/calendar`), ROZTANC Brno (`https://www.roztanc.cz/spolecne-akce`), Westies of Brno / Stolárna (`https://westcoastswing.webnode.page/party/`).
      * **PL:** Skalski Dance School Krakau (`https://skalskidance.pl/oferta/wprawki-i-imprezy/` & `/grafik/`), Swing Spot Krakau (`https://www.swingspot.pl/grafik`), Warsaw Salsa Club (`https://warsawsalsaclub.pl/grafik/`), Dance Fusion Gdynia/Trójmiasto (`https://www.dancefusion.com.pl/grafik/`), WCS Poznań (`https://west-coast-swing-poznan.pl/grafik/`), WestLove Breslau (`https://www.westlove.pl/`).

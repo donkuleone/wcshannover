@@ -12,7 +12,11 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende `party`-Eintr�
    * Prüfe bekannte Veranstalter-URLs (Spalten `L`/`Q`) aus bestehenden oder jüngst abgelaufenen `party`-Zeilen in `AT`/`CH` (max. 15–20 Quellen pro Lauf) **direkt live vom Server** (`curl -sL` oder Live-Browser, niemals nur Such-Cache).
    * Erfasse neue oder geänderte **offene WCS-Socials, Partys, Tanzabende und offene Practice-Abende** (nächste 6 Monate bei Einzelterminen bzw. laufend mit Spalte `V` `wiederholung` bei festen Reihen wie `Freitags`, `Jeden 1. Samstag im Monat`).
 2. **Gezielte Discovery-Suche (Priorität 2, 2–3 Websuchen):**
-   * Suche nach neu angekündigten West-Coast-Swing-Socials/Partys und noch nicht erfassten Veranstaltern in Österreich & der Schweiz (z. B. `West Coast Swing Social Party Wien Graz Linz Salzburg Innsbruck` und `West Coast Swing Social Party Zürich Basel Bern Genf Lausanne Luzern`) und verifiziere jede Fundstelle live vom Server.
+   * **Landessprachliche Suche (Pflicht):** Führe je Lauf **pro Sprachraum** mindestens eine eigene Suche mit landesüblichen Begriffen durch:
+     * **AT / CH (DE):** `West Coast Swing (Social OR Party OR Tanzabend OR Practice OR Übungsparty) Wien Graz Linz Salzburg Innsbruck Zürich Basel Bern Luzern`
+     * **CH (FR / Romandie):** `West Coast Swing (soirée OR sociale OR pratique) Genève Lausanne Fribourg Neuchâtel`
+     * **CH (IT / Tessin):** `West Coast Swing (serata OR pratica OR festa) Lugano Locarno Bellinzona`
+     * Verifiziere jede Fundstelle live vom Server.
 3. **Eintrags-Qualität & Bestands-Check (`Events`):**
    * Immer `kategorie = party`, `wsdc` = leer, `pro` = leer, `land` (`S`) = `AT` bzw. `CH`, `regionLabel` (`H`) = `Stadt (AT) · ~XXX km` bzw. `Stadt (CH) · ~XXX km` (Luftlinie ab Hannover), `id` (`N`) im Format `at-social-<stadt>-<kurzname>` bzw. `ch-social-<stadt>-<kurzname>` (mit `-<jjjjmmtt>` bei Einzeltermin).
    * Preise in der lokalen Währung angeben (`€` in Österreich, `CHF` in der Schweiz), sofern verifiziert.

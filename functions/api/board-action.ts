@@ -23,7 +23,9 @@ import {
   hashBoardToken,
   isValidBoardToken,
   normalizeBoardLocale,
+  normalizeBoardPairupPurposes,
   parseStoredBoardPrice,
+  serializeBoardPairupPurposes,
   validateBoardMessage,
   validateEditBoardPost,
 } from '../../src/lib/board.ts';
@@ -71,6 +73,7 @@ interface PostRow {
   report_count: number;
   manage_token_hash?: string | null;
   level?: string;
+  pairup_purposes?: string;
   price?: string;
   summary_variant?: number | null;
   created_at?: string;
@@ -110,7 +113,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
       const tokenHash = await hashBoardToken(token);
       const row = await db
         .prepare(
-          `SELECT id, event_id, board_type, direction, ticket_kind, role, level, price, display_name, summary_variant, email, locale, status, report_count, created_at
+          `SELECT id, event_id, board_type, direction, ticket_kind, role, level, pairup_purposes, price, display_name, summary_variant, email, locale, status, report_count, created_at
            FROM board_posts WHERE confirm_token_hash = ? LIMIT 1;`,
         )
         .bind(tokenHash)
@@ -191,6 +194,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
             ticketKind: row.ticket_kind,
             role: row.role,
             level: row.level || '',
+            pairupPurposes: row.board_type === 'pairup' ? normalizeBoardPairupPurposes(row.pairup_purposes) : [],
             price: row.price || '',
             note: '',
             displayName: row.display_name,
@@ -212,7 +216,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
       const tokenHash = await hashBoardToken(token);
       const row = await db
         .prepare(
-          `SELECT id, event_id, board_type, direction, ticket_kind, role, level, price, display_name, summary_variant, locale, status
+          `SELECT id, event_id, board_type, direction, ticket_kind, role, level, pairup_purposes, price, display_name, summary_variant, locale, status
            FROM board_posts WHERE manage_token_hash = ? LIMIT 1;`,
         )
         .bind(tokenHash)
@@ -224,6 +228,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
           ticket_kind: '' | 'single' | 'couple_part' | 'couple_both' | 'party';
           role: '' | 'leader' | 'follower' | 'any';
           level: string;
+          pairup_purposes: string;
           price: string;
           display_name: string;
           summary_variant: number | null;
@@ -246,6 +251,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
             ticketKind: row.ticket_kind,
             role: row.role,
             level: row.level,
+            pairupPurposes: row.board_type === 'pairup' ? normalizeBoardPairupPurposes(row.pairup_purposes) : [],
             price: row.price,
             priceAmount: parsedPrice.amount,
             currency: parsedPrice.currency,
@@ -280,6 +286,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
                ticket_kind = ?,
                role = ?,
                level = ?,
+               pairup_purposes = ?,
                price = ?,
                note = '',
                display_name = ?,
@@ -293,6 +300,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
           data.ticketKind,
           data.role,
           data.level,
+          serializeBoardPairupPurposes(data.pairupPurposes || []),
           data.price,
           data.displayName,
           data.summaryVariant ?? null,

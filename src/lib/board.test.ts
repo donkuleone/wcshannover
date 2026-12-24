@@ -14,6 +14,7 @@ import {
   deriveBoardManageToken,
   extractDefaultBoardPrice,
   formatBoardCountChipText,
+  formatBoardPairupPurposePhrase,
   formatBoardPostAge,
   formatBoardPostSummary,
   generateBoardAlias,
@@ -23,9 +24,11 @@ import {
   hashBoardToken,
   isBoardPostExpired,
   isValidBoardToken,
+  normalizeBoardPairupPurposes,
   normalizeBoardSummaryVariant,
   parseAndFormatBoardPrice,
   parseStoredBoardPrice,
+  serializeBoardPairupPurposes,
   validateBoardDisplayName,
   validateBoardMessage,
   validateEditBoardPost,
@@ -604,5 +607,77 @@ describe('board helpers', () => {
     expect(extractDefaultBoardPrice('Siehe Veranstalterseite')).toBeNull();
     expect(extractDefaultBoardPrice('Spende (Mitglieder frei)')).toBeNull();
     expect(extractDefaultBoardPrice('')).toBeNull();
+  });
+
+  it('normalizes pairup purposes canonically and integrates them naturally into summaries', () => {
+    expect(normalizeBoardPairupPurposes(['hangout', 'strictly', 'hangout', 'invalid'])).toEqual([
+      'strictly',
+      'hangout',
+    ]);
+    expect(normalizeBoardPairupPurposes('strictly, registration')).toEqual([
+      'registration',
+      'strictly',
+    ]);
+    expect(serializeBoardPairupPurposes(['hangout', 'registration'])).toBe('registration,hangout');
+
+    expect(formatBoardPairupPurposePhrase(['registration'], 'de')).toBe('für die Event-Anmeldung');
+    expect(formatBoardPairupPurposePhrase(['strictly'], 'en')).toBe('for Strictly');
+    expect(formatBoardPairupPurposePhrase(['registration', 'strictly'], 'de')).toBe(
+      'für Anmeldung & Strictly',
+    );
+    expect(formatBoardPairupPurposePhrase(['registration', 'strictly', 'hangout'], 'en')).toBe(
+      'for registration, Strictly & hanging out',
+    );
+
+    expect(
+      formatBoardPostSummary(
+        {
+          id: 'bp_purpose_en',
+          displayName: 'Electric Frame',
+          boardType: 'pairup',
+          direction: 'seek',
+          ticketKind: '',
+          role: 'leader',
+          level: 'Novice',
+          pairupPurposes: ['strictly'],
+          price: '',
+          summaryVariant: 9,
+        },
+        'en',
+      ),
+    ).toBe('Electric Frame wants to partner up with a Novice Leader for Strictly.');
+
+    expect(
+      formatBoardPostSummary(
+        {
+          id: 'bp_purpose_de',
+          displayName: 'Smooth Whip',
+          boardType: 'pairup',
+          direction: 'offer',
+          ticketKind: '',
+          role: 'follower',
+          level: 'Novice',
+          pairupPurposes: ['registration', 'strictly'],
+          price: '',
+          summaryVariant: 1,
+        },
+        'de',
+      ),
+    ).toBe('Smooth Whip ist startklar als Novice Follower für Anmeldung & Strictly.');
+
+    const validatedDefault = validateNewBoardPost({
+      eventId: 'evt-1',
+      boardType: 'pairup',
+      direction: 'seek',
+      role: 'leader',
+      level: 'Newcomer',
+      displayName: 'Playful Spark',
+      email: 'spark@example.org',
+      locale: 'de',
+    });
+    expect(validatedDefault.ok).toBe(true);
+    if (validatedDefault.ok) {
+      expect(validatedDefault.data.pairupPurposes).toEqual(['registration']);
+    }
   });
 });

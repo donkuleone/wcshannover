@@ -37,6 +37,69 @@ export const BOARD_TICKET_KIND_OPTIONS = [
   'party',
 ] as const satisfies readonly Exclude<BoardTicketKind, ''>[];
 export const BOARD_ROLE_OPTIONS = ['leader', 'follower', 'any'] as const satisfies readonly Exclude<BoardRole, ''>[];
+export const BOARD_PAIRUP_PURPOSE_OPTIONS = ['registration', 'strictly', 'hangout'] as const;
+export type BoardPairupPurpose = (typeof BOARD_PAIRUP_PURPOSE_OPTIONS)[number];
+
+export const BOARD_PAIRUP_PURPOSE_LABELS: Record<BoardLocale, Record<BoardPairupPurpose, string>> = {
+  de: {
+    registration: 'Anmeldung',
+    strictly: 'Strictly',
+    hangout: 'Social & Anschluss',
+  },
+  en: {
+    registration: 'Registration',
+    strictly: 'Strictly',
+    hangout: 'Social & hangout',
+  },
+};
+
+export const BOARD_PAIRUP_PURPOSE_PHRASES: Record<BoardLocale, Record<string, string>> = {
+  de: {
+    registration: 'für die Event-Anmeldung',
+    strictly: 'für Strictly',
+    hangout: 'zum Social-Tanzen & Abhängen',
+    'registration,strictly': 'für Anmeldung & Strictly',
+    'registration,hangout': 'für Anmeldung & entspanntes Abhängen',
+    'strictly,hangout': 'für Strictly & gemeinsame Social-Runden',
+    'registration,strictly,hangout': 'für Anmeldung, Strictly & gemeinsames Abhängen',
+  },
+  en: {
+    registration: 'to register together',
+    strictly: 'for Strictly',
+    hangout: 'to dance & hang out',
+    'registration,strictly': 'for registration & Strictly',
+    'registration,hangout': 'for registration & hanging out',
+    'strictly,hangout': 'for Strictly & social dancing',
+    'registration,strictly,hangout': 'for registration, Strictly & hanging out',
+  },
+};
+
+export function normalizeBoardPairupPurposes(raw: unknown): BoardPairupPurpose[] {
+  const tokens: string[] = Array.isArray(raw)
+    ? raw.map((item) => String(item || '').trim().toLowerCase())
+    : String(raw || '')
+        .split(',')
+        .map((item) => item.trim().toLowerCase());
+  const set = new Set(tokens);
+  return BOARD_PAIRUP_PURPOSE_OPTIONS.filter((opt) => set.has(opt));
+}
+
+export function serializeBoardPairupPurposes(purposes: readonly BoardPairupPurpose[]): string {
+  return normalizeBoardPairupPurposes(purposes).join(',');
+}
+
+export function formatBoardPairupPurposeLabel(purpose: BoardPairupPurpose, locale: BoardLocale): string {
+  return BOARD_PAIRUP_PURPOSE_LABELS[locale][purpose];
+}
+
+export function formatBoardPairupPurposePhrase(
+  purposes: readonly BoardPairupPurpose[] | undefined,
+  locale: BoardLocale,
+): string {
+  const key = serializeBoardPairupPurposes(purposes || []);
+  return key ? BOARD_PAIRUP_PURPOSE_PHRASES[locale][key] || '' : '';
+}
+
 export const BOARD_CURRENCY_OPTIONS = [
   'EUR',
   'GBP',
@@ -131,6 +194,7 @@ export interface BoardPostPublic {
   ticketKind: BoardTicketKind;
   role: BoardRole;
   level: string;
+  pairupPurposes?: BoardPairupPurpose[];
   price: string;
   note: string;
   displayName: string;
@@ -153,6 +217,7 @@ export interface BoardPostInput {
   ticketKind: BoardTicketKind;
   role: BoardRole;
   level: string;
+  pairupPurposes?: BoardPairupPurpose[];
   price: string;
   note: string;
   displayName: string;
@@ -178,6 +243,7 @@ export const ENSURE_BOARD_POSTS_TABLE_SQL = `CREATE TABLE IF NOT EXISTS board_po
   ticket_kind TEXT NOT NULL DEFAULT '',
   role TEXT NOT NULL DEFAULT '',
   level TEXT NOT NULL DEFAULT '',
+  pairup_purposes TEXT NOT NULL DEFAULT '',
   price TEXT NOT NULL DEFAULT '',
   note TEXT NOT NULL DEFAULT '',
   display_name TEXT NOT NULL,
@@ -496,6 +562,7 @@ export interface BoardPostEditInput {
   ticketKind: BoardTicketKind;
   role: BoardRole;
   level: string;
+  pairupPurposes?: BoardPairupPurpose[];
   price: string;
   displayName: string;
   summaryVariant?: number | null;
@@ -596,6 +663,9 @@ export function validateNewBoardPost(
     };
   }
 
+  const rawPurposes = boardType === 'pairup' ? normalizeBoardPairupPurposes(raw.pairupPurposes) : [];
+  const pairupPurposes: BoardPairupPurpose[] =
+    boardType === 'pairup' ? (rawPurposes.length > 0 ? rawPurposes : ['registration']) : [];
   const summaryVariant = normalizeBoardSummaryVariant(raw.summaryVariant);
 
   return {
@@ -610,6 +680,7 @@ export function validateNewBoardPost(
       ticketKind,
       role,
       level,
+      pairupPurposes,
       price,
       note,
       displayName,
@@ -687,11 +758,14 @@ export function validateEditBoardPost(
   }
   const displayName = parsedName.value;
 
+  const rawPurposes = boardType === 'pairup' ? normalizeBoardPairupPurposes(raw.pairupPurposes) : [];
+  const pairupPurposes: BoardPairupPurpose[] =
+    boardType === 'pairup' ? (rawPurposes.length > 0 ? rawPurposes : ['registration']) : [];
   const summaryVariant = normalizeBoardSummaryVariant(raw.summaryVariant);
 
   return {
     ok: true,
-    data: { boardType, direction, ticketKind, role, level, price, displayName, summaryVariant },
+    data: { boardType, direction, ticketKind, role, level, pairupPurposes, price, displayName, summaryVariant },
   };
 }
 
@@ -1034,7 +1108,7 @@ export function hashBoardSummaryIndex(seed: string, modulo: number): number {
  * (ohne Freitext, 100 % zweisprachig DE/EN, deterministisch über `post.id` gehasht).
  */
 export function formatBoardPostSummary(
-  post: Partial<Pick<BoardPostPublic, 'id' | 'summaryVariant'>> &
+  post: Partial<Pick<BoardPostPublic, 'id' | 'summaryVariant' | 'pairupPurposes'>> &
     Pick<
       BoardPostPublic,
       'displayName' | 'boardType' | 'direction' | 'ticketKind' | 'role' | 'level' | 'price'
@@ -1102,12 +1176,15 @@ export function formatBoardPostSummary(
   }
 
   const roleWithLevel = level ? `${level} ${roleWord}` : roleWord;
-  return template
+  const rendered = template
     .replace(/\{name\}/g, name)
     .replace(/\{noun\}/g, '')
     .replace(/\{role\}/g, roleWithLevel)
     .replace(/\{price\}/g, '')
     .replace(/\{level\}/g, '');
+  const purposePhrase = formatBoardPairupPurposePhrase(post.pairupPurposes, locale);
+  if (!purposePhrase) return rendered;
+  return rendered.endsWith('.') ? `${rendered.slice(0, -1)} ${purposePhrase}.` : `${rendered} ${purposePhrase}`;
 }
 
 export function buildBoardActionUrl(

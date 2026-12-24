@@ -13,6 +13,9 @@ import {
   BOARD_ALIAS_NOUNS,
   BOARD_CURRENCY_OPTIONS,
   BOARD_DISPLAY_NAME_MAX_LENGTH,
+  BOARD_PAIRUP_PURPOSE_LABELS,
+  BOARD_PAIRUP_PURPOSE_OPTIONS,
+  BOARD_PAIRUP_PURPOSE_PHRASES,
   BOARD_ROLE_OPTIONS,
   BOARD_SUMMARY_TEMPLATES,
   BOARD_TICKET_KIND_OPTIONS,
@@ -371,6 +374,42 @@ html.dark .board-sticky-nudge {
   line-height: 1.45;
   color: var(--text);
 }
+.board-purpose-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.board-purpose-chip {
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.board-purpose-chip[aria-pressed="true"] {
+  background: var(--pink, var(--accent, #0d9488));
+  border-color: var(--pink, var(--accent, #0d9488));
+  color: #fff;
+}
+.board-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+.board-badge-purpose {
+  display: inline-block;
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--surface) 80%, var(--border));
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
 .board-entry-actions {
   display: flex;
   flex-wrap: nowrap;
@@ -659,6 +698,12 @@ export function renderBoardSectionHtml(params: {
             ${WSDC_LEVELS.map((l) => `<option value="${l}"${l === 'Newcomer' ? ' selected' : ''}>${l}</option>`).join('')}
           </select>
         </div>
+        <div class="board-field board-span-2" id="bf-purposes-wrap" hidden>
+          <label>${isEn ? 'What for? (multiple possible)' : 'Wofür? (Mehrfachauswahl möglich)'}</label>
+          <div class="board-purpose-group" role="group" aria-label="${isEn ? 'Partner search purpose' : 'Zweck der Partnersuche'}">
+            ${BOARD_PAIRUP_PURPOSE_OPTIONS.map((p) => `<button type="button" class="board-purpose-chip" data-bf-purpose="${p}" aria-pressed="${p === 'registration' ? 'true' : 'false'}">${BOARD_PAIRUP_PURPOSE_LABELS[isEn ? 'en' : 'de'][p]}</button>`).join('')}
+          </div>
+        </div>
         <div class="board-field board-span-2" id="bf-price-wrap">
           <div class="board-grid-2">
             <div class="board-field">
@@ -917,6 +962,46 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
 
     var SUMMARY_TPL = ${JSON.stringify(BOARD_SUMMARY_TEMPLATES[isEn ? 'en' : 'de'])};
     var SUMMARY_COUNT = 20;
+    var PURPOSE_OPTS = ${JSON.stringify(BOARD_PAIRUP_PURPOSE_OPTIONS)};
+    var PURPOSE_LABELS = ${JSON.stringify(BOARD_PAIRUP_PURPOSE_LABELS[isEn ? 'en' : 'de'])};
+    var PURPOSE_PHRASES = ${JSON.stringify(BOARD_PAIRUP_PURPOSE_PHRASES[isEn ? 'en' : 'de'])};
+    var activePurposes = ['registration'];
+    function normalizePurposes(raw) {
+      var arr = Array.isArray(raw) ? raw : String(raw || '').split(',');
+      var set = {};
+      for (var i = 0; i < arr.length; i++) {
+        var v = String(arr[i] || '').trim().toLowerCase();
+        if (v) set[v] = true;
+      }
+      return PURPOSE_OPTS.filter(function (o) { return !!set[o]; });
+    }
+    function purposePhrase(raw) {
+      var norm = normalizePurposes(raw);
+      return norm.length ? (PURPOSE_PHRASES[norm.join(',')] || '') : '';
+    }
+    function syncComposerPurposeChips() {
+      if (!compModal) return;
+      compModal.querySelectorAll('[data-bf-purpose]').forEach(function (btn) {
+        var key = btn.getAttribute('data-bf-purpose');
+        btn.setAttribute('aria-pressed', activePurposes.indexOf(key) >= 0 ? 'true' : 'false');
+      });
+    }
+    if (compModal) {
+      compModal.querySelectorAll('[data-bf-purpose]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var key = btn.getAttribute('data-bf-purpose');
+          var idx = activePurposes.indexOf(key);
+          if (idx >= 0) {
+            if (activePurposes.length <= 1) return;
+            activePurposes = activePurposes.filter(function (x) { return x !== key; });
+          } else {
+            activePurposes = PURPOSE_OPTS.filter(function (o) { return activePurposes.indexOf(o) >= 0 || o === key; });
+          }
+          syncComposerPurposeChips();
+          updateComposerPreview();
+        });
+      });
+    }
     var CURR_SYM = { EUR: '€', GBP: '£', USD: '$', CHF: 'CHF', SEK: 'SEK', NOK: 'NOK', DKK: 'DKK', CZK: 'CZK', HUF: 'Ft', PLN: 'zł' };
     var activeSummaryVariant = Math.floor(Math.random() * SUMMARY_COUNT);
     function hashSummaryIdx(seed, mod) {
@@ -980,12 +1065,15 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
           .replace(/\{level\}/g, '');
       }
       var roleWithLevel = level ? (level + ' ' + roleWord) : roleWord;
-      return tpl
+      var rendered = tpl
         .replace(/\{name\}/g, name)
         .replace(/\{noun\}/g, '')
         .replace(/\{role\}/g, roleWithLevel)
         .replace(/\{price\}/g, '')
         .replace(/\{level\}/g, '');
+      var pp = purposePhrase(p.pairupPurposes);
+      if (!pp) return rendered;
+      return rendered.slice(-1) === '.' ? (rendered.slice(0, -1) + ' ' + pp + '.') : (rendered + ' ' + pp);
     }
     function updateComposerPreview() {
       var prevEl = document.getElementById('bf-summary-preview');
@@ -1004,6 +1092,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         ticketKind: chosenTk,
         role: activeType === 'ticket' && chosenTk === 'couple_both' ? 'any' : ((roleEl && roleEl.value) || 'any'),
         level: activeType === 'pairup' && lvlEl ? lvlEl.value : '',
+        pairupPurposes: activeType === 'pairup' ? activePurposes : [],
         price: activeType === 'ticket' ? formatPreviewPrice(priceEl && priceEl.value, currEl && currEl.value) : '',
         summaryVariant: activeSummaryVariant
       });
@@ -1053,6 +1142,8 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         }
         if (bfPrivacyInfo) bfPrivacyInfo.hidden = true;
         if (bfPrivacyToggle) bfPrivacyToggle.setAttribute('aria-expanded', 'false');
+        activePurposes = ['registration'];
+        syncComposerPurposeChips();
         activeSummaryVariant = pickSummaryVariant();
         updateComposerPreview();
         compModal.hidden = false;
@@ -1145,10 +1236,15 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         var age = formatAge(p.createdAt);
         if (age) metaParts.push(escHtml(age));
         var badgeCls = (p.ticketKind === 'couple_part' || p.ticketKind === 'couple_both') ? 'board-badge board-badge-couple' : 'board-badge';
+        var purposeBadges = p.boardType === 'pairup'
+          ? normalizePurposes(p.pairupPurposes).map(function (k) {
+              return '<span class="board-badge-purpose">' + escHtml(PURPOSE_LABELS[k] || k) + '</span>';
+            }).join('')
+          : '';
         var entryCls = p.id === highlightedPostId ? 'board-entry board-entry-highlight' : 'board-entry';
         return '<div class="' + entryCls + '" data-board-post-id="' + escHtml(p.id) + '">' +
           '<div class="board-entry-body">' +
-          '<span class="' + badgeCls + '">' + escHtml(badgeLabel(p)) + '</span>' +
+          '<div class="board-badge-row"><span class="' + badgeCls + '">' + escHtml(badgeLabel(p)) + '</span>' + purposeBadges + '</div>' +
           '<div class="board-entry-meta">' + metaParts.join(' · ') + '</div>' +
           '<p class="board-entry-note">' + escHtml(postSummary(p)) + '</p>' +
           '</div>' +
@@ -1525,6 +1621,15 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
             '</select></div>' +
             '<div class="board-field" id="bme-lvl-wrap"' + (isTicket ? ' hidden' : '') + '><label for="bme-lvl">' + (isEn ? 'WSDC level (optional)' : 'WSDC-Level (optional)') + '</label>' +
             '<select id="bme-lvl" name="level">' + levelOpts + '</select></div>' +
+            '<div class="board-field board-span-2" id="bme-purposes-wrap"' + (isTicket ? ' hidden' : '') + '>' +
+            '<label>' + (isEn ? 'What for? (multiple possible)' : 'Wofür? (Mehrfachauswahl möglich)') + '</label>' +
+            '<div class="board-purpose-group" role="group" aria-label="' + (isEn ? 'Partner search purpose' : 'Zweck der Partnersuche') + '">' +
+            PURPOSE_OPTS.map(function (pk) {
+              var initNorm = normalizePurposes(post.pairupPurposes);
+              if (!initNorm.length) initNorm = ['registration'];
+              return '<button type="button" class="board-purpose-chip" data-bme-purpose="' + pk + '" aria-pressed="' + (initNorm.indexOf(pk) >= 0 ? 'true' : 'false') + '">' + escHtml(PURPOSE_LABELS[pk] || pk) + '</button>';
+            }).join('') +
+            '</div></div>' +
             '<div class="board-field board-span-2" id="bme-price-wrap"' + (!isTicket ? ' hidden' : '') + '>' +
             '<div class="board-grid-2">' +
             '<div class="board-field"><label for="bme-price">' + (isEn ? 'Price (max. face value) *' : 'Preis (max. Originalpreis) *') + '</label>' +
@@ -1553,6 +1658,8 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
             false
           );
           var ef = document.getElementById('bm-edit-form');
+          var editPurposes = normalizePurposes(post.pairupPurposes);
+          if (!editPurposes.length) editPurposes = ['registration'];
           var editSummaryVariant = (typeof post.summaryVariant === 'number' && Math.floor(post.summaryVariant) === post.summaryVariant && post.summaryVariant >= 0 && post.summaryVariant < SUMMARY_COUNT)
             ? post.summaryVariant
             : hashSummaryIdx(String(post.id || '') || [post.displayName, post.boardType, post.direction, post.ticketKind, post.role, post.level, post.price].join('|'), SUMMARY_COUNT);
@@ -1568,10 +1675,29 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
               ticketKind: curTk,
               role: curType === 'ticket' && curTk === 'couple_both' ? 'any' : ef.role.value,
               level: curType === 'pairup' ? ef.level.value : '',
+              pairupPurposes: curType === 'pairup' ? editPurposes : [],
               price: curType === 'ticket' ? formatPreviewPrice(ef.priceAmount.value, ef.currency.value) : '',
               summaryVariant: editSummaryVariant
             });
           };
+          if (ef) {
+            ef.querySelectorAll('[data-bme-purpose]').forEach(function (btn) {
+              btn.addEventListener('click', function () {
+                var key = btn.getAttribute('data-bme-purpose');
+                var idx = editPurposes.indexOf(key);
+                if (idx >= 0) {
+                  if (editPurposes.length <= 1) return;
+                  editPurposes = editPurposes.filter(function (x) { return x !== key; });
+                } else {
+                  editPurposes = PURPOSE_OPTS.filter(function (o) { return editPurposes.indexOf(o) >= 0 || o === key; });
+                }
+                ef.querySelectorAll('[data-bme-purpose]').forEach(function (b) {
+                  b.setAttribute('aria-pressed', editPurposes.indexOf(b.getAttribute('data-bme-purpose')) >= 0 ? 'true' : 'false');
+                });
+                updateEditPreview();
+              });
+            });
+          }
           var bmeRollBtn = document.getElementById('bme-name-roll');
           if (bmeRollBtn) bmeRollBtn.addEventListener('click', function () {
             var ni = document.getElementById('bme-name');
@@ -1597,6 +1723,8 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
             var bp = document.getElementById('bme-price');
             if (bp) bp.required = !!nowTicket;
             document.getElementById('bme-lvl-wrap').hidden = nowTicket;
+            var ppWrap = document.getElementById('bme-purposes-wrap');
+            if (ppWrap) ppWrap.hidden = nowTicket;
             var rw = document.getElementById('bme-role-wrap');
             if (rw) rw.hidden = !!hideRole;
             updateEditPreview();
@@ -1628,6 +1756,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
                 ticketKind: curTk,
                 role: curType === 'ticket' && curTk === 'couple_both' ? 'any' : ef.role.value,
                 level: curType === 'pairup' ? ef.level.value : '',
+                pairupPurposes: curType === 'pairup' ? editPurposes : [],
                 priceAmount: curType === 'ticket' ? ef.priceAmount.value : '',
                 currency: curType === 'ticket' ? ef.currency.value : 'EUR',
                 displayName: ef.displayName.value,
@@ -1754,6 +1883,8 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         var bfPriceEl = document.getElementById('bf-price');
         if (bfPriceEl) bfPriceEl.required = isTicket;
         document.getElementById('bf-level-wrap').hidden = isTicket;
+        var bfPpWrap = document.getElementById('bf-purposes-wrap');
+        if (bfPpWrap) bfPpWrap.hidden = isTicket;
         syncComposerRoleVisibility();
         updateComposerPreview();
       });
@@ -1811,6 +1942,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         priceAmount: rawPrice,
         currency: activeType === 'ticket' ? (compForm.currency.value || 'EUR') : 'EUR',
         level: activeType === 'pairup' ? compForm.level.value : '',
+        pairupPurposes: activeType === 'pairup' ? activePurposes : [],
         displayName: compForm.displayName.value,
         summaryVariant: activeSummaryVariant,
         email: compForm.email.value,

@@ -14,6 +14,8 @@ import {
   getBoardPostBadgeLabel,
   hashBoardToken,
   isBoardPostExpired,
+  normalizeBoardPairupPurposes,
+  serializeBoardPairupPurposes,
   validateNewBoardPost,
   type BoardEventCounts,
   type BoardPostPublic,
@@ -114,7 +116,7 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
     if (url.searchParams.get('all') === '1') {
       const allResult = await db
         .prepare(
-          `SELECT id, event_id, board_type, direction, ticket_kind, role, level, price, note, display_name, summary_variant, event_end_date, created_at
+          `SELECT id, event_id, board_type, direction, ticket_kind, role, level, pairup_purposes, price, note, display_name, summary_variant, event_end_date, created_at
            FROM board_posts
            WHERE status = 'active' AND (event_end_date = '' OR event_end_date >= ?)
            ORDER BY created_at DESC
@@ -129,6 +131,7 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
           ticket_kind: '' | 'single' | 'couple_part' | 'couple_both' | 'party';
           role: '' | 'leader' | 'follower' | 'any';
           level: string;
+          pairup_purposes: string;
           price: string;
           note: string;
           display_name: string;
@@ -147,6 +150,7 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
           ticketKind: row.ticket_kind,
           role: row.role,
           level: row.level,
+          pairupPurposes: row.board_type === 'pairup' ? normalizeBoardPairupPurposes(row.pairup_purposes) : [],
           price: row.price,
           note: '',
           displayName: row.display_name,
@@ -187,7 +191,7 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
 
     const result = await db
       .prepare(
-        `SELECT id, event_id, board_type, direction, ticket_kind, role, level, price, note, display_name, summary_variant, event_end_date, created_at
+        `SELECT id, event_id, board_type, direction, ticket_kind, role, level, pairup_purposes, price, note, display_name, summary_variant, event_end_date, created_at
          FROM board_posts
          WHERE event_id = ? AND status = 'active' AND (event_end_date = '' OR event_end_date >= ?)
          ORDER BY created_at DESC
@@ -202,6 +206,7 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
         ticket_kind: '' | 'single' | 'couple_part' | 'couple_both' | 'party';
         role: '' | 'leader' | 'follower' | 'any';
         level: string;
+        pairup_purposes: string;
         price: string;
         note: string;
         display_name: string;
@@ -220,6 +225,7 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
         ticketKind: row.ticket_kind,
         role: row.role,
         level: row.level,
+        pairupPurposes: row.board_type === 'pairup' ? normalizeBoardPairupPurposes(row.pairup_purposes) : [],
         price: row.price,
         note: '',
         displayName: row.display_name,
@@ -298,9 +304,9 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
     await db
       .prepare(
         `INSERT INTO board_posts (
-          id, event_id, board_type, direction, ticket_kind, role, level, price, note,
+          id, event_id, board_type, direction, ticket_kind, role, level, pairup_purposes, price, note,
           display_name, summary_variant, email, email_normalized, locale, status, confirm_token_hash, event_end_date
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?);`,
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?);`,
       )
       .bind(
         postId,
@@ -310,6 +316,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         data.ticketKind,
         data.role,
         data.level,
+        serializeBoardPairupPurposes(data.pairupPurposes || []),
         data.price,
         data.note,
         data.displayName,

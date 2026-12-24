@@ -12,6 +12,7 @@ import { Header } from '../components/Header';
 import { SubmitEventModal } from '../components/SubmitEventModal';
 import { trackUmamiEvent } from '../lib/analytics';
 import {
+  formatBoardPairupPurposeLabel,
   formatBoardPostAge,
   formatBoardPostSummary,
   getBoardPostBadgeLabel,
@@ -794,9 +795,20 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
                           return (
                             <li key={post.id} class={card} data-board-entry>
                               <div class="flex items-center justify-between gap-2">
-                                <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-wcsPink-100 text-wcsPink-700 dark:bg-wcsPink-900/50 dark:text-wcsPink-300">
-                                  {getBoardPostBadgeLabel(post as BoardPostPublic, locale)}
-                                </span>
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                  <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-wcsPink-100 text-wcsPink-700 dark:bg-wcsPink-900/50 dark:text-wcsPink-300">
+                                    {getBoardPostBadgeLabel(post as BoardPostPublic, locale)}
+                                  </span>
+                                  {post.boardType === 'pairup' &&
+                                    (post.pairupPurposes || []).map((purpose) => (
+                                      <span
+                                        key={purpose}
+                                        class="inline-block px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-wcsNavy-700 dark:bg-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700"
+                                      >
+                                        {formatBoardPairupPurposeLabel(purpose, locale)}
+                                      </span>
+                                    ))}
+                                </div>
                                 {locLabel && (
                                   <span class="text-xs text-wcsNavy-500 dark:text-slate-400 shrink-0">{locLabel}</span>
                                 )}

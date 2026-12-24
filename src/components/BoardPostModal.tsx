@@ -3,17 +3,20 @@ import { trackUmamiEvent } from '../lib/analytics';
 import {
   BOARD_CURRENCY_OPTIONS,
   BOARD_DISPLAY_NAME_MAX_LENGTH,
+  BOARD_PAIRUP_PURPOSE_OPTIONS,
   BOARD_ROLE_OPTIONS,
   BOARD_SUMMARY_VARIANT_COUNT,
   BOARD_TICKET_KIND_OPTIONS,
   WSDC_LEVELS,
   extractDefaultBoardPrice,
+  formatBoardPairupPurposeLabel,
   formatBoardPostSummary,
   generateBoardAlias,
   parseAndFormatBoardPrice,
   validateBoardDisplayName,
   type BoardCurrency,
   type BoardDirection,
+  type BoardPairupPurpose,
   type BoardRole,
   type BoardTicketKind,
   type BoardType,
@@ -66,6 +69,7 @@ export function BoardPostModal({
   const [ticketKind, setTicketKind] = useState<BoardTicketKind>('couple_part');
   const [role, setRole] = useState<BoardRole>('leader');
   const [level, setLevel] = useState('Newcomer');
+  const [pairupPurposes, setPairupPurposes] = useState<BoardPairupPurpose[]>(['registration']);
   const [price, setPrice] = useState('');
   const [priceAutoFilled, setPriceAutoFilled] = useState(false);
   const [currency, setCurrency] = useState<BoardCurrency>('EUR');
@@ -84,6 +88,7 @@ export function BoardPostModal({
     setBoardType(initialBoardType);
     setDirection(initialBoardType === 'pairup' ? 'seek' : 'offer');
     setLevel('Newcomer');
+    setPairupPurposes(['registration']);
     setPrice('');
     setPriceAutoFilled(false);
     setCurrency('EUR');
@@ -132,6 +137,7 @@ export function BoardPostModal({
 
   const resetForAnother = () => {
     setLevel('Newcomer');
+    setPairupPurposes(['registration']);
     const suggested = selectedEvent ? extractDefaultBoardPrice(selectedEvent.preis) : null;
     setPrice(suggested?.amount || '');
     setCurrency(suggested?.currency || 'EUR');
@@ -140,6 +146,16 @@ export function BoardPostModal({
     setSummaryVariant((prev) => pickRandomSummaryVariant(prev));
     setError('');
     setDoneEvent(null);
+  };
+
+  const togglePairupPurpose = (purpose: BoardPairupPurpose) => {
+    setPairupPurposes((prev) => {
+      if (prev.includes(purpose)) {
+        if (prev.length <= 1) return prev;
+        return prev.filter((item) => item !== purpose);
+      }
+      return BOARD_PAIRUP_PURPOSE_OPTIONS.filter((opt) => prev.includes(opt) || opt === purpose);
+    });
   };
 
   const previewPrice =
@@ -157,6 +173,7 @@ export function BoardPostModal({
       ticketKind: boardType === 'ticket' ? ticketKind : '',
       role: boardType === 'ticket' && ticketKind === 'couple_both' ? 'any' : role,
       level: boardType === 'pairup' ? level.trim() : '',
+      pairupPurposes: boardType === 'pairup' ? pairupPurposes : [],
       price: previewPrice,
       summaryVariant,
     },
@@ -217,6 +234,7 @@ export function BoardPostModal({
           ticketKind: boardType === 'ticket' ? ticketKind : '',
           role: boardType === 'ticket' && ticketKind === 'couple_both' ? 'any' : role,
           level: boardType === 'pairup' ? level.trim() : '',
+          pairupPurposes: boardType === 'pairup' ? pairupPurposes : [],
           priceAmount: boardType === 'ticket' ? cleanPrice : '',
           currency: boardType === 'ticket' ? currency : 'EUR',
           displayName: cleanName,
@@ -511,6 +529,35 @@ export function BoardPostModal({
                 </div>
               )}
             </div>
+
+            {boardType === 'pairup' && (
+              <div>
+                <span class={LABEL_CLASS}>
+                  {isDe ? 'Wofür? (Mehrfachauswahl möglich)' : 'What for? (multiple possible)'}
+                </span>
+                <div class="flex flex-wrap gap-1.5" role="group" aria-label={isDe ? 'Zweck der Partnersuche' : 'Partner search purpose'}>
+                  {BOARD_PAIRUP_PURPOSE_OPTIONS.map((purpose) => {
+                    const active = pairupPurposes.includes(purpose);
+                    return (
+                      <button
+                        key={purpose}
+                        type="button"
+                        data-board-purpose={purpose}
+                        aria-pressed={active}
+                        onClick={() => togglePairupPurpose(purpose)}
+                        class={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                          active
+                            ? 'bg-wcsPink-600 text-white border-wcsPink-600 dark:bg-wcsPink-500 dark:text-wcsNavy-950 dark:border-wcsPink-500'
+                            : 'bg-white dark:bg-wcsNavy-900 text-wcsNavy-700 dark:text-slate-200 border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500'
+                        }`}
+                      >
+                        {formatBoardPairupPurposeLabel(purpose, locale)}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>

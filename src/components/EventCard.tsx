@@ -42,6 +42,7 @@ import { buildEventPermalink, shareEvent } from '../lib/share.ts';
 import { buildProSlug, getProRadarUrl } from '../lib/pros';
 import {
   classifyTicketStatus,
+  isEarlyBirdStatus,
   parseLocationDetails,
   parseTrainerList,
   parseVideoLink,
@@ -681,6 +682,31 @@ export function EventCard({
                   : ticketBadge.tone === 'danger'
                     ? 'bg-red-500/15 text-red-700 dark:bg-red-500/20 dark:text-red-300 border-red-500/30'
                     : 'bg-wcsNavy-100 text-wcsNavy-700 dark:bg-wcsNavy-900 dark:text-slate-300 border-wcsNavy-200 dark:border-slate-700';
+            const earlyBirdHref =
+              isEarlyBirdStatus(event.ticketStatus) && links.anmeldung ? links.anmeldung : null;
+            if (earlyBirdHref) {
+              return (
+                <a
+                  href={earlyBirdHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-event-ticket-status="true"
+                  title={ticketBadge.fullLabel}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    trackUmamiEvent('Event-Link', {
+                      typ: 'anmeldung',
+                      bereich: 'Liste-Early-Bird',
+                      wsdc: wsdcFlag,
+                      pro: proFlag,
+                    });
+                  }}
+                  class={`inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap border hover:opacity-85 transition-opacity ${toneClass}`}
+                >
+                  <span>{ticketBadge.label} ↗</span>
+                </a>
+              );
+            }
             return (
               <span
                 data-event-ticket-status="true"

@@ -14,6 +14,7 @@ import {
 } from '../lib/timeline.ts';
 import {
   classifyTicketStatus,
+  isEarlyBirdStatus,
   parseTrainerList,
   type TicketStatusTone,
 } from '../lib/travel.ts';
@@ -682,15 +683,44 @@ export function YearTimeline({
                                   </span>
                                 )}
 
-                                {ticketBadge && (
-                                  <span
-                                    data-timeline-ticket-status="true"
-                                    class={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap ${getTicketStatusClasses(ticketBadge.tone)}`}
-                                    title={ticketBadge.fullLabel}
-                                  >
-                                    {ticketBadge.label}
-                                  </span>
-                                )}
+                                {ticketBadge && (() => {
+                                  const earlyBirdHref =
+                                    isEarlyBirdStatus(ev.ticketStatus) && links.anmeldung
+                                      ? links.anmeldung
+                                      : null;
+                                  if (earlyBirdHref) {
+                                    return (
+                                      <a
+                                        href={earlyBirdHref}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-timeline-ticket-status="true"
+                                        class={`inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap hover:opacity-85 transition-opacity ${getTicketStatusClasses(ticketBadge.tone)}`}
+                                        title={ticketBadge.fullLabel}
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          trackUmamiEvent('Event-Link', {
+                                            typ: 'anmeldung',
+                                            bereich: 'Timeline-Early-Bird',
+                                            wsdc: wsdcFlag,
+                                            pro: proFlag,
+                                          });
+                                        }}
+                                      >
+                                        <span>{ticketBadge.label} ↗</span>
+                                      </a>
+                                    );
+                                  }
+                                  return (
+                                    <span
+                                      data-timeline-ticket-status="true"
+                                      class={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap ${getTicketStatusClasses(ticketBadge.tone)}`}
+                                      title={ticketBadge.fullLabel}
+                                    >
+                                      {ticketBadge.label}
+                                    </span>
+                                  );
+                                })()}
 
                                 <span
                                   class="inline-flex items-center gap-1 text-xs font-semibold text-wcsNavy-700 dark:text-slate-200"

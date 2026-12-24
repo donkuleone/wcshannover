@@ -7,6 +7,7 @@ import {
   buildBookingComUrl,
   buildGoogleHotelsUrl,
   classifyTicketStatus,
+  isEarlyBirdStatus,
   parseLocationDetails,
   parseTrainerList,
   parseVideoLink,
@@ -240,6 +241,43 @@ describe('travel & enrichment helpers', () => {
     });
     expect(classifyTicketStatus('Verfügbar')).toBeNull();
     expect(classifyTicketStatus('')).toBeNull();
+  });
+
+  it('detects Early Bird statuses regardless of deadline warning tone', () => {
+    expect(isEarlyBirdStatus('Early Bird')).toBe(true);
+    expect(isEarlyBirdStatus('Early Bird bis 20.12.2026')).toBe(true);
+    expect(isEarlyBirdStatus('early-bird')).toBe(false);
+    expect(isEarlyBirdStatus('earlybird')).toBe(true);
+    expect(isEarlyBirdStatus('Ausverkauft')).toBe(false);
+    expect(isEarlyBirdStatus('Warteliste Follower')).toBe(false);
+    expect(isEarlyBirdStatus('')).toBe(false);
+  });
+
+  it('links Early Bird badges to registration page with external arrow on detail pages', () => {
+    const htmlWithReg = renderStaticEventDetailHtml(
+      makeEvent({
+        ticketStatus: 'Early Bird bis 15.02.2099',
+        anmeldung: 'https://example.com/register',
+      }),
+      [],
+      { locale: 'de' },
+    );
+    expect(htmlWithReg).toContain(
+      'href="https://example.com/register" target="_blank" rel="noopener noreferrer" data-event-ticket-status="true"',
+    );
+    expect(htmlWithReg).toContain('↗</a>');
+
+    const htmlWithoutReg = renderStaticEventDetailHtml(
+      makeEvent({
+        ticketStatus: 'Early Bird bis 15.02.2099',
+        anmeldung: '',
+      }),
+      [],
+      { locale: 'de' },
+    );
+    expect(htmlWithoutReg).toContain(
+      '<span class="badge-ticket badge-ticket-positive" data-event-ticket-status="true">',
+    );
   });
 
   it('parses columns AB–AH in parseRowsToEvents', () => {

@@ -29,6 +29,7 @@ import { buildProSlug, getProRadarUrl } from '../lib/pros.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
 import {
   classifyTicketStatus,
+  isEarlyBirdStatus,
   parseTrainerList,
 } from '../lib/travel.ts';
 import type { WcsEvent } from '../lib/types.ts';
@@ -104,14 +105,42 @@ function CategoryBadge({ ev }: { ev: WcsEvent }) {
           {inklPartyLabel}
         </span>
       )}
-      {ticketBadge && (
-        <span
-          data-hero-ticket-status="true"
-          class={`inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap border ${ticketToneClass}`}
-        >
-          {ticketBadge.label}
-        </span>
-      )}
+      {ticketBadge && (() => {
+        const earlyBirdHref = isEarlyBirdStatus(ev.ticketStatus)
+          ? getEventLinks(ev).anmeldung
+          : null;
+        if (earlyBirdHref) {
+          return (
+            <a
+              href={earlyBirdHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-hero-ticket-status="true"
+              title={ticketBadge.fullLabel}
+              onClick={(e) => {
+                e.stopPropagation();
+                trackUmamiEvent('Event-Link', {
+                  typ: 'anmeldung',
+                  bereich: 'Highlights-Early-Bird',
+                  wsdc: ev.wsdc ? 'ja' : 'nein',
+                  pro: pro ? 'ja' : 'nein',
+                });
+              }}
+              class={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap border hover:opacity-85 transition-opacity ${ticketToneClass}`}
+            >
+              <span>{ticketBadge.label} ↗</span>
+            </a>
+          );
+        }
+        return (
+          <span
+            data-hero-ticket-status="true"
+            class={`inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap border ${ticketToneClass}`}
+          >
+            {ticketBadge.label}
+          </span>
+        );
+      })()}
     </span>
   );
 }

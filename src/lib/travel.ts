@@ -503,6 +503,14 @@ export function classifyTicketStatus(
 }
 
 /**
+ * Prüft, ob ein Ticket-Status-Text ein Early-Bird-Angebot beschreibt
+ * (gilt auch in den letzten 7 Tagen vor Fristende, wenn der Ton auf `warning` wechselt).
+ */
+export function isEarlyBirdStatus(raw?: string): boolean {
+  return /early\s*bird/i.test(String(raw || ''));
+}
+
+/**
  * Parst Location-Details (z. B. `Parkett | Parkplätze | Klimaanlage`) in kompakte Tags.
  */
 export function parseLocationDetails(raw?: string): string[] {

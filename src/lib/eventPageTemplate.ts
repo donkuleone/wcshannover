@@ -74,6 +74,7 @@ import {
   buildBookingComUrl,
   buildGoogleHotelsUrl,
   classifyTicketStatus,
+  isEarlyBirdStatus,
   parseLocationDetails,
   parseTrainerList,
   parseVideoLink,
@@ -556,9 +557,12 @@ html.dark .badge-social-internal { background: rgba(129, 140, 248, 0.18); color:
 .membership-box-sources a:hover { text-decoration: underline; }
 .badge-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
 .badge-ticket {
-  display: inline-flex; align-items: center; padding: 0.22rem 0.65rem; border-radius: 9999px;
-  font-size: 0.72rem; font-weight: 700; border: 1px solid transparent;
+  display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.22rem 0.65rem; border-radius: 9999px;
+  font-size: 0.72rem; font-weight: 700; border: 1px solid transparent; text-decoration: none;
 }
+a.badge-ticket:hover { opacity: 0.85; }
+a.meta-chip { text-decoration: none; transition: opacity 0.15s ease; }
+a.meta-chip:hover { opacity: 0.85; }
 .badge-ticket-positive { background: rgba(16, 185, 129, 0.14); color: #047857; border-color: rgba(16, 185, 129, 0.32); }
 html.dark .badge-ticket-positive { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
 .badge-ticket-warning { background: rgba(245, 158, 11, 0.16); color: #b45309; border-color: rgba(245, 158, 11, 0.35); }
@@ -1262,6 +1266,9 @@ export function renderStaticEventDetailHtml(
           ${(() => {
             const ticketBadge = classifyTicketStatus(ev.ticketStatus, undefined, locale);
             if (!ticketBadge) return '';
+            if (isEarlyBirdStatus(ev.ticketStatus) && links.anmeldung) {
+              return `<a class="badge-ticket badge-ticket-${ticketBadge.tone}" href="${escapeHtml(links.anmeldung)}" target="_blank" rel="noopener noreferrer" data-event-ticket-status="true" title="${escapeHtml(ticketBadge.fullLabel)}" data-umami-event="Event-Link" data-umami-event-typ="anmeldung" data-umami-event-bereich="Detailseite-Early-Bird" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">${escapeHtml(ticketBadge.label)} ↗</a>`;
+            }
             return `<span class="badge-ticket badge-ticket-${ticketBadge.tone}" data-event-ticket-status="true">${escapeHtml(ticketBadge.label)}</span>`;
           })()}
           ${
@@ -1392,9 +1399,15 @@ export function renderStaticEventDetailHtml(
             );
           }
           if (ticketBadge?.deadlineIso) {
-            chips.push(
-              `<span class="meta-chip meta-chip-accent" data-event-ticket-deadline="true">${TICKET_ICON_SVG}<span><span class="sr-only">${L.ticketStatusLabel}: </span>${escapeHtml(ticketBadge.fullLabel)}</span></span>`,
-            );
+            if (isEarlyBirdStatus(ev.ticketStatus) && links.anmeldung) {
+              chips.push(
+                `<a class="meta-chip meta-chip-accent" href="${escapeHtml(links.anmeldung)}" target="_blank" rel="noopener noreferrer" data-event-ticket-deadline="true" data-umami-event="Event-Link" data-umami-event-typ="anmeldung" data-umami-event-bereich="Detailseite-Early-Bird-Chip" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">${TICKET_ICON_SVG}<span><span class="sr-only">${L.ticketStatusLabel}: </span>${escapeHtml(ticketBadge.fullLabel)} ↗</span></a>`,
+              );
+            } else {
+              chips.push(
+                `<span class="meta-chip meta-chip-accent" data-event-ticket-deadline="true">${TICKET_ICON_SVG}<span><span class="sr-only">${L.ticketStatusLabel}: </span>${escapeHtml(ticketBadge.fullLabel)}</span></span>`,
+              );
+            }
           }
           if (chips.length === 0) return '';
           return `<div class="meta-chips-row">${chips.join('')}</div>`;

@@ -46,6 +46,7 @@ Lebendes Dokument für **alle Video-Skripte, Besprechungen, Motivationen, Sprech
 | 5 | **Haltungs-Teaser „Learn global, Share local“ (45–50 s)** | `wcs-hannover.de` | DE | **Skript-Entwurf (22.12.2026)** | Siehe unten & [`docs/sugarpush-kommunikation.md`](./sugarpush-kommunikation.md) §3c |
 | 6 | **Haltungs-Teaser „You are West Coast Swing.“ (45–55 s)** | `sugarpush.dance` | EN (primär) + DE | **Skript-Entwurf (22.12.2026)** | Siehe unten & [`docs/sugarpush-kommunikation.md`](./sugarpush-kommunikation.md) §3c |
 | 7 | **Veranstalter-Teaser: Pinnwand, Embed & Mini-Event-Seite (85/90 s)** | `sugarpush.dance` | DE + EN (`gemini-2.5-pro-preview-tts`, `Charon`) + `.de.vtt`/`.en.vtt` | **Final v1 erstellt & visuell geprüft (22.12.2026)** | `videos/sugarpush-for-organizers-{de,en}.mp4` (`2,66` / `2,77 MB`), `-poster-{de,en}.webp`, `-thumbnail-{de,en}.png`, `.{de,en}.vtt` |
+| 8 | **For Organizers v2: Weniger Social-Media-Rauschen & Baukasten** *(personalisiert: Marc / D-TOWNSWING 2027)* | `sugarpush.dance` | DE + EN (`gemini-2.5-pro-preview-tts`, weibliche Stimme `Aoede`) + `.de.vtt`/`.en.vtt` | **Skript v2 in Überarbeitung (24.12.2026, Originalpreis-Satz gestrichen)** | Vorversion v1 lokal unter `videos/sugarpush-for-organizers-marc-{de,en}.mp4` (noch nicht neu gerendert) |
 
 ---
 
@@ -175,3 +176,46 @@ Lebendes Dokument für **alle Video-Skripte, Besprechungen, Motivationen, Sprech
 * [x] Neutrale, fiktive Organizer-Website-Mockups (`midnightswing.example` / `rivercitywcs.example`) statt fremder Event-Marken im Split-Screen (22.12.2026).
 * [ ] Länge (~65–68 s) und Tonfall freigeben.
 * [ ] Explizites Go für Produktion (Gemini TTS DE + EN, `.de.vtt` + `.en.vtt`, `1280×720` Preview-Poster/Intro).
+
+---
+
+## Skript #8: For Organizers v2 – Weniger Social-Media-Rauschen & Baukasten (ca. 72–78 s)
+
+* **Status:** **Skript in Überarbeitung (24.12.2026, v2 nach Review — noch nicht neu generiert)** · Vorversion v1 (personalisiert für Marc / `D-TOWNSWING 2027`, **`gemini-2.5-pro-preview-tts`**, weibliche Stimme **`Aoede`**, `DE: 112,17 s / 6,45 MB`, `EN: 98,85 s / 5,57 MB`, H.264 High @ L3.1 / `yuv420p` / `-g 60` / `+faststart` / AAC 48 kHz Stereo) enthält noch den inzwischen gestrichenen Originalpreis-Satz und dient nur als Zwischenstand bis zur Freigabe der überarbeiteten Fassung.
+* **Redaktionelle Entscheidung (24.12.2026):** **Kein Versprechen zu Preisgrenzen / „max. Originalpreis“** — wir haben keine Kontrollmöglichkeit über private Ticketabsprachen; Preis und Zahlung klären Tänzer:innen direkt untereinander (bzw. nach den Regeln des jeweiligen Events).
+* **Abgrenzung zu Skript #7:** Skript #7 (`Final v1`, 22.12.2026, Stimme `Charon`, 85/90 s) deckte Pinnwand, Embed & Mini-Event-Seite noch vor dem neuen interaktiven **`EmbedBuilder`-Baukasten** ab. Skript #8 ist die **fokussiertere Organisatoren-Ansprache** (Ziel: **~72–78 s**, sicher unter 90 s) mit:
+  1. **Vertieftem Problem:** Ticketweitergaben & Wartelisten-/Pair-Up-Suchen erzeugen nicht nur Social-Media-Rauschen (Facebook-Kommentare, Chats, DMs), sondern **veraltete Posts gehen unter** (Anfragen laufen weiter ins Leere), und **das Team beantwortet alles doppelt**.
+  2. **Klarer Nutzen:** Das Rauschen wandert raus aus Social Media auf eine **ruhige, geordnete, werbefreie Pinnwand** direkt zum Event — **ohne Login**, **keine öffentlichen E-Mail-Adressen** (Kontakt per Relay).
+  3. **Baukasten & Zusatz-Vorteile:** 3 Formate (`Link`, `Nudge`, `Pinnwand-Liste`) mit Live-Vorschau; **Nudge versteckt sich bei 0 Einträgen automatisch** (kein „leeres Regal“ auf der Event-Website); **Read-Only-Embed** (kein Spam, keine Design-Brüche dank Light/Dark/Shadow DOM).
+  4. **Website-Admin-Disclaimer:** Organisatoren müssen keine Technik selbst machen — Link weiterleiten genügt, der Admin hat das Snippet in 30 Sekunden eingebaut.
+  5. **Vertrauen, Datenschutz & Mini-Bonus:** Keine Gebühren, keine Cookies, keine Werbung; Bezahlung, Role-Balance & Umschreibung bleiben zu 100 % beim Veranstalter. (Kurzer 1-Satz-Hinweis für kleine Events ohne eigene Website: die Event-Seite dient direkt als fertige Mini-Landingpage.)
+* **Brand:** `sugarpush.dance` · **Zielgruppe:** Event-Veranstalter:innen (Versand direkt per E-Mail, WhatsApp/DM)
+* **Ton & Untertitel:** **DE + EN** jeweils eigene Tonspur + `.de.vtt` und `.en.vtt`
+* **Stimme (Wunsch 24.12.2026):** Zur Abwechslung eine **weibliche Gemini-TTS-Stimme** (`gemini-2.5-pro-preview-tts`, z. B. **`Aoede`** für warm & lebendig oder **`Kore`** für klar & professionell — Stil-Prompt: *„sympathisch, ruhig, souverän, natürliches Tempo, nicht werblich, leichtes Lächeln im Intro & Outro“*).
+* **Musik:** Einheitliches, lizenzfreies Ambient-Musikbett (`videos/shared/sugarpush-ambient-bed.wav`, wie in den anderen Teasern — im Intro & Outro präsenter, unter der Stimme dezent abgesenkt).
+* **Encoding (Web/iOS-Standard):** `1280×720`, 30 fps, H.264 High @ Level 3.1, `yuv420p`, Keyframes alle 2 s (`-g 60 -keyint_min 60 -sc_threshold 0`), `-movflags +faststart`, AAC Stereo 48 kHz (128 kbit/s).
+
+### Preview-Bild & festes Intro (Frame 0, ca. 0–4 s)
+* **Layout (identisch zu den bestehenden Sugar-Push-Teasern):** Dunkler Nordic-Slate-Hintergrund (`#0F1A20`), quadratisches `sugarpush.dance`-Logo mit runden Ecken links oben, Teal-Akzentbalken (`#14B8A6`).
+* **Themen-Element (rechts):** Kompakte Mini-Vorschau des Baukastens (`Link · Nudge · Board`).
+* **Titel:** `For Organizers` / `Für Veranstalter:innen`
+* **Untertitel:** `Less social noise. One snippet for your site.` / `Weniger Social-Media-Rauschen. Ein Snippet für eure Website.`
+
+### Szenen-, Sprechertext- & Untertitel-Entwurf (Ziel: ca. 74–78 s)
+
+| Zeit | Szene / Bildschirm | Sprechertext & Untertitel (DE) | Sprechertext & Untertitel (EN) |
+| :--- | :--- | :--- | :--- |
+| **0–4 s** | **Festes Preview-Bild als Intro** (Logo, Titel, dezentes Board-/Snippet-Motiv, Musik-Intro) | „Hallo bei Sugar Push – in gut einer Minute zeige ich dir, wie unser Event-Board dein Event spürbar entlastet.“ | „Welcome to Sugar Push – in just over a minute, here is how our event board takes real pressure off your event.“ |
+| **4–17 s** | Ruhige Text-Karten: *Ticketweitergaben · Wartelisten · Veraltete Kommentare · Doppelte DMs* | „Sobald dein Event voll ist oder eine Warteliste läuft, passiert jedes Mal dasselbe: Ticketweitergaben und aktive Partner-Suchen fluten deine Facebook-Kommentare, Chats und DMs. Alte Posts gehen unter, längst vergebene Tickets sorgen weiter für Rückfragen – und dein Team beantwortet alles doppelt.“ | „Once your event fills up or a waitlist starts, the same thing happens every time: ticket handovers and pair-up requests flood your Facebook comments, chats, and DMs. Old posts get buried, already-sold tickets keep triggering questions – and your team answers everything twice.“ |
+| **17–28 s** | Übergang auf eine **saubere Event-Pinnwand** (`#board`, Tickets & Pair-Ups geordnet, *Ohne Login · Keine öffentlichen E-Mails*) | „Genau dieses Social-Media-Rauschen lagern wir für euch aus – auf eine ruhige, werbefreie Pinnwand direkt zu eurem Event. Ohne Login und ohne öffentliche E-Mail-Adressen; alles Weitere klären die Tänzerinnen und Tänzer direkt untereinander.“ | „We move that social media noise off your channels – onto a calm, ad-free board dedicated to your event. No login and no public email addresses; dancers work out the details directly with each other.“ |
+| **28–43 s** | Screencast vom **neuen Baukasten** (`sugarpush.dance/for-organizers/`): *`Link` · `Nudge` (versteckt sich bei 0 Einträgen) · `Pinnwand-Liste` (Read-Only, Hell/Dunkel) + Live-Vorschau* | „Die Einbindung passt sich deinem Event an: Im neuen Baukasten wählst du dein Event und ein Format – vom Link für deine Wartelisten-Mail über den dezenten Einzeilen-Hinweis, der bei null Einträgen automatisch unsichtbar bleibt, bis zur spamfreien Live-Liste im Design deiner Seite.“ | „The setup adapts to your event: in our new builder, pick your event and a format – from a simple waitlist-email link to a compact one-line hint that auto-hides when empty, up to a spam-proof live list that matches your site’s design.“ |
+| **43–55 s** | **Website-Admin-Hinweis** (*Kein Technik-Stress für dich*) + Klick auf **`Code kopieren`** → neutrales Website-Mockup (`rivercitywcs.example` / `midnightswing.example`) | „Und keine Sorge, wenn du deine Website nicht selbst pflegst: Schick den Link einfach kurz an deinen Website-Admin. Im Baukasten holt er oder sie sich in dreißig Sekunden ein kurzes Snippet, kopiert es in eure Seite – und die Pinnwand läuft live.“ | „And no worries if you don’t manage your website yourself: just send this page to your web admin. In thirty seconds, they grab a short snippet from the builder, paste it into your site – and the board is live.“ |
+| **55–66 s** | Vertrauens-Kachel: *Kostenlos · Keine Cookies · 100 % Kontrolle bei dir* + dezenter Nebensatz *Ohne eigene Website?* | „Keine Gebühren, keine Cookies, keine Werbung. Bezahlung, Role-Balance und Umschreibung bleiben zu hundert Prozent bei dir. Und für kleine Socials ohne eigene Website ist die Event-Seite sogar schon eure fertige Mini-Landingpage.“ | „No fees, no cookies, no ads. Payment, role balance, and name transfers stay one hundred percent with you. And for small socials without a website, your event page doubles as a ready-made mini landing page.“ |
+| **66–74 s** | **Festes Outro** (`sugarpush.dance`-Logo, URL `sugarpush.dance/for-organizers/`, Musikblend-out) | „Jetzt ansehen und weiterleiten auf sugarpush.dance/for-organizers – wir sehen uns auf der Tanzfläche!“ | „Check it out and share it with your team at sugarpush.dance/for-organizers – see you on the dance floor!“ |
+
+### Offene Fragen vor Neu-Generierung
+* [x] Originalpreis-Garantie ersatzlos gestrichen (24.12.2026) — keine Zusage zu Preisgrenzen, die wir nicht kontrollieren können.
+* [ ] Weitere Text- oder Tempo-Wünsche vor der Neu-Generierung (z. B. Personalisierung für Marc / `D-TOWNSWING 2027` beibehalten; ggf. etwas kürzeres/knackigeres Sprechtempo für ≤ 90 s).
+* [ ] Explizites Go für Neu-Generierung (TTS DE/EN `Aoede`, `.de.vtt` + `.en.vtt`, MP4-Render).
+
+

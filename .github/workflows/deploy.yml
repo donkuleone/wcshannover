@@ -114,6 +114,14 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy dist --project-name=wcs-hannover --branch=main
 
+      - name: Deploy WCS Hannover Preview to Cloudflare Pages (from main)
+        if: steps.cf-check.outputs.enabled == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=wcs-hannover --branch=preview
+
       - name: Deploy WCS Hannover PR Preview to Cloudflare Pages
         if: steps.cf-check.outputs.enabled == 'true' && github.event_name == 'pull_request'
         uses: cloudflare/wrangler-action@v3
@@ -177,6 +185,15 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy dist-sugarpush --project-name=sugarpush --branch=main
+
+      - name: Deploy Sugar Push Preview to Cloudflare Pages (from main)
+        id: cf-preview-main
+        if: steps.cf-check.outputs.enabled == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist-sugarpush --project-name=sugarpush --branch=preview
 
       - name: Deploy Sugar Push PR Preview to Cloudflare Pages
         id: cf-preview

@@ -166,6 +166,12 @@ async function applySchemaAndMigrations() {
     for (const stmt of schemaStatements) {
       await query(`${stmt};`);
     }
+    const baselineRateLimit = splitStatements(
+      await fs.readFile(path.join(MIGRATIONS_DIR, '002_extract_rate_limits.sql'), 'utf8'),
+    );
+    for (const stmt of baselineRateLimit) {
+      await query(`${stmt};`);
+    }
     await query(
       "CREATE TABLE IF NOT EXISTS _migrations (name TEXT PRIMARY KEY, applied_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')));",
     );

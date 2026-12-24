@@ -49,13 +49,14 @@ jobs:
         with:
           node-version: 22
 
-      - name: Apply pending migrations to Preview D1
+      - name: Ensure base schema and apply pending migrations to Preview D1
         if: steps.check.outputs.enabled == 'true'
-        run: node scripts/apply-d1-migrations.mjs
+        run: node scripts/seed-preview-d1.mjs --schema-only
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_D1_DATABASE_ID: ${{ secrets.CLOUDFLARE_D1_PREVIEW_DATABASE_ID }}
+          CLOUDFLARE_D1_PREVIEW_DATABASE_ID: ${{ secrets.CLOUDFLARE_D1_PREVIEW_DATABASE_ID }}
+          CLOUDFLARE_D1_DATABASE_ID: ${{ secrets.CLOUDFLARE_D1_DATABASE_ID }}
 
   migrate:
     if: github.event_name != 'pull_request'

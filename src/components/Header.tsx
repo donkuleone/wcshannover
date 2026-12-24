@@ -203,6 +203,7 @@ export function Header({
                         role="menuitem"
                         onClick={() => {
                           trackUmamiEvent('Navigation: Event-Planer', { ziel: item.key });
+                          window.setTimeout(() => setPlannerMenuOpen(false), 0);
                         }}
                         class="block px-3 py-2 rounded-xl hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-900/80 transition-colors group"
                       >

@@ -227,11 +227,14 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
         createdAt: row.created_at,
       }));
 
+    const cacheControl = url.searchParams.has('_')
+      ? 'no-store'
+      : 'public, max-age=30, stale-while-revalidate=60';
     return jsonResponse(
       { ok: true, eventId, posts },
       200,
       corsHeaders,
-      'public, max-age=30, stale-while-revalidate=60',
+      cacheControl,
     );
   } catch (err) {
     return jsonResponse(

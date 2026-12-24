@@ -70,6 +70,10 @@ interface PostRow {
   status: string;
   report_count: number;
   manage_token_hash?: string | null;
+  level?: string;
+  price?: string;
+  summary_variant?: number | null;
+  created_at?: string;
 }
 
 export async function onRequestPost(context: PagesFunctionContext): Promise<Response> {
@@ -106,7 +110,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
       const tokenHash = await hashBoardToken(token);
       const row = await db
         .prepare(
-          `SELECT id, event_id, board_type, direction, ticket_kind, role, display_name, email, locale, status, report_count
+          `SELECT id, event_id, board_type, direction, ticket_kind, role, level, price, display_name, summary_variant, email, locale, status, report_count, created_at
            FROM board_posts WHERE confirm_token_hash = ? LIMIT 1;`,
         )
         .bind(tokenHash)
@@ -174,7 +178,30 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         });
       }
 
-      return jsonResponse({ ok: true, id: row.id, status: 'active' }, 200, corsHeaders, 'no-store');
+      return jsonResponse(
+        {
+          ok: true,
+          id: row.id,
+          status: 'active',
+          post: {
+            id: row.id,
+            eventId: row.event_id,
+            boardType: row.board_type,
+            direction: row.direction,
+            ticketKind: row.ticket_kind,
+            role: row.role,
+            level: row.level || '',
+            price: row.price || '',
+            note: '',
+            displayName: row.display_name,
+            summaryVariant: row.summary_variant ?? null,
+            createdAt: row.created_at || new Date().toISOString(),
+          },
+        },
+        200,
+        corsHeaders,
+        'no-store',
+      );
     }
 
     if (action === 'get') {

@@ -1228,8 +1228,10 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
       openMsg(target);
     }
 
-    function loadPosts() {
-      fetch('/api/board?eventId=' + encodeURIComponent(eventId), { headers: { Accept: 'application/json' } })
+    function loadPosts(fresh) {
+      var url = '/api/board?eventId=' + encodeURIComponent(eventId) + (fresh ? ('&_=' + Date.now()) : '');
+      var opts = fresh ? { headers: { Accept: 'application/json' }, cache: 'no-store' } : { headers: { Accept: 'application/json' } };
+      fetch(url, opts)
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (data) {
           posts = (data && data.ok && Array.isArray(data.posts)) ? data.posts : [];
@@ -1274,7 +1276,14 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
             if (res.ok && res.d && res.d.ok) {
               setBanner(isEn ? 'Your post is now live! We sent you a personal link to close it anytime.' : 'Dein Eintrag ist jetzt live! Wir haben dir deinen persönlichen Link zum Schließen gemailt.', false);
               if (history.replaceState) history.replaceState(null, '', window.location.pathname + '#board');
-              loadPosts();
+              if (res.d.id) highlightedPostId = res.d.id;
+              if (res.d.post && res.d.post.id) {
+                var exists = posts.some(function (p) { return p.id === res.d.post.id; });
+                if (!exists) posts = [res.d.post].concat(posts);
+                updateTopBadge();
+                renderBoard();
+              }
+              loadPosts(true);
             } else {
               setBanner(escHtml((res.d && res.d.error) || 'Could not confirm post.'), true);
             }
@@ -1375,7 +1384,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
                     false
                   );
                   if (history.replaceState) history.replaceState(null, '', window.location.pathname + '#board');
-                  loadPosts();
+                  loadPosts(true);
                 } else {
                   setBanner(escHtml((res.d && res.d.error) || (isEn ? 'Update failed.' : 'Aktualisierung fehlgeschlagen.')), true);
                 }
@@ -1413,7 +1422,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
                 if (res.ok && res.d && res.d.ok) {
                   setBanner(isEn ? 'Deleted permanently. Your post and email have been removed.' : 'Endgültig gelöscht. Dein Eintrag und deine E-Mail-Adresse wurden entfernt.', false);
                   if (history.replaceState) history.replaceState(null, '', window.location.pathname + '#board');
-                  loadPosts();
+                  loadPosts(true);
                 } else {
                   setBanner(escHtml((res.d && res.d.error) || (isEn ? 'Delete failed.' : 'Löschen fehlgeschlagen.')), true);
                 }
@@ -1576,7 +1585,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
                 saveBtn.disabled = false;
                 if (res.ok && res.d && res.d.ok) {
                   setBanner(isEn ? 'Changes saved! Your post has been updated.' : 'Änderungen gespeichert! Dein Eintrag wurde aktualisiert.', false);
-                  loadPosts();
+                  loadPosts(true);
                 } else {
                   fbEl.hidden = false;
                   fbEl.className = 'board-error';

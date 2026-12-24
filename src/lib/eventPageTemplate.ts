@@ -1416,7 +1416,7 @@ export function renderStaticEventDetailHtml(
 
       <div class="actions">
         <button type="button" id="detail-watchlist-btn" class="btn" data-watchlist-id="${escapeHtml(ev.id)}" aria-pressed="false" aria-label="${locale === 'en' ? 'Save event to watchlist' : 'Veranstaltung zur Merkliste hinzufügen'}"><span class="watchlist-star" aria-hidden="true">☆</span><span class="watchlist-label">${locale === 'en' ? 'Save' : 'Merken'}</span></button>
-        <a id="detail-watchlist-link" class="watchlist-link" href="${escapeHtml(`${getLocalizedRoute('planer', locale)}?saved=mine`)}" hidden>${locale === 'en' ? 'View watchlist →' : 'Merkliste ansehen →'}</a>
+        <a id="detail-watchlist-link" class="watchlist-link" href="${escapeHtml(`${getLocalizedRoute('planer', locale)}?saved=mine`)}" rel="nofollow" hidden>${locale === 'en' ? 'View watchlist →' : 'Merkliste ansehen →'}</a>
         <button type="button" id="share-event-btn" class="btn" data-share-title="${escapeHtml(sharePayload.title)}" data-share-text="${escapeHtml(sharePayload.text)}" data-share-url="${escapeHtml(sharePayload.url)}" aria-label="${L.shareAria}"><svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="14.5" cy="4.5" r="2.2"/><circle cx="5.5" cy="10" r="2.2"/><circle cx="14.5" cy="15.5" r="2.2"/><path stroke-linecap="round" d="M7.4 8.9l5.2-3.2M7.4 11.1l5.2 3.2"/></svg><span>${L.share}</span></button>
         ${
           isDated
@@ -1453,7 +1453,7 @@ export function renderStaticEventDetailHtml(
             ? `<a class="btn btn-subtle" href="${escapeHtml(links.quelle)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="quelle" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">${L.source} ↗</a>`
             : ''
         }
-        <a class="btn btn-subtle" href="${escapeHtml(`${getLocalizedRoute('melden', locale)}?${new URLSearchParams({ mode: 'change', eventId: ev.id, intent: 'change', url: canonicalUrl }).toString()}`)}" aria-label="${L.reportChangeAria}" data-report-change-link="true" data-umami-event="Änderung melden" data-umami-event-titel="${escapeHtml(ev.titel)}" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">${L.reportChange}</a>
+        <a class="btn btn-subtle" href="${escapeHtml(`${getLocalizedRoute('melden', locale)}?${new URLSearchParams({ mode: 'change', eventId: ev.id, intent: 'change', url: canonicalUrl }).toString()}`)}" rel="nofollow" aria-label="${L.reportChangeAria}" data-report-change-link="true" data-umami-event="Änderung melden" data-umami-event-titel="${escapeHtml(ev.titel)}" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">${L.reportChange}</a>
       </div>
 
       ${ev.beschreibung ? `<p class="desc">${escapeHtml(ev.beschreibung)}</p>${isEn && !hasEnTranslation ? `<p class="desc-german-hint" data-german-desc-hint="true">${L.germanDescHint}</p>` : ''}` : ''}

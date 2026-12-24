@@ -725,9 +725,9 @@ export function App() {
             events={activeWatchlist.events}
             missingCount={activeWatchlist.missingCount}
             ownSavedIdSet={watchlist.savedIdSet}
-            sharePathname="/planer/"
+            sharePathname={getLocalizedRoute('planer', locale)}
             shareView="timeline"
-            plannerHref="/planer/?saved=mine"
+            plannerHref={`${getLocalizedRoute('planer', locale)}?saved=mine`}
             onImportShared={handleImportShared}
             onClearMine={watchlist.clearSaved}
             onExitWatchlist={handleExitWatchlist}

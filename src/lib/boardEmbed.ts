@@ -979,13 +979,13 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
           .replace(/\{price\}/g, pricePart)
           .replace(/\{level\}/g, '');
       }
-      var levelPart = level ? (isEn ? ' (level: ' + level + ')' : ' (Level: ' + level + ')') : '';
+      var roleWithLevel = level ? (level + ' ' + roleWord) : roleWord;
       return tpl
         .replace(/\{name\}/g, name)
         .replace(/\{noun\}/g, '')
-        .replace(/\{role\}/g, roleWord)
+        .replace(/\{role\}/g, roleWithLevel)
         .replace(/\{price\}/g, '')
-        .replace(/\{level\}/g, levelPart);
+        .replace(/\{level\}/g, '');
     }
     function updateComposerPreview() {
       var prevEl = document.getElementById('bf-summary-preview');

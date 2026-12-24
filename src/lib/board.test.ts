@@ -479,9 +479,43 @@ describe('board helpers', () => {
       'de',
     );
     expect(pairupDe).toContain('Playful Spark');
-    expect(pairupDe).toContain('Follower');
-    expect(pairupDe).toContain('(Level: Novice)');
+    expect(pairupDe).toContain('Novice Follower');
+    expect(pairupDe).not.toContain('Level:');
     expect(pairupDe).not.toMatch(/\{[a-z]+\}/);
+
+    expect(
+      formatBoardPostSummary(
+        {
+          id: 'bp_pairup_en_offer',
+          displayName: 'Electric Frame',
+          boardType: 'pairup',
+          direction: 'offer',
+          ticketKind: '',
+          role: 'leader',
+          level: 'Novice',
+          price: '',
+          summaryVariant: 9,
+        },
+        'en',
+      ),
+    ).toBe('Electric Frame has plenty of energy for social rounds as Novice Leader.');
+
+    expect(
+      formatBoardPostSummary(
+        {
+          id: 'bp_pairup_en_seek',
+          displayName: 'Electric Frame',
+          boardType: 'pairup',
+          direction: 'seek',
+          ticketKind: '',
+          role: 'leader',
+          level: 'Novice',
+          price: '',
+          summaryVariant: 9,
+        },
+        'en',
+      ),
+    ).toBe('Electric Frame wants to partner up with a Novice Leader.');
 
     expect(normalizeBoardSummaryVariant(0)).toBe(0);
     expect(normalizeBoardSummaryVariant(19)).toBe(19);

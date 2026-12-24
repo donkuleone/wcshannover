@@ -231,6 +231,16 @@ function getCoverageStyle(stats: CountryCoverageStats | undefined): L.PathOption
       interactive: true,
     };
   }
+  if (hasWsdc && hasPro) {
+    return {
+      color: '#0369A1',
+      weight: 1,
+      opacity: 0.5,
+      fillColor: '#0284C7',
+      fillOpacity: 0.18,
+      interactive: true,
+    };
+  }
   if (!hasWsdc && hasPro) {
     return {
       color: '#B45309',
@@ -251,7 +261,7 @@ function getCoverageStyle(stats: CountryCoverageStats | undefined): L.PathOption
       interactive: true,
     };
   }
-  // WSDC only
+  // WSDC only (no Pro, no Socials)
   return {
     color: '#0D9488',
     weight: 1,
@@ -845,6 +855,14 @@ export function WorldMapPage() {
                 <span class="inline-flex items-center gap-1.5">
                   <span class="w-2.5 h-2.5 rounded-sm bg-[#0D9488]/30 border border-[#0F766E]/60" aria-hidden="true" />
                   {isDe ? 'WSDC + Socials' : 'WSDC + Socials'}
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-[#0284C7]/25 border border-[#0369A1]/60" aria-hidden="true" />
+                  {isDe ? 'WSDC + Pro' : 'WSDC + Pro'}
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-[#F59E0B]/25 border border-[#B45309]/60" aria-hidden="true" />
+                  {isDe ? 'Pro (ohne WSDC)' : 'Pro (no WSDC)'}
                 </span>
                 <span class="inline-flex items-center gap-1.5">
                   <span class="w-2.5 h-2.5 rounded-sm bg-[#14B8A6]/15 border border-[#0D9488]/50" aria-hidden="true" />

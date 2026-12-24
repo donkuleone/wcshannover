@@ -1027,3 +1027,101 @@ export function buildBoardMessageEmail(params: {
     }),
   };
 }
+
+export function buildBoardExpiredEmail(params: {
+  locale: BoardLocale;
+  displayName: string;
+  eventTitle: string;
+  badgeLabel: string;
+  eventBoardUrl: string;
+  ttlDays?: number;
+}): { subject: string; text: string; html: string } {
+  const { locale, displayName, eventTitle, badgeLabel, eventBoardUrl } = params;
+  const ttlDays =
+    Number.isFinite(params.ttlDays) && (params.ttlDays as number) >= 1
+      ? Math.round(params.ttlDays as number)
+      : 30;
+
+  if (locale === 'de') {
+    return {
+      subject: `Dein Pinnwand-Eintrag wurde nach ${ttlDays} Tagen automatisch gelöscht – ${eventTitle}`,
+      text: [
+        `Hi ${displayName},`,
+        '',
+        `dein Pinnwand-Eintrag (${badgeLabel}) für „${eventTitle}“ ist jetzt seit ${ttlDays} Tagen online und hatte kein festes Enddatum.`,
+        '',
+        `Aus Datenschutzgründen speichern wir Pinnwand-Einträge ohne festes Enddatum maximal ${ttlDays} Tage lang – so müssen wir deine E-Mail-Adresse nicht dauerhaft aufbewahren. Deshalb haben wir deinen Eintrag und deine E-Mail-Adresse soeben automatisch und endgültig gelöscht.`,
+        '',
+        'Du suchst weiterhin? Dann kannst du jederzeit in wenigen Sekunden einen neuen Eintrag erstellen:',
+        eventBoardUrl,
+        '',
+        'Vielen Dank, dass du die Community-Pinnwand genutzt hast!',
+        '',
+        '– sugarpush.dance',
+      ].join('\n'),
+      html: renderMailLayout({
+        brandName: 'Sugar Push',
+        accentColor: '#4f46e5',
+        lang: 'de',
+        bodyHtml: [
+          renderMailParagraph(`Hi ${displayName},`),
+          renderMailParagraph(
+            `dein Pinnwand-Eintrag (${badgeLabel}) für „${eventTitle}“ ist jetzt seit ${ttlDays} Tagen online und hatte kein festes Enddatum.`,
+          ),
+          renderMailNoteBox(
+            'Datenschutz-Hinweis',
+            `Wir speichern Pinnwand-Einträge ohne festes Enddatum maximal ${ttlDays} Tage lang – so müssen wir deine E-Mail-Adresse nicht dauerhaft aufbewahren. Deshalb haben wir deinen Eintrag und deine E-Mail-Adresse soeben automatisch und endgültig gelöscht.`,
+          ),
+          renderMailButtonGroup(
+            'Du suchst weiterhin? Dann kannst du jederzeit in wenigen Sekunden einen neuen Eintrag erstellen:',
+            [{ label: 'Neuen Eintrag erstellen', url: eventBoardUrl, variant: 'primary' }],
+            '#4f46e5',
+          ),
+          renderMailParagraph('Vielen Dank, dass du die Community-Pinnwand genutzt hast!', true),
+        ].join(''),
+        footerText: 'Sugar Push · sugarpush.dance',
+      }),
+    };
+  }
+
+  return {
+    subject: `Your board post was automatically deleted after ${ttlDays} days – ${eventTitle}`,
+    text: [
+      `Hi ${displayName},`,
+      '',
+      `your board post (${badgeLabel}) for "${eventTitle}" has now been live for ${ttlDays} days without a fixed end date.`,
+      '',
+      `For privacy reasons, we keep board posts without a fixed end date for a maximum of ${ttlDays} days so we don't have to store your email address permanently. We have therefore automatically and permanently deleted your post along with your email address.`,
+      '',
+      'Still looking? You can create a fresh post in just a few seconds anytime:',
+      eventBoardUrl,
+      '',
+      'Thanks for using the community board!',
+      '',
+      '– sugarpush.dance',
+    ].join('\n'),
+    html: renderMailLayout({
+      brandName: 'Sugar Push',
+      accentColor: '#4f46e5',
+      lang: 'en',
+      bodyHtml: [
+        renderMailParagraph(`Hi ${displayName},`),
+        renderMailParagraph(
+          `your board post (${badgeLabel}) for "${eventTitle}" has now been live for ${ttlDays} days without a fixed end date.`,
+        ),
+        renderMailNoteBox(
+          'Privacy notice',
+          `We keep board posts without a fixed end date for a maximum of ${ttlDays} days so we don't have to store your email address permanently. We have therefore automatically and permanently deleted your post along with your email address.`,
+        ),
+        renderMailButtonGroup(
+          'Still looking? You can create a fresh post in just a few seconds anytime:',
+          [{ label: 'Create a new post', url: eventBoardUrl, variant: 'primary' }],
+          '#4f46e5',
+        ),
+        renderMailParagraph('Thanks for using the community board!', true),
+      ].join(''),
+      footerText: 'Sugar Push · sugarpush.dance',
+    }),
+  };
+}
+

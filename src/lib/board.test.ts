@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildBoardActionUrl,
   buildBoardConfirmEmail,
+  buildBoardExpiredEmail,
   buildBoardManageEmail,
   buildBoardManageLinks,
   buildBoardMessageEmail,
@@ -255,5 +256,34 @@ describe('board helpers', () => {
     expect(isValidBoardToken(t1)).toBe(true);
     expect(t1).toBe(t2);
     expect(t1).not.toBe(t3);
+  });
+
+  it('builds localized DE/EN HTML+text expiry notice emails with dynamic TTL days', () => {
+    const de = buildBoardExpiredEmail({
+      locale: 'de',
+      displayName: '<b>Anna</b>',
+      eventTitle: 'Donnerstags-Social',
+      badgeLabel: 'Suche Leader',
+      eventBoardUrl: 'https://sugarpush.dance/de/events/do-social/#board',
+      ttlDays: 30,
+    });
+    expect(de.subject).toContain('nach 30 Tagen');
+    expect(de.text).toContain('Datenschutzgründen');
+    expect(de.text).toContain('https://sugarpush.dance/de/events/do-social/#board');
+    expect(de.html).toContain('Neuen Eintrag erstellen');
+    expect(de.html).not.toContain('<b>Anna</b>');
+    expect(de.html).toContain('&lt;b&gt;Anna&lt;/b&gt;');
+
+    const en = buildBoardExpiredEmail({
+      locale: 'en',
+      displayName: 'Sam',
+      eventTitle: 'Friday Practice',
+      badgeLabel: 'Looking for Follower',
+      eventBoardUrl: 'https://sugarpush.dance/events/friday/#board',
+      ttlDays: 45,
+    });
+    expect(en.subject).toContain('after 45 days');
+    expect(en.text).toContain('privacy reasons');
+    expect(en.html).toContain('Create a new post');
   });
 });

@@ -5,6 +5,7 @@
 import {
   ENSURE_BOARD_POSTS_INDEXES_SQL,
   ENSURE_BOARD_POSTS_TABLE_SQL,
+  buildBoardExpiredEmail,
   buildBoardManageEmail,
   buildBoardManageLinks,
   deriveBoardManageToken,
@@ -154,9 +155,9 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
   const db = context.env.DB;
   if (!db) return missingDbResponse(corsHeaders);
 
-  let body: { id?: string; action?: string };
+  let body: { id?: string; action?: string; ttlDays?: number };
   try {
-    body = (await context.request.json()) as { id?: string; action?: string };
+    body = (await context.request.json()) as { id?: string; action?: string; ttlDays?: number };
   } catch {
     return jsonResponse({ ok: false, error: 'Ungültiges JSON.' }, 400, corsHeaders, 'no-store');
   }
@@ -281,6 +282,91 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         );
       }
       return jsonResponse({ ok: true, resent: true, id, email: row.email }, 200, corsHeaders, 'no-store');
+    }
+
+    if (action === 'notify_expired') {
+      const resendApiKey = String(context.env.RESEND_API_KEY || '').trim();
+      if (!resendApiKey) {
+        return jsonResponse({ ok: false, error: 'RESEND_API_KEY ist nicht konfiguriert.' }, 500, corsHeaders, 'no-store');
+      }
+      const row = await db
+        .prepare(
+          `SELECT b.id, b.event_id, b.board_type, b.direction, b.ticket_kind, b.role,
+                  b.display_name, b.email, b.locale,
+                  e.titel AS event_title, e.datum AS event_datum, e.region AS event_region,
+                  e.region_label AS event_region_label, e.kategorie AS event_kategorie
+           FROM board_posts b
+           LEFT JOIN events e ON e.id = b.event_id
+           WHERE b.id = ? LIMIT 1;`,
+        )
+        .bind(id)
+        .first<{
+          id: string;
+          event_id: string;
+          board_type: BoardType;
+          direction: BoardDirection;
+          ticket_kind: BoardTicketKind;
+          role: BoardRole;
+          display_name: string;
+          email: string;
+          locale: string;
+          event_title?: string | null;
+          event_datum?: string | null;
+          event_region?: string | null;
+          event_region_label?: string | null;
+          event_kategorie?: string | null;
+        }>();
+      if (!row || !row.email) {
+        return jsonResponse({ ok: false, error: 'Pinnwand-Eintrag nicht gefunden.' }, 404, corsHeaders, 'no-store');
+      }
+      const slug = row.event_title
+        ? buildEventSlug({
+            id: row.event_id,
+            datum: String(row.event_datum || ''),
+            titel: String(row.event_title),
+            region: String(row.event_region || ''),
+            regionLabel: String(row.event_region_label || ''),
+            kategorie: (row.event_kategorie as EventCategory) || 'party',
+          })
+        : '';
+      const locale = normalizeBoardLocale(row.locale);
+      const eventBoardUrl = slug
+        ? `https://sugarpush.dance${locale === 'de' ? '/de' : ''}/events/${slug}/#board`
+        : `https://sugarpush.dance${locale === 'de' ? '/de' : ''}/swap-board/`;
+      const badgeLabel = getBoardPostBadgeLabel(
+        {
+          boardType: row.board_type,
+          direction: row.direction,
+          ticketKind: row.ticket_kind,
+          role: row.role,
+        },
+        locale,
+      );
+      const mail = buildBoardExpiredEmail({
+        locale,
+        displayName: row.display_name,
+        eventTitle: String(row.event_title || row.event_id),
+        badgeLabel,
+        eventBoardUrl,
+        ttlDays: typeof body.ttlDays === 'number' ? body.ttlDays : 30,
+      });
+      const sent = await sendResendEmail({
+        apiKey: resendApiKey,
+        from: String(context.env.NOTIFY_EMAIL_FROM || DEFAULT_NOTIFY_FROM).trim(),
+        to: row.email,
+        subject: mail.subject,
+        text: mail.text,
+        html: mail.html,
+      });
+      if (!sent) {
+        return jsonResponse(
+          { ok: false, error: 'E-Mail konnte aktuell nicht versendet werden.' },
+          502,
+          corsHeaders,
+          'no-store',
+        );
+      }
+      return jsonResponse({ ok: true, notified: true, id }, 200, corsHeaders, 'no-store');
     }
 
     if (action === 'delete') {

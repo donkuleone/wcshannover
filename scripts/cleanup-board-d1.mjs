@@ -23,6 +23,10 @@ const dryRun = process.argv.includes('--dry-run');
 const accountId = String(process.env.CLOUDFLARE_ACCOUNT_ID || '').trim();
 const apiToken = String(process.env.CLOUDFLARE_API_TOKEN || '').trim();
 const databaseId = String(process.env.CLOUDFLARE_D1_DATABASE_ID || '').trim();
+const adminApiToken = String(process.env.ADMIN_API_TOKEN || '').trim();
+const adminApiBaseUrl = String(process.env.ADMIN_API_BASE_URL || 'https://sugarpush.dance')
+  .trim()
+  .replace(/\/+$/g, '');
 
 const CLEANUP_WHERE = `(
   (event_end_date != '' AND event_end_date < ? AND report_count = 0)
@@ -64,6 +68,18 @@ async function resolveNoEndDateTtlDays() {
     // Fallback auf Standardwert, falls site_settings noch nicht existiert.
   }
   return DEFAULT_NO_END_DATE_TTL_DAYS;
+}
+
+async function notifyExpiredFallbackPost(postId, ttlDays) {
+  const res = await fetch(`${adminApiBaseUrl}/api/admin/board`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${adminApiToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ id: postId, action: 'notify_expired', ttlDays }),
+  });
+  return res.ok;
 }
 
 async function main() {
@@ -171,13 +187,42 @@ async function main() {
     );
   }
 
+  // Nutzer:innen informieren, deren Eintrag über den 30-Tage-Fallback (ohne Enddatum) gelöscht wird.
+  let notifiedCount = 0;
+  if (adminApiToken) {
+    const ttlCandidates = await query(
+      `SELECT id FROM board_posts
+       WHERE event_end_date = ''
+         AND status NOT IN ('done', 'removed')
+         AND (
+           (date(created_at, ?) < ? AND report_count = 0)
+           OR (date(created_at, ?) < ? AND report_count > 0)
+         );`,
+      [
+        `+${noEndDateTtlDays} days`,
+        todayIso,
+        `+${noEndDateTtlDays + REPORTED_GRACE_DAYS} days`,
+        todayIso,
+      ],
+    );
+    for (const row of ttlCandidates.results || []) {
+      if (!row?.id) continue;
+      try {
+        const ok = await notifyExpiredFallbackPost(row.id, noEndDateTtlDays);
+        if (ok) notifiedCount += 1;
+      } catch {
+        // Best-Effort: Datenschutz-Löschung darf bei Mail-Fehler nicht blockiert werden.
+      }
+    }
+  }
+
   const del = await query(
     `DELETE FROM board_posts WHERE ${CLEANUP_WHERE};`,
     cleanupParams,
   );
 
   const deletedCount = Number(del.meta?.changes ?? totalPosts);
-  console.log(`✓ Pinnwand-Cleanup (${todayIso}, TTL ohne Enddatum: ${noEndDateTtlDays}d): ${totalPosts} Eintrag/Einträge anonym aggregiert (${eventBuckets.length} Event-Buckets), ${deletedCount} Zeile(n) gelöscht.`);
+  console.log(`✓ Pinnwand-Cleanup (${todayIso}, TTL ohne Enddatum: ${noEndDateTtlDays}d): ${totalPosts} Eintrag/Einträge anonym aggregiert (${eventBuckets.length} Event-Buckets), ${notifiedCount} Hinweis-Mail(s) gesendet, ${deletedCount} Zeile(n) gelöscht.`);
 }
 
 main().catch((err) => {

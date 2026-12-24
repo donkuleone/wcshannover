@@ -70,6 +70,8 @@ describe('boardEmbed', () => {
     expect(spScript).toContain('badge-board-ghost');
     expect(spScript).toContain('board-section-highlight');
     expect(spScript).toContain("window.location.hash === '#board'");
+    expect(spScript).toContain("+ summary + ' ↓'");
+    expect(spScript).toContain('class="pin-icon"');
 
     const hnScript = getBoardInlineScript('hannover', 'de');
     expect(hnScript).toContain("topBadge.classList.remove('badge-board-ghost')");

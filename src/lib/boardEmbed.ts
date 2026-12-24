@@ -936,7 +936,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
       var summary = parts.join(' · ');
       if (topBadge) {
         topBadge.classList.remove('badge-board-ghost');
-        topBadge.textContent = summary;
+        topBadge.innerHTML = '${PIN_ICON_SVG}' + summary + ' ↓';
         topBadge.hidden = false;
       }
       if (nudgeTextEl) {

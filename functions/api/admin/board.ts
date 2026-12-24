@@ -11,6 +11,7 @@ import {
   buildBoardManageLinks,
   buildBoardReminderEmail,
   deriveBoardManageToken,
+  generateBoardAlias,
   getBoardPostBadgeLabel,
   hashBoardToken,
   normalizeBoardLocale,
@@ -553,6 +554,27 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         .bind(id)
         .run();
       return jsonResponse({ ok: true, reminded: true, id }, 200, corsHeaders, 'no-store');
+    }
+
+    if (action === 'randomize_alias') {
+      const existing = await db
+        .prepare('SELECT id, display_name FROM board_posts WHERE id = ? LIMIT 1;')
+        .bind(id)
+        .first<{ id: string; display_name: string }>();
+      if (!existing) {
+        return jsonResponse({ ok: false, error: 'Pinnwand-Eintrag nicht gefunden.' }, 404, corsHeaders, 'no-store');
+      }
+      const nextAlias = generateBoardAlias(existing.display_name);
+      await db
+        .prepare(
+          `UPDATE board_posts
+           SET display_name = ?,
+               updated_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now')
+           WHERE id = ?;`,
+        )
+        .bind(nextAlias, id)
+        .run();
+      return jsonResponse({ ok: true, id, displayName: nextAlias }, 200, corsHeaders, 'no-store');
     }
 
     if (action === 'delete') {

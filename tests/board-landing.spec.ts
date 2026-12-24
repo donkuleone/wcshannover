@@ -302,11 +302,26 @@ test.describe('Pinnwand-Landingpages (/swap-board/, /ticket-swap/, /partner-sear
       await expect(levelSelect.locator(`option[value="${lvl}"]`)).toHaveCount(1);
     }
 
-    // Ticket-Tab blendet WSDC-Level aus und zeigt Ticket-Art & Preis
+    // Ticket-Tab (Suche) blendet WSDC-Level aus und zeigt Mehrfachauswahl-Chips & Max.-Budget
     await modal.locator('[data-modal-type="ticket"]').click();
     await expect(levelSelect).toHaveCount(0);
-    await expect(page.locator('#board-modal-ticket-kind')).toBeVisible();
+    await expect(modal.locator('[data-modal-ticket-kind="single"]')).toBeVisible();
+    await expect(modal.locator('[data-modal-ticket-kind="couple_part"]')).toBeVisible();
+    await expect(modal.locator('[data-modal-ticket-kind="party"]')).toBeVisible();
+    await expect(modal.locator('[data-modal-ticket-kind="couple_both"]')).toBeVisible();
+    await expect(page.locator('#board-modal-ticket-kind')).toHaveCount(0);
     await expect(page.locator('#board-modal-price')).toBeVisible();
+
+    // Exklusiver Chip couple_both blendet die Rollenauswahl aus
+    await modal.locator('[data-modal-ticket-kind="couple_both"]').click();
+    await expect(page.locator('#board-modal-role')).toHaveCount(0);
+    await modal.locator('[data-modal-ticket-kind="single"]').click();
+    await expect(page.locator('#board-modal-role')).toBeVisible();
+
+    // Ticket-Tab (Angebot) nutzt weiterhin das native Dropdown
+    await modal.locator('[data-modal-direction="offer"]').click();
+    await expect(page.locator('#board-modal-ticket-kind')).toBeVisible();
+    await modal.locator('[data-modal-direction="seek"]').click();
 
     // Zurück auf Partner:in, Rolle & Level auswählen und absenden
     await modal.locator('[data-modal-type="pairup"]').click();

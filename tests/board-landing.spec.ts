@@ -312,4 +312,51 @@ test.describe('Pinnwand-Landingpages (/swap-board/, /ticket-swap/, /partner-sear
       ticketKind: '',
     });
   });
+
+  test('Fokus-Wähler (AB2), Infozeile und gebündelte WSDC-Sektion arbeiten weltneutral', async ({ page }) => {
+    const events = [
+      { ...EVENT, id: 'ev-de-social', titel: 'Hannover Social', region: 'hannover', regionLabel: 'Hannover', countryCode: 'DE', wsdc: false },
+      { ...EVENT, id: 'ev-jp-social', titel: 'Osaka Night', region: 'osaka', regionLabel: 'Osaka', countryCode: 'JP', wsdc: false },
+      { ...EVENT, id: 'ev-us-wsdc', titel: 'US Open', region: 'burbank', regionLabel: 'Burbank', countryCode: 'US', wsdc: true },
+    ];
+    const posts = [
+      { ...post('p-de', 'ticket'), eventId: 'ev-de-social' },
+      { ...post('p-jp', 'ticket'), eventId: 'ev-jp-social' },
+      { ...post('p-us-1', 'ticket'), eventId: 'ev-us-wsdc' },
+      { ...post('p-us-2', 'pairup', 'leader'), eventId: 'ev-us-wsdc' },
+    ];
+    await page.route('**/data/events.json', (route) =>
+      route.fulfill({
+        json: { schemaVersion: 1, generatedAt: '', todayIso: '2099-01-01', count: events.length, regionalCount: 0, wsdcCount: 1, events },
+      }),
+    );
+    await page.route('**/api/board?all=1', (route) => route.fulfill({ json: { ok: true, posts } }));
+
+    await page.goto('/swap-board/', { waitUntil: 'domcontentloaded' });
+
+    // Infozeile zeigt Gesamtbestand und Anzahl der Länder (4 posts in 3 countries)
+    const info = page.locator('[data-board-focus-info]');
+    await expect(info).toBeVisible();
+    await expect(info).toContainText('4 posts in 3 countries');
+
+    // Weltweit: Non-WSDC als Karten, WSDC kompakt gebündelt nach Event
+    await expect(page.locator('[data-board-list] [data-board-entry]')).toHaveCount(2);
+    const usGroup = page.locator('[data-board-wsdc-group="ev-us-wsdc"]');
+    await expect(usGroup).toBeVisible();
+    await expect(usGroup).toContainText('2×');
+    await usGroup.locator('button').first().click();
+    await expect(usGroup.locator('[data-board-entry]')).toHaveCount(2);
+
+    // Fokus auf Japan wählen: oben nur JP, darunter globale WSDC-Sektion
+    await page.locator('[data-board-focus-select]').selectOption('JP');
+    await expect(page.locator('[data-board-list] [data-board-entry]')).toHaveCount(1);
+    await expect(page.locator('[data-board-list]')).toContainText('Osaka Night');
+    await expect(page.locator('[data-board-wsdc-section]')).toBeVisible();
+
+    // Checkbox „Include worldwide WSDC“ deaktivieren -> nur noch JP sichtbar
+    await page.locator('[data-board-focus-wsdc-toggle] input[type="checkbox"]').uncheck();
+    await expect(page.locator('[data-board-wsdc-section]')).toHaveCount(0);
+    await expect(page.locator('[data-board-list] [data-board-entry]')).toHaveCount(1);
+  });
 });
+

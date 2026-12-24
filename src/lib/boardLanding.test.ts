@@ -4,14 +4,17 @@ import type { BoardPostPublic } from './board.ts';
 import {
   BOARD_COUNTER_THRESHOLD,
   buildBoardLandingShareUrl,
+  computeBoardCountryCounts,
   countBoardLandingPosts,
   filterBoardLandingPosts,
   formatBoardLandingCounter,
   getBoardLandingCanonicalUrl,
   getBoardLandingPath,
   getBoardLandingState,
+  groupBoardPostsByEvent,
   normalizeBoardLandingPreset,
   parseBoardLandingFilters,
+  splitBoardPostsByFocus,
 } from './boardLanding.ts';
 
 function post(partial: Partial<BoardPostPublic>): BoardPostPublic {
@@ -43,19 +46,29 @@ describe('boardLanding', () => {
 
   it('Canonical ist parameterlos, Share-Link trägt Filter', () => {
     expect(getBoardLandingCanonicalUrl('tickets', 'en')).toBe('https://sugarpush.dance/ticket-swap/');
-    expect(buildBoardLandingShareUrl('tickets', 'de', { role: 'follower', event: 'abc-1' })).toBe(
-      'https://sugarpush.dance/de/ticket-swap/?role=follower&event=abc-1',
-    );
+    expect(
+      buildBoardLandingShareUrl('tickets', 'de', { role: 'follower', event: 'abc-1', country: 'jp', radius: 300 }),
+    ).toBe('https://sugarpush.dance/de/ticket-swap/?role=follower&event=abc-1&country=JP&radius=300');
     expect(buildBoardLandingShareUrl('all', 'en')).toBe('https://sugarpush.dance/swap-board/');
-    expect(buildBoardLandingShareUrl('all', 'en', { event: '<script>' })).toBe(
+    expect(buildBoardLandingShareUrl('all', 'en', { event: '<script>', country: 'invalid', radius: 999 as 150 })).toBe(
       'https://sugarpush.dance/swap-board/',
     );
   });
 
   it('liest Filter robust aus der Query', () => {
-    expect(parseBoardLandingFilters('?role=Leader&event=e_1')).toEqual({ role: 'leader', event: 'e_1' });
-    expect(parseBoardLandingFilters('?role=foo&event=a b')).toEqual({ role: '', event: '' });
-    expect(parseBoardLandingFilters('')).toEqual({ role: '', event: '' });
+    expect(parseBoardLandingFilters('?role=Leader&event=e_1&country=us&radius=300')).toEqual({
+      role: 'leader',
+      event: 'e_1',
+      country: 'US',
+      radius: 300,
+    });
+    expect(parseBoardLandingFilters('?role=foo&event=a b&country=DE1&radius=42')).toEqual({
+      role: '',
+      event: '',
+      country: '',
+      radius: null,
+    });
+    expect(parseBoardLandingFilters('')).toEqual({ role: '', event: '', country: '', radius: null });
   });
 
   it('filtert nach Preset, Rolle (egal passt immer) und Event', () => {
@@ -153,3 +166,89 @@ describe('Vorschau & Einstellungen', () => {
     ).toEqual({ inviteBelow: 5, counterMin: 3 });
   });
 });
+
+describe('Fokus-Wähler & globale Neutralität (AB2)', () => {
+  const eventMap = new Map([
+    [
+      'ev-de-social',
+      { id: 'ev-de-social', titel: 'Hannover Social', datum: '2027-02-01', regionLabel: 'Hannover', countryCode: 'DE', wsdc: false, lat: 52.37, lng: 9.73 },
+    ],
+    [
+      'ev-jp-social',
+      { id: 'ev-jp-social', titel: 'Osaka Night', datum: '2027-02-10', regionLabel: 'Osaka', countryCode: 'JP', wsdc: false, lat: 34.69, lng: 135.5 },
+    ],
+    [
+      'ev-us-wsdc',
+      { id: 'ev-us-wsdc', titel: 'US Open', datum: '2027-11-25', regionLabel: 'Burbank', countryCode: 'US', wsdc: true, lat: 34.18, lng: -118.31 },
+    ],
+    [
+      'ev-jp-wsdc',
+      { id: 'ev-jp-wsdc', titel: 'Tokyo Weekend', datum: '2027-03-01', regionLabel: 'Tokio', countryCode: 'JP', wsdc: true, lat: 35.68, lng: 139.69 },
+    ],
+  ]);
+  const samplePosts = [
+    post({ id: 'p-de', eventId: 'ev-de-social', boardType: 'ticket' }),
+    post({ id: 'p-jp-s', eventId: 'ev-jp-social', boardType: 'ticket' }),
+    post({ id: 'p-jp-w', eventId: 'ev-jp-wsdc', boardType: 'pairup' }),
+    post({ id: 'p-us-1', eventId: 'ev-us-wsdc', boardType: 'ticket' }),
+    post({ id: 'p-us-2', eventId: 'ev-us-wsdc', boardType: 'pairup' }),
+  ];
+
+  it('zählt Länder datengetrieben und sortiert nach Häufigkeit, dann Code', () => {
+    expect(computeBoardCountryCounts(samplePosts, eventMap)).toEqual([
+      { code: 'JP', count: 2 },
+      { code: 'US', count: 2 },
+      { code: 'DE', count: 1 },
+    ]);
+  });
+
+  it('trennt im Fokus-Modus Land und optionale globale WSDC-Festivals sauber', () => {
+    const withGlobal = splitBoardPostsByFocus(samplePosts, eventMap, {
+      country: 'JP',
+      nearCoords: null,
+      radiusKm: null,
+      includeGlobalWsdc: true,
+    });
+    expect(withGlobal.hasFocus).toBe(true);
+    expect(withGlobal.focusPosts.map((p) => p.id)).toEqual(['p-jp-s', 'p-jp-w']);
+    expect(withGlobal.globalWsdcPosts.map((p) => p.id)).toEqual(['p-us-1', 'p-us-2']);
+
+    const onlyFocus = splitBoardPostsByFocus(samplePosts, eventMap, {
+      country: 'JP',
+      nearCoords: null,
+      radiusKm: null,
+      includeGlobalWsdc: false,
+    });
+    expect(onlyFocus.focusPosts.map((p) => p.id)).toEqual(['p-jp-s', 'p-jp-w']);
+    expect(onlyFocus.globalWsdcPosts).toEqual([]);
+  });
+
+  it('teilt weltweit in Non-WSDC und WSDC, bündelt WSDC nach Event', () => {
+    const world = splitBoardPostsByFocus(samplePosts, eventMap, {
+      country: '',
+      nearCoords: null,
+      radiusKm: null,
+      includeGlobalWsdc: true,
+    });
+    expect(world.hasFocus).toBe(false);
+    expect(world.focusPosts.map((p) => p.id)).toEqual(['p-de', 'p-jp-s']);
+    const groups = groupBoardPostsByEvent(world.globalWsdcPosts, eventMap);
+    expect(groups.map((g) => [g.eventId, g.tickets, g.partner])).toEqual([
+      ['ev-jp-wsdc', 0, 1],
+      ['ev-us-wsdc', 1, 1],
+    ]);
+  });
+
+  it('filtert per Umkreis (Luftlinie) um den Standort des Nutzers', () => {
+    const near = splitBoardPostsByFocus(samplePosts, eventMap, {
+      country: '',
+      nearCoords: [35.0, 136.0],
+      radiusKm: 500,
+      includeGlobalWsdc: true,
+    });
+    expect(near.hasFocus).toBe(true);
+    expect(near.focusPosts.map((p) => p.id)).toEqual(['p-jp-s', 'p-jp-w']);
+    expect(near.globalWsdcPosts.map((p) => p.id)).toEqual(['p-us-1', 'p-us-2']);
+  });
+});
+

@@ -12,12 +12,18 @@
  *  - Zähler erst ab `BOARD_COUNTER_THRESHOLD` Einträgen (kein abschreckendes „0“/„1“).
  */
 import type { BoardPostPublic } from './board.ts';
+import { calculateHaversineKm } from './geo.ts';
 import type { Locale } from './i18n.ts';
+import type { WcsEvent } from './types.ts';
 
 export type BoardLandingPreset = 'all' | 'tickets' | 'partner';
 export type BoardLandingRole = 'leader' | 'follower';
 
 export const BOARD_LANDING_PRESETS: readonly BoardLandingPreset[] = ['all', 'tickets', 'partner'];
+
+/** Erlaubte Umkreis-Stufen (km Luftlinie) für „In meiner Nähe“. */
+export const BOARD_RADIUS_OPTIONS = [150, 300, 500] as const;
+export type BoardRadiusKm = (typeof BOARD_RADIUS_OPTIONS)[number];
 
 /** Standard-Schwelle; im Admin überschreibbar (`site_settings`, siehe `boardLandingSettings.ts`). */
 /* Zähler (z. B. „3 Tickets · 2 Partner:innen gesucht“) erst ab dieser Gesamtzahl einblenden. */
@@ -50,18 +56,37 @@ export function getBoardLandingCanonicalUrl(preset: BoardLandingPreset, locale: 
   return `${BOARD_LANDING_ORIGIN}${getBoardLandingPath(preset, locale)}`;
 }
 
+export function normalizeBoardCountryCode(value: unknown): string {
+  const cc = typeof value === 'string' ? value.trim().toUpperCase() : '';
+  return /^[A-Z]{2}$/.test(cc) ? cc : '';
+}
+
+export function normalizeBoardRadius(value: unknown): BoardRadiusKm | null {
+  const num = typeof value === 'number' ? value : Number(String(value ?? '').trim());
+  return (BOARD_RADIUS_OPTIONS as readonly number[]).includes(num) ? (num as BoardRadiusKm) : null;
+}
+
 /**
- * Teilbarer Filter-Link (Rolle und/oder Event). `canonical` bleibt trotzdem parameterlos.
+ * Teilbarer Filter-Link (Rolle, Event, Land und/oder Radius). `canonical` bleibt trotzdem parameterlos.
  */
 export function buildBoardLandingShareUrl(
   preset: BoardLandingPreset,
   locale: Locale,
-  filters: { role?: BoardLandingRole | ''; event?: string } = {},
+  filters: {
+    role?: BoardLandingRole | '';
+    event?: string;
+    country?: string;
+    radius?: BoardRadiusKm | null;
+  } = {},
 ): string {
   const params = new URLSearchParams();
   if (filters.role === 'leader' || filters.role === 'follower') params.set('role', filters.role);
   const eventSlug = (filters.event || '').trim();
   if (eventSlug && /^[A-Za-z0-9_.:-]+$/.test(eventSlug)) params.set('event', eventSlug);
+  const cc = normalizeBoardCountryCode(filters.country);
+  if (cc) params.set('country', cc);
+  const radius = normalizeBoardRadius(filters.radius);
+  if (radius !== null) params.set('radius', String(radius));
   const query = params.toString();
   return `${getBoardLandingCanonicalUrl(preset, locale)}${query ? `?${query}` : ''}`;
 }
@@ -69,16 +94,25 @@ export function buildBoardLandingShareUrl(
 export interface BoardLandingFilters {
   role: BoardLandingRole | '';
   event: string;
+  country?: string;
+  radius?: BoardRadiusKm | null;
 }
 
-/** Liest `?role=` und `?event=` robust aus einem Query-String (unbekannte Werte werden verworfen). */
-export function parseBoardLandingFilters(search: string): BoardLandingFilters {
+/** Liest `?role=`, `?event=`, `?country=` und `?radius=` robust aus einem Query-String. */
+export function parseBoardLandingFilters(search: string): {
+  role: BoardLandingRole | '';
+  event: string;
+  country: string;
+  radius: BoardRadiusKm | null;
+} {
   const params = new URLSearchParams(search || '');
   const rawRole = (params.get('role') || '').toLowerCase();
   const rawEvent = (params.get('event') || '').trim();
   return {
     role: rawRole === 'leader' || rawRole === 'follower' ? rawRole : '',
     event: /^[A-Za-z0-9_.:-]+$/.test(rawEvent) ? rawEvent : '',
+    country: normalizeBoardCountryCode(params.get('country')),
+    radius: normalizeBoardRadius(params.get('radius')),
   };
 }
 
@@ -107,6 +141,144 @@ export function filterBoardLandingPosts<T extends BoardPostPublic>(
       matchesBoardLandingRole(p, filters.role) &&
       (!filters.event || p.eventId === filters.event),
   );
+}
+
+export interface BoardCountryCount {
+  code: string;
+  count: number;
+}
+
+/** Zählt aktive Einträge je Land (ISO-2), sortiert nach Häufigkeit absteigend, dann Code. */
+export function computeBoardCountryCounts(
+  posts: readonly BoardPostPublic[],
+  eventById: ReadonlyMap<string, Pick<WcsEvent, 'countryCode'>>,
+): BoardCountryCount[] {
+  const map = new Map<string, number>();
+  for (const post of posts) {
+    const cc = normalizeBoardCountryCode(eventById.get(post.eventId)?.countryCode);
+    if (!cc) continue;
+    map.set(cc, (map.get(cc) ?? 0) + 1);
+  }
+  return Array.from(map.entries())
+    .map(([code, count]) => ({ code, count }))
+    .sort((a, b) => b.count - a.count || a.code.localeCompare(b.code));
+}
+
+export interface BoardEventGroup<T extends BoardPostPublic = BoardLandingPost> {
+  eventId: string;
+  event?: Pick<WcsEvent, 'id' | 'titel' | 'datum' | 'regionLabel' | 'countryCode' | 'wsdc'>;
+  posts: T[];
+  tickets: number;
+  partner: number;
+}
+
+/** Bündelt Posts nach Event (sortiert nach Event-Datum, dann Titel). */
+export function groupBoardPostsByEvent<T extends BoardPostPublic>(
+  posts: readonly T[],
+  eventById: ReadonlyMap<string, Pick<WcsEvent, 'id' | 'titel' | 'datum' | 'regionLabel' | 'countryCode' | 'wsdc'>>,
+): BoardEventGroup<T>[] {
+  const map = new Map<string, BoardEventGroup<T>>();
+  for (const post of posts) {
+    let group = map.get(post.eventId);
+    if (!group) {
+      group = {
+        eventId: post.eventId,
+        event: eventById.get(post.eventId),
+        posts: [],
+        tickets: 0,
+        partner: 0,
+      };
+      map.set(post.eventId, group);
+    }
+    group.posts.push(post);
+    if (post.boardType === 'ticket') group.tickets += 1;
+    else if (post.boardType === 'pairup') group.partner += 1;
+  }
+  return Array.from(map.values()).sort((a, b) => {
+    const da = a.event?.datum || '9999-99-99';
+    const db = b.event?.datum || '9999-99-99';
+    if (da !== db) return da.localeCompare(db);
+    return (a.event?.titel || a.eventId).localeCompare(b.event?.titel || b.eventId);
+  });
+}
+
+export interface BoardFocusSplitOptions {
+  country: string;
+  nearCoords: readonly [number, number] | null;
+  radiusKm: BoardRadiusKm | null;
+  includeGlobalWsdc: boolean;
+}
+
+export interface BoardFocusSplitResult<T extends BoardPostPublic = BoardLandingPost> {
+  hasFocus: boolean;
+  focusPosts: T[];
+  globalWsdcPosts: T[];
+  distanceByPostId: Map<string, number>;
+}
+
+/**
+ * Weltweit neutrale Zweiteilung (AB2):
+ * - Mit Fokus (Land oder Standort+Radius): lokale/passende Einträge in `focusPosts`,
+ *   übrige WSDC-Festivals weltweit (sofern `includeGlobalWsdc`) in `globalWsdcPosts`.
+ * - Ohne Fokus (Weltweit): Non-WSDC in `focusPosts`, WSDC in `globalWsdcPosts`
+ *   (wenn beides existiert; sonst alles flach in `focusPosts`).
+ */
+export function splitBoardPostsByFocus<T extends BoardPostPublic>(
+  posts: readonly T[],
+  eventById: ReadonlyMap<string, Pick<WcsEvent, 'countryCode' | 'wsdc' | 'lat' | 'lng'>>,
+  options: BoardFocusSplitOptions,
+): BoardFocusSplitResult<T> {
+  const cc = normalizeBoardCountryCode(options.country);
+  const near = options.nearCoords && options.radiusKm !== null ? options.nearCoords : null;
+  const radiusKm = near ? options.radiusKm : null;
+  const distanceByPostId = new Map<string, number>();
+
+  if (near) {
+    for (const post of posts) {
+      const ev = eventById.get(post.eventId);
+      if (ev && typeof ev.lat === 'number' && typeof ev.lng === 'number' && Number.isFinite(ev.lat) && Number.isFinite(ev.lng)) {
+        distanceByPostId.set(post.id, Math.round(calculateHaversineKm(near, [ev.lat, ev.lng])));
+      }
+    }
+  }
+
+  const hasFocus = Boolean(cc || (near && radiusKm !== null));
+  if (!hasFocus) {
+    const nonWsdc: T[] = [];
+    const wsdc: T[] = [];
+    for (const post of posts) {
+      if (eventById.get(post.eventId)?.wsdc) wsdc.push(post);
+      else nonWsdc.push(post);
+    }
+    if (nonWsdc.length > 0 && wsdc.length > 0) {
+      return { hasFocus: false, focusPosts: nonWsdc, globalWsdcPosts: wsdc, distanceByPostId };
+    }
+    return { hasFocus: false, focusPosts: [...posts], globalWsdcPosts: [], distanceByPostId };
+  }
+
+  const focusPosts: T[] = [];
+  const globalWsdcPosts: T[] = [];
+  for (const post of posts) {
+    const ev = eventById.get(post.eventId);
+    const inFocus = near && radiusKm !== null
+      ? (() => {
+          const dist = distanceByPostId.get(post.id);
+          return typeof dist === 'number' && dist <= radiusKm;
+        })()
+      : normalizeBoardCountryCode(ev?.countryCode) === cc;
+
+    if (inFocus) {
+      focusPosts.push(post);
+    } else if (options.includeGlobalWsdc && ev?.wsdc) {
+      globalWsdcPosts.push(post);
+    }
+  }
+
+  if (near) {
+    focusPosts.sort((a, b) => (distanceByPostId.get(a.id) ?? 99999) - (distanceByPostId.get(b.id) ?? 99999));
+  }
+
+  return { hasFocus: true, focusPosts, globalWsdcPosts, distanceByPostId };
 }
 
 export interface BoardLandingCounts {

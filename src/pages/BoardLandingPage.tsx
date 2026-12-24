@@ -15,13 +15,19 @@ import { getBoardPostBadgeLabel, type BoardPostPublic, type BoardType } from '..
 import {
   BOARD_LANDING_EVENTS,
   BOARD_LANDING_PRESETS,
+  BOARD_RADIUS_OPTIONS,
   buildBoardLandingShareUrl,
+  computeBoardCountryCounts,
   countBoardLandingPosts,
   filterBoardLandingPosts,
   formatBoardLandingCounter,
+  groupBoardPostsByEvent,
+  normalizeBoardCountryCode,
   parseBoardLandingPreview,
   shouldShowBoardInvitation,
+  splitBoardPostsByFocus,
   type BoardLandingPreviewMode,
+  type BoardRadiusKm,
   getBoardLandingPath,
   getBoardLandingState,
   parseBoardLandingFilters,
@@ -29,7 +35,8 @@ import {
   type BoardLandingPreset,
   type BoardLandingRole,
 } from '../lib/boardLanding.ts';
-import { getCurrentLocale, getLocalizedRoute, type Locale } from '../lib/i18n.ts';
+import { LOCATION_PIN_INNER_PATH, LOCATION_PIN_OUTER_PATH } from '../lib/brandIcons.ts';
+import { getCountryName, getCurrentLocale, getLocalizedRoute, type Locale } from '../lib/i18n.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
 import type { EventsPayload, WcsEvent } from '../lib/types.ts';
@@ -143,6 +150,33 @@ function formatDate(iso: string, locale: Locale): string {
   });
 }
 
+const STORAGE_FOCUS_COUNTRY = 'wcs-board-focus-country';
+const STORAGE_INCLUDE_GLOBAL_WSDC = 'wcs-board-include-global-wsdc';
+
+function formatBoardCountryLabel(code: string, locale: Locale): string {
+  const cc = normalizeBoardCountryCode(code);
+  if (!cc) return '';
+  if (cc === 'GB') return locale === 'en' ? 'United Kingdom' : 'Großbritannien';
+  return getCountryName(cc, locale) || cc;
+}
+
+function readStoredFocusCountry(): string {
+  try {
+    return normalizeBoardCountryCode(window.localStorage.getItem(STORAGE_FOCUS_COUNTRY));
+  } catch {
+    return '';
+  }
+}
+
+function readStoredIncludeGlobalWsdc(): boolean {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_INCLUDE_GLOBAL_WSDC);
+    return raw === null ? true : raw !== '0';
+  } catch {
+    return true;
+  }
+}
+
 export function BoardLandingPage({ preset }: BoardLandingPageProps) {
   const locale = getCurrentLocale();
   const isDe = locale === 'de';
@@ -159,9 +193,23 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
   );
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
-  const [filters, setFilters] = useState(() =>
-    parseBoardLandingFilters(typeof window === 'undefined' ? '' : window.location.search),
+  const [filters, setFilters] = useState(() => {
+    if (typeof window === 'undefined') {
+      return { role: '' as BoardLandingRole | '', event: '', country: '', radius: null as BoardRadiusKm | null };
+    }
+    const parsed = parseBoardLandingFilters(window.location.search);
+    if (!parsed.country && parsed.radius === null) {
+      return { ...parsed, country: readStoredFocusCountry() };
+    }
+    return parsed;
+  });
+  const [includeGlobalWsdc, setIncludeGlobalWsdc] = useState<boolean>(() =>
+    typeof window === 'undefined' ? true : readStoredIncludeGlobalWsdc(),
   );
+  const [nearCoords, setNearCoords] = useState<[number, number] | null>(null);
+  const [nearLoading, setNearLoading] = useState(false);
+  const [nearError, setNearError] = useState('');
+  const [openWsdcGroups, setOpenWsdcGroups] = useState<Record<string, boolean>>({});
   const [pickedEventId, setPickedEventId] = useState('');
   const [composerOpen, setComposerOpen] = useState(false);
   const [composerType, setComposerType] = useState<BoardType>(preset === 'partner' ? 'pairup' : 'ticket');
@@ -215,9 +263,43 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
     [effectivePosts, preset, filters],
   );
   const presetPosts = useMemo(() => filterBoardLandingPosts(effectivePosts, preset), [effectivePosts, preset]);
+  const countryCounts = useMemo(() => computeBoardCountryCounts(presetPosts, eventById), [presetPosts, eventById]);
+  const countryOptions = useMemo(
+    () =>
+      [...countryCounts].sort((a, b) =>
+        formatBoardCountryLabel(a.code, locale).localeCompare(formatBoardCountryLabel(b.code, locale), locale),
+      ),
+    [countryCounts, locale],
+  );
+  // Ein gemerktes Land aus localStorage nur dann anwenden, wenn es tatsächlich aktive Einträge enthält
+  // (verhindert einen „stummen“ leeren Zustand nach einem Seitenwechsel).
+  const activeCountry = useMemo(() => {
+    if (!filters.country) return '';
+    return countryCounts.some((c) => c.code === filters.country) ? filters.country : '';
+  }, [filters.country, countryCounts]);
+
+  const isNearMode = filters.radius !== null && nearCoords !== null;
+  const focusSplit = useMemo(
+    () =>
+      splitBoardPostsByFocus(visiblePosts, eventById, {
+        country: isNearMode ? '' : activeCountry,
+        nearCoords: isNearMode ? nearCoords : null,
+        radiusKm: isNearMode ? filters.radius : null,
+        includeGlobalWsdc,
+      }),
+    [visiblePosts, eventById, isNearMode, activeCountry, nearCoords, filters.radius, includeGlobalWsdc],
+  );
+  const wsdcGroups = useMemo(
+    () => groupBoardPostsByEvent(focusSplit.globalWsdcPosts, eventById),
+    [focusSplit.globalWsdcPosts, eventById],
+  );
+  const showFocusInfo = presetPosts.length >= settings.counterMin && countryCounts.length > 0;
+  const totalRenderedCount = focusSplit.focusPosts.length + focusSplit.globalWsdcPosts.length;
+  const hasVisiblePosts = totalRenderedCount > 0;
+
   const counterText = formatBoardLandingCounter(countBoardLandingPosts(presetPosts), locale, settings.counterMin);
   const showInvitation = shouldShowBoardInvitation(presetPosts.length, settings.inviteBelow, preview);
-  const listState = getBoardLandingState(visiblePosts.length);
+  const listState = getBoardLandingState(hasVisiblePosts ? totalRenderedCount : 0);
   const hasPostsInPreset = presetPosts.length > 0;
   const noMatch = listState === 'empty' && hasPostsInPreset;
 
@@ -242,11 +324,89 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
   const pickedHref = pickedEvent ? getEventDetailPath(pickedEvent, locale) : null;
   const filteredEvent = filters.event ? eventById.get(filters.event) : undefined;
 
-  const shareUrl = buildBoardLandingShareUrl(preset, locale, filters);
+  const shareUrl = buildBoardLandingShareUrl(preset, locale, {
+    ...filters,
+    country: isNearMode ? '' : activeCountry,
+  });
 
   const setRole = (role: BoardLandingRole | '') => {
     setFilters((prev) => ({ ...prev, role }));
     trackUmamiEvent(BOARD_LANDING_EVENTS.filter, { preset, rolle: role || 'alle' });
+  };
+
+  const persistCountry = (code: string) => {
+    try {
+      if (code) window.localStorage.setItem(STORAGE_FOCUS_COUNTRY, code);
+      else window.localStorage.removeItem(STORAGE_FOCUS_COUNTRY);
+    } catch {
+      // Speicher optional (z. B. privater Modus).
+    }
+  };
+
+  const setFocusCountry = (code: string) => {
+    const cc = normalizeBoardCountryCode(code);
+    setNearError('');
+    setNearCoords(null);
+    setFilters((prev) => ({ ...prev, country: cc, radius: null }));
+    persistCountry(cc);
+    trackUmamiEvent(BOARD_LANDING_EVENTS.filter, { preset, fokus: cc || 'weltweit' });
+  };
+
+  const requestNearMe = (radius: BoardRadiusKm = 300) => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      setNearError(
+        isDe
+          ? 'Dein Browser unterstützt keine Standortabfrage. Wähle einfach ein Land aus.'
+          : 'Your browser does not support location access. Just pick a country instead.',
+      );
+      return;
+    }
+    setNearLoading(true);
+    setNearError('');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setNearLoading(false);
+        setNearCoords([pos.coords.latitude, pos.coords.longitude]);
+        setFilters((prev) => ({ ...prev, country: '', radius }));
+        persistCountry('');
+        trackUmamiEvent(BOARD_LANDING_EVENTS.filter, { preset, fokus: 'naehe' });
+      },
+      () => {
+        setNearLoading(false);
+        setNearError(
+          isDe
+            ? 'Standort nicht freigegeben. Wähle stattdessen ein Land aus dem Menü.'
+            : 'Location access was denied. Pick a country from the menu instead.',
+        );
+      },
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 },
+    );
+  };
+
+  const handleFocusSelect = (value: string) => {
+    if (value === 'NEAR') {
+      requestNearMe(filters.radius ?? 300);
+      return;
+    }
+    setFocusCountry(value);
+  };
+
+  const setNearRadius = (radius: BoardRadiusKm) => {
+    setFilters((prev) => ({ ...prev, radius }));
+    trackUmamiEvent(BOARD_LANDING_EVENTS.filter, { preset, radius: String(radius) });
+  };
+
+  const toggleIncludeGlobalWsdc = (checked: boolean) => {
+    setIncludeGlobalWsdc(checked);
+    try {
+      window.localStorage.setItem(STORAGE_INCLUDE_GLOBAL_WSDC, checked ? '1' : '0');
+    } catch {
+      // Speicher optional.
+    }
+  };
+
+  const toggleWsdcGroup = (eventId: string) => {
+    setOpenWsdcGroups((prev) => ({ ...prev, [eventId]: !prev[eventId] }));
   };
 
   const copyShare = async () => {
@@ -411,95 +571,379 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
               )}
 
               {hasPostsInPreset && (
-                <div class="flex flex-wrap items-center gap-2" data-board-filters>
-                  <span class="text-xs font-semibold text-wcsNavy-500 dark:text-slate-400">
-                    {isDe ? 'Rolle:' : 'Role:'}
-                  </span>
-                  {(
-                    [
-                      ['', isDe ? 'Alle' : 'All'],
-                      ['leader', 'Leader'],
-                      ['follower', 'Follower'],
-                    ] as Array<[BoardLandingRole | '', string]>
-                  ).map(([value, label]) => (
-                    <button
-                      key={value || 'all'}
-                      type="button"
-                      onClick={() => setRole(value)}
-                      aria-pressed={filters.role === value}
-                      class={`px-3 py-1 rounded-full text-xs font-semibold border cursor-pointer ${
-                        filters.role === value
-                          ? 'bg-wcsPink-600 dark:bg-wcsPink-500 text-white dark:text-wcsNavy-950 border-transparent'
-                          : 'bg-wcsNavy-50 dark:bg-wcsNavy-800 border-wcsNavy-200 dark:border-slate-700'
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                  {filters.event && (
-                    <button
-                      type="button"
-                      onClick={() => setFilters((prev) => ({ ...prev, event: '' }))}
-                      class="px-3 py-1 rounded-full text-xs font-semibold border border-wcsNavy-200 dark:border-slate-700 bg-wcsNavy-50 dark:bg-wcsNavy-800 cursor-pointer"
-                    >
-                      {isDe ? 'Event: ' : 'Event: '}
-                      {filteredEvent?.titel || filters.event} ✕
-                    </button>
+                <div class="space-y-2.5" data-board-filters>
+                  <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700/80 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <svg
+                        class="w-4 h-4 text-wcsPink-600 dark:text-wcsPink-400 shrink-0"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        aria-hidden="true"
+                      >
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+                      </svg>
+                      <label for="board-focus-select" class="font-semibold text-wcsNavy-700 dark:text-slate-200">
+                        {isDe ? 'Fokus:' : 'Focus:'}
+                      </label>
+                      <select
+                        id="board-focus-select"
+                        data-board-focus-select
+                        value={isNearMode ? 'NEAR' : activeCountry}
+                        onChange={(e) => handleFocusSelect((e.currentTarget as HTMLSelectElement).value)}
+                        class="rounded-lg border border-wcsNavy-200 dark:border-slate-600 bg-white dark:bg-wcsNavy-900 text-wcsNavy-900 dark:text-slate-100 px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
+                      >
+                        <option value="">
+                          {isDe ? `Weltweit (${presetPosts.length})` : `Worldwide (${presetPosts.length})`}
+                        </option>
+                        {countryOptions.map((item) => (
+                          <option key={item.code} value={item.code}>
+                            {formatBoardCountryLabel(item.code, locale)} ({item.count})
+                          </option>
+                        ))}
+                        <option value="NEAR">
+                          {isDe ? 'In meiner Nähe (Standort)' : 'Near me (location)'}
+                        </option>
+                      </select>
+                      {nearLoading && (
+                        <span class="text-wcsNavy-500 dark:text-slate-400">
+                          {isDe ? 'Standort wird ermittelt…' : 'Finding location…'}
+                        </span>
+                      )}
+                      {isNearMode && (
+                        <div class="inline-flex items-center gap-1" role="group" aria-label={isDe ? 'Umkreis' : 'Radius'}>
+                          {BOARD_RADIUS_OPTIONS.map((r) => (
+                            <button
+                              key={r}
+                              type="button"
+                              onClick={() => setNearRadius(r)}
+                              aria-pressed={filters.radius === r}
+                              class={`px-2 py-1 rounded-md border text-xs font-semibold cursor-pointer ${
+                                filters.radius === r
+                                  ? 'bg-wcsPink-600 dark:bg-wcsPink-500 text-white dark:text-wcsNavy-950 border-transparent'
+                                  : 'bg-white dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-600'
+                              }`}
+                            >
+                              {r} km
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                      {focusSplit.hasFocus && (
+                        <label
+                          class="inline-flex items-center gap-1.5 cursor-pointer text-wcsNavy-600 dark:text-slate-300"
+                          data-board-focus-wsdc-toggle
+                        >
+                          <input
+                            type="checkbox"
+                            checked={includeGlobalWsdc}
+                            onChange={(e) => toggleIncludeGlobalWsdc((e.currentTarget as HTMLInputElement).checked)}
+                            class="accent-wcsPink-600 dark:accent-wcsPink-500"
+                          />
+                          {isDe ? 'WSDC weltweit mitzeigen' : 'Include worldwide WSDC'}
+                        </label>
+                      )}
+                      <span class="font-semibold text-wcsNavy-500 dark:text-slate-400">
+                        {isDe ? 'Rolle:' : 'Role:'}
+                      </span>
+                      {(
+                        [
+                          ['', isDe ? 'Alle' : 'All'],
+                          ['leader', 'Leader'],
+                          ['follower', 'Follower'],
+                        ] as Array<[BoardLandingRole | '', string]>
+                      ).map(([value, label]) => (
+                        <button
+                          key={value || 'all'}
+                          type="button"
+                          onClick={() => setRole(value)}
+                          aria-pressed={filters.role === value}
+                          class={`px-2.5 py-1 rounded-full text-xs font-semibold border cursor-pointer ${
+                            filters.role === value
+                              ? 'bg-wcsPink-600 dark:bg-wcsPink-500 text-white dark:text-wcsNavy-950 border-transparent'
+                              : 'bg-white dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-600'
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                      {filters.event && (
+                        <button
+                          type="button"
+                          onClick={() => setFilters((prev) => ({ ...prev, event: '' }))}
+                          class="px-2.5 py-1 rounded-full text-xs font-semibold border border-wcsNavy-200 dark:border-slate-600 bg-white dark:bg-wcsNavy-900 cursor-pointer"
+                        >
+                          {isDe ? 'Event: ' : 'Event: '}
+                          {filteredEvent?.titel || filters.event} ✕
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={copyShare}
+                        class="px-2.5 py-1 rounded-full text-xs font-semibold border border-wcsNavy-200 dark:border-slate-600 bg-white dark:bg-wcsNavy-900 cursor-pointer"
+                      >
+                        {copied ? (isDe ? 'Kopiert ✓' : 'Copied ✓') : isDe ? 'Link teilen' : 'Share link'}
+                      </button>
+                    </div>
+                  </div>
+
+                  {nearError && (
+                    <p class="text-xs text-amber-700 dark:text-amber-300 px-1" role="status">
+                      {nearError}
+                    </p>
                   )}
-                  <button
-                    type="button"
-                    onClick={copyShare}
-                    class="ml-auto px-3 py-1 rounded-full text-xs font-semibold border border-wcsNavy-200 dark:border-slate-700 bg-wcsNavy-50 dark:bg-wcsNavy-800 cursor-pointer"
-                  >
-                    {copied ? (isDe ? 'Kopiert ✓' : 'Copied ✓') : isDe ? 'Link teilen' : 'Share link'}
-                  </button>
+
+                  {showFocusInfo && (
+                    <p
+                      class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-wcsNavy-600 dark:text-slate-300 px-1"
+                      data-board-focus-info
+                    >
+                      <span class="font-semibold text-wcsNavy-800 dark:text-slate-100">
+                        {isDe
+                          ? `${presetPosts.length} ${presetPosts.length === 1 ? 'Eintrag' : 'Einträge'} in ${countryCounts.length} ${countryCounts.length === 1 ? 'Land' : 'Ländern'}`
+                          : `${presetPosts.length} ${presetPosts.length === 1 ? 'post' : 'posts'} in ${countryCounts.length} ${countryCounts.length === 1 ? 'country' : 'countries'}`}
+                      </span>
+                      {countryCounts.slice(0, 3).map((item) => (
+                        <button
+                          key={item.code}
+                          type="button"
+                          onClick={() => setFocusCountry(activeCountry === item.code && !isNearMode ? '' : item.code)}
+                          class={`hidden sm:inline-flex items-center px-2 py-0.5 rounded-full border text-xs font-semibold cursor-pointer transition-colors ${
+                            activeCountry === item.code && !isNearMode
+                              ? 'bg-wcsPink-600 dark:bg-wcsPink-500 text-white dark:text-wcsNavy-950 border-transparent'
+                              : 'bg-wcsNavy-50 dark:bg-wcsNavy-800 border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-400'
+                          }`}
+                        >
+                          {item.code} ({item.count})
+                        </button>
+                      ))}
+                      {countryCounts.length > 3 && (
+                        <span class="hidden sm:inline text-wcsNavy-500 dark:text-slate-400">
+                          {isDe
+                            ? `+${countryCounts.length - 3} weitere`
+                            : `+${countryCounts.length - 3} more`}
+                        </span>
+                      )}
+                    </p>
+                  )}
                 </div>
               )}
 
               {listState === 'list' && (
-                <ul class="grid gap-3 sm:grid-cols-2" data-board-list>
-                  {visiblePosts.map((post) => {
-                    const ev = eventById.get(post.eventId);
-                    const detailPath = ev ? getEventDetailPath(ev, locale) : null;
-                    const href = detailPath ? `${detailPath}#board-reply=${encodeURIComponent(post.id)}` : null;
-                    const meta = [
-                      post.level,
-                      post.price,
-                      post.displayName,
-                    ].filter((v) => v && String(v).trim());
-                    return (
-                      <li key={post.id} class={card} data-board-entry>
-                        <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-wcsPink-100 text-wcsPink-700 dark:bg-wcsPink-900/50 dark:text-wcsPink-300">
-                          {getBoardPostBadgeLabel(post as BoardPostPublic, locale)}
-                        </span>
-                        {ev && (
-                          <p class="mt-2 text-sm font-bold text-wcsNavy-900 dark:text-white">
-                            {ev.titel}
-                            <span class="block text-xs font-normal text-wcsNavy-500 dark:text-slate-400">
-                              {formatDate(ev.datum, locale)}
-                              {ev.regionLabel ? ` · ${ev.regionLabel}` : ''}
+                <div class="space-y-6">
+                  {focusSplit.focusPosts.length > 0 && (
+                    <section class="space-y-3">
+                      {(focusSplit.hasFocus || wsdcGroups.length > 0) && (
+                        <div class="flex items-center justify-between gap-2 border-b border-wcsNavy-200 dark:border-slate-700 pb-2">
+                          <h2 class="text-sm font-bold text-wcsNavy-900 dark:text-white flex items-center gap-2">
+                            <svg
+                              class="w-4 h-4 text-wcsPink-600 dark:text-wcsPink-400 shrink-0"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              aria-hidden="true"
+                            >
+                              <path stroke-linecap="round" stroke-linejoin="round" d={LOCATION_PIN_INNER_PATH} />
+                              <path stroke-linecap="round" stroke-linejoin="round" d={LOCATION_PIN_OUTER_PATH} />
+                            </svg>
+                            <span>
+                              {focusSplit.hasFocus
+                                ? isNearMode
+                                  ? isDe
+                                    ? `Im Umkreis ≤ ${filters.radius} km`
+                                    : `Within ${filters.radius} km`
+                                  : isDe
+                                    ? `In ${formatBoardCountryLabel(activeCountry, locale)}`
+                                    : `In ${formatBoardCountryLabel(activeCountry, locale)}`
+                                : isDe
+                                  ? 'Socials & Workshops weltweit'
+                                  : 'Socials & workshops worldwide'}
                             </span>
-                          </p>
-                        )}
-                        {meta.length > 0 && (
-                          <p class="mt-1 text-xs text-wcsNavy-600 dark:text-slate-300">{meta.join(' · ')}</p>
-                        )}
-                        {post.note && (
-                          <p class="mt-2 text-sm text-wcsNavy-700 dark:text-slate-300">{post.note}</p>
-                        )}
-                        {href && (
-                          <a
-                            href={href}
-                            onClick={() => trackUmamiEvent(BOARD_LANDING_EVENTS.entry, { preset })}
-                            class="mt-3 inline-flex text-sm font-semibold text-wcsPink-700 dark:text-wcsPink-300 hover:underline"
+                            <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-wcsPink-100 text-wcsPink-700 dark:bg-wcsPink-900/50 dark:text-wcsPink-300">
+                              {focusSplit.focusPosts.length}
+                            </span>
+                          </h2>
+                          <span class="text-xs text-wcsNavy-500 dark:text-slate-400">
+                            {isNearMode ? (isDe ? 'Nach Nähe' : 'By distance') : isDe ? 'Nach Datum' : 'By date'}
+                          </span>
+                        </div>
+                      )}
+                      <ul class="grid gap-3 sm:grid-cols-2" data-board-list>
+                        {focusSplit.focusPosts.map((post) => {
+                          const ev = eventById.get(post.eventId);
+                          const detailPath = ev ? getEventDetailPath(ev, locale) : null;
+                          const href = detailPath ? `${detailPath}#board-reply=${encodeURIComponent(post.id)}` : null;
+                          const distKm = focusSplit.distanceByPostId.get(post.id);
+                          const meta = [post.level, post.price, post.displayName].filter((v) => v && String(v).trim());
+                          const locLabel = [ev?.regionLabel, ev?.countryCode].filter(Boolean).join(', ');
+                          return (
+                            <li key={post.id} class={card} data-board-entry>
+                              <div class="flex items-center justify-between gap-2">
+                                <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-wcsPink-100 text-wcsPink-700 dark:bg-wcsPink-900/50 dark:text-wcsPink-300">
+                                  {getBoardPostBadgeLabel(post as BoardPostPublic, locale)}
+                                </span>
+                                {locLabel && (
+                                  <span class="text-xs text-wcsNavy-500 dark:text-slate-400 shrink-0">{locLabel}</span>
+                                )}
+                              </div>
+                              {ev && (
+                                <p class="mt-2 text-sm font-bold text-wcsNavy-900 dark:text-white">
+                                  {ev.titel}
+                                  <span class="block text-xs font-normal text-wcsNavy-500 dark:text-slate-400">
+                                    {formatDate(ev.datum, locale)}
+                                    {ev.wsdc ? ' · WSDC' : ''}
+                                    {typeof distKm === 'number' ? ` · ${distKm} km` : ''}
+                                  </span>
+                                </p>
+                              )}
+                              {meta.length > 0 && (
+                                <p class="mt-1 text-xs text-wcsNavy-600 dark:text-slate-300">{meta.join(' · ')}</p>
+                              )}
+                              {post.note && (
+                                <p class="mt-2 text-sm text-wcsNavy-700 dark:text-slate-300">{post.note}</p>
+                              )}
+                              {href && (
+                                <a
+                                  href={href}
+                                  onClick={() => trackUmamiEvent(BOARD_LANDING_EVENTS.entry, { preset })}
+                                  class="mt-3 inline-flex text-sm font-semibold text-wcsPink-700 dark:text-wcsPink-300 hover:underline"
+                                >
+                                  {isDe ? 'Nachricht schreiben →' : 'Send a message →'}
+                                </a>
+                              )}
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </section>
+                  )}
+
+                  {wsdcGroups.length > 0 && (
+                    <section class="space-y-3" data-board-wsdc-section>
+                      <div class="flex items-center justify-between gap-2 border-b border-wcsNavy-200 dark:border-slate-700 pb-2">
+                        <h2 class="text-sm font-bold text-wcsNavy-900 dark:text-white flex items-center gap-2">
+                          <svg
+                            class="w-4 h-4 text-wcsPink-600 dark:text-wcsPink-400 shrink-0"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            aria-hidden="true"
                           >
-                            {isDe ? 'Nachricht schreiben →' : 'Send a message →'}
-                          </a>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
+                            <circle cx="12" cy="12" r="9" />
+                            <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+                          </svg>
+                          <span>
+                            {focusSplit.hasFocus
+                              ? isDe
+                                ? 'Weitere WSDC-Festivals weltweit'
+                                : 'More WSDC festivals worldwide'
+                              : isDe
+                                ? 'WSDC-Festivals weltweit'
+                                : 'WSDC festivals worldwide'}
+                          </span>
+                          <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700">
+                            {focusSplit.globalWsdcPosts.length}
+                          </span>
+                        </h2>
+                        <span class="text-xs text-wcsNavy-500 dark:text-slate-400">
+                          {isDe ? 'Gebündelt nach Event' : 'Grouped by event'}
+                        </span>
+                      </div>
+                      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                        {wsdcGroups.map((group) => {
+                          const isOpen = !!openWsdcGroups[group.eventId];
+                          const summaryParts: string[] = [];
+                          if (group.tickets > 0) {
+                            summaryParts.push(
+                              isDe
+                                ? `${group.tickets} ${group.tickets === 1 ? 'Ticket' : 'Tickets'}`
+                                : `${group.tickets} ${group.tickets === 1 ? 'ticket' : 'tickets'}`,
+                            );
+                          }
+                          if (group.partner > 0) {
+                            summaryParts.push(
+                              isDe ? `${group.partner} Partner` : `${group.partner} partner`,
+                            );
+                          }
+                          const evLoc = [group.event?.regionLabel, group.event?.countryCode].filter(Boolean).join(', ');
+                          return (
+                            <div
+                              key={group.eventId}
+                              class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700/80 p-4 space-y-2"
+                              data-board-wsdc-group={group.eventId}
+                            >
+                              <button
+                                type="button"
+                                onClick={() => toggleWsdcGroup(group.eventId)}
+                                aria-expanded={isOpen}
+                                class="w-full text-left flex items-start justify-between gap-2 cursor-pointer"
+                              >
+                                <div class="min-w-0">
+                                  <p class="text-sm font-bold text-wcsNavy-900 dark:text-white truncate">
+                                    {group.event?.titel || group.eventId}
+                                  </p>
+                                  <p class="text-xs text-wcsNavy-500 dark:text-slate-400">
+                                    {evLoc ? `${evLoc} · ` : ''}
+                                    {group.event?.datum ? formatDate(group.event.datum, locale) : ''}
+                                  </p>
+                                </div>
+                                <span class="shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold bg-wcsPink-100 text-wcsPink-700 dark:bg-wcsPink-900/50 dark:text-wcsPink-300">
+                                  {group.posts.length}×
+                                </span>
+                              </button>
+                              <p class="text-xs text-wcsNavy-600 dark:text-slate-300">
+                                {summaryParts.join(' · ')}
+                                <button
+                                  type="button"
+                                  onClick={() => toggleWsdcGroup(group.eventId)}
+                                  class="ml-2 font-semibold text-wcsPink-700 dark:text-wcsPink-300 hover:underline cursor-pointer"
+                                >
+                                  {isOpen ? (isDe ? 'Weniger' : 'Less') : isDe ? 'Anzeigen' : 'Show'}
+                                </button>
+                              </p>
+                              {isOpen && (
+                                <ul class="space-y-2 pt-2 border-t border-wcsNavy-200 dark:border-slate-700">
+                                  {group.posts.map((post) => {
+                                    const ev = eventById.get(post.eventId);
+                                    const detailPath = ev ? getEventDetailPath(ev, locale) : null;
+                                    const href = detailPath ? `${detailPath}#board-reply=${encodeURIComponent(post.id)}` : null;
+                                    const meta = [post.level, post.price, post.displayName].filter((v) => v && String(v).trim());
+                                    return (
+                                      <li key={post.id} class="text-xs space-y-0.5" data-board-entry>
+                                        <p class="font-semibold text-wcsNavy-900 dark:text-white">
+                                          {getBoardPostBadgeLabel(post as BoardPostPublic, locale)}
+                                        </p>
+                                        {meta.length > 0 && (
+                                          <p class="text-wcsNavy-600 dark:text-slate-300">{meta.join(' · ')}</p>
+                                        )}
+                                        {href && (
+                                          <a
+                                            href={href}
+                                            onClick={() => trackUmamiEvent(BOARD_LANDING_EVENTS.entry, { preset })}
+                                            class="inline-flex font-semibold text-wcsPink-700 dark:text-wcsPink-300 hover:underline"
+                                          >
+                                            {isDe ? 'Nachricht schreiben →' : 'Send a message →'}
+                                          </a>
+                                        )}
+                                      </li>
+                                    );
+                                  })}
+                                </ul>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </section>
+                  )}
+                </div>
               )}
 
               {(listState === 'empty' || showInvitation) && (

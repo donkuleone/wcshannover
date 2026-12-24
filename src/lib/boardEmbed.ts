@@ -1332,7 +1332,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
       html += '<div class="board-list">' + visible.map(function (p, i) {
         var metaParts = [escHtml(p.displayName)];
         if (p.price) metaParts.push((isEn ? 'Price: ' : 'Preis: ') + escHtml(p.price));
-        if (p.level) metaParts.push('Level: ' + escHtml(p.level));
+        if (p.level) metaParts.push(escHtml(p.level));
         var age = formatAge(p.createdAt);
         if (age) metaParts.push(escHtml(age));
         var badgeCls = (p.ticketKind === 'couple_part' || p.ticketKind === 'couple_both') ? 'board-badge board-badge-couple' : 'board-badge';

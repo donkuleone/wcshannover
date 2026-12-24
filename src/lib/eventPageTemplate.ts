@@ -1,4 +1,12 @@
-import { PIN_ICON_SVG } from './brandIcons.ts';
+import {
+  BANKNOTE_ICON_SVG,
+  CALENDAR_ICON_SVG,
+  LOCATION_PIN_ICON_SVG,
+  PARTNER_ICON_SVG,
+  PIN_ICON_SVG,
+  TICKET_ICON_SVG,
+  USERS_ICON_SVG,
+} from './brandIcons.ts';
 import {
   buildInlineReadEngagementScript,
   buildUmamiScriptTag,
@@ -376,16 +384,53 @@ h1 {
   margin: 0 0 0.75rem; font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
   font-size: clamp(1.45rem, 3.2vw, 2.15rem); font-weight: 800; line-height: 1.2; color: var(--text-strong);
 }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
 .meta-grid {
-  display: grid; grid-template-columns: 1fr; gap: 0.75rem;
-  margin: 1rem 0 1.25rem; padding: 1rem; border-radius: 1rem;
+  display: flex; flex-direction: column; gap: 0.72rem;
+  margin: 1rem 0 1.25rem; padding: 1rem 1.15rem; border-radius: 1rem;
   background: var(--card-soft); border: 1px solid var(--border);
 }
-.meta-item { font-size: 0.9rem; line-height: 1.45; }
-.meta-item-wide { grid-column: 1 / -1; }
-.meta-label { display: block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 0.15rem; }
-.meta-value { font-weight: 600; color: var(--text-strong); white-space: pre-line; }
+.meta-row {
+  display: flex; align-items: flex-start; gap: 0.65rem;
+  font-size: 0.94rem; line-height: 1.45; color: var(--text-strong);
+}
+.meta-row-date {
+  align-items: center; padding-bottom: 0.68rem; border-bottom: 1px solid var(--border);
+}
+.meta-icon {
+  width: 1.15rem; height: 1.15rem; flex: none; margin-top: 0.14em; color: var(--pink-text);
+}
+.meta-row-date .meta-icon { width: 1.25rem; height: 1.25rem; margin-top: 0; }
+.meta-row-body { min-width: 0; flex: 1; }
+.meta-venue-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.6rem; }
+.meta-geo-actions { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+.meta-geo-pill {
+  display: inline-flex; align-items: center; padding: 0.18rem 0.5rem; border-radius: 0.45rem;
+  background: var(--card); border: 1px solid var(--border);
+  font-size: 0.75rem; font-weight: 600; color: var(--text);
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.meta-geo-pill:hover { border-color: var(--pink); color: var(--pink-text); }
+.meta-value { font-weight: 600; color: var(--text-strong); white-space: pre-line; overflow-wrap: anywhere; }
 .meta-value-date { font-weight: 700; color: var(--pink-text); }
+.meta-date-text { font-size: 1.02rem; line-height: 1.35; }
+.meta-date-sep { color: var(--muted); font-weight: 600; margin: 0 0.3rem; }
+.meta-time-text { color: var(--text-strong); font-weight: 700; font-size: 0.94rem; }
+.meta-chips-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem;
+  padding-top: 0.65rem; border-top: 1px solid var(--border);
+}
+.meta-chip {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  padding: 0.28rem 0.65rem; border-radius: 9999px;
+  font-size: 0.78rem; font-weight: 600;
+  background: var(--card); border: 1px solid var(--border); color: var(--text-strong);
+}
+.meta-chip svg { width: 0.92rem; height: 0.92rem; flex: none; color: var(--pink-text); }
+.meta-chip-accent { border-color: var(--pink); color: var(--pink-text); }
 .meta-link { color: var(--text-strong); text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 2px; transition: color 0.15s ease, text-decoration-color 0.15s ease; }
 .meta-link:hover { color: var(--pink); text-decoration-color: var(--pink); }
 .desc { font-size: 0.96rem; line-height: 1.65; color: var(--text); white-space: pre-line; margin: 0 0 1.35rem; }
@@ -622,7 +667,8 @@ html.dark .badge-hero { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
   .brand-sub { font-size: 0.75rem; }
   .brand-sub-claim { display: inline; }
   .theme-btn, .mobile-menu-btn { padding: 0.625rem; }
-  .meta-grid { grid-template-columns: repeat(2, 1fr); }
+  .meta-grid { padding: 1.1rem 1.25rem; }
+  .meta-date-text { font-size: 1.08rem; }
   .related-grid { grid-template-columns: repeat(2, 1fr); }
   .footer-top { flex-direction: row; }
 }
@@ -1279,58 +1325,71 @@ export function renderStaticEventDetailHtml(
       })()}
 
       <div class="meta-grid">
-        <div class="meta-item">
-          <span class="meta-label">${isDated ? L.dateAndTime : L.scheduleAndTime}</span>
-          <span class="meta-value meta-value-date">${escapeHtml(dateDisplay)}${ev.uhrzeit ? ` · ${escapeHtml(ev.uhrzeit)}` : ''}</span>
+        <div class="meta-row meta-row-date">
+          ${CALENDAR_ICON_SVG}
+          <div class="meta-row-body meta-date-text">
+            <span class="sr-only">${isDated ? L.dateAndTime : L.scheduleAndTime}: </span>
+            <span class="meta-value meta-value-date">${escapeHtml(dateDisplay)}${ev.uhrzeit ? `<span class="meta-date-sep">·</span><span class="meta-time-text">${escapeHtml(ev.uhrzeit)}</span>` : ''}</span>
+          </div>
         </div>
-        <div class="meta-item">
-          <span class="meta-label">${L.venue}</span>
-          <span class="meta-value">${escapeHtml(ev.ort || cityName)}</span>
+        <div class="meta-row">
+          ${LOCATION_PIN_ICON_SVG}
+          <div class="meta-row-body meta-venue-wrap">
+            <span class="sr-only">${L.venue}: </span>
+            <span class="meta-value">${escapeHtml(ev.ort || cityName)}</span>
+            <span class="meta-geo-actions">
+              <a class="meta-geo-pill" href="${escapeHtml(mapsPlaceUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Google Maps (Detailseite)" data-umami-event-bereich="Kopfdaten" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">Google Maps ↗</a>
+              <a class="meta-geo-pill" href="${escapeHtml(mapsDirUrl)}" target="_blank" rel="noopener noreferrer" data-umami-event="Google Maps (Route)" data-umami-event-bereich="Detailseite-Kopfdaten" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">${L.route} ↗</a>
+            </span>
+          </div>
         </div>
         ${
           showOrganizer
-            ? `<div class="meta-item">
-          <span class="meta-label">${L.organizer}</span>
-          <span class="meta-value">${
-            links.website
-              ? `<a class="meta-link" href="${escapeHtml(links.website)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="website" data-umami-event-bereich="Detailseite-Veranstalter" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">${escapeHtml(ev.veranstalter)} ↗</a>`
-              : escapeHtml(ev.veranstalter)
-          }</span>
-        </div>`
-            : ''
-        }
-        ${
-          ev.hero
-            ? `<div class="meta-item">
-          <span class="meta-label">${L.heroLabel}</span>
-          <span class="meta-value"><span class="badge-hero" data-event-hero="true" title="${escapeHtml(L.heroTooltip)}">${L.heroBadge}</span></span>
+            ? `<div class="meta-row">
+          ${USERS_ICON_SVG}
+          <div class="meta-row-body">
+            <span class="sr-only">${L.organizer}: </span>
+            <span class="meta-value">${
+              links.website
+                ? `<a class="meta-link" href="${escapeHtml(links.website)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="website" data-umami-event-bereich="Detailseite-Veranstalter" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">${escapeHtml(ev.veranstalter)} ↗</a>`
+                : escapeHtml(ev.veranstalter)
+            }</span>
+          </div>
         </div>`
             : ''
         }
         ${
           ev.preis
-            ? `<div class="meta-item${ev.preis.length > 55 || ev.preis.includes('\n') ? ' meta-item-wide' : ''}">
-          <span class="meta-label">${L.price}</span>
-          <span class="meta-value">${escapeHtml(ev.preis)}</span>
+            ? `<div class="meta-row">
+          ${BANKNOTE_ICON_SVG}
+          <div class="meta-row-body">
+            <span class="sr-only">${L.price}: </span>
+            <span class="meta-value">${escapeHtml(ev.preis)}</span>
+          </div>
         </div>`
             : ''
         }
         ${(() => {
           const ticketBadge = classifyTicketStatus(ev.ticketStatus, undefined, locale);
-          if (!ticketBadge?.deadlineIso) return '';
-          return `<div class="meta-item" data-event-ticket-deadline="true">
-          <span class="meta-label">${L.ticketStatusLabel}</span>
-          <span class="meta-value">${escapeHtml(ticketBadge.fullLabel)}</span>
-        </div>`;
+          const chips: string[] = [];
+          if (ev.hero) {
+            chips.push(
+              `<span class="badge-hero" data-event-hero="true" title="${escapeHtml(L.heroTooltip)}">${L.heroBadge}</span>`,
+            );
+          }
+          if (ev.anmeldungModus) {
+            chips.push(
+              `<span class="meta-chip" data-event-partner-mode="true">${PARTNER_ICON_SVG}<span><span class="sr-only">${L.regMode}: </span>${escapeHtml(ev.anmeldungModus)}</span></span>`,
+            );
+          }
+          if (ticketBadge?.deadlineIso) {
+            chips.push(
+              `<span class="meta-chip meta-chip-accent" data-event-ticket-deadline="true">${TICKET_ICON_SVG}<span><span class="sr-only">${L.ticketStatusLabel}: </span>${escapeHtml(ticketBadge.fullLabel)}</span></span>`,
+            );
+          }
+          if (chips.length === 0) return '';
+          return `<div class="meta-chips-row">${chips.join('')}</div>`;
         })()}
-        ${
-          ev.anmeldungModus
-            ? `<div class="meta-item" data-event-partner-mode="true">
-          <span class="meta-label">${L.regMode}</span>
-          <span class="meta-value">${escapeHtml(ev.anmeldungModus)}</span>
-        </div>`
-            : ''
-        }
       </div>
 
       <div class="actions">

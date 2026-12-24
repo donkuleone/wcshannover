@@ -239,11 +239,18 @@ function isNudgeBelowMin(cfg: EmbedConfig, posts: PreviewPost[]): boolean {
 export function buildPreviewDocument(
   cfg: EmbedConfig,
   ex: ExampleEvent,
-  opts: { dark: boolean; data: PreviewDataMode; scriptSrc?: string; interactive?: boolean },
+  opts: { dark: boolean; data: PreviewDataMode; scriptSrc?: string; interactive?: boolean; isRealEvent?: boolean },
 ): string {
   const de = cfg.lang === 'de';
   const dark = opts.dark;
   const interactive = Boolean(opts.interactive);
+  const metaSuffix = opts.isRealEvent
+    ? de
+      ? 'Beispiel-Layout'
+      : 'example layout'
+    : de
+      ? 'fiktives Beispiel'
+      : 'fictional example';
 
   // Bewusst eigenständige Veranstalter-Looks (nicht Sugar-Push-Teal), damit sofort klar ist,
   // was zur fremden Event-Seite und was zum eingebetteten Widget gehört.
@@ -338,7 +345,7 @@ h1{margin:0;font-family:${headFont};font-size:23px;line-height:1.15}
 </style></head><body><div class="site">
 <div class="nav"><span class="brand">${escAttr(ex.name)}</span><span class="nav-links">${navItems}</span></div>
 <h1>${de ? 'Anmeldung' : 'Registration'}</h1>
-<div class="meta">${escAttr(ex.dateLabel[cfg.lang])} · ${escAttr(ex.place[cfg.lang])} · ${de ? 'fiktives Beispiel' : 'fictional example'}</div>
+<div class="meta">${[escAttr(ex.dateLabel[cfg.lang]), escAttr(ex.place[cfg.lang]), metaSuffix].filter(Boolean).join(' · ')}</div>
 <div class="card">
 <div class="row"><strong>Full Weekend Pass</strong><span class="status">${de ? 'Ausverkauft · Warteliste' : 'Sold out · Waitlist'}</span></div>
 <div class="btn">${de ? 'Anmeldung / auf die Warteliste' : 'Registration / Join waitlist'}</div>

@@ -15,6 +15,8 @@ import {
   type NudgeShow,
   type PreviewDataMode,
 } from '../lib/organizerEmbed.ts';
+import { formatEventDateDisplay } from '../lib/events.ts';
+import { formatCityDisplayName } from '../lib/geo.ts';
 import { buildEventSlug, hasEventDetailPage } from '../lib/seo.ts';
 import type { EventsPayload, WcsEvent } from '../lib/types.ts';
 
@@ -116,6 +118,9 @@ function PreviewFrame({
 export interface SelectedEmbedEvent {
   id: string;
   url: string;
+  title: string;
+  dateLabel: { de: string; en: string };
+  place: string;
 }
 
 export function EmbedBuilder({
@@ -188,10 +193,39 @@ export function EmbedBuilder({
     ? buildSugarpushBoardUrl(selectedEvent, embedLang)
     : exampleEventUrl(example, embedLang);
 
+  const selectedEventMeta: SelectedEmbedEvent | null = useMemo(() => {
+    if (!selectedEvent) return null;
+    const city = formatCityDisplayName(selectedEvent.region, selectedEvent.regionLabel);
+    const place = [city, selectedEvent.countryCode].filter(Boolean).join(', ');
+    return {
+      id: selectedEvent.id,
+      url: eventUrl,
+      title: selectedEvent.titel,
+      dateLabel: {
+        de: formatEventDateDisplay(selectedEvent, 'de'),
+        en: formatEventDateDisplay(selectedEvent, 'en'),
+      },
+      place,
+    };
+  }, [selectedEvent, eventUrl]);
+
+  const displayExample = useMemo(
+    () =>
+      selectedEventMeta
+        ? {
+            ...example,
+            name: selectedEventMeta.title,
+            dateLabel: selectedEventMeta.dateLabel,
+            place: { de: selectedEventMeta.place, en: selectedEventMeta.place },
+          }
+        : example,
+    [example, selectedEventMeta],
+  );
+
   useEffect(() => {
     if (!onSelectedEventChange) return;
-    onSelectedEventChange(selectedEvent ? { id: selectedEvent.id, url: eventUrl } : null);
-  }, [selectedEvent, eventUrl, onSelectedEventChange]);
+    onSelectedEventChange(selectedEventMeta);
+  }, [selectedEventMeta, onSelectedEventChange]);
 
   const pickExample = (id: ExampleEventId) => {
     const ex = EXAMPLE_EVENTS[id];
@@ -232,13 +266,14 @@ export function EmbedBuilder({
     const origin = typeof window !== 'undefined' ? window.location.origin : '';
     // Bei `auto` folgt die Vorschau dem gewählten Hell/Dunkel der Beispiel-Seite
     const previewCfg: EmbedConfig = { ...cfg, theme: theme === 'auto' ? (previewDark ? 'dark' : 'light') : theme };
-    return buildPreviewDocument(previewCfg, example, {
+    return buildPreviewDocument(previewCfg, displayExample, {
       dark: previewDark,
       data: dataMode,
       scriptSrc: `${origin}/embed/board.js`,
       interactive: isInteractive,
+      isRealEvent: Boolean(selectedEventMeta),
     });
-  }, [format, variant, eventId, eventUrl, embedLang, theme, limit, showDisclaimer, showFilters, nudgeShow, nudgeMin, previewDark, dataMode, exampleId, isInteractive]);
+  }, [format, variant, eventId, eventUrl, embedLang, theme, limit, showDisclaimer, showFilters, nudgeShow, nudgeMin, previewDark, dataMode, displayExample, isInteractive, selectedEventMeta]);
 
   useEffect(() => {
     if (!popupOpen) return;
@@ -637,7 +672,19 @@ export function EmbedBuilder({
           <div class="w-full max-w-[980px] max-h-[92vh] flex flex-col rounded-2xl overflow-hidden shadow-2xl border border-slate-700 bg-slate-900">
             <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 text-xs text-slate-300 border-b border-slate-800">
               <span class="font-semibold truncate">
-                {example.name} · {example.place[embedLang]} · {isDe ? 'fiktives Beispiel' : 'fictional example'}
+                {[
+                  displayExample.name,
+                  displayExample.place[embedLang],
+                  selectedEventMeta
+                    ? isDe
+                      ? 'Beispiel-Layout'
+                      : 'example layout'
+                    : isDe
+                      ? 'fiktives Beispiel'
+                      : 'fictional example',
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
               </span>
               <div class="flex flex-wrap items-center gap-2">
                 {format !== 'link' && (

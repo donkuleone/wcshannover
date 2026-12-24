@@ -92,12 +92,17 @@ test.describe('Veranstalter-Embed-Baukasten (/for-organizers/)', () => {
     const pickedId = await firstOption.getAttribute('data-board-picker-option');
     await firstOption.click();
     await expect(page.locator('[data-board-picker-selected]')).toBeVisible();
+    const pickedTitle = (await page.locator('[data-board-picker-selected] p').first().textContent())?.trim() ?? '';
     if (pickedId) {
       await expect(eventIdField).toHaveValue(pickedId);
       await expect(snippet).toContainText(pickedId);
     }
     await expect(eventUrlField).toHaveValue(/https:\/\/sugarpush\.dance\/(de\/)?events\/.+#board$/);
     await expect(page.locator('[data-embed-preview-frame]').first()).toHaveAttribute('sandbox', /allow-popups/);
+    if (pickedTitle) {
+      await expect(page.frameLocator('[data-embed-preview-frame]').first().locator('.brand')).toHaveText(pickedTitle);
+      await expect(page.getByText(pickedTitle).first()).toBeVisible();
+    }
 
     // Sprache DE/EN aktualisiert die Event-URL automatisch mit
     await page.getByRole('button', { name: 'DE', exact: true }).click();

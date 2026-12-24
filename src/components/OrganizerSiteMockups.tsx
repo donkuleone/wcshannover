@@ -94,16 +94,25 @@ export function MidnightSwingMockup({
 }) {
   const interactive = Boolean(selectedEvent);
   const linkDoc = useMemo(() => buildMidnightLinkDoc(isDe, selectedEvent), [isDe, selectedEvent]);
+  const eventName = selectedEvent?.title || 'Midnight Swing';
+  const monogram = (eventName.trim().charAt(0) || 'M').toUpperCase();
+  const metaLine = selectedEvent
+    ? [isDe ? selectedEvent.dateLabel.de : selectedEvent.dateLabel.en, selectedEvent.place]
+        .filter(Boolean)
+        .join(' · ')
+    : isDe
+      ? '16.–18. Okt. 2027 · Beispielstadt'
+      : 'Oct 16–18, 2027 · Example City';
   return (
     <div class="w-full bg-[#090d14] text-slate-100 font-sans">
       {/* Top Navbar */}
       <header class="px-8 py-4 border-b border-slate-800/90 bg-[#0b1019] flex items-center justify-between gap-4">
-        <div class="flex items-center gap-2.5">
-          <span class="w-7 h-7 rounded-full bg-gradient-to-br from-amber-300 to-amber-500 flex items-center justify-center text-slate-950 font-black text-xs">
-            M
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-7 h-7 rounded-full bg-gradient-to-br from-amber-300 to-amber-500 flex items-center justify-center text-slate-950 font-black text-xs shrink-0">
+            {monogram}
           </span>
-          <span class="tracking-[0.18em] uppercase text-xs font-bold text-amber-200">
-            Midnight Swing
+          <span class="tracking-[0.18em] uppercase text-xs font-bold text-amber-200 truncate max-w-[260px]">
+            {eventName}
           </span>
         </div>
         <nav class="flex items-center gap-6 text-xs text-slate-300">
@@ -124,7 +133,7 @@ export function MidnightSwingMockup({
       <section class="px-8 py-10 bg-gradient-to-br from-[#121826] via-[#0d121d] to-[#1a1410] border-b border-slate-800/80">
         <div class="max-w-2xl space-y-2.5">
           <div class="text-[11px] uppercase tracking-[0.22em] text-amber-300/90 font-semibold">
-            {isDe ? '16.–18. Okt. 2027 · Beispielstadt' : 'Oct 16–18, 2027 · Example City'}
+            {metaLine}
           </div>
           <h3 class="text-3xl font-light tracking-tight text-white">
             {isDe ? 'Tickets & Warteliste' : 'Tickets & Waitlist'}
@@ -310,14 +319,33 @@ export function RiverCityMockup({
     () => buildRiverCityBoardDoc(isDe, effectiveMode, selectedEvent),
     [isDe, effectiveMode, selectedEvent],
   );
+  const eventName = selectedEvent?.title || 'River City WCS';
+  const badgeText = selectedEvent
+    ? isDe
+      ? 'Beispiel-Layout'
+      : 'Example layout'
+    : 'Example Weekend';
+  const heroMeta = selectedEvent
+    ? [
+        isDe ? 'Anmeldung' : 'Registration',
+        isDe ? selectedEvent.dateLabel.de : selectedEvent.dateLabel.en,
+        selectedEvent.place,
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    : isDe
+      ? 'Anmeldung · 7.–9. Mai 2027'
+      : 'Registration · May 7–9, 2027';
   return (
     <div class="w-full bg-white text-slate-900 font-sans">
       {/* Top Navbar */}
       <header class="bg-[#f36f21] px-8 py-4 text-white flex items-center justify-between gap-4">
-        <div class="flex items-center gap-2.5">
-          <span class="font-extrabold tracking-wide text-base uppercase">River City WCS</span>
-          <span class="text-[11px] font-semibold bg-[#0a1a4e] px-2.5 py-0.5 rounded-full">
-            Example Weekend
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="font-extrabold tracking-wide text-base uppercase truncate max-w-[300px]">
+            {eventName}
+          </span>
+          <span class="text-[11px] font-semibold bg-[#0a1a4e] px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0">
+            {badgeText}
           </span>
         </div>
         <nav class="flex items-center gap-6 text-xs font-medium text-white/95">
@@ -335,7 +363,7 @@ export function RiverCityMockup({
       <section class="px-8 py-8 bg-slate-50 border-b border-slate-200">
         <div class="max-w-2xl space-y-2">
           <div class="text-xs font-bold uppercase tracking-wider text-red-700">
-            {isDe ? 'Anmeldung · 7.–9. Mai 2027' : 'Registration · May 7–9, 2027'}
+            {heroMeta}
           </div>
           <h3 class="text-3xl font-extrabold tracking-tight text-[#0a1a4e]">
             {isDe ? 'Sichere dir deinen Wochenend-Pass' : 'Secure your weekend pass'}
@@ -422,7 +450,11 @@ export function RiverCityMockup({
 
       {/* Footer */}
       <footer class="mt-4 px-8 py-5 bg-slate-900 text-slate-400 flex items-center justify-between text-[11px]">
-        <span>© 2027 River City WCS · Example Weekend</span>
+        <span>
+          {selectedEvent
+            ? `© ${eventName}${selectedEvent.place ? ` · ${selectedEvent.place}` : ''}`
+            : '© 2027 River City WCS · Example Weekend'}
+        </span>
         <div class="flex items-center gap-5">
           <span>{isDe ? 'Impressum' : 'Imprint'}</span>
           <span>{isDe ? 'Datenschutz' : 'Privacy'}</span>

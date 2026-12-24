@@ -4,6 +4,7 @@ import {
   LOCATION_PIN_INNER_PATH,
   LOCATION_PIN_OUTER_PATH,
   PARTY_ICON_PATH,
+  PIN_ICON_PATH,
 } from '../lib/brandIcons.ts';
 import { buildGoogleMapsDirectionsUrl, buildGoogleMapsPlaceUrl } from '../lib/calendar.ts';
 import { ACTIVE_BRAND, CATEGORY_COLORS } from '../lib/config.ts';
@@ -701,9 +702,17 @@ export function EventCard({
                 rel={isHannover ? 'noopener noreferrer' : undefined}
                 data-event-board-chip="true"
                 onClick={(e) => e.stopPropagation()}
-                class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap border bg-teal-500/12 text-teal-800 dark:bg-teal-400/15 dark:text-teal-300 border-teal-500/35 hover:opacity-85 transition-opacity"
+                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap border bg-teal-500/12 text-teal-800 dark:bg-teal-400/15 dark:text-teal-300 border-teal-500/35 hover:opacity-85 transition-opacity"
               >
-                <span>{chipText}{isHannover ? ' ↗' : ''}</span>
+                <svg
+                  class="w-3 h-3 text-wcsPink-600 dark:text-wcsPink-400 shrink-0"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path fill="currentColor" transform="rotate(35 12 12)" d={PIN_ICON_PATH} />
+                </svg>
+                <span>{chipText}{isHannover ? ' ↗' : ' →'}</span>
               </a>
             );
           })()}

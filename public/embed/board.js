@@ -539,6 +539,32 @@
           '</span>'
         : '<span></span>';
 
+      var lockedFilter = !cfg.showFilters ? activeFilter : 'all';
+      var titleText =
+        lockedFilter === 'ticket'
+          ? isEn
+            ? 'Ticket Swap'
+            : 'Ticket-Weitergabe'
+          : lockedFilter === 'pairup'
+            ? isEn
+              ? 'Partner Search'
+              : 'Partnersuche'
+            : isEn
+              ? 'Waitlist &amp; Tickets Board'
+              : 'Warteliste &amp; Tickets';
+      var subText =
+        lockedFilter === 'ticket'
+          ? isEn
+            ? 'Pass on or find a ticket at face value max.'
+            : 'Ticket fair zum Originalpreis weitergeben oder finden.'
+          : lockedFilter === 'pairup'
+            ? isEn
+              ? 'Find a registration partner for the waitlist.'
+              : 'Anmeldepartner:in für die Warteliste finden.'
+            : isEn
+              ? 'Find a registration partner or pass on a ticket at face value max.'
+              : 'Anmeldepartner:in finden oder Ticket fair zum Originalpreis weitergeben.';
+
       shadow.innerHTML =
         '<style>' +
         STYLES +
@@ -549,12 +575,10 @@
         '<div class="sp-head">' +
         '<div>' +
         '<h3 class="sp-title">' +
-        (isEn ? 'Waitlist &amp; Tickets Board' : 'Warteliste &amp; Tickets') +
+        titleText +
         '</h3>' +
         '<p class="sp-sub">' +
-        (isEn
-          ? 'Find a registration partner or pass on a ticket at face value max.'
-          : 'Anmeldepartner:in finden oder Ticket fair zum Originalpreis weitergeben.') +
+        subText +
         '</p>' +
         '</div>' +
         '<a class="sp-btn sp-btn-primary" href="' +

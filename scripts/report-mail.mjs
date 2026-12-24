@@ -5,7 +5,7 @@
 const DEFAULT_ENDPOINT = 'https://sugarpush.dance/api/admin/report-email';
 
 /**
- * @param {{ subject: string; text: string }} mail
+ * @param {{ subject: string; text: string; html?: string }} mail
  * @returns {Promise<'sent' | 'skipped'>} `skipped`, wenn kein ADMIN_API_TOKEN konfiguriert ist.
  */
 export async function sendReportEmail(mail) {

@@ -1,5 +1,5 @@
 /**
- * POST /api/admin/report-email  { subject, text }
+ * POST /api/admin/report-email  { subject, text, html? }
  * Versendet automatische Berichte (Sync-Bericht, Wochen-Statistik) per Resend an NOTIFY_EMAIL_TO.
  * Geschützt über Bearer-Token (ADMIN_API_TOKEN) bzw. Cloudflare Access.
  */
@@ -35,6 +35,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
 
   const subject = String(body.subject ?? '').replace(/[\r\n]+/g, ' ').trim().slice(0, 200);
   const text = String(body.text ?? '').trim().slice(0, 20_000);
+  const html = String(body.html ?? '').trim().slice(0, 100_000);
   if (!subject || !text) {
     return jsonResponse({ ok: false, error: 'Felder "subject" und "text" sind erforderlich.' }, 400, corsHeaders);
   }
@@ -50,7 +51,14 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
     );
   }
 
-  const sent = await sendResendEmail({ apiKey, from, to, subject, text });
+  const sent = await sendResendEmail({
+    apiKey,
+    from,
+    to,
+    subject,
+    text,
+    ...(html ? { html } : {}),
+  });
   if (!sent) {
     return jsonResponse({ ok: false, error: 'Resend hat den Versand abgelehnt.' }, 502, corsHeaders);
   }

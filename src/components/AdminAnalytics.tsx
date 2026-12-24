@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
 import type { OverdueEntry, RunRow, SnapshotData, SourceRanking } from '../lib/runAnalytics.ts';
 import { ta } from '../lib/adminI18n.ts';
 import { getBcp47Locale, getCurrentLocale } from '../lib/i18n.ts';
+import { AdminFeedback } from './AdminFeedback.tsx';
 
 type FetchJson = <T>(url: string, init?: RequestInit, timeoutMs?: number) => Promise<T>;
 
@@ -614,6 +615,7 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
           </p>
         </Fold>
       )}
+      <AdminFeedback fetchJson={fetchJson} />
     </section>
   );
 }

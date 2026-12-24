@@ -4,6 +4,20 @@
  * Identische Texte (Eigennamen, technische Begriffe) stehen bewusst mit gleichem Wert hier, damit nichts „vergessen“ wirkt.
  */
 export const ADMIN_EN: Record<string, string> = {
+  // --- Automation-Feedback (AdminFeedback) ---
+  'Automation-Feedback & Prompt-Verbesserungen ({n})': 'Automation feedback & prompt improvements ({n})',
+  'Strukturierte Hinweise, neue Quellen, Regel-Lücken und Auffälligkeiten aus geplanten Läufen.':
+    'Structured hints, new sources, rule gaps, and anomalies from scheduled runs.',
+  'Kategorie filtern': 'Filter by category',
+  'Alle Kategorien': 'All categories',
+  'Lade Feedback…': 'Loading feedback…',
+  'Keine Feedback-Einträge für diesen Filter.': 'No feedback items for this filter.',
+  'Zieldatei:': 'Target file:',
+  'Vorschlag:': 'Suggestion:',
+  'Als umgesetzt markieren': 'Mark as applied',
+  'Verwerfen': 'Dismiss',
+  'Fehler beim Laden des Feedbacks.': 'Error loading feedback.',
+  'Fehler beim Aktualisieren des Feedbacks.': 'Error updating feedback.',
   'Landingpages der Pinnwand': 'Board landing pages',
   'Hier findest du die öffentlichen Themenseiten samt Vorschau-Links. Die Vorschau gilt nur in deinem Browser und ändert nichts für Besucher:innen.':
     'Public topic pages with preview links. Previews only apply in your browser and change nothing for visitors.',
@@ -801,6 +815,17 @@ export const ADMIN_EN: Record<string, string> = {
 
 /** Zusätzliche (dynamische) Anzeigetexte: Feldbezeichnungen aus `editTokens.ts` und Status-Wörter. */
 export const ADMIN_EN_EXTRA: Record<string, string> = {
+  // AdminFeedback (dynamic labels from runFeedback.ts)
+  'Prompt-Lücke': 'Prompt gap',
+  'Neue Quelle': 'New source',
+  'Kaputte Quelle': 'Broken source',
+  'Daten-Auffälligkeit': 'Data anomaly',
+  'Tool-Hinweis': 'Tool hint',
+  'Info': 'Info',
+  'Hinweis': 'Note',
+  'Wichtig': 'Important',
+  'Umgesetzt': 'Applied',
+  'Verworfen': 'Dismissed',
   Titel: 'Title',
   Datum: 'Date',
   Ort: 'Place',
@@ -933,10 +958,23 @@ export const ADMIN_SERVER_EN: Record<string, string> = {
   'Quellen müssen gültige http(s)-URLs sein.': 'Sources must be valid http(s) URLs.',
   'Community-Voice-Quellen müssen gültige http(s)-URLs sein.': 'Community voice sources must be valid http(s) URLs.',
   'Ungültiger slug (nur a-z, 0-9 und Bindestriche).': 'Invalid slug (only a-z, 0-9 and hyphens).',
+  // --- Feedback-API ---
+  'Migration 020 (db/migrations/020_run_feedback.sql) ist noch nicht angewendet.':
+    'Migration 020 (db/migrations/020_run_feedback.sql) has not been applied yet.',
+  'Fehler beim Laden des Feedbacks.': 'Error loading feedback.',
+  'Fehler beim Speichern des Feedbacks.': 'Error saving feedback.',
+  'Fehler beim Aktualisieren des Feedbacks.': 'Error updating feedback.',
+  'Ungültige Kategorie (erlaubt: prompt_gap, source_discovery, source_broken, data_anomaly, tool_hint).':
+    'Invalid category (allowed: prompt_gap, source_discovery, source_broken, data_anomaly, tool_hint).',
+  'Titel fehlt oder ist zu kurz (mind. 5 Zeichen).': 'Title is missing or too short (min. 5 characters).',
+  'Ungültige Feedback-ID.': 'Invalid feedback ID.',
+  'Ungültiger Status (erlaubt: open, applied, dismissed).': 'Invalid status (allowed: open, applied, dismissed).',
+  'Feedback-Eintrag nicht gefunden.': 'Feedback item not found.',
 };
 
 /** Server-Meldungen mit variablen Teilen. */
 export const ADMIN_SERVER_PATTERNS: Array<[RegExp, string]> = [
+  [/^Maximal (\d+) Feedback-Einträge pro Lauf erlaubt\.$/, 'Maximum of $1 feedback items per run allowed.'],
   [/^Event "(.+)" nicht mehr vorhanden\.$/, 'Event "$1" no longer exists.'],
   [/^Event "(.+)" nicht gefunden\.$/, 'Event "$1" not found.'],
   [/^Kein aktiver ableitbarer Bearbeitungs-Link für "(.+)" gefunden\.$/, 'No active derivable edit link found for "$1".'],

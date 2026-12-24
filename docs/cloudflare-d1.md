@@ -24,6 +24,7 @@ Admin (/admin/) & Formulare (/api/submit) & 15 Automations (/api/admin/events)
 | `functions/api/events.ts` | Öffentliche Read-API `GET /api/events` |
 | `functions/api/admin/events.ts` | Geschützte CRUD-API (`GET/POST/PUT/DELETE /api/admin/events`) |
 | `db/migrations/004_sync_runs.sql` | Run-Analytics: `sync_runs` (je Lauf), `event_changes` (Änderungsprotokoll, dauerhaft), `dataset_snapshots` (wöchentlich) – wird automatisch angewendet (s. u.) |
+| `db/migrations/020_run_feedback.sql` | Automation-Feedback: `run_feedback` (max. 3 strukturierte Hinweise/Lauf via `POST /api/admin/feedback`, Triage im Tab `Analytics` & durch `feedback_triage`) |
 | `scripts/apply-d1-migrations.mjs` + `.github/workflows/db-migrate.yml` | **Automatische Migrationen:** Jeder Push auf `main`, der `db/migrations/**` ändert, wendet neue Migrationen einmalig auf die Live-D1 an (Tracking-Tabelle `_migrations`; Baseline 001/002). Neue Migrationen als `NNN_name.sql` ablegen, Statements mit `;` am Zeilenende, keine Handarbeit mit `wrangler` nötig |`n| `src/lib/runAnalytics.ts` | Diff/Klassifikation (`create/update/enrich/archive/reactivate/delete`), Snapshot-Aggregation, Ranking, Ampel „überfällig“ |
 | `functions/api/_runLog.ts` | Atomares Schreiben von Mutation + Protokoll (D1 `batch`), Run-Kontext (`X-Run-Id`), Stale-Run-Cleanup, Wochen-Snapshot |
 | `functions/api/admin/runs.ts` / `runs/[id].ts` | `POST /api/admin/runs` (Lauf starten), `POST /api/admin/runs/<id>` (beenden, Zähler serverseitig), `GET` Liste/Detail |

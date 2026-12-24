@@ -1,0 +1,37 @@
+WCS Hannover – Prompt-Feedback & Triage (wöchentlich): Dies ist ein geplanter Meta-Auftrag zur Auswertung von strukturiertem Automation-Feedback aus Cloudflare D1 (`run_feedback`) und zur gezielten Pflege unserer Prompts unter `prompts/`.
+
+## 0. Start & Pflichtlektüre
+1. Führe zuerst `git pull` im Repo `/home/antigravity/donkuleone/wcshannover` aus.
+2. Lies `prompts/sheet_rules.md` (insbesondere §5 Run-Analytics & Feedback).
+3. Starte den Lauf in D1 (Run-Analytics):
+   `POST https://sugarpush.dance/api/admin/runs` mit Header `Authorization: Bearer $ADMIN_API_TOKEN` und Body `{"source":"feedback_triage"}` → `runId`.
+   *(Schlägt dies fehl, normal weitermachen und im Abschlussbericht vermerken.)*
+
+## 1. Offenes Feedback abrufen
+* `GET https://sugarpush.dance/api/admin/feedback?status=open&limit=200` mit Header `Authorization: Bearer $ADMIN_API_TOKEN`.
+* Wenn `0` offene Einträge vorliegen: Lauf sauber mit `status: "keine_aenderungen"` und kurzer Summary beenden. **Keinen leeren PR öffnen!**
+
+## 2. Prüfen, Bündeln & Bewerten (Signal > Noise)
+* **Deduplizieren:** Mehrere Einträge zum selben Thema/URL/Problem zusammenfassen und die Häufigkeit vermerken (z. B. „3× gemeldet“ = hohe Priorität).
+* **Gegen die aktuellen Prompt-Dateien prüfen:** Ist der Hinweis bereits in `prompts/sheet_rules.md` oder dem genannten `target_file` abgedeckt? Wenn ja → direkt als `dismissed` markieren mit kurzer `resolution_note` (z. B. „Bereits in prompts/sheet_rules.md abgedeckt“).
+* **Strenge Qualitäts- & Schutzregeln:**
+  * **Niemals** blind direkt auf `main` pushen — **immer** einen Feature-Branch (`chore/prompt-feedback-YYYY-MM-DD`) und **genau einen kompakten Pull Request** erstellen.
+  * **Minimale, präzise Diffs:** Bestehende bewährte Regeln nicht umformulieren, keine Stil-Edits, keine spekulativen Änderungen.
+  * `source_broken` / `source_discovery` kurz gegen den echten Live-Status (HTTP/Domain) gegenprüfen, bevor sie als URL-Änderung in einen Prompt wandern.
+  * `tool_hint` oder strukturelle Code-/Schema-Wünsche **nicht** eigenmächtig in Code umsetzen, sondern im PR-Text (Abschnitt „Offen für manuelle Entscheidung“) auflisten.
+  * `prompts/sheet_rules.md` nur ändern, wenn die Regel eindeutig für mehrere Prompts gilt und konsistent zu `GEMINI.md` ist.
+
+## 3. Pull Request erstellen (nur bei mindestens 1 sinnvoller Prompt-Änderung)
+1. Branch anlegen: `git checkout -b chore/prompt-feedback-$(date +%Y-%m-%d)`
+2. Nur die betroffenen Dateien unter `prompts/` gezielt aktualisieren (ggf. Doku-Sync falls neue Prompt-Quellen).
+3. Commit + Push + PR via `gh pr create --title "chore(prompts): Automation-Feedback $(date +%Y-%m-%d)"` mit klarer Übersicht:
+   * Welche Feedback-IDs (`#12`, `#15`, …) übernommen wurden und warum.
+   * Welche Feedback-IDs bewusst **nicht** übernommen oder für manuelle Entscheidung zurückgestellt wurden.
+4. **Status-Pflege in D1:**
+   * Bereits überholte/doppelte Einträge direkt via `PATCH /api/admin/feedback` (`status: "dismissed"`, `resolution_note`) schließen.
+   * Im PR verarbeitete Einträge **noch auf `open` lassen** (oder mit Notiz „Vorgeschlagen in PR #<nr>“ versehen), damit sie erst nach dem Merge als `applied` markiert werden.
+
+## 4. Lauf beenden (Pflicht)
+* `POST https://sugarpush.dance/api/admin/runs/<runId>` mit Header `Authorization: Bearer $ADMIN_API_TOKEN` und Body:
+  `{"status":"ok|keine_aenderungen|fehler","summary":"<Anzahl geprüft, duplikate geschlossen, PR-Link>","details_url":"<PR-URL falls vorhanden>"}`
+* Kompakte Zusammenfassung im Chat ausgeben.

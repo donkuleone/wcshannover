@@ -1062,31 +1062,41 @@ export function formatBoardPostSummary(
   const template = pool[idx] || pool[0];
 
   if (post.boardType === 'ticket') {
-    const rolePart =
-      post.ticketKind === 'couple_both' || post.role === 'any' || !post.role
-        ? ''
-        : ` (${roleWord})`;
+    const hasSpecificRole =
+      post.ticketKind !== 'couple_both' && (post.role === 'leader' || post.role === 'follower');
     const pricePart = price ? (locale === 'en' ? ` for ${price}` : ` für ${price}`) : '';
     const noun =
       locale === 'en'
         ? post.ticketKind === 'couple_both'
           ? 'a full couple pass (both spots)'
           : post.ticketKind === 'couple_part'
-            ? '1 spot of a couple pass'
+            ? hasSpecificRole
+              ? `1 ${roleWord} spot of a couple pass`
+              : '1 spot of a couple pass'
             : post.ticketKind === 'party'
-              ? 'a party pass'
-              : 'a ticket'
+              ? hasSpecificRole
+                ? `a ${roleWord} party pass`
+                : 'a party pass'
+              : hasSpecificRole
+                ? `a ${roleWord} ticket`
+                : 'a ticket'
         : post.ticketKind === 'couple_both'
           ? 'ein komplettes Couple-Ticket (beide Plätze)'
           : post.ticketKind === 'couple_part'
-            ? '1 Platz eines Couple-Tickets'
+            ? hasSpecificRole
+              ? `1 ${roleWord}-Platz eines Couple-Tickets`
+              : '1 Platz eines Couple-Tickets'
             : post.ticketKind === 'party'
-              ? '1 Party Pass'
-              : '1 Ticket';
+              ? hasSpecificRole
+                ? `1 ${roleWord} Party Pass`
+                : '1 Party Pass'
+              : hasSpecificRole
+                ? `1 ${roleWord}-Ticket`
+                : '1 Ticket';
     return template
       .replace(/\{name\}/g, name)
       .replace(/\{noun\}/g, noun)
-      .replace(/\{role\}/g, rolePart)
+      .replace(/\{role\}/g, '')
       .replace(/\{price\}/g, pricePart)
       .replace(/\{level\}/g, '');
   }

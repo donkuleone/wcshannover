@@ -955,27 +955,27 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
       var idx = explicitIdx >= 0 ? explicitIdx : hashSummaryIdx(seed, pool.length);
       var tpl = pool[idx] || '';
       if (typeKey === 'ticket') {
-        var rolePart = (p.ticketKind === 'couple_both' || p.role === 'any' || !p.role) ? '' : (' (' + roleWord + ')');
+        var hasSpecificRole = p.ticketKind !== 'couple_both' && (p.role === 'leader' || p.role === 'follower');
         var pricePart = price ? ((isEn ? ' for ' : ' für ') + price) : '';
         var noun = isEn
           ? (p.ticketKind === 'couple_both'
             ? 'a full couple pass (both spots)'
             : p.ticketKind === 'couple_part'
-              ? '1 spot of a couple pass'
+              ? (hasSpecificRole ? ('1 ' + roleWord + ' spot of a couple pass') : '1 spot of a couple pass')
               : p.ticketKind === 'party'
-                ? 'a party pass'
-                : 'a ticket')
+                ? (hasSpecificRole ? ('a ' + roleWord + ' party pass') : 'a party pass')
+                : (hasSpecificRole ? ('a ' + roleWord + ' ticket') : 'a ticket'))
           : (p.ticketKind === 'couple_both'
             ? 'ein komplettes Couple-Ticket (beide Plätze)'
             : p.ticketKind === 'couple_part'
-              ? '1 Platz eines Couple-Tickets'
+              ? (hasSpecificRole ? ('1 ' + roleWord + '-Platz eines Couple-Tickets') : '1 Platz eines Couple-Tickets')
               : p.ticketKind === 'party'
-                ? '1 Party Pass'
-                : '1 Ticket');
+                ? (hasSpecificRole ? ('1 ' + roleWord + ' Party Pass') : '1 Party Pass')
+                : (hasSpecificRole ? ('1 ' + roleWord + '-Ticket') : '1 Ticket'));
         return tpl
           .replace(/\{name\}/g, name)
           .replace(/\{noun\}/g, noun)
-          .replace(/\{role\}/g, rolePart)
+          .replace(/\{role\}/g, '')
           .replace(/\{price\}/g, pricePart)
           .replace(/\{level\}/g, '');
       }

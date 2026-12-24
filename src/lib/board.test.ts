@@ -435,8 +435,8 @@ describe('board helpers', () => {
     const s2 = formatBoardPostSummary(baseTicketDe, 'de');
     expect(s1).toBe(s2);
     expect(s1).toContain('Smooth Whip');
-    expect(s1).toContain('1 Platz eines Couple-Tickets');
-    expect(s1).toContain('(Leader)');
+    expect(s1).toContain('1 Leader-Platz eines Couple-Tickets');
+    expect(s1).not.toContain('(Leader)');
     expect(s1).toContain('145 €');
     expect(s1).not.toMatch(/\{[a-z]+\}/);
 
@@ -527,11 +527,43 @@ describe('board helpers', () => {
     expect(normalizeBoardSummaryVariant(null)).toBeNull();
 
     expect(formatBoardPostSummary({ ...baseTicketDe, summaryVariant: 2 }, 'de')).toBe(
-      'Frisch aus dem Sugar Push: Smooth Whip bietet 1 Platz eines Couple-Tickets (Leader) für 145 € an.',
+      'Frisch aus dem Sugar Push: Smooth Whip bietet 1 Leader-Platz eines Couple-Tickets für 145 € an.',
     );
     expect(formatBoardPostSummary({ ...baseTicketDe, summaryVariant: 0 }, 'de')).toBe(
-      'Smooth Whip gibt 1 Platz eines Couple-Tickets (Leader) für 145 € ab.',
+      'Smooth Whip gibt 1 Leader-Platz eines Couple-Tickets für 145 € ab.',
     );
+    expect(
+      formatBoardPostSummary(
+        {
+          id: 'bp_ticket_en_offer',
+          displayName: 'Electric Frame',
+          boardType: 'ticket',
+          direction: 'offer',
+          ticketKind: 'single',
+          role: 'leader',
+          level: '',
+          price: '120 €',
+          summaryVariant: 0,
+        },
+        'en',
+      ),
+    ).toBe('Electric Frame is offering a Leader ticket for 120 €.');
+    expect(
+      formatBoardPostSummary(
+        {
+          id: 'bp_ticket_en_seek',
+          displayName: 'Electric Frame',
+          boardType: 'ticket',
+          direction: 'seek',
+          ticketKind: 'couple_part',
+          role: 'follower',
+          level: '',
+          price: '180 €',
+          summaryVariant: 0,
+        },
+        'en',
+      ),
+    ).toBe('Electric Frame is looking for 1 Follower spot of a couple pass for 180 €.');
   });
 
   it('extracts sensible integer default ticket prices from event price strings', () => {

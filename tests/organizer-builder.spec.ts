@@ -120,5 +120,9 @@ test.describe('Veranstalter-Embed-Baukasten (/for-organizers/)', () => {
         mockupFrame.locator('sugarpush-board').evaluate((el) => (el.shadowRoot?.textContent ?? '').replace(/\s+/g, ' ')),
       )
       .toContain('Alex');
+
+    // Und Midnight Swing rendert das echte Link-Snippet aus buildLinkHtml
+    const linkMockupFrame = page.frameLocator('[data-mockup-live-link]').first();
+    await expect(linkMockupFrame.locator('a')).toContainText(/Visit the community board|Zur Community-Pinnwand/);
   });
 });

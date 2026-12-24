@@ -3,6 +3,7 @@ import type { ComponentChildren } from 'preact';
 import {
   EXAMPLE_EVENTS,
   SCRIPT_URL,
+  buildLinkHtml,
   embedMarkup,
   exampleEventUrl,
   samplePosts,
@@ -71,10 +72,18 @@ function ScaledViewport({
   );
 }
 
+function buildMidnightLinkDoc(isDe: boolean): string {
+  const lang = isDe ? 'de' : 'en';
+  const ex = EXAMPLE_EVENTS.midnight;
+  const linkHtml = buildLinkHtml({ eventUrl: exampleEventUrl(ex, lang), lang });
+  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}html,body{margin:0;padding:0;background:transparent;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}a{display:inline-block;font-size:14px;font-weight:700;color:#2dd4bf;text-decoration:underline;line-height:1.4}</style></head><body>${linkHtml}</body></html>`;
+}
+
 /**
- * Midnight Swing (dark theme) — with clean Deep-Link callout (Option 1).
+ * Midnight Swing (dark theme) — with live Deep-Link rendered from buildLinkHtml (Option 1).
  */
 export function MidnightSwingMockup({ isDe }: { isDe: boolean }) {
+  const linkDoc = useMemo(() => buildMidnightLinkDoc(isDe), [isDe]);
   return (
     <div class="w-full bg-[#090d14] text-slate-100 font-sans">
       {/* Top Navbar */}
@@ -174,40 +183,32 @@ export function MidnightSwingMockup({ isDe }: { isDe: boolean }) {
         </div>
       </section>
 
-      {/* Deep-Link Callout Section (Option 1) */}
+      {/* Deep-Link Section (Option 1 — rendered directly from buildLinkHtml) */}
       <section class="px-8 py-6">
-        <div class="rounded-2xl border-2 border-amber-400/40 bg-amber-500/5 p-5 space-y-3">
+        <div class="rounded-2xl border-2 border-dashed border-[#14b8a6] bg-teal-500/10 p-5 space-y-3">
           <div class="flex items-center justify-between gap-3">
             <div class="flex items-center gap-2">
-              <span class="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-400/40 text-[10px] font-bold uppercase tracking-wider">
+              <span class="px-2 py-0.5 rounded-full bg-teal-600 text-white text-[10px] font-bold uppercase tracking-wider">
                 Deep-Link
               </span>
-              <span class="text-[11px] font-mono text-amber-200/80">
+              <span class="text-[11px] font-mono text-teal-200/90">
                 0 Code · #board
               </span>
             </div>
             <span class="text-[11px] text-slate-400">
-              {isDe ? 'Passt in jede FAQ, Ticket-Seite oder Mail' : 'Fits any FAQ, ticket page, or email'}
+              {isDe ? 'Gerendert aus echtem Link-Snippet' : 'Rendered from live link snippet'}
             </span>
           </div>
 
-          <div class="rounded-xl border border-slate-700/90 bg-[#111c2e] p-5 flex items-center justify-between gap-6 shadow-lg">
-            <div class="space-y-1.5 max-w-xl">
-              <div class="text-base font-bold text-white">
-                {isDe
-                  ? 'Auf der Warteliste oder Ticket abzugeben?'
-                  : 'On the waitlist or passing on a ticket?'}
-              </div>
-              <p class="text-xs text-slate-300 leading-relaxed">
-                {isDe
-                  ? 'Findet eine:n Anmeldepartner:in oder gebt euren Pass fair zum Originalpreis weiter – kostenlos und ohne Account auf unserer Community-Pinnwand.'
-                  : 'Find a registration partner or pass on your ticket at face value max – free and with no account required on our community board.'}
-              </p>
-            </div>
-            <span class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-teal-400 text-slate-950 text-xs font-bold whitespace-nowrap shrink-0">
-              {isDe ? 'Pinnwand öffnen (sugarpush.dance) ↗' : 'Open board (sugarpush.dance) ↗'}
-            </span>
-          </div>
+          <iframe
+            title={isDe ? 'Live-Link Midnight Swing' : 'Live link Midnight Swing'}
+            srcDoc={linkDoc}
+            sandbox="allow-scripts"
+            loading="lazy"
+            class="block w-full border-0 bg-transparent"
+            style={{ height: '32px' }}
+            data-mockup-live-link
+          />
         </div>
       </section>
 

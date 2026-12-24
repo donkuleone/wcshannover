@@ -5,6 +5,7 @@
 import {
   ENSURE_BOARD_POSTS_INDEXES_SQL,
   ENSURE_BOARD_POSTS_TABLE_SQL,
+  ENSURE_BOARD_STATS_EVENT_TABLE_SQL,
   buildBoardExpiredEmail,
   buildBoardManageEmail,
   buildBoardManageLinks,
@@ -134,7 +135,73 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
       removed: posts.filter((p) => p.status === 'removed' || p.status === 'done').length,
     };
 
-    return jsonResponse({ ok: true, counts, posts }, 200, corsHeaders, 'no-store');
+    const eventStatsMap = new Map<
+      string,
+      {
+        event_id: string;
+        event_title: string | null;
+        ticket_offer: number;
+        ticket_seek: number;
+        pairup_offer: number;
+        pairup_seek: number;
+        total_posts: number;
+        total_reports: number;
+      }
+    >();
+    try {
+      await db.prepare(ENSURE_BOARD_STATS_EVENT_TABLE_SQL).run();
+      const statsRes = await db
+        .prepare(
+          `SELECT s.event_id,
+                  s.board_type,
+                  s.direction,
+                  s.post_count,
+                  s.report_count,
+                  e.titel AS event_title
+           FROM board_stats_event s
+           LEFT JOIN events e ON e.id = s.event_id;`,
+        )
+        .all<{
+          event_id: string;
+          board_type: string;
+          direction: string;
+          post_count: number;
+          report_count: number;
+          event_title?: string | null;
+        }>();
+      for (const row of statsRes.results ?? []) {
+        if (!row.event_id) continue;
+        let agg = eventStatsMap.get(row.event_id);
+        if (!agg) {
+          agg = {
+            event_id: row.event_id,
+            event_title: row.event_title ?? null,
+            ticket_offer: 0,
+            ticket_seek: 0,
+            pairup_offer: 0,
+            pairup_seek: 0,
+            total_posts: 0,
+            total_reports: 0,
+          };
+          eventStatsMap.set(row.event_id, agg);
+        }
+        const postCount = Number(row.post_count || 0);
+        const reportCount = Number(row.report_count || 0);
+        if (row.board_type === 'ticket' && row.direction === 'offer') agg.ticket_offer += postCount;
+        else if (row.board_type === 'ticket' && row.direction === 'seek') agg.ticket_seek += postCount;
+        else if (row.board_type === 'pairup' && row.direction === 'offer') agg.pairup_offer += postCount;
+        else if (row.board_type === 'pairup' && row.direction === 'seek') agg.pairup_seek += postCount;
+        agg.total_posts += postCount;
+        agg.total_reports += reportCount;
+      }
+    } catch {
+      // Tabelle optional: Admin-Board bleibt auch ohne Statistik erreichbar.
+    }
+    const eventStats = Array.from(eventStatsMap.values())
+      .sort((a, b) => b.total_posts - a.total_posts || b.total_reports - a.total_reports || a.event_id.localeCompare(b.event_id))
+      .slice(0, 50);
+
+    return jsonResponse({ ok: true, counts, posts, eventStats }, 200, corsHeaders, 'no-store');
   } catch (err) {
     return jsonResponse(
       {

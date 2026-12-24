@@ -28,6 +28,17 @@ interface AdminBoardPost {
   event_url?: string | null;
 }
 
+interface AdminBoardEventStat {
+  event_id: string;
+  event_title: string | null;
+  ticket_offer: number;
+  ticket_seek: number;
+  pairup_offer: number;
+  pairup_seek: number;
+  total_posts: number;
+  total_reports: number;
+}
+
 interface AdminBoardPayload {
   ok: boolean;
   counts: {
@@ -39,6 +50,7 @@ interface AdminBoardPayload {
     removed: number;
   };
   posts: AdminBoardPost[];
+  eventStats?: AdminBoardEventStat[];
 }
 
 interface AdminBoardProps {
@@ -396,6 +408,56 @@ export function AdminBoard({ fetchJson, onFeedback }: AdminBoardProps) {
           })}
         </div>
       )}
+
+      <section class="rounded-2xl border border-wcsNavy-200 dark:border-slate-700 bg-white dark:bg-wcsNavy-900 p-4 sm:p-5 space-y-3">
+        <div>
+          <h3 class="text-sm font-bold text-wcsNavy-900 dark:text-white">
+            {ta('Pinnwand-Statistik je Event (anonym)')}
+          </h3>
+          <p class="text-xs text-wcsNavy-500 dark:text-slate-400 mt-0.5">
+            {ta('Gezählt beim Selbst-Löschen und beim 4h-Cleanup – ohne personenbezogene Daten.')}
+          </p>
+        </div>
+        {(data?.eventStats?.length ?? 0) === 0 ? (
+          <p class="text-xs text-wcsNavy-500 dark:text-slate-400">
+            {ta('Noch keine abgeschlossenen Pinnwand-Einträge gezählt.')}
+          </p>
+        ) : (
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="border-b border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-500 dark:text-slate-400">
+                  <th class="py-1.5 pr-3 font-semibold">{ta('Event')}</th>
+                  <th class="py-1.5 px-2 text-right font-semibold">{ta('Ticket-Ang.')}</th>
+                  <th class="py-1.5 px-2 text-right font-semibold">{ta('Ticket-Ges.')}</th>
+                  <th class="py-1.5 px-2 text-right font-semibold">{ta('Partner-Ang.')}</th>
+                  <th class="py-1.5 px-2 text-right font-semibold">{ta('Partner-Ges.')}</th>
+                  <th class="py-1.5 px-2 text-right font-semibold">{ta('Meldungen')}</th>
+                  <th class="py-1.5 pl-2 text-right font-semibold">{ta('Gesamt')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data?.eventStats?.map((stat) => (
+                  <tr
+                    key={stat.event_id}
+                    class="border-b border-wcsNavy-100 dark:border-slate-800 last:border-b-0 text-wcsNavy-800 dark:text-slate-200"
+                  >
+                    <td class="py-1.5 pr-3 font-medium" title={stat.event_id}>
+                      {stat.event_title || stat.event_id}
+                    </td>
+                    <td class="py-1.5 px-2 text-right tabular-nums">{stat.ticket_offer}</td>
+                    <td class="py-1.5 px-2 text-right tabular-nums">{stat.ticket_seek}</td>
+                    <td class="py-1.5 px-2 text-right tabular-nums">{stat.pairup_offer}</td>
+                    <td class="py-1.5 px-2 text-right tabular-nums">{stat.pairup_seek}</td>
+                    <td class="py-1.5 px-2 text-right tabular-nums">{stat.total_reports}</td>
+                    <td class="py-1.5 pl-2 text-right tabular-nums font-bold">{stat.total_posts}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
 
       <AdminBoardLanding fetchJson={fetchJson} onFeedback={onFeedback} />
 

@@ -402,6 +402,16 @@ export const ADMIN_EN: Record<string, string> = {
   'Bestandsverlauf': 'Inventory trend',
   'Analytics konnten nicht geladen werden.': 'Analytics could not be loaded.',
   'Gesamt': 'Total',
+  'Pinnwand-Statistik je Event (anonym)': 'Board stats per event (anonymous)',
+  'Gezählt beim Selbst-Löschen und beim 4h-Cleanup – ohne personenbezogene Daten.':
+    'Counted on user delete and during the 4h cleanup – no personal data stored.',
+  'Noch keine abgeschlossenen Pinnwand-Einträge gezählt.':
+    'No completed board posts counted yet.',
+  'Ticket-Ang.': 'Ticket off.',
+  'Ticket-Ges.': 'Ticket req.',
+  'Partner-Ang.': 'Partner off.',
+  'Partner-Ges.': 'Partner req.',
+  'Meldungen': 'Reports',
   'Regional': 'Regional',
   'Überregional': 'Supra-regional',
   'Lade Analytics…': 'Loading analytics…',

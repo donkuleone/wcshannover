@@ -7,6 +7,7 @@ import { formatCityDisplayName } from '../lib/geo.ts';
 import { getCurrentLocale, getLocalizedRoute, t } from '../lib/i18n.ts';
 import {
   computeHighlightItemsPerPage,
+  findRegionalFallbackParty,
   getVisibleHighlightEvents,
 } from '../lib/heroHighlights.ts';
 import {
@@ -296,8 +297,19 @@ export function HeroSection({
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
+  const regionalFallbackParty = useMemo(
+    () => (isSugarPush ? null : findRegionalFallbackParty(regionalDatedEvents, effectiveCity)),
+    [isSugarPush, regionalDatedEvents, effectiveCity],
+  );
+
   const itemsPerPage = computeHighlightItemsPerPage(viewportWidth, highlights.length);
-  const visibleHighlights = getVisibleHighlightEvents(highlights, index, itemsPerPage);
+  const effectiveArrowItemsPerPage =
+    regionalFallbackParty && itemsPerPage === 2 ? 1 : itemsPerPage;
+  const visibleHighlights = getVisibleHighlightEvents(
+    highlights,
+    index,
+    effectiveArrowItemsPerPage,
+  );
 
   return (
     <section
@@ -643,7 +655,7 @@ export function HeroSection({
                   <HeroArrows
                     index={visibleHighlights.startIndex}
                     count={highlights.length}
-                    itemsPerPage={itemsPerPage}
+                    itemsPerPage={effectiveArrowItemsPerPage}
                     visibleCount={visibleHighlights.items.length}
                     onChange={handleIndexChange}
                   />
@@ -914,6 +926,8 @@ export function HeroSection({
                     expandedDescIds={expandedDescIds}
                     onToggleDescExpanded={handleToggleDescExpanded}
                     lockClamp={citiesExpanded}
+                    pinnedPartyEvent={regionalFallbackParty}
+                    onSelectPinnedPartyCity={handleSelectCity}
                   />
                 )}
               </div>

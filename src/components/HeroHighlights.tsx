@@ -4,8 +4,10 @@ import {
   BANKNOTE_ICON_PATH,
   LOCATION_PIN_INNER_PATH,
   LOCATION_PIN_OUTER_PATH,
+  PARTY_ICON_PATH,
   USERS_ICON_PATH,
 } from '../lib/brandIcons.ts';
+import { formatCityDisplayName } from '../lib/geo.ts';
 import { buildGoogleMapsDirectionsUrl, buildGoogleMapsPlaceUrl } from '../lib/calendar.ts';
 import { CATEGORY_COLORS } from '../lib/config.ts';
 import { formatEventDateDisplay, getEventLinks, getRegistrationLinkLabel } from '../lib/events.ts';
@@ -44,9 +46,17 @@ interface Props {
   expandedDescIds?: readonly string[];
   onToggleDescExpanded?: (eventId: string, expanded: boolean) => void;
   lockClamp?: boolean;
+  pinnedPartyEvent?: WcsEvent | null;
+  onSelectPinnedPartyCity?: (cityKey: string) => void;
 }
 
-function CategoryBadge({ ev }: { ev: WcsEvent }) {
+function CategoryBadge({
+  ev,
+  regionalPartyLabel,
+}: {
+  ev: WcsEvent;
+  regionalPartyLabel?: string;
+}) {
   const locale = getCurrentLocale();
   const pro = isProEvent(ev);
   const inklPartyLabel = getInklPartyLabel(ev.inklParty, locale);
@@ -80,6 +90,26 @@ function CategoryBadge({ ev }: { ev: WcsEvent }) {
       >
         {badgeLabel}
       </span>
+      {regionalPartyLabel && (
+        <span
+          data-hero-regional-party-badge="true"
+          class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 border border-wcsPink-500/40 bg-wcsPink-500/12 text-wcsPink-700 dark:bg-wcsPink-500/20 dark:text-wcsPink-300"
+        >
+          <svg
+            class="w-3 h-3 shrink-0 text-wcsPink-500"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.1"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d={PARTY_ICON_PATH} />
+          </svg>
+          <span>{regionalPartyLabel}</span>
+        </span>
+      )}
       {courseSessionCount !== null && (
         <span
           data-course-sessions={String(courseSessionCount)}
@@ -343,6 +373,7 @@ function DetailCard({
   descExpanded: controlledExpanded,
   onDescExpandedChange,
   lockClamp = false,
+  isPinnedParty = false,
 }: {
   ev: WcsEvent;
   onOpenCalendarMenu: Props['onOpenCalendarMenu'];
@@ -351,6 +382,7 @@ function DetailCard({
   descExpanded?: boolean;
   onDescExpandedChange?: (expanded: boolean) => void;
   lockClamp?: boolean;
+  isPinnedParty?: boolean;
 }) {
   const locale = getCurrentLocale();
   const detailPath = getEventDetailPath(ev, locale);
@@ -492,17 +524,28 @@ function DetailCard({
     }
   };
 
+  const regionalPartyBadgeLabel = isPinnedParty
+    ? locale === 'en'
+      ? 'Next nearby party'
+      : 'Nächste Party im Umkreis'
+    : undefined;
+
   return (
     <div
       data-hero-card="true"
+      data-hero-regional-party-card={isPinnedParty ? 'true' : undefined}
       class={`${
         descExpanded ? 'shrink-0' : 'flex-1 min-h-0'
       } flex flex-col ${
         compact ? 'gap-1.5 sm:gap-2 p-3 sm:p-3.5' : 'gap-1.5 sm:gap-2 p-3 sm:p-3.5 xl:gap-2.5 xl:p-4'
-      } rounded-2xl bg-wcsNavy-100/75 dark:bg-wcsNavy-900/80 border border-wcsNavy-200/80 dark:border-slate-700/70 overflow-hidden`}
+      } rounded-2xl ${
+        isPinnedParty
+          ? 'bg-wcsPink-500/[0.06] dark:bg-wcsPink-500/[0.09] border border-dashed border-wcsPink-500/55 dark:border-wcsPink-400/50'
+          : 'bg-wcsNavy-100/75 dark:bg-wcsNavy-900/80 border border-wcsNavy-200/80 dark:border-slate-700/70'
+      } overflow-hidden`}
     >
       <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 shrink-0">
-        <CategoryBadge ev={ev} />
+        <CategoryBadge ev={ev} regionalPartyLabel={regionalPartyBadgeLabel} />
         <span class="text-[11px] sm:text-xs xl:text-[13px] font-semibold text-wcsNavy-500 dark:text-slate-400">
           {formatEventDateDisplay(ev, locale)}
           {ev.uhrzeit ? ` · ${ev.uhrzeit}` : ''}
@@ -712,15 +755,26 @@ export function HeroHighlights({
   expandedDescIds,
   onToggleDescExpanded,
   lockClamp = false,
+  pinnedPartyEvent = null,
+  onSelectPinnedPartyCity,
 }: Props) {
+  const locale = getCurrentLocale();
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
-  const { startIndex, items } = getVisibleHighlightEvents(events, index, itemsPerPage);
-  if (items.length === 0) return null;
+  const hasPinnedDual = Boolean(pinnedPartyEvent) && itemsPerPage === 2;
+  const effectiveItemsPerPage: HighlightItemsPerPage = hasPinnedDual ? 1 : itemsPerPage;
+  const { startIndex, items: baseItems } = getVisibleHighlightEvents(
+    events,
+    index,
+    effectiveItemsPerPage,
+  );
+  if (baseItems.length === 0) return null;
 
+  const items = hasPinnedDual && pinnedPartyEvent ? [baseItems[0], pinnedPartyEvent] : baseItems;
   const isDual = items.length > 1;
+  const showMobilePartyTeaser = Boolean(pinnedPartyEvent) && !hasPinnedDual;
   const hasAnyExpanded = (expandedDescIds?.length ?? 0) > 0;
-  const pageCount = getHighlightPageCount(events.length, itemsPerPage);
+  const pageCount = getHighlightPageCount(events.length, effectiveItemsPerPage);
 
   const handleTouchStart = (e: TouchEvent) => {
     const t = e.touches[0];
@@ -737,7 +791,7 @@ export function HeroHighlights({
     const dy = t.clientY - start.y;
     if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
       const dir = dx < 0 ? 1 : -1;
-      onIndexChange(stepHighlightIndex(startIndex, dir, events.length, itemsPerPage));
+      onIndexChange(stepHighlightIndex(startIndex, dir, events.length, effectiveItemsPerPage));
       trackUmamiEvent('Hero: Blättern', { richtung: dir === 1 ? 'weiter' : 'zurück' });
     }
   };
@@ -746,27 +800,73 @@ export function HeroHighlights({
     <div
       data-hero-items-per-page={String(itemsPerPage)}
       class={`touch-pan-y flex-1 min-h-0 ${
-        isDual ? 'grid grid-cols-1 xl:grid-cols-2 gap-3.5 xl:items-stretch' : 'flex flex-col'
+        isDual
+          ? 'grid grid-cols-1 xl:grid-cols-2 gap-3.5 xl:items-stretch'
+          : 'flex flex-col gap-2'
       }`}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
-      {items.map((ev) => {
+      {items.map((ev, i) => {
         const isEvExpanded = expandedDescIds ? expandedDescIds.includes(ev.id) : undefined;
         const siblingExpanded = hasAnyExpanded && !isEvExpanded;
+        const isPinnedParty = hasPinnedDual && i === 1 && ev.id === pinnedPartyEvent?.id;
         return (
           <DetailCard
-            key={ev.id}
+            key={isPinnedParty ? `pinned-${ev.id}` : ev.id}
             ev={ev}
             onOpenCalendarMenu={onOpenCalendarMenu}
             descExpanded={isEvExpanded}
             onDescExpandedChange={(next) => onToggleDescExpanded?.(ev.id, next)}
             lockClamp={lockClamp || siblingExpanded}
             compact={isDual}
+            isPinnedParty={isPinnedParty}
             big
           />
         );
       })}
+      {showMobilePartyTeaser && pinnedPartyEvent && (
+        <button
+          type="button"
+          data-hero-regional-party-teaser="true"
+          onClick={() => {
+            onSelectPinnedPartyCity?.(pinnedPartyEvent.region);
+            trackUmamiEvent('Hero-Filter: Party-Teaser', { stadt: pinnedPartyEvent.region });
+          }}
+          class="shrink-0 w-full text-left flex items-center justify-between gap-2.5 px-3 py-2 rounded-2xl border border-dashed border-wcsPink-500/55 dark:border-wcsPink-400/50 bg-wcsPink-500/[0.06] dark:bg-wcsPink-500/[0.09] hover:bg-wcsPink-500/[0.11] dark:hover:bg-wcsPink-500/[0.14] transition-colors cursor-pointer"
+        >
+          <span class="flex items-center gap-2.5 min-w-0">
+            <span class="w-7 h-7 rounded-full inline-flex items-center justify-center shrink-0 bg-wcsPink-500/15 text-wcsPink-500 border border-wcsPink-500/35">
+              <svg
+                class="w-3.5 h-3.5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d={PARTY_ICON_PATH} />
+              </svg>
+            </span>
+            <span class="min-w-0 block">
+              <span class="block text-[10px] font-bold uppercase tracking-wide text-wcsPink-600 dark:text-wcsPink-400 truncate">
+                {locale === 'en' ? 'Next nearby party' : 'Nächste Party im Umkreis'}
+                {pinnedPartyEvent.distanceKm != null ? ` · ~${pinnedPartyEvent.distanceKm} km` : ''}
+              </span>
+              <span class="block text-[11px] font-semibold text-wcsNavy-900 dark:text-white truncate">
+                {formatEventDateDisplay(pinnedPartyEvent, locale)} ·{' '}
+                {formatCityDisplayName(pinnedPartyEvent.region, pinnedPartyEvent.regionLabel)}:{' '}
+                {pinnedPartyEvent.titel}
+              </span>
+            </span>
+          </span>
+          <span class="text-xs font-bold text-wcsPink-600 dark:text-wcsPink-400 shrink-0" aria-hidden="true">
+            →
+          </span>
+        </button>
+      )}
     </div>
   );
 }

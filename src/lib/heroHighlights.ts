@@ -98,3 +98,37 @@ export function formatHighlightCounter(
   const to = Math.min(totalEvents, startIndex + visibleCount);
   return to > from ? `${from}–${to}/${totalEvents}` : `${from}/${totalEvents}`;
 }
+
+/**
+ * Findet die früheste Party aus dem restlichen Regionalbestand,
+ * sofern sie vor der frühesten Party der gewählten Stadt stattfindet
+ * (oder die gewählte Stadt aktuell gar keine datierte Party hat).
+ */
+export function findRegionalFallbackParty<
+  T extends { region: string; kategorie: string; datum: string },
+>(regionalEvents: readonly T[], selectedCity: string): T | null {
+  if (!selectedCity || selectedCity === 'all' || regionalEvents.length === 0) {
+    return null;
+  }
+
+  let earliestCityParty: T | null = null;
+  let earliestRegionalParty: T | null = null;
+
+  for (const ev of regionalEvents) {
+    if (ev.kategorie !== 'party' || !ev.datum) continue;
+    if (ev.region === selectedCity) {
+      if (!earliestCityParty || ev.datum < earliestCityParty.datum) {
+        earliestCityParty = ev;
+      }
+    } else if (!earliestRegionalParty || ev.datum < earliestRegionalParty.datum) {
+      earliestRegionalParty = ev;
+    }
+  }
+
+  if (!earliestRegionalParty) return null;
+  if (!earliestCityParty || earliestRegionalParty.datum < earliestCityParty.datum) {
+    return earliestRegionalParty;
+  }
+  return null;
+}
+

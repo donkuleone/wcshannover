@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   computeHighlightItemsPerPage,
   DUAL_HIGHLIGHT_MIN_VIEWPORT_WIDTH,
+  findRegionalFallbackParty,
   formatHighlightCounter,
   getHighlightPageCount,
   getVisibleHighlightEvents,
@@ -78,5 +79,35 @@ describe('heroHighlights helpers', () => {
     expect(formatHighlightCounter(2, 2, 12)).toBe('3–4/12');
     expect(formatHighlightCounter(4, 1, 5)).toBe('5/5');
     expect(formatHighlightCounter(0, 0, 0)).toBe('0/0');
+  });
+
+  it('returns the earliest regional party only when it precedes the selected city party', () => {
+    const sample = [
+      { id: 'bs-silvester', region: 'braunschweig', kategorie: 'party', datum: '2026-12-31' },
+      { id: 'h-kurs', region: 'hannover', kategorie: 'kurs', datum: '2027-01-11' },
+      { id: 'h-party', region: 'hannover', kategorie: 'party', datum: '2027-01-16' },
+      { id: 'hh-party', region: 'hamburg', kategorie: 'party', datum: '2027-01-08' },
+      { id: 'ga-kurs', region: 'garbsen', kategorie: 'kurs', datum: '2027-01-08' },
+    ];
+
+    // Für Hannover liegt Braunschweig (31.12.) vor Hannovers Party (16.01.)
+    expect(findRegionalFallbackParty(sample, 'hannover')?.id).toBe('bs-silvester');
+    // Für Garbsen (keine eigene Party) ebenfalls Braunschweig (31.12.)
+    expect(findRegionalFallbackParty(sample, 'garbsen')?.id).toBe('bs-silvester');
+    // Für Braunschweig selbst gibt es keine frühere Party im Umkreis
+    expect(findRegionalFallbackParty(sample, 'braunschweig')).toBeNull();
+    // Bei "all" kein Fallback nötig
+    expect(findRegionalFallbackParty(sample, 'all')).toBeNull();
+    // Bei leerem Bestand null
+    expect(findRegionalFallbackParty([], 'hannover')).toBeNull();
+  });
+
+  it('returns null when regional party is on the same day or later than the selected city party', () => {
+    const sample = [
+      { id: 'h-party', region: 'hannover', kategorie: 'party', datum: '2027-01-08' },
+      { id: 'hh-party', region: 'hamburg', kategorie: 'party', datum: '2027-01-08' },
+      { id: 'bs-party', region: 'braunschweig', kategorie: 'party', datum: '2027-01-23' },
+    ];
+    expect(findRegionalFallbackParty(sample, 'hannover')).toBeNull();
   });
 });

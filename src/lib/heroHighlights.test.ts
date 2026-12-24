@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  computeCityToEventDistanceKm,
   computeHighlightItemsPerPage,
   DUAL_HIGHLIGHT_MIN_VIEWPORT_WIDTH,
   findRegionalFallbackParty,
@@ -110,4 +111,29 @@ describe('heroHighlights helpers', () => {
     ];
     expect(findRegionalFallbackParty(sample, 'hannover')).toBeNull();
   });
+
+  it('computes dynamic air-line distance from the selected city instead of static Hannover distance', () => {
+    const braunschweigParty = {
+      region: 'braunschweig',
+      lat: 52.2689,
+      lng: 10.5268,
+      distanceKm: 55,
+    };
+    const regional = [
+      braunschweigParty,
+      { region: 'hameln', lat: 52.1044, lng: 9.3606, distanceKm: 40 },
+    ];
+
+    const fromHannover = computeCityToEventDistanceKm('hannover', braunschweigParty, regional);
+    const fromHameln = computeCityToEventDistanceKm('hameln', braunschweigParty, regional);
+    expect(fromHannover).toBeGreaterThanOrEqual(50);
+    expect(fromHannover).toBeLessThanOrEqual(65);
+    expect(fromHameln).toBeGreaterThanOrEqual(75);
+    expect(fromHameln).toBeLessThanOrEqual(90);
+    expect(fromHameln).not.toBe(fromHannover);
+
+    // Unbekannte Stadt ohne Koordinaten darf niemals die statische Hannover-Distanz anzeigen
+    expect(computeCityToEventDistanceKm('unbekannt', braunschweigParty, regional)).toBeNull();
+  });
 });
+

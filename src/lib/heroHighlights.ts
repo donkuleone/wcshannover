@@ -1,3 +1,5 @@
+import { calculateHaversineKm, CITY_COORDS } from './geo.ts';
+
 /**
  * Pure Hilfsfunktionen für das 1er-/2er-Layout und
  * seitenweise Blättern in den Regionalen Hero-Highlights.
@@ -132,3 +134,43 @@ export function findRegionalFallbackParty<
   return null;
 }
 
+/**
+ * Berechnet die Luftlinie (km, gerundet) von der gewählten Stadt zum Ziel-Event.
+ * Fällt niemals auf die statische Hannover-Distanz zurück, wenn eine andere Stadt aktiv ist.
+ */
+export function computeCityToEventDistanceKm(
+  selectedCity: string,
+  target: { region: string; lat: number | null; lng: number | null; distanceKm: number | null },
+  regionalEvents: readonly { region: string; lat: number | null; lng: number | null }[],
+): number | null {
+  const cityKey = (selectedCity || '').trim().toLowerCase();
+  if (!cityKey || cityKey === 'all') return target.distanceKm ?? null;
+
+  let origin: readonly [number, number] | null = CITY_COORDS[cityKey] ?? null;
+  if (!origin) {
+    const sample = regionalEvents.find(
+      (ev) =>
+        ev.region === selectedCity &&
+        typeof ev.lat === 'number' &&
+        typeof ev.lng === 'number' &&
+        Number.isFinite(ev.lat) &&
+        Number.isFinite(ev.lng),
+    );
+    if (sample && sample.lat !== null && sample.lng !== null) {
+      origin = [sample.lat, sample.lng];
+    }
+  }
+
+  let dest: readonly [number, number] | null =
+    typeof target.lat === 'number' &&
+    typeof target.lng === 'number' &&
+    Number.isFinite(target.lat) &&
+    Number.isFinite(target.lng)
+      ? [target.lat, target.lng]
+      : (CITY_COORDS[(target.region || '').trim().toLowerCase()] ?? null);
+
+  if (origin && dest) {
+    return Math.round(calculateHaversineKm(origin, dest));
+  }
+  return cityKey === 'hannover' ? (target.distanceKm ?? null) : null;
+}

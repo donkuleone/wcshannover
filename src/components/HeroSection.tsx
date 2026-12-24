@@ -6,6 +6,7 @@ import { isRegionalEvent } from '../lib/filter.ts';
 import { formatCityDisplayName } from '../lib/geo.ts';
 import { getCurrentLocale, getLocalizedRoute, t } from '../lib/i18n.ts';
 import {
+  computeCityToEventDistanceKm,
   computeHighlightItemsPerPage,
   findRegionalFallbackParty,
   getVisibleHighlightEvents,
@@ -280,10 +281,13 @@ export function HeroSection({
       : regionalDatedEvents.filter((ev) => ev.region === effectiveCity);
   }, [isSugarPush, sugarPushBuckets, effectiveSugarPushTab, regionalDatedEvents, effectiveCity]);
 
-  const regionalFallbackParty = useMemo(
-    () => (isSugarPush ? null : findRegionalFallbackParty(regionalDatedEvents, effectiveCity)),
-    [isSugarPush, regionalDatedEvents, effectiveCity],
-  );
+  const regionalFallbackParty = useMemo(() => {
+    if (isSugarPush) return null;
+    const party = findRegionalFallbackParty(regionalDatedEvents, effectiveCity);
+    if (!party) return null;
+    const distKm = computeCityToEventDistanceKm(effectiveCity, party, regionalDatedEvents);
+    return { ...party, distanceKm: distKm };
+  }, [isSugarPush, regionalDatedEvents, effectiveCity]);
 
   const itemsPerPage = computeHighlightItemsPerPage(viewportWidth, highlights.length);
   const hasMobilePartyTeaser = Boolean(regionalFallbackParty) && itemsPerPage === 1;

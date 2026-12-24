@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-24T00:29:47.310Z",
-  "count": 737,
+  "generatedAt": "2026-12-24T01:07:04.623Z",
+  "count": 738,
   "translations": {
     "at-social-graz-connydado-20270115": {
       "beschreibung": "Open Friday dance night at Tanzschule Conny & Dado in Graz featuring West Coast Swing alongside Ballroom and Salsa. Instructors are available across multiple rooms to answer questions, welcoming beginners and experienced social dancers alike. The dance school on Körösistraße is located north of the city center and reachable via public transit.",
@@ -1312,6 +1312,11 @@
     "ev-hannover-spokusa-party-feb27": {
       "beschreibung": "Open West Coast Swing party with DJ Rolf and guest DJs in Callinsaal in Hannover's Nordstadt. Featuring multi-genre music from various decades for open social dancing for all experience levels; no advance registration required, cold drinks available at the bar. Public transit: Stadtbahn line 4 or 5 to Schneiderberg/Wilhelm-Busch-Museum (approx. 3–5 min walk; studio in the rear building, 1st floor, no parking on the premises).",
       "preis": "No registration required · At the door"
+    },
+    "ev-hannover-sunday-social-jan27": {
+      "beschreibung": "Relaxed West Coast Swing Sunday Social by the local community at Freizeitheim Linden in Hannover. On Sunday afternoon, enjoy three hours of dancing to varied music on the dance floor – open to all levels, from beginners to experienced dancers. Admission is free, small donations to cover room costs are welcome; please bring your own drinks (no bar sales on site). Public transit: Stadtbahn line 10 from Hannover Hbf / Kröpcke to the accessible stop “Freizeitheim Linden” (right outside on Limmerstraße).",
+      "highlight": "Cozy community social at Freizeitheim Linden with free admission on a donation basis.",
+      "preis": "Free admission (donations welcome)"
     },
     "ev-hh-dancedates-tag1-feb27": {
       "beschreibung": "Two-day Dance Dates weekend in Hamburg featuring WSDC All-Star duo Florian Simon and Lea Hörner, including a Saturday night party. Florian Simon, ADTV dance instructor and Master Instructor at Tanzschule Dresen in Düsseldorf, combines solid technique with an accessible teaching style; Lea Hörner from Nuremberg complements the program with her focus on clear communication, structure, and dance freedom.\n\nThe format is designed for dancers with solid basics who want to spend an entire weekend working specifically on technique and social dancing flow. Hall details, schedule, and ticket tiers are handled directly via Dance Dates – early booking is recommended due to leader/follower balance. Hamburg is easily reachable from Hanover by ICE or Metronom train in about 90 minutes; until the final hall is announced, centrally located hotels near S-Bahn/U-Bahn around Hauptbahnhof or Altona are convenient options.",

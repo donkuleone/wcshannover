@@ -157,7 +157,7 @@ const CARDS = [
   },
   {
     file: 'world-map.png',
-    kicker: 'WSDC WORLD MAP',
+    kicker: 'WCS WORLD MAP',
     title: 'Interactive West Coast Swing World Map',
     subtitle: 'Explore WSDC Registry festivals, Pro events, socials & workshops worldwide with multi-select filters, cluster bubbles, and swap board hints.',
     pills: ['WSDC Worldwide', 'Multi-Select Filters', 'Clusters & Pins', 'Swap Board Hints'],

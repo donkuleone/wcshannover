@@ -111,7 +111,7 @@ export const PLANNER_NAV_ITEMS = [
     ? [
         {
           key: 'worldMap',
-          label: 'WSDC-Weltkarte',
+          label: 'WCS-Weltkarte',
           subtitle: 'Globale Karte mit Multi-Select-Filtern',
           href: '/de/weltkarte/',
           dividerBefore: false,
@@ -135,7 +135,7 @@ const ALL_TOOL_FOOTER_LINKS = [
   { key: 'wsdc', label: 'WSDC-Übersicht', href: '/wsdc/' },
   ...(ACTIVE_BRAND.id === 'sugarpush'
     ? [
-        { key: 'worldMap', label: 'WSDC-Weltkarte', href: '/de/weltkarte/' } as const,
+        { key: 'worldMap', label: 'WCS-Weltkarte', href: '/de/weltkarte/' } as const,
         { key: 'pros', label: 'Pro- & Trainer-Radar', href: '/pros/' } as const,
       ]
     : []),

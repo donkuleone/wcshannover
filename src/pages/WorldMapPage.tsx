@@ -522,7 +522,7 @@ export function WorldMapPage() {
                   <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
                 </svg>
                 <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-wcsNavy-900 dark:text-white truncate">
-                  {isDe ? 'WSDC-Weltkarte' : 'WSDC World Map'}
+                  {isDe ? 'WCS-Weltkarte' : 'WCS World Map'}
                 </h1>
                 <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-wcsNavy-100 dark:bg-slate-800 text-wcsNavy-700 dark:text-slate-300">
                   {loading
@@ -533,12 +533,18 @@ export function WorldMapPage() {
                 </span>
               </div>
 
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-3">
                 <a
-                  href={getLocalizedRoute('wsdc', locale)}
+                  href={getLocalizedRoute('events', locale)}
                   class="text-xs font-semibold text-wcsNavy-600 dark:text-slate-300 hover:text-wcsPink-500 transition-colors"
                 >
-                  {isDe ? 'Zur Listenansicht →' : 'List view →'}
+                  {isDe ? 'Liste →' : 'List →'}
+                </a>
+                <a
+                  href={`${getLocalizedRoute('wsdc', locale)}?wsdc=all`}
+                  class="text-xs font-semibold text-wcsNavy-600 dark:text-slate-300 hover:text-wcsPink-500 transition-colors"
+                >
+                  {isDe ? 'Timeline →' : 'Timeline →'}
                 </a>
               </div>
             </div>

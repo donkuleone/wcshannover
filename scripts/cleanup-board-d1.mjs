@@ -1,16 +1,23 @@
 #!/usr/bin/env node
 /**
  * Bereinigt abgelaufene bzw. abgeschlossene Pinnwand-Einträge in Cloudflare D1
- * und schreibt vorher anonyme Summenzahlen in `board_stats_monthly` (ohne PII).
+ * und schreibt vorher anonyme Summenzahlen in `board_stats_monthly` & `board_stats_event` (ohne PII).
  *
  * Regeln:
  * - Abgelaufene Events ohne Meldung (`event_end_date < heute`, `report_count = 0`): sofort löschen.
  * - Abgelaufene Events mit Meldung (`report_count > 0`): 7 Tage nach Event-Ende löschen.
+ * - Einträge ohne `event_end_date` (z. B. wiederkehrende Socials/Kurse):
+ *   nach `NO_END_DATE_TTL_DAYS` (Standard 30 Tage, optional via `site_settings.board_no_end_date_ttl_days`) löschen
+ *   bzw. mit Meldung nach `ttlDays + 7` Tagen.
  * - Erledigte/entfernte Einträge ohne Meldung (`status IN ('done', 'removed')`, `report_count = 0`): sofort löschen.
  *
  * Aufruf:  node scripts/cleanup-board-d1.mjs [--dry-run]
  * Env:     CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN, CLOUDFLARE_D1_DATABASE_ID
  */
+
+const DEFAULT_NO_END_DATE_TTL_DAYS = 30;
+const NO_END_DATE_TTL_SETTING_KEY = 'board_no_end_date_ttl_days';
+const REPORTED_GRACE_DAYS = 7;
 
 const dryRun = process.argv.includes('--dry-run');
 const accountId = String(process.env.CLOUDFLARE_ACCOUNT_ID || '').trim();
@@ -19,7 +26,9 @@ const databaseId = String(process.env.CLOUDFLARE_D1_DATABASE_ID || '').trim();
 
 const CLEANUP_WHERE = `(
   (event_end_date != '' AND event_end_date < ? AND report_count = 0)
-  OR (event_end_date != '' AND date(event_end_date, '+7 days') < ? AND report_count > 0)
+  OR (event_end_date != '' AND date(event_end_date, '+${REPORTED_GRACE_DAYS} days') < ? AND report_count > 0)
+  OR (event_end_date = '' AND date(created_at, ?) < ? AND report_count = 0)
+  OR (event_end_date = '' AND date(created_at, ?) < ? AND report_count > 0)
   OR (status IN ('done', 'removed') AND report_count = 0)
 )`;
 
@@ -40,6 +49,23 @@ async function query(sql, params = []) {
   return payload.result?.[0] || { results: [], meta: { changes: 0 } };
 }
 
+async function resolveNoEndDateTtlDays() {
+  try {
+    const res = await query(
+      `SELECT value FROM site_settings WHERE key = ? LIMIT 1;`,
+      [NO_END_DATE_TTL_SETTING_KEY],
+    );
+    const raw = String(res.results?.[0]?.value ?? '').trim();
+    const parsed = Number.parseInt(raw, 10);
+    if (Number.isFinite(parsed) && parsed >= 1 && parsed <= 365) {
+      return parsed;
+    }
+  } catch {
+    // Fallback auf Standardwert, falls site_settings noch nicht existiert.
+  }
+  return DEFAULT_NO_END_DATE_TTL_DAYS;
+}
+
 async function main() {
   if (!accountId || !apiToken || !databaseId) {
     console.log('ℹ Cloudflare D1 Credentials fehlen – Pinnwand-Cleanup übersprungen.');
@@ -47,6 +73,15 @@ async function main() {
   }
 
   const todayIso = new Date().toISOString().slice(0, 10);
+  const noEndDateTtlDays = await resolveNoEndDateTtlDays();
+  const cleanupParams = [
+    todayIso,
+    todayIso,
+    `+${noEndDateTtlDays} days`,
+    todayIso,
+    `+${noEndDateTtlDays + REPORTED_GRACE_DAYS} days`,
+    todayIso,
+  ];
 
   await query(`CREATE TABLE IF NOT EXISTS board_stats_monthly (
     month TEXT NOT NULL,
@@ -56,6 +91,15 @@ async function main() {
     post_count INTEGER NOT NULL DEFAULT 0,
     report_count INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (month, board_type, direction, outcome)
+  );`);
+
+  await query(`CREATE TABLE IF NOT EXISTS board_stats_event (
+    event_id TEXT NOT NULL,
+    board_type TEXT NOT NULL,
+    direction TEXT NOT NULL,
+    post_count INTEGER NOT NULL DEFAULT 0,
+    report_count INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (event_id, board_type, direction)
   );`);
 
   const preview = await query(
@@ -73,10 +117,23 @@ async function main() {
      FROM board_posts
      WHERE ${CLEANUP_WHERE}
      GROUP BY month, board_type, direction, outcome;`,
-    [todayIso, todayIso],
+    cleanupParams,
+  );
+
+  const eventPreview = await query(
+    `SELECT event_id,
+            board_type,
+            direction,
+            COUNT(*) AS post_count,
+            SUM(report_count) AS report_count
+     FROM board_posts
+     WHERE ${CLEANUP_WHERE}
+     GROUP BY event_id, board_type, direction;`,
+    cleanupParams,
   );
 
   const buckets = preview.results || [];
+  const eventBuckets = eventPreview.results || [];
   const totalPosts = buckets.reduce((sum, r) => sum + Number(r.post_count || 0), 0);
 
   if (totalPosts === 0) {
@@ -85,7 +142,7 @@ async function main() {
   }
 
   if (dryRun) {
-    console.log(`[dry-run] Würde ${totalPosts} Pinnwand-Eintrag/Einträge in ${buckets.length} Statistik-Bucket(s) aggregieren und löschen.`);
+    console.log(`[dry-run] Würde ${totalPosts} Pinnwand-Eintrag/Einträge in ${buckets.length} Monats- und ${eventBuckets.length} Event-Statistik-Bucket(s) aggregieren und löschen.`);
     return;
   }
 
@@ -101,13 +158,26 @@ async function main() {
     );
   }
 
+  for (const eb of eventBuckets) {
+    if (!eb.event_id) continue;
+    await query(
+      `INSERT INTO board_stats_event (event_id, board_type, direction, post_count, report_count)
+       VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT(event_id, board_type, direction)
+       DO UPDATE SET
+         post_count = post_count + excluded.post_count,
+         report_count = report_count + excluded.report_count;`,
+      [eb.event_id, eb.board_type, eb.direction, Number(eb.post_count || 0), Number(eb.report_count || 0)],
+    );
+  }
+
   const del = await query(
     `DELETE FROM board_posts WHERE ${CLEANUP_WHERE};`,
-    [todayIso, todayIso],
+    cleanupParams,
   );
 
   const deletedCount = Number(del.meta?.changes ?? totalPosts);
-  console.log(`✓ Pinnwand-Cleanup (${todayIso}): ${totalPosts} Eintrag/Einträge anonym aggregiert, ${deletedCount} Zeile(n) gelöscht.`);
+  console.log(`✓ Pinnwand-Cleanup (${todayIso}, TTL ohne Enddatum: ${noEndDateTtlDays}d): ${totalPosts} Eintrag/Einträge anonym aggregiert (${eventBuckets.length} Event-Buckets), ${deletedCount} Zeile(n) gelöscht.`);
 }
 
 main().catch((err) => {

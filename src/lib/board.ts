@@ -136,6 +136,25 @@ export const ENSURE_BOARD_RATE_LIMITS_TABLE_SQL = `CREATE TABLE IF NOT EXISTS bo
   PRIMARY KEY (bucket_key, window_key)
 );`;
 
+export const ENSURE_BOARD_STATS_MONTHLY_TABLE_SQL = `CREATE TABLE IF NOT EXISTS board_stats_monthly (
+  month TEXT NOT NULL,
+  board_type TEXT NOT NULL,
+  direction TEXT NOT NULL,
+  outcome TEXT NOT NULL,
+  post_count INTEGER NOT NULL DEFAULT 0,
+  report_count INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (month, board_type, direction, outcome)
+);`;
+
+export const ENSURE_BOARD_STATS_EVENT_TABLE_SQL = `CREATE TABLE IF NOT EXISTS board_stats_event (
+  event_id TEXT NOT NULL,
+  board_type TEXT NOT NULL,
+  direction TEXT NOT NULL,
+  post_count INTEGER NOT NULL DEFAULT 0,
+  report_count INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (event_id, board_type, direction)
+);`;
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const TOKEN_RE = /^[A-Za-z0-9_-]{32,128}$/;

@@ -619,4 +619,9 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
     3. **Bearbeiten-Funktion (`edit`) & echtes Löschen (`delete`) per Magic-Link:** `POST /api/board-action` unterstützt `action: 'get'`, `action: 'edit'` (`validateEditBoardPost`, leert `note = ''`) und `action: 'delete'` (echtes `DELETE FROM board_posts` inkl. Klartext-E-Mail). Die Nutzer-E-Mails (`buildBoardManageEmail`, `buildBoardMessageEmail`, DE+EN) enthalten nur noch **Bearbeiten** und **Endgültig löschen**; die Legacy-Status-Aktionen (`done`, `pause`, `resume`, `remove`) sind aus den E-Mails und der Nutzer-UI entfernt.
     4. **Offen zur gemeinsamen Prüfung – „Link erneut senden“ (`resend_link`):** Im Admin-UI (`AdminBoard.tsx`, `functions/api/admin/board.ts`) weiter prüfen, ob *Link erneut senden* notwendig ist oder durch eine schlankere Lösung ersetzt werden kann (inkl. Frage zur Klartext-E-Mail-Speicherung).
 
+* **`site_settings` im Admin-UI editierbar machen & weitere Parameter nach D1 verlagern *(aufgenommen am 24.12.2026)*:**
+  * **Ausgangslage:** Die D1-Tabelle `site_settings` (`db/migrations/019_site_settings.sql`: `key`, `value`, `updated_at`) wird aktuell für Pinnwand-Landingpage-Schwellen (`inviteBelow`, `counterMin`) und optional für `board_no_end_date_ttl_days` (Default `30`, in `scripts/cleanup-board-d1.mjs`) genutzt.
+  * **Ziel:** Zentrale, zweisprachige (DE/EN) Pflegeoberfläche im Admin-UI prüfen/ergänzen, damit Funktionsparameter ohne doppeltes Pflegen von Cloudflare-Umgebungsvariablen (insb. zwischen Prod und Staging) und ohne Redeploy anpassbar sind.
+  * **Zu prüfen:** Welche weiteren **Nicht-Secret**-Parameter (z. B. TTLs, Rate-Limits, Anzeige-Schwellen) sinnvoll in `site_settings` (jeweils mit sicherem Code-Default als Fallback) wandern können. **Secrets** (`RESEND_API_KEY`, `ADMIN_API_TOKEN`, `APP_SECRET` etc.) bleiben strikt in Cloudflare-/GitHub-Secrets.
+
 

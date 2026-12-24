@@ -11,6 +11,8 @@
 import {
   ENSURE_BOARD_POSTS_INDEXES_SQL,
   ENSURE_BOARD_POSTS_TABLE_SQL,
+  ENSURE_BOARD_STATS_EVENT_TABLE_SQL,
+  ENSURE_BOARD_STATS_MONTHLY_TABLE_SQL,
   buildBoardActionUrl,
   buildBoardManageEmail,
   buildBoardManageLinks,
@@ -279,13 +281,67 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         return jsonResponse({ ok: false, error: 'Invalid management token.' }, 400, corsHeaders, 'no-store');
       }
       const tokenHash = await hashBoardToken(token);
-      const res = await db
-        .prepare('DELETE FROM board_posts WHERE manage_token_hash = ?;')
+      const existing = await db
+        .prepare(
+          `SELECT id, event_id, board_type, direction, report_count, substr(created_at, 1, 7) AS month
+           FROM board_posts WHERE manage_token_hash = ? LIMIT 1;`,
+        )
         .bind(tokenHash)
-        .run();
-      if (!res.meta?.changes) {
+        .first<{
+          id: string;
+          event_id: string;
+          board_type: string;
+          direction: string;
+          report_count: number;
+          month: string;
+        }>();
+
+      if (!existing) {
         return jsonResponse({ ok: false, error: 'Post not found or already deleted.' }, 404, corsHeaders, 'no-store');
       }
+
+      const month = /^\d{4}-\d{2}$/.test(String(existing.month || ''))
+        ? String(existing.month)
+        : new Date().toISOString().slice(0, 7);
+      const reportCount = Number(existing.report_count || 0);
+
+      await db.prepare(ENSURE_BOARD_STATS_MONTHLY_TABLE_SQL).run();
+      await db.prepare(ENSURE_BOARD_STATS_EVENT_TABLE_SQL).run();
+
+      const monthlyStmt = db
+        .prepare(
+          `INSERT INTO board_stats_monthly (month, board_type, direction, outcome, post_count, report_count)
+           VALUES (?, ?, ?, 'deleted', 1, ?)
+           ON CONFLICT(month, board_type, direction, outcome)
+           DO UPDATE SET
+             post_count = post_count + 1,
+             report_count = report_count + excluded.report_count;`,
+        )
+        .bind(month, existing.board_type, existing.direction, reportCount);
+
+      const eventStmt = db
+        .prepare(
+          `INSERT INTO board_stats_event (event_id, board_type, direction, post_count, report_count)
+           VALUES (?, ?, ?, 1, ?)
+           ON CONFLICT(event_id, board_type, direction)
+           DO UPDATE SET
+             post_count = post_count + 1,
+             report_count = report_count + excluded.report_count;`,
+        )
+        .bind(existing.event_id, existing.board_type, existing.direction, reportCount);
+
+      const deleteStmt = db
+        .prepare('DELETE FROM board_posts WHERE id = ? AND manage_token_hash = ?;')
+        .bind(existing.id, tokenHash);
+
+      if (typeof db.batch === 'function') {
+        await db.batch([monthlyStmt, eventStmt, deleteStmt]);
+      } else {
+        await monthlyStmt.run();
+        await eventStmt.run();
+        await deleteStmt.run();
+      }
+
       return jsonResponse({ ok: true, deleted: true }, 200, corsHeaders, 'no-store');
     }
 

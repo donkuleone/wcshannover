@@ -13,6 +13,8 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende Pro-Events (`p
    * **Budget-Cap:** Maximal **10 neue bzw. aktualisierte Events pro Lauf**, damit jeder Lauf fokussiert und sauber verifiziert bleibt.
 2. **Quellen-Prüfung (live vom Server):**
    * Prüfe bestehende Pro-Events im Cluster auf Termin-/URL-Änderungen oder Absagen (`noinfo`; `status = manuell` niemals anfassen).
+   * **Verifizierte Anker-Quellen zuerst prüfen:** `https://www.westlove.pl/` (Wrocław: *Westowy Karnawał* & *Summer Chillout*).
+   * **Tanzstil-Check (Pflicht bei Aggregatoren wie `socialswing.blog` / `thedanceatlas.com`):** Immer live prüfen, dass es sich wirklich um **West Coast Swing** handelt (keine Lindy-Hop-/Balboa-/Solo-Jazz-Weekender übernehmen).
    * Führe 2–4 gezielte Websuchen nach kommenden Non-WSDC WCS-Weekendern/Intensives in `PL, CZ, HU, SK, IT, SI, HR, EE, LV, LT, RO, BG, GR` durch (z. B. `West Coast Swing weekender intensive workshop 2027 Warsaw Krakow Prague Budapest Milan Rome Ljubljana Zagreb`). Verifiziere jede Fundstelle live.
 3. **Eintrags-Qualität & Pflichtfelder:**
    * `kategorie` (`F`): `workshop` bzw. `festival` bei großen mehrtägigen Non-WSDC-Weekendern.

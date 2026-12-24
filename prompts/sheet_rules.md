@@ -8,9 +8,10 @@ Diese Datei ist die verbindliche **Single Source of Truth** für alle automatisi
 * **Kein Google Sheet mehr:** Das frühere Google Sheet („WCS Region Hannover Events“) wurde abgeschafft. D1 ist die einzige Datenquelle; niemals Sheets/Apps Script ansprechen. (Ein Datei-Export folgt später als Admin-Download.)
 * **Lesen (Bestandsabgleich & Duplikatschutz):**
   * Mit Token (inkl. `archiv`, `noinfo`, `manuell`, `prüfen`):
-    `GET https://sugarpush.dance/api/admin/events?limit=1000` mit Header `Authorization: Bearer $ADMIN_API_TOKEN`
+    `GET https://sugarpush.dance/api/admin/events?limit=500&offset=0` mit Header `Authorization: Bearer $ADMIN_API_TOKEN`
   * Öffentlich (nur aktive Events, ohne Token):
-    `GET https://sugarpush.dance/api/events?limit=1000` bzw. `public/data/events.json`
+    `GET https://sugarpush.dance/api/events?limit=500&offset=0` bzw. `public/data/events.json`
+  * **Pflicht-Pagination (KRITISCH):** Sowohl `/api/admin/events` als auch `/api/events` deckeln `limit` serverseitig auf maximal **`500`** (`Math.min(500, limit)`). Bei **`total > offset + count`** zwingend mit `&offset=500` (und Folgeseiten `1000`, `1500`, …) weiter paginieren, bis alle `total` Einträge vollständig geladen sind — sonst fehlen Bestandsevents beim Duplikatscheck! Alternativ können serverseitige Filter (z. B. `?wsdc=ja`, `?pro=ja`, `?kategorie=party`, `?country=PL`) genutzt werden (Pagination bei `total > offset + count` gilt auch dort).
 * **Schreiben (Upsert über REST-API):**
   * **Neues Event anlegen:** `POST https://sugarpush.dance/api/admin/events` (JSON-Body, HTTP `201`)
   * **Bestehendes Event aktualisieren:** `PUT https://sugarpush.dance/api/admin/events` (JSON-Body mit bestehender `id`, HTTP `200`)

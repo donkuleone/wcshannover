@@ -3,7 +3,7 @@
 Nutze diese Vorlage für die erstmalige Recherche und Befüllung eines einzelnen Bundeslands, Kantons, Landes oder einer Region in Europa (z. B. `Bayern`, `NRW`, `Wien`, `Zürich`, `Niederlande`, `Paris`, `London`, `Stockholm`, `Warschau`). Ersetze `<REGION>` durch die gewünschte Region.
 
 ## Ablauf
-1. Lies verbindlich `prompts/sheet_rules.md` (insbesondere Abschnitt 4 zu europaweiten Socials) sowie die bereits vorhandenen Einträge in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=1000` mit `Authorization: Bearer $ADMIN_API_TOKEN`). Vermeide Duplikate.
+1. Lies verbindlich `prompts/sheet_rules.md` (insbesondere Abschnitt 4 zu europaweiten Socials) sowie die bereits vorhandenen Einträge in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren bis alle Seiten geladen sind, z. B. `offset=500`, `1000`, …). Vermeide Duplikate.
 2. **Recherche & Live-Verifikation für `<REGION>` (nur Orte > 175 km Luftlinie ab Hannover):**
    * Recherchiere alle relevanten lokalen WCS-Communities, Tanzschulen, Vereine und lokalen Swing-Kalender mit **offenen WCS-Socials, Partys oder offenen Practice-Abenden** in `<REGION>`.
    * Prüfe jede gefundene Veranstalter-URL **direkt live vom Server** (`curl -sL` oder Live-Browser) auf aktuelle Termine oder feste Reihen.

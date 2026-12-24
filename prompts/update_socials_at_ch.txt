@@ -1,6 +1,6 @@
 # Auftrag: Wöchentliches Social-Radar – Cluster AT-CH (Österreich & Schweiz)
 
-Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende `party`-Einträge aus Österreich (`AT`) und der Schweiz (`CH`) (inkl. jüngst abgelaufener Einträge als bekannte Veranstalter-URLs) in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=1000` mit `Authorization: Bearer $ADMIN_API_TOKEN`). Vermeide Duplikate.
+Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende `party`-Einträge aus Österreich (`AT`) und der Schweiz (`CH`) (inkl. jüngst abgelaufener Einträge als bekannte Veranstalter-URLs) in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren bis alle Seiten geladen sind, z. B. `offset=500`, `1000`, …). Vermeide Duplikate.
 
 ## Geografischer Zuständigkeitsbereich (`AT-CH`, gesamter DACH-Raum außerhalb DE)
 * **Länder:** Österreich (`AT`) und Schweiz (`CH`) (inkl. Liechtenstein `LI`, falls relevant).

@@ -1,6 +1,6 @@
 # Auftrag: Datenqualität, URL-Hygiene & Bestands-Anreicherung (QA)
 
-Lies zuerst verbindlich `prompts/sheet_rules.md` und alle vorhandenen Einträge in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=1000` mit `Authorization: Bearer $ADMIN_API_TOKEN`).
+Lies zuerst verbindlich `prompts/sheet_rules.md` und alle vorhandenen Einträge in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren bis alle Seiten geladen sind, z. B. `offset=500`, `1000`, …).
 
 ## Strikte „Don't Touch“-Regel (wichtig!)
 Bearbeite **nur** Einträge mit echten, objektiven Lücken oder Fehlern. **Schreibe bereits vollständige, individuelle und gut formulierte Beschreibungen niemals aus Tatendrang um** und mache keine rein kosmetischen Mini-Edits. Wenn der Bestand sauber ist und es keinen echten Nachbesserungsbedarf gibt, beende den Lauf sauber mit Lauf-Abschluss `status = keine_aenderungen` (`prompts/sheet_rules.md` §5) und beende den Lauf.

@@ -1,6 +1,6 @@
 # Auftrag: Wöchentliches Social-Radar – Cluster EU-Ost (PL, CZ, HU, SK & Baltikum)
 
-Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende `party`-Einträge im Cluster `EU-Ost` (inkl. jüngst abgelaufener Einträge als bekannte Veranstalter-URLs) in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=1000` mit `Authorization: Bearer $ADMIN_API_TOKEN`). Vermeide Duplikate.
+Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende `party`-Einträge im Cluster `EU-Ost` (inkl. jüngst abgelaufener Einträge als bekannte Veranstalter-URLs) in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren bis alle Seiten geladen sind, z. B. `offset=500`, `1000`, …). Vermeide Duplikate.
 
 ## Geografischer Zuständigkeitsbereich (`EU-Ost`)
 * **Länder:** Polen (`PL`), Tschechien (`CZ`), Ungarn (`HU`), Slowakei (`SK`), Estland (`EE`), Lettland (`LV`), Litauen (`LT`).
@@ -17,10 +17,11 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende `party`-Eintr�
      * **HU:** `West Coast Swing (buli OR gyakorlás OR party OR est OR social) Budapest`
      * **EE / LV / LT:** Kombination aus englischen und lokalen Begriffen (`pidu`, `ballīte`, `vakarėlis`, `social`, `practice`) für Tallinn, Riga, Vilnius.
      * Verifiziere jede Fundstelle live vom Server.
-   * **Gezielte lokale Communities & Watchlist (`CZ`, `PL`, `SK`, Baltikum):**
+   * **Gezielte lokale Communities & Watchlist (`CZ`, `PL`, `HU`, `SK`, Baltikum):**
      * **CZ:** WCS Prague (`https://www.wcsprague.cz/`), Simply the West Prag (`https://www.simplythewest.cz/calendar`), ROZTANC Brno (`https://www.roztanc.cz/spolecne-akce`), Westies of Brno / Stolárna (`https://westcoastswing.webnode.page/party/`).
-     * **PL:** Skalski Dance School Krakau (`https://skalskidance.pl/oferta/wprawki-i-imprezy/` & `/grafik/`), Swing Spot Krakau (`https://www.swingspot.pl/grafik`), Warsaw Salsa Club (`https://warsawsalsaclub.pl/grafik/`), Dance Fusion Gdynia/Trójmiasto (`https://www.dancefusion.com.pl/grafik/`), WCS Poznań (`https://west-coast-swing-poznan.pl/grafik/`), WestLove Breslau (`https://www.westlove.pl/`).
-     * **SK & Baltikum (im Aufbau):** West Coast Swing Bratislava (`https://wcs.sk/`, Aggregator `https://danceevents.sk/wcs/bratislava`), Casa de Baile Tallinn (`https://tantsukeskus.ee/en/west-coast-swing/`), Modern Swing Vilnius (`https://www.westcoastswing.lt/wcs-events`).
+     * **PL:** Skalski Dance School Krakau (`https://skalskidance.pl/oferta/wprawki-i-imprezy/` & `/grafik/`), Swing Spot Krakau (`https://www.swingspot.pl/grafik`), Warsaw Salsa Club (`https://warsawsalsaclub.pl/grafik/`), Dance Fusion Gdynia/Trójmiasto (`https://www.dancefusion.com.pl/grafik/`), WCS Poznań (`https://west-coast-swing-poznan.pl/grafik/`), WestLove Breslau (`https://www.westlove.pl/`), Just Move Breslau (`https://justmovedance.pl/wydarzenia/`).
+     * **HU:** Oktogon Tánc Centrum Budapest (`https://tanciskola.hu/rendezvenyek`, u. a. Oktogon Sunday Westie & Schiffsparty).
+     * **SK & Baltikum (im Aufbau):** West Coast Swing Bratislava (`https://wcs.sk/`, Aggregator `https://danceevents.sk/wcs/bratislava`), Casa de Baile Tallinn (`https://tantsukeskus.ee/en/west-coast-swing/` & `https://tantsukeskus.ee/en/salsa-parties-in-tallinn/` — wöchentlich mit WCS-Raum), Modern Swing Vilnius (`https://www.westcoastswing.lt/wcs-events`).
 3. **Eintrags-Qualität & Bestands-Check (`Events`):**
    * Immer `kategorie = party`, `wsdc` = leer, `pro` = leer, `land` (`S`) = passender ISO-2-Code (`PL`, `CZ`, `HU`, `SK`, `EE`, `LV`, `LT`), `regionLabel` (`H`) = `Stadt (XX) · ~XXX km` (Luftlinie ab Hannover), `id` (`N`) im Format `<land>-social-<stadt>-<kurzname>` (bzw. mit `-<jjjjmmtt>` bei Einzeltermin).
    * **Beschreibung (Spalte M) auf Deutsch, direkt ≥ 180 Zeichen** (Richtwert 180–350 Zeichen inkl. verifiziertem ÖPNV-/Anreisehinweis, Lead-First-Prinzip, niemals dünne Einzeiler).

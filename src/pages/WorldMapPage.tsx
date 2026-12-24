@@ -653,8 +653,13 @@ export function WorldMapPage() {
         </section>
 
         {/* Map Canvas + Floating Drawer + Legend */}
-        <div class="relative flex-1 min-h-[520px] h-[calc(100vh-195px)] w-full">
-          <div ref={mapContainerRef} class="w-full h-full z-0" />
+        <div class="relative w-full h-[calc(100vh-195px)] min-h-[540px] bg-slate-100 dark:bg-wcsNavy-950 overflow-hidden">
+          <div
+            ref={mapContainerRef}
+            id="world-map-container"
+            class="z-0"
+            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
+          />
 
           {loadError && (
             <div class="absolute top-4 left-1/2 -translate-x-1/2 z-[500] px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-semibold shadow-lg">
@@ -663,7 +668,7 @@ export function WorldMapPage() {
           )}
 
           {/* Bottom-left Legend Pill */}
-          <div class="absolute left-14 bottom-6 z-[400] hidden sm:flex items-center gap-3 px-3.5 py-2 rounded-full bg-white/95 dark:bg-wcsNavy-900/95 border border-wcsNavy-200 dark:border-slate-700 shadow-md text-[11px] font-semibold text-wcsNavy-700 dark:text-slate-200">
+          <div class="absolute left-4 bottom-6 z-[400] hidden sm:flex items-center gap-3 px-3.5 py-2 rounded-full bg-white/95 dark:bg-wcsNavy-900/95 border border-wcsNavy-200 dark:border-slate-700 shadow-md text-[11px] font-semibold text-wcsNavy-700 dark:text-slate-200">
             {ALL_TYPES.map((type) => (
               <span key={type} class="inline-flex items-center gap-1.5">
                 <span

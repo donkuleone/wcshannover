@@ -104,13 +104,6 @@ export function AdminFeedback({ fetchJson }: { fetchJson: FetchJson }) {
             {ta('Strukturierte Hinweise, neue Quellen, Regel-Lücken und Auffälligkeiten aus geplanten Läufen.')}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => void load()}
-          class="rounded-full border border-wcsNavy-200 dark:border-slate-700 px-3 py-1 text-[11px] font-semibold text-wcsNavy-700 dark:text-slate-200 hover:bg-white dark:hover:bg-wcsNavy-900 cursor-pointer"
-        >
-          {ta('Aktualisieren')}
-        </button>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">

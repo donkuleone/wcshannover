@@ -396,14 +396,6 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
               {ta(r.label)}
             </button>
           ))}
-          <button
-            type="button"
-            disabled={loading}
-            onClick={() => void load()}
-            class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 cursor-pointer disabled:opacity-50"
-          >
-            {loading ? '…' : ta('Aktualisieren')}
-          </button>
         </div>
       </div>
 

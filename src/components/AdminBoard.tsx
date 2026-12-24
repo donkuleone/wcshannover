@@ -225,13 +225,6 @@ export function AdminBoard({ fetchJson, onFeedback }: AdminBoardProps) {
           >
             {ta('Limits zurücksetzen')}
           </button>
-          <button
-            type="button"
-            onClick={() => void load()}
-            class="px-3 py-1.5 rounded-lg border border-wcsNavy-200 dark:border-slate-700 bg-wcsNavy-50 dark:bg-wcsNavy-800 text-xs font-bold cursor-pointer hover:opacity-85"
-          >
-            {ta('Aktualisieren')}
-          </button>
         </div>
       </div>
 

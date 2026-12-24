@@ -79,14 +79,6 @@ export function AdminProRateLimits({ fetchJson, onFeedback }: AdminProRateLimits
           >
             {ta('Alle Limits zurücksetzen')}
           </button>
-          <button
-            type="button"
-            onClick={() => void load()}
-            disabled={loading}
-            class="px-3 py-1.5 rounded-xl bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-xs font-semibold text-wcsNavy-700 dark:text-slate-200 hover:border-wcsPink-500/60 cursor-pointer disabled:opacity-50"
-          >
-            {ta('Aktualisieren')}
-          </button>
         </div>
 
         {data?.limits ? (

@@ -1289,12 +1289,6 @@ export function AdminPage() {
                   <div class="flex flex-wrap gap-2">
                     <button
                       type="button"
-                      disabled={rateLimitsLoading}
-                      onClick={() => void loadRateLimits()}
-                      class="px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-400 cursor-pointer disabled:opacity-50"
-                    >{ta('Aktualisieren')}</button>
-                    <button
-                      type="button"
                       disabled={rateLimitsLoading || !rateLimits?.entries.length}
                       onClick={() => {
                         if (window.confirm(ta('Wirklich alle KI-Rate-Limits in D1 zurücksetzen?'))) {
@@ -1383,12 +1377,6 @@ export function AdminPage() {
                         )}
                       </div>
                       <div class="flex flex-wrap gap-2">
-                        <button
-                          type="button"
-                          disabled={boardRateLimitsLoading}
-                          onClick={() => void loadBoardRateLimits()}
-                          class="px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-400 cursor-pointer disabled:opacity-50"
-                        >{ta('Aktualisieren')}</button>
                         <button
                           type="button"
                           disabled={boardRateLimitsLoading || !boardRateLimits?.entries.length}

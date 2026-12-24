@@ -185,7 +185,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
       const tokenHash = await hashBoardToken(token);
       const row = await db
         .prepare(
-          `SELECT id, event_id, board_type, direction, ticket_kind, role, level, price, display_name, locale, status
+          `SELECT id, event_id, board_type, direction, ticket_kind, role, level, price, display_name, summary_variant, locale, status
            FROM board_posts WHERE manage_token_hash = ? LIMIT 1;`,
         )
         .bind(tokenHash)
@@ -199,6 +199,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
           level: string;
           price: string;
           display_name: string;
+          summary_variant: number | null;
           locale: 'de' | 'en';
           status: string;
         }>();
@@ -222,6 +223,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
             priceAmount: parsedPrice.amount,
             currency: parsedPrice.currency,
             displayName: row.display_name,
+            summaryVariant: row.summary_variant ?? null,
             locale: row.locale,
             status: row.status,
           },
@@ -254,6 +256,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
                price = ?,
                note = '',
                display_name = ?,
+               summary_variant = ?,
                updated_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now')
            WHERE manage_token_hash = ? AND status IN ('active', 'paused', 'pending');`,
         )
@@ -265,6 +268,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
           data.level,
           data.price,
           data.displayName,
+          data.summaryVariant ?? null,
           tokenHash,
         )
         .run();

@@ -4,10 +4,13 @@ import {
   BOARD_CURRENCY_OPTIONS,
   BOARD_DISPLAY_NAME_MAX_LENGTH,
   BOARD_ROLE_OPTIONS,
+  BOARD_SUMMARY_VARIANT_COUNT,
   BOARD_TICKET_KIND_OPTIONS,
   WSDC_LEVELS,
   extractDefaultBoardPrice,
+  formatBoardPostSummary,
   generateBoardAlias,
+  parseAndFormatBoardPrice,
   validateBoardDisplayName,
   type BoardCurrency,
   type BoardDirection,
@@ -21,6 +24,15 @@ import type { Locale } from '../lib/i18n.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
 import type { WcsEvent } from '../lib/types.ts';
 import { BoardEventCombobox } from './BoardEventCombobox';
+
+function pickRandomSummaryVariant(exclude?: number): number {
+  if (BOARD_SUMMARY_VARIANT_COUNT <= 1) return 0;
+  let next = Math.floor(Math.random() * BOARD_SUMMARY_VARIANT_COUNT);
+  if (exclude !== undefined && next === exclude) {
+    next = (next + 1 + Math.floor(Math.random() * (BOARD_SUMMARY_VARIANT_COUNT - 1))) % BOARD_SUMMARY_VARIANT_COUNT;
+  }
+  return next;
+}
 
 interface BoardPostModalProps {
   open: boolean;
@@ -58,6 +70,7 @@ export function BoardPostModal({
   const [priceAutoFilled, setPriceAutoFilled] = useState(false);
   const [currency, setCurrency] = useState<BoardCurrency>('EUR');
   const [displayName, setDisplayName] = useState('');
+  const [summaryVariant, setSummaryVariant] = useState<number>(() => pickRandomSummaryVariant());
   const [email, setEmail] = useState('');
   const [hp, setHp] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -73,6 +86,7 @@ export function BoardPostModal({
     setPriceAutoFilled(false);
     setCurrency('EUR');
     setDisplayName((prev) => prev.trim() || generateBoardAlias());
+    setSummaryVariant(pickRandomSummaryVariant());
     setError('');
     setDoneEvent(null);
     setHp('');
@@ -120,9 +134,31 @@ export function BoardPostModal({
     setCurrency(suggested?.currency || 'EUR');
     setPriceAutoFilled(Boolean(suggested));
     setDisplayName(generateBoardAlias(displayName));
+    setSummaryVariant((prev) => pickRandomSummaryVariant(prev));
     setError('');
     setDoneEvent(null);
   };
+
+  const previewPrice =
+    boardType === 'ticket'
+      ? (() => {
+          const parsed = parseAndFormatBoardPrice(price, currency, locale, false);
+          return parsed.ok ? parsed.price : '';
+        })()
+      : '';
+  const summaryPreview = formatBoardPostSummary(
+    {
+      displayName: displayName.trim() || (isDe ? 'Dein Name' : 'Your name'),
+      boardType,
+      direction,
+      ticketKind: boardType === 'ticket' ? ticketKind : '',
+      role: boardType === 'ticket' && ticketKind === 'couple_both' ? 'any' : role,
+      level: boardType === 'pairup' ? level.trim() : '',
+      price: previewPrice,
+      summaryVariant,
+    },
+    locale,
+  );
 
   const handleSubmit = async (e: Event) => {
     e.preventDefault();
@@ -181,6 +217,7 @@ export function BoardPostModal({
           priceAmount: boardType === 'ticket' ? cleanPrice : '',
           currency: boardType === 'ticket' ? currency : 'EUR',
           displayName: cleanName,
+          summaryVariant,
           email: cleanEmail,
           locale,
           hp,
@@ -512,6 +549,30 @@ export function BoardPostModal({
                   onInput={(e) => setEmail((e.currentTarget as HTMLInputElement).value)}
                   placeholder="name@example.com"
                   class={INPUT_CLASS}
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="board-modal-summary-preview" class={LABEL_CLASS}>
+                {isDe ? 'Vorschau-Text (automatisch)' : 'Preview text (automatic)'}
+              </label>
+              <div class="flex items-start gap-1.5">
+                <textarea
+                  id="board-modal-summary-preview"
+                  readOnly
+                  rows={2}
+                  value={summaryPreview}
+                  class="w-full rounded-xl border border-wcsNavy-200 dark:border-slate-700 bg-slate-50 dark:bg-wcsNavy-900/60 px-3 py-2 text-xs text-wcsNavy-700 dark:text-slate-200 resize-none cursor-default focus:outline-none"
+                />
+                <button
+                  type="button"
+                  data-board-summary-roll
+                  onClick={() => setSummaryVariant((prev) => pickRandomSummaryVariant(prev))}
+                  title={isDe ? 'Andere Formulierung würfeln' : 'Roll a different phrasing'}
+                  aria-label={isDe ? 'Andere Formulierung würfeln' : 'Roll a different phrasing'}
+                  class="shrink-0 w-9 h-9 inline-flex items-center justify-center rounded-xl border border-wcsNavy-200 dark:border-slate-700 bg-white dark:bg-wcsNavy-900 text-wcsPink-600 dark:text-wcsPink-400 hover:border-wcsPink-500 hover:bg-wcsPink-500/10 transition-colors cursor-pointer"
+                  dangerouslySetInnerHTML={{ __html: DICE_ICON_SVG }}
                 />
               </div>
             </div>

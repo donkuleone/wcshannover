@@ -301,9 +301,22 @@ html.dark .board-sticky-nudge {
   align-items: center;
   gap: 0.4rem;
 }
-.board-name-row input {
+.board-name-row input,
+.board-name-row textarea {
   flex: 1 1 auto;
   min-width: 0;
+}
+.board-summary-row {
+  align-items: flex-start;
+}
+.board-summary-preview {
+  width: 100%;
+  resize: none;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--surface) 60%, var(--bg, transparent));
+  cursor: default;
 }
 .board-alias-roll {
   flex: 0 0 auto;
@@ -639,6 +652,13 @@ export function renderBoardSectionHtml(params: {
           <input id="bf-email" name="email" type="email" required maxlength="160" placeholder="name@example.com" />
         </div>
       </div>
+      <div class="board-field">
+        <label for="bf-summary-preview">${isEn ? 'Preview text (automatic)' : 'Vorschau-Text (automatisch)'}</label>
+        <div class="board-name-row board-summary-row">
+          <textarea id="bf-summary-preview" class="board-summary-preview" rows="2" readonly></textarea>
+          <button type="button" class="board-alias-roll" id="bf-summary-roll" data-board-summary-roll title="${isEn ? 'Roll a different phrasing' : 'Andere Formulierung würfeln'}" aria-label="${isEn ? 'Roll a different phrasing' : 'Andere Formulierung würfeln'}">${DICE_ICON_SVG}</button>
+        </div>
+      </div>
       <p class="board-disclaimer" id="bf-disclaimer">${
         isEn
           ? 'Community board only: pay directly &amp; verify name transfer with the organizer. Max. face value. No payment handling or liability.'
@@ -852,6 +872,114 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
       });
     }
 
+    var SUMMARY_TPL = ${JSON.stringify(BOARD_SUMMARY_TEMPLATES[isEn ? 'en' : 'de'])};
+    var SUMMARY_COUNT = 20;
+    var CURR_SYM = { EUR: '€', GBP: '£', USD: '$', CHF: 'CHF', SEK: 'SEK', NOK: 'NOK', DKK: 'DKK', CZK: 'CZK', HUF: 'Ft', PLN: 'zł' };
+    var activeSummaryVariant = Math.floor(Math.random() * SUMMARY_COUNT);
+    function hashSummaryIdx(seed, mod) {
+      if (mod <= 1) return 0;
+      var h = 2166136261;
+      var s = String(seed || '');
+      for (var k = 0; k < s.length; k++) {
+        h ^= s.charCodeAt(k);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0) % mod;
+    }
+    function pickSummaryVariant(exclude) {
+      var next = Math.floor(Math.random() * SUMMARY_COUNT);
+      if (typeof exclude === 'number' && next === exclude) {
+        next = (next + 1 + Math.floor(Math.random() * (SUMMARY_COUNT - 1))) % SUMMARY_COUNT;
+      }
+      return next;
+    }
+    function formatPreviewPrice(amount, currency) {
+      var clean = String(amount || '').trim();
+      if (!clean || !/^[0-9]+$/.test(clean)) return '';
+      var sym = CURR_SYM[currency] || currency || '€';
+      return clean + ' ' + sym;
+    }
+    function postSummary(p) {
+      var name = String(p.displayName || '').trim() || (isEn ? 'Someone' : 'Jemand');
+      var price = String(p.price || '').trim();
+      var level = String(p.level || '').trim();
+      var roleWord = p.role === 'leader' ? 'Leader' : p.role === 'follower' ? 'Follower' : (isEn ? 'Switch / any role' : 'Switch / egal');
+      var typeKey = p.boardType === 'ticket' ? 'ticket' : 'pairup';
+      var dirKey = p.direction === 'offer' ? 'offer' : 'seek';
+      var pool = (SUMMARY_TPL[typeKey] && SUMMARY_TPL[typeKey][dirKey]) || [];
+      var explicitIdx = (typeof p.summaryVariant === 'number' && Math.floor(p.summaryVariant) === p.summaryVariant && p.summaryVariant >= 0 && p.summaryVariant < pool.length) ? p.summaryVariant : -1;
+      var seed = String(p.id || '').trim() || [p.displayName, p.boardType, p.direction, p.ticketKind, p.role, p.level, p.price].join('|');
+      var idx = explicitIdx >= 0 ? explicitIdx : hashSummaryIdx(seed, pool.length);
+      var tpl = pool[idx] || '';
+      if (typeKey === 'ticket') {
+        var rolePart = (p.ticketKind === 'couple_both' || p.role === 'any' || !p.role) ? '' : (' (' + roleWord + ')');
+        var pricePart = price ? ((isEn ? ' for ' : ' für ') + price) : '';
+        var noun = isEn
+          ? (p.ticketKind === 'couple_both'
+            ? 'a full couple pass (both spots)'
+            : p.ticketKind === 'couple_part'
+              ? '1 spot of a couple pass'
+              : p.ticketKind === 'party'
+                ? 'a party pass'
+                : 'a ticket')
+          : (p.ticketKind === 'couple_both'
+            ? 'ein komplettes Couple-Ticket (beide Plätze)'
+            : p.ticketKind === 'couple_part'
+              ? '1 Platz eines Couple-Tickets'
+              : p.ticketKind === 'party'
+                ? '1 Party Pass'
+                : '1 Ticket');
+        return tpl
+          .replace(/\{name\}/g, name)
+          .replace(/\{noun\}/g, noun)
+          .replace(/\{role\}/g, rolePart)
+          .replace(/\{price\}/g, pricePart)
+          .replace(/\{level\}/g, '');
+      }
+      var levelPart = level ? (isEn ? ' (level: ' + level + ')' : ' (Level: ' + level + ')') : '';
+      return tpl
+        .replace(/\{name\}/g, name)
+        .replace(/\{noun\}/g, '')
+        .replace(/\{role\}/g, roleWord)
+        .replace(/\{price\}/g, '')
+        .replace(/\{level\}/g, levelPart);
+    }
+    function updateComposerPreview() {
+      var prevEl = document.getElementById('bf-summary-preview');
+      if (!prevEl || !compForm) return;
+      var tkEl = document.getElementById('bf-ticket-kind');
+      var chosenTk = activeType === 'ticket' ? ((tkEl && tkEl.value) || 'single') : '';
+      var roleEl = compForm.role;
+      var priceEl = document.getElementById('bf-price');
+      var currEl = document.getElementById('bf-currency');
+      var lvlEl = compForm.level;
+      var nameEl = document.getElementById('bf-name');
+      prevEl.value = postSummary({
+        displayName: (nameEl && nameEl.value.trim()) || (isEn ? 'Your name' : 'Dein Name'),
+        boardType: activeType,
+        direction: activeDirection,
+        ticketKind: chosenTk,
+        role: activeType === 'ticket' && chosenTk === 'couple_both' ? 'any' : ((roleEl && roleEl.value) || 'any'),
+        level: activeType === 'pairup' && lvlEl ? lvlEl.value : '',
+        price: activeType === 'ticket' ? formatPreviewPrice(priceEl && priceEl.value, currEl && currEl.value) : '',
+        summaryVariant: activeSummaryVariant
+      });
+    }
+    var bfSummaryRollBtn = document.getElementById('bf-summary-roll');
+    if (bfSummaryRollBtn) {
+      bfSummaryRollBtn.addEventListener('click', function () {
+        activeSummaryVariant = pickSummaryVariant(activeSummaryVariant);
+        updateComposerPreview();
+      });
+    }
+    if (compForm) {
+      compForm.addEventListener('input', updateComposerPreview);
+      compForm.addEventListener('change', updateComposerPreview);
+    }
+    if (bfNameRollBtn) {
+      bfNameRollBtn.addEventListener('click', updateComposerPreview);
+    }
+
     function openComposer() {
       if (compModal) {
         var btn = document.getElementById('bf-submit');
@@ -871,6 +999,8 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
           pi.value = defaultPriceAmount;
           if (ci) ci.value = defaultPriceCurrency || 'EUR';
         }
+        activeSummaryVariant = pickSummaryVariant();
+        updateComposerPreview();
         compModal.hidden = false;
       }
     }
@@ -952,61 +1082,6 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         var days = Math.floor(hrs / 24);
         if (isEn) return days + 'd ago';
         return days === 1 ? 'vor 1 Tag' : ('vor ' + days + ' Tagen');
-      };
-
-      var SUMMARY_TPL = ${JSON.stringify(BOARD_SUMMARY_TEMPLATES[isEn ? 'en' : 'de'])};
-      var hashSummaryIdx = function (seed, mod) {
-        if (mod <= 1) return 0;
-        var h = 2166136261;
-        var s = String(seed || '');
-        for (var k = 0; k < s.length; k++) {
-          h ^= s.charCodeAt(k);
-          h = Math.imul(h, 16777619);
-        }
-        return (h >>> 0) % mod;
-      };
-      var postSummary = function (p) {
-        var name = String(p.displayName || '').trim() || (isEn ? 'Someone' : 'Jemand');
-        var price = String(p.price || '').trim();
-        var level = String(p.level || '').trim();
-        var roleWord = p.role === 'leader' ? 'Leader' : p.role === 'follower' ? 'Follower' : (isEn ? 'Switch / any role' : 'Switch / egal');
-        var typeKey = p.boardType === 'ticket' ? 'ticket' : 'pairup';
-        var dirKey = p.direction === 'offer' ? 'offer' : 'seek';
-        var pool = (SUMMARY_TPL[typeKey] && SUMMARY_TPL[typeKey][dirKey]) || [];
-        var seed = String(p.id || '').trim() || [p.displayName, p.boardType, p.direction, p.ticketKind, p.role, p.level, p.price].join('|');
-        var tpl = pool[hashSummaryIdx(seed, pool.length)] || '';
-        if (typeKey === 'ticket') {
-          var rolePart = (p.ticketKind === 'couple_both' || p.role === 'any' || !p.role) ? '' : (' (' + roleWord + ')');
-          var pricePart = price ? ((isEn ? ' for ' : ' für ') + price) : '';
-          var noun = isEn
-            ? (p.ticketKind === 'couple_both'
-              ? 'a full couple pass (both spots)'
-              : p.ticketKind === 'couple_part'
-                ? '1 spot of a couple pass'
-                : p.ticketKind === 'party'
-                  ? 'a party pass'
-                  : 'a ticket')
-            : (p.ticketKind === 'couple_both'
-              ? 'ein komplettes Couple-Ticket (beide Plätze)'
-              : p.ticketKind === 'couple_part'
-                ? '1 Platz eines Couple-Tickets'
-                : p.ticketKind === 'party'
-                  ? '1 Party Pass'
-                  : '1 Ticket');
-          return tpl
-            .replace(/\{name\}/g, name)
-            .replace(/\{noun\}/g, noun)
-            .replace(/\{role\}/g, rolePart)
-            .replace(/\{price\}/g, pricePart)
-            .replace(/\{level\}/g, '');
-        }
-        var levelPart = level ? (isEn ? ' (level: ' + level + ')' : ' (Level: ' + level + ')') : '';
-        return tpl
-          .replace(/\{name\}/g, name)
-          .replace(/\{noun\}/g, '')
-          .replace(/\{role\}/g, roleWord)
-          .replace(/\{price\}/g, '')
-          .replace(/\{level\}/g, levelPart);
       };
 
       html += '<div class="board-list">' + visible.map(function (p, i) {
@@ -1399,6 +1474,11 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
             '<input id="bme-name" name="displayName" type="text" required minlength="2" maxlength="${BOARD_DISPLAY_NAME_MAX_LENGTH}" value="' + escHtml(post.displayName || '') + '" />' +
             '<button type="button" class="board-alias-roll" id="bme-name-roll" data-board-alias-roll title="' + (isEn ? 'Roll a new WCS alias' : 'Neuen WCS-Namen würfeln') + '" aria-label="' + (isEn ? 'Roll a new WCS alias' : 'Neuen WCS-Namen würfeln') + '">${DICE_ICON_SVG}</button>' +
             '</div></div>' +
+            '<div class="board-field board-span-2"><label for="bme-summary-preview">' + (isEn ? 'Preview text (automatic)' : 'Vorschau-Text (automatisch)') + '</label>' +
+            '<div class="board-name-row board-summary-row">' +
+            '<textarea id="bme-summary-preview" class="board-summary-preview" rows="2" readonly></textarea>' +
+            '<button type="button" class="board-alias-roll" id="bme-summary-roll" data-board-summary-roll title="' + (isEn ? 'Roll a different phrasing' : 'Andere Formulierung würfeln') + '" aria-label="' + (isEn ? 'Roll a different phrasing' : 'Andere Formulierung würfeln') + '">${DICE_ICON_SVG}</button>' +
+            '</div></div>' +
             '</div>' +
             '<div id="bme-fb" hidden style="margin-top:0.4rem"></div>' +
             '<div class="board-manage-actions">' +
@@ -1410,11 +1490,40 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
             false
           );
           var ef = document.getElementById('bm-edit-form');
+          var editSummaryVariant = (typeof post.summaryVariant === 'number' && Math.floor(post.summaryVariant) === post.summaryVariant && post.summaryVariant >= 0 && post.summaryVariant < SUMMARY_COUNT)
+            ? post.summaryVariant
+            : hashSummaryIdx(String(post.id || '') || [post.displayName, post.boardType, post.direction, post.ticketKind, post.role, post.level, post.price].join('|'), SUMMARY_COUNT);
+          var updateEditPreview = function () {
+            var prevEl = document.getElementById('bme-summary-preview');
+            if (!prevEl || !ef) return;
+            var curType = ef.boardType.value;
+            var curTk = curType === 'ticket' ? ef.ticketKind.value : '';
+            prevEl.value = postSummary({
+              displayName: (ef.displayName.value || '').trim() || (isEn ? 'Your name' : 'Dein Name'),
+              boardType: curType,
+              direction: ef.direction.value,
+              ticketKind: curTk,
+              role: curType === 'ticket' && curTk === 'couple_both' ? 'any' : ef.role.value,
+              level: curType === 'pairup' ? ef.level.value : '',
+              price: curType === 'ticket' ? formatPreviewPrice(ef.priceAmount.value, ef.currency.value) : '',
+              summaryVariant: editSummaryVariant
+            });
+          };
           var bmeRollBtn = document.getElementById('bme-name-roll');
           if (bmeRollBtn) bmeRollBtn.addEventListener('click', function () {
             var ni = document.getElementById('bme-name');
             if (ni) ni.value = rollBoardAlias(ni.value);
+            updateEditPreview();
           });
+          var bmeSummaryRollBtn = document.getElementById('bme-summary-roll');
+          if (bmeSummaryRollBtn) bmeSummaryRollBtn.addEventListener('click', function () {
+            editSummaryVariant = pickSummaryVariant(editSummaryVariant);
+            updateEditPreview();
+          });
+          if (ef) {
+            ef.addEventListener('input', updateEditPreview);
+            ef.addEventListener('change', updateEditPreview);
+          }
           var typeSel = document.getElementById('bme-type');
           var tkSel = document.getElementById('bme-tk');
           var syncEditFields = function () {
@@ -1427,9 +1536,11 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
             document.getElementById('bme-lvl-wrap').hidden = nowTicket;
             var rw = document.getElementById('bme-role-wrap');
             if (rw) rw.hidden = !!hideRole;
+            updateEditPreview();
           };
           if (typeSel) typeSel.addEventListener('change', syncEditFields);
           if (tkSel) tkSel.addEventListener('change', syncEditFields);
+          updateEditPreview();
           var doneOpenBtn = document.getElementById('bm-open-done');
           if (doneOpenBtn) doneOpenBtn.addEventListener('click', renderDoneConfirm);
           var delOpenBtn = document.getElementById('bm-open-delete');
@@ -1457,6 +1568,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
                 priceAmount: curType === 'ticket' ? ef.priceAmount.value : '',
                 currency: curType === 'ticket' ? ef.currency.value : 'EUR',
                 displayName: ef.displayName.value,
+                summaryVariant: editSummaryVariant,
                 locale: locale
               })
             }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
@@ -1580,6 +1692,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         if (bfPriceEl) bfPriceEl.required = isTicket;
         document.getElementById('bf-level-wrap').hidden = isTicket;
         syncComposerRoleVisibility();
+        updateComposerPreview();
       });
     });
 
@@ -1599,6 +1712,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         compModal.querySelectorAll('[data-bdir]').forEach(function (b) {
           b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
         });
+        updateComposerPreview();
       });
     });
 
@@ -1635,6 +1749,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         currency: activeType === 'ticket' ? (compForm.currency.value || 'EUR') : 'EUR',
         level: activeType === 'pairup' ? compForm.level.value : '',
         displayName: compForm.displayName.value,
+        summaryVariant: activeSummaryVariant,
         email: compForm.email.value,
         locale: locale
       };

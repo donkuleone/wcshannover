@@ -134,6 +134,7 @@ export interface BoardPostPublic {
   price: string;
   note: string;
   displayName: string;
+  summaryVariant?: number | null;
   createdAt: string;
 }
 
@@ -155,6 +156,7 @@ export interface BoardPostInput {
   price: string;
   note: string;
   displayName: string;
+  summaryVariant?: number | null;
   email: string;
   emailNormalized: string;
   locale: BoardLocale;
@@ -179,6 +181,7 @@ export const ENSURE_BOARD_POSTS_TABLE_SQL = `CREATE TABLE IF NOT EXISTS board_po
   price TEXT NOT NULL DEFAULT '',
   note TEXT NOT NULL DEFAULT '',
   display_name TEXT NOT NULL,
+  summary_variant INTEGER,
   email TEXT NOT NULL,
   email_normalized TEXT NOT NULL,
   locale TEXT NOT NULL DEFAULT 'en',
@@ -478,6 +481,15 @@ export function extractDefaultBoardPrice(
   return { amount: String(numericValue), currency };
 }
 
+export const BOARD_SUMMARY_VARIANT_COUNT = 20;
+
+export function normalizeBoardSummaryVariant(raw: unknown): number | null {
+  if (raw === null || raw === undefined || raw === '') return null;
+  const n = typeof raw === 'number' ? raw : Number(String(raw).trim());
+  if (!Number.isInteger(n) || n < 0 || n >= BOARD_SUMMARY_VARIANT_COUNT) return null;
+  return n;
+}
+
 export interface BoardPostEditInput {
   boardType: BoardType;
   direction: BoardDirection;
@@ -486,6 +498,7 @@ export interface BoardPostEditInput {
   level: string;
   price: string;
   displayName: string;
+  summaryVariant?: number | null;
 }
 
 export function validateNewBoardPost(
@@ -583,6 +596,8 @@ export function validateNewBoardPost(
     };
   }
 
+  const summaryVariant = normalizeBoardSummaryVariant(raw.summaryVariant);
+
   return {
     ok: true,
     data: {
@@ -598,6 +613,7 @@ export function validateNewBoardPost(
       price,
       note,
       displayName,
+      summaryVariant,
       email,
       emailNormalized,
       locale,
@@ -671,9 +687,11 @@ export function validateEditBoardPost(
   }
   const displayName = parsedName.value;
 
+  const summaryVariant = normalizeBoardSummaryVariant(raw.summaryVariant);
+
   return {
     ok: true,
-    data: { boardType, direction, ticketKind, role, level, price, displayName },
+    data: { boardType, direction, ticketKind, role, level, price, displayName, summaryVariant },
   };
 }
 
@@ -1016,7 +1034,7 @@ export function hashBoardSummaryIndex(seed: string, modulo: number): number {
  * (ohne Freitext, 100 % zweisprachig DE/EN, deterministisch über `post.id` gehasht).
  */
 export function formatBoardPostSummary(
-  post: Partial<Pick<BoardPostPublic, 'id'>> &
+  post: Partial<Pick<BoardPostPublic, 'id' | 'summaryVariant'>> &
     Pick<
       BoardPostPublic,
       'displayName' | 'boardType' | 'direction' | 'ticketKind' | 'role' | 'level' | 'price'
@@ -1036,10 +1054,12 @@ export function formatBoardPostSummary(
           : 'Switch / egal';
 
   const pool = BOARD_SUMMARY_TEMPLATES[locale][post.boardType][post.direction];
+  const explicitIdx = normalizeBoardSummaryVariant(post.summaryVariant);
   const seed =
     String(post.id || '').trim() ||
     [post.displayName, post.boardType, post.direction, post.ticketKind, post.role, post.level, post.price].join('|');
-  const template = pool[hashBoardSummaryIndex(seed, pool.length)] || pool[0];
+  const idx = explicitIdx !== null && explicitIdx < pool.length ? explicitIdx : hashBoardSummaryIndex(seed, pool.length);
+  const template = pool[idx] || pool[0];
 
   if (post.boardType === 'ticket') {
     const rolePart =

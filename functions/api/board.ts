@@ -114,7 +114,7 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
     if (url.searchParams.get('all') === '1') {
       const allResult = await db
         .prepare(
-          `SELECT id, event_id, board_type, direction, ticket_kind, role, level, price, note, display_name, event_end_date, created_at
+          `SELECT id, event_id, board_type, direction, ticket_kind, role, level, price, note, display_name, summary_variant, event_end_date, created_at
            FROM board_posts
            WHERE status = 'active' AND (event_end_date = '' OR event_end_date >= ?)
            ORDER BY created_at DESC
@@ -132,6 +132,7 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
           price: string;
           note: string;
           display_name: string;
+          summary_variant: number | null;
           event_end_date: string;
           created_at: string;
         }>();
@@ -149,6 +150,7 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
           price: row.price,
           note: '',
           displayName: row.display_name,
+          summaryVariant: row.summary_variant ?? null,
           createdAt: row.created_at,
           eventEndDate: row.event_end_date,
         }));
@@ -185,7 +187,7 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
 
     const result = await db
       .prepare(
-        `SELECT id, event_id, board_type, direction, ticket_kind, role, level, price, note, display_name, event_end_date, created_at
+        `SELECT id, event_id, board_type, direction, ticket_kind, role, level, price, note, display_name, summary_variant, event_end_date, created_at
          FROM board_posts
          WHERE event_id = ? AND status = 'active' AND (event_end_date = '' OR event_end_date >= ?)
          ORDER BY created_at DESC
@@ -203,6 +205,7 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
         price: string;
         note: string;
         display_name: string;
+        summary_variant: number | null;
         event_end_date: string;
         created_at: string;
       }>();
@@ -220,6 +223,7 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
         price: row.price,
         note: '',
         displayName: row.display_name,
+        summaryVariant: row.summary_variant ?? null,
         createdAt: row.created_at,
       }));
 
@@ -292,8 +296,8 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
       .prepare(
         `INSERT INTO board_posts (
           id, event_id, board_type, direction, ticket_kind, role, level, price, note,
-          display_name, email, email_normalized, locale, status, confirm_token_hash, event_end_date
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?);`,
+          display_name, summary_variant, email, email_normalized, locale, status, confirm_token_hash, event_end_date
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?);`,
       )
       .bind(
         postId,
@@ -306,6 +310,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         data.price,
         data.note,
         data.displayName,
+        data.summaryVariant ?? null,
         data.email,
         data.emailNormalized,
         data.locale,

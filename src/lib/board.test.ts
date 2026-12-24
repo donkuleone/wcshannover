@@ -23,6 +23,7 @@ import {
   hashBoardToken,
   isBoardPostExpired,
   isValidBoardToken,
+  normalizeBoardSummaryVariant,
   parseAndFormatBoardPrice,
   parseStoredBoardPrice,
   validateBoardDisplayName,
@@ -481,6 +482,22 @@ describe('board helpers', () => {
     expect(pairupDe).toContain('Follower');
     expect(pairupDe).toContain('(Level: Novice)');
     expect(pairupDe).not.toMatch(/\{[a-z]+\}/);
+
+    expect(normalizeBoardSummaryVariant(0)).toBe(0);
+    expect(normalizeBoardSummaryVariant(19)).toBe(19);
+    expect(normalizeBoardSummaryVariant('7')).toBe(7);
+    expect(normalizeBoardSummaryVariant(-1)).toBeNull();
+    expect(normalizeBoardSummaryVariant(20)).toBeNull();
+    expect(normalizeBoardSummaryVariant('1.5')).toBeNull();
+    expect(normalizeBoardSummaryVariant('')).toBeNull();
+    expect(normalizeBoardSummaryVariant(null)).toBeNull();
+
+    expect(formatBoardPostSummary({ ...baseTicketDe, summaryVariant: 2 }, 'de')).toBe(
+      'Frisch aus dem Sugar Push: Smooth Whip bietet 1 Platz eines Couple-Tickets (Leader) für 145 € an.',
+    );
+    expect(formatBoardPostSummary({ ...baseTicketDe, summaryVariant: 0 }, 'de')).toBe(
+      'Smooth Whip gibt 1 Platz eines Couple-Tickets (Leader) für 145 € ab.',
+    );
   });
 
   it('extracts sensible integer default ticket prices from event price strings', () => {

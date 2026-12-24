@@ -4,6 +4,7 @@
  * wird jeder Admin-Zugriff mit 401 Unauthorized abgewiesen.
  */
 import { mapEventToD1Row, type D1EventRow } from './d1.ts';
+import { cleanRegionLabel } from './geo.ts';
 
 export const ALLOWED_EVENT_STATUSES = new Set([
   'aktiv',
@@ -377,7 +378,7 @@ export function normalizeAdminEventInput(
     status,
     kategorie,
     region: String(raw.region ?? '').trim(),
-    regionLabel: String(raw.regionLabel ?? raw.region_label ?? '').trim(),
+    regionLabel: cleanRegionLabel(String(raw.regionLabel ?? raw.region_label ?? '')),
     countryCode: String(raw.countryCode ?? raw.country_code ?? '').trim(),
     inklParty: String(raw.inklParty ?? raw.inkl_party ?? '').trim(),
     parentId: String(raw.parentId ?? raw.parent_id ?? '').trim(),

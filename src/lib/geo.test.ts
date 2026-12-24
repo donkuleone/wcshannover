@@ -3,6 +3,7 @@ import {
   CITY_COORDS,
   HANNOVER_COORDS,
   calculateHaversineKm,
+  cleanRegionLabel,
   detectEventCountryCode,
   extractDistanceKm,
   formatCityDisplayName,
@@ -87,5 +88,16 @@ describe('geo utilities', () => {
     expect(isCoordPlausibleForRegion([52.504725, 9.458315], 'bonn')).toBe(false);
     // Unbekannte Stadt außerhalb CITY_COORDS -> wird nicht fälschlich abgelehnt
     expect(isCoordPlausibleForRegion([49.5, 8.5], 'unbekannterort')).toBe(true);
+  });
+
+  it('cleans legacy km distances and ISO-2 country suffixes from regionLabel', () => {
+    expect(cleanRegionLabel('Stuttgart · ~400 km')).toBe('Stuttgart');
+    expect(cleanRegionLabel('Budapest (HU) · ~860 km')).toBe('Budapest');
+    expect(cleanRegionLabel('St. Louis (US)')).toBe('St. Louis');
+    expect(cleanRegionLabel('Ahrensburg (~150 km)')).toBe('Ahrensburg');
+    expect(cleanRegionLabel('Hamburg')).toBe('Hamburg');
+    expect(cleanRegionLabel('Hannover · 0 km')).toBe('Hannover');
+    expect(cleanRegionLabel('')).toBe('');
+    expect(cleanRegionLabel(null)).toBe('');
   });
 });

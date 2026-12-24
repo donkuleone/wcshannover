@@ -631,20 +631,20 @@ describe('plannerFilter', () => {
     const ahrensburgCoords = resolveHomeCityCoords('ahrensburg', allEvents);
     const fromAhrensburg = withHomeCityDistances(allEvents, 'ahrensburg', ahrensburgCoords);
     expect(fromAhrensburg[0].distanceKm).toBe(0);
-    expect(fromAhrensburg[0].regionLabel).toBe('Ahrensburg · 0 km');
+    expect(fromAhrensburg[0].regionLabel).toBe('Ahrensburg');
     expect(fromAhrensburg[1].distanceKm).toBe(20);
-    expect(fromAhrensburg[1].regionLabel).toBe('Hamburg · ~20 km');
+    expect(fromAhrensburg[1].regionLabel).toBe('Hamburg');
     // Event ohne Koordinaten zeigt keine veraltete Hannover-Entfernung mehr
     expect(fromAhrensburg[3].distanceKm).toBeNull();
     expect(fromAhrensburg[3].regionLabel).toBe('Bad Homburg');
 
-    // Amsterdam (mit Länderkürzel im Label):
+    // Amsterdam (mit Länderkürzel im Legacy-Label):
     const amsterdamCoords = resolveHomeCityCoords('amsterdam', allEvents);
     const fromAmsterdam = withHomeCityDistances(allEvents, 'amsterdam', amsterdamCoords);
     expect(fromAmsterdam[2].distanceKm).toBe(0);
-    expect(fromAmsterdam[2].regionLabel).toBe('Amsterdam (NL) · 0 km');
+    expect(fromAmsterdam[2].regionLabel).toBe('Amsterdam');
     expect(fromAmsterdam[1].distanceKm).toBe(365);
-    expect(fromAmsterdam[1].regionLabel).toBe('Hamburg · ~365 km');
+    expect(fromAmsterdam[1].regionLabel).toBe('Hamburg');
 
     // Original-Objekte bleiben unmutiert
     expect(xmasSwing.distanceKm).toBe(155);

@@ -11,8 +11,8 @@ import {
   CITY_COORDS,
   HANNOVER_COORDS,
   calculateHaversineKm,
+  cleanRegionLabel,
   formatCityDisplayName,
-  formatRadiusKm,
   normalizeKey,
   resolveEventCountryCode,
 } from './geo.ts';
@@ -243,25 +243,9 @@ export function getEventDistanceFromHomeKm(
   return Math.round(calculateHaversineKm(homeCoords, evCoords));
 }
 
-function formatRegionLabelForDistance(
-  ev: Pick<WcsEvent, 'region' | 'regionLabel'>,
-  distanceKm: number | null,
-): string {
-  const raw = String(ev.regionLabel || '').trim();
-  const baseLabel =
-    raw
-      .split('·')[0]
-      .replace(/\s*\(\s*~?\s*\d+(?:[.,]\d+)?\s*km\s*\)\s*$/i, '')
-      .trim() || formatCityDisplayName(ev.region, ev.regionLabel);
-
-  if (distanceKm === null) return baseLabel;
-  if (distanceKm === 0) return `${baseLabel} · 0 km`;
-  return `${baseLabel} · ~${formatRadiusKm(distanceKm)}`;
-}
-
 /**
- * Erzeugt eine Event-Liste mit aktualisierten `distanceKm` und `regionLabel` relativ zum
- * gewählten Standort (für Entfernungsanzeigen in Liste & Timeline, ohne Originaldaten zu mutieren).
+ * Erzeugt eine Event-Liste mit aktualisierten `distanceKm` relativ zum gewählten Standort
+ * (ohne `regionLabel` mit Entfernungen zu überschreiben und ohne Originaldaten zu mutieren).
  */
 export function withHomeCityDistances(
   events: readonly WcsEvent[],
@@ -270,14 +254,11 @@ export function withHomeCityDistances(
 ): WcsEvent[] {
   const normalizedHome = normalizeKey(homeCity || 'hannover');
   if (normalizedHome === 'hannover') return [...events];
-  return events.map((ev) => {
-    const distanceKm = getEventDistanceFromHomeKm(ev, normalizedHome, homeCoords);
-    return {
-      ...ev,
-      distanceKm,
-      regionLabel: formatRegionLabelForDistance(ev, distanceKm),
-    };
-  });
+  return events.map((ev) => ({
+    ...ev,
+    distanceKm: getEventDistanceFromHomeKm(ev, normalizedHome, homeCoords),
+    regionLabel: cleanRegionLabel(ev.regionLabel) || formatCityDisplayName(ev.region, ev.regionLabel),
+  }));
 }
 
 function eventMatchesRegionalScope(

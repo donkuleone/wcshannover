@@ -733,6 +733,7 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
                       allEvents={events}
                       isHighlighted={false}
                       isOverlayWsdc={false}
+                      showDistance={Boolean(filterState.homeCity)}
                       isOverlayProWorkshop={false}
                       isSaved={watchlist.isSaved(entry.sourceEvent.id)}
                       onToggleSaved={(ev) => handleToggleSavedEvent(ev, 'Liste')}
@@ -838,6 +839,7 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
                         allEvents={events}
                         isHighlighted={false}
                         isOverlayWsdc={false}
+                        showDistance={Boolean(filterState.homeCity)}
                         isOverlayProWorkshop={false}
                         isSaved={watchlist.isSaved(entry.sourceEvent.id)}
                         onToggleSaved={(ev) => handleToggleSavedEvent(ev, 'Liste')}

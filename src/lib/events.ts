@@ -3,7 +3,6 @@ import {
   detectEventCountryCode,
   extractDistanceKm,
   formatCityDisplayName,
-  formatRadiusKm,
   isCoordPlausibleForRegion,
   normalizeKey,
 } from './geo.ts';
@@ -488,9 +487,7 @@ export function parseRowsToEvents(
     const anmeldung = String(row[colMap.anmeldung] ?? '').trim();
 
     const regionLabel =
-      rawRegionLabel ||
-      formatCityDisplayName(regionKey, '') +
-        (distanceKm !== null ? ` · ~${formatRadiusKm(distanceKm)}` : '');
+      rawRegionLabel || formatCityDisplayName(regionKey, '');
 
     parsed.push({
       status: status === 'manuell' ? 'manuell' : 'aktiv',

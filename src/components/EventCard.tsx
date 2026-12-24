@@ -29,6 +29,7 @@ import {
   getParentEvent,
   isProEvent,
 } from '../lib/filter.ts';
+import { cleanRegionLabel, formatRadiusKm } from '../lib/geo.ts';
 import { getOrganizerAnchorHref } from '../lib/organizers.ts';
 import {
   getCurrentLocale,
@@ -60,6 +61,7 @@ interface EventCardProps {
   isHighlighted?: boolean;
   isOverlayWsdc?: boolean;
   isOverlayProWorkshop?: boolean;
+  showDistance?: boolean;
   isSaved?: boolean;
   onToggleSaved?: (ev: WcsEvent) => void;
   onOpenCalendarMenu: (ev: WcsEvent, area: CalendarArea, anchorEl: HTMLElement) => void;
@@ -506,6 +508,7 @@ export function EventCard({
   isHighlighted = false,
   isOverlayWsdc = false,
   isOverlayProWorkshop = false,
+  showDistance = ACTIVE_BRAND.id !== 'sugarpush',
   isSaved = false,
   onToggleSaved,
   onOpenCalendarMenu,
@@ -750,11 +753,20 @@ export function EventCard({
           </span>
         </div>
 
-        {event.regionLabel && (
-          <span class="text-[11px] sm:text-xs font-semibold text-wcsNavy-500 dark:text-slate-400 shrink-0">
-            {event.regionLabel}
-          </span>
-        )}
+        {(() => {
+          const cityLabel = cleanRegionLabel(event.regionLabel);
+          const hasDistance =
+            showDistance && typeof event.distanceKm === 'number' && Number.isFinite(event.distanceKm);
+          if (!cityLabel && !hasDistance) return null;
+          return (
+            <span class="text-[11px] sm:text-xs font-semibold text-wcsNavy-500 dark:text-slate-400 shrink-0">
+              {cityLabel}
+              {hasDistance
+                ? `${cityLabel ? ' · ' : ''}${event.distanceKm === 0 ? '0 km' : `~${formatRadiusKm(event.distanceKm!)}`}`
+                : ''}
+            </span>
+          );
+        })()}
       </div>
 
       {/* Titel (bei allen aktiven Events direkt mit statischer Detailseite verlinkt) */}

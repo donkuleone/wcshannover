@@ -247,6 +247,18 @@ export function formatRadiusKm(km: number): string {
   return `${Math.round(km).toLocaleString('de-DE')} km`;
 }
 
+/**
+ * Bereinigt ein `region_label` auf den reinen Ortsnamen: entfernt historische
+ * Entfernungs-Suffixe (`· ~400 km`, `(~400 km)`) sowie nachgestellte ISO-2-Länderkürzel (`(HU)`).
+ */
+export function cleanRegionLabel(raw: string | null | undefined): string {
+  return String(raw ?? '')
+    .replace(/\s*[·•]\s*~?\s*[\d.,]+\s*km\b.*$/i, '')
+    .replace(/\s*\(\s*~?\s*[\d.,]+\s*km\s*\)\s*$/i, '')
+    .replace(/\s*\(\s*[A-Z]{2}\s*\)\s*$/, '')
+    .trim();
+}
+
 export function formatCityDisplayName(regionKey: string, regionLabel: string): string {
   const key = normalizeKey(regionKey);
   if (CITY_DISPLAY_NAMES[key]) return CITY_DISPLAY_NAMES[key];

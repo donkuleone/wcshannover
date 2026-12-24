@@ -1,5 +1,6 @@
 import { ACTIVE_BRAND, type BrandConfig } from '../brands/index.ts';
 import { eventOccursOnDate } from './filter.ts';
+import { cleanRegionLabel, formatCityDisplayName } from './geo.ts';
 import type { Locale } from './i18n.ts';
 import { getCityLandingPath } from './landingPages.ts';
 import { getEventDetailUrl } from './seo.ts';
@@ -216,7 +217,7 @@ function extractStartTime(uhrzeit: string): string {
 }
 
 function formatPlaceLabel(ev: WcsEvent): string {
-  const city = (ev.regionLabel || '').trim();
+  const city = cleanRegionLabel(ev.regionLabel) || (ev.region ? formatCityDisplayName(ev.region, '') : '');
   const venueRaw = (ev.ort || '').trim();
   if (city) {
     // Keep venue hint concise when clearly distinct from city (e.g. "Hannover (SPOKUSA)")

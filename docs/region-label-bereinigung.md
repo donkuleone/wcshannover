@@ -104,13 +104,14 @@ Historisch war `wcs-hannover.de` das einzige Portal. In der Spalte `regionLabel`
   * [`src/lib/weekendDigest.ts`](file:///home/antigravity/donkuleone/wcshannover/src/lib/weekendDigest.ts) (`formatPlaceLabel`) nutzt `cleanRegionLabel()` + `formatCityDisplayName()`-Fallback.
   * [`prompts/sheet_rules.md`](file:///home/antigravity/donkuleone/wcshannover/prompts/sheet_rules.md) + alle 21 Einzel-Prompts (`update_wsdc_pro.txt`, `update_wsdc_global.txt`, 8× `update_pro_*.txt`, 11× `update_socials_*.txt`) auf reines `regionLabel` (ohne `· ~XXX km` und ohne `(XX)`) umgestellt.
 
-### Phase 2: Einmalige D1-Bereinigung (`region_label`) *(offen)*
-* Fehlendes Event ohne Koordinaten geokodieren: `lu-social-luxemburg-wcslux-social-20270625`.
-* Einmaliges Dry-Run-Skript (z. B. `scripts/clean-region-labels-d1.mjs`) oder gezielter SQL-Batch gegen D1:
-  * Entfernt `· ~… km` und `(XX)` (gemäß **E1**).
-  * Prüft vorher: `country_code` ist bei 100 % der Zeilen gültig gesetzt.
-* Export (`scripts/export-d1.mjs`) erzeugt neues `public/data/events.json` (erwarteter einmaliger Diff: ~775 Events, nur Feld `regionLabel`).
-* **Bewusste Ankündigung:** Der Sync-Diff-Report dieser einzelnen Ausführung listet ~775 geänderte Events.
+### Phase 2: Einmalige D1-Bereinigung (`region_label`) *(vollständig umgesetzt 24.12.2026)*
+* **Umgesetzt (24.12.2026, Run `5c554306-9470-41f1-91d8-6905f4ab7e64`):**
+  * `lu-social-luxemburg-wcslux-social-20270625` per Nominatim exakt geokodiert: `lat: 49.607792`, `lng: 6.123132` (`5, Avenue Marie-Thérèse, Ville-Haute, Luxembourg`, `distanceKm: 398`, `coordSource: 'nominatim'`).
+  * Alle **809 / 809 Zeilen** in Live-D1 (inkl. archiviert/Entwurf) via `PUT /api/admin/events` auf reines `region_label` bereinigt (**0 Fehler**, **0 fehlende `countryCode`**, **0 aktive Events ohne Koordinaten**).
+  * Verifikation nach dem Lauf: `dirtyRegionLabel: 0`, `activeWithoutCoords: 0`.
+  * Export angestoßen: `sync-events.yml` ([Run 51622216586](https://github.com/donkuleone/wcshannover/actions/runs/51622216586)).
+* **Nebenfund (Datenqualität, separates Mini-Fix):**
+  * Die 4 Einträge `lu-social-luxemburg-wcslux-practice-*` (`Youth Hostel Luxembourg City`) tragen aktuell falsche Nominatim-Koordinaten (`48.794615, 8.486307`, Raum Karlsruhe/Bad Herrenalb statt Luxemburg-Stadt).
 
 ### Phase 3: Legacy-Fallback-Code aufräumen & `distance_km`-Entkopplung *(offen, separates Ticket)*
 * **3a – Regex-Fallbacks aus `region_label` entfernen (sobald Phase 2 abgeschlossen):**
@@ -146,4 +147,5 @@ Historisch war `wcs-hannover.de` das einzige Portal. In der Spalte `regionLabel`
 
 * **24.12.2026 (Initial):** Bestandsaufnahme & Impact-Analyse auf Branch `main` erstellt (`777` Events, `775`× `km` in `regionLabel`, `476`× `(XX)`, `0` `countryCode`-Inkonsistenzen, `1` Event ohne Koordinaten, `7` Drift-Fälle `> 10 km`). Dokument als Living Doc angelegt.
 * **24.12.2026 (Entscheidung & Phase 1 Code):** Nutzer stimmt **E1 (Option A)**, **E2 (Option A)** und **E3 (Phase 1–2 behalten, später entkoppeln)** zu. Phase-1-Code (`cleanRegionLabel`, Guardrail in `d1Admin.ts`, `EventCard.tsx`, `plannerFilter.ts`, `events.ts`, `weekendDigest.ts`, Tests) umgesetzt und gepusht (`acdbba8`).
-* **24.12.2026 (Phase 1 Prompts abgeschlossen):** `prompts/sheet_rules.md` sowie alle 21 Einzel-Prompts auf reines `regionLabel` (ohne `· ~XXX km` und ohne `(XX)`) umgestellt. Offen bleiben: Geocoding `lu-social-luxemburg-wcslux-social-20270625` + einmalige D1-Bereinigung (Phase 2) sowie Legacy-Fallbacks & `distance_km`-Entkopplung (Phase 3a/3b).
+* **24.12.2026 (Phase 1 Prompts abgeschlossen):** `prompts/sheet_rules.md` sowie alle 21 Einzel-Prompts auf reines `regionLabel` (ohne `· ~XXX km` und ohne `(XX)`) umgestellt und gepusht (`8648a62`).
+* **24.12.2026 (Phase 2 abgeschlossen):** `lu-social-luxemburg-wcslux-social-20270625` per Nominatim exakt geokodiert (`49.607792, 6.123132`, `398 km`) und alle `809/809` D1-Zeilen bereinigt (Run `5c554306-9470-41f1-91d8-6905f4ab7e64`, 0 Fehler). `sync-events.yml` angestoßen (Run `51622216586`). Nebenfund: 4× `lu-social-luxemburg-wcslux-practice-*` mit falschen Nominatim-Koordinaten (`48.794615, 8.486307`). Offen bleiben Phase 3a (Regex-Fallbacks) und Phase 3b (`distance_km`-Entkopplung).

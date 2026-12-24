@@ -49,6 +49,78 @@ export const BOARD_CURRENCY_OPTIONS = [
 ] as const;
 export type BoardCurrency = (typeof BOARD_CURRENCY_OPTIONS)[number];
 
+export const BOARD_DISPLAY_NAME_MAX_LENGTH = 24;
+
+/**
+ * Kuratierte WCS-Wortlisten für den optionalen Fantasienamen-Generator (24 × 24 = 576 Kombinationen).
+ * Bewusst ohne Rollenbegriffe (Leader/Follower/Switch), damit nichts mit dem Rollen-Badge kollidiert.
+ */
+export const BOARD_ALIAS_ADJECTIVES = [
+  'Smooth', 'Groovy', 'Velvet', 'Crisp', 'Playful', 'Elastic',
+  'Mellow', 'Silky', 'Steady', 'Jazzy', 'Sassy', 'Breezy',
+  'Cosmic', 'Midnight', 'Bluesy', 'Funky', 'Sharp', 'Chill',
+  'Golden', 'Silver', 'Liquid', 'Dynamic', 'Electric', 'Social',
+] as const;
+
+export const BOARD_ALIAS_NOUNS = [
+  'Whip', 'Anchor', 'Push', 'Pass', 'Tuck', 'Spin',
+  'Glide', 'Slot', 'Stretch', 'Swivel', 'Triple', 'Coaster',
+  'Frame', 'Break', 'Groove', 'Pulse', 'Rhythm', 'Bounce',
+  'Flow', 'Slide', 'Twist', 'Roll', 'Swing', 'Spark',
+] as const;
+
+export function generateBoardAlias(exclude = ''): string {
+  const prev = String(exclude || '').trim().toLowerCase();
+  for (let i = 0; i < 8; i += 1) {
+    const adj = BOARD_ALIAS_ADJECTIVES[Math.floor(Math.random() * BOARD_ALIAS_ADJECTIVES.length)];
+    const noun = BOARD_ALIAS_NOUNS[Math.floor(Math.random() * BOARD_ALIAS_NOUNS.length)];
+    const candidate = `${adj} ${noun}`;
+    if (candidate.toLowerCase() !== prev) return candidate;
+  }
+  return `${BOARD_ALIAS_ADJECTIVES[0]} ${BOARD_ALIAS_NOUNS[0]}`;
+}
+
+export function validateBoardDisplayName(
+  raw: unknown,
+  locale: BoardLocale,
+): { ok: true; value: string } | { ok: false; error: string } {
+  const cleaned = String(raw ?? '').replace(/\s+/g, ' ').trim();
+  if (cleaned.length < 2) {
+    return {
+      ok: false,
+      error:
+        locale === 'en'
+          ? 'Please enter a short name or alias (at least 2 characters).'
+          : 'Bitte gib deinen Vornamen oder einen kurzen Alias an (mind. 2 Zeichen).',
+    };
+  }
+  if (cleaned.length > BOARD_DISPLAY_NAME_MAX_LENGTH) {
+    return {
+      ok: false,
+      error:
+        locale === 'en'
+          ? `Please keep your name or alias under ${BOARD_DISPLAY_NAME_MAX_LENGTH} characters.`
+          : `Bitte halte deinen Namen oder Alias unter ${BOARD_DISPLAY_NAME_MAX_LENGTH} Zeichen.`,
+    };
+  }
+  const digitCount = (cleaned.match(/\d/g) || []).length;
+  const hasForbiddenContact =
+    cleaned.includes('@') ||
+    /https?:\/\/|www\./i.test(cleaned) ||
+    /\b[a-z0-9-]+\.(?:de|com|net|org|eu|io|dance|me|info|co)\b/i.test(cleaned) ||
+    digitCount >= 5;
+  if (hasForbiddenContact) {
+    return {
+      ok: false,
+      error:
+        locale === 'en'
+          ? 'Please use only a first name or alias (no email, phone number, or links).'
+          : 'Bitte gib nur deinen Vornamen oder einen kurzen Alias an (keine Telefonnummer, E-Mail oder Links).',
+    };
+  }
+  return { ok: true, value: cleaned };
+}
+
 export interface BoardPostPublic {
   id: string;
   eventId: string;
@@ -406,16 +478,11 @@ export function validateNewBoardPost(
   // Freitextfeld `note` ist bewusst entfernt (Datenschutz & DE/EN-Konsistenz).
   const note = '';
 
-  const displayName = cleanText(raw.displayName, 48);
-  if (displayName.length < 2) {
-    return {
-      ok: false,
-      error:
-        locale === 'en'
-          ? 'Please enter your first name or alias (at least 2 characters).'
-          : 'Bitte gib deinen Vornamen oder Anzeigenamen an (mind. 2 Zeichen).',
-    };
+  const parsedName = validateBoardDisplayName(raw.displayName, locale);
+  if (!parsedName.ok) {
+    return { ok: false, error: parsedName.error };
   }
+  const displayName = parsedName.value;
 
   const email = cleanText(raw.email, 160);
   const emailNormalized = normalizeBoardEmail(email);
@@ -503,16 +570,11 @@ export function validateEditBoardPost(
     price = parsedPrice.price;
   }
 
-  const displayName = cleanText(raw.displayName, 48);
-  if (displayName.length < 2) {
-    return {
-      ok: false,
-      error:
-        locale === 'en'
-          ? 'Please enter your first name or alias (at least 2 characters).'
-          : 'Bitte gib deinen Vornamen oder Anzeigenamen an (mind. 2 Zeichen).',
-    };
+  const parsedName = validateBoardDisplayName(raw.displayName, locale);
+  if (!parsedName.ok) {
+    return { ok: false, error: parsedName.error };
   }
+  const displayName = parsedName.value;
 
   return {
     ok: true,

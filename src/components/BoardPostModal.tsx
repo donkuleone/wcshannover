@@ -2,15 +2,19 @@ import { useEffect, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics';
 import {
   BOARD_CURRENCY_OPTIONS,
+  BOARD_DISPLAY_NAME_MAX_LENGTH,
   BOARD_ROLE_OPTIONS,
   BOARD_TICKET_KIND_OPTIONS,
   WSDC_LEVELS,
+  generateBoardAlias,
+  validateBoardDisplayName,
   type BoardCurrency,
   type BoardDirection,
   type BoardRole,
   type BoardTicketKind,
   type BoardType,
 } from '../lib/board.ts';
+import { DICE_ICON_SVG } from '../lib/brandIcons.ts';
 import { BOARD_LANDING_EVENTS, type BoardLandingPreset } from '../lib/boardLanding.ts';
 import type { Locale } from '../lib/i18n.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
@@ -64,6 +68,7 @@ export function BoardPostModal({
     setBoardType(initialBoardType);
     setDirection(initialBoardType === 'pairup' ? 'seek' : 'offer');
     setCurrency('EUR');
+    setDisplayName((prev) => prev.trim() || generateBoardAlias());
     setError('');
     setDoneEvent(null);
     setHp('');
@@ -92,6 +97,7 @@ export function BoardPostModal({
     setLevel('');
     setPrice('');
     setCurrency('EUR');
+    setDisplayName(generateBoardAlias(displayName));
     setError('');
     setDoneEvent(null);
   };
@@ -113,15 +119,12 @@ export function BoardPostModal({
       );
       return;
     }
-    const cleanName = displayName.trim();
-    if (cleanName.length < 2) {
-      setError(
-        isDe
-          ? 'Bitte gib deinen Vornamen oder Anzeigenamen an (mind. 2 Zeichen).'
-          : 'Please enter your first name or alias (at least 2 characters).',
-      );
+    const parsedName = validateBoardDisplayName(displayName, locale);
+    if (!parsedName.ok) {
+      setError(parsedName.error);
       return;
     }
+    const cleanName = parsedName.value;
     const cleanEmail = email.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanEmail)) {
       setError(isDe ? 'Bitte gib eine gültige E-Mail-Adresse an.' : 'Please enter a valid email address.');
@@ -429,16 +432,27 @@ export function BoardPostModal({
                 <label for="board-modal-name" class={LABEL_CLASS}>
                   {isDe ? 'Vorname / Anzeigename *' : 'First name / alias *'}
                 </label>
-                <input
-                  id="board-modal-name"
-                  type="text"
-                  required
-                  maxLength={48}
-                  value={displayName}
-                  onInput={(e) => setDisplayName((e.currentTarget as HTMLInputElement).value)}
-                  placeholder={isDe ? 'z. B. Alex' : 'e.g. Alex'}
-                  class={INPUT_CLASS}
-                />
+                <div class="flex items-center gap-1.5">
+                  <input
+                    id="board-modal-name"
+                    type="text"
+                    required
+                    maxLength={BOARD_DISPLAY_NAME_MAX_LENGTH}
+                    value={displayName}
+                    onInput={(e) => setDisplayName((e.currentTarget as HTMLInputElement).value)}
+                    placeholder={isDe ? 'z. B. Smooth Whip' : 'e.g. Smooth Whip'}
+                    class={INPUT_CLASS}
+                  />
+                  <button
+                    type="button"
+                    data-board-alias-roll
+                    onClick={() => setDisplayName((prev) => generateBoardAlias(prev))}
+                    title={isDe ? 'Neuen WCS-Namen würfeln' : 'Roll a new WCS alias'}
+                    aria-label={isDe ? 'Neuen WCS-Namen würfeln' : 'Roll a new WCS alias'}
+                    class="shrink-0 w-9 h-9 inline-flex items-center justify-center rounded-xl border border-wcsNavy-200 dark:border-slate-700 bg-white dark:bg-wcsNavy-900 text-wcsPink-600 dark:text-wcsPink-400 hover:border-wcsPink-500 hover:bg-wcsPink-500/10 transition-colors cursor-pointer"
+                    dangerouslySetInnerHTML={{ __html: DICE_ICON_SVG }}
+                  />
+                </div>
               </div>
               <div>
                 <label for="board-modal-email" class={LABEL_CLASS}>

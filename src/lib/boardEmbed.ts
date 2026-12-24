@@ -8,8 +8,16 @@
  * - Auf `wcs-hannover.de`: KEINE eigene Pinnwand-UI — kompakte, immer sichtbare Brücke
  *   + Ghost-Pill oben mit Link zur Pinnwand auf `sugarpush.dance` (Option 1 + 2).
  */
-import { BOARD_CURRENCY_OPTIONS, BOARD_ROLE_OPTIONS, BOARD_TICKET_KIND_OPTIONS, WSDC_LEVELS } from './board.ts';
-import { PIN_ICON_CSS, PIN_ICON_SVG } from './brandIcons.ts';
+import {
+  BOARD_ALIAS_ADJECTIVES,
+  BOARD_ALIAS_NOUNS,
+  BOARD_CURRENCY_OPTIONS,
+  BOARD_DISPLAY_NAME_MAX_LENGTH,
+  BOARD_ROLE_OPTIONS,
+  BOARD_TICKET_KIND_OPTIONS,
+  WSDC_LEVELS,
+} from './board.ts';
+import { DICE_ICON_SVG, PIN_ICON_CSS, PIN_ICON_SVG } from './brandIcons.ts';
 import type { Locale } from './i18n.ts';
 
 export { WSDC_LEVELS };
@@ -285,6 +293,33 @@ html.dark .board-sticky-nudge {
   font-size: 0.8rem;
   color: var(--muted);
   line-height: 1.45;
+}
+.board-name-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.board-name-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.board-alias-roll {
+  flex: 0 0 auto;
+  width: 2.3rem;
+  height: 2.3rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.65rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--pink, var(--accent, #0d9488));
+  cursor: pointer;
+  padding: 0;
+}
+.board-alias-roll:hover {
+  border-color: var(--pink, var(--accent, #0d9488));
+  background: color-mix(in srgb, var(--pink, var(--accent, #0d9488)) 10%, transparent);
 }
 .board-entry-actions {
   display: flex;
@@ -584,7 +619,10 @@ export function renderBoardSectionHtml(params: {
       <div class="board-grid-2">
         <div class="board-field">
           <label for="bf-name">${isEn ? 'First name / alias *' : 'Vorname / Anzeigename *'}</label>
-          <input id="bf-name" name="displayName" type="text" required minlength="2" maxlength="48" placeholder="${isEn ? 'e.g. Alex' : 'z. B. Alex'}" />
+          <div class="board-name-row">
+            <input id="bf-name" name="displayName" type="text" required minlength="2" maxlength="${BOARD_DISPLAY_NAME_MAX_LENGTH}" placeholder="${isEn ? 'e.g. Smooth Whip' : 'z. B. Smooth Whip'}" />
+            <button type="button" class="board-alias-roll" id="bf-name-roll" data-board-alias-roll title="${isEn ? 'Roll a new WCS alias' : 'Neuen WCS-Namen würfeln'}" aria-label="${isEn ? 'Roll a new WCS alias' : 'Neuen WCS-Namen würfeln'}">${DICE_ICON_SVG}</button>
+          </div>
         </div>
         <div class="board-field">
           <label for="bf-email">${isEn ? 'Email (stays private) *' : 'E-Mail (bleibt privat) *'}</label>
@@ -777,6 +815,26 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
       submitBtn.onclick = null;
     }
 
+    var ALIAS_ADJ = ${JSON.stringify(BOARD_ALIAS_ADJECTIVES)};
+    var ALIAS_NOUN = ${JSON.stringify(BOARD_ALIAS_NOUNS)};
+    function rollBoardAlias(exclude) {
+      var prev = String(exclude || '').trim().toLowerCase();
+      for (var i = 0; i < 8; i++) {
+        var adj = ALIAS_ADJ[Math.floor(Math.random() * ALIAS_ADJ.length)];
+        var noun = ALIAS_NOUN[Math.floor(Math.random() * ALIAS_NOUN.length)];
+        var cand = adj + ' ' + noun;
+        if (cand.toLowerCase() !== prev) return cand;
+      }
+      return ALIAS_ADJ[0] + ' ' + ALIAS_NOUN[0];
+    }
+    var bfNameRollBtn = document.getElementById('bf-name-roll');
+    if (bfNameRollBtn) {
+      bfNameRollBtn.addEventListener('click', function () {
+        var ni = document.getElementById('bf-name');
+        if (ni) ni.value = rollBoardAlias(ni.value);
+      });
+    }
+
     function openComposer() {
       if (compModal) {
         var btn = document.getElementById('bf-submit');
@@ -785,6 +843,10 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
           resetForm(compForm, btn, isEn ? 'Send confirmation link' : 'Bestätigungslink senden', fb);
         } else if (fb) {
           fb.hidden = true;
+        }
+        var ni = document.getElementById('bf-name');
+        if (ni && !String(ni.value || '').trim()) {
+          ni.value = rollBoardAlias('');
         }
         compModal.hidden = false;
       }
@@ -1201,7 +1263,10 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
             '<select id="bme-curr" name="currency">' + currOpts + '</select></div>' +
             '</div></div>' +
             '<div class="board-field board-span-2"><label for="bme-name">' + (isEn ? 'First name / alias *' : 'Vorname / Anzeigename *') + '</label>' +
-            '<input id="bme-name" name="displayName" type="text" required minlength="2" maxlength="48" value="' + escHtml(post.displayName || '') + '" /></div>' +
+            '<div class="board-name-row">' +
+            '<input id="bme-name" name="displayName" type="text" required minlength="2" maxlength="${BOARD_DISPLAY_NAME_MAX_LENGTH}" value="' + escHtml(post.displayName || '') + '" />' +
+            '<button type="button" class="board-alias-roll" id="bme-name-roll" data-board-alias-roll title="' + (isEn ? 'Roll a new WCS alias' : 'Neuen WCS-Namen würfeln') + '" aria-label="' + (isEn ? 'Roll a new WCS alias' : 'Neuen WCS-Namen würfeln') + '">${DICE_ICON_SVG}</button>' +
+            '</div></div>' +
             '</div>' +
             '<div id="bme-fb" hidden style="margin-top:0.4rem"></div>' +
             '<div class="board-manage-actions">' +
@@ -1211,6 +1276,11 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
             false
           );
           var ef = document.getElementById('bm-edit-form');
+          var bmeRollBtn = document.getElementById('bme-name-roll');
+          if (bmeRollBtn) bmeRollBtn.addEventListener('click', function () {
+            var ni = document.getElementById('bme-name');
+            if (ni) ni.value = rollBoardAlias(ni.value);
+          });
           var typeSel = document.getElementById('bme-type');
           if (typeSel) typeSel.addEventListener('change', function () {
             var nowTicket = typeSel.value === 'ticket';

@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BOARD_ALIAS_ADJECTIVES,
+  BOARD_ALIAS_NOUNS,
+  BOARD_DISPLAY_NAME_MAX_LENGTH,
   buildBoardActionUrl,
   buildBoardConfirmEmail,
   buildBoardExpiredEmail,
@@ -10,6 +13,7 @@ import {
   deriveBoardManageToken,
   formatBoardCountChipText,
   formatBoardPostAge,
+  generateBoardAlias,
   generateBoardPostId,
   generateBoardToken,
   getBoardPostBadgeLabel,
@@ -18,6 +22,7 @@ import {
   isValidBoardToken,
   parseAndFormatBoardPrice,
   parseStoredBoardPrice,
+  validateBoardDisplayName,
   validateBoardMessage,
   validateEditBoardPost,
   validateNewBoardPost,
@@ -334,5 +339,30 @@ describe('board helpers', () => {
     expect(en.html).toContain('Yes, still active');
     expect(en.html).not.toContain('<i>Tom</i>');
     expect(en.html).toContain('&lt;i&gt;Tom&lt;/i&gt;');
+  });
+
+  it('generates WCS aliases within max length and blocks contact details in displayName', () => {
+    expect(BOARD_ALIAS_ADJECTIVES.length).toBe(24);
+    expect(BOARD_ALIAS_NOUNS.length).toBe(24);
+    for (const adj of BOARD_ALIAS_ADJECTIVES) {
+      for (const noun of BOARD_ALIAS_NOUNS) {
+        const alias = `${adj} ${noun}`;
+        expect(alias.length).toBeLessThanOrEqual(BOARD_DISPLAY_NAME_MAX_LENGTH);
+        expect(validateBoardDisplayName(alias, 'en').ok).toBe(true);
+      }
+    }
+
+    const first = generateBoardAlias();
+    const second = generateBoardAlias(first);
+    expect(second).not.toBe(first);
+
+    expect(validateBoardDisplayName('Alex', 'de')).toEqual({ ok: true, value: 'Alex' });
+    expect(validateBoardDisplayName('A', 'de').ok).toBe(false);
+    expect(validateBoardDisplayName('x'.repeat(25), 'en').ok).toBe(false);
+    expect(validateBoardDisplayName('max@gmx.de', 'de').ok).toBe(false);
+    expect(validateBoardDisplayName('@insta_user', 'en').ok).toBe(false);
+    expect(validateBoardDisplayName('0170 123456', 'de').ok).toBe(false);
+    expect(validateBoardDisplayName('https://example.com', 'en').ok).toBe(false);
+    expect(validateBoardDisplayName('ticket.de', 'de').ok).toBe(false);
   });
 });

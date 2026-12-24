@@ -65,3 +65,7 @@ export const TICKET_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="cur
 export const PARTNER_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="${PARTNER_ICON_PATH}"/></svg>`;
 export const PARTY_ICON_SVG = `<svg class="relation-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${PARTY_ICON_PATH}"/></svg>`;
 export const HANDSHAKE_ICON_SVG = `<svg class="community-box-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${HANDSHAKE_ICON_PATH}"/></svg>`;
+
+/** Würfel-Icon (WCS-Alias neu würfeln), ersetzt das 🎲-Emoji. Farbe via `currentColor` / `text-wcsPink-*`. */
+export const DICE_ICON_SVG = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/></svg>`;
+

@@ -1,6 +1,7 @@
 import {
   BANKNOTE_ICON_SVG,
   CALENDAR_ICON_SVG,
+  HANDSHAKE_ICON_SVG,
   LOCATION_PIN_ICON_SVG,
   PARTNER_ICON_SVG,
   PARTY_ICON_SVG,
@@ -641,6 +642,9 @@ html.dark .badge-hero { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
 .community-box-title {
   margin: 0 0 0.25rem; font-size: 0.92rem; font-weight: 800; color: var(--text-strong);
   display: flex; align-items: center; gap: 0.4rem;
+}
+.community-box-icon {
+  width: 1.15rem; height: 1.15rem; flex: none; color: var(--pink-text);
 }
 .community-box-desc {
   margin: 0; font-size: 0.82rem; line-height: 1.5; color: var(--muted);
@@ -1569,7 +1573,7 @@ export function renderStaticEventDetailHtml(
         (ACTIVE_BRAND.features.whatsappJoin || ACTIVE_BRAND.features.facebookGroup)
           ? `<aside class="community-box" aria-labelledby="community-bridge-heading" data-community-bridge="true">
         <div class="community-box-text">
-          <h2 id="community-bridge-heading" class="community-box-title"><span aria-hidden="true">🤝</span><span>${L.communityTitle}</span></h2>
+          <h2 id="community-bridge-heading" class="community-box-title">${HANDSHAKE_ICON_SVG}<span>${L.communityTitle}</span></h2>
           <p class="community-box-desc">${L.communityBody}</p>
         </div>
         <div class="community-box-actions">

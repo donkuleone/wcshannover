@@ -1,0 +1,61 @@
+name: Prompt Feedback PR Notification
+
+on:
+  pull_request:
+    types: [opened, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    if: startsWith(github.head_ref, 'chore/prompt-feedback-')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send email notification for prompt-feedback PR
+        env:
+          ADMIN_API_TOKEN: ${{ secrets.ADMIN_API_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_HEAD: ${{ github.head_ref }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          node -e '
+            const token = process.env.ADMIN_API_TOKEN;
+            if (!token) {
+              console.error("ADMIN_API_TOKEN fehlt.");
+              process.exit(1);
+            }
+            const subject = `[WCS Prompts] Neuer Feedback-PR #${process.env.PR_NUMBER}: ${process.env.PR_TITLE}`.slice(0, 200);
+            const body = (process.env.PR_BODY || "").trim();
+            const text = [
+              `Es wurde ein neuer Pull Request aus der wöchentlichen Automation-Feedback-Triage geöffnet:`,
+              ``,
+              `PR: #${process.env.PR_NUMBER} – ${process.env.PR_TITLE}`,
+              `Branch: ${process.env.PR_HEAD}`,
+              `Link: ${process.env.PR_URL}`,
+              `Admin-Dashboard: https://sugarpush.dance/admin/?tab=analytics`,
+              ``,
+              body ? `Beschreibung:\n${body.slice(0, 4000)}` : "(Keine Beschreibung angegeben.)",
+            ].join("\n");
+
+            fetch("https://sugarpush.dance/api/admin/report-email", {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${token}`,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({ subject, text }),
+            }).then(async (res) => {
+              const out = await res.text();
+              if (!res.ok) {
+                console.error(`HTTP ${res.status}: ${out}`);
+                process.exit(1);
+              }
+              console.log(`E-Mail versendet (${res.status}): ${out}`);
+            }).catch((err) => {
+              console.error(err);
+              process.exit(1);
+            });
+          '

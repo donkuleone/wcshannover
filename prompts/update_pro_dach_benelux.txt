@@ -13,7 +13,7 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende Pro-Events (`p
    * **Budget-Cap:** Maximal **10 neue bzw. aktualisierte Events pro Lauf**, damit jeder Lauf fokussiert und sauber verifiziert bleibt.
 2. **Quellen-Prüfung (live vom Server):**
    * Prüfe bestehende Pro-Events im Cluster auf Termin-/URL-Änderungen oder Absagen (`noinfo`; `status = manuell` niemals anfassen).
-   * **Verifizierte Anker-Quellen zuerst prüfen:** `https://www.brusselswcs.be/en/masterclasses`, `https://www.12swing.be/kalender`, `https://www.wcszh.ch/agenda`, `https://www.wcslux.com/event`, `https://wcs-denhaag.nl/`.
+   * **Verifizierte Anker-Quellen zuerst prüfen:** `https://www.brusselswcs.be/en/masterclasses`, `https://www.12swing.be/kalender`, `https://www.wcszh.ch/agenda`, `https://wcsdance.ch/kalender/`, `https://www.dertanzbogen.at/socials/the-camp`, `https://www.wcslux.com/event`, `https://wcs-denhaag.nl/`.
    * **Watchlist (Lineup/Qualifikation noch offen – beim nächsten Lauf prüfen):** `Weekend workshops with Stéphane & Muriel Houis` (`LU`, 25.–27.06.2027, `https://www.wcslux.com/event` — prüfen, ob zweite:r Trainer:in `Advanced+`/All-Star belegt ist).
    * **Tanzstil-Check (Pflicht bei Aggregatoren wie `socialswing.blog` / `thedanceatlas.com`):** Immer live prüfen, dass es sich wirklich um **West Coast Swing** handelt (keine Lindy-Hop-/Balboa-/Solo-Jazz-Weekender übernehmen).
    * **Landessprachliche Suche (Pflicht — niemals nur auf Englisch suchen!):** Führe je Lauf **pro Sprachraum** mindestens eine eigene Suche mit **landesüblichen Begriffen** durch:

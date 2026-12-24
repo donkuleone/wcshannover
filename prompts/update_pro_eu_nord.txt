@@ -13,6 +13,7 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende Pro-Events (`p
    * **Budget-Cap:** Maximal **10 neue bzw. aktualisierte Events pro Lauf**, damit jeder Lauf fokussiert und sauber verifiziert bleibt.
 2. **Quellen-Prüfung (live vom Server):**
    * Prüfe bestehende Pro-Events im Cluster auf Termin-/URL-Änderungen oder Absagen (`noinfo`; `status = manuell` niemals anfassen).
+   * **Verifizierte Anker-Quellen / Watchlist zuerst prüfen:** `https://solswing.fun/` (`NO`, 19.–22.08.2027, Oslo — 2027er Trainer-Lineup noch TBA, nach Veröffentlichung ergänzen).
    * **Landessprachliche Suche (Pflicht — niemals nur auf Englisch suchen!):** Führe je Lauf **pro Sprachraum** mindestens eine eigene Suche mit **landesüblichen Begriffen** durch:
      * **SE:** `"West Coast Swing" (läger OR helg OR intensiv OR workshop OR masterclass) 2027 (Stockholm OR Göteborg OR Malmö OR Uppsala)`
      * **NO / DK:** `"West Coast Swing" (helg OR kurs OR workshop OR leir OR camp OR intensiv) 2027 (Oslo OR Bergen OR Trondheim OR København OR Aarhus)`

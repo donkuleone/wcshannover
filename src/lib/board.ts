@@ -33,7 +33,8 @@ export type { BoardAvatarMotif, BoardAvatarPool } from './boardAvatars.ts';
 
 export type BoardType = 'ticket' | 'pairup';
 export type BoardDirection = 'offer' | 'seek';
-export type BoardTicketKind = '' | 'single' | 'couple_part' | 'couple_both' | 'party';
+export type BoardTicketKind = '' | 'single' | 'couple_part' | 'couple_both' | 'party' | (string & {});
+export type BoardSingleTicketKind = 'couple_part' | 'couple_both' | 'single' | 'party';
 export type BoardRole = '' | 'leader' | 'follower' | 'any';
 export type BoardStatus = 'pending' | 'active' | 'paused' | 'done' | 'reported' | 'removed';
 export type BoardManageAction = 'edit' | 'keep' | 'delete' | 'done' | 'pause' | 'resume' | 'remove';
@@ -51,7 +52,29 @@ export const BOARD_TICKET_KIND_OPTIONS = [
   'couple_both',
   'single',
   'party',
-] as const satisfies readonly Exclude<BoardTicketKind, ''>[];
+] as const satisfies readonly BoardSingleTicketKind[];
+export const BOARD_TICKET_KIND_SINGLE_OPTIONS = [
+  'couple_part',
+  'single',
+  'party',
+] as const satisfies readonly Exclude<BoardSingleTicketKind, 'couple_both'>[];
+
+export function normalizeBoardTicketKinds(raw: unknown): BoardSingleTicketKind[] {
+  const tokens: string[] = Array.isArray(raw)
+    ? raw.map((item) => String(item || '').trim().toLowerCase())
+    : String(raw || '')
+        .split(',')
+        .map((item) => item.trim().toLowerCase());
+  const set = new Set(tokens);
+  // couple_both gilt exklusiv für beide Plätze (keine einzelne Rollenauswahl).
+  if (set.has('couple_both')) return ['couple_both'];
+  return BOARD_TICKET_KIND_SINGLE_OPTIONS.filter((opt) => set.has(opt));
+}
+
+export function serializeBoardTicketKinds(raw: unknown): BoardTicketKind {
+  return normalizeBoardTicketKinds(raw).join(',') as BoardTicketKind;
+}
+
 export const BOARD_ROLE_OPTIONS = ['leader', 'follower', 'any'] as const satisfies readonly Exclude<BoardRole, ''>[];
 export const BOARD_PAIRUP_PURPOSE_OPTIONS = ['registration', 'strictly', 'hangout'] as const;
 export type BoardPairupPurpose = (typeof BOARD_PAIRUP_PURPOSE_OPTIONS)[number];
@@ -620,22 +643,25 @@ export function validateNewBoardPost(
   }
   const direction: BoardDirection = directionRaw;
 
-  const rawTicketKind = cleanText(raw.ticketKind, 20).toLowerCase();
   let ticketKind: BoardTicketKind = '';
   if (boardType === 'ticket') {
-    if (
-      rawTicketKind === 'single' ||
-      rawTicketKind === 'couple_part' ||
-      rawTicketKind === 'couple_both' ||
-      rawTicketKind === 'party'
-    ) {
-      ticketKind = rawTicketKind;
-    } else {
+    const kinds = normalizeBoardTicketKinds(raw.ticketKinds ?? raw.ticketKind);
+    if (kinds.length === 0) {
       return {
         ok: false,
         error: locale === 'en' ? 'Please choose a ticket type.' : 'Bitte wähle eine Ticket-Art.',
       };
     }
+    if (direction === 'offer' && kinds.length > 1) {
+      return {
+        ok: false,
+        error:
+          locale === 'en'
+            ? 'For an offer, please choose one specific ticket type.'
+            : 'Bei einem Angebot wähle bitte genau eine konkrete Ticket-Art.',
+      };
+    }
+    ticketKind = kinds.join(',') as BoardTicketKind;
   }
 
   const rawRole = cleanText(raw.role, 16).toLowerCase();
@@ -741,22 +767,25 @@ export function validateEditBoardPost(
   }
   const direction: BoardDirection = directionRaw;
 
-  const rawTicketKind = cleanText(raw.ticketKind, 20).toLowerCase();
   let ticketKind: BoardTicketKind = '';
   if (boardType === 'ticket') {
-    if (
-      rawTicketKind === 'single' ||
-      rawTicketKind === 'couple_part' ||
-      rawTicketKind === 'couple_both' ||
-      rawTicketKind === 'party'
-    ) {
-      ticketKind = rawTicketKind;
-    } else {
+    const kinds = normalizeBoardTicketKinds(raw.ticketKinds ?? raw.ticketKind);
+    if (kinds.length === 0) {
       return {
         ok: false,
         error: locale === 'en' ? 'Please choose a ticket type.' : 'Bitte wähle eine Ticket-Art.',
       };
     }
+    if (direction === 'offer' && kinds.length > 1) {
+      return {
+        ok: false,
+        error:
+          locale === 'en'
+            ? 'For an offer, please choose one specific ticket type.'
+            : 'Bei einem Angebot wähle bitte genau eine konkrete Ticket-Art.',
+      };
+    }
+    ticketKind = kinds.join(',') as BoardTicketKind;
   }
 
   const rawRole = cleanText(raw.role, 16).toLowerCase();
@@ -1174,37 +1203,80 @@ export function formatBoardPostSummary(
   const template = pool[idx] || pool[0];
 
   if (post.boardType === 'ticket') {
+    const kinds = normalizeBoardTicketKinds(post.ticketKind);
+    const kindKey = kinds.join(',');
+    const isCoupleBoth = kindKey === 'couple_both';
     const hasSpecificRole =
-      post.ticketKind !== 'couple_both' && (post.role === 'leader' || post.role === 'follower');
-    const pricePart = price ? (locale === 'en' ? ` for ${price}` : ` für ${price}`) : '';
+      !isCoupleBoth && (post.role === 'leader' || post.role === 'follower');
+    const pricePart = price
+      ? post.direction === 'seek'
+        ? locale === 'en'
+          ? ` up to ${price}`
+          : ` bis ${price}`
+        : locale === 'en'
+          ? ` for ${price}`
+          : ` für ${price}`
+      : '';
     const noun =
       locale === 'en'
-        ? post.ticketKind === 'couple_both'
+        ? kindKey === 'couple_both'
           ? 'a full couple pass (both spots)'
-          : post.ticketKind === 'couple_part'
+          : kindKey === 'couple_part,single,party'
             ? hasSpecificRole
-              ? `1 ${roleWord} spot of a couple pass`
-              : '1 spot of a couple pass'
-            : post.ticketKind === 'party'
+              ? `any matching ${roleWord} ticket (Full, Couple spot, or Party Pass)`
+              : 'any matching ticket (Full, Couple spot, or Party Pass)'
+            : kindKey === 'couple_part,single'
               ? hasSpecificRole
-                ? `a ${roleWord} party pass`
-                : 'a party pass'
-              : hasSpecificRole
-                ? `a ${roleWord} ticket`
-                : 'a ticket'
-        : post.ticketKind === 'couple_both'
+                ? `a ${roleWord} ticket or 1 ${roleWord} spot of a couple pass`
+                : 'a ticket or 1 spot of a couple pass'
+              : kindKey === 'couple_part,party'
+                ? hasSpecificRole
+                  ? `a ${roleWord} party pass or 1 ${roleWord} spot of a couple pass`
+                  : 'a party pass or 1 spot of a couple pass'
+                : kindKey === 'single,party'
+                  ? hasSpecificRole
+                    ? `a ${roleWord} ticket or party pass`
+                    : 'a ticket or party pass'
+                  : kindKey === 'couple_part'
+                    ? hasSpecificRole
+                      ? `1 ${roleWord} spot of a couple pass`
+                      : '1 spot of a couple pass'
+                    : kindKey === 'party'
+                      ? hasSpecificRole
+                        ? `a ${roleWord} party pass`
+                        : 'a party pass'
+                      : hasSpecificRole
+                        ? `a ${roleWord} ticket`
+                        : 'a ticket'
+        : kindKey === 'couple_both'
           ? 'ein komplettes Couple-Ticket (beide Plätze)'
-          : post.ticketKind === 'couple_part'
+          : kindKey === 'couple_part,single,party'
             ? hasSpecificRole
-              ? `1 ${roleWord}-Platz eines Couple-Tickets`
-              : '1 Platz eines Couple-Tickets'
-            : post.ticketKind === 'party'
+              ? `1 passendes ${roleWord}-Ticket (Full, Couple-Platz oder Party Pass)`
+              : '1 passendes Ticket (Full, Couple-Platz oder Party Pass)'
+            : kindKey === 'couple_part,single'
               ? hasSpecificRole
-                ? `1 ${roleWord} Party Pass`
-                : '1 Party Pass'
-              : hasSpecificRole
-                ? `1 ${roleWord}-Ticket`
-                : '1 Ticket';
+                ? `1 ${roleWord}-Ticket oder einen ${roleWord}-Platz eines Couple-Tickets`
+                : '1 Ticket oder einen Platz eines Couple-Tickets'
+              : kindKey === 'couple_part,party'
+                ? hasSpecificRole
+                  ? `1 ${roleWord} Party Pass oder einen ${roleWord}-Platz eines Couple-Tickets`
+                  : '1 Party Pass oder einen Platz eines Couple-Tickets'
+                : kindKey === 'single,party'
+                  ? hasSpecificRole
+                    ? `1 ${roleWord}-Ticket oder einen ${roleWord} Party Pass`
+                    : '1 Ticket oder einen Party Pass'
+                  : kindKey === 'couple_part'
+                    ? hasSpecificRole
+                      ? `1 ${roleWord}-Platz eines Couple-Tickets`
+                      : '1 Platz eines Couple-Tickets'
+                    : kindKey === 'party'
+                      ? hasSpecificRole
+                        ? `1 ${roleWord} Party Pass`
+                        : '1 Party Pass'
+                      : hasSpecificRole
+                        ? `1 ${roleWord}-Ticket`
+                        : '1 Ticket';
     return template
       .replace(/\{name\}/g, name)
       .replace(/\{noun\}/g, noun)

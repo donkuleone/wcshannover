@@ -661,9 +661,14 @@ export function getBoardAvatarPool(post: {
   pairupPurposes?: readonly string[];
 }): BoardAvatarPool {
   if (post.boardType === 'ticket') {
-    if (post.ticketKind === 'couple_part') return 'couple_part';
-    if (post.ticketKind === 'couple_both') return 'couple_both';
-    if (post.ticketKind === 'party') return 'party';
+    const tokens = String(post.ticketKind || '')
+      .split(',')
+      .map((item) => item.trim().toLowerCase())
+      .filter(Boolean);
+    if (tokens.includes('couple_both')) return 'couple_both';
+    if (tokens.includes('single')) return 'single';
+    if (tokens.includes('couple_part')) return 'couple_part';
+    if (tokens.includes('party')) return 'party';
     return 'single';
   }
   const purposes = Array.isArray(post.pairupPurposes) ? post.pairupPurposes : [];

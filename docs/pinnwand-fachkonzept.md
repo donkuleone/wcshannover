@@ -82,6 +82,7 @@ Erfahrung aus der echten Nutzung: Wenn Kategorie, Richtung, Ticket-Art und Rolle
 
 - Redaktionelles Review der 160 Satzvorlagen nach erstem Live-Feedback.
 - Zweite Filterebene & WCS-kompatibles Rollen-Matching (siehe Abschnitt 5).
+- Ticket-Art bei Ticket-Gesuchen (`ticket` + `seek`): Mehrfachauswahl / „Egal, Hauptsache passend“ statt Einzelauswahl (siehe Abschnitt 7).
 - Altlasten in D1 optional bereinigen: 3 alte ungenutzte Freitexte in `board_posts.note` auf `''` setzen sowie fehlende Preis-/Währungsangaben zweier alter Ticket-Einträge prüfen.
 - Langfristige Prüfung: AES-GCM-Verschlüsselung der gespeicherten E-Mail-Adressen in D1 (siehe [`docs/backlog.md`](./backlog.md)).
 
@@ -182,3 +183,32 @@ Wenn später Motive durchgegangen oder ersetzt werden sollen:
 2. Einträge direkt in `src/lib/boardAvatars.ts` anpassen/ersetzen (einheitliches `24×24`-Raster, `stroke-width="1.8"`, `{{A}}` für `palette.accent`, keine `<script>`/`on*`/`href`-Attribute, IDs eindeutig halten, Gesamtanzahl mit `board.test.ts` abstimmen).
 3. `src/lib/board.ts` und `src/lib/boardEmbed.ts` ziehen Änderungen automatisch ohne weitere Code-Anpassung nach.
 4. Anschließend `npm run test:all` ausführen (und bei Bedarf neue HTML-Vorschau generieren).
+
+---
+
+## 7. Fachliche Anforderung: Ticket-Art bei Ticket-Gesuchen (`ticket` + `seek`)
+
+*(Aufgenommen & umgesetzt am 24.12.2026 – Option 2)*
+
+### 7.1 Problembeschreibung (Sicht der Ticket-Suchenden)
+Im Erstell-Dialog (`BoardPostModal.tsx` und `boardEmbed.ts`) sowie im Bearbeiten-Formular (`#bm-edit-form`) waren **Ticket-Art** (`ticketKind`) und **Rolle** (`role`) ursprünglich für **Angebot (`offer`)** und **Gesuch (`seek`)** identisch als **Einzelauswahl-Pflichtfelder** modelliert (`couple_part`, `couple_both`, `single`, `party`).
+
+- **Bei Angeboten (`ticket` + `offer`)** passt das exakt: Wer ein Ticket abgibt, hat genau **einen** konkreten Ticket-Typ (z. B. *1 Follower-Platz eines Couple-Tickets* oder *1 Single / Full Pass*).
+- **Bei Gesuchen (`ticket` + `seek`)** bildet eine Einzelauswahl die WCS-Realität nicht sauber ab: Wer ein Ticket für die eigene Rolle sucht (besonders als **Follower**, häufig aber auch als **Leader**), sucht oft **nicht genau einen bestimmten Ticket-Typ**, sondern **jedes Ticket, das auf die eigene Rolle passt** – also z. B.:
+  - ein **Einzelticket / Full Pass** (`single`) in der passenden Rolle,
+  - den **freien Platz eines Couple-Tickets** (`couple_part`) in der passenden Rolle,
+  - oder – je nach Wunsch – auch einen **Party Pass** (`party`).
+- **Folgen der bisherigen Einschränkung:**
+  - Suchende mussten sich künstlich auf *einen* Typ festlegen und riskierten, passende Angebote zu verpassen (oder legten mehrere doppelte Einträge an).
+  - **`couple_both` ist ein Sonderfall:** Diese Option steht für *beide Plätze* eines Paares und blendet die Rollenauswahl bewusst aus (`role = 'any'`). Sie darf bei einem Einzel-Gesuch mit fester Rolle nicht versehentlich mit *„ein passender Platz“* vermischt werden.
+  - **Preis-Feld:** Ein einzelner Pflichtpreis (`price`) ist bei einem offenen Gesuch weniger treffend als ein **Max.-Budget** (`bis 145 €` / `up to 145 €`).
+
+### 7.2 Getroffene Entscheidungen & Umsetzung
+- **Option 2 (Toggle-Chips bei `ticket` + `seek`, ohne Vorauswahl, ohne extra Shortcut):**
+  - Bei **`ticket` + `offer`** bleibt es bei der klaren **Einzelauswahl** (`<select>`).
+  - Bei **`ticket` + `seek`** erscheinen **Toggle-Chips** (`couple_part`, `single`, `party`, Mehrfachauswahl, mind. 1 aktiv).
+- **Sonderfall `couple_both` (Variante A):** Eigener **exklusiver Chip** mit gestricheltem Rand im selben Feld, optisch durch einen Trennstrich abgesetzt. Aktiviert man `couple_both`, werden die anderen Chips abgewählt und das Feld **Rolle** ausgeblendet (`role = 'any'`). Umgekehrt wählt jeder andere Chip `couple_both` ab und zeigt die Rolle wieder.
+- **D1-Speicherformat (ohne Migration):** Rückwärtskompatible kommagetrennte Speicherung in der bestehenden Spalte `board_posts.ticket_kind` (sortiert via `normalizeBoardTicketKinds` / `serializeBoardTicketKinds`, analog `pairup_purposes`). Alle bestehenden Einzelwert-Einträge bleiben unverändert gültig.
+- **Max.-Budget bei `seek`:** Label lautet *„Max. Budget *“* / *„Max budget *“* (bei `offer` unverändert *„Preis (max. Originalpreis) *“*); in der Satzvorschau steht *„bis {price}“* / *„up to {price}“* statt *„für {price}“* / *„for {price}“*.
+- **Satzvorlagen & Avatar-Pool:** `formatBoardPostSummary` (und Spiegel in `boardEmbed.ts`) formulieren alle Kombinationen von `couple_part`, `single`, `party` natürlich in DE/EN. `getBoardAvatarPool` nutzt die Priorität `couple_both` > `single` > `couple_part` > `party`.
+

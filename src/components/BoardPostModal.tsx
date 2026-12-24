@@ -7,17 +7,21 @@ import {
   BOARD_ROLE_OPTIONS,
   BOARD_SUMMARY_VARIANT_COUNT,
   BOARD_TICKET_KIND_OPTIONS,
+  BOARD_TICKET_KIND_SINGLE_OPTIONS,
   WSDC_LEVELS,
   extractDefaultBoardPrice,
   formatBoardPairupPurposeLabel,
   formatBoardPostSummary,
   generateBoardAlias,
+  normalizeBoardTicketKinds,
   parseAndFormatBoardPrice,
+  serializeBoardTicketKinds,
   validateBoardDisplayName,
   type BoardCurrency,
   type BoardDirection,
   type BoardPairupPurpose,
   type BoardRole,
+  type BoardSingleTicketKind,
   type BoardTicketKind,
   type BoardType,
 } from '../lib/board.ts';
@@ -67,6 +71,7 @@ export function BoardPostModal({
   const [boardType, setBoardType] = useState<'' | BoardType>('');
   const [direction, setDirection] = useState<'' | BoardDirection>('');
   const [ticketKind, setTicketKind] = useState<BoardTicketKind>('');
+  const [ticketKinds, setTicketKinds] = useState<BoardSingleTicketKind[]>([]);
   const [role, setRole] = useState<BoardRole>('');
   const [level, setLevel] = useState('Newcomer');
   const [pairupPurposes, setPairupPurposes] = useState<BoardPairupPurpose[]>(['registration']);
@@ -88,6 +93,7 @@ export function BoardPostModal({
     setBoardType('');
     setDirection('');
     setTicketKind('');
+    setTicketKinds([]);
     setRole('');
     setLevel('Newcomer');
     setPairupPurposes(['registration']);
@@ -160,6 +166,52 @@ export function BoardPostModal({
     });
   };
 
+  const toggleSeekTicketKind = (kind: BoardSingleTicketKind) => {
+    setTicketKinds((prev) => {
+      if (kind === 'couple_both') {
+        return prev.includes('couple_both') ? [] : ['couple_both'];
+      }
+      const withoutBoth = prev.filter((item) => item !== 'couple_both');
+      if (withoutBoth.includes(kind)) {
+        return withoutBoth.filter((item) => item !== kind);
+      }
+      return BOARD_TICKET_KIND_SINGLE_OPTIONS.filter((opt) => withoutBoth.includes(opt) || opt === kind);
+    });
+  };
+
+  const handleDirectionChange = (nextDir: BoardDirection) => {
+    if (nextDir === direction) return;
+    if (nextDir === 'seek' && ticketKind) {
+      setTicketKinds(normalizeBoardTicketKinds(ticketKind));
+    } else if (nextDir === 'offer') {
+      setTicketKind(ticketKinds.length === 1 ? ticketKinds[0] : '');
+    }
+    setDirection(nextDir);
+  };
+
+  const ticketKindLabel = (k: BoardSingleTicketKind): string =>
+    k === 'couple_part'
+      ? isDe
+        ? 'Couple-Ticket (1 Teil frei)'
+        : 'Couple pass (1 spot free)'
+      : k === 'couple_both'
+        ? isDe
+          ? 'Couple-Ticket (beide Plätze)'
+          : 'Couple pass (both spots)'
+        : k === 'single'
+          ? isDe
+            ? 'Einzelticket / Full Pass'
+            : 'Single / Full Pass'
+          : 'Party Pass';
+
+  const effectiveTicketKind: BoardTicketKind =
+    boardType === 'ticket'
+      ? direction === 'seek'
+        ? serializeBoardTicketKinds(ticketKinds)
+        : ticketKind
+      : '';
+  const hideRole = boardType === 'ticket' && effectiveTicketKind === 'couple_both';
+
   const selectionComplete = boardType !== '' && direction !== '';
   const previewPrice =
     boardType === 'ticket'
@@ -174,8 +226,8 @@ export function BoardPostModal({
           displayName: displayName.trim() || (isDe ? 'Dein Name' : 'Your name'),
           boardType,
           direction,
-          ticketKind: boardType === 'ticket' ? ticketKind : '',
-          role: boardType === 'ticket' && ticketKind === 'couple_both' ? 'any' : role,
+          ticketKind: effectiveTicketKind,
+          role: hideRole ? 'any' : role,
           level: boardType === 'pairup' ? level.trim() : '',
           pairupPurposes: boardType === 'pairup' ? pairupPurposes : [],
           price: previewPrice,
@@ -201,11 +253,19 @@ export function BoardPostModal({
       );
       return;
     }
-    if (boardType === 'ticket' && !ticketKind) {
-      setError(isDe ? 'Bitte wähle eine Ticket-Art.' : 'Please choose a ticket type.');
+    if (boardType === 'ticket' && !effectiveTicketKind) {
+      setError(
+        isDe
+          ? direction === 'seek'
+            ? 'Bitte wähle mindestens eine passende Ticket-Art.'
+            : 'Bitte wähle eine Ticket-Art.'
+          : direction === 'seek'
+            ? 'Please choose at least one matching ticket type.'
+            : 'Please choose a ticket type.',
+      );
       return;
     }
-    if (!(boardType === 'ticket' && ticketKind === 'couple_both') && !role) {
+    if (!hideRole && !role) {
       setError(isDe ? 'Bitte wähle eine Rolle.' : 'Please choose a role.');
       return;
     }
@@ -214,16 +274,24 @@ export function BoardPostModal({
       if (!cleanPrice) {
         setError(
           isDe
-            ? 'Bitte gib einen ganzzahligen Preis ein (z. B. 120 oder 0).'
-            : 'Please enter a whole-number price (e.g. 120 or 0).',
+            ? direction === 'seek'
+              ? 'Bitte gib ein ganzzahliges Max.-Budget ein (z. B. 120 oder 0).'
+              : 'Bitte gib einen ganzzahligen Preis ein (z. B. 120 oder 0).'
+            : direction === 'seek'
+              ? 'Please enter a whole-number max budget (e.g. 120 or 0).'
+              : 'Please enter a whole-number price (e.g. 120 or 0).',
         );
         return;
       }
       if (!/^[0-9]+$/.test(cleanPrice)) {
         setError(
           isDe
-            ? 'Bitte gib den Preis als ganze Zahl ohne Komma oder Punkt ein (z. B. 0 oder 120).'
-            : 'Please enter the price as a whole number without decimals (e.g. 0 or 120).',
+            ? direction === 'seek'
+              ? 'Bitte gib das Max.-Budget als ganze Zahl ohne Komma oder Punkt ein (z. B. 0 oder 120).'
+              : 'Bitte gib den Preis als ganze Zahl ohne Komma oder Punkt ein (z. B. 0 oder 120).'
+            : direction === 'seek'
+              ? 'Please enter the max budget as a whole number without decimals (e.g. 0 or 120).'
+              : 'Please enter the price as a whole number without decimals (e.g. 0 or 120).',
         );
         return;
       }
@@ -252,8 +320,8 @@ export function BoardPostModal({
           eventEndDate: selectedEvent.endDatum || selectedEvent.datum || '',
           boardType,
           direction,
-          ticketKind: boardType === 'ticket' ? ticketKind : '',
-          role: boardType === 'ticket' && ticketKind === 'couple_both' ? 'any' : role,
+          ticketKind: effectiveTicketKind,
+          role: hideRole ? 'any' : role,
           level: boardType === 'pairup' ? level.trim() : '',
           pairupPurposes: boardType === 'pairup' ? pairupPurposes : [],
           priceAmount: boardType === 'ticket' ? cleanPrice : '',
@@ -420,7 +488,7 @@ export function BoardPostModal({
                       key={val}
                       type="button"
                       data-modal-direction={val}
-                      onClick={() => setDirection(val)}
+                      onClick={() => handleDirectionChange(val)}
                       class={`py-1.5 px-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                         direction === val
                           ? 'bg-wcsPink-600 dark:bg-wcsPink-500 text-white dark:text-wcsNavy-950'
@@ -443,7 +511,53 @@ export function BoardPostModal({
             ) : (
             <>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {boardType === 'ticket' && (
+              {boardType === 'ticket' && direction === 'seek' && (
+                <div class="sm:col-span-2">
+                  <span class={LABEL_CLASS}>
+                    {isDe ? 'Welche Ticket-Arten passen? (Mehrfachauswahl) *' : 'Which ticket types work? (multi-select) *'}
+                  </span>
+                  <div
+                    class="flex flex-wrap items-center gap-1.5"
+                    role="group"
+                    aria-label={isDe ? 'Passende Ticket-Arten' : 'Matching ticket types'}
+                  >
+                    {BOARD_TICKET_KIND_SINGLE_OPTIONS.map((k) => {
+                      const active = ticketKinds.includes(k);
+                      return (
+                        <button
+                          key={k}
+                          type="button"
+                          data-modal-ticket-kind={k}
+                          aria-pressed={active}
+                          onClick={() => toggleSeekTicketKind(k)}
+                          class={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                            active
+                              ? 'bg-wcsPink-600 text-white border-wcsPink-600 dark:bg-wcsPink-500 dark:text-wcsNavy-950 dark:border-wcsPink-500'
+                              : 'bg-white dark:bg-wcsNavy-900 text-wcsNavy-700 dark:text-slate-200 border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500'
+                          }`}
+                        >
+                          {ticketKindLabel(k)}
+                        </button>
+                      );
+                    })}
+                    <span class="hidden sm:inline-block h-5 w-px bg-wcsNavy-200 dark:bg-slate-700 mx-0.5" aria-hidden="true" />
+                    <button
+                      type="button"
+                      data-modal-ticket-kind="couple_both"
+                      aria-pressed={ticketKinds.includes('couple_both')}
+                      onClick={() => toggleSeekTicketKind('couple_both')}
+                      class={`px-3 py-1.5 rounded-full text-xs font-semibold border border-dashed transition-colors cursor-pointer ${
+                        ticketKinds.includes('couple_both')
+                          ? 'bg-wcsPink-600 text-white border-wcsPink-600 border-solid dark:bg-wcsPink-500 dark:text-wcsNavy-950 dark:border-wcsPink-500'
+                          : 'bg-white dark:bg-wcsNavy-900 text-wcsNavy-700 dark:text-slate-200 border-wcsNavy-300 dark:border-slate-600 hover:border-wcsPink-500'
+                      }`}
+                    >
+                      {ticketKindLabel('couple_both')}
+                    </button>
+                  </div>
+                </div>
+              )}
+              {boardType === 'ticket' && direction === 'offer' && (
                 <div>
                   <label for="board-modal-ticket-kind" class={LABEL_CLASS}>
                     {isDe ? 'Ticket-Art *' : 'Ticket type *'}
@@ -458,25 +572,13 @@ export function BoardPostModal({
                     <option value="">{isDe ? 'Bitte wählen …' : 'Please select …'}</option>
                     {BOARD_TICKET_KIND_OPTIONS.map((k) => (
                       <option key={k} value={k}>
-                        {k === 'couple_part'
-                          ? isDe
-                            ? 'Couple-Ticket (1 Teil frei)'
-                            : 'Couple pass (1 spot free)'
-                          : k === 'couple_both'
-                            ? isDe
-                              ? 'Couple-Ticket (beide Plätze)'
-                              : 'Couple pass (both spots)'
-                            : k === 'single'
-                              ? isDe
-                                ? 'Einzelticket / Full Pass'
-                                : 'Single / Full Pass'
-                              : 'Party Pass'}
+                        {ticketKindLabel(k)}
                       </option>
                     ))}
                   </select>
                 </div>
               )}
-              {!(boardType === 'ticket' && ticketKind === 'couple_both') && (
+              {!hideRole && (
                 <div>
                   <label for="board-modal-role" class={LABEL_CLASS}>
                     {isDe ? 'Rolle *' : 'Role *'}
@@ -520,7 +622,13 @@ export function BoardPostModal({
                 <div class="sm:col-span-2 grid grid-cols-3 gap-2.5">
                   <div class="col-span-2">
                     <label for="board-modal-price" class={LABEL_CLASS}>
-                      {isDe ? 'Preis (max. Originalpreis) *' : 'Price (max. face value) *'}
+                      {direction === 'seek'
+                        ? isDe
+                          ? 'Max. Budget *'
+                          : 'Max budget *'
+                        : isDe
+                          ? 'Preis (max. Originalpreis) *'
+                          : 'Price (max. face value) *'}
                     </label>
                     <input
                       id="board-modal-price"

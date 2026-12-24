@@ -573,7 +573,7 @@ describe('board helpers', () => {
         },
         'en',
       ),
-    ).toBe('Electric Frame is looking for 1 Follower spot of a couple pass for 180 €.');
+    ).toBe('Electric Frame is looking for 1 Follower spot of a couple pass up to 180 €.');
   });
 
   it('extracts sensible integer default ticket prices from event price strings', () => {
@@ -745,5 +745,104 @@ describe('board helpers', () => {
     });
     expect(unsafe).not.toContain('<script');
     expect(unsafe).toContain('data-avatar-motif="party-');
+  });
+
+  it('supports multi-select ticket kinds for seek requests and max budget wording', async () => {
+    const {
+      normalizeBoardTicketKinds,
+      validateNewBoardPost,
+      validateEditBoardPost,
+      formatBoardPostSummary,
+    } = await import('./board.ts');
+    const { getBoardAvatarPool } = await import('./boardAvatars.ts');
+
+    expect(normalizeBoardTicketKinds('single,couple_part')).toEqual(['couple_part', 'single']);
+    expect(normalizeBoardTicketKinds(['party', 'couple_both'])).toEqual(['couple_both']);
+    expect(normalizeBoardTicketKinds('')).toEqual([]);
+
+    const seekMulti = validateNewBoardPost({
+      eventId: 'ev-1',
+      boardType: 'ticket',
+      direction: 'seek',
+      ticketKind: 'single,couple_part',
+      role: 'follower',
+      priceAmount: '145',
+      currency: 'EUR',
+      displayName: 'Smooth Whip',
+      email: 'test@example.com',
+      locale: 'de',
+    });
+    expect(seekMulti.ok).toBe(true);
+    if (seekMulti.ok) {
+      expect(seekMulti.data.ticketKind).toBe('couple_part,single');
+      expect(seekMulti.data.role).toBe('follower');
+    }
+
+    const offerMulti = validateNewBoardPost({
+      eventId: 'ev-1',
+      boardType: 'ticket',
+      direction: 'offer',
+      ticketKind: 'single,couple_part',
+      role: 'follower',
+      priceAmount: '145',
+      currency: 'EUR',
+      displayName: 'Smooth Whip',
+      email: 'test@example.com',
+      locale: 'de',
+    });
+    expect(offerMulti.ok).toBe(false);
+
+    const editMulti = validateEditBoardPost({
+      boardType: 'ticket',
+      direction: 'seek',
+      ticketKinds: ['party', 'couple_part', 'single'],
+      role: 'follower',
+      priceAmount: '180',
+      currency: 'EUR',
+      displayName: 'Smooth Whip',
+      locale: 'en',
+    });
+    expect(editMulti.ok).toBe(true);
+    if (editMulti.ok) {
+      expect(editMulti.data.ticketKind).toBe('couple_part,single,party');
+    }
+
+    const sumDe = formatBoardPostSummary(
+      {
+        displayName: 'Smooth Whip',
+        boardType: 'ticket',
+        direction: 'seek',
+        ticketKind: 'couple_part,single',
+        role: 'follower',
+        level: '',
+        price: '145 €',
+        summaryVariant: 0,
+      },
+      'de',
+    );
+    expect(sumDe).toBe(
+      'Smooth Whip sucht 1 Follower-Ticket oder einen Follower-Platz eines Couple-Tickets bis 145 €.',
+    );
+
+    const sumEn = formatBoardPostSummary(
+      {
+        displayName: 'Smooth Whip',
+        boardType: 'ticket',
+        direction: 'seek',
+        ticketKind: 'couple_part,single,party',
+        role: 'follower',
+        level: '',
+        price: '145 €',
+        summaryVariant: 0,
+      },
+      'en',
+    );
+    expect(sumEn).toBe(
+      'Smooth Whip is looking for any matching Follower ticket (Full, Couple spot, or Party Pass) up to 145 €.',
+    );
+
+    expect(getBoardAvatarPool({ boardType: 'ticket', ticketKind: 'couple_part,single' })).toBe('single');
+    expect(getBoardAvatarPool({ boardType: 'ticket', ticketKind: 'couple_part,party' })).toBe('couple_part');
+    expect(getBoardAvatarPool({ boardType: 'ticket', ticketKind: 'couple_both,single' })).toBe('couple_both');
   });
 });

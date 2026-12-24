@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
+import { LOCATION_PIN_INNER_PATH, LOCATION_PIN_OUTER_PATH } from '../lib/brandIcons.ts';
 import { buildGoogleMapsDirectionsUrl, buildGoogleMapsPlaceUrl } from '../lib/calendar.ts';
 import { CATEGORY_COLORS } from '../lib/config.ts';
 import { formatEventDateDisplay, getEventLinks, getRegistrationLinkLabel } from '../lib/events.ts';
@@ -151,6 +152,22 @@ function HighlightGeoActions({ ev }: { ev: WcsEvent }) {
   );
 }
 
+function LocationPinIcon() {
+  return (
+    <svg
+      class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 mt-[0.12em] text-wcsPink-600 dark:text-wcsPink-400"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.2"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+    >
+      <path stroke-linecap="round" stroke-linejoin="round" d={LOCATION_PIN_INNER_PATH} />
+      <path stroke-linecap="round" stroke-linejoin="round" d={LOCATION_PIN_OUTER_PATH} />
+    </svg>
+  );
+}
+
 function WhereWho({ ev, stacked = false }: { ev: WcsEvent; stacked?: boolean }) {
   const parts = [ev.ort, ev.veranstalter].filter(Boolean);
   if (stacked) {
@@ -159,9 +176,7 @@ function WhereWho({ ev, stacked = false }: { ev: WcsEvent; stacked?: boolean }) 
         {ev.ort ? (
           <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span class="inline-flex items-start gap-1 min-w-0">
-              <span aria-hidden="true" class="shrink-0">
-                📍
-              </span>
+              <LocationPinIcon />
               <span class="break-words">{ev.ort}</span>
             </span>
             <HighlightGeoActions ev={ev} />
@@ -176,7 +191,10 @@ function WhereWho({ ev, stacked = false }: { ev: WcsEvent; stacked?: boolean }) 
   if (parts.length === 0) return <HighlightGeoActions ev={ev} />;
   return (
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-sm text-wcsNavy-700 dark:text-slate-300 leading-snug">
-      <span class="break-words">📍 {parts.join(' · ')}</span>
+      <span class="inline-flex items-start gap-1 min-w-0">
+        <LocationPinIcon />
+        <span class="break-words">{parts.join(' · ')}</span>
+      </span>
       <HighlightGeoActions ev={ev} />
     </div>
   );

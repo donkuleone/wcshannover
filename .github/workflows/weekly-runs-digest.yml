@@ -1,0 +1,38 @@
+name: Weekly Automation Runs Digest
+
+on:
+  schedule:
+    # Jeden Freitag um 11:00 UTC (12:00 MEZ / 13:00 MESZ)
+    - cron: '0 11 * * 5'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Nur im GitHub-Actions-Log ausgeben (keine E-Mail senden)'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  weekly-runs-digest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Generate and send weekly automation digest email
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            node scripts/send-weekly-runs-digest.mjs --dry-run
+          else
+            node scripts/send-weekly-runs-digest.mjs
+          fi
+        env:
+          ADMIN_API_TOKEN: ${{ secrets.ADMIN_API_TOKEN }}

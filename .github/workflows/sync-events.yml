@@ -128,8 +128,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Send email report on changes or errors
-        if: always()
+      - name: Send email alert on sync failure only
+        if: failure()
         run: node scripts/send-sync-report.mjs
         env:
           SYNC_REPORT_PATH: /tmp/sync-report.json

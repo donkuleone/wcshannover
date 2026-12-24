@@ -22,6 +22,7 @@ export interface D1Database {
 
 export interface D1Env {
   DB?: D1Database;
+  ENVIRONMENT?: string;
   ADMIN_API_TOKEN?: string;
   /** Team-Domain für die Prüfung von Cloudflare-Access-JWTs, z. B. 	eam.cloudflareaccess.com. */
   CF_ACCESS_TEAM_DOMAIN?: string;

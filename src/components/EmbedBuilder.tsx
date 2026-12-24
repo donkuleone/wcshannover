@@ -552,43 +552,44 @@ export function EmbedBuilder({ isDe }: { isDe: boolean }) {
                 </button>
               </div>
             </div>
+            {format !== 'link' && (
+              <div class="flex flex-wrap items-center justify-between gap-2" data-embed-data-toggle>
+                <span class="text-xs font-semibold text-wcsNavy-600 dark:text-slate-300">
+                  {isDe ? 'Datenstand:' : 'Data state:'}
+                </span>
+                <Segmented<PreviewDataMode>
+                  label={isDe ? 'Vorschaudaten' : 'Preview data'}
+                  value={dataMode}
+                  onChange={setDataMode}
+                  options={[
+                    { value: 'sample', label: isDe ? 'Mit Einträgen' : 'With entries' },
+                    { value: 'empty', label: isDe ? 'Leer / < min' : 'Empty / < min' },
+                    ...(selectedEvent
+                      ? [{ value: 'live' as const, label: isDe ? 'Live' : 'Live' }]
+                      : []),
+                  ]}
+                />
+              </div>
+            )}
             <PreviewFrame
               doc={previewDoc}
               width={frameWidth}
               height={frameHeight}
               title={isDe ? 'Live-Vorschau der Einbindung' : 'Live preview of the integration'}
             />
-            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-wcsNavy-500 dark:text-slate-400">
-              <span>
-                {dataMode === 'sample'
+            <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
+              {dataMode === 'sample'
+                ? isDe
+                  ? 'Fiktive Beispieldaten. Klicks sind in der Vorschau deaktiviert.'
+                  : 'Fictional sample data. Clicks are disabled in the preview.'
+                : dataMode === 'empty'
                   ? isDe
-                    ? 'Fiktive Beispieldaten. Klicks sind in der Vorschau deaktiviert.'
-                    : 'Fictional sample data. Clicks are disabled in the preview.'
-                  : dataMode === 'empty'
-                    ? isDe
-                      ? 'Zustand ohne Einträge bzw. unter der Mindestanzahl (min).'
-                      : 'State with zero entries or below minimum count (min).'
-                    : isDe
-                      ? 'Echte Einträge des ausgewählten Events.'
-                      : 'Live entries for the selected event.'}
-              </span>
-              {format !== 'link' && (
-                <div data-embed-data-toggle>
-                  <Segmented<PreviewDataMode>
-                    label={isDe ? 'Vorschaudaten' : 'Preview data'}
-                    value={dataMode}
-                    onChange={setDataMode}
-                    options={[
-                      { value: 'sample', label: isDe ? 'Mit Einträgen' : 'With entries' },
-                      { value: 'empty', label: isDe ? 'Leer / < min' : 'Empty / < min' },
-                      ...(selectedEvent
-                        ? [{ value: 'live' as const, label: isDe ? 'Live' : 'Live' }]
-                        : []),
-                    ]}
-                  />
-                </div>
-              )}
-            </div>
+                    ? 'Zustand ohne Einträge bzw. unter der Mindestanzahl (min).'
+                    : 'State with zero entries or below minimum count (min).'
+                  : isDe
+                    ? 'Echte Einträge des ausgewählten Events.'
+                    : 'Live entries for the selected event.'}
+            </p>
           </div>
         </div>
       </div>
@@ -605,17 +606,35 @@ export function EmbedBuilder({ isDe }: { isDe: boolean }) {
           }}
         >
           <div class="w-full max-w-[980px] max-h-[92vh] flex flex-col rounded-2xl overflow-hidden shadow-2xl border border-slate-700 bg-slate-900">
-            <div class="flex items-center justify-between gap-3 px-4 py-2.5 text-xs text-slate-300 border-b border-slate-800">
+            <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 text-xs text-slate-300 border-b border-slate-800">
               <span class="font-semibold truncate">
                 {example.name} · {example.place[embedLang]} · {isDe ? 'fiktives Beispiel' : 'fictional example'}
               </span>
-              <button
-                type="button"
-                onClick={() => setPopupOpen(false)}
-                class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold cursor-pointer"
-              >
-                {isDe ? 'Schließen' : 'Close'} ×
-              </button>
+              <div class="flex flex-wrap items-center gap-2">
+                {format !== 'link' && (
+                  <div data-embed-popup-data-toggle>
+                    <Segmented<PreviewDataMode>
+                      label={isDe ? 'Vorschaudaten im Pop-up' : 'Popup preview data'}
+                      value={dataMode}
+                      onChange={setDataMode}
+                      options={[
+                        { value: 'sample', label: isDe ? 'Mit Einträgen' : 'With entries' },
+                        { value: 'empty', label: isDe ? 'Leer / < min' : 'Empty / < min' },
+                        ...(selectedEvent
+                          ? [{ value: 'live' as const, label: isDe ? 'Live' : 'Live' }]
+                          : []),
+                      ]}
+                    />
+                  </div>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setPopupOpen(false)}
+                  class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold cursor-pointer"
+                >
+                  {isDe ? 'Schließen' : 'Close'} ×
+                </button>
+              </div>
             </div>
             <div class="flex-1 overflow-auto p-3 bg-slate-950">
               <PreviewFrame

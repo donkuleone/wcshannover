@@ -150,3 +150,46 @@ Historisch war `wcs-hannover.de` das einzige Portal. In der Spalte `regionLabel`
 * **24.12.2026 (Phase 1 Prompts abgeschlossen):** `prompts/sheet_rules.md` sowie alle 21 Einzel-Prompts auf reines `regionLabel` (ohne `· ~XXX km` und ohne `(XX)`) umgestellt und gepusht (`8648a62`).
 * **24.12.2026 (Phase 2 abgeschlossen):** `lu-social-luxemburg-wcslux-social-20270625` per Nominatim exakt geokodiert (`49.607792, 6.123132`, `398 km`) und alle `809/809` D1-Zeilen bereinigt (Run `5c554306-9470-41f1-91d8-6905f4ab7e64`, 0 Fehler). `sync-events.yml` angestoßen (Run `51622216586`). Nebenfund: 4× `lu-social-luxemburg-wcslux-practice-*` mit falschen Nominatim-Koordinaten (`48.794615, 8.486307`).
 * **24.12.2026 (Phase 3a abgeschlossen):** Legacy-km-Regexes aus `extractDistanceKm()` (`geo.ts`) und `isRegionalEvent()` (`filter.ts`, jetzt `CITY_COORDS`-Fallback) entfernt; Tests & beide Brand-Builds grün. `detectEventCountryCode()` (`\(([A-Z]{2})\)`) bleibt bewusst als Defense-in-Depth. **Offen:** Phase 3b (`distance_km`-Entkopplung, bewusst als separates Ticket geparkt) + optionaler Nebenfund Luxemburg-Practice-Koordinaten.
+* **24.12.2026 (Beobachtungsguide & Luxemburg-Fix):** Alle 6 fehlgeokodierten Luxemburg-Einträge in D1 korrigiert (`808f354`) und Beobachtungsguide (Abschnitt 7) ergänzt.
+
+---
+
+## 7. Beobachtungsguide (nächste 3–7 Tage)
+
+Checkliste, worauf nach Abschluss von Phase 1–3a konkret zu achten ist, bevor **Phase 3b (`distance_km`-Entkopplung)** angegangen wird.
+
+### Was aktiv prüfen?
+1. **Sync-Workflows & Diff-Report (`sync-events.yml`)**
+   * Der erste Export nach Phase 2/Luxemburg-Fix bringt **einmalig** einen großen Diff (`~775`× `regionLabel` + `6`× Luxemburg-Koordinaten).
+   * **Ab dem 2. Lauf:** Es dürfen keine Massen-Diffs auf `regionLabel` mehr auftauchen. Falls doch, schreibt noch ein alter Prompt/Workflow unsaubere Strings (die der Guardrail zwar strippt, aber es lohnt sich die Quelle zu prüfen).
+2. **Automations & Run-Analytics (`https://sugarpush.dance/admin/?tab=analytics`)**
+   * Bei den nächsten 1–2 Läufen von *Regional*, *WSDC/Pro* und einem *Social-Cluster* kurz in die geänderten/neuen Events schauen:
+     * Steht `regionLabel` als reiner Stadtname (kein `· ~… km`, kein `(XX)`)?
+     * Ist `countryCode` bei **jedem** neuen Event korrekt gesetzt (insbesondere bei ausländischen Events)?
+3. **UI-Spot-Check auf beiden Brands**
+   * **`sugarpush.dance`:**
+     * Startseite / Listen / Event-Karten: nur Ortsname, **keine** `~… km`.
+     * Planer (`/planner/`): ohne `homeCity` keine Entfernung; **mit** gewählter `homeCity` dynamische Entfernung relativ zu dieser Stadt.
+     * Event-Detailseiten, Weltkarte, Pros, Pinnwand: Ortsnamen sauber ohne `· ~… km` und ohne doppeltes `(HU), HU`.
+   * **`wcs-hannover.de`:**
+     * Event-Karten: zeigen weiterhin `Stadt · ~… km` (bzw. bei gewählter `homeCity` dynamisch neu berechnet).
+     * Karte (`EventMap`): Popups zeigen weiterhin Entfernung ab Hannover.
+     * Weekend-Digest (falls verschickt): Ortslabels sauber (z. B. `Hannover (SPOKUSA)` ohne `~… km`).
+
+### Wo kann es konkret scheitern? (Risiken & Frühwarnzeichen)
+
+| Risiko | Frühwarnzeichen | Warum es passiert | Sofortmaßnahme |
+| :--- | :--- | :--- | :--- |
+| **Fehlendes/falsches `countryCode` bei Neuanlagen** | Ein neues ausländisches Event erscheint als `DE` oder auf `wcs-hannover.de` | Da `(XX)` aus `region_label` entfernt wurde, greift die `(XX)`-Notbremse in `detectEventCountryCode()` nicht mehr, wenn das Formular/Prompt `countryCode` leer oder pauschal `'DE'` liefert. | Im Admin-UI `countryCode` korrigieren + prüfen, welches Formular/Prompt es weggelassen hat. |
+| **Neues DE-Event `> 175 km` ohne Koordinaten & außerhalb `CITY_COORDS`** | Ein neues deutsches Event (z. B. kleine Stadt in Süddeutschland) landet kurz auf `wcs-hannover.de` | Ohne `regionLabel`-km-Regex fällt `isRegionalEvent()` bei `distanceKm === null` und unbekanntem Ort auf `DE` → `regional` zurück. | `geocode-d1.mjs` / Nominatim-Koordinaten ergänzen → sortiert sich beim nächsten Export sofort korrekt ein. |
+| **`~… km` erscheint auf `sugarpush.dance`-Karten** | Entfernung steht doch in `EventCard` | Browser-Cache liefert noch altes Bundle aus, oder ein Aufrufer setzt `showDistance={true}` ohne aktiven Standortkontext. | Hard-Reload prüfen; falls reproduzierbar, Aufrufer von `<EventCard>` kontrollieren. |
+| **Hannover-km in `YearTimeline` / `HeroHighlights`** | `~… km`-Anzeige wirkt auf Sugar Push zusammenhanglos | Diese beiden Komponenten lesen noch das numerische `distanceKm` (erst Teil von **Phase 3b**). | Für Phase 3b vormerken (oder vorziehen, falls es real auffällt). |
+| **Fehlgeokodierte Orte durch Nominatim** | Unplausible km-Zahl oder Pin im falschen Land (wie bei Luxemburg-Practice) | Nominatim liefert bei mehrdeutigen Venue-Namen gelegentlich falsche Treffer. | Koordinaten im Admin-UI / `geocode-d1.mjs` korrigieren. |
+
+### Go-Kriterium für Phase 3b (`distance_km`-Entkopplung)
+Wenn **5–7 Tage** lang:
+* alle 4h-Syncs ruhig laufen (keine unerwarteten `regionLabel`-Diffs),
+* mindestens 1 Regional-, 1 WSDC/Pro- und 2–3 Social-Cluster-Läufe saubere `regionLabel` + `countryCode` liefern, und
+* auf beiden Brands im UI keine Auffälligkeiten auftreten,
+
+dann kann **Phase 3b** als eigenes, entspanntes Refactoring gestartet werden.

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-24T13:18:05.017Z",
-  "count": 774,
+  "generatedAt": "2026-12-24T13:57:47.326Z",
+  "count": 777,
   "translations": {
     "at-pro-innsbruck-the-camp-apr27": {
       "beschreibung": "Three-day non-WSDC West Coast Swing weekend in the Tyrolean Alps, organized by DER TANZBOGEN (Vienna) together with Alpine Westies. Five WSDC All-Stars – Chris Piffel & Stella Noldin, Joscha Brick, as well as Attila Kobori & Rahel Greiner – teach six class levels with a selectable track focus on Training Camp (competition prep) or Social Camp (musicality, creativity & styling), accompanied by three socials and two shows.\n\nThe venue is the Great Hall at Kulturhaus VIER UND EINZIG (Hallerstraße 41), directly accessible from Innsbruck Main Station via bus lines 502/504 to \"Ferdinand-Weyrer-Straße / VIER UND EINZIG\". Nearby hotels recommended by the organizers include Hotel Dollinger, Austria Trend Hotel Congress, Basic Hotel Innsbruck, and ibis Innsbruck at the main station.",
@@ -137,6 +137,11 @@
     },
     "bg-social-sofia-wcs-sofia-social": {
       "beschreibung": "Bi-weekly open West Coast Swing social hosted by the WCS Sofia community late into the night at the central Abayomi Dance Studio. The open Friday Practice runs directly beforehand starting at 9:00 PM for warm-up. The studio is located right on Aleksandar Stamboliyski Blvd in central Sofia with excellent metro and tram connections."
+    },
+    "ca-pro-london-westie-bootcamp-jul27": {
+      "beschreibung": "Westie Bootcamp Canada is a 5-day, high-intensity training camp featuring over seven hours of instruction and supervised practices per day—deliberately non-competitive to maximize learning. The 2027 pro roster features five top-tier instructors: Matt Auclair, Bryn Anderson, PJ Turner, KP Rutland, and Derek Leyva. All 90 participants (role-balanced) begin with a half-day assessment and are split into leveled small groups.\n\nThe 2027 edition will be held at the Polish Hall in London, Ontario, approximately a two-hour drive southwest of Toronto and conveniently accessible via London International Airport (YXU). The standard 90 spots for 2027 are already sold out; waitlist requests and transfers (same dance role only) are handled directly by organizer Joanna Swanson. For price reference, the previous year's event was 575 CAD (465 USD); a price adjustment was announced for 2027.",
+      "highlight": "5-day intensive bootcamp (7+ hrs training daily, max. 90 dancers) with individual skill assessment – already sold out for 2027.",
+      "preis": "Approx. 575 CAD / 465 USD (2026 reference; 2027 sold out)"
     },
     "ch-pro-zuerich-joshua-rachel-apr27": {
       "beschreibung": "Two-day pro workshop weekend hosted by West Coast Swing Zürich featuring All-Star instructors Joshua & Rachel. Both combine precise technique, mindful connection, and strong musicality; in 2024 they reached the Rising Star finals at the US Open, and in 2025 Joshua also competed in the US Open Classic finals. Workshops run Saturday and Sunday (Sat 13:30 – Sun 18:30), with parties on Friday and Saturday evening (Saturday party included in the pass).\n\nThe venue is Rhythmia studio at Badenerstrasse 551 in Zürich-Altstetten with great public transit access (Tram 2 from Zürich HB/Paradeplatz or walking distance from Altstetten train station). For out-of-town guests, numerous hotels are located around Altstetten and Zürich West (e.g., H+ Hotel Zürich, Crowne Plaza, or nearby Ibis hotels) offering quick transit to the venue.",
@@ -3245,6 +3250,16 @@
     "si-social-ljubljana-vybes-practice": {
       "beschreibung": "Weekly open West Coast Swing group practice on Thursday afternoons at VYBES Studio in Ljubljana for all levels. Ideal for refining technique, musicality, and social dancing routine; flexible drop-in or 3-month package available. Current dates are regularly updated in the wcs.si community calendar.",
       "preis": "€8 (or €60 / 3 months)"
+    },
+    "us-pro-miami-champions-at-sea-mar27": {
+      "beschreibung": "For its 11th edition, WCS Champions at Sea combines a 5-day Caribbean vacation aboard Royal Caribbean's Freedom of the Seas with intensive West Coast Swing workshops (8–12 hours), evening socials, and pro showcases. The Champion lineup is exceptionally strong featuring Jordan Frisbee & Tatiana Mollmann, Thibault & Nicole Ramirez, and Maxime & Torri Zzaoui, with Hall of Fame DJ Louis St. George (\"Wild Man Louie\") providing the music.\n\nPort of departure and return is PortMiami in Florida, with ports of call in Nassau (Bahamas) and Puerto Plata (Dominican Republic). Because the private group rooms are capped at 150 participants and over 110 spots have already been claimed, early booking is recommended—bookings must be made exclusively through travel agent Laurie Salit (lsalit@expediacruises.com), as direct cruise line bookings do not include access to the workshops and parties. Cabin rates start at 948 USD per person based on double occupancy, including port taxes.",
+      "highlight": "11th anniversary edition 5-day WCS cruise out of Miami featuring 3 Champion couples and exclusive private ballrooms (capped at 150 attendees).",
+      "preis": "From 948 USD per person (double occupancy, incl. port taxes)"
+    },
+    "za-pro-pilanesberg-safari-swing-sep27": {
+      "beschreibung": "Safari Swing pairs six days of world-class, non-competitive West Coast Swing with daily safari game drives in South Africa's malaria-free Pilanesberg National Park. The 2027 instructor lineup features two world-class couples: Jordan Frisbee & Tatiana Mollmann (11-time US Open Classic Champions) and Sean & Alyssa McKeever (2025 US Open Classic Champions). Capped at just 54 guests, most workshops are taught in intimate groups of fewer than twelve couples.\n\nThe itinerary begins with an opening night including a champagne reception and social at the 5-star Sandton Sun Hotel in Johannesburg (with airport transfer included), followed by coach transport to the exclusively reserved Shepherd's Tree Game Lodge in the Pilanesberg reserve for four nights. The package price (Early Bird from 2,700 GBP, regular 3,300 GBP per person based on double occupancy) includes accommodations, full board, daily game drives, and all dance activities. Upon booking confirmation, a 20% deposit is required, with optional installment plans available through July 2027.",
+      "highlight": "Exclusive 6-day luxury WCS retreat capped at 54 dancers, featuring daily Big Five safaris and two US Open Classic Champion couples.",
+      "preis": "From 2,700 GBP Early Bird / 3,300 GBP regular per person (double room)"
     }
   }
 }

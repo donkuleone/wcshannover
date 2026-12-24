@@ -147,7 +147,7 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
           role: row.role,
           level: row.level,
           price: row.price,
-          note: row.note,
+          note: '',
           displayName: row.display_name,
           createdAt: row.created_at,
           eventEndDate: row.event_end_date,
@@ -218,7 +218,7 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
         role: row.role,
         level: row.level,
         price: row.price,
-        note: row.note,
+        note: '',
         displayName: row.display_name,
         createdAt: row.created_at,
       }));

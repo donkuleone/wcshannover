@@ -13,7 +13,10 @@ import {
   hashBoardToken,
   isBoardPostExpired,
   isValidBoardToken,
+  parseAndFormatBoardPrice,
+  parseStoredBoardPrice,
   validateBoardMessage,
+  validateEditBoardPost,
   validateNewBoardPost,
 } from './board.ts';
 
@@ -32,7 +35,7 @@ describe('board helpers', () => {
     expect(h1).toMatch(/^[0-9a-f]{64}$/);
   });
 
-  it('validates ticket & pairup posts strictly', () => {
+  it('validates ticket & pairup posts strictly without free-text notes', () => {
     const okTicket = validateNewBoardPost({
       eventId: 'evt-1',
       eventTitle: 'Nordic Swing Classic',
@@ -42,8 +45,9 @@ describe('board helpers', () => {
       direction: 'offer',
       ticketKind: 'couple_part',
       role: 'leader',
-      price: '145 €',
-      note: 'Name transfer possible until Jan 10',
+      priceAmount: '145',
+      currency: 'EUR',
+      note: 'Should be ignored completely',
       displayName: 'Max',
       email: 'Max@Example.org',
       locale: 'en',
@@ -52,6 +56,43 @@ describe('board helpers', () => {
     if (okTicket.ok) {
       expect(okTicket.data.emailNormalized).toBe('max@example.org');
       expect(okTicket.data.ticketKind).toBe('couple_part');
+      expect(okTicket.data.price).toBe('145 €');
+      expect(okTicket.data.note).toBe('');
+    }
+
+    const zeroPrice = parseAndFormatBoardPrice('0', 'EUR', 'de');
+    expect(zeroPrice).toEqual({ ok: true, price: '0 €', currency: 'EUR' });
+
+    const decimalPrice = parseAndFormatBoardPrice('145,50', 'CHF', 'de');
+    expect(decimalPrice).toEqual({ ok: true, price: '145.50 CHF', currency: 'CHF' });
+
+    const textInPrice = parseAndFormatBoardPrice('145 EUR call me 01701234', 'EUR', 'de');
+    expect(textInPrice.ok).toBe(false);
+
+    const negativePrice = parseAndFormatBoardPrice('-10', 'EUR', 'en');
+    expect(negativePrice.ok).toBe(false);
+
+    const badCurrency = parseAndFormatBoardPrice('100', 'XYZ', 'en');
+    expect(badCurrency.ok).toBe(false);
+
+    expect(parseStoredBoardPrice('145 €')).toEqual({ amount: '145', currency: 'EUR' });
+    expect(parseStoredBoardPrice('145.50 CHF')).toEqual({ amount: '145.50', currency: 'CHF' });
+    expect(parseStoredBoardPrice('0 £')).toEqual({ amount: '0', currency: 'GBP' });
+
+    const okEdit = validateEditBoardPost({
+      boardType: 'ticket',
+      direction: 'seek',
+      ticketKind: 'party',
+      role: 'follower',
+      priceAmount: '0',
+      currency: 'GBP',
+      displayName: 'Max',
+      locale: 'en',
+    });
+    expect(okEdit.ok).toBe(true);
+    if (okEdit.ok) {
+      expect(okEdit.data.price).toBe('0 £');
+      expect(okEdit.data.ticketKind).toBe('party');
     }
 
     const badEmail = validateNewBoardPost({
@@ -121,7 +162,7 @@ describe('board helpers', () => {
     ).toBe('Suche Leader');
   });
 
-  it('checks expiry and builds hash-fragment action URLs & emails', () => {
+  it('checks expiry and builds hash-fragment action URLs & emails with only edit and delete links', () => {
     expect(isBoardPostExpired('2026-12-20', '2026-12-22')).toBe(true);
     expect(isBoardPostExpired('2026-12-22', '2026-12-22')).toBe(false);
     expect(isBoardPostExpired('', '2026-12-22')).toBe(false);
@@ -153,25 +194,23 @@ describe('board helpers', () => {
     expect(msgMail.text).toContain('Dein Pinnwand-Eintrag ist live');
 
     const manageLinks = buildBoardManageLinks('https://sugarpush.dance', '/events/test/', 'mtok123');
-    expect(manageLinks.doneUrl).toBe('https://sugarpush.dance/events/test/#board-manage=mtok123&do=done');
-    expect(manageLinks.pauseUrl).toBe('https://sugarpush.dance/events/test/#board-manage=mtok123&do=pause');
-    expect(manageLinks.removeUrl).toBe('https://sugarpush.dance/events/test/#board-manage=mtok123&do=remove');
+    expect(manageLinks.editUrl).toBe('https://sugarpush.dance/events/test/#board-manage=mtok123&do=edit');
+    expect(manageLinks.deleteUrl).toBe('https://sugarpush.dance/events/test/#board-manage=mtok123&do=delete');
+    expect(manageLinks.manageUrl).toBe(manageLinks.editUrl);
 
     const manageMail = buildBoardManageEmail({
       locale: 'en',
       displayName: 'Max',
       eventTitle: 'Test Fest',
       badgeLabel: 'Couple pass · Leader',
-      manageUrl: 'https://sugarpush.dance/events/test/#board-manage=mtok123',
+      manageUrl: manageLinks.editUrl,
       manageLinks,
     });
-    expect(manageMail.text).toContain(manageLinks.doneUrl);
-    expect(manageMail.text).toContain(manageLinks.pauseUrl);
-    expect(manageMail.text).toContain(manageLinks.manageUrl);
-    expect(manageMail.text.indexOf(manageLinks.manageUrl)).toBeLessThan(
-      manageMail.text.indexOf(manageLinks.doneUrl),
-    );
-    expect(manageMail.text).toContain(manageLinks.removeUrl);
+    expect(manageMail.text).toContain(manageLinks.editUrl);
+    expect(manageMail.text).toContain(manageLinks.deleteUrl);
+    expect(manageMail.text).not.toContain('do=pause');
+    expect(manageMail.text).not.toContain('do=done');
+    expect(manageMail.text).not.toContain('do=remove');
 
     const msgMailWithLinks = buildBoardMessageEmail({
       locale: 'en',
@@ -184,18 +223,13 @@ describe('board helpers', () => {
       isTicket: true,
       manageLinks,
     });
-    expect(msgMailWithLinks.text).toContain(manageLinks.manageUrl);
-    expect(msgMailWithLinks.text.indexOf(manageLinks.manageUrl)).toBeLessThan(
-      msgMailWithLinks.text.indexOf(manageLinks.doneUrl),
-    );
-    expect(msgMailWithLinks.text).toContain(manageLinks.doneUrl);
-    expect(msgMailWithLinks.text).toContain(manageLinks.pauseUrl);
-    expect(msgMailWithLinks.text).toContain(manageLinks.removeUrl);
+    expect(msgMailWithLinks.text).toContain(manageLinks.editUrl);
+    expect(msgMailWithLinks.text).toContain(manageLinks.deleteUrl);
     expect(confirmMail.html).toContain('Confirm &amp; publish post');
-    expect(manageMail.html).toContain('Manage post');
-    expect(manageMail.html).toContain('Mark as taken / done');
-    expect(msgMailWithLinks.html).toContain('Manage post');
-    expect(msgMailWithLinks.html).toContain('href="https://sugarpush.dance/events/test/#board-manage=mtok123&amp;do=done"');
+    expect(manageMail.html).toContain('Edit post');
+    expect(manageMail.html).toContain('Delete permanently');
+    expect(msgMailWithLinks.html).toContain('Edit post');
+    expect(msgMailWithLinks.html).toContain('href="https://sugarpush.dance/events/test/#board-manage=mtok123&amp;do=delete"');
   });
 
   it('escapes user content in HTML board message emails', () => {

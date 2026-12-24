@@ -1,10 +1,10 @@
 /**
  * POST /api/board-action
- * - { action: 'confirm', token, eventTitle?, eventSlugPath? } → Aktiviert Eintrag & mailt Verwaltungslinks
- * - { action: 'done', token }                                → Markiert Eintrag als vergeben / erledigt
- * - { action: 'pause', token }                               → Pausiert Eintrag (keine Anfragen, reaktivierbar)
- * - { action: 'resume', token }                              → Reaktiviert pausierten Eintrag
- * - { action: 'remove', token }                              → Entfernt Eintrag
+ * - { action: 'confirm', token, eventTitle?, eventSlugPath? } → Aktiviert Eintrag & mailt Bearbeiten-/Löschen-Links
+ * - { action: 'get', token }                                 → Lädt bearbeitbare Felder für das Bearbeiten-Formular (ohne E-Mail)
+ * - { action: 'edit', token, ... }                           → Aktualisiert strukturierte Felder per Magic-Link
+ * - { action: 'delete', token }                              → Löscht den Eintrag endgültig aus D1 (Hard Delete)
+ * - { action: 'done' | 'pause' | 'resume' | 'remove', token } → Legacy-Status-Aktionen (falls alte Links geklickt werden)
  * - { action: 'message', postId, senderName, senderEmail, message, eventTitle?, eventSlugPath?, locale? } → E-Mail-Relay
  * - { action: 'report', postId, reason?, eventTitle?, locale? } → Melden (Admin-Info-Mail)
  */
@@ -21,7 +21,9 @@ import {
   hashBoardToken,
   isValidBoardToken,
   normalizeBoardLocale,
+  parseStoredBoardPrice,
   validateBoardMessage,
+  validateEditBoardPost,
 } from '../../src/lib/board.ts';
 import { getCorsHeaders } from '../../src/lib/d1.ts';
 import { DEFAULT_NOTIFY_FROM, sendResendEmail } from '../../src/lib/d1Notify.ts';
@@ -150,8 +152,8 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
       );
 
       if (resendKey) {
-        const manageUrl = buildBoardActionUrl(SUGAR_PUSH_BASE_URL, eventSlugPath, 'manage', manageToken);
         const manageLinks = buildBoardManageLinks(SUGAR_PUSH_BASE_URL, eventSlugPath, manageToken);
+        const manageUrl = manageLinks.editUrl || buildBoardActionUrl(SUGAR_PUSH_BASE_URL, eventSlugPath, 'manage', manageToken, 'edit');
         const mail = buildBoardManageEmail({
           locale,
           displayName: row.display_name,
@@ -171,6 +173,120 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
       }
 
       return jsonResponse({ ok: true, id: row.id, status: 'active' }, 200, corsHeaders, 'no-store');
+    }
+
+    if (action === 'get') {
+      const token = String(body.token || '').trim();
+      if (!isValidBoardToken(token)) {
+        return jsonResponse({ ok: false, error: 'Invalid management token.' }, 400, corsHeaders, 'no-store');
+      }
+      const tokenHash = await hashBoardToken(token);
+      const row = await db
+        .prepare(
+          `SELECT id, event_id, board_type, direction, ticket_kind, role, level, price, display_name, locale, status
+           FROM board_posts WHERE manage_token_hash = ? LIMIT 1;`,
+        )
+        .bind(tokenHash)
+        .first<{
+          id: string;
+          event_id: string;
+          board_type: 'ticket' | 'pairup';
+          direction: 'offer' | 'seek';
+          ticket_kind: '' | 'single' | 'couple_part' | 'party';
+          role: '' | 'leader' | 'follower' | 'any';
+          level: string;
+          price: string;
+          display_name: string;
+          locale: 'de' | 'en';
+          status: string;
+        }>();
+
+      if (!row || row.status === 'removed') {
+        return jsonResponse({ ok: false, error: 'Post not found.' }, 404, corsHeaders, 'no-store');
+      }
+      const parsedPrice = parseStoredBoardPrice(row.price);
+      return jsonResponse(
+        {
+          ok: true,
+          post: {
+            id: row.id,
+            eventId: row.event_id,
+            boardType: row.board_type,
+            direction: row.direction,
+            ticketKind: row.ticket_kind,
+            role: row.role,
+            level: row.level,
+            price: row.price,
+            priceAmount: parsedPrice.amount,
+            currency: parsedPrice.currency,
+            displayName: row.display_name,
+            locale: row.locale,
+            status: row.status,
+          },
+        },
+        200,
+        corsHeaders,
+        'no-store',
+      );
+    }
+
+    if (action === 'edit') {
+      const token = String(body.token || '').trim();
+      if (!isValidBoardToken(token)) {
+        return jsonResponse({ ok: false, error: 'Invalid management token.' }, 400, corsHeaders, 'no-store');
+      }
+      const parsed = validateEditBoardPost(body);
+      if (!parsed.ok) {
+        return jsonResponse({ ok: false, error: parsed.error }, 400, corsHeaders, 'no-store');
+      }
+      const data = parsed.data;
+      const tokenHash = await hashBoardToken(token);
+      const res = await db
+        .prepare(
+          `UPDATE board_posts
+           SET board_type = ?,
+               direction = ?,
+               ticket_kind = ?,
+               role = ?,
+               level = ?,
+               price = ?,
+               note = '',
+               display_name = ?,
+               updated_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now')
+           WHERE manage_token_hash = ? AND status IN ('active', 'paused', 'pending');`,
+        )
+        .bind(
+          data.boardType,
+          data.direction,
+          data.ticketKind,
+          data.role,
+          data.level,
+          data.price,
+          data.displayName,
+          tokenHash,
+        )
+        .run();
+
+      if (!res.meta?.changes) {
+        return jsonResponse({ ok: false, error: 'Post not found or cannot be edited.' }, 404, corsHeaders, 'no-store');
+      }
+      return jsonResponse({ ok: true, updated: true, price: data.price }, 200, corsHeaders, 'no-store');
+    }
+
+    if (action === 'delete') {
+      const token = String(body.token || '').trim();
+      if (!isValidBoardToken(token)) {
+        return jsonResponse({ ok: false, error: 'Invalid management token.' }, 400, corsHeaders, 'no-store');
+      }
+      const tokenHash = await hashBoardToken(token);
+      const res = await db
+        .prepare('DELETE FROM board_posts WHERE manage_token_hash = ?;')
+        .bind(tokenHash)
+        .run();
+      if (!res.meta?.changes) {
+        return jsonResponse({ ok: false, error: 'Post not found or already deleted.' }, 404, corsHeaders, 'no-store');
+      }
+      return jsonResponse({ ok: true, deleted: true }, 200, corsHeaders, 'no-store');
     }
 
     if (action === 'done' || action === 'remove' || action === 'pause' || action === 'resume') {

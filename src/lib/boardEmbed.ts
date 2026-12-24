@@ -8,7 +8,7 @@
  * - Auf `wcs-hannover.de`: KEINE eigene Pinnwand-UI — kompakte, immer sichtbare Brücke
  *   + Ghost-Pill oben mit Link zur Pinnwand auf `sugarpush.dance` (Option 1 + 2).
  */
-import { BOARD_ROLE_OPTIONS, BOARD_TICKET_KIND_OPTIONS, WSDC_LEVELS } from './board.ts';
+import { BOARD_CURRENCY_OPTIONS, BOARD_ROLE_OPTIONS, BOARD_TICKET_KIND_OPTIONS, WSDC_LEVELS } from './board.ts';
 import { PIN_ICON_CSS, PIN_ICON_SVG } from './brandIcons.ts';
 import type { Locale } from './i18n.ts';
 
@@ -567,13 +567,19 @@ export function renderBoardSectionHtml(params: {
           </select>
         </div>
         <div class="board-field board-span-2" id="bf-price-wrap">
-          <label for="bf-price">${isEn ? 'Price (optional, max. face value)' : 'Preis (optional, max. Originalpreis)'}</label>
-          <input id="bf-price" name="price" type="text" maxlength="36" placeholder="${isEn ? 'e.g. 145 €' : 'z. B. 145 €'}" />
+          <div class="board-grid-2">
+            <div class="board-field">
+              <label for="bf-price">${isEn ? 'Price (optional, max. face value)' : 'Preis (optional, max. Originalpreis)'}</label>
+              <input id="bf-price" name="priceAmount" type="number" min="0" max="99999" step="0.01" inputmode="decimal" placeholder="${isEn ? 'e.g. 145 or 0' : 'z. B. 145 oder 0'}" />
+            </div>
+            <div class="board-field">
+              <label for="bf-currency">${isEn ? 'Currency' : 'Währung'}</label>
+              <select id="bf-currency" name="currency">
+                ${BOARD_CURRENCY_OPTIONS.map((c) => `<option value="${c}"${c === 'EUR' ? ' selected' : ''}>${c}</option>`).join('')}
+              </select>
+            </div>
+          </div>
         </div>
-      </div>
-      <div class="board-field">
-        <label for="bf-note">${isEn ? 'Short note (optional)' : 'Kurze Notiz (optional)'}</label>
-        <textarea id="bf-note" name="note" rows="2" maxlength="360" placeholder="${isEn ? 'e.g. Full pass incl. parties, name transfer via the organizer.' : 'z. B. Fullpass inkl. Party, Umschreibung über den Veranstalter.'}"></textarea>
       </div>
       <div class="board-grid-2">
         <div class="board-field">
@@ -862,7 +868,6 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
           '<div class="board-entry-body">' +
           '<span class="' + badgeCls + '">' + escHtml(badgeLabel(p)) + '</span>' +
           '<div class="board-entry-meta">' + metaParts.join(' · ') + '</div>' +
-          (p.note ? '<p class="board-entry-note">' + escHtml(p.note) + '</p>' : '') +
           '</div>' +
           '<div class="board-entry-actions">' +
           '<button type="button" class="btn" data-bmsg-idx="' + i + '">' + (isEn ? 'Message' : 'Nachricht') + '</button>' +
@@ -1051,70 +1056,177 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
       var manageMatch = hash.match(/board-manage=([^&]+)/);
       if (manageMatch) {
         var mtok = decodeURIComponent(manageMatch[1]);
-        var doMatch = hash.match(/[?&]do=(done|pause|resume|remove)\b/);
-        var preselect = doMatch ? doMatch[1] : '';
+        var doMatch = hash.match(/[?&]do=(edit|delete|done|pause|resume|remove)\b/);
+        var preselect = doMatch ? doMatch[1] : 'edit';
         root.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        var btnCls = function (act, isPrimary) {
-          if (preselect === act) return 'btn btn-primary';
-          if (!preselect && isPrimary) return 'btn btn-primary';
-          return 'btn';
-        };
-        var hintHtml = '';
-        if (preselect === 'done') {
-          hintHtml = '<p class="board-muted">' + (isEn ? 'Confirm below to mark this post as taken / done.' : 'Bestätige unten, um diesen Eintrag als vergeben / erledigt zu markieren.') + '</p>';
-        } else if (preselect === 'pause') {
-          hintHtml = '<p class="board-muted">' + (isEn ? 'Confirm below to pause this post (no new inquiries until you resume).' : 'Bestätige unten, um diesen Eintrag zu pausieren (keine neuen Anfragen, später wieder aktivierbar).') + '</p>';
-        } else if (preselect === 'resume') {
-          hintHtml = '<p class="board-muted">' + (isEn ? 'Confirm below to resume this post publicly.' : 'Bestätige unten, um diesen Eintrag wieder öffentlich anzuzeigen.') + '</p>';
-        } else if (preselect === 'remove') {
-          hintHtml = '<p class="board-muted">' + (isEn ? 'Confirm below to remove this post.' : 'Bestätige unten, um diesen Eintrag zu entfernen.') + '</p>';
-        }
-        setBanner(
-          '<strong>' + (isEn ? 'Manage your board post' : 'Deinen Pinnwand-Eintrag verwalten') + '</strong>' +
-          hintHtml +
-          '<div class="board-manage-actions">' +
-          '<button type="button" class="' + btnCls('done', true) + '" id="bm-mark-done">' + (isEn ? 'Mark as taken / done' : 'Als vergeben / erledigt markieren') + '</button>' +
-          '<button type="button" class="' + btnCls('pause', false) + '" id="bm-mark-pause">' + (isEn ? 'Pause' : 'Pausieren') + '</button>' +
-          '<button type="button" class="' + btnCls('resume', false) + '" id="bm-mark-resume">' + (isEn ? 'Resume' : 'Wieder aktivieren') + '</button>' +
-          '<button type="button" class="' + btnCls('remove', false) + '" id="bm-mark-remove">' + (isEn ? 'Remove post' : 'Eintrag entfernen') + '</button>' +
-          '</div>',
-          false
-        );
-        var actButtons = [
-          ['done', 'bm-mark-done'],
-          ['pause', 'bm-mark-pause'],
-          ['resume', 'bm-mark-resume'],
-          ['remove', 'bm-mark-remove']
-        ];
-        actButtons.forEach(function (pair) {
-          var act = pair[0];
-          var b = document.getElementById(pair[1]);
-          if (!b) return;
-          b.addEventListener('click', function () {
-            b.disabled = true;
+
+        var renderDeleteConfirm = function () {
+          setBanner(
+            '<strong>' + (isEn ? 'Delete board post permanently' : 'Pinnwand-Eintrag endgültig löschen') + '</strong>' +
+            '<p class="board-muted">' + (isEn
+              ? 'This removes your post and your email address permanently from the database. This cannot be undone.'
+              : 'Dadurch werden dein Eintrag und deine E-Mail-Adresse endgültig aus der Datenbank gelöscht. Dies kann nicht rückgängig gemacht werden.') + '</p>' +
+            '<div class="board-manage-actions">' +
+            '<button type="button" class="btn btn-primary" id="bm-confirm-delete">' + (isEn ? 'Delete permanently' : 'Endgültig löschen') + '</button>' +
+            '<button type="button" class="btn" id="bm-back-edit">' + (isEn ? 'Back to edit' : 'Zurück zum Bearbeiten') + '</button>' +
+            '</div>',
+            false
+          );
+          var backBtn = document.getElementById('bm-back-edit');
+          if (backBtn) backBtn.addEventListener('click', loadAndRenderEdit);
+          var delBtn = document.getElementById('bm-confirm-delete');
+          if (delBtn) delBtn.addEventListener('click', function () {
+            delBtn.disabled = true;
             fetch('/api/board-action', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ action: act, token: mtok })
+              body: JSON.stringify({ action: 'delete', token: mtok })
             }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
               .then(function (res) {
-                b.disabled = false;
+                delBtn.disabled = false;
                 if (res.ok && res.d && res.d.ok) {
-                  var msg = isEn ? 'Updated! Your post is no longer shown publicly.' : 'Aktualisiert! Dein Eintrag wird nicht mehr öffentlich angezeigt.';
-                  if (act === 'pause') {
-                    msg = isEn ? 'Paused! Your post is hidden until you resume it.' : 'Pausiert! Dein Eintrag ist ausgeblendet, bis du ihn wieder aktivierst.';
-                  } else if (act === 'resume') {
-                    msg = isEn ? 'Resumed! Your post is live again.' : 'Wieder aktiviert! Dein Eintrag ist wieder öffentlich sichtbar.';
-                  }
-                  setBanner(msg, false);
+                  setBanner(isEn ? 'Deleted permanently. Your post and email have been removed.' : 'Endgültig gelöscht. Dein Eintrag und deine E-Mail-Adresse wurden entfernt.', false);
                   if (history.replaceState) history.replaceState(null, '', window.location.pathname + '#board');
                   loadPosts();
                 } else {
-                  setBanner(escHtml((res.d && res.d.error) || 'Update failed.'), true);
+                  setBanner(escHtml((res.d && res.d.error) || (isEn ? 'Delete failed.' : 'Löschen fehlgeschlagen.')), true);
                 }
-              }).catch(function () { b.disabled = false; });
+              }).catch(function () {
+                delBtn.disabled = false;
+                setBanner(isEn ? 'Network error while deleting.' : 'Netzwerkfehler beim Löschen.', true);
+              });
           });
-        });
+        };
+
+        var renderEditForm = function (post) {
+          var currOpts = ${JSON.stringify(BOARD_CURRENCY_OPTIONS)}.map(function (c) {
+            return '<option value="' + c + '"' + ((post.currency || 'EUR') === c ? ' selected' : '') + '>' + c + '</option>';
+          }).join('');
+          var levelOpts = '<option value="">' + (isEn ? 'Not specified' : 'Keine Angabe') + '</option>' +
+            ${JSON.stringify(WSDC_LEVELS)}.map(function (l) {
+              return '<option value="' + escHtml(l) + '"' + (post.level === l ? ' selected' : '') + '>' + escHtml(l) + '</option>';
+            }).join('');
+          var isTicket = post.boardType === 'ticket';
+          setBanner(
+            '<strong>' + (isEn ? 'Edit your board post' : 'Deinen Pinnwand-Eintrag bearbeiten') + '</strong>' +
+            '<form id="bm-edit-form" style="margin-top:0.65rem">' +
+            '<div class="board-grid-2">' +
+            '<div class="board-field"><label for="bme-type">' + (isEn ? 'Category' : 'Kategorie') + '</label>' +
+            '<select id="bme-type" name="boardType">' +
+            '<option value="ticket"' + (isTicket ? ' selected' : '') + '>Ticket</option>' +
+            '<option value="pairup"' + (!isTicket ? ' selected' : '') + '>' + (isEn ? 'Partner' : 'Partner:in') + '</option>' +
+            '</select></div>' +
+            '<div class="board-field"><label for="bme-dir">' + (isEn ? 'Offer / Request' : 'Angebot / Gesuch') + '</label>' +
+            '<select id="bme-dir" name="direction">' +
+            '<option value="offer"' + (post.direction === 'offer' ? ' selected' : '') + '>' + (isEn ? 'Offer' : 'Biete an') + '</option>' +
+            '<option value="seek"' + (post.direction === 'seek' ? ' selected' : '') + '>' + (isEn ? 'Request' : 'Suche') + '</option>' +
+            '</select></div>' +
+            '<div class="board-field" id="bme-tk-wrap"' + (!isTicket ? ' hidden' : '') + '><label for="bme-tk">' + (isEn ? 'Ticket type' : 'Ticket-Art') + '</label>' +
+            '<select id="bme-tk" name="ticketKind">' +
+            '<option value="couple_part"' + (post.ticketKind === 'couple_part' ? ' selected' : '') + '>' + (isEn ? 'Couple pass (1 spot free)' : 'Couple-Ticket (1 Teil frei)') + '</option>' +
+            '<option value="single"' + (post.ticketKind === 'single' ? ' selected' : '') + '>' + (isEn ? 'Single / Full Pass' : 'Einzelticket / Full Pass') + '</option>' +
+            '<option value="party"' + (post.ticketKind === 'party' ? ' selected' : '') + '>Party Pass</option>' +
+            '</select></div>' +
+            '<div class="board-field"><label for="bme-role">' + (isEn ? 'Role' : 'Rolle') + '</label>' +
+            '<select id="bme-role" name="role">' +
+            '<option value="leader"' + (post.role === 'leader' ? ' selected' : '') + '>Leader</option>' +
+            '<option value="follower"' + (post.role === 'follower' ? ' selected' : '') + '>Follower</option>' +
+            '<option value="any"' + (post.role === 'any' ? ' selected' : '') + '>' + (isEn ? 'Any / Switch' : 'Egal / Switch') + '</option>' +
+            '</select></div>' +
+            '<div class="board-field" id="bme-lvl-wrap"' + (isTicket ? ' hidden' : '') + '><label for="bme-lvl">' + (isEn ? 'WSDC level (optional)' : 'WSDC-Level (optional)') + '</label>' +
+            '<select id="bme-lvl" name="level">' + levelOpts + '</select></div>' +
+            '<div class="board-field board-span-2" id="bme-price-wrap"' + (!isTicket ? ' hidden' : '') + '>' +
+            '<div class="board-grid-2">' +
+            '<div class="board-field"><label for="bme-price">' + (isEn ? 'Price (optional)' : 'Preis (optional)') + '</label>' +
+            '<input id="bme-price" name="priceAmount" type="number" min="0" max="99999" step="0.01" inputmode="decimal" value="' + escHtml(post.priceAmount || '') + '" placeholder="' + (isEn ? 'e.g. 145 or 0' : 'z. B. 145 oder 0') + '" /></div>' +
+            '<div class="board-field"><label for="bme-curr">' + (isEn ? 'Currency' : 'Währung') + '</label>' +
+            '<select id="bme-curr" name="currency">' + currOpts + '</select></div>' +
+            '</div></div>' +
+            '<div class="board-field board-span-2"><label for="bme-name">' + (isEn ? 'First name / alias *' : 'Vorname / Anzeigename *') + '</label>' +
+            '<input id="bme-name" name="displayName" type="text" required minlength="2" maxlength="48" value="' + escHtml(post.displayName || '') + '" /></div>' +
+            '</div>' +
+            '<div id="bme-fb" hidden style="margin-top:0.4rem"></div>' +
+            '<div class="board-manage-actions">' +
+            '<button type="submit" class="btn btn-primary" id="bm-save-edit">' + (isEn ? 'Save changes' : 'Änderungen speichern') + '</button>' +
+            '<button type="button" class="btn" id="bm-open-delete">' + (isEn ? 'Delete permanently' : 'Endgültig löschen') + '</button>' +
+            '</div></form>',
+            false
+          );
+          var ef = document.getElementById('bm-edit-form');
+          var typeSel = document.getElementById('bme-type');
+          if (typeSel) typeSel.addEventListener('change', function () {
+            var nowTicket = typeSel.value === 'ticket';
+            document.getElementById('bme-tk-wrap').hidden = !nowTicket;
+            document.getElementById('bme-price-wrap').hidden = !nowTicket;
+            document.getElementById('bme-lvl-wrap').hidden = nowTicket;
+          });
+          var delOpenBtn = document.getElementById('bm-open-delete');
+          if (delOpenBtn) delOpenBtn.addEventListener('click', renderDeleteConfirm);
+          if (ef) ef.addEventListener('submit', function (ev) {
+            ev.preventDefault();
+            var saveBtn = document.getElementById('bm-save-edit');
+            var fbEl = document.getElementById('bme-fb');
+            saveBtn.disabled = true;
+            var curType = ef.boardType.value;
+            fetch('/api/board-action', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                action: 'edit',
+                token: mtok,
+                boardType: curType,
+                direction: ef.direction.value,
+                ticketKind: curType === 'ticket' ? ef.ticketKind.value : '',
+                role: ef.role.value,
+                level: curType === 'pairup' ? ef.level.value : '',
+                priceAmount: curType === 'ticket' ? ef.priceAmount.value : '',
+                currency: curType === 'ticket' ? ef.currency.value : 'EUR',
+                displayName: ef.displayName.value,
+                locale: locale
+              })
+            }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+              .then(function (res) {
+                saveBtn.disabled = false;
+                if (res.ok && res.d && res.d.ok) {
+                  setBanner(isEn ? 'Changes saved! Your post has been updated.' : 'Änderungen gespeichert! Dein Eintrag wurde aktualisiert.', false);
+                  loadPosts();
+                } else {
+                  fbEl.hidden = false;
+                  fbEl.className = 'board-error';
+                  fbEl.textContent = (res.d && res.d.error) || (isEn ? 'Could not save changes.' : 'Änderungen konnten nicht gespeichert werden.');
+                }
+              }).catch(function () {
+                saveBtn.disabled = false;
+                fbEl.hidden = false;
+                fbEl.className = 'board-error';
+                fbEl.textContent = isEn ? 'Network error. Please try again.' : 'Netzwerkfehler. Bitte versuche es erneut.';
+              });
+          });
+        };
+
+        var loadAndRenderEdit = function () {
+          setBanner(isEn ? 'Loading your post…' : 'Dein Eintrag wird geladen…', false);
+          fetch('/api/board-action', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'get', token: mtok })
+          }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+            .then(function (res) {
+              if (res.ok && res.d && res.d.ok && res.d.post) {
+                renderEditForm(res.d.post);
+              } else {
+                setBanner(escHtml((res.d && res.d.error) || (isEn ? 'Post not found.' : 'Eintrag nicht gefunden.')), true);
+              }
+            }).catch(function () {
+              setBanner(isEn ? 'Network error while loading your post.' : 'Netzwerkfehler beim Laden des Eintrags.', true);
+            });
+        };
+
+        if (preselect === 'delete' || preselect === 'remove') {
+          renderDeleteConfirm();
+        } else {
+          loadAndRenderEdit();
+        }
       }
     }
 
@@ -1202,6 +1314,15 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
       e.preventDefault();
       var fb = document.getElementById('bf-feedback');
       var submitBtn = document.getElementById('bf-submit');
+      var rawPrice = activeType === 'ticket' ? String(compForm.priceAmount.value || '').trim() : '';
+      if (rawPrice && !/^\d+(?:[.,]\d{1,2})?$/.test(rawPrice)) {
+        fb.hidden = false;
+        fb.className = 'board-error';
+        fb.textContent = isEn
+          ? 'Please enter the price as a number (e.g. 0, 120 or 145.50).'
+          : 'Bitte gib den Preis als Zahl ein (z. B. 0, 120 oder 145,50).';
+        return;
+      }
       submitBtn.disabled = true;
       var payload = {
         hp: compForm.hp.value,
@@ -1213,9 +1334,9 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         direction: activeDirection,
         ticketKind: activeType === 'ticket' ? compForm.ticketKind.value : '',
         role: compForm.role.value,
-        price: activeType === 'ticket' ? compForm.price.value : '',
+        priceAmount: rawPrice,
+        currency: activeType === 'ticket' ? (compForm.currency.value || 'EUR') : 'EUR',
         level: activeType === 'pairup' ? compForm.level.value : '',
-        note: compForm.note.value,
         displayName: compForm.displayName.value,
         email: compForm.email.value,
         locale: locale

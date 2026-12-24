@@ -20,7 +20,7 @@ export type BoardDirection = 'offer' | 'seek';
 export type BoardTicketKind = '' | 'single' | 'couple_part' | 'party';
 export type BoardRole = '' | 'leader' | 'follower' | 'any';
 export type BoardStatus = 'pending' | 'active' | 'paused' | 'done' | 'reported' | 'removed';
-export type BoardManageAction = 'done' | 'pause' | 'resume' | 'remove';
+export type BoardManageAction = 'edit' | 'delete' | 'done' | 'pause' | 'resume' | 'remove';
 export type BoardLocale = 'de' | 'en';
 
 /**
@@ -35,6 +35,19 @@ export const BOARD_TICKET_KIND_OPTIONS = ['couple_part', 'single', 'party'] as c
   ''
 >[];
 export const BOARD_ROLE_OPTIONS = ['leader', 'follower', 'any'] as const satisfies readonly Exclude<BoardRole, ''>[];
+export const BOARD_CURRENCY_OPTIONS = [
+  'EUR',
+  'GBP',
+  'USD',
+  'CHF',
+  'PLN',
+  'SEK',
+  'NOK',
+  'DKK',
+  'CZK',
+  'HUF',
+] as const;
+export type BoardCurrency = (typeof BOARD_CURRENCY_OPTIONS)[number];
 
 export interface BoardPostPublic {
   id: string;
@@ -204,6 +217,104 @@ export function isBoardPostExpired(eventEndDate: string, todayIso: string): bool
   return end < todayIso;
 }
 
+const CURRENCY_SYMBOLS: Partial<Record<BoardCurrency, string>> = {
+  EUR: '€',
+  GBP: '£',
+  USD: '$',
+};
+
+export function normalizeBoardCurrency(value: unknown): BoardCurrency {
+  const upper = String(value ?? '').trim().toUpperCase();
+  if ((BOARD_CURRENCY_OPTIONS as readonly string[]).includes(upper)) {
+    return upper as BoardCurrency;
+  }
+  return 'EUR';
+}
+
+export function formatBoardPrice(amount: number, currency: BoardCurrency): string {
+  const formattedNumber = Number.isInteger(amount) ? String(amount) : amount.toFixed(2);
+  const symbol = CURRENCY_SYMBOLS[currency];
+  return symbol ? `${formattedNumber} ${symbol}` : `${formattedNumber} ${currency}`;
+}
+
+export function parseAndFormatBoardPrice(
+  rawAmount: unknown,
+  rawCurrency: unknown,
+  locale: BoardLocale,
+): { ok: true; price: string; currency: BoardCurrency } | { ok: false; error: string } {
+  const rawCurrStr = String(rawCurrency ?? '').trim().toUpperCase();
+  if (rawCurrStr && !(BOARD_CURRENCY_OPTIONS as readonly string[]).includes(rawCurrStr)) {
+    return {
+      ok: false,
+      error: locale === 'en' ? 'Please choose a supported currency.' : 'Bitte wähle eine unterstützte Währung.',
+    };
+  }
+  const currency: BoardCurrency = rawCurrStr ? (rawCurrStr as BoardCurrency) : 'EUR';
+
+  const trimmed = String(rawAmount ?? '').trim();
+  if (!trimmed) {
+    return { ok: true, price: '', currency };
+  }
+
+  if (!/^\d+(?:[.,]\d{1,2})?$/.test(trimmed)) {
+    return {
+      ok: false,
+      error:
+        locale === 'en'
+          ? 'Please enter the price as a number (e.g. 0, 120 or 145.50).'
+          : 'Bitte gib den Preis als Zahl ein (z. B. 0, 120 oder 145,50).',
+    };
+  }
+
+  const normalized = trimmed.replace(',', '.');
+  const num = Number(normalized);
+  if (!Number.isFinite(num) || num < 0 || num > 99999) {
+    return {
+      ok: false,
+      error:
+        locale === 'en'
+          ? 'Please enter a valid price between 0 and 99,999.'
+          : 'Bitte gib einen gültigen Preis zwischen 0 und 99.999 ein.',
+    };
+  }
+
+  return { ok: true, price: formatBoardPrice(num, currency), currency };
+}
+
+export function parseStoredBoardPrice(price: string): { amount: string; currency: BoardCurrency } {
+  const raw = String(price || '').trim();
+  if (!raw) return { amount: '', currency: 'EUR' };
+
+  const upper = raw.toUpperCase();
+  let currency: BoardCurrency = 'EUR';
+  if (raw.includes('£') || /\bGBP\b/.test(upper)) {
+    currency = 'GBP';
+  } else if (raw.includes('$') || /\bUSD\b/.test(upper)) {
+    currency = 'USD';
+  } else {
+    for (const code of BOARD_CURRENCY_OPTIONS) {
+      if (new RegExp(`\\b${code}\\b`).test(upper)) {
+        currency = code;
+        break;
+      }
+    }
+  }
+
+  const numMatch = raw.match(/\d+(?:[.,]\d{1,2})?/);
+  const amount = numMatch ? numMatch[0].replace(',', '.') : '';
+  return { amount, currency };
+}
+
+export interface BoardPostEditInput {
+  boardType: BoardType;
+  direction: BoardDirection;
+  ticketKind: BoardTicketKind;
+  role: BoardRole;
+  level: string;
+  price: string;
+  displayName: string;
+}
+
 export function validateNewBoardPost(
   raw: Record<string, unknown>,
 ): { ok: true; data: BoardPostInput } | { ok: false; error: string } {
@@ -253,9 +364,25 @@ export function validateNewBoardPost(
   const role: BoardRole =
     rawRole === 'leader' || rawRole === 'follower' || rawRole === 'any' ? rawRole : 'any';
 
-  const level = cleanText(raw.level, 48);
-  const price = boardType === 'ticket' ? cleanText(raw.price, 36) : '';
-  const note = cleanText(raw.note, 360);
+  const rawLevel = cleanText(raw.level, 48);
+  const level =
+    boardType === 'pairup' && (WSDC_LEVELS as readonly string[]).includes(rawLevel) ? rawLevel : '';
+
+  let price = '';
+  if (boardType === 'ticket') {
+    const parsedPrice = parseAndFormatBoardPrice(
+      raw.priceAmount !== undefined ? raw.priceAmount : raw.price,
+      raw.currency,
+      locale,
+    );
+    if (!parsedPrice.ok) {
+      return { ok: false, error: parsedPrice.error };
+    }
+    price = parsedPrice.price;
+  }
+
+  // Freitextfeld `note` ist bewusst entfernt (Datenschutz & DE/EN-Konsistenz).
+  const note = '';
 
   const displayName = cleanText(raw.displayName, 48);
   if (displayName.length < 2) {
@@ -299,6 +426,75 @@ export function validateNewBoardPost(
       emailNormalized,
       locale,
     },
+  };
+}
+
+export function validateEditBoardPost(
+  raw: Record<string, unknown>,
+): { ok: true; data: BoardPostEditInput } | { ok: false; error: string } {
+  const locale = normalizeBoardLocale(raw.locale);
+  const boardTypeRaw = cleanText(raw.boardType, 16).toLowerCase();
+  if (boardTypeRaw !== 'ticket' && boardTypeRaw !== 'pairup') {
+    return {
+      ok: false,
+      error: locale === 'en' ? 'Invalid board category.' : 'Ungültiger Pinnwand-Typ.',
+    };
+  }
+  const boardType: BoardType = boardTypeRaw;
+
+  const directionRaw = cleanText(raw.direction, 16).toLowerCase();
+  if (directionRaw !== 'offer' && directionRaw !== 'seek') {
+    return {
+      ok: false,
+      error: locale === 'en' ? 'Please choose offer or request.' : 'Bitte wähle Angebot oder Gesuch.',
+    };
+  }
+  const direction: BoardDirection = directionRaw;
+
+  const rawTicketKind = cleanText(raw.ticketKind, 20).toLowerCase();
+  const ticketKind: BoardTicketKind =
+    boardType === 'ticket' &&
+    (rawTicketKind === 'single' || rawTicketKind === 'couple_part' || rawTicketKind === 'party')
+      ? rawTicketKind
+      : boardType === 'ticket'
+        ? 'single'
+        : '';
+
+  const rawRole = cleanText(raw.role, 16).toLowerCase();
+  const role: BoardRole =
+    rawRole === 'leader' || rawRole === 'follower' || rawRole === 'any' ? rawRole : 'any';
+
+  const rawLevel = cleanText(raw.level, 48);
+  const level =
+    boardType === 'pairup' && (WSDC_LEVELS as readonly string[]).includes(rawLevel) ? rawLevel : '';
+
+  let price = '';
+  if (boardType === 'ticket') {
+    const parsedPrice = parseAndFormatBoardPrice(
+      raw.priceAmount !== undefined ? raw.priceAmount : raw.price,
+      raw.currency,
+      locale,
+    );
+    if (!parsedPrice.ok) {
+      return { ok: false, error: parsedPrice.error };
+    }
+    price = parsedPrice.price;
+  }
+
+  const displayName = cleanText(raw.displayName, 48);
+  if (displayName.length < 2) {
+    return {
+      ok: false,
+      error:
+        locale === 'en'
+          ? 'Please enter your first name or alias (at least 2 characters).'
+          : 'Bitte gib deinen Vornamen oder Anzeigenamen an (mind. 2 Zeichen).',
+    };
+  }
+
+  return {
+    ok: true,
+    data: { boardType, direction, ticketKind, role, level, price, displayName },
   };
 }
 
@@ -433,9 +629,8 @@ export function buildBoardActionUrl(
 
 export interface BoardManageLinks {
   manageUrl: string;
-  doneUrl: string;
-  pauseUrl: string;
-  removeUrl: string;
+  editUrl: string;
+  deleteUrl: string;
 }
 
 export function buildBoardManageLinks(
@@ -443,11 +638,11 @@ export function buildBoardManageLinks(
   eventSlugPath: string,
   manageToken: string,
 ): BoardManageLinks {
+  const editUrl = buildBoardActionUrl(baseUrl, eventSlugPath, 'manage', manageToken, 'edit');
   return {
-    manageUrl: buildBoardActionUrl(baseUrl, eventSlugPath, 'manage', manageToken),
-    doneUrl: buildBoardActionUrl(baseUrl, eventSlugPath, 'manage', manageToken, 'done'),
-    pauseUrl: buildBoardActionUrl(baseUrl, eventSlugPath, 'manage', manageToken, 'pause'),
-    removeUrl: buildBoardActionUrl(baseUrl, eventSlugPath, 'manage', manageToken, 'remove'),
+    manageUrl: editUrl,
+    editUrl,
+    deleteUrl: buildBoardActionUrl(baseUrl, eventSlugPath, 'manage', manageToken, 'delete'),
   };
 }
 
@@ -549,12 +744,10 @@ export function buildBoardManageEmail(params: {
   if (locale === 'de') {
     const actions = manageLinks
       ? [
-          { label: 'Eintrag verwalten', url: manageLinks.manageUrl || manageUrl, variant: 'primary' as const },
-          { label: 'Als vergeben markieren', url: manageLinks.doneUrl, variant: 'secondary' as const },
-          { label: 'Pausieren', url: manageLinks.pauseUrl, variant: 'secondary' as const },
-          { label: 'Entfernen', url: manageLinks.removeUrl, variant: 'danger' as const },
+          { label: 'Eintrag bearbeiten', url: manageLinks.editUrl || manageUrl, variant: 'primary' as const },
+          { label: 'Endgültig löschen', url: manageLinks.deleteUrl, variant: 'danger' as const },
         ]
-      : [{ label: 'Eintrag verwalten', url: manageUrl, variant: 'primary' as const }];
+      : [{ label: 'Eintrag bearbeiten', url: manageUrl, variant: 'primary' as const }];
     return {
       subject: `Dein Pinnwand-Eintrag ist live – ${eventTitle}`,
       text: [
@@ -564,14 +757,12 @@ export function buildBoardManageEmail(params: {
         '',
         ...(manageLinks
           ? [
-              'Speichere dir diese persönlichen Links, um deinen Eintrag jederzeit zu steuern:',
-              `• Eintrag öffnen / verwalten: ${manageLinks.manageUrl || manageUrl}`,
-              `• Als vergeben / erledigt markieren: ${manageLinks.doneUrl}`,
-              `• Pausieren (später wieder aktivierbar): ${manageLinks.pauseUrl}`,
-              `• Entfernen: ${manageLinks.removeUrl}`,
+              'Speichere dir diese persönlichen Links, um deinen Eintrag jederzeit zu bearbeiten oder endgültig zu löschen:',
+              `• Eintrag bearbeiten: ${manageLinks.editUrl || manageUrl}`,
+              `• Endgültig löschen: ${manageLinks.deleteUrl}`,
             ]
           : [
-              'Speichere dir diesen persönlichen Link, um den Eintrag jederzeit als „Vergeben / erledigt“ zu markieren oder zu entfernen:',
+              'Speichere dir diesen persönlichen Link, um deinen Eintrag jederzeit zu bearbeiten oder zu löschen:',
               manageUrl,
             ]),
         '',
@@ -589,7 +780,7 @@ export function buildBoardManageEmail(params: {
             `dein Eintrag (${badgeLabel}) für „${eventTitle}“ ist jetzt auf sugarpush.dance sichtbar.`,
           ),
           renderMailButtonGroup(
-            'Speichere dir diese Mail, um deinen Eintrag jederzeit zu steuern:',
+            'Speichere dir diese Mail, um deinen Eintrag jederzeit zu bearbeiten oder endgültig zu löschen:',
             actions,
             '#4f46e5',
           ),
@@ -604,12 +795,10 @@ export function buildBoardManageEmail(params: {
   }
   const actionsEn = manageLinks
     ? [
-        { label: 'Manage post', url: manageLinks.manageUrl || manageUrl, variant: 'primary' as const },
-        { label: 'Mark as taken / done', url: manageLinks.doneUrl, variant: 'secondary' as const },
-        { label: 'Pause', url: manageLinks.pauseUrl, variant: 'secondary' as const },
-        { label: 'Remove', url: manageLinks.removeUrl, variant: 'danger' as const },
+        { label: 'Edit post', url: manageLinks.editUrl || manageUrl, variant: 'primary' as const },
+        { label: 'Delete permanently', url: manageLinks.deleteUrl, variant: 'danger' as const },
       ]
-    : [{ label: 'Manage post', url: manageUrl, variant: 'primary' as const }];
+    : [{ label: 'Edit post', url: manageUrl, variant: 'primary' as const }];
   return {
     subject: `Your board post is live – ${eventTitle}`,
     text: [
@@ -619,14 +808,12 @@ export function buildBoardManageEmail(params: {
       '',
       ...(manageLinks
         ? [
-            'Keep these personal links to manage your post anytime:',
-            `• Open / manage post: ${manageLinks.manageUrl || manageUrl}`,
-            `• Mark as taken / done: ${manageLinks.doneUrl}`,
-            `• Pause (can be resumed later): ${manageLinks.pauseUrl}`,
-            `• Remove post: ${manageLinks.removeUrl}`,
+            'Keep these personal links to edit or permanently delete your post anytime:',
+            `• Edit post: ${manageLinks.editUrl || manageUrl}`,
+            `• Delete permanently: ${manageLinks.deleteUrl}`,
           ]
         : [
-            'Keep this personal link to mark your post as "Taken / Done" or remove it anytime:',
+            'Keep this personal link to edit or permanently delete your post anytime:',
             manageUrl,
           ]),
       '',
@@ -644,7 +831,7 @@ export function buildBoardManageEmail(params: {
           `your post (${badgeLabel}) for "${eventTitle}" is now live on sugarpush.dance.`,
         ),
         renderMailButtonGroup(
-          'Keep this email to manage your post anytime:',
+          'Keep this email to edit or permanently delete your post anytime:',
           actionsEn,
           '#4f46e5',
         ),
@@ -695,13 +882,11 @@ export function buildBoardMessageEmail(params: {
         ...(manageLinks
           ? [
               'Deinen Eintrag direkt verwalten:',
-              `• Eintrag öffnen / verwalten: ${manageLinks.manageUrl}`,
-              `• Als vergeben / erledigt markieren: ${manageLinks.doneUrl}`,
-              `• Pausieren (erstmal keine weiteren Anfragen): ${manageLinks.pauseUrl}`,
-              `• Entfernen: ${manageLinks.removeUrl}`,
+              `• Eintrag bearbeiten: ${manageLinks.editUrl || manageLinks.manageUrl}`,
+              `• Endgültig löschen: ${manageLinks.deleteUrl}`,
             ]
           : [
-              'Schon vergeben oder genug Anfragen? Suche in deinem Postfach nach „Dein Pinnwand-Eintrag ist live“, um den Eintrag zu schließen.',
+              'Schon vergeben oder genug Anfragen? Suche in deinem Postfach nach „Dein Pinnwand-Eintrag ist live“, um den Eintrag zu löschen.',
             ]),
         ...(isTicket
           ? [
@@ -728,17 +913,15 @@ export function buildBoardMessageEmail(params: {
                 renderMailButtonGroup(
                   'Deinen Eintrag direkt verwalten:',
                   [
-                    { label: 'Eintrag verwalten', url: manageLinks.manageUrl, variant: 'primary' },
-                    { label: 'Als vergeben markieren', url: manageLinks.doneUrl, variant: 'secondary' },
-                    { label: 'Pausieren', url: manageLinks.pauseUrl, variant: 'secondary' },
-                    { label: 'Entfernen', url: manageLinks.removeUrl, variant: 'danger' },
+                    { label: 'Eintrag bearbeiten', url: manageLinks.editUrl || manageLinks.manageUrl, variant: 'primary' },
+                    { label: 'Endgültig löschen', url: manageLinks.deleteUrl, variant: 'danger' },
                   ],
                   '#4f46e5',
                 ),
               ]
             : [
                 renderMailParagraph(
-                  'Schon vergeben oder genug Anfragen? Suche in deinem Postfach nach „Dein Pinnwand-Eintrag ist live“, um den Eintrag zu schließen.',
+                  'Schon vergeben oder genug Anfragen? Suche in deinem Postfach nach „Dein Pinnwand-Eintrag ist live“, um den Eintrag zu löschen.',
                   true,
                 ),
               ]),
@@ -769,13 +952,11 @@ export function buildBoardMessageEmail(params: {
       ...(manageLinks
         ? [
             'Manage your post directly:',
-            `• Open / manage post: ${manageLinks.manageUrl}`,
-            `• Mark as taken / done: ${manageLinks.doneUrl}`,
-            `• Pause (no more inquiries for now): ${manageLinks.pauseUrl}`,
-            `• Remove post: ${manageLinks.removeUrl}`,
+            `• Edit post: ${manageLinks.editUrl || manageLinks.manageUrl}`,
+            `• Delete permanently: ${manageLinks.deleteUrl}`,
           ]
         : [
-            'Already taken or enough inquiries? Search your inbox for "Your board post is live" to close your post.',
+            'Already taken or enough inquiries? Search your inbox for "Your board post is live" to delete your post.',
           ]),
       ...(isTicket
         ? [
@@ -802,17 +983,15 @@ export function buildBoardMessageEmail(params: {
               renderMailButtonGroup(
                 'Manage your post directly:',
                 [
-                  { label: 'Manage post', url: manageLinks.manageUrl, variant: 'primary' },
-                  { label: 'Mark as taken / done', url: manageLinks.doneUrl, variant: 'secondary' },
-                  { label: 'Pause', url: manageLinks.pauseUrl, variant: 'secondary' },
-                  { label: 'Remove', url: manageLinks.removeUrl, variant: 'danger' },
+                  { label: 'Edit post', url: manageLinks.editUrl || manageLinks.manageUrl, variant: 'primary' },
+                  { label: 'Delete permanently', url: manageLinks.deleteUrl, variant: 'danger' },
                 ],
                 '#4f46e5',
               ),
             ]
           : [
               renderMailParagraph(
-                'Already taken or enough inquiries? Search your inbox for "Your board post is live" to close your post.',
+                'Already taken or enough inquiries? Search your inbox for "Your board post is live" to delete your post.',
                 true,
               ),
             ]),

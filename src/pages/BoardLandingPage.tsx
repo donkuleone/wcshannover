@@ -808,9 +808,6 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
                               {meta.length > 0 && (
                                 <p class="mt-1 text-xs text-wcsNavy-600 dark:text-slate-300">{meta.join(' · ')}</p>
                               )}
-                              {post.note && (
-                                <p class="mt-2 text-sm text-wcsNavy-700 dark:text-slate-300">{post.note}</p>
-                              )}
                               {href && (
                                 <a
                                   href={href}

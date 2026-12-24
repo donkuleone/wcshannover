@@ -230,8 +230,9 @@ test.describe('Pinnwand-Landingpages (/swap-board/, /ticket-swap/, /partner-sear
     await page.locator('[data-board-post-modal] [data-board-picker-option="ev-midnight"]').dispatchEvent('mousedown');
     await expect(page.locator('[data-board-post-modal] [data-board-picker-selected]')).toContainText('Midnight Swing');
 
-    await page.locator('#board-modal-price').fill('120 €');
-    await page.locator('#board-modal-note').fill('Full pass at face value');
+    await page.locator('#board-modal-price').fill('120');
+    await expect(page.locator('#board-modal-currency')).toHaveValue('EUR');
+    await expect(page.locator('#board-modal-note')).toHaveCount(0);
     await page.locator('#board-modal-name').fill('Alex');
     await page.locator('#board-modal-email').fill('alex@example.com');
     await page.locator('[data-board-modal-submit]').click();
@@ -243,7 +244,8 @@ test.describe('Pinnwand-Landingpages (/swap-board/, /ticket-swap/, /partner-sear
       direction: 'offer',
       displayName: 'Alex',
       email: 'alex@example.com',
-      price: '120 €',
+      priceAmount: '120',
+      currency: 'EUR',
       locale: 'en',
     });
 
@@ -308,7 +310,7 @@ test.describe('Pinnwand-Landingpages (/swap-board/, /ticket-swap/, /partner-sear
       boardType: 'pairup',
       direction: 'seek',
       level: 'All Star',
-      price: '',
+      priceAmount: '',
       ticketKind: '',
     });
   });

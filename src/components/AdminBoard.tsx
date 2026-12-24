@@ -329,7 +329,6 @@ export function AdminBoard({ fetchJson, onFeedback }: AdminBoardProps) {
                       <span title={post.event_id}>{post.event_title || `Event: ${post.event_id}`}</span>
                     )}
                   </div>
-                  {post.note && <p class="text-wcsNavy-600 dark:text-slate-300">{post.note}</p>}
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2 pt-1">

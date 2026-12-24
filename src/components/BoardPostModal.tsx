@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics';
 import {
+  BOARD_CURRENCY_OPTIONS,
   BOARD_ROLE_OPTIONS,
   BOARD_TICKET_KIND_OPTIONS,
   WSDC_LEVELS,
+  type BoardCurrency,
   type BoardDirection,
   type BoardRole,
   type BoardTicketKind,
@@ -48,7 +50,7 @@ export function BoardPostModal({
   const [role, setRole] = useState<BoardRole>('leader');
   const [level, setLevel] = useState('');
   const [price, setPrice] = useState('');
-  const [note, setNote] = useState('');
+  const [currency, setCurrency] = useState<BoardCurrency>('EUR');
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
   const [hp, setHp] = useState('');
@@ -61,6 +63,7 @@ export function BoardPostModal({
     setEventId(initialEventId);
     setBoardType(initialBoardType);
     setDirection(initialBoardType === 'pairup' ? 'seek' : 'offer');
+    setCurrency('EUR');
     setError('');
     setDoneEvent(null);
     setHp('');
@@ -88,7 +91,7 @@ export function BoardPostModal({
   const resetForAnother = () => {
     setLevel('');
     setPrice('');
-    setNote('');
+    setCurrency('EUR');
     setError('');
     setDoneEvent(null);
   };
@@ -99,6 +102,15 @@ export function BoardPostModal({
 
     if (!selectedEvent) {
       setError(isDe ? 'Bitte wähle zuerst ein Event aus.' : 'Please select an event first.');
+      return;
+    }
+    const cleanPrice = price.trim();
+    if (boardType === 'ticket' && cleanPrice && !/^\d+(?:[.,]\d{1,2})?$/.test(cleanPrice)) {
+      setError(
+        isDe
+          ? 'Bitte gib den Preis als Zahl ein (z. B. 0, 120 oder 145,50).'
+          : 'Please enter the price as a number (e.g. 0, 120 or 145.50).',
+      );
       return;
     }
     const cleanName = displayName.trim();
@@ -131,8 +143,8 @@ export function BoardPostModal({
           ticketKind: boardType === 'ticket' ? ticketKind : '',
           role,
           level: boardType === 'pairup' ? level.trim() : '',
-          price: boardType === 'ticket' ? price.trim() : '',
-          note: note.trim(),
+          priceAmount: boardType === 'ticket' ? cleanPrice : '',
+          currency: boardType === 'ticket' ? currency : 'EUR',
           displayName: cleanName,
           email: cleanEmail,
           locale,
@@ -373,40 +385,43 @@ export function BoardPostModal({
                   </select>
                 </div>
               ) : (
-                <div class="sm:col-span-2">
-                  <label for="board-modal-price" class={LABEL_CLASS}>
-                    {isDe ? 'Preis (optional, max. Originalpreis)' : 'Price (optional, max. face value)'}
-                  </label>
-                  <input
-                    id="board-modal-price"
-                    type="text"
-                    maxLength={36}
-                    value={price}
-                    onInput={(e) => setPrice((e.currentTarget as HTMLInputElement).value)}
-                    placeholder={isDe ? 'z. B. 145 €' : 'e.g. 145 €'}
-                    class={INPUT_CLASS}
-                  />
+                <div class="sm:col-span-2 grid grid-cols-3 gap-2.5">
+                  <div class="col-span-2">
+                    <label for="board-modal-price" class={LABEL_CLASS}>
+                      {isDe ? 'Preis (optional, max. Originalpreis)' : 'Price (optional, max. face value)'}
+                    </label>
+                    <input
+                      id="board-modal-price"
+                      type="number"
+                      min="0"
+                      max="99999"
+                      step="0.01"
+                      inputMode="decimal"
+                      value={price}
+                      onInput={(e) => setPrice((e.currentTarget as HTMLInputElement).value)}
+                      placeholder={isDe ? 'z. B. 145 oder 0' : 'e.g. 145 or 0'}
+                      class={INPUT_CLASS}
+                    />
+                  </div>
+                  <div>
+                    <label for="board-modal-currency" class={LABEL_CLASS}>
+                      {isDe ? 'Währung' : 'Currency'}
+                    </label>
+                    <select
+                      id="board-modal-currency"
+                      value={currency}
+                      onChange={(e) => setCurrency((e.currentTarget as HTMLSelectElement).value as BoardCurrency)}
+                      class={INPUT_CLASS}
+                    >
+                      {BOARD_CURRENCY_OPTIONS.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
               )}
-            </div>
-
-            <div>
-              <label for="board-modal-note" class={LABEL_CLASS}>
-                {isDe ? 'Kurze Notiz (optional)' : 'Short note (optional)'}
-              </label>
-              <textarea
-                id="board-modal-note"
-                rows={2}
-                maxLength={360}
-                value={note}
-                onInput={(e) => setNote((e.currentTarget as HTMLTextAreaElement).value)}
-                placeholder={
-                  isDe
-                    ? 'z. B. Fullpass inkl. Party, Umschreibung über den Veranstalter.'
-                    : 'e.g. Full pass incl. parties, name transfer via the organizer.'
-                }
-                class={INPUT_CLASS}
-              />
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">

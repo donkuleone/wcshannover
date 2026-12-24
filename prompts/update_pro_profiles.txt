@@ -64,3 +64,5 @@ Suche gezielt nach der **öffentlichen Tanz-/Unterrichtspersona** (keine private
 2. Fasse kurz zusammen: welche Slugs neu ergänzt/aktualisiert wurden, welche Slugs wegen `isManual`/`lockedFields`/Tombstone übersprungen wurden, welche Quellen genutzt wurden und für welche Pros bewusst keine `communityVoices` eingetragen wurden.
 3. **Veröffentlichen:** Nur wenn mindestens ein Profil geschrieben wurde: `gh workflow run sync-events.yml --repo donkuleone/wcshannover` (exportiert D1 → `public/data/pro-profiles.json`, committet und deployt beide Seiten; Sync-Mail inklusive). **Kein** eigener Commit/Push von `pro-profiles.json` mehr.
 4. Lauf-Abschluss (`POST /api/admin/runs/<runId>`) – Pflicht, auch bei 0 Änderungen.
+
+* **Run-Feedback (`prompts/sheet_rules.md` §5, Schritt 3):** Bei echten, wiederverwendbaren Erkenntnissen (z. B. `prompt_gap`, `source_discovery`, `source_broken`, `data_anomaly`, `tool_hint`) bis zu 3 Einträge per `POST https://sugarpush.dance/api/admin/feedback` mit Header `X-Run-Id: <runId>` melden (0 Einträge bei reiner Routine sind okay).

@@ -32,3 +32,5 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende Pro-Events (`p
 
 ## Abschluss
 Führe alle Änderungen direkt über die D1-Admin-API (`POST`/`PUT https://sugarpush.dance/api/admin/events` mit `Authorization: Bearer $ADMIN_API_TOKEN`) aus, stoße bei ≥ 1 Änderung `gh workflow run sync-events.yml --repo donkuleone/wcshannover` an und führe Lauf-Start und -Abschluss nach `prompts/sheet_rules.md` (§1 Lauf-Protokollierung, §5) mit **`source = pro_eu_west`** aus (Header `X-Run-Id` bei jedem Schreibzugriff).
+
+* **Run-Feedback (`prompts/sheet_rules.md` §5, Schritt 3):** Bei echten, wiederverwendbaren Erkenntnissen (z. B. `prompt_gap`, `source_discovery`, `source_broken`, `data_anomaly`, `tool_hint`) bis zu 3 Einträge per `POST https://sugarpush.dance/api/admin/feedback` mit Header `X-Run-Id: <runId>` melden (0 Einträge bei reiner Routine sind okay).

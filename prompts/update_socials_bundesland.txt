@@ -12,3 +12,5 @@ Nutze diese Vorlage für die erstmalige Recherche und Befüllung eines einzelnen
    * Regelmäßige Socials mit festem Rhythmus (z. B. `Freitags`, `Jeden 1. Samstag im Monat`) als **eine** wiederkehrende Zeile mit Spalte `V` (`wiederholung`) anlegen; unregelmäßige Einzeltermine für die nächsten 3–6 Monate jeweils als eigene Zeile.
    * Jede Beschreibung (Spalte `M`) auf Deutsch direkt nach Lead-First-Prinzip **≥ 180–350 Zeichen** inkl. verifiziertem ÖPNV-Hinweis; `id` im Format `<land>-social-<stadt>-<kurzname>` (bzw. mit `-<jjjjmmtt>` bei Einzeltermin).
 4. **Abschluss:** Bei ≥ 1 Änderung in `Events` `gh workflow run sync-events.yml --repo donkuleone/wcshannover` anstoßen und den Lauf mit `source = socials_bundesland` (Region im `summary`) nach `prompts/sheet_rules.md` §5 abschließen.
+
+* **Run-Feedback (`prompts/sheet_rules.md` §5, Schritt 3):** Bei echten, wiederverwendbaren Erkenntnissen (z. B. `prompt_gap`, `source_discovery`, `source_broken`, `data_anomaly`, `tool_hint`) bis zu 3 Einträge per `POST https://sugarpush.dance/api/admin/feedback` mit Header `X-Run-Id: <runId>` melden (0 Einträge bei reiner Routine sind okay).

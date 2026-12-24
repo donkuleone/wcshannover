@@ -89,18 +89,20 @@ function PreviewFrame({
   width,
   height,
   title,
+  interactive = false,
 }: {
   doc: string;
   width: number | null;
   height: number;
   title: string;
+  interactive?: boolean;
 }) {
   return (
     <div class="rounded-xl border border-wcsNavy-200 dark:border-slate-700 bg-slate-200/60 dark:bg-slate-950/60 p-2 overflow-auto">
       <iframe
         title={title}
         srcDoc={doc}
-        sandbox="allow-scripts"
+        sandbox={interactive ? 'allow-scripts allow-popups allow-popups-to-escape-sandbox' : 'allow-scripts'}
         loading="lazy"
         class="block mx-auto rounded-lg bg-white border-0"
         style={{ width: width ? `${width}px` : '100%', maxWidth: '100%', height: `${height}px` }}
@@ -178,12 +180,14 @@ export function EmbedBuilder({ isDe }: { isDe: boolean }) {
 
   const handleSelectEvent = (id: string) => {
     setSelectedEventId(id);
-    if (!id) setDataMode('sample');
+    setDataMode(id ? 'live' : 'sample');
   };
 
   const changeLang = (next: EmbedLang) => {
     setEmbedLang(next);
   };
+
+  const isInteractive = Boolean(selectedEvent) && (format === 'link' || dataMode === 'live');
 
   const cfg: EmbedConfig = {
     format,
@@ -209,8 +213,9 @@ export function EmbedBuilder({ isDe }: { isDe: boolean }) {
       dark: previewDark,
       data: dataMode,
       scriptSrc: `${origin}/embed/board.js`,
+      interactive: isInteractive,
     });
-  }, [format, variant, eventId, eventUrl, embedLang, theme, limit, showDisclaimer, showFilters, nudgeShow, nudgeMin, previewDark, dataMode, exampleId]);
+  }, [format, variant, eventId, eventUrl, embedLang, theme, limit, showDisclaimer, showFilters, nudgeShow, nudgeMin, previewDark, dataMode, exampleId, isInteractive]);
 
   useEffect(() => {
     if (!popupOpen) return;
@@ -576,19 +581,20 @@ export function EmbedBuilder({ isDe }: { isDe: boolean }) {
               width={frameWidth}
               height={frameHeight}
               title={isDe ? 'Live-Vorschau der Einbindung' : 'Live preview of the integration'}
+              interactive={isInteractive}
             />
             <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
-              {dataMode === 'sample'
+              {isInteractive
                 ? isDe
-                  ? 'Fiktive Beispieldaten. Klicks sind in der Vorschau deaktiviert.'
-                  : 'Fictional sample data. Clicks are disabled in the preview.'
-                : dataMode === 'empty'
+                  ? 'Interaktive Live-Vorschau: Klicks öffnen euer echtes Event in einem neuen Tab (ohne Tracking).'
+                  : 'Interactive live preview: clicks open your real event in a new tab (no tracking).'
+                : dataMode === 'sample'
                   ? isDe
-                    ? 'Zustand ohne Einträge bzw. unter der Mindestanzahl (min).'
-                    : 'State with zero entries or below minimum count (min).'
+                    ? 'Fiktive Beispieldaten. Klicks sind in der Vorschau deaktiviert.'
+                    : 'Fictional sample data. Clicks are disabled in the preview.'
                   : isDe
-                    ? 'Echte Einträge des ausgewählten Events.'
-                    : 'Live entries for the selected event.'}
+                    ? 'Zustand ohne Einträge bzw. unter der Mindestanzahl (min).'
+                    : 'State with zero entries or below minimum count (min).'}
             </p>
           </div>
         </div>
@@ -642,6 +648,7 @@ export function EmbedBuilder({ isDe }: { isDe: boolean }) {
                 width={mobile ? 375 : null}
                 height={format === 'board' ? 640 : 380}
                 title={isDe ? 'Große Live-Vorschau' : 'Large live preview'}
+                interactive={isInteractive}
               />
             </div>
           </div>

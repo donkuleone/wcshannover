@@ -80,9 +80,18 @@ describe('organizerEmbed', () => {
     const belowMin = buildPreviewDocument({ ...base, nudgeMin: '10' }, EXAMPLE_EVENTS.midnight, { dark: true, data: 'sample' });
     expect(belowMin).toContain('sp-hidden-hint');
 
-    const live = buildPreviewDocument(base, EXAMPLE_EVENTS.rivercity, { dark: false, data: 'live' });
+    const live = buildPreviewDocument(base, EXAMPLE_EVENTS.rivercity, { dark: false, data: 'live', interactive: true });
     expect(live).not.toContain('__SPB_PREVIEW_POSTS');
+    expect(live).toContain('preview="interactive"');
     expect(live).toContain('River City WCS');
+
+    const interactiveLink = buildPreviewDocument({ ...base, format: 'link' }, EXAMPLE_EVENTS.rivercity, {
+      dark: false,
+      data: 'live',
+      interactive: true,
+    });
+    expect(interactiveLink).toContain(`href="${base.eventUrl}"`);
+    expect(interactiveLink).toContain('target="_blank"');
 
     const loader = buildPreviewDocument({ ...base, variant: 'loader' }, EXAMPLE_EVENTS.midnight, { dark: true, data: 'sample' });
     expect(loader).toContain('data-preview');

@@ -221,8 +221,10 @@
     var rawShow = attr('show').toLowerCase();
     var rawMin = Number(attr('min'));
     var hasPreview = el.hasAttribute('preview') || el.hasAttribute('data-preview');
+    var rawPreview = attr('preview').toLowerCase();
     return {
       preview: hasPreview,
+      blockLinks: hasPreview && rawPreview !== 'interactive',
       display: attr('mode').toLowerCase() === 'nudge' ? 'nudge' : 'board',
       show: rawShow === 'tickets' || rawShow === 'partners' ? rawShow : 'all',
       showFilters: rawShowFilters !== 'false' && rawShowFilters !== '0',
@@ -387,7 +389,7 @@
         '</a></div>';
       shadow.querySelectorAll('a[href]').forEach(function (link) {
         link.addEventListener('click', function (ev) {
-          if (cfg.preview) ev.preventDefault();
+          if (cfg.blockLinks) ev.preventDefault();
           sendEmbedPing(cfg, pingMode(cfg, mode), 'click');
         });
       });
@@ -579,7 +581,7 @@
 
       shadow.querySelectorAll('a[href]').forEach(function (link) {
         link.addEventListener('click', function (ev) {
-          if (cfg.preview) ev.preventDefault();
+          if (cfg.blockLinks) ev.preventDefault();
           sendEmbedPing(cfg, pingMode(cfg, mode), 'click');
         });
       });

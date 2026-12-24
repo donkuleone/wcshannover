@@ -182,16 +182,18 @@ function escAttr(v: string): string {
   return v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 }
 
-/** Markup des Embeds (Web Component oder DIV-Loader), optional mit `preview`. */
-export function embedMarkup(cfg: EmbedConfig, opts: { preview?: boolean } = {}): string {
+/** Markup des Embeds (Web Component oder DIV-Loader), optional mit `preview` (`"interactive"` erlaubt Klicks ohne Tracking). */
+export function embedMarkup(cfg: EmbedConfig, opts: { preview?: boolean | 'interactive' } = {}): string {
   const attrs = embedAttributes(cfg);
   if (cfg.variant === 'loader') {
     const lines = attrs.map(([k, v]) => `  data-${k}="${escAttr(v)}"`);
-    if (opts.preview) lines.push('  data-preview');
+    if (opts.preview === 'interactive') lines.push('  data-preview="interactive"');
+    else if (opts.preview) lines.push('  data-preview');
     return `<div\n  data-sugarpush-board\n${lines.join('\n')}\n></div>`;
   }
   const lines = attrs.map(([k, v]) => `  ${k}="${escAttr(v)}"`);
-  if (opts.preview) lines.push('  preview');
+  if (opts.preview === 'interactive') lines.push('  preview="interactive"');
+  else if (opts.preview) lines.push('  preview');
   return `<sugarpush-board\n${lines.join('\n')}\n></sugarpush-board>`;
 }
 
@@ -237,10 +239,11 @@ function isNudgeBelowMin(cfg: EmbedConfig, posts: PreviewPost[]): boolean {
 export function buildPreviewDocument(
   cfg: EmbedConfig,
   ex: ExampleEvent,
-  opts: { dark: boolean; data: PreviewDataMode; scriptSrc?: string },
+  opts: { dark: boolean; data: PreviewDataMode; scriptSrc?: string; interactive?: boolean },
 ): string {
   const de = cfg.lang === 'de';
   const dark = opts.dark;
+  const interactive = Boolean(opts.interactive);
 
   // Bewusst eigenständige Veranstalter-Looks (nicht Sugar-Push-Teal), damit sofort klar ist,
   // was zur fremden Event-Seite und was zum eingebetteten Widget gehört.
@@ -280,9 +283,12 @@ export function buildPreviewDocument(
 
   let body: string;
   if (cfg.format === 'link') {
-    body = `<div class="sp-frame"><span class="sp-pill">${pillLabel}</span><a class="callout" href="#" onclick="return false">${de ? 'Warteliste oder Ticket abzugeben? Zur Community-Pinnwand' : 'Waitlist or ticket to pass on? Visit the community board'} ↗</a></div>`;
+    const linkAttrs = interactive
+      ? `href="${escAttr(cfg.eventUrl.trim())}" target="_blank" rel="noopener noreferrer"`
+      : 'href="#" onclick="return false"';
+    body = `<div class="sp-frame"><span class="sp-pill">${pillLabel}</span><a class="callout" ${linkAttrs}>${de ? 'Warteliste oder Ticket abzugeben? Zur Community-Pinnwand' : 'Waitlist or ticket to pass on? Visit the community board'} ↗</a></div>`;
   } else {
-    const markup = embedMarkup(cfg, { preview: true });
+    const markup = embedMarkup(cfg, { preview: interactive ? 'interactive' : true });
     const dataScript =
       opts.data === 'sample' || opts.data === 'empty'
         ? `<script>window.__SPB_PREVIEW_POSTS=${jsonForScript(previewPosts)};</script>`
@@ -298,6 +304,14 @@ export function buildPreviewDocument(
       : '';
     body = `<div class="${nudgeHidden ? 'sp-frame sp-frame-hidden' : 'sp-frame'}"><span class="${nudgeHidden ? 'sp-pill sp-pill-muted' : 'sp-pill'}">${pillLabel}</span>${widgetHtml}${hiddenHint}</div>`;
   }
+
+  const fineText = interactive
+    ? de
+      ? 'Interaktive Live-Vorschau: Klicks öffnen euer echtes Event in einem neuen Tab (ohne Tracking). Gestrichelter Rahmen & Labels erscheinen auf eurer echten Website nicht.'
+      : 'Interactive live preview: clicks open your real event in a new tab (no tracking). Dashed frame & labels never appear on your live website.'
+    : de
+      ? 'Vorschau: Gestrichelter Rahmen & Labels dienen nur zur Orientierung und erscheinen auf eurer echten Website nicht. Klicks sind deaktiviert.'
+      : 'Preview: Dashed frame & labels are for orientation only and never appear on your live website. Clicks are disabled.';
 
   return `<!doctype html><html lang="${cfg.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -330,6 +344,6 @@ h1{margin:0;font-family:${headFont};font-size:23px;line-height:1.15}
 <div class="btn">${de ? 'Anmeldung / auf die Warteliste' : 'Registration / Join waitlist'}</div>
 ${body}
 </div>
-<div class="fine">${de ? 'Vorschau: Gestrichelter Rahmen & Labels dienen nur zur Orientierung und erscheinen auf eurer echten Website nicht. Klicks sind deaktiviert.' : 'Preview: Dashed frame & labels are for orientation only and never appear on your live website. Clicks are disabled.'}</div>
+<div class="fine">${fineText}</div>
 </div></body></html>`;
 }

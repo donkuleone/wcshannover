@@ -88,6 +88,7 @@ test.describe('Veranstalter-Embed-Baukasten (/for-organizers/)', () => {
       await expect(snippet).toContainText(pickedId);
     }
     await expect(eventUrlField).toHaveValue(/https:\/\/sugarpush\.dance\/(de\/)?events\/.+#board$/);
+    await expect(page.locator('[data-embed-preview-frame]').first()).toHaveAttribute('sandbox', /allow-popups/);
 
     // Sprache DE/EN aktualisiert die Event-URL automatisch mit
     await page.getByRole('button', { name: 'DE', exact: true }).click();
@@ -103,6 +104,7 @@ test.describe('Veranstalter-Embed-Baukasten (/for-organizers/)', () => {
     await page.locator('[data-embed-format="nudge"]').click();
     await page.locator('[data-board-picker-clear]').click();
     await expect(eventIdField).toHaveValue('ev-midnight-swing');
+    await expect(page.locator('[data-embed-preview-frame]').first()).toHaveAttribute('sandbox', 'allow-scripts');
 
     // Leer / < min Toggle zeigt den Hinweis, dass der Nudge ausgeblendet wird
     await page.locator('[data-embed-data-toggle]').getByRole('button', { name: /Empty|Leer/ }).click();

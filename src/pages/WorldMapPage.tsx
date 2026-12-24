@@ -214,6 +214,71 @@ function escapeHtml(str: string): string {
     .replace(/'/g, '&#39;');
 }
 
+interface CountryCoverageStats {
+  wsdc: number;
+  pro: number;
+  social: number;
+  workshop: number;
+}
+
+function getCoverageStyle(stats: CountryCoverageStats | undefined): L.PathOptions {
+  if (!stats) {
+    return { stroke: false, fillOpacity: 0, interactive: false };
+  }
+  const hasWsdc = stats.wsdc > 0;
+  const hasPro = stats.pro > 0;
+  const hasSocial = stats.social > 0 || stats.workshop > 0;
+
+  if (hasWsdc && hasSocial) {
+    return {
+      color: '#0F766E',
+      weight: 1,
+      opacity: 0.55,
+      fillColor: '#0D9488',
+      fillOpacity: 0.24,
+      interactive: true,
+    };
+  }
+  if (!hasWsdc && hasPro) {
+    return {
+      color: '#B45309',
+      weight: 1,
+      opacity: 0.5,
+      fillColor: '#F59E0B',
+      fillOpacity: 0.2,
+      interactive: true,
+    };
+  }
+  if (!hasWsdc && hasSocial) {
+    return {
+      color: '#475569',
+      weight: 1,
+      opacity: 0.45,
+      fillColor: '#64748B',
+      fillOpacity: 0.16,
+      interactive: true,
+    };
+  }
+  // WSDC only
+  return {
+    color: '#0D9488',
+    weight: 1,
+    opacity: 0.4,
+    fillColor: '#14B8A6',
+    fillOpacity: 0.12,
+    interactive: true,
+  };
+}
+
+function formatCoverageTooltip(name: string, stats: CountryCoverageStats): string {
+  const parts: string[] = [];
+  if (stats.wsdc > 0) parts.push(`${stats.wsdc} WSDC`);
+  if (stats.pro > 0) parts.push(`${stats.pro} Pro`);
+  if (stats.social > 0) parts.push(`${stats.social} Socials`);
+  if (stats.workshop > 0) parts.push(`${stats.workshop} Workshops`);
+  return `<strong>${escapeHtml(name)}</strong><br/><span>${escapeHtml(parts.join(' · '))}</span>`;
+}
+
 export function WorldMapPage() {
   const locale = getCurrentLocale();
   const isDe = locale === 'de';
@@ -223,6 +288,8 @@ export function WorldMapPage() {
   const [events, setEvents] = useState<WcsEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [countriesGeo, setCountriesGeo] = useState<GeoJSON.FeatureCollection | null>(null);
+  const [showCountries, setShowCountries] = useState(true);
 
   const initialState = useMemo(() => readInitialUrlState(), []);
   const [activeTypes, setActiveTypes] = useState<Set<WorldEventType>>(initialState.types);
@@ -239,6 +306,22 @@ export function WorldMapPage() {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layerGroupRef = useRef<L.LayerGroup | null>(null);
+  const coverageLayerRef = useRef<L.GeoJSON | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/data/countries-110m.geojson')
+      .then((res) => (res.ok ? (res.json() as Promise<GeoJSON.FeatureCollection>) : null))
+      .then((geo) => {
+        if (!cancelled && geo) setCountriesGeo(geo);
+      })
+      .catch(() => {
+        // optional enhancement; map works without shading
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     applyTheme(theme, true);
@@ -339,6 +422,21 @@ export function WorldMapPage() {
     return set.size;
   }, [visibleItems]);
 
+  const coverageByCountry = useMemo(() => {
+    const map = new Map<string, CountryCoverageStats>();
+    for (const item of baseGeoItems) {
+      const code = item.ev.countryCode?.toUpperCase();
+      if (!code) continue;
+      let stats = map.get(code);
+      if (!stats) {
+        stats = { wsdc: 0, pro: 0, social: 0, workshop: 0 };
+        map.set(code, stats);
+      }
+      stats[item.type] += 1;
+    }
+    return map;
+  }, [baseGeoItems]);
+
   // Initialize Leaflet map once
   useEffect(() => {
     const container = mapContainerRef.current;
@@ -353,12 +451,19 @@ export function WorldMapPage() {
       zoomControl: false,
     });
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    // Dedicated pane above tiles (200) and below markers/overlays (400/600)
+    const coveragePane = map.createPane('coveragePane');
+    coveragePane.style.zIndex = '250';
+
+    const tileUrl = isDe
+      ? 'https://tile.openstreetmap.de/{z}/{x}/{y}.png'
+      : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+    L.tileLayer(tileUrl, {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       maxZoom: 19,
     }).addTo(map);
 
-    L.control.zoom({ position: 'bottomleft' }).addTo(map);
+    L.control.zoom({ position: 'topleft' }).addTo(map);
 
     const group = L.layerGroup().addTo(map);
     mapRef.current = map;
@@ -369,13 +474,65 @@ export function WorldMapPage() {
     };
     map.on('zoomend', onZoomEnd);
 
+    const rafId = window.requestAnimationFrame(() => {
+      map.invalidateSize();
+    });
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            map.invalidateSize();
+          })
+        : null;
+    resizeObserver?.observe(container);
+
     return () => {
+      window.cancelAnimationFrame(rafId);
+      resizeObserver?.disconnect();
+      if (coverageLayerRef.current) {
+        coverageLayerRef.current.remove();
+        coverageLayerRef.current = null;
+      }
       map.off('zoomend', onZoomEnd);
       map.remove();
       mapRef.current = null;
       layerGroupRef.current = null;
     };
-  }, []);
+  }, [isDe]);
+
+  // Render subtle country coverage shading (world/continent zoom only)
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    if (coverageLayerRef.current) {
+      coverageLayerRef.current.remove();
+      coverageLayerRef.current = null;
+    }
+
+    if (!showCountries || !countriesGeo || zoomLevel > 5) return;
+
+    const layer = L.geoJSON(countriesGeo, {
+      pane: 'coveragePane',
+      style: (feature) => {
+        const iso = String((feature?.properties as { iso?: string } | null)?.iso ?? '').toUpperCase();
+        return getCoverageStyle(coverageByCountry.get(iso));
+      },
+      onEachFeature: (feature, featureLayer) => {
+        const props = (feature?.properties ?? {}) as { iso?: string; nameDe?: string; nameEn?: string };
+        const iso = String(props.iso ?? '').toUpperCase();
+        const stats = coverageByCountry.get(iso);
+        if (!stats) return;
+        const name = (isDe ? props.nameDe : props.nameEn) || iso;
+        featureLayer.bindTooltip(formatCoverageTooltip(name, stats), {
+          sticky: true,
+          direction: 'top',
+          opacity: 0.96,
+        });
+      },
+    }).addTo(map);
+
+    coverageLayerRef.current = layer;
+  }, [countriesGeo, coverageByCountry, showCountries, zoomLevel, isDe]);
 
   // Re-render clusters / pins whenever filters, zoom, or viewMode change
   useEffect(() => {
@@ -653,6 +810,27 @@ export function WorldMapPage() {
                     {isDe ? 'Pins' : 'Pins'}
                   </button>
                 </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowCountries((prev) => !prev);
+                    trackUmamiEvent('Weltkarte: Länder-Flächen', { aktiv: showCountries ? 'nein' : 'ja' });
+                  }}
+                  aria-pressed={showCountries}
+                  title={
+                    isDe
+                      ? 'Länder farblich nach Event-Abdeckung hervorheben (Welt-Zoom)'
+                      : 'Shade countries by event coverage (world zoom)'
+                  }
+                  class={`px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                    showCountries
+                      ? 'bg-wcsPink-500/12 text-wcsPink-700 dark:text-wcsPink-300 border-wcsPink-500/40'
+                      : 'bg-wcsNavy-50 dark:bg-wcsNavy-800 text-wcsNavy-600 dark:text-slate-400 border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500'
+                  }`}
+                >
+                  {isDe ? 'Länder' : 'Countries'}
+                </button>
               </div>
             </div>
           </div>
@@ -674,7 +852,7 @@ export function WorldMapPage() {
           )}
 
           {/* Bottom-left Legend Pill */}
-          <div class="absolute left-4 bottom-6 z-[400] hidden sm:flex items-center gap-3 px-3.5 py-2 rounded-full bg-white/95 dark:bg-wcsNavy-900/95 border border-wcsNavy-200 dark:border-slate-700 shadow-md text-[11px] font-semibold text-wcsNavy-700 dark:text-slate-200">
+          <div class="absolute left-4 bottom-6 z-[400] hidden sm:flex flex-wrap items-center gap-x-3 gap-y-1 px-3.5 py-2 rounded-2xl bg-white/95 dark:bg-wcsNavy-900/95 border border-wcsNavy-200 dark:border-slate-700 shadow-md text-[11px] font-semibold text-wcsNavy-700 dark:text-slate-200">
             {ALL_TYPES.map((type) => (
               <span key={type} class="inline-flex items-center gap-1.5">
                 <span
@@ -685,6 +863,23 @@ export function WorldMapPage() {
                 {getTypeLabel(type, locale)}
               </span>
             ))}
+            {showCountries && zoomLevel <= 5 && (
+              <>
+                <span class="h-3 w-px bg-wcsNavy-200 dark:bg-slate-700" aria-hidden="true" />
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-[#0D9488]/30 border border-[#0F766E]/60" aria-hidden="true" />
+                  {isDe ? 'WSDC + Socials' : 'WSDC + Socials'}
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-[#14B8A6]/15 border border-[#0D9488]/50" aria-hidden="true" />
+                  {isDe ? 'Nur WSDC' : 'WSDC only'}
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-[#64748B]/20 border border-[#475569]/50" aria-hidden="true" />
+                  {isDe ? 'Socials/Workshops' : 'Socials/Workshops'}
+                </span>
+              </>
+            )}
           </div>
 
           {/* Floating Event Preview Card (right on desktop, bottom sheet on mobile) */}

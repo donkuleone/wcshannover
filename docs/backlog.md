@@ -525,6 +525,12 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
     * `1200×630` OG-Image für Sugar Push via `npm run og:all` mitgenerieren (`GEMINI.md` OG-Image-Pflegepflicht).
     * Icons in Markenfarben (`src/lib/brandIcons.ts`, keine System-Emojis).
     * Vor Commit: `npm run test:all` (inkl. `tests/sugarpush-smoke.spec.ts`).
+  * **Länder-Einfärbung & DE/EN-OSM-Tiles *(✅ Umgesetzt am 24.12.2026)*:**
+    * Kompaktes Natural Earth `110m` GeoJSON lokal unter `public/data/countries-110m.geojson` (173 Länder, ~165 KB, 0 API-Keys) in eigener Leaflet-Pane (`coveragePane`, `zIndex: 250`) mit Toggle (`Länder`/`Countries`), Auto-Hide ab `zoom > 5`, abgestufter Farbgebung (WSDC + Socials / Pro / Socials & Workshops / nur WSDC) und lokalisiertem Hover-Tooltip (`nameDe`/`nameEn`).
+    * Kacheln API-Key-frei je Sprache: DE (`/de/weltkarte/`) nutzt `tile.openstreetmap.de/{z}/{x}/{y}.png` (deutsche/lateinische Ortsnamen), EN (`/world-map/`) nutzt `tile.openstreetmap.org/{z}/{x}/{y}.png`; Dark-Mode-Filter auf `#world-map-container .leaflet-tile-pane` lässt Marker & Länderfarben unverfälscht.
+  * **Offen / später evaluieren – Wechsel auf CARTO Basemaps mit kostenlosem API-Key *(aufgenommen am 24.12.2026)*:**
+    * Seit September 2026 sind CARTO-Rasterkacheln (`basemaps.cartocdn.com`) **nicht mehr API-Key-frei** (ohne Key erscheint ein „API KEY REQUIRED“-Wasserzeichen). Kostenlos bis **5 Mio. Tile-Requests/Monat** für nicht-kommerzielle Projekte (kommerziell bis 1 Mio., Referer-Sperre auf `sugarpush.dance` möglich, Key via https://carto.com/basemaps/apikey/).
+    * **Mehrwert bei Wechsel:** Einheitlich ruhiger, moderner Kartenstil für DE & EN (kein Stilbruch zwischen `openstreetmap.de` und `.org`), echte Dark-Mode-Tiles (`dark_all`) und überwiegend lateinische/englische Labels weltweit. Vor einer Umsetzung bewusst die Ausnahme zur API-Key-frei-Leitplanke in `GEMINI.md` prüfen und den Key als Build-Variable (`VITE_CARTO_API_KEY`) anbinden.
 
 ### Priorisierte Reihenfolge & offene UI-Entscheidung (Top 2 Features)
 

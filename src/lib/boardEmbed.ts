@@ -646,22 +646,29 @@ export function renderBoardSectionHtml(params: {
         <div>
           <span class="board-seg-label">${isEn ? 'Category' : 'Kategorie'}</span>
           <div class="board-seg">
-            <button type="button" class="board-seg-btn" data-btype="ticket" aria-pressed="true">${isEn ? 'Ticket' : 'Ticket'}</button>
+            <button type="button" class="board-seg-btn" data-btype="ticket" aria-pressed="false">${isEn ? 'Ticket' : 'Ticket'}</button>
             <button type="button" class="board-seg-btn" data-btype="pairup" aria-pressed="false">${isEn ? 'Partner' : 'Partner:in'}</button>
           </div>
         </div>
         <div>
           <span class="board-seg-label">${isEn ? 'Offer / Request' : 'Angebot / Gesuch'}</span>
           <div class="board-seg">
-            <button type="button" class="board-seg-btn" data-bdir="offer" aria-pressed="true">${isEn ? 'Offer' : 'Biete an'}</button>
+            <button type="button" class="board-seg-btn" data-bdir="offer" aria-pressed="false">${isEn ? 'Offer' : 'Biete an'}</button>
             <button type="button" class="board-seg-btn" data-bdir="seek" aria-pressed="false">${isEn ? 'Request' : 'Suche'}</button>
           </div>
         </div>
       </div>
+      <p id="bf-pick-hint" class="board-privacy-box" style="margin-top:0.25rem;margin-bottom:0.65rem">${
+        isEn
+          ? 'First choose a category (Ticket / Partner) and Offer or Request above to open the next fields.'
+          : 'Wähle zuerst oben Kategorie (Ticket / Partner:in) und Angebot oder Gesuch, um die nächsten Felder zu öffnen.'
+      }</p>
+      <div id="bf-details-wrap" hidden>
       <div class="board-grid-2">
         <div class="board-field" id="bf-ticket-kind-wrap">
-          <label for="bf-ticket-kind">${isEn ? 'Ticket type' : 'Ticket-Art'}</label>
-          <select id="bf-ticket-kind" name="ticketKind">
+          <label for="bf-ticket-kind">${isEn ? 'Ticket type *' : 'Ticket-Art *'}</label>
+          <select id="bf-ticket-kind" name="ticketKind" required>
+            <option value="" selected>${isEn ? 'Please select …' : 'Bitte wählen …'}</option>
             ${BOARD_TICKET_KIND_OPTIONS.map((k) => {
               const label =
                 k === 'couple_part'
@@ -682,8 +689,9 @@ export function renderBoardSectionHtml(params: {
           </select>
         </div>
         <div class="board-field" id="bf-role-wrap">
-          <label for="bf-role">${isEn ? 'Role' : 'Rolle'}</label>
-          <select id="bf-role" name="role">
+          <label for="bf-role">${isEn ? 'Role *' : 'Rolle *'}</label>
+          <select id="bf-role" name="role" required>
+            <option value="" selected>${isEn ? 'Please select …' : 'Bitte wählen …'}</option>
             ${BOARD_ROLE_OPTIONS.map((r) => {
               const label =
                 r === 'leader' ? 'Leader' : r === 'follower' ? 'Follower' : isEn ? 'Any / Switch' : 'Egal / Switch';
@@ -747,6 +755,7 @@ export function renderBoardSectionHtml(params: {
           <button type="button" class="board-alias-roll" id="bf-summary-roll" data-board-summary-roll title="${isEn ? 'Roll a different phrasing' : 'Andere Formulierung würfeln'}" aria-label="${isEn ? 'Roll a different phrasing' : 'Andere Formulierung würfeln'}">${DICE_ICON_SVG}</button>
         </div>
       </div>
+      </div>
       <p class="board-disclaimer" id="bf-disclaimer">${
         isEn
           ? 'Community board only: pay directly &amp; verify name transfer with the organizer. Max. face value. No payment handling or liability.'
@@ -755,7 +764,7 @@ export function renderBoardSectionHtml(params: {
       <div id="bf-feedback" hidden></div>
       <div style="display:flex;justify-content:flex-end;gap:0.5rem;margin-top:0.85rem">
         <button type="button" class="btn" id="board-composer-cancel">${isEn ? 'Cancel' : 'Abbrechen'}</button>
-        <button type="submit" class="btn btn-primary" id="bf-submit">${isEn ? 'Post entry' : 'Eintrag absenden'}</button>
+        <button type="submit" class="btn btn-primary" id="bf-submit" disabled>${isEn ? 'Post entry' : 'Eintrag absenden'}</button>
       </div>
     </form>
   </div>
@@ -883,8 +892,8 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
     var repForm = document.getElementById('board-report-form');
     var lastReportBtn = null;
     var activeFilter = 'all';
-    var activeType = 'ticket';
-    var activeDirection = 'offer';
+    var activeType = '';
+    var activeDirection = '';
     var showAllPosts = false;
     var pendingReplyPostId = '';
     var highlightedPostId = '';
@@ -1075,11 +1084,42 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
       if (!pp) return rendered;
       return rendered.slice(-1) === '.' ? (rendered.slice(0, -1) + ' ' + pp + '.') : (rendered + ' ' + pp);
     }
+    function syncComposerStep() {
+      var ready = !!(activeType && activeDirection);
+      var hintEl = document.getElementById('bf-pick-hint');
+      var wrapEl = document.getElementById('bf-details-wrap');
+      var submitEl = document.getElementById('bf-submit');
+      if (hintEl) hintEl.hidden = ready;
+      if (wrapEl) wrapEl.hidden = !ready;
+      if (submitEl && submitEl.getAttribute('data-done') !== '1') submitEl.disabled = !ready;
+      var isTicket = activeType === 'ticket';
+      var tkWrap = document.getElementById('bf-ticket-kind-wrap');
+      var tkEl = document.getElementById('bf-ticket-kind');
+      var priceWrap = document.getElementById('bf-price-wrap');
+      var priceEl = document.getElementById('bf-price');
+      var lvlWrap = document.getElementById('bf-level-wrap');
+      var ppWrap = document.getElementById('bf-purposes-wrap');
+      if (tkWrap) tkWrap.hidden = !isTicket;
+      if (tkEl) tkEl.required = ready && isTicket;
+      if (priceWrap) priceWrap.hidden = !isTicket;
+      if (priceEl) priceEl.required = ready && isTicket;
+      if (lvlWrap) lvlWrap.hidden = isTicket;
+      if (ppWrap) ppWrap.hidden = isTicket;
+      var rwEl = document.getElementById('bf-role-wrap');
+      var roleEl = document.getElementById('bf-role');
+      var hideRole = isTicket && !!tkEl && tkEl.value === 'couple_both';
+      if (rwEl) rwEl.hidden = hideRole;
+      if (roleEl) roleEl.required = ready && !hideRole;
+    }
     function updateComposerPreview() {
       var prevEl = document.getElementById('bf-summary-preview');
       if (!prevEl || !compForm) return;
+      if (!activeType || !activeDirection) {
+        prevEl.value = '';
+        return;
+      }
       var tkEl = document.getElementById('bf-ticket-kind');
-      var chosenTk = activeType === 'ticket' ? ((tkEl && tkEl.value) || 'single') : '';
+      var chosenTk = activeType === 'ticket' ? ((tkEl && tkEl.value) || '') : '';
       var roleEl = compForm.role;
       var priceEl = document.getElementById('bf-price');
       var currEl = document.getElementById('bf-currency');
@@ -1130,6 +1170,15 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         } else if (fb) {
           fb.hidden = true;
         }
+        activeType = '';
+        activeDirection = '';
+        compModal.querySelectorAll('[data-btype], [data-bdir]').forEach(function (b) {
+          b.setAttribute('aria-pressed', 'false');
+        });
+        var tkReset = document.getElementById('bf-ticket-kind');
+        if (tkReset) tkReset.value = '';
+        var roleReset = document.getElementById('bf-role');
+        if (roleReset) roleReset.value = '';
         var ni = document.getElementById('bf-name');
         if (ni && !String(ni.value || '').trim()) {
           ni.value = rollBoardAlias('');
@@ -1145,6 +1194,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         activePurposes = ['registration'];
         syncComposerPurposeChips();
         activeSummaryVariant = pickSummaryVariant();
+        syncComposerStep();
         updateComposerPreview();
         compModal.hidden = false;
       }
@@ -1873,39 +1923,28 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
 
     if (compModal) compModal.querySelectorAll('[data-btype]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        activeType = btn.getAttribute('data-btype') || 'ticket';
+        activeType = btn.getAttribute('data-btype') || '';
         compModal.querySelectorAll('[data-btype]').forEach(function (b) {
           b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
         });
-        var isTicket = activeType === 'ticket';
-        document.getElementById('bf-ticket-kind-wrap').hidden = !isTicket;
-        document.getElementById('bf-price-wrap').hidden = !isTicket;
-        var bfPriceEl = document.getElementById('bf-price');
-        if (bfPriceEl) bfPriceEl.required = isTicket;
-        document.getElementById('bf-level-wrap').hidden = isTicket;
-        var bfPpWrap = document.getElementById('bf-purposes-wrap');
-        if (bfPpWrap) bfPpWrap.hidden = isTicket;
-        syncComposerRoleVisibility();
+        syncComposerStep();
         updateComposerPreview();
       });
     });
 
     function syncComposerRoleVisibility() {
-      var tkEl = document.getElementById('bf-ticket-kind');
-      var rwEl = document.getElementById('bf-role-wrap');
-      if (rwEl) {
-        rwEl.hidden = activeType === 'ticket' && !!tkEl && tkEl.value === 'couple_both';
-      }
+      syncComposerStep();
     }
     var bfTkEl = document.getElementById('bf-ticket-kind');
     if (bfTkEl) bfTkEl.addEventListener('change', syncComposerRoleVisibility);
 
     if (compModal) compModal.querySelectorAll('[data-bdir]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        activeDirection = btn.getAttribute('data-bdir') || 'offer';
+        activeDirection = btn.getAttribute('data-bdir') || '';
         compModal.querySelectorAll('[data-bdir]').forEach(function (b) {
           b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
         });
+        syncComposerStep();
         updateComposerPreview();
       });
     });
@@ -1914,6 +1953,28 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
       e.preventDefault();
       var fb = document.getElementById('bf-feedback');
       var submitBtn = document.getElementById('bf-submit');
+      if (!activeType || !activeDirection) {
+        fb.hidden = false;
+        fb.className = 'board-error';
+        fb.textContent = isEn
+          ? 'Please choose a category (Ticket/Partner) and Offer or Request first.'
+          : 'Bitte wähle zuerst Kategorie (Ticket/Partner:in) und Angebot oder Gesuch.';
+        return;
+      }
+      var chosenTk = activeType === 'ticket' ? String(compForm.ticketKind.value || '').trim() : '';
+      if (activeType === 'ticket' && !chosenTk) {
+        fb.hidden = false;
+        fb.className = 'board-error';
+        fb.textContent = isEn ? 'Please choose a ticket type.' : 'Bitte wähle eine Ticket-Art.';
+        return;
+      }
+      var chosenRole = activeType === 'ticket' && chosenTk === 'couple_both' ? 'any' : String(compForm.role.value || '').trim();
+      if (!chosenRole) {
+        fb.hidden = false;
+        fb.className = 'board-error';
+        fb.textContent = isEn ? 'Please choose a role.' : 'Bitte wähle eine Rolle.';
+        return;
+      }
       var rawPrice = activeType === 'ticket' ? String(compForm.priceAmount.value || '').trim() : '';
       if (activeType === 'ticket' && (!rawPrice || !/^[0-9]+$/.test(rawPrice))) {
         fb.hidden = false;
@@ -1928,7 +1989,6 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         return;
       }
       submitBtn.disabled = true;
-      var chosenTk = activeType === 'ticket' ? compForm.ticketKind.value : '';
       var payload = {
         hp: compForm.hp.value,
         eventId: eventId,
@@ -1938,7 +1998,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         boardType: activeType,
         direction: activeDirection,
         ticketKind: chosenTk,
-        role: activeType === 'ticket' && chosenTk === 'couple_both' ? 'any' : compForm.role.value,
+        role: chosenRole,
         priceAmount: rawPrice,
         currency: activeType === 'ticket' ? (compForm.currency.value || 'EUR') : 'EUR',
         level: activeType === 'pairup' ? compForm.level.value : '',

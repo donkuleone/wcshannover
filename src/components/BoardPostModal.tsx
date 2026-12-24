@@ -64,10 +64,10 @@ export function BoardPostModal({
 }: BoardPostModalProps) {
   const isDe = locale === 'de';
   const [eventId, setEventId] = useState(initialEventId);
-  const [boardType, setBoardType] = useState<BoardType>(initialBoardType);
-  const [direction, setDirection] = useState<BoardDirection>(initialBoardType === 'pairup' ? 'seek' : 'offer');
-  const [ticketKind, setTicketKind] = useState<BoardTicketKind>('couple_part');
-  const [role, setRole] = useState<BoardRole>('leader');
+  const [boardType, setBoardType] = useState<'' | BoardType>('');
+  const [direction, setDirection] = useState<'' | BoardDirection>('');
+  const [ticketKind, setTicketKind] = useState<BoardTicketKind>('');
+  const [role, setRole] = useState<BoardRole>('');
   const [level, setLevel] = useState('Newcomer');
   const [pairupPurposes, setPairupPurposes] = useState<BoardPairupPurpose[]>(['registration']);
   const [price, setPrice] = useState('');
@@ -85,8 +85,10 @@ export function BoardPostModal({
   useEffect(() => {
     if (!open) return;
     setEventId(initialEventId);
-    setBoardType(initialBoardType);
-    setDirection(initialBoardType === 'pairup' ? 'seek' : 'offer');
+    setBoardType('');
+    setDirection('');
+    setTicketKind('');
+    setRole('');
     setLevel('Newcomer');
     setPairupPurposes(['registration']);
     setPrice('');
@@ -158,6 +160,7 @@ export function BoardPostModal({
     });
   };
 
+  const selectionComplete = boardType !== '' && direction !== '';
   const previewPrice =
     boardType === 'ticket'
       ? (() => {
@@ -165,20 +168,22 @@ export function BoardPostModal({
           return parsed.ok ? parsed.price : '';
         })()
       : '';
-  const summaryPreview = formatBoardPostSummary(
-    {
-      displayName: displayName.trim() || (isDe ? 'Dein Name' : 'Your name'),
-      boardType,
-      direction,
-      ticketKind: boardType === 'ticket' ? ticketKind : '',
-      role: boardType === 'ticket' && ticketKind === 'couple_both' ? 'any' : role,
-      level: boardType === 'pairup' ? level.trim() : '',
-      pairupPurposes: boardType === 'pairup' ? pairupPurposes : [],
-      price: previewPrice,
-      summaryVariant,
-    },
-    locale,
-  );
+  const summaryPreview = selectionComplete
+    ? formatBoardPostSummary(
+        {
+          displayName: displayName.trim() || (isDe ? 'Dein Name' : 'Your name'),
+          boardType,
+          direction,
+          ticketKind: boardType === 'ticket' ? ticketKind : '',
+          role: boardType === 'ticket' && ticketKind === 'couple_both' ? 'any' : role,
+          level: boardType === 'pairup' ? level.trim() : '',
+          pairupPurposes: boardType === 'pairup' ? pairupPurposes : [],
+          price: previewPrice,
+          summaryVariant,
+        },
+        locale,
+      )
+    : '';
 
   const handleSubmit = async (e: Event) => {
     e.preventDefault();
@@ -186,6 +191,22 @@ export function BoardPostModal({
 
     if (!selectedEvent) {
       setError(isDe ? 'Bitte wähle zuerst ein Event aus.' : 'Please select an event first.');
+      return;
+    }
+    if (!boardType || !direction) {
+      setError(
+        isDe
+          ? 'Bitte wähle zuerst Kategorie (Ticket/Partner:in) und Angebot oder Gesuch.'
+          : 'Please choose a category (Ticket/Partner) and Offer or Request first.',
+      );
+      return;
+    }
+    if (boardType === 'ticket' && !ticketKind) {
+      setError(isDe ? 'Bitte wähle eine Ticket-Art.' : 'Please choose a ticket type.');
+      return;
+    }
+    if (!(boardType === 'ticket' && ticketKind === 'couple_both') && !role) {
+      setError(isDe ? 'Bitte wähle eine Rolle.' : 'Please choose a role.');
       return;
     }
     const cleanPrice = price.trim();
@@ -413,18 +434,28 @@ export function BoardPostModal({
               </div>
             </div>
 
+            {!selectionComplete ? (
+              <p class="rounded-xl border border-dashed border-wcsNavy-200 dark:border-slate-700 bg-slate-50/70 dark:bg-wcsNavy-900/40 px-3 py-2.5 text-xs text-wcsNavy-600 dark:text-slate-300">
+                {isDe
+                  ? 'Wähle zuerst oben Kategorie (Ticket / Partner:in) und Angebot oder Gesuch, um die nächsten Felder zu öffnen.'
+                  : 'First choose a category (Ticket / Partner) and Offer or Request above to open the next fields.'}
+              </p>
+            ) : (
+            <>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {boardType === 'ticket' && (
                 <div>
                   <label for="board-modal-ticket-kind" class={LABEL_CLASS}>
-                    {isDe ? 'Ticket-Art' : 'Ticket type'}
+                    {isDe ? 'Ticket-Art *' : 'Ticket type *'}
                   </label>
                   <select
                     id="board-modal-ticket-kind"
+                    required
                     value={ticketKind}
                     onChange={(e) => setTicketKind((e.currentTarget as HTMLSelectElement).value as BoardTicketKind)}
                     class={INPUT_CLASS}
                   >
+                    <option value="">{isDe ? 'Bitte wählen …' : 'Please select …'}</option>
                     {BOARD_TICKET_KIND_OPTIONS.map((k) => (
                       <option key={k} value={k}>
                         {k === 'couple_part'
@@ -448,14 +479,16 @@ export function BoardPostModal({
               {!(boardType === 'ticket' && ticketKind === 'couple_both') && (
                 <div>
                   <label for="board-modal-role" class={LABEL_CLASS}>
-                    {isDe ? 'Rolle' : 'Role'}
+                    {isDe ? 'Rolle *' : 'Role *'}
                   </label>
                   <select
                     id="board-modal-role"
+                    required
                     value={role}
                     onChange={(e) => setRole((e.currentTarget as HTMLSelectElement).value as BoardRole)}
                     class={INPUT_CLASS}
                   >
+                    <option value="">{isDe ? 'Bitte wählen …' : 'Please select …'}</option>
                     {BOARD_ROLE_OPTIONS.map((r) => (
                       <option key={r} value={r}>
                         {r === 'leader' ? 'Leader' : r === 'follower' ? 'Follower' : isDe ? 'Egal / Switch' : 'Any / Switch'}
@@ -657,6 +690,8 @@ export function BoardPostModal({
                 />
               </div>
             </div>
+            </>
+            )}
 
             {/* Honeypot gegen Spam-Bots */}
             <input
@@ -696,7 +731,7 @@ export function BoardPostModal({
               </button>
               <button
                 type="submit"
-                disabled={submitting}
+                disabled={submitting || !selectionComplete}
                 data-board-modal-submit
                 class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-wcsPink-600 hover:bg-wcsPink-700 dark:bg-wcsPink-500 dark:hover:bg-wcsPink-400 text-white dark:text-wcsNavy-950 shadow-sm transition-colors cursor-pointer disabled:opacity-60"
               >

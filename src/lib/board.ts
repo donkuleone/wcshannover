@@ -605,24 +605,35 @@ export function validateNewBoardPost(
   const direction: BoardDirection = directionRaw;
 
   const rawTicketKind = cleanText(raw.ticketKind, 20).toLowerCase();
-  const ticketKind: BoardTicketKind =
-    boardType === 'ticket' &&
-    (rawTicketKind === 'single' ||
+  let ticketKind: BoardTicketKind = '';
+  if (boardType === 'ticket') {
+    if (
+      rawTicketKind === 'single' ||
       rawTicketKind === 'couple_part' ||
       rawTicketKind === 'couple_both' ||
-      rawTicketKind === 'party')
-      ? rawTicketKind
-      : boardType === 'ticket'
-        ? 'single'
-        : '';
+      rawTicketKind === 'party'
+    ) {
+      ticketKind = rawTicketKind;
+    } else {
+      return {
+        ok: false,
+        error: locale === 'en' ? 'Please choose a ticket type.' : 'Bitte wähle eine Ticket-Art.',
+      };
+    }
+  }
 
   const rawRole = cleanText(raw.role, 16).toLowerCase();
-  const role: BoardRole =
-    boardType === 'ticket' && ticketKind === 'couple_both'
-      ? 'any'
-      : rawRole === 'leader' || rawRole === 'follower' || rawRole === 'any'
-        ? rawRole
-        : 'any';
+  let role: BoardRole;
+  if (boardType === 'ticket' && ticketKind === 'couple_both') {
+    role = 'any';
+  } else if (rawRole === 'leader' || rawRole === 'follower' || rawRole === 'any') {
+    role = rawRole;
+  } else {
+    return {
+      ok: false,
+      error: locale === 'en' ? 'Please choose a role.' : 'Bitte wähle eine Rolle.',
+    };
+  }
 
   const rawLevel = cleanText(raw.level, 48);
   const level =
@@ -715,24 +726,35 @@ export function validateEditBoardPost(
   const direction: BoardDirection = directionRaw;
 
   const rawTicketKind = cleanText(raw.ticketKind, 20).toLowerCase();
-  const ticketKind: BoardTicketKind =
-    boardType === 'ticket' &&
-    (rawTicketKind === 'single' ||
+  let ticketKind: BoardTicketKind = '';
+  if (boardType === 'ticket') {
+    if (
+      rawTicketKind === 'single' ||
       rawTicketKind === 'couple_part' ||
       rawTicketKind === 'couple_both' ||
-      rawTicketKind === 'party')
-      ? rawTicketKind
-      : boardType === 'ticket'
-        ? 'single'
-        : '';
+      rawTicketKind === 'party'
+    ) {
+      ticketKind = rawTicketKind;
+    } else {
+      return {
+        ok: false,
+        error: locale === 'en' ? 'Please choose a ticket type.' : 'Bitte wähle eine Ticket-Art.',
+      };
+    }
+  }
 
   const rawRole = cleanText(raw.role, 16).toLowerCase();
-  const role: BoardRole =
-    boardType === 'ticket' && ticketKind === 'couple_both'
-      ? 'any'
-      : rawRole === 'leader' || rawRole === 'follower' || rawRole === 'any'
-        ? rawRole
-        : 'any';
+  let role: BoardRole;
+  if (boardType === 'ticket' && ticketKind === 'couple_both') {
+    role = 'any';
+  } else if (rawRole === 'leader' || rawRole === 'follower' || rawRole === 'any') {
+    role = rawRole;
+  } else {
+    return {
+      ok: false,
+      error: locale === 'en' ? 'Please choose a role.' : 'Bitte wähle eine Rolle.',
+    };
+  }
 
   const rawLevel = cleanText(raw.level, 48);
   const level =

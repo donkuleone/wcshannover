@@ -429,7 +429,7 @@ function translateTicketLabelEn(raw: string): string {
  * Klassifiziert den Ticket- & Role-Balance-Status für einheitliche Badge-Farben.
  * Erkennt optionale Fristen wie `Early Bird bis 15.02.2027`:
  * - Abgelaufene Fristen (`deadlineIso < todayIso`) liefern `null` (automatischer Verfallsschutz).
- * - In den letzten 7 Tagen vor Ablauf wechselt das Badge auf `warning` (Amber) inkl. `⏰`.
+ * - In den letzten 7 Tagen vor Ablauf wechselt das Badge auf `warning` (Amber), ohne Icon.
  */
 export function classifyTicketStatus(
   raw?: string,
@@ -469,7 +469,7 @@ export function classifyTicketStatus(
         : `${baseText} bis ${deadline.fullDe}`;
     if (daysLeft !== undefined && daysLeft <= 7) {
       return {
-        label: `⏰ ${compactLabel}`,
+        label: compactLabel,
         fullLabel: fullDeadlineLabel,
         tone: 'warning',
         deadlineIso: deadline.deadlineIso,

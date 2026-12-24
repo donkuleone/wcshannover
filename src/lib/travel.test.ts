@@ -211,7 +211,7 @@ describe('travel & enrichment helpers', () => {
       daysLeft: 61,
     });
     expect(classifyTicketStatus('Early Bird bis 20.12.2026', '2026-12-16')).toEqual({
-      label: '⏰ Early Bird bis 20.12.',
+      label: 'Early Bird bis 20.12.',
       fullLabel: 'Early Bird bis 20.12.2026',
       tone: 'warning',
       deadlineIso: '2026-12-20',

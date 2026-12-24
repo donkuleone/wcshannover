@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import {
+  BANKNOTE_ICON_PATH,
   LOCATION_PIN_INNER_PATH,
   LOCATION_PIN_OUTER_PATH,
   PARTY_ICON_PATH,
   PIN_ICON_PATH,
+  USERS_ICON_PATH,
 } from '../lib/brandIcons.ts';
 import { buildGoogleMapsDirectionsUrl, buildGoogleMapsPlaceUrl } from '../lib/calendar.ts';
 import { ACTIVE_BRAND, CATEGORY_COLORS } from '../lib/config.ts';
@@ -781,15 +783,40 @@ export function EventCard({
         )}
 
         {(showOrganizerSeparately || event.preis) && (
-          <p class="text-xs text-wcsNavy-500 dark:text-slate-400">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-wcsNavy-500 dark:text-slate-400">
             {showOrganizerSeparately && (
-              <span class="font-semibold text-wcsNavy-700 dark:text-slate-300">
-                {event.veranstalter}
+              <span class="inline-flex items-start gap-1.5 min-w-0 font-semibold text-wcsNavy-700 dark:text-slate-300">
+                <svg
+                  class="w-3.5 h-3.5 shrink-0 mt-[0.15em] text-wcsPink-600 dark:text-wcsPink-400"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path stroke-linecap="round" stroke-linejoin="round" d={USERS_ICON_PATH} />
+                </svg>
+                <span class="break-words">{event.veranstalter}</span>
               </span>
             )}
-            {showOrganizerSeparately && event.preis ? ' · ' : ''}
-            {event.preis && <span>{formatInlinePrice(event.preis)}</span>}
-          </p>
+            {event.preis && (
+              <span class="inline-flex items-start gap-1.5 min-w-0">
+                <svg
+                  class="w-3.5 h-3.5 shrink-0 mt-[0.15em] text-wcsPink-600 dark:text-wcsPink-400"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path stroke-linecap="round" stroke-linejoin="round" d={BANKNOTE_ICON_PATH} />
+                </svg>
+                <span class="break-words">{formatInlinePrice(event.preis)}</span>
+              </span>
+            )}
+          </div>
         )}
 
         {(() => {

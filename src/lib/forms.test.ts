@@ -163,3 +163,28 @@ describe('Formular-Limits & Sanitization (forms.ts)', () => {
     expect(workshop.anmeldung).toBe('https://example.org/ws/reg');
   });
 });
+
+describe('resolveApiEndpoint', () => {
+  it('uses relative paths on *.pages.dev and sugarpush.dance', async () => {
+    const { resolveApiEndpoint } = await import('./forms.ts');
+    expect(resolveApiEndpoint('/api/submit', 'feat-xyz.sugarpush.pages.dev')).toBe('/api/submit');
+    expect(resolveApiEndpoint('/api/submit', 'feat-xyz.wcs-hannover.pages.dev')).toBe('/api/submit');
+    expect(resolveApiEndpoint('/api/extract-url', 'sugarpush.dance')).toBe('/api/extract-url');
+    expect(resolveApiEndpoint('/api/extract-flyer', 'www.sugarpush.dance')).toBe('/api/extract-flyer');
+  });
+
+  it('falls back to https://sugarpush.dance on other hosts', async () => {
+    const { resolveApiEndpoint } = await import('./forms.ts');
+    expect(resolveApiEndpoint('/api/submit', 'www.wcs-hannover.de')).toBe('https://sugarpush.dance/api/submit');
+    expect(resolveApiEndpoint('/api/resolve-maps-link', 'localhost')).toBe(
+      'https://sugarpush.dance/api/resolve-maps-link',
+    );
+  });
+
+  it('honors explicit API base override and normalizes slashes', async () => {
+    const { resolveApiEndpoint } = await import('./forms.ts');
+    expect(resolveApiEndpoint('api/submit', 'www.wcs-hannover.de', 'https://staging.example/')).toBe(
+      'https://staging.example/api/submit',
+    );
+  });
+});

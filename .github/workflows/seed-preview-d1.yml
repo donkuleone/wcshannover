@@ -1,0 +1,50 @@
+name: Seed Preview D1
+
+on:
+  workflow_dispatch:
+    inputs:
+      reset_events:
+        description: 'Tabelle events vor dem Seed leeren (nur Preview-D1)'
+        required: false
+        type: boolean
+        default: false
+      schema_only:
+        description: 'Nur Schema & Migrationen anwenden (keine Events schreiben)'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: seed-preview-d1
+  cancel-in-progress: false
+
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Seed sugarpush-events-preview
+        run: |
+          ARGS=""
+          if [ "${{ inputs.reset_events }}" = "true" ]; then
+            ARGS="$ARGS --reset-events"
+          fi
+          if [ "${{ inputs.schema_only }}" = "true" ]; then
+            ARGS="$ARGS --schema-only"
+          fi
+          node scripts/seed-preview-d1.mjs $ARGS
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_D1_PREVIEW_DATABASE_ID: ${{ secrets.CLOUDFLARE_D1_PREVIEW_DATABASE_ID }}
+          CLOUDFLARE_D1_DATABASE_ID: ${{ secrets.CLOUDFLARE_D1_DATABASE_ID }}

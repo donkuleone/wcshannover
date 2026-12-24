@@ -44,6 +44,40 @@ export function sanitizeMultiLine(value: string, maxLength: number): string {
   return value.replace(/\r\n?/g, '\n').trim().slice(0, maxLength);
 }
 
+/**
+ * Löst öffentliche API-Pfade umgebungsabhängig auf:
+ * - optionales `VITE_API_BASE` überschreibt die Basis-URL explizit
+ * - auf `*.pages.dev` sowie `sugarpush.dance` / `www.sugarpush.dance` relativer Pfad (`/api/...`),
+ *   damit PR-Previews gegen ihre eigene Preview-D1 statt gegen Produktion laufen
+ * - sonst (z. B. `wcs-hannover.de`, lokal ohne Proxy) Fallback auf `https://sugarpush.dance`
+ */
+export function resolveApiEndpoint(
+  path: string,
+  hostname?: string,
+  apiBaseOverride?: string,
+): string {
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  const envOverride =
+    typeof import.meta !== 'undefined'
+      ? (import.meta as { env?: { VITE_API_BASE?: string } }).env?.VITE_API_BASE
+      : undefined;
+  const override = String(apiBaseOverride ?? envOverride ?? '')
+    .trim()
+    .replace(/\/+$/, '');
+  if (override) {
+    return `${override}${normalizedPath}`;
+  }
+  const host = (
+    hostname ?? (typeof window !== 'undefined' ? window.location.hostname : '')
+  )
+    .trim()
+    .toLowerCase();
+  if (host.endsWith('.pages.dev') || host === 'sugarpush.dance' || host === 'www.sugarpush.dance') {
+    return normalizedPath;
+  }
+  return `https://sugarpush.dance${normalizedPath}`;
+}
+
 export const D1_SUBMIT_ENDPOINT = 'https://sugarpush.dance/api/submit';
 export const D1_RESOLVE_MAPS_ENDPOINT = 'https://sugarpush.dance/api/resolve-maps-link';
 export const D1_EXTRACT_FLYER_ENDPOINT = 'https://sugarpush.dance/api/extract-flyer';
@@ -64,7 +98,7 @@ export async function postToWebApp(payload: Record<string, unknown>): Promise<We
     throw new Error(localizeError('Die Eingabe ist insgesamt zu lang. Bitte kürze deine Angaben.'));
   }
 
-  const res = await fetch(D1_SUBMIT_ENDPOINT, {
+  const res = await fetch(resolveApiEndpoint('/api/submit'), {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

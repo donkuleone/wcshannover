@@ -4,12 +4,10 @@ import {
   buildPreviewEventFromFormState,
   buildSubmitModePath,
   clearSubmitDeepLink,
-  D1_EXTRACT_FLYER_ENDPOINT,
-  D1_EXTRACT_URL_ENDPOINT,
-  D1_RESOLVE_MAPS_ENDPOINT,
   FORM_LIMITS,
   parseSubmitDeepLink,
   postToWebApp,
+  resolveApiEndpoint,
   sanitizeMultiLine,
   sanitizeSingleLine,
   supportsSubmitPreview,
@@ -326,7 +324,7 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
     const localFallback = localParsed ? formatFallbackLocationFromParsed(localParsed) : '';
 
     try {
-      const res = await fetch(D1_RESOLVE_MAPS_ENDPOINT, {
+      const res = await fetch(resolveApiEndpoint('/api/resolve-maps-link'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url: extractedUrl }),
@@ -457,7 +455,7 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
         : 'Event-Daten werden aus dem Flyer ausgelesen…',
     );
     try {
-      const res = await fetch(D1_EXTRACT_FLYER_ENDPOINT, {
+      const res = await fetch(resolveApiEndpoint('/api/extract-flyer'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -506,7 +504,7 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
         : 'Event-Daten werden aus dem Link ausgelesen…',
     );
     try {
-      const res = await fetch(D1_EXTRACT_URL_ENDPOINT, {
+      const res = await fetch(resolveApiEndpoint('/api/extract-url'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url: cleanUrl }),

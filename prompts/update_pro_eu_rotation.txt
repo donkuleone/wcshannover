@@ -1,0 +1,30 @@
+# Auftrag: Europa Pro-Events – Wöchentliche Rotation (1 Automation für alle 4 Cluster)
+
+Dies ist ein **Dispatcher-Prompt**, der alle 4 europäischen Non-WSDC Pro-Event-Cluster in **einer einzigen wöchentlichen Automation** rotierend abarbeitet (jeder Cluster kommt genau alle **4 Wochen** dran).
+
+## 1. Aktiven Cluster deterministisch bestimmen
+Führe folgenden Befehl aus, um den Rotations-Index (`0`–`3`) ohne Jahreswechsel-Sprung zu berechnen:
+
+```bash
+node -e "console.log(Math.floor(Date.now() / 604800000) % 4)"
+```
+
+*(Alternativ manuell als Override, falls im Chat ein bestimmter Cluster angefordert wird.)*
+
+| Index (`0–3`) | Cluster | Länder | Prompt-Datei | `source` (Run-Analytics) |
+| :---: | :--- | :--- | :--- | :--- |
+| **`0`** | DACH & Benelux | `AT, CH, NL, BE, LU` | `prompts/update_pro_dach_benelux.txt` | `pro_dach_benelux` |
+| **`1`** | EU-West | `FR, GB, IE, ES, PT` | `prompts/update_pro_eu_west.txt` | `pro_eu_west` |
+| **`2`** | EU-Nord | `SE, NO, FI, DK, IS` | `prompts/update_pro_eu_nord.txt` | `pro_eu_nord` |
+| **`3`** | EU-Ost & Süd | `PL, CZ, HU, SK, IT, SI, HR, EE, LV, LT, RO, BG, GR` | `prompts/update_pro_eu_ost_sued.txt` | `pro_eu_ost_sued` |
+
+## 2. Gewählten Cluster-Prompt vollständig ausführen
+1. Lies verbindlich `prompts/sheet_rules.md` und **ausschließlich die zum Index passende Prompt-Datei** aus der Tabelle oben.
+2. Arbeite genau diesen **einen** Cluster vollständig ab (Qualitätsschwelle, Budget-Cap max. **10 neue bzw. aktualisierte Events**, `limit=500`-Pagination, Live-Prüfung, 2-Absatz-Texte, `AB–AH` inkl. `trainer`).
+3. Protokolliere den Lauf unter der **`source` des gewählten Clusters** (z. B. `pro_dach_benelux`), **nicht** unter einer Sammel-Source — so bleibt im Admin-Tab `Analytics` pro Region exakt nachvollziehbar, wann sie zuletzt lief.
+4. Stoße bei ≥ 1 Änderung in D1 `gh workflow run sync-events.yml --repo donkuleone/wcshannover` an und beende den Lauf über `POST /api/admin/runs/<runId>`.
+
+## Bewusst NICHT Teil dieses Laufs
+* In einem Lauf niemals mehrere Cluster gleichzeitig abarbeiten (strict 1 Cluster/Woche).
+* Keine `wsdc = ja`-Events und keine deutschen Pro-Events (`prompts/update_wsdc_pro.txt`).
+* Keine reinen Lokal-Partys/Socials (`prompts/update_socials_*.txt`).

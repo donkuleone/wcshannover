@@ -1,0 +1,43 @@
+# Auftrag: Globale Pro-Events – Cluster Asien & Südostasien (JP, KR, SG, TW, MY, TH, HK, ID, VN, PH)
+
+Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende Pro-Events (`pro = ja`) und WSDC-Events im Cluster `JP, KR, SG, TW, MY, TH, HK, ID, VN, PH` in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren bis alle Seiten geladen sind). Vermeide Duplikate mit bestehenden `wsdc = ja`-Events!
+
+## Geografischer Zuständigkeitsbereich (`pro_asia`)
+* **Länder:** Japan (`JP`), Südkorea (`KR`), Singapur (`SG`), Taiwan (`TW`), Malaysia (`MY`), Thailand (`TH`), Hongkong (`HK`), Indonesien (`ID`), Vietnam (`VN`), Philippinen (`PH`).
+* **Schwerpunkt-Städte / Regionen:**
+  * **Südostasien:** Singapur, Kuala Lumpur, Penang, Bangkok, Chiang Mai, Phuket, Bali (Ubud/Canggu/Seminyak), Jakarta, Ho-Chi-Minh-Stadt (Saigon), Hanoi, Da Nang, Manila, Cebu.
+  * **Ostasien:** Tokio, Osaka, Yokohama, Seoul, Busan, Incheon, Taipeh, Hongkong.
+
+## Fokus & Qualitätsschwelle (Global – einheitliche Pro-Definition!)
+1. **Aufnahme-Kriterium (Non-WSDC Pro-Events, nächste 18–24 Monate):**
+   * Suche gezielt nach **Non-WSDC Weekendern, Festivals, Camps, Intensives und größeren Workshop-Specials**, sofern mindestens ein Gast-Trainer / eine Gast-Trainerin nachweislich in der WSDC-Division **`All-Star` oder `Champion`** (oder mindestens zwei Gast-Trainer:innen in **`Advanced+`**) tanzen.
+   * Verifiziere die WSDC-Division konsequent über `https://points.worldsdc.com/` („Find Dancer“) oder eindeutig belegte offizielle Event-/Trainer-Biografien.
+   * **Budget-Cap:** Maximal **8–10 neue bzw. aktualisierte Events pro Lauf**, damit jeder Lauf fokussiert und sauber verifiziert bleibt.
+2. **Quellen-Prüfung (live vom Server):**
+   * Prüfe bestehende Asien/SEA-Pro-Events im Bestand auf Termin-/URL-Änderungen oder Absagen (`noinfo`; `status = manuell` niemals anfassen).
+   * **Verifizierte Anker-Quellen (`SG`/`MY`/`KR`/`JP`) zuerst prüfen:** `https://myswingopen.com/`, `https://asiawcsopen.com/` (bereits WSDC — nicht doppelt anlegen, aber lokale Partner-Intensives prüfen), `https://ziggyfeet.com/dance-with-us/west-coast-swing/`, `https://www.westcoastswing-tokyo.com/en`, `https://hu51.hu/wcs-event-fees/events?region=Asia`, `https://thedanceatlas.com/continents/asia/festivals/styles/west-coast-swing`.
+   * **Watchlist (2027-Ausgabe noch offen):** *Korea Westival* (Seoul, 2026 im September — prüfen, ob 2027er Non-WSDC-/Pro-Termin kommt), *Westie Tokyo Summer Camp* (Chiba, 2026 im Juli).
+   * **Tanzstil-Check (streng — besonders in Bali/Vietnam/Thailand!):** Immer live prüfen, dass es sich wirklich um **West Coast Swing** handelt (**keine** Brazilian-Zouk-, Lindy-Hop-, Balboa-, Salsa- oder Bachata-Retreats übernehmen!).
+   * **Landessprachliche Suche (Pflicht — niemals nur auf Englisch suchen!):** Führe je Lauf **rotierend** Suchen über die Sprachräume mit landesüblichen Begriffen durch:
+     * **SEA (EN/ID/VI):** `"West Coast Swing" (weekender OR intensive OR camp OR workshop OR retreat OR festival) (2027 OR 2028) (Bali OR Indonesia OR Jakarta OR Vietnam OR "Ho Chi Minh" OR Hanoi OR Bangkok OR Thailand OR Manila OR Singapore OR Malaysia) -WSDC`
+     * **JP:** `"West Coast Swing" (ワークショップ OR キャンプ OR インテンシブ OR イベント OR フェス) (2027 OR 2028)` *(bzw. `ウエストコーストスイング`)*
+     * **KR:** `"웨스트코스트스윙" OR "West Coast Swing" (워크샵 OR 캠프 OR 인텐시브 OR 페스티벌) (2027 OR 2028)`
+     * **TW / HK (ZH):** `"West Coast Swing" (工作坊 OR 營隊 OR 密集班 OR 活動) (2027 OR 2028)`
+     * Verifiziere jede Fundstelle **live vom Server** (mindestens 1× `All-Star`/`Champion` oder 2× `Advanced+`).
+3. **Eintrags-Qualität & Pflichtfelder:**
+   * `kategorie` (`F`): `workshop` bzw. `festival` bei großen mehrtägigen Non-WSDC-Weekendern/Camps.
+   * `wsdc` (`P`): **leer** · `pro` (`W`): **`ja`**.
+   * `land` (`S`): ISO-2-Code (`JP`, `KR`, `SG`, `TW`, `MY`, `TH`, `HK`, `ID`, `VN`, `PH`) · `regionLabel` (`H`): `Stadt (XX) · ~XX.XXX km` (Luftlinie ab Hannover via Haversine — Frontend zeigt ohne aktiven Entfernungskontext nur den Ortsnamen).
+   * `id` (`N`): eindeutig & stabil, z. B. `id-pro-bali-<kurzname>-<mmmjj>` bzw. `jp-pro-tokyo-<kurzname>-<mmmjj>`.
+   * `beschreibung` (`M`): **2-Absatz-Text auf Deutsch (ca. 550–900 Zeichen)** nach `prompts/sheet_rules.md` (Absatz 1: Profil & verifiziertes Trainer-Porträt; Absatz 2: Venue, konkrete Partner-/nahe Hotels ohne Negativ-Floskel „ohne eigenes Eventhotel“, Anreise-/Praxistipps; Preise in lokaler Währung oder USD/EUR).
+   * Belegte Zusatzspalten `AB–AH` direkt mitbefüllen: `hotel_url` (ohne Tracking-Parameter), `trainer` (Komma-getrennt, Paare mit `&` zusammenlassen), `ticket_status`, `video_url`, `anmeldung_modus`, `location_details`, ggf. `highlight` (nur echte Besonderheit ohne Dopplung zu `M`).
+
+## Bewusst NICHT Teil dieses Laufs
+* Keine **regelmäßigen Wochenkurse**, keine **reinen Lokal-Partys/Socials** und keine **kleinen Abend-/Drop-in-Specials**.
+* Keine **offiziellen WSDC-Events** (`wsdc = ja`) — dafür gibt es `prompts/update_wsdc_global.txt`.
+* Keine anderen Weltregionen (Europa: `update_pro_eu_rotation.txt`; Ozeanien: `update_pro_oceania.txt`).
+
+## Abschluss
+Führe alle Änderungen direkt über die D1-Admin-API (`POST`/`PUT https://sugarpush.dance/api/admin/events` mit `Authorization: Bearer $ADMIN_API_TOKEN`) aus, stoße bei ≥ 1 Änderung `gh workflow run sync-events.yml --repo donkuleone/wcshannover` an und führe Lauf-Start und -Abschluss nach `prompts/sheet_rules.md` (§1 Lauf-Protokollierung, §5) mit **`source = pro_asia`** aus (Header `X-Run-Id` bei jedem Schreibzugriff).
+
+* **Run-Feedback (`prompts/sheet_rules.md` §5, Schritt 3):** Bei echten, wiederverwendbaren Erkenntnissen (z. B. `prompt_gap`, `source_discovery`, `source_broken`, `data_anomaly`, `tool_hint`) bis zu 3 Einträge per `POST https://sugarpush.dance/api/admin/feedback` mit Header `X-Run-Id: <runId>` melden (0 Einträge bei reiner Routine sind okay).

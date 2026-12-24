@@ -411,12 +411,12 @@ function DetailCard({
       class={`${
         descExpanded ? 'shrink-0' : 'flex-1 min-h-0'
       } flex flex-col ${
-        compact ? 'gap-1.5 sm:gap-2 p-3 sm:p-3.5' : 'gap-2 sm:gap-2.5 p-3.5 sm:p-4'
-      } rounded-2xl bg-wcsNavy-100/75 dark:bg-wcsNavy-900/80 border border-wcsNavy-200/80 dark:border-slate-700/70`}
+        compact ? 'gap-1.5 sm:gap-2 p-3 sm:p-3.5' : 'gap-1.5 sm:gap-2 p-3 sm:p-3.5 xl:gap-2.5 xl:p-4'
+      } rounded-2xl bg-wcsNavy-100/75 dark:bg-wcsNavy-900/80 border border-wcsNavy-200/80 dark:border-slate-700/70 overflow-hidden`}
     >
-      <div class="flex items-start justify-between gap-2 shrink-0">
+      <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 shrink-0">
         <CategoryBadge ev={ev} />
-        <span class="text-[11px] sm:text-xs xl:text-[13px] font-semibold text-wcsNavy-500 dark:text-slate-400 text-right">
+        <span class="text-[11px] sm:text-xs xl:text-[13px] font-semibold text-wcsNavy-500 dark:text-slate-400">
           {formatEventDateDisplay(ev, locale)}
           {ev.uhrzeit ? ` · ${ev.uhrzeit}` : ''}
         </span>
@@ -498,7 +498,7 @@ function DetailCard({
             class={
               descExpanded
                 ? 'space-y-1.5 shrink-0'
-                : 'flex-1 min-h-[3.75rem] flex flex-col gap-1'
+                : 'flex-1 min-h-[2.75rem] lg:min-h-[3.5rem] flex flex-col gap-1'
             }
           >
             {ev.beschreibung && (

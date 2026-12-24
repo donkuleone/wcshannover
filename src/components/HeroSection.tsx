@@ -606,11 +606,11 @@ export function HeroSection({
           <div class="lg:col-span-5 xl:col-span-1">
             <div
               data-hero-highlights-card="true"
-              class={`rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 shadow-sm p-5 flex flex-col gap-3.5 sm:gap-4 xl:grid xl:grid-cols-[17rem_minmax(0,1fr)] xl:gap-5 ${highlightsCardHeightClass}`}
+              class={`rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 shadow-sm p-3.5 sm:p-4 xl:p-5 flex flex-col gap-2.5 sm:gap-3 xl:grid xl:grid-cols-[17rem_minmax(0,1fr)] xl:gap-5 ${highlightsCardHeightClass}`}
             >
               <div
                 data-hero-controls-col="true"
-                class="flex flex-col gap-3.5 sm:gap-4 shrink-0 xl:min-h-0"
+                class="flex flex-col gap-2.5 sm:gap-3 xl:gap-4 shrink-0 xl:min-h-0"
               >
                 <div class="flex items-center justify-between gap-2 shrink-0 xl:flex-col xl:items-start xl:gap-2.5">
                   <div class="min-w-0">

@@ -13,10 +13,20 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende Pro-Events (`p
    * **Budget-Cap:** Maximal **10 neue bzw. aktualisierte Events pro Lauf**, damit jeder Lauf fokussiert und sauber verifiziert bleibt.
 2. **Quellen-Prüfung (live vom Server):**
    * Prüfe bestehende Pro-Events im Cluster auf Termin-/URL-Änderungen oder Absagen (`noinfo`; `status = manuell` niemals anfassen).
-   * **Verifizierte Anker-Quellen zuerst prüfen:** `https://jiveaddiction.com/event-type/west-coast-swing/`, `https://www.dancepulse.co.uk/`, `https://westinnougat.com/`.
-   * **Watchlist (Lineup noch offen – beim nächsten Lauf prüfen):** `West In Nougat 2027` (`FR`, 10.–12.09.2027, Montélimar, `https://westinnougat.com/` — sobald das 2027er Lineup `All-Star`/`Champion` bestätigt, mit `pro = ja` aufnehmen).
-   * **Tanzstil-Check (Pflicht bei Aggregatoren wie `socialswing.blog` / `thedanceatlas.com`):** Immer live prüfen, dass es sich wirklich um **West Coast Swing** handelt (keine Lindy-Hop-/Balboa-/Solo-Jazz-Weekender übernehmen).
-   * Führe 2–4 gezielte Websuchen nach kommenden Non-WSDC WCS-Weekendern/Intensives in `FR, GB, IE, ES, PT` durch (z. B. `West Coast Swing weekender intensive workshop 2027 Paris Lyon London Manchester Dublin Madrid Barcelona Lisbon`). Verifiziere jede Fundstelle live.
+   * **Verifizierte Anker-Quellen zuerst prüfen:**
+     * **GB/IE:** `https://jiveaddiction.com/event-type/west-coast-swing/`, `https://www.dancepulse.co.uk/`
+     * **FR:** `https://westieonthepromenade.com/`, `https://summerswingcamp.com/`, `https://bordeaux-millesime-swing.com/`, `https://westinnougat.com/`, `https://frenchywesty.com/`, `https://www.agendadanse.com/stages/west-coast-swing/`, `https://www.viensonswing.fr/fr/style/West-Coast`
+   * **Watchlist (Lineup/Qualifikation noch offen – beim nächsten Lauf prüfen):**
+     * `West In Nougat 2027` (`FR`, 10.–12.09.2027, Montélimar, `https://westinnougat.com/` — sobald das 2027er Lineup `All-Star`/`Champion` bestätigt, mit `pro = ja` aufnehmen).
+     * `Love and Swing 2027` (`FR`, 12.–14.02.2027, Mérignac/Bordeaux, `https://www.viensonswing.fr/fr/registration/1845/Love+and+Swing+2027` — Niveau-5-Track WSDC Advanced+, offizielles Trainer-Lineup verifizieren).
+     * `West In Grenoble` (`FR`, ab 30.04.2027, `https://www.ecolededansegiannone.fr` — prüfen, ob Gast-Pros `All-Star`/`Champion`).
+   * **Tanzstil-Check (Pflicht bei Aggregatoren wie `socialswing.blog` / `thedanceatlas.com` / `agendadanse.com`):** Immer live prüfen, dass es sich wirklich um **West Coast Swing** handelt (keine Lindy-Hop-/Balboa-/Solo-Jazz-Weekender übernehmen).
+   * **Landessprachliche Suche (Pflicht — niemals nur auf Englisch suchen!):** Führe je Lauf **pro Sprachraum** mindestens eine eigene Suche mit **landesüblichen Begriffen und Ticketing-Portalen** durch (nicht nur `weekender intensive workshop`):
+     * **FR:** `"West Coast Swing" (stage OR "week-end" OR weekend OR camp OR intensive) 2027 (site:helloasso.com OR site:billetweb.fr OR site:weezevent.com OR France)`
+     * **ES:** `"West Coast Swing" (intensivo OR taller OR "fin de semana" OR festival OR camp) 2027 España` (z. B. Madrid, Barcelona, Valencia, Bilbao, Málaga)
+     * **PT:** `"West Coast Swing" (intensivo OR workshop OR "fim de semana" OR festival) 2027 Portugal` (Lissabon, Porto)
+     * **GB/IE:** `"West Coast Swing" (weekender OR intensive OR bootcamp OR workshop) 2027 (UK OR London OR Manchester OR Dublin)`
+     * Verifiziere jede Fundstelle live vom Server (mindestens 1× `All-Star`/`Champion` oder 2× `Advanced+`).
 3. **Eintrags-Qualität & Pflichtfelder:**
    * `kategorie` (`F`): `workshop` bzw. `festival` bei großen mehrtägigen Non-WSDC-Weekendern.
    * `wsdc` (`P`): **leer** · `pro` (`W`): **`ja`**.

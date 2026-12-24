@@ -15,7 +15,13 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende Pro-Events (`p
    * Prüfe bestehende Pro-Events im Cluster auf Termin-/URL-Änderungen oder Absagen (`noinfo`; `status = manuell` niemals anfassen).
    * **Verifizierte Anker-Quellen zuerst prüfen:** `https://www.westlove.pl/` (Wrocław: *Westowy Karnawał* & *Summer Chillout*).
    * **Tanzstil-Check (Pflicht bei Aggregatoren wie `socialswing.blog` / `thedanceatlas.com`):** Immer live prüfen, dass es sich wirklich um **West Coast Swing** handelt (keine Lindy-Hop-/Balboa-/Solo-Jazz-Weekender übernehmen).
-   * Führe 2–4 gezielte Websuchen nach kommenden Non-WSDC WCS-Weekendern/Intensives in `PL, CZ, HU, SK, IT, SI, HR, EE, LV, LT, RO, BG, GR` durch (z. B. `West Coast Swing weekender intensive workshop 2027 Warsaw Krakow Prague Budapest Milan Rome Ljubljana Zagreb`). Verifiziere jede Fundstelle live.
+   * **Landessprachliche Suche (Pflicht — niemals nur auf Englisch suchen!):** Führe je Lauf **pro Sprachraum** (rotierend, damit nicht immer dieselben 2–3 Länder abgefragt werden!) gezielte Suchen mit **landesüblichen Begriffen** durch:
+     * **PL:** `"West Coast Swing" (warsztaty OR obóz OR intensyw OR weekend OR festiwal) 2027 (Warszawa OR Kraków OR Gdańsk OR Wrocław OR Poznań)`
+     * **CZ / SK:** `"West Coast Swing" (víkendovka OR workshop OR intenziv OR kemp OR festival) 2027 (Praha OR Brno OR Bratislava)`
+     * **HU:** `"West Coast Swing" (tábor OR hétvége OR workshop OR intenzív) 2027 Budapest`
+     * **IT:** `"West Coast Swing" (stage OR intensivo OR raduno OR settimana OR festival) 2027 (Milano OR Roma OR Bologna OR Torino OR Firenze)`
+     * **SI / HR / RO / BG / GR / Baltikum:** Kombination aus englischen und lokalen Begriffen (z. B. `delavnica`, `radionica`, `tabără`, `stovyklą`, `laager`, `seminārs`) mit den Hauptstädten (Ljubljana, Zagreb, Bukarest, Sofia, Athen, Tallinn, Riga, Vilnius).
+     * Verifiziere jede Fundstelle live vom Server (mindestens 1× `All-Star`/`Champion` oder 2× `Advanced+`).
 3. **Eintrags-Qualität & Pflichtfelder:**
    * `kategorie` (`F`): `workshop` bzw. `festival` bei großen mehrtägigen Non-WSDC-Weekendern.
    * `wsdc` (`P`): **leer** · `pro` (`W`): **`ja`**.

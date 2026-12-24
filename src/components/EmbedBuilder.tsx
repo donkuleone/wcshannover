@@ -100,6 +100,7 @@ function PreviewFrame({
   return (
     <div class="rounded-xl border border-wcsNavy-200 dark:border-slate-700 bg-slate-200/60 dark:bg-slate-950/60 p-2 overflow-auto">
       <iframe
+        key={interactive ? 'interactive' : 'static'}
         title={title}
         srcDoc={doc}
         sandbox={interactive ? 'allow-scripts allow-popups allow-popups-to-escape-sandbox' : 'allow-scripts'}

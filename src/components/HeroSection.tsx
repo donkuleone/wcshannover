@@ -280,11 +280,25 @@ export function HeroSection({
       : regionalDatedEvents.filter((ev) => ev.region === effectiveCity);
   }, [isSugarPush, sugarPushBuckets, effectiveSugarPushTab, regionalDatedEvents, effectiveCity]);
 
+  const regionalFallbackParty = useMemo(
+    () => (isSugarPush ? null : findRegionalFallbackParty(regionalDatedEvents, effectiveCity)),
+    [isSugarPush, regionalDatedEvents, effectiveCity],
+  );
+
+  const itemsPerPage = computeHighlightItemsPerPage(viewportWidth, highlights.length);
+  const hasMobilePartyTeaser = Boolean(regionalFallbackParty) && itemsPerPage === 1;
+
   const hasExpandedDesc = expandedDescIds.length > 0;
   const isHighlightsCardExpanded = citiesExpanded || hasExpandedDesc;
+  const mobileMinHeight = hasMobilePartyTeaser
+    ? 'min-h-[clamp(39rem,76svh,44rem)]'
+    : 'min-h-[clamp(33rem,68svh,38rem)]';
+  const mobileHeight = hasMobilePartyTeaser
+    ? 'min-h-[clamp(39rem,76svh,44rem)]'
+    : 'h-[clamp(33rem,68svh,38rem)]';
   const highlightsCardHeightClass = isHighlightsCardExpanded
-    ? 'min-h-[clamp(33rem,68svh,38rem)] lg:min-h-[clamp(30rem,calc(100svh-8.5rem),56rem)] xl:h-auto xl:min-h-[clamp(22rem,calc(100svh-29rem),29rem)]'
-    : 'h-[clamp(33rem,68svh,38rem)] lg:h-auto lg:min-h-[clamp(30rem,calc(100svh-8.5rem),56rem)] xl:min-h-0 xl:h-[clamp(22rem,calc(100svh-29rem),29rem)]';
+    ? `${mobileMinHeight} lg:min-h-[clamp(30rem,calc(100svh-8.5rem),56rem)] xl:h-auto xl:min-h-[clamp(22rem,calc(100svh-29rem),29rem)]`
+    : `${mobileHeight} lg:h-auto lg:min-h-[clamp(30rem,calc(100svh-8.5rem),56rem)] xl:min-h-0 xl:h-[clamp(22rem,calc(100svh-29rem),29rem)]`;
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -297,12 +311,6 @@ export function HeroSection({
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  const regionalFallbackParty = useMemo(
-    () => (isSugarPush ? null : findRegionalFallbackParty(regionalDatedEvents, effectiveCity)),
-    [isSugarPush, regionalDatedEvents, effectiveCity],
-  );
-
-  const itemsPerPage = computeHighlightItemsPerPage(viewportWidth, highlights.length);
   const effectiveArrowItemsPerPage =
     regionalFallbackParty && itemsPerPage === 2 ? 1 : itemsPerPage;
   const visibleHighlights = getVisibleHighlightEvents(

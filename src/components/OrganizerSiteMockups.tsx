@@ -1,5 +1,12 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
+import {
+  EXAMPLE_EVENTS,
+  SCRIPT_URL,
+  embedMarkup,
+  exampleEventUrl,
+  samplePosts,
+} from '../lib/organizerEmbed.ts';
 
 const MOCKUP_BASE_WIDTH = 920;
 
@@ -241,10 +248,35 @@ export function MidnightSwingMockup({ isDe }: { isDe: boolean }) {
   );
 }
 
+function buildRiverCityBoardDoc(isDe: boolean): string {
+  const lang = isDe ? 'de' : 'en';
+  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  const scriptSrc = origin ? `${origin}/embed/board.js` : SCRIPT_URL;
+  const ex = EXAMPLE_EVENTS.rivercity;
+  const markup = embedMarkup(
+    {
+      format: 'board',
+      variant: 'webcomponent',
+      eventId: ex.eventId,
+      eventUrl: exampleEventUrl(ex, lang),
+      lang,
+      theme: 'light',
+      limit: '3',
+      showDisclaimer: true,
+      nudgeShow: 'all',
+      nudgeMin: '1',
+    },
+    { preview: true },
+  );
+  const postsJson = JSON.stringify(samplePosts(lang)).replace(/</g, '\\u003c');
+  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}html,body{margin:0;padding:0;background:transparent;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}</style></head><body><script>window.__SPB_PREVIEW_POSTS=${postsJson};</script><script src="${scriptSrc.replace(/"/g, '&quot;')}"></script>${markup}</body></html>`;
+}
+
 /**
- * River City WCS (light theme) — with full light Inline Embed (<sugarpush-board theme="light">).
+ * River City WCS (light theme) — with live light Inline Embed (<sugarpush-board theme="light">).
  */
 export function RiverCityMockup({ isDe }: { isDe: boolean }) {
+  const boardDoc = useMemo(() => buildRiverCityBoardDoc(isDe), [isDe]);
   return (
     <div class="w-full bg-white text-slate-900 font-sans">
       {/* Top Navbar */}
@@ -325,100 +357,32 @@ export function RiverCityMockup({ isDe }: { isDe: boolean }) {
         </div>
       </section>
 
-      {/* Light Embedded <sugarpush-board theme="light"> Section */}
+      {/* Live Embedded <sugarpush-board theme="light"> Section */}
       <section class="px-8 py-5">
-        <div class="rounded-2xl border-2 border-[#0d9488]/45 bg-teal-50/70 p-5 space-y-3">
+        <div class="rounded-2xl border-2 border-dashed border-[#0d9488] bg-teal-50/60 p-5 space-y-3">
           <div class="flex items-center justify-between gap-3">
             <div class="flex items-center gap-2">
               <span class="px-2 py-0.5 rounded-full bg-teal-600 text-white text-[10px] font-bold uppercase tracking-wider">
-                {isDe ? 'Eingebettetes Widget' : 'Embedded widget'}
+                {isDe ? 'Live-Widget' : 'Live widget'}
               </span>
               <span class="text-[11px] font-mono text-teal-900">
                 &lt;sugarpush-board theme=&quot;light&quot;&gt;
               </span>
             </div>
             <span class="text-[11px] text-slate-600">
-              {isDe ? 'Keine iFrame-Scrollbalken' : 'No iframe scrollbars'}
+              {isDe ? 'Gerendert mit echtem board.js' : 'Rendered with live board.js'}
             </span>
           </div>
 
-          <div class="rounded-xl border border-slate-200 bg-white p-5 space-y-3 shadow-sm">
-            <div class="flex items-center justify-between gap-3">
-              <div>
-                <div class="text-sm font-extrabold text-slate-900">
-                  {isDe ? 'Warteliste & Tickets' : 'Waitlist & Tickets Board'}
-                </div>
-                <div class="text-xs text-slate-500">
-                  {isDe ? 'Max. Originalpreis · ohne Login · read-only Embed' : 'Face value max · no account · read-only embed'}
-                </div>
-              </div>
-              <span class="px-3 py-1.5 rounded-lg bg-[#0d9488] text-white text-xs font-bold whitespace-nowrap">
-                + {isDe ? 'Eintrag ↗' : 'New post ↗'}
-              </span>
-            </div>
-
-            <div class="rounded-lg border border-slate-200 bg-slate-50 p-3.5 flex items-center justify-between gap-3">
-              <div class="min-w-0">
-                <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-100 text-violet-800 border border-violet-200">
-                  {isDe ? 'Couple-Ticket · Follower' : 'Couple pass · Follower'}
-                </span>
-                <div class="text-xs font-semibold text-slate-900 mt-1">
-                  Anna M. · 125 € · Intermediate
-                </div>
-                <p class="text-[11px] text-slate-600 mt-0.5 leading-snug">
-                  {isDe
-                    ? 'Tanzpartnerin fällt aus – offizielle Umschreibung über euer Event-Team.'
-                    : 'Partner can’t make it – official transfer handled by your event team.'}
-                </p>
-              </div>
-              <span class="px-2.5 py-1.5 rounded-md border border-slate-300 bg-white text-[11px] font-semibold text-slate-700 whitespace-nowrap shrink-0">
-                {isDe ? 'Nachricht ↗' : 'Message ↗'}
-              </span>
-            </div>
-
-            <div class="rounded-lg border border-slate-200 bg-slate-50 p-3.5 flex items-center justify-between gap-3">
-              <div class="min-w-0">
-                <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-100 text-teal-800 border border-teal-200">
-                  {isDe ? 'Suche Leader' : 'Looking for Leader'}
-                </span>
-                <div class="text-xs font-semibold text-slate-900 mt-1">
-                  Lea K. · Novice
-                </div>
-                <p class="text-[11px] text-slate-600 mt-0.5 leading-snug">
-                  {isDe
-                    ? 'Suche Leader für die gemeinsame Full-Pass-Anmeldung gegen die Warteliste.'
-                    : 'Looking for a leader to register together for a full pass off the waitlist.'}
-                </p>
-              </div>
-              <span class="px-2.5 py-1.5 rounded-md border border-slate-300 bg-white text-[11px] font-semibold text-slate-700 whitespace-nowrap shrink-0">
-                {isDe ? 'Nachricht ↗' : 'Message ↗'}
-              </span>
-            </div>
-
-            <div class="rounded-lg border border-slate-200 bg-slate-50 p-3.5 flex items-center justify-between gap-3">
-              <div class="min-w-0">
-                <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
-                  {isDe ? 'Full Pass · Leader' : 'Full pass · Leader'}
-                </span>
-                <div class="text-xs font-semibold text-slate-900 mt-1">
-                  Jonas R. · 125 € · Intermediate
-                </div>
-                <p class="text-[11px] text-slate-600 mt-0.5 leading-snug">
-                  {isDe
-                    ? 'Leider terminlich verhindert – gebe zum Originalpreis weiter.'
-                    : 'Schedule conflict – passing on at original face value.'}
-                </p>
-              </div>
-              <span class="px-2.5 py-1.5 rounded-md border border-slate-300 bg-white text-[11px] font-semibold text-slate-700 whitespace-nowrap shrink-0">
-                {isDe ? 'Nachricht ↗' : 'Message ↗'}
-              </span>
-            </div>
-
-            <div class="pt-1 flex items-center justify-between text-[11px] text-slate-500">
-              <span>{isDe ? 'Bezahlung & Namensänderung bleiben beim Veranstalter.' : 'Payment & transfers stay with the organizer.'}</span>
-              <span class="text-[#0d9488] font-semibold">sugarpush.dance ↗</span>
-            </div>
-          </div>
+          <iframe
+            title={isDe ? 'Live-Widget River City WCS' : 'Live widget River City WCS'}
+            srcDoc={boardDoc}
+            sandbox="allow-scripts"
+            loading="lazy"
+            class="block w-full border-0 bg-transparent rounded-xl"
+            style={{ height: '490px' }}
+            data-mockup-live-board
+          />
         </div>
       </section>
 

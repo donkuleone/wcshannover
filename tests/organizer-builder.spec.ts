@@ -94,5 +94,14 @@ test.describe('Veranstalter-Embed-Baukasten (/for-organizers/)', () => {
     await expect(
       page.frameLocator('[data-embed-preview-frame]').first().locator('.sp-hidden-hint'),
     ).toBeVisible();
+
+    // Auch die große River-City-Beispielansicht nutzt das echte board.js
+    const mockupFrame = page.frameLocator('[data-mockup-live-board]').first();
+    await expect(mockupFrame.locator('sugarpush-board')).toBeAttached();
+    await expect
+      .poll(async () =>
+        mockupFrame.locator('sugarpush-board').evaluate((el) => (el.shadowRoot?.textContent ?? '').replace(/\s+/g, ' ')),
+      )
+      .toContain('Alex');
   });
 });

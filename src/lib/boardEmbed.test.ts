@@ -80,13 +80,13 @@ describe('boardEmbed', () => {
   });
 });
 
-describe('WSDC-Level-Combobox', () => {
+describe('WSDC-Level-Dropdown', () => {
   it('bietet die Level in fester Reihenfolge an', async () => {
     const { WSDC_LEVELS } = await import('./boardEmbed.ts');
     expect([...WSDC_LEVELS]).toEqual(['Newcomer', 'Novice', 'Intermediate', 'Advanced', 'All Star', 'Champion']);
   });
 
-  it('rendert eine sichtbare Custom-Combobox statt eines nativen datalist', () => {
+  it('rendert WSDC-Level als natives <select> wie Rolle (ohne Custom-Combobox/datalist)', () => {
     const html = renderBoardSectionHtml({
       brandId: 'sugarpush',
       eventId: 'evt-4',
@@ -99,17 +99,16 @@ describe('WSDC-Level-Combobox', () => {
     });
 
     expect(html).not.toContain('<datalist');
-    expect(html).toContain('role="combobox"');
-    expect(html).toContain('id="bf-level-toggle"');
-    expect(html).toContain('id="bf-level-listbox"');
-    expect(html).toContain('role="listbox"');
+    expect(html).not.toContain('role="combobox"');
+    expect(html).not.toContain('id="bf-level-toggle"');
+    expect(html).not.toContain('id="bf-level-listbox"');
+    expect(html).toContain('<select id="bf-level" name="level">');
     for (const lvl of ['Newcomer', 'Novice', 'Intermediate', 'Advanced', 'All Star', 'Champion']) {
-      expect(html).toContain(`data-value="${lvl}"`);
+      expect(html).toContain(`<option value="${lvl}">${lvl}</option>`);
     }
-    expect(BOARD_INLINE_CSS).toContain('.board-combo-toggle');
-    expect(BOARD_INLINE_CSS).toContain('.board-combo-list');
-    expect(getBoardInlineScript('sugarpush', 'de')).toContain('openLevelMenu');
-    expect(getBoardInlineScript('sugarpush', 'de')).toContain('closeLevelMenu');
+    expect(BOARD_INLINE_CSS).not.toContain('.board-combo');
+    expect(getBoardInlineScript('sugarpush', 'de')).not.toContain('openLevelMenu');
+    expect(getBoardInlineScript('sugarpush', 'de')).not.toContain('closeLevelMenu');
   });
 
   it('hält Event-Detail-Modal und Landingpage-Modal (BoardPostModal) synchron', async () => {
@@ -129,6 +128,7 @@ describe('WSDC-Level-Combobox', () => {
     });
     for (const k of BOARD_TICKET_KIND_OPTIONS) expect(html).toContain(`<option value="${k}">`);
     for (const r of BOARD_ROLE_OPTIONS) expect(html).toContain(`<option value="${r}">`);
+    for (const lvl of SHARED_LEVELS) expect(html).toContain(`<option value="${lvl}">${lvl}</option>`);
 
     // Segment-Schalter (Kategorie & Angebot / Gesuch) in beiden Modalen identisch
     expect(html).toContain('class="board-seg-group"');
@@ -141,7 +141,9 @@ describe('WSDC-Level-Combobox', () => {
     expect(html).toContain('id="board-composer-cancel"');
     expect(html).toContain('Nur schwarzes Brett:');
 
-    expect(boardPostModalSrc).toContain('BoardLevelCombobox');
+    expect(boardPostModalSrc).toContain('WSDC_LEVELS');
+    expect(boardPostModalSrc).toContain('id="board-modal-level"');
+    expect(boardPostModalSrc).not.toContain('BoardLevelCombobox');
     expect(boardPostModalSrc).toContain('BOARD_TICKET_KIND_OPTIONS');
     expect(boardPostModalSrc).toContain('BOARD_ROLE_OPTIONS');
     expect(boardPostModalSrc).toContain("boardType === 'pairup' ?");

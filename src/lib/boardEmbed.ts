@@ -435,56 +435,6 @@ html.dark .board-bridge-urgent {
   color: #ffffff;
 }
 .board-seg-btn:disabled { opacity: 0.58; cursor: not-allowed; }
-.board-combo { position: relative; }
-.board-combo input { padding-right: 2.1rem; }
-.board-combo-toggle {
-  position: absolute;
-  top: 0;
-  right: 0;
-  height: 100%;
-  width: 2rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--text);
-  opacity: 0.7;
-  cursor: pointer;
-}
-.board-combo-toggle:hover { opacity: 1; }
-.board-combo-toggle svg { transition: transform 0.15s ease; }
-.board-combo-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
-.board-combo-list {
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
-  right: 0;
-  z-index: 20;
-  margin: 0;
-  padding: 0.25rem;
-  list-style: none;
-  border-radius: 0.55rem;
-  border: 1px solid var(--border);
-  background: var(--card, var(--bg));
-  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18);
-  max-height: 12rem;
-  overflow-y: auto;
-}
-.board-combo-list[hidden] { display: none; }
-.board-combo-option {
-  padding: 0.42rem 0.6rem;
-  border-radius: 0.4rem;
-  font-size: 0.84rem;
-  color: var(--text);
-  cursor: pointer;
-}
-.board-combo-option:hover,
-.board-combo-option.is-active {
-  background: rgba(13, 148, 136, 0.14);
-}
-.board-combo-option[hidden] { display: none; }
 .board-hp { position: absolute; left: -9999px; opacity: 0; height: 0; width: 0; }
 .board-manage-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
 `;
@@ -611,13 +561,10 @@ export function renderBoardSectionHtml(params: {
         </div>
         <div class="board-field" id="bf-level-wrap" hidden>
           <label for="bf-level">${isEn ? 'WSDC level (optional)' : 'WSDC-Level (optional)'}</label>
-          <div class="board-combo" id="bf-level-combo">
-            <input id="bf-level" name="level" type="text" maxlength="48" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="bf-level-listbox" placeholder="${isEn ? 'Select or type…' : 'Auswählen oder eintippen…'}" />
-            <button type="button" class="board-combo-toggle" id="bf-level-toggle" tabindex="-1" aria-label="${isEn ? 'Show WSDC levels' : 'WSDC-Level anzeigen'}" aria-expanded="false" aria-controls="bf-level-listbox">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-            </button>
-            <ul class="board-combo-list" id="bf-level-listbox" role="listbox" hidden>${WSDC_LEVELS.map((l, i) => `<li role="option" id="bf-level-opt-${i}" class="board-combo-option" data-value="${l}" aria-selected="false">${l}</li>`).join('')}</ul>
-          </div>
+          <select id="bf-level" name="level">
+            <option value="">${isEn ? 'Not specified' : 'Keine Angabe'}</option>
+            ${WSDC_LEVELS.map((l) => `<option value="${l}">${l}</option>`).join('')}
+          </select>
         </div>
         <div class="board-field board-span-2" id="bf-price-wrap">
           <label for="bf-price">${isEn ? 'Price (optional, max. face value)' : 'Preis (optional, max. Originalpreis)'}</label>
@@ -837,7 +784,6 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
       }
     }
     function closeComposer() {
-      if (typeof closeLevelMenu === 'function') closeLevelMenu();
       if (compModal) compModal.hidden = true;
     }
     function openMsg(post) {
@@ -1240,7 +1186,6 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         document.getElementById('bf-ticket-kind-wrap').hidden = !isTicket;
         document.getElementById('bf-price-wrap').hidden = !isTicket;
         document.getElementById('bf-level-wrap').hidden = isTicket;
-        if (isTicket) closeLevelMenu();
       });
     });
 
@@ -1252,134 +1197,6 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         });
       });
     });
-
-    var levelCombo = document.getElementById('bf-level-combo');
-    var levelInput = document.getElementById('bf-level');
-    var levelToggle = document.getElementById('bf-level-toggle');
-    var levelList = document.getElementById('bf-level-listbox');
-    var levelOpts = levelList ? Array.prototype.slice.call(levelList.querySelectorAll('.board-combo-option')) : [];
-    var levelActiveIdx = -1;
-
-    function getVisibleLevelOpts() {
-      return levelOpts.filter(function (o) { return !o.hidden; });
-    }
-    function setActiveLevelOpt(idx) {
-      var vis = getVisibleLevelOpts();
-      levelOpts.forEach(function (o) {
-        o.classList.remove('is-active');
-        o.setAttribute('aria-selected', 'false');
-      });
-      if (!vis.length) {
-        levelActiveIdx = -1;
-        if (levelInput) levelInput.removeAttribute('aria-activedescendant');
-        return;
-      }
-      if (idx < 0) idx = vis.length - 1;
-      if (idx >= vis.length) idx = 0;
-      levelActiveIdx = idx;
-      vis[idx].classList.add('is-active');
-      vis[idx].setAttribute('aria-selected', 'true');
-      if (levelInput && vis[idx].id) levelInput.setAttribute('aria-activedescendant', vis[idx].id);
-      if (vis[idx].scrollIntoView) vis[idx].scrollIntoView({ block: 'nearest' });
-    }
-    function openLevelMenu(filterText) {
-      if (!levelList || !levelInput) return;
-      var q = (filterText || '').trim().toLowerCase();
-      var exact = levelOpts.some(function (o) { return (o.getAttribute('data-value') || '').toLowerCase() === q; });
-      var useFilter = q && !exact;
-      var shown = 0;
-      levelOpts.forEach(function (o) {
-        var val = (o.getAttribute('data-value') || '').toLowerCase();
-        var match = !useFilter || val.indexOf(q) !== -1;
-        o.hidden = !match;
-        if (match) shown++;
-      });
-      if (shown === 0) {
-        closeLevelMenu();
-        return;
-      }
-      levelList.hidden = false;
-      levelInput.setAttribute('aria-expanded', 'true');
-      if (levelToggle) levelToggle.setAttribute('aria-expanded', 'true');
-      levelActiveIdx = -1;
-    }
-    function closeLevelMenu() {
-      if (!levelList) return;
-      levelList.hidden = true;
-      if (levelInput) {
-        levelInput.setAttribute('aria-expanded', 'false');
-        levelInput.removeAttribute('aria-activedescendant');
-      }
-      if (levelToggle) levelToggle.setAttribute('aria-expanded', 'false');
-      levelOpts.forEach(function (o) {
-        o.classList.remove('is-active');
-        o.setAttribute('aria-selected', 'false');
-      });
-      levelActiveIdx = -1;
-    }
-    if (levelInput && levelList) {
-      levelInput.addEventListener('focus', function () {
-        openLevelMenu('');
-      });
-      levelInput.addEventListener('input', function () {
-        openLevelMenu(levelInput.value);
-      });
-      levelInput.addEventListener('keydown', function (e) {
-        if (e.key === 'ArrowDown') {
-          e.preventDefault();
-          if (levelList.hidden) {
-            openLevelMenu('');
-            setActiveLevelOpt(0);
-          } else {
-            setActiveLevelOpt(levelActiveIdx + 1);
-          }
-        } else if (e.key === 'ArrowUp') {
-          e.preventDefault();
-          if (levelList.hidden) {
-            openLevelMenu('');
-            setActiveLevelOpt(getVisibleLevelOpts().length - 1);
-          } else {
-            setActiveLevelOpt(levelActiveIdx - 1);
-          }
-        } else if (e.key === 'Enter' && !levelList.hidden && levelActiveIdx >= 0) {
-          var vis = getVisibleLevelOpts();
-          if (vis[levelActiveIdx]) {
-            e.preventDefault();
-            levelInput.value = vis[levelActiveIdx].getAttribute('data-value') || '';
-            closeLevelMenu();
-          }
-        } else if (e.key === 'Escape' && !levelList.hidden) {
-          e.preventDefault();
-          e.stopPropagation();
-          closeLevelMenu();
-        }
-      });
-      levelOpts.forEach(function (o) {
-        o.addEventListener('mousedown', function (e) {
-          e.preventDefault();
-          levelInput.value = o.getAttribute('data-value') || '';
-          closeLevelMenu();
-        });
-      });
-      if (levelToggle) {
-        levelToggle.addEventListener('mousedown', function (e) {
-          e.preventDefault();
-        });
-        levelToggle.addEventListener('click', function () {
-          if (levelList.hidden) {
-            levelInput.focus();
-            openLevelMenu('');
-          } else {
-            closeLevelMenu();
-          }
-        });
-      }
-      document.addEventListener('click', function (e) {
-        if (levelCombo && !levelCombo.contains(e.target)) {
-          closeLevelMenu();
-        }
-      });
-    }
 
     if (compForm) compForm.addEventListener('submit', function (e) {
       e.preventDefault();

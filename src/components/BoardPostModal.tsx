@@ -3,6 +3,7 @@ import { trackUmamiEvent } from '../lib/analytics';
 import {
   BOARD_ROLE_OPTIONS,
   BOARD_TICKET_KIND_OPTIONS,
+  WSDC_LEVELS,
   type BoardDirection,
   type BoardRole,
   type BoardTicketKind,
@@ -13,7 +14,6 @@ import type { Locale } from '../lib/i18n.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
 import type { WcsEvent } from '../lib/types.ts';
 import { BoardEventCombobox } from './BoardEventCombobox';
-import { BoardLevelCombobox } from './BoardLevelCombobox';
 
 interface BoardPostModalProps {
   open: boolean;
@@ -358,13 +358,19 @@ export function BoardPostModal({
                   <label for="board-modal-level" class={LABEL_CLASS}>
                     {isDe ? 'WSDC-Level (optional)' : 'WSDC level (optional)'}
                   </label>
-                  <BoardLevelCombobox
+                  <select
                     id="board-modal-level"
                     value={level}
-                    onChange={setLevel}
-                    locale={locale}
-                    inputClassName={INPUT_CLASS}
-                  />
+                    onChange={(e) => setLevel((e.currentTarget as HTMLSelectElement).value)}
+                    class={INPUT_CLASS}
+                  >
+                    <option value="">{isDe ? 'Keine Angabe' : 'Not specified'}</option>
+                    {WSDC_LEVELS.map((lvl) => (
+                      <option key={lvl} value={lvl}>
+                        {lvl}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               ) : (
                 <div class="sm:col-span-2">

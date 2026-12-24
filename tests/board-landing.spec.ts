@@ -258,7 +258,7 @@ test.describe('Pinnwand-Landingpages (/swap-board/, /ticket-swap/, /partner-sear
     await expect(page.locator('[data-board-post-modal] [data-board-picker-selected]')).toContainText('Midnight Swing');
   });
 
-  test('Partner-Suche im Modal nutzt die WSDC-Level-Combobox (auf Ticket ausgeblendet)', async ({ page }) => {
+  test('Partner-Suche im Modal nutzt das native WSDC-Level-Dropdown (auf Ticket ausgeblendet)', async ({ page }) => {
     await mockBoard(page, []);
     let capturedBody: Record<string, unknown> | null = null;
     await page.route('**/api/board', async (route) => {
@@ -275,35 +275,25 @@ test.describe('Pinnwand-Landingpages (/swap-board/, /ticket-swap/, /partner-sear
     const modal = page.locator('[data-board-post-modal]');
     await expect(modal).toBeVisible();
 
-    const levelInput = page.locator('#board-modal-level');
-    await expect(levelInput).toBeVisible();
-    await expect(levelInput).toHaveAttribute('role', 'combobox');
+    const levelSelect = page.locator('select#board-modal-level');
+    await expect(levelSelect).toBeVisible();
     await expect(page.locator('#board-modal-price')).toHaveCount(0);
     await expect(page.locator('#board-modal-ticket-kind')).toHaveCount(0);
 
-    await levelInput.focus();
-    const listbox = page.locator('[data-board-level-listbox]');
-    await expect(listbox).toBeVisible();
     for (const lvl of ['Newcomer', 'Novice', 'Intermediate', 'Advanced', 'All Star', 'Champion']) {
-      await expect(listbox.locator(`[data-value="${lvl}"]`)).toBeVisible();
+      await expect(levelSelect.locator(`option[value="${lvl}"]`)).toHaveCount(1);
     }
-
-    // Escape schließt zuerst nur die Combobox, nicht das ganze Modal
-    await levelInput.press('Escape');
-    await expect(listbox).toHaveCount(0);
-    await expect(modal).toBeVisible();
 
     // Ticket-Tab blendet WSDC-Level aus und zeigt Ticket-Art & Preis
     await modal.locator('[data-modal-type="ticket"]').click();
-    await expect(levelInput).toHaveCount(0);
+    await expect(levelSelect).toHaveCount(0);
     await expect(page.locator('#board-modal-ticket-kind')).toBeVisible();
     await expect(page.locator('#board-modal-price')).toBeVisible();
 
     // Zurück auf Partner:in, Level auswählen und absenden
     await modal.locator('[data-modal-type="pairup"]').click();
-    await levelInput.fill('all');
-    await listbox.locator('[data-value="All Star"]').dispatchEvent('mousedown');
-    await expect(levelInput).toHaveValue('All Star');
+    await levelSelect.selectOption('All Star');
+    await expect(levelSelect).toHaveValue('All Star');
 
     const modalSearch = page.locator('#board-modal-event-search');
     await modalSearch.click();

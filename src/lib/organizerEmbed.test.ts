@@ -59,9 +59,20 @@ describe('organizerEmbed', () => {
     expect(doc).toContain('Midnight Swing');
     expect(doc).toContain('window.__SPB_PREVIEW_POSTS=');
     expect(doc).toMatch(/\n {2}preview\n/);
+    expect(doc).toContain('sp-frame');
+    expect(doc).toContain('Registration / Join waitlist');
+
+    const emptyNudge = buildPreviewDocument(base, EXAMPLE_EVENTS.midnight, { dark: true, data: 'empty' });
+    expect(emptyNudge).toContain('window.__SPB_PREVIEW_POSTS=[];');
+    expect(emptyNudge).toContain('sp-hidden-hint');
+
+    const belowMin = buildPreviewDocument({ ...base, nudgeMin: '10' }, EXAMPLE_EVENTS.midnight, { dark: true, data: 'sample' });
+    expect(belowMin).toContain('sp-hidden-hint');
+
     const live = buildPreviewDocument(base, EXAMPLE_EVENTS.rivercity, { dark: false, data: 'live' });
     expect(live).not.toContain('__SPB_PREVIEW_POSTS');
     expect(live).toContain('River City WCS');
+
     const loader = buildPreviewDocument({ ...base, variant: 'loader' }, EXAMPLE_EVENTS.midnight, { dark: true, data: 'sample' });
     expect(loader).toContain('data-preview');
   });

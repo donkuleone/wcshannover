@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
+import { BoardEventCombobox } from './BoardEventCombobox';
 import {
   EXAMPLE_EVENTS,
   buildLinkText,
@@ -14,6 +15,8 @@ import {
   type NudgeShow,
   type PreviewDataMode,
 } from '../lib/organizerEmbed.ts';
+import { buildEventSlug, hasEventDetailPage } from '../lib/seo.ts';
+import type { EventsPayload, WcsEvent } from '../lib/types.ts';
 
 function CopyButton({ text, label, copiedLabel }: { text: string; label: string; copiedLabel: string }) {
   const [copied, setCopied] = useState(false);
@@ -71,6 +74,15 @@ function Segmented<T extends string>({
 
 const FIELD_CLASS =
   'rounded-lg border border-wcsNavy-200 dark:border-slate-700 bg-white dark:bg-wcsNavy-900 px-3 py-2 text-xs text-wcsNavy-900 dark:text-slate-100';
+const READONLY_FIELD_CLASS =
+  'rounded-lg border border-wcsNavy-200/80 dark:border-slate-700/80 bg-wcsNavy-100/80 dark:bg-wcsNavy-950/60 px-3 py-2 text-xs text-wcsNavy-700 dark:text-slate-300 cursor-default select-all focus:outline-none focus:ring-2 focus:ring-wcsPink-500/30';
+
+const EMPTY_POST_COUNTS = new Map<string, number>();
+
+function buildSugarpushBoardUrl(ev: WcsEvent, lang: EmbedLang): string {
+  const prefix = lang === 'de' ? '/de/events/' : '/events/';
+  return `https://sugarpush.dance${prefix}${buildEventSlug(ev)}/#board`;
+}
 
 function PreviewFrame({
   doc,
@@ -107,8 +119,8 @@ export function EmbedBuilder({ isDe }: { isDe: boolean }) {
   const [variant, setVariant] = useState<EmbedVariant>('webcomponent');
   const [embedLang, setEmbedLang] = useState<EmbedLang>(lang);
   const [theme, setTheme] = useState<EmbedTheme>('auto');
-  const [eventId, setEventId] = useState(example.eventId);
-  const [eventUrl, setEventUrl] = useState(exampleEventUrl(example, lang));
+  const [events, setEvents] = useState<WcsEvent[]>([]);
+  const [selectedEventId, setSelectedEventId] = useState('');
   const [limit, setLimit] = useState('3');
   const [showDisclaimer, setShowDisclaimer] = useState(true);
   const [nudgeShow, setNudgeShow] = useState<NudgeShow>('all');
@@ -119,19 +131,57 @@ export function EmbedBuilder({ isDe }: { isDe: boolean }) {
   const [dataMode, setDataMode] = useState<PreviewDataMode>('sample');
   const [popupOpen, setPopupOpen] = useState(false);
 
+  useEffect(() => {
+    let active = true;
+    fetch('/data/events.json')
+      .then((res) => (res.ok ? (res.json() as Promise<EventsPayload>) : null))
+      .then((payload) => {
+        if (!active || !payload || !Array.isArray(payload.events)) return;
+        setEvents(payload.events);
+      })
+      .catch(() => {
+        // Offline/Fehler: Beispiel-Events bleiben nutzbar
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const pickableEvents = useMemo(() => {
+    const todayIso = new Date().toISOString().slice(0, 10);
+    return events
+      .filter((ev) => {
+        const end = ev.endDatum || ev.datum;
+        return /^\d{4}-\d{2}-\d{2}$/.test(ev.datum) && end >= todayIso && hasEventDetailPage(ev);
+      })
+      .sort((a, b) => a.datum.localeCompare(b.datum));
+  }, [events]);
+
+  const selectedEvent = useMemo(
+    () => (selectedEventId ? pickableEvents.find((ev) => ev.id === selectedEventId) : undefined),
+    [pickableEvents, selectedEventId],
+  );
+
+  const eventId = selectedEvent ? selectedEvent.id : example.eventId;
+  const eventUrl = selectedEvent
+    ? buildSugarpushBoardUrl(selectedEvent, embedLang)
+    : exampleEventUrl(example, embedLang);
+
   const pickExample = (id: ExampleEventId) => {
     const ex = EXAMPLE_EVENTS[id];
     setExampleId(id);
-    setEventId(ex.eventId);
-    setEventUrl(exampleEventUrl(ex, embedLang));
+    setSelectedEventId('');
     setPreviewDark(ex.theme === 'dark');
     setDataMode('sample');
   };
 
+  const handleSelectEvent = (id: string) => {
+    setSelectedEventId(id);
+    if (!id) setDataMode('sample');
+  };
+
   const changeLang = (next: EmbedLang) => {
     setEmbedLang(next);
-    // Beispiel-URL mit der Sprache mitführen, solange sie noch unverändert ist
-    if (eventUrl === exampleEventUrl(example, embedLang)) setEventUrl(exampleEventUrl(example, next));
   };
 
   const cfg: EmbedConfig = {
@@ -174,7 +224,7 @@ export function EmbedBuilder({ isDe }: { isDe: boolean }) {
     };
   }, [popupOpen]);
 
-  const frameHeight = format === 'board' ? 520 : format === 'nudge' ? 300 : 260;
+  const frameHeight = format === 'board' ? 560 : format === 'nudge' ? 370 : 320;
   const frameWidth = mobile ? 375 : null;
 
   const formats: Array<{ value: EmbedFormat; label: string; hint: string }> = [
@@ -208,8 +258,8 @@ export function EmbedBuilder({ isDe }: { isDe: boolean }) {
         </h2>
         <p class="text-xs sm:text-sm text-wcsNavy-500 dark:text-slate-400">
           {isDe
-            ? '1 Format wählen · 2 Einstellungen anpassen und live ansehen · 3 Code kopieren. Alle Beispiele sind fiktiv.'
-            : '1 Choose a format · 2 Adjust settings and watch the live preview · 3 Copy the code. All examples are fictional.'}
+            ? '1 Format wählen · 2 Event suchen & Einstellungen anpassen · 3 Code kopieren.'
+            : '1 Choose a format · 2 Search your event & adjust settings · 3 Copy the code.'}
         </p>
       </div>
 
@@ -258,18 +308,47 @@ export function EmbedBuilder({ isDe }: { isDe: boolean }) {
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 p-5">
           {/* Links: Einstellungen + Code */}
           <div class="space-y-4 min-w-0">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-              <label class="flex flex-col gap-1 font-semibold text-wcsNavy-700 dark:text-slate-300">
-                <span>{isDe ? 'Event-ID (Platzhalter ersetzen)' : 'Event ID (replace placeholder)'}</span>
-                <input
-                  type="text"
-                  value={eventId}
-                  onInput={(e) => setEventId((e.target as HTMLInputElement).value)}
-                  class={`${FIELD_CLASS} font-mono`}
-                  data-embed-field="event-id"
-                />
+            <div class="space-y-1.5 text-xs">
+              <label
+                htmlFor="embed-event-search"
+                class="block font-semibold text-wcsNavy-700 dark:text-slate-300"
+              >
+                {isDe ? 'Event auswählen' : 'Select your event'}
               </label>
-              <label class="flex flex-col gap-1 font-semibold text-wcsNavy-700 dark:text-slate-300">
+              <BoardEventCombobox
+                events={pickableEvents}
+                selectedEvent={selectedEvent}
+                onSelect={handleSelectEvent}
+                postCounts={EMPTY_POST_COUNTS}
+                locale={lang}
+                inputId="embed-event-search"
+              />
+              <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
+                {selectedEvent
+                  ? isDe
+                    ? 'Event-ID und Event-URL werden automatisch im Code eingetragen.'
+                    : 'Event ID and Event URL are filled into the code automatically.'
+                  : isDe
+                    ? 'Aktuell wird ein fiktives Beispiel-Event verwendet. Suche oben nach eurem Event für den fertigen Code.'
+                    : 'Currently using a fictional example event. Search for your event above to generate your real code.'}
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              {format !== 'link' && (
+                <label class="flex flex-col gap-1 font-semibold text-wcsNavy-700 dark:text-slate-300">
+                  <span>{isDe ? 'Event-ID (automatisch)' : 'Event ID (automatic)'}</span>
+                  <input
+                    type="text"
+                    value={eventId}
+                    readOnly
+                    aria-readonly="true"
+                    class={`${READONLY_FIELD_CLASS} font-mono`}
+                    data-embed-field="event-id"
+                  />
+                </label>
+              )}
+              <div class="flex flex-col gap-1 font-semibold text-wcsNavy-700 dark:text-slate-300">
                 <span>{isDe ? 'Sprache' : 'Language'}</span>
                 <Segmented<EmbedLang>
                   label={isDe ? 'Sprache' : 'Language'}
@@ -280,20 +359,21 @@ export function EmbedBuilder({ isDe }: { isDe: boolean }) {
                     { value: 'en', label: 'EN' },
                   ]}
                 />
-              </label>
+              </div>
               <label class="flex flex-col gap-1 font-semibold text-wcsNavy-700 dark:text-slate-300 sm:col-span-2">
-                <span>{isDe ? 'Event-URL auf sugarpush.dance (mit #board)' : 'Event URL on sugarpush.dance (with #board)'}</span>
+                <span>{isDe ? 'Event-URL auf sugarpush.dance (automatisch, mit #board)' : 'Event URL on sugarpush.dance (automatic, with #board)'}</span>
                 <input
                   type="url"
                   value={eventUrl}
-                  onInput={(e) => setEventUrl((e.target as HTMLInputElement).value)}
-                  class={`${FIELD_CLASS} font-mono`}
+                  readOnly
+                  aria-readonly="true"
+                  class={`${READONLY_FIELD_CLASS} font-mono`}
                   data-embed-field="event-url"
                 />
               </label>
 
               {format !== 'link' && (
-                <label class="flex flex-col gap-1 font-semibold text-wcsNavy-700 dark:text-slate-300">
+                <div class="flex flex-col gap-1 font-semibold text-wcsNavy-700 dark:text-slate-300">
                   <span>Theme</span>
                   <Segmented<EmbedTheme>
                     label="Theme"
@@ -305,12 +385,12 @@ export function EmbedBuilder({ isDe }: { isDe: boolean }) {
                       { value: 'dark', label: 'dark' },
                     ]}
                   />
-                </label>
+                </div>
               )}
 
               {format === 'nudge' && (
                 <>
-                  <label class="flex flex-col gap-1 font-semibold text-wcsNavy-700 dark:text-slate-300">
+                  <div class="flex flex-col gap-1 font-semibold text-wcsNavy-700 dark:text-slate-300">
                     <span>{isDe ? 'Anzeigen (show)' : 'Show (show)'}</span>
                     <Segmented<NudgeShow>
                       label="show"
@@ -322,7 +402,7 @@ export function EmbedBuilder({ isDe }: { isDe: boolean }) {
                         { value: 'partners', label: isDe ? 'Partner' : 'Partners' },
                       ]}
                     />
-                  </label>
+                  </div>
                   <label class="flex flex-col gap-1 font-semibold text-wcsNavy-700 dark:text-slate-300">
                     <span>{isDe ? 'Erst ab Anzahl (min)' : 'Only from count (min)'}</span>
                     <input
@@ -471,25 +551,29 @@ export function EmbedBuilder({ isDe }: { isDe: boolean }) {
                   ? isDe
                     ? 'Fiktive Beispieldaten. Klicks sind in der Vorschau deaktiviert.'
                     : 'Fictional sample data. Clicks are disabled in the preview.'
-                  : isDe
-                    ? 'Echte Daten der eingetragenen Event-ID.'
-                    : 'Real data for the entered event ID.'}
+                  : dataMode === 'empty'
+                    ? isDe
+                      ? 'Zustand ohne Einträge bzw. unter der Mindestanzahl (min).'
+                      : 'State with zero entries or below minimum count (min).'
+                    : isDe
+                      ? 'Echte Einträge des ausgewählten Events.'
+                      : 'Live entries for the selected event.'}
               </span>
               {format !== 'link' && (
-                <button
-                  type="button"
-                  onClick={() => setDataMode(dataMode === 'sample' ? 'live' : 'sample')}
-                  class="font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
-                  data-embed-data-toggle
-                >
-                  {dataMode === 'sample'
-                    ? isDe
-                      ? 'Mit meiner Event-ID testen'
-                      : 'Test with my event ID'
-                    : isDe
-                      ? 'Zurück zu Beispieldaten'
-                      : 'Back to sample data'}
-                </button>
+                <div data-embed-data-toggle>
+                  <Segmented<PreviewDataMode>
+                    label={isDe ? 'Vorschaudaten' : 'Preview data'}
+                    value={dataMode}
+                    onChange={setDataMode}
+                    options={[
+                      { value: 'sample', label: isDe ? 'Mit Einträgen' : 'With entries' },
+                      { value: 'empty', label: isDe ? 'Leer / < min' : 'Empty / < min' },
+                      ...(selectedEvent
+                        ? [{ value: 'live' as const, label: isDe ? 'Live' : 'Live' }]
+                        : []),
+                    ]}
+                  />
+                </div>
               )}
             </div>
           </div>

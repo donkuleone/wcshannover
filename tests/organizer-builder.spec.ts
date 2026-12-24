@@ -53,5 +53,46 @@ test.describe('Veranstalter-Embed-Baukasten (/for-organizers/)', () => {
       await page.keyboard.press('Escape');
       await expect(page.locator('[data-embed-popup]')).toHaveCount(0, { timeout: 500 });
     }).toPass({ timeout: 8000 });
+
+    // Event-ID & Event-URL sind schreibgeschützt
+    const eventIdField = page.locator('[data-embed-field="event-id"]');
+    const eventUrlField = page.locator('[data-embed-field="event-url"]');
+    await expect(eventIdField).toHaveAttribute('readonly', '');
+    await expect(eventUrlField).toHaveAttribute('readonly', '');
+
+    // Echtes Event über Combobox auswählen → ID & URL werden automatisch befüllt
+    const searchInput = page.locator('#embed-event-search');
+    await searchInput.click();
+    const firstOption = page.locator('[data-board-picker-option]').first();
+    await expect(firstOption).toBeVisible({ timeout: 8000 });
+    const pickedId = await firstOption.getAttribute('data-board-picker-option');
+    await firstOption.click();
+    await expect(page.locator('[data-board-picker-selected]')).toBeVisible();
+    if (pickedId) {
+      await expect(eventIdField).toHaveValue(pickedId);
+      await expect(snippet).toContainText(pickedId);
+    }
+    await expect(eventUrlField).toHaveValue(/https:\/\/sugarpush\.dance\/(de\/)?events\/.+#board$/);
+
+    // Sprache DE/EN aktualisiert die Event-URL automatisch mit
+    await page.getByRole('button', { name: 'DE', exact: true }).click();
+    await expect(eventUrlField).toHaveValue(/^https:\/\/sugarpush\.dance\/de\/events\/.+#board$/);
+    await page.getByRole('button', { name: 'EN', exact: true }).click();
+    await expect(eventUrlField).toHaveValue(/^https:\/\/sugarpush\.dance\/events\/.+#board$/);
+
+    // Link-Format blendet Event-ID aus
+    await page.locator('[data-embed-format="link"]').click();
+    await expect(eventIdField).toHaveCount(0);
+
+    // Auswahl löschen stellt Beispiel-Event wieder her
+    await page.locator('[data-embed-format="nudge"]').click();
+    await page.locator('[data-board-picker-clear]').click();
+    await expect(eventIdField).toHaveValue('ev-midnight-swing');
+
+    // Leer / < min Toggle zeigt den Hinweis, dass der Nudge ausgeblendet wird
+    await page.locator('[data-embed-data-toggle]').getByRole('button', { name: /Empty|Leer/ }).click();
+    await expect(
+      page.frameLocator('[data-embed-preview-frame]').first().locator('.sp-hidden-hint'),
+    ).toBeVisible();
   });
 });

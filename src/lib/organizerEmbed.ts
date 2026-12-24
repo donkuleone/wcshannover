@@ -217,11 +217,19 @@ function jsonForScript(value: unknown): string {
   return JSON.stringify(value).replace(/</g, '\\u003c');
 }
 
-export type PreviewDataMode = 'sample' | 'live';
+export type PreviewDataMode = 'sample' | 'empty' | 'live';
+
+function isNudgeBelowMin(cfg: EmbedConfig, posts: PreviewPost[]): boolean {
+  const min = Number(cleanInt(cfg.nudgeMin, '1', 1, 99));
+  const tickets = posts.filter((p) => p.boardType === 'ticket' && p.direction === 'offer').length;
+  const partners = posts.filter((p) => p.boardType === 'pairup').length;
+  const relevant = cfg.nudgeShow === 'tickets' ? tickets : cfg.nudgeShow === 'partners' ? partners : tickets + partners;
+  return relevant < min;
+}
 
 /**
- * Dokument für den Vorschau-iframe (`srcdoc`): fiktive Event-Seite + das echte, generierte Snippet
- * (mit `preview`-Attribut → kein Tracking, Klicks deaktiviert; Beispieldaten ohne Netzwerkzugriff).
+ * Dokument für den Vorschau-iframe (`srcdoc`): eigenständig gestaltete, fiktive Event-Seite
+ * + das echte, generierte Snippet (mit `preview`-Attribut → kein Tracking, Klicks deaktiviert).
  */
 export function buildPreviewDocument(
   cfg: EmbedConfig,
@@ -230,23 +238,62 @@ export function buildPreviewDocument(
 ): string {
   const de = cfg.lang === 'de';
   const dark = opts.dark;
-  const bg = dark ? '#090d14' : '#f8fafc';
-  const fg = dark ? '#f1f5f9' : '#0f172a';
-  const muted = dark ? '#94a3b8' : '#475569';
-  const card = dark ? '#111827' : '#ffffff';
-  const border = dark ? '#1f2937' : '#e2e8f0';
-  const accent = dark ? '#fbbf24' : '#0d9488';
+
+  // Bewusst eigenständige Veranstalter-Looks (nicht Sugar-Push-Teal), damit sofort klar ist,
+  // was zur fremden Event-Seite und was zum eingebetteten Widget gehört.
+  const bg = dark ? '#141019' : '#f8f5ef';
+  const fg = dark ? '#faf5ff' : '#262018';
+  const muted = dark ? '#b8aac7' : '#6e6353';
+  const card = dark ? '#1f1926' : '#fffdf9';
+  const border = dark ? '#3a2e47' : '#dfd6c7';
+  const hostAccent = dark ? '#f59e0b' : '#4338ca';
+  const hostBtnBg = dark ? '#d97706' : '#3730a3';
+  const hostBtnFg = dark ? '#fffbeb' : '#ffffff';
+  const headFont = dark ? 'Georgia, "Times New Roman", serif' : 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+  const navItems = dark
+    ? de
+      ? 'Programm · Hotel · Tickets'
+      : 'Schedule · Hotel · Tickets'
+    : de
+      ? 'Programm · Ort · Anmeldung'
+      : 'Schedule · Venue · Register';
+
   const scriptSrc = opts.scriptSrc ?? SCRIPT_URL;
+  const previewPosts = opts.data === 'empty' ? [] : samplePosts(cfg.lang);
+  const nudgeHidden = cfg.format === 'nudge' && opts.data !== 'live' && isNudgeBelowMin(cfg, previewPosts);
+
+  const pillLabel =
+    cfg.format === 'link'
+      ? de
+        ? 'Eingefügter Link (Sugar Push)'
+        : 'Inserted link (Sugar Push)'
+      : nudgeHidden
+        ? de
+          ? 'Nudge ausgeblendet'
+          : 'Nudge hidden'
+        : de
+          ? 'Dein Sugar-Push-Widget'
+          : 'Your Sugar Push widget';
 
   let body: string;
   if (cfg.format === 'link') {
-    body = `<a class="callout" href="#" onclick="return false">${de ? 'Warteliste oder Ticket abzugeben? Zur Community-Pinnwand' : 'Waitlist or ticket to pass on? Visit the community board'} ↗</a>`;
+    body = `<div class="sp-frame"><span class="sp-pill">${pillLabel}</span><a class="callout" href="#" onclick="return false">${de ? 'Warteliste oder Ticket abzugeben? Zur Community-Pinnwand' : 'Waitlist or ticket to pass on? Visit the community board'} ↗</a></div>`;
   } else {
     const markup = embedMarkup(cfg, { preview: true });
     const dataScript =
-      opts.data === 'sample' ? `<script>window.__SPB_PREVIEW_POSTS=${jsonForScript(samplePosts(cfg.lang))};</script>` : '';
+      opts.data === 'sample' || opts.data === 'empty'
+        ? `<script>window.__SPB_PREVIEW_POSTS=${jsonForScript(previewPosts)};</script>`
+        : '';
     const loadScript = `<script src="${escAttr(scriptSrc)}"></script>`;
-    body = cfg.variant === 'loader' ? `${markup}${dataScript}${loadScript}` : `${dataScript}${loadScript}${markup}`;
+    const widgetHtml = cfg.variant === 'loader' ? `${markup}${dataScript}${loadScript}` : `${dataScript}${loadScript}${markup}`;
+    const hiddenHint = nudgeHidden
+      ? `<div class="sp-hidden-hint">${
+          de
+            ? '<strong>Auf eurer echten Website ist hier nichts zu sehen.</strong><br>Erst sobald die Mindestanzahl (<code>min</code>) erreicht ist, blendet sich der Hinweis automatisch ein.'
+            : '<strong>Nothing is shown here on your live website.</strong><br>The hint appears automatically once the minimum count (<code>min</code>) is reached.'
+        }</div>`
+      : '';
+    body = `<div class="${nudgeHidden ? 'sp-frame sp-frame-hidden' : 'sp-frame'}"><span class="${nudgeHidden ? 'sp-pill sp-pill-muted' : 'sp-pill'}">${pillLabel}</span>${widgetHtml}${hiddenHint}</div>`;
   }
 
   return `<!doctype html><html lang="${cfg.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -254,24 +301,32 @@ export function buildPreviewDocument(
 *{box-sizing:border-box}html{color-scheme:${dark ? 'dark' : 'light'}}
 body{margin:0;padding:18px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:${bg};color:${fg};line-height:1.5}
 .site{max-width:640px;margin:0 auto}
-.brand{font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:13px;color:${accent}}
-h1{margin:4px 0 2px;font-size:22px}
-.meta{font-size:13px;color:${muted};margin-bottom:14px}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid ${border};font-size:11px}
+.brand{font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:${hostAccent}}
+.nav-links{color:${muted};white-space:nowrap}
+h1{margin:0;font-family:${headFont};font-size:23px;line-height:1.15}
+.meta{font-size:12px;color:${muted};margin:4px 0 14px}
 .card{background:${card};border:1px solid ${border};border-radius:14px;padding:16px}
 .row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
-.status{font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;background:${dark ? 'rgba(251,191,36,.18)' : '#fef3c7'};color:${dark ? '#fde68a' : '#92400e'}}
-.btn{display:block;width:100%;text-align:center;padding:11px 14px;border-radius:10px;font-weight:700;font-size:14px;background:${accent};color:${dark ? '#1c1303' : '#fff'};border:0;margin-bottom:10px}
-.callout{display:inline-block;margin-top:2px;font-size:13px;font-weight:700;color:${accent};text-decoration:underline}
-.fine{font-size:11px;color:${muted};margin-top:12px}
+.status{font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;background:${dark ? 'rgba(245,158,11,.16)' : '#fef3c7'};color:${dark ? '#fcd34d' : '#92400e'}}
+.btn{display:block;width:100%;text-align:center;padding:11px 14px;border-radius:10px;font-weight:700;font-size:13px;background:${hostBtnBg};color:${hostBtnFg};border:0}
+.sp-frame{position:relative;margin-top:18px;padding:14px 10px 10px;border:2px dashed #14b8a6;border-radius:14px;background:rgba(20,184,166,.06)}
+.sp-frame-hidden{border-color:rgba(148,163,184,.55);background:rgba(148,163,184,.08)}
+.sp-pill{position:absolute;top:-10px;left:12px;padding:2px 9px;border-radius:999px;background:#0d9488;color:#fff;font-size:10px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.sp-pill-muted{background:#64748b}
+.sp-hidden-hint{font-size:12px;color:${muted};line-height:1.45;padding:2px 2px 0}
+.sp-hidden-hint code{font-family:ui-monospace,monospace;font-size:11px}
+.callout{display:inline-block;margin-top:2px;font-size:13px;font-weight:700;color:#0d9488;text-decoration:underline}
+.fine{font-size:11px;color:${muted};margin-top:12px;opacity:.9}
 </style></head><body><div class="site">
-<div class="brand">${escAttr(ex.name)}</div>
+<div class="nav"><span class="brand">${escAttr(ex.name)}</span><span class="nav-links">${navItems}</span></div>
 <h1>${de ? 'Anmeldung' : 'Registration'}</h1>
 <div class="meta">${escAttr(ex.dateLabel[cfg.lang])} · ${escAttr(ex.place[cfg.lang])} · ${de ? 'fiktives Beispiel' : 'fictional example'}</div>
 <div class="card">
 <div class="row"><strong>Full Weekend Pass</strong><span class="status">${de ? 'Ausverkauft · Warteliste' : 'Sold out · Waitlist'}</span></div>
-<div class="btn">${de ? 'Auf die Warteliste' : 'Join the waitlist'}</div>
+<div class="btn">${de ? 'Anmeldung / auf die Warteliste' : 'Registration / Join waitlist'}</div>
 ${body}
 </div>
-<div class="fine">${de ? 'Vorschau mit Beispieldaten – Klicks sind deaktiviert.' : 'Preview with sample data – clicks are disabled.'}</div>
+<div class="fine">${de ? 'Vorschau: Gestrichelter Rahmen & Labels dienen nur zur Orientierung und erscheinen auf eurer echten Website nicht. Klicks sind deaktiviert.' : 'Preview: Dashed frame & labels are for orientation only and never appear on your live website. Clicks are disabled.'}</div>
 </div></body></html>`;
 }

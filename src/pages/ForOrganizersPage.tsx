@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { BpmModal } from '../components/BpmModal';
-import { EmbedBuilder } from '../components/EmbedBuilder';
+import { EmbedBuilder, type SelectedEmbedEvent } from '../components/EmbedBuilder';
 import { ContactModal } from '../components/ContactModal.tsx';
 import { Footer } from '../components/Footer';
 import { Header } from '../components/Header';
@@ -11,6 +11,7 @@ import {
 } from '../components/OrganizerSiteMockups';
 import { SubmitEventModal } from '../components/SubmitEventModal';
 import { getCurrentLocale } from '../lib/i18n.ts';
+import type { PreviewDataMode } from '../lib/organizerEmbed.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
 
 export function ForOrganizersPage() {
@@ -21,6 +22,8 @@ export function ForOrganizersPage() {
   const [bpmModalOpen, setBpmModalOpen] = useState(false);
   const [contactModalOpen, setContactModalOpen] = useState(false);
   const [activeMockup, setActiveMockup] = useState<OrganizerMockupId | null>(null);
+  const [dataMode, setDataMode] = useState<PreviewDataMode>('sample');
+  const [selectedEvent, setSelectedEvent] = useState<SelectedEmbedEvent | null>(null);
 
   useEffect(() => {
     applyTheme(theme, true);
@@ -52,7 +55,12 @@ export function ForOrganizersPage() {
           </p>
         </section>
 
-        <EmbedBuilder isDe={isDe} />
+        <EmbedBuilder
+          isDe={isDe}
+          dataMode={dataMode}
+          onDataModeChange={setDataMode}
+          onSelectedEventChange={setSelectedEvent}
+        />
 
         {/* Beispiele */}
         <section class="space-y-4">
@@ -67,8 +75,20 @@ export function ForOrganizersPage() {
             </p>
           </div>
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <OrganizerSiteMockupPreviewCard id="midnight" isDe={isDe} onOpen={setActiveMockup} />
-            <OrganizerSiteMockupPreviewCard id="rivercity" isDe={isDe} onOpen={setActiveMockup} />
+            <OrganizerSiteMockupPreviewCard
+              id="midnight"
+              isDe={isDe}
+              onOpen={setActiveMockup}
+              dataMode={dataMode}
+              selectedEvent={selectedEvent}
+            />
+            <OrganizerSiteMockupPreviewCard
+              id="rivercity"
+              isDe={isDe}
+              onOpen={setActiveMockup}
+              dataMode={dataMode}
+              selectedEvent={selectedEvent}
+            />
           </div>
         </section>
 
@@ -195,6 +215,9 @@ export function ForOrganizersPage() {
         id={activeMockup}
         isDe={isDe}
         onClose={() => setActiveMockup(null)}
+        dataMode={dataMode}
+        onDataModeChange={setDataMode}
+        selectedEvent={selectedEvent}
       />
     </div>
   );

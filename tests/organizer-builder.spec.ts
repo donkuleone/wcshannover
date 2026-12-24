@@ -121,14 +121,31 @@ test.describe('Veranstalter-Embed-Baukasten (/for-organizers/)', () => {
       page.frameLocator('[data-embed-preview-frame]').first().locator('.sp-hidden-hint'),
     ).toBeVisible();
 
-    // Auch die große River-City-Beispielansicht nutzt das echte board.js
+    // River-City-Beispielansicht spiegelt den geteilten Leer-Zustand
     const mockupFrame = page.frameLocator('[data-mockup-live-board]').first();
     await expect(mockupFrame.locator('sugarpush-board')).toBeAttached();
     await expect
       .poll(async () =>
         mockupFrame.locator('sugarpush-board').evaluate((el) => (el.shadowRoot?.textContent ?? '').replace(/\s+/g, ' ')),
       )
+      .toMatch(/No active ticket or pair-up posts yet|Aktuell noch keine offenen Einträge/);
+
+    // In der Großansicht von River City WCS zurück auf "Mit Einträgen" schalten
+    await page.getByRole('button', { name: /Enlarge River City WCS|Mockup River City WCS/ }).click();
+    const lightbox = page.locator('[data-mockup-lightbox]');
+    await expect(lightbox).toBeVisible();
+    await lightbox.locator('[data-mockup-lightbox-data-toggle]').getByRole('button', { name: /With entries|Mit Einträgen/ }).click();
+    await expect
+      .poll(async () =>
+        lightbox
+          .frameLocator('[data-mockup-live-board]')
+          .first()
+          .locator('sugarpush-board')
+          .evaluate((el) => (el.shadowRoot?.textContent ?? '').replace(/\s+/g, ' ')),
+      )
       .toContain('Alex');
+    await page.keyboard.press('Escape');
+    await expect(lightbox).toHaveCount(0);
 
     // Und Midnight Swing rendert das echte Link-Snippet aus buildLinkHtml
     const linkMockupFrame = page.frameLocator('[data-mockup-live-link]').first();

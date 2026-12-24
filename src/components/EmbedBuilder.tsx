@@ -113,7 +113,22 @@ function PreviewFrame({
   );
 }
 
-export function EmbedBuilder({ isDe }: { isDe: boolean }) {
+export interface SelectedEmbedEvent {
+  id: string;
+  url: string;
+}
+
+export function EmbedBuilder({
+  isDe,
+  dataMode: controlledDataMode,
+  onDataModeChange,
+  onSelectedEventChange,
+}: {
+  isDe: boolean;
+  dataMode?: PreviewDataMode;
+  onDataModeChange?: (mode: PreviewDataMode) => void;
+  onSelectedEventChange?: (ev: SelectedEmbedEvent | null) => void;
+}) {
   const lang: EmbedLang = isDe ? 'de' : 'en';
   const [exampleId, setExampleId] = useState<ExampleEventId>('midnight');
   const example = EXAMPLE_EVENTS[exampleId];
@@ -132,7 +147,9 @@ export function EmbedBuilder({ isDe }: { isDe: boolean }) {
 
   const [previewDark, setPreviewDark] = useState(example.theme === 'dark');
   const [mobile, setMobile] = useState(false);
-  const [dataMode, setDataMode] = useState<PreviewDataMode>('sample');
+  const [localDataMode, setLocalDataMode] = useState<PreviewDataMode>('sample');
+  const dataMode = controlledDataMode ?? localDataMode;
+  const setDataMode = onDataModeChange ?? setLocalDataMode;
   const [popupOpen, setPopupOpen] = useState(false);
 
   useEffect(() => {
@@ -170,6 +187,11 @@ export function EmbedBuilder({ isDe }: { isDe: boolean }) {
   const eventUrl = selectedEvent
     ? buildSugarpushBoardUrl(selectedEvent, embedLang)
     : exampleEventUrl(example, embedLang);
+
+  useEffect(() => {
+    if (!onSelectedEventChange) return;
+    onSelectedEventChange(selectedEvent ? { id: selectedEvent.id, url: eventUrl } : null);
+  }, [selectedEvent, eventUrl, onSelectedEventChange]);
 
   const pickExample = (id: ExampleEventId) => {
     const ex = EXAMPLE_EVENTS[id];

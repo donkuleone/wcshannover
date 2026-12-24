@@ -16,6 +16,7 @@ import {
   formatBoardPostAge,
   formatBoardPostSummary,
   getBoardPostBadgeLabel,
+  renderBoardAvatarSvg,
   type BoardPostPublic,
   type BoardType,
 } from '../lib/board.ts';
@@ -823,12 +824,20 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
                                   </span>
                                 </p>
                               )}
-                              {meta.length > 0 && (
-                                <p class="mt-1 text-xs text-wcsNavy-600 dark:text-slate-300">{meta.join(' · ')}</p>
-                              )}
-                              <p class="mt-1.5 text-sm text-wcsNavy-700 dark:text-slate-300">
-                                {formatBoardPostSummary(post, locale)}
-                              </p>
+                              <div class="mt-2.5 flex items-start gap-3">
+                                <span
+                                  class="shrink-0 w-10 h-10 inline-flex items-center justify-center rounded-full"
+                                  dangerouslySetInnerHTML={{ __html: renderBoardAvatarSvg(post) }}
+                                />
+                                <div class="min-w-0 flex-1">
+                                  {meta.length > 0 && (
+                                    <p class="text-xs text-wcsNavy-600 dark:text-slate-300">{meta.join(' · ')}</p>
+                                  )}
+                                  <p class="mt-1 text-sm text-wcsNavy-700 dark:text-slate-300">
+                                    {formatBoardPostSummary(post, locale)}
+                                  </p>
+                                </div>
+                              </div>
                               {href && (
                                 <a
                                   href={href}

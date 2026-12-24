@@ -20,6 +20,8 @@ import {
   generateBoardAlias,
   generateBoardPostId,
   generateBoardToken,
+  getBoardAvatarBadgeKind,
+  getBoardAvatarInitials,
   getBoardPostBadgeLabel,
   hashBoardToken,
   isBoardPostExpired,
@@ -28,6 +30,7 @@ import {
   normalizeBoardSummaryVariant,
   parseAndFormatBoardPrice,
   parseStoredBoardPrice,
+  renderBoardAvatarSvg,
   serializeBoardPairupPurposes,
   validateBoardDisplayName,
   validateBoardMessage,
@@ -679,5 +682,39 @@ describe('board helpers', () => {
     if (validatedDefault.ok) {
       expect(validatedDefault.data.pairupPurposes).toEqual(['registration']);
     }
+  });
+
+  it('generates deterministic, XSS-safe inline SVG avatars with context corner badges', () => {
+    expect(getBoardAvatarInitials('Smooth Whip')).toBe('SW');
+    expect(getBoardAvatarInitials('Tina')).toBe('TI');
+    expect(getBoardAvatarInitials('  ')).toBe('SW');
+
+    expect(getBoardAvatarBadgeKind({ boardType: 'ticket', pairupPurposes: [] })).toBe('ticket');
+    expect(getBoardAvatarBadgeKind({ boardType: 'pairup', pairupPurposes: ['strictly'] })).toBe('strictly');
+    expect(getBoardAvatarBadgeKind({ boardType: 'pairup', pairupPurposes: ['hangout'] })).toBe('hangout');
+    expect(getBoardAvatarBadgeKind({ boardType: 'pairup', pairupPurposes: ['registration'] })).toBe('registration');
+
+    const a1 = renderBoardAvatarSvg({
+      id: 'bp_avatar_1',
+      displayName: 'Playful Coaster',
+      boardType: 'pairup',
+      pairupPurposes: ['registration', 'strictly'],
+    });
+    const a2 = renderBoardAvatarSvg({
+      id: 'bp_avatar_1',
+      displayName: 'Playful Coaster',
+      boardType: 'pairup',
+      pairupPurposes: ['registration', 'strictly'],
+    });
+    expect(a1).toBe(a2);
+    expect(a1).toContain('<svg class="board-avatar-svg"');
+    expect(a1).toContain('>PC</text>');
+
+    const unsafe = renderBoardAvatarSvg({
+      id: 'bp_xss',
+      displayName: '<script>alert(1)</script>',
+      boardType: 'ticket',
+    });
+    expect(unsafe).not.toContain('<script');
   });
 });

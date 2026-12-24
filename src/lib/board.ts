@@ -1209,6 +1209,107 @@ export function formatBoardPostSummary(
   return rendered.endsWith('.') ? `${rendered.slice(0, -1)} ${purposePhrase}.` : `${rendered} ${purposePhrase}`;
 }
 
+export interface BoardAvatarPalette {
+  bg: string;
+  accent: string;
+  fg: string;
+}
+
+export const BOARD_AVATAR_PALETTES: readonly BoardAvatarPalette[] = [
+  { bg: '#0f766e', accent: '#5eead4', fg: '#ffffff' }, // teal
+  { bg: '#be185d', accent: '#f9a8d4', fg: '#ffffff' }, // rose/pink
+  { bg: '#1e3a8a', accent: '#93c5fd', fg: '#ffffff' }, // indigo/navy
+  { bg: '#7c2d12', accent: '#fdba74', fg: '#ffffff' }, // warm terracotta
+  { bg: '#4c1d95', accent: '#c4b5fd', fg: '#ffffff' }, // violet
+  { bg: '#065f46', accent: '#6ee7b7', fg: '#ffffff' }, // emerald
+];
+
+export type BoardAvatarPattern = 'dots' | 'waves' | 'slot' | 'stripes' | 'sparks';
+export type BoardAvatarBadgeKind = 'ticket' | 'strictly' | 'hangout' | 'registration';
+
+export function getBoardAvatarInitials(displayName: string): string {
+  const cleaned = String(displayName || '')
+    .trim()
+    .replace(/[^A-Za-zÀ-ÖØ-öø-ÿ0-9\s-]/g, ' ')
+    .replace(/\s+/g, ' ');
+  if (!cleaned) return 'SW';
+  const parts = cleaned.split(/[\s-]+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  }
+  const single = parts[0] || cleaned;
+  return single.slice(0, 2).toUpperCase();
+}
+
+export function getBoardAvatarBadgeKind(
+  post: Pick<BoardPostPublic, 'boardType' | 'pairupPurposes'>,
+): BoardAvatarBadgeKind {
+  if (post.boardType === 'ticket') return 'ticket';
+  const purposes = normalizeBoardPairupPurposes(post.pairupPurposes);
+  if (purposes.includes('strictly')) return 'strictly';
+  if (purposes.includes('hangout')) return 'hangout';
+  return 'registration';
+}
+
+function escapeAvatarText(raw: string): string {
+  return String(raw || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+const BOARD_AVATAR_PATTERNS: readonly BoardAvatarPattern[] = ['dots', 'waves', 'slot', 'stripes', 'sparks'];
+
+function renderAvatarPatternSvg(pattern: BoardAvatarPattern, accent: string): string {
+  switch (pattern) {
+    case 'dots':
+      return `<circle cx="9" cy="10" r="2.2" fill="${accent}" opacity="0.28"/><circle cx="31" cy="12" r="1.6" fill="${accent}" opacity="0.24"/><circle cx="11" cy="30" r="1.8" fill="${accent}" opacity="0.24"/><circle cx="29" cy="28" r="2.4" fill="${accent}" opacity="0.22"/>`;
+    case 'waves':
+      return `<path d="M-2 13Q8 8 18 13T42 13" fill="none" stroke="${accent}" stroke-width="1.6" opacity="0.28"/><path d="M-2 29Q8 24 18 29T42 29" fill="none" stroke="${accent}" stroke-width="1.6" opacity="0.22"/>`;
+    case 'slot':
+      return `<line x1="2" y1="30" x2="38" y2="30" stroke="${accent}" stroke-width="1.4" opacity="0.3"/><line x1="8" y1="27.5" x2="8" y2="32.5" stroke="${accent}" stroke-width="1.4" opacity="0.3"/><line x1="32" y1="27.5" x2="32" y2="32.5" stroke="${accent}" stroke-width="1.4" opacity="0.3"/><line x1="2" y1="10" x2="38" y2="10" stroke="${accent}" stroke-width="1.2" opacity="0.18"/>`;
+    case 'stripes':
+      return `<path d="M-4 16L16 -4M6 44L44 6M-4 32L32 -4" stroke="${accent}" stroke-width="2" opacity="0.2"/>`;
+    case 'sparks':
+      return `<path d="M9 7l1 2.4L12.4 10 10 11 9 13.4 8 11 5.6 10 8 9z" fill="${accent}" opacity="0.34"/><path d="M30 8l.7 1.7 1.7.7-1.7.7-.7 1.7-.7-1.7-1.7-.7 1.7-.7z" fill="${accent}" opacity="0.28"/>`;
+  }
+}
+
+function renderAvatarBadgeSvg(kind: BoardAvatarBadgeKind, bg: string): string {
+  const badgeCircle = `<circle cx="32" cy="32" r="8" fill="#ffffff" stroke="${bg}" stroke-width="1.5"/>`;
+  if (kind === 'ticket') {
+    return `${badgeCircle}<path d="M27.8 30.2h8.4v1.3a.8.8 0 0 0 0 1.6v1.3h-8.4v-1.3a.8.8 0 0 0 0-1.6z" fill="${bg}"/>`;
+  }
+  if (kind === 'strictly') {
+    return `${badgeCircle}<path d="M32 27.6l1.2 2.5 2.7.4-2 1.9.5 2.7-2.4-1.3-2.4 1.3.5-2.7-2-1.9 2.7-.4z" fill="${bg}"/>`;
+  }
+  if (kind === 'hangout') {
+    return `${badgeCircle}<path d="M33.6 28.2v5.1a1.5 1.5 0 1 1-1.1-1.45v-2.8l-2.4.7v4.1a1.5 1.5 0 1 1-1.1-1.45v-3.5l4.6-1.3z" fill="${bg}"/>`;
+  }
+  return `${badgeCircle}<path d="M29 32.3l2 2 4.2-4.4" fill="none" stroke="${bg}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+
+/**
+ * Erzeugt einen deterministischen, offline-fähigen Inline-SVG-Avatar (~450 Bytes)
+ * mit 2-Buchstaben-Monogramm, dezenter WCS-Musterung und Kontext-Eck-Badge.
+ */
+export function renderBoardAvatarSvg(
+  post: Partial<Pick<BoardPostPublic, 'id' | 'displayName' | 'boardType' | 'pairupPurposes'>>,
+): string {
+  const seed = String(post.id || '').trim() || String(post.displayName || '').trim() || 'board';
+  const palette = BOARD_AVATAR_PALETTES[hashBoardSummaryIndex(seed, BOARD_AVATAR_PALETTES.length)];
+  const pattern = BOARD_AVATAR_PATTERNS[hashBoardSummaryIndex(`${seed}:pat`, BOARD_AVATAR_PATTERNS.length)];
+  const clipId = `ba-${hashBoardSummaryIndex(`${seed}:clip`, 999999)}`;
+  const initials = escapeAvatarText(getBoardAvatarInitials(post.displayName || ''));
+  const badgeKind = getBoardAvatarBadgeKind({
+    boardType: post.boardType === 'ticket' ? 'ticket' : 'pairup',
+    pairupPurposes: post.pairupPurposes,
+  });
+
+  return `<svg class="board-avatar-svg" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false"><defs><clipPath id="${clipId}"><circle cx="20" cy="20" r="19"/></clipPath></defs><g clip-path="url(#${clipId})"><rect width="40" height="40" fill="${palette.bg}"/>${renderAvatarPatternSvg(pattern, palette.accent)}</g><text x="20" y="21.5" text-anchor="middle" dominant-baseline="central" font-family="Plus Jakarta Sans,Inter,system-ui,sans-serif" font-size="14" font-weight="800" letter-spacing="0.02em" fill="${palette.fg}">${initials}</text>${renderAvatarBadgeSvg(badgeKind, palette.bg)}</svg>`;
+}
+
 export function buildBoardActionUrl(
   baseUrl: string,
   eventSlugPath: string,

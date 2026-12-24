@@ -608,8 +608,8 @@ export function renderBoardSectionHtml(params: {
         <div class="board-field board-span-2" id="bf-price-wrap">
           <div class="board-grid-2">
             <div class="board-field">
-              <label for="bf-price">${isEn ? 'Price (optional, max. face value)' : 'Preis (optional, max. Originalpreis)'}</label>
-              <input id="bf-price" name="priceAmount" type="number" min="0" max="99999" step="0.01" inputmode="decimal" placeholder="${isEn ? 'e.g. 145 or 0' : 'z. B. 145 oder 0'}" />
+              <label for="bf-price">${isEn ? 'Price (max. face value) *' : 'Preis (max. Originalpreis) *'}</label>
+              <input id="bf-price" name="priceAmount" type="number" required min="0" max="99999" step="1" inputmode="numeric" placeholder="${isEn ? 'e.g. 145 or 0' : 'z. B. 145 oder 0'}" />
             </div>
             <div class="board-field">
               <label for="bf-currency">${isEn ? 'Currency' : 'Währung'}</label>
@@ -940,6 +940,44 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         return days === 1 ? 'vor 1 Tag' : ('vor ' + days + ' Tagen');
       };
 
+      var postSummary = function (p) {
+        var name = String(p.displayName || '').trim() || (isEn ? 'Someone' : 'Jemand');
+        var price = String(p.price || '').trim();
+        var level = String(p.level || '').trim();
+        var roleWord = p.role === 'leader' ? 'Leader' : p.role === 'follower' ? 'Follower' : (isEn ? 'Switch / any role' : 'Switch / egal');
+        if (p.boardType === 'ticket') {
+          var rolePart = (p.ticketKind === 'couple_both' || p.role === 'any' || !p.role) ? '' : (' (' + roleWord + ')');
+          var pricePart = price ? ((isEn ? ' for ' : ' für ') + price) : '';
+          if (isEn) {
+            var nounEn = p.ticketKind === 'couple_both'
+              ? 'a full couple pass (both spots)'
+              : p.ticketKind === 'couple_part'
+                ? '1 spot of a couple pass'
+                : p.ticketKind === 'party'
+                  ? 'a party pass'
+                  : 'a ticket';
+            return (p.direction === 'offer' ? name + ' is offering ' : name + ' is looking for ') + nounEn + rolePart + pricePart + '.';
+          }
+          var nounDe = p.ticketKind === 'couple_both'
+            ? 'ein komplettes Couple-Ticket (beide Plätze)'
+            : p.ticketKind === 'couple_part'
+              ? '1 Platz eines Couple-Tickets'
+              : p.ticketKind === 'party'
+                ? '1 Party Pass'
+                : '1 Ticket';
+          return p.direction === 'offer'
+            ? name + ' bietet ' + nounDe + rolePart + pricePart + ' an.'
+            : name + ' sucht ' + nounDe + rolePart + pricePart + '.';
+        }
+        var levelPart = level ? (isEn ? ' (level: ' + level + ')' : ' (Level: ' + level + ')') : '';
+        if (isEn) {
+          return (p.direction === 'offer' ? name + ' is available as ' : name + ' is looking for ') + roleWord + levelPart + '.';
+        }
+        return p.direction === 'offer'
+          ? name + ' bietet sich als ' + roleWord + ' an' + levelPart + '.'
+          : name + ' sucht eine:n Partner:in (' + roleWord + ')' + levelPart + '.';
+      };
+
       html += '<div class="board-list">' + visible.map(function (p, i) {
         var metaParts = [escHtml(p.displayName)];
         if (p.price) metaParts.push((isEn ? 'Price: ' : 'Preis: ') + escHtml(p.price));
@@ -952,6 +990,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
           '<div class="board-entry-body">' +
           '<span class="' + badgeCls + '">' + escHtml(badgeLabel(p)) + '</span>' +
           '<div class="board-entry-meta">' + metaParts.join(' · ') + '</div>' +
+          '<p class="board-entry-note">' + escHtml(postSummary(p)) + '</p>' +
           '</div>' +
           '<div class="board-entry-actions">' +
           '<button type="button" class="btn" data-bmsg-idx="' + i + '">' + (isEn ? 'Message' : 'Nachricht') + '</button>' +
@@ -1319,8 +1358,8 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
             '<select id="bme-lvl" name="level">' + levelOpts + '</select></div>' +
             '<div class="board-field board-span-2" id="bme-price-wrap"' + (!isTicket ? ' hidden' : '') + '>' +
             '<div class="board-grid-2">' +
-            '<div class="board-field"><label for="bme-price">' + (isEn ? 'Price (optional)' : 'Preis (optional)') + '</label>' +
-            '<input id="bme-price" name="priceAmount" type="number" min="0" max="99999" step="0.01" inputmode="decimal" value="' + escHtml(post.priceAmount || '') + '" placeholder="' + (isEn ? 'e.g. 145 or 0' : 'z. B. 145 oder 0') + '" /></div>' +
+            '<div class="board-field"><label for="bme-price">' + (isEn ? 'Price (max. face value) *' : 'Preis (max. Originalpreis) *') + '</label>' +
+            '<input id="bme-price" name="priceAmount" type="number"' + (isTicket ? ' required' : '') + ' min="0" max="99999" step="1" inputmode="numeric" value="' + escHtml(post.priceAmount || '') + '" placeholder="' + (isEn ? 'e.g. 145 or 0' : 'z. B. 145 oder 0') + '" /></div>' +
             '<div class="board-field"><label for="bme-curr">' + (isEn ? 'Currency' : 'Währung') + '</label>' +
             '<select id="bme-curr" name="currency">' + currOpts + '</select></div>' +
             '</div></div>' +
@@ -1352,6 +1391,8 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
             var hideRole = nowTicket && tkSel && tkSel.value === 'couple_both';
             document.getElementById('bme-tk-wrap').hidden = !nowTicket;
             document.getElementById('bme-price-wrap').hidden = !nowTicket;
+            var bp = document.getElementById('bme-price');
+            if (bp) bp.required = !!nowTicket;
             document.getElementById('bme-lvl-wrap').hidden = nowTicket;
             var rw = document.getElementById('bme-role-wrap');
             if (rw) rw.hidden = !!hideRole;
@@ -1504,6 +1545,8 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         var isTicket = activeType === 'ticket';
         document.getElementById('bf-ticket-kind-wrap').hidden = !isTicket;
         document.getElementById('bf-price-wrap').hidden = !isTicket;
+        var bfPriceEl = document.getElementById('bf-price');
+        if (bfPriceEl) bfPriceEl.required = isTicket;
         document.getElementById('bf-level-wrap').hidden = isTicket;
         syncComposerRoleVisibility();
       });
@@ -1533,12 +1576,16 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
       var fb = document.getElementById('bf-feedback');
       var submitBtn = document.getElementById('bf-submit');
       var rawPrice = activeType === 'ticket' ? String(compForm.priceAmount.value || '').trim() : '';
-      if (rawPrice && !/^\d+(?:[.,]\d{1,2})?$/.test(rawPrice)) {
+      if (activeType === 'ticket' && (!rawPrice || !/^[0-9]+$/.test(rawPrice))) {
         fb.hidden = false;
         fb.className = 'board-error';
-        fb.textContent = isEn
-          ? 'Please enter the price as a number (e.g. 0, 120 or 145.50).'
-          : 'Bitte gib den Preis als Zahl ein (z. B. 0, 120 oder 145,50).';
+        fb.textContent = !rawPrice
+          ? (isEn
+              ? 'Please enter a whole-number price (e.g. 120 or 0).'
+              : 'Bitte gib einen ganzzahligen Preis ein (z. B. 120 oder 0).')
+          : (isEn
+              ? 'Please enter the price as a whole number without decimals (e.g. 0 or 120).'
+              : 'Bitte gib den Preis als ganze Zahl ohne Komma oder Punkt ein (z. B. 0 oder 120).');
         return;
       }
       submitBtn.disabled = true;

@@ -13,6 +13,7 @@ import {
   deriveBoardManageToken,
   formatBoardCountChipText,
   formatBoardPostAge,
+  formatBoardPostSummary,
   generateBoardAlias,
   generateBoardPostId,
   generateBoardToken,
@@ -68,19 +69,25 @@ describe('board helpers', () => {
       expect(okTicket.data.note).toBe('');
     }
 
-    const zeroPrice = parseAndFormatBoardPrice('0', 'EUR', 'de');
+    const zeroPrice = parseAndFormatBoardPrice('0', 'EUR', 'de', true);
     expect(zeroPrice).toEqual({ ok: true, price: '0 €', currency: 'EUR' });
 
-    const decimalPrice = parseAndFormatBoardPrice('145,50', 'CHF', 'de');
-    expect(decimalPrice).toEqual({ ok: true, price: '145.50 CHF', currency: 'CHF' });
+    const missingRequiredPrice = parseAndFormatBoardPrice('', 'EUR', 'de', true);
+    expect(missingRequiredPrice.ok).toBe(false);
 
-    const textInPrice = parseAndFormatBoardPrice('145 EUR call me 01701234', 'EUR', 'de');
+    const decimalCommaPrice = parseAndFormatBoardPrice('145,50', 'CHF', 'de', true);
+    expect(decimalCommaPrice.ok).toBe(false);
+
+    const decimalDotPrice = parseAndFormatBoardPrice('145.50', 'CHF', 'en', true);
+    expect(decimalDotPrice.ok).toBe(false);
+
+    const textInPrice = parseAndFormatBoardPrice('145 EUR call me 01701234', 'EUR', 'de', true);
     expect(textInPrice.ok).toBe(false);
 
-    const negativePrice = parseAndFormatBoardPrice('-10', 'EUR', 'en');
+    const negativePrice = parseAndFormatBoardPrice('-10', 'EUR', 'en', true);
     expect(negativePrice.ok).toBe(false);
 
-    const badCurrency = parseAndFormatBoardPrice('100', 'XYZ', 'en');
+    const badCurrency = parseAndFormatBoardPrice('100', 'XYZ', 'en', true);
     expect(badCurrency.ok).toBe(false);
 
     expect(parseStoredBoardPrice('145 €')).toEqual({ amount: '145', currency: 'EUR' });
@@ -398,5 +405,52 @@ describe('board helpers', () => {
     expect(validateBoardDisplayName('0170 123456', 'de').ok).toBe(false);
     expect(validateBoardDisplayName('https://example.com', 'en').ok).toBe(false);
     expect(validateBoardDisplayName('ticket.de', 'de').ok).toBe(false);
+  });
+
+  it('builds friendly DE/EN 1-sentence summaries from structured board fields', () => {
+    expect(
+      formatBoardPostSummary(
+        {
+          displayName: 'Smooth Whip',
+          boardType: 'ticket',
+          direction: 'offer',
+          ticketKind: 'couple_part',
+          role: 'leader',
+          level: '',
+          price: '145 €',
+        },
+        'de',
+      ),
+    ).toBe('Smooth Whip bietet 1 Platz eines Couple-Tickets (Leader) für 145 € an.');
+
+    expect(
+      formatBoardPostSummary(
+        {
+          displayName: 'Steady Tuck',
+          boardType: 'ticket',
+          direction: 'offer',
+          ticketKind: 'couple_both',
+          role: 'any',
+          level: '',
+          price: '280 €',
+        },
+        'en',
+      ),
+    ).toBe('Steady Tuck is offering a full couple pass (both spots) for 280 €.');
+
+    expect(
+      formatBoardPostSummary(
+        {
+          displayName: 'Playful Spark',
+          boardType: 'pairup',
+          direction: 'seek',
+          ticketKind: '',
+          role: 'follower',
+          level: 'Novice',
+          price: '',
+        },
+        'de',
+      ),
+    ).toBe('Playful Spark sucht eine:n Partner:in (Follower) (Level: Novice).');
   });
 });

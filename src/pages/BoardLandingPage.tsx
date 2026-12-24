@@ -11,7 +11,13 @@ import { Footer } from '../components/Footer';
 import { Header } from '../components/Header';
 import { SubmitEventModal } from '../components/SubmitEventModal';
 import { trackUmamiEvent } from '../lib/analytics';
-import { formatBoardPostAge, getBoardPostBadgeLabel, type BoardPostPublic, type BoardType } from '../lib/board.ts';
+import {
+  formatBoardPostAge,
+  formatBoardPostSummary,
+  getBoardPostBadgeLabel,
+  type BoardPostPublic,
+  type BoardType,
+} from '../lib/board.ts';
 import {
   BOARD_LANDING_EVENTS,
   BOARD_LANDING_PRESETS,
@@ -808,6 +814,9 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
                               {meta.length > 0 && (
                                 <p class="mt-1 text-xs text-wcsNavy-600 dark:text-slate-300">{meta.join(' · ')}</p>
                               )}
+                              <p class="mt-1.5 text-sm text-wcsNavy-700 dark:text-slate-300">
+                                {formatBoardPostSummary(post, locale)}
+                              </p>
                               {href && (
                                 <a
                                   href={href}

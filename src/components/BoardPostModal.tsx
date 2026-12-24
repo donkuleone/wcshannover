@@ -111,13 +111,23 @@ export function BoardPostModal({
       return;
     }
     const cleanPrice = price.trim();
-    if (boardType === 'ticket' && cleanPrice && !/^\d+(?:[.,]\d{1,2})?$/.test(cleanPrice)) {
-      setError(
-        isDe
-          ? 'Bitte gib den Preis als Zahl ein (z. B. 0, 120 oder 145,50).'
-          : 'Please enter the price as a number (e.g. 0, 120 or 145.50).',
-      );
-      return;
+    if (boardType === 'ticket') {
+      if (!cleanPrice) {
+        setError(
+          isDe
+            ? 'Bitte gib einen ganzzahligen Preis ein (z. B. 120 oder 0).'
+            : 'Please enter a whole-number price (e.g. 120 or 0).',
+        );
+        return;
+      }
+      if (!/^[0-9]+$/.test(cleanPrice)) {
+        setError(
+          isDe
+            ? 'Bitte gib den Preis als ganze Zahl ohne Komma oder Punkt ein (z. B. 0 oder 120).'
+            : 'Please enter the price as a whole number without decimals (e.g. 0 or 120).',
+        );
+        return;
+      }
     }
     const parsedName = validateBoardDisplayName(displayName, locale);
     if (!parsedName.ok) {
@@ -397,15 +407,16 @@ export function BoardPostModal({
                 <div class="sm:col-span-2 grid grid-cols-3 gap-2.5">
                   <div class="col-span-2">
                     <label for="board-modal-price" class={LABEL_CLASS}>
-                      {isDe ? 'Preis (optional, max. Originalpreis)' : 'Price (optional, max. face value)'}
+                      {isDe ? 'Preis (max. Originalpreis) *' : 'Price (max. face value) *'}
                     </label>
                     <input
                       id="board-modal-price"
                       type="number"
+                      required
                       min="0"
                       max="99999"
-                      step="0.01"
-                      inputMode="decimal"
+                      step="1"
+                      inputMode="numeric"
                       value={price}
                       onInput={(e) => setPrice((e.currentTarget as HTMLInputElement).value)}
                       placeholder={isDe ? 'z. B. 145 oder 0' : 'e.g. 145 or 0'}

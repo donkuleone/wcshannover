@@ -338,6 +338,7 @@ export function parseAndFormatBoardPrice(
   rawAmount: unknown,
   rawCurrency: unknown,
   locale: BoardLocale,
+  required = false,
 ): { ok: true; price: string; currency: BoardCurrency } | { ok: false; error: string } {
   const rawCurrStr = String(rawCurrency ?? '').trim().toUpperCase();
   if (rawCurrStr && !(BOARD_CURRENCY_OPTIONS as readonly string[]).includes(rawCurrStr)) {
@@ -350,21 +351,29 @@ export function parseAndFormatBoardPrice(
 
   const trimmed = String(rawAmount ?? '').trim();
   if (!trimmed) {
+    if (required) {
+      return {
+        ok: false,
+        error:
+          locale === 'en'
+            ? 'Please enter a whole-number price (e.g. 120 or 0).'
+            : 'Bitte gib einen ganzzahligen Preis ein (z. B. 120 oder 0).',
+      };
+    }
     return { ok: true, price: '', currency };
   }
 
-  if (!/^\d+(?:[.,]\d{1,2})?$/.test(trimmed)) {
+  if (!/^[0-9]+$/.test(trimmed)) {
     return {
       ok: false,
       error:
         locale === 'en'
-          ? 'Please enter the price as a number (e.g. 0, 120 or 145.50).'
-          : 'Bitte gib den Preis als Zahl ein (z. B. 0, 120 oder 145,50).',
+          ? 'Please enter the price as a whole number without decimals (e.g. 0 or 120).'
+          : 'Bitte gib den Preis als ganze Zahl ohne Komma oder Punkt ein (z. B. 0 oder 120).',
     };
   }
 
-  const normalized = trimmed.replace(',', '.');
-  const num = Number(normalized);
+  const num = Number.parseInt(trimmed, 10);
   if (!Number.isFinite(num) || num < 0 || num > 99999) {
     return {
       ok: false,
@@ -478,6 +487,7 @@ export function validateNewBoardPost(
       raw.priceAmount !== undefined ? raw.priceAmount : raw.price,
       raw.currency,
       locale,
+      true,
     );
     if (!parsedPrice.ok) {
       return { ok: false, error: parsedPrice.error };
@@ -580,6 +590,7 @@ export function validateEditBoardPost(
       raw.priceAmount !== undefined ? raw.priceAmount : raw.price,
       raw.currency,
       locale,
+      true,
     );
     if (!parsedPrice.ok) {
       return { ok: false, error: parsedPrice.error };
@@ -722,6 +733,79 @@ export function getBoardPostBadgeLabel(
   return locale === 'en'
     ? `Looking for ${roleLabel}`
     : `Suche ${roleLabel}`;
+}
+
+/**
+ * Erzeugt eine freundliche, eindeutige 1-Satz-Kurzbeschreibung rein aus den strukturierten Feldern
+ * (ohne Freitext, 100 % zweisprachig DE/EN).
+ */
+export function formatBoardPostSummary(
+  post: Pick<BoardPostPublic, 'displayName' | 'boardType' | 'direction' | 'ticketKind' | 'role' | 'level' | 'price'>,
+  locale: BoardLocale,
+): string {
+  const name = String(post.displayName || '').trim() || (locale === 'en' ? 'Someone' : 'Jemand');
+  const price = String(post.price || '').trim();
+  const level = String(post.level || '').trim();
+  const roleWord =
+    post.role === 'leader'
+      ? 'Leader'
+      : post.role === 'follower'
+        ? 'Follower'
+        : locale === 'en'
+          ? 'Switch / any role'
+          : 'Switch / egal';
+
+  if (post.boardType === 'ticket') {
+    const rolePart =
+      post.ticketKind === 'couple_both' || post.role === 'any' || !post.role
+        ? ''
+        : ` (${roleWord})`;
+    const pricePart = price
+      ? locale === 'en'
+        ? ` for ${price}`
+        : ` für ${price}`
+      : '';
+
+    if (locale === 'en') {
+      const noun =
+        post.ticketKind === 'couple_both'
+          ? 'a full couple pass (both spots)'
+          : post.ticketKind === 'couple_part'
+            ? '1 spot of a couple pass'
+            : post.ticketKind === 'party'
+              ? 'a party pass'
+              : 'a ticket';
+      return post.direction === 'offer'
+        ? `${name} is offering ${noun}${rolePart}${pricePart}.`
+        : `${name} is looking for ${noun}${rolePart}${pricePart}.`;
+    }
+
+    const nounDe =
+      post.ticketKind === 'couple_both'
+        ? 'ein komplettes Couple-Ticket (beide Plätze)'
+        : post.ticketKind === 'couple_part'
+          ? '1 Platz eines Couple-Tickets'
+          : post.ticketKind === 'party'
+            ? '1 Party Pass'
+            : '1 Ticket';
+    return post.direction === 'offer'
+      ? `${name} bietet ${nounDe}${rolePart}${pricePart} an.`
+      : `${name} sucht ${nounDe}${rolePart}${pricePart}.`;
+  }
+
+  const levelPart = level
+    ? locale === 'en'
+      ? ` (level: ${level})`
+      : ` (Level: ${level})`
+    : '';
+  if (locale === 'en') {
+    return post.direction === 'offer'
+      ? `${name} is available as ${roleWord}${levelPart}.`
+      : `${name} is looking for ${roleWord}${levelPart}.`;
+  }
+  return post.direction === 'offer'
+    ? `${name} bietet sich als ${roleWord} an${levelPart}.`
+    : `${name} sucht eine:n Partner:in (${roleWord})${levelPart}.`;
 }
 
 export function buildBoardActionUrl(

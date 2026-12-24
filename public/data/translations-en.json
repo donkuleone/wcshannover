@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-24T11:32:57.509Z",
-  "count": 761,
+  "generatedAt": "2026-12-24T13:00:51.781Z",
+  "count": 768,
   "translations": {
     "at-social-graz-connydado-20270115": {
       "beschreibung": "Open Friday dance night at Tanzschule Conny & Dado in Graz featuring West Coast Swing alongside Ballroom and Salsa. Instructors are available across multiple rooms to answer questions, welcoming beginners and experienced social dancers alike. The dance school on Körösistraße is located north of the city center and reachable via public transit.",
@@ -451,6 +451,11 @@
     "cz-social-prag-wcs-prague-di": {
       "beschreibung": "Regular weekly West Coast Swing dance party by WCS Prague for local dancers and international guests at dance studio Top Dance Prague. Admission is paid directly to the DJ; regular Tuesday parties resume on January 5, 2027. Easily accessible by tram to Libeňský most or from the Palmovka metro station.",
       "preis": "80 CZK (60 CZK with credit)"
+    },
+    "de-pro-hamburg-christmas-swing-dez27": {
+      "beschreibung": "Four-day pre-Christmas West Coast Swing festival in Hamburg-Niendorf featuring over 30 workshops across three levels (Level 2, 3, and auditioned Level 4) alongside four long party nights from Saturday through Tuesday. The instructor lineup for 2027 will be announced later; the 2026 edition featured All-Stars Fabio Zanardelli & Melina Voglhuber, Lea Hörner, and Stefanie Tschom, among others.\n\nThe event takes place at Tanzschule Heiko Stender directly on the Tibarg (U-Bahn U2 Niendorf Markt, just minutes away from Hamburg Airport). According to the organizer, payments for early bookings won't be charged until October 2027; well-connected hotels are located around Niendorf, Lokstedt, and the airport.",
+      "highlight": "Four days of WCS leading right up to Christmas Eve (Sat–Tue) with Super Early Bird booking requiring no payment before October 2027.",
+      "preis": "€140 Super Early Bird (until Dec 31, 2026, then €150–170) / Party Pass €50"
     },
     "de-social-aachen-dfa-1-freitag": {
       "beschreibung": "Monthly West Coast Swing and Zouk practice night across two dance floors every first Friday of the month in Aachen (except on public holidays like New Year's Day). Prior to the open social starting at 20:00, an intermediate workshop takes place at 19:00 (prerequisite: five basics); afterwards, the floor belongs to relaxed social dancing. Public transit: Bus lines 2, 5, 12, 15, 22, 23, 25, 35, 45, 55, 65, 73 to the stop Josefskirche (Justizzentrum).",
@@ -2371,6 +2376,35 @@
     "fi-social-oulu-matleena-20270107": {
       "beschreibung": "Open West Coast Swing taster and party night kicking off the 2027 season in the 185 m² hall JuhlaToppila in Oulu-Toppila. Following a beginner class (5:30 PM–6:30 PM) and the beginner-friendly My First WCS Party, open social dancing for all levels runs from 7:30 PM to 9:30 PM with no pre-registration required. Public transit: OSL city bus from Oulu city center to Toppila.",
       "preis": "€8 (disc. €6; taster class only €5)"
+    },
+    "fr-pro-besancon-amandine-lionel-jan27": {
+      "beschreibung": "Two-day workshop weekend in Besançon with Amandine & Lionel Giannone from Grenoble. Amandine is the first French dancer to win the All-Star division at the US Open in California; together, both have also choreographed for “Danse avec les Stars”. The program features sessions for Intermediate 1 and 2, musicality, men's & women's styling, and a party on Saturday evening (included for workshop participants).\n\nThe venue is the dance studio Carrousel des Arts (19 rue Xavier Marmier) in Besançon, easily accessible via the Besançon Viotte and Franche-Comté TGV train stations as well as via the A36 motorway. Accommodation options across various price categories are available around the city center and along the tram line.",
+      "preis": "See Billetweb"
+    },
+    "fr-pro-bordeaux-millesime-swing-jun27": {
+      "beschreibung": "Inaugural edition of the three-day non-WSDC West Coast Swing weekender in Bordeaux featuring a distinctive wine-themed concept and five leveled workshop tracks (three social tracks plus two WSDC competition tracks up to Intermediate/Advanced level). The international pro lineup includes Joshua & Maïna, Teddy & Dianéva, and João & Savana – accompanied by three party nights and an in-house Jack & Jill.\n\nThe venue is Espace Bolieu in Bègles, south of the city center, accessible from Bordeaux Saint-Jean train station via Tram C (about a 6-minute walk from the Gare de Bègles stop; free on-site parking, Bordeaux-Mérignac Airport via Tram A+C). Recommended, well-connected hotels along Tram C include B&B Hôtel Bordeaux Centre Bègles, Radisson Hotel Bordeaux Saint-Jean, and ibis Styles Bordeaux Sud.",
+      "highlight": "Wine-themed concept (\"Primeur\" to \"Hors Classe\") with brewery Maison PIP and food trucks right on site, plus free VIP passes for All-Stars & Champions.",
+      "preis": "From €70 (Early Bird) / €80–€180 regular"
+    },
+    "fr-pro-lille-les-westies-chez-les-chtis-feb27": {
+      "beschreibung": "Three-day non-WSDC West Coast Swing weekend near Lille featuring a top-tier Champion and All-Star duo: Michael Kielbasa (Champion, California Swing Dance Hall of Fame) and Emilia Jaskot (All-Star, Doctor of Physical Therapy) combine clear movement technique and anatomy with musicality and social dance fun. Four clearly tiered levels (ranging from 6 months to 4+ years of WCS experience) are framed by three evenings of social dancing on Friday, Saturday, and Sunday.\n\nThe entire weekend takes place in the dance hall of the sports complex in Lezennes (east of Lille, not far from the Lille Europe/Flandres train stations and easily accessible by metro/bus as well as by car). There are numerous hotels across all price ranges around Lille and Villeneuve-d’Ascq; registering as a couple is recommended for role balance, but solo registrations are possible.",
+      "highlight": "Intimate weekend in northern France featuring the unique pairing of WCS Champion Michael Kielbasa and All-Star/physical therapist Emilia Jaskot.",
+      "preis": "€55–75 (1 track) / €120–160 (Full Pass)"
+    },
+    "fr-pro-mandelieu-wotp-jul27": {
+      "beschreibung": "Seven-day, deliberately 100% social West Coast Swing festival on the French Riviera – featuring no WSDC competitions or judging for its 15th anniversary edition. Ten international Champion and All-Star couples teach in audition-leveled groups, including Maxence Martin & Virginie Grondin, Thibault & Nicole Ramirez, Maxime & Torri Zzaoui, Jakub & Emeline, Sean & Alyssa McKeever, and Semion & Maria.\n\nThe festival takes place at the Centre Expo Congrès in Mandelieu-La Napoule near Cannes and the sea. Mornings are open for the beach and excursions, afternoons feature workshops, and evenings offer three dance floors until 5 AM. Recommended travel via Nice Airport (NCE) or TGV to Cannes; nearby hotels and holiday apartments are located along the coast around the convention center.",
+      "highlight": "15th anniversary as a 100% competition-free beach festival featuring three dance floors until 5 AM, a seaside sunrise social session, and a grand anniversary stage show featuring all 10 pro couples.",
+      "preis": "From €154 (Early Bird, 6 pass options)"
+    },
+    "fr-pro-ollioules-summer-swing-camp-jul27": {
+      "beschreibung": "Six-day intensive camp on the French Riviera, hosted by four-time Showcase World Champions Thibault & Nicole Ramirez at their family studio, Ramirez Danse. Over 17 hours of workshops, more than 8 hours of guided practice time, and optional masterclasses and technique intensives are tailored for Intermediate and Advanced dancers in intentionally small groups.\n\nAlongside two evening socials, the schedule includes a beach picnic with Q&A, excursions to nearby coastal towns, and beach volleyball. Ollioules is located right next to Toulon on the Mediterranean coast and is easily accessible via Toulon TGV station or Toulon-Hyères (TLN) and Marseille (MRS) airports; hotel and Airbnb recommendations near the studio are provided by the organizers.",
+      "highlight": "Intimate single-studio camp hosted by the four-time Showcase World Champions, featuring over 17 hours of instruction, limited capacity, and a beach picnic with Q&A.",
+      "preis": "€430 (Full Week Pass, lodging not included)"
+    },
+    "fr-pro-vercors-westie-camp-jul27": {
+      "beschreibung": "Ninth edition of the all-inclusive West Coast Swing vacation week by Frenchy Westy in the Vercors Regional Natural Park (altitude 1,050 m): seven nights, full board, daily workshops across four auditioned levels (including a WSDC-pic level), a free hiking day, and social dancing every evening on 500 m² of parquet flooring. The 2027 staff will be announced soon; instructors in 2026 included Olivier & Virginie Massart, Teddy Sanchez & Dianéva Poirson, and Lionel & Amandine Giannone.\n\nAll participants stay together directly on site at the holiday village L’Escandille, featuring an indoor pool, whirlpool, hammam, fitness room, as well as a kids' and teens' club—ideal for couples, solo travelers, and families. Travel via TGV to Grenoble, continuing onward into the Vercors; in 2026, the camp sold out within 48 hours.",
+      "highlight": "All-inclusive mountain camp at 1,050 m in the Vercors with 500 m² of parquet, indoor pool/spa, childcare, and a free hiking day (sold out in 48 hours in 2026).",
+      "preis": "€849 (quad/quint room) / €939 (double room, all-inclusive)"
     },
     "fr-social-bordeaux-msv-20270108": {
       "beschreibung": "Open 100% West Coast Swing party in Mérignac near Bordeaux featuring a free beginner initiation from 20:00 to 21:00 followed by social dancing until midnight. Bring your own water bottle; easily accessible via Tram A (Fontaine d'Arlac, 650 m) or car.",

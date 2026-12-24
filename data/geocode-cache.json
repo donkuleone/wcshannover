@@ -71,6 +71,12 @@
     "query": "Viktoriastraße 3b, 86150 Augsburg (DE)",
     "updatedAt": "2026-12-24"
   },
+  "autransmeaudre|village vacances l’escandille (cap france), autrans-méaudre en vercors (frankreich)": {
+    "lat": 45.171315,
+    "lng": 5.547486,
+    "query": "Autrans-Méaudre en Vercors (Frankreich) (FR)",
+    "updatedAt": "2026-12-24"
+  },
   "baar|tanzschule dancepoint, mühlegasse 18, 6340 baar": {
     "lat": 47.199282,
     "lng": 8.526406,
@@ -178,6 +184,12 @@
     "lng": 7.442419,
     "query": "Neuengasse 24, 3011 Bern",
     "updatedAt": "2026-12-18"
+  },
+  "besancon|carrousel des arts, 19 rue xavier marmier, 25000 besançon (frankreich)": {
+    "lat": 47.24222,
+    "lng": 6.007848,
+    "query": "19 rue Xavier Marmier, 25000 Besançon (Frankreich) (FR)",
+    "updatedAt": "2026-12-24"
   },
   "bielefeld|adtv tanzschule weissenberg, breite straße 47, 33602 bielefeld": {
     "lat": 52.016633,
@@ -785,6 +797,12 @@
     "query": "Stresemannstraße 374B, 22761 Hamburg",
     "updatedAt": "2026-12-14"
   },
+  "hamburg|tanzschule heiko stender, tibarg 40, 22459 hamburg": {
+    "lat": 53.620874,
+    "lng": 9.952882,
+    "query": "Tibarg 40, 22459 Hamburg (DE)",
+    "updatedAt": "2026-12-24"
+  },
   "hamburg|tanzschule heiko stender, tibarg 40, hamburg": {
     "lat": 53.620874,
     "lng": 9.952882,
@@ -1108,6 +1126,12 @@
     "lng": 5.596687,
     "query": "Boulevard Ernest Solvay 489, 4000 Liège",
     "updatedAt": "2026-12-18"
+  },
+  "lille|19 rue du camp français, 59260 lezennes (frankreich)": {
+    "lat": 50.611289,
+    "lng": 3.111347,
+    "query": "19 rue du Camp Français, 59260 Lezennes (Frankreich), Lezennes / Lille (FR)",
+    "updatedAt": "2026-12-24"
   },
   "linkoping|dansarna, sankt larsgatan 3 (eingang järnvägsgatan), 582 24 linköping": {
     "lat": 58.409814,

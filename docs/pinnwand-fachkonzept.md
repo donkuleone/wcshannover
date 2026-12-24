@@ -141,3 +141,8 @@ Statt abstrakter Einzel-Filter baut man einen natürlich lesbaren Mini-Filter ü
 - **Event-Detailseite:** **Vorschlag C** (dieselbe Logik, aber erst sichtbar ab ca. 6 passenden Einträgen).
 - **Einheitliche Match-Funktion:** Die Kompatibilitätslogik (`matchesBoardFilters(post, filters)`) als *Single Source of Truth* in `src/lib/board.ts` kapseln und mit Unit-Tests absichern.
 
+---
+
+### 5.4 Diskussionsstand (24.12.2026)
+- Alle drei Vorschläge (**A**: Kontext-abhängige 2. Pill-Reihe, **B**: Satz-Filter / Match-Modus, **C**: Schwellenwert-Filter ab ≥ 6 Einträgen) wurden als interaktiver, klickbarer Screen-Mock mit echtem kompatiblem Rollen-Matching (*„Ich tanze Leader / Follower“*), Dark/Light-Toggle und Inline-SVG-Avataren durchgespielt.
+- **Einschätzung (Rolf):** Gute, brauchbare Ansätze dabei – das Gesamtkonzept der Pinnwand ist aktuell schon rund; die finale Entscheidung (welcher Vorschlag bzw. welche Kombination für Landingpage und Event-Detailseite umgesetzt wird) ist bewusst zurückgestellt, bis Bedarf durch steigende Eintragszahlen entsteht.

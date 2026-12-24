@@ -52,6 +52,7 @@ export const EXPECTED_RUN_INTERVAL_HOURS: Record<string, number> = {
   pro_eu_west: 24 * 35,
   pro_eu_nord: 24 * 35,
   pro_eu_ost_sued: 24 * 35,
+  pro_oceania: 24 * 35,
 };
 
 /** Läufe, die länger als diese Zeit auf `running` stehen, gelten als abgebrochen. */

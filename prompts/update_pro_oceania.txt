@@ -1,0 +1,41 @@
+# Auftrag: Globale Pro-Events – Cluster Ozeanien (AU, NZ)
+
+Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende Pro-Events (`pro = ja`) und WSDC-Events in Australien (`AU`) und Neuseeland (`NZ`) in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren bis alle Seiten geladen sind). Vermeide Duplikate mit bestehenden `wsdc = ja`-Events!
+
+## Geografischer Zuständigkeitsbereich (`pro_oceania`)
+* **Länder:** Australien (`AU`), Neuseeland (`NZ`).
+* **Schwerpunkt-Städte / Regionen:**
+  * **AU:** Sydney, Melbourne, Brisbane, Perth, Adelaide, Canberra, Gold Coast, Hobart, Newcastle.
+  * **NZ:** Auckland, Wellington, Christchurch, Hamilton, Dunedin, Tauranga.
+
+## Fokus & Qualitätsschwelle (Global – einheitliche Pro-Definition!)
+1. **Aufnahme-Kriterium (Non-WSDC Pro-Events, nächste 18–24 Monate):**
+   * Suche gezielt nach **Non-WSDC Weekendern, Festivals, Camps, Intensives und größeren Workshop-Specials**, sofern mindestens ein Gast-Trainer / eine Gast-Trainerin nachweislich in der WSDC-Division **`All-Star` oder `Champion`** (oder mindestens zwei Gast-Trainer:innen in **`Advanced+`**) tanzen.
+   * Verifiziere die WSDC-Division konsequent über `https://points.worldsdc.com/` („Find Dancer“) oder eindeutig belegte offizielle Event-/Trainer-Biografien.
+   * **Budget-Cap:** Maximal **8–10 neue bzw. aktualisierte Events pro Lauf**, damit jeder Lauf fokussiert und sauber verifiziert bleibt.
+2. **Quellen-Prüfung (live vom Server):**
+   * Prüfe bestehende `AU`/`NZ`-Pro-Events im Bestand auf Termin-/URL-Änderungen oder Absagen (`noinfo`; `status = manuell` niemals anfassen).
+   * **Verifizierte Anker-Quellen (`AU`/`NZ`) zuerst prüfen:** `https://events.humanitix.com/` (Suche: `"West Coast Swing"`), `https://www.wcsmix.melbourne/`, `https://rawconnection.com.au/`, `https://precisionswing.com.au/`, `https://swingcentral.nz/`.
+   * **Watchlist (2027-Ausgabe noch offen):** *West Coast Swing Weekender with Zac & Maddy* (Melbourne, 2026 via Humanitix), *West Coast Swing Weekender with Katrina Ostrenski* (Melbourne, All-Star), *West Coast Swing Dance Bootcamp* (Queenstown NZ, Cherise & Guido).
+   * **Tanzstil-Check (Pflicht bei Aggregatoren):** Immer live prüfen, dass es sich wirklich um **West Coast Swing** handelt (keine Lindy-Hop-/Balboa-/Modern-Jive-/Ceroc-Only-Weekender übernehmen).
+   * **Regionale Suche (AU & NZ):** Führe je Lauf gezielte Websuchen mit typischen lokalen Begriffen und Städtenamen durch:
+     * **AU:** `"West Coast Swing" (weekender OR intensive OR bootcamp OR camp OR workshop OR masterclass) (2027 OR 2028) (Australia OR Sydney OR Melbourne OR Brisbane OR Perth OR Adelaide OR Canberra OR "Gold Coast") -WSDC`
+     * **NZ:** `"West Coast Swing" (weekender OR intensive OR bootcamp OR camp OR workshop OR festival) (2027 OR 2028) ("New Zealand" OR Auckland OR Wellington OR Christchurch) -WSDC`
+     * Verifiziere jede Fundstelle **live vom Server** (mindestens 1× `All-Star`/`Champion` oder 2× `Advanced+`; abgelaufene 2026er Humanitix-Seiten niemals als 2027 übernehmen!).
+3. **Eintrags-Qualität & Pflichtfelder:**
+   * `kategorie` (`F`): `workshop` bzw. `festival` bei großen mehrtägigen Non-WSDC-Weekendern/Camps.
+   * `wsdc` (`P`): **leer** · `pro` (`W`): **`ja`**.
+   * `land` (`S`): ISO-2-Code (`AU` oder `NZ`) · `regionLabel` (`H`): `Stadt (XX) · ~XX.XXX km` (Luftlinie ab Hannover via Haversine — Hinweis: Frontend-Anzeige zeigt ohne aktiven Entfernungskontext nur den Ortsnamen).
+   * `id` (`N`): eindeutig & stabil, z. B. `au-pro-sydney-<kurzname>-<mmmjj>` bzw. `nz-pro-auckland-<kurzname>-<mmmjj>`.
+   * `beschreibung` (`M`): **2-Absatz-Text auf Deutsch (ca. 550–900 Zeichen)** nach `prompts/sheet_rules.md` (Absatz 1: Profil & verifiziertes Trainer-Porträt; Absatz 2: Venue, konkrete Partner-/nahe Hotels ohne Negativ-Floskel „ohne eigenes Eventhotel“, Anreise-/Praxistipps; Preise in lokaler Währung `AUD`/`NZD`).
+   * Belegte Zusatzspalten `AB–AH` direkt mitbefüllen: `hotel_url` (ohne Tracking-Parameter), `trainer` (Komma-getrennt, Paare mit `&` zusammenlassen), `ticket_status`, `video_url`, `anmeldung_modus`, `location_details`, ggf. `highlight` (nur echte Besonderheit ohne Dopplung zu `M`).
+
+## Bewusst NICHT Teil dieses Laufs
+* Keine **regelmäßigen Wochenkurse**, keine **reinen Lokal-Partys/Socials** und keine **kleinen Abend-/Drop-in-Specials**.
+* Keine **offiziellen WSDC-Events** (`wsdc = ja`) — dafür gibt es `prompts/update_wsdc_global.txt`.
+* Keine anderen Weltregionen (Europa: `update_pro_eu_rotation.txt`; Phase-2-Cluster `Asien`, `Nordamerika`, `Lateinamerika & Rest` folgen in `prompts/update_pro_global_rotation.txt`).
+
+## Abschluss
+Führe alle Änderungen direkt über die D1-Admin-API (`POST`/`PUT https://sugarpush.dance/api/admin/events` mit `Authorization: Bearer $ADMIN_API_TOKEN`) aus, stoße bei ≥ 1 Änderung `gh workflow run sync-events.yml --repo donkuleone/wcshannover` an und führe Lauf-Start und -Abschluss nach `prompts/sheet_rules.md` (§1 Lauf-Protokollierung, §5) mit **`source = pro_oceania`** aus (Header `X-Run-Id` bei jedem Schreibzugriff).
+
+* **Run-Feedback (`prompts/sheet_rules.md` §5, Schritt 3):** Bei echten, wiederverwendbaren Erkenntnissen (z. B. `prompt_gap`, `source_discovery`, `source_broken`, `data_anomaly`, `tool_hint`) bis zu 3 Einträge per `POST https://sugarpush.dance/api/admin/feedback` mit Header `X-Run-Id: <runId>` melden (0 Einträge bei reiner Routine sind okay).

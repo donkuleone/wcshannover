@@ -1,0 +1,31 @@
+# Auftrag: Globale Pro-Events – Erweiterbare Rotation (Pilot: Ozeanien AU/NZ)
+
+Dies ist das **erweiterbare Dispatcher-Grundgerüst** für **Non-WSDC Pro-Events außerhalb Europas** (`pro = ja`, `wsdc` leer — identische Qualitätsschwelle wie Europa: `All-Star`/`Champion` oder ≥ 2× `Advanced+`).
+
+Aktuell ist in **Phase 1 (Pilot)** genau **1 Cluster aktiv (`pro_oceania`)**. Weitere Weltregionen werden nach erfolgreicher Seed-Bewertung schrittweise aktiviert und rotierend in **derselben** Automation abgearbeitet.
+
+## 1. Aktive & geplante Cluster (Zielbild)
+
+| Index | Status | Cluster | Länder | Prompt-Datei | `source` (Run-Analytics) |
+| :---: | :---: | :--- | :--- | :--- | :--- |
+| **`0`** | **Aktiv (Phase 1)** | Ozeanien | `AU, NZ` | `prompts/update_pro_oceania.txt` | `pro_oceania` |
+| `1` | Geplant (Phase 2) | Asien | `JP, KR, SG, TW, MY, TH, HK` | `prompts/update_pro_asia.txt` *(noch nicht angelegt)* | `pro_asia` |
+| `2` | Geplant (Phase 2) | Nordamerika | `US, CA` | `prompts/update_pro_na.txt` *(noch nicht angelegt)* | `pro_na` |
+| `3` | Geplant (Phase 2) | Lateinamerika & Rest | `BR, AR, MX, CL, IL, ZA` | `prompts/update_pro_latam_other.txt` *(noch nicht angelegt)* | `pro_latam_other` |
+
+**Aktive Auswahlregel (Phase 1):**
+Solange nur Index `0` aktiv ist, führe **immer `prompts/update_pro_oceania.txt`** (`source = pro_oceania`) aus. Sobald weitere Cluster aktiviert werden, wird hier analog zu `prompts/update_pro_eu_rotation.txt` auf `Math.floor(Date.now() / 604800000) % <anzahl_aktiver_cluster>` umgestellt.
+
+*(Wichtig für Phase 2: Bei jedem neuen Cluster von Tag 1 an **landessprachliche Pflicht-Suchen** einbauen — z. B. Japanisch, Koreanisch, Chinesisch, Spanisch, Portugiesisch — niemals nur Englisch!)*
+
+## 2. Gewählten Cluster-Prompt vollständig ausführen
+1. Lies verbindlich `prompts/sheet_rules.md` und die aktive Prompt-Datei (`prompts/update_pro_oceania.txt`).
+2. Arbeite genau diesen **einen** Cluster vollständig ab (Qualitätsschwelle, landessprachliche Suche, Budget-Cap max. **8–10 neue bzw. aktualisierte Events**, `limit=500`-Pagination, Live-Prüfung, 2-Absatz-Texte auf Deutsch, `AB–AH` inkl. `trainer`).
+3. Protokolliere den Lauf unter der **`source` des gewählten Clusters** (`pro_oceania`), **nicht** unter einer Sammel-Source.
+4. Stoße bei ≥ 1 Änderung in D1 `gh workflow run sync-events.yml --repo donkuleone/wcshannover` an und beende den Lauf über `POST /api/admin/runs/<runId>`.
+5. **Run-Feedback (`prompts/sheet_rules.md` §5, Schritt 3):** Bei echten, wiederverwendbaren Erkenntnissen (`prompt_gap`, `source_discovery`, `source_broken`, `data_anomaly`, `tool_hint`) bis zu 3 Einträge per `POST https://sugarpush.dance/api/admin/feedback` mit Header `X-Run-Id: <runId>` melden (0 Einträge bei reiner Routine sind okay).
+
+## Bewusst NICHT Teil dieses Laufs
+* Keine `wsdc = ja`-Events (`prompts/update_wsdc_global.txt` / `update_wsdc_pro.txt`).
+* Keine europäischen oder deutschen Pro-Events (`prompts/update_pro_eu_rotation.txt` / `update_wsdc_pro.txt`).
+* Keine regelmäßigen Wochenkurse, reine Lokal-Socials oder kleine Abend-Specials.

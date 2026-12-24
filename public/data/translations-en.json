@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-24T11:29:19.284Z",
-  "count": 750,
+  "generatedAt": "2026-12-24T11:32:01.556Z",
+  "count": 758,
   "translations": {
     "at-social-graz-connydado-20270115": {
       "beschreibung": "Open Friday dance night at Tanzschule Conny & Dado in Graz featuring West Coast Swing alongside Ballroom and Salsa. Instructors are available across multiple rooms to answer questions, welcoming beginners and experienced social dancers alike. The dance school on Körösistraße is located north of the city center and reachable via public transit.",
@@ -60,6 +60,14 @@
     "be-pro-bruessel-bwcs-weekender-apr27": {
       "beschreibung": "Two-day masterclass weekend in Brussels featuring two top-tier guest couples: Teddy Sanchez & Dianéva Poirson (both All-Star; including Top 5 Showcase at The Open 2023–2026 and 1st place French Open Showcase 2025) as well as László Tárkányi & Judith Buschfeld (László: All-Star, including 3rd place AWS 2024 & 4th place German Open 2024). In addition to compact masterclass sessions on Saturday and Sunday, an evening social party is scheduled for attendees.\n\nDancing takes place at Vrijetijdspunt Comenius in Koekelberg in western Brussels (convenient metro/tram connections via Simonis/Elisabeth from Brussels-North and Brussels-Midi stations). For out-of-town guests, central hotels around Rogier, Sainte-Catherine, or Koekelberg are recommended; registration opens 4 to 6 weeks before the event according to the organizer.",
       "preis": "See organizer website"
+    },
+    "be-pro-bruessel-masterclass-daniel-pavlov-mar27": {
+      "beschreibung": "One-day masterclass by Brussels West Coast Swing featuring international All-Star instructor Daniel Pavlov (including 1st place All-Stars Jack & Jill at Budafest 2025, over 10 years of teaching experience). Daniel blends influences from martial arts, psychology, and music into clear, practical workshops; followed by an open social party in the evening (included for workshop participants, otherwise €10).\n\nTaking place at Vrijetijdspunt Comenius in the Koekelberg district of Brussels with convenient metro/tram connections via Simonis/Elisabeth from Brussels-North and Midi stations. According to the organizer, snacks and non-alcoholic drinks are included all day; registration opens 4 to 6 weeks before the event.",
+      "preis": "See registration form · Evening social €10"
+    },
+    "be-pro-bruessel-masterclass-stefanie-tschom-may27": {
+      "beschreibung": "One-day masterclass by Brussels West Coast Swing featuring Berlin-based dancer, coach, and judge Stefanie Tschom (WSDC All-Star / Champions level). Drawing on her diverse background in ballet, jazz, hip-hop, ballroom dance, and fitness/health coaching, she places special emphasis on body mechanics, alignment, musicality, and playful expression. Followed by an open social party in the evening (free for workshop participants, otherwise €10).\n\nVenue is Vrijetijdspunt Comenius in Brussels-Koekelberg with convenient connections via the Simonis/Elisabeth station. According to the organizer, snacks and non-alcoholic drinks are included all day; registration opens 4 to 6 weeks in advance.",
+      "preis": "See registration form · Evening social €10"
     },
     "be-social-bruessel-bwcs-sunday-socials": {
       "beschreibung": "Bi-weekly open Sunday socials by Brussels West Coast Swing (BWCS) in the heart of Ixelles: all levels welcome without advance registration; club instructors also join the dance floor and ensure a warm, international atmosphere (ages 14+). Check the BWCS calendar for exact dates. Centrally located and easily accessible via Métro lines 2 and 6 as well as buses 54, 71, and 95 to Porte de Namur.",
@@ -441,7 +449,7 @@
       "preis": "50 CZK (recommended)"
     },
     "cz-social-prag-wcs-prague-di": {
-      "beschreibung": "Regular weekly West Coast Swing dance party by WCS Prague for local dancers and international guests at Tanzstudio Top Dance Prague. Admission is paid directly to the DJ; a Christmas edition takes place on December 22, with regular Tuesday parties continuing in January. Easily accessible by tram to Libeňský most or from Metro Palmovka.",
+      "beschreibung": "Regular weekly West Coast Swing dance party by WCS Prague for local dancers and international guests at dance studio Top Dance Prague. Admission is paid directly to the DJ; regular Tuesday parties resume on January 5, 2027. Easily accessible by tram to Libeňský most or from the Palmovka metro station.",
       "preis": "80 CZK (60 CZK with credit)"
     },
     "de-social-aachen-dfa-1-freitag": {
@@ -841,6 +849,10 @@
     "dk-social-kopenhagen-humanconnection-freitag": {
       "beschreibung": "Bi-weekly open West Coast Swing Friday event hosted by the Copenhagen community Human Connection Forening on even calendar weeks: 6:30 PM–7:30 PM workshop/guided practica, 7:30 PM–10:00 PM open social, no registration required. Public transit: directly next to Svanemøllen Station (S-train lines A, B, Bx, C, and E, approx. 10 min from København H); 3-hour parking at the venue.",
       "preis": "80 DKK Social (Members 50 DKK); 130 DKK incl. workshop (Members 100 DKK)"
+    },
+    "ee-social-tallinn-casa-friday": {
+      "beschreibung": "Weekly Friday dance party at Casa de Baile in central Tallinn featuring a dedicated West Coast Swing room alongside Salsa, Bachata, and Kizomba. An open pre-party workshop for all levels runs from 20:00 to 21:00, followed by social dancing until midnight; payment on-site via cash or card (bringing your own snacks and drinks is welcome). Public transit: Tram 1, 2, 3 and Bus 5, 17, 24 to the Vabaduse väljak stop.",
+      "preis": "€5 (party only) / €10 (incl. workshop)"
     },
     "es-social-barcelona-swingmaniacs-20270117": {
       "beschreibung": "January edition of the monthly Sunday West Coast Social at Swing Maniacs in Barcelona's Gràcia neighbourhood: Three hours of relaxed Sunday evening social dancing (18:00–21:00) at one of the city's largest swing schools, located close to the Joanic metro station.",
@@ -2618,13 +2630,26 @@
       "beschreibung": "Christmas Club Latino dance party on Boxing Day at Budapest's Táncosok Klubja with a dedicated West Coast Swing floor alongside the Latin rooms. A bar and cloakroom are available on site; ideal for dancers around the holiday season. Good public transit connections via Tram 1 and Tram 14 in Budapest's 13th district (Angyalföld).",
       "preis": "3,990 Ft"
     },
+    "hu-social-budapest-europa-hajo-20261230": {
+      "beschreibung": "Large pre-New Year's Eve dance party on the Európa event boat in Budapest with a dedicated West Coast Swing floor in the Buda Hall alongside Ballroom/Latin and Boogie/Rock'n'Roll. Boarding is from 19:00 to 22:00 at the Jégverem utca pier; tickets include a welcome sparkling wine (no disembarking possible while cruising). Public transit: approx. 4 min walk from the Batthyány tér transit hub.",
+      "highlight": "Pre-New Year's Eve boat party on the Danube: Around 23:00, the Európa sets sail for an approximately one-hour sightseeing cruise through Budapest's lights, while West Coast Swing plays continuously in the Buda Hall.",
+      "preis": "9,800 Ft (at the door until 22:30, incl. 1 welcome sparkling wine)"
+    },
     "hu-social-budapest-goldance-etele": {
-      "beschreibung": "Regular West Coast Swing party night hosted by Budapest dance school Goldance every first and third Friday of the month in the modern dance hall on Etele út. Dancers of all levels and out-of-town guests gather on the spacious parquet floor for versatile WCS music until 2:00 AM. Easily accessible via Tram 1 (Bártfai utca / Etele út) and Metro M4 (Bikás park).",
+      "beschreibung": "Regular West Coast Swing party night by the Goldance dance school in Budapest every 1st and 3rd Friday of the month in the modern ballroom on Etele út. Dancers of all levels and visiting guests gather on the spacious parquet floor for a diverse mix of WCS music until 02:00. Easily accessible via Tram 1 (Bártfai utca / Etele út) and Metro M4 (Bikás park).",
+      "preis": "2,990 Ft (party only) / 3,990 Ft (incl. workshop)"
+    },
+    "hu-social-budapest-midibuli-20261230": {
+      "beschreibung": "Pre-New Year's Eve WCS party (MIDIbuli) on December 30 at dance studio Hölgyválasz in Budapest's 6th district for local dancers and visitors. Three hours of relaxed social dancing on the studio floor as an earlier, compact evening event ahead of the turn of the year; check the WCSHírek calendar for the latest updates. Location: centrally located on Paulay Ede utca, just steps from the State Opera.",
       "preis": "See organizer website"
     },
     "hu-social-budapest-new-year-swing-20261231": {
       "beschreibung": "Community-organized, non-profit West Coast Swing New Year's Eve party at EveryDance Táncstúdió in Budapest's Újbuda district with a Beach Party theme in the middle of winter. Open to local dancers and international guests wishing to ring in the New Year on the WCS dance floor. Easily accessible via the tram hub Etele út / Fehérvári út (lines 1, 17, 41, 47).",
       "preis": "10,000 Ft (from Dec 21, 2026 / at the door; Early Bird 8,500 Ft ended)"
+    },
+    "hu-social-budapest-oktogon-sunday-westie": {
+      "beschreibung": "Monthly Sunday WCS party by Oktogon Tánc Centrum on the first Sunday of each month from February through June 2027 (07.02, 07.03, 04.04, 02.05, 06.06). Practice what you've learned to relaxed social music hosted by instructor Anikó Hajagos; takes place with a minimum of 20 participants. Location: centrally located on Aradi utca near Oktogon square in the 6th district.",
+      "preis": "2,800 Ft"
     },
     "hu-social-debrecen-szilveszter-20261231": {
       "beschreibung": "Open New Year's Eve dance night in Debrecen featuring West Coast Swing at Studio Turn Termek (TURN 2) until 4:00 AM. For dancers in eastern Hungary, this New Year's Eve provides a welcoming opportunity for social dancing outside of Budapest; latest details and the Facebook event link can be found on WCSHírek.hu.",
@@ -2821,6 +2846,10 @@
     "lu-social-luxemburg-wcslux-social-20270625": {
       "beschreibung": "Kick-off evening for the WCSLux June weekend at Centre Culturel Altrimenti featuring an open all-level workshop by the local teaching team, followed by a social dance for guests from the SaarLorLux Greater Region. Public transit: Bus and tram are free throughout Luxembourg, Parking Monterey approx. 100 m."
     },
+    "nl-pro-den-haag-anniversary-weekender-apr27": {
+      "beschreibung": "Three-day anniversary weekender by the West Coast Swing – Den Haag community featuring 5 All-Star/Champion-level instructors, workshops across 3 levels, and 3 major WCS parties from Friday evening to Sunday evening. The event is explicitly designed for both experienced Westies and motivated up-and-coming dancers.\n\nThe Hague is easily accessible from Germany by train (via Utrecht/Amsterdam or Rotterdam), making the weekender easy to combine with a beach and city trip. For overnight guests, numerous hotels across all price ranges are available around the city center and Den Haag Centraal; cake and non-alcoholic drinks will be provided according to the announcement.",
+      "preis": "See organizer website"
+    },
     "nl-social-amsterdam-ams2dance-20261227": {
       "beschreibung": "Festive afternoon social dance party by Ams2dance in Amsterdam between Christmas and New Year. Four hours of relaxed West Coast Swing dancing for all levels, no dance partner required, also open to drop-in guests outside regular classes. The Baila Bel Air dance school is located on Anthony Fokkerweg in southern Amsterdam and is easily accessible.",
       "preis": "€15 (Early Bird €10 until Dec 20, 2026 ended)"
@@ -2971,6 +3000,10 @@
     "party-hh-westie-wednesday": {
       "beschreibung": "Monthly practice social on the 1st Wednesday of the month: 18:30–19:30 taster class (no prior experience required), 19:30–22:00 social for all levels. Note: Moving to the auditorium of Ilse-Löwenstein-Schule (Humboldtstraße 89, 22083 Hamburg-Nord) starting Feb 3, 2027. Public transit (current location): U-Bahn U3 (Borgweg / Stadtpark; Stadtpark also U1) as well as bus stop Elbe-Werkstätten Nord (bus 168).",
       "preis": "€5 per person (party and/or taster class)"
+    },
+    "pl-social-breslau-justmove-20261229": {
+      "beschreibung": "Open West Coast Swing practice session between the holidays at Just Move in Wrocław with Asia and Olo – ideal for open practice and social dancing without advance registration. MultiSport, FitProfit, and Medicover Sport are also accepted (hourly check-in). Public transit: approx. 1 min walk from the Plac Jana Pawła II stop (Tram 3, 10, 12, 13, 14, 15 and Bus 102, 103, 122, 127).",
+      "preis": "25 zł (1 hr) / 40 zł (2+ hrs) / sports cards"
     },
     "pl-social-breslau-westlove-praktis-fr": {
       "beschreibung": "Weekly open West Coast Swing practice on Friday evenings at WestLove on the first floor at plac Hirszfelda. All Westies with knowledge of basic steps are welcome to practice class material, get tips, and enjoy relaxed social dancing. Excellent public transit access via the Pl. Hirszfelda tram stop located right outside.",

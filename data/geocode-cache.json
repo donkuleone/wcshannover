@@ -323,6 +323,12 @@
     "query": "Rosenkranz 2, 28217 Bremen",
     "updatedAt": "2026-12-14"
   },
+  "breslau|szkoła tańca just move, ul. aleksandra zelwerowicza 18a, 53-676 wrocław": {
+    "lat": 51.111577,
+    "lng": 17.060491,
+    "query": "Breslau / Wrocław (PL)",
+    "updatedAt": "2026-12-24"
+  },
   "breslau|tutaj mwk, plac hirszfelda 14 (1. og), wrocław": {
     "lat": 51.094781,
     "lng": 17.015761,
@@ -359,6 +365,12 @@
     "query": "Rue de Dublin 13, 1050 Ixelles, Brüssel (BE)",
     "updatedAt": "2026-12-18"
   },
+  "bruessel|vrijetijdspunt comenius, gezusters brontëplein 20, 1081 brüssel (belgien)": {
+    "lat": 50.86219,
+    "lng": 4.326826,
+    "query": "Gezusters Brontëplein 20, 1081 Brüssel (Belgien)",
+    "updatedAt": "2026-12-24"
+  },
   "bruessel|vrijetijdspunt comenius, gezusters brontëplein, 1081 brüssel (belgien)": {
     "lat": 50.862177,
     "lng": 4.326755,
@@ -371,11 +383,23 @@
     "query": "1000 Bruxelles, Brüssel (BE)",
     "updatedAt": "2026-12-15"
   },
+  "budapest|európa hajó – rendezvényhajó (anleger jégverem utca), 1011 budapest": {
+    "lat": 47.50295,
+    "lng": 19.039536,
+    "query": "1011 Budapest (HU)",
+    "updatedAt": "2026-12-24"
+  },
   "budapest|everydance táncstúdió, nándorfejérvári út 40/a, 1116 budapest": {
     "lat": 47.460439,
     "lng": 19.045785,
     "query": "Nándorfejérvári út 40/A, 1116 Budapest",
     "updatedAt": "2026-12-18"
+  },
+  "budapest|hölgyválasz stúdió táncoktatás, paulay ede u. 41, 1061 budapest": {
+    "lat": 47.501932,
+    "lng": 19.060038,
+    "query": "Paulay Ede u. 41, 1061 Budapest (HU)",
+    "updatedAt": "2026-12-24"
   },
   "budapest|hölgyválasz stúdió, paulay ede u. 41, 1061 budapest": {
     "lat": 47.501931,
@@ -394,6 +418,12 @@
     "lng": 19.029515,
     "query": "Etele út 59, 1119 Budapest",
     "updatedAt": "2026-12-18"
+  },
+  "budapest|oktogon tánc centrum, aradi u. 1, 1062 budapest": {
+    "lat": 47.505631,
+    "lng": 19.061433,
+    "query": "Oktogon Tánc Centrum, Aradi u. 1, 1062 Budapest (HU)",
+    "updatedAt": "2026-12-24"
   },
   "budapest|sugár event – club royal terem (sugár fitness), örs vezér tere 24 (2. og), 1148 budapest": {
     "lat": 47.504536,
@@ -496,6 +526,12 @@
     "lng": 4.333844,
     "query": "Daendelsstraat 57, 2595 XT Den Haag, Den Haag (NL)",
     "updatedAt": "2026-12-18"
+  },
+  "denhaag|den haag (niederlande)": {
+    "lat": 52.079984,
+    "lng": 4.311346,
+    "query": "Den Haag (Niederlande)",
+    "updatedAt": "2026-12-24"
   },
   "denver|doubletree by hilton hotel denver, denver, co (usa)": {
     "lat": 39.763,
@@ -1792,6 +1828,12 @@
     "lng": 153.429126,
     "query": "Mantra on View Surfers Paradise, Surfers Paradise, Queensland, Surfers Paradise (AU)",
     "updatedAt": "2026-12-17"
+  },
+  "tallinn|casa de baile, pärnu mnt 19 (4. og), 10141 tallinn": {
+    "lat": 59.437242,
+    "lng": 24.757269,
+    "query": "Tallinn (EE)",
+    "updatedAt": "2026-12-24"
   },
   "tampa|hotel alba, tampa, fl (usa)": {
     "lat": 27.945764,

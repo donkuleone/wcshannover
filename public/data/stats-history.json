@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-24T11:29:20.275Z",
+  "updatedAt": "2026-12-24T11:32:02.936Z",
   "snapshots": [
     {
       "date": "2026-12-14",
@@ -1493,32 +1493,32 @@
     {
       "date": "2026-12-24",
       "totals": {
-        "total": 750,
-        "socials": 430,
-        "openWorkshopParties": 13,
-        "socialsTotal": 443,
+        "total": 758,
+        "socials": 435,
+        "openWorkshopParties": 15,
+        "socialsTotal": 450,
         "kurse": 103,
-        "workshops": 29,
-        "festivals": 18,
+        "workshops": 31,
+        "festivals": 19,
         "sonstiges": 2,
-        "proEvents": 39,
+        "proEvents": 42,
         "wsdcEvents": 168,
-        "recurring": 176
+        "recurring": 178
       },
       "scopes": {
         "regionalHannover": 156,
         "overregionalDe": 126,
         "dach": 393,
-        "europe": 660,
+        "europe": 668,
         "globalNonEurope": 90
       },
       "coverage": {
-        "countries": 32,
-        "cities": 245,
-        "euWithSocials": 23,
+        "countries": 33,
+        "cities": 246,
+        "euWithSocials": 24,
         "euNoSocials": 0,
-        "euLowSocials": 4,
-        "euMissing": 6
+        "euLowSocials": 5,
+        "euMissing": 5
       },
       "quality": {
         "missingCoords": 1,
@@ -1537,8 +1537,8 @@
           0
         ],
         "BE": [
-          21,
-          18
+          23,
+          20
         ],
         "BG": [
           3,
@@ -1568,6 +1568,10 @@
           3,
           3
         ],
+        "EE": [
+          1,
+          1
+        ],
         "ES": [
           15,
           13
@@ -1585,8 +1589,8 @@
           36
         ],
         "HU": [
-          10,
-          6
+          13,
+          9
         ],
         "IE": [
           1,
@@ -1613,7 +1617,7 @@
           0
         ],
         "NL": [
-          25,
+          26,
           23
         ],
         "NO": [
@@ -1625,8 +1629,8 @@
           0
         ],
         "PL": [
-          14,
-          10
+          15,
+          11
         ],
         "PT": [
           5,

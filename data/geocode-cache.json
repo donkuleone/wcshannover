@@ -359,6 +359,12 @@
     "query": "Rue de Dublin 13, 1050 Ixelles, Brüssel (BE)",
     "updatedAt": "2026-12-18"
   },
+  "bruessel|vrijetijdspunt comenius, gezusters brontëplein, 1081 brüssel (belgien)": {
+    "lat": 50.862177,
+    "lng": 4.326755,
+    "query": "Vrijetijdspunt Comenius, Gezusters Brontëplein, 1081 Brüssel (Belgien)",
+    "updatedAt": "2026-12-24"
+  },
   "brussels|brüssel / brussels, 1000 bruxelles (belgien)": {
     "lat": 50.846869,
     "lng": 4.366695,
@@ -1156,6 +1162,12 @@
     "lng": null,
     "query": "5 Avenue Marie-Thérèse, L-2132 Luxembourg, Luxemburg (LU)",
     "updatedAt": "2026-12-18"
+  },
+  "luxemburg|centre culturel altrimenti, 5 avenue marie-thérèse, l-2132 luxemburg": {
+    "lat": 49.815868,
+    "lng": 6.129675,
+    "query": "Luxemburg",
+    "updatedAt": "2026-12-24"
   },
   "luxemburg|youth hostel luxembourg city, 2 rue du fort olisy, l-2261 luxembourg": {
     "lat": 48.794615,
@@ -1996,6 +2008,12 @@
     "lng": 8.49899,
     "query": "Badenerstrasse 551, 8048 Zürich",
     "updatedAt": "2026-12-18"
+  },
+  "zuerich|rhythmia, badenerstrasse 551, 8048 zürich (schweiz)": {
+    "lat": 47.383307,
+    "lng": 8.498919,
+    "query": "Rhythmia, Badenerstrasse 551, 8048 Zürich (Schweiz)",
+    "updatedAt": "2026-12-24"
   },
   "zuerich|tanzwerk 101, pfingstweidstrasse 101, 8005 zürich (schweiz)": {
     "lat": null,

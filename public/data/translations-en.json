@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-24T10:44:52.348Z",
-  "count": 747,
+  "generatedAt": "2026-12-24T11:29:19.284Z",
+  "count": 750,
   "translations": {
     "at-social-graz-connydado-20270115": {
       "beschreibung": "Open Friday dance night at Tanzschule Conny & Dado in Graz featuring West Coast Swing alongside Ballroom and Salsa. Instructors are available across multiple rooms to answer questions, welcoming beginners and experienced social dancers alike. The dance school on Körösistraße is located north of the city center and reachable via public transit.",
@@ -56,6 +56,10 @@
     "at-social-wien-tanzbogen-so": {
       "beschreibung": "Relaxed Sunday afternoon West Coast Swing social at TANZBOGEN in the Fabrik in Vienna-Margareten. On the large dance floor, local dancers of all levels and guests come together to dance to modern WCS music – casual dancing and rotating partners included. Easily accessible via the Margaretengürtel and Matzleinsdorfer Platz public transit hubs.",
       "preis": "€5"
+    },
+    "be-pro-bruessel-bwcs-weekender-apr27": {
+      "beschreibung": "Two-day masterclass weekend in Brussels featuring two top-tier guest couples: Teddy Sanchez & Dianéva Poirson (both All-Star; including Top 5 Showcase at The Open 2023–2026 and 1st place French Open Showcase 2025) as well as László Tárkányi & Judith Buschfeld (László: All-Star, including 3rd place AWS 2024 & 4th place German Open 2024). In addition to compact masterclass sessions on Saturday and Sunday, an evening social party is scheduled for attendees.\n\nDancing takes place at Vrijetijdspunt Comenius in Koekelberg in western Brussels (convenient metro/tram connections via Simonis/Elisabeth from Brussels-North and Brussels-Midi stations). For out-of-town guests, central hotels around Rogier, Sainte-Catherine, or Koekelberg are recommended; registration opens 4 to 6 weeks before the event according to the organizer.",
+      "preis": "See organizer website"
     },
     "be-social-bruessel-bwcs-sunday-socials": {
       "beschreibung": "Bi-weekly open Sunday socials by Brussels West Coast Swing (BWCS) in the heart of Ixelles: all levels welcome without advance registration; club instructors also join the dance floor and ensure a warm, international atmosphere (ages 14+). Check the BWCS calendar for exact dates. Centrally located and easily accessible via Métro lines 2 and 6 as well as buses 54, 71, and 95 to Porte de Namur.",
@@ -120,6 +124,10 @@
     },
     "bg-social-sofia-wcs-sofia-social": {
       "beschreibung": "Bi-weekly open West Coast Swing social hosted by the WCS Sofia community late into the night at the central Abayomi Dance Studio. The open Friday Practice runs directly beforehand starting at 9:00 PM for warm-up. The studio is located right on Aleksandar Stamboliyski Blvd in central Sofia with excellent metro and tram connections."
+    },
+    "ch-pro-zuerich-joshua-rachel-apr27": {
+      "beschreibung": "Two-day pro workshop weekend hosted by West Coast Swing Zürich featuring All-Star instructors Joshua & Rachel. Both combine precise technique, mindful connection, and strong musicality; in 2024 they reached the Rising Star finals at the US Open, and in 2025 Joshua also competed in the US Open Classic finals. Workshops run Saturday and Sunday (Sat 13:30 – Sun 18:30), with parties on Friday and Saturday evening (Saturday party included in the pass).\n\nThe venue is Rhythmia studio at Badenerstrasse 551 in Zürich-Altstetten with great public transit access (Tram 2 from Zürich HB/Paradeplatz or walking distance from Altstetten train station). For out-of-town guests, numerous hotels are located around Altstetten and Zürich West (e.g., H+ Hotel Zürich, Crowne Plaza, or nearby Ibis hotels) offering quick transit to the venue.",
+      "preis": "See organizer website"
     },
     "ch-social-baar-dancepoint-party": {
       "beschreibung": "Monthly West Coast Swing dance evening at Tanzschule Dancepoint in the Canton of Zug, open to all levels with no advance registration needed. Often preceded by an optional workshop before open social dancing begins at 19:00 in a relaxed atmosphere. Convenient transit connections via Baar train station or bus lines from Zug, plus courtyard parking.",
@@ -2790,6 +2798,10 @@
     "kurs-reinbek-schaper-wcs": {
       "beschreibung": "Ongoing West Coast Swing classes at ADTV Tanzschule Schaper in Reinbek, east of Hamburg: Saturdays Level 1 (15:30–16:30) and Level 2 (16:45–17:45), and Sundays Club (17:15–18:15). The wide range of levels at Bergstraße 8 covers the entire journey from beginner to regular club training.",
       "preis": "See tanzschuleschaper.de"
+    },
+    "lu-pro-luxemburg-laszlo-judith-feb27": {
+      "beschreibung": "Intensive workshop weekend hosted by West Coast Swing Luxembourg featuring László Tárkányi & Judith Buschfeld. László competes in the WSDC All-Star division (including 3rd place AWS 2024 and 4th place German Open 2024) and is known internationally as an instructor and judge for his clear, humorous, and practical teaching style. The program includes 9 hours of intensive workshops across 3 levels (3 hours each, including beginner and themed tracks) as well as two social dancing evenings.\n\nThe venue is the centrally located Centre Culturel Altrimenti in downtown Luxembourg City (Ville Haute), just minutes from the central station and several tram stops – public transit is free nationwide throughout Luxembourg. For accommodations, hotels around the central station, Ville Haute, or Kirchberg offer convenient direct connections.",
+      "preis": "Full Pass 140 €"
     },
     "lu-social-luxemburg-wcslux-outdoor-20270715": {
       "beschreibung": "Open summer open-air social by West Coast Swing Luxembourg a.s.b.l. (WCSLux) outdoors in the heart of Luxembourg City. Dancers of all levels and international guests without a fixed dance partner are welcome; exact time and meeting point can be found on the club calendar. Public transit: All buses, trams, and trains across Luxembourg are free of charge nationwide."

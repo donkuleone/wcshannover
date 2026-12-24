@@ -130,11 +130,26 @@ describe('WSDC-Level-Combobox', () => {
     for (const k of BOARD_TICKET_KIND_OPTIONS) expect(html).toContain(`<option value="${k}">`);
     for (const r of BOARD_ROLE_OPTIONS) expect(html).toContain(`<option value="${r}">`);
 
+    // Segment-Schalter (Kategorie & Angebot / Gesuch) in beiden Modalen identisch
+    expect(html).toContain('class="board-seg-group"');
+    expect(html).toContain('data-btype="ticket"');
+    expect(html).toContain('data-btype="pairup"');
+    expect(html).toContain('data-bdir="offer"');
+    expect(html).toContain('data-bdir="seek"');
+    expect(html).not.toContain('<select id="bf-direction"');
+    expect(html).toContain('Ohne Account · deine E-Mail bleibt privat');
+    expect(html).toContain('id="board-composer-cancel"');
+    expect(html).toContain('Nur schwarzes Brett:');
+
     expect(boardPostModalSrc).toContain('BoardLevelCombobox');
     expect(boardPostModalSrc).toContain('BOARD_TICKET_KIND_OPTIONS');
     expect(boardPostModalSrc).toContain('BOARD_ROLE_OPTIONS');
     expect(boardPostModalSrc).toContain("boardType === 'pairup' ?");
     expect(boardPostModalSrc).toContain("level: boardType === 'pairup' ? level.trim() : ''");
+    expect(boardPostModalSrc).toContain('data-modal-type={val}');
+    expect(boardPostModalSrc).toContain('data-modal-direction={val}');
+    expect(boardPostModalSrc).toContain('Ohne Account · deine E-Mail bleibt privat');
+    expect(boardPostModalSrc).toContain('Nur schwarzes Brett:');
     expect(boardPostModalSrc).not.toContain("placeholder={isDe ? 'z. B. Novice / Open'");
   });
 });

@@ -448,6 +448,12 @@ export function BoardPostModal({
               class="hidden"
             />
 
+            <p class="text-[11px] leading-relaxed text-wcsNavy-500 dark:text-slate-400">
+              {isDe
+                ? 'Nur schwarzes Brett: Zahlung & Namensänderung direkt mit dem Veranstalter klären. Max. Originalpreis. Keine Haftung.'
+                : 'Community board only: pay directly & verify name transfer with the organizer. Max. face value. No payment handling or liability.'}
+            </p>
+
             {error && (
               <p
                 role="alert"

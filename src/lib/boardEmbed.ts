@@ -401,23 +401,40 @@ html.dark .board-bridge-urgent {
   cursor: not-allowed;
 }
 .board-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
-@media (max-width: 480px) { .board-grid-2 { grid-template-columns: 1fr; } }
-.board-type-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.85rem; }
-.board-type-btn {
-  text-align: left;
-  padding: 0.55rem 0.65rem;
-  border-radius: 0.65rem;
+.board-span-2 { grid-column: span 2 / span 2; }
+@media (max-width: 480px) {
+  .board-grid-2 { grid-template-columns: 1fr; }
+  .board-span-2 { grid-column: span 1 / span 1; }
+}
+.board-modal-sub { margin: 0.15rem 0 0; font-size: 0.75rem; color: var(--muted); }
+.board-seg-group { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-bottom: 0.85rem; }
+.board-seg-label { display: block; font-size: 0.76rem; font-weight: 700; color: var(--muted); margin-bottom: 0.25rem; }
+.board-seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.2rem;
+  padding: 0.2rem;
+  border-radius: 0.7rem;
   border: 1px solid var(--border);
+  background: var(--bg);
+}
+.board-seg-btn {
+  padding: 0.42rem 0.5rem;
+  border-radius: 0.5rem;
+  border: 0;
   background: transparent;
-  color: var(--text);
+  color: var(--muted);
   font-size: 0.78rem;
+  font-weight: 700;
   cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
-.board-type-btn strong { display: block; font-size: 0.84rem; margin-bottom: 0.1rem; }
-.board-type-btn[aria-pressed="true"] {
-  border-color: var(--accent, #0d9488);
-  background: rgba(13, 148, 136, 0.12);
+.board-seg-btn:hover { background: rgba(13, 148, 136, 0.08); color: var(--text); }
+.board-seg-btn[aria-pressed="true"] {
+  background: var(--accent, #0d9488);
+  color: #ffffff;
 }
+.board-seg-btn:disabled { opacity: 0.58; cursor: not-allowed; }
 .board-combo { position: relative; }
 .board-combo input { padding-right: 2.1rem; }
 .board-combo-toggle {
@@ -539,29 +556,31 @@ export function renderBoardSectionHtml(params: {
 <div id="board-composer-modal" class="board-modal-backdrop" hidden>
   <div class="board-modal" role="dialog" aria-modal="true" aria-labelledby="board-composer-title">
     <div class="board-modal-head">
-      <h3 id="board-composer-title">${isEn ? 'Post to Waitlist &amp; Tickets Board' : 'Eintrag auf Pinnwand erstellen'}</h3>
-      <button type="button" class="btn" id="board-composer-close" aria-label="Close">×</button>
+      <div>
+        <h3 id="board-composer-title">${isEn ? 'Create a new board post' : 'Neuen Pinnwand-Eintrag erstellen'}</h3>
+        <p class="board-modal-sub">${isEn ? 'No account needed · your email stays private' : 'Ohne Account · deine E-Mail bleibt privat'}</p>
+      </div>
+      <button type="button" class="btn" id="board-composer-close" aria-label="${isEn ? 'Close dialog' : 'Dialog schließen'}">×</button>
     </div>
     <form id="board-composer-form">
       <input type="text" name="hp" class="board-hp" tabindex="-1" autocomplete="off" />
-      <div class="board-type-toggle">
-        <button type="button" class="board-type-btn" data-btype="ticket" aria-pressed="true">
-          <strong>${isEn ? 'Ticket' : 'Ticket'}</strong>
-          <span>${isEn ? 'Offer, request or couple spot' : 'Abgeben, suchen, Couple-Teil'}</span>
-        </button>
-        <button type="button" class="board-type-btn" data-btype="pairup" aria-pressed="false">
-          <strong>${isEn ? 'Pair Up' : 'Anmeldepartner:in'}</strong>
-          <span>${isEn ? 'Register together / waitlist' : 'Zusammen anmelden'}</span>
-        </button>
+      <div class="board-seg-group">
+        <div>
+          <span class="board-seg-label">${isEn ? 'Category' : 'Kategorie'}</span>
+          <div class="board-seg">
+            <button type="button" class="board-seg-btn" data-btype="ticket" aria-pressed="true">${isEn ? 'Ticket' : 'Ticket'}</button>
+            <button type="button" class="board-seg-btn" data-btype="pairup" aria-pressed="false">${isEn ? 'Partner' : 'Partner:in'}</button>
+          </div>
+        </div>
+        <div>
+          <span class="board-seg-label">${isEn ? 'Offer / Request' : 'Angebot / Gesuch'}</span>
+          <div class="board-seg">
+            <button type="button" class="board-seg-btn" data-bdir="offer" aria-pressed="true">${isEn ? 'Offer' : 'Biete an'}</button>
+            <button type="button" class="board-seg-btn" data-bdir="seek" aria-pressed="false">${isEn ? 'Request' : 'Suche'}</button>
+          </div>
+        </div>
       </div>
       <div class="board-grid-2">
-        <div class="board-field">
-          <label for="bf-direction">${isEn ? 'Direction' : 'Richtung'}</label>
-          <select id="bf-direction" name="direction">
-            <option value="offer">${isEn ? 'Offering' : 'Biete an'}</option>
-            <option value="seek">${isEn ? 'Looking for' : 'Suche'}</option>
-          </select>
-        </div>
         <div class="board-field" id="bf-ticket-kind-wrap">
           <label for="bf-ticket-kind">${isEn ? 'Ticket type' : 'Ticket-Art'}</label>
           <select id="bf-ticket-kind" name="ticketKind">
@@ -580,8 +599,6 @@ export function renderBoardSectionHtml(params: {
             }).join('')}
           </select>
         </div>
-      </div>
-      <div class="board-grid-2">
         <div class="board-field">
           <label for="bf-role">${isEn ? 'Role' : 'Rolle'}</label>
           <select id="bf-role" name="role">
@@ -591,10 +608,6 @@ export function renderBoardSectionHtml(params: {
               return `<option value="${r}">${label}</option>`;
             }).join('')}
           </select>
-        </div>
-        <div class="board-field" id="bf-price-wrap">
-          <label for="bf-price">${isEn ? 'Price (optional, max. face value)' : 'Preis (optional, max. Originalpreis)'}</label>
-          <input id="bf-price" name="price" type="text" maxlength="36" placeholder="${isEn ? 'e.g. 145 €' : 'z. B. 145 €'}" />
         </div>
         <div class="board-field" id="bf-level-wrap" hidden>
           <label for="bf-level">${isEn ? 'WSDC level (optional)' : 'WSDC-Level (optional)'}</label>
@@ -606,19 +619,23 @@ export function renderBoardSectionHtml(params: {
             <ul class="board-combo-list" id="bf-level-listbox" role="listbox" hidden>${WSDC_LEVELS.map((l, i) => `<li role="option" id="bf-level-opt-${i}" class="board-combo-option" data-value="${l}" aria-selected="false">${l}</li>`).join('')}</ul>
           </div>
         </div>
+        <div class="board-field board-span-2" id="bf-price-wrap">
+          <label for="bf-price">${isEn ? 'Price (optional, max. face value)' : 'Preis (optional, max. Originalpreis)'}</label>
+          <input id="bf-price" name="price" type="text" maxlength="36" placeholder="${isEn ? 'e.g. 145 €' : 'z. B. 145 €'}" />
+        </div>
       </div>
       <div class="board-field">
-        <label for="bf-note">${isEn ? 'Short note (optional)' : 'Kurzinfo (optional)'}</label>
-        <textarea id="bf-note" name="note" rows="2" maxlength="360" placeholder="${isEn ? 'Transfer deadline, pass type...' : 'Umschreibefrist, Pass-Art...'}"></textarea>
+        <label for="bf-note">${isEn ? 'Short note (optional)' : 'Kurze Notiz (optional)'}</label>
+        <textarea id="bf-note" name="note" rows="2" maxlength="360" placeholder="${isEn ? 'e.g. Full pass incl. parties, name transfer via the organizer.' : 'z. B. Fullpass inkl. Party, Umschreibung über den Veranstalter.'}"></textarea>
       </div>
       <div class="board-grid-2">
         <div class="board-field">
-          <label for="bf-name">${isEn ? 'First name / alias *' : 'Vorname / Name *'}</label>
-          <input id="bf-name" name="displayName" type="text" required minlength="2" maxlength="48" />
+          <label for="bf-name">${isEn ? 'First name / alias *' : 'Vorname / Anzeigename *'}</label>
+          <input id="bf-name" name="displayName" type="text" required minlength="2" maxlength="48" placeholder="${isEn ? 'e.g. Alex' : 'z. B. Alex'}" />
         </div>
         <div class="board-field">
           <label for="bf-email">${isEn ? 'Email (stays private) *' : 'E-Mail (bleibt privat) *'}</label>
-          <input id="bf-email" name="email" type="email" required maxlength="160" />
+          <input id="bf-email" name="email" type="email" required maxlength="160" placeholder="name@example.com" />
         </div>
       </div>
       <p class="board-disclaimer" id="bf-disclaimer">${
@@ -628,7 +645,8 @@ export function renderBoardSectionHtml(params: {
       }</p>
       <div id="bf-feedback" hidden></div>
       <div style="display:flex;justify-content:flex-end;gap:0.5rem;margin-top:0.85rem">
-        <button type="submit" class="btn btn-primary" id="bf-submit">${isEn ? 'Send confirmation link' : 'Bestätigungslink senden'}</button>
+        <button type="button" class="btn" id="board-composer-cancel">${isEn ? 'Cancel' : 'Abbrechen'}</button>
+        <button type="submit" class="btn btn-primary" id="bf-submit">${isEn ? 'Post entry' : 'Eintrag absenden'}</button>
       </div>
     </form>
   </div>
@@ -755,6 +773,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
     var lastReportBtn = null;
     var activeFilter = 'all';
     var activeType = 'ticket';
+    var activeDirection = 'offer';
     var showAllPosts = false;
     var pendingReplyPostId = '';
     var highlightedPostId = '';
@@ -1157,6 +1176,8 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
     if (initOpenBtn) initOpenBtn.addEventListener('click', openComposer);
     var compClose = document.getElementById('board-composer-close');
     if (compClose) compClose.addEventListener('click', closeComposer);
+    var compCancel = document.getElementById('board-composer-cancel');
+    if (compCancel) compCancel.addEventListener('click', closeComposer);
     var msgClose = document.getElementById('board-msg-close');
     if (msgClose) msgClose.addEventListener('click', closeMsg);
     var repClose = document.getElementById('board-report-close');
@@ -1220,6 +1241,15 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         document.getElementById('bf-price-wrap').hidden = !isTicket;
         document.getElementById('bf-level-wrap').hidden = isTicket;
         if (isTicket) closeLevelMenu();
+      });
+    });
+
+    if (compModal) compModal.querySelectorAll('[data-bdir]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        activeDirection = btn.getAttribute('data-bdir') || 'offer';
+        compModal.querySelectorAll('[data-bdir]').forEach(function (b) {
+          b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+        });
       });
     });
 
@@ -1363,7 +1393,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         eventSlugPath: eventPath,
         eventEndDate: eventEnd,
         boardType: activeType,
-        direction: compForm.direction.value,
+        direction: activeDirection,
         ticketKind: activeType === 'ticket' ? compForm.ticketKind.value : '',
         role: compForm.role.value,
         price: activeType === 'ticket' ? compForm.price.value : '',

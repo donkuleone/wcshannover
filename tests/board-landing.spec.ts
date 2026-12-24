@@ -222,14 +222,22 @@ test.describe('Pinnwand-Landingpages (/swap-board/, /ticket-swap/, /partner-sear
 
     await page.goto('/swap-board/', { waitUntil: 'domcontentloaded' });
     await page.locator('[data-cta="offer-ticket"]').click();
-    await expect(page.locator('[data-board-post-modal]')).toBeVisible();
+    const modal = page.locator('[data-board-post-modal]');
+    await expect(modal).toBeVisible();
+    await expect(page.locator('[data-board-modal-submit]')).toBeDisabled();
 
     const modalSearch = page.locator('#board-modal-event-search');
     await modalSearch.click();
     await modalSearch.fill('midnight');
-    await page.locator('[data-board-post-modal] [data-board-picker-option="ev-midnight"]').dispatchEvent('mousedown');
-    await expect(page.locator('[data-board-post-modal] [data-board-picker-selected]')).toContainText('Midnight Swing');
+    await modal.locator('[data-board-picker-option="ev-midnight"]').dispatchEvent('mousedown');
+    await expect(modal.locator('[data-board-picker-selected]')).toContainText('Midnight Swing');
 
+    await modal.locator('[data-modal-type="ticket"]').click();
+    await modal.locator('[data-modal-direction="offer"]').click();
+    await expect(page.locator('[data-board-modal-submit]')).toBeEnabled();
+
+    await page.locator('#board-modal-ticket-kind').selectOption('couple_part');
+    await page.locator('#board-modal-role').selectOption('leader');
     await page.locator('#board-modal-price').fill('120');
     await expect(page.locator('#board-modal-currency')).toHaveValue('EUR');
     await expect(page.locator('#board-modal-note')).toHaveCount(0);
@@ -242,6 +250,8 @@ test.describe('Pinnwand-Landingpages (/swap-board/, /ticket-swap/, /partner-sear
       eventId: 'ev-midnight',
       boardType: 'ticket',
       direction: 'offer',
+      ticketKind: 'couple_part',
+      role: 'leader',
       displayName: 'Alex',
       email: 'alex@example.com',
       priceAmount: '120',
@@ -250,7 +260,7 @@ test.describe('Pinnwand-Landingpages (/swap-board/, /ticket-swap/, /partner-sear
     });
 
     await page.locator('[data-board-modal-close]').click();
-    await expect(page.locator('[data-board-post-modal]')).toHaveCount(0);
+    await expect(modal).toHaveCount(0);
 
     // Event unten wählen und über „Create post“ direkt vorausgewählt öffnen
     const picker = page.locator('#board-event-search');
@@ -276,9 +286,15 @@ test.describe('Pinnwand-Landingpages (/swap-board/, /ticket-swap/, /partner-sear
     await page.locator('[data-cta="find-partner"]').click();
     const modal = page.locator('[data-board-post-modal]');
     await expect(modal).toBeVisible();
+    await expect(page.locator('[data-board-modal-submit]')).toBeDisabled();
+
+    await modal.locator('[data-modal-type="pairup"]').click();
+    await modal.locator('[data-modal-direction="seek"]').click();
+    await expect(page.locator('[data-board-modal-submit]')).toBeEnabled();
 
     const levelSelect = page.locator('select#board-modal-level');
     await expect(levelSelect).toBeVisible();
+    await expect(levelSelect).toHaveValue('Newcomer');
     await expect(page.locator('#board-modal-price')).toHaveCount(0);
     await expect(page.locator('#board-modal-ticket-kind')).toHaveCount(0);
 
@@ -292,8 +308,9 @@ test.describe('Pinnwand-Landingpages (/swap-board/, /ticket-swap/, /partner-sear
     await expect(page.locator('#board-modal-ticket-kind')).toBeVisible();
     await expect(page.locator('#board-modal-price')).toBeVisible();
 
-    // Zurück auf Partner:in, Level auswählen und absenden
+    // Zurück auf Partner:in, Rolle & Level auswählen und absenden
     await modal.locator('[data-modal-type="pairup"]').click();
+    await page.locator('#board-modal-role').selectOption('follower');
     await levelSelect.selectOption('All Star');
     await expect(levelSelect).toHaveValue('All Star');
 
@@ -309,6 +326,7 @@ test.describe('Pinnwand-Landingpages (/swap-board/, /ticket-swap/, /partner-sear
       eventId: 'ev-midnight',
       boardType: 'pairup',
       direction: 'seek',
+      role: 'follower',
       level: 'All Star',
       priceAmount: '',
       ticketKind: '',

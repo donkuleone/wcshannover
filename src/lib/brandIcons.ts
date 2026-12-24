@@ -48,6 +48,10 @@ export const TICKET_ICON_PATH =
 export const PARTNER_ICON_PATH =
   'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z';
 
+/** Konfetti-/Party-Popper-Icon (Zugehörige Party), ersetzt das 🎉-Emoji. Farbe via `currentColor` / `text-wcsPink-*`. */
+export const PARTY_ICON_PATH =
+  'M5.8 11.3 2 22l10.7-3.79M4 3h.01M22 8h.01M15 2h.01M22 20h.01M22 2l-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10M22 13l-.82-.33c-.86-.34-1.82.2-1.98 1.11-.11.7-.72 1.22-1.43 1.22H17M11 2l.33.82c.34.86-.2 1.82-1.11 1.98-.7.11-1.22.72-1.22 1.43V7M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z';
+
 /** Inline-SVGs für statische Event-Detailseiten (Markenfarbe via CSS `var(--pink-text)` / `currentColor`). */
 export const LOCATION_PIN_ICON_SVG = `<svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="${LOCATION_PIN_INNER_PATH}"/><path stroke-linecap="round" stroke-linejoin="round" d="${LOCATION_PIN_OUTER_PATH}"/></svg>`;
 export const USERS_ICON_SVG = `<svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="${USERS_ICON_PATH}"/></svg>`;
@@ -55,3 +59,4 @@ export const BANKNOTE_ICON_SVG = `<svg class="meta-icon" viewBox="0 0 24 24" fil
 export const CALENDAR_ICON_SVG = `<svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="${CALENDAR_ICON_PATH}"/></svg>`;
 export const TICKET_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="${TICKET_ICON_PATH}"/></svg>`;
 export const PARTNER_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="${PARTNER_ICON_PATH}"/></svg>`;
+export const PARTY_ICON_SVG = `<svg class="relation-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${PARTY_ICON_PATH}"/></svg>`;

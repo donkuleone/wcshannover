@@ -3,6 +3,7 @@ import {
   CALENDAR_ICON_SVG,
   LOCATION_PIN_ICON_SVG,
   PARTNER_ICON_SVG,
+  PARTY_ICON_SVG,
   PIN_ICON_SVG,
   TICKET_ICON_SVG,
   USERS_ICON_SVG,
@@ -519,6 +520,7 @@ html.dark .badge-social-internal { background: rgba(129, 140, 248, 0.18); color:
   font-size: 0.84rem; display: flex; flex-direction: column; gap: 0.4rem;
 }
 .relation-item { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+.relation-icon { width: 1.05rem; height: 1.05rem; flex: none; color: var(--pink-text); }
 .relation-item a { font-weight: 700; color: var(--pink); }
 .relation-item a:hover { text-decoration: underline; }
 .membership-box {
@@ -1314,7 +1316,7 @@ export function renderStaticEventDetailHtml(
             .join(' · ');
           const label = child.kategorie === 'party' ? L.relatedParty : L.relatedEvent;
           items.push(
-            `<div class="relation-item"><span aria-hidden="true">🎉</span><span>${label}</span>${
+            `<div class="relation-item">${PARTY_ICON_SVG}<span>${label}</span>${
               childPath
                 ? `<a href="${escapeHtml(childPath)}">${childTitle}</a>`
                 : `<strong>${childTitle}</strong>`

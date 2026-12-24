@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
+import {
+  LOCATION_PIN_INNER_PATH,
+  LOCATION_PIN_OUTER_PATH,
+  PARTY_ICON_PATH,
+} from '../lib/brandIcons.ts';
 import { buildGoogleMapsDirectionsUrl, buildGoogleMapsPlaceUrl } from '../lib/calendar.ts';
 import { ACTIVE_BRAND, CATEGORY_COLORS } from '../lib/config.ts';
 import { formatBoardCountChipText, type BoardEventCounts } from '../lib/board.ts';
@@ -354,7 +359,19 @@ function CompactDescription({
                 key={child.id}
                 class="inline-flex items-center gap-1 rounded-lg bg-wcsPink-500/10 dark:bg-wcsPink-500/15 border border-wcsPink-500/25 px-2 py-0.5"
               >
-                <span aria-hidden="true">🎉</span>
+                <svg
+                  class="w-3.5 h-3.5 shrink-0 text-wcsPink-600 dark:text-wcsPink-400"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d={PARTY_ICON_PATH} />
+                </svg>
                 <span>{childLabel}</span>
                 {childPath ? (
                   <a
@@ -729,9 +746,18 @@ export function EventCard({
         {event.ort && (
           <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span class="inline-flex items-start gap-1.5 min-w-0">
-              <span class="text-wcsNavy-500 dark:text-slate-400 shrink-0" aria-hidden="true">
-                📍
-              </span>
+              <svg
+                class="w-3.5 h-3.5 shrink-0 mt-[0.15em] text-wcsPink-600 dark:text-wcsPink-400"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path stroke-linecap="round" stroke-linejoin="round" d={LOCATION_PIN_INNER_PATH} />
+                <path stroke-linecap="round" stroke-linejoin="round" d={LOCATION_PIN_OUTER_PATH} />
+              </svg>
               <span class="break-words">{event.ort}</span>
             </span>
             <InlineGeoActions

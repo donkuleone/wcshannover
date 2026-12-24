@@ -281,7 +281,6 @@ function Fold({ title, children }: { title: string; children: ComponentChildren 
 export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
   const [days, setDays] = useState(30);
   const [data, setData] = useState<AnalyticsPayload | null>(null);
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showAllRuns, setShowAllRuns] = useState(false);
   const [openRun, setOpenRun] = useState<string | null>(null);
@@ -289,15 +288,12 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
   const [detailLoading, setDetailLoading] = useState(false);
 
   const load = useCallback(async () => {
-    setLoading(true);
     setError(null);
     try {
       const res = await fetchJson<AnalyticsPayload>(`/api/admin/analytics?days=${days}`);
       setData(res);
     } catch (err) {
       setError(err instanceof Error ? err.message : ta('Analytics konnten nicht geladen werden.'));
-    } finally {
-      setLoading(false);
     }
   }, [days, fetchJson]);
 

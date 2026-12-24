@@ -1,0 +1,783 @@
+import L from 'leaflet';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { Footer } from '../components/Footer.tsx';
+import { Header } from '../components/Header.tsx';
+import { SubmitEventModal } from '../components/SubmitEventModal.tsx';
+import { trackUmamiEvent } from '../lib/analytics.ts';
+import { formatBoardCountChipText, type BoardEventCounts } from '../lib/board.ts';
+import { fetchBoardCountsOnce, getCachedBoardCounts } from '../lib/boardClient.ts';
+import { loadEventsPayloadWithFallback } from '../lib/d1Client.ts';
+import { formatEventDateDisplay, getEventLinks, getTodayIso } from '../lib/events.ts';
+import { isProEvent } from '../lib/filter.ts';
+import { getCurrentLocale, getLocalizedRoute, t, type Locale } from '../lib/i18n.ts';
+import { getEventDetailPath } from '../lib/seo.ts';
+import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
+import { classifyTicketStatus } from '../lib/travel.ts';
+import type { WcsEvent } from '../lib/types.ts';
+
+export type WorldEventType = 'wsdc' | 'pro' | 'social' | 'workshop';
+type TimeframeOption = '3m' | '6m' | '12m' | 'all';
+type MapViewMode = 'clusters' | 'pins';
+
+const ALL_TYPES: readonly WorldEventType[] = ['wsdc', 'pro', 'social', 'workshop'];
+
+const TYPE_COLORS: Record<WorldEventType, string> = {
+  wsdc: '#0D9488', // Sugar Push teal
+  pro: '#F59E0B', // Amber
+  social: '#64748B', // Slate
+  workshop: '#7C3AED', // Violet
+};
+
+const TYPE_CLUSTER_BG: Record<WorldEventType, string> = {
+  wsdc: 'rgba(13, 148, 136, 0.88)',
+  pro: 'rgba(245, 158, 11, 0.88)',
+  social: 'rgba(100, 116, 139, 0.86)',
+  workshop: 'rgba(124, 58, 237, 0.86)',
+};
+
+function classifyWorldEventType(ev: WcsEvent): WorldEventType | null {
+  if (ev.wsdc) return 'wsdc';
+  if (isProEvent(ev)) return 'pro';
+  if (ev.kategorie === 'party') return 'social';
+  if (ev.kategorie === 'workshop' || ev.kategorie === 'festival') return 'workshop';
+  return null;
+}
+
+function getTypeLabel(type: WorldEventType, locale: Locale): string {
+  switch (type) {
+    case 'wsdc':
+      return locale === 'de' ? 'WSDC' : 'WSDC';
+    case 'pro':
+      return locale === 'de' ? 'Pro' : 'Pro';
+    case 'social':
+      return locale === 'de' ? 'Socials' : 'Socials';
+    case 'workshop':
+      return locale === 'de' ? 'Workshops' : 'Workshops';
+  }
+}
+
+function getBadgeLabel(type: WorldEventType, locale: Locale): string {
+  switch (type) {
+    case 'wsdc':
+      return locale === 'de' ? 'WSDC Registry' : 'WSDC Registry';
+    case 'pro':
+      return locale === 'de' ? 'Pro-Event' : 'Pro Event';
+    case 'social':
+      return locale === 'de' ? 'Social / Party' : 'Social / Party';
+    case 'workshop':
+      return locale === 'de' ? 'Workshop' : 'Workshop';
+  }
+}
+
+function hasValidCoords(ev: WcsEvent): ev is WcsEvent & { lat: number; lng: number } {
+  return (
+    typeof ev.lat === 'number' &&
+    typeof ev.lng === 'number' &&
+    Number.isFinite(ev.lat) &&
+    Number.isFinite(ev.lng) &&
+    Math.abs(ev.lat) <= 90 &&
+    Math.abs(ev.lng) <= 180
+  );
+}
+
+function isWithinTimeframe(ev: WcsEvent, timeframe: TimeframeOption, todayIso: string): boolean {
+  if (timeframe === 'all') return true;
+  const target = ev.endDatum || ev.datum;
+  if (!target) return true;
+  if (target < todayIso) return false;
+  const months = timeframe === '3m' ? 3 : timeframe === '6m' ? 6 : 12;
+  const cutoff = new Date(`${todayIso}T00:00:00Z`);
+  cutoff.setUTCMonth(cutoff.getUTCMonth() + months);
+  const cutoffIso = cutoff.toISOString().slice(0, 10);
+  return ev.datum <= cutoffIso;
+}
+
+function readInitialUrlState(): {
+  types: Set<WorldEventType>;
+  timeframe: TimeframeOption;
+  viewMode: MapViewMode;
+  query: string;
+} {
+  const defaults = {
+    types: new Set<WorldEventType>(['wsdc']),
+    timeframe: '12m' as TimeframeOption,
+    viewMode: 'clusters' as MapViewMode,
+    query: '',
+  };
+  if (typeof window === 'undefined') return defaults;
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const rawTypes = params.get('types');
+    if (rawTypes) {
+      if (rawTypes === 'all') {
+        defaults.types = new Set<WorldEventType>(ALL_TYPES);
+      } else {
+        const parsed = rawTypes
+          .split(',')
+          .map((s) => s.trim().toLowerCase())
+          .filter((s): s is WorldEventType =>
+            ALL_TYPES.includes(s as WorldEventType),
+          );
+        if (parsed.length > 0) {
+          defaults.types = new Set(parsed);
+        }
+      }
+    }
+    const rawT = params.get('t');
+    if (rawT === '3m' || rawT === '6m' || rawT === '12m' || rawT === 'all') {
+      defaults.timeframe = rawT;
+    }
+    const rawView = params.get('view');
+    if (rawView === 'clusters' || rawView === 'pins') {
+      defaults.viewMode = rawView;
+    }
+    const rawQ = params.get('q');
+    if (rawQ) defaults.query = rawQ;
+  } catch {
+    // ignore malformed query string
+  }
+  return defaults;
+}
+
+interface MarkerCluster {
+  key: string;
+  lat: number;
+  lng: number;
+  events: Array<{ ev: WcsEvent & { lat: number; lng: number }; type: WorldEventType }>;
+  dominantType: WorldEventType;
+}
+
+function buildPixelClusters(
+  items: readonly { ev: WcsEvent & { lat: number; lng: number }; type: WorldEventType }[],
+  map: L.Map,
+  cellSizePx: number,
+): MarkerCluster[] {
+  const buckets = new Map<
+    string,
+    {
+      sumLat: number;
+      sumLng: number;
+      events: Array<{ ev: WcsEvent & { lat: number; lng: number }; type: WorldEventType }>;
+      counts: Record<WorldEventType, number>;
+    }
+  >();
+
+  for (const item of items) {
+    const pt = map.project([item.ev.lat, item.ev.lng], map.getZoom());
+    const gx = Math.floor(pt.x / cellSizePx);
+    const gy = Math.floor(pt.y / cellSizePx);
+    const key = `${gx}:${gy}`;
+    let bucket = buckets.get(key);
+    if (!bucket) {
+      bucket = {
+        sumLat: 0,
+        sumLng: 0,
+        events: [],
+        counts: { wsdc: 0, pro: 0, social: 0, workshop: 0 },
+      };
+      buckets.set(key, bucket);
+    }
+    bucket.sumLat += item.ev.lat;
+    bucket.sumLng += item.ev.lng;
+    bucket.events.push(item);
+    bucket.counts[item.type] += 1;
+  }
+
+  const clusters: MarkerCluster[] = [];
+  for (const [key, bucket] of buckets.entries()) {
+    const count = bucket.events.length;
+    let dominantType: WorldEventType = 'wsdc';
+    let best = -1;
+    for (const candidate of ALL_TYPES) {
+      if (bucket.counts[candidate] > best) {
+        best = bucket.counts[candidate];
+        dominantType = candidate;
+      }
+    }
+    clusters.push({
+      key,
+      lat: bucket.sumLat / count,
+      lng: bucket.sumLng / count,
+      events: bucket.events,
+      dominantType,
+    });
+  }
+  return clusters;
+}
+
+function escapeHtml(str: string): string {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+export function WorldMapPage() {
+  const locale = getCurrentLocale();
+  const isDe = locale === 'de';
+  const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
+  const [submitModalOpen, setSubmitModalOpen] = useState(false);
+
+  const [events, setEvents] = useState<WcsEvent[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const initialState = useMemo(() => readInitialUrlState(), []);
+  const [activeTypes, setActiveTypes] = useState<Set<WorldEventType>>(initialState.types);
+  const [timeframe, setTimeframe] = useState<TimeframeOption>(initialState.timeframe);
+  const [viewMode, setViewMode] = useState<MapViewMode>(initialState.viewMode);
+  const [searchQuery, setSearchQuery] = useState(initialState.query);
+  const [selectedEvent, setSelectedEvent] = useState<WcsEvent | null>(null);
+  const [zoomLevel, setZoomLevel] = useState(3);
+
+  const [boardCountsMap, setBoardCountsMap] = useState<Record<string, BoardEventCounts>>(
+    () => getCachedBoardCounts() ?? {},
+  );
+
+  const mapContainerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<L.Map | null>(null);
+  const layerGroupRef = useRef<L.LayerGroup | null>(null);
+
+  useEffect(() => {
+    applyTheme(theme, true);
+  }, [theme]);
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setLoadError(null);
+    loadEventsPayloadWithFallback(typeof window !== 'undefined' ? window.location.search : '')
+      .then(({ payload }) => {
+        if (cancelled) return;
+        const rows = Array.isArray(payload.events) ? payload.events : [];
+        setEvents(rows.filter((ev) => !ev.status || ev.status === 'aktiv'));
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setLoadError(err instanceof Error ? err.message : String(err));
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchBoardCountsOnce().then((map) => {
+      if (!cancelled) setBoardCountsMap(map);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Sync filter state to URL for shareable views
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const params = new URLSearchParams();
+      if (activeTypes.size === ALL_TYPES.length) {
+        params.set('types', 'all');
+      } else if (!(activeTypes.size === 1 && activeTypes.has('wsdc'))) {
+        params.set('types', [...activeTypes].join(','));
+      }
+      if (timeframe !== '12m') params.set('t', timeframe);
+      if (viewMode !== 'clusters') params.set('view', viewMode);
+      const q = searchQuery.trim();
+      if (q) params.set('q', q);
+      const qs = params.toString();
+      const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`;
+      window.history.replaceState(null, '', nextUrl);
+    } catch {
+      // ignore
+    }
+  }, [activeTypes, timeframe, viewMode, searchQuery]);
+
+  const todayIso = useMemo(() => getTodayIso(), []);
+
+  // Classify & apply timeframe + search first so chip counts stay accurate
+  const baseGeoItems = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    const out: Array<{ ev: WcsEvent & { lat: number; lng: number }; type: WorldEventType }> = [];
+    for (const ev of events) {
+      if (!hasValidCoords(ev)) continue;
+      if (!isWithinTimeframe(ev, timeframe, todayIso)) continue;
+      if (q) {
+        const hay = `${ev.titel} ${ev.ort} ${ev.regionLabel ?? ''} ${ev.countryCode ?? ''} ${ev.veranstalter ?? ''}`.toLowerCase();
+        if (!hay.includes(q)) continue;
+      }
+      const type = classifyWorldEventType(ev);
+      if (!type) continue;
+      out.push({ ev, type });
+    }
+    return out;
+  }, [events, timeframe, todayIso, searchQuery]);
+
+  const typeCounts = useMemo(() => {
+    const counts: Record<WorldEventType, number> = { wsdc: 0, pro: 0, social: 0, workshop: 0 };
+    for (const item of baseGeoItems) {
+      counts[item.type] += 1;
+    }
+    return counts;
+  }, [baseGeoItems]);
+
+  // Multi-select OR logic across active types
+  const visibleItems = useMemo(() => {
+    return baseGeoItems.filter((item) => activeTypes.has(item.type));
+  }, [baseGeoItems, activeTypes]);
+
+  const uniqueCountries = useMemo(() => {
+    const set = new Set<string>();
+    for (const item of visibleItems) {
+      if (item.ev.countryCode) set.add(item.ev.countryCode.toUpperCase());
+    }
+    return set.size;
+  }, [visibleItems]);
+
+  // Initialize Leaflet map once
+  useEffect(() => {
+    const container = mapContainerRef.current;
+    if (!container || mapRef.current) return;
+
+    const map = L.map(container, {
+      center: [34, 8],
+      zoom: 3,
+      minZoom: 2,
+      maxZoom: 18,
+      worldCopyJump: true,
+      zoomControl: false,
+    });
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      maxZoom: 19,
+    }).addTo(map);
+
+    L.control.zoom({ position: 'bottomleft' }).addTo(map);
+
+    const group = L.layerGroup().addTo(map);
+    mapRef.current = map;
+    layerGroupRef.current = group;
+
+    const onZoomEnd = () => {
+      setZoomLevel(map.getZoom());
+    };
+    map.on('zoomend', onZoomEnd);
+
+    return () => {
+      map.off('zoomend', onZoomEnd);
+      map.remove();
+      mapRef.current = null;
+      layerGroupRef.current = null;
+    };
+  }, []);
+
+  // Re-render clusters / pins whenever filters, zoom, or viewMode change
+  useEffect(() => {
+    const map = mapRef.current;
+    const group = layerGroupRef.current;
+    if (!map || !group) return;
+
+    group.clearLayers();
+
+    const useClusters = viewMode === 'clusters' && zoomLevel < 9;
+
+    if (useClusters) {
+      const clusters = buildPixelClusters(visibleItems, map, 58);
+      for (const cluster of clusters) {
+        if (cluster.events.length === 1) {
+          const single = cluster.events[0];
+          const color = TYPE_COLORS[single.type];
+          const isSelected = selectedEvent?.id === single.ev.id;
+          const size = isSelected ? 22 : 16;
+          const icon = L.divIcon({
+            className: 'wcs-world-pin-wrapper',
+            html: `<span style="display:block;width:${size}px;height:${size}px;border-radius:9999px;background:${color};border:${isSelected ? 3 : 2.5}px solid #ffffff;box-shadow:0 2px 8px rgba(15,26,32,0.35);transition:transform .15s;"></span>`,
+            iconSize: [size, size],
+            iconAnchor: [size / 2, size / 2],
+          });
+          const marker = L.marker([single.ev.lat, single.ev.lng], {
+            icon,
+            title: single.ev.titel,
+          });
+          marker.on('click', () => {
+            setSelectedEvent(single.ev);
+            trackUmamiEvent('Weltkarte: Pin geklickt', { typ: single.type });
+          });
+          marker.addTo(group);
+        } else {
+          const count = cluster.events.length;
+          const size = count >= 30 ? 48 : count >= 10 ? 40 : 34;
+          const bg = TYPE_CLUSTER_BG[cluster.dominantType];
+          const icon = L.divIcon({
+            className: 'wcs-world-cluster-wrapper',
+            html: `<span style="display:flex;align-items:center;justify-content:center;width:${size}px;height:${size}px;border-radius:9999px;background:${bg};color:#ffffff;font-weight:800;font-size:${count >= 30 ? 14 : 12}px;border:3px solid rgba(255,255,255,0.85);box-shadow:0 4px 14px rgba(15,26,32,0.28);cursor:pointer;">${escapeHtml(String(count))}</span>`,
+            iconSize: [size, size],
+            iconAnchor: [size / 2, size / 2],
+          });
+          const marker = L.marker([cluster.lat, cluster.lng], { icon });
+          marker.on('click', () => {
+            const bounds = L.latLngBounds(
+              cluster.events.map((item) => [item.ev.lat, item.ev.lng] as [number, number]),
+            );
+            map.fitBounds(bounds.pad(0.25), { maxZoom: 11 });
+          });
+          marker.addTo(group);
+        }
+      }
+    } else {
+      for (const item of visibleItems) {
+        const color = TYPE_COLORS[item.type];
+        const isSelected = selectedEvent?.id === item.ev.id;
+        const size = isSelected ? 22 : 15;
+        const icon = L.divIcon({
+          className: 'wcs-world-pin-wrapper',
+          html: `<span style="display:block;width:${size}px;height:${size}px;border-radius:9999px;background:${color};border:${isSelected ? 3 : 2}px solid #ffffff;box-shadow:0 2px 8px rgba(15,26,32,0.32);"></span>`,
+          iconSize: [size, size],
+          iconAnchor: [size / 2, size / 2],
+        });
+        const marker = L.marker([item.ev.lat, item.ev.lng], {
+          icon,
+          title: item.ev.titel,
+        });
+        marker.on('click', () => {
+          setSelectedEvent(item.ev);
+          trackUmamiEvent('Weltkarte: Pin geklickt', { typ: item.type });
+        });
+        marker.addTo(group);
+      }
+    }
+  }, [visibleItems, viewMode, zoomLevel, selectedEvent]);
+
+  const toggleType = (type: WorldEventType) => {
+    setActiveTypes((prev) => {
+      const next = new Set(prev);
+      if (next.has(type)) {
+        // Keep at least one filter active for a clean UX
+        if (next.size === 1) return prev;
+        next.delete(type);
+      } else {
+        next.add(type);
+      }
+      return next;
+    });
+    trackUmamiEvent('Weltkarte: Filter', { typ: type });
+  };
+
+  const selectAllTypes = () => {
+    setActiveTypes(new Set(ALL_TYPES));
+    trackUmamiEvent('Weltkarte: Filter', { typ: 'all' });
+  };
+
+  const allActive = activeTypes.size === ALL_TYPES.length;
+  const selectedType = selectedEvent ? classifyWorldEventType(selectedEvent) ?? 'wsdc' : null;
+  const selectedBoardCounts = selectedEvent ? boardCountsMap[selectedEvent.id] ?? null : null;
+  const hasBoardEntries = Boolean(
+    selectedBoardCounts && (selectedBoardCounts.tickets > 0 || selectedBoardCounts.pairup > 0),
+  );
+  const selectedDetailPath = selectedEvent ? getEventDetailPath(selectedEvent, locale) : null;
+  const selectedLinks = selectedEvent ? getEventLinks(selectedEvent) : null;
+  const selectedTicketBadge = selectedEvent
+    ? classifyTicketStatus(selectedEvent.ticketStatus, undefined, locale)
+    : null;
+
+  return (
+    <div class="min-h-screen flex flex-col bg-wcsNavy-50 dark:bg-wcsNavy-950">
+      <Header
+        theme={theme}
+        onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+        onOpenSubmitModal={() => setSubmitModalOpen(true)}
+        onOpenBpmModal={() => {
+          window.location.href = getLocalizedRoute('bpm', locale);
+        }}
+        isSubpage
+      />
+
+      <main class="flex-1 flex flex-col">
+        {/* Compact Filter Toolbar */}
+        <section
+          aria-label={isDe ? 'Weltkarten-Filter' : 'World Map Filters'}
+          class="bg-white dark:bg-wcsNavy-900 border-b border-wcsNavy-200 dark:border-slate-800 px-3 sm:px-6 lg:px-8 py-3 z-20"
+        >
+          <div class="max-w-[1600px] mx-auto flex flex-col gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <svg
+                  class="w-5 h-5 text-wcsPink-500 shrink-0"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M2 12h20" />
+                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                </svg>
+                <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-wcsNavy-900 dark:text-white truncate">
+                  {isDe ? 'WSDC-Weltkarte' : 'WSDC World Map'}
+                </h1>
+                <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-wcsNavy-100 dark:bg-slate-800 text-wcsNavy-700 dark:text-slate-300">
+                  {loading
+                    ? '…'
+                    : isDe
+                      ? `${visibleItems.length} Events · ${uniqueCountries} Länder`
+                      : `${visibleItems.length} events · ${uniqueCountries} countries`}
+                </span>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <a
+                  href={getLocalizedRoute('wsdc', locale)}
+                  class="text-xs font-semibold text-wcsNavy-600 dark:text-slate-300 hover:text-wcsPink-500 transition-colors"
+                >
+                  {isDe ? 'Zur Listenansicht →' : 'List view →'}
+                </a>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              {/* Multi-select OR type chips */}
+              <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label={isDe ? 'Event-Typen' : 'Event types'}>
+                <button
+                  type="button"
+                  onClick={selectAllTypes}
+                  aria-pressed={allActive}
+                  class={`px-3 py-1.5 rounded-full text-xs font-bold border transition-colors cursor-pointer ${
+                    allActive
+                      ? 'bg-wcsNavy-900 dark:bg-white text-white dark:text-wcsNavy-900 border-wcsNavy-900 dark:border-white'
+                      : 'bg-white dark:bg-wcsNavy-800 text-wcsNavy-700 dark:text-slate-300 border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500'
+                  }`}
+                >
+                  {isDe ? 'Alle' : 'All'} ({baseGeoItems.length})
+                </button>
+
+                {ALL_TYPES.map((type) => {
+                  const isActive = activeTypes.has(type);
+                  const count = typeCounts[type];
+                  const color = TYPE_COLORS[type];
+                  return (
+                    <button
+                      key={type}
+                      type="button"
+                      onClick={() => toggleType(type)}
+                      aria-pressed={isActive}
+                      class={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer ${
+                        isActive
+                          ? 'text-white shadow-sm'
+                          : 'bg-white dark:bg-wcsNavy-800 text-wcsNavy-700 dark:text-slate-300 border-wcsNavy-200 dark:border-slate-700 hover:border-slate-400'
+                      }`}
+                      style={
+                        isActive
+                          ? { backgroundColor: color, borderColor: color }
+                          : undefined
+                      }
+                    >
+                      <span
+                        class="w-2 h-2 rounded-full shrink-0"
+                        style={{ backgroundColor: isActive ? '#FFFFFF' : color }}
+                        aria-hidden="true"
+                      />
+                      <span>{getTypeLabel(type, locale)}</span>
+                      <span class={isActive ? 'opacity-90' : 'text-wcsNavy-500 dark:text-slate-400'}>
+                        ({count})
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Right controls: timeframe, search, Clusters|Pins */}
+              <div class="flex flex-wrap items-center gap-2">
+                <select
+                  value={timeframe}
+                  onChange={(e) => setTimeframe((e.target as HTMLSelectElement).value as TimeframeOption)}
+                  aria-label={isDe ? 'Zeitraum' : 'Timeframe'}
+                  class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 text-wcsNavy-800 dark:text-slate-100 border border-wcsNavy-200 dark:border-slate-700 cursor-pointer"
+                >
+                  <option value="3m">{isDe ? 'Nächste 3 Monate' : 'Next 3 months'}</option>
+                  <option value="6m">{isDe ? 'Nächste 6 Monate' : 'Next 6 months'}</option>
+                  <option value="12m">{isDe ? 'Nächste 12 Monate' : 'Next 12 months'}</option>
+                  <option value="all">{isDe ? 'Alle Termine' : 'All upcoming'}</option>
+                </select>
+
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onInput={(e) => setSearchQuery((e.target as HTMLInputElement).value)}
+                  placeholder={isDe ? 'Stadt oder Event suchen…' : 'Search city or event…'}
+                  aria-label={isDe ? 'Stadt oder Event suchen' : 'Search city or event'}
+                  class="w-44 sm:w-52 px-3 py-1.5 rounded-xl text-xs bg-wcsNavy-50 dark:bg-wcsNavy-800 text-wcsNavy-900 dark:text-white border border-wcsNavy-200 dark:border-slate-700 placeholder:text-wcsNavy-400 dark:placeholder:text-slate-500"
+                />
+
+                <div
+                  class="inline-flex items-center p-0.5 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-xs font-bold"
+                  role="group"
+                  aria-label={isDe ? 'Karten-Ansicht' : 'Map view'}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('clusters')}
+                    aria-pressed={viewMode === 'clusters'}
+                    class={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
+                      viewMode === 'clusters'
+                        ? 'bg-white dark:bg-wcsNavy-900 text-wcsNavy-900 dark:text-white shadow-sm'
+                        : 'text-wcsNavy-600 dark:text-slate-400 hover:text-wcsPink-500'
+                    }`}
+                  >
+                    {isDe ? 'Bubbles' : 'Clusters'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('pins')}
+                    aria-pressed={viewMode === 'pins'}
+                    class={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
+                      viewMode === 'pins'
+                        ? 'bg-white dark:bg-wcsNavy-900 text-wcsNavy-900 dark:text-white shadow-sm'
+                        : 'text-wcsNavy-600 dark:text-slate-400 hover:text-wcsPink-500'
+                    }`}
+                  >
+                    {isDe ? 'Pins' : 'Pins'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Map Canvas + Floating Drawer + Legend */}
+        <div class="relative flex-1 min-h-[520px] h-[calc(100vh-195px)] w-full">
+          <div ref={mapContainerRef} class="w-full h-full z-0" />
+
+          {loadError && (
+            <div class="absolute top-4 left-1/2 -translate-x-1/2 z-[500] px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-semibold shadow-lg">
+              {t('common.loadError', locale)}: {loadError}
+            </div>
+          )}
+
+          {/* Bottom-left Legend Pill */}
+          <div class="absolute left-14 bottom-6 z-[400] hidden sm:flex items-center gap-3 px-3.5 py-2 rounded-full bg-white/95 dark:bg-wcsNavy-900/95 border border-wcsNavy-200 dark:border-slate-700 shadow-md text-[11px] font-semibold text-wcsNavy-700 dark:text-slate-200">
+            {ALL_TYPES.map((type) => (
+              <span key={type} class="inline-flex items-center gap-1.5">
+                <span
+                  class="w-2.5 h-2.5 rounded-full"
+                  style={{ backgroundColor: TYPE_COLORS[type] }}
+                  aria-hidden="true"
+                />
+                {getTypeLabel(type, locale)}
+              </span>
+            ))}
+          </div>
+
+          {/* Floating Event Preview Card (right on desktop, bottom sheet on mobile) */}
+          {selectedEvent && selectedType && (
+            <aside
+              aria-label={isDe ? 'Ausgewähltes Event' : 'Selected event'}
+              class="absolute z-[500] right-3 left-3 bottom-3 sm:left-auto sm:right-5 sm:top-5 sm:bottom-auto sm:w-80 rounded-2xl bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 shadow-2xl p-4 space-y-3"
+            >
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span
+                    class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider text-white"
+                    style={{ backgroundColor: TYPE_COLORS[selectedType] }}
+                  >
+                    {getBadgeLabel(selectedType, locale)}
+                  </span>
+                  {selectedTicketBadge && (
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-wcsNavy-100 dark:bg-slate-800 text-wcsNavy-700 dark:text-slate-300">
+                      {selectedTicketBadge.label}
+                    </span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedEvent(null)}
+                  aria-label={isDe ? 'Schließen' : 'Close'}
+                  class="p-1 -m-1 rounded-lg text-wcsNavy-400 hover:text-wcsNavy-900 dark:hover:text-white cursor-pointer"
+                >
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+
+              <div class="space-y-1">
+                <h2 class="text-base font-extrabold text-wcsNavy-900 dark:text-white leading-snug">
+                  {selectedEvent.titel}
+                </h2>
+                <p class="text-xs font-medium text-wcsNavy-600 dark:text-slate-300">
+                  {selectedEvent.ort || selectedEvent.regionLabel}
+                  {selectedEvent.countryCode ? ` (${selectedEvent.countryCode})` : ''}
+                </p>
+                <p class="text-xs font-bold text-wcsPink-600 dark:text-wcsPink-400">
+                  {formatEventDateDisplay(selectedEvent, locale)}
+                </p>
+              </div>
+
+              {/* Pinnwand / Swap Board Chip — ONLY shown when > 0 open entries */}
+              {hasBoardEntries && selectedBoardCounts && selectedDetailPath && (
+                <a
+                  href={`${selectedDetailPath}#board`}
+                  onClick={() =>
+                    trackUmamiEvent('Weltkarte: Pinnwand geklickt', {
+                      eventId: selectedEvent.id,
+                    })
+                  }
+                  class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-wcsPink-50 dark:bg-wcsPink-500/15 border border-wcsPink-200 dark:border-wcsPink-500/35 text-xs font-bold text-wcsPink-700 dark:text-wcsPink-300 hover:bg-wcsPink-100 dark:hover:bg-wcsPink-500/25 transition-colors"
+                >
+                  <span>{formatBoardCountChipText(selectedBoardCounts, locale)}</span>
+                  <span aria-hidden="true">→</span>
+                </a>
+              )}
+
+              <div class="flex flex-col gap-2 pt-1">
+                {selectedDetailPath && (
+                  <a
+                    href={selectedDetailPath}
+                    class="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-wcsPink-500 hover:bg-wcsPink-600 text-white text-xs font-extrabold transition-colors shadow-sm"
+                  >
+                    {isDe ? 'Event-Details ansehen' : 'View event details'} →
+                  </a>
+                )}
+                {selectedLinks?.website && (
+                  <a
+                    href={selectedLinks.website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="w-full inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-800 hover:bg-wcsNavy-200 dark:hover:bg-slate-700 text-wcsNavy-800 dark:text-slate-100 text-xs font-bold transition-colors"
+                  >
+                    {t('common.website', locale)} ↗
+                  </a>
+                )}
+              </div>
+
+              <div class="pt-2 border-t border-wcsNavy-100 dark:border-slate-800 text-center">
+                <button
+                  type="button"
+                  onClick={() => setSubmitModalOpen(true)}
+                  class="text-[11px] font-semibold text-wcsNavy-500 dark:text-slate-400 hover:text-wcsPink-500 transition-colors cursor-pointer"
+                >
+                  {isDe ? 'Fehlt ein Event? Jetzt melden +' : 'Missing an event? Submit it +'}
+                </button>
+              </div>
+            </aside>
+          )}
+        </div>
+      </main>
+
+      <Footer isSubpage />
+
+      <SubmitEventModal
+        open={submitModalOpen}
+        onClose={() => setSubmitModalOpen(false)}
+      />
+    </div>
+  );
+}

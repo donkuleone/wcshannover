@@ -829,6 +829,12 @@ function relocateSugarPushLocaleRoutes(outDir: string): void {
       enTo: 'wsdc/index.html',
     },
     {
+      deFrom: 'world-map/index.html',
+      deTo: 'de/weltkarte/index.html',
+      enFrom: 'en/world-map/index.html',
+      enTo: 'world-map/index.html',
+    },
+    {
       deFrom: 'pros/index.html',
       deTo: 'de/pros/index.html',
       enFrom: 'en/pros/index.html',
@@ -1645,6 +1651,7 @@ export default defineConfig({
         karte: path.resolve(process.cwd(), 'karte/index.html'),
         kalender: path.resolve(process.cwd(), 'kalender/index.html'),
         wsdc: path.resolve(process.cwd(), 'wsdc/index.html'),
+        worldMap: path.resolve(process.cwd(), 'world-map/index.html'),
         pros: path.resolve(process.cwd(), 'pros/index.html'),
         veranstalter: path.resolve(process.cwd(), 'veranstalter/index.html'),
         netzwerk: path.resolve(process.cwd(), 'netzwerk/index.html'),
@@ -1662,6 +1669,7 @@ export default defineConfig({
         enKarte: path.resolve(process.cwd(), 'en/map/index.html'),
         enKalender: path.resolve(process.cwd(), 'en/calendar/index.html'),
         enWsdc: path.resolve(process.cwd(), 'en/wsdc/index.html'),
+        enWorldMap: path.resolve(process.cwd(), 'en/world-map/index.html'),
         enPros: path.resolve(process.cwd(), 'en/pros/index.html'),
         enNetzwerk: path.resolve(process.cwd(), 'en/network/index.html'),
         enAbout: path.resolve(process.cwd(), 'en/about/index.html'),

@@ -15,6 +15,7 @@ export type RouteKey =
   | 'kalender'
   | 'karte'
   | 'wsdc'
+  | 'worldMap'
   | 'pros'
   | 'bpm'
   | 'melden'
@@ -67,6 +68,7 @@ const ROUTE_MAPPINGS_SUGARPUSH: readonly RouteMapping[] = [
   { key: 'kalender', de: '/de/kalender/', en: '/calendar/', changefreq: 'daily', priority: '0.9' },
   { key: 'karte', de: '/de/karte/', en: '/map/', changefreq: 'daily', priority: '0.9' },
   { key: 'wsdc', de: '/de/wsdc/', en: '/wsdc/', changefreq: 'daily', priority: '0.9' },
+  { key: 'worldMap', de: '/de/weltkarte/', en: '/world-map/', changefreq: 'daily', priority: '0.9' },
   { key: 'pros', de: '/de/pros/', en: '/pros/', changefreq: 'weekly', priority: '0.85' },
   { key: 'bpm', de: '/de/bpm/', en: '/bpm/', changefreq: 'monthly', priority: '0.8' },
   { key: 'melden', de: '/de/melden/', en: '/submit/', changefreq: 'monthly', priority: '0.7' },
@@ -589,6 +591,8 @@ const DE_DICT = {
   'nav.planner.karte.sub': 'Interaktive Karte & Umkreissuche',
   'nav.planner.wsdc.label': 'WSDC & Pro-Events',
   'nav.planner.wsdc.sub': 'Festivals in DE, DACH & Europa',
+  'nav.planner.worldMap.label': 'WSDC-Weltkarte',
+  'nav.planner.worldMap.sub': 'Globale Karte mit Multi-Select-Filtern',
   'nav.planner.pros.label': 'Pro- & Trainer-Radar',
   'nav.planner.pros.sub': 'Workshops & Profile nach Gast-Pro',
   'nav.events': 'Veranstaltungen',
@@ -618,6 +622,7 @@ const DE_DICT = {
   'footer.tool.kalender': 'Monatskalender',
   'footer.tool.karte': 'Event-Karte',
   'footer.tool.wsdc': 'WSDC-Übersicht',
+  'footer.tool.worldMap': 'WSDC-Weltkarte',
   'footer.tool.pros': 'Pro- & Trainer-Radar',
   'footer.tool.veranstalter': 'Anbieter & Konditionen',
   'footer.tool.bpm': 'BPM-Zähler',
@@ -1131,6 +1136,8 @@ const EN_DICT: Record<TranslationKey, string> = {
   'nav.planner.karte.sub': 'Interactive map & radius search',
   'nav.planner.wsdc.label': 'WSDC & Pro Events',
   'nav.planner.wsdc.sub': 'Festivals in Germany, DACH & Europe',
+  'nav.planner.worldMap.label': 'WSDC World Map',
+  'nav.planner.worldMap.sub': 'Global map with multi-select filters',
   'nav.planner.pros.label': 'Pro & Teacher Radar',
   'nav.planner.pros.sub': 'Workshops & profiles by guest pro',
   'nav.events': 'Events',
@@ -1160,6 +1167,7 @@ const EN_DICT: Record<TranslationKey, string> = {
   'footer.tool.kalender': 'Month Calendar',
   'footer.tool.karte': 'Event Map',
   'footer.tool.wsdc': 'WSDC Overview',
+  'footer.tool.worldMap': 'WSDC World Map',
   'footer.tool.pros': 'Pro & Teacher Radar',
   'footer.tool.veranstalter': 'Clubs & Schools (DE)',
   'footer.tool.bpm': 'BPM Counter',

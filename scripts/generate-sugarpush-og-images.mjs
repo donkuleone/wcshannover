@@ -156,6 +156,21 @@ const CARDS = [
       </div>`,
   },
   {
+    file: 'world-map.png',
+    kicker: 'WSDC WORLD MAP',
+    title: 'Interactive West Coast Swing World Map',
+    subtitle: 'Explore WSDC Registry festivals, Pro events, socials & workshops worldwide with multi-select filters, cluster bubbles, and swap board hints.',
+    pills: ['WSDC Worldwide', 'Multi-Select Filters', 'Clusters & Pins', 'Swap Board Hints'],
+    url: 'sugarpush.dance/world-map/',
+    visual: `
+      <div class="visual-card">
+        <div class="mini-row"><span class="dot teal"></span><span>WSDC Registry Worldwide</span><span class="tag teal-tag">Default</span></div>
+        <div class="mini-row"><span class="dot amber"></span><span>Pro Workshops &amp; Camps</span><span class="tag amber-tag">Filter</span></div>
+        <div class="mini-row"><span class="dot blue"></span><span>Open Socials &amp; Parties</span><span class="tag">Filter</span></div>
+        <div class="mini-row"><span class="dot violet"></span><span>Clusters &amp; Pin Preview</span><span class="tag violet-tag">Live</span></div>
+      </div>`,
+  },
+  {
     file: 'pros.png',
     kicker: 'PRO & TEACHER RADAR',
     title: 'Discover West Coast Swing Pros & Upcoming Workshops',

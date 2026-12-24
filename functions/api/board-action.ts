@@ -275,6 +275,28 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
       return jsonResponse({ ok: true, updated: true, price: data.price }, 200, corsHeaders, 'no-store');
     }
 
+    if (action === 'keep') {
+      const token = String(body.token || '').trim();
+      if (!isValidBoardToken(token)) {
+        return jsonResponse({ ok: false, error: 'Invalid management token.' }, 400, corsHeaders, 'no-store');
+      }
+      const tokenHash = await hashBoardToken(token);
+      const res = await db
+        .prepare(
+          `UPDATE board_posts
+           SET last_confirmed_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now'),
+               reminder_count = 0,
+               updated_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now')
+           WHERE manage_token_hash = ? AND status = 'active';`,
+        )
+        .bind(tokenHash)
+        .run();
+      if (!res.meta?.changes) {
+        return jsonResponse({ ok: false, error: 'Post not found or no longer active.' }, 404, corsHeaders, 'no-store');
+      }
+      return jsonResponse({ ok: true, kept: true }, 200, corsHeaders, 'no-store');
+    }
+
     if (action === 'delete') {
       const token = String(body.token || '').trim();
       if (!isValidBoardToken(token)) {

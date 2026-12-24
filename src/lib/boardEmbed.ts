@@ -858,10 +858,23 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
           '</div>';
       }
 
+      var formatAge = function (iso) {
+        var ts = Date.parse(String(iso || ''));
+        if (!isFinite(ts)) return '';
+        var hrs = Math.floor(Math.max(0, Date.now() - ts) / 3600000);
+        if (hrs < 1) return isEn ? 'just now' : 'gerade eben';
+        if (hrs < 24) return isEn ? (hrs + 'h ago') : ('vor ' + hrs + ' Std.');
+        var days = Math.floor(hrs / 24);
+        if (isEn) return days + 'd ago';
+        return days === 1 ? 'vor 1 Tag' : ('vor ' + days + ' Tagen');
+      };
+
       html += '<div class="board-list">' + visible.map(function (p, i) {
         var metaParts = [escHtml(p.displayName)];
         if (p.price) metaParts.push((isEn ? 'Price: ' : 'Preis: ') + escHtml(p.price));
         if (p.level) metaParts.push('Level: ' + escHtml(p.level));
+        var age = formatAge(p.createdAt);
+        if (age) metaParts.push(escHtml(age));
         var badgeCls = p.ticketKind === 'couple_part' ? 'board-badge board-badge-couple' : 'board-badge';
         var entryCls = p.id === highlightedPostId ? 'board-entry board-entry-highlight' : 'board-entry';
         return '<div class="' + entryCls + '" data-board-post-id="' + escHtml(p.id) + '">' +
@@ -1056,9 +1069,54 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
       var manageMatch = hash.match(/board-manage=([^&]+)/);
       if (manageMatch) {
         var mtok = decodeURIComponent(manageMatch[1]);
-        var doMatch = hash.match(/[?&]do=(edit|delete|done|pause|resume|remove)\b/);
+        var doMatch = hash.match(/[?&]do=(edit|keep|delete|done|pause|resume|remove)\b/);
         var preselect = doMatch ? doMatch[1] : 'edit';
         root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        var renderKeepConfirm = function () {
+          setBanner(
+            '<strong>' + (isEn ? 'Keep your board post active' : 'Pinnwand-Eintrag aktiv halten') + '</strong>' +
+            '<p class="board-muted">' + (isEn
+              ? 'Confirm below to keep your post live. For posts without a fixed end date, this resets the 30-day timer.'
+              : 'Bestätige unten, damit dein Eintrag weiter sichtbar bleibt. Bei Einträgen ohne festes Enddatum startet damit der 30-Tage-Timer neu.') + '</p>' +
+            '<div class="board-manage-actions">' +
+            '<button type="button" class="btn btn-primary" id="bm-confirm-keep">' + (isEn ? 'Yes, still active' : 'Ja, noch aktuell') + '</button>' +
+            '<button type="button" class="btn" id="bm-keep-edit">' + (isEn ? 'Edit post' : 'Bearbeiten') + '</button>' +
+            '<button type="button" class="btn" id="bm-keep-delete">' + (isEn ? 'Delete permanently' : 'Endgültig löschen') + '</button>' +
+            '</div>',
+            false
+          );
+          var editBtn = document.getElementById('bm-keep-edit');
+          if (editBtn) editBtn.addEventListener('click', loadAndRenderEdit);
+          var delBtn = document.getElementById('bm-keep-delete');
+          if (delBtn) delBtn.addEventListener('click', renderDeleteConfirm);
+          var keepBtn = document.getElementById('bm-confirm-keep');
+          if (keepBtn) keepBtn.addEventListener('click', function () {
+            keepBtn.disabled = true;
+            fetch('/api/board-action', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: 'keep', token: mtok })
+            }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+              .then(function (res) {
+                keepBtn.disabled = false;
+                if (res.ok && res.d && res.d.ok) {
+                  setBanner(
+                    isEn
+                      ? 'Great! Your post stays live and the 30-day timer has been reset.'
+                      : 'Super! Dein Eintrag bleibt aktiv und der 30-Tage-Timer wurde neu gestartet.',
+                    false
+                  );
+                  if (history.replaceState) history.replaceState(null, '', window.location.pathname + '#board');
+                } else {
+                  setBanner(escHtml((res.d && res.d.error) || (isEn ? 'Update failed.' : 'Aktualisierung fehlgeschlagen.')), true);
+                }
+              }).catch(function () {
+                keepBtn.disabled = false;
+                setBanner(isEn ? 'Network error. Please try again.' : 'Netzwerkfehler. Bitte versuche es erneut.', true);
+              });
+          });
+        };
 
         var renderDeleteConfirm = function () {
           setBanner(
@@ -1224,6 +1282,8 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
 
         if (preselect === 'delete' || preselect === 'remove') {
           renderDeleteConfirm();
+        } else if (preselect === 'keep') {
+          renderKeepConfirm();
         } else {
           loadAndRenderEdit();
         }

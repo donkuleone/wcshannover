@@ -6,8 +6,10 @@ import {
   buildBoardManageEmail,
   buildBoardManageLinks,
   buildBoardMessageEmail,
+  buildBoardReminderEmail,
   deriveBoardManageToken,
   formatBoardCountChipText,
+  formatBoardPostAge,
   generateBoardPostId,
   generateBoardToken,
   getBoardPostBadgeLabel,
@@ -285,5 +287,52 @@ describe('board helpers', () => {
     expect(en.subject).toContain('after 45 days');
     expect(en.text).toContain('privacy reasons');
     expect(en.html).toContain('Create a new post');
+  });
+
+  it('formats relative board post ages and builds DE/EN HTML+text reminder emails', () => {
+    const now = Date.parse('2026-12-24T12:00:00Z');
+    expect(formatBoardPostAge('2026-12-24T11:40:00Z', 'de', now)).toBe('gerade eben');
+    expect(formatBoardPostAge('2026-12-24T11:40:00Z', 'en', now)).toBe('just now');
+    expect(formatBoardPostAge('2026-12-24T09:00:00Z', 'de', now)).toBe('vor 3 Std.');
+    expect(formatBoardPostAge('2026-12-24T09:00:00Z', 'en', now)).toBe('3h ago');
+    expect(formatBoardPostAge('2026-12-23T12:00:00Z', 'de', now)).toBe('vor 1 Tag');
+    expect(formatBoardPostAge('2026-12-19T12:00:00Z', 'de', now)).toBe('vor 5 Tagen');
+    expect(formatBoardPostAge('2026-12-19T12:00:00Z', 'en', now)).toBe('5d ago');
+
+    const links = buildBoardManageLinks('https://sugarpush.dance', '/de/events/test/', 'mtok123');
+    expect(links.keepUrl).toBe('https://sugarpush.dance/de/events/test/#board-manage=mtok123&do=keep');
+
+    const de = buildBoardReminderEmail({
+      locale: 'de',
+      displayName: 'Lisa',
+      eventTitle: 'Donnerstags-Social',
+      badgeLabel: 'Suche Leader',
+      daysLive: 10,
+      hasEndDate: false,
+      ttlDays: 30,
+      manageLinks: links,
+    });
+    expect(de.subject).toContain('noch aktuell');
+    expect(de.text).toContain(links.keepUrl);
+    expect(de.text).toContain(links.editUrl);
+    expect(de.text).toContain(links.deleteUrl);
+    expect(de.text).toContain('30-Tage-Timer neu');
+    expect(de.html).toContain('Ja, noch aktuell');
+    expect(de.html).toContain('Endgültig löschen');
+
+    const en = buildBoardReminderEmail({
+      locale: 'en',
+      displayName: '<i>Tom</i>',
+      eventTitle: 'Nordic Swing',
+      badgeLabel: 'Ticket offer',
+      daysLive: 10,
+      hasEndDate: true,
+      manageLinks: links,
+    });
+    expect(en.subject).toContain('still active');
+    expect(en.text).toContain('right after the event');
+    expect(en.html).toContain('Yes, still active');
+    expect(en.html).not.toContain('<i>Tom</i>');
+    expect(en.html).toContain('&lt;i&gt;Tom&lt;/i&gt;');
   });
 });

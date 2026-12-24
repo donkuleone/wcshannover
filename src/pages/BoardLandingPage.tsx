@@ -11,7 +11,7 @@ import { Footer } from '../components/Footer';
 import { Header } from '../components/Header';
 import { SubmitEventModal } from '../components/SubmitEventModal';
 import { trackUmamiEvent } from '../lib/analytics';
-import { getBoardPostBadgeLabel, type BoardPostPublic, type BoardType } from '../lib/board.ts';
+import { formatBoardPostAge, getBoardPostBadgeLabel, type BoardPostPublic, type BoardType } from '../lib/board.ts';
 import {
   BOARD_LANDING_EVENTS,
   BOARD_LANDING_PRESETS,
@@ -781,7 +781,7 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
                           const detailPath = ev ? getEventDetailPath(ev, locale) : null;
                           const href = detailPath ? `${detailPath}#board-reply=${encodeURIComponent(post.id)}` : null;
                           const distKm = focusSplit.distanceByPostId.get(post.id);
-                          const meta = [post.level, post.price, post.displayName].filter((v) => v && String(v).trim());
+                          const meta = [post.level, post.price, post.displayName, formatBoardPostAge(post.createdAt, locale)].filter((v) => v && String(v).trim());
                           const locLabel = ev
                             ? [formatCityDisplayName(ev.region, ev.regionLabel), ev.countryCode].filter(Boolean).join(', ')
                             : '';
@@ -918,7 +918,7 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
                                     const ev = eventById.get(post.eventId);
                                     const detailPath = ev ? getEventDetailPath(ev, locale) : null;
                                     const href = detailPath ? `${detailPath}#board-reply=${encodeURIComponent(post.id)}` : null;
-                                    const meta = [post.level, post.price, post.displayName].filter((v) => v && String(v).trim());
+                                    const meta = [post.level, post.price, post.displayName, formatBoardPostAge(post.createdAt, locale)].filter((v) => v && String(v).trim());
                                     return (
                                       <li key={post.id} class="text-xs space-y-0.5" data-board-entry>
                                         <p class="font-semibold text-wcsNavy-900 dark:text-white">

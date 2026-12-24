@@ -20,7 +20,7 @@ export type BoardDirection = 'offer' | 'seek';
 export type BoardTicketKind = '' | 'single' | 'couple_part' | 'party';
 export type BoardRole = '' | 'leader' | 'follower' | 'any';
 export type BoardStatus = 'pending' | 'active' | 'paused' | 'done' | 'reported' | 'removed';
-export type BoardManageAction = 'edit' | 'delete' | 'done' | 'pause' | 'resume' | 'remove';
+export type BoardManageAction = 'edit' | 'keep' | 'delete' | 'done' | 'pause' | 'resume' | 'remove';
 export type BoardLocale = 'de' | 'en';
 
 /**
@@ -118,7 +118,10 @@ export const ENSURE_BOARD_POSTS_TABLE_SQL = `CREATE TABLE IF NOT EXISTS board_po
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
   confirmed_at TEXT,
-  closed_at TEXT
+  closed_at TEXT,
+  last_confirmed_at TEXT,
+  last_reminded_at TEXT,
+  reminder_count INTEGER NOT NULL DEFAULT 0
 );`;
 
 export const ENSURE_BOARD_POSTS_INDEXES_SQL = [
@@ -649,6 +652,7 @@ export function buildBoardActionUrl(
 export interface BoardManageLinks {
   manageUrl: string;
   editUrl: string;
+  keepUrl: string;
   deleteUrl: string;
 }
 
@@ -661,6 +665,7 @@ export function buildBoardManageLinks(
   return {
     manageUrl: editUrl,
     editUrl,
+    keepUrl: buildBoardActionUrl(baseUrl, eventSlugPath, 'manage', manageToken, 'keep'),
     deleteUrl: buildBoardActionUrl(baseUrl, eventSlugPath, 'manage', manageToken, 'delete'),
   };
 }
@@ -1124,4 +1129,146 @@ export function buildBoardExpiredEmail(params: {
     }),
   };
 }
+
+/**
+ * Formatiert das Alter eines Pinnwand-Eintrags kompakt und zweisprachig (DE/EN),
+ * z. B. „gerade eben“ / „vor 3 Std.“ / „vor 5 Tagen“ bzw. „just now“ / „3h ago“ / „5d ago“.
+ */
+export function formatBoardPostAge(
+  createdAt: string,
+  locale: BoardLocale,
+  nowMs: number = Date.now(),
+): string {
+  const ts = Date.parse(String(createdAt || ''));
+  if (!Number.isFinite(ts)) return '';
+  const diffMs = Math.max(0, nowMs - ts);
+  const diffHours = Math.floor(diffMs / 3_600_000);
+  if (diffHours < 1) {
+    return locale === 'en' ? 'just now' : 'gerade eben';
+  }
+  if (diffHours < 24) {
+    return locale === 'en' ? `${diffHours}h ago` : `vor ${diffHours} Std.`;
+  }
+  const diffDays = Math.floor(diffHours / 24);
+  if (locale === 'en') {
+    return `${diffDays}d ago`;
+  }
+  return diffDays === 1 ? 'vor 1 Tag' : `vor ${diffDays} Tagen`;
+}
+
+export function buildBoardReminderEmail(params: {
+  locale: BoardLocale;
+  displayName: string;
+  eventTitle: string;
+  badgeLabel: string;
+  daysLive: number;
+  hasEndDate: boolean;
+  ttlDays?: number;
+  manageLinks: BoardManageLinks;
+}): { subject: string; text: string; html: string } {
+  const { locale, displayName, eventTitle, badgeLabel, hasEndDate, manageLinks } = params;
+  const daysLive = Math.max(1, Math.round(params.daysLive || 1));
+  const ttlDays =
+    Number.isFinite(params.ttlDays) && (params.ttlDays as number) >= 1
+      ? Math.round(params.ttlDays as number)
+      : 30;
+
+  if (locale === 'de') {
+    const expiryHint = hasEndDate
+      ? 'Falls du nichts unternimmst, löschen wir deinen Eintrag automatisch nach dem Event, damit deine E-Mail-Adresse nicht dauerhaft gespeichert bleibt.'
+      : `Falls du nichts unternimmst, löschen wir Einträge ohne festes Enddatum automatisch nach ${ttlDays} Tagen, damit deine E-Mail-Adresse nicht dauerhaft gespeichert bleibt. Mit „Ja, noch aktuell“ startet der ${ttlDays}-Tage-Timer neu.`;
+    return {
+      subject: `Ist dein Pinnwand-Eintrag noch aktuell? – ${eventTitle}`,
+      text: [
+        `Hi ${displayName},`,
+        '',
+        `dein Pinnwand-Eintrag (${badgeLabel}) für „${eventTitle}“ ist jetzt seit ${daysLive} Tagen online.`,
+        '',
+        'Manchmal klappt es ja schneller als gedacht – deshalb die kurze Frage: Soll dein Eintrag noch auf der Pinnwand bleiben?',
+        '',
+        `• Ja, noch aktuell: ${manageLinks.keepUrl}`,
+        `• Bearbeiten: ${manageLinks.editUrl}`,
+        `• Endgültig löschen: ${manageLinks.deleteUrl}`,
+        '',
+        expiryHint,
+        '',
+        '– sugarpush.dance',
+      ].join('\n'),
+      html: renderMailLayout({
+        brandName: 'Sugar Push',
+        accentColor: '#4f46e5',
+        lang: 'de',
+        bodyHtml: [
+          renderMailParagraph(`Hi ${displayName},`),
+          renderMailParagraph(
+            `dein Pinnwand-Eintrag (${badgeLabel}) für „${eventTitle}“ ist jetzt seit ${daysLive} Tagen online.`,
+          ),
+          renderMailParagraph(
+            'Manchmal klappt es ja schneller als gedacht – deshalb die kurze Frage: Soll dein Eintrag noch auf der Pinnwand bleiben?',
+          ),
+          renderMailButtonGroup(
+            'Wähle kurz aus:',
+            [
+              { label: 'Ja, noch aktuell', url: manageLinks.keepUrl, variant: 'primary' },
+              { label: 'Bearbeiten', url: manageLinks.editUrl, variant: 'secondary' },
+              { label: 'Endgültig löschen', url: manageLinks.deleteUrl, variant: 'danger' },
+            ],
+            '#4f46e5',
+          ),
+          renderMailParagraph(expiryHint, true),
+        ].join(''),
+        footerText: 'Sugar Push · sugarpush.dance',
+      }),
+    };
+  }
+
+  const expiryHintEn = hasEndDate
+    ? 'If you take no action, your post will be automatically deleted right after the event so your email address is never stored permanently.'
+    : `If you take no action, posts without a fixed end date are automatically deleted after ${ttlDays} days so your email address is never stored permanently. Clicking "Yes, still active" resets the ${ttlDays}-day timer.`;
+
+  return {
+    subject: `Is your board post still active? – ${eventTitle}`,
+    text: [
+      `Hi ${displayName},`,
+      '',
+      `your board post (${badgeLabel}) for "${eventTitle}" has been live for ${daysLive} days.`,
+      '',
+      'Sometimes things work out faster than expected – so just a quick check: should your post stay on the board?',
+      '',
+      `• Yes, still active: ${manageLinks.keepUrl}`,
+      `• Edit post: ${manageLinks.editUrl}`,
+      `• Delete permanently: ${manageLinks.deleteUrl}`,
+      '',
+      expiryHintEn,
+      '',
+      '– sugarpush.dance',
+    ].join('\n'),
+    html: renderMailLayout({
+      brandName: 'Sugar Push',
+      accentColor: '#4f46e5',
+      lang: 'en',
+      bodyHtml: [
+        renderMailParagraph(`Hi ${displayName},`),
+        renderMailParagraph(
+          `your board post (${badgeLabel}) for "${eventTitle}" has been live for ${daysLive} days.`,
+        ),
+        renderMailParagraph(
+          'Sometimes things work out faster than expected – so just a quick check: should your post stay on the board?',
+        ),
+        renderMailButtonGroup(
+          'Pick an option:',
+          [
+            { label: 'Yes, still active', url: manageLinks.keepUrl, variant: 'primary' },
+            { label: 'Edit post', url: manageLinks.editUrl, variant: 'secondary' },
+            { label: 'Delete permanently', url: manageLinks.deleteUrl, variant: 'danger' },
+          ],
+          '#4f46e5',
+        ),
+        renderMailParagraph(expiryHintEn, true),
+      ].join(''),
+      footerText: 'Sugar Push · sugarpush.dance',
+    }),
+  };
+}
+
 

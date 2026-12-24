@@ -8,6 +8,7 @@ import {
   buildBoardExpiredEmail,
   buildBoardManageEmail,
   buildBoardManageLinks,
+  buildBoardReminderEmail,
   deriveBoardManageToken,
   getBoardPostBadgeLabel,
   hashBoardToken,
@@ -155,9 +156,9 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
   const db = context.env.DB;
   if (!db) return missingDbResponse(corsHeaders);
 
-  let body: { id?: string; action?: string; ttlDays?: number };
+  let body: { id?: string; action?: string; ttlDays?: number; daysLive?: number };
   try {
-    body = (await context.request.json()) as { id?: string; action?: string; ttlDays?: number };
+    body = (await context.request.json()) as { id?: string; action?: string; ttlDays?: number; daysLive?: number };
   } catch {
     return jsonResponse({ ok: false, error: 'Ungültiges JSON.' }, 400, corsHeaders, 'no-store');
   }
@@ -367,6 +368,124 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         );
       }
       return jsonResponse({ ok: true, notified: true, id }, 200, corsHeaders, 'no-store');
+    }
+
+    if (action === 'notify_reminder') {
+      const resendApiKey = String(context.env.RESEND_API_KEY || '').trim();
+      if (!resendApiKey) {
+        return jsonResponse({ ok: false, error: 'RESEND_API_KEY ist nicht konfiguriert.' }, 500, corsHeaders, 'no-store');
+      }
+      const boardLinkSecret = String(context.env.APP_SECRET || context.env.BOARD_LINK_SECRET || '').trim();
+      if (!boardLinkSecret) {
+        return jsonResponse(
+          { ok: false, error: 'APP_SECRET ist nicht konfiguriert – kein ableitbarer Link erzeugbar.' },
+          500,
+          corsHeaders,
+          'no-store',
+        );
+      }
+      const row = await db
+        .prepare(
+          `SELECT b.id, b.event_id, b.board_type, b.direction, b.ticket_kind, b.role,
+                  b.display_name, b.email, b.locale, b.status, b.event_end_date, b.manage_token_hash,
+                  e.titel AS event_title, e.datum AS event_datum, e.region AS event_region,
+                  e.region_label AS event_region_label, e.kategorie AS event_kategorie
+           FROM board_posts b
+           LEFT JOIN events e ON e.id = b.event_id
+           WHERE b.id = ? AND b.status = 'active' LIMIT 1;`,
+        )
+        .bind(id)
+        .first<{
+          id: string;
+          event_id: string;
+          board_type: BoardType;
+          direction: BoardDirection;
+          ticket_kind: BoardTicketKind;
+          role: BoardRole;
+          display_name: string;
+          email: string;
+          locale: string;
+          status: string;
+          event_end_date: string;
+          manage_token_hash: string | null;
+          event_title?: string | null;
+          event_datum?: string | null;
+          event_region?: string | null;
+          event_region_label?: string | null;
+          event_kategorie?: string | null;
+        }>();
+      if (!row || !row.email || !row.manage_token_hash) {
+        return jsonResponse({ ok: false, error: 'Pinnwand-Eintrag nicht gefunden oder nicht aktiv.' }, 404, corsHeaders, 'no-store');
+      }
+      const derivedToken = await deriveBoardManageToken(row.id, boardLinkSecret);
+      const derivedHash = await hashBoardToken(derivedToken);
+      if (derivedHash !== row.manage_token_hash) {
+        return jsonResponse(
+          { ok: false, error: 'Verwaltungs-Link konnte nicht erneut abgeleitet werden.' },
+          409,
+          corsHeaders,
+          'no-store',
+        );
+      }
+      const slug = row.event_title
+        ? buildEventSlug({
+            id: row.event_id,
+            datum: String(row.event_datum || ''),
+            titel: String(row.event_title),
+            region: String(row.event_region || ''),
+            regionLabel: String(row.event_region_label || ''),
+            kategorie: (row.event_kategorie as EventCategory) || 'party',
+          })
+        : '';
+      const locale = normalizeBoardLocale(row.locale);
+      const eventSlugPath = slug ? `${locale === 'de' ? '/de' : ''}/events/${slug}/` : '/';
+      const badgeLabel = getBoardPostBadgeLabel(
+        {
+          boardType: row.board_type,
+          direction: row.direction,
+          ticketKind: row.ticket_kind,
+          role: row.role,
+        },
+        locale,
+      );
+      const manageLinks = buildBoardManageLinks('https://sugarpush.dance', eventSlugPath, derivedToken);
+      const mail = buildBoardReminderEmail({
+        locale,
+        displayName: row.display_name,
+        eventTitle: String(row.event_title || row.event_id),
+        badgeLabel,
+        daysLive: typeof body.daysLive === 'number' ? body.daysLive : 10,
+        hasEndDate: Boolean(String(row.event_end_date || '').trim()),
+        ttlDays: typeof body.ttlDays === 'number' ? body.ttlDays : 30,
+        manageLinks,
+      });
+      const sent = await sendResendEmail({
+        apiKey: resendApiKey,
+        from: String(context.env.NOTIFY_EMAIL_FROM || DEFAULT_NOTIFY_FROM).trim(),
+        to: row.email,
+        subject: mail.subject,
+        text: mail.text,
+        html: mail.html,
+      });
+      if (!sent) {
+        return jsonResponse(
+          { ok: false, error: 'E-Mail konnte aktuell nicht versendet werden.' },
+          502,
+          corsHeaders,
+          'no-store',
+        );
+      }
+      await db
+        .prepare(
+          `UPDATE board_posts
+           SET last_reminded_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now'),
+               reminder_count = COALESCE(reminder_count, 0) + 1,
+               updated_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now')
+           WHERE id = ?;`,
+        )
+        .bind(id)
+        .run();
+      return jsonResponse({ ok: true, reminded: true, id }, 200, corsHeaders, 'no-store');
     }
 
     if (action === 'delete') {

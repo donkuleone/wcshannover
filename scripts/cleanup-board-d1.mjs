@@ -18,6 +18,9 @@
 const DEFAULT_NO_END_DATE_TTL_DAYS = 30;
 const NO_END_DATE_TTL_SETTING_KEY = 'board_no_end_date_ttl_days';
 const REPORTED_GRACE_DAYS = 7;
+const FIRST_REMINDER_DAYS = 10;
+const SECOND_REMINDER_BEFORE_EXPIRY_DAYS = 6;
+const DATED_EVENT_MIN_DAYS_LEFT_FOR_REMINDER = 5;
 
 const dryRun = process.argv.includes('--dry-run');
 const accountId = String(process.env.CLOUDFLARE_ACCOUNT_ID || '').trim();
@@ -28,11 +31,13 @@ const adminApiBaseUrl = String(process.env.ADMIN_API_BASE_URL || 'https://sugarp
   .trim()
   .replace(/\/+$/g, '');
 
+const TIMER_BASE_EXPR = 'COALESCE(last_confirmed_at, created_at)';
+
 const CLEANUP_WHERE = `(
   (event_end_date != '' AND event_end_date < ? AND report_count = 0)
   OR (event_end_date != '' AND date(event_end_date, '+${REPORTED_GRACE_DAYS} days') < ? AND report_count > 0)
-  OR (event_end_date = '' AND date(created_at, ?) < ? AND report_count = 0)
-  OR (event_end_date = '' AND date(created_at, ?) < ? AND report_count > 0)
+  OR (event_end_date = '' AND date(${TIMER_BASE_EXPR}, ?) < ? AND report_count = 0)
+  OR (event_end_date = '' AND date(${TIMER_BASE_EXPR}, ?) < ? AND report_count > 0)
   OR (status IN ('done', 'removed') AND report_count = 0)
 )`;
 
@@ -78,6 +83,18 @@ async function notifyExpiredFallbackPost(postId, ttlDays) {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({ id: postId, action: 'notify_expired', ttlDays }),
+  });
+  return res.ok;
+}
+
+async function notifyReminderForPost(postId, ttlDays, daysLive) {
+  const res = await fetch(`${adminApiBaseUrl}/api/admin/board`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${adminApiToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ id: postId, action: 'notify_reminder', ttlDays, daysLive }),
   });
   return res.ok;
 }
@@ -154,75 +171,133 @@ async function main() {
 
   if (totalPosts === 0) {
     console.log(`✓ Pinnwand-Cleanup (${todayIso}): keine abgelaufenen oder geschlossenen Einträge zu bereinigen.`);
-    return;
-  }
-
-  if (dryRun) {
+  } else if (dryRun) {
     console.log(`[dry-run] Würde ${totalPosts} Pinnwand-Eintrag/Einträge in ${buckets.length} Monats- und ${eventBuckets.length} Event-Statistik-Bucket(s) aggregieren und löschen.`);
-    return;
-  }
+  } else {
+    for (const b of buckets) {
+      await query(
+        `INSERT INTO board_stats_monthly (month, board_type, direction, outcome, post_count, report_count)
+         VALUES (?, ?, ?, ?, ?, ?)
+         ON CONFLICT(month, board_type, direction, outcome)
+         DO UPDATE SET
+           post_count = post_count + excluded.post_count,
+           report_count = report_count + excluded.report_count;`,
+        [b.month, b.board_type, b.direction, b.outcome, Number(b.post_count || 0), Number(b.report_count || 0)],
+      );
+    }
 
-  for (const b of buckets) {
-    await query(
-      `INSERT INTO board_stats_monthly (month, board_type, direction, outcome, post_count, report_count)
-       VALUES (?, ?, ?, ?, ?, ?)
-       ON CONFLICT(month, board_type, direction, outcome)
-       DO UPDATE SET
-         post_count = post_count + excluded.post_count,
-         report_count = report_count + excluded.report_count;`,
-      [b.month, b.board_type, b.direction, b.outcome, Number(b.post_count || 0), Number(b.report_count || 0)],
-    );
-  }
+    for (const eb of eventBuckets) {
+      if (!eb.event_id) continue;
+      await query(
+        `INSERT INTO board_stats_event (event_id, board_type, direction, post_count, report_count)
+         VALUES (?, ?, ?, ?, ?)
+         ON CONFLICT(event_id, board_type, direction)
+         DO UPDATE SET
+           post_count = post_count + excluded.post_count,
+           report_count = report_count + excluded.report_count;`,
+        [eb.event_id, eb.board_type, eb.direction, Number(eb.post_count || 0), Number(eb.report_count || 0)],
+      );
+    }
 
-  for (const eb of eventBuckets) {
-    if (!eb.event_id) continue;
-    await query(
-      `INSERT INTO board_stats_event (event_id, board_type, direction, post_count, report_count)
-       VALUES (?, ?, ?, ?, ?)
-       ON CONFLICT(event_id, board_type, direction)
-       DO UPDATE SET
-         post_count = post_count + excluded.post_count,
-         report_count = report_count + excluded.report_count;`,
-      [eb.event_id, eb.board_type, eb.direction, Number(eb.post_count || 0), Number(eb.report_count || 0)],
-    );
-  }
-
-  // Nutzer:innen informieren, deren Eintrag über den 30-Tage-Fallback (ohne Enddatum) gelöscht wird.
-  let notifiedCount = 0;
-  if (adminApiToken) {
-    const ttlCandidates = await query(
-      `SELECT id FROM board_posts
-       WHERE event_end_date = ''
-         AND status NOT IN ('done', 'removed')
-         AND (
-           (date(created_at, ?) < ? AND report_count = 0)
-           OR (date(created_at, ?) < ? AND report_count > 0)
-         );`,
-      [
-        `+${noEndDateTtlDays} days`,
-        todayIso,
-        `+${noEndDateTtlDays + REPORTED_GRACE_DAYS} days`,
-        todayIso,
-      ],
-    );
-    for (const row of ttlCandidates.results || []) {
-      if (!row?.id) continue;
-      try {
-        const ok = await notifyExpiredFallbackPost(row.id, noEndDateTtlDays);
-        if (ok) notifiedCount += 1;
-      } catch {
-        // Best-Effort: Datenschutz-Löschung darf bei Mail-Fehler nicht blockiert werden.
+    // Nutzer:innen informieren, deren Eintrag über den 30-Tage-Fallback (ohne Enddatum) gelöscht wird.
+    let notifiedCount = 0;
+    if (adminApiToken) {
+      const ttlCandidates = await query(
+        `SELECT id FROM board_posts
+         WHERE event_end_date = ''
+           AND status NOT IN ('done', 'removed')
+           AND (
+             (date(${TIMER_BASE_EXPR}, ?) < ? AND report_count = 0)
+             OR (date(${TIMER_BASE_EXPR}, ?) < ? AND report_count > 0)
+           );`,
+        [
+          `+${noEndDateTtlDays} days`,
+          todayIso,
+          `+${noEndDateTtlDays + REPORTED_GRACE_DAYS} days`,
+          todayIso,
+        ],
+      );
+      for (const row of ttlCandidates.results || []) {
+        if (!row?.id) continue;
+        try {
+          const ok = await notifyExpiredFallbackPost(row.id, noEndDateTtlDays);
+          if (ok) notifiedCount += 1;
+        } catch {
+          // Best-Effort: Datenschutz-Löschung darf bei Mail-Fehler nicht blockiert werden.
+        }
       }
     }
+
+    const del = await query(
+      `DELETE FROM board_posts WHERE ${CLEANUP_WHERE};`,
+      cleanupParams,
+    );
+
+    const deletedCount = Number(del.meta?.changes ?? totalPosts);
+    console.log(`✓ Pinnwand-Cleanup (${todayIso}, TTL ohne Enddatum: ${noEndDateTtlDays}d): ${totalPosts} Eintrag/Einträge anonym aggregiert (${eventBuckets.length} Event-Buckets), ${notifiedCount} Hinweis-Mail(s) gesendet, ${deletedCount} Zeile(n) gelöscht.`);
   }
 
-  const del = await query(
-    `DELETE FROM board_posts WHERE ${CLEANUP_WHERE};`,
-    cleanupParams,
-  );
-
-  const deletedCount = Number(del.meta?.changes ?? totalPosts);
-  console.log(`✓ Pinnwand-Cleanup (${todayIso}, TTL ohne Enddatum: ${noEndDateTtlDays}d): ${totalPosts} Eintrag/Einträge anonym aggregiert (${eventBuckets.length} Event-Buckets), ${notifiedCount} Hinweis-Mail(s) gesendet, ${deletedCount} Zeile(n) gelöscht.`);
+  // Aktive Einträge freundlich nachfragen ("Noch aktuell?"):
+  // - Ohne Enddatum: 1× nach Tag 10, 2× nach Tag (ttlDays - 6) = Tag 24 bei 30d TTL.
+  // - Mit Enddatum: 1× nach Tag 10, sofern das Event noch >= 5 Tage entfernt ist.
+  if (adminApiToken) {
+    try {
+      const secondReminderDay = Math.max(FIRST_REMINDER_DAYS + 1, noEndDateTtlDays - SECOND_REMINDER_BEFORE_EXPIRY_DAYS);
+      const reminderCandidates = await query(
+        `SELECT id,
+                CAST(MAX(1, round(julianday(?) - julianday(substr(created_at, 1, 10)))) AS INTEGER) AS days_live
+         FROM board_posts
+         WHERE status = 'active'
+           AND (
+             (
+               event_end_date = ''
+               AND (
+                 (COALESCE(reminder_count, 0) = 0 AND date(${TIMER_BASE_EXPR}, '+${FIRST_REMINDER_DAYS} days') <= ?)
+                 OR (COALESCE(reminder_count, 0) = 1 AND date(${TIMER_BASE_EXPR}, '+${secondReminderDay} days') <= ?)
+               )
+               AND date(${TIMER_BASE_EXPR}, ?) >= ?
+             )
+             OR (
+               event_end_date != ''
+               AND COALESCE(reminder_count, 0) = 0
+               AND date(created_at, '+${FIRST_REMINDER_DAYS} days') <= ?
+               AND date(event_end_date, '-${DATED_EVENT_MIN_DAYS_LEFT_FOR_REMINDER} days') >= ?
+             )
+           );`,
+        [
+          todayIso,
+          todayIso,
+          todayIso,
+          `+${noEndDateTtlDays} days`,
+          todayIso,
+          todayIso,
+          todayIso,
+        ],
+      );
+      const list = reminderCandidates.results || [];
+      if (dryRun) {
+        if (list.length > 0) {
+          console.log(`[dry-run] Würde ${list.length} Erinnerungs-Mail(s) senden.`);
+        }
+      } else {
+        let remindedCount = 0;
+        for (const row of list) {
+          if (!row?.id) continue;
+          try {
+            const ok = await notifyReminderForPost(row.id, noEndDateTtlDays, Number(row.days_live || FIRST_REMINDER_DAYS));
+            if (ok) remindedCount += 1;
+          } catch {
+            // Best-Effort
+          }
+        }
+        if (remindedCount > 0) {
+          console.log(`✓ Pinnwand-Erinnerungen (${todayIso}): ${remindedCount} Nachfrage-Mail(s) gesendet.`);
+        }
+      }
+    } catch (err) {
+      console.log(`ℹ Pinnwand-Erinnerungen übersprungen: ${err instanceof Error ? err.message : err}`);
+    }
+  }
 }
 
 main().catch((err) => {

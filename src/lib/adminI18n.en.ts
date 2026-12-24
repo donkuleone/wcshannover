@@ -890,6 +890,8 @@ export const ADMIN_SERVER_EN: Record<string, string> = {
     'Email could not be sent right now.',
   'Pinnwand-Eintrag nicht gefunden.':
     'Board post not found.',
+  'Pinnwand-Eintrag nicht gefunden oder nicht aktiv.':
+    'Board post not found or no longer active.',
   'Dieser Eintrag hat noch keinen Verwaltungs-Link (unbestätigt).':
     'This post does not have a manage link yet (unconfirmed).',
   'Verwaltungs-Link konnte nicht erneut abgeleitet werden.':

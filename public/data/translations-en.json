@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-24T01:07:04.623Z",
-  "count": 738,
+  "generatedAt": "2026-12-24T02:19:11.259Z",
+  "count": 740,
   "translations": {
     "at-social-graz-connydado-20270115": {
       "beschreibung": "Open Friday dance night at Tanzschule Conny & Dado in Graz featuring West Coast Swing alongside Ballroom and Salsa. Instructors are available across multiple rooms to answer questions, welcoming beginners and experienced social dancers alike. The dance school on Körösistraße is located north of the city center and reachable via public transit.",
@@ -1063,6 +1063,10 @@
       "beschreibung": "Compact 4-week specialty course in Lindy Hop / West Coast Swing (Level I) by ADTV Tanzschule Wiesrecker in Burgdorf for beginners with no prior experience. Moving quickly from the basic step to simple connections and solid rhythm – no long-term membership required, bookable flexibly via the website.",
       "preis": "59 € per person (4 sessions from 06.02.–27.02.2027)"
     },
+    "ev-depro-augsburg-choreocamp-sep27": {
+      "beschreibung": "Second European edition of Choreo Camp (Save the Date) at Hep Cat Club in Augsburg over four days in early September. The annual intensive format of Choreo Camp has been announced again for 2027 following its 2026 European debut in Augsburg (which featured Sean & Alyssa McKeever and João Parada & Savana Barreau, among others); the confirmed instructor lineup, pricing, and registration launch for 2027 are pending and will be published at choreocamp.eu.\n\nThe venue is the Hep Cat Club studio at Viktoriastraße 3b directly by Augsburg Central Station (access via the passageway between the Helio Center and the main entrance; Helio parking garage next door). Located within a three- to five-minute walk are Hotel Maison Viktoria right across the street, as well as ibis Augsburg Hauptbahnhof and rugs HOTEL Augsburg City.",
+      "preis": "See organizer website"
+    },
     "ev-depro-augsburg-trainingslager-jan27": {
       "beschreibung": "An eight-hour intensive training weekend for advanced West Coast Swing dancers with WSDC All-Stars Vanessa Bachmann and Thomas Bachmann in Augsburg. Instead of traditional pattern sequences, the focus is on drills, structured practice sessions, clear direct feedback, and mandatory partner rotations; optionally complemented by a three-hour Friday Special on musicality on January 29 and the Saturday party starting at 20:30.\n\nThe training camp will take place in the studio of Hep Cat Club right at Augsburg Central Station (Viktoriastraße 3b, current access via the passageway between Helio Center and the main entrance; Saturday party free for participants, pay-what-you-can from 10 € for guests). Hotel Maison Viktoria is located directly opposite, while ibis Augsburg Hauptbahnhof and rugs HOTEL Augsburg City are only a 3–5 minute walk away.",
       "highlight": "Drill and feedback format without classic pattern classes, plus optional Friday Special and open Saturday party.",
@@ -1167,6 +1171,11 @@
     "ev-depro-muenchen-speck-apr27": {
       "beschreibung": "A one-day Munich “Connecting Europe” workshop special featuring Cologne-based WSDC Advanced/All-Star dancer Jérôme Speck (#16959). At Dance With Us, the schedule includes three sessions – “Cause & Effect”, “The Rock & Go Concept”, and “Tricks, Spins & Rides” – plus a practice lab from €40, focusing on principles of connection and controlled dynamic shifts.\n\nHost Dance With Us uses the facilities of Boogie-Bären München (Gneisenaustraße 16, 80992 Munich-Moosach). Recommended nearby hotels in Moosach/Olympiapark include B&B HOTEL München-Olympiapark, Holiday Inn Express Munich - Olympiapark, and Numa Munich Viktoria; early registration secures a spot and affordable ICE train tickets from Hanover.",
       "preis": "From €40"
+    },
+    "ev-depro-regensburg-danceimperial-nov27": {
+      "beschreibung": "Five-day community dance festival at the KÖWE shopping center in Regensburg featuring a dedicated West Coast Swing track led by international guest instructors. Teaching in the WCS room are French WSDC All-Star Léo Lorenzo (Wed–Fri; influences from Zouk, Bachata, and Contemporary), Daric & Nastia Lion (Thu), and Thomas with WSDC All-Star Vanessa Bachmann; one to one-and-a-half years of prior experience is recommended, and tickets are delivered via QR code in the free DANCEIMPERIAL app.\n\nThe four dance halls feature parquet floors and mirrors and are located directly inside the KÖWE shopping center (A93, exit Regensburg-Königswiesen), which offers restaurants as well as free covered and underground parking. For public transit, RVV bus lines 4 and 10 stop at Dr.-Gessler-Straße and Cranachweg. Accommodation options include Hotel-Restaurant Dechbettener Hof in nearby Dechbetten, as well as ibis Regensburg Zentrum and B&B Hotel Regensburg-City.",
+      "highlight": "Multi-style festival (Ballroom/Latin, WCS, Discofox, Salsa, Tango) featuring over 100 workshops, Let's Dance stars, a continuously open Go4Show dance shoe stand, and a Saturday gala show across four parallel party areas.",
+      "preis": "€399 Full Pass (5 days) · €139 Day Pass · Parties Wed €8 / Thu–Sat €12"
     },
     "ev-depro-spiesen-friendship-oct27": {
       "beschreibung": "A social-dance-focused WCS festival in Saarland featuring Hall of Fame Champion Mario Robau Jr., Mejrem Halidovic, as well as Leo Nguyen & Aline Koch (all WSDC Advanced+). Together with Jérôme & Hannah and Melanie Stocker, the three-day event focuses on practical workshops, human connection, and long social dancing in a relaxed atmosphere.\n\nThe weekend takes place at vevio Hotel & Events near Spiesen-Elversberg—accommodations are available directly at the event hotel (including partner hotel room blocks) or alternatively at the nearby Holiday Inn Express Neunkirchen; free parking is available on-site, train travel is to Neunkirchen (Saar) Hbf, and bus travel to CFK, Spiesen.",
@@ -1585,9 +1594,9 @@
       "preis": "See organizer website"
     },
     "ev-wsdc-budafest-jan27": {
-      "beschreibung": "As one of Europe's most traditional WSDC festivals, BudaFest celebrates its sixteenth edition under the motto Connecting East and West. The program features Focus Workshops early in the week with Jordan Frisbee & Tatiana Mollmann and Thibault & Nicole Ramirez among others, an over 40-hour Social Marathon with Robert Royston, and the Core Event with WSDC competitions, pro shows, Social Strictly Challenge, and breakfast socials.\n\nThe main hotel and hub of the party nights is the Hotel InterContinental Budapest on the banks of the Danube near the Chain Bridge (spa access included), with additional classes held at the nearby Hungarian Academy of Sciences. From Budapest Airport, reach the hotel easily via direct bus 100E or event shuttle.",
-      "highlight": "Social Strictly Challenge on Thursday: Unique mix format specifically pairing dancers of different levels (High-Low, Pro-Am, role reversal) – held at the Hotel InterContinental right on the Danube.",
-      "preis": "See organizer website"
+      "beschreibung": "As one of Europe's most traditional WSDC festivals, BudaFest celebrates its 16th edition under the motto \"Connecting East and West.\" The program is split into Focus Workshops at the beginning of the week with instructors including Jordan Frisbee & Tatiana Mollmann and Thibault & Nicole Ramirez, a 40+ hour Social Marathon hosted by Robert Royston, and the Core Event featuring WSDC competitions, pro shows, the Social Strictly Challenge, and breakfast socials.\n\nThe main hotel and hub of the party nights is the Hotel InterContinental Budapest on the banks of the Danube near the Chain Bridge (spa access included), while additional workshops take place at the nearby Hungarian Academy of Sciences. From Budapest Airport, you can easily reach the hotel via direct bus 100E or the event shuttle.",
+      "highlight": "Thursday Social Strictly Challenge: A unique mix-and-match format intentionally pairing dancers of different levels (High-Low, Pro-Am, role switch)—hosted at the Hotel InterContinental right on the Danube.",
+      "preis": "€210–€230 Workshop Pass · €145–€165 Party Pass · €110–€130 All-Star Pass (all sold out; at the door Wed €10, Thu €20)"
     },
     "ev-wsdc-cologne-calling-jan27": {
       "beschreibung": "WSDC Trial Event in Cologne organized by the experienced team behind the SwingIn Festival, featuring a welcoming pre-party, leveled WCS workshops, Strictly and Jack & Jill competitions, as well as extensive social dancing into the early morning hours.\n\nAs an all-in-one event, workshops, parties, competitions, and lodging all take place under one roof at the event hotel Leonardo Royal Hotel Köln – Am Stadtwald (Dürener Straße 287). Thanks to direct Stadtbahn connections (line 1/7), both downtown Cologne and alternative city hotels in Lindenthal and at Rudolfplatz are reachable within minutes.",
@@ -2118,8 +2127,8 @@
       "preis": "£185 Full Pass (Late Bird until Dec 29, 2026) · £165 Party Pass"
     },
     "ev-wsdc-paris-swing-classic-feb27": {
-      "beschreibung": "International WSDC and NASDE festival in Paris featuring nine pro couples, four parties, and five thematic workshop tracks. Teaching the Performer, Creator, Partner, Technician, and Builder tracks are stars including Thibault & Nicole Ramirez, Jakub Jakoubek & Émeline Rochefeuille, Sean & Alyssa McKeever, KP Rutland & Bryn Anderson, Joshua Schubert & Maïna Vila Cobarsi, and Igor Pitangui & Fernanda Dubiel.\n\nDancing takes place across more than 2,000 m² entirely as an all-in-one hotel event at the 4-star Hotel Le Méridien Paris Arc de Triomphe, about ten minutes from the Champs-Élysées. Thanks to the all-in-one format, rooms, ballrooms, and four late party nights are all under one roof.",
-      "preis": "See organizer website"
+      "beschreibung": "International WSDC and NASDE festival in Paris featuring nine pro couples, four parties, and five thematic workshop tracks. Teaching the Performer, Creator, Partner, Technician, and Builder tracks are stars such as Thibault & Nicole Ramirez, Jakub Jakoubek & Émeline Rochefeuille, Sean & Alyssa McKeever, KP Rutland & Bryn Anderson, Joshua Schubert & Maïna Vila Cobarsi, and Igor Pitangui & Fernanda Dubiel.\n\nDancing takes place across more than 2,000 m² entirely as an all-in-one hotel event at the 4-star Le Méridien Paris Arc de Triomphe, about ten minutes from the Champs-Élysées. Thanks to the all-in-one format, guest rooms, ballrooms, and four late-night parties are conveniently under one roof.",
+      "preis": "€210 Full Pass · €160 Party Pass (sold out)"
     },
     "ev-wsdc-prague-alchemy-feb27": {
       "beschreibung": "Official WSDC Registry Event in Prague featuring leveled workshops (Levels 2–5) and a strong pro lineup in an intimate hotel setting. The teaching staff includes Sean & Alyssa McKeever, Joao Parada & Savana Barreau, Paul Warden & Coleen Man, Philipp & Ekaterina Wolff, and Attila Kobori; the competition schedule includes regular WSDC Jack & Jill divisions (20 € per division, no Strictly or Masters).\n\nAll workshops, parties, and competitions take place under one roof at the 4-star Clarion Congress Hotel Prague (Freyova 945/33, Prague 9-Vysočany). With direct access to the Vysočanská metro station (Line B), the main train station and the historic city center are quickly reachable.",
@@ -2190,8 +2199,8 @@
       "preis": "€159 Early / €169 Regular / €179 Late Full Pass · €119/129/139 Party Pass · All-Star Full €49 / Party free · Champion free"
     },
     "ev-wsdc-swingin-bonn-apr27": {
-      "beschreibung": "An established WSDC Registry Event in the Rhineland featuring a warm, welcoming vibe, well-balanced workshop levels, WSDC competitions, and parties across two dance floors. Dancers especially appreciate the friendly atmosphere and the successful balance of focused learning and extended social dancing.\n\nDancing takes place centrally in the ballrooms of Tanzhaus Bonn (Belderberg 24), complete with a rooftop terrace, right in downtown Bonn with direct public transit connections from the main train station. Numerous established city hotels are within a 5–15 minute walk, including Motel One Bonn-Hauptbahnhof, IntercityHotel Bonn, Hotel Lühndorf, ACHAT Sternhotel, and BrauHotel.",
-      "highlight": "Envelope ritual: At check-in, each dancer receives their own envelope on a communal wall – throughout the weekend, dancers leave small notes of thanks and greetings for one another as personal keepsakes.",
+      "beschreibung": "Established WSDC Registry Event in the Rhineland with a welcoming, community feel, balanced workshop levels, WSDC competitions, and parties across two floors. Dancers particularly appreciate the warm atmosphere and the successful balance of focused learning and late-night social dancing.\n\nDancing takes place east of the Rhine at Tanzhaus Bonn (Gerhardstraße 1, formerly Gartenstraße 102, 53225 Bonn-Beuel), featuring multiple rooms, a lounge, and a rooftop terrace. The venue is located about two kilometers from the city center and main train station, is accessible via public transit, and offers free on-site parking according to the venue (some spaces right outside have time limits). Shopping options including Aldi, DM, and a bakery are located on the same block.",
+      "highlight": "Envelope ritual: At check-in, everyone receives their own envelope posted on a shared wall—throughout the weekend, dancers slip small thank-you notes and messages to each other as personal keepsakes.",
       "preis": "See organizer website"
     },
     "ev-wsdc-swinglab-berlin-jul27": {
@@ -2240,9 +2249,9 @@
       "preis": "See organizer website"
     },
     "ev-wsdc-west-in-lyon-mar27": {
-      "beschreibung": "Official WSDC festival in the Lyon area featuring workshops, WSDC competitions, and an accessible pricing model in the suburb of Dardilly. Event passes start at €120 in advance (€160 at the door), complemented by a Level 1 special pass for €60. Tickets can be transferred until March 15, 2027, for a €10 fee.\n\nDancing takes place at Complexe Moulin Carron (42 chemin de Parsonge, Dardilly) close to discounted partner hotels (Brit Hotel, West Lodge, B&B, Ibis Lyon Nord). Access is available via event shuttle from Gare Part-Dieu or from St Exupéry Airport via Rhône Express and bus C6/89 to Techlid le Paisy.",
-      "highlight": "Offers a free beginner taster (\"Initiation Gratuite\") as well as a dedicated Competition Strategy Intensive.",
-      "preis": "See organizer website"
+      "beschreibung": "Official WSDC festival in the Lyon area featuring workshops, WSDC competitions, and an accessible pricing model in suburban Dardilly. The Event Pass starts at €120 in advance (€160 at the door), alongside a Level 1 Special Pass for €60. If you are unable to attend, passes can be transferred until March 15, 2027, for a €10 fee.\n\nDancing takes place at Complexe Moulin Carron (42 chemin de Parsonge, Dardilly) in close proximity to discounted partner hotels (Brit Hotel, West Lodge, B&B, Ibis Lyon Nord). Transit is available via event shuttle from Gare Part-Dieu or from Lyon-Saint Exupéry Airport via Rhône Express and bus C6/89 to Techlid le Paisy.",
+      "highlight": "Offers a free \"Initiation Gratuite\" for beginners as well as a dedicated Competition Strategy Intensive.",
+      "preis": "€170 Full Pass / €130 Event Pass (until Dec 31, 2026) · from Jan 1, 2027: €180 / €140 · Single workshops €20 at the door"
     },
     "ev-wsdc-westie-gala-stockholm-dec26": {
       "beschreibung": "The Stockholm WSDC New Year's festival combines four party nights with competition flair and Nordic hospitality. The kickoff on Thursday evening features a Variety Gala Dinner with surprise shows and the big New Year's Eve party in the ballroom, followed by seven WSDC competitions, pro shows, and the costume-friendly Soiree Strictly.\n\nEverything takes place under one roof at the Scandic Infra City in Upplands Väsby north of Stockholm. Well known to the international Westie community, the hotel offers its own ballroom, fitness and pool area, a fixed-rate room block using booking code BSWG311226, and quick access to Arlanda Airport.",

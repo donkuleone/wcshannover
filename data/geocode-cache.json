@@ -65,6 +65,12 @@
     "query": "Boston Marriott Newton, Auburndale, Massachusetts, Auburndale (US)",
     "updatedAt": "2026-12-17"
   },
+  "augsburg|hep cat club, viktoriastraße 3b, 86150 augsburg": {
+    "lat": 48.366447,
+    "lng": 10.885561,
+    "query": "Viktoriastraße 3b, 86150 Augsburg (DE)",
+    "updatedAt": "2026-12-24"
+  },
   "baar|tanzschule dancepoint, mühlegasse 18, 6340 baar": {
     "lat": 47.199282,
     "lng": 8.526406,
@@ -226,6 +232,12 @@
     "lng": 7.130781,
     "query": "Gerhardstraße 1, 53225 Bonn",
     "updatedAt": "2026-12-18"
+  },
+  "bonn|tanzhaus bonn, gerhardstraße 1, 53225 bonn-beuel": {
+    "lat": 50.748265,
+    "lng": 7.12866,
+    "query": "Gerhardstraße 1, 53225 Bonn-Beuel (DE)",
+    "updatedAt": "2026-12-24"
   },
   "bonn|tanzschule bonn tanzt (belderberg 24 / kaiserstr. 63) & eventmanufaktur, 53113 bonn": {
     "lat": 50.719821,
@@ -1534,6 +1546,12 @@
     "lng": -78.620336,
     "query": "Hilton Raleigh North Hills, Raleigh, North Carolina, Raleigh (US)",
     "updatedAt": "2026-12-17"
+  },
+  "regensburg|danceimperial gmbh, dr.-gessler-straße 41, 93051 regensburg": {
+    "lat": 49.006497,
+    "lng": 12.062607,
+    "query": "Dr.-Gessler-Straße 41, 93051 Regensburg (DE)",
+    "updatedAt": "2026-12-24"
   },
   "regensburg|tanzschule danceimperial (saal 4), dr.-gessler-straße 41, 93051 regensburg": {
     "lat": 49.006497,

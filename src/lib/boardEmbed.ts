@@ -16,6 +16,7 @@ import {
   BOARD_ROLE_OPTIONS,
   BOARD_TICKET_KIND_OPTIONS,
   WSDC_LEVELS,
+  extractDefaultBoardPrice,
 } from './board.ts';
 import { DICE_ICON_SVG, PIN_ICON_CSS, PIN_ICON_SVG } from './brandIcons.ts';
 import type { Locale } from './i18n.ts';
@@ -480,6 +481,7 @@ export function renderBoardSectionHtml(params: {
   eventTitle: string;
   eventSlugPath: string;
   eventEndDate: string;
+  eventPrice?: string;
   isUrgentStatus: boolean;
   locale: Locale;
   sugarPushBridgeUrl: string;
@@ -496,6 +498,7 @@ export function renderBoardSectionHtml(params: {
   }
 
   const isEn = params.locale === 'en';
+  const defaultPrice = extractDefaultBoardPrice(params.eventPrice);
   const nudgeText = params.isUrgentStatus
     ? isEn
       ? 'Sold out? Post on the board'
@@ -511,6 +514,8 @@ export function renderBoardSectionHtml(params: {
   data-board-event-title="${esc(params.eventTitle)}"
   data-board-event-path="${esc(params.eventSlugPath)}"
   data-board-event-end="${esc(params.eventEndDate)}"
+  data-board-event-price-amount="${esc(defaultPrice?.amount || '')}"
+  data-board-event-price-currency="${esc(defaultPrice?.currency || 'EUR')}"
   data-board-urgent="${params.isUrgentStatus ? '1' : '0'}"
   data-board-locale="${params.locale}">
   <div id="board-hash-banner" hidden></div>
@@ -755,6 +760,8 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
     var eventTitle = root.getAttribute('data-board-event-title') || '';
     var eventPath = root.getAttribute('data-board-event-path') || '/';
     var eventEnd = root.getAttribute('data-board-event-end') || '';
+    var defaultPriceAmount = root.getAttribute('data-board-event-price-amount') || '';
+    var defaultPriceCurrency = root.getAttribute('data-board-event-price-currency') || 'EUR';
     var isUrgent = root.getAttribute('data-board-urgent') === '1';
     var locale = root.getAttribute('data-board-locale') || 'en';
     var bodyEl = document.getElementById('board-body');
@@ -856,6 +863,12 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         var ni = document.getElementById('bf-name');
         if (ni && !String(ni.value || '').trim()) {
           ni.value = rollBoardAlias('');
+        }
+        var pi = document.getElementById('bf-price');
+        var ci = document.getElementById('bf-currency');
+        if (defaultPriceAmount && pi && !String(pi.value || '').trim()) {
+          pi.value = defaultPriceAmount;
+          if (ci) ci.value = defaultPriceCurrency || 'EUR';
         }
         compModal.hidden = false;
       }

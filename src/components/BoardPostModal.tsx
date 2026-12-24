@@ -6,6 +6,7 @@ import {
   BOARD_ROLE_OPTIONS,
   BOARD_TICKET_KIND_OPTIONS,
   WSDC_LEVELS,
+  extractDefaultBoardPrice,
   generateBoardAlias,
   validateBoardDisplayName,
   type BoardCurrency,
@@ -54,6 +55,7 @@ export function BoardPostModal({
   const [role, setRole] = useState<BoardRole>('leader');
   const [level, setLevel] = useState('');
   const [price, setPrice] = useState('');
+  const [priceAutoFilled, setPriceAutoFilled] = useState(false);
   const [currency, setCurrency] = useState<BoardCurrency>('EUR');
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
@@ -67,12 +69,30 @@ export function BoardPostModal({
     setEventId(initialEventId);
     setBoardType(initialBoardType);
     setDirection(initialBoardType === 'pairup' ? 'seek' : 'offer');
+    setPrice('');
+    setPriceAutoFilled(false);
     setCurrency('EUR');
     setDisplayName((prev) => prev.trim() || generateBoardAlias());
     setError('');
     setDoneEvent(null);
     setHp('');
   }, [open, initialEventId, initialBoardType]);
+
+  useEffect(() => {
+    if (!open || !eventId) return;
+    const ev = events.find((item) => item.id === eventId);
+    if (!ev) return;
+    const suggested = extractDefaultBoardPrice(ev.preis);
+    if (suggested && (!price.trim() || priceAutoFilled)) {
+      setPrice(suggested.amount);
+      setCurrency(suggested.currency);
+      setPriceAutoFilled(true);
+    } else if (!suggested && priceAutoFilled) {
+      setPrice('');
+      setCurrency('EUR');
+      setPriceAutoFilled(false);
+    }
+  }, [open, eventId, events]);
 
   useEffect(() => {
     if (!open) return;
@@ -95,8 +115,10 @@ export function BoardPostModal({
 
   const resetForAnother = () => {
     setLevel('');
-    setPrice('');
-    setCurrency('EUR');
+    const suggested = selectedEvent ? extractDefaultBoardPrice(selectedEvent.preis) : null;
+    setPrice(suggested?.amount || '');
+    setCurrency(suggested?.currency || 'EUR');
+    setPriceAutoFilled(Boolean(suggested));
     setDisplayName(generateBoardAlias(displayName));
     setError('');
     setDoneEvent(null);
@@ -418,7 +440,10 @@ export function BoardPostModal({
                       step="1"
                       inputMode="numeric"
                       value={price}
-                      onInput={(e) => setPrice((e.currentTarget as HTMLInputElement).value)}
+                      onInput={(e) => {
+                        setPrice((e.currentTarget as HTMLInputElement).value);
+                        setPriceAutoFilled(false);
+                      }}
                       placeholder={isDe ? 'z. B. 145 oder 0' : 'e.g. 145 or 0'}
                       class={INPUT_CLASS}
                     />
@@ -430,7 +455,10 @@ export function BoardPostModal({
                     <select
                       id="board-modal-currency"
                       value={currency}
-                      onChange={(e) => setCurrency((e.currentTarget as HTMLSelectElement).value as BoardCurrency)}
+                      onChange={(e) => {
+                        setCurrency((e.currentTarget as HTMLSelectElement).value as BoardCurrency);
+                        setPriceAutoFilled(false);
+                      }}
                       class={INPUT_CLASS}
                     >
                       {BOARD_CURRENCY_OPTIONS.map((c) => (

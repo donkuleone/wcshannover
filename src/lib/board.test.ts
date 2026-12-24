@@ -11,6 +11,7 @@ import {
   buildBoardMessageEmail,
   buildBoardReminderEmail,
   deriveBoardManageToken,
+  extractDefaultBoardPrice,
   formatBoardCountChipText,
   formatBoardPostAge,
   formatBoardPostSummary,
@@ -452,5 +453,45 @@ describe('board helpers', () => {
         'de',
       ),
     ).toBe('Playful Spark sucht eine:n Partner:in (Follower) (Level: Novice).');
+  });
+
+  it('extracts sensible integer default ticket prices from event price strings', () => {
+    expect(extractDefaultBoardPrice('7 € (Mitglieder 5 €)')).toEqual({
+      amount: '7',
+      currency: 'EUR',
+    });
+    expect(extractDefaultBoardPrice('Kostenlos')).toEqual({
+      amount: '0',
+      currency: 'EUR',
+    });
+    expect(extractDefaultBoardPrice('3.990 Ft')).toEqual({
+      amount: '3990',
+      currency: 'HUF',
+    });
+    expect(
+      extractDefaultBoardPrice('185 £ Full Pass (Late Bird bis 29.12.2026) · 165 £ Party Pass'),
+    ).toEqual({
+      amount: '185',
+      currency: 'GBP',
+    });
+    expect(extractDefaultBoardPrice('CHF 10')).toEqual({
+      amount: '10',
+      currency: 'CHF',
+    });
+    expect(extractDefaultBoardPrice('200 SEK (Drop-in)')).toEqual({
+      amount: '200',
+      currency: 'SEK',
+    });
+    expect(extractDefaultBoardPrice('25 zł (1 Std.)')).toEqual({
+      amount: '25',
+      currency: 'PLN',
+    });
+    expect(extractDefaultBoardPrice('8,50€')).toEqual({
+      amount: '9',
+      currency: 'EUR',
+    });
+    expect(extractDefaultBoardPrice('Siehe Veranstalterseite')).toBeNull();
+    expect(extractDefaultBoardPrice('Spende (Mitglieder frei)')).toBeNull();
+    expect(extractDefaultBoardPrice('')).toBeNull();
   });
 });

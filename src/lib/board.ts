@@ -411,6 +411,73 @@ export function parseStoredBoardPrice(price: string): { amount: string; currency
   return { amount, currency };
 }
 
+/**
+ * Extrahiert einen sinnvollen Ganzzahl-Vorschlagspreis + Währung aus dem Event-Feld `preis`
+ * (z. B. „185 £ Full Pass …“, „3.990 Ft“, „7 € (Mitglieder 5 €)“, „Kostenlos“, „8,50€“ → „9“ EUR).
+ * Liefert `null` bei unbestimmten Angaben („Siehe Veranstalterseite“, „Spende“, leer).
+ */
+export function extractDefaultBoardPrice(
+  rawPreis: unknown,
+): { amount: string; currency: BoardCurrency } | null {
+  const raw = String(rawPreis ?? '').trim();
+  if (!raw) return null;
+
+  // Datumsteile (z. B. „29.12.2026“ oder „ab 21.12.“) entfernen, damit keine Tage als Preis erkannt werden.
+  const withoutDates = raw.replace(/\b\d{1,2}\.\d{1,2}\.(?:\d{2,4})?\b/g, ' ');
+
+  if (/^(kostenlos|gratis|free|eintritt\s+frei)\b/i.test(withoutDates)) {
+    return { amount: '0', currency: 'EUR' };
+  }
+
+  // Wenn gar keine Ziffer vorhanden ist (z. B. „Siehe Veranstalterseite“, „Spende“): leer lassen.
+  if (!/\d/.test(withoutDates)) return null;
+
+  // Währung erkennen (Standard EUR, falls nur € oder keine eindeutige Währung gefunden).
+  let currency: BoardCurrency = 'EUR';
+  const upper = withoutDates.toUpperCase();
+  if (withoutDates.includes('£') || /\bGBP\b/.test(upper)) {
+    currency = 'GBP';
+  } else if (withoutDates.includes('$') || /\bUSD\b/.test(upper)) {
+    currency = 'USD';
+  } else if (/\bCHF\b/.test(upper) || /\bFR\./.test(upper)) {
+    currency = 'CHF';
+  } else if (/\bSEK\b/.test(upper)) {
+    currency = 'SEK';
+  } else if (/\bNOK\b/.test(upper)) {
+    currency = 'NOK';
+  } else if (/\bDKK\b/.test(upper)) {
+    currency = 'DKK';
+  } else if (/\bCZK\b/.test(upper) || /KČ/.test(upper)) {
+    currency = 'CZK';
+  } else if (/\bHUF\b/.test(upper) || /\bFT\b/.test(upper)) {
+    currency = 'HUF';
+  } else if (/\bPLN\b/.test(upper) || /ZŁ/.test(upper)) {
+    currency = 'PLN';
+  } else if (!withoutDates.includes('€') && !/\bEUR\b/.test(upper)) {
+    return null;
+  }
+
+  // Erste sinnvolle Preis-Zahl extrahieren:
+  // - Tausenderpunkt (z. B. 3.990 / 10.000)
+  // - Dezimalzahl (z. B. 8,50 → gerundet auf ganze Zahl 9)
+  // - Ganze Zahl (z. B. 145)
+  const numMatch = withoutDates.match(/(?:^|[^\d])(\d{1,3}(?:\.\d{3})+|\d+(?:[.,]\d{1,2})?)(?=[^\d]|$)/);
+  if (!numMatch) return null;
+
+  const token = numMatch[1];
+  let numericValue: number;
+  if (/^\d{1,3}(?:\.\d{3})+$/.test(token)) {
+    numericValue = Number.parseInt(token.replace(/\./g, ''), 10);
+  } else {
+    numericValue = Math.round(Number(token.replace(',', '.')));
+  }
+
+  if (!Number.isFinite(numericValue) || numericValue < 0 || numericValue > 99999) {
+    return null;
+  }
+  return { amount: String(numericValue), currency };
+}
+
 export interface BoardPostEditInput {
   boardType: BoardType;
   direction: BoardDirection;

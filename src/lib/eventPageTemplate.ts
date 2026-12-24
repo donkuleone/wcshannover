@@ -1526,6 +1526,7 @@ export function renderStaticEventDetailHtml(
           eventTitle: ev.titel,
           eventSlugPath: selfPath,
           eventEndDate: ev.endDatum || ev.datum || '',
+          eventPrice: ev.preis || '',
           isUrgentStatus,
           locale,
           sugarPushBridgeUrl,

@@ -35,6 +35,7 @@ interface AdminBoardEventStat {
   ticket_seek: number;
   pairup_offer: number;
   pairup_seek: number;
+  total_done: number;
   total_posts: number;
   total_reports: number;
 }
@@ -432,6 +433,7 @@ export function AdminBoard({ fetchJson, onFeedback }: AdminBoardProps) {
                   <th class="py-1.5 px-2 text-right font-semibold">{ta('Ticket-Ges.')}</th>
                   <th class="py-1.5 px-2 text-right font-semibold">{ta('Partner-Ang.')}</th>
                   <th class="py-1.5 px-2 text-right font-semibold">{ta('Partner-Ges.')}</th>
+                  <th class="py-1.5 px-2 text-right font-semibold">{ta('Erfolgreich')}</th>
                   <th class="py-1.5 px-2 text-right font-semibold">{ta('Meldungen')}</th>
                   <th class="py-1.5 pl-2 text-right font-semibold">{ta('Gesamt')}</th>
                 </tr>
@@ -449,6 +451,7 @@ export function AdminBoard({ fetchJson, onFeedback }: AdminBoardProps) {
                     <td class="py-1.5 px-2 text-right tabular-nums">{stat.ticket_seek}</td>
                     <td class="py-1.5 px-2 text-right tabular-nums">{stat.pairup_offer}</td>
                     <td class="py-1.5 px-2 text-right tabular-nums">{stat.pairup_seek}</td>
+                    <td class="py-1.5 px-2 text-right tabular-nums text-emerald-700 dark:text-emerald-300 font-semibold">{stat.total_done ?? 0}</td>
                     <td class="py-1.5 px-2 text-right tabular-nums">{stat.total_reports}</td>
                     <td class="py-1.5 pl-2 text-right tabular-nums font-bold">{stat.total_posts}</td>
                   </tr>

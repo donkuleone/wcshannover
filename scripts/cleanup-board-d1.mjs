@@ -131,6 +131,7 @@ async function main() {
     board_type TEXT NOT NULL,
     direction TEXT NOT NULL,
     post_count INTEGER NOT NULL DEFAULT 0,
+    done_count INTEGER NOT NULL DEFAULT 0,
     report_count INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (event_id, board_type, direction)
   );`);
@@ -158,6 +159,7 @@ async function main() {
             board_type,
             direction,
             COUNT(*) AS post_count,
+            SUM(CASE WHEN status = 'done' THEN 1 ELSE 0 END) AS done_count,
             SUM(report_count) AS report_count
      FROM board_posts
      WHERE ${CLEANUP_WHERE}
@@ -189,13 +191,21 @@ async function main() {
     for (const eb of eventBuckets) {
       if (!eb.event_id) continue;
       await query(
-        `INSERT INTO board_stats_event (event_id, board_type, direction, post_count, report_count)
-         VALUES (?, ?, ?, ?, ?)
+        `INSERT INTO board_stats_event (event_id, board_type, direction, post_count, done_count, report_count)
+         VALUES (?, ?, ?, ?, ?, ?)
          ON CONFLICT(event_id, board_type, direction)
          DO UPDATE SET
            post_count = post_count + excluded.post_count,
+           done_count = done_count + excluded.done_count,
            report_count = report_count + excluded.report_count;`,
-        [eb.event_id, eb.board_type, eb.direction, Number(eb.post_count || 0), Number(eb.report_count || 0)],
+        [
+          eb.event_id,
+          eb.board_type,
+          eb.direction,
+          Number(eb.post_count || 0),
+          Number(eb.done_count || 0),
+          Number(eb.report_count || 0),
+        ],
       );
     }
 

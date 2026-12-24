@@ -228,6 +228,7 @@ export const ENSURE_BOARD_STATS_EVENT_TABLE_SQL = `CREATE TABLE IF NOT EXISTS bo
   board_type TEXT NOT NULL,
   direction TEXT NOT NULL,
   post_count INTEGER NOT NULL DEFAULT 0,
+  done_count INTEGER NOT NULL DEFAULT 0,
   report_count INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (event_id, board_type, direction)
 );`;
@@ -740,6 +741,7 @@ export function buildBoardActionUrl(
 export interface BoardManageLinks {
   manageUrl: string;
   editUrl: string;
+  doneUrl: string;
   keepUrl: string;
   deleteUrl: string;
 }
@@ -753,6 +755,7 @@ export function buildBoardManageLinks(
   return {
     manageUrl: editUrl,
     editUrl,
+    doneUrl: buildBoardActionUrl(baseUrl, eventSlugPath, 'manage', manageToken, 'done'),
     keepUrl: buildBoardActionUrl(baseUrl, eventSlugPath, 'manage', manageToken, 'keep'),
     deleteUrl: buildBoardActionUrl(baseUrl, eventSlugPath, 'manage', manageToken, 'delete'),
   };
@@ -856,7 +859,8 @@ export function buildBoardManageEmail(params: {
   if (locale === 'de') {
     const actions = manageLinks
       ? [
-          { label: 'Eintrag bearbeiten', url: manageLinks.editUrl || manageUrl, variant: 'primary' as const },
+          { label: 'Als vergeben / erledigt markieren', url: manageLinks.doneUrl, variant: 'primary' as const },
+          { label: 'Eintrag bearbeiten', url: manageLinks.editUrl || manageUrl, variant: 'secondary' as const },
           { label: 'Endgültig löschen', url: manageLinks.deleteUrl, variant: 'danger' as const },
         ]
       : [{ label: 'Eintrag bearbeiten', url: manageUrl, variant: 'primary' as const }];
@@ -869,7 +873,8 @@ export function buildBoardManageEmail(params: {
         '',
         ...(manageLinks
           ? [
-              'Speichere dir diese persönlichen Links, um deinen Eintrag jederzeit zu bearbeiten oder endgültig zu löschen:',
+              'Speichere dir diese persönlichen Links, um deinen Eintrag jederzeit zu verwalten:',
+              `• Als vergeben / erledigt markieren: ${manageLinks.doneUrl}`,
               `• Eintrag bearbeiten: ${manageLinks.editUrl || manageUrl}`,
               `• Endgültig löschen: ${manageLinks.deleteUrl}`,
             ]
@@ -892,7 +897,7 @@ export function buildBoardManageEmail(params: {
             `dein Eintrag (${badgeLabel}) für „${eventTitle}“ ist jetzt auf sugarpush.dance sichtbar.`,
           ),
           renderMailButtonGroup(
-            'Speichere dir diese Mail, um deinen Eintrag jederzeit zu bearbeiten oder endgültig zu löschen:',
+            'Speichere dir diese Mail, um deinen Eintrag jederzeit zu verwalten:',
             actions,
             '#4f46e5',
           ),
@@ -907,7 +912,8 @@ export function buildBoardManageEmail(params: {
   }
   const actionsEn = manageLinks
     ? [
-        { label: 'Edit post', url: manageLinks.editUrl || manageUrl, variant: 'primary' as const },
+        { label: 'Mark as taken / done', url: manageLinks.doneUrl, variant: 'primary' as const },
+        { label: 'Edit post', url: manageLinks.editUrl || manageUrl, variant: 'secondary' as const },
         { label: 'Delete permanently', url: manageLinks.deleteUrl, variant: 'danger' as const },
       ]
     : [{ label: 'Edit post', url: manageUrl, variant: 'primary' as const }];
@@ -920,7 +926,8 @@ export function buildBoardManageEmail(params: {
       '',
       ...(manageLinks
         ? [
-            'Keep these personal links to edit or permanently delete your post anytime:',
+            'Keep these personal links to manage your post anytime:',
+            `• Mark as taken / done: ${manageLinks.doneUrl}`,
             `• Edit post: ${manageLinks.editUrl || manageUrl}`,
             `• Delete permanently: ${manageLinks.deleteUrl}`,
           ]
@@ -943,7 +950,7 @@ export function buildBoardManageEmail(params: {
           `your post (${badgeLabel}) for "${eventTitle}" is now live on sugarpush.dance.`,
         ),
         renderMailButtonGroup(
-          'Keep this email to edit or permanently delete your post anytime:',
+          'Keep this email to manage your post anytime:',
           actionsEn,
           '#4f46e5',
         ),
@@ -994,11 +1001,12 @@ export function buildBoardMessageEmail(params: {
         ...(manageLinks
           ? [
               'Deinen Eintrag direkt verwalten:',
+              `• Als vergeben / erledigt markieren: ${manageLinks.doneUrl}`,
               `• Eintrag bearbeiten: ${manageLinks.editUrl || manageLinks.manageUrl}`,
               `• Endgültig löschen: ${manageLinks.deleteUrl}`,
             ]
           : [
-              'Schon vergeben oder genug Anfragen? Suche in deinem Postfach nach „Dein Pinnwand-Eintrag ist live“, um den Eintrag zu löschen.',
+              'Schon vergeben oder genug Anfragen? Suche in deinem Postfach nach „Dein Pinnwand-Eintrag ist live“, um den Eintrag zu schließen.',
             ]),
         ...(isTicket
           ? [
@@ -1025,7 +1033,8 @@ export function buildBoardMessageEmail(params: {
                 renderMailButtonGroup(
                   'Deinen Eintrag direkt verwalten:',
                   [
-                    { label: 'Eintrag bearbeiten', url: manageLinks.editUrl || manageLinks.manageUrl, variant: 'primary' },
+                    { label: 'Als vergeben / erledigt markieren', url: manageLinks.doneUrl, variant: 'primary' },
+                    { label: 'Eintrag bearbeiten', url: manageLinks.editUrl || manageLinks.manageUrl, variant: 'secondary' },
                     { label: 'Endgültig löschen', url: manageLinks.deleteUrl, variant: 'danger' },
                   ],
                   '#4f46e5',
@@ -1033,7 +1042,7 @@ export function buildBoardMessageEmail(params: {
               ]
             : [
                 renderMailParagraph(
-                  'Schon vergeben oder genug Anfragen? Suche in deinem Postfach nach „Dein Pinnwand-Eintrag ist live“, um den Eintrag zu löschen.',
+                  'Schon vergeben oder genug Anfragen? Suche in deinem Postfach nach „Dein Pinnwand-Eintrag ist live“, um den Eintrag zu schließen.',
                   true,
                 ),
               ]),
@@ -1064,11 +1073,12 @@ export function buildBoardMessageEmail(params: {
       ...(manageLinks
         ? [
             'Manage your post directly:',
+            `• Mark as taken / done: ${manageLinks.doneUrl}`,
             `• Edit post: ${manageLinks.editUrl || manageLinks.manageUrl}`,
             `• Delete permanently: ${manageLinks.deleteUrl}`,
           ]
         : [
-            'Already taken or enough inquiries? Search your inbox for "Your board post is live" to delete your post.',
+            'Already taken or enough inquiries? Search your inbox for "Your board post is live" to close your post.',
           ]),
       ...(isTicket
         ? [
@@ -1095,7 +1105,8 @@ export function buildBoardMessageEmail(params: {
               renderMailButtonGroup(
                 'Manage your post directly:',
                 [
-                  { label: 'Edit post', url: manageLinks.editUrl || manageLinks.manageUrl, variant: 'primary' },
+                  { label: 'Mark as taken / done', url: manageLinks.doneUrl, variant: 'primary' },
+                  { label: 'Edit post', url: manageLinks.editUrl || manageLinks.manageUrl, variant: 'secondary' },
                   { label: 'Delete permanently', url: manageLinks.deleteUrl, variant: 'danger' },
                 ],
                 '#4f46e5',
@@ -1103,7 +1114,7 @@ export function buildBoardMessageEmail(params: {
             ]
           : [
               renderMailParagraph(
-                'Already taken or enough inquiries? Search your inbox for "Your board post is live" to delete your post.',
+                'Already taken or enough inquiries? Search your inbox for "Your board post is live" to close your post.',
                 true,
               ),
             ]),
@@ -1275,6 +1286,7 @@ export function buildBoardReminderEmail(params: {
         'Manchmal klappt es ja schneller als gedacht – deshalb die kurze Frage: Soll dein Eintrag noch auf der Pinnwand bleiben?',
         '',
         `• Ja, noch aktuell: ${manageLinks.keepUrl}`,
+        `• Als vergeben / erledigt markieren: ${manageLinks.doneUrl}`,
         `• Bearbeiten: ${manageLinks.editUrl}`,
         `• Endgültig löschen: ${manageLinks.deleteUrl}`,
         '',
@@ -1298,6 +1310,7 @@ export function buildBoardReminderEmail(params: {
             'Wähle kurz aus:',
             [
               { label: 'Ja, noch aktuell', url: manageLinks.keepUrl, variant: 'primary' },
+              { label: 'Als vergeben / erledigt markieren', url: manageLinks.doneUrl, variant: 'secondary' },
               { label: 'Bearbeiten', url: manageLinks.editUrl, variant: 'secondary' },
               { label: 'Endgültig löschen', url: manageLinks.deleteUrl, variant: 'danger' },
             ],
@@ -1324,6 +1337,7 @@ export function buildBoardReminderEmail(params: {
       'Sometimes things work out faster than expected – so just a quick check: should your post stay on the board?',
       '',
       `• Yes, still active: ${manageLinks.keepUrl}`,
+      `• Mark as taken / done: ${manageLinks.doneUrl}`,
       `• Edit post: ${manageLinks.editUrl}`,
       `• Delete permanently: ${manageLinks.deleteUrl}`,
       '',
@@ -1347,6 +1361,7 @@ export function buildBoardReminderEmail(params: {
           'Pick an option:',
           [
             { label: 'Yes, still active', url: manageLinks.keepUrl, variant: 'primary' },
+            { label: 'Mark as taken / done', url: manageLinks.doneUrl, variant: 'secondary' },
             { label: 'Edit post', url: manageLinks.editUrl, variant: 'secondary' },
             { label: 'Delete permanently', url: manageLinks.deleteUrl, variant: 'danger' },
           ],

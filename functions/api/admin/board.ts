@@ -145,6 +145,7 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
         ticket_seek: number;
         pairup_offer: number;
         pairup_seek: number;
+        total_done: number;
         total_posts: number;
         total_reports: number;
       }
@@ -157,6 +158,7 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
                   s.board_type,
                   s.direction,
                   s.post_count,
+                  s.done_count,
                   s.report_count,
                   e.titel AS event_title
            FROM board_stats_event s
@@ -167,6 +169,7 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
           board_type: string;
           direction: string;
           post_count: number;
+          done_count?: number;
           report_count: number;
           event_title?: string | null;
         }>();
@@ -181,17 +184,20 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
             ticket_seek: 0,
             pairup_offer: 0,
             pairup_seek: 0,
+            total_done: 0,
             total_posts: 0,
             total_reports: 0,
           };
           eventStatsMap.set(row.event_id, agg);
         }
         const postCount = Number(row.post_count || 0);
+        const doneCount = Number(row.done_count || 0);
         const reportCount = Number(row.report_count || 0);
         if (row.board_type === 'ticket' && row.direction === 'offer') agg.ticket_offer += postCount;
         else if (row.board_type === 'ticket' && row.direction === 'seek') agg.ticket_seek += postCount;
         else if (row.board_type === 'pairup' && row.direction === 'offer') agg.pairup_offer += postCount;
         else if (row.board_type === 'pairup' && row.direction === 'seek') agg.pairup_seek += postCount;
+        agg.total_done += doneCount;
         agg.total_posts += postCount;
         agg.total_reports += reportCount;
       }

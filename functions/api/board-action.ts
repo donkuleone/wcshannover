@@ -297,7 +297,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
       return jsonResponse({ ok: true, kept: true }, 200, corsHeaders, 'no-store');
     }
 
-    if (action === 'delete') {
+    if (action === 'delete' || action === 'done') {
       const token = String(body.token || '').trim();
       if (!isValidBoardToken(token)) {
         return jsonResponse({ ok: false, error: 'Invalid management token.' }, 400, corsHeaders, 'no-store');
@@ -326,6 +326,9 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         ? String(existing.month)
         : new Date().toISOString().slice(0, 7);
       const reportCount = Number(existing.report_count || 0);
+      const isDone = action === 'done';
+      const outcome = isDone ? 'done' : 'deleted';
+      const doneInc = isDone ? 1 : 0;
 
       await db.prepare(ENSURE_BOARD_STATS_MONTHLY_TABLE_SQL).run();
       await db.prepare(ENSURE_BOARD_STATS_EVENT_TABLE_SQL).run();
@@ -333,24 +336,25 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
       const monthlyStmt = db
         .prepare(
           `INSERT INTO board_stats_monthly (month, board_type, direction, outcome, post_count, report_count)
-           VALUES (?, ?, ?, 'deleted', 1, ?)
+           VALUES (?, ?, ?, ?, 1, ?)
            ON CONFLICT(month, board_type, direction, outcome)
            DO UPDATE SET
              post_count = post_count + 1,
              report_count = report_count + excluded.report_count;`,
         )
-        .bind(month, existing.board_type, existing.direction, reportCount);
+        .bind(month, existing.board_type, existing.direction, outcome, reportCount);
 
       const eventStmt = db
         .prepare(
-          `INSERT INTO board_stats_event (event_id, board_type, direction, post_count, report_count)
-           VALUES (?, ?, ?, 1, ?)
+          `INSERT INTO board_stats_event (event_id, board_type, direction, post_count, done_count, report_count)
+           VALUES (?, ?, ?, 1, ?, ?)
            ON CONFLICT(event_id, board_type, direction)
            DO UPDATE SET
              post_count = post_count + 1,
+             done_count = done_count + excluded.done_count,
              report_count = report_count + excluded.report_count;`,
         )
-        .bind(existing.event_id, existing.board_type, existing.direction, reportCount);
+        .bind(existing.event_id, existing.board_type, existing.direction, doneInc, reportCount);
 
       const deleteStmt = db
         .prepare('DELETE FROM board_posts WHERE id = ? AND manage_token_hash = ?;')
@@ -364,10 +368,10 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         await deleteStmt.run();
       }
 
-      return jsonResponse({ ok: true, deleted: true }, 200, corsHeaders, 'no-store');
+      return jsonResponse({ ok: true, deleted: true, outcome }, 200, corsHeaders, 'no-store');
     }
 
-    if (action === 'done' || action === 'remove' || action === 'pause' || action === 'resume') {
+    if (action === 'remove' || action === 'pause' || action === 'resume') {
       const token = String(body.token || '').trim();
       if (!isValidBoardToken(token)) {
         return jsonResponse({ ok: false, error: 'Invalid management token.' }, 400, corsHeaders, 'no-store');

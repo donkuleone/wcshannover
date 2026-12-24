@@ -1189,6 +1189,58 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
           });
         };
 
+        var clearManageBanner = function () {
+          var bn = document.getElementById('board-status-banner');
+          if (bn) { bn.hidden = true; bn.innerHTML = ''; }
+          if (history.replaceState) history.replaceState(null, '', window.location.pathname + '#board');
+        };
+
+        var renderDoneConfirm = function () {
+          setBanner(
+            '<strong>' + (isEn ? 'Mark as taken / done' : 'Als vergeben / erledigt markieren') + '</strong>' +
+            '<p class="board-muted">' + (isEn
+              ? 'Great news! Confirm below to close your post as successful. We will count it anonymously and permanently delete your post and email address.'
+              : 'Super! Bestätige unten, um deinen Eintrag als erfolgreich zu schließen. Wir zählen ihn anonym und löschen deinen Eintrag samt E-Mail-Adresse endgültig.') + '</p>' +
+            '<div class="board-manage-actions">' +
+            '<button type="button" class="btn btn-primary" id="bm-confirm-done">' + (isEn ? 'Mark as taken / done' : 'Als vergeben / erledigt markieren') + '</button>' +
+            '<button type="button" class="btn" id="bm-done-back">' + (isEn ? 'Back to edit' : 'Zurück zum Bearbeiten') + '</button>' +
+            '<button type="button" class="btn" id="bm-done-cancel">' + (isEn ? 'Cancel' : 'Abbrechen') + '</button>' +
+            '</div>',
+            false
+          );
+          var backBtn = document.getElementById('bm-done-back');
+          if (backBtn) backBtn.addEventListener('click', loadAndRenderEdit);
+          var cancelBtn = document.getElementById('bm-done-cancel');
+          if (cancelBtn) cancelBtn.addEventListener('click', clearManageBanner);
+          var doneBtn = document.getElementById('bm-confirm-done');
+          if (doneBtn) doneBtn.addEventListener('click', function () {
+            doneBtn.disabled = true;
+            fetch('/api/board-action', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: 'done', token: mtok })
+            }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+              .then(function (res) {
+                doneBtn.disabled = false;
+                if (res.ok && res.d && res.d.ok) {
+                  setBanner(
+                    isEn
+                      ? 'Awesome! Marked as taken / done. Your post and email address have been permanently removed.'
+                      : 'Klasse! Als vergeben / erledigt markiert. Dein Eintrag und deine E-Mail-Adresse wurden endgültig entfernt.',
+                    false
+                  );
+                  if (history.replaceState) history.replaceState(null, '', window.location.pathname + '#board');
+                  loadPosts();
+                } else {
+                  setBanner(escHtml((res.d && res.d.error) || (isEn ? 'Update failed.' : 'Aktualisierung fehlgeschlagen.')), true);
+                }
+              }).catch(function () {
+                doneBtn.disabled = false;
+                setBanner(isEn ? 'Network error. Please try again.' : 'Netzwerkfehler. Bitte versuche es erneut.', true);
+              });
+          });
+        };
+
         var renderDeleteConfirm = function () {
           setBanner(
             '<strong>' + (isEn ? 'Delete board post permanently' : 'Pinnwand-Eintrag endgültig löschen') + '</strong>' +
@@ -1281,7 +1333,9 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
             '<div id="bme-fb" hidden style="margin-top:0.4rem"></div>' +
             '<div class="board-manage-actions">' +
             '<button type="submit" class="btn btn-primary" id="bm-save-edit">' + (isEn ? 'Save changes' : 'Änderungen speichern') + '</button>' +
+            '<button type="button" class="btn" id="bm-open-done">' + (isEn ? 'Mark as taken / done' : 'Als vergeben / erledigt markieren') + '</button>' +
             '<button type="button" class="btn" id="bm-open-delete">' + (isEn ? 'Delete permanently' : 'Endgültig löschen') + '</button>' +
+            '<button type="button" class="btn" id="bm-cancel-edit">' + (isEn ? 'Cancel' : 'Abbrechen') + '</button>' +
             '</div></form>',
             false
           );
@@ -1304,8 +1358,12 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
           };
           if (typeSel) typeSel.addEventListener('change', syncEditFields);
           if (tkSel) tkSel.addEventListener('change', syncEditFields);
+          var doneOpenBtn = document.getElementById('bm-open-done');
+          if (doneOpenBtn) doneOpenBtn.addEventListener('click', renderDoneConfirm);
           var delOpenBtn = document.getElementById('bm-open-delete');
           if (delOpenBtn) delOpenBtn.addEventListener('click', renderDeleteConfirm);
+          var cancelEditBtn = document.getElementById('bm-cancel-edit');
+          if (cancelEditBtn) cancelEditBtn.addEventListener('click', clearManageBanner);
           if (ef) ef.addEventListener('submit', function (ev) {
             ev.preventDefault();
             var saveBtn = document.getElementById('bm-save-edit');
@@ -1369,6 +1427,8 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
 
         if (preselect === 'delete' || preselect === 'remove') {
           renderDeleteConfirm();
+        } else if (preselect === 'done') {
+          renderDoneConfirm();
         } else if (preselect === 'keep') {
           renderKeepConfirm();
         } else {

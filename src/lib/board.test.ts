@@ -232,6 +232,7 @@ describe('board helpers', () => {
     expect(msgMail.text).toContain('Dein Pinnwand-Eintrag ist live');
 
     const manageLinks = buildBoardManageLinks('https://sugarpush.dance', '/events/test/', 'mtok123');
+    expect(manageLinks.doneUrl).toBe('https://sugarpush.dance/events/test/#board-manage=mtok123&do=done');
     expect(manageLinks.editUrl).toBe('https://sugarpush.dance/events/test/#board-manage=mtok123&do=edit');
     expect(manageLinks.deleteUrl).toBe('https://sugarpush.dance/events/test/#board-manage=mtok123&do=delete');
     expect(manageLinks.manageUrl).toBe(manageLinks.editUrl);
@@ -244,10 +245,10 @@ describe('board helpers', () => {
       manageUrl: manageLinks.editUrl,
       manageLinks,
     });
+    expect(manageMail.text).toContain(manageLinks.doneUrl);
     expect(manageMail.text).toContain(manageLinks.editUrl);
     expect(manageMail.text).toContain(manageLinks.deleteUrl);
     expect(manageMail.text).not.toContain('do=pause');
-    expect(manageMail.text).not.toContain('do=done');
     expect(manageMail.text).not.toContain('do=remove');
 
     const msgMailWithLinks = buildBoardMessageEmail({
@@ -261,11 +262,14 @@ describe('board helpers', () => {
       isTicket: true,
       manageLinks,
     });
+    expect(msgMailWithLinks.text).toContain(manageLinks.doneUrl);
     expect(msgMailWithLinks.text).toContain(manageLinks.editUrl);
     expect(msgMailWithLinks.text).toContain(manageLinks.deleteUrl);
     expect(confirmMail.html).toContain('Confirm &amp; publish post');
+    expect(manageMail.html).toContain('Mark as taken / done');
     expect(manageMail.html).toContain('Edit post');
     expect(manageMail.html).toContain('Delete permanently');
+    expect(msgMailWithLinks.html).toContain('Mark as taken / done');
     expect(msgMailWithLinks.html).toContain('Edit post');
     expect(msgMailWithLinks.html).toContain('href="https://sugarpush.dance/events/test/#board-manage=mtok123&amp;do=delete"');
   });

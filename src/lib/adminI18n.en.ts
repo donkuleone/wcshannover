@@ -411,6 +411,7 @@ export const ADMIN_EN: Record<string, string> = {
   'Ticket-Ges.': 'Ticket req.',
   'Partner-Ang.': 'Partner off.',
   'Partner-Ges.': 'Partner req.',
+  'Erfolgreich': 'Done',
   'Meldungen': 'Reports',
   'Regional': 'Regional',
   'Überregional': 'Supra-regional',

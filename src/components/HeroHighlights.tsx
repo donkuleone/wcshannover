@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import {
+  BANKNOTE_ICON_PATH,
   LOCATION_PIN_INNER_PATH,
   LOCATION_PIN_OUTER_PATH,
   USERS_ICON_PATH,
@@ -183,6 +184,21 @@ function OrganizerIcon() {
       aria-hidden="true"
     >
       <path stroke-linecap="round" stroke-linejoin="round" d={USERS_ICON_PATH} />
+    </svg>
+  );
+}
+
+function BanknoteIcon() {
+  return (
+    <svg
+      class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 mt-[0.12em] text-wcsPink-600 dark:text-wcsPink-400"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+    >
+      <path stroke-linecap="round" stroke-linejoin="round" d={BANKNOTE_ICON_PATH} />
     </svg>
   );
 }
@@ -529,8 +545,9 @@ function DetailCard({
         </p>
       )}
       {big && ev.preis && (
-        <p class="text-xs sm:text-sm text-wcsNavy-700 dark:text-slate-300 shrink-0">
-          💶 {ev.preis}
+        <p class="inline-flex items-start gap-1 min-w-0 text-xs sm:text-sm text-wcsNavy-700 dark:text-slate-300 shrink-0">
+          <BanknoteIcon />
+          <span class="break-words">{ev.preis}</span>
         </p>
       )}
       {big && (ev.beschreibung || hasEnrichmentInfo) && (

@@ -923,6 +923,12 @@
     "query": "BEST WESTERN PREMIER INCHEON AIRPORT HOTEL, Incheon, Incheon (KR)",
     "updatedAt": "2026-12-17"
   },
+  "innsbruck|vier und einzig, hallerstraße 41, 6020 innsbruck (österreich)": {
+    "lat": 47.26543,
+    "lng": 11.392769,
+    "query": "Innsbruck (AT)",
+    "updatedAt": "2026-12-24"
+  },
   "irvine|hilton irvine/orange county airport, irvine, ca (usa)": {
     "lat": 33.674681,
     "lng": -117.861031,
@@ -1307,6 +1313,12 @@
     "query": "Envision, Mansfield, Massachusetts, Mansfield (US)",
     "updatedAt": "2026-12-17"
   },
+  "martfu|martfű termál spa, ifjúsági út 2, 5435 martfű (ungarn)": {
+    "lat": 47.018615,
+    "lng": 20.281393,
+    "query": "Martfű (HU)",
+    "updatedAt": "2026-12-24"
+  },
   "mechelen|ldc den abeel, jozef verbertstraat 61, 2800 mechelen": {
     "lat": 51.000948,
     "lng": 4.484556,
@@ -1492,6 +1504,12 @@
     "lng": -81.281388,
     "query": "The Florida Hotel, Orlando, Florida, Orlando (US)",
     "updatedAt": "2026-12-17"
+  },
+  "oslo|bygdelagssamskipnaden (bls), nordahl bruns gate 22, 0165 oslo (norwegen)": {
+    "lat": 59.91333,
+    "lng": 10.73897,
+    "query": "Oslo (NO)",
+    "updatedAt": "2026-12-24"
   },
   "oslo|nordahl bruns gate 22, 0165 oslo": {
     "lat": 59.9186,

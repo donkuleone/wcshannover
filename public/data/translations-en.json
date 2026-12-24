@@ -1,9 +1,14 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-24T13:00:51.781Z",
-  "count": 768,
+  "generatedAt": "2026-12-24T13:04:03.811Z",
+  "count": 771,
   "translations": {
+    "at-pro-innsbruck-the-camp-apr27": {
+      "beschreibung": "Three-day non-WSDC West Coast Swing weekend in the Tyrolean Alps, organized by DER TANZBOGEN (Vienna) together with Alpine Westies. Five WSDC All-Stars – Chris Piffel & Stella Noldin, Joscha Brick, as well as Attila Kobori & Rahel Greiner – teach six class levels with a selectable track focus on Training Camp (competition prep) or Social Camp (musicality, creativity & styling), accompanied by three socials and two shows.\n\nThe venue is the Great Hall at Kulturhaus VIER UND EINZIG (Hallerstraße 41), directly accessible from Innsbruck Main Station via bus lines 502/504 to \"Ferdinand-Weyrer-Straße / VIER UND EINZIG\". Nearby hotels recommended by the organizers include Hotel Dollinger, Austria Trend Hotel Congress, Basic Hotel Innsbruck, and ibis Innsbruck at the main station.",
+      "highlight": "Choose between a Training Camp (competition prep) or Social Camp track with 5 All-Stars against an Alpine backdrop.",
+      "preis": "See organizer website"
+    },
     "at-social-graz-connydado-20270115": {
       "beschreibung": "Open Friday dance night at Tanzschule Conny & Dado in Graz featuring West Coast Swing alongside Ballroom and Salsa. Instructors are available across multiple rooms to answer questions, welcoming beginners and experienced social dancers alike. The dance school on Körösistraße is located north of the city center and reachable via public transit.",
       "preis": "7 €"
@@ -2661,6 +2666,11 @@
       "beschreibung": "June edition of EastonSwing's Saturday WCS party in Oxford (Headington): Three hours of non-stop West Coast Swing social dancing at Collinwood Road URC Church without classes and with no partner required; registration directly via Passport.dance.",
       "preis": "See booking page"
     },
+    "hu-pro-martfu-freeswing-teli-tabor-jan27": {
+      "beschreibung": "Three-day Hungarian winter WCS camp at the Martfű thermal spa hotel featuring three instructor couples – including verified WSDC Advanced dancers Levente Friesz (Event Director of BudaFest & Hungarian Open) and Brigitta Keller. In addition to workshops on a 360 m² parquet dance floor, the schedule includes parties on Friday and Saturday night, board games, and a costume contest.\n\nAccommodation (hotel directly adjacent to the ballroom or lakeside apartments/bungalows), half board, free parking, and full thermal bath access are included in the package price (limited to around 110–115 participants). Martfű is located about 115 km southeast of Budapest and is easily accessible by car or train from Budapest.",
+      "highlight": "Intimate winter camp (approx. 110–115 spots) incl. full thermal bath & indoor pool access, plus a costume contest with camp vouchers as prizes.",
+      "preis": "From 66,000 Ft (bungalow/apt.) or 94,000 Ft (hotel, incl. half board & thermal baths)"
+    },
     "hu-social-budapest-blues-night-20270206": {
       "beschreibung": "Blues Night theme event in Budapest at Club Royal Hall (Sugár Fitness) featuring over 200 m² of dance floor, air conditioning, and tailored mood lighting: A one-hour workshop runs from 19:30 to 20:30, followed by the WCS Blues Party until 23:00 with DJ Greg. No changing rooms on site; 3 hours of free parking in the Sugár underground garage with a cinema stamp. Public transit: Right at the Örs vezér tere hub (Metro M2).",
       "preis": "3,500 Ft (party only) / 4,500 Ft (incl. workshop)"
@@ -2984,6 +2994,11 @@
     "nl-social-winssen-djjohn-20270102": {
       "beschreibung": "New Year's theme party hosted by WCS DJ John (DJ Little John) at the De Arend community center in Winssen, west of Nijmegen. Four and a half hours of West Coast Swing focusing exclusively on the best beats of the 90s. Advance tickets are available via WeTicket; no fixed partner needed to attend.",
       "preis": "€8.50"
+    },
+    "no-pro-oslo-sol-swing-aug27": {
+      "beschreibung": "Sixth edition of the decidedly competition-free late-summer weekender in Oslo featuring over 20 hours of social dancing, 7 hours of workshops per level (4 levels, L4/L5 auditioned), solo classes, pro shows, and a relaxed Fun Pro Jack & Jill. The 2027 lineup is TBA; the 2026 edition featured international pros Jesse & Ariel, Leo Lorenzo, Lotte & Florian, and Clem & Evi, among others.\n\nThe weekend takes place across three halls at the centrally located Bygdelagssamskipnaden (BLS) cultural center, roughly a 10–15 minute walk from Oslo Central Station (Oslo S) or Nationaltheatret. Nearby partner hotels include Scandic St. Olavs Plass and Scandic Holberg; travel from Oslo Airport (OSL) is convenient by train.",
+      "highlight": "100% competition-free festival featuring a Soul Train entrance and waffles on Friday evening, plus outdoor dancing with a fjord plunge at Aker Brygge on Sunday afternoon.",
+      "preis": "Social Pass approx. 1,000 NOK (2026 benchmark; 2027 pricing TBA)"
     },
     "no-social-bergen-komogdans-20270103": {
       "beschreibung": "Open West Coast Swing Sunday dance hosted by Kom og Dans Bergen at Ulriken bydelssenter opposite Landåshallen. Additional confirmed dates in spring 2027 are February 7, March 7, and April 25, 2027, each from 8:00 to 9:30 PM. Public transit: Skyss bus stops Landåstorget, Hagerups vei, and Langhaugen within short walking distance; parking at Inkluderingssenteret.",

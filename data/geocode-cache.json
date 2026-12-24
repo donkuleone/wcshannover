@@ -1253,6 +1253,12 @@
     "query": "Baselstrasse 13, 6003 Luzern, Luzern (CH)",
     "updatedAt": "2026-12-18"
   },
+  "madrid|círculo de baile, plaza del conde del valle de súchil 3, 28015 madrid (spanien)": {
+    "lat": 40.416782,
+    "lng": -3.703507,
+    "query": "Madrid (ES)",
+    "updatedAt": "2026-12-24"
+  },
   "madrid|círculo de baile, plaza del conde del valle de súchil 3, madrid": {
     "lat": 40.432135,
     "lng": -3.707264,
@@ -1299,6 +1305,12 @@
     "lat": 45.650725,
     "lng": 11.430226,
     "query": "Malo (IT)",
+    "updatedAt": "2026-12-24"
+  },
+  "malo|dance vibe studio, via evangelista torricelli 32, 36034 malo vi (italien)": {
+    "lat": 45.650725,
+    "lng": 11.430226,
+    "query": "Malo / Vicenza (IT)",
     "updatedAt": "2026-12-24"
   },
   "malvern|malvern town hall, malvern, victoria (australien)": {

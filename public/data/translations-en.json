@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-24T13:14:01.255Z",
-  "count": 772,
+  "generatedAt": "2026-12-24T13:18:05.017Z",
+  "count": 774,
   "translations": {
     "at-pro-innsbruck-the-camp-apr27": {
       "beschreibung": "Three-day non-WSDC West Coast Swing weekend in the Tyrolean Alps, organized by DER TANZBOGEN (Vienna) together with Alpine Westies. Five WSDC All-Stars – Chris Piffel & Stella Noldin, Joscha Brick, as well as Attila Kobori & Rahel Greiner – teach six class levels with a selectable track focus on Training Camp (competition prep) or Social Camp (musicality, creativity & styling), accompanied by three socials and two shows.\n\nThe venue is the Great Hall at Kulturhaus VIER UND EINZIG (Hallerstraße 41), directly accessible from Innsbruck Main Station via bus lines 502/504 to \"Ferdinand-Weyrer-Straße / VIER UND EINZIG\". Nearby hotels recommended by the organizers include Hotel Dollinger, Austria Trend Hotel Congress, Basic Hotel Innsbruck, and ibis Innsbruck at the main station.",
@@ -863,6 +863,11 @@
     "ee-social-tallinn-casa-friday": {
       "beschreibung": "Weekly Friday dance party at Casa de Baile in central Tallinn featuring a dedicated West Coast Swing room alongside Salsa, Bachata, and Kizomba. An open pre-party workshop for all levels runs from 20:00 to 21:00, followed by social dancing until midnight; payment on-site via cash or card (bringing your own snacks and drinks is welcome). Public transit: Tram 1, 2, 3 and Bus 5, 17, 24 to the Vabaduse väljak stop.",
       "preis": "€5 (party only) / €10 (incl. workshop)"
+    },
+    "es-pro-madrid-westie-fest-okt27": {
+      "beschreibung": "Sixth edition of the deliberately competition-free West Coast Swing weekend in Madrid (\"No competitions, no points\"). International All-Star pros Daniel Pavlov & Lauren Jones teach alongside local hosts Sara Mouchon & Fran Vidal for a weekend full of workshops and socials—from the All-Levels session on Friday evening to full-day workshops on Saturday and the Sunday social.\n\nThe festival takes place at the centrally located dance studio Círculo de Baile in the Chamberí district (right next to the San Bernardo / Quevedo metro stations), quickly accessible from Madrid-Barajas Airport via Metro or Cercanías. Numerous hotels and apartments are located within walking distance around Chamberí, Argüelles, and Malasaña.",
+      "highlight": "6th edition entirely free of competitions or WSDC points in the heart of Chamberí.",
+      "preis": "Not yet published (registration opening soon)"
     },
     "es-social-barcelona-swingmaniacs-20270117": {
       "beschreibung": "January edition of the monthly Sunday West Coast Social at Swing Maniacs in Barcelona's Gràcia neighbourhood: Three hours of relaxed Sunday evening social dancing (18:00–21:00) at one of the city's largest swing schools, located close to the Joanic metro station.",
@@ -2716,6 +2721,11 @@
     "is-social-reykjavik-haskoladansinn-montag": {
       "beschreibung": "Weekly Monday social dancing for West Coast Swing and Country Swing in Reykjavík, organized by university dance club Háskóladansinn in cooperation with Iceland West Coast Swing (during semester terms). International guests and non-members are welcome drop-in for 1,500 ISK without a dance partner. Public transit: central downtown directly at the Lækjartorg bus hub.",
       "preis": "1,500 ISK drop-in (semester pass 13,000 ISK / incl. with membership)"
+    },
+    "it-pro-malo-wcs-bootcamp-mai27": {
+      "beschreibung": "Two-day West Coast Swing bootcamp at Dance Vibe Studio in Malo (near Vicenza) featuring Rome-based WSDC All-Star Lucio Ughi as a special guest alongside Benedetta Fighera. Seven to eight 90-minute workshops (Newcomer/Novice, Novice/Intermediate, and All-Level, including Old School and Contemporary sessions) combine technique, musicality, and connection with the \"Westie Reunion Night\" on Saturday evening and the \"Spring Westie Party\" on Sunday.\n\nThe studio is located in the Vicenza area (Veneto), easily accessible via the Vicenza/Schio train stations and Verona (VRN) and Venice (VCE) airports. Accommodations suggested nearby by the organizer include Le Andrianelle, Hotel Villa I Pini, Dama Apartments, and Albergo Wada; the Saturday evening party is also accessible separately with a Party Pass.",
+      "highlight": "Compact Veneto bootcamp featuring All-Star Lucio Ughi and an open Westie Reunion Night on Saturday evening.",
+      "preis": "69 € Day Pass / 89–99 € Full Pass (Early Bird until 31.12.2026) / 10 € Party"
     },
     "it-social-mailand-wcs-milan-20270109": {
       "beschreibung": "Open West Coast Swing social night by the Milan community at Scuola Yamambò featuring curated music and a relaxed atmosphere. Preceded by an open-level workshop with Tommaso and Juliane (8:00 PM–9:00 PM) as well as a free \"Primi Passi\" beginner taster (9:00 PM–9:30 PM). Direct public transit connection via the Bisceglie metro station on the red line M1.",

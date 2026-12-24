@@ -243,6 +243,13 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
   * **Problem / Feedback:** Die Mechanik wirkt insgesamt noch etwas irritierend und ist an einzelnen Stellen möglicherweise noch fehlerhaft.
   * **Nächster Schritt (später):** Zusammenspiel zwischen allgemeinem Verwaltungs-Link und Direktlinks (`done` / `pause` / `remove` / `resume`) Ende-zu-Ende durchspielen, UX klarer machen und eventuelle Fehler beheben.
 
+* **Pinnwand: Sortierung pro Event – FIFO (`created_at ASC`) prüfen *(aufgenommen am 24.12.2026, offen)*:**
+  * **Idee (Rolf, 24.12.2026):** Für einzelne Events (Event-Detailseite + Embed-Widget `board.js` über `GET /api/board?eventId=…`) älteste Einträge zuerst anzeigen (*First In, First Out*), damit frühe Suchende fairerweise zuerst gesehen werden. Die event-übergreifende Übersicht (`?all=1`, `/swap-board/`) kann unabhängig davon bei `DESC` (Neueste zuerst) bleiben.
+  * **Bekannte Seiteneffekte / Risiken:**
+    * **Neuer Eintrag „unsichtbar“:** Wer selbst gerade einen neuen Eintrag erstellt, sieht ihn unter Umständen nicht sofort (muss ans Ende der Liste scrollen – bzw. im Embed-Widget mit z. B. `limit="3"` ist er gar nicht sichtbar). Lösungsideen: nach dem Erstellen direkt zum eigenen Eintrag scrollen/hervorheben oder ein Hinweis/Badge (*„Dein Eintrag wurde eingereiht (Platz X)“*).
+    * **Verwaiste Einträge auf Platz 1:** Älteste Einträge, die längst erledigt aber nicht geschlossen wurden, blockieren dauerhaft die Top-Position. Gegenmaßnahmen: Alter klar anzeigen (*„vor 5 Tagen“*) und ggf. automatisches Pausieren bzw. „Noch aktuell?“-Ping nach z. B. 30 Tagen.
+  * **Technik-Hinweis:** Aktuell steht `ORDER BY created_at DESC` zentral in `functions/api/board.ts` (Zeile 191 für `?eventId=…`, Zeile 120 für `?all=1`).
+
 * **Anmeldepartner-Suche / „Pair Up“ für Events (ohne Login im MVP):**
   * **Abgrenzung: Warteliste vs. Ticketweitergabe (Ideation, Rolf, 22.12.2026):**
     * **Ticketweitergabe (`ticket`):** Läuft primär *zwischen den Teilnehmenden untereinander* (Abgabe + Suche); anschließend bitten die beiden den Veranstalter, das Ticket umzuschreiben.

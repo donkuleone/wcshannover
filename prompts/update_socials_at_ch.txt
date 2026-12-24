@@ -18,7 +18,7 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende `party`-Eintr�
      * **CH (IT / Tessin):** `West Coast Swing (serata OR pratica OR festa) Lugano Locarno Bellinzona`
      * Verifiziere jede Fundstelle live vom Server.
 3. **Eintrags-Qualität & Bestands-Check (`Events`):**
-   * Immer `kategorie = party`, `wsdc` = leer, `pro` = leer, `land` (`S`) = `AT` bzw. `CH`, `regionLabel` (`H`) = `Stadt (AT) · ~XXX km` bzw. `Stadt (CH) · ~XXX km` (Luftlinie ab Hannover), `id` (`N`) im Format `at-social-<stadt>-<kurzname>` bzw. `ch-social-<stadt>-<kurzname>` (mit `-<jjjjmmtt>` bei Einzeltermin).
+   * Immer `kategorie = party`, `wsdc` = leer, `pro` = leer, `land` (`S`) = `AT` bzw. `CH`, `regionLabel` (`H`) = reiner Ortsname ohne km-Angabe und ohne `(AT)`/`(CH)`, `id` (`N`) im Format `at-social-<stadt>-<kurzname>` bzw. `ch-social-<stadt>-<kurzname>` (mit `-<jjjjmmtt>` bei Einzeltermin).
    * Preise in der lokalen Währung angeben (`€` in Österreich, `CHF` in der Schweiz), sofern verifiziert.
    * **Beschreibung (Spalte M) direkt ≥ 180 Zeichen** (Richtwert 180–350 Zeichen inkl. verifiziertem ÖPNV-/Anreisehinweis, Lead-First-Prinzip, niemals dünne Einzeiler).
    * Belegte Felder in `AB–AH` mitpflegen (insbesondere `ticket_status` z. B. `Abendkasse`, `anmeldung_modus`, `location_details`).

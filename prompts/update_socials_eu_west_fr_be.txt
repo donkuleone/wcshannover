@@ -19,7 +19,7 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende `party`-Eintr�
      * **BE:** Zentraler BE-Hub WestyBelgium (`https://westybelgium.wixsite.com/westy` inkl. öffentlichem ICS-Kalender), Danshuis De Ingang Gent (`https://de-ingang.be/aanbod/oefenavonden/` & `/agenda/`), 12swing vzw Leuven/Mechelen (`https://www.12swing.be/kalender`), Swingside Liège (`https://www.swingside.be/cours-stages-pratiques/`), BWCS (`https://www.brusselswcs.be/`) & Friday Swing Brussels (`https://fridayswing.brussels/`).
      * **LU:** West Coast Swing Luxembourg a.s.b.l. / WCSLux (`https://www.wcslux.com/calendar` & `/event` – Hinweis: bei Cloudflare-Schutz ggf. Live-Browser nutzen).
 3. **Eintrags-Qualität & Bestands-Check (`Events`):**
-   * Immer `kategorie = party`, `wsdc` = leer, `pro` = leer, `land` (`S`) = passender ISO-2-Code (`FR`, `BE`, `LU`), `regionLabel` (`H`) = `Stadt (XX) · ~XXX km` (Luftlinie ab Hannover), `id` (`N`) im Format `<land>-social-<stadt>-<kurzname>` (bzw. mit `-<jjjjmmtt>` bei Einzeltermin).
+   * Immer `kategorie = party`, `wsdc` = leer, `pro` = leer, `land` (`S`) = passender ISO-2-Code (`FR`, `BE`, `LU`), `regionLabel` (`H`) = reiner Ortsname ohne km-Angabe und ohne `(XX)`, `id` (`N`) im Format `<land>-social-<stadt>-<kurzname>` (bzw. mit `-<jjjjmmtt>` bei Einzeltermin).
    * **Beschreibung (Spalte M) auf Deutsch, direkt ≥ 180 Zeichen** (Richtwert 180–350 Zeichen inkl. verifiziertem ÖPNV-/Anreisehinweis, Lead-First-Prinzip, niemals dünne Einzeiler).
    * Belegte Felder in `AB–AH` mitpflegen (insbesondere `ticket_status`, `anmeldung_modus`, `location_details`).
    * Abgesagte oder nicht mehr auffindbare Einzel-Socials im Cluster auf `noinfo` setzen (`status = manuell` niemals anfassen!).

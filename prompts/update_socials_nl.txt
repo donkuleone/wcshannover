@@ -15,7 +15,7 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende `party`-Eintr�
      * **NL:** `West Coast Swing (dansavond OR oefenavond OR feest OR social OR party OR practice) Amsterdam Utrecht Rotterdam "Den Haag" Eindhoven Groningen Nijmegen`
      * Verifiziere jede Fundstelle live vom Server.
 3. **Eintrags-Qualität & Bestands-Check (`Events`):**
-   * Immer `kategorie = party`, `wsdc` = leer, `pro` = leer, `land` (`S`) = `NL`, `regionLabel` (`H`) = `Stadt (NL) · ~XXX km` (Luftlinie ab Hannover), `id` (`N`) im Format `nl-social-<stadt>-<kurzname>` (bzw. mit `-<jjjjmmtt>` bei Einzeltermin).
+   * Immer `kategorie = party`, `wsdc` = leer, `pro` = leer, `land` (`S`) = `NL`, `regionLabel` (`H`) = reiner Ortsname ohne km-Angabe und ohne `(NL)`, `id` (`N`) im Format `nl-social-<stadt>-<kurzname>` (bzw. mit `-<jjjjmmtt>` bei Einzeltermin).
    * **Beschreibung (Spalte M) auf Deutsch, direkt ≥ 180 Zeichen** (Richtwert 180–350 Zeichen inkl. verifiziertem ÖPNV-/Anreisehinweis, Lead-First-Prinzip, niemals dünne Einzeiler).
    * Belegte Felder in `AB–AH` mitpflegen (insbesondere `ticket_status` z. B. `Abendkasse`, `anmeldung_modus`, `location_details`).
    * Abgesagte oder nicht mehr auffindbare Einzel-Socials im Cluster auf `noinfo` setzen (`status = manuell` niemals anfassen!).

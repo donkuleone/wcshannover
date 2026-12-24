@@ -94,7 +94,7 @@ Historisch war `wcs-hannover.de` das einzige Portal. In der Spalte `regionLabel`
 * Offene Entscheidungen **E1–E3** (Abschnitt 5) klären.
 * Das einzige Event ohne Koordinaten geokodieren (`lu-social-luxemburg-wcslux-social-20270625`).
 
-### Phase 1: Code & Prompts „write-clean“ machen *(Code umgesetzt 24.12.2026; Prompt-Update offen)*
+### Phase 1: Code & Prompts „write-clean“ machen *(vollständig umgesetzt 24.12.2026)*
 * **Umgesetzt (24.12.2026):**
   * Neuer Helper [`cleanRegionLabel()`](file:///home/antigravity/donkuleone/wcshannover/src/lib/geo.ts) (entfernt `· ~… km`, `(~… km)` und nachgestelltes `(XX)`), mit Unit-Tests in [`src/lib/geo.test.ts`](file:///home/antigravity/donkuleone/wcshannover/src/lib/geo.test.ts).
   * Serverseitiger Schreib-Guardrail in [`src/lib/d1Admin.ts`](file:///home/antigravity/donkuleone/wcshannover/src/lib/d1Admin.ts) (`regionLabel: cleanRegionLabel(...)`).
@@ -102,8 +102,7 @@ Historisch war `wcs-hannover.de` das einzige Portal. In der Spalte `regionLabel`
   * [`src/lib/plannerFilter.ts`](file:///home/antigravity/donkuleone/wcshannover/src/lib/plannerFilter.ts) (`withHomeCityDistances`) überschreibt `regionLabel` nicht mehr mit Entfernungen; [`src/lib/plannerFilter.test.ts`](file:///home/antigravity/donkuleone/wcshannover/src/lib/plannerFilter.test.ts) entsprechend angepasst.
   * [`src/components/EventCard.tsx`](file:///home/antigravity/donkuleone/wcshannover/src/components/EventCard.tsx) nutzt `cleanRegionLabel()` + neues Prop `showDistance` (Standard `ACTIVE_BRAND.id !== 'sugarpush'`; auf `sugarpush.dance` in [`src/pages/PlannerPage.tsx`](file:///home/antigravity/donkuleone/wcshannover/src/pages/PlannerPage.tsx) nur bei aktivem `homeCity`).
   * [`src/lib/weekendDigest.ts`](file:///home/antigravity/donkuleone/wcshannover/src/lib/weekendDigest.ts) (`formatPlaceLabel`) nutzt `cleanRegionLabel()` + `formatCityDisplayName()`-Fallback.
-* **Noch offen in Phase 1:**
-  * [`prompts/sheet_rules.md`](file:///home/antigravity/donkuleone/wcshannover/prompts/sheet_rules.md) + die 22 Einzel-Prompts (`update_wsdc_pro.txt`, `update_wsdc_global.txt`, `update_qa_enrichment.txt`, 7× `update_pro_*.txt`, 11× `update_socials_*.txt`) auf reines `regionLabel` (ohne `· ~XXX km` und ohne `(XX)`) umstellen.
+  * [`prompts/sheet_rules.md`](file:///home/antigravity/donkuleone/wcshannover/prompts/sheet_rules.md) + alle 21 Einzel-Prompts (`update_wsdc_pro.txt`, `update_wsdc_global.txt`, 8× `update_pro_*.txt`, 11× `update_socials_*.txt`) auf reines `regionLabel` (ohne `· ~XXX km` und ohne `(XX)`) umgestellt.
 
 ### Phase 2: Einmalige D1-Bereinigung (`region_label`) *(offen)*
 * Fehlendes Event ohne Koordinaten geokodieren: `lu-social-luxemburg-wcslux-social-20270625`.
@@ -146,4 +145,5 @@ Historisch war `wcs-hannover.de` das einzige Portal. In der Spalte `regionLabel`
 ## 6. Diskussions- & Entscheidungsprotokoll
 
 * **24.12.2026 (Initial):** Bestandsaufnahme & Impact-Analyse auf Branch `main` erstellt (`777` Events, `775`× `km` in `regionLabel`, `476`× `(XX)`, `0` `countryCode`-Inkonsistenzen, `1` Event ohne Koordinaten, `7` Drift-Fälle `> 10 km`). Dokument als Living Doc angelegt.
-* **24.12.2026 (Entscheidung & Phase 1 Code):** Nutzer stimmt **E1 (Option A)**, **E2 (Option A)** und **E3 (Phase 1–2 behalten, später entkoppeln)** zu. Phase-1-Code (`cleanRegionLabel`, Guardrail in `d1Admin.ts`, `EventCard.tsx`, `plannerFilter.ts`, `events.ts`, `weekendDigest.ts`, Tests) umgesetzt. Offen bleiben: Prompt-Updates (Phase 1), D1-Einmalbereinigung (Phase 2) sowie Legacy-Fallbacks & `distance_km`-Entkopplung (Phase 3a/3b).
+* **24.12.2026 (Entscheidung & Phase 1 Code):** Nutzer stimmt **E1 (Option A)**, **E2 (Option A)** und **E3 (Phase 1–2 behalten, später entkoppeln)** zu. Phase-1-Code (`cleanRegionLabel`, Guardrail in `d1Admin.ts`, `EventCard.tsx`, `plannerFilter.ts`, `events.ts`, `weekendDigest.ts`, Tests) umgesetzt und gepusht (`acdbba8`).
+* **24.12.2026 (Phase 1 Prompts abgeschlossen):** `prompts/sheet_rules.md` sowie alle 21 Einzel-Prompts auf reines `regionLabel` (ohne `· ~XXX km` und ohne `(XX)`) umgestellt. Offen bleiben: Geocoding `lu-social-luxemburg-wcslux-social-20270625` + einmalige D1-Bereinigung (Phase 2) sowie Legacy-Fallbacks & `distance_km`-Entkopplung (Phase 3a/3b).

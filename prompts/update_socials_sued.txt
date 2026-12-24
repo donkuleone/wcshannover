@@ -13,7 +13,7 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende überregionale
 2. **Gezielte Discovery-Suche (Priorität 2, 2–3 Websuchen):**
    * Suche nach neu angekündigten West-Coast-Swing-Socials/Partys und noch nicht erfassten Veranstaltern im Cluster `DE-Sued` (z. B. `West Coast Swing Social Party München Nürnberg Augsburg Stuttgart Karlsruhe Freiburg Mannheim Ulm`) und verifiziere jede Fundstelle live vom Server.
 3. **Eintrags-Qualität & Bestands-Check (`Events`):**
-   * Immer `kategorie = party`, `wsdc` = leer, `pro` = leer, `land` (`S`) = `DE`, `regionLabel` (`H`) = `Stadt · ~XXX km` (Luftlinie ab Hannover), `id` (`N`) im Format `de-social-<stadt>-<kurzname>` (bzw. mit `-<jjjjmmtt>` bei Einzeltermin).
+   * Immer `kategorie = party`, `wsdc` = leer, `pro` = leer, `land` (`S`) = `DE`, `regionLabel` (`H`) = reiner Ortsname ohne km-Angabe, `id` (`N`) im Format `de-social-<stadt>-<kurzname>` (bzw. mit `-<jjjjmmtt>` bei Einzeltermin).
    * **Beschreibung (Spalte M) direkt ≥ 180 Zeichen** (Richtwert 180–350 Zeichen inkl. verifiziertem ÖPNV-/Anreisehinweis, Lead-First-Prinzip, niemals dünne Einzeiler).
    * Belegte Felder in `AB–AH` mitpflegen (insbesondere `ticket_status` z. B. `Abendkasse`, `anmeldung_modus`, `location_details`).
    * Abgesagte oder nicht mehr auffindbare Einzel-Socials im Cluster auf `noinfo` setzen (`status = manuell` niemals anfassen!).

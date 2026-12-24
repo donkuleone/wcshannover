@@ -17,7 +17,7 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie alle bestehenden `wsdc = 
    * `titel` (`E`): Offizieller Event-Name inkl. Typ in Klammern, z. B. `Atlanta Swing Classic (WSDC Registry Event)` bzw. `(WSDC Trial Event)`
    * `kategorie` (`F`): `festival`
    * `region` (`G`): Kleinbuchstaben-Slug der Stadt (z. B. `atlanta`, `singapore`, `sydney`)
-   * `regionLabel` (`H`): `Stadt (XX) · ~X.XXX km` (Luftlinie ab Hannover via Haversine, z. B. `Atlanta (US) · ~7.450 km`, `Singapur (SG) · ~10.100 km`)
+   * `regionLabel` (`H`): reiner Ortsname ohne km-Angabe und ohne `(XX)`-Länderkürzel (z. B. `Atlanta`, `Singapur`; Land steht in `land` / `countryCode`, Entfernungen kommen aus `lat`/`lng`)
    * `ort` (`I`): Stadt, ggf. Bundesstaat/Region & Land (plus Hotelname, falls in der Registry belegt)
    * `veranstalter` (`J`): Offizieller Event-Name bzw. Veranstalter
    * `preis` (`K`): `Siehe Veranstalterseite` (falls kein konkreter Preis verifiziert)

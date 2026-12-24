@@ -8,7 +8,7 @@ Nutze diese Vorlage für die erstmalige Recherche und Befüllung eines einzelnen
    * Recherchiere alle relevanten lokalen WCS-Communities, Tanzschulen, Vereine und lokalen Swing-Kalender mit **offenen WCS-Socials, Partys oder offenen Practice-Abenden** in `<REGION>`.
    * Prüfe jede gefundene Veranstalter-URL **direkt live vom Server** (`curl -sL` oder Live-Browser) auf aktuelle Termine oder feste Reihen.
 3. **Verifizierte Socials direkt in `Events` eintragen:**
-   * Nur offene WCS-Partys/Socials (`kategorie = party`, `wsdc` = leer, `pro` = leer, `land` = 2-stelliger ISO-Code wie `DE`/`AT`/`CH`/`NL`/`FR`/`GB`/`SE`/`PL`, `regionLabel` = `Stadt · ~XXX km` in DE bzw. `Stadt (XX) · ~XXX km`). Keine regulären Wochenkurse!
+   * Nur offene WCS-Partys/Socials (`kategorie = party`, `wsdc` = leer, `pro` = leer, `land` = 2-stelliger ISO-Code wie `DE`/`AT`/`CH`/`NL`/`FR`/`GB`/`SE`/`PL`, `regionLabel` = reiner Ortsname ohne km-Angabe und ohne `(XX)`). Keine regulären Wochenkurse!
    * Regelmäßige Socials mit festem Rhythmus (z. B. `Freitags`, `Jeden 1. Samstag im Monat`) als **eine** wiederkehrende Zeile mit Spalte `V` (`wiederholung`) anlegen; unregelmäßige Einzeltermine für die nächsten 3–6 Monate jeweils als eigene Zeile.
    * Jede Beschreibung (Spalte `M`) auf Deutsch direkt nach Lead-First-Prinzip **≥ 180–350 Zeichen** inkl. verifiziertem ÖPNV-Hinweis; `id` im Format `<land>-social-<stadt>-<kurzname>` (bzw. mit `-<jjjjmmtt>` bei Einzeltermin).
 4. **Abschluss:** Bei ≥ 1 Änderung in `Events` `gh workflow run sync-events.yml --repo donkuleone/wcshannover` anstoßen und den Lauf mit `source = socials_bundesland` (Region im `summary`) nach `prompts/sheet_rules.md` §5 abschließen.

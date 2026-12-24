@@ -25,7 +25,7 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende Pro-Events (`p
 3. **Eintrags-Qualität & Pflichtfelder:**
    * `kategorie` (`F`): `workshop` bzw. `festival` bei großen mehrtägigen Non-WSDC-Weekendern/Camps.
    * `wsdc` (`P`): **leer** · `pro` (`W`): **`ja`**.
-   * `land` (`S`): ISO-2-Code (`AU` oder `NZ`) · `regionLabel` (`H`): `Stadt (XX) · ~XX.XXX km` (Luftlinie ab Hannover via Haversine — Hinweis: Frontend-Anzeige zeigt ohne aktiven Entfernungskontext nur den Ortsnamen).
+   * `land` (`S`): ISO-2-Code (`AU` oder `NZ`) · `regionLabel` (`H`): reiner Ortsname ohne km-Angabe und ohne `(XX)`-Länderkürzel (Land steht in `land` / `countryCode`, Entfernungen kommen aus `lat`/`lng`).
    * `id` (`N`): eindeutig & stabil, z. B. `au-pro-sydney-<kurzname>-<mmmjj>` bzw. `nz-pro-auckland-<kurzname>-<mmmjj>`.
    * `beschreibung` (`M`): **2-Absatz-Text auf Deutsch (ca. 550–900 Zeichen)** nach `prompts/sheet_rules.md` (Absatz 1: Profil & verifiziertes Trainer-Porträt; Absatz 2: Venue, konkrete Partner-/nahe Hotels ohne Negativ-Floskel „ohne eigenes Eventhotel“, Anreise-/Praxistipps; Preise in lokaler Währung `AUD`/`NZD`).
    * Belegte Zusatzspalten `AB–AH` direkt mitbefüllen: `hotel_url` (ohne Tracking-Parameter), `trainer` (Komma-getrennt, Paare mit `&` zusammenlassen), `ticket_status`, `video_url`, `anmeldung_modus`, `location_details`, ggf. `highlight` (nur echte Besonderheit ohne Dopplung zu `M`).

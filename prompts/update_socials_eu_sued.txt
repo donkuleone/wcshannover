@@ -24,7 +24,7 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende `party`-Eintr�
      * **RO:** Bucharest Westies (`https://westies.ro/`), Swing 'n Shine Timișoara (`https://www.onevent.ro/event-organizer/swing-n-shine-west-coast-swing-timisoara/`), Napoca Westies Cluj-Napoca (`https://napocaswingfestival.ro/`).
      * **GR:** Bei Suchen zu Athen immer `-Georgia -UGA` ausschließen, um US-Treffer zu vermeiden.
 3. **Eintrags-Qualität & Bestands-Check (`Events`):**
-   * Immer `kategorie = party`, `wsdc` = leer, `pro` = leer, `land` (`S`) = passender ISO-2-Code (`IT`, `SI`, `HR`, `RO`, `BG`, `GR`), `regionLabel` (`H`) = `Stadt (XX) · ~XXX km` (Luftlinie ab Hannover), `id` (`N`) im Format `<land>-social-<stadt>-<kurzname>` (bzw. mit `-<jjjjmmtt>` bei Einzeltermin).
+   * Immer `kategorie = party`, `wsdc` = leer, `pro` = leer, `land` (`S`) = passender ISO-2-Code (`IT`, `SI`, `HR`, `RO`, `BG`, `GR`), `regionLabel` (`H`) = reiner Ortsname ohne km-Angabe und ohne `(XX)`, `id` (`N`) im Format `<land>-social-<stadt>-<kurzname>` (bzw. mit `-<jjjjmmtt>` bei Einzeltermin).
    * **Beschreibung (Spalte M) auf Deutsch, direkt ≥ 180 Zeichen** (Richtwert 180–350 Zeichen inkl. verifiziertem ÖPNV-/Anreisehinweis, Lead-First-Prinzip, niemals dünne Einzeiler).
    * Belegte Felder in `AB–AH` mitpflegen (insbesondere `ticket_status`, `anmeldung_modus`, `location_details`).
    * Abgesagte oder nicht mehr auffindbare Einzel-Socials im Cluster auf `noinfo` setzen (`status = manuell` niemals anfassen!).

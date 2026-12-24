@@ -2,7 +2,7 @@
 
 Dies ist das **erweiterbare Dispatcher-Grundgerüst** für **Non-WSDC Pro-Events außerhalb Europas** (`pro = ja`, `wsdc` leer — identische Qualitätsschwelle wie Europa: `All-Star`/`Champion` oder ≥ 2× `Advanced+`).
 
-Aktuell sind **alle 4 Cluster aktiv (`pro_oceania`, `pro_asia`, `pro_na`, `pro_latam_other`)**. Sie werden monatlich rotierend in **derselben** Automation abgearbeitet (jeder Cluster alle 4 Monate).
+Aktuell sind **alle 4 Cluster aktiv (`pro_oceania`, `pro_asia`, `pro_na`, `pro_latam_other`)**. Sie werden **wöchentlich rotierend** in **derselben** Automation abgearbeitet (jeder Cluster genau alle **4 Wochen**).
 
 ## 1. Aktive Cluster
 
@@ -13,11 +13,11 @@ Aktuell sind **alle 4 Cluster aktiv (`pro_oceania`, `pro_asia`, `pro_na`, `pro_l
 | **`2`** | **Aktiv** | Nordamerika | `US, CA` | `prompts/update_pro_na.txt` | `pro_na` |
 | **`3`** | **Aktiv** | Lateinamerika, Nahost & ZA | `BR, AR, MX, CL, CO, IL, TR, AE, ZA` | `prompts/update_pro_latam_other.txt` | `pro_latam_other` |
 
-**Aktive Auswahlregel (4 aktive Cluster):**
-Führe folgenden Befehl aus, um den Rotations-Index (`0` bis `3`) monatlich sauber abwechselnd zu bestimmen:
+**Aktive Auswahlregel (4 aktive Cluster, wöchentlich ohne Jahreswechsel-Sprung):**
+Führe folgenden Befehl aus, um den Rotations-Index (`0` bis `3`) wöchentlich sauber abwechselnd zu bestimmen:
 
 ```bash
-node -e "const d=new Date(); console.log((d.getUTCFullYear()*12+d.getUTCMonth())%4)"
+node -e "console.log(Math.floor(Date.now() / 604800000) % 4)"
 ```
 
 *(Alternativ manuell als Override, falls im Chat ein bestimmter Cluster angefordert wird.)*

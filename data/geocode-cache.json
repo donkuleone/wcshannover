@@ -1211,6 +1211,12 @@
     "query": "17 Stukeley Street, Holborn, London WC2B 5LT",
     "updatedAt": "2026-12-18"
   },
+  "london|haverstock school, 24 haverstock hill, london nw3 2bq (uk)": {
+    "lat": 51.507446,
+    "lng": -0.127765,
+    "query": "London (GB)",
+    "updatedAt": "2026-12-24"
+  },
   "louisville|crown plaza hotel louisville, louisville, kentucky (usa)": {
     "lat": null,
     "lng": null,

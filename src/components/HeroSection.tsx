@@ -291,10 +291,10 @@ export function HeroSection({
   const hasExpandedDesc = expandedDescIds.length > 0;
   const isHighlightsCardExpanded = citiesExpanded || hasExpandedDesc;
   const mobileMinHeight = hasMobilePartyTeaser
-    ? 'min-h-[clamp(39rem,76svh,44rem)]'
+    ? 'min-h-[clamp(41.5rem,79svh,46rem)]'
     : 'min-h-[clamp(33rem,68svh,38rem)]';
   const mobileHeight = hasMobilePartyTeaser
-    ? 'min-h-[clamp(39rem,76svh,44rem)]'
+    ? 'h-[clamp(41.5rem,79svh,46rem)]'
     : 'h-[clamp(33rem,68svh,38rem)]';
   const highlightsCardHeightClass = isHighlightsCardExpanded
     ? `${mobileMinHeight} lg:min-h-[clamp(30rem,calc(100svh-8.5rem),56rem)] xl:h-auto xl:min-h-[clamp(22rem,calc(100svh-29rem),29rem)]`

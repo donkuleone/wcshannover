@@ -119,7 +119,7 @@ Informativer, gut lesbarer Text auf Deutsch **ohne Markdown und ohne Aufzählung
      | `update_socials_nord_ost.txt` / `_west` / `_sued` / `_at_ch` / `_nl` | `socials_nord_ost` / `socials_west` / `socials_sued` / `socials_at_ch` / `socials_nl` |
      | `update_socials_eu_west_fr_be.txt` / `_eu_west_uk_es` / `_eu_nord` / `_eu_ost` / `_eu_sued` | `socials_eu_west_fr_be` / `socials_eu_west_uk_es` / `socials_eu_nord` / `socials_eu_ost` / `socials_eu_sued` |
      | `update_pro_dach_benelux.txt` / `_pro_eu_west` / `_pro_eu_nord` / `_pro_eu_ost_sued` (via `update_pro_eu_rotation.txt`) | `pro_dach_benelux` / `pro_eu_west` / `pro_eu_nord` / `pro_eu_ost_sued` |
-     | `update_pro_oceania.txt` / `_pro_asia.txt` (via `update_pro_global_rotation.txt`, Global) | `pro_oceania` / `pro_asia` |
+     | `update_pro_oceania.txt` / `_pro_asia.txt` / `_pro_na.txt` / `_pro_latam_other.txt` (via `update_pro_global_rotation.txt`, Global) | `pro_oceania` / `pro_asia` / `pro_na` / `pro_latam_other` |
      | `update_socials_bundesland.txt` (On-Demand) | `socials_bundesland` |
      | Manuelle Admin-Edits / Freigaben / Magic-Edit | automatisch `manual_admin` / `submission` / `edit_link` |
 3. **Strukturiertes Feedback melden (optional, nur bei echten Erkenntnissen):** Entdeckst du während des Laufs **neue, wiederverwendbare** Hinweise, die für künftige Läufe oder Prompt-Verbesserungen nützlich sind, sende sie an `POST https://sugarpush.dance/api/admin/feedback` (Header `Authorization: Bearer $ADMIN_API_TOKEN` + **`X-Run-Id: <runId>`**):

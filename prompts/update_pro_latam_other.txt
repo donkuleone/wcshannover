@@ -1,0 +1,40 @@
+# Auftrag: Globale Pro-Events – Cluster Lateinamerika, Naher Osten & Afrika (BR, AR, MX, CL, CO, IL, TR, AE, ZA)
+
+Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende Pro-Events (`pro = ja`) und WSDC-Events im Cluster `BR, AR, MX, CL, CO, IL, TR, AE, ZA` in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren bis alle Seiten geladen sind). Vermeide Duplikate mit bestehenden `wsdc = ja`-Events!
+
+## Geografischer Zuständigkeitsbereich (`pro_latam_other`)
+* **Länder:** Brasilien (`BR`), Argentinien (`AR`), Mexiko (`MX`), Chile (`CL`), Kolumbien (`CO`), Israel (`IL`), Türkei (`TR`), Vereinigte Arabische Emirate (`AE`), Südafrika (`ZA`).
+* **Schwerpunkt-Städte / Hubs:** São Paulo, Rio de Janeiro, Florianópolis, Belo Horizonte, Curitiba, Porto Alegre, Buenos Aires, Mexiko-Stadt, Guadalajara, Santiago de Chile, Bogotá, Medellín, Tel Aviv, Jerusalem, Istanbul, Ankara, Dubai, Abu Dhabi, Kapstadt, Johannesburg.
+
+## Fokus & Qualitätsschwelle (Global – einheitliche Pro-Definition!)
+1. **Aufnahme-Kriterium (Non-WSDC Pro-Events, nächste 18–24 Monate):**
+   * Suche gezielt nach **Non-WSDC Weekendern, Festivals, Camps, Intensives und größeren Workshop-Specials**, sofern mindestens ein Gast-Trainer / eine Gast-Trainerin nachweislich in der WSDC-Division **`All-Star` oder `Champion`** (oder mindestens zwei Gast-Trainer:innen in **`Advanced+`**) tanzen.
+   * Verifiziere die WSDC-Division konsequent über `https://points.worldsdc.com/` („Find Dancer“) oder eindeutig belegte offizielle Event-/Trainer-Biografien.
+   * **Budget-Cap:** Maximal **8–10 neue bzw. aktualisierte Events pro Lauf**, damit jeder Lauf fokussiert und sauber verifiziert bleibt.
+2. **Quellen-Prüfung (live vom Server):**
+   * Prüfe bestehende Pro-Events dieses Clusters im Bestand auf Termin-/URL-Änderungen oder Absagen (`noinfo`; `status = manuell` niemals anfassen).
+   * **Tanzstil-Check (streng — besonders in Brasilien/Argentinien/Mexiko/Türkei!):** Immer live prüfen, dass es sich wirklich um **West Coast Swing** handelt (**keine** Brazilian-Zouk-, Forró-, Tango-, Salsa-, Bachata- oder Lindy-Hop-Events übernehmen!).
+   * **Landessprachliche Suche (Pflicht — niemals nur auf Englisch suchen!):** Führe je Lauf Suchen über die Sprachräume mit landesüblichen Begriffen durch:
+     * **PT (BR):** `"West Coast Swing" (imersão OR congresso OR workshop OR acampamento OR intensive OR festival OR fim de semana) (2027 OR 2028) (Brasil OR "São Paulo" OR Rio OR Curitiba OR Florianópolis OR "Belo Horizonte") -WSDC`
+     * **ES (AR/MX/CL/CO):** `"West Coast Swing" (intensivo OR taller OR campamento OR congreso OR festival OR weekender) (2027 OR 2028) (Argentina OR "Buenos Aires" OR México OR Chile OR Santiago OR Colombia OR Bogotá OR Medellín) -WSDC`
+     * **HE / EN (IL):** `"West Coast Swing" (סדנה OR פסטיבל OR סופ"ש OR קאמפ OR workshop OR intensive OR festival) (2027 OR 2028) (Israel OR "Tel Aviv" OR Jerusalem) -WSDC`
+     * **TR (TR):** `"West Coast Swing" (kamp OR atölye OR workshop OR festival OR intensive) (2027 OR 2028) (İstanbul OR Turkey OR Türkiye OR Ankara OR İzmir) -WSDC`
+     * **EN (AE / ZA):** `"West Coast Swing" (weekender OR intensive OR camp OR workshop OR festival) (2027 OR 2028) (Dubai OR "Abu Dhabi" OR UAE OR "South Africa" OR "Cape Town" OR Johannesburg) -WSDC`
+   * Verifiziere jede Fundstelle **live vom Server** (mindestens 1× `All-Star`/`Champion` oder 2× `Advanced+`).
+3. **Eintrags-Qualität & Pflichtfelder:**
+   * `kategorie` (`F`): `workshop` bzw. `festival` bei großen mehrtägigen Non-WSDC-Weekendern/Camps.
+   * `wsdc` (`P`): **leer** · `pro` (`W`): **`ja`**.
+   * `land` (`S`): ISO-2-Code (`BR`, `AR`, `MX`, `CL`, `CO`, `IL`, `TR`, `AE`, `ZA`) · `regionLabel` (`H`): `Stadt (XX) · ~XX.XXX km` (Luftlinie ab Hannover via Haversine — Frontend zeigt ohne aktiven Entfernungskontext nur den Ortsnamen).
+   * `id` (`N`): eindeutig & stabil, z. B. `br-pro-saopaulo-<kurzname>-<mmmjj>` bzw. `il-pro-telaviv-<kurzname>-<mmmjj>`.
+   * `beschreibung` (`M`): **2-Absatz-Text auf Deutsch (ca. 550–900 Zeichen)** nach `prompts/sheet_rules.md` (Absatz 1: Profil & verifiziertes Trainer-Porträt; Absatz 2: Venue, konkrete Partner-/nahe Hotels ohne Negativ-Floskel „ohne eigenes Eventhotel“, Anreise-/Praxistipps; Preise in lokaler Währung oder USD/EUR).
+   * Belegte Zusatzspalten `AB–AH` direkt mitbefüllen: `hotel_url` (ohne Tracking-Parameter), `trainer` (Komma-getrennt, Paare mit `&` zusammenlassen), `ticket_status`, `video_url`, `anmeldung_modus`, `location_details`, ggf. `highlight` (nur echte Besonderheit ohne Dopplung zu `M`).
+
+## Bewusst NICHT Teil dieses Laufs
+* Keine **regelmäßigen Wochenkurse**, keine **reinen Lokal-Partys/Socials** und keine **kleinen Abend-/Drop-in-Specials**.
+* Keine **offiziellen WSDC-Events** (`wsdc = ja`) — dafür gibt es `prompts/update_wsdc_global.txt`.
+* Keine anderen Weltregionen (Europa: `update_pro_eu_rotation.txt`; Ozeanien: `update_pro_oceania.txt`; Asien/SEA: `update_pro_asia.txt`; Nordamerika: `update_pro_na.txt`).
+
+## Abschluss
+Führe alle Änderungen direkt über die D1-Admin-API (`POST`/`PUT https://sugarpush.dance/api/admin/events` mit `Authorization: Bearer $ADMIN_API_TOKEN`) aus, stoße bei ≥ 1 Änderung `gh workflow run sync-events.yml --repo donkuleone/wcshannover` an und führe Lauf-Start und -Abschluss nach `prompts/sheet_rules.md` (§1 Lauf-Protokollierung, §5) mit **`source = pro_latam_other`** aus (Header `X-Run-Id` bei jedem Schreibzugriff).
+
+* **Run-Feedback (`prompts/sheet_rules.md` §5, Schritt 3):** Bei echten, wiederverwendbaren Erkenntnissen (z. B. `prompt_gap`, `source_discovery`, `source_broken`, `data_anomaly`, `tool_hint`) bis zu 3 Einträge per `POST https://sugarpush.dance/api/admin/feedback` mit Header `X-Run-Id: <runId>` melden (0 Einträge bei reiner Routine sind okay).

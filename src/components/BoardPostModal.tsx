@@ -18,7 +18,7 @@ import {
   type BoardTicketKind,
   type BoardType,
 } from '../lib/board.ts';
-import { DICE_ICON_SVG } from '../lib/brandIcons.ts';
+import { DICE_ICON_SVG, INFO_ICON_SVG } from '../lib/brandIcons.ts';
 import { BOARD_LANDING_EVENTS, type BoardLandingPreset } from '../lib/boardLanding.ts';
 import type { Locale } from '../lib/i18n.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
@@ -72,6 +72,7 @@ export function BoardPostModal({
   const [displayName, setDisplayName] = useState('');
   const [summaryVariant, setSummaryVariant] = useState<number>(() => pickRandomSummaryVariant());
   const [email, setEmail] = useState('');
+  const [showPrivacyInfo, setShowPrivacyInfo] = useState(false);
   const [hp, setHp] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -87,6 +88,7 @@ export function BoardPostModal({
     setCurrency('EUR');
     setDisplayName((prev) => prev.trim() || generateBoardAlias());
     setSummaryVariant(pickRandomSummaryVariant());
+    setShowPrivacyInfo(false);
     setError('');
     setDoneEvent(null);
     setHp('');
@@ -537,9 +539,22 @@ export function BoardPostModal({
                 </div>
               </div>
               <div>
-                <label for="board-modal-email" class={LABEL_CLASS}>
-                  {isDe ? 'E-Mail (bleibt privat) *' : 'Email (stays private) *'}
-                </label>
+                <div class="flex items-center gap-1 mb-1">
+                  <label for="board-modal-email" class="text-xs font-semibold text-wcsNavy-700 dark:text-slate-200">
+                    {isDe ? 'E-Mail (bleibt privat) *' : 'Email (stays private) *'}
+                  </label>
+                  <button
+                    type="button"
+                    data-board-privacy-toggle
+                    aria-expanded={showPrivacyInfo}
+                    aria-controls="board-modal-privacy-info"
+                    onClick={() => setShowPrivacyInfo((prev) => !prev)}
+                    title={isDe ? 'Datenschutzhinweis anzeigen' : 'Show privacy notice'}
+                    aria-label={isDe ? 'Datenschutzhinweis anzeigen' : 'Show privacy notice'}
+                    class="inline-flex items-center justify-center rounded-full text-wcsPink-600 dark:text-wcsPink-400 hover:bg-wcsPink-500/10 p-0.5 transition-colors cursor-pointer"
+                    dangerouslySetInnerHTML={{ __html: INFO_ICON_SVG }}
+                  />
+                </div>
                 <input
                   id="board-modal-email"
                   type="email"
@@ -552,6 +567,24 @@ export function BoardPostModal({
                 />
               </div>
             </div>
+
+            {showPrivacyInfo && (
+              <div
+                id="board-modal-privacy-info"
+                role="note"
+                class="rounded-xl border border-wcsPink-500/25 bg-wcsPink-500/5 px-3 py-2 text-[11px] leading-relaxed text-wcsNavy-700 dark:text-slate-200"
+              >
+                {isDe ? (
+                  <>
+                    <strong>Datenschutz:</strong> Deine E-Mail bleibt privat und wird nur für Bestätigung, Anfragen (per Reply-To) und deine Verwaltungslinks genutzt. Sie wird automatisch nach Event-Ende gelöscht – bei Einträgen ohne Enddatum nach <strong>30 Tagen</strong> (auf Wunsch per Erinnerungs-Mail verlängerbar) oder jederzeit sofort über deinen Löschlink.
+                  </>
+                ) : (
+                  <>
+                    <strong>Privacy:</strong> Your email stays private and is only used for confirmation, inquiries (via Reply-To), and your management links. It is deleted automatically after the event ends – for posts without an end date after <strong>30 days</strong> (extendable via reminder email) or anytime immediately via your delete link.
+                  </>
+                )}
+              </div>
+            )}
 
             <div>
               <label for="board-modal-summary-preview" class={LABEL_CLASS}>

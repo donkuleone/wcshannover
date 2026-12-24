@@ -19,7 +19,7 @@ import {
   WSDC_LEVELS,
   extractDefaultBoardPrice,
 } from './board.ts';
-import { DICE_ICON_SVG, PIN_ICON_CSS, PIN_ICON_SVG } from './brandIcons.ts';
+import { DICE_ICON_SVG, INFO_ICON_SVG, PIN_ICON_CSS, PIN_ICON_SVG } from './brandIcons.ts';
 import type { Locale } from './i18n.ts';
 
 export { WSDC_LEVELS };
@@ -336,6 +336,41 @@ html.dark .board-sticky-nudge {
   border-color: var(--pink, var(--accent, #0d9488));
   background: color-mix(in srgb, var(--pink, var(--accent, #0d9488)) 10%, transparent);
 }
+.board-label-row {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+.board-label-row label {
+  margin-bottom: 0;
+}
+.board-info-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: var(--pink, var(--accent, #0d9488));
+  cursor: pointer;
+  padding: 0;
+}
+.board-info-toggle:hover {
+  background: color-mix(in srgb, var(--pink, var(--accent, #0d9488)) 12%, transparent);
+}
+.board-privacy-box {
+  margin-top: 0.55rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: 0.65rem;
+  border: 1px solid color-mix(in srgb, var(--pink, var(--accent, #0d9488)) 28%, transparent);
+  background: color-mix(in srgb, var(--pink, var(--accent, #0d9488)) 6%, transparent);
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--text);
+}
 .board-entry-actions {
   display: flex;
   flex-wrap: nowrap;
@@ -648,10 +683,18 @@ export function renderBoardSectionHtml(params: {
           </div>
         </div>
         <div class="board-field">
-          <label for="bf-email">${isEn ? 'Email (stays private) *' : 'E-Mail (bleibt privat) *'}</label>
+          <div class="board-label-row">
+            <label for="bf-email">${isEn ? 'Email (stays private) *' : 'E-Mail (bleibt privat) *'}</label>
+            <button type="button" class="board-info-toggle" id="bf-privacy-toggle" data-board-privacy-toggle aria-expanded="false" aria-controls="bf-privacy-info" title="${isEn ? 'Show privacy notice' : 'Datenschutzhinweis anzeigen'}" aria-label="${isEn ? 'Show privacy notice' : 'Datenschutzhinweis anzeigen'}">${INFO_ICON_SVG}</button>
+          </div>
           <input id="bf-email" name="email" type="email" required maxlength="160" placeholder="name@example.com" />
         </div>
       </div>
+      <div id="bf-privacy-info" class="board-privacy-box" role="note" hidden>${
+        isEn
+          ? '<strong>Privacy:</strong> Your email stays private and is only used for confirmation, inquiries (via Reply-To), and your management links. It is deleted automatically after the event ends – for posts without an end date after <strong>30 days</strong> (extendable via reminder email) or anytime immediately via your delete link.'
+          : '<strong>Datenschutz:</strong> Deine E-Mail bleibt privat und wird nur für Bestätigung, Anfragen (per Reply-To) und deine Verwaltungslinks genutzt. Sie wird automatisch nach Event-Ende gelöscht – bei Einträgen ohne Enddatum nach <strong>30 Tagen</strong> (auf Wunsch per Erinnerungs-Mail verlängerbar) oder jederzeit sofort über deinen Löschlink.'
+      }</div>
       <div class="board-field">
         <label for="bf-summary-preview">${isEn ? 'Preview text (automatic)' : 'Vorschau-Text (automatisch)'}</label>
         <div class="board-name-row board-summary-row">
@@ -965,6 +1008,15 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         summaryVariant: activeSummaryVariant
       });
     }
+    var bfPrivacyToggle = document.getElementById('bf-privacy-toggle');
+    var bfPrivacyInfo = document.getElementById('bf-privacy-info');
+    if (bfPrivacyToggle && bfPrivacyInfo) {
+      bfPrivacyToggle.addEventListener('click', function () {
+        var nowOpen = bfPrivacyInfo.hidden;
+        bfPrivacyInfo.hidden = !nowOpen;
+        bfPrivacyToggle.setAttribute('aria-expanded', nowOpen ? 'true' : 'false');
+      });
+    }
     var bfSummaryRollBtn = document.getElementById('bf-summary-roll');
     if (bfSummaryRollBtn) {
       bfSummaryRollBtn.addEventListener('click', function () {
@@ -999,6 +1051,8 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
           pi.value = defaultPriceAmount;
           if (ci) ci.value = defaultPriceCurrency || 'EUR';
         }
+        if (bfPrivacyInfo) bfPrivacyInfo.hidden = true;
+        if (bfPrivacyToggle) bfPrivacyToggle.setAttribute('aria-expanded', 'false');
         activeSummaryVariant = pickSummaryVariant();
         updateComposerPreview();
         compModal.hidden = false;

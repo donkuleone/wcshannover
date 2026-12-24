@@ -164,6 +164,36 @@ describe('board helpers', () => {
     ).toBe('Couple-Ticket Gesuch · Leader');
     expect(
       getBoardPostBadgeLabel(
+        { boardType: 'ticket', direction: 'offer', ticketKind: 'couple_both', role: 'leader' },
+        'en',
+      ),
+    ).toBe('Couple pass offer · both spots');
+    expect(
+      getBoardPostBadgeLabel(
+        { boardType: 'ticket', direction: 'seek', ticketKind: 'couple_both', role: 'any' },
+        'de',
+      ),
+    ).toBe('Couple-Ticket Gesuch · beide Plätze');
+    const coupleBothValid = validateNewBoardPost({
+      eventId: 'evt-1',
+      boardType: 'ticket',
+      direction: 'offer',
+      ticketKind: 'couple_both',
+      role: 'leader',
+      priceAmount: '280',
+      currency: 'EUR',
+      displayName: 'Smooth Whip',
+      email: 'pair@example.org',
+      locale: 'de',
+    });
+    expect(coupleBothValid.ok).toBe(true);
+    if (coupleBothValid.ok) {
+      expect(coupleBothValid.data.ticketKind).toBe('couple_both');
+      expect(coupleBothValid.data.role).toBe('any');
+      expect(coupleBothValid.data.price).toBe('280 €');
+    }
+    expect(
+      getBoardPostBadgeLabel(
         { boardType: 'pairup', direction: 'seek', ticketKind: '', role: 'leader' },
         'de',
       ),

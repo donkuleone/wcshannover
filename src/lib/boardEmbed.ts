@@ -575,16 +575,20 @@ export function renderBoardSectionHtml(params: {
                   ? isEn
                     ? 'Couple pass (1 spot free)'
                     : 'Couple-Ticket (1 Teil frei)'
-                  : k === 'single'
+                  : k === 'couple_both'
                     ? isEn
-                      ? 'Single / Full Pass'
-                      : 'Einzelticket / Full Pass'
-                    : 'Party Pass';
+                      ? 'Couple pass (both spots)'
+                      : 'Couple-Ticket (beide Plätze)'
+                    : k === 'single'
+                      ? isEn
+                        ? 'Single / Full Pass'
+                        : 'Einzelticket / Full Pass'
+                      : 'Party Pass';
               return `<option value="${k}">${label}</option>`;
             }).join('')}
           </select>
         </div>
-        <div class="board-field">
+        <div class="board-field" id="bf-role-wrap">
           <label for="bf-role">${isEn ? 'Role' : 'Rolle'}</label>
           <select id="bf-role" name="role">
             ${BOARD_ROLE_OPTIONS.map((r) => {
@@ -778,6 +782,11 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
     function badgeLabel(p) {
       var role = p.role === 'leader' ? 'Leader' : p.role === 'follower' ? 'Follower' : (isEn ? 'Any role' : 'Egal');
       if (p.boardType === 'ticket') {
+        if (p.ticketKind === 'couple_both') {
+          return p.direction === 'offer'
+            ? (isEn ? 'Couple pass offer · both spots' : 'Couple-Ticket Angebot · beide Plätze')
+            : (isEn ? 'Couple pass request · both spots' : 'Couple-Ticket Gesuch · beide Plätze');
+        }
         if (p.ticketKind === 'couple_part') {
           return p.direction === 'offer'
             ? (isEn ? 'Couple pass offer · ' : 'Couple-Ticket Angebot · ') + role
@@ -937,7 +946,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         if (p.level) metaParts.push('Level: ' + escHtml(p.level));
         var age = formatAge(p.createdAt);
         if (age) metaParts.push(escHtml(age));
-        var badgeCls = p.ticketKind === 'couple_part' ? 'board-badge board-badge-couple' : 'board-badge';
+        var badgeCls = (p.ticketKind === 'couple_part' || p.ticketKind === 'couple_both') ? 'board-badge board-badge-couple' : 'board-badge';
         var entryCls = p.id === highlightedPostId ? 'board-entry board-entry-highlight' : 'board-entry';
         return '<div class="' + entryCls + '" data-board-post-id="' + escHtml(p.id) + '">' +
           '<div class="board-entry-body">' +
@@ -1244,10 +1253,11 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
             '<div class="board-field" id="bme-tk-wrap"' + (!isTicket ? ' hidden' : '') + '><label for="bme-tk">' + (isEn ? 'Ticket type' : 'Ticket-Art') + '</label>' +
             '<select id="bme-tk" name="ticketKind">' +
             '<option value="couple_part"' + (post.ticketKind === 'couple_part' ? ' selected' : '') + '>' + (isEn ? 'Couple pass (1 spot free)' : 'Couple-Ticket (1 Teil frei)') + '</option>' +
+            '<option value="couple_both"' + (post.ticketKind === 'couple_both' ? ' selected' : '') + '>' + (isEn ? 'Couple pass (both spots)' : 'Couple-Ticket (beide Plätze)') + '</option>' +
             '<option value="single"' + (post.ticketKind === 'single' ? ' selected' : '') + '>' + (isEn ? 'Single / Full Pass' : 'Einzelticket / Full Pass') + '</option>' +
             '<option value="party"' + (post.ticketKind === 'party' ? ' selected' : '') + '>Party Pass</option>' +
             '</select></div>' +
-            '<div class="board-field"><label for="bme-role">' + (isEn ? 'Role' : 'Rolle') + '</label>' +
+            '<div class="board-field" id="bme-role-wrap"' + (isTicket && post.ticketKind === 'couple_both' ? ' hidden' : '') + '><label for="bme-role">' + (isEn ? 'Role' : 'Rolle') + '</label>' +
             '<select id="bme-role" name="role">' +
             '<option value="leader"' + (post.role === 'leader' ? ' selected' : '') + '>Leader</option>' +
             '<option value="follower"' + (post.role === 'follower' ? ' selected' : '') + '>Follower</option>' +
@@ -1282,12 +1292,18 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
             if (ni) ni.value = rollBoardAlias(ni.value);
           });
           var typeSel = document.getElementById('bme-type');
-          if (typeSel) typeSel.addEventListener('change', function () {
-            var nowTicket = typeSel.value === 'ticket';
+          var tkSel = document.getElementById('bme-tk');
+          var syncEditFields = function () {
+            var nowTicket = typeSel && typeSel.value === 'ticket';
+            var hideRole = nowTicket && tkSel && tkSel.value === 'couple_both';
             document.getElementById('bme-tk-wrap').hidden = !nowTicket;
             document.getElementById('bme-price-wrap').hidden = !nowTicket;
             document.getElementById('bme-lvl-wrap').hidden = nowTicket;
-          });
+            var rw = document.getElementById('bme-role-wrap');
+            if (rw) rw.hidden = !!hideRole;
+          };
+          if (typeSel) typeSel.addEventListener('change', syncEditFields);
+          if (tkSel) tkSel.addEventListener('change', syncEditFields);
           var delOpenBtn = document.getElementById('bm-open-delete');
           if (delOpenBtn) delOpenBtn.addEventListener('click', renderDeleteConfirm);
           if (ef) ef.addEventListener('submit', function (ev) {
@@ -1296,6 +1312,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
             var fbEl = document.getElementById('bme-fb');
             saveBtn.disabled = true;
             var curType = ef.boardType.value;
+            var curTk = curType === 'ticket' ? ef.ticketKind.value : '';
             fetch('/api/board-action', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
@@ -1304,8 +1321,8 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
                 token: mtok,
                 boardType: curType,
                 direction: ef.direction.value,
-                ticketKind: curType === 'ticket' ? ef.ticketKind.value : '',
-                role: ef.role.value,
+                ticketKind: curTk,
+                role: curType === 'ticket' && curTk === 'couple_both' ? 'any' : ef.role.value,
                 level: curType === 'pairup' ? ef.level.value : '',
                 priceAmount: curType === 'ticket' ? ef.priceAmount.value : '',
                 currency: curType === 'ticket' ? ef.currency.value : 'EUR',
@@ -1428,8 +1445,19 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         document.getElementById('bf-ticket-kind-wrap').hidden = !isTicket;
         document.getElementById('bf-price-wrap').hidden = !isTicket;
         document.getElementById('bf-level-wrap').hidden = isTicket;
+        syncComposerRoleVisibility();
       });
     });
+
+    function syncComposerRoleVisibility() {
+      var tkEl = document.getElementById('bf-ticket-kind');
+      var rwEl = document.getElementById('bf-role-wrap');
+      if (rwEl) {
+        rwEl.hidden = activeType === 'ticket' && !!tkEl && tkEl.value === 'couple_both';
+      }
+    }
+    var bfTkEl = document.getElementById('bf-ticket-kind');
+    if (bfTkEl) bfTkEl.addEventListener('change', syncComposerRoleVisibility);
 
     if (compModal) compModal.querySelectorAll('[data-bdir]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -1454,6 +1482,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         return;
       }
       submitBtn.disabled = true;
+      var chosenTk = activeType === 'ticket' ? compForm.ticketKind.value : '';
       var payload = {
         hp: compForm.hp.value,
         eventId: eventId,
@@ -1462,8 +1491,8 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         eventEndDate: eventEnd,
         boardType: activeType,
         direction: activeDirection,
-        ticketKind: activeType === 'ticket' ? compForm.ticketKind.value : '',
-        role: compForm.role.value,
+        ticketKind: chosenTk,
+        role: activeType === 'ticket' && chosenTk === 'couple_both' ? 'any' : compForm.role.value,
         priceAmount: rawPrice,
         currency: activeType === 'ticket' ? (compForm.currency.value || 'EUR') : 'EUR',
         level: activeType === 'pairup' ? compForm.level.value : '',

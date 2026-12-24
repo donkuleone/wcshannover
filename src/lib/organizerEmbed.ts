@@ -54,7 +54,7 @@ export interface PreviewPost {
   id: string;
   boardType: 'ticket' | 'pairup';
   direction: 'offer' | 'seek';
-  ticketKind: '' | 'single' | 'couple_part' | 'party';
+  ticketKind: '' | 'single' | 'couple_part' | 'couple_both' | 'party';
   role: 'leader' | 'follower' | 'any';
   level: string;
   price: string;

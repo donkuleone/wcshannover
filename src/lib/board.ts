@@ -17,7 +17,7 @@ import {
 
 export type BoardType = 'ticket' | 'pairup';
 export type BoardDirection = 'offer' | 'seek';
-export type BoardTicketKind = '' | 'single' | 'couple_part' | 'party';
+export type BoardTicketKind = '' | 'single' | 'couple_part' | 'couple_both' | 'party';
 export type BoardRole = '' | 'leader' | 'follower' | 'any';
 export type BoardStatus = 'pending' | 'active' | 'paused' | 'done' | 'reported' | 'removed';
 export type BoardManageAction = 'edit' | 'keep' | 'delete' | 'done' | 'pause' | 'resume' | 'remove';
@@ -30,10 +30,12 @@ export type BoardLocale = 'de' | 'en';
  */
 /** WSDC-Skill-Level in aufsteigender Reihenfolge (Schreibweise wie in den offiziellen WSDC Registry Event Rules: „All Star“ ohne Bindestrich). */
 export const WSDC_LEVELS = ['Newcomer', 'Novice', 'Intermediate', 'Advanced', 'All Star', 'Champion'] as const;
-export const BOARD_TICKET_KIND_OPTIONS = ['couple_part', 'single', 'party'] as const satisfies readonly Exclude<
-  BoardTicketKind,
-  ''
->[];
+export const BOARD_TICKET_KIND_OPTIONS = [
+  'couple_part',
+  'couple_both',
+  'single',
+  'party',
+] as const satisfies readonly Exclude<BoardTicketKind, ''>[];
 export const BOARD_ROLE_OPTIONS = ['leader', 'follower', 'any'] as const satisfies readonly Exclude<BoardRole, ''>[];
 export const BOARD_CURRENCY_OPTIONS = [
   'EUR',
@@ -448,7 +450,10 @@ export function validateNewBoardPost(
   const rawTicketKind = cleanText(raw.ticketKind, 20).toLowerCase();
   const ticketKind: BoardTicketKind =
     boardType === 'ticket' &&
-    (rawTicketKind === 'single' || rawTicketKind === 'couple_part' || rawTicketKind === 'party')
+    (rawTicketKind === 'single' ||
+      rawTicketKind === 'couple_part' ||
+      rawTicketKind === 'couple_both' ||
+      rawTicketKind === 'party')
       ? rawTicketKind
       : boardType === 'ticket'
         ? 'single'
@@ -456,7 +461,11 @@ export function validateNewBoardPost(
 
   const rawRole = cleanText(raw.role, 16).toLowerCase();
   const role: BoardRole =
-    rawRole === 'leader' || rawRole === 'follower' || rawRole === 'any' ? rawRole : 'any';
+    boardType === 'ticket' && ticketKind === 'couple_both'
+      ? 'any'
+      : rawRole === 'leader' || rawRole === 'follower' || rawRole === 'any'
+        ? rawRole
+        : 'any';
 
   const rawLevel = cleanText(raw.level, 48);
   const level =
@@ -543,7 +552,10 @@ export function validateEditBoardPost(
   const rawTicketKind = cleanText(raw.ticketKind, 20).toLowerCase();
   const ticketKind: BoardTicketKind =
     boardType === 'ticket' &&
-    (rawTicketKind === 'single' || rawTicketKind === 'couple_part' || rawTicketKind === 'party')
+    (rawTicketKind === 'single' ||
+      rawTicketKind === 'couple_part' ||
+      rawTicketKind === 'couple_both' ||
+      rawTicketKind === 'party')
       ? rawTicketKind
       : boardType === 'ticket'
         ? 'single'
@@ -551,7 +563,11 @@ export function validateEditBoardPost(
 
   const rawRole = cleanText(raw.role, 16).toLowerCase();
   const role: BoardRole =
-    rawRole === 'leader' || rawRole === 'follower' || rawRole === 'any' ? rawRole : 'any';
+    boardType === 'ticket' && ticketKind === 'couple_both'
+      ? 'any'
+      : rawRole === 'leader' || rawRole === 'follower' || rawRole === 'any'
+        ? rawRole
+        : 'any';
 
   const rawLevel = cleanText(raw.level, 48);
   const level =
@@ -667,6 +683,16 @@ export function getBoardPostBadgeLabel(
           : 'Egal';
 
   if (post.boardType === 'ticket') {
+    if (post.ticketKind === 'couple_both') {
+      if (post.direction === 'offer') {
+        return locale === 'en'
+          ? 'Couple pass offer · both spots'
+          : 'Couple-Ticket Angebot · beide Plätze';
+      }
+      return locale === 'en'
+        ? 'Couple pass request · both spots'
+        : 'Couple-Ticket Gesuch · beide Plätze';
+    }
     if (post.ticketKind === 'couple_part') {
       if (post.direction === 'offer') {
         return locale === 'en'

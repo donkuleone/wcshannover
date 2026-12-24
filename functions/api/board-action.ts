@@ -62,7 +62,7 @@ interface PostRow {
   event_id: string;
   board_type: 'ticket' | 'pairup';
   direction: 'offer' | 'seek';
-  ticket_kind: '' | 'single' | 'couple_part' | 'party';
+  ticket_kind: '' | 'single' | 'couple_part' | 'couple_both' | 'party';
   role: '' | 'leader' | 'follower' | 'any';
   display_name: string;
   email: string;
@@ -194,7 +194,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
           event_id: string;
           board_type: 'ticket' | 'pairup';
           direction: 'offer' | 'seek';
-          ticket_kind: '' | 'single' | 'couple_part' | 'party';
+          ticket_kind: '' | 'single' | 'couple_part' | 'couple_both' | 'party';
           role: '' | 'leader' | 'follower' | 'any';
           level: string;
           price: string;

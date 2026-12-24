@@ -126,7 +126,7 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
           event_id: string;
           board_type: 'ticket' | 'pairup';
           direction: 'offer' | 'seek';
-          ticket_kind: '' | 'single' | 'couple_part' | 'party';
+          ticket_kind: '' | 'single' | 'couple_part' | 'couple_both' | 'party';
           role: '' | 'leader' | 'follower' | 'any';
           level: string;
           price: string;
@@ -197,7 +197,7 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
         event_id: string;
         board_type: 'ticket' | 'pairup';
         direction: 'offer' | 'seek';
-        ticket_kind: '' | 'single' | 'couple_part' | 'party';
+        ticket_kind: '' | 'single' | 'couple_part' | 'couple_both' | 'party';
         role: '' | 'leader' | 'follower' | 'any';
         level: string;
         price: string;

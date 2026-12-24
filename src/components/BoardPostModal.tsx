@@ -144,7 +144,7 @@ export function BoardPostModal({
           boardType,
           direction,
           ticketKind: boardType === 'ticket' ? ticketKind : '',
-          role,
+          role: boardType === 'ticket' && ticketKind === 'couple_both' ? 'any' : role,
           level: boardType === 'pairup' ? level.trim() : '',
           priceAmount: boardType === 'ticket' ? cleanPrice : '',
           currency: boardType === 'ticket' ? currency : 'EUR',
@@ -341,33 +341,39 @@ export function BoardPostModal({
                           ? isDe
                             ? 'Couple-Ticket (1 Teil frei)'
                             : 'Couple pass (1 spot free)'
-                          : k === 'single'
+                          : k === 'couple_both'
                             ? isDe
-                              ? 'Einzelticket / Full Pass'
-                              : 'Single / Full Pass'
-                            : 'Party Pass'}
+                              ? 'Couple-Ticket (beide Plätze)'
+                              : 'Couple pass (both spots)'
+                            : k === 'single'
+                              ? isDe
+                                ? 'Einzelticket / Full Pass'
+                                : 'Single / Full Pass'
+                              : 'Party Pass'}
                       </option>
                     ))}
                   </select>
                 </div>
               )}
-              <div>
-                <label for="board-modal-role" class={LABEL_CLASS}>
-                  {isDe ? 'Rolle' : 'Role'}
-                </label>
-                <select
-                  id="board-modal-role"
-                  value={role}
-                  onChange={(e) => setRole((e.currentTarget as HTMLSelectElement).value as BoardRole)}
-                  class={INPUT_CLASS}
-                >
-                  {BOARD_ROLE_OPTIONS.map((r) => (
-                    <option key={r} value={r}>
-                      {r === 'leader' ? 'Leader' : r === 'follower' ? 'Follower' : isDe ? 'Egal / Switch' : 'Any / Switch'}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              {!(boardType === 'ticket' && ticketKind === 'couple_both') && (
+                <div>
+                  <label for="board-modal-role" class={LABEL_CLASS}>
+                    {isDe ? 'Rolle' : 'Role'}
+                  </label>
+                  <select
+                    id="board-modal-role"
+                    value={role}
+                    onChange={(e) => setRole((e.currentTarget as HTMLSelectElement).value as BoardRole)}
+                    class={INPUT_CLASS}
+                  >
+                    {BOARD_ROLE_OPTIONS.map((r) => (
+                      <option key={r} value={r}>
+                        {r === 'leader' ? 'Leader' : r === 'follower' ? 'Follower' : isDe ? 'Egal / Switch' : 'Any / Switch'}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
               {boardType === 'pairup' ? (
                 <div>
                   <label for="board-modal-level" class={LABEL_CLASS}>

@@ -14,6 +14,7 @@ import {
   BOARD_CURRENCY_OPTIONS,
   BOARD_DISPLAY_NAME_MAX_LENGTH,
   BOARD_ROLE_OPTIONS,
+  BOARD_SUMMARY_TEMPLATES,
   BOARD_TICKET_KIND_OPTIONS,
   WSDC_LEVELS,
   extractDefaultBoardPrice,
@@ -953,42 +954,59 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         return days === 1 ? 'vor 1 Tag' : ('vor ' + days + ' Tagen');
       };
 
+      var SUMMARY_TPL = ${JSON.stringify(BOARD_SUMMARY_TEMPLATES[isEn ? 'en' : 'de'])};
+      var hashSummaryIdx = function (seed, mod) {
+        if (mod <= 1) return 0;
+        var h = 2166136261;
+        var s = String(seed || '');
+        for (var k = 0; k < s.length; k++) {
+          h ^= s.charCodeAt(k);
+          h = Math.imul(h, 16777619);
+        }
+        return (h >>> 0) % mod;
+      };
       var postSummary = function (p) {
         var name = String(p.displayName || '').trim() || (isEn ? 'Someone' : 'Jemand');
         var price = String(p.price || '').trim();
         var level = String(p.level || '').trim();
         var roleWord = p.role === 'leader' ? 'Leader' : p.role === 'follower' ? 'Follower' : (isEn ? 'Switch / any role' : 'Switch / egal');
-        if (p.boardType === 'ticket') {
+        var typeKey = p.boardType === 'ticket' ? 'ticket' : 'pairup';
+        var dirKey = p.direction === 'offer' ? 'offer' : 'seek';
+        var pool = (SUMMARY_TPL[typeKey] && SUMMARY_TPL[typeKey][dirKey]) || [];
+        var seed = String(p.id || '').trim() || [p.displayName, p.boardType, p.direction, p.ticketKind, p.role, p.level, p.price].join('|');
+        var tpl = pool[hashSummaryIdx(seed, pool.length)] || '';
+        if (typeKey === 'ticket') {
           var rolePart = (p.ticketKind === 'couple_both' || p.role === 'any' || !p.role) ? '' : (' (' + roleWord + ')');
           var pricePart = price ? ((isEn ? ' for ' : ' für ') + price) : '';
-          if (isEn) {
-            var nounEn = p.ticketKind === 'couple_both'
+          var noun = isEn
+            ? (p.ticketKind === 'couple_both'
               ? 'a full couple pass (both spots)'
               : p.ticketKind === 'couple_part'
                 ? '1 spot of a couple pass'
                 : p.ticketKind === 'party'
                   ? 'a party pass'
-                  : 'a ticket';
-            return (p.direction === 'offer' ? name + ' is offering ' : name + ' is looking for ') + nounEn + rolePart + pricePart + '.';
-          }
-          var nounDe = p.ticketKind === 'couple_both'
-            ? 'ein komplettes Couple-Ticket (beide Plätze)'
-            : p.ticketKind === 'couple_part'
-              ? '1 Platz eines Couple-Tickets'
-              : p.ticketKind === 'party'
-                ? '1 Party Pass'
-                : '1 Ticket';
-          return p.direction === 'offer'
-            ? name + ' bietet ' + nounDe + rolePart + pricePart + ' an.'
-            : name + ' sucht ' + nounDe + rolePart + pricePart + '.';
+                  : 'a ticket')
+            : (p.ticketKind === 'couple_both'
+              ? 'ein komplettes Couple-Ticket (beide Plätze)'
+              : p.ticketKind === 'couple_part'
+                ? '1 Platz eines Couple-Tickets'
+                : p.ticketKind === 'party'
+                  ? '1 Party Pass'
+                  : '1 Ticket');
+          return tpl
+            .replace(/\{name\}/g, name)
+            .replace(/\{noun\}/g, noun)
+            .replace(/\{role\}/g, rolePart)
+            .replace(/\{price\}/g, pricePart)
+            .replace(/\{level\}/g, '');
         }
         var levelPart = level ? (isEn ? ' (level: ' + level + ')' : ' (Level: ' + level + ')') : '';
-        if (isEn) {
-          return (p.direction === 'offer' ? name + ' is available as ' : name + ' is looking for ') + roleWord + levelPart + '.';
-        }
-        return p.direction === 'offer'
-          ? name + ' bietet sich als ' + roleWord + ' an' + levelPart + '.'
-          : name + ' sucht eine:n Partner:in (' + roleWord + ')' + levelPart + '.';
+        return tpl
+          .replace(/\{name\}/g, name)
+          .replace(/\{noun\}/g, '')
+          .replace(/\{role\}/g, roleWord)
+          .replace(/\{price\}/g, '')
+          .replace(/\{level\}/g, levelPart);
       };
 
       html += '<div class="board-list">' + visible.map(function (p, i) {

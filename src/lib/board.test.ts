@@ -3,6 +3,7 @@ import {
   BOARD_ALIAS_ADJECTIVES,
   BOARD_ALIAS_NOUNS,
   BOARD_DISPLAY_NAME_MAX_LENGTH,
+  BOARD_SUMMARY_TEMPLATES,
   buildBoardActionUrl,
   buildBoardConfirmEmail,
   buildBoardExpiredEmail,
@@ -408,51 +409,78 @@ describe('board helpers', () => {
     expect(validateBoardDisplayName('ticket.de', 'de').ok).toBe(false);
   });
 
-  it('builds friendly DE/EN 1-sentence summaries from structured board fields', () => {
-    expect(
-      formatBoardPostSummary(
-        {
-          displayName: 'Smooth Whip',
-          boardType: 'ticket',
-          direction: 'offer',
-          ticketKind: 'couple_part',
-          role: 'leader',
-          level: '',
-          price: '145 €',
-        },
-        'de',
-      ),
-    ).toBe('Smooth Whip bietet 1 Platz eines Couple-Tickets (Leader) für 145 € an.');
+  it('builds deterministic varied DE/EN 1-sentence summaries from 20 templates per bucket', () => {
+    for (const locale of ['de', 'en'] as const) {
+      for (const boardType of ['ticket', 'pairup'] as const) {
+        for (const direction of ['offer', 'seek'] as const) {
+          const list = BOARD_SUMMARY_TEMPLATES[locale][boardType][direction];
+          expect(list).toHaveLength(20);
+          expect(new Set(list).size).toBe(20);
+        }
+      }
+    }
 
-    expect(
-      formatBoardPostSummary(
-        {
-          displayName: 'Steady Tuck',
-          boardType: 'ticket',
-          direction: 'offer',
-          ticketKind: 'couple_both',
-          role: 'any',
-          level: '',
-          price: '280 €',
-        },
-        'en',
-      ),
-    ).toBe('Steady Tuck is offering a full couple pass (both spots) for 280 €.');
+    const baseTicketDe = {
+      id: 'bp_0000000000000001',
+      displayName: 'Smooth Whip',
+      boardType: 'ticket' as const,
+      direction: 'offer' as const,
+      ticketKind: 'couple_part' as const,
+      role: 'leader' as const,
+      level: '',
+      price: '145 €',
+    };
+    const s1 = formatBoardPostSummary(baseTicketDe, 'de');
+    const s2 = formatBoardPostSummary(baseTicketDe, 'de');
+    expect(s1).toBe(s2);
+    expect(s1).toContain('Smooth Whip');
+    expect(s1).toContain('1 Platz eines Couple-Tickets');
+    expect(s1).toContain('(Leader)');
+    expect(s1).toContain('145 €');
+    expect(s1).not.toMatch(/\{[a-z]+\}/);
 
-    expect(
-      formatBoardPostSummary(
-        {
-          displayName: 'Playful Spark',
-          boardType: 'pairup',
-          direction: 'seek',
-          ticketKind: '',
-          role: 'follower',
-          level: 'Novice',
-          price: '',
-        },
-        'de',
+    const distinctSummaries = new Set(
+      Array.from({ length: 40 }, (_, i) =>
+        formatBoardPostSummary({ ...baseTicketDe, id: `bp_post_${i}` }, 'de'),
       ),
-    ).toBe('Playful Spark sucht eine:n Partner:in (Follower) (Level: Novice).');
+    );
+    expect(distinctSummaries.size).toBeGreaterThan(5);
+
+    const coupleBothEn = formatBoardPostSummary(
+      {
+        id: 'bp_couple_both',
+        displayName: 'Steady Tuck',
+        boardType: 'ticket',
+        direction: 'offer',
+        ticketKind: 'couple_both',
+        role: 'any',
+        level: '',
+        price: '280 €',
+      },
+      'en',
+    );
+    expect(coupleBothEn).toContain('Steady Tuck');
+    expect(coupleBothEn).toContain('a full couple pass (both spots)');
+    expect(coupleBothEn).toContain('280 €');
+    expect(coupleBothEn).not.toMatch(/\{[a-z]+\}/);
+
+    const pairupDe = formatBoardPostSummary(
+      {
+        id: 'bp_pairup_de',
+        displayName: 'Playful Spark',
+        boardType: 'pairup',
+        direction: 'seek',
+        ticketKind: '',
+        role: 'follower',
+        level: 'Novice',
+        price: '',
+      },
+      'de',
+    );
+    expect(pairupDe).toContain('Playful Spark');
+    expect(pairupDe).toContain('Follower');
+    expect(pairupDe).toContain('(Level: Novice)');
+    expect(pairupDe).not.toMatch(/\{[a-z]+\}/);
   });
 
   it('extracts sensible integer default ticket prices from event price strings', () => {

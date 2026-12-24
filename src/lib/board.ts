@@ -803,11 +803,224 @@ export function getBoardPostBadgeLabel(
 }
 
 /**
- * Erzeugt eine freundliche, eindeutige 1-Satz-Kurzbeschreibung rein aus den strukturierten Feldern
- * (ohne Freitext, 100 % zweisprachig DE/EN).
+ * Je 20 WCS-freundliche Satzvorlagen pro Kategorie, Richtung und Sprache (160 insgesamt).
+ * Single Source of Truth für Preact (`BoardLandingPage`) und das Event-Seiten-Embed (`boardEmbed.ts`).
+ */
+export const BOARD_SUMMARY_TEMPLATES: Record<
+  BoardLocale,
+  Record<BoardType, Record<BoardDirection, readonly string[]>>
+> = {
+  de: {
+    ticket: {
+      offer: [
+        '{name} gibt {noun}{role}{price} ab.',
+        '{name} lässt {noun}{role}{price} weiterziehen.',
+        'Frisch aus dem Sugar Push: {name} bietet {noun}{role}{price} an.',
+        '{name} hat {noun}{role}{price} übrig und freut sich auf Ablöse.',
+        '{name} reicht {noun}{role}{price} an die nächste Tanzfläche weiter.',
+        '{name} tauscht die eigenen Pläne und gibt {noun}{role}{price} frei.',
+        'Gute Nachrichten: {name} verkauft {noun}{role}{price}.',
+        '{name} hat {noun}{role}{price} abzugeben – wer springt ein?',
+        '{name} macht Platz im Kalender und bietet {noun}{role}{price} an.',
+        '{name} sucht ein neues Zuhause für {noun}{role}{price}.',
+        '{name} lässt den Spot nicht verfallen: {noun}{role}{price} verfügbar.',
+        'Gerade frei geworden: {name} bietet {noun}{role}{price} an.',
+        '{name} hat noch {noun}{role}{price} im Angebot.',
+        '{name} übergibt {noun}{role}{price} in gute Tanzschuhe.',
+        'Kurzfristig frei: {name} gibt {noun}{role}{price} ab.',
+        '{name} schickt {noun}{role}{price} zurück in den Slot.',
+        'Wer zuerst schreibt, tanzt: {name} bietet {noun}{role}{price} an.',
+        '{name} möchte {noun}{role}{price} weitergeben.',
+        '{name} hat {noun}{role}{price} abzugeben – ab auf die Fläche damit!',
+        'Aus dem eigenen Bestand: {name} bietet {noun}{role}{price} an.',
+      ],
+      seek: [
+        '{name} sucht {noun}{role}{price}.',
+        '{name} hält die Augen offen nach {noun}{role}{price}.',
+        '{name} würde für {noun}{role}{price} glatt die Tanzschuhe polieren.',
+        '{name} fahndet nach {noun}{role}{price} – Hinweise willkommen.',
+        '{name} möchte auf die Fläche und sucht {noun}{role}{price}.',
+        '{name} hofft noch auf {noun}{role}{price}.',
+        '{name} hat die Tasche schon halb gepackt und sucht {noun}{role}{price}.',
+        '{name} würde sich riesig über {noun}{role}{price} freuen.',
+        '{name} hat noch Platz im Kalender für {noun}{role}{price}.',
+        '{name} sucht dringend noch {noun}{role}{price}.',
+        '{name} will nicht nur zuschauen und sucht {noun}{role}{price}.',
+        '{name} hält im Slot Ausschau nach {noun}{role}{price}.',
+        '{name} hat FOMO und sucht {noun}{role}{price}.',
+        '{name} fragt in die Runde nach {noun}{role}{price}.',
+        '{name} möchte noch mitmischen – gesucht wird {noun}{role}{price}.',
+        '{name} sucht {noun}{role}{price} für ein unvergessliches Wochenende.',
+        '{name} wartet auf einen Glückstreffer: {noun}{role}{price} gesucht.',
+        '{name} hat die Musik schon im Ohr und sucht {noun}{role}{price}.',
+        '{name} nimmt dir {noun}{role}{price} gerne ab.',
+        '{name} ist bereit einzuspringen – gesucht: {noun}{role}{price}.',
+      ],
+    },
+    pairup: {
+      offer: [
+        '{name} bietet sich als {role} an{level}.',
+        '{name} ist startklar als {role}{level}.',
+        '{name} hätte noch einen freien Slot als {role}{level}.',
+        '{name} scharrt schon mit den Tanzschuhen – verfügbar als {role}{level}.',
+        '{name} steht als {role} bereit für den nächsten Anchor{level}.',
+        '{name} bringt gute Laune mit und tanzt als {role}{level}.',
+        '{name} ist noch zu haben – als {role}{level}.',
+        '{name} freut sich über eine gemeinsame Anmeldung als {role}{level}.',
+        '{name} wartet mit geschnürten Schuhen als {role}{level}.',
+        '{name} hat Energie für viele Runden als {role}{level}.',
+        '{name} meldet sich einsatzbereit als {role}{level}.',
+        '{name} steht für die nächste Connection als {role} bereit{level}.',
+        '{name} hat noch Kapazität im Slot – als {role}{level}.',
+        '{name} würde gerne als {role} mit dir an den Start gehen{level}.',
+        '{name} ist flexibel, motiviert und verfügbar als {role}{level}.',
+        '{name} gibt den Takt (oder folgt ihm) als {role}{level}.',
+        '{name} wäre am Start als {role}{level}.',
+        '{name} bringt Zeit, Lust und Rollen-Power als {role} mit{level}.',
+        '{name} sucht jemanden, der noch eine:n {role} braucht{level}.',
+        '{name} sagt „Yes“ zur Tanzfläche – verfügbar als {role}{level}.',
+      ],
+      seek: [
+        '{name} sucht eine:n Partner:in ({role}){level}.',
+        '{name} sucht jemanden zum Swingen ({role}){level}.',
+        '{name} braucht noch Verstärkung am anderen Ende des Slots ({role}){level}.',
+        '{name} sucht eine:n {role} für gemeinsame Runden{level}.',
+        '{name} vermisst noch die passende Connection ({role}){level}.',
+        '{name} möchte nicht solo an den Start – gesucht: {role}{level}.',
+        '{name} braucht noch jemanden zum Anmelden ({role}){level}.',
+        '{name} sucht den perfekten Gegenpart ({role}){level}.',
+        '{name} hat die Tanzschuhe bereit, es fehlt nur noch: {role}{level}.',
+        '{name} sucht eine:n {role} für entspannte West-Coast-Swing-Runden{level}.',
+        '{name} hält Ausschau nach einer:m {role}{level}.',
+        '{name} findet: Zu zweit swingt es sich besser – gesucht: {role}{level}.',
+        '{name} möchte den Slot füllen und sucht: {role}{level}.',
+        '{name} sucht noch das fehlende Puzzleteil ({role}){level}.',
+        '{name} freut sich auf eine Nachricht von einer:m {role}{level}.',
+        '{name} sucht Verstärkung für die Fläche ({role}){level}.',
+        '{name} hätte gerne eine:n {role} an der Seite{level}.',
+        '{name} sucht jemanden, der die Rolle {role} übernimmt{level}.',
+        '{name} tanzt lieber im Duo – gesucht wird: {role}{level}.',
+        '{name} sucht eine:n motivierte:n {role} für dieses Event{level}.',
+      ],
+    },
+  },
+  en: {
+    ticket: {
+      offer: [
+        '{name} is offering {noun}{role}{price}.',
+        '{name} is passing on {noun}{role}{price}.',
+        '{name} has {noun}{role}{price} looking for a new dance home.',
+        'Fresh off the slot: {name} is offering {noun}{role}{price}.',
+        '{name} is letting go of {noun}{role}{price}.',
+        'Change of plans – {name} is selling {noun}{role}{price}.',
+        'Good news: {name} has {noun}{role}{price} available.',
+        '{name} is handing off {noun}{role}{price} to the next dancer.',
+        'Just opened up: {name} is offering {noun}{role}{price}.',
+        '{name} doesn’t want this spot to go to waste: {noun}{role}{price}.',
+        '{name} has {noun}{role}{price} up for grabs.',
+        '{name} is clearing the calendar and offering {noun}{role}{price}.',
+        '{name} is sending {noun}{role}{price} back onto the dance floor.',
+        'Ready to transfer: {name} has {noun}{role}{price}.',
+        '{name} would love to pass on {noun}{role}{price}.',
+        'One less FOMO problem: {name} is offering {noun}{role}{price}.',
+        '{name} is putting {noun}{role}{price} back into rotation.',
+        'Up for adoption: {name} has {noun}{role}{price}.',
+        '{name} is ready to part with {noun}{role}{price}.',
+        'Grab your dance shoes – {name} is offering {noun}{role}{price}.',
+      ],
+      seek: [
+        '{name} is looking for {noun}{role}{price}.',
+        '{name} is on the hunt for {noun}{role}{price}.',
+        '{name} has dance shoes ready and needs {noun}{role}{price}.',
+        '{name} is hoping to snag {noun}{role}{price}.',
+        '{name} wants in on the fun and is seeking {noun}{role}{price}.',
+        '{name} has a bag half-packed and needs {noun}{role}{price}.',
+        '{name} would be thrilled to take {noun}{role}{price}.',
+        '{name} is keeping an eye out for {noun}{role}{price}.',
+        '{name} still has room in the calendar for {noun}{role}{price}.',
+        '{name} refuses to sit this one out and wants {noun}{role}{price}.',
+        '{name} is fighting FOMO and looking for {noun}{role}{price}.',
+        '{name} is asking around for {noun}{role}{price}.',
+        '{name} is ready to step in for {noun}{role}{price}.',
+        '{name} is crossing fingers for {noun}{role}{price}.',
+        '{name} hears the music calling and needs {noun}{role}{price}.',
+        '{name} is gladly taking {noun}{role}{price} off your hands.',
+        '{name} wants to hit the floor – seeking {noun}{role}{price}.',
+        '{name} is watching the slot for {noun}{role}{price}.',
+        '{name} would love to adopt {noun}{role}{price}.',
+        '{name} is just one message away from {noun}{role}{price}.',
+      ],
+    },
+    pairup: {
+      offer: [
+        '{name} is available as {role}{level}.',
+        '{name} is ready to hit the floor as {role}{level}.',
+        '{name} has an open slot as {role}{level}.',
+        '{name} has dance shoes laced up and is free as {role}{level}.',
+        '{name} is ready to anchor up as {role}{level}.',
+        '{name} brings good vibes and dances as {role}{level}.',
+        '{name} is up for grabs as {role}{level}.',
+        '{name} would love to team up as {role}{level}.',
+        '{name} is warmed up and available as {role}{level}.',
+        '{name} has plenty of energy for social rounds as {role}{level}.',
+        '{name} is reporting for duty as {role}{level}.',
+        '{name} is ready for a smooth connection as {role}{level}.',
+        '{name} has room in the slot as {role}{level}.',
+        '{name} is happy to partner up as {role}{level}.',
+        '{name} is all set and ready to register as {role}{level}.',
+        '{name} is looking to fill someone’s partner spot as {role}{level}.',
+        '{name} is bringing groove and availability as {role}{level}.',
+        '{name} is in and ready as {role}{level}.',
+        '{name} says yes to the dance floor as {role}{level}.',
+        '{name} is open to pairing up as {role}{level}.',
+      ],
+      seek: [
+        '{name} is looking for {role}{level}.',
+        '{name} is looking for someone to swing with ({role}){level}.',
+        '{name} needs backup at the other end of the slot ({role}){level}.',
+        '{name} is searching for a {role} to team up with{level}.',
+        '{name} is missing the other half of the connection ({role}){level}.',
+        '{name} doesn’t want to register solo – seeking {role}{level}.',
+        '{name} needs a partner in crime ({role}){level}.',
+        '{name} is looking for the right counterpart ({role}){level}.',
+        '{name} has dance shoes ready – just missing {role}{level}.',
+        '{name} wants to partner up with a {role}{level}.',
+        '{name} is keeping an eye out for {role}{level}.',
+        '{name} thinks swinging is better in pairs – seeking {role}{level}.',
+        '{name} is trying to fill the slot and needs {role}{level}.',
+        '{name} is looking for the missing puzzle piece ({role}){level}.',
+        '{name} would love to hear from a {role}{level}.',
+        '{name} needs floor backup ({role}){level}.',
+        '{name} wants a {role} on the roster{level}.',
+        '{name} is searching for someone to dance {role}{level}.',
+        '{name} prefers dancing as a duo – looking for {role}{level}.',
+        '{name} is hoping to match with a {role} for this event{level}.',
+      ],
+    },
+  },
+};
+
+export function hashBoardSummaryIndex(seed: string, modulo: number): number {
+  if (modulo <= 1) return 0;
+  let h = 2166136261;
+  const s = String(seed || '');
+  for (let i = 0; i < s.length; i += 1) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0) % modulo;
+}
+
+/**
+ * Erzeugt eine freundliche, abwechslungsreiche 1-Satz-Kurzbeschreibung rein aus den strukturierten Feldern
+ * (ohne Freitext, 100 % zweisprachig DE/EN, deterministisch über `post.id` gehasht).
  */
 export function formatBoardPostSummary(
-  post: Pick<BoardPostPublic, 'displayName' | 'boardType' | 'direction' | 'ticketKind' | 'role' | 'level' | 'price'>,
+  post: Partial<Pick<BoardPostPublic, 'id'>> &
+    Pick<
+      BoardPostPublic,
+      'displayName' | 'boardType' | 'direction' | 'ticketKind' | 'role' | 'level' | 'price'
+    >,
   locale: BoardLocale,
 ): string {
   const name = String(post.displayName || '').trim() || (locale === 'en' ? 'Someone' : 'Jemand');
@@ -822,57 +1035,49 @@ export function formatBoardPostSummary(
           ? 'Switch / any role'
           : 'Switch / egal';
 
+  const pool = BOARD_SUMMARY_TEMPLATES[locale][post.boardType][post.direction];
+  const seed =
+    String(post.id || '').trim() ||
+    [post.displayName, post.boardType, post.direction, post.ticketKind, post.role, post.level, post.price].join('|');
+  const template = pool[hashBoardSummaryIndex(seed, pool.length)] || pool[0];
+
   if (post.boardType === 'ticket') {
     const rolePart =
       post.ticketKind === 'couple_both' || post.role === 'any' || !post.role
         ? ''
         : ` (${roleWord})`;
-    const pricePart = price
-      ? locale === 'en'
-        ? ` for ${price}`
-        : ` für ${price}`
-      : '';
-
-    if (locale === 'en') {
-      const noun =
-        post.ticketKind === 'couple_both'
+    const pricePart = price ? (locale === 'en' ? ` for ${price}` : ` für ${price}`) : '';
+    const noun =
+      locale === 'en'
+        ? post.ticketKind === 'couple_both'
           ? 'a full couple pass (both spots)'
           : post.ticketKind === 'couple_part'
             ? '1 spot of a couple pass'
             : post.ticketKind === 'party'
               ? 'a party pass'
-              : 'a ticket';
-      return post.direction === 'offer'
-        ? `${name} is offering ${noun}${rolePart}${pricePart}.`
-        : `${name} is looking for ${noun}${rolePart}${pricePart}.`;
-    }
-
-    const nounDe =
-      post.ticketKind === 'couple_both'
-        ? 'ein komplettes Couple-Ticket (beide Plätze)'
-        : post.ticketKind === 'couple_part'
-          ? '1 Platz eines Couple-Tickets'
-          : post.ticketKind === 'party'
-            ? '1 Party Pass'
-            : '1 Ticket';
-    return post.direction === 'offer'
-      ? `${name} bietet ${nounDe}${rolePart}${pricePart} an.`
-      : `${name} sucht ${nounDe}${rolePart}${pricePart}.`;
+              : 'a ticket'
+        : post.ticketKind === 'couple_both'
+          ? 'ein komplettes Couple-Ticket (beide Plätze)'
+          : post.ticketKind === 'couple_part'
+            ? '1 Platz eines Couple-Tickets'
+            : post.ticketKind === 'party'
+              ? '1 Party Pass'
+              : '1 Ticket';
+    return template
+      .replace(/\{name\}/g, name)
+      .replace(/\{noun\}/g, noun)
+      .replace(/\{role\}/g, rolePart)
+      .replace(/\{price\}/g, pricePart)
+      .replace(/\{level\}/g, '');
   }
 
-  const levelPart = level
-    ? locale === 'en'
-      ? ` (level: ${level})`
-      : ` (Level: ${level})`
-    : '';
-  if (locale === 'en') {
-    return post.direction === 'offer'
-      ? `${name} is available as ${roleWord}${levelPart}.`
-      : `${name} is looking for ${roleWord}${levelPart}.`;
-  }
-  return post.direction === 'offer'
-    ? `${name} bietet sich als ${roleWord} an${levelPart}.`
-    : `${name} sucht eine:n Partner:in (${roleWord})${levelPart}.`;
+  const levelPart = level ? (locale === 'en' ? ` (level: ${level})` : ` (Level: ${level})`) : '';
+  return template
+    .replace(/\{name\}/g, name)
+    .replace(/\{noun\}/g, '')
+    .replace(/\{role\}/g, roleWord)
+    .replace(/\{price\}/g, '')
+    .replace(/\{level\}/g, levelPart);
 }
 
 export function buildBoardActionUrl(

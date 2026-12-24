@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-24T09:21:21.577Z",
-  "count": 744,
+  "generatedAt": "2026-12-24T10:44:52.348Z",
+  "count": 747,
   "translations": {
     "at-social-graz-connydado-20270115": {
       "beschreibung": "Open Friday dance night at Tanzschule Conny & Dado in Graz featuring West Coast Swing alongside Ballroom and Salsa. Instructors are available across multiple rooms to answer questions, welcoming beginners and experienced social dancers alike. The dance school on Körösistraße is located north of the city center and reachable via public transit.",
@@ -1629,6 +1629,16 @@
       "highlight": "Europe's largest dance festival at Europa-Park Rust featuring 6 days of programming starting on Leap Day, February 29, 2028, with major evening shows and WSDC competitions right in the resort.",
       "preis": "See organizer website"
     },
+    "ev-wsdc-euro-dance-fest-feb29": {
+      "beschreibung": "Official WSDC Registry Event held as part of the six-day Euro Dance Festival at Europa-Park Rust, featuring a dedicated West Coast Swing track and official WSDC competitions. This major festival brings together numerous dance styles with international workshops and grand evening shows.\n\nWorkshops, socials, and competitions take place in the Europa-Park Confertainment Center and resort venues. Accommodations are available directly in the themed Europa-Park hotels or in surrounding guesthouses and hotels in Rust; travel is convenient via Ringsheim/Europa-Park train station with a shuttle bus connection.",
+      "highlight": "Europe's largest dance festival at Europa-Park Rust, featuring 6 days of programming, numerous dance styles, evening shows, and integrated WSDC competitions.",
+      "preis": "See organizer website"
+    },
+    "ev-wsdc-euro-dance-fest-mar30": {
+      "beschreibung": "Official WSDC Registry Event held as part of the six-day Euro Dance Festival at Europa-Park Rust, featuring a dedicated West Coast Swing track and official WSDC competitions. This major festival brings together numerous dance styles with international workshops and grand evening shows.\n\nWorkshops, socials, and competitions take place in the Europa-Park Confertainment Center and resort venues. Accommodations are available directly in the themed Europa-Park hotels or in surrounding guesthouses and hotels in Rust; travel is convenient via Ringsheim/Europa-Park train station with a shuttle bus connection.",
+      "highlight": "Europe's largest dance festival at Europa-Park Rust, featuring 6 days of programming, numerous dance styles, evening shows, and integrated WSDC competitions.",
+      "preis": "See organizer website"
+    },
     "ev-wsdc-festival-city-swing-jun27": {
       "beschreibung": "British summer WSDC Registry festival by Moonshine Dance, heading to Newcastle in North East England in 2027 with workshops, WSDC competitions, and spirited social nights.\n\nAs an all-in-one event, all workshops, competitions, parties, and accommodations are under one roof at the event hotel Britannia Hotel Newcastle Airport (NE13 8DJ) – passes and rooms can be booked directly as a package (room packages often include breakfast and dinner). The location right by Newcastle Airport ensures very short travel times from abroad; additional hotels are available around the airport.",
       "preis": "See organizer website"
@@ -1780,6 +1790,10 @@
     "ev-wsdc-global-halloween-swingthing-oct27": {
       "beschreibung": "Iconic autumn Halloween WSDC Registry Event in Orange County, California, featuring top-notch workshops, spirited costume flair, official WSDC competitions, and late-night socials.\n\nThe venue and all-in-one event hotel is the Hilton Orange County/Costa Mesa. John Wayne Airport (SNA) is just about a 5-minute drive away, offering short walking distances between hotel rooms, dining, and the ballroom.",
       "highlight": "Themed intensive \"The Dark Arts of West Coast Swing\": Combines a classic October WSDC weekend with high-level Halloween specialty intensives.",
+      "preis": "See organizer website"
+    },
+    "ev-wsdc-global-high-desert-dance-classic-mar27": {
+      "beschreibung": "Official WSDC Registry Event in Lancaster, Southern California, featuring West Coast Swing workshops, social dancing, and WSDC-ranked competitions. This three-day event offers a compact alternative to the major US metropolitan conventions.\n\nThe weekend is hosted at Lancaster High School (44701 32nd Street West, Lancaster, CA 93536). Out-of-town guests can find hotels and accommodations in Lancaster, with travel convenient via the greater Los Angeles area (LAX or Burbank).",
       "preis": "See organizer website"
     },
     "ev-wsdc-global-honey-fest-apr27": {

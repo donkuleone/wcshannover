@@ -354,7 +354,7 @@ export function renderLandingPageHtml(
   const hubHref = getLocalizedRoute(hubRoute, locale, brand.id);
   const hubLabel = isCountry ? (isEn ? 'WSDC Overview' : 'WSDC-Übersicht') : 'Events';
   const filterQuery = isCountry
-    ? `?wsdc=all&reg=off&pro=off&country=${encodeURIComponent(page.countryCode)}`
+    ? `?reg=off&pro=off&wsdc=all&country=${encodeURIComponent(page.countryCode)}`
     : `?cats=all&reg=all&pro=de&wsdc=all&city=${encodeURIComponent(page.key)}`;
   const filterCtaHref = `${hubHref}${filterQuery}`;
   const timelineCtaHref = `${getLocalizedRoute('planer', locale, brand.id)}${filterQuery}`;

@@ -108,10 +108,10 @@ describe('static city & WSDC country landing pages (Split-Indexing)', () => {
     expect(htmlEn).toContain('"@type": "BreadcrumbList"');
     expect(htmlEn).toContain('WSDC Events in France');
     expect(htmlEn).toContain('Open France WSDC list →');
-    expect(htmlEn).toContain('href="/wsdc/?wsdc=all&amp;reg=off&amp;pro=off&amp;country=FR" rel="nofollow"');
-    expect(htmlEn).toContain('href="/planner/?wsdc=all&amp;reg=off&amp;pro=off&amp;country=FR" rel="nofollow"');
-    expect(htmlEn).toContain('href="/calendar/?wsdc=all&amp;reg=off&amp;pro=off&amp;country=FR" rel="nofollow"');
-    expect(htmlEn).toContain('href="/map/?wsdc=all&amp;reg=off&amp;pro=off&amp;country=FR" rel="nofollow"');
+    expect(htmlEn).toContain('href="/wsdc/?reg=off&amp;pro=off&amp;wsdc=all&amp;country=FR" rel="nofollow"');
+    expect(htmlEn).toContain('href="/planner/?reg=off&amp;pro=off&amp;wsdc=all&amp;country=FR" rel="nofollow"');
+    expect(htmlEn).toContain('href="/calendar/?reg=off&amp;pro=off&amp;wsdc=all&amp;country=FR" rel="nofollow"');
+    expect(htmlEn).toContain('href="/map/?reg=off&amp;pro=off&amp;wsdc=all&amp;country=FR" rel="nofollow"');
     expect(htmlEn).not.toContain('Hannover');
 
     const cityEvents = Array.from({ length: 6 }, (_, i) =>

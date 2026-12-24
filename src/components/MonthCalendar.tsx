@@ -885,6 +885,7 @@ export function MonthCalendar({
                 <a
                   id="calendar-fullpage-link"
                   href={fullPageHref}
+                  rel={fullPageHref.includes('?') ? 'nofollow' : undefined}
                   onClick={() => trackUmamiEvent('Kontext-Link: Planer', { ziel: 'kalender' })}
                   class="font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
                 >

@@ -908,6 +908,7 @@ export function App() {
                       <a
                         id="timeline-fullpage-link"
                         href={`${getLocalizedRoute('planer', locale)}${buildPlannerFilterSearch(filterState)}`}
+                        rel={buildPlannerFilterSearch(filterState) ? 'nofollow' : undefined}
                         onClick={() => trackUmamiEvent('Kontext-Link: Planer', { ziel: 'planer' })}
                         class="text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
                       >
@@ -917,6 +918,7 @@ export function App() {
                       <a
                         id="events-fullpage-link"
                         href={`${getLocalizedRoute('events', locale)}${buildPlannerFilterSearch(filterState)}`}
+                        rel={buildPlannerFilterSearch(filterState) ? 'nofollow' : undefined}
                         onClick={() => trackUmamiEvent('Kontext-Link: Planer', { ziel: 'events' })}
                         class="text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
                       >

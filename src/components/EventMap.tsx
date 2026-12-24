@@ -813,6 +813,7 @@ export function EventMap({
             <a
               id="map-fullpage-link"
               href={fullPageHref}
+              rel={fullPageHref.includes('?') ? 'nofollow' : undefined}
               onClick={() => trackUmamiEvent('Kontext-Link: Planer', { ziel: 'karte' })}
               class="font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
             >

@@ -1,9 +1,10 @@
 # Auftrag: WSDC-Events (Europa) & Deutschlandweite Pro-Events (> 175 km Luftlinie)
 
-Lies zuerst verbindlich `prompts/sheet_rules.md` und alle vorhandenen Einträge in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=1000` mit `Authorization: Bearer $ADMIN_API_TOKEN`). Vermeide Duplikate.
+Lies zuerst verbindlich `prompts/sheet_rules.md` und alle vorhandenen Einträge in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren bis alle Seiten geladen sind, z. B. `offset=500`, `1000`, …). Vermeide Duplikate.
 
 ## Fokus dieses Laufs (ausschließlich WSDC Europa & DE-weite Pro-Events)
-1. **Offizielle europäische WSDC-Events (aktuelles Jahr & Folgejahr):**
+1. **Offizielle europäische WSDC-Events (alle aktiven kommenden Events mit `start_date >= heute`):**
+   * Optionaler Schnell-Check vorab: `node scripts/diff-wsdc-events.mjs --scope=eu` listet deterministisch alle fehlenden aktiven europäischen WSDC-Events sowie nicht mehr aktive `wsdc: true`-Einträge aus `public/data/events.json`.
    * Gleiche alle europäischen WSDC-Events gegen die offizielle WSDC Points Registry API `https://points.worldsdc.com/api/events` (sowie ergänzend `https://worldsdc.com/wp-json/goo1-wsdc/v1/od/events`) ab.
    * Neue Events anlegen mit: Spalte F (`kategorie`) = `festival`, Spalte P (`wsdc`) = `ja`, Spalte W (`pro`) = **leer**, Spalte L (`quelle`) = `https://points.worldsdc.com/`, Spalte Q (`website`) = direkte offizielle Event-Website, Spalte R (`anmeldung`) = direkte Ticket-/Anmeldeseite (falls abweichend & eindeutig aktuell), Spalte H (`regionLabel`) im Format `Stadt (XX) · ~XXX km` (Luftlinie ab Hannover; außerhalb Deutschlands mit ISO-2-Kürzel, innerhalb Deutschlands `Stadt · ~XXX km`).
    * Bei bestehenden WSDC-Events Datum, Enddatum, Location, Website/Anmeldung und Absagen prüfen (abgesagte auf `noinfo` setzen; ggf. `kategorie` auf `festival` und `pro` auf leer korrigieren).

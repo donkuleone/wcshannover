@@ -19,6 +19,7 @@
     "og:all": "npm run og:hannover && npm run og:sugarpush",
     "report:stats": "node scripts/send-weekly-stats-report.mjs",
     "report:stats:dry": "node scripts/send-weekly-stats-report.mjs --dry-run",
+    "diff:wsdc": "node scripts/diff-wsdc-events.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",

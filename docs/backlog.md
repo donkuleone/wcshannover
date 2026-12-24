@@ -504,6 +504,24 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
     * *Einschätzung / Kommentar:* **Gute Idee, solange es kompakt und nur bei echten Einschränkungen passiert.** Wenn ein geteilter Digest z. B. nur `Partys`, `Workshops` oder `Ohne Kurse` enthält, beugt ein kurzer Hinweis in der Gruppe sofort Nachfragen vor (*„Warum fehlt Kurs/Event XY?“*). Beim ungefilterten Standard (alle Kategorien) wäre ein Zusatz wie „Alle Kategorien“ aber eher Ballast. **Empfehlung:** nicht in die erste Überschriftszeile pressen (sonst zu lang auf dem Handy), sondern als dezente kursive Unterzeile (z. B. `_Filter: Partys · Hannover_`) — entweder automatisch nur bei aktiven, vom Standard abweichenden Filtern oder schaltbar über eine kleine Option im `WeekendDigestModal`. Technisch sehr günstig, da `formatDigestFilterSummary()` in `src/lib/weekendDigest.ts` bereits existiert.
   * Detailliertes UX- & Technik-Konzept (inkl. Link-Preview-Hygiene, DE/EN-Vorlagen, `src/lib/weekendDigest.ts`, `WeekendDigestModal.tsx`, 5-Schritte-Plan für ~3–4 h): **[docs/donnerstags-ticker.md](./donnerstags-ticker.md)**.
 
+* **Interaktive WSDC- & WCS-Weltkarte (`sugarpush.dance`) *(aufgenommen am 24.12.2026, offen)*:**
+  * **Ziel:** Öffentliche, interaktive Weltkarte für internationale West Coast Swing Events mit Multi-Select-Filtern, Cluster-Bubbles/Pins und direkter Event-Vorschau — rein auf Basis der bereits vorhandenen `events.json`-Koordinaten (`760/761` Events geokodiert, Stand 24.12.2026) und lokal gebündeltem Leaflet (keine API-Keys, kein neues Backend).
+  * **Brand- & Split-Indexing-Entscheidung (Empfehlung):** **Nur auf `sugarpush.dance`** (z. B. eigene Route `/map/` bzw. umschaltbare Kartenansicht unter `/wsdc/`). `wcs-hannover.de` behält die regionale Karte (`≤ 175 km`) und verlinkt höchstens dezent auf die Sugar-Push-Weltkarte (vermeidet Duplicate Content und wahrt das Split-Indexing gemäß `GEMINI.md`).
+  * **Sichtbarkeit / Datenschutz-Bewertung:** Keine kritischen Interna offenlegen — Seeding-Prioritäten, Lücken-Analysen, Cooldowns, Quellen und Prompts bleiben strikt im Admin-Dashboard (`/admin/?tab=stats`). Ein dezenter CTA (*„Event fehlt? Jetzt melden +“* / *„Missing an event? Submit it +“*) dreht sichtbare weiße Flecken in Community-Meldungen.
+  * **Geplante Filter & UX (Ausgangslage 24.12.2026: `759` aktive Events / `33` Länder):**
+    * **Default beim Öffnen = `WSDC` aktiviert** (`168` Events in `28` Ländern → sofort global & ausgewogen). `Pro` (`45` Events, aktuell nur DE) und `Socials` (`435` Events in `23` Ländern, stark europäisch) sowie `Workshops` (`32`) bleiben per **Multi-Select-Chips** zuschaltbar.
+    * **Filter-Logik:** Aktive Typ-Chips per **ODER** verknüpfen (nicht UND, da aktuell `0` Events gleichzeitig `wsdc` und `pro` gesetzt haben).
+    * **Darstellung:** Umschaltbar zwischen **Cluster-Bubbles** (Standard im Welt-Zoom) und **farbcodierten Einzel-Pins** (Teal = WSDC, Amber = Pro, Slate = Socials), optional mit Zeitraum-Dropdown (`Nächste 12 Monate` / `Alle`), Stadt-/Event-Suche und schwebender Vorschau-Karte beim Pin-Klick.
+    * **Pinnwand-Chip in der Vorschau-Karte:** Bestehende `boardCounts`-Logik (`tickets`, `pairup`) & `formatBoardCountChipText()` aus `src/components/EventCard.tsx` wiederverwenden — **nur einblenden, wenn `tickets > 0 || pairup > 0`**, mit direktem Absprung auf die Event-Pinnwand (nicht die komplette Pinnwand in der Karte öffnen).
+  * **Verlinkung (kein neuer Top-Level-Header-Punkt):**
+    * Auf `sugarpush.dance`: im Header-Dropdown `PLANNER_NAV_ITEMS` (`src/lib/config.ts`, nur für `sugarpush`, vorher entscheiden ob `/karte/` erweitert oder eine eigene Route angelegt wird), prominenter Einstieg auf `/wsdc/` und Eintrag in `ALL_TOOL_FOOTER_LINKS` (optional Textlink auf `/pros/` & `/events/`).
+    * Auf `wcs-hannover.de`: nur ein dezenter Cross-Link (z. B. auf `/wsdc/` oder unter `/karte/` / im Footer).
+  * **Umsetzungs-Checkliste (bei Start):**
+    * Route & DE/EN-Texte (`sugarpush.dance` EN-Root + `/de/`), Split-Indexing-/Canonical-/Sitemap-Check.
+    * `1200×630` OG-Image für Sugar Push via `npm run og:all` mitgenerieren (`GEMINI.md` OG-Image-Pflegepflicht).
+    * Icons in Markenfarben (`src/lib/brandIcons.ts`, keine System-Emojis).
+    * Vor Commit: `npm run test:all` (inkl. `tests/sugarpush-smoke.spec.ts`).
+
 ### Priorisierte Reihenfolge & offene UI-Entscheidung (Top 2 Features)
 
 * **Empfohlene Umsetzungs-Reihenfolge:**

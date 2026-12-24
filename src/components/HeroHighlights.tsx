@@ -498,7 +498,7 @@ function DetailCard({
             class={
               descExpanded
                 ? 'space-y-1.5 shrink-0'
-                : 'flex-1 min-h-0 overflow-hidden flex flex-col gap-1'
+                : 'flex-1 min-h-[3.75rem] flex flex-col gap-1'
             }
           >
             {ev.beschreibung && (
@@ -540,7 +540,7 @@ function DetailCard({
             )}
           </div>
           {(isDescTruncated || hasEnrichmentInfo || descExpanded) && (
-            <div class="shrink-0">
+            <div class="shrink-0 pt-0.5">
               <button
                 type="button"
                 data-hero-desc-toggle="true"
@@ -553,7 +553,7 @@ function DetailCard({
           )}
         </>
       )}
-      <div class="mt-auto shrink-0">
+      <div class="mt-auto shrink-0 relative z-10">
         <ActionRow ev={ev} onOpenCalendarMenu={onOpenCalendarMenu} />
       </div>
     </div>

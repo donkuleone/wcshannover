@@ -171,19 +171,19 @@ describe('Fokus-Wähler & globale Neutralität (AB2)', () => {
   const eventMap = new Map([
     [
       'ev-de-social',
-      { id: 'ev-de-social', titel: 'Hannover Social', datum: '2027-02-01', regionLabel: 'Hannover', countryCode: 'DE', wsdc: false, lat: 52.37, lng: 9.73 },
+      { id: 'ev-de-social', titel: 'Hannover Social', datum: '2027-02-01', region: 'hannover', regionLabel: 'Hannover', countryCode: 'DE', wsdc: false, lat: 52.37, lng: 9.73 },
     ],
     [
       'ev-jp-social',
-      { id: 'ev-jp-social', titel: 'Osaka Night', datum: '2027-02-10', regionLabel: 'Osaka', countryCode: 'JP', wsdc: false, lat: 34.69, lng: 135.5 },
+      { id: 'ev-jp-social', titel: 'Osaka Night', datum: '2027-02-10', region: 'osaka', regionLabel: 'Osaka', countryCode: 'JP', wsdc: false, lat: 34.69, lng: 135.5 },
     ],
     [
       'ev-us-wsdc',
-      { id: 'ev-us-wsdc', titel: 'US Open', datum: '2027-11-25', regionLabel: 'Burbank', countryCode: 'US', wsdc: true, lat: 34.18, lng: -118.31 },
+      { id: 'ev-us-wsdc', titel: 'US Open', datum: '2027-11-25', region: 'burbank', regionLabel: 'Burbank', countryCode: 'US', wsdc: true, lat: 34.18, lng: -118.31 },
     ],
     [
       'ev-jp-wsdc',
-      { id: 'ev-jp-wsdc', titel: 'Tokyo Weekend', datum: '2027-03-01', regionLabel: 'Tokio', countryCode: 'JP', wsdc: true, lat: 35.68, lng: 139.69 },
+      { id: 'ev-jp-wsdc', titel: 'Tokyo Weekend', datum: '2027-03-01', region: 'tokio', regionLabel: 'Tokio', countryCode: 'JP', wsdc: true, lat: 35.68, lng: 139.69 },
     ],
   ]);
   const samplePosts = [

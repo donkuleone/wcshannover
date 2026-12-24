@@ -166,7 +166,7 @@ export function computeBoardCountryCounts(
 
 export interface BoardEventGroup<T extends BoardPostPublic = BoardLandingPost> {
   eventId: string;
-  event?: Pick<WcsEvent, 'id' | 'titel' | 'datum' | 'regionLabel' | 'countryCode' | 'wsdc'>;
+  event?: Pick<WcsEvent, 'id' | 'titel' | 'datum' | 'region' | 'regionLabel' | 'countryCode' | 'wsdc'>;
   posts: T[];
   tickets: number;
   partner: number;
@@ -175,7 +175,7 @@ export interface BoardEventGroup<T extends BoardPostPublic = BoardLandingPost> {
 /** Bündelt Posts nach Event (sortiert nach Event-Datum, dann Titel). */
 export function groupBoardPostsByEvent<T extends BoardPostPublic>(
   posts: readonly T[],
-  eventById: ReadonlyMap<string, Pick<WcsEvent, 'id' | 'titel' | 'datum' | 'regionLabel' | 'countryCode' | 'wsdc'>>,
+  eventById: ReadonlyMap<string, Pick<WcsEvent, 'id' | 'titel' | 'datum' | 'region' | 'regionLabel' | 'countryCode' | 'wsdc'>>,
 ): BoardEventGroup<T>[] {
   const map = new Map<string, BoardEventGroup<T>>();
   for (const post of posts) {

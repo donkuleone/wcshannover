@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { formatCityDisplayName } from '../lib/geo.ts';
 import type { Locale } from '../lib/i18n.ts';
 import type { WcsEvent } from '../lib/types.ts';
 
@@ -25,6 +26,11 @@ function formatShortDate(iso: string, locale: Locale): string {
   });
 }
 
+function formatPickerLocation(ev: Pick<WcsEvent, 'region' | 'regionLabel' | 'countryCode'>): string {
+  const city = formatCityDisplayName(ev.region, ev.regionLabel);
+  return [city, ev.countryCode].filter(Boolean).join(', ');
+}
+
 function buildSearchHaystack(ev: WcsEvent, locale: Locale): string {
   const shortDe = formatShortDate(ev.datum, 'de');
   const shortEn = formatShortDate(ev.datum, 'en');
@@ -34,7 +40,17 @@ function buildSearchHaystack(ev: WcsEvent, locale: Locale): string {
         { month: 'long', timeZone: 'UTC' },
       )
     : '';
-  return [ev.titel, ev.regionLabel, ev.ort, ev.veranstalter, ev.countryCode, ev.datum, shortDe, shortEn, longMonth]
+  return [
+    ev.titel,
+    formatCityDisplayName(ev.region, ev.regionLabel),
+    ev.ort,
+    ev.veranstalter,
+    ev.countryCode,
+    ev.datum,
+    shortDe,
+    shortEn,
+    longMonth,
+  ]
     .filter(Boolean)
     .join(' ')
     .toLowerCase();
@@ -62,6 +78,7 @@ export function BoardEventCombobox({
         ev,
         haystack: buildSearchHaystack(ev, locale),
         dateLabel: formatShortDate(ev.datum, locale),
+        locationLabel: formatPickerLocation(ev),
         count: postCounts.get(ev.id) ?? 0,
       })),
     [events, locale, postCounts],
@@ -148,6 +165,7 @@ export function BoardEventCombobox({
 
   if (selectedEvent) {
     const count = postCounts.get(selectedEvent.id) ?? 0;
+    const selectedLocation = formatPickerLocation(selectedEvent);
     return (
       <div
         ref={containerRef}
@@ -158,7 +176,7 @@ export function BoardEventCombobox({
           <p class="text-sm font-semibold text-wcsNavy-900 dark:text-white truncate">{selectedEvent.titel}</p>
           <p class="text-xs text-wcsNavy-600 dark:text-slate-400 truncate flex flex-wrap items-center gap-x-1.5">
             <span>{formatShortDate(selectedEvent.datum, locale)}</span>
-            {selectedEvent.regionLabel && <span>· {selectedEvent.regionLabel}</span>}
+            {selectedLocation && <span>· {selectedLocation}</span>}
             {count > 0 && (
               <span class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-wcsPink-500/15 text-wcsPink-700 dark:text-wcsPink-300 font-semibold text-[11px]">
                 {formatCountBadge(count)}
@@ -265,7 +283,7 @@ export function BoardEventCombobox({
                       <p class="text-sm font-semibold text-wcsNavy-900 dark:text-white truncate">{item.ev.titel}</p>
                       <p class="text-xs text-wcsNavy-500 dark:text-slate-400 truncate">
                         {item.dateLabel}
-                        {item.ev.regionLabel ? ` · ${item.ev.regionLabel}` : ''}
+                        {item.locationLabel ? ` · ${item.locationLabel}` : ''}
                       </p>
                     </div>
                     {item.count > 0 && (

@@ -36,6 +36,7 @@ import {
   type BoardLandingRole,
 } from '../lib/boardLanding.ts';
 import { LOCATION_PIN_INNER_PATH, LOCATION_PIN_OUTER_PATH } from '../lib/brandIcons.ts';
+import { formatCityDisplayName } from '../lib/geo.ts';
 import { getCountryName, getCurrentLocale, getLocalizedRoute, type Locale } from '../lib/i18n.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
@@ -781,7 +782,9 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
                           const href = detailPath ? `${detailPath}#board-reply=${encodeURIComponent(post.id)}` : null;
                           const distKm = focusSplit.distanceByPostId.get(post.id);
                           const meta = [post.level, post.price, post.displayName].filter((v) => v && String(v).trim());
-                          const locLabel = [ev?.regionLabel, ev?.countryCode].filter(Boolean).join(', ');
+                          const locLabel = ev
+                            ? [formatCityDisplayName(ev.region, ev.regionLabel), ev.countryCode].filter(Boolean).join(', ')
+                            : '';
                           return (
                             <li key={post.id} class={card} data-board-entry>
                               <div class="flex items-center justify-between gap-2">
@@ -872,7 +875,11 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
                               isDe ? `${group.partner} Partner` : `${group.partner} partner`,
                             );
                           }
-                          const evLoc = [group.event?.regionLabel, group.event?.countryCode].filter(Boolean).join(', ');
+                          const evLoc = group.event
+                            ? [formatCityDisplayName(group.event.region ?? '', group.event.regionLabel), group.event.countryCode]
+                                .filter(Boolean)
+                                .join(', ')
+                            : '';
                           return (
                             <div
                               key={group.eventId}

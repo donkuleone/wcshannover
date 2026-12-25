@@ -1361,6 +1361,12 @@
     "query": "Manchester M90 4WP, Manchester (UK)",
     "updatedAt": "2026-12-15"
   },
+  "manchester|tib street studio (1. og), 72 tib street, northern quarter, manchester m4 1lg": {
+    "lat": 53.483749,
+    "lng": -2.234662,
+    "query": "72 Tib Street, Northern Quarter, Manchester M4 1LG (GB)",
+    "updatedAt": "2026-12-25"
+  },
   "mansfield|envision, mansfield, massachusetts (usa)": {
     "lat": 42.028549,
     "lng": -71.250776,

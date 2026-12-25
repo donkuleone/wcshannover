@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-25T03:08:59.847Z",
-  "count": 807,
+  "generatedAt": "2026-12-25T05:05:43.077Z",
+  "count": 808,
   "translations": {
     "at-pro-innsbruck-the-camp-apr27": {
       "beschreibung": "Three-day non-WSDC West Coast Swing weekend in the Tyrolean Alps, organized by DER TANZBOGEN (Vienna) together with Alpine Westies. Five WSDC All-Stars – Chris Piffel & Stella Noldin, Joscha Brick, as well as Attila Kobori & Rahel Greiner – teach six class levels with a selectable track focus on Training Camp (competition prep) or Social Camp (musicality, creativity & styling), accompanied by three socials and two shows.\n\nThe venue is the Great Hall at Kulturhaus VIER UND EINZIG (Hallerstraße 41), directly accessible from Innsbruck Main Station via bus lines 502/504 to \"Ferdinand-Weyrer-Straße / VIER UND EINZIG\". Nearby hotels recommended by the organizers include Hotel Dollinger, Austria Trend Hotel Congress, Basic Hotel Innsbruck, and ibis Innsbruck at the main station.",
@@ -2762,6 +2762,10 @@
     "gb-social-london-swingting-20270611": {
       "beschreibung": "June edition of EastonSwing's Friday WCS party SwingTing in Holborn (Central London): Three hours of social dancing at Dragon Hall near Covent Garden with Catherine and Lee Easton, open to all levels and visitors to London.",
       "preis": "See booking page"
+    },
+    "gb-social-manchester-tibstreet-fr": {
+      "beschreibung": "Weekly open WCS social in Manchester's Northern Quarter: Following the leveled classes (from 19:05), open social dancing runs from 21:15 to 23:00 to pop, R&B, blues, and hip-hop – no partner or pre-registration required (closed on 01.01. and 22.01.2027). Public transit: Metrolink Market Street (5 min) or Shudehill (6 min), Victoria train station (10 min).",
+      "preis": "£5 social only (£10 incl. classes)"
     },
     "gb-social-miltonkeynes-evolve-20270116": {
       "beschreibung": "Workshop and party Saturday by Evolve Swing (Kevin & Aggie Town) at the Chrysalis Theatre in Milton Keynes: Following the afternoon workshops for Level 2 and 3 (14:30–17:30), the big evening social dance runs from 20:00 to 23:30, with social-only tickets (£12.50) also available.",

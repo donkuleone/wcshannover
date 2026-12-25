@@ -169,9 +169,10 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         const manageLinks = buildBoardManageLinks(SUGAR_PUSH_BASE_URL, eventSlugPath, manageToken);
         const manageUrl = manageLinks.editUrl || buildBoardActionUrl(SUGAR_PUSH_BASE_URL, eventSlugPath, 'manage', manageToken, 'edit');
         const normalizedPath = eventSlugPath.startsWith('/') ? eventSlugPath : `/${eventSlugPath}`;
-        const boardUrl = `${SUGAR_PUSH_BASE_URL}${normalizedPath.replace(/\/?$/, '/')}#board`;
+        const baseEventUrl = `${SUGAR_PUSH_BASE_URL}${normalizedPath.replace(/\/?$/, '/')}`;
+        const boardUrl = `${baseEventUrl}#board`;
 
-        let emailMatches: Array<{ summary: string }> = [];
+        let emailMatches: Array<{ summary: string; viewUrl: string; replyUrl: string }> = [];
         try {
           const { results: candidateRows } = await db
             .prepare(
@@ -213,6 +214,8 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
           );
           emailMatches = found.map((m) => ({
             summary: formatBoardPostSummary(m.post, locale),
+            viewUrl: `${baseEventUrl}#board-post=${encodeURIComponent(m.post.id)}`,
+            replyUrl: `${baseEventUrl}#board-reply=${encodeURIComponent(m.post.id)}`,
           }));
         } catch {
           emailMatches = [];

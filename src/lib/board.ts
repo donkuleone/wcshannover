@@ -9,11 +9,13 @@
  */
 
 import {
+  escapeHtml,
   renderMailBulletList,
   renderMailButtonGroup,
   renderMailLayout,
   renderMailNoteBox,
   renderMailParagraph,
+  safeMailHref,
 } from './mailHtml.ts';
 import {
   BOARD_AVATAR_MOTIFS,
@@ -1528,6 +1530,37 @@ export function buildBoardConfirmEmail(params: {
 
 export interface BoardManageEmailMatch {
   summary: string;
+  /** Direktlink, um nur zum Eintrag zu springen (`#board-post=<id>`). */
+  viewUrl?: string;
+  /** Direktlink, um direkt das Nachrichtenfenster zu öffnen (`#board-reply=<id>`). */
+  replyUrl?: string;
+}
+
+function renderManageEmailMatchHtml(
+  items: readonly BoardManageEmailMatch[],
+  locale: BoardLocale,
+): string {
+  const viewLabel = locale === 'de' ? 'Zum Eintrag' : 'View post';
+  const replyLabel = locale === 'de' ? 'Nachricht schreiben' : 'Send message';
+  const rows = items
+    .map((m) => {
+      const links: string[] = [];
+      if (m.viewUrl) {
+        links.push(
+          `<a href="${safeMailHref(m.viewUrl)}" style="color:#4f46e5;text-decoration:underline;font-weight:600;margin-right:12px;">${escapeHtml(viewLabel)}</a>`,
+        );
+      }
+      if (m.replyUrl) {
+        links.push(
+          `<a href="${safeMailHref(m.replyUrl)}" style="color:#4f46e5;text-decoration:underline;font-weight:600;">${escapeHtml(replyLabel)}</a>`,
+        );
+      }
+      return `<li style="margin:0 0 10px 0;line-height:1.45;">${escapeHtml(m.summary)}${
+        links.length > 0 ? `<div style="margin-top:3px;font-size:13px;">${links.join('')}</div>` : ''
+      }</li>`;
+    })
+    .join('');
+  return `<ul style="margin:8px 0 16px 0;padding-left:20px;color:#1f2937;font-size:14px;">${rows}</ul>`;
 }
 
 export function buildBoardManageEmail(params: {
@@ -1541,11 +1574,16 @@ export function buildBoardManageEmail(params: {
   boardUrl?: string;
 }): { subject: string; text: string; html: string } {
   const { locale, displayName, eventTitle, badgeLabel, manageUrl, manageLinks, boardUrl } = params;
-  const matchItems = (params.matches || [])
-    .map((m) => String(m?.summary || '').trim())
-    .filter(Boolean)
+  const matchItems: BoardManageEmailMatch[] = (params.matches || [])
+    .map((m) => ({
+      summary: String(m?.summary || '').trim(),
+      viewUrl: m?.viewUrl ? String(m.viewUrl).trim() : undefined,
+      replyUrl: m?.replyUrl ? String(m.replyUrl).trim() : undefined,
+    }))
+    .filter((m) => Boolean(m.summary))
     .slice(0, BOARD_LIVE_MATCH_MAX_RESULTS);
   const hasMatches = matchItems.length > 0;
+  const hasDirectMatchLinks = matchItems.some((m) => Boolean(m.viewUrl || m.replyUrl));
   if (locale === 'de') {
     const actions = manageLinks
       ? [
@@ -1558,6 +1596,11 @@ export function buildBoardManageEmail(params: {
       matchItems.length === 1
         ? 'Gute Nachricht: Zu deinem Eintrag passt schon 1 bestehender Eintrag auf der Pinnwand:'
         : `Gute Nachricht: Zu deinem Eintrag passen schon ${matchItems.length} bestehende Einträge auf der Pinnwand:`;
+    const matchTextDe = matchItems.flatMap((m) => [
+      `• ${m.summary}`,
+      ...(m.viewUrl ? [`  Zum Eintrag: ${m.viewUrl}`] : []),
+      ...(m.replyUrl ? [`  Nachricht schreiben: ${m.replyUrl}`] : []),
+    ]);
     return {
       subject: `Dein Pinnwand-Eintrag ist live – ${eventTitle}`,
       text: [
@@ -1568,7 +1611,7 @@ export function buildBoardManageEmail(params: {
           ? [
               '',
               matchIntroDe,
-              ...matchItems.map((item) => `• ${item}`),
+              ...matchTextDe,
               ...(boardUrl ? [`Zur Event-Pinnwand: ${boardUrl}`] : []),
             ]
           : []),
@@ -1601,12 +1644,14 @@ export function buildBoardManageEmail(params: {
           ...(hasMatches
             ? [
                 renderMailParagraph(matchIntroDe),
-                renderMailBulletList(matchItems),
+                hasDirectMatchLinks
+                  ? renderManageEmailMatchHtml(matchItems, 'de')
+                  : renderMailBulletList(matchItems.map((m) => m.summary)),
                 ...(boardUrl
                   ? [
                       renderMailButtonGroup(
                         '',
-                        [{ label: 'Passende Einträge auf der Pinnwand ansehen', url: boardUrl, variant: 'primary' as const }],
+                        [{ label: 'Alle Einträge auf der Pinnwand ansehen', url: boardUrl, variant: 'secondary' as const }],
                         '#4f46e5',
                       ),
                     ]
@@ -1638,6 +1683,11 @@ export function buildBoardManageEmail(params: {
     matchItems.length === 1
       ? 'Good news: 1 existing post on the board already matches yours:'
       : `Good news: ${matchItems.length} existing posts on the board already match yours:`;
+  const matchTextEn = matchItems.flatMap((m) => [
+    `• ${m.summary}`,
+    ...(m.viewUrl ? [`  View post: ${m.viewUrl}`] : []),
+    ...(m.replyUrl ? [`  Send message: ${m.replyUrl}`] : []),
+  ]);
   return {
     subject: `Your board post is live – ${eventTitle}`,
     text: [
@@ -1648,7 +1698,7 @@ export function buildBoardManageEmail(params: {
         ? [
             '',
             matchIntroEn,
-            ...matchItems.map((item) => `• ${item}`),
+            ...matchTextEn,
             ...(boardUrl ? [`Open event board: ${boardUrl}`] : []),
           ]
         : []),
@@ -1681,12 +1731,14 @@ export function buildBoardManageEmail(params: {
         ...(hasMatches
           ? [
               renderMailParagraph(matchIntroEn),
-              renderMailBulletList(matchItems),
+              hasDirectMatchLinks
+                ? renderManageEmailMatchHtml(matchItems, 'en')
+                : renderMailBulletList(matchItems.map((m) => m.summary)),
               ...(boardUrl
                 ? [
                     renderMailButtonGroup(
                       '',
-                      [{ label: 'View matching posts on the board', url: boardUrl, variant: 'primary' as const }],
+                      [{ label: 'View all posts on the board', url: boardUrl, variant: 'secondary' as const }],
                       '#4f46e5',
                     ),
                   ]

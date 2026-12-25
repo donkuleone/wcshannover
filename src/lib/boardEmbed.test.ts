@@ -77,6 +77,8 @@ describe('boardEmbed', () => {
     expect(hnScript).toContain("topBadge.classList.remove('badge-board-ghost')");
     expect(spScript).not.toContain("getElementById('board-status-banner')");
     expect(spScript).toContain('if (hashBanner) { hashBanner.hidden = true;');
+    expect(spScript).toContain('board-post=([^&]+)');
+    expect(spScript).toContain('if (pendingReplyOpenModal)');
   });
 
   it('hides inactive composer fields via .board-field[hidden] rule', () => {

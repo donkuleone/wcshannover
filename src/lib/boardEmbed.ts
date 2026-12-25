@@ -1037,6 +1037,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
     var activeDirection = '';
     var showAllPosts = false;
     var pendingReplyPostId = '';
+    var pendingReplyOpenModal = true;
     var highlightedPostId = '';
     var PREVIEW_LIMIT = 3;
     var posts = [];
@@ -1881,7 +1882,9 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
       } else {
         root.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
-      openMsg(target);
+      if (pendingReplyOpenModal) {
+        openMsg(target);
+      }
     }
 
     function loadPosts(fresh) {
@@ -1909,8 +1912,20 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
 
     function handleHashActions() {
       var hash = window.location.hash || '';
+      var postMatch = hash.match(/board-post=([^&]+)/);
+      if (postMatch) {
+        pendingReplyOpenModal = false;
+        try {
+          pendingReplyPostId = decodeURIComponent(postMatch[1]);
+        } catch (e) {
+          pendingReplyPostId = postMatch[1];
+        }
+        if (history.replaceState) history.replaceState(null, '', window.location.pathname + '#board');
+        return;
+      }
       var replyMatch = hash.match(/board-reply=([^&]+)/);
       if (replyMatch) {
+        pendingReplyOpenModal = true;
         try {
           pendingReplyPostId = decodeURIComponent(replyMatch[1]);
         } catch (e) {

@@ -1123,7 +1123,11 @@ describe('board helpers', () => {
       manageUrl: 'https://sugarpush.dance/events/german-open/#board-manage=tok',
       boardUrl: 'https://sugarpush.dance/events/german-open/#board',
       matches: [
-        { summary: 'Smooth Whip bietet sich als Leader für Anmeldung an.' },
+        {
+          summary: 'Smooth Whip bietet sich als Leader für Anmeldung an.',
+          viewUrl: 'https://sugarpush.dance/events/german-open/#board-post=bp_1',
+          replyUrl: 'https://sugarpush.dance/events/german-open/#board-reply=bp_1',
+        },
         { summary: 'Steady Anchor bietet sich als Leader für Strictly an.' },
         { summary: 'Bright Slot bietet sich als Switch für Anmeldung an.' },
         { summary: 'Should be capped out.' },
@@ -1131,8 +1135,12 @@ describe('board helpers', () => {
     });
     expect(withMatchesDe.text).toContain('3 bestehende Einträge');
     expect(withMatchesDe.text).toContain('Smooth Whip');
+    expect(withMatchesDe.text).toContain('Zum Eintrag: https://sugarpush.dance/events/german-open/#board-post=bp_1');
+    expect(withMatchesDe.text).toContain('Nachricht schreiben: https://sugarpush.dance/events/german-open/#board-reply=bp_1');
     expect(withMatchesDe.text).not.toContain('Should be capped out');
-    expect(withMatchesDe.html).toContain('Passende Einträge auf der Pinnwand ansehen');
+    expect(withMatchesDe.html).toContain('#board-post=bp_1');
+    expect(withMatchesDe.html).toContain('#board-reply=bp_1');
+    expect(withMatchesDe.html).toContain('Alle Einträge auf der Pinnwand ansehen');
     expect(withMatchesDe.html).not.toContain('Should be capped out');
 
     const oneMatchEn = buildBoardManageEmail({
@@ -1142,10 +1150,20 @@ describe('board helpers', () => {
       badgeLabel: 'Partner',
       manageUrl: 'https://sugarpush.dance/events/german-open/#board-manage=tok',
       boardUrl: 'https://sugarpush.dance/events/german-open/#board',
-      matches: [{ summary: 'Smooth Whip offers to join as a Leader.' }],
+      matches: [
+        {
+          summary: 'Smooth Whip offers to join as a Leader.',
+          viewUrl: 'https://sugarpush.dance/events/german-open/#board-post=bp_2',
+          replyUrl: 'https://sugarpush.dance/events/german-open/#board-reply=bp_2',
+        },
+      ],
     });
     expect(oneMatchEn.text).toContain('Good news: 1 existing post on the board already matches yours:');
-    expect(oneMatchEn.html).toContain('View matching posts on the board');
+    expect(oneMatchEn.text).toContain('View post: https://sugarpush.dance/events/german-open/#board-post=bp_2');
+    expect(oneMatchEn.text).toContain('Send message: https://sugarpush.dance/events/german-open/#board-reply=bp_2');
+    expect(oneMatchEn.html).toContain('View post');
+    expect(oneMatchEn.html).toContain('Send message');
+    expect(oneMatchEn.html).toContain('View all posts on the board');
   });
 
   it('enforces WSDC level rules for strictly-only matches and allows Newcomer in Novice at lower priority', () => {

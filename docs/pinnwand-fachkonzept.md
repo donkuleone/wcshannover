@@ -12,7 +12,8 @@ Lebendes Dokument für die fachlichen Hintergründe, Benutzerperspektiven und Pr
 - **Heimat:** `sugarpush.dance` (Event-Detailseiten + Landingpages `/swap-board/`, `/ticket-swap/`, `/partner-search/`, DE-Spiegel).
 - **Kein Account nötig:** Login-freier Flow per Double-Opt-In-Mail und persönlichem Magic-Link (`#board-manage=<token>`).
 - **Datenschutz-First:** Keine Freitextfelder in öffentlichen Posts, keine Foto-Uploads, keine öffentliche E-Mail-Adresse, keine externe Avatar- oder Tracker-Abhängigkeit.
-- **Reines schwarzes Brett:** Zahlung und Namensübertrag werden direkt zwischen den Tänzer:innen bzw. mit dem Veranstalter geklärt (max. Originalpreis, keine Haftung).
+- **Reines schwarzes Brett:** Zahlung und Namensübertrag werden direkt zwischen den Tänzer:innen bzw. mit dem Veranstalter geklärt (keine Zahlungsabwicklung, keine Haftung).
+- **Kein Face-Value-Zwang / keine Preisgarantie *(verbindliche Invariante, 25.12.2026)*:** Wir haben **keinen Face-Value-Zwang** (keine Originalpreis-Regel) und können diesen technisch wie organisatorisch **nicht sicherstellen**. Auf der Webpage dürfen deshalb **keine** schriftlichen Zusicherungen oder Regeln zu *„Face Value“* / *„Originalpreis“* gemacht werden.
 
 ---
 

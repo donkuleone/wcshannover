@@ -82,7 +82,7 @@ const COPY: Record<BoardLandingPreset, Record<Locale, PresetCopy>> = {
       emptyText:
         'Whether it’s a spare ticket, waitlist registration, Strictly partner or social hangout: posting takes about 30 seconds, no account needed.',
       faqQ: 'What is the swap board?',
-      faqA: 'A community notice board attached to every event: dancers offer or request tickets at face value and connect for waitlist registration, Strictly competitions or social hangout. Payment and name transfer always stay with the organizer.',
+      faqA: 'A community notice board attached to every event: dancers offer or request tickets and connect for waitlist registration, Strictly competitions or social hangout. Payment and name transfer always stay with the organizer.',
     },
     de: {
       badge: 'Community-Pinnwand · kostenlos · ohne Account',
@@ -93,31 +93,31 @@ const COPY: Record<BoardLandingPreset, Record<Locale, PresetCopy>> = {
       emptyText:
         'Ob Ticket übrig, auf der Warteliste, Strictly-Partner gesucht oder einfach Lust auf Anschluss: In 30 Sekunden steht dein Eintrag – ohne Account.',
       faqQ: 'Was ist die Pinnwand?',
-      faqA: 'Eine Community-Pinnwand an jedem Event: Tänzer:innen geben Tickets zum Originalpreis weiter oder suchen welche und finden Partner:innen für Warteliste, Strictly oder einfach Social & Anschluss. Zahlung und Umschreibung bleiben immer beim Veranstalter.',
+      faqA: 'Eine Community-Pinnwand an jedem Event: Tänzer:innen geben Tickets weiter oder suchen welche und finden Partner:innen für Warteliste, Strictly oder einfach Social & Anschluss. Zahlung und Umschreibung bleiben immer beim Veranstalter.',
     },
   },
   tickets: {
     en: {
-      badge: 'Ticket swap · face value only',
+      badge: 'Ticket swap · free · no fees',
       h1: 'Ticket swap for West Coast Swing events',
       intro:
-        'A pass left over, or still looking for one? Offer your ticket or search flexibly across pass types – at face value, free of charge. The organizer handles the official name transfer.',
+        'A pass left over, or still looking for one? Offer your ticket or search flexibly across pass types – free of charge and without fees. The organizer handles the official name transfer.',
       emptyTitle: 'No tickets listed yet – be the first',
       emptyText:
         'Can’t make it? Don’t let your pass go to waste. Post it once and interested dancers contact you by e-mail.',
       faqQ: 'How does a ticket swap work?',
-      faqA: 'Post your offer or request on the event’s board, agree on the details with the other person by e-mail, and ask the organizer to transfer the name. We never handle payments – prices stay at face value.',
+      faqA: 'Post your offer or request on the event’s board, agree on the details with the other person by e-mail, and ask the organizer to transfer the name. We never handle payments or assume liability.',
     },
     de: {
-      badge: 'Ticket-Weitergabe · nur zum Originalpreis',
+      badge: 'Ticket-Weitergabe · kostenlos · ohne Gebühren',
       h1: 'Ticket-Weitergabe für West-Coast-Swing-Events',
       intro:
-        'Ein Pass übrig oder noch auf der Suche? Biete dein Ticket an oder suche flexibel über mehrere Ticket-Arten – zum Originalpreis und kostenlos. Die offizielle Umschreibung macht der Veranstalter.',
+        'Ein Pass übrig oder noch auf der Suche? Biete dein Ticket an oder suche flexibel über mehrere Ticket-Arten – kostenlos und ohne Gebühren. Die offizielle Umschreibung macht der Veranstalter.',
       emptyTitle: 'Noch keine Tickets eingetragen – sei die erste Person',
       emptyText:
         'Du kannst nicht kommen? Lass deinen Pass nicht verfallen. Einmal eintragen, interessierte Tänzer:innen melden sich per E-Mail bei dir.',
       faqQ: 'Wie funktioniert die Ticket-Weitergabe?',
-      faqA: 'Du trägst Angebot oder Gesuch auf der Pinnwand des Events ein, klärst die Details per E-Mail mit der anderen Person und bittest den Veranstalter um die Umschreibung. Wir wickeln keine Zahlungen ab – der Preis bleibt der Originalpreis.',
+      faqA: 'Du trägst Angebot oder Gesuch auf der Pinnwand des Events ein, klärst die Details per E-Mail mit der anderen Person und bittest den Veranstalter um die Umschreibung. Wir wickeln keine Zahlungen ab und übernehmen keine Haftung.',
     },
   },
   partner: {
@@ -607,8 +607,8 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
           </div>
           <p class="text-xs text-wcsNavy-500 dark:text-slate-400">
             {isDe
-              ? '~30 Sek. · Magic-Link statt Passwort · Originalpreis-Regel bei Tickets'
-              : '~30 sec · Magic link instead of password · face-value rule for tickets'}
+              ? '~30 Sek. · Magic-Link statt Passwort · keine Zahlungsabwicklung'
+              : '~30 sec · Magic link instead of password · no payment handling'}
           </p>
         </section>
 
@@ -1341,8 +1341,8 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
                             ? 'Smooth Whip · ohne Account, E-Mail bleibt privat'
                             : 'Smooth Whip · no account, e-mail stays private'
                           : isDe
-                            ? 'Fullpass zum Originalpreis'
-                            : 'Full pass at face value'}
+                            ? 'Fullpass · ohne Account, E-Mail bleibt privat'
+                            : 'Full pass · no account, e-mail stays private'}
                       </p>
                     </div>
                   )}

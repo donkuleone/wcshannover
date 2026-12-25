@@ -250,6 +250,15 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
     * **Verwaiste Einträge auf Platz 1:** Älteste Einträge, die längst erledigt aber nicht geschlossen wurden, blockieren dauerhaft die Top-Position. Gegenmaßnahmen: Alter klar anzeigen (*„vor 5 Tagen“*) und ggf. automatisches Pausieren bzw. „Noch aktuell?“-Ping nach z. B. 30 Tagen.
   * **Technik-Hinweis:** Aktuell steht `ORDER BY created_at DESC` zentral in `functions/api/board.ts` (Zeile 191 für `?eventId=…`, Zeile 120 für `?all=1`).
 
+* **Pinnwand: Überflüssigen „Abbrechen“-Button nach dem Absenden entfernen *(aufgenommen am 25.12.2026, offen)*:**
+  * **Beobachtung (Rolf, 25.12.2026):** Nachdem ein Eintrag über das Erstell-Modal (`BoardPostModal.tsx` bzw. Event-Seiten-Composer in `boardEmbed.ts`) erfolgreich abgesendet wurde, gibt es keinen Sinn mehr für einen separaten *„Abbrechen“ / „Cancel“*-Button – ein einfaches ***„Schließen“ / „Close“*** reicht völlig aus.
+  * **Technik-Hinweis:** Nach erfolgreichem Submit in `boardEmbed.ts` prüfen (im Preact-Modal `BoardPostModal.tsx` zeigt der Erfolgs-Screen bereits nur *Zur Event-Pinnwand*, *Weiteren Eintrag erstellen* und *Schließen*).
+
+* **Pinnwand: Live-Matching-Vorschläge beim Erstellen eines Eintrags *(aufgenommen am 25.12.2026, offen)*:**
+  * **Idee (Rolf, 25.12.2026):** Während jemand im Erstell-Dialog einen neuen Eintrag anlegt und Event, Kategorie, Richtung, Ticket-Art(en) bzw. Zweck und Rolle auswählt, sollen **sofort passende bestehende Einträge** vorgeschlagen werden (z. B. *„Hey, für dieses Event gibt es schon X passende Angebote/Gesuche“* mit direktem Klick zur Kontaktaufnahme).
+  * **Nutzen:** Schnelleres Matching ohne doppelte Einträge, weniger Wartezeit für Suchende und spürbar lebendigeres Pinnwand-Gefühl.
+  * **Technik-Hinweis:** Lässt sich ideal auf der gemeinsamen Kompatibilitätslogik aus [`docs/pinnwand-fachkonzept.md`](./pinnwand-fachkonzept.md) §5 aufbauen (z. B. `findMatchingBoardPosts(draft, existingPosts)` als *Single Source of Truth* in `src/lib/board.ts`, sowohl für `BoardPostModal.tsx` als auch für `boardEmbed.ts`, DE & EN).
+
 * **Anmeldepartner-Suche / „Pair Up“ für Events (ohne Login im MVP):**
   * **Abgrenzung: Warteliste vs. Ticketweitergabe (Ideation, Rolf, 22.12.2026):**
     * **Ticketweitergabe (`ticket`):** Läuft primär *zwischen den Teilnehmenden untereinander* (Abgabe + Suche); anschließend bitten die beiden den Veranstalter, das Ticket umzuschreiben.

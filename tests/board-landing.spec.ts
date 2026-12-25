@@ -385,16 +385,12 @@ test.describe('Pinnwand-Landingpages (/swap-board/, /ticket-swap/, /partner-sear
     await usGroup.locator('button').first().click();
     await expect(usGroup.locator('[data-board-entry]')).toHaveCount(2);
 
-    // Fokus auf Japan wählen: oben nur JP, darunter globale WSDC-Sektion
+    // Fokus auf Japan wählen: nur JP sichtbar, keine weltweite WSDC-Sektion & keine Checkbox darunter
     await page.locator('[data-board-focus-select]').selectOption('JP');
     await expect(page.locator('[data-board-list] [data-board-entry]')).toHaveCount(1);
     await expect(page.locator('[data-board-list]')).toContainText('Osaka Night');
-    await expect(page.locator('[data-board-wsdc-section]')).toBeVisible();
-
-    // Checkbox „Include worldwide WSDC“ deaktivieren -> nur noch JP sichtbar
-    await page.locator('[data-board-focus-wsdc-toggle] input[type="checkbox"]').uncheck();
     await expect(page.locator('[data-board-wsdc-section]')).toHaveCount(0);
-    await expect(page.locator('[data-board-list] [data-board-entry]')).toHaveCount(1);
+    await expect(page.locator('[data-board-focus-wsdc-toggle]')).toHaveCount(0);
   });
 
   test('Kompakte C-Leiste: Mehrfachauswahl (Beste zuerst / Nur alle), Länder-Chips und Smart-Match', async ({ page }) => {

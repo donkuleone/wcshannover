@@ -167,7 +167,6 @@ function formatDate(iso: string, locale: Locale): string {
 }
 
 const STORAGE_FOCUS_COUNTRY = 'wcs-board-focus-country';
-const STORAGE_INCLUDE_GLOBAL_WSDC = 'wcs-board-include-global-wsdc';
 
 function formatBoardCountryLabel(code: string, locale: Locale): string {
   const cc = normalizeBoardCountryCode(code);
@@ -181,15 +180,6 @@ function readStoredFocusCountry(): string {
     return normalizeBoardCountryCode(window.localStorage.getItem(STORAGE_FOCUS_COUNTRY));
   } catch {
     return '';
-  }
-}
-
-function readStoredIncludeGlobalWsdc(): boolean {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_INCLUDE_GLOBAL_WSDC);
-    return raw === null ? true : raw !== '0';
-  } catch {
-    return true;
   }
 }
 
@@ -250,9 +240,6 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
       country: !parsed.country && parsed.radius === null ? readStoredFocusCountry() : parsed.country,
     };
   });
-  const [includeGlobalWsdc, setIncludeGlobalWsdc] = useState<boolean>(() =>
-    typeof window === 'undefined' ? true : readStoredIncludeGlobalWsdc(),
-  );
   const [nearCoords, setNearCoords] = useState<[number, number] | null>(null);
   const [nearLoading, setNearLoading] = useState(false);
   const [nearError, setNearError] = useState('');
@@ -341,9 +328,9 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
         country: isNearMode ? '' : activeCountry,
         nearCoords: isNearMode ? nearCoords : null,
         radiusKm: isNearMode ? filters.radius : null,
-        includeGlobalWsdc,
+        includeGlobalWsdc: false,
       }),
-    [visiblePosts, eventById, isNearMode, activeCountry, nearCoords, filters.radius, includeGlobalWsdc],
+    [visiblePosts, eventById, isNearMode, activeCountry, nearCoords, filters.radius],
   );
   const wsdcGroups = useMemo(
     () => groupBoardPostsByEvent(focusSplit.globalWsdcPosts, eventById),
@@ -511,15 +498,6 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
   const setNearRadius = (radius: BoardRadiusKm) => {
     setFilters((prev) => ({ ...prev, radius }));
     trackUmamiEvent(BOARD_LANDING_EVENTS.filter, { preset, radius: String(radius) });
-  };
-
-  const toggleIncludeGlobalWsdc = (checked: boolean) => {
-    setIncludeGlobalWsdc(checked);
-    try {
-      window.localStorage.setItem(STORAGE_INCLUDE_GLOBAL_WSDC, checked ? '1' : '0');
-    } catch {
-      // Speicher optional.
-    }
   };
 
   const toggleWsdcGroup = (eventId: string) => {
@@ -839,67 +817,117 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
                 )}
               </div>
 
-              {(nearLoading || isNearMode || focusSplit.hasFocus || filters.iDance !== 'any' || filters.event) && (
-                <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-wcsNavy-200 dark:border-slate-700/80">
-                  {nearLoading && (
-                    <span class="text-wcsNavy-500 dark:text-slate-400">
-                      {isDe ? 'Standort wird ermittelt…' : 'Finding location…'}
-                    </span>
-                  )}
-                  {isNearMode && (
-                    <div class="inline-flex items-center gap-1" role="group" aria-label={isDe ? 'Umkreis' : 'Radius'}>
-                      {BOARD_RADIUS_OPTIONS.map((r) => (
-                        <button
-                          key={r}
-                          type="button"
-                          onClick={() => setNearRadius(r)}
-                          aria-pressed={filters.radius === r}
-                          class={`px-2 py-0.5 rounded-md border text-xs font-semibold cursor-pointer ${
-                            filters.radius === r
-                              ? 'bg-wcsPink-600 dark:bg-wcsPink-500 text-white dark:text-wcsNavy-950 border-transparent'
-                              : 'bg-white dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-600'
-                          }`}
-                        >
-                          {r} km
-                        </button>
-                      ))}
+              {(nearLoading || isNearMode || filters.iDance !== 'any' || filters.purposes.length >= 2 || filters.event) && (
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-wcsNavy-200 dark:border-slate-700/80">
+                  <div class="flex flex-wrap items-center gap-2">
+                    {nearLoading && (
+                      <span class="text-wcsNavy-500 dark:text-slate-400">
+                        {isDe ? 'Standort wird ermittelt…' : 'Finding location…'}
+                      </span>
+                    )}
+                    {isNearMode && (
+                      <div class="inline-flex items-center gap-1" role="group" aria-label={isDe ? 'Umkreis' : 'Radius'}>
+                        {BOARD_RADIUS_OPTIONS.map((r) => (
+                          <button
+                            key={r}
+                            type="button"
+                            onClick={() => setNearRadius(r)}
+                            aria-pressed={filters.radius === r}
+                            class={`px-2 py-0.5 rounded-md border text-xs font-semibold cursor-pointer ${
+                              filters.radius === r
+                                ? 'bg-wcsPink-600 dark:bg-wcsPink-500 text-white dark:text-wcsNavy-950 border-transparent'
+                                : 'bg-white dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-600'
+                            }`}
+                          >
+                            {r} km
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                    {filters.iDance !== 'any' && (
+                      <span class="text-wcsNavy-700 dark:text-slate-200">
+                        <strong class="text-wcsPink-700 dark:text-wcsPink-300">{isDe ? 'Smart-Match:' : 'Smart match:'}</strong>{' '}
+                        {filters.matchMode === 'strict'
+                          ? isDe
+                            ? filters.iDance === 'leader'
+                              ? 'Nur exakte Treffer (Leader-Gesuche, Follower-Angebote & Leader-Tickets)'
+                              : 'Nur exakte Treffer (Follower-Gesuche, Leader-Angebote & Follower-Tickets)'
+                            : filters.iDance === 'leader'
+                              ? 'Exact matches only (Leader requests, Follower offers & Leader tickets)'
+                              : 'Exact matches only (Follower requests, Leader offers & Follower tickets)'
+                          : isDe
+                            ? filters.iDance === 'leader'
+                              ? 'Leader-Gesuche, Follower-Angebote, Switch & Leader-Tickets'
+                              : 'Follower-Gesuche, Leader-Angebote, Switch & Follower-Tickets'
+                            : filters.iDance === 'leader'
+                              ? 'Leader requests, Follower offers, Switch & Leader tickets'
+                              : 'Follower requests, Leader offers, Switch & Follower tickets'}
+                      </span>
+                    )}
+                    {filters.iDance === 'any' && filters.purposes.length >= 2 && (
+                      <span class="text-wcsNavy-700 dark:text-slate-200">
+                        <strong class="text-wcsPink-700 dark:text-wcsPink-300">
+                          {isDe ? `${filters.purposes.length} Zwecke aktiv:` : `${filters.purposes.length} purposes active:`}
+                        </strong>{' '}
+                        {filters.matchMode === 'strict'
+                          ? isDe
+                            ? 'Nur Einträge mit allen gewählten Zwecken'
+                            : 'Only posts matching all selected purposes'
+                          : isDe
+                            ? 'Beste Kombi-Treffer zuerst'
+                            : 'Best combined matches first'}
+                      </span>
+                    )}
+                    {filters.event && (
+                      <button
+                        type="button"
+                        onClick={() => setFilters((prev) => ({ ...prev, event: '' }))}
+                        class="px-2 py-0.5 rounded-full text-xs font-semibold border border-wcsNavy-200 dark:border-slate-600 bg-white dark:bg-wcsNavy-900 cursor-pointer"
+                      >
+                        {isDe ? 'Event: ' : 'Event: '}
+                        {filteredEvent?.titel || filters.event} ✕
+                      </button>
+                    )}
+                  </div>
+
+                  {(filters.iDance !== 'any' || filters.purposes.length >= 2) && (
+                    <div
+                      class="inline-flex rounded-lg border border-wcsNavy-200 dark:border-slate-600 bg-white dark:bg-wcsNavy-900 p-0.5 gap-0.5 shrink-0"
+                      data-board-match-mode
+                    >
+                      <button
+                        type="button"
+                        data-match-mode="rank"
+                        aria-pressed={filters.matchMode === 'rank'}
+                        onClick={() => setMatchMode('rank')}
+                        class={`px-2.5 py-0.5 rounded-md text-xs font-semibold cursor-pointer whitespace-nowrap transition-colors ${
+                          filters.matchMode === 'rank'
+                            ? 'bg-wcsPink-600 dark:bg-wcsPink-500 text-white dark:text-wcsNavy-950'
+                            : 'text-wcsNavy-600 dark:text-slate-300 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-800'
+                        }`}
+                      >
+                        {isDe ? 'Beste zuerst' : 'Best first'}
+                      </button>
+                      <button
+                        type="button"
+                        data-match-mode="strict"
+                        aria-pressed={filters.matchMode === 'strict'}
+                        onClick={() => setMatchMode('strict')}
+                        class={`px-2.5 py-0.5 rounded-md text-xs font-semibold cursor-pointer whitespace-nowrap transition-colors ${
+                          filters.matchMode === 'strict'
+                            ? 'bg-wcsPink-600 dark:bg-wcsPink-500 text-white dark:text-wcsNavy-950'
+                            : 'text-wcsNavy-600 dark:text-slate-300 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-800'
+                        }`}
+                      >
+                        {filters.purposes.length >= 2
+                          ? isDe
+                            ? `Nur alle (${filters.purposes.length}/${filters.purposes.length})`
+                            : `All selected (${filters.purposes.length}/${filters.purposes.length})`
+                          : isDe
+                            ? 'Nur komplette Treffer'
+                            : 'Exact matches only'}
+                      </button>
                     </div>
-                  )}
-                  {focusSplit.hasFocus && (
-                    <label
-                      class="inline-flex items-center gap-1.5 cursor-pointer text-wcsNavy-600 dark:text-slate-300"
-                      data-board-focus-wsdc-toggle
-                    >
-                      <input
-                        type="checkbox"
-                        checked={includeGlobalWsdc}
-                        onChange={(e) => toggleIncludeGlobalWsdc((e.currentTarget as HTMLInputElement).checked)}
-                        class="accent-wcsPink-600 dark:accent-wcsPink-500"
-                      />
-                      {isDe ? 'WSDC weltweit mitzeigen' : 'Include worldwide WSDC'}
-                    </label>
-                  )}
-                  {filters.iDance !== 'any' && (
-                    <span class="text-wcsNavy-700 dark:text-slate-200">
-                      <strong class="text-wcsPink-700 dark:text-wcsPink-300">{isDe ? 'Smart-Match:' : 'Smart match:'}</strong>{' '}
-                      {isDe
-                        ? filters.iDance === 'leader'
-                          ? 'Leader-Gesuche, Follower-Angebote, Switch & Leader-Tickets'
-                          : 'Follower-Gesuche, Leader-Angebote, Switch & Follower-Tickets'
-                        : filters.iDance === 'leader'
-                          ? 'Leader requests, Follower offers, Switch & Leader tickets'
-                          : 'Follower requests, Leader offers, Switch & Follower tickets'}
-                    </span>
-                  )}
-                  {filters.event && (
-                    <button
-                      type="button"
-                      onClick={() => setFilters((prev) => ({ ...prev, event: '' }))}
-                      class="px-2 py-0.5 rounded-full text-xs font-semibold border border-wcsNavy-200 dark:border-slate-600 bg-white dark:bg-wcsNavy-900 cursor-pointer"
-                    >
-                      {isDe ? 'Event: ' : 'Event: '}
-                      {filteredEvent?.titel || filters.event} ✕
-                    </button>
                   )}
                 </div>
               )}
@@ -911,85 +939,48 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
               </p>
             )}
 
-            {!loading && !loadError && (showFocusInfo || filters.purposes.length >= 2) && (
-              <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-xs" data-board-country-chips>
-                <div class="flex flex-wrap items-center gap-1.5">
-                  {showFocusInfo && (
-                    <span class="font-semibold text-wcsNavy-700 dark:text-slate-200" data-board-focus-info>
-                      {isDe
-                        ? `${presetPosts.length} ${presetPosts.length === 1 ? 'Eintrag' : 'Einträge'} in ${countryCounts.length} ${countryCounts.length === 1 ? 'Land' : 'Ländern'}`
-                        : `${presetPosts.length} ${presetPosts.length === 1 ? 'post' : 'posts'} in ${countryCounts.length} ${countryCounts.length === 1 ? 'country' : 'countries'}`}
-                    </span>
-                  )}
-                  {countryCounts.length > 0 && (
-                    <button
-                      type="button"
-                      data-country-chip=""
-                      onClick={() => setFocusCountry('')}
-                      aria-pressed={!activeCountry && !isNearMode}
-                      class={`px-2 py-0.5 rounded-full border text-xs font-semibold cursor-pointer transition-colors ${
-                        !activeCountry && !isNearMode
-                          ? 'bg-wcsPink-600 dark:bg-wcsPink-500 text-white dark:text-wcsNavy-950 border-transparent'
-                          : 'bg-wcsNavy-50 dark:bg-wcsNavy-800 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-200 hover:border-wcsPink-400'
-                      }`}
-                    >
-                      {isDe ? 'Alle' : 'All'}
-                    </button>
-                  )}
-                  {countryCounts.slice(0, 6).map((item) => (
-                    <button
-                      key={item.code}
-                      type="button"
-                      data-country-chip={item.code}
-                      aria-pressed={activeCountry === item.code && !isNearMode}
-                      onClick={() => setFocusCountry(activeCountry === item.code && !isNearMode ? '' : item.code)}
-                      class={`px-2 py-0.5 rounded-full border text-xs font-semibold cursor-pointer transition-colors ${
-                        activeCountry === item.code && !isNearMode
-                          ? 'bg-wcsPink-600 dark:bg-wcsPink-500 text-white dark:text-wcsNavy-950 border-transparent'
-                          : 'bg-wcsNavy-50 dark:bg-wcsNavy-800 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-200 hover:border-wcsPink-400'
-                      }`}
-                    >
-                      {item.code} ({item.count})
-                    </button>
-                  ))}
-                  {countryCounts.length > 6 && (
-                    <span class="text-wcsNavy-500 dark:text-slate-400">
-                      {isDe ? `+${countryCounts.length - 6} weitere` : `+${countryCounts.length - 6} more`}
-                    </span>
-                  )}
-                </div>
-
-                {filters.purposes.length >= 2 && (
-                  <div class="inline-flex rounded-lg border border-wcsNavy-200 dark:border-slate-600 bg-wcsNavy-50 dark:bg-wcsNavy-800 p-0.5 gap-0.5" data-board-match-mode>
-                    <button
-                      type="button"
-                      data-match-mode="rank"
-                      aria-pressed={filters.matchMode === 'rank'}
-                      onClick={() => setMatchMode('rank')}
-                      class={`px-2 py-0.5 rounded-md text-xs font-semibold cursor-pointer whitespace-nowrap ${
-                        filters.matchMode === 'rank'
-                          ? 'bg-wcsPink-100 dark:bg-wcsPink-900/60 text-wcsPink-700 dark:text-wcsPink-300'
-                          : 'text-wcsNavy-600 dark:text-slate-300'
-                      }`}
-                    >
-                      {isDe ? 'Beste zuerst' : 'Best first'}
-                    </button>
-                    <button
-                      type="button"
-                      data-match-mode="strict"
-                      aria-pressed={filters.matchMode === 'strict'}
-                      onClick={() => setMatchMode('strict')}
-                      class={`px-2 py-0.5 rounded-md text-xs font-semibold cursor-pointer whitespace-nowrap ${
-                        filters.matchMode === 'strict'
-                          ? 'bg-wcsPink-100 dark:bg-wcsPink-900/60 text-wcsPink-700 dark:text-wcsPink-300'
-                          : 'text-wcsNavy-600 dark:text-slate-300'
-                      }`}
-                    >
-                      {isDe
-                        ? `Nur alle (${filters.purposes.length}/${filters.purposes.length})`
-                        : `All selected (${filters.purposes.length}/${filters.purposes.length})`}
-                    </button>
-                  </div>
+            {!loading && !loadError && showFocusInfo && (
+              <div class="flex flex-wrap items-center gap-1.5 px-1 text-xs" data-board-country-chips>
+                <span class="font-semibold text-wcsNavy-700 dark:text-slate-200" data-board-focus-info>
+                  {isDe
+                    ? `${presetPosts.length} ${presetPosts.length === 1 ? 'Eintrag' : 'Einträge'} in ${countryCounts.length} ${countryCounts.length === 1 ? 'Land' : 'Ländern'}`
+                    : `${presetPosts.length} ${presetPosts.length === 1 ? 'post' : 'posts'} in ${countryCounts.length} ${countryCounts.length === 1 ? 'country' : 'countries'}`}
+                </span>
+                {countryCounts.length > 0 && (
+                  <button
+                    type="button"
+                    data-country-chip=""
+                    onClick={() => setFocusCountry('')}
+                    aria-pressed={!activeCountry && !isNearMode}
+                    class={`px-2 py-0.5 rounded-full border text-xs font-semibold cursor-pointer transition-colors ${
+                      !activeCountry && !isNearMode
+                        ? 'bg-wcsPink-600 dark:bg-wcsPink-500 text-white dark:text-wcsNavy-950 border-transparent'
+                        : 'bg-wcsNavy-50 dark:bg-wcsNavy-800 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-200 hover:border-wcsPink-400'
+                    }`}
+                  >
+                    {isDe ? 'Alle' : 'All'}
+                  </button>
+                )}
+                {countryCounts.slice(0, 6).map((item) => (
+                  <button
+                    key={item.code}
+                    type="button"
+                    data-country-chip={item.code}
+                    aria-pressed={activeCountry === item.code && !isNearMode}
+                    onClick={() => setFocusCountry(activeCountry === item.code && !isNearMode ? '' : item.code)}
+                    class={`px-2 py-0.5 rounded-full border text-xs font-semibold cursor-pointer transition-colors ${
+                      activeCountry === item.code && !isNearMode
+                        ? 'bg-wcsPink-600 dark:bg-wcsPink-500 text-white dark:text-wcsNavy-950 border-transparent'
+                        : 'bg-wcsNavy-50 dark:bg-wcsNavy-800 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-200 hover:border-wcsPink-400'
+                    }`}
+                  >
+                    {item.code} ({item.count})
+                  </button>
+                ))}
+                {countryCounts.length > 6 && (
+                  <span class="text-wcsNavy-500 dark:text-slate-400">
+                    {isDe ? `+${countryCounts.length - 6} weitere` : `+${countryCounts.length - 6} more`}
+                  </span>
                 )}
               </div>
             )}

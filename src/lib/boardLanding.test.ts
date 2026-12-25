@@ -330,6 +330,19 @@ describe('Motivations-Kacheln & Smart-Match („Ich tanze …“)', () => {
     ).toEqual(['both']);
   });
 
+  it('sortiert bei iDance in „rank“ exakte Treffer vor Switch und filtert Switch in „strict“ aus', () => {
+    const rolePosts = [
+      post({ id: 'switch', boardType: 'pairup', direction: 'seek', role: 'any', pairupPurposes: ['strictly'] }),
+      post({ id: 'exact', boardType: 'pairup', direction: 'seek', role: 'leader', pairupPurposes: ['strictly'] }),
+    ];
+    expect(
+      filterBoardLandingPosts(rolePosts, 'all', { role: '', event: '', iDance: 'leader', matchMode: 'rank' }).map((p) => p.id),
+    ).toEqual(['exact', 'switch']);
+    expect(
+      filterBoardLandingPosts(rolePosts, 'all', { role: '', event: '', iDance: 'leader', matchMode: 'strict' }).map((p) => p.id),
+    ).toEqual(['exact']);
+  });
+
   it('baut Share-URL inklusive intent, purposes, matchMode, iDance und direction', () => {
     expect(
       buildBoardLandingShareUrl('all', 'de', {

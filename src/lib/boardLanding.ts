@@ -259,6 +259,17 @@ export function countBoardLandingIntents(posts: readonly BoardPostPublic[]): Boa
   return counts;
 }
 
+export function isBoardPostExactRoleMatch(
+  post: BoardPostPublic,
+  iDance: BoardLandingIDance = 'any',
+): boolean {
+  if (!iDance || iDance === 'any') return true;
+  if (!post.role || post.role === 'any') return false;
+  if (post.boardType === 'ticket') return post.role === iDance;
+  const other = iDance === 'leader' ? 'follower' : 'leader';
+  return (post.direction === 'seek' && post.role === iDance) || (post.direction === 'offer' && post.role === other);
+}
+
 export function filterBoardLandingPosts<T extends BoardPostPublic>(
   posts: readonly T[],
   preset: BoardLandingPreset,
@@ -266,11 +277,13 @@ export function filterBoardLandingPosts<T extends BoardPostPublic>(
 ): T[] {
   const purposes = filters.purposes && filters.purposes.length > 0 ? filters.purposes : [];
   const matchMode: BoardLandingMatchMode = filters.matchMode === 'strict' ? 'strict' : 'rank';
+  const iDance: BoardLandingIDance = filters.iDance || 'any';
 
   const matched = posts.filter((p) => {
     if (!matchesBoardLandingPreset(p, preset)) return false;
     if (!matchesBoardLandingIntent(p, filters.intent)) return false;
-    if (!matchesBoardLandingIDance(p, filters.iDance)) return false;
+    if (!matchesBoardLandingIDance(p, iDance)) return false;
+    if (iDance !== 'any' && matchMode === 'strict' && !isBoardPostExactRoleMatch(p, iDance)) return false;
     if (filters.direction && filters.direction !== 'all' && p.direction !== filters.direction) return false;
     if (!matchesBoardLandingRole(p, filters.role)) return false;
     if (filters.event && p.eventId !== filters.event) return false;
@@ -281,10 +294,17 @@ export function filterBoardLandingPosts<T extends BoardPostPublic>(
     return true;
   });
 
-  if (purposes.length >= 2) {
-    return [...matched].sort(
-      (a, b) => getBoardPostPurposeMatchCount(b, purposes) - getBoardPostPurposeMatchCount(a, purposes),
-    );
+  if (purposes.length >= 2 || iDance !== 'any') {
+    return [...matched].sort((a, b) => {
+      if (purposes.length >= 2) {
+        const diff = getBoardPostPurposeMatchCount(b, purposes) - getBoardPostPurposeMatchCount(a, purposes);
+        if (diff !== 0) return diff;
+      }
+      if (iDance !== 'any') {
+        return Number(isBoardPostExactRoleMatch(b, iDance)) - Number(isBoardPostExactRoleMatch(a, iDance));
+      }
+      return 0;
+    });
   }
   return matched;
 }

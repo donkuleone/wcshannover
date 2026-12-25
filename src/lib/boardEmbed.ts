@@ -2002,8 +2002,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         };
 
         var clearManageBanner = function () {
-          var bn = document.getElementById('board-status-banner');
-          if (bn) { bn.hidden = true; bn.innerHTML = ''; }
+          if (hashBanner) { hashBanner.hidden = true; hashBanner.innerHTML = ''; }
           if (history.replaceState) history.replaceState(null, '', window.location.pathname + '#board');
         };
 

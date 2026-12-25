@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-24T13:57:47.326Z",
+  "generatedAt": "2026-12-25T01:06:15.188Z",
   "count": 777,
   "translations": {
     "at-pro-innsbruck-the-camp-apr27": {
@@ -2765,12 +2765,14 @@
       "preis": "€45 / month"
     },
     "kurs-bi-westiefeld-l1": {
-      "beschreibung": "Structured 6-month foundational course with no prior experience required (Level 1.1 & 1.2); new course starts expected in January and July 2027. Public transit: Directly accessible from Bielefeld Hauptbahnhof via StadtBahn line 4 (direction Lohmannshof) to the \"Wellensiek\" stop.",
-      "preis": "€45 / month (€36 reduced · trial lesson €15)"
+      "beschreibung": "Structured 6-month fundamentals course with no prior experience required (Level 1.1 & 1.2); new course starts expected in January and July 2027. Public transit: Directly accessible from Bielefeld Hauptbahnhof with StadtBahn line 4 (direction Lohmannshof) to the \"Wellensiek\" stop.",
+      "mitgliedschaft": "1 course: 45 €/month (36 € reduced for students/trainees up to and including age 27), 2 courses: 75 €/month (60 € reduced). Minimum term 3 months, then cancellable monthly to the end of the following month. Trial class 15 € (credited toward membership if enrolled within 3 months). Payment via Stripe.",
+      "preis": "45 € / month (36 € reduced · trial class 15 €)"
     },
     "kurs-bi-westiefeld-l2": {
-      "beschreibung": "Ongoing intermediate course at Haus Wellensiek before the weekly Thursday social. Public transit: Directly accessible from Bielefeld Hauptbahnhof via StadtBahn line 4 (direction Lohmannshof) to the \"Wellensiek\" stop.",
-      "preis": "€45 / month (€36 reduced · trial lesson €15)"
+      "beschreibung": "Ongoing continuation course at Haus Wellensiek before the weekly Thursday social. Public transit: Directly accessible from Bielefeld Hauptbahnhof with StadtBahn line 4 (direction Lohmannshof) to the \"Wellensiek\" stop.",
+      "mitgliedschaft": "1 course: 45 €/month (36 € reduced for students/trainees up to and including age 27), 2 courses: 75 €/month (60 € reduced). Minimum term 3 months, then cancellable monthly to the end of the following month. Trial class 15 € (credited toward membership if enrolled within 3 months). Payment via Stripe.",
+      "preis": "45 € / month (36 € reduced · trial class 15 €)"
     },
     "kurs-bi-westiefeld-weekly-social": {
       "beschreibung": "Weekly West Coast Swing social on Thursdays following the classes at Haus Wellensiek – guests are warmly welcome. Public transit: Directly accessible from Bielefeld Hauptbahnhof via StadtBahn line 4 (direction Lohmannshof) to the \"Wellensiek\" stop.",

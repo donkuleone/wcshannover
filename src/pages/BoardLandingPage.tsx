@@ -596,9 +596,13 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
 
         <section class="space-y-4" aria-live="polite" data-board-posts>
           <div class="space-y-2.5" data-board-filters>
-            <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700/80 px-3 py-2.5 space-y-2 text-xs">
+            <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700/80 px-3.5 py-2.5 space-y-2 text-xs">
+              {/* Zeile 1: Was? */}
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-bold text-wcsNavy-500 dark:text-slate-400 w-8 shrink-0">
+                    {isDe ? 'Was:' : 'What:'}
+                  </span>
                   <nav aria-label={isDe ? 'Pinnwand-Bereiche' : 'Board sections'}>
                     <div class="inline-flex rounded-lg border border-wcsNavy-200 dark:border-slate-600 bg-white dark:bg-wcsNavy-900 p-0.5 gap-0.5" data-board-switcher>
                       {BOARD_LANDING_PRESETS.map((p) => (
@@ -619,8 +623,6 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
                       ))}
                     </div>
                   </nav>
-
-                  <span class="hidden sm:inline-block h-4 w-px bg-wcsNavy-200 dark:bg-slate-600" aria-hidden="true" />
 
                   {preset === 'tickets' ? (
                     <div class="flex flex-wrap items-center gap-1" role="group" aria-label={isDe ? 'Ticket-Richtung' : 'Ticket direction'}>
@@ -652,7 +654,7 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
                         [
                           ['registration', isDe ? 'Anmeldung' : 'Waitlist'],
                           ['strictly', 'Strictly'],
-                          ['hangout', isDe ? 'Social' : 'Social'],
+                          ['hangout', 'Social'],
                         ] as Array<[BoardLandingPurposeTag, string]>
                       ).map(([tag, label]) => {
                         const active = filters.purposes.includes(tag);
@@ -682,7 +684,25 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
                   )}
                 </div>
 
-                <div class="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={copyShare}
+                  class="inline-flex items-center gap-1 text-xs font-semibold text-wcsPink-700 dark:text-wcsPink-300 hover:underline cursor-pointer shrink-0"
+                >
+                  <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                  </svg>
+                  {copied ? (isDe ? 'Kopiert ✓' : 'Copied ✓') : isDe ? 'Link teilen' : 'Share link'}
+                </button>
+              </div>
+
+              {/* Zeile 2: Wo & Wer? */}
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-wcsNavy-200 dark:border-slate-700/80">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <span class="font-bold text-wcsNavy-500 dark:text-slate-400 w-8 shrink-0">
+                    {isDe ? 'Wo:' : 'Where:'}
+                  </span>
                   <label class="inline-flex items-center gap-1.5 shrink-0">
                     <svg
                       class="w-3.5 h-3.5 text-wcsPink-600 dark:text-wcsPink-400 shrink-0"
@@ -717,6 +737,8 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
                     </select>
                   </label>
 
+                  <span class="hidden sm:inline-block h-4 w-px bg-wcsNavy-200 dark:bg-slate-600" aria-hidden="true" />
+
                   <div class="inline-flex items-center gap-1.5 shrink-0">
                     <span class="font-semibold text-wcsNavy-600 dark:text-slate-300 whitespace-nowrap">
                       {isDe ? 'Ich tanze:' : 'I dance:'}
@@ -747,93 +769,80 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
                     </div>
                   </div>
                 </div>
+
+                {(filters.event || filters.purposes.length > 0 || filters.iDance !== 'any' || filters.direction !== 'all' || filters.role) && (
+                  <button
+                    type="button"
+                    onClick={resetSmartFilters}
+                    class="px-2 py-0.5 rounded-full text-xs font-semibold border border-wcsNavy-200 dark:border-slate-600 bg-white dark:bg-wcsNavy-900 cursor-pointer hover:border-wcsPink-400"
+                  >
+                    {isDe ? 'Zurücksetzen ✕' : 'Reset ✕'}
+                  </button>
+                )}
               </div>
 
-              {(nearLoading || isNearMode || focusSplit.hasFocus || filters.iDance !== 'any' || filters.event || filters.purposes.length > 0 || filters.direction !== 'all' || filters.role) && (
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-wcsNavy-200 dark:border-slate-700/80">
-                  <div class="flex flex-wrap items-center gap-2">
-                    {nearLoading && (
-                      <span class="text-wcsNavy-500 dark:text-slate-400">
-                        {isDe ? 'Standort wird ermittelt…' : 'Finding location…'}
-                      </span>
-                    )}
-                    {isNearMode && (
-                      <div class="inline-flex items-center gap-1" role="group" aria-label={isDe ? 'Umkreis' : 'Radius'}>
-                        {BOARD_RADIUS_OPTIONS.map((r) => (
-                          <button
-                            key={r}
-                            type="button"
-                            onClick={() => setNearRadius(r)}
-                            aria-pressed={filters.radius === r}
-                            class={`px-2 py-0.5 rounded-md border text-xs font-semibold cursor-pointer ${
-                              filters.radius === r
-                                ? 'bg-wcsPink-600 dark:bg-wcsPink-500 text-white dark:text-wcsNavy-950 border-transparent'
-                                : 'bg-white dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-600'
-                            }`}
-                          >
-                            {r} km
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                    {focusSplit.hasFocus && (
-                      <label
-                        class="inline-flex items-center gap-1.5 cursor-pointer text-wcsNavy-600 dark:text-slate-300"
-                        data-board-focus-wsdc-toggle
-                      >
-                        <input
-                          type="checkbox"
-                          checked={includeGlobalWsdc}
-                          onChange={(e) => toggleIncludeGlobalWsdc((e.currentTarget as HTMLInputElement).checked)}
-                          class="accent-wcsPink-600 dark:accent-wcsPink-500"
-                        />
-                        {isDe ? 'WSDC weltweit mitzeigen' : 'Include worldwide WSDC'}
-                      </label>
-                    )}
-                    {filters.iDance !== 'any' && (
-                      <span class="text-wcsNavy-700 dark:text-slate-200">
-                        <strong class="text-wcsPink-700 dark:text-wcsPink-300">{isDe ? 'Smart-Match:' : 'Smart match:'}</strong>{' '}
-                        {isDe
-                          ? filters.iDance === 'leader'
-                            ? 'Leader-Gesuche, Follower-Angebote, Switch & Leader-Tickets'
-                            : 'Follower-Gesuche, Leader-Angebote, Switch & Follower-Tickets'
-                          : filters.iDance === 'leader'
-                            ? 'Leader requests, Follower offers, Switch & Leader tickets'
-                            : 'Follower requests, Leader offers, Switch & Follower tickets'}
-                      </span>
-                    )}
-                    {filters.event && (
-                      <button
-                        type="button"
-                        onClick={() => setFilters((prev) => ({ ...prev, event: '' }))}
-                        class="px-2 py-0.5 rounded-full text-xs font-semibold border border-wcsNavy-200 dark:border-slate-600 bg-white dark:bg-wcsNavy-900 cursor-pointer"
-                      >
-                        {isDe ? 'Event: ' : 'Event: '}
-                        {filteredEvent?.titel || filters.event} ✕
-                      </button>
-                    )}
-                  </div>
-
-                  <div class="flex flex-wrap items-center gap-2">
+              {(nearLoading || isNearMode || focusSplit.hasFocus || filters.iDance !== 'any' || filters.event) && (
+                <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-wcsNavy-200 dark:border-slate-700/80">
+                  {nearLoading && (
+                    <span class="text-wcsNavy-500 dark:text-slate-400">
+                      {isDe ? 'Standort wird ermittelt…' : 'Finding location…'}
+                    </span>
+                  )}
+                  {isNearMode && (
+                    <div class="inline-flex items-center gap-1" role="group" aria-label={isDe ? 'Umkreis' : 'Radius'}>
+                      {BOARD_RADIUS_OPTIONS.map((r) => (
+                        <button
+                          key={r}
+                          type="button"
+                          onClick={() => setNearRadius(r)}
+                          aria-pressed={filters.radius === r}
+                          class={`px-2 py-0.5 rounded-md border text-xs font-semibold cursor-pointer ${
+                            filters.radius === r
+                              ? 'bg-wcsPink-600 dark:bg-wcsPink-500 text-white dark:text-wcsNavy-950 border-transparent'
+                              : 'bg-white dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-600'
+                          }`}
+                        >
+                          {r} km
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {focusSplit.hasFocus && (
+                    <label
+                      class="inline-flex items-center gap-1.5 cursor-pointer text-wcsNavy-600 dark:text-slate-300"
+                      data-board-focus-wsdc-toggle
+                    >
+                      <input
+                        type="checkbox"
+                        checked={includeGlobalWsdc}
+                        onChange={(e) => toggleIncludeGlobalWsdc((e.currentTarget as HTMLInputElement).checked)}
+                        class="accent-wcsPink-600 dark:accent-wcsPink-500"
+                      />
+                      {isDe ? 'WSDC weltweit mitzeigen' : 'Include worldwide WSDC'}
+                    </label>
+                  )}
+                  {filters.iDance !== 'any' && (
+                    <span class="text-wcsNavy-700 dark:text-slate-200">
+                      <strong class="text-wcsPink-700 dark:text-wcsPink-300">{isDe ? 'Smart-Match:' : 'Smart match:'}</strong>{' '}
+                      {isDe
+                        ? filters.iDance === 'leader'
+                          ? 'Leader-Gesuche, Follower-Angebote, Switch & Leader-Tickets'
+                          : 'Follower-Gesuche, Leader-Angebote, Switch & Follower-Tickets'
+                        : filters.iDance === 'leader'
+                          ? 'Leader requests, Follower offers, Switch & Leader tickets'
+                          : 'Follower requests, Leader offers, Switch & Follower tickets'}
+                    </span>
+                  )}
+                  {filters.event && (
                     <button
                       type="button"
-                      onClick={resetSmartFilters}
-                      class="px-2 py-0.5 rounded-full text-xs font-semibold border border-wcsNavy-200 dark:border-slate-600 bg-white dark:bg-wcsNavy-900 cursor-pointer hover:border-wcsPink-400"
+                      onClick={() => setFilters((prev) => ({ ...prev, event: '' }))}
+                      class="px-2 py-0.5 rounded-full text-xs font-semibold border border-wcsNavy-200 dark:border-slate-600 bg-white dark:bg-wcsNavy-900 cursor-pointer"
                     >
-                      {isDe ? 'Zurücksetzen ✕' : 'Reset ✕'}
+                      {isDe ? 'Event: ' : 'Event: '}
+                      {filteredEvent?.titel || filters.event} ✕
                     </button>
-                    <button
-                      type="button"
-                      onClick={copyShare}
-                      class="inline-flex items-center gap-1 text-xs font-semibold text-wcsPink-700 dark:text-wcsPink-300 hover:underline cursor-pointer"
-                    >
-                      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-                        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-                      </svg>
-                      {copied ? (isDe ? 'Kopiert ✓' : 'Copied ✓') : isDe ? 'Link teilen' : 'Share link'}
-                    </button>
-                  </div>
+                  )}
                 </div>
               )}
             </div>

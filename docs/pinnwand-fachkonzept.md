@@ -167,8 +167,8 @@ Statt abstrakter Einzel-Filter baut man einen natürlich lesbaren Mini-Filter ü
   - **Mehrfachauswahl** bei den Zwecken (`Anmeldung`, `Strictly`, `Social`) inkl. Kombi-Erkennung (*Beste zuerst* / *Nur alle*).
   - **Smart Matching** (*„Ich tanze: Egal | Leader | Follower“*), Rollen **ausgeschrieben** (keine `L`/`F`-Abkürzungen).
   - **Länderfilter (`Weltweit` / Land)** sichtbar in der Filterleiste integriert; ein zusätzlicher Stadtfilter ist aktuell nicht nötig (Land reicht außerhalb der USA in der Regel aus).
-- **Umgesetzt (25.12.2026 – Vorschlag C + Länder-Schnellchips):**
-  - Große 4er-Kacheln entfernt; Bereichsumschalter (`Alle | Tickets | Partnersuche`), Mehrfach-Zweck-Chips (`Anmeldung`, `Strictly`, `Social` bzw. auf `/ticket-swap/` `Alle | Abgeben | Gesucht`), Länder-Dropdown (`Weltweit`) und ausgeschriebenes **`Ich tanze: Egal | Leader | Follower`** sitzen kompakt in einer Werkzeugleiste (`src/pages/BoardLandingPage.tsx`).
+- **Umgesetzt (25.12.2026 – Vorschlag C2 + Länder-Schnellchips):**
+  - Große 4er-Kacheln entfernt; zweizeilige kompakte Werkzeugleiste (`src/pages/BoardLandingPage.tsx`): Zeile 1 **`Was:`** (Bereichsumschalter `Alle | Tickets | Partnersuche` + Mehrfach-Zweck-Chips `Anmeldung`, `Strictly`, `Social` bzw. auf `/ticket-swap/` `Alle | Abgeben | Gesucht` + `Link teilen`), Zeile 2 **`Wo:`** (Länder-Dropdown `Weltweit` + ausgeschriebenes **`Ich tanze: Egal | Leader | Follower`** + `Zurücksetzen`).
   - **Mehrfachauswahl & Volltreffer-Ranking (`src/lib/boardLanding.ts`):** Ab ≥ 2 gewählten Zwecken erscheint der Umschalter **`Beste zuerst`** (sortiert Kombi-Treffer nach oben, zeigt `x/x`-Badge & hebt Treffer-Chips hervor) vs. **`Nur alle (x/x)`**; teilbar über `?purposes=...&match=strict&iDance=...`.
   - **Länder-Schnellchips:** Schmale Mikro-Zeile direkt unter der Werkzeugleiste mit `Alle` + bis zu 6 anklickbaren Länder-Badges (`DE (x)`, …) synchron zum Dropdown.
 

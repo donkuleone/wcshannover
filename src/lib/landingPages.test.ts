@@ -130,6 +130,9 @@ describe('static city & WSDC country landing pages (Split-Indexing)', () => {
       `<title>WCS Events Hamburg – West Coast Swing Partys, Kurse &amp; Workshops | ${escapedHannoverTitle}</title>`,
     );
     expect(hhHtml).toContain('<h1>WCS Events Hamburg</h1>');
+    expect(hhHtml).toContain(
+      '<meta name="description" content="6 aktuelle West Coast Swing (WCS) Events in Hamburg – Partys, Kurse, Workshops und Festivals kompakt mit Terminen und Direktlinks." />',
+    );
     expect(hhHtml).toContain('href="/events/?cats=all&amp;reg=all&amp;pro=de&amp;wsdc=all&amp;city=hamburg" rel="nofollow"');
     expect(hhHtml).toContain('href="/planer/?cats=all&amp;reg=all&amp;pro=de&amp;wsdc=all&amp;city=hamburg" rel="nofollow"');
     expect(hhHtml).toContain('href="/kalender/?cats=all&amp;reg=all&amp;pro=de&amp;wsdc=all&amp;city=hamburg" rel="nofollow"');
@@ -140,5 +143,8 @@ describe('static city & WSDC country landing pages (Split-Indexing)', () => {
       `<title>WCS Events Hamburg – West Coast Swing Socials, Classes &amp; Workshops | ${escapedHannoverTitle}</title>`,
     );
     expect(hhHtmlEn).toContain('<h1>WCS Events in Hamburg</h1>');
+    expect(hhHtmlEn).toContain(
+      '<meta name="description" content="6 active West Coast Swing (WCS) events in Hamburg – socials, classes, workshops, and festivals with dates, venues, and direct links." />',
+    );
   });
 });

@@ -346,8 +346,8 @@ export function renderLandingPageHtml(
       ? `${count} upcoming WSDC Registry West Coast Swing festivals and conventions in ${displayName} with dates, cities, and direct links.`
       : `${count} kommende WSDC-Registry-Festivals in ${displayName} kompakt mit Terminen, Städten und Direktlinks.`
     : isEn
-      ? `${count} active West Coast Swing events in ${displayName} – socials, classes, workshops, and festivals with dates, venues, and direct links.`
-      : `${count} aktuelle West-Coast-Swing-Events in ${displayName} – Partys, Kurse, Workshops und Festivals kompakt mit Terminen und Direktlinks.`;
+      ? `${count} active West Coast Swing (WCS) events in ${displayName} – socials, classes, workshops, and festivals with dates, venues, and direct links.`
+      : `${count} aktuelle West Coast Swing (WCS) Events in ${displayName} – Partys, Kurse, Workshops und Festivals kompakt mit Terminen und Direktlinks.`;
 
   const homeHref = getLocalizedRoute('home', locale, brand.id);
   const hubRoute = isCountry ? 'wsdc' : 'events';

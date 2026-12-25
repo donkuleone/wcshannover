@@ -8,6 +8,7 @@ import {
   exampleEventUrl,
   samplePosts,
   type ExampleEvent,
+  type NudgeShow,
   type PreviewDataMode,
 } from '../lib/organizerEmbed.ts';
 import type { SelectedEmbedEvent } from './EmbedBuilder';
@@ -20,6 +21,11 @@ export type OrganizerMockupFormat = 'board' | 'nudge' | 'link';
 export const DEFAULT_MOCKUP_FORMATS: Record<OrganizerMockupId, OrganizerMockupFormat> = {
   midnight: 'link',
   rivercity: 'board',
+};
+
+export const DEFAULT_MOCKUP_SHOWS: Record<OrganizerMockupId, NudgeShow> = {
+  midnight: 'all',
+  rivercity: 'all',
 };
 
 function ScaledViewport({
@@ -98,6 +104,7 @@ function buildMockupWidgetDoc(
   isDe: boolean,
   ex: ExampleEvent,
   format: 'board' | 'nudge',
+  show: NudgeShow,
   theme: 'dark' | 'light',
   dataMode: PreviewDataMode,
   selectedEvent?: SelectedEmbedEvent | null,
@@ -116,7 +123,7 @@ function buildMockupWidgetDoc(
       theme,
       limit: '3',
       showDisclaimer: true,
-      nudgeShow: 'all',
+      nudgeShow: show,
       nudgeMin: '1',
     },
     { preview: isLive ? 'interactive' : true },
@@ -133,6 +140,7 @@ function MockupEmbedSection({
   ex,
   theme,
   format,
+  show,
   dataMode,
   selectedEvent = null,
 }: {
@@ -140,6 +148,7 @@ function MockupEmbedSection({
   ex: ExampleEvent;
   theme: 'dark' | 'light';
   format: OrganizerMockupFormat;
+  show: NudgeShow;
   dataMode: PreviewDataMode;
   selectedEvent?: SelectedEmbedEvent | null;
 }) {
@@ -151,8 +160,8 @@ function MockupEmbedSection({
 
   const srcDoc = useMemo(() => {
     if (format === 'link') return buildMockupLinkDoc(isDe, ex, theme, selectedEvent);
-    return buildMockupWidgetDoc(isDe, ex, format, theme, effectiveMode, selectedEvent);
-  }, [isDe, ex, format, theme, effectiveMode, selectedEvent]);
+    return buildMockupWidgetDoc(isDe, ex, format, show, theme, effectiveMode, selectedEvent);
+  }, [isDe, ex, format, show, theme, effectiveMode, selectedEvent]);
 
   const badgeLabel =
     format === 'link'
@@ -171,8 +180,8 @@ function MockupEmbedSection({
     format === 'link'
       ? '0 Code · #board'
       : format === 'nudge'
-        ? `<sugarpush-board mode="nudge" theme="${theme}">`
-        : `<sugarpush-board theme="${theme}">`;
+        ? `<sugarpush-board mode="nudge"${show !== 'all' ? ` show="${show}"` : ''} theme="${theme}">`
+        : `<sugarpush-board${show !== 'all' ? ` show="${show}"` : ''} theme="${theme}">`;
 
   const hintLabel =
     format === 'link'
@@ -262,7 +271,7 @@ function MockupEmbedSection({
         </div>
       ) : (
         <iframe
-          key={`${format}-${effectiveMode}-${interactive ? 'interactive' : 'static'}`}
+          key={`${format}-${show}-${effectiveMode}-${interactive ? 'interactive' : 'static'}`}
           title={frameTitle}
           srcDoc={srcDoc}
           sandbox={
@@ -339,17 +348,78 @@ function MockupFormatToggle({
   );
 }
 
+function MockupShowToggle({
+  value,
+  onChange,
+  isDe,
+  variant,
+  dataAttr,
+}: {
+  value: NudgeShow;
+  onChange: (show: NudgeShow) => void;
+  isDe: boolean;
+  variant: 'dark' | 'light';
+  dataAttr: Record<string, string>;
+}) {
+  const options: Array<{ value: NudgeShow; label: string }> = [
+    { value: 'all', label: isDe ? 'Alle' : 'All' },
+    { value: 'tickets', label: 'Tickets' },
+    { value: 'partners', label: isDe ? 'Partner' : 'Partners' },
+  ];
+  const isDark = variant === 'dark';
+
+  return (
+    <div
+      role="group"
+      aria-label={isDe ? 'Angezeigte Einträge wählen' : 'Choose displayed entries'}
+      class={`inline-flex rounded-lg border overflow-hidden text-[11px] font-semibold shrink-0 ${
+        isDark ? 'border-slate-700 bg-slate-950/60' : 'border-slate-300 bg-white'
+      }`}
+      {...dataAttr}
+    >
+      {options.map((opt) => {
+        const active = value === opt.value;
+        return (
+          <button
+            key={opt.value}
+            type="button"
+            aria-pressed={active}
+            data-mockup-show={opt.value}
+            onClick={(e) => {
+              e.stopPropagation();
+              onChange(opt.value);
+            }}
+            class={`px-2 py-0.5 cursor-pointer transition-colors whitespace-nowrap ${
+              active
+                ? isDark
+                  ? 'bg-amber-400 text-slate-950'
+                  : 'bg-slate-800 text-white'
+                : isDark
+                  ? 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+            }`}
+          >
+            {opt.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 /**
  * Midnight Swing (dark theme) — supports live Board List, Nudge, and Deep-Link.
  */
 export function MidnightSwingMockup({
   isDe,
   format = 'link',
+  show = 'all',
   dataMode = 'sample',
   selectedEvent = null,
 }: {
   isDe: boolean;
   format?: OrganizerMockupFormat;
+  show?: NudgeShow;
   dataMode?: PreviewDataMode;
   selectedEvent?: SelectedEmbedEvent | null;
 }) {
@@ -468,6 +538,7 @@ export function MidnightSwingMockup({
           ex={EXAMPLE_EVENTS.midnight}
           theme="dark"
           format={format}
+          show={show}
           dataMode={dataMode}
           selectedEvent={selectedEvent}
         />
@@ -516,11 +587,13 @@ export function MidnightSwingMockup({
 export function RiverCityMockup({
   isDe,
   format = 'board',
+  show = 'all',
   dataMode = 'sample',
   selectedEvent = null,
 }: {
   isDe: boolean;
   format?: OrganizerMockupFormat;
+  show?: NudgeShow;
   dataMode?: PreviewDataMode;
   selectedEvent?: SelectedEmbedEvent | null;
 }) {
@@ -630,6 +703,7 @@ export function RiverCityMockup({
           ex={EXAMPLE_EVENTS.rivercity}
           theme="light"
           format={format}
+          show={show}
           dataMode={dataMode}
           selectedEvent={selectedEvent}
         />
@@ -674,6 +748,8 @@ export function OrganizerSiteMockupPreviewCard({
   onOpen,
   format,
   onFormatChange,
+  show,
+  onShowChange,
   dataMode = 'sample',
   selectedEvent = null,
 }: {
@@ -682,6 +758,8 @@ export function OrganizerSiteMockupPreviewCard({
   onOpen: (id: OrganizerMockupId) => void;
   format?: OrganizerMockupFormat;
   onFormatChange?: (format: OrganizerMockupFormat) => void;
+  show?: NudgeShow;
+  onShowChange?: (show: NudgeShow) => void;
   dataMode?: PreviewDataMode;
   selectedEvent?: SelectedEmbedEvent | null;
 }) {
@@ -689,10 +767,16 @@ export function OrganizerSiteMockupPreviewCard({
   const [internalFormat, setInternalFormat] = useState<OrganizerMockupFormat>(
     DEFAULT_MOCKUP_FORMATS[id],
   );
+  const [internalShow, setInternalShow] = useState<NudgeShow>(DEFAULT_MOCKUP_SHOWS[id]);
   const activeFormat = format ?? internalFormat;
+  const activeShow = show ?? internalShow;
   const handleFormatChange = (next: OrganizerMockupFormat) => {
     if (onFormatChange) onFormatChange(next);
     else setInternalFormat(next);
+  };
+  const handleShowChange = (next: NudgeShow) => {
+    if (onShowChange) onShowChange(next);
+    else setInternalShow(next);
   };
   const url = isDark
     ? 'midnightswing.example/tickets/'
@@ -707,7 +791,7 @@ export function OrganizerSiteMockupPreviewCard({
           : 'border border-wcsNavy-200 dark:border-slate-700 bg-white text-slate-900'
       }`}
     >
-      {/* Browser chrome with format switcher */}
+      {/* Browser chrome with format & content switcher */}
       <div
         class={`flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 text-[11px] border-b ${
           isDark
@@ -723,13 +807,24 @@ export function OrganizerSiteMockupPreviewCard({
           </div>
           <span class="font-mono truncate">{url}</span>
         </div>
-        <MockupFormatToggle
-          value={activeFormat}
-          onChange={handleFormatChange}
-          isDe={isDe}
-          variant={isDark ? 'dark' : 'light'}
-          dataAttr={{ 'data-mockup-format-toggle': id }}
-        />
+        <div class="flex flex-wrap items-center gap-1.5">
+          <MockupFormatToggle
+            value={activeFormat}
+            onChange={handleFormatChange}
+            isDe={isDe}
+            variant={isDark ? 'dark' : 'light'}
+            dataAttr={{ 'data-mockup-format-toggle': id }}
+          />
+          {activeFormat !== 'link' && (
+            <MockupShowToggle
+              value={activeShow}
+              onChange={handleShowChange}
+              isDe={isDe}
+              variant={isDark ? 'dark' : 'light'}
+              dataAttr={{ 'data-mockup-show-toggle': id }}
+            />
+          )}
+        </div>
       </div>
 
       {/* Clickable preview + footer caption */}
@@ -754,6 +849,7 @@ export function OrganizerSiteMockupPreviewCard({
               <MidnightSwingMockup
                 isDe={isDe}
                 format={activeFormat}
+                show={activeShow}
                 dataMode={dataMode}
                 selectedEvent={selectedEvent}
               />
@@ -761,6 +857,7 @@ export function OrganizerSiteMockupPreviewCard({
               <RiverCityMockup
                 isDe={isDe}
                 format={activeFormat}
+                show={activeShow}
                 dataMode={dataMode}
                 selectedEvent={selectedEvent}
               />
@@ -809,6 +906,8 @@ export function OrganizerMockupLightbox({
   onClose,
   format,
   onFormatChange,
+  show,
+  onShowChange,
   dataMode = 'sample',
   onDataModeChange,
   selectedEvent = null,
@@ -818,15 +917,19 @@ export function OrganizerMockupLightbox({
   onClose: () => void;
   format?: OrganizerMockupFormat;
   onFormatChange?: (format: OrganizerMockupFormat) => void;
+  show?: NudgeShow;
+  onShowChange?: (show: NudgeShow) => void;
   dataMode?: PreviewDataMode;
   onDataModeChange?: (mode: PreviewDataMode) => void;
   selectedEvent?: SelectedEmbedEvent | null;
 }) {
   const [internalFormat, setInternalFormat] = useState<OrganizerMockupFormat>('board');
+  const [internalShow, setInternalShow] = useState<NudgeShow>('all');
 
   useEffect(() => {
     if (!id) return;
     setInternalFormat(DEFAULT_MOCKUP_FORMATS[id]);
+    setInternalShow(DEFAULT_MOCKUP_SHOWS[id]);
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
@@ -843,9 +946,14 @@ export function OrganizerMockupLightbox({
 
   const isDark = id === 'midnight';
   const activeFormat = format ?? internalFormat;
+  const activeShow = show ?? internalShow;
   const handleFormatChange = (next: OrganizerMockupFormat) => {
     if (onFormatChange) onFormatChange(next);
     else setInternalFormat(next);
+  };
+  const handleShowChange = (next: NudgeShow) => {
+    if (onShowChange) onShowChange(next);
+    else setInternalShow(next);
   };
   const url = isDark
     ? 'midnightswing.example/tickets/'
@@ -887,6 +995,15 @@ export function OrganizerMockupLightbox({
               variant="dark"
               dataAttr={{ 'data-mockup-lightbox-format-toggle': id }}
             />
+            {activeFormat !== 'link' && (
+              <MockupShowToggle
+                value={activeShow}
+                onChange={handleShowChange}
+                isDe={isDe}
+                variant="dark"
+                dataAttr={{ 'data-mockup-lightbox-show-toggle': id }}
+              />
+            )}
             {activeFormat !== 'link' && onDataModeChange && (
               <div
                 role="group"
@@ -929,6 +1046,7 @@ export function OrganizerMockupLightbox({
               <MidnightSwingMockup
                 isDe={isDe}
                 format={activeFormat}
+                show={activeShow}
                 dataMode={dataMode}
                 selectedEvent={selectedEvent}
               />
@@ -936,6 +1054,7 @@ export function OrganizerMockupLightbox({
               <RiverCityMockup
                 isDe={isDe}
                 format={activeFormat}
+                show={activeShow}
                 dataMode={dataMode}
                 selectedEvent={selectedEvent}
               />

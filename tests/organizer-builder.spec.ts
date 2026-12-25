@@ -24,7 +24,7 @@ test.describe('Veranstalter-Embed-Baukasten (/for-organizers/)', () => {
       .toMatch(/2 (tickets available|Tickets zur Weitergabe).*3 Follower/s);
 
     // Auf Tickets umstellen -> Snippet & Vorschau ändern sich
-    await page.getByRole('button', { name: 'Tickets', exact: true }).click();
+    await builder.getByRole('button', { name: 'Tickets', exact: true }).click();
     await expect(snippet).toContainText('show="tickets"');
     await expect
       .poll(async () => frame.locator('sugarpush-board').evaluate((el) => el.shadowRoot?.textContent ?? ''))
@@ -169,8 +169,11 @@ test.describe('Veranstalter-Embed-Baukasten (/for-organizers/)', () => {
 
     // Format-Umschalter oben im Header von Midnight Swing: Nudge -> Liste -> Link (ohne Großansicht zu öffnen)
     const midnightToggle = page.locator('[data-mockup-format-toggle="midnight"]');
+    const midnightShowToggle = page.locator('[data-mockup-show-toggle="midnight"]');
+    await expect(midnightShowToggle).toHaveCount(0); // im Link-Format ausgeblendet
     await midnightToggle.locator('[data-mockup-format="nudge"]').click();
     await expect(lightbox).toHaveCount(0);
+    await expect(midnightShowToggle).toBeVisible();
     await expect(page.locator('[data-mockup-live-nudge]')).toBeVisible();
     await expect
       .poll(async () =>
@@ -180,7 +183,32 @@ test.describe('Veranstalter-Embed-Baukasten (/for-organizers/)', () => {
           .locator('sugarpush-board')
           .evaluate((el) => (el.shadowRoot?.textContent ?? '').replace(/\s+/g, ' ')),
       )
-      .toMatch(/2 (tickets available|Tickets zur Weitergabe)/);
+      .toMatch(/2 (tickets available|Tickets zur Weitergabe).*3 Follower/s);
+
+    // Filter-Modus "Tickets" blendet Partnergesuche im Nudge aus
+    await midnightShowToggle.locator('[data-mockup-show="tickets"]').click();
+    await expect
+      .poll(async () =>
+        page
+          .frameLocator('[data-mockup-live-nudge]')
+          .first()
+          .locator('sugarpush-board')
+          .evaluate((el) => (el.shadowRoot?.textContent ?? '').replace(/\s+/g, ' ')),
+      )
+      .not.toMatch(/looking for a Leader|suchen einen Leader/);
+
+    // Filter-Modus "Partner" zeigt nur Partnergesuche
+    await midnightShowToggle.locator('[data-mockup-show="partners"]').click();
+    await expect
+      .poll(async () =>
+        page
+          .frameLocator('[data-mockup-live-nudge]')
+          .first()
+          .locator('sugarpush-board')
+          .evaluate((el) => (el.shadowRoot?.textContent ?? '').replace(/\s+/g, ' ')),
+      )
+      .toMatch(/3 Follower/);
+    await midnightShowToggle.locator('[data-mockup-show="all"]').click();
 
     await midnightToggle.locator('[data-mockup-format="board"]').click();
     await expect(page.locator('[data-mockup-live-board]')).toHaveCount(2);
@@ -188,17 +216,22 @@ test.describe('Veranstalter-Embed-Baukasten (/for-organizers/)', () => {
     // Format-Umschalter in River City WCS: Link -> Nudge -> Liste
     const riverToggle = page.locator('[data-mockup-format-toggle="rivercity"]');
     await riverToggle.locator('[data-mockup-format="link"]').click();
+    await expect(page.locator('[data-mockup-show-toggle="rivercity"]')).toHaveCount(0);
     await expect(page.locator('[data-mockup-live-link]')).toHaveCount(1);
     await riverToggle.locator('[data-mockup-format="nudge"]').click();
+    await expect(page.locator('[data-mockup-show-toggle="rivercity"]')).toBeVisible();
     await expect(page.locator('[data-mockup-live-nudge]')).toHaveCount(1);
     await riverToggle.locator('[data-mockup-format="board"]').click();
     await expect(page.locator('[data-mockup-live-board]')).toHaveCount(2);
 
-    // Großansicht von Midnight Swing zeigt denselben Modus (Liste) inkl. Datenumschalter
+    // Großansicht von Midnight Swing zeigt denselben Modus (Liste) inkl. Filter- & Datenumschalter
     await page.getByRole('button', { name: /Enlarge Midnight Swing|Mockup Midnight Swing/ }).click();
     await expect(lightbox).toBeVisible();
+    await expect(lightbox.locator('[data-mockup-lightbox-show-toggle="midnight"]')).toBeVisible();
     await expect(lightbox.locator('[data-mockup-lightbox-data-toggle]')).toBeVisible();
+    await lightbox.locator('[data-mockup-lightbox-show-toggle="midnight"] [data-mockup-show="tickets"]').click();
     await lightbox.locator('[data-mockup-lightbox-format-toggle="midnight"] [data-mockup-format="link"]').click();
+    await expect(lightbox.locator('[data-mockup-lightbox-show-toggle="midnight"]')).toHaveCount(0);
     await expect(lightbox.locator('[data-mockup-lightbox-data-toggle]')).toHaveCount(0);
     await expect(lightbox.locator('[data-mockup-live-link]')).toBeVisible();
     await page.keyboard.press('Escape');

@@ -6,6 +6,7 @@ import { Footer } from '../components/Footer';
 import { Header } from '../components/Header';
 import {
   DEFAULT_MOCKUP_FORMATS,
+  DEFAULT_MOCKUP_SHOWS,
   OrganizerMockupLightbox,
   OrganizerSiteMockupPreviewCard,
   type OrganizerMockupFormat,
@@ -13,7 +14,7 @@ import {
 } from '../components/OrganizerSiteMockups';
 import { SubmitEventModal } from '../components/SubmitEventModal';
 import { getCurrentLocale } from '../lib/i18n.ts';
-import type { PreviewDataMode } from '../lib/organizerEmbed.ts';
+import type { NudgeShow, PreviewDataMode } from '../lib/organizerEmbed.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
 
 export function ForOrganizersPage() {
@@ -26,6 +27,9 @@ export function ForOrganizersPage() {
   const [activeMockup, setActiveMockup] = useState<OrganizerMockupId | null>(null);
   const [mockupFormats, setMockupFormats] = useState<Record<OrganizerMockupId, OrganizerMockupFormat>>(
     () => ({ ...DEFAULT_MOCKUP_FORMATS }),
+  );
+  const [mockupShows, setMockupShows] = useState<Record<OrganizerMockupId, NudgeShow>>(
+    () => ({ ...DEFAULT_MOCKUP_SHOWS }),
   );
   const [dataMode, setDataMode] = useState<PreviewDataMode>('sample');
   const [selectedEvent, setSelectedEvent] = useState<SelectedEmbedEvent | null>(null);
@@ -88,6 +92,10 @@ export function ForOrganizersPage() {
               onFormatChange={(next) =>
                 setMockupFormats((prev) => ({ ...prev, midnight: next }))
               }
+              show={mockupShows.midnight}
+              onShowChange={(next) =>
+                setMockupShows((prev) => ({ ...prev, midnight: next }))
+              }
               dataMode={dataMode}
               selectedEvent={selectedEvent}
             />
@@ -98,6 +106,10 @@ export function ForOrganizersPage() {
               format={mockupFormats.rivercity}
               onFormatChange={(next) =>
                 setMockupFormats((prev) => ({ ...prev, rivercity: next }))
+              }
+              show={mockupShows.rivercity}
+              onShowChange={(next) =>
+                setMockupShows((prev) => ({ ...prev, rivercity: next }))
               }
               dataMode={dataMode}
               selectedEvent={selectedEvent}
@@ -245,6 +257,11 @@ export function ForOrganizersPage() {
         onFormatChange={(next) => {
           if (!activeMockup) return;
           setMockupFormats((prev) => ({ ...prev, [activeMockup]: next }));
+        }}
+        show={activeMockup ? mockupShows[activeMockup] : undefined}
+        onShowChange={(next) => {
+          if (!activeMockup) return;
+          setMockupShows((prev) => ({ ...prev, [activeMockup]: next }));
         }}
         dataMode={dataMode}
         onDataModeChange={setDataMode}

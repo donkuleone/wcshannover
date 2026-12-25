@@ -14,6 +14,7 @@ import {
   type BadgeLayout,
   type BadgeOptions,
 } from './boardBadge.ts';
+import { formatBoardPostSummary } from './board.ts';
 
 export type EmbedFormat = 'link' | 'badge' | 'nudge' | 'board';
 export type EmbedVariant = 'webcomponent' | 'loader';
@@ -71,12 +72,13 @@ export interface PreviewPost {
   price: string;
   note: string;
   displayName: string;
+  summaryDe: string;
+  summaryEn: string;
 }
 
 /** Fiktive Beispiel-Pinnwand (2 Ticket-Angebote, 3 Partnergesuche, 1 Ticket-Gesuch). */
-export function samplePosts(lang: EmbedLang): PreviewPost[] {
-  const de = lang === 'de';
-  return [
+export function samplePosts(_lang: EmbedLang): PreviewPost[] {
+  const raw: Array<Omit<PreviewPost, 'summaryDe' | 'summaryEn'>> = [
     {
       id: 'demo-1',
       boardType: 'ticket',
@@ -85,7 +87,7 @@ export function samplePosts(lang: EmbedLang): PreviewPost[] {
       role: 'leader',
       level: 'Intermediate',
       price: '135 €',
-      note: de ? 'Muss leider absagen – Umschreibung über den Veranstalter.' : 'Sadly cannot make it – transfer via the organizer.',
+      note: '',
       displayName: 'Alex',
     },
     {
@@ -96,7 +98,7 @@ export function samplePosts(lang: EmbedLang): PreviewPost[] {
       role: 'follower',
       level: 'Advanced',
       price: '120 €',
-      note: de ? 'Partner:in ist verletzt, Ticket zum Originalpreis.' : 'Partner injured, ticket at face value.',
+      note: '',
       displayName: 'Sam',
     },
     {
@@ -107,7 +109,7 @@ export function samplePosts(lang: EmbedLang): PreviewPost[] {
       role: 'leader',
       level: 'Intermediate',
       price: '',
-      note: de ? 'Suche Leader zum gemeinsamen Anmelden.' : 'Looking for a Leader to register together.',
+      note: '',
       displayName: 'Robin',
     },
     {
@@ -129,7 +131,7 @@ export function samplePosts(lang: EmbedLang): PreviewPost[] {
       role: 'leader',
       level: 'Advanced',
       price: '',
-      note: de ? 'Gerne auch spontan!' : 'Spontaneous is fine!',
+      note: '',
       displayName: 'Jules',
     },
     {
@@ -140,10 +142,15 @@ export function samplePosts(lang: EmbedLang): PreviewPost[] {
       role: 'any',
       level: '',
       price: '',
-      note: de ? 'Suche ein Ticket, Rolle egal.' : 'Looking for a ticket, any role.',
+      note: '',
       displayName: 'Mika',
     },
   ];
+  return raw.map((p) => ({
+    ...p,
+    summaryDe: formatBoardPostSummary(p, 'de'),
+    summaryEn: formatBoardPostSummary(p, 'en'),
+  }));
 }
 
 export interface EmbedConfig {

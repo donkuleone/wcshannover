@@ -494,6 +494,7 @@
               if (p.price) meta.push((isEn ? 'Price: ' : 'Preis: ') + esc(p.price));
               if (p.level) meta.push('Level: ' + esc(p.level));
               var cls = p.ticketKind === 'couple_part' ? 'sp-badge sp-badge-couple' : 'sp-badge';
+              var summaryText = (isEn ? p.summaryEn : p.summaryDe) || p.summary || p.note || '';
               return (
                 '<div class="sp-entry">' +
                 '<div class="sp-entry-body">' +
@@ -505,7 +506,7 @@
                 '<div class="sp-meta">' +
                 meta.join(' · ') +
                 '</div>' +
-                (p.note ? '<p class="sp-note">' + esc(p.note) + '</p>' : '') +
+                (summaryText ? '<p class="sp-note">' + esc(summaryText) + '</p>' : '') +
                 '</div>' +
                 '<a class="sp-btn" href="' +
                 esc(replyUrl(cfg.eventUrl, p.id)) +

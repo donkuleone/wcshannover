@@ -144,22 +144,27 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
 
       const allPosts: Array<BoardPostPublic & { eventEndDate: string }> = (allResult.results ?? [])
         .filter((row) => row.event_id && !isBoardPostExpired(row.event_end_date, todayIso))
-        .map((row) => ({
-          id: row.id,
-          eventId: row.event_id,
-          boardType: row.board_type,
-          direction: row.direction,
-          ticketKind: row.ticket_kind,
-          role: row.role,
-          level: row.level,
-          pairupPurposes: row.board_type === 'pairup' ? normalizeBoardPairupPurposes(row.pairup_purposes) : [],
-          price: row.price,
-          note: '',
-          displayName: row.display_name,
-          summaryVariant: row.summary_variant ?? null,
-          createdAt: row.created_at,
-          eventEndDate: row.event_end_date,
-        }));
+        .map((row) => {
+          const base: BoardPostPublic & { eventEndDate: string } = {
+            id: row.id,
+            eventId: row.event_id,
+            boardType: row.board_type,
+            direction: row.direction,
+            ticketKind: row.ticket_kind,
+            role: row.role,
+            level: row.level,
+            pairupPurposes: row.board_type === 'pairup' ? normalizeBoardPairupPurposes(row.pairup_purposes) : [],
+            price: row.price,
+            note: '',
+            displayName: row.display_name,
+            summaryVariant: row.summary_variant ?? null,
+            createdAt: row.created_at,
+            eventEndDate: row.event_end_date,
+          };
+          base.summaryDe = formatBoardPostSummary(base, 'de');
+          base.summaryEn = formatBoardPostSummary(base, 'en');
+          return base;
+        });
 
       let settings = BOARD_LANDING_SETTINGS_DEFAULTS;
       try {
@@ -219,21 +224,26 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
 
     const posts: BoardPostPublic[] = (result.results ?? [])
       .filter((row) => !isBoardPostExpired(row.event_end_date, todayIso))
-      .map((row) => ({
-        id: row.id,
-        eventId: row.event_id,
-        boardType: row.board_type,
-        direction: row.direction,
-        ticketKind: row.ticket_kind,
-        role: row.role,
-        level: row.level,
-        pairupPurposes: row.board_type === 'pairup' ? normalizeBoardPairupPurposes(row.pairup_purposes) : [],
-        price: row.price,
-        note: '',
-        displayName: row.display_name,
-        summaryVariant: row.summary_variant ?? null,
-        createdAt: row.created_at,
-      }));
+      .map((row) => {
+        const base: BoardPostPublic = {
+          id: row.id,
+          eventId: row.event_id,
+          boardType: row.board_type,
+          direction: row.direction,
+          ticketKind: row.ticket_kind,
+          role: row.role,
+          level: row.level,
+          pairupPurposes: row.board_type === 'pairup' ? normalizeBoardPairupPurposes(row.pairup_purposes) : [],
+          price: row.price,
+          note: '',
+          displayName: row.display_name,
+          summaryVariant: row.summary_variant ?? null,
+          createdAt: row.created_at,
+        };
+        base.summaryDe = formatBoardPostSummary(base, 'de');
+        base.summaryEn = formatBoardPostSummary(base, 'en');
+        return base;
+      });
 
     const cacheControl = url.searchParams.has('_')
       ? 'no-store'

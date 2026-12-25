@@ -125,6 +125,11 @@ describe('Embed-Rücklinks (board.js)', () => {
     expect(boardEmbedSource).toContain("'powered-by'");
     expect(boardEmbedSource).toContain('esc(topicUrl(cfg))');
   });
+
+  it('zeigt den generierten Eintragstext (summaryDe/summaryEn) mit Fallback auf summary/note', () => {
+    expect(boardEmbedSource).toContain('var summaryText = (isEn ? p.summaryEn : p.summaryDe) || p.summary || p.note || \'\';');
+    expect(boardEmbedSource).toContain("'<p class=\"sp-note\">' + esc(summaryText) + '</p>'");
+  });
 });
 
 import {

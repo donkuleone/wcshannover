@@ -239,6 +239,8 @@ export interface BoardPostPublic {
   note: string;
   displayName: string;
   summaryVariant?: number | null;
+  summaryDe?: string;
+  summaryEn?: string;
   createdAt: string;
 }
 

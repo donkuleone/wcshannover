@@ -103,6 +103,10 @@ describe('organizerEmbed', () => {
     const posts = samplePosts('de');
     expect(posts.filter((p) => p.boardType === 'ticket' && p.direction === 'offer').length).toBe(2);
     expect(posts.filter((p) => p.boardType === 'pairup').length).toBe(3);
+    for (const post of posts) {
+      expect(post.summaryDe.trim().length).toBeGreaterThan(0);
+      expect(post.summaryEn.trim().length).toBeGreaterThan(0);
+    }
   });
 
   it('Beispiel-URLs sind fiktiv und sprachabhängig', () => {

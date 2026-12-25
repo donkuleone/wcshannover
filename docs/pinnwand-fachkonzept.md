@@ -171,6 +171,10 @@ Statt abstrakter Einzel-Filter baut man einen natürlich lesbaren Mini-Filter ü
   - Große 4er-Kacheln entfernt; zweizeilige kompakte Werkzeugleiste (`src/pages/BoardLandingPage.tsx`): Zeile 1 **`Was:`** (Bereichsumschalter `Alle | Tickets | Partnersuche` + Mehrfach-Zweck-Chips `Anmeldung`, `Strictly`, `Social` bzw. auf `/ticket-swap/` `Alle | Abgeben | Gesucht` + `Link teilen`), Zeile 2 **`Wo:`** (Länder-Dropdown `Weltweit` + ausgeschriebenes **`Ich tanze: Egal | Leader | Follower`** + `Zurücksetzen`).
   - **Mehrfachauswahl & Volltreffer-Ranking (`src/lib/boardLanding.ts`):** Ab ≥ 2 gewählten Zwecken erscheint der Umschalter **`Beste zuerst`** (sortiert Kombi-Treffer nach oben, zeigt `x/x`-Badge & hebt Treffer-Chips hervor) vs. **`Nur alle (x/x)`**; teilbar über `?purposes=...&match=strict&iDance=...`.
   - **Länder-Schnellchips:** Schmale Mikro-Zeile direkt unter der Werkzeugleiste mit `Alle` + bis zu 6 anklickbaren Länder-Badges (`DE (x)`, …) synchron zum Dropdown.
+  - **Weicher Preset-Wechsel & Geolocation-Pin (25.12.2026):** Klick auf `Alle | Tickets | Partnersuche` wechselt client-seitig via `history.pushState` (+ `popstate`, aktualisiertes `<link rel="canonical">`) ohne Page-Reload/Daten-Refetch; Hero bleibt an der Einstiegs-URL (`initialPreset`), damit nichts springt. Direkter 1-Klick-**Marken-Pin-Button** (`[data-board-geo-btn]`) neben dem Länder-Dropdown löst *„In meiner Nähe“* aus (Option bleibt zusätzlich im `<select>`).
+- **MVP-Abgrenzung Strictly & Kurse (25.12.2026):**
+  - **Strictly** ist über `pairup_purposes` (`strictly`, kombinierbar mit `registration` / `hangout`) und die neue Landingpage-Mehrfachauswahl bereits vollständig abgedeckt.
+  - **Kurse / Workshops:** Keine eigene Kategorie/Zweck-Erweiterung im MVP nötig – Tänzer:innen können dafür pragmatisch `Partner` + `Gesuch` (`Request`) + `Anmeldung` (`for registration`) nutzen. Eine eigene Kurs- bzw. Trainer-Kategorie (`board_type: trainer`) bleibt als spätere Ausbaustufe im Backlog.
 
 ---
 

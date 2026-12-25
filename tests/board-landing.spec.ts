@@ -445,5 +445,30 @@ test.describe('Pinnwand-Landingpages (/swap-board/, /ticket-swap/, /partner-sear
     await page.locator('[data-idance-btn="leader"]').click();
     await expect(page.locator('[data-board-entry]')).toHaveCount(3);
   });
+
+  test('Weicher Preset-Wechsel ohne Reload (pushState) und Geolocations-Pin in der Wo-Zeile', async ({ page }) => {
+    const posts = [
+      { ...post('t-1', 'ticket', 'leader'), direction: 'offer' },
+      { ...post('p-1', 'pairup', 'follower'), direction: 'seek', pairupPurposes: ['strictly'] },
+    ];
+    await mockBoard(page, posts);
+    await page.goto('/swap-board/', { waitUntil: 'domcontentloaded' });
+
+    // Marker im window setzen – bleibt nur erhalten, wenn kein echter Page-Reload passiert
+    await page.evaluate(() => {
+      (window as unknown as { __noReloadMarker?: string }).__noReloadMarker = 'alive';
+    });
+    await expect(page.locator('[data-board-geo-btn]')).toBeVisible();
+    await expect(page.locator('[data-board-entry]')).toHaveCount(2);
+
+    // Klick auf „Tickets“ wechselt client-seitig auf /ticket-swap/ ohne Reload
+    await page.locator('[data-switch="tickets"]').click();
+    await expect(page).toHaveURL(/\/ticket-swap\/$/);
+    await expect(page.locator('[data-switch="tickets"]')).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('[data-board-entry]')).toHaveCount(1);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://sugarpush.dance/ticket-swap/');
+    const marker = await page.evaluate(() => (window as unknown as { __noReloadMarker?: string }).__noReloadMarker);
+    expect(marker).toBe('alive');
+  });
 });
 

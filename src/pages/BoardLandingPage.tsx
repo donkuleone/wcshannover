@@ -193,10 +193,19 @@ function readStoredIncludeGlobalWsdc(): boolean {
   }
 }
 
-export function BoardLandingPage({ preset }: BoardLandingPageProps) {
+function detectPresetFromPath(pathname: string, fallback: BoardLandingPreset): BoardLandingPreset {
+  if (pathname.includes('/ticket-swap')) return 'tickets';
+  if (pathname.includes('/partner-search')) return 'partner';
+  if (pathname.includes('/swap-board')) return 'all';
+  return fallback;
+}
+
+export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProps) {
   const locale = getCurrentLocale();
   const isDe = locale === 'de';
-  const copy = COPY[preset][locale];
+  // Hero bleibt bewusst an der Einstiegs-URL (initialPreset), damit beim Umschalten nichts springt.
+  const copy = COPY[initialPreset][locale];
+  const [preset, setPreset] = useState<BoardLandingPreset>(initialPreset);
   const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
   const [submitModalOpen, setSubmitModalOpen] = useState(false);
   const [bpmModalOpen, setBpmModalOpen] = useState(false);
@@ -250,13 +259,22 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
   const [openWsdcGroups, setOpenWsdcGroups] = useState<Record<string, boolean>>({});
   const [pickedEventId, setPickedEventId] = useState('');
   const [composerOpen, setComposerOpen] = useState(false);
-  const [composerType, setComposerType] = useState<BoardType>(preset === 'partner' ? 'pairup' : 'ticket');
+  const [composerType, setComposerType] = useState<BoardType>(initialPreset === 'partner' ? 'pairup' : 'ticket');
   const [composerEventId, setComposerEventId] = useState('');
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     applyTheme(theme, true);
   }, [theme]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onPopState = () => {
+      setPreset(detectPresetFromPath(window.location.pathname, initialPreset));
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [initialPreset]);
 
   useEffect(() => {
     trackUmamiEvent(BOARD_LANDING_EVENTS.view, { preset, sprache: locale });
@@ -366,6 +384,28 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
     ...filters,
     country: isNearMode ? '' : activeCountry,
   });
+
+  const switchPreset = (next: BoardLandingPreset, e: MouseEvent) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    if (next === preset) return;
+    trackUmamiEvent(BOARD_LANDING_EVENTS.filter, { preset, ziel: next });
+    setPreset(next);
+    setFilters((prev) => ({
+      ...prev,
+      intent: 'all',
+      direction: next === 'tickets' ? prev.direction : 'all',
+      purposes: next === 'tickets' ? [] : prev.purposes,
+      matchMode: next === 'tickets' ? 'rank' : prev.matchMode,
+    }));
+    if (typeof window !== 'undefined') {
+      const nextPath = getBoardLandingPath(next, locale);
+      const nextUrl = `${nextPath}${window.location.search}`;
+      window.history.pushState(null, '', nextUrl);
+      const canonical = document.querySelector('link[rel="canonical"]');
+      if (canonical) canonical.setAttribute('href', `https://sugarpush.dance${nextPath}`);
+    }
+  };
 
   const togglePurpose = (tag: BoardLandingPurposeTag) => {
     setFilters((prev) => {
@@ -511,8 +551,8 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
   const card =
     'rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700/80 p-5';
 
-  const showTicketCta = preset !== 'partner';
-  const showPartnerCta = preset !== 'tickets';
+  const showTicketCta = initialPreset !== 'partner';
+  const showPartnerCta = initialPreset !== 'tickets';
 
   const steps = isDe
     ? [
@@ -611,7 +651,7 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
                           href={getBoardLandingPath(p, locale)}
                           aria-current={p === preset ? 'page' : undefined}
                           data-switch={p}
-                          onClick={() => trackUmamiEvent(BOARD_LANDING_EVENTS.filter, { preset, ziel: p })}
+                          onClick={(e) => switchPreset(p, e as unknown as MouseEvent)}
                           class={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
                             p === preset
                               ? 'bg-wcsPink-600 dark:bg-wcsPink-500 text-white dark:text-wcsNavy-950'
@@ -703,7 +743,7 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
                   <span class="font-bold text-wcsNavy-500 dark:text-slate-400 w-8 shrink-0">
                     {isDe ? 'Wo:' : 'Where:'}
                   </span>
-                  <label class="inline-flex items-center gap-1.5 shrink-0">
+                  <div class="inline-flex items-center gap-1.5 shrink-0">
                     <svg
                       class="w-3.5 h-3.5 text-wcsPink-600 dark:text-wcsPink-400 shrink-0"
                       viewBox="0 0 24 24"
@@ -735,7 +775,25 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
                         {isDe ? 'In meiner Nähe (Standort)' : 'Near me (location)'}
                       </option>
                     </select>
-                  </label>
+                    <button
+                      type="button"
+                      data-board-geo-btn
+                      aria-pressed={isNearMode}
+                      aria-label={isDe ? 'In meiner Nähe (Standort ermitteln)' : 'Near me (use location)'}
+                      title={isDe ? 'In meiner Nähe (Standort ermitteln)' : 'Near me (use location)'}
+                      onClick={() => (isNearMode ? setFocusCountry('') : requestNearMe(filters.radius ?? 300))}
+                      class={`inline-flex items-center justify-center w-7 h-7 rounded-lg border transition-colors cursor-pointer shrink-0 ${
+                        isNearMode
+                          ? 'bg-wcsPink-600 dark:bg-wcsPink-500 text-white dark:text-wcsNavy-950 border-transparent'
+                          : 'bg-white dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-600 text-wcsPink-600 dark:text-wcsPink-400 hover:border-wcsPink-400'
+                      }`}
+                    >
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d={LOCATION_PIN_INNER_PATH} />
+                        <path stroke-linecap="round" stroke-linejoin="round" d={LOCATION_PIN_OUTER_PATH} />
+                      </svg>
+                    </button>
+                  </div>
 
                   <span class="hidden sm:inline-block h-4 w-px bg-wcsNavy-200 dark:bg-slate-600" aria-hidden="true" />
 

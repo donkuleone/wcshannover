@@ -461,6 +461,8 @@ test.describe('Pinnwand-Landingpages (/swap-board/, /ticket-swap/, /partner-sear
     await page.locator('[data-switch="tickets"]').click();
     await expect(page).toHaveURL(/\/ticket-swap\/$/);
     await expect(page.locator('[data-switch="tickets"]')).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('[data-cta="offer-ticket"]')).toBeVisible();
+    await expect(page.locator('[data-cta="find-partner"]')).toHaveCount(0);
     await expect(page.locator('[data-board-entry]')).toHaveCount(1);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://sugarpush.dance/ticket-swap/');
     const marker = await page.evaluate(() => (window as unknown as { __noReloadMarker?: string }).__noReloadMarker);

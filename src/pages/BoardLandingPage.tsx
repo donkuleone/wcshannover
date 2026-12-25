@@ -529,8 +529,8 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
   const card =
     'rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700/80 p-5';
 
-  const showTicketCta = initialPreset !== 'partner';
-  const showPartnerCta = initialPreset !== 'tickets';
+  const showTicketCta = preset !== 'partner';
+  const showPartnerCta = preset !== 'tickets';
 
   const steps = isDe
     ? [

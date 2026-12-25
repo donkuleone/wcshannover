@@ -24,7 +24,7 @@ Die Pinnwand bildet reale Situationen aus dem WCS-Event-Alltag ab:
 - **`Ticket` (`ticket`)** – *Angebot (`offer`)* oder *Gesuch (`seek`)* für ein Event-Ticket.
   - **Ticket-Arten:**
     - `couple_part`: **Couple-Ticket (1 Teil frei)** – eine Person eines Paares fällt aus oder sucht die zweite Hälfte.
-    - `couple_both`: **Couple-Ticket (beide Plätze)** – komplettes Paar-Ticket wird abgegeben/gesucht (Rollenauswahl wird ausgeblendet, `role = 'any'`).
+    - `couple_both`: **Couple-Ticket (beide Plätze)** – komplettes Paar-Ticket wird abgegeben/gesucht (bisher wurde die Rollenauswahl ausgeblendet, `role = 'any'`; überarbeitete fachliche Sicht für Gesuche & Angebote siehe Abschnitt 7.3).
     - `single`: **Einzelticket / Full Pass**.
     - `party`: **Party Pass**.
   - **Preis:** Ganzzahliges Pflichtfeld (`0` erlaubt, keine Dezimaltrennzeichen wegen Locale-Unterschieden) + Währungsauswahl (Standard `EUR`, 10 Währungen). Wird beim Erstellen automatisch sinnvoll aus dem Event-Preisfeld vorgeschlagen (`extractDefaultBoardPrice`).
@@ -211,4 +211,19 @@ Im Erstell-Dialog (`BoardPostModal.tsx` und `boardEmbed.ts`) sowie im Bearbeiten
 - **D1-Speicherformat (ohne Migration):** Rückwärtskompatible kommagetrennte Speicherung in der bestehenden Spalte `board_posts.ticket_kind` (sortiert via `normalizeBoardTicketKinds` / `serializeBoardTicketKinds`, analog `pairup_purposes`). Alle bestehenden Einzelwert-Einträge bleiben unverändert gültig.
 - **Max.-Budget bei `seek`:** Label lautet *„Max. Budget *“* / *„Max budget *“* (bei `offer` unverändert *„Preis (max. Originalpreis) *“*); in der Satzvorschau steht *„bis {price}“* / *„up to {price}“* statt *„für {price}“* / *„for {price}“*.
 - **Satzvorlagen & Avatar-Pool:** `formatBoardPostSummary` (und Spiegel in `boardEmbed.ts`) formulieren alle Kombinationen von `couple_part`, `single`, `party` natürlich in DE/EN. `getBoardAvatarPool` nutzt die Priorität `couple_both` > `single` > `couple_part` > `party`.
+
+### 7.3 Nachgeschärfte fachliche Sicht: `couple_both` & Rollenauswahl *(umgesetzt am 25.12.2026)*
+Erkenntnis aus dem Live-Test der ersten Umsetzung (`d37d0c9` / `c9fc545`):
+
+1. **`couple_both` bei Ticket-Gesuchen (`ticket` + `seek`) nicht exklusiv:**
+   - **Fachliche Begründung:** Wer als *Leader* oder *Follower* unbedingt auf ein Event möchte, entscheidet ggf. selbst, im Zweifel auch ein **komplettes Couple-Ticket (beide Plätze)** zu nehmen (z. B. um den zweiten Platz selbst weiterzugeben).
+   - **Folge:** Es gibt keinen Grund, `couple_both` künstlich von den anderen Optionen abzugrenzen. Alle vier Ticket-Arten (`couple_part`, `single`, `party`, `couple_both`) sollen bei `seek` **gleichberechtigte, frei kombinierbare Multi-Select-Chips** sein – ohne Exklusivität, Trennstrich oder gestrichelten Rand.
+2. **Rollenauswahl bei Kategorie `Ticket` immer sichtbar (`offer` und `seek`):**
+   - **Bisheriges Verhalten:** Durch `hideRole` (`effectiveTicketKind === 'couple_both'`) verschwand das Feld **Rolle** beim Klick auf `couple_both` automatisch und wurde intern auf `any` gesetzt. Das wirkte beim Testen verwirrend, als gäbe es bei Ticket-Gesuchen gar keine Rollenauswahl mehr.
+   - **Zielbild:** Sobald die Kategorie **`Ticket`** gewählt ist – **egal ob `Offer` oder `Request`** – bleibt das Pflichtfeld **Rolle** immer sichtbar und auswählbar (`Leader`, `Follower`, `Egal / Switch`). Bei einem *kompletten* Couple-Ticket als Angebot kann man bewusst `Egal / Switch` wählen; bei einem Gesuch behält man die eigene Rolle bei (auch wenn `couple_both` allein oder kombiniert aktiv ist).
+3. **Konsequenzen für Logik & Texte (bei Umsetzung):**
+   - `normalizeBoardTicketKinds` darf `couple_both` nicht mehr exklusiv zurückgeben, sondern behandelt alle 4 Optionen gleichberechtigt in fester Reihenfolge.
+   - `hideRole`-Sonderregel in `BoardPostModal.tsx`, `boardEmbed.ts` (`syncComposerStep`, `syncEditFields`, `submit`), `validateNewBoardPost` und `validateEditBoardPost` entfernen.
+   - `formatBoardPostSummary` (DE/EN in `board.ts` und `boardEmbed.ts`) für alle Kombinationen inklusive `couple_both` erweitern (saubere Aufzählung statt Einzel-Sonderfall).
+   - `src/lib/board.test.ts` und `tests/board-landing.spec.ts` entsprechend anpassen.
 

@@ -209,7 +209,7 @@ describe('board helpers', () => {
     expect(coupleBothValid.ok).toBe(true);
     if (coupleBothValid.ok) {
       expect(coupleBothValid.data.ticketKind).toBe('couple_both');
-      expect(coupleBothValid.data.role).toBe('any');
+      expect(coupleBothValid.data.role).toBe('leader');
       expect(coupleBothValid.data.price).toBe('280 €');
     }
     expect(
@@ -757,14 +757,14 @@ describe('board helpers', () => {
     const { getBoardAvatarPool } = await import('./boardAvatars.ts');
 
     expect(normalizeBoardTicketKinds('single,couple_part')).toEqual(['couple_part', 'single']);
-    expect(normalizeBoardTicketKinds(['party', 'couple_both'])).toEqual(['couple_both']);
+    expect(normalizeBoardTicketKinds(['party', 'couple_both'])).toEqual(['couple_both', 'party']);
     expect(normalizeBoardTicketKinds('')).toEqual([]);
 
     const seekMulti = validateNewBoardPost({
       eventId: 'ev-1',
       boardType: 'ticket',
       direction: 'seek',
-      ticketKind: 'single,couple_part',
+      ticketKind: 'single,couple_part,couple_both',
       role: 'follower',
       priceAmount: '145',
       currency: 'EUR',
@@ -774,7 +774,7 @@ describe('board helpers', () => {
     });
     expect(seekMulti.ok).toBe(true);
     if (seekMulti.ok) {
-      expect(seekMulti.data.ticketKind).toBe('couple_part,single');
+      expect(seekMulti.data.ticketKind).toBe('couple_part,couple_both,single');
       expect(seekMulti.data.role).toBe('follower');
     }
 
@@ -795,7 +795,7 @@ describe('board helpers', () => {
     const editMulti = validateEditBoardPost({
       boardType: 'ticket',
       direction: 'seek',
-      ticketKinds: ['party', 'couple_part', 'single'],
+      ticketKinds: ['party', 'couple_part', 'single', 'couple_both'],
       role: 'follower',
       priceAmount: '180',
       currency: 'EUR',
@@ -804,8 +804,22 @@ describe('board helpers', () => {
     });
     expect(editMulti.ok).toBe(true);
     if (editMulti.ok) {
-      expect(editMulti.data.ticketKind).toBe('couple_part,single,party');
+      expect(editMulti.data.ticketKind).toBe('couple_part,couple_both,single,party');
     }
+
+    const coupleBothNoRole = validateNewBoardPost({
+      eventId: 'ev-1',
+      boardType: 'ticket',
+      direction: 'seek',
+      ticketKind: 'couple_both',
+      role: '',
+      priceAmount: '280',
+      currency: 'EUR',
+      displayName: 'Smooth Whip',
+      email: 'test@example.com',
+      locale: 'de',
+    });
+    expect(coupleBothNoRole.ok).toBe(false);
 
     const sumDe = formatBoardPostSummary(
       {
@@ -821,15 +835,15 @@ describe('board helpers', () => {
       'de',
     );
     expect(sumDe).toBe(
-      'Smooth Whip sucht 1 Follower-Ticket oder einen Follower-Platz eines Couple-Tickets bis 145 €.',
+      'Smooth Whip sucht 1 Follower-Ticket oder 1 Follower-Platz eines Couple-Tickets bis 145 €.',
     );
 
-    const sumEn = formatBoardPostSummary(
+    const sumAllFourEn = formatBoardPostSummary(
       {
         displayName: 'Smooth Whip',
         boardType: 'ticket',
         direction: 'seek',
-        ticketKind: 'couple_part,single,party',
+        ticketKind: 'couple_part,couple_both,single,party',
         role: 'follower',
         level: '',
         price: '145 €',
@@ -837,12 +851,13 @@ describe('board helpers', () => {
       },
       'en',
     );
-    expect(sumEn).toBe(
-      'Smooth Whip is looking for any matching Follower ticket (Full, Couple spot, or Party Pass) up to 145 €.',
+    expect(sumAllFourEn).toBe(
+      'Smooth Whip is looking for any matching Follower ticket (Full, Couple spot, Both spots, or Party Pass) up to 145 €.',
     );
 
     expect(getBoardAvatarPool({ boardType: 'ticket', ticketKind: 'couple_part,single' })).toBe('single');
     expect(getBoardAvatarPool({ boardType: 'ticket', ticketKind: 'couple_part,party' })).toBe('couple_part');
-    expect(getBoardAvatarPool({ boardType: 'ticket', ticketKind: 'couple_both,single' })).toBe('couple_both');
+    expect(getBoardAvatarPool({ boardType: 'ticket', ticketKind: 'couple_both' })).toBe('couple_both');
+    expect(getBoardAvatarPool({ boardType: 'ticket', ticketKind: 'couple_both,single' })).toBe('single');
   });
 });

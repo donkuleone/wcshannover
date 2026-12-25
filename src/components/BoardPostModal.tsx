@@ -7,7 +7,6 @@ import {
   BOARD_ROLE_OPTIONS,
   BOARD_SUMMARY_VARIANT_COUNT,
   BOARD_TICKET_KIND_OPTIONS,
-  BOARD_TICKET_KIND_SINGLE_OPTIONS,
   WSDC_LEVELS,
   extractDefaultBoardPrice,
   formatBoardPairupPurposeLabel,
@@ -168,14 +167,10 @@ export function BoardPostModal({
 
   const toggleSeekTicketKind = (kind: BoardSingleTicketKind) => {
     setTicketKinds((prev) => {
-      if (kind === 'couple_both') {
-        return prev.includes('couple_both') ? [] : ['couple_both'];
+      if (prev.includes(kind)) {
+        return prev.filter((item) => item !== kind);
       }
-      const withoutBoth = prev.filter((item) => item !== 'couple_both');
-      if (withoutBoth.includes(kind)) {
-        return withoutBoth.filter((item) => item !== kind);
-      }
-      return BOARD_TICKET_KIND_SINGLE_OPTIONS.filter((opt) => withoutBoth.includes(opt) || opt === kind);
+      return BOARD_TICKET_KIND_OPTIONS.filter((opt) => prev.includes(opt) || opt === kind);
     });
   };
 
@@ -210,7 +205,6 @@ export function BoardPostModal({
         ? serializeBoardTicketKinds(ticketKinds)
         : ticketKind
       : '';
-  const hideRole = boardType === 'ticket' && effectiveTicketKind === 'couple_both';
 
   const selectionComplete = boardType !== '' && direction !== '';
   const previewPrice =
@@ -227,7 +221,7 @@ export function BoardPostModal({
           boardType,
           direction,
           ticketKind: effectiveTicketKind,
-          role: hideRole ? 'any' : role,
+          role,
           level: boardType === 'pairup' ? level.trim() : '',
           pairupPurposes: boardType === 'pairup' ? pairupPurposes : [],
           price: previewPrice,
@@ -265,7 +259,7 @@ export function BoardPostModal({
       );
       return;
     }
-    if (!hideRole && !role) {
+    if (!role) {
       setError(isDe ? 'Bitte wähle eine Rolle.' : 'Please choose a role.');
       return;
     }
@@ -321,7 +315,7 @@ export function BoardPostModal({
           boardType,
           direction,
           ticketKind: effectiveTicketKind,
-          role: hideRole ? 'any' : role,
+          role,
           level: boardType === 'pairup' ? level.trim() : '',
           pairupPurposes: boardType === 'pairup' ? pairupPurposes : [],
           priceAmount: boardType === 'ticket' ? cleanPrice : '',
@@ -521,7 +515,7 @@ export function BoardPostModal({
                     role="group"
                     aria-label={isDe ? 'Passende Ticket-Arten' : 'Matching ticket types'}
                   >
-                    {BOARD_TICKET_KIND_SINGLE_OPTIONS.map((k) => {
+                    {BOARD_TICKET_KIND_OPTIONS.map((k) => {
                       const active = ticketKinds.includes(k);
                       return (
                         <button
@@ -540,20 +534,6 @@ export function BoardPostModal({
                         </button>
                       );
                     })}
-                    <span class="hidden sm:inline-block h-5 w-px bg-wcsNavy-200 dark:bg-slate-700 mx-0.5" aria-hidden="true" />
-                    <button
-                      type="button"
-                      data-modal-ticket-kind="couple_both"
-                      aria-pressed={ticketKinds.includes('couple_both')}
-                      onClick={() => toggleSeekTicketKind('couple_both')}
-                      class={`px-3 py-1.5 rounded-full text-xs font-semibold border border-dashed transition-colors cursor-pointer ${
-                        ticketKinds.includes('couple_both')
-                          ? 'bg-wcsPink-600 text-white border-wcsPink-600 border-solid dark:bg-wcsPink-500 dark:text-wcsNavy-950 dark:border-wcsPink-500'
-                          : 'bg-white dark:bg-wcsNavy-900 text-wcsNavy-700 dark:text-slate-200 border-wcsNavy-300 dark:border-slate-600 hover:border-wcsPink-500'
-                      }`}
-                    >
-                      {ticketKindLabel('couple_both')}
-                    </button>
                   </div>
                 </div>
               )}
@@ -578,27 +558,25 @@ export function BoardPostModal({
                   </select>
                 </div>
               )}
-              {!hideRole && (
-                <div>
-                  <label for="board-modal-role" class={LABEL_CLASS}>
-                    {isDe ? 'Rolle *' : 'Role *'}
-                  </label>
-                  <select
-                    id="board-modal-role"
-                    required
-                    value={role}
-                    onChange={(e) => setRole((e.currentTarget as HTMLSelectElement).value as BoardRole)}
-                    class={INPUT_CLASS}
-                  >
-                    <option value="">{isDe ? 'Bitte wählen …' : 'Please select …'}</option>
-                    {BOARD_ROLE_OPTIONS.map((r) => (
-                      <option key={r} value={r}>
-                        {r === 'leader' ? 'Leader' : r === 'follower' ? 'Follower' : isDe ? 'Egal / Switch' : 'Any / Switch'}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
+              <div>
+                <label for="board-modal-role" class={LABEL_CLASS}>
+                  {isDe ? 'Rolle *' : 'Role *'}
+                </label>
+                <select
+                  id="board-modal-role"
+                  required
+                  value={role}
+                  onChange={(e) => setRole((e.currentTarget as HTMLSelectElement).value as BoardRole)}
+                  class={INPUT_CLASS}
+                >
+                  <option value="">{isDe ? 'Bitte wählen …' : 'Please select …'}</option>
+                  {BOARD_ROLE_OPTIONS.map((r) => (
+                    <option key={r} value={r}>
+                      {r === 'leader' ? 'Leader' : r === 'follower' ? 'Follower' : isDe ? 'Egal / Switch' : 'Any / Switch'}
+                    </option>
+                  ))}
+                </select>
+              </div>
               {boardType === 'pairup' ? (
                 <div>
                   <label for="board-modal-level" class={LABEL_CLASS}>

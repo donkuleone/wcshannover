@@ -401,20 +401,6 @@ html.dark .board-sticky-nudge {
   border-color: var(--pink, var(--accent, #0d9488));
   color: #fff;
 }
-.board-chip-divider {
-  display: inline-block;
-  width: 1px;
-  height: 1.25rem;
-  background: var(--border, #cbd5e1);
-  margin: 0 0.15rem;
-  align-self: center;
-}
-.board-chip-exclusive {
-  border-style: dashed;
-}
-.board-chip-exclusive[aria-pressed="true"] {
-  border-style: solid;
-}
 .board-badge-row {
   display: flex;
   flex-wrap: wrap;
@@ -710,10 +696,9 @@ export function renderBoardSectionHtml(params: {
           <label>${isEn ? 'Which ticket types work? (multi-select) *' : 'Welche Ticket-Arten passen? (Mehrfachauswahl) *'}</label>
           <div class="board-purpose-group" role="group" aria-label="${isEn ? 'Matching ticket types' : 'Passende Ticket-Arten'}">
             <button type="button" class="board-purpose-chip" data-bf-tk="couple_part" aria-pressed="false">${isEn ? 'Couple pass (1 spot free)' : 'Couple-Ticket (1 Teil frei)'}</button>
+            <button type="button" class="board-purpose-chip" data-bf-tk="couple_both" aria-pressed="false">${isEn ? 'Couple pass (both spots)' : 'Couple-Ticket (beide Plätze)'}</button>
             <button type="button" class="board-purpose-chip" data-bf-tk="single" aria-pressed="false">${isEn ? 'Single / Full Pass' : 'Einzelticket / Full Pass'}</button>
             <button type="button" class="board-purpose-chip" data-bf-tk="party" aria-pressed="false">Party Pass</button>
-            <span class="board-chip-divider" aria-hidden="true"></span>
-            <button type="button" class="board-purpose-chip board-chip-exclusive" data-bf-tk="couple_both" aria-pressed="false">${isEn ? 'Couple pass (both spots)' : 'Couple-Ticket (beide Plätze)'}</button>
           </div>
         </div>
         <div class="board-field" id="bf-ticket-kind-wrap">
@@ -1087,7 +1072,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
       var sym = CURR_SYM[currency] || currency || '€';
       return clean + ' ' + sym;
     }
-    var TK_SINGLE_OPTS = ['couple_part', 'single', 'party'];
+    var TK_OPTS = ['couple_part', 'couple_both', 'single', 'party'];
     function normalizeTicketKinds(raw) {
       var arr = Array.isArray(raw) ? raw : String(raw || '').split(',');
       var seen = {};
@@ -1095,8 +1080,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         var v = String(arr[i] || '').trim().toLowerCase();
         if (v) seen[v] = true;
       }
-      if (seen.couple_both) return ['couple_both'];
-      return TK_SINGLE_OPTS.filter(function (o) { return !!seen[o]; });
+      return TK_OPTS.filter(function (o) { return !!seen[o]; });
     }
     var activeTicketKinds = [];
     function syncComposerTicketKindChips() {
@@ -1110,15 +1094,10 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
       compModal.querySelectorAll('[data-bf-tk]').forEach(function (btn) {
         btn.addEventListener('click', function () {
           var key = btn.getAttribute('data-bf-tk');
-          if (key === 'couple_both') {
-            activeTicketKinds = activeTicketKinds.indexOf('couple_both') >= 0 ? [] : ['couple_both'];
+          if (activeTicketKinds.indexOf(key) >= 0) {
+            activeTicketKinds = activeTicketKinds.filter(function (x) { return x !== key; });
           } else {
-            var withoutBoth = activeTicketKinds.filter(function (x) { return x !== 'couple_both'; });
-            if (withoutBoth.indexOf(key) >= 0) {
-              activeTicketKinds = withoutBoth.filter(function (x) { return x !== key; });
-            } else {
-              activeTicketKinds = TK_SINGLE_OPTS.filter(function (o) { return withoutBoth.indexOf(o) >= 0 || o === key; });
-            }
+            activeTicketKinds = TK_OPTS.filter(function (o) { return activeTicketKinds.indexOf(o) >= 0 || o === key; });
           }
           syncComposerTicketKindChips();
           syncComposerStep();
@@ -1141,40 +1120,44 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
       if (typeKey === 'ticket') {
         var kinds = normalizeTicketKinds(p.ticketKind);
         var kindKey = kinds.join(',');
-        var isCoupleBoth = kindKey === 'couple_both';
-        var hasSpecificRole = !isCoupleBoth && (p.role === 'leader' || p.role === 'follower');
+        var isSoleCoupleBoth = kindKey === 'couple_both';
+        var hasSpecificRole = !isSoleCoupleBoth && (p.role === 'leader' || p.role === 'follower');
         var pricePart = price ? ((dirKey === 'seek' ? (isEn ? ' up to ' : ' bis ') : (isEn ? ' for ' : ' für ')) + price) : '';
-        var noun = isEn
-          ? (kindKey === 'couple_both'
-            ? 'a full couple pass (both spots)'
-            : kindKey === 'couple_part,single,party'
-              ? (hasSpecificRole ? ('any matching ' + roleWord + ' ticket (Full, Couple spot, or Party Pass)') : 'any matching ticket (Full, Couple spot, or Party Pass)')
-              : kindKey === 'couple_part,single'
-                ? (hasSpecificRole ? ('a ' + roleWord + ' ticket or 1 ' + roleWord + ' spot of a couple pass') : 'a ticket or 1 spot of a couple pass')
-                : kindKey === 'couple_part,party'
-                  ? (hasSpecificRole ? ('a ' + roleWord + ' party pass or 1 ' + roleWord + ' spot of a couple pass') : 'a party pass or 1 spot of a couple pass')
-                  : kindKey === 'single,party'
-                    ? (hasSpecificRole ? ('a ' + roleWord + ' ticket or party pass') : 'a ticket or party pass')
-                    : kindKey === 'couple_part'
-                      ? (hasSpecificRole ? ('1 ' + roleWord + ' spot of a couple pass') : '1 spot of a couple pass')
-                      : kindKey === 'party'
-                        ? (hasSpecificRole ? ('a ' + roleWord + ' party pass') : 'a party pass')
-                        : (hasSpecificRole ? ('a ' + roleWord + ' ticket') : 'a ticket'))
-          : (kindKey === 'couple_both'
-            ? 'ein komplettes Couple-Ticket (beide Plätze)'
-            : kindKey === 'couple_part,single,party'
-              ? (hasSpecificRole ? ('1 passendes ' + roleWord + '-Ticket (Full, Couple-Platz oder Party Pass)') : '1 passendes Ticket (Full, Couple-Platz oder Party Pass)')
-              : kindKey === 'couple_part,single'
-                ? (hasSpecificRole ? ('1 ' + roleWord + '-Ticket oder einen ' + roleWord + '-Platz eines Couple-Tickets') : '1 Ticket oder einen Platz eines Couple-Tickets')
-                : kindKey === 'couple_part,party'
-                  ? (hasSpecificRole ? ('1 ' + roleWord + ' Party Pass oder einen ' + roleWord + '-Platz eines Couple-Tickets') : '1 Party Pass oder einen Platz eines Couple-Tickets')
-                  : kindKey === 'single,party'
-                    ? (hasSpecificRole ? ('1 ' + roleWord + '-Ticket oder einen ' + roleWord + ' Party Pass') : '1 Ticket oder einen Party Pass')
-                    : kindKey === 'couple_part'
-                      ? (hasSpecificRole ? ('1 ' + roleWord + '-Platz eines Couple-Tickets') : '1 Platz eines Couple-Tickets')
-                      : kindKey === 'party'
-                        ? (hasSpecificRole ? ('1 ' + roleWord + ' Party Pass') : '1 Party Pass')
-                        : (hasSpecificRole ? ('1 ' + roleWord + '-Ticket') : '1 Ticket'));
+        var formatTkItem = function (k) {
+          if (isEn) {
+            if (k === 'couple_both') return 'a full couple pass (both spots)';
+            if (k === 'couple_part') return hasSpecificRole ? ('1 ' + roleWord + ' spot of a couple pass') : '1 spot of a couple pass';
+            if (k === 'party') return hasSpecificRole ? ('a ' + roleWord + ' party pass') : 'a party pass';
+            return hasSpecificRole ? ('a ' + roleWord + ' ticket') : 'a ticket';
+          }
+          if (k === 'couple_both') return 'ein komplettes Couple-Ticket (beide Plätze)';
+          if (k === 'couple_part') return hasSpecificRole ? ('1 ' + roleWord + '-Platz eines Couple-Tickets') : '1 Platz eines Couple-Tickets';
+          if (k === 'party') return hasSpecificRole ? ('1 ' + roleWord + ' Party Pass') : '1 Party Pass';
+          return hasSpecificRole ? ('1 ' + roleWord + '-Ticket') : '1 Ticket';
+        };
+        var joinOr = function (items) {
+          if (items.length <= 1) return items[0] || '';
+          if (items.length === 2) return items[0] + (isEn ? ' or ' : ' oder ') + items[1];
+          return items.slice(0, -1).join(', ') + (isEn ? ', or ' : ' oder ') + items[items.length - 1];
+        };
+        var noun = '';
+        if (kinds.length === 0) {
+          noun = formatTkItem('single');
+        } else if (kinds.length === 1) {
+          noun = formatTkItem(kinds[0]);
+        } else if (kinds.length === 4) {
+          noun = isEn
+            ? (hasSpecificRole ? ('any matching ' + roleWord + ' ticket (Full, Couple spot, Both spots, or Party Pass)') : 'any matching ticket (Full, Couple spot, Both spots, or Party Pass)')
+            : (hasSpecificRole ? ('1 passendes ' + roleWord + '-Ticket (Full, Couple-Platz, beide Plätze oder Party Pass)') : '1 passendes Ticket (Full, Couple-Platz, beide Plätze oder Party Pass)');
+        } else if (kindKey === 'couple_part,single,party') {
+          noun = isEn
+            ? (hasSpecificRole ? ('any matching ' + roleWord + ' ticket (Full, Couple spot, or Party Pass)') : 'any matching ticket (Full, Couple spot, or Party Pass)')
+            : (hasSpecificRole ? ('1 passendes ' + roleWord + '-Ticket (Full, Couple-Platz oder Party Pass)') : '1 passendes Ticket (Full, Couple-Platz oder Party Pass)');
+        } else {
+          var dispOrder = ['single', 'couple_part', 'couple_both', 'party'];
+          var ordered = dispOrder.filter(function (k) { return kinds.indexOf(k) >= 0; });
+          noun = joinOr(ordered.map(formatTkItem));
+        }
         return tpl
           .replace(/\{name\}/g, name)
           .replace(/\{noun\}/g, noun)
@@ -1199,9 +1182,10 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
     function avatarPoolKey(p) {
       if (p.boardType === 'ticket') {
         var toks = String(p.ticketKind || '').split(',').map(function (s) { return s.trim().toLowerCase(); }).filter(Boolean);
-        if (toks.indexOf('couple_both') >= 0) return 'couple_both';
+        if (toks.length === 1 && toks[0] === 'couple_both') return 'couple_both';
         if (toks.indexOf('single') >= 0) return 'single';
         if (toks.indexOf('couple_part') >= 0) return 'couple_part';
+        if (toks.indexOf('couple_both') >= 0) return 'couple_both';
         if (toks.indexOf('party') >= 0) return 'party';
         return 'single';
       }
@@ -1266,9 +1250,8 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
       if (ppWrap) ppWrap.hidden = isTicket;
       var rwEl = document.getElementById('bf-role-wrap');
       var roleEl = document.getElementById('bf-role');
-      var hideRole = isTicket && (isSeek ? activeTicketKinds.join(',') === 'couple_both' : (!!tkEl && tkEl.value === 'couple_both'));
-      if (rwEl) rwEl.hidden = hideRole;
-      if (roleEl) roleEl.required = ready && !hideRole;
+      if (rwEl) rwEl.hidden = false;
+      if (roleEl) roleEl.required = ready;
     }
     function updateComposerPreview() {
       var prevEl = document.getElementById('bf-summary-preview');
@@ -1291,7 +1274,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         boardType: activeType,
         direction: activeDirection,
         ticketKind: chosenTk,
-        role: activeType === 'ticket' && chosenTk === 'couple_both' ? 'any' : ((roleEl && roleEl.value) || 'any'),
+        role: (roleEl && roleEl.value) || 'any',
         level: activeType === 'pairup' && lvlEl ? lvlEl.value : '',
         pairupPurposes: activeType === 'pairup' ? activePurposes : [],
         price: activeType === 'ticket' ? formatPreviewPrice(priceEl && priceEl.value, currEl && currEl.value) : '',
@@ -1827,10 +1810,9 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
             '<label>' + (isEn ? 'Which ticket types work? (multi-select) *' : 'Welche Ticket-Arten passen? (Mehrfachauswahl) *') + '</label>' +
             '<div class="board-purpose-group" role="group" aria-label="' + (isEn ? 'Matching ticket types' : 'Passende Ticket-Arten') + '">' +
             '<button type="button" class="board-purpose-chip" data-bme-tk="couple_part" aria-pressed="' + (initEditKinds.indexOf('couple_part') >= 0 ? 'true' : 'false') + '">' + (isEn ? 'Couple pass (1 spot free)' : 'Couple-Ticket (1 Teil frei)') + '</button>' +
+            '<button type="button" class="board-purpose-chip" data-bme-tk="couple_both" aria-pressed="' + (initEditKinds.indexOf('couple_both') >= 0 ? 'true' : 'false') + '">' + (isEn ? 'Couple pass (both spots)' : 'Couple-Ticket (beide Plätze)') + '</button>' +
             '<button type="button" class="board-purpose-chip" data-bme-tk="single" aria-pressed="' + (initEditKinds.indexOf('single') >= 0 ? 'true' : 'false') + '">' + (isEn ? 'Single / Full Pass' : 'Einzelticket / Full Pass') + '</button>' +
             '<button type="button" class="board-purpose-chip" data-bme-tk="party" aria-pressed="' + (initEditKinds.indexOf('party') >= 0 ? 'true' : 'false') + '">Party Pass</button>' +
-            '<span class="board-chip-divider" aria-hidden="true"></span>' +
-            '<button type="button" class="board-purpose-chip board-chip-exclusive" data-bme-tk="couple_both" aria-pressed="' + (initEditKinds.indexOf('couple_both') >= 0 ? 'true' : 'false') + '">' + (isEn ? 'Couple pass (both spots)' : 'Couple-Ticket (beide Plätze)') + '</button>' +
             '</div></div>' +
             '<div class="board-field" id="bme-tk-wrap"' + (!isTicket || initIsSeek ? ' hidden' : '') + '><label for="bme-tk">' + (isEn ? 'Ticket type' : 'Ticket-Art') + '</label>' +
             '<select id="bme-tk" name="ticketKind">' +
@@ -1839,7 +1821,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
             '<option value="single"' + (post.ticketKind === 'single' ? ' selected' : '') + '>' + (isEn ? 'Single / Full Pass' : 'Einzelticket / Full Pass') + '</option>' +
             '<option value="party"' + (post.ticketKind === 'party' ? ' selected' : '') + '>Party Pass</option>' +
             '</select></div>' +
-            '<div class="board-field" id="bme-role-wrap"' + (isTicket && post.ticketKind === 'couple_both' ? ' hidden' : '') + '><label for="bme-role">' + (isEn ? 'Role' : 'Rolle') + '</label>' +
+            '<div class="board-field" id="bme-role-wrap"><label for="bme-role">' + (isEn ? 'Role' : 'Rolle') + '</label>' +
             '<select id="bme-role" name="role">' +
             '<option value="leader"' + (post.role === 'leader' ? ' selected' : '') + '>Leader</option>' +
             '<option value="follower"' + (post.role === 'follower' ? ' selected' : '') + '>Follower</option>' +
@@ -1907,7 +1889,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
               boardType: curType,
               direction: curDir,
               ticketKind: curTk,
-              role: curType === 'ticket' && curTk === 'couple_both' ? 'any' : ef.role.value,
+              role: ef.role.value,
               level: curType === 'pairup' ? ef.level.value : '',
               pairupPurposes: curType === 'pairup' ? editPurposes : [],
               price: curType === 'ticket' ? formatPreviewPrice(ef.priceAmount.value, ef.currency.value) : '',
@@ -1918,15 +1900,10 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
             ef.querySelectorAll('[data-bme-tk]').forEach(function (btn) {
               btn.addEventListener('click', function () {
                 var key = btn.getAttribute('data-bme-tk');
-                if (key === 'couple_both') {
-                  editTicketKinds = editTicketKinds.indexOf('couple_both') >= 0 ? [] : ['couple_both'];
+                if (editTicketKinds.indexOf(key) >= 0) {
+                  editTicketKinds = editTicketKinds.filter(function (x) { return x !== key; });
                 } else {
-                  var withoutBoth = editTicketKinds.filter(function (x) { return x !== 'couple_both'; });
-                  if (withoutBoth.indexOf(key) >= 0) {
-                    editTicketKinds = withoutBoth.filter(function (x) { return x !== key; });
-                  } else {
-                    editTicketKinds = TK_SINGLE_OPTS.filter(function (o) { return withoutBoth.indexOf(o) >= 0 || o === key; });
-                  }
+                  editTicketKinds = TK_OPTS.filter(function (o) { return editTicketKinds.indexOf(o) >= 0 || o === key; });
                 }
                 syncEditTkChips();
                 syncEditFields();
@@ -1970,7 +1947,6 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
           var syncEditFields = function () {
             var nowTicket = typeSel && typeSel.value === 'ticket';
             var nowSeek = dirSel && dirSel.value === 'seek';
-            var hideRole = nowTicket && (nowSeek ? editTicketKinds.join(',') === 'couple_both' : (tkSel && tkSel.value === 'couple_both'));
             var tkMultiWrap = document.getElementById('bme-tk-multi-wrap');
             if (tkMultiWrap) tkMultiWrap.hidden = !nowTicket || !nowSeek;
             document.getElementById('bme-tk-wrap').hidden = !nowTicket || nowSeek;
@@ -1987,7 +1963,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
             var ppWrap = document.getElementById('bme-purposes-wrap');
             if (ppWrap) ppWrap.hidden = nowTicket;
             var rw = document.getElementById('bme-role-wrap');
-            if (rw) rw.hidden = !!hideRole;
+            if (rw) rw.hidden = false;
             updateEditPreview();
           };
           if (typeSel) typeSel.addEventListener('change', syncEditFields);
@@ -2025,7 +2001,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
                 boardType: curType,
                 direction: curDir,
                 ticketKind: curTk,
-                role: curType === 'ticket' && curTk === 'couple_both' ? 'any' : ef.role.value,
+                role: ef.role.value,
                 level: curType === 'pairup' ? ef.level.value : '',
                 pairupPurposes: curType === 'pairup' ? editPurposes : [],
                 priceAmount: curType === 'ticket' ? ef.priceAmount.value : '',
@@ -2202,7 +2178,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
           : (isEn ? 'Please choose a ticket type.' : 'Bitte wähle eine Ticket-Art.');
         return;
       }
-      var chosenRole = activeType === 'ticket' && chosenTk === 'couple_both' ? 'any' : String(compForm.role.value || '').trim();
+      var chosenRole = String(compForm.role.value || '').trim();
       if (!chosenRole) {
         fb.hidden = false;
         fb.className = 'board-error';

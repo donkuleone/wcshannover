@@ -66,9 +66,7 @@ export function normalizeBoardTicketKinds(raw: unknown): BoardSingleTicketKind[]
         .split(',')
         .map((item) => item.trim().toLowerCase());
   const set = new Set(tokens);
-  // couple_both gilt exklusiv für beide Plätze (keine einzelne Rollenauswahl).
-  if (set.has('couple_both')) return ['couple_both'];
-  return BOARD_TICKET_KIND_SINGLE_OPTIONS.filter((opt) => set.has(opt));
+  return BOARD_TICKET_KIND_OPTIONS.filter((opt) => set.has(opt));
 }
 
 export function serializeBoardTicketKinds(raw: unknown): BoardTicketKind {
@@ -666,9 +664,7 @@ export function validateNewBoardPost(
 
   const rawRole = cleanText(raw.role, 16).toLowerCase();
   let role: BoardRole;
-  if (boardType === 'ticket' && ticketKind === 'couple_both') {
-    role = 'any';
-  } else if (rawRole === 'leader' || rawRole === 'follower' || rawRole === 'any') {
+  if (rawRole === 'leader' || rawRole === 'follower' || rawRole === 'any') {
     role = rawRole;
   } else {
     return {
@@ -790,9 +786,7 @@ export function validateEditBoardPost(
 
   const rawRole = cleanText(raw.role, 16).toLowerCase();
   let role: BoardRole;
-  if (boardType === 'ticket' && ticketKind === 'couple_both') {
-    role = 'any';
-  } else if (rawRole === 'leader' || rawRole === 'follower' || rawRole === 'any') {
+  if (rawRole === 'leader' || rawRole === 'follower' || rawRole === 'any') {
     role = rawRole;
   } else {
     return {
@@ -1205,9 +1199,9 @@ export function formatBoardPostSummary(
   if (post.boardType === 'ticket') {
     const kinds = normalizeBoardTicketKinds(post.ticketKind);
     const kindKey = kinds.join(',');
-    const isCoupleBoth = kindKey === 'couple_both';
+    const isSoleCoupleBoth = kindKey === 'couple_both';
     const hasSpecificRole =
-      !isCoupleBoth && (post.role === 'leader' || post.role === 'follower');
+      !isSoleCoupleBoth && (post.role === 'leader' || post.role === 'follower');
     const pricePart = price
       ? post.direction === 'seek'
         ? locale === 'en'
@@ -1217,66 +1211,53 @@ export function formatBoardPostSummary(
           ? ` for ${price}`
           : ` für ${price}`
       : '';
-    const noun =
-      locale === 'en'
-        ? kindKey === 'couple_both'
-          ? 'a full couple pass (both spots)'
-          : kindKey === 'couple_part,single,party'
-            ? hasSpecificRole
-              ? `any matching ${roleWord} ticket (Full, Couple spot, or Party Pass)`
-              : 'any matching ticket (Full, Couple spot, or Party Pass)'
-            : kindKey === 'couple_part,single'
-              ? hasSpecificRole
-                ? `a ${roleWord} ticket or 1 ${roleWord} spot of a couple pass`
-                : 'a ticket or 1 spot of a couple pass'
-              : kindKey === 'couple_part,party'
-                ? hasSpecificRole
-                  ? `a ${roleWord} party pass or 1 ${roleWord} spot of a couple pass`
-                  : 'a party pass or 1 spot of a couple pass'
-                : kindKey === 'single,party'
-                  ? hasSpecificRole
-                    ? `a ${roleWord} ticket or party pass`
-                    : 'a ticket or party pass'
-                  : kindKey === 'couple_part'
-                    ? hasSpecificRole
-                      ? `1 ${roleWord} spot of a couple pass`
-                      : '1 spot of a couple pass'
-                    : kindKey === 'party'
-                      ? hasSpecificRole
-                        ? `a ${roleWord} party pass`
-                        : 'a party pass'
-                      : hasSpecificRole
-                        ? `a ${roleWord} ticket`
-                        : 'a ticket'
-        : kindKey === 'couple_both'
-          ? 'ein komplettes Couple-Ticket (beide Plätze)'
-          : kindKey === 'couple_part,single,party'
-            ? hasSpecificRole
-              ? `1 passendes ${roleWord}-Ticket (Full, Couple-Platz oder Party Pass)`
-              : '1 passendes Ticket (Full, Couple-Platz oder Party Pass)'
-            : kindKey === 'couple_part,single'
-              ? hasSpecificRole
-                ? `1 ${roleWord}-Ticket oder einen ${roleWord}-Platz eines Couple-Tickets`
-                : '1 Ticket oder einen Platz eines Couple-Tickets'
-              : kindKey === 'couple_part,party'
-                ? hasSpecificRole
-                  ? `1 ${roleWord} Party Pass oder einen ${roleWord}-Platz eines Couple-Tickets`
-                  : '1 Party Pass oder einen Platz eines Couple-Tickets'
-                : kindKey === 'single,party'
-                  ? hasSpecificRole
-                    ? `1 ${roleWord}-Ticket oder einen ${roleWord} Party Pass`
-                    : '1 Ticket oder einen Party Pass'
-                  : kindKey === 'couple_part'
-                    ? hasSpecificRole
-                      ? `1 ${roleWord}-Platz eines Couple-Tickets`
-                      : '1 Platz eines Couple-Tickets'
-                    : kindKey === 'party'
-                      ? hasSpecificRole
-                        ? `1 ${roleWord} Party Pass`
-                        : '1 Party Pass'
-                      : hasSpecificRole
-                        ? `1 ${roleWord}-Ticket`
-                        : '1 Ticket';
+    const formatTicketItem = (k: BoardSingleTicketKind): string => {
+      if (locale === 'en') {
+        if (k === 'couple_both') return 'a full couple pass (both spots)';
+        if (k === 'couple_part') return hasSpecificRole ? `1 ${roleWord} spot of a couple pass` : '1 spot of a couple pass';
+        if (k === 'party') return hasSpecificRole ? `a ${roleWord} party pass` : 'a party pass';
+        return hasSpecificRole ? `a ${roleWord} ticket` : 'a ticket';
+      }
+      if (k === 'couple_both') return 'ein komplettes Couple-Ticket (beide Plätze)';
+      if (k === 'couple_part') return hasSpecificRole ? `1 ${roleWord}-Platz eines Couple-Tickets` : '1 Platz eines Couple-Tickets';
+      if (k === 'party') return hasSpecificRole ? `1 ${roleWord} Party Pass` : '1 Party Pass';
+      return hasSpecificRole ? `1 ${roleWord}-Ticket` : '1 Ticket';
+    };
+    const joinOr = (items: string[]): string => {
+      if (items.length <= 1) return items[0] || '';
+      if (items.length === 2) return locale === 'en' ? `${items[0]} or ${items[1]}` : `${items[0]} oder ${items[1]}`;
+      return locale === 'en'
+        ? `${items.slice(0, -1).join(', ')}, or ${items[items.length - 1]}`
+        : `${items.slice(0, -1).join(', ')} oder ${items[items.length - 1]}`;
+    };
+    let noun: string;
+    if (kinds.length === 0) {
+      noun = formatTicketItem('single');
+    } else if (kinds.length === 1) {
+      noun = formatTicketItem(kinds[0]);
+    } else if (kinds.length === 4) {
+      noun =
+        locale === 'en'
+          ? hasSpecificRole
+            ? `any matching ${roleWord} ticket (Full, Couple spot, Both spots, or Party Pass)`
+            : 'any matching ticket (Full, Couple spot, Both spots, or Party Pass)'
+          : hasSpecificRole
+            ? `1 passendes ${roleWord}-Ticket (Full, Couple-Platz, beide Plätze oder Party Pass)`
+            : '1 passendes Ticket (Full, Couple-Platz, beide Plätze oder Party Pass)';
+    } else if (kindKey === 'couple_part,single,party') {
+      noun =
+        locale === 'en'
+          ? hasSpecificRole
+            ? `any matching ${roleWord} ticket (Full, Couple spot, or Party Pass)`
+            : 'any matching ticket (Full, Couple spot, or Party Pass)'
+          : hasSpecificRole
+            ? `1 passendes ${roleWord}-Ticket (Full, Couple-Platz oder Party Pass)`
+            : '1 passendes Ticket (Full, Couple-Platz oder Party Pass)';
+    } else {
+      const displayOrder: BoardSingleTicketKind[] = ['single', 'couple_part', 'couple_both', 'party'];
+      const ordered = displayOrder.filter((k) => kinds.includes(k));
+      noun = joinOr(ordered.map(formatTicketItem));
+    }
     return template
       .replace(/\{name\}/g, name)
       .replace(/\{noun\}/g, noun)

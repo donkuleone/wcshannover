@@ -312,15 +312,18 @@ test.describe('Pinnwand-Landingpages (/swap-board/, /ticket-swap/, /partner-sear
     await expect(page.locator('#board-modal-ticket-kind')).toHaveCount(0);
     await expect(page.locator('#board-modal-price')).toBeVisible();
 
-    // Exklusiver Chip couple_both blendet die Rollenauswahl aus
+    // Alle 4 Chips (inkl. couple_both) sind frei kombinierbar, und die Rolle bleibt immer sichtbar
     await modal.locator('[data-modal-ticket-kind="couple_both"]').click();
-    await expect(page.locator('#board-modal-role')).toHaveCount(0);
     await modal.locator('[data-modal-ticket-kind="single"]').click();
+    await expect(modal.locator('[data-modal-ticket-kind="couple_both"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(modal.locator('[data-modal-ticket-kind="single"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#board-modal-role')).toBeVisible();
 
-    // Ticket-Tab (Angebot) nutzt weiterhin das native Dropdown
+    // Ticket-Tab (Angebot) nutzt weiterhin das native Dropdown, Rolle bleibt auch bei couple_both sichtbar
     await modal.locator('[data-modal-direction="offer"]').click();
     await expect(page.locator('#board-modal-ticket-kind')).toBeVisible();
+    await page.locator('#board-modal-ticket-kind').selectOption('couple_both');
+    await expect(page.locator('#board-modal-role')).toBeVisible();
     await modal.locator('[data-modal-direction="seek"]').click();
 
     // Zurück auf Partner:in, Rolle & Level auswählen und absenden

@@ -122,24 +122,24 @@ const COPY: Record<BoardLandingPreset, Record<Locale, PresetCopy>> = {
   },
   partner: {
     en: {
-      badge: 'Waitlist · Strictly · Social hangout',
-      h1: 'Find partners for waitlist, Strictly & social dancing',
+      badge: 'Registration · Strictly · Social hangout',
+      h1: 'Find dance partners for your next WCS event',
       intro:
         'Register together to skip the waitlist, team up for Strictly Swing or meet friendly faces if you travel solo – smart role matching handles the pairing automatically.',
       emptyTitle: 'Nobody is searching yet – be the first',
       emptyText:
-        'Waitlist, Strictly or travelling alone? One post lets matching dancers find you in seconds.',
+        'Registration, Strictly or travelling alone? One post lets matching dancers find you in seconds.',
       faqQ: 'How does the partner search work?',
       faqA: 'Pick why you’re looking (registration, Strictly, social hangout – multiple choices possible) and your role. Smart matching automatically pairs Leaders and Followers across offers and requests.',
     },
     de: {
-      badge: 'Warteliste · Strictly · Social & Anschluss',
-      h1: 'Partner:innen für Warteliste, Strictly & Social finden',
+      badge: 'Anmeldung · Strictly · Social & Anschluss',
+      h1: 'Tanzpartner:innen für dein nächstes WCS-Event finden',
       intro:
         'Meldet euch gemeinsam gegen die Warteliste an, findet ein Paar für Strictly Swing oder knüpft vorab Kontakte für alleinige Anreisen – unser Rollen-Matching zeigt automatisch passende Treffer.',
       emptyTitle: 'Noch sucht niemand – sei die erste Person',
       emptyText:
-        'Warteliste, Strictly oder allein unterwegs? Mit einem Eintrag finden dich passende Tänzer:innen sofort.',
+        'Anmeldung, Strictly oder allein unterwegs? Mit einem Eintrag finden dich passende Tänzer:innen sofort.',
       faqQ: 'Wie funktioniert die Partnersuche?',
       faqA: 'Wähle deinen Zweck (Anmeldung, Strictly, Social & Anschluss – auch kombiniert) und deine Rolle. Das Smart-Matching zeigt dir automatisch passende Angebote und Gesuche in der Gegenrolle.',
     },

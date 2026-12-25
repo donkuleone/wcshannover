@@ -9,6 +9,7 @@
  * - { action: 'report', postId, reason?, eventTitle?, locale? } → Melden (Admin-Info-Mail)
  */
 import {
+  BOARD_LIVE_MATCH_MAX_RESULTS,
   ENSURE_BOARD_POSTS_INDEXES_SQL,
   ENSURE_BOARD_POSTS_TABLE_SQL,
   ENSURE_BOARD_STATS_EVENT_TABLE_SQL,
@@ -18,6 +19,8 @@ import {
   buildBoardManageLinks,
   buildBoardMessageEmail,
   deriveBoardManageToken,
+  findMatchingBoardPosts,
+  formatBoardPostSummary,
   generateBoardToken,
   getBoardPostBadgeLabel,
   hashBoardToken,
@@ -28,6 +31,7 @@ import {
   serializeBoardPairupPurposes,
   validateBoardMessage,
   validateEditBoardPost,
+  type BoardPostPublic,
 } from '../../src/lib/board.ts';
 import { getCorsHeaders } from '../../src/lib/d1.ts';
 import { DEFAULT_NOTIFY_FROM, sendResendEmail } from '../../src/lib/d1Notify.ts';
@@ -164,6 +168,56 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
       if (resendKey) {
         const manageLinks = buildBoardManageLinks(SUGAR_PUSH_BASE_URL, eventSlugPath, manageToken);
         const manageUrl = manageLinks.editUrl || buildBoardActionUrl(SUGAR_PUSH_BASE_URL, eventSlugPath, 'manage', manageToken, 'edit');
+        const normalizedPath = eventSlugPath.startsWith('/') ? eventSlugPath : `/${eventSlugPath}`;
+        const boardUrl = `${SUGAR_PUSH_BASE_URL}${normalizedPath.replace(/\/?$/, '/')}#board`;
+
+        let emailMatches: Array<{ summary: string }> = [];
+        try {
+          const { results: candidateRows } = await db
+            .prepare(
+              `SELECT id, event_id, board_type, direction, ticket_kind, role, level, pairup_purposes, price, display_name, summary_variant, created_at
+               FROM board_posts
+               WHERE event_id = ? AND status = 'active' AND id != ? AND LOWER(email) != LOWER(?)
+               ORDER BY created_at ASC;`,
+            )
+            .bind(row.event_id, row.id, row.email)
+            .all<PostRow>();
+          const candidates: BoardPostPublic[] = (candidateRows || []).map((r) => ({
+            id: r.id,
+            eventId: r.event_id,
+            boardType: r.board_type,
+            direction: r.direction,
+            ticketKind: r.ticket_kind,
+            role: r.role,
+            level: r.level || '',
+            pairupPurposes: r.board_type === 'pairup' ? normalizeBoardPairupPurposes(r.pairup_purposes) : [],
+            price: r.price || '',
+            note: '',
+            displayName: r.display_name,
+            summaryVariant: r.summary_variant ?? null,
+            createdAt: r.created_at || '',
+          }));
+          const found = findMatchingBoardPosts(
+            {
+              eventId: row.event_id,
+              boardType: row.board_type,
+              direction: row.direction,
+              ticketKind: row.ticket_kind,
+              role: row.role,
+              level: row.level || '',
+              pairupPurposes: row.board_type === 'pairup' ? normalizeBoardPairupPurposes(row.pairup_purposes) : [],
+              excludePostId: row.id,
+            },
+            candidates,
+            BOARD_LIVE_MATCH_MAX_RESULTS,
+          );
+          emailMatches = found.map((m) => ({
+            summary: formatBoardPostSummary(m.post, locale),
+          }));
+        } catch {
+          emailMatches = [];
+        }
+
         const mail = buildBoardManageEmail({
           locale,
           displayName: row.display_name,
@@ -171,6 +225,8 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
           badgeLabel,
           manageUrl,
           manageLinks,
+          matches: emailMatches,
+          boardUrl,
         });
         await sendResendEmail({
           apiKey: resendKey,

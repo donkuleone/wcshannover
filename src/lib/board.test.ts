@@ -1081,5 +1081,52 @@ describe('board helpers', () => {
     );
     expect(ticketMatches.map((m) => m.post.id)).toEqual(['t_expensive', 't_couple_any']);
   });
+
+  it('includes up to 3 matching posts in buildBoardManageEmail (DE/EN, text + html) when present', () => {
+    const emptyDe = buildBoardManageEmail({
+      locale: 'de',
+      displayName: 'Alex',
+      eventTitle: 'German Open WCS',
+      badgeLabel: 'Partner:in',
+      manageUrl: 'https://sugarpush.dance/events/german-open/#board-manage=tok',
+      matches: [],
+      boardUrl: 'https://sugarpush.dance/events/german-open/#board',
+    });
+    expect(emptyDe.text).not.toContain('Gute Nachricht');
+    expect(emptyDe.html).not.toContain('Gute Nachricht');
+
+    const withMatchesDe = buildBoardManageEmail({
+      locale: 'de',
+      displayName: 'Alex',
+      eventTitle: 'German Open WCS',
+      badgeLabel: 'Partner:in',
+      manageUrl: 'https://sugarpush.dance/events/german-open/#board-manage=tok',
+      boardUrl: 'https://sugarpush.dance/events/german-open/#board',
+      matches: [
+        { summary: 'Smooth Whip bietet sich als Leader für Anmeldung an.' },
+        { summary: 'Steady Anchor bietet sich als Leader für Strictly an.' },
+        { summary: 'Bright Slot bietet sich als Switch für Anmeldung an.' },
+        { summary: 'Should be capped out.' },
+      ],
+    });
+    expect(withMatchesDe.text).toContain('3 bestehende Einträge');
+    expect(withMatchesDe.text).toContain('Smooth Whip');
+    expect(withMatchesDe.text).not.toContain('Should be capped out');
+    expect(withMatchesDe.html).toContain('Passende Einträge auf der Pinnwand ansehen');
+    expect(withMatchesDe.html).not.toContain('Should be capped out');
+
+    const oneMatchEn = buildBoardManageEmail({
+      locale: 'en',
+      displayName: 'Alex',
+      eventTitle: 'German Open WCS',
+      badgeLabel: 'Partner',
+      manageUrl: 'https://sugarpush.dance/events/german-open/#board-manage=tok',
+      boardUrl: 'https://sugarpush.dance/events/german-open/#board',
+      matches: [{ summary: 'Smooth Whip offers to join as a Leader.' }],
+    });
+    expect(oneMatchEn.text).toContain('Good news: 1 existing post on the board already matches yours:');
+    expect(oneMatchEn.html).toContain('View matching posts on the board');
+  });
 });
+
 

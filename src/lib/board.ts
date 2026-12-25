@@ -9,6 +9,7 @@
  */
 
 import {
+  renderMailBulletList,
   renderMailButtonGroup,
   renderMailLayout,
   renderMailNoteBox,
@@ -1515,6 +1516,10 @@ export function buildBoardConfirmEmail(params: {
   };
 }
 
+export interface BoardManageEmailMatch {
+  summary: string;
+}
+
 export function buildBoardManageEmail(params: {
   locale: BoardLocale;
   displayName: string;
@@ -1522,8 +1527,15 @@ export function buildBoardManageEmail(params: {
   badgeLabel: string;
   manageUrl: string;
   manageLinks?: BoardManageLinks;
+  matches?: readonly BoardManageEmailMatch[];
+  boardUrl?: string;
 }): { subject: string; text: string; html: string } {
-  const { locale, displayName, eventTitle, badgeLabel, manageUrl, manageLinks } = params;
+  const { locale, displayName, eventTitle, badgeLabel, manageUrl, manageLinks, boardUrl } = params;
+  const matchItems = (params.matches || [])
+    .map((m) => String(m?.summary || '').trim())
+    .filter(Boolean)
+    .slice(0, BOARD_LIVE_MATCH_MAX_RESULTS);
+  const hasMatches = matchItems.length > 0;
   if (locale === 'de') {
     const actions = manageLinks
       ? [
@@ -1532,12 +1544,24 @@ export function buildBoardManageEmail(params: {
           { label: 'Endgültig löschen', url: manageLinks.deleteUrl, variant: 'danger' as const },
         ]
       : [{ label: 'Eintrag bearbeiten', url: manageUrl, variant: 'primary' as const }];
+    const matchIntroDe =
+      matchItems.length === 1
+        ? 'Gute Nachricht: Zu deinem Eintrag passt schon 1 bestehender Eintrag auf der Pinnwand:'
+        : `Gute Nachricht: Zu deinem Eintrag passen schon ${matchItems.length} bestehende Einträge auf der Pinnwand:`;
     return {
       subject: `Dein Pinnwand-Eintrag ist live – ${eventTitle}`,
       text: [
         `Hi ${displayName},`,
         '',
         `dein Eintrag (${badgeLabel}) für „${eventTitle}“ ist jetzt auf sugarpush.dance sichtbar.`,
+        ...(hasMatches
+          ? [
+              '',
+              matchIntroDe,
+              ...matchItems.map((item) => `• ${item}`),
+              ...(boardUrl ? [`Zur Event-Pinnwand: ${boardUrl}`] : []),
+            ]
+          : []),
         '',
         ...(manageLinks
           ? [
@@ -1564,6 +1588,21 @@ export function buildBoardManageEmail(params: {
           renderMailParagraph(
             `dein Eintrag (${badgeLabel}) für „${eventTitle}“ ist jetzt auf sugarpush.dance sichtbar.`,
           ),
+          ...(hasMatches
+            ? [
+                renderMailParagraph(matchIntroDe),
+                renderMailBulletList(matchItems),
+                ...(boardUrl
+                  ? [
+                      renderMailButtonGroup(
+                        '',
+                        [{ label: 'Passende Einträge auf der Pinnwand ansehen', url: boardUrl, variant: 'primary' as const }],
+                        '#4f46e5',
+                      ),
+                    ]
+                  : []),
+              ]
+            : []),
           renderMailButtonGroup(
             'Speichere dir diese Mail, um deinen Eintrag jederzeit zu verwalten:',
             actions,
@@ -1585,12 +1624,24 @@ export function buildBoardManageEmail(params: {
         { label: 'Delete permanently', url: manageLinks.deleteUrl, variant: 'danger' as const },
       ]
     : [{ label: 'Edit post', url: manageUrl, variant: 'primary' as const }];
+  const matchIntroEn =
+    matchItems.length === 1
+      ? 'Good news: 1 existing post on the board already matches yours:'
+      : `Good news: ${matchItems.length} existing posts on the board already match yours:`;
   return {
     subject: `Your board post is live – ${eventTitle}`,
     text: [
       `Hi ${displayName},`,
       '',
       `your post (${badgeLabel}) for "${eventTitle}" is now live on sugarpush.dance.`,
+      ...(hasMatches
+        ? [
+            '',
+            matchIntroEn,
+            ...matchItems.map((item) => `• ${item}`),
+            ...(boardUrl ? [`Open event board: ${boardUrl}`] : []),
+          ]
+        : []),
       '',
       ...(manageLinks
         ? [
@@ -1617,6 +1668,21 @@ export function buildBoardManageEmail(params: {
         renderMailParagraph(
           `your post (${badgeLabel}) for "${eventTitle}" is now live on sugarpush.dance.`,
         ),
+        ...(hasMatches
+          ? [
+              renderMailParagraph(matchIntroEn),
+              renderMailBulletList(matchItems),
+              ...(boardUrl
+                ? [
+                    renderMailButtonGroup(
+                      '',
+                      [{ label: 'View matching posts on the board', url: boardUrl, variant: 'primary' as const }],
+                      '#4f46e5',
+                    ),
+                  ]
+                : []),
+            ]
+          : []),
         renderMailButtonGroup(
           'Keep this email to manage your post anytime:',
           actionsEn,

@@ -85,7 +85,7 @@ Erfahrung aus der echten Nutzung: Wenn Kategorie, Richtung, Ticket-Art und Rolle
 - Zweite Filterebene & WCS-kompatibles Rollen-Matching (siehe Abschnitt 5).
 - Ticket-Art bei Ticket-Gesuchen (`ticket` + `seek`): Mehrfachauswahl / „Egal, Hauptsache passend“ statt Einzelauswahl (siehe Abschnitt 7).
 - Anfrage-Zähler (`message_count`): Stufe 1 (still mitzählen & in Statistik erhalten) und Stufe 2 (Erledigt-Nudge ab der 3. Anfrage in der Weiterleitungs-Mail) umgesetzt; Stufe 3 (öffentliche Anzeige) bewusst noch offen (siehe Abschnitt 8).
-- Zweistufiges Pinnwand-Matching: **Stufe 1 umgesetzt (25.12.2026)** als Variante A (max. 3 Treffer, einheitliches Kartenformat, still bei 0 Treffern); **Stufe 2** (Match-Alert-Mail nach DOI-Bestätigung) noch offen (siehe Abschnitt 9).
+- Zweistufiges Pinnwand-Matching: **Stufe 1 umgesetzt (25.12.2026)** (Variante A, max. 3 Treffer, still bei 0 Treffern) **+ Matches in der Freischaltungsmail umgesetzt (25.12.2026)**; separate Match-Alert-Mails an bestehende Einträge (Stufe 2) bewusst **zurückgestellt** (siehe Abschnitt 9).
 - Altlasten in D1 optional bereinigen: 3 alte ungenutzte Freitexte in `board_posts.note` auf `''` setzen sowie fehlende Preis-/Währungsangaben zweier alter Ticket-Einträge prüfen.
 - Langfristige Prüfung: AES-GCM-Verschlüsselung der gespeicherten E-Mail-Adressen in D1 (siehe [`docs/backlog.md`](./backlog.md)).
 
@@ -316,7 +316,7 @@ Sobald jemand auf einem Pinnwand-Eintrag auf **„Nachricht“ / „Send a messa
 
 ## 9. Bewertung & Konzept: Zweistufiges Pinnwand-Matching (Live-Vorschläge + Match-Alert per E-Mail)
 
-*(Aufgenommen & bewertet am 25.12.2026 – **Stufe 1 umgesetzt am 25.12.2026**, Stufe 2 noch offen)*
+*(Aufgenommen & bewertet am 25.12.2026 – **Stufe 1 + Matches in der Freischaltungsmail umgesetzt am 25.12.2026**, separate Match-Alert-Mails zurückgestellt)*
 
 ### 9.1 Ausgangsidee
 Wenn eine Person einen neuen Pinnwand-Eintrag anlegt (z. B. *Ticket-Gesuch* oder *Angebot als Tanzpartner:in*), gibt es häufig bereits passende Gegenstücke für dasselbe Event – die aber in der Liste leicht übersehen werden. Der Vorschlag besteht aus zwei Stufen:
@@ -326,60 +326,59 @@ Wenn eine Person einen neuen Pinnwand-Eintrag anlegt (z. B. *Ticket-Gesuch* oder
 
 ### 9.2 Produkt- & UX-Bewertung
 
-**Gesamtfazit:** Sehr sinnvolle, nutzerzentrierte Ergänzung – beide Stufen greifen sauber ineinander. **Stufe 1** ist ein sofortiger Quick-Win mit minimalem Risiko; **Stufe 2** bringt den größten Komfort-Hebel für Wartende, braucht aber klare Spam-, Timing- und Fairness-Leitplanken.
+**Gesamtfazit:** Sehr sinnvolle, nutzerzentrierte Ergänzung – beide Stufen greifen sauber ineinander. **Stufe 1** ist ein sofortiger Quick-Win mit minimalem Risiko; **Stufe 2** (proaktive Mail an bestehende Einträge) wurde am 25.12.2026 bewusst **zurückgestellt**, weil Stufe 1 den Hauptfall bereits abfängt und der einzige verbleibende Randfall (zwei Personen legen nahezu zeitgleich passende Einträge an) pragmatisch direkt über die **Freischaltungs-/Bestätigungsmail** (`buildBoardManageEmail`) abgedeckt wird.
 
-| Kriterium | Stufe 1: Live-Vorschläge im Modal | Stufe 2: Match-Alert per E-Mail |
-| :--- | :--- | :--- |
-| **Nutzen für Erstellende** | Sofortkontakt ohne Umweg über DOI-Mail & Wartezeit; verhindert doppelte Einträge. | Erhöht die Chance auf schnelle Rückmeldungen nach der Freischaltung. |
-| **Nutzen für Wartende** | Indirekt (werden schneller angeschrieben). | Sehr hoch: kein aktives Nachsehen nötig (*„Ich werde informiert, wenn es passt“*). |
-| **Risiko / Nebenwirkungen** | Gering – darf nur nicht zu früh erscheinen oder das Formular blockieren. | E-Mail-Flut bei vielen Gesuchen, Spam durch unbestätigte Fake-Einträge, unerwünschte Mails ohne Opt-out. |
-| **Datenschutz & D1-Aufwand** | 100 % unkritisch (zeigt nur ohnehin öffentliche `BoardPostPublic`-Daten), keine D1-Migration. | Keine fremden E-Mails in der Mail (Relay-Prinzip bleibt); kleine D1-Erweiterung für Cooldown/Opt-out sinnvoll. |
-| **Empfehlung** | **Zuerst umsetzen** *(✅ umgesetzt am 25.12.2026)*. | **Als zweite Ausbaustufe** mit klaren Leitplanken (siehe 9.4). |
+| Kriterium | Stufe 1: Live-Vorschläge im Modal | Stufe 1b: Matches in Freischaltungsmail | Stufe 2: Separate Match-Alert-Mail *(zurückgestellt)* |
+| :--- | :--- | :--- | :--- |
+| **Nutzen für Erstellende** | Sofortkontakt ohne Umweg über DOI-Mail & Wartezeit; verhindert doppelte Einträge. | Fängt parallele Erstellungen oder übersprungene Hinweise ab – ohne Zusatz-Mail. | Erhöht die Chance auf schnelle Rückmeldungen nach der Freischaltung. |
+| **Nutzen für Wartende** | Indirekt (werden schneller angeschrieben). | Indirekt, ohne E-Mail-Rauschen. | Sehr hoch: kein aktives Nachsehen nötig. |
+| **Risiko / Nebenwirkungen** | Gering – erst ab Grundauswahl, nicht blockierend. | Minimal – nur in der ohnehin versendeten Live-Mail, wenn ≥ 1 Match existiert. | E-Mail-Flut bei vielen Gesuchen, Cooldown/Opt-out-Logik nötig. |
+| **Datenschutz & D1-Aufwand** | 100 % unkritisch (`BoardPostPublic`), keine D1-Migration. | 100 % unkritisch (andere E-Mail, keine fremde Adresse), keine D1-Migration. | Kleine D1-Erweiterung für Cooldown/Opt-out sinnvoll. |
+| **Status** | **✅ Umgesetzt (25.12.2026)** | **✅ Umgesetzt (25.12.2026)** | **Zurückgestellt / optional später** |
 
 ### 9.3 Gemeinsame Match-Logik (*Single Source of Truth*)
-Beide Stufen sollen dieselbe reine Hilfsfunktion in `src/lib/board.ts` nutzen (`findMatchingBoardPosts(draft, existingPosts, maxResults = 3)` – konsequent abgestimmt auf die Rollenlogik aus §5/`matchesBoardLandingIDance` und `normalizeBoardTicketKinds` / `normalizeBoardPairupPurposes`):
+Alle Matching-Stufen nutzen dieselbe reine Hilfsfunktion in `src/lib/board.ts` (`findMatchingBoardPosts(draft, existingPosts, maxResults = 3)` – konsequent abgestimmt auf die Rollenlogik aus §5/`matchesBoardLandingIDance` und `normalizeBoardTicketKinds` / `normalizeBoardPairupPurposes`):
 
-- **Harte Grundregeln (für beide Stufen):**
+- **Harte Grundregeln:**
   - Selbes Event (`eventId`), nur `status === 'active'`.
   - Gegensätzliche Richtung (`offer` ↔ `seek`).
-  - Kein Selbst-Match (gleiche E-Mail-Adresse serverseitig ausschließen, sofern vorhanden).
+  - Kein Selbst-Match (gleiche E-Mail-Adresse serverseitig per `LOWER(email) != LOWER(?)` ausschließen).
 - **`ticket` ↔ `ticket`:**
   - Mindestens eine Überschneidung in `ticketKind` (berücksichtigt Multi-Select bei `seek` vs. Einzelauswahl bei `offer`).
   - Kompatible `role` (`leader`, `follower`, `any` passt zu beiden Rollen).
-  - **Preis / Budget bewusst ausgeklammert *(Entscheidung 25.12.2026)*:** Der Preis wird beim Matching erstmal **gar nicht** berücksichtigt (weder als Filter noch als Ausschlusskriterium für Match-Alerts) – Preisverhandlungen klären die Beteiligten direkt untereinander.
+  - **Preis / Budget bewusst ausgeklammert *(Entscheidung 25.12.2026)*:** Der Preis wird beim Matching erstmal **gar nicht** berücksichtigt – Preisverhandlungen klären die Beteiligten direkt untereinander.
 - **`pairup` ↔ `pairup`:**
   - Mindestens ein gemeinsamer Zweck in `pairupPurposes` (`registration`, `strictly`, `hangout`).
   - Komplementäre Zielrolle (`draft.role === post.role`, oder eine Seite ist `any`; da `seek + leader` einen Leader sucht und `offer + leader` sich als Leader anbietet).
   - **WSDC-Level:** Im MVP für das **Ranking** (näheres Level zuerst), nicht als harter Ausschluss – bei `registration`/`hangout` ist ein Level-Unterschied meist unkritisch.
-- **Sortierung & Limit:** Zuerst nach meisten Überschneidungen (`overlapCount`), danach näheres WSDC-Level (`pairup`), danach FIFO (`createdAt ASC`). In Stufe 1 hart auf **höchstens 3 Treffer** (`BOARD_LIVE_MATCH_MAX_RESULTS = 3`) begrenzt.
+- **Sortierung & Limit:** Zuerst nach meisten Überschneidungen (`overlapCount`), danach näheres WSDC-Level (`pairup`), danach FIFO (`createdAt ASC`). Hart auf **höchstens 3 Treffer** (`BOARD_LIVE_MATCH_MAX_RESULTS = 3`) begrenzt.
 - **Cross-Match (`pairup`/`registration` ↔ `ticket`/`offer`):** Fachlich gelegentlich interessant, im MVP aber bewusst **noch nicht** aktivieren, um Fehlalarme gering zu halten.
 
-### 9.4 Verbindliche Leitplanken für Stufe 1 & Stufe 2
+### 9.4 Verbindliche Leitplanken & Umsetzung
 
 #### Stufe 1 – Live-Vorschläge beim Erstellen (`BoardPostModal.tsx` & `boardEmbed.ts`) *(✅ umgesetzt am 25.12.2026 – Variante A)*
 - **Erst nach vollständiger Grundauswahl anzeigen (Progressive Disclosure) *(bestätigt, 25.12.2026)*:** Erst sobald Event, Kategorie (`ticket`/`pairup`), Richtung (`offer`/`seek`), Rolle sowie mind. 1 Ticket-Art (`ticket`) bzw. Zweck (`pairup`) gewählt sind.
 - **Variante A – Einheitliches Kartenformat, max. 3 Treffer *(entschieden & umgesetzt, 25.12.2026)*:** Zeigt den **1 besten Treffer** vollständig (Alias, Badge, kompletter Satz ohne Abschneiden, Meta-Zeile, Button *„Ansehen“* bzw. *„Schreiben“* direkt via `openMsg`). Bis zu **2 weitere Treffer** (also insgesamt **höchstens 3**) klappen im exakt identischen Kartenformat aus.
-- **Still bei 0 Treffern *(entschieden & umgesetzt, 25.12.2026)*:** Keine „0 Treffer“-Box, solange nur Stufe 1 live ist (0 % UI-Rauschen).
+- **Still bei 0 Treffern *(entschieden & umgesetzt, 25.12.2026)*:** Keine „0 Treffer“-Box (0 % UI-Rauschen).
 - **Zweisprachig (DE/EN):** Nutzt die bestehende Satzvorschau und das Marken-Icon `SPARKLE_ICON_SVG` (`src/lib/brandIcons.ts`).
 
-#### Stufe 2 – Match-Alert per E-Mail (`functions/api/board-action.ts`)
-1. **Trigger erst nach Double-Opt-In-Bestätigung *(bestätigt, 25.12.2026)*:** Niemals schon bei `POST /api/board` (`status = 'pending'`) versenden, sondern **ausschließlich beim erstmaligen Übergang `pending → active`** (`action === 'confirm'`). Nicht beim späteren `edit` erneut feuern. So können Fake-/Tippfehler-Einträge keine toten Match-Mails auslösen.
-2. **Kein „Ansturm“-Effekt (Cap / Batching) *(offen – Detaildiskussion gewünscht, 25.12.2026)*:** Wenn z. B. 15 Follower auf ein Event warten und 1 Leader ein Angebot bestätigt, **nicht blind alle 15 gleichzeitig anschreiben** (überflutet den einen Leader und frustriert die übrigen). Empfehlung: **Sofort-Cap (max. 3–5 beste Treffer)** mit Cooldown.
-3. **Echter Opt-out & Datenschutz *(bestätigt, 25.12.2026)*:**
-   - Optionales Häkchen / Flag (z. B. `match_alerts_enabled`, Standard an oder bewusster Opt-in-Text unter der E-Mail-Eingabe im Erstell-Dialog – rechtlich/DSGVO-sauber prüfen).
-   - Jede Match-Alert-Mail enthält (DE/EN, **Plain-Text + HTML** via `src/lib/mailHtml.ts`) nur öffentliche Infos (Alias, strukturierte Satzvorschau, Direktlink auf den Eintrag) **ohne fremde E-Mail-Adresse** sowie 1-Klick-Buttons für **„Zum Eintrag“**, **„Als erledigt markieren“** und **„Keine weiteren Match-Hinweise für diesen Eintrag“**.
-4. **Abgleich mit `message_count` (§8):** Eintrags-Inhaber:innen, die bereits viele Anfragen erhalten haben, nicht unnötig mit weiteren Match-Mails nerven (bzw. bei der Priorisierung nachrangig behandeln).
+#### Stufe 1b – Passende Treffer in der Freischaltungsmail (`functions/api/board-action.ts` & `buildBoardManageEmail`) *(✅ umgesetzt am 25.12.2026)*
+- Beim erstmaligen Übergang **`pending → active`** (`action === 'confirm'`) sucht das Backend andere aktive Einträge desselben Events (`id != ? AND LOWER(email) != LOWER(?)`) über `findMatchingBoardPosts` (max. 3 Treffer, ohne Preis-Filter).
+- Gibt es mind. 1 Treffer, erscheinen die strukturierten Satzvorschauen (`formatBoardPostSummary`) samt Direktbutton zur Event-Pinnwand (`#board`) direkt in der bestehenden Bestätigungsmail (**DE/EN, Plain-Text + HTML** via `renderMailBulletList`).
+- Bei `0` Treffern bleibt die Mail **100 % unverändert**. Keine Zusatz-Mail, keine D1-Migration, fehlertolerantes `try/catch`.
 
-### 9.5 Empfohlene Umsetzungsreihenfolge
-1. **Schritt 1 *(✅ umgesetzt am 25.12.2026)*:** Gemeinsame Matching-Funktion `findMatchingBoardPosts` (`BOARD_LIVE_MATCH_MAX_RESULTS = 3`) + Unit-Tests in `src/lib/board.ts` / `src/lib/board.test.ts` (deckt `ticket`/`pairup`, Multi-Select, `any`, Ranking und Selbst-Match-Ausschluss ab – **ohne** Preis-/Budget-Filter).
-2. **Schritt 2 *(✅ umgesetzt am 25.12.2026)*:** **Stufe 1** (Variante A, einheitliches Kartenformat, max. 3 Treffer, still bei 0 Treffern) in `BoardPostModal.tsx` (über `BoardLandingPage.tsx`) und `boardEmbed.ts` eingebaut (DE & EN).
-3. **Schritt 3 *(offen)*:** **Stufe 2** (Match-Alert-Mail nach `confirm`) nach finaler Festlegung von Punkt 2 (Cap/Cooldown) inkl. D1-Spalten (`match_alerts_enabled`, `match_alert_count`, `last_match_alert_at`), Mail-Template (DE/EN, Text + HTML), Cooldown/Cap und Opt-out-Action umsetzen und im `docs/pinnwand-testplan.md` ergänzen.
+#### Stufe 2 – Separate Match-Alert-Mail an bestehende Einträge *(zurückgestellt am 25.12.2026)*
+- Vorerst **nicht nötig**, da Stufe 1 + Stufe 1b bereits den Großteil abfangen. Falls später doch gewünscht, gelten die bereits abgestimmten Leitplanken: Trigger erst nach DOI (`pending → active`), kein Preis-Filter, 1-Klick-Opt-out/Erledigt, keine fremden E-Mail-Adressen, und Schutz vor „Ansturm“-Effekt (z. B. Sofort-Cap 3–5).
+
+### 9.5 Umsetzungsstand
+1. **Schritt 1 *(✅ umgesetzt am 25.12.2026)*:** Gemeinsame Matching-Funktion `findMatchingBoardPosts` (`BOARD_LIVE_MATCH_MAX_RESULTS = 3`) + Unit-Tests in `src/lib/board.ts` / `src/lib/board.test.ts`.
+2. **Schritt 2 *(✅ umgesetzt am 25.12.2026)*:** **Stufe 1** (Variante A, einheitliches Kartenformat, max. 3 Treffer, still bei 0 Treffern) in `BoardPostModal.tsx` (über `BoardLandingPage.tsx`) und `boardEmbed.ts` (DE & EN).
+3. **Schritt 3 *(✅ umgesetzt am 25.12.2026)*:** **Stufe 1b** – passende Treffer (max. 3) direkt in `buildBoardManageEmail` (DE/EN, Text + HTML) beim Freischalten (`action === 'confirm'`).
+4. **Schritt 4 *(zurückgestellt)*:** Separate Match-Alert-Mail an bestehende Einträge (Stufe 2) nur bei realem Bedarf nachziehen.
 
 ### 9.6 Entscheidungs- & Diskussionsprotokoll
 - **25.12.2026 (Rolf):**
   - *Bestätigt & umgesetzt:* Stufe 1 als **Variante A** (1 bester Treffer direkt + Aufklapper, **einheitliches Kartenformat** ohne Abschneiden, **höchstens 3 Treffer**, still bei 0 Treffern, erst nach vollständiger Grundauswahl, ruhig & nicht blockierend).
-  - *Bestätigt:* Stufe 2 erst nach Double-Opt-In-Bestätigung (`pending → active`).
   - *Entschieden:* **Preis/Budget wird beim Matching komplett ausgeklammert** (klären die Beteiligten untereinander).
-  - *Bestätigt:* Datenschutz & 1-Klick-Opt-out/Erledigt in Match-Alert-Mails.
-  - *Offen (nächste Detaildiskussion):* Finale Festlegung für den „Ansturm“-Effekt in Stufe 2 (Empfehlung: Sofort-Cap 3–5).
+  - *Entschieden & umgesetzt:* **Stufe 2 (separate Match-Alert-Mails an bestehende Einträge) bewusst zurückgestellt**, da Stufe 1 den Großteil abfängt. Für den unwahrscheinlichen Parallel-Fall werden stattdessen passende Gegenstücke (max. 3) **direkt in der Freischaltungs-/Bestätigungsmail** (`buildBoardManageEmail`) aufgeführt.
 

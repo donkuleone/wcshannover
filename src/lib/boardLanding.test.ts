@@ -68,6 +68,7 @@ describe('boardLanding', () => {
       country: '',
       radius: null,
     });
+    expect(parseBoardLandingFilters('?role=any')).toEqual({ role: 'any', event: '', country: '', radius: null });
     expect(parseBoardLandingFilters('')).toEqual({ role: '', event: '', country: '', radius: null });
   });
 
@@ -84,6 +85,7 @@ describe('boardLanding', () => {
       'b',
       'c',
     ]);
+    expect(filterBoardLandingPosts(posts, 'all', { role: 'any', event: '' }).map((p) => p.id)).toEqual(['c']);
     expect(filterBoardLandingPosts(posts, 'all', { role: '', event: 'e2' }).map((p) => p.id)).toEqual(['c']);
   });
 

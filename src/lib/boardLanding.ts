@@ -17,7 +17,7 @@ import type { Locale } from './i18n.ts';
 import type { WcsEvent } from './types.ts';
 
 export type BoardLandingPreset = 'all' | 'tickets' | 'partner';
-export type BoardLandingRole = 'leader' | 'follower';
+export type BoardLandingRole = 'leader' | 'follower' | 'any';
 
 export const BOARD_LANDING_PRESETS: readonly BoardLandingPreset[] = ['all', 'tickets', 'partner'];
 
@@ -109,7 +109,7 @@ export function parseBoardLandingFilters(search: string): {
   const rawRole = (params.get('role') || '').toLowerCase();
   const rawEvent = (params.get('event') || '').trim();
   return {
-    role: rawRole === 'leader' || rawRole === 'follower' ? rawRole : '',
+    role: rawRole === 'leader' || rawRole === 'follower' || rawRole === 'any' ? rawRole : '',
     event: /^[A-Za-z0-9_.:-]+$/.test(rawEvent) ? rawEvent : '',
     country: normalizeBoardCountryCode(params.get('country')),
     radius: normalizeBoardRadius(params.get('radius')),
@@ -124,9 +124,10 @@ export function matchesBoardLandingPreset(post: BoardPostPublic, preset: BoardLa
   return true;
 }
 
-/** Rollenfilter: `any` (egal) passt zu jeder Rolle. */
+/** Rollenfilter: `any` (Egal / Switch) filtert gezielt flexible Einträge; bei Leader/Follower passt `any` ebenfalls. */
 export function matchesBoardLandingRole(post: BoardPostPublic, role: BoardLandingRole | ''): boolean {
   if (!role) return true;
+  if (role === 'any') return post.role === 'any' || post.role === '';
   return post.role === role || post.role === 'any' || post.role === '';
 }
 

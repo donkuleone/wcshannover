@@ -665,6 +665,7 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
                           ['', isDe ? 'Alle' : 'All'],
                           ['leader', 'Leader'],
                           ['follower', 'Follower'],
+                          ['any', isDe ? 'Egal / Switch' : 'Any / Switch'],
                         ] as Array<[BoardLandingRole | '', string]>
                       ).map(([value, label]) => (
                         <button
@@ -691,11 +692,28 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
                           {filteredEvent?.titel || filters.event} ✕
                         </button>
                       )}
+                      <span
+                        class="hidden sm:inline-block h-4 w-px bg-wcsNavy-200 dark:bg-slate-600 mx-0.5"
+                        aria-hidden="true"
+                      />
                       <button
                         type="button"
                         onClick={copyShare}
-                        class="px-2.5 py-1 rounded-full text-xs font-semibold border border-wcsNavy-200 dark:border-slate-600 bg-white dark:bg-wcsNavy-900 cursor-pointer"
+                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold text-wcsPink-700 dark:text-wcsPink-300 hover:bg-wcsPink-500/10 transition-colors cursor-pointer"
                       >
+                        <svg
+                          class="w-3.5 h-3.5 shrink-0"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                        </svg>
                         {copied ? (isDe ? 'Kopiert ✓' : 'Copied ✓') : isDe ? 'Link teilen' : 'Share link'}
                       </button>
                     </div>

@@ -1894,6 +1894,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
           updateTopBadge();
           renderBoard();
           updateLiveMatches();
+          if (typeof syncStickyNudge === 'function') syncStickyNudge();
           applyPendingReply();
         })
         .catch(function () {});
@@ -2614,26 +2615,54 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
     var stickyCtaEl = document.getElementById('board-sticky-nudge-cta');
     var stickyCloseEl = document.getElementById('board-sticky-nudge-close');
     var stickyDismissed = false;
+    var stickyHideTimer = null;
+    var stickyScrollRaf = null;
 
     function hideStickyNudge(permanent) {
       if (permanent) stickyDismissed = true;
       if (!stickyNudgeEl) return;
+      if (stickyHideTimer) {
+        clearTimeout(stickyHideTimer);
+        stickyHideTimer = null;
+      }
       stickyNudgeEl.classList.add('is-hidden');
-      setTimeout(function () {
+      stickyHideTimer = setTimeout(function () {
+        stickyHideTimer = null;
         if (stickyNudgeEl.classList.contains('is-hidden')) stickyNudgeEl.hidden = true;
       }, 260);
     }
 
     function showStickyNudge() {
       if (stickyDismissed || !stickyNudgeEl) return;
-      stickyNudgeEl.hidden = false;
+      if (stickyHideTimer) {
+        clearTimeout(stickyHideTimer);
+        stickyHideTimer = null;
+      }
+      if (stickyNudgeEl.hidden) {
+        stickyNudgeEl.hidden = false;
+      }
       requestAnimationFrame(function () {
         if (!stickyDismissed) stickyNudgeEl.classList.remove('is-hidden');
       });
     }
 
+    function syncStickyNudge() {
+      if (stickyDismissed || !stickyNudgeEl) return;
+      var rect = root.getBoundingClientRect();
+      if (!rect || rect.height === 0) return;
+      var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+      if (vh <= 0) return;
+      // Sichtbar halten, solange die Pinnwand unterhalb des Viewports liegt.
+      // Erst wenn sie ins Sichtfeld kommt (oder darüber liegt), sanft ausblenden.
+      if (rect.top < vh - 24) {
+        hideStickyNudge(false);
+      } else {
+        showStickyNudge();
+      }
+    }
+
     function jumpToBoard() {
-      hideStickyNudge(true);
+      hideStickyNudge(false);
       root.scrollIntoView({ behavior: 'smooth', block: 'start' });
       root.classList.remove('board-section-highlight');
       void root.offsetWidth;
@@ -2652,27 +2681,37 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
     });
 
     if (stickyNudgeEl && 'IntersectionObserver' in window) {
-      var boardObserver = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (stickyDismissed) return;
-          if (entry.isIntersecting || entry.boundingClientRect.top <= 0) {
-            hideStickyNudge(true);
-            boardObserver.disconnect();
-          } else {
-            showStickyNudge();
-          }
-        });
+      var boardObserver = new IntersectionObserver(function () {
+        syncStickyNudge();
       }, { threshold: 0.08 });
       boardObserver.observe(root);
     }
 
+    if (stickyNudgeEl) {
+      var onStickyScrollOrResize = function () {
+        if (stickyDismissed || stickyScrollRaf) return;
+        stickyScrollRaf = requestAnimationFrame(function () {
+          stickyScrollRaf = null;
+          syncStickyNudge();
+        });
+      };
+      window.addEventListener('scroll', onStickyScrollOrResize, { passive: true });
+      window.addEventListener('resize', onStickyScrollOrResize, { passive: true });
+      window.addEventListener('pageshow', function () {
+        syncStickyNudge();
+      });
+    }
+
     if (window.location.hash === '#board') {
-      hideStickyNudge(true);
+      hideStickyNudge(false);
       setTimeout(function () {
         root.classList.remove('board-section-highlight');
         void root.offsetWidth;
         root.classList.add('board-section-highlight');
       }, 150);
+    } else {
+      syncStickyNudge();
+      setTimeout(syncStickyNudge, 120);
     }
 
     handleHashActions();

@@ -11,7 +11,7 @@
  *  - `canonical` zeigt immer auf die parameterlose URL (Filter-Links `?role=`/`?event=` sind nur teilbar).
  *  - Zähler erst ab `BOARD_COUNTER_THRESHOLD` Einträgen (kein abschreckendes „0“/„1“).
  */
-import type { BoardPostPublic } from './board.ts';
+import { WSDC_LEVELS, type BoardPostPublic } from './board.ts';
 import { calculateHaversineKm } from './geo.ts';
 import type { Locale } from './i18n.ts';
 import type { WcsEvent } from './types.ts';
@@ -75,6 +75,12 @@ export function normalizeBoardRadius(value: unknown): BoardRadiusKm | null {
  * Teilbarer Filter-Link (Rolle, Event, Land, Radius, Zwecke, Match-Modus und Smart-Match).
  * `canonical` bleibt trotzdem parameterlos.
  */
+export function normalizeBoardLandingLevel(value: unknown): string {
+  const cleaned = String(value || '').trim().toLowerCase();
+  if (!cleaned) return '';
+  return WSDC_LEVELS.find((lvl) => lvl.toLowerCase() === cleaned) || '';
+}
+
 export function buildBoardLandingShareUrl(
   preset: BoardLandingPreset,
   locale: Locale,
@@ -87,6 +93,7 @@ export function buildBoardLandingShareUrl(
     purposes?: readonly BoardLandingPurposeTag[];
     matchMode?: BoardLandingMatchMode;
     iDance?: BoardLandingIDance;
+    level?: string;
     direction?: BoardLandingDirection;
   } = {},
 ): string {
@@ -102,6 +109,8 @@ export function buildBoardLandingShareUrl(
   if (filters.purposes && filters.purposes.length > 0) params.set('purposes', filters.purposes.join(','));
   if (filters.matchMode === 'strict') params.set('match', 'strict');
   if (filters.iDance === 'leader' || filters.iDance === 'follower') params.set('iDance', filters.iDance);
+  const level = normalizeBoardLandingLevel(filters.level);
+  if (level) params.set('level', level);
   if (filters.direction === 'offer' || filters.direction === 'seek') params.set('direction', filters.direction);
   const query = params.toString();
   return `${getBoardLandingCanonicalUrl(preset, locale)}${query ? `?${query}` : ''}`;
@@ -116,6 +125,7 @@ export interface BoardLandingFilters {
   purposes?: readonly BoardLandingPurposeTag[];
   matchMode?: BoardLandingMatchMode;
   iDance?: BoardLandingIDance;
+  level?: string;
   direction?: BoardLandingDirection;
 }
 
@@ -145,6 +155,7 @@ export function parseBoardLandingSmartFilters(search: string): {
   purposes: BoardLandingPurposeTag[];
   matchMode: BoardLandingMatchMode;
   iDance: BoardLandingIDance;
+  level: string;
   direction: BoardLandingDirection;
 } {
   const params = new URLSearchParams(search || '');
@@ -167,6 +178,7 @@ export function parseBoardLandingSmartFilters(search: string): {
     purposes: Array.from(new Set(rawPurposes)),
     matchMode: rawMatch === 'strict' ? 'strict' : 'rank',
     iDance: rawIDance === 'leader' || rawIDance === 'follower' ? rawIDance : 'any',
+    level: normalizeBoardLandingLevel(params.get('level')),
     direction: rawDir === 'offer' || rawDir === 'seek' ? rawDir : 'all',
   };
 }
@@ -270,6 +282,21 @@ export function isBoardPostExactRoleMatch(
   return (post.direction === 'seek' && post.role === iDance) || (post.direction === 'offer' && post.role === other);
 }
 
+export function matchesBoardLandingLevel(
+  post: BoardPostPublic,
+  level?: string,
+  matchMode: BoardLandingMatchMode = 'rank',
+): boolean {
+  const norm = normalizeBoardLandingLevel(level);
+  if (!norm) return true;
+  if (post.boardType !== 'pairup') return true;
+  const postLevel = normalizeBoardLandingLevel(post.level);
+  if (!postLevel) return matchMode !== 'strict';
+  if (postLevel === norm) return true;
+  if (matchMode === 'strict') return false;
+  return norm === 'Newcomer' && postLevel === 'Novice';
+}
+
 export function filterBoardLandingPosts<T extends BoardPostPublic>(
   posts: readonly T[],
   preset: BoardLandingPreset,
@@ -278,12 +305,14 @@ export function filterBoardLandingPosts<T extends BoardPostPublic>(
   const purposes = filters.purposes && filters.purposes.length > 0 ? filters.purposes : [];
   const matchMode: BoardLandingMatchMode = filters.matchMode === 'strict' ? 'strict' : 'rank';
   const iDance: BoardLandingIDance = filters.iDance || 'any';
+  const level = normalizeBoardLandingLevel(filters.level);
 
   const matched = posts.filter((p) => {
     if (!matchesBoardLandingPreset(p, preset)) return false;
     if (!matchesBoardLandingIntent(p, filters.intent)) return false;
     if (!matchesBoardLandingIDance(p, iDance)) return false;
     if (iDance !== 'any' && matchMode === 'strict' && !isBoardPostExactRoleMatch(p, iDance)) return false;
+    if (!matchesBoardLandingLevel(p, level, matchMode)) return false;
     if (filters.direction && filters.direction !== 'all' && p.direction !== filters.direction) return false;
     if (!matchesBoardLandingRole(p, filters.role)) return false;
     if (filters.event && p.eventId !== filters.event) return false;
@@ -294,11 +323,16 @@ export function filterBoardLandingPosts<T extends BoardPostPublic>(
     return true;
   });
 
-  if (purposes.length >= 2 || iDance !== 'any') {
+  if (purposes.length >= 2 || iDance !== 'any' || level) {
     return [...matched].sort((a, b) => {
       if (purposes.length >= 2) {
         const diff = getBoardPostPurposeMatchCount(b, purposes) - getBoardPostPurposeMatchCount(a, purposes);
         if (diff !== 0) return diff;
+      }
+      if (level) {
+        const aExact = a.boardType === 'pairup' && normalizeBoardLandingLevel(a.level) === level ? 1 : 0;
+        const bExact = b.boardType === 'pairup' && normalizeBoardLandingLevel(b.level) === level ? 1 : 0;
+        if (bExact !== aExact) return bExact - aExact;
       }
       if (iDance !== 'any') {
         return Number(isBoardPostExactRoleMatch(b, iDance)) - Number(isBoardPostExactRoleMatch(a, iDance));

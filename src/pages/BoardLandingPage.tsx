@@ -12,6 +12,7 @@ import { Header } from '../components/Header';
 import { SubmitEventModal } from '../components/SubmitEventModal';
 import { trackUmamiEvent } from '../lib/analytics';
 import {
+  WSDC_LEVELS,
   formatBoardPairupPurposeLabel,
   formatBoardPostAge,
   formatBoardPostSummary,
@@ -217,6 +218,7 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
     purposes: BoardLandingPurposeTag[];
     matchMode: BoardLandingMatchMode;
     iDance: BoardLandingIDance;
+    level: string;
     direction: BoardLandingDirection;
   }>(() => {
     if (typeof window === 'undefined') {
@@ -229,6 +231,7 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
         purposes: [],
         matchMode: 'rank',
         iDance: 'any',
+        level: '',
         direction: 'all',
       };
     }
@@ -419,6 +422,11 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
     trackUmamiEvent(BOARD_LANDING_EVENTS.filter, { preset, ichTanze: iDance });
   };
 
+  const setLevel = (level: string) => {
+    setFilters((prev) => ({ ...prev, level }));
+    trackUmamiEvent(BOARD_LANDING_EVENTS.filter, { preset, level: level || 'all' });
+  };
+
   const setDirection = (direction: BoardLandingDirection) => {
     setFilters((prev) => ({ ...prev, direction, purposes: [] }));
     trackUmamiEvent(BOARD_LANDING_EVENTS.filter, { preset, richtung: direction });
@@ -431,6 +439,7 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
       purposes: [],
       matchMode: 'rank',
       iDance: 'any',
+      level: '',
       direction: 'all',
       role: '',
       event: '',
@@ -775,38 +784,60 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
 
                   <span class="hidden sm:inline-block h-4 w-px bg-wcsNavy-200 dark:bg-slate-600" aria-hidden="true" />
 
-                  <div class="inline-flex items-center gap-1.5 shrink-0">
-                    <span class="font-semibold text-wcsNavy-600 dark:text-slate-300 whitespace-nowrap">
-                      {isDe ? 'Ich tanze:' : 'I dance:'}
-                    </span>
-                    <div class="inline-flex rounded-lg border border-wcsNavy-200 dark:border-slate-600 bg-white dark:bg-wcsNavy-900 p-0.5 gap-0.5" data-board-idance>
-                      {(
-                        [
-                          ['any', isDe ? 'Egal' : 'Any'],
-                          ['leader', 'Leader'],
-                          ['follower', 'Follower'],
-                        ] as Array<[BoardLandingIDance, string]>
-                      ).map(([value, label]) => (
-                        <button
-                          key={value}
-                          type="button"
-                          onClick={() => setIDance(value)}
-                          aria-pressed={filters.iDance === value}
-                          data-idance-btn={value}
-                          class={`px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap ${
-                            filters.iDance === value
-                              ? 'bg-wcsPink-600 dark:bg-wcsPink-500 text-white dark:text-wcsNavy-950'
-                              : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-800'
-                          }`}
-                        >
-                          {label}
-                        </button>
-                      ))}
+                  <div class="flex flex-col gap-1.5 shrink-0">
+                    <div class="inline-flex items-center gap-1.5">
+                      <span class="font-semibold text-wcsNavy-600 dark:text-slate-300 whitespace-nowrap">
+                        {isDe ? 'Ich tanze:' : 'I dance:'}
+                      </span>
+                      <div class="inline-flex rounded-lg border border-wcsNavy-200 dark:border-slate-600 bg-white dark:bg-wcsNavy-900 p-0.5 gap-0.5" data-board-idance>
+                        {(
+                          [
+                            ['any', isDe ? 'Egal' : 'Any'],
+                            ['leader', 'Leader'],
+                            ['follower', 'Follower'],
+                          ] as Array<[BoardLandingIDance, string]>
+                        ).map(([value, label]) => (
+                          <button
+                            key={value}
+                            type="button"
+                            onClick={() => setIDance(value)}
+                            aria-pressed={filters.iDance === value}
+                            data-idance-btn={value}
+                            class={`px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap ${
+                              filters.iDance === value
+                                ? 'bg-wcsPink-600 dark:bg-wcsPink-500 text-white dark:text-wcsNavy-950'
+                                : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-800'
+                            }`}
+                          >
+                            {label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div class="inline-flex items-center gap-1.5">
+                      <label for="board-landing-level" class="font-semibold text-wcsNavy-600 dark:text-slate-300 whitespace-nowrap">
+                        {isDe ? 'Im Level:' : 'In level:'}
+                      </label>
+                      <select
+                        id="board-landing-level"
+                        data-board-level
+                        value={filters.level}
+                        onChange={(e) => setLevel((e.currentTarget as HTMLSelectElement).value)}
+                        class="rounded-lg border border-wcsNavy-200 dark:border-slate-600 bg-white dark:bg-wcsNavy-900 px-2.5 py-1 text-xs font-semibold text-wcsNavy-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-wcsPink-500/40 focus:border-wcsPink-500 cursor-pointer"
+                      >
+                        <option value="">{isDe ? 'Alle Level' : 'All levels'}</option>
+                        {WSDC_LEVELS.map((lvl) => (
+                          <option key={lvl} value={lvl}>
+                            {lvl}
+                          </option>
+                        ))}
+                      </select>
                     </div>
                   </div>
                 </div>
 
-                {(filters.event || filters.purposes.length > 0 || filters.iDance !== 'any' || filters.direction !== 'all' || filters.role) && (
+                {(filters.event || filters.purposes.length > 0 || filters.iDance !== 'any' || filters.level || filters.direction !== 'all' || filters.role) && (
                   <button
                     type="button"
                     onClick={resetSmartFilters}
@@ -817,7 +848,7 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
                 )}
               </div>
 
-              {(nearLoading || isNearMode || filters.iDance !== 'any' || filters.purposes.length >= 2 || filters.event) && (
+              {(nearLoading || isNearMode || filters.iDance !== 'any' || filters.level || filters.purposes.length >= 2 || filters.event) && (
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-wcsNavy-200 dark:border-slate-700/80">
                   <div class="flex flex-wrap items-center gap-2">
                     {nearLoading && (
@@ -890,7 +921,7 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
                     )}
                   </div>
 
-                  {(filters.iDance !== 'any' || filters.purposes.length >= 2) && (
+                  {(filters.iDance !== 'any' || filters.level || filters.purposes.length >= 2) && (
                     <div
                       class="inline-flex rounded-lg border border-wcsNavy-200 dark:border-slate-600 bg-white dark:bg-wcsNavy-900 p-0.5 gap-0.5 shrink-0"
                       data-board-match-mode

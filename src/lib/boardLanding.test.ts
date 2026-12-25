@@ -276,6 +276,7 @@ describe('Motivations-Kacheln & Smart-Match („Ich tanze …“)', () => {
       purposes: ['registration', 'strictly'],
       matchMode: 'strict',
       iDance: 'leader',
+      level: '',
       direction: 'seek',
     });
     expect(parseBoardLandingSmartFilters('?intent=foo&iDance=bar&direction=baz&match=other')).toEqual({
@@ -283,6 +284,7 @@ describe('Motivations-Kacheln & Smart-Match („Ich tanze …“)', () => {
       purposes: [],
       matchMode: 'rank',
       iDance: 'any',
+      level: '',
       direction: 'all',
     });
   });
@@ -354,6 +356,35 @@ describe('Motivations-Kacheln & Smart-Match („Ich tanze …“)', () => {
       }),
     ).toBe('https://sugarpush.dance/de/swap-board/?intent=strictly&purposes=registration%2Cstrictly&match=strict&iDance=leader&direction=seek');
   });
+
+  it('filtert und teilt nach WSDC-Level (inkl. Newcomer → Novice im rank-Modus)', () => {
+    expect(parseBoardLandingSmartFilters('?level=newcomer').level).toBe('Newcomer');
+    expect(parseBoardLandingSmartFilters('?level=invalid').level).toBe('');
+    expect(buildBoardLandingShareUrl('partner', 'en', { iDance: 'follower', level: 'Novice' })).toBe(
+      'https://sugarpush.dance/partner-search/?iDance=follower&level=Novice',
+    );
+
+    const posts = [
+      { id: 't1', eventId: 'e1', boardType: 'ticket' as const, direction: 'offer' as const, ticketKind: 'single', role: 'leader' as const, level: '', price: '120 €', note: '', displayName: 'T', createdAt: '2026-12-20T10:00:00Z' },
+      { id: 'p_nov', eventId: 'e1', boardType: 'pairup' as const, direction: 'seek' as const, ticketKind: '', role: 'leader' as const, level: 'Novice', pairupPurposes: ['strictly' as const], price: '', note: '', displayName: 'Nov', createdAt: '2026-12-20T10:00:00Z' },
+      { id: 'p_new', eventId: 'e1', boardType: 'pairup' as const, direction: 'seek' as const, ticketKind: '', role: 'leader' as const, level: 'Newcomer', pairupPurposes: ['strictly' as const], price: '', note: '', displayName: 'New', createdAt: '2026-12-21T10:00:00Z' },
+      { id: 'p_int', eventId: 'e1', boardType: 'pairup' as const, direction: 'seek' as const, ticketKind: '', role: 'leader' as const, level: 'Intermediate', pairupPurposes: ['strictly' as const], price: '', note: '', displayName: 'Int', createdAt: '2026-12-22T10:00:00Z' },
+      { id: 'p_empty', eventId: 'e1', boardType: 'pairup' as const, direction: 'seek' as const, ticketKind: '', role: 'leader' as const, level: '', pairupPurposes: ['strictly' as const], price: '', note: '', displayName: 'Empty', createdAt: '2026-12-23T10:00:00Z' },
+    ];
+
+    expect(
+      filterBoardLandingPosts(posts, 'partner', { role: '', event: '', level: 'Newcomer', matchMode: 'rank' }).map((p) => p.id),
+    ).toEqual(['p_new', 'p_nov', 'p_empty']);
+
+    expect(
+      filterBoardLandingPosts(posts, 'partner', { role: '', event: '', level: 'Newcomer', matchMode: 'strict' }).map((p) => p.id),
+    ).toEqual(['p_new']);
+
+    expect(
+      filterBoardLandingPosts(posts, 'all', { role: '', event: '', level: 'Intermediate', matchMode: 'strict' }).map((p) => p.id),
+    ).toEqual(['p_int', 't1']);
+  });
 });
+
 
 

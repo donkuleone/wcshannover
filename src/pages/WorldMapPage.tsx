@@ -20,12 +20,17 @@ import {
 } from '../lib/coverageScope.ts';
 import { classifyTicketStatus } from '../lib/travel.ts';
 import type { WcsEvent } from '../lib/types.ts';
+import {
+  ALL_WORLD_EVENT_TYPES,
+  buildLocationClusters,
+  type WorldEventType,
+} from '../lib/worldMapClusters.ts';
 
-export type WorldEventType = 'wsdc' | 'pro' | 'social' | 'workshop';
+export type { WorldEventType };
 type TimeframeOption = '3m' | '6m' | '12m' | 'all';
 type MapViewMode = 'clusters' | 'pins';
 
-const ALL_TYPES: readonly WorldEventType[] = ['wsdc', 'pro', 'social', 'workshop'];
+const ALL_TYPES = ALL_WORLD_EVENT_TYPES;
 
 const TYPE_COLORS: Record<WorldEventType, string> = {
   wsdc: '#0D9488', // Sugar Push teal
@@ -291,6 +296,7 @@ export function WorldMapPage() {
   const [viewMode, setViewMode] = useState<MapViewMode>(initialState.viewMode);
   const [searchQuery, setSearchQuery] = useState(initialState.query);
   const [selectedEvent, setSelectedEvent] = useState<WcsEvent | null>(null);
+  const [selectedLocationKey, setSelectedLocationKey] = useState<string | null>(null);
   const [zoomLevel, setZoomLevel] = useState(3);
 
   const [boardCountsMap, setBoardCountsMap] = useState<Record<string, BoardEventCounts>>(
@@ -409,6 +415,13 @@ export function WorldMapPage() {
   const visibleItems = useMemo(() => {
     return baseGeoItems.filter((item) => activeTypes.has(item.type));
   }, [baseGeoItems, activeTypes]);
+
+  const locationClusters = useMemo(() => buildLocationClusters(visibleItems), [visibleItems]);
+
+  const selectedLocationCluster = useMemo(() => {
+    if (!selectedLocationKey) return null;
+    return locationClusters.find((cluster) => cluster.key === selectedLocationKey) ?? null;
+  }, [locationClusters, selectedLocationKey]);
 
   const uniqueCountries = useMemo(() => {
     const set = new Set<string>();
@@ -551,6 +564,7 @@ export function WorldMapPage() {
             title: single.ev.titel,
           });
           marker.on('click', () => {
+            setSelectedLocationKey(null);
             setSelectedEvent(single.ev);
             trackUmamiEvent('Weltkarte: Pin geklickt', { typ: single.type });
           });
@@ -576,28 +590,65 @@ export function WorldMapPage() {
         }
       }
     } else {
-      for (const item of visibleItems) {
-        const color = TYPE_COLORS[item.type];
-        const isSelected = selectedEvent?.id === item.ev.id;
-        const size = isSelected ? 22 : 15;
-        const icon = L.divIcon({
-          className: 'wcs-world-pin-wrapper',
-          html: `<span style="display:block;width:${size}px;height:${size}px;border-radius:9999px;background:${color};border:${isSelected ? 3 : 2}px solid #ffffff;box-shadow:0 2px 8px rgba(15,26,32,0.32);"></span>`,
-          iconSize: [size, size],
-          iconAnchor: [size / 2, size / 2],
-        });
-        const marker = L.marker([item.ev.lat, item.ev.lng], {
-          icon,
-          title: item.ev.titel,
-        });
-        marker.on('click', () => {
-          setSelectedEvent(item.ev);
-          trackUmamiEvent('Weltkarte: Pin geklickt', { typ: item.type });
-        });
-        marker.addTo(group);
+      for (const locCluster of locationClusters) {
+        if (locCluster.events.length === 1) {
+          const item = locCluster.events[0];
+          const color = TYPE_COLORS[item.type];
+          const isSelected = selectedEvent?.id === item.ev.id;
+          const size = isSelected ? 22 : 15;
+          const icon = L.divIcon({
+            className: 'wcs-world-pin-wrapper',
+            html: `<span style="display:block;width:${size}px;height:${size}px;border-radius:9999px;background:${color};border:${isSelected ? 3 : 2}px solid #ffffff;box-shadow:0 2px 8px rgba(15,26,32,0.32);"></span>`,
+            iconSize: [size, size],
+            iconAnchor: [size / 2, size / 2],
+          });
+          const marker = L.marker([item.ev.lat, item.ev.lng], {
+            icon,
+            title: item.ev.titel,
+          });
+          marker.on('click', () => {
+            setSelectedLocationKey(null);
+            setSelectedEvent(item.ev);
+            trackUmamiEvent('Weltkarte: Pin geklickt', { typ: item.type });
+          });
+          marker.addTo(group);
+        } else {
+          const count = locCluster.events.length;
+          const isSelected =
+            selectedLocationKey === locCluster.key ||
+            locCluster.events.some((item) => item.ev.id === selectedEvent?.id);
+          const size = count >= 30 ? 36 : count >= 10 ? 32 : 28;
+          const bg = TYPE_CLUSTER_BG[locCluster.dominantType];
+          const border = isSelected
+            ? '3px solid #0F172A'
+            : '2.5px solid rgba(255,255,255,0.92)';
+          const ring = isSelected
+            ? '0 0 0 3px rgba(255,255,255,0.95), 0 4px 14px rgba(15,26,32,0.38)'
+            : '0 3px 10px rgba(15,26,32,0.32)';
+          const icon = L.divIcon({
+            className: 'wcs-world-cluster-wrapper',
+            html: `<span style="display:flex;align-items:center;justify-content:center;width:${size}px;height:${size}px;border-radius:9999px;background:${bg};color:#ffffff;font-weight:800;font-size:${count >= 10 ? 12 : 11}px;border:${border};box-shadow:${ring};cursor:pointer;">${escapeTooltipHtml(String(count))}</span>`,
+            iconSize: [size, size],
+            iconAnchor: [size / 2, size / 2],
+          });
+          const first = locCluster.events[0].ev;
+          const marker = L.marker([locCluster.lat, locCluster.lng], {
+            icon,
+            title: `${first.ort || first.regionLabel || ''} (${count})`,
+          });
+          marker.on('click', () => {
+            setSelectedLocationKey(locCluster.key);
+            setSelectedEvent(null);
+            trackUmamiEvent('Weltkarte: Location-Cluster geklickt', {
+              typ: locCluster.dominantType,
+              anzahl: String(count),
+            });
+          });
+          marker.addTo(group);
+        }
       }
     }
-  }, [visibleItems, viewMode, zoomLevel, selectedEvent]);
+  }, [visibleItems, locationClusters, viewMode, zoomLevel, selectedEvent, selectedLocationKey]);
 
   const toggleType = (type: WorldEventType) => {
     setActiveTypes((prev) => {
@@ -877,11 +928,25 @@ export function WorldMapPage() {
           </div>
 
           {/* Floating Event Preview Card (right on desktop, bottom sheet on mobile) */}
-          {selectedEvent && selectedType && (
+          {selectedEvent && selectedType ? (
             <aside
               aria-label={isDe ? 'Ausgewähltes Event' : 'Selected event'}
               class="absolute z-[500] right-3 left-3 bottom-3 sm:left-auto sm:right-5 sm:top-5 sm:bottom-auto sm:w-80 rounded-2xl bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 shadow-2xl p-4 space-y-3"
             >
+              {selectedLocationCluster && selectedLocationCluster.events.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedEvent(null)}
+                  class="inline-flex items-center gap-1 text-[11px] font-bold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
+                >
+                  <span aria-hidden="true">←</span>
+                  <span>
+                    {isDe
+                      ? `Alle ${selectedLocationCluster.events.length} Events an diesem Ort`
+                      : `All ${selectedLocationCluster.events.length} events at this location`}
+                  </span>
+                </button>
+              )}
               <div class="flex items-start justify-between gap-2">
                 <div class="flex flex-wrap items-center gap-1.5">
                   <span
@@ -898,7 +963,10 @@ export function WorldMapPage() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => setSelectedEvent(null)}
+                  onClick={() => {
+                    setSelectedEvent(null);
+                    setSelectedLocationKey(null);
+                  }}
                   aria-label={isDe ? 'Schließen' : 'Close'}
                   class="p-1 -m-1 rounded-lg text-wcsNavy-400 hover:text-wcsNavy-900 dark:hover:text-white cursor-pointer"
                 >
@@ -968,7 +1036,77 @@ export function WorldMapPage() {
                 </button>
               </div>
             </aside>
-          )}
+          ) : selectedLocationCluster && selectedLocationCluster.events.length > 1 ? (
+            <aside
+              aria-label={isDe ? 'Events an diesem Ort' : 'Events at this location'}
+              class="absolute z-[500] right-3 left-3 bottom-3 sm:left-auto sm:right-5 sm:top-5 sm:bottom-auto sm:w-80 rounded-2xl bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 shadow-2xl p-4 space-y-3"
+            >
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <span
+                    class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider text-white mb-1"
+                    style={{ backgroundColor: TYPE_COLORS[selectedLocationCluster.dominantType] }}
+                  >
+                    {isDe
+                      ? `${selectedLocationCluster.events.length} Events`
+                      : `${selectedLocationCluster.events.length} events`}
+                  </span>
+                  <h2 class="text-sm font-extrabold text-wcsNavy-900 dark:text-white leading-snug truncate">
+                    {selectedLocationCluster.events[0].ev.ort ||
+                      selectedLocationCluster.events[0].ev.regionLabel}
+                    {selectedLocationCluster.events[0].ev.countryCode
+                      ? ` (${selectedLocationCluster.events[0].ev.countryCode})`
+                      : ''}
+                  </h2>
+                  <p class="text-[11px] font-medium text-wcsNavy-500 dark:text-slate-400">
+                    {isDe ? 'Mehrere Termine an diesem Ort' : 'Multiple dates at this location'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedLocationKey(null)}
+                  aria-label={isDe ? 'Schließen' : 'Close'}
+                  class="p-1 -m-1 rounded-lg text-wcsNavy-400 hover:text-wcsNavy-900 dark:hover:text-white cursor-pointer shrink-0"
+                >
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+
+              <ul class="max-h-60 sm:max-h-[55vh] overflow-y-auto divide-y divide-wcsNavy-100 dark:divide-slate-800 -mx-1 px-1">
+                {selectedLocationCluster.events.map(({ ev, type }) => (
+                  <li key={ev.id}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedEvent(ev);
+                        trackUmamiEvent('Weltkarte: Pin geklickt', { typ: type, quelle: 'cluster' });
+                      }}
+                      class="w-full text-left py-2.5 px-2 rounded-xl hover:bg-wcsNavy-50 dark:hover:bg-wcsNavy-800/80 transition-colors cursor-pointer flex items-start gap-2.5"
+                    >
+                      <span
+                        class="w-2.5 h-2.5 rounded-full shrink-0 mt-1"
+                        style={{ backgroundColor: TYPE_COLORS[type] }}
+                        aria-hidden="true"
+                      />
+                      <span class="min-w-0 flex-1">
+                        <span class="block text-xs font-extrabold text-wcsNavy-900 dark:text-white leading-snug">
+                          {ev.titel}
+                        </span>
+                        <span class="block text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 mt-0.5">
+                          {formatEventDateDisplay(ev, locale)}
+                        </span>
+                      </span>
+                      <span class="text-wcsNavy-400 dark:text-slate-500 text-xs shrink-0 mt-0.5" aria-hidden="true">
+                        →
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </aside>
+          ) : null}
         </div>
       </main>
 

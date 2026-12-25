@@ -1435,9 +1435,13 @@ export function buildBoardConfirmEmail(params: {
   displayName: string;
   eventTitle: string;
   badgeLabel: string;
+  summary?: string;
+  details?: readonly string[];
   confirmUrl: string;
 }): { subject: string; text: string; html: string } {
   const { locale, displayName, eventTitle, badgeLabel, confirmUrl } = params;
+  const previewText = (params.summary || '').trim() || badgeLabel;
+  const detailItems = (params.details || []).map((d) => String(d || '').trim()).filter(Boolean);
   if (locale === 'de') {
     return {
       subject: `Bitte bestätige deinen Pinnwand-Eintrag – ${eventTitle}`,
@@ -1445,7 +1449,9 @@ export function buildBoardConfirmEmail(params: {
         `Hi ${displayName},`,
         '',
         `du hast einen neuen Eintrag auf der Sugar-Push-Pinnwand für „${eventTitle}“ erstellt:`,
-        `${badgeLabel}`,
+        '',
+        previewText,
+        ...(detailItems.length > 0 ? ['', 'Details deines Eintrags:', ...detailItems.map((item) => `• ${item}`)] : []),
         '',
         'Klicke hier, um deinen Eintrag zu bestätigen und sofort sichtbar zu machen:',
         confirmUrl,
@@ -1464,7 +1470,8 @@ export function buildBoardConfirmEmail(params: {
           renderMailParagraph(
             `du hast einen neuen Eintrag auf der Sugar-Push-Pinnwand für „${eventTitle}“ erstellt:`,
           ),
-          renderMailNoteBox('', badgeLabel),
+          renderMailNoteBox(badgeLabel, previewText),
+          ...(detailItems.length > 0 ? [renderMailBulletList(detailItems)] : []),
           renderMailButtonGroup(
             '',
             [{ label: 'Eintrag bestätigen & veröffentlichen', url: confirmUrl, variant: 'primary' }],
@@ -1483,7 +1490,9 @@ export function buildBoardConfirmEmail(params: {
       `Hi ${displayName},`,
       '',
       `you submitted a new post to the Sugar Push board for "${eventTitle}":`,
-      `${badgeLabel}`,
+      '',
+      previewText,
+      ...(detailItems.length > 0 ? ['', 'Post details:', ...detailItems.map((item) => `• ${item}`)] : []),
       '',
       'Click here to confirm and publish your post right away:',
       confirmUrl,
@@ -1502,7 +1511,8 @@ export function buildBoardConfirmEmail(params: {
         renderMailParagraph(
           `you submitted a new post to the Sugar Push board for "${eventTitle}":`,
         ),
-        renderMailNoteBox('', badgeLabel),
+        renderMailNoteBox(badgeLabel, previewText),
+        ...(detailItems.length > 0 ? [renderMailBulletList(detailItems)] : []),
         renderMailButtonGroup(
           '',
           [{ label: 'Confirm & publish post', url: confirmUrl, variant: 'primary' }],

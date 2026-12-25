@@ -236,10 +236,29 @@ describe('board helpers', () => {
       displayName: 'Max',
       eventTitle: 'Test Fest',
       badgeLabel: 'Couple pass · Leader',
+      summary: 'Max offers 1 Leader spot of a Couple pass for 145 €.',
+      details: ['Alias: Max', 'Category: Ticket (Offer)', 'Role: Leader', 'Price: 145 €'],
       confirmUrl: url,
     });
     expect(confirmMail.subject).toContain('Test Fest');
     expect(confirmMail.text).toContain(url);
+    expect(confirmMail.text).toContain('Max offers 1 Leader spot of a Couple pass for 145 €.');
+    expect(confirmMail.text).toContain('• Price: 145 €');
+    expect(confirmMail.html).toContain('Max offers 1 Leader spot of a Couple pass for 145 €.');
+    expect(confirmMail.html).toContain('Price: 145 €');
+
+    const confirmMailDe = buildBoardConfirmEmail({
+      locale: 'de',
+      displayName: 'Lena',
+      eventTitle: 'Test Fest',
+      badgeLabel: 'Partner:in · Leader',
+      summary: 'Lena sucht eine:n Novice Leader für Strictly.',
+      details: ['Anzeigename: Lena', 'WSDC-Level: Novice', 'Zweck: Strictly'],
+      confirmUrl: url,
+    });
+    expect(confirmMailDe.text).toContain('Lena sucht eine:n Novice Leader für Strictly.');
+    expect(confirmMailDe.text).toContain('Details deines Eintrags:');
+    expect(confirmMailDe.html).toContain('WSDC-Level: Novice');
 
     const msgMail = buildBoardMessageEmail({
       locale: 'de',

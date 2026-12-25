@@ -75,6 +75,7 @@ Erfahrung aus der echten Nutzung: Wenn Kategorie, Richtung, Ticket-Art und Rolle
   - `Delete permanently` → Hard-Delete ohne Erfolgs-Zählung.
   - `Keep active` (über Erinnerungs-Mail) → setzt den 30-Tage-Timer zurück.
   - Alle ausgehenden Mails (DE/EN) stets als **Plain-Text + HTML** (`src/lib/mailHtml.ts`).
+  - Die **Double-Opt-In-Mail** (`buildBoardConfirmEmail`) enthält den **vollständigen Pinnwand-Eintrag** (veröffentlichte Satzvorschau `formatBoardPostSummary` + alle strukturierten Detailfelder wie Alias, Kategorie/Richtung, Rolle, Ticket-Art/Preis bzw. WSDC-Level/Zweck), damit Nutzer:innen vor dem Bestätigen alles prüfen können.
 - **Auffälligkeit auf Event-Seiten:** Die Floating-Pill (`.board-sticky-nudge`) erscheint auf Mobile und ab `640px` (iPad/Desktop) **mittig unten**, solange die Pinnwand nicht im Viewport ist.
 
 ---

@@ -9,12 +9,15 @@ import {
   ENSURE_BOARD_POSTS_TABLE_SQL,
   buildBoardActionUrl,
   buildBoardConfirmEmail,
+  formatBoardPairupPurposeLabel,
+  formatBoardPostSummary,
   generateBoardPostId,
   generateBoardToken,
   getBoardPostBadgeLabel,
   hashBoardToken,
   isBoardPostExpired,
   normalizeBoardPairupPurposes,
+  normalizeBoardTicketKinds,
   serializeBoardPairupPurposes,
   validateNewBoardPost,
   type BoardEventCounts,
@@ -348,11 +351,81 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
     );
 
     if (resendKey) {
+      const isDe = data.locale === 'de';
+      const summary = formatBoardPostSummary(
+        {
+          displayName: data.displayName,
+          boardType: data.boardType,
+          direction: data.direction,
+          ticketKind: data.ticketKind,
+          role: data.role,
+          level: data.level,
+          pairupPurposes: data.pairupPurposes,
+          price: data.price,
+          summaryVariant: data.summaryVariant,
+        },
+        data.locale,
+      );
+      const roleLabel =
+        data.role === 'leader'
+          ? 'Leader'
+          : data.role === 'follower'
+            ? 'Follower'
+            : isDe
+              ? 'Switch / Egal'
+              : 'Switch / Any';
+      const details: string[] = [
+        `${isDe ? 'Anzeigename' : 'Alias'}: ${data.displayName}`,
+        `${isDe ? 'Kategorie' : 'Category'}: ${
+          data.boardType === 'ticket'
+            ? `Ticket (${data.direction === 'offer' ? (isDe ? 'Angebot' : 'Offer') : isDe ? 'Gesuch' : 'Request'})`
+            : `${isDe ? 'Partner:in' : 'Partner'} (${data.direction === 'offer' ? (isDe ? 'Angebot' : 'Offer') : isDe ? 'Gesuch' : 'Request'})`
+        }`,
+        `${isDe ? 'Rolle' : 'Role'}: ${roleLabel}`,
+      ];
+      if (data.boardType === 'ticket') {
+        const ticketLabels = normalizeBoardTicketKinds(data.ticketKind).map((k) =>
+          k === 'couple_part'
+            ? isDe
+              ? 'Couple-Ticket (1 Teil frei)'
+              : 'Couple pass (1 spot free)'
+            : k === 'couple_both'
+              ? isDe
+                ? 'Couple-Ticket (beide Plätze)'
+                : 'Couple pass (both spots)'
+              : k === 'single'
+                ? isDe
+                  ? 'Einzelticket / Full Pass'
+                  : 'Single / Full Pass'
+                : 'Party Pass',
+        );
+        if (ticketLabels.length > 0) {
+          details.push(`${isDe ? 'Ticket-Art' : 'Ticket type'}: ${ticketLabels.join(', ')}`);
+        }
+        if (data.price) {
+          details.push(
+            `${data.direction === 'seek' ? (isDe ? 'Max. Budget' : 'Max budget') : isDe ? 'Preis' : 'Price'}: ${data.price}`,
+          );
+        }
+      } else {
+        details.push(
+          `${isDe ? 'WSDC-Level' : 'WSDC level'}: ${data.level || (isDe ? 'Keine Angabe' : 'Not specified')}`,
+        );
+        const purposes = normalizeBoardPairupPurposes(data.pairupPurposes);
+        if (purposes.length > 0) {
+          details.push(
+            `${isDe ? 'Zweck' : 'Purpose'}: ${purposes.map((p) => formatBoardPairupPurposeLabel(p, data.locale)).join(', ')}`,
+          );
+        }
+      }
+
       const mail = buildBoardConfirmEmail({
         locale: data.locale,
         displayName: data.displayName,
         eventTitle: data.eventTitle,
         badgeLabel,
+        summary,
+        details,
         confirmUrl,
       });
       await sendResendEmail({

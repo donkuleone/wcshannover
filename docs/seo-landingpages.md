@@ -13,7 +13,7 @@ Dieses Dokument beschreibt das schlanke, datenbasierte Landingpage-Konzept für 
 
 ### `https://www.wcs-hannover.de/` (regional `≤ 175 km`)
 
-* **Städte-Landingpages:** Nur regionale Non-WSDC-Städte (`≤ 175 km`), mindestens **5** aktive Events, gedeckelt auf die **Top 6** (z. B. `/events/hamburg/`, `/events/bielefeld/`, `/events/bremen/`, `/events/hannover/`, `/events/muenster/`, `/events/braunschweig/` + englische Pendants unter `/en/events/<stadt>/`).
+* **Städte-Landingpages:** Nur regionale Non-WSDC-Städte (`≤ 175 km`), mindestens **5** aktive Events, gedeckelt auf die **Top 15** (z. B. `/events/hamburg/`, `/events/bielefeld/`, `/events/bremen/`, `/events/hannover/`, `/events/muenster/`, `/events/braunschweig/`, `/events/garbsen/`, `/events/guetersloh/`, `/events/hildesheim/`, `/events/neustadt/`, `/events/gehrden/` + englische Pendants unter `/en/events/<stadt>/`).
 * **WSDC-Länderseiten:** **Keine** auf `wcs-hannover.de`.
 
 ### `https://sugarpush.dance/` (überregional `> 175 km` & WSDC weltweit)

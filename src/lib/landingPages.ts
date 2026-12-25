@@ -2,7 +2,7 @@
  * Statische Stadt- und Länder-Landingpages (SEO, Split-Indexing-konform).
  *
  * Zuständigkeit:
- * - hannover: Regionale Non-WSDC-Städte (<= 175 km), min. 5 Events, Top 6 (/events/<city>/ & /en/events/<city>/).
+ * - hannover: Regionale Non-WSDC-Städte (<= 175 km), min. 5 Events, Top 15 (/events/<city>/ & /en/events/<city>/).
  *             Keine WSDC-Länderseiten.
  * - sugarpush: Überregionale Städte (> 175 km oder WSDC), min. 7 Events, Top 10 (/events/<city>/ EN & /de/events/<city>/ DE)
  *              sowie WSDC-Länderseiten, min. 4 WSDC-Events (/wsdc/<en-slug>/ EN & /de/wsdc/<de-slug>/ DE).
@@ -22,7 +22,7 @@ import { getEventDetailPath, hasEventDetailPage } from './seo.ts';
 import type { WcsEvent } from './types.ts';
 
 export const HANNOVER_CITY_MIN_EVENTS = 5;
-export const HANNOVER_CITY_MAX_PAGES = 6;
+export const HANNOVER_CITY_MAX_PAGES = 15;
 export const SUGARPUSH_CITY_MIN_EVENTS = 7;
 export const SUGARPUSH_CITY_MAX_PAGES = 10;
 export const SUGARPUSH_WSDC_COUNTRY_MIN_EVENTS = 4;

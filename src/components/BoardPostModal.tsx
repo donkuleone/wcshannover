@@ -236,7 +236,7 @@ export function BoardPostModal({
 
   useEffect(() => {
     setMatchesExpanded(false);
-  }, [eventId, boardType, direction, effectiveTicketKind, role, pairupPurposes]);
+  }, [eventId, boardType, direction, effectiveTicketKind, role, level, pairupPurposes]);
 
   const roleDisplayLabel = (r: BoardRole): string =>
     r === 'leader' ? 'Leader' : r === 'follower' ? 'Follower' : isDe ? 'Switch / Egal' : 'Switch / Any';
@@ -645,7 +645,17 @@ export function BoardPostModal({
               )}
               <div>
                 <label for="board-modal-role" class={LABEL_CLASS}>
-                  {isDe ? 'Rolle *' : 'Role *'}
+                  {direction === 'offer'
+                    ? isDe
+                      ? 'Biete Rolle *'
+                      : 'Offer role *'
+                    : direction === 'seek'
+                      ? isDe
+                        ? 'Suche Rolle *'
+                        : 'Seek role *'
+                      : isDe
+                        ? 'Rolle *'
+                        : 'Role *'}
                 </label>
                 <select
                   id="board-modal-role"

@@ -381,7 +381,15 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
             ? `Ticket (${data.direction === 'offer' ? (isDe ? 'Angebot' : 'Offer') : isDe ? 'Gesuch' : 'Request'})`
             : `${isDe ? 'Partner:in' : 'Partner'} (${data.direction === 'offer' ? (isDe ? 'Angebot' : 'Offer') : isDe ? 'Gesuch' : 'Request'})`
         }`,
-        `${isDe ? 'Rolle' : 'Role'}: ${roleLabel}`,
+        `${
+          data.direction === 'offer'
+            ? isDe
+              ? 'Biete Rolle'
+              : 'Offer role'
+            : isDe
+              ? 'Suche Rolle'
+              : 'Seek role'
+        }: ${roleLabel}`,
       ];
       if (data.boardType === 'ticket') {
         const ticketLabels = normalizeBoardTicketKinds(data.ticketKind).map((k) =>

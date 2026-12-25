@@ -829,7 +829,7 @@ export function renderBoardSectionHtml(params: {
           </select>
         </div>
         <div class="board-field" id="bf-role-wrap">
-          <label for="bf-role">${isEn ? 'Role *' : 'Rolle *'}</label>
+          <label for="bf-role" id="bf-role-label">${isEn ? 'Role *' : 'Rolle *'}</label>
           <select id="bf-role" name="role" required>
             <option value="" selected>${isEn ? 'Please select …' : 'Bitte wählen …'}</option>
             ${BOARD_ROLE_OPTIONS.map((r) => {
@@ -1355,8 +1355,14 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
       if (ppWrap) ppWrap.hidden = isTicket;
       var rwEl = document.getElementById('bf-role-wrap');
       var roleEl = document.getElementById('bf-role');
+      var roleLabel = document.getElementById('bf-role-label');
       if (rwEl) rwEl.hidden = false;
       if (roleEl) roleEl.required = ready;
+      if (roleLabel) {
+        roleLabel.textContent = isSeek
+          ? (isEn ? 'Seek role *' : 'Suche Rolle *')
+          : (isEn ? 'Offer role *' : 'Biete Rolle *');
+      }
     }
     var bfLiveMatchesEl = document.getElementById('bf-live-matches');
     var matchesExpanded = false;
@@ -1501,7 +1507,8 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
       if (!bfLiveMatchesEl) return;
       var tkEl = document.getElementById('bf-ticket-kind');
       var roleEl = compForm && compForm.role;
-      var key = [activeType, activeDirection, roleEl ? roleEl.value : '', activeType === 'ticket' ? (activeDirection === 'seek' ? activeTicketKinds.join(',') : (tkEl ? tkEl.value : '')) : activePurposes.join(',')].join('|');
+      var lvlEl = compForm && compForm.level;
+      var key = [activeType, activeDirection, roleEl ? roleEl.value : '', activeType === 'ticket' ? (activeDirection === 'seek' ? activeTicketKinds.join(',') : (tkEl ? tkEl.value : '')) : (activePurposes.join(',') + '#' + (lvlEl ? lvlEl.value : ''))].join('|');
       if (key !== lastLiveMatchKey) {
         matchesExpanded = false;
         lastLiveMatchKey = key;
@@ -2123,7 +2130,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
             '<option value="single"' + (post.ticketKind === 'single' ? ' selected' : '') + '>' + (isEn ? 'Single / Full Pass' : 'Einzelticket / Full Pass') + '</option>' +
             '<option value="party"' + (post.ticketKind === 'party' ? ' selected' : '') + '>Party Pass</option>' +
             '</select></div>' +
-            '<div class="board-field" id="bme-role-wrap"><label for="bme-role">' + (isEn ? 'Role' : 'Rolle') + '</label>' +
+            '<div class="board-field" id="bme-role-wrap"><label for="bme-role" id="bme-role-label">' + (initIsSeek ? (isEn ? 'Seek role' : 'Suche Rolle') : (isEn ? 'Offer role' : 'Biete Rolle')) + '</label>' +
             '<select id="bme-role" name="role">' +
             '<option value="leader"' + (post.role === 'leader' ? ' selected' : '') + '>Leader</option>' +
             '<option value="follower"' + (post.role === 'follower' ? ' selected' : '') + '>Follower</option>' +
@@ -2266,6 +2273,12 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
             if (ppWrap) ppWrap.hidden = nowTicket;
             var rw = document.getElementById('bme-role-wrap');
             if (rw) rw.hidden = false;
+            var rLabel = document.getElementById('bme-role-label');
+            if (rLabel) {
+              rLabel.textContent = nowSeek
+                ? (isEn ? 'Seek role' : 'Suche Rolle')
+                : (isEn ? 'Offer role' : 'Biete Rolle');
+            }
             updateEditPreview();
           };
           if (typeSel) typeSel.addEventListener('change', syncEditFields);

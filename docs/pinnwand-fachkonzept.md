@@ -369,9 +369,10 @@ Alle Matching-Stufen nutzen dieselbe reine Hilfsfunktion in `src/lib/board.ts` (
 - **Zweisprachig (DE/EN):** Nutzt die bestehende Satzvorschau und das Marken-Icon `SPARKLE_ICON_SVG` (`src/lib/brandIcons.ts`).
 
 #### Stufe 1b – Passende Treffer in der Freischaltungsmail (`functions/api/board-action.ts` & `buildBoardManageEmail`) *(✅ umgesetzt am 25.12.2026)*
+- Enthält oben den **vollständigen freigeschalteten Eintrag** (Satzvorschau `formatBoardPostSummary` + strukturierte Detailfelder über `buildBoardPostEmailDetails`, *Single Source of Truth* zusammen mit der Double-Opt-In-Mail).
 - Beim erstmaligen Übergang **`pending → active`** (`action === 'confirm'`) sucht das Backend andere aktive Einträge desselben Events (`id != ? AND LOWER(email) != LOWER(?)`) über `findMatchingBoardPosts` (max. 3 Treffer, ohne Preis-Filter, inkl. WSDC-Strictly-Regel).
-- Gibt es mind. 1 Treffer, erscheinen die strukturierten Satzvorschauen (`formatBoardPostSummary`) **inkl. zweier Direktlinks pro Match** (*„Zum Eintrag“* → `#board-post=<id>` zum Springen & Hervorheben, *„Nachricht schreiben“* → `#board-reply=<id>` öffnet direkt das Nachrichten-Modal) plus Button zur Event-Pinnwand (`#board`) direkt in der bestehenden Bestätigungsmail (**DE/EN, Plain-Text + HTML**).
-- Bei `0` Treffern bleibt die Mail **100 % unverändert**. Keine Zusatz-Mail, keine D1-Migration, fehlertolerantes `try/catch`.
+- Gibt es mind. 1 Treffer, erscheinen die strukturierten Satzvorschauen (`formatBoardPostSummary`) **mit Match-Kriterien-Badges** (z. B. gemeinsame Zwecke `1/2 Zwecke`, `Newcomer → Novice`, exaktes Level bzw. gemeinsame Ticket-Arten – damit sofort klar ist, *warum* gematcht wurde) und **zweier Direktlinks pro Match** (*„Zum Eintrag“* → `#board-post=<id>` zum Springen & Hervorheben, *„Nachricht schreiben“* → `#board-reply=<id>` öffnet direkt das Nachrichten-Modal) plus Button zur Event-Pinnwand (`#board`) direkt in der bestehenden Bestätigungsmail (**DE/EN, Plain-Text + HTML**).
+- Bei `0` Treffern entfällt der Match-Block vollständig. Keine Zusatz-Mail, keine D1-Migration, fehlertolerantes `try/catch`.
 
 #### Stufe 2 – Separate Match-Alert-Mail an bestehende Einträge *(zurückgestellt am 25.12.2026)*
 - Vorerst **nicht nötig**, da Stufe 1 + Stufe 1b bereits den Großteil abfangen. Falls später doch gewünscht, gelten die bereits abgestimmten Leitplanken: Trigger erst nach DOI (`pending → active`), kein Preis-Filter, 1-Klick-Opt-out/Erledigt, keine fremden E-Mail-Adressen, und Schutz vor „Ansturm“-Effekt (z. B. Sofort-Cap 3–5).

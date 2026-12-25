@@ -1120,11 +1120,14 @@ describe('board helpers', () => {
       displayName: 'Alex',
       eventTitle: 'German Open WCS',
       badgeLabel: 'Partner:in',
+      summary: 'Alex sucht eine:n Newcomer Leader für Strictly & Hangout.',
+      details: ['Anzeigename: Alex', 'Suche Rolle: Leader', 'WSDC-Level: Newcomer', 'Zweck: Strictly, Hangout'],
       manageUrl: 'https://sugarpush.dance/events/german-open/#board-manage=tok',
       boardUrl: 'https://sugarpush.dance/events/german-open/#board',
       matches: [
         {
           summary: 'Smooth Whip bietet sich als Leader für Anmeldung an.',
+          badges: ['Hangout', '1/2 Zwecke'],
           viewUrl: 'https://sugarpush.dance/events/german-open/#board-post=bp_1',
           replyUrl: 'https://sugarpush.dance/events/german-open/#board-reply=bp_1',
         },
@@ -1133,11 +1136,18 @@ describe('board helpers', () => {
         { summary: 'Should be capped out.' },
       ],
     });
+    expect(withMatchesDe.text).toContain('Alex sucht eine:n Newcomer Leader für Strictly & Hangout.');
+    expect(withMatchesDe.text).toContain('Details deines Eintrags:');
+    expect(withMatchesDe.text).toContain('• WSDC-Level: Newcomer');
+    expect(withMatchesDe.text).toContain('Match-Kriterien: Hangout · 1/2 Zwecke');
     expect(withMatchesDe.text).toContain('3 bestehende Einträge');
     expect(withMatchesDe.text).toContain('Smooth Whip');
     expect(withMatchesDe.text).toContain('Zum Eintrag: https://sugarpush.dance/events/german-open/#board-post=bp_1');
     expect(withMatchesDe.text).toContain('Nachricht schreiben: https://sugarpush.dance/events/german-open/#board-reply=bp_1');
     expect(withMatchesDe.text).not.toContain('Should be capped out');
+    expect(withMatchesDe.html).toContain('Alex sucht eine:n Newcomer Leader für Strictly &amp; Hangout.');
+    expect(withMatchesDe.html).toContain('Hangout');
+    expect(withMatchesDe.html).toContain('1/2 Zwecke');
     expect(withMatchesDe.html).toContain('#board-post=bp_1');
     expect(withMatchesDe.html).toContain('#board-reply=bp_1');
     expect(withMatchesDe.html).toContain('Alle Einträge auf der Pinnwand ansehen');
@@ -1148,19 +1158,26 @@ describe('board helpers', () => {
       displayName: 'Alex',
       eventTitle: 'German Open WCS',
       badgeLabel: 'Partner',
+      summary: 'Alex is looking for a Leader for Strictly.',
+      details: ['Alias: Alex', 'Seek role: Leader', 'WSDC level: Novice'],
       manageUrl: 'https://sugarpush.dance/events/german-open/#board-manage=tok',
       boardUrl: 'https://sugarpush.dance/events/german-open/#board',
       matches: [
         {
           summary: 'Smooth Whip offers to join as a Leader.',
+          badges: ['Strictly', 'Newcomer → Novice'],
           viewUrl: 'https://sugarpush.dance/events/german-open/#board-post=bp_2',
           replyUrl: 'https://sugarpush.dance/events/german-open/#board-reply=bp_2',
         },
       ],
     });
+    expect(oneMatchEn.text).toContain('Alex is looking for a Leader for Strictly.');
+    expect(oneMatchEn.text).toContain('Post details:');
+    expect(oneMatchEn.text).toContain('Matched on: Strictly · Newcomer → Novice');
     expect(oneMatchEn.text).toContain('Good news: 1 existing post on the board already matches yours:');
     expect(oneMatchEn.text).toContain('View post: https://sugarpush.dance/events/german-open/#board-post=bp_2');
     expect(oneMatchEn.text).toContain('Send message: https://sugarpush.dance/events/german-open/#board-reply=bp_2');
+    expect(oneMatchEn.html).toContain('Newcomer → Novice');
     expect(oneMatchEn.html).toContain('View post');
     expect(oneMatchEn.html).toContain('Send message');
     expect(oneMatchEn.html).toContain('View all posts on the board');

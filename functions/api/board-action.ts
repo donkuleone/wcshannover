@@ -18,8 +18,10 @@ import {
   buildBoardManageEmail,
   buildBoardManageLinks,
   buildBoardMessageEmail,
+  buildBoardPostEmailDetails,
   deriveBoardManageToken,
   findMatchingBoardPosts,
+  formatBoardPairupPurposeLabel,
   formatBoardPostSummary,
   generateBoardToken,
   getBoardPostBadgeLabel,
@@ -171,8 +173,37 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         const normalizedPath = eventSlugPath.startsWith('/') ? eventSlugPath : `/${eventSlugPath}`;
         const baseEventUrl = `${SUGAR_PUSH_BASE_URL}${normalizedPath.replace(/\/?$/, '/')}`;
         const boardUrl = `${baseEventUrl}#board`;
+        const isDe = locale === 'de';
+        const ownPurposes = row.board_type === 'pairup' ? normalizeBoardPairupPurposes(row.pairup_purposes) : [];
+        const ownSummary = formatBoardPostSummary(
+          {
+            displayName: row.display_name,
+            boardType: row.board_type,
+            direction: row.direction,
+            ticketKind: row.ticket_kind,
+            role: row.role,
+            level: row.level || '',
+            pairupPurposes: ownPurposes,
+            price: row.price || '',
+            summaryVariant: row.summary_variant ?? null,
+          },
+          locale,
+        );
+        const ownDetails = buildBoardPostEmailDetails(
+          {
+            displayName: row.display_name,
+            boardType: row.board_type,
+            direction: row.direction,
+            ticketKind: row.ticket_kind,
+            role: row.role,
+            level: row.level || '',
+            pairupPurposes: ownPurposes,
+            price: row.price || '',
+          },
+          locale,
+        );
 
-        let emailMatches: Array<{ summary: string; viewUrl: string; replyUrl: string }> = [];
+        let emailMatches: Array<{ summary: string; badges: string[]; viewUrl: string; replyUrl: string }> = [];
         try {
           const { results: candidateRows } = await db
             .prepare(
@@ -206,17 +237,52 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
               ticketKind: row.ticket_kind,
               role: row.role,
               level: row.level || '',
-              pairupPurposes: row.board_type === 'pairup' ? normalizeBoardPairupPurposes(row.pairup_purposes) : [],
+              pairupPurposes: ownPurposes,
               excludePostId: row.id,
             },
             candidates,
             BOARD_LIVE_MATCH_MAX_RESULTS,
           );
-          emailMatches = found.map((m) => ({
-            summary: formatBoardPostSummary(m.post, locale),
-            viewUrl: `${baseEventUrl}#board-post=${encodeURIComponent(m.post.id)}`,
-            replyUrl: `${baseEventUrl}#board-reply=${encodeURIComponent(m.post.id)}`,
-          }));
+          emailMatches = found.map((m) => {
+            const badges: string[] = [];
+            if (m.post.boardType === 'pairup') {
+              if (m.sharedPurposes && m.sharedPurposes.length > 0) {
+                m.sharedPurposes.forEach((p) => {
+                  badges.push(formatBoardPairupPurposeLabel(p, locale));
+                });
+              }
+              if (m.draftCount > 1) {
+                badges.push(isDe ? `${m.overlapCount}/${m.draftCount} Zwecke` : `${m.overlapCount}/${m.draftCount} purposes`);
+              }
+              if (m.levelMatch === 'newcomer_in_novice') {
+                badges.push('Newcomer → Novice');
+              } else if (m.levelMatch === 'exact' && m.post.level) {
+                badges.push(m.post.level);
+              }
+            } else if (m.sharedTicketKinds && m.sharedTicketKinds.length > 0) {
+              m.sharedTicketKinds.forEach((k) => {
+                badges.push(
+                  k === 'couple_part'
+                    ? isDe
+                      ? 'Couple-Ticket (1 Teil)'
+                      : 'Couple pass (1 spot)'
+                    : k === 'couple_both'
+                      ? isDe
+                        ? 'Couple-Ticket (beide)'
+                        : 'Couple pass (both)'
+                      : k === 'single'
+                        ? 'Full Pass'
+                        : 'Party Pass',
+                );
+              });
+            }
+            return {
+              summary: formatBoardPostSummary(m.post, locale),
+              badges,
+              viewUrl: `${baseEventUrl}#board-post=${encodeURIComponent(m.post.id)}`,
+              replyUrl: `${baseEventUrl}#board-reply=${encodeURIComponent(m.post.id)}`,
+            };
+          });
         } catch {
           emailMatches = [];
         }
@@ -226,6 +292,8 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
           displayName: row.display_name,
           eventTitle,
           badgeLabel,
+          summary: ownSummary,
+          details: ownDetails,
           manageUrl,
           manageLinks,
           matches: emailMatches,

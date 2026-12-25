@@ -1528,8 +1528,87 @@ export function buildBoardConfirmEmail(params: {
   };
 }
 
+export function buildBoardPostEmailDetails(
+  post: {
+    displayName: string;
+    boardType: BoardType;
+    direction: BoardDirection;
+    ticketKind: BoardTicketKind;
+    role: BoardRole;
+    level?: string;
+    pairupPurposes?: readonly BoardPairupPurpose[];
+    price?: string;
+  },
+  locale: BoardLocale,
+): string[] {
+  const isDe = locale === 'de';
+  const roleLabel =
+    post.role === 'leader'
+      ? 'Leader'
+      : post.role === 'follower'
+        ? 'Follower'
+        : isDe
+          ? 'Switch / Egal'
+          : 'Switch / Any';
+  const details: string[] = [
+    `${isDe ? 'Anzeigename' : 'Alias'}: ${post.displayName}`,
+    `${isDe ? 'Kategorie' : 'Category'}: ${
+      post.boardType === 'ticket'
+        ? `Ticket (${post.direction === 'offer' ? (isDe ? 'Angebot' : 'Offer') : isDe ? 'Gesuch' : 'Request'})`
+        : `${isDe ? 'Partner:in' : 'Partner'} (${post.direction === 'offer' ? (isDe ? 'Angebot' : 'Offer') : isDe ? 'Gesuch' : 'Request'})`
+    }`,
+    `${
+      post.direction === 'offer'
+        ? isDe
+          ? 'Biete Rolle'
+          : 'Offer role'
+        : isDe
+          ? 'Suche Rolle'
+          : 'Seek role'
+    }: ${roleLabel}`,
+  ];
+  if (post.boardType === 'ticket') {
+    const ticketLabels = normalizeBoardTicketKinds(post.ticketKind).map((k) =>
+      k === 'couple_part'
+        ? isDe
+          ? 'Couple-Ticket (1 Teil frei)'
+          : 'Couple pass (1 spot free)'
+        : k === 'couple_both'
+          ? isDe
+            ? 'Couple-Ticket (beide Plätze)'
+            : 'Couple pass (both spots)'
+          : k === 'single'
+            ? isDe
+              ? 'Einzelticket / Full Pass'
+              : 'Single / Full Pass'
+            : 'Party Pass',
+    );
+    if (ticketLabels.length > 0) {
+      details.push(`${isDe ? 'Ticket-Art' : 'Ticket type'}: ${ticketLabels.join(', ')}`);
+    }
+    if (post.price) {
+      details.push(
+        `${post.direction === 'seek' ? (isDe ? 'Max. Budget' : 'Max budget') : isDe ? 'Preis' : 'Price'}: ${post.price}`,
+      );
+    }
+  } else {
+    details.push(
+      `${isDe ? 'WSDC-Level' : 'WSDC level'}: ${post.level || (isDe ? 'Keine Angabe' : 'Not specified')}`,
+    );
+    const purposes = normalizeBoardPairupPurposes(post.pairupPurposes);
+    if (purposes.length > 0) {
+      details.push(
+        `${isDe ? 'Zweck' : 'Purpose'}: ${purposes.map((p) => formatBoardPairupPurposeLabel(p, locale)).join(', ')}`,
+      );
+    }
+  }
+  return details;
+}
+
 export interface BoardManageEmailMatch {
   summary: string;
+  /** Kompakte Badges, die erklären, warum der Eintrag gematcht hat (z. B. Zweck / Ticket-Art / Level-Hinweis). */
+  badges?: readonly string[];
   /** Direktlink, um nur zum Eintrag zu springen (`#board-post=<id>`). */
   viewUrl?: string;
   /** Direktlink, um direkt das Nachrichtenfenster zu öffnen (`#board-reply=<id>`). */
@@ -1544,6 +1623,15 @@ function renderManageEmailMatchHtml(
   const replyLabel = locale === 'de' ? 'Nachricht schreiben' : 'Send message';
   const rows = items
     .map((m) => {
+      const badgeHtml =
+        m.badges && m.badges.length > 0
+          ? `<div style="margin-bottom:4px;">${m.badges
+              .map(
+                (b) =>
+                  `<span style="display:inline-block;padding:2px 8px;border-radius:999px;background:#eef2ff;color:#3730a3;font-size:11px;font-weight:600;margin-right:6px;margin-bottom:3px;">${escapeHtml(b)}</span>`,
+              )
+              .join('')}</div>`
+          : '';
       const links: string[] = [];
       if (m.viewUrl) {
         links.push(
@@ -1555,8 +1643,8 @@ function renderManageEmailMatchHtml(
           `<a href="${safeMailHref(m.replyUrl)}" style="color:#4f46e5;text-decoration:underline;font-weight:600;">${escapeHtml(replyLabel)}</a>`,
         );
       }
-      return `<li style="margin:0 0 10px 0;line-height:1.45;">${escapeHtml(m.summary)}${
-        links.length > 0 ? `<div style="margin-top:3px;font-size:13px;">${links.join('')}</div>` : ''
+      return `<li style="margin:0 0 12px 0;line-height:1.45;">${badgeHtml}${escapeHtml(m.summary)}${
+        links.length > 0 ? `<div style="margin-top:4px;font-size:13px;">${links.join('')}</div>` : ''
       }</li>`;
     })
     .join('');
@@ -1568,22 +1656,27 @@ export function buildBoardManageEmail(params: {
   displayName: string;
   eventTitle: string;
   badgeLabel: string;
+  summary?: string;
+  details?: readonly string[];
   manageUrl: string;
   manageLinks?: BoardManageLinks;
   matches?: readonly BoardManageEmailMatch[];
   boardUrl?: string;
 }): { subject: string; text: string; html: string } {
   const { locale, displayName, eventTitle, badgeLabel, manageUrl, manageLinks, boardUrl } = params;
+  const previewText = (params.summary || '').trim();
+  const detailItems = (params.details || []).map((d) => String(d || '').trim()).filter(Boolean);
   const matchItems: BoardManageEmailMatch[] = (params.matches || [])
     .map((m) => ({
       summary: String(m?.summary || '').trim(),
+      badges: (m?.badges || []).map((b) => String(b || '').trim()).filter(Boolean),
       viewUrl: m?.viewUrl ? String(m.viewUrl).trim() : undefined,
       replyUrl: m?.replyUrl ? String(m.replyUrl).trim() : undefined,
     }))
     .filter((m) => Boolean(m.summary))
     .slice(0, BOARD_LIVE_MATCH_MAX_RESULTS);
   const hasMatches = matchItems.length > 0;
-  const hasDirectMatchLinks = matchItems.some((m) => Boolean(m.viewUrl || m.replyUrl));
+  const hasRichMatchLayout = matchItems.some((m) => Boolean(m.viewUrl || m.replyUrl || (m.badges && m.badges.length > 0)));
   if (locale === 'de') {
     const actions = manageLinks
       ? [
@@ -1598,6 +1691,7 @@ export function buildBoardManageEmail(params: {
         : `Gute Nachricht: Zu deinem Eintrag passen schon ${matchItems.length} bestehende Einträge auf der Pinnwand:`;
     const matchTextDe = matchItems.flatMap((m) => [
       `• ${m.summary}`,
+      ...(m.badges && m.badges.length > 0 ? [`  Match-Kriterien: ${m.badges.join(' · ')}`] : []),
       ...(m.viewUrl ? [`  Zum Eintrag: ${m.viewUrl}`] : []),
       ...(m.replyUrl ? [`  Nachricht schreiben: ${m.replyUrl}`] : []),
     ]);
@@ -1607,6 +1701,8 @@ export function buildBoardManageEmail(params: {
         `Hi ${displayName},`,
         '',
         `dein Eintrag (${badgeLabel}) für „${eventTitle}“ ist jetzt auf sugarpush.dance sichtbar.`,
+        ...(previewText ? ['', previewText] : []),
+        ...(detailItems.length > 0 ? ['', 'Details deines Eintrags:', ...detailItems.map((item) => `• ${item}`)] : []),
         ...(hasMatches
           ? [
               '',
@@ -1641,10 +1737,12 @@ export function buildBoardManageEmail(params: {
           renderMailParagraph(
             `dein Eintrag (${badgeLabel}) für „${eventTitle}“ ist jetzt auf sugarpush.dance sichtbar.`,
           ),
+          ...(previewText ? [renderMailNoteBox(badgeLabel, previewText)] : []),
+          ...(detailItems.length > 0 ? [renderMailBulletList(detailItems)] : []),
           ...(hasMatches
             ? [
                 renderMailParagraph(matchIntroDe),
-                hasDirectMatchLinks
+                hasRichMatchLayout
                   ? renderManageEmailMatchHtml(matchItems, 'de')
                   : renderMailBulletList(matchItems.map((m) => m.summary)),
                 ...(boardUrl
@@ -1685,6 +1783,7 @@ export function buildBoardManageEmail(params: {
       : `Good news: ${matchItems.length} existing posts on the board already match yours:`;
   const matchTextEn = matchItems.flatMap((m) => [
     `• ${m.summary}`,
+    ...(m.badges && m.badges.length > 0 ? [`  Matched on: ${m.badges.join(' · ')}`] : []),
     ...(m.viewUrl ? [`  View post: ${m.viewUrl}`] : []),
     ...(m.replyUrl ? [`  Send message: ${m.replyUrl}`] : []),
   ]);
@@ -1694,6 +1793,8 @@ export function buildBoardManageEmail(params: {
       `Hi ${displayName},`,
       '',
       `your post (${badgeLabel}) for "${eventTitle}" is now live on sugarpush.dance.`,
+      ...(previewText ? ['', previewText] : []),
+      ...(detailItems.length > 0 ? ['', 'Post details:', ...detailItems.map((item) => `• ${item}`)] : []),
       ...(hasMatches
         ? [
             '',
@@ -1728,10 +1829,12 @@ export function buildBoardManageEmail(params: {
         renderMailParagraph(
           `your post (${badgeLabel}) for "${eventTitle}" is now live on sugarpush.dance.`,
         ),
+        ...(previewText ? [renderMailNoteBox(badgeLabel, previewText)] : []),
+        ...(detailItems.length > 0 ? [renderMailBulletList(detailItems)] : []),
         ...(hasMatches
           ? [
               renderMailParagraph(matchIntroEn),
-              hasDirectMatchLinks
+              hasRichMatchLayout
                 ? renderManageEmailMatchHtml(matchItems, 'en')
                 : renderMailBulletList(matchItems.map((m) => m.summary)),
               ...(boardUrl
@@ -2211,6 +2314,10 @@ export interface BoardMatchResult {
   overlapCount: number;
   /** Anzahl der im Entwurf gewählten Zwecke bzw. Ticket-Arten. */
   draftCount: number;
+  /** Gemeinsame Zwecke bei `pairup` (für Match-Badges in UI & E-Mail). */
+  sharedPurposes?: BoardPairupPurpose[];
+  /** Gemeinsame Ticket-Arten bei `ticket` (für Match-Badges in UI & E-Mail). */
+  sharedTicketKinds?: BoardSingleTicketKind[];
   /** Abstand der WSDC-Level (0 = identisch, null = mind. einmal nicht angegeben). */
   levelDistance: number | null;
   /** WSDC-Level-Bewertung für `pairup` (`null` bei `ticket`). */
@@ -2302,15 +2409,18 @@ export function findMatchingBoardPosts(
     let draftCount = 0;
     let levelDistance: number | null = null;
     let levelMatch: BoardLevelMatchKind | null = null;
+    let sharedPurposes: BoardPairupPurpose[] | undefined;
+    let sharedTicketKinds: BoardSingleTicketKind[] | undefined;
 
     if (isTicket) {
       const postKinds = normalizeBoardTicketKinds(post.ticketKind || '');
+      sharedTicketKinds = draftKinds.filter((k) => postKinds.includes(k));
       draftCount = draftKinds.length;
-      overlapCount = draftKinds.filter((k) => postKinds.includes(k)).length;
+      overlapCount = sharedTicketKinds.length;
       if (overlapCount === 0) continue;
     } else {
       const postPurposes = normalizeBoardPairupPurposes(post.pairupPurposes);
-      const sharedPurposes = draftPurposes.filter((p) => postPurposes.includes(p));
+      sharedPurposes = draftPurposes.filter((p) => postPurposes.includes(p));
       draftCount = draftPurposes.length;
       overlapCount = sharedPurposes.length;
       if (overlapCount === 0) continue;
@@ -2327,7 +2437,7 @@ export function findMatchingBoardPosts(
       }
     }
 
-    results.push({ post, overlapCount, draftCount, levelDistance, levelMatch });
+    results.push({ post, overlapCount, draftCount, sharedPurposes, sharedTicketKinds, levelDistance, levelMatch });
   }
 
   results.sort((a, b) => {

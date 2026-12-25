@@ -3,7 +3,7 @@
 Lebendes Dokument für die fachlichen Hintergründe, Benutzerperspektiven und Produktentscheidungen rund um die einheitliche Pinnwand (**„Warteliste & Tickets“ / „Waitlist & Tickets“**) auf `sugarpush.dance`.
 
 > Stand: **24.12.2026** (Commit-Serie bis `5dd2708`).  
-> Ergänzend: [`docs/fun-facts.md`](./fun-facts.md) · [`docs/backlog.md`](./backlog.md) · [`docs/cloudflare-d1.md`](./cloudflare-d1.md)
+> Ergänzend: [`docs/pinnwand-testplan.md`](./pinnwand-testplan.md) · [`docs/fun-facts.md`](./fun-facts.md) · [`docs/backlog.md`](./backlog.md) · [`docs/cloudflare-d1.md`](./cloudflare-d1.md)
 
 ---
 

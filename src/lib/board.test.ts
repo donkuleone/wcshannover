@@ -310,6 +310,34 @@ describe('board helpers', () => {
     expect(mail.html).toContain('&lt;img src=x onerror=alert(1)&gt;<br>Hallo!');
   });
 
+  it('adds DE/EN done-nudge to message emails only from the 3rd inquiry onwards', () => {
+    const base = {
+      posterName: 'Alex',
+      eventTitle: 'Test Fest',
+      badgeLabel: 'Ticket',
+      senderName: 'Sam',
+      senderEmail: 'sam@example.org',
+      message: 'Is it still available?',
+      isTicket: true,
+    };
+
+    const deLow = buildBoardMessageEmail({ ...base, locale: 'de', messageCount: 2 });
+    expect(deLow.text).not.toContain('Du hast schon 2 Anfragen');
+    expect(deLow.html).not.toContain('Du hast schon 2 Anfragen');
+
+    const deHigh = buildBoardMessageEmail({ ...base, locale: 'de', messageCount: 3 });
+    expect(deHigh.text).toContain('Du hast schon 3 Anfragen zu diesem Eintrag erhalten.');
+    expect(deHigh.html).toContain('Du hast schon 3 Anfragen zu diesem Eintrag erhalten.');
+
+    const enLow = buildBoardMessageEmail({ ...base, locale: 'en', messageCount: 2 });
+    expect(enLow.text).not.toContain("You've already received");
+    expect(enLow.html).not.toContain("already received");
+
+    const enHigh = buildBoardMessageEmail({ ...base, locale: 'en', messageCount: 4 });
+    expect(enHigh.text).toContain("You've already received 4 inquiries for this post.");
+    expect(enHigh.html).toContain('4 inquiries for this post.');
+  });
+
   it('derives deterministic HMAC manage tokens', async () => {
     const t1 = await deriveBoardManageToken('bp_0123456789abcdef', 'test-secret');
     const t2 = await deriveBoardManageToken('bp_0123456789abcdef', 'test-secret');

@@ -71,6 +71,7 @@ interface PostRow {
   locale: 'de' | 'en';
   status: string;
   report_count: number;
+  message_count?: number;
   manage_token_hash?: string | null;
   level?: string;
   pairup_purposes?: string;
@@ -344,7 +345,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
       const tokenHash = await hashBoardToken(token);
       const existing = await db
         .prepare(
-          `SELECT id, event_id, board_type, direction, report_count, substr(created_at, 1, 7) AS month
+          `SELECT id, event_id, board_type, direction, report_count, message_count, substr(created_at, 1, 7) AS month
            FROM board_posts WHERE manage_token_hash = ? LIMIT 1;`,
         )
         .bind(tokenHash)
@@ -354,6 +355,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
           board_type: string;
           direction: string;
           report_count: number;
+          message_count?: number;
           month: string;
         }>();
 
@@ -365,6 +367,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         ? String(existing.month)
         : new Date().toISOString().slice(0, 7);
       const reportCount = Number(existing.report_count || 0);
+      const messageCount = Number(existing.message_count || 0);
       const isDone = action === 'done';
       const outcome = isDone ? 'done' : 'deleted';
       const doneInc = isDone ? 1 : 0;
@@ -374,26 +377,28 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
 
       const monthlyStmt = db
         .prepare(
-          `INSERT INTO board_stats_monthly (month, board_type, direction, outcome, post_count, report_count)
-           VALUES (?, ?, ?, ?, 1, ?)
+          `INSERT INTO board_stats_monthly (month, board_type, direction, outcome, post_count, report_count, message_count)
+           VALUES (?, ?, ?, ?, 1, ?, ?)
            ON CONFLICT(month, board_type, direction, outcome)
            DO UPDATE SET
              post_count = post_count + 1,
-             report_count = report_count + excluded.report_count;`,
+             report_count = report_count + excluded.report_count,
+             message_count = message_count + excluded.message_count;`,
         )
-        .bind(month, existing.board_type, existing.direction, outcome, reportCount);
+        .bind(month, existing.board_type, existing.direction, outcome, reportCount, messageCount);
 
       const eventStmt = db
         .prepare(
-          `INSERT INTO board_stats_event (event_id, board_type, direction, post_count, done_count, report_count)
-           VALUES (?, ?, ?, 1, ?, ?)
+          `INSERT INTO board_stats_event (event_id, board_type, direction, post_count, done_count, report_count, message_count)
+           VALUES (?, ?, ?, 1, ?, ?, ?)
            ON CONFLICT(event_id, board_type, direction)
            DO UPDATE SET
              post_count = post_count + 1,
              done_count = done_count + excluded.done_count,
-             report_count = report_count + excluded.report_count;`,
+             report_count = report_count + excluded.report_count,
+             message_count = message_count + excluded.message_count;`,
         )
-        .bind(existing.event_id, existing.board_type, existing.direction, doneInc, reportCount);
+        .bind(existing.event_id, existing.board_type, existing.direction, doneInc, reportCount, messageCount);
 
       const deleteStmt = db
         .prepare('DELETE FROM board_posts WHERE id = ? AND manage_token_hash = ?;')
@@ -472,7 +477,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
       const msg = parsed.data;
       const row = await db
         .prepare(
-          `SELECT id, event_id, board_type, direction, ticket_kind, role, display_name, email, locale, status, report_count, manage_token_hash
+          `SELECT id, event_id, board_type, direction, ticket_kind, role, display_name, email, locale, status, report_count, message_count, manage_token_hash
            FROM board_posts WHERE id = ? AND status = 'active' LIMIT 1;`,
         )
         .bind(msg.postId)
@@ -520,6 +525,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         }
       }
 
+      const nextMessageCount = Number(row.message_count || 0) + 1;
       const mail = buildBoardMessageEmail({
         locale: posterLocale,
         posterName: row.display_name,
@@ -530,6 +536,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         message: msg.message,
         isTicket: row.board_type === 'ticket',
         manageLinks,
+        messageCount: nextMessageCount,
       });
 
       const sent = await sendResendEmail({
@@ -545,6 +552,17 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
       if (!sent) {
         return jsonResponse({ ok: false, error: 'Message could not be sent right now.' }, 502, corsHeaders, 'no-store');
       }
+
+      await db
+        .prepare(
+          `UPDATE board_posts
+           SET message_count = message_count + 1,
+               last_message_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now'),
+               updated_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now')
+           WHERE id = ?;`,
+        )
+        .bind(row.id)
+        .run();
 
       return jsonResponse({ ok: true, sent: true }, 200, corsHeaders, 'no-store');
     }

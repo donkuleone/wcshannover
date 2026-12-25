@@ -295,6 +295,8 @@ export const ENSURE_BOARD_POSTS_TABLE_SQL = `CREATE TABLE IF NOT EXISTS board_po
   report_count INTEGER NOT NULL DEFAULT 0,
   last_report_reason TEXT NOT NULL DEFAULT '',
   last_reported_at TEXT,
+  message_count INTEGER NOT NULL DEFAULT 0,
+  last_message_at TEXT,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
   confirmed_at TEXT,
@@ -326,6 +328,7 @@ export const ENSURE_BOARD_STATS_MONTHLY_TABLE_SQL = `CREATE TABLE IF NOT EXISTS 
   outcome TEXT NOT NULL,
   post_count INTEGER NOT NULL DEFAULT 0,
   report_count INTEGER NOT NULL DEFAULT 0,
+  message_count INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (month, board_type, direction, outcome)
 );`;
 
@@ -336,6 +339,7 @@ export const ENSURE_BOARD_STATS_EVENT_TABLE_SQL = `CREATE TABLE IF NOT EXISTS bo
   post_count INTEGER NOT NULL DEFAULT 0,
   done_count INTEGER NOT NULL DEFAULT 0,
   report_count INTEGER NOT NULL DEFAULT 0,
+  message_count INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (event_id, board_type, direction)
 );`;
 
@@ -1628,6 +1632,9 @@ export function buildBoardManageEmail(params: {
   };
 }
 
+/** Ab dieser Anzahl erfolgreich zugestellter Anfragen erhält die Ersteller:in einen dezenten Erledigt-Hinweis in der Weiterleitungs-Mail. */
+export const BOARD_MESSAGE_NUDGE_THRESHOLD = 3;
+
 export function buildBoardMessageEmail(params: {
   locale: BoardLocale;
   posterName: string;
@@ -1638,6 +1645,7 @@ export function buildBoardMessageEmail(params: {
   message: string;
   isTicket: boolean;
   manageLinks?: BoardManageLinks;
+  messageCount?: number;
 }): { subject: string; text: string; html: string } {
   const {
     locale,
@@ -1649,8 +1657,16 @@ export function buildBoardMessageEmail(params: {
     message,
     isTicket,
     manageLinks,
+    messageCount,
   } = params;
+  const nudgeCount =
+    typeof messageCount === 'number' && Number.isFinite(messageCount) && messageCount >= BOARD_MESSAGE_NUDGE_THRESHOLD
+      ? Math.floor(messageCount)
+      : 0;
   if (locale === 'de') {
+    const nudgeText = nudgeCount
+      ? `Du hast schon ${nudgeCount} Anfragen zu diesem Eintrag erhalten. Falls es geklappt hat oder du genug Antworten hast, markiere ihn gern mit einem Klick als erledigt – dann bekommst du keine weiteren Nachrichten mehr.`
+      : '';
     return {
       subject: `Neue Nachricht zu deinem Pinnwand-Eintrag – ${eventTitle}`,
       text: [
@@ -1662,6 +1678,7 @@ export function buildBoardMessageEmail(params: {
         '',
         `Du kannst direkt auf diese Mail antworten (${senderEmail}).`,
         '',
+        ...(nudgeText ? [nudgeText, ''] : []),
         ...(manageLinks
           ? [
               'Deinen Eintrag direkt verwalten:',
@@ -1692,6 +1709,7 @@ export function buildBoardMessageEmail(params: {
           ),
           renderMailNoteBox(`${senderName} (${senderEmail})`, message),
           renderMailParagraph(`Du kannst direkt auf diese Mail antworten (${senderEmail}).`),
+          ...(nudgeText ? [renderMailParagraph(nudgeText)] : []),
           ...(manageLinks
             ? [
                 renderMailButtonGroup(
@@ -1723,6 +1741,9 @@ export function buildBoardMessageEmail(params: {
       }),
     };
   }
+  const nudgeText = nudgeCount
+    ? `You've already received ${nudgeCount} inquiries for this post. If it worked out or you have enough replies, feel free to mark it as done in one click so you won't receive further messages.`
+    : '';
   return {
     subject: `New reply to your board post – ${eventTitle}`,
     text: [
@@ -1734,6 +1755,7 @@ export function buildBoardMessageEmail(params: {
       '',
       `Simply reply to this email to answer directly (${senderEmail}).`,
       '',
+      ...(nudgeText ? [nudgeText, ''] : []),
       ...(manageLinks
         ? [
             'Manage your post directly:',
@@ -1764,6 +1786,7 @@ export function buildBoardMessageEmail(params: {
         ),
         renderMailNoteBox(`${senderName} (${senderEmail})`, message),
         renderMailParagraph(`Simply reply to this email to answer directly (${senderEmail}).`),
+        ...(nudgeText ? [renderMailParagraph(nudgeText)] : []),
         ...(manageLinks
           ? [
               renderMailButtonGroup(

@@ -83,6 +83,7 @@ Erfahrung aus der echten Nutzung: Wenn Kategorie, Richtung, Ticket-Art und Rolle
 - Redaktionelles Review der 160 Satzvorlagen nach erstem Live-Feedback.
 - Zweite Filterebene & WCS-kompatibles Rollen-Matching (siehe Abschnitt 5).
 - Ticket-Art bei Ticket-Gesuchen (`ticket` + `seek`): Mehrfachauswahl / „Egal, Hauptsache passend“ statt Einzelauswahl (siehe Abschnitt 7).
+- Anfrage-Zähler (`message_count`): Stufe 1 (still mitzählen & in Statistik erhalten) und Stufe 2 (Erledigt-Nudge ab der 3. Anfrage in der Weiterleitungs-Mail) umgesetzt; Stufe 3 (öffentliche Anzeige) bewusst noch offen (siehe Abschnitt 8).
 - Altlasten in D1 optional bereinigen: 3 alte ungenutzte Freitexte in `board_posts.note` auf `''` setzen sowie fehlende Preis-/Währungsangaben zweier alter Ticket-Einträge prüfen.
 - Langfristige Prüfung: AES-GCM-Verschlüsselung der gespeicherten E-Mail-Adressen in D1 (siehe [`docs/backlog.md`](./backlog.md)).
 
@@ -227,3 +228,56 @@ Erkenntnis aus dem Live-Test der ersten Umsetzung (`d37d0c9` / `c9fc545`):
    - `formatBoardPostSummary` (DE/EN in `board.ts` und `boardEmbed.ts`) für alle Kombinationen inklusive `couple_both` erweitern (saubere Aufzählung statt Einzel-Sonderfall).
    - `src/lib/board.test.ts` und `tests/board-landing.spec.ts` entsprechend anpassen.
 
+---
+
+## 8. Bewertung & Konzept: Anfrage-Zähler (`message_count`) auf Pinnwand-Einträgen
+
+*(Diskutiert & **Stufe 1 + 2 umgesetzt** am 25.12.2026 – Stufe 3 bewusst noch offen)*
+
+### 8.1 Ausgangsidee
+Sobald jemand auf einem Pinnwand-Eintrag auf **„Nachricht“ / „Send a message“** klickt bzw. eine Anfrage abschickt, könnte gezählt werden, wie viele Anfragen dieser Eintrag bereits erhalten hat. Die Zahl könnte öffentlich neben dem Alter des Eintrags (Stunden/Tage) angezeigt werden, damit Besucher:innen besser einschätzen können, ob ein älterer Eintrag mit vielen Anfragen möglicherweise noch aktuell ist.
+
+### 8.2 Produkt- & UX-Bewertung
+
+**Stärken / Chancen:**
+- **Erwartungsmanagement (v. a. bei begehrten Tickets):** Bei einem älteren Ticket-Angebot mit vielen Anfragen erkennen Interessent:innen schneller, dass es wahrscheinlich schon vergeben oder schlicht vergessen wurde zu löschen.
+- **Lebendigkeits-Signal (Social Proof):** Reaktionen zeigen neuen Besucher:innen, dass die Pinnwand aktiv genutzt wird.
+- **Wertvolles internes Signal:** In Kombination mit `post_count` und `done_count` zeigt `message_count` erstmals echte Nachfrage (bekommen Einträge überhaupt Antworten?).
+
+**Risiken / Gegenargumente bei öffentlicher Anzeige:**
+- **„Tot-Effekt“ bei `0` Anfragen (Cold Start):** Ein Eintrag mit `vor 4 Tagen · 0 Anfragen` wirkt schnell wie „will niemand“ (bei `pairup` potenziell unangenehm/demotivierend) oder „Pinnwand ist inaktiv“.
+- **Falsche Schlussfolgerungen je nach Kategorie:**
+  - **`ticket` + `offer`:** Viele Anfragen heißen nicht automatisch „vergeben“ (Preis/Rückfragen/Absagen), können Interessent:innen aber vorschnell abschrecken.
+  - **`pairup` (insb. `hangout` & `strictly`):** Eine Anfragezahl ist hier fachlich irreführend bis kontraproduktiv – bei *Social & Anschluss* freut sich jemand auch über die 5. Nachricht, bei *Strictly* heißt Kontakt nicht automatisch Match.
+  - **Wurzelproblem wird nur symptomatisch adressiert:** Die Kombination *„alt + viele Anfragen“* signalisiert indirekt *„wahrscheinlich eine Leiche“* und senkt das Vertrauen in die Aktualität, statt erledigte Einträge schneller zu bereinigen.
+- **Komfort-/Privatsphäregefühl:** In der überschaubaren WCS-Szene möchten manche Ersteller:innen nicht, dass öffentlich sichtbar ist, wie oft sie kontaktiert wurden.
+
+### 8.3 Technische Zähl-Regel
+- **Nicht** den bloßen Klick auf *„Nachricht“* zählen (Modal öffnen = Neugier, Fehlklicks, Abbrüche).
+- **Ausschließlich erfolgreich versendete Nachrichten** im Backend zählen (`POST /api/board-action`, `action === 'message'`, erst nach `sendResendEmail(...) === true`). Honeypot-Treffer und Rate-Limit-Fehler (`429`) fallen so automatisch raus.
+- D1-Migration `db/migrations/026_board_message_count.sql`: `message_count INTEGER NOT NULL DEFAULT 0` und `last_message_at TEXT` auf `board_posts` sowie `message_count INTEGER NOT NULL DEFAULT 0` auf `board_stats_monthly` und `board_stats_event`. Keine Speicherung von Absender-E-Mails oder Nachrichteninhalten – datenschutzkonform nach Abschnitt 1.
+
+### 8.4 Abgestufte Empfehlung
+1. **Stufe 1 – Still mitzählen *(umgesetzt am 25.12.2026)*:** `message_count` und `last_message_at` serverseitig erfassen und bei `done` / `delete` in den anonymen Statistik-Tabellen (`board_stats_monthly`, `board_stats_event`) erhalten – **ohne öffentliche Anzeige**.
+2. **Stufe 2 – Ursache lösen statt Symptom anzeigen *(umgesetzt am 25.12.2026)*:** Den Zähler direkt als **Nudge an die Ersteller:in** in der Weiterleitungs-Mail (`buildBoardMessageEmail`, DE/EN, Plain-Text + HTML) ab der 3. Anfrage (`BOARD_MESSAGE_NUDGE_THRESHOLD = 3`) nutzen.
+3. **Stufe 3 – Öffentliche Anzeige nur zurückhaltend testen *(offen, optional nach ersten echten Daten)*:**
+   - **Keine `0` anzeigen** (erst ab z. B. `≥ 1` oder `≥ 3`).
+   - **Bewusst eingrenzen auf `ticket` + `offer`** (nicht bei `pairup`/`hangout`).
+   - **Ruhig/grob formulieren** (z. B. `3+ Anfragen` bzw. erst bei älteren Ticket-Angeboten ab z. B. 7 Tagen & `≥ 3` Anfragen: *„Schon mehrere Anfragen“*), statt als exakten Live-Counter neben jeder Karte.
+
+### 8.5 Umgesetztes Verhalten (Stufe 1 & 2, 25.12.2026)
+- **Zählung (`functions/api/board-action.ts`, `action: 'message'`):**
+  - Liest den bisherigen `message_count` aus `board_posts` und berechnet `nextMessageCount = Number(row.message_count || 0) + 1`.
+  - Übergibt `messageCount: nextMessageCount` an `buildBoardMessageEmail(...)`.
+  - Erhöht **erst nach `sendResendEmail(...) === true`** atomar in D1: `message_count = message_count + 1`, `last_message_at = now`, `updated_at = now`. Bei Honeypot, Validierungsfehler, Rate-Limit (`429`) oder Versandfehler (`502`) wird **nicht** hochgezählt.
+- **Erhalt in der Statistik (`action: 'done' | 'delete'`):**
+  - Vor dem Hard Delete wird `message_count` zusammen mit `report_count` in `board_stats_monthly` und `board_stats_event` aufsummiert.
+- **Strikte Nicht-Veröffentlichung:**
+  - `GET /api/board` und `BoardPostPublic` bleiben unverändert – weder `message_count` noch `last_message_at` werden öffentlich ausgeliefert oder auf Karten angezeigt.
+- **Erledigt-Nudge in der Weiterleitungs-Mail (`src/lib/board.ts`):**
+  - Konstante `BOARD_MESSAGE_NUDGE_THRESHOLD = 3` (unter 3 Anfragen erscheint kein Zusatztext).
+  - Ab der 3. erfolgreich zugestellten Anfrage steht der Hinweis in **Plain-Text und HTML** direkt über den Verwalten-Buttons (`manageLinks`) bzw. über dem Postfach-Suchhinweis:
+    - **DE:** *„Du hast schon {n} Anfragen zu diesem Eintrag erhalten. Falls es geklappt hat oder du genug Antworten hast, markiere ihn gern mit einem Klick als erledigt – dann bekommst du keine weiteren Nachrichten mehr.“*
+    - **EN:** *„You've already received {n} inquiries for this post. If it worked out or you have enough replies, feel free to mark it as done in one click so you won't receive further messages.“*
+- **Rollout-Hinweis:** Vor dem Live-Einsatz des Codes die D1-Migration `db/migrations/026_board_message_count.sql` auf der produktiven Datenbank ausführen.
+- **Tests:** Abgesichert durch Unit-Test in `src/lib/board.test.ts` (DE/EN, Text + HTML, Schwelle `2` vs. `3`/`4`).

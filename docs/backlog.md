@@ -636,4 +636,8 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
   * **Ziel:** Zentrale, zweisprachige (DE/EN) Pflegeoberfläche im Admin-UI prüfen/ergänzen, damit Funktionsparameter ohne doppeltes Pflegen von Cloudflare-Umgebungsvariablen (insb. zwischen Prod und Staging) und ohne Redeploy anpassbar sind.
   * **Zu prüfen:** Welche weiteren **Nicht-Secret**-Parameter (z. B. TTLs, Rate-Limits, Anzeige-Schwellen) sinnvoll in `site_settings` (jeweils mit sicherem Code-Default als Fallback) wandern können. **Secrets** (`RESEND_API_KEY`, `ADMIN_API_TOKEN`, `APP_SECRET` etc.) bleiben strikt in Cloudflare-/GitHub-Secrets.
 
-
+* **Embed-Konfiguration: Einzelne Filter-Pills gezielt ausblenden *(aufgenommen am 25.12.2026)*:**
+  * **Ausgangslage:** Im Pinnwand-Embed (`public/embed/board.js`, `src/lib/organizerEmbed.ts`, `src/components/EmbedBuilder.tsx`) lassen sich Filter-Pills aktuell nur komplett an-/abschalten (`show-filters="true|false"`). Die drei Pills sind `all` (*Alle* / *All*), `ticket` (*Tickets*) und `pairup` (*Partner* / *Pair Up*).
+  * **Ziel:** In der Embed-Konfiguration soll man einzelne Pills gezielt ausblenden können — z. B. *Alle* und *Tickets* weglassen, sodass ausschließlich *Partner* angezeigt wird (analog auch nur *Tickets* oder eine beliebige Teilmenge).
+  * **Zu prüfen / Umsetzungsidee:** Konfigurierbares Attribut (z. B. `filters="pairup"` bzw. Auswahl der sichtbaren Pills in `EmbedBuilder.tsx` mit Live-Vorschau und Snippet-Generator in `organizerEmbed.ts`) sowie sinnvolles Verhalten für den initial aktiven Filter, Empty-State und das Ausblenden der Pill-Leiste bei nur noch einer verbleibenden Option.
+  * **Doku-Sync bei Umsetzung:** `docs/veranstalter-integration.md` und Tests (`organizerEmbed.test.ts` / Playwright) mitpflegen.

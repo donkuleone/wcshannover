@@ -6,6 +6,7 @@ import {
   BOARD_AVATAR_MOTIF_COUNT,
   BOARD_AVATAR_POOLS,
   BOARD_DISPLAY_NAME_MAX_LENGTH,
+  BOARD_LIVE_MATCH_MAX_RESULTS,
   BOARD_SUMMARY_TEMPLATES,
   buildBoardActionUrl,
   buildBoardConfirmEmail,
@@ -16,6 +17,7 @@ import {
   buildBoardReminderEmail,
   deriveBoardManageToken,
   extractDefaultBoardPrice,
+  findMatchingBoardPosts,
   formatBoardCountChipText,
   formatBoardPairupPurposePhrase,
   formatBoardPostAge,
@@ -888,4 +890,196 @@ describe('board helpers', () => {
     expect(getBoardAvatarPool({ boardType: 'ticket', ticketKind: 'couple_both' })).toBe('couple_both');
     expect(getBoardAvatarPool({ boardType: 'ticket', ticketKind: 'couple_both,single' })).toBe('single');
   });
+
+  it('findMatchingBoardPosts respects required fields, ignores price, ranks by overlap/level/FIFO and caps at 3', () => {
+    const posts = [
+      {
+        id: 'p_other_event',
+        eventId: 'evt-other',
+        boardType: 'pairup' as const,
+        direction: 'offer' as const,
+        ticketKind: '',
+        role: 'leader' as const,
+        level: 'Novice',
+        pairupPurposes: ['registration' as const, 'strictly' as const],
+        price: '',
+        note: '',
+        displayName: 'Other Event',
+        createdAt: '2026-12-01T10:00:00Z',
+      },
+      {
+        id: 'p_same_dir',
+        eventId: 'evt-1',
+        boardType: 'pairup' as const,
+        direction: 'seek' as const,
+        ticketKind: '',
+        role: 'leader' as const,
+        level: 'Novice',
+        pairupPurposes: ['registration' as const],
+        price: '',
+        note: '',
+        displayName: 'Same Direction',
+        createdAt: '2026-12-01T10:00:00Z',
+      },
+      {
+        id: 'p_one_newer',
+        eventId: 'evt-1',
+        boardType: 'pairup' as const,
+        direction: 'offer' as const,
+        ticketKind: '',
+        role: 'leader' as const,
+        level: 'Novice',
+        pairupPurposes: ['registration' as const],
+        price: '',
+        note: '',
+        displayName: 'One Newer',
+        createdAt: '2026-12-03T10:00:00Z',
+      },
+      {
+        id: 'p_one_older',
+        eventId: 'evt-1',
+        boardType: 'pairup' as const,
+        direction: 'offer' as const,
+        ticketKind: '',
+        role: 'any' as const,
+        level: 'Novice',
+        pairupPurposes: ['strictly' as const],
+        price: '',
+        note: '',
+        displayName: 'One Older Any',
+        createdAt: '2026-12-02T10:00:00Z',
+      },
+      {
+        id: 'p_two_far',
+        eventId: 'evt-1',
+        boardType: 'pairup' as const,
+        direction: 'offer' as const,
+        ticketKind: '',
+        role: 'leader' as const,
+        level: 'All Star',
+        pairupPurposes: ['registration' as const, 'strictly' as const],
+        price: '',
+        note: '',
+        displayName: 'Two Far',
+        createdAt: '2026-12-01T08:00:00Z',
+      },
+      {
+        id: 'p_two_close',
+        eventId: 'evt-1',
+        boardType: 'pairup' as const,
+        direction: 'offer' as const,
+        ticketKind: '',
+        role: 'leader' as const,
+        level: 'Novice',
+        pairupPurposes: ['registration' as const, 'strictly' as const],
+        price: '',
+        note: '',
+        displayName: 'Two Close',
+        createdAt: '2026-12-04T08:00:00Z',
+      },
+      {
+        id: 'p_wrong_role',
+        eventId: 'evt-1',
+        boardType: 'pairup' as const,
+        direction: 'offer' as const,
+        ticketKind: '',
+        role: 'follower' as const,
+        level: 'Novice',
+        pairupPurposes: ['registration' as const, 'strictly' as const],
+        price: '',
+        note: '',
+        displayName: 'Wrong Role',
+        createdAt: '2026-12-01T01:00:00Z',
+      },
+    ];
+
+    // Incomplete draft returns empty array
+    expect(
+      findMatchingBoardPosts(
+        { eventId: 'evt-1', boardType: 'pairup', direction: 'seek', role: '' },
+        posts,
+      ),
+    ).toEqual([]);
+    expect(
+      findMatchingBoardPosts(
+        { eventId: 'evt-1', boardType: 'ticket', direction: 'seek', role: 'follower', ticketKind: '' },
+        posts,
+      ),
+    ).toEqual([]);
+
+    // Returns at most 3, sorted by overlap → levelDistance → FIFO
+    const pairupMatches = findMatchingBoardPosts(
+      {
+        eventId: 'evt-1',
+        boardType: 'pairup',
+        direction: 'seek',
+        role: 'leader',
+        level: 'Novice',
+        pairupPurposes: ['registration', 'strictly'],
+      },
+      posts,
+      10,
+    );
+    expect(BOARD_LIVE_MATCH_MAX_RESULTS).toBe(3);
+    expect(pairupMatches).toHaveLength(3);
+    expect(pairupMatches.map((m) => m.post.id)).toEqual(['p_two_close', 'p_two_far', 'p_one_older']);
+    expect(pairupMatches[0].overlapCount).toBe(2);
+    expect(pairupMatches[0].levelDistance).toBe(0);
+    expect(pairupMatches[2].overlapCount).toBe(1);
+
+    // Ticket matching ignores price/budget completely
+    const ticketPosts = [
+      {
+        id: 't_expensive',
+        eventId: 'evt-1',
+        boardType: 'ticket' as const,
+        direction: 'offer' as const,
+        ticketKind: 'single',
+        role: 'follower' as const,
+        level: '',
+        price: '999 €',
+        note: '',
+        displayName: 'Expensive Single',
+        createdAt: '2026-12-01T10:00:00Z',
+      },
+      {
+        id: 't_couple_any',
+        eventId: 'evt-1',
+        boardType: 'ticket' as const,
+        direction: 'offer' as const,
+        ticketKind: 'couple_part',
+        role: 'any' as const,
+        level: '',
+        price: '120 €',
+        note: '',
+        displayName: 'Couple Any',
+        createdAt: '2026-12-02T10:00:00Z',
+      },
+      {
+        id: 't_party',
+        eventId: 'evt-1',
+        boardType: 'ticket' as const,
+        direction: 'offer' as const,
+        ticketKind: 'party',
+        role: 'follower' as const,
+        level: '',
+        price: '50 €',
+        note: '',
+        displayName: 'Party Pass',
+        createdAt: '2026-12-01T09:00:00Z',
+      },
+    ];
+    const ticketMatches = findMatchingBoardPosts(
+      {
+        eventId: 'evt-1',
+        boardType: 'ticket',
+        direction: 'seek',
+        role: 'follower',
+        ticketKind: 'single,couple_part',
+      },
+      ticketPosts,
+    );
+    expect(ticketMatches.map((m) => m.post.id)).toEqual(['t_expensive', 't_couple_any']);
+  });
 });
+

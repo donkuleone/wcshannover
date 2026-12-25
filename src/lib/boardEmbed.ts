@@ -15,6 +15,7 @@ import {
   BOARD_AVATAR_POOL_SVGS,
   BOARD_CURRENCY_OPTIONS,
   BOARD_DISPLAY_NAME_MAX_LENGTH,
+  BOARD_LIVE_MATCH_MAX_RESULTS,
   BOARD_PAIRUP_PURPOSE_LABELS,
   BOARD_PAIRUP_PURPOSE_OPTIONS,
   BOARD_PAIRUP_PURPOSE_PHRASES,
@@ -24,7 +25,7 @@ import {
   WSDC_LEVELS,
   extractDefaultBoardPrice,
 } from './board.ts';
-import { DICE_ICON_SVG, INFO_ICON_SVG, PIN_ICON_CSS, PIN_ICON_SVG } from './brandIcons.ts';
+import { DICE_ICON_SVG, INFO_ICON_SVG, PIN_ICON_CSS, PIN_ICON_SVG, SPARKLE_ICON_SVG } from './brandIcons.ts';
 import type { Locale } from './i18n.ts';
 
 export { WSDC_LEVELS };
@@ -380,6 +381,109 @@ html.dark .board-sticky-nudge {
   font-size: 0.75rem;
   line-height: 1.45;
   color: var(--text);
+}
+.board-live-matches {
+  margin: 0.65rem 0 0.75rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--pink, var(--accent, #0d9488)) 35%, transparent);
+  background: color-mix(in srgb, var(--pink, var(--accent, #0d9488)) 9%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.board-live-matches-head {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.board-live-matches-icon {
+  display: inline-flex;
+  color: var(--pink, var(--accent, #0d9488));
+  flex-shrink: 0;
+}
+.board-live-matches-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.board-match-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 0.65rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.board-match-card-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.board-match-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+.board-match-card-name {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.board-match-card-tag {
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 0.08rem 0.4rem;
+  border-radius: 0.35rem;
+  background: color-mix(in srgb, var(--pink, var(--accent, #0d9488)) 12%, transparent);
+  color: var(--pink-text, var(--pink, #0f766e));
+}
+.board-match-card-summary {
+  font-size: 0.74rem;
+  line-height: 1.38;
+  color: var(--text);
+  margin: 0;
+}
+.board-match-card-meta {
+  font-size: 0.69rem;
+  color: var(--muted, var(--text));
+  opacity: 0.8;
+  margin: 0;
+}
+.board-match-card-btn {
+  flex-shrink: 0;
+  padding: 0.35rem 0.65rem;
+  border-radius: 0.5rem;
+  border: 0;
+  background: var(--pink, var(--accent, #0d9488));
+  color: #fff;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.board-match-card-btn:hover {
+  opacity: 0.92;
+}
+.board-live-matches-toggle {
+  align-self: flex-start;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--pink-text, var(--pink, #0f766e));
+  cursor: pointer;
+}
+.board-live-matches-toggle:hover {
+  text-decoration: underline;
 }
 .board-purpose-group {
   display: flex;
@@ -763,6 +867,7 @@ export function renderBoardSectionHtml(params: {
           </div>
         </div>
       </div>
+      <div id="bf-live-matches" class="board-live-matches" data-board-live-matches hidden></div>
       <div class="board-grid-2">
         <div class="board-field">
           <label for="bf-name">${isEn ? 'First name / alias *' : 'Vorname / Anzeigename *'}</label>
@@ -1253,11 +1358,178 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
       if (rwEl) rwEl.hidden = false;
       if (roleEl) roleEl.required = ready;
     }
+    var bfLiveMatchesEl = document.getElementById('bf-live-matches');
+    var matchesExpanded = false;
+    var lastLiveMatchKey = '';
+    var SPARKLE_SVG = ${JSON.stringify(SPARKLE_ICON_SVG)};
+    var LIVE_MATCH_CAP = ${BOARD_LIVE_MATCH_MAX_RESULTS};
+    var WSDC_LVL_LIST = ${JSON.stringify(WSDC_LEVELS.map((l) => l.toLowerCase()))};
+    function splitCsvValues(raw) {
+      if (Array.isArray(raw)) return raw.map(function (v) { return String(v || '').trim().toLowerCase(); }).filter(Boolean);
+      return String(raw || '').split(',').map(function (v) { return v.trim().toLowerCase(); }).filter(Boolean);
+    }
+    function wsdcLvlIdx(lvl) {
+      var c = String(lvl || '').trim().toLowerCase();
+      if (!c) return -1;
+      return WSDC_LVL_LIST.indexOf(c);
+    }
+    function matchTicketKindLabel(k) {
+      if (k === 'couple_part') return isEn ? 'Couple pass (1 spot)' : 'Couple-Ticket (1 Teil)';
+      if (k === 'couple_both') return isEn ? 'Couple pass (both)' : 'Couple-Ticket (beide)';
+      if (k === 'single') return isEn ? 'Full Pass' : 'Full Pass';
+      if (k === 'party') return 'Party Pass';
+      return 'Ticket';
+    }
+    function findLiveMatches() {
+      if (!compForm || !activeType || !activeDirection) return [];
+      var roleEl = compForm.role;
+      var chosenRole = roleEl ? String(roleEl.value || '').trim().toLowerCase() : '';
+      if (!chosenRole) return [];
+      var isTicket = activeType === 'ticket';
+      var tkEl = document.getElementById('bf-ticket-kind');
+      var draftKinds = isTicket
+        ? splitCsvValues(activeDirection === 'seek' ? activeTicketKinds : ((tkEl && tkEl.value) || ''))
+        : [];
+      var draftPurposes = !isTicket ? splitCsvValues(activePurposes) : [];
+      if (isTicket && draftKinds.length === 0) return [];
+      if (!isTicket && draftPurposes.length === 0) return [];
+      var lvlEl = compForm.level;
+      var draftLvlIdx = !isTicket && lvlEl ? wsdcLvlIdx(lvlEl.value) : -1;
+      var out = [];
+      for (var i = 0; i < posts.length; i++) {
+        var p = posts[i];
+        if (!p || p.boardType !== activeType || p.direction === activeDirection) continue;
+        var pRole = String(p.role || 'any').toLowerCase();
+        if (chosenRole !== 'any' && pRole !== 'any' && chosenRole !== pRole) continue;
+        var overlap = 0;
+        var draftCount = 0;
+        var lvlDist = null;
+        if (isTicket) {
+          var pKinds = splitCsvValues(p.ticketKind);
+          draftCount = draftKinds.length;
+          for (var j = 0; j < draftKinds.length; j++) {
+            if (pKinds.indexOf(draftKinds[j]) >= 0) overlap++;
+          }
+          if (overlap === 0) continue;
+        } else {
+          var pPurposes = splitCsvValues(p.pairupPurposes);
+          if (pPurposes.length === 0) pPurposes = ['registration'];
+          draftCount = draftPurposes.length;
+          for (var k = 0; k < draftPurposes.length; k++) {
+            if (pPurposes.indexOf(draftPurposes[k]) >= 0) overlap++;
+          }
+          if (overlap === 0) continue;
+          var pLvlIdx = wsdcLvlIdx(p.level);
+          if (draftLvlIdx >= 0 && pLvlIdx >= 0) lvlDist = Math.abs(draftLvlIdx - pLvlIdx);
+        }
+        out.push({ post: p, overlap: overlap, draftCount: draftCount, lvlDist: lvlDist });
+      }
+      out.sort(function (a, b) {
+        if (b.overlap !== a.overlap) return b.overlap - a.overlap;
+        if (a.lvlDist !== b.lvlDist) {
+          if (a.lvlDist === null) return 1;
+          if (b.lvlDist === null) return -1;
+          return a.lvlDist - b.lvlDist;
+        }
+        return String(a.post.createdAt || '').localeCompare(String(b.post.createdAt || ''));
+      });
+      return out.slice(0, LIVE_MATCH_CAP);
+    }
+    function matchAge(iso) {
+      var ts = Date.parse(String(iso || ''));
+      if (!isFinite(ts)) return '';
+      var mins = Math.max(0, Math.floor((Date.now() - ts) / 60000));
+      if (mins < 1) return isEn ? 'just now' : 'gerade eben';
+      if (mins < 60) return isEn ? (mins + ' min ago') : ('vor ' + mins + ' Min.');
+      var hrs = Math.floor(mins / 60);
+      if (hrs < 24) return isEn ? (hrs + ' hr ago') : ('vor ' + hrs + ' Std.');
+      var days = Math.floor(hrs / 24);
+      return isEn ? (days + (days === 1 ? ' day ago' : ' days ago')) : ('vor ' + days + (days === 1 ? ' Tag' : ' Tagen'));
+    }
+    function renderMatchCardHtml(m) {
+      var p = m.post;
+      var tag = p.boardType === 'pairup'
+        ? (m.overlap + '/' + m.draftCount + (isEn ? ' purposes' : ' Zwecke'))
+        : matchTicketKindLabel(splitCsvValues(p.ticketKind)[0] || '');
+      var meta = [];
+      if (p.boardType === 'pairup' && p.level) meta.push(p.level);
+      var r = String(p.role || 'any').toLowerCase();
+      meta.push(r === 'leader' ? 'Leader' : r === 'follower' ? 'Follower' : (isEn ? 'Switch / Any' : 'Switch / Egal'));
+      var age = matchAge(p.createdAt);
+      if (age) meta.push(age);
+      return '<div class="board-match-card" data-board-match-card="' + escHtml(p.id) + '">' +
+        '<div class="board-match-card-body">' +
+          '<div class="board-match-card-top">' +
+            '<span class="board-match-card-name">' + escHtml(p.displayName) + '</span>' +
+            '<span class="board-match-card-tag">' + escHtml(tag) + '</span>' +
+          '</div>' +
+          '<p class="board-match-card-summary">' + escHtml(postSummary(p)) + '</p>' +
+          '<p class="board-match-card-meta">' + escHtml(meta.join(' · ')) + '</p>' +
+        '</div>' +
+        '<button type="button" class="board-match-card-btn" data-match-contact="' + escHtml(p.id) + '">' + (isEn ? 'Message' : 'Schreiben') + '</button>' +
+      '</div>';
+    }
+    function updateLiveMatches() {
+      if (!bfLiveMatchesEl) return;
+      var tkEl = document.getElementById('bf-ticket-kind');
+      var roleEl = compForm && compForm.role;
+      var key = [activeType, activeDirection, roleEl ? roleEl.value : '', activeType === 'ticket' ? (activeDirection === 'seek' ? activeTicketKinds.join(',') : (tkEl ? tkEl.value : '')) : activePurposes.join(',')].join('|');
+      if (key !== lastLiveMatchKey) {
+        matchesExpanded = false;
+        lastLiveMatchKey = key;
+      }
+      var list = findLiveMatches();
+      if (list.length === 0) {
+        bfLiveMatchesEl.hidden = true;
+        bfLiveMatchesEl.innerHTML = '';
+        return;
+      }
+      var headText = list.length === 1
+        ? (isEn ? '1 matching post already live' : 'Schon 1 passender Eintrag')
+        : (isEn ? (list.length + ' matching posts already live – best match:') : ('Schon ' + list.length + ' passende Einträge – bester Treffer:'));
+      var cardsHtml = renderMatchCardHtml(list[0]);
+      if (matchesExpanded && list.length > 1) {
+        for (var i = 1; i < list.length; i++) cardsHtml += renderMatchCardHtml(list[i]);
+      }
+      var toggleHtml = '';
+      if (list.length > 1) {
+        var rest = list.length - 1;
+        var toggleLabel = matchesExpanded
+          ? (isEn ? 'Show less' : 'Weniger anzeigen')
+          : (isEn ? ('+ Show ' + rest + ' more matching ' + (rest === 1 ? 'post' : 'posts')) : ('+ ' + rest + ' weitere passende Einträge anzeigen'));
+        toggleHtml = '<button type="button" class="board-live-matches-toggle" data-board-live-matches-toggle aria-expanded="' + (matchesExpanded ? 'true' : 'false') + '">' + escHtml(toggleLabel) + '</button>';
+      }
+      bfLiveMatchesEl.innerHTML =
+        '<div class="board-live-matches-head"><span class="board-live-matches-icon">' + SPARKLE_SVG + '</span><span>' + escHtml(headText) + '</span></div>' +
+        '<div class="board-live-matches-list">' + cardsHtml + '</div>' +
+        toggleHtml;
+      bfLiveMatchesEl.hidden = false;
+      var tBtn = bfLiveMatchesEl.querySelector('[data-board-live-matches-toggle]');
+      if (tBtn) {
+        tBtn.addEventListener('click', function () {
+          matchesExpanded = !matchesExpanded;
+          updateLiveMatches();
+        });
+      }
+      bfLiveMatchesEl.querySelectorAll('[data-match-contact]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var targetId = btn.getAttribute('data-match-contact');
+          for (var j = 0; j < posts.length; j++) {
+            if (posts[j].id === targetId) {
+              closeComposer();
+              openMsg(posts[j]);
+              return;
+            }
+          }
+        });
+      });
+    }
     function updateComposerPreview() {
       var prevEl = document.getElementById('bf-summary-preview');
       if (!prevEl || !compForm) return;
       if (!activeType || !activeDirection) {
         prevEl.value = '';
+        updateLiveMatches();
         return;
       }
       var tkEl = document.getElementById('bf-ticket-kind');
@@ -1280,6 +1552,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         price: activeType === 'ticket' ? formatPreviewPrice(priceEl && priceEl.value, currEl && currEl.value) : '',
         summaryVariant: activeSummaryVariant
       });
+      updateLiveMatches();
     }
     var bfPrivacyToggle = document.getElementById('bf-privacy-toggle');
     var bfPrivacyInfo = document.getElementById('bf-privacy-info');
@@ -1585,6 +1858,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
           posts = (data && data.ok && Array.isArray(data.posts)) ? data.posts : [];
           updateTopBadge();
           renderBoard();
+          updateLiveMatches();
           applyPendingReply();
         })
         .catch(function () {});

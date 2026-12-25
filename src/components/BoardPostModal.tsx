@@ -1,15 +1,18 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics';
 import {
   BOARD_CURRENCY_OPTIONS,
   BOARD_DISPLAY_NAME_MAX_LENGTH,
+  BOARD_LIVE_MATCH_MAX_RESULTS,
   BOARD_PAIRUP_PURPOSE_OPTIONS,
   BOARD_ROLE_OPTIONS,
   BOARD_SUMMARY_VARIANT_COUNT,
   BOARD_TICKET_KIND_OPTIONS,
   WSDC_LEVELS,
   extractDefaultBoardPrice,
+  findMatchingBoardPosts,
   formatBoardPairupPurposeLabel,
+  formatBoardPostAge,
   formatBoardPostSummary,
   generateBoardAlias,
   normalizeBoardTicketKinds,
@@ -18,13 +21,15 @@ import {
   validateBoardDisplayName,
   type BoardCurrency,
   type BoardDirection,
+  type BoardMatchResult,
   type BoardPairupPurpose,
+  type BoardPostPublic,
   type BoardRole,
   type BoardSingleTicketKind,
   type BoardTicketKind,
   type BoardType,
 } from '../lib/board.ts';
-import { DICE_ICON_SVG, INFO_ICON_SVG } from '../lib/brandIcons.ts';
+import { DICE_ICON_SVG, INFO_ICON_SVG, SPARKLE_ICON_SVG } from '../lib/brandIcons.ts';
 import { BOARD_LANDING_EVENTS, type BoardLandingPreset } from '../lib/boardLanding.ts';
 import type { Locale } from '../lib/i18n.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
@@ -45,6 +50,7 @@ interface BoardPostModalProps {
   onClose: () => void;
   events: WcsEvent[];
   postCounts: Map<string, number>;
+  existingPosts?: readonly BoardPostPublic[];
   locale: Locale;
   preset: BoardLandingPreset;
   initialEventId?: string;
@@ -60,6 +66,7 @@ export function BoardPostModal({
   onClose,
   events,
   postCounts,
+  existingPosts = [],
   locale,
   preset,
   initialEventId = '',
@@ -81,6 +88,7 @@ export function BoardPostModal({
   const [summaryVariant, setSummaryVariant] = useState<number>(() => pickRandomSummaryVariant());
   const [email, setEmail] = useState('');
   const [showPrivacyInfo, setShowPrivacyInfo] = useState(false);
+  const [matchesExpanded, setMatchesExpanded] = useState(false);
   const [hp, setHp] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -102,6 +110,7 @@ export function BoardPostModal({
     setDisplayName((prev) => prev.trim() || generateBoardAlias());
     setSummaryVariant(pickRandomSummaryVariant());
     setShowPrivacyInfo(false);
+    setMatchesExpanded(false);
     setError('');
     setDoneEvent(null);
     setHp('');
@@ -207,6 +216,78 @@ export function BoardPostModal({
       : '';
 
   const selectionComplete = boardType !== '' && direction !== '';
+  const liveMatches = useMemo(
+    () =>
+      findMatchingBoardPosts(
+        {
+          eventId,
+          boardType,
+          direction,
+          ticketKind: effectiveTicketKind,
+          role,
+          level: boardType === 'pairup' ? level : '',
+          pairupPurposes: boardType === 'pairup' ? pairupPurposes : [],
+        },
+        existingPosts,
+        BOARD_LIVE_MATCH_MAX_RESULTS,
+      ),
+    [eventId, boardType, direction, effectiveTicketKind, role, level, pairupPurposes, existingPosts],
+  );
+
+  useEffect(() => {
+    setMatchesExpanded(false);
+  }, [eventId, boardType, direction, effectiveTicketKind, role, pairupPurposes]);
+
+  const roleDisplayLabel = (r: BoardRole): string =>
+    r === 'leader' ? 'Leader' : r === 'follower' ? 'Follower' : isDe ? 'Switch / Egal' : 'Switch / Any';
+
+  const renderLiveMatchCard = (m: BoardMatchResult) => {
+    const p = m.post;
+    const tag =
+      p.boardType === 'pairup'
+        ? isDe
+          ? `${m.overlapCount}/${m.draftCount} Zwecke`
+          : `${m.overlapCount}/${m.draftCount} purposes`
+        : (() => {
+            const firstKind = normalizeBoardTicketKinds(p.ticketKind)[0];
+            return firstKind ? ticketKindLabel(firstKind) : isDe ? 'Ticket' : 'Ticket';
+          })();
+    const metaParts: string[] = [];
+    if (p.boardType === 'pairup' && p.level) metaParts.push(p.level);
+    metaParts.push(roleDisplayLabel(p.role));
+    const age = formatBoardPostAge(p.createdAt, locale);
+    if (age) metaParts.push(age);
+
+    return (
+      <div
+        key={p.id}
+        data-board-match-card={p.id}
+        class="rounded-xl border border-wcsNavy-200 dark:border-slate-700 bg-white dark:bg-wcsNavy-900 p-2.5 flex items-start justify-between gap-2.5"
+      >
+        <div class="min-w-0 space-y-0.5">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs font-bold text-wcsNavy-900 dark:text-white">{p.displayName}</span>
+            <span class="text-[11px] px-1.5 py-0.5 rounded-md bg-wcsPink-500/10 text-wcsPink-700 dark:text-wcsPink-300 font-semibold">
+              {tag}
+            </span>
+          </div>
+          <p class="text-xs text-wcsNavy-700 dark:text-slate-200 leading-snug">
+            {formatBoardPostSummary(p, locale)}
+          </p>
+          <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400">{metaParts.join(' · ')}</p>
+        </div>
+        {selectedHref && (
+          <a
+            href={`${selectedHref}#board`}
+            onClick={onClose}
+            class="shrink-0 inline-flex items-center justify-center px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-wcsPink-600 hover:bg-wcsPink-700 dark:bg-wcsPink-500 dark:hover:bg-wcsPink-400 text-white dark:text-wcsNavy-950 transition-colors whitespace-nowrap"
+          >
+            {isDe ? 'Ansehen' : 'View'}
+          </a>
+        )}
+      </div>
+    );
+  };
   const previewPrice =
     boardType === 'ticket'
       ? (() => {
@@ -675,6 +756,50 @@ export function BoardPostModal({
                     );
                   })}
                 </div>
+              </div>
+            )}
+
+            {liveMatches.length > 0 && (
+              <div
+                data-board-live-matches
+                class="rounded-xl border border-wcsPink-500/35 bg-wcsPink-500/10 p-3 space-y-2"
+              >
+                <div class="flex items-center gap-1.5 text-xs font-bold text-wcsNavy-900 dark:text-white">
+                  <span
+                    class="inline-flex text-wcsPink-600 dark:text-wcsPink-400 shrink-0"
+                    dangerouslySetInnerHTML={{ __html: SPARKLE_ICON_SVG }}
+                  />
+                  <span>
+                    {liveMatches.length === 1
+                      ? isDe
+                        ? 'Schon 1 passender Eintrag'
+                        : '1 matching post already live'
+                      : isDe
+                        ? `Schon ${liveMatches.length} passende Einträge – bester Treffer:`
+                        : `${liveMatches.length} matching posts already live – best match:`}
+                  </span>
+                </div>
+                <div class="space-y-2">
+                  {renderLiveMatchCard(liveMatches[0])}
+                  {matchesExpanded && liveMatches.slice(1).map(renderLiveMatchCard)}
+                </div>
+                {liveMatches.length > 1 && (
+                  <button
+                    type="button"
+                    data-board-live-matches-toggle
+                    aria-expanded={matchesExpanded}
+                    onClick={() => setMatchesExpanded((prev) => !prev)}
+                    class="text-xs font-semibold text-wcsPink-700 dark:text-wcsPink-300 hover:underline cursor-pointer"
+                  >
+                    {matchesExpanded
+                      ? isDe
+                        ? 'Weniger anzeigen'
+                        : 'Show less'
+                      : isDe
+                        ? `+ ${liveMatches.length - 1} weitere passende Einträge anzeigen`
+                        : `+ Show ${liveMatches.length - 1} more matching ${liveMatches.length - 1 === 1 ? 'post' : 'posts'}`}
+                  </button>
+                )}
               </div>
             )}
 

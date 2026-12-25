@@ -2061,4 +2061,113 @@ export function buildBoardReminderEmail(params: {
   };
 }
 
+/** Obergrenze für Live-Matching-Vorschläge im Erstell-Dialog (Stufe 1, Variante A). */
+export const BOARD_LIVE_MATCH_MAX_RESULTS = 3;
 
+export interface BoardMatchDraft {
+  eventId: string;
+  boardType: '' | BoardType;
+  direction: '' | BoardDirection;
+  ticketKind?: BoardTicketKind;
+  role: BoardRole;
+  level?: string;
+  pairupPurposes?: readonly BoardPairupPurpose[];
+  excludePostId?: string;
+}
+
+export interface BoardMatchResult {
+  post: BoardPostPublic;
+  /** Anzahl übereinstimmender Zwecke (`pairup`) bzw. Ticket-Arten (`ticket`). */
+  overlapCount: number;
+  /** Anzahl der im Entwurf gewählten Zwecke bzw. Ticket-Arten. */
+  draftCount: number;
+  /** Abstand der WSDC-Level (0 = identisch, null = mind. einmal nicht angegeben). */
+  levelDistance: number | null;
+}
+
+function getWsdcLevelIndex(level: string | undefined): number | null {
+  const cleaned = (level || '').trim().toLowerCase();
+  if (!cleaned) return null;
+  const idx = WSDC_LEVELS.findIndex((lvl) => lvl.toLowerCase() === cleaned);
+  return idx >= 0 ? idx : null;
+}
+
+/**
+ * Findet passende aktive Gegenstücke für einen Pinnwand-Entwurf (Single Source of Truth).
+ *
+ * Regeln (siehe `docs/pinnwand-fachkonzept.md` §9):
+ * - Erst ab vollständiger Grundauswahl (`eventId`, `boardType`, `direction`, `role` sowie
+ *   mind. 1 Ticket-Art bei `ticket` bzw. mind. 1 Zweck bei `pairup`).
+ * - Selbes Event, selbe Kategorie, gegensätzliche Richtung (`offer` ↔ `seek`).
+ * - Rolle kompatibel (`draft.role === post.role`, oder eine Seite ist `any`).
+ * - Preis/Budget wird bewusst **nicht** berücksichtigt.
+ * - Sortierung: meiste Überschneidungen zuerst, danach näheres WSDC-Level (`pairup`),
+ *   danach FIFO (`createdAt ASC` – älteste Wartende zuerst).
+ * - Ergebnis ist auf höchstens `maxResults` (Standard `3`) begrenzt.
+ */
+export function findMatchingBoardPosts(
+  draft: BoardMatchDraft,
+  existingPosts: readonly BoardPostPublic[],
+  maxResults = BOARD_LIVE_MATCH_MAX_RESULTS,
+): BoardMatchResult[] {
+  const eventId = (draft.eventId || '').trim();
+  if (!eventId || !draft.boardType || !draft.direction || !draft.role) return [];
+  const cap = Math.max(0, Math.min(Math.floor(maxResults), BOARD_LIVE_MATCH_MAX_RESULTS));
+  if (cap === 0) return [];
+
+  const isTicket = draft.boardType === 'ticket';
+  const draftKinds = isTicket ? normalizeBoardTicketKinds(draft.ticketKind || '') : [];
+  const draftPurposes = !isTicket ? normalizeBoardPairupPurposes(draft.pairupPurposes) : [];
+  if (isTicket && draftKinds.length === 0) return [];
+  if (!isTicket && draftPurposes.length === 0) return [];
+
+  const draftLevelIdx = !isTicket ? getWsdcLevelIndex(draft.level) : null;
+  const results: BoardMatchResult[] = [];
+
+  for (const post of existingPosts) {
+    if (!post || post.eventId !== eventId) continue;
+    if (draft.excludePostId && post.id === draft.excludePostId) continue;
+    if (post.boardType !== draft.boardType) continue;
+    if (post.direction === draft.direction) continue;
+
+    // Rolle: sowohl bei `ticket` als auch bei `pairup` beschreibt `role` die gesuchte/angebotene Zielrolle.
+    // `seek + leader` sucht einen Leader → passt zu `offer + leader` (und `any`).
+    const postRole = post.role || 'any';
+    const roleMatches = draft.role === 'any' || postRole === 'any' || draft.role === postRole;
+    if (!roleMatches) continue;
+
+    let overlapCount = 0;
+    let draftCount = 0;
+    let levelDistance: number | null = null;
+
+    if (isTicket) {
+      const postKinds = normalizeBoardTicketKinds(post.ticketKind || '');
+      draftCount = draftKinds.length;
+      overlapCount = draftKinds.filter((k) => postKinds.includes(k)).length;
+      if (overlapCount === 0) continue;
+    } else {
+      const postPurposes = normalizeBoardPairupPurposes(post.pairupPurposes);
+      draftCount = draftPurposes.length;
+      overlapCount = draftPurposes.filter((p) => postPurposes.includes(p)).length;
+      if (overlapCount === 0) continue;
+      const postLevelIdx = getWsdcLevelIndex(post.level);
+      if (draftLevelIdx !== null && postLevelIdx !== null) {
+        levelDistance = Math.abs(draftLevelIdx - postLevelIdx);
+      }
+    }
+
+    results.push({ post, overlapCount, draftCount, levelDistance });
+  }
+
+  results.sort((a, b) => {
+    if (b.overlapCount !== a.overlapCount) return b.overlapCount - a.overlapCount;
+    if (a.levelDistance !== b.levelDistance) {
+      if (a.levelDistance === null) return 1;
+      if (b.levelDistance === null) return -1;
+      return a.levelDistance - b.levelDistance;
+    }
+    return String(a.post.createdAt || '').localeCompare(String(b.post.createdAt || ''));
+  });
+
+  return results.slice(0, cap);
+}

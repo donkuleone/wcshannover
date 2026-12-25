@@ -250,10 +250,11 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
   * **Beobachtung (Rolf, 25.12.2026):** Nachdem ein Eintrag über das Erstell-Modal (`BoardPostModal.tsx` bzw. Event-Seiten-Composer in `boardEmbed.ts`) erfolgreich abgesendet wurde, gibt es keinen Sinn mehr für einen separaten *„Abbrechen“ / „Cancel“*-Button – ein einfaches ***„Schließen“ / „Close“*** reicht völlig aus.
   * **Technik-Hinweis:** Nach erfolgreichem Submit in `boardEmbed.ts` prüfen (im Preact-Modal `BoardPostModal.tsx` zeigt der Erfolgs-Screen bereits nur *Zur Event-Pinnwand*, *Weiteren Eintrag erstellen* und *Schließen*).
 
-* **Pinnwand: Live-Matching-Vorschläge beim Erstellen eines Eintrags *(aufgenommen am 25.12.2026, offen)*:**
-  * **Idee (Rolf, 25.12.2026):** Während jemand im Erstell-Dialog einen neuen Eintrag anlegt und Event, Kategorie, Richtung, Ticket-Art(en) bzw. Zweck und Rolle auswählt, sollen **sofort passende bestehende Einträge** vorgeschlagen werden (z. B. *„Hey, für dieses Event gibt es schon X passende Angebote/Gesuche“* mit direktem Klick zur Kontaktaufnahme).
+* **Pinnwand: Zweistufiges Matching – Live-Vorschläge & Match-Alert per E-Mail *(Teilweise umgesetzt: Stufe 1 am 25.12.2026, Stufe 2 offen)*:**
+  * **Idee (Rolf, 25.12.2026):** (1) Während jemand im Erstell-Dialog einen neuen Eintrag anlegt und Event, Kategorie, Richtung, Ticket-Art(en) bzw. Zweck und Rolle auswählt, werden **sofort passende bestehende Einträge** vorgeschlagen *(✅ umgesetzt am 25.12.2026 als Variante A: 1 bester Treffer + Aufklapper, einheitliches Kartenformat, max. 3 Treffer, still bei 0 Treffern, ohne Preis-Filter)*. (2) Legt die Person den Eintrag trotzdem an, erhalten passende bereits bestehende Einträge nach der Double-Opt-In-Bestätigung eine kurze **Match-Alert-Mail** *(offen)*.
   * **Nutzen:** Schnelleres Matching ohne doppelte Einträge, weniger Wartezeit für Suchende und spürbar lebendigeres Pinnwand-Gefühl.
-  * **Technik-Hinweis:** Lässt sich ideal auf der gemeinsamen Kompatibilitätslogik aus [`docs/pinnwand-fachkonzept.md`](./pinnwand-fachkonzept.md) §5 aufbauen (z. B. `findMatchingBoardPosts(draft, existingPosts)` als *Single Source of Truth* in `src/lib/board.ts`, sowohl für `BoardPostModal.tsx` als auch für `boardEmbed.ts`, DE & EN).
+  * **Bewertung & Konzept:** Vollständige Produkt-/UX-/Risiko-Bewertung, Match-Regeln und Umsetzungsreihenfolge in [`docs/pinnwand-fachkonzept.md` §9](./pinnwand-fachkonzept.md#9-bewertung--konzept-zweistufiges-pinnwand-matching-live-vorschläge--match-alert-per-e-mail).
+  * **Technik-Hinweis:** Gemeinsame Kompatibilitätslogik `findMatchingBoardPosts` (`BOARD_LIVE_MATCH_MAX_RESULTS = 3`) in `src/lib/board.ts`, UI in `BoardPostModal.tsx` (über `BoardLandingPage.tsx`) und `boardEmbed.ts` (DE & EN, `SPARKLE_ICON_SVG`).
 
 * **Anmeldepartner-Suche / „Pair Up“ für Events (ohne Login im MVP):**
   * **Abgrenzung: Warteliste vs. Ticketweitergabe (Ideation, Rolf, 22.12.2026):**

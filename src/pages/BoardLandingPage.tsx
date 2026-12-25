@@ -1539,6 +1539,7 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
         onClose={() => setComposerOpen(false)}
         events={pickableEvents}
         postCounts={postCountsByEvent}
+        existingPosts={posts}
         locale={locale}
         preset={preset}
         initialEventId={composerEventId}

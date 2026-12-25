@@ -19,6 +19,8 @@ import type { WcsEvent } from './types.ts';
 export type BoardLandingPreset = 'all' | 'tickets' | 'partner';
 export type BoardLandingRole = 'leader' | 'follower' | 'any';
 export type BoardLandingIntent = 'all' | 'ticket' | 'registration' | 'strictly' | 'hangout';
+export type BoardLandingPurposeTag = 'registration' | 'strictly' | 'hangout';
+export type BoardLandingMatchMode = 'rank' | 'strict';
 export type BoardLandingIDance = 'any' | 'leader' | 'follower';
 export type BoardLandingDirection = 'all' | 'offer' | 'seek';
 
@@ -70,7 +72,7 @@ export function normalizeBoardRadius(value: unknown): BoardRadiusKm | null {
 }
 
 /**
- * Teilbarer Filter-Link (Rolle, Event, Land, Radius, Motivation und Smart-Match).
+ * Teilbarer Filter-Link (Rolle, Event, Land, Radius, Zwecke, Match-Modus und Smart-Match).
  * `canonical` bleibt trotzdem parameterlos.
  */
 export function buildBoardLandingShareUrl(
@@ -82,6 +84,8 @@ export function buildBoardLandingShareUrl(
     country?: string;
     radius?: BoardRadiusKm | null;
     intent?: BoardLandingIntent;
+    purposes?: readonly BoardLandingPurposeTag[];
+    matchMode?: BoardLandingMatchMode;
     iDance?: BoardLandingIDance;
     direction?: BoardLandingDirection;
   } = {},
@@ -95,6 +99,8 @@ export function buildBoardLandingShareUrl(
   const radius = normalizeBoardRadius(filters.radius);
   if (radius !== null) params.set('radius', String(radius));
   if (filters.intent && filters.intent !== 'all') params.set('intent', filters.intent);
+  if (filters.purposes && filters.purposes.length > 0) params.set('purposes', filters.purposes.join(','));
+  if (filters.matchMode === 'strict') params.set('match', 'strict');
   if (filters.iDance === 'leader' || filters.iDance === 'follower') params.set('iDance', filters.iDance);
   if (filters.direction === 'offer' || filters.direction === 'seek') params.set('direction', filters.direction);
   const query = params.toString();
@@ -107,6 +113,8 @@ export interface BoardLandingFilters {
   country?: string;
   radius?: BoardRadiusKm | null;
   intent?: BoardLandingIntent;
+  purposes?: readonly BoardLandingPurposeTag[];
+  matchMode?: BoardLandingMatchMode;
   iDance?: BoardLandingIDance;
   direction?: BoardLandingDirection;
 }
@@ -129,14 +137,23 @@ export function parseBoardLandingFilters(search: string): {
   };
 }
 
-/** Liest optionale Smart-Match-Parameter (`?intent=`, `?iDance=`, `?direction=`) für die Landingpage. */
+const VALID_PURPOSES: readonly BoardLandingPurposeTag[] = ['registration', 'strictly', 'hangout'];
+
+/** Liest optionale Smart-Match- & Mehrfachauswahl-Parameter für die Landingpage. */
 export function parseBoardLandingSmartFilters(search: string): {
   intent: BoardLandingIntent;
+  purposes: BoardLandingPurposeTag[];
+  matchMode: BoardLandingMatchMode;
   iDance: BoardLandingIDance;
   direction: BoardLandingDirection;
 } {
   const params = new URLSearchParams(search || '');
   const rawIntent = (params.get('intent') || '').toLowerCase();
+  const rawPurposes = (params.get('purposes') || '')
+    .split(',')
+    .map((s) => s.trim().toLowerCase())
+    .filter((s): s is BoardLandingPurposeTag => (VALID_PURPOSES as readonly string[]).includes(s));
+  const rawMatch = (params.get('match') || '').toLowerCase();
   const rawIDance = (params.get('iDance') || params.get('idance') || '').toLowerCase();
   const rawDir = (params.get('direction') || '').toLowerCase();
   return {
@@ -147,6 +164,8 @@ export function parseBoardLandingSmartFilters(search: string): {
       rawIntent === 'hangout'
         ? rawIntent
         : 'all',
+    purposes: Array.from(new Set(rawPurposes)),
+    matchMode: rawMatch === 'strict' ? 'strict' : 'rank',
     iDance: rawIDance === 'leader' || rawIDance === 'follower' ? rawIDance : 'any',
     direction: rawDir === 'offer' || rawDir === 'seek' ? rawDir : 'all',
   };
@@ -167,6 +186,29 @@ export function matchesBoardLandingRole(post: BoardPostPublic, role: BoardLandin
   return post.role === role || post.role === 'any' || post.role === '';
 }
 
+/** Liefert die effektiven Partner-Zwecke eines `pairup`-Eintrags (Fallback `['registration']` bei Alt-Einträgen). */
+export function getBoardPostEffectivePurposes(post: BoardPostPublic): BoardLandingPurposeTag[] {
+  if (post.boardType !== 'pairup') return [];
+  const raw = Array.isArray(post.pairupPurposes) ? post.pairupPurposes : [];
+  const valid = raw.filter((p): p is BoardLandingPurposeTag => (VALID_PURPOSES as readonly string[]).includes(p));
+  return valid.length > 0 ? valid : ['registration'];
+}
+
+/** Zählt, wie viele der ausgewählten Mehrfach-Zwecke ein Eintrag abdeckt. */
+export function getBoardPostPurposeMatchCount(
+  post: BoardPostPublic,
+  selected: readonly BoardLandingPurposeTag[],
+): number {
+  if (selected.length === 0) return 0;
+  const effective = getBoardPostEffectivePurposes(post);
+  if (effective.length === 0) return 0;
+  let hits = 0;
+  for (const tag of selected) {
+    if (effective.includes(tag)) hits += 1;
+  }
+  return hits;
+}
+
 /** Motivationsfilter für die 4 realen WCS-Einstiege (`ticket`, `registration`, `strictly`, `hangout`). */
 export function matchesBoardLandingIntent(
   post: BoardPostPublic,
@@ -175,9 +217,7 @@ export function matchesBoardLandingIntent(
   if (!intent || intent === 'all') return true;
   if (intent === 'ticket') return post.boardType === 'ticket';
   if (post.boardType !== 'pairup') return false;
-  const purposes = Array.isArray(post.pairupPurposes) ? post.pairupPurposes : [];
-  if (purposes.length === 0) return intent === 'registration';
-  return purposes.includes(intent);
+  return getBoardPostEffectivePurposes(post).includes(intent);
 }
 
 /**
@@ -210,14 +250,10 @@ export function countBoardLandingIntents(posts: readonly BoardPostPublic[]): Boa
     if (post.boardType === 'ticket') {
       counts.ticket += 1;
     } else if (post.boardType === 'pairup') {
-      const purposes = Array.isArray(post.pairupPurposes) ? post.pairupPurposes : [];
-      if (purposes.length === 0) {
-        counts.registration += 1;
-      } else {
-        if (purposes.includes('registration')) counts.registration += 1;
-        if (purposes.includes('strictly')) counts.strictly += 1;
-        if (purposes.includes('hangout')) counts.hangout += 1;
-      }
+      const effective = getBoardPostEffectivePurposes(post);
+      if (effective.includes('registration')) counts.registration += 1;
+      if (effective.includes('strictly')) counts.strictly += 1;
+      if (effective.includes('hangout')) counts.hangout += 1;
     }
   }
   return counts;
@@ -228,15 +264,29 @@ export function filterBoardLandingPosts<T extends BoardPostPublic>(
   preset: BoardLandingPreset,
   filters: BoardLandingFilters = { role: '', event: '' },
 ): T[] {
-  return posts.filter(
-    (p) =>
-      matchesBoardLandingPreset(p, preset) &&
-      matchesBoardLandingIntent(p, filters.intent) &&
-      matchesBoardLandingIDance(p, filters.iDance) &&
-      (!filters.direction || filters.direction === 'all' || p.direction === filters.direction) &&
-      matchesBoardLandingRole(p, filters.role) &&
-      (!filters.event || p.eventId === filters.event),
-  );
+  const purposes = filters.purposes && filters.purposes.length > 0 ? filters.purposes : [];
+  const matchMode: BoardLandingMatchMode = filters.matchMode === 'strict' ? 'strict' : 'rank';
+
+  const matched = posts.filter((p) => {
+    if (!matchesBoardLandingPreset(p, preset)) return false;
+    if (!matchesBoardLandingIntent(p, filters.intent)) return false;
+    if (!matchesBoardLandingIDance(p, filters.iDance)) return false;
+    if (filters.direction && filters.direction !== 'all' && p.direction !== filters.direction) return false;
+    if (!matchesBoardLandingRole(p, filters.role)) return false;
+    if (filters.event && p.eventId !== filters.event) return false;
+    if (purposes.length > 0) {
+      const hits = getBoardPostPurposeMatchCount(p, purposes);
+      if (matchMode === 'strict' ? hits !== purposes.length : hits === 0) return false;
+    }
+    return true;
+  });
+
+  if (purposes.length >= 2) {
+    return [...matched].sort(
+      (a, b) => getBoardPostPurposeMatchCount(b, purposes) - getBoardPostPurposeMatchCount(a, purposes),
+    );
+  }
+  return matched;
 }
 
 export interface BoardCountryCount {

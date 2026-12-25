@@ -268,14 +268,20 @@ describe('Motivations-Kacheln & Smart-Match („Ich tanze …“)', () => {
     post({ id: 'p-any', boardType: 'pairup', direction: 'seek', role: 'any', pairupPurposes: [] }),
   ];
 
-  it('liest Smart-Match-Parameter robust aus der Query', () => {
-    expect(parseBoardLandingSmartFilters('?intent=Strictly&iDance=Leader&direction=seek')).toEqual({
+  it('liest Smart-Match- & Mehrfachauswahl-Parameter robust aus der Query', () => {
+    expect(
+      parseBoardLandingSmartFilters('?intent=Strictly&purposes=registration,strictly,invalid,strictly&match=strict&iDance=Leader&direction=seek'),
+    ).toEqual({
       intent: 'strictly',
+      purposes: ['registration', 'strictly'],
+      matchMode: 'strict',
       iDance: 'leader',
       direction: 'seek',
     });
-    expect(parseBoardLandingSmartFilters('?intent=foo&iDance=bar&direction=baz')).toEqual({
+    expect(parseBoardLandingSmartFilters('?intent=foo&iDance=bar&direction=baz&match=other')).toEqual({
       intent: 'all',
+      purposes: [],
+      matchMode: 'rank',
       iDance: 'any',
       direction: 'all',
     });
@@ -310,10 +316,30 @@ describe('Motivations-Kacheln & Smart-Match („Ich tanze …“)', () => {
     ]);
   });
 
-  it('baut Share-URL inklusive intent, iDance und direction', () => {
+  it('unterstützt Mehrfachauswahl mit Volltreffer-Sortierung (rank) und Nur-alle-Filter (strict)', () => {
+    const multiPosts = [
+      post({ id: 'only-reg', boardType: 'pairup', direction: 'seek', role: 'leader', pairupPurposes: ['registration'] }),
+      post({ id: 'both', boardType: 'pairup', direction: 'seek', role: 'leader', pairupPurposes: ['registration', 'strictly'] }),
+      post({ id: 'only-hang', boardType: 'pairup', direction: 'offer', role: 'follower', pairupPurposes: ['hangout'] }),
+    ];
     expect(
-      buildBoardLandingShareUrl('all', 'de', { intent: 'strictly', iDance: 'leader', direction: 'seek' }),
-    ).toBe('https://sugarpush.dance/de/swap-board/?intent=strictly&iDance=leader&direction=seek');
+      filterBoardLandingPosts(multiPosts, 'all', { role: '', event: '', purposes: ['registration', 'strictly'], matchMode: 'rank' }).map((p) => p.id),
+    ).toEqual(['both', 'only-reg']);
+    expect(
+      filterBoardLandingPosts(multiPosts, 'all', { role: '', event: '', purposes: ['registration', 'strictly'], matchMode: 'strict' }).map((p) => p.id),
+    ).toEqual(['both']);
+  });
+
+  it('baut Share-URL inklusive intent, purposes, matchMode, iDance und direction', () => {
+    expect(
+      buildBoardLandingShareUrl('all', 'de', {
+        intent: 'strictly',
+        purposes: ['registration', 'strictly'],
+        matchMode: 'strict',
+        iDance: 'leader',
+        direction: 'seek',
+      }),
+    ).toBe('https://sugarpush.dance/de/swap-board/?intent=strictly&purposes=registration%2Cstrictly&match=strict&iDance=leader&direction=seek');
   });
 });
 

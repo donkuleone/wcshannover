@@ -154,6 +154,24 @@ Statt abstrakter Einzel-Filter baut man einen natürlich lesbaren Mini-Filter ü
   - **Markenkonformes Inline-SVG-Icon** im Leerzustand (ersetzt das frühere `🌙`-Emoji).
 - **Event-Detailseite (`boardEmbed.ts`):** Schwellenwert-Filter ab ≥ 6 Einträgen bleibt weiterhin als Option offen.
 
+### 5.5 Feedback aus Live-Review (25.12.2026) – Mehrfachauswahl, Kompaktheit & Abgrenzung
+1. **Mehrfachauswahl ist Pflicht:** Tänzer:innen haben oft **mehrere Motivationen gleichzeitig** – z. B. *Warteliste / gemeinsame Anmeldung* **und** *Strictly-Partner:in*. Das Ziel ist dann, im Idealfall **eine Person zu finden, die beides sucht/anbietet**, um alles in einem Schritt abzuwickeln. Eine reine Einzelauswahl (1 aktive Kachel) bildet diesen realen Anwendungsfall nicht ab.
+   - *Produktidee:* Mehrfach wählbare Toggle-Chips; bei ≥ 2 gewählten Zwecken entweder **beide Treffer zuerst sortieren** (*„Volltreffer / 2 von 2“* oben) oder zwischen *„Alle gewählten“* (streng) und *„Mind. eins“* (offen) umschaltbar machen.
+2. **Kompaktere Ansicht gewünscht:** Die 4 großen Kacheln unter dem Hero nehmen zu viel vertikalen Platz ein (die eigentlichen Einträge rutschen zu weit nach unten). Die Filterung soll deutlich platzsparender sein.
+3. **Abgrenzung „Ticket“ vs. „Anmeldung / Warteliste“ klären:** Fachlich überlappt sich *„Register together“* (ich bin auf der Warteliste und brauche noch ein Ticket) mit *„Ticket suchen“*. Die Landingpage sollte diese beiden Ebenen widerspruchsfrei benennen und nicht wie völlig getrennte Welten darstellen.
+4. **Nächster Schritt:** Drei neue, kompakte Mock-Vorschläge mit Mehrfachauswahl vergleichen und anschließend final entscheiden.
+
+### 5.6 Nachgeschärfte Richtung (25.12.2026) – Kompakt (Vorschlag C) + Länderfilter
+- **Grundrichtung bestätigt:** Kompakte Werkzeugleiste nach Vorbild **Vorschlag C** (keine großen Kacheln).
+- **Pflichtelemente:**
+  - **Mehrfachauswahl** bei den Zwecken (`Anmeldung`, `Strictly`, `Social`) inkl. Kombi-Erkennung (*Beste zuerst* / *Nur alle*).
+  - **Smart Matching** (*„Ich tanze: Egal | Leader | Follower“*), Rollen **ausgeschrieben** (keine `L`/`F`-Abkürzungen).
+  - **Länderfilter (`Weltweit` / Land)** sichtbar in der Filterleiste integriert; ein zusätzlicher Stadtfilter ist aktuell nicht nötig (Land reicht außerhalb der USA in der Regel aus).
+- **Umgesetzt (25.12.2026 – Vorschlag C + Länder-Schnellchips):**
+  - Große 4er-Kacheln entfernt; Bereichsumschalter (`Alle | Tickets | Partnersuche`), Mehrfach-Zweck-Chips (`Anmeldung`, `Strictly`, `Social` bzw. auf `/ticket-swap/` `Alle | Abgeben | Gesucht`), Länder-Dropdown (`Weltweit`) und ausgeschriebenes **`Ich tanze: Egal | Leader | Follower`** sitzen kompakt in einer Werkzeugleiste (`src/pages/BoardLandingPage.tsx`).
+  - **Mehrfachauswahl & Volltreffer-Ranking (`src/lib/boardLanding.ts`):** Ab ≥ 2 gewählten Zwecken erscheint der Umschalter **`Beste zuerst`** (sortiert Kombi-Treffer nach oben, zeigt `x/x`-Badge & hebt Treffer-Chips hervor) vs. **`Nur alle (x/x)`**; teilbar über `?purposes=...&match=strict&iDance=...`.
+  - **Länder-Schnellchips:** Schmale Mikro-Zeile direkt unter der Werkzeugleiste mit `Alle` + bis zu 6 anklickbaren Länder-Badges (`DE (x)`, …) synchron zum Dropdown.
+
 ---
 
 ## 6. Pinnwand-Avatare (100 kuratierte Inline-SVG-Motive, 24.12.2026)

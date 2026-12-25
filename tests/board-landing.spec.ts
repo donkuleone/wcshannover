@@ -397,26 +397,51 @@ test.describe('Pinnwand-Landingpages (/swap-board/, /ticket-swap/, /partner-sear
     await expect(page.locator('[data-board-list] [data-board-entry]')).toHaveCount(1);
   });
 
-  test('Motivations-Kacheln, Ich-tanze-Smart-Match und Datenschutz-Leiste funktionieren', async ({ page }) => {
-    const posts = [
-      { ...post('t-l', 'ticket', 'leader'), direction: 'offer' },
-      { ...post('p-seek-l', 'pairup', 'leader'), direction: 'seek', pairupPurposes: ['strictly'] },
-      { ...post('p-offer-f', 'pairup', 'follower'), direction: 'offer', pairupPurposes: ['hangout'] },
-      { ...post('p-offer-l', 'pairup', 'leader'), direction: 'offer', pairupPurposes: ['hangout'] },
+  test('Kompakte C-Leiste: Mehrfachauswahl (Beste zuerst / Nur alle), Länder-Chips und Smart-Match', async ({ page }) => {
+    const events = [
+      { ...EVENT, id: 'ev-de', titel: 'Berlin Open', region: 'berlin', regionLabel: 'Berlin', countryCode: 'DE', wsdc: false },
+      { ...EVENT, id: 'ev-dk', titel: 'Copenhagen Swing', region: 'kopenhagen', regionLabel: 'Kopenhagen', countryCode: 'DK', wsdc: false },
     ];
-    await mockBoard(page, posts);
+    const posts = [
+      { ...post('p-both', 'pairup', 'leader'), eventId: 'ev-de', direction: 'seek', pairupPurposes: ['registration', 'strictly'] },
+      { ...post('p-reg', 'pairup', 'follower'), eventId: 'ev-dk', direction: 'offer', pairupPurposes: ['registration'] },
+      { ...post('p-hang', 'pairup', 'leader'), eventId: 'ev-de', direction: 'offer', pairupPurposes: ['hangout'] },
+      { ...post('t-l', 'ticket', 'leader'), eventId: 'ev-de', direction: 'offer' },
+    ];
+    await page.route('**/data/events.json', (route) =>
+      route.fulfill({
+        json: { schemaVersion: 1, generatedAt: '', todayIso: '2099-01-01', count: events.length, regionalCount: 0, wsdcCount: 0, events },
+      }),
+    );
+    await page.route('**/api/board?all=1', (route) => route.fulfill({ json: { ok: true, posts } }));
     await page.goto('/swap-board/', { waitUntil: 'domcontentloaded' });
 
-    await expect(page.locator('[data-board-intents] [data-intent-card]')).toHaveCount(4);
+    await expect(page.locator('[data-board-intents]')).toHaveCount(0);
+    await expect(page.locator('[data-board-purposes] [data-purpose-chip]')).toHaveCount(3);
     await expect(page.locator('[data-board-trust]')).toBeVisible();
+    await expect(page.locator('[data-country-chip="DE"]')).toBeVisible();
+    await expect(page.locator('[data-country-chip="DK"]')).toBeVisible();
 
-    // Klick auf „Strictly“ filtert auf Strictly-Eintrag
-    await page.locator('[data-intent-card="strictly"]').click();
+    // Mehrfachauswahl: Waitlist + Strictly -> 2 Treffer (2/2 oben, 1/2 darunter)
+    await page.locator('[data-purpose-chip="registration"]').click();
+    await page.locator('[data-purpose-chip="strictly"]').click();
+    await expect(page.locator('[data-board-entry]')).toHaveCount(2);
+    await expect(page.locator('[data-board-match-badge]').first()).toContainText('2/2');
+
+    // Strenger Modus: „All selected (2/2)“ -> nur noch Volltreffer
+    await page.locator('[data-match-mode="strict"]').click();
     await expect(page.locator('[data-board-entry]')).toHaveCount(1);
-    await page.locator('[data-intent-card="strictly"]').click();
+
+    // Länder-Chip DK -> 0 Treffer für 2/2, dann Zurücksetzen -> alle 4 Einträge
+    await page.locator('[data-country-chip="DK"]').click();
+    await expect(page.locator('[data-board-entry]')).toHaveCount(0);
+    await page.locator('[data-country-chip=""]').click();
+    await page.locator('[data-match-mode="rank"]').click();
+    await page.locator('[data-purpose-chip="registration"]').click();
+    await page.locator('[data-purpose-chip="strictly"]').click();
     await expect(page.locator('[data-board-entry]')).toHaveCount(4);
 
-    // „Ich tanze: Leader“ zeigt Leader-Ticket, Leader-Gesuch und Follower-Angebot (aber NICHT p-offer-l)
+    // „Ich tanze: Leader“ zeigt p-both (seek leader), p-reg (offer follower) & t-l (offer leader) – NICHT p-hang (offer leader)
     await page.locator('[data-idance-btn="leader"]').click();
     await expect(page.locator('[data-board-entry]')).toHaveCount(3);
   });

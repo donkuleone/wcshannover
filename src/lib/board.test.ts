@@ -16,6 +16,7 @@ import {
   buildBoardMessageEmail,
   buildBoardReminderEmail,
   deriveBoardManageToken,
+  evaluatePairupLevelMatch,
   extractDefaultBoardPrice,
   findMatchingBoardPosts,
   formatBoardCountChipText,
@@ -1127,6 +1128,68 @@ describe('board helpers', () => {
     expect(oneMatchEn.text).toContain('Good news: 1 existing post on the board already matches yours:');
     expect(oneMatchEn.html).toContain('View matching posts on the board');
   });
+
+  it('enforces WSDC level rules for strictly-only matches and allows Newcomer in Novice at lower priority', () => {
+    expect(evaluatePairupLevelMatch('Newcomer', 'Newcomer')).toBe('exact');
+    expect(evaluatePairupLevelMatch('Novice', 'Newcomer')).toBe('newcomer_in_novice');
+    expect(evaluatePairupLevelMatch('Newcomer', 'Novice')).toBe('incompatible');
+    expect(evaluatePairupLevelMatch('Intermediate', 'Intermediate')).toBe('exact');
+    expect(evaluatePairupLevelMatch('Intermediate', 'Advanced')).toBe('incompatible');
+    expect(evaluatePairupLevelMatch('Novice', 'Intermediate')).toBe('incompatible');
+    expect(evaluatePairupLevelMatch('Intermediate', '')).toBe('unspecified');
+    expect(evaluatePairupLevelMatch('', 'Novice')).toBe('unspecified');
+
+    const base = {
+      eventId: 'evt-1',
+      boardType: 'pairup' as const,
+      ticketKind: '',
+      role: 'leader' as const,
+      price: '',
+      note: '',
+    };
+    const candidates = [
+      { ...base, id: 'off_newcomer', direction: 'offer' as const, level: 'Newcomer', pairupPurposes: ['strictly' as const], displayName: 'Newc', createdAt: '2026-12-01T08:00:00Z' },
+      { ...base, id: 'off_novice', direction: 'offer' as const, level: 'Novice', pairupPurposes: ['strictly' as const], displayName: 'Nov', createdAt: '2026-12-02T08:00:00Z' },
+      { ...base, id: 'off_inter', direction: 'offer' as const, level: 'Intermediate', pairupPurposes: ['strictly' as const], displayName: 'Int', createdAt: '2026-12-01T07:00:00Z' },
+      { ...base, id: 'off_empty', direction: 'offer' as const, level: '', pairupPurposes: ['strictly' as const], displayName: 'AnyLvl', createdAt: '2026-12-01T06:00:00Z' },
+    ];
+
+    // Seeking Novice Strictly: exact Novice first, Newcomer second (lower priority), empty third; Intermediate excluded
+    const seekNovice = findMatchingBoardPosts(
+      { eventId: 'evt-1', boardType: 'pairup', direction: 'seek', role: 'leader', level: 'Novice', pairupPurposes: ['strictly'] },
+      candidates,
+    );
+    expect(seekNovice.map((m) => m.post.id)).toEqual(['off_novice', 'off_newcomer', 'off_empty']);
+    expect(seekNovice[0].levelMatch).toBe('exact');
+    expect(seekNovice[1].levelMatch).toBe('newcomer_in_novice');
+    expect(seekNovice[2].levelMatch).toBe('unspecified');
+
+    // Seeking Newcomer Strictly: Novice MUST NOT match
+    const seekNewcomer = findMatchingBoardPosts(
+      { eventId: 'evt-1', boardType: 'pairup', direction: 'seek', role: 'leader', level: 'Newcomer', pairupPurposes: ['strictly'] },
+      candidates,
+    );
+    expect(seekNewcomer.map((m) => m.post.id)).toEqual(['off_newcomer', 'off_empty']);
+
+    // Seeking Intermediate Strictly: only Intermediate and unspecified match
+    const seekInter = findMatchingBoardPosts(
+      { eventId: 'evt-1', boardType: 'pairup', direction: 'seek', role: 'leader', level: 'Intermediate', pairupPurposes: ['strictly'] },
+      candidates,
+    );
+    expect(seekInter.map((m) => m.post.id)).toEqual(['off_inter', 'off_empty']);
+
+    // Hangout / registration: NO hard level exclusion (all compatible roles match, exact level ranked higher)
+    const hangoutCandidates = [
+      { ...base, id: 'h_adv', direction: 'offer' as const, level: 'Advanced', pairupPurposes: ['hangout' as const], displayName: 'AdvH', createdAt: '2026-12-01T08:00:00Z' },
+      { ...base, id: 'h_nov', direction: 'offer' as const, level: 'Novice', pairupPurposes: ['hangout' as const], displayName: 'NovH', createdAt: '2026-12-02T08:00:00Z' },
+    ];
+    const hangoutMatches = findMatchingBoardPosts(
+      { eventId: 'evt-1', boardType: 'pairup', direction: 'seek', role: 'leader', level: 'Novice', pairupPurposes: ['hangout'] },
+      hangoutCandidates,
+    );
+    expect(hangoutMatches.map((m) => m.post.id)).toEqual(['h_nov', 'h_adv']);
+  });
 });
+
 
 

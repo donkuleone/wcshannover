@@ -1380,6 +1380,20 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
       if (k === 'party') return 'Party Pass';
       return 'Ticket';
     }
+    function evalPairupLvlMatch(seekLvl, offerLvl) {
+      var s = wsdcLvlIdx(seekLvl);
+      var o = wsdcLvlIdx(offerLvl);
+      if (s < 0 || o < 0) return 'unspecified';
+      if (s === o) return 'exact';
+      if (o === 0 && s === 1) return 'newcomer_in_novice';
+      return 'incompatible';
+    }
+    function lvlMatchRank(kind) {
+      if (!kind || kind === 'exact') return 0;
+      if (kind === 'newcomer_in_novice') return 1;
+      if (kind === 'unspecified') return 2;
+      return 3;
+    }
     function findLiveMatches() {
       if (!compForm || !activeType || !activeDirection) return [];
       var roleEl = compForm.role;
@@ -1394,7 +1408,8 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
       if (isTicket && draftKinds.length === 0) return [];
       if (!isTicket && draftPurposes.length === 0) return [];
       var lvlEl = compForm.level;
-      var draftLvlIdx = !isTicket && lvlEl ? wsdcLvlIdx(lvlEl.value) : -1;
+      var draftLvl = !isTicket && lvlEl ? String(lvlEl.value || '').trim() : '';
+      var draftLvlIdx = !isTicket ? wsdcLvlIdx(draftLvl) : -1;
       var out = [];
       for (var i = 0; i < posts.length; i++) {
         var p = posts[i];
@@ -1404,6 +1419,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         var overlap = 0;
         var draftCount = 0;
         var lvlDist = null;
+        var lvlMatch = null;
         if (isTicket) {
           var pKinds = splitCsvValues(p.ticketKind);
           draftCount = draftKinds.length;
@@ -1414,18 +1430,27 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         } else {
           var pPurposes = splitCsvValues(p.pairupPurposes);
           if (pPurposes.length === 0) pPurposes = ['registration'];
+          var shared = [];
           draftCount = draftPurposes.length;
           for (var k = 0; k < draftPurposes.length; k++) {
-            if (pPurposes.indexOf(draftPurposes[k]) >= 0) overlap++;
+            if (pPurposes.indexOf(draftPurposes[k]) >= 0) shared.push(draftPurposes[k]);
           }
+          overlap = shared.length;
           if (overlap === 0) continue;
+          var seekLvl = activeDirection === 'seek' ? draftLvl : p.level;
+          var offerLvl = activeDirection === 'offer' ? draftLvl : p.level;
+          lvlMatch = evalPairupLvlMatch(seekLvl, offerLvl);
+          var isStrictlyOnly = shared.length === 1 && shared[0] === 'strictly';
+          if (isStrictlyOnly && lvlMatch === 'incompatible') continue;
           var pLvlIdx = wsdcLvlIdx(p.level);
           if (draftLvlIdx >= 0 && pLvlIdx >= 0) lvlDist = Math.abs(draftLvlIdx - pLvlIdx);
         }
-        out.push({ post: p, overlap: overlap, draftCount: draftCount, lvlDist: lvlDist });
+        out.push({ post: p, overlap: overlap, draftCount: draftCount, lvlDist: lvlDist, lvlMatch: lvlMatch });
       }
       out.sort(function (a, b) {
         if (b.overlap !== a.overlap) return b.overlap - a.overlap;
+        var rDiff = lvlMatchRank(a.lvlMatch) - lvlMatchRank(b.lvlMatch);
+        if (rDiff !== 0) return rDiff;
         if (a.lvlDist !== b.lvlDist) {
           if (a.lvlDist === null) return 1;
           if (b.lvlDist === null) return -1;
@@ -1451,6 +1476,9 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
       var tag = p.boardType === 'pairup'
         ? (m.overlap + '/' + m.draftCount + (isEn ? ' purposes' : ' Zwecke'))
         : matchTicketKindLabel(splitCsvValues(p.ticketKind)[0] || '');
+      if (p.boardType === 'pairup' && m.lvlMatch === 'newcomer_in_novice') {
+        tag += ' · Newcomer → Novice';
+      }
       var meta = [];
       if (p.boardType === 'pairup' && p.level) meta.push(p.level);
       var r = String(p.role || 'any').toLowerCase();

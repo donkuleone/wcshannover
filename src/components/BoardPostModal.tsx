@@ -243,7 +243,7 @@ export function BoardPostModal({
 
   const renderLiveMatchCard = (m: BoardMatchResult) => {
     const p = m.post;
-    const tag =
+    const baseTag =
       p.boardType === 'pairup'
         ? isDe
           ? `${m.overlapCount}/${m.draftCount} Zwecke`
@@ -252,6 +252,10 @@ export function BoardPostModal({
             const firstKind = normalizeBoardTicketKinds(p.ticketKind)[0];
             return firstKind ? ticketKindLabel(firstKind) : isDe ? 'Ticket' : 'Ticket';
           })();
+    const tag =
+      p.boardType === 'pairup' && m.levelMatch === 'newcomer_in_novice'
+        ? `${baseTag} · Newcomer → Novice`
+        : baseTag;
     const metaParts: string[] = [];
     if (p.boardType === 'pairup' && p.level) metaParts.push(p.level);
     metaParts.push(roleDisplayLabel(p.role));

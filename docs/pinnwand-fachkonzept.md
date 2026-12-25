@@ -348,22 +348,27 @@ Alle Matching-Stufen nutzen dieselbe reine Hilfsfunktion in `src/lib/board.ts` (
   - Kompatible `role` (`leader`, `follower`, `any` passt zu beiden Rollen).
   - **Preis / Budget bewusst ausgeklammert *(Entscheidung 25.12.2026)*:** Der Preis wird beim Matching erstmal **gar nicht** berücksichtigt – Preisverhandlungen klären die Beteiligten direkt untereinander.
 - **`pairup` ↔ `pairup`:**
-  - Mindestens ein gemeinsamer Zweck in `pairupPurposes` (`registration`, `strictly`, `hangout`).
+  - Mindestens ein gemeinsamer Zweck in `pairupPurposes` (`registration`, `strictly`, `hangout` – bewusst **„Hangout“** statt „Social“, da „Social“ im WCS-Kontext oft synonym für Tanzparty steht).
   - Komplementäre Zielrolle (`draft.role === post.role`, oder eine Seite ist `any`; da `seek + leader` einen Leader sucht und `offer + leader` sich als Leader anbietet).
-  - **WSDC-Level:** Im MVP für das **Ranking** (näheres Level zuerst), nicht als harter Ausschluss – bei `registration`/`hangout` ist ein Level-Unterschied meist unkritisch.
-- **Sortierung & Limit:** Zuerst nach meisten Überschneidungen (`overlapCount`), danach näheres WSDC-Level (`pairup`), danach FIFO (`createdAt ASC`). Hart auf **höchstens 3 Treffer** (`BOARD_LIVE_MATCH_MAX_RESULTS = 3`) begrenzt.
+  - **WSDC-Level (`evaluatePairupLevelMatch`, *entschieden & umgesetzt am 25.12.2026*):**
+    - **Harter Ausschluss nur bei reinem `strictly`-Match** (wenn `strictly` der *einzige* gemeinsame Zweck ist). Für `registration` (Event-Registrierung) und `hangout` ist das WSDC-Level unerheblich – dort bleibt es nur ein weiches Ranking-Kriterium.
+    - **`offer = Newcomer` & `seek = Novice`:** Erlaubt (`'newcomer_in_novice'`), aber **niederpriorisiert** (mit dezentem Badge `Newcomer → Novice`), weil Newcomer in Novice starten dürfen.
+    - **Umgekehrt (`offer = Novice` & `seek = Newcomer`):** **Kein Match** (`'incompatible'`) – wer bereits einen Novice-Punkt hat, darf nicht mehr in Newcomer starten.
+    - **Ab `Novice` aufwärts:** Nur **exakte Übereinstimmung** (`Novice ↔ Novice`, `Intermediate ↔ Intermediate`, `Advanced ↔ Advanced`, `All Star ↔ All Star`, `Champion ↔ Champion`).
+    - **`Keine Angabe` (`""`):** Kein harter Ausschluss (`'unspecified'`), aber im Ranking hinter exakten Matches.
+- **Sortierung & Limit:** Zuerst nach meisten Überschneidungen (`overlapCount`), danach Level-Match-Rang (`exact` → `newcomer_in_novice` → `unspecified` → `incompatible` bei Nicht-`strictly`), danach Level-Abstand (`pairup`), danach FIFO (`createdAt ASC`). Hart auf **höchstens 3 Treffer** (`BOARD_LIVE_MATCH_MAX_RESULTS = 3`) begrenzt.
 - **Cross-Match (`pairup`/`registration` ↔ `ticket`/`offer`):** Fachlich gelegentlich interessant, im MVP aber bewusst **noch nicht** aktivieren, um Fehlalarme gering zu halten.
 
 ### 9.4 Verbindliche Leitplanken & Umsetzung
 
 #### Stufe 1 – Live-Vorschläge beim Erstellen (`BoardPostModal.tsx` & `boardEmbed.ts`) *(✅ umgesetzt am 25.12.2026 – Variante A)*
 - **Erst nach vollständiger Grundauswahl anzeigen (Progressive Disclosure) *(bestätigt, 25.12.2026)*:** Erst sobald Event, Kategorie (`ticket`/`pairup`), Richtung (`offer`/`seek`), Rolle sowie mind. 1 Ticket-Art (`ticket`) bzw. Zweck (`pairup`) gewählt sind.
-- **Variante A – Einheitliches Kartenformat, max. 3 Treffer *(entschieden & umgesetzt, 25.12.2026)*:** Zeigt den **1 besten Treffer** vollständig (Alias, Badge, kompletter Satz ohne Abschneiden, Meta-Zeile, Button *„Ansehen“* bzw. *„Schreiben“* direkt via `openMsg`). Bis zu **2 weitere Treffer** (also insgesamt **höchstens 3**) klappen im exakt identischen Kartenformat aus.
+- **Variante A – Einheitliches Kartenformat, max. 3 Treffer *(entschieden & umgesetzt, 25.12.2026)*:** Zeigt den **1 besten Treffer** vollständig (Alias, Badge inkl. `Newcomer → Novice` bei niederpriorisiertem Strictly-Match, kompletter Satz ohne Abschneiden, Meta-Zeile, Button *„Ansehen“* bzw. *„Schreiben“* direkt via `openMsg`). Bis zu **2 weitere Treffer** (also insgesamt **höchstens 3**) klappen im exakt identischen Kartenformat aus.
 - **Still bei 0 Treffern *(entschieden & umgesetzt, 25.12.2026)*:** Keine „0 Treffer“-Box (0 % UI-Rauschen).
 - **Zweisprachig (DE/EN):** Nutzt die bestehende Satzvorschau und das Marken-Icon `SPARKLE_ICON_SVG` (`src/lib/brandIcons.ts`).
 
 #### Stufe 1b – Passende Treffer in der Freischaltungsmail (`functions/api/board-action.ts` & `buildBoardManageEmail`) *(✅ umgesetzt am 25.12.2026)*
-- Beim erstmaligen Übergang **`pending → active`** (`action === 'confirm'`) sucht das Backend andere aktive Einträge desselben Events (`id != ? AND LOWER(email) != LOWER(?)`) über `findMatchingBoardPosts` (max. 3 Treffer, ohne Preis-Filter).
+- Beim erstmaligen Übergang **`pending → active`** (`action === 'confirm'`) sucht das Backend andere aktive Einträge desselben Events (`id != ? AND LOWER(email) != LOWER(?)`) über `findMatchingBoardPosts` (max. 3 Treffer, ohne Preis-Filter, inkl. WSDC-Strictly-Regel).
 - Gibt es mind. 1 Treffer, erscheinen die strukturierten Satzvorschauen (`formatBoardPostSummary`) samt Direktbutton zur Event-Pinnwand (`#board`) direkt in der bestehenden Bestätigungsmail (**DE/EN, Plain-Text + HTML** via `renderMailBulletList`).
 - Bei `0` Treffern bleibt die Mail **100 % unverändert**. Keine Zusatz-Mail, keine D1-Migration, fehlertolerantes `try/catch`.
 
@@ -371,8 +376,8 @@ Alle Matching-Stufen nutzen dieselbe reine Hilfsfunktion in `src/lib/board.ts` (
 - Vorerst **nicht nötig**, da Stufe 1 + Stufe 1b bereits den Großteil abfangen. Falls später doch gewünscht, gelten die bereits abgestimmten Leitplanken: Trigger erst nach DOI (`pending → active`), kein Preis-Filter, 1-Klick-Opt-out/Erledigt, keine fremden E-Mail-Adressen, und Schutz vor „Ansturm“-Effekt (z. B. Sofort-Cap 3–5).
 
 ### 9.5 Umsetzungsstand
-1. **Schritt 1 *(✅ umgesetzt am 25.12.2026)*:** Gemeinsame Matching-Funktion `findMatchingBoardPosts` (`BOARD_LIVE_MATCH_MAX_RESULTS = 3`) + Unit-Tests in `src/lib/board.ts` / `src/lib/board.test.ts`.
-2. **Schritt 2 *(✅ umgesetzt am 25.12.2026)*:** **Stufe 1** (Variante A, einheitliches Kartenformat, max. 3 Treffer, still bei 0 Treffern) in `BoardPostModal.tsx` (über `BoardLandingPage.tsx`) und `boardEmbed.ts` (DE & EN).
+1. **Schritt 1 *(✅ umgesetzt am 25.12.2026)*:** Gemeinsame Matching-Funktion `findMatchingBoardPosts` (`BOARD_LIVE_MATCH_MAX_RESULTS = 3`) + `evaluatePairupLevelMatch` + Unit-Tests in `src/lib/board.ts` / `src/lib/board.test.ts`.
+2. **Schritt 2 *(✅ umgesetzt am 25.12.2026)*:** **Stufe 1** (Variante A, einheitliches Kartenformat, max. 3 Treffer, still bei 0 Treffern, inkl. `Newcomer → Novice`-Badge) in `BoardPostModal.tsx` (über `BoardLandingPage.tsx`) und `boardEmbed.ts` (DE & EN).
 3. **Schritt 3 *(✅ umgesetzt am 25.12.2026)*:** **Stufe 1b** – passende Treffer (max. 3) direkt in `buildBoardManageEmail` (DE/EN, Text + HTML) beim Freischalten (`action === 'confirm'`).
 4. **Schritt 4 *(zurückgestellt)*:** Separate Match-Alert-Mail an bestehende Einträge (Stufe 2) nur bei realem Bedarf nachziehen.
 
@@ -381,4 +386,5 @@ Alle Matching-Stufen nutzen dieselbe reine Hilfsfunktion in `src/lib/board.ts` (
   - *Bestätigt & umgesetzt:* Stufe 1 als **Variante A** (1 bester Treffer direkt + Aufklapper, **einheitliches Kartenformat** ohne Abschneiden, **höchstens 3 Treffer**, still bei 0 Treffern, erst nach vollständiger Grundauswahl, ruhig & nicht blockierend).
   - *Entschieden:* **Preis/Budget wird beim Matching komplett ausgeklammert** (klären die Beteiligten untereinander).
   - *Entschieden & umgesetzt:* **Stufe 2 (separate Match-Alert-Mails an bestehende Einträge) bewusst zurückgestellt**, da Stufe 1 den Großteil abfängt. Für den unwahrscheinlichen Parallel-Fall werden stattdessen passende Gegenstücke (max. 3) **direkt in der Freischaltungs-/Bestätigungsmail** (`buildBoardManageEmail`) aufgeführt.
+  - *Entschieden & umgesetzt:* **WSDC-Level-Matching nur bei reinem `strictly`-Match hart filtern** (`Newcomer` darf als `offer` in `seek = Novice` starten, aber niederpriorisiert; umgekehrt gesperrt; ab `Novice` nur exakte Übereinstimmung). Für `registration` und **`hangout`** (nicht „Social“!) bleibt das Level unerheblich.
 

@@ -2141,6 +2141,8 @@ export interface BoardMatchDraft {
   excludePostId?: string;
 }
 
+export type BoardLevelMatchKind = 'exact' | 'newcomer_in_novice' | 'unspecified' | 'incompatible';
+
 export interface BoardMatchResult {
   post: BoardPostPublic;
   /** Anzahl übereinstimmender Zwecke (`pairup`) bzw. Ticket-Arten (`ticket`). */
@@ -2149,6 +2151,8 @@ export interface BoardMatchResult {
   draftCount: number;
   /** Abstand der WSDC-Level (0 = identisch, null = mind. einmal nicht angegeben). */
   levelDistance: number | null;
+  /** WSDC-Level-Bewertung für `pairup` (`null` bei `ticket`). */
+  levelMatch: BoardLevelMatchKind | null;
 }
 
 function getWsdcLevelIndex(level: string | undefined): number | null {
@@ -2156,6 +2160,33 @@ function getWsdcLevelIndex(level: string | undefined): number | null {
   if (!cleaned) return null;
   const idx = WSDC_LEVELS.findIndex((lvl) => lvl.toLowerCase() === cleaned);
   return idx >= 0 ? idx : null;
+}
+
+function getLevelMatchRank(kind: BoardLevelMatchKind | null): number {
+  if (kind === null || kind === 'exact') return 0;
+  if (kind === 'newcomer_in_novice') return 1;
+  if (kind === 'unspecified') return 2;
+  return 3;
+}
+
+/**
+ * Bewertet die WSDC-Level-Kompatibilität für `pairup`-Matches (siehe `docs/pinnwand-fachkonzept.md` §9.3).
+ * - Identische Level → `'exact'` (höchste Priorität).
+ * - `offer = Newcomer` & `seek = Novice` → `'newcomer_in_novice'` (erlaubt, aber niederpriorisiert;
+ *   umgekehrt darf ein Novice nicht mehr in Newcomer starten).
+ * - Mindestens eine Seite ohne Angabe → `'unspecified'` (kein harter Ausschluss).
+ * - Alle anderen Kombinationen → `'incompatible'` (bei reinem `strictly`-Match Ausschluss).
+ */
+export function evaluatePairupLevelMatch(
+  seekLevel: string | undefined,
+  offerLevel: string | undefined,
+): BoardLevelMatchKind {
+  const seekIdx = getWsdcLevelIndex(seekLevel);
+  const offerIdx = getWsdcLevelIndex(offerLevel);
+  if (seekIdx === null || offerIdx === null) return 'unspecified';
+  if (seekIdx === offerIdx) return 'exact';
+  if (offerIdx === 0 && seekIdx === 1) return 'newcomer_in_novice';
+  return 'incompatible';
 }
 
 /**
@@ -2167,8 +2198,11 @@ function getWsdcLevelIndex(level: string | undefined): number | null {
  * - Selbes Event, selbe Kategorie, gegensätzliche Richtung (`offer` ↔ `seek`).
  * - Rolle kompatibel (`draft.role === post.role`, oder eine Seite ist `any`).
  * - Preis/Budget wird bewusst **nicht** berücksichtigt.
- * - Sortierung: meiste Überschneidungen zuerst, danach näheres WSDC-Level (`pairup`),
- *   danach FIFO (`createdAt ASC` – älteste Wartende zuerst).
+ * - WSDC-Level (`pairup`): harter Ausschluss **nur**, wenn `strictly` der einzige gemeinsame Zweck ist
+ *   (`registration` und `hangout` bleiben unabhängig vom Level). `offer = Newcomer` darf in
+ *   `seek = Novice` starten (niederpriorisiert), umgekehrt gesperrt.
+ * - Sortierung: meiste Überschneidungen zuerst, danach Level-Match-Rang (`exact` → `newcomer_in_novice`
+ *   → `unspecified` → `incompatible`), danach Level-Abstand (`pairup`), danach FIFO (`createdAt ASC`).
  * - Ergebnis ist auf höchstens `maxResults` (Standard `3`) begrenzt.
  */
 export function findMatchingBoardPosts(
@@ -2205,6 +2239,7 @@ export function findMatchingBoardPosts(
     let overlapCount = 0;
     let draftCount = 0;
     let levelDistance: number | null = null;
+    let levelMatch: BoardLevelMatchKind | null = null;
 
     if (isTicket) {
       const postKinds = normalizeBoardTicketKinds(post.ticketKind || '');
@@ -2213,20 +2248,30 @@ export function findMatchingBoardPosts(
       if (overlapCount === 0) continue;
     } else {
       const postPurposes = normalizeBoardPairupPurposes(post.pairupPurposes);
+      const sharedPurposes = draftPurposes.filter((p) => postPurposes.includes(p));
       draftCount = draftPurposes.length;
-      overlapCount = draftPurposes.filter((p) => postPurposes.includes(p)).length;
+      overlapCount = sharedPurposes.length;
       if (overlapCount === 0) continue;
+
+      const seekLevel = draft.direction === 'seek' ? draft.level : post.level;
+      const offerLevel = draft.direction === 'offer' ? draft.level : post.level;
+      levelMatch = evaluatePairupLevelMatch(seekLevel, offerLevel);
+      const isStrictlyOnly = sharedPurposes.length === 1 && sharedPurposes[0] === 'strictly';
+      if (isStrictlyOnly && levelMatch === 'incompatible') continue;
+
       const postLevelIdx = getWsdcLevelIndex(post.level);
       if (draftLevelIdx !== null && postLevelIdx !== null) {
         levelDistance = Math.abs(draftLevelIdx - postLevelIdx);
       }
     }
 
-    results.push({ post, overlapCount, draftCount, levelDistance });
+    results.push({ post, overlapCount, draftCount, levelDistance, levelMatch });
   }
 
   results.sort((a, b) => {
     if (b.overlapCount !== a.overlapCount) return b.overlapCount - a.overlapCount;
+    const rankDiff = getLevelMatchRank(a.levelMatch) - getLevelMatchRank(b.levelMatch);
+    if (rankDiff !== 0) return rankDiff;
     if (a.levelDistance !== b.levelDistance) {
       if (a.levelDistance === null) return 1;
       if (b.levelDistance === null) return -1;

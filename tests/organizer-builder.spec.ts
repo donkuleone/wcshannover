@@ -163,8 +163,47 @@ test.describe('Veranstalter-Embed-Baukasten (/for-organizers/)', () => {
     await page.keyboard.press('Escape');
     await expect(lightbox).toHaveCount(0);
 
-    // Und Midnight Swing rendert das echte Link-Snippet aus buildLinkHtml
+    // Und Midnight Swing rendert standardmäßig das echte Link-Snippet aus buildLinkHtml
     const linkMockupFrame = page.frameLocator('[data-mockup-live-link]').first();
     await expect(linkMockupFrame.locator('a')).toContainText(/Visit the community board|Zur Community-Pinnwand/);
+
+    // Format-Umschalter oben im Header von Midnight Swing: Nudge -> Liste -> Link (ohne Großansicht zu öffnen)
+    const midnightToggle = page.locator('[data-mockup-format-toggle="midnight"]');
+    await midnightToggle.locator('[data-mockup-format="nudge"]').click();
+    await expect(lightbox).toHaveCount(0);
+    await expect(page.locator('[data-mockup-live-nudge]')).toBeVisible();
+    await expect
+      .poll(async () =>
+        page
+          .frameLocator('[data-mockup-live-nudge]')
+          .first()
+          .locator('sugarpush-board')
+          .evaluate((el) => (el.shadowRoot?.textContent ?? '').replace(/\s+/g, ' ')),
+      )
+      .toMatch(/2 (tickets available|Tickets zur Weitergabe)/);
+
+    await midnightToggle.locator('[data-mockup-format="board"]').click();
+    await expect(page.locator('[data-mockup-live-board]')).toHaveCount(2);
+
+    // Format-Umschalter in River City WCS: Link -> Nudge -> Liste
+    const riverToggle = page.locator('[data-mockup-format-toggle="rivercity"]');
+    await riverToggle.locator('[data-mockup-format="link"]').click();
+    await expect(page.locator('[data-mockup-live-link]')).toHaveCount(1);
+    await riverToggle.locator('[data-mockup-format="nudge"]').click();
+    await expect(page.locator('[data-mockup-live-nudge]')).toHaveCount(1);
+    await riverToggle.locator('[data-mockup-format="board"]').click();
+    await expect(page.locator('[data-mockup-live-board]')).toHaveCount(2);
+
+    // Großansicht von Midnight Swing zeigt denselben Modus (Liste) inkl. Datenumschalter
+    await page.getByRole('button', { name: /Enlarge Midnight Swing|Mockup Midnight Swing/ }).click();
+    await expect(lightbox).toBeVisible();
+    await expect(lightbox.locator('[data-mockup-lightbox-data-toggle]')).toBeVisible();
+    await lightbox.locator('[data-mockup-lightbox-format-toggle="midnight"] [data-mockup-format="link"]').click();
+    await expect(lightbox.locator('[data-mockup-lightbox-data-toggle]')).toHaveCount(0);
+    await expect(lightbox.locator('[data-mockup-live-link]')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(lightbox).toHaveCount(0);
+    // Synchron zurück auf die Karte übernommen
+    await expect(midnightToggle.locator('[data-mockup-format="link"]')).toHaveAttribute('aria-pressed', 'true');
   });
 });

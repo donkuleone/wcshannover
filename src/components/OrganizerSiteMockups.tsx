@@ -7,6 +7,7 @@ import {
   embedMarkup,
   exampleEventUrl,
   samplePosts,
+  type ExampleEvent,
   type PreviewDataMode,
 } from '../lib/organizerEmbed.ts';
 import type { SelectedEmbedEvent } from './EmbedBuilder';
@@ -14,6 +15,12 @@ import type { SelectedEmbedEvent } from './EmbedBuilder';
 const MOCKUP_BASE_WIDTH = 920;
 
 export type OrganizerMockupId = 'midnight' | 'rivercity';
+export type OrganizerMockupFormat = 'board' | 'nudge' | 'link';
+
+export const DEFAULT_MOCKUP_FORMATS: Record<OrganizerMockupId, OrganizerMockupFormat> = {
+  midnight: 'link',
+  rivercity: 'board',
+};
 
 function ScaledViewport({
   children,
@@ -74,26 +81,278 @@ function ScaledViewport({
   );
 }
 
-function buildMidnightLinkDoc(isDe: boolean, selectedEvent?: SelectedEmbedEvent | null): string {
+function buildMockupLinkDoc(
+  isDe: boolean,
+  ex: ExampleEvent,
+  theme: 'dark' | 'light',
+  selectedEvent?: SelectedEmbedEvent | null,
+): string {
   const lang = isDe ? 'de' : 'en';
-  const ex = EXAMPLE_EVENTS.midnight;
   const url = selectedEvent ? selectedEvent.url : exampleEventUrl(ex, lang);
   const linkHtml = buildLinkHtml({ eventUrl: url, lang });
-  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}html,body{margin:0;padding:0;background:transparent;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}a{display:inline-block;font-size:14px;font-weight:700;color:#2dd4bf;text-decoration:underline;line-height:1.4}</style></head><body>${linkHtml}</body></html>`;
+  const linkColor = theme === 'dark' ? '#2dd4bf' : '#0f766e';
+  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}html,body{margin:0;padding:0;background:transparent;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}a{display:inline-block;font-size:14px;font-weight:700;color:${linkColor};text-decoration:underline;line-height:1.4}</style></head><body>${linkHtml}</body></html>`;
 }
 
-/**
- * Midnight Swing (dark theme) — with live Deep-Link rendered from buildLinkHtml (Option 1).
- */
-export function MidnightSwingMockup({
+function buildMockupWidgetDoc(
+  isDe: boolean,
+  ex: ExampleEvent,
+  format: 'board' | 'nudge',
+  theme: 'dark' | 'light',
+  dataMode: PreviewDataMode,
+  selectedEvent?: SelectedEmbedEvent | null,
+): string {
+  const lang = isDe ? 'de' : 'en';
+  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  const scriptSrc = origin ? `${origin}/embed/board.js` : SCRIPT_URL;
+  const isLive = dataMode === 'live' && Boolean(selectedEvent);
+  const markup = embedMarkup(
+    {
+      format,
+      variant: 'webcomponent',
+      eventId: isLive && selectedEvent ? selectedEvent.id : ex.eventId,
+      eventUrl: isLive && selectedEvent ? selectedEvent.url : exampleEventUrl(ex, lang),
+      lang,
+      theme,
+      limit: '3',
+      showDisclaimer: true,
+      nudgeShow: 'all',
+      nudgeMin: '1',
+    },
+    { preview: isLive ? 'interactive' : true },
+  );
+  const dataScript =
+    dataMode === 'sample' || dataMode === 'empty'
+      ? `<script>window.__SPB_PREVIEW_POSTS=${JSON.stringify(dataMode === 'empty' ? [] : samplePosts(lang)).replace(/</g, '\\u003c')};</script>`
+      : '';
+  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}html,body{margin:0;padding:0;background:transparent;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}</style></head><body>${dataScript}<script src="${scriptSrc.replace(/"/g, '&quot;')}"></script>${markup}</body></html>`;
+}
+
+function MockupEmbedSection({
   isDe,
+  ex,
+  theme,
+  format,
+  dataMode,
   selectedEvent = null,
 }: {
   isDe: boolean;
+  ex: ExampleEvent;
+  theme: 'dark' | 'light';
+  format: OrganizerMockupFormat;
+  dataMode: PreviewDataMode;
   selectedEvent?: SelectedEmbedEvent | null;
 }) {
-  const interactive = Boolean(selectedEvent);
-  const linkDoc = useMemo(() => buildMidnightLinkDoc(isDe, selectedEvent), [isDe, selectedEvent]);
+  const isDark = theme === 'dark';
+  const effectiveMode: PreviewDataMode = dataMode === 'live' && !selectedEvent ? 'sample' : dataMode;
+  const interactive =
+    format === 'link' ? Boolean(selectedEvent) : effectiveMode === 'live' && Boolean(selectedEvent);
+  const nudgeHidden = format === 'nudge' && effectiveMode === 'empty';
+
+  const srcDoc = useMemo(() => {
+    if (format === 'link') return buildMockupLinkDoc(isDe, ex, theme, selectedEvent);
+    return buildMockupWidgetDoc(isDe, ex, format, theme, effectiveMode, selectedEvent);
+  }, [isDe, ex, format, theme, effectiveMode, selectedEvent]);
+
+  const badgeLabel =
+    format === 'link'
+      ? 'Deep-Link'
+      : format === 'nudge'
+        ? nudgeHidden
+          ? isDe
+            ? 'Nudge ausgeblendet'
+            : 'Nudge hidden'
+          : 'Nudge'
+        : isDe
+          ? 'Live-Widget'
+          : 'Live widget';
+
+  const codeLabel =
+    format === 'link'
+      ? '0 Code · #board'
+      : format === 'nudge'
+        ? `<sugarpush-board mode="nudge" theme="${theme}">`
+        : `<sugarpush-board theme="${theme}">`;
+
+  const hintLabel =
+    format === 'link'
+      ? isDe
+        ? 'Gerendert aus echtem Link-Snippet'
+        : 'Rendered from live link snippet'
+      : isDe
+        ? 'Gerendert mit echtem board.js'
+        : 'Rendered with live board.js';
+
+  const frameTitle =
+    format === 'link'
+      ? isDe
+        ? `Live-Link ${ex.name}`
+        : `Live link ${ex.name}`
+      : format === 'nudge'
+        ? isDe
+          ? `Live-Nudge ${ex.name}`
+          : `Live nudge ${ex.name}`
+        : isDe
+          ? `Live-Widget ${ex.name}`
+          : `Live widget ${ex.name}`;
+
+  const frameHeight = format === 'link' ? '32px' : format === 'nudge' ? '56px' : '490px';
+  const frameDataAttr =
+    format === 'link'
+      ? { 'data-mockup-live-link': '' }
+      : format === 'nudge'
+        ? { 'data-mockup-live-nudge': '' }
+        : { 'data-mockup-live-board': '' };
+
+  return (
+    <div
+      class={`rounded-2xl border-2 border-dashed p-5 space-y-3 ${
+        isDark
+          ? nudgeHidden
+            ? 'border-slate-600 bg-slate-800/40'
+            : 'border-[#14b8a6] bg-teal-500/10'
+          : nudgeHidden
+            ? 'border-slate-300 bg-slate-100/80'
+            : 'border-[#0d9488] bg-teal-50/60'
+      }`}
+    >
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2 min-w-0">
+          <span
+            class={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider shrink-0 ${
+              nudgeHidden
+                ? isDark
+                  ? 'bg-slate-600 text-slate-100'
+                  : 'bg-slate-400 text-white'
+                : 'bg-teal-600 text-white'
+            }`}
+          >
+            {badgeLabel}
+          </span>
+          <span
+            class={`text-[11px] font-mono truncate ${
+              isDark ? 'text-teal-200/90' : 'text-teal-900'
+            }`}
+          >
+            {codeLabel}
+          </span>
+        </div>
+        <span class={`text-[11px] shrink-0 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+          {hintLabel}
+        </span>
+      </div>
+
+      {nudgeHidden ? (
+        <div
+          data-mockup-live-nudge-empty
+          class={`rounded-xl border border-dashed px-4 py-3 text-xs leading-relaxed ${
+            isDark
+              ? 'border-slate-600 bg-slate-900/60 text-slate-300'
+              : 'border-slate-300 bg-white/80 text-slate-600'
+          }`}
+        >
+          <strong class={isDark ? 'text-slate-100' : 'text-slate-900'}>
+            {isDe
+              ? 'Auf eurer echten Website ist hier nichts zu sehen.'
+              : 'Nothing is shown here on your live website.'}
+          </strong>{' '}
+          {isDe
+            ? 'Erst sobald die Mindestanzahl (min) erreicht ist, blendet sich der Hinweis automatisch ein.'
+            : 'The hint appears automatically once the minimum count (min) is reached.'}
+        </div>
+      ) : (
+        <iframe
+          key={`${format}-${effectiveMode}-${interactive ? 'interactive' : 'static'}`}
+          title={frameTitle}
+          srcDoc={srcDoc}
+          sandbox={
+            interactive
+              ? 'allow-scripts allow-popups allow-popups-to-escape-sandbox'
+              : 'allow-scripts'
+          }
+          loading="lazy"
+          class={`block w-full border-0 bg-transparent ${format === 'board' ? 'rounded-xl' : ''}`}
+          style={{ height: frameHeight }}
+          {...frameDataAttr}
+        />
+      )}
+    </div>
+  );
+}
+
+function MockupFormatToggle({
+  value,
+  onChange,
+  isDe,
+  variant,
+  dataAttr,
+}: {
+  value: OrganizerMockupFormat;
+  onChange: (format: OrganizerMockupFormat) => void;
+  isDe: boolean;
+  variant: 'dark' | 'light';
+  dataAttr: Record<string, string>;
+}) {
+  const options: Array<{ value: OrganizerMockupFormat; label: string }> = [
+    { value: 'board', label: isDe ? 'Liste' : 'List' },
+    { value: 'nudge', label: 'Nudge' },
+    { value: 'link', label: 'Link' },
+  ];
+  const isDark = variant === 'dark';
+
+  return (
+    <div
+      role="group"
+      aria-label={isDe ? 'Embed-Format wählen' : 'Choose embed format'}
+      class={`inline-flex rounded-lg border overflow-hidden text-[11px] font-semibold shrink-0 ${
+        isDark ? 'border-slate-700 bg-slate-950/60' : 'border-slate-300 bg-white'
+      }`}
+      {...dataAttr}
+    >
+      {options.map((opt) => {
+        const active = value === opt.value;
+        return (
+          <button
+            key={opt.value}
+            type="button"
+            aria-pressed={active}
+            data-mockup-format={opt.value}
+            onClick={(e) => {
+              e.stopPropagation();
+              onChange(opt.value);
+            }}
+            class={`px-2 py-0.5 cursor-pointer transition-colors whitespace-nowrap ${
+              active
+                ? isDark
+                  ? 'bg-teal-500 text-slate-950'
+                  : 'bg-teal-600 text-white'
+                : isDark
+                  ? 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+            }`}
+          >
+            {opt.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
+ * Midnight Swing (dark theme) — supports live Board List, Nudge, and Deep-Link.
+ */
+export function MidnightSwingMockup({
+  isDe,
+  format = 'link',
+  dataMode = 'sample',
+  selectedEvent = null,
+}: {
+  isDe: boolean;
+  format?: OrganizerMockupFormat;
+  dataMode?: PreviewDataMode;
+  selectedEvent?: SelectedEmbedEvent | null;
+}) {
   const eventName = selectedEvent?.title || 'Midnight Swing';
   const monogram = (eventName.trim().charAt(0) || 'M').toUpperCase();
   const metaLine = selectedEvent
@@ -202,34 +461,16 @@ export function MidnightSwingMockup({
         </div>
       </section>
 
-      {/* Deep-Link Section (Option 1 — rendered directly from buildLinkHtml) */}
+      {/* Live Embed Section (Board List / Nudge / Deep-Link) */}
       <section class="px-8 py-6">
-        <div class="rounded-2xl border-2 border-dashed border-[#14b8a6] bg-teal-500/10 p-5 space-y-3">
-          <div class="flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2">
-              <span class="px-2 py-0.5 rounded-full bg-teal-600 text-white text-[10px] font-bold uppercase tracking-wider">
-                Deep-Link
-              </span>
-              <span class="text-[11px] font-mono text-teal-200/90">
-                0 Code · #board
-              </span>
-            </div>
-            <span class="text-[11px] text-slate-400">
-              {isDe ? 'Gerendert aus echtem Link-Snippet' : 'Rendered from live link snippet'}
-            </span>
-          </div>
-
-          <iframe
-            key={interactive ? 'interactive' : 'static'}
-            title={isDe ? 'Live-Link Midnight Swing' : 'Live link Midnight Swing'}
-            srcDoc={linkDoc}
-            sandbox={interactive ? 'allow-scripts allow-popups allow-popups-to-escape-sandbox' : 'allow-scripts'}
-            loading="lazy"
-            class="block w-full border-0 bg-transparent"
-            style={{ height: '32px' }}
-            data-mockup-live-link
-          />
-        </div>
+        <MockupEmbedSection
+          isDe={isDe}
+          ex={EXAMPLE_EVENTS.midnight}
+          theme="dark"
+          format={format}
+          dataMode={dataMode}
+          selectedEvent={selectedEvent}
+        />
       </section>
 
       {/* FAQ Strip */}
@@ -269,56 +510,20 @@ export function MidnightSwingMockup({
   );
 }
 
-function buildRiverCityBoardDoc(
-  isDe: boolean,
-  dataMode: PreviewDataMode,
-  selectedEvent?: SelectedEmbedEvent | null,
-): string {
-  const lang = isDe ? 'de' : 'en';
-  const origin = typeof window !== 'undefined' ? window.location.origin : '';
-  const scriptSrc = origin ? `${origin}/embed/board.js` : SCRIPT_URL;
-  const ex = EXAMPLE_EVENTS.rivercity;
-  const isLive = dataMode === 'live' && Boolean(selectedEvent);
-  const markup = embedMarkup(
-    {
-      format: 'board',
-      variant: 'webcomponent',
-      eventId: isLive && selectedEvent ? selectedEvent.id : ex.eventId,
-      eventUrl: isLive && selectedEvent ? selectedEvent.url : exampleEventUrl(ex, lang),
-      lang,
-      theme: 'light',
-      limit: '3',
-      showDisclaimer: true,
-      nudgeShow: 'all',
-      nudgeMin: '1',
-    },
-    { preview: isLive ? 'interactive' : true },
-  );
-  const dataScript =
-    dataMode === 'sample' || dataMode === 'empty'
-      ? `<script>window.__SPB_PREVIEW_POSTS=${JSON.stringify(dataMode === 'empty' ? [] : samplePosts(lang)).replace(/</g, '\\u003c')};</script>`
-      : '';
-  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}html,body{margin:0;padding:0;background:transparent;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}</style></head><body>${dataScript}<script src="${scriptSrc.replace(/"/g, '&quot;')}"></script>${markup}</body></html>`;
-}
-
 /**
- * River City WCS (light theme) — with live light Inline Embed (<sugarpush-board theme="light">).
+ * River City WCS (light theme) — supports live Board List, Nudge, and Deep-Link.
  */
 export function RiverCityMockup({
   isDe,
+  format = 'board',
   dataMode = 'sample',
   selectedEvent = null,
 }: {
   isDe: boolean;
+  format?: OrganizerMockupFormat;
   dataMode?: PreviewDataMode;
   selectedEvent?: SelectedEmbedEvent | null;
 }) {
-  const effectiveMode: PreviewDataMode = dataMode === 'live' && !selectedEvent ? 'sample' : dataMode;
-  const interactive = effectiveMode === 'live' && Boolean(selectedEvent);
-  const boardDoc = useMemo(
-    () => buildRiverCityBoardDoc(isDe, effectiveMode, selectedEvent),
-    [isDe, effectiveMode, selectedEvent],
-  );
   const eventName = selectedEvent?.title || 'River City WCS';
   const badgeText = selectedEvent
     ? isDe
@@ -418,34 +623,16 @@ export function RiverCityMockup({
         </div>
       </section>
 
-      {/* Live Embedded <sugarpush-board theme="light"> Section */}
+      {/* Live Embed Section (Board List / Nudge / Deep-Link) */}
       <section class="px-8 py-5">
-        <div class="rounded-2xl border-2 border-dashed border-[#0d9488] bg-teal-50/60 p-5 space-y-3">
-          <div class="flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2">
-              <span class="px-2 py-0.5 rounded-full bg-teal-600 text-white text-[10px] font-bold uppercase tracking-wider">
-                {isDe ? 'Live-Widget' : 'Live widget'}
-              </span>
-              <span class="text-[11px] font-mono text-teal-900">
-                &lt;sugarpush-board theme=&quot;light&quot;&gt;
-              </span>
-            </div>
-            <span class="text-[11px] text-slate-600">
-              {isDe ? 'Gerendert mit echtem board.js' : 'Rendered with live board.js'}
-            </span>
-          </div>
-
-          <iframe
-            key={interactive ? 'interactive' : 'static'}
-            title={isDe ? 'Live-Widget River City WCS' : 'Live widget River City WCS'}
-            srcDoc={boardDoc}
-            sandbox={interactive ? 'allow-scripts allow-popups allow-popups-to-escape-sandbox' : 'allow-scripts'}
-            loading="lazy"
-            class="block w-full border-0 bg-transparent rounded-xl"
-            style={{ height: '490px' }}
-            data-mockup-live-board
-          />
-        </div>
+        <MockupEmbedSection
+          isDe={isDe}
+          ex={EXAMPLE_EVENTS.rivercity}
+          theme="light"
+          format={format}
+          dataMode={dataMode}
+          selectedEvent={selectedEvent}
+        />
       </section>
 
       {/* Footer */}
@@ -465,118 +652,154 @@ export function RiverCityMockup({
   );
 }
 
+function formatCaption(format: OrganizerMockupFormat, isDe: boolean): string {
+  if (format === 'link') {
+    return isDe
+      ? '0 Code – passt in jede FAQ, Ticket-Seite oder Mail.'
+      : 'Zero code – fits any FAQ, ticket page, or waitlist email.';
+  }
+  if (format === 'nudge') {
+    return isDe
+      ? 'Kompakter 1-Zeilen-Hinweis – blendet sich bei 0 Einträgen aus.'
+      : 'Compact one-line hint – auto-hides when there are 0 entries.';
+  }
+  return isDe
+    ? 'Eingebettete Live-Liste – fügt sich nahtlos in die Event-Seite ein.'
+    : 'Embedded live list – blends right into the event page.';
+}
+
 export function OrganizerSiteMockupPreviewCard({
   id,
   isDe,
   onOpen,
+  format,
+  onFormatChange,
   dataMode = 'sample',
   selectedEvent = null,
 }: {
   id: OrganizerMockupId;
   isDe: boolean;
   onOpen: (id: OrganizerMockupId) => void;
+  format?: OrganizerMockupFormat;
+  onFormatChange?: (format: OrganizerMockupFormat) => void;
   dataMode?: PreviewDataMode;
   selectedEvent?: SelectedEmbedEvent | null;
 }) {
   const isDark = id === 'midnight';
+  const [internalFormat, setInternalFormat] = useState<OrganizerMockupFormat>(
+    DEFAULT_MOCKUP_FORMATS[id],
+  );
+  const activeFormat = format ?? internalFormat;
+  const handleFormatChange = (next: OrganizerMockupFormat) => {
+    if (onFormatChange) onFormatChange(next);
+    else setInternalFormat(next);
+  };
   const url = isDark
     ? 'midnightswing.example/tickets/'
     : 'rivercitywcs.example/registration/';
-  const badge = isDark ? 'Deep-Link' : isDe ? 'Inline-Embed' : 'Inline embed';
-  const caption = isDark
-    ? isDe
-      ? 'Variante 1: 0 Code, passt in jede FAQ, Ticket-Seite oder Mail.'
-      : 'Option 1: zero code, fits any FAQ, ticket page, or waitlist email.'
-    : isDe
-      ? 'Variante 2 oder 3: fügt sich nahtlos in helle Event-Seiten ein.'
-      : 'Option 2 or 3: blends right into light-themed event sites.';
+  const caption = formatCaption(activeFormat, isDe);
 
   return (
-    <button
-      type="button"
-      onClick={() => onOpen(id)}
-      class={`group text-left rounded-2xl overflow-hidden shadow-sm flex flex-col w-full cursor-pointer transition-all hover:shadow-md focus:outline-none focus:ring-2 focus:ring-wcsPink-500 ${
+    <div
+      class={`group text-left rounded-2xl overflow-hidden shadow-sm flex flex-col w-full transition-all hover:shadow-md ${
         isDark
           ? 'border border-slate-700 bg-[#090d14] text-white'
           : 'border border-wcsNavy-200 dark:border-slate-700 bg-white text-slate-900'
       }`}
-      aria-label={
-        isDark
-          ? isDe
-            ? 'Mockup Midnight Swing vergrößern'
-            : 'Enlarge Midnight Swing mockup'
-          : isDe
-            ? 'Mockup River City WCS vergrößern'
-            : 'Enlarge River City WCS mockup'
-      }
     >
-      {/* Browser chrome */}
+      {/* Browser chrome with format switcher */}
       <div
-        class={`flex items-center justify-between gap-2 px-3.5 py-2 text-[11px] border-b ${
+        class={`flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 text-[11px] border-b ${
           isDark
             ? 'bg-slate-900 border-slate-800 text-slate-400'
             : 'bg-slate-100 border-slate-200 text-slate-500'
         }`}
       >
-        <div class="flex items-center gap-1.5 shrink-0">
-          <span class={`w-2.5 h-2.5 rounded-full ${isDark ? 'bg-rose-500/80' : 'bg-rose-400'}`} />
-          <span class={`w-2.5 h-2.5 rounded-full ${isDark ? 'bg-amber-400/80' : 'bg-amber-400'}`} />
-          <span class={`w-2.5 h-2.5 rounded-full ${isDark ? 'bg-emerald-500/80' : 'bg-emerald-400'}`} />
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class={`w-2.5 h-2.5 rounded-full ${isDark ? 'bg-rose-500/80' : 'bg-rose-400'}`} />
+            <span class={`w-2.5 h-2.5 rounded-full ${isDark ? 'bg-amber-400/80' : 'bg-amber-400'}`} />
+            <span class={`w-2.5 h-2.5 rounded-full ${isDark ? 'bg-emerald-500/80' : 'bg-emerald-400'}`} />
+          </div>
+          <span class="font-mono truncate">{url}</span>
         </div>
-        <span class="font-mono truncate">{url}</span>
-        <span
-          class={`px-2 py-0.5 rounded-full font-semibold whitespace-nowrap shrink-0 ${
-            isDark
-              ? 'bg-amber-400/20 text-amber-200'
-              : 'bg-teal-100 text-teal-800'
-          }`}
-        >
-          {badge}
-        </span>
+        <MockupFormatToggle
+          value={activeFormat}
+          onChange={handleFormatChange}
+          isDe={isDe}
+          variant={isDark ? 'dark' : 'light'}
+          dataAttr={{ 'data-mockup-format-toggle': id }}
+        />
       </div>
 
-      {/* Scaled full-page preview */}
-      <div class="relative overflow-hidden flex-1 bg-inherit">
-        <ScaledViewport maxPreviewHeight={390}>
-          {isDark ? (
-            <MidnightSwingMockup isDe={isDe} selectedEvent={selectedEvent} />
-          ) : (
-            <RiverCityMockup isDe={isDe} dataMode={dataMode} selectedEvent={selectedEvent} />
-          )}
-        </ScaledViewport>
+      {/* Clickable preview + footer caption */}
+      <button
+        type="button"
+        onClick={() => onOpen(id)}
+        class="text-left flex flex-col flex-1 w-full cursor-pointer focus:outline-none focus:ring-2 focus:ring-inset focus:ring-wcsPink-500 bg-inherit"
+        aria-label={
+          isDark
+            ? isDe
+              ? 'Mockup Midnight Swing vergrößern'
+              : 'Enlarge Midnight Swing mockup'
+            : isDe
+              ? 'Mockup River City WCS vergrößern'
+              : 'Enlarge River City WCS mockup'
+        }
+      >
+        {/* Scaled full-page preview */}
+        <div class="relative overflow-hidden flex-1 w-full bg-inherit">
+          <ScaledViewport maxPreviewHeight={390}>
+            {isDark ? (
+              <MidnightSwingMockup
+                isDe={isDe}
+                format={activeFormat}
+                dataMode={dataMode}
+                selectedEvent={selectedEvent}
+              />
+            ) : (
+              <RiverCityMockup
+                isDe={isDe}
+                format={activeFormat}
+                dataMode={dataMode}
+                selectedEvent={selectedEvent}
+              />
+            )}
+          </ScaledViewport>
 
-        {/* Zoom hint overlay */}
+          {/* Zoom hint overlay */}
+          <div
+            class={`absolute inset-x-0 bottom-0 h-16 flex items-end justify-center pb-3 pointer-events-none transition-opacity ${
+              isDark
+                ? 'bg-gradient-to-t from-[#090d14]/90 via-[#090d14]/40 to-transparent'
+                : 'bg-gradient-to-t from-slate-900/25 via-slate-900/5 to-transparent'
+            }`}
+          >
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold bg-slate-900/85 text-white shadow-sm backdrop-blur-sm group-hover:bg-wcsPink-600 transition-colors">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path stroke-linecap="round" d="M20 20l-3.5-3.5M11 8v6M8 11h6" />
+              </svg>
+              {isDe ? 'Zum Vergrößern klicken' : 'Click to enlarge'}
+            </span>
+          </div>
+        </div>
+
+        {/* Footer caption */}
         <div
-          class={`absolute inset-x-0 bottom-0 h-16 flex items-end justify-center pb-3 pointer-events-none transition-opacity ${
+          class={`mt-auto w-full px-4 py-2.5 border-t text-[11px] flex items-center justify-between gap-2 ${
             isDark
-              ? 'bg-gradient-to-t from-[#090d14]/90 via-[#090d14]/40 to-transparent'
-              : 'bg-gradient-to-t from-slate-900/25 via-slate-900/5 to-transparent'
+              ? 'bg-slate-950 border-slate-800 text-slate-400'
+              : 'bg-slate-50 border-slate-200 text-slate-500'
           }`}
         >
-          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold bg-slate-900/85 text-white shadow-sm backdrop-blur-sm group-hover:bg-wcsPink-600 transition-colors">
-            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="11" cy="11" r="7" />
-              <path stroke-linecap="round" d="M20 20l-3.5-3.5M11 8v6M8 11h6" />
-            </svg>
-            {isDe ? 'Zum Vergrößern klicken' : 'Click to enlarge'}
+          <span>{caption}</span>
+          <span class="font-semibold text-teal-600 dark:text-teal-400 shrink-0 group-hover:underline">
+            {isDe ? 'Großansicht ↗' : 'Full view ↗'}
           </span>
         </div>
-      </div>
-
-      {/* Footer caption */}
-      <div
-        class={`mt-auto px-4 py-2.5 border-t text-[11px] flex items-center justify-between gap-2 ${
-          isDark
-            ? 'bg-slate-950 border-slate-800 text-slate-400'
-            : 'bg-slate-50 border-slate-200 text-slate-500'
-        }`}
-      >
-        <span>{caption}</span>
-        <span class="font-semibold text-teal-600 dark:text-teal-400 shrink-0 group-hover:underline">
-          {isDe ? 'Großansicht ↗' : 'Full view ↗'}
-        </span>
-      </div>
-    </button>
+      </button>
+    </div>
   );
 }
 
@@ -584,6 +807,8 @@ export function OrganizerMockupLightbox({
   id,
   isDe,
   onClose,
+  format,
+  onFormatChange,
   dataMode = 'sample',
   onDataModeChange,
   selectedEvent = null,
@@ -591,12 +816,17 @@ export function OrganizerMockupLightbox({
   id: OrganizerMockupId | null;
   isDe: boolean;
   onClose: () => void;
+  format?: OrganizerMockupFormat;
+  onFormatChange?: (format: OrganizerMockupFormat) => void;
   dataMode?: PreviewDataMode;
   onDataModeChange?: (mode: PreviewDataMode) => void;
   selectedEvent?: SelectedEmbedEvent | null;
 }) {
+  const [internalFormat, setInternalFormat] = useState<OrganizerMockupFormat>('board');
+
   useEffect(() => {
     if (!id) return;
+    setInternalFormat(DEFAULT_MOCKUP_FORMATS[id]);
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
@@ -612,10 +842,14 @@ export function OrganizerMockupLightbox({
   if (!id) return null;
 
   const isDark = id === 'midnight';
+  const activeFormat = format ?? internalFormat;
+  const handleFormatChange = (next: OrganizerMockupFormat) => {
+    if (onFormatChange) onFormatChange(next);
+    else setInternalFormat(next);
+  };
   const url = isDark
     ? 'midnightswing.example/tickets/'
     : 'rivercitywcs.example/registration/';
-  const badge = isDark ? 'Deep-Link' : isDe ? 'Inline-Embed' : 'Inline embed';
   const title = isDark ? 'Midnight Swing · Example City' : 'River City WCS · Example Weekend';
   const modeOptions: Array<{ value: PreviewDataMode; label: string }> = [
     { value: 'sample', label: isDe ? 'Mit Einträgen' : 'With entries' },
@@ -644,18 +878,16 @@ export function OrganizerMockupLightbox({
               <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
             </div>
             <span class="font-mono text-slate-200 truncate">{url}</span>
-            <span
-              class={`px-2 py-0.5 rounded-full text-[10px] font-semibold whitespace-nowrap shrink-0 ${
-                isDark
-                  ? 'bg-amber-400/20 text-amber-200'
-                  : 'bg-teal-100 text-teal-800'
-              }`}
-            >
-              {badge}
-            </span>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            {!isDark && onDataModeChange && (
+            <MockupFormatToggle
+              value={activeFormat}
+              onChange={handleFormatChange}
+              isDe={isDe}
+              variant="dark"
+              dataAttr={{ 'data-mockup-lightbox-format-toggle': id }}
+            />
+            {activeFormat !== 'link' && onDataModeChange && (
               <div
                 role="group"
                 aria-label={isDe ? 'Vorschaudaten in Großansicht' : 'Preview data in full view'}
@@ -694,9 +926,19 @@ export function OrganizerMockupLightbox({
         <div class="flex-1 overflow-auto bg-slate-950">
           <div class="min-w-[820px] max-w-[980px] mx-auto">
             {isDark ? (
-              <MidnightSwingMockup isDe={isDe} selectedEvent={selectedEvent} />
+              <MidnightSwingMockup
+                isDe={isDe}
+                format={activeFormat}
+                dataMode={dataMode}
+                selectedEvent={selectedEvent}
+              />
             ) : (
-              <RiverCityMockup isDe={isDe} dataMode={dataMode} selectedEvent={selectedEvent} />
+              <RiverCityMockup
+                isDe={isDe}
+                format={activeFormat}
+                dataMode={dataMode}
+                selectedEvent={selectedEvent}
+              />
             )}
           </div>
         </div>

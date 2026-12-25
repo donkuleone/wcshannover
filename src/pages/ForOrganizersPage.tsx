@@ -5,8 +5,10 @@ import { ContactModal } from '../components/ContactModal.tsx';
 import { Footer } from '../components/Footer';
 import { Header } from '../components/Header';
 import {
+  DEFAULT_MOCKUP_FORMATS,
   OrganizerMockupLightbox,
   OrganizerSiteMockupPreviewCard,
+  type OrganizerMockupFormat,
   type OrganizerMockupId,
 } from '../components/OrganizerSiteMockups';
 import { SubmitEventModal } from '../components/SubmitEventModal';
@@ -22,6 +24,9 @@ export function ForOrganizersPage() {
   const [bpmModalOpen, setBpmModalOpen] = useState(false);
   const [contactModalOpen, setContactModalOpen] = useState(false);
   const [activeMockup, setActiveMockup] = useState<OrganizerMockupId | null>(null);
+  const [mockupFormats, setMockupFormats] = useState<Record<OrganizerMockupId, OrganizerMockupFormat>>(
+    () => ({ ...DEFAULT_MOCKUP_FORMATS }),
+  );
   const [dataMode, setDataMode] = useState<PreviewDataMode>('sample');
   const [selectedEvent, setSelectedEvent] = useState<SelectedEmbedEvent | null>(null);
 
@@ -79,6 +84,10 @@ export function ForOrganizersPage() {
               id="midnight"
               isDe={isDe}
               onOpen={setActiveMockup}
+              format={mockupFormats.midnight}
+              onFormatChange={(next) =>
+                setMockupFormats((prev) => ({ ...prev, midnight: next }))
+              }
               dataMode={dataMode}
               selectedEvent={selectedEvent}
             />
@@ -86,6 +95,10 @@ export function ForOrganizersPage() {
               id="rivercity"
               isDe={isDe}
               onOpen={setActiveMockup}
+              format={mockupFormats.rivercity}
+              onFormatChange={(next) =>
+                setMockupFormats((prev) => ({ ...prev, rivercity: next }))
+              }
               dataMode={dataMode}
               selectedEvent={selectedEvent}
             />
@@ -228,6 +241,11 @@ export function ForOrganizersPage() {
         id={activeMockup}
         isDe={isDe}
         onClose={() => setActiveMockup(null)}
+        format={activeMockup ? mockupFormats[activeMockup] : undefined}
+        onFormatChange={(next) => {
+          if (!activeMockup) return;
+          setMockupFormats((prev) => ({ ...prev, [activeMockup]: next }));
+        }}
         dataMode={dataMode}
         onDataModeChange={setDataMode}
         selectedEvent={selectedEvent}

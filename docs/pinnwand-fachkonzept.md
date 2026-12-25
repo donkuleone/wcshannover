@@ -145,9 +145,14 @@ Statt abstrakter Einzel-Filter baut man einen natürlich lesbaren Mini-Filter ü
 
 ---
 
-### 5.4 Diskussionsstand (24.12.2026)
-- Alle drei Vorschläge (**A**: Kontext-abhängige 2. Pill-Reihe, **B**: Satz-Filter / Match-Modus, **C**: Schwellenwert-Filter ab ≥ 6 Einträgen) wurden als interaktiver, klickbarer Screen-Mock mit echtem kompatiblem Rollen-Matching (*„Ich tanze Leader / Follower“*), Dark/Light-Toggle und Inline-SVG-Avataren durchgespielt.
-- **Einschätzung (Rolf):** Gute, brauchbare Ansätze dabei – das Gesamtkonzept der Pinnwand ist aktuell schon rund; die finale Entscheidung (welcher Vorschlag bzw. welche Kombination für Landingpage und Event-Detailseite umgesetzt wird) ist bewusst zurückgestellt, bis Bedarf durch steigende Eintragszahlen entsteht.
+### 5.4 Umsetzungsstand (25.12.2026)
+- Alle drei Vorschläge (**A**: Kontext-abhängige 2. Pill-Reihe, **B**: Satz-Filter / Match-Modus, **C**: Schwellenwert-Filter ab ≥ 6 Einträgen) wurden am 24.12.2026 als interaktiver Screen-Mock durchgespielt.
+- **Landingpage umgesetzt (25.12.2026):** `src/pages/BoardLandingPage.tsx` und `src/lib/boardLanding.ts` behalten die bestehende Dreifachstruktur (`/swap-board/`, `/ticket-swap/`, `/partner-search/` + DE-Spiegel) als Presets bei und ergänzen:
+  - Hero-Texte & **Motivations-Kacheln** (`Ticket`, `Warteliste`, `Strictly`, `Social & Anschluss`, auf `/partner-search/` nur die 3 Partner-Zwecke, auf `/ticket-swap/` Ticket-Richtungsfilter `Alle | Angebote | Gesuche`).
+  - **Smart-Match-Filter „Ich tanze: Egal | Leader | Follower“** (`matchesBoardLandingIDance`, dreht `seek`/`offer` für `pairup` automatisch um, inkl. kurzer aktiver Erklärung).
+  - **Vertrauen-&-Datenschutz-Leiste** (`Kein Account & kein Freitext`, `E-Mail bleibt 100 % privat`, `Auto-Löschung & 1-Klick-Erledigt`) direkt unter den Einträgen.
+  - **Markenkonformes Inline-SVG-Icon** im Leerzustand (ersetzt das frühere `🌙`-Emoji).
+- **Event-Detailseite (`boardEmbed.ts`):** Schwellenwert-Filter ab ≥ 6 Einträgen bleibt weiterhin als Option offen.
 
 ---
 

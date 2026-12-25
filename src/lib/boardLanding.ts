@@ -18,6 +18,9 @@ import type { WcsEvent } from './types.ts';
 
 export type BoardLandingPreset = 'all' | 'tickets' | 'partner';
 export type BoardLandingRole = 'leader' | 'follower' | 'any';
+export type BoardLandingIntent = 'all' | 'ticket' | 'registration' | 'strictly' | 'hangout';
+export type BoardLandingIDance = 'any' | 'leader' | 'follower';
+export type BoardLandingDirection = 'all' | 'offer' | 'seek';
 
 export const BOARD_LANDING_PRESETS: readonly BoardLandingPreset[] = ['all', 'tickets', 'partner'];
 
@@ -67,7 +70,8 @@ export function normalizeBoardRadius(value: unknown): BoardRadiusKm | null {
 }
 
 /**
- * Teilbarer Filter-Link (Rolle, Event, Land und/oder Radius). `canonical` bleibt trotzdem parameterlos.
+ * Teilbarer Filter-Link (Rolle, Event, Land, Radius, Motivation und Smart-Match).
+ * `canonical` bleibt trotzdem parameterlos.
  */
 export function buildBoardLandingShareUrl(
   preset: BoardLandingPreset,
@@ -77,6 +81,9 @@ export function buildBoardLandingShareUrl(
     event?: string;
     country?: string;
     radius?: BoardRadiusKm | null;
+    intent?: BoardLandingIntent;
+    iDance?: BoardLandingIDance;
+    direction?: BoardLandingDirection;
   } = {},
 ): string {
   const params = new URLSearchParams();
@@ -87,6 +94,9 @@ export function buildBoardLandingShareUrl(
   if (cc) params.set('country', cc);
   const radius = normalizeBoardRadius(filters.radius);
   if (radius !== null) params.set('radius', String(radius));
+  if (filters.intent && filters.intent !== 'all') params.set('intent', filters.intent);
+  if (filters.iDance === 'leader' || filters.iDance === 'follower') params.set('iDance', filters.iDance);
+  if (filters.direction === 'offer' || filters.direction === 'seek') params.set('direction', filters.direction);
   const query = params.toString();
   return `${getBoardLandingCanonicalUrl(preset, locale)}${query ? `?${query}` : ''}`;
 }
@@ -96,6 +106,9 @@ export interface BoardLandingFilters {
   event: string;
   country?: string;
   radius?: BoardRadiusKm | null;
+  intent?: BoardLandingIntent;
+  iDance?: BoardLandingIDance;
+  direction?: BoardLandingDirection;
 }
 
 /** Liest `?role=`, `?event=`, `?country=` und `?radius=` robust aus einem Query-String. */
@@ -116,6 +129,29 @@ export function parseBoardLandingFilters(search: string): {
   };
 }
 
+/** Liest optionale Smart-Match-Parameter (`?intent=`, `?iDance=`, `?direction=`) für die Landingpage. */
+export function parseBoardLandingSmartFilters(search: string): {
+  intent: BoardLandingIntent;
+  iDance: BoardLandingIDance;
+  direction: BoardLandingDirection;
+} {
+  const params = new URLSearchParams(search || '');
+  const rawIntent = (params.get('intent') || '').toLowerCase();
+  const rawIDance = (params.get('iDance') || params.get('idance') || '').toLowerCase();
+  const rawDir = (params.get('direction') || '').toLowerCase();
+  return {
+    intent:
+      rawIntent === 'ticket' ||
+      rawIntent === 'registration' ||
+      rawIntent === 'strictly' ||
+      rawIntent === 'hangout'
+        ? rawIntent
+        : 'all',
+    iDance: rawIDance === 'leader' || rawIDance === 'follower' ? rawIDance : 'any',
+    direction: rawDir === 'offer' || rawDir === 'seek' ? rawDir : 'all',
+  };
+}
+
 export type BoardLandingPost = BoardPostPublic & { eventEndDate?: string };
 
 export function matchesBoardLandingPreset(post: BoardPostPublic, preset: BoardLandingPreset): boolean {
@@ -131,6 +167,62 @@ export function matchesBoardLandingRole(post: BoardPostPublic, role: BoardLandin
   return post.role === role || post.role === 'any' || post.role === '';
 }
 
+/** Motivationsfilter für die 4 realen WCS-Einstiege (`ticket`, `registration`, `strictly`, `hangout`). */
+export function matchesBoardLandingIntent(
+  post: BoardPostPublic,
+  intent: BoardLandingIntent = 'all',
+): boolean {
+  if (!intent || intent === 'all') return true;
+  if (intent === 'ticket') return post.boardType === 'ticket';
+  if (post.boardType !== 'pairup') return false;
+  const purposes = Array.isArray(post.pairupPurposes) ? post.pairupPurposes : [];
+  if (purposes.length === 0) return intent === 'registration';
+  return purposes.includes(intent);
+}
+
+/**
+ * WCS-kompatibles „Ich tanze …“-Matching:
+ * - Ticket: Rolle muss zur eigenen Rolle passen (oder `any` / leer).
+ * - Partner:in: „Ich tanze Leader“ passt zu `seek leader` ODER `offer follower` ODER `any` / leer.
+ */
+export function matchesBoardLandingIDance(
+  post: BoardPostPublic,
+  iDance: BoardLandingIDance = 'any',
+): boolean {
+  if (!iDance || iDance === 'any') return true;
+  if (!post.role || post.role === 'any') return true;
+  if (post.boardType === 'ticket') return post.role === iDance;
+  const other = iDance === 'leader' ? 'follower' : 'leader';
+  return (post.direction === 'seek' && post.role === iDance) || (post.direction === 'offer' && post.role === other);
+}
+
+export interface BoardLandingIntentCounts {
+  ticket: number;
+  registration: number;
+  strictly: number;
+  hangout: number;
+}
+
+/** Zählt aktive Einträge je realer Motivation (ein `pairup` mit mehreren Zwecken zählt in jeder passenden Kachel). */
+export function countBoardLandingIntents(posts: readonly BoardPostPublic[]): BoardLandingIntentCounts {
+  const counts: BoardLandingIntentCounts = { ticket: 0, registration: 0, strictly: 0, hangout: 0 };
+  for (const post of posts) {
+    if (post.boardType === 'ticket') {
+      counts.ticket += 1;
+    } else if (post.boardType === 'pairup') {
+      const purposes = Array.isArray(post.pairupPurposes) ? post.pairupPurposes : [];
+      if (purposes.length === 0) {
+        counts.registration += 1;
+      } else {
+        if (purposes.includes('registration')) counts.registration += 1;
+        if (purposes.includes('strictly')) counts.strictly += 1;
+        if (purposes.includes('hangout')) counts.hangout += 1;
+      }
+    }
+  }
+  return counts;
+}
+
 export function filterBoardLandingPosts<T extends BoardPostPublic>(
   posts: readonly T[],
   preset: BoardLandingPreset,
@@ -139,6 +231,9 @@ export function filterBoardLandingPosts<T extends BoardPostPublic>(
   return posts.filter(
     (p) =>
       matchesBoardLandingPreset(p, preset) &&
+      matchesBoardLandingIntent(p, filters.intent) &&
+      matchesBoardLandingIDance(p, filters.iDance) &&
+      (!filters.direction || filters.direction === 'all' || p.direction === filters.direction) &&
       matchesBoardLandingRole(p, filters.role) &&
       (!filters.event || p.eventId === filters.event),
   );

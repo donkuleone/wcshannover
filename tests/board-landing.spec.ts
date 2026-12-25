@@ -396,5 +396,29 @@ test.describe('Pinnwand-Landingpages (/swap-board/, /ticket-swap/, /partner-sear
     await expect(page.locator('[data-board-wsdc-section]')).toHaveCount(0);
     await expect(page.locator('[data-board-list] [data-board-entry]')).toHaveCount(1);
   });
+
+  test('Motivations-Kacheln, Ich-tanze-Smart-Match und Datenschutz-Leiste funktionieren', async ({ page }) => {
+    const posts = [
+      { ...post('t-l', 'ticket', 'leader'), direction: 'offer' },
+      { ...post('p-seek-l', 'pairup', 'leader'), direction: 'seek', pairupPurposes: ['strictly'] },
+      { ...post('p-offer-f', 'pairup', 'follower'), direction: 'offer', pairupPurposes: ['hangout'] },
+      { ...post('p-offer-l', 'pairup', 'leader'), direction: 'offer', pairupPurposes: ['hangout'] },
+    ];
+    await mockBoard(page, posts);
+    await page.goto('/swap-board/', { waitUntil: 'domcontentloaded' });
+
+    await expect(page.locator('[data-board-intents] [data-intent-card]')).toHaveCount(4);
+    await expect(page.locator('[data-board-trust]')).toBeVisible();
+
+    // Klick auf „Strictly“ filtert auf Strictly-Eintrag
+    await page.locator('[data-intent-card="strictly"]').click();
+    await expect(page.locator('[data-board-entry]')).toHaveCount(1);
+    await page.locator('[data-intent-card="strictly"]').click();
+    await expect(page.locator('[data-board-entry]')).toHaveCount(4);
+
+    // „Ich tanze: Leader“ zeigt Leader-Ticket, Leader-Gesuch und Follower-Angebot (aber NICHT p-offer-l)
+    await page.locator('[data-idance-btn="leader"]').click();
+    await expect(page.locator('[data-board-entry]')).toHaveCount(3);
+  });
 });
 

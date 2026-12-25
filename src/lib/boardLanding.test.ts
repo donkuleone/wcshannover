@@ -5,6 +5,7 @@ import {
   BOARD_COUNTER_THRESHOLD,
   buildBoardLandingShareUrl,
   computeBoardCountryCounts,
+  countBoardLandingIntents,
   countBoardLandingPosts,
   filterBoardLandingPosts,
   formatBoardLandingCounter,
@@ -12,8 +13,11 @@ import {
   getBoardLandingPath,
   getBoardLandingState,
   groupBoardPostsByEvent,
+  matchesBoardLandingIDance,
+  matchesBoardLandingIntent,
   normalizeBoardLandingPreset,
   parseBoardLandingFilters,
+  parseBoardLandingSmartFilters,
   splitBoardPostsByFocus,
 } from './boardLanding.ts';
 
@@ -253,4 +257,64 @@ describe('Fokus-Wähler & globale Neutralität (AB2)', () => {
     expect(near.globalWsdcPosts.map((p) => p.id)).toEqual(['p-us-1', 'p-us-2']);
   });
 });
+
+describe('Motivations-Kacheln & Smart-Match („Ich tanze …“)', () => {
+  const samplePosts = [
+    post({ id: 't-l', boardType: 'ticket', direction: 'offer', role: 'leader' }),
+    post({ id: 't-f', boardType: 'ticket', direction: 'seek', role: 'follower' }),
+    post({ id: 'p-seek-l', boardType: 'pairup', direction: 'seek', role: 'leader', pairupPurposes: ['registration', 'hangout'] }),
+    post({ id: 'p-offer-f', boardType: 'pairup', direction: 'offer', role: 'follower', pairupPurposes: ['strictly'] }),
+    post({ id: 'p-offer-l', boardType: 'pairup', direction: 'offer', role: 'leader', pairupPurposes: ['hangout'] }),
+    post({ id: 'p-any', boardType: 'pairup', direction: 'seek', role: 'any', pairupPurposes: [] }),
+  ];
+
+  it('liest Smart-Match-Parameter robust aus der Query', () => {
+    expect(parseBoardLandingSmartFilters('?intent=Strictly&iDance=Leader&direction=seek')).toEqual({
+      intent: 'strictly',
+      iDance: 'leader',
+      direction: 'seek',
+    });
+    expect(parseBoardLandingSmartFilters('?intent=foo&iDance=bar&direction=baz')).toEqual({
+      intent: 'all',
+      iDance: 'any',
+      direction: 'all',
+    });
+  });
+
+  it('zählt die 4 Motivationen korrekt (Mehrfachzwecke inklusive Fallback ohne Zweck)', () => {
+    expect(countBoardLandingIntents(samplePosts)).toEqual({
+      ticket: 2,
+      registration: 2, // p-seek-l + p-any (Fallback)
+      strictly: 1,     // p-offer-f
+      hangout: 2,      // p-seek-l + p-offer-l
+    });
+  });
+
+  it('filtert nach Motivation (intent)', () => {
+    expect(samplePosts.filter((p) => matchesBoardLandingIntent(p, 'ticket')).map((p) => p.id)).toEqual(['t-l', 't-f']);
+    expect(samplePosts.filter((p) => matchesBoardLandingIntent(p, 'strictly')).map((p) => p.id)).toEqual(['p-offer-f']);
+    expect(samplePosts.filter((p) => matchesBoardLandingIntent(p, 'hangout')).map((p) => p.id)).toEqual(['p-seek-l', 'p-offer-l']);
+  });
+
+  it('dreht seek/offer bei „Ich tanze Leader / Follower“ für pairup korrekt um', () => {
+    expect(samplePosts.filter((p) => matchesBoardLandingIDance(p, 'leader')).map((p) => p.id)).toEqual([
+      't-l',       // Leader-Ticket
+      'p-seek-l',  // sucht Leader
+      'p-offer-f', // bietet sich als Follower an
+      'p-any',     // egal / Switch
+    ]);
+    expect(samplePosts.filter((p) => matchesBoardLandingIDance(p, 'follower')).map((p) => p.id)).toEqual([
+      't-f',       // Follower-Ticket
+      'p-offer-l', // bietet sich als Leader an
+      'p-any',     // egal / Switch
+    ]);
+  });
+
+  it('baut Share-URL inklusive intent, iDance und direction', () => {
+    expect(
+      buildBoardLandingShareUrl('all', 'de', { intent: 'strictly', iDance: 'leader', direction: 'seek' }),
+    ).toBe('https://sugarpush.dance/de/swap-board/?intent=strictly&iDance=leader&direction=seek');
+  });
+});
+
 

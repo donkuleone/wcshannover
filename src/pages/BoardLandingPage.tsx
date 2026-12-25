@@ -26,14 +26,19 @@ import {
   BOARD_RADIUS_OPTIONS,
   buildBoardLandingShareUrl,
   computeBoardCountryCounts,
+  countBoardLandingIntents,
   countBoardLandingPosts,
   filterBoardLandingPosts,
   formatBoardLandingCounter,
   groupBoardPostsByEvent,
   normalizeBoardCountryCode,
   parseBoardLandingPreview,
+  parseBoardLandingSmartFilters,
   shouldShowBoardInvitation,
   splitBoardPostsByFocus,
+  type BoardLandingDirection,
+  type BoardLandingIDance,
+  type BoardLandingIntent,
   type BoardLandingPreviewMode,
   type BoardRadiusKm,
   getBoardLandingPath,
@@ -43,7 +48,12 @@ import {
   type BoardLandingPreset,
   type BoardLandingRole,
 } from '../lib/boardLanding.ts';
-import { LOCATION_PIN_INNER_PATH, LOCATION_PIN_OUTER_PATH } from '../lib/brandIcons.ts';
+import {
+  LOCATION_PIN_INNER_PATH,
+  LOCATION_PIN_OUTER_PATH,
+  TICKET_ICON_PATH,
+  USERS_ICON_PATH,
+} from '../lib/brandIcons.ts';
 import { formatCityDisplayName } from '../lib/geo.ts';
 import { getCountryName, getCurrentLocale, getLocalizedRoute, type Locale } from '../lib/i18n.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
@@ -67,26 +77,26 @@ interface PresetCopy {
 const COPY: Record<BoardLandingPreset, Record<Locale, PresetCopy>> = {
   all: {
     en: {
-      badge: 'Community swap board · free',
-      h1: 'Ticket swap & registration partners for West Coast Swing',
+      badge: 'Community board · free · no account',
+      h1: 'Ticket swap, partners & hangout for West Coast Swing',
       intro:
-        'Sold out? On the waitlist? Or a pass you can’t use? Dancers pass on tickets at face value and find registration partners here – free, without fees, organized by the community.',
-      emptyTitle: 'It’s quiet here right now – be the first',
+        'Spare pass? On the waitlist? Looking for a Strictly partner or friendly faces to travel with? Connect directly with other dancers – private by e-mail, free of fees and without free-text risk.',
+      emptyTitle: 'Quiet here right now – your post starts the ball',
       emptyText:
-        'Every ticket that finds a new dancer and every pair that gets off the waitlist starts with one post. It takes about 30 seconds.',
+        'Whether it’s a spare ticket, waitlist registration, Strictly partner or social hangout: posting takes about 30 seconds, no account needed.',
       faqQ: 'What is the swap board?',
-      faqA: 'A community notice board attached to every event: dancers offer or request tickets at face value and look for a registration partner when a waitlist is split by role. Payment and name transfer always stay with the organizer.',
+      faqA: 'A community notice board attached to every event: dancers offer or request tickets at face value and connect for waitlist registration, Strictly competitions or social hangout. Payment and name transfer always stay with the organizer.',
     },
     de: {
-      badge: 'Community-Pinnwand · kostenlos',
-      h1: 'Ticket-Weitergabe & Anmeldepartner:innen für West Coast Swing',
+      badge: 'Community-Pinnwand · kostenlos · ohne Account',
+      h1: 'Tickets, Partner & Anschluss für dein nächstes WCS-Event',
       intro:
-        'Ausverkauft? Auf der Warteliste? Oder ein Pass, den du nicht nutzen kannst? Hier geben Tänzer:innen Tickets zum Originalpreis weiter und finden Anmeldepartner:innen – kostenlos, ohne Gebühren, von der Community.',
-      emptyTitle: 'Noch ist es ruhig hier – sei die erste Person',
+        'Pass übrig? Auf der Warteliste? Strictly-Partner gesucht oder Lust, nicht allein anzureisen? Triff andere Tänzer:innen direkt – privat per E-Mail, ohne Gebühren und ohne Freitext-Risiko.',
+      emptyTitle: 'Noch ruhig hier – dein Eintrag startet den Ball',
       emptyText:
-        'Jedes Ticket, das eine neue Tänzer:in findet, und jedes Paar, das von der Warteliste kommt, beginnt mit einem Eintrag. Das dauert etwa 30 Sekunden.',
+        'Ob Ticket übrig, auf der Warteliste, Strictly-Partner gesucht oder einfach Lust auf Anschluss: In 30 Sekunden steht dein Eintrag – ohne Account.',
       faqQ: 'Was ist die Pinnwand?',
-      faqA: 'Eine Community-Pinnwand an jedem Event: Tänzer:innen bieten Tickets zum Originalpreis an oder suchen welche und finden Anmeldepartner:innen, wenn eine Warteliste nach Rollen getrennt läuft. Zahlung und Umschreibung bleiben immer beim Veranstalter.',
+      faqA: 'Eine Community-Pinnwand an jedem Event: Tänzer:innen geben Tickets zum Originalpreis weiter oder suchen welche und finden Partner:innen für Warteliste, Strictly oder einfach Social & Anschluss. Zahlung und Umschreibung bleiben immer beim Veranstalter.',
     },
   },
   tickets: {
@@ -94,7 +104,7 @@ const COPY: Record<BoardLandingPreset, Record<Locale, PresetCopy>> = {
       badge: 'Ticket swap · face value only',
       h1: 'Ticket swap for West Coast Swing events',
       intro:
-        'A pass left over, or still looking for one? Offer your ticket or request one here – at face value, free of charge. The organizer handles the official name transfer.',
+        'A pass left over, or still looking for one? Offer your ticket or search flexibly across pass types – at face value, free of charge. The organizer handles the official name transfer.',
       emptyTitle: 'No tickets listed yet – be the first',
       emptyText:
         'Can’t make it? Don’t let your pass go to waste. Post it once and interested dancers contact you by e-mail.',
@@ -105,7 +115,7 @@ const COPY: Record<BoardLandingPreset, Record<Locale, PresetCopy>> = {
       badge: 'Ticket-Weitergabe · nur zum Originalpreis',
       h1: 'Ticket-Weitergabe für West-Coast-Swing-Events',
       intro:
-        'Ein Pass übrig oder noch auf der Suche? Biete dein Ticket an oder frag nach einem – zum Originalpreis und kostenlos. Die offizielle Umschreibung macht der Veranstalter.',
+        'Ein Pass übrig oder noch auf der Suche? Biete dein Ticket an oder suche flexibel über mehrere Ticket-Arten – zum Originalpreis und kostenlos. Die offizielle Umschreibung macht der Veranstalter.',
       emptyTitle: 'Noch keine Tickets eingetragen – sei die erste Person',
       emptyText:
         'Du kannst nicht kommen? Lass deinen Pass nicht verfallen. Einmal eintragen, interessierte Tänzer:innen melden sich per E-Mail bei dir.',
@@ -115,32 +125,32 @@ const COPY: Record<BoardLandingPreset, Record<Locale, PresetCopy>> = {
   },
   partner: {
     en: {
-      badge: 'Registration partner search',
-      h1: 'Find a registration partner and skip the waitlist',
+      badge: 'Waitlist · Strictly · Social hangout',
+      h1: 'Find partners for waitlist, Strictly & social dancing',
       intro:
-        'Many West Coast Swing events run separate Leader and Follower waitlists. Find a dancer in the missing role here and register together – no dance-partner obligation.',
+        'Register together to skip the waitlist, team up for Strictly Swing or meet friendly faces if you travel solo – smart role matching handles the pairing automatically.',
       emptyTitle: 'Nobody is searching yet – be the first',
       emptyText:
-        'On the waitlist as a Follower or Leader? One post tells everyone else that you’re ready to register together.',
-      faqQ: 'How does the partner search help against waitlists?',
-      faqA: 'Where registration is in pairs, a Follower waits for a Leader (or vice versa). Post your role, pass type and period; once someone matches, you register together on the organizer’s website. You are not obliged to dance together.',
+        'Waitlist, Strictly or travelling alone? One post lets matching dancers find you in seconds.',
+      faqQ: 'How does the partner search work?',
+      faqA: 'Pick why you’re looking (registration, Strictly, social hangout – multiple choices possible) and your role. Smart matching automatically pairs Leaders and Followers across offers and requests.',
     },
     de: {
-      badge: 'Anmeldepartner:in gesucht',
-      h1: 'Anmeldepartner:in finden und an der Warteliste vorbeikommen',
+      badge: 'Warteliste · Strictly · Social & Anschluss',
+      h1: 'Partner:innen für Warteliste, Strictly & Social finden',
       intro:
-        'Viele West-Coast-Swing-Events führen getrennte Leader- und Follower-Wartelisten. Finde hier eine Person in der fehlenden Rolle und meldet euch gemeinsam an – ohne Tanzpartner-Zwang.',
+        'Meldet euch gemeinsam gegen die Warteliste an, findet ein Paar für Strictly Swing oder knüpft vorab Kontakte für alleinige Anreisen – unser Rollen-Matching zeigt automatisch passende Treffer.',
       emptyTitle: 'Noch sucht niemand – sei die erste Person',
       emptyText:
-        'Als Follower oder Leader auf der Warteliste? Ein Eintrag zeigt allen anderen, dass du bereit bist, dich gemeinsam anzumelden.',
-      faqQ: 'Wie hilft die Partnersuche gegen Wartelisten?',
-      faqA: 'Wo paarweise angemeldet wird, wartet eine Follower:in auf eine Leader:in (oder umgekehrt). Trag Rolle, Pass-Typ und Zeitraum ein; sobald jemand passt, meldet ihr euch gemeinsam auf der Seite des Veranstalters an. Du bist nicht verpflichtet, miteinander zu tanzen.',
+        'Warteliste, Strictly oder allein unterwegs? Mit einem Eintrag finden dich passende Tänzer:innen sofort.',
+      faqQ: 'Wie funktioniert die Partnersuche?',
+      faqA: 'Wähle deinen Zweck (Anmeldung, Strictly, Social & Anschluss – auch kombiniert) und deine Rolle. Das Smart-Matching zeigt dir automatisch passende Angebote und Gesuche in der Gegenrolle.',
     },
   },
 };
 
 const CTA_OFFER_TICKET = { en: 'Offer a ticket', de: 'Ticket anbieten' };
-const CTA_FIND_PARTNER = { en: 'Find a registration partner', de: 'Anmeldepartner:in suchen' };
+const CTA_FIND_PARTNER = { en: 'Find a partner', de: 'Partner:in finden' };
 
 const SWITCH_LABELS: Record<BoardLandingPreset, Record<Locale, string>> = {
   all: { en: 'All', de: 'Alle' },
@@ -202,15 +212,34 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
   );
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
-  const [filters, setFilters] = useState(() => {
+  const [filters, setFilters] = useState<{
+    role: BoardLandingRole | '';
+    event: string;
+    country: string;
+    radius: BoardRadiusKm | null;
+    intent: BoardLandingIntent;
+    iDance: BoardLandingIDance;
+    direction: BoardLandingDirection;
+  }>(() => {
     if (typeof window === 'undefined') {
-      return { role: '' as BoardLandingRole | '', event: '', country: '', radius: null as BoardRadiusKm | null };
+      return {
+        role: '',
+        event: '',
+        country: '',
+        radius: null,
+        intent: 'all',
+        iDance: 'any',
+        direction: 'all',
+      };
     }
     const parsed = parseBoardLandingFilters(window.location.search);
-    if (!parsed.country && parsed.radius === null) {
-      return { ...parsed, country: readStoredFocusCountry() };
-    }
-    return parsed;
+    const smart = parseBoardLandingSmartFilters(window.location.search);
+    const base = {
+      ...parsed,
+      ...smart,
+      country: !parsed.country && parsed.radius === null ? readStoredFocusCountry() : parsed.country,
+    };
+    return base;
   });
   const [includeGlobalWsdc, setIncludeGlobalWsdc] = useState<boolean>(() =>
     typeof window === 'undefined' ? true : readStoredIncludeGlobalWsdc(),
@@ -272,6 +301,7 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
     [effectivePosts, preset, filters],
   );
   const presetPosts = useMemo(() => filterBoardLandingPosts(effectivePosts, preset), [effectivePosts, preset]);
+  const intentCounts = useMemo(() => countBoardLandingIntents(presetPosts), [presetPosts]);
   const countryCounts = useMemo(() => computeBoardCountryCounts(presetPosts, eventById), [presetPosts, eventById]);
   const countryOptions = useMemo(
     () =>
@@ -338,9 +368,31 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
     country: isNearMode ? '' : activeCountry,
   });
 
-  const setRole = (role: BoardLandingRole | '') => {
-    setFilters((prev) => ({ ...prev, role }));
-    trackUmamiEvent(BOARD_LANDING_EVENTS.filter, { preset, rolle: role || 'alle' });
+  const setIntent = (next: BoardLandingIntent) => {
+    setFilters((prev) => {
+      const toggled = prev.intent === next && next !== 'all' ? 'all' : next;
+      return {
+        ...prev,
+        intent: toggled,
+        direction: toggled === 'ticket' ? prev.direction : 'all',
+      };
+    });
+    trackUmamiEvent(BOARD_LANDING_EVENTS.filter, { preset, zweck: next });
+  };
+
+  const setIDance = (iDance: BoardLandingIDance) => {
+    setFilters((prev) => ({ ...prev, iDance, role: '' }));
+    trackUmamiEvent(BOARD_LANDING_EVENTS.filter, { preset, ichTanze: iDance });
+  };
+
+  const setDirection = (direction: BoardLandingDirection) => {
+    setFilters((prev) => ({ ...prev, direction }));
+    trackUmamiEvent(BOARD_LANDING_EVENTS.filter, { preset, richtung: direction });
+  };
+
+  const resetSmartFilters = () => {
+    setFilters((prev) => ({ ...prev, intent: 'all', iDance: 'any', direction: 'all', role: '', event: '' }));
+    trackUmamiEvent(BOARD_LANDING_EVENTS.filter, { preset, aktion: 'reset' });
   };
 
   const persistCountry = (code: string) => {
@@ -490,9 +542,12 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
         onOpenBpmModal={() => setBpmModalOpen(true)}
       />
 
-      <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-10" data-board-landing={preset}>
+      <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8" data-board-landing={preset}>
         <section class="text-center space-y-4 max-w-3xl mx-auto">
-          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-wcsPink-100 text-wcsPink-700 dark:bg-wcsPink-900/50 dark:text-wcsPink-300 border border-wcsPink-200 dark:border-wcsPink-800">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-wcsPink-100 text-wcsPink-700 dark:bg-wcsPink-900/50 dark:text-wcsPink-300 border border-wcsPink-200 dark:border-wcsPink-800">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z" />
+            </svg>
             {copy.badge}
           </span>
           <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white leading-tight">
@@ -518,8 +573,8 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
           </div>
           <p class="text-xs text-wcsNavy-500 dark:text-slate-400">
             {isDe
-              ? 'Kostenlos · ohne Gebühren · keine Zahlungsabwicklung – Umschreibung bleibt beim Veranstalter'
-              : 'Free · no fees · no payment handling – name transfer stays with the organizer'}
+              ? '~30 Sek. · Magic-Link statt Passwort · Originalpreis-Regel bei Tickets'
+              : '~30 sec · Magic link instead of password · face-value rule for tickets'}
           </p>
         </section>
 
@@ -543,6 +598,109 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
             ))}
           </div>
         </nav>
+
+        {preset !== 'tickets' && (
+          <section class="space-y-2" aria-label={isDe ? 'Worum geht es dir?' : 'What are you looking for?'} data-board-intents>
+            <p class="text-center text-xs font-bold uppercase tracking-wider text-wcsNavy-500 dark:text-slate-400">
+              {isDe ? 'Worum geht es dir? ' : 'What are you looking for? '}
+              <span class="font-normal normal-case">
+                {isDe ? '(zum Filtern tippen)' : '(tap to filter)'}
+              </span>
+            </p>
+            <div class={`grid gap-2.5 ${preset === 'partner' ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-2 lg:grid-cols-4'}`}>
+              {(
+                [
+                  ...(preset === 'all'
+                    ? [
+                        {
+                          key: 'ticket' as const,
+                          title: isDe ? 'Ticket' : 'Ticket',
+                          desc: isDe ? 'Abgeben oder flexibel suchen' : 'Pass on or search flexibly',
+                          count: intentCounts.ticket,
+                          icon: (
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                              <path d={TICKET_ICON_PATH} />
+                            </svg>
+                          ),
+                        },
+                      ]
+                    : []),
+                  {
+                    key: 'registration' as const,
+                    title: isDe ? 'Warteliste' : 'Waitlist',
+                    desc: isDe ? 'Gemeinsam anmelden' : 'Register together',
+                    count: intentCounts.registration,
+                    icon: (
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d={USERS_ICON_PATH} />
+                      </svg>
+                    ),
+                  },
+                  {
+                    key: 'strictly' as const,
+                    title: 'Strictly',
+                    desc: isDe ? 'Paar für den Wettbewerb' : 'Partner for competition',
+                    count: intentCounts.strictly,
+                    icon: (
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                      </svg>
+                    ),
+                  },
+                  {
+                    key: 'hangout' as const,
+                    title: isDe ? 'Social & Anschluss' : 'Social & hangout',
+                    desc: isDe ? 'Nicht allein anreisen' : 'Meet dancers & travel together',
+                    count: intentCounts.hangout,
+                    icon: (
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 18V5l12-2v13" />
+                        <circle cx="6" cy="18" r="3" />
+                        <circle cx="18" cy="16" r="3" />
+                      </svg>
+                    ),
+                  },
+                ]
+              ).map((item) => {
+                const active = filters.intent === item.key;
+                const showCount = !loading && !loadError && presetPosts.length >= settings.counterMin;
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    data-intent-card={item.key}
+                    aria-pressed={active}
+                    onClick={() => setIntent(item.key)}
+                    class={`text-left rounded-2xl border p-3.5 transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-wcsPink-50 dark:bg-wcsPink-900/40 border-wcsPink-500 dark:border-wcsPink-400'
+                        : 'bg-wcsNavy-50 dark:bg-wcsNavy-800 border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-400 dark:hover:border-wcsPink-500/70'
+                    }`}
+                  >
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                      <span
+                        class={`inline-flex w-8 h-8 rounded-lg items-center justify-center ${
+                          active
+                            ? 'bg-wcsPink-600 dark:bg-wcsPink-500 text-white dark:text-wcsNavy-950'
+                            : 'bg-wcsPink-100 dark:bg-wcsPink-900/50 text-wcsPink-700 dark:text-wcsPink-300'
+                        }`}
+                      >
+                        {item.icon}
+                      </span>
+                      {showCount && (
+                        <span class="text-xs font-bold tabular-nums px-2 py-0.5 rounded-full bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-600 dark:text-slate-300">
+                          {item.count}
+                        </span>
+                      )}
+                    </div>
+                    <div class="text-sm font-bold text-wcsNavy-900 dark:text-white leading-snug">{item.title}</div>
+                    <div class="text-xs text-wcsNavy-600 dark:text-slate-300 mt-0.5 leading-snug">{item.desc}</div>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        )}
 
         <section class="space-y-4" aria-live="polite" data-board-posts>
           {preview !== '' && (
@@ -581,108 +739,193 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
 
               {hasPostsInPreset && (
                 <div class="space-y-2.5" data-board-filters>
-                  <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700/80 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs">
-                    <div class="flex flex-wrap items-center gap-2">
-                      <svg
-                        class="w-4 h-4 text-wcsPink-600 dark:text-wcsPink-400 shrink-0"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        aria-hidden="true"
-                      >
-                        <circle cx="12" cy="12" r="9" />
-                        <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
-                      </svg>
-                      <label for="board-focus-select" class="font-semibold text-wcsNavy-700 dark:text-slate-200">
-                        {isDe ? 'Fokus:' : 'Focus:'}
-                      </label>
-                      <select
-                        id="board-focus-select"
-                        data-board-focus-select
-                        value={isNearMode ? 'NEAR' : activeCountry}
-                        onChange={(e) => handleFocusSelect((e.currentTarget as HTMLSelectElement).value)}
-                        class="rounded-lg border border-wcsNavy-200 dark:border-slate-600 bg-white dark:bg-wcsNavy-900 text-wcsNavy-900 dark:text-slate-100 px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
-                      >
-                        <option value="">
-                          {isDe ? `Weltweit (${presetPosts.length})` : `Worldwide (${presetPosts.length})`}
-                        </option>
-                        {countryOptions.map((item) => (
-                          <option key={item.code} value={item.code}>
-                            {formatBoardCountryLabel(item.code, locale)} ({item.count})
+                  <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700/80 px-3.5 py-2.5 space-y-2.5 text-xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2.5">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <svg
+                          class="w-4 h-4 text-wcsPink-600 dark:text-wcsPink-400 shrink-0"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          aria-hidden="true"
+                        >
+                          <circle cx="12" cy="12" r="9" />
+                          <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+                        </svg>
+                        <label for="board-focus-select" class="font-semibold text-wcsNavy-700 dark:text-slate-200">
+                          {isDe ? 'Fokus:' : 'Focus:'}
+                        </label>
+                        <select
+                          id="board-focus-select"
+                          data-board-focus-select
+                          value={isNearMode ? 'NEAR' : activeCountry}
+                          onChange={(e) => handleFocusSelect((e.currentTarget as HTMLSelectElement).value)}
+                          class="rounded-lg border border-wcsNavy-200 dark:border-slate-600 bg-white dark:bg-wcsNavy-900 text-wcsNavy-900 dark:text-slate-100 px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
+                        >
+                          <option value="">
+                            {isDe ? `Weltweit (${presetPosts.length})` : `Worldwide (${presetPosts.length})`}
                           </option>
-                        ))}
-                        <option value="NEAR">
-                          {isDe ? 'In meiner Nähe (Standort)' : 'Near me (location)'}
-                        </option>
-                      </select>
-                      {nearLoading && (
-                        <span class="text-wcsNavy-500 dark:text-slate-400">
-                          {isDe ? 'Standort wird ermittelt…' : 'Finding location…'}
+                          {countryOptions.map((item) => (
+                            <option key={item.code} value={item.code}>
+                              {formatBoardCountryLabel(item.code, locale)} ({item.count})
+                            </option>
+                          ))}
+                          <option value="NEAR">
+                            {isDe ? 'In meiner Nähe (Standort)' : 'Near me (location)'}
+                          </option>
+                        </select>
+                        {nearLoading && (
+                          <span class="text-wcsNavy-500 dark:text-slate-400">
+                            {isDe ? 'Standort wird ermittelt…' : 'Finding location…'}
+                          </span>
+                        )}
+                        {isNearMode && (
+                          <div class="inline-flex items-center gap-1" role="group" aria-label={isDe ? 'Umkreis' : 'Radius'}>
+                            {BOARD_RADIUS_OPTIONS.map((r) => (
+                              <button
+                                key={r}
+                                type="button"
+                                onClick={() => setNearRadius(r)}
+                                aria-pressed={filters.radius === r}
+                                class={`px-2 py-1 rounded-md border text-xs font-semibold cursor-pointer ${
+                                  filters.radius === r
+                                    ? 'bg-wcsPink-600 dark:bg-wcsPink-500 text-white dark:text-wcsNavy-950 border-transparent'
+                                    : 'bg-white dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-600'
+                                }`}
+                              >
+                                {r} km
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+
+                      <div class="flex flex-wrap items-center gap-2">
+                        {focusSplit.hasFocus && (
+                          <label
+                            class="inline-flex items-center gap-1.5 cursor-pointer text-wcsNavy-600 dark:text-slate-300"
+                            data-board-focus-wsdc-toggle
+                          >
+                            <input
+                              type="checkbox"
+                              checked={includeGlobalWsdc}
+                              onChange={(e) => toggleIncludeGlobalWsdc((e.currentTarget as HTMLInputElement).checked)}
+                              class="accent-wcsPink-600 dark:accent-wcsPink-500"
+                            />
+                            {isDe ? 'WSDC weltweit mitzeigen' : 'Include worldwide WSDC'}
+                          </label>
+                        )}
+                        <span class="inline-flex items-center gap-1 font-semibold text-wcsNavy-700 dark:text-slate-200">
+                          <svg class="w-3.5 h-3.5 text-wcsPink-600 dark:text-wcsPink-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z" />
+                          </svg>
+                          {isDe ? 'Ich tanze:' : 'I dance:'}
                         </span>
-                      )}
-                      {isNearMode && (
-                        <div class="inline-flex items-center gap-1" role="group" aria-label={isDe ? 'Umkreis' : 'Radius'}>
-                          {BOARD_RADIUS_OPTIONS.map((r) => (
+                        <div class="inline-flex rounded-lg border border-wcsNavy-200 dark:border-slate-600 bg-white dark:bg-wcsNavy-900 p-0.5 gap-0.5" data-board-idance>
+                          {(
+                            [
+                              ['any', isDe ? 'Egal' : 'Any'],
+                              ['leader', 'Leader'],
+                              ['follower', 'Follower'],
+                            ] as Array<[BoardLandingIDance, string]>
+                          ).map(([value, label]) => (
                             <button
-                              key={r}
+                              key={value}
                               type="button"
-                              onClick={() => setNearRadius(r)}
-                              aria-pressed={filters.radius === r}
-                              class={`px-2 py-1 rounded-md border text-xs font-semibold cursor-pointer ${
-                                filters.radius === r
-                                  ? 'bg-wcsPink-600 dark:bg-wcsPink-500 text-white dark:text-wcsNavy-950 border-transparent'
-                                  : 'bg-white dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-600'
+                              onClick={() => setIDance(value)}
+                              aria-pressed={filters.iDance === value}
+                              data-idance-btn={value}
+                              class={`px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition-colors ${
+                                filters.iDance === value
+                                  ? 'bg-wcsPink-600 dark:bg-wcsPink-500 text-white dark:text-wcsNavy-950'
+                                  : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-800'
                               }`}
                             >
-                              {r} km
+                              {label}
                             </button>
                           ))}
                         </div>
-                      )}
+                        {(filters.event || filters.intent !== 'all' || filters.iDance !== 'any' || filters.direction !== 'all' || filters.role) && (
+                          <button
+                            type="button"
+                            onClick={resetSmartFilters}
+                            class="px-2.5 py-1 rounded-full text-xs font-semibold border border-wcsNavy-200 dark:border-slate-600 bg-white dark:bg-wcsNavy-900 cursor-pointer hover:border-wcsPink-400"
+                          >
+                            {isDe ? 'Zurücksetzen ✕' : 'Reset ✕'}
+                          </button>
+                        )}
+                        <span
+                          class="hidden sm:inline-block h-4 w-px bg-wcsNavy-200 dark:bg-slate-600 mx-0.5"
+                          aria-hidden="true"
+                        />
+                        <button
+                          type="button"
+                          onClick={copyShare}
+                          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold text-wcsPink-700 dark:text-wcsPink-300 hover:bg-wcsPink-500/10 transition-colors cursor-pointer"
+                        >
+                          <svg
+                            class="w-3.5 h-3.5 shrink-0"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                          </svg>
+                          {copied ? (isDe ? 'Kopiert ✓' : 'Copied ✓') : isDe ? 'Link teilen' : 'Share link'}
+                        </button>
+                      </div>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-2">
-                      {focusSplit.hasFocus && (
-                        <label
-                          class="inline-flex items-center gap-1.5 cursor-pointer text-wcsNavy-600 dark:text-slate-300"
-                          data-board-focus-wsdc-toggle
-                        >
-                          <input
-                            type="checkbox"
-                            checked={includeGlobalWsdc}
-                            onChange={(e) => toggleIncludeGlobalWsdc((e.currentTarget as HTMLInputElement).checked)}
-                            class="accent-wcsPink-600 dark:accent-wcsPink-500"
-                          />
-                          {isDe ? 'WSDC weltweit mitzeigen' : 'Include worldwide WSDC'}
-                        </label>
-                      )}
-                      <span class="font-semibold text-wcsNavy-500 dark:text-slate-400">
-                        {isDe ? 'Rolle:' : 'Role:'}
-                      </span>
-                      {(
-                        [
-                          ['', isDe ? 'Alle' : 'All'],
-                          ['leader', 'Leader'],
-                          ['follower', 'Follower'],
-                          ['any', isDe ? 'Egal / Switch' : 'Any / Switch'],
-                        ] as Array<[BoardLandingRole | '', string]>
-                      ).map(([value, label]) => (
-                        <button
-                          key={value || 'all'}
-                          type="button"
-                          onClick={() => setRole(value)}
-                          aria-pressed={filters.role === value}
-                          class={`px-2.5 py-1 rounded-full text-xs font-semibold border cursor-pointer ${
-                            filters.role === value
-                              ? 'bg-wcsPink-600 dark:bg-wcsPink-500 text-white dark:text-wcsNavy-950 border-transparent'
-                              : 'bg-white dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-600'
-                          }`}
-                        >
-                          {label}
-                        </button>
-                      ))}
-                      {filters.event && (
+                    {(preset === 'tickets' || filters.intent === 'ticket') && (
+                      <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-wcsNavy-200 dark:border-slate-700/80">
+                        <span class="font-semibold text-wcsNavy-500 dark:text-slate-400 mr-1">
+                          {isDe ? 'Tickets:' : 'Tickets:'}
+                        </span>
+                        {(
+                          [
+                            ['all', isDe ? 'Alle' : 'All'],
+                            ['offer', isDe ? 'Angebote' : 'Offers'],
+                            ['seek', isDe ? 'Gesuche' : 'Requests'],
+                          ] as Array<[BoardLandingDirection, string]>
+                        ).map(([value, label]) => (
+                          <button
+                            key={value}
+                            type="button"
+                            onClick={() => setDirection(value)}
+                            aria-pressed={filters.direction === value}
+                            class={`px-2.5 py-1 rounded-full text-xs font-semibold border cursor-pointer ${
+                              filters.direction === value
+                                ? 'bg-wcsPink-600 dark:bg-wcsPink-500 text-white dark:text-wcsNavy-950 border-transparent'
+                                : 'bg-white dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-600'
+                            }`}
+                          >
+                            {label}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    {filters.iDance !== 'any' && (
+                      <p class="rounded-lg border border-wcsPink-200 dark:border-wcsPink-800 bg-wcsPink-50/80 dark:bg-wcsPink-900/25 px-2.5 py-1.5 text-xs text-wcsNavy-700 dark:text-slate-200">
+                        <strong>{isDe ? 'Smart-Match aktiv:' : 'Smart match active:'}</strong>{' '}
+                        {isDe
+                          ? filters.iDance === 'leader'
+                            ? 'Zeigt dir Leader-Gesuche, Follower-Angebote, Switch-Einträge & Leader-Tickets.'
+                            : 'Zeigt dir Follower-Gesuche, Leader-Angebote, Switch-Einträge & Follower-Tickets.'
+                          : filters.iDance === 'leader'
+                            ? 'Shows Leader requests, Follower offers, Switch posts & Leader tickets.'
+                            : 'Shows Follower requests, Leader offers, Switch posts & Follower tickets.'}
+                      </p>
+                    )}
+
+                    {filters.event && (
+                      <div class="flex flex-wrap items-center gap-2 pt-1">
                         <button
                           type="button"
                           onClick={() => setFilters((prev) => ({ ...prev, event: '' }))}
@@ -691,32 +934,8 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
                           {isDe ? 'Event: ' : 'Event: '}
                           {filteredEvent?.titel || filters.event} ✕
                         </button>
-                      )}
-                      <span
-                        class="hidden sm:inline-block h-4 w-px bg-wcsNavy-200 dark:bg-slate-600 mx-0.5"
-                        aria-hidden="true"
-                      />
-                      <button
-                        type="button"
-                        onClick={copyShare}
-                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold text-wcsPink-700 dark:text-wcsPink-300 hover:bg-wcsPink-500/10 transition-colors cursor-pointer"
-                      >
-                        <svg
-                          class="w-3.5 h-3.5 shrink-0"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="2"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          aria-hidden="true"
-                        >
-                          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-                          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-                        </svg>
-                        {copied ? (isDe ? 'Kopiert ✓' : 'Copied ✓') : isDe ? 'Link teilen' : 'Share link'}
-                      </button>
-                    </div>
+                      </div>
+                    )}
                   </div>
 
                   {nearError && (
@@ -1003,7 +1222,15 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
                   class="rounded-2xl border border-dashed border-wcsPink-300 dark:border-wcsPink-800 bg-wcsPink-50/60 dark:bg-wcsPink-900/20 p-6 sm:p-8 text-center space-y-4"
                   data-board-empty
                 >
-                  <div aria-hidden="true" class="text-4xl">🌙</div>
+                  <div
+                    aria-hidden="true"
+                    class="inline-flex w-14 h-14 rounded-2xl items-center justify-center mx-auto bg-white dark:bg-wcsNavy-800 border border-wcsPink-200 dark:border-wcsPink-800 text-wcsPink-600 dark:text-wcsPink-400"
+                  >
+                    <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="10" />
+                      <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+                    </svg>
+                  </div>
                   <h2 class="text-xl font-bold text-wcsNavy-900 dark:text-white">
                     {noMatch
                       ? isDe
@@ -1014,29 +1241,36 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
                   <p class="text-sm text-wcsNavy-600 dark:text-slate-300 max-w-xl mx-auto">
                     {noMatch
                       ? isDe
-                        ? 'Probiere eine andere Rolle oder setze den Filter zurück.'
-                        : 'Try another role or reset the filter.'
+                        ? 'Probiere eine andere Auswahl oder setze den Filter zurück.'
+                        : 'Try another selection or reset the filter.'
                       : copy.emptyText}
                   </p>
                   {!hasPostsInPreset && (
                     <div
-                      class="max-w-md mx-auto text-left rounded-xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-dashed border-wcsNavy-300 dark:border-slate-600 p-4 opacity-80"
+                      class="max-w-md mx-auto text-left rounded-xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-dashed border-wcsNavy-300 dark:border-slate-600 p-4"
                       data-board-example
                     >
-                      <span class="inline-block text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded bg-wcsNavy-200 dark:bg-wcsNavy-700">
-                        {isDe ? 'Beispiel · fiktiv' : 'Example · fictional'}
+                      <span class="inline-block text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded bg-wcsNavy-200 dark:bg-wcsNavy-700 text-wcsNavy-700 dark:text-slate-200">
+                        {isDe ? 'So sieht dein Eintrag aus · fiktiv' : 'Example · fictional'}
                       </span>
-                      <p class="mt-2 text-sm font-bold">
+                      <p class="mt-2 text-sm font-bold text-wcsNavy-900 dark:text-white">
                         {preset === 'partner'
                           ? isDe
-                            ? 'Suche Leader zum gemeinsamen Anmelden'
-                            : 'Looking for a Leader to register together'
+                            ? 'Sucht Novice Leader für Strictly & Anmeldung'
+                            : 'Looking for a Novice Leader for Strictly & registration'
                           : isDe
                             ? 'Ticket-Angebot · Follower'
                             : 'Ticket offer · Follower'}
                       </p>
                       <p class="text-xs text-wcsNavy-500 dark:text-slate-400">
-                        Midnight Swing · {isDe ? 'Fullpass zum Originalpreis' : 'Full pass at face value'}
+                        Midnight Swing ·{' '}
+                        {preset === 'partner'
+                          ? isDe
+                            ? 'Smooth Whip · ohne Account, E-Mail bleibt privat'
+                            : 'Smooth Whip · no account, e-mail stays private'
+                          : isDe
+                            ? 'Fullpass zum Originalpreis'
+                            : 'Full pass at face value'}
                       </p>
                     </div>
                   )}
@@ -1048,10 +1282,80 @@ export function BoardLandingPage({ preset }: BoardLandingPageProps) {
                   >
                     {isDe ? 'Als erste Person eintragen' : 'Be the first to post'}
                   </button>
+                  <p class="text-xs text-wcsNavy-500 dark:text-slate-400">
+                    {isDe
+                      ? 'Kein Account · keine „0 Anfragen“-Anzeige · jederzeit mit 1 Klick erledigt'
+                      : 'No account · no “0 inquiries” counter · mark as done in one click'}
+                  </p>
                 </div>
               )}
             </>
           )}
+        </section>
+
+        <section class={`${card} space-y-3`} data-board-trust aria-label={isDe ? 'Datenschutz & Vertrauen' : 'Privacy & trust'}>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-wcsPink-700 dark:text-wcsPink-300 flex items-center gap-1.5">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+            {isDe ? 'So schützen wir deine Daten' : 'How we protect your data'}
+          </h2>
+          <div class="grid gap-4 sm:grid-cols-3">
+            <div class="flex items-start gap-2.5">
+              <span class="shrink-0 w-8 h-8 rounded-lg inline-flex items-center justify-center bg-wcsPink-100 dark:bg-wcsPink-900/50 text-wcsPink-700 dark:text-wcsPink-300">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                </svg>
+              </span>
+              <div>
+                <p class="text-xs font-bold text-wcsNavy-900 dark:text-white">
+                  {isDe ? 'Kein Account & kein Freitext' : 'No account & no free text'}
+                </p>
+                <p class="text-xs text-wcsNavy-600 dark:text-slate-300 mt-0.5 leading-snug">
+                  {isDe
+                    ? 'Keine Telefonnummern oder Spam – nur klare, strukturierte Angaben.'
+                    : 'No leaked phone numbers or spam – just clear structured details.'}
+                </p>
+              </div>
+            </div>
+            <div class="flex items-start gap-2.5">
+              <span class="shrink-0 w-8 h-8 rounded-lg inline-flex items-center justify-center bg-wcsPink-100 dark:bg-wcsPink-900/50 text-wcsPink-700 dark:text-wcsPink-300">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="20" height="16" x="2" y="4" rx="2" />
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                </svg>
+              </span>
+              <div>
+                <p class="text-xs font-bold text-wcsNavy-900 dark:text-white">
+                  {isDe ? 'E-Mail bleibt 100 % privat' : 'E-mail stays 100% private'}
+                </p>
+                <p class="text-xs text-wcsNavy-600 dark:text-slate-300 mt-0.5 leading-snug">
+                  {isDe
+                    ? 'Nachrichten werden weitergeleitet; erst bei Antwort seht ihr euch.'
+                    : 'Messages are relayed; addresses stay hidden until you reply.'}
+                </p>
+              </div>
+            </div>
+            <div class="flex items-start gap-2.5">
+              <span class="shrink-0 w-8 h-8 rounded-lg inline-flex items-center justify-center bg-wcsPink-100 dark:bg-wcsPink-900/50 text-wcsPink-700 dark:text-wcsPink-300">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
+              </span>
+              <div>
+                <p class="text-xs font-bold text-wcsNavy-900 dark:text-white">
+                  {isDe ? 'Auto-Löschung & 1-Klick-Erledigt' : 'Auto-delete & one-click done'}
+                </p>
+                <p class="text-xs text-wcsNavy-600 dark:text-slate-300 mt-0.5 leading-snug">
+                  {isDe
+                    ? 'Verschwindet nach Event-Ende (oder 30 Tagen) automatisch.'
+                    : 'Removed automatically after the event ends (or 30 days).'}
+                </p>
+              </div>
+            </div>
+          </div>
         </section>
 
         <section id="find-event" class={`${card} space-y-3 scroll-mt-24`} data-board-picker>

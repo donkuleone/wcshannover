@@ -1271,7 +1271,9 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
           .replace(/\{price\}/g, pricePart)
           .replace(/\{level\}/g, '');
       }
-      var roleWithLevel = level ? (level + ' ' + roleWord) : roleWord;
+      var purposesNorm = normalizePurposes(p.pairupPurposes);
+      var placeLevelOnStrictly = !!(level && purposesNorm.indexOf('strictly') >= 0);
+      var roleWithLevel = (level && !placeLevelOnStrictly) ? (level + ' ' + roleWord) : roleWord;
       var rendered = tpl
         .replace(/\{name\}/g, name)
         .replace(/\{noun\}/g, '')
@@ -1279,6 +1281,9 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         .replace(/\{price\}/g, '')
         .replace(/\{level\}/g, '');
       var pp = purposePhrase(p.pairupPurposes);
+      if (placeLevelOnStrictly && pp) {
+        pp = pp.replace(/\bStrictly\b/, level + ' Strictly');
+      }
       if (!pp) return rendered;
       return rendered.slice(-1) === '.' ? (rendered.slice(0, -1) + ' ' + pp + '.') : (rendered + ' ' + pp);
     }

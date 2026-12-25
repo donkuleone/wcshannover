@@ -1273,14 +1273,20 @@ export function formatBoardPostSummary(
       .replace(/\{level\}/g, '');
   }
 
-  const roleWithLevel = level ? `${level} ${roleWord}` : roleWord;
+  const purposes = normalizeBoardPairupPurposes(post.pairupPurposes);
+  const placeLevelOnStrictly = Boolean(level && purposes.includes('strictly'));
+  const roleWithLevel = level && !placeLevelOnStrictly ? `${level} ${roleWord}` : roleWord;
   const rendered = template
     .replace(/\{name\}/g, name)
     .replace(/\{noun\}/g, '')
     .replace(/\{role\}/g, roleWithLevel)
     .replace(/\{price\}/g, '')
     .replace(/\{level\}/g, '');
-  const purposePhrase = formatBoardPairupPurposePhrase(post.pairupPurposes, locale);
+  const rawPurposePhrase = formatBoardPairupPurposePhrase(post.pairupPurposes, locale);
+  const purposePhrase =
+    placeLevelOnStrictly && rawPurposePhrase
+      ? rawPurposePhrase.replace(/\bStrictly\b/, `${level} Strictly`)
+      : rawPurposePhrase;
   if (!purposePhrase) return rendered;
   return rendered.endsWith('.') ? `${rendered.slice(0, -1)} ${purposePhrase}.` : `${rendered} ${purposePhrase}`;
 }

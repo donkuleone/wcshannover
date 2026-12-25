@@ -702,7 +702,7 @@ describe('board helpers', () => {
         },
         'en',
       ),
-    ).toBe('Electric Frame wants to partner up with a Novice Leader for Strictly.');
+    ).toBe('Electric Frame wants to partner up with a Leader for Novice Strictly.');
 
     expect(
       formatBoardPostSummary(
@@ -720,7 +720,7 @@ describe('board helpers', () => {
         },
         'de',
       ),
-    ).toBe('Smooth Whip ist startklar als Novice Follower für Anmeldung & Strictly.');
+    ).toBe('Smooth Whip ist startklar als Follower für Anmeldung & Novice Strictly.');
 
     const validatedDefault = validateNewBoardPost({
       eventId: 'evt-1',

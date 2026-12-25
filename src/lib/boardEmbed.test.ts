@@ -79,6 +79,8 @@ describe('boardEmbed', () => {
     expect(spScript).toContain('if (hashBanner) { hashBanner.hidden = true;');
     expect(spScript).toContain('board-post=([^&]+)');
     expect(spScript).toContain('if (pendingReplyOpenModal)');
+    expect(spScript).toContain("pp.replace('Strictly', level + ' Strictly')");
+    expect(spScript).not.toContain('\x08Strictly');
   });
 
   it('hides inactive composer fields via .board-field[hidden] rule', () => {

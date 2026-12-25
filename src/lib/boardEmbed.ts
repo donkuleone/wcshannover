@@ -1282,7 +1282,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         .replace(/\{level\}/g, '');
       var pp = purposePhrase(p.pairupPurposes);
       if (placeLevelOnStrictly && pp) {
-        pp = pp.replace(/\bStrictly\b/, level + ' Strictly');
+        pp = pp.replace('Strictly', level + ' Strictly');
       }
       if (!pp) return rendered;
       return rendered.slice(-1) === '.' ? (rendered.slice(0, -1) + ' ' + pp + '.') : (rendered + ' ' + pp);

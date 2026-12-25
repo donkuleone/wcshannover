@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import boardEmbedSource from '../../public/embed/board.js?raw';
-import type { BoardPostPublic } from './board.ts';
+import {
+  BOARD_AVATAR_PALETTES,
+  BOARD_PAIRUP_PURPOSE_LABELS,
+  BOARD_PAIRUP_PURPOSE_OPTIONS,
+  type BoardPostPublic,
+} from './board.ts';
+import { BOARD_AVATAR_POOL_SVGS } from './boardAvatars.ts';
 import {
   BOARD_COUNTER_THRESHOLD,
   buildBoardLandingShareUrl,
@@ -129,6 +135,24 @@ describe('Embed-Rücklinks (board.js)', () => {
   it('zeigt den generierten Eintragstext (summaryDe/summaryEn) mit Fallback auf summary/note', () => {
     expect(boardEmbedSource).toContain('var summaryText = (isEn ? p.summaryEn : p.summaryDe) || p.summary || p.note || \'\';');
     expect(boardEmbedSource).toContain("'<p class=\"sp-note\">' + esc(summaryText) + '</p>'");
+  });
+
+  it('spiegelt das Eintrags-Layout der Detailseite (Avatar, Badge-Reihe, Purpose-Pills, Alter, Actions, couple_both)', () => {
+    expect(boardEmbedSource).toContain('sp-entry-main');
+    expect(boardEmbedSource).toContain('sp-avatar-svg');
+    expect(boardEmbedSource).toContain('sp-badge-row');
+    expect(boardEmbedSource).toContain('sp-badge-purpose');
+    expect(boardEmbedSource).toContain('sp-entry-actions');
+    expect(boardEmbedSource).toContain("p.ticketKind === 'couple_both'");
+    expect(boardEmbedSource).toContain('formatAge(p.createdAt, isEn)');
+    expect(boardEmbedSource).toContain('formatDisplayPrice(p.price)');
+  });
+
+  it('hält Avatar-Paletten, SVG-Motive und Purpose-Labels exakt synchron zu board.ts/boardAvatars.ts', () => {
+    expect(boardEmbedSource).toContain(`var PURPOSE_OPTS = ${JSON.stringify(BOARD_PAIRUP_PURPOSE_OPTIONS)};`);
+    expect(boardEmbedSource).toContain(`var PURPOSE_LABELS_MAP = ${JSON.stringify(BOARD_PAIRUP_PURPOSE_LABELS)};`);
+    expect(boardEmbedSource).toContain(`var AVATAR_PALETTES = ${JSON.stringify(BOARD_AVATAR_PALETTES)};`);
+    expect(boardEmbedSource).toContain(`var AVATAR_POOL_SVGS = ${JSON.stringify(BOARD_AVATAR_POOL_SVGS)};`);
   });
 });
 

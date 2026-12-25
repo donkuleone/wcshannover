@@ -69,15 +69,19 @@ export interface PreviewPost {
   ticketKind: '' | 'single' | 'couple_part' | 'couple_both' | 'party';
   role: 'leader' | 'follower' | 'any';
   level: string;
+  pairupPurposes?: Array<'registration' | 'strictly' | 'hangout'>;
   price: string;
   note: string;
   displayName: string;
+  createdAt?: string;
   summaryDe: string;
   summaryEn: string;
 }
 
 /** Fiktive Beispiel-Pinnwand (2 Ticket-Angebote, 3 Partnergesuche, 1 Ticket-Gesuch). */
 export function samplePosts(_lang: EmbedLang): PreviewPost[] {
+  const now = Date.now();
+  const hoursAgo = (h: number) => new Date(now - h * 3600_000).toISOString();
   const raw: Array<Omit<PreviewPost, 'summaryDe' | 'summaryEn'>> = [
     {
       id: 'demo-1',
@@ -89,6 +93,7 @@ export function samplePosts(_lang: EmbedLang): PreviewPost[] {
       price: '135 €',
       note: '',
       displayName: 'Alex',
+      createdAt: hoursAgo(2),
     },
     {
       id: 'demo-2',
@@ -100,6 +105,7 @@ export function samplePosts(_lang: EmbedLang): PreviewPost[] {
       price: '120 €',
       note: '',
       displayName: 'Sam',
+      createdAt: hoursAgo(5),
     },
     {
       id: 'demo-3',
@@ -108,9 +114,11 @@ export function samplePosts(_lang: EmbedLang): PreviewPost[] {
       ticketKind: '',
       role: 'leader',
       level: 'Intermediate',
+      pairupPurposes: ['registration'],
       price: '',
       note: '',
       displayName: 'Robin',
+      createdAt: hoursAgo(8),
     },
     {
       id: 'demo-4',
@@ -119,9 +127,11 @@ export function samplePosts(_lang: EmbedLang): PreviewPost[] {
       ticketKind: '',
       role: 'leader',
       level: 'Novice',
+      pairupPurposes: ['registration', 'strictly'],
       price: '',
       note: '',
       displayName: 'Charlie',
+      createdAt: hoursAgo(26),
     },
     {
       id: 'demo-5',
@@ -130,9 +140,11 @@ export function samplePosts(_lang: EmbedLang): PreviewPost[] {
       ticketKind: '',
       role: 'leader',
       level: 'Advanced',
+      pairupPurposes: ['hangout'],
       price: '',
       note: '',
       displayName: 'Jules',
+      createdAt: hoursAgo(52),
     },
     {
       id: 'demo-6',
@@ -144,6 +156,7 @@ export function samplePosts(_lang: EmbedLang): PreviewPost[] {
       price: '',
       note: '',
       displayName: 'Mika',
+      createdAt: hoursAgo(75),
     },
   ];
   return raw.map((p) => ({

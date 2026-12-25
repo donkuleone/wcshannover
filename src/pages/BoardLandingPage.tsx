@@ -152,7 +152,7 @@ const CTA_FIND_PARTNER = { en: 'Find a partner', de: 'Partner:in finden' };
 const SWITCH_LABELS: Record<BoardLandingPreset, Record<Locale, string>> = {
   all: { en: 'All', de: 'Alle' },
   tickets: { en: 'Tickets', de: 'Tickets' },
-  partner: { en: 'Partner search', de: 'Partnersuche' },
+  partner: { en: 'Partner', de: 'Partner' },
 };
 
 function formatDate(iso: string, locale: Locale): string {

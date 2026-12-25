@@ -250,6 +250,9 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
   * **Beobachtung (Rolf, 25.12.2026):** Nachdem ein Eintrag über das Erstell-Modal (`BoardPostModal.tsx` bzw. Event-Seiten-Composer in `boardEmbed.ts`) erfolgreich abgesendet wurde, gibt es keinen Sinn mehr für einen separaten *„Abbrechen“ / „Cancel“*-Button – ein einfaches ***„Schließen“ / „Close“*** reicht völlig aus.
   * **Technik-Hinweis:** Nach erfolgreichem Submit in `boardEmbed.ts` prüfen (im Preact-Modal `BoardPostModal.tsx` zeigt der Erfolgs-Screen bereits nur *Zur Event-Pinnwand*, *Weiteren Eintrag erstellen* und *Schließen*).
 
+* **Pinnwand: Inhalt der Double-Opt-In-E-Mail reviewen *(aufgenommen am 25.12.2026, offen)*:**
+  * **Ziel:** Texte, Klarheit, Tonalität und Struktur der Pinnwand-Double-Opt-In-E-Mail (`src/lib/board.ts`, DE & EN, Plain-Text + HTML) nochmals durchgehen – u. a. auch gegen die neue Invariante *kein Face-Value-Zwang / keine Originalpreis-Zusicherung* ([`docs/pinnwand-fachkonzept.md`](./pinnwand-fachkonzept.md) § 1).
+
 * **Pinnwand: Zweistufiges Matching – Live-Vorschläge & Match-Alert per E-Mail *(Teilweise umgesetzt: Stufe 1 am 25.12.2026, Stufe 2 offen)*:**
   * **Idee (Rolf, 25.12.2026):** (1) Während jemand im Erstell-Dialog einen neuen Eintrag anlegt und Event, Kategorie, Richtung, Ticket-Art(en) bzw. Zweck und Rolle auswählt, werden **sofort passende bestehende Einträge** vorgeschlagen *(✅ umgesetzt am 25.12.2026 als Variante A: 1 bester Treffer + Aufklapper, einheitliches Kartenformat, max. 3 Treffer, still bei 0 Treffern, ohne Preis-Filter)*. (2) Legt die Person den Eintrag trotzdem an, erhalten passende bereits bestehende Einträge nach der Double-Opt-In-Bestätigung eine kurze **Match-Alert-Mail** *(offen)*.
   * **Nutzen:** Schnelleres Matching ohne doppelte Einträge, weniger Wartezeit für Suchende und spürbar lebendigeres Pinnwand-Gefühl.

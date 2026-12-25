@@ -670,7 +670,7 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
                     <div class="flex flex-wrap items-center gap-1" role="group" aria-label={isDe ? 'Zwecke (mehrere wählbar)' : 'Purposes (multi-select)'} data-board-purposes>
                       {(
                         [
-                          ['registration', isDe ? 'Anmeldung' : 'Waitlist'],
+                          ['registration', isDe ? 'Anmeldung' : 'Registration'],
                           ['strictly', 'Strictly'],
                           ['hangout', 'Social'],
                         ] as Array<[BoardLandingPurposeTag, string]>

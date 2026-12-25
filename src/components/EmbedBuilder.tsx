@@ -2,10 +2,14 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { BoardEventCombobox } from './BoardEventCombobox';
 import {
   EXAMPLE_EVENTS,
+  buildBadgeImageUrl,
+  buildBadgeMarkdown,
   buildLinkText,
   buildPreviewDocument,
   buildSnippet,
   exampleEventUrl,
+  type BadgeEmpty,
+  type BadgeLayout,
   type EmbedConfig,
   type EmbedFormat,
   type EmbedLang,
@@ -149,6 +153,9 @@ export function EmbedBuilder({
   const [showFilters, setShowFilters] = useState(true);
   const [nudgeShow, setNudgeShow] = useState<NudgeShow>('all');
   const [nudgeMin, setNudgeMin] = useState('1');
+  const [badgeLayout, setBadgeLayout] = useState<BadgeLayout>('1');
+  const [badgeEmpty, setBadgeEmpty] = useState<BadgeEmpty>('hint');
+  const [badgeOutput, setBadgeOutput] = useState<'html' | 'url' | 'markdown'>('html');
 
   const [previewDark, setPreviewDark] = useState(example.theme === 'dark');
   const [mobile, setMobile] = useState(false);
@@ -252,15 +259,24 @@ export function EmbedBuilder({
     eventId,
     eventUrl,
     lang: embedLang,
-    theme,
+    theme: format === 'badge' && theme === 'auto' ? (previewDark ? 'dark' : 'light') : theme,
     limit,
     showDisclaimer,
     showFilters,
     nudgeShow,
     nudgeMin,
+    badgeLayout,
+    badgeEmpty,
   };
 
-  const snippet = buildSnippet(cfg);
+  const snippet =
+    format === 'badge'
+      ? badgeOutput === 'url'
+        ? buildBadgeImageUrl(cfg)
+        : badgeOutput === 'markdown'
+          ? buildBadgeMarkdown(cfg)
+          : buildSnippet(cfg)
+      : buildSnippet(cfg);
 
   const previewDoc = useMemo(() => {
     const origin = typeof window !== 'undefined' ? window.location.origin : '';
@@ -273,7 +289,7 @@ export function EmbedBuilder({
       interactive: isInteractive,
       isRealEvent: Boolean(selectedEventMeta),
     });
-  }, [format, variant, eventId, eventUrl, embedLang, theme, limit, showDisclaimer, showFilters, nudgeShow, nudgeMin, previewDark, dataMode, displayExample, isInteractive, selectedEventMeta]);
+  }, [format, variant, eventId, eventUrl, embedLang, theme, limit, showDisclaimer, showFilters, nudgeShow, nudgeMin, badgeLayout, badgeEmpty, previewDark, dataMode, displayExample, isInteractive, selectedEventMeta]);
 
   useEffect(() => {
     if (!popupOpen) return;
@@ -289,17 +305,19 @@ export function EmbedBuilder({
     };
   }, [popupOpen]);
 
-  const frameHeight = format === 'board' ? 560 : format === 'nudge' ? 370 : 320;
+  const frameHeight = format === 'board' ? 560 : format === 'nudge' ? 370 : 340;
   const frameWidth = mobile ? 375 : null;
 
   const formats: Array<{ value: EmbedFormat; label: string; hint: string }> = [
     { value: 'link', label: isDe ? 'Link' : 'Link', hint: isDe ? 'Kein Code nötig' : 'No code needed' },
+    { value: 'badge', label: isDe ? 'E-Mail-Badge' : 'Email badge', hint: isDe ? 'Live-Bild (PNG)' : 'Live image (PNG)' },
     { value: 'nudge', label: 'Nudge', hint: isDe ? '1-Zeilen-Hinweis' : 'One-line hint' },
     { value: 'board', label: isDe ? 'Pinnwand-Liste' : 'Board list', hint: isDe ? 'Live-Liste inline' : 'Inline live list' },
   ];
 
   const formatTitle: Record<EmbedFormat, string> = {
     link: isDe ? 'Direktlink zur Pinnwand (#board)' : 'Direct link to the board (#board)',
+    badge: isDe ? 'E-Mail-Badge: Live-Bild für Mail & CMS' : 'Email badge: live image for email & CMS',
     nudge: isDe ? 'Nudge: Hinweis neben dem Anmelde-Button' : 'Nudge: hint next to your register button',
     board: isDe ? 'Pinnwand-Liste auf eurer Seite' : 'Board list on your page',
   };
@@ -307,6 +325,9 @@ export function EmbedBuilder({
     link: isDe
       ? 'Verlinkt direkt auf #board eurer Event-Seite – in der Wartelisten-Mail, den Ticket-FAQ, der Instagram-Bio oder in Community-Gruppen.'
       : 'Link straight to #board on your event page – in waitlist emails, ticket FAQs, your Instagram bio, or community groups.',
+    badge: isDe
+      ? 'Ein automatisch aktualisiertes PNG-Bild (kein JavaScript nötig) – funktioniert in Gmail, Outlook, Apple Mail, Newsletter-Tools und Markdown. Wählt kompakt (1 Zeile) oder Karte mit Button (2 Zeilen).'
+      : 'An auto-updating PNG image (no JavaScript needed) – works in Gmail, Outlook, Apple Mail, newsletter tools, and Markdown. Choose compact (1 line) or card with button (2 lines).',
     nudge: isDe
       ? 'Eine Zeile wie „2 Tickets zur Weitergabe · 3 Follower suchen einen Leader“. Gibt es nichts zu zeigen, verschwindet sie komplett.'
       : 'One line like “2 tickets available · 3 Followers looking for a Leader”. If there is nothing to show, it disappears entirely.',
@@ -440,20 +461,32 @@ export function EmbedBuilder({
               {format !== 'link' && (
                 <div class="flex flex-col gap-1 font-semibold text-wcsNavy-700 dark:text-slate-300">
                   <span>Theme</span>
-                  <Segmented<EmbedTheme>
-                    label="Theme"
-                    value={theme}
-                    onChange={setTheme}
-                    options={[
-                      { value: 'auto', label: 'auto' },
-                      { value: 'light', label: 'light' },
-                      { value: 'dark', label: 'dark' },
-                    ]}
-                  />
+                  {format === 'badge' ? (
+                    <Segmented<'light' | 'dark'>
+                      label="Theme"
+                      value={theme === 'dark' ? 'dark' : 'light'}
+                      onChange={setTheme}
+                      options={[
+                        { value: 'light', label: 'light' },
+                        { value: 'dark', label: 'dark' },
+                      ]}
+                    />
+                  ) : (
+                    <Segmented<EmbedTheme>
+                      label="Theme"
+                      value={theme}
+                      onChange={setTheme}
+                      options={[
+                        { value: 'auto', label: 'auto' },
+                        { value: 'light', label: 'light' },
+                        { value: 'dark', label: 'dark' },
+                      ]}
+                    />
+                  )}
                 </div>
               )}
 
-              {(format === 'nudge' || format === 'board') && (
+              {(format === 'badge' || format === 'nudge' || format === 'board') && (
                 <div class="flex flex-col gap-1 font-semibold text-wcsNavy-700 dark:text-slate-300">
                   <span>{isDe ? 'Anzeigen (show)' : 'Show (show)'}</span>
                   <Segmented<NudgeShow>
@@ -467,6 +500,35 @@ export function EmbedBuilder({
                     ]}
                   />
                 </div>
+              )}
+
+              {format === 'badge' && (
+                <>
+                  <div class="flex flex-col gap-1 font-semibold text-wcsNavy-700 dark:text-slate-300">
+                    <span>{isDe ? 'Layout' : 'Layout'}</span>
+                    <Segmented<BadgeLayout>
+                      label={isDe ? 'Layout' : 'Layout'}
+                      value={badgeLayout}
+                      onChange={setBadgeLayout}
+                      options={[
+                        { value: '1', label: isDe ? '1 Zeile' : '1 line' },
+                        { value: '2', label: isDe ? '2 Zeilen' : '2 lines' },
+                      ]}
+                    />
+                  </div>
+                  <div class="flex flex-col gap-1 font-semibold text-wcsNavy-700 dark:text-slate-300">
+                    <span>{isDe ? 'Bei 0 Einträgen' : 'When empty'}</span>
+                    <Segmented<BadgeEmpty>
+                      label={isDe ? 'Bei 0 Einträgen' : 'When empty'}
+                      value={badgeEmpty}
+                      onChange={setBadgeEmpty}
+                      options={[
+                        { value: 'hint', label: isDe ? 'Hinweis' : 'Hint' },
+                        { value: 'hide', label: isDe ? 'Ausblenden' : 'Hide' },
+                      ]}
+                    />
+                  </div>
+                </>
               )}
 
               {format === 'nudge' && (
@@ -519,7 +581,7 @@ export function EmbedBuilder({
               )}
             </div>
 
-            {format !== 'link' && (
+            {format !== 'link' && format !== 'badge' && (
               <div class="flex flex-wrap items-center gap-2 text-xs text-wcsNavy-700 dark:text-slate-300">
                 <span class="font-semibold">{isDe ? 'Einbindung:' : 'Integration:'}</span>
                 <Segmented<EmbedVariant>
@@ -533,7 +595,7 @@ export function EmbedBuilder({
                 />
               </div>
             )}
-            {format !== 'link' && (
+            {format !== 'link' && format !== 'badge' && (
               <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
                 {variant === 'webcomponent'
                   ? isDe
@@ -546,10 +608,23 @@ export function EmbedBuilder({
             )}
 
             <div class="space-y-2">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-semibold text-wcsNavy-700 dark:text-slate-300">
-                  {format === 'link' ? (isDe ? 'HTML-Link' : 'HTML link') : isDe ? 'Code' : 'Code'}
-                </span>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                {format === 'badge' ? (
+                  <Segmented<'html' | 'url' | 'markdown'>
+                    label={isDe ? 'Ausgabeformat' : 'Output format'}
+                    value={badgeOutput}
+                    onChange={setBadgeOutput}
+                    options={[
+                      { value: 'html', label: 'HTML' },
+                      { value: 'url', label: isDe ? 'Bild-URL' : 'Image URL' },
+                      { value: 'markdown', label: 'Markdown' },
+                    ]}
+                  />
+                ) : (
+                  <span class="text-xs font-semibold text-wcsNavy-700 dark:text-slate-300">
+                    {format === 'link' ? (isDe ? 'HTML-Link' : 'HTML link') : 'Code'}
+                  </span>
+                )}
                 <CopyButton
                   text={snippet}
                   label={isDe ? 'Code kopieren' : 'Copy code'}
@@ -562,6 +637,13 @@ export function EmbedBuilder({
               >
                 <code>{snippet}</code>
               </pre>
+              {format === 'badge' && (
+                <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
+                  {isDe
+                    ? 'Funktioniert als PNG in Gmail, Outlook & Apple Mail. E-Mail-Clients cachen Bilder kurzzeitig (5 Min Cache).'
+                    : 'Works as PNG in Gmail, Outlook & Apple Mail. Email clients cache images briefly (5 min cache).'}
+                </p>
+              )}
               {format === 'link' && (
                 <div class="space-y-2 pt-1">
                   <div class="flex items-center justify-between gap-2">

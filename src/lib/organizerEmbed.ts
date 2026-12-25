@@ -5,12 +5,23 @@
  * Keine echten Events/IDs – Platzhalter sind bewusst fiktiv.
  */
 
-export type EmbedFormat = 'link' | 'nudge' | 'board';
+import {
+  buildBadgeCopy,
+  computeBadgeCounts,
+  getBadgeLogicalSize,
+  renderBoardBadgeSvg,
+  type BadgeEmpty,
+  type BadgeLayout,
+  type BadgeOptions,
+} from './boardBadge.ts';
+
+export type EmbedFormat = 'link' | 'badge' | 'nudge' | 'board';
 export type EmbedVariant = 'webcomponent' | 'loader';
 export type EmbedLang = 'de' | 'en';
 export type EmbedTheme = 'auto' | 'light' | 'dark';
 export type NudgeShow = 'all' | 'tickets' | 'partners';
 export type ExampleEventId = 'midnight' | 'rivercity';
+export type { BadgeEmpty, BadgeLayout };
 
 export interface ExampleEvent {
   id: ExampleEventId;
@@ -147,6 +158,8 @@ export interface EmbedConfig {
   showFilters?: boolean;
   nudgeShow: NudgeShow;
   nudgeMin: string;
+  badgeLayout?: BadgeLayout;
+  badgeEmpty?: BadgeEmpty;
 }
 
 function cleanInt(raw: string, fallback: string, min: number, max: number): string {
@@ -197,9 +210,42 @@ export function embedMarkup(cfg: EmbedConfig, opts: { preview?: boolean | 'inter
   return `<sugarpush-board\n${lines.join('\n')}\n></sugarpush-board>`;
 }
 
+export const BADGE_API_BASE = 'https://sugarpush.dance/api/board-badge.png';
+
+/** Baut die vollständige Bild-URL für das Live-PNG-Badge (E-Mail / CMS / Markdown). */
+export function buildBadgeImageUrl(cfg: EmbedConfig): string {
+  const params = new URLSearchParams();
+  params.set('event-id', cfg.eventId.trim());
+  params.set('lang', cfg.lang);
+  params.set('theme', cfg.theme === 'dark' ? 'dark' : 'light');
+  if (cfg.nudgeShow !== 'all') params.set('show', cfg.nudgeShow);
+  params.set('layout', cfg.badgeLayout === '2' ? '2' : '1');
+  if (cfg.badgeEmpty === 'hide') params.set('empty', 'hide');
+  return `${BADGE_API_BASE}?${params.toString()}`;
+}
+
+export function buildBadgeHtml(cfg: EmbedConfig): string {
+  const imgUrl = buildBadgeImageUrl(cfg);
+  const alt =
+    cfg.lang === 'de'
+      ? 'Community-Pinnwand: Aktuelle Tickets & Partnergesuche'
+      : 'Community board: Current tickets & partner requests';
+  const height = cfg.badgeLayout === '2' ? 68 : 40;
+  return `<a href="${escAttr(cfg.eventUrl.trim())}" target="_blank" rel="noopener">\n  <img src="${escAttr(imgUrl)}" alt="${escAttr(alt)}" height="${height}" style="border:0;max-width:100%;height:auto;display:inline-block;" />\n</a>`;
+}
+
+export function buildBadgeMarkdown(cfg: EmbedConfig): string {
+  const alt =
+    cfg.lang === 'de'
+      ? 'Community-Pinnwand: Tickets & Partnergesuche'
+      : 'Community board: Tickets & partner requests';
+  return `[![${alt}](${buildBadgeImageUrl(cfg)})](${cfg.eventUrl.trim()})`;
+}
+
 /** Vollständiges, kopierbares Snippet. */
 export function buildSnippet(cfg: EmbedConfig): string {
   if (cfg.format === 'link') return buildLinkHtml(cfg);
+  if (cfg.format === 'badge') return buildBadgeHtml(cfg);
   const script = `<script src="${SCRIPT_URL}" async></script>`;
   const markup = embedMarkup(cfg);
   return cfg.variant === 'loader' ? `${markup}\n${script}` : `${script}\n${markup}`;
@@ -280,13 +326,17 @@ export function buildPreviewDocument(
       ? de
         ? 'Eingefügter Link (Sugar Push)'
         : 'Inserted link (Sugar Push)'
-      : nudgeHidden
+      : cfg.format === 'badge'
         ? de
-          ? 'Nudge ausgeblendet'
-          : 'Nudge hidden'
-        : de
-          ? 'Dein Sugar-Push-Widget'
-          : 'Your Sugar Push widget';
+          ? 'E-Mail-Badge (PNG)'
+          : 'Email badge (PNG)'
+        : nudgeHidden
+          ? de
+            ? 'Nudge ausgeblendet'
+            : 'Nudge hidden'
+          : de
+            ? 'Dein Sugar-Push-Widget'
+            : 'Your Sugar Push widget';
 
   let body: string;
   if (cfg.format === 'link') {
@@ -294,6 +344,44 @@ export function buildPreviewDocument(
       ? `href="${escAttr(cfg.eventUrl.trim())}" target="_blank" rel="noopener noreferrer"`
       : 'href="#" onclick="return false"';
     body = `<div class="sp-frame"><span class="sp-pill">${pillLabel}</span><a class="callout" ${linkAttrs}>${de ? 'Warteliste oder Ticket abzugeben? Zur Community-Pinnwand' : 'Waitlist or ticket to pass on? Visit the community board'} ↗</a></div>`;
+  } else if (cfg.format === 'badge') {
+    const badgeOpts: BadgeOptions = {
+      eventId: cfg.eventId.trim(),
+      lang: cfg.lang,
+      theme: cfg.theme === 'dark' ? 'dark' : 'light',
+      show: cfg.nudgeShow,
+      layout: cfg.badgeLayout === '2' ? '2' : '1',
+      empty: cfg.badgeEmpty === 'hide' ? 'hide' : 'hint',
+    };
+    const badgeCounts = computeBadgeCounts(previewPosts);
+    const badgeCopy = buildBadgeCopy(badgeCounts, badgeOpts);
+    const badgeHidden = opts.data !== 'live' && badgeCopy.isEmpty && badgeOpts.empty === 'hide';
+    const linkAttrs = interactive
+      ? `href="${escAttr(cfg.eventUrl.trim())}" target="_blank" rel="noopener noreferrer"`
+      : 'href="#" onclick="return false"';
+    let badgeInner: string;
+    if (opts.data === 'live') {
+      const liveParams = new URLSearchParams();
+      liveParams.set('event-id', badgeOpts.eventId);
+      liveParams.set('lang', badgeOpts.lang);
+      liveParams.set('theme', badgeOpts.theme);
+      if (badgeOpts.show !== 'all') liveParams.set('show', badgeOpts.show);
+      liveParams.set('layout', badgeOpts.layout);
+      if (badgeOpts.empty === 'hide') liveParams.set('empty', 'hide');
+      const liveSrc = `/api/board-badge.png?${liveParams.toString()}`;
+      const { height } = getBadgeLogicalSize(badgeOpts.layout);
+      badgeInner = `<a ${linkAttrs} style="display:inline-block;text-decoration:none;"><img src="${escAttr(liveSrc)}" alt="${escAttr(badgeCopy.altText)}" height="${height}" style="display:block;max-width:100%;height:auto;border:0;" /></a>`;
+    } else if (badgeHidden) {
+      badgeInner = `<div class="sp-hidden-hint">${
+        de
+          ? '<strong>In der E-Mail wird hier ein 1×1 transparentes Pixel ausgeliefert.</strong><br>Sobald wieder ein Eintrag online ist, erscheint das Badge automatisch.'
+          : '<strong>In the email, a 1×1 transparent pixel is returned here.</strong><br>As soon as a post is live again, the badge appears automatically.'
+      }</div>`;
+    } else {
+      const svg = renderBoardBadgeSvg(badgeCopy, badgeOpts);
+      badgeInner = `<a ${linkAttrs} style="display:inline-block;max-width:100%;text-decoration:none;">${svg.replace('<svg ', '<svg style="display:block;max-width:100%;height:auto;" ')}</a>`;
+    }
+    body = `<div class="${badgeHidden ? 'sp-frame sp-frame-hidden' : 'sp-frame'}"><span class="${badgeHidden ? 'sp-pill sp-pill-muted' : 'sp-pill'}">${badgeHidden ? (de ? 'Badge ausgeblendet (0)' : 'Badge hidden (0)') : pillLabel}</span>${badgeInner}</div>`;
   } else {
     const markup = embedMarkup(cfg, { preview: interactive ? 'interactive' : true });
     const dataScript =

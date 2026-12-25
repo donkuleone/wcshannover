@@ -173,6 +173,19 @@ export function ForOrganizersPage() {
               </tbody>
             </table>
           </div>
+          <div class="pt-3 border-t border-wcsNavy-200 dark:border-slate-700/80 space-y-2">
+            <h3 class="text-sm font-bold text-wcsNavy-900 dark:text-white">
+              {isDe ? 'Parameter für das E-Mail-Badge (/api/board-badge.png & .svg)' : 'Parameters for the email badge (/api/board-badge.png & .svg)'}
+            </h3>
+            <p class="text-xs text-wcsNavy-600 dark:text-slate-300 leading-relaxed font-mono">
+              event-id=&lt;id&gt; · lang=de|en · theme=light|dark · show=all|tickets|partners · layout=1|2 · empty=hint|hide
+            </p>
+            <p class="text-xs text-wcsNavy-500 dark:text-slate-400">
+              {isDe
+                ? 'layout=1 rendert eine kompakte 1-Zeilen-Pill, layout=2 eine 2-Zeilen-Karte mit Button. Bei empty=hide liefert der Endpoint bei 0 Einträgen ein 1×1 transparentes Pixel.'
+                : 'layout=1 renders a compact one-line pill, layout=2 a two-line card with a button. With empty=hide, the endpoint returns a 1×1 transparent pixel when there are zero entries.'}
+            </p>
+          </div>
         </section>
 
         {/* CTA */}

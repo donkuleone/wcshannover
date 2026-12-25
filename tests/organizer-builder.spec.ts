@@ -114,6 +114,17 @@ test.describe('Veranstalter-Embed-Baukasten (/for-organizers/)', () => {
     await page.locator('[data-embed-format="link"]').click();
     await expect(eventIdField).toHaveCount(0);
 
+    // E-Mail-Badge-Format: 1 Zeile / 2 Zeilen & Ausgabeformate
+    await page.locator('[data-embed-format="badge"]').click();
+    await expect(page.locator('[data-embed-snippet]')).toContainText('/api/board-badge.png?');
+    await expect(page.locator('[data-embed-snippet]')).toContainText('layout=1');
+    await page.getByRole('button', { name: /2 lines|2 Zeilen/ }).click();
+    await expect(page.locator('[data-embed-snippet]')).toContainText('layout=2');
+    await page.getByRole('button', { name: /Image URL|Bild-URL/ }).click();
+    await expect(page.locator('[data-embed-snippet]')).toContainText('https://sugarpush.dance/api/board-badge.png?');
+    await page.getByRole('button', { name: 'Markdown' }).click();
+    await expect(page.locator('[data-embed-snippet]')).toContainText('[![Community');
+
     // Auswahl löschen stellt Beispiel-Event wieder her
     await page.locator('[data-embed-format="nudge"]').click();
     await page.locator('[data-board-picker-clear]').click();

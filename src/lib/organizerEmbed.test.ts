@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   EXAMPLE_EVENTS,
+  buildBadgeImageUrl,
+  buildBadgeMarkdown,
   buildLinkText,
   buildPreviewDocument,
   buildSnippet,
@@ -106,5 +108,42 @@ describe('organizerEmbed', () => {
   it('Beispiel-URLs sind fiktiv und sprachabhängig', () => {
     expect(exampleEventUrl(EXAMPLE_EVENTS.rivercity, 'de')).toBe('https://sugarpush.dance/de/events/river-city-wcs/#board');
     expect(exampleEventUrl(EXAMPLE_EVENTS.midnight, 'en')).toBe('https://sugarpush.dance/events/midnight-swing/#board');
+  });
+
+  it('E-Mail-Badge erzeugt PNG-URL, HTML, Markdown und Vorschau für 1 & 2 Zeilen', () => {
+    const cfg1: EmbedConfig = { ...base, format: 'badge', theme: 'light', badgeLayout: '1', badgeEmpty: 'hint' };
+    const url1 = buildBadgeImageUrl(cfg1);
+    expect(url1).toContain('/api/board-badge.png?');
+    expect(url1).toContain('layout=1');
+    expect(url1).toContain('theme=light');
+    expect(url1).not.toContain('empty=hide');
+
+    const html1 = buildSnippet(cfg1);
+    expect(html1).toContain('<a href="https://sugarpush.dance/events/midnight-swing/#board"');
+    expect(html1).toContain('height="40"');
+
+    const cfg2: EmbedConfig = {
+      ...base,
+      format: 'badge',
+      lang: 'de',
+      theme: 'dark',
+      nudgeShow: 'tickets',
+      badgeLayout: '2',
+      badgeEmpty: 'hide',
+    };
+    const url2 = buildBadgeImageUrl(cfg2);
+    expect(url2).toContain('layout=2');
+    expect(url2).toContain('theme=dark');
+    expect(url2).toContain('show=tickets');
+    expect(url2).toContain('empty=hide');
+    expect(buildSnippet(cfg2)).toContain('height="68"');
+    expect(buildBadgeMarkdown(cfg2)).toContain('[![Community-Pinnwand:');
+
+    const previewSample = buildPreviewDocument(cfg2, EXAMPLE_EVENTS.midnight, { dark: true, data: 'sample' });
+    expect(previewSample).toContain('<svg');
+    expect(previewSample).toContain('height="68"');
+
+    const previewEmptyHide = buildPreviewDocument(cfg2, EXAMPLE_EVENTS.midnight, { dark: true, data: 'empty' });
+    expect(previewEmptyHide).toContain('1×1');
   });
 });

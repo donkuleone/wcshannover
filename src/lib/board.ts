@@ -525,6 +525,21 @@ export function parseStoredBoardPrice(price: string): { amount: string; currency
 }
 
 /**
+ * Formatiert einen gespeicherten Preisstring für die Anzeige.
+ * Enthält ein älterer D1-Eintrag nur eine nackte Zahl (z. B. `"90"`),
+ * wird die Standardwährung `EUR` (`"90 €"`) ergänzt; vorhandene Währungen bleiben unverändert.
+ */
+export function formatStoredBoardPriceDisplay(price: string): string {
+  const raw = String(price || '').trim();
+  if (!raw) return '';
+  if (/^\d+(?:[.,]\d{1,2})?$/.test(raw)) {
+    const num = Number.parseFloat(raw.replace(',', '.'));
+    if (Number.isFinite(num)) return formatBoardPrice(num, 'EUR');
+  }
+  return raw;
+}
+
+/**
  * Extrahiert einen sinnvollen Ganzzahl-Vorschlagspreis + Währung aus dem Event-Feld `preis`
  * (z. B. „185 £ Full Pass …“, „3.990 Ft“, „7 € (Mitglieder 5 €)“, „Kostenlos“, „8,50€“ → „9“ EUR).
  * Liefert `null` bei unbestimmten Angaben („Siehe Veranstalterseite“, „Spende“, leer).
@@ -1184,7 +1199,7 @@ export function formatBoardPostSummary(
   locale: BoardLocale,
 ): string {
   const name = String(post.displayName || '').trim() || (locale === 'en' ? 'Someone' : 'Jemand');
-  const price = String(post.price || '').trim();
+  const price = formatStoredBoardPriceDisplay(post.price);
   const level = String(post.level || '').trim();
   const roleWord =
     post.role === 'leader'
@@ -1592,9 +1607,10 @@ export function buildBoardPostEmailDetails(
     if (ticketLabels.length > 0) {
       details.push(`${isDe ? 'Ticket-Art' : 'Ticket type'}: ${ticketLabels.join(', ')}`);
     }
-    if (post.price) {
+    const formattedPrice = formatStoredBoardPriceDisplay(post.price ?? '');
+    if (formattedPrice) {
       details.push(
-        `${post.direction === 'seek' ? (isDe ? 'Max. Budget' : 'Max budget') : isDe ? 'Preis' : 'Price'}: ${post.price}`,
+        `${post.direction === 'seek' ? (isDe ? 'Max. Budget' : 'Max budget') : isDe ? 'Preis' : 'Price'}: ${formattedPrice}`,
       );
     }
   } else {

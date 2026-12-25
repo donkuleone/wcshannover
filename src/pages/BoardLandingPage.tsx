@@ -16,6 +16,7 @@ import {
   formatBoardPairupPurposeLabel,
   formatBoardPostAge,
   formatBoardPostSummary,
+  formatStoredBoardPriceDisplay,
   getBoardPostBadgeLabel,
   renderBoardAvatarSvg,
   type BoardPostPublic,
@@ -1097,7 +1098,7 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
                           const detailPath = ev ? getEventDetailPath(ev, locale) : null;
                           const href = detailPath ? `${detailPath}#board-reply=${encodeURIComponent(post.id)}` : null;
                           const distKm = focusSplit.distanceByPostId.get(post.id);
-                          const meta = [post.level, post.price, post.displayName, formatBoardPostAge(post.createdAt, locale)].filter((v) => v && String(v).trim());
+                          const meta = [post.level, formatStoredBoardPriceDisplay(post.price), post.displayName, formatBoardPostAge(post.createdAt, locale)].filter((v) => v && String(v).trim());
                           const locLabel = ev
                             ? [formatCityDisplayName(ev.region, ev.regionLabel), ev.countryCode].filter(Boolean).join(', ')
                             : '';
@@ -1288,7 +1289,7 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
                                     const ev = eventById.get(post.eventId);
                                     const detailPath = ev ? getEventDetailPath(ev, locale) : null;
                                     const href = detailPath ? `${detailPath}#board-reply=${encodeURIComponent(post.id)}` : null;
-                                    const meta = [post.level, post.price, post.displayName, formatBoardPostAge(post.createdAt, locale)].filter((v) => v && String(v).trim());
+                                    const meta = [post.level, formatStoredBoardPriceDisplay(post.price), post.displayName, formatBoardPostAge(post.createdAt, locale)].filter((v) => v && String(v).trim());
                                     return (
                                       <li key={post.id} class="text-xs space-y-0.5" data-board-entry>
                                         <p class="font-semibold text-wcsNavy-900 dark:text-white">

@@ -23,6 +23,7 @@ import {
   formatBoardPairupPurposePhrase,
   formatBoardPostAge,
   formatBoardPostSummary,
+  formatStoredBoardPriceDisplay,
   generateBoardAlias,
   generateBoardPostId,
   generateBoardToken,
@@ -1251,6 +1252,15 @@ describe('board helpers', () => {
     expect(formatBoardPostAge('2026-12-23 12:00:00', 'en', now)).toBe('2d ago');
     expect(formatBoardPostAge('2026-12-24 12:00:00', 'de', now)).toBe('vor 1 Tag');
     expect(formatBoardPostAge('', 'de', now)).toBe('');
+  });
+
+  it('formatStoredBoardPriceDisplay appends default € to bare numeric prices only', () => {
+    expect(formatStoredBoardPriceDisplay('90')).toBe('90 €');
+    expect(formatStoredBoardPriceDisplay('90,5')).toBe('90.50 €');
+    expect(formatStoredBoardPriceDisplay('67€')).toBe('67€');
+    expect(formatStoredBoardPriceDisplay('120 GBP')).toBe('120 GBP');
+    expect(formatStoredBoardPriceDisplay('')).toBe('');
+    expect(formatStoredBoardPriceDisplay('   ')).toBe('');
   });
 });
 

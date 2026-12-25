@@ -1211,9 +1211,18 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
         });
       });
     }
+    function formatDisplayPrice(rawPrice) {
+      var raw = String(rawPrice || '').trim();
+      if (!raw) return '';
+      if (/^\\d+(?:[.,]\\d{1,2})?$/.test(raw)) {
+        var num = Number.parseFloat(raw.replace(',', '.'));
+        if (isFinite(num)) return (Number.isInteger(num) ? String(num) : num.toFixed(2)) + ' €';
+      }
+      return raw;
+    }
     function postSummary(p) {
       var name = String(p.displayName || '').trim() || (isEn ? 'Someone' : 'Jemand');
-      var price = String(p.price || '').trim();
+      var price = formatDisplayPrice(p.price);
       var level = String(p.level || '').trim();
       var roleWord = p.role === 'leader' ? 'Leader' : p.role === 'follower' ? 'Follower' : (isEn ? 'Switch / any role' : 'Switch / egal');
       var typeKey = p.boardType === 'ticket' ? 'ticket' : 'pairup';
@@ -1748,7 +1757,8 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
 
       html += '<div class="board-list">' + visible.map(function (p, i) {
         var metaParts = [escHtml(p.displayName)];
-        if (p.price) metaParts.push((isEn ? 'Price: ' : 'Preis: ') + escHtml(p.price));
+        var displayPrice = formatDisplayPrice(p.price);
+        if (displayPrice) metaParts.push((isEn ? 'Price: ' : 'Preis: ') + escHtml(displayPrice));
         if (p.level) metaParts.push(escHtml(p.level));
         var age = formatAge(p.createdAt);
         if (age) metaParts.push(escHtml(age));

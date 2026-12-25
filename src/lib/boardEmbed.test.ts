@@ -81,6 +81,8 @@ describe('boardEmbed', () => {
     expect(spScript).toContain('if (pendingReplyOpenModal)');
     expect(spScript).toContain("pp.replace('Strictly', level + ' Strictly')");
     expect(spScript).not.toContain('\x08Strictly');
+    expect(spScript).toContain('/^\\d+(?:[.,]\\d{1,2})?$/.test(raw)');
+    expect(spScript).toContain('var displayPrice = formatDisplayPrice(p.price);');
   });
 
   it('hides inactive composer fields via .board-field[hidden] rule', () => {

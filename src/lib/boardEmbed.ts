@@ -1467,8 +1467,15 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
       });
       return out.slice(0, LIVE_MATCH_CAP);
     }
+    function parseBoardTs(iso) {
+      var raw = String(iso || '').trim();
+      var normalized = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(?:\.\d+)?$/.test(raw)
+        ? (raw.replace(' ', 'T') + 'Z')
+        : raw;
+      return Date.parse(normalized);
+    }
     function matchAge(iso) {
-      var ts = Date.parse(String(iso || ''));
+      var ts = parseBoardTs(iso);
       if (!isFinite(ts)) return '';
       var mins = Math.max(0, Math.floor((Date.now() - ts) / 60000));
       if (mins < 1) return isEn ? 'just now' : 'gerade eben';
@@ -1724,7 +1731,7 @@ export function getBoardInlineScript(brandId: string, locale: Locale): string {
       }
 
       var formatAge = function (iso) {
-        var ts = Date.parse(String(iso || ''));
+        var ts = parseBoardTs(iso);
         if (!isFinite(ts)) return '';
         var hrs = Math.floor(Math.max(0, Date.now() - ts) / 3600000);
         if (hrs < 1) return isEn ? 'just now' : 'gerade eben';

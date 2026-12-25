@@ -1243,6 +1243,15 @@ describe('board helpers', () => {
     );
     expect(hangoutMatches.map((m) => m.post.id)).toEqual(['h_nov', 'h_adv']);
   });
+
+  it('formatBoardPostAge handles SQLite space-separated UTC timestamps (iOS Safari safety)', () => {
+    const now = Date.parse('2026-12-25T12:00:00Z');
+    expect(formatBoardPostAge('2026-12-25 11:30:00', 'de', now)).toBe('gerade eben');
+    expect(formatBoardPostAge('2026-12-25 09:00:00', 'de', now)).toBe('vor 3 Std.');
+    expect(formatBoardPostAge('2026-12-23 12:00:00', 'en', now)).toBe('2d ago');
+    expect(formatBoardPostAge('2026-12-24 12:00:00', 'de', now)).toBe('vor 1 Tag');
+    expect(formatBoardPostAge('', 'de', now)).toBe('');
+  });
 });
 
 

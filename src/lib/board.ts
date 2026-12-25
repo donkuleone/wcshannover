@@ -2156,7 +2156,11 @@ export function formatBoardPostAge(
   locale: BoardLocale,
   nowMs: number = Date.now(),
 ): string {
-  const ts = Date.parse(String(createdAt || ''));
+  const raw = String(createdAt || '').trim();
+  const normalized = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(?:\.\d+)?$/.test(raw)
+    ? `${raw.replace(' ', 'T')}Z`
+    : raw;
+  const ts = Date.parse(normalized);
   if (!Number.isFinite(ts)) return '';
   const diffMs = Math.max(0, nowMs - ts);
   const diffHours = Math.floor(diffMs / 3_600_000);

@@ -1,0 +1,44 @@
+# Projekt-Tagebuch – WCS Hannover & Sugar Push
+
+Gemeinsames Living-Doc für Notizen, Meilensteine, Beobachtungen und kleine Realitätschecks rund um `wcs-hannover.de` und `sugarpush.dance`.
+
+> **Datenschutz-Regel:** Keine E-Mail-Adressen, Namen privater Dritter oder sonstige personenbezogene Daten hier festhalten.
+
+---
+
+## 25.12.2026 – Erster Check der Pinnwand nach dem Livegang (Dänemark, Frankreich, USA?)
+
+**Ausgangslage / Gefühl:**
+Kurz nach dem Livegang der Pinnwand (und dem Gefühl, dass `sugarpush.dance` in der Suche noch kaum gefunden wird) sah es heute Morgen so aus, als gäbe es bereits erste Board-Einträge aus Dänemark, Frankreich und den USA – neben den eigenen deutschen Test-Einträgen.
+
+**Live-Prüfung (`GET /api/admin/board` am 25.12.2026, ca. 06:45 UTC / 07:45 CET):**
+
+- **Gesamtstand `board_posts`:** **10 aktive Einträge** (`0` pausiert, `0` gemeldet, `0` ausstehend, `0` entfernt/erledigt).
+- **Verteilung nach Kategorie:** 5× `pairup:seek` (Partner:in gesucht), 2× `pairup:offer` (Partner:in angeboten), 3× `ticket:offer` (Ticket angeboten).
+- **Verteilung nach Event:**
+  - **9×** *D-TOWNSWING 2027 (WSDC Registry Event)* (Düsseldorf, 10.–13.06.2027)
+  - **1×** *West Coast Swing Level 3 (Fortlaufend)* (Hannover, 12.01.2027)
+- **Verteilung nach Sprache (`locale`):** 3× `de` (22.–23.12.2026), 7× `en` (24.12.2026 18:52 UTC bis 25.12.2026 00:19 UTC).
+- **Übrige Admin-Queues:** `submissions`: 0, `pro-requests`: 0, `hero-requests`: 0, `edit-activity`: 0, `whatsapp`: 1.
+- **Embed-Stats:** 1 interner Aufruf (`sugarpush.dance`, `ev-wsdc-dtownswing-jun27`, 24.12.2026 18:36 UTC), 0 externe Hosts.
+- **Event-Datenbank:** 840 Events gesamt in D1 (`GET /api/admin/overview`).
+
+| Zeitstempel (UTC) | Locale | Event | Typ | Rolle / Level | Anzeigename | Preis / Notiz |
+|---|---|---|---|---|---|---|
+| 2026-12-22 16:40 | `de` | D-TOWNSWING 2027 | `ticket:offer` (`couple_part`) | leader | Rolf | `67€`, Notiz vorhanden |
+| 2026-12-22 16:43 | `de` | D-TOWNSWING 2027 | `pairup:seek` | follower | Smooth Push | – |
+| 2026-12-23 12:41 | `de` | WCS Level 3 (Hannover) | `pairup:seek` | leader | Tina | – |
+| 2026-12-24 18:52 | `en` | D-TOWNSWING 2027 | `ticket:offer` (`single`) | follower | Steady Tuck | `90`, deutsche Notiz vorhanden |
+| 2026-12-24 19:01 | `en` | D-TOWNSWING 2027 | `pairup:offer` | follower / Novice | Susanne | deutsche Notiz vorhanden |
+| 2026-12-24 21:05 | `en` | D-TOWNSWING 2027 | `pairup:seek` | leader / Novice | Playful Spark | – |
+| 2026-12-24 21:14 | `en` | D-TOWNSWING 2027 | `ticket:offer` (`couple_part`) | leader | Elastic Whip | – |
+| 2026-12-24 21:45 | `en` | D-TOWNSWING 2027 | `pairup:offer` | leader / Novice | Playful Coaster | – |
+| 2026-12-24 23:00 | `en` | D-TOWNSWING 2027 | `pairup:seek` | leader / Newcomer | Dynamic Flow | – |
+| 2026-12-25 00:19 | `en` | D-TOWNSWING 2027 | `pairup:seek` | leader / Advanced | Chill Swivel | – |
+
+**Ergebnis / Realitätscheck:**
+Alle **10 Einträge** stammen von **derselben einzelnen `@gmail.com`-Basisadresse** (`unique_emails: 1`, `distinct_base_gmail: 1`) – es handelt sich also sehr wahrscheinlich noch **ausschließlich um eigene Test-Einträge** (inkl. der 7 englischen Einträge vom 24./25.12.). Außerdem speichert `board_posts` gar kein Land bzw. keine Geo-IP-Information.
+
+**Auflösung:**
+- Der Eindruck mit **Dänemark, Frankreich und USA** kam von den **Mock-/Testdaten** (morgendlicher Fehlalarm 😄).
+- Sobald die ersten *echten* externen Pinnwand-Einträge eintrudeln, gibt es hier das verdiente Jubiläums-Update. 🎉

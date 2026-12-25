@@ -263,6 +263,12 @@
     "query": "Forest Community Centre, Pinehill Road, Bordon, Hampshire, GU35 0BS (GB)",
     "updatedAt": "2026-12-23"
   },
+  "bourglesvalence|centre de danse olivier terisse, 25 quai thannaron, 26500 bourg-lès-valence": {
+    "lat": 44.937849,
+    "lng": 4.890339,
+    "query": "25 Quai Thannaron, 26500 Bourg-lès-Valence (FR)",
+    "updatedAt": "2026-12-25"
+  },
   "braunschweig|adtv tanzschule hoffmann, braunschweig": {
     "lat": 52.26119,
     "lng": 10.525925,
@@ -509,6 +515,18 @@
     "query": "Hilton Charlotte University Place Hotel, Charlotte, North Carolina, Charlotte (US)",
     "updatedAt": "2026-12-17"
   },
+  "chessy|capdanse, 16 rue des quilles, 77700 chessy": {
+    "lat": 48.878451,
+    "lng": 2.774446,
+    "query": "16 rue des Quilles, 77700 Chessy (FR)",
+    "updatedAt": "2026-12-25"
+  },
+  "colomiers|centre associatif lucien blazy, 7 place des fêtes, 31770 colomiers": {
+    "lat": 43.609476,
+    "lng": 1.332277,
+    "query": "7 place des Fêtes, 31770 Colomiers (FR)",
+    "updatedAt": "2026-12-25"
+  },
   "coralsprings|marriott coral springs/fort lauderdale convention center hotel, coral springs, fl (usa)": {
     "lat": null,
     "lng": null,
@@ -640,6 +658,12 @@
     "lng": null,
     "query": "Sheraton Toronto Airport Hotel & Conference Centre, Etobicoke, Ontario, Etobicoke (CA)",
     "updatedAt": "2026-12-17"
+  },
+  "fabregues|l'atelier danses, 20 avenue du général de gaulle, 34690 fabrègues": {
+    "lat": 43.557763,
+    "lng": 3.789703,
+    "query": "20 avenue du Général de Gaulle, 34690 Fabrègues (FR)",
+    "updatedAt": "2026-12-25"
   },
   "frankfurt|tanzschule frankfurt tanzt, reuterweg 16, 60323 frankfurt am main": {
     "lat": 50.117517,
@@ -1253,6 +1277,18 @@
     "query": "Baselstrasse 13, 6003 Luzern, Luzern (CH)",
     "updatedAt": "2026-12-18"
   },
+  "lyon|100% danse, 27 rue pierre et marie curie, 69780 saint-pierre-de-chandieu": {
+    "lat": 45.659787,
+    "lng": 5.003983,
+    "query": "100% Danse, 27 rue Pierre et Marie Curie, 69780 Saint-Pierre-de-Chandieu, Lyon (FR)",
+    "updatedAt": "2026-12-25"
+  },
+  "lyon|lyon arts dance center (ladc), 22 passage faugier, 69007 lyon": {
+    "lat": 45.741289,
+    "lng": 4.842945,
+    "query": "22 passage Faugier, 69007 Lyon (FR)",
+    "updatedAt": "2026-12-25"
+  },
   "madrid|círculo de baile, plaza del conde del valle de súchil 3, 28015 madrid (spanien)": {
     "lat": 40.416782,
     "lng": -3.703507,
@@ -1595,11 +1631,29 @@
     "query": "Via Palestro 62, 35138 Padova",
     "updatedAt": "2026-12-18"
   },
+  "palaiseau|belle fée danse, 4 rue léon blum, 91120 palaiseau": {
+    "lat": 48.711407,
+    "lng": 2.253735,
+    "query": "4 rue Léon Blum, 91120 Palaiseau (FR)",
+    "updatedAt": "2026-12-25"
+  },
+  "paris|studio shake that swing, 25 rue pétion, 75011 paris": {
+    "lat": 48.859319,
+    "lng": 2.380956,
+    "query": "25 rue Pétion, 75011 Paris (FR)",
+    "updatedAt": "2026-12-25"
+  },
   "paris|temple du swing, 32 bd de vaugirard, 75015 paris": {
     "lat": 48.841425,
     "lng": 2.31755,
     "query": "32 Bd de Vaugirard, 75015 Paris",
     "updatedAt": "2026-12-18"
+  },
+  "pelissanne|rocking'hop, 14 z.a. du bas taulet, route de lambesc, 13330 pélissanne": {
+    "lat": 43.637995,
+    "lng": 5.178387,
+    "query": "Route de Lambesc, 13330 Pélissanne (FR)",
+    "updatedAt": "2026-12-25"
   },
   "peterhof|new peterhof hotel, peterhof, st. petersburg (russland)": {
     "lat": 59.879304,
@@ -1901,6 +1955,12 @@
     "query": "Hotel Alba, Tampa, FL, Tampa (US)",
     "updatedAt": "2026-12-17"
   },
+  "taverny|salle des fêtes de taverny, place charles de gaulle, 95150 taverny": {
+    "lat": 49.026624,
+    "lng": 2.225904,
+    "query": "Place Charles de Gaulle, 95150 Taverny (FR)",
+    "updatedAt": "2026-12-25"
+  },
   "tigard|embassy suites by hilton portland, tigard, or (usa)": {
     "lat": null,
     "lng": null,
@@ -1912,6 +1972,12 @@
     "lng": 21.247311,
     "query": "Strada Johann Heinrich Pestalozzi 20, Timișoara, Timișoara (RO)",
     "updatedAt": "2026-12-18"
+  },
+  "toulouse|trac l'école, 43 rue alfred duméril, 31400 toulouse": {
+    "lat": 43.592659,
+    "lng": 1.448032,
+    "query": "TRAC L'École, 43 rue Alfred Duméril, 31400 Toulouse (FR)",
+    "updatedAt": "2026-12-25"
   },
   "tromso|lhl tromsø, storgata 132a (seiteneingang), 9008 tromsø": {
     "lat": 69.654092,
@@ -1991,6 +2057,12 @@
     "query": "Hondsrug 19, 3524 BP Utrecht, Utrecht (NL)",
     "updatedAt": "2026-12-18"
   },
+  "valence|latin'addiction danses & fitness, 26000 valence": {
+    "lat": 44.922534,
+    "lng": 4.91357,
+    "query": "26000 Valence (FR)",
+    "updatedAt": "2026-12-25"
+  },
   "valkenburg|kloosterkerk valkenburg, oosterweg 1, valkenburg": {
     "lat": 50.865722,
     "lng": 5.835948,
@@ -2002,6 +2074,24 @@
     "lng": 5.5405,
     "query": "Prins Willem Alexander Sportpark 5, 5461 XL Veghel, Veghel (NL)",
     "updatedAt": "2026-12-18"
+  },
+  "versailles|salle tassencourt, 7 bis rue pierre lescot, 78000 versailles": {
+    "lat": 48.811351,
+    "lng": 2.143069,
+    "query": "7 bis rue Pierre Lescot, 78000 Versailles (FR)",
+    "updatedAt": "2026-12-25"
+  },
+  "villeneuveloubet|fit'n gym danse club, 10 avenue de l'église saint-christophe, 06270 villeneuve-loubet": {
+    "lat": 43.636033,
+    "lng": 7.133832,
+    "query": "10 avenue de l'Église Saint-Christophe, 06270 Villeneuve-Loubet (FR)",
+    "updatedAt": "2026-12-25"
+  },
+  "virychatillon|new dance generation, 9 rue de ris, 91170 viry-châtillon": {
+    "lat": 48.674451,
+    "lng": 2.391842,
+    "query": "9 rue de Ris, 91170 Viry-Châtillon (FR)",
+    "updatedAt": "2026-12-25"
   },
   "waiblingen|adtv-tanzschule fun & dance, max-eyth-straße 12, 71332 waiblingen": {
     "lat": 48.830139,

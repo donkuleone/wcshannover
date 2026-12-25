@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-25T01:06:15.188Z",
-  "count": 777,
+  "generatedAt": "2026-12-25T03:08:59.847Z",
+  "count": 807,
   "translations": {
     "at-pro-innsbruck-the-camp-apr27": {
       "beschreibung": "Three-day non-WSDC West Coast Swing weekend in the Tyrolean Alps, organized by DER TANZBOGEN (Vienna) together with Alpine Westies. Five WSDC All-Stars – Chris Piffel & Stella Noldin, Joscha Brick, as well as Attila Kobori & Rahel Greiner – teach six class levels with a selectable track focus on Training Camp (competition prep) or Social Camp (musicality, creativity & styling), accompanied by three socials and two shows.\n\nThe venue is the Great Hall at Kulturhaus VIER UND EINZIG (Hallerstraße 41), directly accessible from Innsbruck Main Station via bus lines 502/504 to \"Ferdinand-Weyrer-Straße / VIER UND EINZIG\". Nearby hotels recommended by the organizers include Hotel Dollinger, Austria Trend Hotel Congress, Basic Hotel Innsbruck, and ibis Innsbruck at the main station.",
@@ -1096,8 +1096,8 @@
       "preis": "Free admission"
     },
     "ev-bs-tubs-ferien-feb27": {
-      "beschreibung": "University Sports vacation course in West Coast Swing at TU Braunschweig (period 08.02.–11.04.2027, Thursdays 20:30–22:00) for beginners and experienced dancers. Held at the Sportzentrum am Campus Ost (Franz-Liszt-Straße 34), basics will be refreshed and new patterns practiced; registration opens two weeks before the lecture-free period.",
-      "preis": "€12 students · €18 staff · €24 HZI (Registration from 25.01.2027)"
+      "beschreibung": "Hochschulsport vacation course in West Coast Swing at TU Braunschweig (08.02.–11.04.2027, Thursdays 20:30–22:00) for beginners and experienced dancers. Held at the Sportzentrum am Campus Ost (Franz-Liszt-Straße 34), refreshing fundamentals and working on new patterns; registration opens two weeks before the semester break. Public transit: Tram 2 ('Siegfriedstraße' / 'Ottenroder Straße') or Bus 413 ('Beethovenstraße'), among others.",
+      "preis": "12 € students · 18 € staff · 24 € HZI (registration from 25.01.2027)"
     },
     "ev-burgdorf-wiesrecker-feb27": {
       "beschreibung": "Compact 4-week specialty course in Lindy Hop / West Coast Swing (Level I) by ADTV Tanzschule Wiesrecker in Burgdorf for beginners with no prior experience. Moving quickly from the basic step to simple connections and solid rhythm – no long-term membership required, bookable flexibly via the website.",
@@ -1305,8 +1305,8 @@
       "preis": "€75 per person (5 × 45 min)"
     },
     "ev-hameln-marcheldt-party-feb27": {
-      "beschreibung": "Open West Coast Swing party on Saturday evening at Klüthotel high above Hameln as part of the workshop weekend with Marc Heldt – bookable separately as a party-only ticket for 10 €. Social dancing with views over the Weser valley for workshop attendees and day guests from the region.",
-      "preis": "10 € party-only (included in Full Pass / Saturday Pass)"
+      "beschreibung": "Open Saturday evening West Coast Swing party at Klüthotel high above Hameln as part of the workshop weekend with Marc Heldt—bookable separately as a party-only ticket for €10. Friendly social dancing overlooking the Weser Valley for workshop attendees and day guests from the region. Travel: free on-site parking directly at Klütturm 1.",
+      "preis": "€10 party-only (included in Full Pass / Saturday Pass)"
     },
     "ev-hameln-marcheldt-tag1-feb27": {
       "beschreibung": "Annual WCS workshop weekend high above Hameln featuring WSDC All-Star and US Open Champion Marc Heldt in a unique hotel setting. Across eight 60-minute workshops, the Düsseldorf-based Master Instructor and ADTV trainer provides clear, structured instruction on flow, technique, partnership, and creative musicality for dancers with solid basics – rounded off by an open WCS party on Saturday evening.\n\nThe venue is Klüthotel with Restaurant Monopol on the Klütberg overlooking the Weser: those wishing to stay on-site can book one of the event hotel's nine rooms and suites; convenient alternatives in the nearby Hameln old town include Hotel Stadt Hameln, PARKHOTEL Hameln, Hotel zur Börse, and Hotel La Principessa. Due to limited spots, Follower tickets enter a waitlist early; Hameln is reachable from Hannover in about 50 minutes by car or S-Bahn line S5.",
@@ -1454,8 +1454,8 @@
       "preis": "40 € per person (Members 30 € · 4 sessions)"
     },
     "ev-ms-hsp-ball-feb27": {
-      "beschreibung": "Festive end-of-semester ball by Hochschulsport Münster at Mensa am Ring, including a pre-party WCS workshop at 19:15, a sparkling wine reception, and shows. Dancing takes place on three floors until 02:00; advance sales exclusively via the Hochschulsport app (door tickets €25 Girocard only; Coesfelder Kreuz parking garage closes at 23:00).",
-      "preis": "At the door €25 (Advance tickets via Hochschulsport app)"
+      "beschreibung": "Festive end-of-semester ball by Hochschulsport Münster at Mensa am Ring, featuring a pre-ball WCS workshop at 19:15, a sparkling wine reception, and shows. Dancing across three floors until 02:00; advance sales exclusively via the Hochschulsport app (door: 25 €, Girocard only). Public transit: 'Coesfelder Kreuz' bus stop directly outside (bus lines 1, 2, 5, 11, 12, 13, 22, R63/R64); P+R Coesfelder Kreuz parking garage (Domagkstraße 55, closes 23:00) right next door.",
+      "preis": "At the door: 25 € (advance sales via Hochschulsport app)"
     },
     "ev-ms-wichtrup-basic-apr27": {
       "beschreibung": "4-week West Coast Swing beginner course (4 × 60 min.) with partner rotation at Tanzschule Wichtrup in Münster. Public transit: From Münster Hauptbahnhof, frequent bus service via lines 11, 12, 13, 14, or 22 to the stop \"Aegidiimarkt / LWL-Museum\" (approx. a 2-minute walk).",
@@ -1549,8 +1549,8 @@
       "preis": "10 € per couple (free for TTC members)"
     },
     "ev-osnabrueck-hull-wcs-jan27": {
-      "beschreibung": "Introductory session for the West Coast Swing classes (Level 1–3) at Tanzschule Hull in downtown Osnabrück (Hasestraße 6–7). New enrollments and free trial classes in the ongoing courses are possible on the 1st of each month – centrally located and well connected to the downtown bus network.",
-      "mitgliedschaft": "Ongoing WCS level system (Level 1–3); trial classes, new enrollments, and level changes on the 1st of each month. Cancellation in text form to the end of the quarter with 6 weeks' notice (every 3 months).",
+      "beschreibung": "Start date for West Coast Swing classes (Level 1–3) at Tanzschule Hull in downtown Osnabrück (Hasestraße 6–7). New enrolments and free trial lessons in the ongoing courses are possible on the 1st of each month. Public transit: centrally located near the bus stops \"Hasetor/Bahnhof Altstadt\" and \"Neumarkt\" (including bus line M5).",
+      "mitgliedschaft": "Ongoing WCS level system (Level 1–3); trial lessons, new enrolments, and level changes on the 1st of each month. Cancellation in writing at the end of a quarter with 6 weeks' notice (every 3 months).",
       "preis": "See organizer website"
     },
     "ev-paderborn-stuewe-party-jan27": {
@@ -1562,11 +1562,11 @@
       "preis": "€32 / month (ongoing)"
     },
     "ev-reinbek-schaper-party-feb27": {
-      "beschreibung": "West Coast Swing evening at ADTV Tanzschule Schaper in Reinbek, east of Hamburg: An open taster workshop requiring no prior experience runs from 19:00 to 20:00, followed by the open WCS social dance party from 20:00 to 00:00. Centrally located in Alt-Reinbek (Bergstraße 8) and easily accessible from eastern Hamburg.",
-      "preis": "€15 workshop incl. party · €9 party only (from 20:00)"
+      "beschreibung": "West Coast Swing evening at ADTV Tanzschule Schaper in Reinbek, east of Hamburg: From 19:00 to 20:00, an open taster workshop starts with no prior experience required, followed by the open WCS dance party from 20:00 to 00:00. Centrally located in Alt-Reinbek (Bergstraße 8); public transit: S-Bahn line S2 to Reinbek station (designated again as S2 since the 12/2026 timetable change).",
+      "preis": "15 € workshop incl. party · 9 € party only (from 20:00)"
     },
     "ev-reinbek-schaper-party-mar27": {
-      "beschreibung": "West Coast Swing evening this March at ADTV Tanzschule Schaper in Reinbek, east of Hamburg: 19:00–20:00 taster workshop for beginners with no prior experience, followed by an open WCS dance party from 20:00 to 00:00. Centrally located in Alt-Reinbek (Bergstraße 8), easily accessible from Reinbek, Bergedorf, and the surrounding area.",
+      "beschreibung": "West Coast Swing evening in March at ADTV Tanzschule Schaper in Reinbek, east of Hamburg: 19:00–20:00 taster workshop for newcomers without prior experience, followed by an open WCS dance party from 20:00 to 00:00. Centrally located in Alt-Reinbek (Bergstraße 8); public transit: S-Bahn line S2 to Reinbek station.",
       "preis": "€15 workshop incl. party · €9 party only (from 20:00)"
     },
     "ev-std-vfl-wcs-beginner": {
@@ -1688,9 +1688,9 @@
       "preis": "See organizer website"
     },
     "ev-wsdc-flowstate-london-nov27": {
-      "beschreibung": "London crossover WSDC Registry festival bringing West Coast Swing and Brazilian Zouk together under one roof – featuring leveled workshops, official WSDC Jack & Jill competitions, crossover concepts, and long multi-floor socials.\n\nThe venue and all-in-one event hotel is the Thistle London Heathrow Terminal 5 (Bath Road, Longford), just about ten minutes from the terminal – often including breakfast with room bookings. Located directly at Heathrow, travel from abroad is very convenient; additional hotels along Bath Road offer nearby alternatives if the block sells out.",
-      "highlight": "Dual WCS & Brazilian Zouk competitions under one roof: Official WSDC contests meet the UK's only official BZDC Zouk contest, crossover socials, and a \"Zero to Hero\" beginner program.",
-      "preis": "See organizer website"
+      "beschreibung": "London crossover WSDC Registry festival uniting West Coast Swing and Brazilian Zouk under one roof—featuring leveled workshops, official WSDC Jack & Jill competitions, crossover concepts, and long multi-floor parties.\n\nThe venue and all-in-one event hotel is the Thistle Hotel London Heathrow Terminal 5 (Bath Road, Longford), just about ten minutes from the terminal—often including breakfast in the room block. Located right next to Heathrow, flying in from Hannover is extremely quick; additional hotels along Bath Road offer nearby alternatives if the room block sells out.",
+      "highlight": "Dual WCS & Brazilian Zouk tournament under one roof: official WSDC competitions meet the UK's only official BZDC Zouk contest, crossover parties, and a \"Zero to Hero\" beginner program.",
+      "preis": "Full Access £139 SEB / £164 EB / £179 Full · WCS Pass £119/£149/£164 · Zero to Hero £87.50 · Party Pass £75/£87.50/£95"
     },
     "ev-wsdc-franconian-swing-apr27": {
       "beschreibung": "Nuremberg's official WSDC Trial Event featuring four days of workshops (technique, pattern, and Novice levels), seven Jack & Jill divisions, pro show, and long social nights. With a dedicated guide for WSDC first-timers, the festival is very accessible and easy to combine with a visit to the historic old town.\n\nAll activities take place at the event venue MyEventWorld. The official partner hotel (~10 min. walk) is the Premier Inn Nürnberg City Nordost (Leipziger Platz 22), offering special rates for email bookings with the subject \"Franconian Swing Project 2027\" (until 07.02.2027), an on-site underground garage, and direct U2 connections from the main train station (\"Nürnberg Nordost\").",
@@ -1784,8 +1784,8 @@
       "preis": "See organizer website"
     },
     "ev-wsdc-global-countdown-swing-boston-dec26": {
-      "beschreibung": "Countdown Swing Boston is an official New Year's WSDC Registry Event in the Boston area featuring workshops, Jack & Jill competitions, and long nights of social dancing.\n\nThe weekend is hosted at the enVision Hotel in Mansfield (Massachusetts), south of Boston and easily accessible via Boston Logan (BOS) or Providence (PVD) airports. Due to the New Year's Eve date, early booking of event passes and the hotel room block is recommended.",
-      "highlight": "New Year's WSDC event in the Greater Boston area (Dec 31–Jan 3).",
+      "beschreibung": "New Year's Eve WSDC Registry Event in the greater Boston area featuring workshops (incl. Newcomer), Jack & Jill and Strictly competitions with spotlight finals, and long nights of social dancing. Highlights include the New Year's Eve cocktail hour, a buffet dinner with a pro show, the Countdown conga line, the Countdown Champion competition, and 10-minute mini privates with Champions/All-Stars.\n\nThe weekend takes place at the enVision Hotel & Conference Center Mansfield-Foxboro (31 Hampshire Street, Mansfield, MA 02048), south of Boston and easily accessible via Boston Logan (BOS) or Providence (PVD) airports. Booking early is recommended due to the New Year's date.",
+      "highlight": "New Year's WSDC event ringing in the new year in the greater Boston area (31.12.–03.01.).",
       "preis": "See organizer website"
     },
     "ev-wsdc-global-dcsx-dc-swing-experience-nov27": {
@@ -1806,7 +1806,7 @@
       "preis": "See organizer website"
     },
     "ev-wsdc-global-floorplay-swing-vacation-dec26": {
-      "beschreibung": "Sunny New Year's Eve WSDC event at the Rosen Plaza Hotel in Orlando, Florida – ideal as a relaxed mix of winter vacation, leveled workshops, WSDC competitions, and late-night New Year's socials.",
+      "beschreibung": "Five-day New Year's Eve WSDC Registry Event in Orlando (Florida), combining West Coast Swing and Country Swing into a sunny winter dance vacation. Along with leveled workshops, WSDC competitions, and long New Year's socials, the schedule includes a free beginner bootcamp.\n\nThe venue and event hotel is the Rosen Plaza Hotel on International Drive (9700 International Dr, Orlando, FL), easily accessible from Orlando International Airport (MCO). In addition, numerous other hotels and restaurants are within walking distance along International Drive.",
       "preis": "See organizer website"
     },
     "ev-wsdc-global-florida-dance-magic-jul27": {
@@ -1833,7 +1833,7 @@
       "preis": "See organizer website"
     },
     "ev-wsdc-global-high-desert-dance-classic-mar27": {
-      "beschreibung": "Official WSDC Registry Event in Lancaster, Southern California, featuring West Coast Swing workshops, social dancing, and WSDC-ranked competitions. This three-day event offers a compact alternative to the major US metropolitan conventions.\n\nThe weekend is hosted at Lancaster High School (44701 32nd Street West, Lancaster, CA 93536). Out-of-town guests can find hotels and accommodations in Lancaster, with travel convenient via the greater Los Angeles area (LAX or Burbank).",
+      "beschreibung": "Cancelled: The edition of High Desert Dance Classic originally scheduled for March 12–14, 2027, has been cancelled due to lack of an available venue, according to the official event website. Passes already purchased remain valid and will roll over to the next edition in March 2028.\n\nThe event in Lancaster (Southern California, Greater Los Angeles area) was scheduled as a compact three-day WSDC Registry Event at Lancaster High School (44701 32nd Street West).",
       "preis": "See organizer website"
     },
     "ev-wsdc-global-honey-fest-apr27": {
@@ -1884,7 +1884,7 @@
       "preis": "See organizer website"
     },
     "ev-wsdc-global-monterey-swing-fest-jan27": {
-      "beschreibung": "Popular California WSDC Registry Event (14 Rings Production) at the Hyatt Regency Monterey right on the Pacific coast, featuring workshops, WSDC point competitions, shows, and relaxed social nights.",
+      "beschreibung": "Established four-day WSDC Registry event (14 Rings Production) on the California Pacific coast featuring workshops, intensives/bootcamps, official WSDC point competitions, shows, and late-night socials. On Friday and Saturday evenings, on-site food trucks complement the festival offerings.\n\nThe venue and event hotel is the Hyatt Regency Monterey Hotel and Spa (1 Old Golf Course Road, Monterey, CA). The Hyatt offers a free shuttle from Monterey Regional Airport (MRY); tickets and registration are handled directly via DanceApp.",
       "preis": "See organizer website"
     },
     "ev-wsdc-global-montreal-westie-fest-oct27": {
@@ -1941,8 +1941,8 @@
       "preis": "See organizer website"
     },
     "ev-wsdc-global-rose-city-swing-feb27": {
-      "beschreibung": "Established WSDC Registry Event in the Pacific Northwest (Portland, Oregon) featuring leveled workshops, WSDC competitions, and a welcoming social dance atmosphere over the February weekend.",
-      "highlight": "Free official livestream: All competitions are streamed live for free; 2027 celebrates the anniversary motto \"Lucky 13 – Celebrating 13 Lucky Years\".",
+      "beschreibung": "Established Pacific Northwest WSDC Registry Event (13th edition themed “Lucky 13”) featuring workshops, official WSDC as well as fun novelty competitions (including Doppleganger Strictly and Switch-It-Up Strictly), a free BYOBeginner workshop, and a late-night Switch-&-Steals room.\n\nThe venue and event hotel is the Embassy Suites by Hilton Portland Washington Square (9000 SW Washington Square Road, Tigard, OR 97223). The hotel offers complimentary parking, full breakfast, an evening hospitality hour, an indoor pool, and light rail connections from Portland Airport (PDX).",
+      "highlight": "Free official livestream: All competitions are streamed live for free; 2027 celebrates the milestone theme “Lucky 13 – Celebrating 13 Lucky Years”.",
       "preis": "See organizer website"
     },
     "ev-wsdc-global-sgi-swing-de-garotos-invitat-apr27": {
@@ -1969,11 +1969,11 @@
       "preis": "See organizer website"
     },
     "ev-wsdc-global-spotlight-new-year-s-celebra-dec26": {
-      "beschreibung": "Long-running New Year's Eve WSDC Registry event in Nashville, Tennessee, at the Sheraton Music City Hotel featuring workshops, official Jack & Jill competitions, and a shared New Year's Eve party in the 'Music City'.",
+      "beschreibung": "Long-standing New Year's Eve WSDC Registry Event in Nashville (Tennessee), blending West Coast Swing and Country Swing with a focus on a welcoming community atmosphere. The schedule features leveled workshops, official Jack & Jill competitions, intensives, and a New Year's celebration together.\n\nThe venue and event hotel is the 4-star Sheraton Music City hotel (777 McGavock Pike, Nashville, TN 37214) near Nashville Airport (BNA). Due to the New Year's Eve date, booking passes and hotel room blocks early is recommended.",
       "preis": "See organizer website"
     },
     "ev-wsdc-global-st-petersburg-wcs-nights-jul27": {
-      "beschreibung": "Summer Russian WSDC Registry Event in St. Petersburg featuring international workshops, WSDC point competitions (including Advanced, All-Star & Champions), and long summer parties.",
+      "beschreibung": "Summer Russian WSDC Registry festival in St. Petersburg featuring leveled workshops, WSDC Jack & Jill competitions (Newcomer to All-Star & Sophisticated), Switch Roles J&J, and a novel blindfolded Blind Strictly in the finals. The program is rounded out by Rising Star / ProAm routines and an optional boat party (separate ticket).\n\nThe venue and all-in-one hotel is the Azimut City Hotel (Lermontovsky Prospekt 43/1) right on the banks of the Fontanka in the city center—with a large ballroom and two hotel buildings. Since July is peak season in St. Petersburg, the organizer recommends booking passes and room allocations early.",
       "preis": "See organizer website"
     },
     "ev-wsdc-global-summer-hummer-aug27": {
@@ -2000,8 +2000,8 @@
       "preis": "See organizer website"
     },
     "ev-wsdc-global-swing-snow-feb27": {
-      "beschreibung": "Long-standing St. Petersburg winter WCS weekend (\"Swing & Snow\") at the New Peterhof Hotel with official WSDC Jack & Jill competitions, workshops, and an international pro lineup.",
-      "highlight": "15th anniversary edition with 4 nights of dancing until the morning: Well-known winter festival in Peterhof near St. Petersburg including Rising Star routines.",
+      "beschreibung": "Long-standing St. Petersburg winter WCS festival in Peterhof featuring official WSDC Jack & Jill competitions, Strictly, Rising Star, and ProAm contests, as well as workshops with an international staff (including Irina Puzanova, Andrey Novolotskiy, and Ilmira Galieva). The event has celebrated a long tradition since 2015 and welcomes dancers of all levels.\n\nThe weekend is hosted as an all-in-one event at the 4-star Hotel New Peterhof (St. Peterburgsky Prospect 34, Peterhof), keeping workshops, competitions, lodging, and parties under one roof. Registration and competition sign-ups run via danceConvention.net; early room booking is recommended during the peak winter season.",
+      "highlight": "15th anniversary edition with 4 nights of dancing until morning: Renowned winter festival in Peterhof near St. Petersburg featuring Rising Star routines.",
       "preis": "See organizer website"
     },
     "ev-wsdc-global-swingapalooza-jun27": {
@@ -2135,7 +2135,8 @@
       "preis": "930 PLN / 230 € Full Pass (Late Bird from Dec 16, 2026) · 500 PLN / 120 € Party Pass · All-Star -50 %"
     },
     "ev-wsdc-lisbon-westie-fest-jul27": {
-      "beschreibung": "International Portuguese WSDC Registry Event in the greater Lisbon area with a sunny summer vibe, workshops, WSDC competitions, and long social nights. The weekend pairs perfectly with a holiday in Lisbon and along the Atlantic coast.\n\nThe venue and event hotel is the 4-star VIP Executive Santa Iria Hotel near the Tagus River in northern Greater Lisbon (Santa Iria da Azóia), hosting workshops, parties, competitions, and rooms under one roof. The hotel is about a 15–20 minute drive from Lisbon Airport; alternatively, hotels around Parque das Nações offer good train and taxi connections.",
+      "beschreibung": "International Portuguese WSDC Registry festival in the greater Lisbon area with a sunny summer flair, workshops, WSDC competitions, and long social nights. The weekend can easily be combined with a holiday in Lisbon and along the Atlantic coast.\n\nThe venue and event hotel is the 4-star VIP Executive Santa Iria Hotel near the Tagus River in the northern Lisbon metro area (Santa Iria da Azóia), hosting workshops, parties, competitions, and rooms under one roof. The hotel can be reached from Lisbon Airport in about 15–20 minutes by car; alternatively, hotels around Parque das Nações offer convenient suburban train and taxi connections.",
+      "highlight": "Popular pool party alongside official WSDC competitions and workshops; international groups of 10+ people (role-balanced) receive a €10 group discount until 01.06.2027.",
       "preis": "See organizer website"
     },
     "ev-wsdc-manneken-swing-aug27": {
@@ -2147,7 +2148,8 @@
       "preis": "See organizer website"
     },
     "ev-wsdc-midland-swing-open-sep27": {
-      "beschreibung": "Long-standing British WSDC Registry event in the London area (part of the NASDE & Rising Star Tour) featuring a strong international pro lineup, Zero to Hero track, intensives (including Judge Training), WSDC competitions, and late-night socials.\n\nAs an all-in-one event, all workshops, competitions, parties, and accommodations are under one roof at the event hotel Thistle Hotel & Conference Centre London Heathrow Terminal 5 (Bath Road). Immediate proximity to Heathrow Airport makes travel especially straightforward; numerous other airport hotels along Bath Road provide convenient alternatives if needed.",
+      "beschreibung": "Long-standing British WSDC Registry festival in the London area (part of the NASDE & Rising Star Tour) featuring a strong international pro lineup, Zero to Hero track, intensives (including judge training), WSDC competitions, and long social nights.\n\nAs an all-in-one event, all workshops, competitions, parties, and accommodations are held under one roof at the event hotel, Thistle Hotel & Conference Centre London Heathrow Terminal 5 (Bath Road). Its close proximity to Heathrow Airport makes travel from Germany particularly straightforward; numerous other airport hotels along Bath Road provide alternatives if needed.",
+      "highlight": "Breakfast is included in the event hotel room block at Heathrow Terminal 5; an additional pre-pre-party takes place on Wednesday in central London.",
       "preis": "£169 SuperBird / £184 EarlyBird / £199 Full (L2–4 UK/IE; Int. £169 fixed) · L5 £129/£159 · Party Pass £129 EarlyBird / £149 Full · Zero to Hero £99"
     },
     "ev-wsdc-milan-modern-swing-oct27": {
@@ -2190,8 +2192,8 @@
       "preis": "215 € Full Pass (until Feb 19, 2027) · 155 € Party Pass · 90 € All-Star Pass · 80 € Intensive"
     },
     "ev-wsdc-rock-the-barn-jul27": {
-      "beschreibung": "A unique Northern Swedish summer WSDC Registry Event in the Umeå region, combining top-tier workshops, WSDC competitions, and long, bright summer nights with a distinct Scandinavian rustic barn flair.\n\nDue to the scenic location outside the city center, for those arriving by car the organizing team strongly recommends Hotel Vännäs (approx. 25 minutes' drive) as well as hotels in Umeå (approx. 35 minutes' drive), alongside accommodations arranged directly through the event. Travel from abroad is easy via flights through Stockholm-Arlanda to Umeå Airport.",
-      "highlight": "Summer camp vibe in Northern Sweden: WSDC festival with a holiday and rustic feel during the bright Scandinavian summer nights in the Umeå region (Vännäsby).",
+      "beschreibung": "Unique northern Swedish summer WSDC Registry festival in the Umeå region, blending top-tier workshops, WSDC competitions, and long bright summer nights with a distinctive Scandinavian rustic barn charm.\n\nDue to the natural setting outside the city center, the organizing team particularly recommends Hotel Vännäs (approx. 25-minute drive) as well as hotels in Umeå (approx. 35-minute drive) for those traveling by car, alongside accommodations booked directly through the event. Traveling from Germany is convenient via flight through Stockholm-Arlanda to Umeå Airport.",
+      "highlight": "Summer camp atmosphere in Northern Sweden featuring the legendary Tent Crawl (most creative tent competition), a Sunday evening campfire, and free-flowing coffee all weekend long.",
       "preis": "See organizer website"
     },
     "ev-wsdc-rolling-swing-lyon-aug27": {
@@ -2402,9 +2404,9 @@
       "preis": "From €70 (Early Bird) / €80–€180 regular"
     },
     "fr-pro-lille-les-westies-chez-les-chtis-feb27": {
-      "beschreibung": "Three-day non-WSDC West Coast Swing weekend near Lille featuring a top-tier Champion and All-Star duo: Michael Kielbasa (Champion, California Swing Dance Hall of Fame) and Emilia Jaskot (All-Star, Doctor of Physical Therapy) combine clear movement technique and anatomy with musicality and social dance fun. Four clearly tiered levels (ranging from 6 months to 4+ years of WCS experience) are framed by three evenings of social dancing on Friday, Saturday, and Sunday.\n\nThe entire weekend takes place in the dance hall of the sports complex in Lezennes (east of Lille, not far from the Lille Europe/Flandres train stations and easily accessible by metro/bus as well as by car). There are numerous hotels across all price ranges around Lille and Villeneuve-d’Ascq; registering as a couple is recommended for role balance, but solo registrations are possible.",
-      "highlight": "Intimate weekend in northern France featuring the unique pairing of WCS Champion Michael Kielbasa and All-Star/physical therapist Emilia Jaskot.",
-      "preis": "€55–75 (1 track) / €120–160 (Full Pass)"
+      "beschreibung": "Three-day non-WSDC West Coast Swing weekend near Lille featuring a top-tier Champion and All-Star duo: Michael Kielbasa (Champion, California Swing Dance Hall of Fame) and Emilia Jaskot (All-Star, Doctor of Physical Therapy) combine clear movement technique and anatomy with musicality and social dance fun. Four clearly tiered levels (from 6 months to 4+ years of WCS experience) are framed by three nights of social dancing on Friday, Saturday, and Sunday.\n\nThe entire weekend takes place in the dance hall of the sports complex in Lezennes (east of Lille, close to Lille Europe/Flandres train stations and easily accessible by metro/bus as well as by car). Numerous hotels in all price categories are available around Lille and Villeneuve-d’Ascq; couple registration is recommended for role balance, but solo registrations are accepted.",
+      "highlight": "Intimate northern France weekend featuring an unusual pairing of WCS Champion Michael Kielbasa and All-Star / physical therapist Emilia Jaskot.",
+      "preis": "65 € (1 track) / 100–140 € (Full Pass, standard until 24.01.2027; Late Bird 75 € / 120–160 €)"
     },
     "fr-pro-mandelieu-wotp-jul27": {
       "beschreibung": "Seven-day, deliberately 100% social West Coast Swing festival on the French Riviera – featuring no WSDC competitions or judging for its 15th anniversary edition. Ten international Champion and All-Star couples teach in audition-leveled groups, including Maxence Martin & Virginie Grondin, Thibault & Nicole Ramirez, Maxime & Torri Zzaoui, Jakub & Emeline, Sean & Alyssa McKeever, and Semion & Maria.\n\nThe festival takes place at the Centre Expo Congrès in Mandelieu-La Napoule near Cannes and the sea. Mornings are open for the beach and excursions, afternoons feature workshops, and evenings offer three dance floors until 5 AM. Recommended travel via Nice Airport (NCE) or TGV to Cannes; nearby hotels and holiday apartments are located along the coast around the convention center.",
@@ -2429,6 +2431,26 @@
       "beschreibung": "New Year's Eve WCS party by the Bordeaux association Modern Swing Vibes at Maison des Habitants in Mérignac-Arlac from 20:30 to 02:00 (bring your own water bottle/cup). Easily accessible via Tram A to Fontaine d'Arlac stop (approx. 650 m walk) as well as on-site car parking.",
       "preis": "8 – 10 €"
     },
+    "fr-social-chessy-capdanse-20270109": {
+      "beschreibung": "Monthly West Coast Swing party at the CAPDANSE studio in Chessy near Val d'Europe, east of greater Paris. The evening starts with a progressive workshop (20:30–21:15) and transitions into open social dancing with DJ Triple Steph until 02:00; soft drinks are included in the price (eco-cups welcome). Free on-site parking is available.",
+      "preis": "€12 (incl. soft drinks)"
+    },
+    "fr-social-colomiers-melodic-motion-20270226": {
+      "beschreibung": "Monthly Friday dance practice (pratique dansante) by Melodic Motion at the Centre Associatif Lucien Blazy in Colomiers, west of Toulouse. From 20:00 to 23:00, refine patterns, get tips, and enjoy relaxed West Coast Swing dancing. The one-time season membership of €10 (Sept–May) covers all practice nights in the series.",
+      "preis": "€10 (season membership for all practice sessions)"
+    },
+    "fr-social-colomiers-melodic-motion-20270423": {
+      "beschreibung": "April date of the monthly West Coast Swing practice session by Melodic Motion (Julien & Clémence) in Colomiers near Toulouse. Between 8:00 PM and 11:00 PM, the evening at Centre Associatif Lucien Blazy offers plenty of space for open practice, feedback, and social dancing. The 10 € seasonal membership covers all sessions through May 2027.",
+      "preis": "10 € (season membership for all practice sessions)"
+    },
+    "fr-social-colomiers-melodic-motion-20270528": {
+      "beschreibung": "Season finale of the monthly West Coast Swing practice session by Melodic Motion at Centre Associatif Lucien Blazy in Colomiers near Toulouse. From 8:00 PM to 11:00 PM, the focus is on open dancing and practicing together for all levels; seasonal membership is a one-time fee of 10 € covering all practice evenings through May.",
+      "preis": "10 € (season membership for all practice sessions)"
+    },
+    "fr-social-fabregues-new-year-swing-20270102": {
+      "beschreibung": "Big New Year's party as part of the New Year Swing Weekend at L'Atelier Danses in Fabrègues near Montpellier on 380 m² of parquet flooring. Starting at 20:30, party to West Coast Swing and Carolina Shag including champagne and punch until 01:00; a shared potluck buffet takes place beforehand at 19:00. An individual ticket for the Saturday night party is €15.",
+      "preis": "€15 (party only)"
+    },
     "fr-social-lyon-evidance-20270123": {
       "beschreibung": "Saturday night WCS party at Evi'dance in the Le Chapotin commercial zone in Chaponnay, southeast of Lyon. The dance school, specializing in swing dances, welcomes dancers of all levels from the greater Lyon area for open social dancing starting at 22:00 for a €7 entry fee.",
       "preis": "€7"
@@ -2444,6 +2466,13 @@
     "fr-social-lyon-evidance-20270403": {
       "beschreibung": "Saturday night WCS party at Evi'dance in the Le Chapotin commercial zone in Chaponnay, southeast of Lyon. Specializing in swing dances, the school welcomes dancers of all levels from the greater Lyon area for social dancing starting at 22:00 for €7 admission.",
       "preis": "7 €"
+    },
+    "fr-social-lyon-gone-and-swing-20270116": {
+      "beschreibung": "Open Saturday social as part of the 3rd edition of Gone & Swing at 100% Danse in Saint-Pierre-de-Chandieu southeast of Lyon. All three evening parties of the weekend (January 15–17) are open to attendees without a workshop pass; bar service, crêpes, and a large parking lot are available on site.",
+      "preis": "€15 Saturday party (Fri €10 / Sun €5)"
+    },
+    "fr-social-lyon-ladc-20270122": {
+      "beschreibung": "Monthly West Coast Swing party at Lyon Arts Dance Center (LADC) in Lyon's 7th arrondissement (Passage Faugier). From 21:00, local Westies and guests gather for open social dancing with a focus on flow and improvisation; further dates are listed in the Swing Lyon calendar (including 04.02., 20.02., 04.03., and 27.03.2027)."
     },
     "fr-social-lyon-lwcs-pratique-fr": {
       "beschreibung": "Weekly Friday meeting point of Lyon West Coast Swing in the 5th arrondissement of Lyon: Following the Intermediate class with Kathleen, Tony, or Benjamin, the floor opens for an open WCS practice for all levels to modern pop, soul, R&B, and blues tracks with no partner required."
@@ -2489,8 +2518,28 @@
       "beschreibung": "Monthly Thursday WCS gathering by Nantes West in the large air-conditioned hall of La Fraterne in Couëron, west of Nantes: An all-level workshop runs from 20:00 to 21:00 for dancers with basic knowledge, followed by four hours of party until 01:00 (bar & food on site).",
       "preis": "5 € party (+ 5 € workshop)"
     },
+    "fr-social-palaiseau-wip-20270108": {
+      "beschreibung": "Monthly 100% West Coast Swing party at dance school Belle Fée Danse south of Paris on 250 m² of parquet flooring. Following a beginner class (20:00) and an intermediate class (20:45), open social dancing runs from 21:30 to 02:00 with no prior registration required; soft drinks and snacks are included (bring your own cup or €1 on site). Parking is available nearby.",
+      "preis": "€12 (incl. soft drinks & snacks)"
+    },
+    "fr-social-palaiseau-wip-20270205": {
+      "beschreibung": "February edition of the open West In Palaiseau party at Belle Fée Danse south of the greater Paris area. On the 250 m² parquet floor, a beginner class starts at 20:00 followed by an intermediate workshop at 20:45, before open social dancing continues late into the night starting at 21:30. Entry at the door without advance registration; parking is available near the school.",
+      "preis": "12 € (incl. soft drinks & snacks)"
+    },
+    "fr-social-palaiseau-wip-20270305": {
+      "beschreibung": "March edition of the popular WIP series at Belle Fée Danse in Palaiseau featuring two pre-party classes (Beginner from 20:00, Intermediate from 20:45) followed by a 100% WCS social until 02:00. All levels and guests without a partner are welcome without reservation; soft drinks and light snacks are included in admission, with parking available in the immediate vicinity.",
+      "preis": "€12 (incl. soft drinks & snacks)"
+    },
+    "fr-social-palaiseau-wip-20270402": {
+      "beschreibung": "April edition of the monthly 100% West Coast Swing party at Belle Fée Danse in Palaiseau on a 250 m² parquet dance floor. Before open social dancing starts at 9:30 PM, two workshops (8:00 PM Beginner, 8:45 PM Intermediate) provide an easy start to the night. Admission directly at the door includes soft drinks and snacks; parking is available right nearby.",
+      "preis": "12 € (incl. soft drinks & snacks)"
+    },
     "fr-social-paris-connexion-swing-20270116": {
       "beschreibung": "Monthly West Coast Swing party hosted by the Parisian association Connexion Swing (active since 2010) at the event venue La MAS in the 13th arrondissement, featuring Anthony & Irina in January. Open to local dancers and guests of all levels with no partner required. Public transit: Métro Line 7 (Porte d'Ivry) or Line 14 (Olympiades)."
+    },
+    "fr-social-paris-groovxplorer-20270108": {
+      "beschreibung": "Open West Coast Swing evening hosted by GroovXplorer at Studio Shake That Swing in the 11th arrondissement of Paris. Doors open at 19:30, followed by a one-hour Blues workshop with Bruno Baker (20:00–21:00) and open WCS social dancing until midnight; clean indoor shoes or socks are mandatory. Public transit: Métro Voltaire (Line 9), Rue Saint-Maur (L3), Richard-Lenoir (L5), or Père Lachaise (L2).",
+      "preis": "€12 (incl. Blues workshop)"
     },
     "fr-social-paris-sensation-olympiades": {
       "beschreibung": "Twice-monthly (every 3rd and 4th Friday) 100% WCS party at Sensation Dance School on Esplanade des Olympiades in the 13th arrondissement. An Inter/Adv workshop (Sylvain & Julie) kicks off at 20:30, followed by two rooms opening at 21:30 with DJ Sylvain Pelé. Public transit: Métro Line 14 to Olympiades (approx. 300 m).",
@@ -2520,12 +2569,81 @@
       "beschreibung": "Season finale of the popular Sunday social series at Temple du Swing: Following three and a half hours of open social dancing (5:00 PM – 8:30 PM), a special Jack & Jill spotlight with the studio's instructor team starts at 8:30 PM. Open admission without prior registration for guests from Paris and around the world. Easily reachable via the Montparnasse and Pasteur Métro stations.",
       "preis": "€10 guests / €8 TDS (cash; +€5 J'nJ)"
     },
+    "fr-social-pelissanne-rockinghop-20270227": {
+      "beschreibung": "Provençal 100% WCS party at the Rocking'Hop dance center in Pélissanne, between Salon-de-Provence and Aix-en-Provence. Following two pre-party workshops with Axel & Elo (from 18:00, registration required), the open party kicks off at 21:30 on an air-conditioned hardwood floor with no advance registration needed for €10 at the door; free coat check available, please bring your own eco-cup.",
+      "preis": "€10 party / €20–€30 incl. workshops"
+    },
+    "fr-social-pelissanne-rockinghop-20270327": {
+      "beschreibung": "March edition of the 100% WCS party at Rocking'Hop in Pélissanne featuring DJ Antho, following two evening workshops with Aurélie & Antho (starting at 6:00 PM). A salsa party runs simultaneously in a second room with shared access. For the party only starting at 9:30 PM, tickets are available at the door (10 €); free cloakroom available.",
+      "preis": "10 € Party / 20–30 € incl. workshops"
+    },
+    "fr-social-pelissanne-rockinghop-20270410": {
+      "beschreibung": "April edition of the regular West Coast Swing evenings at Rocking'Hop in Pélissanne (Aix-Marseille region). Tiane & Emma teach two workshops starting at 6:00 PM (registration required); from 9:30 PM, the air-conditioned parquet floor opens for all social dancers without advance registration (10 € at the door, free cloakroom, bring an eco-cup).",
+      "preis": "10 € Party / 20–30 € incl. workshops"
+    },
     "fr-social-strasbourg-enbaletvous-20270130": {
       "beschreibung": "Open 100% West Coast Swing Saturday party by En Bal, et Vous ? in the greater Strasbourg area, featuring a show by guest pros Marina Motronenko & Pavel Katunin at 23:00 (optional solo styling workshop beforehand from 20:30, tickets at the door). Public transit: TER from Strasbourg to Fegersheim-Lipsheim (< 10 min) as well as Bus 62/63.",
       "preis": "€10 party / €20 incl. workshop (members €8/€15, students €6/€12)"
     },
+    "fr-social-taverny-party-time-20270115": {
+      "beschreibung": "Open West Coast Swing dance night hosted by Cortina Café at Salle des Fêtes in Taverny, in the Val-d'Oise department northwest of Paris. Dancers of all levels gather on 300 m² of dance floor from 20:00 to 00:00 for relaxed social dancing (cash only on site). Parking spaces and a paid underground garage are located directly around Place Charles de Gaulle.",
+      "preis": "€10 (cash only)"
+    },
+    "fr-social-taverny-party-time-20270312": {
+      "beschreibung": "March edition of the West Coast Swing Party Time series in Taverny on a spacious 300 m² dance floor. From 20:00 to midnight, Cortina Café invites the community north of Paris to open social dancing; admission cash only at the door. Parking spaces and an underground parking garage are available around Place Charles de Gaulle.",
+      "preis": "€10 (cash only)"
+    },
     "fr-social-toulouse-encas-20270102": {
       "beschreibung": "Monthly 100% West Coast Swing format by Encas-Danses Studio (organizer of West Duck Swing) at L'Annexe in the Purpan district featuring an intensive, workshop, and subsequent WCS party. Advance online registration required; accessible via bus lines 63, 46, and L2 (Flambère) plus 250 parking spaces."
+    },
+    "fr-social-toulouse-trac-20270130": {
+      "beschreibung": "Centrally located West Coast Swing evening hosted by Bouge ton Swing at TRAC L'École in Toulouse's Busca district. Starting at 19:30, the evening kicks off with workshops, followed by open social dancing until 02:00 without needing a fixed partner. Located on Rue Alfred Duméril, the venue is easily accessible by metro and bus from the city center."
+    },
+    "fr-social-toulouse-trac-20270424": {
+      "beschreibung": "Spring edition of the West Coast Swing evening by Bouge ton Swing at TRAC L'École in Toulouse. Starting at 7:30 PM, workshops set the stage for the open WCS party that follows, bringing together local dancers and guests from across the Occitanie region. The central location in Toulouse makes arriving by public transit straightforward."
+    },
+    "fr-social-valence-sunday-swing-20270103": {
+      "beschreibung": "Relaxed Sunday afternoon social from the Sunday Swing (RDV WCS) series in the Rhône Valley near Valence. From 14:00 to 18:00, Loreto & Lilou's community meets for casual West Coast Swing with complimentary hot drinks and sweets; online presale until midnight the day before is €5 instead of €7 at the door.",
+      "preis": "€5 in advance / €7 at the door"
+    },
+    "fr-social-valence-sunday-swing-20270110": {
+      "beschreibung": "Second January edition of Loreto & Lilou's open Sunday Swing afternoon in Valence. Between 14:00 and 18:00, there is plenty of space for open West Coast Swing dancing, coffee, tea, and socializing in a relaxed Sunday atmosphere. Tickets are €5 online until the day before or €7 at the door.",
+      "preis": "€5 in advance / €7 at the door"
+    },
+    "fr-social-valence-sunday-swing-20270214": {
+      "beschreibung": "February afternoon edition of the popular Sunday Swing series in Valence for all West Coast Swing enthusiasts from the Rhône Valley and passing through. From 14:00 to 18:00, social dancing and socializing take center stage with complimentary coffee, tea, and sweet treats; presale €5 online, €7 at the door.",
+      "preis": "€5 presale / €7 at the door"
+    },
+    "fr-social-valence-terisse-20270108": {
+      "beschreibung": "New Year dance evening at the traditional Centre de Danse Olivier Terisse directly on the banks of the Rhône in Bourg-lès-Valence. The schedule features West Coast Swing, Rock, Lindy Hop, and Discofox from 21:30 to 01:00; admission of €7 includes soft drinks and a welcome glass of champagne. Tickets can be booked directly via the dance studio's website.",
+      "preis": "€7 (incl. soft drinks & 1 glass of champagne)"
+    },
+    "fr-social-versailles-koeur-20270130": {
+      "beschreibung": "Monthly 100% West Coast Swing party hosted by the association Kœur à Kœur at Salle Tassencourt in Versailles. Starts at 19:30 with an open all-levels workshop, followed by social dancing until 23:45 with soft drinks and snacks included. Public transit: approx. 7-minute walk from Versailles Rive-Droite station.",
+      "preis": "12 € (members 10 €)"
+    },
+    "fr-social-versailles-koeur-20270213": {
+      "beschreibung": "February party by Kœur à Kœur in Versailles featuring 100% West Coast Swing in a friendly association atmosphere. Following the open pre-party workshop (19:30–20:15), the floor opens for social dancing for all levels, including light snacks and non-alcoholic drinks. Public transit: approx. 7-minute walk from Versailles Rive-Droite station.",
+      "preis": "12 € (members 10 €)"
+    },
+    "fr-social-versailles-koeur-20270327": {
+      "beschreibung": "March edition of the popular Versailles party by Kœur à Kœur at Salle Tassencourt. Starting at 7:30 PM with an all-levels workshop, followed by 100% West Coast Swing social dancing until around midnight – soft drinks and snacks provided. Public transit: 7-minute walk from Versailles Rive-Droite train station.",
+      "preis": "12 € (Members 10 €)"
+    },
+    "fr-social-versailles-koeur-20270410": {
+      "beschreibung": "Spring social by Kœur à Kœur in Versailles: An open all-levels workshop starts at 7:30 PM, followed by 100% WCS social dancing until 11:45 PM with animations, soft drinks, and snacks. Dancers from Paris and the surrounding area are welcome without a partner; reachable within a 7-minute walk from Versailles Rive-Droite train station.",
+      "preis": "12 € (Members 10 €)"
+    },
+    "fr-social-versailles-koeur-20270501": {
+      "beschreibung": "May edition of the monthly West Coast Swing soirée by Kœur à Kœur at Salle Tassencourt in Versailles. The evening kicks off at 7:30 PM with an open all-levels workshop, followed by social dancing until 11:45 PM; soft drinks and small snacks are included in admission. Public transit: 7-minute walk from Versailles Rive-Droite train station.",
+      "preis": "12 € (Members 10 €)"
+    },
+    "fr-social-villeneuve-loubet-fitngym-di": {
+      "beschreibung": "Weekly West Coast Swing dance night every Tuesday from 21:00 to 23:30 at Fit'N Gym Danse Club in Villeneuve-Loubet on the French Riviera between Nice and Antibes. Following the evening classes by Nat & Ludo, the floor is open to all levels for €5 admission with no partner required; private parking on site and public transit stop less than 500 m away.",
+      "preis": "€5"
+    },
+    "fr-social-viry-chatillon-west2move-20261231": {
+      "beschreibung": "New Year's Eve edition of the popular West 2Move series at New Dance Generation in Viry-Châtillon south of Paris. In the air-conditioned studio with well-maintained parquet flooring, Westies ring in the new year together on December 31 from 20:15 to 02:00 with 100% West Coast Swing; registration details are available on the studio's website."
     },
     "gb-pro-london-connection-sessions-feb27": {
       "beschreibung": "A three-day non-WSDC West Coast Swing intensive weekend hosted by EastonSwing in London featuring two Champion couples: Lee & Fabienne Easton (London) join forces with Australia's top duo Zac Skinner (Champion, Annie Hirsch Award 2025) & Maddy Platts. Two separate tracks (Level 2/3 and Level 4) each feature 8 hours of workshops focused on technique, connection, and creativity, alongside three party sessions.\n\nThe weekend kicks off on Friday evening with the \"SwingTing\" social in Holborn (19:30–22:45); workshops and parties on Saturday and Sunday take place at Haverstock School in Chalk Farm (NW3, right on the Northern Line near Camden). North London is quickly accessible via Underground from London Heathrow or St Pancras International (Eurostar); plenty of hotels are available around Camden, King's Cross, and Holborn.",
@@ -2537,9 +2655,9 @@
       "preis": "£120 per person · Saturday freestyle £10"
     },
     "gb-pro-windsor-uk-westie-bootcamp-feb27": {
-      "beschreibung": "Four-day non-WSDC West Coast Swing bootcamp by Jive Addiction featuring over 30 hours of progressive workshops (Newcomer to Advanced) and long social dancing nights—deliberately free of competition pressure. The lineup brings together top international couples from the Champion and All-Star circuits, including Emeline Rochefeuille & Jakub Jakoubek, Maxence Martin & Virginie Grondin, Igor Pitangui & Fernanda Dubiel, Attila Pártos & Caroline Bejstam, and Ekow & Tash Oduro.\n\nThe weekend takes place at the historic 4-star De Vere Beaumont Estate hotel in Old Windsor (3-night stay packages bookable directly through the organizer). Located southwest of London, the venue offers quick access from London Heathrow Airport (LHR), with nearby accommodation alternatives in Windsor and Egham.",
-      "highlight": "Major 4-day bootcamp with over 30 hours of instruction and an international Champion/All-Star lineup—completely competition-free.",
-      "preis": "See organizer website (incl. hotel packages)"
+      "beschreibung": "Four-day non-WSDC West Coast Swing bootcamp by Jive Addiction featuring over 30 hours of progressive workshops (Newcomer to Advanced) and long social dancing nights—intentionally free of competition pressure. The lineup brings together top international couples from the Champion and All-Star scene, including Emeline Rochefeuille & Jakub Jakoubek, Maxence Martin & Virginie Grondin, Igor Pitangui & Fernanda Dubiel, Attila Pártos & Caroline Bejstam, and Ekow & Tash Oduro.\n\nThe weekend takes place at the historic 4-star De Vere Beaumont Estate hotel in Old Windsor (3-night accommodation packages bookable directly through the organizer). Located southwest of London, it offers quick access from London Heathrow Airport (LHR) as well as nearby accommodation options in Windsor and Egham.",
+      "highlight": "Major 4-day bootcamp featuring over 30 hours of instruction and an international Champion/All-Star lineup—completely competition-free.",
+      "preis": "From £165 (excluding accommodation; hotel packages optional)"
     },
     "gb-social-basingstoke-sams-20270127": {
       "beschreibung": "Monthly party and freestyle night on the last Wednesday of the month at Sam's West Coast Swing in Basingstoke (Creative Emporium, Festival Place): Open social dancing without classes, welcoming all levels and solo dancers for a suggested donation of £5 at the door.",
@@ -2811,8 +2929,8 @@
       "preis": "Department fee €20 per person / month"
     },
     "kurs-bs-tubs-wise26": {
-      "beschreibung": "Weekly university sports West Coast Swing class (Beginners, Intermediate & Advanced) at the TU Braunschweig sports center on Campus Ost (Franz-Liszt-Straße 34). Regular group training focused on social dancing and technique; course registration opens two weeks before the start of the semester.",
-      "preis": "€24 students / €36 staff / €48 guests (winter semester through Feb 7, 2027)"
+      "beschreibung": "Weekly university sports West Coast Swing class (Beginners, Advanced & Instruction) at the TU Braunschweig Sports Center on Campus Ost (Franz-Liszt-Straße 34). Regular practice focusing on social dancing and technique; registration opens two weeks before the start of the semester. Public transit: including Tram 2 (“Siegfriedstraße” / “Ottenroder Straße”) or Bus 413 (“Beethovenstraße” / “Richard-Strauß-Weg”).",
+      "preis": "€24 students / €36 staff / €48 guests (winter semester until 07.02.2027)"
     },
     "kurs-goettingen-kaz-dienstag": {
       "beschreibung": "Weekly WCS classes in English (with German translation) at Kulturzentrum KAZ at Göttinger Wall: 19:00 Fundamentals, 20:15 Intermediate, 21:20 Advanced, followed by 22:20–23:00 open social dancing. KAZ (Bürgerstraße 15, in the building with Junges Theater) is centrally located and easily accessible on foot from Göttingen station.",
@@ -2879,7 +2997,7 @@
       "preis": "€36 / month (6 months) · €48 / month (1 month) · €96 (8-week course)"
     },
     "kurs-lueneburg-tanzkult-treff": {
-      "beschreibung": "Monthly open West Coast Swing meetup (60 min) at TANZKULT – Die Tanzschule in Lüneburg for beginners and dance enthusiasts with no prior registration required. A relaxed format to try out moves, refresh your skills, and get to know the local WCS scene at August-Horch-Straße 17.",
+      "beschreibung": "Monthly open West Coast Swing meet-up (60 min) at TANZKULT – Die Tanzschule in Lüneburg for beginners and dance enthusiasts with no advance registration required. A relaxed format to try out, brush up on skills, and get to know the local WCS scene at August-Horch-Straße 17 (Bilmer Berg). Public transit: Bus line 5002 (August-Horch-Straße).",
       "preis": "€12 per person"
     },
     "kurs-ms-hsp-wcs": {
@@ -2896,7 +3014,7 @@
       "preis": "€32 / month (ongoing)"
     },
     "kurs-reinbek-schaper-wcs": {
-      "beschreibung": "Ongoing West Coast Swing classes at ADTV Tanzschule Schaper in Reinbek, east of Hamburg: Saturdays Level 1 (15:30–16:30) and Level 2 (16:45–17:45), and Sundays Club (17:15–18:15). The wide range of levels at Bergstraße 8 covers the entire journey from beginner to regular club training.",
+      "beschreibung": "Ongoing West Coast Swing classes at ADTV Tanzschule Schaper in Reinbek east of Hamburg: Saturdays Level 1 (15:30–16:30) and Level 2 (16:45–17:45), as well as Sundays Club (17:15–18:15). The wide range of levels at Bergstraße 8 covers everything from beginner basics to regular club practice. Public transit: S-Bahn line S2 to Reinbek station.",
       "preis": "See tanzschuleschaper.de"
     },
     "lu-pro-luxemburg-laszlo-judith-feb27": {
@@ -3074,8 +3192,8 @@
       "preis": "€5 per person"
     },
     "party-hh-meintanzstudio-fr3": {
-      "beschreibung": "Monthly West Coast Swing party on the third Friday of the month at Tanzschule Mein Tanzstudio in Hamburg-Wandsbek. From 20:00 to 00:00, the open practice evening at Rantzaustraße 74 (website: 74b) offers regular social dance practice for an 8 € admission fee – even during course breaks.",
-      "preis": "8 € per person"
+      "beschreibung": "Monthly West Coast Swing party on the third Friday of the month at the Mein Tanzstudio dance school in Hamburg-Wandsbek. From 20:00 to 00:00, the open practice night at Rantzaustraße 74b offers regular social dance practice for €8 admission – even during class breaks. Public transit: U-Bahn U1 to “Wandsbek Markt” (as well as bus lines 23, 31, 162, 261, 263).",
+      "preis": "€8 per person"
     },
     "party-hh-westie-wednesday": {
       "beschreibung": "Monthly practice social on the 1st Wednesday of the month: 18:30–19:30 taster class (no prior experience required), 19:30–22:00 social for all levels. Note: Moving to the auditorium of Ilse-Löwenstein-Schule (Humboldtstraße 89, 22083 Hamburg-Nord) starting Feb 3, 2027. Public transit (current location): U-Bahn U3 (Borgweg / Stadtpark; Stadtpark also U1) as well as bus stop Elbe-Werkstätten Nord (bus 168).",

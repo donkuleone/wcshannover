@@ -3,8 +3,18 @@ name: Build, Test & Deploy (Cloudflare Pages)
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - 'prompts/**'
+      - 'GEMINI.md'
+      - 'README.md'
   pull_request:
     branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - 'prompts/**'
+      - 'GEMINI.md'
+      - 'README.md'
   workflow_dispatch:
 
 permissions:
@@ -16,7 +26,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build-and-test:
+  build-test-hannover:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -55,12 +65,6 @@ jobs:
       - name: Run browser regression checks (Playwright)
         run: npm run test:e2e
 
-      - name: Build Sugar Push bundle
-        run: npm run build:sugarpush
-
-      - name: Run Sugar Push smoke tests (Playwright)
-        run: npm run test:e2e:sugarpush
-
       - name: Upload built sitemap for IndexNow (only on main)
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v4
@@ -77,6 +81,42 @@ jobs:
           path: dist
           retention-days: 1
 
+  build-test-sugarpush:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Sugar Push bundle
+        run: npm run build:sugarpush
+
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json') }}
+
+      - name: Install Chromium for Playwright
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+
+      - name: Install Chromium OS dependencies (cache hit)
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+
+      - name: Run Sugar Push smoke tests (Playwright)
+        run: npm run test:e2e:sugarpush
+
       - name: Upload Sugar Push artifact for Cloudflare Pages
         if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v4
@@ -91,7 +131,7 @@ jobs:
   # Ersetzt den GitHub-Pages-Betrieb; IndexNow läuft ab hier.
   deploy-hannover:
     if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
-    needs: build-and-test
+    needs: [build-test-hannover, build-test-sugarpush]
     runs-on: ubuntu-latest
     steps:
       - name: Check Cloudflare credentials
@@ -126,14 +166,6 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy dist --project-name=wcs-hannover --branch=main
 
-      - name: Deploy WCS Hannover Preview to Cloudflare Pages (from main)
-        if: steps.cf-check.outputs.enabled == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=wcs-hannover --branch=preview
-
       - name: Deploy WCS Hannover PR Preview to Cloudflare Pages
         if: steps.cf-check.outputs.enabled == 'true' && github.event_name == 'pull_request'
         uses: cloudflare/wrangler-action@v3
@@ -162,7 +194,7 @@ jobs:
 
   deploy-sugarpush:
     if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
-    needs: build-and-test
+    needs: [build-test-hannover, build-test-sugarpush]
     runs-on: ubuntu-latest
     steps:
       - name: Check Cloudflare credentials
@@ -198,15 +230,6 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy dist-sugarpush --project-name=sugarpush --branch=main
 
-      - name: Deploy Sugar Push Preview to Cloudflare Pages (from main)
-        id: cf-preview-main
-        if: steps.cf-check.outputs.enabled == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist-sugarpush --project-name=sugarpush --branch=preview
-
       - name: Deploy Sugar Push PR Preview to Cloudflare Pages
         id: cf-preview
         if: steps.cf-check.outputs.enabled == 'true' && github.event_name == 'pull_request'
@@ -226,4 +249,3 @@ jobs:
         if: steps.cf-check.outputs.enabled == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.ENABLE_SUGARPUSH_INDEXNOW == 'true'
         continue-on-error: true
         run: node scripts/submit-indexnow.mjs --brand sugarpush --sitemap dist-sugarpush/sitemap.xml
-

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-25T05:05:44.241Z",
+  "updatedAt": "2026-12-26T00:12:51.573Z",
   "snapshots": [
     {
       "date": "2026-12-14",
@@ -1739,6 +1739,182 @@
         "DE": [
           301,
           145
+        ],
+        "DK": [
+          3,
+          3
+        ],
+        "EE": [
+          1,
+          1
+        ],
+        "ES": [
+          16,
+          13
+        ],
+        "FI": [
+          15,
+          12
+        ],
+        "FR": [
+          76,
+          58
+        ],
+        "GB": [
+          46,
+          39
+        ],
+        "HU": [
+          14,
+          9
+        ],
+        "IE": [
+          1,
+          1
+        ],
+        "IS": [
+          1,
+          1
+        ],
+        "IT": [
+          10,
+          7
+        ],
+        "KR": [
+          1,
+          0
+        ],
+        "LU": [
+          7,
+          6
+        ],
+        "MY": [
+          1,
+          0
+        ],
+        "NL": [
+          26,
+          23
+        ],
+        "NO": [
+          17,
+          13
+        ],
+        "NZ": [
+          1,
+          0
+        ],
+        "PL": [
+          16,
+          11
+        ],
+        "PT": [
+          5,
+          4
+        ],
+        "RO": [
+          2,
+          2
+        ],
+        "RU": [
+          3,
+          0
+        ],
+        "SE": [
+          27,
+          20
+        ],
+        "SG": [
+          2,
+          0
+        ],
+        "SI": [
+          5,
+          4
+        ],
+        "US": [
+          70,
+          0
+        ],
+        "ZA": [
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "date": "2026-12-26",
+      "totals": {
+        "total": 807,
+        "socials": 465,
+        "openWorkshopParties": 20,
+        "socialsTotal": 485,
+        "kurse": 103,
+        "workshops": 36,
+        "festivals": 33,
+        "sonstiges": 2,
+        "proEvents": 61,
+        "wsdcEvents": 168,
+        "recurring": 180
+      },
+      "scopes": {
+        "regionalHannover": 157,
+        "overregionalDe": 125,
+        "dach": 394,
+        "europe": 714,
+        "globalNonEurope": 93
+      },
+      "coverage": {
+        "countries": 34,
+        "cities": 269,
+        "euWithSocials": 24,
+        "euNoSocials": 0,
+        "euLowSocials": 5,
+        "euMissing": 5
+      },
+      "quality": {
+        "missingCoords": 0,
+        "cityFallbackCoords": 158,
+        "missingDescription": 0,
+        "missingLinks": 0,
+        "manualStatus": 2
+      },
+      "byCountry": {
+        "AT": [
+          17,
+          13
+        ],
+        "AU": [
+          4,
+          0
+        ],
+        "BE": [
+          23,
+          20
+        ],
+        "BG": [
+          3,
+          2
+        ],
+        "BR": [
+          1,
+          0
+        ],
+        "CA": [
+          9,
+          0
+        ],
+        "CH": [
+          77,
+          75
+        ],
+        "CZ": [
+          6,
+          4
+        ],
+        "DE": [
+          300,
+          144
         ],
         "DK": [
           3,

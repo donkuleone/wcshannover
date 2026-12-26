@@ -301,4 +301,80 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
       expect(ics).not.toContain('WCS Hannover – Termine (Region)');
     }
   });
+
+  test('EventMap shows all active filtered bubbles (Regional, Pro, WSDC) inside viewport on / and /planner/', async ({
+    page,
+    isMobile,
+  }) => {
+    const assertAllPinsInsideMap = async (expectedColors: string[]) => {
+      await page.waitForTimeout(300);
+      const metrics = await page.evaluate(() => {
+        const container = document.querySelector('#events-map-container');
+        if (!container) return null;
+        const box = container.getBoundingClientRect();
+        const pins = [...container.querySelectorAll<HTMLElement>('.wcs-map-pin')];
+        const colorCounts: Record<string, number> = {};
+        let outsideCount = 0;
+        const tol = 24;
+        for (const pin of pins) {
+          const c = pin.style.backgroundColor.toLowerCase();
+          if (c) colorCounts[c] = (colorCounts[c] || 0) + 1;
+          const r = pin.getBoundingClientRect();
+          if (
+            r.width === 0 ||
+            r.left < box.left - tol ||
+            r.right > box.right + tol ||
+            r.top < box.top - tol ||
+            r.bottom > box.bottom + tol
+          ) {
+            outsideCount += 1;
+          }
+        }
+        return { total: pins.length, outsideCount, colorCounts };
+      });
+
+      expect(metrics).not.toBeNull();
+      expect(metrics!.total).toBeGreaterThan(0);
+      expect(metrics!.outsideCount).toBe(0);
+      for (const rgb of expectedColors) {
+        expect(metrics!.colorCounts[rgb] || 0).toBeGreaterThan(0);
+      }
+    };
+
+    if (!isMobile) {
+      await page.setViewportSize({ width: 1280, height: 800 });
+    }
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.locator('[data-planner-regional="region"]').click();
+    await page.locator('[data-planner-pro="de"]').click();
+    await page.locator('[data-planner-wsdc="eu"]').click();
+
+    if (isMobile) {
+      await page.locator('#mobile-tab-map').click();
+    } else {
+      await page.locator('#sidebar-tab-map').click();
+    }
+    await expect(page.locator('#events-map-container .wcs-map-pin').first()).toBeVisible({
+      timeout: 10_000,
+    });
+    // Pink (Party), Amber (Pro Sugar Push), Violet (WSDC)
+    await assertAllPinsInsideMap(['rgb(232, 62, 140)', 'rgb(217, 119, 6)', 'rgb(124, 58, 237)']);
+
+    await page.locator('[data-planner-wsdc="all"]').click();
+    await assertAllPinsInsideMap(['rgb(232, 62, 140)', 'rgb(217, 119, 6)', 'rgb(124, 58, 237)']);
+
+    await page.goto('/planner/', { waitUntil: 'domcontentloaded' });
+    await page.locator('[data-planner-regional="region"]').click();
+    await page.locator('[data-planner-pro="de"]').click();
+    await page.locator('[data-planner-wsdc="eu"]').click();
+    await page.locator('#planner-tab-map').click();
+    await expect(page.locator('#events-map-container .wcs-map-pin').first()).toBeVisible({
+      timeout: 10_000,
+    });
+    await assertAllPinsInsideMap(['rgb(232, 62, 140)', 'rgb(217, 119, 6)', 'rgb(124, 58, 237)']);
+
+    await page.locator('[data-planner-wsdc="all"]').click();
+    await assertAllPinsInsideMap(['rgb(232, 62, 140)', 'rgb(217, 119, 6)', 'rgb(124, 58, 237)']);
+  });
 });
+

@@ -9,8 +9,9 @@ Bestandsaufnahme aller Hannover-spezifischen Strings, Defaults, Exporte und Altl
 
 ## 1. Direkt sichtbare UI-, Download- & Teilen-Leaks
 
-- [x] **Event-Karte (`src/components/EventMap.tsx`)** *(bereinigt 22.12.2026)*
-  - Sugar Push startet jetzt auf Europa (`[50.5, 10.5]`, Zoom `4`, `minZoom: 2`), zeigt in Normal- und Vollbildansicht **`Europa / Europe`** und **`Welt / World`** statt `Hannover` / `Region` und blendet `ca. {km} ab Hannover` im Marker-Popup aus.
+- [x] **Event-Karte (`src/components/EventMap.tsx`)** *(bereinigt 22.12.2026; `minZoom`/`fitBounds` vereinheitlicht 26.12.2026)*
+  - Sugar Push startet jetzt auf Europa (`[50.5, 10.5]`, Zoom `4`), zeigt in Normal- und Vollbildansicht **`Europa / Europe`** und **`Welt / World`** statt `Hannover` / `Region` und blendet `ca. {km} ab Hannover` im Marker-Popup aus.
+  - `minZoom` (`1` auf breiten Karten, `0` auf schmalen `< 520 px` Karten), `worldCopyJump: true` und das Einpassen aller aktiven Filter-Bubbles (`fitBounds` inkl. Vollbild-Wechsel) sind jetzt für **beide Brands** (`wcs-hannover.de` & `sugarpush.dance`) identisch vereinheitlicht.
 - [x] **Einzel-Event `.ics`-Export (`src/lib/calendar.ts`)** *(bereinigt 22.12.2026)*
   - `PRODID` und `UID`-Domain sind jetzt brand-aware (`-//Sugar Push//West Coast Swing Event Calendar//EN` & `@sugarpush.dance` vs. `@wcs-hannover.de`).
 - [x] **Merklisten-Teilen & Multi-Event `.ics`-Export (`src/components/WatchlistToolbar.tsx`)** *(bereinigt 22.12.2026)*

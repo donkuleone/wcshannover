@@ -209,8 +209,6 @@ export function EventMap({
     return [...map.values()];
   }, [filteredEvents, radiusCenter]);
 
-  const markersDirtyRef = useRef(true);
-
   // Leaflet-Karte einmalig erst bei erster Sichtbarkeit initialisieren (ausschließlich OpenStreetMap Kacheln)
   useEffect(() => {
     const container = mapElRef.current;
@@ -220,7 +218,8 @@ export function EventMap({
     const map = L.map(container, {
       center: isSugarPush ? [50.5, 10.5] : [HANNOVER_COORDS[0], HANNOVER_COORDS[1]],
       zoom: isSugarPush ? 4 : 11,
-      minZoom: isSugarPush ? 2 : 4,
+      minZoom: 1,
+      worldCopyJump: true,
       scrollWheelZoom: false,
     });
 
@@ -280,7 +279,6 @@ export function EventMap({
 
     mapInstanceRef.current = map;
     markersLayerRef.current = markersLayer;
-    markersDirtyRef.current = true;
   }, [isVisible]);
 
   // Leaflet-Instanz erst beim Unmount der Komponente aufräumen (Tab-Wechsel behält die Instanz)
@@ -307,6 +305,8 @@ export function EventMap({
       return;
     }
     needsFitRef.current = false;
+    map.setMinZoom(size.x < 520 ? 0 : 1);
+    const fitPadding: L.PointTuple = size.x < 450 ? [18, 18] : [28, 28];
     const coords = matchedCoordsRef.current;
     const includeCircle = Boolean(radiusCircleRef.current) && filterState.city === 'all';
 
@@ -320,13 +320,13 @@ export function EventMap({
         bounds.extend(radiusCircleRef.current.getBounds());
       }
       map.fitBounds(bounds, {
-        padding: [28, 28],
+        padding: fitPadding,
         maxZoom: includeCircle ? 12 : 13,
         animate: false,
       });
     } else if (radiusCircleRef.current) {
       map.fitBounds(radiusCircleRef.current.getBounds(), {
-        padding: [24, 24],
+        padding: size.x < 450 ? [16, 16] : [24, 24],
         maxZoom: 12,
         animate: false,
       });
@@ -335,15 +335,23 @@ export function EventMap({
     }
   };
 
+  const fitToCurrentViewRef = useRef(fitToCurrentView);
+  fitToCurrentViewRef.current = fitToCurrentView;
+  const prevExpandedRef = useRef(expanded);
+
   // Karte bei Sichtbarkeitswechsel (Mobil-/Seitenleisten-Tab) oder Vollbild neu vermessen
   useEffect(() => {
     const map = mapInstanceRef.current;
+    if (prevExpandedRef.current !== expanded) {
+      prevExpandedRef.current = expanded;
+      needsFitRef.current = true;
+    }
     if (!map || !isVisible) return;
     const syncSizeAndFit = () => {
       if (mapInstanceRef.current !== map) return;
       map.invalidateSize({ animate: false });
       if (needsFitRef.current) {
-        fitToCurrentView(map);
+        fitToCurrentViewRef.current(map);
       }
     };
     const rafId = window.requestAnimationFrame(syncSizeAndFit);
@@ -377,10 +385,8 @@ export function EventMap({
     const map = mapInstanceRef.current;
     const layer = markersLayerRef.current;
     if (!isVisible || !map || !layer) {
-      markersDirtyRef.current = true;
       return;
     }
-    markersDirtyRef.current = false;
 
     layer.clearLayers();
     markerByEventIdRef.current.clear();
@@ -511,7 +517,7 @@ export function EventMap({
     }
 
     if (scope === 'World') {
-      map.setView([25, 0], 2, { animate: true });
+      map.setView([25, 0], map.getSize().x < 520 ? 1 : 2, { animate: true });
       return;
     }
 
@@ -523,9 +529,11 @@ export function EventMap({
           : pinGroups.filter((g) => g.distanceFromCenterKm <= REGIONAL_RADIUS_KM);
 
     if (targets.length > 0) {
+      const size = map.getSize();
+      map.setMinZoom(size.x < 520 ? 0 : 1);
       map.fitBounds(
         L.latLngBounds(targets.map((g) => [g.lat, g.lng] as L.LatLngTuple)),
-        { padding: [26, 26], maxZoom: 12 },
+        { padding: size.x < 450 ? [18, 18] : [26, 26], maxZoom: 12 },
       );
     }
   };

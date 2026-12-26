@@ -15,7 +15,8 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende `party`-Eintr�
      * **FR / BE (FR) / LU:** `West Coast Swing (soirée OR sociale OR pratique OR "bal") Paris Lyon Toulouse Bordeaux Lille Strasbourg Bruxelles Liège Luxembourg`
      * **BE (NL / Flandern):** `West Coast Swing (oefenavond OR dansavond OR social OR party) Antwerpen Gent Leuven Mechelen`
      * Verifiziere jede Fundstelle live vom Server.
-   * **Gezielte lokale Communities & Watchlist (`BE` & `LU`):**
+   * **Gezielte lokale Communities & Watchlist (`FR`, `BE` & `LU`):**
+     * **FR:** Swing Lyon (`https://swinglyon.fr/soirees/` – Community-Kalender mit WCS-Filter), Breizh Coast Swing (`https://breizhcoastswing.fr/les-activites-de-lassociation/` – Rennes/Bretagne/Pays de la Loire inkl. externer Termine), OuVibrer (`https://ouvibrer.fr/soirees/west-coast-swing` – FR-weiter Aggregator mit Kursen/Festivals/Importen; Termine immer live gegen direkte Veranstalterseiten prüfen), Belle Fée Danse / WIP Palaiseau (`https://bellefeedanse.fr/west-coast-swing-in-palaiseau`), Centre de Danse Olivier Terisse (`https://danse-terisse.com/` – Bourg-lès-Valence), Fit'N Gym Danse Club (`https://fitngym-danse.com/` – Villeneuve-Loubet) & Rocking'Hop (`https://rockinghop.fr/` – Pélissanne).
      * **BE:** Zentraler BE-Hub WestyBelgium (`https://westybelgium.wixsite.com/westy` inkl. öffentlichem ICS-Kalender), Danshuis De Ingang Gent (`https://de-ingang.be/aanbod/oefenavonden/` & `/agenda/`), 12swing vzw Leuven/Mechelen (`https://www.12swing.be/kalender`), Swingside Liège (`https://www.swingside.be/cours-stages-pratiques/`), BWCS (`https://www.brusselswcs.be/`) & Friday Swing Brussels (`https://fridayswing.brussels/`).
      * **LU:** West Coast Swing Luxembourg a.s.b.l. / WCSLux (`https://www.wcslux.com/calendar` & `/event` – Hinweis: bei Cloudflare-Schutz ggf. Live-Browser nutzen).
 3. **Eintrags-Qualität & Bestands-Check (`Events`):**

@@ -216,15 +216,6 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
   }, [sharedWatchlistCode, locale]);
 
   const [coursesState, setCoursesState] = useState<'idle' | 'loading' | 'loaded'>('idle');
-  const needsCourses = useMemo(
-    () =>
-      filterState.categories.length === 0 ||
-      filterState.categories.includes('kurs') ||
-      filterState.search.trim().length > 0 ||
-      filterState.club !== 'all' ||
-      watchlistMode !== 'off',
-    [filterState.categories, filterState.search, filterState.club, watchlistMode],
-  );
 
   useEffect(() => {
     let active = true;
@@ -251,7 +242,7 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
   }, []);
 
   useEffect(() => {
-    if (!needsCourses || coursesState !== 'idle' || !payload) return;
+    if (coursesState !== 'idle' || !payload) return;
     let active = true;
     setCoursesState('loading');
     loadCoursesWithTranslations()
@@ -268,7 +259,7 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
     return () => {
       active = false;
     };
-  }, [needsCourses, coursesState, payload]);
+  }, [coursesState, payload]);
 
   const events = payload?.events ?? [];
 

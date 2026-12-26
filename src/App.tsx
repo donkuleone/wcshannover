@@ -158,15 +158,6 @@ export function App() {
   }, [filterState, watchlistMode, sharedWatchlistIds]);
 
   const [coursesState, setCoursesState] = useState<'idle' | 'loading' | 'loaded'>('idle');
-  const needsCourses = useMemo(
-    () =>
-      filterState.categories.length === 0 ||
-      filterState.categories.includes('kurs') ||
-      filterState.search.trim().length > 0 ||
-      watchlistMode !== 'off' ||
-      focusedEventId !== null,
-    [filterState.categories, filterState.search, watchlistMode, focusedEventId],
-  );
 
   useEffect(() => {
     let active = true;
@@ -193,7 +184,7 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    if (!needsCourses || coursesState !== 'idle' || !payload) return;
+    if (coursesState !== 'idle' || !payload) return;
     let active = true;
     setCoursesState('loading');
     loadCoursesWithTranslations()
@@ -210,7 +201,7 @@ export function App() {
     return () => {
       active = false;
     };
-  }, [needsCourses, coursesState, payload]);
+  }, [coursesState, payload]);
 
   const events = payload?.events ?? [];
 

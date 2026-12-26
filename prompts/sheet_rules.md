@@ -124,6 +124,7 @@ Informativer, gut lesbarer Text auf Deutsch **ohne Markdown und ohne Aufzählung
      | Prompt | `source` |
      |---|---|
      | `update_regional.txt` | `regional` |
+     | `update_courses_de.txt` | `courses_de` |
      | `update_wsdc_pro.txt` | `wsdc_pro` |
      | `update_wsdc_global.txt` | `wsdc_global` |
      | `update_qa_enrichment.txt` | `qa_enrichment` |

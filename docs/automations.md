@@ -36,8 +36,9 @@ Die folgende Tabelle listet den aktuellen Ist-Zustand aller 14 aktiven Remote-Au
 | 12 | Aktiv | WCS Hannover – Social-Radar EU-Nord (wöchentlich) | prompts/update\_socials\_eu\_nord.txt | Sa, 04:00 (Remote) | Sucht wöchentlich offene WCS-Partys & Socials in Nordeuropa / Skandinavien (Schweden, Norwegen, Dänemark, Finnland, Island). |
 | 13 | Aktiv | WCS Hannover – Social-Radar EU-Ost (wöchentlich) | prompts/update\_socials\_eu\_ost.txt | Sa, 06:00 (Remote) | Sucht wöchentlich offene WCS-Partys & Socials in Polen, Tschechien, Ungarn, der Slowakei und dem Baltikum (Warschau, Krakau, Prag, Budapest etc.). |
 | 14 | Aktiv | WCS Hannover – Social-Radar EU-Süd (wöchentlich) | prompts/update\_socials\_eu\_sued.txt | So, 06:00 (Remote) | Sucht wöchentlich offene WCS-Partys & Socials in Italien, Slowenien, Kroatien, Rumänien, Bulgarien und Griechenland (Mailand, Rom, Ljubljana, Zagreb etc.). |
+| 15 | Neu (Pilot) | WCS Hannover – Kurs-Radar DE (rotierend, wöchentlich) | prompts/update\_courses\_de.txt | So, 03:00 (Remote, Cron `0 3 * * 0`) | Pflegt 1 rotierendes DE-Cluster pro Woche (`> 175 km`: DE-Nord-Ost / DE-West / DE-Süd) inkl. strukturierter Kursfelder (§2b) & `source_lang = de`. |
 
-Alle 14 Automations sind aktiv (Remote) und vollständig kollisionsfrei getaktet (mindestens 1–3 Stunden Puffer zwischen allen Läufen).
+Alle 15 Automations sind (bzw. werden mit #15) kollisionsfrei getaktet (mindestens 1–3 Stunden Puffer zwischen allen Läufen).
 
 ## 3\. Copy-&-Paste-Prompts für alle 14 Automations
 

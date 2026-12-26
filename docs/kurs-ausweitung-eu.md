@@ -223,13 +223,14 @@ Pro Schule/Crew genau **1 Datensatz** (damit eine Schule mit 4 Kursen im Hybrid-
 * **Gewähltes Pilotland:** **Deutschland (`DE`)** – größter direkter Mehrwert, keine neue UI-Sprache nötig, sauberer Test für Anbieter-Registry, Hybrid-Check, Widget-Anteil und Lazy Loading.
 * **Englische Beschreibungen (Expats in DE):** Ja – läuft automatisch über `scripts/translate-d1.mjs` (`DE → EN`) und landet sauber getrennt in `public/data/courses-translations-en.json`.
 * **Lazy Loading (Option B):** Wird im Zuge des DE-Piloten getestet (`courses.json` + `courses-translations-en.json` über `loadCoursesPayload()` erst bei Bedarf nachladen statt parallel beim Erstaufruf).
-* **Geplante neue Automations (analog `prompts/update_socials_*.txt`, nur `> 175 km` Luftlinie um Hannover):**
-  1. `prompts/update_courses_de_nord_ost.txt` (`source = courses_de_nord_ost`) – BE, BB, MV, SN, ST, SH-Nord, TH
-  2. `prompts/update_courses_de_west.txt` (`source = courses_de_west`) – NRW (Rhein-Ruhr/Köln/Düsseldorf), HE (Rhein-Main), RP, SL
-  3. `prompts/update_courses_de_sued.txt` (`source = courses_de_sued`) – BY, BW
+* **Gebündelte Automation (statt 3 einzelner Trigger, analog Nutzerpräferenz):**
+  * **`prompts/update_courses_de.txt`** (`source = courses_de`, wöchentlich So 03:00 `Europe/Berlin`, Cron `0 3 * * 0`) rotiert deterministisch per `ISO-Woche % 3` durch die 3 DE-Cluster `> 175 km` Luftlinie um Hannover:
+    * `0` → **DE-Nord-Ost** (BE, BB, MV, SN, ST, SH-Nord, TH)
+    * `1` → **DE-West** (NRW, HE, RP, SL)
+    * `2` → **DE-Süd** (BY, BW)
   *(Region `≤ 175 km` bleibt exklusiv bei `prompts/update_regional.txt`.)*
 * **Split-Indexing (verifiziert gegen `GEMINI.md`):** Kurse `≤ 175 km` bleiben kanonisch bei `www.wcs-hannover.de`; überregionale DE-Kurse (`> 175 km`) laufen kanonisch auf `sugarpush.dance`.
-* **Offene Umsetzungs-Bausteine für den DE-Pilot-Start:**
-  * [ ] 3 Cluster-Prompts unter `prompts/update_courses_de_*.txt` anlegen + `prompts/sheet_rules.md` §5, `src/lib/runAnalytics.ts` (`EXPECTED_RUN_INTERVAL_HOURS`) und `docs/automations.md` synchron aktualisieren.
-  * [ ] Optional: Option B (Lazy Load für `courses.json`) im Frontend aktivieren & messen.
-  * [ ] 3 geplante Trigger/Automations einrichten (z. B. rotierend 1×/Woche pro Cluster, später ggf. mit wöchentlichem Hash-Check davor).
+* **Status DE-Pilot-Setup:**
+  * [x] Rotierender Prompt `prompts/update_courses_de.txt` angelegt + `prompts/sheet_rules.md` §5, `src/lib/runAnalytics.ts` (`EXPECTED_RUN_INTERVAL_HOURS`) und `docs/automations.md` synchron aktualisiert (26.12.2026).
+  * [ ] Automation #15 in der Antigravity-UI anlegen (Prompt, Modell & Cron siehe `docs/automations.md`).
+  * [ ] Initial-Seed für die 3 DE-Cluster durchführen & optional Option B (Lazy Load für `courses.json`) aktivieren.

@@ -1,0 +1,46 @@
+# Auftrag: Wöchentlicher Kurs-Radar Deutschland (> 175 km Luftlinie um Hannover, rotierend)
+
+Lies zuerst verbindlich `prompts/sheet_rules.md` (insbesondere §1, §2b strukturierte Kursfelder, §3 und §5) sowie die bestehenden Einträge in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0&kategorie=kurs` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren bis alle Seiten geladen sind). Vermeide Duplikate.
+
+## Cluster-Rotation (1 Cluster pro Lauf, deterministisch nach ISO-Kalenderwoche)
+Berechne zu Beginn `isoWeek % 3` (z. B. via `date +%V`):
+* **`0` → Cluster `DE-Nord-Ost`:** Berlin, Brandenburg, Mecklenburg-Vorpommern, Sachsen (Leipzig, Dresden, Chemnitz), Sachsen-Anhalt (Magdeburg, Halle), Schleswig-Holstein Nord (Kiel, Flensburg, Lübeck), Thüringen (Jena, Erfurt, Weimar).
+* **`1` → Cluster `DE-West`:** Nordrhein-Westfalen (Köln, Düsseldorf, Dortmund, Essen, Bonn, Aachen, Bochum, Wuppertal – *ohne* Bielefeld/Münster/Paderborn/Gütersloh ≤ 175 km), Hessen (Frankfurt, Darmstadt, Wiesbaden, Mainz/Rhein-Main, Marburg, Gießen), Rheinland-Pfalz (Koblenz, Trier, Kaiserslautern), Saarland (Saarbrücken).
+* **`2` → Cluster `DE-Süd`:** Bayern (München, Nürnberg, Augsburg, Regensburg, Würzburg, Erlangen, Ingolstadt, Rosenheim) & Baden-Württemberg (Stuttgart, Karlsruhe, Mannheim, Heidelberg, Freiburg, Ulm, Heilbronn, Tübingen, Konstanz).
+
+*(Bei einem expliziten Initial-Seed darf ein Cluster gezielt übersteuert werden.)*
+
+## Abgrenzung (wichtig!)
+* **Nur Kurse (`kategorie = kurs`) außerhalb des 175-km-Luftlinien-Radius um Hannover (`> 175 km`).**
+* Alle Orte `≤ 175 km` (z. B. Hannover, Braunschweig, Hildesheim, Bremen, Hamburg, Göttingen, Bielefeld, Münster, Osnabrück, Paderborn, Gütersloh, Kassel, Lüneburg, Oldenburg) bleiben exklusiv bei `prompts/update_regional.txt`.
+* Keine Partys/Socials oder WSDC-/Pro-Festivals anlegen – dafür gibt es die Social- und WSDC-/Pro-Prompts.
+
+## Aufgaben pro Lauf (Sweet Spot: Qualität & Token-Sparsamkeit)
+1. **Neue & bestehende Kurs-Anbieter prüfen (Deckel: max. ~15–20 Anbieter-URLs / bis zu ~25 Änderungen pro Lauf):**
+   * Starte mit den bereits bekannten Veranstalter-URLs im aktiven Cluster (aus bestehenden `kurs`-Zeilen und `party`-Zeilen desselben Clusters in D1).
+   * Ergänze gezielt fehlende Tanzschulen, Vereine und freie WCS-Crews in den Schwerpunktstädten des Clusters (per Web-Suche, z. B. `"West Coast Swing" Kurse <Stadt>`).
+   * Vor jeder Neuanlage oder Änderung die offizielle Website **direkt live prüfen** (nicht nur aus Such-Snippets).
+   * **Widgets / PDFs / Instagram-only:** Wenn ein Kursplan hinter einem Buchungs-Widget (Eversports, Fitogram, DanceCloud) oder rein auf Social Media liegt und nicht zuverlässig auslesbar ist, keine Fakten raten – als kurzes `run_feedback` (`source_discovery` oder `tool_hint`) vermerken.
+2. **Pflichtfelder bei jeder Kurs-Zeile (vollständig nach `prompts/sheet_rules.md`):**
+   * `kategorie = "kurs"`, `country_code = "DE"`, `wsdc = false`, `pro = false`, `source_lang = "de"`.
+   * `id` nach Schema `de-kurs-<stadt>-<anbieter>-<kurzname>` (ohne Umlaute, kleingeschrieben).
+   * `region_label` = reiner Ortsname **ohne** `· ~… km` (keine statischen Hannover-Entfernungen!).
+   * `beschreibung`: ≥ 180 Zeichen (Richtwert 180–350 Zeichen, Lead-First, inklusive Level-Fokus, Ablauf/Partnerwechsel und verifiziertem ÖPNV-/Standort-Hinweis, wenn belegt – niemals raten!).
+   * **Alle strukturierten Kursfelder (§2b):**
+     * `course_weekday` (`mon`..`sun`, kommagetrennt bei Mehrfachangaben)
+     * `course_start_time` / `course_end_time` (`HH:MM`)
+     * `course_level` (`beginner`, `improver`, `intermediate`, `advanced`, `all_levels`, `practice`, kommagetrennt bei Kombi-Kursen)
+     * `course_format` (`laufend`, `kursreihe`, `schnupperkurs`, `probestunde`)
+     * `course_entry` (`jederzeit`, `fester_start`, `probestunde`, `auf_anfrage`)
+     * `course_partner` (`rotation`, `egal`, `fester_partner`, `unbekannt`)
+     * `course_language` (`de`, ggf. `de,en`)
+     * `last_verified_at` = heutiges Datum (`YYYY-MM-DD`)
+     * `verify_status` = `"ok"`
+   * **`lat` / `lng`:** über Nominatim (max. 1 Request/s) aus dem verifizierten `ort` ergänzen, damit Umkreissuche und Karte sofort funktionieren.
+   * **Bestandsschutz:** `status = manuell` niemals auf `noinfo` setzen. Eindeutig bestätigte bestehende Kurse mit `last_verified_at` + `verify_status = "ok"` auffrischen.
+
+## Abschluss
+* Alle Änderungen über die D1-Admin-API (`POST`/`PUT https://sugarpush.dance/api/admin/events` mit `Authorization: Bearer $ADMIN_API_TOKEN` und Header `X-Run-Id: <runId>`).
+* Bei ≥ 1 Änderung: `gh workflow run sync-events.yml --repo donkuleone/wcshannover` anstoßen (exportiert D1 → `courses.json` + `courses-translations-en.json` und übersetzt neue Kurse automatisch `DE → EN`).
+* Lauf-Start und -Abschluss nach `prompts/sheet_rules.md` (§1, §5) mit **`source = courses_de`** ausführen (im Summary das bearbeitete Cluster `DE-Nord-Ost` / `DE-West` / `DE-Süd` nennen!).
+* **Run-Feedback (`prompts/sheet_rules.md` §5):** Bis zu 3 wiederverwendbare Hinweise (z. B. Widget-Anbieter, gute Sammelkalender, tote URLs) per `POST https://sugarpush.dance/api/admin/feedback` mit Header `X-Run-Id`.

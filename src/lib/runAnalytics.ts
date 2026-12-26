@@ -35,6 +35,7 @@ export const EXPECTED_RUN_INTERVAL_HOURS: Record<string, number> = {
   wsdc_pro: 24 * 8,
   wsdc_global: 24 * 32,
   qa_enrichment: 24 * 8,
+  courses_de: 24 * 9,
   pro_profiles: 24 * 9,
   seeding_weekly: 24 * 9,
   feedback_triage: 24 * 9,

@@ -70,6 +70,17 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
     2. Übergangsfenster (z. B. 3–6 Monate) mit *„Beendet“*-Banner, `noindex, follow`, ohne Sitemap und ohne/mit deaktivierten externen Anmelde-/Website-Links (um Link-Rot abzufedern).
     3. Bei jährlichen Serien/WSDC-Festivals auf die Folgeausgabe verlinken bzw. umleiten.
 
+* **Event-Titel in der englischen Version: Originaltitel beibehalten vs. übersetzen *(aufgenommen am 26.12.2026, offen / Tendenz: Originaltitel behalten)*:**
+  * **Ausgangslage / Frage:** In der EN-Version (`sugarpush.dance` & `wcs-hannover.de/en/`) werden Event-Titel weiterhin in der Originalsprache angezeigt. `event_translations` (`db/migrations/001_event_translations.sql`, `scripts/translate-d1.mjs`) übersetzt bewusst nur `beschreibung`, `highlight`, `mitgliedschaft` und `preis` — nicht `titel`. Soll das langfristig so bleiben oder sollten Titel übersetzt werden?
+  * **Einschätzung (Rolf + Antigravity, 26.12.2026):** **Originaltitel beibehalten ist der richtige Standard.**
+    * **Eigenname & Wiedererkennungswert:** Ein Event-Titel fungiert fast immer als Marken-/Eigenname (z. B. bei WSDC-Events, Festivals, Social-Reihen). Automatische Übersetzungen verfremden den Namen und erschweren den Abgleich mit Flyern, Social-Media-Posts, Ticket-Shops und dem eigenen Event-Namen aus Sicht der Veranstalter.
+    * **Suche, Sharing & Konsistenz:** Nutzer:innen suchen und teilen Events unter dem Originalnamen; auch für SEO, Kalender-Abos und Duplikaterkennung über beide Brands hinweg ist ein stabiler Titel sauberer.
+    * **Grauzone beschreibende Titel:** Bei rein generischen/beschreibenden Titeln (z. B. *„Offener Übungsabend“* oder *„Anfängerkurs“*) kann ein englischer Kontext hilfreich sein — dafür reichen in der Regel die bereits lokalisierten Kategorien/Badges sowie die übersetzte `beschreibung`/`highlight`.
+  * **Optionen für eine spätere Überprüfung:**
+    1. **Empfehlung (Standard beibehalten):** `titel` grundsätzlich unübersetzt lassen; Bedeutung über Kategorien, Badges, `beschreibung` und `highlight` vermitteln.
+    2. **Optionales Feintuning (nur bei konkretem Bedarf):** Originaltitel unverändert lassen und höchstens einen optionalen, dezenten EN-Untertitel/Hinweis ergänzen — ausschließlich für rein beschreibende Titel ohne Markencharakter.
+  * **Doku-Bezug:** Synchron festgehalten in [`docs/mehrsprachigkeit.md`](./mehrsprachigkeit.md) §8.
+
 ## Onboarding, Video & Reichweite
 
 * **Teaser-Video („Kurz-Tour“) nativ per HTML5 auf `wcs-hannover.de` einbinden — *Umgesetzt (19.12.2026)*:**

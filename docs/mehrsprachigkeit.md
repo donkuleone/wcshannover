@@ -109,3 +109,15 @@ Mit der vollständigen Umstellung auf Cloudflare D1 als Single Source of Truth (
 • Frontend-Auslieferung: scripts/export-d1.mjs exportiert EN-Übersetzungen nach public/data/translations-en.json. Deutsche Seiten laden die Datei nicht; EN-Seiten (sugarpush.dance & wcs-hannover.de/en/) wenden die Übersetzungen automatisch an und blenden den Hinweis "Description currently in German" aus, sobald eine EN-Beschreibung vorliegt.  
 • Admin-UI (/admin/): DE/EN-Tabs im Event-Editor für Preis, Beschreibung, Highlight und Mitgliedschaft inkl. "Automatisch übersetzen"-Knopf (POST /api/admin/translate erkennt automatisch, welche Sprache/Felder fehlen: DE→EN oder EN→DE) und direktem Speichern nach D1 (GET/PUT/DELETE /api/admin/translations).  
 • Offener nächster Schritt (Backfill): Einmalig db/migrations/001\_event\_translations.sql gegen die Live-D1-Datenbank ausführen und anschließend node scripts/translate-d1.mjs \--batch-size 10 für alle aktiven Events starten.  
+
+## 8\. Offene Überlegung 26.12.2026: Event-Titel in der EN-Version
+
+**Frage:** In der englischen Ansicht bleiben Event-Titel (`titel`) aktuell in der Originalsprache, weil `event_translations` (`db/migrations/001_event_translations.sql`, `scripts/translate-d1.mjs`) bewusst nur `beschreibung`, `highlight`, `mitgliedschaft` und `preis` übersetzt. Sollten Event-Titel künftig ebenfalls übersetzt werden?
+
+**Einschätzung / Tendenz: Originaltitel beibehalten.**
+* Event-Titel sind in aller Regel **Eigennamen bzw. Marken** — eine Übersetzung würde die Events verfremden und den Wiedererkennungswert für Veranstalter:innen und Tänzer:innen (Flyer, Social Media, Ticket-Shops, Kalender-Abos, Suche) senken.
+* Für die Orientierung auf Englisch reichen im Normalfall die bereits übersetzten Felder (`beschreibung`, `highlight`) sowie lokalisierte Kategorien/Badges.
+* **Eventuelle spätere Option (nur bei echtem Bedarf):** Statt `titel` zu übersetzen, könnte ausschließlich bei rein beschreibenden Titeln ohne Markencharakter (z. B. generische Übungsabende/Kurse) ein optionaler, dezenter EN-Untertitel ergänzt werden.
+
+Vermerkt auch im Backlog (`docs/backlog.md` → *Content & Datenqualität*).
+

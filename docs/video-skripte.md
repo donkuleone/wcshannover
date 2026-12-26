@@ -39,7 +39,7 @@ Lebendes Dokument für **alle Video-Skripte, Besprechungen, Motivationen, Sprech
 
 | # | Thema / Feature | Brand | Sprache / UT | Status | Assets |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | Plattform-Teaser („Kurz-Tour“) | `wcs-hannover.de` | DE (Gemini TTS + Musik) + EN-UT | **v2 live (R2, `-56 %` Größe, 21.12.2026)** | `videos/r2-upload/wcs-hannover-teaser-v2.{mp4,webp,en.vtt}` (`5,11 MB` statt `11,64 MB`) |
+| 1 | Plattform-Teaser („Kurz-Tour“) | `wcs-hannover.de` | DE (**v3:** `voice_r18fhqhrm44a`, `models/gemini-3.8-flash-tts` + Musik) + DE/EN-UT | **v2 live auf R2 (`5,11 MB`); v3 mit eigener Stimme im Drive (26.12.2026, bereit für R2-Swap)** | Drive `Google Voice Model`: **v3** MP4 `168XEKVa0mubzXp9PqRX7dVPQmMTRpLVO` (`112,90 s / 9,71 MB`), DE-VTT `1ZWNxPLh7zgu8Xfe3hCB7zOLle6hc6UVP`, EN-VTT `1dZOpCUvHGQdx85zxBtw80g9WaCegY0AX`, Poster `1qEF2KXLxCq68aNtF8vBca8pz0QNgXPYD` · Live: `wcs-hannover-teaser-v2.{mp4,webp,en.vtt}` |
 | 2 | Flyer-Upload & Mehrsprachigkeit | `wcs-hannover.de` | DE | Erstellt | `videos/wcs-hannover-flyer-und-mehrsprachigkeit.mp4` |
 | 3 | **WhatsApp-Text teilen & Favoriten-Bonus** | `wcs-hannover.de` | DE (Gemini TTS + Musik) + EN-UT | **Final v4 erstellt & visuell geprüft (21.12.2026)** | `videos/wcs-hannover-whatsapp-und-favoriten.{mp4,webp,en.vtt}` + `-thumbnail.png` |
 | 4 | **Smart-Upload Reel / Short (30–45 s)** | `sugarpush.dance` | DE (später EN) | **Skript-Entwurf (22.12.2026, Gate: Phase 1)** | Siehe [`docs/sugarpush-kommunikation.md`](./sugarpush-kommunikation.md) §3b |
@@ -50,6 +50,33 @@ Lebendes Dokument für **alle Video-Skripte, Besprechungen, Motivationen, Sprech
 | 9 | **Dynamischer Kalender-Feed (Beispiel: Zürich ≤ 100 km)** | `sugarpush.dance` | DE + EN (`voice_r18fhqhrm44a`, `models/gemini-3.8-flash-tts`) + `.de.vtt`/`.en.vtt` | **v1 DE & EN erstellt, visuell geprüft & im Drive abgelegt (26.12.2026)** | Drive `Google Voice Model`: DE MP4 `16c2BWK2-5sm9Tyq_tppJGDjW_K-p6C98` (`86,06 s / 6,63 MB`), VTT `1i-RPi7vDsdf5hBI8FkCjC2E3rNWvHJlI`, Poster `1h-bbWB0jIwTwN5SXZncw7DGSd14-at29` · EN MP4 `1xnGjiMpsb_sAurrNTugkIhkl3yLo0I2_` (`83,31 s / 6,28 MB`), VTT `1SIDlXUitbeRS3Jf6v9q57k_-2qylpg7z`, Poster `1FiigWYpVcWzV6_MMUuXN81QvZEoe-UZw` |
 | 10 | **Partnerschafts-Pitch für Marc Heldt (DE, inkl. Top 5 Ideen & Businessplan)** | `sugarpush.dance` | DE (`voice_r18fhqhrm44a`, `models/gemini-3.8-flash-tts`, energetisch) + `.de.vtt` | **v2 DE erstellt, visuell geprüft & im Drive abgelegt (26.12.2026)** | Drive `Google Voice Model`: **v2** MP4 `17lvzSPPUp0_8GB6OKt0qSQq5pyz4VKOt` (`259,61 s / 19,51 MB`), VTT `1sl7YfCJTdZvcbUjAdZ3HKqlWxfC4NQk9`, Poster `1XmQyIjd6XqV0rRWT8Lvt8bz2Njn19I0x` *(v1 archiviert: `1LM0taz73Q5H1RI920t0McU1p1AtZTV__`)* |
 | 11 | **The Making of Sugar Push – Ein Videotagebuch (DE 6:31 / EN 6:25 Min.)** | `wcs-hannover.de` → `sugarpush.dance` | DE + EN (`voice_r18fhqhrm44a`, `models/gemini-3.8-flash-tts`, persönlich/reflektiert) + `.de.vtt`/`.en.vtt` | **v1 DE & EN erstellt, visuell geprüft & im Drive abgelegt (26.12.2026)** | Drive `Google Voice Model`: **DE** MP4 `1gDD1MrN5kkJsTdwAcvwEhvipcC3jx-ND` (`391,20 s / 29,10 MB`), DE-VTT `1V18T-u09a3Y8TagxnAEX25Q95r0g7jGH`, EN-VTT `1_3JwV23qMYLKYbF1eKQPDnFBnrlxQHi5`, Poster `1oRbu0RqZkMTISEMcL2JkimlcXRKN1whX` · **EN** MP4 `13N0GmhdneLFJz2wMgf5ymA0DtIvQvRNd` (`384,93 s / 27,05 MB`), EN-VTT `1sokkO7GQa0I3K3wyb7BHz3WJf1Q92_x9`, DE-VTT `1Ym7DN0QKkZ4PVPrf-UfmB8xOPBD4MEt9`, Poster `1yAdk9bbns3ckpW2ft73lqqKRuZ240h1P` |
+
+---
+
+## Skript #1: Plattform-Teaser „Kurz-Tour“ (`wcs-hannover.de`, v3 mit eigener Stimme)
+
+* **Status:** **v3 DE erstellt, technisch/visuell/auditiv geprüft & im Google Drive abgelegt (26.12.2026)** — identisches Videomaterial & wortgleicher Sprechtext wie `wcs-hannover-teaser-v2.mp4`, neu vertont mit **eigener Stimme `voice_r18fhqhrm44a`** (`models/gemini-3.8-flash-tts`), warmem Stereo-Ambient-Piano/Pad-Bett (`Fmaj9 → Cmaj9 → Am9 → G6sus4`), **DE- & EN-Untertiteln** (`.de.vtt` + `.en.vtt`, je 15 Cues). Live auf `wcs-hannover.de` bleibt bis zum R2-Upload zunächst `wcs-hannover-teaser-v2.mp4`.
+* **Encoding (Web-/iOS-Standard, behebt die `High@L5.0`-Altlast aus `v2`):** `1280×720`, 30 fps, `H.264 High @ Level 3.1` (`level=31`), `yuv420p`, `-crf 27`, Keyframes exakt alle 2 s (`-g 60 -keyint_min 60 -sc_threshold 0`), `-movflags +faststart` (`moov` bei Byte 36), `AAC Stereo 48 kHz (128 kbit/s)`, **`112,90 s` / `3.387 Frames` / `9,71 MB` (`10.178.921 Bytes`)**.
+* **Drive-Ablage (`Google Voice Model`, Ordner-ID `1p0Ni4HbPQH2_svvf5xIa6t6LMGAyTZDm`):**
+  * MP4: `wcs-hannover-teaser-v3.mp4` (`168XEKVa0mubzXp9PqRX7dVPQmMTRpLVO`, `9,71 MB`)
+  * DE-Untertitel: `wcs-hannover-teaser-v3.de.vtt` (`1ZWNxPLh7zgu8Xfe3hCB7zOLle6hc6UVP`, 15 Cues)
+  * EN-Untertitel: `wcs-hannover-teaser-v3.en.vtt` (`1dZOpCUvHGQdx85zxBtw80g9WaCegY0AX`, 15 Cues)
+  * Poster (WebP): `wcs-hannover-teaser-v3.webp` (`1qEF2KXLxCq68aNtF8vBca8pz0QNgXPYD`)
+* **Generator-Skripte (versioniert im Repo):** `scripts/video/hannover-teaser-v3/` (`make_music.py`, `generate_tts.py`, `build_final.py`).
+* **QA-Ergebnis (26.12.2026):** `ffprobe` (`High@L3.1`, `-g 60`, `+faststart`, 48 kHz Stereo), Frame-Stichproben (`0,5 s`, `45 s`, `111 s`) und Gemini-3.8-Flash-Audio-Check bestanden — alle 8 Kapitel schließen bündig ab (7× `1,00×`, `03_wsdc_pro` minimal `1,07×`), klare Aussprache von `wcs-hannover.de`, `WSDC`, `BPM-Zähler` & `West Coast Swing`, ausgewogenes Ducking.
+
+### Exakter Sprechertext (8 Kapitel, identisch zu `v2`)
+
+| # | Slot (`v3` platziert) | Sprechertext (DE) |
+| :--- | :--- | :--- |
+| **01** | `1,22–12,39 s` (`1,00×`) | „Du tanzt West Coast Swing – oder willst die Szene in Hannover und Europa auf einen Blick sehen? Schau auf wcs-hannover.de: dein zentraler Treffpunkt für deinen Tanzkalender.“ |
+| **02** | `13,57–26,49 s` (`1,00×`) | „Finde alles aus deiner lokalen Szene an einem Ort: wöchentliche Kurse, offene Socials, Workshops und Partys. Filtere in Sekunden nach Kategorie und Entfernung – oder entdecke alles direkt auf der interaktiven Karte.“ |
+| **03** | `27,36–40,83 s` (`1,069×`) | „Lust weiterzureisen? Schalte deutschlandweite Pro-Events und offizielle WSDC-Festivals in ganz Europa – oder sogar weltweit – dazu. Inklusive Pro-Lineup, Ticketstatus und direktem Anmeldelink.“ |
+| **04** | `41,37–55,13 s` (`1,00×`) | „Für deine Jahresplanung hilft die Timeline mit automatischer Konflikterkennung. Ein Klick auf „Nur Konflikte“ zeigt konkurrierende Festivals, Workshops und Partys – praktisch für Tänzerinnen, Tänzer und Veranstalter.“ |
+| **05** | `56,20–71,52 s` (`1,00×`) | „Du organisierst selbst ein Event oder hast einen neuen Termin entdeckt? Öffne „Veranstaltung melden“ und teil den Formularlink direkt in deiner Tanzgruppe – oder zieh einfach deinen Flyer rein. Alle Infos werden automatisch ausgelesen und in der Live-Vorschau angezeigt.“ |
+| **06** | `73,95–86,08 s` (`1,00×`) | „Auch für internationale Gäste ideal: Oben rechts jederzeit zwischen Deutsch und Englisch wechseln. Nicht nur die Oberfläche schaltet um – auch lokale Eventbeschreibungen und Highlights in Hannover sind komplett übersetzt.“ |
+| **07** | `88,19–99,99 s` (`1,00×`) | „Dazu praktische Alltags-Extras: Gefilterte Kalender direkt aufs Handy abonnieren, lokale Vereine und Tanzschulen vergleichen – oder deine Lieblingssongs live mit dem integrierten BPM-Zähler messen.“ |
+| **08** | `100,88–111,12 s` (`1,00×`) | „Kostenlos, werbefrei und von der Community für die Community. Jetzt ausprobieren auf wcs-hannover.de. Wir sehen uns auf der Tanzfläche!“ |
 
 ---
 

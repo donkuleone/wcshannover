@@ -106,6 +106,16 @@ export function normalizeExportEvent(event: D1ApiEvent): Record<string, unknown>
     ['anmeldungModus', text(event.anmeldungModus)],
     ['locationDetails', text(event.locationDetails)],
     ['highlight', text(event.highlight)],
+    ['courseWeekday', text(event.courseWeekday)],
+    ['courseStartTime', text(event.courseStartTime)],
+    ['courseEndTime', text(event.courseEndTime)],
+    ['courseLevel', text(event.courseLevel)],
+    ['courseFormat', text(event.courseFormat)],
+    ['courseEntry', text(event.courseEntry)],
+    ['coursePartner', text(event.coursePartner)],
+    ['courseLanguage', text(event.courseLanguage)],
+    ['lastVerifiedAt', text(event.lastVerifiedAt)],
+    ['verifyStatus', text(event.verifyStatus)],
   ];
   for (const [key, value] of optionalStrings) {
     if (value) out[key] = value;

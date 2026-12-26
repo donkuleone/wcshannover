@@ -45,9 +45,16 @@ import { cleanTranslationFields } from '../src/lib/translations.ts';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
 const DEFAULT_OUTPUT_PATH = path.join(ROOT_DIR, 'public', 'data', 'events.json');
+const DEFAULT_COURSES_PATH = path.join(ROOT_DIR, 'public', 'data', 'courses.json');
 const DEFAULT_HISTORY_PATH = path.join(ROOT_DIR, 'public', 'data', 'stats-history.json');
 const DEFAULT_PRO_PROFILES_PATH = path.join(ROOT_DIR, 'public', 'data', 'pro-profiles.json');
 const DEFAULT_TRANSLATIONS_EN_PATH = path.join(ROOT_DIR, 'public', 'data', 'translations-en.json');
+const DEFAULT_COURSES_TRANSLATIONS_EN_PATH = path.join(
+  ROOT_DIR,
+  'public',
+  'data',
+  'courses-translations-en.json',
+);
 
 function resolveSyncSource() {
   const eventName = String(process.env.GITHUB_EVENT_NAME || '').trim();
@@ -233,7 +240,20 @@ async function main() {
   ).map((ev) => normalizeExportEvent(ev));
 
   const previousPayload = await readJsonIfExists(args.outputPath, null);
-  const previousEvents = Array.isArray(previousPayload?.events) ? previousPayload.events : [];
+  const previousCoursesPayload = await readJsonIfExists(DEFAULT_COURSES_PATH, null);
+  const previousNonCourseEvents = Array.isArray(previousPayload?.events)
+    ? previousPayload.events
+    : [];
+  const previousCourses = Array.isArray(previousCoursesPayload?.events)
+    ? previousCoursesPayload.events
+    : [];
+  const previousEvents = sortExportEvents(
+    [...previousNonCourseEvents, ...previousCourses],
+    todayIso,
+  );
+
+  const nonCourseEvents = visibleEvents.filter((ev) => ev.kategorie !== 'kurs');
+  const courseEvents = visibleEvents.filter((ev) => ev.kategorie === 'kurs');
 
   const regionalCount = visibleEvents.filter((ev) => !ev.wsdc).length;
   const wsdcCount = visibleEvents.filter((ev) => ev.wsdc).length;
@@ -242,8 +262,10 @@ async function main() {
   const diff = diffEvents(previousEvents, visibleEvents, todayIso);
   const eventsSerializedChanged =
     !previousPayload ||
+    !previousCoursesPayload ||
     previousPayload.schemaVersion !== 2 ||
-    JSON.stringify(previousEvents) !== JSON.stringify(visibleEvents);
+    JSON.stringify(previousNonCourseEvents) !== JSON.stringify(nonCourseEvents) ||
+    JSON.stringify(previousCourses) !== JSON.stringify(courseEvents);
 
   const meta = {
     timestampIso,
@@ -313,15 +335,28 @@ async function main() {
       schemaVersion: 2,
       generatedAt: timestampIso,
       todayIso,
-      count: visibleEvents.length,
-      regionalCount,
-      wsdcCount,
-      proCount,
-      events: visibleEvents,
+      count: nonCourseEvents.length,
+      regionalCount: nonCourseEvents.filter((ev) => !ev.wsdc).length,
+      wsdcCount: nonCourseEvents.filter((ev) => ev.wsdc).length,
+      proCount: nonCourseEvents.filter((ev) => !ev.wsdc && ev.pro).length,
+      events: nonCourseEvents,
+    };
+    const coursesPayload = {
+      schemaVersion: 2,
+      generatedAt: timestampIso,
+      todayIso,
+      count: courseEvents.length,
+      regionalCount: courseEvents.filter((ev) => !ev.wsdc).length,
+      wsdcCount: 0,
+      proCount: 0,
+      events: courseEvents,
     };
     await fs.mkdir(path.dirname(args.outputPath), { recursive: true });
     await fs.writeFile(args.outputPath, JSON.stringify(payload, null, 2) + '\n', 'utf8');
-    console.log(`→ Geschrieben: ${path.relative(ROOT_DIR, args.outputPath)}`);
+    await fs.writeFile(DEFAULT_COURSES_PATH, JSON.stringify(coursesPayload, null, 2) + '\n', 'utf8');
+    console.log(
+      `→ Geschrieben: ${path.relative(ROOT_DIR, args.outputPath)} (${nonCourseEvents.length}) & ${path.relative(ROOT_DIR, DEFAULT_COURSES_PATH)} (${courseEvents.length})`,
+    );
 
     const sitemapPath = path.join(ROOT_DIR, 'public', 'sitemap.xml');
     try {
@@ -349,16 +384,17 @@ async function main() {
       console.warn('⚠ Statistik-Historie konnte nicht aktualisiert werden:', err instanceof Error ? err.message : err);
     }
   } else {
-    console.log('ℹ Keine inhaltlichen Änderungen gegenüber dem bestehenden events.json.');
+    console.log('ℹ Keine inhaltlichen Änderungen gegenüber dem bestehenden events.json / courses.json.');
   }
 
-  // Optionaler Export der EN-Übersetzungen aus event_translations (Option A)
+  // Optionaler Export der EN-Übersetzungen aus event_translations (Option A, getrennt für Events & Kurse)
   if (!args.input) {
     const accountId = String(process.env.CLOUDFLARE_ACCOUNT_ID || '').trim();
     const apiToken = String(process.env.CLOUDFLARE_API_TOKEN || '').trim();
     const databaseId = String(process.env.CLOUDFLARE_D1_DATABASE_ID || '').trim();
     try {
-      const visibleIds = new Set(visibleEvents.map((ev) => String(ev.id)));
+      const nonCourseIds = new Set(nonCourseEvents.map((ev) => String(ev.id)));
+      const courseIds = new Set(courseEvents.map((ev) => String(ev.id)));
       const trRes = await executeD1Query({
         accountId,
         databaseId,
@@ -370,19 +406,22 @@ async function main() {
       });
       const trRows = trRes?.[0]?.results || [];
       const translations = {};
+      const courseTranslations = {};
       for (const row of trRows) {
         const eventId = String(row.event_id || '').trim();
-        if (!eventId || !visibleIds.has(eventId)) continue;
+        if (!eventId) continue;
         const cleaned = cleanTranslationFields(row);
-        if (Object.keys(cleaned).length > 0) {
+        if (Object.keys(cleaned).length === 0) continue;
+        if (courseIds.has(eventId)) {
+          courseTranslations[eventId] = cleaned;
+        } else if (nonCourseIds.has(eventId)) {
           translations[eventId] = cleaned;
         }
       }
+
       const prevTr = await readJsonIfExists(DEFAULT_TRANSLATIONS_EN_PATH, null);
       const prevMap = prevTr && typeof prevTr.translations === 'object' ? prevTr.translations : {};
-      const trChanged =
-        !prevTr || JSON.stringify(prevMap) !== JSON.stringify(translations);
-      if (trChanged) {
+      if (!prevTr || JSON.stringify(prevMap) !== JSON.stringify(translations)) {
         const trPayload = {
           schemaVersion: 1,
           lang: 'en',
@@ -402,6 +441,33 @@ async function main() {
       } else {
         console.log(
           `ℹ Keine Änderungen bei EN-Übersetzungen (${Object.keys(translations).length} Einträge).`,
+        );
+      }
+
+      const prevCourseTr = await readJsonIfExists(DEFAULT_COURSES_TRANSLATIONS_EN_PATH, null);
+      const prevCourseMap =
+        prevCourseTr && typeof prevCourseTr.translations === 'object'
+          ? prevCourseTr.translations
+          : {};
+      if (!prevCourseTr || JSON.stringify(prevCourseMap) !== JSON.stringify(courseTranslations)) {
+        const courseTrPayload = {
+          schemaVersion: 1,
+          lang: 'en',
+          generatedAt: timestampIso,
+          count: Object.keys(courseTranslations).length,
+          translations: courseTranslations,
+        };
+        await fs.writeFile(
+          DEFAULT_COURSES_TRANSLATIONS_EN_PATH,
+          JSON.stringify(courseTrPayload, null, 2) + '\n',
+          'utf8',
+        );
+        console.log(
+          `→ Kurs-EN-Übersetzungen aktualisiert: ${path.relative(ROOT_DIR, DEFAULT_COURSES_TRANSLATIONS_EN_PATH)} (${courseTrPayload.count} Einträge)`,
+        );
+      } else {
+        console.log(
+          `ℹ Keine Änderungen bei Kurs-EN-Übersetzungen (${Object.keys(courseTranslations).length} Einträge).`,
         );
       }
     } catch (err) {

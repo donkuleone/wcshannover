@@ -269,12 +269,47 @@ export async function loadTranslationsForLocale(
   return enTranslationsPromise;
 }
 
+let enCourseTranslationsPromise: Promise<Record<string, EventTranslationFields>> | null = null;
+let enCourseTranslationsCache: Record<string, EventTranslationFields> | null = null;
+
 /**
- * Test-Hilfe zum Zurücksetzen des In-Memory-Caches.
+ * Lädt /data/courses-translations-en.json ausschließlich im EN-Modus und cached die Antwort im Speicher.
+ * Auf deutschen Seiten wird kein zusätzlicher Request ausgelöst.
+ */
+export async function loadCourseTranslationsForLocale(
+  locale: 'de' | 'en',
+  fetchImpl: typeof fetch = fetch,
+): Promise<Record<string, EventTranslationFields>> {
+  if (locale !== 'en') return {};
+  if (enCourseTranslationsCache) return enCourseTranslationsCache;
+  if (!enCourseTranslationsPromise) {
+    enCourseTranslationsPromise = fetchImpl('/data/courses-translations-en.json')
+      .then(async (res) => {
+        if (!res.ok) return {};
+        const data = (await res.json()) as Partial<TranslationsPayload>;
+        const map =
+          data && data.translations && typeof data.translations === 'object'
+            ? data.translations
+            : {};
+        enCourseTranslationsCache = map;
+        return map;
+      })
+      .catch(() => {
+        enCourseTranslationsPromise = null;
+        return {};
+      });
+  }
+  return enCourseTranslationsPromise;
+}
+
+/**
+ * Test-Hilfe zum Zurücksetzen der In-Memory-Caches.
  */
 export function __resetTranslationsCacheForTests(): void {
   enTranslationsPromise = null;
   enTranslationsCache = null;
+  enCourseTranslationsPromise = null;
+  enCourseTranslationsCache = null;
 }
 
 /**

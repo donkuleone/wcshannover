@@ -88,7 +88,17 @@ async function loadStatsSection() {
   try {
     const raw = await fs.readFile(DEFAULT_EVENTS_PATH, 'utf8');
     const payload = JSON.parse(raw);
-    const events = Array.isArray(payload?.events) ? payload.events : [];
+    const baseEvents = Array.isArray(payload?.events) ? payload.events : [];
+    let courseEvents = [];
+    try {
+      const coursesPath = path.join(path.dirname(DEFAULT_EVENTS_PATH), 'courses.json');
+      const coursesPayload = JSON.parse(await fs.readFile(coursesPath, 'utf8'));
+      courseEvents = Array.isArray(coursesPayload?.events) ? coursesPayload.events : [];
+    } catch {
+      courseEvents = [];
+    }
+    const seenIds = new Set(baseEvents.map((ev) => ev?.id));
+    const events = [...baseEvents, ...courseEvents.filter((ev) => !seenIds.has(ev?.id))];
     const stats = computeDatasetStats(events, {
       generatedAt: payload?.generatedAt || '',
       todayIso: payload?.todayIso || new Date().toISOString().slice(0, 10),

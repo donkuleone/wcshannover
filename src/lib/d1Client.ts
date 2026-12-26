@@ -122,10 +122,83 @@ async function applyLocaleTranslations(
 }
 
 /**
- * Pilot-Loader: Lädt standardmäßig weiterhin die schnelle, statische /data/events.json.
- * Mit `?source=d1` liest das Frontend live aus Cloudflare D1 (mit automatischem Fallback
- * auf /data/events.json, falls die API nicht erreichbar ist).
- * Im EN-Modus werden zusätzlich /data/translations-en.json geladen und angewendet.
+ * Zentraler Loader für Kursdaten (`/data/courses.json`).
+ * Hinter dieser Funktion lässt sich in Schritt 3 das Länder-Sharding
+ * (`courses/<CC>.json` + `courses-summary.json`) kapseln, ohne Aufrufer zu ändern.
+ */
+export async function loadCoursesPayload(
+  fetchImpl: typeof fetch = fetch,
+): Promise<EventsPayload | null> {
+  try {
+    const res = await fetchImpl('/data/courses.json');
+    if (!res.ok) return null;
+    const payload = (await res.json()) as EventsPayload;
+    if (!payload || !Array.isArray(payload.events)) return null;
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Führt `events.json` und `courses.json` dedupliziert nach `id` zusammen.
+ */
+export function mergeEventsAndCoursesPayloads(
+  eventsPayload: EventsPayload,
+  coursesPayload: EventsPayload | null,
+): EventsPayload {
+  if (!coursesPayload || !Array.isArray(coursesPayload.events) || coursesPayload.events.length === 0) {
+    return eventsPayload;
+  }
+  const seenIds = new Set(eventsPayload.events.map((ev) => ev.id));
+  const extraCourses = coursesPayload.events.filter((ev) => !seenIds.has(ev.id));
+  if (extraCourses.length === 0) return eventsPayload;
+  const mergedEvents = [...eventsPayload.events, ...extraCourses];
+  return {
+    ...eventsPayload,
+    count: mergedEvents.length,
+    regionalCount: mergedEvents.filter((ev) => !ev.wsdc).length,
+    wsdcCount: mergedEvents.filter((ev) => ev.wsdc).length,
+    proCount: mergedEvents.filter((ev) => !ev.wsdc && ev.pro).length,
+    events: mergedEvents,
+  };
+}
+
+async function applyCourseLocaleTranslations(
+  payload: EventsPayload | null,
+  fetchImpl: typeof fetch,
+): Promise<EventsPayload | null> {
+  if (!payload) return null;
+  if (getCurrentLocale() !== 'en') return payload;
+  const { loadCourseTranslationsForLocale } = await import('./translations.ts');
+  const translations = await loadCourseTranslationsForLocale('en', fetchImpl);
+  if (!translations || Object.keys(translations).length === 0) return payload;
+  return {
+    ...payload,
+    events: payload.events.map((ev) => applyEventTranslation(ev, translations[ev.id]).event),
+  };
+}
+
+async function loadStaticEventsAndCourses(fetchImpl: typeof fetch): Promise<EventsPayload> {
+  const [eventsRes, rawCourses] = await Promise.all([
+    fetchImpl('/data/events.json'),
+    loadCoursesPayload(fetchImpl),
+  ]);
+  if (!eventsRes.ok) throw new Error(`HTTP ${eventsRes.status}`);
+  const rawEvents = (await eventsRes.json()) as EventsPayload;
+  const [eventsPayload, coursesPayload] = await Promise.all([
+    applyLocaleTranslations(rawEvents, fetchImpl),
+    applyCourseLocaleTranslations(rawCourses, fetchImpl),
+  ]);
+  return mergeEventsAndCoursesPayloads(eventsPayload, coursesPayload);
+}
+
+/**
+ * Pilot-Loader: Lädt standardmäßig weiterhin die schnellen statischen Dateien
+ * `/data/events.json` und `/data/courses.json` parallel (Option A).
+ * Mit `?source=d1` liest das Frontend live aus Cloudflare D1 (enthält bereits alle
+ * Kategorien inkl. Kurse; Fallback auf statische JSONs falls API nicht erreichbar).
+ * Im EN-Modus werden zusätzlich `translations-en.json` & `courses-translations-en.json` geladen.
  */
 export async function loadEventsPayloadWithFallback(
   search: string,
@@ -137,15 +210,11 @@ export async function loadEventsPayloadWithFallback(
       const payload = await fetchEventsPayloadFromD1(apiBaseUrl, fetchImpl);
       return { payload: await applyLocaleTranslations(payload, fetchImpl), source: 'cloudflare-d1' };
     } catch {
-      const res = await fetchImpl('/data/events.json');
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const payload = (await res.json()) as EventsPayload;
-      return { payload: await applyLocaleTranslations(payload, fetchImpl), source: 'fallback-json' };
+      const payload = await loadStaticEventsAndCourses(fetchImpl);
+      return { payload, source: 'fallback-json' };
     }
   }
 
-  const res = await fetchImpl('/data/events.json');
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const payload = (await res.json()) as EventsPayload;
-  return { payload: await applyLocaleTranslations(payload, fetchImpl), source: 'static-json' };
+  const payload = await loadStaticEventsAndCourses(fetchImpl);
+  return { payload, source: 'static-json' };
 }

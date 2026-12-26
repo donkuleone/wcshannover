@@ -36,11 +36,20 @@ export function AdminHome({ fetchJson, overview, attention, submissions, onNavig
     fetchJson<{ counts?: { active?: number } }>('/api/admin/board')
       .then((res) => active && setDataCounts((c) => ({ ...c, board: Number(res.counts?.active ?? 0) })))
       .catch(() => undefined);
-    fetch('/data/events.json')
-      .then((res) => (res.ok ? (res.json() as Promise<{ events?: WcsEvent[]; generatedAt?: string; todayIso?: string }>) : null))
-      .then((data) => {
+    Promise.all([
+      fetch('/data/events.json').then((res) =>
+        res.ok
+          ? (res.json() as Promise<{ events?: WcsEvent[]; generatedAt?: string; todayIso?: string }>)
+          : null,
+      ),
+      fetch('/data/courses.json')
+        .then((res) => (res.ok ? (res.json() as Promise<{ events?: WcsEvent[] }>) : null))
+        .catch(() => null),
+    ])
+      .then(([data, courses]) => {
         if (!active || !data) return;
-        setStats(summarizeStats(computeDatasetStats(data.events ?? [], { generatedAt: data.generatedAt, todayIso: data.todayIso })));
+        const merged = [...(data.events ?? []), ...(courses?.events ?? [])];
+        setStats(summarizeStats(computeDatasetStats(merged, { generatedAt: data.generatedAt, todayIso: data.todayIso })));
       })
       .catch(() => undefined);
     return () => {

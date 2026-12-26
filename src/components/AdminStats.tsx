@@ -84,9 +84,31 @@ export function AdminStats() {
     let active = true;
     setLoading(true);
 
-    const eventsPromise = fetch('/data/events.json').then((res) => {
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.json() as Promise<EventsPayload>;
+    const eventsPromise = Promise.all([
+      fetch('/data/events.json').then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json() as Promise<EventsPayload>;
+      }),
+      fetch('/data/courses.json')
+        .then((res) => (res.ok ? (res.json() as Promise<EventsPayload>) : null))
+        .catch(() => null),
+    ]).then(([eventsData, coursesData]) => {
+      if (!coursesData || !Array.isArray(coursesData.events) || coursesData.events.length === 0) {
+        return eventsData;
+      }
+      const seenIds = new Set(eventsData.events.map((ev) => ev.id));
+      const merged = [
+        ...eventsData.events,
+        ...coursesData.events.filter((ev) => !seenIds.has(ev.id)),
+      ];
+      return {
+        ...eventsData,
+        count: merged.length,
+        regionalCount: merged.filter((ev) => !ev.wsdc).length,
+        wsdcCount: merged.filter((ev) => ev.wsdc).length,
+        proCount: merged.filter((ev) => !ev.wsdc && ev.pro).length,
+        events: merged,
+      };
     });
 
     const historyPromise = fetch('/data/stats-history.json')
@@ -97,9 +119,25 @@ export function AdminStats() {
       .then((res) => (res.ok ? (res.json() as Promise<ProProfilesPayload>) : null))
       .catch(() => null);
 
-    const translationsPromise = fetch('/data/translations-en.json')
-      .then((res) => (res.ok ? (res.json() as Promise<TranslationsPayload>) : null))
-      .catch(() => null);
+    const translationsPromise = Promise.all([
+      fetch('/data/translations-en.json')
+        .then((res) => (res.ok ? (res.json() as Promise<TranslationsPayload>) : null))
+        .catch(() => null),
+      fetch('/data/courses-translations-en.json')
+        .then((res) => (res.ok ? (res.json() as Promise<TranslationsPayload>) : null))
+        .catch(() => null),
+    ]).then(([evTr, courseTr]) => {
+      if (!evTr && !courseTr) return null;
+      const mergedTranslations = {
+        ...(evTr?.translations ?? {}),
+        ...(courseTr?.translations ?? {}),
+      };
+      return {
+        ...(evTr ?? courseTr!),
+        count: Object.keys(mergedTranslations).length,
+        translations: mergedTranslations,
+      };
+    });
 
     Promise.all([eventsPromise, historyPromise, proProfilesPromise, translationsPromise])
       .then(([data, history, proProfiles, translations]) => {

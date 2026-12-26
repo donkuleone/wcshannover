@@ -101,24 +101,24 @@ jobs:
             echo "playlist_changed=true" >> "$GITHUB_OUTPUT"
           fi
 
-          if git diff --quiet public/data/events.json public/data/translations-en.json public/data/pro-profiles.json public/data/stats-history.json public/data/playlist.json public/sitemap.xml data/geocode-cache.json; then
+          if git diff --quiet public/data/events.json public/data/courses.json public/data/translations-en.json public/data/courses-translations-en.json public/data/pro-profiles.json public/data/stats-history.json public/data/playlist.json public/sitemap.xml data/geocode-cache.json; then
             echo "pushed=false" >> "$GITHUB_OUTPUT"
-            echo "Keine Änderungen an Event-Daten, Übersetzungen, Pro-Profilen, Statistik-Historie, Playlist, Sitemap oder Geocode-Cache."
+            echo "Keine Änderungen an Event-Daten, Kursen, Übersetzungen, Pro-Profilen, Statistik-Historie, Playlist, Sitemap oder Geocode-Cache."
             exit 0
           fi
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/data/events.json public/data/translations-en.json public/data/pro-profiles.json public/data/stats-history.json public/data/playlist.json public/sitemap.xml data/geocode-cache.json
+          git add public/data/events.json public/data/courses.json public/data/translations-en.json public/data/courses-translations-en.json public/data/pro-profiles.json public/data/stats-history.json public/data/playlist.json public/sitemap.xml data/geocode-cache.json
 
           if [ -s /tmp/sync-commit-msg.txt ]; then
-            if ! git diff --cached --quiet public/data/playlist.json && git diff --cached --quiet public/data/events.json; then
+            if ! git diff --cached --quiet public/data/playlist.json && git diff --cached --quiet public/data/events.json && git diff --cached --quiet public/data/courses.json; then
               git commit -m "chore(data): sync community playlist"
             else
               git commit -F /tmp/sync-commit-msg.txt
             fi
           else
-            git commit -m "chore(data): export events from D1, sync playlist & sitemap"
+            git commit -m "chore(data): export events & courses from D1, sync playlist & sitemap"
           fi
           git push
           echo "pushed=true" >> "$GITHUB_OUTPUT"

@@ -54,6 +54,51 @@ import type { EventsPayload, WcsEvent } from './src/lib/types.ts';
 
 const OUT_DIR = path.resolve(process.cwd(), process.env.VITE_OUT_DIR || 'dist');
 
+function loadMergedEventsFromDisk(eventsPath: string): EventsPayload {
+  const payload = JSON.parse(fs.readFileSync(eventsPath, 'utf8')) as EventsPayload;
+  const baseEvents = Array.isArray(payload.events) ? payload.events : [];
+  const coursesPath = path.join(path.dirname(eventsPath), 'courses.json');
+  if (!fs.existsSync(coursesPath)) return { ...payload, events: baseEvents };
+  try {
+    const coursesPayload = JSON.parse(fs.readFileSync(coursesPath, 'utf8')) as EventsPayload;
+    const extraCourses = Array.isArray(coursesPayload.events) ? coursesPayload.events : [];
+    const seenIds = new Set(baseEvents.map((ev) => ev.id));
+    const merged = [...baseEvents, ...extraCourses.filter((ev) => !seenIds.has(ev.id))];
+    return {
+      ...payload,
+      count: merged.length,
+      regionalCount: merged.filter((ev) => !ev.wsdc).length,
+      wsdcCount: merged.filter((ev) => ev.wsdc).length,
+      proCount: merged.filter((ev) => !ev.wsdc && ev.pro).length,
+      events: merged,
+    };
+  } catch (err) {
+    console.warn('⚠ Konnte courses.json nicht lesen:', err);
+    return { ...payload, events: baseEvents };
+  }
+}
+
+function loadMergedEnTranslationsFromDisk(
+  translationsPath: string,
+): Record<string, EventTranslationFields> {
+  const merged: Record<string, EventTranslationFields> = {};
+  for (const filePath of [
+    translationsPath,
+    path.join(path.dirname(translationsPath), 'courses-translations-en.json'),
+  ]) {
+    if (!fs.existsSync(filePath)) continue;
+    try {
+      const trPayload = JSON.parse(fs.readFileSync(filePath, 'utf8')) as Partial<TranslationsPayload>;
+      if (trPayload && typeof trPayload.translations === 'object' && trPayload.translations) {
+        Object.assign(merged, trPayload.translations);
+      }
+    } catch (trErr) {
+      console.warn(`⚠ Konnte ${path.basename(filePath)} nicht laden:`, trErr);
+    }
+  }
+  return merged;
+}
+
 function escapeHtml(str: string): string {
   return String(str)
     .replace(/&/g, '&amp;')
@@ -447,27 +492,17 @@ function injectStaticSeoSnapshot(): Plugin {
       if (!fs.existsSync(eventsPath)) return html;
 
       try {
-        const raw = fs.readFileSync(eventsPath, 'utf8');
-        const payload = JSON.parse(raw) as EventsPayload;
+        const payload = loadMergedEventsFromDisk(eventsPath);
         if (!Array.isArray(payload.events) || payload.events.length === 0) return html;
 
         let eventsForLocale = payload.events;
         if (locale === 'en') {
           const translationsPath = path.resolve(process.cwd(), 'public/data/translations-en.json');
-          if (fs.existsSync(translationsPath)) {
-            try {
-              const trPayload = JSON.parse(
-                fs.readFileSync(translationsPath, 'utf8'),
-              ) as Partial<TranslationsPayload>;
-              if (trPayload && typeof trPayload.translations === 'object' && trPayload.translations) {
-                const enTranslations = trPayload.translations;
-                eventsForLocale = payload.events.map(
-                  (ev) => applyEventTranslation(ev, enTranslations[ev.id]).event,
-                );
-              }
-            } catch (trErr) {
-              console.warn('⚠ Konnte translations-en.json für statisches SEO nicht laden:', trErr);
-            }
+          const enTranslations = loadMergedEnTranslationsFromDisk(translationsPath);
+          if (Object.keys(enTranslations).length > 0) {
+            eventsForLocale = payload.events.map(
+              (ev) => applyEventTranslation(ev, enTranslations[ev.id]).event,
+            );
           }
         }
 
@@ -1013,25 +1048,12 @@ function generateEventDetailPages(): Plugin {
       if (!fs.existsSync(eventsPath)) return;
 
       try {
-        const raw = fs.readFileSync(eventsPath, 'utf8');
-        const payload = JSON.parse(raw) as EventsPayload;
+        const payload = loadMergedEventsFromDisk(eventsPath);
         if (!Array.isArray(payload.events) || payload.events.length === 0) return;
 
         const outDir = OUT_DIR;
         const translationsPath = path.resolve(process.cwd(), 'public/data/translations-en.json');
-        let enTranslations: Record<string, EventTranslationFields> = {};
-        if (fs.existsSync(translationsPath)) {
-          try {
-            const trPayload = JSON.parse(
-              fs.readFileSync(translationsPath, 'utf8'),
-            ) as Partial<TranslationsPayload>;
-            if (trPayload && typeof trPayload.translations === 'object' && trPayload.translations) {
-              enTranslations = trPayload.translations;
-            }
-          } catch (trErr) {
-            console.warn('⚠ Konnte translations-en.json nicht laden:', trErr);
-          }
-        }
+        const enTranslations = loadMergedEnTranslationsFromDisk(translationsPath);
 
         const eventsEn = payload.events.map(
           (ev) => applyEventTranslation(ev, enTranslations[ev.id]).event,
@@ -1260,8 +1282,7 @@ function generateCalendarFeeds(): Plugin {
         if (!fs.existsSync(eventsPath)) return next();
 
         try {
-          const raw = fs.readFileSync(eventsPath, 'utf8');
-          const payload = JSON.parse(raw) as EventsPayload;
+          const payload = loadMergedEventsFromDisk(eventsPath);
           const events = Array.isArray(payload.events) ? payload.events : [];
           const ics = buildCalendarFeedIcs(feed, events);
           res.statusCode = 200;
@@ -1279,8 +1300,7 @@ function generateCalendarFeeds(): Plugin {
       if (!fs.existsSync(eventsPath)) return;
 
       try {
-        const raw = fs.readFileSync(eventsPath, 'utf8');
-        const payload = JSON.parse(raw) as EventsPayload;
+        const payload = loadMergedEventsFromDisk(eventsPath);
         if (!Array.isArray(payload.events)) return;
 
         const feedsDir = path.join(OUT_DIR, 'feeds');
@@ -1503,7 +1523,7 @@ function generateProProfilePages(): Plugin {
       const enTemplatePath = path.join(OUT_DIR, 'pros', 'index.html');
       if (!fs.existsSync(deTemplatePath) || !fs.existsSync(enTemplatePath)) return;
 
-      const payload = JSON.parse(fs.readFileSync(eventsPath, 'utf8')) as EventsPayload;
+      const payload = loadMergedEventsFromDisk(eventsPath);
       if (!Array.isArray(payload.events) || payload.events.length === 0) return;
 
       let curatedProfiles: ProProfilesPayload['profiles'] = {};

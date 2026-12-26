@@ -232,9 +232,25 @@ async function applySchemaAndMigrations() {
 
 async function seedPublicEvents() {
   const raw = JSON.parse(await fs.readFile(EVENTS_FILE, 'utf8'));
-  const events = Array.isArray(raw) ? raw : Array.isArray(raw?.events) ? raw.events : [];
+  const baseEvents = Array.isArray(raw) ? raw : Array.isArray(raw?.events) ? raw.events : [];
+  const coursesFile = path.join(path.dirname(EVENTS_FILE), 'courses.json');
+  let courseEvents = [];
+  try {
+    const rawCourses = JSON.parse(await fs.readFile(coursesFile, 'utf8'));
+    courseEvents = Array.isArray(rawCourses)
+      ? rawCourses
+      : Array.isArray(rawCourses?.events)
+        ? rawCourses.events
+        : [];
+  } catch {
+    courseEvents = [];
+  }
+  const seenIds = new Set(baseEvents.map((ev) => text(ev?.id)));
+  const events = [...baseEvents, ...courseEvents.filter((ev) => !seenIds.has(text(ev?.id)))];
   const validEvents = events.filter((ev) => text(ev?.id) && text(ev?.titel));
-  console.log(`→ Events aus events.json: ${validEvents.length}${dryRun ? ' (Dry-Run)' : ''}`);
+  console.log(
+    `→ Events aus events.json + courses.json: ${validEvents.length}${dryRun ? ' (Dry-Run)' : ''}`,
+  );
   if (dryRun) return;
 
   if (resetEvents) {

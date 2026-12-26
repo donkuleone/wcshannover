@@ -4,6 +4,7 @@ import { Footer } from '../components/Footer.tsx';
 import { Header } from '../components/Header.tsx';
 import { SubmitEventModal } from '../components/SubmitEventModal.tsx';
 import { trackUmamiEvent } from '../lib/analytics.ts';
+import { loadCoursesPayload, mergeEventsAndCoursesPayloads } from '../lib/d1Client.ts';
 import {
   aggregateRegionalOrganizers,
   filterOrganizersByCity,
@@ -33,14 +34,16 @@ export function VeranstalterPage() {
   useEffect(() => {
     let active = true;
     setLoading(true);
-    fetch('/data/events.json')
-      .then((res) => {
+    Promise.all([
+      fetch('/data/events.json').then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json() as Promise<EventsPayload>;
-      })
-      .then((data) => {
+      }),
+      loadCoursesPayload(),
+    ])
+      .then(([data, courses]) => {
         if (!active) return;
-        setPayload(data);
+        setPayload(mergeEventsAndCoursesPayloads(data, courses));
         setLoading(false);
       })
       .catch((err: unknown) => {

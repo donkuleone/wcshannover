@@ -111,18 +111,24 @@ export function ChangeReportPanel({
     let active = true;
     setLoadingEvents(true);
     setLoadError('');
-    fetch('/data/events.json')
-      .then((res) => {
+    Promise.all([
+      fetch('/data/events.json').then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json();
-      })
-      .then((data) => {
+      }),
+      fetch('/data/courses.json')
+        .then((res) => (res.ok ? res.json() : null))
+        .catch(() => null),
+    ])
+      .then(([data, coursesData]) => {
         if (!active) return;
-        const list = Array.isArray(data)
-          ? (data as WcsEvent[])
-          : Array.isArray((data as { events?: unknown[] })?.events)
-            ? ((data as { events: WcsEvent[] }).events)
-            : [];
+        const extractList = (d: unknown): WcsEvent[] =>
+          Array.isArray(d)
+            ? (d as WcsEvent[])
+            : Array.isArray((d as { events?: unknown[] })?.events)
+              ? ((d as { events: WcsEvent[] }).events)
+              : [];
+        const list = [...extractList(data), ...extractList(coursesData)];
         const activeEvents = list.filter(
           (ev) => ev && ev.id && (ev.status === 'aktiv' || ev.status === 'manuell'),
         );

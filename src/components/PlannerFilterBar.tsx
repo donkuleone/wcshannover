@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'preact/hooks';
+import { ACTIVE_BRAND } from '../brands/index.ts';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { LOCATION_PIN_INNER_PATH, LOCATION_PIN_OUTER_PATH } from '../lib/brandIcons.ts';
 import { RADIUS_OPTIONS } from '../lib/filter.ts';
@@ -94,15 +95,10 @@ const WSDC_SCOPES: ReadonlyArray<{ value: PlannerWsdcScope; labelKey: Translatio
   { value: 'all', labelKey: 'filter.wsdc.all' },
 ];
 
-const HOME_QUICK_PICKS = [
-  'hannover',
-  'berlin',
-  'hamburg',
-  'koeln',
-  'muenchen',
-  'frankfurt',
-  'stuttgart',
-] as const;
+const HOME_QUICK_PICKS: readonly string[] =
+  ACTIVE_BRAND.id === 'sugarpush'
+    ? []
+    : ['hannover', 'hildesheim', 'braunschweig', 'hamburg', 'garbsen', 'hameln'];
 
 export function PlannerFilterBar({
   events,

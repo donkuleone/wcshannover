@@ -24,14 +24,16 @@ import { applyEventTranslation, loadTranslationsForLocale } from '../lib/transla
 import {
   DEFAULT_PLANNER_FILTER,
   buildPlannerFilterSearch,
+  clearStoredHomeCity,
   eventMatchesPlannerSources,
   filterPlannerEvents,
   getPlannerCityOptions,
   getPlannerClubOptions,
-  readPlannerFilterFromSearch,
+  readPlannerFilterWithStoredHome,
   resolveHomeCityCoords,
   toLegacyMapFilterState,
   withHomeCityDistances,
+  writeStoredHomeCity,
   type PlannerFilterState,
 } from '../lib/plannerFilter.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
@@ -85,7 +87,7 @@ function readInitialPlannerView(fallback: PlannerViewMode): PlannerViewMode {
 function readInitialPlannerFilter(defaultFilter?: Partial<PlannerFilterState>): PlannerFilterState {
   const base: PlannerFilterState = { ...DEFAULT_PLANNER_FILTER, ...(defaultFilter ?? {}) };
   if (typeof window === 'undefined') return base;
-  return readPlannerFilterFromSearch(window.location.search, base);
+  return readPlannerFilterWithStoredHome(window.location.search, base);
 }
 
 export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
@@ -327,10 +329,14 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
   }, [loading, effectiveBaseEvents, effectiveFilterState, filterState.city, filterState.club]);
 
   const updateFilterState = useCallback((patch: Partial<PlannerFilterState>) => {
+    if (patch.homeCity !== undefined) {
+      writeStoredHomeCity(patch.homeCity);
+    }
     setFilterState((prev) => ({ ...prev, ...patch }));
   }, []);
 
   const resetFilters = useCallback(() => {
+    clearStoredHomeCity();
     setFilterState({ ...defaultPlannerState });
     setWatchlistMode('off');
     setSharedWatchlistIds([]);

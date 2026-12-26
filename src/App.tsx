@@ -32,15 +32,17 @@ import { getBcp47Locale, getCurrentLocale, getLocalizedRoute, t } from './lib/i1
 import {
   DEFAULT_PLANNER_FILTER,
   buildPlannerFilterSearch,
+  clearStoredHomeCity,
   eventMatchesPlannerSources,
   filterPlannerEvents,
   getPlannerCityOptions,
   getPlannerClubOptions,
   getPlannerHomeCityOptions,
-  readPlannerFilterFromSearch,
+  readPlannerFilterWithStoredHome,
   resolveHomeCityCoords,
   toLegacyMapFilterState,
   withHomeCityDistances,
+  writeStoredHomeCity,
   type PlannerFilterState,
 } from './lib/plannerFilter.ts';
 import { getWsdcRegionForEvent } from './lib/share.ts';
@@ -77,7 +79,7 @@ export function App() {
 
   const [filterState, setFilterState] = useState<PlannerFilterState>(() =>
     typeof window !== 'undefined'
-      ? readPlannerFilterFromSearch(window.location.search)
+      ? readPlannerFilterWithStoredHome(window.location.search)
       : DEFAULT_PLANNER_FILTER,
   );
   const [noticeExpanded, setNoticeExpanded] = useState(false);
@@ -341,10 +343,14 @@ export function App() {
   }, [loading, focusedEventId]);
 
   const updateFilterState = useCallback((patch: Partial<PlannerFilterState>) => {
+    if (patch.homeCity !== undefined) {
+      writeStoredHomeCity(patch.homeCity);
+    }
     setFilterState((prev) => ({ ...prev, ...patch }));
   }, []);
 
   const resetFilters = useCallback(() => {
+    clearStoredHomeCity();
     setFilterState({ ...DEFAULT_PLANNER_FILTER });
     setFocusedEventId(null);
     setWatchlistMode('off');
@@ -493,6 +499,9 @@ export function App() {
             const targetKey = normalizeKey(cityLabel || '');
             const options = getPlannerHomeCityOptions(events);
             const matched = targetKey ? options.find((opt) => opt.key === targetKey) : undefined;
+            if (matched) {
+              writeStoredHomeCity(matched.key);
+            }
             setFilterState({
               ...DEFAULT_PLANNER_FILTER,
               homeCity: matched ? matched.key : filterState.homeCity,

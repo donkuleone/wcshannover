@@ -1,17 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_PLANNER_FILTER,
+  HOME_CITY_STORAGE_KEY,
   NO_KURS_CATEGORIES,
   buildPlannerFilterSearch,
+  clearStoredHomeCity,
   filterPlannerEvents,
   getPlannerCategoryCounts,
   getPlannerCityOptions,
   getPlannerHomeCityOptions,
   isNoKursCategories,
   readPlannerFilterFromSearch,
+  readPlannerFilterWithStoredHome,
+  readStoredHomeCity,
   resolveHomeCityCoords,
   togglePlannerCategory,
   withHomeCityDistances,
+  writeStoredHomeCity,
   type PlannerFilterState,
 } from './plannerFilter.ts';
 import type { WcsEvent } from './types.ts';
@@ -651,5 +656,53 @@ describe('plannerFilter', () => {
     // Original-Objekte bleiben unmutiert
     expect(xmasSwing.distanceKm).toBe(155);
     expect(xmasSwing.regionLabel).toBe('Hamburg · ~155 km');
+  });
+});
+
+describe('homeCity localStorage persistence with URL precedence', () => {
+  function makeStorage(initial: Record<string, string> = {}) {
+    const map = new Map<string, string>(Object.entries(initial));
+    return {
+      getItem: (key: string) => map.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        map.set(key, value);
+      },
+      removeItem: (key: string) => {
+        map.delete(key);
+      },
+    };
+  }
+
+  it('reads, normalizes, writes, and clears the stored homeCity', () => {
+    const storage = makeStorage();
+    expect(readStoredHomeCity(storage)).toBeNull();
+
+    writeStoredHomeCity('Köln', storage);
+    expect(storage.getItem(HOME_CITY_STORAGE_KEY)).toBe('koeln');
+    expect(readStoredHomeCity(storage)).toBe('koeln');
+
+    writeStoredHomeCity('   ', storage);
+    expect(readStoredHomeCity(storage)).toBeNull();
+
+    writeStoredHomeCity('Hamburg', storage);
+    expect(readStoredHomeCity(storage)).toBe('hamburg');
+    clearStoredHomeCity(storage);
+    expect(readStoredHomeCity(storage)).toBeNull();
+  });
+
+  it('prefers explicit URL ?home= without overwriting stored homeCity, and falls back to stored value otherwise', () => {
+    const storage = makeStorage({ [HOME_CITY_STORAGE_KEY]: 'hamburg' });
+
+    // No URL home -> fallback to stored value
+    expect(readPlannerFilterWithStoredHome('', {}, storage).homeCity).toBe('hamburg');
+    expect(readPlannerFilterWithStoredHome('?reg=50', {}, storage).homeCity).toBe('hamburg');
+
+    // Explicit URL home -> wins for this visit without overwriting storage
+    expect(readPlannerFilterWithStoredHome('?home=berlin', {}, storage).homeCity).toBe('berlin');
+    expect(readStoredHomeCity(storage)).toBe('hamburg');
+
+    // Neither URL nor storage -> fallback to brand/page default
+    const emptyStorage = makeStorage();
+    expect(readPlannerFilterWithStoredHome('', { homeCity: 'muenchen' }, emptyStorage).homeCity).toBe('muenchen');
   });
 });

@@ -92,6 +92,49 @@ export const DEFAULT_PLANNER_FILTER: PlannerFilterState = {
   selectedDate: null,
 };
 
+/** localStorage-Key für den zuletzt aktiv gewählten Bezugs-Standort im Filter (pro Origin/Brand). */
+export const HOME_CITY_STORAGE_KEY = 'wcs-home-city-v1';
+
+export function readStoredHomeCity(storage?: Pick<Storage, 'getItem'>): string | null {
+  try {
+    const store = storage ?? (typeof window !== 'undefined' ? window.localStorage : null);
+    if (!store) return null;
+    const raw = store.getItem(HOME_CITY_STORAGE_KEY);
+    const normalized = raw ? normalizeKey(raw) : '';
+    return normalized || null;
+  } catch {
+    return null;
+  }
+}
+
+export function writeStoredHomeCity(
+  homeCity: string,
+  storage?: Pick<Storage, 'setItem' | 'removeItem'>,
+): void {
+  try {
+    const store = storage ?? (typeof window !== 'undefined' ? window.localStorage : null);
+    if (!store) return;
+    const normalized = normalizeKey(homeCity || '');
+    if (normalized) {
+      store.setItem(HOME_CITY_STORAGE_KEY, normalized);
+    } else {
+      store.removeItem(HOME_CITY_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage quota / privacy errors gracefully.
+  }
+}
+
+export function clearStoredHomeCity(storage?: Pick<Storage, 'removeItem'>): void {
+  try {
+    const store = storage ?? (typeof window !== 'undefined' ? window.localStorage : null);
+    if (!store) return;
+    store.removeItem(HOME_CITY_STORAGE_KEY);
+  } catch {
+    // Ignore storage errors gracefully.
+  }
+}
+
 export interface PlannerHomeCityOption {
   key: string;
   label: string;
@@ -700,6 +743,27 @@ export function readPlannerFilterFromSearch(
     search: q,
     selectedDate,
   };
+}
+
+/**
+ * Liest den Kombi-Planer-Filterzustand aus der URL, wobei ein expliziter `?home=`-Parameter
+ * immer Vorrang vor dem in `localStorage` gespeicherten Bezugs-Standort hat (ohne diesen zu überschreiben).
+ */
+export function readPlannerFilterWithStoredHome(
+  search: string,
+  fallback: Partial<PlannerFilterState> = {},
+  storage?: Pick<Storage, 'getItem'>,
+): PlannerFilterState {
+  const params = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);
+  const hasExplicitHome = Boolean((params.get('home') || '').trim());
+  if (hasExplicitHome) {
+    return readPlannerFilterFromSearch(search, fallback);
+  }
+  const storedHome = readStoredHomeCity(storage);
+  if (!storedHome) {
+    return readPlannerFilterFromSearch(search, fallback);
+  }
+  return readPlannerFilterFromSearch(search, { ...fallback, homeCity: storedHome });
 }
 
 /**

@@ -407,6 +407,9 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await expect(pills).toBeVisible({ timeout: 10_000 });
     await expect(pills.getByRole('button', { name: /^Alle \(/ })).toBeVisible();
     await expect(pills.getByRole('button', { name: /^Hannover \(/ })).toBeVisible();
+    await expect(page.locator('[data-planner-category="kurs"]')).toContainText(/\(\d+\)/, {
+      timeout: 10_000,
+    });
 
     // Zeilenbudget: mobil 2, lg 3, xl (>= 1280 px, schmale linke Steuer-Spalte) 5 Zeilen – Kern-Orte haben Vorrang
     const viewport = page.viewportSize();
@@ -459,6 +462,10 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#veranstaltungen article').first()).toBeVisible({ timeout: 10_000 });
+    // Wait for non-blocking background courses.json load so #hero-city-pills has its final count
+    await expect(page.locator('[data-planner-category="kurs"]')).toContainText(/\(\d+\)/, {
+      timeout: 10_000,
+    });
 
     const allPill = page.locator('#hero-city-pills').getByRole('button', { name: /^Alle \(\d+\)$/ });
     const allMatch = (await allPill.textContent())?.match(/\((\d+)\)/);

@@ -135,9 +135,44 @@ Für Kurse gilt eine realistische Verarbeitungsgröße von **~15–25 Anbieter-U
 
 ---
 
-## 7. Offene Punkte (für die nächste Verfeinerung)
+## 7. Vorschlag für die Kurs-Felder (Schema-Entwurf)
 
-* [ ] Konkrete Datendefinition pro Kurs festlegen (Pflicht-/Zusatzfelder wie Level, Trainer:innen, Einzeltermine vs. Wochenserie, Preis, Anmelde-Status, Sprache).
-* [ ] Entscheidung, ob Kurse in `events` verbleiben oder in eine eigene Tabelle/JSON ausgelagert werden.
-* [ ] Anbieter-Registry-Schema (URL, Hash, `last_checked_at`, Status) und Schwellwerte für Stale-Hinweis/Archivierung festlegen.
-* [ ] Aktualisierungs-Strategie prüfen (Hybrid-Check vs. reiner Monats-Cluster + Self-Service durch Veranstalter:innen / Community Heroes).
+### Ist-Befund in `public/data/events.json` (103 bestehende Kurse)
+* **Zu 100 % befüllt:** `id`, `status`, `titel`, `kategorie`, `region`, `countryCode`, `ort`, `veranstalter`, `uhrzeit`, `preis`, `quelle`, `website`, `beschreibung`, `hinzugefuegt_am`, `lat`, `lng`, `coordSource` *(sowie `regionLabel`/`distanceKm` – Hinweis: künftig keine statischen Hannover-Entfernungen gemäß `GEMINI.md`)*.
+* **Häufig befüllt:** `wiederholung` (83 %), `datum` (73 %), `mitgliedschaft` (60 %), `mitgliedschaftQuelle` (60 %), `endDatum` (49 %).
+* **Selten befüllt:** `anmeldung` (7 %), `anmeldungModus` (7 %), `trainer` (5 %), `locationDetails` (2 %), `ticketStatus` (1 %).
+
+### A. Empfohlene zusätzliche Pflicht-/Filterfelder (pro Kurs)
+Diese Informationen stecken heute meist im Freitext (`titel`, `uhrzeit`, `beschreibung`) und sollten für DE/EU-weite Filter und automatische Pflege strukturiert vorliegen:
+
+| Feld | Typ / Beispielwerte | Zweck |
+|---|---|---|
+| `wochentag` | `mon`..`sun` (oder Liste) | Filter „Kurse am Dienstag“ statt Freitext-Parsing |
+| `startzeit` / `endzeit` | `"19:10"` / `"20:10"` | Klare Anzeige & Sortierung |
+| `level` | `beginner`, `improver`, `intermediate`, `advanced`, `all_levels`, `practice` | Wichtigster Filter für Einsteiger & Tänzer:innen |
+| `kursformat` | `laufend`, `kursreihe`, `schnupperkurs`, `probestunde` | Trennt wöchentliche Serien von zeitlich begrenzten Kursstarts |
+| `einstieg` | `jederzeit`, `fester_start`, `probestunde`, `auf_anfrage` | Zeigt sofort, ob man laufend dazustoßen kann |
+| `partner_noetig` | `rotation`, `egal`, `fester_partner`, `unbekannt` | Häufigste Rückfrage von Einsteigern |
+| `sprache` | ISO-Code (`de`, `en`, `fr`, `sv`, …) | Essenziell bei EU-weiter Suche / Expats |
+
+### B. Radar- & Frische-Metadaten (pro Kurs)
+| Feld | Typ / Beispielwerte | Zweck |
+|---|---|---|
+| `provider_id` | FK → `course_providers` | Verknüpft mehrere Kurse derselben Schule/Crew |
+| `last_verified_at` | `YYYY-MM-DD` | Steuert Anzeige *„Zuletzt geprüft“*, 90-Tage-Hinweis & 180-Tage-Archiv |
+| `verify_status` | `ok`, `stale`, `archived` | Maschinell lesbarer Aktualitätsstatus |
+
+### C. Getrennte Anbieter-Registry (`course_providers`)
+Pro Schule/Crew genau **1 Datensatz** (damit eine Schule mit 4 Kursen im Hybrid-Check nur 1× geprüft wird):
+`provider_id`, `name`, `country_code`, `city`, `website`, `schedule_url`, `source_type` (`html` | `widget_only` | `pdf` | `social_only` | `manual`), `content_hash`, `last_checked_at`, `status` (`ok` | `changed` | `unreachable`).
+
+*(Volumen-Auswirkung der neuen Felder: nur ca. **+150–250 B roh / ~40–60 B gzip pro Kurs** – insgesamt unkritisch.)*
+
+---
+
+## 8. Offene Punkte (für die nächste Verfeinerung)
+
+* [ ] Finale Auswahl der Kurs-Felder abstimmen (Pflicht vs. optional; Mehrfach-Levels vs. 1 Eintrag je Level).
+* [ ] Entscheidung, ob Kurse in `events` verbleiben oder in eine eigene Tabelle/`courses.json` ausgelagert werden.
+* [ ] Schwellwerte für Stale-Hinweis (z. B. 90 Tage) und Auto-Archiv (z. B. 180 Tage) finalisieren.
+* [ ] Pilot-Scope für DE-weiten Hybrid-Check festlegen (3 Cluster: Nord/Ost, West, Süd).

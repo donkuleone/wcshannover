@@ -121,3 +121,41 @@ Mit der vollständigen Umstellung auf Cloudflare D1 als Single Source of Truth (
 
 Vermerkt auch im Backlog (`docs/backlog.md` → *Content & Datenqualität*).
 
+---
+
+## 9\. Diskussion 26.12.2026: Lokale Zielsprachen in Europa (z. B. Polen) – UI vs. Event-Inhalte
+
+**Ausgangsfrage (Rolf):** Wenn `sugarpush.dance` in Ländern wie Polen als lokaler Radar (Kurse & lokale Socials) genutzt werden soll, sollten Nutzer:innen vor Ort sich möglichst zu Hause fühlen – also die Oberfläche und vor allem die lokalen Kurs-/Event-Beschreibungen idealerweise in der Landessprache sehen, ohne dass wir **global alles in alle EU-Sprachen** übersetzen (und insbesondere ohne Deutsch für polnische Kurse pflegen zu müssen).
+
+### Einordnung: Orthogonales Thema
+Diese Fragestellung betrifft nicht nur die EU-Kursausweitung ([`docs/kurs-ausweitung-eu.md`](./kurs-ausweitung-eu.md)), sondern ebenso lokale europäische Socials. Sie wird deshalb **primär hier in `docs/mehrsprachigkeit.md`** geführt (mit Querverweis).
+
+### Empfohlenes Architektur-Prinzip: „Hub-and-Spoke“ (Native-First + EN als Brückensprache)
+
+Statt einer teuren $N \times N$-Übersetzungsmatrix trennen wir **drei Schichten**:
+
+1. **Schicht 1 – Strukturdaten & UI-Chrome (einmalig, sehr günstig):**
+   * Dank der strukturierten Kursfelder (`db/migrations/027_course_fields.sql`: `course_weekday`, `course_level`, `course_format`, `course_entry`, `course_partner`) werden Kerninfos **nicht** als Freitext, sondern als einmalig übersetzte Enum-Labels gerendert.
+   * Ein neues UI-Sprachpaket (`pl`, `fr`, `sv`, …) umfasst nur ca. **300–500 statische UI-Keys** – einmal pflegen, kaum laufende Kosten.
+2. **Schicht 2 – Quellsprache pro lokalem Event (`source_lang`) statt „alles auf Deutsch“:**
+   * Heute schreiben unsere Prompts auch polnische/französische Events zuerst auf **Deutsch** in `events.beschreibung` und übersetzen sie danach auf Englisch.
+   * **Besserer Zielzustand für lokale Kurse & lokale Socials:**
+     * `events.beschreibung` liegt künftig in der **Originalsprache** (markiert über eine optionale Spalte **`source_lang`**, z. B. `de`, `pl`, `fr`, `sv`, `nl`, `en`).
+     * **Keine** Pflicht-Übersetzung ins Deutsche für ausländische Lokalevents (DE bleibt für DACH-Angebote sowie weiterhin auf Wunsch für WSDC/Pro).
+     * **Englisch (`en`) ist die einzige globale Brückensprache** in `event_translations` (`pl → en`, `fr → en`, `de → en`, …).
+   * **Einfache, ehrliche Anzeige-Kaskade im Client:**
+     1. Vorhandene Übersetzung in der gewählten UI-Sprache (`translations[uiLang]`)
+     2. Sonst, falls `uiLang === source_lang`: Originaltext (`events.beschreibung`)
+     3. Sonst Brückensprache **EN** (`translations['en']`) mit dezentem Sprach-Badge (`EN`)
+     4. Sonst Originaltext mit dezentem Sprach-Badge (z. B. `PL`).
+   * *Ergebnis am Beispiel Polen:* Ein:e polnische:r Tänzer:in sieht **polnisches UI + polnische Kursbeschreibungen (authentisch im Original)** sowie englische Texte für internationale WSDC-Festivals – **mit nur 1 Übersetzungsschritt (`→ en`) pro Kurs!**
+3. **Schicht 3 – UI-Umschalter & Routing (Cloudflare-Pages-Limit schonen):**
+   * Ab 3+ Sprachen ersetzt ein kompaktes **Globe-Dropdown** (`🌐 EN ▾`) den binären DE/EN-Schalter.
+   * **Stufe A (leichtgewichtig, 0 extra HTML-Dateien):** Weitere UI-Sprachen zunächst **rein clientseitig** (`?lang=pl` / `localStorage`) auf `sugarpush.dance` schalten – belastet das 20.000-Dateien-Limit auf Cloudflare Pages **gar nicht**.
+   * **Stufe B (später, datenbasiert):** Echte SEO-Subpfade (z. B. `/pl/`) erst für Länder einführen, die nachweislich relevanten Traffic haben.
+
+### Offene Punkte (noch keine Entscheidung zur Umsetzung)
+* [ ] Pilot-Sprache nach DE/EN festlegen (z. B. `pl` oder `fr` zusammen mit dem ersten nicht-deutschsprachigen Kurs-Cluster).
+* [ ] Entscheidung, ab wann `events.source_lang` (kleine Migration) eingeführt wird und wie bestehende EU-Socials (aktuell auf DE) damit umgehen (Bestandsschutz vs. schrittweise Umstellung bei Neuanlage).
+
+

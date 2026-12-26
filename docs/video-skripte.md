@@ -49,7 +49,7 @@ Lebendes Dokument für **alle Video-Skripte, Besprechungen, Motivationen, Sprech
 | 8 | **For Organizers v2: Weniger Social-Media-Rauschen & Baukasten** *(personalisiert: Marc / D-TOWNSWING 2027)* | `sugarpush.dance` | DE + EN (`gemini-2.5-pro-preview-tts`, weibliche Stimme `Aoede`) + `.de.vtt`/`.en.vtt` | **Final v2 erstellt & geprüft (24.12.2026, Live-Scroll + Lightbox, ohne Originalpreis-Zusage)** | `videos/sugarpush-for-organizers-marc-{de,en}.mp4` (`112,1 s / 6,9 MB`, `98,2 s / 6,1 MB`), `.webp`, `-thumbnail.png`, `.de.vtt`/`.en.vtt` |
 | 9 | **Dynamischer Kalender-Feed (Beispiel: Zürich ≤ 100 km)** | `sugarpush.dance` | DE + EN (`voice_r18fhqhrm44a`, `models/gemini-3.8-flash-tts`) + `.de.vtt`/`.en.vtt` | **v1 DE & EN erstellt, visuell geprüft & im Drive abgelegt (26.12.2026)** | Drive `Google Voice Model`: DE MP4 `16c2BWK2-5sm9Tyq_tppJGDjW_K-p6C98` (`86,06 s / 6,63 MB`), VTT `1i-RPi7vDsdf5hBI8FkCjC2E3rNWvHJlI`, Poster `1h-bbWB0jIwTwN5SXZncw7DGSd14-at29` · EN MP4 `1xnGjiMpsb_sAurrNTugkIhkl3yLo0I2_` (`83,31 s / 6,28 MB`), VTT `1SIDlXUitbeRS3Jf6v9q57k_-2qylpg7z`, Poster `1FiigWYpVcWzV6_MMUuXN81QvZEoe-UZw` |
 | 10 | **Partnerschafts-Pitch für Marc Heldt (DE, inkl. Top 5 Ideen & Businessplan)** | `sugarpush.dance` | DE (`voice_r18fhqhrm44a`, `models/gemini-3.8-flash-tts`, energetisch) + `.de.vtt` | **v2 DE erstellt, visuell geprüft & im Drive abgelegt (26.12.2026)** | Drive `Google Voice Model`: **v2** MP4 `17lvzSPPUp0_8GB6OKt0qSQq5pyz4VKOt` (`259,61 s / 19,51 MB`), VTT `1sl7YfCJTdZvcbUjAdZ3HKqlWxfC4NQk9`, Poster `1XmQyIjd6XqV0rRWT8Lvt8bz2Njn19I0x` *(v1 archiviert: `1LM0taz73Q5H1RI920t0McU1p1AtZTV__`)* |
-| 11 | **The Making of Sugar Push – Ein Videotagebuch (DE, 6:31 Min.)** | `wcs-hannover.de` → `sugarpush.dance` | DE (`voice_r18fhqhrm44a`, `models/gemini-3.8-flash-tts`, persönlich/reflektiert) + `.de.vtt` + `.en.vtt` | **v1 DE erstellt, visuell geprüft & im Drive abgelegt (26.12.2026)** | Drive `Google Voice Model`: MP4 `1gDD1MrN5kkJsTdwAcvwEhvipcC3jx-ND` (`391,20 s / 29,10 MB`), DE-VTT `1V18T-u09a3Y8TagxnAEX25Q95r0g7jGH`, EN-VTT `1_3JwV23qMYLKYbF1eKQPDnFBnrlxQHi5`, Poster `1oRbu0RqZkMTISEMcL2JkimlcXRKN1whX` |
+| 11 | **The Making of Sugar Push – Ein Videotagebuch (DE 6:31 / EN 6:25 Min.)** | `wcs-hannover.de` → `sugarpush.dance` | DE + EN (`voice_r18fhqhrm44a`, `models/gemini-3.8-flash-tts`, persönlich/reflektiert) + `.de.vtt`/`.en.vtt` | **v1 DE & EN erstellt, visuell geprüft & im Drive abgelegt (26.12.2026)** | Drive `Google Voice Model`: **DE** MP4 `1gDD1MrN5kkJsTdwAcvwEhvipcC3jx-ND` (`391,20 s / 29,10 MB`), DE-VTT `1V18T-u09a3Y8TagxnAEX25Q95r0g7jGH`, EN-VTT `1_3JwV23qMYLKYbF1eKQPDnFBnrlxQHi5`, Poster `1oRbu0RqZkMTISEMcL2JkimlcXRKN1whX` · **EN** MP4 `13N0GmhdneLFJz2wMgf5ymA0DtIvQvRNd` (`384,93 s / 27,05 MB`), EN-VTT `1sokkO7GQa0I3K3wyb7BHz3WJf1Q92_x9`, DE-VTT `1Ym7DN0QKkZ4PVPrf-UfmB8xOPBD4MEt9`, Poster `1yAdk9bbns3ckpW2ft73lqqKRuZ240h1P` |
 
 ---
 
@@ -310,15 +310,15 @@ Lebendes Dokument für **alle Video-Skripte, Besprechungen, Motivationen, Sprech
 
 ---
 
-## Skript #11: The Making of Sugar Push – Ein Videotagebuch (v1 DE, 6:31 Min.)
+## Skript #11: The Making of Sugar Push – Ein Videotagebuch (v1 DE: 6:31 Min. · v1 EN: 6:25 Min.)
 
-* **Status:** **v1 DE erstellt, visuell geprüft & im Google Drive abgelegt (26.12.2026)** — Frame-0 Intro-Poster im festen Sugar-Push-Nordic-Slate-Layout (*„The Making of Sugar Push · Vom Hannover-Prototyp zur weltweiten WCS-Plattform“* inkl. Ursprungs-Badge `wcs-hannover.de`), 6 maßgeschneiderte Folien mit Inline-SVG-Icons in Markenfarben (ohne System-Emojis) + 5 FOUC-freie Live-Demo-Aufnahmen im hellen Theme (Light Mode), **eigene Stimme `voice_r18fhqhrm44a`** (`models/gemini-3.8-flash-tts`, Stil: *persönlich, authentisch, warm und reflektiert wie in einem guten Videotagebuch*), warmes Stereo-Ambient-Piano/Pad-Bett (`Fmaj9 → Cmaj9 → Am9 → G6sus4`), **zweisprachige Untertitel (`.de.vtt` 48 Cues & `.en.vtt` 46 Cues)**, Web-/iOS-Encoding (`1280×720`, 30 fps, H.264 High @ Level 3.1, `yuv420p`, `-g 60 -keyint_min 60 -sc_threshold 0`, `-movflags +faststart`, AAC Stereo 48 kHz / 128 kbit/s, **`391,20 s` / `6:31 Min.` / `11.736 Frames` / `29,10 MB`**).
+* **Status:** **v1 DE & v1 EN erstellt, visuell geprüft & im Google Drive abgelegt (26.12.2026)** — Frame-0 Intro-Poster im festen Sugar-Push-Nordic-Slate-Layout (*„The Making of Sugar Push“* inkl. Ursprungs-Badge `wcs-hannover.de`), jeweils 6 maßgeschneiderte Folien (DE bzw. EN) mit Inline-SVG-Icons in Markenfarben (ohne System-Emojis) + 5 FOUC-freie Live-Demo-Aufnahmen im hellen Theme (Light Mode, DE- bzw. EN-URLs), **eigene Stimme `voice_r18fhqhrm44a`** (`models/gemini-3.8-flash-tts`), warmes Stereo-Ambient-Piano/Pad-Bett (`Fmaj9 → Cmaj9 → Am9 → G6sus4`), **zweisprachige Untertitel (`.de.vtt` & `.en.vtt` für jede Fassung)**, Web-/iOS-Encoding (`1280×720`, 30 fps, H.264 High @ Level 3.1, `yuv420p`, `-g 60 -keyint_min 60 -sc_threshold 0`, `-movflags +faststart`, AAC Stereo 48 kHz / 128 kbit/s).
+  * **v1 DE:** `391,20 s` / `6:31 Min.` / `11.736 Frames` / `29,10 MB` (`384,33 s` Sprache)
+  * **v1 EN:** `384,93 s` / `6:25 Min.` / `11.548 Frames` / `27,05 MB` (`378,08 s` Sprache)
 * **Drive-Ablage (`Google Voice Model`, Ordner-ID `1p0Ni4HbPQH2_svvf5xIa6t6LMGAyTZDm`, alle bisherigen Versionen vollständig erhalten):**
-  * **MP4:** `sugarpush-making-of-v1-de.mp4` (`1gDD1MrN5kkJsTdwAcvwEhvipcC3jx-ND`, `29,10 MB`, `391,20 s`)
-  * **Untertitel DE:** `sugarpush-making-of-v1-de.de.vtt` (`1V18T-u09a3Y8TagxnAEX25Q95r0g7jGH`, 48 Cues, `7,0 KB`)
-  * **Untertitel EN:** `sugarpush-making-of-v1-de.en.vtt` (`1_3JwV23qMYLKYbF1eKQPDnFBnrlxQHi5`, 46 Cues, `6,2 KB`)
-  * **Poster:** `sugarpush-making-of-v1-de-poster.webp` (`1oRbu0RqZkMTISEMcL2JkimlcXRKN1whX`, `1280×720`, `50,1 KB`)
-* **Generator-Skripte (versioniert im Repo):** `scripts/video/making-of-sugarpush/` (`make_music.py`, `generate_tts.py`, `render_slides.mjs`, `record_clips.mjs`, `build_final.py`).
+  * **v1 DE:** MP4 `sugarpush-making-of-v1-de.mp4` (`1gDD1MrN5kkJsTdwAcvwEhvipcC3jx-ND`, `29,10 MB`), DE-VTT `1V18T-u09a3Y8TagxnAEX25Q95r0g7jGH` (48 Cues), EN-VTT `1_3JwV23qMYLKYbF1eKQPDnFBnrlxQHi5` (46 Cues), Poster `1oRbu0RqZkMTISEMcL2JkimlcXRKN1whX` (`50,1 KB`)
+  * **v1 EN:** MP4 `sugarpush-making-of-v1-en.mp4` (`13N0GmhdneLFJz2wMgf5ymA0DtIvQvRNd`, `27,05 MB`), EN-VTT `1sokkO7GQa0I3K3wyb7BHz3WJf1Q92_x9` (46 Cues), DE-VTT `1Ym7DN0QKkZ4PVPrf-UfmB8xOPBD4MEt9` (48 Cues), Poster `1yAdk9bbns3ckpW2ft73lqqKRuZ240h1P` (`49,8 KB`)
+* **Generator-Skripte (versioniert im Repo):** `scripts/video/making-of-sugarpush/` — **DE:** `make_music.py`, `generate_tts.py`, `render_slides.mjs`, `record_clips.mjs`, `build_final.py` · **EN:** `generate_tts_en.py`, `render_slides_en.mjs`, `record_clips_en.mjs`, `build_final_en.py`.
 * **Verifizierte Live-Zahlen zum Drehzeitpunkt (26.12.2026):**
   * **Ursprung (`13.12.2026`, `6e2dc72`):** Single-File-SPA (`index.html`, ~`6.360` Zeilen / ~`350 KB`, Tailwind Play-CDN, Google-Sheet-Live-Fetch, Browser-Geocoding, `1` Sitemap-URL, ~`185` Termine).
   * **Entwicklung (`13.–26.12.2026`):** **`14 Tage`**, **`1.030 Commits`**, **`29` SQL-Migrationen** in Cloudflare D1 (0 € Free Tier), **`18+` autonome Radar-Automations** + Run-Analytics & Feedback.
@@ -343,8 +343,9 @@ Lebendes Dokument für **alle Video-Skripte, Besprechungen, Motivationen, Sprech
 
 ### Abstimmungen & offene Punkte
 * [x] v1 DE mit eigener Stimme (`voice_r18fhqhrm44a`), 6 Folien, 5 Live-Clips, DE/EN-Untertiteln & WebP-Poster erstellt, technisch/visuell geprüft & im Drive abgelegt (26.12.2026).
-* [x] Reproduzierbare Generator-Skripte unter `scripts/video/making-of-sugarpush/` ins Repo gelegt & dokumentiert.
-* [ ] Feedback zu Tonalität, Tempo, Schnitt & ggf. einer gekürzten oder englischen Version (`v2`) einholen.
+* [x] v1 EN mit eigener Stimme (`voice_r18fhqhrm44a`), 6 EN-Folien, 5 EN-Live-Clips (`wcs-hannover.de/en/`, `world-map/`, `planner/`, `for-organizers/`, `pros/`), EN/DE-Untertiteln & WebP-Poster erstellt, technisch/visuell geprüft & im Drive abgelegt (26.12.2026). *(EN-Sprachlängen: `01` 28,62 s · `02` 32,19 s · `03` 29,96 s · `04` 50,70 s · `05` 32,26 s · `06` 55,39 s · `07` 30,28 s · `08` 36,25 s · `09` 16,55 s · `10` 48,39 s · `11` 17,49 s.)*
+* [x] Reproduzierbare Generator-Skripte (DE & EN) unter `scripts/video/making-of-sugarpush/` ins Repo gelegt & dokumentiert.
+* [ ] Feedback zu Tonalität, Tempo, Schnitt & ggf. einer gekürzten Version (`v2`) einholen.
 
 
 

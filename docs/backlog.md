@@ -10,7 +10,7 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
   * Beispiel: *Hamburg Christmas Swing* — Inhalte aus der Besonderheit wiederholen sich teilweise in der Beschreibung.
   * Ziel: Bei Gelegenheit redaktionell schärfen (entweder klare Arbeitsteilung: `beschreibung` = Überblick/Infos, `highlight` = echtes Einzel-Highlight — oder Doppelung in Prompts/`prompts/sheet_rules.md` klarer abgrenzen).
 
-* **Kursschema strukturieren (unabhängig von einer DE/EU-Ausweitung) *(aufgenommen & Schritt 1 final abgestimmt am 26.12.2026)*:**
+* **Kursschema strukturieren (unabhängig von einer DE/EU-Ausweitung) *(Schritt 1 umgesetzt auf `main` am 26.12.2026)*:**
   * **Ziel:** Kurs-relevante Angaben aus dem Freitext (`titel`, `uhrzeit`, `beschreibung`) in strukturierte, filterbare & validierbare Felder überführen – lohnt sich bereits für die **103 bestehenden Kurse** (echte Filter/Sortierung, einmalige DE/EN-Labels statt KI-Freitext-Übersetzung, einheitliche Werte in Admin-UI, Meldeformular & Prompts). Detailtexte (ÖPNV, Parken, Kündigungsfristen) bleiben ergänzend im Freitext.
   * **Finalisierte Spalten (Migration `db/migrations/027_course_fields.sql`, Details in [`docs/kurs-ausweitung-eu.md`](./kurs-ausweitung-eu.md) §9):** `course_weekday`, `course_start_time`, `course_end_time`, `course_level`, `course_format`, `course_entry`, `course_partner`, `course_language`, `last_verified_at`, `verify_status` (alle optional `TEXT NOT NULL DEFAULT ''`, kommagetrennte Enums bei Kombi-Kursen).
   * **Architektur-Entscheidung:** In **`events` denormalisiert belassen**; `courses.json` (+ `courses-translations-en.json`) als separater **Schritt 2**; Länder-Sharding (`courses/DE.json` + `courses-summary.json`) erst bei echtem DE/EU-Wachstum.

@@ -40,6 +40,16 @@ export const D1_EVENT_COLUMNS = [
   'lat',
   'lng',
   'coord_source',
+  'course_weekday',
+  'course_start_time',
+  'course_end_time',
+  'course_level',
+  'course_format',
+  'course_entry',
+  'course_partner',
+  'course_language',
+  'last_verified_at',
+  'verify_status',
 ] as const;
 
 export type D1EventColumn = (typeof D1_EVENT_COLUMNS)[number];
@@ -81,6 +91,16 @@ export interface D1EventRow {
   lat: number | null;
   lng: number | null;
   coord_source: string;
+  course_weekday: string;
+  course_start_time: string;
+  course_end_time: string;
+  course_level: string;
+  course_format: string;
+  course_entry: string;
+  course_partner: string;
+  course_language: string;
+  last_verified_at: string;
+  verify_status: string;
 }
 
 export interface D1ApiEvent {
@@ -122,6 +142,17 @@ export interface D1ApiEvent {
   coordSource: string;
   /** Community-Hero-Badge (nur gesetzt, wenn true). */
   hero?: boolean;
+  /** Strukturierte Kursfelder (Migration 027, nur gesetzt wenn nicht leer). */
+  courseWeekday?: string;
+  courseStartTime?: string;
+  courseEndTime?: string;
+  courseLevel?: string;
+  courseFormat?: string;
+  courseEntry?: string;
+  coursePartner?: string;
+  courseLanguage?: string;
+  lastVerifiedAt?: string;
+  verifyStatus?: string;
 }
 
 export interface EventQueryFilters {
@@ -205,6 +236,16 @@ export function mapEventToD1Row(event: Record<string, unknown>): D1EventRow {
     lat: numOrNull(event.lat),
     lng: numOrNull(event.lng),
     coord_source: str(event.coordSource),
+    course_weekday: str(event.courseWeekday),
+    course_start_time: str(event.courseStartTime),
+    course_end_time: str(event.courseEndTime),
+    course_level: str(event.courseLevel),
+    course_format: str(event.courseFormat),
+    course_entry: str(event.courseEntry),
+    course_partner: str(event.coursePartner),
+    course_language: str(event.courseLanguage),
+    last_verified_at: str(event.lastVerifiedAt),
+    verify_status: str(event.verifyStatus),
   };
 }
 
@@ -212,6 +253,16 @@ export function mapEventToD1Row(event: Record<string, unknown>): D1EventRow {
  * Konvertiert eine D1-Datenbankzeile zurück in das JSON-Format der Frontend-App.
  */
 export function mapD1RowToApiEvent(row: Record<string, unknown>): D1ApiEvent {
+  const courseWeekday = str(row.course_weekday);
+  const courseStartTime = str(row.course_start_time);
+  const courseEndTime = str(row.course_end_time);
+  const courseLevel = str(row.course_level);
+  const courseFormat = str(row.course_format);
+  const courseEntry = str(row.course_entry);
+  const coursePartner = str(row.course_partner);
+  const courseLanguage = str(row.course_language);
+  const lastVerifiedAt = str(row.last_verified_at);
+  const verifyStatus = str(row.verify_status);
   return {
     id: str(row.id),
     status: str(row.status),
@@ -251,6 +302,17 @@ export function mapD1RowToApiEvent(row: Record<string, unknown>): D1ApiEvent {
     coordSource: str(row.coord_source),
     // Community-Hero-Badge (Spalte `events.hero`, nur gesetzt wenn 1 – Migration 008)
     ...(Number(row.hero) === 1 ? { hero: true } : {}),
+    // Strukturierte Kursfelder (Migration 027, nur gesetzt wenn nicht leer)
+    ...(courseWeekday ? { courseWeekday } : {}),
+    ...(courseStartTime ? { courseStartTime } : {}),
+    ...(courseEndTime ? { courseEndTime } : {}),
+    ...(courseLevel ? { courseLevel } : {}),
+    ...(courseFormat ? { courseFormat } : {}),
+    ...(courseEntry ? { courseEntry } : {}),
+    ...(coursePartner ? { coursePartner } : {}),
+    ...(courseLanguage ? { courseLanguage } : {}),
+    ...(lastVerifiedAt ? { lastVerifiedAt } : {}),
+    ...(verifyStatus ? { verifyStatus } : {}),
   };
 }
 

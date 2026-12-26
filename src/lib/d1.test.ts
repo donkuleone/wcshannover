@@ -92,7 +92,7 @@ describe('Cloudflare D1 helpers', () => {
     const { sql, params } = buildUpsertEventQuery(row);
     expect(sql).toContain('INSERT INTO events');
     expect(sql).toContain('ON CONFLICT(id) DO UPDATE SET');
-    expect(params).toHaveLength(36);
+    expect(params).toHaveLength(46);
     expect(params[0]).toBe('han-party-test-1');
   });
 

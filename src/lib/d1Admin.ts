@@ -5,6 +5,18 @@
  */
 import { mapEventToD1Row, type D1EventRow } from './d1.ts';
 import { cleanRegionLabel } from './geo.ts';
+import {
+  COURSE_ENTRIES,
+  COURSE_FORMATS,
+  COURSE_LEVELS,
+  COURSE_PARTNERS,
+  COURSE_VERIFY_STATUSES,
+  COURSE_WEEKDAYS,
+  normalizeCourseEnumList,
+  normalizeCourseLanguages,
+  normalizeCourseTime,
+  normalizeVerifyDate,
+} from './courseFields.ts';
 
 export const ALLOWED_EVENT_STATUSES = new Set([
   'aktiv',
@@ -389,6 +401,16 @@ export function normalizeAdminEventInput(
     anmeldungModus: String(raw.anmeldungModus ?? raw.anmeldung_modus ?? '').trim(),
     locationDetails: String(raw.locationDetails ?? raw.location_details ?? '').trim(),
     coordSource: String(raw.coordSource ?? raw.coord_source ?? '').trim(),
+    courseWeekday: normalizeCourseEnumList(raw.courseWeekday ?? raw.course_weekday, COURSE_WEEKDAYS),
+    courseStartTime: normalizeCourseTime(raw.courseStartTime ?? raw.course_start_time),
+    courseEndTime: normalizeCourseTime(raw.courseEndTime ?? raw.course_end_time),
+    courseLevel: normalizeCourseEnumList(raw.courseLevel ?? raw.course_level, COURSE_LEVELS),
+    courseFormat: normalizeCourseEnumList(raw.courseFormat ?? raw.course_format, COURSE_FORMATS),
+    courseEntry: normalizeCourseEnumList(raw.courseEntry ?? raw.course_entry, COURSE_ENTRIES),
+    coursePartner: normalizeCourseEnumList(raw.coursePartner ?? raw.course_partner, COURSE_PARTNERS),
+    courseLanguage: normalizeCourseLanguages(raw.courseLanguage ?? raw.course_language),
+    lastVerifiedAt: normalizeVerifyDate(raw.lastVerifiedAt ?? raw.last_verified_at),
+    verifyStatus: normalizeCourseEnumList(raw.verifyStatus ?? raw.verify_status, COURSE_VERIFY_STATUSES),
     distanceKm: raw.distanceKm ?? raw.distance_km ?? null,
     hinzugefuegt_am: String(raw.hinzugefuegt_am ?? new Date().toISOString().slice(0, 10)).trim(),
   });

@@ -73,6 +73,17 @@ export interface WcsEvent {
   lat: number | null;
   lng: number | null;
   coordSource?: CoordSource;
+  /** Strukturierte Kursfelder (Migration 027, optional, kommagetrennte Enums bei Kombi-Kursen). */
+  courseWeekday?: string;
+  courseStartTime?: string;
+  courseEndTime?: string;
+  courseLevel?: string;
+  courseFormat?: string;
+  courseEntry?: string;
+  coursePartner?: string;
+  courseLanguage?: string;
+  lastVerifiedAt?: string;
+  verifyStatus?: string;
   /** Nur zur Laufzeit gesetzt, wenn eine EN-Übersetzung der Beschreibung angewendet wurde. */
   beschreibungTranslated?: boolean;
 }

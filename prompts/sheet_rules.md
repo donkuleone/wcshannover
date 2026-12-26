@@ -74,6 +74,19 @@ Diese Datei ist die verbindliche **Single Source of Truth** für alle automatisi
   * **Leer lassen (Qualitätsschranke):** austauschbare Werbefloskeln ohne konkreten Kern („tolle Stimmung“, „starkes Lineup“, „schöne Location“, „für alle Level“). Im Zweifel immer leer lassen!
   * **Keine Dopplung mit `beschreibung` (Spalte M):** Eine in Spalte `AH` genannte Besonderheit **nicht** zusätzlich in Spalte `M` (`beschreibung`) wiederholen (und beim Auslagern aus einem bestehenden Text dort sauber streichen), damit Detailseite und aufgeklappte Event-Card sich ergänzen statt zu doppeln.
 
+### 2b. Strukturierte Kursfelder (nur `kategorie = kurs`, Migration 027)
+Für alle Kurse (`kategorie = kurs`) zusätzlich zu den Freitextfeldern nach Möglichkeit diese optionalen API-Felder befüllen (alle Enum-Felder erlauben **kommagetrennte Mehrfachwerte**, z. B. `course_level = "improver,intermediate"`):
+
+* `course_weekday`: `mon`, `tue`, `wed`, `thu`, `fri`, `sat`, `sun`
+* `course_start_time` / `course_end_time`: `HH:MM` (z. B. `"19:10"` / `"20:10"`)
+* `course_level`: `beginner`, `improver`, `intermediate`, `advanced`, `all_levels`, `practice`
+* `course_format`: `laufend`, `kursreihe`, `schnupperkurs`, `probestunde`
+* `course_entry`: `jederzeit`, `fester_start`, `probestunde`, `auf_anfrage`
+* `course_partner`: `rotation`, `egal`, `fester_partner`, `unbekannt`
+* `course_language`: ISO-Sprachcode (z. B. `de`, `en`, kommagetrennt bei zweisprachigen Kursen)
+* `last_verified_at`: `YYYY-MM-DD` (Datum der letzten Live-Prüfung)
+* `verify_status`: `ok`, `stale`, `archived`
+
 ## 3. Redaktioneller Mikro-Content (`beschreibung`, Spalte M)
 Informativer, gut lesbarer Text auf Deutsch **ohne Markdown und ohne Aufzählungszeichen** — echter Mehrwert gegenüber knappen Veranstalter- oder WSDC-Listen, ohne Datum/Uhrzeit/Adresse/Preis aus `B/C/D/I/K` stumpf zu wiederholen.
 

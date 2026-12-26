@@ -73,6 +73,16 @@ const EVENT_COLUMNS = [
   'lng',
   'coord_source',
   'hero',
+  'course_weekday',
+  'course_start_time',
+  'course_end_time',
+  'course_level',
+  'course_format',
+  'course_entry',
+  'course_partner',
+  'course_language',
+  'last_verified_at',
+  'verify_status',
 ];
 
 function splitStatements(sqlText) {
@@ -140,6 +150,16 @@ function mapEventToParams(ev) {
     numOrNull(ev.lng),
     text(ev.coordSource),
     ev.hero ? 1 : 0,
+    text(ev.courseWeekday),
+    text(ev.courseStartTime),
+    text(ev.courseEndTime),
+    text(ev.courseLevel),
+    text(ev.courseFormat),
+    text(ev.courseEntry),
+    text(ev.coursePartner),
+    text(ev.courseLanguage),
+    text(ev.lastVerifiedAt),
+    text(ev.verifyStatus),
   ];
 }
 

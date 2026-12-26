@@ -123,6 +123,16 @@ interface EventFormState {
   beschreibung: string;
   highlight: string;
   mitgliedschaft: string;
+  courseWeekday: string;
+  courseStartTime: string;
+  courseEndTime: string;
+  courseLevel: string;
+  courseFormat: string;
+  courseEntry: string;
+  coursePartner: string;
+  courseLanguage: string;
+  lastVerifiedAt: string;
+  verifyStatus: string;
   enPreis: string;
   enBeschreibung: string;
   enHighlight: string;
@@ -146,6 +156,16 @@ const EMPTY_FORM: EventFormState = {
   beschreibung: '',
   highlight: '',
   mitgliedschaft: '',
+  courseWeekday: '',
+  courseStartTime: '',
+  courseEndTime: '',
+  courseLevel: '',
+  courseFormat: '',
+  courseEntry: '',
+  coursePartner: '',
+  courseLanguage: '',
+  lastVerifiedAt: '',
+  verifyStatus: '',
   enPreis: '',
   enBeschreibung: '',
   enHighlight: '',
@@ -887,6 +907,16 @@ export function AdminPage() {
       beschreibung: ev.beschreibung || '',
       highlight: ev.highlight || '',
       mitgliedschaft: ev.mitgliedschaft || '',
+      courseWeekday: ev.courseWeekday || '',
+      courseStartTime: ev.courseStartTime || '',
+      courseEndTime: ev.courseEndTime || '',
+      courseLevel: ev.courseLevel || '',
+      courseFormat: ev.courseFormat || '',
+      courseEntry: ev.courseEntry || '',
+      coursePartner: ev.coursePartner || '',
+      courseLanguage: ev.courseLanguage || '',
+      lastVerifiedAt: ev.lastVerifiedAt || '',
+      verifyStatus: ev.verifyStatus || '',
       enPreis: '',
       enBeschreibung: '',
       enHighlight: '',
@@ -1029,6 +1059,16 @@ export function AdminPage() {
           beschreibung: formState.beschreibung,
           highlight: formState.highlight,
           mitgliedschaft: formState.mitgliedschaft,
+          courseWeekday: formState.courseWeekday,
+          courseStartTime: formState.courseStartTime,
+          courseEndTime: formState.courseEndTime,
+          courseLevel: formState.courseLevel,
+          courseFormat: formState.courseFormat,
+          courseEntry: formState.courseEntry,
+          coursePartner: formState.coursePartner,
+          courseLanguage: formState.courseLanguage,
+          lastVerifiedAt: formState.lastVerifiedAt,
+          verifyStatus: formState.verifyStatus,
         }),
       });
 
@@ -2408,6 +2448,135 @@ export function AdminPage() {
                           }
                           class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
                         />
+                        {formState.kategorie === 'kurs' && (
+                          <div class="pt-2 border-t border-wcsNavy-200/70 dark:border-slate-700/70 space-y-2">
+                            <div class="text-[11px] font-semibold text-wcsNavy-700 dark:text-slate-300">
+                              {ta('Kurs-Details (strukturiert)')}
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                              <input
+                                type="text"
+                                placeholder={ta('Wochentag (z. B. mon,wed)')}
+                                value={formState.courseWeekday}
+                                onInput={(e) =>
+                                  setFormState((s) => ({
+                                    ...s,
+                                    courseWeekday: (e.currentTarget as HTMLInputElement).value,
+                                  }))
+                                }
+                                class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
+                              />
+                              <input
+                                type="text"
+                                placeholder={ta('Level (z. B. beginner,improver)')}
+                                value={formState.courseLevel}
+                                onInput={(e) =>
+                                  setFormState((s) => ({
+                                    ...s,
+                                    courseLevel: (e.currentTarget as HTMLInputElement).value,
+                                  }))
+                                }
+                                class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
+                              />
+                              <input
+                                type="text"
+                                placeholder={ta('Startzeit (HH:MM)')}
+                                value={formState.courseStartTime}
+                                onInput={(e) =>
+                                  setFormState((s) => ({
+                                    ...s,
+                                    courseStartTime: (e.currentTarget as HTMLInputElement).value,
+                                  }))
+                                }
+                                class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
+                              />
+                              <input
+                                type="text"
+                                placeholder={ta('Endzeit (HH:MM)')}
+                                value={formState.courseEndTime}
+                                onInput={(e) =>
+                                  setFormState((s) => ({
+                                    ...s,
+                                    courseEndTime: (e.currentTarget as HTMLInputElement).value,
+                                  }))
+                                }
+                                class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
+                              />
+                              <input
+                                type="text"
+                                placeholder={ta('Kursformat (z. B. laufend)')}
+                                value={formState.courseFormat}
+                                onInput={(e) =>
+                                  setFormState((s) => ({
+                                    ...s,
+                                    courseFormat: (e.currentTarget as HTMLInputElement).value,
+                                  }))
+                                }
+                                class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
+                              />
+                              <input
+                                type="text"
+                                placeholder={ta('Einstieg (z. B. jederzeit)')}
+                                value={formState.courseEntry}
+                                onInput={(e) =>
+                                  setFormState((s) => ({
+                                    ...s,
+                                    courseEntry: (e.currentTarget as HTMLInputElement).value,
+                                  }))
+                                }
+                                class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
+                              />
+                              <input
+                                type="text"
+                                placeholder={ta('Partner (rotation, egal, fester_partner)')}
+                                value={formState.coursePartner}
+                                onInput={(e) =>
+                                  setFormState((s) => ({
+                                    ...s,
+                                    coursePartner: (e.currentTarget as HTMLInputElement).value,
+                                  }))
+                                }
+                                class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
+                              />
+                              <input
+                                type="text"
+                                placeholder={ta('Kurssprache (z. B. de,en)')}
+                                value={formState.courseLanguage}
+                                onInput={(e) =>
+                                  setFormState((s) => ({
+                                    ...s,
+                                    courseLanguage: (e.currentTarget as HTMLInputElement).value,
+                                  }))
+                                }
+                                class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
+                              />
+                              <input
+                                type="text"
+                                placeholder={ta('Zuletzt geprüft (JJJJ-MM-TT)')}
+                                value={formState.lastVerifiedAt}
+                                onInput={(e) =>
+                                  setFormState((s) => ({
+                                    ...s,
+                                    lastVerifiedAt: (e.currentTarget as HTMLInputElement).value,
+                                  }))
+                                }
+                                class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
+                              />
+                              <input
+                                type="text"
+                                placeholder={ta('Prüfstatus (ok, stale, archived)')}
+                                value={formState.verifyStatus}
+                                onInput={(e) =>
+                                  setFormState((s) => ({
+                                    ...s,
+                                    verifyStatus: (e.currentTarget as HTMLInputElement).value,
+                                  }))
+                                }
+                                class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
+                              />
+                            </div>
+                          </div>
+                        )}
                       </div>
                     ) : (
                       <div class="space-y-2">

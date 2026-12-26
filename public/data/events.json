@@ -1683,7 +1683,17 @@
       "wiederholung": "",
       "lat": 53.473281,
       "lng": 9.852387,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "wed",
+      "courseStartTime": "19:10",
+      "courseEndTime": "20:10",
+      "courseLevel": "improver,intermediate,advanced",
+      "courseFormat": "kursreihe",
+      "courseEntry": "probestunde",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-13",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -1826,7 +1836,15 @@
       "wiederholung": "",
       "lat": 52.504725,
       "lng": 9.458315,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseStartTime": "20:30",
+      "courseEndTime": "21:45",
+      "courseLevel": "intermediate,advanced,practice",
+      "courseFormat": "kursreihe",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-12",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -2236,7 +2254,15 @@
       "wiederholung": "",
       "lat": 52.425898,
       "lng": 9.597143,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseStartTime": "21:00",
+      "courseEndTime": "22:15",
+      "courseLevel": "improver,advanced",
+      "courseFormat": "kursreihe",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-12",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -3074,7 +3100,15 @@
       "wiederholung": "Sonntags",
       "lat": 51.295521,
       "lng": 9.483023,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "sun",
+      "courseLevel": "beginner",
+      "courseFormat": "laufend",
+      "courseEntry": "auf_anfrage",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -3132,7 +3166,15 @@
       "wiederholung": "",
       "lat": 52.504725,
       "lng": 9.458315,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseStartTime": "19:30",
+      "courseEndTime": "20:45",
+      "courseLevel": "improver",
+      "courseFormat": "kursreihe",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-12",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -3221,7 +3263,16 @@
       "wiederholung": "Montags",
       "lat": 52.417122,
       "lng": 9.737172,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "mon",
+      "courseStartTime": "18:30",
+      "courseEndTime": "19:30",
+      "courseLevel": "beginner,practice",
+      "courseFormat": "laufend",
+      "coursePartner": "rotation",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-12",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -3250,7 +3301,17 @@
       "wiederholung": "",
       "lat": 52.280691,
       "lng": 8.043182,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "mon",
+      "courseStartTime": "19:15",
+      "courseEndTime": "20:15",
+      "courseLevel": "beginner",
+      "courseFormat": "laufend",
+      "courseEntry": "probestunde",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-13",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -3279,7 +3340,16 @@
       "wiederholung": "Montags",
       "lat": 52.417122,
       "lng": 9.737172,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "mon",
+      "courseStartTime": "19:30",
+      "courseEndTime": "20:30",
+      "courseLevel": "beginner,improver,advanced,practice",
+      "courseFormat": "laufend",
+      "coursePartner": "rotation",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-12",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -3306,7 +3376,17 @@
       "wiederholung": "Montags",
       "lat": 51.959565,
       "lng": 7.623149,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "mon",
+      "courseStartTime": "18:00",
+      "courseEndTime": "19:00",
+      "courseLevel": "beginner",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "rotation",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -3393,7 +3473,17 @@
       "wiederholung": "Dienstags",
       "lat": 53.676979,
       "lng": 10.239687,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "tue",
+      "courseStartTime": "19:30",
+      "courseEndTime": "20:30",
+      "courseLevel": "beginner",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -3422,7 +3512,17 @@
       "wiederholung": "Dienstags",
       "lat": 53.07905,
       "lng": 8.802031,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "tue",
+      "courseStartTime": "18:00",
+      "courseEndTime": "19:00",
+      "courseLevel": "beginner",
+      "courseFormat": "laufend",
+      "courseEntry": "probestunde",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-23",
+      "verifyStatus": "ok"
     },
     {
       "status": "manuell",
@@ -3451,7 +3551,16 @@
       "wiederholung": "Dienstags",
       "lat": 52.417122,
       "lng": 9.737172,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "tue",
+      "courseStartTime": "19:00",
+      "courseEndTime": "20:00",
+      "courseLevel": "beginner,intermediate,advanced,practice",
+      "courseFormat": "laufend",
+      "coursePartner": "rotation",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-16",
+      "verifyStatus": "ok"
     },
     {
       "status": "manuell",
@@ -3480,7 +3589,16 @@
       "wiederholung": "Dienstags",
       "lat": 52.417122,
       "lng": 9.737172,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "tue",
+      "courseStartTime": "20:00",
+      "courseEndTime": "21:00",
+      "courseLevel": "advanced,practice",
+      "courseFormat": "laufend",
+      "coursePartner": "rotation",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-16",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -3538,7 +3656,15 @@
       "wiederholung": "",
       "lat": 52.425898,
       "lng": 9.597143,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseStartTime": "18:00",
+      "courseEndTime": "19:15",
+      "courseLevel": "intermediate,advanced",
+      "courseFormat": "kursreihe",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-12",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -3682,7 +3808,17 @@
       "wiederholung": "",
       "lat": 53.082462,
       "lng": 8.805243,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "thu",
+      "courseStartTime": "16:55",
+      "courseEndTime": "17:55",
+      "courseLevel": "beginner",
+      "courseFormat": "kursreihe",
+      "courseEntry": "fester_start",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-13",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -3711,7 +3847,17 @@
       "wiederholung": "Donnerstags",
       "lat": 53.543692,
       "lng": 9.988058,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "thu",
+      "courseStartTime": "20:30",
+      "courseEndTime": "21:30",
+      "courseLevel": "beginner",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -3768,7 +3914,15 @@
       "wiederholung": "",
       "lat": 52.504725,
       "lng": 9.458315,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseStartTime": "20:30",
+      "courseEndTime": "21:45",
+      "courseLevel": "intermediate,advanced",
+      "courseFormat": "kursreihe",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-12",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -3828,7 +3982,15 @@
       "wiederholung": "Donnerstags",
       "lat": 53.606597,
       "lng": 9.466534,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "thu",
+      "courseStartTime": "18:30",
+      "courseLevel": "beginner",
+      "courseFormat": "laufend",
+      "coursePartner": "egal",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-17",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -4124,7 +4286,17 @@
       "wiederholung": "Freitags",
       "lat": 53.0793,
       "lng": 8.8017,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "courseWeekday": "fri",
+      "courseStartTime": "20:00",
+      "courseEndTime": "21:00",
+      "courseLevel": "beginner",
+      "courseFormat": "laufend",
+      "courseEntry": "probestunde",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-13",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -4617,7 +4789,17 @@
       "wiederholung": "Samstags",
       "lat": 53.085254,
       "lng": 8.790841,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "sat",
+      "courseStartTime": "18:15",
+      "courseEndTime": "19:15",
+      "courseLevel": "beginner",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-13",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -4644,7 +4826,17 @@
       "wiederholung": "Samstags",
       "lat": 53.085254,
       "lng": 8.790841,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "sat",
+      "courseStartTime": "17:00",
+      "courseEndTime": "18:00",
+      "courseLevel": "improver",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-13",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -4673,7 +4865,17 @@
       "wiederholung": "Samstags",
       "lat": 52.261118,
       "lng": 10.526189,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "sat",
+      "courseStartTime": "14:30",
+      "courseEndTime": "15:30",
+      "courseLevel": "beginner,practice",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-12",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -5110,7 +5312,17 @@
       "wiederholung": "Sonntags",
       "lat": 52.016633,
       "lng": 8.530236,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "sun",
+      "courseStartTime": "18:00",
+      "courseEndTime": "18:45",
+      "courseLevel": "improver,practice",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "rotation",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-12",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -5254,7 +5466,15 @@
       "wiederholung": "",
       "lat": 52.504725,
       "lng": 9.458315,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseStartTime": "19:30",
+      "courseEndTime": "20:45",
+      "courseLevel": "improver",
+      "courseFormat": "kursreihe",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-12",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -5398,7 +5618,17 @@
       "wiederholung": "Montags",
       "lat": 52.250048,
       "lng": 10.531584,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "mon",
+      "courseStartTime": "18:00",
+      "courseEndTime": "19:00",
+      "courseLevel": "beginner",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "rotation",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-12",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -5425,7 +5655,17 @@
       "wiederholung": "Montags",
       "lat": 51.904795,
       "lng": 8.381322,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "mon",
+      "courseStartTime": "21:00",
+      "courseEndTime": "21:45",
+      "courseLevel": "beginner",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "rotation",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -5454,7 +5694,17 @@
       "wiederholung": "Dienstags",
       "lat": 52.016633,
       "lng": 8.530236,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "tue",
+      "courseStartTime": "19:00",
+      "courseEndTime": "19:45",
+      "courseLevel": "advanced,practice",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "rotation",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-12",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -5484,7 +5734,17 @@
       "wiederholung": "Mittwochs",
       "lat": 52.249799,
       "lng": 10.530656,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "wed",
+      "courseStartTime": "18:15",
+      "courseEndTime": "19:30",
+      "courseLevel": "beginner,practice",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "egal",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-12",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -5513,7 +5773,15 @@
       "wiederholung": "",
       "lat": 52.425898,
       "lng": 9.597143,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseStartTime": "18:00",
+      "courseEndTime": "19:15",
+      "courseLevel": "intermediate,advanced",
+      "courseFormat": "kursreihe",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-12",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -6561,7 +6829,16 @@
       "wiederholung": "",
       "lat": 52.421515,
       "lng": 10.798075,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "wed",
+      "courseStartTime": "18:00",
+      "courseLevel": "beginner",
+      "courseFormat": "kursreihe",
+      "courseEntry": "fester_start",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-12",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -7433,7 +7710,17 @@
       "wiederholung": "",
       "lat": 53.082462,
       "lng": 8.805243,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "sun",
+      "courseStartTime": "14:00",
+      "courseEndTime": "15:00",
+      "courseLevel": "beginner",
+      "courseFormat": "kursreihe",
+      "courseEntry": "fester_start",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-13",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -7579,7 +7866,17 @@
       "wiederholung": "Dienstags",
       "lat": 53.119808,
       "lng": 8.214664,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "tue",
+      "courseStartTime": "18:45",
+      "courseEndTime": "20:00",
+      "courseLevel": "beginner",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -7636,7 +7933,17 @@
       "wiederholung": "",
       "lat": 53.473281,
       "lng": 9.852387,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "wed",
+      "courseStartTime": "18:00",
+      "courseEndTime": "19:00",
+      "courseLevel": "beginner",
+      "courseFormat": "kursreihe",
+      "courseEntry": "probestunde",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-13",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -8254,7 +8561,17 @@
       "wiederholung": "Samstags",
       "lat": 52.4446,
       "lng": 10.008,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "courseWeekday": "sat",
+      "courseStartTime": "13:45",
+      "courseEndTime": "14:30",
+      "courseLevel": "beginner",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-12",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -8399,7 +8716,17 @@
       "wiederholung": "Sonntags",
       "lat": 52.159369,
       "lng": 9.952618,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "sun",
+      "courseStartTime": "17:00",
+      "courseEndTime": "18:15",
+      "courseLevel": "improver,intermediate,practice",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-12",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -8428,7 +8755,17 @@
       "wiederholung": "",
       "lat": 53.473281,
       "lng": 9.852387,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "sun",
+      "courseStartTime": "15:00",
+      "courseEndTime": "16:00",
+      "courseLevel": "beginner",
+      "courseFormat": "kursreihe",
+      "courseEntry": "probestunde",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-13",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -8630,7 +8967,16 @@
       "wiederholung": "Donnerstags",
       "lat": 52.278734,
       "lng": 10.54104,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "thu",
+      "courseStartTime": "20:30",
+      "courseEndTime": "22:00",
+      "courseLevel": "beginner,advanced",
+      "courseFormat": "laufend",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -8919,7 +9265,17 @@
       "wiederholung": "Samstags",
       "lat": 53.085254,
       "lng": 8.790841,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "sat",
+      "courseStartTime": "18:15",
+      "courseEndTime": "19:15",
+      "courseLevel": "beginner",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -8946,7 +9302,17 @@
       "wiederholung": "Samstags",
       "lat": 53.085254,
       "lng": 8.790841,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "sat",
+      "courseStartTime": "17:00",
+      "courseEndTime": "18:00",
+      "courseLevel": "improver",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-13",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -9227,7 +9593,17 @@
       "wiederholung": "Montags",
       "lat": 51.959565,
       "lng": 7.623149,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "mon",
+      "courseStartTime": "18:00",
+      "courseEndTime": "19:00",
+      "courseLevel": "beginner",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "rotation",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -9256,7 +9632,16 @@
       "wiederholung": "Mittwochs",
       "lat": 52.314517,
       "lng": 9.615137,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "wed",
+      "courseStartTime": "18:45",
+      "courseLevel": "beginner,improver",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-12",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -9486,7 +9871,17 @@
       "wiederholung": "Freitags",
       "lat": 52.425898,
       "lng": 9.597143,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "fri",
+      "courseStartTime": "19:45",
+      "courseEndTime": "21:00",
+      "courseLevel": "beginner",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-12",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -9513,7 +9908,17 @@
       "wiederholung": "Freitags",
       "lat": 52.159369,
       "lng": 9.952618,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "fri",
+      "courseStartTime": "16:30",
+      "courseEndTime": "17:45",
+      "courseLevel": "beginner,practice",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-12",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -9808,7 +10213,17 @@
       "wiederholung": "Sonntags",
       "lat": 52.504725,
       "lng": 9.458315,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "sun",
+      "courseStartTime": "19:30",
+      "courseEndTime": "20:45",
+      "courseLevel": "beginner",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-12",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -9837,7 +10252,17 @@
       "wiederholung": "Sonntags",
       "lat": 52.016633,
       "lng": 8.530236,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "sun",
+      "courseStartTime": "18:00",
+      "courseEndTime": "18:45",
+      "courseLevel": "improver,intermediate",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "rotation",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-12",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -9892,7 +10317,17 @@
       "wiederholung": "Montags",
       "lat": 51.904795,
       "lng": 8.381322,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "mon",
+      "courseStartTime": "21:00",
+      "courseEndTime": "21:45",
+      "courseLevel": "improver",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "rotation",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -9951,7 +10386,17 @@
       "wiederholung": "Dienstags",
       "lat": 52.016633,
       "lng": 8.530236,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "tue",
+      "courseStartTime": "19:00",
+      "courseEndTime": "19:45",
+      "courseLevel": "beginner",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "rotation",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-12",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -9980,7 +10425,16 @@
       "wiederholung": "",
       "lat": 52.314517,
       "lng": 9.615137,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "wed",
+      "courseStartTime": "20:00",
+      "courseEndTime": "21:15",
+      "courseLevel": "improver,practice",
+      "courseFormat": "kursreihe",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-12",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -10007,7 +10461,17 @@
       "wiederholung": "",
       "lat": 53.082462,
       "lng": 8.805243,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "thu",
+      "courseStartTime": "16:55",
+      "courseEndTime": "17:55",
+      "courseLevel": "improver,advanced",
+      "courseFormat": "kursreihe",
+      "courseEntry": "fester_start",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-13",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -10941,7 +11405,16 @@
       "wiederholung": "",
       "lat": 52.314517,
       "lng": 9.615137,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "wed",
+      "courseStartTime": "20:00",
+      "courseEndTime": "21:15",
+      "courseLevel": "improver",
+      "courseFormat": "kursreihe",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-12",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -11920,7 +12393,17 @@
       "wiederholung": "Samstags",
       "lat": 53.085254,
       "lng": 8.790841,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "sat",
+      "courseStartTime": "18:15",
+      "courseEndTime": "19:15",
+      "courseLevel": "beginner",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -13553,7 +14036,17 @@
       "wiederholung": "Montags",
       "lat": 51.959565,
       "lng": 7.623149,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "mon",
+      "courseStartTime": "18:00",
+      "courseEndTime": "19:00",
+      "courseLevel": "beginner",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "rotation",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -13842,7 +14335,17 @@
       "wiederholung": "",
       "lat": 53.082462,
       "lng": 8.805243,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "sun",
+      "courseStartTime": "14:00",
+      "courseEndTime": "15:00",
+      "courseLevel": "improver,advanced",
+      "courseFormat": "kursreihe",
+      "courseEntry": "fester_start",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-13",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -13871,7 +14374,17 @@
       "wiederholung": "Sonntags",
       "lat": 52.016633,
       "lng": 8.530236,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "sun",
+      "courseStartTime": "18:00",
+      "courseEndTime": "18:45",
+      "courseLevel": "advanced",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "rotation",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-12",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -13898,7 +14411,17 @@
       "wiederholung": "Montags",
       "lat": 51.904795,
       "lng": 8.381322,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "mon",
+      "courseStartTime": "21:00",
+      "courseEndTime": "21:45",
+      "courseLevel": "beginner",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "rotation",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -13956,7 +14479,17 @@
       "wiederholung": "Dienstags",
       "lat": 52.016633,
       "lng": 8.530236,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "tue",
+      "courseStartTime": "19:00",
+      "courseEndTime": "19:45",
+      "courseLevel": "beginner,improver,practice",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "rotation",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -14301,7 +14834,17 @@
       "wiederholung": "Samstags",
       "lat": 53.085254,
       "lng": 8.790841,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "sat",
+      "courseStartTime": "18:15",
+      "courseEndTime": "19:15",
+      "courseLevel": "beginner",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -15562,7 +16105,17 @@
       "wiederholung": "Montags",
       "lat": 51.959565,
       "lng": 7.623149,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "mon",
+      "courseStartTime": "18:00",
+      "courseEndTime": "19:00",
+      "courseLevel": "beginner",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "rotation",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -16297,7 +16850,17 @@
       "wiederholung": "Mittwochs",
       "lat": 52.314517,
       "lng": 9.615137,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "wed",
+      "courseStartTime": "18:45",
+      "courseEndTime": "20:00",
+      "courseLevel": "beginner",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -16415,7 +16978,17 @@
       "wiederholung": "Freitags",
       "lat": 52.425898,
       "lng": 9.597143,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "fri",
+      "courseStartTime": "19:45",
+      "courseEndTime": "21:00",
+      "courseLevel": "beginner",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -16533,7 +17106,17 @@
       "wiederholung": "Samstags",
       "lat": 53.085254,
       "lng": 8.790841,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "sat",
+      "courseStartTime": "18:15",
+      "courseEndTime": "19:15",
+      "courseLevel": "beginner",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -16678,7 +17261,17 @@
       "wiederholung": "Sonntags",
       "lat": 52.016633,
       "lng": 8.530236,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "sun",
+      "courseStartTime": "18:00",
+      "courseEndTime": "18:45",
+      "courseLevel": "beginner",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "rotation",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -16734,7 +17327,17 @@
       "wiederholung": "Montags",
       "lat": 51.904795,
       "lng": 8.381322,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "mon",
+      "courseStartTime": "21:00",
+      "courseEndTime": "21:45",
+      "courseLevel": "improver",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "rotation",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -17507,7 +18110,17 @@
       "wiederholung": "Montags",
       "lat": 51.959565,
       "lng": 7.623149,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "mon",
+      "courseStartTime": "18:00",
+      "courseEndTime": "19:00",
+      "courseLevel": "beginner",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "rotation",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -18313,7 +18926,17 @@
       "wiederholung": "Sonntags",
       "lat": 52.016633,
       "lng": 8.530236,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "sun",
+      "courseStartTime": "18:00",
+      "courseEndTime": "18:45",
+      "courseLevel": "beginner,improver,practice",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "rotation",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -18340,7 +18963,17 @@
       "wiederholung": "Montags",
       "lat": 51.904795,
       "lng": 8.381322,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "mon",
+      "courseStartTime": "21:00",
+      "courseEndTime": "21:45",
+      "courseLevel": "beginner",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "rotation",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -18369,7 +19002,17 @@
       "wiederholung": "Dienstags",
       "lat": 52.016633,
       "lng": 8.530236,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "tue",
+      "courseStartTime": "19:00",
+      "courseEndTime": "19:45",
+      "courseLevel": "advanced,practice",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "rotation",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -19532,7 +20175,17 @@
       "wiederholung": "Montags",
       "lat": 51.959565,
       "lng": 7.623149,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "mon",
+      "courseStartTime": "18:00",
+      "courseEndTime": "19:00",
+      "courseLevel": "beginner",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "rotation",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -19703,7 +20356,17 @@
       "wiederholung": "Freitags",
       "lat": 52.425898,
       "lng": 9.597143,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "fri",
+      "courseStartTime": "19:45",
+      "courseEndTime": "21:00",
+      "courseLevel": "beginner",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-22",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -19732,7 +20395,17 @@
       "wiederholung": "Mittwochs",
       "lat": 52.314517,
       "lng": 9.615137,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "wed",
+      "courseStartTime": "18:45",
+      "courseEndTime": "20:00",
+      "courseLevel": "beginner",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -19875,7 +20548,17 @@
       "wiederholung": "Sonntags",
       "lat": 52.016633,
       "lng": 8.530236,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "sun",
+      "courseStartTime": "18:00",
+      "courseEndTime": "18:45",
+      "courseLevel": "improver,intermediate",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "rotation",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -19904,7 +20587,17 @@
       "wiederholung": "Dienstags",
       "lat": 52.016633,
       "lng": 8.530236,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "tue",
+      "courseStartTime": "19:00",
+      "courseEndTime": "19:45",
+      "courseLevel": "beginner",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "rotation",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -20161,7 +20854,17 @@
       "wiederholung": "Montags",
       "lat": 51.959565,
       "lng": 7.623149,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "mon",
+      "courseStartTime": "18:00",
+      "courseEndTime": "19:00",
+      "courseLevel": "beginner",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "rotation",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -20905,7 +21608,17 @@
       "wiederholung": "Montags",
       "lat": 51.959565,
       "lng": 7.623149,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "mon",
+      "courseStartTime": "18:00",
+      "courseEndTime": "19:00",
+      "courseLevel": "beginner",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "rotation",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -21104,7 +21817,17 @@
       "wiederholung": "Sonntags",
       "lat": 52.504725,
       "lng": 9.458315,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "sun",
+      "courseStartTime": "19:30",
+      "courseEndTime": "20:45",
+      "courseLevel": "beginner",
+      "courseFormat": "laufend",
+      "courseEntry": "fester_start",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -22053,7 +22776,16 @@
       "wiederholung": "Dienstags",
       "lat": 53.569797,
       "lng": 9.991383,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "tue",
+      "courseStartTime": "18:30",
+      "courseEndTime": "21:00",
+      "courseLevel": "beginner,improver",
+      "courseFormat": "laufend",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -22484,7 +23216,16 @@
       "wiederholung": "Donnerstags",
       "lat": 52.278734,
       "lng": 10.54104,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "thu",
+      "courseStartTime": "20:30",
+      "courseEndTime": "22:00",
+      "courseLevel": "beginner,advanced,practice",
+      "courseFormat": "laufend",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -22571,7 +23312,16 @@
       "wiederholung": "Donnerstags",
       "lat": 51.72212,
       "lng": 8.745551,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "thu",
+      "courseStartTime": "19:00",
+      "courseEndTime": "19:45",
+      "courseLevel": "beginner",
+      "courseFormat": "laufend",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-13",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -22600,7 +23350,17 @@
       "wiederholung": "Montags",
       "lat": 52.249799,
       "lng": 10.530656,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "mon",
+      "courseStartTime": "18:00",
+      "courseEndTime": "19:15",
+      "courseLevel": "improver",
+      "courseFormat": "laufend",
+      "courseEntry": "jederzeit",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-12",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -22627,7 +23387,16 @@
       "wiederholung": "Donnerstags",
       "lat": 51.72212,
       "lng": 8.745551,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "thu",
+      "courseStartTime": "20:00",
+      "courseEndTime": "20:45",
+      "courseLevel": "beginner,improver",
+      "courseFormat": "laufend",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-13",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -23021,7 +23790,16 @@
       "wiederholung": "Dienstags",
       "lat": 52.3759,
       "lng": 9.732,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "courseWeekday": "tue",
+      "courseStartTime": "19:00",
+      "courseEndTime": "20:30",
+      "courseLevel": "beginner,improver,advanced",
+      "courseFormat": "laufend",
+      "coursePartner": "rotation",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-13",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -23052,7 +23830,15 @@
       "wiederholung": "Donnerstags",
       "lat": 53.606597,
       "lng": 9.466534,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "thu",
+      "courseStartTime": "19:30",
+      "courseLevel": "beginner",
+      "courseFormat": "laufend",
+      "coursePartner": "egal",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-17",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -23079,7 +23865,16 @@
       "wiederholung": "Dienstags",
       "lat": 52.037683,
       "lng": 8.493288,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "tue",
+      "courseStartTime": "17:45",
+      "courseEndTime": "18:45",
+      "courseLevel": "beginner,advanced",
+      "courseFormat": "laufend",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -23106,7 +23901,16 @@
       "wiederholung": "Mittwochs",
       "lat": 53.108005,
       "lng": 8.852604,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "wed",
+      "courseStartTime": "20:30",
+      "courseEndTime": "22:00",
+      "courseLevel": "beginner",
+      "courseFormat": "laufend",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -23133,7 +23937,15 @@
       "wiederholung": "Donnerstags & Freitags",
       "lat": 52.159369,
       "lng": 9.952618,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "thu,fri",
+      "courseStartTime": "18:00",
+      "courseFormat": "laufend",
+      "courseEntry": "jederzeit",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-12",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -23162,7 +23974,15 @@
       "wiederholung": "Samstags",
       "lat": 52.261118,
       "lng": 10.526189,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "sat",
+      "courseStartTime": "15:45",
+      "courseEndTime": "17:00",
+      "courseFormat": "laufend",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-13",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -23191,7 +24011,16 @@
       "wiederholung": "Dienstags",
       "lat": 53.119808,
       "lng": 8.214664,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "tue",
+      "courseStartTime": "20:15",
+      "courseEndTime": "21:30",
+      "courseLevel": "beginner,practice",
+      "courseFormat": "laufend",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -23220,7 +24049,15 @@
       "wiederholung": "Montags & Mittwochs",
       "lat": 53.543692,
       "lng": 9.988058,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "mon,wed",
+      "courseStartTime": "18:15",
+      "courseEndTime": "21:20",
+      "courseFormat": "laufend",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -23307,7 +24144,16 @@
       "wiederholung": "Sonntags",
       "lat": 52.159369,
       "lng": 9.952618,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "sun",
+      "courseStartTime": "18:30",
+      "courseEndTime": "19:45",
+      "courseFormat": "laufend",
+      "courseEntry": "jederzeit",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-12",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -23336,7 +24182,16 @@
       "wiederholung": "Mittwochs",
       "lat": 53.591404,
       "lng": 10.019137,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "wed",
+      "courseStartTime": "18:30",
+      "courseEndTime": "21:20",
+      "courseLevel": "beginner,practice",
+      "courseFormat": "laufend",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -23363,7 +24218,16 @@
       "wiederholung": "Dienstags & Sonntags",
       "lat": 51.97248,
       "lng": 7.596821,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "tue,sun",
+      "courseStartTime": "17:30",
+      "courseEndTime": "20:30",
+      "courseLevel": "beginner,advanced",
+      "courseFormat": "laufend",
+      "coursePartner": "egal",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -23390,7 +24254,16 @@
       "wiederholung": "Dienstags",
       "lat": 51.530652,
       "lng": 9.928265,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "tue",
+      "courseStartTime": "19:00",
+      "courseEndTime": "22:20",
+      "courseLevel": "intermediate,advanced",
+      "courseFormat": "laufend",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-13",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -23419,7 +24292,16 @@
       "wiederholung": "Mittwochs & Sonntags",
       "lat": 52.157415,
       "lng": 9.949366,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "wed,sun",
+      "courseStartTime": "20:30",
+      "courseLevel": "beginner,advanced",
+      "courseFormat": "laufend",
+      "courseEntry": "probestunde",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -23446,7 +24328,16 @@
       "wiederholung": "Samstags & Sonntags",
       "lat": 53.511336,
       "lng": 10.251835,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "sat,sun",
+      "courseStartTime": "15:30",
+      "courseEndTime": "17:45",
+      "courseLevel": "beginner,improver",
+      "courseFormat": "laufend",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -23475,7 +24366,17 @@
       "wiederholung": "Mittwochs & Donnerstags",
       "lat": 53.563261,
       "lng": 9.921508,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "wed,thu",
+      "courseStartTime": "20:00",
+      "courseEndTime": "22:00",
+      "courseLevel": "beginner",
+      "courseFormat": "laufend",
+      "courseEntry": "probestunde",
+      "coursePartner": "egal",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-13",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -23506,7 +24407,17 @@
       "wiederholung": "Donnerstags",
       "lat": 52.038156,
       "lng": 8.48567,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "thu",
+      "courseStartTime": "18:00",
+      "courseEndTime": "19:00",
+      "courseLevel": "beginner",
+      "courseFormat": "laufend",
+      "courseEntry": "probestunde",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-13",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -23535,7 +24446,17 @@
       "wiederholung": "Dienstags",
       "lat": 53.07905,
       "lng": 8.802031,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "tue",
+      "courseStartTime": "18:00",
+      "courseEndTime": "19:00",
+      "courseLevel": "beginner,all_levels",
+      "courseFormat": "laufend",
+      "courseEntry": "jederzeit",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-13",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -23567,7 +24488,17 @@
       "wiederholung": "Donnerstags",
       "lat": 52.038156,
       "lng": 8.48567,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "thu",
+      "courseStartTime": "19:15",
+      "courseEndTime": "20:15",
+      "courseLevel": "improver",
+      "courseFormat": "laufend",
+      "courseEntry": "probestunde",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-13",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -23596,7 +24527,17 @@
       "wiederholung": "Freitags",
       "lat": 53.0793,
       "lng": 8.8017,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "courseWeekday": "fri",
+      "courseStartTime": "19:00",
+      "courseEndTime": "20:00",
+      "courseLevel": "improver",
+      "courseFormat": "laufend",
+      "courseEntry": "probestunde",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-13",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -23625,7 +24566,16 @@
       "wiederholung": "Dienstags",
       "lat": 52.105385,
       "lng": 9.360106,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "tue",
+      "courseStartTime": "20:45",
+      "courseEndTime": "21:45",
+      "courseLevel": "intermediate",
+      "courseFormat": "laufend",
+      "coursePartner": "fester_partner",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -23654,7 +24604,16 @@
       "wiederholung": "Sonntags",
       "lat": 52.016633,
       "lng": 8.530236,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "sun",
+      "courseStartTime": "19:00",
+      "courseEndTime": "19:45",
+      "courseLevel": "practice",
+      "courseFormat": "laufend",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -23681,7 +24640,15 @@
       "wiederholung": "Montags",
       "lat": 51.904795,
       "lng": 8.381322,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "mon",
+      "courseStartTime": "20:00",
+      "courseLevel": "advanced",
+      "courseFormat": "laufend",
+      "coursePartner": "rotation",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",
@@ -23909,7 +24876,16 @@
       "wiederholung": "ca. 1× monatlich",
       "lat": 53.236795,
       "lng": 10.458426,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "courseWeekday": "sat",
+      "courseStartTime": "18:15",
+      "courseEndTime": "19:15",
+      "courseLevel": "beginner",
+      "courseFormat": "laufend",
+      "coursePartner": "unbekannt",
+      "courseLanguage": "de",
+      "lastVerifiedAt": "2026-12-15",
+      "verifyStatus": "ok"
     },
     {
       "status": "aktiv",

@@ -18,6 +18,18 @@ export const ADMIN_EN: Record<string, string> = {
   'Verwerfen': 'Dismiss',
   'Fehler beim Laden des Feedbacks.': 'Error loading feedback.',
   'Fehler beim Aktualisieren des Feedbacks.': 'Error updating feedback.',
+  // --- Strukturierte Kursfelder (Migration 027) ---
+  'Kurs-Details (strukturiert)': 'Course details (structured)',
+  'Wochentag (z. B. mon,wed)': 'Weekday (e.g. mon,wed)',
+  'Startzeit (HH:MM)': 'Start time (HH:MM)',
+  'Endzeit (HH:MM)': 'End time (HH:MM)',
+  'Level (z. B. beginner,improver)': 'Level (e.g. beginner,improver)',
+  'Kursformat (z. B. laufend)': 'Course format (e.g. laufend)',
+  'Einstieg (z. B. jederzeit)': 'Entry (e.g. jederzeit)',
+  'Partner (rotation, egal, fester_partner)': 'Partner (rotation, egal, fester_partner)',
+  'Kurssprache (z. B. de,en)': 'Course language (e.g. de,en)',
+  'Zuletzt geprüft (JJJJ-MM-TT)': 'Last verified (YYYY-MM-DD)',
+  'Prüfstatus (ok, stale, archived)': 'Verify status (ok, stale, archived)',
   'Landingpages der Pinnwand': 'Board landing pages',
   'Hier findest du die öffentlichen Themenseiten samt Vorschau-Links. Die Vorschau gilt nur in deinem Browser und ändert nichts für Besucher:innen.':
     'Public topic pages with preview links. Previews only apply in your browser and change nothing for visitors.',

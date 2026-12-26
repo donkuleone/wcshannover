@@ -45,6 +45,16 @@ CREATE TABLE IF NOT EXISTS events (
   lng REAL,
   coord_source TEXT NOT NULL DEFAULT '',
   hero INTEGER NOT NULL DEFAULT 0,
+  course_weekday TEXT NOT NULL DEFAULT '',
+  course_start_time TEXT NOT NULL DEFAULT '',
+  course_end_time TEXT NOT NULL DEFAULT '',
+  course_level TEXT NOT NULL DEFAULT '',
+  course_format TEXT NOT NULL DEFAULT '',
+  course_entry TEXT NOT NULL DEFAULT '',
+  course_partner TEXT NOT NULL DEFAULT '',
+  course_language TEXT NOT NULL DEFAULT '',
+  last_verified_at TEXT NOT NULL DEFAULT '',
+  verify_status TEXT NOT NULL DEFAULT '',
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
 );
 

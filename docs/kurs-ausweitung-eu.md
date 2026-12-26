@@ -199,7 +199,7 @@ Pro Schule/Crew genau **1 Datensatz** (damit eine Schule mit 4 Kursen im Hybrid-
 
 ## 9. Empfohlener Umsetzungsplan & finalisierte Schritt-1-Spezifikation (26.12.2026)
 
-* **Schritt 1 – D1-Schema, Backfill, Admin-UI & Prompts *(final abgestimmt, bereit zur Umsetzung)*:**
+* **Schritt 1 – D1-Schema, Backfill, Admin-UI & Prompts *(umgesetzt auf `main`, 26.12.2026)*:**
   * **Migration:** `db/migrations/027_course_fields.sql` erweitert die denormalisierte `events`-Tabelle um 10 optionale `TEXT NOT NULL DEFAULT ''`-Spalten:
     * `course_weekday` (`mon`..`sun`, kommagetrennt bei Mehrfachangaben)
     * `course_start_time` / `course_end_time` (`HH:MM`, z. B. `"19:10"` / `"20:10"`)

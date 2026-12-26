@@ -48,6 +48,7 @@ Lebendes Dokument für **alle Video-Skripte, Besprechungen, Motivationen, Sprech
 | 7 | **Veranstalter-Teaser: Pinnwand, Embed & Mini-Event-Seite (85/90 s)** | `sugarpush.dance` | DE + EN (`gemini-2.5-pro-preview-tts`, `Charon`) + `.de.vtt`/`.en.vtt` | **Final v1 erstellt & visuell geprüft (22.12.2026)** | `videos/sugarpush-for-organizers-{de,en}.mp4` (`2,66` / `2,77 MB`), `-poster-{de,en}.webp`, `-thumbnail-{de,en}.png`, `.{de,en}.vtt` |
 | 8 | **For Organizers v2: Weniger Social-Media-Rauschen & Baukasten** *(personalisiert: Marc / D-TOWNSWING 2027)* | `sugarpush.dance` | DE + EN (`gemini-2.5-pro-preview-tts`, weibliche Stimme `Aoede`) + `.de.vtt`/`.en.vtt` | **Final v2 erstellt & geprüft (24.12.2026, Live-Scroll + Lightbox, ohne Originalpreis-Zusage)** | `videos/sugarpush-for-organizers-marc-{de,en}.mp4` (`112,1 s / 6,9 MB`, `98,2 s / 6,1 MB`), `.webp`, `-thumbnail.png`, `.de.vtt`/`.en.vtt` |
 | 9 | **Dynamischer Kalender-Feed (Beispiel: Zürich ≤ 100 km)** | `sugarpush.dance` | DE + EN (`voice_r18fhqhrm44a`, `models/gemini-3.8-flash-tts`) + `.de.vtt`/`.en.vtt` | **v1 DE & EN erstellt, visuell geprüft & im Drive abgelegt (26.12.2026)** | Drive `Google Voice Model`: DE MP4 `16c2BWK2-5sm9Tyq_tppJGDjW_K-p6C98` (`86,06 s / 6,63 MB`), VTT `1i-RPi7vDsdf5hBI8FkCjC2E3rNWvHJlI`, Poster `1h-bbWB0jIwTwN5SXZncw7DGSd14-at29` · EN MP4 `1xnGjiMpsb_sAurrNTugkIhkl3yLo0I2_` (`83,31 s / 6,28 MB`), VTT `1SIDlXUitbeRS3Jf6v9q57k_-2qylpg7z`, Poster `1FiigWYpVcWzV6_MMUuXN81QvZEoe-UZw` |
+| 10 | **Partnerschafts-Pitch für Marc Heldt (DE, inkl. Kommerzialisierungs-Ausblick)** | `sugarpush.dance` | DE (`voice_r18fhqhrm44a`, `models/gemini-3.8-flash-tts`, energetisch) + `.de.vtt` | **v1 DE erstellt, visuell geprüft & im Drive abgelegt (26.12.2026)** | Drive `Google Voice Model`: MP4 `1LM0taz73Q5H1RI920t0McU1p1AtZTV__` (`213,62 s / 16,03 MB`), VTT `1hSuCui9EAG0RoA5fUZEHVaKXSnHr0LYB`, Poster `1WXpUV0VbyN10rTbddNyn0wNha9SOs8NJ` |
 
 ---
 
@@ -260,6 +261,46 @@ Lebendes Dokument für **alle Video-Skripte, Besprechungen, Motivationen, Sprech
 ### Offene Punkte / Nächste Schritte
 * [ ] Feedback zu Timing, Beispielstadt (Zürich), Schnitt & Tonspur einholen.
 * [ ] Optional: EN-Version mit `.en.vtt` produzieren (z. B. nach Erweiterung von `PLANNER_HOME_CITY_COUNTRIES` auf weitere EU-Länder oder ebenfalls mit Zürich).
+
+---
+
+## Skript #10: Persönliches Partnerschafts- & Pitch-Video für Marc Heldt (DE, ~3:33 Min.)
+
+* **Status:** **v1 DE erstellt, visuell geprüft & im Google Drive abgelegt (26.12.2026)** — Frame-0 Intro-Poster im festen Sugar-Push-Nordic-Slate-Layout (*„Persönlich für Marc Heldt · Gemeinsam WCS weiterdenken“*), **eigene Stimme `voice_r18fhqhrm44a`** (`models/gemini-3.8-flash-tts`, Stil: *energetisch, begeistert, warm, persönlich*), warmes Stereo-Ambient-Piano/Pad-Bett (`Fmaj9 → Cmaj9 → Am9 → G6sus4`), 5 gebrandete Pitch-Slides + 5 Live-Demo-Aufnahmen auf `sugarpush.dance` (Light Mode), Web-/iOS-Encoding (`1280×720`, 30 fps, H.264 High @ Level 3.1, `yuv420p`, `-g 60 -keyint_min 60 -sc_threshold 0`, `-movflags +faststart`, AAC Stereo 48 kHz / 128 kbit/s, **`213,62 s` / `3:33 Min.` / `6.409 Frames` / `16,03 MB`**).
+* **Drive-Ablage (`Google Voice Model`, Ordner-ID `1p0Ni4HbPQH2_svvf5xIa6t6LMGAyTZDm`):**
+  * MP4: `sugarpush-pitch-marc-heldt-de.mp4` (`1LM0taz73Q5H1RI920t0McU1p1AtZTV__`, `16,03 MB`)
+  * Untertitel: `sugarpush-pitch-marc-heldt-de.de.vtt` (`1hSuCui9EAG0RoA5fUZEHVaKXSnHr0LYB`, 26 Cues)
+  * Poster: `sugarpush-pitch-marc-heldt-de-poster.webp` (`1WXpUV0VbyN10rTbddNyn0wNha9SOs8NJ`, `1280×720`)
+* **Generator-Skripte (versioniert im Repo):** `scripts/video/pitch-marc-heldt/` (`generate_tts.py`, `render_slides.mjs`, `record_clips.mjs`, `build_final.py`).
+* **Recherchierte Fakten (Marc Heldt, Düsseldorf):**
+  * Seit 2010 im West Coast Swing; 2013 als einer der ersten Europäer in den USA zertifiziert zum **WCS-Fachtanzlehrer (GSDTA by Skippy Blair)** & **Master Instructor (Global PDIA by Michael Kiehm)**.
+  * Bildet im Auftrag des **ADTV** & **TNW** neue WCS-Tanzlehrende aus (DACH-weite Multiplikator-Wirkung).
+  * **US Open Champion 2023** (Masters Routine), **3. Platz US Open 2024** (Sophisticated Routine mit Sarah Latton), **WSDC All-Star**.
+  * Event Director: **D-TOWNSWING 2027 (WSDC)**, **OsterSwingDing 2027**, **Workshopfestival Düsseldorf 2027** (plus Wochenenden in Hannover, Hameln, Leipzig, *SwingVester*, *Symphony Swing*).
+  * Live-Plattform-Zahlen (Stand 26.12.2026): **831 aktive Events** in **34 Ländern** (**300 DE**, **77 CH**, **17 AT**, **76 FR**, **46 GB**), **168 WSDC**, **61 Pro-Events**, **489 Socials/Partys**.
+* **Kommerzialisierungs-Ausblick (bewusst als Ideensammlung für das neue Jahr markiert):**
+  1. Ticketverkauf direkt über die Plattform / kleine faire Beteiligung pro Ticket.
+  2. **Automatische Wartelisten & Umschreibung** (knüpft direkt an die bestehende Pinnwand an – künftig kein E-Mail-Pingpong mehr für Veranstalter).
+  3. Fairer, transparenter Preis pro größerem Event bei entsprechendem Funktionsumfang (**Beispiel-Idee: 10–20 € pro größerem Event**, ohne Knebelverträge).
+
+### Szenen- & Sprechertext (`207,17 s` Sprache / `213,62 s` gesamt)
+
+| # | Kapitel | Bild / Live-Demo | Sprechertext (DE) |
+| :--- | :--- | :--- | :--- |
+| **01** | `01_intro` (`14,41 s`) | `intro.png` (*Persönlich für Marc Heldt*) | „Hallo Marc! Schön, dass du dir kurz Zeit nimmst. Du hast Interesse bekundet, bei Sugar Push vielleicht sogar als Partner einzusteigen – und genau dafür habe ich dir dieses kurze Video gemacht: mit Energie, mit echten Live-Zahlen und mit einem Ausblick, wohin wir das zusammen bringen können!“ |
+| **02** | `02_why_marc` (`28,63 s`) | `slide_marc.png` (*Ein Pionier für DE & DACH*) | „Warum spreche ich überhaupt mit dir? Ganz einfach: Wenn man in Deutschland, in der DACH-Region und weit darüber hinaus auf West Coast Swing schaut, kommt man an dir nicht vorbei. Seit 2010, als einer der ersten Europäer mit GSDTA- und Global-PDIA-Master-Zertifizierung, hast du über den ADTV, über deine Tanzschule und deine Events diesen Tanz hier mit aufgebaut. Und als US Open Champion 2023 stehst du selbst auf den größten Bühnen der Welt.“ |
+| **03** | `03_map` (`20,06 s`) | Live: `sugarpush.dance/de/weltkarte/` | „Und das sieht man direkt in unseren Daten! Auf sugarpush.dance haben wir heute 831 aktive Events in 34 Ländern – davon 300 allein in Deutschland, 77 in der Schweiz, dazu Österreich, Frankreich, Großbritannien und ganz Europa. Überall da, wo West Coast Swing bei uns boomt, steckt auch deine Aufbauarbeit drin.“ |
+| **04** | `04_overview` (`18,29 s`) | Live: `sugarpush.dance/de/` | „Sugar Push bringt all das an einem einzigen, ruhigen und werbefreien Ort zusammen: fast 500 Socials und Partys, über 60 Pro-Events und 168 WSDC-Festivals weltweit – ohne Account-Zwang, zweisprachig auf Deutsch und Englisch, von Tänzern für Tänzer.“ |
+| **05** | `05_profile` (`15,26 s`) | Live: `sugarpush.dance/de/pros/marc-heldt/` | „Schau dir an, wie das für dich persönlich aussieht: Du hast längst dein eigenes Pro-Profil auf Sugar Push – mit deinen Events von D-TOWNSWING und dem OsterSwingDing in Düsseldorf über dein Workshopfestival bis hin zu deinen Wochenenden in Hannover, Hameln und Leipzig.“ |
+| **06** | `06_planner` (`19,40 s`) | Live: `sugarpush.dance/de/planer/` + Abo-Modal | „Für Tänzerinnen und Tänzer machen wir die Jahresplanung super leicht: Im Event-Planer filtern sie mit einem Klick nach ihrem Standort, Umkreis, Pro-Events oder WSDC-Festivals – sehen Überschneidungen sofort in der Timeline und abonnieren sich genau diese Auswahl als dynamischen Live-Kalender direkt in Apple, Google oder Outlook.“ |
+| **07** | `07_organizers` (`18,97 s`) | Live: `sugarpush.dance/de/for-organizers/` | „Und für Veranstalter – wie dich bei D-TOWNSWING – läuft auf jeder Event-Seite unsere ruhige Pinnwand für Tickets und Partner-Suchen. Mit dem Baukasten bindest du genau dieses Live-Board per Ein-Klick-Snippet direkt in deine eigene Website ein – als volle Liste, kompakten Nudge oder einfachen Link.“ |
+| **08** | `08_outlook_1` (`35,37 s`) | `slide_biz1.png` (*Ausblick & Ideensammlung*) | „Jetzt eine ehrliche Frage, die wir im neuen Jahr zusammen weiterdenken können: Wie kann man Sugar Push langfristig tragen – und damit auch fair Geld verdienen? Das hier ist bewusst erst mal ein Ausblick und eine Ideensammlung: Erstens, Ticketverkäufe direkt über die Plattform oder eine kleine, faire Beteiligung pro Ticket. Zweitens – direkt an unsere Pinnwand anknüpfend – echte automatische Wartelisten! Heute müssen Teilnehmende sich nach einer Einigung ja trotzdem noch per E-Mail beim Veranstalter melden, um das Ticket umschreiben zu lassen. Stell dir vor, genau das baut sich künftig automatisch auf und wieder ab – deutlich weniger manueller Aufwand!“ |
+| **09** | `09_outlook_2` (`21,73 s`) | `slide_biz2.png` (*Faires Veranstalter-Modell · 10–20 €*) | „Und drittens: Je mehr echte Arbeit wir Veranstaltern abnehmen – von der Verwaltung über Rollen-Balance bis zur automatischen Umschreibung – desto selbstverständlicher wird ein schlankes, faires Preismodell: zum Beispiel 10 bis 20 Euro pro größerer Veranstaltung, um das komplette Event sauber über Sugar Push zu managen. Alles noch offen, alles gemeinsam ausarbeitbar!“ |
+| **10** | `10_outro` (`21,50 s`) | `outro.png` (*Lass uns im neuen Jahr sprechen, Marc!*) | „Stell dir vor, was passiert, wenn deine Reichweite, dein Netzwerk und deine Erfahrung auf diese Plattform treffen! Ich habe richtig Lust drauf, das gemeinsam groß zu machen. Mach deine aktuellen Termine erst mal entspannt fertig – und im neuen Jahr sprechen wir in Ruhe darüber, wie eine Partnerschaft konkret aussehen kann. Bis ganz bald, Marc!“ |
+
+### Abstimmungen & offene Punkte
+* [ ] Feedback einholen (Energie/Stimme, Länge, Kommerzialisierungs-Ideen, Formulierung zu Marc).
+* [ ] Nach dem Gespräch im neuen Jahr: Ergebnisse & eventuelle Partnerschafts-Ideen hier fortschreiben.
 
 
 

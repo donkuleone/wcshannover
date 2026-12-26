@@ -1487,6 +1487,12 @@
     "query": "Neumarkter Straße 71, 81673 München",
     "updatedAt": "2026-12-15"
   },
+  "muenchen|tanzsportclub savoy münchen, neumarkter str. 71, 81673 münchen": {
+    "lat": 48.132762,
+    "lng": 11.625331,
+    "query": "Neumarkter Str. 71, 81673 München (DE)",
+    "updatedAt": "2026-12-26"
+  },
   "muenchen|tws im deutschen theater, schwanthalerstraße 13, 80336 münchen": {
     "lat": 48.136898,
     "lng": 11.562043,
@@ -1565,11 +1571,23 @@
     "query": "Nottingham, NG12 3PJ (GB)",
     "updatedAt": "2026-12-23"
   },
+  "nuernberg|monis haus voll musik, vordere cramergasse 11, 90478 nürnberg": {
+    "lat": 49.447586,
+    "lng": 11.101941,
+    "query": "Vordere Cramergasse 11, 90478 Nürnberg (DE)",
+    "updatedAt": "2026-12-26"
+  },
   "nuernberg|myeventworld, klingenhofstraße 40, 90411 nürnberg": {
     "lat": 49.475765,
     "lng": 11.110343,
     "query": "Klingenhofstraße 40, 90411 Nürnberg",
     "updatedAt": "2026-12-16"
+  },
+  "nuernberg|tanzschule köpke, harmoniestr. 8-10, 90489 nürnberg": {
+    "lat": 49.455508,
+    "lng": 11.091013,
+    "query": "Harmoniestr. 8-10, 90489 Nürnberg (DE)",
+    "updatedAt": "2026-12-26"
   },
   "nuernberg|turnhalle willstätter-gymnasium (gegenüber egidienplatz 37, 90403 nürnberg)": {
     "lat": null,

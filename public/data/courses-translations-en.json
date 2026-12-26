@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-26T16:45:37.551Z",
-  "count": 139,
+  "generatedAt": "2026-12-26T16:48:20.800Z",
+  "count": 160,
   "translations": {
     "de-kurs-berlin-fu-advanced-mi": {
       "beschreibung": "Continuing semester course by FU Berlin University Sports for dancers with solid Level 1 skills. The focus is on refined technique, musicality, initial 8-count patterns (especially Whip and variations), as well as individual styling. Regular partner rotation during class.",
@@ -106,6 +106,18 @@
       "mitgliedschaft": "WCS Membership €79/month (all classes + party, cancel monthly, no minimum contract), Light €19/week (1 day/week), Easy €29/week (2 days/week). 7-day trial €29.",
       "preis": "from €19/week · €79/month WCS Membership"
     },
+    "de-kurs-freiburg-time-beg-di": {
+      "beschreibung": "Tuesday session of the 10-week West Coast Swing beginner course at Time in Freiburg. Without any previous dance experience, you will learn key patterns, good connection, and fundamental technique for the social dance floor. Trial class without registration possible during the first two weeks; regular partner rotation.",
+      "preis": "€80 / €60 students (10 weeks)"
+    },
+    "de-kurs-freiburg-time-beg-fr": {
+      "beschreibung": "Friday session of the 10-week West Coast Swing beginner course at Time in Freiburg for beginners with no prior experience. The course covers all basics and fundamental concepts with a focus on relaxed social dancing and having fun with the music. Taster class possible in the first two weeks without registration; regular partner rotation.",
+      "preis": "€80 / €60 students (10 weeks)"
+    },
+    "de-kurs-freiburg-time-beg-mo": {
+      "beschreibung": "10-week West Coast Swing beginner course at Time in Freiburg with no prior experience needed. Covers all basics, patterns, connection, and core concepts for the social dance floor. A non-binding trial class without registration is available during the first two weeks; partners rotate regularly in class, no fixed partner required.",
+      "preis": "€80 / €60 students (10 weeks)"
+    },
     "de-kurs-koeln-csc-schnupper-jan27": {
       "beschreibung": "Beginner taster workshop by Cologne Swing Connection in Cologne (location: Tor 28 on Machabäerstraße). Beyond this intro, the school offers a flexible class system from Level 2 to Level 4 as well as technique, social, and focus classes with the option to switch between dates.",
       "mitgliedschaft": "Single (1×/wk) €54/month (disc. €44), Double (2×/wk) €74/month (disc. €59), All-In €84/month (disc. €68). Minimum term 3 months, then monthly cancellation. Drop-In Social Class €20.",
@@ -164,6 +176,78 @@
       "beschreibung": "Advanced weekly course at West Coast Swing Leipzig (Monday evening). Alongside focused technique training, more advanced patterns such as dips, rides, and one-foot spins are covered. Entry at the start of the month; Traveling Westies pay a €15 drop-in including Open Practice.",
       "mitgliedschaft": "Monthly fee €49.50 (12 mos.) / €54.50 (6 mos.) / €59.50 (1 mo.), concessions €10 less each. Open Practice included.",
       "preis": "From €49.50/month (12 mos.) · Drop-in Traveling Westies €15"
+    },
+    "de-kurs-muenchen-circulo-b1-jan27": {
+      "beschreibung": "Two-day beginner weekend course (2 × 2.5 hrs plus breaks) by CIRCULO Tanzschulen München at Tanzsportclub Savoy for dancers with no prior experience. Covers the basic patterns Sugar Push, Left Side Pass, Underarm Turn, and Tuck Turn as the first building block toward the WCS club. Solo registration possible; fixed couples are formed on site.",
+      "preis": "€95 / person (€10 discount for school/university students, €20 for Savoy members)"
+    },
+    "de-kurs-muenchen-circulo-b2-feb27": {
+      "beschreibung": "Second weekend course by CIRCULO Tanzschulen München (2 × 2.5 hrs plus breaks), building on Beginner 1. The basic patterns are combined and varied; new additions include the Lazy Sugar Push, Tuck Turn Reverse, Same Side Whip, and Basic Whip, along with initial musical variations. Solo registration with partner matching on site possible.",
+      "preis": "€95 / person (€10 discount for school/university students, €20 for Savoy members)"
+    },
+    "de-kurs-muenchen-circulo-f1-mar27": {
+      "beschreibung": "Third weekend course (2 × 2.5 hrs plus breaks) by CIRCULO Tanzschulen München at Tanzsportclub Savoy. Focus is on whip variations (Whip to Close, Whip with Outside Turn, Reverse Whip), the send-out position, and leading with the back of the hand for new pattern combinations. Solo registration with partner matching on site possible.",
+      "preis": "€95 / person (€10 discount for school/university students, €20 for Savoy members)"
+    },
+    "de-kurs-muenchen-circulo-f2-mar27": {
+      "beschreibung": "Fourth and final fundamentals weekend course (2 × 2.5 hrs plus break) by CIRCULO Tanzschulen München at Tanzsportclub Savoy before transitioning to the regular WCS Club. Content covers prep step with inside turn in different variations, back to back, and travelling tuck. Solo registration with partner matching on site possible.",
+      "preis": "95 € / person (10 € discount for students, 20 € for Savoy members)"
+    },
+    "de-kurs-muenchen-circulo-wcs1-di": {
+      "beschreibung": "Weekly West Coast Swing Club by CIRCULO Dance School Munich at Tanzsportclub Savoy for graduates of all four foundational weekends (Beginner 1–2, F1–F2). In a fixed group, technique, styling, partnerwork, musicality, and new patterns are continuously refined. Registration and participation in couples only.",
+      "preis": "Monthly club fee (see website)"
+    },
+    "de-kurs-muenchen-circulo-wcs1-so": {
+      "beschreibung": "Sunday session of the weekly West Coast Swing Club 1 by CIRCULO Dance School Munich at Tanzsportclub Savoy. Following the four sequential weekend workshops, this fixed group continues working on technique, styling, partnerwork, musicality, and versatile patterns. Registration and participation strictly with a fixed partner.",
+      "preis": "Monthly club fee (see website)"
+    },
+    "de-kurs-muenchen-circulo-wcs2-so": {
+      "beschreibung": "Advanced weekly West Coast Swing Club 2 by CIRCULO Dance School Munich at Tanzsportclub Savoy. The focus is on sophisticated technique, individual styling, musicality, more complex partnerwork, and pattern variations within a fixed group. Registration and participation strictly in couples.",
+      "preis": "Monthly club fee (see website)"
+    },
+    "de-kurs-nuernberg-koepke-s1-mi": {
+      "beschreibung": "Beginner course by Tanzschule Köpke (course wcsM62, 6 × 60 minutes) for dancers with no prior WCS experience at Monis Haus voll Musik (Nürnberg St. Peter). Covers the fundamentals and first patterns of West Coast Swing to modern music. Solo registration as Leader or Follower, as well as couple registration, is possible.",
+      "preis": "€95 / person (€85 students; taster class €15)"
+    },
+    "de-kurs-nuernberg-koepke-s1-sa": {
+      "beschreibung": "Saturday session of the West Coast Swing beginner course (course wcs11, 6 × 60 minutes) at the main location of Tanzschule Köpke in Nürnberg. No prior experience required; covers basics, timing, and first typical patterns. Solo registration as Leader or Follower, or couple registration, is possible.",
+      "preis": "€95 / person (€85 students; taster class €15)"
+    },
+    "de-kurs-nuernberg-koepke-s2-mi": {
+      "beschreibung": "Level 2 continuation course (course wcsM21, 6 × 75 minutes) by Tanzschule Köpke at Monis Haus voll Musik (Nürnberg St. Peter). Building on Level 1, WCS technique is refined, and new elements and transitions for social dancing are introduced. Solo registration as Leader or Follower, as well as couple registration, is possible.",
+      "preis": "€115 / person (student discount available)"
+    },
+    "de-kurs-nuernberg-koepke-s2-sa": {
+      "beschreibung": "Saturday session of West Coast Swing Level 2 (course wcs21, 6 × 75 minutes) at the main location of Tanzschule Köpke in Nürnberg. The course builds on the beginner level, deepens leading, following, and connection, and introduces new patterns. Couple registration or solo registration as Leader or Follower possible.",
+      "preis": "€115 / person (student discount available)"
+    },
+    "de-kurs-nuernberg-koepke-s3-mi": {
+      "beschreibung": "Level 3 intermediate course (course wcsM31, 6 × 75 minutes) by Tanzschule Köpke at Monis Haus voll Musik (Nürnberg St. Peter). Covers whip variations, rock'n'go, and extensions for more variety and playfulness on the social dance floor. Solo or couple registration possible.",
+      "preis": "€115 / person (student discount available)"
+    },
+    "de-kurs-nuernberg-koepke-s3-sa": {
+      "beschreibung": "Saturday session of West Coast Swing Level 3 (course wcs31, 6 × 75 minutes) at the main location of Tanzschule Köpke in Nürnberg. Featuring whip variations, rock'n'go, and extensions, the course expands the repertoire for experienced beginners and intermediate dancers. Solo or couple registration possible.",
+      "preis": "€115 / person (student discount available)"
+    },
+    "de-kurs-stuttgart-tanzloft-fund-di": {
+      "beschreibung": "Progressive FUNDAMENTALS program (4 topic blocks of 1 month each) at Tanzloft Stuttgart for dancers beyond the START level. The course expands on the basics with new patterns, variations, body mechanics, and technique. Joining is possible at the start of each monthly block; regular partner rotation, no fixed partner required.",
+      "preis": "From €10 (depending on duration, 50% discount for members)"
+    },
+    "de-kurs-stuttgart-tanzloft-fund-mi": {
+      "beschreibung": "Wednesday session of the four-month West Coast Swing FUNDAMENTALS program at Tanzloft Stuttgart (Hall 1). Building on the START basics, new patterns, combinations, and connection techniques are explored in rotating monthly blocks. Joining is possible every month; partners rotate regularly.",
+      "preis": "From €10 (depending on duration, 50% discount for members)"
+    },
+    "de-kurs-stuttgart-tanzloft-practice-mi": {
+      "beschreibung": "Open, free West Coast Swing Practice Time every Wednesday at Tanzloft Stuttgart for free practice, reinforcing class material, and social dancing. An ideal opportunity to try out new patterns, practice with various dance partners, and get to know the Stuttgart WCS community.",
+      "preis": "Free admission"
+    },
+    "de-kurs-stuttgart-tanzloft-start-fr": {
+      "beschreibung": "Beginner course at Tanzloft Stuttgart (Hall 1) with monthly entry points and no previous experience required. Covers basic steps, rhythm, the characteristic slot, as well as leading, following, and the fundamentals of connection. Partners rotate regularly, so signing up without a fixed dance partner is completely fine.",
+      "preis": "From €10 (depending on duration, 50% discount for members)"
+    },
+    "de-kurs-stuttgart-tanzloft-start-so": {
+      "beschreibung": "Sunday session of the one-month West Coast Swing START course at Tanzloft Stuttgart (Hall 1). Without any previous experience, you will learn basic steps, the slot, rhythm, and introductory connection fundamentals; joining is possible every month. Thanks to regular partner rotation, you can easily attend on your own.",
+      "preis": "From €10 (depending on duration, 50% discount for members)"
     },
     "ev-ahrensburg-edvardsson-beg-jan27": {
       "beschreibung": "6-week West Coast Swing beginner specialty course on Tuesday evenings at Edvardsson DIE Tanzschule in the heart of Ahrensburg. Designed for dancers with no prior experience, the course covers fundamental basics, the elastic slot connection, and first social dance patterns – centrally located at Am alten Markt 14. Public transit: bus stop Ahrensburg, Am Alten Markt (including bus lines 476, 569, 8110; bus 569 connects to Ahrensburg station and U Ahrensburg West / U1).",

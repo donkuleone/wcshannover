@@ -154,8 +154,16 @@ Statt einer teuren $N \times N$-Übersetzungsmatrix trennen wir **drei Schichten
    * **Stufe A (leichtgewichtig, 0 extra HTML-Dateien):** Weitere UI-Sprachen zunächst **rein clientseitig** (`?lang=pl` / `localStorage`) auf `sugarpush.dance` schalten – belastet das 20.000-Dateien-Limit auf Cloudflare Pages **gar nicht**.
    * **Stufe B (später, datenbasiert):** Echte SEO-Subpfade (z. B. `/pl/`) erst für Länder einführen, die nachweislich relevanten Traffic haben.
 
-### Offene Punkte (noch keine Entscheidung zur Umsetzung)
-* [ ] Pilot-Sprache nach DE/EN festlegen (z. B. `pl` oder `fr` zusammen mit dem ersten nicht-deutschsprachigen Kurs-Cluster).
-* [ ] Entscheidung, ab wann `events.source_lang` (kleine Migration) eingeführt wird und wie bestehende EU-Socials (aktuell auf DE) damit umgehen (Bestandsschutz vs. schrittweise Umstellung bei Neuanlage).
+### Konkretisierung `source_lang` vs. Pilot-Sprache (26.12.2026)
+* **`source_lang` vorbereiten (eigenständiger, kleiner Schritt):**
+  * Optionale Spalte `events.source_lang` (`TEXT NOT NULL DEFAULT ''`, ISO-Code wie `de`, `en`, `pl`, `fr`, `sv`, …).
+  * **Bestand:** Bestehende Beschreibungen sind heute praktisch vollständig auf Deutsch verfasst → beim Backfill ehrlich mit `source_lang = 'de'` belegen (**kein** Umschreiben bestehender Texte).
+  * **Nutzen sofort:** `scripts/translate-d1.mjs` und die künftige Anzeige-Kaskade kennen die echte Originalsprache jedes Eintrags; neue Kurse/Socials können bei Bedarf jederzeit in der Landessprache (`pl`, `fr`, …) eingetragen werden.
+* **Was „Pilot-Sprache“ bedeutet (erst beim echten Ausbau eines Landes):**
+  * *Nicht* den Bestand rückwirkend umschreiben, sondern für **ein konkretes Testland** (z. B. Polen `pl` oder Frankreich `fr`): (1) clientseitiges UI-Sprachpaket (~300–500 Strings + Enum-Labels, 0 neue HTML-Dateien) ergänzen, (2) **neue** lokale Kurse/Socials dort direkt mit `source_lang = 'pl'` anlegen + `→ en` übersetzen lassen und (3) Nutzung/Feedback abwarten, bevor weitere Sprachen folgen.
+
+### Offene Punkte
+* [ ] `events.source_lang` umsetzen (Migration, Export/Typen, Backfill `'de'` für Bestand, `translate-d1.mjs`-Anbindung).
+* [ ] Pilot-Sprache nach DE/EN auswählen, sobald der erste nicht-deutschsprachige Kurs-/Social-Cluster nativ gestartet wird (z. B. `pl` oder `fr`).
 
 

@@ -8,18 +8,23 @@ import {
   getCalendarFeedHttpsUrl,
   getCalendarFeedTitle,
   getCalendarFeedWebcalUrl,
+  isSchedulableForCalendarFeed,
   type CalendarFeedDefinition,
   type CalendarFeedGroup,
   type CalendarFeedId,
 } from '../lib/calendarFeeds.ts';
-import { ACTIVE_BRAND } from '../lib/config.ts';
+import { ACTIVE_BRAND, SITE_CONFIG } from '../lib/config.ts';
+import { buildDynamicFeedUrls, describeDynamicFeed } from '../lib/dynamicFeed.ts';
 import { getCurrentLocale } from '../lib/i18n.ts';
+import type { PlannerFilterState } from '../lib/plannerFilter.ts';
 import type { WcsEvent } from '../lib/types.ts';
 
 interface CalendarSubscribeModalProps {
   open: boolean;
   onClose: () => void;
   events: readonly WcsEvent[];
+  filterState?: PlannerFilterState;
+  filteredEvents?: readonly WcsEvent[];
 }
 
 async function copyTextToClipboard(text: string): Promise<boolean> {
@@ -51,9 +56,11 @@ export function CalendarSubscribeModal({
   open,
   onClose,
   events,
+  filterState,
+  filteredEvents,
 }: CalendarSubscribeModalProps) {
   const locale = getCurrentLocale();
-  const [copiedFeedId, setCopiedFeedId] = useState<CalendarFeedId | null>(null);
+  const [copiedFeedId, setCopiedFeedId] = useState<CalendarFeedId | 'dynamic' | null>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
@@ -73,6 +80,19 @@ export function CalendarSubscribeModal({
     }
     return map;
   }, [events]);
+
+  const dynamicFeedInfo = useMemo(() => {
+    if (!filterState) return null;
+    const origin =
+      typeof window !== 'undefined' && window.location?.origin
+        ? window.location.origin
+        : SITE_CONFIG.canonicalUrl.replace(/\/$/, '');
+    const urls = buildDynamicFeedUrls(origin, filterState, locale);
+    const desc = describeDynamicFeed(filterState, locale, ACTIVE_BRAND.title);
+    const sourceEvents = filteredEvents ?? events;
+    const count = sourceEvents.filter((ev) => isSchedulableForCalendarFeed(ev)).length;
+    return { urls, desc, count };
+  }, [filterState, filteredEvents, events, locale]);
 
   if (!open) return null;
 
@@ -114,6 +134,17 @@ export function CalendarSubscribeModal({
       setCopiedFeedId(feed.id);
       window.setTimeout(() => {
         setCopiedFeedId((prev) => (prev === feed.id ? null : prev));
+      }, 2200);
+    }
+  };
+
+  const handleCopyDynamicUrl = async (url: string) => {
+    const ok = await copyTextToClipboard(url);
+    trackUmamiEvent('Kalender: Abo', { feed: 'dynamic', ziel: 'copy' });
+    if (ok) {
+      setCopiedFeedId('dynamic');
+      window.setTimeout(() => {
+        setCopiedFeedId((prev) => (prev === 'dynamic' ? null : prev));
       }, 2200);
     }
   };
@@ -239,6 +270,82 @@ export function CalendarSubscribeModal({
             ✕
           </button>
         </div>
+
+        {dynamicFeedInfo && (
+          <div class="space-y-2.5">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-wcsPink-600 dark:text-wcsPink-400">
+              {locale === 'en' ? 'Your current filter (Live)' : 'Deine aktuelle Auswahl (Live)'}
+            </h4>
+            <div
+              data-feed-id="dynamic"
+              class="rounded-2xl p-3.5 sm:p-4 border bg-wcsPink-500/5 dark:bg-wcsPink-500/10 border-wcsPink-500/40 dark:border-wcsPink-500/40"
+            >
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div class="min-w-0 flex-1 space-y-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <h4 class="text-sm font-extrabold text-wcsNavy-900 dark:text-white leading-snug">
+                      {locale === 'en'
+                        ? 'Subscribe to current selection'
+                        : 'Aktuelle Filterauswahl abonnieren'}
+                    </h4>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-wcsPink-500/15 text-wcsPink-700 dark:text-wcsPink-300 border border-wcsPink-500/30">
+                      {locale === 'en' ? 'Live' : 'Live'}
+                    </span>
+                  </div>
+                  <p class="text-xs text-wcsNavy-600 dark:text-slate-300 leading-relaxed">
+                    {dynamicFeedInfo.desc.summaryLabel}
+                  </p>
+                </div>
+                <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300">
+                  {dynamicFeedInfo.count}{' '}
+                  {locale === 'en'
+                    ? dynamicFeedInfo.count === 1
+                      ? 'event'
+                      : 'events'
+                    : dynamicFeedInfo.count === 1
+                      ? 'Termin'
+                      : 'Termine'}
+                </span>
+              </div>
+
+              <div class="mt-3 flex flex-wrap items-center gap-2">
+                <a
+                  href={dynamicFeedInfo.urls.webcalUrl}
+                  onClick={() => trackUmamiEvent('Kalender: Abo', { feed: 'dynamic', ziel: 'webcal' })}
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-wcsPink-600 text-white hover:bg-wcsPink-700 transition-colors"
+                >
+                  <span>Apple / Outlook</span>
+                </a>
+
+                <a
+                  href={dynamicFeedInfo.urls.googleUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackUmamiEvent('Kalender: Abo', { feed: 'dynamic', ziel: 'google' })}
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
+                >
+                  <span>{locale === 'en' ? 'Google Calendar ↗' : 'Google Kalender ↗'}</span>
+                </a>
+
+                <button
+                  type="button"
+                  onClick={() => handleCopyDynamicUrl(dynamicFeedInfo.urls.httpsUrl)}
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300 hover:border-wcsPink-500 transition-colors cursor-pointer"
+                >
+                  <span>
+                    {copiedFeedId === 'dynamic'
+                      ? locale === 'en'
+                        ? '✓ URL copied'
+                        : '✓ URL kopiert'
+                      : locale === 'en'
+                        ? 'Copy URL'
+                        : 'URL kopieren'}
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
 
         <div class="space-y-4">
           {feedGroups.map((group) => (

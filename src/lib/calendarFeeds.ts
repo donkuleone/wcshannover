@@ -4,6 +4,8 @@ import {
   escapeIcsText,
   parseTimeRange,
 } from './calendar.ts';
+import { HANNOVER_BRAND_CONFIG } from '../brands/hannover/config.ts';
+import { SUGARPUSH_BRAND_CONFIG } from '../brands/sugarpush/config.ts';
 import { ACTIVE_BRAND, SITE_CONFIG } from './config.ts';
 import { getEventLinks, pad2 } from './events.ts';
 import { isProEvent, isRegionalEvent, eventMatchesWsdcRegion } from './filter.ts';
@@ -311,7 +313,14 @@ function sanitizeUidPart(raw: string): string {
   return cleaned || 'wcs-event';
 }
 
-function buildVEventLines(ev: WcsEvent, stamp: string, now: Date): string[] {
+function buildVEventLines(
+  ev: WcsEvent,
+  stamp: string,
+  now: Date,
+  overrides?: { domain?: string; isSugarPush?: boolean; locale?: Locale },
+): string[] {
+  const domain = overrides?.domain ?? FEED_DOMAIN;
+  const isSugarPush = overrides?.isSugarPush ?? IS_SUGARPUSH;
   const payload = buildCalendarPayload(ev, now);
   let dtEnd = payload.dtEnd;
   let rrule = payload.rrule;
@@ -336,7 +345,15 @@ function buildVEventLines(ev: WcsEvent, stamp: string, now: Date): string[] {
     rrule = `${rrule};UNTIL=${untilCompact}T235959Z`;
   }
 
-  const detailUrl = getEventDetailUrl(ev);
+  const detailUrl = getEventDetailUrl(
+    ev,
+    overrides?.locale,
+    overrides?.isSugarPush === undefined
+      ? undefined
+      : overrides.isSugarPush
+        ? SUGARPUSH_BRAND_CONFIG
+        : HANNOVER_BRAND_CONFIG,
+  );
   const links = getEventLinks(ev);
   const primaryUrl = detailUrl || links.anmeldung || links.website || links.quelle || '';
 
@@ -344,7 +361,7 @@ function buildVEventLines(ev: WcsEvent, stamp: string, now: Date): string[] {
   if (payload.description) descParts.push(payload.description);
   if (detailUrl) {
     descParts.push(
-      IS_SUGARPUSH
+      isSugarPush
         ? `Details on sugarpush.dance: ${detailUrl}`
         : `Details auf wcs-hannover.de: ${detailUrl}`,
     );
@@ -352,7 +369,7 @@ function buildVEventLines(ev: WcsEvent, stamp: string, now: Date): string[] {
 
   const lines: string[] = [
     'BEGIN:VEVENT',
-    `UID:${sanitizeUidPart(ev.id)}@${FEED_DOMAIN}`,
+    `UID:${sanitizeUidPart(ev.id)}@${domain}`,
     `DTSTAMP:${stamp}`,
     `DTSTART;TZID=Europe/Berlin:${payload.dtStart}`,
     `DTEND;TZID=Europe/Berlin:${dtEnd}`,
@@ -410,7 +427,7 @@ export function buildCalendarFeedIcs(
 
 /**
  * Erzeugt eine vollständige, RFC-5545-konforme .ics-Datei für eine beliebige Auswahl
- * von Events (z. B. die persönliche Merkliste / „Mein WCS-Jahr“).
+ * von Events (z. B. die persönliche Merkliste / „Mein WCS-Jahr“ oder dynamische Abo-Feeds).
  */
 export function buildMultiEventIcsContent(
   events: readonly WcsEvent[],
@@ -418,16 +435,23 @@ export function buildMultiEventIcsContent(
     calendarName?: string;
     description?: string;
     now?: Date;
+    refreshIntervalHours?: number;
+    domain?: string;
+    prodId?: string;
+    isSugarPush?: boolean;
+    locale?: Locale;
   },
 ): { content: string; exportedCount: number; skippedCount: number } {
   const now = options?.now ?? new Date();
   const stamp = formatUtcStamp(now);
+  const isSugarPush = options?.isSugarPush ?? IS_SUGARPUSH;
+  const prodId = options?.prodId ?? FEED_PRODID;
   const calendarName =
     options?.calendarName ||
-    (IS_SUGARPUSH ? 'My WCS Year (sugarpush.dance)' : 'Mein WCS-Jahr (wcs-hannover.de)');
+    (isSugarPush ? 'My WCS Year (sugarpush.dance)' : 'Mein WCS-Jahr (wcs-hannover.de)');
   const description =
     options?.description ||
-    (IS_SUGARPUSH
+    (isSugarPush
       ? 'Personal West Coast Swing watchlist from Sugar Push.'
       : 'Persönliche Merkliste von West Coast Swing Hannover & Region.');
 
@@ -437,18 +461,29 @@ export function buildMultiEventIcsContent(
   const lines: string[] = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    `PRODID:${FEED_PRODID}`,
+    `PRODID:${prodId}`,
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     `NAME:${escapeIcsText(calendarName)}`,
     `X-WR-CALNAME:${escapeIcsText(calendarName)}`,
     `X-WR-CALDESC:${escapeIcsText(description)}`,
     'X-WR-TIMEZONE:Europe/Berlin',
-    ...EUROPE_BERLIN_VTIMEZONE,
   ];
+  if (options?.refreshIntervalHours && options.refreshIntervalHours > 0) {
+    const hours = Math.round(options.refreshIntervalHours);
+    lines.push(`REFRESH-INTERVAL;VALUE=DURATION:PT${hours}H`);
+    lines.push(`X-PUBLISHED-TTL:PT${hours}H`);
+  }
+  lines.push(...EUROPE_BERLIN_VTIMEZONE);
 
   for (const ev of schedulable) {
-    lines.push(...buildVEventLines(ev, stamp, now));
+    lines.push(
+      ...buildVEventLines(ev, stamp, now, {
+        domain: options?.domain,
+        isSugarPush,
+        locale: options?.locale,
+      }),
+    );
   }
 
   lines.push('END:VCALENDAR');

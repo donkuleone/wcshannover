@@ -1226,6 +1226,8 @@ export function App() {
         open={subscribeModalOpen}
         onClose={() => setSubscribeModalOpen(false)}
         events={events}
+        filterState={filterState}
+        filteredEvents={displayFilteredEvents}
       />
       <WeekendDigestModal
         open={digestModalOpen}

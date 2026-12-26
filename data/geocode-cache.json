@@ -665,6 +665,18 @@
     "query": "20 avenue du Général de Gaulle, 34690 Fabrègues (FR)",
     "updatedAt": "2026-12-25"
   },
+  "falun|dala dansstudio, stallgränd 9, 791 40 falun": {
+    "lat": 60.605886,
+    "lng": 15.653918,
+    "query": "Stallgränd 9, 791 40 Falun (SE)",
+    "updatedAt": "2026-12-26"
+  },
+  "falun|kulturhuset tio14, teatergatan 5 (event-eingang teatergatan 3), 791 62 falun": {
+    "lat": 60.607007,
+    "lng": 15.632306,
+    "query": "Falun (SE)",
+    "updatedAt": "2026-12-26"
+  },
   "frankfurt|tanzschule frankfurt tanzt, reuterweg 16, 60323 frankfurt am main": {
     "lat": 50.117517,
     "lng": 8.671282,
@@ -941,6 +953,12 @@
     "query": "Hobart Town Hall, Hobart, Tasmania, Hobart (AU)",
     "updatedAt": "2026-12-17"
   },
+  "huskvarna|ikhp stugan, norra klevaliden 11, 561 42 huskvarna": {
+    "lat": 57.79187,
+    "lng": 14.273926,
+    "query": "Huskvarna (SE)",
+    "updatedAt": "2026-12-26"
+  },
   "incheon|best western premier incheon airport hotel, incheon (südkorea)": {
     "lat": 37.438311,
     "lng": 126.459703,
@@ -970,6 +988,12 @@
     "lng": 25.771314,
     "query": "Polttolinja 1, 40520 Jyväskylä",
     "updatedAt": "2026-12-18"
+  },
+  "kalmar|dansanten, verkstadsgatan 6b, 392 39 kalmar": {
+    "lat": 56.669002,
+    "lng": 16.341584,
+    "query": "Verkstadsgatan 6B, 392 39 Kalmar (SE)",
+    "updatedAt": "2026-12-26"
   },
   "karlskoga|bygdens danshöla, linnebäck 416, 691 93 karlskoga": {
     "lat": 59.325177,
@@ -1403,6 +1427,12 @@
     "query": "1255 rue Jeanne Mance, Montreal, QC, Kanada, Montreal (CA)",
     "updatedAt": "2026-12-18"
   },
+  "moss|rundhuset, nesparken, 1530 moss": {
+    "lat": 59.436063,
+    "lng": 10.671507,
+    "query": "Nesparken, 1530 Moss (NO)",
+    "updatedAt": "2026-12-26"
+  },
   "muelheim|tanzhaus mülheim, löhberg 22, 45468 mülheim an der ruhr": {
     "lat": 51.428421,
     "lng": 6.881541,
@@ -1546,6 +1576,12 @@
     "lng": 8.195342,
     "query": "26127 Oldenburg",
     "updatedAt": "2026-12-15"
+  },
+  "orebro|dansklubben rockrullarna (stora salen), vaktelvägen 2, haga centrum, 703 48 örebro": {
+    "lat": 59.276643,
+    "lng": 15.164822,
+    "query": "Haga Centrum, 703 48 Örebro (SE)",
+    "updatedAt": "2026-12-26"
   },
   "orlando|rosen plaza, orlando, florida (usa)": {
     "lat": 28.42997,
@@ -2074,6 +2110,12 @@
     "lng": 5.835948,
     "query": "Oosterweg 1, Valkenburg (NL)",
     "updatedAt": "2026-12-23"
+  },
+  "vaxjo|arabygatan 27, 352 46 växjö": {
+    "lat": 56.887819,
+    "lng": 14.782436,
+    "query": "Arabygatan 27, 352 46 Växjö (SE)",
+    "updatedAt": "2026-12-26"
   },
   "veghel|dans & zalencentrum van de burgt, prins willem alexander sportpark 5, 5461 xl veghel": {
     "lat": 51.626184,

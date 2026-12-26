@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-26T00:12:49.839Z",
-  "count": 807,
+  "generatedAt": "2026-12-26T03:18:25.159Z",
+  "count": 825,
   "translations": {
     "at-pro-innsbruck-the-camp-apr27": {
       "beschreibung": "Three-day non-WSDC West Coast Swing weekend in the Tyrolean Alps, organized by DER TANZBOGEN (Vienna) together with Alpine Westies. Five WSDC All-Stars – Chris Piffel & Stella Noldin, Joscha Brick, as well as Attila Kobori & Rahel Greiner – teach six class levels with a selectable track focus on Training Camp (competition prep) or Social Camp (musicality, creativity & styling), accompanied by three socials and two shows.\n\nThe venue is the Great Hall at Kulturhaus VIER UND EINZIG (Hallerstraße 41), directly accessible from Innsbruck Main Station via bus lines 502/504 to \"Ferdinand-Weyrer-Straße / VIER UND EINZIG\". Nearby hotels recommended by the organizers include Hotel Dollinger, Austria Trend Hotel Congress, Basic Hotel Innsbruck, and ibis Innsbruck at the main station.",
@@ -3144,6 +3144,18 @@
       "beschreibung": "Open West Coast Swing Sunday dance hosted by Kom og Dans Bergen at Ulriken bydelssenter opposite Landåshallen. Additional confirmed dates in spring 2027 are February 7, March 7, and April 25, 2027, each from 8:00 to 9:30 PM. Public transit: Skyss bus stops Landåstorget, Hagerups vei, and Langhaugen within short walking distance; parking at Inkluderingssenteret.",
       "preis": "100 NOK (Students 50 NOK)"
     },
+    "no-social-bergen-komogdans-20270207": {
+      "beschreibung": "February Sunday dance for West Coast Swing by Kom og Dans Bergen at Ulriken bydelssenter opposite Landåshallen without advance registration and without a partner. Further dates follow on 2027-03-07 and 2027-04-25. Public transit: Skyss bus stops Landåstorget, Hagerups vei, and Langhaugen within short walking distance; parking available at Inkluderingssenteret.",
+      "preis": "100 NOK (students 50 NOK)"
+    },
+    "no-social-bergen-komogdans-20270307": {
+      "beschreibung": "March Sunday West Coast Swing dance by Kom og Dans Bergen at Ulriken bydelssenter across from Landåshallen. All experience levels dance socially together from 20:00 to 21:30; admission at the door. Public transit: Skyss bus stops Landåstorget, Hagerups vei, and Langhaugen within short walking distance; parking at Inkluderingssenteret.",
+      "preis": "100 NOK (Students 50 NOK)"
+    },
+    "no-social-bergen-komogdans-20270425": {
+      "beschreibung": "April edition of the open West Coast Swing Sunday dance by Kom og Dans Bergen at Ulriken bydelssenter across from Landåshallen with no advance registration and no dance partner required. Public transit: Skyss bus stops Landåstorget, Hagerups vei, and Langhaugen within short walking distance; parking at Inkluderingssenteret.",
+      "preis": "100 NOK (Students 50 NOK)"
+    },
     "no-social-kristiansand-captain-swing-20270115": {
       "beschreibung": "Open Friday and Saturday party nights of the Captain Swing West Coast Swing weekend (15.–17.01.2027) hosted by Kom og Dans Kristiansand at Vågsbygd kultursenter, featuring over 20 hours of social dancing and pro shows. Separate party tickets without a workshop pass can be booked via Checkin for both nights (Followers on waitlist for the full weekend). Public transit: city buses M1, M2, and 12 from Kristiansand city center towards Vågsbygd.",
       "preis": "Fri 300 NOK (Students 200 NOK); Sat 400 NOK (Students 250 NOK)"
@@ -3151,6 +3163,10 @@
     "no-social-kristiansand-komogdans-sonntag": {
       "beschreibung": "Open Sunday social dance night (Swing and West Coast Swing) by Kom og Dans Kristiansand at Vågsbygd kultursenter with no prior registration required (season starts in January). Fruit and occasional cake are served during the break; an open WCS drop-in class for intermediate/advanced dancers usually takes place beforehand from 18:00. Please refrain from wearing perfume. Public transit: city buses M1, M2, and 12 from Kristiansand city center towards Vågsbygd.",
       "preis": "75 NOK (Students/Youth 40 NOK; 10-class punch card 600 / 300 NOK)"
+    },
+    "no-social-moss-swingclub-mittwoch": {
+      "beschreibung": "Weekly open West Coast Swing social evening by Moss Swing Club every Wednesday from 19:00 to 22:00 at Rundhuset in Nesparken, south of Oslo. Outside guests are welcome without a fixed partner. Public transit: bus stops Nesparken or Fleminghjørnet (lines 200, 201, 600, 630, 633, approx. 3 min walk), approx. 10 min from Moss Bussterminal, or around 20 min from Moss stasjon.",
+      "preis": "See organizer website (discount for members)"
     },
     "no-social-oslo-argo-open-practice": {
       "beschreibung": "Weekly open West Coast Swing practice by ARGO Movement right after Thursday classes at the centrally located Studio Orient in downtown Oslo. All levels are welcome to refine technique and routine solo or with a partner (clean indoor change of shoes required). Public transit: all T-bane lines to Stortinget (approx. 3 min walk) or Trikk 17/18/19 to Tinghuset.",
@@ -3163,6 +3179,10 @@
     "no-social-oslo-komogdans-20270314": {
       "beschreibung": "Open West Coast Swing dance evening by Kom og Dans Oslo in the central dance hall at Nordahl Bruns gate 22 with no advance registration required (card payment on site; next date on April 25, 2027). Public transit: Tram stop Holbergs plass (lines 17, 18, 19) and bus 37 are nearby, and approx. 10 minutes on foot from Nationaltheatret stasjon (T-Bane and regional train).",
       "preis": "150 NOK (students up to age 30: 100 NOK)"
+    },
+    "no-social-oslo-komogdans-20270425": {
+      "beschreibung": "April edition of the open West Coast Swing dance evening by Kom og Dans Oslo at the central dance hall on Nordahl Bruns gate 22 with no advance registration needed (card payment at the door). All levels welcome without a dance partner. Public transit: tram stop Holbergs plass (lines 17, 18, 19) and bus 37 close by, as well as approx. a 10-minute walk from Nationaltheatret stasjon.",
+      "preis": "150 NOK (Students up to 30 yrs 100 NOK)"
     },
     "no-social-osoyro-os-swingklubb-20270110": {
       "beschreibung": "Four-hour open West Coast Swing Sunday dance night hosted by Os Swingklubb at Beststovo (Kløvertun) south of Bergen – ideal for practicing class material and enjoying relaxed social dancing across all levels. No pre-registration required, payment via Vipps (138460). Getting there: centrally located in Osøyro via Skyss regional bus from Bergen or on foot, with parking available in the center.",
@@ -3269,6 +3289,14 @@
     "ro-social-bukarest-westies-mittwoch": {
       "beschreibung": "Weekly West Coast Swing practice-party by the long-standing Bucharest Westies community (active since 2010) every Wednesday evening at Club Rio following classes. A relaxed opportunity for local dancers and visitors to practice new moves and get to know the Bucharest scene. Public transit: approx. 5 minutes' walk from Piața Unirii metro station (M1/M2/M3)."
     },
+    "se-social-falun-dala-westies-20270115": {
+      "beschreibung": "Spring kickoff by Dala Westies at Dala Dansstudio in Falun: A free Prova-på taster class starts at 18:00, followed by four hours of open West Coast Swing social dancing until 23:00. No partner needed, complete WCS beginners dance for free, payment on site via Swish. Public transit: Dalatrafik city bus line 15 from Falun Knutpunkten towards Ingarvet.",
+      "preis": "100 SEK (free for WCS beginners)"
+    },
+    "se-social-falun-dala-westies-sonntag": {
+      "beschreibung": "Weekly practice and social evening by Dala Westies every Sunday from 17:30 to 20:00 at Kulturhuset tio14 in Falun (event entrance at Teatergatan 3). All levels can practice and dance West Coast Swing freely, no fixed partner required. Public transit: approx. 500 m walk from Falun Centralstation and around 200 m to the central bus hub Knutpunkten.",
+      "preis": "See organizer website"
+    },
     "se-social-goteborg-ivra-20261229": {
       "beschreibung": "Open West Coast Swing social evening between the years at the central studios of Ivra Järntorget in Gothenburg (optional Egen träning starting at 19:00 beforehand). External dancers are welcome, online pre-registration via the Ivra booking site is required; bring soft dance shoes or socks. Public transit: approx. 100 m to Järntorget stop (various tram and bus lines); parking garage near Hagabadet.",
       "preis": "100 SEK (140 SEK incl. Egen träning from 19:00)"
@@ -3277,17 +3305,33 @@
       "beschreibung": "Twice-weekly open West Coast Swing social at Ivra Järntorget in central Gothenburg following evening classes (during holiday weeks sometimes starting with Egen träning from 19:00). Outside guests book their spot one week in advance online via the Ivra website; wear soft shoes with suede soles or socks. Public transit: Järntorget stop approx. 100 m away.",
       "preis": "100 SEK guests (free for class participants of the same evening)"
     },
-    "se-social-goteborg-ivra-socialdans": {
-      "beschreibung": "Regular West Coast Swing socials by Ivra kurser at Järntorget in Gothenburg (during term time Tue from 8:50 PM, Thu from 8:15 PM; around New Year on 29.12./05.01. and calendar weeks 4–5 starting earlier at 8:00 PM following an open practice hour). Open to dancers not attending classes; online pre-registration required (spots open one week in advance). Public transit: Järntorget stop approx. 100 m away, parking directly outside.",
-      "preis": "100 SEK Social dance (140 SEK incl. self-practice/Egen träning; included with course enrollment)"
-    },
     "se-social-goteborg-west-coast-nights-mittwoch": {
       "beschreibung": "Weekly open West Coast Swing evening by West Coast Nights on Hisingen: Alternating between an all-levels workshop (120/100 SEK) or structured practice (95/75 SEK) at 18:30, followed by free social dancing at 19:30 (knowledge of five basic patterns recommended). Public transit: Spårvagn 5 or 6 from Göteborg C in approx. 15 mins to Sälöfjordsgatan; free on-site parking.",
       "preis": "95–120 SEK guests (members 75–100 SEK; annual membership 100 SEK)"
     },
+    "se-social-jonkoping-ikhp-20270417": {
+      "beschreibung": "Extended spring edition \"WCS Socialdans Deluxe\" by Rhythm and Connection at IKHP Stugan above Huskvarna and Jönköping featuring over five hours of West Coast Swing social dancing until 23:45. Guests from all over Småland and Västergötland are warmly welcome. Public transit: bus line 121 to stop Huskvarna Norrängsskolan (approx. 15 min walk) or Brunstorps gård; parking directly at the building.",
+      "preis": "See organizer website"
+    },
+    "se-social-kalmar-spinnrockarna-20270115": {
+      "beschreibung": "January edition of the four-hour West Coast Swing social evening by Dansklubben Spinnrockarna at the club hall Dansanten in Kalmar (further spring dates on 2027-02-12 and 2027-05-14). Open social dancing from 18:00 to 22:00 without a fixed partner, registration via Mina Aktiviteter. Public transit: Kalmar Länstrafik bus line 404 from Kalmar Centralstation to the Verkstadsgatan stop.",
+      "preis": "See organizer website"
+    },
+    "se-social-kalmar-spinnrockarna-20270212": {
+      "beschreibung": "February edition of the four-hour West Coast Swing social evening at Dansklubben Spinnrockarna in the club hall Dansanten in Kalmar. From 18:00 to 22:00, the regional WCS community dances together without requiring a partner, online booking via the club portal Mina Aktiviteter. Public transit: Kalmar Länstrafik bus line 404 from Kalmar Centralstation to the Verkstadsgatan stop.",
+      "preis": "See organizer website"
+    },
+    "se-social-kalmar-spinnrockarna-20270514": {
+      "beschreibung": "May West Coast Swing social evening with Dansklubben Spinnrockarna at the club's Dansanten hall in Kalmar from 18:00 to 22:00. All experience levels enjoy four hours of open dancing; registration via Mina Aktiviteter is open until the day before. Public transit: Kalmar Länstrafik bus line 404 from Kalmar Centralstation to the Verkstadsgatan stop.",
+      "preis": "See organizer website"
+    },
     "se-social-karlskoga-danshola-20261227": {
       "beschreibung": "Early New Year's Eve edition \"The Great Gatsby WCS Night\" at Bygdens Danshöla near Karlskoga as an open drop-in dance evening without pre-registration. Two short live music sets by Jonathan Ström as well as Mattias Sålder and Louise Bertilsson (Dala Westies) await on the 400 m² wooden dance floor; bring clean indoor shoes without tape. Public transit: regional bus 500 (Örebro–Karlskoga) as well as parking and RV spaces on-site.",
       "preis": "200 SEK (drop-in at the door)"
+    },
+    "se-social-karlskoga-danshola-20270227": {
+      "beschreibung": "Open themed party \"Red WCSNight\" at Bygdens Danshöla near Karlskoga featuring a West Coast Swing workshop at the start and open social dancing until midnight on a 400 m² wooden dance floor. No advance registration needed; please bring clean indoor shoes without tape. Public transit: regional bus 500 (Örebro–Karlskoga) and parking available directly at the venue.",
+      "preis": "100 SEK adults (50 SEK youth 12–20 yrs, under 12 yrs free)"
     },
     "se-social-linkoping-dansarna-20270116": {
       "beschreibung": "Open West Coast Swing social evening by Dansarna.se in the heart of Linköping, featuring a party workshop by Tina and Filippa at 19:00 followed by social dancing until 23:00 (included for day workshop participants, otherwise payment at the door; please bring clean indoor dance shoes). Public transit: entrance on Järnvägsgatan right opposite Linköping Resecentrum.",
@@ -3317,6 +3361,22 @@
       "beschreibung": "Weekly open West Coast Swing practica by United Dance Studios every Thursday evening directly after evening classes on the 4th floor of Center Entré in Malmö. External guests from the Öresund region are also welcome for 50 SEK admission at the front desk; drinks and snacks are available on-site. Public transit: Malmö Värnhem bus hub approx. 250 m away, Östervärn Pågatåg station approx. 500 m; Entré parking garage directly at the building.",
       "preis": "50 SEK guests (free for class participants/pass holders)"
     },
+    "se-social-orebro-rockrullarna-20270116": {
+      "beschreibung": "Open West Coast Swing social evening by Dansklubben Rockrullarna in the large hall at Haga Centrum in Örebro. Between 18:45 and 21:30, outside guests are also warmly welcome without advance registration or partner; fika is included in the admission fee, payment on site via Swish. Public transit: city bus line 6 from Örebro Resecentrum directly to the Haga centrum stop.",
+      "preis": "80 SEK guests (40 SEK members; free with day workshop)"
+    },
+    "se-social-orebro-rockrullarna-20270206": {
+      "beschreibung": "February Saturday open West Coast Swing social at Dansklubben Rockrullarna in Haga Centrum, Örebro. Guests and club members dance from 18:45 to 21:30 without advance registration in the large hall, fika included (payment on site via Swish). Public transit: city bus line 6 from Örebro Resecentrum directly to the Haga centrum stop.",
+      "preis": "80 SEK guests (40 SEK members; free with day workshop)"
+    },
+    "se-social-orebro-rockrullarna-20270227": {
+      "beschreibung": "In late February, Dansklubben Rockrullarna invites you once again to an open West Coast Swing social evening in Örebro. No advance registration needed: just drop by, pay via Swish at the door, and enjoy open dancing with a fika break in the main hall at Haga Centrum. Public transit: city bus line 6 from Örebro Resecentrum directly to the Haga centrum stop.",
+      "preis": "80 SEK guests (40 SEK members; free with daytime workshop)"
+    },
+    "se-social-stockholm-wanna-dance-20270108": {
+      "beschreibung": "Season opener by Wanna Dance at Stockholm's Epic Studios: A one-hour open-level workshop kicks off at 18:00, followed by free West Coast Swing social dancing from 19:00 to 22:00. No advance registration or partner required; payment at the door via Swish or cash. Public transit: directly accessible via T-bana or Tvärbana to Globen station.",
+      "preis": "200 SEK (at the door via Swish or cash)"
+    },
     "se-social-stockholm-wanna-dance-20270115": {
       "beschreibung": "Open West Coast Swing evening by Wanna Dance at their Epic Studios in southern Stockholm, featuring a pre-party workshop at 6:00 PM (Open Level) followed by social dancing until 10:00 PM with DJ Robbelirob. No advance registration or dance partner needed; additional January dates follow on January 22 and January 30, 2027 (kickoff on January 8). Directly accessible via T-bana or Tvärbana to Globen station.",
       "highlight": "Homemade Lyxfika included: At Wanna Dance socials, home-baked pastries, coffee, tea, and fresh fruit are included with admission.",
@@ -3337,11 +3397,6 @@
       "mitgliedschaft": "Club membership with West Coast Swing Umeå required (250 SEK/calendar year)",
       "preis": "Included in club membership (250 SEK/calendar year)"
     },
-    "se-social-umea-wcsumea-dienstag": {
-      "beschreibung": "Weekly West Coast Swing social hour (socialtimme) hosted by West Coast Swing Umeå every Tuesday evening between class blocks at Umeå Folkets Hus on Vasaplan (spring season Jan 26 – Jun 29, 2027). Participation on Tuesdays requires annual club membership (250 SEK); no dance partner needed. Public transit: right at the central Vasaplan bus hub, about a 5-minute walk from Umeå Central Station.",
-      "mitgliedschaft": "Club membership with West Coast Swing Umeå required (250 SEK per calendar year).",
-      "preis": "Included in club membership fee (250 SEK/calendar year)"
-    },
     "se-social-uppsala-danspaviljongen-sommer": {
       "beschreibung": "Weekly summer social series by West Coast Swing Uppsala in collaboration with VEWCS for beginners and experienced dancers alike. Every Tuesday evening starts with an open workshop followed by relaxed social dancing. The pavilion is located in Stadsträdgården park next to Studenternas IP, about a 15-minute walk from Uppsala C central station.",
       "highlight": "Summer open-air dancing at the dance pavilion in Uppsala's Stadsträdgården – every Tuesday evening from mid-May through late August.",
@@ -3354,6 +3409,22 @@
     "se-social-uppsala-vewcs-samstag-20270130": {
       "beschreibung": "Open Saturday social evening by VEWCS at the UDC Arken dance hall in Uppsala-Sala backe with three hours of open West Coast Swing dancing for all levels. Further confirmed Saturday dates in spring 2027 are 27.02., 13.03., and 15.05.2027; along with course participants, outside guests and traveling dancers are warmly welcome.",
       "preis": "130 SEK (free for weekend course participants)"
+    },
+    "se-social-uppsala-vewcs-samstag-20270227": {
+      "beschreibung": "Open Saturday social evening by VEWCS at the UDC Arken dance studio in Uppsala-Sala backe featuring three hours of open West Coast Swing dancing for all experience levels. Along with participants of the daytime workshop, outside guests and travelers without a dance partner are warmly welcome; admission is paid at the door. Centrally located in Sala backe and easily accessible by city bus from Uppsala Resecentrum.",
+      "preis": "130 SEK (free for weekend workshop participants)"
+    },
+    "se-social-uppsala-vewcs-samstag-20270313": {
+      "beschreibung": "March edition of the open Saturday social evening by VEWCS at the UDC Arken dance studio in Uppsala-Sala backe. From 19:00 to 22:00, continuous West Coast Swing music for all levels; outside dancers without a workshop booking and without a dance partner are also warmly welcome with admission at the door. Well connected by city bus from Uppsala Resecentrum.",
+      "preis": "130 SEK (free for weekend workshop participants)"
+    },
+    "se-social-uppsala-vewcs-samstag-20270515": {
+      "beschreibung": "May date of the open Saturday social by VEWCS at the UDC Arken dance studio in Uppsala-Sala backe. Three hours of open West Coast Swing dancing for local Westies and visiting dancers; no dance partner or advance registration required. Those participating in the preceding weekend workshop get into the evening social for free. Accessible by city bus from Uppsala Resecentrum.",
+      "preis": "130 SEK (free for weekend workshop participants)"
+    },
+    "se-social-vaxjo-flow-in-motion-20270109": {
+      "beschreibung": "Six-hour West Coast Swing social party by Flow in Motion in Växjö with a party workshop from 19:00 to 19:30 led by Wayne and Aggi. Dancers who have not booked the day workshop can also join directly in the evening and dance socially until midnight. Public transit: Länstrafiken Kronoberg bus lines 111, 123, 144, 331, and 340 to the Växjö Arabygatan stop.",
+      "preis": "100 SEK (free for day workshop participants)"
     },
     "si-social-ljubljana-buddha-practice": {
       "beschreibung": "Weekly free West Coast Swing open practice on Wednesday evenings at Dancing Buddha Studio in Ljubljana-Stožice, directly following regular WCS classes. Open to local dancers and domestic and international guests; before holidays, the community calendar wcs.si recommends checking the current status.",

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-26T00:12:51.573Z",
+  "updatedAt": "2026-12-26T03:18:26.523Z",
   "snapshots": [
     {
       "date": "2026-12-14",
@@ -1845,10 +1845,10 @@
     {
       "date": "2026-12-26",
       "totals": {
-        "total": 807,
-        "socials": 465,
+        "total": 825,
+        "socials": 483,
         "openWorkshopParties": 20,
-        "socialsTotal": 485,
+        "socialsTotal": 503,
         "kurse": 103,
         "workshops": 36,
         "festivals": 33,
@@ -1861,12 +1861,12 @@
         "regionalHannover": 157,
         "overregionalDe": 125,
         "dach": 394,
-        "europe": 714,
+        "europe": 732,
         "globalNonEurope": 93
       },
       "coverage": {
         "countries": 34,
-        "cities": 269,
+        "cities": 275,
         "euWithSocials": 24,
         "euNoSocials": 0,
         "euLowSocials": 5,
@@ -1874,7 +1874,7 @@
       },
       "quality": {
         "missingCoords": 0,
-        "cityFallbackCoords": 158,
+        "cityFallbackCoords": 157,
         "missingDescription": 0,
         "missingLinks": 0,
         "manualStatus": 2
@@ -1973,8 +1973,8 @@
           23
         ],
         "NO": [
-          17,
-          13
+          22,
+          18
         ],
         "NZ": [
           1,
@@ -1997,8 +1997,8 @@
           0
         ],
         "SE": [
-          27,
-          20
+          40,
+          33
         ],
         "SG": [
           2,

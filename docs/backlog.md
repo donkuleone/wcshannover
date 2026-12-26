@@ -6,6 +6,8 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
 
 > **Nicht-funktionale Anforderung & strategisches Ziel – Performance „immer Bombe“ (insb. Mobil, 26.12.2026):** Top-Performance (schnelles Laden, flüssige Filterwechsel/Scrollen, sofortiges Wiederaufwachen nach App-/Tab-Wechsel) ist ein verbindliches Qualitätsziel für `wcs-hannover.de` und `sugarpush.dance` – besonders auf mobilen Endgeräten. Kein Over-Engineering, aber konsequent gegen Trägheit: keine unbegrenzten DOM-Dumps (Paging/Load More), keine $O(N^2)$-Hot-Paths und schlanke Initial-Payloads, damit Nutzer:innen nie abgeschreckt werden, sondern dauerhaft das Gefühl einer blitzschnellen App haben.
 
+> **Nicht-funktionale Anforderung & Invariante – Flotte Build- & Deploy-Zeiten (26.12.2026):** Build-, Test- und Deploy-Zeiten (Vite/SSG, Vitest, Playwright, GitHub Actions, Cloudflare Pages) sollen dauerhaft möglichst kurz bleiben und dürfen mit wachsendem Datenbestand nicht schleichend ausufern. Bei Architektur-, Build- und Workflow-Änderungen immer pragmatische Beschleunigungsoptionen mitdenken ($O(N)$-SSG statt $O(N^2)$, Caching, Vermeidung unnötiger Doppelarbeit/Full-Scans).
+
 ## Content & Datenqualität
 
 * **Dopplung zwischen `highlight` („Besonderheit“) und `beschreibung` prüfen:**

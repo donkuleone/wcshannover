@@ -1,6 +1,6 @@
 import os, json, base64, urllib.request, urllib.error, subprocess, sys
 
-OUT_DIR = "os.path.join(os.environ.get("OUT_DIR", "videos/calendar-feed"), "tts")"
+OUT_DIR = os.path.join(os.environ.get("OUT_DIR", "videos/calendar-feed"), "tts")
 os.makedirs(OUT_DIR, exist_ok=True)
 
 key = os.environ.get("GEMINI_TTS_RAW_KEY")

@@ -227,6 +227,12 @@
     "query": "Alte Wittener Straße 22, 44803 Bochum",
     "updatedAt": "2026-12-18"
   },
+  "bochum|phönix bochum, bochum": {
+    "lat": 51.503176,
+    "lng": 7.193958,
+    "query": "Phönix Bochum, Bochum (DE)",
+    "updatedAt": "2026-12-26"
+  },
   "bochum|tanzlocation phönix, hattinger straße 821 (eingang & parkplatz: am poter), 44879 bochum-linden": {
     "lat": 51.427007,
     "lng": 7.162517,
@@ -256,6 +262,18 @@
     "lng": 7.119686,
     "query": "53113 Bonn",
     "updatedAt": "2026-12-15"
+  },
+  "bonn|tanzschule bonn tanzt, belderberg 24, 53113 bonn": {
+    "lat": 50.735382,
+    "lng": 7.10489,
+    "query": "Belderberg 24, 53113 Bonn (DE)",
+    "updatedAt": "2026-12-26"
+  },
+  "bonn|tanzschule bonn tanzt, kaiserstraße 63, 53113 bonn": {
+    "lat": 50.728349,
+    "lng": 7.104905,
+    "query": "Kaiserstraße 63, 53113 Bonn (DE)",
+    "updatedAt": "2026-12-26"
   },
   "bordon|forest community centre, pinehill road, bordon, hampshire, gu35 0bs": {
     "lat": 51.107994,
@@ -545,6 +563,24 @@
     "query": "OMNI Dallas, Dallas, TX, Dallas (US)",
     "updatedAt": "2026-12-17"
   },
+  "darmstadt|tu darmstadt usz (s1|03 raum 116), 64289 darmstadt": {
+    "lat": 49.897662,
+    "lng": 8.679001,
+    "query": "64289 Darmstadt (DE)",
+    "updatedAt": "2026-12-26"
+  },
+  "darmstadt|tu darmstadt usz (s1|03 raum 121), 64289 darmstadt": {
+    "lat": 49.897662,
+    "lng": 8.679001,
+    "query": "64289 Darmstadt (DE)",
+    "updatedAt": "2026-12-26"
+  },
+  "darmstadt|tu darmstadt usz (s1|03), 64289 darmstadt": {
+    "lat": 49.897662,
+    "lng": 8.679001,
+    "query": "64289 Darmstadt (DE)",
+    "updatedAt": "2026-12-26"
+  },
   "debrecen|turn termek – turn 2, déli sor 29, 4031 debrecen": {
     "lat": null,
     "lng": null,
@@ -605,6 +641,12 @@
     "query": "Duisburger Straße 93, 40479 Düsseldorf",
     "updatedAt": "2026-12-18"
   },
+  "duesseldorf|tanzschule dresen, duisburger str. 95, 40479 düsseldorf": {
+    "lat": 51.233111,
+    "lng": 6.784638,
+    "query": "Duisburger Str. 95, 40479 Düsseldorf (DE)",
+    "updatedAt": "2026-12-26"
+  },
   "duesseldorf|tanzschule dresen, duisburger straße 93–95, 40479 düsseldorf": {
     "lat": 51.233197,
     "lng": 6.784582,
@@ -646,6 +688,12 @@
     "lng": 11.887262,
     "query": "Rennweg 59, 85435 Erding (DE)",
     "updatedAt": "2026-12-23"
+  },
+  "essen|adtv tanzschule overrath, essen": {
+    "lat": 51.458224,
+    "lng": 7.015817,
+    "query": "Essen (DE)",
+    "updatedAt": "2026-12-26"
   },
   "esslingen|tanz es, blumenstraße 15, 73728 esslingen am neckar": {
     "lat": 48.736422,
@@ -1000,6 +1048,12 @@
     "lng": 14.391736,
     "query": "Linnebäck 416, 691 93 Karlskoga (SE)",
     "updatedAt": "2026-12-23"
+  },
+  "karlsruhe|tanzloft karlsruhe, durmersheimer str. 159, 76185 karlsruhe": {
+    "lat": 48.994479,
+    "lng": 8.344339,
+    "query": "Durmersheimer Str. 159, 76185 Karlsruhe (DE)",
+    "updatedAt": "2026-12-26"
   },
   "karlsruhe|tanzloft karlsruhe, durmersheimer straße 159, 76189 karlsruhe": {
     "lat": 48.994479,
@@ -1373,6 +1427,12 @@
     "query": "Nikolaus-Kopernikus-Straße 17, 55129 Mainz (DE)",
     "updatedAt": "2026-12-23"
   },
+  "mainz|tanzschule manfred s, große bleiche 17, 55116 mainz": {
+    "lat": 50.001241,
+    "lng": 8.26495,
+    "query": "Große Bleiche 17, 55116 Mainz (DE)",
+    "updatedAt": "2026-12-26"
+  },
   "malmo|united dance studios (entré köpcenter, 4. og), fredsgatan 12, 212 12 malmö": {
     "lat": 55.607526,
     "lng": 13.024326,
@@ -1408,6 +1468,12 @@
     "lng": -2.234662,
     "query": "72 Tib Street, Northern Quarter, Manchester M4 1LG (GB)",
     "updatedAt": "2026-12-25"
+  },
+  "mannheim|tanzloft mannheim, u3 21, 68161 mannheim": {
+    "lat": 49.491711,
+    "lng": 8.47307,
+    "query": "U3 21, 68161 Mannheim (DE)",
+    "updatedAt": "2026-12-26"
   },
   "mansfield|envision, mansfield, massachusetts (usa)": {
     "lat": 42.028549,
@@ -1456,6 +1522,12 @@
     "lng": 6.881541,
     "query": "Löhberg 22, 45468 Mülheim an der Ruhr",
     "updatedAt": "2026-12-15"
+  },
+  "muelheim|tanzhaus mülheim, mülheim an der ruhr": {
+    "lat": 51.428374,
+    "lng": 6.881585,
+    "query": "Tanzhaus Mülheim, Mülheim an der Ruhr (DE)",
+    "updatedAt": "2026-12-26"
   },
   "muenchen|adtv tanzschule neubeck, lindwurmstraße 103, 80337 münchen": {
     "lat": 48.128273,
@@ -1810,6 +1882,12 @@
     "lng": 12.062607,
     "query": "Dr.-Gessler-Straße 41, 93051 Regensburg (DE)",
     "updatedAt": "2026-12-24"
+  },
+  "regensburg|danceimperial, dr.-gessler-str. 41, 93051 regensburg": {
+    "lat": 49.006497,
+    "lng": 12.062607,
+    "query": "Dr.-Gessler-Str. 41, 93051 Regensburg (DE)",
+    "updatedAt": "2026-12-26"
   },
   "regensburg|tanzschule danceimperial (saal 4), dr.-gessler-straße 41, 93051 regensburg": {
     "lat": 49.006497,
@@ -2224,6 +2302,12 @@
     "lng": null,
     "query": "Swingvasion, Wellington, Wellington (NZ)",
     "updatedAt": "2026-12-17"
+  },
+  "wiesbaden|tanzschule weber, wilhelmstraße 36, 65183 wiesbaden": {
+    "lat": 50.082294,
+    "lng": 8.244292,
+    "query": "Tanzschule Weber, Wilhelmstraße 36, 65183 Wiesbaden (DE)",
+    "updatedAt": "2026-12-26"
   },
   "wilmington|doubletree by hilton hotel wilmington, wilmington, delaware (usa)": {
     "lat": 39.81963,

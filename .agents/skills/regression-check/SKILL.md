@@ -16,7 +16,7 @@ Führe diese Checkliste nach jeder Änderung an `src/`, `index.html` oder `publi
 Prüfe im Diff (`src/lib/config.ts`, `src/components/`, `index.html`):
 
 1. **Sauberer Rahmen:** Beginnt `index.html` exakt mit `<!DOCTYPE html>` und endet mit `</html>` ohne Markdown-Backticks, und baut `npm run build` fehlerfrei?
-2. **Feste IDs unverändert:** Sind `LOGO_FILE_ID`, `SPOTIFY_PLAYLIST_ID`, Umami Website-ID und die zwei `localStorage`-Keys (`wcs-theme`, `wcs-geocode-cache-v1`) unverändert?
+2. **Feste IDs unverändert:** Sind `LOGO_FILE_ID`, `SPOTIFY_PLAYLIST_ID`, Umami Website-ID und die stabilen `localStorage`-Keys (`wcs-theme`, `wcs-geocode-cache-v1`, `wcs-saved-events-v1`, `wcs-home-city-v1`) unverändert?
 3. **Impressum & Tabu-Liste:** Steht exakt `Rolf Kulemann` (ohne „h“) im Impressum? Wurde keiner der 11 Tabu-Punkte aus `GEMINI.md` versehentlich eingeführt?
 4. **Tracking erhalten & mitdenken:** Sind alle `data-umami-event`-Attribute und `trackUmamiEvent()`-Aufrufe (insbesondere `BPM-Zähler öffnen`, `BPM gemessen` und alle Filter-Events) intakt, und wurden neue/geänderte Funktionen gemäß Abschnitt 5 von `GEMINI.md` mit sinnvollem Umami-Tracking versehen?
 

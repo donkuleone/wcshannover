@@ -816,6 +816,344 @@ export interface EventDetailTemplateOptions {
   hasEnTranslation?: boolean;
   landingLinks?: Array<{ label: string; href: string }>;
   context?: EventDetailRenderContext;
+  externalAssets?: {
+    cssHref?: string;
+    scriptSrc?: string;
+  };
+}
+
+/**
+ * Returns the shared CSS bundle for static event detail pages (safe to emit once as a hashed asset).
+ */
+export function getEventDetailSharedCss(): string {
+  return `${SHARED_INLINE_CSS}${BOARD_INLINE_CSS}`;
+}
+
+function buildEventDetailUiScript(locale: 'de' | 'en', isPreview = false): string {
+  const isEn = locale === 'en';
+  const menuOpen = isEn ? 'Open menu' : 'Menü öffnen';
+  const menuClose = isEn ? 'Close menu' : 'Menü schließen';
+  const darkToggle = isEn ? 'Switch to dark mode' : 'Zum Dunkelmodus wechseln';
+  const lightToggle = isEn ? 'Switch to light mode' : 'Zum Hellmodus wechseln';
+  const shareCopied = isEn ? 'Copied' : 'Kopiert';
+  const removeWatchLabel = isEn
+    ? 'Remove event from watchlist'
+    : 'Veranstaltung von der Merkliste entfernen';
+  const addWatchLabel = isEn
+    ? 'Save event to watchlist'
+    : 'Veranstaltung zur Merkliste hinzufügen';
+  const savedText = isEn ? 'Saved' : 'Gemerkt';
+  const saveText = isEn ? 'Save' : 'Merken';
+  const watchlistText = isEn ? 'Watchlist' : 'Merkliste';
+
+  return `
+    (function () {
+      ${isPreview ? 'return;' : ''}
+      var wsdcFlag = (document.body && document.body.getAttribute('data-wsdc')) || 'nein';
+      var proFlag = (document.body && document.body.getAttribute('data-pro')) || 'nein';
+      var btn = document.getElementById('theme-toggle-btn');
+      function syncThemeBtnLabel() {
+        if (!btn) return;
+        var isDark = document.documentElement.classList.contains('dark');
+        btn.setAttribute('aria-label', isDark ? '${lightToggle}' : '${darkToggle}');
+      }
+      if (btn) {
+        syncThemeBtnLabel();
+        btn.addEventListener('click', function () {
+          var isDark = document.documentElement.classList.toggle('dark');
+          syncThemeBtnLabel();
+          try { localStorage.setItem('wcs-theme', isDark ? 'dark' : 'light'); } catch (err) {}
+        });
+      }
+
+      var navPlannerDropdown = document.getElementById('nav-planner-dropdown');
+      var navPlannerBtn = document.getElementById('nav-planner-dropdown-btn');
+      var navPlannerMenu = document.getElementById('nav-planner-dropdown-menu');
+      if (navPlannerDropdown && navPlannerBtn && navPlannerMenu) {
+        function closeNavPlannerMenu() {
+          navPlannerMenu.hidden = true;
+          navPlannerDropdown.classList.remove('open');
+          navPlannerBtn.setAttribute('aria-expanded', 'false');
+        }
+        navPlannerBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var willOpen = navPlannerMenu.hidden;
+          navPlannerMenu.hidden = !willOpen;
+          navPlannerDropdown.classList.toggle('open', willOpen);
+          navPlannerBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        });
+        navPlannerMenu.addEventListener('click', function () {
+          closeNavPlannerMenu();
+        });
+        document.addEventListener('click', function (e) {
+          if (!navPlannerMenu.hidden && !navPlannerDropdown.contains(e.target)) {
+            closeNavPlannerMenu();
+          }
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && !navPlannerMenu.hidden) {
+            closeNavPlannerMenu();
+            navPlannerBtn.focus();
+          }
+        });
+      }
+
+      var mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      var mobileMenu = document.getElementById('mobile-menu');
+      if (mobileMenuBtn && mobileMenu) {
+        function setMobileMenuOpen(open) {
+          mobileMenu.hidden = !open;
+          mobileMenuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          mobileMenuBtn.setAttribute('aria-label', open ? '${menuClose}' : '${menuOpen}');
+        }
+        mobileMenuBtn.addEventListener('click', function () {
+          setMobileMenuOpen(mobileMenu.hidden);
+        });
+        mobileMenu.addEventListener('click', function (e) {
+          if (e.target && e.target.closest && e.target.closest('a')) {
+            setMobileMenuOpen(false);
+          }
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && !mobileMenu.hidden) {
+            setMobileMenuOpen(false);
+            mobileMenuBtn.focus();
+          }
+        });
+      }
+
+      var calDropdown = document.getElementById('detail-cal-dropdown');
+      var calBtn = document.getElementById('detail-cal-btn');
+      var calMenu = document.getElementById('detail-cal-menu');
+      if (calDropdown && calBtn && calMenu) {
+        function closeCalMenu() {
+          calMenu.hidden = true;
+          calDropdown.classList.remove('open');
+          calBtn.setAttribute('aria-expanded', 'false');
+        }
+        calBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var willOpen = calMenu.hidden;
+          calMenu.hidden = !willOpen;
+          calDropdown.classList.toggle('open', willOpen);
+          calBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        });
+        calMenu.addEventListener('click', function () {
+          closeCalMenu();
+        });
+        document.addEventListener('click', function (e) {
+          if (!calMenu.hidden && !calDropdown.contains(e.target)) {
+            closeCalMenu();
+          }
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && !calMenu.hidden) {
+            closeCalMenu();
+            calBtn.focus();
+          }
+        });
+      }
+
+      var logoImg = document.getElementById('brand-logo-img');
+      if (logoImg) {
+        var logoCandidates = ${JSON.stringify(LOGO_URL_CANDIDATES)};
+        var logoIdx = 0;
+        function advanceLogo() {
+          logoIdx += 1;
+          if (logoIdx < logoCandidates.length) {
+            logoImg.src = logoCandidates[logoIdx];
+          } else if (logoImg.parentNode) {
+            logoImg.parentNode.innerHTML =
+              '<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+              '<rect width="120" height="120" rx="16" fill="#FFFFFF"/>' +
+              '<circle cx="44" cy="38" r="7" stroke="#161E31" stroke-width="3.5"/>' +
+              '<path d="M44 45C44 62 39 74 33 92M44 66L54 92M44 52L62 59" stroke="#161E31" stroke-width="3.5" stroke-linecap="round"/>' +
+              '<circle cx="76" cy="40" r="7" stroke="#161E31" stroke-width="3.5"/>' +
+              '<path d="M68 37C73 29 86 30 90 39" stroke="#E83E8C" stroke-width="5" stroke-linecap="round"/>' +
+              '<path d="M76 47C74 63 79 75 86 92M75 67L64 92M76 53L62 59" stroke="#161E31" stroke-width="3.5" stroke-linecap="round"/>' +
+              '</svg>';
+          }
+        }
+        logoImg.addEventListener('error', advanceLogo);
+        if (logoImg.complete && logoImg.naturalWidth === 0) {
+          advanceLogo();
+        }
+      }
+
+      var watchBtn = document.getElementById('detail-watchlist-btn');
+      var watchLink = document.getElementById('detail-watchlist-link');
+      if (watchBtn) {
+        var WATCH_KEY = 'wcs-saved-events-v1';
+        var watchEventId = watchBtn.getAttribute('data-watchlist-id') || '';
+        function readWatchIds() {
+          try {
+            var raw = localStorage.getItem(WATCH_KEY);
+            if (!raw) return [];
+            var arr = JSON.parse(raw);
+            if (!Array.isArray(arr)) return [];
+            return arr.filter(function (x) { return typeof x === 'string' && x.trim().length > 0; });
+          } catch (err) {
+            return [];
+          }
+        }
+        function writeWatchIds(ids) {
+          try {
+            if (ids.length === 0) {
+              localStorage.removeItem(WATCH_KEY);
+            } else {
+              localStorage.setItem(WATCH_KEY, JSON.stringify(ids));
+            }
+          } catch (err) {}
+        }
+        function syncWatchUi() {
+          var ids = readWatchIds();
+          var saved = ids.indexOf(watchEventId) !== -1;
+          watchBtn.setAttribute('aria-pressed', saved ? 'true' : 'false');
+          watchBtn.setAttribute(
+            'aria-label',
+            saved
+              ? '${removeWatchLabel}'
+              : '${addWatchLabel}'
+          );
+          watchBtn.classList.toggle('btn-saved', saved);
+          var starEl = watchBtn.querySelector('.watchlist-star');
+          var labelEl = watchBtn.querySelector('.watchlist-label');
+          if (starEl) starEl.textContent = saved ? '★' : '☆';
+          if (labelEl) labelEl.textContent = saved ? '${savedText}' : '${saveText}';
+          if (watchLink) {
+            watchLink.hidden = ids.length === 0;
+            if (ids.length > 0) {
+              watchLink.textContent = '${watchlistText} (' + ids.length + ') →';
+            }
+          }
+        }
+        syncWatchUi();
+        watchBtn.addEventListener('click', function () {
+          if (!watchEventId) return;
+          var ids = readWatchIds();
+          var idx = ids.indexOf(watchEventId);
+          var added = false;
+          if (idx !== -1) {
+            ids.splice(idx, 1);
+          } else {
+            ids.push(watchEventId);
+            added = true;
+          }
+          writeWatchIds(ids);
+          syncWatchUi();
+          try {
+            if (window.umami && typeof window.umami.track === 'function') {
+              window.umami.track('Merkliste: Event', {
+                aktion: added ? 'hinzufuegen' : 'entfernen',
+                bereich: 'Detailseite',
+                wsdc: wsdcFlag,
+                pro: proFlag
+              });
+            }
+          } catch (err) {}
+        });
+        window.addEventListener('storage', function (e) {
+          if (e.key === null || e.key === WATCH_KEY) syncWatchUi();
+        });
+      }
+
+      var shareBtn = document.getElementById('share-event-btn');
+      if (!shareBtn) return;
+      var resetTimer = null;
+      var shareDefaultHtml = shareBtn.innerHTML;
+      var shareCopiedHtml =
+        '<svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">' +
+        '<path stroke-linecap="round" stroke-linejoin="round" d="M4.5 10.5l3.5 3.5 7.5-8"/>' +
+        '</svg><span>${shareCopied}</span>';
+
+      function trackShare(methode) {
+        try {
+          if (window.umami && typeof window.umami.track === 'function') {
+            window.umami.track('Event teilen', {
+              bereich: 'Detailseite',
+              methode: methode,
+              wsdc: wsdcFlag,
+              pro: proFlag
+            });
+          }
+        } catch (err) {}
+      }
+
+      function copyFallback(text) {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          var ok = document.execCommand && document.execCommand('copy');
+          document.body.removeChild(ta);
+          return Boolean(ok);
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function showCopied() {
+        shareBtn.innerHTML = shareCopiedHtml;
+        shareBtn.classList.add('btn-copied');
+        if (resetTimer) window.clearTimeout(resetTimer);
+        resetTimer = window.setTimeout(function () {
+          shareBtn.innerHTML = shareDefaultHtml;
+          shareBtn.classList.remove('btn-copied');
+          resetTimer = null;
+        }, 2200);
+      }
+
+      shareBtn.addEventListener('click', function () {
+        var url = shareBtn.getAttribute('data-share-url') || window.location.href;
+        var title = shareBtn.getAttribute('data-share-title') || document.title;
+        var text = shareBtn.getAttribute('data-share-text') || document.title;
+        var isCoarse =
+          window.matchMedia &&
+          (window.matchMedia('(pointer: coarse)').matches ||
+            window.matchMedia('(hover: none)').matches);
+
+        function doCopy() {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(function () {
+              showCopied();
+              trackShare('clipboard');
+            }, function () {
+              if (copyFallback(url)) {
+                showCopied();
+                trackShare('clipboard');
+              }
+            });
+          } else if (copyFallback(url)) {
+            showCopied();
+            trackShare('clipboard');
+          }
+        }
+
+        if (isCoarse && typeof navigator.share === 'function') {
+          navigator.share({ title: title, text: text, url: url }).then(function () {
+            trackShare('share');
+          }, function (err) {
+            if (err && err.name === 'AbortError') return;
+            doCopy();
+          });
+        } else {
+          doCopy();
+        }
+      });
+    })();`;
+}
+
+/**
+ * Returns the combined UI + board script for static event detail pages (safe to emit once per brand+locale).
+ */
+export function getEventDetailSharedScript(brandId: string, locale: 'de' | 'en'): string {
+  return `${buildEventDetailUiScript(locale, false)}\n${getBoardInlineScript(brandId, locale)}`;
 }
 
 export function renderStaticEventDetailHtml(
@@ -1362,9 +1700,13 @@ export function renderStaticEventDetailHtml(
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-  <style>${SHARED_INLINE_CSS}${BOARD_INLINE_CSS}${previewCss}</style>
+  ${
+    options.externalAssets?.cssHref && !isPreview
+      ? `<link rel="stylesheet" href="${escapeHtml(options.externalAssets.cssHref)}" />${previewCss ? `\n  <style>${previewCss}</style>` : ''}`
+      : `<style>${SHARED_INLINE_CSS}${BOARD_INLINE_CSS}${previewCss}</style>`
+  }
 </head>
-<body>
+<body data-wsdc="${wsdcFlag}" data-pro="${proFlag}">
   ${headerHtml}
 
   <main class="wrap">
@@ -1811,307 +2153,11 @@ export function renderStaticEventDetailHtml(
   </footer>`
   }
 
-  <script>
-    (function () {
-      ${isPreview ? 'return;' : ''}
-      var btn = document.getElementById('theme-toggle-btn');
-      function syncThemeBtnLabel() {
-        if (!btn) return;
-        var isDark = document.documentElement.classList.contains('dark');
-        btn.setAttribute('aria-label', isDark ? '${L.lightToggle}' : '${L.darkToggle}');
-      }
-      if (btn) {
-        syncThemeBtnLabel();
-        btn.addEventListener('click', function () {
-          var isDark = document.documentElement.classList.toggle('dark');
-          syncThemeBtnLabel();
-          try { localStorage.setItem('wcs-theme', isDark ? 'dark' : 'light'); } catch (err) {}
-        });
-      }
-
-      var navPlannerDropdown = document.getElementById('nav-planner-dropdown');
-      var navPlannerBtn = document.getElementById('nav-planner-dropdown-btn');
-      var navPlannerMenu = document.getElementById('nav-planner-dropdown-menu');
-      if (navPlannerDropdown && navPlannerBtn && navPlannerMenu) {
-        function closeNavPlannerMenu() {
-          navPlannerMenu.hidden = true;
-          navPlannerDropdown.classList.remove('open');
-          navPlannerBtn.setAttribute('aria-expanded', 'false');
-        }
-        navPlannerBtn.addEventListener('click', function (e) {
-          e.stopPropagation();
-          var willOpen = navPlannerMenu.hidden;
-          navPlannerMenu.hidden = !willOpen;
-          navPlannerDropdown.classList.toggle('open', willOpen);
-          navPlannerBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-        });
-        navPlannerMenu.addEventListener('click', function () {
-          closeNavPlannerMenu();
-        });
-        document.addEventListener('click', function (e) {
-          if (!navPlannerMenu.hidden && !navPlannerDropdown.contains(e.target)) {
-            closeNavPlannerMenu();
-          }
-        });
-        document.addEventListener('keydown', function (e) {
-          if (e.key === 'Escape' && !navPlannerMenu.hidden) {
-            closeNavPlannerMenu();
-            navPlannerBtn.focus();
-          }
-        });
-      }
-
-      var mobileMenuBtn = document.getElementById('mobile-menu-btn');
-      var mobileMenu = document.getElementById('mobile-menu');
-      if (mobileMenuBtn && mobileMenu) {
-        function setMobileMenuOpen(open) {
-          mobileMenu.hidden = !open;
-          mobileMenuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-          mobileMenuBtn.setAttribute('aria-label', open ? '${L.menuClose}' : '${L.menuOpen}');
-        }
-        mobileMenuBtn.addEventListener('click', function () {
-          setMobileMenuOpen(mobileMenu.hidden);
-        });
-        mobileMenu.addEventListener('click', function (e) {
-          if (e.target && e.target.closest && e.target.closest('a')) {
-            setMobileMenuOpen(false);
-          }
-        });
-        document.addEventListener('keydown', function (e) {
-          if (e.key === 'Escape' && !mobileMenu.hidden) {
-            setMobileMenuOpen(false);
-            mobileMenuBtn.focus();
-          }
-        });
-      }
-
-      var calDropdown = document.getElementById('detail-cal-dropdown');
-      var calBtn = document.getElementById('detail-cal-btn');
-      var calMenu = document.getElementById('detail-cal-menu');
-      if (calDropdown && calBtn && calMenu) {
-        function closeCalMenu() {
-          calMenu.hidden = true;
-          calDropdown.classList.remove('open');
-          calBtn.setAttribute('aria-expanded', 'false');
-        }
-        calBtn.addEventListener('click', function (e) {
-          e.stopPropagation();
-          var willOpen = calMenu.hidden;
-          calMenu.hidden = !willOpen;
-          calDropdown.classList.toggle('open', willOpen);
-          calBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-        });
-        calMenu.addEventListener('click', function () {
-          closeCalMenu();
-        });
-        document.addEventListener('click', function (e) {
-          if (!calMenu.hidden && !calDropdown.contains(e.target)) {
-            closeCalMenu();
-          }
-        });
-        document.addEventListener('keydown', function (e) {
-          if (e.key === 'Escape' && !calMenu.hidden) {
-            closeCalMenu();
-            calBtn.focus();
-          }
-        });
-      }
-
-      var logoImg = document.getElementById('brand-logo-img');
-      if (logoImg) {
-        var logoCandidates = ${JSON.stringify(LOGO_URL_CANDIDATES)};
-        var logoIdx = 0;
-        function advanceLogo() {
-          logoIdx += 1;
-          if (logoIdx < logoCandidates.length) {
-            logoImg.src = logoCandidates[logoIdx];
-          } else if (logoImg.parentNode) {
-            logoImg.parentNode.innerHTML =
-              '<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-              '<rect width="120" height="120" rx="16" fill="#FFFFFF"/>' +
-              '<circle cx="44" cy="38" r="7" stroke="#161E31" stroke-width="3.5"/>' +
-              '<path d="M44 45C44 62 39 74 33 92M44 66L54 92M44 52L62 59" stroke="#161E31" stroke-width="3.5" stroke-linecap="round"/>' +
-              '<circle cx="76" cy="40" r="7" stroke="#161E31" stroke-width="3.5"/>' +
-              '<path d="M68 37C73 29 86 30 90 39" stroke="#E83E8C" stroke-width="5" stroke-linecap="round"/>' +
-              '<path d="M76 47C74 63 79 75 86 92M75 67L64 92M76 53L62 59" stroke="#161E31" stroke-width="3.5" stroke-linecap="round"/>' +
-              '</svg>';
-          }
-        }
-        logoImg.addEventListener('error', advanceLogo);
-        if (logoImg.complete && logoImg.naturalWidth === 0) {
-          advanceLogo();
-        }
-      }
-
-      var watchBtn = document.getElementById('detail-watchlist-btn');
-      var watchLink = document.getElementById('detail-watchlist-link');
-      if (watchBtn) {
-        var WATCH_KEY = 'wcs-saved-events-v1';
-        var watchEventId = watchBtn.getAttribute('data-watchlist-id') || '';
-        function readWatchIds() {
-          try {
-            var raw = localStorage.getItem(WATCH_KEY);
-            if (!raw) return [];
-            var arr = JSON.parse(raw);
-            if (!Array.isArray(arr)) return [];
-            return arr.filter(function (x) { return typeof x === 'string' && x.trim().length > 0; });
-          } catch (err) {
-            return [];
-          }
-        }
-        function writeWatchIds(ids) {
-          try {
-            if (ids.length === 0) {
-              localStorage.removeItem(WATCH_KEY);
-            } else {
-              localStorage.setItem(WATCH_KEY, JSON.stringify(ids));
-            }
-          } catch (err) {}
-        }
-        function syncWatchUi() {
-          var ids = readWatchIds();
-          var saved = ids.indexOf(watchEventId) !== -1;
-          watchBtn.setAttribute('aria-pressed', saved ? 'true' : 'false');
-          watchBtn.setAttribute(
-            'aria-label',
-            saved
-              ? '${isEn ? 'Remove event from watchlist' : 'Veranstaltung von der Merkliste entfernen'}'
-              : '${isEn ? 'Save event to watchlist' : 'Veranstaltung zur Merkliste hinzufügen'}'
-          );
-          watchBtn.classList.toggle('btn-saved', saved);
-          var starEl = watchBtn.querySelector('.watchlist-star');
-          var labelEl = watchBtn.querySelector('.watchlist-label');
-          if (starEl) starEl.textContent = saved ? '★' : '☆';
-          if (labelEl) labelEl.textContent = saved ? '${isEn ? 'Saved' : 'Gemerkt'}' : '${isEn ? 'Save' : 'Merken'}';
-          if (watchLink) {
-            watchLink.hidden = ids.length === 0;
-            if (ids.length > 0) {
-              watchLink.textContent = '${isEn ? 'Watchlist' : 'Merkliste'} (' + ids.length + ') →';
-            }
-          }
-        }
-        syncWatchUi();
-        watchBtn.addEventListener('click', function () {
-          if (!watchEventId) return;
-          var ids = readWatchIds();
-          var idx = ids.indexOf(watchEventId);
-          var added = false;
-          if (idx !== -1) {
-            ids.splice(idx, 1);
-          } else {
-            ids.push(watchEventId);
-            added = true;
-          }
-          writeWatchIds(ids);
-          syncWatchUi();
-          try {
-            if (window.umami && typeof window.umami.track === 'function') {
-              window.umami.track('Merkliste: Event', {
-                aktion: added ? 'hinzufuegen' : 'entfernen',
-                bereich: 'Detailseite',
-                wsdc: '${wsdcFlag}',
-                pro: '${proFlag}'
-              });
-            }
-          } catch (err) {}
-        });
-        window.addEventListener('storage', function (e) {
-          if (e.key === null || e.key === WATCH_KEY) syncWatchUi();
-        });
-      }
-
-      var shareBtn = document.getElementById('share-event-btn');
-      if (!shareBtn) return;
-      var resetTimer = null;
-      var shareDefaultHtml = shareBtn.innerHTML;
-      var shareCopiedHtml =
-        '<svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">' +
-        '<path stroke-linecap="round" stroke-linejoin="round" d="M4.5 10.5l3.5 3.5 7.5-8"/>' +
-        '</svg><span>${L.shareCopied}</span>';
-
-      function trackShare(methode) {
-        try {
-          if (window.umami && typeof window.umami.track === 'function') {
-            window.umami.track('Event teilen', {
-              bereich: 'Detailseite',
-              methode: methode,
-              wsdc: '${wsdcFlag}',
-              pro: '${proFlag}'
-            });
-          }
-        } catch (err) {}
-      }
-
-      function copyFallback(text) {
-        try {
-          var ta = document.createElement('textarea');
-          ta.value = text;
-          ta.setAttribute('readonly', '');
-          ta.style.position = 'fixed';
-          ta.style.left = '-9999px';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.focus();
-          ta.select();
-          var ok = document.execCommand && document.execCommand('copy');
-          document.body.removeChild(ta);
-          return Boolean(ok);
-        } catch (err) {
-          return false;
-        }
-      }
-
-      function showCopied() {
-        shareBtn.innerHTML = shareCopiedHtml;
-        shareBtn.classList.add('btn-copied');
-        if (resetTimer) window.clearTimeout(resetTimer);
-        resetTimer = window.setTimeout(function () {
-          shareBtn.innerHTML = shareDefaultHtml;
-          shareBtn.classList.remove('btn-copied');
-          resetTimer = null;
-        }, 2200);
-      }
-
-      shareBtn.addEventListener('click', function () {
-        var url = shareBtn.getAttribute('data-share-url') || window.location.href;
-        var title = shareBtn.getAttribute('data-share-title') || document.title;
-        var text = shareBtn.getAttribute('data-share-text') || document.title;
-        var isCoarse =
-          window.matchMedia &&
-          (window.matchMedia('(pointer: coarse)').matches ||
-            window.matchMedia('(hover: none)').matches);
-
-        function doCopy() {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(url).then(function () {
-              showCopied();
-              trackShare('clipboard');
-            }, function () {
-              if (copyFallback(url)) {
-                showCopied();
-                trackShare('clipboard');
-              }
-            });
-          } else if (copyFallback(url)) {
-            showCopied();
-            trackShare('clipboard');
-          }
-        }
-
-        if (isCoarse && typeof navigator.share === 'function') {
-          navigator.share({ title: title, text: text, url: url }).then(function () {
-            trackShare('share');
-          }, function (err) {
-            if (err && err.name === 'AbortError') return;
-            doCopy();
-          });
-        } else {
-          doCopy();
-        }
-      });
-    })();
-  </script>
-  ${isPreview ? '' : `<script>${getBoardInlineScript(ACTIVE_BRAND.id, locale)}</script>`}
+  ${
+    options.externalAssets?.scriptSrc && !isPreview
+      ? `<script defer src="${escapeHtml(options.externalAssets.scriptSrc)}"></script>`
+      : `<script>${buildEventDetailUiScript(locale, isPreview)}</script>${isPreview ? "" : `\n  <script>${getBoardInlineScript(ACTIVE_BRAND.id, locale)}</script>`}`
+  }
   ${!isPreview && SITE_CONFIG.umamiWebsiteId ? buildInlineReadEngagementScript('Detailseite') : ''}
 </body>
 </html>

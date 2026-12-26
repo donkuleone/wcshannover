@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildEventDetailRenderContext,
+  getEventDetailSharedCss,
+  getEventDetailSharedScript,
   renderStaticEventDetailHtml,
 } from './eventPageTemplate.ts';
 import type { WcsEvent } from './types.ts';
@@ -63,5 +65,32 @@ describe('eventPageTemplate render context parity', () => {
       const htmlIndexed = renderStaticEventDetailHtml(target, events, { locale: 'de', context });
       expect(htmlIndexed).toBe(htmlUnindexed);
     }
+  });
+
+  it('externalizes shared CSS & JS when externalAssets are provided', () => {
+    const ev = makeEvent({ id: 'wsdc-ext', wsdc: true, pro: false, countryCode: 'DE' });
+    const html = renderStaticEventDetailHtml(ev, [ev], {
+      locale: 'de',
+      externalAssets: {
+        cssHref: '/assets/event-detail.test.css',
+        scriptSrc: '/assets/event-detail-de.test.js',
+      },
+    });
+
+    expect(html).toContain('<link rel="stylesheet" href="/assets/event-detail.test.css" />');
+    expect(html).toContain('<script defer src="/assets/event-detail-de.test.js"></script>');
+    expect(html).toContain('<body data-wsdc="ja" data-pro="nein">');
+    expect(html).not.toContain('.badge-board-ghost');
+    expect(html).not.toContain('var shareBtn = document.getElementById');
+    expect(html).not.toContain("fetch('/api/board?eventId=");
+
+    const css = getEventDetailSharedCss();
+    expect(css).toContain('.badge-board-ghost');
+    expect(css).toContain('.site-header');
+
+    const jsDe = getEventDetailSharedScript('hannover', 'de');
+    expect(jsDe).toContain('var shareBtn = document.getElementById');
+    expect(jsDe).toContain("document.body.getAttribute('data-wsdc')");
+    expect(jsDe).toContain("fetch('/api/board?eventId=");
   });
 });

@@ -312,7 +312,7 @@ describe('seo helpers (Paket 2 + WSDC Option 2)', () => {
     expect(htmlPro).toContain('class="meta-value meta-value-date"');
     expect(htmlPro).toContain('.meta-value-date { font-weight: 700; color: var(--pink-text); }');
     expect(htmlPro).toContain('data-umami-event-pro="ja"');
-    expect(htmlPro).toContain("pro: 'ja'");
+    expect(htmlPro).toContain('data-pro="ja"');
     expect(htmlPro).toContain('data-umami-event-titel="Oster-Intensive Dresden"');
     expect(htmlPro).toContain('href="/?pro=only#veranstaltungen" rel="nofollow"');
     expect(htmlPro).toContain('"item": "https://www.wcs-hannover.de/events/"');

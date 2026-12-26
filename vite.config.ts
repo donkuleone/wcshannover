@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
@@ -13,6 +14,8 @@ import { ACTIVE_BRAND, getLocalizedClaim } from './src/lib/config.ts';
 import { formatEventDateDisplay, getEventLinks } from './src/lib/events.ts';
 import {
   buildEventDetailRenderContext,
+  getEventDetailSharedCss,
+  getEventDetailSharedScript,
   renderStaticEventDetailHtml,
 } from './src/lib/eventPageTemplate.ts';
 import { isRegionalEvent } from './src/lib/filter.ts';
@@ -1069,6 +1072,25 @@ function generateEventDetailPages(): Plugin {
         });
         const deContext = buildEventDetailRenderContext(payload.events);
         const enContext = buildEventDetailRenderContext(eventsEn);
+        const writeHashedAsset = (baseName: string, ext: string, content: string): string => {
+          const hash = crypto.createHash('sha256').update(content).digest('hex').slice(0, 8);
+          const assetsDir = path.join(outDir, 'assets');
+          fs.mkdirSync(assetsDir, { recursive: true });
+          const fileName = `${baseName}.${hash}.${ext}`;
+          fs.writeFileSync(path.join(assetsDir, fileName), content, 'utf8');
+          return `/assets/${fileName}`;
+        };
+        const cssHref = writeHashedAsset('event-detail', 'css', getEventDetailSharedCss());
+        const deScriptSrc = writeHashedAsset(
+          'event-detail-de',
+          'js',
+          getEventDetailSharedScript(ACTIVE_BRAND.id, 'de'),
+        );
+        const enScriptSrc = writeHashedAsset(
+          'event-detail-en',
+          'js',
+          getEventDetailSharedScript(ACTIVE_BRAND.id, 'en'),
+        );
         const detailEvents = payload.events.filter((ev) => hasEventDetailPage(ev));
         let regionalCount = 0;
         let wsdcIndexCount = 0;
@@ -1120,6 +1142,7 @@ function generateEventDetailPages(): Plugin {
             locale: 'de',
             landingLinks: landingLinksDe,
             context: deContext,
+            externalAssets: { cssHref, scriptSrc: deScriptSrc },
           });
           fs.writeFileSync(path.join(deTargetDir, 'index.html'), html, 'utf8');
 
@@ -1137,6 +1160,7 @@ function generateEventDetailPages(): Plugin {
             hasEnTranslation: hasTranslatedDescription,
             landingLinks: landingLinksEn,
             context: enContext,
+            externalAssets: { cssHref, scriptSrc: enScriptSrc },
           });
           fs.writeFileSync(path.join(enTargetDir, 'index.html'), enHtml, 'utf8');
 

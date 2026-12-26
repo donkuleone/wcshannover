@@ -293,6 +293,40 @@ export function getEventOverlapKeys(
   return keys;
 }
 
+interface OccurrenceConflictMeta {
+  id: string;
+  parentId: string;
+  weekendBlocking: boolean;
+  timeRange: EventTimeRangeMinutes | null;
+  orgKey: string;
+  ortKey: string;
+  cityKey: string;
+}
+
+function arePrecomputedSameDayCompatible(
+  a: OccurrenceConflictMeta,
+  b: OccurrenceConflictMeta,
+): boolean {
+  if (a.weekendBlocking || b.weekendBlocking || !a.timeRange || !b.timeRange) return false;
+
+  let gapMin: number;
+  if (a.timeRange.endMin <= b.timeRange.startMin) {
+    gapMin = b.timeRange.startMin - a.timeRange.endMin;
+  } else if (b.timeRange.endMin <= a.timeRange.startMin) {
+    gapMin = a.timeRange.startMin - b.timeRange.endMin;
+  } else {
+    return false;
+  }
+
+  if ((a.orgKey && a.orgKey === b.orgKey) || (a.ortKey && a.ortKey === b.ortKey)) {
+    return gapMin >= 0;
+  }
+  if (a.cityKey && a.cityKey === b.cityKey) {
+    return gapMin >= 30;
+  }
+  return gapMin >= 90;
+}
+
 /**
  * Erkennt Termin- und Wochenend-Überschneidungen auf Basis konkreter Timeline-Instanzen
  * (inkl. expandierter Monats-Serien und befristeter Kurstermine). Schlüssel ist `instanceKey`.
@@ -300,53 +334,148 @@ export function getEventOverlapKeys(
 export function detectTimelineOccurrenceConflicts(
   occurrences: readonly TimelineOccurrence[],
 ): Map<string, TimelineConflictInfo> {
+  const n = occurrences.length;
   const bucketMap = new Map<string, number[]>();
-  const eventKeys: Array<Set<string>> = [];
+  const eventKeys: string[][] = new Array(n);
+  const meta: OccurrenceConflictMeta[] = new Array(n);
 
-  for (let i = 0; i < occurrences.length; i++) {
-    const keys = getEventOverlapKeys(occurrences[i].event);
-    eventKeys.push(keys);
-    for (const key of keys) {
-      let list = bucketMap.get(key);
+  for (let i = 0; i < n; i++) {
+    const ev = occurrences[i].event;
+    const span = getEventDateSpan(ev);
+    const weekendBlocking =
+      span.length > 1 ||
+      Boolean(ev.wsdc) ||
+      Boolean(ev.pro && !ev.wsdc) ||
+      ev.kategorie === 'festival';
+
+    meta[i] = {
+      id: ev.id,
+      parentId: ev.parentId || '',
+      weekendBlocking,
+      timeRange: weekendBlocking ? null : parseEventTimeRangeMinutes(ev.uhrzeit),
+      orgKey: weekendBlocking ? '' : normalizeVenueKey(ev.veranstalter),
+      ortKey: weekendBlocking ? '' : normalizeVenueKey(ev.ort),
+      cityKey: weekendBlocking ? '' : normalizeVenueKey(ev.region),
+    };
+
+    const keys: string[] = [];
+    let seenWeekends: Set<string> | null = null;
+    for (let s = 0; s < span.length; s++) {
+      const iso = span[s];
+      const dayKey = `d:${iso}`;
+      keys.push(dayKey);
+      let list = bucketMap.get(dayKey);
       if (!list) {
         list = [];
-        bucketMap.set(key, list);
+        bucketMap.set(dayKey, list);
       }
       list.push(i);
+
+      if (weekendBlocking) {
+        const wk = getWeekendKey(iso);
+        if (wk) {
+          if (span.length > 1) {
+            if (!seenWeekends) seenWeekends = new Set<string>();
+            if (seenWeekends.has(wk)) continue;
+            seenWeekends.add(wk);
+          }
+          const wkKey = `w:${wk}`;
+          keys.push(wkKey);
+          let wkList = bucketMap.get(wkKey);
+          if (!wkList) {
+            wkList = [];
+            bucketMap.set(wkKey, wkList);
+          }
+          wkList.push(i);
+        }
+      }
     }
+    eventKeys[i] = keys;
   }
+
+  const peerCache: Array<TimelineConflictPeer | undefined> = new Array(n);
+  const getPeer = (idx: number): TimelineConflictPeer => {
+    const cached = peerCache[idx];
+    if (cached) return cached;
+    const peer = occurrences[idx].event;
+    const cc = resolveEventCountryCode(peer);
+    const built: TimelineConflictPeer = {
+      id: peer.id,
+      titel: peer.titel,
+      city: getCleanCityName(peer),
+      countryCode: cc,
+      countryFlag: getCountryFlag(cc),
+      wsdc: peer.wsdc,
+      pro: isProEvent(peer),
+    };
+    peerCache[idx] = built;
+    return built;
+  };
 
   const conflicts = new Map<string, TimelineConflictInfo>();
 
-  for (let i = 0; i < occurrences.length; i++) {
+  for (let i = 0; i < n; i++) {
     const currentOcc = occurrences[i];
-    const current = currentOcc.event;
-    const peerIndices = new Set<number>();
-    const seenPeerIds = new Set<string>();
+    const currentMeta = meta[i];
+    const keys = eventKeys[i];
     let hasWeekendCollision = false;
 
-    for (const key of eventKeys[i]) {
+    if (keys.length === 1) {
+      const key = keys[0];
       const indices = bucketMap.get(key);
       if (!indices || indices.length < 2) continue;
-      for (const idx of indices) {
+      const seenPeerIds = new Set<string>();
+      const peerIndices: number[] = [];
+      for (let k = 0; k < indices.length; k++) {
+        const idx = indices[k];
         if (idx === i) continue;
-        const peer = occurrences[idx].event;
-        // Keine Selbst-Kollision mehrerer Termine derselben Serie
-        if (peer.id === current.id) continue;
-        // Direkte Eltern-Kind-Paare (z. B. Workshop + zugehörige eigene Party) sind keine Kollision
+        const peerMeta = meta[idx];
+        if (peerMeta.id === currentMeta.id) continue;
         if (
-          (current.parentId && current.parentId === peer.id) ||
-          (peer.parentId && peer.parentId === current.id)
+          (currentMeta.parentId && currentMeta.parentId === peerMeta.id) ||
+          (peerMeta.parentId && peerMeta.parentId === currentMeta.id)
         ) {
           continue;
         }
-        // Zwei eintägige Termine am selben Tag ohne zeitliche Überschneidung sind kein Konflikt
-        if (key.startsWith('d:') && areSameDayEventsTimeCompatible(current, peer)) {
+        if (arePrecomputedSameDayCompatible(currentMeta, peerMeta)) {
           continue;
         }
-        if (key.startsWith('w:')) hasWeekendCollision = true;
-        if (!seenPeerIds.has(peer.id)) {
-          seenPeerIds.add(peer.id);
+        if (!seenPeerIds.has(peerMeta.id)) {
+          seenPeerIds.add(peerMeta.id);
+          peerIndices.push(idx);
+        }
+      }
+      if (peerIndices.length === 0) continue;
+      const sortedPeers = peerIndices.map(getPeer);
+      conflicts.set(currentOcc.instanceKey, { peers: sortedPeers, sameWeekend: false });
+      continue;
+    }
+
+    const peerIndices = new Set<number>();
+    const seenPeerIds = new Set<string>();
+
+    for (let j = 0; j < keys.length; j++) {
+      const key = keys[j];
+      const indices = bucketMap.get(key);
+      if (!indices || indices.length < 2) continue;
+      const isDayKey = key.charCodeAt(0) === 100; // 'd'
+      for (let k = 0; k < indices.length; k++) {
+        const idx = indices[k];
+        if (idx === i) continue;
+        const peerMeta = meta[idx];
+        if (peerMeta.id === currentMeta.id) continue;
+        if (
+          (currentMeta.parentId && currentMeta.parentId === peerMeta.id) ||
+          (peerMeta.parentId && peerMeta.parentId === currentMeta.id)
+        ) {
+          continue;
+        }
+        if (isDayKey && arePrecomputedSameDayCompatible(currentMeta, peerMeta)) {
+          continue;
+        }
+        if (!isDayKey) hasWeekendCollision = true;
+        if (!seenPeerIds.has(peerMeta.id)) {
+          seenPeerIds.add(peerMeta.id);
           peerIndices.add(idx);
         }
       }
@@ -356,19 +485,7 @@ export function detectTimelineOccurrenceConflicts(
 
     const sortedPeers = Array.from(peerIndices)
       .sort((a, b) => a - b)
-      .map((idx) => {
-        const peer = occurrences[idx].event;
-        const cc = resolveEventCountryCode(peer);
-        return {
-          id: peer.id,
-          titel: peer.titel,
-          city: getCleanCityName(peer),
-          countryCode: cc,
-          countryFlag: getCountryFlag(cc),
-          wsdc: peer.wsdc,
-          pro: isProEvent(peer),
-        };
-      });
+      .map(getPeer);
 
     conflicts.set(currentOcc.instanceKey, { peers: sortedPeers, sameWeekend: hasWeekendCollision });
   }
@@ -838,19 +955,20 @@ export function buildTimelineMonthBlocks(
 
     const cluster: TimelineEventItem[] = [current];
     const clusterIds = new Set<string>([current.event.id]);
+    const clusterPeerIds = new Set<string>();
+    for (const p of current.conflict.peers) clusterPeerIds.add(p.id);
     let j = i + 1;
 
     while (j < items.length) {
       const candidate = items[j];
       if (!candidate.conflict) break;
       const connectsToCluster =
-        candidate.conflict.peers.some((p) => clusterIds.has(p.id)) ||
-        cluster.some((member) =>
-          member.conflict?.peers.some((p) => p.id === candidate.event.id),
-        );
+        clusterPeerIds.has(candidate.event.id) ||
+        candidate.conflict.peers.some((p) => clusterIds.has(p.id));
       if (!connectsToCluster) break;
       cluster.push(candidate);
       clusterIds.add(candidate.event.id);
+      for (const p of candidate.conflict.peers) clusterPeerIds.add(p.id);
       j += 1;
     }
 

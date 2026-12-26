@@ -687,16 +687,16 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
     * **Ausnahmefall / Analyse:** Überregionale Abfragen wie `Regional: All` + `Kurse` (z. B. Kursabdeckung, Lücken & Ballungszentren in ganz Deutschland) sind vor allem Analyse- oder Neugier-Szenarien.
     * **Konsequenz für UX/Performance:** Weil ein versehentlicher Klick auf `All` bei aktiven Kursen trotzdem passieren kann, bleibt das Result Paging (siehe Backlog-Eintrag oben) sinnvoll, damit die Oberfläche jederzeit flüssig bleibt.
 
-* **Timeline-Performance (`YearTimeline.tsx` & `timeline.ts`) *(aufgenommen am 26.12.2026, offen)*:**
+* **Timeline-Performance (`YearTimeline.tsx` & `timeline.ts`) *(Teilweise umgesetzt am 26.12.2026: Option 1 live, Option 2 offen)*:**
   * **Ausgangslage / Messwerte (Live-Daten `events.json` + `courses.json`, `Regional: All`):**
-    * Ohne Kurse, `Wöchentliche` **aus**: **784** Zeilen (20 Monate, max. Cluster 50, ~294 ms JS-Zeit Server-CPU).
-    * Alle inkl. Kurse, `Wöchentliche` **aus**: **808** Zeilen (20 Monate, max. Cluster 52, ~217 ms).
-    * Nur Kurse, `Wöchentliche` **an**: **2.131** Zeilen (15 Monate, max. Cluster 580, ~738 ms).
-    * Alle inkl. Kurse, `Wöchentliche` **an**: **3.765** Zeilen (21 Monate, max. Cluster **1.150**, **~1.746 ms** JS-Zeit auf Server-CPU – auf Mobilgeräten deutlich länger).
+    * Ohne Kurse, `Wöchentliche` **aus**: **784** Zeilen (20 Monate, max. Cluster 50, `294,4 ms → 120,7 ms` JS-Zeit Server-CPU; Konflikte `204,7 ms → 39,9 ms`).
+    * Alle inkl. Kurse, `Wöchentliche` **aus**: **808** Zeilen (20 Monate, max. Cluster 52, `216,7 ms → 81,0 ms`; Konflikte `144,8 ms → 25,8 ms`).
+    * Nur Kurse, `Wöchentliche` **an**: **2.131** Zeilen (15 Monate, max. Cluster 580, `737,9 ms → 134,5 ms`; Konflikte `702,4 ms → 93,6 ms`).
+    * Alle inkl. Kurse, `Wöchentliche` **an**: **3.765** Zeilen (21 Monate, max. Cluster **1.150**, **`1.746,3 ms → 245,0 ms`**, **7,1× schneller**; Konflikte `1.659,5 ms → 171,9 ms`, **9,7× schneller**).
     * **Symptome:** Starkes Stocken beim Laden und **Tab-Eviction / sehr langsames Wiederaufwachen** nach App-/Tab-Wechsel auf Mobilgeräten wegen des riesigen DOMs.
-  * **Empfohlene 2-teilige Lösung:**
-    1. **Option 1 (CPU-Basis):** `prepareTimelineEvents` nur noch **1×** statt doppelt ausführen (`getTimelineYearsFromEvents` + `prepared`); Zeitfenster, Venue-Keys, Länder, Städte und Flags in `detectTimelineOccurrenceConflicts` einmalig vorab ($O(N)$) berechnen statt im $O(k^2)$-Loop; `buildTimelineMonthBlocks` pro Monat memoisieren.
-    2. **Option 2 (DOM-Schutz, konsistent zur Liste):** `ListLoadMore` (50 Zeilen pro Schritt) auch in `YearTimeline.tsx` einbinden, während die Monats-Pills (`#timeline-month-control`) oben weiterhin **alle Monate & Zähler** anzeigen.
+  * **Umsetzungsstand (2-teilige Lösung):**
+    1. **Option 1 (CPU-Basis) – ✅ Umgesetzt am 26.12.2026:** `prepareTimelineEvents` läuft nur noch **1×** statt doppelt (`allPrepared` → `availableYears`); Zeitfenster, Venue-Keys, Überlappungsschlüssel und Peer-Objekte in `detectTimelineOccurrenceConflicts` werden einmalig vorab/lazy ($O(N)$) berechnet (inkl. Fast-Path für Eintages-Buckets); `clusterPeerIds`-Set ($O(1)$) in `buildTimelineMonthBlocks`; `visibleMonthBlocks` in `YearTimeline.tsx` memoisiert.
+    2. **Option 2 (DOM-Schutz, konsistent zur Liste) – *offen (nach Praxistest von Option 1 bewerten)*:** `ListLoadMore` (50 Zeilen pro Schritt) auch in `YearTimeline.tsx` einbinden, während die Monats-Pills (`#timeline-month-control`) oben weiterhin **alle Monate & Zähler** anzeigen.
 
 
 

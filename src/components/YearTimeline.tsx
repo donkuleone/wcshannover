@@ -7,7 +7,6 @@ import { getCurrentLocale, t, type Locale } from '../lib/i18n.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
 import {
   buildTimelineMonthBlocks,
-  getTimelineYearsFromEvents,
   groupTimelineEventsByMonth,
   prepareTimelineEvents,
   type TimelineEventItem,
@@ -123,10 +122,24 @@ export function YearTimeline({
     ? includeRecurring
     : defaultIncludeRecurring;
 
-  const availableYears = useMemo(
-    () => getTimelineYearsFromEvents(events, effectiveIncludeRecurring),
-    [events, effectiveIncludeRecurring],
+  const allPrepared = useMemo(
+    () =>
+      prepareTimelineEvents(events, {
+        year: 'all',
+        includeRecurring: effectiveIncludeRecurring,
+        locale,
+      }),
+    [events, effectiveIncludeRecurring, locale],
   );
+
+  const availableYears = useMemo(() => {
+    const years = new Set<number>();
+    for (const occ of allPrepared.items) {
+      const yr = Number(occ.event.datum.slice(0, 4));
+      if (Number.isFinite(yr)) years.add(yr);
+    }
+    return Array.from(years).sort((a, b) => a - b);
+  }, [allPrepared.items]);
 
   const effectiveYear = useMemo<number | 'all'>(() => {
     if (selectedYear !== 'all' && availableYears.length > 0 && !availableYears.includes(selectedYear)) {
@@ -135,15 +148,23 @@ export function YearTimeline({
     return selectedYear;
   }, [selectedYear, availableYears]);
 
-  const prepared = useMemo(
-    () =>
-      prepareTimelineEvents(events, {
-        year: effectiveYear,
-        includeRecurring: effectiveIncludeRecurring,
-        locale,
-      }),
-    [events, effectiveYear, effectiveIncludeRecurring, locale],
-  );
+  const prepared = useMemo(() => {
+    if (effectiveYear === 'all') return allPrepared;
+    if (effectiveIncludeRecurring) {
+      return {
+        items: allPrepared.items.filter(
+          (occ) => Number(occ.event.datum.slice(0, 4)) === effectiveYear,
+        ),
+        hiddenRecurringCount: 0,
+        hiddenUndatedCount: allPrepared.hiddenUndatedCount,
+      };
+    }
+    return prepareTimelineEvents(events, {
+      year: effectiveYear,
+      includeRecurring: false,
+      locale,
+    });
+  }, [allPrepared, effectiveYear, effectiveIncludeRecurring, events, locale]);
 
   const allMonthGroups = useMemo(
     () => groupTimelineEventsByMonth(prepared.items, locale),
@@ -206,6 +227,15 @@ export function YearTimeline({
         ? monthGroups
         : monthGroups.filter((g) => g.monthKey === effectiveMonth),
     [monthGroups, effectiveMonth],
+  );
+
+  const visibleMonthBlocks = useMemo(
+    () =>
+      visibleMonthGroups.map((group) => ({
+        group,
+        blocks: buildTimelineMonthBlocks(group.items),
+      })),
+    [visibleMonthGroups],
   );
 
   const activeMonthGroup = effectiveMonth === 'all' ? null : (visibleMonthGroups[0] ?? null);
@@ -551,7 +581,7 @@ export function YearTimeline({
         </div>
       ) : (
         <div class="space-y-6">
-          {visibleMonthGroups.map((group) => (
+          {visibleMonthBlocks.map(({ group, blocks }) => (
             <section
               key={group.monthKey}
               id={`timeline-month-${group.monthKey}`}
@@ -908,7 +938,7 @@ export function YearTimeline({
                     );
                   };
 
-                  return buildTimelineMonthBlocks(group.items).map((block) => {
+                  return blocks.map((block) => {
                     if (block.kind === 'single') {
                       return renderEventRow(block.item, false);
                     }

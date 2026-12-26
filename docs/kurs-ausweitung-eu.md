@@ -194,3 +194,13 @@ Pro Schule/Crew genau **1 Datensatz** (damit eine Schule mit 4 Kursen im Hybrid-
 * [ ] Finale Auswahl der Kurs-Felder abstimmen (Pflicht vs. optional; Mehrfach-Levels vs. 1 Eintrag je Level).
 * [ ] Schwellwerte für Stale-Hinweis (z. B. 90 Tage) und Auto-Archiv (z. B. 180 Tage) finalisieren.
 * [ ] Pilot-Scope für DE-weiten Hybrid-Check festlegen (3 Cluster: Nord/Ost, West, Süd).
+
+---
+
+## 9. Empfohlener Umsetzungsplan (Vorbereitung, Stand 26.12.2026)
+
+* **Vorschlag Rolf:** Erst `events`-Datenmodell erweitern, bestehende 103 Kurse migrieren, Automations/Prompts anpassen und ggf. direkt `courses.json` (bzw. schon nach `DE` aufgesplittet) einführen.
+* **Technische Einschätzung:**
+  * **Schritt 1 – D1-Schema, Backfill & Prompts (sofort sinnvoll):** Die neuen Kurs-Spalten in `events` anlegen, die 103 bestehenden Kurse migrieren, DE/EN-Enum-Labels + Admin-UI + `prompts/sheet_rules.md` / `prompts/update_regional.txt` anpassen. Sofortiger Nutzen, geringes Risiko.
+  * **Schritt 2 – Eine `courses.json` + `courses-translations-en.json` (optional jetzt oder beim DE-Start):** Sauber kapselbar hinter einem zentralen Loader (`loadCourses()`). Damit ist die Trennung im Client vorbereitet, ohne zu früh mehrere Dateien verwalten zu müssen.
+  * **Schritt 3 – Länder-Sharding (`courses/DE.json`, `courses/FR.json`, … + `courses-summary.json`) erst später:** Bei aktuell **103 Kursen (22 KB gzip)** in nur **1 Land** wäre Länder-Sharding samt „Welt“-Filter-UX-Flow jetzt noch vorzeitige Optimierung. Dank `loadCourses()` lässt es sich später mit minimalem Umbau nachziehen, sobald mehrere Länder live gehen oder `courses.json` > ~300–400 KB gzip wächst.

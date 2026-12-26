@@ -862,6 +862,8 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
         open={subscribeModalOpen}
         onClose={() => setSubscribeModalOpen(false)}
         events={events}
+        filterState={filterState}
+        filteredEvents={displayFilteredEvents}
       />
       <WeekendDigestModal
         open={digestModalOpen}

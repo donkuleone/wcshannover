@@ -1888,7 +1888,11 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await page.locator('#open-calendar-subscribe-hero').click();
     const modal = page.locator('#calendar-subscribe-modal');
     await expect(modal).toBeVisible();
-    await expect(modal.locator('[data-feed-id]')).toHaveCount(6);
+    await expect(modal.locator('[data-feed-id="dynamic"]')).toBeVisible();
+    await expect(
+      modal.locator('[data-feed-id="dynamic"] a[href^="webcal://"][href*="/api/feed.ics?"]'),
+    ).toBeVisible();
+    await expect(modal.locator('[data-feed-id]:not([data-feed-id="dynamic"])')).toHaveCount(6);
     await expect(
       modal.locator('a[href="webcal://www.wcs-hannover.de/feeds/region-termine.ics"]'),
     ).toBeVisible();

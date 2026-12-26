@@ -490,10 +490,9 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
     * **Wording & ruhige Optik:** *„watched“* klingt leicht nach „Überwachung“ oder „schon gesehen“ — klarer wären **DE** `12 gemerkt` / `12 auf Merklisten` · **EN** `12 saved` / `12 watching`. Statt eines auffälligen extra Badges auf jeder Event-Card passt es ruhiger **direkt in den `Merken`/`Save`-Button** (`☆ Merken · 12`) oder als dezente Info-Zeile auf der Detailseite.
     * **Abgrenzung:** Ein reiner Merklisten-Zähler ist kein „Ich nehme sicher teil“-Status und noch keine Änderungs-Benachrichtigung (für E-Mail-Alerts bei Absage/Ausverkauft/Warteliste bräuchte es später ein separates Opt-in pro Event).
     * **Pragmatischer Zwischenschritt (vor öffentlicher Anzeige):** Erst intern (Admin/Analytics via `shared_watchlists` oder Umami-Events) beobachten, wie stark die Merkliste genutzt wird; die öffentliche Anzeige erst aktivieren, wenn genügend Events die Mindestschwelle erreichen.
-* **2. Dynamische Live-Kalender-Abos nach eigenem Filter (`webcal://`):**
-  * Button neben der Filterleiste: *„Diesen Filter als Live-Kalender abonnieren“*.
-  * Generiert gefilterte URLs wie `webcal://sugarpush.dance/api/feed.ics?city=muenchen&radius=120&category=party` oder `?wsdc=eu&pro=1`.
-  * Schlanke Cloudflare Pages Function `functions/api/feed.ics.ts` auf Basis der bestehenden Filterlogik in `src/lib/d1.ts`, Antwort als gecachter `text/calendar`-Stream (`Cache-Control`).
+* **2. Dynamische Live-Kalender-Abos nach eigenem Filter (`webcal://`) — *In Arbeit (Branch `feat/dynamic-calendar-feeds`, PR offen, 26.12.2026)*:**
+  * Karte *„Deine aktuelle Auswahl (Live)“* oben im [`CalendarSubscribeModal`](file:///home/antigravity/donkuleone/wcshannover/src/components/CalendarSubscribeModal.tsx) (`App.tsx`, `PlannerPage.tsx`), mit `webcal://`, Google-Kalender-Link & URL-Kopie.
+  * Cloudflare Pages Function `functions/api/feed.ics.ts` + reine Helfer in `src/lib/dynamicFeed.ts` auf Basis von `filterPlannerEvents` (`src/lib/plannerFilter.ts`) und `buildMultiEventIcsContent` (`src/lib/calendarFeeds.ts`), gecacht (`s-maxage=14400`), nutzt exakt dieselben Planer-Query-Parameter (ohne `date`).
 * **3. Einbettbares Live-Kalender-Widget (`/embed/`):**
   * Kleine Konfigurator-Seite (`/embed/`): Stadt + Umkreis (oder Veranstalter-Name), Light/Dark, DE/EN → 2-Zeilen-`<iframe>`-Snippet.
   * Responsive, werbefreie Event-Liste mit dezentem Footer-Link (*„Live-Daten von Sugar Push · Event melden“*).

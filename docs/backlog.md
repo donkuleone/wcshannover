@@ -687,7 +687,7 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
     * **Ausnahmefall / Analyse:** Überregionale Abfragen wie `Regional: All` + `Kurse` (z. B. Kursabdeckung, Lücken & Ballungszentren in ganz Deutschland) sind vor allem Analyse- oder Neugier-Szenarien.
     * **Konsequenz für UX/Performance:** Weil ein versehentlicher Klick auf `All` bei aktiven Kursen trotzdem passieren kann, bleibt das Result Paging (siehe Backlog-Eintrag oben) sinnvoll, damit die Oberfläche jederzeit flüssig bleibt.
 
-* **Timeline-Performance (`YearTimeline.tsx` & `timeline.ts`) *(Teilweise umgesetzt am 26.12.2026: Option 1 live, Option 2 offen)*:**
+* **Timeline-Performance (`YearTimeline.tsx` & `timeline.ts`) *(✅ Umgesetzt am 26.12.2026: Option 1 + Option 2)*:**
   * **Ausgangslage / Messwerte (Live-Daten `events.json` + `courses.json`, `Regional: All`):**
     * Ohne Kurse, `Wöchentliche` **aus**: **784** Zeilen (20 Monate, max. Cluster 50, `294,4 ms → 120,7 ms` JS-Zeit Server-CPU; Konflikte `204,7 ms → 39,9 ms`).
     * Alle inkl. Kurse, `Wöchentliche` **aus**: **808** Zeilen (20 Monate, max. Cluster 52, `216,7 ms → 81,0 ms`; Konflikte `144,8 ms → 25,8 ms`).
@@ -696,7 +696,7 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
     * **Symptome:** Starkes Stocken beim Laden und **Tab-Eviction / sehr langsames Wiederaufwachen** nach App-/Tab-Wechsel auf Mobilgeräten wegen des riesigen DOMs.
   * **Umsetzungsstand (2-teilige Lösung):**
     1. **Option 1 (CPU-Basis) – ✅ Umgesetzt am 26.12.2026:** `prepareTimelineEvents` läuft nur noch **1×** statt doppelt (`allPrepared` → `availableYears`); Zeitfenster, Venue-Keys, Überlappungsschlüssel und Peer-Objekte in `detectTimelineOccurrenceConflicts` werden einmalig vorab/lazy ($O(N)$) berechnet (inkl. Fast-Path für Eintages-Buckets); `clusterPeerIds`-Set ($O(1)$) in `buildTimelineMonthBlocks`; `visibleMonthBlocks` in `YearTimeline.tsx` memoisiert.
-    2. **Option 2 (DOM-Schutz, konsistent zur Liste) – *offen (nach Praxistest von Option 1 bewerten)*:** `ListLoadMore` (50 Zeilen pro Schritt) auch in `YearTimeline.tsx` einbinden, während die Monats-Pills (`#timeline-month-control`) oben weiterhin **alle Monate & Zähler** anzeigen.
+    2. **Option 2 (DOM-Schutz, konsistent zur Liste) – ✅ Umgesetzt am 26.12.2026:** `sliceTimelineMonthBlocks()` (`src/lib/timeline.ts`) + `ListLoadMore` (50 Zeilen pro Schritt) in `YearTimeline.tsx` eingebunden (Reset bei Filter-/Jahr-/Monats-/Konflikt-/Kurs-Wechsel); Monats-Pills (`#timeline-month-control`) und Zähler oben zeigen weiterhin **alle Monate & Zähler**, abgeschnittene Monate/Konflikt-Cluster weisen `X von Y` aus.
 
 
 

@@ -18,6 +18,7 @@ import {
   parseEventTimeRangeMinutes,
   prepareTimelineEvents,
   readTimelineFilterFromSearch,
+  sliceTimelineMonthBlocks,
 } from './timeline.ts';
 import type { WcsEvent } from './types.ts';
 
@@ -492,5 +493,47 @@ describe('timeline helpers', () => {
     expect(withOverlap.has('spokusa-1')).toBe(true);
     expect(withOverlap.get('spokusa-1')?.peers.map((p) => p.id)).toEqual(['other-overlap']);
     expect(withOverlap.get('spokusa-2')?.peers.map((p) => p.id)).toEqual(['other-overlap']);
+  });
+});
+
+describe('sliceTimelineMonthBlocks', () => {
+  it('returns all months unchanged when limit >= total, cuts cleanly across months, and truncates conflict clusters with totalCount', () => {
+    const events = [
+      makeEvent({ id: 'jan-1', datum: '2027-01-05', titel: 'Jan Single' }),
+      makeEvent({ id: 'feb-1', datum: '2027-02-05', titel: 'Feb Cluster A', wsdc: true }),
+      makeEvent({ id: 'feb-2', datum: '2027-02-06', titel: 'Feb Cluster B', wsdc: true }),
+      makeEvent({ id: 'feb-3', datum: '2027-02-06', titel: 'Feb Cluster C', wsdc: true }),
+      makeEvent({ id: 'mar-1', datum: '2027-03-10', titel: 'Mar Single' }),
+    ];
+    const groups = groupTimelineEventsByMonth(events, 'de');
+    const monthBlocks = groups.map((group) => ({
+      group,
+      blocks: buildTimelineMonthBlocks(group.items),
+    }));
+
+    // Limit >= total -> unchanged, no totalCount set
+    const full = sliceTimelineMonthBlocks(monthBlocks, 10);
+    expect(full.renderedCount).toBe(5);
+    expect(full.months.map((m) => m.group.monthKey)).toEqual(['2027-01', '2027-02', '2027-03']);
+    const fullCluster = full.months[1].blocks[0];
+    expect(fullCluster.kind).toBe('conflict-cluster');
+    if (fullCluster.kind === 'conflict-cluster') {
+      expect(fullCluster.items).toHaveLength(3);
+      expect(fullCluster.totalCount).toBeUndefined();
+    }
+
+    // Limit cuts across month boundary AND inside conflict cluster
+    const partial = sliceTimelineMonthBlocks(monthBlocks, 3);
+    expect(partial.renderedCount).toBe(3);
+    expect(partial.months.map((m) => m.group.monthKey)).toEqual(['2027-01', '2027-02']);
+    expect(partial.months[0].renderedCount).toBe(1);
+    expect(partial.months[1].renderedCount).toBe(2);
+    expect(partial.months[1].group.items).toHaveLength(3);
+    const partialCluster = partial.months[1].blocks[0];
+    expect(partialCluster.kind).toBe('conflict-cluster');
+    if (partialCluster.kind === 'conflict-cluster') {
+      expect(partialCluster.items).toHaveLength(2);
+      expect(partialCluster.totalCount).toBe(3);
+    }
   });
 });

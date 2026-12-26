@@ -9,6 +9,7 @@ import {
   buildTimelineMonthBlocks,
   groupTimelineEventsByMonth,
   prepareTimelineEvents,
+  sliceTimelineMonthBlocks,
   type TimelineEventItem,
 } from '../lib/timeline.ts';
 import {
@@ -19,6 +20,7 @@ import {
 } from '../lib/travel.ts';
 import type { EventCategory, WcsEvent } from '../lib/types.ts';
 import type { CalendarArea } from './CalendarExportMenu.tsx';
+import { LIST_PAGE_SIZE, ListLoadMore } from './ListLoadMore.tsx';
 
 interface YearTimelineProps {
   events: readonly WcsEvent[];
@@ -236,6 +238,16 @@ export function YearTimeline({
         blocks: buildTimelineMonthBlocks(group.items),
       })),
     [visibleMonthGroups],
+  );
+
+  const [visibleCount, setVisibleCount] = useState(LIST_PAGE_SIZE);
+  useEffect(() => {
+    setVisibleCount(LIST_PAGE_SIZE);
+  }, [events, effectiveYear, effectiveMonth, effectiveOnlyConflicts, effectiveIncludeRecurring]);
+
+  const slicedTimeline = useMemo(
+    () => sliceTimelineMonthBlocks(visibleMonthBlocks, visibleCount),
+    [visibleMonthBlocks, visibleCount],
   );
 
   const activeMonthGroup = effectiveMonth === 'all' ? null : (visibleMonthGroups[0] ?? null);
@@ -580,30 +592,35 @@ export function YearTimeline({
           </div>
         </div>
       ) : (
-        <div class="space-y-6">
-          {visibleMonthBlocks.map(({ group, blocks }) => (
-            <section
-              key={group.monthKey}
-              id={`timeline-month-${group.monthKey}`}
-              data-timeline-month={group.monthKey}
-              aria-labelledby={`timeline-heading-${group.monthKey}`}
-              class="timeline-month-section space-y-2.5"
-            >
-              {/* Monats-Kopfzeile */}
-              <div class="flex flex-wrap items-center justify-between gap-2 px-1">
-                <div class="flex items-center gap-2.5">
-                  <h2
-                    id={`timeline-heading-${group.monthKey}`}
-                    class="text-base sm:text-lg font-extrabold text-wcsNavy-900 dark:text-white tracking-tight"
-                  >
-                    {group.label}
-                  </h2>
-                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-wcsNavy-150 dark:bg-wcsNavy-800 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700">
-                    {group.items.length === 1
-                      ? t('timeline.eventInMonth', locale)
-                      : t('timeline.eventsInMonth', locale, { count: group.items.length })}
-                  </span>
-                </div>
+        <>
+          <div class="space-y-6">
+            {slicedTimeline.months.map(({ group, blocks, renderedCount }) => (
+              <section
+                key={group.monthKey}
+                id={`timeline-month-${group.monthKey}`}
+                data-timeline-month={group.monthKey}
+                aria-labelledby={`timeline-heading-${group.monthKey}`}
+                class="timeline-month-section space-y-2.5"
+              >
+                {/* Monats-Kopfzeile */}
+                <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+                  <div class="flex items-center gap-2.5">
+                    <h2
+                      id={`timeline-heading-${group.monthKey}`}
+                      class="text-base sm:text-lg font-extrabold text-wcsNavy-900 dark:text-white tracking-tight"
+                    >
+                      {group.label}
+                    </h2>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-wcsNavy-150 dark:bg-wcsNavy-800 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700">
+                      {renderedCount < group.items.length
+                        ? locale === 'en'
+                          ? `${renderedCount} of ${group.items.length} events`
+                          : `${renderedCount} von ${group.items.length} Terminen`
+                        : group.items.length === 1
+                          ? t('timeline.eventInMonth', locale)
+                          : t('timeline.eventsInMonth', locale, { count: group.items.length })}
+                    </span>
+                  </div>
                 <div class="flex flex-wrap items-center gap-2.5 text-[11px] font-semibold">
                   {group.regionalCount > 0 && (
                     <span class="text-wcsPink-600 dark:text-wcsPink-400">
@@ -954,13 +971,21 @@ export function YearTimeline({
                         >
                           <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/15 dark:bg-amber-400/15 text-amber-900 dark:text-amber-200 border border-amber-500/30 dark:border-amber-400/25">
                             <span>
-                              {locale === 'en'
-                                ? `${block.items.length} overlapping events · ${
-                                    block.sameWeekend ? 'same weekend' : 'same day'
-                                  }`
-                                : `${block.items.length} konkurrierende Termine · ${
-                                    block.sameWeekend ? 'selbes Wochenende' : 'selber Tag'
-                                  }`}
+                              {block.totalCount && block.totalCount > block.items.length
+                                ? locale === 'en'
+                                  ? `${block.items.length} of ${block.totalCount} overlapping events · ${
+                                      block.sameWeekend ? 'same weekend' : 'same day'
+                                    }`
+                                  : `${block.items.length} von ${block.totalCount} konkurrierenden Terminen · ${
+                                      block.sameWeekend ? 'selbes Wochenende' : 'selber Tag'
+                                    }`
+                                : locale === 'en'
+                                  ? `${block.items.length} overlapping events · ${
+                                      block.sameWeekend ? 'same weekend' : 'same day'
+                                    }`
+                                  : `${block.items.length} konkurrierende Termine · ${
+                                      block.sameWeekend ? 'selbes Wochenende' : 'selber Tag'
+                                    }`}
                             </span>
                           </span>
                         </div>
@@ -974,7 +999,15 @@ export function YearTimeline({
               </div>
             </section>
           ))}
-        </div>
+          </div>
+          <ListLoadMore
+            total={displayedItemCount}
+            visible={slicedTimeline.renderedCount}
+            locale={locale}
+            onLoadMore={() => setVisibleCount((prev) => prev + LIST_PAGE_SIZE)}
+            onShowAll={() => setVisibleCount(displayedItemCount)}
+          />
+        </>
       )}
     </div>
   );

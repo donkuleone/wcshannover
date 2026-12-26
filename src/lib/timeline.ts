@@ -96,6 +96,8 @@ export type TimelineMonthBlock =
       key: string;
       sameWeekend: boolean;
       items: TimelineEventItem[];
+      /** Original cluster length when truncated by pagination. */
+      totalCount?: number;
     };
 
 /**
@@ -987,6 +989,64 @@ export function buildTimelineMonthBlocks(
   }
 
   return blocks;
+}
+
+export interface SlicedTimelineMonthGroup {
+  group: TimelineMonthGroup;
+  blocks: TimelineMonthBlock[];
+  renderedCount: number;
+}
+
+export interface SlicedTimelineResult {
+  months: SlicedTimelineMonthGroup[];
+  renderedCount: number;
+}
+
+/**
+ * Begrenzt nach Monaten gruppierte Timeline-Blöcke deterministisch auf maximal `limit`
+ * gerenderte Einträge (für progressives „Weitere 50 anzeigen“-Paging).
+ */
+export function sliceTimelineMonthBlocks(
+  monthBlocks: ReadonlyArray<{ group: TimelineMonthGroup; blocks: readonly TimelineMonthBlock[] }>,
+  limit: number,
+): SlicedTimelineResult {
+  let remaining = Math.max(0, limit);
+  const months: SlicedTimelineMonthGroup[] = [];
+  let renderedCount = 0;
+
+  for (const entry of monthBlocks) {
+    if (remaining <= 0) break;
+    const outBlocks: TimelineMonthBlock[] = [];
+    let monthRendered = 0;
+
+    for (const block of entry.blocks) {
+      if (remaining <= 0) break;
+      if (block.kind === 'single') {
+        outBlocks.push(block);
+        monthRendered += 1;
+        remaining -= 1;
+      } else if (block.items.length <= remaining) {
+        outBlocks.push(block);
+        monthRendered += block.items.length;
+        remaining -= block.items.length;
+      } else {
+        outBlocks.push({
+          ...block,
+          items: block.items.slice(0, remaining),
+          totalCount: block.items.length,
+        });
+        monthRendered += remaining;
+        remaining = 0;
+      }
+    }
+
+    if (monthRendered > 0) {
+      months.push({ group: entry.group, blocks: outBlocks, renderedCount: monthRendered });
+      renderedCount += monthRendered;
+    }
+  }
+
+  return { months, renderedCount };
 }
 
 export interface TimelineFacetCounts {

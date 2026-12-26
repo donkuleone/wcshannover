@@ -304,9 +304,36 @@ export function WorldMapPage() {
   const [timeframe, setTimeframe] = useState<TimeframeOption>(initialState.timeframe);
   const [viewMode, setViewMode] = useState<MapViewMode>(initialState.viewMode);
   const [searchQuery, setSearchQuery] = useState(initialState.query);
+  const [searchInput, setSearchInput] = useState(initialState.query);
+  const searchTimerRef = useRef<number | null>(null);
   const [selectedEvent, setSelectedEvent] = useState<WcsEvent | null>(null);
   const [selectedLocationKey, setSelectedLocationKey] = useState<string | null>(null);
   const [zoomLevel, setZoomLevel] = useState(3);
+
+  const selectedEventRef = useRef<WcsEvent | null>(selectedEvent);
+  selectedEventRef.current = selectedEvent;
+  const selectedLocationKeyRef = useRef<string | null>(selectedLocationKey);
+  selectedLocationKeyRef.current = selectedLocationKey;
+  const markerUpdatersRef = useRef<Map<string, (selected: boolean) => void>>(new Map());
+  const eventToClusterKeyRef = useRef<Map<string, string>>(new Map());
+  const prevSelectedMarkerKeysRef = useRef<Set<string>>(new Set());
+
+  useEffect(() => {
+    if (searchTimerRef.current !== null) {
+      window.clearTimeout(searchTimerRef.current);
+      searchTimerRef.current = null;
+    }
+    setSearchInput(searchQuery);
+  }, [searchQuery]);
+
+  useEffect(() => {
+    return () => {
+      if (searchTimerRef.current !== null) {
+        window.clearTimeout(searchTimerRef.current);
+        searchTimerRef.current = null;
+      }
+    };
+  }, []);
 
   const [boardCountsMap, setBoardCountsMap] = useState<Record<string, BoardEventCounts>>(
     () => getCachedBoardCounts() ?? {},
@@ -546,6 +573,8 @@ export function WorldMapPage() {
     };
   }, [isDe]);
 
+  const showCoverageLayer = showCountries && zoomLevel <= 5;
+
   // Render subtle country coverage shading (world/continent zoom only)
   useEffect(() => {
     const map = mapRef.current;
@@ -556,7 +585,7 @@ export function WorldMapPage() {
       coverageLayerRef.current = null;
     }
 
-    if (!showCountries || !countriesGeo || zoomLevel > 5) return;
+    if (!showCoverageLayer || !countriesGeo) return;
 
     const layer = L.geoJSON(countriesGeo, {
       pane: 'coveragePane',
@@ -581,15 +610,47 @@ export function WorldMapPage() {
     }).addTo(map);
 
     coverageLayerRef.current = layer;
-  }, [countriesGeo, coverageByCountry, showCountries, zoomLevel, isDe]);
+  }, [countriesGeo, coverageByCountry, showCoverageLayer, isDe]);
 
-  // Re-render clusters / pins whenever filters, zoom, or viewMode change
+  // Re-render clusters / pins whenever filters, zoom, or viewMode change (NOT on pin selection)
   useEffect(() => {
     const map = mapRef.current;
     const group = layerGroupRef.current;
     if (!map || !group) return;
 
     group.clearLayers();
+    const updaters = new Map<string, (selected: boolean) => void>();
+    const evToCluster = new Map<string, string>();
+    const initialSelectedKeys = new Set<string>();
+    const curSelectedEventId = selectedEventRef.current?.id ?? null;
+    const curSelectedLocKey = selectedLocationKeyRef.current;
+
+    const makeSinglePinIcon = (color: string, isSelected: boolean, sizeBase: number, borderBase: number, shadow: string) => {
+      const size = isSelected ? 22 : sizeBase;
+      const border = isSelected ? 3 : borderBase;
+      return L.divIcon({
+        className: 'wcs-world-pin-wrapper',
+        html: `<span style="display:block;width:${size}px;height:${size}px;border-radius:9999px;background:${color};border:${border}px solid #ffffff;box-shadow:${shadow};transition:transform .15s;"></span>`,
+        iconSize: [size, size],
+        iconAnchor: [size / 2, size / 2],
+      });
+    };
+
+    const makeLocClusterIcon = (count: number, bg: string, isSelected: boolean) => {
+      const size = count >= 30 ? 36 : count >= 10 ? 32 : 28;
+      const border = isSelected
+        ? '3px solid #0F172A'
+        : '2.5px solid rgba(255,255,255,0.92)';
+      const ring = isSelected
+        ? '0 0 0 3px rgba(255,255,255,0.95), 0 4px 14px rgba(15,26,32,0.38)'
+        : '0 3px 10px rgba(15,26,32,0.32)';
+      return L.divIcon({
+        className: 'wcs-world-cluster-wrapper',
+        html: `<span style="display:flex;align-items:center;justify-content:center;width:${size}px;height:${size}px;border-radius:9999px;background:${bg};color:#ffffff;font-weight:800;font-size:${count >= 10 ? 12 : 11}px;border:${border};box-shadow:${ring};cursor:pointer;">${escapeTooltipHtml(String(count))}</span>`,
+        iconSize: [size, size],
+        iconAnchor: [size / 2, size / 2],
+      });
+    };
 
     const useClusters = viewMode === 'clusters' && zoomLevel < 9;
 
@@ -599,18 +660,17 @@ export function WorldMapPage() {
         if (cluster.events.length === 1) {
           const single = cluster.events[0];
           const color = TYPE_COLORS[single.type];
-          const isSelected = selectedEvent?.id === single.ev.id;
-          const size = isSelected ? 22 : 16;
-          const icon = L.divIcon({
-            className: 'wcs-world-pin-wrapper',
-            html: `<span style="display:block;width:${size}px;height:${size}px;border-radius:9999px;background:${color};border:${isSelected ? 3 : 2.5}px solid #ffffff;box-shadow:0 2px 8px rgba(15,26,32,0.35);transition:transform .15s;"></span>`,
-            iconSize: [size, size],
-            iconAnchor: [size / 2, size / 2],
-          });
+          const isSelected = curSelectedEventId === single.ev.id;
+          const icon = makeSinglePinIcon(color, isSelected, 16, 2.5, '0 2px 8px rgba(15,26,32,0.35)');
           const marker = L.marker([single.ev.lat, single.ev.lng], {
             icon,
             title: single.ev.titel,
           });
+          const key = `event:${single.ev.id}`;
+          updaters.set(key, (sel) => {
+            marker.setIcon(makeSinglePinIcon(color, sel, 16, 2.5, '0 2px 8px rgba(15,26,32,0.35)'));
+          });
+          if (isSelected) initialSelectedKeys.add(key);
           marker.on('click', () => {
             setSelectedLocationKey(null);
             setSelectedEvent(single.ev);
@@ -642,18 +702,17 @@ export function WorldMapPage() {
         if (locCluster.events.length === 1) {
           const item = locCluster.events[0];
           const color = TYPE_COLORS[item.type];
-          const isSelected = selectedEvent?.id === item.ev.id;
-          const size = isSelected ? 22 : 15;
-          const icon = L.divIcon({
-            className: 'wcs-world-pin-wrapper',
-            html: `<span style="display:block;width:${size}px;height:${size}px;border-radius:9999px;background:${color};border:${isSelected ? 3 : 2}px solid #ffffff;box-shadow:0 2px 8px rgba(15,26,32,0.32);"></span>`,
-            iconSize: [size, size],
-            iconAnchor: [size / 2, size / 2],
-          });
+          const isSelected = curSelectedEventId === item.ev.id;
+          const icon = makeSinglePinIcon(color, isSelected, 15, 2, '0 2px 8px rgba(15,26,32,0.32)');
           const marker = L.marker([item.ev.lat, item.ev.lng], {
             icon,
             title: item.ev.titel,
           });
+          const key = `event:${item.ev.id}`;
+          updaters.set(key, (sel) => {
+            marker.setIcon(makeSinglePinIcon(color, sel, 15, 2, '0 2px 8px rgba(15,26,32,0.32)'));
+          });
+          if (isSelected) initialSelectedKeys.add(key);
           marker.on('click', () => {
             setSelectedLocationKey(null);
             setSelectedEvent(item.ev);
@@ -662,28 +721,24 @@ export function WorldMapPage() {
           marker.addTo(group);
         } else {
           const count = locCluster.events.length;
+          const locKey = `loc:${locCluster.key}`;
           const isSelected =
-            selectedLocationKey === locCluster.key ||
-            locCluster.events.some((item) => item.ev.id === selectedEvent?.id);
-          const size = count >= 30 ? 36 : count >= 10 ? 32 : 28;
+            curSelectedLocKey === locCluster.key ||
+            locCluster.events.some((item) => item.ev.id === curSelectedEventId);
           const bg = TYPE_CLUSTER_BG[locCluster.dominantType];
-          const border = isSelected
-            ? '3px solid #0F172A'
-            : '2.5px solid rgba(255,255,255,0.92)';
-          const ring = isSelected
-            ? '0 0 0 3px rgba(255,255,255,0.95), 0 4px 14px rgba(15,26,32,0.38)'
-            : '0 3px 10px rgba(15,26,32,0.32)';
-          const icon = L.divIcon({
-            className: 'wcs-world-cluster-wrapper',
-            html: `<span style="display:flex;align-items:center;justify-content:center;width:${size}px;height:${size}px;border-radius:9999px;background:${bg};color:#ffffff;font-weight:800;font-size:${count >= 10 ? 12 : 11}px;border:${border};box-shadow:${ring};cursor:pointer;">${escapeTooltipHtml(String(count))}</span>`,
-            iconSize: [size, size],
-            iconAnchor: [size / 2, size / 2],
-          });
+          const icon = makeLocClusterIcon(count, bg, isSelected);
           const first = locCluster.events[0].ev;
           const marker = L.marker([locCluster.lat, locCluster.lng], {
             icon,
             title: `${first.ort || first.regionLabel || ''} (${count})`,
           });
+          updaters.set(locKey, (sel) => {
+            marker.setIcon(makeLocClusterIcon(count, bg, sel));
+          });
+          for (const item of locCluster.events) {
+            evToCluster.set(item.ev.id, locKey);
+          }
+          if (isSelected) initialSelectedKeys.add(locKey);
           marker.on('click', () => {
             setSelectedLocationKey(locCluster.key);
             setSelectedEvent(null);
@@ -696,7 +751,34 @@ export function WorldMapPage() {
         }
       }
     }
-  }, [visibleItems, locationClusters, viewMode, zoomLevel, selectedEvent, selectedLocationKey]);
+
+    markerUpdatersRef.current = updaters;
+    eventToClusterKeyRef.current = evToCluster;
+    prevSelectedMarkerKeysRef.current = initialSelectedKeys;
+  }, [visibleItems, locationClusters, viewMode, zoomLevel]);
+
+  // Targeted marker icon update when selection changes (no full layer rebuild)
+  useEffect(() => {
+    const nextKeys = new Set<string>();
+    if (selectedLocationKey) {
+      nextKeys.add(`loc:${selectedLocationKey}`);
+    }
+    if (selectedEvent) {
+      nextKeys.add(`event:${selectedEvent.id}`);
+      const clusterKey = eventToClusterKeyRef.current.get(selectedEvent.id);
+      if (clusterKey) nextKeys.add(clusterKey);
+    }
+
+    const prevKeys = prevSelectedMarkerKeysRef.current;
+    const updaters = markerUpdatersRef.current;
+    for (const key of prevKeys) {
+      if (!nextKeys.has(key)) updaters.get(key)?.(false);
+    }
+    for (const key of nextKeys) {
+      if (!prevKeys.has(key)) updaters.get(key)?.(true);
+    }
+    prevSelectedMarkerKeysRef.current = nextKeys;
+  }, [selectedEvent, selectedLocationKey]);
 
   const toggleType = (type: WorldEventType) => {
     setActiveTypes((prev) => {
@@ -860,8 +942,23 @@ export function WorldMapPage() {
 
                 <input
                   type="search"
-                  value={searchQuery}
-                  onInput={(e) => setSearchQuery((e.target as HTMLInputElement).value)}
+                  value={searchInput}
+                  onInput={(e) => {
+                    const nextVal = (e.target as HTMLInputElement).value;
+                    setSearchInput(nextVal);
+                    if (searchTimerRef.current !== null) {
+                      window.clearTimeout(searchTimerRef.current);
+                      searchTimerRef.current = null;
+                    }
+                    if (nextVal === '') {
+                      setSearchQuery('');
+                    } else {
+                      searchTimerRef.current = window.setTimeout(() => {
+                        searchTimerRef.current = null;
+                        setSearchQuery(nextVal);
+                      }, 150);
+                    }
+                  }}
                   placeholder={isDe ? 'Stadt oder Event suchen…' : 'Search city or event…'}
                   aria-label={isDe ? 'Stadt oder Event suchen' : 'Search city or event'}
                   class="w-44 sm:w-52 px-3 py-1.5 rounded-xl text-xs bg-wcsNavy-50 dark:bg-wcsNavy-800 text-wcsNavy-900 dark:text-white border border-wcsNavy-200 dark:border-slate-700 placeholder:text-wcsNavy-400 dark:placeholder:text-slate-500"

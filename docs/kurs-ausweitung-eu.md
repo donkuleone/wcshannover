@@ -215,3 +215,21 @@ Pro Schule/Crew genau **1 Datensatz** (damit eine Schule mit 4 Kursen im Hybrid-
 * **Schritt 2 – Eine `courses.json` + `courses-translations-en.json` *(umgesetzt auf `main`, 26.12.2026)*:** Export in `scripts/export-d1.mjs` (inkl. Allowlist-Fix in `src/lib/d1Mirror.ts` für alle 10 Kursfelder), `sync-events.yml`, zentraler Loader `loadCoursesPayload()` (`src/lib/d1Client.ts`, **Option A: paralleles Laden**), `loadCourseTranslationsForLocale()` (`src/lib/translations.ts`, nur EN), alle Frontend-Aufrufer (`VeranstalterPage`, `AdminHome`, `AdminStats`, `ChangeReportPanel`), Vite-SSG-Helpers (`vite.config.ts`) sowie `seed-preview-d1.mjs` & `send-weekly-runs-digest.mjs`.
 * **Schritt 3 – Länder-Sharding (`courses/DE.json`, `courses/FR.json`, … + `courses-summary.json`) *(erst später bei echtem EU-Wachstum)*:** Bei aktuell **103 Kursen (22 KB gzip)** in nur **1 Land** wäre Länder-Sharding samt „Welt“-Filter-UX-Flow jetzt noch vorzeitige Optimierung. Dank `loadCourses()` später an genau einer Stelle nachziehbar.
 * **Querverweis Mehrsprachigkeit / lokale Landessprachen:** Diskussion zu `source_lang` („Native-First“), EN als Brückensprache und clientseitigen UI-Sprachen (z. B. Polen) siehe [`docs/mehrsprachigkeit.md`](./mehrsprachigkeit.md) §9.
+
+---
+
+## 10. Pilot-Entscheidung: Deutschland (DE) – Stand 26.12.2026
+
+* **Gewähltes Pilotland:** **Deutschland (`DE`)** – größter direkter Mehrwert, keine neue UI-Sprache nötig, sauberer Test für Anbieter-Registry, Hybrid-Check, Widget-Anteil und Lazy Loading.
+* **Englische Beschreibungen (Expats in DE):** Ja – läuft automatisch über `scripts/translate-d1.mjs` (`DE → EN`) und landet sauber getrennt in `public/data/courses-translations-en.json`.
+* **Lazy Loading (Option B):** Wird im Zuge des DE-Piloten getestet (`courses.json` + `courses-translations-en.json` über `loadCoursesPayload()` erst bei Bedarf nachladen statt parallel beim Erstaufruf).
+* **Geplante neue Automations (analog `prompts/update_socials_*.txt`, nur `> 175 km` Luftlinie um Hannover):**
+  1. `prompts/update_courses_de_nord_ost.txt` (`source = courses_de_nord_ost`) – BE, BB, MV, SN, ST, SH-Nord, TH
+  2. `prompts/update_courses_de_west.txt` (`source = courses_de_west`) – NRW (Rhein-Ruhr/Köln/Düsseldorf), HE (Rhein-Main), RP, SL
+  3. `prompts/update_courses_de_sued.txt` (`source = courses_de_sued`) – BY, BW
+  *(Region `≤ 175 km` bleibt exklusiv bei `prompts/update_regional.txt`.)*
+* **Split-Indexing (verifiziert gegen `GEMINI.md`):** Kurse `≤ 175 km` bleiben kanonisch bei `www.wcs-hannover.de`; überregionale DE-Kurse (`> 175 km`) laufen kanonisch auf `sugarpush.dance`.
+* **Offene Umsetzungs-Bausteine für den DE-Pilot-Start:**
+  * [ ] 3 Cluster-Prompts unter `prompts/update_courses_de_*.txt` anlegen + `prompts/sheet_rules.md` §5, `src/lib/runAnalytics.ts` (`EXPECTED_RUN_INTERVAL_HOURS`) und `docs/automations.md` synchron aktualisieren.
+  * [ ] Optional: Option B (Lazy Load für `courses.json`) im Frontend aktivieren & messen.
+  * [ ] 3 geplante Trigger/Automations einrichten (z. B. rotierend 1×/Woche pro Cluster, später ggf. mit wöchentlichem Hash-Check davor).

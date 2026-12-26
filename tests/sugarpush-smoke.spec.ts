@@ -75,11 +75,10 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
     await page.locator('#open-calendar-subscribe-hero').click();
     const subscribeModal = page.locator('#calendar-subscribe-modal');
     await expect(subscribeModal).toBeVisible();
-    await expect(subscribeModal.locator('[data-feed-id]')).toHaveCount(6);
-    await expect(subscribeModal.locator('[data-feed-id]').first()).toHaveAttribute(
-      'data-feed-id',
-      'wsdc-europa',
-    );
+    await expect(subscribeModal.locator('[data-feed-id="dynamic"]')).toBeVisible();
+    const staticFeeds = subscribeModal.locator('[data-feed-id]:not([data-feed-id="dynamic"])');
+    await expect(staticFeeds).toHaveCount(6);
+    await expect(staticFeeds.first()).toHaveAttribute('data-feed-id', 'wsdc-europa');
     await expect(subscribeModal.locator('[data-feed-id="wsdc-europa"]')).toContainText('Recommended');
     await expect(subscribeModal).not.toContainText('Region Hannover');
     await page.keyboard.press('Escape');

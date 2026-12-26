@@ -10,6 +10,14 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
   * Beispiel: *Hamburg Christmas Swing* — Inhalte aus der Besonderheit wiederholen sich teilweise in der Beschreibung.
   * Ziel: Bei Gelegenheit redaktionell schärfen (entweder klare Arbeitsteilung: `beschreibung` = Überblick/Infos, `highlight` = echtes Einzel-Highlight — oder Doppelung in Prompts/`prompts/sheet_rules.md` klarer abgrenzen).
 
+* **Kursschema strukturieren (unabhängig von einer DE/EU-Ausweitung) *(aufgenommen am 26.12.2026, offen)*:**
+  * **Ziel:** Kurs-relevante Angaben aus dem Freitext (`titel`, `uhrzeit`, `beschreibung`) in strukturierte, filterbare & validierbare Felder überführen – lohnt sich bereits für die **103 bestehenden Kurse** (echte Filter/Sortierung, einmalige DE/EN-Labels statt KI-Freitext-Übersetzung, einheitliche Werte in Admin-UI, Meldeformular & Prompts). Detailtexte (ÖPNV, Parken, Kündigungsfristen) bleiben ergänzend im Freitext.
+  * **Vorgeschlagene Felder** (Details in [`docs/kurs-ausweitung-eu.md`](./kurs-ausweitung-eu.md) §7): `wochentag`, `startzeit`, `endzeit`, `level`, `kursformat`, `einstieg`, `partner_noetig`, `sprache` sowie optional für den Radar `provider_id`, `last_verified_at`, `verify_status`.
+  * **Architektur-Empfehlung (`events` vs. neue Tabelle `courses`):**
+    * *Kurzfristig (aktueller Stand, ~103 Kurse):* **In `events` belassen** (optionale Spalten oder kleine 1:1-Erweiterung), damit Karte, Filter, Merkliste, Detailseiten/SEO, Admin-UI, Meldeformular, Magic-Edit-Link, Run-Analytics und `event_translations` nicht verdoppelt werden müssen.
+    * *Später (erst bei echtem DE/EU-Ausbau, z. B. > 500–1.000 Kurse):* Anbieter-Registry (`course_providers`) ergänzen und im Export eine separate `courses.json` (Lazy Load) abspalten.
+  * **Doku:** [`docs/kurs-ausweitung-eu.md`](./kurs-ausweitung-eu.md).
+
 * **Aktualisierungs- & Schutzkonzept für kuratierte Texte (Pros/Trainer & Events) *(aufgenommen am 21.12.2026, offen)*:**
   * **Frage / Ziel:** Wie gehen wir langfristig damit um, dass sich kuratierte Texte (v. a. Pro- & Trainer-Profile, aber auch Event-Texte) über die Zeit ändern? Bei Pros ist ein Turnus von ca. **alle 6 Monate** sinnvoll; gleichzeitig darf eine Neugenerierung **keine manuell beantragten/geprüften Änderungen überschreiben**. Bei **Events** ist fraglich, ob eine zeitgesteuerte Neugenerierung wegen der Kurzlebigkeit überhaupt lohnt.
   * **Ist-Zustand (21.12.2026):**

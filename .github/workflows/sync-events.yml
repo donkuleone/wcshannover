@@ -120,6 +120,7 @@ jobs:
           else
             git commit -m "chore(data): export events & courses from D1, sync playlist & sitemap"
           fi
+          git pull --rebase origin main
           git push
           echo "pushed=true" >> "$GITHUB_OUTPUT"
 

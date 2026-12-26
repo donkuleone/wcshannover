@@ -28,6 +28,7 @@ import {
   getInklPartyTooltip,
   getParentEvent,
   isProEvent,
+  type EventRelationIndex,
 } from '../lib/filter.ts';
 import { cleanRegionLabel, formatRadiusKm } from '../lib/geo.ts';
 import { getOrganizerAnchorHref } from '../lib/organizers.ts';
@@ -58,6 +59,7 @@ interface EventCardProps {
   occurrenceTotal?: number;
   domId?: string;
   allEvents?: readonly WcsEvent[];
+  relationIndex?: EventRelationIndex;
   isHighlighted?: boolean;
   isOverlayWsdc?: boolean;
   isOverlayProWorkshop?: boolean;
@@ -505,6 +507,7 @@ export function EventCard({
   occurrenceTotal,
   domId,
   allEvents,
+  relationIndex,
   isHighlighted = false,
   isOverlayWsdc = false,
   isOverlayProWorkshop = false,
@@ -527,8 +530,21 @@ export function EventCard({
   const courseSessionCount = hasOccurrenceBadge
     ? null
     : getBoundedCourseSessionCount(canonicalEvent);
-  const parentEvent = allEvents ? getParentEvent(canonicalEvent, allEvents) : null;
-  const childEvents = allEvents ? getChildEvents(canonicalEvent, allEvents) : [];
+  const parentId = String(canonicalEvent.parentId ?? '').trim();
+  const parentEvent = relationIndex
+    ? parentId && parentId !== canonicalEvent.id
+      ? (relationIndex.byId.get(parentId) ?? null)
+      : null
+    : allEvents
+      ? getParentEvent(canonicalEvent, allEvents)
+      : null;
+  const childEvents = relationIndex
+    ? canonicalEvent.id
+      ? (relationIndex.childrenByParentId.get(canonicalEvent.id) ?? [])
+      : []
+    : allEvents
+      ? getChildEvents(canonicalEvent, allEvents)
+      : [];
   const badgeColor = canonicalEvent.wsdc
     ? CATEGORY_COLORS.wsdc
     : isProWorkshop

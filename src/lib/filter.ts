@@ -701,6 +701,33 @@ export function getChildEvents(
   );
 }
 
+export interface EventRelationIndex {
+  byId: Map<string, WcsEvent>;
+  childrenByParentId: Map<string, WcsEvent[]>;
+}
+
+/**
+ * Baut einen O(N)-Lookup-Index für Eltern-/Kind-Beziehungen zwischen Events,
+ * damit EventCard-Listen nicht für jede Karte über das gesamte Array scannen.
+ */
+export function buildEventRelationIndex(allEvents: readonly WcsEvent[]): EventRelationIndex {
+  const byId = new Map<string, WcsEvent>();
+  const childrenByParentId = new Map<string, WcsEvent[]>();
+  for (const candidate of allEvents) {
+    byId.set(candidate.id, candidate);
+    const pid = String(candidate.parentId ?? '').trim();
+    if (pid && pid !== candidate.id) {
+      const list = childrenByParentId.get(pid);
+      if (list) {
+        list.push(candidate);
+      } else {
+        childrenByParentId.set(pid, [candidate]);
+      }
+    }
+  }
+  return { byId, childrenByParentId };
+}
+
 export function normalizeCityParam(raw: string | null): string {
   if (!raw) return 'hannover';
   const trimmed = raw.trim().toLowerCase();

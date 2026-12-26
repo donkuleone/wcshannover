@@ -30,7 +30,12 @@ import {
   mergeEventsAndCoursesPayloads,
 } from './lib/d1Client.ts';
 import { formatDateDe } from './lib/events.ts';
-import { expandBoundedCoursesForList, isOverregionalProEvent, isProEvent } from './lib/filter.ts';
+import {
+  buildEventRelationIndex,
+  expandBoundedCoursesForList,
+  isOverregionalProEvent,
+  isProEvent,
+} from './lib/filter.ts';
 import { normalizeKey } from './lib/geo.ts';
 import { getBcp47Locale, getCurrentLocale, getLocalizedRoute, t } from './lib/i18n.ts';
 import {
@@ -212,6 +217,7 @@ export function App() {
   }, [hasPayload]);
 
   const events = payload?.events ?? [];
+  const relationIndex = useMemo(() => buildEventRelationIndex(events), [events]);
 
   const ownWatchlist = useMemo(
     () => resolveWatchlistEvents(events, watchlist.savedIds),
@@ -1058,6 +1064,7 @@ export function App() {
                             : `event-${entry.sourceEvent.id}-${entry.event.datum}`
                         }
                         allEvents={events}
+                        relationIndex={relationIndex}
                         isHighlighted={
                           focusedEventId === entry.sourceEvent.id && entry.isFirstForEvent
                         }

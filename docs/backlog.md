@@ -664,3 +664,9 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
   * **Ziel:** In der Embed-Konfiguration soll man einzelne Pills gezielt ausblenden können — z. B. *Alle* und *Tickets* weglassen, sodass ausschließlich *Partner* angezeigt wird (analog auch nur *Tickets* oder eine beliebige Teilmenge).
   * **Zu prüfen / Umsetzungsidee:** Konfigurierbares Attribut (z. B. `filters="pairup"` bzw. Auswahl der sichtbaren Pills in `EmbedBuilder.tsx` mit Live-Vorschau und Snippet-Generator in `organizerEmbed.ts`) sowie sinnvolles Verhalten für den initial aktiven Filter, Empty-State und das Ausblenden der Pill-Leiste bei nur noch einer verbleibenden Option.
   * **Doku-Sync bei Umsetzung:** `docs/veranstalter-integration.md` und Tests (`organizerEmbed.test.ts` / Playwright) mitpflegen.
+
+* **Result Paging / „Weitere X Einträge anzeigen“ für lange Event- & Kurslisten *(aufgenommen am 26.12.2026)*:**
+  * **Ausgangslage:** In `src/pages/PlannerPage.tsx` und `src/App.tsx` werden aktuell alle gefilterten Einträge nach `expandBoundedCoursesForList()` auf einmal ins DOM gemountet (z. B. beim Wechsel auf `Regional: All` mit `Kurse`: ~614 `<EventCard>`-Karten durch 72 befristete wöchentliche Kursserien → 486 Einzeltermine + 128 weitere Kurse). Der $O(M \cdot N)$-Scan in `EventCard.tsx` wurde bereits über `buildEventRelationIndex` auf $O(N)$ reduziert.
+  * **Ziel:** Für lange Ergebnislisten ein sauberes Result Paging einführen (z. B. zunächst 50 Einträge rendern + Button *„Weitere X Einträge anzeigen“* / klassische Seitensteuerung), damit sowohl das Ein- als auch das Ausblenden vieler Einträge sofort reagiert und die Liste übersichtlich bleibt.
+  * **Hinweis:** `expandBoundedCoursesForList` (Einzeltermine befristeter Kursserien) bleibt ausdrücklich unverändert; das Paging greift erst nach der Expansion.
+

@@ -18,7 +18,11 @@ import { WeekendDigestModal } from '../components/WeekendDigestModal.tsx';
 import { YearTimeline } from '../components/YearTimeline.tsx';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { formatDateDe } from '../lib/events.ts';
-import { expandBoundedCoursesForList, isProEvent } from '../lib/filter.ts';
+import {
+  buildEventRelationIndex,
+  expandBoundedCoursesForList,
+  isProEvent,
+} from '../lib/filter.ts';
 import {
   loadCoursesWithTranslations,
   loadEventsPayloadWithFallback,
@@ -270,6 +274,7 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
   }, [hasPayload]);
 
   const events = payload?.events ?? [];
+  const relationIndex = useMemo(() => buildEventRelationIndex(events), [events]);
 
   const ownWatchlist = useMemo(
     () => resolveWatchlistEvents(events, watchlist.savedIds),
@@ -762,6 +767,7 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
                           : `event-${entry.sourceEvent.id}-${entry.event.datum}`
                       }
                       allEvents={events}
+                      relationIndex={relationIndex}
                       isHighlighted={false}
                       isOverlayWsdc={false}
                       showDistance={Boolean(filterState.homeCity)}
@@ -868,6 +874,7 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
                             : `event-${entry.sourceEvent.id}-${entry.event.datum}`
                         }
                         allEvents={events}
+                        relationIndex={relationIndex}
                         isHighlighted={false}
                         isOverlayWsdc={false}
                         showDistance={Boolean(filterState.homeCity)}

@@ -197,10 +197,20 @@ Pro Schule/Crew genau **1 Datensatz** (damit eine Schule mit 4 Kursen im Hybrid-
 
 ---
 
-## 9. Empfohlener Umsetzungsplan (Vorbereitung, Stand 26.12.2026)
+## 9. Empfohlener Umsetzungsplan & finalisierte Schritt-1-Spezifikation (26.12.2026)
 
-* **Vorschlag Rolf:** Erst `events`-Datenmodell erweitern, bestehende 103 Kurse migrieren, Automations/Prompts anpassen und ggf. direkt `courses.json` (bzw. schon nach `DE` aufgesplittet) einführen.
-* **Technische Einschätzung:**
-  * **Schritt 1 – D1-Schema, Backfill & Prompts (sofort sinnvoll):** Die neuen Kurs-Spalten in `events` anlegen, die 103 bestehenden Kurse migrieren, DE/EN-Enum-Labels + Admin-UI + `prompts/sheet_rules.md` / `prompts/update_regional.txt` anpassen. Sofortiger Nutzen, geringes Risiko.
-  * **Schritt 2 – Eine `courses.json` + `courses-translations-en.json` (optional jetzt oder beim DE-Start):** Sauber kapselbar hinter einem zentralen Loader (`loadCourses()`). Damit ist die Trennung im Client vorbereitet, ohne zu früh mehrere Dateien verwalten zu müssen.
-  * **Schritt 3 – Länder-Sharding (`courses/DE.json`, `courses/FR.json`, … + `courses-summary.json`) erst später:** Bei aktuell **103 Kursen (22 KB gzip)** in nur **1 Land** wäre Länder-Sharding samt „Welt“-Filter-UX-Flow jetzt noch vorzeitige Optimierung. Dank `loadCourses()` lässt es sich später mit minimalem Umbau nachziehen, sobald mehrere Länder live gehen oder `courses.json` > ~300–400 KB gzip wächst.
+* **Schritt 1 – D1-Schema, Backfill, Admin-UI & Prompts *(final abgestimmt, bereit zur Umsetzung)*:**
+  * **Migration:** `db/migrations/027_course_fields.sql` erweitert die denormalisierte `events`-Tabelle um 10 optionale `TEXT NOT NULL DEFAULT ''`-Spalten:
+    * `course_weekday` (`mon`..`sun`, kommagetrennt bei Mehrfachangaben)
+    * `course_start_time` / `course_end_time` (`HH:MM`, z. B. `"19:10"` / `"20:10"`)
+    * `course_level` (`beginner`, `improver`, `intermediate`, `advanced`, `all_levels`, `practice`, kommagetrennt bei Kombi-Kursen)
+    * `course_format` (`laufend`, `kursreihe`, `schnupperkurs`, `probestunde`)
+    * `course_entry` (`jederzeit`, `fester_start`, `probestunde`, `auf_anfrage`)
+    * `course_partner` (`rotation`, `egal`, `fester_partner`, `unbekannt`)
+    * `course_language` (ISO-Code, z. B. `de`, `en`, kommagetrennt bei zweisprachigen Kursen)
+    * `last_verified_at` (`YYYY-MM-DD`)
+    * `verify_status` (`ok`, `stale`, `archived`)
+  * **Kombi-Kurse:** Kommagetrennte Enums pro Feld (z. B. `course_level = 'improver,intermediate'`) – die **103 bestehenden Kurs-Zeilen bleiben unverändert** (kein Auftrennen).
+  * **Lieferumfang Schritt 1:** D1-Migration + `db/schema.sql`, Export-/TypeScript-Typen (`src/lib/types.ts`), DE/EN-Enum-Labels, Backfill der 103 bestehenden Kurse, Admin-API/Admin-UI-Felder + `prompts/sheet_rules.md` & `prompts/update_regional.txt`.
+* **Schritt 2 – Eine `courses.json` + `courses-translations-en.json` *(separat danach)*:** Sauber gekapselt hinter einem zentralen Loader (`loadCourses()`).
+* **Schritt 3 – Länder-Sharding (`courses/DE.json`, `courses/FR.json`, … + `courses-summary.json`) *(erst später bei echtem EU-Wachstum)*:** Bei aktuell **103 Kursen (22 KB gzip)** in nur **1 Land** wäre Länder-Sharding samt „Welt“-Filter-UX-Flow jetzt noch vorzeitige Optimierung. Dank `loadCourses()` später an genau einer Stelle nachziehbar.

@@ -12,6 +12,7 @@ import {
   getPlannerCountryOptions,
   getPlannerHomeCityOptions,
   isNoKursCategories,
+  resolveRegionalScopeForRadius,
   togglePlannerCategory,
   type PlannerCategory,
   type PlannerFilterState,
@@ -550,7 +551,17 @@ export function PlannerFilterBar({
             value={state.maxRadius === null ? 'all' : String(state.maxRadius)}
             onChange={(e) => {
               const val = (e.currentTarget as HTMLSelectElement).value;
-              onUpdateState({ maxRadius: val === 'all' ? null : Number(val) });
+              const nextMaxRadius = val === 'all' ? null : Number(val);
+              const nextRegionalScope = resolveRegionalScopeForRadius(
+                state.regionalScope,
+                nextMaxRadius,
+              );
+              onUpdateState({
+                maxRadius: nextMaxRadius,
+                ...(nextRegionalScope !== state.regionalScope
+                  ? { regionalScope: nextRegionalScope }
+                  : {}),
+              });
               trackUmamiEvent('Planer: Umkreis', { km: val });
             }}
             class="w-full rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 px-3 py-2 text-xs font-semibold text-wcsNavy-900 dark:text-slate-100 focus:outline-none focus:border-wcsPink-500"

@@ -9,11 +9,13 @@ import {
   getPlannerCategoryCounts,
   getPlannerCityOptions,
   getPlannerHomeCityOptions,
+  getRegionalScopeMaxKm,
   isNoKursCategories,
   readPlannerFilterFromSearch,
   readPlannerFilterWithStoredHome,
   readStoredHomeCity,
   resolveHomeCityCoords,
+  resolveRegionalScopeForRadius,
   togglePlannerCategory,
   withHomeCityDistances,
   writeStoredHomeCity,
@@ -704,5 +706,33 @@ describe('homeCity localStorage persistence with URL precedence', () => {
     // Neither URL nor storage -> fallback to brand/page default
     const emptyStorage = makeStorage();
     expect(readPlannerFilterWithStoredHome('', { homeCity: 'muenchen' }, emptyStorage).homeCity).toBe('muenchen');
+  });
+});
+
+describe('resolveRegionalScopeForRadius', () => {
+  it('returns the km limit for each regionalScope', () => {
+    expect(getRegionalScopeMaxKm('local')).toBe(15);
+    expect(getRegionalScopeMaxKm('50')).toBe(50);
+    expect(getRegionalScopeMaxKm('100')).toBe(100);
+    expect(getRegionalScopeMaxKm('region')).toBe(175);
+    expect(getRegionalScopeMaxKm('off')).toBeNull();
+    expect(getRegionalScopeMaxKm('all')).toBeNull();
+  });
+
+  it('auto-widens regionalScope to all when maxRadius exceeds current scope', () => {
+    expect(resolveRegionalScopeForRadius('local', 50)).toBe('all');
+    expect(resolveRegionalScopeForRadius('50', 100)).toBe('all');
+    expect(resolveRegionalScopeForRadius('100', 250)).toBe('all');
+    expect(resolveRegionalScopeForRadius('region', 250)).toBe('all');
+  });
+
+  it('keeps regionalScope unchanged when radius fits, is cleared, or scope is off/all', () => {
+    expect(resolveRegionalScopeForRadius('local', 0)).toBe('local');
+    expect(resolveRegionalScopeForRadius('50', 50)).toBe('50');
+    expect(resolveRegionalScopeForRadius('100', 50)).toBe('100');
+    expect(resolveRegionalScopeForRadius('region', 100)).toBe('region');
+    expect(resolveRegionalScopeForRadius('50', null)).toBe('50');
+    expect(resolveRegionalScopeForRadius('off', 250)).toBe('off');
+    expect(resolveRegionalScopeForRadius('all', 50)).toBe('all');
   });
 });

@@ -565,6 +565,41 @@ export function getPlannerCategoryCounts(
 /**
  * Adapter für `EventMap`, die intern weiterhin `FilterState` liest.
  */
+export function getRegionalScopeMaxKm(scope: PlannerRegionalScope): number | null {
+  switch (scope) {
+    case 'local':
+      return LOCAL_RADIUS_KM;
+    case '50':
+      return 50;
+    case '100':
+      return 100;
+    case 'region':
+      return REGIONAL_RADIUS_KM;
+    case 'off':
+    case 'all':
+      return null;
+  }
+}
+
+/**
+ * Auto-Sync (Übergangslösung für `regionalScope` vs. `maxRadius`):
+ * Wählt jemand einen größeren globalen Umkreis als der aktive `regionalScope` zulässt,
+ * wird `regionalScope` automatisch auf `'all'` angehoben (außer bei `'off'`).
+ */
+export function resolveRegionalScopeForRadius(
+  currentScope: PlannerRegionalScope,
+  nextMaxRadius: number | null,
+): PlannerRegionalScope {
+  if (nextMaxRadius === null || currentScope === 'off' || currentScope === 'all') {
+    return currentScope;
+  }
+  const currentMaxKm = getRegionalScopeMaxKm(currentScope);
+  if (currentMaxKm !== null && nextMaxRadius > currentMaxKm) {
+    return 'all';
+  }
+  return currentScope;
+}
+
 export function toLegacyMapFilterState(state: PlannerFilterState): FilterState {
   const hasRegional = state.regionalScope !== 'off';
   const wsdcMode: FilterState['wsdcMode'] =
@@ -583,14 +618,7 @@ export function toLegacyMapFilterState(state: PlannerFilterState): FilterState {
     state.wsdcScope === 'dach' || state.wsdcScope === 'eu' || state.wsdcScope === 'all'
       ? state.wsdcScope
       : 'de';
-  const regionalRadius =
-    state.regionalScope === 'local'
-      ? LOCAL_RADIUS_KM
-      : state.regionalScope === '50' || state.regionalScope === '100'
-        ? Number(state.regionalScope)
-        : state.regionalScope === 'region'
-          ? REGIONAL_RADIUS_KM
-          : null;
+  const regionalRadius = getRegionalScopeMaxKm(state.regionalScope);
   const maxRadius = state.maxRadius !== null ? state.maxRadius : regionalRadius;
 
   return {

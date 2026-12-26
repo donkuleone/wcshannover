@@ -423,6 +423,11 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
   * **Prüfpunkte:** (1) Zähler/Badges in Sidebar, Bottom-Bar und Inbox stimmen mit den Tabs überein; (2) Inbox-Sortierung nach Wartezeit, Chip *seit N Tagen offen* (amber ab 3 Tagen); (3) Block *Kürzlich live* (letzte 3 Tage, max. 5) und Absagen-Hinweis; (4) Beschriftungen *Neues Event* / *Änderung*; (5) Kacheln (Datenpflege: Events/Pro-Profile/aktive Pinnwand, Analyse, Statistik: Datenqualität) mit echten Zahlen plausibel; (6) *Aktualisieren* lädt alles neu, ohne dass offene Eingaben stören; (7) Pro-Anfragen-Hinweis bei ≥ 80 % Tageslimit; (8) Mobil (Bottom-Bar, Chip-Leiste).
   * **Danach:** Auffälligkeiten als Fixes eintragen; bei Erfolg diesen Punkt auf *Erledigt* setzen.
 
+* **Admin-Karte & Startseiten-Karte: Klickbare Event-Liste / Standort-Gruppierung prüfen *(aufgenommen am 26.12.2026, offen)*:**
+  * **Hintergrund:** Auf der öffentlichen Weltkarte (`src/pages/WorldMapPage.tsx`) gruppiert `buildLocationClusters` (`src/lib/worldMapClusters.ts`, Commit `5a123e44`) seit dem 25.12.2026 Events mit gleichen/sehr nahen Koordinaten (~100 m Raster) und zeigt beim Klick eine scrollbare Liste aller Termine an diesem Ort (z. B. Winterthur), statt Pins übereinanderzustapeln.
+  * **Ist-Zustand Admin (`src/components/AdminCoverageMap.tsx`):** In `/admin/?tab=stats` existiert aktuell nur die Länder-Abdeckungskarte (`countries-110m.geojson`) mit Monitoring-Status und Hover-Tooltip (`computeCountryEventStats`), aber **keine Event-Pins oder klickbare Event-Liste**.
+  * **Idee / Nächster Schritt:** Bei Bedarf prüfen, ob im Admin-Bereich zusätzlich (a) eine optionale Event-Pin-Ansicht mit `buildLocationClusters` (oder ein Klick auf ein Land → Liste der Events dieses Landes) hilfreich ist und (b) ob dieselbe Standort-Gruppierung auch für die kleine Startseiten-Karte (`src/components/EventMap.tsx`) sinnvoll wäre.
+
 ## Finanzierung & Support
 
 * **Spenden-/Support-Möglichkeit („Unterstütze das Projekt“ / Patreon) – *⛔ Explicit Non-Goal solange Free-Tier reicht (22.12.2026)*:**

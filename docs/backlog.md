@@ -490,7 +490,7 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
 
 * **Build- & Deploy-Beschleunigung *(✅ Umgesetzt am 26.12.2026)*:**
   * **Externe gehashte Assets für Event-Detailseiten (`d67dd55`):** `eventPageTemplate.ts` & `vite.config.ts` lagern das gemeinsame CSS (`event-detail.<hash>.css`) und DE/EN-UI-/Pinnwand-JS (`event-detail-{de,en}.<hash>.js`) einmalig nach `/assets/` aus (Event-Flags `data-wsdc`/`data-pro` am `<body>`; Preview/Unit-Test-Fallback inline). Artefakt-Schrumpfung: `dist/` **183 MB → 84 MB (−54 %)**, `dist-sugarpush/` **427 MB → 121 MB (−72 %)**; Einzel-HTML **89 KB → 35 KB** (Hannover) bzw. **218 KB → 49 KB** (Sugar Push).
-  * **Parallele CI-Jobs, `paths-ignore` & Deploy-Entschlackung:** `.github/workflows/deploy.yml` baut & testet `build-test-hannover` und `build-test-sugarpush` parallel, überspringt reine Doku-/Prompt-Commits (`docs/**`, `prompts/**`, `GEMINI.md`, `README.md`) und entfernt die doppelten `--branch=preview`-Deploys auf `main` (PR-Previews bleiben erhalten).
+  * **Parallele CI-Jobs, `paths-ignore` & Deploy-Entschlackung:** `.github/workflows/deploy.yml` baut & testet `build-test-hannover` und `build-test-sugarpush` parallel, überspringt reine Doku-/Prompt-/Video-Skript-Commits (`docs/**`, `prompts/**`, `scripts/video/**`, `GEMINI.md`, `README.md`) und entfernt die doppelten `--branch=preview`-Deploys auf `main` (PR-Previews bleiben erhalten).
 
 ## Wachstum, Viralität & Self-Service-Planung *(Konzepte aufgenommen am 21.12.2026)*
 

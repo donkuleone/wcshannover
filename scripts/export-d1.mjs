@@ -167,12 +167,15 @@ async function archiveExpiredEventsInD1({ accountId, databaseId, apiToken, today
   return ids.length;
 }
 
-async function fetchAllEventsFromD1({ accountId, databaseId, apiToken }) {
+async function fetchAllEventsFromD1({ accountId, databaseId, apiToken, includeArchived = false }) {
+  const sql = includeArchived
+    ? 'SELECT * FROM events ORDER BY datum ASC, titel ASC;'
+    : "SELECT * FROM events WHERE lower(status) IN ('aktiv', 'manuell') ORDER BY datum ASC, titel ASC;";
   const res = await executeD1Query({
     accountId,
     databaseId,
     apiToken,
-    sql: 'SELECT * FROM events ORDER BY datum ASC, titel ASC;',
+    sql,
   });
   const rows = res?.[0]?.results || [];
   return rows.map((row) => mapD1RowToApiEvent(row));
@@ -221,8 +224,13 @@ async function main() {
       );
     }
 
-    allEvents = await fetchAllEventsFromD1({ accountId, databaseId, apiToken });
-    console.log(`✓ ${allEvents.length} Gesamtzeilen aus Cloudflare D1 geladen.`);
+    const includeArchived = Boolean(args.allRowsOut);
+    allEvents = await fetchAllEventsFromD1({ accountId, databaseId, apiToken, includeArchived });
+    console.log(
+      includeArchived
+        ? `✓ ${allEvents.length} Gesamtzeilen aus Cloudflare D1 geladen.`
+        : `✓ ${allEvents.length} aktive/manuelle Events aus Cloudflare D1 geladen.`,
+    );
   }
 
   if (args.allRowsOut && !args.dryRun) {

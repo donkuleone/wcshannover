@@ -31,6 +31,7 @@ import {
 import { getCorsHeaders } from '../../src/lib/d1.ts';
 import { DEFAULT_NOTIFY_FROM, sendResendEmail } from '../../src/lib/d1Notify.ts';
 import { consumeBoardCreateQuota } from './_boardRateLimit.ts';
+import { ensureSchemaOnce } from './_ensureSchema.ts';
 import {
   jsonResponse,
   missingDbResponse,
@@ -55,10 +56,10 @@ const CORS = (origin: string | null) => ({
 });
 
 async function ensureBoardTable(db: D1Database): Promise<void> {
-  await db.prepare(ENSURE_BOARD_POSTS_TABLE_SQL).run();
-  for (const sql of ENSURE_BOARD_POSTS_INDEXES_SQL) {
-    await db.prepare(sql).run();
-  }
+  await ensureSchemaOnce(db, 'board_posts', [
+    ENSURE_BOARD_POSTS_TABLE_SQL,
+    ...ENSURE_BOARD_POSTS_INDEXES_SQL,
+  ]);
 }
 
 function getTodayIso(): string {
@@ -168,7 +169,7 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
 
       let settings = BOARD_LANDING_SETTINGS_DEFAULTS;
       try {
-        await db.prepare(ENSURE_SITE_SETTINGS_TABLE_SQL).run();
+        await ensureSchemaOnce(db, 'site_settings', [ENSURE_SITE_SETTINGS_TABLE_SQL]);
         const rows = await db
           .prepare('SELECT key, value FROM site_settings WHERE key IN (?, ?);')
           .bind(BOARD_LANDING_SETTING_KEYS.inviteBelow, BOARD_LANDING_SETTING_KEYS.counterMin)

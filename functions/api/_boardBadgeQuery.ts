@@ -11,6 +11,7 @@ import {
   computeBadgeCounts,
   type BadgeCounts,
 } from '../../src/lib/boardBadge.ts';
+import { ensureSchemaOnce } from './_ensureSchema.ts';
 import type { D1Database } from './_types.ts';
 
 export async function loadBadgeCountsForEvent(
@@ -22,10 +23,10 @@ export async function loadBadgeCountsForEvent(
   }
   const todayIso = new Date().toISOString().slice(0, 10);
   try {
-    await db.prepare(ENSURE_BOARD_POSTS_TABLE_SQL).run();
-    for (const sql of ENSURE_BOARD_POSTS_INDEXES_SQL) {
-      await db.prepare(sql).run();
-    }
+    await ensureSchemaOnce(db, 'board_posts', [
+      ENSURE_BOARD_POSTS_TABLE_SQL,
+      ...ENSURE_BOARD_POSTS_INDEXES_SQL,
+    ]);
     const result = await db
       .prepare(
         `SELECT board_type, direction, role, event_end_date

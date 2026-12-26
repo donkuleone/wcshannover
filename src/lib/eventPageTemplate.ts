@@ -41,6 +41,7 @@ import {
   parseMembershipSources,
 } from './events.ts';
 import {
+  buildEventRelationIndex,
   getCategoryLabel,
   getChildEvents,
   getInklPartyLabel,
@@ -49,6 +50,7 @@ import {
   isOverregionalProEvent,
   isProEvent,
   isRegionalEvent,
+  type EventRelationIndex,
 } from './filter.ts';
 import {
   formatCityDisplayName,
@@ -99,7 +101,126 @@ function truncateMeta(str: string, maxLen = 158): string {
   return `${clean.slice(0, maxLen - 1).trimEnd()}…`;
 }
 
-function pickRelatedEvents(current: WcsEvent, allEvents: readonly WcsEvent[]): WcsEvent[] {
+export interface EventDetailRenderContext {
+  relations: EventRelationIndex;
+  wsdcByCountry: Map<string, WcsEvent[]>;
+  wsdcDach: WcsEvent[];
+  wsdcNonDach: WcsEvent[];
+  proByRegion: Map<string, WcsEvent[]>;
+  proAll: WcsEvent[];
+  regionalByRegion: Map<string, WcsEvent[]>;
+  regionalAll: WcsEvent[];
+}
+
+/**
+ * Precomputes O(N) lookup buckets for static event detail page generation so rendering
+ * all pages runs in O(N) instead of O(N^2).
+ */
+export function buildEventDetailRenderContext(
+  allEvents: readonly WcsEvent[],
+): EventDetailRenderContext {
+  const relations = buildEventRelationIndex(allEvents);
+  const wsdcByCountry = new Map<string, WcsEvent[]>();
+  const wsdcDach: WcsEvent[] = [];
+  const wsdcNonDach: WcsEvent[] = [];
+  const proByRegion = new Map<string, WcsEvent[]>();
+  const proAll: WcsEvent[] = [];
+  const regionalByRegion = new Map<string, WcsEvent[]>();
+  const regionalAll: WcsEvent[] = [];
+
+  for (const ev of allEvents) {
+    if (!hasEventDetailPage(ev)) continue;
+
+    if (ev.wsdc) {
+      const cc = resolveEventCountryCode(ev);
+      let ccList = wsdcByCountry.get(cc);
+      if (!ccList) {
+        ccList = [];
+        wsdcByCountry.set(cc, ccList);
+      }
+      ccList.push(ev);
+      if (isDachCountryCode(cc)) {
+        wsdcDach.push(ev);
+      } else {
+        wsdcNonDach.push(ev);
+      }
+    }
+
+    if (isProEvent(ev)) {
+      proAll.push(ev);
+      let regList = proByRegion.get(ev.region);
+      if (!regList) {
+        regList = [];
+        proByRegion.set(ev.region, regList);
+      }
+      regList.push(ev);
+    }
+
+    if (isRegionalEvent(ev)) {
+      regionalAll.push(ev);
+      let regList = regionalByRegion.get(ev.region);
+      if (!regList) {
+        regList = [];
+        regionalByRegion.set(ev.region, regList);
+      }
+      regList.push(ev);
+    }
+  }
+
+  return {
+    relations,
+    wsdcByCountry,
+    wsdcDach,
+    wsdcNonDach,
+    proByRegion,
+    proAll,
+    regionalByRegion,
+    regionalAll,
+  };
+}
+
+function appendUpToFour(
+  out: WcsEvent[],
+  list: readonly WcsEvent[] | undefined,
+  currentId: string,
+  exclude?: (ev: WcsEvent) => boolean,
+): void {
+  if (!list || out.length >= 4) return;
+  for (const ev of list) {
+    if (ev.id === currentId) continue;
+    if (exclude && exclude(ev)) continue;
+    out.push(ev);
+    if (out.length >= 4) return;
+  }
+}
+
+function pickRelatedEvents(
+  current: WcsEvent,
+  allEvents: readonly WcsEvent[],
+  context?: EventDetailRenderContext,
+): WcsEvent[] {
+  if (context) {
+    const out: WcsEvent[] = [];
+    if (current.wsdc) {
+      const currentCc = resolveEventCountryCode(current);
+      appendUpToFour(out, context.wsdcByCountry.get(currentCc), current.id);
+      appendUpToFour(out, context.wsdcDach, current.id, (ev) => resolveEventCountryCode(ev) === currentCc);
+      appendUpToFour(out, context.wsdcNonDach, current.id, (ev) => resolveEventCountryCode(ev) === currentCc);
+      return out;
+    }
+
+    if (isOverregionalProEvent(current)) {
+      appendUpToFour(out, context.proByRegion.get(current.region), current.id);
+      appendUpToFour(out, context.proAll, current.id, (ev) => ev.region === current.region);
+      appendUpToFour(out, context.regionalAll, current.id);
+      return out;
+    }
+
+    appendUpToFour(out, context.regionalByRegion.get(current.region), current.id);
+    appendUpToFour(out, context.regionalAll, current.id, (ev) => ev.region === current.region);
+    return out;
+  }
+
   if (current.wsdc) {
     const currentCc = resolveEventCountryCode(current);
     const wsdcCandidates = allEvents.filter(
@@ -694,6 +815,7 @@ export interface EventDetailTemplateOptions {
   locale?: 'de' | 'en';
   hasEnTranslation?: boolean;
   landingLinks?: Array<{ label: string; href: string }>;
+  context?: EventDetailRenderContext;
 }
 
 export function renderStaticEventDetailHtml(
@@ -996,7 +1118,7 @@ export function renderStaticEventDetailHtml(
 
   const showOrganizer =
     Boolean(ev.veranstalter) && !isOrganizerInLocation(ev.veranstalter, ev.ort);
-  const related = pickRelatedEvents(ev, allEvents);
+  const related = pickRelatedEvents(ev, allEvents, options.context);
 
   const plannerDropdownItemsHtml = PLANNER_NAV_ITEMS.map((item) => {
     const label =
@@ -1303,8 +1425,16 @@ export function renderStaticEventDetailHtml(
       <h1>${escapeHtml(ev.titel)}</h1>
 
       ${(() => {
-        const parentEvent = getParentEvent(ev, allEvents);
-        const childEvents = getChildEvents(ev, allEvents);
+        const ctx = options.context;
+        const pid = String(ev.parentId ?? '').trim();
+        const parentEvent = ctx
+          ? pid && pid !== ev.id
+            ? (ctx.relations.byId.get(pid) ?? null)
+            : null
+          : getParentEvent(ev, allEvents);
+        const childEvents = ctx
+          ? (ctx.relations.childrenByParentId.get(ev.id) ?? [])
+          : getChildEvents(ev, allEvents);
         if (!parentEvent && childEvents.length === 0) return '';
         const items: string[] = [];
         if (parentEvent) {

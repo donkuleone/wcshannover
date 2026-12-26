@@ -11,6 +11,7 @@ import {
   embedVariantFromMode,
   validateEmbedPing,
 } from '../../src/lib/embedStats.ts';
+import { ensureSchemaOnce } from './_ensureSchema.ts';
 import {
   jsonResponse,
   missingDbResponse,
@@ -28,11 +29,11 @@ const PUBLIC_PING_CORS: Record<string, string> = {
 };
 
 async function ensureEmbedStatsTable(db: D1Database): Promise<void> {
-  await db.prepare(ENSURE_EMBED_STATS_TABLE_SQL).run();
-  await db.prepare(ENSURE_EMBED_VARIANT_TABLE_SQL).run();
-  for (const sql of ENSURE_EMBED_STATS_INDEXES_SQL) {
-    await db.prepare(sql).run();
-  }
+  await ensureSchemaOnce(db, 'embed_stats', [
+    ENSURE_EMBED_STATS_TABLE_SQL,
+    ENSURE_EMBED_VARIANT_TABLE_SQL,
+    ...ENSURE_EMBED_STATS_INDEXES_SQL,
+  ]);
 }
 
 export function onRequestOptions(): Response {
@@ -67,7 +68,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
 
   try {
     await ensureEmbedStatsTable(db);
-    await db
+    const dailyStmt = db
       .prepare(
         `INSERT INTO embed_stats_daily (day, event_id, embed_host, views, clicks, last_mode, last_seen_at)
          VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -77,10 +78,9 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
            last_mode = CASE WHEN excluded.last_mode != 'unknown' THEN excluded.last_mode ELSE embed_stats_daily.last_mode END,
            last_seen_at = excluded.last_seen_at;`,
       )
-      .bind(day, parsed.data.eventId, parsed.data.embedHost, viewInc, clickInc, parsed.data.mode, nowIso)
-      .run();
+      .bind(day, parsed.data.eventId, parsed.data.embedHost, viewInc, clickInc, parsed.data.mode, nowIso);
 
-    await db
+    const variantStmt = db
       .prepare(
         `INSERT INTO embed_stats_variant_daily (day, event_id, embed_host, variant, views, clicks, last_seen_at)
          VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -97,8 +97,14 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         viewInc,
         clickInc,
         nowIso,
-      )
-      .run();
+      );
+
+    if (typeof db.batch === 'function') {
+      await db.batch([dailyStmt, variantStmt]);
+    } else {
+      await dailyStmt.run();
+      await variantStmt.run();
+    }
 
     return new Response(null, {
       status: 204,

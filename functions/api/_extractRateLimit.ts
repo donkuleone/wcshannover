@@ -2,6 +2,7 @@
  * D1-basiertes Tages-Rate-Limiting für öffentliche KI-Extraktionen (/api/extract-flyer, /api/extract-url).
  * Speichert ausschließlich SHA-256-gehashte IPs (keine Klartext-IPs in D1) + einen __global__-Zähler.
  */
+import { ensureSchemaOnce } from './_ensureSchema.ts';
 import type { D1Database, D1Env } from './_types.ts';
 
 export const DEFAULT_PUBLIC_IP_DAILY_LIMIT = 5;
@@ -111,7 +112,7 @@ export async function consumePublicExtractQuota(
     };
   }
 
-  await db.prepare(ENSURE_TABLE_SQL).run();
+  await ensureSchemaOnce(db, 'extract_rate_limits', [ENSURE_TABLE_SQL]);
 
   const ip = extractClientIp(request);
   const ipKey = await hashIpBucketKey(ip, day);

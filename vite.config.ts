@@ -11,7 +11,10 @@ import {
 } from './src/lib/calendarFeeds.ts';
 import { ACTIVE_BRAND, getLocalizedClaim } from './src/lib/config.ts';
 import { formatEventDateDisplay, getEventLinks } from './src/lib/events.ts';
-import { renderStaticEventDetailHtml } from './src/lib/eventPageTemplate.ts';
+import {
+  buildEventDetailRenderContext,
+  renderStaticEventDetailHtml,
+} from './src/lib/eventPageTemplate.ts';
 import { isRegionalEvent } from './src/lib/filter.ts';
 import { getLocalizedRoute, type Locale } from './src/lib/i18n.ts';
 import { aggregateRegionalOrganizers } from './src/lib/organizers.ts';
@@ -1055,9 +1058,17 @@ function generateEventDetailPages(): Plugin {
         const translationsPath = path.resolve(process.cwd(), 'public/data/translations-en.json');
         const enTranslations = loadMergedEnTranslationsFromDisk(translationsPath);
 
-        const eventsEn = payload.events.map(
-          (ev) => applyEventTranslation(ev, enTranslations[ev.id]).event,
-        );
+        const enTranslationResults = new Map<
+          string,
+          { event: WcsEvent; hasTranslatedDescription: boolean }
+        >();
+        const eventsEn = payload.events.map((ev) => {
+          const translated = applyEventTranslation(ev, enTranslations[ev.id]);
+          enTranslationResults.set(ev.id, translated);
+          return translated.event;
+        });
+        const deContext = buildEventDetailRenderContext(payload.events);
+        const enContext = buildEventDetailRenderContext(eventsEn);
         const detailEvents = payload.events.filter((ev) => hasEventDetailPage(ev));
         let regionalCount = 0;
         let wsdcIndexCount = 0;
@@ -1108,13 +1119,13 @@ function generateEventDetailPages(): Plugin {
           const html = renderStaticEventDetailHtml(ev, payload.events, {
             locale: 'de',
             landingLinks: landingLinksDe,
+            context: deContext,
           });
           fs.writeFileSync(path.join(deTargetDir, 'index.html'), html, 'utf8');
 
-          const { event: evEn, hasTranslatedDescription } = applyEventTranslation(
-            ev,
-            enTranslations[ev.id],
-          );
+          const enRes =
+            enTranslationResults.get(ev.id) ?? applyEventTranslation(ev, enTranslations[ev.id]);
+          const { event: evEn, hasTranslatedDescription } = enRes;
           if (hasTranslatedDescription) {
             enTranslatedCount += 1;
           } else if ((ev.beschreibung || '').trim()) {
@@ -1125,6 +1136,7 @@ function generateEventDetailPages(): Plugin {
             locale: 'en',
             hasEnTranslation: hasTranslatedDescription,
             landingLinks: landingLinksEn,
+            context: enContext,
           });
           fs.writeFileSync(path.join(enTargetDir, 'index.html'), enHtml, 'utf8');
 

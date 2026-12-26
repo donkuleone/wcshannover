@@ -17,6 +17,7 @@ import {
   type TrustDecision,
 } from '../../src/lib/editTrust.ts';
 import { buildChangeRecord, loadExistingEvent, runWithChangeLog } from './_runLog.ts';
+import { ensureSchemaOnce } from './_ensureSchema.ts';
 import type { D1Database, D1Env } from './_types.ts';
 
 export const ENSURE_TRUSTED_SENDERS_SQL = `CREATE TABLE IF NOT EXISTS trusted_senders (
@@ -30,7 +31,7 @@ export const ENSURE_TRUSTED_SENDERS_SQL = `CREATE TABLE IF NOT EXISTS trusted_se
 );`;
 
 export async function ensureTrustedSendersTable(db: D1Database): Promise<void> {
-  await db.prepare(ENSURE_TRUSTED_SENDERS_SQL).run();
+  await ensureSchemaOnce(db, 'trusted_senders', [ENSURE_TRUSTED_SENDERS_SQL]);
 }
 
 export function parsePositiveInt(value: unknown, fallback: number): number {

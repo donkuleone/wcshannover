@@ -67,6 +67,11 @@ CREATE INDEX IF NOT EXISTS idx_events_country ON events (country_code);
 CREATE INDEX IF NOT EXISTS idx_events_wsdc ON events (wsdc);
 CREATE INDEX IF NOT EXISTS idx_events_pro ON events (pro);
 CREATE INDEX IF NOT EXISTS idx_events_parent_id ON events (parent_id);
+CREATE INDEX IF NOT EXISTS idx_events_status_datum ON events (status, datum, titel);
+CREATE INDEX IF NOT EXISTS idx_events_lower_status_datum ON events (LOWER(status), datum, titel);
+CREATE INDEX IF NOT EXISTS idx_events_lower_region ON events (LOWER(region));
+CREATE INDEX IF NOT EXISTS idx_events_lower_kategorie ON events (LOWER(kategorie));
+CREATE INDEX IF NOT EXISTS idx_events_upper_country ON events (UPPER(country_code));
 
 -- Metadaten zum letzten erfolgreichen Sync (für /api/health & Monitoring)
 CREATE TABLE IF NOT EXISTS sync_meta (

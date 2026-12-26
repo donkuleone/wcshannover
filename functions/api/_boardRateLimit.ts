@@ -3,6 +3,7 @@
  * Speichert ausschließlich SHA-256-gehashte IPs/E-Mails bzw. anonyme Post-IDs.
  */
 import { ENSURE_BOARD_RATE_LIMITS_TABLE_SQL, type BoardLocale } from '../../src/lib/board.ts';
+import { ensureSchemaOnce } from './_ensureSchema.ts';
 import { extractClientIp } from './_extractRateLimit.ts';
 import type { D1Database, D1Env } from './_types.ts';
 
@@ -71,7 +72,7 @@ export async function hashKey(prefix: string, windowKey: string, value: string):
 }
 
 async function ensureTable(db: D1Database): Promise<void> {
-  await db.prepare(ENSURE_BOARD_RATE_LIMITS_TABLE_SQL).run();
+  await ensureSchemaOnce(db, 'board_rate_limits', [ENSURE_BOARD_RATE_LIMITS_TABLE_SQL]);
 }
 
 async function readCount(db: D1Database, bucketKey: string, windowKey: string): Promise<number> {

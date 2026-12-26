@@ -8,6 +8,7 @@ import {
   sha256Hex,
   type ProEditRateLimitConfig,
 } from '../../src/lib/proEditRequests.ts';
+import { ensureSchemaOnce } from './_ensureSchema.ts';
 import { extractClientIp, GLOBAL_BUCKET_KEY, getUtcDay } from './_extractRateLimit.ts';
 import type { D1Database, D1Env } from './_types.ts';
 
@@ -40,8 +41,10 @@ export const ENSURE_PRO_EDIT_RATE_LIMITS_TABLE_SQL = `CREATE TABLE IF NOT EXISTS
 );`;
 
 export async function ensureProEditTables(db: D1Database): Promise<void> {
-  await db.prepare(ENSURE_PRO_EDIT_REQUESTS_TABLE_SQL).run();
-  await db.prepare(ENSURE_PRO_EDIT_RATE_LIMITS_TABLE_SQL).run();
+  await ensureSchemaOnce(db, 'pro_edit_tables', [
+    ENSURE_PRO_EDIT_REQUESTS_TABLE_SQL,
+    ENSURE_PRO_EDIT_RATE_LIMITS_TABLE_SQL,
+  ]);
 }
 
 export async function hashProIpBucketKey(ip: string, day: string): Promise<string> {

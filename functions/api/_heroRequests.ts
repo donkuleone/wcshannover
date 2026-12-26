@@ -8,10 +8,11 @@ import {
   type HeroEligibility,
 } from '../../src/lib/heroRequest.ts';
 import { normalizeEmailForTrust, type TrustDecision } from '../../src/lib/editTrust.ts';
+import { ensureSchemaOnce } from './_ensureSchema.ts';
 import type { D1Database } from './_types.ts';
 
 export async function ensureHeroRequestsTable(db: D1Database): Promise<void> {
-  await db.prepare(ENSURE_HERO_REQUESTS_TABLE_SQL).run();
+  await ensureSchemaOnce(db, 'author_admin_requests', [ENSURE_HERO_REQUESTS_TABLE_SQL]);
 }
 
 export type HeroRequestUiStatus = 'ready' | 'pending' | 'cooldown' | 'unavailable' | 'hero';

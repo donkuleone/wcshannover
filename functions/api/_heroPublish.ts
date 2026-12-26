@@ -25,10 +25,11 @@ function generateOneTimeVerifyToken(): string {
 }
 import { normalizeEmailForTrust } from '../../src/lib/editTrust.ts';
 import { loadTrustDecision, parsePositiveInt } from './_editApply.ts';
+import { ensureSchemaOnce } from './_ensureSchema.ts';
 import type { D1Database, D1Env } from './_types.ts';
 
 export async function ensureEmailVerificationsTable(db: D1Database): Promise<void> {
-  await db.prepare(ENSURE_EMAIL_VERIFICATIONS_TABLE_SQL).run();
+  await ensureSchemaOnce(db, 'email_verifications', [ENSURE_EMAIL_VERIFICATIONS_TABLE_SQL]);
 }
 
 /** Legt einen einmaligen Bestätigungs-Token an und liefert den Klartext-Token (nur für die Mail). */

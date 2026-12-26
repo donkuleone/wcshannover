@@ -761,6 +761,7 @@ export function App() {
             state={effectiveFilterState}
             defaultState={DEFAULT_PLANNER_FILTER}
             loading={loading}
+            coursesLoaded={coursesState === 'loaded'}
             onUpdateState={updateFilterState}
             onResetFilters={resetFilters}
             watchlistMode={watchlistMode}

@@ -19,8 +19,12 @@ import { YearTimeline } from '../components/YearTimeline.tsx';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { formatDateDe } from '../lib/events.ts';
 import { expandBoundedCoursesForList, isProEvent } from '../lib/filter.ts';
+import {
+  loadCoursesWithTranslations,
+  loadEventsPayloadWithFallback,
+  mergeEventsAndCoursesPayloads,
+} from '../lib/d1Client.ts';
 import { getBcp47Locale, getCurrentLocale, getLocalizedRoute, t, type Locale } from '../lib/i18n.ts';
-import { applyEventTranslation, loadTranslationsForLocale } from '../lib/translations.ts';
 import {
   DEFAULT_PLANNER_FILTER,
   buildPlannerFilterSearch,
@@ -211,27 +215,28 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
     };
   }, [sharedWatchlistCode, locale]);
 
+  const [coursesState, setCoursesState] = useState<'idle' | 'loading' | 'loaded'>('idle');
+  const needsCourses = useMemo(
+    () =>
+      filterState.categories.length === 0 ||
+      filterState.categories.includes('kurs') ||
+      filterState.search.trim().length > 0 ||
+      filterState.club !== 'all' ||
+      watchlistMode !== 'off',
+    [filterState.categories, filterState.search, filterState.club, watchlistMode],
+  );
+
   useEffect(() => {
     let active = true;
     setLoading(true);
-    Promise.all([
-      fetch('/data/events.json').then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json() as Promise<EventsPayload>;
-      }),
-      loadTranslationsForLocale(locale),
-    ])
-      .then(([data, translations]) => {
+    const search = typeof window !== 'undefined' ? window.location.search : '';
+    loadEventsPayloadWithFallback(search, fetch, undefined, { includeCourses: false })
+      .then(({ payload: data, source }) => {
         if (!active) return;
-        const hasTranslations = translations && Object.keys(translations).length > 0;
-        const nextPayload =
-          locale === 'en' && hasTranslations
-            ? {
-                ...data,
-                events: data.events.map((ev) => applyEventTranslation(ev, translations[ev.id]).event),
-              }
-            : data;
-        setPayload(nextPayload);
+        setPayload(data);
+        if (source === 'cloudflare-d1') {
+          setCoursesState('loaded');
+        }
         setLoading(false);
       })
       .catch((err: unknown) => {
@@ -244,6 +249,26 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (!needsCourses || coursesState !== 'idle' || !payload) return;
+    let active = true;
+    setCoursesState('loading');
+    loadCoursesWithTranslations()
+      .then((coursesPayload) => {
+        if (!active) return;
+        if (coursesPayload) {
+          setPayload((prev) => (prev ? mergeEventsAndCoursesPayloads(prev, coursesPayload) : prev));
+        }
+        setCoursesState('loaded');
+      })
+      .catch(() => {
+        if (active) setCoursesState('loaded');
+      });
+    return () => {
+      active = false;
+    };
+  }, [needsCourses, coursesState, payload]);
 
   const events = payload?.events ?? [];
 
@@ -585,6 +610,7 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
             state={effectiveFilterState}
             defaultState={defaultPlannerState}
             loading={loading}
+            coursesLoaded={coursesState === 'loaded'}
             onUpdateState={updateFilterState}
             onResetFilters={resetFilters}
             watchlistMode={watchlistMode}

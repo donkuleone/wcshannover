@@ -28,6 +28,8 @@ interface PlannerFilterBarProps {
   state: PlannerFilterState;
   defaultState: PlannerFilterState;
   loading: boolean;
+  /** False while courses.json has not yet been lazy-loaded (prevents showing misleading "(0)"). */
+  coursesLoaded?: boolean;
   onUpdateState: (patch: Partial<PlannerFilterState>) => void;
   onResetFilters: () => void;
   watchlistMode?: WatchlistViewMode;
@@ -105,6 +107,7 @@ export function PlannerFilterBar({
   state,
   defaultState,
   loading,
+  coursesLoaded = true,
   onUpdateState,
   onResetFilters,
   watchlistMode = 'off',
@@ -229,7 +232,9 @@ export function PlannerFilterBar({
             }`}
           >
             <span>{t('filter.allCategories', locale)}</span>
-            {!loading && <span class="text-[10px] opacity-75">({categoryCounts.all})</span>}
+            {!loading && coursesLoaded && (
+              <span class="text-[10px] opacity-75">({categoryCounts.all})</span>
+            )}
           </button>
 
           <button
@@ -269,7 +274,9 @@ export function PlannerFilterBar({
                   class={`w-2 h-2 rounded-full ${active ? 'bg-white' : cat.dotClass}`}
                 />
                 <span>{t(cat.labelKey, locale)}</span>
-                {!loading && <span class="text-[10px] opacity-75">({count})</span>}
+                {!loading && (cat.key !== 'kurs' || coursesLoaded) && (
+                  <span class="text-[10px] opacity-75">({count})</span>
+                )}
               </button>
             );
           })}

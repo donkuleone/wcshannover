@@ -10,7 +10,7 @@ Diese Datei ist die verbindliche **Single Source of Truth** für alle automatisi
   * Mit Token (inkl. `archiv`, `noinfo`, `manuell`, `prüfen`):
     `GET https://sugarpush.dance/api/admin/events?limit=500&offset=0` mit Header `Authorization: Bearer $ADMIN_API_TOKEN`
   * Öffentlich (nur aktive Events, ohne Token):
-    `GET https://sugarpush.dance/api/events?limit=500&offset=0` bzw. `public/data/events.json`
+    `GET https://sugarpush.dance/api/events?limit=500&offset=0` bzw. `public/data/events.json` (+ `public/data/courses.json` für `kategorie = kurs`)
   * **Pflicht-Pagination (KRITISCH):** Sowohl `/api/admin/events` als auch `/api/events` deckeln `limit` serverseitig auf maximal **`500`** (`Math.min(500, limit)`). Bei **`total > offset + count`** zwingend mit `&offset=500` (und Folgeseiten `1000`, `1500`, …) weiter paginieren, bis alle `total` Einträge vollständig geladen sind — sonst fehlen Bestandsevents beim Duplikatscheck! Alternativ können serverseitige Filter (z. B. `?wsdc=ja`, `?pro=ja`, `?kategorie=party`, `?country=PL`) genutzt werden (Pagination bei `total > offset + count` gilt auch dort).
 * **Schreiben (Upsert über REST-API):**
   * **Neues Event anlegen:** `POST https://sugarpush.dance/api/admin/events` (JSON-Body, HTTP `201`)
@@ -112,7 +112,7 @@ Informativer, gut lesbarer Text auf Deutsch **ohne Markdown und ohne Aufzählung
 ## 5. Abschluss jedes Laufs (Sync, Lauf-Abschluss & Zusammenfassung)
 1. **GitHub-Sync & Read-Only-Spiegel:** Bei mindestens einer Änderung in D1 direkt den Workflow anstoßen:
    `gh workflow run sync-events.yml --repo donkuleone/wcshannover`
-   *(exportiert D1 → `public/data/events.json`, deployed beide Seiten)*
+   *(exportiert D1 → `public/data/events.json`, `public/data/courses.json`, `public/data/translations-en.json`, `public/data/courses-translations-en.json`, deployed beide Seiten)*
 2. **Lauf beenden (Pflicht bei JEDEM Lauf, auch bei 0 Änderungen):** `POST https://sugarpush.dance/api/admin/runs/<runId>` mit `Authorization: Bearer $ADMIN_API_TOKEN` und Body (alle Felder optional):
    `{"status":"ok|keine_aenderungen|fehler","summary":"<kompakt inkl. wichtigster Event-Titel>","details_url":"<Workflow-Run-URL bzw. https://github.com/donkuleone/wcshannover/actions>","errors":<Anzahl Abruf-/Schreibfehler>,"urls_checked":<Anzahl geprüfter Quell-URLs>,"model":"<Modellname>","tokens_in":<n>,"tokens_out":<n>,"cost_estimate":<USD>}`
    * **Nie selbst zählen:** `neu`/`geändert`/`angereichert`/`archiviert`/`gelöscht` und `aktiv_gesamt` werden vom Backend aus den mit `X-Run-Id` geschriebenen Änderungen berechnet.

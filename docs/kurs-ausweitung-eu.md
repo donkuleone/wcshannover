@@ -102,8 +102,42 @@ Ausgehend vom aktuellen `kurs`-Schema (1.422 B roh / ~320 B gzip pro Kurs; EN-Ü
 
 ---
 
-## 5. Offene Punkte (für die nächste Verfeinerung)
+## 5. Radar-First-Strategie (minimaler Eigenaufwand)
+
+Ziel ist ausdrücklich **keine manuelle Vollpflege**, sondern ein weitgehend **automatisierter Radar**. Freiwillige (z. B. *Community Heroes*) sollen optional und bei Bedarf Lücken schließen können.
+
+* **Stärken des Radars:** HTML-Kurspläne in großen/mittelgroßen Städten sowie bei eigenständigen WCS-Crews/Vereinen lassen sich gut automatisch finden und aktualisieren (~65–80 % Erstabdeckung).
+* **Grenzen:** Buchungs-Widgets in iframes (z. B. Eversports, Fitogram, DanceCloud), reine PDF-/Bild-Stundenpläne sowie Instagram/WhatsApp-Infos sind für reine Automationen schwer zuverlässig auszulesen.
+* **Drei Bausteine gegen „Karteileichen“ ohne manuelle Nacharbeit:**
+  1. **Anbieter-Registry statt blinder Suche bei jedem Lauf:** Jede Tanzschule/Crew bekommt einen festen Eintrag (URL, Land, Cluster, `last_checked_at`, Status wie `ok` / `widget_only` / `unreachable`).
+  2. **Automatische Frische-/„Stale“-Logik:** Jeder Kurs führt ein `zuletzt_geprüft`-Datum. Im Frontend steht ein dezenter Hinweis (*„Zuletzt geprüft: Monat/Jahr“*). Ohne Bestätigung nach z. B. **90 Tagen** erscheint *„Bitte vorab beim Anbieter prüfen“*; nach **180 Tagen** wandert der Kurs automatisch ins Archiv.
+  3. **Niedrigschwellige Community-Korrektur:** Ein kleiner Button direkt am Kurs (*„Stimmt etwas nicht? / Kurs aktualisieren“*) ermöglicht es Freiwilligen und Tänzer:innen, genau die 15–20 % Sonderfälle zu melden.
+* **Empfohlene Rollout-Reihenfolge:** Erst als Pilot **DE-weit** (3 Cluster analog zu den Socials: Nord/Ost, West, Süd) starten, Trefferquote und Widget-Anteil über Run-Analytics (`sync_runs`, `run_feedback`) messen und erst danach schrittweise die starken EU-Länder (**FR, SE, NL, PL, AT, FI, BE**) ergänzen.
+
+---
+
+## 6. Update-Intervall & Machbarkeit (zusätzlich zu den bestehenden Automations)
+
+Aktuell laufen bereits **14 aktive Automations** (siehe [`docs/automations.md`](./automations.md)), insgesamt ca. **23 Runs/Woche**.
+
+Für Kurse gilt eine realistische Verarbeitungsgröße von **~15–25 Anbieter-URLs pro LLM-Radar-Run**. Daraus ergibt sich für den reinen Bestandscheck (ohne Initial-Seeding):
+
+| Taktung | DE allein (~260 Anbieter) | EU-27 gesamt (~810 Anbieter) | Bewertung |
+|---|---:|---:|---|
+| **1×/Woche alle Anbieter (reiner LLM-Radar)** | ~12–15 Runs/Woche | **~40 Runs/Woche** *(zusätzlich!)* | Unverhältnismäßig: ~80–90 % Leerlauf, da Kurse sich meist nur quartals-/halbjahresweise ändern; erhöht zudem Block-/Rate-Limit-Risiko |
+| **Alle 4 Wochen (reiner LLM-Radar)** | ~3–4 Runs/Woche | **~10 Runs/Woche** *(1–2/Nacht)* | Gut machbar als Ergänzung zum Bestand; in Wechselphasen (Jan, Sep) kurzzeitig auf 2 Wochen verdichtbar |
+| **Wöchentlicher Hybrid-Check (empfohlen)** | 1 Skript-Lauf + **~1–2 LLM-Runs/Woche** | 1 Skript-Lauf + **~3–5 LLM-Runs/Woche** | **Wöchentliche Aktualität** bei minimalen Kosten/Quotas |
+
+### Empfohlenes Modell: Wöchentlicher Hybrid-Check (Diff + LLM)
+1. **Stufe 1 – Günstiges Skript (1×/Woche, ohne LLM):** Ruft alle bekannten Anbieter-URLs aus der Registry ab, bereinigt dynamische Seitenbestandteile (z. B. CSRF-Tokens/Timestamps) und vergleicht den Text-Hash mit der Vorwoche. Laufzeit: wenige Minuten, praktisch 0 Token-Kosten.
+2. **Stufe 2 – Gezielter LLM-Radar:** Nur für die URLs mit echter Inhaltsänderung (typisch ~5–15 % pro Woche) sowie überfällige Anbieter (Sicherheitsnetz alle 6–8 Wochen) startet der LLM-Lauf und pflegt Änderungen atomar über die D1-Admin-API ein.
+3. **Sonderfall Widgets/PDFs:** Werden automatisch mit `status: widget_only` markiert und nicht jede Woche vergeblich vom LLM geparst; sie laufen sauber über das `zuletzt_geprüft`-Signal und optionale Community-Meldungen.
+
+---
+
+## 7. Offene Punkte (für die nächste Verfeinerung)
 
 * [ ] Konkrete Datendefinition pro Kurs festlegen (Pflicht-/Zusatzfelder wie Level, Trainer:innen, Einzeltermine vs. Wochenserie, Preis, Anmelde-Status, Sprache).
 * [ ] Entscheidung, ob Kurse in `events` verbleiben oder in eine eigene Tabelle/JSON ausgelagert werden.
-* [ ] Aktualisierungs-Strategie prüfen (z. B. Self-Service durch Veranstalter:innen / Community Heroes statt reinem Crawling).
+* [ ] Anbieter-Registry-Schema (URL, Hash, `last_checked_at`, Status) und Schwellwerte für Stale-Hinweis/Archivierung festlegen.
+* [ ] Aktualisierungs-Strategie prüfen (Hybrid-Check vs. reiner Monats-Cluster + Self-Service durch Veranstalter:innen / Community Heroes).

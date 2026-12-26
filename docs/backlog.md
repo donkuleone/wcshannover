@@ -724,3 +724,17 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
     * `PlannerFilterBar.tsx` zeigt neben den Kategorie-Buttons den klaren Hinweis (DE/EN): *„Filtert reguläre Events · Pro & WSDC über Quellen unten“*.
     * Einheitlich aktiv für `wcs-hannover.de` & `sugarpush.dance` sowie Liste, Timeline, Kalender, Karte und dynamische `.ics`-Feeds; durch Unit- & E2E-Tests (`plannerFilter.test.ts`, `regression.spec.ts`, `sugarpush-smoke.spec.ts`) abgesichert.
 
+* **CI/CD: `deploy-sugarpush` optional von `build-test-hannover` entkoppeln *(aufgenommen am 26.12.2026)*:**
+  * **Ausgangslage:** In `.github/workflows/deploy.yml` laufen `build-test-hannover` (~113 s) und `build-test-sugarpush` (~66 s) bereits parallel, aber **beide** Deploy-Jobs warten aktuell per `needs: [build-test-hannover, build-test-sugarpush]` aufeinander (All-or-Nothing-Gate).
+  * **Idee:** `deploy-sugarpush` auf `needs: [build-test-sugarpush]` umstellen (mit eigenem `npm test`-Step für Vitest, ~8 s), damit Sugar Push nach ~1 Min. direkt deployen kann, ohne auf die längere Hannover-Playwright-Suite zu warten.
+  * **Meinung / Abwägung:** Bei ~2 Min. Gesamtlaufzeit ist das gemeinsame Gate als Sicherheitsnetz für synchronen Deploy beider Domains (gemeinsame API/D1-Logik) an sich sinnvoll. Entkoppeln lohnt sich vor allem, wenn die ~45–55 s schnellere Live-Schaltung für `sugarpush.dance` wichtiger ist als die strikte Gleichschaltung beider Brands.
+
+* **Sugar Push Filter-Konzept überdenken & Bug `Pro-Events = DE` beheben *(aufgenommen am 26.12.2026)*:**
+  * **Akuter Bug (bestätigt in `src/lib/plannerFilter.ts:402-409`):** Bei `proScope === 'de'` gibt `eventMatchesPlannerSources()` pauschal `return true` zurück – **ohne Länderprüfung** (`countryCode === 'DE'`). Deshalb erscheinen unter **`Pro-Events: DE`** auch alle **24 nicht-deutschen Pro-Events** (u. a. USA, Kanada, Südafrika, FR, GB, ES, IT, NO, PL, HU, AT, CH, BE, NL, LU).
+  * **Konzept-Problem auf `sugarpush.dance`:** Die Quellen-Pills (`Pro-Events`: `Aus / Region / DE`, `WSDC`: `Aus / Region / DE / DACH / Europa / Alle`) sind noch stark aus der Hannover-/DACH-Perspektive gedacht. Auf einer internationalen Plattform wirkt z. B. `Region` neben `DE` und `DACH` bei `WSDC` und fehlendes `EU` / `Welt` bei `Pro` unrund und inkonsistent.
+  * **Meine Meinung / Empfehlung:**
+    1. **Sofort-Fix (Bug):** Bei `proScope === 'de'` wirklich nur `countryCode === 'DE'` durchlassen **oder** die Pill ehrlich um weitere Stufen ergänzen (`Aus / Region / DE / Europa / Alle` analog zu `WSDC`) – das Label muss exakt halten, was es verspricht.
+    2. **Strukturell für `sugarpush.dance`:** Auf der internationalen Brand weg von fest verdrahteten `DE`/`DACH`-Sonderstufen in den Quellen-Pills – stattdessen klare globale Stufen (`Aus / Umkreis / Alle`, ggf. `Europa`) und **Länder/Regionen zentral über den gemeinsamen Länder-/Umkreis-Filter** steuern. Für `wcs-hannover.de` bleiben die kompakten DE-/DACH-Shortcuts sinnvoll.
+    3. Alle Änderungen immer gegen alle 4 Ansichten (**Liste, Timeline, Kalender, Karte**) und beide Brands (`wcs-hannover.de` & `sugarpush.dance`) durchtesten.
+
+

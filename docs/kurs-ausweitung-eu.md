@@ -155,6 +155,8 @@ Diese Informationen stecken heute meist im Freitext (`titel`, `uhrzeit`, `beschr
 | `partner_noetig` | `rotation`, `egal`, `fester_partner`, `unbekannt` | Häufigste Rückfrage von Einsteigern |
 | `sprache` | ISO-Code (`de`, `en`, `fr`, `sv`, …) | Essenziell bei EU-weiter Suche / Expats |
 
+*Einordnung (unabhängig von einer DE/EU-Ausweitung):* Die Strukturierung lohnt sich **bereits für die 103 bestehenden Kurse** (echte Filter/Sortierung, einmalige DE/EN-Labels statt Freitext-Übersetzung, saubere Validierung in Admin-UI, Meldeformular & Prompts). Detailtexte wie ÖPNV, Parken oder Kündigungsfristen bleiben weiterhin sinnvoll im Freitext (`beschreibung`, `mitgliedschaft`).
+
 ### B. Radar- & Frische-Metadaten (pro Kurs)
 | Feld | Typ / Beispielwerte | Zweck |
 |---|---|---|

@@ -240,9 +240,10 @@ Lebendes Dokument für **alle Video-Skripte, Besprechungen, Motivationen, Sprech
   * Untertitel: `sugarpush-calendar-feed-de.de.vtt` (`1i-RPi7vDsdf5hBI8FkCjC2E3rNWvHJlI`, 13 Cues)
   * Poster: `sugarpush-calendar-feed-de-poster.webp` (`1h-bbWB0jIwTwN5SXZncw7DGSd14-at29`, `1280×720`)
 * **Standort-Beispiel:** **Zürich (CH)** mit **≤ 100 km**, **`Pro-Events: Region`**, **`WSDC: Region`**, **`Keine Kurse`** → exakt **`83 Termine`** (`72 Partys` + `11 Workshops/Festivals`, `14 Städte`, `2 Länder`).
-* **Aufgefallen beim Dreh (kleine Produkt-Hinweise für später):**
-  * Im Live-Abo-Modal und im `X-WR-CALNAME` wird aktuell der rohe City-Key **`Zuerich`** statt **`Zürich`** angezeigt (`formatCityLabel` in `src/lib/dynamicFeed.ts`).
-  * Das Standort-Dropdown (`PLANNER_HOME_CITY_COUNTRIES` in `src/lib/plannerFilter.ts`) umfasst aktuell **DE, AT, CH, NL** — für spätere internationale Video-Beispiele (z. B. London, Paris, Stockholm) müsste die Liste erweitert werden.
+* **Aufgefallen beim Dreh (alle Punkte am 26.12.2026 behoben):**
+  * ~~Im Live-Abo-Modal und im `X-WR-CALNAME` stand `Zuerich` statt `Zürich`~~ → **behoben** in `src/lib/dynamicFeed.ts`, `CalendarSubscribeModal.tsx` & `functions/api/feed.ics.ts` (Umlaute & aufgelöste Display-Labels).
+  * ~~Das Standort-Dropdown (`PLANNER_HOME_CITY_COUNTRIES`) war auf `DE, AT, CH, NL` begrenzt~~ → **behoben (Option A, beide Brands)**: `getPlannerHomeCityOptions` enthält jetzt alle Städte mit Koordinaten; das doppelte Städte-Dropdown `#planner-city-filter` in Zeile 3 wurde entfernt.
+  * ~~In der EN-Ansicht waren Watchlist/`Merkliste`/`Gemerkt`-Texte noch deutsch~~ → **behoben** in `PlannerFilterBar.tsx`, `WatchlistToolbar.tsx`, `EventCard.tsx` und `YearTimeline.tsx`.
 
 ### Szenen- & Sprechertext (DE, `81,46 s` Sprache / `86,06 s` gesamt)
 

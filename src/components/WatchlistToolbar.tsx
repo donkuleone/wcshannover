@@ -188,9 +188,13 @@ export function WatchlistToolbar({
       anzahl: result.exportedCount,
     });
     setIcsFeedback(
-      result.skippedCount > 0
-        ? `${result.exportedCount} exportiert (${result.skippedCount} ohne festen Termin übersprungen)`
-        : `${result.exportedCount} ${result.exportedCount === 1 ? 'Termin' : 'Termine'} exportiert`,
+      isEn
+        ? result.skippedCount > 0
+          ? `${result.exportedCount} exported (${result.skippedCount} without fixed date skipped)`
+          : `${result.exportedCount} ${result.exportedCount === 1 ? 'event' : 'events'} exported`
+        : result.skippedCount > 0
+          ? `${result.exportedCount} exportiert (${result.skippedCount} ohne festen Termin übersprungen)`
+          : `${result.exportedCount} ${result.exportedCount === 1 ? 'Termin' : 'Termine'} exportiert`,
     );
     if (timerRef.current !== null) window.clearTimeout(timerRef.current);
     timerRef.current = window.setTimeout(() => {
@@ -237,14 +241,19 @@ export function WatchlistToolbar({
             <span aria-hidden="true">★</span>
             <span>
               {mode === 'shared'
-                ? `Geteilte Merkliste (${events.length} ${events.length === 1 ? 'Termin' : 'Termine'})`
-                : `Mein WCS-Jahr · Merkliste (${events.length} ${events.length === 1 ? 'Termin' : 'Termine'})`}
+                ? isEn
+                  ? `Shared watchlist (${events.length} ${events.length === 1 ? 'event' : 'events'})`
+                  : `Geteilte Merkliste (${events.length} ${events.length === 1 ? 'Termin' : 'Termine'})`
+                : isEn
+                  ? `My WCS Year · Watchlist (${events.length} ${events.length === 1 ? 'event' : 'events'})`
+                  : `Mein WCS-Jahr · Merkliste (${events.length} ${events.length === 1 ? 'Termin' : 'Termine'})`}
             </span>
           </span>
           {missingCount > 0 && (
             <span class="text-[11px] font-semibold text-wcsNavy-600 dark:text-slate-300">
-              · {missingCount} {missingCount === 1 ? 'vergangener Termin' : 'vergangene Termine'}{' '}
-              nicht mehr aktiv
+              {isEn
+                ? `· ${missingCount} past ${missingCount === 1 ? 'event' : 'events'} no longer active`
+                : `· ${missingCount} ${missingCount === 1 ? 'vergangener Termin' : 'vergangene Termine'} nicht mehr aktiv`}
             </span>
           )}
         </div>
@@ -257,11 +266,23 @@ export function WatchlistToolbar({
               : sharedError
                 ? sharedError
                 : importedCount !== null
-                  ? `${importedCount === 0 ? 'Alle Termine waren bereits in deiner Merkliste.' : `${importedCount} neue ${importedCount === 1 ? 'Termin' : 'Termine'} in deine Merkliste übernommen.`}`
-                  : 'Du siehst eine geteilte Auswahl – deine eigene lokale Merkliste bleibt unverändert.'
+                  ? isEn
+                    ? importedCount === 0
+                      ? 'All events were already in your watchlist.'
+                      : `${importedCount} new ${importedCount === 1 ? 'event' : 'events'} added to your watchlist.`
+                    : importedCount === 0
+                      ? 'Alle Termine waren bereits in deiner Merkliste.'
+                      : `${importedCount} neue ${importedCount === 1 ? 'Termin' : 'Termine'} in deine Merkliste übernommen.`
+                  : isEn
+                    ? 'You are viewing a shared selection – your own local watchlist remains unchanged.'
+                    : 'Du siehst eine geteilte Auswahl – deine eigene lokale Merkliste bleibt unverändert.'
             : events.length === 0
-              ? 'Noch keine Termine gemerkt. Klicke auf „★ Merken“ bei beliebigen Events, um dein WCS-Jahr zusammenzustellen.'
-              : 'Zeigt alle gemerkten Termine über alle Regionen hinweg – inkl. Überschneidungs-Check in der Timeline.'}
+              ? isEn
+                ? 'No saved events yet. Click “☆ Save” on any event to build your WCS year.'
+                : 'Noch keine Termine gemerkt. Klicke auf „★ Merken“ bei beliebigen Events, um dein WCS-Jahr zusammenzustellen.'
+              : isEn
+                ? 'Shows all saved events across all regions – including overlap checks in the timeline.'
+                : 'Zeigt alle gemerkten Termine über alle Regionen hinweg – inkl. Überschneidungs-Check in der Timeline.'}
           {icsFeedback && (
             <span class="ml-1.5 font-semibold text-emerald-700 dark:text-emerald-300">
               · ✓ {icsFeedback}
@@ -280,7 +301,7 @@ export function WatchlistToolbar({
                 onClick={handleImport}
                 class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white shadow-xs transition-colors cursor-pointer"
               >
-                <span>In meine Merkliste übernehmen</span>
+                <span>{isEn ? 'Add to my watchlist' : 'In meine Merkliste übernehmen'}</span>
               </button>
             ) : (
               events.length > 0 && (
@@ -290,7 +311,7 @@ export function WatchlistToolbar({
                   onClick={() => onSwitchToMine?.()}
                   class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition-colors cursor-pointer"
                 >
-                  <span>✓ In meiner Merkliste öffnen</span>
+                  <span>{isEn ? '✓ Open in my watchlist' : '✓ In meiner Merkliste öffnen'}</span>
                 </button>
               )
             )}
@@ -357,16 +378,22 @@ export function WatchlistToolbar({
             id="watchlist-export-ics-btn"
             disabled={schedulableCount === 0}
             title={
-              schedulableCount === 0
-                ? 'Keine datierten Termine für den Kalender-Export vorhanden'
-                : unschedulableCount > 0
-                  ? `${schedulableCount} terminierbare Events als .ics exportieren (${unschedulableCount} ohne festen Termin werden übersprungen)`
-                  : 'Alle gemerkten Termine als einzelne .ics-Datei herunterladen'
+              isEn
+                ? schedulableCount === 0
+                  ? 'No dated events available for calendar export'
+                  : unschedulableCount > 0
+                    ? `Export ${schedulableCount} schedulable events as .ics (${unschedulableCount} without fixed date will be skipped)`
+                    : 'Download all saved events as a single .ics file'
+                : schedulableCount === 0
+                  ? 'Keine datierten Termine für den Kalender-Export vorhanden'
+                  : unschedulableCount > 0
+                    ? `${schedulableCount} terminierbare Events als .ics exportieren (${unschedulableCount} ohne festen Termin werden übersprungen)`
+                    : 'Alle gemerkten Termine als einzelne .ics-Datei herunterladen'
             }
             onClick={handleExportIcs}
             class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-wcsNavy-50 dark:bg-wcsNavy-900 border border-wcsNavy-300 dark:border-slate-600 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
           >
-            <span>Als .ics exportieren</span>
+            <span>{isEn ? 'Export as .ics' : 'Als .ics exportieren'}</span>
           </button>
         )}
 
@@ -376,7 +403,7 @@ export function WatchlistToolbar({
             href={plannerHref}
             class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-wcsNavy-50 dark:bg-wcsNavy-900 border border-wcsNavy-300 dark:border-slate-600 text-wcsPink-600 dark:text-wcsPink-400 hover:border-wcsPink-500 transition-colors"
           >
-            <span>Im Event-Planer ↗</span>
+            <span>{isEn ? 'In Event Planner ↗' : 'Im Event-Planer ↗'}</span>
           </a>
         )}
 
@@ -391,7 +418,15 @@ export function WatchlistToolbar({
                 : 'bg-wcsNavy-50 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-600 dark:text-slate-300 hover:border-red-500 hover:text-red-600 dark:hover:text-red-400'
             }`}
           >
-            <span>{confirmClear ? 'Wirklich leeren?' : 'Leeren'}</span>
+            <span>
+              {confirmClear
+                ? isEn
+                  ? 'Really clear?'
+                  : 'Wirklich leeren?'
+                : isEn
+                  ? 'Clear'
+                  : 'Leeren'}
+            </span>
           </button>
         )}
 

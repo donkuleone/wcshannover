@@ -454,13 +454,15 @@ describe('plannerFilter', () => {
       }),
     ];
 
-    // Standort-Dropdown enthält alle DACH- & NL-Städte (Hannover zuerst, dann alphabetisch), aber kein Paris (FR) oder Atlanta (US)
+    // Standort-Dropdown enthält alle Städte mit bekannten Koordinaten (auf Hannover zuerst, dann alphabetisch)
     expect(getPlannerHomeCityOptions(events).map((c) => c.key)).toEqual([
       'hannover',
       'amsterdam',
+      'atlanta',
       'basel',
       'berlin',
       'leipzig',
+      'paris',
       'wien',
       'zuerich',
     ]);

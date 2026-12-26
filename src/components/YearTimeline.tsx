@@ -790,12 +790,22 @@ export function YearTimeline({
                                     data-watchlist-toggle={sourceEvent.id}
                                     aria-pressed={isSaved}
                                     aria-label={
-                                      isSaved
-                                        ? `„${sourceEvent.titel}“ von der Merkliste entfernen`
-                                        : `„${sourceEvent.titel}“ zur Merkliste hinzufügen`
+                                      locale === 'en'
+                                        ? isSaved
+                                          ? `Remove “${sourceEvent.titel}” from watchlist`
+                                          : `Save “${sourceEvent.titel}” to watchlist`
+                                        : isSaved
+                                          ? `„${sourceEvent.titel}“ von der Merkliste entfernen`
+                                          : `„${sourceEvent.titel}“ zur Merkliste hinzufügen`
                                     }
                                     title={
-                                      isSaved ? 'Von Merkliste entfernen' : 'Zur Merkliste hinzufügen'
+                                      locale === 'en'
+                                        ? isSaved
+                                          ? 'Remove from watchlist'
+                                          : 'Add to watchlist'
+                                        : isSaved
+                                          ? 'Von Merkliste entfernen'
+                                          : 'Zur Merkliste hinzufügen'
                                     }
                                     class={`event-watchlist-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-colors cursor-pointer ${
                                       isSaved
@@ -806,7 +816,15 @@ export function YearTimeline({
                                     <span aria-hidden="true" class="leading-none">
                                       {isSaved ? '★' : '☆'}
                                     </span>
-                                    <span>{isSaved ? 'Gemerkt' : 'Merken'}</span>
+                                    <span>
+                                      {locale === 'en'
+                                        ? isSaved
+                                          ? 'Saved'
+                                          : 'Save'
+                                        : isSaved
+                                          ? 'Gemerkt'
+                                          : 'Merken'}
+                                    </span>
                                   </button>
                                 );
                               })()}

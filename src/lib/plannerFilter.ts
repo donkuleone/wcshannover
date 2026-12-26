@@ -184,11 +184,9 @@ export function resolveHomeCityCoords(
   return HANNOVER_COORDS;
 }
 
-const PLANNER_HOME_CITY_COUNTRIES = new Set(['DE', 'AT', 'CH', 'NL']);
-
 /**
- * Liefert alle wählbaren Standorte im Regional-Filter (Hannover zuerst, dann alphabetisch
- * alle DACH- & NL-Städte (DE, AT, CH, NL) aus dem Event-Bestand mit bekannten Koordinaten).
+ * Liefert alle wählbaren Standorte im Regional-Filter (auf wcs-hannover.de Hannover zuerst,
+ * dann alphabetisch alle Städte aus dem Event-Bestand mit bekannten Koordinaten).
  */
 export function getPlannerHomeCityOptions(
   events: readonly WcsEvent[],
@@ -201,7 +199,6 @@ export function getPlannerHomeCityOptions(
   });
 
   for (const ev of events) {
-    if (!PLANNER_HOME_CITY_COUNTRIES.has(resolveEventCountryCode(ev))) continue;
     const key = getEventCityKey(ev);
     if (!key || map.has(key)) continue;
     const coords = CITY_COORDS[key] ?? getEventCoords(ev);

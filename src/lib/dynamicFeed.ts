@@ -26,11 +26,31 @@ const CATEGORY_LABELS: Record<PlannerCategory, { de: string; en: string }> = {
   sonstiges: { de: 'Sonstiges', en: 'Other' },
 };
 
+const UMLAUT_CITY_LABELS: Record<string, string> = {
+  zuerich: 'Zürich',
+  muenchen: 'München',
+  koeln: 'Köln',
+  duesseldorf: 'Düsseldorf',
+  nuernberg: 'Nürnberg',
+  goettingen: 'Göttingen',
+  muenster: 'Münster',
+  wuerzburg: 'Würzburg',
+  luebeck: 'Lübeck',
+  osnabrueck: 'Osnabrück',
+  saarbruecken: 'Saarbrücken',
+  bruessel: 'Brüssel',
+};
+
 function formatCityLabel(cityKey: string): string {
+  const normalized = cityKey.trim().toLowerCase();
+  if (UMLAUT_CITY_LABELS[normalized]) return UMLAUT_CITY_LABELS[normalized];
   return cityKey
     .split(/[\s_-]+/)
     .filter(Boolean)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .map((part) => {
+      const lower = part.toLowerCase();
+      return UMLAUT_CITY_LABELS[lower] ?? part.charAt(0).toUpperCase() + part.slice(1);
+    })
     .join(' ');
 }
 
@@ -124,6 +144,7 @@ export function describeDynamicFeed(
   state: PlannerFilterState,
   locale: Locale,
   brandTitle = 'Sugar Push',
+  labels?: { homeCityLabel?: string; cityLabel?: string },
 ): DynamicFeedDescription {
   const parts: string[] = [];
 
@@ -131,9 +152,9 @@ export function describeDynamicFeed(
     parts.push(getCountryName(state.country, locale));
   }
   if (state.city && state.city !== 'all') {
-    parts.push(formatCityLabel(state.city));
+    parts.push(labels?.cityLabel || formatCityLabel(state.city));
   } else if (state.regionalScope !== 'off' && state.regionalScope !== 'all') {
-    const cityLabel = formatCityLabel(state.homeCity || 'hannover');
+    const cityLabel = labels?.homeCityLabel || formatCityLabel(state.homeCity || 'hannover');
     const radiusSuffix =
       state.regionalScope === 'local'
         ? ' +15 km'

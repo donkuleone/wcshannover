@@ -7,7 +7,6 @@ import { getCurrentLocale, t, type Locale, type TranslationKey } from '../lib/i1
 import {
   arePlannerCategoriesEqual,
   getPlannerCategoryCounts,
-  getPlannerCityOptions,
   getPlannerClubOptions,
   getPlannerCountryOptions,
   getPlannerHomeCityOptions,
@@ -128,7 +127,6 @@ export function PlannerFilterBar({
     () => getPlannerCountryOptions(events, state, locale),
     [events, state, locale],
   );
-  const cityOptions = useMemo(() => getPlannerCityOptions(events, state), [events, state]);
   const showCountryFilter = countryOptions.length > 1 || state.country !== 'all';
   const clubOptions = useMemo(() => getPlannerClubOptions(events, state), [events, state]);
   const clubComboboxOptions = useMemo<ComboboxOption[]>(
@@ -289,7 +287,11 @@ export function PlannerFilterBar({
             id="planner-watchlist-toggle"
             aria-pressed={isWatchlistActive}
             onClick={onToggleWatchlist}
-            title="Nur gemerkte Events anzeigen (Mein WCS-Jahr)"
+            title={
+              locale === 'en'
+                ? 'Show saved events only (My WCS Year)'
+                : 'Nur gemerkte Events anzeigen (Mein WCS-Jahr)'
+            }
             class={`sm:ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
               watchlistMode === 'shared'
                 ? 'bg-violet-600 text-white border-violet-600 shadow-xs'
@@ -301,7 +303,15 @@ export function PlannerFilterBar({
             }`}
           >
             <span aria-hidden="true">{isWatchlistActive || savedCount > 0 ? '★' : '☆'}</span>
-            <span>{watchlistMode === 'shared' ? 'Geteilte Merkliste' : 'Merkliste'}</span>
+            <span>
+              {watchlistMode === 'shared'
+                ? locale === 'en'
+                  ? 'Shared watchlist'
+                  : 'Geteilte Merkliste'
+                : locale === 'en'
+                  ? 'Watchlist'
+                  : 'Merkliste'}
+            </span>
             {watchlistMode !== 'shared' && savedCount > 0 && (
               <span class="text-[10px] opacity-85">({savedCount})</span>
             )}
@@ -500,7 +510,7 @@ export function PlannerFilterBar({
         </div>
       )}
 
-      {/* Zeile 3: Land (bei >1 Land), Einheitliches Städte-Dropdown, globaler Umkreis, Veranstalter, Suche & Reset */}
+      {/* Zeile 3: Land (bei >1 Land), globaler Umkreis, Veranstalter, Suche & Reset */}
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 pt-2.5 border-t border-wcsNavy-200/70 dark:border-slate-700/70">
         {showCountryFilter && (
           <div class="lg:col-span-2">
@@ -527,32 +537,8 @@ export function PlannerFilterBar({
           </div>
         )}
 
-        {/* Einheitliche durchsuchbare Städte-Combobox */}
-        <div class={showCountryFilter ? 'lg:col-span-2' : 'lg:col-span-3'}>
-          <label for="planner-city-filter" class="sr-only">
-            {t('filter.cityLabel', locale)}
-          </label>
-          <SearchableCityCombobox
-            id="planner-city-filter"
-            ariaLabel={t('filter.cityLabel', locale)}
-            value={state.city}
-            options={cityOptions}
-            allOption={{
-              key: 'all',
-              label: `${t('filter.allCities', locale)}${!loading ? ` (${cityOptions.length})` : ''}`,
-            }}
-            searchPlaceholder={locale === 'en' ? 'Filter city...' : 'Stadt filtern...'}
-            emptyText={t('filter.comboboxNoResults', locale)}
-            fullWidth
-            onChange={(val) => {
-              onUpdateState({ city: val });
-              trackUmamiEvent('Planer: Stadt', { stadt: val });
-            }}
-          />
-        </div>
-
         {/* Globaler Umkreis-Dropdown (filtert gesamten Ergebnissatz ab gewähltem Standort) */}
-        <div class="lg:col-span-2">
+        <div class={showCountryFilter ? 'lg:col-span-2' : 'lg:col-span-3'}>
           <label for="planner-radius-filter" class="sr-only">
             {t('filter.radiusLabel', locale)}
           </label>
@@ -578,7 +564,7 @@ export function PlannerFilterBar({
         </div>
 
         {/* Durchsuchbare Veranstalter-Combobox */}
-        <div class="lg:col-span-3">
+        <div class={showCountryFilter ? 'lg:col-span-3' : 'lg:col-span-4'}>
           <label for="planner-club-filter" class="sr-only">
             {t('filter.clubLabel', locale)}
           </label>
@@ -606,7 +592,7 @@ export function PlannerFilterBar({
         </div>
 
         {/* Suche + Reset */}
-        <div class={`${showCountryFilter ? 'lg:col-span-3' : 'lg:col-span-4'} flex items-center gap-2`}>
+        <div class="lg:col-span-5 flex items-center gap-2">
           <label for="planner-search-input" class="sr-only">
             {t('filter.searchPlaceholder', locale)}
           </label>

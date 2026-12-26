@@ -16,7 +16,7 @@ import {
 import { ACTIVE_BRAND, SITE_CONFIG } from '../lib/config.ts';
 import { buildDynamicFeedUrls, describeDynamicFeed } from '../lib/dynamicFeed.ts';
 import { getCurrentLocale } from '../lib/i18n.ts';
-import type { PlannerFilterState } from '../lib/plannerFilter.ts';
+import { getPlannerHomeCityOptions, type PlannerFilterState } from '../lib/plannerFilter.ts';
 import type { WcsEvent } from '../lib/types.ts';
 
 interface CalendarSubscribeModalProps {
@@ -88,7 +88,16 @@ export function CalendarSubscribeModal({
         ? window.location.origin
         : SITE_CONFIG.canonicalUrl.replace(/\/$/, '');
     const urls = buildDynamicFeedUrls(origin, filterState, locale);
-    const desc = describeDynamicFeed(filterState, locale, ACTIVE_BRAND.title);
+    const homeOptions = getPlannerHomeCityOptions(events);
+    const homeCityLabel = homeOptions.find((h) => h.key === filterState.homeCity)?.label;
+    const cityLabel =
+      filterState.city && filterState.city !== 'all'
+        ? homeOptions.find((h) => h.key === filterState.city)?.label
+        : undefined;
+    const desc = describeDynamicFeed(filterState, locale, ACTIVE_BRAND.title, {
+      homeCityLabel,
+      cityLabel,
+    });
     const sourceEvents = filteredEvents ?? events;
     const count = sourceEvents.filter((ev) => isSchedulableForCalendarFeed(ev)).length;
     return { urls, desc, count };

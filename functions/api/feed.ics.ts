@@ -45,7 +45,16 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
       (row) => mapD1RowToApiEvent(row) as unknown as WcsEvent,
     );
     const matchedEvents = filterPlannerEvents(allEvents, filterState, { ignoreDate: true });
-    const { calendarName, description } = describeDynamicFeed(filterState, locale, brandTitle);
+    const homeOptions = getPlannerHomeCityOptions(allEvents);
+    const homeCityLabel = homeOptions.find((h) => h.key === filterState.homeCity)?.label;
+    const cityLabel =
+      filterState.city && filterState.city !== 'all'
+        ? homeOptions.find((h) => h.key === filterState.city)?.label
+        : undefined;
+    const { calendarName, description } = describeDynamicFeed(filterState, locale, brandTitle, {
+      homeCityLabel,
+      cityLabel,
+    });
 
     const { content } = buildMultiEventIcsContent(matchedEvents, {
       calendarName,

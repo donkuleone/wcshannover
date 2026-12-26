@@ -185,6 +185,12 @@ Pro Schule/Crew genau **1 Datensatz** (damit eine Schule mit 4 Kursen im Hybrid-
     1. **Standard (empfohlen):** Im „Welt“-Modus bleiben Events (Partys, Festivals, WSDC) voll geladen wie heute; für Kurse liefert eine winzige **`courses-summary.json`** (~2–5 KB) nur die **Zähler pro Land/Stadt**. Die eigentlichen Kursdaten (`courses/DE.json`, `courses/FR.json`, …) werden erst nachgeladen, sobald ein Land, eine Stadt oder ein Radius gewählt wird.
     2. **Einfache Übergangsstufe:** Solange `courses.json` unter ~300–400 KB gzip bleibt (z. B. DE-weit), reicht eine einzelne Datei per Lazy Load.
     3. **Optional später:** Echte weltweite Kurssuche über `GET /api/courses?...` (Cloudflare Pages Function gegen D1) statt Bulk-Download.
+  * *UX-Konzept (wie Nutzer:innen das ohne Technik-Jargon verstehen):*
+    1. **Keine stumme Ausblendung, sondern Inline-Kachel mit Länder-Chips:** Steht der Filter landesübergreifend/„Welt“, zeigt die Liste eine dezente Karte mit den Top-Ländern aus `courses-summary.json` (z. B. *„Wöchentliche Kurse findest du pro Land/Stadt – wähle z. B. DE (850), FR (550), SE (175)“*). Ein Klick lädt genau dieses Land.
+    2. **Aktive Rückfrage beim Klick auf den `Kurse`-Filter:** Klickt jemand im „Welt“-Modus explizit auf `Kurse`, öffnet sich direkt eine kompakte Land-/Stadt-Auswahl (inkl. *„In meiner Nähe“*).
+    3. **Auf der Karte:** Statt leerer Karte zeigt `courses-summary.json` klickbare Länder-Badges (`DE · 850`), die beim Klick reinzoomen und `courses/DE.json` nachladen.
+    4. **Gemerktes Land / Standort (`localStorage`):** Wer einmal seine Stadt/sein Land gewählt hat, sieht beim nächsten Besuch automatisch seine Kurse; die Meldung erscheint nur beim bewussten Wechsel auf „Welt“.
+    5. **Nutzerzentrierter Wortlaut:** Nie *„Dateigröße/JSON“* erwähnen, sondern den Nutzen betonen (*„Kurse sind regional nach Land/Stadt gegliedert“*).
 * [ ] Finale Auswahl der Kurs-Felder abstimmen (Pflicht vs. optional; Mehrfach-Levels vs. 1 Eintrag je Level).
 * [ ] Schwellwerte für Stale-Hinweis (z. B. 90 Tage) und Auto-Archiv (z. B. 180 Tage) finalisieren.
 * [ ] Pilot-Scope für DE-weiten Hybrid-Check festlegen (3 Cluster: Nord/Ost, West, Süd).

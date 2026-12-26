@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { BpmModal } from '../components/BpmModal.tsx';
 import {
   CalendarExportMenu,
@@ -216,6 +216,15 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
   }, [sharedWatchlistCode, locale]);
 
   const [coursesState, setCoursesState] = useState<'idle' | 'loading' | 'loaded'>('idle');
+  const coursesLoadStartedRef = useRef(false);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -226,6 +235,7 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
         if (!active) return;
         setPayload(data);
         if (source === 'cloudflare-d1') {
+          coursesLoadStartedRef.current = true;
           setCoursesState('loaded');
         }
         setLoading(false);
@@ -241,25 +251,23 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
     };
   }, []);
 
+  const hasPayload = payload !== null;
   useEffect(() => {
-    if (coursesState !== 'idle' || !payload) return;
-    let active = true;
+    if (!hasPayload || coursesLoadStartedRef.current) return;
+    coursesLoadStartedRef.current = true;
     setCoursesState('loading');
     loadCoursesWithTranslations()
       .then((coursesPayload) => {
-        if (!active) return;
+        if (!mountedRef.current) return;
         if (coursesPayload) {
           setPayload((prev) => (prev ? mergeEventsAndCoursesPayloads(prev, coursesPayload) : prev));
         }
         setCoursesState('loaded');
       })
       .catch(() => {
-        if (active) setCoursesState('loaded');
+        if (mountedRef.current) setCoursesState('loaded');
       });
-    return () => {
-      active = false;
-    };
-  }, [coursesState, payload]);
+  }, [hasPayload]);
 
   const events = payload?.events ?? [];
 

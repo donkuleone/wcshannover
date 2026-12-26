@@ -191,6 +191,10 @@ Pro Schule/Crew genau **1 Datensatz** (damit eine Schule mit 4 Kursen im Hybrid-
     3. **Auf der Karte:** Statt leerer Karte zeigt `courses-summary.json` klickbare Länder-Badges (`DE · 850`), die beim Klick reinzoomen und `courses/DE.json` nachladen.
     4. **Gemerktes Land / Standort (`localStorage`):** Wer einmal seine Stadt/sein Land gewählt hat, sieht beim nächsten Besuch automatisch seine Kurse; die Meldung erscheint nur beim bewussten Wechsel auf „Welt“.
     5. **Nutzerzentrierter Wortlaut:** Nie *„Dateigröße/JSON“* erwähnen, sondern den Nutzen betonen (*„Kurse sind regional nach Land/Stadt gegliedert“*).
+    6. **Wechsel zwischen Land/Region und „Welt“ (z. B. `DE → Welt`):**
+       * **Cache behalten, aber keine Mischdaten anzeigen:** Bereits geladene `courses/<CC>.json` bleiben im In-Memory-Cache (beim Zurückwechseln sofort ohne neuen Request da), werden in der länderübergreifenden „Welt“-Ansicht aber **nicht** zwischen internationale Events gemischt. Die Anzeige ist stets deterministisch nach Filter-Scope, nicht nach Cache-Zustand.
+       * **Filter-Zähler:** Kommen im Welt-Modus immer aus `courses-summary.json` (Gesamt-/Ländersummen), nie nur aus dem zufälligen Cache.
+       * **Aktiver `Kurse`-Filter beim Wechsel auf „Welt“:** Stand `Kurse` bzw. `Alle Kategorien` offen, zeigt die UI keine leere Liste, sondern die Inline-Kachel zur Länder-/Stadtwahl (bereits geladene Länder können dezent als sofort verfügbar markiert sein). Stand ein Nicht-Kurs-Filter (`Keine Kurse`, `Partys`, `Workshops`, `WSDC`) offen, erfolgt der Wechsel lautlos.
 * [ ] Finale Auswahl der Kurs-Felder abstimmen (Pflicht vs. optional; Mehrfach-Levels vs. 1 Eintrag je Level).
 * [ ] Schwellwerte für Stale-Hinweis (z. B. 90 Tage) und Auto-Archiv (z. B. 180 Tage) finalisieren.
 * [ ] Pilot-Scope für DE-weiten Hybrid-Check festlegen (3 Cluster: Nord/Ost, West, Süd).

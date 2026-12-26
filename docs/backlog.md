@@ -737,5 +737,12 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
     1. **Sofort-Fix (Bug):** Bei `proScope === 'de'` wirklich nur `countryCode === 'DE'` durchlassen **oder** die Pill ehrlich um weitere Stufen ergänzen (`Aus / Region / DE / Europa / Alle` analog zu `WSDC`) – das Label muss exakt halten, was es verspricht.
     2. **Strukturell für `sugarpush.dance`:** Auf der internationalen Brand weg von fest verdrahteten `DE`/`DACH`-Sonderstufen in den Quellen-Pills – stattdessen klare globale Stufen (`Aus / Umkreis / Alle`, ggf. `Europa`) und **Länder/Regionen zentral über den gemeinsamen Länder-/Umkreis-Filter** steuern. Für `wcs-hannover.de` bleiben die kompakten DE-/DACH-Shortcuts sinnvoll.
     3. Alle Änderungen immer gegen alle 4 Ansichten (**Liste, Timeline, Kalender, Karte**) und beide Brands (`wcs-hannover.de` & `sugarpush.dance`) durchtesten.
+  * **Architektur-Einschätzung „Vereinheitlichen vs. Brand-spezifisch?“ *(ergänzt am 26.12.2026)*:**
+    * **Empfehlung: „Ein Motor, zwei Presets“** – die **Filter-Logik** bleibt 100 % einheitlich, die **sichtbaren Scope-Pills & Defaults** dürfen pro Brand variieren.
+    * **Was einheitlich bleiben muss (`src/lib/plannerFilter.ts`):** Eine einzige Filter-Engine mit ehrlichen Scopes für *beide* Quellen (`off | region | de | dach | eu | all` für WSDC **und** Pro – inklusive echter `countryCode === 'DE'`-Prüfung). So bleiben geteilte URLs (`?pro=de&wsdc=eu`), Tests und API/Feeds über beide Domains kompatibel und wartbar.
+    * **Wo Unterschiede Sinn machen (`src/brands/<brand>/`):**
+      * **`wcs-hannover.de`:** Bewusst mit Hannover-/DE-/DACH-Brille – regionale Shortcuts (`Region`, `DE`, `DACH`, `Europa`, `Alle`) sparen Klicks für die Hauptzielgruppe und behalten den regionalen Charakter.
+      * **`sugarpush.dance`:** Keine feste „Heimatnation“ – globale Stufen (`Aus / Umkreis / Europa / Alle`) in den Pills; einzelne Länder (`DE`, `FR`, `US` …) sauber über das gemeinsame Länder-Dropdown statt fest verdrahteter `DE`/`DACH`-Sonderbuttons.
+    * **Vorteil:** Minimale Pflegekosten (keine doppelte Logik), aber auf beiden Plattformen ein Filter-UI, das sich natürlich zur jeweiligen Zielgruppe und zum gewachsenen weltweiten Datenbestand anfühlt.
 
 

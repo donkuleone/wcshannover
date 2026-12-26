@@ -10,6 +10,7 @@ import { EventCard } from '../components/EventCard.tsx';
 import { EventMap } from '../components/EventMap.tsx';
 import { Footer } from '../components/Footer.tsx';
 import { Header } from '../components/Header.tsx';
+import { LIST_PAGE_SIZE, ListLoadMore } from '../components/ListLoadMore.tsx';
 import { MonthCalendar } from '../components/MonthCalendar.tsx';
 import { PlannerFilterBar } from '../components/PlannerFilterBar.tsx';
 import { SubmitEventModal } from '../components/SubmitEventModal.tsx';
@@ -329,6 +330,16 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
         selectedDate: filterState.selectedDate,
       }),
     [displayFilteredEvents, filterState.selectedDate],
+  );
+
+  const [visibleCount, setVisibleCount] = useState(LIST_PAGE_SIZE);
+  useEffect(() => {
+    setVisibleCount(LIST_PAGE_SIZE);
+  }, [filterState, watchlistMode, viewMode]);
+
+  const visibleListEntries = useMemo(
+    () => listEntries.slice(0, visibleCount),
+    [listEntries, visibleCount],
   );
 
   const calendarEvents = useMemo(
@@ -753,32 +764,41 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
                   </div>
                 </div>
               ) : (
-                <div class="space-y-2.5">
-                  {listEntries.map((entry) => (
-                    <EventCard
-                      key={entry.instanceKey}
-                      event={entry.event}
-                      sourceEvent={entry.sourceEvent}
-                      occurrenceIndex={entry.occurrenceIndex}
-                      occurrenceTotal={entry.occurrenceTotal}
-                      domId={
-                        entry.isFirstForEvent
-                          ? `event-${entry.sourceEvent.id}`
-                          : `event-${entry.sourceEvent.id}-${entry.event.datum}`
-                      }
-                      allEvents={events}
-                      relationIndex={relationIndex}
-                      isHighlighted={false}
-                      isOverlayWsdc={false}
-                      showDistance={Boolean(filterState.homeCity)}
-                      isOverlayProWorkshop={false}
-                      isSaved={watchlist.isSaved(entry.sourceEvent.id)}
-                      onToggleSaved={(ev) => handleToggleSavedEvent(ev, 'Liste')}
-                      onOpenCalendarMenu={handleOpenCalendarMenu}
-                      onFocusOnMap={handleFocusOnMap}
-                    />
-                  ))}
-                </div>
+                <>
+                  <div class="space-y-2.5">
+                    {visibleListEntries.map((entry) => (
+                      <EventCard
+                        key={entry.instanceKey}
+                        event={entry.event}
+                        sourceEvent={entry.sourceEvent}
+                        occurrenceIndex={entry.occurrenceIndex}
+                        occurrenceTotal={entry.occurrenceTotal}
+                        domId={
+                          entry.isFirstForEvent
+                            ? `event-${entry.sourceEvent.id}`
+                            : `event-${entry.sourceEvent.id}-${entry.event.datum}`
+                        }
+                        allEvents={events}
+                        relationIndex={relationIndex}
+                        isHighlighted={false}
+                        isOverlayWsdc={false}
+                        showDistance={Boolean(filterState.homeCity)}
+                        isOverlayProWorkshop={false}
+                        isSaved={watchlist.isSaved(entry.sourceEvent.id)}
+                        onToggleSaved={(ev) => handleToggleSavedEvent(ev, 'Liste')}
+                        onOpenCalendarMenu={handleOpenCalendarMenu}
+                        onFocusOnMap={handleFocusOnMap}
+                      />
+                    ))}
+                  </div>
+                  <ListLoadMore
+                    total={listEntries.length}
+                    visible={visibleListEntries.length}
+                    locale={locale}
+                    onLoadMore={() => setVisibleCount((prev) => prev + LIST_PAGE_SIZE)}
+                    onShowAll={() => setVisibleCount(listEntries.length)}
+                  />
+                </>
               )}
             </div>
           ) : viewMode === 'timeline' ? (
@@ -860,33 +880,42 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
                 </div>
 
                 {!loading && listEntries.length > 0 && (
-                  <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-                    {listEntries.map((entry) => (
-                      <EventCard
-                        key={entry.instanceKey}
-                        event={entry.event}
-                        sourceEvent={entry.sourceEvent}
-                        occurrenceIndex={entry.occurrenceIndex}
-                        occurrenceTotal={entry.occurrenceTotal}
-                        domId={
-                          entry.isFirstForEvent
-                            ? `event-${entry.sourceEvent.id}`
-                            : `event-${entry.sourceEvent.id}-${entry.event.datum}`
-                        }
-                        allEvents={events}
-                        relationIndex={relationIndex}
-                        isHighlighted={false}
-                        isOverlayWsdc={false}
-                        showDistance={Boolean(filterState.homeCity)}
-                        isOverlayProWorkshop={false}
-                        isSaved={watchlist.isSaved(entry.sourceEvent.id)}
-                        onToggleSaved={(ev) => handleToggleSavedEvent(ev, 'Liste')}
-                        onOpenCalendarMenu={handleOpenCalendarMenu}
-                        onFocusOnMap={handleFocusOnMap}
-                        onHoverEvent={viewMode === 'map' ? setHoveredEventId : undefined}
-                      />
-                    ))}
-                  </div>
+                  <>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                      {visibleListEntries.map((entry) => (
+                        <EventCard
+                          key={entry.instanceKey}
+                          event={entry.event}
+                          sourceEvent={entry.sourceEvent}
+                          occurrenceIndex={entry.occurrenceIndex}
+                          occurrenceTotal={entry.occurrenceTotal}
+                          domId={
+                            entry.isFirstForEvent
+                              ? `event-${entry.sourceEvent.id}`
+                              : `event-${entry.sourceEvent.id}-${entry.event.datum}`
+                          }
+                          allEvents={events}
+                          relationIndex={relationIndex}
+                          isHighlighted={false}
+                          isOverlayWsdc={false}
+                          showDistance={Boolean(filterState.homeCity)}
+                          isOverlayProWorkshop={false}
+                          isSaved={watchlist.isSaved(entry.sourceEvent.id)}
+                          onToggleSaved={(ev) => handleToggleSavedEvent(ev, 'Liste')}
+                          onOpenCalendarMenu={handleOpenCalendarMenu}
+                          onFocusOnMap={handleFocusOnMap}
+                          onHoverEvent={viewMode === 'map' ? setHoveredEventId : undefined}
+                        />
+                      ))}
+                    </div>
+                    <ListLoadMore
+                      total={listEntries.length}
+                      visible={visibleListEntries.length}
+                      locale={locale}
+                      onLoadMore={() => setVisibleCount((prev) => prev + LIST_PAGE_SIZE)}
+                      onShowAll={() => setVisibleCount(listEntries.length)}
+                    />
+                  </>
                 )}
               </div>
             </>

@@ -10,6 +10,7 @@ import { EventCard } from './components/EventCard.tsx';
 import { EventMap } from './components/EventMap.tsx';
 import { Footer } from './components/Footer.tsx';
 import { Header } from './components/Header.tsx';
+import { LIST_PAGE_SIZE, ListLoadMore } from './components/ListLoadMore.tsx';
 import { HeroSection } from './components/HeroSection.tsx';
 import { HistorySection } from './components/HistorySection.tsx';
 import { ImpressumSection } from './components/ImpressumSection.tsx';
@@ -272,6 +273,24 @@ export function App() {
         selectedDate: filterState.selectedDate,
       }),
     [displayFilteredEvents, filterState.selectedDate],
+  );
+
+  const [visibleCount, setVisibleCount] = useState(LIST_PAGE_SIZE);
+  useEffect(() => {
+    setVisibleCount(LIST_PAGE_SIZE);
+  }, [filterState, watchlistMode]);
+
+  useEffect(() => {
+    if (!focusedEventId) return;
+    const idx = listEntries.findIndex((entry) => entry.sourceEvent.id === focusedEventId);
+    if (idx >= 0) {
+      setVisibleCount((prev) => (idx >= prev ? idx + 1 : prev));
+    }
+  }, [focusedEventId, listEntries]);
+
+  const visibleListEntries = useMemo(
+    () => listEntries.slice(0, visibleCount),
+    [listEntries, visibleCount],
   );
 
   const calendarEvents = useMemo(
@@ -1050,34 +1069,43 @@ export function App() {
                     </div>
                   </div>
                 ) : (
-                  <div class="space-y-2.5">
-                    {listEntries.map((entry) => (
-                      <EventCard
-                        key={entry.instanceKey}
-                        event={entry.event}
-                        sourceEvent={entry.sourceEvent}
-                        occurrenceIndex={entry.occurrenceIndex}
-                        occurrenceTotal={entry.occurrenceTotal}
-                        domId={
-                          entry.isFirstForEvent
-                            ? `event-${entry.sourceEvent.id}`
-                            : `event-${entry.sourceEvent.id}-${entry.event.datum}`
-                        }
-                        allEvents={events}
-                        relationIndex={relationIndex}
-                        isHighlighted={
-                          focusedEventId === entry.sourceEvent.id && entry.isFirstForEvent
-                        }
-                        isOverlayWsdc={false}
-                        isOverlayProWorkshop={false}
-                        isSaved={watchlist.isSaved(entry.sourceEvent.id)}
-                        onToggleSaved={(ev) => handleToggleSavedEvent(ev, 'Liste')}
-                        onOpenCalendarMenu={handleOpenCalendarMenu}
-                        onFocusOnMap={handleFocusOnMap}
-                        onHoverEvent={setHoveredEventId}
-                      />
-                    ))}
-                  </div>
+                  <>
+                    <div class="space-y-2.5">
+                      {visibleListEntries.map((entry) => (
+                        <EventCard
+                          key={entry.instanceKey}
+                          event={entry.event}
+                          sourceEvent={entry.sourceEvent}
+                          occurrenceIndex={entry.occurrenceIndex}
+                          occurrenceTotal={entry.occurrenceTotal}
+                          domId={
+                            entry.isFirstForEvent
+                              ? `event-${entry.sourceEvent.id}`
+                              : `event-${entry.sourceEvent.id}-${entry.event.datum}`
+                          }
+                          allEvents={events}
+                          relationIndex={relationIndex}
+                          isHighlighted={
+                            focusedEventId === entry.sourceEvent.id && entry.isFirstForEvent
+                          }
+                          isOverlayWsdc={false}
+                          isOverlayProWorkshop={false}
+                          isSaved={watchlist.isSaved(entry.sourceEvent.id)}
+                          onToggleSaved={(ev) => handleToggleSavedEvent(ev, 'Liste')}
+                          onOpenCalendarMenu={handleOpenCalendarMenu}
+                          onFocusOnMap={handleFocusOnMap}
+                          onHoverEvent={setHoveredEventId}
+                        />
+                      ))}
+                    </div>
+                    <ListLoadMore
+                      total={listEntries.length}
+                      visible={visibleListEntries.length}
+                      locale={locale}
+                      onLoadMore={() => setVisibleCount((prev) => prev + LIST_PAGE_SIZE)}
+                      onShowAll={() => setVisibleCount(listEntries.length)}
+                    />
+                  </>
                 )}
               </div>
             </div>

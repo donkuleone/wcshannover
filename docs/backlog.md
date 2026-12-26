@@ -670,3 +670,15 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
   * **Ziel:** Für lange Ergebnislisten ein sauberes Result Paging einführen (z. B. zunächst 50 Einträge rendern + Button *„Weitere X Einträge anzeigen“* / klassische Seitensteuerung), damit sowohl das Ein- als auch das Ausblenden vieler Einträge sofort reagiert und die Liste übersichtlich bleibt.
   * **Hinweis:** `expandBoundedCoursesForList` (Einzeltermine befristeter Kursserien) bleibt ausdrücklich unverändert; das Paging greift erst nach der Expansion.
 
+* **UI-/UX-Konzept: Redundanz zwischen `Regional`-Filter (`regionalScope`) und `Entfernung` (`maxRadius`) auflösen *(aufgenommen am 26.12.2026)*:**
+  * **Ausgangslage / Problem:** In `src/components/PlannerFilterBar.tsx` existieren zwei überlappende Entfernungs-Kontrollen gleichzeitig:
+    1. Oben **`REGIONAL_SCOPES`** (`off | local | 50 | 100 | region | all`) – filtert *nur* reguläre regionale Events (nicht Pro/WSDC).
+    2. Unten **`#planner-radius-filter` (`maxRadius`)** – filtert *global* über alle aktiven Quellen ab `homeCity`.
+    * **Reibungspunkt:** Will man z. B. Distanzen `> 150 km` oder einen größeren Umkreis (z. B. `250 km`) sehen, muss man oben zuerst `Regional: All` wählen und unten über `Entfernung` wieder einschränken. Zwei Filter wirken auf dieselbe Achse (*„Wie weit will ich fahren?“*), was unintuitiv und redundant ist.
+  * **Einschätzung / Meinung (26.12.2026):** Das aktuelle Zusammenspiel ist historisch gewachsen (erst reiner Regional-Scope, später globaler `maxRadius`-Filter ab `homeCity`) und erzeugt heute eine echte UX-Falle, weil `regionalScope` den Pool **still vorab** abschneidet, bevor `maxRadius` überhaupt greift. **Empfehlung: Entfernungs-Steuerung an genau einer Stelle bündeln** – `maxRadius` sollte die *Single Source of Truth* für Kilometer sein.
+  * **Mögliche Ziel-Varianten zum Abwägen:**
+    * *Variante A (empfohlen – klare Trennung „Was?“ vs. „Wie weit?“):* Oben nur noch **Event-Typen/Quellen** als klare An/Aus- bzw. Scope-Schalter (`Reguläre Events` an/aus, `Pro-Events`, `WSDC-Festivals`). Alle Kilometer-Schwellen (`0 km`, `50 km`, `100 km`, `175 km`, `300 km`, `Alle Entfernungen`, optional Bereich/Presets) liegen **ausschließlich** im gemeinsamen Umkreis-Filter ab `homeCity`.
+    * *Variante B (kleiner Zwischenschritt / Auto-Sync):* Beide Kontrollen bleiben sichtbar, aber wenn der Nutzer im unteren Dropdown eine Entfernung `> current regionalScope` wählt (z. B. `250 km` bei aktivem `50 km`), setzt die UI `regionalScope` automatisch auf `all` (bzw. synchronisiert beide), sodass kein leeres/unerwartetes Ergebnis entsteht.
+    * *Variante C (Brand-spezifisch):* Auf `wcs-hannover.de` kompakte Umkreis-Pills (`Lokal`, `50 km`, `100 km`, `175 km`, `Alle`), auf `sugarpush.dance` Fokus auf Land/Stadt + optionaler Umkreis ab gewähltem Standort – ohne doppelte Kilometer-Leiste.
+
+

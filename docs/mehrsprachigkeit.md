@@ -167,4 +167,8 @@ Statt einer teuren $N \times N$-Übersetzungsmatrix trennen wir **drei Schichten
 * [ ] `scripts/translate-d1.mjs` & Client-Anzeige-Kaskade auf `source_lang` umstellen, sobald die erste nicht-deutsche Quellsprache produktiv befüllt wird.
 * [ ] Pilot-Sprache nach DE/EN auswählen, sobald der erste nicht-deutschsprachige Kurs-/Social-Cluster nativ gestartet wird (z. B. `pl` oder `fr`).
 
+### Pragmatische Vereinfachung (26.12.2026)
+* **Kein rückwirkendes Umschreiben des Bestands:** Bestehende EU-Events (z. B. Frankreich, Polen) bleiben bewusst auf **DE + EN** (`source_lang = 'de'`). Originalseiten sind weiterhin direkt verlinkt.
+* **Thema vorerst geparkt (komplexitätsarm):** Alle Grundlagen (`027_course_fields.sql`, `courses.json`, `029_event_source_lang.sql`) sind angelegt und verursachen im Alltag keinen Mehraufwand. Eine weitere Sprache (`pl`, `fr`, …) wird erst konkret umgesetzt, sobald gezielt lokale Kurse/Socials in diesem Land gestartet werden oder echte Nachfrage aus der Community kommt.
+
 

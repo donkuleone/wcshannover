@@ -1025,6 +1025,12 @@
     "query": "THEMUSEUM, Kitchener, Ontario, Kitchener (CA)",
     "updatedAt": "2026-12-17"
   },
+  "koeln|adtv & creadance tanzzentrum weißhausstraße, weißhausstraße 21, 50939 köln": {
+    "lat": 50.920075,
+    "lng": 6.934007,
+    "query": "Weißhausstraße 21, 50939 Köln (DE)",
+    "updatedAt": "2026-12-26"
+  },
   "koeln|leonardo royal hotel köln – am stadtwald, dürener straße 287, 50935 köln": {
     "lat": 50.927345,
     "lng": 6.90355,
@@ -1048,6 +1054,12 @@
     "lng": 6.958146,
     "query": "Tor 28, Machabäerstraße 28, 50668 Köln",
     "updatedAt": "2026-12-18"
+  },
+  "koeln|tor 28, machabäerstraße 28, 50688 köln": {
+    "lat": 50.946425,
+    "lng": 6.95829,
+    "query": "Machabäerstraße 28, 50688 Köln (DE)",
+    "updatedAt": "2026-12-26"
   },
   "koeln|tor28, machabäerstraße 28, 50668 köln": {
     "lat": null,

@@ -15,7 +15,7 @@ Lebendes Dokument für **alle Video-Skripte, Besprechungen, Motivationen, Sprech
 * **Sprecherstimme (TTS-Invariant, 21.12. / 22.12. / 25.12.2026):** Immer das **beste/natürlichste verfügbare Gemini-TTS-Modell** nutzen (Standard-Presets: `gemini-2.5-pro-preview-tts` bzw. `gemini-2.5-flash-preview-tts`, Stimmen `Charon` / `Aoede`) über den vorhandenen `GEMINI_API_KEY` (Stil-Prompt z. B. *„locker, freundlich, natürliches Tempo, leichtes Schmunzeln bei pointierten Stellen“*). **Eigene Stimme (Voice Replication, 25.12.2026):** Auf Wunsch *„meine Stimme“* wird **`voice_r18fhqhrm44a`** (`models/gemini-3.8-flash-tts`, `display_name`: *„Rolf (WCS Hannover / Sugar Push)“*, gültig bis `2027-12-25`) über `POST /v1beta/interactions` genutzt; die Original-WAVs liegen in Google Drive im Ordner `Google Voice Model` (`1p0Ni4HbPQH2_svvf5xIa6t6LMGAyTZDm`: `source.wav` `1SrGeEBjGTl3xSEpnyxcCCoZJSWUg8qxL`, `consent.wav` `1P1o6m6swqD-x3LjJFTp81EnA1jgpOBd2`). Kurze Sätze, ausgeschriebene Zahlen und bewusste Sprechpausen (`–` bzw. `<short pause>` bei Gemini 3.8) verwenden. Fallback ohne API-Key: `edge-tts` (nur für schnelle Tests).
 * **Brand-Trennung (Stand 21.12.2026):** Aktuelle Feature-Videos laufen **rein für `wcs-hannover.de`** (DE gesprochen + englische Untertitel `.en.vtt`). **`sugarpush.dance` bleibt vorerst komplett draußen** (kein Ton, kein Logo, keine URL, keine Untertitel-Erwähnung), bis `sugarpush.dance` SEO-/indexmäßig weit genug für aktive Bewerbung ist.
 * **Web-/iOS-Encoding-Standard (verbindlich, 23.12.2026):** Alle künftigen Teaser-Videos immer kompatibel für Web & Apple/iOS kodieren: **H.264 (`avc1`)**, Profil **High/Main @ Level 3.1** (für 720p), **`yuv420p` (8-Bit)**, **Keyframes alle 2 Sekunden** (bei 30 fps: `-g 60 -keyint_min 60 -sc_threshold 0`), **`-movflags +faststart`** sowie **AAC Stereo 48 kHz (128 kbit/s)**. Beispiel: `-c:v libx264 -profile:v high -level 3.1 -pix_fmt yuv420p -g 60 -keyint_min 60 -sc_threshold 0 -movflags +faststart -c:a aac -b:a 128k -ar 48000`.
-* **Doku-Sync:** Jede Skript-Überarbeitung, neue Idee oder Wiederverfilmung direkt in dieser Datei fortschreiben.
+* **Doku- & Git-Sync (verbindlich für alle Videos):** Jede Skript-Überarbeitung, neue Idee, Wiederverfilmung und Produktions-Änderung wird direkt in dieser Datei fortgeschrieben, **sofort ins Git-Repository gelegt, synchron gehalten, committet und gepusht**. Reproduzierbare Produktions-/Generator-Skripte (ohne Mediendateien, WAVs/MP4s oder Secrets) liegen ebenfalls versioniert im Repo unter `scripts/video/<slug>/`; große Mediendateien bleiben weiterhin außerhalb von Git (`videos/` ist in `.gitignore`).
 
 ---
 
@@ -47,6 +47,7 @@ Lebendes Dokument für **alle Video-Skripte, Besprechungen, Motivationen, Sprech
 | 6 | **Haltungs-Teaser „You are West Coast Swing.“ (45–55 s)** | `sugarpush.dance` | EN (primär) + DE | **Skript-Entwurf (22.12.2026)** | Siehe unten & [`docs/sugarpush-kommunikation.md`](./sugarpush-kommunikation.md) §3c |
 | 7 | **Veranstalter-Teaser: Pinnwand, Embed & Mini-Event-Seite (85/90 s)** | `sugarpush.dance` | DE + EN (`gemini-2.5-pro-preview-tts`, `Charon`) + `.de.vtt`/`.en.vtt` | **Final v1 erstellt & visuell geprüft (22.12.2026)** | `videos/sugarpush-for-organizers-{de,en}.mp4` (`2,66` / `2,77 MB`), `-poster-{de,en}.webp`, `-thumbnail-{de,en}.png`, `.{de,en}.vtt` |
 | 8 | **For Organizers v2: Weniger Social-Media-Rauschen & Baukasten** *(personalisiert: Marc / D-TOWNSWING 2027)* | `sugarpush.dance` | DE + EN (`gemini-2.5-pro-preview-tts`, weibliche Stimme `Aoede`) + `.de.vtt`/`.en.vtt` | **Final v2 erstellt & geprüft (24.12.2026, Live-Scroll + Lightbox, ohne Originalpreis-Zusage)** | `videos/sugarpush-for-organizers-marc-{de,en}.mp4` (`112,1 s / 6,9 MB`, `98,2 s / 6,1 MB`), `.webp`, `-thumbnail.png`, `.de.vtt`/`.en.vtt` |
+| 9 | **Dynamischer Kalender-Feed (Beispiel: Zürich ≤ 100 km)** | `sugarpush.dance` | DE (`voice_r18fhqhrm44a`, `models/gemini-3.8-flash-tts`) + `.de.vtt` | **v1 DE erstellt, visuell geprüft & im Drive abgelegt (26.12.2026)** | Drive `Google Voice Model`: MP4 `16c2BWK2-5sm9Tyq_tppJGDjW_K-p6C98` (`86,06 s / 6,63 MB`), VTT `1i-RPi7vDsdf5hBI8FkCjC2E3rNWvHJlI`, Poster `1h-bbWB0jIwTwN5SXZncw7DGSd14-at29` |
 
 ---
 
@@ -228,5 +229,36 @@ Lebendes Dokument für **alle Video-Skripte, Besprechungen, Motivationen, Sprech
 * [x] **Intro-Bild Claim aktualisiert (25.12.2026):** Unter `sugarpush.dance` steht **`Every floor matters – from your hometown to global events.`** statt *„West Coast Swing · Europe & beyond“*.
 * [x] **Intro-Bild Fußzeile angepasst (25.12.2026):** Unten steht nur noch **`Wartelisten schneller auflösen`** (ohne `D-TOWNSWING 2027`).
 * [ ] Optional: Später EN-Version & generische Version ohne Marc/`D-TOWNSWING` erzeugen.
+
+---
+
+## Skript #9: Dynamischer Kalender-Feed – Community-Kalender live konfigurieren (max. 90 s)
+
+* **Status:** **v1 DE erstellt, visuell geprüft & im Google Drive abgelegt (26.12.2026)** — Frame-0 Intro-Poster im festen Sugar-Push-Nordic-Slate-Layout (`Every floor matters – from your hometown to global events.`), Live-Aufnahme auf `https://sugarpush.dance/de/planer/` im hellen Theme (Light Mode), **eigene Stimme `voice_r18fhqhrm44a`** (`models/gemini-3.8-flash-tts`), warmes Stereo-Ambient-Piano/Pad-Musikbett (`Fmaj9 → Cmaj9 → Am9 → G6sus4`), Web-/iOS-Encoding (`1280×720`, 30 fps, H.264 High @ Level 3.1, `yuv420p`, `-g 60 -keyint_min 60 -sc_threshold 0`, `-movflags +faststart`, AAC Stereo 48 kHz / 128 kbit/s, **`86,06 s` / `2.582 Frames` / `6,63 MB`**).
+* **Drive-Ablage (`Google Voice Model`, Ordner-ID `1p0Ni4HbPQH2_svvf5xIa6t6LMGAyTZDm`):**
+  * MP4: `sugarpush-calendar-feed-de.mp4` (`16c2BWK2-5sm9Tyq_tppJGDjW_K-p6C98`, `6,63 MB`)
+  * Untertitel: `sugarpush-calendar-feed-de.de.vtt` (`1i-RPi7vDsdf5hBI8FkCjC2E3rNWvHJlI`, 13 Cues)
+  * Poster: `sugarpush-calendar-feed-de-poster.webp` (`1h-bbWB0jIwTwN5SXZncw7DGSd14-at29`, `1280×720`)
+* **Standort-Beispiel:** **Zürich (CH)** mit **≤ 100 km**, **`Pro-Events: Region`**, **`WSDC: Region`**, **`Keine Kurse`** → exakt **`83 Termine`** (`72 Partys` + `11 Workshops/Festivals`, `14 Städte`, `2 Länder`).
+* **Aufgefallen beim Dreh (kleine Produkt-Hinweise für später):**
+  * Im Live-Abo-Modal und im `X-WR-CALNAME` wird aktuell der rohe City-Key **`Zuerich`** statt **`Zürich`** angezeigt (`formatCityLabel` in `src/lib/dynamicFeed.ts`).
+  * Das Standort-Dropdown (`PLANNER_HOME_CITY_COUNTRIES` in `src/lib/plannerFilter.ts`) umfasst aktuell **DE, AT, CH, NL** — für spätere internationale Video-Beispiele (z. B. London, Paris, Stockholm) müsste die Liste erweitert werden.
+
+### Szenen- & Sprechertext (DE, `81,46 s` Sprache / `86,06 s` gesamt)
+
+| # | Zeit | Szene / Bildschirm-Aktion | Sprechertext (DE) |
+| :--- | :--- | :--- | :--- |
+| **01** | `0,50–11,55 s` | Festes Intro-Poster (`0,0–4,2 s`), sanfter Fade-out in `sugarpush.dance/de/planer/` (Light Mode) | „Hallo und willkommen bei Sugar Push! In gut einer Minute zeige ich dir, wie du dir deinen ganz eigenen, dynamischen Kalender-Feed zusammenstellst – ideal für dich selbst oder für deine lokale Community.“ |
+| **02** | `11,90–24,12 s` | Highlight auf `#planner-filter-bar` & `#kalender-hero-subscribe-btn` | „Auf sugarpush.dance findest du jetzt nicht nur große Festivals, sondern auch Socials und Pro-Events in ganz Europa. Und das Beste: Jeder Filter im Event-Planer lässt sich direkt als Live-Kalender abonnieren.“ |
+| **03** | `24,47–38,19 s` | Standort-Dropdown → **`Zürich`** tippen, kurz warten, auswählen → **`100 km`** klicken | „Nehmen wir als Beispiel einfach mal Zürich. Ich wähle Zürich als Standort und stelle den Umkreis auf hundert Kilometer ein – schon landen alle passenden Socials und Partys aus der Umgebung direkt im Planer.“ |
+| **04** | `38,54–52,66 s` | Highlights auf `Pro-Events: Region`, `WSDC: Region`, `Keine Kurse` → Timeline runter- & wieder hochscrollen | „Pro-Events und WSDC-Events stehen ebenfalls auf Region, Kurse bleiben ausgeblendet. Mit einem Blick in die Timeline siehst du sofort dreiundachtzig Termine: von lokalen Socials bis zu großen Events in der Nähe.“ |
+| **05** | `53,01–59,19 s` | Klick auf Tab **`Karte`** → Leaflet-Karte mit 100-km-Radius um Zürich (`27 Standorte im Fokus`) | „In der Kartenansicht erkennst du auf einen Blick, wie weit dein gewählter Umkreis reicht – über vierzehn Städte hinweg.“ |
+| **06** | `59,54–74,90 s` | Klick auf **`#karte-hero-subscribe-btn`** → Modal öffnet sich → Highlight auf **`Aktuelle Filterauswahl abonnieren (LIVE)`** → Hover über Apple/Google → Klick auf **`URL kopieren`** (`✓ URL kopiert`) | „Jetzt ein Klick auf Kalender abonnieren – und ganz oben erscheint deine persönliche Live-Auswahl. Abonniere sie direkt in Apple Kalender oder Outlook, öffne sie in Google Kalender, oder kopiere die URL, um genau diesen Kalender in deiner Gruppe zu teilen.“ |
+| **07** | `75,25–84,06 s` | Akkordeon *„Wie oft aktualisiert sich der abonnierte Kalender?“* → Crossfade auf **Outro-Card** (`sugarpush.dance/de/planer/`) | „Neue oder geänderte Termine aktualisieren sich ganz automatisch. Kostenlos und ohne Login – probier es einfach aus auf sugarpush.dance!“ |
+
+### Offene Punkte / Nächste Schritte
+* [ ] Feedback zu Timing, Beispielstadt (Zürich), Schnitt & Tonspur einholen.
+* [ ] Optional: EN-Version mit `.en.vtt` produzieren (z. B. nach Erweiterung von `PLANNER_HOME_CITY_COUNTRIES` auf weitere EU-Länder oder ebenfalls mit Zürich).
+
 
 

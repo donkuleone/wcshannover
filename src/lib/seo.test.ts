@@ -7,6 +7,7 @@ import {
   buildSingleDanceEventJsonLd,
   buildSingleEventDetailJsonLd,
   buildSitemapXml,
+  buildWsdcTimelineJsonLd,
   getBerlinOffsetForDate,
   getEventDetailPath,
   hasEventDetailPage,
@@ -15,6 +16,7 @@ import {
   isIndexableRegionalEvent,
   parseOfferFromPrice,
 } from './seo.ts';
+import { SUGARPUSH_BRAND_CONFIG } from '../brands/sugarpush/config.ts';
 import type { WcsEvent } from './types.ts';
 
 function makeEvent(overrides: Partial<WcsEvent> = {}): WcsEvent {
@@ -454,5 +456,51 @@ describe('seo helpers (Paket 2 + WSDC Option 2)', () => {
 
     const normal = makeEvent();
     expect(renderStaticEventDetailHtml(normal, [normal])).not.toContain('data-event-hero="true"');
+  });
+
+  it('generates locale- and brand-aware WSDC timeline JSON-LD (DACH on Hannover, worldwide on Sugar Push)', () => {
+    const deWsdc = makeEvent({
+      id: 'wsdc-de',
+      wsdc: true,
+      titel: 'German Open WCS',
+      datum: '2027-04-09',
+      countryCode: 'DE',
+      region: 'berlin',
+      regionLabel: 'Berlin',
+      beschreibung: 'English description for Berlin.',
+    });
+    const frWsdc = makeEvent({
+      id: 'wsdc-fr',
+      wsdc: true,
+      titel: 'French Open WCS',
+      datum: '2027-05-01',
+      countryCode: 'FR',
+      region: 'paris',
+      regionLabel: 'Paris',
+      beschreibung: 'English description for Paris.',
+    });
+
+    const hannoverDe = buildWsdcTimelineJsonLd([deWsdc, frWsdc]);
+    expect(hannoverDe.name).toBe('WSDC Events Deutschland & DACH sowie West Coast Swing Pro-Workshops');
+    expect(hannoverDe.itemListElement).toHaveLength(1);
+    expect((hannoverDe.itemListElement[0].item as Record<string, unknown>).inLanguage).toBe('de-DE');
+
+    const sugarEn = buildWsdcTimelineJsonLd([deWsdc, frWsdc], {
+      locale: 'en',
+      brand: SUGARPUSH_BRAND_CONFIG,
+    });
+    expect(sugarEn.name).toBe('WSDC Festivals & West Coast Swing Pro Workshops Worldwide');
+    expect(sugarEn.itemListElement).toHaveLength(2);
+    const firstItem = sugarEn.itemListElement[0].item as Record<string, unknown>;
+    expect(firstItem.inLanguage).toBe('en-GB');
+    expect(firstItem.description).toBe('English description for Berlin.');
+    expect(String(firstItem.url)).toMatch(/^https:\/\/sugarpush\.dance\/events\//);
+
+    const sugarDe = buildWsdcTimelineJsonLd([deWsdc, frWsdc], {
+      locale: 'de',
+      brand: SUGARPUSH_BRAND_CONFIG,
+    });
+    expect(sugarDe.name).toBe('WSDC-Festivals & West Coast Swing Pro-Workshops weltweit');
+    expect((sugarDe.itemListElement[0].item as Record<string, unknown>).inLanguage).toBe('de-DE');
   });
 });

@@ -590,28 +590,46 @@ export function buildHomepageEventsJsonLd(
 }
 
 /**
- * Erzeugt die Schema.org ItemList für die /wsdc/-Jahresübersicht (bis zu 40 datierte DACH WSDC- & Pro-Events)
+ * Erzeugt die Schema.org ItemList für die /wsdc/-Jahresübersicht (bis zu 40 datierte WSDC- & Pro-Events)
  * mit Verlinkung auf die jeweiligen /events/<slug>/-Detailseiten.
+ * Auf wcs-hannover.de begrenzt auf den DACH-Raum, auf sugarpush.dance international.
  */
-export function buildWsdcTimelineJsonLd(events: readonly WcsEvent[]) {
+export function buildWsdcTimelineJsonLd(
+  events: readonly WcsEvent[],
+  options?: { locale?: 'de' | 'en'; brand?: BrandConfig },
+) {
+  const locale = options?.locale ?? 'de';
+  const brand = options?.brand ?? ACTIVE_BRAND;
   const timelineEvents = events
     .filter(
       (ev) =>
         isDatedEvent(ev) &&
         (ev.wsdc || ev.pro) &&
-        isDachCountryCode(resolveEventCountryCode(ev)),
+        (brand.id === 'sugarpush' || isDachCountryCode(resolveEventCountryCode(ev))),
     )
-    .sort((a, b) => a.datum.localeCompare(b.datum) || a.titel.localeCompare(b.titel, 'de'))
+    .sort(
+      (a, b) =>
+        a.datum.localeCompare(b.datum) || a.titel.localeCompare(b.titel, locale === 'en' ? 'en' : 'de'),
+    )
     .slice(0, 40);
+
+  const name =
+    brand.id === 'sugarpush'
+      ? locale === 'en'
+        ? 'WSDC Festivals & West Coast Swing Pro Workshops Worldwide'
+        : 'WSDC-Festivals & West Coast Swing Pro-Workshops weltweit'
+      : locale === 'en'
+        ? 'WSDC Events Germany & DACH and West Coast Swing Pro Workshops'
+        : 'WSDC Events Deutschland & DACH sowie West Coast Swing Pro-Workshops';
 
   return {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: 'WSDC Events Deutschland & DACH sowie West Coast Swing Pro-Workshops',
+    name,
     itemListElement: timelineEvents.map((ev, idx) => ({
       '@type': 'ListItem',
       position: idx + 1,
-      item: buildSingleDanceEventJsonLd(ev),
+      item: buildSingleDanceEventJsonLd(ev, { locale, brand }),
     })),
   };
 }

@@ -451,8 +451,28 @@ function injectStaticSeoSnapshot(): Plugin {
         const payload = JSON.parse(raw) as EventsPayload;
         if (!Array.isArray(payload.events) || payload.events.length === 0) return html;
 
+        let eventsForLocale = payload.events;
+        if (locale === 'en') {
+          const translationsPath = path.resolve(process.cwd(), 'public/data/translations-en.json');
+          if (fs.existsSync(translationsPath)) {
+            try {
+              const trPayload = JSON.parse(
+                fs.readFileSync(translationsPath, 'utf8'),
+              ) as Partial<TranslationsPayload>;
+              if (trPayload && typeof trPayload.translations === 'object' && trPayload.translations) {
+                const enTranslations = trPayload.translations;
+                eventsForLocale = payload.events.map(
+                  (ev) => applyEventTranslation(ev, enTranslations[ev.id]).event,
+                );
+              }
+            } catch (trErr) {
+              console.warn('⚠ Konnte translations-en.json für statisches SEO nicht laden:', trErr);
+            }
+          }
+        }
+
         if (isEvents && ctx.bundle) {
-          const snapshot = buildStaticEventsHtmlSnapshot(payload.events, locale);
+          const snapshot = buildStaticEventsHtmlSnapshot(eventsForLocale, locale);
           return html.replace(
             /<div id="app">[\s\S]*?<\/div>/,
             `<div id="app">\n${snapshot}\n    </div>`,
@@ -460,7 +480,7 @@ function injectStaticSeoSnapshot(): Plugin {
         }
 
         if (isVeranstalter && ctx.bundle) {
-          const snapshot = buildStaticOrganizersHtmlSnapshot(payload.events);
+          const snapshot = buildStaticOrganizersHtmlSnapshot(eventsForLocale);
           return html.replace(
             /<div id="app">[\s\S]*?<\/div>/,
             `<div id="app">\n${snapshot}\n    </div>`,
@@ -468,14 +488,18 @@ function injectStaticSeoSnapshot(): Plugin {
         }
 
         if (isWsdc && html.includes('id="dynamic-wsdc-jsonld"')) {
-          const jsonLd = JSON.stringify(buildWsdcTimelineJsonLd(payload.events), null, 2);
+          const jsonLd = JSON.stringify(
+            buildWsdcTimelineJsonLd(eventsForLocale, { locale }),
+            null,
+            2,
+          );
           let nextHtml = html.replace(
             /<script type="application\/ld\+json" id="dynamic-wsdc-jsonld">[\s\S]*?<\/script>/,
             `<script type="application/ld+json" id="dynamic-wsdc-jsonld">\n    ${jsonLd}\n    </script>`,
           );
 
           if (ctx.bundle) {
-            const snapshot = buildStaticWsdcTimelineHtmlSnapshot(payload.events, locale);
+            const snapshot = buildStaticWsdcTimelineHtmlSnapshot(eventsForLocale, locale);
             nextHtml = nextHtml.replace(
               /<div id="app">[\s\S]*?<\/div>/,
               `<div id="app">\n${snapshot}\n    </div>`,
@@ -489,7 +513,11 @@ function injectStaticSeoSnapshot(): Plugin {
           return html;
         }
 
-        const jsonLd = JSON.stringify(buildHomepageEventsJsonLd(payload.events, { locale }), null, 2);
+        const jsonLd = JSON.stringify(
+          buildHomepageEventsJsonLd(eventsForLocale, { locale }),
+          null,
+          2,
+        );
         let nextHtml = html.replace(
           /<script type="application\/ld\+json" id="dynamic-events-jsonld">[\s\S]*?<\/script>/,
           `<script type="application/ld+json" id="dynamic-events-jsonld">\n    ${jsonLd}\n    </script>`,
@@ -497,7 +525,7 @@ function injectStaticSeoSnapshot(): Plugin {
 
         // Statischen HTML-Snapshot nur im Production-Build in #app injizieren
         if (ctx.bundle) {
-          const snapshot = buildStaticRegionalHtmlSnapshot(payload.events, locale);
+          const snapshot = buildStaticRegionalHtmlSnapshot(eventsForLocale, locale);
           nextHtml = nextHtml.replace(
             '<div id="app"></div>',
             `<div id="app">\n${snapshot}\n    </div>`,
@@ -692,7 +720,6 @@ function applyBrandHtmlTransform(): Plugin {
                 logo: 'https://sugarpush.dance/logo-512.png',
                 image: ACTIVE_BRAND.seo.defaultOgImage,
                 description: desc,
-                sameAs: ['https://www.wcs-hannover.de/'],
               },
             ],
           },

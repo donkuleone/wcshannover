@@ -613,10 +613,10 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
 
 * **Umgesetzt (23.12.2026) – Veranstalter-Seite als Embed-Baukasten** (`/veranstalter/` auf sugarpush.dance): Format-Reiter Link/Nudge/Pinnwand-Liste, Snippet-Generatoren (Web Component & JS-Loader), Live-Vorschau mit fiktiven Events *Midnight Swing* & *River City WCS* inkl. Pop-up; Demo-Seiten `demo-dtownswing-*.html` entfernt. Siehe `docs/veranstalter-integration.md`.
 
-* **Strukturierte Daten (JSON-LD) von `sugarpush.dance` gemeinsam untersuchen *(aufgenommen am 23.12.2026, Termin mit Rolf zur gemeinsamen Durchsicht)*:**
-  * **Thema 1 – `sameAs` im `Organization`-Block** (`vite.config.ts`, ca. Zeile 695): verweist aktuell auf `https://www.wcs-hannover.de/`. Klären: Was bedeutet das (schema.org „gleiche Entität“, kein Link/Redirect/Ranking-Signal)? Soll es bleiben, entfallen oder durch eigene Profile (YouTube, Instagram) ersetzt werden?
-  * **Thema 2 – Sprachmischung im Event-JSON-LD:** Auf der EN-Seite (`inLanguage: en-GB`) stehen bei vielen Events deutsche `description`-Texte (Quelldaten in D1 sind deutsch; EN-Übersetzungen aus `translations-en.json` werden nur im Browser/EN-Modus geladen, nicht beim Build des JSON-LD). Hintergründe gemeinsam erklären und Lösung wählen (z. B. EN-Übersetzung ins JSON-LD beim Build einbinden, sonst `description` weglassen bzw. `inLanguage` korrekt setzen).
-  * **Schutzregel:** Änderungen beachten Split-Indexing (Canonical/hreflang unberührt).
+* **Strukturierte Daten (JSON-LD) von `sugarpush.dance` gemeinsam untersuchen *(✅ Umgesetzt am 26.12.2026)*:**
+  * **Thema 1 – `sameAs` im `Organization`-Block** (`vite.config.ts`): Verweis auf `https://www.wcs-hannover.de/` entfernt (beide Brands sind bewusst getrennt; `sameAs` erst wieder befüllen, sobald eigene `sugarpush.dance`-Profile wie YouTube aktiv bestückt sind).
+  * **Thema 2 – Sprachmischung im Event-JSON-LD:** Detailseiten (`/events/<slug>/`) wendeten `translations-en.json` bereits beim Build an (aktuell 831/831 Events übersetzt). Der Bug saß in `wcs-inject-static-seo` (`vite.config.ts`) für Startseite (`dynamic-events-jsonld`) und `/wsdc/` (`dynamic-wsdc-jsonld`): Dort wurden EN-Übersetzungen nicht geladen, und `buildWsdcTimelineJsonLd` (`src/lib/seo.ts`) war fest auf DE/DACH eingestellt. Beides behoben (`applyEventTranslation` bei `locale === 'en'`, `buildWsdcTimelineJsonLd` jetzt `{ locale, brand }`-fähig).
+  * **Schutzregel:** Split-Indexing (Canonical/`hreflang`/Sitemap/`robots`) unverändert.
 
 * **Pinnwand-Pin: Farbe reviewen *(✅ Erledigt am 24.12.2026; aufgenommen am 23.12.2026)*:** Das 📌-Emoji (System-Rot) in der Board-Pill (`src/lib/eventPageTemplate.ts`) und in der eingebetteten Pinnwand (`src/lib/boardEmbed.ts`: Titel, `board-pin-icon`, Ghost-Badge) wurde durch einen Marken-Pin (Inline-SVG mit `currentColor` aus `src/lib/brandIcons.ts`) in der jeweiligen Brand-Farbe ersetzt (Hero, Board-Pill/-Titel/-Nudge). Farb-Review abgeschlossen.
 

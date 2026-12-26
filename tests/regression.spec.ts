@@ -726,7 +726,7 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await expect(page.locator('[data-timeline-month]').first()).toBeVisible({ timeout: 10_000 });
     await expect(page.locator('#timeline-recurring-toggle')).toHaveCount(0);
     await expect(page.locator('#planner-home-city')).toBeVisible();
-    await expect(page.locator('#planner-city-filter')).toBeVisible();
+    await expect(page.locator('#planner-city-filter')).toHaveCount(0);
     await expect(page.locator('#planner-club-filter')).toBeVisible();
     await expect(page.locator('#planner-club-filter')).toHaveAttribute('role', 'combobox');
 

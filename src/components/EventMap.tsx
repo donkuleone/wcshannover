@@ -23,7 +23,6 @@ import type { WcsEvent } from '../lib/types.ts';
 import type { CalendarArea } from './CalendarExportMenu.tsx';
 
 interface EventMapProps {
-  events: readonly WcsEvent[];
   filteredEvents: readonly WcsEvent[];
   filterState: FilterState;
   loading: boolean;
@@ -44,8 +43,7 @@ interface PinGroup {
   label: string;
   distanceKm: number;
   distanceFromCenterKm: number;
-  matchedEvents: WcsEvent[];
-  mutedEvents: WcsEvent[];
+  events: WcsEvent[];
 }
 
 function escapeHtml(str: string): string {
@@ -59,7 +57,6 @@ function escapeHtml(str: string): string {
 
 function buildPopupEventRowHtml(
   ev: WcsEvent,
-  isMuted: boolean,
   isMulti: boolean,
   locale: Locale,
 ): string {
@@ -106,7 +103,7 @@ function buildPopupEventRowHtml(
   }
 
   return `
-    <div style="padding:0.55rem 0;border-top:1px solid rgba(148,163,184,0.28);${isMuted ? 'opacity:0.72;' : ''}">
+    <div style="padding:0.55rem 0;border-top:1px solid rgba(148,163,184,0.28);">
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.35rem;margin-bottom:0.25rem;">
         <span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:0.25rem;">
           <span style="display:inline-block;padding:0.12rem 0.45rem;border-radius:9999px;font-size:10px;font-weight:700;color:#ffffff;background:${badgeColor};">${escapeHtml(badgeText)}</span>
@@ -127,23 +124,19 @@ function buildPopupEventRowHtml(
 }
 
 function buildPopupHtml(group: PinGroup, locale: Locale = getCurrentLocale()): string {
-  const allEvents = [...group.matchedEvents, ...group.mutedEvents];
-  const isMulti = allEvents.length > 1;
+  const isMulti = group.events.length > 1;
   const distLine =
     ACTIVE_BRAND.id !== 'sugarpush' && group.distanceKm >= 10
       ? ` · ${escapeHtml(t('map.popupFromHannover', locale, { km: formatRadiusKm(group.distanceKm) }))}`
       : '';
 
-  const rowsHtml = [
-    ...group.matchedEvents.map((ev) => buildPopupEventRowHtml(ev, false, isMulti, locale)),
-    ...group.mutedEvents.map((ev) => buildPopupEventRowHtml(ev, true, isMulti, locale)),
-  ].join('');
+  const rowsHtml = group.events.map((ev) => buildPopupEventRowHtml(ev, isMulti, locale)).join('');
 
   return `
     <div class="wcs-popup-body">
       <div style="margin-bottom:0.45rem;">
         <div style="font-size:12px;font-weight:800;line-height:1.25;">${escapeHtml(group.label)}</div>
-        <div style="font-size:10.5px;opacity:0.75;margin-top:0.15rem;">${allEvents.length} ${allEvents.length === 1 ? t('map.popupEventSingle', locale) : t('map.popupEventPlural', locale)}${distLine}</div>
+        <div style="font-size:10.5px;opacity:0.75;margin-top:0.15rem;">${group.events.length} ${group.events.length === 1 ? t('map.popupEventSingle', locale) : t('map.popupEventPlural', locale)}${distLine}</div>
       </div>
       <div class="wcs-popup-events-scroll">
         ${rowsHtml}
@@ -153,7 +146,6 @@ function buildPopupHtml(group: PinGroup, locale: Locale = getCurrentLocale()): s
 }
 
 export function EventMap({
-  events,
   filteredEvents,
   filterState,
   loading,
@@ -184,40 +176,17 @@ export function EventMap({
 
   useEffect(() => {
     const map = new Map<string, WcsEvent>();
-    for (const ev of events) map.set(ev.id, ev);
+    for (const ev of filteredEvents) map.set(ev.id, ev);
     eventsByIdRef.current = map;
-  }, [events]);
+  }, [filteredEvents]);
 
-  // Sichtbare Events für die Karte:
-  // `events` enthält bereits die quellen-gefilterten Events passend zum gewählten Standort
-  // (`sourceEvents` aus `eventMatchesPlannerSources`); zusätzlich garantieren wir, dass
-  // jeder gefilterte Treffer (`filteredEvents`) mit Koordinaten immer einen Marker erhält.
-  const mapVisibleEvents = useMemo(() => {
+  // Events nach Standort gruppieren (ausschließlich aktiv gefilterte Events mit Koordinaten)
+  const pinGroups = useMemo<PinGroup[]>(() => {
     const seen = new Set<string>();
-    const result: WcsEvent[] = [];
-    for (const ev of events) {
-      if (ev.lat === null || ev.lng === null || seen.has(ev.id)) continue;
-      seen.add(ev.id);
-      result.push(ev);
-    }
+    const map = new Map<string, PinGroup>();
     for (const ev of filteredEvents) {
       if (ev.lat === null || ev.lng === null || seen.has(ev.id)) continue;
       seen.add(ev.id);
-      result.push(ev);
-    }
-    return result;
-  }, [events, filteredEvents]);
-
-  const matchedIds = useMemo(
-    () => new Set(filteredEvents.map((ev) => ev.id)),
-    [filteredEvents],
-  );
-
-  // Events nach Standort gruppieren
-  const pinGroups = useMemo<PinGroup[]>(() => {
-    const map = new Map<string, PinGroup>();
-    for (const ev of mapVisibleEvents) {
-      if (ev.lat === null || ev.lng === null) continue;
       const key = `${ev.lat.toFixed(4)},${ev.lng.toFixed(4)}`;
       let group = map.get(key);
       if (!group) {
@@ -231,19 +200,14 @@ export function EventMap({
           label: ev.ort || cityName,
           distanceKm: dist,
           distanceFromCenterKm: distFromCenter,
-          matchedEvents: [],
-          mutedEvents: [],
+          events: [],
         };
         map.set(key, group);
       }
-      if (matchedIds.has(ev.id)) {
-        group.matchedEvents.push(ev);
-      } else {
-        group.mutedEvents.push(ev);
-      }
+      group.events.push(ev);
     }
     return [...map.values()];
-  }, [mapVisibleEvents, matchedIds, radiusCenter]);
+  }, [filteredEvents, radiusCenter]);
 
   // Leaflet-Karte einmal initialisieren (ausschließlich OpenStreetMap Kacheln)
   useEffect(() => {
@@ -412,8 +376,7 @@ export function EventMap({
     const matchedCoords: L.LatLngTuple[] = [];
 
     for (const group of pinGroups) {
-      const hasMatched = group.matchedEvents.length > 0;
-      const activeEvents = hasMatched ? group.matchedEvents : group.mutedEvents;
+      const activeEvents = group.events;
       const primary = activeEvents[0];
       const primaryIsPro = isProEvent(primary);
       const allStarred = activeEvents.every((e) => e.wsdc || isProEvent(e));
@@ -427,26 +390,24 @@ export function EventMap({
 
       const icon = L.divIcon({
         className: '',
-        html: `<div class="wcs-map-pin ${hasMatched ? '' : 'wcs-map-pin-dimmed'}" style="background-color:${pinColor};">${escapeHtml(pinLabel)}</div>`,
-        iconSize: hasMatched ? [30, 30] : [20, 20],
-        iconAnchor: hasMatched ? [15, 15] : [10, 10],
-        popupAnchor: [0, hasMatched ? -14 : -10],
+        html: `<div class="wcs-map-pin" style="background-color:${pinColor};">${escapeHtml(pinLabel)}</div>`,
+        iconSize: [30, 30],
+        iconAnchor: [15, 15],
+        popupAnchor: [0, -14],
       });
 
       const marker = L.marker([group.lat, group.lng], {
         icon,
-        zIndexOffset: hasMatched ? (primary.wsdc || primaryIsPro ? 450 : 600) : 50,
+        zIndexOffset: primary.wsdc || primaryIsPro ? 450 : 600,
       });
 
       marker.bindPopup(buildPopupHtml(group), { maxWidth: 290 });
       marker.addTo(layer);
 
-      for (const ev of [...group.matchedEvents, ...group.mutedEvents]) {
+      for (const ev of group.events) {
         markerByEventIdRef.current.set(ev.id, marker);
       }
-      if (hasMatched) {
-        matchedCoords.push([group.lat, group.lng]);
-      }
+      matchedCoords.push([group.lat, group.lng]);
     }
 
     matchedCoordsRef.current = matchedCoords;
@@ -543,13 +504,9 @@ export function EventMap({
 
     const targets =
       scope === 'WSDC'
-        ? pinGroups.filter((g) => g.matchedEvents.some((e) => e.wsdc) || g.mutedEvents.some((e) => e.wsdc))
+        ? pinGroups.filter((g) => g.events.some((e) => e.wsdc))
         : scope === 'Pro'
-          ? pinGroups.filter(
-              (g) =>
-                g.matchedEvents.some((e) => isProEvent(e)) ||
-                g.mutedEvents.some((e) => isProEvent(e)),
-            )
+          ? pinGroups.filter((g) => g.events.some((e) => isProEvent(e)))
           : pinGroups.filter((g) => g.distanceFromCenterKm <= REGIONAL_RADIUS_KM);
 
     if (targets.length > 0) {
@@ -568,7 +525,7 @@ export function EventMap({
     });
   };
 
-  const matchedSpotCount = pinGroups.filter((g) => g.matchedEvents.length > 0).length;
+  const matchedSpotCount = pinGroups.length;
 
   return (
     <>

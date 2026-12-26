@@ -43,7 +43,6 @@ import {
   DEFAULT_PLANNER_FILTER,
   buildPlannerFilterSearch,
   clearStoredHomeCity,
-  eventMatchesPlannerSources,
   filterPlannerEvents,
   getPlannerCityOptions,
   getPlannerClubOptions,
@@ -247,14 +246,6 @@ export function App() {
   const homeCoords = useMemo(
     () => resolveHomeCityCoords(filterState.homeCity, events),
     [filterState.homeCity, events],
-  );
-
-  const sourceEvents = useMemo(
-    () =>
-      effectiveBaseEvents.filter((ev) =>
-        eventMatchesPlannerSources(ev, effectiveFilterState, homeCoords),
-      ),
-    [effectiveBaseEvents, effectiveFilterState, homeCoords],
   );
 
   const filteredEvents = useMemo(
@@ -906,7 +897,6 @@ export function App() {
                   }`}
                 >
                   <EventMap
-                    events={sourceEvents}
                     filteredEvents={filteredEvents}
                     filterState={legacyMapFilterState}
                     radiusCenter={homeCoords}

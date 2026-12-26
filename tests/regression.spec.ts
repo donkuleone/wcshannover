@@ -2095,6 +2095,7 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     const activePins = page.locator('#events-map-container .wcs-map-pin:not(.wcs-map-pin-dimmed)');
     await expect(activePins.first()).toBeVisible({ timeout: 10_000 });
     expect(await activePins.count()).toBeGreaterThan(0);
+    await expect(page.locator('#events-map-container .wcs-map-pin-dimmed')).toHaveCount(0);
 
     // Über ersten Timeline-Eintrag hovern -> passender Pin auf der Karte erhält Hover-Highlight
     const firstTimelineItem = page.locator('#wsdc-pro-timeline [data-timeline-event-id]').first();

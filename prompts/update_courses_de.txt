@@ -26,6 +26,7 @@ Berechne zu Beginn `isoWeek % 3` (z. B. via `date +%V`):
    * `id` nach Schema `de-kurs-<stadt>-<anbieter>-<kurzname>` (ohne Umlaute, kleingeschrieben).
    * `region_label` = reiner Ortsname **ohne** `· ~… km` (keine statischen Hannover-Entfernungen!).
    * `beschreibung`: ≥ 180 Zeichen (Richtwert 180–350 Zeichen, Lead-First, inklusive Level-Fokus, Ablauf/Partnerwechsel und verifiziertem ÖPNV-/Standort-Hinweis, wenn belegt – niemals raten!).
+   * **`wiederholung` (WICHTIG für Timeline-Ausrollung!):** Bei allen laufenden wöchentlichen Kursen **und befristeten Mehrfach-Kursen** (`course_format = laufend` oder mehrwöchige `kursreihe` mit festem Wochentag) **immer** setzen (z. B. `Montags`, `Dienstags`, `Mittwochs`, `Donnerstags`, `Freitags`, `Samstags`, `Sonntags`, `Dienstags & Sonntags`), damit Kalender & Timeline alle einzelnen Kurstage clientseitig ausrollen – während die Hero-Highlights weiterhin nur den Kursstart (`datum`) anzeigen. Bei einmaligen Schnupperterminen oder einzelnen Wochenend-Workshops (z. B. `Sa/So` mit `end_datum`) **leer** lassen.
    * **Alle strukturierten Kursfelder (§2b):**
      * `course_weekday` (`mon`..`sun`, kommagetrennt bei Mehrfachangaben)
      * `course_start_time` / `course_end_time` (`HH:MM`)

@@ -172,9 +172,9 @@ Pro Schule/Crew genau **1 Datensatz** (damit eine Schule mit 4 Kursen im Hybrid-
 
 ---
 
-## 8. Offene Punkte (für die nächste Verfeinerung)
+## 8. Architektureinordnung & offene Punkte
 
+* **Entscheidungstendenz (`events` denormalisiert behalten):** Die zentrale `events`-Tabelle bleibt bewusst denormalisiert (eine Single Source of Truth für alle Kategorien inkl. `kurs`, kein unnötiger Join-/Umbau-Ballast). Wie der Export in JSON-Dateien gesplittet wird (z. B. später `courses.json` per Lazy Load), ist davon entkoppelt. **Einzige sinnvolle Normalisierung bei einem späteren Kurs-Radar:** die kleine Tabelle `course_providers` (URL, `content_hash`, `last_checked_at`, Status), damit ein Anbieter mit mehreren Kursen nur 1× geprüft wird.
 * [ ] Finale Auswahl der Kurs-Felder abstimmen (Pflicht vs. optional; Mehrfach-Levels vs. 1 Eintrag je Level).
-* [ ] Entscheidung, ob Kurse in `events` verbleiben oder in eine eigene Tabelle/`courses.json` ausgelagert werden.
 * [ ] Schwellwerte für Stale-Hinweis (z. B. 90 Tage) und Auto-Archiv (z. B. 180 Tage) finalisieren.
 * [ ] Pilot-Scope für DE-weiten Hybrid-Check festlegen (3 Cluster: Nord/Ost, West, Süd).

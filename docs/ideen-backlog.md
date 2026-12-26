@@ -136,7 +136,7 @@ Die folgende Übersicht ordnet alle Ideen nach Zielgruppe, technischem Aufwand, 
 | Aftermovie-/Pro-Show-Link & Location-Fakten | Alle | Gering | Gering | Mittel | ✅ Umgesetzt (main · Sp. AE–AH) |
 | Stabile Serien-Detailseiten (Kursstarts / Reihen) | Regional \+ SEO (GSC) | Mittel | Keiner | Hoch | Offen (GSC-Check 14.01.2027) |
 | Schnellmeldung per URL („Nur Link einreichen“) | Veranstalter \+ Community | Gering | Gering | Hoch | Offen |
-| Alle Kurse & Angebote deutschlandweit (Zwischenschritt: erst DE-Socials) | Deutschlandweit | Mittel–Hoch | Hoch | Hoch | ⛔ Explicit Non-Goal für Dauerkurse (nur Socials/Events weiter pflegen; Europa-Cluster live) |
+| Alle Kurse & Angebote deutschlandweit (Zwischenschritt: erst DE-Socials) | Deutschlandweit | Mittel–Hoch | Hoch | Hoch | ⛔ Explicit Non-Goal für Dauerkurse (nur Socials/Events weiter pflegen; Europa-Cluster live; Volumen-/Aufwandsanalyse in [`docs/kurs-ausweitung-eu.md`](./kurs-ausweitung-eu.md)) |
 | Alle Events weltweit (WSDC / international) | International | Gering–Mittel | Mittel–Hoch | Mittel–Hoch | ✅ Umgesetzt (main · WSDC-Filter „Alle“ + update_wsdc_global.txt + 86 Events weltweit; *lokale Socials weltweit = Non-Goal*) |
 | Community-Landingpage, Link-Generator & Embed-Modus | Andere Communities | Gering–Mittel | Keiner | Hoch | 💡 Idee (Embed-Light ok; *freie Logo-/CSS-Uploads = ⛔ Explicit Non-Goal*) |
 | Live-Flyer-Erkennung auf `/melden/` (öffentlich mit Tageslimit) | Melder:innen | Gering–Mittel | Keiner | Gering–Mittel | ⛔ Explicit Non-Goal (Admin-Scan reicht; kein öffentliches OCR-System) |

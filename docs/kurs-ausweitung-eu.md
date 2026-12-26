@@ -1,0 +1,109 @@
+# Ausweitung der Kursveranstaltungen auf ganz Deutschland & weitere EU-Länder
+
+Stand: **26.12.2026** (Erst-Analyse auf Basis des aktuellen Bestands in `public/data/events.json` und `public/data/translations-en.json`).
+
+> **Einordnung:** In [`docs/ideen-backlog.md`](./ideen-backlog.md) stehen deutschlandweite Dauerkurse bislang als *Explicit Non-Goal*. Dieses Dokument hält eine belastbare **Größen-, Volumen- und Aufwandsanalyse** fest, falls künftig eine schrittweise Ausweitung der Kursveranstaltungen (`kategorie: "kurs"`) auf ganz Deutschland und weitere EU-Länder geprüft wird. Sobald die konkrete Datendefinition (Felder pro Kurs) feststeht, wird diese Analyse entsprechend nachgeschärft.
+
+---
+
+## Kurz-Fazit
+
+Technisch (Datenvolumen, D1-Speicher, Cloudflare Pages) sind EU-weite WCS-Kurse **gut beherrschbar** (+2,6–4,5 MB JSON roh, +0,6–1,0 MB gzip). **Der eigentliche Engpass ist nicht die Datenmenge, sondern die laufende Aktualität** – weil Kurse (anders als Festivals) häufiger Raum, Uhrzeit, Level oder Anmeldestatus ändern und oft nur in lokalen Tanzschul-Websites, Buchungs-Widgets oder Social Media stehen.
+
+---
+
+## 1. Gemessene Ist-Basis (aus dem Repo)
+
+| Kennzahl | Ist-Wert (26.12.2026) |
+|---|---|
+| Events gesamt in `public/data/events.json` | **831** (489 Party, 201 Festival, **103 Kurs**, 36 Workshop, 2 Sonstiges) |
+| Aktuelle Kurse (`kategorie: "kurs"`) | **103** – alle in DE innerhalb `≤ 155 km` um Hannover |
+| Anbieter / Städte dieser 103 Kurse | **35 Anbieter** in **23 Städten** (Ø **~2,9 Kurse pro Anbieter**) |
+| Dateigröße `events.json` | **1.258.558 B roh (~1,26 MB) / 283.933 B gzip (~284 KB)** (Ø **1.422 B roh / ~320 B gzip** je Kurs) |
+| Dateigröße `translations-en.json` | **491.764 B roh (~492 KB) / 125.963 B gzip (~126 KB)** (Ø **~592 B roh / ~152 B gzip** je Eintrag) |
+| **Gesamt pro Kurs (DE + EN)** | **~2.014 B roh / ~472 B gzip** |
+
+---
+
+## 2. Aufschlüsselung pro EU-27-Land & EU gesamt
+
+*Annahmen:*
+* Ein **Kurs** = eine laufende wöchentliche Kurs-Serie (z. B. „WCS Level 1 dienstags“), nicht jeder Einzeltermin.
+* Die Schätzungen orientieren sich an unserer Ist-Dichte in DE-Nord/Mitte, den aktuellen Event-/Anbieter-Zahlen in `events.json` und der bekannten WCS-Szenedichte in Europa.
+* **Erst-Aufwand (h):** Einmalige Zeit (rein manuell / halbautomatisch) für die Ersterfassung eines Landes – Anbieter finden, Kurspläne auslesen, Kurse mit Adresse/Uhrzeit/Level/Preis/Website anlegen, Geokodierung prüfen und Dubletten auflösen.
+* **Pflege/Monat (h):** Laufender monatlicher Zeitaufwand (rein manuell), um den Bestand aktuell zu halten – also Anbieter-Websites turnusmäßig auf Änderungen prüfen (Ferienpausen, neue Starttermine, Preis-/Raum-/Uhrzeitänderungen, beendete Kurse archivieren) und Rückmeldungen einarbeiten.
+
+| Land | Ist in `events.json` (Gesamt / Party / Fest.) | Gesch. Anbieter | Gesch. Kurse (Spanne) | Erst-Aufwand (h) | Pflege/Monat (h) |
+|---|---:|---:|---:|---:|---:|
+| **DE** – Deutschland | 300 (132 / 37)* | 220–300 | 650–1.050 | 60–110 | 18,0–35,0 |
+| **FR** – Frankreich | 76 (58 / 17) | 130–190 | 400–700 | 45–80 | 14,0–26,0 |
+| **SE** – Schweden | 40 (33 / 7) | 45–70 | 130–220 | 15–25 | 4,0–8,0 |
+| **NL** – Niederlande | 26 (23 / 3) | 30–45 | 80–140 | 9–16 | 3,0–5,0 |
+| **PL** – Polen | 22 (17 / 5) | 30–50 | 80–150 | 10–18 | 3,0–6,0 |
+| **FI** – Finnland | 15 (12 / 3) | 20–35 | 60–110 | 7–13 | 2,0–4,0 |
+| **BE** – Belgien | 23 (18 / 2) | 20–30 | 55–95 | 6–11 | 2,0–4,0 |
+| **AT** – Österreich | 17 (13 / 4) | 18–28 | 50–90 | 6–10 | 2,0–3,5 |
+| **ES** – Spanien | 16 (13 / 3) | 20–35 | 50–100 | 7–13 | 2,0–4,0 |
+| **HU** – Ungarn | 14 (9 / 5) | 15–25 | 40–75 | 5–9 | 1,5–3,0 |
+| **IT** – Italien | 10 (6 / 3) | 18–30 | 45–85 | 6–12 | 2,0–4,0 |
+| **CZ** – Tschechien | 6 (4 / 2) | 12–20 | 30–55 | 4–7 | 1,0–2,5 |
+| **DK** – Dänemark | 3 (3 / 0) | 10–18 | 25–50 | 3,5–6 | 1,0–2,0 |
+| **PT** – Portugal | 5 (4 / 1) | 8–14 | 20–40 | 3–5 | 1,0–1,5 |
+| **SI** – Slowenien | 5 (4 / 1) | 6–10 | 15–30 | 2–3,5 | 0,5–1,0 |
+| **LU** – Luxemburg | 7 (6 / 0) | 4–6 | 10–20 | 1,5–2,5 | 0,5–1,0 |
+| **RO** – Rumänien | 2 (2 / 0) | 6–12 | 15–30 | 2–4 | 0,5–1,5 |
+| **BG** – Bulgarien | 3 (2 / 1) | 5–10 | 12–25 | 2–3,5 | 0,5–1,0 |
+| **EE** – Estland | 1 (1 / 0) | 3–6 | 8–18 | 1,5–2,5 | 0,5–1,0 |
+| **SK** – Slowakei | 0 (0 / 0) | 4–8 | 8–20 | 1,5–3 | 0,5–1,0 |
+| **IE** – Irland | 1 (0 / 1) | 4–8 | 8–20 | 1,5–3 | 0,5–1,0 |
+| **HR** – Kroatien | 0 (0 / 0) | 3–7 | 6–18 | 1–2,5 | 0,5–1,0 |
+| **GR** – Griechenland | 0 (0 / 0) | 3–7 | 6–18 | 1–2,5 | 0,5–1,0 |
+| **LV** – Lettland | 0 (0 / 0) | 2–5 | 4–12 | 1–2 | 0,2–0,5 |
+| **LT** – Litauen | 0 (0 / 0) | 2–5 | 4–12 | 1–2 | 0,2–0,5 |
+| **CY** – Zypern | 0 (0 / 0) | 1–3 | 2–6 | 0,5–1 | 0,1–0,3 |
+| **MT** – Malta | 0 (0 / 0) | 1–2 | 2–6 | 0,5–1 | 0,1–0,3 |
+| **Summe EU-27** | **592** *(ohne 103 Kurse: 489)* | **640–979** | **1.815–3.195** *(Ø ~2.505)* | **203,5–368,0 h** | **61,6–119,6 h/Monat** |
+
+*\*Hinweis: Die 300 DE-Einträge enthalten bereits unsere 103 regionalen Kurse und 26 Workshops.*
+
+### Nicht-EU-Kernmärkte in Europa (zur Einordnung)
+
+Falls später auch Nicht-EU-Länder in Europa hinzukommen, bringen allein **CH** (77 Ist-Events), **GB** (46 Ist-Events) und **NO** (22 Ist-Events) noch einmal grob **+250–450 Kurse** (etwa ein weiteres „halbes Frankreich“).
+
+---
+
+## 3. Datenvolumen, Frontend & Infrastruktur
+
+Ausgehend vom aktuellen `kurs`-Schema (1.422 B roh / ~320 B gzip pro Kurs; EN-Übersetzung 592 B roh / ~152 B gzip):
+
+| Szenario | Zusätzl. Kurse | `events.json` Zuwachs | `translations-en.json` Zuwachs | SSG-Seiten `sugarpush.dance` (EN+DE) |
+|---|---:|---:|---:|---:|
+| **Nur DE gesamt** (Mittelwert) | ~850 | +1,21 MB roh (**+0,27 MB gzip**) | +0,50 MB roh (**+0,13 MB gzip**) | +1.700 Seiten |
+| **EU-27 niedrig** | 1.815 | +2,58 MB roh (**+0,58 MB gzip**) | +1,07 MB roh (**+0,28 MB gzip**) | +3.630 Seiten |
+| **EU-27 mittel** | 2.505 | +3,56 MB roh (**+0,80 MB gzip**) | +1,48 MB roh (**+0,38 MB gzip**) | +5.010 Seiten |
+| **EU-27 hoch** | 3.195 | +4,54 MB roh (**+1,02 MB gzip**) | +1,89 MB roh (**+0,49 MB gzip**) | +6.390 Seiten |
+
+### Technische Implikationen
+* **Cloudflare D1:** Unkritisch (~3–8 MB zusätzlich inkl. Indizes und `event_translations`).
+* **Frontend-Ladezeit (`events.json`):** Bei ~3.300–4.000 Einträgen wächst `events.json` auf **~4,8–5,8 MB roh (~1,1–1,3 MB gzip)**. Ab einer DE-weiten Ausweitung ist es sinnvoll, Kurse in eine eigene Datei (z. B. `courses.json` / Lazy Load) oder nach Region/Land zu splitten.
+* **Cloudflare Pages 20.000-Dateien-Limit (Free):** Bei aktuell ~1.650 URLs in der `sugarpush.dance`-Sitemap lägen wir mit EU-27-Kursen (EN + DE) bei **~6.700–8.100 Dateien** – noch unter dem Limit, **solange jeder Kurs als Serie (1 Seite) statt als Einzeltermin angelegt wird**.
+* **SEO / Split-Indexing:** Regionale Kurse (`≤ 175 km`) bleiben kanonisch bei `wcs-hannover.de`; überregionale DE-/EU-Kurse würden entsprechend auf `sugarpush.dance` liegen.
+
+---
+
+## 4. Manuell vs. KI-Automations (`prompts/` + D1-Admin-API)
+
+* **Rein manuell (1 Person):**
+  * *DE gesamt:* ~1,5–3 Arbeitswochen Vollzeit (60–110 h) für den Erstaufbau, danach ~0,5–1 Arbeitstag/Woche für Pflege.
+  * *EU-27 gesamt:* ~5–9 Arbeitswochen Vollzeit (204–368 h) für den Erstaufbau, danach ~15–30 h/Woche (62–120 h/Monat).
+* **Mit bestehenden KI-Radar-Automations + `translate-d1.mjs`:**
+  * Reine Erfassung, D1-Import und EN-Übersetzung (Gemini Flash) sinken drastisch (Batch-Übersetzung für ~2.500 Kurse: wenige Minuten).
+  * Der menschliche Restaufwand konzentriert sich auf: *Anbieter-Startliste finden, schwer lesbare Kurspläne (Bilder/PDFs/Widgets wie Eversports/Fitogram) prüfen, Dubletten auflösen und Stichproben-QA*. Das reduziert die laufende Pflegezeit realistisch um **ca. 60–75 %** (EU-27 laufend auf ca. **15–40 h/Monat**, verteilt über wöchentliche Länder-Cluster-Runs).
+
+---
+
+## 5. Offene Punkte (für die nächste Verfeinerung)
+
+* [ ] Konkrete Datendefinition pro Kurs festlegen (Pflicht-/Zusatzfelder wie Level, Trainer:innen, Einzeltermine vs. Wochenserie, Preis, Anmelde-Status, Sprache).
+* [ ] Entscheidung, ob Kurse in `events` verbleiben oder in eine eigene Tabelle/JSON ausgelagert werden.
+* [ ] Aktualisierungs-Strategie prüfen (z. B. Self-Service durch Veranstalter:innen / Community Heroes statt reinem Crawling).

@@ -169,42 +169,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.wcs-hannover.de/events/2026-11-04-west-coast-swing-advanced-hochschulsport-fu-berl-berlin-19wisj/</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.wcs-hannover.de/events/2026-11-04-west-coast-swing-advanced-hochschulsport-fu-berl-berlin-19wisj/" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.wcs-hannover.de/en/events/2026-11-04-west-coast-swing-advanced-hochschulsport-fu-berl-berlin-19wisj/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.wcs-hannover.de/events/2026-11-04-west-coast-swing-advanced-hochschulsport-fu-berl-berlin-19wisj/" />
-    <lastmod>2026-12-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.wcs-hannover.de/en/events/2026-11-04-west-coast-swing-advanced-hochschulsport-fu-berl-berlin-19wisj/</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.wcs-hannover.de/events/2026-11-04-west-coast-swing-advanced-hochschulsport-fu-berl-berlin-19wisj/" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.wcs-hannover.de/en/events/2026-11-04-west-coast-swing-advanced-hochschulsport-fu-berl-berlin-19wisj/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.wcs-hannover.de/events/2026-11-04-west-coast-swing-advanced-hochschulsport-fu-berl-berlin-19wisj/" />
-    <lastmod>2026-12-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.wcs-hannover.de/events/2026-11-04-west-coast-swing-beginner-hochschulsport-fu-berl-berlin-160gsk/</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.wcs-hannover.de/events/2026-11-04-west-coast-swing-beginner-hochschulsport-fu-berl-berlin-160gsk/" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.wcs-hannover.de/en/events/2026-11-04-west-coast-swing-beginner-hochschulsport-fu-berl-berlin-160gsk/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.wcs-hannover.de/events/2026-11-04-west-coast-swing-beginner-hochschulsport-fu-berl-berlin-160gsk/" />
-    <lastmod>2026-12-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.wcs-hannover.de/en/events/2026-11-04-west-coast-swing-beginner-hochschulsport-fu-berl-berlin-160gsk/</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.wcs-hannover.de/events/2026-11-04-west-coast-swing-beginner-hochschulsport-fu-berl-berlin-160gsk/" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.wcs-hannover.de/en/events/2026-11-04-west-coast-swing-beginner-hochschulsport-fu-berl-berlin-160gsk/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.wcs-hannover.de/events/2026-11-04-west-coast-swing-beginner-hochschulsport-fu-berl-berlin-160gsk/" />
-    <lastmod>2026-12-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://www.wcs-hannover.de/events/2026-12-26-aperiswing-aperiwest-100-west-coast-swing-turin-1kixty/</loc>
     <xhtml:link rel="alternate" hreflang="de" href="https://www.wcs-hannover.de/events/2026-12-26-aperiswing-aperiwest-100-west-coast-swing-turin-1kixty/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.wcs-hannover.de/en/events/2026-12-26-aperiswing-aperiwest-100-west-coast-swing-turin-1kixty/" />
@@ -12787,6 +12751,24 @@
     <priority>0.75</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/2026-11-04-west-coast-swing-advanced-hochschulsport-fu-berl-berlin-19wisj/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.wcs-hannover.de/events/2026-11-04-west-coast-swing-advanced-hochschulsport-fu-berl-berlin-19wisj/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.wcs-hannover.de/en/events/2026-11-04-west-coast-swing-advanced-hochschulsport-fu-berl-berlin-19wisj/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.wcs-hannover.de/events/2026-11-04-west-coast-swing-advanced-hochschulsport-fu-berl-berlin-19wisj/" />
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/en/events/2026-11-04-west-coast-swing-advanced-hochschulsport-fu-berl-berlin-19wisj/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.wcs-hannover.de/events/2026-11-04-west-coast-swing-advanced-hochschulsport-fu-berl-berlin-19wisj/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.wcs-hannover.de/en/events/2026-11-04-west-coast-swing-advanced-hochschulsport-fu-berl-berlin-19wisj/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.wcs-hannover.de/events/2026-11-04-west-coast-swing-advanced-hochschulsport-fu-berl-berlin-19wisj/" />
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/kurs-west-coast-swing-anfaengerkurs-1-dresdner-rrc-e-dresden-1w7uv4/</loc>
     <xhtml:link rel="alternate" hreflang="de" href="https://www.wcs-hannover.de/events/kurs-west-coast-swing-anfaengerkurs-1-dresdner-rrc-e-dresden-1w7uv4/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.wcs-hannover.de/en/events/kurs-west-coast-swing-anfaengerkurs-1-dresdner-rrc-e-dresden-1w7uv4/" />
@@ -12803,6 +12785,24 @@
     <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2026-11-04-west-coast-swing-beginner-hochschulsport-fu-berl-berlin-160gsk/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.wcs-hannover.de/events/2026-11-04-west-coast-swing-beginner-hochschulsport-fu-berl-berlin-160gsk/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.wcs-hannover.de/en/events/2026-11-04-west-coast-swing-beginner-hochschulsport-fu-berl-berlin-160gsk/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.wcs-hannover.de/events/2026-11-04-west-coast-swing-beginner-hochschulsport-fu-berl-berlin-160gsk/" />
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/en/events/2026-11-04-west-coast-swing-beginner-hochschulsport-fu-berl-berlin-160gsk/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.wcs-hannover.de/events/2026-11-04-west-coast-swing-beginner-hochschulsport-fu-berl-berlin-160gsk/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.wcs-hannover.de/en/events/2026-11-04-west-coast-swing-beginner-hochschulsport-fu-berl-berlin-160gsk/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.wcs-hannover.de/events/2026-11-04-west-coast-swing-beginner-hochschulsport-fu-berl-berlin-160gsk/" />
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.wcs-hannover.de/events/kurs-west-coast-swing-beginner-hochschulsport-bremen-16raav/</loc>

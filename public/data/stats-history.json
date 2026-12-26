@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-26T16:48:22.475Z",
+  "updatedAt": "2026-12-26T16:52:23.523Z",
   "snapshots": [
     {
       "date": "2026-12-14",
@@ -1855,7 +1855,7 @@
         "sonstiges": 2,
         "proEvents": 61,
         "wsdcEvents": 168,
-        "recurring": 209
+        "recurring": 235
       },
       "scopes": {
         "regionalHannover": 157,

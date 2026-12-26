@@ -6,6 +6,7 @@ import {
   derivePageEngagementArea,
   flushUmamiQueue,
   initReadEngagementTracking,
+  isUmamiEnabledForBuild,
   READ_ENGAGEMENT_EVENT_NAME,
   READ_ENGAGEMENT_SCROLL_MIN_MS,
   READ_ENGAGEMENT_VISIBLE_MS,
@@ -98,6 +99,43 @@ describe('buildInlineReadEngagementScript', () => {
     expect(script).toContain('zeit_15s');
     expect(script).toContain('scroll_50');
     expect(script).toContain('visibilitychange');
+  });
+});
+
+describe('isUmamiEnabledForBuild', () => {
+  const getEnv = () =>
+    (globalThis as { process?: { env: Record<string, string | undefined> } }).process!.env;
+  let originalBranch: string | undefined;
+
+  beforeEach(() => {
+    originalBranch = getEnv().CF_PAGES_BRANCH;
+  });
+
+  afterEach(() => {
+    if (originalBranch === undefined) {
+      delete getEnv().CF_PAGES_BRANCH;
+    } else {
+      getEnv().CF_PAGES_BRANCH = originalBranch;
+    }
+  });
+
+  it('enables Umami when CF_PAGES_BRANCH is unset or main', () => {
+    expect(isUmamiEnabledForBuild({})).toBe(true);
+    expect(isUmamiEnabledForBuild({ CF_PAGES_BRANCH: '' })).toBe(true);
+    expect(isUmamiEnabledForBuild({ CF_PAGES_BRANCH: 'main' })).toBe(true);
+  });
+
+  it('disables Umami and omits generated scripts on preview branches', () => {
+    expect(isUmamiEnabledForBuild({ CF_PAGES_BRANCH: 'feat/preview-test' })).toBe(false);
+
+    getEnv().CF_PAGES_BRANCH = 'feat/preview-test';
+    expect(
+      buildUmamiScriptTag({
+        websiteId: 'test-id',
+        domains: 'www.wcs-hannover.de,wcs-hannover.de',
+      }),
+    ).toBe('');
+    expect(buildInlineReadEngagementScript('Detailseite')).toBe('');
   });
 });
 

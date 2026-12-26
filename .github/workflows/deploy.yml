@@ -47,6 +47,8 @@ jobs:
         run: npm test
 
       - name: Build production bundle
+        env:
+          CF_PAGES_BRANCH: ${{ github.event_name == 'pull_request' && github.head_ref || 'main' }}
         run: npm run build
 
       - name: Cache Playwright browsers
@@ -65,6 +67,8 @@ jobs:
         run: npx playwright install-deps chromium
 
       - name: Run browser regression checks (Playwright)
+        env:
+          CF_PAGES_BRANCH: ${{ github.event_name == 'pull_request' && github.head_ref || 'main' }}
         run: npm run test:e2e
 
       - name: Upload built sitemap for IndexNow (only on main)
@@ -99,6 +103,8 @@ jobs:
         run: npm ci
 
       - name: Build Sugar Push bundle
+        env:
+          CF_PAGES_BRANCH: ${{ github.event_name == 'pull_request' && github.head_ref || 'main' }}
         run: npm run build:sugarpush
 
       - name: Cache Playwright browsers
@@ -117,6 +123,8 @@ jobs:
         run: npx playwright install-deps chromium
 
       - name: Run Sugar Push smoke tests (Playwright)
+        env:
+          CF_PAGES_BRANCH: ${{ github.event_name == 'pull_request' && github.head_ref || 'main' }}
         run: npm run test:e2e:sugarpush
 
       - name: Upload Sugar Push artifact for Cloudflare Pages

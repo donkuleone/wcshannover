@@ -55,17 +55,23 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
     );
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index, follow');
     const umamiScript = page.locator('script[src*="cloud.umami.is"]');
-    await expect(umamiScript).toHaveCount(1);
-    await expect(umamiScript).toHaveAttribute(
-      'data-website-id',
-      'f29703f1-a41b-40f1-88f1-f707d50a1d36',
-    );
-    await expect(umamiScript).toHaveAttribute(
-      'data-domains',
-      'sugarpush.dance,www.sugarpush.dance',
-    );
-    await expect(umamiScript).toHaveAttribute('data-exclude-hash', 'true');
-    await expect(umamiScript).toHaveAttribute('data-performance', 'true');
+    const isPreviewBuild =
+      Boolean(process.env.CF_PAGES_BRANCH?.trim()) && process.env.CF_PAGES_BRANCH?.trim() !== 'main';
+    if (isPreviewBuild) {
+      await expect(umamiScript).toHaveCount(0);
+    } else {
+      await expect(umamiScript).toHaveCount(1);
+      await expect(umamiScript).toHaveAttribute(
+        'data-website-id',
+        'f29703f1-a41b-40f1-88f1-f707d50a1d36',
+      );
+      await expect(umamiScript).toHaveAttribute(
+        'data-domains',
+        'sugarpush.dance,www.sugarpush.dance',
+      );
+      await expect(umamiScript).toHaveAttribute('data-exclude-hash', 'true');
+      await expect(umamiScript).toHaveAttribute('data-performance', 'true');
+    }
 
     // Verify Sugar Push imprint/privacy mentions Umami Analytics (not WhatsApp join)
     await expect(page.locator('#impressum')).toContainText('Umami Analytics');

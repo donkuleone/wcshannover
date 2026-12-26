@@ -43,10 +43,32 @@ function escapeAttr(value: string): string {
     .replace(/>/g, '&gt;');
 }
 
+const PRODUCTION_BRANCH = 'main';
+
+function readNodeEnv(): Record<string, string | undefined> | undefined {
+  return (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env;
+}
+
+/**
+ * Prüft zur Build-Zeit, ob Umami-Skripte eingebunden werden sollen.
+ * Auf Cloudflare-Preview-Builds (`CF_PAGES_BRANCH` gesetzt und ungleich `main`)
+ * werden weder das Umami-Skript noch das Lese-Engagement-Inline-Skript ausgegeben.
+ * Browser-sicher: falls `process` nicht existiert, wird `true` zurückgegeben
+ * (dort schützt weiterhin `data-domains`).
+ */
+export function isUmamiEnabledForBuild(
+  env: Record<string, string | undefined> | undefined = readNodeEnv(),
+): boolean {
+  const branch = env?.CF_PAGES_BRANCH?.trim();
+  if (!branch) return true;
+  return branch === PRODUCTION_BRANCH;
+}
+
 /**
  * Zentrale Erzeugung des Umami-Script-Tags (Single Source of Truth für beide Brands).
  * - `data-exclude-hash="true"` verhindert das Mitsenden von Token-Hashes (z. B. `#edit=` / `#verify=` auf `/melden/`).
  * - `data-performance="true"` misst Core Web Vitals (LCP, INP, CLS, FCP, TTFB) echter Besucher:innen.
+ * - Auf Preview-Builds (`CF_PAGES_BRANCH !== 'main'`) wird kein Tag ausgegeben.
  */
 export function buildUmamiScriptTag({
   websiteId,
@@ -54,6 +76,7 @@ export function buildUmamiScriptTag({
   excludeHash = true,
   performance = true,
 }: UmamiScriptTagOptions): string {
+  if (!isUmamiEnabledForBuild()) return '';
   const cleanWebsiteId = websiteId.trim();
   const cleanDomains = domains.trim();
   if (!cleanWebsiteId) return '';
@@ -75,8 +98,10 @@ export function buildUmamiScriptTag({
  * Sendet höchstens 1× pro Seitenaufruf `Lese-Engagement` bei echter Lesezeit (≥ 15 s sichtbar)
  * oder Scroll-Tiefe (≥ 50 % nach ≥ 5 s sichtbar), damit reine Leser:innen nicht pauschal als
  * Bounce mit 0 s Verweildauer gezählt werden.
+ * Auf Preview-Builds (`CF_PAGES_BRANCH !== 'main'`) wird kein Skript ausgegeben.
  */
 export function buildInlineReadEngagementScript(bereich: string): string {
+  if (!isUmamiEnabledForBuild()) return '';
   const safeBereich = JSON.stringify(bereich).replace(/</g, '\\u003c');
   return `<script>
     (function () {

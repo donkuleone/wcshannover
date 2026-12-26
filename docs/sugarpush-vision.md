@@ -20,6 +20,8 @@ Aus Produkt-, Marken- und SEO-Perspektive ist die Idee sehr schlüssig. Eine Dom
 
 **Ziel – Saubere SEO-Aufteilung:** Jede Event-URL hat genau eine kanonische Heimat-Domain, sodass sich beide Domains gegenseitig stärken statt zu kannibalisieren.
 
+**Ziel – Top-Performance (insb. Mobil, 26.12.2026):** Schnelle Ladezeiten, flüssige Interaktionen und sofortiges Wiederaufwachen nach App-/Tab-Wechsel auf Mobilgeräten sind ein verbindliches nicht-funktionales Qualitätsziel (pragmatisch ohne Over-Engineering, aber ohne träge DOM-Dumps oder $O(N^2)$-Flaschenhälse).
+
 **Nicht-Ziel – Harter Abschalt-Bruch:** Bestehende gute Rankings von wcs-hannover.de werden nicht durch einen vorschnellen Komplett-Umzug riskiert.
 
 **Nicht-Ziel – Funktionsverlust für Hannover-Nutzer:** Nutzer auf wcs-hannover.de behalten weiterhin Zugriff auf WSDC- und überregionale Events in Karte, Planer und Kalender – lediglich die Suchmaschinen-Indizierung wird sauber aufgeteilt.
@@ -254,5 +256,6 @@ Die folgende Tabelle hält den aktuellen Stand der Grundsatzentscheidungen und n
 | 22.12.2026 | MVP-Roadmap, Detail-Backlog & Konzepte | Vollständige `To-Do-Liste` (Phasen 0–3, Ticketbörse & Smart-Upload, Wartelisten-Pinnwand, Ticket-Alarm/DSGVO, UX-Optionen A/B/C, „Über uns“-Entwürfe, Open-Book-Kostenbarometer, Brand-SEO/Split-Indexing, Go-to-Market-Gates, automatischer Event-Flyer-Generator) aus dem Google Doc in [`docs/sugarpush-roadmap.md`](./sugarpush-roadmap.md) übernommen und mit [`docs/sugarpush-kommunikation.md`](./sugarpush-kommunikation.md) verknüpft. | Dokumentiert & Übernommen |
 | 22.12.2026 | Abgrenzung zu Dance App & Explizite Nicht-Ziele | Bewusster Fokus gegen Feature-Bloat (Restaurants, Livestreams, Roomies, Fahrgemeinschaften, Privatstunden-Buchung, Ticketing/Chat, Multi-Dance, Gamification). Analyse & Bestands-Audit in §8.6 festgehalten; betroffene Einträge in `docs/sugarpush-roadmap.md`, `docs/ideen-backlog.md` und `docs/backlog.md` als **Explicit Non-Goal** markiert. | Festgelegt |
 | 26.12.2026 | Wert der Daten: Markt- & Standortanalyse (§8.7) | Neue strategische Perspektive auf die kuratierte Datenbasis (`sugarpush.dance` & indirekt `wcs-hannover.de`): Standort-/Abdeckungsanalyse für Tanzschulen & Veranstalter (u. a. Neukundengewinnung in unterversorgten Regionen vs. Bestands-Erweiterung). Kommentare inkl. Coverage-Ehrlichkeit, Netzeffekte (Kurs-/Social-Verhältnis) und schlanken Ideen („State of WCS“-Reports statt B2B-Paywall) in §8.7 festgehalten. | Dokumentiert (Idee) |
+| 26.12.2026 | Nicht-funktionale Anforderung: Top-Performance (Mobil-first) | Verbindliches Qualitätsziel für `wcs-hannover.de` und `sugarpush.dance` (§2 & `docs/backlog.md`): schnelles Laden, flüssige Filterwechsel/Scrollen und sofortiges Wiederaufwachen nach App-/Tab-Wechsel auf Mobilgeräten – pragmatisch ohne Over-Engineering, aber konsequent ohne unbegrenzte DOM-Dumps oder $O(N^2)$-Hot-Paths. | Festgelegt |
 
 *Sugar Push (sugarpush.dance) – Visions- & Architektur-Dokument  •  Erstellt im Projekt WCS Hannover*  

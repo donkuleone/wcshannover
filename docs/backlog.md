@@ -4,6 +4,8 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
 
 > **Focus-Leitplanke & Explizite Nicht-Ziele (22.12.2026):** Strategische Abgrenzung zu *Dance App* siehe [`docs/sugarpush-vision.md` §8.6](./sugarpush-vision.md). Einträge mit **`⛔ Explicit Non-Goal`** bleiben als Denk-Historie erhalten, werden aber **bewusst nicht umgesetzt**, um `sugarpush.dance` schlank und fokussiert zu halten.
 
+> **Nicht-funktionale Anforderung & strategisches Ziel – Performance „immer Bombe“ (insb. Mobil, 26.12.2026):** Top-Performance (schnelles Laden, flüssige Filterwechsel/Scrollen, sofortiges Wiederaufwachen nach App-/Tab-Wechsel) ist ein verbindliches Qualitätsziel für `wcs-hannover.de` und `sugarpush.dance` – besonders auf mobilen Endgeräten. Kein Over-Engineering, aber konsequent gegen Trägheit: keine unbegrenzten DOM-Dumps (Paging/Load More), keine $O(N^2)$-Hot-Paths und schlanke Initial-Payloads, damit Nutzer:innen nie abgeschreckt werden, sondern dauerhaft das Gefühl einer blitzschnellen App haben.
+
 ## Content & Datenqualität
 
 * **Dopplung zwischen `highlight` („Besonderheit“) und `beschreibung` prüfen:**
@@ -684,5 +686,17 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
     * **Regelfall:** Die meisten Nutzer:innen kommen über einen konkreten Standort (*„Ich bin in Stadt X – was ist im Umkreis los?“*).
     * **Ausnahmefall / Analyse:** Überregionale Abfragen wie `Regional: All` + `Kurse` (z. B. Kursabdeckung, Lücken & Ballungszentren in ganz Deutschland) sind vor allem Analyse- oder Neugier-Szenarien.
     * **Konsequenz für UX/Performance:** Weil ein versehentlicher Klick auf `All` bei aktiven Kursen trotzdem passieren kann, bleibt das Result Paging (siehe Backlog-Eintrag oben) sinnvoll, damit die Oberfläche jederzeit flüssig bleibt.
+
+* **Timeline-Performance (`YearTimeline.tsx` & `timeline.ts`) *(aufgenommen am 26.12.2026, offen)*:**
+  * **Ausgangslage / Messwerte (Live-Daten `events.json` + `courses.json`, `Regional: All`):**
+    * Ohne Kurse, `Wöchentliche` **aus**: **784** Zeilen (20 Monate, max. Cluster 50, ~294 ms JS-Zeit Server-CPU).
+    * Alle inkl. Kurse, `Wöchentliche` **aus**: **808** Zeilen (20 Monate, max. Cluster 52, ~217 ms).
+    * Nur Kurse, `Wöchentliche` **an**: **2.131** Zeilen (15 Monate, max. Cluster 580, ~738 ms).
+    * Alle inkl. Kurse, `Wöchentliche` **an**: **3.765** Zeilen (21 Monate, max. Cluster **1.150**, **~1.746 ms** JS-Zeit auf Server-CPU – auf Mobilgeräten deutlich länger).
+    * **Symptome:** Starkes Stocken beim Laden und **Tab-Eviction / sehr langsames Wiederaufwachen** nach App-/Tab-Wechsel auf Mobilgeräten wegen des riesigen DOMs.
+  * **Empfohlene 2-teilige Lösung:**
+    1. **Option 1 (CPU-Basis):** `prepareTimelineEvents` nur noch **1×** statt doppelt ausführen (`getTimelineYearsFromEvents` + `prepared`); Zeitfenster, Venue-Keys, Länder, Städte und Flags in `detectTimelineOccurrenceConflicts` einmalig vorab ($O(N)$) berechnen statt im $O(k^2)$-Loop; `buildTimelineMonthBlocks` pro Monat memoisieren.
+    2. **Option 2 (DOM-Schutz, konsistent zur Liste):** `ListLoadMore` (50 Zeilen pro Schritt) auch in `YearTimeline.tsx` einbinden, während die Monats-Pills (`#timeline-month-control`) oben weiterhin **alle Monate & Zähler** anzeigen.
+
 
 

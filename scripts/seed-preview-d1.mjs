@@ -10,7 +10,7 @@
  *   sie mit `CLOUDFLARE_D1_DATABASE_ID` (Produktion) übereinstimmt.
  *
  * Aufruf:
- *   node scripts/seed-preview-d1.mjs [--dry-run] [--schema-only] [--reset-events]
+ *   node scripts/seed-preview-d1.mjs [--dry-run] [--schema-only] [--reset-events] [--include-live-board]
  *
  * Env:
  *   CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN (D1 Edit), CLOUDFLARE_D1_PREVIEW_DATABASE_ID
@@ -28,6 +28,7 @@ const EVENTS_FILE = path.join(ROOT, 'public', 'data', 'events.json');
 const dryRun = process.argv.includes('--dry-run');
 const schemaOnly = process.argv.includes('--schema-only');
 const resetEvents = process.argv.includes('--reset-events');
+const includeLiveBoard = process.argv.includes('--include-live-board');
 
 const accountId = String(process.env.CLOUDFLARE_ACCOUNT_ID || '').trim();
 const apiToken = String(process.env.CLOUDFLARE_API_TOKEN || '').trim();
@@ -247,6 +248,94 @@ async function seedPublicEvents() {
   console.log(`✓ ${validEvents.length} öffentliche Events in Preview-D1 geseedet.`);
 }
 
+async function seedLiveBoardPosts() {
+  const apiUrl = 'https://sugarpush.dance/api/board?all=1';
+  console.log(`→ Lade öffentliche Live-Pinnwand-Einträge von ${apiUrl} ...`);
+  const res = await fetch(apiUrl);
+  if (!res.ok) {
+    throw new Error(`Live-Board-API Fehler (${res.status}): ${res.statusText}`);
+  }
+  const payload = await res.json();
+  const posts = Array.isArray(payload?.posts) ? payload.posts : [];
+  console.log(`→ Gefundene aktive Live-Pinnwand-Einträge: ${posts.length}${dryRun ? ' (Dry-Run)' : ''}`);
+  if (dryRun || posts.length === 0) return;
+
+  const cols = [
+    'id',
+    'event_id',
+    'board_type',
+    'direction',
+    'ticket_kind',
+    'role',
+    'level',
+    'pairup_purposes',
+    'price',
+    'note',
+    'display_name',
+    'summary_variant',
+    'email',
+    'email_normalized',
+    'locale',
+    'status',
+    'confirm_token_hash',
+    'manage_token_hash',
+    'event_end_date',
+    'created_at',
+    'updated_at',
+    'confirmed_at',
+  ];
+  const placeholders = cols.map(() => '?').join(', ');
+  const sql = `INSERT OR REPLACE INTO board_posts (${cols.join(', ')}) VALUES (${placeholders});`;
+
+  const nowIso = new Date().toISOString();
+  for (const p of posts) {
+    const id = text(p.id);
+    const eventId = text(p.eventId);
+    const boardType = p.boardType === 'ticket' ? 'ticket' : 'pairup';
+    const direction = p.direction === 'seek' ? 'seek' : 'offer';
+    if (!id || !eventId) continue;
+
+    const purposes = Array.isArray(p.pairupPurposes)
+      ? p.pairupPurposes.filter(Boolean).join(',')
+      : '';
+    const summaryVariant =
+      typeof p.summaryVariant === 'number' && Number.isFinite(p.summaryVariant)
+        ? Math.trunc(p.summaryVariant)
+        : null;
+    const createdAt = text(p.createdAt) || nowIso;
+
+    await query(sql, [
+      id,
+      eventId,
+      boardType,
+      direction,
+      text(p.ticketKind),
+      text(p.role),
+      text(p.level),
+      purposes,
+      text(p.price),
+      '',
+      text(p.displayName) || 'Preview Test',
+      summaryVariant,
+      'preview-test@invalid.local',
+      'preview-test@invalid.local',
+      'en',
+      'active',
+      null,
+      null,
+      text(p.eventEndDate),
+      createdAt,
+      nowIso,
+      createdAt,
+    ]);
+  }
+  await query(
+    `INSERT OR REPLACE INTO sync_meta (key, value, updated_at) VALUES ('last_preview_board_seed', ?, ?);`,
+    [nowIso, nowIso],
+  );
+  console.log(`✓ ${posts.length} öffentliche Pinnwand-Einträge (ohne E-Mails/Tokens) in Preview-D1 geseedet.`);
+}
+
 async function main() {
   if (!accountId || !apiToken || !previewDbId) {
     throw new Error(
@@ -262,6 +351,9 @@ async function main() {
   await applySchemaAndMigrations();
   if (!schemaOnly) {
     await seedPublicEvents();
+  }
+  if (includeLiveBoard) {
+    await seedLiveBoardPosts();
   }
   console.log('✓ Preview-D1 Seed abgeschlossen.');
 }

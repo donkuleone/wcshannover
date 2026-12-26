@@ -13,6 +13,11 @@ on:
         required: false
         type: boolean
         default: false
+      include_live_board:
+        description: 'Aktive öffentliche Pinnwand-Einträge (ohne E-Mails/Tokens) von Live nach Preview spiegeln'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -41,6 +46,9 @@ jobs:
           fi
           if [ "${{ inputs.schema_only }}" = "true" ]; then
             ARGS="$ARGS --schema-only"
+          fi
+          if [ "${{ inputs.include_live_board }}" = "true" ]; then
+            ARGS="$ARGS --include-live-board"
           fi
           node scripts/seed-preview-d1.mjs $ARGS
         env:

@@ -715,3 +715,14 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
 * **Eventkarte: Farben der Map-Bubbles/Pins an die Farben der Filter-Pills oben angleichen *(aufgenommen am 26.12.2026)*:**
   * **Ziel:** Die Farben der Standort-Bubbles/Pins (und Schnell-Zoom-Pills `★ WSDC` / `★ Pro`) auf der Eventkarte (`src/components/EventMap.tsx`) sollen 1:1 mit den Farben der Filter-Pills oben (`src/components/PlannerFilterBar.tsx`) übereinstimmen – konsistent für beide Brands (`wcs-hannover.de` und `sugarpush.dance`).
   * **Kontext / Abweichungen aktuell:** `CATEGORY_COLORS` in `src/lib/config.ts` nutzt u. a. festes `#E83E8C` für `party` (weicht auf `sugarpush.dance` vom Teal-Primärton `bg-wcsPink-500` der Filter-Pill ab) sowie `proWorkshop: '#d97706'` (Sugar Push) vs. `bg-teal-600` / `bg-teal-500/15` in den Pro-Filter-/Karten-Pills. Bei Umsetzung zentrale Farb-Zuordnung für Filter-Pills, Karten-Bubbles, Popups und Schnell-Zoom-Buttons abgleichen.
+
+* **Filter-Logik & Verständnis: Wechselwirkung von Kategorie-Filter (`Keine Kurse`, `Partys`, `Workshops` …) mit `WSDC` & `Pro` prüfen *(aufgenommen am 26.12.2026)*:**
+  * **Beobachtung / offene Frage:** Es ist für Nutzer:innen aktuell schwer durchschaubar, wie die obere Kategorie-Zeile (`Alle Kategorien`, `Keine Kurse`, `Partys`, `Kurse`, `Workshops`, `Sonstiges`) auf die Quellen-Zeile darunter (`Regional`, `★ Pro-Events`, `★ WSDC`) wirkt – konsistent über **Liste, Timeline, Kalender und Karte** (`filterPlannerEvents()` in `src/lib/plannerFilter.ts`).
+  * **Aktuelles Verhalten (Ist-Stand, `events.json`):**
+    * **WSDC-Events (`168/168`):** Alle haben `kategorie: 'festival'` (`inklParty`: `163×` leer, `3×` `'offen'`, `2×` `'teilnehmer'`).
+    * **Pro-Events (`61`):** Haben `kategorie: 'workshop'` (`29×`) oder `'festival'` (`32×`) (`inklParty`: `25×` leer, `20×` `'teilnehmer'`, `16×` `'offen'`).
+    * **`eventMatchesSinglePlannerCategory()` (`src/lib/plannerFilter.ts`):** `workshop` umfasst `workshop` **und** `festival` → damit fallen **alle** WSDC- und Pro-Events unter `Workshops`. `party` umfasst `party` **und** `inklParty === 'offen'` → bei Auswahl **„Partys“** verschwinden daher fast alle WSDC- (`165/168`) und viele Pro-Events (`45/61`) aus Liste, Timeline, Kalender und Karte.
+  * **Zu klären / Design-Optionen:**
+    * Sollen **Kategorien** (a) weiterhin global über alle Quellen gelten (dann klarer im UI erklären/umbenennen, z. B. `Workshops & Festivals`), oder (b) nur für reguläre/regionale Events gelten, solange `Pro` / `WSDC` explizit eingeschaltet sind?
+    * Einheitlich für **beide Brands** (`wcs-hannover.de` & `sugarpush.dance`) sowie alle 4 Ansichten (**Liste, Timeline, Kalender, Karte**) klären und in den Filter-Labels bzw. Tooltips transparent machen.
+

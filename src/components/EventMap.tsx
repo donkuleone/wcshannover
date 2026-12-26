@@ -209,10 +209,12 @@ export function EventMap({
     return [...map.values()];
   }, [filteredEvents, radiusCenter]);
 
-  // Leaflet-Karte einmal initialisieren (ausschließlich OpenStreetMap Kacheln)
+  const markersDirtyRef = useRef(true);
+
+  // Leaflet-Karte einmalig erst bei erster Sichtbarkeit initialisieren (ausschließlich OpenStreetMap Kacheln)
   useEffect(() => {
     const container = mapElRef.current;
-    if (!container || mapInstanceRef.current) return;
+    if (!isVisible || !container || mapInstanceRef.current) return;
 
     const isSugarPush = ACTIVE_BRAND.id === 'sugarpush';
     const map = L.map(container, {
@@ -278,8 +280,14 @@ export function EventMap({
 
     mapInstanceRef.current = map;
     markersLayerRef.current = markersLayer;
+    markersDirtyRef.current = true;
+  }, [isVisible]);
 
+  // Leaflet-Instanz erst beim Unmount der Komponente aufräumen (Tab-Wechsel behält die Instanz)
+  useEffect(() => {
     return () => {
+      const map = mapInstanceRef.current;
+      if (!map) return;
       try {
         map.stop();
       } catch {
@@ -364,11 +372,15 @@ export function EventMap({
     };
   }, [expanded]);
 
-  // Marker + Umkreis-Kreis synchronisieren & Zoom anpassen
+  // Marker + Umkreis-Kreis synchronisieren & Zoom anpassen (pausiert, solange Karte versteckt ist)
   useEffect(() => {
     const map = mapInstanceRef.current;
     const layer = markersLayerRef.current;
-    if (!map || !layer) return;
+    if (!isVisible || !map || !layer) {
+      markersDirtyRef.current = true;
+      return;
+    }
+    markersDirtyRef.current = false;
 
     layer.clearLayers();
     markerByEventIdRef.current.clear();
@@ -401,7 +413,7 @@ export function EventMap({
         zIndexOffset: primary.wsdc || primaryIsPro ? 450 : 600,
       });
 
-      marker.bindPopup(buildPopupHtml(group), { maxWidth: 290 });
+      marker.bindPopup(() => buildPopupHtml(group, getCurrentLocale()), { maxWidth: 290 });
       marker.addTo(layer);
 
       for (const ev of group.events) {
@@ -439,6 +451,7 @@ export function EventMap({
     map.invalidateSize({ animate: false });
     fitToCurrentView(map);
   }, [
+    isVisible,
     pinGroups,
     filterState.city,
     filterState.maxRadius,

@@ -136,13 +136,24 @@ export function App() {
     window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
   }, []);
 
+  const [isDesktopLg, setIsDesktopLg] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : true,
+  );
+
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const mq = window.matchMedia('(min-width: 1024px) and (max-height: 860px)');
     const onChange = (e: MediaQueryListEvent) => setCompactSidebar(e.matches);
     setCompactSidebar(mq.matches);
     mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
+    const mqLg = window.matchMedia('(min-width: 1024px)');
+    const onLgChange = (e: MediaQueryListEvent) => setIsDesktopLg(e.matches);
+    setIsDesktopLg(mqLg.matches);
+    mqLg.addEventListener('change', onLgChange);
+    return () => {
+      mq.removeEventListener('change', onChange);
+      mqLg.removeEventListener('change', onLgChange);
+    };
   }, []);
 
   useEffect(() => {
@@ -901,7 +912,11 @@ export function App() {
                     filterState={legacyMapFilterState}
                     radiusCenter={homeCoords}
                     loading={loading}
-                    isVisible={compactSidebar ? sidebarTab === 'map' : mobileView === 'map'}
+                    isVisible={
+                      isDesktopLg
+                        ? !compactSidebar || sidebarTab === 'map'
+                        : mobileView === 'map'
+                    }
                     hoveredEventId={hoveredEventId}
                     focusRequest={mapFocusRequest}
                     onOpenCalendarMenu={handleOpenCalendarMenu}

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { ACTIVE_BRAND } from '../brands/index.ts';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { LOCATION_PIN_INNER_PATH, LOCATION_PIN_OUTER_PATH } from '../lib/brandIcons.ts';
@@ -117,6 +117,25 @@ export function PlannerFilterBar({
 }: PlannerFilterBarProps) {
   const locale: Locale = getCurrentLocale();
   const [locating, setLocating] = useState(false);
+  const [searchDraft, setSearchDraft] = useState(state.search);
+  const searchTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (searchTimerRef.current !== null) {
+      window.clearTimeout(searchTimerRef.current);
+      searchTimerRef.current = null;
+    }
+    setSearchDraft(state.search);
+  }, [state.search]);
+
+  useEffect(() => {
+    return () => {
+      if (searchTimerRef.current !== null) {
+        window.clearTimeout(searchTimerRef.current);
+        searchTimerRef.current = null;
+      }
+    };
+  }, []);
 
   const categoryCounts = useMemo(
     () => getPlannerCategoryCounts(events, state),
@@ -613,9 +632,24 @@ export function PlannerFilterBar({
           <input
             id="planner-search-input"
             type="search"
-            value={state.search}
+            value={searchDraft}
             placeholder={t('filter.searchPlaceholder', locale)}
-            onInput={(e) => onUpdateState({ search: (e.currentTarget as HTMLInputElement).value })}
+            onInput={(e) => {
+              const nextVal = (e.currentTarget as HTMLInputElement).value;
+              setSearchDraft(nextVal);
+              if (searchTimerRef.current !== null) {
+                window.clearTimeout(searchTimerRef.current);
+                searchTimerRef.current = null;
+              }
+              if (nextVal === '') {
+                onUpdateState({ search: '' });
+              } else {
+                searchTimerRef.current = window.setTimeout(() => {
+                  searchTimerRef.current = null;
+                  onUpdateState({ search: nextVal });
+                }, 150);
+              }
+            }}
             class="w-full min-w-0 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 px-3 py-2 text-xs text-wcsNavy-900 dark:text-slate-100 placeholder:text-wcsNavy-500 dark:placeholder:text-slate-400 focus:outline-none focus:border-wcsPink-500"
           />
           {hasActiveDeviation && (

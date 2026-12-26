@@ -182,26 +182,59 @@ export function togglePlannerCategory(
   return ALL_PLANNER_CATEGORIES.filter((c) => next.includes(c));
 }
 
+interface PlannerEventMeta {
+  countryKey?: string;
+  cityKey?: string;
+  coords?: readonly [number, number] | null;
+  searchHaystack?: string;
+  lastDistCacheKey?: string;
+  lastDistKm?: number | null;
+}
+
+const plannerEventMetaCache = new WeakMap<object, PlannerEventMeta>();
+
+function getOrCreateEventMeta(ev: object): PlannerEventMeta {
+  let meta = plannerEventMetaCache.get(ev);
+  if (!meta) {
+    meta = {};
+    plannerEventMetaCache.set(ev, meta);
+  }
+  return meta;
+}
+
 function getEventCountryKey(
   ev: Pick<WcsEvent, 'countryCode' | 'region' | 'regionLabel' | 'ort'>,
 ): string {
+  const meta = getOrCreateEventMeta(ev);
+  if (meta.countryKey !== undefined) return meta.countryKey;
   const cc = resolveEventCountryCode(ev).toUpperCase();
-  if (cc === 'UK') return 'GB';
-  return /^[A-Z]{2}$/.test(cc) && cc !== 'EU' ? cc : '';
+  const result = cc === 'UK' ? 'GB' : /^[A-Z]{2}$/.test(cc) && cc !== 'EU' ? cc : '';
+  meta.countryKey = result;
+  return result;
 }
 
 function getEventCityKey(ev: Pick<WcsEvent, 'region' | 'ort'>): string {
-  return normalizeKey(ev.region || ev.ort || '');
+  const meta = getOrCreateEventMeta(ev);
+  if (meta.cityKey !== undefined) return meta.cityKey;
+  const result = normalizeKey(ev.region || ev.ort || '');
+  meta.cityKey = result;
+  return result;
 }
 
 function getEventCoords(
   ev: Partial<Pick<WcsEvent, 'lat' | 'lng' | 'region' | 'ort'>>,
 ): readonly [number, number] | null {
+  const meta = getOrCreateEventMeta(ev);
+  if (meta.coords !== undefined) return meta.coords;
+  let result: readonly [number, number] | null;
   if (typeof ev.lat === 'number' && typeof ev.lng === 'number' && Number.isFinite(ev.lat) && Number.isFinite(ev.lng)) {
-    return [ev.lat, ev.lng];
+    result = [ev.lat, ev.lng];
+  } else {
+    const key = normalizeKey(ev.region || ev.ort || '');
+    result = CITY_COORDS[key] ?? null;
   }
-  const key = normalizeKey(ev.region || ev.ort || '');
-  return CITY_COORDS[key] ?? null;
+  meta.coords = result;
+  return result;
 }
 
 /**
@@ -269,18 +302,33 @@ export function getEventDistanceFromHomeKm(
   ev: Pick<WcsEvent, 'distanceKm'> & Partial<Pick<WcsEvent, 'lat' | 'lng' | 'region' | 'ort'>>,
   homeCity: string,
   homeCoords: readonly [number, number],
+  normalizedHomeOverride?: string,
 ): number | null {
-  const normalizedHome = normalizeKey(homeCity || 'hannover');
-  const eventCityKey = normalizeKey(ev.region || ev.ort || '');
-  if (eventCityKey && eventCityKey === normalizedHome) return 0;
-
-  if (normalizedHome === 'hannover' && ev.distanceKm !== null && ev.distanceKm !== undefined) {
-    return ev.distanceKm;
+  const normalizedHome = normalizedHomeOverride ?? normalizeKey(homeCity || 'hannover');
+  const cacheKey = `${normalizedHome}:${homeCoords[0]},${homeCoords[1]}`;
+  const meta = getOrCreateEventMeta(ev);
+  if (meta.lastDistCacheKey === cacheKey) {
+    return meta.lastDistKm ?? null;
   }
 
-  const evCoords = getEventCoords(ev);
-  if (!evCoords) return normalizedHome === 'hannover' ? ev.distanceKm : null;
-  return Math.round(calculateHaversineKm(homeCoords, evCoords));
+  const eventCityKey = getEventCityKey(ev as Pick<WcsEvent, 'region' | 'ort'>);
+  let result: number | null;
+  if (eventCityKey && eventCityKey === normalizedHome) {
+    result = 0;
+  } else if (normalizedHome === 'hannover' && ev.distanceKm !== null && ev.distanceKm !== undefined) {
+    result = ev.distanceKm;
+  } else {
+    const evCoords = getEventCoords(ev);
+    result = !evCoords
+      ? normalizedHome === 'hannover'
+        ? ev.distanceKm
+        : null
+      : Math.round(calculateHaversineKm(homeCoords, evCoords));
+  }
+
+  meta.lastDistCacheKey = cacheKey;
+  meta.lastDistKm = result;
+  return result;
 }
 
 /**
@@ -306,13 +354,14 @@ function eventMatchesRegionalScope(
   scope: PlannerRegionalScope,
   homeCity: string,
   homeCoords: readonly [number, number],
+  normalizedHomeOverride?: string,
 ): boolean {
   if (scope === 'off') return false;
   if (ev.wsdc) return false;
   if (scope === 'all') return true;
 
-  const normalizedHome = normalizeKey(homeCity || 'hannover');
-  const distKm = getEventDistanceFromHomeKm(ev, homeCity, homeCoords);
+  const normalizedHome = normalizedHomeOverride ?? normalizeKey(homeCity || 'hannover');
+  const distKm = getEventDistanceFromHomeKm(ev, homeCity, homeCoords, normalizedHome);
 
   if (scope === 'region') {
     if (distKm === null) {
@@ -322,7 +371,7 @@ function eventMatchesRegionalScope(
   }
 
   if (scope === 'local') {
-    if (distKm === 0 || normalizeKey(ev.region || ev.ort || '') === normalizedHome) {
+    if (distKm === 0 || getEventCityKey(ev as Pick<WcsEvent, 'region' | 'ort'>) === normalizedHome) {
       return true;
     }
     return distKm !== null && distKm <= LOCAL_RADIUS_KM;
@@ -337,13 +386,15 @@ export function eventMatchesPlannerSources(
     Partial<Pick<WcsEvent, 'lat' | 'lng' | 'region' | 'regionLabel' | 'ort'>>,
   state: Pick<PlannerFilterState, 'homeCity' | 'regionalScope' | 'proScope' | 'wsdcScope'>,
   homeCoords?: readonly [number, number],
+  normalizedHomeOverride?: string,
 ): boolean {
   const resolvedCoords = homeCoords ?? resolveHomeCityCoords(state.homeCity);
+  const normalizedHome = normalizedHomeOverride ?? normalizeKey(state.homeCity || 'hannover');
 
   if (ev.wsdc) {
     if (state.wsdcScope === 'off') return false;
     if (state.wsdcScope === 'region') {
-      const distKm = getEventDistanceFromHomeKm(ev, state.homeCity, resolvedCoords);
+      const distKm = getEventDistanceFromHomeKm(ev, state.homeCity, resolvedCoords, normalizedHome);
       return distKm !== null && distKm <= REGIONAL_RADIUS_KM;
     }
     return eventMatchesWsdcRegion(ev, state.wsdcScope);
@@ -351,12 +402,12 @@ export function eventMatchesPlannerSources(
   if (isProEvent(ev)) {
     if (state.proScope === 'off') return false;
     if (state.proScope === 'region') {
-      const distKm = getEventDistanceFromHomeKm(ev, state.homeCity, resolvedCoords);
+      const distKm = getEventDistanceFromHomeKm(ev, state.homeCity, resolvedCoords, normalizedHome);
       return distKm !== null && distKm <= REGIONAL_RADIUS_KM;
     }
     return true;
   }
-  return eventMatchesRegionalScope(ev, state.regionalScope, state.homeCity, resolvedCoords);
+  return eventMatchesRegionalScope(ev, state.regionalScope, state.homeCity, resolvedCoords, normalizedHome);
 }
 
 export function eventMatchesSinglePlannerCategory(
@@ -380,25 +431,27 @@ export function eventMatchesPlannerCategories(
   return categories.some((cat) => eventMatchesSinglePlannerCategory(ev, cat));
 }
 
-function eventMatchesPlannerSearch(ev: WcsEvent, query: string): boolean {
-  const q = query.trim().toLowerCase();
-  if (!q) return true;
-  const haystack = [
-    ev.titel,
-    ev.ort,
-    ev.veranstalter,
-    ev.regionLabel,
-    ev.beschreibung,
-    ev.mitgliedschaft ?? '',
-    ev.trainer ?? '',
-    ev.ticketStatus ?? '',
-    ev.anmeldungModus ?? '',
-    ev.locationDetails ?? '',
-    ev.highlight ?? '',
-  ]
-    .join(' ')
-    .toLowerCase();
-  return haystack.includes(q);
+function eventMatchesPlannerSearch(ev: WcsEvent, normalizedQuery: string): boolean {
+  if (!normalizedQuery) return true;
+  const meta = getOrCreateEventMeta(ev);
+  if (meta.searchHaystack === undefined) {
+    meta.searchHaystack = [
+      ev.titel,
+      ev.ort,
+      ev.veranstalter,
+      ev.regionLabel,
+      ev.beschreibung,
+      ev.mitgliedschaft ?? '',
+      ev.trainer ?? '',
+      ev.ticketStatus ?? '',
+      ev.anmeldungModus ?? '',
+      ev.locationDetails ?? '',
+      ev.highlight ?? '',
+    ]
+      .join(' ')
+      .toLowerCase();
+  }
+  return meta.searchHaystack.includes(normalizedQuery);
 }
 
 function eventMatchesGlobalRadius(
@@ -406,9 +459,10 @@ function eventMatchesGlobalRadius(
   maxRadius: number | null,
   homeCity: string,
   homeCoords: readonly [number, number],
+  normalizedHomeOverride?: string,
 ): boolean {
   if (maxRadius === null) return true;
-  const distKm = getEventDistanceFromHomeKm(ev, homeCity, homeCoords);
+  const distKm = getEventDistanceFromHomeKm(ev, homeCity, homeCoords, normalizedHomeOverride);
   if (distKm === null) return false;
   return distKm <= maxRadius;
 }
@@ -424,14 +478,16 @@ export function filterPlannerEvents(
 ): WcsEvent[] {
   const ignoreDate = options?.ignoreDate ?? false;
   const homeCoords = resolveHomeCityCoords(state.homeCity, events);
+  const normalizedHome = normalizeKey(state.homeCity || 'hannover');
+  const normalizedQuery = state.search.trim().toLowerCase();
   return events.filter((ev) => {
-    if (!eventMatchesPlannerSources(ev, state, homeCoords)) return false;
+    if (!eventMatchesPlannerSources(ev, state, homeCoords, normalizedHome)) return false;
     if (!eventMatchesPlannerCategories(ev, state.categories)) return false;
     if (state.country !== 'all' && getEventCountryKey(ev) !== state.country) return false;
     if (state.city !== 'all' && getEventCityKey(ev) !== state.city) return false;
-    if (!eventMatchesGlobalRadius(ev, state.maxRadius, state.homeCity, homeCoords)) return false;
+    if (!eventMatchesGlobalRadius(ev, state.maxRadius, state.homeCity, homeCoords, normalizedHome)) return false;
     if (state.club !== 'all' && ev.veranstalter !== state.club) return false;
-    if (!eventMatchesPlannerSearch(ev, state.search)) return false;
+    if (normalizedQuery && !eventMatchesPlannerSearch(ev, normalizedQuery)) return false;
     if (!ignoreDate && state.selectedDate && !eventOccursOnDate(ev, state.selectedDate)) {
       return false;
     }
@@ -449,13 +505,15 @@ export function getPlannerCountryOptions(
   locale: Locale = 'de',
 ): PlannerCityOption[] {
   const homeCoords = resolveHomeCityCoords(state.homeCity, events);
+  const normalizedHome = normalizeKey(state.homeCity || 'hannover');
+  const normalizedQuery = state.search.trim().toLowerCase();
   const map = new Map<string, PlannerCityOption>();
   for (const ev of events) {
-    if (!eventMatchesPlannerSources(ev, state, homeCoords)) continue;
+    if (!eventMatchesPlannerSources(ev, state, homeCoords, normalizedHome)) continue;
     if (!eventMatchesPlannerCategories(ev, state.categories)) continue;
-    if (!eventMatchesGlobalRadius(ev, state.maxRadius, state.homeCity, homeCoords)) continue;
+    if (!eventMatchesGlobalRadius(ev, state.maxRadius, state.homeCity, homeCoords, normalizedHome)) continue;
     if (state.club !== 'all' && ev.veranstalter !== state.club) continue;
-    if (!eventMatchesPlannerSearch(ev, state.search)) continue;
+    if (normalizedQuery && !eventMatchesPlannerSearch(ev, normalizedQuery)) continue;
 
     const cc = getEventCountryKey(ev);
     if (!cc) continue;
@@ -482,14 +540,15 @@ export function getPlannerCityOptions(
 ): PlannerCityOption[] {
   const homeCoords = resolveHomeCityCoords(state.homeCity, events);
   const homeKey = normalizeKey(state.homeCity || 'hannover');
+  const normalizedQuery = state.search.trim().toLowerCase();
   const map = new Map<string, PlannerCityOption>();
   for (const ev of events) {
-    if (!eventMatchesPlannerSources(ev, state, homeCoords)) continue;
+    if (!eventMatchesPlannerSources(ev, state, homeCoords, homeKey)) continue;
     if (!eventMatchesPlannerCategories(ev, state.categories)) continue;
     if (state.country !== 'all' && getEventCountryKey(ev) !== state.country) continue;
-    if (!eventMatchesGlobalRadius(ev, state.maxRadius, state.homeCity, homeCoords)) continue;
+    if (!eventMatchesGlobalRadius(ev, state.maxRadius, state.homeCity, homeCoords, homeKey)) continue;
     if (state.club !== 'all' && ev.veranstalter !== state.club) continue;
-    if (!eventMatchesPlannerSearch(ev, state.search)) continue;
+    if (normalizedQuery && !eventMatchesPlannerSearch(ev, normalizedQuery)) continue;
 
     const key = getEventCityKey(ev);
     if (!key) continue;
@@ -520,15 +579,17 @@ export function getPlannerClubOptions(
   state: PlannerFilterState,
 ): string[] {
   const homeCoords = resolveHomeCityCoords(state.homeCity, events);
+  const normalizedHome = normalizeKey(state.homeCity || 'hannover');
+  const normalizedQuery = state.search.trim().toLowerCase();
   const set = new Set<string>();
   for (const ev of events) {
     if (!ev.veranstalter) continue;
-    if (!eventMatchesPlannerSources(ev, state, homeCoords)) continue;
+    if (!eventMatchesPlannerSources(ev, state, homeCoords, normalizedHome)) continue;
     if (!eventMatchesPlannerCategories(ev, state.categories)) continue;
     if (state.country !== 'all' && getEventCountryKey(ev) !== state.country) continue;
     if (state.city !== 'all' && getEventCityKey(ev) !== state.city) continue;
-    if (!eventMatchesGlobalRadius(ev, state.maxRadius, state.homeCity, homeCoords)) continue;
-    if (!eventMatchesPlannerSearch(ev, state.search)) continue;
+    if (!eventMatchesGlobalRadius(ev, state.maxRadius, state.homeCity, homeCoords, normalizedHome)) continue;
+    if (normalizedQuery && !eventMatchesPlannerSearch(ev, normalizedQuery)) continue;
     set.add(ev.veranstalter);
   }
   return Array.from(set).sort((a, b) => a.localeCompare(b, 'de'));
@@ -542,24 +603,37 @@ export function getPlannerCategoryCounts(
   state: PlannerFilterState,
 ): PlannerCategoryCounts {
   const homeCoords = resolveHomeCityCoords(state.homeCity, events);
-  const base = events.filter((ev) => {
-    if (!eventMatchesPlannerSources(ev, state, homeCoords)) return false;
-    if (state.country !== 'all' && getEventCountryKey(ev) !== state.country) return false;
-    if (state.city !== 'all' && getEventCityKey(ev) !== state.city) return false;
-    if (!eventMatchesGlobalRadius(ev, state.maxRadius, state.homeCity, homeCoords)) return false;
-    if (state.club !== 'all' && ev.veranstalter !== state.club) return false;
-    if (!eventMatchesPlannerSearch(ev, state.search)) return false;
-    return true;
-  });
+  const normalizedHome = normalizeKey(state.homeCity || 'hannover');
+  const normalizedQuery = state.search.trim().toLowerCase();
+  let all = 0;
+  let noKurs = 0;
+  let party = 0;
+  let kurs = 0;
+  let workshop = 0;
+  let sonstiges = 0;
 
-  return {
-    all: base.length,
-    noKurs: base.filter((ev) => eventMatchesPlannerCategories(ev, NO_KURS_CATEGORIES)).length,
-    party: base.filter((ev) => eventMatchesSinglePlannerCategory(ev, 'party')).length,
-    kurs: base.filter((ev) => eventMatchesSinglePlannerCategory(ev, 'kurs')).length,
-    workshop: base.filter((ev) => eventMatchesSinglePlannerCategory(ev, 'workshop')).length,
-    sonstiges: base.filter((ev) => eventMatchesSinglePlannerCategory(ev, 'sonstiges')).length,
-  };
+  for (const ev of events) {
+    if (!eventMatchesPlannerSources(ev, state, homeCoords, normalizedHome)) continue;
+    if (state.country !== 'all' && getEventCountryKey(ev) !== state.country) continue;
+    if (state.city !== 'all' && getEventCityKey(ev) !== state.city) continue;
+    if (!eventMatchesGlobalRadius(ev, state.maxRadius, state.homeCity, homeCoords, normalizedHome)) continue;
+    if (state.club !== 'all' && ev.veranstalter !== state.club) continue;
+    if (normalizedQuery && !eventMatchesPlannerSearch(ev, normalizedQuery)) continue;
+
+    all += 1;
+    const isParty = ev.kategorie === 'party' || ev.inklParty === 'offen';
+    const isKurs = ev.kategorie === 'kurs';
+    const isWorkshop = ev.kategorie === 'workshop' || ev.kategorie === 'festival';
+    const isSonstiges = ev.kategorie === 'sonstiges';
+
+    if (isParty) party += 1;
+    if (isKurs) kurs += 1;
+    if (isWorkshop) workshop += 1;
+    if (isSonstiges) sonstiges += 1;
+    if (isParty || isWorkshop || isSonstiges) noKurs += 1;
+  }
+
+  return { all, noKurs, party, kurs, workshop, sonstiges };
 }
 
 /**

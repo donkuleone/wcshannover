@@ -233,12 +233,34 @@ export function getEventDatesInMonth(
 
   const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
   const monthPrefix = `${year}-${String(monthIndex + 1).padStart(2, '0')}`;
+  const monthStartIso = `${monthPrefix}-01`;
+  const monthEndIso = `${monthPrefix}-${String(daysInMonth).padStart(2, '0')}`;
+  const minIso = ev.datum || todayIso || '';
+  const maxIso = ev.endDatum || '';
+
+  if ((minIso && monthEndIso < minIso) || (maxIso && monthStartIso > maxIso)) {
+    return [];
+  }
+
+  const firstDow = new Date(year, monthIndex, 1).getDay();
+
+  if (rule.kind === 'monthly-nth') {
+    const day = 1 + ((rule.jsDay - firstDow + 7) % 7) + (rule.nth - 1) * 7;
+    if (day > daysInMonth) return [];
+    const iso = `${monthPrefix}-${String(day).padStart(2, '0')}`;
+    if (minIso && iso < minIso) return [];
+    if (maxIso && iso > maxIso) return [];
+    return [iso];
+  }
+
   const dates: string[] = [];
   for (let day = 1; day <= daysInMonth; day++) {
+    const jsDay = (firstDow + day - 1) % 7;
+    if (!rule.jsDays.includes(jsDay)) continue;
     const iso = `${monthPrefix}-${String(day).padStart(2, '0')}`;
-    if (eventOccursOnDate(ev, iso, todayIso)) {
-      dates.push(iso);
-    }
+    if (minIso && iso < minIso) continue;
+    if (maxIso && iso > maxIso) continue;
+    dates.push(iso);
   }
   return dates;
 }

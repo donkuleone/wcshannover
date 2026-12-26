@@ -521,4 +521,53 @@ describe('urlState serialization & parsing', () => {
     expect(singleDay[0].occurrenceTotal).toBe(3);
     expect(singleDay[0].isFirstForEvent).toBe(true);
   });
+
+  it('expands weekly, multi-weekday, and monthly-nth recurrences with min/max bounds accurately', () => {
+    const weekly = makeEvent({
+      id: 'w-mon',
+      datum: '2027-01-11',
+      endDatum: '2027-01-25',
+      wiederholung: 'Montags',
+    });
+    expect(getEventDatesInMonth(weekly, 2027, 0, '2027-01-01')).toEqual([
+      '2027-01-11',
+      '2027-01-18',
+      '2027-01-25',
+    ]);
+    // Outside range -> empty
+    expect(getEventDatesInMonth(weekly, 2027, 1, '2027-01-01')).toEqual([]);
+    expect(getEventDatesInMonth(weekly, 2026, 11, '2026-12-01')).toEqual([]);
+
+    const biWeeklyDays = makeEvent({
+      id: 'w-mo-we',
+      datum: '2027-01-01',
+      endDatum: '2027-01-13',
+      wiederholung: 'Montags & Mittwochs',
+    });
+    expect(getEventDatesInMonth(biWeeklyDays, 2027, 0, '2027-01-01')).toEqual([
+      '2027-01-04',
+      '2027-01-06',
+      '2027-01-11',
+      '2027-01-13',
+    ]);
+
+    const monthlyNth = makeEvent({
+      id: 'm-2nd-sat',
+      datum: '2027-01-01',
+      endDatum: '',
+      wiederholung: 'Jeden 2. Samstag',
+    });
+    expect(getEventDatesInMonth(monthlyNth, 2027, 0, '2027-01-01')).toEqual(['2027-01-09']);
+    expect(getEventDatesInMonth(monthlyNth, 2027, 1, '2027-01-01')).toEqual(['2027-02-13']);
+
+    // 5th Saturday in Feb 2027 does not exist -> []
+    const monthly5th = makeEvent({
+      id: 'm-5th-sat',
+      datum: '2027-01-01',
+      endDatum: '',
+      wiederholung: 'Jeden 5. Samstag',
+    });
+    expect(getEventDatesInMonth(monthly5th, 2027, 0, '2027-01-01')).toEqual(['2027-01-30']);
+    expect(getEventDatesInMonth(monthly5th, 2027, 1, '2027-01-01')).toEqual([]);
+  });
 });

@@ -735,4 +735,45 @@ describe('resolveRegionalScopeForRadius', () => {
     expect(resolveRegionalScopeForRadius('off', 250)).toBe('off');
     expect(resolveRegionalScopeForRadius('all', 50)).toBe('all');
   });
+
+  it('counts categories accurately in a single pass with hybrid inklParty and festival mapping', () => {
+    const events: WcsEvent[] = [
+      makeEvent({ id: 'p1', kategorie: 'party', titel: 'Friday Swing Social' }),
+      makeEvent({ id: 'k1', kategorie: 'kurs', titel: 'Beginner Class' }),
+      makeEvent({ id: 'w1', kategorie: 'workshop', inklParty: 'offen', titel: 'Weekend Swing Workshop' }),
+      makeEvent({ id: 'f1', kategorie: 'festival', titel: 'City Festival' }),
+      makeEvent({ id: 's1', kategorie: 'sonstiges', titel: 'Community Meetup' }),
+    ];
+    const allOpen: PlannerFilterState = {
+      ...DEFAULT_PLANNER_FILTER,
+      regionalScope: 'all',
+      categories: [],
+    };
+    expect(getPlannerCategoryCounts(events, allOpen)).toEqual({
+      all: 5,
+      noKurs: 4,
+      party: 2, // p1 + w1 (inklParty='offen')
+      kurs: 1,
+      workshop: 2, // w1 + f1 (festival counts under workshop)
+      sonstiges: 1,
+    });
+
+    // Cached search haystack still matches accurately across repeated queries
+    expect(getPlannerCategoryCounts(events, { ...allOpen, search: 'swing' })).toEqual({
+      all: 2,
+      noKurs: 2,
+      party: 2,
+      kurs: 0,
+      workshop: 1,
+      sonstiges: 0,
+    });
+    expect(getPlannerCategoryCounts(events, { ...allOpen, search: 'meetup' })).toEqual({
+      all: 1,
+      noKurs: 1,
+      party: 0,
+      kurs: 0,
+      workshop: 0,
+      sonstiges: 1,
+    });
+  });
 });

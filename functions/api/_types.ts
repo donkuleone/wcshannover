@@ -9,7 +9,7 @@ export interface D1PreparedStatement {
   bind(...values: unknown[]): D1PreparedStatement;
   all<T = Record<string, unknown>>(): Promise<{ results?: T[]; success: boolean }>;
   first<T = Record<string, unknown>>(): Promise<T | null>;
-  run(): Promise<{ success: boolean; meta?: { changes?: number } }>;
+  run(): Promise<{ success: boolean; meta?: { changes?: number; last_row_id?: number } }>;
 }
 
 export interface D1Database {
@@ -17,7 +17,7 @@ export interface D1Database {
   /** Atomare Ausführung mehrerer Statements (Cloudflare D1 `batch`). */
   batch?(
     statements: D1PreparedStatement[],
-  ): Promise<{ success: boolean; meta?: { changes?: number } }[]>;
+  ): Promise<{ success: boolean; meta?: { changes?: number; last_row_id?: number } }[]>;
 }
 
 export interface D1Env {

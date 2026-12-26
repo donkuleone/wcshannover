@@ -57,7 +57,7 @@ function cleanMulti(value: unknown, maxLen: number): string {
     .slice(0, maxLen);
 }
 
-export function generateSubmissionId(prefix: 'sub' | 'wa'): string {
+export function generateSubmissionId(prefix: 'sub' | 'wa' | 'CHG'): string {
   const ts = Date.now().toString(36);
   const rand = Math.random().toString(36).slice(2, 7);
   return `${prefix}-${ts}-${rand}`;

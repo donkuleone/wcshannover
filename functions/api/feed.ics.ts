@@ -7,7 +7,7 @@ import { buildMultiEventIcsContent } from '../../src/lib/calendarFeeds.ts';
 import { getCorsHeaders, mapD1RowToApiEvent } from '../../src/lib/d1.ts';
 import { describeDynamicFeed, parseDynamicFeedFilter } from '../../src/lib/dynamicFeed.ts';
 import type { Locale } from '../../src/lib/i18n.ts';
-import { filterPlannerEvents } from '../../src/lib/plannerFilter.ts';
+import { filterPlannerEvents, getPlannerHomeCityOptions } from '../../src/lib/plannerFilter.ts';
 import type { WcsEvent } from '../../src/lib/types.ts';
 import { missingDbResponse, type PagesFunctionContext } from './_types.ts';
 

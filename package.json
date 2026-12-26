@@ -8,7 +8,8 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "typecheck:functions": "tsc -p tsconfig.functions.json --noEmit",
+    "build": "tsc --noEmit && npm run typecheck:functions && vite build",
     "build:sugarpush": "VITE_BRAND=sugarpush VITE_OUT_DIR=dist-sugarpush tsc --noEmit && VITE_BRAND=sugarpush VITE_OUT_DIR=dist-sugarpush vite build",
     "preview": "vite preview",
     "sync:playlist": "node scripts/sync-playlist.mjs",

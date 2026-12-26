@@ -574,7 +574,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
           .bind(tokenHash)
           .run();
       } else {
-        nextStatus = action === 'done' ? 'done' : 'removed';
+        nextStatus = 'removed';
         res = await db
           .prepare(
             `UPDATE board_posts

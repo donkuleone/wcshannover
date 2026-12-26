@@ -1,8 +1,8 @@
 import type { WcsEvent } from './types.ts';
 
-export type WorldEventType = 'wsdc' | 'pro' | 'social' | 'workshop';
+export type WorldEventType = 'wsdc' | 'pro' | 'social' | 'workshop' | 'course';
 
-export const ALL_WORLD_EVENT_TYPES: readonly WorldEventType[] = ['wsdc', 'pro', 'social', 'workshop'];
+export const ALL_WORLD_EVENT_TYPES: readonly WorldEventType[] = ['wsdc', 'pro', 'social', 'workshop', 'course'];
 
 export interface WorldMapGeoItem {
   ev: WcsEvent & { lat: number; lng: number };
@@ -47,7 +47,7 @@ export function buildLocationClusters(
         sumLat: 0,
         sumLng: 0,
         events: [],
-        counts: { wsdc: 0, pro: 0, social: 0, workshop: 0 },
+        counts: { wsdc: 0, pro: 0, social: 0, workshop: 0, course: 0 },
       };
       buckets.set(key, bucket);
     }

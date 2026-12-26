@@ -6,7 +6,7 @@ import { SubmitEventModal } from '../components/SubmitEventModal.tsx';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { formatBoardCountChipText, type BoardEventCounts } from '../lib/board.ts';
 import { fetchBoardCountsOnce, getCachedBoardCounts } from '../lib/boardClient.ts';
-import { loadEventsPayloadWithFallback } from '../lib/d1Client.ts';
+import { loadCoursesWithTranslations, loadEventsPayloadWithFallback } from '../lib/d1Client.ts';
 import { formatEventDateDisplay, getEventLinks, getTodayIso } from '../lib/events.ts';
 import { isProEvent } from '../lib/filter.ts';
 import { getCurrentLocale, getLocalizedRoute, t, type Locale } from '../lib/i18n.ts';
@@ -37,6 +37,7 @@ const TYPE_COLORS: Record<WorldEventType, string> = {
   pro: '#F59E0B', // Amber
   social: '#64748B', // Slate
   workshop: '#7C3AED', // Violet
+  course: '#059669', // Emerald
 };
 
 const TYPE_CLUSTER_BG: Record<WorldEventType, string> = {
@@ -44,12 +45,14 @@ const TYPE_CLUSTER_BG: Record<WorldEventType, string> = {
   pro: 'rgba(245, 158, 11, 0.88)',
   social: 'rgba(100, 116, 139, 0.86)',
   workshop: 'rgba(124, 58, 237, 0.86)',
+  course: 'rgba(5, 150, 105, 0.86)',
 };
 
 function classifyWorldEventType(ev: WcsEvent): WorldEventType | null {
   if (ev.wsdc) return 'wsdc';
   if (isProEvent(ev)) return 'pro';
   if (ev.kategorie === 'party') return 'social';
+  if (ev.kategorie === 'kurs') return 'course';
   if (ev.kategorie === 'workshop' || ev.kategorie === 'festival') return 'workshop';
   return null;
 }
@@ -64,6 +67,8 @@ function getTypeLabel(type: WorldEventType, locale: Locale): string {
       return locale === 'de' ? 'Socials' : 'Socials';
     case 'workshop':
       return locale === 'de' ? 'Workshops' : 'Workshops';
+    case 'course':
+      return locale === 'de' ? 'Kurse' : 'Classes';
   }
 }
 
@@ -77,6 +82,8 @@ function getBadgeLabel(type: WorldEventType, locale: Locale): string {
       return locale === 'de' ? 'Social / Party' : 'Social / Party';
     case 'workshop':
       return locale === 'de' ? 'Workshop' : 'Workshop';
+    case 'course':
+      return locale === 'de' ? 'Kurs' : 'Class';
   }
 }
 
@@ -186,7 +193,7 @@ function buildPixelClusters(
         sumLat: 0,
         sumLng: 0,
         events: [],
-        counts: { wsdc: 0, pro: 0, social: 0, workshop: 0 },
+        counts: { wsdc: 0, pro: 0, social: 0, workshop: 0, course: 0 },
       };
       buckets.set(key, bucket);
     }
@@ -285,6 +292,8 @@ export function WorldMapPage() {
   const [submitModalOpen, setSubmitModalOpen] = useState(false);
 
   const [events, setEvents] = useState<WcsEvent[]>([]);
+  const [coursesLoaded, setCoursesLoaded] = useState(false);
+  const [coursesLoading, setCoursesLoading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [countriesGeo, setCountriesGeo] = useState<GeoJSON.FeatureCollection | null>(null);
@@ -335,7 +344,17 @@ export function WorldMapPage() {
       .then(({ payload }) => {
         if (cancelled) return;
         const rows = Array.isArray(payload.events) ? payload.events : [];
-        setEvents(rows.filter((ev) => !ev.status || ev.status === 'aktiv'));
+        const activeRows = rows.filter((ev) => !ev.status || ev.status === 'aktiv');
+        if (activeRows.some((ev) => ev.kategorie === 'kurs')) {
+          setCoursesLoaded(true);
+        }
+        setEvents((prev) => {
+          if (prev.length === 0) return activeRows;
+          const byId = new Map<string, WcsEvent>();
+          for (const ev of prev) byId.set(ev.id, ev);
+          for (const ev of activeRows) byId.set(ev.id, ev);
+          return [...byId.values()];
+        });
       })
       .catch((err) => {
         if (cancelled) return;
@@ -348,6 +367,35 @@ export function WorldMapPage() {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    if (!activeTypes.has('course') || coursesLoaded || coursesLoading) return;
+    let cancelled = false;
+    setCoursesLoading(true);
+    loadCoursesWithTranslations()
+      .then((payload) => {
+        if (cancelled || !payload) return;
+        const rows = (Array.isArray(payload.events) ? payload.events : []).filter(
+          (ev) => !ev.status || ev.status === 'aktiv',
+        );
+        setEvents((prev) => {
+          const byId = new Map<string, WcsEvent>();
+          for (const ev of prev) byId.set(ev.id, ev);
+          for (const ev of rows) byId.set(ev.id, ev);
+          return [...byId.values()];
+        });
+        setCoursesLoaded(true);
+      })
+      .catch(() => {
+        // non-fatal: map stays usable without courses
+      })
+      .finally(() => {
+        if (!cancelled) setCoursesLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTypes, coursesLoaded, coursesLoading]);
 
   useEffect(() => {
     let cancelled = false;
@@ -404,7 +452,7 @@ export function WorldMapPage() {
   }, [events, timeframe, todayIso, searchQuery]);
 
   const typeCounts = useMemo(() => {
-    const counts: Record<WorldEventType, number> = { wsdc: 0, pro: 0, social: 0, workshop: 0 };
+    const counts: Record<WorldEventType, number> = { wsdc: 0, pro: 0, social: 0, workshop: 0, course: 0 };
     for (const item of baseGeoItems) {
       counts[item.type] += 1;
     }
@@ -786,9 +834,11 @@ export function WorldMapPage() {
                         aria-hidden="true"
                       />
                       <span>{getTypeLabel(type, locale)}</span>
-                      <span class={isActive ? 'opacity-90' : 'text-wcsNavy-500 dark:text-slate-400'}>
-                        ({count})
-                      </span>
+                      {(type !== 'course' || coursesLoaded || coursesLoading) && (
+                        <span class={isActive ? 'opacity-90' : 'text-wcsNavy-500 dark:text-slate-400'}>
+                          ({type === 'course' && coursesLoading ? '…' : count})
+                        </span>
+                      )}
                     </button>
                   );
                 })}

@@ -8,6 +8,7 @@ export interface CountryCoverageStats {
   pro: number;
   social: number;
   workshop: number;
+  course?: number;
 }
 
 export interface CountryMonitoringScope {
@@ -86,7 +87,7 @@ export function computeCountryEventStats(
     if (!code) continue;
     let stats = map.get(code);
     if (!stats) {
-      stats = { wsdc: 0, pro: 0, social: 0, workshop: 0 };
+      stats = { wsdc: 0, pro: 0, social: 0, workshop: 0, course: 0 };
       map.set(code, stats);
     }
     if (ev.wsdc) {
@@ -95,6 +96,8 @@ export function computeCountryEventStats(
       stats.pro += 1;
     } else if (ev.kategorie === 'party') {
       stats.social += 1;
+    } else if (ev.kategorie === 'kurs') {
+      stats.course = (stats.course ?? 0) + 1;
     } else if (ev.kategorie === 'workshop' || ev.kategorie === 'festival') {
       stats.workshop += 1;
     }
@@ -118,5 +121,6 @@ export function formatCountryEventSummary(stats: CountryCoverageStats | undefine
   if (stats.pro > 0) parts.push(`${stats.pro} Pro`);
   if (stats.social > 0) parts.push(`${stats.social} Socials`);
   if (stats.workshop > 0) parts.push(`${stats.workshop} Workshops`);
+  if ((stats.course ?? 0) > 0) parts.push(`${stats.course} Kurse`);
   return parts.join(' · ');
 }

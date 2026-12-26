@@ -301,8 +301,10 @@ export function PlannerFilterBar({
             );
           })}
         </div>
-        <span class="text-[11px] text-wcsNavy-500 dark:text-slate-400 hidden xl:inline">
-          {locale === 'en' ? 'Multi-select supported' : 'Mehrfachauswahl möglich'}
+        <span class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
+          {locale === 'en'
+            ? 'Regular events only · Pro & WSDC stay active below'
+            : 'Filtert reguläre Events · Pro & WSDC über Quellen unten'}
         </span>
         {onToggleWatchlist && (
           <button

@@ -2530,6 +2530,11 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
 
     await page.locator('[data-planner-wsdc="all"]').click();
     await assertAllPinsInsideMap(['rgb(232, 62, 140)', 'rgb(13, 148, 136)', 'rgb(124, 58, 237)']);
+
+    // Option B: Kategorie „Partys“ darf aktive Pro- & WSDC-Events (z. B. WSDC = DE) nicht ausblenden
+    await page.locator('[data-planner-wsdc="de"]').click();
+    await page.locator('[data-planner-category="party"]').click();
+    await assertAllPinsInsideMap(['rgb(232, 62, 140)', 'rgb(13, 148, 136)', 'rgb(124, 58, 237)']);
   });
 });
 

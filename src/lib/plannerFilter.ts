@@ -431,6 +431,15 @@ export function eventMatchesPlannerCategories(
   return categories.some((cat) => eventMatchesSinglePlannerCategory(ev, cat));
 }
 
+function eventMatchesCategoriesForPlanner(
+  ev: Pick<WcsEvent, 'wsdc' | 'pro' | 'kategorie' | 'inklParty'>,
+  categories: readonly PlannerCategory[],
+): boolean {
+  // Option B: Aktiv eingeschaltete WSDC- und Pro-Events bleiben unabhängig vom Kategorie-Filter sichtbar.
+  if (ev.wsdc || isProEvent(ev)) return true;
+  return eventMatchesPlannerCategories(ev, categories);
+}
+
 function eventMatchesPlannerSearch(ev: WcsEvent, normalizedQuery: string): boolean {
   if (!normalizedQuery) return true;
   const meta = getOrCreateEventMeta(ev);
@@ -482,7 +491,7 @@ export function filterPlannerEvents(
   const normalizedQuery = state.search.trim().toLowerCase();
   return events.filter((ev) => {
     if (!eventMatchesPlannerSources(ev, state, homeCoords, normalizedHome)) return false;
-    if (!eventMatchesPlannerCategories(ev, state.categories)) return false;
+    if (!eventMatchesCategoriesForPlanner(ev, state.categories)) return false;
     if (state.country !== 'all' && getEventCountryKey(ev) !== state.country) return false;
     if (state.city !== 'all' && getEventCityKey(ev) !== state.city) return false;
     if (!eventMatchesGlobalRadius(ev, state.maxRadius, state.homeCity, homeCoords, normalizedHome)) return false;
@@ -510,7 +519,7 @@ export function getPlannerCountryOptions(
   const map = new Map<string, PlannerCityOption>();
   for (const ev of events) {
     if (!eventMatchesPlannerSources(ev, state, homeCoords, normalizedHome)) continue;
-    if (!eventMatchesPlannerCategories(ev, state.categories)) continue;
+    if (!eventMatchesCategoriesForPlanner(ev, state.categories)) continue;
     if (!eventMatchesGlobalRadius(ev, state.maxRadius, state.homeCity, homeCoords, normalizedHome)) continue;
     if (state.club !== 'all' && ev.veranstalter !== state.club) continue;
     if (normalizedQuery && !eventMatchesPlannerSearch(ev, normalizedQuery)) continue;
@@ -544,7 +553,7 @@ export function getPlannerCityOptions(
   const map = new Map<string, PlannerCityOption>();
   for (const ev of events) {
     if (!eventMatchesPlannerSources(ev, state, homeCoords, homeKey)) continue;
-    if (!eventMatchesPlannerCategories(ev, state.categories)) continue;
+    if (!eventMatchesCategoriesForPlanner(ev, state.categories)) continue;
     if (state.country !== 'all' && getEventCountryKey(ev) !== state.country) continue;
     if (!eventMatchesGlobalRadius(ev, state.maxRadius, state.homeCity, homeCoords, homeKey)) continue;
     if (state.club !== 'all' && ev.veranstalter !== state.club) continue;
@@ -585,7 +594,7 @@ export function getPlannerClubOptions(
   for (const ev of events) {
     if (!ev.veranstalter) continue;
     if (!eventMatchesPlannerSources(ev, state, homeCoords, normalizedHome)) continue;
-    if (!eventMatchesPlannerCategories(ev, state.categories)) continue;
+    if (!eventMatchesCategoriesForPlanner(ev, state.categories)) continue;
     if (state.country !== 'all' && getEventCountryKey(ev) !== state.country) continue;
     if (state.city !== 'all' && getEventCityKey(ev) !== state.city) continue;
     if (!eventMatchesGlobalRadius(ev, state.maxRadius, state.homeCity, homeCoords, normalizedHome)) continue;
@@ -596,7 +605,8 @@ export function getPlannerClubOptions(
 }
 
 /**
- * Berechnet Live-Zähler je Kategorie (bei aktuellen Quellen/Ort/Umkreis/Veranstalter/Suche).
+ * Berechnet Live-Zähler je Kategorie für reguläre Events (nicht-WSDC/nicht-Pro),
+ * da WSDC- und Pro-Events über die Quellen-Zeile unabhängig von Kategorien gesteuert werden.
  */
 export function getPlannerCategoryCounts(
   events: readonly WcsEvent[],
@@ -613,6 +623,7 @@ export function getPlannerCategoryCounts(
   let sonstiges = 0;
 
   for (const ev of events) {
+    if (ev.wsdc || isProEvent(ev)) continue;
     if (!eventMatchesPlannerSources(ev, state, homeCoords, normalizedHome)) continue;
     if (state.country !== 'all' && getEventCountryKey(ev) !== state.country) continue;
     if (state.city !== 'all' && getEventCityKey(ev) !== state.city) continue;

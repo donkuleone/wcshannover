@@ -187,7 +187,7 @@ describe('plannerFilter', () => {
       'hamburg',
     ]);
 
-    // Multi-Kategorie: Partys + Kurse
+    // Multi-Kategorie: Partys + Kurse filtert reguläre Events; aktive Pro- & WSDC-Quellen bleiben sichtbar (Option B)
     const multiCatState: PlannerFilterState = {
       ...combinedState,
       categories: ['party', 'kurs'],
@@ -195,16 +195,33 @@ describe('plannerFilter', () => {
     expect(filterPlannerEvents(events, multiCatState).map((e) => e.id)).toEqual([
       'reg-party',
       'reg-kurs',
+      'reg-pro',
+      'de-pro',
+      'reg-wsdc',
+      'de-wsdc',
     ]);
 
-    // Kategorie-Zähler
+    // Kategorie-Filter 'party' allein lässt aktive Pro- und WSDC-Events ebenfalls sichtbar
+    const partyOnlyWithSources: PlannerFilterState = {
+      ...combinedState,
+      categories: ['party'],
+    };
+    expect(filterPlannerEvents(events, partyOnlyWithSources).map((e) => e.id)).toEqual([
+      'reg-party',
+      'reg-pro',
+      'de-pro',
+      'reg-wsdc',
+      'de-wsdc',
+    ]);
+
+    // Kategorie-Zähler zählen nur reguläre Events (nicht-WSDC / nicht-Pro)
     const counts = getPlannerCategoryCounts(events, combinedState);
     expect(counts).toEqual({
-      all: 6,
-      noKurs: 5,
+      all: 2,
+      noKurs: 1,
       party: 1,
       kurs: 1,
-      workshop: 4, // reg-pro + de-pro + reg-wsdc + de-wsdc
+      workshop: 0,
       sonstiges: 0,
     });
   });

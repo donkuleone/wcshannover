@@ -375,6 +375,11 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
 
     await page.locator('[data-planner-wsdc="all"]').click();
     await assertAllPinsInsideMap(['rgb(232, 62, 140)', 'rgb(217, 119, 6)', 'rgb(124, 58, 237)']);
+
+    // Option B: Parties category must keep active Pro & WSDC (e.g. WSDC = DE) bubbles visible
+    await page.locator('[data-planner-wsdc="de"]').click();
+    await page.locator('[data-planner-category="party"]').click();
+    await assertAllPinsInsideMap(['rgb(232, 62, 140)', 'rgb(217, 119, 6)', 'rgb(124, 58, 237)']);
   });
 });
 

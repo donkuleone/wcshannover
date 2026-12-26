@@ -24,6 +24,8 @@ Aus Produkt-, Marken- und SEO-Perspektive ist die Idee sehr schlüssig. Eine Dom
 
 **Ziel – Flotte Build- & Deploy-Zeiten (26.12.2026):** Build-, Test- und Deploy-Pipelines (Vite/SSG, Playwright, GitHub Actions, Cloudflare Pages) bleiben dauerhaft schlank und schnell; Beschleunigungsoptionen (lineare $O(N)$-Generatoren, Caching, Vermeidung unnötiger Doppelarbeit) werden bei Weiterentwicklungen laufend mitgedacht.
 
+**Ziel – Free-Tier-Boundaries wahren (26.12.2026):** Das gesamte Setup (Cloudflare Pages/Functions/D1/R2, Resend) bleibt dauerhaft innerhalb der kostenlosen Hosting-Grenzen (Dateianzahl, Artefakt-/Einzeldateigröße, D1-Reads/-Writes, Worker-CPU, Mail-Kontingent); neue Features und Datenwachstum werden aktiv dagegen geprüft.
+
 **Nicht-Ziel – Harter Abschalt-Bruch:** Bestehende gute Rankings von wcs-hannover.de werden nicht durch einen vorschnellen Komplett-Umzug riskiert.
 
 **Nicht-Ziel – Funktionsverlust für Hannover-Nutzer:** Nutzer auf wcs-hannover.de behalten weiterhin Zugriff auf WSDC- und überregionale Events in Karte, Planer und Kalender – lediglich die Suchmaschinen-Indizierung wird sauber aufgeteilt.
@@ -260,5 +262,6 @@ Die folgende Tabelle hält den aktuellen Stand der Grundsatzentscheidungen und n
 | 26.12.2026 | Wert der Daten: Markt- & Standortanalyse (§8.7) | Neue strategische Perspektive auf die kuratierte Datenbasis (`sugarpush.dance` & indirekt `wcs-hannover.de`): Standort-/Abdeckungsanalyse für Tanzschulen & Veranstalter (u. a. Neukundengewinnung in unterversorgten Regionen vs. Bestands-Erweiterung). Kommentare inkl. Coverage-Ehrlichkeit, Netzeffekte (Kurs-/Social-Verhältnis) und schlanken Ideen („State of WCS“-Reports statt B2B-Paywall) in §8.7 festgehalten. | Dokumentiert (Idee) |
 | 26.12.2026 | Nicht-funktionale Anforderung: Top-Performance (Mobil-first) | Verbindliches Qualitätsziel für `wcs-hannover.de` und `sugarpush.dance` (§2 & `docs/backlog.md`): schnelles Laden, flüssige Filterwechsel/Scrollen und sofortiges Wiederaufwachen nach App-/Tab-Wechsel auf Mobilgeräten – pragmatisch ohne Over-Engineering, aber konsequent ohne unbegrenzte DOM-Dumps oder $O(N^2)$-Hot-Paths. | Festgelegt |
 | 26.12.2026 | Nicht-funktionale Anforderung: Flotte Build- & Deploy-Zeiten | Verbindliche Invariante in `GEMINI.md`, `docs/backlog.md` & §2: Build-, Test- und Deploy-Zeiten dauerhaft flott halten und bei Änderungen an SSG, Daten-Sync und CI aktiv gegen schleichendes Wachstum optimieren (Caching, $O(N)$-Generatoren, kein Over-Engineering). | Festgelegt |
+| 26.12.2026 | Nicht-funktionale Anforderung: Free-Tier-Grenzen respektieren | Verbindliche Invariante in `GEMINI.md`, `docs/backlog.md` & §2: Architektur konsequent innerhalb der kostenlosen Hosting-Grenzen halten (Cloudflare Pages 20k Dateien / 25 MiB, D1 Reads/Writes, Worker CPU/Req, R2, Resend) und Dateianzahl/-größe bei Wachstum aktiv im Blick behalten. | Festgelegt |
 
 *Sugar Push (sugarpush.dance) – Visions- & Architektur-Dokument  •  Erstellt im Projekt WCS Hannover*  

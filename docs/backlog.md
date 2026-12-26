@@ -8,6 +8,8 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
 
 > **Nicht-funktionale Anforderung & Invariante – Flotte Build- & Deploy-Zeiten (26.12.2026):** Build-, Test- und Deploy-Zeiten (Vite/SSG, Vitest, Playwright, GitHub Actions, Cloudflare Pages) sollen dauerhaft möglichst kurz bleiben und dürfen mit wachsendem Datenbestand nicht schleichend ausufern. Bei Architektur-, Build- und Workflow-Änderungen immer pragmatische Beschleunigungsoptionen mitdenken ($O(N)$-SSG statt $O(N^2)$, Caching, Vermeidung unnötiger Doppelarbeit/Full-Scans).
 
+> **Nicht-funktionale Anforderung & Invariante – Free-Tier-Grenzen einhalten (26.12.2026):** Die Architektur bleibt strikt innerhalb der Grenzen des kostenlosen Hostings (Cloudflare Pages max. 20.000 Dateien/Deploy & 25 MiB/Datei, Workers 100k Req/Tag & 10 ms CPU, D1 5 Mio. Reads / 100k Writes/Tag & 5 GB, R2 10 GB, Resend 100 Mails/Tag). Keine unnötigen Datei-/Größen-Duplikate, keine Chatty-API-Schleifen; Wachstum bei Event-/Kurs-/Pro-Seiten frühzeitig gegen die Free-Tier-Boundaries prüfen.
+
 ## Content & Datenqualität
 
 * **Dopplung zwischen `highlight` („Besonderheit“) und `beschreibung` prüfen:**

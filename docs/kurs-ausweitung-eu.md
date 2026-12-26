@@ -174,11 +174,17 @@ Pro Schule/Crew genau **1 Datensatz** (damit eine Schule mit 4 Kursen im Hybrid-
 
 ## 8. Architektureinordnung & offene Punkte
 
+* **Festlegung Crawling-Strategie & Sweet-Spot-Invariante (26.12.2026):**
+  * **Leitprinzip:** Bewusst den **Sweet Spot zwischen Datenaktualität und Token-Verbrauch** suchen – kein blinder Voll-Scan aller Anbieter pro Woche per LLM.
+  * **Vereinbarter Ansatz:** Anbieter-Registry (`course_providers`) verhindert Doppel-Checks; günstiges wöchentliches HTTP-/Hash-Check-Skript erkennt Änderungen ohne LLM; der LLM-Radar läuft gezielt nur für geänderte Seiten (plus Sicherheitsnetz alle 6–8 Wochen).
 * **Entscheidungstendenz (`events` denormalisiert behalten):** Die zentrale `events`-Tabelle bleibt bewusst denormalisiert (eine Single Source of Truth für alle Kategorien inkl. `kurs`, kein unnötiger Join-/Umbau-Ballast). Wie der Export in JSON-Dateien gesplittet wird (z. B. später `courses.json` per Lazy Load), ist davon entkoppelt. **Einzige sinnvolle Normalisierung bei einem späteren Kurs-Radar:** die kleine Tabelle `course_providers` (URL, `content_hash`, `last_checked_at`, Status), damit ein Anbieter mit mehreren Kursen nur 1× geprüft wird.
-* **Client-JSON-Split (Einschätzung 26.12.2026):**
+* **Client-JSON-Split & Umgang mit dem „Welt“-Filter (Einschätzung 26.12.2026):**
   * *Reicht `events.json` + `courses.json` (+ bestehendes `pro-profiles.json`)?* **Ja.** Alle Nicht-Kurs-Events (`party`: 130 KB gzip, `festival`: 78 KB gzip, `workshop`: 16 KB gzip, `sonstiges`: 1 KB gzip) liegen zusammen nur bei **~226 KB gzip** – eine weitere Aufspaltung nach Kategorie bringt kaum Nutzen, erschwert aber Suche/Filter.
   * *Wichtiger Begleit-Split:* **`translations-en.json`** (heute 481 KB roh / 126 KB gzip) wächst linear mit. Bei Abspaltung von `courses.json` sollte deshalb konsequenterweise **`courses-translations-en.json`** (Lazy Load nur im EN-Modus) mit abgespalten werden.
-  * *Erst bei sehr starkem EU-Wachstum:* Falls `courses.json` selbst zu groß wird (> ~300–400 KB gzip), **nach Land sharden** (`courses/DE.json`, `courses/FR.json`, …) statt nach Unterkategorie – oder einen schlanken Listen-Index ohne `beschreibung`/`mitgliedschaft` vorsehen.
+  * *„Welt“-Filter bei Kursen (wenn nach Ländern geshardet wird):*
+    1. **Standard (empfohlen):** Im „Welt“-Modus bleiben Events (Partys, Festivals, WSDC) voll geladen wie heute; für Kurse liefert eine winzige **`courses-summary.json`** (~2–5 KB) nur die **Zähler pro Land/Stadt**. Die eigentlichen Kursdaten (`courses/DE.json`, `courses/FR.json`, …) werden erst nachgeladen, sobald ein Land, eine Stadt oder ein Radius gewählt wird.
+    2. **Einfache Übergangsstufe:** Solange `courses.json` unter ~300–400 KB gzip bleibt (z. B. DE-weit), reicht eine einzelne Datei per Lazy Load.
+    3. **Optional später:** Echte weltweite Kurssuche über `GET /api/courses?...` (Cloudflare Pages Function gegen D1) statt Bulk-Download.
 * [ ] Finale Auswahl der Kurs-Felder abstimmen (Pflicht vs. optional; Mehrfach-Levels vs. 1 Eintrag je Level).
 * [ ] Schwellwerte für Stale-Hinweis (z. B. 90 Tage) und Auto-Archiv (z. B. 180 Tage) finalisieren.
 * [ ] Pilot-Scope für DE-weiten Hybrid-Check festlegen (3 Cluster: Nord/Ost, West, Süd).

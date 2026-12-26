@@ -179,42 +179,61 @@ async function applyCourseLocaleTranslations(
   };
 }
 
-async function loadStaticEventsAndCourses(fetchImpl: typeof fetch): Promise<EventsPayload> {
-  const [eventsRes, rawCourses] = await Promise.all([
+/**
+ * Lädt `/data/courses.json` samt EN-Übersetzungen (`/data/courses-translations-en.json`, nur im EN-Modus).
+ * Ideal für Lazy Loading (Option B), sobald Nutzer:innen Kurse, Suche oder Merkliste aktiv nutzen.
+ */
+export async function loadCoursesWithTranslations(
+  fetchImpl: typeof fetch = fetch,
+): Promise<EventsPayload | null> {
+  const rawCourses = await loadCoursesPayload(fetchImpl);
+  return applyCourseLocaleTranslations(rawCourses, fetchImpl);
+}
+
+async function loadStaticEventsAndCourses(
+  fetchImpl: typeof fetch,
+  includeCourses: boolean,
+): Promise<EventsPayload> {
+  if (!includeCourses) {
+    const eventsRes = await fetchImpl('/data/events.json');
+    if (!eventsRes.ok) throw new Error(`HTTP ${eventsRes.status}`);
+    const rawEvents = (await eventsRes.json()) as EventsPayload;
+    return applyLocaleTranslations(rawEvents, fetchImpl);
+  }
+  const [eventsRes, coursesPayload] = await Promise.all([
     fetchImpl('/data/events.json'),
-    loadCoursesPayload(fetchImpl),
+    loadCoursesWithTranslations(fetchImpl),
   ]);
   if (!eventsRes.ok) throw new Error(`HTTP ${eventsRes.status}`);
   const rawEvents = (await eventsRes.json()) as EventsPayload;
-  const [eventsPayload, coursesPayload] = await Promise.all([
-    applyLocaleTranslations(rawEvents, fetchImpl),
-    applyCourseLocaleTranslations(rawCourses, fetchImpl),
-  ]);
+  const eventsPayload = await applyLocaleTranslations(rawEvents, fetchImpl);
   return mergeEventsAndCoursesPayloads(eventsPayload, coursesPayload);
 }
 
 /**
- * Pilot-Loader: Lädt standardmäßig weiterhin die schnellen statischen Dateien
- * `/data/events.json` und `/data/courses.json` parallel (Option A).
+ * Pilot-Loader: Lädt standardmäßig die schnelle statische `/data/events.json`
+ * (optional parallel `/data/courses.json`, per `includeCourses: false` für Lazy Load abschaltbar).
  * Mit `?source=d1` liest das Frontend live aus Cloudflare D1 (enthält bereits alle
  * Kategorien inkl. Kurse; Fallback auf statische JSONs falls API nicht erreichbar).
- * Im EN-Modus werden zusätzlich `translations-en.json` & `courses-translations-en.json` geladen.
+ * Im EN-Modus werden zusätzlich `translations-en.json` (& ggf. `courses-translations-en.json`) geladen.
  */
 export async function loadEventsPayloadWithFallback(
   search: string,
   fetchImpl: typeof fetch = fetch,
   apiBaseUrl = D1_API_BASE_URL,
+  options: { includeCourses?: boolean } = {},
 ): Promise<{ payload: EventsPayload; source: 'static-json' | 'cloudflare-d1' | 'fallback-json' }> {
+  const includeCourses = options.includeCourses !== false;
   if (shouldUseD1Source(search)) {
     try {
       const payload = await fetchEventsPayloadFromD1(apiBaseUrl, fetchImpl);
       return { payload: await applyLocaleTranslations(payload, fetchImpl), source: 'cloudflare-d1' };
     } catch {
-      const payload = await loadStaticEventsAndCourses(fetchImpl);
+      const payload = await loadStaticEventsAndCourses(fetchImpl, includeCourses);
       return { payload, source: 'fallback-json' };
     }
   }
 
-  const payload = await loadStaticEventsAndCourses(fetchImpl);
+  const payload = await loadStaticEventsAndCourses(fetchImpl, includeCourses);
   return { payload, source: 'static-json' };
 }

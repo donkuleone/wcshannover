@@ -24,7 +24,11 @@ import { YearTimeline } from './components/YearTimeline.tsx';
 import { trackUmamiEvent } from './lib/analytics.ts';
 import { ACTIVE_BRAND } from './lib/config.ts';
 import { formatDigestFilterSummary } from './lib/weekendDigest.ts';
-import { loadEventsPayloadWithFallback } from './lib/d1Client.ts';
+import {
+  loadCoursesWithTranslations,
+  loadEventsPayloadWithFallback,
+  mergeEventsAndCoursesPayloads,
+} from './lib/d1Client.ts';
 import { formatDateDe } from './lib/events.ts';
 import { expandBoundedCoursesForList, isOverregionalProEvent, isProEvent } from './lib/filter.ts';
 import { normalizeKey } from './lib/geo.ts';
@@ -153,13 +157,28 @@ export function App() {
     }
   }, [filterState, watchlistMode, sharedWatchlistIds]);
 
+  const [coursesState, setCoursesState] = useState<'idle' | 'loading' | 'loaded'>('idle');
+  const needsCourses = useMemo(
+    () =>
+      filterState.categories.length === 0 ||
+      filterState.categories.includes('kurs') ||
+      filterState.search.trim().length > 0 ||
+      watchlistMode !== 'off' ||
+      focusedEventId !== null,
+    [filterState.categories, filterState.search, watchlistMode, focusedEventId],
+  );
+
   useEffect(() => {
     let active = true;
     setLoading(true);
-    loadEventsPayloadWithFallback(typeof window !== 'undefined' ? window.location.search : '')
-      .then(({ payload: data }) => {
+    const search = typeof window !== 'undefined' ? window.location.search : '';
+    loadEventsPayloadWithFallback(search, fetch, undefined, { includeCourses: false })
+      .then(({ payload: data, source }) => {
         if (!active) return;
         setPayload(data);
+        if (source === 'cloudflare-d1') {
+          setCoursesState('loaded');
+        }
         setLoading(false);
       })
       .catch((err: unknown) => {
@@ -172,6 +191,26 @@ export function App() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (!needsCourses || coursesState !== 'idle' || !payload) return;
+    let active = true;
+    setCoursesState('loading');
+    loadCoursesWithTranslations()
+      .then((coursesPayload) => {
+        if (!active) return;
+        if (coursesPayload) {
+          setPayload((prev) => (prev ? mergeEventsAndCoursesPayloads(prev, coursesPayload) : prev));
+        }
+        setCoursesState('loaded');
+      })
+      .catch(() => {
+        if (active) setCoursesState('loaded');
+      });
+    return () => {
+      active = false;
+    };
+  }, [needsCourses, coursesState, payload]);
 
   const events = payload?.events ?? [];
 

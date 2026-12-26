@@ -232,5 +232,6 @@ Pro Schule/Crew genau **1 Datensatz** (damit eine Schule mit 4 Kursen im Hybrid-
 * **Split-Indexing (verifiziert gegen `GEMINI.md`):** Kurse `≤ 175 km` bleiben kanonisch bei `www.wcs-hannover.de`; überregionale DE-Kurse (`> 175 km`) laufen kanonisch auf `sugarpush.dance`.
 * **Status DE-Pilot-Setup:**
   * [x] Rotierender Prompt `prompts/update_courses_de.txt` angelegt + `prompts/sheet_rules.md` §5, `src/lib/runAnalytics.ts` (`EXPECTED_RUN_INTERVAL_HOURS`) und `docs/automations.md` synchron aktualisiert (26.12.2026).
+  * [x] **Option B (Lazy Load für `courses.json` + `courses-translations-en.json`)** für **beide Brands** identisch in `src/lib/d1Client.ts` & `src/App.tsx` aktiviert (26.12.2026): Erstaufruf lädt nur `events.json`; `courses.json` wird erst nachgeladen, sobald `Kurse`, „Alle“, Suche, Merkliste oder ein Event-Hash genutzt wird.
   * [ ] Automation #15 in der Antigravity-UI anlegen (Prompt, Modell & Cron siehe `docs/automations.md`).
-  * [ ] Initial-Seed für die 3 DE-Cluster durchführen & optional Option B (Lazy Load für `courses.json`) aktivieren.
+  * [ ] Initial-Seed für die 3 DE-Cluster durchführen.

@@ -38,7 +38,6 @@ export const EXPECTED_RUN_INTERVAL_HOURS: Record<string, number> = {
   courses_de: 24 * 9,
   pro_profiles: 24 * 9,
   seeding_weekly: 24 * 9,
-  feedback_triage: 24 * 9,
   socials_nord_ost: 24 * 9,
   socials_west: 24 * 9,
   socials_sued: 24 * 9,

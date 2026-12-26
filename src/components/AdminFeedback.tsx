@@ -164,6 +164,9 @@ export function AdminFeedback({ fetchJson }: { fetchJson: FetchJson }) {
               class="rounded-xl bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200/80 dark:border-slate-700 p-3 space-y-1.5 text-xs"
             >
               <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-mono text-[11px] font-bold text-wcsNavy-500 dark:text-slate-400">
+                  #{item.id}
+                </span>
                 <span class={`rounded-full px-2 py-0.5 text-[10px] font-bold ${severityBadgeClass(item.severity)}`}>
                   {ta(FEEDBACK_SEVERITY_LABELS[item.severity])}
                 </span>

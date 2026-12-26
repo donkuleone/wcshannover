@@ -130,7 +130,7 @@ Informativer, gut lesbarer Text auf Deutsch **ohne Markdown und ohne Aufzählung
      | `update_qa_enrichment.txt` | `qa_enrichment` |
      | `update_pro_profiles.txt` | `pro_profiles` |
      | `update_seeding_weekly.txt` | `seeding_weekly` |
-     | `update_feedback_triage.txt` | `feedback_triage` |
+     | `update_feedback_triage.txt` (pausiert / On-Demand) | `feedback_triage` |
      | `update_socials_nord_ost.txt` / `_west` / `_sued` / `_at_ch` / `_nl` | `socials_nord_ost` / `socials_west` / `socials_sued` / `socials_at_ch` / `socials_nl` |
      | `update_socials_eu_west_fr_be.txt` / `_eu_west_uk_es` / `_eu_nord` / `_eu_ost` / `_eu_sued` | `socials_eu_west_fr_be` / `socials_eu_west_uk_es` / `socials_eu_nord` / `socials_eu_ost` / `socials_eu_sued` |
      | `update_pro_dach_benelux.txt` / `_pro_eu_west` / `_pro_eu_nord` / `_pro_eu_ost_sued` (via `update_pro_eu_rotation.txt`) | `pro_dach_benelux` / `pro_eu_west` / `pro_eu_nord` / `pro_eu_ost_sued` |
@@ -140,5 +140,5 @@ Informativer, gut lesbarer Text auf Deutsch **ohne Markdown und ohne Aufzählung
 3. **Strukturiertes Feedback melden (optional, nur bei echten Erkenntnissen):** Entdeckst du während des Laufs **neue, wiederverwendbare** Hinweise, die für künftige Läufe oder Prompt-Verbesserungen nützlich sind, sende sie an `POST https://sugarpush.dance/api/admin/feedback` (Header `Authorization: Bearer $ADMIN_API_TOKEN` + **`X-Run-Id: <runId>`**):
    `{"category":"prompt_gap|source_discovery|source_broken|data_anomaly|tool_hint","severity":"info|hinweis|wichtig","title":"<kurz, mind. 5 Zeichen>","detail":"<konkreter Kontext>","target_file":"<z. B. prompts/update_regional.txt>","suggested_change":"<konkreter Änderungsvorschlag>"}`
    * **Signal > Noise:** Maximal **3** Einträge pro Lauf (serverseitig auf `3` begrenzt). **0 Einträge sind ausdrücklich okay** — keine Routine-Zusammenfassungen oder Einmal-Meldungen dort ablegen.
-   * Die Einträge landen im Admin-Tab `Analytics` und werden wöchentlich von `prompts/update_feedback_triage.txt` gebündelt als PR vorgeschlagen.
+   * Die Einträge landen im Admin-Tab `Analytics` (inkl. Referenz-ID `#<id>`) und werden **on-demand in gemeinsamen Triage-Sessions** ausgewertet (`prompts/update_feedback_triage.txt` ist derzeit pausiert).
 4. **Ausgabe:** Kompakte Zusammenfassung aller Änderungen am Ende des Laufs (neu, aktualisiert/reaktiviert, bereinigt/angereichert, auf `noinfo` gesetzt, ggf. gemeldetes Feedback, D1-API-Status, GitHub-Sync & Lauf-Abschluss).

@@ -84,6 +84,8 @@ export interface WcsEvent {
   courseLanguage?: string;
   lastVerifiedAt?: string;
   verifyStatus?: string;
+  /** Originalsprache der Event-Beschreibung (ISO-Code, z. B. 'de', 'en', 'pl', Migration 029). */
+  sourceLang?: string;
   /** Nur zur Laufzeit gesetzt, wenn eine EN-Übersetzung der Beschreibung angewendet wurde. */
   beschreibungTranslated?: boolean;
 }

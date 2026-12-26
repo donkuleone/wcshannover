@@ -411,6 +411,7 @@ export function normalizeAdminEventInput(
     courseLanguage: normalizeCourseLanguages(raw.courseLanguage ?? raw.course_language),
     lastVerifiedAt: normalizeVerifyDate(raw.lastVerifiedAt ?? raw.last_verified_at),
     verifyStatus: normalizeCourseEnumList(raw.verifyStatus ?? raw.verify_status, COURSE_VERIFY_STATUSES),
+    sourceLang: normalizeCourseLanguages(raw.sourceLang ?? raw.source_lang).split(',')[0] || '',
     distanceKm: raw.distanceKm ?? raw.distance_km ?? null,
     hinzugefuegt_am: String(raw.hinzugefuegt_am ?? new Date().toISOString().slice(0, 10)).trim(),
   });

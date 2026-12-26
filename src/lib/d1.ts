@@ -50,6 +50,7 @@ export const D1_EVENT_COLUMNS = [
   'course_language',
   'last_verified_at',
   'verify_status',
+  'source_lang',
 ] as const;
 
 export type D1EventColumn = (typeof D1_EVENT_COLUMNS)[number];
@@ -101,6 +102,7 @@ export interface D1EventRow {
   course_language: string;
   last_verified_at: string;
   verify_status: string;
+  source_lang: string;
 }
 
 export interface D1ApiEvent {
@@ -153,6 +155,8 @@ export interface D1ApiEvent {
   courseLanguage?: string;
   lastVerifiedAt?: string;
   verifyStatus?: string;
+  /** Originalsprache der Event-Beschreibung (Migration 029, nur gesetzt wenn nicht leer). */
+  sourceLang?: string;
 }
 
 export interface EventQueryFilters {
@@ -246,6 +250,7 @@ export function mapEventToD1Row(event: Record<string, unknown>): D1EventRow {
     course_language: str(event.courseLanguage),
     last_verified_at: str(event.lastVerifiedAt),
     verify_status: str(event.verifyStatus),
+    source_lang: str(event.sourceLang).toLowerCase(),
   };
 }
 
@@ -263,6 +268,7 @@ export function mapD1RowToApiEvent(row: Record<string, unknown>): D1ApiEvent {
   const courseLanguage = str(row.course_language);
   const lastVerifiedAt = str(row.last_verified_at);
   const verifyStatus = str(row.verify_status);
+  const sourceLang = str(row.source_lang).toLowerCase();
   return {
     id: str(row.id),
     status: str(row.status),
@@ -313,6 +319,8 @@ export function mapD1RowToApiEvent(row: Record<string, unknown>): D1ApiEvent {
     ...(courseLanguage ? { courseLanguage } : {}),
     ...(lastVerifiedAt ? { lastVerifiedAt } : {}),
     ...(verifyStatus ? { verifyStatus } : {}),
+    // Originalsprache der Beschreibung (Migration 029, nur gesetzt wenn nicht leer)
+    ...(sourceLang ? { sourceLang } : {}),
   };
 }
 

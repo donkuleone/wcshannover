@@ -116,6 +116,7 @@ export function normalizeExportEvent(event: D1ApiEvent): Record<string, unknown>
     ['courseLanguage', text(event.courseLanguage)],
     ['lastVerifiedAt', text(event.lastVerifiedAt)],
     ['verifyStatus', text(event.verifyStatus)],
+    ['sourceLang', text(event.sourceLang).toLowerCase()],
   ];
   for (const [key, value] of optionalStrings) {
     if (value) out[key] = value;

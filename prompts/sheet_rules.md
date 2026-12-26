@@ -86,6 +86,7 @@ Für alle Kurse (`kategorie = kurs`) zusätzlich zu den Freitextfeldern nach Mö
 * `course_language`: ISO-Sprachcode (z. B. `de`, `en`, kommagetrennt bei zweisprachigen Kursen)
 * `last_verified_at`: `YYYY-MM-DD` (Datum der letzten Live-Prüfung)
 * `verify_status`: `ok`, `stale`, `archived`
+* `source_lang` *(allgemein für alle Events/Kurse, Migration 029)*: ISO-Code der Originalsprache von `beschreibung` (Standard für bestehende/deutschsprachige Einträge: `de`).
 
 ## 3. Redaktioneller Mikro-Content (`beschreibung`, Spalte M)
 Informativer, gut lesbarer Text auf Deutsch **ohne Markdown und ohne Aufzählungszeichen** — echter Mehrwert gegenüber knappen Veranstalter- oder WSDC-Listen, ohne Datum/Uhrzeit/Adresse/Preis aus `B/C/D/I/K` stumpf zu wiederholen.

@@ -34,7 +34,8 @@
       "wiederholung": "",
       "lat": 45.077069,
       "lng": 7.683437,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -63,7 +64,8 @@
       "wiederholung": "",
       "lat": 47.527231,
       "lng": 19.083646,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -93,7 +95,8 @@
       "wiederholung": "",
       "lat": 51.3397,
       "lng": 12.3731,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -123,7 +126,8 @@
       "wiederholung": "",
       "lat": 45.764,
       "lng": 4.8357,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -150,7 +154,8 @@
       "wiederholung": "",
       "lat": 46.035824,
       "lng": 14.524781,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -181,7 +186,8 @@
       "wiederholung": "",
       "lat": 48.178506,
       "lng": 11.531816,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -210,7 +216,8 @@
       "wiederholung": "",
       "lat": 52.52,
       "lng": 13.405,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -239,7 +246,8 @@
       "wiederholung": "",
       "lat": 52.344829,
       "lng": 4.842582,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -266,7 +274,8 @@
       "wiederholung": "",
       "lat": 47.478901,
       "lng": 19.04525,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -295,7 +304,8 @@
       "wiederholung": "",
       "lat": 52.400663,
       "lng": 16.919733,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -323,7 +333,8 @@
       "wiederholung": "",
       "lat": 53.19413,
       "lng": 5.82097,
-      "coordSource": ""
+      "coordSource": "",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -351,7 +362,8 @@
       "wiederholung": "",
       "lat": 40.425526,
       "lng": -3.650753,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -381,7 +393,8 @@
       "wiederholung": "",
       "lat": 59.325177,
       "lng": 14.391736,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -410,7 +423,8 @@
       "wiederholung": "",
       "lat": 47.645946,
       "lng": 9.16986,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -439,7 +453,8 @@
       "wiederholung": "",
       "lat": 50.772776,
       "lng": 6.111078,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -469,7 +484,8 @@
       "wiederholung": "",
       "lat": 48.068646,
       "lng": 7.867769,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -498,7 +514,8 @@
       "wiederholung": "",
       "lat": 32.775278,
       "lng": -96.804273,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -527,7 +544,8 @@
       "wiederholung": "",
       "lat": 57.700089,
       "lng": 11.956752,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -555,7 +573,8 @@
       "wiederholung": "",
       "lat": 51.111577,
       "lng": 17.060491,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -583,7 +602,8 @@
       "wiederholung": "",
       "lat": 47.501932,
       "lng": 19.060038,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -614,7 +634,8 @@
       "wiederholung": "",
       "lat": 47.50295,
       "lng": 19.039536,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -642,7 +663,8 @@
       "wiederholung": "",
       "lat": 28.42997,
       "lng": -81.472034,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -672,7 +694,8 @@
       "wiederholung": "",
       "lat": 51.5072,
       "lng": -0.1276,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -700,7 +723,8 @@
       "wiederholung": "",
       "lat": 36.144467,
       "lng": -86.68301,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -729,7 +753,8 @@
       "wiederholung": "",
       "lat": 48.1575,
       "lng": 14.0289,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -758,7 +783,8 @@
       "wiederholung": "",
       "lat": 42.028549,
       "lng": -71.250776,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -786,7 +812,8 @@
       "wiederholung": "",
       "lat": 47.51064,
       "lng": 21.6048,
-      "coordSource": ""
+      "coordSource": "",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -815,7 +842,8 @@
       "wiederholung": "Donnerstags",
       "lat": 52.400663,
       "lng": 16.919733,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -843,7 +871,8 @@
       "wiederholung": "",
       "lat": 47.460439,
       "lng": 19.045785,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -873,7 +902,8 @@
       "wiederholung": "",
       "lat": 48.068646,
       "lng": 7.867769,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -900,7 +930,8 @@
       "wiederholung": "",
       "lat": 52.261118,
       "lng": 10.526189,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -929,7 +960,8 @@
       "wiederholung": "",
       "lat": 49.186751,
       "lng": 16.618173,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -958,7 +990,8 @@
       "wiederholung": "",
       "lat": 44.8378,
       "lng": -0.5792,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -987,7 +1020,8 @@
       "wiederholung": "",
       "lat": 52.39006,
       "lng": 16.958507,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -1016,7 +1050,8 @@
       "wiederholung": "",
       "lat": 48.674451,
       "lng": 2.391842,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -1046,7 +1081,8 @@
       "wiederholung": "",
       "lat": 60.1699,
       "lng": 24.9384,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -1075,7 +1111,8 @@
       "wiederholung": "",
       "lat": 59.3293,
       "lng": 18.0686,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -1103,7 +1140,8 @@
       "wiederholung": "",
       "lat": 52.3951,
       "lng": 4.8501,
-      "coordSource": "sheet"
+      "coordSource": "sheet",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -1132,7 +1170,8 @@
       "wiederholung": "",
       "lat": 47.051737,
       "lng": 8.298509,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -1161,7 +1200,8 @@
       "wiederholung": "",
       "lat": 43.557763,
       "lng": 3.789703,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -1190,7 +1230,8 @@
       "wiederholung": "",
       "lat": 43.6047,
       "lng": 1.4442,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -1220,7 +1261,8 @@
       "wiederholung": "",
       "lat": 49.965846,
       "lng": 8.255836,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -1248,7 +1290,8 @@
       "wiederholung": "",
       "lat": 51.883228,
       "lng": 5.70871,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -1277,7 +1320,8 @@
       "wiederholung": "",
       "lat": 62.228668,
       "lng": 25.771314,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -1306,7 +1350,8 @@
       "wiederholung": "",
       "lat": 46.949048,
       "lng": 7.442419,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -1335,7 +1380,8 @@
       "wiederholung": "",
       "lat": 50.946253,
       "lng": 6.958146,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -1363,7 +1409,8 @@
       "wiederholung": "",
       "lat": 40.4168,
       "lng": -3.7038,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -1392,7 +1439,8 @@
       "wiederholung": "",
       "lat": 50.0647,
       "lng": 19.945,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -1421,7 +1469,8 @@
       "wiederholung": "",
       "lat": 50.660553,
       "lng": 5.596687,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -1450,7 +1499,8 @@
       "wiederholung": "",
       "lat": 60.36325,
       "lng": 5.3684,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -1479,7 +1529,8 @@
       "wiederholung": "",
       "lat": 44.922534,
       "lng": 4.91357,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -1507,7 +1558,8 @@
       "wiederholung": "",
       "lat": 51.4488,
       "lng": 5.4567,
-      "coordSource": "sheet"
+      "coordSource": "sheet",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -1537,7 +1589,8 @@
       "wiederholung": "Montags & Donnerstags",
       "lat": 48.2082,
       "lng": 16.3738,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -1568,7 +1621,8 @@
       "wiederholung": "",
       "lat": 47.4979,
       "lng": 19.0402,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -1597,7 +1651,8 @@
       "wiederholung": "Dienstags",
       "lat": 49.186751,
       "lng": 16.618173,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -1626,7 +1681,8 @@
       "wiederholung": "",
       "lat": 38.709886,
       "lng": -9.141518,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -1654,7 +1710,8 @@
       "wiederholung": "Dienstags",
       "lat": 50.103987,
       "lng": 14.46432,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -1683,7 +1740,8 @@
       "wiederholung": "Jeden 1. Mittwoch im Monat",
       "lat": 52.38953,
       "lng": 13.07783,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -1712,7 +1770,8 @@
       "wiederholung": "Mittwochs",
       "lat": 48.776601,
       "lng": 9.165227,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -1740,7 +1799,8 @@
       "wiederholung": "",
       "lat": 47.2184,
       "lng": -1.5536,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -1768,7 +1828,8 @@
       "wiederholung": "",
       "lat": 45.52025,
       "lng": -122.67419,
-      "coordSource": ""
+      "coordSource": "",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -1798,7 +1859,8 @@
       "wiederholung": "Donnerstags",
       "lat": 47.2692,
       "lng": 11.4041,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -1827,7 +1889,8 @@
       "wiederholung": "Donnerstags",
       "lat": 48.187,
       "lng": 16.3563,
-      "coordSource": "sheet"
+      "coordSource": "sheet",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -1857,7 +1920,8 @@
       "wiederholung": "Donnerstags",
       "lat": 50.946253,
       "lng": 6.958146,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -1886,7 +1950,8 @@
       "wiederholung": "",
       "lat": 65.036723,
       "lng": 25.445857,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -1914,7 +1979,8 @@
       "wiederholung": "Donnerstags",
       "lat": 51.233197,
       "lng": 6.784582,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -1944,7 +2010,8 @@
       "wiederholung": "Jeden 2. Freitag im Monat",
       "lat": 52.953419,
       "lng": -1.149646,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -1974,7 +2041,8 @@
       "wiederholung": "Freitags",
       "lat": 53.483749,
       "lng": -2.234662,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -2003,7 +2071,8 @@
       "wiederholung": "",
       "lat": 44.8378,
       "lng": -0.5792,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -2032,7 +2101,8 @@
       "wiederholung": "",
       "lat": 51.626184,
       "lng": 5.5405,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -2061,7 +2131,8 @@
       "wiederholung": "",
       "lat": 48.859319,
       "lng": 2.380956,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -2090,7 +2161,8 @@
       "wiederholung": "",
       "lat": 44.937849,
       "lng": 4.890339,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -2119,7 +2191,8 @@
       "wiederholung": "Jeden 1. & 3. Freitag im Monat",
       "lat": 49.4521,
       "lng": 11.0767,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -2149,7 +2222,8 @@
       "wiederholung": "",
       "lat": 59.291222,
       "lng": 18.082021,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -2177,7 +2251,8 @@
       "wiederholung": "",
       "lat": 47.391,
       "lng": 8.5108,
-      "coordSource": "sheet"
+      "coordSource": "sheet",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -2204,7 +2279,8 @@
       "wiederholung": "",
       "lat": 53.563261,
       "lng": 9.921508,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -2231,7 +2307,8 @@
       "wiederholung": "",
       "lat": 51.72212,
       "lng": 8.745551,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -2261,7 +2338,8 @@
       "wiederholung": "Freitags",
       "lat": 48.128273,
       "lng": 11.556329,
-      "coordSource": ""
+      "coordSource": "",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -2291,7 +2369,8 @@
       "wiederholung": "",
       "lat": 48.711407,
       "lng": 2.253735,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -2320,7 +2399,8 @@
       "wiederholung": "",
       "lat": 47.645946,
       "lng": 9.16986,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -2350,7 +2430,8 @@
       "wiederholung": "",
       "lat": 52.483969,
       "lng": 13.390458,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -2378,7 +2459,8 @@
       "wiederholung": "",
       "lat": 54.599181,
       "lng": -5.900747,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -2407,7 +2489,8 @@
       "wiederholung": "",
       "lat": 51.107994,
       "lng": -0.857328,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -2435,7 +2518,8 @@
       "wiederholung": "",
       "lat": 51.855754,
       "lng": 5.838247,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -2465,7 +2549,8 @@
       "wiederholung": "",
       "lat": 58.955454,
       "lng": 5.694131,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -2495,7 +2580,8 @@
       "wiederholung": "",
       "lat": 46.948,
       "lng": 7.4474,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -2524,7 +2610,8 @@
       "wiederholung": "",
       "lat": 49.4875,
       "lng": 8.466,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -2553,7 +2640,8 @@
       "wiederholung": "",
       "lat": 48.994479,
       "lng": 8.344339,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -2581,7 +2669,8 @@
       "wiederholung": "",
       "lat": 52.261118,
       "lng": 10.526189,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -2610,7 +2699,8 @@
       "wiederholung": "",
       "lat": 48.1351,
       "lng": 11.582,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -2639,7 +2729,8 @@
       "wiederholung": "",
       "lat": 56.887819,
       "lng": 14.782436,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -2669,7 +2760,8 @@
       "wiederholung": "",
       "lat": 48.3705,
       "lng": 10.8978,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -2696,7 +2788,8 @@
       "wiederholung": "",
       "lat": 52.421515,
       "lng": 10.798075,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -2724,7 +2817,8 @@
       "wiederholung": "Alle 2 Wochen samstags",
       "lat": 52.078639,
       "lng": 4.333844,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -2751,7 +2845,8 @@
       "wiederholung": "",
       "lat": 45.452151,
       "lng": 9.117285,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -2780,7 +2875,8 @@
       "wiederholung": "",
       "lat": 47.4988,
       "lng": 8.7237,
-      "coordSource": "sheet"
+      "coordSource": "sheet",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -2809,7 +2905,8 @@
       "wiederholung": "",
       "lat": 48.878451,
       "lng": 2.774446,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -2839,7 +2936,8 @@
       "wiederholung": "Samstags",
       "lat": 48.398983,
       "lng": 9.958304,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -2870,7 +2968,8 @@
       "wiederholung": "",
       "lat": 48.776601,
       "lng": 9.165227,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -2899,7 +2998,8 @@
       "wiederholung": "",
       "lat": 48.2006,
       "lng": 16.3772,
-      "coordSource": "sheet"
+      "coordSource": "sheet",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -2927,7 +3027,8 @@
       "wiederholung": "",
       "lat": 51.5072,
       "lng": -0.1276,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -2957,7 +3058,8 @@
       "wiederholung": "",
       "lat": 60.187463,
       "lng": 5.466421,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -2986,7 +3088,8 @@
       "wiederholung": "",
       "lat": 44.922534,
       "lng": 4.91357,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -3015,7 +3118,8 @@
       "wiederholung": "Sonntags",
       "lat": 48.187,
       "lng": 16.3563,
-      "coordSource": "sheet"
+      "coordSource": "sheet",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -3046,7 +3150,8 @@
       "wiederholung": "",
       "lat": 55.692564,
       "lng": 12.577568,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -3076,7 +3181,8 @@
       "wiederholung": "",
       "lat": 47.415266,
       "lng": 9.253676,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -3104,7 +3210,8 @@
       "wiederholung": "Dienstags",
       "lat": 38.709886,
       "lng": -9.141518,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -3133,7 +3240,8 @@
       "wiederholung": "Mittwochs",
       "lat": 48.124708,
       "lng": 11.537275,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -3161,7 +3269,8 @@
       "wiederholung": "Donnerstags",
       "lat": 52.368,
       "lng": 4.9041,
-      "coordSource": "sheet"
+      "coordSource": "sheet",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -3191,7 +3300,8 @@
       "wiederholung": "",
       "lat": 47.2184,
       "lng": -1.5536,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -3219,7 +3329,8 @@
       "wiederholung": "",
       "lat": 30.569991,
       "lng": -97.68736,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -3250,7 +3361,8 @@
       "wiederholung": "",
       "lat": 50.927345,
       "lng": 6.90355,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -3278,7 +3390,8 @@
       "wiederholung": "",
       "lat": 36.591749,
       "lng": -121.876986,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -3307,7 +3420,8 @@
       "wiederholung": "Donnerstags",
       "lat": 48.3705,
       "lng": 10.8978,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -3336,7 +3450,8 @@
       "wiederholung": "Donnerstags",
       "lat": 48.136898,
       "lng": 11.562043,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -3366,7 +3481,8 @@
       "wiederholung": "Donnerstags",
       "lat": 52.0282,
       "lng": 5.1684,
-      "coordSource": "sheet"
+      "coordSource": "sheet",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -3395,7 +3511,8 @@
       "wiederholung": "",
       "lat": 47.849126,
       "lng": 12.128546,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -3426,7 +3543,8 @@
       "wiederholung": "Freitags",
       "lat": 60.193799,
       "lng": 24.95598,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -3456,7 +3574,8 @@
       "wiederholung": "",
       "lat": 43.8367,
       "lng": 4.3601,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -3485,7 +3604,8 @@
       "wiederholung": "",
       "lat": 58.125413,
       "lng": 7.954052,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -3515,7 +3635,8 @@
       "wiederholung": "",
       "lat": 60.605886,
       "lng": 15.653918,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -3545,7 +3666,8 @@
       "wiederholung": "",
       "lat": 47.0707,
       "lng": 15.4395,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -3574,7 +3696,8 @@
       "wiederholung": "Jeden 1. & 3. Freitag im Monat",
       "lat": 47.464464,
       "lng": 19.029515,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -3604,7 +3727,8 @@
       "wiederholung": "",
       "lat": 56.669002,
       "lng": 16.341584,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -3633,7 +3757,8 @@
       "wiederholung": "",
       "lat": 50.0647,
       "lng": 19.945,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -3662,7 +3787,8 @@
       "wiederholung": "",
       "lat": 47.051737,
       "lng": 8.298509,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -3690,7 +3816,8 @@
       "wiederholung": "",
       "lat": 51.5072,
       "lng": -0.1276,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -3721,7 +3848,8 @@
       "wiederholung": "",
       "lat": 59.291222,
       "lng": 18.082021,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -3749,7 +3877,8 @@
       "wiederholung": "",
       "lat": 38.706994,
       "lng": -9.145693,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -3779,7 +3908,8 @@
       "wiederholung": "",
       "lat": 47.691826,
       "lng": 8.622878,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -3809,7 +3939,8 @@
       "wiederholung": "",
       "lat": 49.026624,
       "lng": 2.225904,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -3838,7 +3969,8 @@
       "wiederholung": "Jeden 1. & 3. Freitag im Monat",
       "lat": 53.427446,
       "lng": 14.530323,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -3866,7 +3998,8 @@
       "wiederholung": "",
       "lat": 52.417122,
       "lng": 9.737172,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -3894,7 +4027,8 @@
       "wiederholung": "",
       "lat": 52.417122,
       "lng": 9.737172,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -3924,7 +4058,8 @@
       "wiederholung": "Jeden 3. Samstag im Monat",
       "lat": 47.258666,
       "lng": 8.850644,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -3953,7 +4088,8 @@
       "wiederholung": "",
       "lat": 48.311109,
       "lng": 11.887262,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -3983,7 +4119,8 @@
       "wiederholung": "",
       "lat": 48.311109,
       "lng": 11.887262,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -4011,7 +4148,8 @@
       "wiederholung": "",
       "lat": 52.057683,
       "lng": -0.730056,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -4040,7 +4178,8 @@
       "wiederholung": "",
       "lat": 45.659787,
       "lng": 5.003983,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -4069,7 +4208,8 @@
       "wiederholung": "",
       "lat": 40.432135,
       "lng": -3.707264,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -4097,7 +4237,8 @@
       "wiederholung": "",
       "lat": 53.19413,
       "lng": 5.82097,
-      "coordSource": ""
+      "coordSource": "",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -4128,7 +4269,8 @@
       "wiederholung": "",
       "lat": 58.409814,
       "lng": 15.624525,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -4156,7 +4298,8 @@
       "wiederholung": "",
       "lat": 48.8566,
       "lng": 2.3522,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -4186,7 +4329,8 @@
       "wiederholung": "Jeden 3. Samstag im Monat",
       "lat": 47.5596,
       "lng": 7.5886,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -4215,7 +4359,8 @@
       "wiederholung": "",
       "lat": 49.006497,
       "lng": 12.062607,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -4244,7 +4389,8 @@
       "wiederholung": "",
       "lat": 48.516259,
       "lng": 9.058233,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -4273,7 +4419,8 @@
       "wiederholung": "Jeden 3. Samstag im Monat",
       "lat": 51.331634,
       "lng": 12.37884,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -4304,7 +4451,8 @@
       "wiederholung": "",
       "lat": 48.776601,
       "lng": 9.165227,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -4333,7 +4481,8 @@
       "wiederholung": "",
       "lat": 47.824971,
       "lng": 13.058246,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -4363,7 +4512,8 @@
       "wiederholung": "",
       "lat": 59.276643,
       "lng": 15.164822,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -4390,7 +4540,8 @@
       "wiederholung": "",
       "lat": 46.05953,
       "lng": 14.536374,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -4420,7 +4571,8 @@
       "wiederholung": "",
       "lat": 60.1699,
       "lng": 24.9384,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -4448,7 +4600,8 @@
       "wiederholung": "",
       "lat": 52.344829,
       "lng": 4.842582,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -4478,7 +4631,8 @@
       "wiederholung": "",
       "lat": 48.841425,
       "lng": 2.31755,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -4507,7 +4661,8 @@
       "wiederholung": "",
       "lat": 48.994479,
       "lng": 8.344339,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -4535,7 +4690,8 @@
       "wiederholung": "",
       "lat": 41.404549,
       "lng": 2.164817,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -4563,7 +4719,8 @@
       "wiederholung": "",
       "lat": 48.1351,
       "lng": 11.582,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -4591,7 +4748,8 @@
       "wiederholung": "",
       "lat": 38.705976,
       "lng": -9.152525,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -4619,7 +4777,8 @@
       "wiederholung": "Jeden 1. & 3. Sonntag im Monat",
       "lat": 51.446874,
       "lng": 5.457086,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -4649,7 +4808,8 @@
       "wiederholung": "",
       "lat": 60.193799,
       "lng": 24.95598,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -4676,7 +4836,8 @@
       "wiederholung": "",
       "lat": 53.17287,
       "lng": 8.195342,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -4704,7 +4865,8 @@
       "wiederholung": "",
       "lat": 38.25424,
       "lng": -85.75941,
-      "coordSource": ""
+      "coordSource": "",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -4733,7 +4895,8 @@
       "wiederholung": "",
       "lat": 55.9533,
       "lng": -3.1883,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -4762,7 +4925,8 @@
       "wiederholung": "",
       "lat": 49.613009,
       "lng": 6.137933,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -4791,7 +4955,8 @@
       "wiederholung": "",
       "lat": 48.289794,
       "lng": 14.305461,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -4820,7 +4985,8 @@
       "wiederholung": "",
       "lat": 51.087234,
       "lng": 13.639686,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -4851,7 +5017,8 @@
       "wiederholung": "",
       "lat": 59.9139,
       "lng": 10.7522,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -4881,7 +5048,8 @@
       "wiederholung": "",
       "lat": 47.0707,
       "lng": 15.4395,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -4909,7 +5077,8 @@
       "wiederholung": "",
       "lat": 39.81963,
       "lng": -75.546765,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -4939,7 +5108,8 @@
       "wiederholung": "",
       "lat": 47.504009,
       "lng": 8.766331,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -4967,7 +5137,8 @@
       "wiederholung": "",
       "lat": 45.741289,
       "lng": 4.842945,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -4997,7 +5168,8 @@
       "wiederholung": "",
       "lat": 46.2044,
       "lng": 6.1432,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -5026,7 +5198,8 @@
       "wiederholung": "",
       "lat": 48.8566,
       "lng": 2.3522,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -5057,7 +5230,8 @@
       "wiederholung": "",
       "lat": 59.291222,
       "lng": 18.082021,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -5086,7 +5260,8 @@
       "wiederholung": "",
       "lat": 51.469803,
       "lng": 7.268652,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -5116,7 +5291,8 @@
       "wiederholung": "",
       "lat": 47.5596,
       "lng": 7.5886,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -5145,7 +5321,8 @@
       "wiederholung": "",
       "lat": 52.52,
       "lng": 13.405,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -5172,7 +5349,8 @@
       "wiederholung": "",
       "lat": 52.405503,
       "lng": 9.794793,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -5201,7 +5379,8 @@
       "wiederholung": "",
       "lat": 45.764,
       "lng": 4.8357,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -5228,7 +5407,8 @@
       "wiederholung": "",
       "lat": 52.261118,
       "lng": 10.526189,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -5257,7 +5437,8 @@
       "wiederholung": "",
       "lat": 51.233197,
       "lng": 6.784582,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -5287,7 +5468,8 @@
       "wiederholung": "",
       "lat": 46.2044,
       "lng": 6.1432,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -5317,7 +5499,8 @@
       "wiederholung": "",
       "lat": 47.24222,
       "lng": 6.007848,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -5346,7 +5529,8 @@
       "wiederholung": "",
       "lat": 50.750609,
       "lng": 7.130781,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -5373,7 +5557,8 @@
       "wiederholung": "",
       "lat": 51.959565,
       "lng": 7.623149,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -5402,7 +5587,8 @@
       "wiederholung": "",
       "lat": 47.6494,
       "lng": 9.1749,
-      "coordSource": "sheet"
+      "coordSource": "sheet",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -5430,7 +5616,8 @@
       "wiederholung": "",
       "lat": 47.391,
       "lng": 8.5108,
-      "coordSource": "sheet"
+      "coordSource": "sheet",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -5461,7 +5648,8 @@
       "wiederholung": "",
       "lat": 48.776601,
       "lng": 9.165227,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -5489,7 +5677,8 @@
       "wiederholung": "",
       "lat": 52.249799,
       "lng": 10.530656,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -5517,7 +5706,8 @@
       "wiederholung": "",
       "lat": 46.948,
       "lng": 7.4474,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -5547,7 +5737,8 @@
       "wiederholung": "",
       "lat": 52.038156,
       "lng": 8.48567,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -5576,7 +5767,8 @@
       "wiederholung": "",
       "lat": 50.109014,
       "lng": 8.670041,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -5605,7 +5797,8 @@
       "wiederholung": "",
       "lat": 50.865722,
       "lng": 5.835948,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -5634,7 +5827,8 @@
       "wiederholung": "",
       "lat": 52.37493,
       "lng": 9.699736,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -5664,7 +5858,8 @@
       "wiederholung": "",
       "lat": 47.4988,
       "lng": 8.7237,
-      "coordSource": "sheet"
+      "coordSource": "sheet",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -5695,7 +5890,8 @@
       "wiederholung": "Dienstags",
       "lat": 63.8258,
       "lng": 20.263,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -5725,7 +5921,8 @@
       "wiederholung": "",
       "lat": 51.265284,
       "lng": -1.0861,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -5755,7 +5952,8 @@
       "wiederholung": "",
       "lat": 47.0707,
       "lng": 15.4395,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -5786,7 +5984,8 @@
       "wiederholung": "",
       "lat": 47.018615,
       "lng": 20.281393,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -5816,7 +6015,8 @@
       "wiederholung": "",
       "lat": 48.736422,
       "lng": 9.315286,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -5846,7 +6046,8 @@
       "wiederholung": "",
       "lat": 58.409814,
       "lng": 15.624525,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -5874,7 +6075,8 @@
       "wiederholung": "",
       "lat": 51.5072,
       "lng": -0.1276,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -5901,7 +6103,8 @@
       "wiederholung": "",
       "lat": 53.469878,
       "lng": 9.96255,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -5930,7 +6133,8 @@
       "wiederholung": "",
       "lat": 32.718819,
       "lng": -117.172375,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -5959,7 +6163,8 @@
       "wiederholung": "",
       "lat": 51.111125,
       "lng": 17.011791,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -5987,7 +6192,8 @@
       "wiederholung": "",
       "lat": 43.592659,
       "lng": 1.448032,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -6015,7 +6221,8 @@
       "wiederholung": "",
       "lat": 48.178506,
       "lng": 11.531816,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -6044,7 +6251,8 @@
       "wiederholung": "",
       "lat": 45.764,
       "lng": 4.8357,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -6072,7 +6280,8 @@
       "wiederholung": "",
       "lat": 51.751408,
       "lng": -1.298488,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -6099,7 +6308,8 @@
       "wiederholung": "",
       "lat": 52.030603,
       "lng": 8.526308,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -6127,7 +6337,8 @@
       "wiederholung": "",
       "lat": 53.19413,
       "lng": 5.82097,
-      "coordSource": ""
+      "coordSource": "",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -6157,7 +6368,8 @@
       "wiederholung": "",
       "lat": 48.491043,
       "lng": 7.682893,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -6186,7 +6398,8 @@
       "wiederholung": "",
       "lat": 48.811351,
       "lng": 2.143069,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -6216,7 +6429,8 @@
       "wiederholung": "",
       "lat": 46.544859,
       "lng": 6.587417,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -6244,7 +6458,8 @@
       "wiederholung": "",
       "lat": 50.650312,
       "lng": 5.616197,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -6274,7 +6489,8 @@
       "wiederholung": "",
       "lat": 59.870679,
       "lng": 17.66832,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -6305,7 +6521,8 @@
       "wiederholung": "",
       "lat": 59.291222,
       "lng": 18.082021,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -6333,7 +6550,8 @@
       "wiederholung": "",
       "lat": 40.412435,
       "lng": -3.702297,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -6366,7 +6584,8 @@
       "wiederholung": "",
       "lat": 48.3666,
       "lng": 10.8856,
-      "coordSource": "manual"
+      "coordSource": "manual",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -6396,7 +6615,8 @@
       "wiederholung": "",
       "lat": 50.7374,
       "lng": 7.0982,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -6425,7 +6645,8 @@
       "wiederholung": "",
       "lat": 49.006497,
       "lng": 12.062607,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -6455,7 +6676,8 @@
       "wiederholung": "",
       "lat": 48.332507,
       "lng": 14.303187,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -6483,7 +6705,8 @@
       "wiederholung": "",
       "lat": 47.5427,
       "lng": 7.5956,
-      "coordSource": "sheet"
+      "coordSource": "sheet",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -6511,7 +6734,8 @@
       "wiederholung": "",
       "lat": 52.344829,
       "lng": 4.842582,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -6540,7 +6764,8 @@
       "wiederholung": "",
       "lat": 45.077069,
       "lng": 7.683437,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -6569,7 +6794,8 @@
       "wiederholung": "",
       "lat": 51.000948,
       "lng": 4.484556,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -6598,7 +6824,8 @@
       "wiederholung": "",
       "lat": 48.994479,
       "lng": 8.344339,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -6628,7 +6855,8 @@
       "wiederholung": "Montags",
       "lat": 69.654092,
       "lng": 18.960361,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -6657,7 +6885,8 @@
       "wiederholung": "",
       "lat": 47.4988,
       "lng": 8.7237,
-      "coordSource": "sheet"
+      "coordSource": "sheet",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -6685,7 +6914,8 @@
       "wiederholung": "",
       "lat": 50.857327,
       "lng": 4.699575,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -6715,7 +6945,8 @@
       "wiederholung": "Mittwochs",
       "lat": 59.870679,
       "lng": 17.66832,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -6743,7 +6974,8 @@
       "wiederholung": "",
       "lat": 35.308915,
       "lng": -80.750529,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -6773,7 +7005,8 @@
       "wiederholung": "",
       "lat": 59.879304,
       "lng": 29.910353,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -6804,7 +7037,8 @@
       "wiederholung": "",
       "lat": 47.3769,
       "lng": 8.5417,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -6833,7 +7067,8 @@
       "wiederholung": "",
       "lat": 43.450094,
       "lng": -80.489486,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -6861,7 +7096,8 @@
       "wiederholung": "Jeden 1. Donnerstag im Monat",
       "lat": 50.117517,
       "lng": 8.671282,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -6888,7 +7124,8 @@
       "wiederholung": "",
       "lat": 51.965515,
       "lng": 7.600188,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -6918,7 +7155,8 @@
       "wiederholung": "",
       "lat": 47.0707,
       "lng": 15.4395,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -6950,7 +7188,8 @@
       "wiederholung": "",
       "lat": 50.611289,
       "lng": 3.111347,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -6979,7 +7218,8 @@
       "wiederholung": "",
       "lat": 45.764,
       "lng": 4.8357,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -7009,7 +7249,8 @@
       "wiederholung": "",
       "lat": 50.217252,
       "lng": 8.615993,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -7042,7 +7283,8 @@
       "wiederholung": "",
       "lat": 54.004641,
       "lng": -6.396971,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -7071,7 +7313,8 @@
       "wiederholung": "Jeden 1. Freitag im Monat",
       "lat": 50.772776,
       "lng": 6.111078,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -7100,7 +7343,8 @@
       "wiederholung": "Jeden 1. Freitag im Monat",
       "lat": 50.226,
       "lng": 8.6241,
-      "coordSource": ""
+      "coordSource": "",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -7129,7 +7373,8 @@
       "wiederholung": "",
       "lat": 62.228668,
       "lng": 25.771314,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -7158,7 +7403,8 @@
       "wiederholung": "Jeden 1. Freitag im Monat",
       "lat": 49.340124,
       "lng": 8.424382,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -7188,7 +7434,8 @@
       "wiederholung": "",
       "lat": 48.711407,
       "lng": 2.253735,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -7218,7 +7465,8 @@
       "wiederholung": "",
       "lat": 52.483969,
       "lng": 13.390458,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -7247,7 +7495,8 @@
       "wiederholung": "",
       "lat": 50.946253,
       "lng": 6.958146,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -7276,7 +7525,8 @@
       "wiederholung": "",
       "lat": 53.5511,
       "lng": 9.9937,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -7305,7 +7555,8 @@
       "wiederholung": "",
       "lat": 48.1351,
       "lng": 11.582,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -7334,7 +7585,8 @@
       "wiederholung": "",
       "lat": 47.504536,
       "lng": 19.137411,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -7364,7 +7616,8 @@
       "wiederholung": "",
       "lat": 59.276643,
       "lng": 15.164822,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -7394,7 +7647,8 @@
       "wiederholung": "",
       "lat": 60.1699,
       "lng": 24.9384,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -7423,7 +7677,8 @@
       "wiederholung": "",
       "lat": 51.000948,
       "lng": 4.484556,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -7451,7 +7706,8 @@
       "wiederholung": "Jeden 1. Sonntag im Monat",
       "lat": 47.505631,
       "lng": 19.061433,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -7481,7 +7737,8 @@
       "wiederholung": "",
       "lat": 60.36325,
       "lng": 5.3684,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -7511,7 +7768,8 @@
       "wiederholung": "",
       "lat": 47.498533,
       "lng": 8.72352,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -7540,7 +7798,8 @@
       "wiederholung": "",
       "lat": 48.2683,
       "lng": 7.7274,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -7569,7 +7828,8 @@
       "wiederholung": "",
       "lat": 38.600881,
       "lng": -121.432933,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -7597,7 +7857,8 @@
       "wiederholung": "",
       "lat": 47.2184,
       "lng": -1.5536,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -7626,7 +7887,8 @@
       "wiederholung": "",
       "lat": 50.0647,
       "lng": 19.945,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -7658,7 +7920,8 @@
       "wiederholung": "",
       "lat": 51.507446,
       "lng": -0.127765,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -7688,7 +7951,8 @@
       "wiederholung": "",
       "lat": 47.504009,
       "lng": 8.766331,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -7718,7 +7982,8 @@
       "wiederholung": "",
       "lat": 56.669002,
       "lng": 16.341584,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -7746,7 +8011,8 @@
       "wiederholung": "",
       "lat": 51.5072,
       "lng": -0.1276,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -7774,7 +8040,8 @@
       "wiederholung": "",
       "lat": 51.5072,
       "lng": -0.1276,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -7803,7 +8070,8 @@
       "wiederholung": "",
       "lat": 52.97479,
       "lng": 5.79714,
-      "coordSource": "existing"
+      "coordSource": "existing",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -7831,7 +8099,8 @@
       "wiederholung": "",
       "lat": 52.057683,
       "lng": -0.730056,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -7860,7 +8129,8 @@
       "wiederholung": "Alle 4 Wochen samstags",
       "lat": 52.175166,
       "lng": 4.47195,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -7889,7 +8159,8 @@
       "wiederholung": "",
       "lat": 40.432135,
       "lng": -3.707264,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -7918,7 +8189,8 @@
       "wiederholung": "",
       "lat": 48.811351,
       "lng": 2.143069,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -7945,7 +8217,8 @@
       "wiederholung": "",
       "lat": 53.511336,
       "lng": 10.251835,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -7972,7 +8245,8 @@
       "wiederholung": "",
       "lat": 52.387793,
       "lng": 9.714052,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -8000,7 +8274,8 @@
       "wiederholung": "",
       "lat": 51.5072,
       "lng": -0.1276,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -8029,7 +8304,8 @@
       "wiederholung": "",
       "lat": 44.922534,
       "lng": 4.91357,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -8056,7 +8332,8 @@
       "wiederholung": "",
       "lat": 51.734193,
       "lng": 9.010703,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -8085,7 +8362,8 @@
       "wiederholung": "",
       "lat": 47.498533,
       "lng": 8.72352,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -8113,7 +8391,8 @@
       "wiederholung": "",
       "lat": 50.650312,
       "lng": 5.616197,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -8141,7 +8420,8 @@
       "wiederholung": "",
       "lat": 47.392403,
       "lng": 8.515698,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -8169,7 +8449,8 @@
       "wiederholung": "",
       "lat": 42.422077,
       "lng": -8.835337,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -8199,7 +8480,8 @@
       "wiederholung": "",
       "lat": 47.2184,
       "lng": -1.5536,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -8228,7 +8510,8 @@
       "wiederholung": "",
       "lat": 29.535667,
       "lng": -98.564008,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -8258,7 +8541,8 @@
       "wiederholung": "",
       "lat": 50.92724,
       "lng": 6.944043,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -8286,7 +8570,8 @@
       "wiederholung": "",
       "lat": 48.009625,
       "lng": 7.82774,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -8316,7 +8601,8 @@
       "wiederholung": "",
       "lat": 50.0755,
       "lng": 14.4378,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -8344,7 +8630,8 @@
       "wiederholung": "",
       "lat": 51.5072,
       "lng": -0.1276,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -8376,7 +8663,8 @@
       "wiederholung": "",
       "lat": 51.448906,
       "lng": -0.576894,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -8405,7 +8693,8 @@
       "wiederholung": "",
       "lat": 59.3293,
       "lng": 18.0686,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -8434,7 +8723,8 @@
       "wiederholung": "",
       "lat": 47.645946,
       "lng": 9.16986,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -8466,7 +8756,8 @@
       "wiederholung": "",
       "lat": 48.994479,
       "lng": 8.344339,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -8495,7 +8786,8 @@
       "wiederholung": "",
       "lat": 52.09477,
       "lng": 9.339039,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -8523,7 +8815,8 @@
       "wiederholung": "",
       "lat": 52.09477,
       "lng": 9.339039,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -8552,7 +8845,8 @@
       "wiederholung": "",
       "lat": 49.607792,
       "lng": 6.123132,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -8580,7 +8874,8 @@
       "wiederholung": "",
       "lat": 41.404549,
       "lng": 2.164817,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -8610,7 +8905,8 @@
       "wiederholung": "",
       "lat": 47.498533,
       "lng": 8.72352,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -8639,7 +8935,8 @@
       "wiederholung": "",
       "lat": 48.8566,
       "lng": 2.3522,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -8668,7 +8965,8 @@
       "wiederholung": "",
       "lat": 45.43075,
       "lng": -122.77193,
-      "coordSource": ""
+      "coordSource": "",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -8697,7 +8995,8 @@
       "wiederholung": "",
       "lat": -42.882586,
       "lng": 147.331016,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -8726,7 +9025,8 @@
       "wiederholung": "",
       "lat": 62.488315,
       "lng": 27.777111,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -8757,7 +9057,8 @@
       "wiederholung": "",
       "lat": 53.469878,
       "lng": 9.96255,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -8787,7 +9088,8 @@
       "wiederholung": "",
       "lat": 48.736422,
       "lng": 9.315286,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -8816,7 +9118,8 @@
       "wiederholung": "",
       "lat": 48.994479,
       "lng": 8.344339,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -8845,7 +9148,8 @@
       "wiederholung": "",
       "lat": 40.71273,
       "lng": -74.00602,
-      "coordSource": ""
+      "coordSource": "",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -8873,7 +9177,8 @@
       "wiederholung": "",
       "lat": 43.609476,
       "lng": 1.332277,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -8903,7 +9208,8 @@
       "wiederholung": "",
       "lat": 58.409814,
       "lng": 15.624525,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -8931,7 +9237,8 @@
       "wiederholung": "",
       "lat": 53.5511,
       "lng": 9.9937,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -8961,7 +9268,8 @@
       "wiederholung": "",
       "lat": 47.051737,
       "lng": 8.298509,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -8991,7 +9299,8 @@
       "wiederholung": "",
       "lat": 47.5596,
       "lng": 7.5886,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -9020,7 +9329,8 @@
       "wiederholung": "",
       "lat": 52.52,
       "lng": 13.405,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -9049,7 +9359,8 @@
       "wiederholung": "",
       "lat": 47.999,
       "lng": 7.8421,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -9079,7 +9390,8 @@
       "wiederholung": "",
       "lat": 59.325177,
       "lng": 14.391736,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -9109,7 +9421,8 @@
       "wiederholung": "",
       "lat": 43.637995,
       "lng": 5.178387,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -9139,7 +9452,8 @@
       "wiederholung": "",
       "lat": 46.544859,
       "lng": 6.587417,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -9168,7 +9482,8 @@
       "wiederholung": "",
       "lat": 46.535412,
       "lng": 6.665655,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -9198,7 +9513,8 @@
       "wiederholung": "",
       "lat": 59.870679,
       "lng": 17.66832,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -9226,7 +9542,8 @@
       "wiederholung": "",
       "lat": 50.864698,
       "lng": 4.69329,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -9254,7 +9571,8 @@
       "wiederholung": "",
       "lat": 47.391,
       "lng": 8.5108,
-      "coordSource": "sheet"
+      "coordSource": "sheet",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -9282,7 +9600,8 @@
       "wiederholung": "",
       "lat": 49.63524,
       "lng": 8.360045,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -9312,7 +9631,8 @@
       "wiederholung": "",
       "lat": 50.7374,
       "lng": 7.0982,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -9341,7 +9661,8 @@
       "wiederholung": "",
       "lat": 49.006497,
       "lng": 12.062607,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -9370,7 +9691,8 @@
       "wiederholung": "",
       "lat": 48.516259,
       "lng": 9.058233,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -9400,7 +9722,8 @@
       "wiederholung": "",
       "lat": 48.830139,
       "lng": 9.301399,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -9429,7 +9752,8 @@
       "wiederholung": "",
       "lat": 47.824971,
       "lng": 13.058246,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -9459,7 +9783,8 @@
       "wiederholung": "",
       "lat": 59.276643,
       "lng": 15.164822,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -9486,7 +9811,8 @@
       "wiederholung": "",
       "lat": 51.734193,
       "lng": 9.010703,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -9515,7 +9841,8 @@
       "wiederholung": "",
       "lat": 47.498533,
       "lng": 8.72352,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -9544,7 +9871,8 @@
       "wiederholung": "",
       "lat": 38.958277,
       "lng": -77.355924,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -9572,7 +9900,8 @@
       "wiederholung": "",
       "lat": 63.4305,
       "lng": 10.3951,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -9600,7 +9929,8 @@
       "wiederholung": "",
       "lat": 51.5072,
       "lng": -0.1276,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -9629,7 +9959,8 @@
       "wiederholung": "",
       "lat": -41.2888,
       "lng": 174.77721,
-      "coordSource": ""
+      "coordSource": "",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -9658,7 +9989,8 @@
       "wiederholung": "",
       "lat": 62.228668,
       "lng": 25.771314,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -9688,7 +10020,8 @@
       "wiederholung": "",
       "lat": 48.711407,
       "lng": 2.253735,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -9717,7 +10050,8 @@
       "wiederholung": "",
       "lat": 47.645946,
       "lng": 9.16986,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -9747,7 +10081,8 @@
       "wiederholung": "",
       "lat": 52.483969,
       "lng": 13.390458,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -9778,7 +10113,8 @@
       "wiederholung": "",
       "lat": 50.86219,
       "lng": 4.326826,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -9807,7 +10143,8 @@
       "wiederholung": "",
       "lat": 48.178506,
       "lng": 11.531816,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -9836,7 +10173,8 @@
       "wiederholung": "",
       "lat": 45.764,
       "lng": 4.8357,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -9864,7 +10202,8 @@
       "wiederholung": "",
       "lat": 51.751408,
       "lng": -1.298488,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -9894,7 +10233,8 @@
       "wiederholung": "",
       "lat": 48.1351,
       "lng": 11.582,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -9922,7 +10262,8 @@
       "wiederholung": "",
       "lat": 50.650312,
       "lng": 5.616197,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -9951,7 +10292,8 @@
       "wiederholung": "",
       "lat": 49.340124,
       "lng": 8.424382,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -9978,7 +10320,8 @@
       "wiederholung": "",
       "lat": 53.511336,
       "lng": 10.251835,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -10005,7 +10348,8 @@
       "wiederholung": "",
       "lat": 51.96251,
       "lng": 7.62519,
-      "coordSource": ""
+      "coordSource": "",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -10033,7 +10377,8 @@
       "wiederholung": "",
       "lat": 51.5072,
       "lng": -0.1276,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -10063,7 +10408,8 @@
       "wiederholung": "",
       "lat": 48.841425,
       "lng": 2.31755,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -10093,7 +10439,8 @@
       "wiederholung": "",
       "lat": 60.36325,
       "lng": 5.3684,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -10120,7 +10467,8 @@
       "wiederholung": "",
       "lat": 51.734193,
       "lng": 9.010703,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -10150,7 +10498,8 @@
       "wiederholung": "",
       "lat": 47.498533,
       "lng": 8.72352,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -10178,7 +10527,8 @@
       "wiederholung": "",
       "lat": 39.589476,
       "lng": -104.880005,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -10207,7 +10557,8 @@
       "wiederholung": "",
       "lat": 51.5258,
       "lng": 5.9747,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -10236,7 +10587,8 @@
       "wiederholung": "",
       "lat": 30.09809,
       "lng": -95.44058,
-      "coordSource": ""
+      "coordSource": "",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -10264,7 +10616,8 @@
       "wiederholung": "",
       "lat": 47.2184,
       "lng": -1.5536,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -10293,7 +10646,8 @@
       "wiederholung": "",
       "lat": 49.613009,
       "lng": 6.137933,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -10322,7 +10676,8 @@
       "wiederholung": "",
       "lat": 47.4979,
       "lng": 19.0402,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -10351,7 +10706,8 @@
       "wiederholung": "",
       "lat": 34.693957,
       "lng": -118.189428,
-      "coordSource": "existing"
+      "coordSource": "existing",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -10380,7 +10736,8 @@
       "wiederholung": "",
       "lat": 47.051737,
       "lng": 8.298509,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -10408,7 +10765,8 @@
       "wiederholung": "",
       "lat": 47.392403,
       "lng": 8.515698,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -10438,7 +10796,8 @@
       "wiederholung": "",
       "lat": 49.026624,
       "lng": 2.225904,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -10467,7 +10826,8 @@
       "wiederholung": "",
       "lat": 50.0647,
       "lng": 19.945,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -10496,7 +10856,8 @@
       "wiederholung": "",
       "lat": 40.432135,
       "lng": -3.707264,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -10525,7 +10886,8 @@
       "wiederholung": "",
       "lat": 45.764,
       "lng": 4.8357,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -10554,7 +10916,8 @@
       "wiederholung": "",
       "lat": 51.233197,
       "lng": 6.784582,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -10584,7 +10947,8 @@
       "wiederholung": "",
       "lat": 59.870679,
       "lng": 17.66832,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -10614,7 +10978,8 @@
       "wiederholung": "",
       "lat": 47.499253,
       "lng": 8.745764,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -10644,7 +11009,8 @@
       "wiederholung": "",
       "lat": 51.431162,
       "lng": 6.781384,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -10673,7 +11039,8 @@
       "wiederholung": "",
       "lat": 49.006497,
       "lng": 12.062607,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -10703,7 +11070,8 @@
       "wiederholung": "",
       "lat": 50.217252,
       "lng": 8.615993,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -10732,7 +11100,8 @@
       "wiederholung": "",
       "lat": 59.9186,
       "lng": 10.738443,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -10761,7 +11130,8 @@
       "wiederholung": "",
       "lat": 47.498533,
       "lng": 8.72352,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -10789,7 +11159,8 @@
       "wiederholung": "",
       "lat": 47.392403,
       "lng": 8.515698,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -10818,7 +11189,8 @@
       "wiederholung": "",
       "lat": 50.0647,
       "lng": 19.945,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -10846,7 +11218,8 @@
       "wiederholung": "",
       "lat": 42.052152,
       "lng": -88.033779,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -10876,7 +11249,8 @@
       "wiederholung": "",
       "lat": 45.764,
       "lng": 4.8357,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -10905,7 +11279,8 @@
       "wiederholung": "",
       "lat": 50.9375,
       "lng": 6.9603,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -10935,7 +11310,8 @@
       "wiederholung": "",
       "lat": 48.736422,
       "lng": 9.315286,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -10965,7 +11341,8 @@
       "wiederholung": "",
       "lat": 47.504009,
       "lng": 8.766331,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -10993,7 +11370,8 @@
       "wiederholung": "",
       "lat": 51.5072,
       "lng": -0.1276,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -11021,7 +11399,8 @@
       "wiederholung": "",
       "lat": 42.346683,
       "lng": -71.25882,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -11049,7 +11428,8 @@
       "wiederholung": "",
       "lat": 51.658752,
       "lng": -0.088148,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -11076,7 +11456,8 @@
       "wiederholung": "",
       "lat": 52.250048,
       "lng": 10.531584,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -11104,7 +11485,8 @@
       "wiederholung": "",
       "lat": 52.064175,
       "lng": 5.136305,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -11134,7 +11516,8 @@
       "wiederholung": "",
       "lat": 58.409814,
       "lng": 15.624525,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -11165,7 +11548,8 @@
       "wiederholung": "",
       "lat": 25.7745,
       "lng": -80.1709,
-      "coordSource": "manual"
+      "coordSource": "manual",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -11195,7 +11579,8 @@
       "wiederholung": "",
       "lat": 48.830139,
       "lng": 9.301399,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -11227,7 +11612,8 @@
       "wiederholung": "",
       "lat": 48.3666,
       "lng": 10.8856,
-      "coordSource": "manual"
+      "coordSource": "manual",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -11256,7 +11642,8 @@
       "wiederholung": "",
       "lat": 50.946253,
       "lng": 6.958146,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -11284,7 +11671,8 @@
       "wiederholung": "",
       "lat": 41.404549,
       "lng": 2.164817,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -11313,7 +11701,8 @@
       "wiederholung": "",
       "lat": 51.000948,
       "lng": 4.484556,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -11343,7 +11732,8 @@
       "wiederholung": "",
       "lat": 47.498533,
       "lng": 8.72352,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -11371,7 +11761,8 @@
       "wiederholung": "",
       "lat": 47.392403,
       "lng": 8.515698,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -11401,7 +11792,8 @@
       "wiederholung": "",
       "lat": 47.2184,
       "lng": -1.5536,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -11429,7 +11821,8 @@
       "wiederholung": "",
       "lat": 47.618258,
       "lng": -122.20116,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -11457,7 +11850,8 @@
       "wiederholung": "",
       "lat": 36.15631,
       "lng": -95.99275,
-      "coordSource": ""
+      "coordSource": "",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -11488,7 +11882,8 @@
       "wiederholung": "",
       "lat": 51.5072,
       "lng": -0.1276,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -11518,7 +11913,8 @@
       "wiederholung": "",
       "lat": 47.5596,
       "lng": 7.5886,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -11547,7 +11943,8 @@
       "wiederholung": "",
       "lat": 52.52,
       "lng": 13.405,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -11577,7 +11974,8 @@
       "wiederholung": "",
       "lat": 51.233111,
       "lng": 6.784638,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -11606,7 +12004,8 @@
       "wiederholung": "",
       "lat": 48.811351,
       "lng": 2.143069,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -11636,7 +12035,8 @@
       "wiederholung": "",
       "lat": 43.637995,
       "lng": 5.178387,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -11665,7 +12065,8 @@
       "wiederholung": "",
       "lat": 47.498533,
       "lng": 8.72352,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -11693,7 +12094,8 @@
       "wiederholung": "",
       "lat": 41.9028,
       "lng": 12.4964,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -11721,7 +12123,8 @@
       "wiederholung": "",
       "lat": 40.418726,
       "lng": -80.058698,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -11749,7 +12152,8 @@
       "wiederholung": "",
       "lat": 48.397759,
       "lng": 9.995153,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -11778,7 +12182,8 @@
       "wiederholung": "",
       "lat": 52.079984,
       "lng": 4.311346,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -11806,7 +12211,8 @@
       "wiederholung": "",
       "lat": 51.5072,
       "lng": -0.1276,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -11836,7 +12242,8 @@
       "wiederholung": "",
       "lat": 47.499253,
       "lng": 8.745764,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -11866,7 +12273,8 @@
       "wiederholung": "",
       "lat": 48.711407,
       "lng": 2.253735,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -11896,7 +12304,8 @@
       "wiederholung": "",
       "lat": 52.483969,
       "lng": 13.390458,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -11926,7 +12335,8 @@
       "wiederholung": "",
       "lat": 50.946253,
       "lng": 6.958146,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -11955,7 +12365,8 @@
       "wiederholung": "",
       "lat": 45.764,
       "lng": 4.8357,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -11985,7 +12396,8 @@
       "wiederholung": "",
       "lat": 58.955454,
       "lng": 5.694131,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -12013,7 +12425,8 @@
       "wiederholung": "",
       "lat": 51.751408,
       "lng": -1.298488,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -12043,7 +12456,8 @@
       "wiederholung": "",
       "lat": 49.771736,
       "lng": 6.658779,
-      "coordSource": "sheet"
+      "coordSource": "sheet",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -12073,7 +12487,8 @@
       "wiederholung": "",
       "lat": 50.7374,
       "lng": 7.0982,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -12103,7 +12518,8 @@
       "wiederholung": "",
       "lat": 47.498533,
       "lng": 8.72352,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -12134,7 +12550,8 @@
       "wiederholung": "",
       "lat": 49.475765,
       "lng": 11.110343,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -12162,7 +12579,8 @@
       "wiederholung": "",
       "lat": 37.438311,
       "lng": 126.459703,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -12190,7 +12608,8 @@
       "wiederholung": "",
       "lat": 47.392403,
       "lng": 8.515698,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -12219,7 +12638,8 @@
       "wiederholung": "",
       "lat": 62.228668,
       "lng": 25.771314,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -12248,7 +12668,8 @@
       "wiederholung": "",
       "lat": 52.974786,
       "lng": 5.797141,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -12276,7 +12697,8 @@
       "wiederholung": "",
       "lat": 51.658752,
       "lng": -0.088148,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -12305,7 +12727,8 @@
       "wiederholung": "",
       "lat": 48.811351,
       "lng": 2.143069,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -12335,7 +12758,8 @@
       "wiederholung": "",
       "lat": 43.637995,
       "lng": 5.178387,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -12364,7 +12788,8 @@
       "wiederholung": "",
       "lat": 47.498533,
       "lng": 8.72352,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -12392,7 +12817,8 @@
       "wiederholung": "",
       "lat": 46.0569,
       "lng": 14.5058,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -12421,7 +12847,8 @@
       "wiederholung": "",
       "lat": 1.31295,
       "lng": 103.853971,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -12449,7 +12876,8 @@
       "wiederholung": "",
       "lat": 51.5072,
       "lng": -0.1276,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -12477,7 +12905,8 @@
       "wiederholung": "",
       "lat": 47.383269,
       "lng": 8.49899,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -12508,7 +12937,8 @@
       "wiederholung": "",
       "lat": 47.2184,
       "lng": -1.5536,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -12539,7 +12969,8 @@
       "wiederholung": "",
       "lat": 50.862177,
       "lng": 4.326755,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -12569,7 +13000,8 @@
       "wiederholung": "",
       "lat": 48.132895,
       "lng": 11.623948,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -12598,7 +13030,8 @@
       "wiederholung": "",
       "lat": 50.946253,
       "lng": 6.958146,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -12626,7 +13059,8 @@
       "wiederholung": "",
       "lat": 52.417122,
       "lng": 9.737172,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -12654,7 +13088,8 @@
       "wiederholung": "",
       "lat": 52.417122,
       "lng": 9.737172,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -12682,7 +13117,8 @@
       "wiederholung": "",
       "lat": 52.057683,
       "lng": -0.730056,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -12711,7 +13147,8 @@
       "wiederholung": "",
       "lat": 40.432135,
       "lng": -3.707264,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -12738,7 +13175,8 @@
       "wiederholung": "",
       "lat": 51.959565,
       "lng": 7.623149,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -12767,7 +13205,8 @@
       "wiederholung": "",
       "lat": 57.79187,
       "lng": 14.273926,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -12797,7 +13236,8 @@
       "wiederholung": "",
       "lat": 47.383307,
       "lng": 8.498919,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -12826,7 +13266,8 @@
       "wiederholung": "",
       "lat": 49.006497,
       "lng": 12.062607,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -12854,7 +13295,8 @@
       "wiederholung": "",
       "lat": 51.5072,
       "lng": -0.1276,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -12884,7 +13326,8 @@
       "wiederholung": "",
       "lat": 48.841425,
       "lng": 2.31755,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -12912,7 +13355,8 @@
       "wiederholung": "",
       "lat": 41.404549,
       "lng": 2.164817,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -12942,7 +13386,8 @@
       "wiederholung": "",
       "lat": 47.498533,
       "lng": 8.72352,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -12970,7 +13415,8 @@
       "wiederholung": "",
       "lat": 47.392403,
       "lng": 8.515698,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -12998,7 +13444,8 @@
       "wiederholung": "",
       "lat": 50.650312,
       "lng": 5.616197,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -13026,7 +13473,8 @@
       "wiederholung": "",
       "lat": 53.36421,
       "lng": -2.27104,
-      "coordSource": ""
+      "coordSource": "",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -13054,7 +13502,8 @@
       "wiederholung": "",
       "lat": 54.72614,
       "lng": 55.9475,
-      "coordSource": ""
+      "coordSource": "",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -13082,7 +13531,8 @@
       "wiederholung": "",
       "lat": 45.419774,
       "lng": -75.70343,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -13111,7 +13561,8 @@
       "wiederholung": "",
       "lat": 50.748265,
       "lng": 7.12866,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -13139,7 +13590,8 @@
       "wiederholung": "",
       "lat": 28.37366,
       "lng": -81.281388,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -13167,7 +13619,8 @@
       "wiederholung": "",
       "lat": 43.609476,
       "lng": 1.332277,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -13195,7 +13648,8 @@
       "wiederholung": "",
       "lat": -23.55807,
       "lng": -46.637098,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -13222,7 +13676,8 @@
       "wiederholung": "",
       "lat": 53.469878,
       "lng": 9.96255,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -13252,7 +13707,8 @@
       "wiederholung": "",
       "lat": 47.499253,
       "lng": 8.745764,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -13280,7 +13736,8 @@
       "wiederholung": "",
       "lat": 43.592659,
       "lng": 1.448032,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -13310,7 +13767,8 @@
       "wiederholung": "",
       "lat": 58.409814,
       "lng": 15.624525,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -13338,7 +13796,8 @@
       "wiederholung": "",
       "lat": 50.864698,
       "lng": 4.69329,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -13366,7 +13825,8 @@
       "wiederholung": "",
       "lat": 47.392403,
       "lng": 8.515698,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -13395,7 +13855,8 @@
       "wiederholung": "",
       "lat": 48.516259,
       "lng": 9.058233,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -13423,7 +13884,8 @@
       "wiederholung": "",
       "lat": 48.178506,
       "lng": 11.531816,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -13453,7 +13915,8 @@
       "wiederholung": "",
       "lat": 60.36325,
       "lng": 5.3684,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -13483,7 +13946,8 @@
       "wiederholung": "",
       "lat": 59.9186,
       "lng": 10.738443,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -13512,7 +13976,8 @@
       "wiederholung": "",
       "lat": 47.498533,
       "lng": 8.72352,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -13540,7 +14005,8 @@
       "wiederholung": "",
       "lat": 47.392403,
       "lng": 8.515698,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -13568,7 +14034,8 @@
       "wiederholung": "",
       "lat": 40.4168,
       "lng": -3.7038,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -13597,7 +14064,8 @@
       "wiederholung": "",
       "lat": 51.046179,
       "lng": -114.062596,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -13625,7 +14093,8 @@
       "wiederholung": "",
       "lat": 34.154144,
       "lng": -118.33728,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -13653,7 +14122,8 @@
       "wiederholung": "",
       "lat": 59.3293,
       "lng": 18.0686,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -13682,7 +14152,8 @@
       "wiederholung": "",
       "lat": 41.90597,
       "lng": -72.65679,
-      "coordSource": ""
+      "coordSource": "",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -13711,7 +14182,8 @@
       "wiederholung": "",
       "lat": 49.613009,
       "lng": 6.137933,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -13741,7 +14213,8 @@
       "wiederholung": "",
       "lat": 48.736422,
       "lng": 9.315286,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -13769,7 +14242,8 @@
       "wiederholung": "",
       "lat": 51.5072,
       "lng": -0.1276,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -13800,7 +14274,8 @@
       "wiederholung": "",
       "lat": 47.26543,
       "lng": 11.392769,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -13830,7 +14305,8 @@
       "wiederholung": "",
       "lat": 50.946253,
       "lng": 6.958146,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -13858,7 +14334,8 @@
       "wiederholung": "",
       "lat": 51.751408,
       "lng": -1.298488,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -13887,7 +14364,8 @@
       "wiederholung": "",
       "lat": 48.811351,
       "lng": 2.143069,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -13916,7 +14394,8 @@
       "wiederholung": "",
       "lat": 62.228668,
       "lng": 25.771314,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -13946,7 +14425,8 @@
       "wiederholung": "",
       "lat": 47.498533,
       "lng": 8.72352,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -13976,7 +14456,8 @@
       "wiederholung": "",
       "lat": 48.8566,
       "lng": 2.3522,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -14006,7 +14487,8 @@
       "wiederholung": "",
       "lat": 47.504009,
       "lng": 8.766331,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -14035,7 +14517,8 @@
       "wiederholung": "",
       "lat": 39.055446,
       "lng": -76.968211,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -14063,7 +14546,8 @@
       "wiederholung": "",
       "lat": 51.658752,
       "lng": -0.088148,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -14092,7 +14576,8 @@
       "wiederholung": "",
       "lat": 51.107994,
       "lng": -0.857328,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -14121,7 +14606,8 @@
       "wiederholung": "",
       "lat": 49.006497,
       "lng": 12.062607,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -14150,7 +14636,8 @@
       "wiederholung": "",
       "lat": 47.498533,
       "lng": 8.72352,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -14179,7 +14666,8 @@
       "wiederholung": "",
       "lat": 42.19725,
       "lng": -122.7154,
-      "coordSource": ""
+      "coordSource": "",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -14209,7 +14697,8 @@
       "wiederholung": "",
       "lat": -27.998118,
       "lng": 153.429126,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -14236,7 +14725,8 @@
       "wiederholung": "",
       "lat": 43.1242,
       "lng": 5.928,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -14266,7 +14756,8 @@
       "wiederholung": "",
       "lat": 56.669002,
       "lng": 16.341584,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -14295,7 +14786,8 @@
       "wiederholung": "",
       "lat": 48.1575,
       "lng": 14.0289,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -14327,7 +14819,8 @@
       "wiederholung": "",
       "lat": 50.217252,
       "lng": 8.615993,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -14355,7 +14848,8 @@
       "wiederholung": "",
       "lat": 51.5072,
       "lng": -0.1276,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -14383,7 +14877,8 @@
       "wiederholung": "",
       "lat": 47.392403,
       "lng": 8.515698,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -14412,7 +14907,8 @@
       "wiederholung": "",
       "lat": 50.946253,
       "lng": 6.958146,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -14442,7 +14938,8 @@
       "wiederholung": "",
       "lat": 58.409814,
       "lng": 15.624525,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -14472,7 +14969,8 @@
       "wiederholung": "",
       "lat": 59.870679,
       "lng": 17.66832,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -14504,7 +15002,8 @@
       "wiederholung": "",
       "lat": 45.650725,
       "lng": 11.430226,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -14533,7 +15032,8 @@
       "wiederholung": "",
       "lat": 45.650725,
       "lng": 11.430226,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -14561,7 +15061,8 @@
       "wiederholung": "",
       "lat": 51.5072,
       "lng": -0.1276,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -14591,7 +15092,8 @@
       "wiederholung": "",
       "lat": 47.498533,
       "lng": 8.72352,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -14622,7 +15124,8 @@
       "wiederholung": "Dienstags",
       "lat": 59.8524,
       "lng": 17.64251,
-      "coordSource": ""
+      "coordSource": "",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -14650,7 +15153,8 @@
       "wiederholung": "",
       "lat": 38.625146,
       "lng": -90.191121,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -14682,7 +15186,8 @@
       "wiederholung": "",
       "lat": 47.999,
       "lng": 7.8421,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -14711,7 +15216,8 @@
       "wiederholung": "",
       "lat": 45.399733,
       "lng": -71.939182,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -14740,7 +15246,8 @@
       "wiederholung": "",
       "lat": 49.164587,
       "lng": -123.936157,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -14771,7 +15278,8 @@
       "wiederholung": "",
       "lat": 51.428421,
       "lng": 6.881541,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -14802,7 +15310,8 @@
       "wiederholung": "",
       "lat": 50.86219,
       "lng": 4.326826,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -14831,7 +15340,8 @@
       "wiederholung": "",
       "lat": 40.432135,
       "lng": -3.707264,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -14860,7 +15370,8 @@
       "wiederholung": "",
       "lat": 45.764,
       "lng": 4.8357,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -14888,7 +15399,8 @@
       "wiederholung": "",
       "lat": 47.392403,
       "lng": 8.515698,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -14918,7 +15430,8 @@
       "wiederholung": "",
       "lat": 51.431162,
       "lng": 6.781384,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -14947,7 +15460,8 @@
       "wiederholung": "",
       "lat": 50.865722,
       "lng": 5.835948,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -14976,7 +15490,8 @@
       "wiederholung": "",
       "lat": 47.498533,
       "lng": 8.72352,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -15004,7 +15519,8 @@
       "wiederholung": "",
       "lat": 47.392403,
       "lng": 8.515698,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -15033,7 +15549,8 @@
       "wiederholung": "",
       "lat": 33.884817,
       "lng": -84.464802,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -15063,7 +15580,8 @@
       "wiederholung": "",
       "lat": 48.736422,
       "lng": 9.315286,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -15091,7 +15609,8 @@
       "wiederholung": "",
       "lat": 47.4979,
       "lng": 19.0402,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -15119,7 +15638,8 @@
       "wiederholung": "",
       "lat": 43.609476,
       "lng": 1.332277,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -15147,7 +15667,8 @@
       "wiederholung": "",
       "lat": 51.5072,
       "lng": -0.1276,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -15174,7 +15695,8 @@
       "wiederholung": "",
       "lat": 53.469878,
       "lng": 9.96255,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -15204,7 +15726,8 @@
       "wiederholung": "",
       "lat": 47.504009,
       "lng": 8.766331,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -15234,7 +15757,8 @@
       "wiederholung": "",
       "lat": 46.544859,
       "lng": 6.587417,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -15263,7 +15787,8 @@
       "wiederholung": "",
       "lat": 48.516259,
       "lng": 9.058233,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -15292,7 +15817,8 @@
       "wiederholung": "",
       "lat": 51.000948,
       "lng": 4.484556,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -15322,7 +15848,8 @@
       "wiederholung": "",
       "lat": 47.498533,
       "lng": 8.72352,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -15350,7 +15877,8 @@
       "wiederholung": "",
       "lat": 50.650312,
       "lng": 5.616197,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -15378,7 +15906,8 @@
       "wiederholung": "",
       "lat": 47.392403,
       "lng": 8.515698,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -15408,7 +15937,8 @@
       "wiederholung": "",
       "lat": 52.483827,
       "lng": 13.422683,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -15436,7 +15966,8 @@
       "wiederholung": "",
       "lat": 54.9783,
       "lng": -1.6178,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -15464,7 +15995,8 @@
       "wiederholung": "",
       "lat": 42.246445,
       "lng": -83.349012,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -15493,7 +16025,8 @@
       "wiederholung": "",
       "lat": 49.613009,
       "lng": 6.137933,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -15522,7 +16055,8 @@
       "wiederholung": "",
       "lat": 62.228668,
       "lng": 25.771314,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -15550,7 +16084,8 @@
       "wiederholung": "",
       "lat": 46.948,
       "lng": 7.4474,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -15578,7 +16113,8 @@
       "wiederholung": "",
       "lat": 48.1351,
       "lng": 11.582,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -15606,7 +16142,8 @@
       "wiederholung": "",
       "lat": 51.751408,
       "lng": -1.298488,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -15633,7 +16170,8 @@
       "wiederholung": "",
       "lat": 51.959565,
       "lng": 7.623149,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -15663,7 +16201,8 @@
       "wiederholung": "",
       "lat": 50.946253,
       "lng": 6.958146,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -15693,7 +16232,8 @@
       "wiederholung": "",
       "lat": 48.841425,
       "lng": 2.31755,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -15721,7 +16261,8 @@
       "wiederholung": "",
       "lat": 54.352,
       "lng": 18.6466,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -15751,7 +16292,8 @@
       "wiederholung": "",
       "lat": 51.2277,
       "lng": 6.7735,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -15780,7 +16322,8 @@
       "wiederholung": "",
       "lat": 33.789577,
       "lng": -117.916845,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -15809,7 +16352,8 @@
       "wiederholung": "",
       "lat": 28.54212,
       "lng": -81.37905,
-      "coordSource": ""
+      "coordSource": "",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -15841,7 +16385,8 @@
       "wiederholung": "",
       "lat": 44.802342,
       "lng": -0.557244,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -15869,7 +16414,8 @@
       "wiederholung": "",
       "lat": 51.5072,
       "lng": -0.1276,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -15897,7 +16443,8 @@
       "wiederholung": "",
       "lat": 47.392403,
       "lng": 8.515698,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -15927,7 +16474,8 @@
       "wiederholung": "",
       "lat": 47.504009,
       "lng": 8.766331,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -15955,7 +16503,8 @@
       "wiederholung": "",
       "lat": 50.650312,
       "lng": 5.616197,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -15984,7 +16533,8 @@
       "wiederholung": "",
       "lat": 49.006497,
       "lng": 12.062607,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -16013,7 +16563,8 @@
       "wiederholung": "",
       "lat": 48.8973,
       "lng": 9.1916,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -16042,7 +16593,8 @@
       "wiederholung": "",
       "lat": 45.4642,
       "lng": 9.19,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -16071,7 +16623,8 @@
       "wiederholung": "",
       "lat": 30.421293,
       "lng": -91.135956,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -16100,7 +16653,8 @@
       "wiederholung": "",
       "lat": 50.946253,
       "lng": 6.958146,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -16128,7 +16682,8 @@
       "wiederholung": "",
       "lat": 52.417122,
       "lng": 9.737172,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -16156,7 +16711,8 @@
       "wiederholung": "",
       "lat": 52.417122,
       "lng": 9.737172,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -16184,7 +16740,8 @@
       "wiederholung": "",
       "lat": 40.432135,
       "lng": -3.707264,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -16212,7 +16769,8 @@
       "wiederholung": "",
       "lat": 50.864698,
       "lng": 4.69329,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -16240,7 +16798,8 @@
       "wiederholung": "",
       "lat": 51.5072,
       "lng": -0.1276,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -16269,7 +16828,8 @@
       "wiederholung": "",
       "lat": 40.496298,
       "lng": -74.441038,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -16299,7 +16859,8 @@
       "wiederholung": "",
       "lat": 52.3676,
       "lng": 4.9041,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -16327,7 +16888,8 @@
       "wiederholung": "",
       "lat": 49.1951,
       "lng": 16.6068,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -16355,7 +16917,8 @@
       "wiederholung": "",
       "lat": 45.8992,
       "lng": 6.1294,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -16385,7 +16948,8 @@
       "wiederholung": "",
       "lat": 48.736422,
       "lng": 9.315286,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -16412,7 +16976,8 @@
       "wiederholung": "",
       "lat": 53.469878,
       "lng": 9.96255,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -16441,7 +17006,8 @@
       "wiederholung": "",
       "lat": 49.607792,
       "lng": 6.123132,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -16470,7 +17036,8 @@
       "wiederholung": "",
       "lat": 49.006497,
       "lng": 12.062607,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -16499,7 +17066,8 @@
       "wiederholung": "",
       "lat": 33.5967,
       "lng": -111.89102,
-      "coordSource": ""
+      "coordSource": "",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -16529,7 +17097,8 @@
       "wiederholung": "",
       "lat": 61.7764,
       "lng": 23.0205,
-      "coordSource": "sheet"
+      "coordSource": "sheet",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -16559,7 +17128,8 @@
       "wiederholung": "",
       "lat": 47.1711,
       "lng": 13.1069,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -16588,7 +17158,8 @@
       "wiederholung": "",
       "lat": 32.897528,
       "lng": -97.038718,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -16620,7 +17191,8 @@
       "wiederholung": "",
       "lat": 43.545709,
       "lng": 6.938209,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -16648,7 +17220,8 @@
       "wiederholung": "",
       "lat": 35.308915,
       "lng": -80.750529,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -16677,7 +17250,8 @@
       "wiederholung": "",
       "lat": 3.122886,
       "lng": 101.71903,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -16706,7 +17280,8 @@
       "wiederholung": "",
       "lat": 48.178506,
       "lng": 11.531816,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -16735,7 +17310,8 @@
       "wiederholung": "",
       "lat": 51.3397,
       "lng": 12.3731,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -16764,7 +17340,8 @@
       "wiederholung": "",
       "lat": 38.97425,
       "lng": -94.68517,
-      "coordSource": ""
+      "coordSource": "",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -16793,7 +17370,8 @@
       "wiederholung": "",
       "lat": -37.856287,
       "lng": 145.029805,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -16821,7 +17399,8 @@
       "wiederholung": "",
       "lat": 43.64356,
       "lng": -79.56563,
-      "coordSource": ""
+      "coordSource": "",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -16850,7 +17429,8 @@
       "wiederholung": "",
       "lat": 49.61128,
       "lng": 6.1298,
-      "coordSource": ""
+      "coordSource": "",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -16880,7 +17460,8 @@
       "wiederholung": "",
       "lat": 50.966423,
       "lng": 6.88037,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -16911,7 +17492,8 @@
       "wiederholung": "",
       "lat": 52.52,
       "lng": 13.405,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -16942,7 +17524,8 @@
       "wiederholung": "",
       "lat": 43.132359,
       "lng": 5.868409,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -16972,7 +17555,8 @@
       "wiederholung": "",
       "lat": 45.171315,
       "lng": 5.547486,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -17001,7 +17585,8 @@
       "wiederholung": "",
       "lat": 26.27119,
       "lng": -80.2706,
-      "coordSource": ""
+      "coordSource": "",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -17030,7 +17615,8 @@
       "wiederholung": "",
       "lat": 63.8258,
       "lng": 20.263,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -17058,7 +17644,8 @@
       "wiederholung": "",
       "lat": 59.93873,
       "lng": 30.31623,
-      "coordSource": "existing"
+      "coordSource": "existing",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -17086,7 +17673,8 @@
       "wiederholung": "",
       "lat": 43.6108,
       "lng": 3.8767,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -17118,7 +17706,8 @@
       "wiederholung": "",
       "lat": 42.9808,
       "lng": -81.2367,
-      "coordSource": "manual"
+      "coordSource": "manual",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -17147,7 +17736,8 @@
       "wiederholung": "",
       "lat": 51.205301,
       "lng": 6.856152,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -17178,7 +17768,8 @@
       "wiederholung": "",
       "lat": 48.1351,
       "lng": 11.582,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -17207,7 +17798,8 @@
       "wiederholung": "",
       "lat": 38.7223,
       "lng": -9.1393,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -17234,7 +17826,8 @@
       "wiederholung": "",
       "lat": 52.2297,
       "lng": 21.0122,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -17265,7 +17858,8 @@
       "wiederholung": "",
       "lat": 51.164711,
       "lng": -0.049664,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -17293,7 +17887,8 @@
       "wiederholung": "",
       "lat": 47.989859,
       "lng": 7.858791,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -17322,7 +17917,8 @@
       "wiederholung": "",
       "lat": 42.346683,
       "lng": -71.25882,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -17351,7 +17947,8 @@
       "wiederholung": "",
       "lat": 37.5781,
       "lng": -122.34731,
-      "coordSource": ""
+      "coordSource": "",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -17380,7 +17977,8 @@
       "wiederholung": "",
       "lat": 33.44844,
       "lng": -112.07414,
-      "coordSource": ""
+      "coordSource": "",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -17407,7 +18005,8 @@
       "wiederholung": "",
       "lat": 42.6977,
       "lng": 23.3219,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -17436,7 +18035,8 @@
       "wiederholung": "",
       "lat": 38.96953,
       "lng": -77.38595,
-      "coordSource": ""
+      "coordSource": "",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -17463,7 +18063,8 @@
       "wiederholung": "",
       "lat": 59.3293,
       "lng": 18.0686,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -17490,7 +18091,8 @@
       "wiederholung": "",
       "lat": 50.846869,
       "lng": 4.366695,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -17521,7 +18123,8 @@
       "wiederholung": "",
       "lat": 59.91333,
       "lng": 10.73897,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -17549,7 +18152,8 @@
       "wiederholung": "",
       "lat": 42.497351,
       "lng": -71.158516,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -17577,7 +18181,8 @@
       "wiederholung": "",
       "lat": 44.079868,
       "lng": -121.307003,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -17606,7 +18211,8 @@
       "wiederholung": "",
       "lat": 41.99413,
       "lng": -87.87567,
-      "coordSource": ""
+      "coordSource": "",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -17635,7 +18241,8 @@
       "wiederholung": "",
       "lat": 50.949289,
       "lng": -113.982623,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -17662,7 +18269,8 @@
       "wiederholung": "",
       "lat": 45.764,
       "lng": 4.8357,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -17690,7 +18298,8 @@
       "wiederholung": "",
       "lat": 53.543692,
       "lng": 9.988058,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -17718,7 +18327,8 @@
       "wiederholung": "",
       "lat": 39.763,
       "lng": -104.90431,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -17746,7 +18356,8 @@
       "wiederholung": "",
       "lat": 50.719821,
       "lng": 7.119686,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -17774,7 +18385,8 @@
       "wiederholung": "",
       "lat": 33.44844,
       "lng": -112.07414,
-      "coordSource": ""
+      "coordSource": "",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -17803,7 +18415,8 @@
       "wiederholung": "",
       "lat": 38.731863,
       "lng": -90.346203,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -17831,7 +18444,8 @@
       "wiederholung": "",
       "lat": 48.366447,
       "lng": 10.885561,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -17860,7 +18474,8 @@
       "wiederholung": "",
       "lat": 50.217252,
       "lng": 8.615993,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -17888,7 +18503,8 @@
       "wiederholung": "",
       "lat": 48.1351,
       "lng": 11.582,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -17916,7 +18532,8 @@
       "wiederholung": "",
       "lat": 35.830043,
       "lng": -78.620336,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -17945,7 +18562,8 @@
       "wiederholung": "",
       "lat": -33.89054,
       "lng": 151.126903,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -17974,7 +18592,8 @@
       "wiederholung": "",
       "lat": 47.44491,
       "lng": -122.28308,
-      "coordSource": ""
+      "coordSource": "",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -18007,7 +18626,8 @@
       "wiederholung": "",
       "lat": -25.2744,
       "lng": 27.0942,
-      "coordSource": "manual"
+      "coordSource": "manual",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -18034,7 +18654,8 @@
       "wiederholung": "",
       "lat": 60.1699,
       "lng": 24.9384,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -18062,7 +18683,8 @@
       "wiederholung": "",
       "lat": 52.417122,
       "lng": 9.737172,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -18090,7 +18712,8 @@
       "wiederholung": "",
       "lat": 52.417122,
       "lng": 9.737172,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -18119,7 +18742,8 @@
       "wiederholung": "",
       "lat": 51.5072,
       "lng": -0.1276,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -18152,7 +18776,8 @@
       "wiederholung": "",
       "lat": 57.713355,
       "lng": 11.971654,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -18180,7 +18805,8 @@
       "wiederholung": "",
       "lat": 39.81963,
       "lng": -75.546765,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -18207,7 +18833,8 @@
       "wiederholung": "",
       "lat": 53.469878,
       "lng": 9.96255,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -18236,7 +18863,8 @@
       "wiederholung": "",
       "lat": 37.593813,
       "lng": -122.365367,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -18265,7 +18893,8 @@
       "wiederholung": "",
       "lat": 63.1767,
       "lng": 14.6361,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -18297,7 +18926,8 @@
       "wiederholung": "",
       "lat": 40.416782,
       "lng": -3.703507,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -18324,7 +18954,8 @@
       "wiederholung": "",
       "lat": 51.959565,
       "lng": 7.623149,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -18352,7 +18983,8 @@
       "wiederholung": "",
       "lat": 33.75447,
       "lng": -84.38982,
-      "coordSource": ""
+      "coordSource": "",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -18380,7 +19012,8 @@
       "wiederholung": "",
       "lat": 45.50728,
       "lng": -73.56543,
-      "coordSource": ""
+      "coordSource": "",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -18407,7 +19040,8 @@
       "wiederholung": "",
       "lat": 60.7945,
       "lng": 11.068,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -18435,7 +19069,8 @@
       "wiederholung": "",
       "lat": 49.310003,
       "lng": 7.169376,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -18462,7 +19097,8 @@
       "wiederholung": "",
       "lat": 45.4642,
       "lng": 9.19,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -18490,7 +19126,8 @@
       "wiederholung": "",
       "lat": 51.2277,
       "lng": 6.7735,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -18518,7 +19155,8 @@
       "wiederholung": "",
       "lat": 40.091338,
       "lng": -75.369816,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -18546,7 +19184,8 @@
       "wiederholung": "",
       "lat": 48.3705,
       "lng": 10.8978,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -18575,7 +19214,8 @@
       "wiederholung": "",
       "lat": 33.683106,
       "lng": -117.884568,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -18603,7 +19243,8 @@
       "wiederholung": "",
       "lat": 42.761165,
       "lng": -73.754605,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -18632,7 +19273,8 @@
       "wiederholung": "",
       "lat": 42.05232,
       "lng": -88.03351,
-      "coordSource": "manual"
+      "coordSource": "manual",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -18662,7 +19304,8 @@
       "wiederholung": "",
       "lat": 50.6326,
       "lng": 5.5797,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -18691,7 +19334,8 @@
       "wiederholung": "",
       "lat": 1.28992,
       "lng": 103.85191,
-      "coordSource": ""
+      "coordSource": "",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -18719,7 +19363,8 @@
       "wiederholung": "",
       "lat": 52.235276,
       "lng": 20.996573,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -18746,7 +19391,8 @@
       "wiederholung": "",
       "lat": 53.469878,
       "lng": 9.96255,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -18778,7 +19424,8 @@
       "wiederholung": "",
       "lat": 49.006497,
       "lng": 12.062607,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -18807,7 +19454,8 @@
       "wiederholung": "",
       "lat": 27.945764,
       "lng": -82.532736,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -18834,7 +19482,8 @@
       "wiederholung": "",
       "lat": 45.764,
       "lng": 4.8357,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -18863,7 +19512,8 @@
       "wiederholung": "",
       "lat": 41.71495,
       "lng": -71.46768,
-      "coordSource": ""
+      "coordSource": "",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -18890,7 +19540,8 @@
       "wiederholung": "",
       "lat": 43.6047,
       "lng": 1.4442,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -18917,7 +19568,8 @@
       "wiederholung": "",
       "lat": 47.4979,
       "lng": 19.0402,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -18948,7 +19600,8 @@
       "wiederholung": "",
       "lat": 51.5072,
       "lng": -0.1276,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -18977,7 +19630,8 @@
       "wiederholung": "",
       "lat": 38.96953,
       "lng": -77.38595,
-      "coordSource": ""
+      "coordSource": "",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -19006,7 +19660,8 @@
       "wiederholung": "",
       "lat": 34.194,
       "lng": -118.348045,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -19035,7 +19690,8 @@
       "wiederholung": "",
       "lat": 41.313974,
       "lng": -81.455783,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -19062,7 +19718,8 @@
       "wiederholung": "",
       "lat": 53.469878,
       "lng": 9.96255,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -19091,7 +19748,8 @@
       "wiederholung": "",
       "lat": 33.674681,
       "lng": -117.861031,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -19121,7 +19779,8 @@
       "wiederholung": "",
       "lat": 59.9139,
       "lng": 10.7522,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -19149,7 +19808,8 @@
       "wiederholung": "",
       "lat": 52.52,
       "lng": 13.405,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -19181,7 +19841,8 @@
       "wiederholung": "",
       "lat": 53.620874,
       "lng": 9.952882,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -19208,7 +19869,8 @@
       "wiederholung": "",
       "lat": 53.469878,
       "lng": 9.96255,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -19236,7 +19898,8 @@
       "wiederholung": "",
       "lat": 48.2683,
       "lng": 7.7274,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -19264,7 +19927,8 @@
       "wiederholung": "",
       "lat": 47.999,
       "lng": 7.8421,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -19293,7 +19957,8 @@
       "wiederholung": "",
       "lat": 40.496243,
       "lng": -74.44118,
-      "coordSource": "manual"
+      "coordSource": "manual",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -19321,7 +19986,8 @@
       "wiederholung": "",
       "lat": 33.920897,
       "lng": -84.337858,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -19350,7 +20016,8 @@
       "wiederholung": "",
       "lat": 48.264551,
       "lng": 7.719243,
-      "coordSource": "existing"
+      "coordSource": "existing",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -19379,7 +20046,8 @@
       "wiederholung": "",
       "lat": 40.496298,
       "lng": -74.441038,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -19408,7 +20076,8 @@
       "wiederholung": "",
       "lat": 48.264551,
       "lng": 7.719243,
-      "coordSource": "existing"
+      "coordSource": "existing",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -19438,7 +20107,8 @@
       "wiederholung": "Donnerstags",
       "lat": 48.841425,
       "lng": 2.31755,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -19468,7 +20138,8 @@
       "wiederholung": "Dienstags",
       "lat": 48.841425,
       "lng": 2.31755,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -19496,7 +20167,8 @@
       "wiederholung": "Dienstags",
       "lat": 52.3951,
       "lng": 4.8501,
-      "coordSource": "sheet"
+      "coordSource": "sheet",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -19525,7 +20197,8 @@
       "wiederholung": "Donnerstags",
       "lat": 59.91416,
       "lng": 10.74075,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -19552,7 +20225,8 @@
       "wiederholung": "Freitags",
       "lat": 44.43066,
       "lng": 26.104428,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -19579,7 +20253,8 @@
       "wiederholung": "Mittwochs",
       "lat": 44.43066,
       "lng": 26.104428,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -19608,7 +20283,8 @@
       "wiederholung": "Alle 2 Wochen Sonntags",
       "lat": 50.836926,
       "lng": 4.367048,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -19637,7 +20313,8 @@
       "wiederholung": "Freitags",
       "lat": 59.437242,
       "lng": 24.757269,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -19665,7 +20342,8 @@
       "wiederholung": "Freitags",
       "lat": 45.764,
       "lng": 4.8357,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -19694,7 +20372,8 @@
       "wiederholung": "Sonntags",
       "lat": 60.607007,
       "lng": 15.632306,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -19724,7 +20403,8 @@
       "wiederholung": "Sonntags",
       "lat": 58.125413,
       "lng": 7.954052,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -19753,7 +20433,8 @@
       "wiederholung": "Montags",
       "lat": 58.955454,
       "lng": 5.694131,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -19782,7 +20463,8 @@
       "wiederholung": "Dienstags & Donnerstags",
       "lat": 57.700089,
       "lng": 11.956752,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -19812,7 +20494,8 @@
       "wiederholung": "Jeden 2. Samstag im Monat",
       "lat": 49.802369,
       "lng": 9.947022,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -19843,7 +20526,8 @@
       "wiederholung": "Jeden letzten Sonntag im Monat",
       "lat": 49.802369,
       "lng": 9.947022,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -19870,7 +20554,8 @@
       "wiederholung": "Jeden 3. Freitag im Monat",
       "lat": 53.569745,
       "lng": 10.073327,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -19899,7 +20584,8 @@
       "wiederholung": "Mittwochs",
       "lat": 59.436063,
       "lng": 10.671507,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -19927,7 +20613,8 @@
       "wiederholung": "Freitags",
       "lat": 51.094781,
       "lng": 17.015761,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -19957,7 +20644,8 @@
       "wiederholung": "Jeden 3. Samstag im Monat",
       "lat": 51.073939,
       "lng": 3.723224,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -19986,7 +20674,8 @@
       "wiederholung": "Sonntags",
       "lat": 52.2297,
       "lng": 21.0122,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -20015,7 +20704,8 @@
       "wiederholung": "Samstags",
       "lat": 50.0647,
       "lng": 19.945,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -20044,7 +20734,8 @@
       "wiederholung": "Mittwochs",
       "lat": 49.190207,
       "lng": 16.631641,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -20071,7 +20762,8 @@
       "wiederholung": "Mittwochs",
       "lat": 46.089021,
       "lng": 14.521203,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -20100,7 +20792,8 @@
       "wiederholung": "Mittwochs",
       "lat": 45.077069,
       "lng": 7.683437,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -20129,7 +20822,8 @@
       "wiederholung": "Dienstags",
       "lat": 51.66307,
       "lng": 5.41819,
-      "coordSource": "existing"
+      "coordSource": "existing",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -20159,7 +20853,8 @@
       "wiederholung": "Dienstags",
       "lat": 43.636033,
       "lng": 7.133832,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -20189,7 +20884,8 @@
       "wiederholung": "Jeden 3. & 4. Freitag im Monat",
       "lat": 48.8566,
       "lng": 2.3522,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -20218,7 +20914,8 @@
       "wiederholung": "Mittwochs",
       "lat": 45.764,
       "lng": 4.8357,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -20245,7 +20942,8 @@
       "wiederholung": "Sonntags",
       "lat": 52.159369,
       "lng": 9.952618,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -20274,7 +20972,8 @@
       "wiederholung": "Jeden 1. und 3. Freitag im Monat",
       "lat": 49.4521,
       "lng": 11.0767,
-      "coordSource": ""
+      "coordSource": "",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -20303,7 +21002,8 @@
       "wiederholung": "Dienstags",
       "lat": 50.0647,
       "lng": 19.945,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -20333,7 +21033,8 @@
       "wiederholung": "Donnerstags",
       "lat": 55.607526,
       "lng": 13.024326,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -20363,7 +21064,8 @@
       "wiederholung": "Donnerstags",
       "lat": 56.175534,
       "lng": 10.208733,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -20390,7 +21092,8 @@
       "wiederholung": "Donnerstags",
       "lat": 46.05953,
       "lng": 14.536374,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -20419,7 +21122,8 @@
       "wiederholung": "Dienstags & Sonntags",
       "lat": 51.331634,
       "lng": 12.37884,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -20447,7 +21151,8 @@
       "wiederholung": "Donnerstags",
       "lat": 45.407857,
       "lng": 11.853862,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -20475,7 +21180,8 @@
       "wiederholung": "Jeden 3. Samstag im Monat",
       "lat": 51.022468,
       "lng": 13.700502,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -20504,7 +21210,8 @@
       "wiederholung": "Freitags",
       "lat": 50.831437,
       "lng": 4.393624,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -20531,7 +21238,8 @@
       "wiederholung": "Mittwochs",
       "lat": 52.249799,
       "lng": 10.530656,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -20558,7 +21266,8 @@
       "wiederholung": "Montags",
       "lat": 52.249799,
       "lng": 10.530656,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -20587,7 +21296,8 @@
       "wiederholung": "Donnerstags",
       "lat": 54.51661,
       "lng": 18.53242,
-      "coordSource": ""
+      "coordSource": "",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -20615,7 +21325,8 @@
       "wiederholung": "Freitags",
       "lat": 42.697211,
       "lng": 23.316257,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -20643,7 +21354,8 @@
       "wiederholung": "Alle 2 Wochen freitags",
       "lat": 42.697211,
       "lng": 23.316257,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -20672,7 +21384,8 @@
       "wiederholung": "Montags",
       "lat": 64.147107,
       "lng": -21.936998,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -20699,7 +21412,8 @@
       "wiederholung": "Donnerstags",
       "lat": 52.038156,
       "lng": 8.48567,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -20728,7 +21442,8 @@
       "wiederholung": "Mittwochs",
       "lat": 57.710873,
       "lng": 11.903317,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -20758,7 +21473,8 @@
       "wiederholung": "Mittwochs",
       "lat": 63.367766,
       "lng": 10.380584,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -20788,7 +21504,8 @@
       "wiederholung": "Gerade Kalenderwochen (Freitag)",
       "lat": 55.714227,
       "lng": 12.578719,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -20816,7 +21533,8 @@
       "wiederholung": "Jeden 3. Samstag im Monat",
       "lat": 52.466152,
       "lng": 13.330031,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -20845,7 +21563,8 @@
       "wiederholung": "Jeden 1. Freitag im Monat",
       "lat": 51.331634,
       "lng": 12.37884,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -20874,7 +21593,8 @@
       "wiederholung": "Mittwochs",
       "lat": 48.776601,
       "lng": 9.165227,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -20903,7 +21623,8 @@
       "wiederholung": "Mittwochs",
       "lat": 51.768732,
       "lng": 19.456991,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -20930,7 +21651,8 @@
       "wiederholung": "Freitags",
       "lat": 53.068701,
       "lng": 8.867871,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -20960,7 +21682,8 @@
       "wiederholung": "Jeden 1. Sonntag im Monat",
       "lat": 47.199282,
       "lng": 8.526406,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -20989,7 +21712,8 @@
       "wiederholung": "Dienstags",
       "lat": 53.427446,
       "lng": 14.530323,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -21018,7 +21742,8 @@
       "wiederholung": "Mittwochs",
       "lat": 59.938268,
       "lng": 10.752807,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -21045,7 +21770,8 @@
       "wiederholung": "Jeden 1. Mittwoch im Monat",
       "lat": 53.591404,
       "lng": 10.019137,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -21074,7 +21800,8 @@
       "wiederholung": "Jeden 3. Freitag im Monat",
       "lat": 46.949048,
       "lng": 7.442419,
-      "coordSource": "nominatim"
+      "coordSource": "nominatim",
+      "sourceLang": "de"
     },
     {
       "status": "aktiv",
@@ -21103,7 +21830,8 @@
       "wiederholung": "Dienstags",
       "lat": 50.0647,
       "lng": 19.945,
-      "coordSource": "city-fallback"
+      "coordSource": "city-fallback",
+      "sourceLang": "de"
     }
   ]
 }

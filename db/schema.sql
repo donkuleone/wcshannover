@@ -55,6 +55,7 @@ CREATE TABLE IF NOT EXISTS events (
   course_language TEXT NOT NULL DEFAULT '',
   last_verified_at TEXT NOT NULL DEFAULT '',
   verify_status TEXT NOT NULL DEFAULT '',
+  source_lang TEXT NOT NULL DEFAULT '',
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
 );
 

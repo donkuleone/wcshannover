@@ -163,7 +163,8 @@ Statt einer teuren $N \times N$-Übersetzungsmatrix trennen wir **drei Schichten
   * *Nicht* den Bestand rückwirkend umschreiben, sondern für **ein konkretes Testland** (z. B. Polen `pl` oder Frankreich `fr`): (1) clientseitiges UI-Sprachpaket (~300–500 Strings + Enum-Labels, 0 neue HTML-Dateien) ergänzen, (2) **neue** lokale Kurse/Socials dort direkt mit `source_lang = 'pl'` anlegen + `→ en` übersetzen lassen und (3) Nutzung/Feedback abwarten, bevor weitere Sprachen folgen.
 
 ### Offene Punkte
-* [ ] `events.source_lang` umsetzen (Migration, Export/Typen, Backfill `'de'` für Bestand, `translate-d1.mjs`-Anbindung).
+* [x] `events.source_lang` umgesetzt (`db/migrations/029_event_source_lang.sql`, Backfill `'de'` für Bestand, Export/Typen/`d1Mirror.ts`/`d1Admin.ts`, 26.12.2026).
+* [ ] `scripts/translate-d1.mjs` & Client-Anzeige-Kaskade auf `source_lang` umstellen, sobald die erste nicht-deutsche Quellsprache produktiv befüllt wird.
 * [ ] Pilot-Sprache nach DE/EN auswählen, sobald der erste nicht-deutschsprachige Kurs-/Social-Cluster nativ gestartet wird (z. B. `pl` oder `fr`).
 
 

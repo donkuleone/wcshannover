@@ -83,6 +83,7 @@ const EVENT_COLUMNS = [
   'course_language',
   'last_verified_at',
   'verify_status',
+  'source_lang',
 ];
 
 function splitStatements(sqlText) {
@@ -160,6 +161,7 @@ function mapEventToParams(ev) {
     text(ev.courseLanguage),
     text(ev.lastVerifiedAt),
     text(ev.verifyStatus),
+    text(ev.sourceLang).toLowerCase(),
   ];
 }
 

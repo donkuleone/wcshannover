@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-26T03:18:25.159Z",
-  "count": 825,
+  "generatedAt": "2026-12-26T05:05:21.004Z",
+  "count": 831,
   "translations": {
     "at-pro-innsbruck-the-camp-apr27": {
       "beschreibung": "Three-day non-WSDC West Coast Swing weekend in the Tyrolean Alps, organized by DER TANZBOGEN (Vienna) together with Alpine Westies. Five WSDC All-Stars – Chris Piffel & Stella Noldin, Joscha Brick, as well as Attila Kobori & Rahel Greiner – teach six class levels with a selectable track focus on Training Camp (competition prep) or Social Camp (musicality, creativity & styling), accompanied by three socials and two shows.\n\nThe venue is the Great Hall at Kulturhaus VIER UND EINZIG (Hallerstraße 41), directly accessible from Innsbruck Main Station via bus lines 502/504 to \"Ferdinand-Weyrer-Straße / VIER UND EINZIG\". Nearby hotels recommended by the organizers include Hotel Dollinger, Austria Trend Hotel Congress, Basic Hotel Innsbruck, and ibis Innsbruck at the main station.",
@@ -3235,6 +3235,10 @@
       "beschreibung": "Weekly open West Coast Swing practice on Thursday evenings at Dance Fusion in Gdynia (Tricity / Trójmiasto), hosted within the Baltic Swing community around Wayne and Agnieszka Powell. Ongoing entry without a fixed partner is possible; MultiSport, Medicover, and FitProfit are accepted. Public transit: approx. a 10-minute walk from the SKM commuter train in Gdynia.",
       "preis": "50 PLN (or MultiSport / pass)"
     },
+    "pl-social-krakow-skalski-20270103": {
+      "beschreibung": "Additional Sunday West Coast Swing practice to kick off 2027 in Sala Duża at Skalski Dance School in Kraków (preceded by a separate P1 beginner practice in Sala Mała from 17:45 to 18:30). Two hours of open practice and social dancing for all levels without a fixed partner in the Zwierzyniec district near the Vistula promenade; free for SDS students.",
+      "preis": "20 PLN (free for SDS students)"
+    },
     "pl-social-krakow-skalski-dienstag": {
       "beschreibung": "Weekly Tuesday West Coast Swing party hosted by Skalski Dance School (organizers of the WSDC festival King Swing) on the 200 m² dance floor at Skalski Dance Spot at Buma Square. Three hours of social dancing for all levels with no partner required. Public transit: tram and bus stop Rzemieślnicza is right at Buma Square; on-site parking available.",
       "preis": "30 PLN (free for SDS students)"
@@ -3259,9 +3263,29 @@
       "beschreibung": "Spring edition vol. 2 of the West Coast Swing party WEST IN BLOOM by Szkoła Tańca U2Dance right in the center of Krakow at Warsztatowa5. Starting at 20:00, the open social format welcomes all levels to dance together late into the night. Public transit: Numerous tram and bus lines stop directly at the adjacent Teatr Bagatela station (Tram 2, 4, 8, 13, 14, 18, 20, 24).",
       "preis": "See organizer website"
     },
+    "pl-social-lodz-lda-mittwoch": {
+      "beschreibung": "Weekly open West Coast Swing practice on Wednesday evenings in Sala T at Latin Dance Academy in the center of Łódź for all levels with basic knowledge. Practice and social dance without a fixed partner, hosted by Przemek and Kasia; regular single drop-ins and sports cards accepted. Public transit: approx. 2 min. walk from Gdańska-Struga stop (Tram 15, 17 and Bus 83).",
+      "preis": "49 PLN (single entry) / MultiSport / class pass"
+    },
     "pl-social-posen-sylwester-20261231": {
       "beschreibung": "A night of non-stop West Coast Swing dancing for New Year's Eve hosted by the Poznań Westie Team at their own dance studio, featuring a hot and cold buffet, drinks, and midnight champagne included in the ticket price. Registration is possible solo, as a couple, or in a group; limited capacity with advance reservation required. Directly accessible via Poznań tram to the Os. Oświecenia stop.",
       "preis": "260 zł (incl. buffet & drinks)"
+    },
+    "pl-social-poznan-crossover-20261227": {
+      "beschreibung": "Open crossover social party on Sunday evening at CHICAGO Dance Studio in Poznań, combining West Coast Swing with Bachata Sensual and Sensual Impro on the first floor (second room: Urban Kiz). The 20 zł admission includes unlimited water and popcorn; bringing your own drinks is permitted. Drivers get 1 hour of free parking (5 zł for each additional hour).",
+      "preis": "20 zł (incl. water & popcorn)"
+    },
+    "pl-social-poznan-maly-praktis": {
+      "beschreibung": "Weekly friendly West Coast Swing practice on Thursday evenings in Poznań-Wilda, organized by Poznań Tańczy Westa at the KLANZA association premises (until March 25, 2027). A relaxed setting to refine class material, try out new variations, and dance with rotating partners. Public transit: Tram lines 2, 9, and 10 in the Wilda district to Rynek Wildecki stop.",
+      "preis": "15 zł"
+    },
+    "pl-social-szczecin-kimama-dienstag": {
+      "beschreibung": "Weekly open West Coast Swing practice session (wprawki) on Tuesday evenings in the Akwarium room at Kimama dance studio in the Nowy Turzyn shopping center in Szczecin. Immediately following regular classes, this open practice format with Gosia Oleba and Artur Kazimierski offers space for social dancing across all levels; MultiSport Plus, FitProfit, and Medicover are accepted. Public transit: Tram 7, 8, and 9 to Turzyn stop.",
+      "preis": "40 PLN (or MultiSport Plus / FitProfit / Medicover Sport)"
+    },
+    "pl-social-szczecin-kimama-freitag": {
+      "beschreibung": "Bi-weekly open West Coast Swing practice on the first and third Friday of the month in Sala Kinowa at Kimama dance studio in CH Nowy Turzyn in Szczecin (no session on New Year's Day, Jan 1). Two hours of open social dancing and practice for all levels with Gosia Oleba and Artur Kazimierski; sports cards accepted. Public transit: Tram 7, 8, and 9 to Turzyn stop.",
+      "preis": "40 PLN (or MultiSport Plus / FitProfit / Medicover Sport)"
     },
     "pl-social-warschau-wsc-sonntag": {
       "beschreibung": "Open Sunday WCS practice with DJ Robert in Sala 3 of Warsaw Salsa Club for all levels without a fixed partner (popular sports cards like MultiSport accepted; as individual Sundays vary, briefly check the weekly schedule at warsawsalsaclub.pl/grafik/). Public transit: Tram 10, 14, 15, 17, 33 or Bus 174 to Nowowiejska, alternatively approx. 15 min from Metro M1 Politechnika.",

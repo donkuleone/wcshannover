@@ -1247,6 +1247,12 @@
     "query": "Ob železnici 22, Ljubljana",
     "updatedAt": "2026-12-18"
   },
+  "lodz|latin dance academy (sala t), ul. gdańska 79, 90-613 łódź": {
+    "lat": 51.768732,
+    "lng": 19.456991,
+    "query": "Łódź (PL)",
+    "updatedAt": "2026-12-26"
+  },
   "london|christ church united reformed church, chase side, enfield, en2 6nj": {
     "lat": 51.658752,
     "lng": -0.088148,
@@ -1727,6 +1733,18 @@
     "query": "Embassy Suites by Hilton Portland Airport, Portland, OR, Portland (US)",
     "updatedAt": "2026-12-17"
   },
+  "posen|chicago dance studio, ul. unii lubelskiej 3 (bud. 3), 61-249 poznań": {
+    "lat": 52.400663,
+    "lng": 16.919733,
+    "query": "Poznań (PL)",
+    "updatedAt": "2026-12-26"
+  },
+  "posen|stowarzyszenie klanza (eingang b), ul. poplińskich 12, 61-573 poznań": {
+    "lat": 52.400663,
+    "lng": 16.919733,
+    "query": "Poznań (PL)",
+    "updatedAt": "2026-12-26"
+  },
   "posen|west coast swing dance studio, os. oświecenia 59, poznań": {
     "lat": 52.39006,
     "lng": 16.958507,
@@ -1984,6 +2002,18 @@
     "lng": 153.429126,
     "query": "Mantra on View Surfers Paradise, Surfers Paradise, Queensland, Surfers Paradise (AU)",
     "updatedAt": "2026-12-17"
+  },
+  "szczecin|szkoła tańca kimama (sala akwarium, ch nowy turzyn, 1. og), al. bohaterów warszawy 40, 70-342 szczecin": {
+    "lat": 53.427446,
+    "lng": 14.530323,
+    "query": "al. Bohaterów Warszawy 40, 70-342 Szczecin (PL)",
+    "updatedAt": "2026-12-26"
+  },
+  "szczecin|szkoła tańca kimama (sala kinowa, ch nowy turzyn, 1. og), al. bohaterów warszawy 40, 70-342 szczecin": {
+    "lat": 53.427446,
+    "lng": 14.530323,
+    "query": "al. Bohaterów Warszawy 40, 70-342 Szczecin (PL)",
+    "updatedAt": "2026-12-26"
   },
   "tallinn|casa de baile, pärnu mnt 19 (4. og), 10141 tallinn": {
     "lat": 59.437242,

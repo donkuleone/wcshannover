@@ -729,7 +729,8 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
   * **Idee:** `deploy-sugarpush` auf `needs: [build-test-sugarpush]` umstellen (mit eigenem `npm test`-Step für Vitest, ~8 s), damit Sugar Push nach ~1 Min. direkt deployen kann, ohne auf die längere Hannover-Playwright-Suite zu warten.
   * **Meinung / Abwägung:** Bei ~2 Min. Gesamtlaufzeit ist das gemeinsame Gate als Sicherheitsnetz für synchronen Deploy beider Domains (gemeinsame API/D1-Logik) an sich sinnvoll. Entkoppeln lohnt sich vor allem, wenn die ~45–55 s schnellere Live-Schaltung für `sugarpush.dance` wichtiger ist als die strikte Gleichschaltung beider Brands.
 
-* **Sugar Push Filter-Konzept überdenken & Bug `Pro-Events = DE` beheben *(aufgenommen am 26.12.2026)*:**
+* **Sugar Push Filter-Konzept überdenken & Bug `Pro-Events = DE` beheben *(🔴 Hohe Priorität · aufgenommen am 26.12.2026)*:**
+  * **Kontext:** Durch das rasante Wachstum des Datenbestands (regional → DE → Europa → weltweit) sind die ursprünglich für Hannover entworfenen Filterstufen nicht sauber mitgewachsen.
   * **Akuter Bug (bestätigt in `src/lib/plannerFilter.ts:402-409`):** Bei `proScope === 'de'` gibt `eventMatchesPlannerSources()` pauschal `return true` zurück – **ohne Länderprüfung** (`countryCode === 'DE'`). Deshalb erscheinen unter **`Pro-Events: DE`** auch alle **24 nicht-deutschen Pro-Events** (u. a. USA, Kanada, Südafrika, FR, GB, ES, IT, NO, PL, HU, AT, CH, BE, NL, LU).
   * **Konzept-Problem auf `sugarpush.dance`:** Die Quellen-Pills (`Pro-Events`: `Aus / Region / DE`, `WSDC`: `Aus / Region / DE / DACH / Europa / Alle`) sind noch stark aus der Hannover-/DACH-Perspektive gedacht. Auf einer internationalen Plattform wirkt z. B. `Region` neben `DE` und `DACH` bei `WSDC` und fehlendes `EU` / `Welt` bei `Pro` unrund und inkonsistent.
   * **Meine Meinung / Empfehlung:**

@@ -13,6 +13,7 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende überregionale
    * Erfasse neue oder geänderte **offene WCS-Socials, Partys, Tanzabende und offene Practice-Abende** (nächste 6 Monate bei Einzelterminen bzw. laufend mit Spalte `V` `wiederholung` bei festen Reihen wie `Freitags`, `Jeden 1. Samstag im Monat`).
 2. **Gezielte Discovery-Suche (Priorität 2, 2–3 Websuchen):**
    * Suche nach neu angekündigten West-Coast-Swing-Socials/Partys und noch nicht erfassten Veranstaltern im Cluster `DE-Nord-Ost` (z. B. `West Coast Swing Social Party Berlin Leipzig Dresden Kiel Lübeck Rostock Erfurt`) und verifiziere jede Fundstelle live vom Server.
+   * **Verifizierte Ankerquellen Schleswig-Holstein:** `https://wcs.einfach-besser-tanzen.net/sh/`, Tangothek Flensburg (`https://www.tangothek.de/modetaenze/west-coast-swing/`), Tanzen in Kiel e.V. (`https://tanzen-in-kiel.de/unsere-angebote/west-coast-swing/`).
 3. **Eintrags-Qualität & Bestands-Check (`Events`):**
    * Immer `kategorie = party`, `wsdc` = leer, `pro` = leer, `land` (`S`) = `DE`, `regionLabel` (`H`) = reiner Ortsname ohne km-Angabe, `id` (`N`) im Format `de-social-<stadt>-<kurzname>` (bzw. mit `-<jjjjmmtt>` bei Einzeltermin).
    * **Beschreibung (Spalte M) direkt ≥ 180 Zeichen** (Richtwert 180–350 Zeichen inkl. verifiziertem ÖPNV-/Anreisehinweis, Lead-First-Prinzip, niemals dünne Einzeiler).

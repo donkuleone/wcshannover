@@ -1,9 +1,25 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-27T10:07:11.429Z",
-  "count": 238,
+  "generatedAt": "2026-12-27T10:09:37.301Z",
+  "count": 272,
   "translations": {
+    "be-kurs-bruxelles-fridayswing-ve-practice": {
+      "beschreibung": "Weekly West Coast Swing practice evening open to all levels at Emergences (Etterbeek, Brussels). From 7:00 PM to 8:30 PM targeted practice session (slow music 70–90 BPM), followed by open social dancing from 8:30 PM to 10:00 PM. No partner required.",
+      "preis": "€5 (suggested donation)"
+    },
+    "be-kurs-liege-swingside-me-n1": {
+      "beschreibung": "Weekly Level 1 West Coast Swing class (beginners who started in September 2026) with Swingside Liège, taught by Yves Reynaert & Céline Gryglewicz at Dance4You (Jupille). Cycle 2 runs January to June 2027 excluding school holidays; first class with no obligation.",
+      "preis": "€135 / cycle (students €100)"
+    },
+    "be-kurs-liege-swingside-me-n2": {
+      "beschreibung": "Weekly Level 2 Intermediate West Coast Swing class (1 to 2 years of experience) at Swingside Liège (Dance4You, Jupille) with Yves Reynaert & Céline Gryglewicz. Expanding repertoire, musicality, and connection; Cycle 2 runs from January to June 2027.",
+      "preis": "€135 / cycle (2 levels €195)"
+    },
+    "be-kurs-liege-swingside-me-n3": {
+      "beschreibung": "Weekly Level 3 West Coast Swing class (minimum 2.5 years of regular practice) at Swingside Liège (Dance4You, Jupille) with Yves & Céline. Exploration of creativity, connection, and partnership in Cycle 2 (January–June 2027).",
+      "preis": "€135 / cycle (3 levels €240)"
+    },
     "de-kurs-aachen-tanzforum-anfaenger-jan27": {
       "beschreibung": "Seven-week beginner course at Tanzforum Aachen led by Johannes. Teaches the 5 fundamental WCS basics, leading, sense of rhythm, and relaxed social dancing to modern pop and R&B music. No prior experience needed, partner rotation in class. Public transit: Bus lines 1, 11, 21 to stop Liebigstraße or Talbot.",
       "preis": "76 € (7 sessions, 65 € discounted)"
@@ -821,6 +837,54 @@
       "mitgliedschaft": "Dance school contract / Adult rates: €59/month (12 mo.), €64/month (6 mo.), or €69/month (3 mo.) per person (specialty courses usually require a min. 3-month term; no regular classes during school holidays). Exact WCS rate tier according to registration & terms.",
       "preis": "See organizer website (registration required)"
     },
+    "fr-kurs-pelissanne-rockinghop-ma-wcs1": {
+      "beschreibung": "Weekly Level 1 West Coast Swing class at the Rocking'Hop association in Pélissanne (Room 2), taught by Axel & Elo for the 2026/2027 season. Trial class available to discover the basics and friendly vibe of modern swing.",
+      "preis": "See 2026-2027 season rates"
+    },
+    "fr-kurs-pelissanne-rockinghop-ma-wcs2": {
+      "beschreibung": "Weekly Level 2 West Coast Swing class at Rocking'Hop Pélissanne (Room 2), taught by Axel & Elo. Further development of patterns, connection, and musicality for the 2026/2027 season; trial class available.",
+      "preis": "See 2026-2027 season rates"
+    },
+    "fr-kurs-rennes-bcs-je-entrainement": {
+      "beschreibung": "Weekly two-hour West Coast Swing open practice session for Breizh Coast Swing members, held in Salle Smague (Association du Bourg l'Évêque, Rennes). Ideal for freely practicing technique or choreography.",
+      "preis": "Included for members"
+    },
+    "fr-kurs-rennes-bcs-lu-n2": {
+      "beschreibung": "Weekly Level 2 West Coast Swing class offered by Breizh Coast Swing at La Cabane (12 Route des Parcs Quercie, Cesson-Sévigné, Rennes metro area). The session is followed by 15 minutes of joint social practice with the Level 3 group to consolidate what you've learned.",
+      "preis": "Membership-based (2026-2027 season)"
+    },
+    "fr-kurs-rennes-bcs-lu-n3": {
+      "beschreibung": "Weekly Level 3 West Coast Swing class organized by Breizh Coast Swing at La Cabane (Cesson-Sévigné). The session is preceded by 15 minutes of joint social practice with Level 2 starting at 8:15 PM, in a friendly club atmosphere.",
+      "preis": "Membership-based (2026-2027 season)"
+    },
+    "fr-kurs-rennes-bcs-ma-choreo": {
+      "beschreibung": "Level 3+ West Coast Swing choreography class offered by Breizh Coast Swing at Maison de Quartier La Touche in Rennes. Open to dancers who have completed at least one full year of Level 3.",
+      "preis": "Membership required (2026-2027 season)"
+    },
+    "fr-kurs-rennes-bcs-ma-n1": {
+      "beschreibung": "Weekly Level 1 (beginner) West Coast Swing class by Breizh Coast Swing at Maison de Quartier La Touche in Rennes. Followed by 15 minutes of shared practice with the Level 3 group to get comfortable on the floor.",
+      "preis": "Membership required (2026-2027 season)"
+    },
+    "fr-kurs-rennes-bcs-ma-n3": {
+      "beschreibung": "Weekly Level 3 West Coast Swing class at Maison de Quartier La Touche in Rennes with Breizh Coast Swing. Preceded by 15 minutes of shared practice with Level 1 starting at 8:15 PM to encourage social dancing across levels.",
+      "preis": "Membership-based (2026-2027 season)"
+    },
+    "fr-kurs-rennes-bcs-me-approf": {
+      "beschreibung": "West Coast Swing consolidation class for Level 2 and first-year Level 3 dancers, hosted by Breizh Coast Swing at Maison de Quartier du Bourg l'Évêque in Rennes (Room 5, 1st floor of the building at the back of the courtyard).",
+      "preis": "Membership required (2026-2027 season)"
+    },
+    "fr-kurs-rennes-bcs-me-n1": {
+      "beschreibung": "Weekly Level 1 (beginner) West Coast Swing class held on Wednesdays at Avenir de Rennes (47 bis Rue Papu) by Breizh Coast Swing. Progressive learning of fundamentals, rhythm, and lead-follow connection in a welcoming atmosphere.",
+      "preis": "Membership required (2026-2027 season)"
+    },
+    "fr-kurs-rennes-bcs-me-n2": {
+      "beschreibung": "Weekly Level 2 West Coast Swing class held on Wednesday evenings by Breizh Coast Swing at Avenir de Rennes (47 bis Rue Papu). Focus on extended basics, smooth transitions, and musical listening with partner rotation.",
+      "preis": "Membership-based (2026-2027 season)"
+    },
+    "fr-kurs-rennes-bcs-me-n4": {
+      "beschreibung": "Weekly Level 4 West Coast Swing class taught by Breizh Coast Swing at Avenir de Rennes (47 bis Rue Papu). Aimed at experienced dancers looking to refine their technique, connection, and musicality.",
+      "preis": "Membership-based (2026-2027 season)"
+    },
     "kurs-bi-hsp-wcs": {
       "beschreibung": "Weekly university sports course West Coast Swing (Level A1/A2) at Bielefeld University for beginners and advanced beginners. Public transit: Directly accessible from Bielefeld Hbf via Stadtbahn line 4 (direction Universität/Lohmannshof, approx. 7 min) to the \"Universität\" stop; free parking garages right across the street.",
       "preis": "Free of charge (winter semester through Mar 30, 2027)"
@@ -948,6 +1012,78 @@
     "kurs-reinbek-schaper-wcs": {
       "beschreibung": "Ongoing West Coast Swing classes at ADTV Tanzschule Schaper in Reinbek east of Hamburg: Saturdays Level 1 (15:30–16:30) and Level 2 (16:45–17:45), as well as Sundays Club (17:15–18:15). The wide range of levels at Bergstraße 8 covers everything from beginner basics to regular club practice. Public transit: S-Bahn line S2 to Reinbek station.",
       "preis": "See tanzschuleschaper.de"
+    },
+    "pl-kurs-gdynia-dancefusion-cz-p0-18": {
+      "beschreibung": "New West Coast Swing beginner course (P0 level) on Thursdays at 18:00 at Dance Fusion in Gdynia (ul. Poleska 25). Classes taught by Michał and Aleksandra. An ideal start for beginners looking to learn basic steps, rhythm, and partner improvisation.",
+      "preis": "Pass / MultiSport / FitProfit / Medicover Sport"
+    },
+    "pl-kurs-gdynia-dancefusion-cz-p0-19": {
+      "beschreibung": "New West Coast Swing beginner course (P0 level) on Thursdays at 19:00 at Dance Fusion in Gdynia (ul. Poleska 25). Classes taught by Kasia and Adam; registration open. A welcoming introduction to the world of WCS, basic technique, and dancing to contemporary music.",
+      "preis": "Pass / MultiSport / FitProfit / Medicover Sport"
+    },
+    "pl-kurs-gdynia-dancefusion-cz-p1": {
+      "beschreibung": "Regular West Coast Swing classes at P1 level (for dancers who already know the basics) at Dance Fusion in Gdynia (ul. Poleska 25). Course taught by Michał, joining is possible. Solidifying fundamentals, introducing new patterns, and smoothly connecting movements on the floor.",
+      "preis": "Pass / MultiSport / FitProfit / Medicover Sport"
+    },
+    "pl-kurs-gdynia-dancefusion-cz-p2": {
+      "beschreibung": "A two-hour block of regular West Coast Swing classes at P2 level (approx. one year of dance experience) at Dance Fusion in Gdynia (ul. Poleska 25). Taught by Aleksandra and Michał, joining is possible. Focus on lead-follow technique, flow, and pattern repertoire.",
+      "preis": "Pass / MultiSport / FitProfit / Medicover Sport"
+    },
+    "pl-kurs-gdynia-dancefusion-cz-p3": {
+      "beschreibung": "A two-hour West Coast Swing block at P3 level (approx. 2 years of experience) at Dance Fusion in Gdynia (ul. Poleska 25). Taught by Ania and Wayne; ongoing class open to new joiners. In-depth work on connection, dynamics, and musical interpretation.",
+      "preis": "Class pass / MultiSport / FitProfit / Medicover Sport"
+    },
+    "pl-kurs-gdynia-dancefusion-cz-practis": {
+      "beschreibung": "Regular Thursday West Coast Swing practice at Dance Fusion in Gdynia (ul. Poleska 25), hosted by Agnieszka Powell. An open space to practice class patterns, social dance, and ask questions in a friendly atmosphere after lessons.",
+      "preis": "Pass / MultiSport / FitProfit / Medicover Sport"
+    },
+    "pl-kurs-gdynia-dancefusion-cz-styling": {
+      "beschreibung": "Regular WCS Styling & Turns classes at P2/P3 level at the Dance Fusion dance school in Gdynia (ul. Poleska 25). Taught by Agnieszka Powell; ongoing course with drop-ins welcome. Refining balance, turns, and personal styling in West Coast Swing.",
+      "preis": "Pass / MultiSport / FitProfit / Medicover Sport"
+    },
+    "pl-kurs-gdynia-dancefusion-nd-p0": {
+      "beschreibung": "Sunday West Coast Swing beginner course (P0 level) at Dance Fusion in Gdynia (ul. Poleska 25). Classes taught by Michał and Aleksandra (ongoing course and open registration for a new group). An introduction to rhythm, basic WCS patterns, and partner improvisation.",
+      "preis": "Pass / MultiSport / FitProfit / Medicover Sport"
+    },
+    "pl-kurs-gdynia-dancefusion-nd-p2": {
+      "beschreibung": "Regular Sunday West Coast Swing classes at P2 level (approx. 1 year of experience) at Dance Fusion in Gdynia (ul. Poleska 25). Taught by Michał; open for new joiners. Focus on expanding repertoire, smooth transitions, and comfort in social dancing.",
+      "preis": "Class pass / MultiSport / FitProfit / Medicover Sport"
+    },
+    "pl-kurs-gdynia-dancefusion-nd-p3": {
+      "beschreibung": "Regular Sunday West Coast Swing classes at P3 level (approx. 2 years of experience) at Dance Fusion in Gdynia (ul. Poleska 25). Taught by Michał; ongoing class open to new joiners. Deepening technique, leading precision, and musical interpretation.",
+      "preis": "Class pass / MultiSport / FitProfit / Medicover Sport"
+    },
+    "pl-kurs-gdynia-dancefusion-nd-styling-p3": {
+      "beschreibung": "Sunday West Coast Swing Styling class at P3 level (approx. 2 years of experience) at Dance Fusion in Gdynia (ul. Poleska 25). Taught by Michał; open to new joiners. Working on musicality, accents, body lines, and creative styling in partnership.",
+      "preis": "Class pass / MultiSport / FitProfit / Medicover Sport"
+    },
+    "pl-kurs-gdynia-dancefusion-pn-p0": {
+      "beschreibung": "Regular West Coast Swing beginner course (P0 level) at the Dance Fusion dance school in Gdynia (ul. Poleska 25). Classes taught by Michał. The program introduces basic steps, rhythm, and partner connection with no prior dance experience required; MultiSport, FitProfit, and Medicover Sport cards accepted.",
+      "preis": "Pass / MultiSport / FitProfit / Medicover Sport"
+    },
+    "pl-kurs-gdynia-dancefusion-pn-p2": {
+      "beschreibung": "A two-hour block of regular West Coast Swing classes at P2 level (for dancers with approx. 1 year of experience) at Dance Fusion in Gdynia (ul. Poleska 25). Taught by Milena; open to join an ongoing group. Expanding pattern repertoire, connection technique, and ease on the social dance floor. Sports benefit cards accepted.",
+      "preis": "Class pass / MultiSport / FitProfit / Medicover Sport"
+    },
+    "pl-kurs-gdynia-dancefusion-pt-p0": {
+      "beschreibung": "Regular Friday West Coast Swing beginner course (P0 level) at Dance Fusion in Gdynia (ul. Poleska 25). Classes taught by Michał and Aleksandra, joining is possible. A great way to start the weekend learning basic steps and partner dancing.",
+      "preis": "Pass / MultiSport / FitProfit / Medicover Sport"
+    },
+    "pl-kurs-gdynia-dancefusion-pt-technika": {
+      "beschreibung": "A two-hour West Coast Swing Open Technique block (from P2 level, approx. 1 year of experience) at Dance Fusion in Gdynia (ul. Poleska 25). Taught by Michał; open to drop-ins anytime. Focus on movement quality, footwork, frame, and conscious body control.",
+      "preis": "Class pass / MultiSport / FitProfit / Medicover Sport"
+    },
+    "pl-kurs-gdynia-dancefusion-sr-p0": {
+      "beschreibung": "Regular West Coast Swing beginner classes (P0 level) at Dance Fusion in Gdynia (ul. Poleska 25). Course taught by Milena and Krzysiek; ongoing course with joining possible. Learn WCS fundamentals, rhythm, and smooth partner dancing in a friendly atmosphere.",
+      "preis": "Pass / MultiSport / FitProfit / Medicover Sport"
+    },
+    "pl-kurs-gdynia-dancefusion-sr-p3": {
+      "beschreibung": "A two-hour block of regular West Coast Swing classes at P3 level (for dancers with approx. 2 years of experience) at Dance Fusion in Gdynia (ul. Poleska 25). Taught by Milena; group is open to join. Focus on movement quality, partner connection, and conscious musicality.",
+      "preis": "Class pass / MultiSport / FitProfit / Medicover Sport"
+    },
+    "pl-kurs-gdynia-dancefusion-sr-p5": {
+      "beschreibung": "A three-hour advanced West Coast Swing block (P5 level, by instructor invitation) at Dance Fusion in Gdynia (ul. Poleska 25). Taught by Agnieszka Powell and Wayne. Intensive work on technique, musical interpretation, and high-level movement quality for experienced dancers.",
+      "preis": "Class pass / MultiSport / FitProfit / Medicover Sport"
     },
     "pl-kurs-krakow-skalski-cz-technika-buma": {
       "beschreibung": "Thursday West Coast Swing technique class at Skalski Dance Spot (Buma Square, ul. Wadowicka 6) in Krakow. Instructor Marcin Kowalczyk focuses on balance, weight transfer, and clean fundamental dance technique."

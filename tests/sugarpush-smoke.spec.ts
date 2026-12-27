@@ -408,5 +408,117 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
     await page.locator('[data-planner-category="party"]').click();
     await assertAllPinsInsideMap(['rgb(232, 62, 140)', 'rgb(217, 119, 6)', 'rgb(124, 58, 237)']);
   });
-});
 
+  test('keeps localized links and UI copy after Preact hydration on FR and PL routes', async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+
+    const cases = [
+      {
+        locale: 'pl',
+        home: '/pl/',
+        pros: '/pl/pros/',
+        prosHeading: 'Radar Pros i instruktorów',
+        bpm: '/pl/bpm/',
+        bpmHeading: 'Licznik BPM West Coast Swing',
+        bpmReady: 'Gotowy do pomiaru',
+        bpmReset: 'Resetuj',
+        forOrgs: '/pl/dla-organizatorow/',
+        mockupMidnight: 'Bilety i lista rezerwowa',
+        mockupRiver: 'Zarezerwuj swój weekendowy pass',
+        fullscreenLabel: 'Pełny ekran',
+        mapFooter: 'Kliknij znacznik',
+      },
+      {
+        locale: 'fr',
+        home: '/fr/',
+        pros: '/fr/pros/',
+        prosHeading: 'Radar Pros & Enseignants',
+        bpm: '/fr/bpm/',
+        bpmHeading: 'Compteur BPM West Coast Swing',
+        bpmReady: 'Prêt à mesurer',
+        bpmReset: 'Réinitialiser',
+        forOrgs: '/fr/pour-les-organisateurs/',
+        mockupMidnight: 'Billets & liste d’attente',
+        mockupRiver: 'Réservez votre pass week-end',
+        fullscreenLabel: 'Plein écran',
+        mapFooter: 'Cliquez sur un repère',
+      },
+    ] as const;
+
+    for (const c of cases) {
+      // 1. Homepage: post-hydration Pro links + Calendar & Map labels
+      await page.goto(c.home, { waitUntil: 'networkidle' });
+      await expect(page.locator('html')).toHaveAttribute('lang', c.locale);
+
+      const heroProHref = await page.locator('#open-pro-radar-hero').first().getAttribute('href');
+      if (heroProHref) {
+        expect(heroProHref, `Hero Pro link leaked on ${c.home}`).toMatch(
+          new RegExp(`^/${c.locale}/pros/`),
+        );
+      }
+
+      const cardProHrefs = await page
+        .locator('[data-event-trainers="true"] a[href*="/pros/"], [data-hero-trainers-preview="true"] a[href*="/pros/"]')
+        .evaluateAll((els) => els.map((el) => el.getAttribute('href') || ''));
+      for (const href of cardProHrefs) {
+        expect(href, `Hydrated Pro link leaked on ${c.home}`).toMatch(
+          new RegExp(`^/${c.locale}/pros/`),
+        );
+      }
+
+      const homeText = await page.locator('main').innerText();
+      expect(homeText).not.toContain('Click any day for details');
+      expect(homeText).not.toContain('Click pins for details & directions');
+      expect(homeText).not.toContain('locations in view');
+
+      const mapTab = page.locator('#mobile-tab-map, #sidebar-tab-map').first();
+      if (await mapTab.isVisible().catch(() => false)) {
+        await mapTab.click();
+        await expect(page.locator('#events-map-wrapper')).toBeVisible({ timeout: 10_000 });
+      }
+      const mapFooterText = await page.locator('#events-map-wrapper ~ div').first().innerText();
+      expect(mapFooterText).toContain(c.mapFooter);
+      expect(await page.locator('#map-expand-btn').innerText()).toContain(c.fullscreenLabel);
+
+      // 2. Pro Radar landing page
+      await page.goto(c.pros, { waitUntil: 'networkidle' });
+      await expect(page.locator('h1')).toContainText(c.prosHeading);
+      const prosText = await page.locator('main').innerText();
+      expect(prosText).not.toContain('Pro & Teacher Radar');
+      expect(prosText).not.toContain('Search by pro, couple, or city');
+      expect(prosText).not.toContain('Most events');
+
+      const proCardHrefs = await page
+        .locator('main a[href*="/pros/"]')
+        .evaluateAll((els) => els.slice(0, 15).map((el) => el.getAttribute('href') || ''));
+      expect(proCardHrefs.length).toBeGreaterThan(0);
+      for (const href of proCardHrefs) {
+        expect(href, `Pro card link leaked on ${c.pros}`).toMatch(
+          new RegExp(`^/${c.locale}/pros/`),
+        );
+      }
+
+      // 3. BPM Counter page
+      await page.goto(c.bpm, { waitUntil: 'networkidle' });
+      await expect(page.locator('h1')).toContainText(c.bpmHeading);
+      await expect(page.locator('#bpm-groove-badge')).toContainText(c.bpmReady);
+      await expect(page.locator('#bpm-reset-btn')).toContainText(c.bpmReset);
+      const bpmText = await page.locator('main').innerText();
+      expect(bpmText).not.toContain('Tap here to the beat');
+      expect(bpmText).not.toContain('Ready to measure');
+
+      // 4. For Organizers website mockups
+      await page.goto(c.forOrgs, { waitUntil: 'networkidle' });
+      const orgsText = await page.locator('main').innerText();
+      expect(orgsText).toContain(c.mockupMidnight);
+      expect(orgsText).toContain(c.mockupRiver);
+      expect(orgsText).not.toContain('Tickets & Waitlist');
+      expect(orgsText).not.toContain('Secure your weekend pass');
+    }
+
+    expect(errors).toEqual([]);
+  });
+});

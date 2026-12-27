@@ -1,0 +1,114 @@
+import { describe, expect, it } from 'vitest';
+import {
+  computeSugarPushHeroStats,
+  getSugarPushDefaultFilterForLocale,
+  getSugarPushScopeCountryForLocale,
+  searchSugarPushCities,
+} from './sugarpushHero.ts';
+import type { WcsEvent } from './types.ts';
+
+function makeEvent(overrides: Partial<WcsEvent>): WcsEvent {
+  return {
+    status: 'aktiv',
+    id: overrides.id ?? 'ev-1',
+    datum: overrides.datum ?? '2027-02-10',
+    endDatum: overrides.endDatum ?? '',
+    uhrzeit: '',
+    titel: overrides.titel ?? 'Test Event',
+    kategorie: overrides.kategorie ?? 'party',
+    region: overrides.region ?? 'paris',
+    regionLabel: overrides.regionLabel ?? 'Paris',
+    distanceKm: null,
+    countryCode: overrides.countryCode ?? 'FR',
+    ort: overrides.ort ?? '',
+    veranstalter: '',
+    preis: '',
+    quelle: '',
+    beschreibung: '',
+    hinzugefuegt_am: '',
+    wsdc: overrides.wsdc ?? false,
+    pro: overrides.pro ?? false,
+    anmeldungModus: '',
+    locationDetails: '',
+    website: '',
+    anmeldung: '',
+    wiederholung: '',
+    lat: null,
+    lng: null,
+  };
+}
+
+describe('sugarpushHero', () => {
+  it('maps public locales to the expected scope country', () => {
+    expect(getSugarPushScopeCountryForLocale('en')).toBeNull();
+    expect(getSugarPushScopeCountryForLocale('fr')).toBe('FR');
+    expect(getSugarPushScopeCountryForLocale('pl')).toBe('PL');
+    expect(getSugarPushScopeCountryForLocale('de')).toBe('DE');
+  });
+
+  it('builds locale-aware default filters without hardcoded Berlin lock on EN/FR/PL', () => {
+    const en = getSugarPushDefaultFilterForLocale('en');
+    expect(en.country).toBe('all');
+    expect(en.regionalScope).toBe('off');
+    expect(en.proScope).toBe('all');
+    expect(en.wsdcScope).toBe('all');
+    expect(en.homeCity).not.toBe('berlin');
+
+    const pl = getSugarPushDefaultFilterForLocale('pl');
+    expect(pl.country).toBe('PL');
+    expect(pl.regionalScope).toBe('all');
+    expect(pl.proScope).toBe('all');
+    expect(pl.wsdcScope).toBe('all');
+    expect(pl.homeCity).toBe('warschau');
+
+    const fr = getSugarPushDefaultFilterForLocale('fr');
+    expect(fr.country).toBe('FR');
+    expect(fr.homeCity).toBe('paris');
+  });
+
+  it('computes global and scoped stats and deduplicates city casing/accents', () => {
+    const events: WcsEvent[] = [
+      makeEvent({ id: '1', countryCode: 'PL', region: 'Poznań', regionLabel: 'Poznań', kategorie: 'kurs' }),
+      makeEvent({ id: '2', countryCode: 'PL', region: 'poznan', regionLabel: 'Poznan', kategorie: 'party' }),
+      makeEvent({ id: '3', countryCode: 'PL', region: 'krakow', regionLabel: 'Kraków', kategorie: 'workshop' }),
+      makeEvent({ id: '4', countryCode: 'PL', region: 'warschau', regionLabel: 'Warsaw', kategorie: 'festival', wsdc: true }),
+      makeEvent({ id: '5', countryCode: 'FR', region: 'Nantes', regionLabel: 'Nantes', kategorie: 'kurs' }),
+      makeEvent({ id: '6', countryCode: 'FR', region: 'nantes', regionLabel: 'nantes', kategorie: 'party' }),
+      makeEvent({ id: '7', countryCode: 'DE', region: 'berlin', regionLabel: 'Berlin', kategorie: 'workshop', pro: true }),
+      makeEvent({ id: '8', countryCode: 'US', region: 'orlando', regionLabel: 'Orlando', kategorie: 'festival', wsdc: true }),
+      makeEvent({ id: 'expired', datum: '2025-01-01', countryCode: 'PL', region: 'lodz', kategorie: 'party' }),
+    ];
+
+    const pl = computeSugarPushHeroStats(events, 'pl', { todayIso: '2026-12-27' });
+    expect(pl.totalActive).toBe(8);
+    expect(pl.countriesCount).toBe(4);
+    expect(pl.globalWsdcCount).toBe(2);
+    expect(pl.globalProCount).toBe(1);
+    expect(pl.globalSocialCount).toBe(2);
+    expect(pl.globalClassCount).toBe(2);
+    expect(pl.globalClassCountries).toEqual(['FR', 'PL']);
+    expect(pl.scopeTotalCount).toBe(4);
+    expect(pl.scopeClassCount).toBe(1);
+    expect(pl.scopeSocialCount).toBe(1);
+    expect(pl.scopeWorkshopCount).toBe(1);
+    expect(pl.scopeWsdcCount).toBe(1);
+    expect(pl.scopeCityCount).toBe(3);
+    expect(pl.topCities[0].key).toBe('poznan');
+    expect(pl.topCities[0].count).toBe(2);
+
+    const fr = computeSugarPushHeroStats(events, 'fr', { todayIso: '2026-12-27' });
+    expect(fr.scopeCityCount).toBe(1);
+    expect(fr.topCities[0]).toMatchObject({ key: 'nantes', count: 2, countryCode: 'FR' });
+  });
+
+  it('searches and prioritizes cities inside the active locale scope', () => {
+    const events: WcsEvent[] = [
+      makeEvent({ id: '1', countryCode: 'DE', region: 'parchim', regionLabel: 'Parchim' }),
+      makeEvent({ id: '2', countryCode: 'FR', region: 'paris', regionLabel: 'Paris' }),
+      makeEvent({ id: '3', countryCode: 'FR', region: 'Paris', regionLabel: 'Paris' }),
+    ];
+    const hits = searchSugarPushCities(events, 'par', 'fr', { todayIso: '2026-12-27' });
+    expect(hits[0]).toMatchObject({ key: 'paris', count: 2, countryCode: 'FR' });
+    expect(hits[1]).toMatchObject({ key: 'parchim', count: 1, countryCode: 'DE' });
+  });
+});

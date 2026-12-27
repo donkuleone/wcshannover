@@ -35,7 +35,9 @@ import {
   type CommunitySongPlayerHandle,
 } from './CommunitySongPlayer.tsx';
 import { HeroArrows, HeroHighlights } from './HeroHighlights.tsx';
+import { SugarPushHeroAB } from './SugarPushHeroAB.tsx';
 import { WcsLogo } from './WcsLogo.tsx';
+import type { PlannerFilterState } from '../lib/plannerFilter.ts';
 
 interface HeroSectionProps {
   events: readonly WcsEvent[];
@@ -47,9 +49,35 @@ interface HeroSectionProps {
   onOpenSubscribeModal?: () => void;
   onOpenTeaserVideoModal?: () => void;
   onShowLocalEvents?: (cityLabel?: string, radiusKm?: number) => void;
+  activeCityKey?: string;
+  onApplyFilterPatch?: (
+    patch: Partial<PlannerFilterState>,
+    opts?: { scroll?: boolean; saveHomeCity?: string },
+  ) => void;
+  onResetHeroFilter?: () => void;
 }
 
-export function HeroSection({
+export function HeroSection(props: HeroSectionProps) {
+  if (ACTIVE_BRAND.id === 'sugarpush') {
+    return (
+      <SugarPushHeroAB
+        events={props.events}
+        loading={props.loading}
+        theme={props.theme}
+        activeCityKey={props.activeCityKey}
+        onApplyFilterPatch={props.onApplyFilterPatch}
+        onResetHeroFilter={props.onResetHeroFilter}
+        onOpenBpmModal={props.onOpenBpmModal}
+        onOpenSubscribeModal={props.onOpenSubscribeModal}
+        onOpenTeaserVideoModal={props.onOpenTeaserVideoModal}
+        onShowLocalEvents={props.onShowLocalEvents}
+      />
+    );
+  }
+  return <HannoverHeroSection {...props} />;
+}
+
+function HannoverHeroSection({
   events,
   loading,
   theme,

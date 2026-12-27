@@ -38,7 +38,14 @@ import {
   isProEvent,
 } from './lib/filter.ts';
 import { normalizeKey } from './lib/geo.ts';
-import { getBcp47Locale, getCurrentLocale, getLocalizedRoute, pickPublic, t } from './lib/i18n.ts';
+import {
+  getBcp47Locale,
+  getCurrentLocale,
+  getCurrentPublicLocale,
+  getLocalizedRoute,
+  pickPublic,
+  t,
+} from './lib/i18n.ts';
 import {
   DEFAULT_PLANNER_FILTER,
   buildPlannerFilterSearch,
@@ -48,6 +55,7 @@ import {
   getPlannerClubOptions,
   getPlannerHomeCityOptions,
   readPlannerFilterWithStoredHome,
+  readStoredHomeCity,
   resolveHomeCityCoords,
   toLegacyMapFilterState,
   withHomeCityDistances,
@@ -55,6 +63,7 @@ import {
   type PlannerFilterState,
 } from './lib/plannerFilter.ts';
 import { getWsdcRegionForEvent } from './lib/share.ts';
+import { getSugarPushDefaultFilterForLocale } from './lib/sugarpushHero.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from './lib/theme.ts';
 import type { EventsPayload, WcsEvent } from './lib/types.ts';
 import { readFocusedEventIdFromHash } from './lib/urlState.ts';
@@ -86,11 +95,26 @@ export function App() {
   const [watchlistMode, setWatchlistMode] = useState<WatchlistViewMode>(initialSaved.mode);
   const [sharedWatchlistIds, setSharedWatchlistIds] = useState<string[]>(initialSaved.sharedIds);
 
-  const [filterState, setFilterState] = useState<PlannerFilterState>(() =>
-    typeof window !== 'undefined'
-      ? readPlannerFilterWithStoredHome(window.location.search)
-      : DEFAULT_PLANNER_FILTER,
+  const publicLocale = getCurrentPublicLocale();
+  const defaultFilter = useMemo(
+    () =>
+      ACTIVE_BRAND.id === 'sugarpush'
+        ? getSugarPushDefaultFilterForLocale(publicLocale)
+        : DEFAULT_PLANNER_FILTER,
+    [publicLocale],
   );
+
+  const [filterState, setFilterState] = useState<PlannerFilterState>(() => {
+    if (typeof window === 'undefined') return defaultFilter;
+    if (ACTIVE_BRAND.id === 'sugarpush') {
+      const hasQuery = window.location.search.replace(/^\?/, '').trim().length > 0;
+      const hasStoredHome = Boolean(readStoredHomeCity());
+      if (!hasQuery && !hasStoredHome) {
+        return defaultFilter;
+      }
+    }
+    return readPlannerFilterWithStoredHome(window.location.search);
+  });
   const [noticeExpanded, setNoticeExpanded] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [mobileView, setMobileView] = useState<MobileView>('list');
@@ -158,7 +182,7 @@ export function App() {
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const filterQs = buildPlannerFilterSearch(filterState, DEFAULT_PLANNER_FILTER);
+    const filterQs = buildPlannerFilterSearch(filterState, defaultFilter);
     const params = new URLSearchParams(filterQs.startsWith('?') ? filterQs.slice(1) : filterQs);
     if (watchlistMode === 'shared' && sharedWatchlistIds.length > 0) {
       params.set('saved', sharedWatchlistIds.join(','));
@@ -171,7 +195,7 @@ export function App() {
     if (nextUrl !== currentUrl) {
       window.history.replaceState(null, '', nextUrl);
     }
-  }, [filterState, watchlistMode, sharedWatchlistIds]);
+  }, [filterState, defaultFilter, watchlistMode, sharedWatchlistIds]);
 
   const [coursesState, setCoursesState] = useState<'idle' | 'loading' | 'loaded'>('idle');
   const coursesLoadStartedRef = useRef(false);
@@ -416,11 +440,11 @@ export function App() {
 
   const resetFilters = useCallback(() => {
     clearStoredHomeCity();
-    setFilterState({ ...DEFAULT_PLANNER_FILTER });
+    setFilterState({ ...defaultFilter });
     setFocusedEventId(null);
     setWatchlistMode('off');
     setSharedWatchlistIds([]);
-  }, []);
+  }, [defaultFilter]);
 
   const handleToggleWatchlistMode = useCallback(() => {
     setWatchlistMode((prev) => {
@@ -548,6 +572,21 @@ export function App() {
           events={events}
           loading={loading}
           theme={theme}
+          activeCityKey={filterState.city}
+          onApplyFilterPatch={(patch, opts) => {
+            if (opts?.saveHomeCity) {
+              writeStoredHomeCity(opts.saveHomeCity);
+            }
+            setWatchlistMode('off');
+            setSharedWatchlistIds([]);
+            setFocusedEventId(null);
+            setFilterState((prev) => ({
+              ...prev,
+              ...patch,
+              ...(opts?.saveHomeCity ? { homeCity: opts.saveHomeCity } : {}),
+            }));
+          }}
+          onResetHeroFilter={resetFilters}
           onOpenCalendarMenu={handleOpenCalendarMenu}
           onOpenWhatsAppModal={() => setWhatsAppModalOpen(true)}
           onOpenBpmModal={() => setBpmModalOpen(true)}
@@ -567,11 +606,15 @@ export function App() {
             if (matched) {
               writeStoredHomeCity(matched.key);
             }
+            setWatchlistMode('off');
+            setSharedWatchlistIds([]);
             setFilterState({
-              ...DEFAULT_PLANNER_FILTER,
+              ...defaultFilter,
               homeCity: matched ? matched.key : filterState.homeCity,
+              country: 'all',
+              city: 'all',
               regionalScope: 'all',
-              proScope: 'de',
+              proScope: 'all',
               wsdcScope: 'all',
               maxRadius: radiusKm ?? 200,
             });

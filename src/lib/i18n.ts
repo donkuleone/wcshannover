@@ -1711,20 +1711,8 @@ export interface PublicLocaleMeta {
 export const PUBLIC_LOCALE_META: Record<PublicLocale, PublicLocaleMeta> = {
   en: { code: 'en', shortLabel: 'EN', nativeLabel: 'English' },
   de: { code: 'de', shortLabel: 'DE', nativeLabel: 'Deutsch' },
-  fr: {
-    code: 'fr',
-    shortLabel: 'FR',
-    nativeLabel: 'Français',
-    comingSoon: true,
-    comingSoonLabel: 'Bientôt',
-  },
-  pl: {
-    code: 'pl',
-    shortLabel: 'PL',
-    nativeLabel: 'Polski',
-    comingSoon: true,
-    comingSoonLabel: 'Wkrótce',
-  },
+  fr: { code: 'fr', shortLabel: 'FR', nativeLabel: 'Français' },
+  pl: { code: 'pl', shortLabel: 'PL', nativeLabel: 'Polski' },
 };
 
 /**

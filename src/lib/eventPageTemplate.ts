@@ -821,6 +821,8 @@ export interface EventDetailTemplateOptions {
     cssHref?: string;
     scriptSrc?: string;
   };
+  /** Explizite hreflang-Alternates (z. B. EN/DE/FR/PL auf sugarpush.dance). */
+  hreflangAlternates?: Array<{ hreflang: string; href: string }>;
 }
 
 /**
@@ -1667,11 +1669,18 @@ export function renderStaticEventDetailHtml(
   <meta name="robots" content="${robotsContent}" />
   <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />
   ${
-    shouldEmitHreflang
-      ? `<link rel="alternate" hreflang="de" href="${escapeHtml(deCanonicalUrl)}" />
+    !isPreview && options.hreflangAlternates && options.hreflangAlternates.length > 0
+      ? options.hreflangAlternates
+          .map(
+            (alt) =>
+              `<link rel="alternate" hreflang="${escapeHtml(alt.hreflang)}" href="${escapeHtml(alt.href)}" />`,
+          )
+          .join('\n  ')
+      : shouldEmitHreflang
+        ? `<link rel="alternate" hreflang="de" href="${escapeHtml(deCanonicalUrl)}" />
   <link rel="alternate" hreflang="en" href="${escapeHtml(enCanonicalUrl)}" />
   <link rel="alternate" hreflang="x-default" href="${escapeHtml(xDefaultUrl)}" />`
-      : ''
+        : ''
   }
 
   <meta property="og:type" content="website" />

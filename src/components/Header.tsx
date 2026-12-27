@@ -385,7 +385,16 @@ export function Header({
                         </div>
                       );
                     }
-                    const targetHref = code === 'de' ? deHref : enHref;
+                    const targetHref =
+                      code === 'de' ? deHref : code === 'en' ? enHref : `/${code}/`;
+                    const ariaLabel =
+                      code === 'de'
+                        ? t('nav.langSwitchToDe', locale)
+                        : code === 'en'
+                          ? t('nav.langSwitchToEn', locale)
+                          : code === 'fr'
+                            ? 'Passer en français'
+                            : 'Przełącz na polski';
                     return isActive ? (
                       <span
                         key={code}
@@ -405,9 +414,7 @@ export function Header({
                         role="menuitem"
                         href={targetHref}
                         hreflang={code}
-                        aria-label={
-                          code === 'de' ? t('nav.langSwitchToDe', locale) : t('nav.langSwitchToEn', locale)
-                        }
+                        aria-label={ariaLabel}
                         onClick={() => {
                           setLangMenuOpen(false);
                           markLanguageBannerDismissed();
@@ -612,14 +619,18 @@ export function Header({
                 (['fr', 'pl'] as const).map((code) => {
                   const meta = PUBLIC_LOCALE_META[code];
                   return (
-                    <span
+                    <a
                       key={code}
-                      aria-disabled="true"
-                      title={`${meta.nativeLabel} (${meta.comingSoonLabel})`}
-                      class="px-2 py-1 rounded-md text-slate-400 dark:text-slate-500 cursor-default select-none"
+                      href={`/${code}/`}
+                      hreflang={code}
+                      onClick={() => {
+                        markLanguageBannerDismissed();
+                        trackUmamiEvent('Sprache wechseln', { ziel: code, position: 'Mobil-Menü' });
+                      }}
+                      class="px-2 py-1 rounded-md text-wcsNavy-600 dark:text-slate-300 hover:text-wcsPink-500"
                     >
                       {meta.shortLabel}
-                    </span>
+                    </a>
                   );
                 })}
             </div>

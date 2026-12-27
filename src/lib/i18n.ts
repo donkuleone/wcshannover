@@ -5,8 +5,11 @@
  */
 
 import { ACTIVE_BRAND, type BrandId } from '../brands/index.ts';
+import { FR_DICT } from './i18n.fr.ts';
+import { PL_DICT } from './i18n.pl.ts';
 
 export type Locale = 'de' | 'en';
+export type PublicLocale = 'de' | 'en' | 'fr' | 'pl';
 
 export type RouteKey =
   | 'home'
@@ -1692,3 +1695,88 @@ export function t(
   }
   return value;
 }
+
+export interface PublicLocaleMeta {
+  code: PublicLocale;
+  shortLabel: string;
+  nativeLabel: string;
+  comingSoon?: boolean;
+  comingSoonLabel?: string;
+}
+
+/**
+ * Metadaten aller öffentlichen Zielsprachen (für das Globe-Dropdown auf sugarpush.dance).
+ * `fr` und `pl` sind als Vorschau markiert, bis die statischen /fr/- & /pl/-Seiten live sind.
+ */
+export const PUBLIC_LOCALE_META: Record<PublicLocale, PublicLocaleMeta> = {
+  en: { code: 'en', shortLabel: 'EN', nativeLabel: 'English' },
+  de: { code: 'de', shortLabel: 'DE', nativeLabel: 'Deutsch' },
+  fr: {
+    code: 'fr',
+    shortLabel: 'FR',
+    nativeLabel: 'Français',
+    comingSoon: true,
+    comingSoonLabel: 'Bientôt',
+  },
+  pl: {
+    code: 'pl',
+    shortLabel: 'PL',
+    nativeLabel: 'Polski',
+    comingSoon: true,
+    comingSoonLabel: 'Wkrótce',
+  },
+};
+
+/**
+ * Liefert die aktiven bzw. vorgesehenen UI-Sprachen je Brand:
+ * - wcs-hannover.de: weiterhin binär DE | EN
+ * - sugarpush.dance: EN, DE + vorgesehene Rollout-Sprachen FR & PL (v5.0.0)
+ */
+export function getAvailablePublicLocales(
+  brandId: BrandId = ACTIVE_BRAND.id,
+): readonly PublicLocale[] {
+  return brandId === 'sugarpush' ? (['en', 'de', 'fr', 'pl'] as const) : (['de', 'en'] as const);
+}
+
+/** Lokalisierte URL-Slugs für die künftigen /fr/- und /pl/-Kernseiten auf sugarpush.dance (v5.0.0). */
+export const SUGARPUSH_MULTILANG_ROUTE_SLUGS: Partial<
+  Record<RouteKey, { fr: string; pl: string }>
+> = {
+  home: { fr: '/fr/', pl: '/pl/' },
+  planer: { fr: '/fr/planificateur/', pl: '/pl/planer/' },
+  events: { fr: '/fr/evenements/', pl: '/pl/wydarzenia/' },
+  kalender: { fr: '/fr/calendrier/', pl: '/pl/kalendarz/' },
+  karte: { fr: '/fr/carte/', pl: '/pl/mapa/' },
+  wsdc: { fr: '/fr/wsdc/', pl: '/pl/wsdc/' },
+  worldMap: { fr: '/fr/carte-du-monde/', pl: '/pl/mapa-swiata/' },
+  pros: { fr: '/fr/pros/', pl: '/pl/pros/' },
+  bpm: { fr: '/fr/bpm/', pl: '/pl/bpm/' },
+};
+
+/**
+ * Übersetzungsfunktion für alle öffentlichen UI-Sprachen (DE, EN, FR, PL).
+ * Fehlende Keys in FR/PL fallen automatisch auf Englisch (EN_DICT) zurück.
+ */
+export function tPublic(
+  key: string,
+  locale: PublicLocale = getCurrentLocale(),
+  vars?: Record<string, string | number>,
+): string {
+  let value: string;
+  if (locale === 'fr') {
+    value = FR_DICT[key] ?? (EN_DICT as Record<string, string>)[key] ?? (DE_DICT as Record<string, string>)[key] ?? key;
+  } else if (locale === 'pl') {
+    value = PL_DICT[key] ?? (EN_DICT as Record<string, string>)[key] ?? (DE_DICT as Record<string, string>)[key] ?? key;
+  } else if (locale === 'en') {
+    value = (EN_DICT as Record<string, string>)[key] ?? (DE_DICT as Record<string, string>)[key] ?? key;
+  } else {
+    value = (DE_DICT as Record<string, string>)[key] ?? key;
+  }
+  if (vars) {
+    for (const [varKey, varVal] of Object.entries(vars)) {
+      value = value.replace(new RegExp(`\\{${varKey}\\}`, 'g'), String(varVal));
+    }
+  }
+  return value;
+}
+

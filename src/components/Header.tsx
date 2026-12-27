@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { ACTIVE_BRAND, getLocalizedClaim, NAV_ITEMS, PLANNER_NAV_ITEMS } from '../lib/config';
 import {
+  PUBLIC_LOCALE_META,
   getAlternateLocalePath,
+  getAvailablePublicLocales,
   getCurrentLocale,
   getLocalizedRoute,
   t,
@@ -42,9 +44,13 @@ export function Header({
   const locale = getCurrentLocale();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [plannerMenuOpen, setPlannerMenuOpen] = useState(false);
+  const [langMenuOpen, setLangMenuOpen] = useState(false);
   const [logoActive, setLogoActive] = useState(false);
   const logoFlashTimerRef = useRef<number | null>(null);
   const plannerDropdownRef = useRef<HTMLDivElement>(null);
+  const langDropdownRef = useRef<HTMLDivElement>(null);
+  const useMultilangDropdown = ACTIVE_BRAND.id === 'sugarpush' && !onLocaleChange;
+  const availablePublicLocales = getAvailablePublicLocales(ACTIVE_BRAND.id);
   const homeHref = getLocalizedRoute('home', locale);
   const resolveHref = (href: string, external: boolean) => {
     if (external) return href;
@@ -88,18 +94,30 @@ export function Header({
   const enHref = getAlternateLocalePath(currentPath, 'en', currentSearch, currentHash);
 
   useEffect(() => {
-    if (!plannerMenuOpen) return;
+    if (!plannerMenuOpen && !langMenuOpen) return;
     const handlePointerDown = (e: MouseEvent) => {
       if (plannerDropdownRef.current && !plannerDropdownRef.current.contains(e.target as Node)) {
         setPlannerMenuOpen(false);
       }
+      if (langDropdownRef.current && !langDropdownRef.current.contains(e.target as Node)) {
+        setLangMenuOpen(false);
+      }
     };
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setPlannerMenuOpen(false);
+      if (e.key === 'Escape') {
+        setPlannerMenuOpen(false);
+        setLangMenuOpen(false);
+      }
     };
-    const handlePageHide = () => setPlannerMenuOpen(false);
+    const handlePageHide = () => {
+      setPlannerMenuOpen(false);
+      setLangMenuOpen(false);
+    };
     const handlePageShow = (e: PageTransitionEvent) => {
-      if (e.persisted) setPlannerMenuOpen(false);
+      if (e.persisted) {
+        setPlannerMenuOpen(false);
+        setLangMenuOpen(false);
+      }
     };
     document.addEventListener('mousedown', handlePointerDown);
     document.addEventListener('keydown', handleKeyDown);
@@ -111,7 +129,7 @@ export function Header({
       window.removeEventListener('pagehide', handlePageHide);
       window.removeEventListener('pageshow', handlePageShow);
     };
-  }, [plannerMenuOpen]);
+  }, [plannerMenuOpen, langMenuOpen]);
 
   return (
     <>
@@ -301,64 +319,171 @@ export function Header({
             <span>BPM</span>
           </button>
 
-          {/* Dezenter DE/EN Sprachumschalter (ab sm direkt sichtbar, mobil im Menü) */}
-          <div
-            id="lang-switcher"
-            role="group"
-            aria-label={t('nav.langSwitchAria', locale)}
-            class="hidden sm:inline-flex items-center p-0.5 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700/80 text-[11px] font-extrabold"
-          >
-            {locale === 'de' ? (
-              <span
-                aria-current="true"
-                class="px-2 py-1.5 rounded-lg bg-wcsNavy-900 dark:bg-white text-white dark:text-wcsNavy-900"
+          {/* Sprachumschalter: Hannover/Admin = binär DE|EN, Sugar Push = Globe-Dropdown (EN, DE, FR, PL) */}
+          {useMultilangDropdown ? (
+            <div ref={langDropdownRef} id="lang-switcher" class="relative hidden sm:block">
+              <button
+                type="button"
+                id="lang-switcher-trigger"
+                aria-haspopup="menu"
+                aria-expanded={langMenuOpen}
+                aria-label={t('nav.langSwitchAria', locale)}
+                onClick={() => setLangMenuOpen((prev) => !prev)}
+                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700/80 text-[11px] font-extrabold text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-400 transition-colors cursor-pointer"
               >
-                DE
-              </span>
-            ) : (
-              <a
-                href={deHref}
-                hreflang="de"
-                aria-label={t('nav.langSwitchToDe', locale)}
-                onClick={(e) => {
-                  markLanguageBannerDismissed();
-                  if (onLocaleChange) {
-                    e.preventDefault();
-                    onLocaleChange('de');
-                  }
-                  trackUmamiEvent('Sprache wechseln', { ziel: 'de', position: 'Header' });
-                }}
-                class="px-2 py-1.5 rounded-lg text-wcsNavy-600 dark:text-slate-300 hover:text-wcsPink-500 transition-colors"
-              >
-                DE
-              </a>
-            )}
-            {locale === 'en' ? (
-              <span
-                aria-current="true"
-                class="px-2 py-1.5 rounded-lg bg-wcsNavy-900 dark:bg-white text-white dark:text-wcsNavy-900"
-              >
-                EN
-              </span>
-            ) : (
-              <a
-                href={enHref}
-                hreflang="en"
-                aria-label={t('nav.langSwitchToEn', locale)}
-                onClick={(e) => {
-                  markLanguageBannerDismissed();
-                  if (onLocaleChange) {
-                    e.preventDefault();
-                    onLocaleChange('en');
-                  }
-                  trackUmamiEvent('Sprache wechseln', { ziel: 'en', position: 'Header' });
-                }}
-                class="px-2 py-1.5 rounded-lg text-wcsNavy-600 dark:text-slate-300 hover:text-wcsPink-500 transition-colors"
-              >
-                EN
-              </a>
-            )}
-          </div>
+                <svg
+                  class="w-3.5 h-3.5 text-wcsPink-500"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="9" />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"
+                  />
+                </svg>
+                <span>{locale.toUpperCase()}</span>
+                <svg
+                  class={`w-3 h-3 transition-transform ${langMenuOpen ? 'rotate-180' : ''}`}
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+              {langMenuOpen && (
+                <div
+                  role="menu"
+                  aria-label={t('nav.langSwitchAria', locale)}
+                  class="absolute right-0 mt-2 w-48 rounded-xl bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 shadow-xl py-1.5 z-50"
+                >
+                  {availablePublicLocales.map((code) => {
+                    const meta = PUBLIC_LOCALE_META[code];
+                    const isActive = code === locale;
+                    if (meta.comingSoon) {
+                      return (
+                        <div
+                          key={code}
+                          role="menuitem"
+                          aria-disabled="true"
+                          class="flex items-center justify-between gap-2 px-3 py-2 text-xs text-slate-400 dark:text-slate-500 cursor-default select-none"
+                        >
+                          <span class="font-semibold">
+                            <span class="font-extrabold mr-1.5">{meta.shortLabel}</span>
+                            {meta.nativeLabel}
+                          </span>
+                          <span class="text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-slate-100 dark:bg-wcsNavy-800 text-slate-500 dark:text-slate-400">
+                            {meta.comingSoonLabel}
+                          </span>
+                        </div>
+                      );
+                    }
+                    const targetHref = code === 'de' ? deHref : enHref;
+                    return isActive ? (
+                      <span
+                        key={code}
+                        role="menuitem"
+                        aria-current="true"
+                        class="flex items-center justify-between px-3 py-2 text-xs font-extrabold bg-wcsNavy-50 dark:bg-wcsNavy-800 text-wcsPink-600 dark:text-wcsPink-400"
+                      >
+                        <span>
+                          <span class="mr-1.5">{meta.shortLabel}</span>
+                          {meta.nativeLabel}
+                        </span>
+                        <span aria-hidden="true">✓</span>
+                      </span>
+                    ) : (
+                      <a
+                        key={code}
+                        role="menuitem"
+                        href={targetHref}
+                        hreflang={code}
+                        aria-label={
+                          code === 'de' ? t('nav.langSwitchToDe', locale) : t('nav.langSwitchToEn', locale)
+                        }
+                        onClick={() => {
+                          setLangMenuOpen(false);
+                          markLanguageBannerDismissed();
+                          trackUmamiEvent('Sprache wechseln', { ziel: code, position: 'Header' });
+                        }}
+                        class="flex items-center justify-between px-3 py-2 text-xs font-semibold text-wcsNavy-700 dark:text-slate-200 hover:bg-wcsNavy-50 dark:hover:bg-wcsNavy-800 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
+                      >
+                        <span>
+                          <span class="font-extrabold mr-1.5">{meta.shortLabel}</span>
+                          {meta.nativeLabel}
+                        </span>
+                      </a>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          ) : (
+            <div
+              id="lang-switcher"
+              role="group"
+              aria-label={t('nav.langSwitchAria', locale)}
+              class="hidden sm:inline-flex items-center p-0.5 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700/80 text-[11px] font-extrabold"
+            >
+              {locale === 'de' ? (
+                <span
+                  aria-current="true"
+                  class="px-2 py-1.5 rounded-lg bg-wcsNavy-900 dark:bg-white text-white dark:text-wcsNavy-900"
+                >
+                  DE
+                </span>
+              ) : (
+                <a
+                  href={deHref}
+                  hreflang="de"
+                  aria-label={t('nav.langSwitchToDe', locale)}
+                  onClick={(e) => {
+                    markLanguageBannerDismissed();
+                    if (onLocaleChange) {
+                      e.preventDefault();
+                      onLocaleChange('de');
+                    }
+                    trackUmamiEvent('Sprache wechseln', { ziel: 'de', position: 'Header' });
+                  }}
+                  class="px-2 py-1.5 rounded-lg text-wcsNavy-600 dark:text-slate-300 hover:text-wcsPink-500 transition-colors"
+                >
+                  DE
+                </a>
+              )}
+              {locale === 'en' ? (
+                <span
+                  aria-current="true"
+                  class="px-2 py-1.5 rounded-lg bg-wcsNavy-900 dark:bg-white text-white dark:text-wcsNavy-900"
+                >
+                  EN
+                </span>
+              ) : (
+                <a
+                  href={enHref}
+                  hreflang="en"
+                  aria-label={t('nav.langSwitchToEn', locale)}
+                  onClick={(e) => {
+                    markLanguageBannerDismissed();
+                    if (onLocaleChange) {
+                      e.preventDefault();
+                      onLocaleChange('en');
+                    }
+                    trackUmamiEvent('Sprache wechseln', { ziel: 'en', position: 'Header' });
+                  }}
+                  class="px-2 py-1.5 rounded-lg text-wcsNavy-600 dark:text-slate-300 hover:text-wcsPink-500 transition-colors"
+                >
+                  EN
+                </a>
+              )}
+            </div>
+          )}
 
           {/* Dark/Light Mode Toggle */}
           <button
@@ -483,6 +608,20 @@ export function Header({
                   EN
                 </a>
               )}
+              {useMultilangDropdown &&
+                (['fr', 'pl'] as const).map((code) => {
+                  const meta = PUBLIC_LOCALE_META[code];
+                  return (
+                    <span
+                      key={code}
+                      aria-disabled="true"
+                      title={`${meta.nativeLabel} (${meta.comingSoonLabel})`}
+                      class="px-2 py-1 rounded-md text-slate-400 dark:text-slate-500 cursor-default select-none"
+                    >
+                      {meta.shortLabel}
+                    </span>
+                  );
+                })}
             </div>
           </div>
 

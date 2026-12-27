@@ -1,5 +1,5 @@
 import { useEffect } from 'preact/hooks';
-import { getCurrentLocale, t } from '../lib/i18n.ts';
+import { getCurrentLocale, getCurrentPublicLocale, pickPublic, t } from '../lib/i18n.ts';
 import { ContactForm } from './ContactForm.tsx';
 
 interface ContactModalProps {
@@ -16,6 +16,7 @@ export function ContactModal({
   trackingContext = 'Modal',
 }: ContactModalProps) {
   const locale = getCurrentLocale();
+  const pubLocale = getCurrentPublicLocale();
 
   useEffect(() => {
     if (!open) return;
@@ -52,7 +53,15 @@ export function ContactModal({
           <button
             type="button"
             onClick={onClose}
-            aria-label={locale === 'en' ? 'Close contact form' : 'Kontaktformular schließen'}
+            aria-label={pickPublic(
+              {
+                de: 'Kontaktformular schließen',
+                en: 'Close contact form',
+                fr: 'Fermer le formulaire de contact',
+                pl: 'Zamknij formularz kontaktowy',
+              },
+              pubLocale,
+            )}
             class="p-2 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-500 hover:text-wcsNavy-900 dark:hover:text-white cursor-pointer shrink-0"
           >
             ✕

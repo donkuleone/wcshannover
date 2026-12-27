@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { ACTIVE_BRAND } from '../brands/index.ts';
 import { trackUmamiEvent } from '../lib/analytics.ts';
-import { getCurrentLocale } from '../lib/i18n.ts';
+import { getCurrentLocale, getCurrentPublicLocale, pickPublic } from '../lib/i18n.ts';
 import type { WcsEvent } from '../lib/types.ts';
 import {
   buildDigestFooterUrl,
@@ -38,14 +38,16 @@ const MODE_OPTIONS: ReadonlyArray<{
   key: DigestMode;
   labelDe: string;
   labelEn: string;
+  labelFr: string;
+  labelPl: string;
   id: string;
   watchlistOnly?: boolean;
 }> = [
-  { key: 'all', labelDe: 'Alle', labelEn: 'All', id: 'digest-mode-all', watchlistOnly: true },
-  { key: 'weekend', labelDe: 'WE', labelEn: 'WE', id: 'digest-mode-weekend' },
-  { key: 'next7days', labelDe: '7 T.', labelEn: '7d', id: 'digest-mode-next7days' },
-  { key: 'next14days', labelDe: '14 T.', labelEn: '14d', id: 'digest-mode-next14days' },
-  { key: 'next30days', labelDe: '30 T.', labelEn: '30d', id: 'digest-mode-next30days' },
+  { key: 'all', labelDe: 'Alle', labelEn: 'All', labelFr: 'Tous', labelPl: 'Wszystkie', id: 'digest-mode-all', watchlistOnly: true },
+  { key: 'weekend', labelDe: 'WE', labelEn: 'WE', labelFr: 'WE', labelPl: 'WE', id: 'digest-mode-weekend' },
+  { key: 'next7days', labelDe: '7 T.', labelEn: '7d', labelFr: '7 j', labelPl: '7 d', id: 'digest-mode-next7days' },
+  { key: 'next14days', labelDe: '14 T.', labelEn: '14d', labelFr: '14 j', labelPl: '14 d', id: 'digest-mode-next14days' },
+  { key: 'next30days', labelDe: '30 T.', labelEn: '30d', labelFr: '30 j', labelPl: '30 d', id: 'digest-mode-next30days' },
 ];
 
 export function WeekendDigestModal({
@@ -61,7 +63,7 @@ export function WeekendDigestModal({
   videoGuideDuration = '1:26',
 }: WeekendDigestModalProps) {
   const locale = getCurrentLocale();
-  const isEn = locale === 'en';
+  const pubLocale = getCurrentPublicLocale();
   const hasWatchlist = watchlistEvents.length > 0;
   const resolveInitialSource = (): DigestSource =>
     defaultSource === 'watchlist' && hasWatchlist ? 'watchlist' : 'filter';
@@ -127,9 +129,15 @@ export function WeekendDigestModal({
   );
 
   const introLine = isWatchlistSource && includeIntroLine
-    ? isEn
-      ? 'Hey! Here are the WCS events I saved – wanna join? ✨'
-      : 'Hey! Das sind meine vorgemerkten WCS-Termine – wer ist dabei? ✨'
+    ? pickPublic(
+        {
+          de: 'Hey! Das sind meine vorgemerkten WCS-Termine – wer ist dabei? ✨',
+          en: 'Hey! Here are the WCS events I saved – wanna join? ✨',
+          fr: 'Salut ! Voici les événements WCS que j’ai enregistrés – qui vient ? ✨',
+          pl: 'Hej! Oto wydarzenia WCS, które zapisałem/am – kto dołączy? ✨',
+        },
+        pubLocale,
+      )
     : undefined;
 
   const generatedText = useMemo(
@@ -225,21 +233,49 @@ export function WeekendDigestModal({
               id="whatsapp-digest-modal-title"
               class="text-base sm:text-lg font-extrabold text-wcsNavy-900 dark:text-white flex items-center gap-2"
             >
-              <span>{isEn ? 'Message for WhatsApp' : 'Nachricht für WhatsApp'}</span>
+              <span>
+                {pickPublic(
+                  {
+                    de: 'Nachricht für WhatsApp',
+                    en: 'Message for WhatsApp',
+                    fr: 'Message pour WhatsApp',
+                    pl: 'Wiadomość na WhatsApp',
+                  },
+                  pubLocale,
+                )}
+              </span>
             </h3>
             <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-0.5">
               <p class="text-xs text-wcsNavy-500 dark:text-slate-400">
                 {isWatchlistSource
-                  ? isEn
-                    ? `Based on your saved favorites (${watchlistEvents.length})`
-                    : `Basis: Meine Favoriten (${watchlistEvents.length})`
+                  ? pickPublic(
+                      {
+                        de: `Basis: Meine Favoriten (${watchlistEvents.length})`,
+                        en: `Based on your saved favorites (${watchlistEvents.length})`,
+                        fr: `Basé sur vos favoris (${watchlistEvents.length})`,
+                        pl: `Na podstawie zapisanych ulubionych (${watchlistEvents.length})`,
+                      },
+                      pubLocale,
+                    )
                   : filterSummary
-                    ? isEn
-                      ? `Based on active page filter (${filterSummary})`
-                      : `Basis: Aktueller Seitenfilter (${filterSummary})`
-                    : isEn
-                      ? 'Based on your active page filter.'
-                      : 'Basis: Deine aktuell gefilterte Ergebnisliste.'}
+                    ? pickPublic(
+                        {
+                          de: `Basis: Aktueller Seitenfilter (${filterSummary})`,
+                          en: `Based on active page filter (${filterSummary})`,
+                          fr: `Basé sur le filtre actif (${filterSummary})`,
+                          pl: `Na podstawie aktywnego filtra (${filterSummary})`,
+                        },
+                        pubLocale,
+                      )
+                    : pickPublic(
+                        {
+                          de: 'Basis: Deine aktuell gefilterte Ergebnisliste.',
+                          en: 'Based on your active page filter.',
+                          fr: 'Basé sur votre filtre actif.',
+                          pl: 'Na podstawie aktywnego filtra strony.',
+                        },
+                        pubLocale,
+                      )}
               </p>
               {onOpenVideoGuide && (
                 <button
@@ -256,9 +292,15 @@ export function WeekendDigestModal({
                     <path d="M8 5.14v14l11-7-11-7Z" />
                   </svg>
                   <span>
-                    {isEn
-                      ? `Quick guide (${videoGuideDuration})`
-                      : `Kurz-Erklärung (${videoGuideDuration})`}
+                    {pickPublic(
+                      {
+                        de: `Kurz-Erklärung (${videoGuideDuration})`,
+                        en: `Quick guide (${videoGuideDuration})`,
+                        fr: `Guide rapide (${videoGuideDuration})`,
+                        pl: `Krótki przewodnik (${videoGuideDuration})`,
+                      },
+                      pubLocale,
+                    )}
                   </span>
                 </button>
               )}
@@ -267,7 +309,15 @@ export function WeekendDigestModal({
           <button
             type="button"
             onClick={onClose}
-            aria-label={isEn ? 'Close WhatsApp digest' : 'WhatsApp-Nachricht schließen'}
+            aria-label={pickPublic(
+              {
+                de: 'WhatsApp-Nachricht schließen',
+                en: 'Close WhatsApp digest',
+                fr: 'Fermer le message WhatsApp',
+                pl: 'Zamknij wiadomość WhatsApp',
+              },
+              pubLocale,
+            )}
             class="p-2 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-500 hover:text-wcsNavy-900 dark:hover:text-white cursor-pointer shrink-0"
           >
             ✕
@@ -281,7 +331,15 @@ export function WeekendDigestModal({
             <div
               class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-xs"
               role="group"
-              aria-label={isEn ? 'Choose event source' : 'Quelle wählen'}
+              aria-label={pickPublic(
+                {
+                  de: 'Quelle wählen',
+                  en: 'Choose event source',
+                  fr: 'Choisir la source',
+                  pl: 'Wybierz źródło wydarzeń',
+                },
+                pubLocale,
+              )}
             >
               <button
                 type="button"
@@ -294,7 +352,15 @@ export function WeekendDigestModal({
                     : 'text-wcsNavy-700 dark:text-slate-300 hover:text-wcsNavy-950 dark:hover:text-white'
                 }`}
               >
-                {isEn ? 'Current filter' : 'Aktueller Filter'}
+                {pickPublic(
+                  {
+                    de: 'Aktueller Filter',
+                    en: 'Current filter',
+                    fr: 'Filtre actuel',
+                    pl: 'Bieżący filtr',
+                  },
+                  pubLocale,
+                )}
               </button>
               <button
                 type="button"
@@ -307,9 +373,15 @@ export function WeekendDigestModal({
                     : 'text-wcsNavy-700 dark:text-slate-300 hover:text-wcsNavy-950 dark:hover:text-white'
                 }`}
               >
-                {isEn
-                  ? `★ Favorites (${watchlistEvents.length})`
-                  : `★ Favoriten (${watchlistEvents.length})`}
+                {pickPublic(
+                  {
+                    de: `★ Favoriten (${watchlistEvents.length})`,
+                    en: `★ Favorites (${watchlistEvents.length})`,
+                    fr: `★ Favoris (${watchlistEvents.length})`,
+                    pl: `★ Ulubione (${watchlistEvents.length})`,
+                  },
+                  pubLocale,
+                )}
               </button>
             </div>
           )}
@@ -330,7 +402,10 @@ export function WeekendDigestModal({
                       : 'text-wcsNavy-700 dark:text-slate-300 hover:text-wcsNavy-950 dark:hover:text-white'
                   }`}
                 >
-                  {isEn ? opt.labelEn : opt.labelDe}
+                  {pickPublic(
+                    { de: opt.labelDe, en: opt.labelEn, fr: opt.labelFr, pl: opt.labelPl },
+                    pubLocale,
+                  )}
                 </button>
               ))}
             </div>
@@ -352,7 +427,17 @@ export function WeekendDigestModal({
                 onChange={(e) => setIncludeEventLinks((e.target as HTMLInputElement).checked)}
                 class="accent-emerald-600 rounded"
               />
-              <span>{isEn ? 'Individual links per event' : 'Einzel-Links je Event'}</span>
+              <span>
+                {pickPublic(
+                  {
+                    de: 'Einzel-Links je Event',
+                    en: 'Individual links per event',
+                    fr: 'Liens individuels par événement',
+                    pl: 'Osobne linki do wydarzeń',
+                  },
+                  pubLocale,
+                )}
+              </span>
             </label>
             {isWatchlistSource && (
               <label class="inline-flex items-center gap-2 cursor-pointer select-none">
@@ -364,9 +449,15 @@ export function WeekendDigestModal({
                   class="accent-emerald-600 rounded"
                 />
                 <span>
-                  {isEn
-                    ? 'Short invite line on top ("Wanna join?")'
-                    : 'Kurze Einladung oben („Wer ist dabei?“)'}
+                  {pickPublic(
+                    {
+                      de: 'Kurze Einladung oben („Wer ist dabei?“)',
+                      en: 'Short invite line on top ("Wanna join?")',
+                      fr: 'Courte accroche en haut (« Qui vient ? »)',
+                      pl: 'Krótkie zaproszenie na górze („Kto dołączy?”)',
+                    },
+                    pubLocale,
+                  )}
                 </span>
               </label>
             )}
@@ -375,14 +466,26 @@ export function WeekendDigestModal({
           {isEmpty ? (
             <div class="rounded-2xl bg-wcsNavy-100/70 dark:bg-wcsNavy-900/70 border border-dashed border-wcsNavy-300 dark:border-slate-600 p-6 text-center space-y-3">
               <p class="text-sm font-bold text-wcsNavy-900 dark:text-white">
-                {isEn
-                  ? 'No events in this timeframe for your current filter.'
-                  : 'Keine Termine im gewählten Zeitraum für den aktuellen Filter.'}
+                {pickPublic(
+                  {
+                    de: 'Keine Termine im gewählten Zeitraum für den aktuellen Filter.',
+                    en: 'No events in this timeframe for your current filter.',
+                    fr: 'Aucun événement sur cette période pour votre filtre actuel.',
+                    pl: 'Brak wydarzeń w tym okresie dla bieżącego filtra.',
+                  },
+                  pubLocale,
+                )}
               </p>
               <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
-                {isEn
-                  ? 'Expand the timeframe or close to adjust the page filter.'
-                  : 'Erweitere den Zeitraum oder passe oben den Seitenfilter an.'}
+                {pickPublic(
+                  {
+                    de: 'Erweitere den Zeitraum oder passe oben den Seitenfilter an.',
+                    en: 'Expand the timeframe or close to adjust the page filter.',
+                    fr: 'Élargissez la période ou fermez pour ajuster le filtre.',
+                    pl: 'Wydłuż okres lub zamknij, aby zmienić filtr strony.',
+                  },
+                  pubLocale,
+                )}
               </p>
               <div class="flex flex-wrap justify-center gap-2">
                 {nextExpandMode && (
@@ -392,16 +495,34 @@ export function WeekendDigestModal({
                     class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 cursor-pointer"
                   >
                     {nextExpandMode === 'next7days'
-                      ? isEn
-                        ? 'Expand to 7 days'
-                        : 'Auf 7 Tage erweitern'
+                      ? pickPublic(
+                          {
+                            de: 'Auf 7 Tage erweitern',
+                            en: 'Expand to 7 days',
+                            fr: 'Élargir à 7 jours',
+                            pl: 'Rozszerz do 7 dni',
+                          },
+                          pubLocale,
+                        )
                       : nextExpandMode === 'next14days'
-                        ? isEn
-                          ? 'Expand to 14 days'
-                          : 'Auf 14 Tage erweitern'
-                        : isEn
-                          ? 'Expand to 30 days'
-                          : 'Auf 30 Tage erweitern'}
+                        ? pickPublic(
+                            {
+                              de: 'Auf 14 Tage erweitern',
+                              en: 'Expand to 14 days',
+                              fr: 'Élargir à 14 jours',
+                              pl: 'Rozszerz do 14 dni',
+                            },
+                            pubLocale,
+                          )
+                        : pickPublic(
+                            {
+                              de: 'Auf 30 Tage erweitern',
+                              en: 'Expand to 30 days',
+                              fr: 'Élargir à 30 jours',
+                              pl: 'Rozszerz do 30 dni',
+                            },
+                            pubLocale,
+                          )}
                   </button>
                 )}
                 <button
@@ -409,7 +530,15 @@ export function WeekendDigestModal({
                   onClick={onClose}
                   class="px-3 py-1.5 rounded-xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-600 text-xs font-bold text-wcsNavy-800 dark:text-slate-200 cursor-pointer"
                 >
-                  {isEn ? 'Adjust page filter' : 'Seitenfilter anpassen'}
+                  {pickPublic(
+                    {
+                      de: 'Seitenfilter anpassen',
+                      en: 'Adjust page filter',
+                      fr: 'Ajuster le filtre',
+                      pl: 'Dostosuj filtr strony',
+                    },
+                    pubLocale,
+                  )}
                 </button>
               </div>
             </div>
@@ -417,7 +546,15 @@ export function WeekendDigestModal({
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2 text-xs text-wcsNavy-600 dark:text-slate-400">
                 <label for="digest-preview-textarea">
-                  {isEn ? 'Editable preview' : 'Editierbare Vorschau'}
+                  {pickPublic(
+                    {
+                      de: 'Editierbare Vorschau',
+                      en: 'Editable preview',
+                      fr: 'Aperçu modifiable',
+                      pl: 'Podgląd do edycji',
+                    },
+                    pubLocale,
+                  )}
                 </label>
                 {customText !== null && (
                   <button
@@ -425,7 +562,10 @@ export function WeekendDigestModal({
                     onClick={() => setCustomText(null)}
                     class="underline hover:text-wcsNavy-900 dark:hover:text-white cursor-pointer"
                   >
-                    {isEn ? 'Reset' : 'Zurücksetzen'}
+                    {pickPublic(
+                      { de: 'Zurücksetzen', en: 'Reset', fr: 'Réinitialiser', pl: 'Resetuj' },
+                      pubLocale,
+                    )}
                   </button>
                 )}
               </div>
@@ -438,12 +578,24 @@ export function WeekendDigestModal({
               />
               <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
                 {includeEventLinks
-                  ? isEn
-                    ? 'Heads up: WhatsApp previews the first event link instead of the overview page.'
-                    : 'Hinweis: WhatsApp zeigt eine Vorschau für den ersten Event-Link statt der Übersicht.'
-                  : isEn
-                    ? 'Only 1 link at the end so WhatsApp renders a clean preview card.'
-                    : 'Nur 1 Link am Ende → saubere OG-Vorschau in WhatsApp.'}
+                  ? pickPublic(
+                      {
+                        de: 'Hinweis: WhatsApp zeigt eine Vorschau für den ersten Event-Link statt der Übersicht.',
+                        en: 'Heads up: WhatsApp previews the first event link instead of the overview page.',
+                        fr: 'Astuce : WhatsApp affiche un aperçu du premier lien d’événement au lieu de la vue d’ensemble.',
+                        pl: 'Uwaga: WhatsApp wyświetli podgląd pierwszego linku do wydarzenia zamiast strony głównej.',
+                      },
+                      pubLocale,
+                    )
+                  : pickPublic(
+                      {
+                        de: 'Nur 1 Link am Ende → saubere OG-Vorschau in WhatsApp.',
+                        en: 'Only 1 link at the end so WhatsApp renders a clean preview card.',
+                        fr: 'Un seul lien à la fin → aperçu WhatsApp propre.',
+                        pl: 'Tylko 1 link na końcu → czysty podgląd w WhatsApp.',
+                      },
+                      pubLocale,
+                    )}
               </p>
             </div>
           )}
@@ -459,7 +611,17 @@ export function WeekendDigestModal({
               onClick={handleShare}
               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-900 dark:text-slate-100 hover:border-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
             >
-              <span>{isEn ? 'Share directly' : 'Direkt teilen'}</span>
+              <span>
+                {pickPublic(
+                  {
+                    de: 'Direkt teilen',
+                    en: 'Share directly',
+                    fr: 'Partager directement',
+                    pl: 'Udostępnij bezpośrednio',
+                  },
+                  pubLocale,
+                )}
+              </span>
             </button>
           )}
           <button
@@ -471,12 +633,24 @@ export function WeekendDigestModal({
           >
             <span>
               {copied
-                ? isEn
-                  ? '✓ Copied'
-                  : '✓ Kopiert'
-                : isEn
-                  ? 'Copy text'
-                  : 'Text kopieren'}
+                ? pickPublic(
+                    {
+                      de: '✓ Kopiert',
+                      en: '✓ Copied',
+                      fr: '✓ Copié',
+                      pl: '✓ Skopiowano',
+                    },
+                    pubLocale,
+                  )
+                : pickPublic(
+                    {
+                      de: 'Text kopieren',
+                      en: 'Copy text',
+                      fr: 'Copier le texte',
+                      pl: 'Kopiuj tekst',
+                    },
+                    pubLocale,
+                  )}
             </span>
           </button>
         </div>

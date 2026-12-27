@@ -15,7 +15,7 @@ import {
 } from '../lib/calendarFeeds.ts';
 import { ACTIVE_BRAND, SITE_CONFIG } from '../lib/config.ts';
 import { buildDynamicFeedUrls, describeDynamicFeed } from '../lib/dynamicFeed.ts';
-import { getCurrentLocale } from '../lib/i18n.ts';
+import { getCurrentLocale, getCurrentPublicLocale, pickPublic } from '../lib/i18n.ts';
 import { getPlannerHomeCityOptions, type PlannerFilterState } from '../lib/plannerFilter.ts';
 import type { WcsEvent } from '../lib/types.ts';
 
@@ -60,6 +60,7 @@ export function CalendarSubscribeModal({
   filteredEvents,
 }: CalendarSubscribeModalProps) {
   const locale = getCurrentLocale();
+  const pubLocale = getCurrentPublicLocale();
   const [copiedFeedId, setCopiedFeedId] = useState<CalendarFeedId | 'dynamic' | null>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -105,32 +106,68 @@ export function CalendarSubscribeModal({
 
   if (!open) return null;
 
+  const formatEventCountLabel = (count: number) =>
+    `${count} ${pickPublic(
+      {
+        de: count === 1 ? 'Termin' : 'Termine',
+        en: count === 1 ? 'event' : 'events',
+        fr: count === 1 ? 'événement' : 'événements',
+        pl: count === 1 ? 'wydarzenie' : 'wydarzeń',
+      },
+      pubLocale,
+    )}`;
+
   const feedGroups: Array<{ key: CalendarFeedGroup; heading: string; feeds: CalendarFeedDefinition[] }> =
     ACTIVE_BRAND.id === 'sugarpush'
       ? [
           {
             key: 'wsdc',
-            heading: locale === 'en' ? 'WSDC Festivals' : 'WSDC-Festivals',
+            heading: pickPublic(
+              {
+                de: 'WSDC-Festivals',
+                en: 'WSDC Festivals',
+                fr: 'Festivals WSDC',
+                pl: 'Festiwale WSDC',
+              },
+              pubLocale,
+            ),
             feeds: CALENDAR_FEEDS.filter((f) => f.group === 'wsdc'),
           },
           {
             key: 'community',
-            heading: locale === 'en' ? 'Pro Events & Socials' : 'Pro-Events & Socials',
+            heading: pickPublic(
+              {
+                de: 'Pro-Events & Socials',
+                en: 'Pro Events & Socials',
+                fr: 'Événements Pro & Socials',
+                pl: 'Wydarzenia Pro i sociale',
+              },
+              pubLocale,
+            ),
             feeds: CALENDAR_FEEDS.filter((f) => f.group === 'community'),
           },
         ]
       : [
           {
             key: 'region',
-            heading:
-              locale === 'en'
-                ? 'Hannover Region & Surroundings (≤ 175 km)'
-                : 'Region Hannover & Umgebung (≤ 175 km)',
+            heading: pickPublic(
+              {
+                de: 'Region Hannover & Umgebung (≤ 175 km)',
+                en: 'Hannover Region & Surroundings (≤ 175 km)',
+              },
+              pubLocale,
+            ),
             feeds: CALENDAR_FEEDS.filter((f) => f.group === 'region'),
           },
           {
             key: 'overregional',
-            heading: locale === 'en' ? 'Overregional & Festivals' : 'Überregional & Festivals',
+            heading: pickPublic(
+              {
+                de: 'Überregional & Festivals',
+                en: 'Overregional & Festivals',
+              },
+              pubLocale,
+            ),
             feeds: CALENDAR_FEEDS.filter((f) => f.group === 'overregional'),
           },
         ];
@@ -182,7 +219,15 @@ export function CalendarSubscribeModal({
               </h4>
               {feed.recommended && (
                 <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-wcsPink-500/15 text-wcsPink-700 dark:text-wcsPink-300 border border-wcsPink-500/30">
-                  {locale === 'en' ? 'Recommended' : 'Empfohlen'}
+                  {pickPublic(
+                    {
+                      de: 'Empfohlen',
+                      en: 'Recommended',
+                      fr: 'Recommandé',
+                      pl: 'Polecane',
+                    },
+                    pubLocale,
+                  )}
                 </span>
               )}
             </div>
@@ -191,14 +236,7 @@ export function CalendarSubscribeModal({
             </p>
           </div>
           <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300">
-            {count}{' '}
-            {locale === 'en'
-              ? count === 1
-                ? 'event'
-                : 'events'
-              : count === 1
-                ? 'Termin'
-                : 'Termine'}
+            {formatEventCountLabel(count)}
           </span>
         </div>
 
@@ -218,7 +256,17 @@ export function CalendarSubscribeModal({
             onClick={() => trackUmamiEvent('Kalender: Abo', { feed: feed.id, ziel: 'google' })}
             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
           >
-            <span>{locale === 'en' ? 'Google Calendar ↗' : 'Google Kalender ↗'}</span>
+            <span>
+              {pickPublic(
+                {
+                  de: 'Google Kalender ↗',
+                  en: 'Google Calendar ↗',
+                  fr: 'Google Agenda ↗',
+                  pl: 'Kalendarz Google ↗',
+                },
+                pubLocale,
+              )}
+            </span>
           </a>
 
           <button
@@ -228,12 +276,24 @@ export function CalendarSubscribeModal({
           >
             <span>
               {isCopied
-                ? locale === 'en'
-                  ? '✓ URL copied'
-                  : '✓ URL kopiert'
-                : locale === 'en'
-                  ? 'Copy URL'
-                  : 'URL kopieren'}
+                ? pickPublic(
+                    {
+                      de: '✓ URL kopiert',
+                      en: '✓ URL copied',
+                      fr: '✓ URL copiée',
+                      pl: '✓ Skopiowano URL',
+                    },
+                    pubLocale,
+                  )
+                : pickPublic(
+                    {
+                      de: 'URL kopieren',
+                      en: 'Copy URL',
+                      fr: 'Copier l’URL',
+                      pl: 'Kopiuj URL',
+                    },
+                    pubLocale,
+                  )}
             </span>
           </button>
         </div>
@@ -256,24 +316,49 @@ export function CalendarSubscribeModal({
         <div class="flex items-start justify-between gap-3">
           <div class="space-y-1">
             <span class="block text-[11px] font-bold uppercase tracking-wider text-wcsPink-500">
-              {locale === 'en' ? 'iCal / webcal:// Calendar Feeds' : 'iCal / webcal:// Abo-Feeds'}
+              {pickPublic(
+                {
+                  de: 'iCal / webcal:// Abo-Feeds',
+                  en: 'iCal / webcal:// Calendar Feeds',
+                  fr: 'Flux iCal / webcal://',
+                  pl: 'Kanały iCal / webcal://',
+                },
+                pubLocale,
+              )}
             </span>
             <h3
               id="calendar-subscribe-modal-title"
               class="text-lg sm:text-xl font-extrabold text-wcsNavy-900 dark:text-white"
             >
-              {locale === 'en' ? 'Subscribe to calendar' : 'Kalender abonnieren'}
+              {pickPublic(
+                {
+                  de: 'Kalender abonnieren',
+                  en: 'Subscribe to calendar',
+                  fr: 'S’abonner au calendrier',
+                  pl: 'Subskrybuj kalendarz',
+                },
+                pubLocale,
+              )}
             </h3>
             <p class="text-xs sm:text-sm text-wcsNavy-600 dark:text-slate-300 leading-relaxed">
-              {locale === 'en'
-                ? 'Subscribe to a feed – new and updated West Coast Swing events appear automatically as a separate calendar in Apple Calendar, Google Calendar, or Outlook.'
-                : 'Abonniere einen passenden Feed – neue und geänderte West-Coast-Swing-Termine erscheinen automatisch als eigener Kalender in Apple, Google oder Outlook.'}
+              {pickPublic(
+                {
+                  de: 'Abonniere einen passenden Feed – neue und geänderte West-Coast-Swing-Termine erscheinen automatisch als eigener Kalender in Apple, Google oder Outlook.',
+                  en: 'Subscribe to a feed – new and updated West Coast Swing events appear automatically as a separate calendar in Apple Calendar, Google Calendar, or Outlook.',
+                  fr: 'Abonnez-vous à un flux – les événements West Coast Swing nouveaux ou modifiés apparaissent automatiquement dans Apple Calendrier, Google Agenda ou Outlook.',
+                  pl: 'Zasubskrybuj kanał – nowe i zaktualizowane wydarzenia West Coast Swing pojawią się automatycznie jako osobny kalendarz w Apple Calendar, Kalendarzu Google lub Outlooku.',
+                },
+                pubLocale,
+              )}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label={locale === 'en' ? 'Close' : 'Schließen'}
+            aria-label={pickPublic(
+              { de: 'Schließen', en: 'Close', fr: 'Fermer', pl: 'Zamknij' },
+              pubLocale,
+            )}
             class="shrink-0 p-2 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-500 hover:text-wcsNavy-900 dark:hover:text-white cursor-pointer"
           >
             ✕
@@ -283,7 +368,15 @@ export function CalendarSubscribeModal({
         {dynamicFeedInfo && (
           <div class="space-y-2.5">
             <h4 class="text-xs font-bold uppercase tracking-wider text-wcsPink-600 dark:text-wcsPink-400">
-              {locale === 'en' ? 'Your current filter (Live)' : 'Deine aktuelle Auswahl (Live)'}
+              {pickPublic(
+                {
+                  de: 'Deine aktuelle Auswahl (Live)',
+                  en: 'Your current filter (Live)',
+                  fr: 'Votre filtre actuel (En direct)',
+                  pl: 'Twój aktualny filtr (Na żywo)',
+                },
+                pubLocale,
+              )}
             </h4>
             <div
               data-feed-id="dynamic"
@@ -293,12 +386,21 @@ export function CalendarSubscribeModal({
                 <div class="min-w-0 flex-1 space-y-1">
                   <div class="flex flex-wrap items-center gap-1.5">
                     <h4 class="text-sm font-extrabold text-wcsNavy-900 dark:text-white leading-snug">
-                      {locale === 'en'
-                        ? 'Subscribe to current selection'
-                        : 'Aktuelle Filterauswahl abonnieren'}
+                      {pickPublic(
+                        {
+                          de: 'Aktuelle Filterauswahl abonnieren',
+                          en: 'Subscribe to current selection',
+                          fr: 'S’abonner à la sélection actuelle',
+                          pl: 'Subskrybuj bieżący wybór',
+                        },
+                        pubLocale,
+                      )}
                     </h4>
                     <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-wcsPink-500/15 text-wcsPink-700 dark:text-wcsPink-300 border border-wcsPink-500/30">
-                      {locale === 'en' ? 'Live' : 'Live'}
+                      {pickPublic(
+                        { de: 'Live', en: 'Live', fr: 'Direct', pl: 'Na żywo' },
+                        pubLocale,
+                      )}
                     </span>
                   </div>
                   <p class="text-xs text-wcsNavy-600 dark:text-slate-300 leading-relaxed">
@@ -306,14 +408,7 @@ export function CalendarSubscribeModal({
                   </p>
                 </div>
                 <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300">
-                  {dynamicFeedInfo.count}{' '}
-                  {locale === 'en'
-                    ? dynamicFeedInfo.count === 1
-                      ? 'event'
-                      : 'events'
-                    : dynamicFeedInfo.count === 1
-                      ? 'Termin'
-                      : 'Termine'}
+                  {formatEventCountLabel(dynamicFeedInfo.count)}
                 </span>
               </div>
 
@@ -333,7 +428,17 @@ export function CalendarSubscribeModal({
                   onClick={() => trackUmamiEvent('Kalender: Abo', { feed: 'dynamic', ziel: 'google' })}
                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
                 >
-                  <span>{locale === 'en' ? 'Google Calendar ↗' : 'Google Kalender ↗'}</span>
+                  <span>
+                    {pickPublic(
+                      {
+                        de: 'Google Kalender ↗',
+                        en: 'Google Calendar ↗',
+                        fr: 'Google Agenda ↗',
+                        pl: 'Kalendarz Google ↗',
+                      },
+                      pubLocale,
+                    )}
+                  </span>
                 </a>
 
                 <button
@@ -343,12 +448,24 @@ export function CalendarSubscribeModal({
                 >
                   <span>
                     {copiedFeedId === 'dynamic'
-                      ? locale === 'en'
-                        ? '✓ URL copied'
-                        : '✓ URL kopiert'
-                      : locale === 'en'
-                        ? 'Copy URL'
-                        : 'URL kopieren'}
+                      ? pickPublic(
+                          {
+                            de: '✓ URL kopiert',
+                            en: '✓ URL copied',
+                            fr: '✓ URL copiée',
+                            pl: '✓ Skopiowano URL',
+                          },
+                          pubLocale,
+                        )
+                      : pickPublic(
+                          {
+                            de: 'URL kopieren',
+                            en: 'Copy URL',
+                            fr: 'Copier l’URL',
+                            pl: 'Kopiuj URL',
+                          },
+                          pubLocale,
+                        )}
                   </span>
                 </button>
               </div>
@@ -369,12 +486,44 @@ export function CalendarSubscribeModal({
 
         <details class="rounded-2xl bg-wcsNavy-100/70 dark:bg-wcsNavy-900/60 border border-wcsNavy-200 dark:border-slate-700/80 px-4 py-3 text-xs text-wcsNavy-700 dark:text-slate-300">
           <summary class="font-bold text-wcsNavy-900 dark:text-white cursor-pointer select-none">
-            {locale === 'en'
-              ? 'How often does the subscribed calendar update?'
-              : 'Wie oft aktualisiert sich der abonnierte Kalender?'}
+            {pickPublic(
+              {
+                de: 'Wie oft aktualisiert sich der abonnierte Kalender?',
+                en: 'How often does the subscribed calendar update?',
+                fr: 'À quelle fréquence le calendrier abonné est-il mis à jour ?',
+                pl: 'Jak często aktualizuje się subskrybowany kalendarz?',
+              },
+              pubLocale,
+            )}
           </summary>
           <p class="mt-2 leading-relaxed">
-            {locale === 'en' ? (
+            {pubLocale === 'fr' ? (
+              <>
+                Les flux sont régénérés automatiquement après chaque mise à jour des données.{' '}
+                <strong class="font-semibold text-wcsNavy-900 dark:text-white">
+                  Apple Calendrier &amp; Outlook
+                </strong>{' '}
+                récupèrent généralement les modifications toutes les quelques heures ;{' '}
+                <strong class="font-semibold text-wcsNavy-900 dark:text-white">
+                  Google Agenda
+                </strong>{' '}
+                actualise les flux environ une fois par jour. Vous pouvez masquer ou supprimer
+                l’abonnement à tout moment dans votre application.
+              </>
+            ) : pubLocale === 'pl' ? (
+              <>
+                Kanały są automatycznie generowane na nowo po każdej aktualizacji danych.{' '}
+                <strong class="font-semibold text-wcsNavy-900 dark:text-white">
+                  Apple Calendar &amp; Outlook
+                </strong>{' '}
+                pobierają zmiany zazwyczaj co kilka godzin, a{' '}
+                <strong class="font-semibold text-wcsNavy-900 dark:text-white">
+                  Kalendarz Google
+                </strong>{' '}
+                odświeża subskrypcje mniej więcej raz dziennie. W każdej chwili możesz ukryć lub
+                usunąć subskrypcję w swojej aplikacji.
+              </>
+            ) : pubLocale === 'en' ? (
               <>
                 Feeds are regenerated automatically after every data update.{' '}
                 <strong class="font-semibold text-wcsNavy-900 dark:text-white">

@@ -321,7 +321,7 @@ Wenn `sugarpush.dance/fr/` (bzw. später `/pl/`) als echte SEO-Präsenz live geh
   * `ticket-swap/` (`/de/ticket-swap/`)
   * `partner-search/` (`/de/partner-search/`)
   * `submit/` (`/de/melden/` + 10 Submit-Modus-Unterseiten DE/EN)
-  * 10 WSDC-Länder-Landingpages unter `wsdc/` & 10 Städte-Landingpages (nur DE/EN)
+  * *Seit 27.12.2026 umgesetzt (`Global × Alle Sprachen, Lokal × 2`):* Alle **10 WSDC-Länder-Landingpages** in DE/EN/FR/PL (`/fr/wsdc/*`, `/pl/wsdc/*`, `+20` Seiten) sowie die nativen **Stadt-Landingpages** `/pl/events/krakow/`, `/pl/events/gdynia/` & `/fr/events/nantes/` (`+3` Seiten; übrige Städte bleiben DE/EN).
   * Bewusst **nicht** FR/PL: `admin/` (DE/EN, Cloudflare Access), `embed/`, `feeds/` (`.ics`). (`network/` / `veranstalter/` existieren im fertigen `dist-sugarpush/` nicht.)
 
 ## 12. Checkliste für weitere Sprachen (z. B. Spanisch `es`) & Framework-Bewertung (27.12.2026)

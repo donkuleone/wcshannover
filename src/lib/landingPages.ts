@@ -15,9 +15,16 @@ import {
 } from './analytics.ts';
 import { ACTIVE_BRAND, CATEGORY_COLORS, LOGO_URL_CANDIDATES, type BrandConfig } from './config.ts';
 import { formatEventDateDisplay } from './events.ts';
-import { isProEvent, isRegionalEvent } from './filter.ts';
+import { getCategoryLabel, isProEvent, isRegionalEvent } from './filter.ts';
 import { formatCityDisplayName, resolveEventCountryCode } from './geo.ts';
-import { getCountryName, getLocalizedRoute, type Locale } from './i18n.ts';
+import {
+  SUGARPUSH_MULTILANG_ROUTE_SLUGS,
+  getBcp47Locale,
+  getCountryName,
+  getLocalizedRoute,
+  pickPublic,
+  type PublicLocale,
+} from './i18n.ts';
 import { getEventDetailPath, getEventDetailUrl, hasEventDetailPage } from './seo.ts';
 import type { WcsEvent } from './types.ts';
 
@@ -32,6 +39,7 @@ export interface CityLandingPage {
   key: string;
   slug: string;
   cityName: string;
+  countryCode: string;
   events: WcsEvent[];
 }
 
@@ -40,35 +48,113 @@ export interface CountryLandingPage {
   countryCode: string;
   enSlug: string;
   deSlug: string;
+  frSlug: string;
+  plSlug: string;
   nameEn: string;
   nameDe: string;
+  nameFr: string;
+  namePl: string;
   events: WcsEvent[];
 }
 
-const COUNTRY_SLUGS: Record<string, { en: string; de: string }> = {
-  US: { en: 'usa', de: 'usa' },
-  DE: { en: 'germany', de: 'deutschland' },
-  FR: { en: 'france', de: 'frankreich' },
-  CA: { en: 'canada', de: 'kanada' },
-  SE: { en: 'sweden', de: 'schweden' },
-  GB: { en: 'uk', de: 'grossbritannien' },
-  UK: { en: 'uk', de: 'grossbritannien' },
-  PL: { en: 'poland', de: 'polen' },
-  HU: { en: 'hungary', de: 'ungarn' },
-  AU: { en: 'australia', de: 'australien' },
-  AT: { en: 'austria', de: 'oesterreich' },
-  CH: { en: 'switzerland', de: 'schweiz' },
-  NL: { en: 'netherlands', de: 'niederlande' },
-  BE: { en: 'belgium', de: 'belgien' },
-  ES: { en: 'spain', de: 'spanien' },
-  IT: { en: 'italy', de: 'italien' },
-  NO: { en: 'norway', de: 'norwegen' },
-  DK: { en: 'denmark', de: 'daenemark' },
-  FI: { en: 'finland', de: 'finnland' },
-  PT: { en: 'portugal', de: 'portugal' },
-  CZ: { en: 'czechia', de: 'tschechien' },
-  IE: { en: 'ireland', de: 'irland' },
+const COUNTRY_SLUGS: Record<string, { en: string; de: string; fr?: string; pl?: string }> = {
+  US: { en: 'usa', de: 'usa', fr: 'etats-unis', pl: 'usa' },
+  DE: { en: 'germany', de: 'deutschland', fr: 'allemagne', pl: 'niemcy' },
+  FR: { en: 'france', de: 'frankreich', fr: 'france', pl: 'francja' },
+  CA: { en: 'canada', de: 'kanada', fr: 'canada', pl: 'kanada' },
+  SE: { en: 'sweden', de: 'schweden', fr: 'suede', pl: 'szwecja' },
+  GB: { en: 'uk', de: 'grossbritannien', fr: 'royaume-uni', pl: 'wielka-brytania' },
+  UK: { en: 'uk', de: 'grossbritannien', fr: 'royaume-uni', pl: 'wielka-brytania' },
+  PL: { en: 'poland', de: 'polen', fr: 'pologne', pl: 'polska' },
+  HU: { en: 'hungary', de: 'ungarn', fr: 'hongrie', pl: 'wegry' },
+  AU: { en: 'australia', de: 'australien', fr: 'australie', pl: 'australia' },
+  AT: { en: 'austria', de: 'oesterreich', fr: 'autriche', pl: 'austria' },
+  CH: { en: 'switzerland', de: 'schweiz', fr: 'suisse', pl: 'szwajcaria' },
+  NL: { en: 'netherlands', de: 'niederlande', fr: 'pays-bas', pl: 'holandia' },
+  BE: { en: 'belgium', de: 'belgien', fr: 'belgique', pl: 'belgia' },
+  ES: { en: 'spain', de: 'spanien', fr: 'espagne', pl: 'hiszpania' },
+  IT: { en: 'italy', de: 'italien', fr: 'italie', pl: 'wlochy' },
+  NO: { en: 'norway', de: 'norwegen', fr: 'norvege', pl: 'norwegia' },
+  DK: { en: 'denmark', de: 'daenemark', fr: 'danemark', pl: 'dania' },
+  FI: { en: 'finland', de: 'finnland', fr: 'finlande', pl: 'finlandia' },
+  PT: { en: 'portugal', de: 'portugal', fr: 'portugal', pl: 'portugalia' },
+  CZ: { en: 'czechia', de: 'tschechien', fr: 'tchequie', pl: 'czechy' },
+  IE: { en: 'ireland', de: 'irland', fr: 'irlande', pl: 'irlandia' },
 };
+
+const COUNTRY_NAMES_FR: Record<string, string> = {
+  US: 'États-Unis',
+  DE: 'Allemagne',
+  FR: 'France',
+  CA: 'Canada',
+  SE: 'Suède',
+  GB: 'Royaume-Uni',
+  UK: 'Royaume-Uni',
+  PL: 'Pologne',
+  HU: 'Hongrie',
+  AU: 'Australie',
+  AT: 'Autriche',
+  CH: 'Suisse',
+  NL: 'Pays-Bas',
+  BE: 'Belgique',
+  ES: 'Espagne',
+  IT: 'Italie',
+  NO: 'Norvège',
+  DK: 'Danemark',
+  FI: 'Finlande',
+  PT: 'Portugal',
+  CZ: 'Tchéquie',
+  IE: 'Irlande',
+};
+
+const COUNTRY_NAMES_PL: Record<string, string> = {
+  US: 'Stany Zjednoczone',
+  DE: 'Niemcy',
+  FR: 'Francja',
+  CA: 'Kanada',
+  SE: 'Szwecja',
+  GB: 'Wielka Brytania',
+  UK: 'Wielka Brytania',
+  PL: 'Polska',
+  HU: 'Węgry',
+  AU: 'Australia',
+  AT: 'Austria',
+  CH: 'Szwajcaria',
+  NL: 'Holandia',
+  BE: 'Belgia',
+  ES: 'Hiszpania',
+  IT: 'Włochy',
+  NO: 'Norwegia',
+  DK: 'Dania',
+  FI: 'Finlandia',
+  PT: 'Portugalia',
+  CZ: 'Czechy',
+  IE: 'Irlandia',
+};
+
+function getLocalizedCountryName(page: CountryLandingPage, locale: PublicLocale): string {
+  return pickPublic(
+    {
+      de: page.nameDe,
+      en: page.nameEn,
+      fr: page.nameFr,
+      pl: page.namePl,
+    },
+    locale,
+  );
+}
+
+function getLandingRouteHref(
+  routeKey: 'home' | 'events' | 'wsdc' | 'planer' | 'kalender' | 'karte',
+  locale: PublicLocale,
+  brand: BrandConfig,
+): string {
+  if (brand.id === 'sugarpush' && (locale === 'fr' || locale === 'pl')) {
+    const ml = SUGARPUSH_MULTILANG_ROUTE_SLUGS[routeKey]?.[locale];
+    if (ml) return ml;
+  }
+  return getLocalizedRoute(routeKey, locale === 'de' ? 'de' : 'en', brand.id);
+}
 
 function slugifyAscii(input: string): string {
   return String(input || '')
@@ -120,7 +206,7 @@ export function selectCityLandingPages(
   const minEvents = isSugarPush ? SUGARPUSH_CITY_MIN_EVENTS : HANNOVER_CITY_MIN_EVENTS;
   const maxPages = isSugarPush ? SUGARPUSH_CITY_MAX_PAGES : HANNOVER_CITY_MAX_PAGES;
 
-  const buckets = new Map<string, { cityName: string; events: WcsEvent[] }>();
+  const buckets = new Map<string, { cityName: string; countryCode: string; events: WcsEvent[] }>();
   for (const ev of events) {
     if (!hasEventDetailPage(ev)) continue;
     const isReg = isRegionalEvent({ wsdc: ev.wsdc, distanceKm: ev.distanceKm ?? null });
@@ -133,11 +219,13 @@ export function selectCityLandingPages(
     if (/^\d{4}-/.test(slug) || slug.startsWith('kurs-') || slug.startsWith('laufend-')) continue;
 
     const cityName = formatCityDisplayName(ev.region, ev.regionLabel) || key;
+    const cc = normalizeWsdcCountryCode(ev);
     const existing = buckets.get(slug);
     if (existing) {
       existing.events.push(ev);
+      if (!existing.countryCode && cc) existing.countryCode = cc;
     } else {
-      buckets.set(slug, { cityName, events: [ev] });
+      buckets.set(slug, { cityName, countryCode: cc, events: [ev] });
     }
   }
 
@@ -150,6 +238,7 @@ export function selectCityLandingPages(
       key: slug,
       slug,
       cityName: b.cityName,
+      countryCode: b.countryCode,
       events: sortLandingEvents(b.events),
     }));
 }
@@ -179,38 +268,66 @@ export function selectWsdcCountryLandingPages(
     .map(([cc, list]) => {
       const nameEn = cc === 'GB' ? 'United Kingdom' : getCountryName(cc, 'en') || cc;
       const nameDe = cc === 'GB' ? 'Großbritannien' : getCountryName(cc, 'de') || cc;
+      const nameFr = COUNTRY_NAMES_FR[cc] || nameEn;
+      const namePl = COUNTRY_NAMES_PL[cc] || nameEn;
       const mapped = COUNTRY_SLUGS[cc];
       return {
         kind: 'country' as const,
         countryCode: cc,
         enSlug: mapped?.en || slugifyAscii(nameEn) || cc.toLowerCase(),
         deSlug: mapped?.de || slugifyAscii(nameDe) || cc.toLowerCase(),
+        frSlug: mapped?.fr || slugifyAscii(nameFr) || mapped?.en || cc.toLowerCase(),
+        plSlug: mapped?.pl || slugifyAscii(namePl) || mapped?.en || cc.toLowerCase(),
         nameEn,
         nameDe,
+        nameFr,
+        namePl,
         events: sortLandingEvents(list),
       };
     });
 }
 
+export function getCityLandingLocales(
+  page: Pick<CityLandingPage, 'countryCode'>,
+  brand: BrandConfig = ACTIVE_BRAND,
+): PublicLocale[] {
+  if (brand.id !== 'sugarpush') return ['de', 'en'];
+  if (page.countryCode === 'FR') return ['de', 'en', 'fr'];
+  if (page.countryCode === 'PL') return ['de', 'en', 'pl'];
+  return ['de', 'en'];
+}
+
+export function getWsdcCountryLandingLocales(
+  brand: BrandConfig = ACTIVE_BRAND,
+): PublicLocale[] {
+  return brand.id === 'sugarpush' ? ['de', 'en', 'fr', 'pl'] : [];
+}
+
 export function getCityLandingPath(
   slug: string,
-  locale: Locale,
+  locale: PublicLocale,
   brand: BrandConfig = ACTIVE_BRAND,
 ): string {
   const clean = slugifyAscii(slug);
   if (brand.id === 'sugarpush') {
-    return locale === 'de' ? `/de/events/${clean}/` : `/events/${clean}/`;
+    if (locale === 'de') return `/de/events/${clean}/`;
+    if (locale === 'fr') return `/fr/events/${clean}/`;
+    if (locale === 'pl') return `/pl/events/${clean}/`;
+    return `/events/${clean}/`;
   }
   return locale === 'en' ? `/en/events/${clean}/` : `/events/${clean}/`;
 }
 
 export function getWsdcCountryLandingPath(
-  page: Pick<CountryLandingPage, 'enSlug' | 'deSlug'>,
-  locale: Locale,
+  page: Pick<CountryLandingPage, 'enSlug' | 'deSlug' | 'frSlug' | 'plSlug'>,
+  locale: PublicLocale,
   brand: BrandConfig = ACTIVE_BRAND,
 ): string {
   if (brand.id === 'sugarpush') {
-    return locale === 'de' ? `/de/wsdc/${page.deSlug}/` : `/wsdc/${page.enSlug}/`;
+    if (locale === 'de') return `/de/wsdc/${page.deSlug}/`;
+    if (locale === 'fr') return `/fr/wsdc/${page.frSlug}/`;
+    if (locale === 'pl') return `/pl/wsdc/${page.plSlug}/`;
+    return `/wsdc/${page.enSlug}/`;
   }
   return locale === 'en' ? `/en/wsdc/${page.enSlug}/` : `/wsdc/${page.deSlug}/`;
 }
@@ -301,93 +418,195 @@ footer { border-top: 1px solid var(--border); background: var(--card); padding: 
 
 export function renderLandingPageHtml(
   page: CityLandingPage | CountryLandingPage,
-  locale: Locale,
+  locale: PublicLocale,
   brand: BrandConfig,
   siblings: readonly (CityLandingPage | CountryLandingPage)[],
+  availableLocales: readonly PublicLocale[] = ['de', 'en'],
 ): string {
-  const isEn = locale === 'en';
-  const altLocale: Locale = isEn ? 'de' : 'en';
   const baseOrigin = brand.canonicalUrl.replace(/\/$/, '');
+  const locales: readonly PublicLocale[] = availableLocales.includes(locale)
+    ? availableLocales
+    : [...availableLocales, locale];
 
-  const getPath = (p: CityLandingPage | CountryLandingPage, loc: Locale) =>
+  const getPath = (p: CityLandingPage | CountryLandingPage, loc: PublicLocale) =>
     p.kind === 'city'
       ? getCityLandingPath(p.slug, loc, brand)
       : getWsdcCountryLandingPath(p, loc, brand);
 
   const relPath = getPath(page, locale);
-  const altPath = getPath(page, altLocale);
-  const deUrl = `${baseOrigin}${getPath(page, 'de')}`;
-  const enUrl = `${baseOrigin}${getPath(page, 'en')}`;
-  const canonicalUrl = isEn ? enUrl : deUrl;
-  const xDefaultUrl = brand.id === 'sugarpush' ? enUrl : deUrl;
+  const canonicalUrl = `${baseOrigin}${relPath}`;
+  const xDefaultLocale: PublicLocale = brand.id === 'sugarpush' ? 'en' : 'de';
+  const xDefaultUrl = `${baseOrigin}${getPath(page, xDefaultLocale)}`;
+
+  const hreflangTags = [
+    ...locales.map(
+      (loc) => `  <link rel="alternate" hreflang="${loc}" href="${escapeHtml(`${baseOrigin}${getPath(page, loc)}`)}" />`,
+    ),
+    `  <link rel="alternate" hreflang="x-default" href="${escapeHtml(xDefaultUrl)}" />`,
+  ].join('\n');
+
+  const ogLocale = getBcp47Locale(locale).replace('-', '_');
+  const ogAlternateTags = locales
+    .filter((loc) => loc !== locale)
+    .map((loc) => `  <meta property="og:locale:alternate" content="${getBcp47Locale(loc).replace('-', '_')}" />`)
+    .join('\n');
 
   const isCountry = page.kind === 'country';
-  const displayName = isCountry ? (isEn ? page.nameEn : page.nameDe) : page.cityName;
+  const displayName = isCountry ? getLocalizedCountryName(page, locale) : page.cityName;
   const count = page.events.length;
 
   const title = isCountry
-    ? isEn
-      ? `WSDC Events in ${displayName} – West Coast Swing Festivals | ${brand.title}`
-      : `WSDC-Events in ${displayName} – West Coast Swing Festivals | ${brand.title}`
-    : isEn
-      ? `WCS Events ${displayName} – West Coast Swing Socials, Classes & Workshops | ${brand.title}`
-      : `WCS Events ${displayName} – West Coast Swing Partys, Kurse & Workshops | ${brand.title}`;
+    ? pickPublic(
+        {
+          de: `WSDC-Events in ${displayName} – West Coast Swing Festivals | ${brand.title}`,
+          en: `WSDC Events in ${displayName} – West Coast Swing Festivals | ${brand.title}`,
+          fr: `Événements WSDC en ${displayName} – Festivals West Coast Swing | ${brand.title}`,
+          pl: `Wydarzenia WSDC – ${displayName} – Festiwale West Coast Swing | ${brand.title}`,
+        },
+        locale,
+      )
+    : pickPublic(
+        {
+          de: `WCS Events ${displayName} – West Coast Swing Partys, Kurse & Workshops | ${brand.title}`,
+          en: `WCS Events ${displayName} – West Coast Swing Socials, Classes & Workshops | ${brand.title}`,
+          fr: `Événements WCS ${displayName} – Soirées, Cours & Workshops West Coast Swing | ${brand.title}`,
+          pl: `Wydarzenia WCS ${displayName} – Imprezy, Kursy i Warsztaty West Coast Swing | ${brand.title}`,
+        },
+        locale,
+      );
 
   const h1 = isCountry
-    ? isEn
-      ? `WSDC Events in ${displayName}`
-      : `WSDC-Events in ${displayName}`
-    : isEn
-      ? `WCS Events in ${displayName}`
-      : `WCS Events ${displayName}`;
+    ? pickPublic(
+        {
+          de: `WSDC-Events in ${displayName}`,
+          en: `WSDC Events in ${displayName}`,
+          fr: `Événements WSDC – ${displayName}`,
+          pl: `Wydarzenia WSDC – ${displayName}`,
+        },
+        locale,
+      )
+    : pickPublic(
+        {
+          de: `WCS Events ${displayName}`,
+          en: `WCS Events in ${displayName}`,
+          fr: `Événements WCS à ${displayName}`,
+          pl: `Wydarzenia WCS – ${displayName}`,
+        },
+        locale,
+      );
 
   const intro = isCountry
-    ? isEn
-      ? `${count} upcoming WSDC Registry West Coast Swing festivals and conventions in ${displayName} with dates, cities, and direct links.`
-      : `${count} kommende WSDC-Registry-Festivals in ${displayName} kompakt mit Terminen, Städten und Direktlinks.`
-    : isEn
-      ? `${count} active West Coast Swing (WCS) events in ${displayName} – socials, classes, workshops, and festivals with dates, venues, and direct links.`
-      : `${count} aktuelle West Coast Swing (WCS) Events in ${displayName} – Partys, Kurse, Workshops und Festivals kompakt mit Terminen und Direktlinks.`;
+    ? pickPublic(
+        {
+          de: `${count} kommende WSDC-Registry-Festivals in ${displayName} kompakt mit Terminen, Städten und Direktlinks.`,
+          en: `${count} upcoming WSDC Registry West Coast Swing festivals and conventions in ${displayName} with dates, cities, and direct links.`,
+          fr: `${count} festivals et conventions WSDC Registry West Coast Swing à venir (${displayName}) avec dates, villes et liens directs.`,
+          pl: `${count} nadchodzących festiwali WSDC Registry West Coast Swing (${displayName}) z datami, miastami i bezpośrednimi linkami.`,
+        },
+        locale,
+      )
+    : pickPublic(
+        {
+          de: `${count} aktuelle West Coast Swing (WCS) Events in ${displayName} – Partys, Kurse, Workshops und Festivals kompakt mit Terminen und Direktlinks.`,
+          en: `${count} active West Coast Swing (WCS) events in ${displayName} – socials, classes, workshops, and festivals with dates, venues, and direct links.`,
+          fr: `${count} événements West Coast Swing (WCS) actifs à ${displayName} – soirées, cours, workshops et festivals avec dates, lieux et liens directs.`,
+          pl: `${count} aktywnych wydarzeń West Coast Swing (WCS) w ${displayName} – imprezy, kursy, warsztaty i festiwale z datami, miejscami i linkami.`,
+        },
+        locale,
+      );
 
-  const homeHref = getLocalizedRoute('home', locale, brand.id);
+  const homeHref = getLandingRouteHref('home', locale, brand);
   const hubRoute = isCountry ? 'wsdc' : 'events';
-  const hubHref = getLocalizedRoute(hubRoute, locale, brand.id);
-  const hubLabel = isCountry ? (isEn ? 'WSDC Overview' : 'WSDC-Übersicht') : 'Events';
+  const hubHref = getLandingRouteHref(hubRoute, locale, brand);
+  const hubLabel = isCountry
+    ? pickPublic(
+        { de: 'WSDC-Übersicht', en: 'WSDC Overview', fr: 'Aperçu WSDC', pl: 'Przegląd WSDC' },
+        locale,
+      )
+    : pickPublic({ de: 'Events', en: 'Events', fr: 'Événements', pl: 'Wydarzenia' }, locale);
   const filterQuery = isCountry
     ? `?reg=off&pro=off&wsdc=all&country=${encodeURIComponent(page.countryCode)}`
     : `?cats=all&reg=all&pro=de&wsdc=all&city=${encodeURIComponent(page.key)}`;
   const filterCtaHref = `${hubHref}${filterQuery}`;
-  const timelineCtaHref = `${getLocalizedRoute('planer', locale, brand.id)}${filterQuery}`;
-  const calendarCtaHref = `${getLocalizedRoute('kalender', locale, brand.id)}${filterQuery}`;
-  const mapCtaHref = `${getLocalizedRoute('karte', locale, brand.id)}${filterQuery}`;
+  const timelineCtaHref = `${getLandingRouteHref('planer', locale, brand)}${filterQuery}`;
+  const calendarCtaHref = `${getLandingRouteHref('kalender', locale, brand)}${filterQuery}`;
+  const mapCtaHref = `${getLandingRouteHref('karte', locale, brand)}${filterQuery}`;
   const filterCtaLabel = isCountry
-    ? isEn
-      ? `Open ${displayName} WSDC list →`
-      : `${displayName} WSDC filtern →`
-    : isEn
-      ? `Open ${page.cityName} in list →`
-      : `${page.cityName} filtern →`;
+    ? pickPublic(
+        {
+          de: `${displayName} WSDC filtern →`,
+          en: `Open ${displayName} WSDC list →`,
+          fr: `Ouvrir la liste WSDC (${displayName}) →`,
+          pl: `Otwórz listę WSDC (${displayName}) →`,
+        },
+        locale,
+      )
+    : pickPublic(
+        {
+          de: `${page.cityName} filtern →`,
+          en: `Open ${page.cityName} in list →`,
+          fr: `Ouvrir ${page.cityName} dans la liste →`,
+          pl: `Otwórz ${page.cityName} na liście →`,
+        },
+        locale,
+      );
   const timelineAria = isCountry
-    ? isEn
-      ? `Open ${displayName} WSDC events in timeline`
-      : `${displayName}-WSDC-Events in der Timeline öffnen`
-    : isEn
-      ? `Open ${page.cityName} events in timeline`
-      : `${page.cityName} in der Timeline öffnen`;
+    ? pickPublic(
+        {
+          de: `${displayName}-WSDC-Events in der Timeline öffnen`,
+          en: `Open ${displayName} WSDC events in timeline`,
+          fr: `Ouvrir les événements WSDC (${displayName}) dans la chronologie`,
+          pl: `Otwórz wydarzenia WSDC (${displayName}) na osi czasu`,
+        },
+        locale,
+      )
+    : pickPublic(
+        {
+          de: `${page.cityName} in der Timeline öffnen`,
+          en: `Open ${page.cityName} events in timeline`,
+          fr: `Ouvrir les événements de ${page.cityName} dans la chronologie`,
+          pl: `Otwórz wydarzenia z ${page.cityName} na osi czasu`,
+        },
+        locale,
+      );
   const calendarAria = isCountry
-    ? isEn
-      ? `Open ${displayName} WSDC events in monthly calendar`
-      : `${displayName}-WSDC-Events im Monatskalender öffnen`
-    : isEn
-      ? `Open ${page.cityName} events in monthly calendar`
-      : `${page.cityName} im Monatskalender öffnen`;
+    ? pickPublic(
+        {
+          de: `${displayName}-WSDC-Events im Monatskalender öffnen`,
+          en: `Open ${displayName} WSDC events in monthly calendar`,
+          fr: `Ouvrir les événements WSDC (${displayName}) dans le calendrier`,
+          pl: `Otwórz wydarzenia WSDC (${displayName}) w kalendarzu`,
+        },
+        locale,
+      )
+    : pickPublic(
+        {
+          de: `${page.cityName} im Monatskalender öffnen`,
+          en: `Open ${page.cityName} events in monthly calendar`,
+          fr: `Ouvrir les événements de ${page.cityName} dans le calendrier`,
+          pl: `Otwórz wydarzenia z ${page.cityName} w kalendarzu`,
+        },
+        locale,
+      );
   const mapAria = isCountry
-    ? isEn
-      ? `Open ${displayName} WSDC events on event map`
-      : `${displayName}-WSDC-Events auf der Event-Karte öffnen`
-    : isEn
-      ? `Open ${page.cityName} events on event map`
-      : `${page.cityName} auf der Event-Karte öffnen`;
+    ? pickPublic(
+        {
+          de: `${displayName}-WSDC-Events auf der Event-Karte öffnen`,
+          en: `Open ${displayName} WSDC events on event map`,
+          fr: `Ouvrir les événements WSDC (${displayName}) sur la carte`,
+          pl: `Otwórz wydarzenia WSDC (${displayName}) na mapie`,
+        },
+        locale,
+      )
+    : pickPublic(
+        {
+          de: `${page.cityName} auf der Event-Karte öffnen`,
+          en: `Open ${page.cityName} events on event map`,
+          fr: `Ouvrir les événements de ${page.cityName} sur la carte`,
+          pl: `Otwórz wydarzenia z ${page.cityName} na mapie`,
+        },
+        locale,
+      );
 
   const eventsHtml = page.events
     .map((ev) => {
@@ -405,12 +624,10 @@ export function renderLandingPageHtml(
           ? CATEGORY_COLORS.proWorkshop
           : CATEGORY_COLORS[ev.kategorie];
       const badgeText = isWsdc
-        ? isEn
-          ? '★ WSDC'
-          : '★ WSDC'
+        ? '★ WSDC'
         : isPro
           ? '★ Pro'
-          : ev.kategorie;
+          : getCategoryLabel(ev.kategorie, locale);
       const meta = [ev.uhrzeit, ev.ort || ev.regionLabel, ev.veranstalter]
         .filter(Boolean)
         .map(escapeHtml)
@@ -426,17 +643,39 @@ export function renderLandingPageHtml(
     })
     .join('\n');
 
+  const getSiblingTargetLocale = (s: CityLandingPage | CountryLandingPage): PublicLocale => {
+    if (brand.id !== 'sugarpush') return locale === 'de' ? 'de' : 'en';
+    const siblingLocales =
+      s.kind === 'country' ? getWsdcCountryLandingLocales(brand) : getCityLandingLocales(s, brand);
+    return siblingLocales.includes(locale) ? locale : 'en';
+  };
+
   const otherSiblings = siblings.filter((s) => getPath(s, locale) !== relPath);
+  const siblingsHeading = isCountry
+    ? pickPublic(
+        {
+          de: 'Weitere WSDC-Länder',
+          en: 'More WSDC countries',
+          fr: 'Autres pays WSDC',
+          pl: 'Więcej krajów WSDC',
+        },
+        locale,
+      )
+    : pickPublic(
+        { de: 'Weitere Städte', en: 'More cities', fr: 'Autres villes', pl: 'Więcej miast' },
+        locale,
+      );
   const siblingsHtml =
     otherSiblings.length > 0
-      ? `<nav class="siblings" aria-label="${isCountry ? (isEn ? 'More WSDC countries' : 'Weitere WSDC-Länder') : isEn ? 'More cities' : 'Weitere Städte'}">
-      <div class="siblings-title">${isCountry ? (isEn ? 'More WSDC countries' : 'Weitere WSDC-Länder') : isEn ? 'More cities' : 'Weitere Städte'}</div>
+      ? `<nav class="siblings" aria-label="${escapeHtml(siblingsHeading)}">
+      <div class="siblings-title">${escapeHtml(siblingsHeading)}</div>
       <div class="sibling-links">
         ${otherSiblings
           .map((s) => {
+            const targetLoc = getSiblingTargetLocale(s);
             const label =
-              s.kind === 'country' ? (isEn ? s.nameEn : s.nameDe) : s.cityName;
-            return `<a href="${escapeHtml(getPath(s, locale))}">${escapeHtml(label)} (${s.events.length})</a>`;
+              s.kind === 'country' ? getLocalizedCountryName(s, locale) : s.cityName;
+            return `<a href="${escapeHtml(getPath(s, targetLoc))}">${escapeHtml(label)} (${s.events.length})</a>`;
           })
           .join('\n        ')}
       </div>
@@ -448,6 +687,37 @@ export function renderLandingPageHtml(
       ? `<svg width="38" height="38" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="120" height="120" rx="18" fill="#0F1A20"/><line x1="22" y1="96" x2="98" y2="96" stroke="#14B8A6" stroke-width="4.5" stroke-linecap="round"/><circle cx="44" cy="36" r="7.5" stroke="#F7FAFA" stroke-width="3.8"/><path d="M44 44C46 60 42 74 36 90M44 64L53 90M45 52L60 63" stroke="#F7FAFA" stroke-width="3.8" stroke-linecap="round"/><circle cx="76" cy="38" r="7.5" stroke="#F7FAFA" stroke-width="3.8"/><path d="M68 34C74 26 86 27 90 36" stroke="#14B8A6" stroke-width="5" stroke-linecap="round"/><path d="M76 46C73 61 77 74 84 90M75 65L66 90M75 53L60 63" stroke="#F7FAFA" stroke-width="3.8" stroke-linecap="round"/><circle cx="60" cy="63" r="3.2" fill="#14B8A6"/></svg>`
       : `<img src="${escapeHtml(LOGO_URL_CANDIDATES[0])}" alt="Logo ${escapeHtml(brand.title)}" width="38" height="38" />`;
 
+  const switchAriaLabels: Record<PublicLocale, string> = {
+    de: 'Auf Deutsch wechseln',
+    en: 'Switch to English',
+    fr: 'Passer en français',
+    pl: 'Przełącz na polski',
+  };
+  const langSwitcherHtml = locales
+    .map((loc) =>
+      loc === locale
+        ? `<span aria-current="true" class="lang-switcher-active">${loc.toUpperCase()}</span>`
+        : `<a href="${escapeHtml(getPath(page, loc))}" class="lang-switch-link" hreflang="${loc}" aria-label="${switchAriaLabels[loc]}">${loc.toUpperCase()}</a>`,
+    )
+    .join('');
+
+  const homeLabel = pickPublic(
+    { de: 'Startseite', en: 'Home', fr: 'Accueil', pl: 'Strona główna' },
+    locale,
+  );
+  const timelineLabel = pickPublic(
+    { de: 'Timeline', en: 'Timeline', fr: 'Chronologie', pl: 'Oś czasu' },
+    locale,
+  );
+  const calendarLabel = pickPublic(
+    { de: 'Monatskalender', en: 'Calendar', fr: 'Calendrier', pl: 'Kalendarz' },
+    locale,
+  );
+  const mapLabel = pickPublic(
+    { de: 'Event-Karte', en: 'Event Map', fr: 'Carte', pl: 'Mapa' },
+    locale,
+  );
+
   const jsonLd = JSON.stringify(
     {
       '@context': 'https://schema.org',
@@ -457,7 +727,7 @@ export function renderLandingPageHtml(
           name: h1,
           url: canonicalUrl,
           description: intro,
-          inLanguage: isEn ? 'en-GB' : 'de-DE',
+          inLanguage: getBcp47Locale(locale),
         },
         {
           '@type': 'BreadcrumbList',
@@ -499,12 +769,10 @@ export function renderLandingPageHtml(
   <meta name="description" content="${escapeHtml(intro)}" />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />
-  <link rel="alternate" hreflang="de" href="${escapeHtml(deUrl)}" />
-  <link rel="alternate" hreflang="en" href="${escapeHtml(enUrl)}" />
-  <link rel="alternate" hreflang="x-default" href="${escapeHtml(xDefaultUrl)}" />
+${hreflangTags}
   <meta property="og:type" content="website" />
-  <meta property="og:locale" content="${isEn ? 'en_GB' : 'de_DE'}" />
-  <meta property="og:locale:alternate" content="${isEn ? 'de_DE' : 'en_GB'}" />
+  <meta property="og:locale" content="${ogLocale}" />
+${ogAlternateTags}
   <meta property="og:site_name" content="${escapeHtml(brand.title)}" />
   <meta property="og:title" content="${escapeHtml(h1)}" />
   <meta property="og:description" content="${escapeHtml(intro)}" />
@@ -539,16 +807,12 @@ export function renderLandingPageHtml(
         <span class="brand-logo">${brandLogoHtml}</span>
         <span>${escapeHtml(brand.headerTitle)}</span>
       </a>
-      <div id="lang-switcher" class="lang-switcher" role="group" aria-label="${isEn ? 'Choose language' : 'Sprache wählen'}">${
-        isEn
-          ? `<a href="${escapeHtml(altPath)}" class="lang-switch-link" hreflang="de" aria-label="Auf Deutsch wechseln">DE</a><span aria-current="true" class="lang-switcher-active">EN</span>`
-          : `<span aria-current="true" class="lang-switcher-active">DE</span><a href="${escapeHtml(altPath)}" class="lang-switch-link" hreflang="en" aria-label="Switch to English">EN</a>`
-      }</div>
+      <div id="lang-switcher" class="lang-switcher" role="group" aria-label="${pickPublic({ de: 'Sprache wählen', en: 'Choose language', fr: 'Choisir la langue', pl: 'Wybierz język' }, locale)}">${langSwitcherHtml}</div>
     </div>
   </header>
   <main class="wrap">
     <nav class="breadcrumb" aria-label="Breadcrumb">
-      <a href="${escapeHtml(homeHref)}">${isEn ? 'Home' : 'Startseite'}</a>
+      <a href="${escapeHtml(homeHref)}">${escapeHtml(homeLabel)}</a>
       <span aria-hidden="true">›</span>
       <a href="${escapeHtml(hubHref)}">${escapeHtml(hubLabel)}</a>
       <span aria-hidden="true">›</span>
@@ -558,9 +822,9 @@ export function renderLandingPageHtml(
     <p class="intro">${escapeHtml(intro)}</p>
     <div class="cta-row">
       <a class="btn btn-primary" href="${escapeHtml(filterCtaHref)}" rel="nofollow">${escapeHtml(filterCtaLabel)}</a>
-      <a class="btn" href="${escapeHtml(timelineCtaHref)}" rel="nofollow" aria-label="${escapeHtml(timelineAria)}">Timeline</a>
-      <a class="btn" href="${escapeHtml(calendarCtaHref)}" rel="nofollow" aria-label="${escapeHtml(calendarAria)}">${isEn ? 'Calendar' : 'Monatskalender'}</a>
-      <a class="btn" href="${escapeHtml(mapCtaHref)}" rel="nofollow" aria-label="${escapeHtml(mapAria)}">${isEn ? 'Event Map' : 'Event-Karte'}</a>
+      <a class="btn" href="${escapeHtml(timelineCtaHref)}" rel="nofollow" aria-label="${escapeHtml(timelineAria)}">${escapeHtml(timelineLabel)}</a>
+      <a class="btn" href="${escapeHtml(calendarCtaHref)}" rel="nofollow" aria-label="${escapeHtml(calendarAria)}">${escapeHtml(calendarLabel)}</a>
+      <a class="btn" href="${escapeHtml(mapCtaHref)}" rel="nofollow" aria-label="${escapeHtml(mapAria)}">${escapeHtml(mapLabel)}</a>
     </div>
     <section class="event-list">
 ${eventsHtml}
@@ -570,7 +834,7 @@ ${eventsHtml}
   <footer>
     <div class="wrap footer-inner">
       <span>${escapeHtml(brand.title)}</span>
-      <span><a href="${escapeHtml(homeHref)}">${isEn ? 'Home' : 'Startseite'}</a> · <a href="${escapeHtml(getLocalizedRoute('events', locale, brand.id))}">Events</a> · <a href="${escapeHtml(getLocalizedRoute('wsdc', locale, brand.id))}">WSDC</a></span>
+      <span><a href="${escapeHtml(homeHref)}">${escapeHtml(homeLabel)}</a> · <a href="${escapeHtml(getLandingRouteHref('events', locale, brand))}">${escapeHtml(pickPublic({ de: 'Events', en: 'Events', fr: 'Événements', pl: 'Wydarzenia' }, locale))}</a> · <a href="${escapeHtml(getLandingRouteHref('wsdc', locale, brand))}">WSDC</a></span>
     </div>
   </footer>
   ${brand.umamiWebsiteId ? buildInlineReadEngagementScript('Landingpage') : ''}

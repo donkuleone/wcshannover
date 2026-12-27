@@ -19,7 +19,7 @@ import {
   renderStaticEventDetailHtml,
 } from './src/lib/eventPageTemplate.ts';
 import { isRegionalEvent } from './src/lib/filter.ts';
-import { getLocalizedRoute, type Locale } from './src/lib/i18n.ts';
+import { getLocalizedRoute, type Locale, type PublicLocale } from './src/lib/i18n.ts';
 import { aggregateRegionalOrganizers } from './src/lib/organizers.ts';
 import {
   aggregatePros,
@@ -30,7 +30,9 @@ import {
 import {
   findCityLandingForEvent,
   findWsdcCountryLandingForEvent,
+  getCityLandingLocales,
   getCityLandingPath,
+  getWsdcCountryLandingLocales,
   getWsdcCountryLandingPath,
   renderLandingPageHtml,
   selectCityLandingPages,
@@ -1304,72 +1306,85 @@ function generateEventDetailPages(): Plugin {
 
         // Statische Stadt- & Länder-Landingpages generieren (docs/seo-landingpages.md)
         const landingSitemapEntries: SitemapExtraEntry[] = [];
+        const localizeLandingEvents = (
+          list: readonly WcsEvent[],
+          loc: PublicLocale,
+        ): WcsEvent[] => {
+          if (loc === 'de') return [...list];
+          const dict =
+            loc === 'en' ? enTranslations : loc === 'fr' ? frTranslations : plTranslations;
+          return list.map((ev) => applyEventTranslation(ev, dict[ev.id]).event);
+        };
+
         for (const page of cityPages) {
-          const deRel = getCityLandingPath(page.slug, 'de', ACTIVE_BRAND);
-          const enRel = getCityLandingPath(page.slug, 'en', ACTIVE_BRAND);
-          const deDir = path.join(outDir, deRel.replace(/^\/+/, ''));
-          const enDir = path.join(outDir, enRel.replace(/^\/+/, ''));
-          fs.mkdirSync(deDir, { recursive: true });
-          fs.mkdirSync(enDir, { recursive: true });
-          fs.writeFileSync(
-            path.join(deDir, 'index.html'),
-            renderLandingPageHtml(page, 'de', ACTIVE_BRAND, cityPages),
-            'utf8',
-          );
-          const enPage = {
-            ...page,
-            events: page.events.map((ev) => applyEventTranslation(ev, enTranslations[ev.id]).event),
-          };
-          fs.writeFileSync(
-            path.join(enDir, 'index.html'),
-            renderLandingPageHtml(enPage, 'en', ACTIVE_BRAND, cityPages),
-            'utf8',
-          );
-          const deHref = `${baseOrigin}${deRel}`;
-          const enHref = `${baseOrigin}${enRel}`;
+          const availableLocales = getCityLandingLocales(page, ACTIVE_BRAND);
+          const xDefaultLoc: PublicLocale = isSugarPush ? 'en' : 'de';
           const alternates = [
-            { hreflang: 'de', href: deHref },
-            { hreflang: 'en', href: enHref },
-            { hreflang: 'x-default', href: isSugarPush ? enHref : deHref },
+            ...availableLocales.map((loc) => ({
+              hreflang: loc,
+              href: `${baseOrigin}${getCityLandingPath(page.slug, loc, ACTIVE_BRAND)}`,
+            })),
+            {
+              hreflang: 'x-default',
+              href: `${baseOrigin}${getCityLandingPath(page.slug, xDefaultLoc, ACTIVE_BRAND)}`,
+            },
           ];
-          landingSitemapEntries.push(
-            { loc: isSugarPush ? enHref : deHref, changefreq: 'daily', priority: '0.85', alternates },
-            { loc: isSugarPush ? deHref : enHref, changefreq: 'daily', priority: '0.85', alternates },
-          );
+          for (const loc of availableLocales) {
+            const rel = getCityLandingPath(page.slug, loc, ACTIVE_BRAND);
+            const targetDir = path.join(outDir, rel.replace(/^\/+/, ''));
+            fs.mkdirSync(targetDir, { recursive: true });
+            const localizedPage =
+              loc === 'de' ? page : { ...page, events: localizeLandingEvents(page.events, loc) };
+            fs.writeFileSync(
+              path.join(targetDir, 'index.html'),
+              renderLandingPageHtml(localizedPage, loc, ACTIVE_BRAND, cityPages, availableLocales),
+              'utf8',
+            );
+            landingSitemapEntries.push({
+              loc: `${baseOrigin}${rel}`,
+              changefreq: 'daily',
+              priority: '0.85',
+              alternates,
+            });
+          }
         }
 
         for (const page of countryPages) {
-          const deRel = getWsdcCountryLandingPath(page, 'de', ACTIVE_BRAND);
-          const enRel = getWsdcCountryLandingPath(page, 'en', ACTIVE_BRAND);
-          const deDir = path.join(outDir, deRel.replace(/^\/+/, ''));
-          const enDir = path.join(outDir, enRel.replace(/^\/+/, ''));
-          fs.mkdirSync(deDir, { recursive: true });
-          fs.mkdirSync(enDir, { recursive: true });
-          fs.writeFileSync(
-            path.join(deDir, 'index.html'),
-            renderLandingPageHtml(page, 'de', ACTIVE_BRAND, countryPages),
-            'utf8',
-          );
-          const enPage = {
-            ...page,
-            events: page.events.map((ev) => applyEventTranslation(ev, enTranslations[ev.id]).event),
-          };
-          fs.writeFileSync(
-            path.join(enDir, 'index.html'),
-            renderLandingPageHtml(enPage, 'en', ACTIVE_BRAND, countryPages),
-            'utf8',
-          );
-          const deHref = `${baseOrigin}${deRel}`;
-          const enHref = `${baseOrigin}${enRel}`;
+          const availableLocales = getWsdcCountryLandingLocales(ACTIVE_BRAND);
           const alternates = [
-            { hreflang: 'de', href: deHref },
-            { hreflang: 'en', href: enHref },
-            { hreflang: 'x-default', href: enHref },
+            ...availableLocales.map((loc) => ({
+              hreflang: loc,
+              href: `${baseOrigin}${getWsdcCountryLandingPath(page, loc, ACTIVE_BRAND)}`,
+            })),
+            {
+              hreflang: 'x-default',
+              href: `${baseOrigin}${getWsdcCountryLandingPath(page, 'en', ACTIVE_BRAND)}`,
+            },
           ];
-          landingSitemapEntries.push(
-            { loc: enHref, changefreq: 'weekly', priority: '0.85', alternates },
-            { loc: deHref, changefreq: 'weekly', priority: '0.85', alternates },
-          );
+          for (const loc of availableLocales) {
+            const rel = getWsdcCountryLandingPath(page, loc, ACTIVE_BRAND);
+            const targetDir = path.join(outDir, rel.replace(/^\/+/, ''));
+            fs.mkdirSync(targetDir, { recursive: true });
+            const localizedPage =
+              loc === 'de' ? page : { ...page, events: localizeLandingEvents(page.events, loc) };
+            fs.writeFileSync(
+              path.join(targetDir, 'index.html'),
+              renderLandingPageHtml(
+                localizedPage,
+                loc,
+                ACTIVE_BRAND,
+                countryPages,
+                availableLocales,
+              ),
+              'utf8',
+            );
+            landingSitemapEntries.push({
+              loc: `${baseOrigin}${rel}`,
+              changefreq: 'weekly',
+              priority: '0.85',
+              alternates,
+            });
+          }
         }
 
         const todayIso = payload.todayIso || new Date().toISOString().slice(0, 10);

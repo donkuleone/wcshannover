@@ -147,4 +147,72 @@ describe('static city & WSDC country landing pages (Split-Indexing)', () => {
       '<meta name="description" content="6 active West Coast Swing (WCS) events in Hamburg – socials, classes, workshops, and festivals with dates, venues, and direct links." />',
     );
   });
+
+  it('generates native PL/FR city pages and 4-language WSDC country pages on sugarpush', () => {
+    const events: WcsEvent[] = [
+      ...Array.from({ length: 7 }, (_, i) =>
+        makeEvent({
+          id: `krk-${i}`,
+          titel: `Krakow Class ${i + 1}`,
+          kategorie: 'kurs',
+          region: 'krakow',
+          regionLabel: 'Kraków (PL)',
+          countryCode: 'PL',
+          distanceKm: 750,
+        }),
+      ),
+      ...Array.from({ length: 7 }, (_, i) =>
+        makeEvent({
+          id: `nan-${i}`,
+          titel: `Nantes Social ${i + 1}`,
+          kategorie: 'party',
+          region: 'nantes',
+          regionLabel: 'Nantes (FR)',
+          countryCode: 'FR',
+          distanceKm: 980,
+        }),
+      ),
+      ...Array.from({ length: 4 }, (_, i) =>
+        makeEvent({
+          id: `plw-${i}`,
+          titel: `Poland WSDC ${i + 1}`,
+          wsdc: true,
+          kategorie: 'festival',
+          region: 'warsaw',
+          regionLabel: 'Warsaw (PL)',
+          countryCode: 'PL',
+          distanceKm: 700,
+        }),
+      ),
+    ];
+
+    const cities = selectCityLandingPages(events, SUGARPUSH_BRAND_CONFIG);
+    const countries = selectWsdcCountryLandingPages(events, SUGARPUSH_BRAND_CONFIG);
+    const krk = cities.find((c) => c.slug === 'krakow')!;
+    const nan = cities.find((c) => c.slug === 'nantes')!;
+    const plCountry = countries.find((c) => c.countryCode === 'PL')!;
+
+    expect(getCityLandingPath(krk.slug, 'pl', SUGARPUSH_BRAND_CONFIG)).toBe('/pl/events/krakow/');
+    expect(getCityLandingPath(nan.slug, 'fr', SUGARPUSH_BRAND_CONFIG)).toBe('/fr/events/nantes/');
+    expect(getWsdcCountryLandingPath(plCountry, 'pl', SUGARPUSH_BRAND_CONFIG)).toBe('/pl/wsdc/polska/');
+    expect(getWsdcCountryLandingPath(plCountry, 'fr', SUGARPUSH_BRAND_CONFIG)).toBe('/fr/wsdc/pologne/');
+
+    const krkHtml = renderLandingPageHtml(krk, 'pl', SUGARPUSH_BRAND_CONFIG, cities, ['de', 'en', 'pl']);
+    expect(krkHtml).toContain('<html lang="pl" data-brand="sugarpush">');
+    expect(krkHtml).toContain('hreflang="pl" href="https://sugarpush.dance/pl/events/krakow/"');
+    expect(krkHtml).toContain('hreflang="x-default" href="https://sugarpush.dance/events/krakow/"');
+    expect(krkHtml).toContain('<span class="badge" style="background:#0ea5e9">Kurs</span>');
+    expect(krkHtml).toContain('href="/pl/wydarzenia/?cats=all&amp;reg=all&amp;pro=de&amp;wsdc=all&amp;city=krakow"');
+
+    const nanHtml = renderLandingPageHtml(nan, 'fr', SUGARPUSH_BRAND_CONFIG, cities, ['de', 'en', 'fr']);
+    expect(nanHtml).toContain('<html lang="fr" data-brand="sugarpush">');
+    expect(nanHtml).toContain('hreflang="fr" href="https://sugarpush.dance/fr/events/nantes/"');
+    expect(nanHtml).toContain('Soirée / Social');
+    expect(nanHtml).toContain('href="/fr/evenements/?cats=all&amp;reg=all&amp;pro=de&amp;wsdc=all&amp;city=nantes"');
+
+    const plHtml = renderLandingPageHtml(plCountry, 'pl', SUGARPUSH_BRAND_CONFIG, countries, ['de', 'en', 'fr', 'pl']);
+    expect(plHtml).toContain('hreflang="fr" href="https://sugarpush.dance/fr/wsdc/pologne/"');
+    expect(plHtml).toContain('hreflang="pl" href="https://sugarpush.dance/pl/wsdc/polska/"');
+    expect(plHtml).toContain('Wydarzenia WSDC – Polska');
+  });
 });

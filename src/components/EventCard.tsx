@@ -546,7 +546,8 @@ export function EventCard({
   const wsdcFlag = canonicalEvent.wsdc ? 'ja' : 'nein';
   const isProWorkshop = isProEvent(canonicalEvent);
   const proFlag = isProWorkshop ? 'ja' : 'nein';
-  const inklPartyLabel = getInklPartyLabel(canonicalEvent.inklParty, locale);
+  const pubLocale = getCurrentPublicLocale();
+  const inklPartyLabel = getInklPartyLabel(canonicalEvent.inklParty, pubLocale);
   const hasOccurrenceBadge =
     occurrenceIndex !== undefined && occurrenceTotal !== undefined && occurrenceTotal >= 2;
   const courseSessionCount = hasOccurrenceBadge
@@ -576,7 +577,7 @@ export function EventCard({
     ? t('card.badge.wsdc', locale)
     : isProWorkshop
       ? t('card.badge.pro', locale)
-      : getCategoryLabel(canonicalEvent.kategorie, locale);
+      : getCategoryLabel(canonicalEvent.kategorie, pubLocale);
 
   const mapsPlaceUrl = buildGoogleMapsPlaceUrl(canonicalEvent);
   const mapsDirUrl = buildGoogleMapsDirectionsUrl(canonicalEvent);
@@ -716,7 +717,7 @@ export function EventCard({
           {inklPartyLabel && (
             <span
               data-inkl-party={event.inklParty}
-              title={getInklPartyTooltip(event.inklParty, locale)}
+              title={getInklPartyTooltip(event.inklParty, pubLocale)}
               class={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap border ${
                 event.inklParty === 'offen'
                   ? 'bg-wcsPink-500/15 text-wcsPink-700 dark:bg-wcsPink-500/20 dark:text-wcsPink-300 border-wcsPink-500/30'

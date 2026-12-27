@@ -79,8 +79,8 @@ function buildPopupEventRowHtml(
     ? t('card.badge.wsdc', locale)
     : isProWorkshop
       ? t('card.badge.pro', locale)
-      : getCategoryLabel(ev.kategorie, locale);
-  const inklPartyLabel = getInklPartyLabel(ev.inklParty, locale);
+      : getCategoryLabel(ev.kategorie, getCurrentPublicLocale());
+  const inklPartyLabel = getInklPartyLabel(ev.inklParty, getCurrentPublicLocale());
   const inklPartyBadgeHtml = inklPartyLabel
     ? `<span style="display:inline-block;padding:0.1rem 0.4rem;border-radius:9999px;font-size:10px;font-weight:700;${
         ev.inklParty === 'offen'

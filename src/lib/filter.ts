@@ -9,6 +9,7 @@ import {
   normalizeKey,
   resolveEventCountryCode,
 } from './geo.ts';
+import type { PublicLocale } from './i18n.ts';
 import type { EventCategory, WcsEvent, WsdcRegion } from './types.ts';
 
 export type WsdcMode = 'off' | 'include' | 'only';
@@ -639,7 +640,35 @@ export function getRadiusCount(
   ).length;
 }
 
-export function getCategoryLabel(cat: EventCategory, locale: 'de' | 'en' = 'de'): string {
+export function getCategoryLabel(cat: EventCategory, locale: PublicLocale = 'de'): string {
+  if (locale === 'fr') {
+    switch (cat) {
+      case 'party':
+        return 'Soirée / Social';
+      case 'kurs':
+        return 'Cours';
+      case 'workshop':
+        return 'Workshop';
+      case 'festival':
+        return 'Festival';
+      default:
+        return 'Autre';
+    }
+  }
+  if (locale === 'pl') {
+    switch (cat) {
+      case 'party':
+        return 'Impreza / Social';
+      case 'kurs':
+        return 'Kurs';
+      case 'workshop':
+        return 'Warsztaty';
+      case 'festival':
+        return 'Festiwal';
+      default:
+        return 'Inne';
+    }
+  }
   if (locale === 'en') {
     switch (cat) {
       case 'party':
@@ -670,8 +699,18 @@ export function getCategoryLabel(cat: EventCategory, locale: 'de' | 'en' = 'de')
 
 export function getInklPartyLabel(
   inklParty?: WcsEvent['inklParty'],
-  locale: 'de' | 'en' = 'de',
+  locale: PublicLocale = 'de',
 ): string {
+  if (locale === 'fr') {
+    if (inklParty === 'offen') return '♪ Social ouvert';
+    if (inklParty === 'teilnehmer') return '♪ incl. social';
+    return '';
+  }
+  if (locale === 'pl') {
+    if (inklParty === 'offen') return '♪ Otwarty social';
+    if (inklParty === 'teilnehmer') return '♪ w tym social';
+    return '';
+  }
   if (locale === 'en') {
     if (inklParty === 'offen') return '♪ Open social';
     if (inklParty === 'teilnehmer') return '♪ incl. social';
@@ -684,8 +723,26 @@ export function getInklPartyLabel(
 
 export function getInklPartyTooltip(
   inklParty?: WcsEvent['inklParty'],
-  locale: 'de' | 'en' = 'de',
+  locale: PublicLocale = 'de',
 ): string {
+  if (locale === 'fr') {
+    if (inklParty === 'offen') {
+      return 'Soirée ouverte pendant cet événement – accessible sans pass workshop.';
+    }
+    if (inklParty === 'teilnehmer') {
+      return 'Soirée réservée aux participants de l’événement.';
+    }
+    return '';
+  }
+  if (locale === 'pl') {
+    if (inklParty === 'offen') {
+      return 'Otwarta impreza w ramach tego wydarzenia – dostępna również bez karnetu na warsztaty.';
+    }
+    if (inklParty === 'teilnehmer') {
+      return 'Impreza w ramach tego wydarzenia dla uczestników.';
+    }
+    return '';
+  }
   if (locale === 'en') {
     if (inklParty === 'offen') {
       return 'Open social during this event – accessible without a workshop pass.';

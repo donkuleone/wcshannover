@@ -58,8 +58,9 @@ function CategoryBadge({
   regionalPartyLabel?: string;
 }) {
   const locale = getCurrentLocale();
+  const pubLocale = getCurrentPublicLocale();
   const pro = isProEvent(ev);
-  const inklPartyLabel = getInklPartyLabel(ev.inklParty, locale);
+  const inklPartyLabel = getInklPartyLabel(ev.inklParty, pubLocale);
   const courseSessionCount = getBoundedCourseSessionCount(ev);
   const ticketBadge = classifyTicketStatus(ev.ticketStatus, undefined, locale);
   const badgeColor = ev.wsdc
@@ -71,7 +72,7 @@ function CategoryBadge({
     ? t('card.badge.wsdc', locale)
     : pro
       ? t('card.badge.pro', locale)
-      : getCategoryLabel(ev.kategorie, locale);
+      : getCategoryLabel(ev.kategorie, pubLocale);
   const ticketToneClass = ticketBadge
     ? ticketBadge.tone === 'positive'
       ? 'bg-emerald-500/15 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300 border-emerald-500/30'
@@ -129,7 +130,7 @@ function CategoryBadge({
       )}
       {inklPartyLabel && (
         <span
-          title={getInklPartyTooltip(ev.inklParty, locale)}
+          title={getInklPartyTooltip(ev.inklParty, pubLocale)}
           class={`inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 border ${
             ev.inklParty === 'offen'
               ? 'bg-wcsPink-500/15 text-wcsPink-700 dark:bg-wcsPink-500/20 dark:text-wcsPink-300 border-wcsPink-500/30'

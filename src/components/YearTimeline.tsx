@@ -99,7 +99,7 @@ function getTimelineEventVisual(
   const style = CATEGORY_META[ev.kategorie] ?? CATEGORY_META.sonstiges;
   return {
     ...style,
-    label: getCategoryLabel(ev.kategorie, locale),
+    label: getCategoryLabel(ev.kategorie, getCurrentPublicLocale()),
   };
 }
 
@@ -781,7 +781,7 @@ export function YearTimeline({
 
                                 {ev.inklParty === 'offen' && (
                                   <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap bg-wcsPink-500/12 text-wcsPink-600 dark:text-wcsPink-400 border border-wcsPink-500/25">
-                                    {getInklPartyLabel('offen', locale)}
+                                    {getInklPartyLabel('offen', pubLocale)}
                                   </span>
                                 )}
 

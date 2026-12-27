@@ -652,7 +652,7 @@ export function MonthCalendar({
                         class="w-2 h-2 rounded-full shrink-0"
                         style={{ backgroundColor: item.color }}
                       />
-                      <span>{getCategoryLabel(item.cat, locale)}</span>
+                      <span>{getCategoryLabel(item.cat, pubLocale)}</span>
                     </span>
                   ))}
                   {hasAnyWsdc && (
@@ -819,7 +819,7 @@ export function MonthCalendar({
                         class="w-2 h-2 rounded-full shrink-0"
                         style={{ backgroundColor: item.color }}
                       />
-                      <span>{getCategoryLabel(item.cat, locale)}</span>
+                      <span>{getCategoryLabel(item.cat, pubLocale)}</span>
                     </span>
                   ))}
                   {hasAnyWsdc && (
@@ -1194,7 +1194,7 @@ export function MonthCalendar({
                       ? t('card.badge.wsdc', locale)
                       : isPro
                         ? t('card.badge.pro', locale)
-                        : getCategoryLabel(ev.kategorie, locale);
+                        : getCategoryLabel(ev.kategorie, pubLocale);
                     const links = getEventLinks(ev);
                     const wsdcFlag = ev.wsdc ? 'ja' : 'nein';
                     const proFlag = isPro ? 'ja' : 'nein';
@@ -1220,21 +1220,21 @@ export function MonthCalendar({
                             >
                               {badgeLabel}
                             </span>
-                            {getInklPartyLabel(ev.inklParty, locale) && (
+                            {getInklPartyLabel(ev.inklParty, pubLocale) && (
                               <span
-                                title={getInklPartyTooltip(ev.inklParty, locale)}
+                                title={getInklPartyTooltip(ev.inklParty, pubLocale)}
                                 class={`inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold border ${
                                   ev.inklParty === 'offen'
                                     ? 'bg-wcsPink-500/15 text-wcsPink-700 dark:bg-wcsPink-500/20 dark:text-wcsPink-300 border-wcsPink-500/30'
                                     : 'bg-indigo-500/10 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300 border-indigo-500/25'
                                 }`}
                               >
-                                {getInklPartyLabel(ev.inklParty, locale)}
+                                {getInklPartyLabel(ev.inklParty, pubLocale)}
                               </span>
                             )}
                           </div>
                           <span class="text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400">
-                            {formatEventDateDisplay(ev, locale)}
+                            {formatEventDateDisplay(ev, pubLocale)}
                             {ev.uhrzeit ? ` · ${ev.uhrzeit}` : ''}
                           </span>
                         </div>

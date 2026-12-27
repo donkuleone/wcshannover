@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   fetchD1Health,
   fetchEventsPayloadFromD1,
+  loadCoursesWithTranslations,
   loadEventsPayloadWithFallback,
   shouldUseD1Source,
 } from './d1Client';
@@ -176,5 +177,72 @@ describe('Cloudflare D1 client pilot helper', () => {
     expect(byId['ch-romandie-test-1'].beschreibung).toBe('Deutsche Beschreibung (Romandie).');
     expect(byId['pl-wsdc-test-1'].beschreibung).toBe('Deutscher WSDC-Text.');
     expect(byId['de-social-test-1'].beschreibung).toBe('Deutscher Social-Text.');
+  });
+
+  it('applies DE course translations for Romandie and EN fallback for non-DACH courses on DE locale', async () => {
+    const mockFetch = vi.fn(async (url: string) => {
+      if (url === '/data/courses.json') {
+        return new Response(
+          JSON.stringify({
+            count: 3,
+            events: [
+              {
+                id: 'pl-course-1',
+                kategorie: 'kurs',
+                wsdc: false,
+                pro: false,
+                countryCode: 'PL',
+                sourceLang: 'pl',
+                beschreibung: 'Polski kurs.',
+              },
+              {
+                id: 'ch-course-1',
+                kategorie: 'kurs',
+                wsdc: false,
+                pro: false,
+                countryCode: 'CH',
+                sourceLang: 'fr',
+                beschreibung: 'Cours français.',
+              },
+              {
+                id: 'de-course-1',
+                kategorie: 'kurs',
+                wsdc: false,
+                pro: false,
+                countryCode: 'DE',
+                sourceLang: 'de',
+                beschreibung: 'Deutscher Kurs.',
+              },
+            ],
+          }),
+          { status: 200 },
+        );
+      }
+      if (url === '/data/courses-translations-en.json') {
+        return new Response(
+          JSON.stringify({
+            locale: 'en',
+            translations: { 'pl-course-1': { beschreibung: 'Polish course in English.' } },
+          }),
+          { status: 200 },
+        );
+      }
+      if (url === '/data/courses-translations-de.json') {
+        return new Response(
+          JSON.stringify({
+            locale: 'de',
+            translations: { 'ch-course-1': { beschreibung: 'Romandie-Kurs auf Deutsch.' } },
+          }),
+          { status: 200 },
+        );
+      }
+      return new Response('not found', { status: 404 });
+    }) as unknown as typeof fetch;
+
+    const res = await loadCoursesWithTranslations(mockFetch);
+    const byId = Object.fromEntries((res?.events ?? []).map((e) => [e.id, e]));
+    expect(byId['pl-course-1'].beschreibung).toBe('Polish course in English.');
+    expect(byId['ch-course-1'].beschreibung).toBe('Romandie-Kurs auf Deutsch.');
+    expect(byId['de-course-1'].beschreibung).toBe('Deutscher Kurs.');
   });
 });

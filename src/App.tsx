@@ -1077,16 +1077,23 @@ export function App() {
 
                     <span class="text-xs font-semibold text-wcsNavy-600 dark:text-slate-400">
                       {loading
-                        ? locale === 'en'
-                          ? 'Loading...'
-                          : 'Lade...'
-                        : locale === 'en'
-                          ? `${listEntries.length} ${listEntries.length === 1 ? 'event' : 'events'} found`
-                          : `${listEntries.length} ${listEntries.length === 1 ? 'Termin' : 'Termine'} gefunden`}
+                        ? pickPublic(
+                            { de: 'Lade...', en: 'Loading...', fr: 'Chargement…', pl: 'Wczytywanie…' },
+                            publicLocale,
+                          )
+                        : pickPublic(
+                            {
+                              de: `${listEntries.length} ${listEntries.length === 1 ? 'Termin' : 'Termine'} gefunden`,
+                              en: `${listEntries.length} ${listEntries.length === 1 ? 'event' : 'events'} found`,
+                              fr: `${listEntries.length} ${listEntries.length === 1 ? 'événement trouvé' : 'événements trouvés'}`,
+                              pl: `Znaleziono wydarzeń: ${listEntries.length}`,
+                            },
+                            publicLocale,
+                          )}
                       {filterState.selectedDate && (
                         <span class="ml-1.5 text-wcsPink-600 dark:text-wcsPink-400">
-                          · {locale === 'en' ? 'Day:' : 'Tag:'}{' '}
-                          {formatDateDe(filterState.selectedDate, locale)}
+                          · {pickPublic({ de: 'Tag:', en: 'Day:', fr: 'Jour :', pl: 'Dzień:' }, publicLocale)}{' '}
+                          {formatDateDe(filterState.selectedDate, publicLocale)}
                         </span>
                       )}
                     </span>
@@ -1116,8 +1123,11 @@ export function App() {
                     )}
                     {payload && (
                       <span class="text-[11px] font-semibold text-wcsNavy-500 dark:text-slate-400">
-                        {locale === 'en' ? 'Updated:' : 'Stand:'}{' '}
-                        {new Date(payload.generatedAt).toLocaleString(getBcp47Locale(locale))}
+                        {pickPublic(
+                          { de: 'Stand:', en: 'Updated:', fr: 'Mis à jour :', pl: 'Aktualizacja:' },
+                          publicLocale,
+                        )}{' '}
+                        {new Date(payload.generatedAt).toLocaleString(getBcp47Locale(publicLocale))}
                       </span>
                     )}
                   </div>
@@ -1138,22 +1148,37 @@ export function App() {
                   />
                 ) : loading ? (
                   <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-8 text-center text-sm text-wcsNavy-500 dark:text-slate-400">
-                    {locale === 'en' ? 'Loading...' : 'Lade...'}
+                    {pickPublic(
+                      { de: 'Lade...', en: 'Loading...', fr: 'Chargement…', pl: 'Wczytywanie…' },
+                      publicLocale,
+                    )}
                   </div>
                 ) : listEntries.length === 0 ? (
                   <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-8 text-center space-y-3">
                     <p class="text-sm font-bold text-wcsNavy-900 dark:text-white">
                       {watchlistMode !== 'off'
-                        ? locale === 'en'
-                          ? 'No matching events in this watchlist.'
-                          : 'Aktuell keine passenden Termine in dieser Merkliste.'
+                        ? pickPublic(
+                            {
+                              de: 'Aktuell keine passenden Termine in dieser Merkliste.',
+                              en: 'No matching events in this watchlist.',
+                              fr: 'Aucun événement correspondant dans ces favoris.',
+                              pl: 'Brak pasujących wydarzeń na tej liście.',
+                            },
+                            publicLocale,
+                          )
                         : t('planner.emptyTitle', locale)}
                     </p>
                     <p class="text-xs text-wcsNavy-500 dark:text-slate-400">
                       {watchlistMode !== 'off'
-                        ? locale === 'en'
-                          ? 'Tap “☆ Save” on any event or show all events again.'
-                          : 'Klicke bei beliebigen Events auf „☆ Merken“ oder zeige wieder alle Events an.'
+                        ? pickPublic(
+                            {
+                              de: 'Klicke bei beliebigen Events auf „☆ Merken“ oder zeige wieder alle Events an.',
+                              en: 'Tap “☆ Save” on any event or show all events again.',
+                              fr: 'Cliquez sur « ☆ Enregistrer » sur un événement ou affichez à nouveau tous les événements.',
+                              pl: 'Kliknij „☆ Zapisz” przy dowolnym wydarzeniu lub pokaż znowu wszystkie wydarzenia.',
+                            },
+                            publicLocale,
+                          )
                         : t('planner.emptyBody', locale)}
                     </p>
                     <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
@@ -1163,7 +1188,15 @@ export function App() {
                           onClick={() => updateFilterState({ maxRadius: null })}
                           class="px-3.5 py-2 rounded-xl text-xs font-bold bg-violet-600 hover:bg-violet-700 text-white cursor-pointer"
                         >
-                          {locale === 'en' ? 'Clear radius' : 'Umkreis aufheben'}
+                          {pickPublic(
+                            {
+                              de: 'Umkreis aufheben',
+                              en: 'Clear radius',
+                              fr: 'Retirer le rayon',
+                              pl: 'Usuń promień',
+                            },
+                            publicLocale,
+                          )}
                         </button>
                       )}
                       {filterState.selectedDate && (
@@ -1379,12 +1412,26 @@ export function App() {
                 </span>
                 <div class="min-w-0">
                   <p class="text-xs sm:text-sm font-extrabold text-wcsNavy-900 dark:text-white group-hover:text-wcsPink-500 transition-colors">
-                    {locale === 'en' ? 'Pro & Teacher Radar' : 'Pro- & Trainer-Radar'}
+                    {pickPublic(
+                      {
+                        de: 'Pro- & Trainer-Radar',
+                        en: 'Pro & Teacher Radar',
+                        fr: 'Radar Pro & Professeurs',
+                        pl: 'Radar Pro i Instruktorów',
+                      },
+                      publicLocale,
+                    )}
                   </p>
                   <p class="text-[11px] sm:text-xs text-wcsNavy-500 dark:text-slate-400 leading-snug mt-0.5">
-                    {locale === 'en'
-                      ? 'Curated profiles & upcoming workshops by pro'
-                      : 'Kuratierte Profile & Termine nach Gast-Pro'}
+                    {pickPublic(
+                      {
+                        de: 'Kuratierte Profile & Termine nach Gast-Pro',
+                        en: 'Curated profiles & upcoming workshops by pro',
+                        fr: 'Profils et stages à venir par professeur',
+                        pl: 'Profile i nadchodzące warsztaty według instruktorów',
+                      },
+                      publicLocale,
+                    )}
                   </p>
                 </div>
               </a>
@@ -1420,9 +1467,15 @@ export function App() {
                       : 'WCS BPM-Zähler →'}
                 </p>
                 <p class="text-[11px] sm:text-xs text-wcsNavy-500 dark:text-slate-400 leading-snug mt-0.5">
-                  {locale === 'en'
-                    ? 'Measure song tempo by tap or Spacebar with WCS tempo zones.'
-                    : 'Song-Tempo per Tap oder Leertaste messen inkl. WCS-Tempo-Zonen.'}
+                  {pickPublic(
+                    {
+                      de: 'Song-Tempo per Tap oder Leertaste messen inkl. WCS-Tempo-Zonen.',
+                      en: 'Measure song tempo by tap or Spacebar with WCS tempo zones.',
+                      fr: 'Mesurez le tempo d’un morceau au tap ou avec la barre d’espace.',
+                      pl: 'Zmierz tempo utworu stukając lub spacją ze strefami tempa WCS.',
+                    },
+                    publicLocale,
+                  )}
                 </p>
               </div>
             </a>

@@ -685,7 +685,7 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
                   {filterState.selectedDate && (
                     <span class="ml-1.5 text-wcsPink-600 dark:text-wcsPink-400">
                       · {pickPublic({ de: 'Tag:', en: 'Day:', fr: 'Jour :', pl: 'Dzień:' }, pubLocale)}{' '}
-                      {formatDateDe(filterState.selectedDate, locale)}
+                      {formatDateDe(filterState.selectedDate, pubLocale)}
                     </span>
                   )}
                 </span>
@@ -723,7 +723,7 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
                         { de: 'Stand:', en: 'Updated:', fr: 'Mis à jour :', pl: 'Aktualizacja:' },
                         pubLocale,
                       )}{' '}
-                      {new Date(payload.generatedAt).toLocaleString(getBcp47Locale(locale))}
+                      {new Date(payload.generatedAt).toLocaleString(getBcp47Locale(pubLocale))}
                     </span>
                   )}
                 </div>
@@ -916,7 +916,7 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
                     {filterState.selectedDate && (
                       <span class="ml-2 text-sm font-semibold text-wcsPink-600 dark:text-wcsPink-400">
                         · {pickPublic({ de: 'Tag:', en: 'Day:', fr: 'Jour :', pl: 'Dzień:' }, pubLocale)}{' '}
-                        {formatDateDe(filterState.selectedDate, locale)}
+                        {formatDateDe(filterState.selectedDate, pubLocale)}
                       </span>
                     )}
                   </h2>

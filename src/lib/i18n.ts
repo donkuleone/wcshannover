@@ -355,7 +355,9 @@ export function detectPreferredBrowserLocale(languages?: readonly string[]): Loc
   return null;
 }
 
-export function getBcp47Locale(locale: Locale): string {
+export function getBcp47Locale(locale: PublicLocale): string {
+  if (locale === 'fr') return 'fr-FR';
+  if (locale === 'pl') return 'pl-PL';
   return locale === 'en' ? 'en-GB' : 'de-DE';
 }
 

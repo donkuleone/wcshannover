@@ -81,10 +81,31 @@ export function WeekendDigestModal({
     if (!open) return;
     const nextSource = resolveInitialSource();
     setSource(nextSource);
-    setMode(nextSource === 'watchlist' ? 'all' : 'next7days');
+    if (nextSource === 'watchlist') {
+      setMode('all');
+    } else {
+      const candidates: DigestMode[] = ['next7days', 'next14days', 'next30days'];
+      const now = new Date();
+      let picked: DigestMode = 'next7days';
+      if (events.length > 0) {
+        for (const cand of candidates) {
+          const win = resolveDigestWindow(now, cand);
+          const sel = selectDigestEvents(events, win, {
+            maxItems: getDigestMaxItems(cand),
+            locale: pubLocale,
+            brand: ACTIVE_BRAND,
+          });
+          if (sel.shownCount > 0) {
+            picked = cand;
+            break;
+          }
+        }
+      }
+      setMode(picked);
+    }
     setCustomText(null);
     setCopied(false);
-  }, [open, defaultSource, hasWatchlist]);
+  }, [open, defaultSource, hasWatchlist, events, pubLocale]);
 
   useEffect(() => {
     setCanNativeShare(typeof navigator !== 'undefined' && typeof navigator.share === 'function');

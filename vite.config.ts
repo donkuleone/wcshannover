@@ -1335,6 +1335,15 @@ function generateEventDetailPages(): Plugin {
           return list.map((ev) => applyEventTranslation(ev, dict[ev.id]).event);
         };
 
+        const assetsDir = path.join(outDir, 'assets');
+        const assetFiles = fs.existsSync(assetsDir) ? fs.readdirSync(assetsDir) : [];
+        const digestJsFile = assetFiles.find((f) => /^landingDigest-.*\.js$/.test(f));
+        const digestCssFile = assetFiles.find((f) => /^theme-.*\.css$/.test(f));
+        const landingRenderOpts = {
+          digestScriptUrl: digestJsFile ? `/assets/${digestJsFile}` : undefined,
+          digestCssUrl: digestCssFile ? `/assets/${digestCssFile}` : undefined,
+        };
+
         for (const page of cityPages) {
           const availableLocales = getCityLandingLocales(page, ACTIVE_BRAND);
           const xDefaultLoc: PublicLocale = isSugarPush ? 'en' : 'de';
@@ -1356,7 +1365,14 @@ function generateEventDetailPages(): Plugin {
               loc === 'de' ? page : { ...page, events: localizeLandingEvents(page.events, loc) };
             fs.writeFileSync(
               path.join(targetDir, 'index.html'),
-              renderLandingPageHtml(localizedPage, loc, ACTIVE_BRAND, cityPages, availableLocales),
+              renderLandingPageHtml(
+                localizedPage,
+                loc,
+                ACTIVE_BRAND,
+                cityPages,
+                availableLocales,
+                landingRenderOpts,
+              ),
               'utf8',
             );
             landingSitemapEntries.push({
@@ -1394,6 +1410,7 @@ function generateEventDetailPages(): Plugin {
                 ACTIVE_BRAND,
                 countryPages,
                 availableLocales,
+                landingRenderOpts,
               ),
               'utf8',
             );
@@ -2396,6 +2413,7 @@ export default defineConfig({
         ticketSwap: path.resolve(process.cwd(), 'ticket-swap/index.html'),
         partnerSearch: path.resolve(process.cwd(), 'partner-search/index.html'),
         admin: path.resolve(process.cwd(), 'admin/index.html'),
+        landingDigest: path.resolve(process.cwd(), 'src/landing-digest-main.tsx'),
         enMain: path.resolve(process.cwd(), 'en/index.html'),
         enPlaner: path.resolve(process.cwd(), 'en/planner/index.html'),
         enEvents: path.resolve(process.cwd(), 'en/events/index.html'),

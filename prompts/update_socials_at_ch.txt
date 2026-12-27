@@ -20,7 +20,11 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende `party`-Eintr�
 3. **Eintrags-Qualität & Bestands-Check (`Events`):**
    * Immer `kategorie = party`, `wsdc` = leer, `pro` = leer, `land` (`S`) = `AT` bzw. `CH`, `regionLabel` (`H`) = reiner Ortsname ohne km-Angabe und ohne `(AT)`/`(CH)`, `id` (`N`) im Format `at-social-<stadt>-<kurzname>` bzw. `ch-social-<stadt>-<kurzname>` (mit `-<jjjjmmtt>` bei Einzeltermin).
    * Preise in der lokalen Währung angeben (`€` in Österreich, `CHF` in der Schweiz), sofern verifiziert.
-   * **Beschreibung (Spalte M) direkt ≥ 180 Zeichen** (Richtwert 180–350 Zeichen inkl. verifiziertem ÖPNV-/Anreisehinweis, Lead-First-Prinzip, niemals dünne Einzeiler).
+   * **Beschreibung (Spalte M) & `source_lang` (`v5.0.0`, ≥ 180 Zeichen):**
+     * **AT & Deutschschweiz (z. B. Zürich, Basel, Bern, Graz, Wien):** auf **Deutsch** mit **`source_lang = 'de'`** (`translate-d1.mjs` erzeugt automatisch `en`).
+     * **Romandie (`CH`, z. B. Genève, Lausanne, Neuchâtel, Fribourg, Vevey, Montreux, Sion):** nativ auf **Französisch** mit **`source_lang = 'fr'`** (keine Übersetzung ins Deutsche nötig; `translate-d1.mjs` erzeugt automatisch `en`).
+     * **Tessin (`CH`, z. B. Lugano, Locarno):** auf **Englisch** (`source_lang = 'en'`) oder wie Bestand (`de`).
+     * Richtwert 180–350 Zeichen inkl. verifiziertem ÖPNV-/Anreisehinweis, Lead-First-Prinzip, niemals dünne Einzeiler.
    * Belegte Felder in `AB–AH` mitpflegen (insbesondere `ticket_status` z. B. `Abendkasse`, `anmeldung_modus`, `location_details`).
    * Abgesagte oder nicht mehr auffindbare Einzel-Socials im Cluster auf `noinfo` setzen (`status = manuell` niemals anfassen!).
 

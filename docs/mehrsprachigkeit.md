@@ -281,3 +281,15 @@ Wenn `sugarpush.dance/fr/` (bzw. später `/pl/`) als echte SEO-Präsenz live geh
 * **Dry-Run-Ergebnisse (`public/data/events.json`, 737 Events):**
   * **`FR`:** **304** Events im Scope (169 WSDC + 63 Pro + 57 FR-Socials + 15 Romandie/Wallonie/Brüssel-Socials; 433 übersprungen).
   * **`PL`:** **249** Events im Scope (169 WSDC + 63 Pro + 17 PL-Socials; 488 übersprungen).
+
+### 11.8 PR 2a umgesetzt: FR/PL-UI-Grundgerüst, Globe-Dropdown & Prompt-Anpassungen (27.12.2026)
+* **UI-Wörterbücher & Typen (`src/lib/i18n.fr.ts`, `src/lib/i18n.pl.ts`, `src/lib/i18n.ts`):**
+  * `PublicLocale = 'de' | 'en' | 'fr' | 'pl'` (bestehendes `Locale = 'de' | 'en'` bleibt für Hannover/Admin/Mails 100 % stabil).
+  * `PUBLIC_LOCALE_META`, `getAvailablePublicLocales()`, `SUGARPUSH_MULTILANG_ROUTE_SLUGS` (lokalisierte FR/PL-Slugs) und `tPublic()` (Fallback auf `EN_DICT`).
+* **Sprachumschalter (`src/components/Header.tsx`):**
+  * `wcs-hannover.de` & Admin-UI: unveränderter binärer **`DE | EN`**-Schalter.
+  * `sugarpush.dance`: neues **Globe-Dropdown** (`🌐 EN ▾` mit Inline-SVG, Escape/Outside-Click) für `EN`, `DE`, `FR (Bientôt)` und `PL (Wkrótce)` sowie kompakte Vorschau-Chips im Mobil-Menü (keine 404-Links vor dem SSG-Rollout).
+* **Automations-Prompts aktualisiert (`prompts/`):**
+  * `sheet_rules.md`: Leitlinie *„Global × Alle Sprachen, Lokal × 2“* + `source_lang`-Zuordnung ergänzt.
+  * `update_socials_eu_west_fr_be.txt`, `update_socials_at_ch.txt`, `update_socials_eu_ost.txt`: neue FR-/Romandie-/Wallonie-Socials nativ mit `source_lang = 'fr'`, neue PL-Socials nativ mit `source_lang = 'pl'` (ohne DE-Übersetzungspflicht).
+

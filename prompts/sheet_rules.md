@@ -87,10 +87,17 @@ Für alle Kurse (`kategorie = kurs`) zusätzlich zu den Freitextfeldern nach Mö
 * `course_language`: ISO-Sprachcode (z. B. `de`, `en`, kommagetrennt bei zweisprachigen Kursen)
 * `last_verified_at`: `YYYY-MM-DD` (Datum der letzten Live-Prüfung)
 * `verify_status`: `ok`, `stale`, `archived`
-* `source_lang` *(allgemein für alle Events/Kurse, Migration 029)*: ISO-Code der Originalsprache von `beschreibung` (Standard für bestehende/deutschsprachige Einträge: `de`).
+* `source_lang` *(allgemein für alle Events/Kurse, Migration 029)*: ISO-Code der Originalsprache von `beschreibung` (Standard für bestehende/deutschsprachige Einträge: `de`; ab **`v5.0.0`** für neue lokale Socials/Kurse in Frankreich/Romandie/Wallonie `fr`, in Polen `pl`).
 
 ## 3. Redaktioneller Mikro-Content (`beschreibung`, Spalte M)
-Informativer, gut lesbarer Text auf Deutsch **ohne Markdown und ohne Aufzählungszeichen** — echter Mehrwert gegenüber knappen Veranstalter- oder WSDC-Listen, ohne Datum/Uhrzeit/Adresse/Preis aus `B/C/D/I/K` stumpf zu wiederholen.
+Informativer, gut lesbarer Text **ohne Markdown und ohne Aufzählungszeichen** — echter Mehrwert gegenüber knappen Veranstalter- oder WSDC-Listen, ohne Datum/Uhrzeit/Adresse/Preis aus `B/C/D/I/K` stumpf zu wiederholen.
+
+* **Sprachregel „Global × Alle Sprachen, Lokal × 2“ (`v5.0.0`):**
+  * **WSDC & Pro (alle Länder):** Weiterhin auf **Deutsch (`source_lang = 'de'`)** schreiben; `scripts/translate-d1.mjs` übersetzt sie automatisch in alle aktiven Zielsprachen (`en`, `fr`, `pl`, …).
+  * **Neue lokale Socials & Kurse in DACH (`DE`, `AT`, Deutschschweiz):** auf **Deutsch (`source_lang = 'de'`)** → automatische Übersetzung nach `en`.
+  * **Neue lokale Socials & Kurse in Frankreich, Romandie (`CH`) & Wallonie/Brüssel (`BE`):** nativ auf **Französisch (`source_lang = 'fr'`)** — **keine** Übersetzung ins Deutsche nötig; `translate-d1.mjs` übersetzt nach `en`.
+  * **Neue lokale Socials & Kurse in Polen (`PL`):** nativ auf **Polnisch (`source_lang = 'pl'`)** — **keine** Übersetzung ins Deutsche nötig; `translate-d1.mjs` übersetzt nach `en`.
+  * **Übriges Ausland außerhalb DACH/FR/PL (z. B. NL, GB, SE, ES, …):** bis zur Einführung einer eigenen Zielsprache auf **Englisch (`source_lang = 'en'`)** oder wie bisher auf Deutsch (`de`); keine Pflicht-Übersetzung mehr ins Deutsche.
 
 * **Lead-First-Aufbau:** Satz 1 (ca. 90–140 Zeichen) fasst Format, Profil und Kern-Info prägnant zusammen (zuerst sichtbar auf Startseite via `line-clamp-2`, in Highlights und SEO-Meta-Description).
 * **WSDC-Festivals (Europa) & große Mehrtages-Festivals/Weekender** *(Richtwert ca. 550–900 Zeichen, bei Bedarf bis ~1.000 Zeichen, 2 kurze Absätze mit einer Leerzeile dazwischen — niemals künstlich strecken!)*:

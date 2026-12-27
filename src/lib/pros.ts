@@ -109,6 +109,14 @@ const PRO_PAIR_SPLIT_OVERRIDES: Record<string, readonly string[]> = {
   'zac-and-maddy': ['Zac Skinner', 'Maddy Skinner'],
   'zac-skinner-and-maddy-platts': ['Zac Skinner', 'Maddy Skinner'],
   'zack-and-maddy-skinner': ['Zac Skinner', 'Maddy Skinner'],
+  'wiltrud-and-jason': ['Wiltrud Schneider', 'Jason Cheung'],
+  'alexandre-and-christelle': ['Alexandre Peducasse', 'Christelle Antenucci'],
+  'ludovic-and-karin': ['Ludovic Pelegrin', 'Karin Kakun'],
+  'zsolt-and-timea': ['Zsolt Vajda', 'Timea Gombos'],
+  'jerome-and-aymie': ['Jérôme Fernandez', 'Aymeline Felmy'],
+  'arnaud-and-marina': ['Arnaud Perga', 'Marina Motronenko'],
+  'guillaume-and-barbara': ['Guillaume Perez', 'Barbara Oliva Lanza'],
+  'olivier-and-natasha': ['Olivier Harouard', 'Natasha Devyatkina'],
 };
 
 export interface ProMember {

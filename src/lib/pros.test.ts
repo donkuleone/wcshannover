@@ -104,8 +104,30 @@ describe('src/lib/pros', () => {
       'João Parada',
       'Savana Barreau',
     ]);
-    // Unknown first-name-only pair without surname must NOT create junk single-name profiles
-    expect(parseProEntries('Wiltrud & Jason')).toEqual(['Wiltrud & Jason']);
+    expect(
+      parseProEntries(
+        'Wiltrud & Jason, Alexandre & Christelle, Ludovic & Karin, Zsolt & Timea, Jérôme & Aymie, Arnaud & Marina, Guillaume & Barbara, Olivier & Natasha',
+      ),
+    ).toEqual([
+      'Wiltrud Schneider',
+      'Jason Cheung',
+      'Alexandre Peducasse',
+      'Christelle Antenucci',
+      'Ludovic Pelegrin',
+      'Karin Kakun',
+      'Zsolt Vajda',
+      'Timea Gombos',
+      'Jérôme Fernandez',
+      'Aymeline Felmy',
+      'Arnaud Perga',
+      'Marina Motronenko',
+      'Guillaume Perez',
+      'Barbara Oliva Lanza',
+      'Olivier Harouard',
+      'Natasha Devyatkina',
+    ]);
+    // Unresolved first-name-only pair without surname must NOT create junk single-name profiles
+    expect(parseProEntries('Veronika & Yuliy')).toEqual(['Veronika & Yuliy']);
   });
 
   it('aggregates upcoming visible events and computes co-teachers', () => {

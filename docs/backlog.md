@@ -833,9 +833,10 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
     * **Redirects (`public/brands/sugarpush/_redirects`):** 301-Weiterleitungen für alte Duo- und Alias-Slugs auf die neuen Einzelprofile.
     * **Prompts (`prompts/sheet_rules.md`, `update_qa_enrichment.txt`, `update_pro_{asia,oceania,latam_other}.txt`):** `&` bleibt Team-Syntax, beide Vor- und Nachnamen müssen voll ausgeschrieben werden.
   * **Noch offen (Datenpflege in D1):**
-    * Die **10 unaufgelösten reinen Vornamens-Paare** (ohne belegten Nachnamen, sicherheitshalber zusammen gelassen): `Wiltrud & Jason` (5), `Alexandre & Christelle` (2), `Zsolt & Timea` (1), `Veronika & Yuliy` (1), `Chris & Alexis` (1), `Jérôme & Aymie` (1), `Ludovic & Karin` (1), `Olivier & Natasha` (1), `Arnaud & Marina` (1), `Guillaume & Barbara` (1).
-    * In D1/`pro_profiles` die Einzel-Bios für `sean-mckeever` und `alyssa-mckeever` anlegen (und `sean-and-alyssa-mckeever` entfernen, sobald die Redirects live sind).
-    * **Idee (Rolf, 27.12.2026) — kompakte „Unaufgelöste Paare“-Liste im Admin-Tab `Pro-Profile`:** Da aktuell nur **10 Paare** offen sind, lohnt sich keine eigene schwere Queue/DB-Tabelle. Sinnvoll wäre aber ein kleiner klappbarer Bereich im bestehenden Tab *Pro-Profile*, der live aus `events.json` alle noch nicht aufgesplitteten `&`-Einträge (inkl. Event-Links) auflistet, damit Rolf bekannte Nachnamen direkt nachtragen kann (oder sie einfach kurz im Chat diktiert).
+    * **27.12.2026 Nachtrag:** Weitere **8 Paare** per Web-Recherche aufgelöst & in `PRO_PAIR_SPLIT_OVERRIDES` + `_redirects` ergänzt (`Wiltrud Schneider & Jason Cheung`, `Alexandre Peducasse & Christelle Antenucci`, `Ludovic Pelegrin & Karin Kakun`, `Zsolt Vajda & Timea Gombos`, `Jérôme Fernandez & Aymeline Felmy`, `Arnaud Perga & Marina Motronenko`, `Guillaume Perez & Barbara Oliva Lanza`, `Olivier Harouard & Natasha Devyatkina`).
+    * Es bleiben nur noch **2 unaufgelöste reine Vornamens-Paare** übrig: `Veronika & Yuliy` (1, Yuliy = `Yuliy Khorolinskyy`, Veronikas Nachname offen) und `Chris & Alexis` (1, West In Lyon).
+    * In D1/`pro_profiles` die Einzel-Bios für `sean-mckeever`, `alyssa-mckeever`, `wiltrud-schneider` und `jason-cheung` anlegen (und die alten Duo-Bios `sean-and-alyssa-mckeever` / `wiltrud-and-jason` entfernen, sobald die Redirects live sind).
+    * **Idee (Rolf, 27.12.2026) — kompakte „Unaufgelöste Paare“-Liste im Admin-Tab `Pro-Profile`:** Da aktuell nur noch **2 Paare** offen sind, lohnt sich keine eigene schwere Queue/DB-Tabelle. Sinnvoll wäre bei Bedarf höchstens ein kleiner klappbarer Hinweis im bestehenden Tab *Pro-Profile*.
 
 
 

@@ -14,6 +14,7 @@ import {
   buildUmamiScriptTag,
 } from './analytics.ts';
 import { ACTIVE_BRAND, CATEGORY_COLORS, LOGO_URL_CANDIDATES, type BrandConfig } from './config.ts';
+import { LOCATION_PIN_ICON_SVG, SPARKLE_ICON_SVG } from './brandIcons.ts';
 import { formatEventDateDisplay } from './events.ts';
 import { getCategoryLabel, isProEvent, isRegionalEvent } from './filter.ts';
 import { formatCityDisplayName, resolveEventCountryCode } from './geo.ts';
@@ -356,26 +357,30 @@ const LANDING_CSS = `
   --bg: #e2e8f3; --card: #f2f5fa; --card-soft: #e2e8f3; --border: #c8d3e4;
   --text: #161E31; --text-strong: #0F1524; --muted: #4c5c79;
   --pink: #E83E8C; --pink-hover: #d62877; --pink-text: #d12976;
+  --pink-soft: rgba(232, 62, 140, 0.1); --hero-tint: rgba(232, 62, 140, 0.08);
   --wsdc: #7c3aed; --pro: #0d9488;
 }
 .dark {
   --bg: #0F1524; --card: #161E31; --card-soft: #0F1524; --border: #334155;
   --text: #e2e8f0; --text-strong: #ffffff; --muted: #94a3b8; --pink-text: #f472b6;
+  --pink-soft: rgba(244, 114, 182, 0.14); --hero-tint: rgba(232, 62, 140, 0.12);
 }
 html[data-brand="sugarpush"] {
   --bg: #eff4f5; --card: #f7fafa; --card-soft: #eff4f5; --border: #c8dadf;
   --text: #132129; --text-strong: #0f1a20; --muted: #45626b;
   --pink: #0d9488; --pink-hover: #0f766e; --pink-text: #0f766e; --pro: #d97706;
+  --pink-soft: rgba(13, 148, 136, 0.11); --hero-tint: rgba(13, 148, 136, 0.09);
 }
 html[data-brand="sugarpush"].dark {
   --bg: #0f1a20; --card: #132129; --card-soft: #0f1a20; --border: #263b47;
   --text: #e2e8f0; --text-strong: #f7fafa; --muted: #94a3b8;
   --pink: #14b8a6; --pink-hover: #0d9488; --pink-text: #2dd4bf; --pro: #f59e0b;
+  --pink-soft: rgba(20, 184, 166, 0.16); --hero-tint: rgba(20, 184, 166, 0.13);
 }
 * { box-sizing: border-box; }
 body { margin: 0; font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
 a { color: inherit; text-decoration: none; }
-.wrap { width: 100%; max-width: 1024px; margin: 0 auto; padding: 0 1rem; }
+.wrap { width: 100%; max-width: 1024px; margin: 0 auto; padding-left: 1rem; padding-right: 1rem; }
 .site-header { background: var(--card); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; }
 .header-inner { height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .brand { display: flex; align-items: center; gap: 0.65rem; font-weight: 800; color: var(--text-strong); font-size: 0.95rem; }
@@ -386,17 +391,26 @@ a { color: inherit; text-decoration: none; }
 html.dark .lang-switcher-active { background: #ffffff; color: #0F1524; }
 .lang-switch-link { padding: 0.375rem 0.5rem; border-radius: 0.5rem; color: var(--muted); transition: color 150ms ease; }
 .lang-switch-link:hover { color: var(--pink); }
-main { flex: 1; padding: 1.5rem 0 3rem; }
-.breadcrumb { display: flex; flex-wrap: wrap; gap: 0.4rem; font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-bottom: 1rem; }
+main { flex: 1; padding-top: 1.5rem; padding-bottom: 3rem; }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.78rem; font-weight: 600; color: var(--muted); margin: 0 0 1rem; }
 .breadcrumb a:hover { color: var(--pink); }
-h1 { margin: 0 0 0.5rem; font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; font-size: clamp(1.45rem, 3vw, 2.05rem); font-weight: 800; color: var(--text-strong); }
-.intro { margin: 0 0 1.25rem; font-size: 0.96rem; line-height: 1.55; color: var(--muted); max-width: 68ch; }
-.cta-row { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.5rem; }
-.btn { display: inline-flex; align-items: center; padding: 0.55rem 0.95rem; border-radius: 0.75rem; font-size: 0.84rem; font-weight: 700; border: 1px solid var(--border); background: var(--card); color: var(--text-strong); }
+.landing-hero { background: linear-gradient(135deg, var(--hero-tint) 0%, var(--card) 58%); border: 1px solid var(--border); border-top: 3px solid var(--pink); border-radius: 1.15rem; padding: 1.25rem 1.35rem; margin-bottom: 1.35rem; }
+.hero-eyebrow { display: inline-flex; align-items: center; gap: 0.38rem; padding: 0.25rem 0.65rem; border-radius: 9999px; background: var(--pink-soft); color: var(--pink-text); font-size: 0.75rem; font-weight: 800; margin-bottom: 0.65rem; }
+.hero-eyebrow svg { width: 14px; height: 14px; flex-shrink: 0; }
+h1 { margin: 0 0 0.5rem; font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; font-size: clamp(1.45rem, 3vw, 2.05rem); font-weight: 800; color: var(--text-strong); line-height: 1.18; }
+.intro { margin: 0 0 0.9rem; font-size: 0.95rem; line-height: 1.55; color: var(--muted); max-width: 68ch; }
+.hero-stats { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0 0 1.1rem; }
+.hero-stat { display: inline-flex; align-items: center; padding: 0.22rem 0.6rem; border-radius: 9999px; font-size: 0.74rem; font-weight: 700; color: var(--text-strong); background: var(--card-soft); border: 1px solid var(--border); }
+.cta-row { display: flex; flex-wrap: wrap; gap: 0.55rem; margin: 0; }
+.btn { display: inline-flex; align-items: center; padding: 0.55rem 0.95rem; border-radius: 0.75rem; font-size: 0.84rem; font-weight: 700; border: 1px solid var(--border); background: var(--card); color: var(--text-strong); transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease; }
 .btn-primary { background: var(--pink); border-color: var(--pink); color: #fff; }
-.btn-primary:hover { background: var(--pink-hover); }
+.btn-primary:hover { background: var(--pink-hover); border-color: var(--pink-hover); color: #fff; }
 .btn:hover { border-color: var(--pink); color: var(--pink); }
 .btn-primary:hover { color: #fff; }
+@media (max-width: 640px) {
+  main { padding-top: 1.15rem; padding-bottom: 2.25rem; }
+  .landing-hero { padding: 1rem 1.05rem; border-radius: 1rem; }
+}
 .event-list { display: grid; gap: 0.75rem; }
 .event-item { display: block; background: var(--card); border: 1px solid var(--border); border-radius: 1rem; padding: 1rem 1.15rem; transition: border-color 0.15s ease; }
 .event-item:hover { border-color: var(--pink); }
@@ -526,7 +540,7 @@ export function renderLandingPageHtml(
     : pickPublic({ de: 'Events', en: 'Events', fr: 'Événements', pl: 'Wydarzenia' }, locale);
   const filterQuery = isCountry
     ? `?reg=off&pro=off&wsdc=all&country=${encodeURIComponent(page.countryCode)}`
-    : `?cats=all&reg=all&pro=de&wsdc=all&city=${encodeURIComponent(page.key)}`;
+    : `?cats=all&reg=all&pro=all&wsdc=all&city=${encodeURIComponent(page.key)}`;
   const filterCtaHref = `${hubHref}${filterQuery}`;
   const timelineCtaHref = `${getLandingRouteHref('planer', locale, brand)}${filterQuery}`;
   const calendarCtaHref = `${getLandingRouteHref('kalender', locale, brand)}${filterQuery}`;
@@ -760,6 +774,79 @@ export function renderLandingPageHtml(
       })
     : '';
 
+  const wsdcCount = page.events.filter((ev) => Boolean(ev.wsdc)).length;
+  const proCount = page.events.filter((ev) => !ev.wsdc && isProEvent(ev)).length;
+  const partyCount = page.events.filter((ev) => !ev.wsdc && !isProEvent(ev) && ev.kategorie === 'party').length;
+  const workshopCount = page.events.filter((ev) => !ev.wsdc && !isProEvent(ev) && ev.kategorie === 'workshop').length;
+  const courseCount = page.events.filter((ev) => !ev.wsdc && !isProEvent(ev) && ev.kategorie === 'kurs').length;
+  const festivalCount = page.events.filter((ev) => !ev.wsdc && !isProEvent(ev) && ev.kategorie === 'festival').length;
+
+  const heroIconSvg = isCountry ? SPARKLE_ICON_SVG : LOCATION_PIN_ICON_SVG;
+  const heroEyebrowLabel = isCountry
+    ? pickPublic(
+        {
+          de: `${count} WSDC-Events`,
+          en: `${count} WSDC Events`,
+          fr: `${count} événements WSDC`,
+          pl: `${count} wydarzeń WSDC`,
+        },
+        locale,
+      )
+    : pickPublic(
+        {
+          de: `${count} Events`,
+          en: `${count} Events`,
+          fr: `${count} événements`,
+          pl: `${count} wydarzeń`,
+        },
+        locale,
+      );
+
+  const heroStatChips: string[] = [];
+  if (isCountry) {
+    const cities = new Set(page.events.map((ev) => String(ev.region || '').trim().toLowerCase()).filter(Boolean));
+    if (cities.size > 0) {
+      heroStatChips.push(
+        pickPublic(
+          {
+            de: `${cities.size} Städte`,
+            en: `${cities.size} cities`,
+            fr: `${cities.size} villes`,
+            pl: `${cities.size} miast`,
+          },
+          locale,
+        ),
+      );
+    }
+  } else {
+    if (wsdcCount > 0) heroStatChips.push(`★ ${wsdcCount} WSDC`);
+    if (proCount > 0) heroStatChips.push(`★ ${proCount} Pro`);
+    if (festivalCount > 0) {
+      heroStatChips.push(
+        `${festivalCount} ${pickPublic({ de: festivalCount === 1 ? 'Festival' : 'Festivals', en: festivalCount === 1 ? 'Festival' : 'Festivals', fr: festivalCount === 1 ? 'Festival' : 'Festivals', pl: 'Festiwale' }, locale)}`,
+      );
+    }
+    if (partyCount > 0) {
+      heroStatChips.push(
+        `${partyCount} ${pickPublic({ de: partyCount === 1 ? 'Party' : 'Partys', en: partyCount === 1 ? 'Social' : 'Socials', fr: partyCount === 1 ? 'Soirée' : 'Soirées', pl: 'Sociale' }, locale)}`,
+      );
+    }
+    if (workshopCount > 0) {
+      heroStatChips.push(
+        `${workshopCount} ${pickPublic({ de: workshopCount === 1 ? 'Workshop' : 'Workshops', en: workshopCount === 1 ? 'Workshop' : 'Workshops', fr: workshopCount === 1 ? 'Stage' : 'Stages', pl: 'Warsztaty' }, locale)}`,
+      );
+    }
+    if (courseCount > 0) {
+      heroStatChips.push(
+        `${courseCount} ${pickPublic({ de: courseCount === 1 ? 'Kurs' : 'Kurse', en: courseCount === 1 ? 'Class' : 'Classes', fr: courseCount === 1 ? 'Cours' : 'Cours', pl: 'Kursy' }, locale)}`,
+      );
+    }
+  }
+  const heroStatsHtml =
+    heroStatChips.length > 0
+      ? `      <div class="hero-stats">${heroStatChips.map((chip) => `<span class="hero-stat">${escapeHtml(chip)}</span>`).join('')}</div>\n`
+      : '';
+
   return `<!DOCTYPE html>
 <html lang="${locale}" data-brand="${escapeHtml(brand.id)}">
 <head>
@@ -818,14 +905,17 @@ ${ogAlternateTags}
       <span aria-hidden="true">›</span>
       <span>${escapeHtml(displayName)}</span>
     </nav>
-    <h1>${escapeHtml(h1)}</h1>
-    <p class="intro">${escapeHtml(intro)}</p>
-    <div class="cta-row">
-      <a class="btn btn-primary" href="${escapeHtml(filterCtaHref)}" rel="nofollow">${escapeHtml(filterCtaLabel)}</a>
-      <a class="btn" href="${escapeHtml(timelineCtaHref)}" rel="nofollow" aria-label="${escapeHtml(timelineAria)}">${escapeHtml(timelineLabel)}</a>
-      <a class="btn" href="${escapeHtml(calendarCtaHref)}" rel="nofollow" aria-label="${escapeHtml(calendarAria)}">${escapeHtml(calendarLabel)}</a>
-      <a class="btn" href="${escapeHtml(mapCtaHref)}" rel="nofollow" aria-label="${escapeHtml(mapAria)}">${escapeHtml(mapLabel)}</a>
-    </div>
+    <section class="landing-hero">
+      <div class="hero-eyebrow">${heroIconSvg}<span>${escapeHtml(heroEyebrowLabel)}</span></div>
+      <h1>${escapeHtml(h1)}</h1>
+      <p class="intro">${escapeHtml(intro)}</p>
+${heroStatsHtml}      <div class="cta-row">
+        <a class="btn btn-primary" href="${escapeHtml(filterCtaHref)}" rel="nofollow">${escapeHtml(filterCtaLabel)}</a>
+        <a class="btn" href="${escapeHtml(timelineCtaHref)}" rel="nofollow" aria-label="${escapeHtml(timelineAria)}">${escapeHtml(timelineLabel)}</a>
+        <a class="btn" href="${escapeHtml(calendarCtaHref)}" rel="nofollow" aria-label="${escapeHtml(calendarAria)}">${escapeHtml(calendarLabel)}</a>
+        <a class="btn" href="${escapeHtml(mapCtaHref)}" rel="nofollow" aria-label="${escapeHtml(mapAria)}">${escapeHtml(mapLabel)}</a>
+      </div>
+    </section>
     <section class="event-list">
 ${eventsHtml}
     </section>

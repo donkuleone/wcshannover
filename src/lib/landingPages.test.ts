@@ -133,10 +133,15 @@ describe('static city & WSDC country landing pages (Split-Indexing)', () => {
     expect(hhHtml).toContain(
       '<meta name="description" content="6 aktuelle West Coast Swing (WCS) Events in Hamburg – Partys, Kurse, Workshops und Festivals kompakt mit Terminen und Direktlinks." />',
     );
-    expect(hhHtml).toContain('href="/events/?cats=all&amp;reg=all&amp;pro=de&amp;wsdc=all&amp;city=hamburg" rel="nofollow"');
-    expect(hhHtml).toContain('href="/planer/?cats=all&amp;reg=all&amp;pro=de&amp;wsdc=all&amp;city=hamburg" rel="nofollow"');
-    expect(hhHtml).toContain('href="/kalender/?cats=all&amp;reg=all&amp;pro=de&amp;wsdc=all&amp;city=hamburg" rel="nofollow"');
-    expect(hhHtml).toContain('href="/karte/?cats=all&amp;reg=all&amp;pro=de&amp;wsdc=all&amp;city=hamburg" rel="nofollow"');
+    expect(hhHtml).toContain('href="/events/?cats=all&amp;reg=all&amp;pro=all&amp;wsdc=all&amp;city=hamburg" rel="nofollow"');
+    expect(hhHtml).toContain('href="/planer/?cats=all&amp;reg=all&amp;pro=all&amp;wsdc=all&amp;city=hamburg" rel="nofollow"');
+    expect(hhHtml).toContain('href="/kalender/?cats=all&amp;reg=all&amp;pro=all&amp;wsdc=all&amp;city=hamburg" rel="nofollow"');
+    expect(hhHtml).toContain('href="/karte/?cats=all&amp;reg=all&amp;pro=all&amp;wsdc=all&amp;city=hamburg" rel="nofollow"');
+    expect(hhHtml).toContain('<section class="landing-hero">');
+    expect(hhHtml).toContain('<div class="hero-eyebrow"><svg');
+    expect(hhHtml).toContain('6 Events');
+    expect(hhHtml).toContain('.wrap { width: 100%; max-width: 1024px; margin: 0 auto; padding-left: 1rem; padding-right: 1rem; }');
+    expect(hhHtml).toContain('main { flex: 1; padding-top: 1.5rem; padding-bottom: 3rem; }');
 
     const hhHtmlEn = renderLandingPageHtml(hhPage, 'en', HANNOVER_BRAND_CONFIG, [hhPage]);
     expect(hhHtmlEn).toContain(
@@ -202,17 +207,19 @@ describe('static city & WSDC country landing pages (Split-Indexing)', () => {
     expect(krkHtml).toContain('hreflang="pl" href="https://sugarpush.dance/pl/events/krakow/"');
     expect(krkHtml).toContain('hreflang="x-default" href="https://sugarpush.dance/events/krakow/"');
     expect(krkHtml).toContain('<span class="badge" style="background:#0ea5e9">Kurs</span>');
-    expect(krkHtml).toContain('href="/pl/wydarzenia/?cats=all&amp;reg=all&amp;pro=de&amp;wsdc=all&amp;city=krakow"');
+    expect(krkHtml).toContain('href="/pl/wydarzenia/?cats=all&amp;reg=all&amp;pro=all&amp;wsdc=all&amp;city=krakow"');
 
     const nanHtml = renderLandingPageHtml(nan, 'fr', SUGARPUSH_BRAND_CONFIG, cities, ['de', 'en', 'fr']);
     expect(nanHtml).toContain('<html lang="fr" data-brand="sugarpush">');
     expect(nanHtml).toContain('hreflang="fr" href="https://sugarpush.dance/fr/events/nantes/"');
     expect(nanHtml).toContain('Soirée / Social');
-    expect(nanHtml).toContain('href="/fr/evenements/?cats=all&amp;reg=all&amp;pro=de&amp;wsdc=all&amp;city=nantes"');
+    expect(nanHtml).toContain('href="/fr/evenements/?cats=all&amp;reg=all&amp;pro=all&amp;wsdc=all&amp;city=nantes"');
 
     const plHtml = renderLandingPageHtml(plCountry, 'pl', SUGARPUSH_BRAND_CONFIG, countries, ['de', 'en', 'fr', 'pl']);
     expect(plHtml).toContain('hreflang="fr" href="https://sugarpush.dance/fr/wsdc/pologne/"');
     expect(plHtml).toContain('hreflang="pl" href="https://sugarpush.dance/pl/wsdc/polska/"');
     expect(plHtml).toContain('Wydarzenia WSDC – Polska');
+    expect(plHtml).toContain('<section class="landing-hero">');
+    expect(plHtml).toContain('<div class="hero-eyebrow"><svg');
   });
 });

@@ -689,36 +689,8 @@ export function PlannerFilterBar({
           </div>
         )}
 
-        {/* Durchsuchbare Veranstalter-Combobox */}
-        <div class={showCountryFilter ? 'lg:col-span-3' : 'lg:col-span-5'}>
-          <label for="planner-club-filter" class="sr-only">
-            {t('filter.clubLabel', locale)}
-          </label>
-          <SearchableCityCombobox
-            id="planner-club-filter"
-            ariaLabel={t('filter.clubLabel', locale)}
-            value={state.club}
-            options={clubComboboxOptions}
-            allOption={{
-              key: 'all',
-              label: `${t('filter.allClubs', locale)}${!loading ? ` (${clubOptions.length})` : ''}`,
-            }}
-            searchPlaceholder={locale === 'en' ? 'Search organizer...' : 'Veranstalter suchen...'}
-            emptyText={
-              locale === 'en'
-                ? 'No matching organizer found.'
-                : 'Kein passender Veranstalter gefunden.'
-            }
-            fullWidth
-            onChange={(val) => {
-              onUpdateState({ club: val });
-              trackUmamiEvent('Planer: Veranstalter', { anbieter: val });
-            }}
-          />
-        </div>
-
-        {/* Suche + Reset */}
-        <div class={showCountryFilter ? 'lg:col-span-6 flex items-center gap-2' : 'lg:col-span-7 flex items-center gap-2'}>
+        {/* Freitextsuche (häufiger genutzt als Veranstalter-Dropdown) */}
+        <div class={showCountryFilter ? 'lg:col-span-6' : 'lg:col-span-7'}>
           <label for="planner-search-input" class="sr-only">
             {t('filter.searchPlaceholder', locale)}
           </label>
@@ -745,6 +717,36 @@ export function PlannerFilterBar({
             }}
             class="w-full min-w-0 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 px-3 py-2 text-xs text-wcsNavy-900 dark:text-slate-100 placeholder:text-wcsNavy-500 dark:placeholder:text-slate-400 focus:outline-none focus:border-wcsPink-500"
           />
+        </div>
+
+        {/* Durchsuchbare Veranstalter-Combobox + Reset */}
+        <div class={showCountryFilter ? 'lg:col-span-3 flex items-center gap-2' : 'lg:col-span-5 flex items-center gap-2'}>
+          <div class="flex-1 min-w-0">
+            <label for="planner-club-filter" class="sr-only">
+              {t('filter.clubLabel', locale)}
+            </label>
+            <SearchableCityCombobox
+              id="planner-club-filter"
+              ariaLabel={t('filter.clubLabel', locale)}
+              value={state.club}
+              options={clubComboboxOptions}
+              allOption={{
+                key: 'all',
+                label: `${t('filter.allClubs', locale)}${!loading ? ` (${clubOptions.length})` : ''}`,
+              }}
+              searchPlaceholder={locale === 'en' ? 'Search organizer...' : 'Veranstalter suchen...'}
+              emptyText={
+                locale === 'en'
+                  ? 'No matching organizer found.'
+                  : 'Kein passender Veranstalter gefunden.'
+              }
+              fullWidth
+              onChange={(val) => {
+                onUpdateState({ club: val });
+                trackUmamiEvent('Planer: Veranstalter', { anbieter: val });
+              }}
+            />
+          </div>
           {hasActiveDeviation && (
             <button
               type="button"

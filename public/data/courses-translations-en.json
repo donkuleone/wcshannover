@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-27T06:25:08.055Z",
-  "count": 214,
+  "generatedAt": "2026-12-27T06:27:12.123Z",
+  "count": 216,
   "translations": {
     "de-kurs-aachen-tanzforum-anfaenger-jan27": {
       "beschreibung": "Seven-week beginner course at Tanzforum Aachen led by Johannes. Teaches the 5 fundamental WCS basics, leading, sense of rhythm, and relaxed social dancing to modern pop and R&B music. No prior experience needed, partner rotation in class. Public transit: Bus lines 1, 11, 21 to stop Liebigstraße or Talbot.",
@@ -430,6 +430,14 @@
     "de-kurs-regensburg-danceimperial-l3": {
       "beschreibung": "Highest ongoing West Coast Swing Dance Club (Level 3) at DANCEIMPERIAL Regensburg (Mon 20:40, Sun 15:30). Focuses in depth on communication, musicality, creativity, and more challenging combinations. Taster class (€15) possible at any time.",
       "preis": "from €14.90 / week (taster class €15)"
+    },
+    "de-kurs-rostock-hochschulsport-anfaenger": {
+      "beschreibung": "Weekly West Coast Swing beginner course at the University of Rostock's university sports program (Hochschulsport), open to students, staff, and external participants (course no. 2601701). Taught by Jannik Heitmann and Amy Hillemacher, covering basics, patterns, connection, and musicality to pop, R&B, funk, and blues, with direct practice in social dancing – no prior experience or partner required.",
+      "preis": "65 € students/staff · 100 € external"
+    },
+    "de-kurs-rostock-hochschulsport-fortgeschrittene": {
+      "beschreibung": "Weekly West Coast Swing intermediate course at the University of Rostock's university sports program (Hochschulsport), open to students, staff, and external participants (course no. 2601702). With Jannik Heitmann and Amy Hillemacher, deepening patterns, connection, improvisation, and musicality at Fitnessfloor am Waldessaum, alternating directly between instruction and social dancing.",
+      "preis": "65 € students · 75 € staff · 100 € external"
     },
     "de-kurs-stuttgart-tanzloft-fund-di": {
       "beschreibung": "Progressive FUNDAMENTALS program (4 topic blocks of 1 month each) at Tanzloft Stuttgart for dancers beyond the START level. The course expands on the basics with new patterns, variations, body mechanics, and technique. Joining is possible at the start of each monthly block; regular partner rotation, no fixed partner required.",

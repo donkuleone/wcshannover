@@ -610,7 +610,7 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
     }
 
     // 6. Non-Hannover (Kraków) EN fallback event page: related cards must stay local, no ~ km, no //about/
-    const enEventsDir = path.join(distDir2, 'events');
+    const enEventsDir = path.resolve(process.cwd(), 'dist-sugarpush', 'events');
     const krakowPartySlug = fs
       .readdirSync(enEventsDir, { withFileTypes: true })
       .find((d) => d.isDirectory() && d.name.includes('krakow') && d.name.includes('swing-sparkle'))

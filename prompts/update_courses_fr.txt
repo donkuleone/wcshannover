@@ -11,9 +11,11 @@ Berechne zu Beginn `isoWeek % 3` (z. B. via `date +%V`):
 *(Bei einem expliziten Initial-Seed darf ein Cluster gezielt übersteuert werden.)*
 
 ## Abgrenzung (wichtig!)
-* **Nur reguläre Kurse (`kategorie = kurs`) im französischsprachigen Raum** (`country_code = "FR"`, sowie Romandie in `CH` und Wallonie/Brüssel in `BE` — **keine** Kurse in der Deutschschweiz oder in Flandern!).
-* Keine Partys/Socials oder WSDC-/Pro-Festivals anlegen – dafür gibt es `prompts/update_socials_eu_west_fr_be.txt`, `prompts/update_socials_at_ch.txt` und `prompts/update_wsdc_pro.txt`.
-* **Sprachregel (`v5.0.0`, verbindlich):** Neue französischsprachige Kurse werden **ausschließlich** in **Französisch (`source_lang = "fr"`) + Englisch** abgebildet (`scripts/translate-d1.mjs --lang en` übersetzt automatisch `fr → en`). **Keine** Übersetzung ins Deutsche (`de`)!
+* **Nur reguläre Kurse (`kategorie = kurs`) im französischsprachigen Raum** (`country_code = "FR"`, sowie Romandie in `CH` und Wallonie/Brüssel in `BE` — **keine** Kurse in der Deutschschweiz oder in Flandern!) — plus **erwünschter Beifang** auf denselben live geprüften Schul-/Hubseiten:
+  1. Substanzielle offene **Non-Pro-Workshops** (`kategorie = "workshop"`, `wsdc = false`, `pro = false`, `source_lang = "fr"`, ID `<land>-workshop-<stadt>-<kurzname>-<jjjjmmtt>`, ab ca. **≥ 2–3 h**: *stage*, Tages-/Themen-Workshop, Bootcamp, Crashkurs, *Beginners Day*, Community-Weekender).
+  2. Einmalige **Teaser-/Schnupperveranstaltungen** (`kategorie = "sonstiges"`, `wsdc = false`, `pro = false`, `source_lang = "fr"`, ID `<land>-sonstiges-<stadt>-<kurzname>-<jjjjmmtt>`, z. B. *Portes ouvertes*, *Open House*, *Tag der offenen Tür*, Eröffnungs- oder Schnupperabend / *initiation*).
+* Keine regulären Partys/Socials oder WSDC-/Pro-Festivals anlegen – dafür gibt es `prompts/update_socials_eu_west_fr_be.txt`, `prompts/update_socials_at_ch.txt` und `prompts/update_wsdc_pro.txt`.
+* **Sprachregel (`v5.0.0`, verbindlich):** Alle neuen französischsprachigen Kurse **und** Beifang-Einträge (`workshop`, `sonstiges`) werden **ausschließlich** in **Französisch (`source_lang = "fr"`) + Englisch** abgebildet (`scripts/translate-d1.mjs --lang en` übersetzt automatisch `fr → en`). **Keine** Übersetzung ins Deutsche (`de`)!
 
 ## Aufgaben pro Lauf (Sweet Spot: Qualität & Token-Sparsamkeit)
 1. **Neue & bestehende Kurs-Anbieter prüfen (Deckel: max. ~15–20 Anbieter-URLs / bis zu ~25 Änderungen pro Lauf):**

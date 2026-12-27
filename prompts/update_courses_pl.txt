@@ -10,9 +10,11 @@ Berechne zu Beginn `isoWeek % 2` (z. B. via `date +%V`):
 *(Bei einem expliziten Initial-Seed darf ein Cluster gezielt übersteuert oder beide nacheinander abgearbeitet werden.)*
 
 ## Abgrenzung (wichtig!)
-* **Nur reguläre Kurse (`kategorie = kurs`) in Polen (`country_code = "PL"`).**
-* Keine Partys/Socials oder WSDC-/Pro-Festivals anlegen – dafür gibt es `prompts/update_socials_eu_ost.txt` und `prompts/update_wsdc_pro.txt`.
-* **Sprachregel (`v5.0.0`, verbindlich):** Neue polnische Kurse werden **ausschließlich** in **Polnisch (`source_lang = "pl"`) + Englisch** abgebildet (`scripts/translate-d1.mjs --lang en` übersetzt automatisch `pl → en`). **Keine** Übersetzung ins Deutsche (`de`)!
+* **Nur reguläre Kurse (`kategorie = kurs`) in Polen (`country_code = "PL"`)** — plus **erwünschter Beifang** auf denselben live geprüften Schul-/Hubseiten:
+  1. Substanzielle offene **Non-Pro-Workshops** (`kategorie = "workshop"`, `wsdc = false`, `pro = false`, `source_lang = "pl"`, ID `pl-workshop-<stadt>-<kurzname>-<jjjjmmtt>`, ab ca. **≥ 2–3 h**: Tages-/Themen-Workshop, Bootcamp, Crashkurs, *Beginners Day*, Community-Weekender).
+  2. Einmalige **Teaser-/Schnupperveranstaltungen** (`kategorie = "sonstiges"`, `wsdc = false`, `pro = false`, `source_lang = "pl"`, ID `pl-sonstiges-<stadt>-<kurzname>-<jjjjmmtt>`, z. B. *Dni otwarte*, *Open House*, *Tag der offenen Tür*, Eröffnungs- oder Schnupperabend).
+* Keine regulären Partys/Socials oder WSDC-/Pro-Festivals anlegen – dafür gibt es `prompts/update_socials_eu_ost.txt` und `prompts/update_wsdc_pro.txt`.
+* **Sprachregel (`v5.0.0`, verbindlich):** Alle neuen polnischen Kurse **und** Beifang-Einträge (`workshop`, `sonstiges`) werden **ausschließlich** in **Polnisch (`source_lang = "pl"`) + Englisch** abgebildet (`scripts/translate-d1.mjs --lang en` übersetzt automatisch `pl → en`). **Keine** Übersetzung ins Deutsche (`de`)!
 
 ## Aufgaben pro Lauf (Sweet Spot: Qualität & Token-Sparsamkeit)
 1. **Neue & bestehende Kurs-Anbieter prüfen (Deckel: max. ~15–20 Anbieter-URLs / bis zu ~25 Änderungen pro Lauf):**

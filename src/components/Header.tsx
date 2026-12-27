@@ -95,6 +95,29 @@ export function Header({
   const currentHash = typeof window !== 'undefined' ? window.location.hash : '';
   const deHref = getAlternateLocalePath(currentPath, 'de', currentSearch, currentHash);
   const enHref = getAlternateLocalePath(currentPath, 'en', currentSearch, currentHash);
+  const resolvePublicLocaleHref = (target: 'de' | 'en' | 'fr' | 'pl'): string => {
+    if (typeof document !== 'undefined' && /^(?:\/(de|fr|pl))?\/events\/([^/]+)\/$/.test(currentPath)) {
+      const altNodes = document.querySelectorAll('head link[rel="alternate"][hreflang]');
+      if (altNodes.length > 0) {
+        const byLang = new Map<string, string>();
+        altNodes.forEach((node) => {
+          const lang = node.getAttribute('hreflang');
+          const href = node.getAttribute('href');
+          if (lang && href && lang !== 'x-default') byLang.set(lang, href);
+        });
+        const match = byLang.get(target) || byLang.get('en');
+        if (match) {
+          try {
+            const url = new URL(match, window.location.origin);
+            return `${url.pathname}${currentSearch}${currentHash}`;
+          } catch {
+            return `${match}${currentSearch}${currentHash}`;
+          }
+        }
+      }
+    }
+    return getAlternatePublicLocalePath(currentPath, target, currentSearch, currentHash);
+  };
 
   useEffect(() => {
     if (!plannerMenuOpen && !langMenuOpen) return;
@@ -388,12 +411,7 @@ export function Header({
                         </div>
                       );
                     }
-                    const targetHref = getAlternatePublicLocalePath(
-                      currentPath,
-                      code,
-                      currentSearch,
-                      currentHash,
-                    );
+                    const targetHref = resolvePublicLocaleHref(code);
                     const ariaLabel =
                       code === 'de'
                         ? t('nav.langSwitchToDe', locale)
@@ -609,7 +627,7 @@ export function Header({
                 <a
                   href={
                     useMultilangDropdown
-                      ? getAlternatePublicLocalePath(currentPath, 'en', currentSearch, currentHash)
+                      ? resolvePublicLocaleHref('en')
                       : enHref
                   }
                   hreflang="en"
@@ -633,7 +651,7 @@ export function Header({
                   return (
                     <a
                       key={code}
-                      href={getAlternatePublicLocalePath(currentPath, code, currentSearch, currentHash)}
+                      href={resolvePublicLocaleHref(code)}
                       hreflang={code}
                       aria-current={isActive ? 'true' : undefined}
                       onClick={() => {

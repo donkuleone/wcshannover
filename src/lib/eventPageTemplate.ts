@@ -1623,9 +1623,29 @@ export function renderStaticEventDetailHtml(
       <nav class="header-nav" aria-label="${L.mainNavAria}">${navHtml}</nav>
       <div class="header-actions">
         <div id="lang-switcher" class="lang-switcher" role="group" aria-label="${isEn ? 'Choose language' : 'Sprache wählen'}">${
-          isEn
-            ? `<a href="${escapeHtml(altDetailPath)}" class="lang-switch-link" hreflang="de" aria-label="Auf Deutsch wechseln">DE</a><span aria-current="true" class="lang-switcher-active">EN</span>`
-            : `<span aria-current="true" class="lang-switcher-active">DE</span><a href="${escapeHtml(altDetailPath)}" class="lang-switch-link" hreflang="en" aria-label="Switch to English">EN</a>`
+          ACTIVE_BRAND.id === 'sugarpush' && options.hreflangAlternates?.length
+            ? options.hreflangAlternates
+                .filter((a) => ['en', 'de', 'fr', 'pl'].includes(a.hreflang))
+                .map((a) => {
+                  const code = a.hreflang;
+                  const label = code.toUpperCase();
+                  if (code === locale) {
+                    return `<span aria-current="true" class="lang-switcher-active">${label}</span>`;
+                  }
+                  const aria =
+                    code === 'de'
+                      ? 'Auf Deutsch wechseln'
+                      : code === 'fr'
+                        ? 'Passer en français'
+                        : code === 'pl'
+                          ? 'Przełącz na polski'
+                          : 'Switch to English';
+                  return `<a href="${escapeHtml(a.href)}" class="lang-switch-link" hreflang="${code}" aria-label="${aria}">${label}</a>`;
+                })
+                .join('')
+            : isEn
+              ? `<a href="${escapeHtml(altDetailPath)}" class="lang-switch-link" hreflang="de" aria-label="Auf Deutsch wechseln">DE</a><span aria-current="true" class="lang-switcher-active">EN</span>`
+              : `<span aria-current="true" class="lang-switcher-active">DE</span><a href="${escapeHtml(altDetailPath)}" class="lang-switch-link" hreflang="en" aria-label="Switch to English">EN</a>`
         }</div>
         <button type="button" id="theme-toggle-btn" class="theme-btn" aria-label="${L.darkToggle}">
           <svg class="theme-icon-sun" data-theme-icon="sun" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
@@ -1780,6 +1800,25 @@ export function renderStaticEventDetailHtml(
       </div>
 
       <h1>${escapeHtml(ev.titel)}</h1>
+      ${
+        ACTIVE_BRAND.id === 'sugarpush' && options.hreflangAlternates?.length
+          ? (() => {
+              const langAlts = options.hreflangAlternates.filter((a) =>
+                ['en', 'de', 'fr', 'pl'].includes(a.hreflang),
+              );
+              if (langAlts.length === 0 || langAlts.length >= 4) return '';
+              const prefix = isEn ? 'Available in:' : 'Verfügbar in:';
+              const linksHtml = langAlts
+                .map((a) =>
+                  a.hreflang === locale
+                    ? `<strong>${a.hreflang.toUpperCase()}</strong>`
+                    : `<a href="${escapeHtml(a.href)}" hreflang="${a.hreflang}">${a.hreflang.toUpperCase()}</a>`,
+                )
+                .join(' · ');
+              return `<p class="desc-german-hint" data-event-langs-note="true">${prefix} ${linksHtml}</p>`;
+            })()
+          : ''
+      }
 
       ${(() => {
         const ctx = options.context;

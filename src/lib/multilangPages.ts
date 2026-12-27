@@ -202,6 +202,7 @@ function renderLangNav(
   currentLocale: ExtraSeoLocale,
   alternates: HreflangAlternate[],
   fallbackLinks: Record<'en' | 'de' | 'fr' | 'pl', string>,
+  onlyAvailable = false,
 ): string {
   const altByLang = new Map(alternates.map((a) => [a.hreflang, a.href]));
   const items: Array<{ code: 'en' | 'de' | 'fr' | 'pl'; label: string }> = [
@@ -211,6 +212,7 @@ function renderLangNav(
     { code: 'pl', label: 'PL' },
   ];
   return items
+    .filter(({ code }) => !onlyAvailable || code === currentLocale || altByLang.has(code))
     .map(({ code, label }) => {
       if (code === currentLocale) {
         return `<span aria-current="true" class="lang-switcher-active">${label}</span>`;
@@ -235,6 +237,7 @@ function renderShell(params: {
   jsonLd: string;
   bodyHtml: string;
   fallbackLangLinks: Record<'en' | 'de' | 'fr' | 'pl', string>;
+  onlyAvailableLangs?: boolean;
   brand: BrandConfig;
 }): string {
   const copy = getCoreCopy(params.locale);
@@ -415,7 +418,7 @@ function renderShell(params: {
       </a>
       <nav class="header-nav" aria-label="${escapeHtml(dict['nav.mainNavAria'])}">${navLinks}</nav>
       <div class="header-actions">
-        <div id="lang-switcher" class="lang-switcher" role="group" aria-label="${escapeHtml(copy.langMenuLabel)}">${renderLangNav(params.locale, params.alternates, params.fallbackLangLinks)}</div>
+        <div id="lang-switcher" class="lang-switcher" role="group" aria-label="${escapeHtml(copy.langMenuLabel)}">${renderLangNav(params.locale, params.alternates, params.fallbackLangLinks, params.onlyAvailableLangs)}</div>
         <button type="button" id="theme-toggle-btn" class="theme-btn" aria-label="${escapeHtml(darkToggleLabel)}">
           <svg class="theme-icon-sun" data-theme-icon="sun" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" />
@@ -624,12 +627,28 @@ export function renderExtraLocaleEventDetailHtml(params: {
   const canonicalUrl = `${baseOrigin}/${locale}/events/${slug}/`;
   const alternates = buildSugarPushEventAlternates(event, brand);
   const city = formatCityDisplayName(event.region, event.regionLabel);
-  const dateStr = formatEventDateDisplay(event, 'en');
+  const dateStr = formatEventDateDisplay(event, locale);
   const badge = event.wsdc
     ? 'WSDC'
     : event.pro
       ? 'Pro'
       : dict[`cat.${event.kategorie}`] || event.kategorie;
+
+  const altLangLinks = alternates
+    .filter((a) => ['en', 'de', 'fr', 'pl'].includes(a.hreflang))
+    .map((a) => ({ code: a.hreflang as 'en' | 'de' | 'fr' | 'pl', href: a.href }));
+  const availableLangsNoteHtml =
+    altLangLinks.length > 0 && altLangLinks.length < 4
+      ? `<p class="ml-note" data-event-langs-note="true">${
+          locale === 'fr' ? 'Disponible en :' : 'Dostępne w:'
+        } ${altLangLinks
+          .map(({ code, href }) =>
+            code === locale
+              ? `<strong>${code.toUpperCase()}</strong>`
+              : `<a href="${escapeHtml(href)}">${code.toUpperCase()}</a>`,
+          )
+          .join(' · ')}</p>`
+      : '';
 
   const hasNativeDesc = Boolean(
     (localizedFields?.beschreibung || '').trim() ||
@@ -651,6 +670,7 @@ export function renderExtraLocaleEventDetailHtml(params: {
       <span class="ml-badge">${escapeHtml(badge)}</span>
       <h1 style="margin-top:10px">${escapeHtml(event.titel)}</h1>
       <p><strong>${escapeHtml([dateStr, city, event.ort].filter(Boolean).join(' · '))}</strong></p>
+      ${availableLangsNoteHtml}
       ${
         !hasNativeDesc && descriptionText
           ? `<div class="ml-note"><span class="ml-badge">${copy.fallbackDescBadge}</span> ${escapeHtml(copy.fallbackDescNote)}</div>`
@@ -690,11 +710,12 @@ export function renderExtraLocaleEventDetailHtml(params: {
     jsonLd,
     bodyHtml,
     brand,
+    onlyAvailableLangs: true,
     fallbackLangLinks: {
       en: `/events/${slug}/`,
-      de: `/de/events/`,
-      fr: SUGARPUSH_MULTILANG_ROUTE_SLUGS.events!.fr,
-      pl: SUGARPUSH_MULTILANG_ROUTE_SLUGS.events!.pl,
+      de: `/events/${slug}/`,
+      fr: `/events/${slug}/`,
+      pl: `/events/${slug}/`,
     },
   });
 }

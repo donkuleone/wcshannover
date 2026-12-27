@@ -601,7 +601,7 @@ export function App() {
                   {
                     de: 'Veranstaltungen & Kurse',
                     en: 'Events, Socials & Classes',
-                    fr: 'Événements, Socials & Cours',
+                    fr: 'Événements, socials & cours',
                     pl: 'Wydarzenia, sociale i kursy',
                   },
                   locale,
@@ -635,7 +635,7 @@ export function App() {
                       {
                         de: 'Pro- & Trainer-Radar →',
                         en: 'Pro & Teacher Radar →',
-                        fr: 'Radar Pros & Enseignants →',
+                        fr: 'Radar Pros & Professeurs →',
                         pl: 'Radar Pro i instruktorów →',
                       },
                       locale,

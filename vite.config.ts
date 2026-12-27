@@ -1454,14 +1454,14 @@ function generateEventDetailPages(): Plugin {
                 ogImage: `${baseOrigin}/og/fr.png`,
               },
               pros: {
-                title: 'Pros & Enseignants WCS – Sugar Push',
+                title: 'Pros & Professeurs WCS – Sugar Push',
                 description:
-                  'Workshops Pro, intensives et profils des professeurs invités West Coast Swing en Europe.',
+                  'Stages Pro, intensives et profils des professeurs invités West Coast Swing en Europe.',
                 ogLocale: 'fr_FR',
                 ogImage: `${baseOrigin}/og/fr.png`,
               },
               bpm: {
-                title: 'BPM Counter WCS – Sugar Push',
+                title: 'Compteur BPM WCS – Sugar Push',
                 description:
                   'Compteur BPM Tap Tempo et repères musicaux pour le West Coast Swing.',
                 ogLocale: 'fr_FR',

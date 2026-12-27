@@ -655,6 +655,7 @@ function applyBrandHtmlTransform(): Plugin {
         { deOld: '/kalender/', enOld: '/en/calendar/', deNew: '/de/kalender/', enNew: '/calendar/' },
         { deOld: '/karte/', enOld: '/en/map/', deNew: '/de/karte/', enNew: '/map/' },
         { deOld: '/wsdc/', enOld: '/en/wsdc/', deNew: '/de/wsdc/', enNew: '/wsdc/' },
+        { deOld: '/world-map/', enOld: '/en/world-map/', deNew: '/de/weltkarte/', enNew: '/world-map/' },
         { deOld: '/pros/', enOld: '/en/pros/', deNew: '/de/pros/', enNew: '/pros/' },
         { deOld: '/bpm/', enOld: '/en/bpm/', deNew: '/de/bpm/', enNew: '/bpm/' },
         { deOld: '/melden/', enOld: '/en/submit/', deNew: '/de/melden/', enNew: '/submit/' },
@@ -714,6 +715,47 @@ function applyBrandHtmlTransform(): Plugin {
             new RegExp(`<meta property="og:url" content="${oldCanonical.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`, 'g'),
             `<meta property="og:url" content="${targetCanonical}"`,
           );
+      }
+
+      // Reziproke FR/PL-hreflang-Tags auf den 9 Sugar-Push-Kernseiten (EN & DE) ergänzen
+      const coreRouteByFile: Array<{ file: string; key: keyof typeof SUGARPUSH_MULTILANG_ROUTE_SLUGS }> = [
+        { file: path.resolve(process.cwd(), 'index.html'), key: 'home' },
+        { file: path.resolve(process.cwd(), 'en/index.html'), key: 'home' },
+        { file: path.resolve(process.cwd(), 'planer/index.html'), key: 'planer' },
+        { file: path.resolve(process.cwd(), 'en/planner/index.html'), key: 'planer' },
+        { file: path.resolve(process.cwd(), 'events/index.html'), key: 'events' },
+        { file: path.resolve(process.cwd(), 'en/events/index.html'), key: 'events' },
+        { file: path.resolve(process.cwd(), 'kalender/index.html'), key: 'kalender' },
+        { file: path.resolve(process.cwd(), 'en/calendar/index.html'), key: 'kalender' },
+        { file: path.resolve(process.cwd(), 'karte/index.html'), key: 'karte' },
+        { file: path.resolve(process.cwd(), 'en/map/index.html'), key: 'karte' },
+        { file: path.resolve(process.cwd(), 'wsdc/index.html'), key: 'wsdc' },
+        { file: path.resolve(process.cwd(), 'en/wsdc/index.html'), key: 'wsdc' },
+        { file: path.resolve(process.cwd(), 'world-map/index.html'), key: 'worldMap' },
+        { file: path.resolve(process.cwd(), 'en/world-map/index.html'), key: 'worldMap' },
+        { file: path.resolve(process.cwd(), 'pros/index.html'), key: 'pros' },
+        { file: path.resolve(process.cwd(), 'en/pros/index.html'), key: 'pros' },
+        { file: path.resolve(process.cwd(), 'bpm/index.html'), key: 'bpm' },
+        { file: path.resolve(process.cwd(), 'en/bpm/index.html'), key: 'bpm' },
+      ];
+      const matchedCore = coreRouteByFile.find((entry) => entry.file === resolvedFile);
+      if (matchedCore) {
+        const extraSlugs = SUGARPUSH_MULTILANG_ROUTE_SLUGS[matchedCore.key];
+        if (extraSlugs) {
+          const extraLinks: string[] = [];
+          if (extraSlugs.fr && !/hreflang="fr"/i.test(next)) {
+            extraLinks.push(`    <link rel="alternate" hreflang="fr" href="https://sugarpush.dance${extraSlugs.fr}" />`);
+          }
+          if (extraSlugs.pl && !/hreflang="pl"/i.test(next)) {
+            extraLinks.push(`    <link rel="alternate" hreflang="pl" href="https://sugarpush.dance${extraSlugs.pl}" />`);
+          }
+          if (extraLinks.length > 0) {
+            next = next.replace(
+              /(<link\s+rel="alternate"\s+hreflang="x-default"\s+href="[^"]*"\s*\/?>)/i,
+              `${extraLinks.join('\n')}\n    $1`,
+            );
+          }
+        }
       }
 
       if (!ACTIVE_BRAND.umamiWebsiteId) {
@@ -883,6 +925,16 @@ function applyBrandHtmlTransform(): Plugin {
         }
       }
 
+      if (!isEn) {
+        next = next
+          .replace(/<a href="\/">Zur Startseite<\/a>/g, '<a href="/de/">Zur Startseite</a>')
+          .replace(/<a href="\/events\/">/g, '<a href="/de/events/">')
+          .replace(/<a href="\/kalender\/">/g, '<a href="/de/kalender/">')
+          .replace(/<a href="\/karte\/">/g, '<a href="/de/karte/">')
+          .replace(/<a href="\/bpm\/">/g, '<a href="/de/bpm/">')
+          .replace(/<a href="\/wsdc\/">/g, '<a href="/de/wsdc/">');
+      }
+
       next = next.replace(/learn global\. share local\./g, getLocalizedClaim(isEn ? 'en' : 'de'));
       return next;
     },
@@ -1004,7 +1056,7 @@ function relocateSugarPushLocaleRoutes(outDir: string): void {
   }
 
   // Alte/doppelte Verzeichnisse aufräumen (events/ bleibt für events/index.html + events/<slug>/)
-  for (const obsoleteDir of ['en', 'planer', 'kalender', 'karte', 'netzwerk', 'network', path.join('de', 'netzwerk')]) {
+  for (const obsoleteDir of ['en', 'planer', 'kalender', 'karte', 'melden', 'netzwerk', 'network', path.join('de', 'netzwerk')]) {
     const p = path.join(outDir, obsoleteDir);
     if (fs.existsSync(p)) {
       fs.rmSync(p, { recursive: true, force: true });
@@ -1728,6 +1780,7 @@ function generateProProfilePages(): Plugin {
             /<link\s+rel="alternate"\s+hreflang="en"\s+href="[^"]*"\s*\/?>/i,
             `<link rel="alternate" hreflang="en" href="${enUrl}" />`,
           )
+          .replace(/\s*<link\s+rel="alternate"\s+hreflang="(?:fr|pl)"\s+href="[^"]*"\s*\/?>/gi, '')
           .replace(
             /<link\s+rel="alternate"\s+hreflang="x-default"\s+href="[^"]*"\s*\/?>/i,
             `<link rel="alternate" hreflang="x-default" href="${enUrl}" />`,

@@ -10,3 +10,8 @@
 # Stufe 0 (27.12.2026): Non-DACH local social /de/ pages with >=1 GSC impression redirect to EN
 /de/events/2026-12-27-chill-swing-buli-ferivel-budapest-1r44fy/ /events/2026-12-27-chill-swing-buli-ferivel-budapest-1r44fy/ 301
 /de/events/2027-03-20-enfield-westie-party-london-11ubln/ /events/2027-03-20-enfield-westie-party-london-11ubln/ 301
+
+# Legacy /melden/ URLs redirect permanently to /de/melden/ on sugarpush.dance
+/melden /de/melden/ 301
+/melden/ /de/melden/ 301
+/melden/* /de/melden/:splat 301

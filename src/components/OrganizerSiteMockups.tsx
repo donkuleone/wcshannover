@@ -12,7 +12,12 @@ import {
   type NudgeShow,
   type PreviewDataMode,
 } from '../lib/organizerEmbed.ts';
+import { pickPublic } from '../lib/i18n.ts';
 import type { SelectedEmbedEvent } from './EmbedBuilder';
+
+function resolveLang(isDe: boolean, embedLang?: EmbedLang): EmbedLang {
+  return embedLang ?? (isDe ? 'de' : 'en');
+}
 
 const MOCKUP_BASE_WIDTH = 920;
 
@@ -158,6 +163,7 @@ function MockupEmbedSection({
   selectedEvent?: SelectedEmbedEvent | null;
 }) {
   const isDark = theme === 'dark';
+  const lang = resolveLang(isDe, embedLang);
   const effectiveMode: PreviewDataMode = dataMode === 'live' && !selectedEvent ? 'sample' : dataMode;
   const interactive =
     format === 'link' ? Boolean(selectedEvent) : effectiveMode === 'live' && Boolean(selectedEvent);
@@ -173,13 +179,25 @@ function MockupEmbedSection({
       ? 'Deep-Link'
       : format === 'nudge'
         ? nudgeHidden
-          ? isDe
-            ? 'Nudge ausgeblendet'
-            : 'Nudge hidden'
+          ? pickPublic(
+              {
+                de: 'Nudge ausgeblendet',
+                en: 'Nudge hidden',
+                fr: 'Nudge masqué',
+                pl: 'Nudge ukryty',
+              },
+              lang,
+            )
           : 'Nudge'
-        : isDe
-          ? 'Live-Widget'
-          : 'Live widget';
+        : pickPublic(
+            {
+              de: 'Live-Widget',
+              en: 'Live widget',
+              fr: 'Widget en direct',
+              pl: 'Widget na żywo',
+            },
+            lang,
+          );
 
   const codeLabel =
     format === 'link'
@@ -190,25 +208,55 @@ function MockupEmbedSection({
 
   const hintLabel =
     format === 'link'
-      ? isDe
-        ? 'Gerendert aus echtem Link-Snippet'
-        : 'Rendered from live link snippet'
-      : isDe
-        ? 'Gerendert mit echtem board.js'
-        : 'Rendered with live board.js';
+      ? pickPublic(
+          {
+            de: 'Gerendert aus echtem Link-Snippet',
+            en: 'Rendered from live link snippet',
+            fr: 'Généré depuis le vrai snippet de lien',
+            pl: 'Wyrenderowane z prawdziwego linku',
+          },
+          lang,
+        )
+      : pickPublic(
+          {
+            de: 'Gerendert mit echtem board.js',
+            en: 'Rendered with live board.js',
+            fr: 'Généré avec le vrai board.js',
+            pl: 'Wyrenderowane z prawdziwym board.js',
+          },
+          lang,
+        );
 
   const frameTitle =
     format === 'link'
-      ? isDe
-        ? `Live-Link ${ex.name}`
-        : `Live link ${ex.name}`
+      ? pickPublic(
+          {
+            de: `Live-Link ${ex.name}`,
+            en: `Live link ${ex.name}`,
+            fr: `Lien en direct ${ex.name}`,
+            pl: `Link na żywo ${ex.name}`,
+          },
+          lang,
+        )
       : format === 'nudge'
-        ? isDe
-          ? `Live-Nudge ${ex.name}`
-          : `Live nudge ${ex.name}`
-        : isDe
-          ? `Live-Widget ${ex.name}`
-          : `Live widget ${ex.name}`;
+        ? pickPublic(
+            {
+              de: `Live-Nudge ${ex.name}`,
+              en: `Live nudge ${ex.name}`,
+              fr: `Nudge en direct ${ex.name}`,
+              pl: `Nudge na żywo ${ex.name}`,
+            },
+            lang,
+          )
+        : pickPublic(
+            {
+              de: `Live-Widget ${ex.name}`,
+              en: `Live widget ${ex.name}`,
+              fr: `Widget en direct ${ex.name}`,
+              pl: `Widget na żywo ${ex.name}`,
+            },
+            lang,
+          );
 
   const frameHeight = format === 'link' ? '32px' : format === 'nudge' ? '56px' : '490px';
   const frameDataAttr =
@@ -266,13 +314,25 @@ function MockupEmbedSection({
           }`}
         >
           <strong class={isDark ? 'text-slate-100' : 'text-slate-900'}>
-            {isDe
-              ? 'Auf eurer echten Website ist hier nichts zu sehen.'
-              : 'Nothing is shown here on your live website.'}
+            {pickPublic(
+              {
+                de: 'Auf eurer echten Website ist hier nichts zu sehen.',
+                en: 'Nothing is shown here on your live website.',
+                fr: 'Rien n’est affiché ici sur votre vrai site.',
+                pl: 'Na Twojej prawdziwej stronie nic tu nie widać.',
+              },
+              lang,
+            )}
           </strong>{' '}
-          {isDe
-            ? 'Erst sobald die Mindestanzahl (min) erreicht ist, blendet sich der Hinweis automatisch ein.'
-            : 'The hint appears automatically once the minimum count (min) is reached.'}
+          {pickPublic(
+            {
+              de: 'Erst sobald die Mindestanzahl (min) erreicht ist, blendet sich der Hinweis automatisch ein.',
+              en: 'The hint appears automatically once the minimum count (min) is reached.',
+              fr: 'L’indication s’affiche automatiquement dès que le nombre minimal (min) est atteint.',
+              pl: 'Wskazówka pojawi się automatycznie po osiągnięciu minimalnej liczby (min).',
+            },
+            lang,
+          )}
         </div>
       ) : (
         <iframe
@@ -298,17 +358,23 @@ function MockupFormatToggle({
   value,
   onChange,
   isDe,
+  embedLang,
   variant,
   dataAttr,
 }: {
   value: OrganizerMockupFormat;
   onChange: (format: OrganizerMockupFormat) => void;
   isDe: boolean;
+  embedLang?: EmbedLang;
   variant: 'dark' | 'light';
   dataAttr: Record<string, string>;
 }) {
+  const lang = resolveLang(isDe, embedLang);
   const options: Array<{ value: OrganizerMockupFormat; label: string }> = [
-    { value: 'board', label: isDe ? 'Liste' : 'List' },
+    {
+      value: 'board',
+      label: pickPublic({ de: 'Liste', en: 'List', fr: 'Liste', pl: 'Lista' }, lang),
+    },
     { value: 'nudge', label: 'Nudge' },
     { value: 'link', label: 'Link' },
   ];
@@ -317,7 +383,15 @@ function MockupFormatToggle({
   return (
     <div
       role="group"
-      aria-label={isDe ? 'Embed-Format wählen' : 'Choose embed format'}
+      aria-label={pickPublic(
+        {
+          de: 'Embed-Format wählen',
+          en: 'Choose embed format',
+          fr: 'Choisir le format d’intégration',
+          pl: 'Wybierz format osadzenia',
+        },
+        lang,
+      )}
       class={`inline-flex rounded-lg border overflow-hidden text-[11px] font-semibold shrink-0 ${
         isDark ? 'border-slate-700 bg-slate-950/60' : 'border-slate-300 bg-white'
       }`}
@@ -357,26 +431,46 @@ function MockupShowToggle({
   value,
   onChange,
   isDe,
+  embedLang,
   variant,
   dataAttr,
 }: {
   value: NudgeShow;
   onChange: (show: NudgeShow) => void;
   isDe: boolean;
+  embedLang?: EmbedLang;
   variant: 'dark' | 'light';
   dataAttr: Record<string, string>;
 }) {
+  const lang = resolveLang(isDe, embedLang);
   const options: Array<{ value: NudgeShow; label: string }> = [
-    { value: 'all', label: isDe ? 'Alle' : 'All' },
-    { value: 'tickets', label: 'Tickets' },
-    { value: 'partners', label: isDe ? 'Partner' : 'Partners' },
+    {
+      value: 'all',
+      label: pickPublic({ de: 'Alle', en: 'All', fr: 'Tous', pl: 'Wszystkie' }, lang),
+    },
+    {
+      value: 'tickets',
+      label: pickPublic({ de: 'Tickets', en: 'Tickets', fr: 'Billets', pl: 'Bilety' }, lang),
+    },
+    {
+      value: 'partners',
+      label: pickPublic({ de: 'Partner', en: 'Partners', fr: 'Partenaires', pl: 'Partnerzy' }, lang),
+    },
   ];
   const isDark = variant === 'dark';
 
   return (
     <div
       role="group"
-      aria-label={isDe ? 'Angezeigte Einträge wählen' : 'Choose displayed entries'}
+      aria-label={pickPublic(
+        {
+          de: 'Angezeigte Einträge wählen',
+          en: 'Choose displayed entries',
+          fr: 'Choisir les annonces affichées',
+          pl: 'Wybierz wyświetlane wpisy',
+        },
+        lang,
+      )}
       class={`inline-flex rounded-lg border overflow-hidden text-[11px] font-semibold shrink-0 ${
         isDark ? 'border-slate-700 bg-slate-950/60' : 'border-slate-300 bg-white'
       }`}
@@ -430,15 +524,25 @@ export function MidnightSwingMockup({
   dataMode?: PreviewDataMode;
   selectedEvent?: SelectedEmbedEvent | null;
 }) {
+  const lang = resolveLang(isDe, embedLang);
   const eventName = selectedEvent?.title || 'Midnight Swing';
   const monogram = (eventName.trim().charAt(0) || 'M').toUpperCase();
   const metaLine = selectedEvent
-    ? [isDe ? selectedEvent.dateLabel.de : selectedEvent.dateLabel.en, selectedEvent.place]
+    ? [
+        lang === 'de' ? selectedEvent.dateLabel.de : selectedEvent.dateLabel.en,
+        selectedEvent.place,
+      ]
         .filter(Boolean)
         .join(' · ')
-    : isDe
-      ? '16.–18. Okt. 2027 · Beispielstadt'
-      : 'Oct 16–18, 2027 · Example City';
+    : pickPublic(
+        {
+          de: '16.–18. Okt. 2027 · Beispielstadt',
+          en: 'Oct 16–18, 2027 · Example City',
+          fr: '16–18 oct. 2027 · Ville exemple',
+          pl: '16–18 paź. 2027 · Przykładowe miasto',
+        },
+        lang,
+      );
   return (
     <div class="w-full bg-[#090d14] text-slate-100 font-sans">
       {/* Top Navbar */}
@@ -452,16 +556,26 @@ export function MidnightSwingMockup({
           </span>
         </div>
         <nav class="flex items-center gap-6 text-xs text-slate-300">
-          <span>{isDe ? 'Programm' : 'Schedule'}</span>
+          <span>
+            {pickPublic(
+              { de: 'Programm', en: 'Schedule', fr: 'Programme', pl: 'Program' },
+              lang,
+            )}
+          </span>
           <span>Lineup</span>
           <span class="text-amber-300 font-semibold border-b border-amber-300 pb-0.5">
-            {isDe ? 'Tickets' : 'Tickets'}
+            {pickPublic({ de: 'Tickets', en: 'Tickets', fr: 'Billets', pl: 'Bilety' }, lang)}
           </span>
-          <span>{isDe ? 'Location' : 'Venue'}</span>
+          <span>
+            {pickPublic({ de: 'Location', en: 'Venue', fr: 'Lieu', pl: 'Miejsce' }, lang)}
+          </span>
           <span>FAQ</span>
         </nav>
         <span class="px-3.5 py-1.5 rounded-full bg-amber-400 text-slate-950 text-xs font-bold">
-          {isDe ? 'Anmelden' : 'Register'}
+          {pickPublic(
+            { de: 'Anmelden', en: 'Register', fr: 'S’inscrire', pl: 'Zapisy' },
+            lang,
+          )}
         </span>
       </header>
 
@@ -472,12 +586,26 @@ export function MidnightSwingMockup({
             {metaLine}
           </div>
           <h3 class="text-3xl font-light tracking-tight text-white">
-            {isDe ? 'Tickets & Warteliste' : 'Tickets & Waitlist'}
+            {pickPublic(
+              {
+                de: 'Tickets & Warteliste',
+                en: 'Tickets & Waitlist',
+                fr: 'Billets & liste d’attente',
+                pl: 'Bilety i lista rezerwowa',
+              },
+              lang,
+            )}
           </h3>
           <p class="text-sm text-slate-300 leading-relaxed">
-            {isDe
-              ? 'Alle offiziellen Pässe, Role-Balance und Umschreibungen laufen über unser Festival-Team. Für Wartelisten-Partner & faire Ticket-Weitergabe verlinken wir auf unsere kostenlose Community-Pinnwand.'
-              : 'All official passes, role balance, and name transfers are handled by our festival team. For waitlist partners and fair pass transfers, we link directly to our free community board.'}
+            {pickPublic(
+              {
+                de: 'Alle offiziellen Pässe, Role-Balance und Umschreibungen laufen über unser Festival-Team. Für Wartelisten-Partner & faire Ticket-Weitergabe verlinken wir auf unsere kostenlose Community-Pinnwand.',
+                en: 'All official passes, role balance, and name transfers are handled by our festival team. For waitlist partners and fair pass transfers, we link directly to our free community board.',
+                fr: 'Tous les pass officiels, l’équilibre des rôles et les transferts de nom sont gérés par notre équipe. Pour trouver un partenaire de liste d’attente ou revendre un pass équitablement, nous renvoyons vers notre tableau communautaire gratuit.',
+                pl: 'Wszystkie oficjalne passy, balans ról i zmiany nazwisk obsługuje nasz zespół festiwalowy. Do szukania partnera na listę rezerwową i uczciwej odsprzedaży passów linkujemy bezpośrednio do darmowej tablicy społeczności.',
+              },
+              lang,
+            )}
           </p>
         </div>
       </section>
@@ -486,10 +614,26 @@ export function MidnightSwingMockup({
       <section class="px-8 pt-8 pb-6 space-y-4">
         <div class="flex items-center justify-between">
           <h4 class="text-xs uppercase tracking-[0.16em] text-slate-400 font-semibold">
-            {isDe ? 'Verfügbare Pässe' : 'Available passes'}
+            {pickPublic(
+              {
+                de: 'Verfügbare Pässe',
+                en: 'Available passes',
+                fr: 'Pass disponibles',
+                pl: 'Dostępne passy',
+              },
+              lang,
+            )}
           </h4>
           <span class="text-xs text-slate-400">
-            {isDe ? 'Preise inkl. Abendpartys' : 'All prices include social parties'}
+            {pickPublic(
+              {
+                de: 'Preise inkl. Abendpartys',
+                en: 'All prices include social parties',
+                fr: 'Prix incluant toutes les soirées',
+                pl: 'Ceny obejmują imprezy wieczorne',
+              },
+              lang,
+            )}
           </span>
         </div>
         <div class="grid grid-cols-3 gap-4">
@@ -497,42 +641,74 @@ export function MidnightSwingMockup({
             <div class="flex items-center justify-between gap-2">
               <span class="text-sm font-semibold text-white">Full Pass</span>
               <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30 font-semibold">
-                {isDe ? 'Warteliste' : 'Waitlist'}
+                {pickPublic(
+                  {
+                    de: 'Warteliste',
+                    en: 'Waitlist',
+                    fr: 'Liste d’attente',
+                    pl: 'Lista rezerwowa',
+                  },
+                  lang,
+                )}
               </span>
             </div>
             <div class="text-2xl font-light text-white">150 €</div>
             <p class="text-[11px] text-slate-400 leading-snug">
-              {isDe
-                ? 'Alle Workshops Fr–So, 3 Partynächte & Competitions.'
-                : 'All workshops Fri–Sun, 3 social nights & competitions.'}
+              {pickPublic(
+                {
+                  de: 'Alle Workshops Fr–So, 3 Partynächte & Competitions.',
+                  en: 'All workshops Fri–Sun, 3 social nights & competitions.',
+                  fr: 'Tous les workshops ven–dim, 3 soirées & compétitions.',
+                  pl: 'Wszystkie warsztaty pt–nd, 3 noce imprez i konkursy.',
+                },
+                lang,
+              )}
             </p>
           </div>
           <div class="rounded-xl border border-slate-800 bg-[#0f1522] p-4 space-y-2">
             <div class="flex items-center justify-between gap-2">
               <span class="text-sm font-semibold text-white">Party Pass</span>
               <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 font-semibold">
-                {isDe ? 'Frei' : 'Available'}
+                {pickPublic(
+                  { de: 'Frei', en: 'Available', fr: 'Disponible', pl: 'Dostępny' },
+                  lang,
+                )}
               </span>
             </div>
             <div class="text-2xl font-light text-white">65 €</div>
             <p class="text-[11px] text-slate-400 leading-snug">
-              {isDe
-                ? 'Zugang zu allen Abend- & Late-Night-Socials.'
-                : 'Access to all evening & late-night social dancing.'}
+              {pickPublic(
+                {
+                  de: 'Zugang zu allen Abend- & Late-Night-Socials.',
+                  en: 'Access to all evening & late-night social dancing.',
+                  fr: 'Accès à toutes les soirées & late-night socials.',
+                  pl: 'Dostęp do wszystkich wieczornych i nocnych imprez.',
+                },
+                lang,
+              )}
             </p>
           </div>
           <div class="rounded-xl border border-slate-800 bg-[#0f1522] p-4 space-y-2">
             <div class="flex items-center justify-between gap-2">
               <span class="text-sm font-semibold text-white">Couple Pass</span>
               <span class="text-[10px] px-2 py-0.5 rounded-full bg-teal-500/15 text-teal-300 border border-teal-400/30 font-semibold">
-                {isDe ? 'Balanciert' : 'Balanced'}
+                {pickPublic(
+                  { de: 'Balanciert', en: 'Balanced', fr: 'Équilibré', pl: 'Zbalansowany' },
+                  lang,
+                )}
               </span>
             </div>
             <div class="text-2xl font-light text-white">290 €</div>
             <p class="text-[11px] text-slate-400 leading-snug">
-              {isDe
-                ? '1 Leader + 1 Follower zusammen direkt anmelden.'
-                : 'Register 1 Leader + 1 Follower together directly.'}
+              {pickPublic(
+                {
+                  de: '1 Leader + 1 Follower zusammen direkt anmelden.',
+                  en: 'Register 1 Leader + 1 Follower together directly.',
+                  fr: 'Inscrivez 1 Leader + 1 Follower ensemble directement.',
+                  pl: 'Zapisz 1 Leadera + 1 Followera razem od razu.',
+                },
+                lang,
+              )}
             </p>
           </div>
         </div>
@@ -556,33 +732,96 @@ export function MidnightSwingMockup({
       <section class="px-8 py-6 border-t border-slate-800/80 grid grid-cols-2 gap-6">
         <div class="space-y-1">
           <div class="text-xs font-semibold text-amber-200">
-            {isDe ? 'Wie funktioniert eine Ticket-Umschreibung?' : 'How do ticket transfers work?'}
+            {pickPublic(
+              {
+                de: 'Wie funktioniert eine Ticket-Umschreibung?',
+                en: 'How do ticket transfers work?',
+                fr: 'Comment fonctionne le transfert de billet ?',
+                pl: 'Jak działa przepisanie biletu?',
+              },
+              lang,
+            )}
           </div>
           <p class="text-[11px] text-slate-400 leading-relaxed">
-            {isDe
-              ? 'Einigt euch direkt über die Pinnwand und schickt uns anschließend beide Namen per E-Mail – die Umschreibung ist kostenlos bis 7 Tage vor Eventbeginn.'
-              : 'Coordinate via the board, then email us both names – name transfers are free up to 7 days before the event.'}
+            {pickPublic(
+              {
+                de: 'Einigt euch direkt über die Pinnwand und schickt uns anschließend beide Namen per E-Mail – die Umschreibung ist kostenlos bis 7 Tage vor Eventbeginn.',
+                en: 'Coordinate via the board, then email us both names – name transfers are free up to 7 days before the event.',
+                fr: 'Mettez-vous d’accord via le tableau, puis envoyez-nous les deux noms par e-mail – le transfert est gratuit jusqu’à 7 jours avant l’événement.',
+                pl: 'Dogadajcie się przez tablicę, a następnie wyślijcie nam oba nazwiska mailem – przepisanie jest bezpłatne do 7 dni przed wydarzeniem.',
+              },
+              lang,
+            )}
           </p>
         </div>
         <div class="space-y-1">
           <div class="text-xs font-semibold text-amber-200">
-            {isDe ? 'Storno & Role-Balance' : 'Cancellations & role balance'}
+            {pickPublic(
+              {
+                de: 'Storno & Role-Balance',
+                en: 'Cancellations & role balance',
+                fr: 'Annulation & équilibre des rôles',
+                pl: 'Anulowanie i balans ról',
+              },
+              lang,
+            )}
           </div>
           <p class="text-[11px] text-slate-400 leading-relaxed">
-            {isDe
-              ? 'Bei Ticket-Weitergabe muss die Rolle identisch bleiben (Leader → Leader, Follower → Follower), damit das Tanzverhältnis ausgeglichen bleibt.'
-              : 'Transferred passes must keep the same role (Leader → Leader, Follower → Follower) so the floor stays balanced.'}
+            {pickPublic(
+              {
+                de: 'Bei Ticket-Weitergabe muss die Rolle identisch bleiben (Leader → Leader, Follower → Follower), damit das Tanzverhältnis ausgeglichen bleibt.',
+                en: 'Transferred passes must keep the same role (Leader → Leader, Follower → Follower) so the floor stays balanced.',
+                fr: 'Le rôle doit rester identique lors d’un transfert (Leader → Leader, Follower → Follower) pour garder une piste équilibrée.',
+                pl: 'Przy przekazaniu biletu rola musi pozostać taka sama (Leader → Leader, Follower → Follower), aby zachować równowagę na parkiecie.',
+              },
+              lang,
+            )}
           </p>
         </div>
       </section>
 
       {/* Footer */}
       <footer class="px-8 py-5 bg-[#06090f] border-t border-slate-800/90 flex items-center justify-between text-[11px] text-slate-500">
-        <span>© 2027 Midnight Swing · Example City</span>
+        <span>
+          {pickPublic(
+            {
+              de: '© 2027 Midnight Swing · Beispielstadt',
+              en: '© 2027 Midnight Swing · Example City',
+              fr: '© 2027 Midnight Swing · Ville exemple',
+              pl: '© 2027 Midnight Swing · Przykładowe miasto',
+            },
+            lang,
+          )}
+        </span>
         <div class="flex items-center gap-5">
-          <span>{isDe ? 'Impressum' : 'Imprint'}</span>
-          <span>{isDe ? 'Datenschutz' : 'Privacy'}</span>
-          <span>{isDe ? 'Kontakt' : 'Contact'}</span>
+          <span>
+            {pickPublic(
+              {
+                de: 'Impressum',
+                en: 'Imprint',
+                fr: 'Mentions légales',
+                pl: 'Informacje prawne',
+              },
+              lang,
+            )}
+          </span>
+          <span>
+            {pickPublic(
+              {
+                de: 'Datenschutz',
+                en: 'Privacy',
+                fr: 'Confidentialité',
+                pl: 'Prywatność',
+              },
+              lang,
+            )}
+          </span>
+          <span>
+            {pickPublic(
+              { de: 'Kontakt', en: 'Contact', fr: 'Contact', pl: 'Kontakt' },
+              lang,
+            )}
+          </span>
         </div>
       </footer>
     </div>
@@ -607,23 +846,47 @@ export function RiverCityMockup({
   dataMode?: PreviewDataMode;
   selectedEvent?: SelectedEmbedEvent | null;
 }) {
+  const lang = resolveLang(isDe, embedLang);
   const eventName = selectedEvent?.title || 'River City WCS';
   const badgeText = selectedEvent
-    ? isDe
-      ? 'Beispiel-Layout'
-      : 'Example layout'
-    : 'Example Weekend';
+    ? pickPublic(
+        {
+          de: 'Beispiel-Layout',
+          en: 'Example layout',
+          fr: 'Mise en page exemple',
+          pl: 'Przykładowy układ',
+        },
+        lang,
+      )
+    : pickPublic(
+        {
+          de: 'Beispiel-Wochenende',
+          en: 'Example Weekend',
+          fr: 'Week-end exemple',
+          pl: 'Przykładowy weekend',
+        },
+        lang,
+      );
   const heroMeta = selectedEvent
     ? [
-        isDe ? 'Anmeldung' : 'Registration',
-        isDe ? selectedEvent.dateLabel.de : selectedEvent.dateLabel.en,
+        pickPublic(
+          { de: 'Anmeldung', en: 'Registration', fr: 'Inscription', pl: 'Rejestracja' },
+          lang,
+        ),
+        lang === 'de' ? selectedEvent.dateLabel.de : selectedEvent.dateLabel.en,
         selectedEvent.place,
       ]
         .filter(Boolean)
         .join(' · ')
-    : isDe
-      ? 'Anmeldung · 7.–9. Mai 2027'
-      : 'Registration · May 7–9, 2027';
+    : pickPublic(
+        {
+          de: 'Anmeldung · 7.–9. Mai 2027',
+          en: 'Registration · May 7–9, 2027',
+          fr: 'Inscription · 7–9 mai 2027',
+          pl: 'Rejestracja · 7–9 maja 2027',
+        },
+        lang,
+      );
   return (
     <div class="w-full bg-white text-slate-900 font-sans">
       {/* Top Navbar */}
@@ -637,12 +900,27 @@ export function RiverCityMockup({
           </span>
         </div>
         <nav class="flex items-center gap-6 text-xs font-medium text-white/95">
-          <span>Home</span>
-          <span>Workshops</span>
-          <span class="underline underline-offset-4 font-bold">
-            {isDe ? 'Anmeldung' : 'Registration'}
+          <span>
+            {pickPublic({ de: 'Home', en: 'Home', fr: 'Accueil', pl: 'Start' }, lang)}
           </span>
-          <span>{isDe ? 'Programm' : 'Schedule'}</span>
+          <span>
+            {pickPublic(
+              { de: 'Workshops', en: 'Workshops', fr: 'Workshops', pl: 'Warsztaty' },
+              lang,
+            )}
+          </span>
+          <span class="underline underline-offset-4 font-bold">
+            {pickPublic(
+              { de: 'Anmeldung', en: 'Registration', fr: 'Inscription', pl: 'Rejestracja' },
+              lang,
+            )}
+          </span>
+          <span>
+            {pickPublic(
+              { de: 'Programm', en: 'Schedule', fr: 'Programme', pl: 'Program' },
+              lang,
+            )}
+          </span>
           <span>Hotel</span>
         </nav>
       </header>
@@ -654,12 +932,26 @@ export function RiverCityMockup({
             {heroMeta}
           </div>
           <h3 class="text-3xl font-extrabold tracking-tight text-[#0a1a4e]">
-            {isDe ? 'Sichere dir deinen Wochenend-Pass' : 'Secure your weekend pass'}
+            {pickPublic(
+              {
+                de: 'Sichere dir deinen Wochenend-Pass',
+                en: 'Secure your weekend pass',
+                fr: 'Réservez votre pass week-end',
+                pl: 'Zarezerwuj swój weekendowy pass',
+              },
+              lang,
+            )}
           </h3>
           <p class="text-sm text-slate-600 leading-relaxed">
-            {isDe
-              ? 'Offizielle Anmeldung, Role-Balance und jede Ticket-Umschreibung laufen komplett über unser eigenes Formular. Darunter findet ihr unser eingebettetes Community-Board für Warteliste & Ticket-Weitergabe.'
-              : 'Official registration, role balance, and every name transfer stay completely in our own form. Below you’ll find our embedded community board for waitlist partners & fair pass transfers.'}
+            {pickPublic(
+              {
+                de: 'Offizielle Anmeldung, Role-Balance und jede Ticket-Umschreibung laufen komplett über unser eigenes Formular. Darunter findet ihr unser eingebettetes Community-Board für Warteliste & Ticket-Weitergabe.',
+                en: 'Official registration, role balance, and every name transfer stay completely in our own form. Below you’ll find our embedded community board for waitlist partners & fair pass transfers.',
+                fr: 'L’inscription officielle, l’équilibre des rôles et chaque transfert de nom restent entièrement dans notre formulaire. Ci-dessous se trouve notre tableau communautaire intégré pour la liste d’attente et la revente équitable.',
+                pl: 'Oficjalna rejestracja, balans ról i każda zmiana nazwiska pozostają w całości w naszym formularzu. Poniżej znajdziesz naszą osadzoną tablicę społeczności do szukania partnera i uczciwej odsprzedaży.',
+              },
+              lang,
+            )}
           </p>
         </div>
       </section>
@@ -668,40 +960,85 @@ export function RiverCityMockup({
       <section class="px-8 pt-7 pb-5 grid grid-cols-12 gap-6">
         <div class="col-span-8 space-y-2.5">
           <h4 class="text-sm font-bold text-[#0a1a4e]">
-            {isDe ? 'Aktueller Anmeldestatus' : 'Current registration status'}
+            {pickPublic(
+              {
+                de: 'Aktueller Anmeldestatus',
+                en: 'Current registration status',
+                fr: 'État actuel des inscriptions',
+                pl: 'Aktualny status rejestracji',
+              },
+              lang,
+            )}
           </h4>
           <div class="rounded-xl border border-slate-200 overflow-hidden text-xs">
             <div class="grid grid-cols-3 bg-slate-100 px-4 py-2 font-semibold text-slate-600">
-              <span>{isDe ? 'Pass / Rolle' : 'Pass / Role'}</span>
-              <span>{isDe ? 'Preis' : 'Price'}</span>
-              <span>Status</span>
+              <span>
+                {pickPublic(
+                  { de: 'Pass / Rolle', en: 'Pass / Role', fr: 'Pass / Rôle', pl: 'Pass / Rola' },
+                  lang,
+                )}
+              </span>
+              <span>
+                {pickPublic({ de: 'Preis', en: 'Price', fr: 'Prix', pl: 'Cena' }, lang)}
+              </span>
+              <span>
+                {pickPublic({ de: 'Status', en: 'Status', fr: 'Statut', pl: 'Status' }, lang)}
+              </span>
             </div>
             <div class="grid grid-cols-3 px-4 py-2 border-t border-slate-200 items-center">
               <span class="font-medium">Full Pass · Leader</span>
               <span>125 €</span>
-              <span class="text-emerald-700 font-semibold">{isDe ? 'Offen' : 'Open'}</span>
+              <span class="text-emerald-700 font-semibold">
+                {pickPublic({ de: 'Offen', en: 'Open', fr: 'Ouvert', pl: 'Otwarte' }, lang)}
+              </span>
             </div>
             <div class="grid grid-cols-3 px-4 py-2 border-t border-slate-200 items-center bg-amber-50/50">
               <span class="font-medium">Full Pass · Follower</span>
               <span>125 €</span>
-              <span class="text-amber-700 font-semibold">{isDe ? 'Warteliste' : 'Waitlist'}</span>
+              <span class="text-amber-700 font-semibold">
+                {pickPublic(
+                  {
+                    de: 'Warteliste',
+                    en: 'Waitlist',
+                    fr: 'Liste d’attente',
+                    pl: 'Lista rezerwowa',
+                  },
+                  lang,
+                )}
+              </span>
             </div>
             <div class="grid grid-cols-3 px-4 py-2 border-t border-slate-200 items-center">
               <span class="font-medium">Couple Pass (1+1)</span>
               <span>240 €</span>
-              <span class="text-emerald-700 font-semibold">{isDe ? 'Offen' : 'Open'}</span>
+              <span class="text-emerald-700 font-semibold">
+                {pickPublic({ de: 'Offen', en: 'Open', fr: 'Ouvert', pl: 'Otwarte' }, lang)}
+              </span>
             </div>
           </div>
         </div>
 
         <div class="col-span-4 rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2 text-xs self-end">
           <div class="font-bold text-[#0a1a4e]">
-            {isDe ? 'Location & Hotel' : 'Venue & hotel'}
+            {pickPublic(
+              {
+                de: 'Location & Hotel',
+                en: 'Venue & hotel',
+                fr: 'Lieu & hôtel',
+                pl: 'Miejsce i hotel',
+              },
+              lang,
+            )}
           </div>
           <p class="text-slate-600 leading-relaxed">
-            {isDe
-              ? 'River Hall · Example Street 12 · Parken kostenlos vor dem Haus. Abrufkontingent bis 15. April.'
-              : 'River Hall · Example Street 12 · Free parking on site. Hotel block available until April 15.'}
+            {pickPublic(
+              {
+                de: 'River Hall · Example Street 12 · Parken kostenlos vor dem Haus. Abrufkontingent bis 15. April.',
+                en: 'River Hall · Example Street 12 · Free parking on site. Hotel block available until April 15.',
+                fr: 'River Hall · Example Street 12 · Parking gratuit sur place. Tarif hôtelier jusqu’au 15 avril.',
+                pl: 'River Hall · Example Street 12 · Bezpłatny parking na miejscu. Pula pokoi dostępna do 15 kwietnia.',
+              },
+              lang,
+            )}
           </p>
         </div>
       </section>
@@ -725,11 +1062,39 @@ export function RiverCityMockup({
         <span>
           {selectedEvent
             ? `© ${eventName}${selectedEvent.place ? ` · ${selectedEvent.place}` : ''}`
-            : '© 2027 River City WCS · Example Weekend'}
+            : pickPublic(
+                {
+                  de: '© 2027 River City WCS · Beispiel-Wochenende',
+                  en: '© 2027 River City WCS · Example Weekend',
+                  fr: '© 2027 River City WCS · Week-end exemple',
+                  pl: '© 2027 River City WCS · Przykładowy weekend',
+                },
+                lang,
+              )}
         </span>
         <div class="flex items-center gap-5">
-          <span>{isDe ? 'Impressum' : 'Imprint'}</span>
-          <span>{isDe ? 'Datenschutz' : 'Privacy'}</span>
+          <span>
+            {pickPublic(
+              {
+                de: 'Impressum',
+                en: 'Imprint',
+                fr: 'Mentions légales',
+                pl: 'Informacje prawne',
+              },
+              lang,
+            )}
+          </span>
+          <span>
+            {pickPublic(
+              {
+                de: 'Datenschutz',
+                en: 'Privacy',
+                fr: 'Confidentialité',
+                pl: 'Prywatność',
+              },
+              lang,
+            )}
+          </span>
           <span>FAQ</span>
         </div>
       </footer>
@@ -737,20 +1102,38 @@ export function RiverCityMockup({
   );
 }
 
-function formatCaption(format: OrganizerMockupFormat, isDe: boolean): string {
+function formatCaption(format: OrganizerMockupFormat, lang: EmbedLang): string {
   if (format === 'link') {
-    return isDe
-      ? '0 Code – passt in jede FAQ, Ticket-Seite oder Mail.'
-      : 'Zero code – fits any FAQ, ticket page, or waitlist email.';
+    return pickPublic(
+      {
+        de: '0 Code – passt in jede FAQ, Ticket-Seite oder Mail.',
+        en: 'Zero code – fits any FAQ, ticket page, or waitlist email.',
+        fr: 'Zéro code – s’intègre dans toute FAQ, page billetterie ou e-mail.',
+        pl: 'Zero kodu – pasuje do każdego FAQ, strony z biletami lub e-maila.',
+      },
+      lang,
+    );
   }
   if (format === 'nudge') {
-    return isDe
-      ? 'Kompakter 1-Zeilen-Hinweis – blendet sich bei 0 Einträgen aus.'
-      : 'Compact one-line hint – auto-hides when there are 0 entries.';
+    return pickPublic(
+      {
+        de: 'Kompakter 1-Zeilen-Hinweis – blendet sich bei 0 Einträgen aus.',
+        en: 'Compact one-line hint – auto-hides when there are 0 entries.',
+        fr: 'Bandeau compact d’une ligne – se masque automatiquement à 0 annonce.',
+        pl: 'Kompaktowa podpowiedź w 1 linii – ukrywa się przy 0 wpisach.',
+      },
+      lang,
+    );
   }
-  return isDe
-    ? 'Eingebettete Live-Liste – fügt sich nahtlos in die Event-Seite ein.'
-    : 'Embedded live list – blends right into the event page.';
+  return pickPublic(
+    {
+      de: 'Eingebettete Live-Liste – fügt sich nahtlos in die Event-Seite ein.',
+      en: 'Embedded live list – blends right into the event page.',
+      fr: 'Liste en direct intégrée – se fond naturellement dans la page événement.',
+      pl: 'Osadzona lista na żywo – naturalnie wpasowuje się w stronę wydarzenia.',
+    },
+    lang,
+  );
 }
 
 export function OrganizerSiteMockupPreviewCard({
@@ -777,6 +1160,7 @@ export function OrganizerSiteMockupPreviewCard({
   selectedEvent?: SelectedEmbedEvent | null;
 }) {
   const isDark = id === 'midnight';
+  const lang = resolveLang(isDe, embedLang);
   const [internalFormat, setInternalFormat] = useState<OrganizerMockupFormat>(
     DEFAULT_MOCKUP_FORMATS[id],
   );
@@ -794,7 +1178,7 @@ export function OrganizerSiteMockupPreviewCard({
   const url = isDark
     ? 'midnightswing.example/tickets/'
     : 'rivercitywcs.example/registration/';
-  const caption = formatCaption(activeFormat, isDe);
+  const caption = formatCaption(activeFormat, lang);
 
   return (
     <div
@@ -825,6 +1209,7 @@ export function OrganizerSiteMockupPreviewCard({
             value={activeFormat}
             onChange={handleFormatChange}
             isDe={isDe}
+            embedLang={embedLang}
             variant={isDark ? 'dark' : 'light'}
             dataAttr={{ 'data-mockup-format-toggle': id }}
           />
@@ -833,6 +1218,7 @@ export function OrganizerSiteMockupPreviewCard({
               value={activeShow}
               onChange={handleShowChange}
               isDe={isDe}
+              embedLang={embedLang}
               variant={isDark ? 'dark' : 'light'}
               dataAttr={{ 'data-mockup-show-toggle': id }}
             />
@@ -847,12 +1233,24 @@ export function OrganizerSiteMockupPreviewCard({
         class="text-left flex flex-col flex-1 w-full cursor-pointer focus:outline-none focus:ring-2 focus:ring-inset focus:ring-wcsPink-500 bg-inherit"
         aria-label={
           isDark
-            ? isDe
-              ? 'Mockup Midnight Swing vergrößern'
-              : 'Enlarge Midnight Swing mockup'
-            : isDe
-              ? 'Mockup River City WCS vergrößern'
-              : 'Enlarge River City WCS mockup'
+            ? pickPublic(
+                {
+                  de: 'Mockup Midnight Swing vergrößern',
+                  en: 'Enlarge Midnight Swing mockup',
+                  fr: 'Agrandir l’exemple Midnight Swing',
+                  pl: 'Powiększ przykład Midnight Swing',
+                },
+                lang,
+              )
+            : pickPublic(
+                {
+                  de: 'Mockup River City WCS vergrößern',
+                  en: 'Enlarge River City WCS mockup',
+                  fr: 'Agrandir l’exemple River City WCS',
+                  pl: 'Powiększ przykład River City WCS',
+                },
+                lang,
+              )
         }
       >
         {/* Scaled full-page preview */}
@@ -892,7 +1290,15 @@ export function OrganizerSiteMockupPreviewCard({
                 <circle cx="11" cy="11" r="7" />
                 <path stroke-linecap="round" d="M20 20l-3.5-3.5M11 8v6M8 11h6" />
               </svg>
-              {isDe ? 'Zum Vergrößern klicken' : 'Click to enlarge'}
+              {pickPublic(
+                {
+                  de: 'Zum Vergrößern klicken',
+                  en: 'Click to enlarge',
+                  fr: 'Cliquer pour agrandir',
+                  pl: 'Kliknij, aby powiększyć',
+                },
+                lang,
+              )}
             </span>
           </div>
         </div>
@@ -907,7 +1313,15 @@ export function OrganizerSiteMockupPreviewCard({
         >
           <span>{caption}</span>
           <span class="font-semibold text-teal-600 dark:text-teal-400 shrink-0 group-hover:underline">
-            {isDe ? 'Großansicht ↗' : 'Full view ↗'}
+            {pickPublic(
+              {
+                de: 'Großansicht ↗',
+                en: 'Full view ↗',
+                fr: 'Vue complète ↗',
+                pl: 'Pełny widok ↗',
+              },
+              lang,
+            )}
           </span>
         </div>
       </button>
@@ -962,6 +1376,7 @@ export function OrganizerMockupLightbox({
   if (!id) return null;
 
   const isDark = id === 'midnight';
+  const lang = resolveLang(isDe, embedLang);
   const activeFormat = format ?? internalFormat;
   const activeShow = show ?? internalShow;
   const handleFormatChange = (next: OrganizerMockupFormat) => {
@@ -975,10 +1390,34 @@ export function OrganizerMockupLightbox({
   const url = isDark
     ? 'midnightswing.example/tickets/'
     : 'rivercitywcs.example/registration/';
-  const title = isDark ? 'Midnight Swing · Example City' : 'River City WCS · Example Weekend';
+  const title = isDark
+    ? 'Midnight Swing'
+    : 'River City WCS';
   const modeOptions: Array<{ value: PreviewDataMode; label: string }> = [
-    { value: 'sample', label: isDe ? 'Mit Einträgen' : 'With entries' },
-    { value: 'empty', label: isDe ? 'Leer / < min' : 'Empty / < min' },
+    {
+      value: 'sample',
+      label: pickPublic(
+        {
+          de: 'Mit Einträgen',
+          en: 'With entries',
+          fr: 'Avec annonces',
+          pl: 'Z wpisami',
+        },
+        lang,
+      ),
+    },
+    {
+      value: 'empty',
+      label: pickPublic(
+        {
+          de: 'Leer / < min',
+          en: 'Empty / < min',
+          fr: 'Vide / < min',
+          pl: 'Puste / < min',
+        },
+        lang,
+      ),
+    },
     ...(selectedEvent ? [{ value: 'live' as const, label: 'Live' }] : []),
   ];
 
@@ -1009,6 +1448,7 @@ export function OrganizerMockupLightbox({
               value={activeFormat}
               onChange={handleFormatChange}
               isDe={isDe}
+              embedLang={embedLang}
               variant="dark"
               dataAttr={{ 'data-mockup-lightbox-format-toggle': id }}
             />
@@ -1017,6 +1457,7 @@ export function OrganizerMockupLightbox({
                 value={activeShow}
                 onChange={handleShowChange}
                 isDe={isDe}
+                embedLang={embedLang}
                 variant="dark"
                 dataAttr={{ 'data-mockup-lightbox-show-toggle': id }}
               />
@@ -1024,7 +1465,15 @@ export function OrganizerMockupLightbox({
             {activeFormat !== 'link' && onDataModeChange && (
               <div
                 role="group"
-                aria-label={isDe ? 'Vorschaudaten in Großansicht' : 'Preview data in full view'}
+                aria-label={pickPublic(
+                  {
+                    de: 'Vorschaudaten in Großansicht',
+                    en: 'Preview data in full view',
+                    fr: 'Données d’aperçu en plein écran',
+                    pl: 'Dane podglądu w pełnym widoku',
+                  },
+                  lang,
+                )}
                 data-mockup-lightbox-data-toggle
                 class="inline-flex rounded-lg border border-slate-700 overflow-hidden text-xs font-semibold"
               >
@@ -1049,9 +1498,21 @@ export function OrganizerMockupLightbox({
               type="button"
               onClick={onClose}
               class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold text-xs cursor-pointer shrink-0 transition-colors"
-              aria-label={isDe ? 'Großansicht schließen' : 'Close preview'}
+              aria-label={pickPublic(
+                {
+                  de: 'Großansicht schließen',
+                  en: 'Close preview',
+                  fr: 'Fermer l’aperçu',
+                  pl: 'Zamknij podgląd',
+                },
+                lang,
+              )}
             >
-              {isDe ? 'Schließen' : 'Close'} ×
+              {pickPublic(
+                { de: 'Schließen', en: 'Close', fr: 'Fermer', pl: 'Zamknij' },
+                lang,
+              )}{' '}
+              ×
             </button>
           </div>
         </div>

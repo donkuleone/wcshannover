@@ -163,6 +163,8 @@ export function describeDynamicFeed(
   }
   if (state.city && state.city !== 'all') {
     parts.push(labels?.cityLabel || formatCityLabel(state.city));
+  } else if (state.regionalScope === 'country') {
+    parts.push(locale === 'en' ? 'Socials (country)' : 'Socials (Land)');
   } else if (state.regionalScope !== 'off' && state.regionalScope !== 'all') {
     const cityLabel = labels?.homeCityLabel || formatCityLabel(state.homeCity || 'hannover');
     const radiusSuffix =

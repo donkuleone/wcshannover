@@ -51,16 +51,16 @@ export function arePlannerCategoriesEqual(
 /** Radius für die Einstellung „Lokal“ (gewählte Stadt + direktes Umland in km Luftlinie). */
 export const LOCAL_RADIUS_KM = 15;
 
-export type PlannerRegionalScope = 'off' | 'local' | '50' | '100' | 'region' | '300' | 'all';
+export type PlannerRegionalScope = 'off' | 'local' | '50' | '100' | 'region' | '300' | 'country' | 'all';
 export type PlannerProScope = 'off' | 'region' | 'country' | 'de' | 'dach' | 'continent' | 'eu' | 'all';
 export type PlannerWsdcScope = 'off' | 'region' | 'country' | 'de' | 'dach' | 'continent' | 'eu' | 'all';
 
 export interface PlannerFilterState {
   /** Leer = Alle Kategorien; NO_KURS_CATEGORIES = Keine Kurse (Default); sonst Mehrfachauswahl. */
   categories: PlannerCategory[];
-  /** Bezugs-Standort für Regional-Umkreis (Lokal +15 km / 50 / 100 km / Region 175 km / 300 km). */
+  /** Bezugs-Standort für Regional-Umkreis (Lokal +15 km / 50 / 100 km / Region 175 km / 300 km / Land). */
   homeCity: string;
-  /** Reguläre Events & Socials (nicht-Pro/nicht-WSDC): Aus, Lokal (+15 km), 50/100 km, Region (≤ 175 km), 300 km oder Alle (unbegrenzt). */
+  /** Reguläre Events & Socials (nicht-Pro/nicht-WSDC): Aus, Lokal (+15 km), 50/100 km, Region (≤ 175 km), 300 km, Land des Standorts oder Alle (unbegrenzt). */
   regionalScope: PlannerRegionalScope;
   /** Pro-Events (Spalte W pro = ja): Aus, Region (≤ 175 km ab Standort), Land des Standorts / DE, DACH, Kontinent / Europa oder Alle (weltweit). */
   proScope: PlannerProScope;
@@ -352,15 +352,25 @@ export function withHomeCityDistances(
 }
 
 function eventMatchesRegionalScope(
-  ev: Pick<WcsEvent, 'wsdc' | 'distanceKm'> & Partial<Pick<WcsEvent, 'lat' | 'lng' | 'region' | 'ort'>>,
+  ev: Pick<WcsEvent, 'wsdc' | 'distanceKm'> &
+    Partial<Pick<WcsEvent, 'lat' | 'lng' | 'region' | 'regionLabel' | 'ort' | 'countryCode'>>,
   scope: PlannerRegionalScope,
   homeCity: string,
   homeCoords: readonly [number, number],
   normalizedHomeOverride?: string,
+  homeCountryCodeOverride?: string | null,
 ): boolean {
   if (scope === 'off') return false;
   if (ev.wsdc) return false;
   if (scope === 'all') return true;
+  if (scope === 'country') {
+    const resolvedHomeCountry =
+      homeCountryCodeOverride !== undefined
+        ? homeCountryCodeOverride
+        : resolveHomeCityCountryCode(homeCity);
+    if (!resolvedHomeCountry) return false;
+    return normalizeIso2(resolveEventCountryCode(ev)) === resolvedHomeCountry;
+  }
 
   const normalizedHome = normalizedHomeOverride ?? normalizeKey(homeCity || 'hannover');
   const distKm = getEventDistanceFromHomeKm(ev, homeCity, homeCoords, normalizedHome);
@@ -520,7 +530,14 @@ export function eventMatchesPlannerSources(
       resolvedHomeCountry,
     );
   }
-  return eventMatchesRegionalScope(ev, state.regionalScope, state.homeCity, resolvedCoords, normalizedHome);
+  return eventMatchesRegionalScope(
+    ev,
+    state.regionalScope,
+    state.homeCity,
+    resolvedCoords,
+    normalizedHome,
+    resolvedHomeCountry,
+  );
 }
 
 export function eventMatchesSinglePlannerCategory(
@@ -842,6 +859,7 @@ export function getRegionalScopeMaxKm(scope: PlannerRegionalScope): number | nul
     case '300':
       return 300;
     case 'off':
+    case 'country':
     case 'all':
       return null;
   }
@@ -956,6 +974,7 @@ export function readPlannerFilterFromSearch(
     rawReg === '100' ||
     rawReg === 'region' ||
     rawReg === '300' ||
+    rawReg === 'country' ||
     rawReg === 'all'
   ) {
     regionalScope = rawReg;

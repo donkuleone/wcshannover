@@ -207,6 +207,38 @@ export function PlannerFilterBar({
     items.push({ value: 'all' as T, label: t(`filter.${kind}.all`, locale) });
     return items;
   };
+  const regionalScopeOptions = useMemo<
+    ReadonlyArray<{ value: PlannerRegionalScope; label: string; title: string }>
+  >(() => {
+    const items: Array<{ value: PlannerRegionalScope; label: string; title: string }> =
+      REGIONAL_SCOPES.filter((opt) => opt.value !== 'all').map((opt) => ({
+        value: opt.value,
+        label: t(opt.labelKey, locale),
+        title: t(opt.titleKey, locale),
+      }));
+    if (homeCountryCode) {
+      const countryLabel =
+        homeCountryCode === 'GB'
+          ? locale === 'en'
+            ? 'United Kingdom'
+            : 'Großbritannien'
+          : getCountryName(homeCountryCode, locale) || homeCountryCode;
+      items.push({
+        value: 'country',
+        label: homeCountryCode,
+        title:
+          locale === 'en'
+            ? `All regular events & socials in ${countryLabel}`
+            : `Alle regulären Events & Socials in ${countryLabel}`,
+      });
+    }
+    items.push({
+      value: 'all',
+      label: t('filter.regional.all', locale),
+      title: t('filter.regional.allTitle', locale),
+    });
+    return items;
+  }, [homeCountryCode, locale]);
   const proScopeOptions = useMemo<
     ReadonlyArray<{ value: PlannerProScope; label: string; title?: string }>
   >(
@@ -514,14 +546,14 @@ export function PlannerFilterBar({
             }
             class="inline-flex flex-wrap items-center rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 p-0.5 gap-0.5"
           >
-            {REGIONAL_SCOPES.map((opt) => {
+            {regionalScopeOptions.map((opt) => {
               const active = state.regionalScope === opt.value;
               return (
                 <button
                   key={opt.value}
                   type="button"
                   data-planner-regional={opt.value}
-                  title={t(opt.titleKey, locale)}
+                  title={opt.title}
                   aria-pressed={active}
                   onClick={() => {
                     onUpdateState({ regionalScope: opt.value });
@@ -535,7 +567,7 @@ export function PlannerFilterBar({
                       : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
                   }`}
                 >
-                  {t(opt.labelKey, locale)}
+                  {opt.label}
                 </button>
               );
             })}

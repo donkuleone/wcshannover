@@ -851,6 +851,34 @@ describe('resolveRegionalScopeForRadius', () => {
     const contParsed = readPlannerFilterFromSearch('?wsdc=all&country=continent:eu');
     expect(contParsed.country).toBe('continent:eu');
     expect(buildPlannerFilterSearch(contParsed)).toContain('country=continent%3Aeu');
+
+    const regCountryEvents: WcsEvent[] = [
+      makeEvent({ id: 'reg-de', countryCode: 'DE', region: 'Berlin', ort: 'Berlin', distanceKm: 280 }),
+      makeEvent({ id: 'reg-ch', countryCode: 'CH', region: 'Zürich', ort: 'Zürich', distanceKm: 550 }),
+      makeEvent({ id: 'reg-fr', countryCode: 'FR', region: 'Paris', ort: 'Paris', distanceKm: 750 }),
+    ];
+    expect(
+      filterPlannerEvents(regCountryEvents, {
+        ...DEFAULT_PLANNER_FILTER,
+        categories: [],
+        homeCity: 'berlin',
+        regionalScope: 'country',
+        proScope: 'off',
+        wsdcScope: 'off',
+      }).map((e) => e.id),
+    ).toEqual(['reg-de']);
+    expect(
+      filterPlannerEvents(regCountryEvents, {
+        ...DEFAULT_PLANNER_FILTER,
+        categories: [],
+        homeCity: 'zuerich',
+        regionalScope: 'country',
+        proScope: 'off',
+        wsdcScope: 'off',
+      }).map((e) => e.id),
+    ).toEqual(['reg-ch']);
+    expect(getRegionalScopeMaxKm('country')).toBeNull();
+    expect(readPlannerFilterFromSearch('?reg=country').regionalScope).toBe('country');
   });
 
   it('counts categories accurately in a single pass with hybrid inklParty and festival mapping', () => {

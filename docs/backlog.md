@@ -690,7 +690,7 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
   * **Entscheidung (27.12.2026):** Für den persönlichen Interessenkalender (*„Lokal im Umkreis + Pro DE + WSDC EU“*) sind die drei unabhängigen Reichweiten-Layer (`Regulär`, `★ Pro`, `★ WSDC`) bewusst erhalten geblieben. Ein globales `maxRadius`-Dropdown widerspricht diesem Prinzip.
   * **Umsetzung:**
     * Das redundante Dropdown **`#planner-radius-filter`** wurde aus `src/components/PlannerFilterBar.tsx` entfernt.
-    * `REGIONAL_SCOPES` wurde um **`300 km`** ergänzt (`Aus | Lokal (15 km) | 50 km | 100 km | Region (175 km) | 300 km | Alle`; bewusst kein `0 km`).
+    * `REGIONAL_SCOPES` wurde um **`300 km`** sowie eine **dynamische Landes-Pill** (`country`, abgeleitet aus `homeCity`, z. B. `DE`, `CH`, `FR`, `US`) ergänzt (`Aus | Lokal (15 km) | 50 km | 100 km | Region (175 km) | 300 km | <Land> | Alle`; bewusst kein `0 km`).
     * Der URL-Parameter `?radius=...` bleibt in `src/lib/plannerFilter.ts` für gespeicherte Links & dynamische `.ics`-Feeds abwärtskompatibel erhalten.
   * **Nutzungsszenarien (Ergänzung 26.12.2026):**
     * **Regelfall:** Die meisten Nutzer:innen kommen über einen konkreten Standort (*„Ich bin in Stadt X – was ist im Umkreis los?“*).

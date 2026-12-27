@@ -132,8 +132,10 @@ describe('Embed-Rücklinks (board.js)', () => {
     expect(boardEmbedSource).toContain('esc(topicUrl(cfg))');
   });
 
-  it('zeigt den generierten Eintragstext (summaryDe/summaryEn) mit Fallback auf summary/note', () => {
-    expect(boardEmbedSource).toContain('var summaryText = (isEn ? p.summaryEn : p.summaryDe) || p.summary || p.note || \'\';');
+  it('zeigt den generierten Eintragstext (summaryDe/summaryEn/summaryFr/summaryPl) mit Fallback auf summary/note', () => {
+    expect(boardEmbedSource).toContain('p.summaryFr || p.summaryEn');
+    expect(boardEmbedSource).toContain('p.summaryPl || p.summaryEn');
+    expect(boardEmbedSource).toContain('p.summaryDe');
     expect(boardEmbedSource).toContain("'<p class=\"sp-note\">' + esc(summaryText) + '</p>'");
   });
 
@@ -144,7 +146,7 @@ describe('Embed-Rücklinks (board.js)', () => {
     expect(boardEmbedSource).toContain('sp-badge-purpose');
     expect(boardEmbedSource).toContain('sp-entry-actions');
     expect(boardEmbedSource).toContain("p.ticketKind === 'couple_both'");
-    expect(boardEmbedSource).toContain('formatAge(p.createdAt, isEn)');
+    expect(boardEmbedSource).toContain('formatAge(p.createdAt, lang)');
     expect(boardEmbedSource).toContain('formatDisplayPrice(p.price)');
   });
 

@@ -86,7 +86,7 @@ const READONLY_FIELD_CLASS =
 const EMPTY_POST_COUNTS = new Map<string, number>();
 
 function buildSugarpushBoardUrl(ev: WcsEvent, lang: EmbedLang): string {
-  const prefix = lang === 'de' ? '/de/events/' : '/events/';
+  const prefix = lang === 'en' ? '/events/' : `/${lang}/events/`;
   return `https://sugarpush.dance${prefix}${buildEventSlug(ev)}/#board`;
 }
 
@@ -129,22 +129,24 @@ export interface SelectedEmbedEvent {
 
 export function EmbedBuilder({
   isDe,
+  initialLang,
   dataMode: controlledDataMode,
   onDataModeChange,
   onSelectedEventChange,
 }: {
   isDe: boolean;
+  initialLang?: EmbedLang;
   dataMode?: PreviewDataMode;
   onDataModeChange?: (mode: PreviewDataMode) => void;
   onSelectedEventChange?: (ev: SelectedEmbedEvent | null) => void;
 }) {
-  const lang: EmbedLang = isDe ? 'de' : 'en';
+  const lang: 'de' | 'en' = isDe ? 'de' : 'en';
   const [exampleId, setExampleId] = useState<ExampleEventId>('midnight');
   const example = EXAMPLE_EVENTS[exampleId];
 
   const [format, setFormat] = useState<EmbedFormat>('nudge');
   const [variant, setVariant] = useState<EmbedVariant>('webcomponent');
-  const [embedLang, setEmbedLang] = useState<EmbedLang>(lang);
+  const [embedLang, setEmbedLang] = useState<EmbedLang>(initialLang ?? lang);
   const [theme, setTheme] = useState<EmbedTheme>('auto');
   const [events, setEvents] = useState<WcsEvent[]>([]);
   const [selectedEventId, setSelectedEventId] = useState('');
@@ -222,8 +224,18 @@ export function EmbedBuilder({
         ? {
             ...example,
             name: selectedEventMeta.title,
-            dateLabel: selectedEventMeta.dateLabel,
-            place: { de: selectedEventMeta.place, en: selectedEventMeta.place },
+            dateLabel: {
+              de: selectedEventMeta.dateLabel.de,
+              en: selectedEventMeta.dateLabel.en,
+              fr: selectedEventMeta.dateLabel.en,
+              pl: selectedEventMeta.dateLabel.en,
+            },
+            place: {
+              de: selectedEventMeta.place,
+              en: selectedEventMeta.place,
+              fr: selectedEventMeta.place,
+              pl: selectedEventMeta.place,
+            },
           }
         : example,
     [example, selectedEventMeta],
@@ -443,6 +455,8 @@ export function EmbedBuilder({
                   options={[
                     { value: 'de', label: 'DE' },
                     { value: 'en', label: 'EN' },
+                    { value: 'fr', label: 'FR' },
+                    { value: 'pl', label: 'PL' },
                   ]}
                 />
               </div>

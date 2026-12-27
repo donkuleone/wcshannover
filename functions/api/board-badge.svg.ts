@@ -1,5 +1,5 @@
 /**
- * GET /api/board-badge.svg?event-id=<id>&lang=de|en&theme=light|dark&show=all|tickets|partners&layout=1|2&empty=hint|hide
+ * GET /api/board-badge.svg?event-id=<id>&lang=de|en|fr|pl&theme=light|dark&show=all|tickets|partners&layout=1|2&empty=hint|hide
  *
  * Renders a crisp vector SVG badge for Markdown, GitHub, Notion, and websites without JS.
  */

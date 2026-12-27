@@ -7,6 +7,7 @@ import {
   embedMarkup,
   exampleEventUrl,
   samplePosts,
+  type EmbedLang,
   type ExampleEvent,
   type NudgeShow,
   type PreviewDataMode,
@@ -92,8 +93,9 @@ function buildMockupLinkDoc(
   ex: ExampleEvent,
   theme: 'dark' | 'light',
   selectedEvent?: SelectedEmbedEvent | null,
+  embedLang?: EmbedLang,
 ): string {
-  const lang = isDe ? 'de' : 'en';
+  const lang: EmbedLang = embedLang ?? (isDe ? 'de' : 'en');
   const url = selectedEvent ? selectedEvent.url : exampleEventUrl(ex, lang);
   const linkHtml = buildLinkHtml({ eventUrl: url, lang });
   const linkColor = theme === 'dark' ? '#2dd4bf' : '#0f766e';
@@ -108,8 +110,9 @@ function buildMockupWidgetDoc(
   theme: 'dark' | 'light',
   dataMode: PreviewDataMode,
   selectedEvent?: SelectedEmbedEvent | null,
+  embedLang?: EmbedLang,
 ): string {
-  const lang = isDe ? 'de' : 'en';
+  const lang: EmbedLang = embedLang ?? (isDe ? 'de' : 'en');
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
   const scriptSrc = origin ? `${origin}/embed/board.js` : SCRIPT_URL;
   const isLive = dataMode === 'live' && Boolean(selectedEvent);
@@ -137,6 +140,7 @@ function buildMockupWidgetDoc(
 
 function MockupEmbedSection({
   isDe,
+  embedLang,
   ex,
   theme,
   format,
@@ -145,6 +149,7 @@ function MockupEmbedSection({
   selectedEvent = null,
 }: {
   isDe: boolean;
+  embedLang?: EmbedLang;
   ex: ExampleEvent;
   theme: 'dark' | 'light';
   format: OrganizerMockupFormat;
@@ -159,9 +164,9 @@ function MockupEmbedSection({
   const nudgeHidden = format === 'nudge' && effectiveMode === 'empty';
 
   const srcDoc = useMemo(() => {
-    if (format === 'link') return buildMockupLinkDoc(isDe, ex, theme, selectedEvent);
-    return buildMockupWidgetDoc(isDe, ex, format, show, theme, effectiveMode, selectedEvent);
-  }, [isDe, ex, format, show, theme, effectiveMode, selectedEvent]);
+    if (format === 'link') return buildMockupLinkDoc(isDe, ex, theme, selectedEvent, embedLang);
+    return buildMockupWidgetDoc(isDe, ex, format, show, theme, effectiveMode, selectedEvent, embedLang);
+  }, [isDe, embedLang, ex, format, show, theme, effectiveMode, selectedEvent]);
 
   const badgeLabel =
     format === 'link'
@@ -412,12 +417,14 @@ function MockupShowToggle({
  */
 export function MidnightSwingMockup({
   isDe,
+  embedLang,
   format = 'link',
   show = 'all',
   dataMode = 'sample',
   selectedEvent = null,
 }: {
   isDe: boolean;
+  embedLang?: EmbedLang;
   format?: OrganizerMockupFormat;
   show?: NudgeShow;
   dataMode?: PreviewDataMode;
@@ -535,6 +542,7 @@ export function MidnightSwingMockup({
       <section class="px-8 py-6">
         <MockupEmbedSection
           isDe={isDe}
+          embedLang={embedLang}
           ex={EXAMPLE_EVENTS.midnight}
           theme="dark"
           format={format}
@@ -586,12 +594,14 @@ export function MidnightSwingMockup({
  */
 export function RiverCityMockup({
   isDe,
+  embedLang,
   format = 'board',
   show = 'all',
   dataMode = 'sample',
   selectedEvent = null,
 }: {
   isDe: boolean;
+  embedLang?: EmbedLang;
   format?: OrganizerMockupFormat;
   show?: NudgeShow;
   dataMode?: PreviewDataMode;
@@ -700,6 +710,7 @@ export function RiverCityMockup({
       <section class="px-8 py-5">
         <MockupEmbedSection
           isDe={isDe}
+          embedLang={embedLang}
           ex={EXAMPLE_EVENTS.rivercity}
           theme="light"
           format={format}
@@ -745,6 +756,7 @@ function formatCaption(format: OrganizerMockupFormat, isDe: boolean): string {
 export function OrganizerSiteMockupPreviewCard({
   id,
   isDe,
+  embedLang,
   onOpen,
   format,
   onFormatChange,
@@ -755,6 +767,7 @@ export function OrganizerSiteMockupPreviewCard({
 }: {
   id: OrganizerMockupId;
   isDe: boolean;
+  embedLang?: EmbedLang;
   onOpen: (id: OrganizerMockupId) => void;
   format?: OrganizerMockupFormat;
   onFormatChange?: (format: OrganizerMockupFormat) => void;
@@ -848,6 +861,7 @@ export function OrganizerSiteMockupPreviewCard({
             {isDark ? (
               <MidnightSwingMockup
                 isDe={isDe}
+                embedLang={embedLang}
                 format={activeFormat}
                 show={activeShow}
                 dataMode={dataMode}
@@ -856,6 +870,7 @@ export function OrganizerSiteMockupPreviewCard({
             ) : (
               <RiverCityMockup
                 isDe={isDe}
+                embedLang={embedLang}
                 format={activeFormat}
                 show={activeShow}
                 dataMode={dataMode}
@@ -903,6 +918,7 @@ export function OrganizerSiteMockupPreviewCard({
 export function OrganizerMockupLightbox({
   id,
   isDe,
+  embedLang,
   onClose,
   format,
   onFormatChange,
@@ -914,6 +930,7 @@ export function OrganizerMockupLightbox({
 }: {
   id: OrganizerMockupId | null;
   isDe: boolean;
+  embedLang?: EmbedLang;
   onClose: () => void;
   format?: OrganizerMockupFormat;
   onFormatChange?: (format: OrganizerMockupFormat) => void;
@@ -1045,6 +1062,7 @@ export function OrganizerMockupLightbox({
             {isDark ? (
               <MidnightSwingMockup
                 isDe={isDe}
+                embedLang={embedLang}
                 format={activeFormat}
                 show={activeShow}
                 dataMode={dataMode}
@@ -1053,6 +1071,7 @@ export function OrganizerMockupLightbox({
             ) : (
               <RiverCityMockup
                 isDe={isDe}
+                embedLang={embedLang}
                 format={activeFormat}
                 show={activeShow}
                 dataMode={dataMode}

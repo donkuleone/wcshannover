@@ -769,3 +769,15 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
   * **Ausgangslage:** In der Jahres-Timeline werden die bei einem Event aufgeführten Pros aktuell nur als Text angezeigt und noch nicht mit ihren jeweiligen Pro-Profilseiten (`/pros/<slug>/`, `/de/pros/<slug>/`, `/fr/pros/<slug>/`, `/pl/pros/<slug>/`) verlinkt.
   * **Ziel:** Jeder erkannte Pro-Name in der Timeline-Event-Ansicht/Details wird auf `sugarpush.dance` direkt auf die passende Pro-Profilseite in der aktiven Sprache (`PublicLocale`) verlinkt (z. B. über die bestehende Pro-Auflösung/Slug-Helfer aus `src/lib/pros.ts`). Auf `wcs-hannover.de` bleibt es ohne Link (Split-Indexing: `/pros/` gehört kanonisch zu `sugarpush.dance`).
 
+* **E-Mail-Eingabe & Double-Opt-In-E-Mails (DE/EN/FR/PL) *(aufgenommen am 27.12.2026)*:**
+  * **Ausgangslage:** Aktuell laufen Formular-Antworten, Ticket-/Partner-Alarme und Double-Opt-In-Bestätigungsmails (`buildSubmissionDecisionEmail`, Board-Alarme, Kontakt-Bestätigungen) ausschließlich zweisprachig **DE/EN** (`Locale = 'de' | 'en'`), während `sugarpush.dance` öffentlich inzwischen auch **FR** und **PL** anbietet. Admin-Infomails (`NOTIFY_EMAIL_TO`) bleiben bewusst deutsch.
+  * **Empfehlung / Meinung:**
+    * **Ja, unbedingt nachziehen – aber pragmatisch abgestuft:** Gerade **Double-Opt-In-Mails (DOI)** sind der wichtigste Vertrauens- und Zustellbarkeitsmoment. Wenn jemand auf `/fr/` oder `/pl/` seine E-Mail-Adresse eingibt und sofort eine englische (oder gar deutsche!) Bestätigungsmail bekommt, sinkt die Bestätigungsrate und die Spam-Wahrnehmung steigt.
+    * **Konkrete Umsetzungsidee (geringer Aufwand, hohe Wirkung):**
+      1. `locale` (`PublicLocale = 'de' | 'en' | 'fr' | 'pl'`) vom jeweiligen Formular/Endpunkt aus dem aktiven Pfad mitsenden und in D1/DOI-Token speichern (Fallback: `en` auf `sugarpush.dance`, `de` auf `wcs-hannover.de`).
+      2. Zuerst **nur die kurzen Transaktions-/DOI-Mails** (Bestätigungslink, Abmeldelink, „Nachricht erhalten“, Event-Einreichung bestätigt) in **FR & PL** ergänzen – über die bestehenden HTML-Helfer in `src/lib/mailHtml.ts` inkl. Tests.
+      3. Optional im E-Mail-Footer ein kleiner Sprachumschalter-Hinweis (*„Prefer English? / Wolisz po polsku?“*) bzw. Sprache in den Alarm-Einstellungen änderbar halten.
+      4. **Regel für `publicErrors.ts`:** Fehlermeldungen bei E-Mail-Eingabe/DOI ebenfalls in `fr`/`pl` ergänzen (zumindest die 3–4 häufigsten: ungültige Adresse, Rate-Limit, Link abgelaufen, bereits bestätigt).
+      5. **Admin-Mails bleiben deutsch** (unverändert laut `GEMINI.md`).
+
+

@@ -11,7 +11,7 @@
  * - `theme`: `'light'` | `'dark'` (images cannot react to CSS `prefers-color-scheme`)
  * - `show`: `'all'` | `'tickets'` | `'partners'`
  * - `empty`: `'hint'` (neutral fallback message) | `'hide'` (1×1 transparent PNG / empty SVG)
- * - `lang`: `'de'` | `'en'`
+ * - `lang`: `'de'` | `'en'` | `'fr'` | `'pl'`
  */
 import { BADGE_FONTS, type BadgeFontName, type BadgeFontStyle } from './badgeFontAtlas.ts';
 
@@ -19,7 +19,7 @@ export type BadgeLayout = '1' | '2';
 export type BadgeEmpty = 'hint' | 'hide';
 export type BadgeTheme = 'light' | 'dark';
 export type BadgeShow = 'all' | 'tickets' | 'partners';
-export type BadgeLang = 'de' | 'en';
+export type BadgeLang = 'de' | 'en' | 'fr' | 'pl';
 
 export interface BadgeOptions {
   eventId: string;
@@ -72,7 +72,9 @@ export const TRANSPARENT_1X1_PNG = new Uint8Array([
 
 export function parseBadgeParams(params: URLSearchParams): BadgeOptions {
   const eventId = (params.get('event-id') || params.get('eventId') || '').trim().slice(0, 120);
-  const lang: BadgeLang = params.get('lang') === 'de' ? 'de' : 'en';
+  const rawLang = (params.get('lang') || '').toLowerCase();
+  const lang: BadgeLang =
+    rawLang === 'de' || rawLang === 'fr' || rawLang === 'pl' ? rawLang : 'en';
   const theme: BadgeTheme = params.get('theme') === 'dark' ? 'dark' : 'light';
   const rawShow = params.get('show');
   const show: BadgeShow = rawShow === 'tickets' || rawShow === 'partners' ? rawShow : 'all';
@@ -112,76 +114,109 @@ export function computeBadgeCounts(posts: readonly BadgePostLike[]): BadgeCounts
   return c;
 }
 
-function ticketLabel(c: BadgeCounts, de: boolean, verbose: boolean): string {
+function ticketLabel(c: BadgeCounts, lang: BadgeLang, verbose: boolean): string {
   if (!verbose) {
-    return de
-      ? `${c.tickets} ${c.tickets === 1 ? 'Ticket' : 'Tickets'}`
-      : `${c.tickets} ${c.tickets === 1 ? 'ticket' : 'tickets'}`;
+    if (lang === 'de') return `${c.tickets} ${c.tickets === 1 ? 'Ticket' : 'Tickets'}`;
+    if (lang === 'fr') return `${c.tickets} ${c.tickets === 1 ? 'billet' : 'billets'}`;
+    if (lang === 'pl') return `${c.tickets} ${c.tickets === 1 ? 'bilet' : 'bilety'}`;
+    return `${c.tickets} ${c.tickets === 1 ? 'ticket' : 'tickets'}`;
   }
   const roles: string[] = [];
   if (c.tLeader > 0) roles.push(`${c.tLeader} Leader`);
   if (c.tFollower > 0) roles.push(`${c.tFollower} Follower`);
-  const base = de
-    ? `${c.tickets} ${c.tickets === 1 ? 'Ticket' : 'Tickets'} zur Weitergabe`
-    : `${c.tickets} ${c.tickets === 1 ? 'ticket' : 'tickets'} available`;
+  const base =
+    lang === 'de'
+      ? `${c.tickets} ${c.tickets === 1 ? 'Ticket' : 'Tickets'} zur Weitergabe`
+      : lang === 'fr'
+        ? `${c.tickets} ${c.tickets === 1 ? 'billet disponible' : 'billets disponibles'}`
+        : lang === 'pl'
+          ? `${c.tickets} ${c.tickets === 1 ? 'bilet dostępny' : 'bilety dostępne'}`
+          : `${c.tickets} ${c.tickets === 1 ? 'ticket' : 'tickets'} available`;
   return roles.length > 0 ? `${base} (${roles.join(', ')})` : base;
 }
 
-function partnerLabel(c: BadgeCounts, de: boolean, verbose: boolean): string {
+function partnerLabel(c: BadgeCounts, lang: BadgeLang, verbose: boolean): string {
   if (!verbose) {
-    return de
-      ? `${c.partners} ${c.partners === 1 ? 'Partnergesuch' : 'Partnergesuche'}`
-      : `${c.partners} ${c.partners === 1 ? 'partner request' : 'partner requests'}`;
+    if (lang === 'de') return `${c.partners} ${c.partners === 1 ? 'Partnergesuch' : 'Partnergesuche'}`;
+    if (lang === 'fr') return `${c.partners} ${c.partners === 1 ? 'demande de duo' : 'demandes de duo'}`;
+    if (lang === 'pl') return `${c.partners} ${c.partners === 1 ? 'ogłoszenie pary' : 'ogłoszenia par'}`;
+    return `${c.partners} ${c.partners === 1 ? 'partner request' : 'partner requests'}`;
   }
   if (c.pFollower > 0 && c.pLeader === 0 && c.pAny === 0) {
-    return de
-      ? `${c.pFollower} Follower ${c.pFollower === 1 ? 'sucht' : 'suchen'} Leader`
-      : `${c.pFollower} ${c.pFollower === 1 ? 'Follower seeks' : 'Followers seek'} Leader`;
+    if (lang === 'de') return `${c.pFollower} Follower ${c.pFollower === 1 ? 'sucht' : 'suchen'} Leader`;
+    if (lang === 'fr') return `${c.pFollower} Follower ${c.pFollower === 1 ? 'cherche' : 'cherchent'} un Leader`;
+    if (lang === 'pl') return `${c.pFollower} Follower ${c.pFollower === 1 ? 'szuka' : 'szukają'} Leadera`;
+    return `${c.pFollower} ${c.pFollower === 1 ? 'Follower seeks' : 'Followers seek'} Leader`;
   }
   if (c.pLeader > 0 && c.pFollower === 0 && c.pAny === 0) {
-    return de
-      ? `${c.pLeader} Leader ${c.pLeader === 1 ? 'sucht' : 'suchen'} Follower`
-      : `${c.pLeader} ${c.pLeader === 1 ? 'Leader seeks' : 'Leaders seek'} Follower`;
+    if (lang === 'de') return `${c.pLeader} Leader ${c.pLeader === 1 ? 'sucht' : 'suchen'} Follower`;
+    if (lang === 'fr') return `${c.pLeader} Leader ${c.pLeader === 1 ? 'cherche' : 'cherchent'} un Follower`;
+    if (lang === 'pl') return `${c.pLeader} Leader ${c.pLeader === 1 ? 'szuka' : 'szukają'} Followera`;
+    return `${c.pLeader} ${c.pLeader === 1 ? 'Leader seeks' : 'Leaders seek'} Follower`;
   }
-  return de
-    ? `${c.partners} ${c.partners === 1 ? 'Tänzer:in sucht' : 'Tänzer:innen suchen'} Partner:in`
-    : `${c.partners} ${c.partners === 1 ? 'dancer seeks' : 'dancers seek'} a partner`;
+  if (lang === 'de') return `${c.partners} ${c.partners === 1 ? 'Tänzer:in sucht' : 'Tänzer:innen suchen'} Partner:in`;
+  if (lang === 'fr') return `${c.partners} ${c.partners === 1 ? 'danseur cherche' : 'danseurs cherchent'} un partenaire`;
+  if (lang === 'pl') return `${c.partners} ${c.partners === 1 ? 'tancerz szuka' : 'tancerzy szuka'} partnera`;
+  return `${c.partners} ${c.partners === 1 ? 'dancer seeks' : 'dancers seek'} a partner`;
 }
 
 export function buildBadgeCopy(
   counts: BadgeCounts,
   opts: Pick<BadgeOptions, 'lang' | 'show' | 'layout'>,
 ): BadgeCopy {
-  const de = opts.lang === 'de';
+  const lang = opts.lang;
   const showTickets = opts.show !== 'partners' && counts.tickets > 0;
   const showPartners = opts.show !== 'tickets' && counts.partners > 0;
   const isEmpty = !showTickets && !showPartners;
   const brand = 'sugarpush.dance';
-  const cta = de ? 'Zur Pinnwand ↗' : 'Open board ↗';
+  const cta =
+    lang === 'de'
+      ? 'Zur Pinnwand ↗'
+      : lang === 'fr'
+        ? 'Voir le tableau ↗'
+        : lang === 'pl'
+          ? 'Otwórz tablicę ↗'
+          : 'Open board ↗';
+  const prefix =
+    lang === 'de'
+      ? 'Community-Pinnwand'
+      : lang === 'fr'
+        ? 'Tableau communautaire'
+        : lang === 'pl'
+          ? 'Tablica społeczności'
+          : 'Community board';
 
   if (isEmpty) {
-    const primary = de
-      ? 'Warteliste oder Ticket abzugeben?'
-      : 'On the waitlist or passing on a ticket?';
-    const secondary = de
-      ? 'Community-Pinnwand · Tickets & Partnergesuche'
-      : 'Community board · Tickets & partner requests';
+    const primary =
+      lang === 'de'
+        ? 'Warteliste oder Ticket abzugeben?'
+        : lang === 'fr'
+          ? 'Liste d’attente ou billet à revendre ?'
+          : lang === 'pl'
+            ? 'Lista oczekujących lub bilet do oddania?'
+            : 'On the waitlist or passing on a ticket?';
+    const secondary =
+      lang === 'de'
+        ? 'Community-Pinnwand · Tickets & Partnergesuche'
+        : lang === 'fr'
+          ? 'Tableau communautaire · Billets & partenaires'
+          : lang === 'pl'
+            ? 'Tablica społeczności · Bilety i partnerzy'
+            : 'Community board · Tickets & partner requests';
     return {
       primary,
       secondary,
       brand,
       cta,
       isEmpty: true,
-      altText: de
-        ? 'Community-Pinnwand: Warteliste oder Ticket abzugeben? Jetzt ansehen.'
-        : 'Community board: On the waitlist or passing on a ticket? View board.',
+      altText: `${prefix}: ${primary}`,
     };
   }
 
   if (opts.layout === '1') {
     const parts: string[] = [];
-    if (showTickets) parts.push(ticketLabel(counts, de, false));
-    if (showPartners) parts.push(partnerLabel(counts, de, false));
+    if (showTickets) parts.push(ticketLabel(counts, lang, false));
+    if (showPartners) parts.push(partnerLabel(counts, lang, false));
     const primary = parts.join(' · ');
     return {
       primary,
@@ -189,26 +224,30 @@ export function buildBadgeCopy(
       brand,
       cta,
       isEmpty: false,
-      altText: de ? `Community-Pinnwand: ${primary}` : `Community board: ${primary}`,
+      altText: `${prefix}: ${primary}`,
     };
   }
 
   // 2-line layout: rich headline + subtle metadata line
   const parts: string[] = [];
-  if (showTickets) parts.push(ticketLabel(counts, de, true));
-  if (showPartners) parts.push(partnerLabel(counts, de, true));
+  if (showTickets) parts.push(ticketLabel(counts, lang, true));
+  if (showPartners) parts.push(partnerLabel(counts, lang, true));
   const primary = parts.join(' · ');
-  const secondary = de
-    ? 'Community-Pinnwand · Ohn. Login · sugarpush.dance'
-    : 'Community board · No login · sugarpush.dance';
-  const cleanSecondary = secondary.replace('Ohn. Login', 'Ohne Login');
+  const secondary =
+    lang === 'de'
+      ? 'Community-Pinnwand · Ohne Login · sugarpush.dance'
+      : lang === 'fr'
+        ? 'Tableau communautaire · Sans compte · sugarpush.dance'
+        : lang === 'pl'
+          ? 'Tablica społeczności · Bez logowania · sugarpush.dance'
+          : 'Community board · No login · sugarpush.dance';
   return {
     primary,
-    secondary: cleanSecondary,
+    secondary,
     brand,
     cta,
     isEmpty: false,
-    altText: de ? `Community-Pinnwand: ${primary}` : `Community board: ${primary}`,
+    altText: `${prefix}: ${primary}`,
   };
 }
 
@@ -343,6 +382,20 @@ function decodeBase64ToBytes(b64: string): Uint8Array {
   return out;
 }
 
+const MISSING_GLYPH_FALLBACK: Record<string, string> = {
+  à: 'a', â: 'a', ą: 'a', À: 'A', Â: 'A', Ą: 'A',
+  ç: 'c', ć: 'c', Ç: 'C', Ć: 'C',
+  é: 'e', è: 'e', ê: 'e', ë: 'e', ę: 'e', É: 'E', È: 'E', Ê: 'E', Ë: 'E', Ę: 'E',
+  î: 'i', ï: 'i', Î: 'I', Ï: 'I',
+  ł: 'l', Ł: 'L',
+  ń: 'n', Ń: 'N',
+  ô: 'o', ó: 'o', Ô: 'O', Ó: 'O',
+  ś: 's', Ś: 'S',
+  ù: 'u', û: 'u', ü: 'u', Ù: 'U', Û: 'U', Ü: 'U',
+  ź: 'z', ż: 'z', Ź: 'Z', Ż: 'Z',
+  '’': "'", '‘': "'", '«': '"', '»': '"',
+};
+
 function getGlyphAlpha(fontName: BadgeFontName, ch: string): {
   adv: number;
   ox: number;
@@ -352,13 +405,14 @@ function getGlyphAlpha(fontName: BadgeFontName, ch: string): {
   alpha: Uint8Array | null;
 } | null {
   const font: BadgeFontStyle = BADGE_FONTS[fontName];
-  const g = font.glyphs[ch];
+  const resolved = font.glyphs[ch] ? ch : MISSING_GLYPH_FALLBACK[ch] || ch;
+  const g = font.glyphs[resolved];
   if (!g) return null;
   const [adv, ox, oy, gw, gh, b64] = g;
   if (!gw || !gh || !b64) {
     return { adv, ox, oy, gw: 0, gh: 0, alpha: null };
   }
-  const key = `${fontName}:${ch}`;
+  const key = `${fontName}:${resolved}`;
   let alpha = glyphDecodeCache.get(key);
   if (!alpha) {
     const packed = decodeBase64ToBytes(b64);

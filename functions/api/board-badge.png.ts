@@ -1,5 +1,5 @@
 /**
- * GET /api/board-badge.png?event-id=<id>&lang=de|en&theme=light|dark&show=all|tickets|partners&layout=1|2&empty=hint|hide
+ * GET /api/board-badge.png?event-id=<id>&lang=de|en|fr|pl&theme=light|dark&show=all|tickets|partners&layout=1|2&empty=hint|hide
  *
  * Renders a crisp 2× Retina PNG badge for emails (Gmail, Outlook, Apple Mail)
  * and CMS/newsletter tools that strip JavaScript or block SVG images.

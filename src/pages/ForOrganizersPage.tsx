@@ -80,6 +80,7 @@ export function ForOrganizersPage() {
 
         <EmbedBuilder
           isDe={isDe}
+          initialLang={pubLocale}
           dataMode={dataMode}
           onDataModeChange={setDataMode}
           onSelectedEventChange={setSelectedEvent}
@@ -109,6 +110,7 @@ export function ForOrganizersPage() {
             <OrganizerSiteMockupPreviewCard
               id="midnight"
               isDe={isDe}
+              embedLang={pubLocale}
               onOpen={setActiveMockup}
               format={mockupFormats.midnight}
               onFormatChange={(next) =>
@@ -124,6 +126,7 @@ export function ForOrganizersPage() {
             <OrganizerSiteMockupPreviewCard
               id="rivercity"
               isDe={isDe}
+              embedLang={pubLocale}
               onOpen={setActiveMockup}
               format={mockupFormats.rivercity}
               onFormatChange={(next) =>
@@ -228,10 +231,10 @@ export function ForOrganizersPage() {
                   <td class="py-2 pr-4 font-mono">data-lang</td>
                   <td class="py-2">
                     {pickPublic({
-                      de: 'de oder en (Standard: en).',
-                      en: 'de or en (default: en).',
-                      fr: 'de ou en (par défaut : en).',
-                      pl: 'de lub en (domyślnie: en).',
+                      de: 'de, en, fr oder pl (Standard: en).',
+                      en: 'de, en, fr, or pl (default: en).',
+                      fr: 'de, en, fr ou pl (par défaut : en).',
+                      pl: 'de, en, fr lub pl (domyślnie: en).',
                     }, locale)}
                   </td>
                 </tr>
@@ -332,7 +335,7 @@ export function ForOrganizersPage() {
               }, locale)}
             </h3>
             <p class="text-xs text-wcsNavy-600 dark:text-slate-300 leading-relaxed font-mono">
-              event-id=&lt;id&gt; · lang=de|en · theme=light|dark · show=all|tickets|partners · layout=1|2 · empty=hint|hide
+              event-id=&lt;id&gt; · lang=de|en|fr|pl · theme=light|dark · show=all|tickets|partners · layout=1|2 · empty=hint|hide
             </p>
             <p class="text-xs text-wcsNavy-500 dark:text-slate-400">
               {pickPublic({
@@ -402,6 +405,7 @@ export function ForOrganizersPage() {
       <OrganizerMockupLightbox
         id={activeMockup}
         isDe={isDe}
+        embedLang={pubLocale}
         onClose={() => setActiveMockup(null)}
         format={activeMockup ? mockupFormats[activeMockup] : undefined}
         onFormatChange={(next) => {

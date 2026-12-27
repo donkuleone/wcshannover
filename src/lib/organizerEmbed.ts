@@ -18,7 +18,7 @@ import { formatBoardPostSummary } from './board.ts';
 
 export type EmbedFormat = 'link' | 'badge' | 'nudge' | 'board';
 export type EmbedVariant = 'webcomponent' | 'loader';
-export type EmbedLang = 'de' | 'en';
+export type EmbedLang = 'de' | 'en' | 'fr' | 'pl';
 export type EmbedTheme = 'auto' | 'light' | 'dark';
 export type NudgeShow = 'all' | 'tickets' | 'partners';
 export type ExampleEventId = 'midnight' | 'rivercity';
@@ -27,8 +27,8 @@ export type { BadgeEmpty, BadgeLayout };
 export interface ExampleEvent {
   id: ExampleEventId;
   name: string;
-  place: { de: string; en: string };
-  dateLabel: { de: string; en: string };
+  place: Record<EmbedLang, string>;
+  dateLabel: Record<EmbedLang, string>;
   eventId: string;
   slug: string;
   /** Passendes Theme der fiktiven Beispiel-Website. */
@@ -39,8 +39,13 @@ export const EXAMPLE_EVENTS: Record<ExampleEventId, ExampleEvent> = {
   midnight: {
     id: 'midnight',
     name: 'Midnight Swing',
-    place: { de: 'Beispielstadt', en: 'Example City' },
-    dateLabel: { de: '12.–14. Februar 2027', en: 'Feb 12–14, 2027' },
+    place: { de: 'Beispielstadt', en: 'Example City', fr: 'Ville exemple', pl: 'Przykładowe miasto' },
+    dateLabel: {
+      de: '12.–14. Februar 2027',
+      en: 'Feb 12–14, 2027',
+      fr: '12–14 février 2027',
+      pl: '12–14 lutego 2027',
+    },
     eventId: 'ev-midnight-swing',
     slug: 'midnight-swing',
     theme: 'dark',
@@ -48,8 +53,13 @@ export const EXAMPLE_EVENTS: Record<ExampleEventId, ExampleEvent> = {
   rivercity: {
     id: 'rivercity',
     name: 'River City WCS',
-    place: { de: 'Beispiel-Wochenende', en: 'Example Weekend' },
-    dateLabel: { de: '4.–6. Juni 2027', en: 'Jun 4–6, 2027' },
+    place: { de: 'Beispiel-Wochenende', en: 'Example Weekend', fr: 'Week-end exemple', pl: 'Przykładowy weekend' },
+    dateLabel: {
+      de: '4.–6. Juni 2027',
+      en: 'Jun 4–6, 2027',
+      fr: '4–6 juin 2027',
+      pl: '4–6 czerwca 2027',
+    },
     eventId: 'ev-river-city-wcs',
     slug: 'river-city-wcs',
     theme: 'light',
@@ -59,7 +69,8 @@ export const EXAMPLE_EVENTS: Record<ExampleEventId, ExampleEvent> = {
 export const SCRIPT_URL = 'https://sugarpush.dance/embed/board.js';
 
 export function exampleEventUrl(ex: ExampleEvent, lang: EmbedLang): string {
-  return `https://sugarpush.dance/${lang === 'de' ? 'de/' : ''}events/${ex.slug}/#board`;
+  const prefix = lang === 'en' ? '' : `${lang}/`;
+  return `https://sugarpush.dance/${prefix}events/${ex.slug}/#board`;
 }
 
 export interface PreviewPost {
@@ -76,13 +87,33 @@ export interface PreviewPost {
   createdAt?: string;
   summaryDe: string;
   summaryEn: string;
+  summaryFr?: string;
+  summaryPl?: string;
 }
+
+const SAMPLE_SUMMARY_FR: Record<string, string> = {
+  'demo-1': 'Alex revend 1 pass Leader (Intermediate) · 135 €.',
+  'demo-2': 'Sam revend une place Follower sur un pass duo (Advanced) · 120 €.',
+  'demo-3': 'Robin cherche un Leader pour une inscription en duo (Intermediate).',
+  'demo-4': 'Charlie cherche un Leader pour l’inscription et un Strictly (Novice).',
+  'demo-5': 'Jules cherche des danseurs pour les soirées sociales et le week-end.',
+  'demo-6': 'Mika recherche un pass complet (tous rôles).',
+};
+
+const SAMPLE_SUMMARY_PL: Record<string, string> = {
+  'demo-1': 'Alex odda 1 pass Leader (Intermediate) · 135 €.',
+  'demo-2': 'Sam odda miejsce Follower z pasa w parze (Advanced) · 120 €.',
+  'demo-3': 'Robin szuka Leadera do wspólnego zapisu (Intermediate).',
+  'demo-4': 'Charlie szuka Leadera do zapisu oraz na Strictly (Novice).',
+  'demo-5': 'Jules szuka towarzystwa na imprezy socialowe podczas weekendu.',
+  'demo-6': 'Mika szuka pełnego pasa (dowolna rola).',
+};
 
 /** Fiktive Beispiel-Pinnwand (2 Ticket-Angebote, 3 Partnergesuche, 1 Ticket-Gesuch). */
 export function samplePosts(_lang: EmbedLang): PreviewPost[] {
   const now = Date.now();
   const hoursAgo = (h: number) => new Date(now - h * 3600_000).toISOString();
-  const raw: Array<Omit<PreviewPost, 'summaryDe' | 'summaryEn'>> = [
+  const raw: Array<Omit<PreviewPost, 'summaryDe' | 'summaryEn' | 'summaryFr' | 'summaryPl'>> = [
     {
       id: 'demo-1',
       boardType: 'ticket',
@@ -163,6 +194,8 @@ export function samplePosts(_lang: EmbedLang): PreviewPost[] {
     ...p,
     summaryDe: formatBoardPostSummary(p, 'de'),
     summaryEn: formatBoardPostSummary(p, 'en'),
+    summaryFr: SAMPLE_SUMMARY_FR[p.id],
+    summaryPl: SAMPLE_SUMMARY_PL[p.id],
   }));
 }
 
@@ -249,7 +282,11 @@ export function buildBadgeHtml(cfg: EmbedConfig): string {
   const alt =
     cfg.lang === 'de'
       ? 'Community-Pinnwand: Aktuelle Tickets & Partnergesuche'
-      : 'Community board: Current tickets & partner requests';
+      : cfg.lang === 'fr'
+        ? 'Tableau communautaire : billets & demandes de partenaire'
+        : cfg.lang === 'pl'
+          ? 'Tablica społeczności: aktualne bilety i partnerzy'
+          : 'Community board: Current tickets & partner requests';
   const height = cfg.badgeLayout === '2' ? 68 : 40;
   return `<a href="${escAttr(cfg.eventUrl.trim())}" target="_blank" rel="noopener">\n  <img src="${escAttr(imgUrl)}" alt="${escAttr(alt)}" height="${height}" style="border:0;max-width:100%;height:auto;display:inline-block;" />\n</a>`;
 }
@@ -258,7 +295,11 @@ export function buildBadgeMarkdown(cfg: EmbedConfig): string {
   const alt =
     cfg.lang === 'de'
       ? 'Community-Pinnwand: Tickets & Partnergesuche'
-      : 'Community board: Tickets & partner requests';
+      : cfg.lang === 'fr'
+        ? 'Tableau communautaire : billets & partenaires'
+        : cfg.lang === 'pl'
+          ? 'Tablica społeczności: bilety i partnerzy'
+          : 'Community board: Tickets & partner requests';
   return `[![${alt}](${buildBadgeImageUrl(cfg)})](${cfg.eventUrl.trim()})`;
 }
 
@@ -273,15 +314,28 @@ export function buildSnippet(cfg: EmbedConfig): string {
 
 export function buildLinkHtml(cfg: Pick<EmbedConfig, 'eventUrl' | 'lang'>): string {
   const text =
-    cfg.lang === 'de' ? 'Warteliste oder Ticket abzugeben? Zur Community-Pinnwand' : 'Waitlist or ticket to pass on? Visit the community board';
+    cfg.lang === 'de'
+      ? 'Warteliste oder Ticket abzugeben? Zur Community-Pinnwand'
+      : cfg.lang === 'fr'
+        ? 'Liste d’attente ou billet à revendre ? Voir le tableau communautaire'
+        : cfg.lang === 'pl'
+          ? 'Lista oczekujących lub bilet do oddania? Otwórz tablicę społeczności'
+          : 'Waitlist or ticket to pass on? Visit the community board';
   return `<a href="${escAttr(cfg.eventUrl.trim())}" target="_blank" rel="noopener">${text} ↗</a>`;
 }
 
 export function buildLinkText(cfg: Pick<EmbedConfig, 'eventUrl' | 'lang'>): string {
   const url = cfg.eventUrl.trim();
-  return cfg.lang === 'de'
-    ? `Auf der Warteliste oder Ticket abzugeben?\nHier findet ihr unsere sachliche Community-Pinnwand (Bezahlung & Umschreibung bleiben komplett bei uns):\n${url}`
-    : `On the waitlist or passing on a ticket?\nUse our neutral community board (payment & name transfer stay 100% with us):\n${url}`;
+  if (cfg.lang === 'de') {
+    return `Auf der Warteliste oder Ticket abzugeben?\nHier findet ihr unsere sachliche Community-Pinnwand (Bezahlung & Umschreibung bleiben komplett bei uns):\n${url}`;
+  }
+  if (cfg.lang === 'fr') {
+    return `Sur liste d’attente ou un billet à revendre ?\nVoici notre tableau communautaire neutre (le paiement et le transfert restent à 100 % chez nous) :\n${url}`;
+  }
+  if (cfg.lang === 'pl') {
+    return `Na liście oczekujących lub masz bilet do oddania?\nSkorzystaj z naszej neutralnej tablicy społeczności (płatność i przepisanie w 100% zostają u nas):\n${url}`;
+  }
+  return `On the waitlist or passing on a ticket?\nUse our neutral community board (payment & name transfer stay 100% with us):\n${url}`;
 }
 
 function jsonForScript(value: unknown): string {
@@ -307,16 +361,24 @@ export function buildPreviewDocument(
   ex: ExampleEvent,
   opts: { dark: boolean; data: PreviewDataMode; scriptSrc?: string; interactive?: boolean; isRealEvent?: boolean },
 ): string {
-  const de = cfg.lang === 'de';
+  const lang = cfg.lang;
   const dark = opts.dark;
   const interactive = Boolean(opts.interactive);
   const metaSuffix = opts.isRealEvent
-    ? de
+    ? lang === 'de'
       ? 'Beispiel-Layout'
-      : 'example layout'
-    : de
+      : lang === 'fr'
+        ? 'exemple de mise en page'
+        : lang === 'pl'
+          ? 'przykładowy układ'
+          : 'example layout'
+    : lang === 'de'
       ? 'fiktives Beispiel'
-      : 'fictional example';
+      : lang === 'fr'
+        ? 'exemple fictif'
+        : lang === 'pl'
+          ? 'fikcyjny przykład'
+          : 'fictional example';
 
   // Bewusst eigenständige Veranstalter-Looks (nicht Sugar-Push-Teal), damit sofort klar ist,
   // was zur fremden Event-Seite und was zum eingebetteten Widget gehört.
@@ -330,44 +392,77 @@ export function buildPreviewDocument(
   const hostBtnFg = dark ? '#fffbeb' : '#ffffff';
   const headFont = dark ? 'Georgia, "Times New Roman", serif' : 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
   const navItems = dark
-    ? de
+    ? lang === 'de'
       ? 'Programm · Hotel · Tickets'
-      : 'Schedule · Hotel · Tickets'
-    : de
+      : lang === 'fr'
+        ? 'Programme · Hôtel · Billets'
+        : lang === 'pl'
+          ? 'Program · Hotel · Bilety'
+          : 'Schedule · Hotel · Tickets'
+    : lang === 'de'
       ? 'Programm · Ort · Anmeldung'
-      : 'Schedule · Venue · Register';
+      : lang === 'fr'
+        ? 'Programme · Lieu · Inscription'
+        : lang === 'pl'
+          ? 'Program · Miejsce · Zapisy'
+          : 'Schedule · Venue · Register';
 
   const scriptSrc = opts.scriptSrc ?? SCRIPT_URL;
-  const previewPosts = opts.data === 'empty' ? [] : samplePosts(cfg.lang);
+  const previewPosts = opts.data === 'empty' ? [] : samplePosts(lang);
   const nudgeHidden = cfg.format === 'nudge' && opts.data !== 'live' && isNudgeBelowMin(cfg, previewPosts);
 
   const pillLabel =
     cfg.format === 'link'
-      ? de
+      ? lang === 'de'
         ? 'Eingefügter Link (Sugar Push)'
-        : 'Inserted link (Sugar Push)'
+        : lang === 'fr'
+          ? 'Lien inséré (Sugar Push)'
+          : lang === 'pl'
+            ? 'Wstawiony link (Sugar Push)'
+            : 'Inserted link (Sugar Push)'
       : cfg.format === 'badge'
-        ? de
+        ? lang === 'de'
           ? 'E-Mail-Badge (PNG)'
-          : 'Email badge (PNG)'
+          : lang === 'fr'
+            ? 'Badge e-mail (PNG)'
+            : lang === 'pl'
+              ? 'Odznaka e-mail (PNG)'
+              : 'Email badge (PNG)'
         : nudgeHidden
-          ? de
+          ? lang === 'de'
             ? 'Nudge ausgeblendet'
-            : 'Nudge hidden'
-          : de
+            : lang === 'fr'
+              ? 'Rappel masqué'
+              : lang === 'pl'
+                ? 'Wskazówka ukryta'
+                : 'Nudge hidden'
+          : lang === 'de'
             ? 'Dein Sugar-Push-Widget'
-            : 'Your Sugar Push widget';
+            : lang === 'fr'
+              ? 'Votre widget Sugar Push'
+              : lang === 'pl'
+                ? 'Twój widget Sugar Push'
+                : 'Your Sugar Push widget';
+
+  const linkCalloutText =
+    lang === 'de'
+      ? 'Warteliste oder Ticket abzugeben? Zur Community-Pinnwand'
+      : lang === 'fr'
+        ? 'Liste d’attente ou billet à revendre ? Voir le tableau communautaire'
+        : lang === 'pl'
+          ? 'Lista oczekujących lub bilet do oddania? Otwórz tablicę społeczności'
+          : 'Waitlist or ticket to pass on? Visit the community board';
 
   let body: string;
   if (cfg.format === 'link') {
     const linkAttrs = interactive
       ? `href="${escAttr(cfg.eventUrl.trim())}" target="_blank" rel="noopener noreferrer"`
       : 'href="#" onclick="return false"';
-    body = `<div class="sp-frame"><span class="sp-pill">${pillLabel}</span><a class="callout" ${linkAttrs}>${de ? 'Warteliste oder Ticket abzugeben? Zur Community-Pinnwand' : 'Waitlist or ticket to pass on? Visit the community board'} ↗</a></div>`;
+    body = `<div class="sp-frame"><span class="sp-pill">${pillLabel}</span><a class="callout" ${linkAttrs}>${linkCalloutText} ↗</a></div>`;
   } else if (cfg.format === 'badge') {
     const badgeOpts: BadgeOptions = {
       eventId: cfg.eventId.trim(),
-      lang: cfg.lang,
+      lang,
       theme: cfg.theme === 'dark' ? 'dark' : 'light',
       show: cfg.nudgeShow,
       layout: cfg.badgeLayout === '2' ? '2' : '1',
@@ -393,15 +488,27 @@ export function buildPreviewDocument(
       badgeInner = `<a ${linkAttrs} style="display:inline-block;text-decoration:none;"><img src="${escAttr(liveSrc)}" alt="${escAttr(badgeCopy.altText)}" height="${height}" style="display:block;max-width:100%;height:auto;border:0;" /></a>`;
     } else if (badgeHidden) {
       badgeInner = `<div class="sp-hidden-hint">${
-        de
+        lang === 'de'
           ? '<strong>In der E-Mail wird hier ein 1×1 transparentes Pixel ausgeliefert.</strong><br>Sobald wieder ein Eintrag online ist, erscheint das Badge automatisch.'
-          : '<strong>In the email, a 1×1 transparent pixel is returned here.</strong><br>As soon as a post is live again, the badge appears automatically.'
+          : lang === 'fr'
+            ? '<strong>Dans l’e-mail, un pixel transparent 1×1 est renvoyé ici.</strong><br>Dès qu’une annonce est en ligne, le badge réapparaît automatiquement.'
+            : lang === 'pl'
+              ? '<strong>W e-mailu zwracany jest tutaj przezroczysty piksel 1×1.</strong><br>Gdy tylko pojawi się nowe ogłoszenie, odznaka wróci automatycznie.'
+              : '<strong>In the email, a 1×1 transparent pixel is returned here.</strong><br>As soon as a post is live again, the badge appears automatically.'
       }</div>`;
     } else {
       const svg = renderBoardBadgeSvg(badgeCopy, badgeOpts);
       badgeInner = `<a ${linkAttrs} style="display:inline-block;max-width:100%;text-decoration:none;">${svg.replace('<svg ', '<svg style="display:block;max-width:100%;height:auto;" ')}</a>`;
     }
-    body = `<div class="${badgeHidden ? 'sp-frame sp-frame-hidden' : 'sp-frame'}"><span class="${badgeHidden ? 'sp-pill sp-pill-muted' : 'sp-pill'}">${badgeHidden ? (de ? 'Badge ausgeblendet (0)' : 'Badge hidden (0)') : pillLabel}</span>${badgeInner}</div>`;
+    const badgeHiddenPill =
+      lang === 'de'
+        ? 'Badge ausgeblendet (0)'
+        : lang === 'fr'
+          ? 'Badge masqué (0)'
+          : lang === 'pl'
+            ? 'Odznaka ukryta (0)'
+            : 'Badge hidden (0)';
+    body = `<div class="${badgeHidden ? 'sp-frame sp-frame-hidden' : 'sp-frame'}"><span class="${badgeHidden ? 'sp-pill sp-pill-muted' : 'sp-pill'}">${badgeHidden ? badgeHiddenPill : pillLabel}</span>${badgeInner}</div>`;
   } else {
     const markup = embedMarkup(cfg, { preview: interactive ? 'interactive' : true });
     const dataScript =
@@ -412,23 +519,54 @@ export function buildPreviewDocument(
     const widgetHtml = cfg.variant === 'loader' ? `${markup}${dataScript}${loadScript}` : `${dataScript}${loadScript}${markup}`;
     const hiddenHint = nudgeHidden
       ? `<div class="sp-hidden-hint">${
-          de
+          lang === 'de'
             ? '<strong>Auf eurer echten Website ist hier nichts zu sehen.</strong><br>Erst sobald die Mindestanzahl (<code>min</code>) erreicht ist, blendet sich der Hinweis automatisch ein.'
-            : '<strong>Nothing is shown here on your live website.</strong><br>The hint appears automatically once the minimum count (<code>min</code>) is reached.'
+            : lang === 'fr'
+              ? '<strong>Rien ne s’affiche ici sur votre vrai site.</strong><br>Le rappel apparaît automatiquement dès que le nombre minimal (<code>min</code>) est atteint.'
+              : lang === 'pl'
+                ? '<strong>Na waszej prawdziwej stronie nic tu nie widać.</strong><br>Wskazówka pojawi się automatycznie po osiągnięciu minimum (<code>min</code>).'
+                : '<strong>Nothing is shown here on your live website.</strong><br>The hint appears automatically once the minimum count (<code>min</code>) is reached.'
         }</div>`
       : '';
     body = `<div class="${nudgeHidden ? 'sp-frame sp-frame-hidden' : 'sp-frame'}"><span class="${nudgeHidden ? 'sp-pill sp-pill-muted' : 'sp-pill'}">${pillLabel}</span>${widgetHtml}${hiddenHint}</div>`;
   }
 
   const fineText = interactive
-    ? de
+    ? lang === 'de'
       ? 'Interaktive Live-Vorschau: Klicks öffnen euer echtes Event in einem neuen Tab (ohne Tracking). Gestrichelter Rahmen & Labels erscheinen auf eurer echten Website nicht.'
-      : 'Interactive live preview: clicks open your real event in a new tab (no tracking). Dashed frame & labels never appear on your live website.'
-    : de
+      : lang === 'fr'
+        ? 'Aperçu interactif en direct : les clics ouvrent votre vrai événement dans un nouvel onglet (sans suivi). Le cadre en pointillés et les étiquettes n’apparaissent pas sur votre site.'
+        : lang === 'pl'
+          ? 'Interaktywny podgląd na żywo: kliknięcia otwierają prawdziwe wydarzenie w nowej karcie (bez śledzenia). Przerywana ramka i etykiety nie pojawiają się na waszej stronie.'
+          : 'Interactive live preview: clicks open your real event in a new tab (no tracking). Dashed frame & labels never appear on your live website.'
+    : lang === 'de'
       ? 'Vorschau: Gestrichelter Rahmen & Labels dienen nur zur Orientierung und erscheinen auf eurer echten Website nicht. Klicks sind deaktiviert.'
-      : 'Preview: Dashed frame & labels are for orientation only and never appear on your live website. Clicks are disabled.';
+      : lang === 'fr'
+        ? 'Aperçu : le cadre en pointillés et les étiquettes servent uniquement de repère et n’apparaissent pas sur votre site. Les clics sont désactivés.'
+        : lang === 'pl'
+          ? 'Podgląd: przerywana ramka i etykiety służą tylko orientacji i nie pojawiają się na waszej stronie. Kliknięcia są wyłączone.'
+          : 'Preview: Dashed frame & labels are for orientation only and never appear on your live website. Clicks are disabled.';
 
-  return `<!doctype html><html lang="${cfg.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  const regHeading =
+    lang === 'de' ? 'Anmeldung' : lang === 'fr' ? 'Inscription' : lang === 'pl' ? 'Rejestracja' : 'Registration';
+  const statusBadge =
+    lang === 'de'
+      ? 'Ausverkauft · Warteliste'
+      : lang === 'fr'
+        ? 'Complet · Liste d’attente'
+        : lang === 'pl'
+          ? 'Wyprzedane · Lista oczekujących'
+          : 'Sold out · Waitlist';
+  const regBtn =
+    lang === 'de'
+      ? 'Anmeldung / auf die Warteliste'
+      : lang === 'fr'
+        ? 'Inscription / liste d’attente'
+        : lang === 'pl'
+          ? 'Rejestracja / lista oczekujących'
+          : 'Registration / Join waitlist';
+
+  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box}html{color-scheme:${dark ? 'dark' : 'light'}}
 body{margin:0;padding:18px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:${bg};color:${fg};line-height:1.5}
@@ -452,11 +590,11 @@ h1{margin:0;font-family:${headFont};font-size:23px;line-height:1.15}
 .fine{font-size:11px;color:${muted};margin-top:12px;opacity:.9}
 </style></head><body><div class="site">
 <div class="nav"><span class="brand">${escAttr(ex.name)}</span><span class="nav-links">${navItems}</span></div>
-<h1>${de ? 'Anmeldung' : 'Registration'}</h1>
-<div class="meta">${[escAttr(ex.dateLabel[cfg.lang]), escAttr(ex.place[cfg.lang]), metaSuffix].filter(Boolean).join(' · ')}</div>
+<h1>${regHeading}</h1>
+<div class="meta">${[escAttr(ex.dateLabel[lang]), escAttr(ex.place[lang]), metaSuffix].filter(Boolean).join(' · ')}</div>
 <div class="card">
-<div class="row"><strong>Full Weekend Pass</strong><span class="status">${de ? 'Ausverkauft · Warteliste' : 'Sold out · Waitlist'}</span></div>
-<div class="btn">${de ? 'Anmeldung / auf die Warteliste' : 'Registration / Join waitlist'}</div>
+<div class="row"><strong>Full Weekend Pass</strong><span class="status">${statusBadge}</span></div>
+<div class="btn">${regBtn}</div>
 ${body}
 </div>
 <div class="fine">${fineText}</div>

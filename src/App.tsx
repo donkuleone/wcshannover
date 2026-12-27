@@ -38,7 +38,7 @@ import {
   isProEvent,
 } from './lib/filter.ts';
 import { normalizeKey } from './lib/geo.ts';
-import { getBcp47Locale, getCurrentLocale, getLocalizedRoute, t } from './lib/i18n.ts';
+import { getBcp47Locale, getCurrentLocale, getLocalizedRoute, pickPublic, t } from './lib/i18n.ts';
 import {
   DEFAULT_PLANNER_FILTER,
   buildPlannerFilterSearch,
@@ -586,10 +586,26 @@ export function App() {
           <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
             <div>
               <span class="text-xs font-bold uppercase tracking-wider text-wcsPink-500">
-                {locale === 'en' ? 'Live Calendar & Event Map' : 'Live-Kalender & Event-Karte'}
+                {pickPublic(
+                  {
+                    de: 'Live-Kalender & Event-Karte',
+                    en: 'Live Calendar & Event Map',
+                    fr: 'Calendrier en direct & carte',
+                    pl: 'Kalendarz na żywo i mapa wydarzeń',
+                  },
+                  locale,
+                )}
               </span>
               <h2 class="text-2xl sm:text-3xl font-extrabold text-wcsNavy-900 dark:text-white">
-                {locale === 'en' ? 'Events, Socials & Classes' : 'Veranstaltungen & Kurse'}
+                {pickPublic(
+                  {
+                    de: 'Veranstaltungen & Kurse',
+                    en: 'Events, Socials & Classes',
+                    fr: 'Événements, Socials & Cours',
+                    pl: 'Wydarzenia, Socials i Kursy',
+                  },
+                  locale,
+                )}
               </h2>
             </div>
 
@@ -615,7 +631,15 @@ export function App() {
                   class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
                 >
                   <span>
-                    {locale === 'en' ? 'Pro & Teacher Radar →' : 'Pro- & Trainer-Radar →'}
+                    {pickPublic(
+                      {
+                        de: 'Pro- & Trainer-Radar →',
+                        en: 'Pro & Teacher Radar →',
+                        fr: 'Radar Pros & Enseignants →',
+                        pl: 'Radar Pros i instruktorów →',
+                      },
+                      locale,
+                    )}
                   </span>
                 </a>
               )}
@@ -641,19 +665,55 @@ export function App() {
             <div class="min-w-0 flex-1 text-xs sm:text-sm text-wcsNavy-700 dark:text-slate-300 leading-relaxed">
               {locale === 'en' ? (
                 <p>
-                  <strong class="font-semibold text-wcsNavy-900 dark:text-white">Note:</strong>{' '}
-                  Events are collected{' '}
                   <strong class="font-semibold text-wcsNavy-900 dark:text-white">
-                    automatically
+                    {pickPublic(
+                      { de: 'Hinweis:', en: 'Note:', fr: 'Remarque :', pl: 'Informacja:' },
+                      locale,
+                    )}
                   </strong>{' '}
-                  from public organizer sources (clubs, dance schools, WSDC registry).
+                  {pickPublic(
+                    {
+                      de: 'Termine werden',
+                      en: 'Events are collected',
+                      fr: 'Les événements sont collectés',
+                      pl: 'Wydarzenia są zbierane',
+                    },
+                    locale,
+                  )}{' '}
+                  <strong class="font-semibold text-wcsNavy-900 dark:text-white">
+                    {pickPublic(
+                      {
+                        de: 'automatisch',
+                        en: 'automatically',
+                        fr: 'automatiquement',
+                        pl: 'automatycznie',
+                      },
+                      locale,
+                    )}
+                  </strong>{' '}
+                  {pickPublic(
+                    {
+                      de: 'aus öffentlichen Quellen gesammelt.',
+                      en: 'from public organizer sources (clubs, dance schools, WSDC registry).',
+                      fr: 'à partir de sources publiques d’organisateurs (clubs, écoles de danse, registre WSDC).',
+                      pl: 'z publicznych źródeł organizatorów (kluby, szkoły tańca, rejestr WSDC).',
+                    },
+                    locale,
+                  )}
                   <span
                     id="content-notice-details"
                     class={noticeExpanded ? 'block mt-1.5 sm:mt-0 sm:inline' : 'hidden sm:inline'}
                   >
                     {' '}
-                    Please double-check the official organizer website before traveling. You can
-                    report missing events or corrections via{' '}
+                    {pickPublic(
+                      {
+                        de: 'Bitte prüfe vor der Anreise kurz die offizielle Website des Veranstalters. Fehlende Events oder Korrekturen meldest du über',
+                        en: 'Please double-check the official organizer website before traveling. You can report missing events or corrections via',
+                        fr: 'Vérifiez toujours le site officiel de l’organisateur avant de vous déplacer. Signalez les événements manquants ou corrections via',
+                        pl: 'Przed wyjazdem sprawdź oficjalną stronę organizatora. Brakujące wydarzenia lub poprawki możesz zgłosić przez',
+                      },
+                      locale,
+                    )}{' '}
                     <button
                       type="button"
                       id="open-submit-modal-notice"
@@ -663,7 +723,15 @@ export function App() {
                       }}
                       class="font-semibold text-wcsPink-600 dark:text-wcsPink-400 underline hover:no-underline cursor-pointer"
                     >
-                      "Submit event"
+                      {pickPublic(
+                        {
+                          de: '„Event melden“',
+                          en: '"Submit event"',
+                          fr: '« Proposer un événement »',
+                          pl: '„Zgłoś wydarzenie”',
+                        },
+                        locale,
+                      )}
                     </button>
                     .
                   </span>
@@ -1148,7 +1216,15 @@ export function App() {
         >
           <div class="space-y-1">
             <span class="block text-[11px] font-bold uppercase tracking-wider text-wcsPink-500">
-              {locale === 'en' ? 'Planning & Tools' : 'Planung & Werkzeuge'}
+              {pickPublic(
+                {
+                  de: 'Planung & Werkzeuge',
+                  en: 'Planning & Tools',
+                  fr: 'Planification & outils',
+                  pl: 'Planowanie i narzędzia',
+                },
+                locale,
+              )}
             </span>
             <h2
               id="werkzeuge-heading"
@@ -1158,9 +1234,15 @@ export function App() {
                 ? locale === 'en'
                   ? 'Jump straight to Event Planner, Local Clubs & BPM Counter'
                   : 'Direkt zu Event-Planer, Anbieter-Vergleich & BPM-Zähler'
-                : locale === 'en'
-                  ? 'Jump straight to Event Planner, Pro Radar & BPM Counter'
-                  : 'Direkt zu Event-Planer, Pro-Radar & BPM Counter'}
+                : pickPublic(
+                    {
+                      de: 'Direkt zu Event-Planer, Pro-Radar & BPM Counter',
+                      en: 'Jump straight to Event Planner, Pro Radar & BPM Counter',
+                      fr: 'Accès direct au planificateur, radar Pro & BPM Counter',
+                      pl: 'Przejdź od razu do planera, radaru Pro i BPM Counter',
+                    },
+                    locale,
+                  )}
             </h2>
           </div>
 

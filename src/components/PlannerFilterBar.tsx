@@ -3,7 +3,7 @@ import { ACTIVE_BRAND } from '../brands/index.ts';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { LOCATION_PIN_INNER_PATH, LOCATION_PIN_OUTER_PATH } from '../lib/brandIcons.ts';
 import { calculateHaversineKm, getContinentLabel, resolveContinentCode } from '../lib/geo.ts';
-import { getCountryName, getCurrentLocale, t, type Locale, type TranslationKey } from '../lib/i18n.ts';
+import { getCountryName, getCurrentLocale, pickPublic, t, type Locale, type TranslationKey } from '../lib/i18n.ts';
 import {
   arePlannerCategoriesEqual,
   getPlannerCategoryCounts,
@@ -430,9 +430,15 @@ export function PlannerFilterBar({
           })}
         </div>
         <span class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
-          {locale === 'en'
-            ? 'Regular events only · Pro & WSDC stay active below'
-            : 'Filtert reguläre Events · Pro & WSDC über Quellen unten'}
+          {pickPublic(
+            {
+              de: 'Filtert reguläre Events · Pro & WSDC über Quellen unten',
+              en: 'Regular events only · Pro & WSDC stay active below',
+              fr: 'Événements réguliers uniquement · Pro & WSDC restent actifs ci-dessous',
+              pl: 'Tylko wydarzenia regularne · Pro i WSDC pozostają aktywne poniżej',
+            },
+            locale,
+          )}
         </span>
         {onToggleWatchlist && (
           <button
@@ -440,11 +446,15 @@ export function PlannerFilterBar({
             id="planner-watchlist-toggle"
             aria-pressed={isWatchlistActive}
             onClick={onToggleWatchlist}
-            title={
-              locale === 'en'
-                ? 'Show saved events only (My WCS Year)'
-                : 'Nur gemerkte Events anzeigen (Mein WCS-Jahr)'
-            }
+            title={pickPublic(
+              {
+                de: 'Nur gemerkte Events anzeigen (Mein WCS-Jahr)',
+                en: 'Show saved events only (My WCS Year)',
+                fr: 'Afficher uniquement les favoris (Mon année WCS)',
+                pl: 'Pokaż tylko zapisane wydarzenia (Mój rok WCS)',
+              },
+              locale,
+            )}
             class={`sm:ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
               watchlistMode === 'shared'
                 ? 'bg-violet-600 text-white border-violet-600 shadow-xs'
@@ -458,12 +468,24 @@ export function PlannerFilterBar({
             <span aria-hidden="true">{isWatchlistActive || savedCount > 0 ? '★' : '☆'}</span>
             <span>
               {watchlistMode === 'shared'
-                ? locale === 'en'
-                  ? 'Shared watchlist'
-                  : 'Geteilte Merkliste'
-                : locale === 'en'
-                  ? 'Watchlist'
-                  : 'Merkliste'}
+                ? pickPublic(
+                    {
+                      de: 'Geteilte Merkliste',
+                      en: 'Shared watchlist',
+                      fr: 'Favoris partagés',
+                      pl: 'Udostępniona lista',
+                    },
+                    locale,
+                  )
+                : pickPublic(
+                    {
+                      de: 'Merkliste',
+                      en: 'Watchlist',
+                      fr: 'Favoris',
+                      pl: 'Zapisane',
+                    },
+                    locale,
+                  )}
             </span>
             {watchlistMode !== 'shared' && savedCount > 0 && (
               <span class="text-[10px] opacity-85">({savedCount})</span>
@@ -524,7 +546,15 @@ export function PlannerFilterBar({
               value={state.homeCity}
               options={homeCityOptions}
               quickPickKeys={HOME_QUICK_PICKS}
-              searchPlaceholder={locale === 'en' ? 'Search location...' : 'Standort suchen...'}
+              searchPlaceholder={pickPublic(
+                {
+                  de: 'Standort suchen...',
+                  en: 'Search location...',
+                  fr: 'Rechercher une ville…',
+                  pl: 'Szukaj lokalizacji…',
+                },
+                locale,
+              )}
               dimmed={state.regionalScope === 'off'}
               onChange={(nextHome) => {
                 const patch: Partial<PlannerFilterState> = { homeCity: nextHome };
@@ -671,23 +701,31 @@ export function PlannerFilterBar({
           <div class="lg:col-span-3">
             <label for="planner-country-filter" class="sr-only">
               {regionOptions.length > 0
-                ? locale === 'en'
-                  ? 'Country or region'
-                  : 'Land oder Region'
-                : locale === 'en'
-                  ? 'Country'
-                  : 'Land'}
+                ? pickPublic(
+                    {
+                      de: 'Land oder Region',
+                      en: 'Country or region',
+                      fr: 'Pays ou région',
+                      pl: 'Kraj lub region',
+                    },
+                    locale,
+                  )
+                : pickPublic({ de: 'Land', en: 'Country', fr: 'Pays', pl: 'Kraj' }, locale)}
             </label>
             <SearchableCityCombobox
               id="planner-country-filter"
               ariaLabel={
                 regionOptions.length > 0
-                  ? locale === 'en'
-                    ? 'Country or region'
-                    : 'Land oder Region'
-                  : locale === 'en'
-                    ? 'Country'
-                    : 'Land'
+                  ? pickPublic(
+                      {
+                        de: 'Land oder Region',
+                        en: 'Country or region',
+                        fr: 'Pays ou région',
+                        pl: 'Kraj lub region',
+                      },
+                      locale,
+                    )
+                  : pickPublic({ de: 'Land', en: 'Country', fr: 'Pays', pl: 'Kraj' }, locale)
               }
               value={state.country}
               options={countryAndRegionOptions}
@@ -695,23 +733,55 @@ export function PlannerFilterBar({
                 key: 'all',
                 label:
                   regionOptions.length > 0
-                    ? `${locale === 'en' ? 'All countries & regions' : 'Alle Länder & Regionen'}${!loading ? ` (${countryOptions.length})` : ''}`
-                    : `${locale === 'en' ? 'All countries' : 'Alle Länder'}${!loading ? ` (${countryOptions.length})` : ''}`,
+                    ? `${pickPublic(
+                        {
+                          de: 'Alle Länder & Regionen',
+                          en: 'All countries & regions',
+                          fr: 'Tous les pays & régions',
+                          pl: 'Wszystkie kraje i regiony',
+                        },
+                        locale,
+                      )}${!loading ? ` (${countryOptions.length})` : ''}`
+                    : `${pickPublic(
+                        {
+                          de: 'Alle Länder',
+                          en: 'All countries',
+                          fr: 'Tous les pays',
+                          pl: 'Wszystkie kraje',
+                        },
+                        locale,
+                      )}${!loading ? ` (${countryOptions.length})` : ''}`,
               }}
               searchPlaceholder={
                 regionOptions.length > 0
-                  ? locale === 'en'
-                    ? 'Filter country or region...'
-                    : 'Land oder Region filtern...'
-                  : locale === 'en'
-                    ? 'Filter country...'
-                    : 'Land filtern...'
+                  ? pickPublic(
+                      {
+                        de: 'Land oder Region filtern...',
+                        en: 'Filter country or region...',
+                        fr: 'Filtrer un pays ou une région…',
+                        pl: 'Filtruj kraj lub region…',
+                      },
+                      locale,
+                    )
+                  : pickPublic(
+                      {
+                        de: 'Land filtern...',
+                        en: 'Filter country...',
+                        fr: 'Filtrer un pays…',
+                        pl: 'Filtruj kraj…',
+                      },
+                      locale,
+                    )
               }
-              emptyText={
-                locale === 'en'
-                  ? 'No matching country or region found.'
-                  : 'Kein passendes Land bzw. keine Region gefunden.'
-              }
+              emptyText={pickPublic(
+                {
+                  de: 'Kein passendes Land bzw. keine Region gefunden.',
+                  en: 'No matching country or region found.',
+                  fr: 'Aucun pays ni région correspondants.',
+                  pl: 'Nie znaleziono pasującego kraju ani regionu.',
+                },
+                locale,
+              )}
               fullWidth
               onChange={(val) => {
                 onUpdateState({ country: val, city: 'all' });
@@ -766,12 +836,24 @@ export function PlannerFilterBar({
                 key: 'all',
                 label: `${t('filter.allClubs', locale)}${!loading ? ` (${clubOptions.length})` : ''}`,
               }}
-              searchPlaceholder={locale === 'en' ? 'Search organizer...' : 'Veranstalter suchen...'}
-              emptyText={
-                locale === 'en'
-                  ? 'No matching organizer found.'
-                  : 'Kein passender Veranstalter gefunden.'
-              }
+              searchPlaceholder={pickPublic(
+                {
+                  de: 'Veranstalter suchen...',
+                  en: 'Search organizer...',
+                  fr: 'Rechercher un organisateur…',
+                  pl: 'Szukaj organizatora…',
+                },
+                locale,
+              )}
+              emptyText={pickPublic(
+                {
+                  de: 'Kein passender Veranstalter gefunden.',
+                  en: 'No matching organizer found.',
+                  fr: 'Aucun organisateur correspondant.',
+                  pl: 'Nie znaleziono pasującego organizatora.',
+                },
+                locale,
+              )}
               fullWidth
               onChange={(val) => {
                 onUpdateState({ club: val });

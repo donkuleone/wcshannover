@@ -4,7 +4,7 @@ import { trackUmamiEvent } from '../lib/analytics.ts';
 import { ACTIVE_BRAND, getLocalizedClaim, SITE_CONFIG } from '../lib/config.ts';
 import { isRegionalEvent } from '../lib/filter.ts';
 import { formatCityDisplayName } from '../lib/geo.ts';
-import { getCurrentLocale, getLocalizedRoute, t } from '../lib/i18n.ts';
+import { getCurrentLocale, getLocalizedRoute, pickPublic, t } from '../lib/i18n.ts';
 import {
   computeCityToEventDistanceKm,
   computeHighlightItemsPerPage,
@@ -362,18 +362,40 @@ export function HeroSection({
                       </span>
                     </h1>
                     <p class="text-sm sm:text-base font-bold tracking-tight text-wcsPink-600 dark:text-wcsPink-400">
-                      Every floor matters – from your hometown to global events.
+                      {pickPublic(
+                        {
+                          de: 'Every floor matters – from your hometown to global events.',
+                          en: 'Every floor matters – from your hometown to global events.',
+                          fr: 'Chaque piste compte – de votre ville locale aux événements mondiaux.',
+                          pl: 'Każdy parkiet ma znaczenie – od lokalnych imprez po światowe wydarzenia.',
+                        },
+                        locale,
+                      )}
                     </p>
                     <p class="text-sm text-wcsNavy-700 dark:text-slate-300 max-w-xl xl:max-w-3xl leading-relaxed">
-                      {locale === 'en'
-                        ? 'Curated West Coast Swing calendar for socials, Pro workshops & WSDC festivals – with map, watchlist, calendar sync and a fair noticeboard for tickets & registration partners. '
-                        : 'Kuratierter West Coast Swing Kalender für Socials, Pro-Workshops & WSDC-Festivals – mit Karte, Merkliste, Kalender-Abo und fairer Pinnwand für Tickets & Anmeldepartner. '}
+                      {pickPublic(
+                        {
+                          de: 'Kuratierter West Coast Swing Kalender für Socials, Pro-Workshops & WSDC-Festivals – mit Karte, Merkliste, Kalender-Abo und fairer Pinnwand für Tickets & Anmeldepartner. ',
+                          en: 'Curated West Coast Swing calendar for socials, Pro workshops & WSDC festivals – with map, watchlist, calendar sync and a fair noticeboard for tickets & registration partners. ',
+                          fr: 'Calendrier West Coast Swing organisé pour socials, workshops Pro et festivals WSDC – avec carte, favoris, abonnement calendrier et tableau d’échange équitable pour billets et partenaires. ',
+                          pl: 'Starannie prowadzony kalendarz West Coast Swing dla socialów, warsztatów Pro i festiwali WSDC – z mapą, listą obserwowanych, subskrypcją kalendarza oraz uczciwą tablicą wymiany biletów i partnerów. ',
+                        },
+                        locale,
+                      )}
                       <a
                         href={getLocalizedRoute('about', locale)}
                         onClick={() => trackUmamiEvent('About (Hero)')}
                         class="inline-flex items-center gap-1 underline underline-offset-4 decoration-dotted font-semibold text-wcsNavy-500 dark:text-slate-400 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors whitespace-nowrap"
                       >
-                        {locale === 'en' ? 'About the project →' : 'Über das Projekt →'}
+                        {pickPublic(
+                          {
+                            de: 'Über das Projekt →',
+                            en: 'About the project →',
+                            fr: 'À propos du projet →',
+                            pl: 'O projekcie →',
+                          },
+                          locale,
+                        )}
                       </a>
                     </p>
                   </>
@@ -417,7 +439,15 @@ export function HeroSection({
                           </svg>
                         </span>
                         <span>
-                          {locale === 'en' ? 'Quick Tour' : 'Kurz-Tour'}{' '}
+                          {pickPublic(
+                            {
+                              de: 'Kurz-Tour',
+                              en: 'Quick Tour',
+                              fr: 'Aperçu rapide',
+                              pl: 'Szybki przewodnik',
+                            },
+                            locale,
+                          )}{' '}
                           <span class="font-semibold opacity-65">
                             (
                             {locale === 'en'
@@ -439,7 +469,17 @@ export function HeroSection({
                 href="#veranstaltungen"
                 class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white shadow-sm transition-colors"
               >
-                <span>{locale === 'en' ? 'Browse events' : 'Zu den Terminen'}</span>
+                <span>
+                  {pickPublic(
+                    {
+                      de: 'Zu den Terminen',
+                      en: 'Browse events',
+                      fr: 'Voir les événements',
+                      pl: 'Przeglądaj wydarzenia',
+                    },
+                    locale,
+                  )}
+                </span>
                 <span aria-hidden="true">↓</span>
               </a>
 
@@ -448,14 +488,40 @@ export function HeroSection({
                   href={getLocalizedRoute('swapBoard', locale)}
                   id="open-swap-board-hero"
                   onClick={() => trackUmamiEvent('Swap Board (Hero)')}
-                  aria-label={locale === 'en' ? 'Ticket Swap & Partner Search' : 'Ticket-Tausch & Partnersuche'}
-                  title={locale === 'en' ? 'Ticket Swap & Partner Search' : 'Ticket-Tausch & Partnersuche'}
+                  aria-label={pickPublic(
+                    {
+                      de: 'Ticket-Tausch & Partnersuche',
+                      en: 'Ticket Swap & Partner Search',
+                      fr: 'Échange de billets & recherche de partenaire',
+                      pl: 'Wymiana biletów i szukanie partnera',
+                    },
+                    locale,
+                  )}
+                  title={pickPublic(
+                    {
+                      de: 'Ticket-Tausch & Partnersuche',
+                      en: 'Ticket Swap & Partner Search',
+                      fr: 'Échange de billets & recherche de partenaire',
+                      pl: 'Wymiana biletów i szukanie partnera',
+                    },
+                    locale,
+                  )}
                   class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsPink-500/50 text-wcsNavy-900 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
                 >
                   <svg class="w-4 h-4 text-wcsPink-500 shrink-0" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                     <path fill="currentColor" transform="rotate(35 12 12)" d={PIN_ICON_PATH} />
                   </svg>
-                  <span>{locale === 'en' ? 'Tickets & Partners' : 'Tickets & Partner'}</span>
+                  <span>
+                    {pickPublic(
+                      {
+                        de: 'Tickets & Partner',
+                        en: 'Tickets & Partners',
+                        fr: 'Billets & partenaires',
+                        pl: 'Bilety i partnerzy',
+                      },
+                      locale,
+                    )}
+                  </span>
                 </a>
               )}
 
@@ -481,7 +547,15 @@ export function HeroSection({
                     />
                   </svg>
                   <span>
-                    {locale === 'en' ? 'Pro & Teacher Radar' : 'Pro- & Trainer-Radar'}
+                    {pickPublic(
+                      {
+                        de: 'Pro- & Trainer-Radar',
+                        en: 'Pro & Teacher Radar',
+                        fr: 'Radar Pros & Enseignants',
+                        pl: 'Radar Pros i instruktorów',
+                      },
+                      locale,
+                    )}
                   </span>
                 </a>
               )}
@@ -585,22 +659,40 @@ export function HeroSection({
                     d="M3 12h3.5l2.2-6.5 3.6 13 2.5-8.5L16.8 12H21"
                   />
                 </svg>
-                <span>{locale === 'en' ? 'BPM Counter' : 'BPM-Zähler'}</span>
+                <span>
+                  {pickPublic(
+                    {
+                      de: 'BPM-Zähler',
+                      en: 'BPM Counter',
+                      fr: 'BPM Counter',
+                      pl: 'BPM Counter',
+                    },
+                    locale,
+                  )}
+                </span>
               </button>
 
               <button
                 type="button"
                 id="random-song-btn"
-                title={
-                  locale === 'en'
-                    ? 'Play a random community track'
-                    : 'Zufälligen Community-Song abspielen'
-                }
-                aria-label={
-                  locale === 'en'
-                    ? 'Play a random community track'
-                    : 'Zufälligen Community-Song abspielen'
-                }
+                title={pickPublic(
+                  {
+                    de: 'Zufälligen Community-Song abspielen',
+                    en: 'Play a random community track',
+                    fr: 'Lire un morceau aléatoire de la communauté',
+                    pl: 'Odtwórz losowy utwór społeczności',
+                  },
+                  locale,
+                )}
+                aria-label={pickPublic(
+                  {
+                    de: 'Zufälligen Community-Song abspielen',
+                    en: 'Play a random community track',
+                    fr: 'Lire un morceau aléatoire de la communauté',
+                    pl: 'Odtwórz losowy utwór społeczności',
+                  },
+                  locale,
+                )}
                 onClick={() => songPlayerRef.current?.playRandom()}
                 class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 transition-colors cursor-pointer"
               >
@@ -618,7 +710,17 @@ export function HeroSection({
                     d="M9 19V6l12-3v13M9 19a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Zm12-3a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z"
                   />
                 </svg>
-                <span>{locale === 'en' ? 'Random track' : 'Zufallssong'}</span>
+                <span>
+                  {pickPublic(
+                    {
+                      de: 'Zufallssong',
+                      en: 'Random track',
+                      fr: 'Morceau aléatoire',
+                      pl: 'Losowy utwór',
+                    },
+                    locale,
+                  )}
+                </span>
               </button>
             </div>
 
@@ -640,24 +742,56 @@ export function HeroSection({
                   <div class="min-w-0">
                     <span class="block text-[11px] font-bold uppercase tracking-wider text-wcsPink-500">
                       {isSugarPush && effectiveSugarPushTab === 'near-me'
-                        ? locale === 'en'
-                          ? `Within ${sugarPushBuckets?.nearMeRadiusKm ?? SUGARPUSH_NEAR_ME_RADIUS_KM} km`
-                          : `Im Umkreis von ${sugarPushBuckets?.nearMeRadiusKm ?? SUGARPUSH_NEAR_ME_RADIUS_KM} km`
-                        : locale === 'en'
-                          ? 'Upcoming'
-                          : 'Nächste Termine'}
+                        ? pickPublic(
+                            {
+                              de: `Im Umkreis von ${sugarPushBuckets?.nearMeRadiusKm ?? SUGARPUSH_NEAR_ME_RADIUS_KM} km`,
+                              en: `Within ${sugarPushBuckets?.nearMeRadiusKm ?? SUGARPUSH_NEAR_ME_RADIUS_KM} km`,
+                              fr: `Dans un rayon de ${sugarPushBuckets?.nearMeRadiusKm ?? SUGARPUSH_NEAR_ME_RADIUS_KM} km`,
+                              pl: `W promieniu ${sugarPushBuckets?.nearMeRadiusKm ?? SUGARPUSH_NEAR_ME_RADIUS_KM} km`,
+                            },
+                            locale,
+                          )
+                        : pickPublic(
+                            {
+                              de: 'Nächste Termine',
+                              en: 'Upcoming',
+                              fr: 'À venir',
+                              pl: 'Nadchodzące',
+                            },
+                            locale,
+                          )}
                     </span>
                     <h2 class="text-base sm:text-lg font-extrabold text-wcsNavy-900 dark:text-white leading-tight">
                       {isSugarPush
                         ? effectiveSugarPushTab === 'near-me' && userLocation?.label
-                          ? locale === 'en'
-                            ? `Near ${userLocation.label}`
-                            : `Rund um ${userLocation.label}`
+                          ? pickPublic(
+                              {
+                                de: `Rund um ${userLocation.label}`,
+                                en: `Near ${userLocation.label}`,
+                                fr: `Autour de ${userLocation.label}`,
+                                pl: `W pobliżu: ${userLocation.label}`,
+                              },
+                              locale,
+                            )
                           : effectiveSugarPushTab === 'near-me'
-                            ? locale === 'en'
-                              ? 'Events near you'
-                              : 'Events in deiner Nähe'
-                            : 'Highlights'
+                            ? pickPublic(
+                                {
+                                  de: 'Events in deiner Nähe',
+                                  en: 'Events near you',
+                                  fr: 'Événements près de vous',
+                                  pl: 'Wydarzenia w pobliżu',
+                                },
+                                locale,
+                              )
+                            : pickPublic(
+                                {
+                                  de: 'Highlights',
+                                  en: 'Highlights',
+                                  fr: 'À la une',
+                                  pl: 'Polecane',
+                                },
+                                locale,
+                              )
                         : locale === 'en'
                           ? 'Regional Highlights'
                           : 'Regionale Highlights'}
@@ -687,7 +821,16 @@ export function HeroSection({
                             : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500'
                         }`}
                       >
-                        {locale === 'en' ? 'WSDC Europe' : 'WSDC Europa'} ({sugarPushBuckets.wsdcEu.length})
+                        {pickPublic(
+                          {
+                            de: 'WSDC Europa',
+                            en: 'WSDC Europe',
+                            fr: 'WSDC Europe',
+                            pl: 'WSDC Europa',
+                          },
+                          locale,
+                        )}{' '}
+                        ({sugarPushBuckets.wsdcEu.length})
                       </button>
 
                       <button
@@ -700,7 +843,16 @@ export function HeroSection({
                             : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500'
                         }`}
                       >
-                        {locale === 'en' ? 'WSDC Global' : 'WSDC weltweit'} ({sugarPushBuckets.wsdcGlobal.length})
+                        {pickPublic(
+                          {
+                            de: 'WSDC weltweit',
+                            en: 'WSDC Global',
+                            fr: 'WSDC Monde',
+                            pl: 'WSDC Świat',
+                          },
+                          locale,
+                        )}{' '}
+                        ({sugarPushBuckets.wsdcGlobal.length})
                       </button>
 
                       <button
@@ -713,7 +865,16 @@ export function HeroSection({
                             : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500'
                         }`}
                       >
-                        {locale === 'en' ? 'Pro Events' : 'Pro-Events'} ({sugarPushBuckets.pro.length})
+                        {pickPublic(
+                          {
+                            de: 'Pro-Events',
+                            en: 'Pro Events',
+                            fr: 'Pro Events',
+                            pl: 'Pro Events',
+                          },
+                          locale,
+                        )}{' '}
+                        ({sugarPushBuckets.pro.length})
                       </button>
 
                       <div class="inline-flex items-center gap-0.5">
@@ -750,14 +911,41 @@ export function HeroSection({
                           </svg>
                           <span>
                             {locating
-                              ? locale === 'en'
-                                ? 'Locating…'
-                                : 'Suche…'
+                              ? pickPublic(
+                                  { de: 'Suche…', en: 'Locating…', fr: 'Localisation…', pl: 'Lokalizowanie…' },
+                                  locale,
+                                )
                               : userLocation
-                                ? `${userLocation.label ? (locale === 'en' ? `Near ${userLocation.label}` : `Bei ${userLocation.label}`) : locale === 'en' ? 'Near me' : 'In der Nähe'} (${sugarPushBuckets.nearMe.length})`
-                                : locale === 'en'
-                                  ? 'Near me'
-                                  : 'In meiner Nähe'}
+                                ? `${
+                                    userLocation.label
+                                      ? pickPublic(
+                                          {
+                                            de: `Bei ${userLocation.label}`,
+                                            en: `Near ${userLocation.label}`,
+                                            fr: `Près de ${userLocation.label}`,
+                                            pl: `Blisko: ${userLocation.label}`,
+                                          },
+                                          locale,
+                                        )
+                                      : pickPublic(
+                                          {
+                                            de: 'In der Nähe',
+                                            en: 'Near me',
+                                            fr: 'Près de moi',
+                                            pl: 'W pobliżu',
+                                          },
+                                          locale,
+                                        )
+                                  } (${sugarPushBuckets.nearMe.length})`
+                                : pickPublic(
+                                    {
+                                      de: 'In meiner Nähe',
+                                      en: 'Near me',
+                                      fr: 'Près de moi',
+                                      pl: 'W pobliżu',
+                                    },
+                                    locale,
+                                  )}
                           </span>
                         </button>
                         {userLocation && (
@@ -765,8 +953,24 @@ export function HeroSection({
                             type="button"
                             id="hero-near-me-clear"
                             onClick={handleClearUserLocation}
-                            title={locale === 'en' ? 'Clear saved location' : 'Gespeicherten Standort entfernen'}
-                            aria-label={locale === 'en' ? 'Clear saved location' : 'Gespeicherten Standort entfernen'}
+                            title={pickPublic(
+                              {
+                                de: 'Gespeicherten Standort entfernen',
+                                en: 'Clear saved location',
+                                fr: 'Effacer le lieu enregistré',
+                                pl: 'Usuń zapisaną lokalizację',
+                              },
+                              locale,
+                            )}
+                            aria-label={pickPublic(
+                              {
+                                de: 'Gespeicherten Standort entfernen',
+                                en: 'Clear saved location',
+                                fr: 'Effacer le lieu enregistré',
+                                pl: 'Usuń zapisaną lokalizację',
+                              },
+                              locale,
+                            )}
                             class="inline-flex items-center justify-center w-5 h-5 rounded-full text-[11px] font-bold text-wcsNavy-500 dark:text-slate-400 hover:bg-wcsNavy-200 dark:hover:bg-slate-700 hover:text-wcsNavy-900 dark:hover:text-white cursor-pointer"
                           >
                             ×
@@ -787,7 +991,15 @@ export function HeroSection({
                           }
                           class="self-start text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
                         >
-                          {locale === 'en' ? 'All local events →' : 'Alle lokalen Events →'}
+                          {pickPublic(
+                            {
+                              de: 'Alle lokalen Events →',
+                              en: 'All local events →',
+                              fr: 'Tous les événements locaux →',
+                              pl: 'Wszystkie lokalne wydarzenia →',
+                            },
+                            locale,
+                          )}
                         </a>
                       )}
 

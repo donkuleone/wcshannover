@@ -34,6 +34,7 @@ import { cleanRegionLabel, formatRadiusKm } from '../lib/geo.ts';
 import { getOrganizerAnchorHref } from '../lib/organizers.ts';
 import {
   getCurrentLocale,
+  pickPublic,
   t,
   translateLocationDetailTag,
   translateRecurrence,
@@ -430,7 +431,15 @@ function CompactDescription({
               }
               class="text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
             >
-              {locale === 'en' ? 'More details →' : 'Mehr Details →'}
+              {pickPublic(
+                {
+                  de: 'Mehr Details →',
+                  en: 'More details →',
+                  fr: 'Plus de détails →',
+                  pl: 'Więcej szczegółów →',
+                },
+                locale,
+              )}
             </a>
           )}
         </div>
@@ -1055,7 +1064,15 @@ export function EventCard({
                 {isSaved ? '★' : '☆'}
               </span>
               <span>
-                {locale === 'en' ? (isSaved ? 'Saved' : 'Save') : isSaved ? 'Gemerkt' : 'Merken'}
+                {isSaved
+                  ? pickPublic(
+                      { de: 'Gemerkt', en: 'Saved', fr: 'Enregistré', pl: 'Zapisano' },
+                      locale,
+                    )
+                  : pickPublic(
+                      { de: 'Merken', en: 'Save', fr: 'Enregistrer', pl: 'Zapisz' },
+                      locale,
+                    )}
               </span>
             </button>
           )}

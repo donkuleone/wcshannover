@@ -1764,6 +1764,27 @@ export function t(
 }
 
 /**
+ * Kompakter Inline-Übersetzungshelfer für Komponenten mit bestehenden `locale === 'en' ? … : …`-Texten.
+ * Nutzt automatisch die aktive öffentliche Sprache (`de|en|fr|pl`) auf `sugarpush.dance`.
+ */
+export function pickPublic<T>(
+  values: { de: T; en: T; fr?: T; pl?: T },
+  locale: Locale = getCurrentLocale(),
+): T {
+  if (
+    localeOverride === null &&
+    ACTIVE_BRAND.id === 'sugarpush' &&
+    locale === 'en' &&
+    typeof window !== 'undefined'
+  ) {
+    const pub = getPublicLocaleFromPath(window.location.pathname, 'sugarpush');
+    if (pub === 'fr') return values.fr ?? values.en;
+    if (pub === 'pl') return values.pl ?? values.en;
+  }
+  return locale === 'de' ? values.de : values.en;
+}
+
+/**
  * Berechnet die Ziel-URL beim Wechsel zwischen EN, DE, FR und PL auf `sugarpush.dance`.
  * Unterstützt alle 9 Kernrouten (`SUGARPUSH_MULTILANG_ROUTE_SLUGS`) sowie Event-Detailseiten.
  */

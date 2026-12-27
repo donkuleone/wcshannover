@@ -270,4 +270,14 @@ Wenn `sugarpush.dance/fr/` (bzw. später `/pl/`) als echte SEO-Präsenz live geh
 * **301-Redirects für die 14 GSC-URLs mit ≥ 1 Impression:**
   * `public/brands/sugarpush/_redirects` (2 Regeln → `/events/<slug>/`).
   * `public/brands/hannover/_redirects` (12 Regeln → `https://sugarpush.dance/events/<slug>/`).
+* **Gemergt auf `main`:** PR #19 (`ed7721e`) + Fallback-Fix PR #20 (`822ba94`) + Landingpage-JSON-LD (`fc06a54`).
 
+### 11.7 PR 1 umgesetzt: FR/PL-Übersetzungs-Pipeline & D1-Migration 030 (27.12.2026)
+* **D1-Migration `db/migrations/030_event_translations_multilang.sql` (+ `db/schema.sql`):** Erweitert `event_translations.lang` von `CHECK (lang IN ('en'))` auf `CHECK (lang IN ('en', 'de', 'fr', 'pl'))` ohne Datenverlust.
+* **Neues Modul `src/lib/localeScope.ts` (+ Unit-Tests):** Deterministische Städtelisten für Romandie (`CH`) und Wallonie/Brüssel (`BE`) sowie `shouldTranslateEventToTargetLang()` nach der Leitlinie *„Global × Alle Sprachen, Lokal × 2“*.
+* **`src/lib/translations.ts`:** Erweitert Typen (`TranslationLang`), Prompt-Builder (`TRANSLATION_LANG_LABELS`) und Map-basierte Lazy-Loader für `en`, `fr` und `pl` (0 Requests auf DE-Seiten).
+* **`scripts/translate-d1.mjs`:** Neues `--lang=en|fr|pl`-Flag, nutzt `shouldTranslateEventToTargetLang()`, respektiert `source_lang` und gruppiert Gemini-Batches nach Quellsprache.
+* **`scripts/export-d1.mjs`:** Exportiert `translations-<lang>.json` und `courses-translations-<lang>.json` für `en`, `fr` und `pl` (legt `fr`/`pl` erst bei vorhandenen Einträgen an).
+* **Dry-Run-Ergebnisse (`public/data/events.json`, 737 Events):**
+  * **`FR`:** **304** Events im Scope (169 WSDC + 63 Pro + 57 FR-Socials + 15 Romandie/Wallonie/Brüssel-Socials; 433 übersprungen).
+  * **`PL`:** **249** Events im Scope (169 WSDC + 63 Pro + 17 PL-Socials; 488 übersprungen).

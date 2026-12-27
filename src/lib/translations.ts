@@ -16,7 +16,9 @@ export const TRANSLATABLE_EVENT_FIELDS = [
 
 export type TranslatableEventField = (typeof TRANSLATABLE_EVENT_FIELDS)[number];
 
-export type TranslationLang = 'de' | 'en';
+export type TranslationLang = 'de' | 'en' | 'fr' | 'pl';
+export const TRANSLATION_TARGET_LANGS = ['en', 'fr', 'pl'] as const;
+export type TranslationTargetLang = (typeof TRANSLATION_TARGET_LANGS)[number];
 
 export interface EventTranslationFields {
   beschreibung?: string;
@@ -27,7 +29,7 @@ export interface EventTranslationFields {
 
 export interface EventTranslationRecord extends Required<EventTranslationFields> {
   event_id: string;
-  lang: 'en';
+  lang: TranslationLang;
   source_hash: string;
   is_manual: boolean;
   provider: string;
@@ -36,7 +38,7 @@ export interface EventTranslationRecord extends Required<EventTranslationFields>
 
 export interface TranslationsPayload {
   schemaVersion: number;
-  lang: 'en';
+  lang: TranslationLang;
   generatedAt: string;
   count: number;
   translations: Record<string, EventTranslationFields>;
@@ -143,6 +145,13 @@ export function resolveAutoTranslationPlan(
   return { direction: null, sourceFields: {}, sourceLang: null, targetLang: null };
 }
 
+const TRANSLATION_LANG_LABELS: Record<TranslationLang, string> = {
+  de: 'German',
+  en: 'English',
+  fr: 'French',
+  pl: 'Polish',
+};
+
 /**
  * Baut den System-/User-Prompt für Gemini zur fachgerechten WCS-Übersetzung.
  */
@@ -151,8 +160,8 @@ export function buildTranslationBatchPrompt(params: {
   targetLang: TranslationLang;
   items: TranslationBatchItem[];
 }): string {
-  const fromLabel = params.sourceLang === 'de' ? 'German' : 'English';
-  const toLabel = params.targetLang === 'de' ? 'German' : 'English';
+  const fromLabel = TRANSLATION_LANG_LABELS[params.sourceLang] || 'German';
+  const toLabel = TRANSLATION_LANG_LABELS[params.targetLang] || 'English';
 
   const payload = params.items.map((item) => ({
     id: item.id,
@@ -236,54 +245,39 @@ export function applyEventTranslation(
   };
 }
 
-let enTranslationsPromise: Promise<Record<string, EventTranslationFields>> | null = null;
-let enTranslationsCache: Record<string, EventTranslationFields> | null = null;
+const translationsPromises = new Map<
+  TranslationTargetLang,
+  Promise<Record<string, EventTranslationFields>>
+>();
+const translationsCaches = new Map<TranslationTargetLang, Record<string, EventTranslationFields>>();
 
-/**
- * Lädt /data/translations-en.json ausschließlich im EN-Modus und cached die Antwort im Speicher.
- * Auf deutschen Seiten wird kein zusätzlicher Request ausgelöst.
- */
-export async function loadTranslationsForLocale(
-  locale: 'de' | 'en',
-  fetchImpl: typeof fetch = fetch,
-): Promise<Record<string, EventTranslationFields>> {
-  if (locale !== 'en') return {};
-  if (enTranslationsCache) return enTranslationsCache;
-  if (!enTranslationsPromise) {
-    enTranslationsPromise = fetchImpl('/data/translations-en.json')
-      .then(async (res) => {
-        if (!res.ok) return {};
-        const data = (await res.json()) as Partial<TranslationsPayload>;
-        const map =
-          data && data.translations && typeof data.translations === 'object'
-            ? data.translations
-            : {};
-        enTranslationsCache = map;
-        return map;
-      })
-      .catch(() => {
-        enTranslationsPromise = null;
-        return {};
-      });
-  }
-  return enTranslationsPromise;
+const courseTranslationsPromises = new Map<
+  TranslationTargetLang,
+  Promise<Record<string, EventTranslationFields>>
+>();
+const courseTranslationsCaches = new Map<
+  TranslationTargetLang,
+  Record<string, EventTranslationFields>
+>();
+
+function isTargetTranslationLang(locale: string): locale is TranslationTargetLang {
+  return (TRANSLATION_TARGET_LANGS as readonly string[]).includes(locale);
 }
 
-let enCourseTranslationsPromise: Promise<Record<string, EventTranslationFields>> | null = null;
-let enCourseTranslationsCache: Record<string, EventTranslationFields> | null = null;
-
 /**
- * Lädt /data/courses-translations-en.json ausschließlich im EN-Modus und cached die Antwort im Speicher.
- * Auf deutschen Seiten wird kein zusätzlicher Request ausgelöst.
+ * Lädt /data/translations-<lang>.json ausschließlich im jeweiligen Zielsprach-Modus (en, fr, pl)
+ * und cached die Antwort pro Sprache im Speicher. Auf deutschen Seiten entsteht kein Request.
  */
-export async function loadCourseTranslationsForLocale(
-  locale: 'de' | 'en',
+export async function loadTranslationsForLocale(
+  locale: TranslationLang,
   fetchImpl: typeof fetch = fetch,
 ): Promise<Record<string, EventTranslationFields>> {
-  if (locale !== 'en') return {};
-  if (enCourseTranslationsCache) return enCourseTranslationsCache;
-  if (!enCourseTranslationsPromise) {
-    enCourseTranslationsPromise = fetchImpl('/data/courses-translations-en.json')
+  if (!isTargetTranslationLang(locale)) return {};
+  const cached = translationsCaches.get(locale);
+  if (cached) return cached;
+  let pending = translationsPromises.get(locale);
+  if (!pending) {
+    pending = fetchImpl(`/data/translations-${locale}.json`)
       .then(async (res) => {
         if (!res.ok) return {};
         const data = (await res.json()) as Partial<TranslationsPayload>;
@@ -291,25 +285,59 @@ export async function loadCourseTranslationsForLocale(
           data && data.translations && typeof data.translations === 'object'
             ? data.translations
             : {};
-        enCourseTranslationsCache = map;
+        translationsCaches.set(locale, map);
         return map;
       })
       .catch(() => {
-        enCourseTranslationsPromise = null;
+        translationsPromises.delete(locale);
         return {};
       });
+    translationsPromises.set(locale, pending);
   }
-  return enCourseTranslationsPromise;
+  return pending;
+}
+
+/**
+ * Lädt /data/courses-translations-<lang>.json ausschließlich im jeweiligen Zielsprach-Modus
+ * und cached die Antwort pro Sprache im Speicher. Auf deutschen Seiten entsteht kein Request.
+ */
+export async function loadCourseTranslationsForLocale(
+  locale: TranslationLang,
+  fetchImpl: typeof fetch = fetch,
+): Promise<Record<string, EventTranslationFields>> {
+  if (!isTargetTranslationLang(locale)) return {};
+  const cached = courseTranslationsCaches.get(locale);
+  if (cached) return cached;
+  let pending = courseTranslationsPromises.get(locale);
+  if (!pending) {
+    pending = fetchImpl(`/data/courses-translations-${locale}.json`)
+      .then(async (res) => {
+        if (!res.ok) return {};
+        const data = (await res.json()) as Partial<TranslationsPayload>;
+        const map =
+          data && data.translations && typeof data.translations === 'object'
+            ? data.translations
+            : {};
+        courseTranslationsCaches.set(locale, map);
+        return map;
+      })
+      .catch(() => {
+        courseTranslationsPromises.delete(locale);
+        return {};
+      });
+    courseTranslationsPromises.set(locale, pending);
+  }
+  return pending;
 }
 
 /**
  * Test-Hilfe zum Zurücksetzen der In-Memory-Caches.
  */
 export function __resetTranslationsCacheForTests(): void {
-  enTranslationsPromise = null;
-  enTranslationsCache = null;
-  enCourseTranslationsPromise = null;
-  enCourseTranslationsCache = null;
+  translationsPromises.clear();
+  translationsCaches.clear();
+  courseTranslationsPromises.clear();
+  courseTranslationsCaches.clear();
 }
 
 /**

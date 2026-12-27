@@ -9,9 +9,10 @@
  *
  * Aufruf:
  *   node scripts/translate-d1.mjs --dry-run
+ *   node scripts/translate-d1.mjs --lang fr --input public/data/events.json --dry-run
+ *   node scripts/translate-d1.mjs --lang pl --batch-size 10
  *   node scripts/translate-d1.mjs --batch-size 10
  *   node scripts/translate-d1.mjs --limit 20 --only-priority
- *   node scripts/translate-d1.mjs --input public/data/events.json --dry-run
  *
  * Benötigte Env-Vars (Live-Betrieb):
  *   CLOUDFLARE_ACCOUNT_ID
@@ -23,8 +24,10 @@
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { shouldTranslateEventToTargetLang } from '../src/lib/localeScope.ts';
 import {
   DEFAULT_GEMINI_MODEL,
+  TRANSLATION_TARGET_LANGS,
   buildTranslationBatchPrompt,
   cleanTranslationFields,
   computeTranslationSourceHash,
@@ -32,9 +35,18 @@ import {
   parseTranslationBatchResponse,
 } from '../src/lib/translations.ts';
 
+function normalizeTargetLang(raw) {
+  const code = String(raw || 'en').trim().toLowerCase();
+  if (TRANSLATION_TARGET_LANGS.includes(code)) return code;
+  throw new Error(
+    `Ungültiges --lang "${raw}". Erlaubt: ${TRANSLATION_TARGET_LANGS.join(', ')}`,
+  );
+}
+
 function parseArgs(argv) {
   const args = {
     input: null,
+    lang: 'en',
     batchSize: 10,
     limit: null,
     onlyPriority: false,
@@ -47,6 +59,10 @@ function parseArgs(argv) {
     const token = argv[i];
     if (token === '--input' && argv[i + 1]) {
       args.input = path.resolve(argv[++i]);
+    } else if (token === '--lang' && argv[i + 1]) {
+      args.lang = normalizeTargetLang(argv[++i]);
+    } else if (token.startsWith('--lang=')) {
+      args.lang = normalizeTargetLang(token.slice('--lang='.length));
     } else if (token === '--batch-size' && argv[i + 1]) {
       args.batchSize = Math.max(1, Math.min(25, Number(argv[++i]) || 10));
     } else if (token === '--limit' && argv[i + 1]) {
@@ -85,13 +101,13 @@ async function executeD1Query({ accountId, databaseId, apiToken, sql, params = [
   return payload.result?.[0]?.results || [];
 }
 
-async function callGeminiTranslate({ apiKey, model, items }) {
+async function callGeminiTranslate({ apiKey, model, sourceLang = 'de', targetLang = 'en', items }) {
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
     model,
   )}:generateContent?key=${encodeURIComponent(apiKey)}`;
   const prompt = buildTranslationBatchPrompt({
-    sourceLang: 'de',
-    targetLang: 'en',
+    sourceLang,
+    targetLang,
     items,
   });
 
@@ -158,7 +174,7 @@ async function main() {
       accountId,
       databaseId,
       apiToken,
-      sql: `SELECT id, titel, status, country_code, wsdc, pro, beschreibung, highlight, mitgliedschaft, preis
+      sql: `SELECT id, titel, status, country_code, region, region_label, ort, source_lang, wsdc, pro, beschreibung, highlight, mitgliedschaft, preis
             FROM events
             WHERE lower(status) IN ('aktiv', 'manuell')
             ORDER BY datum ASC, titel ASC;`,
@@ -171,7 +187,7 @@ async function main() {
       apiToken,
       sql: `CREATE TABLE IF NOT EXISTS event_translations (
               event_id TEXT NOT NULL,
-              lang TEXT NOT NULL CHECK (lang IN ('en')),
+              lang TEXT NOT NULL CHECK (lang IN ('en', 'de', 'fr', 'pl')),
               beschreibung TEXT NOT NULL DEFAULT '',
               highlight TEXT NOT NULL DEFAULT '',
               mitgliedschaft TEXT NOT NULL DEFAULT '',
@@ -194,7 +210,8 @@ async function main() {
       accountId,
       databaseId,
       apiToken,
-      sql: `SELECT event_id, source_hash, is_manual FROM event_translations WHERE lang = 'en';`,
+      sql: `SELECT event_id, source_hash, is_manual FROM event_translations WHERE lang = ?;`,
+      params: [args.lang],
     });
     for (const row of existingRows) {
       existingMap.set(String(row.event_id), {
@@ -203,11 +220,13 @@ async function main() {
       });
     }
     console.log(
-      `✓ ${events.length} aktive Events & ${existingMap.size} vorhandene EN-Übersetzungen aus D1 geladen.`,
+      `✓ ${events.length} aktive Events & ${existingMap.size} vorhandene ${args.lang.toUpperCase()}-Übersetzungen aus D1 geladen.`,
     );
   }
 
   const queue = [];
+  let eligibleTotal = 0;
+  let skippedScope = 0;
   let skippedManual = 0;
   let skippedUpToDate = 0;
   let skippedEmpty = 0;
@@ -216,6 +235,10 @@ async function main() {
     const id = String(ev.id || '').trim();
     if (!id) continue;
     if (args.onlyPriority && !isPriorityEvent(ev)) continue;
+    if (!shouldTranslateEventToTargetLang(ev, args.lang)) {
+      skippedScope += 1;
+      continue;
+    }
 
     const fields = cleanTranslationFields({
       beschreibung: ev.beschreibung,
@@ -228,6 +251,7 @@ async function main() {
       continue;
     }
 
+    eligibleTotal += 1;
     const sourceHash = await computeTranslationSourceHash(fields);
     const existing = existingMap.get(id);
     if (existing?.isManual && !args.forceManual) {
@@ -239,12 +263,14 @@ async function main() {
       continue;
     }
 
-    queue.push({ id, titel: String(ev.titel || ''), fields, sourceHash });
+    const rawSrc = String(ev.source_lang ?? ev.sourceLang ?? 'de').trim().toLowerCase();
+    const sourceLang = ['de', 'en', 'fr', 'pl'].includes(rawSrc) ? rawSrc : 'de';
+    queue.push({ id, titel: String(ev.titel || ''), sourceLang, fields, sourceHash });
   }
 
   const selected = args.limit ? queue.slice(0, args.limit) : queue;
   console.log(
-    `ℹ Übersetzungs-Queue: ${selected.length} Events zu übersetzen (gesamt fällig: ${queue.length}, aktuell: ${skippedUpToDate}, manuell geschützt: ${skippedManual}, ohne Text: ${skippedEmpty}).`,
+    `ℹ [${args.lang.toUpperCase()}] Übersetzungs-Queue: ${selected.length} Events zu übersetzen (gesamt fällig: ${queue.length}, Scope: ${eligibleTotal}, übersprungen Scope: ${skippedScope}, aktuell: ${skippedUpToDate}, manuell geschützt: ${skippedManual}, ohne Text: ${skippedEmpty}).`,
   );
 
   if (args.dryRun || selected.length === 0) {
@@ -260,76 +286,94 @@ async function main() {
 
   let savedCount = 0;
   let failedBatches = 0;
-  const totalBatches = Math.ceil(selected.length / args.batchSize);
 
-  for (let i = 0; i < selected.length; i += args.batchSize) {
-    const batch = selected.slice(i, i + args.batchSize);
-    const batchIdx = Math.floor(i / args.batchSize) + 1;
-    console.log(`→ Batch ${batchIdx}/${totalBatches} (${batch.length} Events) via ${geminiModel}…`);
+  // Batches nach Quellsprache gruppieren (aktuell i. d. R. 'de', künftig auch 'fr'/'pl')
+  const bySourceLang = new Map();
+  for (const item of selected) {
+    if (!bySourceLang.has(item.sourceLang)) bySourceLang.set(item.sourceLang, []);
+    bySourceLang.get(item.sourceLang).push(item);
+  }
 
-    try {
-      const translatedMap = await callGeminiTranslate({
-        apiKey: geminiApiKey,
-        model: geminiModel,
-        items: batch.map((it) => ({ id: it.id, titel: it.titel, fields: it.fields })),
-      });
+  let totalBatches = 0;
+  for (const list of bySourceLang.values()) {
+    totalBatches += Math.ceil(list.length / args.batchSize);
+  }
+  let batchIdx = 0;
 
-      for (const item of batch) {
-        const tr = translatedMap[item.id];
-        if (!tr) {
-          console.warn(`  ⚠ Keine Übersetzung für ${item.id} in Gemini-Antwort.`);
-          continue;
-        }
-        await executeD1Query({
-          accountId,
-          databaseId,
-          apiToken,
-          sql: `INSERT INTO event_translations (
-                  event_id, lang, beschreibung, highlight, mitgliedschaft, preis,
-                  source_hash, is_manual, provider, updated_at
-                ) VALUES (?, 'en', ?, ?, ?, ?, ?, 0, ?, strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
-                ON CONFLICT(event_id, lang) DO UPDATE SET
-                  beschreibung = excluded.beschreibung,
-                  highlight = excluded.highlight,
-                  mitgliedschaft = excluded.mitgliedschaft,
-                  preis = excluded.preis,
-                  source_hash = excluded.source_hash,
-                  is_manual = excluded.is_manual,
-                  provider = excluded.provider,
-                  updated_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now');`,
-          params: [
-            item.id,
-            tr.beschreibung || '',
-            tr.highlight || '',
-            tr.mitgliedschaft || '',
-            tr.preis || '',
-            item.sourceHash,
-            `gemini:${geminiModel}`,
-          ],
-        });
-        savedCount += 1;
-      }
-      console.log(`  ✓ Batch ${batchIdx}/${totalBatches} gespeichert (${savedCount}/${selected.length}).`);
-    } catch (err) {
-      failedBatches += 1;
-      console.error(
-        `  ✗ Batch ${batchIdx}/${totalBatches} fehlgeschlagen:`,
-        err instanceof Error ? err.message : err,
+  for (const [sourceLang, list] of bySourceLang.entries()) {
+    for (let i = 0; i < list.length; i += args.batchSize) {
+      const batch = list.slice(i, i + args.batchSize);
+      batchIdx += 1;
+      console.log(
+        `→ Batch ${batchIdx}/${totalBatches} (${batch.length} Events, ${sourceLang.toUpperCase()}→${args.lang.toUpperCase()}) via ${geminiModel}…`,
       );
-    }
 
-    // Kurze Pause zwischen Batches gegen Rate-Limits
-    if (i + args.batchSize < selected.length) {
-      await new Promise((r) => setTimeout(r, 800));
+      try {
+        const translatedMap = await callGeminiTranslate({
+          apiKey: geminiApiKey,
+          model: geminiModel,
+          sourceLang,
+          targetLang: args.lang,
+          items: batch.map((it) => ({ id: it.id, titel: it.titel, fields: it.fields })),
+        });
+
+        for (const item of batch) {
+          const tr = translatedMap[item.id];
+          if (!tr) {
+            console.warn(`  ⚠ Keine Übersetzung für ${item.id} in Gemini-Antwort.`);
+            continue;
+          }
+          await executeD1Query({
+            accountId,
+            databaseId,
+            apiToken,
+            sql: `INSERT INTO event_translations (
+                    event_id, lang, beschreibung, highlight, mitgliedschaft, preis,
+                    source_hash, is_manual, provider, updated_at
+                  ) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+                  ON CONFLICT(event_id, lang) DO UPDATE SET
+                    beschreibung = excluded.beschreibung,
+                    highlight = excluded.highlight,
+                    mitgliedschaft = excluded.mitgliedschaft,
+                    preis = excluded.preis,
+                    source_hash = excluded.source_hash,
+                    is_manual = excluded.is_manual,
+                    provider = excluded.provider,
+                    updated_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now');`,
+            params: [
+              item.id,
+              args.lang,
+              tr.beschreibung || '',
+              tr.highlight || '',
+              tr.mitgliedschaft || '',
+              tr.preis || '',
+              item.sourceHash,
+              `gemini:${geminiModel}`,
+            ],
+          });
+          savedCount += 1;
+        }
+        console.log(`  ✓ Batch ${batchIdx}/${totalBatches} gespeichert (${savedCount}/${selected.length}).`);
+      } catch (err) {
+        failedBatches += 1;
+        console.error(
+          `  ✗ Batch ${batchIdx}/${totalBatches} fehlgeschlagen:`,
+          err instanceof Error ? err.message : err,
+        );
+      }
+
+      // Kurze Pause zwischen Batches gegen Rate-Limits
+      if (batchIdx < totalBatches) {
+        await new Promise((r) => setTimeout(r, 800));
+      }
     }
   }
 
   const remainingMissing = Math.max(0, queue.length - savedCount);
-  const coveredAfter = Math.max(0, events.length - skippedEmpty - remainingMissing);
-  const eligibleTotal = Math.max(0, events.length - skippedEmpty);
+  const coveredAfter = Math.max(0, eligibleTotal - remainingMissing);
   const coveragePct = eligibleTotal > 0 ? Math.round((coveredAfter / eligibleTotal) * 100) : 100;
   console.log(
-    `✓ Fertig: ${savedCount} Übersetzungen in D1 gespeichert, ${failedBatches} fehlgeschlagene Batches · EN-Abdeckung: ${coveredAfter}/${eligibleTotal} (${coveragePct}%).`,
+    `✓ Fertig: ${savedCount} Übersetzungen in D1 gespeichert, ${failedBatches} fehlgeschlagene Batches · ${args.lang.toUpperCase()}-Abdeckung: ${coveredAfter}/${eligibleTotal} (${coveragePct}%).`,
   );
   if (failedBatches > 0 && savedCount === 0) {
     process.exit(1);

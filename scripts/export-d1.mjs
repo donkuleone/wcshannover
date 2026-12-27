@@ -409,11 +409,12 @@ async function main() {
         apiToken,
         sql: `SELECT event_id, lang, beschreibung, highlight, mitgliedschaft, preis
               FROM event_translations
-              WHERE lang IN ('en', 'fr', 'pl')
+              WHERE lang IN ('de', 'en', 'fr', 'pl')
               ORDER BY lang ASC, event_id ASC;`,
       });
       const trRows = trRes?.[0]?.results || [];
       const byLang = {
+        de: { events: {}, courses: {} },
         en: { events: {}, courses: {} },
         fr: { events: {}, courses: {} },
         pl: { events: {}, courses: {} },
@@ -431,7 +432,7 @@ async function main() {
         }
       }
 
-      for (const lang of ['en', 'fr', 'pl']) {
+      for (const lang of ['de', 'en', 'fr', 'pl']) {
         const upper = lang.toUpperCase();
         const trPath =
           lang === 'en'

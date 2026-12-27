@@ -125,30 +125,34 @@ describe('translations helpers', () => {
     expect(original.beschreibung).toBe('Deutsche Beschreibung.');
   });
 
-  it('only fetches translations-en.json in EN locale', async () => {
+  it('fetches translations-<lang>.json per target locale (de/en/fr/pl) and caches it', async () => {
     __resetTranslationsCacheForTests();
-    const fetchMock = vi.fn().mockResolvedValue({
+    const fetchMock = vi.fn().mockImplementation(async (url: string) => ({
       ok: true,
       json: async () => ({
         schemaVersion: 1,
-        lang: 'en',
+        lang: url.includes('-de.') ? 'de' : 'en',
         generatedAt: '2026-12-19T12:00:00Z',
         count: 1,
-        translations: { 'ev-1': { beschreibung: 'Hi' } },
+        translations: {
+          'ev-1': { beschreibung: url.includes('-de.') ? 'Hallo' : 'Hi' },
+        },
       }),
-    });
+    }));
 
     const deRes = await loadTranslationsForLocale('de', fetchMock as unknown as typeof fetch);
-    expect(deRes).toEqual({});
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(deRes).toEqual({ 'ev-1': { beschreibung: 'Hallo' } });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenLastCalledWith('/data/translations-de.json');
 
     const enRes = await loadTranslationsForLocale('en', fetchMock as unknown as typeof fetch);
     expect(enRes).toEqual({ 'ev-1': { beschreibung: 'Hi' } });
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenLastCalledWith('/data/translations-en.json');
 
     // Zweiter Aufruf nutzt Cache
     const enRes2 = await loadTranslationsForLocale('en', fetchMock as unknown as typeof fetch);
     expect(enRes2).toEqual({ 'ev-1': { beschreibung: 'Hi' } });
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });

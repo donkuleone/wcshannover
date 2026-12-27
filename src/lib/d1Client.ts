@@ -114,18 +114,31 @@ async function applyLocaleTranslations(
 ): Promise<EventsPayload> {
   const pubLocale = getCurrentPublicLocale();
   if (pubLocale === 'de') {
+    const needsDeTranslation = payload.events.some(
+      (ev) => !isNonDachLocalSocial(ev) && (ev.sourceLang || 'de').toLowerCase() !== 'de',
+    );
     const needsEnFallback = payload.events.some(
       (ev) => isNonDachLocalSocial(ev) && (ev.sourceLang || '').toLowerCase() !== 'en',
     );
-    if (!needsEnFallback) return payload;
-    const enTranslations = await loadTranslationsForLocale('en', fetchImpl);
-    if (!enTranslations || Object.keys(enTranslations).length === 0) return payload;
+    if (!needsDeTranslation && !needsEnFallback) return payload;
+    const [deTranslations, enTranslations] = await Promise.all([
+      needsDeTranslation ? loadTranslationsForLocale('de', fetchImpl) : Promise.resolve(null),
+      needsEnFallback ? loadTranslationsForLocale('en', fetchImpl) : Promise.resolve(null),
+    ]);
+    const hasDe = Boolean(deTranslations && Object.keys(deTranslations).length > 0);
+    const hasEn = Boolean(enTranslations && Object.keys(enTranslations).length > 0);
+    if (!hasDe && !hasEn) return payload;
     return {
       ...payload,
       events: payload.events.map((ev) => {
-        if (!isNonDachLocalSocial(ev) || (ev.sourceLang || '').toLowerCase() === 'en') return ev;
-        const enTr = enTranslations[ev.id];
-        return enTr ? applyEventTranslation(ev, enTr).event : ev;
+        if (isNonDachLocalSocial(ev)) {
+          if ((ev.sourceLang || '').toLowerCase() === 'en' || !enTranslations || !hasEn) return ev;
+          const enTr = enTranslations[ev.id];
+          return enTr ? applyEventTranslation(ev, enTr).event : ev;
+        }
+        if ((ev.sourceLang || 'de').toLowerCase() === 'de' || !deTranslations || !hasDe) return ev;
+        const deTr = deTranslations[ev.id];
+        return deTr ? applyEventTranslation(ev, deTr).event : ev;
       }),
     };
   }

@@ -17,7 +17,7 @@ export const TRANSLATABLE_EVENT_FIELDS = [
 export type TranslatableEventField = (typeof TRANSLATABLE_EVENT_FIELDS)[number];
 
 export type TranslationLang = 'de' | 'en' | 'fr' | 'pl';
-export const TRANSLATION_TARGET_LANGS = ['en', 'fr', 'pl'] as const;
+export const TRANSLATION_TARGET_LANGS = ['de', 'en', 'fr', 'pl'] as const;
 export type TranslationTargetLang = (typeof TRANSLATION_TARGET_LANGS)[number];
 
 export interface EventTranslationFields {

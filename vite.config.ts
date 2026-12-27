@@ -120,7 +120,7 @@ function loadMergedEnTranslationsFromDisk(
 
 function loadMergedLangTranslationsFromDisk(
   dataDir: string,
-  lang: 'en' | 'fr' | 'pl',
+  lang: 'de' | 'en' | 'fr' | 'pl',
 ): Record<string, EventTranslationFields> {
   const merged: Record<string, EventTranslationFields> = {};
   for (const fileName of [`translations-${lang}.json`, `courses-translations-${lang}.json`]) {
@@ -541,6 +541,14 @@ function injectStaticSeoSnapshot(): Plugin {
           if (Object.keys(enTranslations).length > 0) {
             eventsForLocale = payload.events.map(
               (ev) => applyEventTranslation(ev, enTranslations[ev.id]).event,
+            );
+          }
+        } else {
+          const dataDir = path.resolve(process.cwd(), 'public/data');
+          const deTranslations = loadMergedLangTranslationsFromDisk(dataDir, 'de');
+          if (Object.keys(deTranslations).length > 0) {
+            eventsForLocale = payload.events.map(
+              (ev) => applyEventTranslation(ev, deTranslations[ev.id]).event,
             );
           }
         }
@@ -1159,7 +1167,16 @@ function generateEventDetailPages(): Plugin {
           enTranslationResults.set(ev.id, translated);
           return translated.event;
         });
-        const deContext = buildEventDetailRenderContext(payload.events);
+        const deTranslations = loadMergedLangTranslationsFromDisk(
+          path.dirname(translationsPath),
+          'de',
+        );
+        const hasDeTranslations = Object.keys(deTranslations).length > 0;
+        const eventsDe = hasDeTranslations
+          ? payload.events.map((ev) => applyEventTranslation(ev, deTranslations[ev.id]).event)
+          : payload.events;
+        const eventsDeById = hasDeTranslations ? new Map(eventsDe.map((ev) => [ev.id, ev])) : null;
+        const deContext = buildEventDetailRenderContext(eventsDe);
         const enContext = buildEventDetailRenderContext(eventsEn);
         const writeHashedAsset = (baseName: string, ext: string, content: string): string => {
           const hash = crypto.createHash('sha256').update(content).digest('hex').slice(0, 8);
@@ -1241,7 +1258,8 @@ function generateEventDetailPages(): Plugin {
 
           if (generatedLocales.includes('de')) {
             fs.mkdirSync(deTargetDir, { recursive: true });
-            const html = renderStaticEventDetailHtml(ev, payload.events, {
+            const evDe = eventsDeById?.get(ev.id) ?? ev;
+            const html = renderStaticEventDetailHtml(evDe, eventsDe, {
               locale: 'de',
               landingLinks: landingLinksDe,
               context: deContext,

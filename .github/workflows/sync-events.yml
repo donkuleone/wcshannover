@@ -39,13 +39,14 @@ jobs:
         with:
           node-version: 22
 
-      - name: Translate new or changed events in D1 (DE -> EN)
+      - name: Translate new or changed events in D1 (DE / EN / FR / PL)
         continue-on-error: true
         run: |
           if [ -z "$GEMINI_API_KEY" ]; then
             echo "ℹ GEMINI_API_KEY nicht gesetzt – Übersetzungsschritt übersprungen."
             exit 0
           fi
+          node scripts/translate-d1.mjs --lang de --batch-size 10
           node scripts/translate-d1.mjs --lang en --batch-size 10
           node scripts/translate-d1.mjs --lang fr --batch-size 10
           node scripts/translate-d1.mjs --lang pl --batch-size 10

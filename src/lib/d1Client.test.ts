@@ -99,12 +99,12 @@ describe('Cloudflare D1 client pilot helper', () => {
     expect(fallbackRes.payload.events[0].id).toBe('fallback-1');
   });
 
-  it('applies EN fallback on DE locale only for non-DACH local socials', async () => {
+  it('applies EN fallback for non-DACH socials and DE translation for non-DE DACH events on DE locale', async () => {
     const mockFetch = vi.fn(async (url: string) => {
       if (url === '/data/events.json') {
         return new Response(
           JSON.stringify({
-            count: 3,
+            count: 4,
             events: [
               {
                 id: 'pl-social-test-1',
@@ -113,6 +113,14 @@ describe('Cloudflare D1 client pilot helper', () => {
                 countryCode: 'PL',
                 sourceLang: 'pl',
                 beschreibung: 'Polski opis wydarzenia.',
+              },
+              {
+                id: 'ch-romandie-test-1',
+                wsdc: false,
+                pro: false,
+                countryCode: 'CH',
+                sourceLang: 'fr',
+                beschreibung: 'Description française.',
               },
               {
                 id: 'pl-wsdc-test-1',
@@ -148,12 +156,24 @@ describe('Cloudflare D1 client pilot helper', () => {
           { status: 200 },
         );
       }
+      if (url === '/data/translations-de.json') {
+        return new Response(
+          JSON.stringify({
+            locale: 'de',
+            translations: {
+              'ch-romandie-test-1': { beschreibung: 'Deutsche Beschreibung (Romandie).' },
+            },
+          }),
+          { status: 200 },
+        );
+      }
       return new Response('not found', { status: 404 });
     }) as unknown as typeof fetch;
 
     const res = await loadEventsPayloadWithFallback('', mockFetch);
     const byId = Object.fromEntries(res.payload.events.map((e) => [e.id, e]));
     expect(byId['pl-social-test-1'].beschreibung).toBe('English event description.');
+    expect(byId['ch-romandie-test-1'].beschreibung).toBe('Deutsche Beschreibung (Romandie).');
     expect(byId['pl-wsdc-test-1'].beschreibung).toBe('Deutscher WSDC-Text.');
     expect(byId['de-social-test-1'].beschreibung).toBe('Deutscher Social-Text.');
   });

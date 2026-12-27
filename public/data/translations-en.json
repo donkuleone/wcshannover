@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-27T04:06:31.863Z",
-  "count": 726,
+  "generatedAt": "2026-12-27T05:03:45.392Z",
+  "count": 730,
   "translations": {
     "at-pro-innsbruck-the-camp-apr27": {
       "beschreibung": "Three-day non-WSDC West Coast Swing weekend in the Tyrolean Alps, organized by DER TANZBOGEN (Vienna) together with Alpine Westies. Five WSDC All-Stars – Chris Piffel & Stella Noldin, Joscha Brick, as well as Attila Kobori & Rahel Greiner – teach six class levels with a selectable track focus on Training Camp (competition prep) or Social Camp (musicality, creativity & styling), accompanied by three socials and two shows.\n\nThe venue is the Great Hall at Kulturhaus VIER UND EINZIG (Hallerstraße 41), directly accessible from Innsbruck Main Station via bus lines 502/504 to \"Ferdinand-Weyrer-Straße / VIER UND EINZIG\". Nearby hotels recommended by the organizers include Hotel Dollinger, Austria Trend Hotel Congress, Basic Hotel Innsbruck, and ibis Innsbruck at the main station.",
@@ -2517,6 +2517,22 @@
     },
     "it-social-turin-aperiwest-20270131": {
       "beschreibung": "Monthly free social afternoon organized by Turin Cats APS at Mercato Centrale Torino, featuring a dedicated 100% WCS floor in the cocktail bar. Starts at 4:30 PM with an open beginner taster (no partner required), followed by social dancing until 8:30 PM. Further dates follow on Feb 28, Mar 21, Apr 18, and May 30. Public transit: lines 3, 4, 11, 16, 18, and 27 to Porta Palazzo.",
+      "preis": "Free"
+    },
+    "it-social-turin-aperiwest-20270228": {
+      "beschreibung": "February edition of the free Sunday social hosted by Turin Cats APS at Mercato Centrale Torino, featuring a dedicated 100% WCS floor in the Cocktail Bar. Things kick off at 16:30 with an open beginner taster class—no registration or partner required—followed by social dancing until 20:30 alongside food and aperitivo stalls. Public transport: Lines 3, 4, 11, 16, 18, and 27 to Porta Palazzo.",
+      "preis": "Free"
+    },
+    "it-social-turin-aperiwest-20270321": {
+      "beschreibung": "March date of the monthly aperitivo series by Turin Cats APS in the Cocktail Bar at Mercato Centrale Torino, completely dedicated to West Coast Swing. Starting at 16:30, an open-level taster class introduces the basics with ease before social dancing runs until 20:30 with rotating DJ sets; no admission fee or club membership required. Public transport: Lines 3, 4, 11, 16, 18, and 27 to Porta Palazzo.",
+      "preis": "Free"
+    },
+    "it-social-turin-aperiwest-20270418": {
+      "beschreibung": "Spring Sunday afternoon social by Turin Cats APS on the 100% West Coast Swing floor at Mercato Centrale Torino (Cocktail Bar). A free taster class with continuous partner rotation starts at 16:30, followed by social dancing until 20:30 in a relaxed market hall atmosphere alongside the Lindy Hop floor in Spazio Fare. Public transport: Directly accessible via Porta Palazzo (including Line 4 from Porta Nuova).",
+      "preis": "Free"
+    },
+    "it-social-turin-aperiwest-20270530": {
+      "beschreibung": "2026/27 season finale of Aperiwest in the Cocktail Bar at Mercato Centrale Torino, organized by Turin Cats APS with free admission. As every month, the afternoon kicks off at 16:30 with a beginner-friendly WCS taster class (no prior registration needed) and transitions seamlessly into open social dancing until 20:30. Public transport: Porta Palazzo stop on lines 3, 4, 11, 16, 18, and 27 (Line 4 from Porta Nuova station).",
       "preis": "Free"
     },
     "it-social-turin-turincats-mittwoch": {

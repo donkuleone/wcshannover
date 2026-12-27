@@ -395,7 +395,7 @@ async function main() {
     console.log('ℹ Keine inhaltlichen Änderungen gegenüber dem bestehenden events.json / courses.json.');
   }
 
-  // Optionaler Export der EN-Übersetzungen aus event_translations (Option A, getrennt für Events & Kurse)
+  // Optionaler Export der Übersetzungen aus event_translations (en, fr, pl – getrennt für Events & Kurse)
   if (!args.input) {
     const accountId = String(process.env.CLOUDFLARE_ACCOUNT_ID || '').trim();
     const apiToken = String(process.env.CLOUDFLARE_API_TOKEN || '').trim();
@@ -407,83 +407,102 @@ async function main() {
         accountId,
         databaseId,
         apiToken,
-        sql: `SELECT event_id, beschreibung, highlight, mitgliedschaft, preis
+        sql: `SELECT event_id, lang, beschreibung, highlight, mitgliedschaft, preis
               FROM event_translations
-              WHERE lang = 'en'
-              ORDER BY event_id ASC;`,
+              WHERE lang IN ('en', 'fr', 'pl')
+              ORDER BY lang ASC, event_id ASC;`,
       });
       const trRows = trRes?.[0]?.results || [];
-      const translations = {};
-      const courseTranslations = {};
+      const byLang = {
+        en: { events: {}, courses: {} },
+        fr: { events: {}, courses: {} },
+        pl: { events: {}, courses: {} },
+      };
       for (const row of trRows) {
         const eventId = String(row.event_id || '').trim();
-        if (!eventId) continue;
+        const lang = String(row.lang || '').trim().toLowerCase();
+        if (!eventId || !byLang[lang]) continue;
         const cleaned = cleanTranslationFields(row);
         if (Object.keys(cleaned).length === 0) continue;
         if (courseIds.has(eventId)) {
-          courseTranslations[eventId] = cleaned;
+          byLang[lang].courses[eventId] = cleaned;
         } else if (nonCourseIds.has(eventId)) {
-          translations[eventId] = cleaned;
+          byLang[lang].events[eventId] = cleaned;
         }
       }
 
-      const prevTr = await readJsonIfExists(DEFAULT_TRANSLATIONS_EN_PATH, null);
-      const prevMap = prevTr && typeof prevTr.translations === 'object' ? prevTr.translations : {};
-      if (!prevTr || JSON.stringify(prevMap) !== JSON.stringify(translations)) {
-        const trPayload = {
-          schemaVersion: 1,
-          lang: 'en',
-          generatedAt: timestampIso,
-          count: Object.keys(translations).length,
-          translations,
-        };
-        await fs.mkdir(path.dirname(DEFAULT_TRANSLATIONS_EN_PATH), { recursive: true });
-        await fs.writeFile(
-          DEFAULT_TRANSLATIONS_EN_PATH,
-          JSON.stringify(trPayload, null, 2) + '\n',
-          'utf8',
-        );
-        console.log(
-          `→ EN-Übersetzungen aktualisiert: ${path.relative(ROOT_DIR, DEFAULT_TRANSLATIONS_EN_PATH)} (${trPayload.count} Einträge)`,
-        );
-      } else {
-        console.log(
-          `ℹ Keine Änderungen bei EN-Übersetzungen (${Object.keys(translations).length} Einträge).`,
-        );
-      }
+      for (const lang of ['en', 'fr', 'pl']) {
+        const upper = lang.toUpperCase();
+        const trPath =
+          lang === 'en'
+            ? DEFAULT_TRANSLATIONS_EN_PATH
+            : path.join(ROOT_DIR, 'public', 'data', `translations-${lang}.json`);
+        const courseTrPath =
+          lang === 'en'
+            ? DEFAULT_COURSES_TRANSLATIONS_EN_PATH
+            : path.join(ROOT_DIR, 'public', 'data', `courses-translations-${lang}.json`);
 
-      const prevCourseTr = await readJsonIfExists(DEFAULT_COURSES_TRANSLATIONS_EN_PATH, null);
-      const prevCourseMap =
-        prevCourseTr && typeof prevCourseTr.translations === 'object'
-          ? prevCourseTr.translations
-          : {};
-      if (!prevCourseTr || JSON.stringify(prevCourseMap) !== JSON.stringify(courseTranslations)) {
-        const courseTrPayload = {
-          schemaVersion: 1,
-          lang: 'en',
-          generatedAt: timestampIso,
-          count: Object.keys(courseTranslations).length,
-          translations: courseTranslations,
-        };
-        await fs.writeFile(
-          DEFAULT_COURSES_TRANSLATIONS_EN_PATH,
-          JSON.stringify(courseTrPayload, null, 2) + '\n',
-          'utf8',
-        );
-        console.log(
-          `→ Kurs-EN-Übersetzungen aktualisiert: ${path.relative(ROOT_DIR, DEFAULT_COURSES_TRANSLATIONS_EN_PATH)} (${courseTrPayload.count} Einträge)`,
-        );
-      } else {
-        console.log(
-          `ℹ Keine Änderungen bei Kurs-EN-Übersetzungen (${Object.keys(courseTranslations).length} Einträge).`,
-        );
+        const translations = byLang[lang].events;
+        const courseTranslations = byLang[lang].courses;
+        const eventCount = Object.keys(translations).length;
+        const courseCount = Object.keys(courseTranslations).length;
+
+        const prevTr = await readJsonIfExists(trPath, null);
+        if (lang === 'en' || eventCount > 0 || prevTr) {
+          const prevMap = prevTr && typeof prevTr.translations === 'object' ? prevTr.translations : {};
+          if (!prevTr || JSON.stringify(prevMap) !== JSON.stringify(translations)) {
+            const trPayload = {
+              schemaVersion: 1,
+              lang,
+              generatedAt: timestampIso,
+              count: eventCount,
+              translations,
+            };
+            await fs.mkdir(path.dirname(trPath), { recursive: true });
+            await fs.writeFile(trPath, JSON.stringify(trPayload, null, 2) + '\n', 'utf8');
+            console.log(
+              `→ ${upper}-Übersetzungen aktualisiert: ${path.relative(ROOT_DIR, trPath)} (${eventCount} Einträge)`,
+            );
+          } else {
+            console.log(`ℹ Keine Änderungen bei ${upper}-Übersetzungen (${eventCount} Einträge).`);
+          }
+        }
+
+        const prevCourseTr = await readJsonIfExists(courseTrPath, null);
+        if (lang === 'en' || courseCount > 0 || prevCourseTr) {
+          const prevCourseMap =
+            prevCourseTr && typeof prevCourseTr.translations === 'object'
+              ? prevCourseTr.translations
+              : {};
+          if (!prevCourseTr || JSON.stringify(prevCourseMap) !== JSON.stringify(courseTranslations)) {
+            const courseTrPayload = {
+              schemaVersion: 1,
+              lang,
+              generatedAt: timestampIso,
+              count: courseCount,
+              translations: courseTranslations,
+            };
+            await fs.writeFile(
+              courseTrPath,
+              JSON.stringify(courseTrPayload, null, 2) + '\n',
+              'utf8',
+            );
+            console.log(
+              `→ Kurs-${upper}-Übersetzungen aktualisiert: ${path.relative(ROOT_DIR, courseTrPath)} (${courseCount} Einträge)`,
+            );
+          } else {
+            console.log(
+              `ℹ Keine Änderungen bei Kurs-${upper}-Übersetzungen (${courseCount} Einträge).`,
+            );
+          }
+        }
       }
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       if (msg.includes('no such table')) {
-        console.log('ℹ Tabelle event_translations existiert noch nicht in D1 – EN-Export übersprungen.');
+        console.log('ℹ Tabelle event_translations existiert noch nicht in D1 – Übersetzungs-Export übersprungen.');
       } else {
-        console.warn('⚠ EN-Übersetzungen konnten nicht exportiert werden:', msg);
+        console.warn('⚠ Übersetzungen konnten nicht exportiert werden:', msg);
       }
     }
   }

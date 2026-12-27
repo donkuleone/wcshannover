@@ -137,7 +137,7 @@ CREATE TABLE IF NOT EXISTS sync_log (
 -- Event-Übersetzungen (Option A: eigene Tabelle, events-Tabelle & Sheet-Spiegel A–AH bleiben unverändert)
 CREATE TABLE IF NOT EXISTS event_translations (
   event_id TEXT NOT NULL,
-  lang TEXT NOT NULL CHECK (lang IN ('en')),
+  lang TEXT NOT NULL CHECK (lang IN ('en', 'de', 'fr', 'pl')),
   beschreibung TEXT NOT NULL DEFAULT '',
   highlight TEXT NOT NULL DEFAULT '',
   mitgliedschaft TEXT NOT NULL DEFAULT '',

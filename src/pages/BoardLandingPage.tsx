@@ -54,7 +54,7 @@ import {
 } from '../lib/boardLanding.ts';
 import { LOCATION_PIN_INNER_PATH, LOCATION_PIN_OUTER_PATH } from '../lib/brandIcons.ts';
 import { formatCityDisplayName } from '../lib/geo.ts';
-import { getCountryName, getCurrentLocale, getCurrentPublicLocale, getLocalizedRoute, pickPublic, type Locale } from '../lib/i18n.ts';
+import { getBcp47Locale, getCountryName, getCurrentLocale, getCurrentPublicLocale, getLocalizedRoute, pickPublic, type Locale, type PublicLocale } from '../lib/i18n.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
 import type { EventsPayload, WcsEvent } from '../lib/types.ts';
@@ -73,7 +73,7 @@ interface PresetCopy {
   faqA: string;
 }
 
-const COPY: Record<BoardLandingPreset, Record<Locale, PresetCopy>> = {
+const COPY: Record<BoardLandingPreset, Record<PublicLocale, PresetCopy>> = {
   all: {
     en: {
       badge: 'Community board · free · no account',
@@ -96,6 +96,28 @@ const COPY: Record<BoardLandingPreset, Record<Locale, PresetCopy>> = {
         'Ob Ticket übrig, auf der Warteliste, Strictly-Partner gesucht oder einfach Lust auf Anschluss: In 30 Sekunden steht dein Eintrag – ohne Account.',
       faqQ: 'Was ist die Pinnwand?',
       faqA: 'Eine Community-Pinnwand an jedem Event: Tänzer:innen geben Tickets weiter oder suchen welche und finden Partner:innen für Warteliste, Strictly oder einfach Social & Anschluss. Zahlung und Umschreibung bleiben immer beim Veranstalter.',
+    },
+    fr: {
+      badge: 'Tableau communautaire · gratuit · sans compte',
+      h1: 'Revente de billets, partenaires & rencontres pour le West Coast Swing',
+      intro:
+        'Un pass en trop ? Sur liste d’attente ? À la recherche d’un partenaire de Strictly ou de personnes avec qui voyager ? Échangez directement entre danseurs – en privé par e-mail, sans frais ni risque de texte libre.',
+      emptyTitle: 'C’est calme ici pour l’instant – votre annonce lance la dynamique',
+      emptyText:
+        'Billet en trop, inscription sur liste d’attente, partenaire de Strictly ou rencontre sociale : publier prend environ 30 secondes, sans compte.',
+      faqQ: 'Qu’est-ce que le tableau communautaire ?',
+      faqA: 'Un tableau d’annonces rattaché à chaque événement : les danseurs proposent ou recherchent des billets et se connectent pour l’inscription, le Strictly ou les rencontres sociales. Le paiement et le transfert restent toujours gérés par l’organisateur.',
+    },
+    pl: {
+      badge: 'Tablica społeczności · za darmo · bez konta',
+      h1: 'Wymiana biletów, partnerzy i spotkania na wydarzenia West Coast Swing',
+      intro:
+        'Masz wolny pass? Jesteś na liście rezerwowej? Szukasz partnera do Strictly albo towarzystwa na wyjazd? Skontaktuj się bezpośrednio z innymi tancerzami – prywatnie przez e-mail, bez opłat i bez ryzyka wolnego tekstu.',
+      emptyTitle: 'Na razie tu cicho – Twój wpis rozpocznie ruch',
+      emptyText:
+        'Wolny bilet, rejestracja na listę rezerwową, partner do Strictly czy wspólne wyjście: dodanie wpisu trwa ok. 30 sekund, bez konta.',
+      faqQ: 'Czym jest ta tablica?',
+      faqA: 'To tablica ogłoszeń przypisana do każdego wydarzenia: tancerze oferują lub szukają biletów oraz łączą się w pary na rejestrację, Strictly lub spotkania. Płatność i przepisanie biletu zawsze odbywają się u organizatora.',
     },
   },
   tickets: {
@@ -121,6 +143,28 @@ const COPY: Record<BoardLandingPreset, Record<Locale, PresetCopy>> = {
       faqQ: 'Wie funktioniert die Ticket-Weitergabe?',
       faqA: 'Du trägst Angebot oder Gesuch auf der Pinnwand des Events ein, klärst die Details per E-Mail mit der anderen Person und bittest den Veranstalter um die Umschreibung. Wir wickeln keine Zahlungen ab und übernehmen keine Haftung.',
     },
+    fr: {
+      badge: 'Revente de billets · gratuit · sans frais',
+      h1: 'Revente de billets pour les événements West Coast Swing',
+      intro:
+        'Un pass en trop ou encore à la recherche d’un billet ? Proposez votre pass ou recherchez parmi plusieurs types de billets – gratuitement et sans frais. Le transfert officiel est géré par l’organisateur.',
+      emptyTitle: 'Aucun billet publié pour l’instant – soyez le premier',
+      emptyText:
+        'Un empêchement ? Ne laissez pas votre pass se perdre. Publiez-le une fois et les danseurs intéressés vous contacteront par e-mail.',
+      faqQ: 'Comment fonctionne la revente de billets ?',
+      faqA: 'Publiez votre offre ou recherche sur le tableau de l’événement, convenez des détails par e-mail puis demandez le transfert à l’organisateur. Nous ne gérons aucun paiement et n’assumons aucune responsabilité.',
+    },
+    pl: {
+      badge: 'Wymiana biletów · za darmo · bez opłat',
+      h1: 'Wymiana biletów na wydarzenia West Coast Swing',
+      intro:
+        'Masz wolny pass albo wciąż go szukasz? Wystaw swój bilet lub szukaj elastycznie wśród różnych typów passów – za darmo i bez prowizji. Oficjalne przepisanie danych obsługuje organizator.',
+      emptyTitle: 'Nie ma jeszcze żadnych biletów – bądź pierwszą osobą',
+      emptyText:
+        'Nie możesz pojechać? Nie pozwól, żeby pass przepadł. Dodaj wpis raz, a zainteresowani tancerze napiszą do Ciebie mailem.',
+      faqQ: 'Jak działa wymiana biletów?',
+      faqA: 'Dodajesz ofertę lub poszukiwanie na tablicy wydarzenia, ustalasz szczegóły mailem i prosisz organizatora o przepisanie biletu. Nie pośredniczymy w płatnościach i nie ponosimy odpowiedzialności.',
+    },
   },
   partner: {
     en: {
@@ -145,22 +189,54 @@ const COPY: Record<BoardLandingPreset, Record<Locale, PresetCopy>> = {
       faqQ: 'Wie funktioniert die Partnersuche?',
       faqA: 'Wähle deinen Zweck (Anmeldung, Strictly, Social & Anschluss – auch kombiniert) und deine Rolle. Das Smart-Matching zeigt dir automatisch passende Angebote und Gesuche in der Gegenrolle.',
     },
+    fr: {
+      badge: 'Inscription · Strictly · Social & rencontres',
+      h1: 'Trouvez un partenaire pour votre prochain événement WCS',
+      intro:
+        'Inscrivez-vous à deux pour éviter la liste d’attente, formez un duo en Strictly Swing ou rencontrez du monde si vous voyagez seul – le matching des rôles s’occupe du reste.',
+      emptyTitle: 'Personne ne cherche encore – soyez le premier',
+      emptyText:
+        'Inscription, Strictly ou voyage en solo ? Une seule annonce suffit pour être trouvé en quelques secondes.',
+      faqQ: 'Comment fonctionne la recherche de partenaire ?',
+      faqA: 'Choisissez votre objectif (inscription, Strictly, social – choix multiples possibles) et votre rôle. Le matching associe automatiquement Leaders et Followers.',
+    },
+    pl: {
+      badge: 'Rejestracja · Strictly · Social i spotkania',
+      h1: 'Znajdź partnera na kolejne wydarzenie WCS',
+      intro:
+        'Zapiszcie się razem, aby ominąć listę rezerwową, dobierzcie się do Strictly Swing albo poznajcie inne osoby, jeśli jedziecie solo – inteligentne dopasowanie ról zrobi resztę.',
+      emptyTitle: 'Nikt jeszcze nie szuka – bądź pierwszą osobą',
+      emptyText:
+        'Rejestracja, Strictly czy wyjazd solo? Jeden wpis wystarczy, żeby pasujące osoby znalazły Cię w kilka sekund.',
+      faqQ: 'Jak działa szukanie partnera?',
+      faqA: 'Wybierz cel (rejestracja, Strictly, spotkania – można zaznaczyć kilka) oraz swoją rolę. Dopasowanie automatycznie łączy Leaderów i Followerów.',
+    },
   },
 };
 
-const CTA_OFFER_TICKET = { en: 'Offer a ticket', de: 'Ticket anbieten' };
-const CTA_FIND_PARTNER = { en: 'Find a partner', de: 'Partner:in finden' };
-
-const SWITCH_LABELS: Record<BoardLandingPreset, Record<Locale, string>> = {
-  all: { en: 'All', de: 'Alle' },
-  tickets: { en: 'Tickets', de: 'Tickets' },
-  partner: { en: 'Partner', de: 'Partner' },
+const CTA_OFFER_TICKET: Record<PublicLocale, string> = {
+  en: 'Offer a ticket',
+  de: 'Ticket anbieten',
+  fr: 'Proposer un billet',
+  pl: 'Wystaw bilet',
+};
+const CTA_FIND_PARTNER: Record<PublicLocale, string> = {
+  en: 'Find a partner',
+  de: 'Partner:in finden',
+  fr: 'Trouver un partenaire',
+  pl: 'Znajdź partnera',
 };
 
-function formatDate(iso: string, locale: Locale): string {
+const SWITCH_LABELS: Record<BoardLandingPreset, Record<PublicLocale, string>> = {
+  all: { en: 'All', de: 'Alle', fr: 'Tous', pl: 'Wszystkie' },
+  tickets: { en: 'Tickets', de: 'Tickets', fr: 'Billets', pl: 'Bilety' },
+  partner: { en: 'Partner', de: 'Partner', fr: 'Partenaire', pl: 'Partner' },
+};
+
+function formatDate(iso: string, publicLocale: PublicLocale): string {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '';
   const [y, m, d] = iso.split('-').map(Number);
-  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(locale === 'de' ? 'de-DE' : 'en-GB', {
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(getBcp47Locale(publicLocale), {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
@@ -204,9 +280,9 @@ function detectPresetFromPath(pathname: string, fallback: BoardLandingPreset): B
 
 export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProps) {
   const locale = getCurrentLocale();
-  const isDe = locale === 'de';
+  const publicLocale = getCurrentPublicLocale();
   // Hero bleibt bewusst an der Einstiegs-URL (initialPreset), damit beim Umschalten nichts springt.
-  const copy = COPY[initialPreset][locale];
+  const copy = COPY[initialPreset][publicLocale];
   const [preset, setPreset] = useState<BoardLandingPreset>(initialPreset);
   const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
   const [submitModalOpen, setSubmitModalOpen] = useState(false);
@@ -480,9 +556,15 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
   const requestNearMe = (radius: BoardRadiusKm = 300) => {
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
       setNearError(
-        isDe
-          ? 'Dein Browser unterstützt keine Standortabfrage. Wähle einfach ein Land aus.'
-          : 'Your browser does not support location access. Just pick a country instead.',
+        pickPublic(
+          {
+            de: 'Dein Browser unterstützt keine Standortabfrage. Wähle einfach ein Land aus.',
+            en: 'Your browser does not support location access. Just pick a country instead.',
+            fr: 'Votre navigateur ne prend pas en charge la géolocalisation. Choisissez simplement un pays.',
+            pl: 'Twoja przeglądarka nie obsługuje lokalizacji. Po prostu wybierz kraj.',
+          },
+          publicLocale,
+        ),
       );
       return;
     }
@@ -499,9 +581,15 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
       () => {
         setNearLoading(false);
         setNearError(
-          isDe
-            ? 'Standort nicht freigegeben. Wähle stattdessen ein Land aus dem Menü.'
-            : 'Location access was denied. Pick a country from the menu instead.',
+          pickPublic(
+            {
+              de: 'Standort nicht freigegeben. Wähle stattdessen ein Land aus dem Menü.',
+              en: 'Location access was denied. Pick a country from the menu instead.',
+              fr: 'Accès à la position refusé. Choisissez plutôt un pays dans le menu.',
+              pl: 'Brak zgody na lokalizację. Wybierz kraj z menu.',
+            },
+            publicLocale,
+          ),
         );
       },
       { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 },
@@ -532,7 +620,7 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
-      window.prompt(isDe ? 'Link kopieren:' : 'Copy link:', shareUrl);
+      window.prompt(pickPublic({ de: 'Link kopieren:', en: 'Copy link:', fr: 'Copier le lien :', pl: 'Skopiuj link:' }, publicLocale), shareUrl);
     }
   };
 
@@ -553,38 +641,78 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
   const showTicketCta = preset !== 'partner';
   const showPartnerCta = preset !== 'tickets';
 
-  const steps = isDe
-    ? [
+  const steps = pickPublic(
+    {
+      de: [
         ['1', 'Event wählen & eintragen', 'Wähle dein Event und trag Angebot oder Gesuch ein – ohne Account, etwa 30 Sekunden.'],
         ['2', 'Passende Person meldet sich', 'Interessierte schreiben dir per E-Mail. Deine Adresse bleibt privat, bis du antwortest.'],
         ['3', 'Umschreibung beim Veranstalter', 'Zahlung und Namensänderung laufen direkt zwischen euch bzw. über den Veranstalter.'],
-      ]
-    : [
+      ],
+      en: [
         ['1', 'Pick the event & post', 'Choose your event and post an offer or request – no account, about 30 seconds.'],
         ['2', 'A match gets in touch', 'Interested dancers write you by e-mail. Your address stays private until you reply.'],
         ['3', 'Transfer at the organizer', 'Payment and the name change happen directly between you or via the organizer.'],
-      ];
+      ],
+      fr: [
+        ['1', 'Choisir l’événement & publier', 'Sélectionnez votre événement et publiez une offre ou une recherche – sans compte, env. 30 secondes.'],
+        ['2', 'Une personne vous contacte', 'Les danseurs intéressés vous écrivent par e-mail. Votre adresse reste privée jusqu’à votre réponse.'],
+        ['3', 'Transfert chez l’organisateur', 'Le paiement et le changement de nom se font directement entre vous ou via l’organisateur.'],
+      ],
+      pl: [
+        ['1', 'Wybierz wydarzenie i dodaj wpis', 'Wybierz wydarzenie i dodaj ofertę lub poszukiwanie – bez konta, ok. 30 sekund.'],
+        ['2', 'Pasująca osoba się odezwie', 'Zainteresowani napiszą do Ciebie mailem. Twój adres pozostaje prywatny, dopóki nie odpowiesz.'],
+        ['3', 'Przepisanie u organizatora', 'Płatność i zmiana nazwiska odbywają się bezpośrednio między wami lub u organizatora.'],
+      ],
+    },
+    publicLocale,
+  );
 
-  const tips = isDe
-    ? [
+  const tips = pickPublic(
+    {
+      de: [
         ['Link in deiner Gruppe teilen', 'Schick diese Seite in deine WCS-WhatsApp- oder Signal-Gruppe.', 'share'],
         ['Beim nächsten Social erzählen', 'Ein Satz auf der Tanzfläche reicht: „Ticket übrig? Es gibt eine Pinnwand.“', 'social'],
         ['Orga-Team ansprechen', 'Veranstalter:innen können die Pinnwand kostenlos auf ihrer Website einbinden.', 'orga'],
-      ]
-    : [
+      ],
+      en: [
         ['Share the link in your group', 'Send this page to your WCS WhatsApp or Signal group.', 'share'],
         ['Mention it at the next social', 'One sentence on the dance floor is enough: “Got a spare ticket? There’s a board.”', 'social'],
         ['Talk to your organizers', 'Organizers can add the board to their website for free.', 'orga'],
-      ];
+      ],
+      fr: [
+        ['Partagez le lien dans votre groupe', 'Envoyez cette page dans votre groupe WhatsApp ou Signal WCS.', 'share'],
+        ['Parlez-en à la prochaine soirée', 'Une phrase sur la piste suffit : « Un billet en trop ? Il y a un tableau. »', 'social'],
+        ['Parlez-en aux organisateurs', 'Les organisateurs peuvent intégrer le tableau gratuitement sur leur site.', 'orga'],
+      ],
+      pl: [
+        ['Udostępnij link w swojej grupie', 'Wyślij tę stronę do swojej grupy WCS na WhatsAppie lub Signalu.', 'share'],
+        ['Wspomnij na kolejnym socialu', 'Jedno zdanie na parkiecie wystarczy: „Masz wolny bilet? Jest tablica.”', 'social'],
+        ['Powiedz organizatorom', 'Organizatorzy mogą bezpłatnie osadzić tablicę na swojej stronie.', 'orga'],
+      ],
+    },
+    publicLocale,
+  );
 
   const faqs: Array<[string, string]> = [
     [copy.faqQ, copy.faqA],
-    isDe
-      ? ['Kostet das etwas?', 'Nein. Die Pinnwand ist kostenlos, werbefrei und ohne Vermittlungsgebühr. Es gibt keine Zahlungsabwicklung auf unserer Seite.']
-      : ['Does it cost anything?', 'No. The board is free, ad-free and has no brokerage fee. We never process payments.'],
-    isDe
-      ? ['Wer schreibt das Ticket um?', 'Immer der Veranstalter. Sprecht die Umschreibung frühzeitig mit ihm ab; manche Events erlauben sie nur bis zu einer bestimmten Frist.']
-      : ['Who transfers the ticket?', 'Always the organizer. Ask about the name change early – some events only allow it until a certain deadline.'],
+    pickPublic(
+      {
+        de: ['Kostet das etwas?', 'Nein. Die Pinnwand ist kostenlos, werbefrei und ohne Vermittlungsgebühr. Es gibt keine Zahlungsabwicklung auf unserer Seite.'] as [string, string],
+        en: ['Does it cost anything?', 'No. The board is free, ad-free and has no brokerage fee. We never process payments.'] as [string, string],
+        fr: ['Est-ce payant ?', 'Non. Le tableau est gratuit, sans publicité et sans commission. Nous ne traitons aucun paiement.'] as [string, string],
+        pl: ['Czy to coś kosztuje?', 'Nie. Tablica jest darmowa, bez reklam i bez prowizji. Nie pośredniczymy w płatnościach.'] as [string, string],
+      },
+      publicLocale,
+    ),
+    pickPublic(
+      {
+        de: ['Wer schreibt das Ticket um?', 'Immer der Veranstalter. Sprecht die Umschreibung frühzeitig mit ihm ab; manche Events erlauben sie nur bis zu einer bestimmten Frist.'] as [string, string],
+        en: ['Who transfers the ticket?', 'Always the organizer. Ask about the name change early – some events only allow it until a certain deadline.'] as [string, string],
+        fr: ['Qui transfère le billet ?', 'Toujours l’organisateur. Demandez le changement de nom tôt – certains événements fixent une date limite.'] as [string, string],
+        pl: ['Kto przepisuje bilet?', 'Zawsze organizator. Poproście o zmianę nazwiska odpowiednio wcześnie – niektóre wydarzenia mają na to termin.'] as [string, string],
+      },
+      publicLocale,
+    ),
   ];
 
   return (
@@ -612,7 +740,7 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
           <div class="flex flex-wrap justify-center gap-3 pt-1">
             {showTicketCta && (
               <button type="button" class={btnPrimary} data-cta="offer-ticket" onClick={() => openComposer('ticket')}>
-                {CTA_OFFER_TICKET[locale]}
+                {CTA_OFFER_TICKET[publicLocale]}
               </button>
             )}
             {showPartnerCta && (
@@ -622,14 +750,20 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
                 data-cta="find-partner"
                 onClick={() => openComposer('partner')}
               >
-                {CTA_FIND_PARTNER[locale]}
+                {CTA_FIND_PARTNER[publicLocale]}
               </button>
             )}
           </div>
           <p class="text-xs text-wcsNavy-500 dark:text-slate-400">
-            {isDe
-              ? '~30 Sek. · Magic-Link statt Passwort · keine Zahlungsabwicklung'
-              : '~30 sec · Magic link instead of password · no payment handling'}
+            {pickPublic(
+              {
+                de: '~30 Sek. · Magic-Link statt Passwort · keine Zahlungsabwicklung',
+                en: '~30 sec · Magic link instead of password · no payment handling',
+                fr: '~30 s · Lien magique sans mot de passe · aucun paiement géré',
+                pl: '~30 sek. · Link logowania zamiast hasła · brak obsługi płatności',
+              },
+              publicLocale,
+            )}
           </p>
         </section>
 
@@ -640,9 +774,9 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="font-bold text-wcsNavy-500 dark:text-slate-400 w-8 shrink-0">
-                    {isDe ? 'Was:' : 'What:'}
+                    {pickPublic({ de: 'Was:', en: 'What:', fr: 'Quoi :', pl: 'Co:' }, publicLocale)}
                   </span>
-                  <nav aria-label={isDe ? 'Pinnwand-Bereiche' : 'Board sections'}>
+                  <nav aria-label={pickPublic({ de: 'Pinnwand-Bereiche', en: 'Board sections', fr: 'Sections du tableau', pl: 'Sekcje tablicy' }, publicLocale)}>
                     <div class="inline-flex rounded-lg border border-wcsNavy-200 dark:border-slate-600 bg-white dark:bg-wcsNavy-900 p-0.5 gap-0.5" data-board-switcher>
                       {BOARD_LANDING_PRESETS.map((p) => (
                         <a
@@ -657,19 +791,19 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
                               : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-800'
                           }`}
                         >
-                          {SWITCH_LABELS[p][locale]}
+                          {SWITCH_LABELS[p][publicLocale]}
                         </a>
                       ))}
                     </div>
                   </nav>
 
                   {preset === 'tickets' ? (
-                    <div class="flex flex-wrap items-center gap-1" role="group" aria-label={isDe ? 'Ticket-Richtung' : 'Ticket direction'}>
+                    <div class="flex flex-wrap items-center gap-1" role="group" aria-label={pickPublic({ de: 'Ticket-Richtung', en: 'Ticket direction', fr: 'Type d’annonce billet', pl: 'Typ ogłoszenia biletów' }, publicLocale)}>
                       {(
                         [
-                          ['all', isDe ? 'Alle' : 'All'],
-                          ['offer', isDe ? 'Abgeben' : 'Offers'],
-                          ['seek', isDe ? 'Gesucht' : 'Requests'],
+                          ['all', pickPublic({ de: 'Alle', en: 'All', fr: 'Tous', pl: 'Wszystkie' }, publicLocale)],
+                          ['offer', pickPublic({ de: 'Abgeben', en: 'Offers', fr: 'Offres', pl: 'Oferty' }, publicLocale)],
+                          ['seek', pickPublic({ de: 'Gesucht', en: 'Requests', fr: 'Recherches', pl: 'Szukane' }, publicLocale)],
                         ] as Array<[BoardLandingDirection, string]>
                       ).map(([value, label]) => (
                         <button
@@ -688,10 +822,10 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
                       ))}
                     </div>
                   ) : (
-                    <div class="flex flex-wrap items-center gap-1" role="group" aria-label={isDe ? 'Zwecke (mehrere wählbar)' : 'Purposes (multi-select)'} data-board-purposes>
+                    <div class="flex flex-wrap items-center gap-1" role="group" aria-label={pickPublic({ de: 'Zwecke (mehrere wählbar)', en: 'Purposes (multi-select)', fr: 'Objectifs (choix multiple)', pl: 'Cele (wielokrotny wybór)' }, publicLocale)} data-board-purposes>
                       {(
                         [
-                          ['registration', isDe ? 'Anmeldung' : 'Registration'],
+                          ['registration', pickPublic({ de: 'Anmeldung', en: 'Registration', fr: 'Inscription', pl: 'Rejestracja' }, publicLocale)],
                           ['strictly', 'Strictly'],
                           ['hangout', 'Social'],
                         ] as Array<[BoardLandingPurposeTag, string]>
@@ -732,7 +866,9 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
                     <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
                     <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
                   </svg>
-                  {copied ? (isDe ? 'Kopiert ✓' : 'Copied ✓') : isDe ? 'Link teilen' : 'Share link'}
+                  {copied
+                    ? pickPublic({ de: 'Kopiert ✓', en: 'Copied ✓', fr: 'Copié ✓', pl: 'Skopiowano ✓' }, publicLocale)
+                    : pickPublic({ de: 'Link teilen', en: 'Share link', fr: 'Partager le lien', pl: 'Udostępnij link' }, publicLocale)}
                 </button>
               </div>
 
@@ -740,7 +876,7 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
               <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-wcsNavy-200 dark:border-slate-700/80">
                 <div class="flex flex-wrap items-center gap-2.5">
                   <span class="font-bold text-wcsNavy-500 dark:text-slate-400 w-8 shrink-0">
-                    {isDe ? 'Wo:' : 'Where:'}
+                    {pickPublic({ de: 'Wo:', en: 'Where:', fr: 'Où :', pl: 'Gdzie:' }, publicLocale)}
                   </span>
                   <div class="inline-flex items-center gap-1.5 shrink-0">
                     <svg
@@ -756,14 +892,22 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
                     </svg>
                     <select
                       id="board-focus-select"
-                      aria-label={isDe ? 'Land auswählen' : 'Select country'}
+                      aria-label={pickPublic({ de: 'Land auswählen', en: 'Select country', fr: 'Choisir un pays', pl: 'Wybierz kraj' }, publicLocale)}
                       data-board-focus-select
                       value={isNearMode ? 'NEAR' : activeCountry}
                       onChange={(e) => handleFocusSelect((e.currentTarget as HTMLSelectElement).value)}
                       class="rounded-lg border border-wcsNavy-200 dark:border-slate-600 bg-white dark:bg-wcsNavy-900 text-wcsNavy-900 dark:text-slate-100 px-2 py-1 text-xs font-semibold cursor-pointer"
                     >
                       <option value="">
-                        {isDe ? `Weltweit (${presetPosts.length})` : `Worldwide (${presetPosts.length})`}
+                        {pickPublic(
+                          {
+                            de: `Weltweit (${presetPosts.length})`,
+                            en: `Worldwide (${presetPosts.length})`,
+                            fr: `Monde entier (${presetPosts.length})`,
+                            pl: `Cały świat (${presetPosts.length})`,
+                          },
+                          publicLocale,
+                        )}
                       </option>
                       {countryOptions.map((item) => (
                         <option key={item.code} value={item.code}>
@@ -771,15 +915,15 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
                         </option>
                       ))}
                       <option value="NEAR">
-                        {isDe ? 'In meiner Nähe (Standort)' : 'Near me (location)'}
+                        {pickPublic({ de: 'In meiner Nähe (Standort)', en: 'Near me (location)', fr: 'Près de moi (position)', pl: 'W mojej okolicy (lokalizacja)' }, publicLocale)}
                       </option>
                     </select>
                     <button
                       type="button"
                       data-board-geo-btn
                       aria-pressed={isNearMode}
-                      aria-label={isDe ? 'In meiner Nähe (Standort ermitteln)' : 'Near me (use location)'}
-                      title={isDe ? 'In meiner Nähe (Standort ermitteln)' : 'Near me (use location)'}
+                      aria-label={pickPublic({ de: 'In meiner Nähe (Standort ermitteln)', en: 'Near me (use location)', fr: 'Près de moi (utiliser ma position)', pl: 'W mojej okolicy (użyj lokalizacji)' }, publicLocale)}
+                      title={pickPublic({ de: 'In meiner Nähe (Standort ermitteln)', en: 'Near me (use location)', fr: 'Près de moi (utiliser ma position)', pl: 'W mojej okolicy (użyj lokalizacji)' }, publicLocale)}
                       onClick={() => (isNearMode ? setFocusCountry('') : requestNearMe(filters.radius ?? 300))}
                       class={`inline-flex items-center justify-center w-7 h-7 rounded-lg border transition-colors cursor-pointer shrink-0 ${
                         isNearMode
@@ -799,12 +943,12 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
                   <div class="flex flex-col gap-1.5 shrink-0">
                     <div class="inline-flex items-center gap-1.5">
                       <span class="font-semibold text-wcsNavy-600 dark:text-slate-300 whitespace-nowrap">
-                        {isDe ? 'Ich tanze:' : 'I dance:'}
+                        {pickPublic({ de: 'Ich tanze:', en: 'I dance:', fr: 'Je danse :', pl: 'Tańczę:' }, publicLocale)}
                       </span>
                       <div class="inline-flex rounded-lg border border-wcsNavy-200 dark:border-slate-600 bg-white dark:bg-wcsNavy-900 p-0.5 gap-0.5" data-board-idance>
                         {(
                           [
-                            ['any', isDe ? 'Egal' : 'Any'],
+                            ['any', pickPublic({ de: 'Egal', en: 'Any', fr: 'Peu importe', pl: 'Dowolna' }, publicLocale)],
                             ['leader', 'Leader'],
                             ['follower', 'Follower'],
                           ] as Array<[BoardLandingIDance, string]>
@@ -829,7 +973,7 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
 
                     <div class="inline-flex items-center gap-1.5">
                       <label for="board-landing-level" class="font-semibold text-wcsNavy-600 dark:text-slate-300 whitespace-nowrap">
-                        {isDe ? 'Im Level:' : 'In level:'}
+                        {pickPublic({ de: 'Im Level:', en: 'In level:', fr: 'Niveau :', pl: 'Poziom:' }, publicLocale)}
                       </label>
                       <select
                         id="board-landing-level"
@@ -838,7 +982,7 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
                         onChange={(e) => setLevel((e.currentTarget as HTMLSelectElement).value)}
                         class="rounded-lg border border-wcsNavy-200 dark:border-slate-600 bg-white dark:bg-wcsNavy-900 px-2.5 py-1 text-xs font-semibold text-wcsNavy-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-wcsPink-500/40 focus:border-wcsPink-500 cursor-pointer"
                       >
-                        <option value="">{isDe ? 'Alle Level' : 'All levels'}</option>
+                        <option value="">{pickPublic({ de: 'Alle Level', en: 'All levels', fr: 'Tous niveaux', pl: 'Wszystkie poziomy' }, publicLocale)}</option>
                         {WSDC_LEVELS.map((lvl) => (
                           <option key={lvl} value={lvl}>
                             {lvl}
@@ -855,7 +999,7 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
                     onClick={resetSmartFilters}
                     class="px-2 py-0.5 rounded-full text-xs font-semibold border border-wcsNavy-200 dark:border-slate-600 bg-white dark:bg-wcsNavy-900 cursor-pointer hover:border-wcsPink-400"
                   >
-                    {isDe ? 'Zurücksetzen ✕' : 'Reset ✕'}
+                    {pickPublic({ de: 'Zurücksetzen ✕', en: 'Reset ✕', fr: 'Réinitialiser ✕', pl: 'Resetuj ✕' }, publicLocale)}
                   </button>
                 )}
               </div>
@@ -865,11 +1009,11 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
                   <div class="flex flex-wrap items-center gap-2">
                     {nearLoading && (
                       <span class="text-wcsNavy-500 dark:text-slate-400">
-                        {isDe ? 'Standort wird ermittelt…' : 'Finding location…'}
+                        {pickPublic({ de: 'Standort wird ermittelt…', en: 'Finding location…', fr: 'Localisation en cours…', pl: 'Ustalanie lokalizacji…' }, publicLocale)}
                       </span>
                     )}
                     {isNearMode && (
-                      <div class="inline-flex items-center gap-1" role="group" aria-label={isDe ? 'Umkreis' : 'Radius'}>
+                      <div class="inline-flex items-center gap-1" role="group" aria-label={pickPublic({ de: 'Umkreis', en: 'Radius', fr: 'Rayon', pl: 'Promień' }, publicLocale)}>
                         {BOARD_RADIUS_OPTIONS.map((r) => (
                           <button
                             key={r}
@@ -889,36 +1033,80 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
                     )}
                     {filters.iDance !== 'any' && (
                       <span class="text-wcsNavy-700 dark:text-slate-200">
-                        <strong class="text-wcsPink-700 dark:text-wcsPink-300">{isDe ? 'Smart-Match:' : 'Smart match:'}</strong>{' '}
+                        <strong class="text-wcsPink-700 dark:text-wcsPink-300">{pickPublic({ de: 'Smart-Match:', en: 'Smart match:', fr: 'Smart-Match :', pl: 'Smart-Match:' }, publicLocale)}</strong>{' '}
                         {filters.matchMode === 'strict'
-                          ? isDe
-                            ? filters.iDance === 'leader'
-                              ? 'Nur exakte Treffer (Leader-Gesuche, Follower-Angebote & Leader-Tickets)'
-                              : 'Nur exakte Treffer (Follower-Gesuche, Leader-Angebote & Follower-Tickets)'
-                            : filters.iDance === 'leader'
-                              ? 'Exact matches only (Leader requests, Follower offers & Leader tickets)'
-                              : 'Exact matches only (Follower requests, Leader offers & Follower tickets)'
-                          : isDe
-                            ? filters.iDance === 'leader'
-                              ? 'Leader-Gesuche, Follower-Angebote, Switch & Leader-Tickets'
-                              : 'Follower-Gesuche, Leader-Angebote, Switch & Follower-Tickets'
-                            : filters.iDance === 'leader'
-                              ? 'Leader requests, Follower offers, Switch & Leader tickets'
-                              : 'Follower requests, Leader offers, Switch & Follower tickets'}
+                          ? filters.iDance === 'leader'
+                            ? pickPublic(
+                                {
+                                  de: 'Nur exakte Treffer (Leader-Gesuche, Follower-Angebote & Leader-Tickets)',
+                                  en: 'Exact matches only (Leader requests, Follower offers & Leader tickets)',
+                                  fr: 'Correspondances exactes (demandes Leader, offres Follower & billets Leader)',
+                                  pl: 'Tylko dokładne dopasowania (szukani Leaderzy, oferty Followerów i bilety Leader)',
+                                },
+                                publicLocale,
+                              )
+                            : pickPublic(
+                                {
+                                  de: 'Nur exakte Treffer (Follower-Gesuche, Leader-Angebote & Follower-Tickets)',
+                                  en: 'Exact matches only (Follower requests, Leader offers & Follower tickets)',
+                                  fr: 'Correspondances exactes (demandes Follower, offres Leader & billets Follower)',
+                                  pl: 'Tylko dokładne dopasowania (szukani Followerzy, oferty Leaderów i bilety Follower)',
+                                },
+                                publicLocale,
+                              )
+                          : filters.iDance === 'leader'
+                            ? pickPublic(
+                                {
+                                  de: 'Leader-Gesuche, Follower-Angebote, Switch & Leader-Tickets',
+                                  en: 'Leader requests, Follower offers, Switch & Leader tickets',
+                                  fr: 'Demandes Leader, offres Follower, Switch & billets Leader',
+                                  pl: 'Szukani Leaderzy, oferty Followerów, Switch i bilety Leader',
+                                },
+                                publicLocale,
+                              )
+                            : pickPublic(
+                                {
+                                  de: 'Follower-Gesuche, Leader-Angebote, Switch & Follower-Tickets',
+                                  en: 'Follower requests, Leader offers, Switch & Follower tickets',
+                                  fr: 'Demandes Follower, offres Leader, Switch & billets Follower',
+                                  pl: 'Szukani Followerzy, oferty Leaderów, Switch i bilety Follower',
+                                },
+                                publicLocale,
+                              )}
                       </span>
                     )}
                     {filters.iDance === 'any' && filters.purposes.length >= 2 && (
                       <span class="text-wcsNavy-700 dark:text-slate-200">
                         <strong class="text-wcsPink-700 dark:text-wcsPink-300">
-                          {isDe ? `${filters.purposes.length} Zwecke aktiv:` : `${filters.purposes.length} purposes active:`}
+                          {pickPublic(
+                            {
+                              de: `${filters.purposes.length} Zwecke aktiv:`,
+                              en: `${filters.purposes.length} purposes active:`,
+                              fr: `${filters.purposes.length} objectifs actifs :`,
+                              pl: `Aktywne cele: ${filters.purposes.length}:`,
+                            },
+                            publicLocale,
+                          )}
                         </strong>{' '}
                         {filters.matchMode === 'strict'
-                          ? isDe
-                            ? 'Nur Einträge mit allen gewählten Zwecken'
-                            : 'Only posts matching all selected purposes'
-                          : isDe
-                            ? 'Beste Kombi-Treffer zuerst'
-                            : 'Best combined matches first'}
+                          ? pickPublic(
+                              {
+                                de: 'Nur Einträge mit allen gewählten Zwecken',
+                                en: 'Only posts matching all selected purposes',
+                                fr: 'Uniquement les annonces avec tous les objectifs choisis',
+                                pl: 'Tylko wpisy ze wszystkimi wybranymi celami',
+                              },
+                              publicLocale,
+                            )
+                          : pickPublic(
+                              {
+                                de: 'Beste Kombi-Treffer zuerst',
+                                en: 'Best combined matches first',
+                                fr: 'Meilleures correspondances en premier',
+                                pl: 'Najlepsze dopasowania na początku',
+                              },
+                              publicLocale,
+                            )}
                       </span>
                     )}
                     {filters.event && (
@@ -927,7 +1115,7 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
                         onClick={() => setFilters((prev) => ({ ...prev, event: '' }))}
                         class="px-2 py-0.5 rounded-full text-xs font-semibold border border-wcsNavy-200 dark:border-slate-600 bg-white dark:bg-wcsNavy-900 cursor-pointer"
                       >
-                        {isDe ? 'Event: ' : 'Event: '}
+                        {pickPublic({ de: 'Event: ', en: 'Event: ', fr: 'Événement : ', pl: 'Wydarzenie: ' }, publicLocale)}
                         {filteredEvent?.titel || filters.event} ✕
                       </button>
                     )}
@@ -949,7 +1137,7 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
                             : 'text-wcsNavy-600 dark:text-slate-300 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-800'
                         }`}
                       >
-                        {isDe ? 'Beste zuerst' : 'Best first'}
+                        {pickPublic({ de: 'Beste zuerst', en: 'Best first', fr: 'Meilleurs d’abord', pl: 'Najlepsze na górze' }, publicLocale)}
                       </button>
                       <button
                         type="button"
@@ -963,12 +1151,16 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
                         }`}
                       >
                         {filters.purposes.length >= 2
-                          ? isDe
-                            ? `Nur alle (${filters.purposes.length}/${filters.purposes.length})`
-                            : `All selected (${filters.purposes.length}/${filters.purposes.length})`
-                          : isDe
-                            ? 'Nur komplette Treffer'
-                            : 'Exact matches only'}
+                          ? pickPublic(
+                              {
+                                de: `Nur alle (${filters.purposes.length}/${filters.purposes.length})`,
+                                en: `All selected (${filters.purposes.length}/${filters.purposes.length})`,
+                                fr: `Tous (${filters.purposes.length}/${filters.purposes.length})`,
+                                pl: `Wszystkie (${filters.purposes.length}/${filters.purposes.length})`,
+                              },
+                              publicLocale,
+                            )
+                          : pickPublic({ de: 'Nur komplette Treffer', en: 'Exact matches only', fr: 'Exactes uniquement', pl: 'Tylko pełne dopasowania' }, publicLocale)}
                       </button>
                     </div>
                   )}
@@ -985,9 +1177,15 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
             {!loading && !loadError && showFocusInfo && (
               <div class="flex flex-wrap items-center gap-1.5 px-1 text-xs" data-board-country-chips>
                 <span class="font-semibold text-wcsNavy-700 dark:text-slate-200" data-board-focus-info>
-                  {isDe
-                    ? `${presetPosts.length} ${presetPosts.length === 1 ? 'Eintrag' : 'Einträge'} in ${countryCounts.length} ${countryCounts.length === 1 ? 'Land' : 'Ländern'}`
-                    : `${presetPosts.length} ${presetPosts.length === 1 ? 'post' : 'posts'} in ${countryCounts.length} ${countryCounts.length === 1 ? 'country' : 'countries'}`}
+                  {pickPublic(
+                    {
+                      de: `${presetPosts.length} ${presetPosts.length === 1 ? 'Eintrag' : 'Einträge'} in ${countryCounts.length} ${countryCounts.length === 1 ? 'Land' : 'Ländern'}`,
+                      en: `${presetPosts.length} ${presetPosts.length === 1 ? 'post' : 'posts'} in ${countryCounts.length} ${countryCounts.length === 1 ? 'country' : 'countries'}`,
+                      fr: `${presetPosts.length} ${presetPosts.length === 1 ? 'annonce' : 'annonces'} dans ${countryCounts.length} pays`,
+                      pl: `${presetPosts.length} ${presetPosts.length === 1 ? 'wpis' : 'wpisów'} w ${countryCounts.length} ${countryCounts.length === 1 ? 'kraju' : 'krajach'}`,
+                    },
+                    publicLocale,
+                  )}
                 </span>
                 {countryCounts.length > 0 && (
                   <button
@@ -1001,7 +1199,7 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
                         : 'bg-wcsNavy-50 dark:bg-wcsNavy-800 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-200 hover:border-wcsPink-400'
                     }`}
                   >
-                    {isDe ? 'Alle' : 'All'}
+                    {pickPublic({ de: 'Alle', en: 'All', fr: 'Tous', pl: 'Wszystkie' }, publicLocale)}
                   </button>
                 )}
                 {countryCounts.slice(0, 6).map((item) => (
@@ -1022,7 +1220,15 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
                 ))}
                 {countryCounts.length > 6 && (
                   <span class="text-wcsNavy-500 dark:text-slate-400">
-                    {isDe ? `+${countryCounts.length - 6} weitere` : `+${countryCounts.length - 6} more`}
+                    {pickPublic(
+                      {
+                        de: `+${countryCounts.length - 6} weitere`,
+                        en: `+${countryCounts.length - 6} more`,
+                        fr: `+${countryCounts.length - 6} autres`,
+                        pl: `+${countryCounts.length - 6} więcej`,
+                      },
+                      publicLocale,
+                    )}
                   </span>
                 )}
               </div>
@@ -1032,26 +1238,52 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
           {preview !== '' && (
             <div class={`${card} text-xs font-semibold text-wcsNavy-700 dark:text-slate-200`} data-board-preview-banner>
               {preview === 'empty'
-                ? isDe
-                  ? 'Vorschau (nur bei dir sichtbar): Leerzustand – echte Einträge werden ausgeblendet.'
-                  : 'Preview (only visible to you): empty state – real posts are hidden.'
-                : isDe
-                  ? 'Vorschau (nur bei dir sichtbar): Liste mit Einladungsblock.'
-                  : 'Preview (only visible to you): list with invitation block.'}
+                ? pickPublic(
+                    {
+                      de: 'Vorschau (nur bei dir sichtbar): Leerzustand – echte Einträge werden ausgeblendet.',
+                      en: 'Preview (only visible to you): empty state – real posts are hidden.',
+                      fr: 'Aperçu (visible uniquement par vous) : état vide – les vraies annonces sont masquées.',
+                      pl: 'Podgląd (widoczny tylko dla Ciebie): pusty stan – prawdziwe wpisy są ukryte.',
+                    },
+                    publicLocale,
+                  )
+                : pickPublic(
+                    {
+                      de: 'Vorschau (nur bei dir sichtbar): Liste mit Einladungsblock.',
+                      en: 'Preview (only visible to you): list with invitation block.',
+                      fr: 'Aperçu (visible uniquement par vous) : liste avec bloc d’invitation.',
+                      pl: 'Podgląd (widoczny tylko dla Ciebie): lista z blokiem zaproszenia.',
+                    },
+                    publicLocale,
+                  )}
             </div>
           )}
 
           {loading && (
             <div class={`${card} text-sm text-wcsNavy-500 dark:text-slate-400`}>
-              {isDe ? 'Lade aktuelle Einträge…' : 'Loading current posts…'}
+              {pickPublic(
+                {
+                  de: 'Lade aktuelle Einträge…',
+                  en: 'Loading current posts…',
+                  fr: 'Chargement des annonces…',
+                  pl: 'Ładowanie aktualnych wpisów…',
+                },
+                publicLocale,
+              )}
             </div>
           )}
 
           {!loading && loadError && (
             <div class={`${card} text-sm text-wcsNavy-600 dark:text-slate-300`}>
-              {isDe
-                ? 'Die Einträge konnten gerade nicht geladen werden. Du kannst trotzdem über deine Event-Seite mitmachen.'
-                : 'Posts couldn’t be loaded right now. You can still take part via your event page.'}
+              {pickPublic(
+                {
+                  de: 'Die Einträge konnten gerade nicht geladen werden. Du kannst trotzdem über deine Event-Seite mitmachen.',
+                  en: 'Posts couldn’t be loaded right now. You can still take part via your event page.',
+                  fr: 'Impossible de charger les annonces pour le moment. Vous pouvez tout de même participer via la page de votre événement.',
+                  pl: 'Nie udało się teraz załadować wpisów. Nadal możesz wziąć udział przez stronę wydarzenia.',
+                },
+                publicLocale,
+              )}
             </div>
           )}
 
@@ -1084,22 +1316,42 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
                             <span>
                               {focusSplit.hasFocus
                                 ? isNearMode
-                                  ? isDe
-                                    ? `Im Umkreis ≤ ${filters.radius} km`
-                                    : `Within ${filters.radius} km`
-                                  : isDe
-                                    ? `In ${formatBoardCountryLabel(activeCountry, locale)}`
-                                    : `In ${formatBoardCountryLabel(activeCountry, locale)}`
-                                : isDe
-                                  ? 'Socials & Workshops weltweit'
-                                  : 'Socials & workshops worldwide'}
+                                  ? pickPublic(
+                                      {
+                                        de: `Im Umkreis ≤ ${filters.radius} km`,
+                                        en: `Within ${filters.radius} km`,
+                                        fr: `Dans un rayon de ${filters.radius} km`,
+                                        pl: `W promieniu ≤ ${filters.radius} km`,
+                                      },
+                                      publicLocale,
+                                    )
+                                  : pickPublic(
+                                      {
+                                        de: `In ${formatBoardCountryLabel(activeCountry, locale)}`,
+                                        en: `In ${formatBoardCountryLabel(activeCountry, locale)}`,
+                                        fr: `${formatBoardCountryLabel(activeCountry, locale)}`,
+                                        pl: `${formatBoardCountryLabel(activeCountry, locale)}`,
+                                      },
+                                      publicLocale,
+                                    )
+                                : pickPublic(
+                                    {
+                                      de: 'Socials & Workshops weltweit',
+                                      en: 'Socials & workshops worldwide',
+                                      fr: 'Socials & workshops dans le monde',
+                                      pl: 'Sociale i warsztaty na świecie',
+                                    },
+                                    publicLocale,
+                                  )}
                             </span>
                             <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-wcsPink-100 text-wcsPink-700 dark:bg-wcsPink-900/50 dark:text-wcsPink-300">
                               {focusSplit.focusPosts.length}
                             </span>
                           </h2>
                           <span class="text-xs text-wcsNavy-500 dark:text-slate-400">
-                            {isNearMode ? (isDe ? 'Nach Nähe' : 'By distance') : isDe ? 'Nach Datum' : 'By date'}
+                            {isNearMode
+                              ? pickPublic({ de: 'Nach Nähe', en: 'By distance', fr: 'Par distance', pl: 'Według odległości' }, publicLocale)
+                              : pickPublic({ de: 'Nach Datum', en: 'By date', fr: 'Par date', pl: 'Według daty' }, publicLocale)}
                           </span>
                         </div>
                       )}
@@ -1170,7 +1422,7 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
                                 <p class="mt-2 text-sm font-bold text-wcsNavy-900 dark:text-white">
                                   {ev.titel}
                                   <span class="block text-xs font-normal text-wcsNavy-500 dark:text-slate-400">
-                                    {formatDate(ev.datum, locale)}
+                                    {formatDate(ev.datum, publicLocale)}
                                     {ev.wsdc ? ' · WSDC' : ''}
                                     {typeof distKm === 'number' ? ` · ${distKm} km` : ''}
                                   </span>
@@ -1196,7 +1448,7 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
                                   onClick={() => trackUmamiEvent(BOARD_LANDING_EVENTS.entry, { preset })}
                                   class="mt-3 inline-flex text-sm font-semibold text-wcsPink-700 dark:text-wcsPink-300 hover:underline"
                                 >
-                                  {isDe ? 'Nachricht schreiben →' : 'Send a message →'}
+                                  {pickPublic({ de: 'Nachricht schreiben →', en: 'Send a message →', fr: 'Envoyer un message →', pl: 'Napisz wiadomość →' }, publicLocale)}
                                 </a>
                               )}
                             </li>
@@ -1223,19 +1475,31 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
                           </svg>
                           <span>
                             {focusSplit.hasFocus
-                              ? isDe
-                                ? 'Weitere WSDC-Festivals weltweit'
-                                : 'More WSDC festivals worldwide'
-                              : isDe
-                                ? 'WSDC-Festivals weltweit'
-                                : 'WSDC festivals worldwide'}
+                              ? pickPublic(
+                                  {
+                                    de: 'Weitere WSDC-Festivals weltweit',
+                                    en: 'More WSDC festivals worldwide',
+                                    fr: 'Autres festivals WSDC dans le monde',
+                                    pl: 'Więcej festiwali WSDC na świecie',
+                                  },
+                                  publicLocale,
+                                )
+                              : pickPublic(
+                                  {
+                                    de: 'WSDC-Festivals weltweit',
+                                    en: 'WSDC festivals worldwide',
+                                    fr: 'Festivals WSDC dans le monde',
+                                    pl: 'Festiwale WSDC na świecie',
+                                  },
+                                  publicLocale,
+                                )}
                           </span>
                           <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700">
                             {focusSplit.globalWsdcPosts.length}
                           </span>
                         </h2>
                         <span class="text-xs text-wcsNavy-500 dark:text-slate-400">
-                          {isDe ? 'Gebündelt nach Event' : 'Grouped by event'}
+                          {pickPublic({ de: 'Gebündelt nach Event', en: 'Grouped by event', fr: 'Regroupé par événement', pl: 'Pogrupowane wg wydarzenia' }, publicLocale)}
                         </span>
                       </div>
                       <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -1244,14 +1508,28 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
                           const summaryParts: string[] = [];
                           if (group.tickets > 0) {
                             summaryParts.push(
-                              isDe
-                                ? `${group.tickets} ${group.tickets === 1 ? 'Ticket' : 'Tickets'}`
-                                : `${group.tickets} ${group.tickets === 1 ? 'ticket' : 'tickets'}`,
+                              pickPublic(
+                                {
+                                  de: `${group.tickets} ${group.tickets === 1 ? 'Ticket' : 'Tickets'}`,
+                                  en: `${group.tickets} ${group.tickets === 1 ? 'ticket' : 'tickets'}`,
+                                  fr: `${group.tickets} ${group.tickets === 1 ? 'billet' : 'billets'}`,
+                                  pl: `${group.tickets} ${group.tickets === 1 ? 'bilet' : 'biletów'}`,
+                                },
+                                publicLocale,
+                              ),
                             );
                           }
                           if (group.partner > 0) {
                             summaryParts.push(
-                              isDe ? `${group.partner} Partner` : `${group.partner} partner`,
+                              pickPublic(
+                                {
+                                  de: `${group.partner} Partner`,
+                                  en: `${group.partner} partner`,
+                                  fr: `${group.partner} partenaire`,
+                                  pl: `${group.partner} partner`,
+                                },
+                                publicLocale,
+                              ),
                             );
                           }
                           const evLoc = group.event
@@ -1277,7 +1555,7 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
                                   </p>
                                   <p class="text-xs text-wcsNavy-500 dark:text-slate-400">
                                     {evLoc ? `${evLoc} · ` : ''}
-                                    {group.event?.datum ? formatDate(group.event.datum, locale) : ''}
+                                    {group.event?.datum ? formatDate(group.event.datum, publicLocale) : ''}
                                   </p>
                                 </div>
                                 <span class="shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold bg-wcsPink-100 text-wcsPink-700 dark:bg-wcsPink-900/50 dark:text-wcsPink-300">
@@ -1291,7 +1569,9 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
                                   onClick={() => toggleWsdcGroup(group.eventId)}
                                   class="ml-2 font-semibold text-wcsPink-700 dark:text-wcsPink-300 hover:underline cursor-pointer"
                                 >
-                                  {isOpen ? (isDe ? 'Weniger' : 'Less') : isDe ? 'Anzeigen' : 'Show'}
+                                  {isOpen
+                                    ? pickPublic({ de: 'Weniger', en: 'Less', fr: 'Moins', pl: 'Mniej' }, publicLocale)
+                                    : pickPublic({ de: 'Anzeigen', en: 'Show', fr: 'Afficher', pl: 'Pokaż' }, publicLocale)}
                                 </button>
                               </p>
                               {isOpen && (
@@ -1315,7 +1595,7 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
                                             onClick={() => trackUmamiEvent(BOARD_LANDING_EVENTS.entry, { preset })}
                                             class="inline-flex font-semibold text-wcsPink-700 dark:text-wcsPink-300 hover:underline"
                                           >
-                                            {isDe ? 'Nachricht schreiben →' : 'Send a message →'}
+                                            {pickPublic({ de: 'Nachricht schreiben →', en: 'Send a message →', fr: 'Envoyer un message →', pl: 'Napisz wiadomość →' }, publicLocale)}
                                           </a>
                                         )}
                                       </li>
@@ -1348,16 +1628,28 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
                   </div>
                   <h2 class="text-xl font-bold text-wcsNavy-900 dark:text-white">
                     {noMatch
-                      ? isDe
-                        ? 'Keine Treffer für diesen Filter'
-                        : 'No matches for this filter'
+                      ? pickPublic(
+                          {
+                            de: 'Keine Treffer für diesen Filter',
+                            en: 'No matches for this filter',
+                            fr: 'Aucun résultat pour ce filtre',
+                            pl: 'Brak wyników dla tego filtra',
+                          },
+                          publicLocale,
+                        )
                       : copy.emptyTitle}
                   </h2>
                   <p class="text-sm text-wcsNavy-600 dark:text-slate-300 max-w-xl mx-auto">
                     {noMatch
-                      ? isDe
-                        ? 'Probiere eine andere Auswahl oder setze den Filter zurück.'
-                        : 'Try another selection or reset the filter.'
+                      ? pickPublic(
+                          {
+                            de: 'Probiere eine andere Auswahl oder setze den Filter zurück.',
+                            en: 'Try another selection or reset the filter.',
+                            fr: 'Essayez une autre sélection ou réinitialisez le filtre.',
+                            pl: 'Spróbuj innego wyboru lub zresetuj filtr.',
+                          },
+                          publicLocale,
+                        )
                       : copy.emptyText}
                   </p>
                   {!hasPostsInPreset && (
@@ -1366,26 +1658,58 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
                       data-board-example
                     >
                       <span class="inline-block text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded bg-wcsNavy-200 dark:bg-wcsNavy-700 text-wcsNavy-700 dark:text-slate-200">
-                        {isDe ? 'So sieht dein Eintrag aus · fiktiv' : 'Example · fictional'}
+                        {pickPublic(
+                          {
+                            de: 'So sieht dein Eintrag aus · fiktiv',
+                            en: 'Example · fictional',
+                            fr: 'Exemple · fictif',
+                            pl: 'Przykład · fikcyjny',
+                          },
+                          publicLocale,
+                        )}
                       </span>
                       <p class="mt-2 text-sm font-bold text-wcsNavy-900 dark:text-white">
                         {preset === 'partner'
-                          ? isDe
-                            ? 'Sucht Novice Leader für Strictly & Anmeldung'
-                            : 'Looking for a Novice Leader for Strictly & registration'
-                          : isDe
-                            ? 'Ticket-Angebot · Follower'
-                            : 'Ticket offer · Follower'}
+                          ? pickPublic(
+                              {
+                                de: 'Sucht Novice Leader für Strictly & Anmeldung',
+                                en: 'Looking for a Novice Leader for Strictly & registration',
+                                fr: 'Recherche un Leader Novice pour Strictly & inscription',
+                                pl: 'Szuka Leadera Novice na Strictly i rejestrację',
+                              },
+                              publicLocale,
+                            )
+                          : pickPublic(
+                              {
+                                de: 'Ticket-Angebot · Follower',
+                                en: 'Ticket offer · Follower',
+                                fr: 'Offre de billet · Follower',
+                                pl: 'Oferta biletu · Follower',
+                              },
+                              publicLocale,
+                            )}
                       </p>
                       <p class="text-xs text-wcsNavy-500 dark:text-slate-400">
                         Midnight Swing ·{' '}
                         {preset === 'partner'
-                          ? isDe
-                            ? 'Smooth Whip · ohne Account, E-Mail bleibt privat'
-                            : 'Smooth Whip · no account, e-mail stays private'
-                          : isDe
-                            ? 'Fullpass · ohne Account, E-Mail bleibt privat'
-                            : 'Full pass · no account, e-mail stays private'}
+                          ? pickPublic(
+                              {
+                                de: 'Smooth Whip · ohne Account, E-Mail bleibt privat',
+                                en: 'Smooth Whip · no account, e-mail stays private',
+                                fr: 'Smooth Whip · sans compte, e-mail privé',
+                                pl: 'Smooth Whip · bez konta, e-mail prywatny',
+                              },
+                              publicLocale,
+                            )
+                          : pickPublic(
+                              {
+                                de: 'Fullpass · ohne Account, E-Mail bleibt privat',
+                                en: 'Full pass · no account, e-mail stays private',
+                                fr: 'Full Pass · sans compte, e-mail privé',
+                                pl: 'Full Pass · bez konta, e-mail prywatny',
+                              },
+                              publicLocale,
+                            )}
                       </p>
                     </div>
                   )}
@@ -1395,12 +1719,26 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
                     data-cta="empty-create-post"
                     onClick={() => openComposer(preset === 'partner' ? 'partner' : 'ticket')}
                   >
-                    {isDe ? 'Als erste Person eintragen' : 'Be the first to post'}
+                    {pickPublic(
+                      {
+                        de: 'Als erste Person eintragen',
+                        en: 'Be the first to post',
+                        fr: 'Soyez le premier à publier',
+                        pl: 'Dodaj pierwszy wpis',
+                      },
+                      publicLocale,
+                    )}
                   </button>
                   <p class="text-xs text-wcsNavy-500 dark:text-slate-400">
-                    {isDe
-                      ? 'Kein Account · keine „0 Anfragen“-Anzeige · jederzeit mit 1 Klick erledigt'
-                      : 'No account · no “0 inquiries” counter · mark as done in one click'}
+                    {pickPublic(
+                      {
+                        de: 'Kein Account · keine „0 Anfragen“-Anzeige · jederzeit mit 1 Klick erledigt',
+                        en: 'No account · no “0 inquiries” counter · mark as done in one click',
+                        fr: 'Sans compte · sans compteur « 0 demande » · terminé en 1 clic',
+                        pl: 'Bez konta · bez licznika „0 zapytań” · zakończysz jednym kliknięciem',
+                      },
+                      publicLocale,
+                    )}
                   </p>
                 </div>
               )}
@@ -1408,13 +1746,13 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
           )}
         </section>
 
-        <section class={`${card} space-y-3`} data-board-trust aria-label={isDe ? 'Datenschutz & Vertrauen' : 'Privacy & trust'}>
+        <section class={`${card} space-y-3`} data-board-trust aria-label={pickPublic({ de: 'Datenschutz & Vertrauen', en: 'Privacy & trust', fr: 'Confidentialité & confiance', pl: 'Prywatność i zaufanie' }, publicLocale)}>
           <h2 class="text-xs font-bold uppercase tracking-wider text-wcsPink-700 dark:text-wcsPink-300 flex items-center gap-1.5">
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
               <path d="m9 12 2 2 4-4" />
             </svg>
-            {isDe ? 'So schützen wir deine Daten' : 'How we protect your data'}
+            {pickPublic({ de: 'So schützen wir deine Daten', en: 'How we protect your data', fr: 'Comment nous protégeons vos données', pl: 'Jak chronimy Twoje dane' }, publicLocale)}
           </h2>
           <div class="grid gap-4 sm:grid-cols-3">
             <div class="flex items-start gap-2.5">
@@ -1425,12 +1763,18 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
               </span>
               <div>
                 <p class="text-xs font-bold text-wcsNavy-900 dark:text-white">
-                  {isDe ? 'Kein Account & kein Freitext' : 'No account & no free text'}
+                  {pickPublic({ de: 'Kein Account & kein Freitext', en: 'No account & no free text', fr: 'Sans compte ni texte libre', pl: 'Bez konta i wolnego tekstu' }, publicLocale)}
                 </p>
                 <p class="text-xs text-wcsNavy-600 dark:text-slate-300 mt-0.5 leading-snug">
-                  {isDe
-                    ? 'Keine Telefonnummern oder Spam – nur klare, strukturierte Angaben.'
-                    : 'No leaked phone numbers or spam – just clear structured details.'}
+                  {pickPublic(
+                    {
+                      de: 'Keine Telefonnummern oder Spam – nur klare, strukturierte Angaben.',
+                      en: 'No leaked phone numbers or spam – just clear structured details.',
+                      fr: 'Pas de numéro exposé ni de spam – uniquement des infos claires.',
+                      pl: 'Brak numerów telefonów i spamu – tylko jasne, uporządkowane dane.',
+                    },
+                    publicLocale,
+                  )}
                 </p>
               </div>
             </div>
@@ -1443,12 +1787,18 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
               </span>
               <div>
                 <p class="text-xs font-bold text-wcsNavy-900 dark:text-white">
-                  {isDe ? 'E-Mail bleibt 100 % privat' : 'E-mail stays 100% private'}
+                  {pickPublic({ de: 'E-Mail bleibt 100 % privat', en: 'E-mail stays 100% private', fr: 'E-mail 100 % privé', pl: 'E-mail w 100% prywatny' }, publicLocale)}
                 </p>
                 <p class="text-xs text-wcsNavy-600 dark:text-slate-300 mt-0.5 leading-snug">
-                  {isDe
-                    ? 'Nachrichten werden weitergeleitet; erst bei Antwort seht ihr euch.'
-                    : 'Messages are relayed; addresses stay hidden until you reply.'}
+                  {pickPublic(
+                    {
+                      de: 'Nachrichten werden weitergeleitet; erst bei Antwort seht ihr euch.',
+                      en: 'Messages are relayed; addresses stay hidden until you reply.',
+                      fr: 'Les messages sont relayés ; les adresses restent cachées jusqu’à votre réponse.',
+                      pl: 'Wiadomości są przekazywane dalej; adresy są ukryte, dopóki nie odpowiesz.',
+                    },
+                    publicLocale,
+                  )}
                 </p>
               </div>
             </div>
@@ -1461,12 +1811,18 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
               </span>
               <div>
                 <p class="text-xs font-bold text-wcsNavy-900 dark:text-white">
-                  {isDe ? 'Auto-Löschung & 1-Klick-Erledigt' : 'Auto-delete & one-click done'}
+                  {pickPublic({ de: 'Auto-Löschung & 1-Klick-Erledigt', en: 'Auto-delete & one-click done', fr: 'Suppression auto & terminé en 1 clic', pl: 'Auto-usuwanie i 1 kliknięcie' }, publicLocale)}
                 </p>
                 <p class="text-xs text-wcsNavy-600 dark:text-slate-300 mt-0.5 leading-snug">
-                  {isDe
-                    ? 'Verschwindet nach Event-Ende (oder 30 Tagen) automatisch.'
-                    : 'Removed automatically after the event ends (or 30 days).'}
+                  {pickPublic(
+                    {
+                      de: 'Verschwindet nach Event-Ende (oder 30 Tagen) automatisch.',
+                      en: 'Removed automatically after the event ends (or 30 days).',
+                      fr: 'Supprimé automatiquement après l’événement (ou 30 jours).',
+                      pl: 'Usuwane automatycznie po wydarzeniu (lub po 30 dniach).',
+                    },
+                    publicLocale,
+                  )}
                 </p>
               </div>
             </div>
@@ -1475,12 +1831,26 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
 
         <section id="find-event" class={`${card} space-y-3 scroll-mt-24`} data-board-picker>
           <h2 class="text-lg font-bold text-wcsNavy-900 dark:text-white">
-            {isDe ? 'Event-Pinnwand öffnen oder direkt eintragen' : 'Open an event board or post right away'}
+            {pickPublic(
+              {
+                de: 'Event-Pinnwand öffnen oder direkt eintragen',
+                en: 'Open an event board or post right away',
+                fr: 'Ouvrir le tableau d’un événement ou publier',
+                pl: 'Otwórz tablicę wydarzenia lub dodaj wpis',
+              },
+              publicLocale,
+            )}
           </h2>
           <p class="text-sm text-wcsNavy-600 dark:text-slate-300">
-            {isDe
-              ? 'Suche dein Event aus – dann kannst du sofort hier einen Eintrag erstellen oder zur Pinnwand dieses Events wechseln.'
-              : 'Search for your event – then create a post right here or jump to that event’s board.'}
+            {pickPublic(
+              {
+                de: 'Suche dein Event aus – dann kannst du sofort hier einen Eintrag erstellen oder zur Pinnwand dieses Events wechseln.',
+                en: 'Search for your event – then create a post right here or jump to that event’s board.',
+                fr: 'Recherchez votre événement – puis publiez ici ou accédez directement à son tableau.',
+                pl: 'Wyszukaj swoje wydarzenie – a potem dodaj wpis tutaj lub przejdź do jego tablicy.',
+              },
+              publicLocale,
+            )}
           </p>
           <div class="flex flex-col sm:flex-row gap-3">
             <BoardEventCombobox
@@ -1488,7 +1858,7 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
               selectedEvent={pickedEvent}
               onSelect={setPickedEventId}
               postCounts={postCountsByEvent}
-              locale={locale}
+              locale={publicLocale}
               inputId="board-event-search"
             />
             <button
@@ -1497,7 +1867,7 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
               onClick={() => openComposer(preset === 'partner' ? 'partner' : 'ticket', pickedEventId)}
               class={btnPrimary}
             >
-              {isDe ? 'Eintrag erstellen' : 'Create post'}
+              {pickPublic({ de: 'Eintrag erstellen', en: 'Create post', fr: 'Créer une annonce', pl: 'Dodaj wpis' }, publicLocale)}
             </button>
             <a
               href={pickedHref ? `${pickedHref}#board` : undefined}
@@ -1512,14 +1882,14 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
               }}
               class={`${btnSecondary} ${pickedHref ? '' : 'opacity-50 pointer-events-none'}`}
             >
-              {isDe ? 'Zur Pinnwand' : 'View board'}
+              {pickPublic({ de: 'Zur Pinnwand', en: 'View board', fr: 'Voir le tableau', pl: 'Zobacz tablicę' }, publicLocale)}
             </a>
           </div>
         </section>
 
         <section class="space-y-4">
           <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-wcsNavy-900 dark:text-white text-center">
-            {isDe ? 'So funktioniert’s' : 'How it works'}
+            {pickPublic({ de: 'So funktioniert’s', en: 'How it works', fr: 'Comment ça marche', pl: 'Jak to działa' }, publicLocale)}
           </h2>
           <div class="grid gap-4 sm:grid-cols-3">
             {steps.map(([n, title, text]) => (
@@ -1536,7 +1906,7 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
 
         <section class="space-y-4" data-board-help>
           <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-wcsNavy-900 dark:text-white text-center">
-            {isDe ? 'Hilf mit, die Pinnwand zu beleben' : 'Help bring the board to life'}
+            {pickPublic({ de: 'Hilf mit, die Pinnwand zu beleben', en: 'Help bring the board to life', fr: 'Aidez à faire vivre le tableau', pl: 'Pomóż rozruszać tablicę' }, publicLocale)}
           </h2>
           <div class="grid gap-4 sm:grid-cols-3">
             {tips.map(([title, text, kind]) => (
@@ -1545,7 +1915,9 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
                 <p class="mt-1 text-sm text-wcsNavy-600 dark:text-slate-300 flex-1">{text}</p>
                 {kind === 'share' && (
                   <button type="button" onClick={copyShare} class={`${btnSecondary} mt-3 !py-2`}>
-                    {copied ? (isDe ? 'Kopiert ✓' : 'Copied ✓') : isDe ? 'Link kopieren' : 'Copy link'}
+                    {copied
+                      ? pickPublic({ de: 'Kopiert ✓', en: 'Copied ✓', fr: 'Copié ✓', pl: 'Skopiowano ✓' }, publicLocale)
+                      : pickPublic({ de: 'Link kopieren', en: 'Copy link', fr: 'Copier le lien', pl: 'Kopiuj link' }, publicLocale)}
                   </button>
                 )}
                 {kind === 'orga' && (
@@ -1554,7 +1926,7 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
                     onClick={() => trackUmamiEvent(BOARD_LANDING_EVENTS.help, { preset, tipp: 'orga' })}
                     class={`${btnSecondary} mt-3 !py-2`}
                   >
-                    {isDe ? 'Einbinden für Orgas' : 'For organizers'}
+                    {pickPublic({ de: 'Einbinden für Orgas', en: 'For organizers', fr: 'Pour les organisateurs', pl: 'Dla organizatorów' }, publicLocale)}
                   </a>
                 )}
               </div>

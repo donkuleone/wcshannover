@@ -9,7 +9,14 @@ import { fetchBoardCountsOnce, getCachedBoardCounts } from '../lib/boardClient.t
 import { loadCoursesWithTranslations, loadEventsPayloadWithFallback } from '../lib/d1Client.ts';
 import { formatEventDateDisplay, getEventLinks, getTodayIso } from '../lib/events.ts';
 import { isProEvent } from '../lib/filter.ts';
-import { getCurrentLocale, getCurrentPublicLocale, getLocalizedRoute, t, type Locale } from '../lib/i18n.ts';
+import {
+  getCurrentLocale,
+  getCurrentPublicLocale,
+  getLocalizedRoute,
+  pickPublic,
+  t,
+  type PublicLocale,
+} from '../lib/i18n.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
 import {
@@ -57,33 +64,33 @@ function classifyWorldEventType(ev: WcsEvent): WorldEventType | null {
   return null;
 }
 
-function getTypeLabel(type: WorldEventType, locale: Locale): string {
+function getTypeLabel(type: WorldEventType, publicLocale: PublicLocale): string {
   switch (type) {
     case 'wsdc':
-      return locale === 'de' ? 'WSDC' : 'WSDC';
+      return 'WSDC';
     case 'pro':
-      return locale === 'de' ? 'Pro' : 'Pro';
+      return 'Pro';
     case 'social':
-      return locale === 'de' ? 'Socials' : 'Socials';
+      return 'Socials';
     case 'workshop':
-      return locale === 'de' ? 'Workshops' : 'Workshops';
+      return 'Workshops';
     case 'course':
-      return locale === 'de' ? 'Kurse' : 'Classes';
+      return pickPublic({ de: 'Kurse', en: 'Classes', fr: 'Cours', pl: 'Kursy' }, publicLocale);
   }
 }
 
-function getBadgeLabel(type: WorldEventType, locale: Locale): string {
+function getBadgeLabel(type: WorldEventType, publicLocale: PublicLocale): string {
   switch (type) {
     case 'wsdc':
-      return locale === 'de' ? 'WSDC Registry' : 'WSDC Registry';
+      return 'WSDC Registry';
     case 'pro':
-      return locale === 'de' ? 'Pro-Event' : 'Pro Event';
+      return pickPublic({ de: 'Pro-Event', en: 'Pro Event', fr: 'Événement Pro', pl: 'Wydarzenie Pro' }, publicLocale);
     case 'social':
-      return locale === 'de' ? 'Social / Party' : 'Social / Party';
+      return 'Social / Party';
     case 'workshop':
-      return locale === 'de' ? 'Workshop' : 'Workshop';
+      return 'Workshop';
     case 'course':
-      return locale === 'de' ? 'Kurs' : 'Class';
+      return pickPublic({ de: 'Kurs', en: 'Class', fr: 'Cours', pl: 'Kurs' }, publicLocale);
   }
 }
 
@@ -287,6 +294,7 @@ function getCoverageStyle(stats: CountryCoverageStats | undefined): L.PathOption
 
 export function WorldMapPage() {
   const locale = getCurrentLocale();
+  const publicLocale = getCurrentPublicLocale();
   const isDe = locale === 'de';
   const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
   const [submitModalOpen, setSubmitModalOpen] = useState(false);
@@ -825,7 +833,7 @@ export function WorldMapPage() {
       <main class="flex-1 flex flex-col">
         {/* Compact Filter Toolbar */}
         <section
-          aria-label={isDe ? 'Weltkarten-Filter' : 'World Map Filters'}
+          aria-label={pickPublic({ de: 'Weltkarten-Filter', en: 'World Map Filters', fr: 'Filtres de la carte du monde', pl: 'Filtry mapy świata' }, publicLocale)}
           class="bg-white dark:bg-wcsNavy-900 border-b border-wcsNavy-200 dark:border-slate-800 px-3 sm:px-6 lg:px-8 py-3 z-20"
         >
           <div class="max-w-[1600px] mx-auto flex flex-col gap-2.5">
@@ -846,14 +854,20 @@ export function WorldMapPage() {
                   <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
                 </svg>
                 <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-wcsNavy-900 dark:text-white truncate">
-                  {isDe ? 'WCS-Weltkarte' : 'WCS World Map'}
+                  {pickPublic({ de: 'WCS-Weltkarte', en: 'WCS World Map', fr: 'Carte du monde WCS', pl: 'Mapa świata WCS' }, publicLocale)}
                 </h1>
                 <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-wcsNavy-100 dark:bg-slate-800 text-wcsNavy-700 dark:text-slate-300">
                   {loading
                     ? '…'
-                    : isDe
-                      ? `${visibleItems.length} Events · ${uniqueCountries} Länder`
-                      : `${visibleItems.length} events · ${uniqueCountries} countries`}
+                    : pickPublic(
+                        {
+                          de: `${visibleItems.length} Events · ${uniqueCountries} Länder`,
+                          en: `${visibleItems.length} events · ${uniqueCountries} countries`,
+                          fr: `${visibleItems.length} événements · ${uniqueCountries} pays`,
+                          pl: `${visibleItems.length} wydarzeń · ${uniqueCountries} krajów`,
+                        },
+                        publicLocale,
+                      )}
                 </span>
               </div>
 
@@ -862,20 +876,20 @@ export function WorldMapPage() {
                   href={getLocalizedRoute('events', locale)}
                   class="text-xs font-semibold text-wcsNavy-600 dark:text-slate-300 hover:text-wcsPink-500 transition-colors"
                 >
-                  {isDe ? 'Liste →' : 'List →'}
+                  {pickPublic({ de: 'Liste →', en: 'List →', fr: 'Liste →', pl: 'Lista →' }, publicLocale)}
                 </a>
                 <a
                   href={`${getLocalizedRoute('wsdc', locale)}?wsdc=all`}
                   class="text-xs font-semibold text-wcsNavy-600 dark:text-slate-300 hover:text-wcsPink-500 transition-colors"
                 >
-                  {isDe ? 'Timeline →' : 'Timeline →'}
+                  {pickPublic({ de: 'Timeline →', en: 'Timeline →', fr: 'Chronologie →', pl: 'Oś czasu →' }, publicLocale)}
                 </a>
               </div>
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-2">
               {/* Multi-select OR type chips */}
-              <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label={isDe ? 'Event-Typen' : 'Event types'}>
+              <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label={pickPublic({ de: 'Event-Typen', en: 'Event types', fr: 'Types d’événements', pl: 'Typy wydarzeń' }, publicLocale)}>
                 <button
                   type="button"
                   onClick={selectAllTypes}
@@ -886,7 +900,7 @@ export function WorldMapPage() {
                       : 'bg-white dark:bg-wcsNavy-800 text-wcsNavy-700 dark:text-slate-300 border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500'
                   }`}
                 >
-                  {isDe ? 'Alle' : 'All'} ({baseGeoItems.length})
+                  {pickPublic({ de: 'Alle', en: 'All', fr: 'Tous', pl: 'Wszystkie' }, publicLocale)} ({baseGeoItems.length})
                 </button>
 
                 {ALL_TYPES.map((type) => {
@@ -915,7 +929,7 @@ export function WorldMapPage() {
                         style={{ backgroundColor: isActive ? '#FFFFFF' : color }}
                         aria-hidden="true"
                       />
-                      <span>{getTypeLabel(type, locale)}</span>
+                      <span>{getTypeLabel(type, publicLocale)}</span>
                       {(type !== 'course' || coursesLoaded || coursesLoading) && (
                         <span class={isActive ? 'opacity-90' : 'text-wcsNavy-500 dark:text-slate-400'}>
                           ({type === 'course' && coursesLoading ? '…' : count})
@@ -931,13 +945,13 @@ export function WorldMapPage() {
                 <select
                   value={timeframe}
                   onChange={(e) => setTimeframe((e.target as HTMLSelectElement).value as TimeframeOption)}
-                  aria-label={isDe ? 'Zeitraum' : 'Timeframe'}
+                  aria-label={pickPublic({ de: 'Zeitraum', en: 'Timeframe', fr: 'Période', pl: 'Zakres czasu' }, publicLocale)}
                   class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 text-wcsNavy-800 dark:text-slate-100 border border-wcsNavy-200 dark:border-slate-700 cursor-pointer"
                 >
-                  <option value="3m">{isDe ? 'Nächste 3 Monate' : 'Next 3 months'}</option>
-                  <option value="6m">{isDe ? 'Nächste 6 Monate' : 'Next 6 months'}</option>
-                  <option value="12m">{isDe ? 'Nächste 12 Monate' : 'Next 12 months'}</option>
-                  <option value="all">{isDe ? 'Alle Termine' : 'All upcoming'}</option>
+                  <option value="3m">{pickPublic({ de: 'Nächste 3 Monate', en: 'Next 3 months', fr: '3 prochains mois', pl: 'Najbliższe 3 miesiące' }, publicLocale)}</option>
+                  <option value="6m">{pickPublic({ de: 'Nächste 6 Monate', en: 'Next 6 months', fr: '6 prochains mois', pl: 'Najbliższe 6 miesięcy' }, publicLocale)}</option>
+                  <option value="12m">{pickPublic({ de: 'Nächste 12 Monate', en: 'Next 12 months', fr: '12 prochains mois', pl: 'Najbliższe 12 miesięcy' }, publicLocale)}</option>
+                  <option value="all">{pickPublic({ de: 'Alle Termine', en: 'All upcoming', fr: 'Tous les événements', pl: 'Wszystkie nadchodzące' }, publicLocale)}</option>
                 </select>
 
                 <input
@@ -959,15 +973,15 @@ export function WorldMapPage() {
                       }, 150);
                     }
                   }}
-                  placeholder={isDe ? 'Stadt oder Event suchen…' : 'Search city or event…'}
-                  aria-label={isDe ? 'Stadt oder Event suchen' : 'Search city or event'}
+                  placeholder={pickPublic({ de: 'Stadt oder Event suchen…', en: 'Search city or event…', fr: 'Rechercher une ville ou un événement…', pl: 'Szukaj miasta lub wydarzenia…' }, publicLocale)}
+                  aria-label={pickPublic({ de: 'Stadt oder Event suchen', en: 'Search city or event', fr: 'Rechercher une ville ou un événement', pl: 'Szukaj miasta lub wydarzenia' }, publicLocale)}
                   class="w-44 sm:w-52 px-3 py-1.5 rounded-xl text-xs bg-wcsNavy-50 dark:bg-wcsNavy-800 text-wcsNavy-900 dark:text-white border border-wcsNavy-200 dark:border-slate-700 placeholder:text-wcsNavy-400 dark:placeholder:text-slate-500"
                 />
 
                 <div
                   class="inline-flex items-center p-0.5 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-xs font-bold"
                   role="group"
-                  aria-label={isDe ? 'Karten-Ansicht' : 'Map view'}
+                  aria-label={pickPublic({ de: 'Karten-Ansicht', en: 'Map view', fr: 'Vue de la carte', pl: 'Widok mapy' }, publicLocale)}
                 >
                   <button
                     type="button"
@@ -979,7 +993,7 @@ export function WorldMapPage() {
                         : 'text-wcsNavy-600 dark:text-slate-400 hover:text-wcsPink-500'
                     }`}
                   >
-                    {isDe ? 'Bubbles' : 'Clusters'}
+                    {pickPublic({ de: 'Bubbles', en: 'Clusters', fr: 'Groupes', pl: 'Grupy' }, publicLocale)}
                   </button>
                   <button
                     type="button"
@@ -991,7 +1005,7 @@ export function WorldMapPage() {
                         : 'text-wcsNavy-600 dark:text-slate-400 hover:text-wcsPink-500'
                     }`}
                   >
-                    {isDe ? 'Pins' : 'Pins'}
+                    {pickPublic({ de: 'Pins', en: 'Pins', fr: 'Repères', pl: 'Pinezki' }, publicLocale)}
                   </button>
                 </div>
 
@@ -1002,18 +1016,22 @@ export function WorldMapPage() {
                     trackUmamiEvent('Weltkarte: Länder-Flächen', { aktiv: showCountries ? 'nein' : 'ja' });
                   }}
                   aria-pressed={showCountries}
-                  title={
-                    isDe
-                      ? 'Länder farblich nach Event-Abdeckung hervorheben (Welt-Zoom)'
-                      : 'Shade countries by event coverage (world zoom)'
-                  }
+                  title={pickPublic(
+                    {
+                      de: 'Länder farblich nach Event-Abdeckung hervorheben (Welt-Zoom)',
+                      en: 'Shade countries by event coverage (world zoom)',
+                      fr: 'Colorer les pays selon la couverture (zoom mondial)',
+                      pl: 'Wyróżnij kraje według liczby wydarzeń (widok świata)',
+                    },
+                    publicLocale,
+                  )}
                   class={`px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
                     showCountries
                       ? 'bg-wcsPink-500/12 text-wcsPink-700 dark:text-wcsPink-300 border-wcsPink-500/40'
                       : 'bg-wcsNavy-50 dark:bg-wcsNavy-800 text-wcsNavy-600 dark:text-slate-400 border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500'
                   }`}
                 >
-                  {isDe ? 'Länder' : 'Countries'}
+                  {pickPublic({ de: 'Länder', en: 'Countries', fr: 'Pays', pl: 'Kraje' }, publicLocale)}
                 </button>
               </div>
             </div>
@@ -1044,7 +1062,7 @@ export function WorldMapPage() {
                   style={{ backgroundColor: TYPE_COLORS[type] }}
                   aria-hidden="true"
                 />
-                {getTypeLabel(type, locale)}
+                {getTypeLabel(type, publicLocale)}
               </span>
             ))}
             {showCountries && zoomLevel <= 5 && (
@@ -1052,23 +1070,23 @@ export function WorldMapPage() {
                 <span class="h-3 w-px bg-wcsNavy-200 dark:bg-slate-700" aria-hidden="true" />
                 <span class="inline-flex items-center gap-1.5">
                   <span class="w-2.5 h-2.5 rounded-sm bg-[#0D9488]/30 border border-[#0F766E]/60" aria-hidden="true" />
-                  {isDe ? 'WSDC + Socials' : 'WSDC + Socials'}
+                  WSDC + Socials
                 </span>
                 <span class="inline-flex items-center gap-1.5">
                   <span class="w-2.5 h-2.5 rounded-sm bg-[#0284C7]/25 border border-[#0369A1]/60" aria-hidden="true" />
-                  {isDe ? 'WSDC + Pro' : 'WSDC + Pro'}
+                  WSDC + Pro
                 </span>
                 <span class="inline-flex items-center gap-1.5">
                   <span class="w-2.5 h-2.5 rounded-sm bg-[#F59E0B]/25 border border-[#B45309]/60" aria-hidden="true" />
-                  {isDe ? 'Pro (ohne WSDC)' : 'Pro (no WSDC)'}
+                  {pickPublic({ de: 'Pro (ohne WSDC)', en: 'Pro (no WSDC)', fr: 'Pro (sans WSDC)', pl: 'Pro (bez WSDC)' }, publicLocale)}
                 </span>
                 <span class="inline-flex items-center gap-1.5">
                   <span class="w-2.5 h-2.5 rounded-sm bg-[#14B8A6]/15 border border-[#0D9488]/50" aria-hidden="true" />
-                  {isDe ? 'Nur WSDC' : 'WSDC only'}
+                  {pickPublic({ de: 'Nur WSDC', en: 'WSDC only', fr: 'WSDC uniquement', pl: 'Tylko WSDC' }, publicLocale)}
                 </span>
                 <span class="inline-flex items-center gap-1.5">
                   <span class="w-2.5 h-2.5 rounded-sm bg-[#64748B]/20 border border-[#475569]/50" aria-hidden="true" />
-                  {isDe ? 'Socials/Workshops' : 'Socials/Workshops'}
+                  Socials/Workshops
                 </span>
               </>
             )}
@@ -1077,7 +1095,7 @@ export function WorldMapPage() {
           {/* Floating Event Preview Card (right on desktop, bottom sheet on mobile) */}
           {selectedEvent && selectedType ? (
             <aside
-              aria-label={isDe ? 'Ausgewähltes Event' : 'Selected event'}
+              aria-label={pickPublic({ de: 'Ausgewähltes Event', en: 'Selected event', fr: 'Événement sélectionné', pl: 'Wybrane wydarzenie' }, publicLocale)}
               class="absolute z-[500] right-3 left-3 bottom-3 sm:left-auto sm:right-5 sm:top-5 sm:bottom-auto sm:w-80 rounded-2xl bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 shadow-2xl p-4 space-y-3"
             >
               {selectedLocationCluster && selectedLocationCluster.events.length > 1 && (
@@ -1088,9 +1106,15 @@ export function WorldMapPage() {
                 >
                   <span aria-hidden="true">←</span>
                   <span>
-                    {isDe
-                      ? `Alle ${selectedLocationCluster.events.length} Events an diesem Ort`
-                      : `All ${selectedLocationCluster.events.length} events at this location`}
+                    {pickPublic(
+                      {
+                        de: `Alle ${selectedLocationCluster.events.length} Events an diesem Ort`,
+                        en: `All ${selectedLocationCluster.events.length} events at this location`,
+                        fr: `Les ${selectedLocationCluster.events.length} événements à ce lieu`,
+                        pl: `Wszystkie ${selectedLocationCluster.events.length} wydarzenia w tym miejscu`,
+                      },
+                      publicLocale,
+                    )}
                   </span>
                 </button>
               )}
@@ -1100,7 +1124,7 @@ export function WorldMapPage() {
                     class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider text-white"
                     style={{ backgroundColor: TYPE_COLORS[selectedType] }}
                   >
-                    {getBadgeLabel(selectedType, locale)}
+                    {getBadgeLabel(selectedType, publicLocale)}
                   </span>
                   {selectedTicketBadge && (
                     <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-wcsNavy-100 dark:bg-slate-800 text-wcsNavy-700 dark:text-slate-300">
@@ -1114,7 +1138,7 @@ export function WorldMapPage() {
                     setSelectedEvent(null);
                     setSelectedLocationKey(null);
                   }}
-                  aria-label={isDe ? 'Schließen' : 'Close'}
+                  aria-label={pickPublic({ de: 'Schließen', en: 'Close', fr: 'Fermer', pl: 'Zamknij' }, publicLocale)}
                   class="p-1 -m-1 rounded-lg text-wcsNavy-400 hover:text-wcsNavy-900 dark:hover:text-white cursor-pointer"
                 >
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -1132,7 +1156,7 @@ export function WorldMapPage() {
                   {selectedEvent.countryCode ? ` (${selectedEvent.countryCode})` : ''}
                 </p>
                 <p class="text-xs font-bold text-wcsPink-600 dark:text-wcsPink-400">
-                  {formatEventDateDisplay(selectedEvent, locale)}
+                  {formatEventDateDisplay(selectedEvent, publicLocale)}
                 </p>
               </div>
 
@@ -1158,7 +1182,7 @@ export function WorldMapPage() {
                     href={selectedDetailPath}
                     class="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-wcsPink-500 hover:bg-wcsPink-600 text-white text-xs font-extrabold transition-colors shadow-sm"
                   >
-                    {isDe ? 'Event-Details ansehen' : 'View event details'} →
+                    {pickPublic({ de: 'Event-Details ansehen', en: 'View event details', fr: 'Voir les détails', pl: 'Zobacz szczegóły' }, publicLocale)} →
                   </a>
                 )}
                 {selectedLinks?.website && (
@@ -1179,13 +1203,13 @@ export function WorldMapPage() {
                   onClick={() => setSubmitModalOpen(true)}
                   class="text-[11px] font-semibold text-wcsNavy-500 dark:text-slate-400 hover:text-wcsPink-500 transition-colors cursor-pointer"
                 >
-                  {isDe ? 'Fehlt ein Event? Jetzt melden +' : 'Missing an event? Submit it +'}
+                  {pickPublic({ de: 'Fehlt ein Event? Jetzt melden +', en: 'Missing an event? Submit it +', fr: 'Un événement manque ? Le proposer +', pl: 'Brakuje wydarzenia? Zgłoś je +' }, publicLocale)}
                 </button>
               </div>
             </aside>
           ) : selectedLocationCluster && selectedLocationCluster.events.length > 1 ? (
             <aside
-              aria-label={isDe ? 'Events an diesem Ort' : 'Events at this location'}
+              aria-label={pickPublic({ de: 'Events an diesem Ort', en: 'Events at this location', fr: 'Événements à ce lieu', pl: 'Wydarzenia w tym miejscu' }, publicLocale)}
               class="absolute z-[500] right-3 left-3 bottom-3 sm:left-auto sm:right-5 sm:top-5 sm:bottom-auto sm:w-80 rounded-2xl bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 shadow-2xl p-4 space-y-3"
             >
               <div class="flex items-start justify-between gap-2">
@@ -1194,9 +1218,15 @@ export function WorldMapPage() {
                     class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider text-white mb-1"
                     style={{ backgroundColor: TYPE_COLORS[selectedLocationCluster.dominantType] }}
                   >
-                    {isDe
-                      ? `${selectedLocationCluster.events.length} Events`
-                      : `${selectedLocationCluster.events.length} events`}
+                    {pickPublic(
+                      {
+                        de: `${selectedLocationCluster.events.length} Events`,
+                        en: `${selectedLocationCluster.events.length} events`,
+                        fr: `${selectedLocationCluster.events.length} événements`,
+                        pl: `${selectedLocationCluster.events.length} wydarzeń`,
+                      },
+                      publicLocale,
+                    )}
                   </span>
                   <h2 class="text-sm font-extrabold text-wcsNavy-900 dark:text-white leading-snug truncate">
                     {selectedLocationCluster.events[0].ev.ort ||
@@ -1206,13 +1236,13 @@ export function WorldMapPage() {
                       : ''}
                   </h2>
                   <p class="text-[11px] font-medium text-wcsNavy-500 dark:text-slate-400">
-                    {isDe ? 'Mehrere Termine an diesem Ort' : 'Multiple dates at this location'}
+                    {pickPublic({ de: 'Mehrere Termine an diesem Ort', en: 'Multiple dates at this location', fr: 'Plusieurs dates à ce lieu', pl: 'Wiele terminów w tym miejscu' }, publicLocale)}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setSelectedLocationKey(null)}
-                  aria-label={isDe ? 'Schließen' : 'Close'}
+                  aria-label={pickPublic({ de: 'Schließen', en: 'Close', fr: 'Fermer', pl: 'Zamknij' }, publicLocale)}
                   class="p-1 -m-1 rounded-lg text-wcsNavy-400 hover:text-wcsNavy-900 dark:hover:text-white cursor-pointer shrink-0"
                 >
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -1242,7 +1272,7 @@ export function WorldMapPage() {
                           {ev.titel}
                         </span>
                         <span class="block text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 mt-0.5">
-                          {formatEventDateDisplay(ev, locale)}
+                          {formatEventDateDisplay(ev, publicLocale)}
                         </span>
                       </span>
                       <span class="text-wcsNavy-400 dark:text-slate-500 text-xs shrink-0 mt-0.5" aria-hidden="true">

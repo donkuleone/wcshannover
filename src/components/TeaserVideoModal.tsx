@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { ACTIVE_BRAND } from '../brands/index.ts';
 import type { TeaserVideoConfig } from '../brands/types.ts';
 import { trackUmamiEvent } from '../lib/analytics.ts';
-import { getCurrentLocale } from '../lib/i18n.ts';
+import { getCurrentLocale, getCurrentPublicLocale, pickPublic } from '../lib/i18n.ts';
 
 interface TeaserVideoModalProps {
   open: boolean;
@@ -27,6 +27,7 @@ export function TeaserVideoModal({
   onOpenSubmitModal,
 }: TeaserVideoModalProps) {
   const locale = getCurrentLocale();
+  const pubLocale = getCurrentPublicLocale();
   const isEn = locale === 'en';
   const isIphone = isIphoneDevice();
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -98,12 +99,26 @@ export function TeaserVideoModal({
           <div class="space-y-1 min-w-0">
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-wcsPink-500/12 text-wcsPink-600 dark:text-wcsPink-400">
-                {isEn
-                  ? `${video.badgeEn ?? 'Quick Tour'} · ${video.durationStamp} min`
-                  : `${video.badgeDe ?? 'Kurz-Tour'} · ${video.durationStamp} Min`}
+                {pickPublic(
+                  {
+                    de: `${video.badgeDe ?? 'Kurz-Tour'} · ${video.durationStamp} Min`,
+                    en: `${video.badgeEn ?? 'Quick Tour'} · ${video.durationStamp} min`,
+                    fr: `${video.badgeEn ?? 'Visite rapide'} · ${video.durationStamp} min`,
+                    pl: `${video.badgeEn ?? 'Krótki przewodnik'} · ${video.durationStamp} min`,
+                  },
+                  pubLocale,
+                )}
               </span>
               <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-wcsNavy-100 dark:bg-wcsNavy-800 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200/80 dark:border-slate-700">
-                {isEn ? '100% cookie-free · HTML5' : '100 % cookie-frei · HTML5'}
+                {pickPublic(
+                  {
+                    de: '100 % cookie-frei · HTML5',
+                    en: '100% cookie-free · HTML5',
+                    fr: '100 % sans cookies · HTML5',
+                    pl: '100% bez ciasteczek · HTML5',
+                  },
+                  pubLocale,
+                )}
               </span>
               {video.subtitlesEn && (
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/12 text-sky-700 dark:text-sky-300">
@@ -115,15 +130,23 @@ export function TeaserVideoModal({
               id="teaser-video-modal-title"
               class="text-base sm:text-xl font-extrabold text-wcsNavy-900 dark:text-white leading-snug"
             >
-              {isEn
-                ? (video.titleEn ??
-                  (ACTIVE_BRAND.id === 'sugarpush'
-                    ? `How ${ACTIVE_BRAND.title} works`
-                    : 'How West Coast Swing Hannover works'))
-                : (video.titleDe ??
-                  (ACTIVE_BRAND.id === 'sugarpush'
-                    ? `So funktioniert ${ACTIVE_BRAND.title}`
-                    : 'So funktioniert West Coast Swing Hannover'))}
+              {pickPublic(
+                {
+                  de:
+                    video.titleDe ??
+                    (ACTIVE_BRAND.id === 'sugarpush'
+                      ? `So funktioniert ${ACTIVE_BRAND.title}`
+                      : 'So funktioniert West Coast Swing Hannover'),
+                  en:
+                    video.titleEn ??
+                    (ACTIVE_BRAND.id === 'sugarpush'
+                      ? `How ${ACTIVE_BRAND.title} works`
+                      : 'How West Coast Swing Hannover works'),
+                  fr: `Comment fonctionne ${ACTIVE_BRAND.title}`,
+                  pl: `Jak działa ${ACTIVE_BRAND.title}`,
+                },
+                pubLocale,
+              )}
             </h3>
           </div>
 
@@ -131,14 +154,22 @@ export function TeaserVideoModal({
             type="button"
             id="close-teaser-video-modal"
             onClick={handleClose}
-            aria-label={isEn ? 'Close video' : 'Video schließen'}
+            aria-label={pickPublic(
+              {
+                de: 'Video schließen',
+                en: 'Close video',
+                fr: 'Fermer la vidéo',
+                pl: 'Zamknij wideo',
+              },
+              pubLocale,
+            )}
             class="shrink-0 w-9 h-9 inline-flex items-center justify-center rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-600 dark:text-slate-300 hover:text-wcsNavy-900 dark:hover:text-white hover:border-wcsPink-500 transition-colors cursor-pointer"
           >
             ✕
           </button>
         </div>
 
-        {/* HTML5-Video-Player (auf iPhone Direkt-Play-Link statt eingebettetem <video>, da WKWebView nach dem ersten Schließen stumm bleibt; iPad/Desktop/Android bleiben inline) */}
+        {/* HTML5-Video-Player (auf iPhone Direkt-Play-Link statt eingebettetem <video>) */}
         <div class="p-4 sm:p-6 space-y-4">
           <div class="relative rounded-2xl overflow-hidden bg-slate-950 shadow-lg ring-1 ring-black/10 dark:ring-white/10">
             {isIphone ? (
@@ -156,20 +187,28 @@ export function TeaserVideoModal({
                     });
                   }
                 }}
-                aria-label={
-                  isEn
-                    ? `Play video in iPhone player (${video.durationStamp} min)`
-                    : `Video im iPhone-Player abspielen (${video.durationStamp} Min)`
-                }
+                aria-label={pickPublic(
+                  {
+                    de: `Video im iPhone-Player abspielen (${video.durationStamp} Min)`,
+                    en: `Play video in iPhone player (${video.durationStamp} min)`,
+                    fr: `Lire la vidéo dans le lecteur iPhone (${video.durationStamp} min)`,
+                    pl: `Odtwórz wideo w odtwarzaczu iPhone (${video.durationStamp} min)`,
+                  },
+                  pubLocale,
+                )}
                 class="group relative block w-full aspect-video bg-slate-950 overflow-hidden"
               >
                 <img
                   src={video.poster}
-                  alt={
-                    isEn
-                      ? `Video preview: ${ACTIVE_BRAND.title}`
-                      : `Video-Vorschau: ${ACTIVE_BRAND.title}`
-                  }
+                  alt={pickPublic(
+                    {
+                      de: `Video-Vorschau: ${ACTIVE_BRAND.title}`,
+                      en: `Video preview: ${ACTIVE_BRAND.title}`,
+                      fr: `Aperçu vidéo : ${ACTIVE_BRAND.title}`,
+                      pl: `Podgląd wideo: ${ACTIVE_BRAND.title}`,
+                    },
+                    pubLocale,
+                  )}
                   class="w-full h-full object-cover"
                 />
                 <span
@@ -182,7 +221,15 @@ export function TeaserVideoModal({
                     </svg>
                   </span>
                   <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/80 text-white text-xs font-bold backdrop-blur-xs">
-                    {isEn ? 'Play in iPhone player ↗' : 'Im iPhone-Player abspielen ↗'}
+                    {pickPublic(
+                      {
+                        de: 'Im iPhone-Player abspielen ↗',
+                        en: 'Play in iPhone player ↗',
+                        fr: 'Lire dans le lecteur iPhone ↗',
+                        pl: 'Odtwórz w odtwarzaczu iPhone ↗',
+                      },
+                      pubLocale,
+                    )}
                   </span>
                 </span>
                 <span class="absolute right-2.5 bottom-2.5 px-2 py-0.5 rounded-lg bg-slate-950/85 text-white text-[11px] font-extrabold tabular-nums">
@@ -213,7 +260,6 @@ export function TeaserVideoModal({
                   onError={(e) => {
                     const el = e.currentTarget;
                     const err = el.error;
-                    // Code 1 (MEDIA_ERR_ABORTED) tritt z. B. beim Schließen/Wechseln auf -> kein Fehlerbild zeigen
                     if (err?.code === 1) return;
                     setPlaybackError({
                       code: err?.code,
@@ -238,9 +284,15 @@ export function TeaserVideoModal({
                 {playbackError && (
                   <div class="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 bg-slate-950/90 text-center text-white">
                     <p class="text-sm font-semibold">
-                      {isEn
-                        ? 'Video could not be played in this modal.'
-                        : 'Das Video konnte in diesem Fenster nicht abgespielt werden.'}
+                      {pickPublic(
+                        {
+                          de: 'Das Video konnte in diesem Fenster nicht abgespielt werden.',
+                          en: 'Video could not be played in this modal.',
+                          fr: 'La vidéo n’a pas pu être lue dans cette fenêtre.',
+                          pl: 'Nie udało się odtworzyć wideo w tym oknie.',
+                        },
+                        pubLocale,
+                      )}
                     </p>
                     <p class="text-[11px] font-mono text-slate-300/90">
                       {`err=${playbackError.code ?? '?'} · net=${playbackError.networkState ?? '?'} · ready=${playbackError.readyState ?? '?'}${playbackError.message ? ` · ${playbackError.message}` : ''}`}
@@ -254,7 +306,10 @@ export function TeaserVideoModal({
                         }}
                         class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 text-white transition-colors cursor-pointer"
                       >
-                        {isEn ? 'Retry' : 'Erneut versuchen'}
+                        {pickPublic(
+                          { de: 'Erneut versuchen', en: 'Retry', fr: 'Réessayer', pl: 'Spróbuj ponownie' },
+                          pubLocale,
+                        )}
                       </button>
                       <a
                         href={video.src}
@@ -262,7 +317,15 @@ export function TeaserVideoModal({
                         rel="noopener noreferrer"
                         class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white transition-colors"
                       >
-                        {isEn ? 'Open video directly ↗' : 'Video direkt öffnen ↗'}
+                        {pickPublic(
+                          {
+                            de: 'Video direkt öffnen ↗',
+                            en: 'Open video directly ↗',
+                            fr: 'Ouvrir la vidéo directement ↗',
+                            pl: 'Otwórz wideo bezpośrednio ↗',
+                          },
+                          pubLocale,
+                        )}
                       </a>
                     </div>
                   </div>
@@ -275,11 +338,19 @@ export function TeaserVideoModal({
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-0.5">
             <div class="space-y-1">
               <p class="text-xs sm:text-sm text-wcsNavy-600 dark:text-slate-300 leading-relaxed">
-                {isEn
-                  ? (video.descriptionEn ??
-                    'Local scene, Europe & worldwide, overlap planner, flyer upload & DE/EN in under 2 minutes.')
-                  : (video.descriptionDe ??
-                    'Lokale Szene, Europa & weltweit, Konfliktplanung, Flyer-Upload & DE/EN in unter 2 Minuten.')}
+                {pickPublic(
+                  {
+                    de:
+                      video.descriptionDe ??
+                      'Lokale Szene, Europa & weltweit, Konfliktplanung, Flyer-Upload & DE/EN in unter 2 Minuten.',
+                    en:
+                      video.descriptionEn ??
+                      'Local scene, Europe & worldwide, overlap planner, flyer upload & DE/EN in under 2 minutes.',
+                    fr: 'Scène locale, Europe & monde, planification sans conflits et ajout par flyer en moins de 2 minutes.',
+                    pl: 'Lokalna scena, Europa i świat, planer bez kolizji i dodawanie przez ulotkę w mniej niż 2 minuty.',
+                  },
+                  pubLocale,
+                )}
               </p>
               {!isIphone && (
                 <a
@@ -288,7 +359,15 @@ export function TeaserVideoModal({
                   rel="noopener noreferrer"
                   class="inline-flex items-center gap-1 text-[11px] font-semibold text-wcsNavy-500 dark:text-slate-400 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
                 >
-                  {isEn ? 'Playback issue? Open video directly ↗' : 'Spielt nicht ab? Video direkt öffnen ↗'}
+                  {pickPublic(
+                    {
+                      de: 'Spielt nicht ab? Video direkt öffnen ↗',
+                      en: 'Playback issue? Open video directly ↗',
+                      fr: 'Problème de lecture ? Ouvrir la vidéo ↗',
+                      pl: 'Problem z odtwarzaniem? Otwórz wideo ↗',
+                    },
+                    pubLocale,
+                  )}
                 </a>
               )}
             </div>
@@ -298,7 +377,17 @@ export function TeaserVideoModal({
                 onClick={handleJumpToEvents}
                 class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors cursor-pointer"
               >
-                <span>{isEn ? 'Browse events ↓' : 'Zu den Terminen ↓'}</span>
+                <span>
+                  {pickPublic(
+                    {
+                      de: 'Zu den Terminen ↓',
+                      en: 'Browse events ↓',
+                      fr: 'Voir les événements ↓',
+                      pl: 'Przeglądaj wydarzenia ↓',
+                    },
+                    pubLocale,
+                  )}
+                </span>
               </button>
               {onOpenSubmitModal && (
                 <button
@@ -306,7 +395,17 @@ export function TeaserVideoModal({
                   onClick={handleOpenSubmit}
                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white shadow-xs transition-colors cursor-pointer"
                 >
-                  <span>{isEn ? '+ Submit event' : '+ Veranstaltung melden'}</span>
+                  <span>
+                    {pickPublic(
+                      {
+                        de: '+ Veranstaltung melden',
+                        en: '+ Submit event',
+                        fr: '+ Ajouter un événement',
+                        pl: '+ Dodaj wydarzenie',
+                      },
+                      pubLocale,
+                    )}
+                  </span>
                 </button>
               )}
             </div>
@@ -325,9 +424,7 @@ interface TeaserVideoBannerProps {
 }
 
 /**
- * Zweit-Anker direkt über #geschichte („Was ist West Coast Swing?“):
- * Mit secondaryVideo als ruhiges 2er-Grid („Kurz erklärt – in unter 2 Minuten“),
- * Play-Button bewusst unten links, damit Thumbnail-Texte komplett lesbar bleiben.
+ * Zweit-Anker direkt über #geschichte („Was ist West Coast Swing?“).
  */
 export function TeaserVideoBanner({
   video,
@@ -335,8 +432,7 @@ export function TeaserVideoBanner({
   secondaryVideo,
   onOpenSecondaryModal,
 }: TeaserVideoBannerProps) {
-  const locale = getCurrentLocale();
-  const isEn = locale === 'en';
+  const pubLocale = getCurrentPublicLocale();
   if (!video) return null;
 
   const handleOpen = () => {
@@ -359,17 +455,41 @@ export function TeaserVideoBanner({
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-4">
           <div>
             <p class="text-[11px] font-extrabold uppercase tracking-wider text-wcsPink-600 dark:text-wcsPink-400">
-              {isEn ? 'Video tours & tips' : 'Video-Touren & Tipps'}
+              {pickPublic(
+                {
+                  de: 'Video-Touren & Tipps',
+                  en: 'Video tours & tips',
+                  fr: 'Vidéos & astuces',
+                  pl: 'Wideo i wskazówki',
+                },
+                pubLocale,
+              )}
             </p>
             <h2
               id="kurz-tour-heading"
               class="text-lg sm:text-2xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white leading-snug"
             >
-              {isEn ? 'Explained in under 2 minutes' : 'Kurz erklärt – in unter 2 Minuten'}
+              {pickPublic(
+                {
+                  de: 'Kurz erklärt – in unter 2 Minuten',
+                  en: 'Explained in under 2 minutes',
+                  fr: 'Expliqué en moins de 2 minutes',
+                  pl: 'Wyjaśnione w mniej niż 2 minuty',
+                },
+                pubLocale,
+              )}
             </h2>
           </div>
           <span class="self-start sm:self-auto inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-wcsNavy-100/90 dark:bg-wcsNavy-900 text-wcsNavy-600 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700">
-            {isEn ? '100% cookie-free · EN subtitles' : '100 % cookie-frei · DE / EN-UT'}
+            {pickPublic(
+              {
+                de: '100 % cookie-frei · DE / EN-UT',
+                en: '100% cookie-free · EN subtitles',
+                fr: '100 % sans cookies · sous-titres EN',
+                pl: '100% bez ciasteczek · napisy EN',
+              },
+              pubLocale,
+            )}
           </span>
         </div>
 
@@ -380,20 +500,28 @@ export function TeaserVideoBanner({
               type="button"
               id="open-teaser-video-banner-thumb"
               onClick={handleOpen}
-              aria-label={
-                isEn
-                  ? `Play Quick Tour video (${video.durationStamp} min)`
-                  : `Kurz-Tour-Video abspielen (${video.durationStamp} Min)`
-              }
+              aria-label={pickPublic(
+                {
+                  de: `Kurz-Tour-Video abspielen (${video.durationStamp} Min)`,
+                  en: `Play Quick Tour video (${video.durationStamp} min)`,
+                  fr: `Lire la visite rapide (${video.durationStamp} min)`,
+                  pl: `Odtwórz krótki przewodnik (${video.durationStamp} min)`,
+                },
+                pubLocale,
+              )}
               class="group relative w-full aspect-video bg-slate-950 overflow-hidden cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-wcsPink-500"
             >
               <img
                 src={video.poster}
-                alt={
-                  isEn
-                    ? `Video preview: ${ACTIVE_BRAND.title} Quick Tour`
-                    : `Video-Vorschau: ${ACTIVE_BRAND.title} Kurz-Tour`
-                }
+                alt={pickPublic(
+                  {
+                    de: `Video-Vorschau: ${ACTIVE_BRAND.title} Kurz-Tour`,
+                    en: `Video preview: ${ACTIVE_BRAND.title} Quick Tour`,
+                    fr: `Aperçu vidéo : ${ACTIVE_BRAND.title}`,
+                    pl: `Podgląd wideo: ${ACTIVE_BRAND.title}`,
+                  },
+                  pubLocale,
+                )}
                 loading="lazy"
                 decoding="async"
                 class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
@@ -405,7 +533,9 @@ export function TeaserVideoBanner({
                 <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M8 5.14v14l11-7-11-7Z" />
                 </svg>
-                <span>{isEn ? 'Play' : 'Abspielen'}</span>
+                <span>
+                  {pickPublic({ de: 'Abspielen', en: 'Play', fr: 'Lire', pl: 'Odtwórz' }, pubLocale)}
+                </span>
               </span>
               <span class="absolute right-3 bottom-3 px-2 py-0.5 rounded-lg bg-slate-950/85 text-white text-[11px] font-extrabold tabular-nums">
                 {video.durationStamp}
@@ -413,7 +543,15 @@ export function TeaserVideoBanner({
             </button>
             <div class="p-4 sm:p-5 space-y-1.5 flex-1">
               <p class="text-[11px] font-extrabold uppercase tracking-wider text-wcsPink-600 dark:text-wcsPink-400">
-                {isEn ? 'Platform Overview' : 'Plattform-Überblick'}
+                {pickPublic(
+                  {
+                    de: 'Plattform-Überblick',
+                    en: 'Platform Overview',
+                    fr: 'Aperçu de la plateforme',
+                    pl: 'Przegląd platformy',
+                  },
+                  pubLocale,
+                )}
               </p>
               <h3 class="text-base sm:text-lg font-extrabold text-wcsNavy-900 dark:text-white leading-snug">
                 <button
@@ -422,17 +560,30 @@ export function TeaserVideoBanner({
                   onClick={handleOpen}
                   class="text-left hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors cursor-pointer"
                 >
-                  {isEn
-                    ? `${ACTIVE_BRAND.title} Quick Tour`
-                    : ACTIVE_BRAND.id === 'sugarpush'
-                      ? `${ACTIVE_BRAND.title} Kurz-Tour`
-                      : 'WCS Hannover & Region Kurz-Tour'}
+                  {pickPublic(
+                    {
+                      de:
+                        ACTIVE_BRAND.id === 'sugarpush'
+                          ? `${ACTIVE_BRAND.title} Kurz-Tour`
+                          : 'WCS Hannover & Region Kurz-Tour',
+                      en: `${ACTIVE_BRAND.title} Quick Tour`,
+                      fr: `${ACTIVE_BRAND.title} – Visite rapide`,
+                      pl: `${ACTIVE_BRAND.title} – Krótki przewodnik`,
+                    },
+                    pubLocale,
+                  )}
                 </button>
               </h3>
               <p class="text-xs sm:text-sm text-wcsNavy-600 dark:text-slate-300 leading-relaxed">
-                {isEn
-                  ? 'Local socials & classes, Pro Events, WSDC festivals, conflict planner & flyer upload.'
-                  : 'Event-Liste, Karte, Kalender-Abo, Pro- & WSDC-Festivals sowie Flyer-Upload.'}
+                {pickPublic(
+                  {
+                    de: 'Event-Liste, Karte, Kalender-Abo, Pro- & WSDC-Festivals sowie Flyer-Upload.',
+                    en: 'Local socials & classes, Pro Events, WSDC festivals, conflict planner & flyer upload.',
+                    fr: 'Soirées locales & cours, événements Pro, festivals WSDC, planificateur & import de flyer.',
+                    pl: 'Lokalne imprezy i kursy, wydarzenia Pro, festiwale WSDC, planer i przesyłanie ulotek.',
+                  },
+                  pubLocale,
+                )}
               </p>
             </div>
           </article>
@@ -443,26 +594,34 @@ export function TeaserVideoBanner({
               type="button"
               id="open-whatsapp-video-banner-thumb"
               onClick={handleOpenSecondary}
-              aria-label={
-                isEn
-                  ? `Play WhatsApp digest video (${secondaryVideo.durationStamp} min)`
-                  : `WhatsApp-Erklärvideo abspielen (${secondaryVideo.durationStamp} Min)`
-              }
+              aria-label={pickPublic(
+                {
+                  de: `WhatsApp-Erklärvideo abspielen (${secondaryVideo.durationStamp} Min)`,
+                  en: `Play WhatsApp digest video (${secondaryVideo.durationStamp} min)`,
+                  fr: `Lire la vidéo WhatsApp (${secondaryVideo.durationStamp} min)`,
+                  pl: `Odtwórz wideo o WhatsApp (${secondaryVideo.durationStamp} min)`,
+                },
+                pubLocale,
+              )}
               class="group relative w-full aspect-video bg-slate-950 overflow-hidden cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             >
               <img
                 src={secondaryVideo.poster}
-                alt={
-                  isEn
-                    ? 'Video preview: Share WhatsApp event digests in 10 seconds'
-                    : 'Video-Vorschau: WhatsApp-Text in 10 Sekunden teilen'
-                }
+                alt={pickPublic(
+                  {
+                    de: 'Video-Vorschau: WhatsApp-Text in 10 Sekunden teilen',
+                    en: 'Video preview: Share WhatsApp event digests in 10 seconds',
+                    fr: 'Aperçu vidéo : partager sur WhatsApp en 10 secondes',
+                    pl: 'Podgląd wideo: udostępnianie na WhatsApp w 10 sekund',
+                  },
+                  pubLocale,
+                )}
                 loading="lazy"
                 decoding="async"
                 class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
               />
               <span class="absolute right-3 top-3 px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold uppercase tracking-wider shadow-sm">
-                {isEn ? 'New' : 'Neu'}
+                {pickPublic({ de: 'Neu', en: 'New', fr: 'Nouveau', pl: 'Nowe' }, pubLocale)}
               </span>
               <span
                 aria-hidden="true"
@@ -471,7 +630,9 @@ export function TeaserVideoBanner({
                 <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M8 5.14v14l11-7-11-7Z" />
                 </svg>
-                <span>{isEn ? 'Play' : 'Abspielen'}</span>
+                <span>
+                  {pickPublic({ de: 'Abspielen', en: 'Play', fr: 'Lire', pl: 'Odtwórz' }, pubLocale)}
+                </span>
               </span>
               <span class="absolute right-3 bottom-3 px-2 py-0.5 rounded-lg bg-slate-950/85 text-white text-[11px] font-extrabold tabular-nums">
                 {secondaryVideo.durationStamp}
@@ -479,9 +640,15 @@ export function TeaserVideoBanner({
             </button>
             <div class="p-4 sm:p-5 space-y-1.5 flex-1">
               <p class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                {isEn
-                  ? (secondaryVideo.badgeEn ?? 'Sharing & Community')
-                  : (secondaryVideo.badgeDe ?? 'Teilen & Community')}
+                {pickPublic(
+                  {
+                    de: secondaryVideo.badgeDe ?? 'Teilen & Community',
+                    en: secondaryVideo.badgeEn ?? 'Sharing & Community',
+                    fr: 'Partage & Communauté',
+                    pl: 'Udostępnianie i społeczność',
+                  },
+                  pubLocale,
+                )}
               </p>
               <h3 class="text-base sm:text-lg font-extrabold text-wcsNavy-900 dark:text-white leading-snug">
                 <button
@@ -490,15 +657,27 @@ export function TeaserVideoBanner({
                   onClick={handleOpenSecondary}
                   class="text-left hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer"
                 >
-                  {isEn
-                    ? (secondaryVideo.titleEn ?? 'Share WhatsApp event digests in 10 seconds')
-                    : (secondaryVideo.titleDe ?? 'WhatsApp-Text in 10 Sekunden teilen')}
+                  {pickPublic(
+                    {
+                      de: secondaryVideo.titleDe ?? 'WhatsApp-Text in 10 Sekunden teilen',
+                      en: secondaryVideo.titleEn ?? 'Share WhatsApp event digests in 10 seconds',
+                      fr: 'Partager un résumé WhatsApp en 10 secondes',
+                      pl: 'Udostępnij podsumowanie na WhatsApp w 10 sekund',
+                    },
+                    pubLocale,
+                  )}
                 </button>
               </h3>
               <p class="text-xs sm:text-sm text-wcsNavy-600 dark:text-slate-300 leading-relaxed">
-                {isEn
-                  ? 'Location & radius (e.g. Bielefeld), individual links for email & favorites bonus.'
-                  : 'Standort & Umkreis (z. B. Bielefeld), Einzel-Links für E-Mail & Favoriten-Bonus.'}
+                {pickPublic(
+                  {
+                    de: 'Standort & Umkreis (z. B. Bielefeld), Einzel-Links für E-Mail & Favoriten-Bonus.',
+                    en: 'Location & radius (e.g. Bielefeld), individual links for email & favorites bonus.',
+                    fr: 'Lieu & rayon, liens individuels pour e-mail et favoris.',
+                    pl: 'Miasto i promień, osobne linki do e-maila oraz ulubione.',
+                  },
+                  pubLocale,
+                )}
               </p>
             </div>
           </article>
@@ -519,20 +698,28 @@ export function TeaserVideoBanner({
           type="button"
           id="open-teaser-video-banner-thumb"
           onClick={handleOpen}
-          aria-label={
-            isEn
-              ? `Play Quick Tour video (${video.durationStamp} min)`
-              : `Kurz-Tour-Video abspielen (${video.durationStamp} Min)`
-          }
+          aria-label={pickPublic(
+            {
+              de: `Kurz-Tour-Video abspielen (${video.durationStamp} Min)`,
+              en: `Play Quick Tour video (${video.durationStamp} min)`,
+              fr: `Lire la visite rapide (${video.durationStamp} min)`,
+              pl: `Odtwórz krótki przewodnik (${video.durationStamp} min)`,
+            },
+            pubLocale,
+          )}
           class="group relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-950 shadow-md ring-1 ring-black/10 dark:ring-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-wcsPink-500 cursor-pointer text-left"
         >
           <img
             src={video.poster}
-            alt={
-              isEn
-                ? `Video preview: ${ACTIVE_BRAND.title} Quick Tour`
-                : `Video-Vorschau: ${ACTIVE_BRAND.title} Kurz-Tour`
-            }
+            alt={pickPublic(
+              {
+                de: `Video-Vorschau: ${ACTIVE_BRAND.title} Kurz-Tour`,
+                en: `Video preview: ${ACTIVE_BRAND.title} Quick Tour`,
+                fr: `Aperçu vidéo : ${ACTIVE_BRAND.title}`,
+                pl: `Podgląd wideo: ${ACTIVE_BRAND.title}`,
+              },
+              pubLocale,
+            )}
             loading="lazy"
             decoding="async"
             class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
@@ -556,10 +743,26 @@ export function TeaserVideoBanner({
         <div class="space-y-2.5 min-w-0">
           <div class="flex flex-wrap items-center gap-2">
             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-wcsPink-500/12 text-wcsPink-600 dark:text-wcsPink-400">
-              {isEn ? 'New here? · Video Quick Tour' : 'Neu hier? · Video-Kurz-Tour'}
+              {pickPublic(
+                {
+                  de: 'Neu hier? · Video-Kurz-Tour',
+                  en: 'New here? · Video Quick Tour',
+                  fr: 'Nouveau ici ? · Visite vidéo',
+                  pl: 'Nowy tutaj? · Przewodnik wideo',
+                },
+                pubLocale,
+              )}
             </span>
             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-wcsNavy-100/90 dark:bg-wcsNavy-900 text-wcsNavy-600 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700">
-              {isEn ? '100% cookie-free · EN subtitles' : '100 % cookie-frei · HTML5'}
+              {pickPublic(
+                {
+                  de: '100 % cookie-frei · HTML5',
+                  en: '100% cookie-free · EN subtitles',
+                  fr: '100 % sans cookies · sous-titres EN',
+                  pl: '100% bez ciasteczek · napisy EN',
+                },
+                pubLocale,
+              )}
             </span>
           </div>
 
@@ -567,15 +770,27 @@ export function TeaserVideoBanner({
             id="kurz-tour-heading"
             class="text-lg sm:text-2xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white leading-snug"
           >
-            {isEn
-              ? `${ACTIVE_BRAND.title} in under 2 minutes`
-              : `${ACTIVE_BRAND.title} in unter 2 Minuten`}
+            {pickPublic(
+              {
+                de: `${ACTIVE_BRAND.title} in unter 2 Minuten`,
+                en: `${ACTIVE_BRAND.title} in under 2 minutes`,
+                fr: `${ACTIVE_BRAND.title} en moins de 2 minutes`,
+                pl: `${ACTIVE_BRAND.title} w mniej niż 2 minuty`,
+              },
+              pubLocale,
+            )}
           </h2>
 
           <p class="text-xs sm:text-sm text-wcsNavy-700 dark:text-slate-300 leading-relaxed">
-            {isEn
-              ? 'Discover local socials & classes, add Pro Events and WSDC festivals across Europe or worldwide, spot date overlaps instantly, and submit events via flyer drag & drop – free and ad-free.'
-              : 'Entdecke lokale Socials & Kurse, schalte Pro-Events und WSDC-Festivals in Europa oder weltweit dazu, erkenne Termin-Konflikte sofort und melde eigene Events per Flyer-Upload – kostenlos & werbefrei.'}
+            {pickPublic(
+              {
+                de: 'Entdecke lokale Socials & Kurse, schalte Pro-Events und WSDC-Festivals in Europa oder weltweit dazu, erkenne Termin-Konflikte sofort und melde eigene Events per Flyer-Upload – kostenlos & werbefrei.',
+                en: 'Discover local socials & classes, add Pro Events and WSDC festivals across Europe or worldwide, spot date overlaps instantly, and submit events via flyer drag & drop – free and ad-free.',
+                fr: 'Découvrez les soirées & cours locaux, les événements Pro et festivals WSDC en Europe ou dans le monde, repérez les chevauchements et ajoutez vos événements par flyer – gratuit et sans pub.',
+                pl: 'Odkryj lokalne imprezy i kursy, wydarzenia Pro i festiwale WSDC w Europie i na świecie, wykrywaj kolizje terminów i dodawaj wydarzenia przez ulotkę – za darmo i bez reklam.',
+              },
+              pubLocale,
+            )}
           </p>
 
           <div class="pt-1">
@@ -588,7 +803,17 @@ export function TeaserVideoBanner({
               <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M8 5.14v14l11-7-11-7Z" />
               </svg>
-              <span>{isEn ? 'Play Quick Tour' : 'Kurz-Tour abspielen'}</span>
+              <span>
+                {pickPublic(
+                  {
+                    de: 'Kurz-Tour abspielen',
+                    en: 'Play Quick Tour',
+                    fr: 'Lancer la visite rapide',
+                    pl: 'Odtwórz krótki przewodnik',
+                  },
+                  pubLocale,
+                )}
+              </span>
             </button>
           </div>
         </div>

@@ -25,7 +25,7 @@ import {
 } from '../lib/googleMapsLink.ts';
 import { ACTIVE_BRAND } from '../lib/config.ts';
 import { CITY_DISPLAY_NAMES, normalizeKey } from '../lib/geo.ts';
-import { getCurrentLocale, getCurrentPublicLocale, getLocalizedRoute, t, type TranslationKey } from '../lib/i18n.ts';
+import { getCurrentLocale, getCurrentPublicLocale, getLocalizedRoute, pickPublic, t, type TranslationKey } from '../lib/i18n.ts';
 import { localizeError } from '../lib/publicErrors.ts';
 import { SearchableCityCombobox, type ComboboxOption } from './SearchableCityCombobox.tsx';
 import { FlyerDropzone } from './FlyerDropzone.tsx';
@@ -101,6 +101,7 @@ const INPUT_CLASS =
  */
 export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventModalProps) {
   const locale = getCurrentLocale();
+  const pubLocale = getCurrentPublicLocale() === 'de' ? locale : getCurrentPublicLocale();
   const [mode, setMode] = useState<SubmitMode>('choose');
   const [title, setTitle] = useState('');
   const [club, setClub] = useState('');
@@ -436,13 +437,25 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
     setExtractSource(kind);
     setExtractStatus('success');
     setExtractMessage(
-      locale === 'en'
-        ? kind === 'flyer'
-          ? 'Extracted from flyer – please review and adjust anything before submitting.'
-          : 'Extracted from link – please review and adjust anything before submitting.'
-        : kind === 'flyer'
-          ? 'Daten aus dem Flyer übernommen – bitte kurz prüfen und ggf. korrigieren.'
-          : 'Daten aus dem Link übernommen – bitte kurz prüfen und ggf. korrigieren.',
+      kind === 'flyer'
+        ? pickPublic(
+            {
+              de: 'Daten aus dem Flyer übernommen – bitte kurz prüfen und ggf. korrigieren.',
+              en: 'Extracted from flyer – please review and adjust anything before submitting.',
+              fr: 'Données extraites du flyer — veuillez vérifier et corriger si besoin avant d’envoyer.',
+              pl: 'Dane pobrane z ulotki — sprawdź je i popraw w razie potrzeby przed wysłaniem.',
+            },
+            pubLocale,
+          )
+        : pickPublic(
+            {
+              de: 'Daten aus dem Link übernommen – bitte kurz prüfen und ggf. korrigieren.',
+              en: 'Extracted from link – please review and adjust anything before submitting.',
+              fr: 'Données extraites du lien — veuillez vérifier et corriger si besoin avant d’envoyer.',
+              pl: 'Dane pobrane z linku — sprawdź je i popraw w razie potrzeby przed wysłaniem.',
+            },
+            pubLocale,
+          ),
     );
   };
 
@@ -450,9 +463,15 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
     setExtractStatus('loading');
     setExtractSource('flyer');
     setExtractMessage(
-      locale === 'en'
-        ? 'Reading event details from flyer…'
-        : 'Event-Daten werden aus dem Flyer ausgelesen…',
+      pickPublic(
+        {
+          de: 'Event-Daten werden aus dem Flyer ausgelesen…',
+          en: 'Reading event details from flyer…',
+          fr: 'Extraction des détails de l’événement depuis le flyer…',
+          pl: 'Odczytywanie szczegółów wydarzenia z ulotki…',
+        },
+        pubLocale,
+      ),
     );
     try {
       const res = await fetch(resolveApiEndpoint('/api/extract-flyer'), {
@@ -479,16 +498,28 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
       setExtractStatus('fallback');
       setExtractMessage(
         (data?.error ? localizeError(data.error, locale) : '') ||
-          (locale === 'en'
-            ? `Could not read details automatically (HTTP ${res.status}) – you can still submit the flyer directly.`
-            : `Daten konnten nicht automatisch ausgelesen werden (HTTP ${res.status}) – du kannst den Flyer einfach direkt einsenden.`),
+          pickPublic(
+            {
+              de: `Daten konnten nicht automatisch ausgelesen werden (HTTP ${res.status}) – du kannst den Flyer einfach direkt einsenden.`,
+              en: `Could not read details automatically (HTTP ${res.status}) – you can still submit the flyer directly.`,
+              fr: `Lecture automatique impossible (HTTP ${res.status}) — vous pouvez tout de même envoyer le flyer directement.`,
+              pl: `Nie udało się automatycznie odczytać danych (HTTP ${res.status}) — możesz mimo to wysłać ulotkę bezpośrednio.`,
+            },
+            pubLocale,
+          ),
       );
     } catch {
       setExtractStatus('fallback');
       setExtractMessage(
-        locale === 'en'
-          ? 'Auto-reading is temporarily unavailable – you can still submit the flyer directly.'
-          : 'Automatisches Auslesen ist gerade nicht erreichbar – du kannst den Flyer einfach direkt einsenden.',
+        pickPublic(
+          {
+            de: 'Automatisches Auslesen ist gerade nicht erreichbar – du kannst den Flyer einfach direkt einsenden.',
+            en: 'Auto-reading is temporarily unavailable – you can still submit the flyer directly.',
+            fr: 'La lecture automatique est temporairement indisponible — vous pouvez tout de même envoyer le flyer directement.',
+            pl: 'Automatyczny odczyt jest chwilowo niedostępny — możesz wysłać ulotkę bezpośrednio.',
+          },
+          pubLocale,
+        ),
       );
     }
   };
@@ -499,9 +530,15 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
     setExtractStatus('loading');
     setExtractSource('url');
     setExtractMessage(
-      locale === 'en'
-        ? 'Reading event details from link…'
-        : 'Event-Daten werden aus dem Link ausgelesen…',
+      pickPublic(
+        {
+          de: 'Event-Daten werden aus dem Link ausgelesen…',
+          en: 'Reading event details from link…',
+          fr: 'Extraction des détails de l’événement depuis le lien…',
+          pl: 'Odczytywanie szczegółów wydarzenia z linku…',
+        },
+        pubLocale,
+      ),
     );
     try {
       const res = await fetch(resolveApiEndpoint('/api/extract-url'), {
@@ -531,16 +568,28 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
       setExtractStatus('fallback');
       setExtractMessage(
         (data?.error ? localizeError(data.error, locale) : '') ||
-          (locale === 'en'
-            ? 'Could not read details from this link – you can submit it directly as a tip.'
-            : 'Aus diesem Link konnten keine Details ausgelesen werden – du kannst ihn direkt als Tipp einsenden.'),
+          pickPublic(
+            {
+              de: 'Aus diesem Link konnten keine Details ausgelesen werden – du kannst ihn direkt als Tipp einsenden.',
+              en: 'Could not read details from this link – you can submit it directly as a tip.',
+              fr: 'Impossible de lire les détails depuis ce lien — vous pouvez l’envoyer directement comme suggestion.',
+              pl: 'Nie udało się odczytać szczegółów z tego linku — możesz go wysłać bezpośrednio jako podpowiedź.',
+            },
+            pubLocale,
+          ),
       );
     } catch {
       setExtractStatus('fallback');
       setExtractMessage(
-        locale === 'en'
-          ? 'Auto-reading is temporarily unavailable – you can submit the link directly as a tip.'
-          : 'Automatisches Auslesen ist gerade nicht erreichbar – du kannst den Link direkt als Tipp einsenden.',
+        pickPublic(
+          {
+            de: 'Automatisches Auslesen ist gerade nicht erreichbar – du kannst den Link direkt als Tipp einsenden.',
+            en: 'Auto-reading is temporarily unavailable – you can submit the link directly as a tip.',
+            fr: 'La lecture automatique est temporairement indisponible — vous pouvez envoyer le lien directement comme suggestion.',
+            pl: 'Automatyczny odczyt jest chwilowo niedostępny — możesz wysłać link bezpośrednio jako podpowiedź.',
+          },
+          pubLocale,
+        ),
       );
     }
   };
@@ -596,10 +645,15 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
       if (!cleanUrl && !flyer) {
         setFeedback({
           ok: false,
-          text:
-            locale === 'en'
-              ? 'Please enter an event URL or upload a flyer image.'
-              : 'Bitte gib einen Event-Link ein oder lade einen Flyer hoch.',
+          text: pickPublic(
+            {
+              de: 'Bitte gib einen Event-Link ein oder lade einen Flyer hoch.',
+              en: 'Please enter an event URL or upload a flyer image.',
+              fr: 'Veuillez saisir un lien d’événement ou importer un flyer.',
+              pl: 'Podaj link do wydarzenia lub wgraj ulotkę.',
+            },
+            pubLocale,
+          ),
         });
         return;
       }
@@ -1030,9 +1084,15 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
             )}
             <h3 id="submit-modal-title" class="text-lg font-extrabold text-wcsNavy-900 dark:text-white">
               {mode === 'change'
-                ? locale === 'en'
-                  ? 'Update existing event'
-                  : 'Vorhandene Veranstaltung ändern'
+                ? pickPublic(
+                    {
+                      de: 'Vorhandene Veranstaltung ändern',
+                      en: 'Update existing event',
+                      fr: 'Modifier un événement existant',
+                      pl: 'Zaktualizuj istniejące wydarzenie',
+                    },
+                    pubLocale,
+                  )
                 : activeModeTitleKey
                   ? t(activeModeTitleKey, locale)
                   : t('submit.title', locale)}
@@ -1041,9 +1101,15 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
               {mode === 'choose'
                 ? t('submit.chooseSubtitle', locale)
                 : mode === 'change'
-                  ? locale === 'en'
-                    ? 'Search for an event and propose corrections. We review every change before publishing.'
-                    : 'Suche die Veranstaltung und schlage Änderungen vor. Wir prüfen jede Meldung vor der Übernahme.'
+                  ? pickPublic(
+                      {
+                        de: 'Suche die Veranstaltung und schlage Änderungen vor. Wir prüfen jede Meldung vor der Übernahme.',
+                        en: 'Search for an event and propose corrections. We review every change before publishing.',
+                        fr: 'Recherchez un événement et proposez des corrections. Nous vérifions chaque modification avant publication.',
+                        pl: 'Wyszukaj wydarzenie i zaproponuj poprawki. Sprawdzamy każdą zmianę przed publikacją.',
+                      },
+                      pubLocale,
+                    )
                   : t('submit.subtitle', locale)}
             </p>
           </div>
@@ -1127,25 +1193,46 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
             {flyer && (
               <img
                 src={flyer.dataUrl}
-                alt={locale === 'en' ? 'Flyer preview' : 'Flyer-Vorschau'}
+                alt={pickPublic(
+                  { de: 'Flyer-Vorschau', en: 'Flyer preview', fr: 'Aperçu du flyer', pl: 'Podgląd ulotki' },
+                  pubLocale,
+                )}
                 class="h-16 w-12 object-cover rounded-lg border border-wcsNavy-200 dark:border-slate-700 bg-white shrink-0"
               />
             )}
             <div class="flex-1 min-w-0 space-y-1">
               <p class="font-bold text-emerald-900 dark:text-emerald-200">
                 {extractMessage ||
-                  (locale === 'en'
-                    ? 'Extracted automatically – please review before submitting.'
-                    : 'Automatisch übernommen – bitte kurz prüfen und ggf. korrigieren.')}
+                  pickPublic(
+                    {
+                      de: 'Automatisch übernommen – bitte kurz prüfen und ggf. korrigieren.',
+                      en: 'Extracted automatically – please review before submitting.',
+                      fr: 'Extrait automatiquement — veuillez vérifier avant d’envoyer.',
+                      pl: 'Pobrano automatycznie — sprawdź przed wysłaniem.',
+                    },
+                    pubLocale,
+                  )}
               </p>
               <p class="text-[11px] text-emerald-800/85 dark:text-emerald-300/85">
                 {flyer
-                  ? locale === 'en'
-                    ? 'The flyer stays attached for admin review and is deleted afterwards.'
-                    : 'Der Flyer bleibt zur Gegenprüfung angehängt und wird danach automatisch gelöscht.'
-                  : locale === 'en'
-                    ? 'You can also switch to the Preview tab to verify everything.'
-                    : 'Du kannst oben auch auf „Vorschau“ wechseln, um das Ergebnis anzusehen.'}
+                  ? pickPublic(
+                      {
+                        de: 'Der Flyer bleibt zur Gegenprüfung angehängt und wird danach automatisch gelöscht.',
+                        en: 'The flyer stays attached for admin review and is deleted afterwards.',
+                        fr: 'Le flyer reste joint pour vérification et est supprimé ensuite.',
+                        pl: 'Ulotka pozostaje załączona do weryfikacji, a potem jest usuwana.',
+                      },
+                      pubLocale,
+                    )
+                  : pickPublic(
+                      {
+                        de: 'Du kannst oben auch auf „Vorschau“ wechseln, um das Ergebnis anzusehen.',
+                        en: 'You can also switch to the Preview tab to verify everything.',
+                        fr: 'Vous pouvez aussi passer à l’onglet Aperçu pour tout vérifier.',
+                        pl: 'Możesz też przełączyć się na zakładkę Podgląd, aby wszystko sprawdzić.',
+                      },
+                      pubLocale,
+                    )}
               </p>
               <div class="flex flex-wrap gap-2 pt-0.5">
                 <button
@@ -1156,7 +1243,15 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
                   }}
                   class="text-[11px] font-semibold text-emerald-900 dark:text-emerald-200 underline hover:opacity-80 cursor-pointer"
                 >
-                  {locale === 'en' ? 'Back to link/flyer' : 'Zurück zu Link/Flyer'}
+                  {pickPublic(
+                    {
+                      de: 'Zurück zu Link/Flyer',
+                      en: 'Back to link/flyer',
+                      fr: 'Retour au lien/flyer',
+                      pl: 'Wróć do linku/ulotki',
+                    },
+                    pubLocale,
+                  )}
                 </button>
                 {flyer && (
                   <button
@@ -1164,7 +1259,15 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
                     onClick={() => setFlyer(null)}
                     class="text-[11px] font-semibold text-rose-700 dark:text-rose-300 underline hover:opacity-80 cursor-pointer"
                   >
-                    {locale === 'en' ? 'Remove flyer' : 'Flyer entfernen'}
+                    {pickPublic(
+                      {
+                        de: 'Flyer entfernen',
+                        en: 'Remove flyer',
+                        fr: 'Retirer le flyer',
+                        pl: 'Usuń ulotkę',
+                      },
+                      pubLocale,
+                    )}
                   </button>
                 )}
               </div>
@@ -1175,7 +1278,10 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
         {(mode === 'choose' || mode === 'change') && (
           <div
             role="tablist"
-            aria-label={locale === 'en' ? 'Choose action' : 'Aktion wählen'}
+            aria-label={pickPublic(
+              { de: 'Aktion wählen', en: 'Choose action', fr: 'Choisir une action', pl: 'Wybierz akcję' },
+              pubLocale,
+            )}
             class="grid grid-cols-2 p-1 mb-3 rounded-2xl bg-wcsNavy-100/80 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
           >
             <button
@@ -1190,7 +1296,10 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
                   : 'text-wcsNavy-600 dark:text-slate-300 hover:text-wcsNavy-900 dark:hover:text-white'
               }`}
             >
-              {locale === 'en' ? '＋ Submit new' : '＋ Neu melden'}
+              {pickPublic(
+                { de: '＋ Neu melden', en: '＋ Submit new', fr: '＋ Ajouter', pl: '＋ Dodaj nowe' },
+                pubLocale,
+              )}
             </button>
             <button
               type="button"
@@ -1209,7 +1318,10 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
                   : 'text-wcsNavy-600 dark:text-slate-300 hover:text-wcsNavy-900 dark:hover:text-white'
               }`}
             >
-              {locale === 'en' ? '✏️ Report change' : '✏️ Ändern'}
+              {pickPublic(
+                { de: '✏️ Ändern', en: '✏️ Report change', fr: '✏️ Modifier', pl: '✏️ Zmień' },
+                pubLocale,
+              )}
             </button>
           </div>
         )}
@@ -1973,9 +2085,15 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
                 data-change-report-hint="true"
                 class="px-3 py-2.5 rounded-xl text-xs leading-relaxed bg-sky-500/10 text-sky-900 dark:text-sky-100 border border-sky-400/35"
               >
-                {locale === 'en'
-                  ? 'Report a change: Title and event link are prefilled. Briefly note what changed below (e.g. cancellation, time, price, waitlist).'
-                  : 'Änderung melden: Titel und Event-Link sind bereits vorausgefüllt. Schreib unten kurz rein, was sich geändert hat (z. B. Absage, Uhrzeit, Preis, Warteliste).'}
+                {pickPublic(
+                  {
+                    de: 'Änderung melden: Titel und Event-Link sind bereits vorausgefüllt. Schreib unten kurz rein, was sich geändert hat (z. B. Absage, Uhrzeit, Preis, Warteliste).',
+                    en: 'Report a change: Title and event link are prefilled. Briefly note what changed below (e.g. cancellation, time, price, waitlist).',
+                    fr: 'Signaler un changement : le titre et le lien sont préremplis. Indiquez brièvement ce qui a changé ci-dessous (ex. annulation, horaire, prix, liste d’attente).',
+                    pl: 'Zgłoś zmianę: tytuł i link są już uzupełnione. Napisz krótko poniżej, co się zmieniło (np. odwołanie, godzina, cena, lista rezerwowa).',
+                  },
+                  pubLocale,
+                )}
               </div>
             )}
             <div>
@@ -2002,12 +2120,14 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
                   class="px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-wcsNavy-200/80 dark:bg-wcsNavy-900 hover:bg-wcsPink-500/15 text-wcsNavy-900 dark:text-white border border-wcsNavy-300 dark:border-slate-700 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {extractStatus === 'loading' && extractSource === 'url'
-                    ? locale === 'en'
-                      ? 'Reading…'
-                      : 'Lese aus…'
-                    : locale === 'en'
-                      ? 'Read link'
-                      : 'Daten auslesen'}
+                    ? pickPublic(
+                        { de: 'Lese aus…', en: 'Reading…', fr: 'Lecture…', pl: 'Odczyt…' },
+                        pubLocale,
+                      )
+                    : pickPublic(
+                        { de: 'Daten auslesen', en: 'Read link', fr: 'Lire le lien', pl: 'Odczytaj link' },
+                        pubLocale,
+                      )}
                 </button>
               </div>
             </div>
@@ -2055,9 +2175,15 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
                 maxLength={FORM_LIMITS.eventTitle}
                 placeholder={
                   ACTIVE_BRAND.id === 'sugarpush'
-                    ? locale === 'en'
-                      ? 'e.g. Summer Social in Berlin'
-                      : 'z. B. Sommer-Party in Berlin'
+                    ? pickPublic(
+                        {
+                          de: 'z. B. Sommer-Party in Berlin',
+                          en: 'e.g. Summer Social in Berlin',
+                          fr: 'ex. Soirée d’été à Paris',
+                          pl: 'np. Letnie social w Warszawie',
+                        },
+                        pubLocale,
+                      )
                     : t('submit.evTitleLinkPlaceholder', locale)
                 }
                 value={title}

@@ -9,7 +9,7 @@ import {
   type EditableEventSnapshot,
 } from '../lib/editTokens.ts';
 import { postToWebApp } from '../lib/forms.ts';
-import type { Locale } from '../lib/i18n.ts';
+import { getCurrentPublicLocale, pickPublic, type Locale, type PublicLocale } from '../lib/i18n.ts';
 import type { WcsEvent } from '../lib/types.ts';
 
 interface ChangeReportPanelProps {
@@ -28,46 +28,73 @@ function eventToSnapshot(ev: WcsEvent): EditableEventSnapshot {
   return extractEditableEventFields(ev as unknown as Record<string, unknown>);
 }
 
-function getQuickActions(isEn: boolean): Array<{ id: EditQuickAction; label: string }> {
-  return isEn
-    ? [
-        { id: 'none', label: 'Update details' },
-        { id: 'sold_out', label: 'Sold out' },
-        { id: 'waitlist', label: 'Waitlist' },
-        { id: 'cancelled', label: 'Cancelled' },
-        { id: 'postponed', label: 'Postponed' },
-        { id: 'delete_request', label: 'Remove event' },
-      ]
-    : [
-        { id: 'none', label: 'Details aktualisieren' },
-        { id: 'sold_out', label: 'Ausverkauft' },
-        { id: 'waitlist', label: 'Warteliste' },
-        { id: 'cancelled', label: 'Abgesagt' },
-        { id: 'postponed', label: 'Verschoben' },
-        { id: 'delete_request', label: 'Entfernen' },
-      ];
+function getQuickActions(pubLocale: PublicLocale): Array<{ id: EditQuickAction; label: string }> {
+  return [
+    {
+      id: 'none',
+      label: pickPublic(
+        { de: 'Details aktualisieren', en: 'Update details', fr: 'Mettre à jour', pl: 'Zaktualizuj szczegóły' },
+        pubLocale,
+      ),
+    },
+    {
+      id: 'sold_out',
+      label: pickPublic(
+        { de: 'Ausverkauft', en: 'Sold out', fr: 'Complet', pl: 'Wyprzedane' },
+        pubLocale,
+      ),
+    },
+    {
+      id: 'waitlist',
+      label: pickPublic(
+        { de: 'Warteliste', en: 'Waitlist', fr: 'Liste d’attente', pl: 'Lista rezerwowa' },
+        pubLocale,
+      ),
+    },
+    {
+      id: 'cancelled',
+      label: pickPublic(
+        { de: 'Abgesagt', en: 'Cancelled', fr: 'Annulé', pl: 'Odwołane' },
+        pubLocale,
+      ),
+    },
+    {
+      id: 'postponed',
+      label: pickPublic(
+        { de: 'Verschoben', en: 'Postponed', fr: 'Reporté', pl: 'Przełożone' },
+        pubLocale,
+      ),
+    },
+    {
+      id: 'delete_request',
+      label: pickPublic(
+        { de: 'Entfernen', en: 'Remove event', fr: 'Supprimer', pl: 'Usuń' },
+        pubLocale,
+      ),
+    },
+  ];
 }
 
-const FIELD_LABELS: Record<EditableEventField, { de: string; en: string }> = {
-  titel: { de: 'Titel', en: 'Title' },
-  datum: { de: 'Datum', en: 'Date' },
-  endDatum: { de: 'Enddatum', en: 'End date' },
-  uhrzeit: { de: 'Uhrzeit', en: 'Time' },
-  wiederholung: { de: 'Wiederholung', en: 'Recurrence' },
-  kategorie: { de: 'Kategorie', en: 'Category' },
-  ort: { de: 'Ort', en: 'Location' },
-  veranstalter: { de: 'Veranstalter', en: 'Organizer' },
-  preis: { de: 'Preis', en: 'Price' },
-  ticket_status: { de: 'Ticket-Status', en: 'Ticket status' },
-  anmeldung_modus: { de: 'Anmeldemodus', en: 'Registration mode' },
-  inkl_party: { de: 'Inkl. Party', en: 'Party included' },
-  trainer: { de: 'Trainer:innen', en: 'Instructors' },
-  website: { de: 'Website', en: 'Website' },
-  anmeldung: { de: 'Anmelde-Link', en: 'Registration link' },
-  hotel_url: { de: 'Event-Hotel', en: 'Event hotel' },
-  video_url: { de: 'Video-Link', en: 'Video link' },
-  location_details: { de: 'Location-Details', en: 'Venue details' },
-  beschreibung: { de: 'Beschreibung', en: 'Description' },
+const FIELD_LABELS: Record<EditableEventField, { de: string; en: string; fr: string; pl: string }> = {
+  titel: { de: 'Titel', en: 'Title', fr: 'Titre', pl: 'Tytuł' },
+  datum: { de: 'Datum', en: 'Date', fr: 'Date', pl: 'Data' },
+  endDatum: { de: 'Enddatum', en: 'End date', fr: 'Date de fin', pl: 'Data zakończenia' },
+  uhrzeit: { de: 'Uhrzeit', en: 'Time', fr: 'Horaire', pl: 'Godzina' },
+  wiederholung: { de: 'Wiederholung', en: 'Recurrence', fr: 'Récurrence', pl: 'Cykliczność' },
+  kategorie: { de: 'Kategorie', en: 'Category', fr: 'Catégorie', pl: 'Kategoria' },
+  ort: { de: 'Ort', en: 'Location', fr: 'Lieu', pl: 'Miejsce' },
+  veranstalter: { de: 'Veranstalter', en: 'Organizer', fr: 'Organisateur', pl: 'Organizator' },
+  preis: { de: 'Preis', en: 'Price', fr: 'Prix', pl: 'Cena' },
+  ticket_status: { de: 'Ticket-Status', en: 'Ticket status', fr: 'Statut des billets', pl: 'Status biletów' },
+  anmeldung_modus: { de: 'Anmeldemodus', en: 'Registration mode', fr: 'Mode d’inscription', pl: 'Tryb zapisów' },
+  inkl_party: { de: 'Inkl. Party', en: 'Party included', fr: 'Soirée incluse', pl: 'Z imprezą' },
+  trainer: { de: 'Trainer:innen', en: 'Instructors', fr: 'Professeur·e·s', pl: 'Instruktorzy' },
+  website: { de: 'Website', en: 'Website', fr: 'Site web', pl: 'Strona WWW' },
+  anmeldung: { de: 'Anmelde-Link', en: 'Registration link', fr: 'Lien d’inscription', pl: 'Link do zapisów' },
+  hotel_url: { de: 'Event-Hotel', en: 'Event hotel', fr: 'Hôtel de l’événement', pl: 'Hotel wydarzenia' },
+  video_url: { de: 'Video-Link', en: 'Video link', fr: 'Lien vidéo', pl: 'Link do wideo' },
+  location_details: { de: 'Location-Details', en: 'Venue details', fr: 'Détails du lieu', pl: 'Szczegóły miejsca' },
+  beschreibung: { de: 'Beschreibung', en: 'Description', fr: 'Description', pl: 'Opis' },
 };
 
 function normalizeSearch(value: string): string {
@@ -80,7 +107,7 @@ export function ChangeReportPanel({
   initialUrl = '',
   onSuccess,
 }: ChangeReportPanelProps) {
-  const isEn = locale === 'en';
+  const pubLocale = getCurrentPublicLocale() === 'de' ? locale : getCurrentPublicLocale();
   const [events, setEvents] = useState<WcsEvent[]>([]);
   const [loadingEvents, setLoadingEvents] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -154,9 +181,15 @@ export function ChangeReportPanel({
       .catch(() => {
         if (!active) return;
         setLoadError(
-          isEn
-            ? 'Could not load the event list right now. Please try again.'
-            : 'Die Event-Liste konnte gerade nicht geladen werden. Bitte versuche es erneut.',
+          pickPublic(
+            {
+              de: 'Die Event-Liste konnte gerade nicht geladen werden. Bitte versuche es erneut.',
+              en: 'Could not load the event list right now. Please try again.',
+              fr: 'Impossible de charger la liste des événements pour le moment. Veuillez réessayer.',
+              pl: 'Nie udało się teraz wczytać listy wydarzeń. Spróbuj ponownie.',
+            },
+            pubLocale,
+          ),
         );
       })
       .finally(() => {
@@ -166,7 +199,7 @@ export function ChangeReportPanel({
     return () => {
       active = false;
     };
-  }, [initialEventId, initialUrl, isEn]);
+  }, [initialEventId, initialUrl, pubLocale]);
 
   const searchResults = useMemo(() => {
     const q = normalizeSearch(searchQuery);
@@ -209,9 +242,15 @@ export function ChangeReportPanel({
     if (!selectedEvent || !fields || !before) return;
     if (diffPreview.length === 0 && quickAction === 'none' && !editorNote.trim()) {
       setErrorMsg(
-        isEn
-          ? 'Please change at least one field or add a short note explaining what changed.'
-          : 'Bitte ändere mindestens ein Feld oder gib einen kurzen Hinweis an, was sich geändert hat.',
+        pickPublic(
+          {
+            de: 'Bitte ändere mindestens ein Feld oder gib einen kurzen Hinweis an, was sich geändert hat.',
+            en: 'Please change at least one field or add a short note explaining what changed.',
+            fr: 'Veuillez modifier au moins un champ ou ajouter une courte note expliquant ce qui a changé.',
+            pl: 'Zmień co najmniej jedno pole lub dodaj krótką notatkę z wyjaśnieniem zmian.',
+          },
+          pubLocale,
+        ),
       );
       return;
     }
@@ -235,7 +274,7 @@ export function ChangeReportPanel({
         editorName: editorName.trim(),
         submitterEmail: submitterEmail.trim(),
         sourceBrand: ACTIVE_BRAND.id,
-        locale,
+        locale: pubLocale,
       });
 
       setDone(true);
@@ -244,9 +283,15 @@ export function ChangeReportPanel({
       setErrorMsg(
         err instanceof Error
           ? err.message
-          : isEn
-            ? 'Could not send your change report.'
-            : 'Änderungsvorschlag konnte nicht gesendet werden.',
+          : pickPublic(
+              {
+                de: 'Änderungsvorschlag konnte nicht gesendet werden.',
+                en: 'Could not send your change report.',
+                fr: 'Impossible d’envoyer votre proposition de modification.',
+                pl: 'Nie udało się wysłać zgłoszenia zmiany.',
+              },
+              pubLocale,
+            ),
       );
     } finally {
       setSubmitting(false);
@@ -260,12 +305,26 @@ export function ChangeReportPanel({
         class="p-5 rounded-2xl border border-emerald-400/40 bg-emerald-500/10 text-emerald-950 dark:text-emerald-100 space-y-2"
       >
         <p class="text-base font-extrabold">
-          {isEn ? 'Thank you! Change report received.' : 'Danke! Dein Änderungsvorschlag ist eingegangen.'}
+          {pickPublic(
+            {
+              de: 'Danke! Dein Änderungsvorschlag ist eingegangen.',
+              en: 'Thank you! Change report received.',
+              fr: 'Merci ! Votre proposition de modification a bien été reçue.',
+              pl: 'Dziękujemy! Otrzymaliśmy Twoje zgłoszenie zmiany.',
+            },
+            pubLocale,
+          )}
         </p>
         <p class="text-xs leading-relaxed">
-          {isEn
-            ? `We will review your update for “${selectedEvent.titel}” shortly and apply it.`
-            : `Wir prüfen deine Meldung für „${selectedEvent.titel}“ zeitnah und übernehmen die Änderungen.`}
+          {pickPublic(
+            {
+              de: `Wir prüfen deine Meldung für „${selectedEvent.titel}“ zeitnah und übernehmen die Änderungen.`,
+              en: `We will review your update for “${selectedEvent.titel}” shortly and apply it.`,
+              fr: `Nous examinerons prochainement votre mise à jour pour « ${selectedEvent.titel} » et l’appliquerons.`,
+              pl: `Wkrótce sprawdzimy Twoją aktualizację dla „${selectedEvent.titel}” i ją wprowadzimy.`,
+            },
+            pubLocale,
+          )}
         </p>
         <button
           type="button"
@@ -279,7 +338,15 @@ export function ChangeReportPanel({
           }}
           class="mt-2 px-3 py-1.5 rounded-xl text-xs font-bold border border-emerald-500/40 bg-white/70 dark:bg-wcsNavy-900 hover:bg-white transition-colors cursor-pointer"
         >
-          {isEn ? 'Report another change' : 'Weitere Änderung melden'}
+          {pickPublic(
+            {
+              de: 'Weitere Änderung melden',
+              en: 'Report another change',
+              fr: 'Signaler une autre modification',
+              pl: 'Zgłoś kolejną zmianę',
+            },
+            pubLocale,
+          )}
         </button>
       </div>
     );
@@ -288,7 +355,15 @@ export function ChangeReportPanel({
   if (loadingEvents) {
     return (
       <p class="text-xs text-wcsNavy-600 dark:text-slate-400 py-6 text-center">
-        {isEn ? 'Loading events…' : 'Lade Veranstaltungen…'}
+        {pickPublic(
+          {
+            de: 'Lade Veranstaltungen…',
+            en: 'Loading events…',
+            fr: 'Chargement des événements…',
+            pl: 'Wczytywanie wydarzeń…',
+          },
+          pubLocale,
+        )}
       </p>
     );
   }
@@ -306,20 +381,30 @@ export function ChangeReportPanel({
       <div class="space-y-3" data-change-report-search="true">
         <div>
           <label for="change-event-search" class={LABEL_CLASS}>
-            {isEn
-              ? 'Which event would you like to update?'
-              : 'Welche Veranstaltung möchtest du aktualisieren?'}
+            {pickPublic(
+              {
+                de: 'Welche Veranstaltung möchtest du aktualisieren?',
+                en: 'Which event would you like to update?',
+                fr: 'Quel événement souhaitez-vous mettre à jour ?',
+                pl: 'Które wydarzenie chcesz zaktualizować?',
+              },
+              pubLocale,
+            )}
           </label>
           <input
             id="change-event-search"
             type="search"
             value={searchQuery}
             onInput={(e) => setSearchQuery((e.target as HTMLInputElement).value)}
-            placeholder={
-              isEn
-                ? 'Search by title, city, organizer or date…'
-                : 'Nach Titel, Stadt, Veranstalter oder Datum suchen…'
-            }
+            placeholder={pickPublic(
+              {
+                de: 'Nach Titel, Stadt, Veranstalter oder Datum suchen…',
+                en: 'Search by title, city, organizer or date…',
+                fr: 'Rechercher par titre, ville, organisateur ou date…',
+                pl: 'Szukaj po tytule, mieście, organizatorze lub dacie…',
+              },
+              pubLocale,
+            )}
             class={INPUT_CLASS}
             autoFocus
           />
@@ -328,9 +413,15 @@ export function ChangeReportPanel({
         <div class="space-y-2 max-h-80 overflow-y-auto pr-1">
           {searchResults.length === 0 ? (
             <p class="text-xs text-wcsNavy-500 dark:text-slate-400 py-3 text-center">
-              {isEn
-                ? 'No matching events found. Try another keyword.'
-                : 'Keine passenden Veranstaltungen gefunden. Probiere einen anderen Begriff.'}
+              {pickPublic(
+                {
+                  de: 'Keine passenden Veranstaltungen gefunden. Probiere einen anderen Begriff.',
+                  en: 'No matching events found. Try another keyword.',
+                  fr: 'Aucun événement correspondant trouvé. Essayez un autre mot-clé.',
+                  pl: 'Nie znaleziono pasujących wydarzeń. Spróbuj innego słowa.',
+                },
+                pubLocale,
+              )}
             </p>
           ) : (
             searchResults.map((ev) => (
@@ -345,7 +436,12 @@ export function ChangeReportPanel({
                   {ev.titel}
                 </div>
                 <div class="text-[11px] text-wcsNavy-600 dark:text-slate-400 mt-0.5">
-                  {ev.datum || ev.wiederholung || (isEn ? 'no date' : 'ohne Datum')}
+                  {ev.datum ||
+                    ev.wiederholung ||
+                    pickPublic(
+                      { de: 'ohne Datum', en: 'no date', fr: 'sans date', pl: 'brak daty' },
+                      pubLocale,
+                    )}
                   {ev.endDatum ? ` – ${ev.endDatum}` : ''} · {ev.ort || '—'}
                   {ev.veranstalter ? ` · ${ev.veranstalter}` : ''}
                 </div>
@@ -357,14 +453,22 @@ export function ChangeReportPanel({
     );
   }
 
-  const labelFor = (field: EditableEventField) => FIELD_LABELS[field][isEn ? 'en' : 'de'];
+  const labelFor = (field: EditableEventField) => FIELD_LABELS[field][pubLocale];
 
   return (
     <form onSubmit={handleSubmit} class="space-y-4" data-change-report-form="true">
       <div class="flex flex-wrap items-start justify-between gap-2 p-3 rounded-xl bg-sky-500/10 border border-sky-400/35">
         <div class="min-w-0">
           <div class="text-[11px] font-bold uppercase tracking-wide text-sky-700 dark:text-sky-300">
-            {isEn ? 'Propose an update' : 'Änderung vorschlagen'}
+            {pickPublic(
+              {
+                de: 'Änderung vorschlagen',
+                en: 'Propose an update',
+                fr: 'Proposer une modification',
+                pl: 'Zaproponuj zmianę',
+              },
+              pubLocale,
+            )}
           </div>
           <div class="text-sm font-extrabold text-wcsNavy-900 dark:text-white truncate">
             {selectedEvent.titel}
@@ -382,16 +486,32 @@ export function ChangeReportPanel({
           }}
           class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-wcsNavy-300 dark:border-slate-600 text-wcsNavy-700 dark:text-slate-200 hover:bg-white/70 dark:hover:bg-wcsNavy-800 cursor-pointer"
         >
-          {isEn ? 'Change event' : 'Anderes Event'}
+          {pickPublic(
+            {
+              de: 'Anderes Event',
+              en: 'Change event',
+              fr: 'Changer d’événement',
+              pl: 'Inne wydarzenie',
+            },
+            pubLocale,
+          )}
         </button>
       </div>
 
       <div>
         <div class={LABEL_CLASS}>
-          {isEn ? 'What happened?' : 'Was hat sich geändert?'}
+          {pickPublic(
+            {
+              de: 'Was hat sich geändert?',
+              en: 'What happened?',
+              fr: 'Que s’est-il passé ?',
+              pl: 'Co się zmieniło?',
+            },
+            pubLocale,
+          )}
         </div>
         <div class="flex flex-wrap gap-1.5">
-          {getQuickActions(isEn).map((qa) => {
+          {getQuickActions(pubLocale).map((qa) => {
             const active = quickAction === qa.id;
             return (
               <button
@@ -471,7 +591,15 @@ export function ChangeReportPanel({
             type="text"
             value={fields.ticket_status}
             onInput={(e) => setField('ticket_status', (e.target as HTMLInputElement).value)}
-            placeholder={isEn ? 'e.g. Sold out, Waitlist' : 'z. B. Ausverkauft, Warteliste'}
+            placeholder={pickPublic(
+              {
+                de: 'z. B. Ausverkauft, Warteliste',
+                en: 'e.g. Sold out, Waitlist',
+                fr: 'ex. Complet, Liste d’attente',
+                pl: 'np. Wyprzedane, Lista rezerwowa',
+              },
+              pubLocale,
+            )}
             class={INPUT_CLASS}
           />
         </div>
@@ -495,12 +623,24 @@ export function ChangeReportPanel({
           class="text-xs font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
         >
           {showMoreFields
-            ? isEn
-              ? 'Hide additional fields'
-              : 'Weitere Felder ausblenden'
-            : isEn
-              ? '+ Edit more fields (title, links, venue, instructors…)'
-              : '+ Weitere Felder bearbeiten (Titel, Links, Location, Trainer:innen…)'}
+            ? pickPublic(
+                {
+                  de: 'Weitere Felder ausblenden',
+                  en: 'Hide additional fields',
+                  fr: 'Masquer les champs supplémentaires',
+                  pl: 'Ukryj dodatkowe pola',
+                },
+                pubLocale,
+              )
+            : pickPublic(
+                {
+                  de: '+ Weitere Felder bearbeiten (Titel, Links, Location, Trainer:innen…)',
+                  en: '+ Edit more fields (title, links, venue, instructors…)',
+                  fr: '+ Modifier plus de champs (titre, liens, lieu, profs…)',
+                  pl: '+ Edytuj więcej pól (tytuł, linki, miejsce, instruktorzy…)',
+                },
+                pubLocale,
+              )}
         </button>
 
         {showMoreFields && (
@@ -533,11 +673,36 @@ export function ChangeReportPanel({
                 onChange={(e) => setField('kategorie', (e.target as HTMLSelectElement).value)}
                 class={INPUT_CLASS}
               >
-                <option value="party">{isEn ? 'Social / Party' : 'Social / Party'}</option>
-                <option value="kurs">{isEn ? 'Weekly class' : 'Kurs'}</option>
-                <option value="workshop">{isEn ? 'Workshop' : 'Workshop'}</option>
-                <option value="festival">{isEn ? 'Festival / Event' : 'Festival / Event'}</option>
-                <option value="sonstiges">{isEn ? 'Other' : 'Sonstiges'}</option>
+                <option value="party">
+                  {pickPublic(
+                    { de: 'Social / Party', en: 'Social / Party', fr: 'Soirée / Social', pl: 'Impreza / Social' },
+                    pubLocale,
+                  )}
+                </option>
+                <option value="kurs">
+                  {pickPublic(
+                    { de: 'Kurs', en: 'Weekly class', fr: 'Cours hebdomadaire', pl: 'Kurs cykliczny' },
+                    pubLocale,
+                  )}
+                </option>
+                <option value="workshop">
+                  {pickPublic(
+                    { de: 'Workshop', en: 'Workshop', fr: 'Stage / Workshop', pl: 'Warsztaty' },
+                    pubLocale,
+                  )}
+                </option>
+                <option value="festival">
+                  {pickPublic(
+                    { de: 'Festival / Event', en: 'Festival / Event', fr: 'Festival / Événement', pl: 'Festiwal / Wydarzenie' },
+                    pubLocale,
+                  )}
+                </option>
+                <option value="sonstiges">
+                  {pickPublic(
+                    { de: 'Sonstiges', en: 'Other', fr: 'Autre', pl: 'Inne' },
+                    pubLocale,
+                  )}
+                </option>
               </select>
             </div>
             <div>
@@ -616,18 +781,30 @@ export function ChangeReportPanel({
 
       <div>
         <label for="chg-note" class={LABEL_CLASS}>
-          {isEn ? 'Short note / source (optional)' : 'Kurzer Hinweis / Quelle (optional)'}
+          {pickPublic(
+            {
+              de: 'Kurzer Hinweis / Quelle (optional)',
+              en: 'Short note / source (optional)',
+              fr: 'Courte note / source (facultatif)',
+              pl: 'Krótka notatka / źródło (opcjonalnie)',
+            },
+            pubLocale,
+          )}
         </label>
         <textarea
           id="chg-note"
           rows={2}
           value={editorNote}
           onInput={(e) => setEditorNote((e.target as HTMLTextAreaElement).value)}
-          placeholder={
-            isEn
-              ? 'e.g. Announced on Instagram / rescheduled to 8 pm…'
-              : 'z. B. Auf Instagram angekündigt / verschoben auf 20 Uhr…'
-          }
+          placeholder={pickPublic(
+            {
+              de: 'z. B. Auf Instagram angekündigt / verschoben auf 20 Uhr…',
+              en: 'e.g. Announced on Instagram / rescheduled to 8 pm…',
+              fr: 'ex. Annoncé sur Instagram / décalé à 20 h…',
+              pl: 'np. Ogłoszono na Instagramie / przesunięto na 20:00…',
+            },
+            pubLocale,
+          )}
           class={INPUT_CLASS}
         />
       </div>
@@ -635,7 +812,15 @@ export function ChangeReportPanel({
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label for="chg-name" class={LABEL_CLASS}>
-            {isEn ? 'Your name (optional)' : 'Dein Name (optional)'}
+            {pickPublic(
+              {
+                de: 'Dein Name (optional)',
+                en: 'Your name (optional)',
+                fr: 'Votre nom (facultatif)',
+                pl: 'Twoje imię (opcjonalnie)',
+              },
+              pubLocale,
+            )}
           </label>
           <input
             id="chg-name"
@@ -647,7 +832,15 @@ export function ChangeReportPanel({
         </div>
         <div>
           <label for="chg-email" class={LABEL_CLASS}>
-            {isEn ? 'Email for follow-up (optional)' : 'E-Mail für Rückfragen (optional)'}
+            {pickPublic(
+              {
+                de: 'E-Mail für Rückfragen (optional)',
+                en: 'Email for follow-up (optional)',
+                fr: 'E-mail de suivi (facultatif)',
+                pl: 'E-mail do kontaktu (opcjonalnie)',
+              },
+              pubLocale,
+            )}
           </label>
           <input
             id="chg-email"
@@ -664,9 +857,15 @@ export function ChangeReportPanel({
           data-change-diff-count={diffPreview.length}
           class="px-3 py-2 rounded-xl text-xs bg-emerald-500/10 border border-emerald-400/35 text-emerald-900 dark:text-emerald-200"
         >
-          {isEn
-            ? `${diffPreview.length} changed field${diffPreview.length === 1 ? '' : 's'} detected: ${diffPreview.map((d) => labelFor(d.field)).join(', ')}`
-            : `${diffPreview.length} geänderte${diffPreview.length === 1 ? 's Feld' : ' Felder'} erkannt: ${diffPreview.map((d) => labelFor(d.field)).join(', ')}`}
+          {pickPublic(
+            {
+              de: `${diffPreview.length} geänderte${diffPreview.length === 1 ? 's Feld' : ' Felder'} erkannt: ${diffPreview.map((d) => labelFor(d.field)).join(', ')}`,
+              en: `${diffPreview.length} changed field${diffPreview.length === 1 ? '' : 's'} detected: ${diffPreview.map((d) => labelFor(d.field)).join(', ')}`,
+              fr: `${diffPreview.length} champ${diffPreview.length === 1 ? '' : 's'} modifié${diffPreview.length === 1 ? '' : 's'} détecté${diffPreview.length === 1 ? '' : 's'} : ${diffPreview.map((d) => labelFor(d.field)).join(', ')}`,
+              pl: `Wykryto zmienione pola (${diffPreview.length}): ${diffPreview.map((d) => labelFor(d.field)).join(', ')}`,
+            },
+            pubLocale,
+          )}
         </div>
       )}
 
@@ -683,12 +882,19 @@ export function ChangeReportPanel({
           class="px-4 py-2 rounded-xl text-xs font-extrabold bg-wcsPink-600 hover:bg-wcsPink-700 text-white transition-colors disabled:opacity-50 cursor-pointer"
         >
           {submitting
-            ? isEn
-              ? 'Sending…'
-              : 'Wird gesendet…'
-            : isEn
-              ? 'Send change report'
-              : 'Änderung absenden'}
+            ? pickPublic(
+                { de: 'Wird gesendet…', en: 'Sending…', fr: 'Envoi…', pl: 'Wysyłanie…' },
+                pubLocale,
+              )
+            : pickPublic(
+                {
+                  de: 'Änderung absenden',
+                  en: 'Send change report',
+                  fr: 'Envoyer la modification',
+                  pl: 'Wyślij zmianę',
+                },
+                pubLocale,
+              )}
         </button>
       </div>
     </form>

@@ -7,7 +7,7 @@ import {
   type EditQuickAction,
   type EditableEventSnapshot,
 } from '../lib/editTokens.ts';
-import type { Locale } from '../lib/i18n';
+import { getCurrentPublicLocale, pickPublic, type Locale } from '../lib/i18n';
 import { localizeError } from '../lib/publicErrors.ts';
 import { HeroRequestCard, type HeroUiStatus } from './HeroRequestCard.tsx';
 
@@ -38,7 +38,7 @@ interface EditEventPanelProps {
 }
 
 export function EditEventPanel({ token, locale, initialAction = 'none' }: EditEventPanelProps) {
-  const isEn = locale === 'en';
+  const pubLocale = getCurrentPublicLocale() === 'de' ? locale : getCurrentPublicLocale();
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [original, setOriginal] = useState<EditableEventSnapshot | null>(null);
@@ -86,9 +86,15 @@ export function EditEventPanel({ token, locale, initialAction = 'none' }: EditEv
         if (!res.ok || !data.ok || !data.event) {
           throw new Error(
             (data.error ? localizeError(data.error, locale) : '') ||
-              (isEn
-                ? 'This edit link is invalid or has expired.'
-                : 'Dieser Bearbeitungs-Link ist ungültig oder abgelaufen.'),
+              pickPublic(
+                {
+                  de: 'Dieser Bearbeitungs-Link ist ungültig oder abgelaufen.',
+                  en: 'This edit link is invalid or has expired.',
+                  fr: 'Ce lien de modification est invalide ou expiré.',
+                  pl: 'Ten link do edycji jest nieprawidłowy lub wygasł.',
+                },
+                pubLocale,
+              ),
           );
         }
         if (!cancelled) {
@@ -123,9 +129,15 @@ export function EditEventPanel({ token, locale, initialAction = 'none' }: EditEv
           setLoadError(
             err instanceof Error
               ? err.message
-              : isEn
-                ? 'Could not load event data.'
-                : 'Veranstaltungsdaten konnten nicht geladen werden.',
+              : pickPublic(
+                  {
+                    de: 'Veranstaltungsdaten konnten nicht geladen werden.',
+                    en: 'Could not load event data.',
+                    fr: 'Impossible de charger les données de l’événement.',
+                    pl: 'Nie udało się wczytać danych wydarzenia.',
+                  },
+                  pubLocale,
+                ),
           );
         }
       })
@@ -136,7 +148,7 @@ export function EditEventPanel({ token, locale, initialAction = 'none' }: EditEv
     return () => {
       cancelled = true;
     };
-  }, [token, isEn, reloadKey]);
+  }, [token, pubLocale, reloadKey]);
 
   const applyQuickAction = (action: EditQuickAction) => {
     setSubmitError('');
@@ -172,9 +184,15 @@ export function EditEventPanel({ token, locale, initialAction = 'none' }: EditEv
 
     if (diff.length === 0 && quickAction === 'none' && !editorNote.trim()) {
       setSubmitError(
-        isEn
-          ? 'Please make at least one change or add a short note.'
-          : 'Bitte ändere mindestens ein Feld oder ergänze eine kurze Notiz.',
+        pickPublic(
+          {
+            de: 'Bitte ändere mindestens ein Feld oder ergänze eine kurze Notiz.',
+            en: 'Please make at least one change or add a short note.',
+            fr: 'Veuillez modifier au moins un champ ou ajouter une courte note.',
+            pl: 'Wprowadź co najmniej jedną zmianę lub dodaj krótką notatkę.',
+          },
+          pubLocale,
+        ),
       );
       return;
     }
@@ -205,7 +223,15 @@ export function EditEventPanel({ token, locale, initialAction = 'none' }: EditEv
       if (!res.ok || !data.ok) {
         throw new Error(
           (data.error ? localizeError(data.error, locale) : '') ||
-            (isEn ? 'Could not submit changes.' : 'Änderungen konnten nicht gesendet werden.'),
+            pickPublic(
+              {
+                de: 'Änderungen konnten nicht gesendet werden.',
+                en: 'Could not submit changes.',
+                fr: 'Impossible d’envoyer les modifications.',
+                pl: 'Nie udało się wysłać zmian.',
+              },
+              pubLocale,
+            ),
         );
       }
       setResult(data);
@@ -214,9 +240,15 @@ export function EditEventPanel({ token, locale, initialAction = 'none' }: EditEv
       setSubmitError(
         err instanceof Error
           ? err.message
-          : isEn
-            ? 'Network error while saving.'
-            : 'Netzwerkfehler beim Senden der Änderung.',
+          : pickPublic(
+              {
+                de: 'Netzwerkfehler beim Senden der Änderung.',
+                en: 'Network error while saving.',
+                fr: 'Erreur réseau lors de l’enregistrement.',
+                pl: 'Błąd sieci podczas zapisywania zmian.',
+              },
+              pubLocale,
+            ),
       );
     } finally {
       setSubmitting(false);
@@ -226,7 +258,15 @@ export function EditEventPanel({ token, locale, initialAction = 'none' }: EditEv
   if (loading) {
     return (
       <div class="rounded-2xl border border-wcsNavy-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 text-center text-sm text-wcsNavy-600 dark:text-slate-400">
-        {isEn ? 'Loading event data…' : 'Lade Veranstaltungsdaten…'}
+        {pickPublic(
+          {
+            de: 'Lade Veranstaltungsdaten…',
+            en: 'Loading event data…',
+            fr: 'Chargement des données de l’événement…',
+            pl: 'Wczytywanie danych wydarzenia…',
+          },
+          pubLocale,
+        )}
       </div>
     );
   }
@@ -235,13 +275,27 @@ export function EditEventPanel({ token, locale, initialAction = 'none' }: EditEv
     return (
       <div class="rounded-2xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/70 dark:bg-rose-950/30 p-6 space-y-3">
         <h2 class="text-base font-bold text-rose-900 dark:text-rose-200">
-          {isEn ? 'Edit link not available' : 'Bearbeitungs-Link nicht verfügbar'}
+          {pickPublic(
+            {
+              de: 'Bearbeitungs-Link nicht verfügbar',
+              en: 'Edit link not available',
+              fr: 'Lien de modification indisponible',
+              pl: 'Link do edycji niedostępny',
+            },
+            pubLocale,
+          )}
         </h2>
         <p class="text-sm text-rose-800 dark:text-rose-300">{loadError}</p>
         <p class="text-xs text-rose-700/80 dark:text-rose-300/80">
-          {isEn
-            ? 'If your event link expired or was rotated, just reply to our confirmation email and we will send a new one.'
-            : 'Falls der Link abgelaufen oder neu erzeugt wurde, antworte einfach kurz auf unsere Bestätigungsmail.'}
+          {pickPublic(
+            {
+              de: 'Falls der Link abgelaufen oder neu erzeugt wurde, antworte einfach kurz auf unsere Bestätigungsmail.',
+              en: 'If your event link expired or was rotated, just reply to our confirmation email and we will send a new one.',
+              fr: 'Si votre lien a expiré ou a été renouvelé, répondez simplement à notre e-mail de confirmation pour en recevoir un nouveau.',
+              pl: 'Jeśli link wygasł lub został odnowiony, po prostu odpowiedz na nasz e-mail z potwierdzeniem, a wyślemy nowy.',
+            },
+            pubLocale,
+          )}
         </p>
       </div>
     );
@@ -250,48 +304,87 @@ export function EditEventPanel({ token, locale, initialAction = 'none' }: EditEv
   if (submitted) {
     const appliedNow = Boolean(result?.appliedNow);
     const hasReview = Boolean(result && (result.reviewFields.length > 0 || result.reviewArchive));
+    const liveCount = result?.liveFields.length || 0;
     return (
       <div class="rounded-2xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/80 dark:bg-emerald-950/30 p-6 sm:p-8 space-y-3">
         <div class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
           {appliedNow
-            ? isEn
-              ? 'Live now'
-              : 'Sofort live'
-            : isEn
-              ? 'Change submitted'
-              : 'Änderung eingegangen'}
+            ? pickPublic(
+                { de: 'Sofort live', en: 'Live now', fr: 'En ligne maintenant', pl: 'Już online' },
+                pubLocale,
+              )
+            : pickPublic(
+                { de: 'Änderung eingegangen', en: 'Change submitted', fr: 'Modification envoyée', pl: 'Zmiana wysłana' },
+                pubLocale,
+              )}
         </div>
         <h2 class="text-xl font-extrabold text-wcsNavy-900 dark:text-white">
           {appliedNow
-            ? isEn
-              ? 'Thanks! Your update is already live.'
-              : 'Danke! Deine Änderung ist bereits live.'
-            : isEn
-              ? 'Thanks! We will review your update shortly.'
-              : 'Danke! Wir prüfen deine Änderung zeitnah.'}
+            ? pickPublic(
+                {
+                  de: 'Danke! Deine Änderung ist bereits live.',
+                  en: 'Thanks! Your update is already live.',
+                  fr: 'Merci ! Votre mise à jour est déjà en ligne.',
+                  pl: 'Dziękujemy! Twoja zmiana jest już online.',
+                },
+                pubLocale,
+              )
+            : pickPublic(
+                {
+                  de: 'Danke! Wir prüfen deine Änderung zeitnah.',
+                  en: 'Thanks! We will review your update shortly.',
+                  fr: 'Merci ! Nous examinerons votre mise à jour rapidement.',
+                  pl: 'Dziękujemy! Wkrótce sprawdzimy Twoją zmianę.',
+                },
+                pubLocale,
+              )}
         </h2>
         <p class="text-sm text-wcsNavy-700 dark:text-slate-300">
           {quickAction !== 'none' ? `${QUICK_ACTION_LABELS[quickAction]} · ` : ''}
           {appliedNow
-            ? isEn
-              ? `${result?.liveFields.length || 0} field(s) updated${result?.archivedNow ? ' and the event was removed' : ''}. The event page refreshes within a few minutes.`
-              : `${result?.liveFields.length || 0} Feld(er) aktualisiert${result?.archivedNow ? ', Event entfernt' : ''}. Die Event-Seite aktualisiert sich in wenigen Minuten.`
-            : isEn
-              ? `${diff.length} field(s) changed. As soon as approved, the event page updates automatically.`
-              : `${diff.length} Feld(er) geändert. Sobald wir die Änderung freigeben, wird die Event-Seite automatisch aktualisiert.`}
+            ? pickPublic(
+                {
+                  de: `${liveCount} Feld(er) aktualisiert${result?.archivedNow ? ', Event entfernt' : ''}. Die Event-Seite aktualisiert sich in wenigen Minuten.`,
+                  en: `${liveCount} field(s) updated${result?.archivedNow ? ' and the event was removed' : ''}. The event page refreshes within a few minutes.`,
+                  fr: `${liveCount} champ(s) mis à jour${result?.archivedNow ? ' et événement retiré' : ''}. La page se mettra à jour dans quelques minutes.`,
+                  pl: `Zaktualizowano pola: ${liveCount}${result?.archivedNow ? ' (wydarzenie zostało usunięte)' : ''}. Strona wydarzenia odświeży się w ciągu kilku minut.`,
+                },
+                pubLocale,
+              )
+            : pickPublic(
+                {
+                  de: `${diff.length} Feld(er) geändert. Sobald wir die Änderung freigeben, wird die Event-Seite automatisch aktualisiert.`,
+                  en: `${diff.length} field(s) changed. As soon as approved, the event page updates automatically.`,
+                  fr: `${diff.length} champ(s) modifié(s). Dès validation, la page de l’événement sera mise à jour automatiquement.`,
+                  pl: `Zmieniono pola: ${diff.length}. Po zatwierdzeniu strona wydarzenia zaktualizuje się automatycznie.`,
+                },
+                pubLocale,
+              )}
         </p>
         {result?.cancellationPending && (
           <p class="text-xs text-amber-800 dark:text-amber-200">
-            {isEn
-              ? 'The cancellation is shown immediately as "under review" and will be confirmed shortly.'
-              : 'Die Absage wird sofort als „Abgesagt – wird geprüft“ angezeigt und zeitnah von uns bestätigt.'}
+            {pickPublic(
+              {
+                de: 'Die Absage wird sofort als „Abgesagt – wird geprüft“ angezeigt und zeitnah von uns bestätigt.',
+                en: 'The cancellation is shown immediately as "under review" and will be confirmed shortly.',
+                fr: 'L’annulation est immédiatement affichée comme « en cours de vérification » et sera confirmée rapidement.',
+                pl: 'Odwołanie jest od razu widoczne jako „w trakcie weryfikacji” i wkrótce zostanie potwierdzone.',
+              },
+              pubLocale,
+            )}
           </p>
         )}
         {appliedNow && hasReview && (
           <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
-            {isEn
-              ? 'Links, title, category and organizer changes are reviewed before they go live.'
-              : 'Links, Titel, Kategorie und Veranstalter-Änderungen werden vor der Veröffentlichung kurz geprüft.'}
+            {pickPublic(
+              {
+                de: 'Links, Titel, Kategorie und Veranstalter-Änderungen werden vor der Veröffentlichung kurz geprüft.',
+                en: 'Links, title, category and organizer changes are reviewed before they go live.',
+                fr: 'Les modifications de liens, titre, catégorie et organisateur sont vérifiées avant publication.',
+                pl: 'Zmiany linków, tytułu, kategorii i organizatora są sprawdzane przed publikacją.',
+              },
+              pubLocale,
+            )}
           </p>
         )}
         <div class="pt-2">
@@ -306,7 +399,15 @@ export function EditEventPanel({ token, locale, initialAction = 'none' }: EditEv
             }}
             class="inline-flex items-center rounded-xl border border-wcsNavy-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2 text-sm font-semibold text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-400 transition-colors"
           >
-            {isEn ? 'Edit again' : 'Weitere Änderung einreichen'}
+            {pickPublic(
+              {
+                de: 'Weitere Änderung einreichen',
+                en: 'Edit again',
+                fr: 'Soumettre une autre modification',
+                pl: 'Wyślij kolejną zmianę',
+              },
+              pubLocale,
+            )}
           </button>
         </div>
       </div>
@@ -320,27 +421,42 @@ export function EditEventPanel({ token, locale, initialAction = 'none' }: EditEv
   const quickButtons: Array<{ id: EditQuickAction; label: string; activeCls: string }> = [
     {
       id: 'sold_out',
-      label: isEn ? 'Sold out' : 'Ausverkauft',
+      label: pickPublic(
+        { de: 'Ausverkauft', en: 'Sold out', fr: 'Complet', pl: 'Wyprzedane' },
+        pubLocale,
+      ),
       activeCls: 'border-amber-500 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200',
     },
     {
       id: 'waitlist',
-      label: isEn ? 'Waitlist' : 'Warteliste',
+      label: pickPublic(
+        { de: 'Warteliste', en: 'Waitlist', fr: 'Liste d’attente', pl: 'Lista rezerwowa' },
+        pubLocale,
+      ),
       activeCls: 'border-amber-500 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200',
     },
     {
       id: 'cancelled',
-      label: isEn ? 'Event cancelled' : 'Event abgesagt',
+      label: pickPublic(
+        { de: 'Event abgesagt', en: 'Event cancelled', fr: 'Événement annulé', pl: 'Wydarzenie odwołane' },
+        pubLocale,
+      ),
       activeCls: 'border-rose-500 bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200',
     },
     {
       id: 'postponed',
-      label: isEn ? 'Move date' : 'Termin verschieben',
+      label: pickPublic(
+        { de: 'Termin verschieben', en: 'Move date', fr: 'Déplacer la date', pl: 'Przenieś termin' },
+        pubLocale,
+      ),
       activeCls: 'border-sky-500 bg-sky-50 dark:bg-sky-950/40 text-sky-800 dark:text-sky-200',
     },
     {
       id: 'delete_request',
-      label: isEn ? 'Request removal' : 'Entfernen beantragen',
+      label: pickPublic(
+        { de: 'Entfernen beantragen', en: 'Request removal', fr: 'Demander la suppression', pl: 'Poproś o usunięcie' },
+        pubLocale,
+      ),
       activeCls: 'border-rose-500 bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200',
     },
   ];
@@ -350,22 +466,44 @@ export function EditEventPanel({ token, locale, initialAction = 'none' }: EditEv
       <div class="rounded-2xl border border-wcsNavy-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-4">
         <div class="space-y-1">
           <div class="inline-flex items-center gap-2 rounded-full bg-wcsPink-50 dark:bg-wcsPink-950/40 px-2.5 py-0.5 text-[11px] font-bold text-wcsPink-700 dark:text-wcsPink-300">
-            {isEn ? 'Team edit mode' : 'Bearbeitungs-Modus (ohne Account)'}
+            {pickPublic(
+              {
+                de: 'Bearbeitungs-Modus (ohne Account)',
+                en: 'Team edit mode',
+                fr: 'Mode édition équipe (sans compte)',
+                pl: 'Tryb edycji zespołu (bez konta)',
+              },
+              pubLocale,
+            )}
           </div>
           <h2 class="font-display text-xl font-extrabold text-wcsNavy-900 dark:text-white">
             {original.titel}
           </h2>
           <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
-            {isEn
-              ? 'Tip: Share this link with your organizing team so everyone can keep the event up to date. Ticket status and time changes go live immediately; links, title and category are reviewed first.'
-              : 'Tipp: Du kannst diesen Link einfach im Orga-Team teilen und ablegen, damit ihr das Event gemeinsam aktuell halten könnt. Ticket-Status und Uhrzeit gehen sofort live; Links, Titel und Kategorie werden vorab kurz geprüft.'}
-            {expiresAt ? ` (${isEn ? 'Valid until' : 'Gültig bis'} ${expiresAt.slice(0, 10)})` : ''}
+            {pickPublic(
+              {
+                de: 'Tipp: Du kannst diesen Link einfach im Orga-Team teilen und ablegen, damit ihr das Event gemeinsam aktuell halten könnt. Ticket-Status und Uhrzeit gehen sofort live; Links, Titel und Kategorie werden vorab kurz geprüft.',
+                en: 'Tip: Share this link with your organizing team so everyone can keep the event up to date. Ticket status and time changes go live immediately; links, title and category are reviewed first.',
+                fr: 'Astuce : partagez ce lien avec votre équipe pour garder l’événement à jour ensemble. Le statut des billets et l’horaire sont mis à jour immédiatement ; les liens, le titre et la catégorie sont vérifiés au préalable.',
+                pl: 'Wskazówka: udostępnij ten link zespołowi organizacyjnemu, aby wspólnie aktualizować wydarzenie. Status biletów i godzina zmieniają się od razu; linki, tytuł i kategoria są wcześniej sprawdzane.',
+              },
+              pubLocale,
+            )}
+            {expiresAt
+              ? ` (${pickPublic(
+                  { de: 'Gültig bis', en: 'Valid until', fr: 'Valable jusqu’au', pl: 'Ważny do' },
+                  pubLocale,
+                )} ${expiresAt.slice(0, 10)})`
+              : ''}
           </p>
         </div>
 
         <div class="space-y-2">
           <div class="text-xs font-bold uppercase tracking-wider text-wcsNavy-500 dark:text-slate-400">
-            {isEn ? 'Quick actions' : 'Quick Actions'}
+            {pickPublic(
+              { de: 'Quick Actions', en: 'Quick actions', fr: 'Actions rapides', pl: 'Szybkie akcje' },
+              pubLocale,
+            )}
           </div>
           <div class="flex flex-wrap gap-2">
             {quickButtons.map((btn) => {
@@ -388,9 +526,15 @@ export function EditEventPanel({ token, locale, initialAction = 'none' }: EditEv
           </div>
           {quickAction === 'delete_request' && (
             <p class="text-xs text-rose-700 dark:text-rose-300">
-              {isEn
-                ? 'This sends a removal request for review. The event will be archived rather than blindly deleted.'
-                : 'Sendet einen Antrag zum Archivieren/Entfernen an die Redaktion – kein sofortiges blindes Löschen.'}
+              {pickPublic(
+                {
+                  de: 'Sendet einen Antrag zum Archivieren/Entfernen an die Redaktion – kein sofortiges blindes Löschen.',
+                  en: 'This sends a removal request for review. The event will be archived rather than blindly deleted.',
+                  fr: 'Envoie une demande d’archivage/suppression à l’équipe éditoriale — pas de suppression immédiate à l’aveugle.',
+                  pl: 'Wysyła prośbę o archiwizację/usunięcie do redakcji — wydarzenie nie zostanie usunięte od razu w ciemno.',
+                },
+                pubLocale,
+              )}
             </p>
           )}
         </div>
@@ -493,7 +637,15 @@ export function EditEventPanel({ token, locale, initialAction = 'none' }: EditEv
             <label class={labelCls}>{EDITABLE_FIELD_LABELS.ticket_status}</label>
             <input
               type="text"
-              placeholder={isEn ? 'e.g. Early Bird, Waitlist, Sold out' : 'z. B. Early Bird, Warteliste, Ausverkauft'}
+              placeholder={pickPublic(
+                {
+                  de: 'z. B. Early Bird, Warteliste, Ausverkauft',
+                  en: 'e.g. Early Bird, Waitlist, Sold out',
+                  fr: 'ex. Early Bird, Liste d’attente, Complet',
+                  pl: 'np. Early Bird, Lista rezerwowa, Wyprzedane',
+                },
+                pubLocale,
+              )}
               value={form.ticket_status}
               onInput={(e) => updateField('ticket_status', (e.target as HTMLInputElement).value)}
               class={inputCls}
@@ -554,11 +706,27 @@ export function EditEventPanel({ token, locale, initialAction = 'none' }: EditEv
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class={labelCls}>
-              {isEn ? 'Who is submitting this update? (optional)' : 'Wer reicht die Änderung ein? (optional)'}
+              {pickPublic(
+                {
+                  de: 'Wer reicht die Änderung ein? (optional)',
+                  en: 'Who is submitting this update? (optional)',
+                  fr: 'Qui soumet cette mise à jour ? (facultatif)',
+                  pl: 'Kto zgłasza zmianę? (opcjonalnie)',
+                },
+                pubLocale,
+              )}
             </label>
             <input
               type="text"
-              placeholder={isEn ? 'e.g. Sarah (orga team)' : 'z. B. Lisa (Orga-Team)'}
+              placeholder={pickPublic(
+                {
+                  de: 'z. B. Lisa (Orga-Team)',
+                  en: 'e.g. Sarah (orga team)',
+                  fr: 'ex. Claire (équipe orga)',
+                  pl: 'np. Anna (zespół organizacyjny)',
+                },
+                pubLocale,
+              )}
               value={editorName}
               onInput={(e) => setEditorName((e.target as HTMLInputElement).value)}
               class={inputCls}
@@ -566,11 +734,27 @@ export function EditEventPanel({ token, locale, initialAction = 'none' }: EditEv
           </div>
           <div>
             <label class={labelCls}>
-              {isEn ? 'Short note for the team (optional)' : 'Kurze Notiz zur Änderung (optional)'}
+              {pickPublic(
+                {
+                  de: 'Kurze Notiz zur Änderung (optional)',
+                  en: 'Short note for the team (optional)',
+                  fr: 'Courte note pour l’équipe (facultatif)',
+                  pl: 'Krótka notatka dla zespołu (opcjonalnie)',
+                },
+                pubLocale,
+              )}
             </label>
             <input
               type="text"
-              placeholder={isEn ? 'e.g. Moved start time to 8pm' : 'z. B. Startzeit auf 20 Uhr geändert'}
+              placeholder={pickPublic(
+                {
+                  de: 'z. B. Startzeit auf 20 Uhr geändert',
+                  en: 'e.g. Moved start time to 8pm',
+                  fr: 'ex. Horaire déplacé à 20 h',
+                  pl: 'np. Przesunięto start na 20:00',
+                },
+                pubLocale,
+              )}
               value={editorNote}
               onInput={(e) => setEditorNote((e.target as HTMLInputElement).value)}
               class={inputCls}
@@ -581,7 +765,15 @@ export function EditEventPanel({ token, locale, initialAction = 'none' }: EditEv
         {diff.length > 0 && (
           <div class="rounded-xl bg-wcsNavy-50 dark:bg-slate-800/60 p-3 text-xs space-y-1">
             <div class="font-bold text-wcsNavy-700 dark:text-slate-200">
-              {isEn ? `Changed fields (${diff.length})` : `Geänderte Felder (${diff.length})`}
+              {pickPublic(
+                {
+                  de: `Geänderte Felder (${diff.length})`,
+                  en: `Changed fields (${diff.length})`,
+                  fr: `Champs modifiés (${diff.length})`,
+                  pl: `Zmienione pola (${diff.length})`,
+                },
+                pubLocale,
+              )}
             </div>
             {diff.map((d) => (
               <div key={d.field} class="text-wcsNavy-600 dark:text-slate-300">
@@ -599,17 +791,35 @@ export function EditEventPanel({ token, locale, initialAction = 'none' }: EditEv
 
         <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
           <span class="text-xs text-wcsNavy-500 dark:text-slate-400">
-            {isEn
-              ? isHero
-                ? 'Community Hero: your changes go live immediately (suspicious links are checked first).'
-                : trusted
-                  ? 'Trusted sender: most changes go live immediately; links, title and category are reviewed.'
-                  : 'Ticket status and time go live immediately; other changes are reviewed first.'
-              : isHero
-                ? 'Community Hero: Deine Änderungen gehen sofort live (verdächtige Links werden vorab geprüft).'
-                : trusted
-                  ? 'Vertrauenswürdig: Die meisten Änderungen gehen sofort live; Links, Titel und Kategorie werden kurz geprüft.'
-                  : 'Ticket-Status und Uhrzeit gehen sofort live; andere Änderungen werden vorab kurz geprüft.'}
+            {isHero
+              ? pickPublic(
+                  {
+                    de: 'Community Hero: Deine Änderungen gehen sofort live (verdächtige Links werden vorab geprüft).',
+                    en: 'Community Hero: your changes go live immediately (suspicious links are checked first).',
+                    fr: 'Community Hero : vos modifications sont publiées immédiatement (les liens suspects sont vérifiés d’abord).',
+                    pl: 'Community Hero: Twoje zmiany pojawiają się od razu online (podejrzane linki są wcześniej sprawdzane).',
+                  },
+                  pubLocale,
+                )
+              : trusted
+                ? pickPublic(
+                    {
+                      de: 'Vertrauenswürdig: Die meisten Änderungen gehen sofort live; Links, Titel und Kategorie werden kurz geprüft.',
+                      en: 'Trusted sender: most changes go live immediately; links, title and category are reviewed.',
+                      fr: 'Expéditeur de confiance : la plupart des modifications sont publiées immédiatement ; liens, titre et catégorie sont vérifiés.',
+                      pl: 'Zaufany nadawca: większość zmian pojawia się od razu; linki, tytuł i kategoria są sprawdzane.',
+                    },
+                    pubLocale,
+                  )
+                : pickPublic(
+                    {
+                      de: 'Ticket-Status und Uhrzeit gehen sofort live; andere Änderungen werden vorab kurz geprüft.',
+                      en: 'Ticket status and time go live immediately; other changes are reviewed first.',
+                      fr: 'Le statut des billets et l’horaire sont mis à jour immédiatement ; les autres changements sont vérifiés.',
+                      pl: 'Status biletów i godzina zmieniają się od razu; pozostałe zmiany są sprawdzane.',
+                    },
+                    pubLocale,
+                  )}
           </span>
           <button
             type="submit"
@@ -617,12 +827,19 @@ export function EditEventPanel({ token, locale, initialAction = 'none' }: EditEv
             class="inline-flex items-center justify-center rounded-xl bg-wcsPink-500 hover:bg-wcsPink-600 disabled:opacity-60 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors"
           >
             {submitting
-              ? isEn
-                ? 'Sending…'
-                : 'Wird gesendet…'
-              : isEn
-                ? 'Submit update for review'
-                : 'Änderung zur Prüfung senden'}
+              ? pickPublic(
+                  { de: 'Wird gesendet…', en: 'Sending…', fr: 'Envoi…', pl: 'Wysyłanie…' },
+                  pubLocale,
+                )
+              : pickPublic(
+                  {
+                    de: 'Änderung zur Prüfung senden',
+                    en: 'Submit update for review',
+                    fr: 'Envoyer la modification pour validation',
+                    pl: 'Wyślij zmianę do sprawdzenia',
+                  },
+                  pubLocale,
+                )}
           </button>
         </div>
       </div>

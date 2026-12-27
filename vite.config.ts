@@ -1675,6 +1675,47 @@ function generateEventDetailPages(): Plugin {
                     const localFile = path.join(outDir, extraLoc, 'events', slug, 'index.html');
                     return fs.existsSync(localFile) ? `href="/${extraLoc}/events/${slug}/"` : full;
                   });
+                  // Localize pre-hydration <h1> (keep brand tagline "You are West Coast Swing" on about)
+                  const localizedH1Map: Record<'fr' | 'pl', Record<string, string>> = {
+                    fr: {
+                      home: 'Sugar Push – Calendrier West Coast Swing international',
+                      planer: 'Planificateur West Coast Swing',
+                      events: 'Événements et soirées West Coast Swing en Europe & au-delà',
+                      kalender: 'Calendrier mensuel West Coast Swing',
+                      karte: 'Carte des événements West Coast Swing',
+                      wsdc: 'Festivals WSDC West Coast Swing – Europe & monde',
+                      worldMap: 'Carte mondiale West Coast Swing',
+                      pros: 'Pros & Professeurs West Coast Swing',
+                      bpm: 'Compteur BPM West Coast Swing',
+                      about: 'You are West Coast Swing',
+                      forOrganizers: 'Pour les organisateurs – Intégrer le tableau liste d’attente & billets',
+                    },
+                    pl: {
+                      home: 'Sugar Push – Międzynarodowy kalendarz West Coast Swing',
+                      planer: 'Planer West Coast Swing',
+                      events: 'Wydarzenia i sociale West Coast Swing w Europie i na świecie',
+                      kalender: 'Kalendarz miesięczny West Coast Swing',
+                      karte: 'Mapa wydarzeń West Coast Swing',
+                      wsdc: 'Festiwale WSDC West Coast Swing – Europa i świat',
+                      worldMap: 'Mapa świata West Coast Swing',
+                      pros: 'Pro i instruktorzy West Coast Swing',
+                      bpm: 'Licznik BPM West Coast Swing',
+                      about: 'You are West Coast Swing',
+                      forOrganizers: 'Dla organizatorów – Osadź tablicę list oczekujących i biletów',
+                    },
+                  };
+                  const localH1 = localizedH1Map[extraLoc][routeKey];
+                  if (localH1) {
+                    bodyPart = bodyPart.replace(
+                      /(<h1\b[^>]*>)([\s\S]*?)(<\/h1>)/i,
+                      `$1${escapeAttr(localH1)}$3`,
+                    );
+                    // Also localize the first plain fallback paragraph immediately following </h1>
+                    bodyPart = bodyPart.replace(
+                      /(<\/h1>\s*<p\b[^>]*>)([^<]*)(<\/p>)/i,
+                      `$1${escapeAttr(meta.description)}$3`,
+                    );
+                  }
                   html = headPart + bodyPart;
                 }
               } else {

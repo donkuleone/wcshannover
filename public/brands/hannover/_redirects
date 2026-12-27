@@ -1,3 +1,17 @@
 # Internal stats moved into the Cloudflare Access protected Admin dashboard
 /stats /admin/?tab=stats 301
 /stats/ /admin/?tab=stats 301
+
+# Stufe 0 (27.12.2026): Non-DACH local socials with >=1 GSC impression redirect to sugarpush.dance
+/en/events/2026-12-22-ams2dance-wcs-open-practice-dienstag-amsterdam-1lcezk/ https://sugarpush.dance/events/2026-12-22-ams2dance-wcs-open-practice-dienstag-amsterdam-1lcezk/ 301
+/events/2026-12-27-chill-swing-buli-ferivel-budapest-1r44fy/ https://sugarpush.dance/events/2026-12-27-chill-swing-buli-ferivel-budapest-1r44fy/ 301
+/events/2027-01-03-pratique-social-west-coast-swing-salle-le-rio-liege-5tul4c/ https://sugarpush.dance/events/2027-01-03-pratique-social-west-coast-swing-salle-le-rio-liege-5tul4c/ 301
+/en/events/2026-12-27-ams2dance-christmas-new-year-social-amsterdam-xbjoy9/ https://sugarpush.dance/events/2026-12-27-ams2dance-christmas-new-year-social-amsterdam-xbjoy9/ 301
+/en/events/laufend-ivra-west-coast-swing-socialdans-goeteborg-fqir7/ https://sugarpush.dance/events/laufend-ivra-west-coast-swing-socialdans-goeteborg-fqir7/ 301
+/en/events/2026-12-31-west-coast-swingin-uudenvuodenbileet-helsinki-149w4v/ https://sugarpush.dance/events/2026-12-31-west-coast-swingin-uudenvuodenbileet-helsinki-149w4v/ 301
+/events/2027-05-28-swingting-holborn-wcs-party-london-1g6osv/ https://sugarpush.dance/events/2027-05-28-swingting-holborn-wcs-party-london-1g6osv/ 301
+/events/2026-12-30-eloszilveszteri-tancos-hajos-buli-wcs-floor-budapest-13u0aw/ https://sugarpush.dance/events/2026-12-30-eloszilveszteri-tancos-hajos-buli-wcs-floor-budapest-13u0aw/ 301
+/events/2026-12-31-silwestr-2026-silvestrovska-wcs-tancirna-brno-knn4ei/ https://sugarpush.dance/events/2026-12-31-silwestr-2026-silvestrovska-wcs-tancirna-brno-knn4ei/ 301
+/events/laufend-praktis-sobotni-wcs-skalski-dance-school-krakow-1uuag7/ https://sugarpush.dance/events/laufend-praktis-sobotni-wcs-skalski-dance-school-krakow-1uuag7/ 301
+/en/events/2027-01-15-avec-social-fridays-wcs-room-helsinki-1h1yyb/ https://sugarpush.dance/events/2027-01-15-avec-social-fridays-wcs-room-helsinki-1h1yyb/ 301
+/events/2027-01-17-sunday-west-coast-social-barcelona-1wkkba/ https://sugarpush.dance/events/2027-01-17-sunday-west-coast-social-barcelona-1wkkba/ 301

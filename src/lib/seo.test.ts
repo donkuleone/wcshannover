@@ -10,12 +10,15 @@ import {
   buildWsdcTimelineJsonLd,
   getBerlinOffsetForDate,
   getEventDetailPath,
+  getEventGeneratedLocales,
   hasEventDetailPage,
   isDatedRegionalEvent,
   isIndexableEventPage,
   isIndexableRegionalEvent,
+  isNonDachLocalSocial,
   parseOfferFromPrice,
 } from './seo.ts';
+import { HANNOVER_BRAND_CONFIG } from '../brands/hannover/config.ts';
 import { SUGARPUSH_BRAND_CONFIG } from '../brands/sugarpush/config.ts';
 import type { WcsEvent } from './types.ts';
 
@@ -96,6 +99,66 @@ describe('seo helpers (Paket 2 + WSDC Option 2)', () => {
     expect(isIndexableEventPage(wsdcDe)).toBe(true);
     expect(isIndexableEventPage(wsdcCh)).toBe(true);
     expect(isIndexableEventPage(wsdcUk)).toBe(false);
+  });
+
+  it('excludes non-DACH local socials from hannover and emits EN-only on sugarpush (Stufe 0)', () => {
+    const frSocial = makeEvent({
+      id: 'fr-soc-1',
+      titel: 'Paris Social Night',
+      region: 'paris',
+      regionLabel: 'Paris (FR)',
+      countryCode: 'FR',
+      distanceKm: 750,
+      wsdc: false,
+      pro: false,
+      kategorie: 'party',
+    });
+    const frPro = makeEvent({
+      id: 'fr-pro-1',
+      titel: 'Lyon Pro Intensive',
+      region: 'lyon',
+      regionLabel: 'Lyon (FR)',
+      countryCode: 'FR',
+      distanceKm: 850,
+      wsdc: false,
+      pro: true,
+      kategorie: 'workshop',
+    });
+    const atSocial = makeEvent({
+      id: 'at-soc-1',
+      titel: 'Wien Social',
+      region: 'wien',
+      regionLabel: 'Wien (AT)',
+      countryCode: 'AT',
+      distanceKm: 650,
+      wsdc: false,
+      pro: false,
+      kategorie: 'party',
+    });
+
+    expect(isNonDachLocalSocial(frSocial)).toBe(true);
+    expect(isNonDachLocalSocial(frPro)).toBe(false);
+    expect(isNonDachLocalSocial(atSocial)).toBe(false);
+
+    // Hannover: ausländisches Social wird weder gebaut noch indexiert
+    expect(getEventGeneratedLocales(frSocial, HANNOVER_BRAND_CONFIG)).toEqual([]);
+    expect(isIndexableEventPage(frSocial, HANNOVER_BRAND_CONFIG)).toBe(false);
+    expect(isIndexableEventPage(frPro, HANNOVER_BRAND_CONFIG)).toBe(true);
+    expect(isIndexableEventPage(atSocial, HANNOVER_BRAND_CONFIG)).toBe(true);
+
+    // Sugar Push: ausländisches Social nur in EN (kein /de/, kein totes hreflang="de")
+    expect(getEventGeneratedLocales(frSocial, SUGARPUSH_BRAND_CONFIG)).toEqual(['en']);
+    expect(getEventGeneratedLocales(frPro, SUGARPUSH_BRAND_CONFIG)).toEqual(['de', 'en']);
+    expect(getEventGeneratedLocales(atSocial, SUGARPUSH_BRAND_CONFIG)).toEqual(['de', 'en']);
+
+    const frSlug = buildEventSlug(frSocial);
+    const spXml = buildSitemapXml([frSocial, frPro], '2026-12-27', SUGARPUSH_BRAND_CONFIG);
+    expect(spXml).toContain(`https://sugarpush.dance/events/${frSlug}/`);
+    expect(spXml).not.toContain(`https://sugarpush.dance/de/events/${frSlug}/`);
+
+    const hanXml = buildSitemapXml([frSocial, frPro], '2026-12-27', HANNOVER_BRAND_CONFIG);
+    expect(hanXml).not.toContain(frSlug);
+    expect(hanXml).toContain(buildEventSlug(frPro));
   });
 
   it('builds deterministic German URL-safe slugs for dated, ongoing courses, and recurring socials', () => {

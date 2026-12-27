@@ -42,6 +42,7 @@ import {
   buildSitemapXml,
   buildWsdcTimelineJsonLd,
   getEventDetailPath,
+  getEventGeneratedLocales,
   hasEventDetailPage,
   isIndexableEventPage,
   type SitemapExtraEntry,
@@ -1104,6 +1105,9 @@ function generateEventDetailPages(): Plugin {
         const baseOrigin = ACTIVE_BRAND.canonicalUrl.replace(/\/$/, '');
 
         for (const ev of detailEvents) {
+          const generatedLocales = getEventGeneratedLocales(ev, ACTIVE_BRAND);
+          if (generatedLocales.length === 0) continue;
+
           const slug = buildEventSlug(ev);
           const deTargetDir = isSugarPush
             ? path.join(outDir, 'de', 'events', slug)
@@ -1137,32 +1141,36 @@ function generateEventDetailPages(): Plugin {
             });
           }
 
-          fs.mkdirSync(deTargetDir, { recursive: true });
-          const html = renderStaticEventDetailHtml(ev, payload.events, {
-            locale: 'de',
-            landingLinks: landingLinksDe,
-            context: deContext,
-            externalAssets: { cssHref, scriptSrc: deScriptSrc },
-          });
-          fs.writeFileSync(path.join(deTargetDir, 'index.html'), html, 'utf8');
-
-          const enRes =
-            enTranslationResults.get(ev.id) ?? applyEventTranslation(ev, enTranslations[ev.id]);
-          const { event: evEn, hasTranslatedDescription } = enRes;
-          if (hasTranslatedDescription) {
-            enTranslatedCount += 1;
-          } else if ((ev.beschreibung || '').trim()) {
-            missingEnEvents.push(`${ev.id} (${ev.titel})`);
+          if (generatedLocales.includes('de')) {
+            fs.mkdirSync(deTargetDir, { recursive: true });
+            const html = renderStaticEventDetailHtml(ev, payload.events, {
+              locale: 'de',
+              landingLinks: landingLinksDe,
+              context: deContext,
+              externalAssets: { cssHref, scriptSrc: deScriptSrc },
+            });
+            fs.writeFileSync(path.join(deTargetDir, 'index.html'), html, 'utf8');
           }
-          fs.mkdirSync(enTargetDir, { recursive: true });
-          const enHtml = renderStaticEventDetailHtml(evEn, eventsEn, {
-            locale: 'en',
-            hasEnTranslation: hasTranslatedDescription,
-            landingLinks: landingLinksEn,
-            context: enContext,
-            externalAssets: { cssHref, scriptSrc: enScriptSrc },
-          });
-          fs.writeFileSync(path.join(enTargetDir, 'index.html'), enHtml, 'utf8');
+
+          if (generatedLocales.includes('en')) {
+            const enRes =
+              enTranslationResults.get(ev.id) ?? applyEventTranslation(ev, enTranslations[ev.id]);
+            const { event: evEn, hasTranslatedDescription } = enRes;
+            if (hasTranslatedDescription) {
+              enTranslatedCount += 1;
+            } else if ((ev.beschreibung || '').trim()) {
+              missingEnEvents.push(`${ev.id} (${ev.titel})`);
+            }
+            fs.mkdirSync(enTargetDir, { recursive: true });
+            const enHtml = renderStaticEventDetailHtml(evEn, eventsEn, {
+              locale: 'en',
+              hasEnTranslation: hasTranslatedDescription,
+              landingLinks: landingLinksEn,
+              context: enContext,
+              externalAssets: { cssHref, scriptSrc: enScriptSrc },
+            });
+            fs.writeFileSync(path.join(enTargetDir, 'index.html'), enHtml, 'utf8');
+          }
 
           if (!ev.wsdc) regionalCount += 1;
           else if (isIndexableEventPage(ev)) wsdcIndexCount += 1;

@@ -43,22 +43,57 @@ export function hasEventDetailPage(ev: Pick<WcsEvent, 'titel'>): boolean {
 }
 
 /**
+ * Prüft, ob ein Event ein lokales Non-WSDC/Non-Pro-Angebot außerhalb des DACH-Raums
+ * (und außerhalb des regionalen Hannover-Radius <= 175 km) ist.
+ */
+export function isNonDachLocalSocial(
+  ev: Pick<WcsEvent, 'wsdc'> &
+    Partial<Pick<WcsEvent, 'pro' | 'countryCode' | 'region' | 'regionLabel' | 'ort' | 'distanceKm'>>,
+): boolean {
+  if (ev.wsdc || ev.pro) return false;
+  if (isRegionalEvent({ wsdc: ev.wsdc, distanceKm: ev.distanceKm ?? null })) return false;
+  const cc = resolveEventCountryCode(ev);
+  return Boolean(cc) && !isDachCountryCode(cc);
+}
+
+/**
+ * Liefert die Sprachversionen, für die eine statische Event-Detailseite auf dem jeweiligen Brand
+ * tatsächlich gebaut wird (Stufe 0 Split-Indexing & „Global × Alle Sprachen, Lokal × 2“):
+ * - hannover: Regionale Events (<= 175 km), DACH-Angebote, WSDC & Pro in DE + EN;
+ *   ausländische Non-WSDC/Non-Pro-Socials werden nicht mehr auf wcs-hannover.de erzeugt.
+ * - sugarpush: Ausländische Non-WSDC/Non-Pro-Socials vorerst nur in EN (ohne überflüssiges /de/);
+ *   alle übrigen Events (DACH, WSDC, Pro, regionale Cross-Domain-Canonicals) in EN + DE.
+ */
+export function getEventGeneratedLocales(
+  ev: Pick<WcsEvent, 'wsdc'> &
+    Partial<Pick<WcsEvent, 'pro' | 'countryCode' | 'region' | 'regionLabel' | 'ort' | 'distanceKm'>>,
+  brand: BrandConfig = ACTIVE_BRAND,
+): Array<'de' | 'en'> {
+  if (isNonDachLocalSocial(ev)) {
+    return brand.id === 'sugarpush' ? ['en'] : [];
+  }
+  return ['de', 'en'];
+}
+
+/**
  * Prüft, ob eine statische Event-Detailseite auf dem jeweiligen Brand in die Sitemap
  * aufgenommen & als self-canonical indexiert wird:
- * - hannover: Alle aktiven regionalen Angebote + WSDC-Festivals im DACH-Raum (DE, AT, CH);
- *   EU-WSDC außerhalb DACH -> noindex, follow (nicht in sitemap.xml).
+ * - hannover: Alle aktiven regionalen Angebote (<= 175 km), DACH-Angebote, Pro-Events &
+ *   WSDC-Festivals im DACH-Raum (DE, AT, CH); ausländische Non-WSDC/Non-Pro-Socials werden
+ *   ausgeschlossen (Split-Indexing -> sugarpush.dance), EU-WSDC außerhalb DACH -> noindex, follow.
  * - sugarpush: Alle überregionalen Angebote (> 175 km), EU-Socials, Pro-Events & alle WSDC-Festivals;
  *   rein regionale Non-WSDC-Events (<= 175 km) verweisen per Cross-Domain-Canonical auf wcs-hannover.de
  *   (index, follow, nicht in sugarpush sitemap.xml).
  */
 export function isIndexableEventPage(
   ev: Pick<WcsEvent, 'wsdc'> &
-    Partial<Pick<WcsEvent, 'countryCode' | 'region' | 'regionLabel' | 'ort' | 'distanceKm'>>,
+    Partial<Pick<WcsEvent, 'pro' | 'countryCode' | 'region' | 'regionLabel' | 'ort' | 'distanceKm'>>,
   brand: BrandConfig = ACTIVE_BRAND,
 ): boolean {
   if (brand.id === 'sugarpush') {
     return !isRegionalEvent({ wsdc: ev.wsdc, distanceKm: ev.distanceKm ?? null });
   }
+  if (isNonDachLocalSocial(ev)) return false;
   if (!ev.wsdc) return true;
   return isDachCountryCode(resolveEventCountryCode(ev));
 }
@@ -702,28 +737,33 @@ export function buildSitemapXml(
   const eventUrls = events
     .filter((ev) => hasEventDetailPage(ev) && isIndexableEventPage(ev, brand))
     .flatMap((ev) => {
+      const generatedLocales = getEventGeneratedLocales(ev, brand);
+      if (generatedLocales.length === 0) return [];
       const slug = buildEventSlug(ev);
       const deHref =
         brand.id === 'sugarpush' ? `${base}/de/events/${slug}/` : `${base}/events/${slug}/`;
       const enHref =
         brand.id === 'sugarpush' ? `${base}/events/${slug}/` : `${base}/en/events/${slug}/`;
+      const hasBoth = generatedLocales.includes('de') && generatedLocales.includes('en');
       const xDefaultHref = brand.id === 'sugarpush' ? enHref : deHref;
-      const alternates = [
-        { hreflang: 'de', href: deHref },
-        { hreflang: 'en', href: enHref },
-        { hreflang: 'x-default', href: xDefaultHref },
-      ];
+      const alternates = hasBoth
+        ? [
+            { hreflang: 'de', href: deHref },
+            { hreflang: 'en', href: enHref },
+            { hreflang: 'x-default', href: xDefaultHref },
+          ]
+        : undefined;
       const changefreq = isDatedEvent(ev) ? 'weekly' : 'monthly';
       const priority = ev.wsdc ? '0.65' : isDatedEvent(ev) ? '0.7' : '0.75';
-      return brand.id === 'sugarpush'
-        ? [
-            { loc: enHref, changefreq, priority, alternates },
-            { loc: deHref, changefreq, priority, alternates },
-          ]
-        : [
-            { loc: deHref, changefreq, priority, alternates },
-            { loc: enHref, changefreq, priority, alternates },
-          ];
+      const ordered = brand.id === 'sugarpush' ? ['en', 'de'] : ['de', 'en'];
+      return ordered
+        .filter((loc): loc is 'de' | 'en' => generatedLocales.includes(loc as 'de' | 'en'))
+        .map((loc) => ({
+          loc: loc === 'en' ? enHref : deHref,
+          changefreq,
+          priority,
+          alternates,
+        }));
     });
 
   const entries = [...staticEntries, ...extraEntries, ...eventUrls]

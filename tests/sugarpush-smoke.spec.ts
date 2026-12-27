@@ -213,6 +213,8 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
 
     let crossDomainCanonicalCount = 0;
     let selfCanonicalCount = 0;
+    let selfCanonicalWithDeCount = 0;
+    let selfCanonicalEnOnlyCount = 0;
 
     for (const slug of slugs) {
       const html = fs.readFileSync(path.join(eventsDir, slug, 'index.html'), 'utf8');
@@ -232,8 +234,17 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
         selfCanonicalCount += 1;
         // Self-canonical EN URLs MUST appear in sugarpush sitemap.xml
         expect(sitemap).toContain(`https://sugarpush.dance/events/${slug}/`);
-        expect(sitemap).toContain(`https://sugarpush.dance/de/events/${slug}/`);
-        expect(fs.existsSync(path.join(distDir, 'de', 'events', slug, 'index.html'))).toBe(true);
+        const hasDePage = fs.existsSync(path.join(distDir, 'de', 'events', slug, 'index.html'));
+        if (hasDePage) {
+          selfCanonicalWithDeCount += 1;
+          expect(sitemap).toContain(`https://sugarpush.dance/de/events/${slug}/`);
+          expect(html).toContain('<link rel="alternate" hreflang="de"');
+        } else {
+          // Stufe 0: non-DACH local socials are EN-only (no dead /de/ sitemap entry or alternate tag)
+          selfCanonicalEnOnlyCount += 1;
+          expect(sitemap).not.toContain(`https://sugarpush.dance/de/events/${slug}/`);
+          expect(html).not.toContain('<link rel="alternate" hreflang="de"');
+        }
       } else {
         throw new Error(`Unexpected canonical on ${slug}: ${canonicalUrl}`);
       }
@@ -243,6 +254,8 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
 
     expect(crossDomainCanonicalCount).toBeGreaterThan(0);
     expect(selfCanonicalCount).toBeGreaterThan(0);
+    expect(selfCanonicalWithDeCount).toBeGreaterThan(0);
+    expect(selfCanonicalEnOnlyCount).toBeGreaterThan(0);
     expect(sitemap).not.toContain('https://sugarpush.dance/en/');
 
     // Verify all 7 OG images in dist-sugarpush/og/ match Sugar Push assets (no Hannover leak)

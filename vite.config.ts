@@ -1652,6 +1652,22 @@ function generateEventDetailPages(): Plugin {
                     /<meta name="twitter:image" content="[^"]*"\s*\/?>/,
                     `<meta name="twitter:image" content="${escapeAttr(meta.ogImage)}" />`,
                   );
+                const missingTwitter: string[] = [];
+                if (!/<meta name="twitter:title"/i.test(html)) {
+                  missingTwitter.push(`    <meta name="twitter:title" content="${escapeAttr(meta.title)}" />`);
+                }
+                if (!/<meta name="twitter:description"/i.test(html)) {
+                  missingTwitter.push(`    <meta name="twitter:description" content="${escapeAttr(meta.description)}" />`);
+                }
+                if (!/<meta name="twitter:image"/i.test(html)) {
+                  missingTwitter.push(`    <meta name="twitter:image" content="${escapeAttr(meta.ogImage)}" />`);
+                }
+                if (missingTwitter.length > 0) {
+                  html = html.replace(
+                    /(<meta name="twitter:card" content="[^"]*"\s*\/?>)/i,
+                    `$1\n${missingTwitter.join('\n')}`,
+                  );
+                }
                 // Rewrite static pre-hydration links inside <div id="app"> to localized FR/PL targets
                 const bodyMarker = '<div id="app">';
                 const bodyIdx = html.indexOf(bodyMarker);

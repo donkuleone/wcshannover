@@ -292,6 +292,9 @@ function renderShell(params: {
   <meta name="twitter:title" content="${escapeHtml(params.title)}" />
   <meta name="twitter:description" content="${escapeHtml(params.description)}" />
   <meta name="twitter:image" content="${escapeHtml(ogImg)}" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64x64.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="stylesheet" href="${escapeHtml(params.cssHref)}" />
   <script>
     (function () {

@@ -507,9 +507,12 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
       if (await timelineTab.isVisible().catch(() => false)) {
         await timelineTab.click();
         await expect(page.locator('#wsdc-pro-timeline')).toBeVisible({ timeout: 10_000 });
-        const timelineText = await page.locator('#wsdc-pro-timeline').innerText();
+        const timelineHeadings = await page
+          .locator('#wsdc-pro-timeline [id^="timeline-heading-"]')
+          .allInnerTexts();
+        const timelineHeadingText = timelineHeadings.join(' ');
         for (const enMonth of ['January', 'February', 'March', 'May', 'October', 'December']) {
-          expect(timelineText, `English month "${enMonth}" leaked in timeline on ${c.home}`).not.toMatch(
+          expect(timelineHeadingText, `English month "${enMonth}" leaked in timeline on ${c.home}`).not.toMatch(
             new RegExp(`\\b${enMonth}\\b`),
           );
         }

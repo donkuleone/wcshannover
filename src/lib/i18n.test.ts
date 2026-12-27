@@ -252,6 +252,7 @@ describe('i18n core & route mapping', () => {
     expect(getInklPartyLabel('offen', 'de')).toBe('♪ Offene Party');
     expect(getInklPartyLabel('offen', 'en')).toBe('♪ Open social');
     expect(getInklPartyLabel('offen', 'fr')).toBe('♪ Social ouvert');
+    expect(getInklPartyLabel('teilnehmer', 'fr')).toBe('♪ social inclus');
     expect(getInklPartyLabel('offen', 'pl')).toBe('♪ Otwarty social');
     expect(getInklPartyLabel('teilnehmer', 'pl')).toBe('♪ w tym social');
 

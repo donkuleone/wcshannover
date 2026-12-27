@@ -703,7 +703,7 @@ export function getInklPartyLabel(
 ): string {
   if (locale === 'fr') {
     if (inklParty === 'offen') return '♪ Social ouvert';
-    if (inklParty === 'teilnehmer') return '♪ incl. social';
+    if (inklParty === 'teilnehmer') return '♪ social inclus';
     return '';
   }
   if (locale === 'pl') {

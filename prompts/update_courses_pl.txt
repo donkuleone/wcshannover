@@ -23,11 +23,12 @@ Berechne zu Beginn `isoWeek % 2` (z. B. via `date +%V`):
      * `"West Coast Swing" (kurs OR zajęcia OR grafik OR szkoła tańca) <Stadt>`
      * `WCS (kurs od podstaw OR poziom OR zapisy) <Stadt>`
    * **Verifizierte polnische Watchlist (Ankerquellen):**
-     * **Krakau:** Skalski Dance School (`https://skalskidance.pl/grafik/` & `/cennik/`), Swing Spot Krakau (`https://www.swingspot.pl/grafik`).
-     * **Warschau:** Warsaw Salsa Club (`https://warsawsalsaclub.pl/grafik/`).
-     * **Trójmiasto (Gdynia/Gdańsk):** Dance Fusion (`https://www.dancefusion.com.pl/grafik/`).
+     * **Krakau:** Skalski Dance School (`https://skalskidance.pl/grafik/` & `/cennik/`), Swing Spot Krakau (`https://www.swingspot.pl/grafik` — *Achtung:* Mi–Fr-Spalten im flachen HTML ohne Wochentags-Label, nur visuell verifizieren!).
+     * **Warschau:** Warsaw Salsa Club (`https://warsawsalsaclub.pl/grafik/`), HAND to HAND (`https://www.handtohand.pl/oferta/dorosli/west-coast-swing/`), Sezon Na Westa (`https://www.sezonnawesta.pl/classes/`).
+     * **Trójmiasto (Gdynia/Gdańsk):** Dance Fusion (`https://www.dancefusion.com.pl/grafik/`), So!Salsa Gdańsk (`https://sosalsa.pl/west-coast-swing,190,pl`).
      * **Posen:** WCS Poznań (`https://west-coast-swing-poznan.pl/grafik/`).
-     * **Breslau:** WestLove Breslau (`https://www.westlove.pl/`), Just Move Breslau (`https://justmovedance.pl/wydarzenia/`).
+     * **Toruń & Nowy Sącz:** Nie Po Palcach Toruń (`https://www.niepopalcach.pl/grafik/`), WirDance Nowy Sącz (`https://www.wirdance.pl/grafik/`).
+     * **Breslau:** Dance Fever / WCS Wrocław Love (`https://westcoastswingwroclaw.love/`), WestLove Breslau (`https://www.westlove.pl/`), Just Move Breslau (`https://justmovedance.pl/wydarzenia/`).
      * **Aggregator (nur zur Discovery, immer live gegen die Schule gegenprüfen!):** Swingify (`https://swingify.app/events`).
    * Vor jeder Neuanlage oder Änderung die offizielle Website **direkt live prüfen** (nicht nur aus Such-Snippets).
    * **Widgets / PDFs / Instagram-only:** Wenn ein Kursplan nicht zuverlässig auslesbar ist, keine Fakten raten – als kurzes `run_feedback` (`source_discovery` oder `tool_hint`) vermerken.

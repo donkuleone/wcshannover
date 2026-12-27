@@ -6,7 +6,7 @@ import { trackUmamiEvent } from '../lib/analytics.ts';
 import { loadEventsPayloadWithFallback } from '../lib/d1Client.ts';
 import { formatEventDateDisplay, getEventLinks } from '../lib/events.ts';
 import { isProEvent } from '../lib/filter.ts';
-import { getCurrentLocale, getCurrentPublicLocale, getLocalizedRoute } from '../lib/i18n.ts';
+import { getCurrentLocale, getCurrentPublicLocale, getLocalizedRoute, pickPublic } from '../lib/i18n.ts';
 import {
   aggregatePros,
   findProBySlug,
@@ -197,25 +197,43 @@ export function ProsPage() {
           setConfirmState('error');
           setConfirmMessage(
             data.error ||
-              (isEn
-                ? 'Could not confirm your removal request.'
-                : 'Der Löschantrag konnte nicht bestätigt werden.'),
+              pickPublic(
+                {
+                  de: 'Der Löschantrag konnte nicht bestätigt werden.',
+                  en: 'Could not confirm your removal request.',
+                  fr: 'Impossible de confirmer votre demande de suppression.',
+                  pl: 'Nie udało się potwierdzić wniosku o usunięcie.',
+                },
+                pubLocale,
+              ),
           );
           return;
         }
         if (data.alreadyConfirmed) {
           setConfirmState('already');
           setConfirmMessage(
-            isEn
-              ? `Your removal request for ${data.proName || 'this profile'} was already confirmed.`
-              : `Dein Löschantrag für ${data.proName || 'dieses Profil'} wurde bereits bestätigt.`,
+            pickPublic(
+              {
+                de: `Dein Löschantrag für ${data.proName || 'dieses Profil'} wurde bereits bestätigt.`,
+                en: `Your removal request for ${data.proName || 'this profile'} was already confirmed.`,
+                fr: `Votre demande de suppression pour ${data.proName || 'ce profil'} a déjà été confirmée.`,
+                pl: `Twój wniosek o usunięcie profilu ${data.proName || 'tego profilu'} został już potwierdzony.`,
+              },
+              pubLocale,
+            ),
           );
         } else {
           setConfirmState('confirmed');
           setConfirmMessage(
-            isEn
-              ? `Thank you! Your removal request for ${data.proName || 'this profile'} is confirmed and will be reviewed shortly.`
-              : `Vielen Dank! Dein Löschantrag für ${data.proName || 'dieses Profil'} ist bestätigt und wird zeitnah geprüft.`,
+            pickPublic(
+              {
+                de: `Vielen Dank! Dein Löschantrag für ${data.proName || 'dieses Profil'} ist bestätigt und wird zeitnah geprüft.`,
+                en: `Thank you! Your removal request for ${data.proName || 'this profile'} is confirmed and will be reviewed shortly.`,
+                fr: `Merci ! Votre demande de suppression pour ${data.proName || 'ce profil'} est confirmée et sera examinée prochainement.`,
+                pl: `Dziękujemy! Twój wniosek o usunięcie profilu ${data.proName || 'tego profilu'} został potwierdzony i zostanie wkrótce rozpatrzony.`,
+              },
+              pubLocale,
+            ),
           );
           trackUmamiEvent('Pro-Löschantrag bestätigt', { pro: data.proName || '' });
         }
@@ -223,12 +241,18 @@ export function ProsPage() {
       .catch(() => {
         setConfirmState('error');
         setConfirmMessage(
-          isEn
-            ? 'Network error while confirming your request.'
-            : 'Netzwerkfehler beim Bestätigen des Löschantrags.',
+          pickPublic(
+            {
+              de: 'Netzwerkfehler beim Bestätigen des Löschantrags.',
+              en: 'Network error while confirming your request.',
+              fr: 'Erreur réseau lors de la confirmation de votre demande.',
+              pl: 'Błąd sieci podczas potwierdzania wniosku.',
+            },
+            pubLocale,
+          ),
         );
       });
-  }, [isEn, locale]);
+  }, [isEn, locale, pubLocale]);
 
   const allPros = useMemo(
     () => mergeCuratedPros(aggregatePros(events), curatedProfiles),
@@ -331,7 +355,15 @@ export function ProsPage() {
       if (!res.ok || !data.ok) {
         setEditError(
           data.error ||
-            (isEn ? 'Could not send request.' : 'Hinweis konnte nicht gesendet werden.'),
+            pickPublic(
+              {
+                de: 'Hinweis konnte nicht gesendet werden.',
+                en: 'Could not send request.',
+                fr: 'Impossible d’envoyer la demande.',
+                pl: 'Nie udało się wysłać zgłoszenia.',
+              },
+              pubLocale,
+            ),
         );
       } else {
         setEditSuccess(true);
@@ -346,9 +378,15 @@ export function ProsPage() {
       }
     } catch {
       setEditError(
-        isEn
-          ? 'Network error — please try again.'
-          : 'Netzwerkfehler — bitte erneut versuchen.',
+        pickPublic(
+          {
+            de: 'Netzwerkfehler — bitte erneut versuchen.',
+            en: 'Network error — please try again.',
+            fr: 'Erreur réseau — veuillez réessayer.',
+            pl: 'Błąd sieci — spróbuj ponownie.',
+          },
+          pubLocale,
+        ),
       );
     } finally {
       setEditSubmitting(false);
@@ -384,7 +422,10 @@ export function ProsPage() {
                 href={getLocalizedRoute('home', locale)}
                 class="text-wcsNavy-600 dark:text-slate-400 hover:text-wcsPink-500 transition-colors"
               >
-                {isEn ? 'Home' : 'Startseite'}
+                {pickPublic(
+                  { de: 'Startseite', en: 'Home', fr: 'Accueil', pl: 'Strona główna' },
+                  pubLocale,
+                )}
               </a>
               <span class="text-wcsNavy-400 dark:text-slate-600">/</span>
               {activeSlug ? (
@@ -397,7 +438,15 @@ export function ProsPage() {
                     }}
                     class="text-wcsNavy-600 dark:text-slate-400 hover:text-wcsPink-500 transition-colors"
                   >
-                    {isEn ? 'Pros & Teachers' : 'Pro- & Trainer-Radar'}
+                    {pickPublic(
+                      {
+                        de: 'Pro- & Trainer-Radar',
+                        en: 'Pros & Teachers',
+                        fr: 'Pros & Enseignants',
+                        pl: 'Pros i instruktorzy',
+                      },
+                      pubLocale,
+                    )}
                   </a>
                   <span class="text-wcsNavy-400 dark:text-slate-600">/</span>
                   <span class="text-wcsPink-600 dark:text-wcsPink-400 font-bold">
@@ -406,7 +455,15 @@ export function ProsPage() {
                 </>
               ) : (
                 <span class="text-wcsPink-600 dark:text-wcsPink-400 font-bold">
-                  {isEn ? 'Pros & Teachers' : 'Pro- & Trainer-Radar'}
+                  {pickPublic(
+                    {
+                      de: 'Pro- & Trainer-Radar',
+                      en: 'Pros & Teachers',
+                      fr: 'Pros & Enseignants',
+                      pl: 'Pros i instruktorzy',
+                    },
+                    pubLocale,
+                  )}
                 </span>
               )}
             </nav>
@@ -415,12 +472,26 @@ export function ProsPage() {
               <div class="space-y-4">
                 <div class="space-y-2 max-w-3xl">
                   <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white leading-tight">
-                    {isEn ? 'Pro & Teacher Radar' : 'Pro- & Trainer-Radar'}
+                    {pickPublic(
+                      {
+                        de: 'Pro- & Trainer-Radar',
+                        en: 'Pro & Teacher Radar',
+                        fr: 'Radar Pros & Enseignants',
+                        pl: 'Radar Pros i instruktorów',
+                      },
+                      pubLocale,
+                    )}
                   </h1>
                   <p class="text-sm sm:text-base text-wcsNavy-700 dark:text-slate-300 leading-relaxed">
-                    {isEn
-                      ? `Find upcoming workshops, intensives & WSDC festivals by guest pro — ${allPros.length} pros & couples across ${totalTaggedEvents} events.`
-                      : `Finde kommende Workshops, Intensives & WSDC-Festivals nach Gast-Pro — ${allPros.length} Trainer:innen & Paare in ${totalTaggedEvents} Events.`}
+                    {pickPublic(
+                      {
+                        de: `Finde kommende Workshops, Intensives & WSDC-Festivals nach Gast-Pro — ${allPros.length} Trainer:innen & Paare in ${totalTaggedEvents} Events.`,
+                        en: `Find upcoming workshops, intensives & WSDC festivals by guest pro — ${allPros.length} pros & couples across ${totalTaggedEvents} events.`,
+                        fr: `Trouvez les prochains workshops, intensifs et festivals WSDC par pro invité — ${allPros.length} pros & couples sur ${totalTaggedEvents} événements.`,
+                        pl: `Znajdź nadchodzące warsztaty, intensywy i festiwale WSDC według zaproszonych prosów — ${allPros.length} prosów i par w ${totalTaggedEvents} wydarzeniach.`,
+                      },
+                      pubLocale,
+                    )}
                   </p>
                 </div>
 
@@ -437,12 +508,24 @@ export function ProsPage() {
                       type="search"
                       value={searchQuery}
                       onInput={(e) => setSearchQuery((e.target as HTMLInputElement).value)}
-                      placeholder={
-                        isEn
-                          ? 'Search by pro, couple, or city (e.g. Lea Hörner, Maxence Martin)...'
-                          : 'Nach Pro, Paar oder Stadt suchen (z. B. Lea Hörner, Maxence Martin)...'
-                      }
-                      aria-label={isEn ? 'Search pros' : 'Pros suchen'}
+                      placeholder={pickPublic(
+                        {
+                          de: 'Nach Pro, Paar oder Stadt suchen (z. B. Lea Hörner, Maxence Martin)...',
+                          en: 'Search by pro, couple, or city (e.g. Lea Hörner, Maxence Martin)...',
+                          fr: 'Rechercher par pro, couple ou ville (ex. Maxence Martin)...',
+                          pl: 'Szukaj po prosie, parze lub mieście (np. Maxence Martin)...',
+                        },
+                        pubLocale,
+                      )}
+                      aria-label={pickPublic(
+                        {
+                          de: 'Pros suchen',
+                          en: 'Search pros',
+                          fr: 'Rechercher des pros',
+                          pl: 'Szukaj prosów',
+                        },
+                        pubLocale,
+                      )}
                       class="w-full pl-10 pr-4 py-3 rounded-2xl bg-white dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-sm text-wcsNavy-900 dark:text-white placeholder:text-wcsNavy-400 dark:placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-wcsPink-500/60"
                     />
                   </div>
@@ -451,10 +534,54 @@ export function ProsPage() {
                     <div class="flex flex-wrap items-center gap-2">
                       {(
                         [
-                          { id: 'all', label: isEn ? `All (${allPros.length})` : `Alle (${allPros.length})` },
-                          { id: 'wsdc', label: isEn ? 'WSDC Festivals' : 'WSDC-Festivals' },
-                          { id: 'dach', label: isEn ? 'DACH / Germany' : 'DACH / Deutschland' },
-                          { id: 'workshops', label: isEn ? 'Workshops' : 'Workshops' },
+                          {
+                            id: 'all',
+                            label: pickPublic(
+                              {
+                                de: `Alle (${allPros.length})`,
+                                en: `All (${allPros.length})`,
+                                fr: `Tous (${allPros.length})`,
+                                pl: `Wszyscy (${allPros.length})`,
+                              },
+                              pubLocale,
+                            ),
+                          },
+                          {
+                            id: 'wsdc',
+                            label: pickPublic(
+                              {
+                                de: 'WSDC-Festivals',
+                                en: 'WSDC Festivals',
+                                fr: 'Festivals WSDC',
+                                pl: 'Festiwale WSDC',
+                              },
+                              pubLocale,
+                            ),
+                          },
+                          {
+                            id: 'dach',
+                            label: pickPublic(
+                              {
+                                de: 'DACH / Deutschland',
+                                en: 'DACH / Germany',
+                                fr: 'DACH / Allemagne',
+                                pl: 'DACH / Niemcy',
+                              },
+                              pubLocale,
+                            ),
+                          },
+                          {
+                            id: 'workshops',
+                            label: pickPublic(
+                              {
+                                de: 'Workshops',
+                                en: 'Workshops',
+                                fr: 'Workshops',
+                                pl: 'Warsztaty',
+                              },
+                              pubLocale,
+                            ),
+                          },
                         ] as const
                       ).map((tab) => (
                         <button
@@ -473,7 +600,12 @@ export function ProsPage() {
                     </div>
 
                     <label class="inline-flex items-center gap-2 text-xs font-semibold text-wcsNavy-600 dark:text-slate-300">
-                      <span>{isEn ? 'Sort:' : 'Sortierung:'}</span>
+                      <span>
+                        {pickPublic(
+                          { de: 'Sortierung:', en: 'Sort:', fr: 'Trier :', pl: 'Sortuj:' },
+                          pubLocale,
+                        )}
+                      </span>
                       <select
                         value={sortMode}
                         onChange={(e) =>
@@ -482,12 +614,38 @@ export function ProsPage() {
                         class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-xs font-semibold text-wcsNavy-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-wcsPink-500/50"
                       >
                         <option value="count">
-                          {isEn ? 'Most events' : 'Meiste Termine'}
+                          {pickPublic(
+                            {
+                              de: 'Meiste Termine',
+                              en: 'Most events',
+                              fr: 'Plus d’événements',
+                              pl: 'Najwięcej wydarzeń',
+                            },
+                            pubLocale,
+                          )}
                         </option>
                         <option value="next">
-                          {isEn ? 'Next upcoming' : 'Nächster Termin'}
+                          {pickPublic(
+                            {
+                              de: 'Nächster Termin',
+                              en: 'Next upcoming',
+                              fr: 'Prochain événement',
+                              pl: 'Najbliższe wydarzenie',
+                            },
+                            pubLocale,
+                          )}
                         </option>
-                        <option value="name">{isEn ? 'Name (A–Z)' : 'Name (A–Z)'}</option>
+                        <option value="name">
+                          {pickPublic(
+                            {
+                              de: 'Name (A–Z)',
+                              en: 'Name (A–Z)',
+                              fr: 'Nom (A–Z)',
+                              pl: 'Nazwa (A–Z)',
+                            },
+                            pubLocale,
+                          )}
+                        </option>
                       </select>
                     </label>
                   </div>
@@ -514,9 +672,15 @@ export function ProsPage() {
                         </p>
                       )}
                     <p class="text-xs sm:text-sm text-wcsNavy-600 dark:text-slate-300">
-                      {isEn
-                        ? `${activePro.eventCount} upcoming ${activePro.eventCount === 1 ? 'event' : 'events'}`
-                        : `${activePro.eventCount} kommende ${activePro.eventCount === 1 ? 'Veranstaltung' : 'Termine'}`}
+                      {pickPublic(
+                        {
+                          de: `${activePro.eventCount} kommende ${activePro.eventCount === 1 ? 'Veranstaltung' : 'Termine'}`,
+                          en: `${activePro.eventCount} upcoming ${activePro.eventCount === 1 ? 'event' : 'events'}`,
+                          fr: `${activePro.eventCount} ${activePro.eventCount === 1 ? 'événement à venir' : 'événements à venir'}`,
+                          pl: `${activePro.eventCount} ${activePro.eventCount === 1 ? 'nadchodzące wydarzenie' : 'nadchodzących wydarzeń'}`,
+                        },
+                        pubLocale,
+                      )}
                       {activePro.countries.length > 0 && ` · ${activePro.countries.join(', ')}`}
                       {activePro.wsdcCount > 0 && ` · ${activePro.wsdcCount} WSDC`}
                       {activeCuratedProfile?.wsdcDivision &&
@@ -543,19 +707,34 @@ export function ProsPage() {
                       class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-wcsNavy-50 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500/60 text-xs sm:text-sm font-bold text-wcsNavy-800 dark:text-slate-100 transition-colors"
                     >
                       {copiedLink
-                        ? isEn
-                          ? 'Copied ✓'
-                          : 'Kopiert ✓'
-                        : isEn
-                          ? 'Share link'
-                          : 'Link teilen'}
+                        ? pickPublic(
+                            { de: 'Kopiert ✓', en: 'Copied ✓', fr: 'Copié ✓', pl: 'Skopiowano ✓' },
+                            pubLocale,
+                          )
+                        : pickPublic(
+                            {
+                              de: 'Link teilen',
+                              en: 'Share link',
+                              fr: 'Partager le lien',
+                              pl: 'Udostępnij link',
+                            },
+                            pubLocale,
+                          )}
                     </button>
                     <button
                       type="button"
                       onClick={openEditModal}
                       class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-wcsNavy-50 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500/60 text-xs sm:text-sm font-semibold text-wcsNavy-700 dark:text-slate-200 transition-colors cursor-pointer"
                     >
-                      {isEn ? 'Suggest an edit' : 'Korrektur vorschlagen'}
+                      {pickPublic(
+                        {
+                          de: 'Korrektur vorschlagen',
+                          en: 'Suggest an edit',
+                          fr: 'Suggérer une correction',
+                          pl: 'Zaproponuj poprawkę',
+                        },
+                        pubLocale,
+                      )}
                     </button>
                 </div>
               </div>
@@ -578,16 +757,25 @@ export function ProsPage() {
             >
               <span>
                 {confirmState === 'loading'
-                  ? isEn
-                    ? 'Confirming your removal request…'
-                    : 'Bestätige deinen Löschantrag…'
+                  ? pickPublic(
+                      {
+                        de: 'Bestätige deinen Löschantrag…',
+                        en: 'Confirming your removal request…',
+                        fr: 'Confirmation de votre demande de suppression…',
+                        pl: 'Potwierdzanie wniosku o usunięcie…',
+                      },
+                      pubLocale,
+                    )
                   : confirmMessage}
               </span>
               {confirmState !== 'loading' && (
                 <button
                   type="button"
                   onClick={() => setConfirmState('idle')}
-                  aria-label={isEn ? 'Close' : 'Schließen'}
+                  aria-label={pickPublic(
+                    { de: 'Schließen', en: 'Close', fr: 'Fermer', pl: 'Zamknij' },
+                    pubLocale,
+                  )}
                   class="text-lg leading-none opacity-70 hover:opacity-100 cursor-pointer"
                 >
                   ×
@@ -597,29 +785,67 @@ export function ProsPage() {
           )}
           {loading ? (
             <p class="text-sm text-wcsNavy-600 dark:text-slate-400">
-              {isEn ? 'Loading pros & upcoming events…' : 'Lade Pros & kommende Termine…'}
+              {pickPublic(
+                {
+                  de: 'Lade Pros & kommende Termine…',
+                  en: 'Loading pros & upcoming events…',
+                  fr: 'Chargement des pros et événements à venir…',
+                  pl: 'Ładowanie prosów i nadchodzących wydarzeń…',
+                },
+                pubLocale,
+              )}
             </p>
           ) : loadError ? (
             <div class="rounded-2xl bg-red-500/10 border border-red-500/30 p-4 text-sm text-red-700 dark:text-red-300">
-              {isEn ? 'Could not load events:' : 'Termine konnten nicht geladen werden:'}{' '}
+              {pickPublic(
+                {
+                  de: 'Termine konnten nicht geladen werden:',
+                  en: 'Could not load events:',
+                  fr: 'Impossible de charger les événements :',
+                  pl: 'Nie udało się załadować wydarzeń:',
+                },
+                pubLocale,
+              )}{' '}
               {loadError}
             </div>
           ) : activeSlug && !activePro ? (
             <div class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700 p-6 sm:p-8 text-center space-y-3">
               <h2 class="text-lg font-extrabold text-wcsNavy-900 dark:text-white">
-                {isEn ? 'Pro profile not found' : 'Pro-Profil nicht gefunden'}
+                {pickPublic(
+                  {
+                    de: 'Pro-Profil nicht gefunden',
+                    en: 'Pro profile not found',
+                    fr: 'Profil pro introuvable',
+                    pl: 'Nie znaleziono profilu pro',
+                  },
+                  pubLocale,
+                )}
               </h2>
               <p class="text-sm text-wcsNavy-600 dark:text-slate-300">
-                {isEn
-                  ? 'No upcoming events are currently listed for this name.'
-                  : 'Für diesen Namen sind aktuell keine kommenden Termine eingetragen.'}
+                {pickPublic(
+                  {
+                    de: 'Für diesen Namen sind aktuell keine kommenden Termine eingetragen.',
+                    en: 'No upcoming events are currently listed for this name.',
+                    fr: 'Aucun événement à venir n’est actuellement répertorié pour ce nom.',
+                    pl: 'Obecnie brak nadchodzących wydarzeń dla tego nazwiska.',
+                  },
+                  pubLocale,
+                )}
               </p>
               <button
                 type="button"
                 onClick={() => navigateToPro(null)}
                 class="inline-flex items-center px-4 py-2 rounded-xl bg-wcsPink-500 hover:bg-wcsPink-600 text-white text-xs font-bold transition-colors"
               >
-                {isEn ? '← Back to all pros' : '← Zurück zu allen Pros'}
+                {pickPublic(
+                  {
+                    de: '← Zurück zu allen Pros',
+                    en: '← Back to all pros',
+                    fr: '← Retour à tous les pros',
+                    pl: '← Powrót do wszystkich prosów',
+                  },
+                  pubLocale,
+                )}
               </button>
             </div>
           ) : activePro ? (
@@ -634,7 +860,15 @@ export function ProsPage() {
                       activeCuratedProfile.communityVoices.length > 0)) && (
                     <section class="rounded-2xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-5 sm:p-6 space-y-4">
                       <h2 class="text-base sm:text-lg font-extrabold text-wcsNavy-900 dark:text-white">
-                        {isEn ? `About ${activePro.name}` : `Über ${activePro.name}`}
+                        {pickPublic(
+                          {
+                            de: `Über ${activePro.name}`,
+                            en: `About ${activePro.name}`,
+                            fr: `À propos de ${activePro.name}`,
+                            pl: `O ${activePro.name}`,
+                          },
+                          pubLocale,
+                        )}
                       </h2>
                       {(isEn ? activeCuratedProfile.bioEn : activeCuratedProfile.bioDe) && (
                         <p class="text-sm text-wcsNavy-700 dark:text-slate-200 leading-relaxed">
@@ -658,9 +892,15 @@ export function ProsPage() {
                         activeCuratedProfile.communityVoices.length > 0 && (
                           <div class="space-y-2.5 pt-2 border-t border-wcsNavy-100 dark:border-slate-700/60">
                             <h3 class="text-xs font-extrabold uppercase tracking-wider text-wcsNavy-500 dark:text-slate-400">
-                              {isEn
-                                ? 'Community & workshop impressions'
-                                : 'Stimmen aus Workshops & Community'}
+                              {pickPublic(
+                                {
+                                  de: 'Stimmen aus Workshops & Community',
+                                  en: 'Community & workshop impressions',
+                                  fr: 'Échos des workshops & de la communauté',
+                                  pl: 'Wrażenia z warsztatów i społeczności',
+                                },
+                                pubLocale,
+                              )}
                             </h3>
                             <ul class="space-y-2">
                               {activeCuratedProfile.communityVoices.map((voice, idx) => (
@@ -684,9 +924,15 @@ export function ProsPage() {
                         )}
                       {activeCuratedProfile.updatedAt && (
                         <p class="text-[11px] text-wcsNavy-400 dark:text-slate-500">
-                          {isEn
-                            ? `Curated profile · Updated ${activeCuratedProfile.updatedAt}`
-                            : `Kuratierter Profiltext · Stand ${activeCuratedProfile.updatedAt}`}
+                          {pickPublic(
+                            {
+                              de: `Kuratierter Profiltext · Stand ${activeCuratedProfile.updatedAt}`,
+                              en: `Curated profile · Updated ${activeCuratedProfile.updatedAt}`,
+                              fr: `Profil vérifié · Mis à jour le ${activeCuratedProfile.updatedAt}`,
+                              pl: `Profil opracowany · Stan na ${activeCuratedProfile.updatedAt}`,
+                            },
+                            pubLocale,
+                          )}
                         </p>
                       )}
                     </section>
@@ -694,9 +940,15 @@ export function ProsPage() {
                 {activePro.coTeachers.length > 0 && (
                   <section class="rounded-2xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-4 sm:p-5 space-y-3">
                     <h2 class="text-sm sm:text-base font-extrabold text-wcsNavy-900 dark:text-white">
-                      {isEn
-                        ? 'Often on the same lineup'
-                        : 'Häufig zusammen auf dem Lineup'}
+                      {pickPublic(
+                        {
+                          de: 'Häufig zusammen auf dem Lineup',
+                          en: 'Often on the same lineup',
+                          fr: 'Souvent sur le même lineup',
+                          pl: 'Często razem na lineupie',
+                        },
+                        pubLocale,
+                      )}
                     </h2>
                     <div class="flex flex-wrap gap-2">
                       {activePro.coTeachers.slice(0, 12).map((co) => (
@@ -719,15 +971,27 @@ export function ProsPage() {
                   </section>
                 )}
                 <h2 class="text-lg font-extrabold text-wcsNavy-900 dark:text-white">
-                  {isEn
-                    ? `Upcoming events (${activePro.upcomingEvents.length})`
-                    : `Kommende Termine (${activePro.upcomingEvents.length})`}
+                  {pickPublic(
+                    {
+                      de: `Kommende Termine (${activePro.upcomingEvents.length})`,
+                      en: `Upcoming events (${activePro.upcomingEvents.length})`,
+                      fr: `Événements à venir (${activePro.upcomingEvents.length})`,
+                      pl: `Nadchodzące wydarzenia (${activePro.upcomingEvents.length})`,
+                    },
+                    pubLocale,
+                  )}
                 </h2>
                 {activePro.upcomingEvents.length === 0 ? (
                   <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/70 border border-wcsNavy-200 dark:border-slate-700/80 p-5 text-sm text-wcsNavy-600 dark:text-slate-300">
-                    {isEn
-                      ? `No upcoming events are currently listed. As soon as a new event featuring ${activePro.name} is published, it will appear here automatically.`
-                      : `Aktuell sind keine kommenden Termine eingetragen. Sobald ein neues Event mit ${activePro.name} veröffentlicht wird, erscheint es hier automatisch.`}
+                    {pickPublic(
+                      {
+                        de: `Aktuell sind keine kommenden Termine eingetragen. Sobald ein neues Event mit ${activePro.name} veröffentlicht wird, erscheint es hier automatisch.`,
+                        en: `No upcoming events are currently listed. As soon as a new event featuring ${activePro.name} is published, it will appear here automatically.`,
+                        fr: `Aucun événement à venir n’est actuellement répertorié. Dès qu’un nouvel événement avec ${activePro.name} est publié, il apparaîtra ici automatiquement.`,
+                        pl: `Obecnie brak nadchodzących wydarzeń. Gdy tylko opublikowane zostanie nowe wydarzenie z udziałem ${activePro.name}, pojawi się ono tutaj automatycznie.`,
+                      },
+                      pubLocale,
+                    )}
                   </div>
                 ) : (
                 <div class="space-y-3">
@@ -780,7 +1044,11 @@ export function ProsPage() {
                           </p>
                           {otherPros.length > 0 && (
                             <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
-                              {isEn ? 'With:' : 'Mit:'} {otherPros.map((o) => o.name).join(', ')}
+                              {pickPublic(
+                                { de: 'Mit:', en: 'With:', fr: 'Avec :', pl: 'Z:' },
+                                pubLocale,
+                              )}{' '}
+                              {otherPros.map((o) => o.name).join(', ')}
                             </p>
                           )}
                         </div>
@@ -792,7 +1060,10 @@ export function ProsPage() {
                             rel={isExternal ? 'noopener noreferrer' : undefined}
                             class="inline-flex items-center justify-center gap-1 px-3.5 py-2 rounded-xl bg-wcsNavy-50 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500/60 text-xs font-bold text-wcsNavy-800 dark:text-slate-100 shrink-0 transition-colors"
                           >
-                            {isEn ? 'Details' : 'Details'}{' '}
+                            {pickPublic(
+                              { de: 'Details', en: 'Details', fr: 'Détails', pl: 'Szczegóły' },
+                              pubLocale,
+                            )}{' '}
                             <span aria-hidden="true">{isExternal ? '↗' : '→'}</span>
                           </a>
                         )}
@@ -806,19 +1077,41 @@ export function ProsPage() {
               <aside class="lg:col-span-4 space-y-4">
                 <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-900/70 border border-wcsNavy-200/80 dark:border-slate-700/70 p-4 text-xs text-wcsNavy-600 dark:text-slate-300 leading-relaxed space-y-2">
                   <p class="font-bold text-wcsNavy-900 dark:text-white">
-                    {isEn ? 'Missing an event or lineup?' : 'Fehlt ein Termin oder Lineup?'}
+                    {pickPublic(
+                      {
+                        de: 'Fehlt ein Termin oder Lineup?',
+                        en: 'Missing an event or lineup?',
+                        fr: 'Un événement ou un lineup manque ?',
+                        pl: 'Brakuje wydarzenia lub lineupu?',
+                      },
+                      pubLocale,
+                    )}
                   </p>
                   <p>
-                    {isEn
-                      ? 'Submit a workshop or festival in seconds — we add guest pros directly to the Pro Radar.'
-                      : 'Melde einen Workshop oder ein Festival in Sekunden — Gast-Pros erscheinen direkt im Pro-Radar.'}
+                    {pickPublic(
+                      {
+                        de: 'Melde einen Workshop oder ein Festival in Sekunden — Gast-Pros erscheinen direkt im Pro-Radar.',
+                        en: 'Submit a workshop or festival in seconds — guest pros appear directly in the Pro Radar.',
+                        fr: 'Ajoutez un workshop ou un festival en quelques secondes — les pros invités apparaissent directement dans le Radar.',
+                        pl: 'Dodaj warsztaty lub festiwal w kilka sekund — zaproszeni prosi pojawią się od razu w Radarze.',
+                      },
+                      pubLocale,
+                    )}
                   </p>
                   <button
                     type="button"
                     onClick={() => setSubmitModalOpen(true)}
                     class="inline-flex items-center gap-1 text-wcsPink-600 dark:text-wcsPink-400 font-bold hover:underline"
                   >
-                    {isEn ? 'Submit event →' : 'Event melden →'}
+                    {pickPublic(
+                      {
+                        de: 'Event melden →',
+                        en: 'Submit event →',
+                        fr: 'Ajouter un événement →',
+                        pl: 'Dodaj wydarzenie →',
+                      },
+                      pubLocale,
+                    )}
                   </button>
                 </div>
               </aside>
@@ -826,7 +1119,15 @@ export function ProsPage() {
           ) : filteredPros.length === 0 ? (
             <div class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700 p-8 text-center space-y-2">
               <p class="text-sm font-bold text-wcsNavy-900 dark:text-white">
-                {isEn ? 'No matching pros found.' : 'Keine passenden Pros gefunden.'}
+                {pickPublic(
+                  {
+                    de: 'Keine passenden Pros gefunden.',
+                    en: 'No matching pros found.',
+                    fr: 'Aucun pro correspondant trouvé.',
+                    pl: 'Nie znaleziono pasujących prosów.',
+                  },
+                  pubLocale,
+                )}
               </p>
               <button
                 type="button"
@@ -836,7 +1137,15 @@ export function ProsPage() {
                 }}
                 class="text-xs font-bold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
               >
-                {isEn ? 'Reset filters' : 'Filter zurücksetzen'}
+                {pickPublic(
+                  {
+                    de: 'Filter zurücksetzen',
+                    en: 'Reset filters',
+                    fr: 'Réinitialiser les filtres',
+                    pl: 'Resetuj filtry',
+                  },
+                  pubLocale,
+                )}
               </button>
             </div>
           ) : (
@@ -875,16 +1184,31 @@ export function ProsPage() {
                         )}
                       <p class="text-xs font-semibold text-wcsNavy-600 dark:text-slate-300">
                         {pro.eventCount === 0
-                          ? isEn
-                            ? 'No upcoming dates'
-                            : 'Aktuell keine Termine'
-                          : isEn
-                            ? `${pro.eventCount} upcoming ${pro.eventCount === 1 ? 'event' : 'events'}`
-                            : `${pro.eventCount} kommende ${pro.eventCount === 1 ? 'Veranstaltung' : 'Termine'}`}
+                          ? pickPublic(
+                              {
+                                de: 'Aktuell keine Termine',
+                                en: 'No upcoming dates',
+                                fr: 'Aucune date à venir',
+                                pl: 'Brak nadchodzących terminów',
+                              },
+                              pubLocale,
+                            )
+                          : pickPublic(
+                              {
+                                de: `${pro.eventCount} kommende ${pro.eventCount === 1 ? 'Veranstaltung' : 'Termine'}`,
+                                en: `${pro.eventCount} upcoming ${pro.eventCount === 1 ? 'event' : 'events'}`,
+                                fr: `${pro.eventCount} ${pro.eventCount === 1 ? 'événement à venir' : 'événements à venir'}`,
+                                pl: `${pro.eventCount} ${pro.eventCount === 1 ? 'nadchodzące wydarzenie' : 'nadchodzących wydarzeń'}`,
+                              },
+                              pubLocale,
+                            )}
                       </p>
                       {pro.nextEvent && (
                         <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400 truncate">
-                          {isEn ? 'Next:' : 'Nächster:'}{' '}
+                          {pickPublic(
+                            { de: 'Nächster:', en: 'Next:', fr: 'Prochain :', pl: 'Następny:' },
+                            pubLocale,
+                          )}{' '}
                           {formatEventDateDisplay(pro.nextEvent, locale)}
                           {pro.nextEvent.ort ? ` · ${pro.nextEvent.ort}` : ''}
                         </p>
@@ -919,7 +1243,10 @@ export function ProsPage() {
                       ))}
                     </div>
                     <span class="text-xs font-bold text-wcsPink-600 dark:text-wcsPink-400 shrink-0 group-hover:translate-x-0.5 transition-transform">
-                      {isEn ? 'View →' : 'Termine →'}
+                      {pickPublic(
+                        { de: 'Termine →', en: 'View →', fr: 'Voir →', pl: 'Zobacz →' },
+                        pubLocale,
+                      )}
                     </span>
                   </div>
                 </a>
@@ -953,7 +1280,15 @@ export function ProsPage() {
                   id="pro-edit-modal-title"
                   class="text-base sm:text-lg font-extrabold text-wcsNavy-900 dark:text-white"
                 >
-                  {isEn ? 'Suggest an edit' : 'Korrektur vorschlagen'}
+                  {pickPublic(
+                    {
+                      de: 'Korrektur vorschlagen',
+                      en: 'Suggest an edit',
+                      fr: 'Suggérer une correction',
+                      pl: 'Zaproponuj poprawkę',
+                    },
+                    pubLocale,
+                  )}
                 </h2>
                 <p class="text-xs text-wcsNavy-600 dark:text-slate-300 mt-0.5">
                   {activePro.name}
@@ -962,7 +1297,10 @@ export function ProsPage() {
               <button
                 type="button"
                 onClick={() => setEditModalOpen(false)}
-                aria-label={isEn ? 'Close' : 'Schließen'}
+                aria-label={pickPublic(
+                  { de: 'Schließen', en: 'Close', fr: 'Fermer', pl: 'Zamknij' },
+                  pubLocale,
+                )}
                 class="text-wcsNavy-500 dark:text-slate-400 hover:text-wcsPink-500 text-lg leading-none px-1 cursor-pointer"
               >
                 ×
@@ -973,19 +1311,34 @@ export function ProsPage() {
               <div class="space-y-4">
                 <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-3.5 text-sm text-emerald-800 dark:text-emerald-200">
                   {editSuccessNeedsConfirm
-                    ? isEn
-                      ? 'Almost done! Please check your email inbox (including spam) and click the confirmation link within 48 hours. Only after confirmation will we review your removal request.'
-                      : 'Fast geschafft! Bitte prüfe dein Postfach (auch den Spam-Ordner) und klicke innerhalb von 48 Stunden auf den Bestätigungslink. Erst danach erhalten wir deinen Löschantrag zur Prüfung.'
-                    : isEn
-                      ? 'Thank you! Your suggestion has been sent privately for review.'
-                      : 'Vielen Dank! Dein Hinweis wurde vertraulich zur Prüfung versendet.'}
+                    ? pickPublic(
+                        {
+                          de: 'Fast geschafft! Bitte prüfe dein Postfach (auch den Spam-Ordner) und klicke innerhalb von 48 Stunden auf den Bestätigungslink. Erst danach erhalten wir deinen Löschantrag zur Prüfung.',
+                          en: 'Almost done! Please check your email inbox (including spam) and click the confirmation link within 48 hours. Only after confirmation will we review your removal request.',
+                          fr: 'Presque fini ! Veuillez vérifier votre boîte mail (et les spams) et cliquer sur le lien de confirmation dans les 48 heures. Nous examinerons votre demande uniquement après confirmation.',
+                          pl: 'Prawie gotowe! Sprawdź skrzynkę e-mail (również spam) i kliknij link potwierdzający w ciągu 48 godzin. Dopiero po potwierdzeniu rozpatrzymy Twój wniosek o usunięcie.',
+                        },
+                        pubLocale,
+                      )
+                    : pickPublic(
+                        {
+                          de: 'Vielen Dank! Dein Hinweis wurde vertraulich zur Prüfung versendet.',
+                          en: 'Thank you! Your suggestion has been sent privately for review.',
+                          fr: 'Merci ! Votre suggestion a été envoyée de manière confidentielle pour vérification.',
+                          pl: 'Dziękujemy! Twoja propozycja została wysłana prywatnie do weryfikacji.',
+                        },
+                        pubLocale,
+                      )}
                 </div>
                 <button
                   type="button"
                   onClick={() => setEditModalOpen(false)}
                   class="w-full py-2.5 rounded-xl bg-wcsPink-500 hover:bg-wcsPink-600 text-white text-sm font-bold transition-colors cursor-pointer"
                 >
-                  {isEn ? 'Done' : 'Fertig'}
+                  {pickPublic(
+                    { de: 'Fertig', en: 'Done', fr: 'Terminé', pl: 'Gotowe' },
+                    pubLocale,
+                  )}
                 </button>
               </div>
             ) : (
@@ -1001,7 +1354,17 @@ export function ProsPage() {
                   class="hidden"
                 />
                 <label class="block space-y-1 text-xs font-bold text-wcsNavy-700 dark:text-slate-200">
-                  <span>{isEn ? 'What should be updated?' : 'Was soll angepasst werden?'}</span>
+                  <span>
+                    {pickPublic(
+                      {
+                        de: 'Was soll angepasst werden?',
+                        en: 'What should be updated?',
+                        fr: 'Que faut-il modifier ?',
+                        pl: 'Co należy zaktualizować?',
+                      },
+                      pubLocale,
+                    )}
+                  </span>
                   <select
                     value={editCategory}
                     onChange={(e) =>
@@ -1018,20 +1381,65 @@ export function ProsPage() {
                     class="w-full px-3 py-2 rounded-xl bg-wcsNavy-50 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-sm text-wcsNavy-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-wcsPink-500/60"
                   >
                     <option value="division">
-                      {isEn ? 'WSDC Division' : 'WSDC-Division'}
+                      {pickPublic(
+                        {
+                          de: 'WSDC-Division',
+                          en: 'WSDC Division',
+                          fr: 'Division WSDC',
+                          pl: 'Dywizja WSDC',
+                        },
+                        pubLocale,
+                      )}
                     </option>
                     <option value="bio">
-                      {isEn ? 'Bio / tagline / focus' : 'Bio / Tagline / Fokus'}
+                      {pickPublic(
+                        {
+                          de: 'Bio / Tagline / Fokus',
+                          en: 'Bio / tagline / focus',
+                          fr: 'Bio / slogan / spécialité',
+                          pl: 'Bio / opis / specjalizacja',
+                        },
+                        pubLocale,
+                      )}
                     </option>
                     <option value="homeBase">
-                      {isEn ? 'Home base / studio' : 'Heimatbasis / Tanzschule'}
+                      {pickPublic(
+                        {
+                          de: 'Heimatbasis / Tanzschule',
+                          en: 'Home base / studio',
+                          fr: 'Ville / école de danse',
+                          pl: 'Miasto / szkoła tańca',
+                        },
+                        pubLocale,
+                      )}
                     </option>
                     <option value="source">
-                      {isEn ? 'Source / link' : 'Quelle / Link'}
+                      {pickPublic(
+                        {
+                          de: 'Quelle / Link',
+                          en: 'Source / link',
+                          fr: 'Source / lien',
+                          pl: 'Źródło / link',
+                        },
+                        pubLocale,
+                      )}
                     </option>
-                    <option value="other">{isEn ? 'Other' : 'Sonstiges'}</option>
+                    <option value="other">
+                      {pickPublic(
+                        { de: 'Sonstiges', en: 'Other', fr: 'Autre', pl: 'Inne' },
+                        pubLocale,
+                      )}
+                    </option>
                     <option value="remove">
-                      {isEn ? 'Request profile removal' : 'Profil entfernen / löschen'}
+                      {pickPublic(
+                        {
+                          de: 'Profil entfernen / löschen',
+                          en: 'Request profile removal',
+                          fr: 'Demander la suppression du profil',
+                          pl: 'Zgłoś usunięcie profilu',
+                        },
+                        pubLocale,
+                      )}
                     </option>
                   </select>
                 </label>
@@ -1039,14 +1447,26 @@ export function ProsPage() {
                 {isRemovalCategory && (
                   <div class="rounded-xl bg-amber-500/10 border border-amber-500/30 p-3 text-xs text-amber-900 dark:text-amber-200 leading-relaxed space-y-1.5">
                     <p>
-                      {isEn
-                        ? 'We review removal requests manually and send you a confirmation email first (double opt-in). Curated profile details are removed after review; event lineups remain unchanged unless noted.'
-                        : 'Wir prüfen Löschanträge manuell und schicken dir zuerst einen Bestätigungslink per E-Mail (Double-Opt-In). Kuratierte Profildaten werden nach Prüfung entfernt.'}
+                      {pickPublic(
+                        {
+                          de: 'Wir prüfen Löschanträge manuell und schicken dir zuerst einen Bestätigungslink per E-Mail (Double-Opt-In). Kuratierte Profildaten werden nach Prüfung entfernt.',
+                          en: 'We review removal requests manually and send you a confirmation email first (double opt-in). Curated profile details are removed after review; event lineups remain unchanged unless noted.',
+                          fr: 'Nous examinons les demandes de suppression manuellement et envoyons d’abord un e-mail de confirmation (double opt-in). Les informations du profil sont supprimées après vérification.',
+                          pl: 'Wnioski o usunięcie sprawdzamy ręcznie i najpierw wysyłamy link potwierdzający e-mailem (double opt-in). Dane profilu usuwamy po weryfikacji.',
+                        },
+                        pubLocale,
+                      )}
                     </p>
                     <p class="opacity-90">
-                      {isEn
-                        ? 'Tip: If you are not using an email from your website or studio, add a link to your Instagram or web profile so we can verify your request easily.'
-                        : 'Tipp: Falls du keine E-Mail deiner Website oder Tanzschule nutzt, gib kurz einen Link zu deinem Instagram- oder Web-Profil an, damit wir die Anfrage eindeutig zuordnen können.'}
+                      {pickPublic(
+                        {
+                          de: 'Tipp: Falls du keine E-Mail deiner Website oder Tanzschule nutzt, gib kurz einen Link zu deinem Instagram- oder Web-Profil an, damit wir die Anfrage eindeutig zuordnen können.',
+                          en: 'Tip: If you are not using an email from your website or studio, add a link to your Instagram or web profile so we can verify your request easily.',
+                          fr: 'Astuce : si vous n’utilisez pas l’e-mail de votre site ou studio, ajoutez un lien vers votre profil Instagram ou web pour faciliter la vérification.',
+                          pl: 'Wskazówka: jeśli nie używasz e-maila ze swojej strony lub szkoły tańca, dodaj link do profilu na Instagramie lub strony, aby ułatwić weryfikację.',
+                        },
+                        pubLocale,
+                      )}
                     </p>
                   </div>
                 )}
@@ -1054,12 +1474,24 @@ export function ProsPage() {
                 <label class="block space-y-1 text-xs font-bold text-wcsNavy-700 dark:text-slate-200">
                   <span>
                     {isRemovalCategory
-                      ? isEn
-                        ? 'Reason / comment *'
-                        : 'Begründung / Kommentar *'
-                      : isEn
-                        ? 'Your correction or note *'
-                        : 'Dein Hinweis / Korrektur *'}
+                      ? pickPublic(
+                          {
+                            de: 'Begründung / Kommentar *',
+                            en: 'Reason / comment *',
+                            fr: 'Motif / commentaire *',
+                            pl: 'Powód / komentarz *',
+                          },
+                          pubLocale,
+                        )
+                      : pickPublic(
+                          {
+                            de: 'Dein Hinweis / Korrektur *',
+                            en: 'Your correction or note *',
+                            fr: 'Votre correction ou remarque *',
+                            pl: 'Twoja poprawka lub uwaga *',
+                          },
+                          pubLocale,
+                        )}
                   </span>
                   <textarea
                     required
@@ -1070,12 +1502,24 @@ export function ProsPage() {
                     onInput={(e) => setEditMessage((e.target as HTMLTextAreaElement).value)}
                     placeholder={
                       isRemovalCategory
-                        ? isEn
-                          ? 'e.g. Please remove my profile from the Pro Radar, or duplicate/typo…'
-                          : 'z. B. Bitte mein Profil aus dem Pro-Radar entfernen, oder Fehler/Duplikat…'
-                        : isEn
-                          ? 'e.g. Correct division is Advanced, or updated studio bio...'
-                          : 'z. B. Richtige Division ist Advanced, oder aktualisierte Tanzschule…'
+                        ? pickPublic(
+                            {
+                              de: 'z. B. Bitte mein Profil aus dem Pro-Radar entfernen, oder Fehler/Duplikat…',
+                              en: 'e.g. Please remove my profile from the Pro Radar, or duplicate/typo…',
+                              fr: 'ex. Veuillez retirer mon profil du Radar, ou doublon/erreur…',
+                              pl: 'np. Proszę usunąć mój profil z Radaru, albo duplikat/błąd…',
+                            },
+                            pubLocale,
+                          )
+                        : pickPublic(
+                            {
+                              de: 'z. B. Richtige Division ist Advanced, oder aktualisierte Tanzschule…',
+                              en: 'e.g. Correct division is Advanced, or updated studio bio...',
+                              fr: 'ex. La bonne division est Advanced, ou école mise à jour…',
+                              pl: 'np. Prawidłowa dywizja to Advanced, albo zaktualizowana szkoła…',
+                            },
+                            pubLocale,
+                          )
                     }
                     class="w-full px-3 py-2 rounded-xl bg-wcsNavy-50 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-sm text-wcsNavy-900 dark:text-white placeholder:text-wcsNavy-400 focus:outline-none focus:ring-2 focus:ring-wcsPink-500/60"
                   />
@@ -1084,12 +1528,24 @@ export function ProsPage() {
                 <label class="block space-y-1 text-xs font-bold text-wcsNavy-700 dark:text-slate-200">
                   <span>
                     {isRemovalCategory
-                      ? isEn
-                        ? 'Website / Instagram for verification (optional)'
-                        : 'Website / Instagram zur Verifizierung (optional)'
-                      : isEn
-                        ? 'Source URL (optional)'
-                        : 'Quellen-URL (optional)'}
+                      ? pickPublic(
+                          {
+                            de: 'Website / Instagram zur Verifizierung (optional)',
+                            en: 'Website / Instagram for verification (optional)',
+                            fr: 'Site web / Instagram pour vérification (optionnel)',
+                            pl: 'Strona / Instagram do weryfikacji (opcjonalnie)',
+                          },
+                          pubLocale,
+                        )
+                      : pickPublic(
+                          {
+                            de: 'Quellen-URL (optional)',
+                            en: 'Source URL (optional)',
+                            fr: 'URL de source (optionnel)',
+                            pl: 'Link do źródła (opcjonalnie)',
+                          },
+                          pubLocale,
+                        )}
                   </span>
                   <input
                     type="url"
@@ -1103,12 +1559,24 @@ export function ProsPage() {
                 <label class="block space-y-1 text-xs font-bold text-wcsNavy-700 dark:text-slate-200">
                   <span>
                     {isRemovalCategory
-                      ? isEn
-                        ? 'Your email (required for confirmation link) *'
-                        : 'Deine E-Mail (Pflicht für Bestätigungslink) *'
-                      : isEn
-                        ? 'Your email for replies (optional)'
-                        : 'Deine E-Mail für Rückfragen (optional)'}
+                      ? pickPublic(
+                          {
+                            de: 'Deine E-Mail (Pflicht für Bestätigungslink) *',
+                            en: 'Your email (required for confirmation link) *',
+                            fr: 'Votre e-mail (requis pour le lien de confirmation) *',
+                            pl: 'Twój e-mail (wymagany do linku potwierdzającego) *',
+                          },
+                          pubLocale,
+                        )
+                      : pickPublic(
+                          {
+                            de: 'Deine E-Mail für Rückfragen (optional)',
+                            en: 'Your email for replies (optional)',
+                            fr: 'Votre e-mail pour réponse (optionnel)',
+                            pl: 'Twój e-mail do kontaktu (opcjonalnie)',
+                          },
+                          pubLocale,
+                        )}
                   </span>
                   <input
                     type="email"
@@ -1130,7 +1598,10 @@ export function ProsPage() {
                     onClick={() => setEditModalOpen(false)}
                     class="px-3.5 py-2 rounded-xl text-xs font-semibold text-wcsNavy-600 dark:text-slate-300 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-700 cursor-pointer"
                   >
-                    {isEn ? 'Cancel' : 'Abbrechen'}
+                    {pickPublic(
+                      { de: 'Abbrechen', en: 'Cancel', fr: 'Annuler', pl: 'Anuluj' },
+                      pubLocale,
+                    )}
                   </button>
                   <button
                     type="submit"
@@ -1142,16 +1613,29 @@ export function ProsPage() {
                     }`}
                   >
                     {editSubmitting
-                      ? isEn
-                        ? 'Sending…'
-                        : 'Sende…'
+                      ? pickPublic(
+                          { de: 'Sende…', en: 'Sending…', fr: 'Envoi…', pl: 'Wysyłanie…' },
+                          pubLocale,
+                        )
                       : isRemovalCategory
-                        ? isEn
-                          ? 'Request removal'
-                          : 'Löschung beantragen'
-                        : isEn
-                          ? 'Send suggestion'
-                          : 'Hinweis senden'}
+                        ? pickPublic(
+                            {
+                              de: 'Löschung beantragen',
+                              en: 'Request removal',
+                              fr: 'Demander la suppression',
+                              pl: 'Zgłoś usunięcie',
+                            },
+                            pubLocale,
+                          )
+                        : pickPublic(
+                            {
+                              de: 'Hinweis senden',
+                              en: 'Send suggestion',
+                              fr: 'Envoyer la suggestion',
+                              pl: 'Wyślij propozycję',
+                            },
+                            pubLocale,
+                          )}
                   </button>
                 </div>
               </form>

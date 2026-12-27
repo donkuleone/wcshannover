@@ -5,11 +5,12 @@ import { Header } from '../components/Header.tsx';
 import { SubmitEventModal } from '../components/SubmitEventModal.tsx';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { ACTIVE_BRAND, SITE_CONFIG } from '../lib/config.ts';
-import { getCurrentLocale, getLocalizedRoute, t } from '../lib/i18n.ts';
+import { getCurrentLocale, getCurrentPublicLocale, getLocalizedRoute, pickPublic, t } from '../lib/i18n.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
 
 export function BpmPage() {
   const locale = getCurrentLocale();
+  const pubLocale = getCurrentPublicLocale();
   const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
   const [submitModalOpen, setSubmitModalOpen] = useState(false);
 
@@ -21,7 +22,7 @@ export function BpmPage() {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   };
 
-  const zones = getWcsTempoZones(locale);
+  const zones = getWcsTempoZones(pubLocale);
 
   return (
     <div class="min-h-screen flex flex-col">
@@ -54,20 +55,42 @@ export function BpmPage() {
                     href={getLocalizedRoute('home', locale)}
                     class="text-wcsNavy-600 dark:text-slate-400 hover:text-wcsPink-500 transition-colors"
                   >
-                    {t('common.home', locale)}
+                    {pickPublic(
+                      { de: 'Startseite', en: 'Home', fr: 'Accueil', pl: 'Strona główna' },
+                      pubLocale,
+                    )}
                   </a>
                   <span class="text-wcsNavy-400 dark:text-slate-600">/</span>
                   <span class="text-wcsPink-600 dark:text-wcsPink-400 font-bold">
-                    {t('bpm.breadcrumb', locale)}
+                    {pickPublic(
+                      { de: t('bpm.breadcrumb', locale), en: t('bpm.breadcrumb', locale), fr: 'Compteur BPM', pl: 'Licznik BPM' },
+                      pubLocale,
+                    )}
                   </span>
                 </div>
 
                 <div class="space-y-1.5 sm:space-y-2">
                   <h1 class="text-xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white leading-tight">
-                    {t('bpm.heading', locale)}
+                    {pickPublic(
+                      {
+                        de: t('bpm.heading', locale),
+                        en: t('bpm.heading', locale),
+                        fr: 'Compteur BPM West Coast Swing',
+                        pl: 'Licznik BPM West Coast Swing',
+                      },
+                      pubLocale,
+                    )}
                   </h1>
                   <p class="text-xs sm:text-sm lg:text-base text-wcsNavy-700 dark:text-slate-300 leading-relaxed">
-                    {t('bpm.lead', locale)}
+                    {pickPublic(
+                      {
+                        de: t('bpm.lead', locale),
+                        en: t('bpm.lead', locale),
+                        fr: 'Mesurez instantanément le tempo de n’importe quel morceau – idéal pour l’entraînement, la danse sociale et les playlists.',
+                        pl: 'Zmierz natychmiast tempo dowolnego utworu – idealne do treningu, social dance i układania playlist.',
+                      },
+                      pubLocale,
+                    )}
                   </p>
                 </div>
               </div>
@@ -88,10 +111,26 @@ export function BpmPage() {
           <aside class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 shadow-sm p-5 sm:p-6 space-y-4">
             <div>
               <span class="block text-[11px] font-bold uppercase tracking-wider text-wcsPink-500">
-                {t('bpm.zonesEyebrow', locale)}
+                {pickPublic(
+                  {
+                    de: t('bpm.zonesEyebrow', locale),
+                    en: t('bpm.zonesEyebrow', locale),
+                    fr: 'Repères pour la pratique & les soirées',
+                    pl: 'Wskazówka do treningu i imprez',
+                  },
+                  pubLocale,
+                )}
               </span>
               <h2 class="text-lg font-extrabold text-wcsNavy-900 dark:text-white">
-                {t('bpm.zonesHeading', locale)}
+                {pickPublic(
+                  {
+                    de: t('bpm.zonesHeading', locale),
+                    en: t('bpm.zonesHeading', locale),
+                    fr: 'Zones de tempo WCS typiques',
+                    pl: 'Typowe zakresy tempa WCS',
+                  },
+                  pubLocale,
+                )}
               </h2>
             </div>
 
@@ -131,13 +170,37 @@ export function BpmPage() {
               class="group rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-500/60 p-4 transition-colors space-y-1"
             >
               <span class="text-xs font-bold text-wcsPink-600 dark:text-wcsPink-400">
-                {t('bpm.card.musicEyebrow', locale)}
+                {pickPublic(
+                  {
+                    de: t('bpm.card.musicEyebrow', locale),
+                    en: t('bpm.card.musicEyebrow', locale),
+                    fr: 'Musique & pratique',
+                    pl: 'Muzyka i trening',
+                  },
+                  pubLocale,
+                )}
               </span>
               <h3 class="text-sm font-extrabold text-wcsNavy-900 dark:text-white group-hover:text-wcsPink-500 transition-colors">
-                {t('bpm.card.musicTitle', locale)}
+                {pickPublic(
+                  {
+                    de: t('bpm.card.musicTitle', locale),
+                    en: t('bpm.card.musicTitle', locale),
+                    fr: 'Playlist Spotify de la communauté ↗',
+                    pl: 'Playlista Spotify społeczności ↗',
+                  },
+                  pubLocale,
+                )}
               </h3>
               <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
-                {t('bpm.card.musicDesc', locale)}
+                {pickPublic(
+                  {
+                    de: t('bpm.card.musicDesc', locale),
+                    en: t('bpm.card.musicDesc', locale),
+                    fr: 'Morceaux WCS sélectionnés du groove lent aux hits pop rapides.',
+                    pl: 'Wyselekcjonowane utwory WCS – od wolnego groove’u po szybkie hity popowe.',
+                  },
+                  pubLocale,
+                )}
               </p>
             </a>
 
@@ -147,13 +210,37 @@ export function BpmPage() {
               class="group rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-500/60 p-4 transition-colors space-y-1"
             >
               <span class="text-xs font-bold text-wcsPink-600 dark:text-wcsPink-400">
-                {t('bpm.card.plannerEyebrow', locale)}
+                {pickPublic(
+                  {
+                    de: t('bpm.card.plannerEyebrow', locale),
+                    en: t('bpm.card.plannerEyebrow', locale),
+                    fr: 'Agenda & déplacements',
+                    pl: 'Planowanie wydarzeń i wyjazdów',
+                  },
+                  pubLocale,
+                )}
               </span>
               <h3 class="text-sm font-extrabold text-wcsNavy-900 dark:text-white group-hover:text-wcsPink-500 transition-colors">
-                {t('bpm.card.plannerTitle', locale)}
+                {pickPublic(
+                  {
+                    de: t('bpm.card.plannerTitle', locale),
+                    en: t('bpm.card.plannerTitle', locale),
+                    fr: 'Planificateur d’événements →',
+                    pl: 'Planer wydarzeń →',
+                  },
+                  pubLocale,
+                )}
               </h3>
               <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
-                {t('bpm.card.plannerDesc', locale)}
+                {pickPublic(
+                  {
+                    de: t('bpm.card.plannerDesc', locale),
+                    en: t('bpm.card.plannerDesc', locale),
+                    fr: 'Planifiez vos week-ends WSDC et workshops avec la frise annuelle.',
+                    pl: 'Planuj weekendy WSDC i warsztaty w widoku osi czasu.',
+                  },
+                  pubLocale,
+                )}
               </p>
             </a>
 

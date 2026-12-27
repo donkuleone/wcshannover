@@ -1769,8 +1769,10 @@ export function t(
  */
 export function pickPublic<T>(
   values: { de: T; en: T; fr?: T; pl?: T },
-  locale: Locale = getCurrentLocale(),
+  locale: PublicLocale = getCurrentLocale(),
 ): T {
+  if (locale === 'fr') return values.fr ?? values.en;
+  if (locale === 'pl') return values.pl ?? values.en;
   if (
     localeOverride === null &&
     ACTIVE_BRAND.id === 'sugarpush' &&

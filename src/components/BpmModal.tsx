@@ -1,4 +1,4 @@
-import { getCurrentLocale } from '../lib/i18n.ts';
+import { getCurrentPublicLocale, pickPublic } from '../lib/i18n.ts';
 import { BpmCounter, getWcsTempoMeta } from './BpmCounter.tsx';
 
 export { getWcsTempoMeta };
@@ -10,7 +10,7 @@ interface BpmModalProps {
 
 export function BpmModal({ open, onClose }: BpmModalProps) {
   if (!open) return null;
-  const locale = getCurrentLocale();
+  const pubLocale = getCurrentPublicLocale();
 
   return (
     <div
@@ -29,18 +29,35 @@ export function BpmModal({ open, onClose }: BpmModalProps) {
         <div class="flex items-center justify-between gap-2">
           <div>
             <h3 id="bpm-modal-title" class="text-lg font-extrabold text-wcsNavy-900 dark:text-white">
-              {locale === 'en' ? 'BPM Counter' : 'BPM-Zähler'}
+              {pickPublic(
+                { de: 'BPM-Zähler', en: 'BPM Counter', fr: 'Compteur BPM', pl: 'Licznik BPM' },
+                pubLocale,
+              )}
             </h3>
             <p class="text-xs text-wcsNavy-500 dark:text-slate-400">
-              {locale === 'en'
-                ? 'Tap the pad to the beat of the music.'
-                : 'Tippe im Takt der Musik auf die Fläche.'}
+              {pickPublic(
+                {
+                  de: 'Tippe im Takt der Musik auf die Fläche.',
+                  en: 'Tap the pad to the beat of the music.',
+                  fr: 'Tapez sur la zone au rythme de la musique.',
+                  pl: 'Stukaj w panel w rytm muzyki.',
+                },
+                pubLocale,
+              )}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label={locale === 'en' ? 'Close BPM counter' : 'BPM-Zähler schließen'}
+            aria-label={pickPublic(
+              {
+                de: 'BPM-Zähler schließen',
+                en: 'Close BPM counter',
+                fr: 'Fermer le compteur BPM',
+                pl: 'Zamknij licznik BPM',
+              },
+              pubLocale,
+            )}
             class="p-2 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-500 hover:text-wcsNavy-900 dark:hover:text-white cursor-pointer"
           >
             ✕

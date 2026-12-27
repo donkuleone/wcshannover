@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
-import { getCurrentLocale, getLocalizedRoute, type Locale } from '../lib/i18n.ts';
+import {
+  getCurrentLocale,
+  getCurrentPublicLocale,
+  getLocalizedRoute,
+  pickPublic,
+  type PublicLocale,
+} from '../lib/i18n.ts';
 
 const DEBOUNCE_MS = 180;
 const AUTO_RESET_MS = 2500;
@@ -85,34 +91,138 @@ export const WCS_TEMPO_ZONES_EN: readonly WcsTempoZone[] = [
   },
 ] as const;
 
-export function getWcsTempoZones(locale: Locale = 'de'): readonly WcsTempoZone[] {
+export const WCS_TEMPO_ZONES_FR: readonly WcsTempoZone[] = [
+  {
+    range: '< 88 BPM',
+    label: 'Lent · Blues / Acoustique',
+    shortTitle: 'Lent (Blues & Acoustique)',
+    description: 'Beaucoup d’espace pour la musicalité, les ralentis, le body movement et une connexion expressive.',
+    cls: 'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300',
+    dotColor: '#0ea5e9',
+  },
+  {
+    range: '88–108 BPM',
+    label: 'Groove WCS classique',
+    shortTitle: 'Groove WCS classique',
+    description: 'La zone de confort typique du West Coast Swing pour la danse sociale, des bases fluides et des variations détendues.',
+    cls: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
+    dotColor: '#10b981',
+  },
+  {
+    range: '109–120 BPM',
+    label: 'Up-Tempo · Social dynamique',
+    shortTitle: 'Up-Tempo (Pop & Funk)',
+    description: 'Morceaux pop, funk et R&B entraînants avec du drive et des triple steps précis.',
+    cls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
+    dotColor: '#f59e0b',
+  },
+  {
+    range: '> 120 BPM',
+    label: 'Très rapide · Haute énergie',
+    shortTitle: 'Très rapide (High Energy)',
+    description: 'Pas compacts, cadre réactif et énergie sportive – idéal pour des moments forts en soirée.',
+    cls: 'bg-wcsPink-100 text-wcsPink-700 dark:bg-wcsPink-900/40 dark:text-wcsPink-300',
+    dotColor: '#E83E8C',
+  },
+] as const;
+
+export const WCS_TEMPO_ZONES_PL: readonly WcsTempoZone[] = [
+  {
+    range: '< 88 BPM',
+    label: 'Wolno · Blues / Akustycznie',
+    shortTitle: 'Wolno (Blues & Acoustic)',
+    description: 'Dużo przestrzeni na muzykalność, zwolnienia, body movement i ekspresyjną komunikację.',
+    cls: 'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300',
+    dotColor: '#0ea5e9',
+  },
+  {
+    range: '88–108 BPM',
+    label: 'Klasyczny groove WCS',
+    shortTitle: 'Klasyczny groove WCS',
+    description: 'Typowy zakres komfortu dla West Coast Swing – idealny do social dance, płynnych podstaw i spokojnych wariacji.',
+    cls: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
+    dotColor: '#10b981',
+  },
+  {
+    range: '109–120 BPM',
+    label: 'Up-Tempo · Żywy social dance',
+    shortTitle: 'Up-Tempo (Pop & Funk)',
+    description: 'Energiczne utwory pop, funk i R&B z wyraźnym rytmem i sprężystymi triple stepami.',
+    cls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
+    dotColor: '#f59e0b',
+  },
+  {
+    range: '> 120 BPM',
+    label: 'Bardzo szybko · Wysoka energia',
+    shortTitle: 'Bardzo szybko (High Energy)',
+    description: 'Kompaktowe kroki, precyzyjna rama i sportowa energia – świetne na energetyczne momenty na imprezie.',
+    cls: 'bg-wcsPink-100 text-wcsPink-700 dark:bg-wcsPink-900/40 dark:text-wcsPink-300',
+    dotColor: '#E83E8C',
+  },
+] as const;
+
+export function getWcsTempoZones(locale: PublicLocale = 'de'): readonly WcsTempoZone[] {
+  if (locale === 'fr') return WCS_TEMPO_ZONES_FR;
+  if (locale === 'pl') return WCS_TEMPO_ZONES_PL;
   return locale === 'en' ? WCS_TEMPO_ZONES_EN : WCS_TEMPO_ZONES;
 }
 
-export function getWcsTempoMeta(bpm: number, locale: Locale = 'de') {
+export function getWcsTempoMeta(bpm: number, locale: PublicLocale = 'de') {
   if (bpm < 88) {
     return {
-      label: locale === 'en' ? 'Slow · Blues / Acoustic feel' : 'Langsam · Blues / Acoustic-Feel',
+      label: pickPublic(
+        {
+          de: 'Langsam · Blues / Acoustic-Feel',
+          en: 'Slow · Blues / Acoustic feel',
+          fr: 'Lent · Blues / Acoustique',
+          pl: 'Wolno · Blues / Akustycznie',
+        },
+        locale,
+      ),
       trackZone: 'Langsam (< 88)',
       cls: 'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300',
     };
   }
   if (bpm <= 108) {
     return {
-      label: locale === 'en' ? 'Classic WCS Groove' : 'Klassischer WCS-Groove',
+      label: pickPublic(
+        {
+          de: 'Klassischer WCS-Groove',
+          en: 'Classic WCS Groove',
+          fr: 'Groove WCS classique',
+          pl: 'Klasyczny groove WCS',
+        },
+        locale,
+      ),
       trackZone: 'Klassischer WCS-Groove (88–108)',
       cls: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
     };
   }
   if (bpm <= 120) {
     return {
-      label: locale === 'en' ? 'Up-Tempo · Lively Social Dance' : 'Up-Tempo · Flotter Social Dance',
+      label: pickPublic(
+        {
+          de: 'Up-Tempo · Flotter Social Dance',
+          en: 'Up-Tempo · Lively Social Dance',
+          fr: 'Up-Tempo · Social dynamique',
+          pl: 'Up-Tempo · Żywy social dance',
+        },
+        locale,
+      ),
       trackZone: 'Up-Tempo (109–120)',
       cls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
     };
   }
   return {
-    label: locale === 'en' ? 'Very Fast · High Energy' : 'Sehr schnell · High-Energy',
+    label: pickPublic(
+      {
+        de: 'Sehr schnell · High-Energy',
+        en: 'Very Fast · High Energy',
+        fr: 'Très rapide · Haute énergie',
+        pl: 'Bardzo szybko · Wysoka energia',
+      },
+      locale,
+    ),
     trackZone: 'Sehr schnell (> 120)',
     cls: 'bg-wcsPink-100 text-wcsPink-700 dark:bg-wcsPink-900/40 dark:text-wcsPink-300',
   };
@@ -132,6 +242,7 @@ export function BpmCounter({
   showStandaloneLink = false,
 }: BpmCounterProps) {
   const locale = getCurrentLocale();
+  const pubLocale = getCurrentPublicLocale();
   const [bpm, setBpm] = useState<number | null>(null);
   const [tapCount, setTapCount] = useState(0);
   const [pulsing, setPulsing] = useState(false);
@@ -255,7 +366,7 @@ export function BpmCounter({
     };
   }, [active, onEscape, registerTap, resetCounter]);
 
-  const meta = bpm !== null ? getWcsTempoMeta(bpm, locale) : null;
+  const meta = bpm !== null ? getWcsTempoMeta(bpm, pubLocale) : null;
   const isStandalone = variant === 'standalone';
 
   return (
@@ -276,7 +387,15 @@ export function BpmCounter({
         }`}
       >
         <span class="text-[11px] font-bold uppercase tracking-widest text-wcsPink-600 dark:text-wcsPink-400">
-          {locale === 'en' ? 'Tap here to the beat' : 'Hier im Beat tippen'}
+          {pickPublic(
+            {
+              de: 'Hier im Beat tippen',
+              en: 'Tap here to the beat',
+              fr: 'Tapez ici au rythme',
+              pl: 'Stukaj tutaj w rytm',
+            },
+            pubLocale,
+          )}
         </span>
 
         <div class="flex items-baseline justify-center gap-2">
@@ -301,34 +420,74 @@ export function BpmCounter({
               : 'bg-wcsNavy-150 dark:bg-wcsNavy-800 text-wcsNavy-800 dark:text-slate-300'
           }`}
         >
-          {meta ? meta.label : locale === 'en' ? 'Ready to measure' : 'Bereit zum Messen'}
+          {meta
+            ? meta.label
+            : pickPublic(
+                {
+                  de: 'Bereit zum Messen',
+                  en: 'Ready to measure',
+                  fr: 'Prêt à mesurer',
+                  pl: 'Gotowy do pomiaru',
+                },
+                pubLocale,
+              )}
         </span>
 
         <span id="bpm-tap-info" class="text-[11px] font-medium text-wcsNavy-500 dark:text-slate-400">
           {tapCount === 0
-            ? locale === 'en'
-              ? 'Tap at least twice to the beat of the song'
-              : 'Tippe mindestens 2× im Takt des Songs'
+            ? pickPublic(
+                {
+                  de: 'Tippe mindestens 2× im Takt des Songs',
+                  en: 'Tap at least twice to the beat of the song',
+                  fr: 'Tapez au moins 2× au rythme du morceau',
+                  pl: 'Stuknij co najmniej 2× w rytm utworu',
+                },
+                pubLocale,
+              )
             : tapCount === 1
-              ? locale === 'en'
-                ? '1st beat recorded – keep tapping...'
-                : '1. Beat erfasst – weiter tippen...'
-              : locale === 'en'
-                ? `Averaged over ${tapCount} taps`
-                : `Gemittelt über ${tapCount} Taps`}
+              ? pickPublic(
+                  {
+                    de: '1. Beat erfasst – weiter tippen...',
+                    en: '1st beat recorded – keep tapping...',
+                    fr: '1er temps enregistré – continuez...',
+                    pl: '1. uderzenie zapisane – stukaj dalej...',
+                  },
+                  pubLocale,
+                )
+              : pickPublic(
+                  {
+                    de: `Gemittelt über ${tapCount} Taps`,
+                    en: `Averaged over ${tapCount} taps`,
+                    fr: `Moyenne sur ${tapCount} frappes`,
+                    pl: `Średnia z ${tapCount} stuknięć`,
+                  },
+                  pubLocale,
+                )}
         </span>
       </button>
 
       <div class="flex flex-wrap items-center justify-between gap-2 sm:gap-3 pt-0.5">
         <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400 leading-snug">
-          {locale === 'en'
-            ? 'Resets automatically after a 2.5s pause.'
-            : 'Startet nach 2,5 Sek. Pause automatisch neu.'}
+          {pickPublic(
+            {
+              de: 'Startet nach 2,5 Sek. Pause automatisch neu.',
+              en: 'Resets automatically after a 2.5s pause.',
+              fr: 'Se réinitialise automatiquement après 2,5 s de pause.',
+              pl: 'Resetuje się automatycznie po 2,5 s przerwy.',
+            },
+            pubLocale,
+          )}
           <br class="hidden sm:inline" />
           <span class="hidden sm:inline">
-            {locale === 'en'
-              ? 'On desktop, you can also press Space.'
-              : 'Am PC funktioniert auch die Leertaste.'}
+            {pickPublic(
+              {
+                de: 'Am PC funktioniert auch die Leertaste.',
+                en: 'On desktop, you can also press Space.',
+                fr: 'Sur ordinateur, la barre d’espace fonctionne aussi.',
+                pl: 'Na komputerze działa także klawisz Spacja.',
+              },
+              pubLocale,
+            )}
           </span>
         </p>
 
@@ -339,7 +498,15 @@ export function BpmCounter({
               onClick={() => trackUmamiEvent('BPM-Zähler: Standalone öffnen')}
               class="shrink-0 px-3 py-2 rounded-xl text-xs font-semibold text-wcsNavy-700 dark:text-slate-300 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
             >
-              {locale === 'en' ? 'Open full page ↗' : 'Als eigene Seite ↗'}
+              {pickPublic(
+                {
+                  de: 'Als eigene Seite ↗',
+                  en: 'Open full page ↗',
+                  fr: 'Ouvrir en pleine page ↗',
+                  pl: 'Otwórz pełną stronę ↗',
+                },
+                pubLocale,
+              )}
             </a>
           )}
           <button
@@ -348,7 +515,10 @@ export function BpmCounter({
             onClick={() => resetCounter(true)}
             class="shrink-0 px-4 py-2 rounded-xl text-xs font-bold bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-200 hover:bg-wcsNavy-150 dark:hover:bg-slate-800 border border-wcsNavy-200 dark:border-slate-700 transition-colors cursor-pointer"
           >
-            {locale === 'en' ? 'Reset' : 'Zurücksetzen'}
+            {pickPublic(
+              { de: 'Zurücksetzen', en: 'Reset', fr: 'Réinitialiser', pl: 'Resetuj' },
+              pubLocale,
+            )}
           </button>
         </div>
       </div>

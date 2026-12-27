@@ -150,12 +150,18 @@ describe('static city & WSDC country landing pages (Split-Indexing)', () => {
     expect(hhPageWithWsdc.events.some((e) => e.id === 'hh-wsdc-1')).toBe(true);
 
     expect(hhHtml).not.toContain('href="/events/?cats=all&amp;reg=all&amp;pro=all&amp;wsdc=all&amp;city=hamburg"');
-    expect(hhHtml).toContain('href="/planer/?cats=all&amp;reg=all&amp;pro=all&amp;wsdc=all&amp;city=hamburg" rel="nofollow"');
-    expect(hhHtml).toContain('href="/kalender/?cats=all&amp;reg=all&amp;pro=all&amp;wsdc=all&amp;city=hamburg" rel="nofollow"');
-    expect(hhHtml).toContain('href="/karte/?cats=all&amp;reg=all&amp;pro=all&amp;wsdc=all&amp;city=hamburg" rel="nofollow"');
+    expect(hhHtml).not.toContain('href="/planer/?cats=all&amp;reg=all&amp;pro=all&amp;wsdc=all&amp;city=hamburg"');
+    expect(hhHtml).not.toContain('href="/kalender/?cats=all&amp;reg=all&amp;pro=all&amp;wsdc=all&amp;city=hamburg"');
+    expect(hhHtml).not.toContain('href="/karte/?cats=all&amp;reg=all&amp;pro=all&amp;wsdc=all&amp;city=hamburg"');
+    expect(hhHtml).toContain('href="webcal://www.wcs-hannover.de/feeds/city-hamburg.ics" rel="nofollow"');
+    expect(hhHtml).toContain('Hamburg-Kalender abonnieren');
+    expect(hhHtml).toContain('id="copy-whatsapp-btn"');
+    expect(hhHtml).toContain('Für WhatsApp kopieren');
+    expect(hhHtml).toContain('Mehr Events entdecken →');
     expect(hhHtml).toContain('<section class="landing-hero">');
     expect(hhHtml).toContain('<div class="hero-eyebrow"><svg');
     expect(hhHtml).toContain('6 Events');
+    expect(hhHtml).toContain('class="list-filters"');
     expect(hhHtml).toContain('data-filter-btn="all"');
     expect(hhHtml).toContain('data-filter-cat="party"');
     expect(hhHtml).toContain('.wrap { width: 100%; max-width: 1024px; margin: 0 auto; padding-left: 1rem; padding-right: 1rem; }');

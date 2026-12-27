@@ -9,6 +9,7 @@ import {
   CALENDAR_FEEDS,
   buildAllCalendarFeeds,
   buildCalendarFeedIcs,
+  buildMultiEventIcsContent,
 } from './src/lib/calendarFeeds.ts';
 import { ACTIVE_BRAND, getLocalizedClaim } from './src/lib/config.ts';
 import { formatEventDateDisplay, getEventLinks } from './src/lib/events.ts';
@@ -1834,19 +1835,37 @@ function generateCalendarFeeds(): Plugin {
           return next();
         }
         const filename = pathname.slice('/feeds/'.length);
-        const feed = CALENDAR_FEEDS.find((f) => f.filename === filename);
-        if (!feed) return next();
-
         const eventsPath = path.resolve(process.cwd(), 'public/data/events.json');
         if (!fs.existsSync(eventsPath)) return next();
+
+        const feed = CALENDAR_FEEDS.find((f) => f.filename === filename);
+        const isCityFeed = !feed && filename.startsWith('city-') && filename.endsWith('.ics');
+        if (!feed && !isCityFeed) return next();
 
         try {
           const payload = loadMergedEventsFromDisk(eventsPath);
           const events = Array.isArray(payload.events) ? payload.events : [];
-          const ics = buildCalendarFeedIcs(feed, events);
+          let ics = '';
+          if (feed) {
+            ics = buildCalendarFeedIcs(feed, events);
+          } else {
+            const slug = filename.slice('city-'.length, -'.ics'.length);
+            const cityPage = selectCityLandingPages(events, ACTIVE_BRAND).find((c) => c.slug === slug);
+            if (!cityPage) return next();
+            const isSp = ACTIVE_BRAND.id === 'sugarpush';
+            ics = buildMultiEventIcsContent(cityPage.events, {
+              calendarName: `WCS ${cityPage.cityName} (${ACTIVE_BRAND.domain})`,
+              description: isSp
+                ? `West Coast Swing events in ${cityPage.cityName} from ${ACTIVE_BRAND.domain}.`
+                : `West Coast Swing Events in ${cityPage.cityName} von ${ACTIVE_BRAND.domain}.`,
+              domain: ACTIVE_BRAND.domain,
+              isSugarPush: isSp,
+              locale: isSp ? 'en' : 'de',
+            }).content;
+          }
           res.statusCode = 200;
           res.setHeader('Content-Type', 'text/calendar; charset=utf-8');
-          res.setHeader('Content-Disposition', `inline; filename="${feed.filename}"`);
+          res.setHeader('Content-Disposition', `inline; filename="${filename}"`);
           res.end(ics);
         } catch (err) {
           console.error('✗ Fehler beim Ausliefern des Kalender-Feeds:', err);
@@ -1868,8 +1887,24 @@ function generateCalendarFeeds(): Plugin {
         for (const item of generated) {
           fs.writeFileSync(path.join(feedsDir, item.feed.filename), item.content, 'utf8');
         }
+        const cityPages = selectCityLandingPages(payload.events, ACTIVE_BRAND);
+        const isSp = ACTIVE_BRAND.id === 'sugarpush';
+        for (const cityPage of cityPages) {
+          const cityIcs = buildMultiEventIcsContent(cityPage.events, {
+            calendarName: `WCS ${cityPage.cityName} (${ACTIVE_BRAND.domain})`,
+            description: isSp
+              ? `West Coast Swing events in ${cityPage.cityName} from ${ACTIVE_BRAND.domain}.`
+              : `West Coast Swing Events in ${cityPage.cityName} von ${ACTIVE_BRAND.domain}.`,
+            domain: ACTIVE_BRAND.domain,
+            isSugarPush: isSp,
+            locale: isSp ? 'en' : 'de',
+          }).content;
+          fs.writeFileSync(path.join(feedsDir, `city-${cityPage.slug}.ics`), cityIcs, 'utf8');
+        }
         const summary = generated.map((g) => `${g.feed.id}=${g.count}`).join(', ');
-        console.log(`✓ Abonnierbare Kalender-Feeds generiert (${path.basename(OUT_DIR)}/feeds/*.ics): ${summary}`);
+        console.log(
+          `✓ Abonnierbare Kalender-Feeds generiert (${path.basename(OUT_DIR)}/feeds/*.ics): ${summary}, city=${cityPages.length}`,
+        );
       } catch (err) {
         console.error('✗ Fehler beim Generieren der Kalender-Feeds:', err);
       }

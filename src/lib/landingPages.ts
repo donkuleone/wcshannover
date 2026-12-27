@@ -14,7 +14,7 @@ import {
   buildUmamiScriptTag,
 } from './analytics.ts';
 import { ACTIVE_BRAND, CATEGORY_COLORS, LOGO_URL_CANDIDATES, type BrandConfig } from './config.ts';
-import { LOCATION_PIN_ICON_SVG, SPARKLE_ICON_SVG } from './brandIcons.ts';
+import { CALENDAR_ICON_SVG, LOCATION_PIN_ICON_SVG, SPARKLE_ICON_SVG } from './brandIcons.ts';
 import { formatEventDateDisplay } from './events.ts';
 import { getCategoryLabel, isProEvent, isRegionalEvent } from './filter.ts';
 import { formatCityDisplayName, resolveEventCountryCode } from './geo.ts';
@@ -423,11 +423,13 @@ h1 { margin: 0 0 0.5rem; font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; 
 .hero-stat-btn[aria-pressed="true"]:hover { background: var(--pink-hover); border-color: var(--pink-hover); color: #fff; }
 .event-item[hidden] { display: none; }
 .cta-row { display: flex; flex-wrap: wrap; gap: 0.55rem; margin: 0; }
-.btn { display: inline-flex; align-items: center; padding: 0.55rem 0.95rem; border-radius: 0.75rem; font-size: 0.84rem; font-weight: 700; border: 1px solid var(--border); background: var(--card); color: var(--text-strong); transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease; }
+.btn { display: inline-flex; align-items: center; gap: 0.42rem; padding: 0.55rem 0.95rem; border-radius: 0.75rem; font-size: 0.84rem; font-weight: 700; border: 1px solid var(--border); background: var(--card); color: var(--text-strong); cursor: pointer; font-family: inherit; transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease; }
+.btn svg { width: 15px; height: 15px; flex-shrink: 0; }
 .btn-primary { background: var(--pink); border-color: var(--pink); color: #fff; }
 .btn-primary:hover { background: var(--pink-hover); border-color: var(--pink-hover); color: #fff; }
 .btn:hover { border-color: var(--pink); color: var(--pink); }
 .btn-primary:hover { color: #fff; }
+.btn-copied { border-color: var(--pink); color: var(--pink-text); }
 @media (max-width: 640px) {
   main { padding-top: 1.15rem; padding-bottom: 2.25rem; }
   .landing-hero { padding: 1rem 1.05rem; border-radius: 1rem; }
@@ -907,9 +909,58 @@ export function renderLandingPageHtml(
     filterScriptHtml = `\n  <script>(function(){var btns=document.querySelectorAll('[data-filter-btn]');var items=document.querySelectorAll('.event-list .event-item[data-filter-cat]');if(!btns.length||!items.length)return;btns.forEach(function(btn){btn.addEventListener('click',function(){var f=btn.getAttribute('data-filter-btn');btns.forEach(function(b){b.setAttribute('aria-pressed',b===btn?'true':'false');});items.forEach(function(el){el.hidden=f!=='all'&&el.getAttribute('data-filter-cat')!==f;});});});})();</script>`;
   }
 
-  const primaryCtaHtml = isCountry
-    ? `        <a class="btn btn-primary" href="${escapeHtml(filterCtaHref)}" rel="nofollow">${escapeHtml(filterCtaLabel)}</a>\n`
-    : '';
+  let ctaRowHtml = '';
+  let shareScriptHtml = '';
+  if (isCountry) {
+    ctaRowHtml = `        <a class="btn btn-primary" href="${escapeHtml(filterCtaHref)}" rel="nofollow">${escapeHtml(filterCtaLabel)}</a>
+        <a class="btn" href="${escapeHtml(timelineCtaHref)}" rel="nofollow" aria-label="${escapeHtml(timelineAria)}">${escapeHtml(timelineLabel)}</a>
+        <a class="btn" href="${escapeHtml(calendarCtaHref)}" rel="nofollow" aria-label="${escapeHtml(calendarAria)}">${escapeHtml(calendarLabel)}</a>
+        <a class="btn" href="${escapeHtml(mapCtaHref)}" rel="nofollow" aria-label="${escapeHtml(mapAria)}">${escapeHtml(mapLabel)}</a>`;
+  } else {
+    const cityHost = baseOrigin.replace(/^https?:\/\//, '');
+    const webcalUrl = `webcal://${cityHost}/feeds/city-${page.slug}.ics`;
+    const subscribeLabel = pickPublic(
+      {
+        de: `${page.cityName}-Kalender abonnieren`,
+        en: `Subscribe to ${page.cityName} calendar`,
+        fr: `S'abonner au calendrier (${page.cityName})`,
+        pl: `Subskrybuj kalendarz (${page.cityName})`,
+      },
+      locale,
+    );
+    const whatsappLabel = pickPublic(
+      {
+        de: 'Für WhatsApp kopieren',
+        en: 'Copy for WhatsApp',
+        fr: 'Copier pour WhatsApp',
+        pl: 'Kopiuj do WhatsApp',
+      },
+      locale,
+    );
+    const copiedLabel = pickPublic(
+      {
+        de: 'Kopiert!',
+        en: 'Copied!',
+        fr: 'Copié !',
+        pl: 'Skopiowano!',
+      },
+      locale,
+    );
+    const exploreLabel = pickPublic(
+      {
+        de: 'Mehr Events entdecken →',
+        en: 'Explore more events →',
+        fr: 'Découvrir plus d’événements →',
+        pl: 'Odkryj więcej wydarzeń →',
+      },
+      locale,
+    );
+    const shareIconSvg = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+    ctaRowHtml = `        <a class="btn btn-primary" href="${escapeHtml(webcalUrl)}" rel="nofollow">${CALENDAR_ICON_SVG}<span>${escapeHtml(subscribeLabel)}</span></a>
+        <button type="button" id="copy-whatsapp-btn" class="btn" data-share-title="${escapeHtml(h1)}" data-share-url="${escapeHtml(canonicalUrl)}" data-copied-label="${escapeHtml(copiedLabel)}">${shareIconSvg}<span>${escapeHtml(whatsappLabel)}</span></button>
+        <a class="btn" href="${escapeHtml(homeHref)}">${escapeHtml(exploreLabel)}</a>`;
+    shareScriptHtml = `\n  <script>(function(){var btn=document.getElementById('copy-whatsapp-btn');if(!btn)return;var labelEl=btn.querySelector('span');var orig=labelEl?labelEl.textContent:'';btn.addEventListener('click',function(){var title=btn.getAttribute('data-share-title')||'';var url=btn.getAttribute('data-share-url')||'';var active=document.querySelector('[data-filter-btn][aria-pressed="true"]');var activeKey=active?active.getAttribute('data-filter-btn'):'all';var activeText=active&&activeKey!=='all'?(' · '+active.textContent.replace(/^\\s+|\\s+$/g,'')):'';var lines=['*'+title+activeText+'*',''];var items=document.querySelectorAll('.event-list .event-item');var shown=0;items.forEach(function(el){if(el.hidden||shown>=12)return;var d=el.querySelector('.event-date');var t=el.querySelector('.event-title');if(!t)return;lines.push('• '+(d?d.textContent.trim()+': ':'')+t.textContent.trim());shown++;});if(items.length>shown){lines.push('…');}lines.push('',url);var text=lines.join('\\n');var done=function(){if(labelEl){labelEl.textContent=btn.getAttribute('data-copied-label')||'Copied!';}btn.classList.add('btn-copied');setTimeout(function(){if(labelEl){labelEl.textContent=orig;}btn.classList.remove('btn-copied');},2200);};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done).catch(function(){var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){}document.body.removeChild(ta);});}else{var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){}document.body.removeChild(ta);}});})();</script>`;
+  }
 
   return `<!DOCTYPE html>
 <html lang="${locale}" data-brand="${escapeHtml(brand.id)}">
@@ -974,9 +1025,7 @@ ${ogAlternateTags}
       <h1>${escapeHtml(h1)}</h1>
       <p class="intro">${escapeHtml(intro)}</p>
 ${heroStatsHtml}      <div class="cta-row">
-${primaryCtaHtml}        <a class="btn" href="${escapeHtml(timelineCtaHref)}" rel="nofollow" aria-label="${escapeHtml(timelineAria)}">${escapeHtml(timelineLabel)}</a>
-        <a class="btn" href="${escapeHtml(calendarCtaHref)}" rel="nofollow" aria-label="${escapeHtml(calendarAria)}">${escapeHtml(calendarLabel)}</a>
-        <a class="btn" href="${escapeHtml(mapCtaHref)}" rel="nofollow" aria-label="${escapeHtml(mapAria)}">${escapeHtml(mapLabel)}</a>
+${ctaRowHtml}
       </div>
     </section>
 ${listFiltersHtml}    <section class="event-list">
@@ -989,7 +1038,7 @@ ${eventsHtml}
       <span>${escapeHtml(brand.title)}</span>
       <span><a href="${escapeHtml(homeHref)}">${escapeHtml(homeLabel)}</a> · <a href="${escapeHtml(getLandingRouteHref('events', locale, brand))}">${escapeHtml(pickPublic({ de: 'Events', en: 'Events', fr: 'Événements', pl: 'Wydarzenia' }, locale))}</a> · <a href="${escapeHtml(getLandingRouteHref('wsdc', locale, brand))}">WSDC</a></span>
     </div>
-  </footer>${filterScriptHtml}
+  </footer>${filterScriptHtml}${shareScriptHtml}
   ${brand.umamiWebsiteId ? buildInlineReadEngagementScript('Landingpage') : ''}
 </body>
 </html>

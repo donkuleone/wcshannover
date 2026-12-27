@@ -293,3 +293,11 @@ Wenn `sugarpush.dance/fr/` (bzw. später `/pl/`) als echte SEO-Präsenz live geh
   * `sheet_rules.md`: Leitlinie *„Global × Alle Sprachen, Lokal × 2“* + `source_lang`-Zuordnung ergänzt.
   * `update_socials_eu_west_fr_be.txt`, `update_socials_at_ch.txt`, `update_socials_eu_ost.txt`: neue FR-/Romandie-/Wallonie-Socials nativ mit `source_lang = 'fr'`, neue PL-Socials nativ mit `source_lang = 'pl'` (ohne DE-Übersetzungspflicht).
 
+### 11.9 PR 2b umgesetzt: Statische `/fr/`- & `/pl/`-Seiten, OG-Images & reziprokes `hreflang` (27.12.2026)
+* **`src/lib/multilangPages.ts`** (+ Unit-Tests `multilangPages.test.ts`): Erzeugt je 9 lokalisierte Kernseiten (`/fr/`, `/fr/planificateur/`, `/fr/evenements/`, `/fr/calendrier/`, `/fr/carte/`, `/fr/wsdc/`, `/fr/carte-du-monde/`, `/fr/pros/`, `/fr/bpm/` sowie `/pl/`, `/pl/planer/`, `/pl/wydarzenia/`, `/pl/kalendarz/`, `/pl/mapa/`, `/pl/wsdc/`, `/pl/mapa-swiata/`, `/pl/pros/`, `/pl/bpm/`) und gescopte Event-Detailseiten (**FR: 304**, **PL: 249**) mit `DanceEvent` / `CollectionPage` JSON-LD und strikt reziprokem `hreflang` (gemeinsames CSS `event-detail.<hash>.css`, 0 extra JS-Bloat).
+* **`src/lib/eventPageTemplate.ts` & `vite.config.ts`:** Reziproke `hreflangAlternates` auch auf EN/DE-Seiten auf `sugarpush.dance`; vollständige Aufnahme in `dist-sugarpush/sitemap.xml` (Gesamt-Deploy: **2.983 Dateien**, < 15 % vom 20.000-Limit).
+* **`src/lib/i18n.ts` & `src/components/Header.tsx`:** `comingSoon` entfernt → echte `<a href="/fr/" hreflang="fr">` & `<a href="/pl/" hreflang="pl">` Links im Globe-Dropdown und Mobil-Menü.
+* **OG-Images (`scripts/generate-sugarpush-og-images.mjs`):** Neue `1200×630`-Vorschaubilder `public/brands/sugarpush/og/fr.png` & `pl.png` generiert.
+* **`wcs-hannover.de`:** vollständig unverändert (`DE | EN`).
+
+

@@ -260,6 +260,36 @@ const CARDS = [
         <div class="mini-row"><span class="dot blue"></span><span>Contact by e-mail</span><span class="tag ">Private</span></div>
       </div>`,
   },
+  {
+    file: 'fr.png',
+    kicker: 'CALENDRIER WCS EN FRANÇAIS',
+    title: 'Événements West Coast Swing, Festivals WSDC & Socials',
+    subtitle: 'Festivals WSDC mondiaux, workshops Pro et soirées West Coast Swing en France, Romandie, Wallonie & au-delà.',
+    pills: ['WSDC Mondial', 'Workshops Pro', 'Socials FR/BE/CH', 'FR / EN'],
+    url: 'sugarpush.dance/fr/',
+    visual: `
+      <div class="visual-card">
+        <div class="mini-row"><span class="dot violet"></span><span>Festival WSDC · Europe &amp; Monde</span><span class="tag violet-tag">WSDC</span></div>
+        <div class="mini-row"><span class="dot amber"></span><span>Workshop Pro · Intensives</span><span class="tag amber-tag">Pro</span></div>
+        <div class="mini-row"><span class="dot teal"></span><span>Soirée WCS · FR, Romandie, BE</span><span class="tag teal-tag">Social</span></div>
+        <div class="mini-row"><span class="dot blue"></span><span>Calendrier &amp; Carte</span><span class="tag">FR</span></div>
+      </div>`,
+  },
+  {
+    file: 'pl.png',
+    kicker: 'KALENDARZ WCS PO POLSKU',
+    title: 'Wydarzenia West Coast Swing, Festiwale WSDC i Socials',
+    subtitle: 'Światowe festiwale WSDC, warsztaty Pro oraz lokalne imprezy West Coast Swing w Polsce i całej Europie.',
+    pills: ['WSDC Świat', 'Warsztaty Pro', 'Socials PL', 'PL / EN'],
+    url: 'sugarpush.dance/pl/',
+    visual: `
+      <div class="visual-card">
+        <div class="mini-row"><span class="dot violet"></span><span>Festiwal WSDC · Europa i Świat</span><span class="tag violet-tag">WSDC</span></div>
+        <div class="mini-row"><span class="dot amber"></span><span>Warsztaty Pro · Intensives</span><span class="tag amber-tag">Pro</span></div>
+        <div class="mini-row"><span class="dot teal"></span><span>Impreza WCS · Polska</span><span class="tag teal-tag">Social</span></div>
+        <div class="mini-row"><span class="dot blue"></span><span>Kalendarz i Mapa</span><span class="tag">PL</span></div>
+      </div>`,
+  },
 ];
 
 function renderCardHtml(card) {

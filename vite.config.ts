@@ -53,6 +53,16 @@ import {
   groupTimelineEventsByMonth,
 } from './src/lib/timeline.ts';
 import {
+  EXTRA_SEO_CORE_ROUTES,
+  buildSugarPushCoreRouteAlternates,
+  buildSugarPushEventAlternates,
+  getSugarPushEventLocales,
+  renderExtraLocaleCorePageHtml,
+  renderExtraLocaleEventDetailHtml,
+  type ExtraSeoLocale,
+} from './src/lib/multilangPages.ts';
+import { SUGARPUSH_MULTILANG_ROUTE_SLUGS, getLocalizedRoute } from './src/lib/i18n.ts';
+import {
   applyEventTranslation,
   type EventTranslationFields,
   type TranslationsPayload,
@@ -101,6 +111,26 @@ function loadMergedEnTranslationsFromDisk(
       }
     } catch (trErr) {
       console.warn(`⚠ Konnte ${path.basename(filePath)} nicht laden:`, trErr);
+    }
+  }
+  return merged;
+}
+
+function loadMergedLangTranslationsFromDisk(
+  dataDir: string,
+  lang: 'en' | 'fr' | 'pl',
+): Record<string, EventTranslationFields> {
+  const merged: Record<string, EventTranslationFields> = {};
+  for (const fileName of [`translations-${lang}.json`, `courses-translations-${lang}.json`]) {
+    const filePath = path.join(dataDir, fileName);
+    if (!fs.existsSync(filePath)) continue;
+    try {
+      const trPayload = JSON.parse(fs.readFileSync(filePath, 'utf8')) as Partial<TranslationsPayload>;
+      if (trPayload && typeof trPayload.translations === 'object' && trPayload.translations) {
+        Object.assign(merged, trPayload.translations);
+      }
+    } catch (trErr) {
+      console.warn(`⚠ Konnte ${fileName} nicht laden:`, trErr);
     }
   }
   return merged;
@@ -1103,6 +1133,11 @@ function generateEventDetailPages(): Plugin {
         const countryPages = selectWsdcCountryLandingPages(payload.events, ACTIVE_BRAND);
         const isSugarPush = ACTIVE_BRAND.id === 'sugarpush';
         const baseOrigin = ACTIVE_BRAND.canonicalUrl.replace(/\/$/, '');
+        const dataDir = path.dirname(translationsPath);
+        const frTranslations = isSugarPush ? loadMergedLangTranslationsFromDisk(dataDir, 'fr') : {};
+        const plTranslations = isSugarPush ? loadMergedLangTranslationsFromDisk(dataDir, 'pl') : {};
+        const multilangSitemapEntries: SitemapExtraEntry[] = [];
+        const extraLocaleEventCounts: Record<ExtraSeoLocale, number> = { fr: 0, pl: 0 };
 
         for (const ev of detailEvents) {
           const generatedLocales = getEventGeneratedLocales(ev, ACTIVE_BRAND);
@@ -1141,6 +1176,11 @@ function generateEventDetailPages(): Plugin {
             });
           }
 
+          const spEventAlternates = isSugarPush
+            ? buildSugarPushEventAlternates(ev, ACTIVE_BRAND)
+            : undefined;
+          const spEventLocales = isSugarPush ? getSugarPushEventLocales(ev, ACTIVE_BRAND) : [];
+
           if (generatedLocales.includes('de')) {
             fs.mkdirSync(deTargetDir, { recursive: true });
             const html = renderStaticEventDetailHtml(ev, payload.events, {
@@ -1148,6 +1188,7 @@ function generateEventDetailPages(): Plugin {
               landingLinks: landingLinksDe,
               context: deContext,
               externalAssets: { cssHref, scriptSrc: deScriptSrc },
+              hreflangAlternates: spEventAlternates,
             });
             fs.writeFileSync(path.join(deTargetDir, 'index.html'), html, 'utf8');
           }
@@ -1168,8 +1209,36 @@ function generateEventDetailPages(): Plugin {
               landingLinks: landingLinksEn,
               context: enContext,
               externalAssets: { cssHref, scriptSrc: enScriptSrc },
+              hreflangAlternates: spEventAlternates,
             });
             fs.writeFileSync(path.join(enTargetDir, 'index.html'), enHtml, 'utf8');
+          }
+
+          if (isSugarPush) {
+            const enFallback = enTranslations[ev.id];
+            for (const extraLoc of ['fr', 'pl'] as const) {
+              if (!spEventLocales.includes(extraLoc)) continue;
+              const extraDir = path.join(outDir, extraLoc, 'events', slug);
+              fs.mkdirSync(extraDir, { recursive: true });
+              const extraHtml = renderExtraLocaleEventDetailHtml({
+                locale: extraLoc,
+                event: ev,
+                localizedFields: extraLoc === 'fr' ? frTranslations[ev.id] : plTranslations[ev.id],
+                fallbackEnFields: enFallback,
+                brand: ACTIVE_BRAND,
+                cssHref,
+              });
+              fs.writeFileSync(path.join(extraDir, 'index.html'), extraHtml, 'utf8');
+              extraLocaleEventCounts[extraLoc] += 1;
+              if (isIndexableEventPage(ev, ACTIVE_BRAND)) {
+                multilangSitemapEntries.push({
+                  loc: `${baseOrigin}/${extraLoc}/events/${slug}/`,
+                  changefreq: 'weekly',
+                  priority: ev.wsdc ? '0.65' : '0.7',
+                  alternates: spEventAlternates,
+                });
+              }
+            }
           }
 
           if (!ev.wsdc) regionalCount += 1;
@@ -1277,19 +1346,57 @@ function generateEventDetailPages(): Plugin {
             );
           }
         }
+        if (isSugarPush) {
+          for (const routeKey of EXTRA_SEO_CORE_ROUTES) {
+            const slugPair = SUGARPUSH_MULTILANG_ROUTE_SLUGS[routeKey];
+            if (!slugPair) continue;
+            const enPath = getLocalizedRoute(routeKey, 'en', ACTIVE_BRAND);
+            const dePath = getLocalizedRoute(routeKey, 'de', ACTIVE_BRAND);
+            const alternates = buildSugarPushCoreRouteAlternates(
+              routeKey,
+              enPath,
+              dePath,
+              ACTIVE_BRAND,
+            );
+            for (const extraLoc of ['fr', 'pl'] as const) {
+              const relPath = slugPair[extraLoc];
+              const targetDir = path.join(outDir, relPath.replace(/^\/+/, ''));
+              fs.mkdirSync(targetDir, { recursive: true });
+              const html = renderExtraLocaleCorePageHtml({
+                locale: extraLoc,
+                routeKey,
+                events: payload.events,
+                brand: ACTIVE_BRAND,
+                cssHref,
+                enPath,
+                dePath,
+              });
+              fs.writeFileSync(path.join(targetDir, 'index.html'), html, 'utf8');
+              multilangSitemapEntries.push({
+                loc: `${baseOrigin}${relPath}`,
+                changefreq: routeKey === 'home' ? 'daily' : 'weekly',
+                priority: routeKey === 'home' ? '0.95' : '0.8',
+                alternates,
+              });
+            }
+          }
+        }
         const sitemapXml = buildSitemapXml(
           payload.events,
           todayIso,
           ACTIVE_BRAND,
-          [...landingSitemapEntries, ...proSitemapEntries],
+          [...landingSitemapEntries, ...proSitemapEntries, ...multilangSitemapEntries],
         );
         fs.writeFileSync(path.join(outDir, 'sitemap.xml'), sitemapXml, 'utf8');
         const enCoveragePct =
           detailEvents.length > 0
             ? Math.round((enTranslatedCount / detailEvents.length) * 100)
             : 100;
+        const extraSummary = isSugarPush
+          ? ` + FR (${extraLocaleEventCounts.fr} Events + 9 Kernseiten) & PL (${extraLocaleEventCounts.pl} Events + 9 Kernseiten)`
+          : '';
         console.log(
-          `✓ [${ACTIVE_BRAND.id}] Statische Event-Detailseiten generiert (DE + EN): ${regionalCount} regional, ${wsdcIndexCount} WSDC/Pro (index), ${wsdcNoindexCount} übrige (${enTranslatedCount}/${detailEvents.length} = ${enCoveragePct}% mit EN-Beschreibung) + ${cityPages.length} Städte- & ${countryPages.length} WSDC-Länder-Landingpages + sitemap.xml`,
+          `✓ [${ACTIVE_BRAND.id}] Statische Event-Detailseiten generiert (DE + EN): ${regionalCount} regional, ${wsdcIndexCount} WSDC/Pro (index), ${wsdcNoindexCount} übrige (${enTranslatedCount}/${detailEvents.length} = ${enCoveragePct}% mit EN-Beschreibung) + ${cityPages.length} Städte- & ${countryPages.length} WSDC-Länder-Landingpages${extraSummary} + sitemap.xml`,
         );
         if (missingEnEvents.length > 0) {
           const sample = missingEnEvents.slice(0, 5).join(', ');

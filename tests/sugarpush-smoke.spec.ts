@@ -632,6 +632,34 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
       expect(regionPillText).not.toContain('~');
     }
 
+    // 7. Regression: DE homepage filtered to Kraków (remapped distanceKm=0!) must still link
+    //    Polish non-WSDC events to EN fallback /events/<slug>/ (never broken /de/events/<slug>/ 404).
+    const distDirSugarPush = path.resolve(process.cwd(), 'dist-sugarpush');
+    await page.goto('/de/?cats=all&home=krakow&reg=local&q=Krak%C3%B3w', { waitUntil: 'networkidle' });
+    const krakowCardHrefs = await page
+      .locator('article a[href*="/events/"]')
+      .evaluateAll((els) =>
+        [...new Set(els.map((el) => el.getAttribute('href') || '').filter(Boolean))],
+      );
+    expect(krakowCardHrefs.length).toBeGreaterThan(0);
+    for (const href of krakowCardHrefs) {
+      if (/^https?:\/\//i.test(href)) continue;
+      const pathname = href.split('#')[0].split('?')[0];
+      const targetFile = path.join(distDirSugarPush, pathname.replace(/^\/+/, ''), 'index.html');
+      expect(
+        fs.existsSync(targetFile),
+        `Broken event card link on DE Kraków filter: ${href}`,
+      ).toBe(true);
+    }
+    const enFallbackHref = krakowCardHrefs.find(
+      (h) => h.startsWith('/events/') && h.includes('krakow'),
+    );
+    expect(enFallbackHref, 'Expected at least one Kraków EN fallback link (/events/...krakow...) on DE filter').toBeTruthy();
+    if (enFallbackHref) {
+      const resp = await page.goto(enFallbackHref, { waitUntil: 'networkidle' });
+      expect(resp?.status(), `Expected HTTP 200 for ${enFallbackHref}`).toBe(200);
+    }
+
     expect(errors).toEqual([]);
   });
 });

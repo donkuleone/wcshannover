@@ -52,9 +52,12 @@ export function isNonDachLocalSocial(
     Partial<Pick<WcsEvent, 'pro' | 'countryCode' | 'region' | 'regionLabel' | 'ort' | 'distanceKm'>>,
 ): boolean {
   if (ev.wsdc || ev.pro) return false;
-  if (isRegionalEvent({ wsdc: ev.wsdc, distanceKm: ev.distanceKm ?? null })) return false;
   const cc = resolveEventCountryCode(ev);
-  return Boolean(cc) && !isDachCountryCode(cc);
+  if (!cc || isDachCountryCode(cc)) return false;
+  // Every event within the 175 km Hannover radius is in DE (DACH). Checking
+  // countryCode first protects against client-side distanceKm remapping when
+  // the user chooses a non-Hannover home city (e.g. home=krakow -> distanceKm=0).
+  return true;
 }
 
 /**

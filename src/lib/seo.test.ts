@@ -20,6 +20,7 @@ import {
 } from './seo.ts';
 import { HANNOVER_BRAND_CONFIG } from '../brands/hannover/config.ts';
 import { SUGARPUSH_BRAND_CONFIG } from '../brands/sugarpush/config.ts';
+import { withHomeCityDistances } from './plannerFilter.ts';
 import type { WcsEvent } from './types.ts';
 
 function makeEvent(overrides: Partial<WcsEvent> = {}): WcsEvent {
@@ -171,6 +172,35 @@ describe('seo helpers (Paket 2 + WSDC Option 2)', () => {
     const hanXml = buildSitemapXml([frSocial, frPro], '2026-12-27', HANNOVER_BRAND_CONFIG);
     expect(hanXml).not.toContain(frSlug);
     expect(hanXml).toContain(buildEventSlug(frPro));
+  });
+
+  it('keeps EN fallback path for non-DACH socials even when distanceKm is remapped to 0 or null', () => {
+    const plSocial = makeEvent({
+      id: 'pl-social-krakow-test',
+      titel: 'Praktis WCS Kraków',
+      region: 'krakow',
+      regionLabel: 'Kraków',
+      countryCode: 'PL',
+      distanceKm: 755,
+      wsdc: false,
+      pro: false,
+      kategorie: 'party',
+      lat: 50.0647,
+      lng: 19.945,
+    });
+    const slug = buildEventSlug(plSocial);
+    expect(isNonDachLocalSocial(plSocial)).toBe(true);
+    expect(getEventDetailPath(plSocial, 'de', SUGARPUSH_BRAND_CONFIG)).toBe(`/events/${slug}/`);
+
+    const nullDist = { ...plSocial, distanceKm: null };
+    expect(isNonDachLocalSocial(nullDist)).toBe(true);
+    expect(getEventDetailPath(nullDist, 'de', SUGARPUSH_BRAND_CONFIG)).toBe(`/events/${slug}/`);
+
+    // Simulate user choosing Kraków as home city in the client-side filter (remaps distanceKm -> 0)
+    const [remapped] = withHomeCityDistances([plSocial], 'krakow', [50.0647, 19.945]);
+    expect(remapped.distanceKm).toBe(0);
+    expect(isNonDachLocalSocial(remapped)).toBe(true);
+    expect(getEventDetailPath(remapped, 'de', SUGARPUSH_BRAND_CONFIG)).toBe(`/events/${slug}/`);
   });
 
   it('builds deterministic German URL-safe slugs for dated, ongoing courses, and recurring socials', () => {

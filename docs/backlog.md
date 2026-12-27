@@ -843,6 +843,10 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
   * **Datenschutz / Cookie-Banner:** Ausschließliche Nutzung **reiner externer Links** (`target="_blank" rel="noopener noreferrer"`, **kein YouTube-Embed/iframe**). Vor dem Klick fließt keinerlei Datenverkehr an Google/YouTube → **kein Cookie-Banner nötig**, konsistent zum bestehenden `videoUrl`-Prinzip auf Event-Detailseiten.
   * **Auswahl-Regel (API-Key-frei):** **1× aktuell** (letzte 1–2 Jahre, z. B. Pro-Show / Finale) + **1× Klassiker** (hohe Aufrufe/Likes); ohne YouTube-API-Key über den wöchentlichen `pro_profiles`-Prompt gepflegt.
   * **Umgesetzt:** Migration `db/migrations/031_pro_video_highlights.sql` (`video_highlights`), Schema/Validation in `src/lib/proProfiles.ts`, Typ `ProVideoHighlight` in `src/lib/pros.ts`, UI-Rendering in `src/pages/ProsPage.tsx` (DE/EN/FR/PL, Umami-Event `Pro-Video-Highlight`), Admin-Editor + Feld-Sperre in `src/components/AdminProProfiles.tsx` + `src/lib/adminI18n.en.ts` sowie Prompt-Update in `prompts/update_pro_profiles.txt`.
+  * **Optionale Ausbaustufe *(aufgenommen am 27.12.2026 · offen)* – Automatisierte Anreicherung per YouTube Data API v3 (`YOUTUBE_API_KEY`):**
+    * **Kein Cookie-Banner nötig:** Solange der Key ausschließlich **serverseitig / in einem Skript oder GitHub Action** läuft (analog zu `GEMINI_API_KEY` für `translate-d1.mjs`) und im Frontend weiter nur reine externe Links stehen, fließt vor dem Klick kein Traffic an Google/YouTube.
+    * **Free Tier:** 10.000 Quota-Einheiten/Tag (0 €; `search.list` = 100, `videos.list` = 1) — reicht locker für wöchentliche Anreicherung aller Pros.
+    * **Umsetzung bei Bedarf:** Kleines Skript `scripts/fetch-pro-youtube-highlights.mjs`, das per Hybrid-Regel (**1× aktuell** + **1× Klassiker nach Likes/Views**) echte YouTube-Links zieht und per Admin-API in D1 speichert (`YOUTUBE_API_KEY` als GitHub-Secret, eingeschränkt auf *YouTube Data API v3*; kein Commit des Keys). Hinweis: kurz in `GEMINI.md` abgrenzen (Frontend weiterhin API-Key-frei, nur optionales Build-/Anreicherungsskript).
 
 
 

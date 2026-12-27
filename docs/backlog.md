@@ -742,4 +742,10 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
     * *Anwendungsfall:* Für langfristige WSDC-/Festival-Reiseplanung (z. B. Timeline) sollen sich **mehrere Kontinente gleichzeitig** auswählen lassen (z. B. *„Ich lebe in den USA und möchte WSDC-Events in USA + Australien + Europa zusammen sehen“*).
     * *Abgrenzung:* Ein eigener temporärer „Reise-Blick“-Modus/Banner (Option 3 aus den Mocks) wurde **bewusst verworfen**. Die Mehrfachauswahl (pro Layer oder im Regionen-Dropdown) bleibt als gezielter Ausbau für die Reiseplanung im Hinterkopf.
 
-
+* **Filter / Navigation: Schnell in ein einzelnes Land reinspringen *(aufgenommen am 27.12.2026 · Optionen zum Nachdenken)*:**
+  * **Ausgangslage / Anwendungsfall:** Neben der normalen Planung ab einem Heimatstandort wollen Nutzer:innen manchmal direkt das **Gesamtangebot eines Landes** sehen (z. B. *„Wie ist das Gesamtangebot in DE / Italien?“*). Aktuell filtert `getPlannerCountryOptions()` in `src/lib/plannerFilter.ts` zuerst durch die aktiven Scopes (`local / region / region`), sodass man alle drei Layer erst manuell auf `All` stellen muss, bevor z. B. Italien überhaupt im Dropdown erscheint.
+  * **Optionen:**
+    1. **Länder-Dropdown zeigt *immer alle Länder* & weitet beim Klick automatisch aus *(aktueller Favorit, noch in Überlegung)*:** `#planner-country-filter` listet alle Länder & Kontinente unabhängig vom aktuellen Umkreis. Beim Auswählen (z. B. `Italien`) werden `regionalScope`, `proScope` und `wsdcScope` automatisch auf `'all'` gesetzt – `homeCity` im `localStorage` bleibt unangetastet. Aus 4 Klicks wird 1 Klick, 0 neue UI-Elemente.
+    2. **Weltkarte als „Länder-Sprungbrett“:** Im Länder-/Cluster-Popup auf `WorldMapPage.tsx` ein Link *„Alle Events in diesem Land →“* direkt zu `/planer/?reg=all&pro=all&wsdc=all&country=IT`.
+    3. **Länder-Sprung aus der Freitextsuche:** Tippt jemand z. B. `Italien` / `Italy` ins Suchfeld, erscheint über den Treffern ein dezenter Chip *„Gesamtangebot in Italien anzeigen (n Events)“*.
+    4. **Länder-Übersichtsseiten als eigene Einstiegspunkte (SEO + Navigation):** Bestehende WSDC-Länder-Landingpages (`sugarpush.dance`) perspektivisch um eine kompakte Länder-Übersicht ergänzen.

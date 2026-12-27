@@ -209,3 +209,43 @@ Falls weitere Sprachen nach DE/EN (Stufe A: clientseitige UI-Sprachen, 0 extra H
 
 ### 10.6 Entscheidung / Timing
 * **Empfehlung (27.12.2026):** Weitere UI-Sprachen (`fr`, `es`, `pl`) noch **nicht** auf Vorrat live schalten, sondern erst bei konkretem Bedarf (z. B. gezielter Kurs-/Community-Rollout oder sichtbarer Traffic in den Stats), da jedes neue UI-Sprachpaket ab sofort bei allen neuen UI-Strings mitgepflegt werden muss (Wartungslast / I18n-Testabdeckung) und der Bestand an Event-Texten ohnehin noch auf DE/EN liegt.
+
+---
+
+## 11. Länder-Rollout-Plan (`sugarpush.dance`): FR → PL → ES (27.12.2026)
+
+**Ziel:** Gezieltes Wachstum über große europäische WCS-Hotspots mit starker Reisebewegung & Mundpropaganda – **außerhalb** von DACH, Benelux und englischsprachigen Ländern.
+
+### 11.1 Datenbasis (`public/data/events.json`, Stand 27.12.2026)
+* **#1 Frankreich (`FR`):** **75 aktive Einträge** (12 WSDC, 6 Pro, 57 Socials) – größter WCS-Hotspot Kontinentaleuropas außerhalb DACH/Benelux; hoher Sprach-Hebel (inkl. BE-Wallonie & Romandie).
+* **#2 Polen (`PL`):** **22 aktive Einträge** (4 WSDC, 1 Pro, 17 Socials) – extrem aktive, stark wachsende und reisefreudige Community (direkte Nachbarschaft zu DE/CZ/AT/HU); stärkerer Sprach-Effekt als Skandinavien (`SE`: 40, `NO`: 22, dort hohe Englisch-Akzeptanz).
+* **#3 Spanien (`ES`):** **16 aktive Einträge** (2 WSDC, 1 Pro, 13 Socials) – als späterer dritter Schritt interessant, insbesondere bei globalerer WSDC-Ausrichtung (inkl. Lateinamerika).
+
+### 11.2 Gezielte SEO-Seiten unter `/fr/` und `/pl/` (statt Vollmultiplikation)
+Wenn `sugarpush.dance/fr/` (bzw. später `/pl/`) als echte SEO-Präsenz live geht, **muss nicht jedes der ~952 Events in jede Sprache generiert werden**. Durch eine selektive Generierung bleibt das Build-/Cloudflare-Pages-Limit (20.000 Dateien) extrem entspannt:
+
+| Seitentyp unter `/fr/` (Beispiel Frankreich) | Anzahl ca. | Begründung |
+| :--- | ---: | :--- |
+| **Kern-Seiten** (`/fr/`, `/fr/planner/`, `/fr/events/`, `/fr/calendar/`, `/fr/map/`, `/fr/wsdc/`, `/fr/pros/`, `/fr/bpm/`, `/fr/world-map/`) | ~10–15 | Vollständige französische Einstiegs- & Tool-Seiten für Suche und Teilen |
+| **WSDC + Pro (Europa/Global)** | ~231 | Interessant für reisende französische Tänzer:innen |
+| **Lokale FR-Socials & FR-Kurse** (`source_lang = 'fr'`) | ~60–100+ | Echtes lokales Ranking & authentische Originaltexte |
+| **Gesamt pro Rollout-Sprache** | **~300–350 HTML-Dateien** | Statt ~952+ bei Vollmultiplikation; bleibt inkl. OG-Images locker im Free Tier |
+
+### 11.3 `hreflang`-Regeln (strikt pro Event)
+* `hreflang` muss **reziprok** (gegenseitig) sein: Jede `/fr/...`-Seite verweist auf die exakt gleichen tatsächlich existierenden Sprachversionen (`en`, `de`, `fr`, `x-default` → `en`).
+* **Nicht existierende Sprachversionen dürfen nie im `hreflang` stehen** (z. B. ein Hannover-Social hat nur `de` & `en`, aber **kein** `fr` – also steht `fr` dort nicht im `<head>`).
+* Die bestehende Split-Indexing-Grenze bleibt unverändert: `wcs-hannover.de` hält die kanonische Hoheit für regionale Events ≤ 175 km; `sugarpush.dance` verantwortet `/fr/` & `/pl/` inklusive Sitemap.
+* **OG-Images:** Neue teilbare Seiten (z. B. `/fr/`-Kernseiten) erhalten beim Rollout eigene `1200×630`-OG-Bilder (`npm run og:all`).
+
+### 11.4 Phasenplan
+1. **Phase A – Frankreich (`fr`) pilotieren**
+   * Globales Sprach-Dropdown (`🌐 EN ▾`) auf `sugarpush.dance` einführen (`wcs-hannover.de` bleibt beim binären DE/EN-Schalter).
+   * UI-Sprachpaket `fr` + Enum-Labels (Lazy-Load) ergänzen.
+   * Echte SEO-Kernseiten unter `/fr/` + Detailseiten für **WSDC/Pro + FR-Events** (`source_lang = 'fr'`) + reziprokes `hreflang` & `sitemap.xml`.
+   * Französischen Kurs- & Social-Radar gezielt vertiefen.
+   * Nach einigen Wochen in Umami & GSC messen (Traffic, Verweildauer, geteilte Links, Anfragen).
+2. **Phase B – Polen (`pl`) nach dem erprobten Muster**
+   * Sobald `fr` sauber läuft, dasselbe Template für `pl` (`/pl/` + WSDC/Pro + PL-Events mit `source_lang = 'pl'`) ausrollen.
+3. **Phase C – Optional: Spanien (`es`)**
+   * Erst bewerten, wenn `fr` und `pl` Traktion zeigen oder ein globalerer WSDC-Schub geplant ist.
+

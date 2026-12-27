@@ -311,6 +311,14 @@ Wenn `sugarpush.dance/fr/` (bzw. später `/pl/`) als echte SEO-Präsenz live geh
 * Da das geerbte Hannover-Highlights-Karussell auf `sugarpush.dance` (`/`, `/fr/`, `/pl/`) vier Brüche erzeugt (u. a. pauschales `WSDC Europe`, `berlin`-Default-Filter in `src/lib/plannerFilter.ts`, versteckte Kurse), liegt ein eigenes Living Design Document mit vier Alternativkonzepten (`A`–`D`), EN/FR/PL-Differenzierung, Vergleichsmatrix und offenen Entscheidungen (`HERO-E1`–`HERO-E6`) unter [`docs/sugarpush-hero-redesign.md`](./sugarpush-hero-redesign.md).
 * Interaktive HTML-Mockups zum direkten Vergleichen (EN / FR / PL, Desktop / Mobil 390px, Hell / Dunkel): [`docs/assets/hero-mockups/sugarpush-hero-mockups.html`](./assets/hero-mockups/sugarpush-hero-mockups.html).
 
+### 11.11b Datenbereinigung `source_lang` & DE-EN-Fallback für Non-DACH-Socials (27.12.2026)
+* **Live-D1-Bereinigung (`sync_run` `ef4c02a3-aece-42c4-832b-f360419f0dac`):** Alle **269** verbliebenen Non-DACH Non-WSDC/Non-Pro-Events mit `source_lang = 'de'` wurden ohne LLM-Kosten aus den bereits vorhandenen Übersetzungs-JSONs auf ihre Zielsprache umgestellt:
+  * **`fr`:** **66** Events (57 `FR` + 9 `BE` Wallonie/Brüssel)
+  * **`pl`:** **17** Events (`PL`)
+  * **`en`:** **186** Events (übriges Non-DACH: `NL`, `GB`, `SE`, `ES`, `NO`, `FI`, `IT`, `HU`, `LU`, `CZ`, `PT`, `DK`, `SI`, `RO`, `BG`, `EE`, `IS` sowie Flandern)
+  * **Ausgenommen:** `CH` Romandie (zählt zu DACH, behält `/de/events/<slug>/`) sowie 22 bereits archivierte Events ohne Eintrag in den öffentlichen Übersetzungs-JSONs.
+* **Client-Konsistenz (`src/lib/d1Client.ts`):** Auf `de`-Seiten (`sugarpush.dance/de/` & `wcs-hannover.de`) lädt `applyLocaleTranslations` bei Bedarf `translations-en.json` und zeigt für `isNonDachLocalSocial(ev)` mit `sourceLang !== 'en'` (z. B. `pl`/`fr`) ebenfalls die englische Übersetzung in der Liste an – konsistent zur englischen Detailseite `/events/<slug>/`. Unit-Test in `src/lib/d1Client.test.ts`.
+
 ### 11.12 FR/PL-Rollout für `About` & `For Organizers` + Audit übriger Seiten (27.12.2026)
 * **Neu in FR & PL (11 statt 9 Kernseiten):**
   * `about`: `/fr/a-propos/` & `/pl/o-projekcie/` (`src/pages/AboutPage.tsx`, vollständig lokalisiert über `getCurrentPublicLocale()` / `pickPublic()`).

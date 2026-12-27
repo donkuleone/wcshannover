@@ -97,7 +97,7 @@ Informativer, gut lesbarer Text **ohne Markdown und ohne Aufzählungszeichen** �
   * **Neue lokale Socials & Kurse in DACH (`DE`, `AT`, Deutschschweiz):** auf **Deutsch (`source_lang = 'de'`)** → automatische Übersetzung nach `en`.
   * **Neue lokale Socials & Kurse in Frankreich, Romandie (`CH`) & Wallonie/Brüssel (`BE`):** nativ auf **Französisch (`source_lang = 'fr'`)** — **keine** Übersetzung ins Deutsche nötig; `translate-d1.mjs` übersetzt nach `en`.
   * **Neue lokale Socials & Kurse in Polen (`PL`):** nativ auf **Polnisch (`source_lang = 'pl'`)** — **keine** Übersetzung ins Deutsche nötig; `translate-d1.mjs` übersetzt nach `en`.
-  * **Übriges Ausland außerhalb DACH/FR/PL (z. B. NL, GB, SE, ES, …):** bis zur Einführung einer eigenen Zielsprache auf **Englisch (`source_lang = 'en'`)** oder wie bisher auf Deutsch (`de`); keine Pflicht-Übersetzung mehr ins Deutsche.
+  * **Übriges Ausland außerhalb DACH/FR/PL (z. B. NL, GB, SE, ES, …):** bis zur Einführung einer eigenen Zielsprache auf **Englisch (`source_lang = 'en'`)**; keine Übersetzung ins Deutsche (Altbestand am 27.12.2026 bereinigt: 269 Non-DACH-Socials → `fr`/`pl`/`en`).
 
 * **Lead-First-Aufbau:** Satz 1 (ca. 90–140 Zeichen) fasst Format, Profil und Kern-Info prägnant zusammen (zuerst sichtbar auf Startseite via `line-clamp-2`, in Highlights und SEO-Meta-Description).
 * **WSDC-Festivals (Europa) & große Mehrtages-Festivals/Weekender** *(Richtwert ca. 550–900 Zeichen, bei Bedarf bis ~1.000 Zeichen, 2 kurze Absätze mit einer Leerzeile dazwischen — niemals künstlich strecken!)*:

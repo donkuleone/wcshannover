@@ -1,4 +1,5 @@
 import { getCurrentPublicLocale } from './i18n.ts';
+import { isNonDachLocalSocial } from './seo.ts';
 import { applyEventTranslation, loadTranslationsForLocale } from './translations.ts';
 import type { EventsPayload, WcsEvent } from './types.ts';
 
@@ -112,7 +113,22 @@ async function applyLocaleTranslations(
   fetchImpl: typeof fetch,
 ): Promise<EventsPayload> {
   const pubLocale = getCurrentPublicLocale();
-  if (pubLocale === 'de') return payload;
+  if (pubLocale === 'de') {
+    const needsEnFallback = payload.events.some(
+      (ev) => isNonDachLocalSocial(ev) && (ev.sourceLang || '').toLowerCase() !== 'en',
+    );
+    if (!needsEnFallback) return payload;
+    const enTranslations = await loadTranslationsForLocale('en', fetchImpl);
+    if (!enTranslations || Object.keys(enTranslations).length === 0) return payload;
+    return {
+      ...payload,
+      events: payload.events.map((ev) => {
+        if (!isNonDachLocalSocial(ev) || (ev.sourceLang || '').toLowerCase() === 'en') return ev;
+        const enTr = enTranslations[ev.id];
+        return enTr ? applyEventTranslation(ev, enTr).event : ev;
+      }),
+    };
+  }
   if (pubLocale === 'en') {
     const translations = await loadTranslationsForLocale('en', fetchImpl);
     if (!translations || Object.keys(translations).length === 0) return payload;

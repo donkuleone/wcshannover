@@ -98,4 +98,63 @@ describe('Cloudflare D1 client pilot helper', () => {
     expect(fallbackRes.source).toBe('fallback-json');
     expect(fallbackRes.payload.events[0].id).toBe('fallback-1');
   });
+
+  it('applies EN fallback on DE locale only for non-DACH local socials', async () => {
+    const mockFetch = vi.fn(async (url: string) => {
+      if (url === '/data/events.json') {
+        return new Response(
+          JSON.stringify({
+            count: 3,
+            events: [
+              {
+                id: 'pl-social-test-1',
+                wsdc: false,
+                pro: false,
+                countryCode: 'PL',
+                sourceLang: 'pl',
+                beschreibung: 'Polski opis wydarzenia.',
+              },
+              {
+                id: 'pl-wsdc-test-1',
+                wsdc: true,
+                pro: false,
+                countryCode: 'PL',
+                sourceLang: 'de',
+                beschreibung: 'Deutscher WSDC-Text.',
+              },
+              {
+                id: 'de-social-test-1',
+                wsdc: false,
+                pro: false,
+                countryCode: 'DE',
+                sourceLang: 'de',
+                beschreibung: 'Deutscher Social-Text.',
+              },
+            ],
+          }),
+          { status: 200 },
+        );
+      }
+      if (url === '/data/translations-en.json') {
+        return new Response(
+          JSON.stringify({
+            locale: 'en',
+            translations: {
+              'pl-social-test-1': { beschreibung: 'English event description.' },
+              'pl-wsdc-test-1': { beschreibung: 'English WSDC text.' },
+              'de-social-test-1': { beschreibung: 'English social text.' },
+            },
+          }),
+          { status: 200 },
+        );
+      }
+      return new Response('not found', { status: 404 });
+    }) as unknown as typeof fetch;
+
+    const res = await loadEventsPayloadWithFallback('', mockFetch);
+    const byId = Object.fromEntries(res.payload.events.map((e) => [e.id, e]));
+    expect(byId['pl-social-test-1'].beschreibung).toBe('English event description.');
+    expect(byId['pl-wsdc-test-1'].beschreibung).toBe('Deutscher WSDC-Text.');
+    expect(byId['de-social-test-1'].beschreibung).toBe('Deutscher Social-Text.');
+  });
 });

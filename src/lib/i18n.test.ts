@@ -1,13 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { formatDateDe, formatEventDateDisplay, getRegistrationLinkLabel } from './events.ts';
-import { getCategoryLabel, getInklPartyLabel } from './filter.ts';
+import { getCategoryLabel, getInklPartyLabel, getInklPartyTooltip } from './filter.ts';
 import {
   BILINGUAL_ROUTES,
   detectPreferredBrowserLocale,
   getAlternateLocalePath,
+  getBcp47Locale,
   getCountryName,
   getLocaleFromPath,
   getLocalizedRoute,
+  getMonthNames,
+  getMonthShortNames,
+  getWeekdayShortNames,
   hasAlternateLocaleRoute,
   t,
   translateLocationDetailTag,
@@ -231,5 +235,71 @@ describe('i18n core & route mapping', () => {
     expect(spXml).toContain('hreflang="de" href="https://sugarpush.dance/de/"');
     expect(spXml).toContain('hreflang="en" href="https://sugarpush.dance/"');
     expect(spXml).not.toContain('https://sugarpush.dance/en/');
+  });
+
+  it('localizes category/inklParty badges and date helpers for DE/EN/FR/PL', () => {
+    expect(getCategoryLabel('kurs', 'de')).toBe('Kurs');
+    expect(getCategoryLabel('kurs', 'en')).toBe('Class');
+    expect(getCategoryLabel('kurs', 'fr')).toBe('Cours');
+    expect(getCategoryLabel('kurs', 'pl')).toBe('Kurs');
+
+    expect(getCategoryLabel('party', 'fr')).toBe('Soirée / Social');
+    expect(getCategoryLabel('party', 'pl')).toBe('Impreza / Social');
+    expect(getCategoryLabel('workshop', 'pl')).toBe('Warsztaty');
+    expect(getCategoryLabel('sonstiges', 'fr')).toBe('Autre');
+    expect(getCategoryLabel('sonstiges', 'pl')).toBe('Inne');
+
+    expect(getInklPartyLabel('offen', 'de')).toBe('♪ Offene Party');
+    expect(getInklPartyLabel('offen', 'en')).toBe('♪ Open social');
+    expect(getInklPartyLabel('offen', 'fr')).toBe('♪ Social ouvert');
+    expect(getInklPartyLabel('offen', 'pl')).toBe('♪ Otwarty social');
+    expect(getInklPartyLabel('teilnehmer', 'pl')).toBe('♪ w tym social');
+
+    expect(getInklPartyTooltip('offen', 'fr')).toContain('Soirée ouverte');
+    expect(getInklPartyTooltip('offen', 'pl')).toContain('Otwarta impreza');
+    expect(getInklPartyTooltip('teilnehmer', 'fr')).toContain('participants');
+    expect(getInklPartyTooltip('teilnehmer', 'pl')).toContain('uczestników');
+
+    expect(getBcp47Locale('de')).toBe('de-DE');
+    expect(getBcp47Locale('en')).toBe('en-GB');
+    expect(getBcp47Locale('fr')).toBe('fr-FR');
+    expect(getBcp47Locale('pl')).toBe('pl-PL');
+
+    expect(getMonthNames('fr')[1]).toBe('Février');
+    expect(getMonthNames('pl')[1]).toBe('Luty');
+    expect(getMonthShortNames('pl')[11]).toBe('gru');
+    expect(getWeekdayShortNames('fr')[1]).toBe('lun.');
+    expect(getWeekdayShortNames('pl')[1]).toBe('pon.');
+  });
+
+  it('guards public UI files against new binary isDe?/isEn? ternaries', () => {
+    const rawFiles = import.meta.glob<string>(
+      ['/src/App.tsx', '/src/components/*.tsx', '/src/pages/*.tsx'],
+      { query: '?raw', import: 'default', eager: true },
+    );
+
+    // Explicitly allowed legacy/data-fallback ternaries only (e.g. DE/EN curated bios, GeoJSON names, OSM tile URL, embedLang fallback).
+    const allowedMaxByFile: Record<string, number> = {
+      'src/pages/ProsPage.tsx': 8,
+      'src/pages/WorldMapPage.tsx': 2,
+      'src/components/EmbedBuilder.tsx': 1,
+      'src/components/OrganizerSiteMockups.tsx': 3,
+    };
+
+    const pattern = /\bisDe\s*\?|\bisEn\s*\?/g;
+    const violations: string[] = [];
+
+    for (const [globPath, content] of Object.entries(rawFiles)) {
+      const rel = globPath.replace(/^\//, '');
+      const base = rel.split('/').pop() ?? '';
+      if (base.startsWith('Admin') || base.includes('.test.')) continue;
+      const matches = content.match(pattern)?.length ?? 0;
+      const maxAllowed = allowedMaxByFile[rel] ?? 0;
+      if (matches > maxAllowed) {
+        violations.push(`${rel}: found ${matches} (max allowed ${maxAllowed}) — use pickPublic(..., publicLocale) instead`);
+      }
+    }
+
+    expect(violations).toEqual([]);
   });
 });

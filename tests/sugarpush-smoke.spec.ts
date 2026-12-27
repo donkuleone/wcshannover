@@ -490,6 +490,49 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
       expect(homeText).not.toContain('Click any day for details');
       expect(homeText).not.toContain('Click pins for details & directions');
       expect(homeText).not.toContain('locations in view');
+      expect(homeText).not.toContain('events found');
+      expect(homeText).not.toContain('Loading...');
+      expect(homeText).not.toContain('Updated:');
+      expect(homeText).not.toContain('♪ Open social');
+      expect(homeText).not.toContain('♪ incl. social');
+
+      // Check event-card category badges don't leak English "Class"
+      const cardBadgeTexts = await page
+        .locator('article span[style*="background-color"]')
+        .evaluateAll((els) => els.slice(0, 30).map((el) => (el.textContent || '').trim()));
+      expect(cardBadgeTexts).not.toContain('Class');
+
+      // Check Timeline view month names & fullscreen Calendar stacking over .timeline-sticky-bar
+      const timelineTab = page.locator('#desktop-tab-timeline');
+      if (await timelineTab.isVisible().catch(() => false)) {
+        await timelineTab.click();
+        await expect(page.locator('#wsdc-pro-timeline')).toBeVisible({ timeout: 10_000 });
+        const timelineText = await page.locator('#wsdc-pro-timeline').innerText();
+        for (const enMonth of ['January', 'February', 'March', 'May', 'October', 'December']) {
+          expect(timelineText, `English month "${enMonth}" leaked in timeline on ${c.home}`).not.toMatch(
+            new RegExp(`\\b${enMonth}\\b`),
+          );
+        }
+
+        const calExpandBtn = page.locator('#calendar-expand-btn').first();
+        if (await calExpandBtn.isVisible().catch(() => false)) {
+          await calExpandBtn.click();
+          await expect(page.locator('#monatskalender.wcs-calendar-card-expanded')).toBeVisible({
+            timeout: 5_000,
+          });
+          const stacking = await page.evaluate(() => {
+            const cal = document.querySelector('#monatskalender.wcs-calendar-card-expanded');
+            const sticky = cal?.closest('.lg\\:sticky');
+            const timelineBar = document.querySelector('.timeline-sticky-bar');
+            return {
+              stickyZ: sticky ? Number(getComputedStyle(sticky).zIndex) || 0 : 0,
+              timelineZ: timelineBar ? Number(getComputedStyle(timelineBar).zIndex) || 0 : 0,
+            };
+          });
+          expect(stacking.stickyZ).toBeGreaterThan(stacking.timelineZ);
+          await page.keyboard.press('Escape');
+        }
+      }
 
       const mapTab = page.locator('#mobile-tab-map, #sidebar-tab-map').first();
       if (await mapTab.isVisible().catch(() => false)) {
@@ -527,13 +570,17 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
       expect(bpmText).not.toContain('Tap here to the beat');
       expect(bpmText).not.toContain('Ready to measure');
 
-      // 4. For Organizers website mockups
+      // 4. For Organizers: EmbedBuilder + BoardEventCombobox + website mockups
       await page.goto(c.forOrgs, { waitUntil: 'networkidle' });
       const orgsText = await page.locator('main').innerText();
       expect(orgsText).toContain(c.mockupMidnight);
       expect(orgsText).toContain(c.mockupRiver);
       expect(orgsText).not.toContain('Tickets & Waitlist');
       expect(orgsText).not.toContain('Secure your weekend pass');
+      expect(orgsText).not.toContain('Select your event');
+      expect(orgsText).not.toContain('Build your integration');
+      expect(orgsText).not.toContain('Choose a format');
+      expect(orgsText).not.toContain('Search your event');
     }
 
     expect(errors).toEqual([]);

@@ -328,9 +328,15 @@ function CompactDescription({
               }
               class="inline-flex items-center gap-1 text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
             >
-              {locale === 'en'
-                ? 'Compare all local clubs & fees (DE) →'
-                : 'Alle Anbieter & Konditionen vergleichen →'}
+              {pickPublic(
+                {
+                  de: 'Alle Anbieter & Konditionen vergleichen →',
+                  en: 'Compare all local clubs & fees (DE) →',
+                  fr: 'Comparer les clubs et tarifs locaux (DE) →',
+                  pl: 'Porównaj lokalne kluby i ceny (DE) →',
+                },
+                getCurrentPublicLocale(),
+              )}
             </a>
           </div>
         </div>
@@ -361,9 +367,15 @@ function CompactDescription({
             const childLabel =
               child.kategorie === 'party'
                 ? t('card.relatedParty', locale)
-                : locale === 'en'
-                  ? 'Related event:'
-                  : 'Zugehöriger Termin:';
+                : pickPublic(
+                    {
+                      de: 'Zugehöriger Termin:',
+                      en: 'Related event:',
+                      fr: 'Événement associé :',
+                      pl: 'Powiązane wydarzenie:',
+                    },
+                    getCurrentPublicLocale(),
+                  );
             return (
               <span
                 key={child.id}

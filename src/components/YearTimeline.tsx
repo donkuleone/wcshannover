@@ -3,7 +3,7 @@ import { trackUmamiEvent } from '../lib/analytics.ts';
 import { getEventLinks, getRegistrationLinkLabel } from '../lib/events.ts';
 import { getCategoryLabel, getInklPartyLabel, isProEvent } from '../lib/filter.ts';
 import { formatRadiusKm } from '../lib/geo.ts';
-import { getCurrentLocale, getCurrentPublicLocale, t, type Locale } from '../lib/i18n.ts';
+import { getCurrentLocale, getCurrentPublicLocale, pickPublic, t, type Locale } from '../lib/i18n.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
 import {
   buildTimelineMonthBlocks,
@@ -116,6 +116,7 @@ export function YearTimeline({
   defaultIncludeRecurring = false,
 }: YearTimelineProps) {
   const locale = getCurrentLocale();
+  const pubLocale = getCurrentPublicLocale();
   const [selectedYear, setSelectedYear] = useState<number | 'all'>('all');
   const [selectedMonth, setSelectedMonth] = useState<string | 'all'>('all');
   const [onlyConflicts, setOnlyConflicts] = useState(false);
@@ -322,52 +323,57 @@ export function YearTimeline({
           <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-wcsNavy-600 dark:text-slate-400">
             <span id="timeline-result-summary" class="font-extrabold text-wcsNavy-900 dark:text-white">
               {loading
-                ? locale === 'en'
-                  ? 'Loading...'
-                  : 'Lade...'
+                ? pickPublic(
+                    { de: 'Lade...', en: 'Loading...', fr: 'Chargement…', pl: 'Wczytywanie…' },
+                    pubLocale,
+                  )
                 : activeMonthGroup
-                  ? locale === 'en'
-                    ? `${displayedItemCount} ${
-                        displayedItemCount === 1 ? 'event' : 'events'
-                      } in ${activeMonthGroup.label}`
-                    : `${displayedItemCount} ${
-                        displayedItemCount === 1 ? 'Termin' : 'Termine'
-                      } im ${activeMonthGroup.label}`
-                  : locale === 'en'
-                    ? `${displayedItemCount} ${
-                        displayedItemCount === 1 ? 'event' : 'events'
-                      } in ${visibleMonthGroups.length} ${
-                        visibleMonthGroups.length === 1 ? 'month' : 'months'
-                      }`
-                    : `${displayedItemCount} ${
-                        displayedItemCount === 1 ? 'Termin' : 'Termine'
-                      } in ${visibleMonthGroups.length} ${
-                        visibleMonthGroups.length === 1 ? 'Monat' : 'Monaten'
-                      }`}
+                  ? pickPublic(
+                      {
+                        de: `${displayedItemCount} ${displayedItemCount === 1 ? 'Termin' : 'Termine'} im ${activeMonthGroup.label}`,
+                        en: `${displayedItemCount} ${displayedItemCount === 1 ? 'event' : 'events'} in ${activeMonthGroup.label}`,
+                        fr: `${displayedItemCount} ${displayedItemCount === 1 ? 'événement' : 'événements'} en ${activeMonthGroup.label}`,
+                        pl: `${displayedItemCount} wydarzeń (${activeMonthGroup.label})`,
+                      },
+                      pubLocale,
+                    )
+                  : pickPublic(
+                      {
+                        de: `${displayedItemCount} ${displayedItemCount === 1 ? 'Termin' : 'Termine'} in ${visibleMonthGroups.length} ${visibleMonthGroups.length === 1 ? 'Monat' : 'Monaten'}`,
+                        en: `${displayedItemCount} ${displayedItemCount === 1 ? 'event' : 'events'} in ${visibleMonthGroups.length} ${visibleMonthGroups.length === 1 ? 'month' : 'months'}`,
+                        fr: `${displayedItemCount} ${displayedItemCount === 1 ? 'événement' : 'événements'} sur ${visibleMonthGroups.length} mois`,
+                        pl: `${displayedItemCount} wydarzeń w ${visibleMonthGroups.length} mies.`,
+                      },
+                      pubLocale,
+                    )}
             </span>
             {!loading && !effectiveOnlyConflicts && activeMonthGroup && activeMonthGroup.conflictCount > 0 && (
               <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 dark:text-amber-300">
                 <span>
-                  {locale === 'en'
-                    ? `${activeMonthGroup.conflictCount} overlapping ${
-                        activeMonthGroup.conflictCount === 1 ? 'event' : 'events'
-                      }`
-                    : `${activeMonthGroup.conflictCount} ${
-                        activeMonthGroup.conflictCount === 1 ? 'Termin' : 'Termine'
-                      } mit Überschneidung`}
+                  {pickPublic(
+                    {
+                      de: `${activeMonthGroup.conflictCount} ${activeMonthGroup.conflictCount === 1 ? 'Termin' : 'Termine'} mit Überschneidung`,
+                      en: `${activeMonthGroup.conflictCount} overlapping ${activeMonthGroup.conflictCount === 1 ? 'event' : 'events'}`,
+                      fr: `${activeMonthGroup.conflictCount} chevauchement(s)`,
+                      pl: `${activeMonthGroup.conflictCount} nakładających się wydarzeń`,
+                    },
+                    pubLocale,
+                  )}
                 </span>
               </span>
             )}
             {!loading && !effectiveOnlyConflicts && !activeMonthGroup && conflictMonthCount > 0 && (
               <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 dark:text-amber-300">
                 <span>
-                  {locale === 'en'
-                    ? `Overlaps marked in ${conflictMonthCount} ${
-                        conflictMonthCount === 1 ? 'month' : 'months'
-                      }`
-                    : `Überschneidungen in ${conflictMonthCount} ${
-                        conflictMonthCount === 1 ? 'Monat' : 'Monaten'
-                      } markiert`}
+                  {pickPublic(
+                    {
+                      de: `Überschneidungen in ${conflictMonthCount} ${conflictMonthCount === 1 ? 'Monat' : 'Monaten'} markiert`,
+                      en: `Overlaps marked in ${conflictMonthCount} ${conflictMonthCount === 1 ? 'month' : 'months'}`,
+                      fr: `Chevauchements marqués sur ${conflictMonthCount} mois`,
+                      pl: `Oznaczono kolizje w ${conflictMonthCount} mies.`,
+                    },
+                    pubLocale,
+                  )}
                 </span>
               </span>
             )}
@@ -382,11 +388,15 @@ export function YearTimeline({
                   type="button"
                   id="timeline-recurring-toggle"
                   aria-pressed={includeRecurring}
-                  title={
-                    locale === 'en'
-                      ? 'Shows all individual dates of weekly classes in the timeline'
-                      : 'Blendet alle Einzeltermine befristeter Kurse (Start- bis Enddatum) in der Timeline ein'
-                  }
+                  title={pickPublic(
+                    {
+                      de: 'Blendet alle Einzeltermine befristeter Kurse (Start- bis Enddatum) in der Timeline ein',
+                      en: 'Shows all individual dates of weekly classes in the timeline',
+                      fr: 'Affiche toutes les dates individuelles des cours hebdomadaires dans la frise',
+                      pl: 'Pokazuje wszystkie pojedyncze daty kursów cyklicznych na osi czasu',
+                    },
+                    pubLocale,
+                  )}
                   onClick={() => {
                     scrollTimelineIntoViewIfStuck();
                     const next = !includeRecurring;
@@ -400,14 +410,24 @@ export function YearTimeline({
                   }`}
                 >
                   {includeRecurring
-                    ? locale === 'en'
-                      ? '✓ Weekly classes active'
-                      : '✓ Kurstermine aktiv'
-                    : locale === 'en'
-                      ? `+ Weekly classes (${prepared.hiddenRecurringCount})`
-                      : `+ Kurstermine (${prepared.hiddenRecurringCount} ${
-                          prepared.hiddenRecurringCount === 1 ? 'Kurs' : 'Kurse'
-                        })`}
+                    ? pickPublic(
+                        {
+                          de: '✓ Kurstermine aktiv',
+                          en: '✓ Weekly classes active',
+                          fr: '✓ Cours hebdo affichés',
+                          pl: '✓ Kursy aktywne',
+                        },
+                        pubLocale,
+                      )
+                    : pickPublic(
+                        {
+                          de: `+ Kurstermine (${prepared.hiddenRecurringCount} ${prepared.hiddenRecurringCount === 1 ? 'Kurs' : 'Kurse'})`,
+                          en: `+ Weekly classes (${prepared.hiddenRecurringCount})`,
+                          fr: `+ Cours hebdo (${prepared.hiddenRecurringCount})`,
+                          pl: `+ Kursy (${prepared.hiddenRecurringCount})`,
+                        },
+                        pubLocale,
+                      )}
                 </button>
               )}
 
@@ -417,11 +437,15 @@ export function YearTimeline({
                 type="button"
                 id="timeline-conflicts-only-toggle"
                 aria-pressed={effectiveOnlyConflicts}
-                title={
-                  locale === 'en'
-                    ? 'Show only events with date/weekend overlaps'
-                    : 'Zeigt ausschließlich Termine mit zeitlicher Überschneidung an'
-                }
+                title={pickPublic(
+                  {
+                    de: 'Zeigt ausschließlich Termine mit zeitlicher Überschneidung an',
+                    en: 'Show only events with date/weekend overlaps',
+                    fr: 'Afficher uniquement les événements qui se chevauchent',
+                    pl: 'Pokaż tylko wydarzenia, które się pokrywają',
+                  },
+                  pubLocale,
+                )}
                 onClick={() => {
                   scrollTimelineIntoViewIfStuck();
                   const next = !effectiveOnlyConflicts;
@@ -434,7 +458,17 @@ export function YearTimeline({
                     : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300 hover:border-amber-500/60 hover:text-amber-700 dark:hover:text-amber-300'
                 }`}
               >
-                <span>{locale === 'en' ? 'Overlaps only' : 'Nur Konflikte'}</span>
+                <span>
+                  {pickPublic(
+                    {
+                      de: 'Nur Konflikte',
+                      en: 'Overlaps only',
+                      fr: 'Chevauchements',
+                      pl: 'Tylko kolizje',
+                    },
+                    pubLocale,
+                  )}
+                </span>
                 <span class={effectiveOnlyConflicts ? 'opacity-90' : 'opacity-65'}>
                   ({totalConflictCount})
                 </span>
@@ -446,7 +480,10 @@ export function YearTimeline({
               <div
                 id="timeline-year-control"
                 role="group"
-                aria-label={locale === 'en' ? 'Filter year' : 'Jahr filtern'}
+                aria-label={pickPublic(
+                  { de: 'Jahr filtern', en: 'Filter year', fr: 'Filtrer par année', pl: 'Filtruj rok' },
+                  pubLocale,
+                )}
                 class="inline-flex items-center rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 p-0.5 gap-0.5"
               >
                 <button
@@ -499,7 +536,10 @@ export function YearTimeline({
           <div
             id="timeline-month-control"
             role="group"
-            aria-label={locale === 'en' ? 'Filter month' : 'Monat filtern'}
+            aria-label={pickPublic(
+              { de: 'Monat filtern', en: 'Filter month', fr: 'Filtrer par mois', pl: 'Filtruj miesiąc' },
+              pubLocale,
+            )}
             class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-wcsNavy-200/70 dark:border-slate-700/70"
           >
             <button
@@ -531,9 +571,15 @@ export function YearTimeline({
                   aria-pressed={isActive}
                   title={
                     hasConflicts
-                      ? locale === 'en'
-                        ? `${group.label}: ${group.conflictCount} overlapping events`
-                        : `${group.label}: ${group.conflictCount} Termine mit Überschneidung`
+                      ? pickPublic(
+                          {
+                            de: `${group.label}: ${group.conflictCount} Termine mit Überschneidung`,
+                            en: `${group.label}: ${group.conflictCount} overlapping events`,
+                            fr: `${group.label} : ${group.conflictCount} chevauchement(s)`,
+                            pl: `${group.label}: ${group.conflictCount} nakładających się wydarzeń`,
+                          },
+                          pubLocale,
+                        )
                       : group.label
                   }
                   onClick={() => {
@@ -564,7 +610,10 @@ export function YearTimeline({
       {/* Ladezustand / Leerer Zustand / Monatsgruppen */}
       {loading ? (
         <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-8 text-center text-sm text-wcsNavy-500 dark:text-slate-400">
-          {locale === 'en' ? 'Loading...' : 'Lade...'}
+          {pickPublic(
+            { de: 'Lade...', en: 'Loading...', fr: 'Chargement…', pl: 'Wczytywanie…' },
+            pubLocale,
+          )}
         </div>
       ) : visibleMonthGroups.length === 0 ? (
         <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-8 text-center space-y-2">
@@ -613,9 +662,15 @@ export function YearTimeline({
                     </h2>
                     <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-wcsNavy-150 dark:bg-wcsNavy-800 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700">
                       {renderedCount < group.items.length
-                        ? locale === 'en'
-                          ? `${renderedCount} of ${group.items.length} events`
-                          : `${renderedCount} von ${group.items.length} Terminen`
+                        ? pickPublic(
+                            {
+                              de: `${renderedCount} von ${group.items.length} Terminen`,
+                              en: `${renderedCount} of ${group.items.length} events`,
+                              fr: `${renderedCount} sur ${group.items.length} événements`,
+                              pl: `${renderedCount} z ${group.items.length} wydarzeń`,
+                            },
+                            pubLocale,
+                          )
                         : group.items.length === 1
                           ? t('timeline.eventInMonth', locale)
                           : t('timeline.eventsInMonth', locale, { count: group.items.length })}
@@ -817,7 +872,15 @@ export function YearTimeline({
                                   class="inline-flex flex-wrap items-center gap-1 text-[11px] font-semibold text-amber-800 dark:text-amber-300"
                                 >
                                   <span>
-                                    {locale === 'en' ? 'Overlaps with' : 'Überschneidung mit'}{' '}
+                                    {pickPublic(
+                                      {
+                                        de: 'Überschneidung mit',
+                                        en: 'Overlaps with',
+                                        fr: 'Chevauchement avec',
+                                        pl: 'Kolizja z',
+                                      },
+                                      pubLocale,
+                                    )}{' '}
                                     {isolatedConflictSummary}
                                   </span>
                                 </p>
@@ -837,22 +900,46 @@ export function YearTimeline({
                                     data-watchlist-toggle={sourceEvent.id}
                                     aria-pressed={isSaved}
                                     aria-label={
-                                      locale === 'en'
-                                        ? isSaved
-                                          ? `Remove “${sourceEvent.titel}” from watchlist`
-                                          : `Save “${sourceEvent.titel}” to watchlist`
-                                        : isSaved
-                                          ? `„${sourceEvent.titel}“ von der Merkliste entfernen`
-                                          : `„${sourceEvent.titel}“ zur Merkliste hinzufügen`
+                                      isSaved
+                                        ? pickPublic(
+                                            {
+                                              de: `„${sourceEvent.titel}“ von der Merkliste entfernen`,
+                                              en: `Remove “${sourceEvent.titel}” from watchlist`,
+                                              fr: `Retirer « ${sourceEvent.titel} » des favoris`,
+                                              pl: `Usuń „${sourceEvent.titel}” z zapisanych`,
+                                            },
+                                            pubLocale,
+                                          )
+                                        : pickPublic(
+                                            {
+                                              de: `„${sourceEvent.titel}“ zur Merkliste hinzufügen`,
+                                              en: `Save “${sourceEvent.titel}” to watchlist`,
+                                              fr: `Ajouter « ${sourceEvent.titel} » aux favoris`,
+                                              pl: `Zapisz „${sourceEvent.titel}”`,
+                                            },
+                                            pubLocale,
+                                          )
                                     }
                                     title={
-                                      locale === 'en'
-                                        ? isSaved
-                                          ? 'Remove from watchlist'
-                                          : 'Add to watchlist'
-                                        : isSaved
-                                          ? 'Von Merkliste entfernen'
-                                          : 'Zur Merkliste hinzufügen'
+                                      isSaved
+                                        ? pickPublic(
+                                            {
+                                              de: 'Von Merkliste entfernen',
+                                              en: 'Remove from watchlist',
+                                              fr: 'Retirer des favoris',
+                                              pl: 'Usuń z zapisanych',
+                                            },
+                                            pubLocale,
+                                          )
+                                        : pickPublic(
+                                            {
+                                              de: 'Zur Merkliste hinzufügen',
+                                              en: 'Add to watchlist',
+                                              fr: 'Ajouter aux favoris',
+                                              pl: 'Dodaj do zapisanych',
+                                            },
+                                            pubLocale,
+                                          )
                                     }
                                     class={`event-watchlist-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-colors cursor-pointer ${
                                       isSaved
@@ -864,13 +951,25 @@ export function YearTimeline({
                                       {isSaved ? '★' : '☆'}
                                     </span>
                                     <span>
-                                      {locale === 'en'
-                                        ? isSaved
-                                          ? 'Saved'
-                                          : 'Save'
-                                        : isSaved
-                                          ? 'Gemerkt'
-                                          : 'Merken'}
+                                      {isSaved
+                                        ? pickPublic(
+                                            {
+                                              de: 'Gemerkt',
+                                              en: 'Saved',
+                                              fr: 'Enregistré',
+                                              pl: 'Zapisano',
+                                            },
+                                            pubLocale,
+                                          )
+                                        : pickPublic(
+                                            {
+                                              de: 'Merken',
+                                              en: 'Save',
+                                              fr: 'Enregistrer',
+                                              pl: 'Zapisz',
+                                            },
+                                            pubLocale,
+                                          )}
                                     </span>
                                   </button>
                                 );
@@ -972,20 +1071,24 @@ export function YearTimeline({
                           <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/15 dark:bg-amber-400/15 text-amber-900 dark:text-amber-200 border border-amber-500/30 dark:border-amber-400/25">
                             <span>
                               {block.totalCount && block.totalCount > block.items.length
-                                ? locale === 'en'
-                                  ? `${block.items.length} of ${block.totalCount} overlapping events · ${
-                                      block.sameWeekend ? 'same weekend' : 'same day'
-                                    }`
-                                  : `${block.items.length} von ${block.totalCount} konkurrierenden Terminen · ${
-                                      block.sameWeekend ? 'selbes Wochenende' : 'selber Tag'
-                                    }`
-                                : locale === 'en'
-                                  ? `${block.items.length} overlapping events · ${
-                                      block.sameWeekend ? 'same weekend' : 'same day'
-                                    }`
-                                  : `${block.items.length} konkurrierende Termine · ${
-                                      block.sameWeekend ? 'selbes Wochenende' : 'selber Tag'
-                                    }`}
+                                ? pickPublic(
+                                    {
+                                      de: `${block.items.length} von ${block.totalCount} konkurrierenden Terminen · ${block.sameWeekend ? 'selbes Wochenende' : 'selber Tag'}`,
+                                      en: `${block.items.length} of ${block.totalCount} overlapping events · ${block.sameWeekend ? 'same weekend' : 'same day'}`,
+                                      fr: `${block.items.length} sur ${block.totalCount} chevauchements · ${block.sameWeekend ? 'même week-end' : 'même jour'}`,
+                                      pl: `${block.items.length} z ${block.totalCount} nakładających się wydarzeń · ${block.sameWeekend ? 'ten sam weekend' : 'ten sam dzień'}`,
+                                    },
+                                    pubLocale,
+                                  )
+                                : pickPublic(
+                                    {
+                                      de: `${block.items.length} konkurrierende Termine · ${block.sameWeekend ? 'selbes Wochenende' : 'selber Tag'}`,
+                                      en: `${block.items.length} overlapping events · ${block.sameWeekend ? 'same weekend' : 'same day'}`,
+                                      fr: `${block.items.length} événements simultanés · ${block.sameWeekend ? 'même week-end' : 'même jour'}`,
+                                      pl: `${block.items.length} nakładających się wydarzeń · ${block.sameWeekend ? 'ten sam weekend' : 'ten sam dzień'}`,
+                                    },
+                                    pubLocale,
+                                  )}
                             </span>
                           </span>
                         </div>

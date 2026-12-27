@@ -54,7 +54,7 @@ import {
 } from '../lib/boardLanding.ts';
 import { LOCATION_PIN_INNER_PATH, LOCATION_PIN_OUTER_PATH } from '../lib/brandIcons.ts';
 import { formatCityDisplayName } from '../lib/geo.ts';
-import { getCountryName, getCurrentLocale, getCurrentPublicLocale, getLocalizedRoute, type Locale } from '../lib/i18n.ts';
+import { getCountryName, getCurrentLocale, getCurrentPublicLocale, getLocalizedRoute, pickPublic, type Locale } from '../lib/i18n.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
 import type { EventsPayload, WcsEvent } from '../lib/types.ts';
@@ -173,7 +173,17 @@ const STORAGE_FOCUS_COUNTRY = 'wcs-board-focus-country';
 function formatBoardCountryLabel(code: string, locale: Locale): string {
   const cc = normalizeBoardCountryCode(code);
   if (!cc) return '';
-  if (cc === 'GB') return locale === 'en' ? 'United Kingdom' : 'Großbritannien';
+  if (cc === 'GB') {
+    return pickPublic(
+      {
+        de: 'Großbritannien',
+        en: 'United Kingdom',
+        fr: 'Royaume-Uni',
+        pl: 'Wielka Brytania',
+      },
+      getCurrentPublicLocale(),
+    );
+  }
   return getCountryName(cc, locale) || cc;
 }
 

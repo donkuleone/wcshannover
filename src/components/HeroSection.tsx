@@ -4,7 +4,7 @@ import { trackUmamiEvent } from '../lib/analytics.ts';
 import { ACTIVE_BRAND, getLocalizedClaim, SITE_CONFIG } from '../lib/config.ts';
 import { isRegionalEvent } from '../lib/filter.ts';
 import { formatCityDisplayName } from '../lib/geo.ts';
-import { getCurrentLocale, getLocalizedRoute, pickPublic, t } from '../lib/i18n.ts';
+import { getCurrentLocale, getCurrentPublicLocale, getLocalizedRoute, pickPublic, t } from '../lib/i18n.ts';
 import {
   computeCityToEventDistanceKm,
   computeHighlightItemsPerPage,
@@ -89,6 +89,7 @@ function HannoverHeroSection({
   onShowLocalEvents,
 }: HeroSectionProps) {
   const locale = getCurrentLocale();
+  const pubLocale = getCurrentPublicLocale();
   const isSugarPush = ACTIVE_BRAND.id === 'sugarpush';
   const [heroCity, setHeroCity] = useState<string>(ACTIVE_BRAND.defaultHeroCity);
   const [sugarPushTab, setSugarPushTab] = useState<SugarPushHighlightTab>(() =>
@@ -143,9 +144,15 @@ function HannoverHeroSection({
     }
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
       setLocationError(
-        locale === 'en'
-          ? 'Location is not available in this browser.'
-          : 'Standortabfrage ist in diesem Browser nicht verfügbar.',
+        pickPublic(
+          {
+            de: 'Standortabfrage ist in diesem Browser nicht verfügbar.',
+            en: 'Location is not available in this browser.',
+            fr: 'La géolocalisation n’est pas disponible dans ce navigateur.',
+            pl: 'Lokalizacja nie jest dostępna w tej przeglądarce.',
+          },
+          pubLocale,
+        ),
       );
       return;
     }
@@ -172,9 +179,15 @@ function HannoverHeroSection({
       () => {
         setLocating(false);
         setLocationError(
-          locale === 'en'
-            ? 'Location access declined. Showing WSDC Europe.'
-            : 'Standortzugriff abgelehnt – es werden WSDC-Events in Europa gezeigt.',
+          pickPublic(
+            {
+              de: 'Standortzugriff abgelehnt – es werden WSDC-Events in Europa gezeigt.',
+              en: 'Location access declined. Showing WSDC Europe.',
+              fr: 'Accès à la position refusé. Affichage des événements WSDC Europe.',
+              pl: 'Odmówiono dostępu do lokalizacji. Pokazujemy wydarzenia WSDC w Europie.',
+            },
+            pubLocale,
+          ),
         );
       },
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 },
@@ -1064,9 +1077,15 @@ function HannoverHeroSection({
                         </span>
                       ))}
                       <span class="px-2.5 py-1 border text-[11px] font-bold">
-                        {locale === 'en'
-                          ? `+ ${heroCities.length} more cities`
-                          : `+ ${heroCities.length} weitere Orte`}
+                        {pickPublic(
+                          {
+                            de: `+ ${heroCities.length} weitere Orte`,
+                            en: `+ ${heroCities.length} more cities`,
+                            fr: `+ ${heroCities.length} autres villes`,
+                            pl: `+ ${heroCities.length} innych miast`,
+                          },
+                          pubLocale,
+                        )}
                       </span>
                     </div>
                     <button
@@ -1121,12 +1140,24 @@ function HannoverHeroSection({
                         class="px-2.5 py-1 rounded-full text-[11px] font-bold text-wcsPink-500 bg-wcsPink-500/10 hover:bg-wcsPink-500/20 cursor-pointer"
                       >
                         {citiesExpanded
-                          ? locale === 'en'
-                            ? 'Fewer cities'
-                            : 'Weniger Orte'
-                          : locale === 'en'
-                            ? `+ ${extraCityCount} more cities`
-                            : `+ ${extraCityCount} weitere Orte`}
+                          ? pickPublic(
+                              {
+                                de: 'Weniger Orte',
+                                en: 'Fewer cities',
+                                fr: 'Moins de villes',
+                                pl: 'Mniej miast',
+                              },
+                              pubLocale,
+                            )
+                          : pickPublic(
+                              {
+                                de: `+ ${extraCityCount} weitere Orte`,
+                                en: `+ ${extraCityCount} more cities`,
+                                fr: `+ ${extraCityCount} autres villes`,
+                                pl: `+ ${extraCityCount} innych miast`,
+                              },
+                              pubLocale,
+                            )}
                       </button>
                     )}
                   </div>
@@ -1140,15 +1171,24 @@ function HannoverHeroSection({
                 {loading ? (
                   <div class="flex-1 min-h-0 flex items-center justify-center">
                     <p class="text-xs text-wcsNavy-500 dark:text-slate-400 text-center">
-                      {locale === 'en' ? 'Loading...' : 'Lade...'}
+                      {pickPublic(
+                        { de: 'Lade...', en: 'Loading...', fr: 'Chargement…', pl: 'Wczytywanie…' },
+                        pubLocale,
+                      )}
                     </p>
                   </div>
                 ) : highlights.length === 0 ? (
                   <div class="flex-1 min-h-0 flex flex-col justify-center rounded-2xl bg-wcsNavy-100/70 dark:bg-wcsNavy-900/70 p-4 text-xs text-wcsNavy-700 dark:text-slate-300 space-y-2">
                     <p>
-                      {locale === 'en'
-                        ? 'Currently no dated events for this selection.'
-                        : 'Aktuell keine datierten Termine für diese Auswahl.'}
+                      {pickPublic(
+                        {
+                          de: 'Aktuell keine datierten Termine für diese Auswahl.',
+                          en: 'Currently no dated events for this selection.',
+                          fr: 'Aucun événement daté pour cette sélection pour le moment.',
+                          pl: 'Brak wydarzeń z datą dla tego wyboru.',
+                        },
+                        pubLocale,
+                      )}
                     </p>
                     {isSugarPush && effectiveSugarPushTab !== 'wsdc-eu' ? (
                       <button
@@ -1156,7 +1196,15 @@ function HannoverHeroSection({
                         onClick={() => handleSelectSugarPushTab('wsdc-eu')}
                         class="self-start font-bold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
                       >
-                        {locale === 'en' ? 'Show WSDC Europe →' : 'WSDC Europa anzeigen →'}
+                        {pickPublic(
+                          {
+                            de: 'WSDC Europa anzeigen →',
+                            en: 'Show WSDC Europe →',
+                            fr: 'Afficher WSDC Europe →',
+                            pl: 'Pokaż WSDC Europa →',
+                          },
+                          pubLocale,
+                        )}
                       </button>
                     ) : !isSugarPush && effectiveCity !== 'all' ? (
                       <button
@@ -1164,7 +1212,15 @@ function HannoverHeroSection({
                         onClick={() => handleSelectCity('all')}
                         class="self-start font-bold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
                       >
-                        {locale === 'en' ? 'Show all cities →' : 'Alle Städte anzeigen →'}
+                        {pickPublic(
+                          {
+                            de: 'Alle Städte anzeigen →',
+                            en: 'Show all cities →',
+                            fr: 'Afficher toutes les villes →',
+                            pl: 'Pokaż wszystkie miasta →',
+                          },
+                          pubLocale,
+                        )}
                       </button>
                     ) : null}
                   </div>

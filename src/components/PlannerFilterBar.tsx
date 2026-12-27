@@ -3,7 +3,7 @@ import { ACTIVE_BRAND } from '../brands/index.ts';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { LOCATION_PIN_INNER_PATH, LOCATION_PIN_OUTER_PATH } from '../lib/brandIcons.ts';
 import { calculateHaversineKm, getContinentLabel, resolveContinentCode } from '../lib/geo.ts';
-import { getCountryName, getCurrentLocale, pickPublic, t, type Locale, type TranslationKey } from '../lib/i18n.ts';
+import { getCountryName, getCurrentLocale, getCurrentPublicLocale, pickPublic, t, type Locale, type TranslationKey } from '../lib/i18n.ts';
 import {
   arePlannerCategoriesEqual,
   getPlannerCategoryCounts,
@@ -136,6 +136,7 @@ export function PlannerFilterBar({
   onToggleWatchlist,
 }: PlannerFilterBarProps) {
   const locale: Locale = getCurrentLocale();
+  const pubLocale = getCurrentPublicLocale();
   const [locating, setLocating] = useState(false);
   const [searchDraft, setSearchDraft] = useState(state.search);
   const searchTimerRef = useRef<number | null>(null);
@@ -180,17 +181,28 @@ export function PlannerFilterBar({
     if (homeCountryCode) {
       const countryLabel =
         homeCountryCode === 'GB'
-          ? locale === 'en'
-            ? 'United Kingdom'
-            : 'Großbritannien'
+          ? pickPublic(
+              {
+                de: 'Großbritannien',
+                en: 'United Kingdom',
+                fr: 'Royaume-Uni',
+                pl: 'Wielka Brytania',
+              },
+              pubLocale,
+            )
           : getCountryName(homeCountryCode, locale) || homeCountryCode;
       items.push({
         value: 'country' as T,
         label: homeCountryCode,
-        title:
-          locale === 'en'
-            ? `Only events in ${countryLabel}`
-            : `Nur Events in ${countryLabel}`,
+        title: pickPublic(
+          {
+            de: `Nur Events in ${countryLabel}`,
+            en: `Only events in ${countryLabel}`,
+            fr: `Uniquement les événements en ${countryLabel}`,
+            pl: `Tylko wydarzenia w: ${countryLabel}`,
+          },
+          pubLocale,
+        ),
       });
     }
     if (homeContinent) {
@@ -198,10 +210,15 @@ export function PlannerFilterBar({
       items.push({
         value: 'continent' as T,
         label: contLabel,
-        title:
-          locale === 'en'
-            ? `Events in ${contLabel}`
-            : `Events in ${contLabel}`,
+        title: pickPublic(
+          {
+            de: `Events in ${contLabel}`,
+            en: `Events in ${contLabel}`,
+            fr: `Événements en ${contLabel}`,
+            pl: `Wydarzenia: ${contLabel}`,
+          },
+          pubLocale,
+        ),
       });
     }
     items.push({ value: 'all' as T, label: t(`filter.${kind}.all`, locale) });
@@ -219,17 +236,28 @@ export function PlannerFilterBar({
     if (homeCountryCode) {
       const countryLabel =
         homeCountryCode === 'GB'
-          ? locale === 'en'
-            ? 'United Kingdom'
-            : 'Großbritannien'
+          ? pickPublic(
+              {
+                de: 'Großbritannien',
+                en: 'United Kingdom',
+                fr: 'Royaume-Uni',
+                pl: 'Wielka Brytania',
+              },
+              pubLocale,
+            )
           : getCountryName(homeCountryCode, locale) || homeCountryCode;
       items.push({
         value: 'country',
         label: homeCountryCode,
-        title:
-          locale === 'en'
-            ? `All regular events & socials in ${countryLabel}`
-            : `Alle regulären Events & Socials in ${countryLabel}`,
+        title: pickPublic(
+          {
+            de: `Alle regulären Events & Socials in ${countryLabel}`,
+            en: `All regular events & socials in ${countryLabel}`,
+            fr: `Tous les événements réguliers et soirées en ${countryLabel}`,
+            pl: `Wszystkie regularne wydarzenia i imprezy w: ${countryLabel}`,
+          },
+          pubLocale,
+        ),
       });
     }
     items.push({
@@ -238,7 +266,7 @@ export function PlannerFilterBar({
       title: t('filter.regional.allTitle', locale),
     });
     return items;
-  }, [homeCountryCode, locale]);
+  }, [homeCountryCode, locale, pubLocale]);
   const proScopeOptions = useMemo<
     ReadonlyArray<{ value: PlannerProScope; label: string; title?: string }>
   >(
@@ -246,7 +274,7 @@ export function PlannerFilterBar({
       ACTIVE_BRAND.id === 'sugarpush'
         ? buildDynamicScopeOptions<PlannerProScope>('pro')
         : PRO_SCOPES.map((opt) => ({ value: opt.value, label: t(opt.labelKey, locale) })),
-    [homeCountryCode, homeContinent, locale],
+    [homeCountryCode, homeContinent, locale, pubLocale],
   );
   const wsdcScopeOptions = useMemo<
     ReadonlyArray<{ value: PlannerWsdcScope; label: string; title?: string }>
@@ -255,7 +283,7 @@ export function PlannerFilterBar({
       ACTIVE_BRAND.id === 'sugarpush'
         ? buildDynamicScopeOptions<PlannerWsdcScope>('wsdc')
         : WSDC_SCOPES.map((opt) => ({ value: opt.value, label: t(opt.labelKey, locale) })),
-    [homeCountryCode, homeContinent, locale],
+    [homeCountryCode, homeContinent, locale, pubLocale],
   );
   const regionOptions = useMemo(
     () => getPlannerRegionOptions(events, state, locale),
@@ -267,13 +295,24 @@ export function PlannerFilterBar({
   );
   const countryAndRegionOptions = useMemo<ComboboxOption[]>(() => {
     if (regionOptions.length === 0) return countryOptions;
-    const regionGroup = locale === 'en' ? 'Regions / Continents' : 'Regionen / Kontinente';
-    const countryGroup = locale === 'en' ? 'Countries' : 'Länder';
+    const regionGroup = pickPublic(
+      {
+        de: 'Regionen / Kontinente',
+        en: 'Regions / Continents',
+        fr: 'Régions / Continents',
+        pl: 'Regiony / Kontynenty',
+      },
+      pubLocale,
+    );
+    const countryGroup = pickPublic(
+      { de: 'Länder', en: 'Countries', fr: 'Pays', pl: 'Kraje' },
+      pubLocale,
+    );
     return [
       ...regionOptions.map((r) => ({ ...r, group: regionGroup })),
       ...countryOptions.map((c) => ({ ...c, group: countryGroup })),
     ];
-  }, [regionOptions, countryOptions, locale]);
+  }, [regionOptions, countryOptions, pubLocale]);
   const showCountryFilter = countryOptions.length > 1 || regionOptions.length > 0 || state.country !== 'all';
   const clubOptions = useMemo(() => getPlannerClubOptions(events, state), [events, state]);
   const clubComboboxOptions = useMemo<ComboboxOption[]>(
@@ -511,11 +550,15 @@ export function PlannerFilterBar({
               onClick={handleLocateMe}
               disabled={locating}
               aria-label={t('filter.locateMe', locale)}
-              title={
-                locale === 'en'
-                  ? 'Automatically find nearest city (stays local in your browser)'
-                  : 'Nächstgelegene Stadt automatisch ermitteln (lokal im Browser)'
-              }
+              title={pickPublic(
+                {
+                  de: 'Nächstgelegene Stadt automatisch ermitteln (lokal im Browser)',
+                  en: 'Automatically find nearest city (stays local in your browser)',
+                  fr: 'Trouver automatiquement la ville la plus proche (en local dans votre navigateur)',
+                  pl: 'Automatycznie znajdź najbliższe miasto (lokalnie w przeglądarce)',
+                },
+                pubLocale,
+              )}
               class={`inline-flex items-center justify-center p-1.5 rounded-lg leading-none transition-colors cursor-pointer ${
                 locating
                   ? 'animate-pulse opacity-60'
@@ -538,11 +581,15 @@ export function PlannerFilterBar({
             <SearchableCityCombobox
               id="planner-home-city"
               ariaLabel={t('filter.homeCityAria', locale)}
-              title={
-                locale === 'en'
-                  ? 'Reference city for Local (+15 km), 50/100 km, and Region (175 km)'
-                  : 'Bezugs-Standort für Lokal (+15 km), 50/100 km und Region (175 km)'
-              }
+              title={pickPublic(
+                {
+                  de: 'Bezugs-Standort für Lokal (+15 km), 50/100 km und Region (175 km)',
+                  en: 'Reference city for Local (+15 km), 50/100 km, and Region (175 km)',
+                  fr: 'Ville de référence pour Local (+15 km), 50/100 km et Région (175 km)',
+                  pl: 'Miasto odniesienia dla Lokalnie (+15 km), 50/100 km i Region (175 km)',
+                },
+                pubLocale,
+              )}
               value={state.homeCity}
               options={homeCityOptions}
               quickPickKeys={HOME_QUICK_PICKS}
@@ -553,7 +600,7 @@ export function PlannerFilterBar({
                   fr: 'Rechercher une ville…',
                   pl: 'Szukaj lokalizacji…',
                 },
-                locale,
+                pubLocale,
               )}
               dimmed={state.regionalScope === 'off'}
               onChange={(nextHome) => {
@@ -569,11 +616,15 @@ export function PlannerFilterBar({
           <div
             id="planner-regional-control"
             role="group"
-            aria-label={
-              locale === 'en'
-                ? 'Filter regional events by distance'
-                : 'Regionale Events nach Umkreis wählen'
-            }
+            aria-label={pickPublic(
+              {
+                de: 'Regionale Events nach Umkreis wählen',
+                en: 'Filter regional events by distance',
+                fr: 'Filtrer les événements régionaux par distance',
+                pl: 'Filtruj lokalne wydarzenia według odległości',
+              },
+              pubLocale,
+            )}
             class="inline-flex flex-wrap items-center rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 p-0.5 gap-0.5"
           >
             {regionalScopeOptions.map((opt) => {
@@ -612,9 +663,15 @@ export function PlannerFilterBar({
           <div
             id="planner-pro-control"
             role="group"
-            aria-label={
-              locale === 'en' ? 'Filter Pro Events by region' : 'Pro-Events nach Region wählen'
-            }
+            aria-label={pickPublic(
+              {
+                de: 'Pro-Events nach Region wählen',
+                en: 'Filter Pro Events by region',
+                fr: 'Filtrer les événements Pro par région',
+                pl: 'Filtruj wydarzenia Pro według regionu',
+              },
+              pubLocale,
+            )}
             class="inline-flex flex-wrap items-center rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 p-0.5 gap-0.5"
           >
             {proScopeOptions.map((opt) => {
@@ -653,11 +710,15 @@ export function PlannerFilterBar({
           <div
             id="planner-wsdc-control"
             role="group"
-            aria-label={
-              locale === 'en'
-                ? 'Filter WSDC festivals by region'
-                : 'WSDC-Festivals nach Region wählen'
-            }
+            aria-label={pickPublic(
+              {
+                de: 'WSDC-Festivals nach Region wählen',
+                en: 'Filter WSDC festivals by region',
+                fr: 'Filtrer les festivals WSDC par région',
+                pl: 'Filtruj festiwale WSDC według regionu',
+              },
+              pubLocale,
+            )}
             class="inline-flex flex-wrap items-center rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 p-0.5 gap-0.5"
           >
             {wsdcScopeOptions.map((opt) => {

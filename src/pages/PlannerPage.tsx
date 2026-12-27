@@ -29,7 +29,7 @@ import {
   loadEventsPayloadWithFallback,
   mergeEventsAndCoursesPayloads,
 } from '../lib/d1Client.ts';
-import { getBcp47Locale, getCurrentLocale, getLocalizedRoute, t, type Locale } from '../lib/i18n.ts';
+import { getBcp47Locale, getCurrentLocale, getCurrentPublicLocale, getLocalizedRoute, pickPublic, t, type Locale } from '../lib/i18n.ts';
 import {
   DEFAULT_PLANNER_FILTER,
   buildPlannerFilterSearch,
@@ -100,6 +100,7 @@ function readInitialPlannerFilter(defaultFilter?: Partial<PlannerFilterState>): 
 
 export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
   const locale = getCurrentLocale();
+  const pubLocale = getCurrentPublicLocale();
   const defaultPlannerState = useMemo<PlannerFilterState>(
     () => ({ ...DEFAULT_PLANNER_FILTER, ...(defaultFilter ?? {}) }),
     [defaultFilter],
@@ -195,9 +196,15 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
         if (ids === null) {
           setSharedWatchlistIds([]);
           setSharedWatchlistError(
-            locale === 'en'
-              ? 'This shared watchlist could not be found.'
-              : 'Diese geteilte Merkliste wurde nicht gefunden.',
+            pickPublic(
+              {
+                de: 'Diese geteilte Merkliste wurde nicht gefunden.',
+                en: 'This shared watchlist could not be found.',
+                fr: 'Ces favoris partagés sont introuvables.',
+                pl: 'Nie znaleziono tej udostępnionej listy.',
+              },
+              pubLocale,
+            ),
           );
         } else {
           setSharedWatchlistIds(ids);
@@ -208,16 +215,22 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
         if (!active) return;
         setSharedWatchlistIds([]);
         setSharedWatchlistError(
-          locale === 'en'
-            ? 'Could not load the shared watchlist right now.'
-            : 'Die geteilte Merkliste konnte gerade nicht geladen werden.',
+          pickPublic(
+            {
+              de: 'Die geteilte Merkliste konnte gerade nicht geladen werden.',
+              en: 'Could not load the shared watchlist right now.',
+              fr: 'Impossible de charger les favoris partagés pour le moment.',
+              pl: 'Nie udało się teraz wczytać udostępnionej listy.',
+            },
+            pubLocale,
+          ),
         );
         setSharedWatchlistLoading(false);
       });
     return () => {
       active = false;
     };
-  }, [sharedWatchlistCode, locale]);
+  }, [sharedWatchlistCode, pubLocale]);
 
   const [coursesState, setCoursesState] = useState<'idle' | 'loading' | 'loaded'>('idle');
   const coursesLoadStartedRef = useRef(false);
@@ -656,15 +669,22 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
               <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-wcsNavy-600 dark:text-slate-400 px-1">
                 <span>
                   {loading
-                    ? locale === 'en'
-                      ? 'Loading...'
-                      : 'Lade...'
-                    : locale === 'en'
-                      ? `${listEntries.length} ${listEntries.length === 1 ? 'event' : 'events'} found`
-                      : `${listEntries.length} ${listEntries.length === 1 ? 'Termin' : 'Termine'} gefunden`}
+                    ? pickPublic(
+                        { de: 'Lade...', en: 'Loading...', fr: 'Chargement…', pl: 'Wczytywanie…' },
+                        pubLocale,
+                      )
+                    : pickPublic(
+                        {
+                          de: `${listEntries.length} ${listEntries.length === 1 ? 'Termin' : 'Termine'} gefunden`,
+                          en: `${listEntries.length} ${listEntries.length === 1 ? 'event' : 'events'} found`,
+                          fr: `${listEntries.length} ${listEntries.length === 1 ? 'événement trouvé' : 'événements trouvés'}`,
+                          pl: `Znaleziono wydarzeń: ${listEntries.length}`,
+                        },
+                        pubLocale,
+                      )}
                   {filterState.selectedDate && (
                     <span class="ml-1.5 text-wcsPink-600 dark:text-wcsPink-400">
-                      · {locale === 'en' ? 'Day:' : 'Tag:'}{' '}
+                      · {pickPublic({ de: 'Tag:', en: 'Day:', fr: 'Jour :', pl: 'Dzień:' }, pubLocale)}{' '}
                       {formatDateDe(filterState.selectedDate, locale)}
                     </span>
                   )}
@@ -699,7 +719,10 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
                   </button>
                   {payload && (
                     <span class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
-                      {locale === 'en' ? 'Updated:' : 'Stand:'}{' '}
+                      {pickPublic(
+                        { de: 'Stand:', en: 'Updated:', fr: 'Mis à jour :', pl: 'Aktualizacja:' },
+                        pubLocale,
+                      )}{' '}
                       {new Date(payload.generatedAt).toLocaleString(getBcp47Locale(locale))}
                     </span>
                   )}
@@ -708,22 +731,37 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
 
               {loading ? (
                 <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-8 text-center text-sm text-wcsNavy-500 dark:text-slate-400">
-                  {locale === 'en' ? 'Loading...' : 'Lade...'}
+                  {pickPublic(
+                    { de: 'Lade...', en: 'Loading...', fr: 'Chargement…', pl: 'Wczytywanie…' },
+                    pubLocale,
+                  )}
                 </div>
               ) : listEntries.length === 0 ? (
                 <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-8 text-center space-y-3">
                   <p class="text-sm font-bold text-wcsNavy-900 dark:text-white">
                     {watchlistMode !== 'off'
-                      ? locale === 'en'
-                        ? 'No matching events in this watchlist.'
-                        : 'Aktuell keine passenden Termine in dieser Merkliste.'
+                      ? pickPublic(
+                          {
+                            de: 'Aktuell keine passenden Termine in dieser Merkliste.',
+                            en: 'No matching events in this watchlist.',
+                            fr: 'Aucun événement correspondant dans ces favoris.',
+                            pl: 'Brak pasujących wydarzeń na tej liście.',
+                          },
+                          pubLocale,
+                        )
                       : t('planner.emptyTitle', locale)}
                   </p>
                   <p class="text-xs text-wcsNavy-500 dark:text-slate-400">
                     {watchlistMode !== 'off'
-                      ? locale === 'en'
-                        ? 'Tap “☆ Save” on any event or show all events again.'
-                        : 'Klicke bei beliebigen Events auf „☆ Merken“ oder zeige wieder alle Events an.'
+                      ? pickPublic(
+                          {
+                            de: 'Klicke bei beliebigen Events auf „☆ Merken“ oder zeige wieder alle Events an.',
+                            en: 'Tap “☆ Save” on any event or show all events again.',
+                            fr: 'Cliquez sur « ☆ Enregistrer » sur un événement ou affichez à nouveau tous les événements.',
+                            pl: 'Kliknij „☆ Zapisz” przy dowolnym wydarzeniu lub pokaż znowu wszystkie wydarzenia.',
+                          },
+                          pubLocale,
+                        )
                       : t('planner.emptyBody', locale)}
                   </p>
                   <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
@@ -733,7 +771,15 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
                         onClick={() => updateFilterState({ maxRadius: null })}
                         class="px-3.5 py-2 rounded-xl text-xs font-bold bg-violet-600 hover:bg-violet-700 text-white cursor-pointer"
                       >
-                        {locale === 'en' ? 'Clear radius' : 'Umkreis aufheben'}
+                        {pickPublic(
+                          {
+                            de: 'Umkreis aufheben',
+                            en: 'Clear radius',
+                            fr: 'Retirer le rayon',
+                            pl: 'Usuń promień',
+                          },
+                          pubLocale,
+                        )}
                       </button>
                     )}
                     {filterState.selectedDate && (
@@ -844,19 +890,32 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
                 <div class="flex flex-wrap items-center justify-between gap-2 px-1">
                   <h2 class="text-base sm:text-lg font-extrabold text-wcsNavy-900 dark:text-white">
                     {loading
-                      ? locale === 'en'
-                        ? 'Loading...'
-                        : 'Lade...'
-                      : locale === 'en'
-                        ? `${listEntries.length} ${listEntries.length === 1 ? 'event' : 'events'}${
-                            viewMode === 'map' ? ' in this map selection' : ''
-                          }`
-                        : `${listEntries.length} ${listEntries.length === 1 ? 'Termin' : 'Termine'}${
-                            viewMode === 'map' ? ' in dieser Kartenauswahl' : ''
-                          }`}
+                      ? pickPublic(
+                          { de: 'Lade...', en: 'Loading...', fr: 'Chargement…', pl: 'Wczytywanie…' },
+                          pubLocale,
+                        )
+                      : viewMode === 'map'
+                        ? pickPublic(
+                            {
+                              de: `${listEntries.length} ${listEntries.length === 1 ? 'Termin' : 'Termine'} in dieser Kartenauswahl`,
+                              en: `${listEntries.length} ${listEntries.length === 1 ? 'event' : 'events'} in this map selection`,
+                              fr: `${listEntries.length} ${listEntries.length === 1 ? 'événement' : 'événements'} dans cette zone`,
+                              pl: `${listEntries.length} wydarzeń na tym obszarze mapy`,
+                            },
+                            pubLocale,
+                          )
+                        : pickPublic(
+                            {
+                              de: `${listEntries.length} ${listEntries.length === 1 ? 'Termin' : 'Termine'}`,
+                              en: `${listEntries.length} ${listEntries.length === 1 ? 'event' : 'events'}`,
+                              fr: `${listEntries.length} ${listEntries.length === 1 ? 'événement' : 'événements'}`,
+                              pl: `${listEntries.length} wydarzeń`,
+                            },
+                            pubLocale,
+                          )}
                     {filterState.selectedDate && (
                       <span class="ml-2 text-sm font-semibold text-wcsPink-600 dark:text-wcsPink-400">
-                        · {locale === 'en' ? 'Day:' : 'Tag:'}{' '}
+                        · {pickPublic({ de: 'Tag:', en: 'Day:', fr: 'Jour :', pl: 'Dzień:' }, pubLocale)}{' '}
                         {formatDateDe(filterState.selectedDate, locale)}
                       </span>
                     )}
@@ -865,7 +924,15 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
                     href={`${homeHref}#veranstaltungen`}
                     class="text-xs font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
                   >
-                    {locale === 'en' ? 'Full overview →' : 'Zur vollständigen Übersicht →'}
+                    {pickPublic(
+                      {
+                        de: 'Zur vollständigen Übersicht →',
+                        en: 'Full overview →',
+                        fr: 'Vue complète →',
+                        pl: 'Pełny przegląd →',
+                      },
+                      pubLocale,
+                    )}
                   </a>
                 </div>
 

@@ -316,7 +316,8 @@ Wenn `sugarpush.dance/fr/` (bzw. später `/pl/`) als echte SEO-Präsenz live geh
   * **`fr`:** **66** Events (57 `FR` + 9 `BE` Wallonie/Brüssel)
   * **`pl`:** **17** Events (`PL`)
   * **`en`:** **186** Events (übriges Non-DACH: `NL`, `GB`, `SE`, `ES`, `NO`, `FI`, `IT`, `HU`, `LU`, `CZ`, `PT`, `DK`, `SI`, `RO`, `BG`, `EE`, `IS` sowie Flandern)
-  * **Ausgenommen:** `CH` Romandie (zählt zu DACH, behält `/de/events/<slug>/`) sowie 22 bereits archivierte Events ohne Eintrag in den öffentlichen Übersetzungs-JSONs.
+  * **Ausgenommen:** 22 bereits archivierte Events ohne Eintrag in den öffentlichen Übersetzungs-JSONs.
+* **Nachtrag CH Romandie (`sync_run` `f0c263e5-933e-4088-9282-04f62d62fae7`):** Die letzten **6** lokalen Romandie-Socials mit `source_lang = 'de'` wurden ebenfalls auf `fr` umgestellt (aus `translations-fr.json`), damit die gesamte Romandie einheitlich **24/24 `fr`** ist. `CH` behält dabei weiterhin seine `/de/events/<slug>/`-Detailseiten.
 * **Client-Konsistenz (`src/lib/d1Client.ts`):** Auf `de`-Seiten (`sugarpush.dance/de/` & `wcs-hannover.de`) lädt `applyLocaleTranslations` bei Bedarf `translations-en.json` und zeigt für `isNonDachLocalSocial(ev)` mit `sourceLang !== 'en'` (z. B. `pl`/`fr`) ebenfalls die englische Übersetzung in der Liste an – konsistent zur englischen Detailseite `/events/<slug>/`. Unit-Test in `src/lib/d1Client.test.ts`.
 
 ### 11.12 FR/PL-Rollout für `About` & `For Organizers` + Audit übriger Seiten (27.12.2026)

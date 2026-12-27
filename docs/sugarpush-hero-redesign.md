@@ -214,13 +214,46 @@ Bei der späteren Implementierung unbedingt beachten:
 
 ---
 
-## 8. Offene Entscheidungen & Diskussionsprotokoll
+## 8. Co-Creation-Strategie (Polen zuerst, dann Frankreich)
+
+### 8.1 Grundsatz & Ziel
+Statt `sugarpush.dance/pl/` und `/fr/` rein zentral aus Deutschland heraus zu entwerfen (höhere Akzeptanzbarrieren in den lokalen Szenen), binden wir die Communitys **von Anfang an per Co-Creation** ein – im Einklang mit der Leitidee der [**Community Heroes**](./community-heroes.md) (*Wertschätzung & Mitgestaltung statt zentraler Vorgabe*).
+
+* **Reihenfolge:** Erst **Polen (`PL`)**, danach analog **Frankreich (`FR`)** (inkl. Romandie & Wallonie/Brüssel).
+* **Ziel:** Mindestens **1–2 aktive Ansprechpersonen** pro Land gewinnen, die:
+  1. mitentscheiden, welches Hero-Konzept (`A`–`D` oder Kombination) in ihrem Land am besten funktioniert (Polen darf dabei bewusst anders ticken als Frankreich),
+  2. Texte, Tonalität und lokalen WCS-Slang gegenlesen,
+  3. eigene Ideen für ihre Community einbringen.
+
+### 8.2 Pragmatischer 2-Stufen-Weg statt 4× Produktivcode
+* **Abwägung:** Alle 3–4 Hero-Konzepte sofort vollständig in der produktiven Preact-App mit sichtbarem Umschalter zu bauen, erzeugt unnötigen Ballast (3–4× UI-Code, Übersetzungskeys in DE/EN/FR/PL, Tests, CSS) für Varianten, von denen am Ende die meisten wieder verworfen werden.
+* **Stufe 1 (jetzt, 0 Code-Ballast):** Für die erste 5-Minuten-Feedback-Runde nutzen wir das bestehende interaktive HTML-Mockup ([`sugarpush-hero-mockups.html`](./assets/hero-mockups/sugarpush-hero-mockups.html)). Für externe Co-Creator sollte es bei Bedarf noch auf Englisch umschaltbar gemacht werden (Erklärungen & Vor-/Nachteile aktuell deutsch).
+* **Stufe 2 (nur bei Bedarf):** Falls ein echtes Live-Klickgefühl nötig ist, werden **höchstens die 2 Favoriten** temporär hinter einem **versteckten Query-Parameter** (z. B. `?hero=a` / `?hero=c`, ohne sichtbaren Umschalter für normale Gäste) getestet. Nach der Entscheidung wird die unterlegene Variante wieder entfernt.
+
+### 8.3 Outreach-Kanäle (Ranking für Polen)
+1. **Platz 1 – Direkte, wertschätzende 1:1-Ansprache (stärkster Hebel):** Im aktuellen Bestand sind bereits **35 polnische Veranstalter:innen & Tanzschulen** erfasst (u. a. *Skalski Dance School*, *Dance Fusion*, *West Coast Swing Poznań*, *Dance Fever / WCS Wrocław Love*, *Warsaw Salsa Club*, *Latin Dance Academy*). Eine kurze DM (Instagram/Facebook) mit Mehrwert (*„Eure Events & Kurse sind schon kostenlos gelistet – stimmt alles? Lust, die polnische Seite mitzugestalten?“*) erzielt die höchste Antwortrate. Neben großen Studios gezielt auch **engagierte Social-Tänzer:innen / Praktis-Hosts** ansprechen.
+2. **Platz 2 – Polnische WCS-Facebook-Gruppen & Instagram:** In Europa (insb. PL und FR) läuft die WCS-Szene überwiegend über Facebook-Gruppen und Instagram – Aufruf dort als offene Einladung statt als „Launch-Ankündigung“.
+3. **Platz 3 – Persönliches Festival-/DACH-PL-Netzwerk:** Kontakte über gemeinsame Events (z. B. Berlin, Breslau, Posen, Budapest).
+4. **Nebenkanal – Reddit:** Auf `r/WestCoastSwing` dominiert stark Nordamerika; für europäische Lokalszenen höchstens optional, nicht als Hauptkanal.
+
+### 8.4 Format-Empfehlung: Kurzes Video + knapper Text
+* **Empfehlung:** Ein **45–60 Sekunden langes, lockeres Handy-/Screen-Video** (kein Hochglanz) bricht die „fremdes Tool aus Deutschland“-Barriere deutlich stärker als ein reiner Textpost – kombiniert mit einem kurzen, ehrlichen Begleittext (3–4 Sätze + Link).
+* **Video-Struktur (4 Punkte):**
+  1. *Wer:* Rolf, selbst Westie aus Hannover, baut Sugar Push kostenlos & werbefrei für die Community.
+  2. *Warum Polen:* Starke, wachsende Szene – bereits über 100 polnische Kurse & Events auf `sugarpush.dance/pl/` erfasst.
+  3. *Co-Creation:* Nichts „überstülpen“, sondern 1–2 Leute aus Polen für Feedback, Startseiten-Wahl, Text-Review und Ideen gesucht.
+  4. *CTA:* Kurze DM oder Kommentar → direkter Link zu den interaktiven Entwürfen.
+* **Sprache:** Video auf **Englisch** (+ idealerweise **polnische Untertitel**); Begleittext auf **Polnisch** mit kleinem EN-Hinweis.
+
+---
+
+## 9. Offene Entscheidungen & Diskussionsprotokoll
 
 ### Offene Entscheidungen (`HERO-E1`–`HERO-E6`)
 
 | ID | Frage | Optionen | Aktueller Vorschlag | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **`HERO-E1`** | Welches Hero-Konzept setzen wir auf `sugarpush.dance` um? | `A` / `B` / `C` / `D` / Hybrid (z. B. A+D oder A+C) | **A + D** (kompaktes Command Center ohne `100svh`) | Offen |
+| **`HERO-E1`** | Welches Hero-Konzept setzen wir auf `sugarpush.dance` um? | `A` / `B` / `C` / `D` / Hybrid (z. B. A+D oder A+C) | **A + D** (kompaktes Command Center ohne `100svh`), vor Umsetzung mit lokalen Co-Creatorn validieren | In Co-Creation (Polen zuerst) |
 | **`HERO-E2`** | Wie lauten die Default-Startfilter ohne `localStorage`/URL-Param? | `/`: Global WSDC+Pro vs. alle; `/fr/`: FR+Romandie+Wallonie; `/pl/`: PL; `/de/`: DACH | Raum-/Sprach-Defaults statt `berlin` (siehe §3) | Offen |
 | **`HERO-E3`** | Wie verhält sich der Klick auf die Kurse-Kachel/Pill? | (a) Schaltet Kategorie auf `['kurs']`, (b) schaltet Kurse zusätzlich ein, (c) eigene `/courses/`-Ansicht | **(a)** `['kurs']` im aktiven Raumfilter + sanftes Scrollen | Offen |
 | **`HERO-E4`** | Welche sekundären Tool-Buttons bleiben prominent im Hero? | `Tickets & Partner`, `Pro Radar`, `Kalender-Abo`, `BPM Counter`, `Zufallssong`, `Weltkarte`, `Quick Tour` | Primär `Browse` + `Near me`; restliche kompakt in Utility-Zeile | Offen |
@@ -230,3 +263,5 @@ Bei der späteren Implementierung unbedingt beachten:
 ### Diskussions- & Änderungsprotokoll
 
 * **27.12.2026 (Initial):** Erstentwurf angelegt auf Basis der Analyse von `HeroSection.tsx`, `sugarpushHighlights.ts`, `plannerFilter.ts` und dem Live-Datenstand (`events.json` + `courses.json`). Interaktive HTML-Mockups für Konzepte A–D + Ist-Zustand (EN/FR/PL, Desktop/Mobil, Hell/Dunkel) unter [`docs/assets/hero-mockups/sugarpush-hero-mockups.html`](./assets/hero-mockups/sugarpush-hero-mockups.html) versioniert.
+* **27.12.2026 (Co-Creation):** Neue **§8 Co-Creation-Strategie** ergänzt (Polen zuerst, dann Frankreich; 2-Stufen-Ansatz statt 4× Produktivcode; Outreach-Kanal-Ranking mit 35 bereits erfassten PL-Veranstalter:innen; 45–60s-Video + kurzer Text in EN/PL). `HERO-E1` auf *In Co-Creation (Polen zuerst)* gesetzt.
+
